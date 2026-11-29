@@ -68,6 +68,7 @@ export function Composer({
             { label: tr("interface.example_author_label"), text: tr("interface.example_author_query") },
             { label: tr("interface.example_mushrooms_label"), text: tr("interface.example_mushrooms_query") },
             { label: tr("interface.example_garlic_label"), text: tr("interface.example_garlic_query") },
+            { label: tr("interface.example_knowledge_label"), text: tr("interface.example_knowledge_query") },
           ].map((example) => (
             <button key={example.label} type="button" className="example-button"
               disabled={busy || value.trim().length > 0}

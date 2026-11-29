@@ -79,6 +79,8 @@ export const TEXT_PARAMETERS = {
   "interface.composer_question_label": [],
   "interface.example_garlic_label": [],
   "interface.example_garlic_query": [],
+  "interface.example_knowledge_label": [],
+  "interface.example_knowledge_query": [],
   "interface.composer_search_hint": [],
   "interface.example_flu_label": [],
   "interface.example_flu_query": [],
