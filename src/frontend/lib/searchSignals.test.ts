@@ -12,10 +12,17 @@ describe("readStoredSignals", () => {
   it("returns the stored choice", () => {
     window.localStorage.setItem(
       SEARCH_SIGNALS_KEY,
+      JSON.stringify({ conditions: false, lexical: true, semantic: false, questions: true }),
+    );
+
+    expect(readStoredSignals()).toEqual({ conditions: false, lexical: true, semantic: false, questions: true });
+    // A choice stored before the questions signal existed keeps its signals and gets it on.
+    window.localStorage.setItem(
+      SEARCH_SIGNALS_KEY,
       JSON.stringify({ conditions: false, lexical: true, semantic: true }),
     );
 
-    expect(readStoredSignals()).toEqual({ conditions: false, lexical: true, semantic: true });
+    expect(readStoredSignals()).toEqual({ conditions: false, lexical: true, semantic: true, questions: true });
   });
 
   it("falls back to every signal for corrupt or malformed values", () => {
@@ -29,7 +36,7 @@ describe("readStoredSignals", () => {
   it("falls back to every signal when the stored choice has none on", () => {
     window.localStorage.setItem(
       SEARCH_SIGNALS_KEY,
-      JSON.stringify({ conditions: false, lexical: false, semantic: false }),
+      JSON.stringify({ conditions: false, lexical: false, semantic: false, questions: false }),
     );
 
     expect(readStoredSignals()).toEqual(ALL_SIGNALS);
@@ -46,12 +53,13 @@ describe("readStoredSignals", () => {
 
 describe("storeSignals", () => {
   it("writes the choice under the documented key", () => {
-    storeSignals({ conditions: true, lexical: false, semantic: true });
+    storeSignals({ conditions: true, lexical: false, semantic: true, questions: false });
 
     expect(JSON.parse(window.localStorage.getItem("naturist.searchSignals") ?? "null")).toEqual({
       conditions: true,
       lexical: false,
       semantic: true,
+      questions: false,
     });
   });
 
@@ -66,7 +74,7 @@ describe("storeSignals", () => {
 
 describe("countOn", () => {
   it("counts the signals that are on", () => {
-    expect(countOn(ALL_SIGNALS)).toBe(3);
-    expect(countOn({ conditions: false, lexical: true, semantic: false })).toBe(1);
+    expect(countOn(ALL_SIGNALS)).toBe(4);
+    expect(countOn({ conditions: false, lexical: true, semantic: false, questions: false })).toBe(1);
   });
 });

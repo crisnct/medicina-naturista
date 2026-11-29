@@ -164,16 +164,20 @@ class SignalsPayload(BaseModel):
     conditions: bool = True
     lexical: bool = True
     semantic: bool = True
+    questions: bool = True
 
     @model_validator(mode="after")
     def _at_least_one(self) -> "SignalsPayload":
-        if not (self.conditions or self.lexical or self.semantic):
+        if not (self.conditions or self.lexical or self.semantic or self.questions):
             raise ValueError(tr("errors.search_signal_required"))
         return self
 
     def to_signals(self) -> SearchSignals:
         return SearchSignals(
-            conditions=self.conditions, lexical=self.lexical, semantic=self.semantic
+            conditions=self.conditions,
+            lexical=self.lexical,
+            semantic=self.semantic,
+            questions=self.questions,
         )
 
 

@@ -708,8 +708,7 @@ class ConversationService:
             ):
                 notices.append(text_message("assistant", no_category_selected_message()))
             elif decision.intent == "diverse" and not (
-                snapshot.search_signals.lexical
-                or snapshot.search_signals.semantic
+                snapshot.search_signals.without_conditions
                 or resolve_query(routing.message).conditions
             ):
                 notices.append(text_message("assistant", diverse_signals_message()))
@@ -1143,7 +1142,7 @@ class ConversationService:
                 )
                 if identified:
                     messages.append(identified)
-            elif not (snapshot.search_signals.lexical or snapshot.search_signals.semantic):
+            elif not snapshot.search_signals.without_conditions:
                 messages.append(text_message("assistant", condition_not_identified_stops()))
                 start_search = False
             else:
@@ -1188,7 +1187,7 @@ class ConversationService:
             signals = snapshot.search_signals
             if (
                 signals.conditions
-                and not (signals.lexical or signals.semantic)
+                and not signals.without_conditions
                 and not resolved_for(snapshot.profile).conditions
             ):
                 return self.store.commit_operation(

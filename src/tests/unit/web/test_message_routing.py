@@ -125,7 +125,9 @@ def test_top_returns_names_and_aliases_without_search_or_report(web):
         ]
     )
     first = accept(
-        web, "Dă-mi top 20 plante", {"conditions": True, "lexical": False, "semantic": False}
+        web,
+        "Dă-mi top 20 plante",
+        {"conditions": True, "lexical": False, "semantic": False, "questions": False},
     )
     response = classify(web, first["contextRevision"])
     assert response.status_code == 200, response.text
@@ -277,7 +279,9 @@ def test_diverse_only_conditions_requests_other_signals_without_clinical_warning
     test, _, _ = web
     test.deps.classify = lambda *args: MessageClassification(intent="diverse")
     first = accept(
-        web, "cum prepar o infuzie?", {"conditions": True, "lexical": False, "semantic": False}
+        web,
+        "cum prepar o infuzie?",
+        {"conditions": True, "lexical": False, "semantic": False, "questions": False},
     )
     result = classify(web, first["contextRevision"]).json()
     assert not result["startSearch"]

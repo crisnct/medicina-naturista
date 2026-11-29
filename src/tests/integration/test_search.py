@@ -289,6 +289,7 @@ class PriorityRankTests(RankTestCase):
                     bool(item["condition_in_text"]),
                     _formula_rank(item["lexical_rank"]),
                     _formula_rank(item["semantic_rank"]),
+                    _formula_rank(item["question_rank"]),
                 )
                 with self.subTest(code=code, path=item["source_relative_path"]):
                     self.assertAlmostEqual(item["score"], expected, places=5)

@@ -142,7 +142,8 @@ export function useConversation() {
               appendMessages(condition.messages, condition);
               startSearch = condition.startSearch && !condition.cancelled;
             }
-            if (startSearch && signals.semantic) {
+            // The semantic and the questions signals both compare the embedded message.
+            if (startSearch && (signals.semantic || signals.questions)) {
               await prepareModel(api.getEmbeddingModel, api.loadEmbeddingModel, setIsLoadingEmbeddingModel);
             }
             if (startSearch) {

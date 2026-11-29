@@ -163,6 +163,7 @@ def fragments_message(
                 "semanticSimilarity": item.get("semantic_similarity"),
                 "semanticRank": item.get("semantic_rank"),
                 "lexicalRank": item.get("lexical_rank"),
+                "questionRank": item.get("question_rank"),
                 "lexicalPercent": item.get("lexical_percent"),
                 "conditionMatch": condition_match(item),
                 "matchLabel": match_type_label(item),
@@ -181,6 +182,7 @@ def fragments_message(
             "conditions": signals.conditions,
             "lexical": signals.lexical,
             "semantic": signals.semantic,
+            "questions": signals.questions,
         },
         # The search kept no fragment below this cosine similarity, so the panel offers no filter value under it.
         "minSemanticSimilarity": settings.search_min_semantic_similarity,

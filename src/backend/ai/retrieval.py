@@ -130,7 +130,10 @@ class Retriever:
         # prefix by characters.
         # The message resolved as the chat saw it: the dictionary's conditions plus
         # the ones the AI identified. Without any condition the conditions signal
-        # cannot contribute, so the percentages are relative to the rest.
+        # cannot contribute, without a published L1 run the questions signal, so the
+        # percentages are relative to the rest: the signals rank() actually used, which
+        # every result carries (without results nothing is scored, so the
+        # condition rule alone is enough).
         resolved = resolved_for(profile)
         candidates: list[dict[str, Any]] = rank(
             query,
@@ -140,7 +143,11 @@ class Retriever:
             resolved=resolved,
             language=getattr(session, "language", current_language()),
         )
-        effective = effective_signals(signals, resolved)
+        effective = (
+            candidates[0]["signals"]
+            if candidates
+            else effective_signals(signals, resolved, questions=False)
+        )
 
         # Each fragment is one piece of evidence, exactly as indexed (fragments
         # are whole sections, see ai/fragmenter.py), best score first.
@@ -176,6 +183,9 @@ class Retriever:
                 "lexical_rank": best.get("lexical_rank"),
                 "semantic_rank": best.get("semantic_rank"),
                 "semantic_similarity": best.get("semantic_similarity"),
+                # Q: the rank of the fragment's closest L1 question, and that question's cosine.
+                "question_rank": best.get("question_rank"),
+                "question_similarity": best.get("question_similarity"),
                 "lexical_percent": (
                     best["lexical_bm25"] / best_bm25 * 100.0
                     if best_bm25 and best.get("lexical_bm25") is not None

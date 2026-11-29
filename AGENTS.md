@@ -242,8 +242,10 @@ aliases for the Windows lock.
 
 One SQL query produces one score per fragment from the signals the user enabled:
 `4·P1 + 2·P2 + (K+1)/(K+L) + 2·(K+1)/(K+V)` (condition in title › condition in text › semantic ≥ lexical), the default
-of `SEARCH_SCORE_FORMULA` (grammar in `core/score_formula.py`, used by `ai/search.py`); L and V are
-ranks (RRF) and `K` = `SEARCH_RRF_K`. Changing weights or `K` changes retrieval quality —
+of `SEARCH_SCORE_FORMULA` (grammar in `core/score_formula.py`, used by `ai/search.py`); L, V and Q are
+ranks (RRF) and `K` = `SEARCH_RRF_K`. Q (signal `D`, the level L1 questions) counts only when the
+formula names it and a published L1 run of the language was embedded with the index model; otherwise
+`effective_signals()` leaves it out, and the results carry the signals actually used. Changing weights or `K` changes retrieval quality —
 measure before and after with `scripts/evaluate_retrieval.py --content` against a labelled
 baseline, and say plainly that synthetic rankings validate the metric mechanism, not model quality.
 

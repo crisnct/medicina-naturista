@@ -12,10 +12,14 @@ With SEARCH_SCORE_FORMULA at 4*P1+...+(K+1)/(K+V) it is 0 by construction; with 
 counting double (the default) a fragment without the condition can pass one with it
 when its lexical and semantic ranks are both near the top, so the count is a measured
 trade-off (181 over the 120 queries on 2026-11-24, against 0), not an invariant. --signals picks the signals the
-score is made of (A conditions, B lexical, C semantic; default ABC), to compare
-combinations. Read-only: never writes to the database. Run it before and after
-a scoring change and compare the summaries (--output saves the full JSON for
-diffing).
+score is made of (A conditions, B lexical, C semantic, D questions; default ABCD), to compare
+combinations; --formula scores with another SEARCH_SCORE_FORMULA without touching .env, e.g.
+the one with the questions signal, 4*P1+2*P2+((K+1)/(K+L))/2.0+(K+1)/(K+V)+(K+1)/(K+Q). The
+summary splits nDCG@10 by whether the query names a condition (the gate of the questions
+signal: +0.03 without a condition, no regression with one) and counts the queries the
+questions signal was used for (0 without a published L1 run or without Q in the formula).
+Read-only: never writes to the database. Run it before and after a scoring change and compare
+the summaries (--output saves the full JSON for diffing).
 """
 
 from __future__ import annotations
@@ -27,6 +31,7 @@ import statistics
 import sys
 import time
 import unicodedata
+from dataclasses import replace
 from pathlib import Path
 
 from psycopg.rows import namedtuple_row
@@ -86,6 +91,7 @@ def evaluate_case(
     latency_ms = (time.perf_counter() - started) * 1000
     ranked = [int(item["chunk_id"]) for item in results]
     named = conditions.resolve_query(case["query"]).condition_names
+    used = results[0]["signals"] if results else None
     first = next(
         (position for position, chunk_id in enumerate(ranked, start=1) if chunk_id in relevant),
         None,
@@ -101,6 +107,8 @@ def evaluate_case(
         if relevant
         else None,
         "latency_ms": latency_ms,
+        "has_condition": bool(named),
+        "questions_used": bool(used and used.questions),
         "priority_order_violations": priority_order_violations(results)
         if named and signals.conditions
         else 0,
@@ -121,20 +129,31 @@ def priority_order_violations(results: list[dict]) -> int:
     return violations
 
 
-def summarize(rows: list[dict], signals: SearchSignals = ALL_SIGNALS) -> dict:
-    def mean(key: str) -> float:
-        values = [row[key] for row in rows if row[key] is not None]
+def summarize(
+    rows: list[dict], signals: SearchSignals = ALL_SIGNALS, formula: str | None = None
+) -> dict:
+    def mean(key: str, subset: list[dict] | None = None) -> float:
+        values = [row[key] for row in (rows if subset is None else subset) if row[key] is not None]
         return statistics.fmean(values) if values else 0.0
+
+    with_condition = [row for row in rows if row.get("has_condition")]
+    without_condition = [row for row in rows if not row.get("has_condition")]
 
     latencies = sorted(row["latency_ms"] for row in rows)
     p95 = latencies[min(len(latencies) - 1, math.ceil(0.95 * len(latencies)) - 1)]
     summary = {
         "signals": signals.code,
+        "formula": formula,
         "queries": len(rows),
         "precision_at_10": mean("precision_at_10"),
         "mrr": mean("reciprocal_rank"),
         "ndcg_at_10": mean("ndcg_at_10"),
         "recall_at_50": mean("recall_at_50"),
+        "queries_with_condition": len(with_condition),
+        "ndcg_at_10_with_condition": mean("ndcg_at_10", with_condition),
+        "queries_without_condition": len(without_condition),
+        "ndcg_at_10_without_condition": mean("ndcg_at_10", without_condition),
+        "queries_with_questions": sum(bool(row.get("questions_used")) for row in rows),
         "latency_p50_ms": statistics.median(latencies),
         "latency_p95_ms": p95,
     }
@@ -163,7 +182,12 @@ def main() -> None:
     parser.add_argument(
         "--signals",
         default=ALL_SIGNALS.code,
-        help="signals of the score: any combination of A (conditions), B (lexical), C (semantic); default ABC",
+        help="signals of the score: any combination of A (conditions), B (lexical), C (semantic), "
+        "D (questions); default ABCD",
+    )
+    parser.add_argument(
+        "--formula",
+        help="score with this SEARCH_SCORE_FORMULA instead of the one in .env (same grammar and checks)",
     )
     parser.add_argument("--language", choices=("ro", "en"), default="ro")
     args = parser.parse_args()
@@ -174,11 +198,14 @@ def main() -> None:
 def _evaluate_legacy(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
     from backend.config import Settings, configure_settings
 
-    configure_settings(Settings.from_env(dotenv=True))
+    settings = Settings.from_env(dotenv=True)
     try:
+        if args.formula:  # replace() validates the formula like the startup does
+            settings = replace(settings, search_score_formula=args.formula.strip())
         signals = SearchSignals.from_code(args.signals)
     except ValueError as exc:
         parser.error(str(exc))
+    configure_settings(settings)
 
     cases = load_cases(args.cases)
     with index_reader():
@@ -196,7 +223,7 @@ def _evaluate_legacy(args: argparse.Namespace, parser: argparse.ArgumentParser) 
             f"rel={row['relevant_total']:4d} cand={row['candidates']:5d} "
             f"{row['latency_ms']:6.0f}ms  {row['query']}"
         )
-    summary = summarize(rows, signals)
+    summary = summarize(rows, signals, settings.search_score_formula)
     print(json.dumps(summary, indent=2))
     if args.output:
         args.output.write_text(

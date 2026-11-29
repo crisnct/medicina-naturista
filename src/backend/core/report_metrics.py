@@ -102,7 +102,8 @@ class ReportEvidenceEntry:
     v_rank: int | None
     sent: bool
     cited: bool
-    # The synthetic-question rank, empty until that signal exists.
+    # The rank of the fragment's closest L1 question (the questions signal); None when the
+    # search did not use that signal or the fragment has none.
     q_rank: int | None = None
 
     def __post_init__(self) -> None:
@@ -150,6 +151,7 @@ def report_evidence_log(
             p2=_condition_flag(item.get("condition_in_text")),
             l_rank=item.get("lexical_rank"),
             v_rank=item.get("semantic_rank"),
+            q_rank=item.get("question_rank"),
             sent=sent,
             cited=cited,
         )

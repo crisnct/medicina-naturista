@@ -4260,3 +4260,35 @@ description: chronological action log per session, consolidated weekly
 | 08:28 | Edited src/backend/ai/knowledge_view.py | 2→6 lines | ~105 |
 | 08:30 | Created aiWork/e5-preview/main.tsx | — | ~1026 |
 | 08:49 | Edited src/scripts/build_knowledge.py | modified asked() | ~113 |
+
+## Session: 2026-11-29 09:04
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 09:09 | Edited src/backend/ai/search.py | 3→3 lines | ~51 |
+| 09:09 | Edited src/backend/ai/search.py | 2→6 lines | ~35 |
+| 09:09 | Edited src/backend/ai/search.py | 2→5 lines | ~109 |
+| 09:09 | Edited src/backend/ai/search.py | modified __post_init__() | ~432 |
+| 09:09 | Edited src/backend/ai/search.py | 6→7 lines | ~190 |
+| 09:09 | Edited src/backend/ai/search.py | not() → question_run() | ~218 |
+| 09:09 | Edited src/backend/ai/search.py | 2→3 lines | ~29 |
+| 09:09 | Edited src/backend/ai/search.py | modified signals() | ~53 |
+| 09:10 | Edited src/backend/ai/search.py | rank() → cosine() | ~230 |
+| 09:10 | Edited src/backend/ai/search.py | 22→25 lines | ~264 |
+| 09:10 | Edited src/backend/ai/search.py | 1→2 lines | ~34 |
+| 09:10 | Edited src/backend/ai/search.py | modified question_run() | ~704 |
+| 09:10 | Edited src/backend/ai/search.py | 2→2 lines | ~51 |
+| 09:10 | Edited src/backend/ai/search.py | 2→3 lines | ~63 |
+| 09:10 | Edited src/backend/ai/search.py | inline fix | ~22 |
+| 09:10 | Edited src/backend/ai/search.py | modified for() | ~214 |
+| 09:10 | Edited src/backend/ai/search.py | 5→8 lines | ~82 |
+| 09:10 | Edited src/backend/ai/search.py | 2→2 lines | ~36 |
+| 09:10 | Edited src/backend/ai/search.py | expanded (+6 lines) | ~116 |
+| 09:10 | Edited src/backend/ai/search.py | 1→2 lines | ~40 |
+| 09:10 | Edited src/backend/ai/search.py | 1→2 lines | ~48 |
+| 09:11 | Edited src/backend/ai/retrieval.py | expanded (+7 lines) | ~246 |
+| 09:11 | Edited src/backend/ai/retrieval.py | 2→5 lines | ~97 |
+| 09:11 | Edited src/backend/core/contracts.py | 2→5 lines | ~83 |
+| 09:11 | Edited src/backend/core/report_metrics.py | 4→5 lines | ~43 |
+| 09:11 | Edited src/backend/core/report_metrics.py | 2→3 lines | ~53 |
+| 09:22 | Edited src/tests/integration/test_search.py | 2→3 lines | ~38 |

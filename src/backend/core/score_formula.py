@@ -1,5 +1,5 @@
-"""Operator-supplied arithmetic over named variables (L1/L2/L3 for the product tops, P1/P2/L/V/K for
-the fragment score); parsed from a whitelist, never `eval`-ed."""
+"""Operator-supplied arithmetic over named variables (L1/L2/L3 for the product tops, P1/P2/L/V/Q/K
+for the fragment score); parsed from a whitelist, never `eval`-ed."""
 
 from __future__ import annotations
 
@@ -11,12 +11,14 @@ from functools import lru_cache
 from itertools import product
 
 DEFAULT_FORMULA = "2*L1+L2+100*L3"
-# L and V are ranks (reciprocal rank fusion, see ai/search.py); K is SEARCH_RRF_K.
+# L, V and Q are ranks (reciprocal rank fusion, see ai/search.py); K is SEARCH_RRF_K. The default
+# has no Q: the questions signal enters the score once SEARCH_SCORE_FORMULA names it, e.g.
+# 4*P1+2*P2+((K+1)/(K+L))/2.0+(K+1)/(K+V)+(K+1)/(K+Q) (61 nodes; the division is always real).
 DEFAULT_SEARCH_FORMULA = "4*P1+2*P2+(K+1)/(K+L)+2*(K+1)/(K+V)"
 DEFAULT_SEARCH_RRF_K = 10
 VARIABLES = ("L1", "L2", "L3")
 MAX_LENGTH = 200
-MAX_NODES = 64
+MAX_NODES = 96
 ScoreFormula = Callable[[int, int, int], float]
 NamedFormula = Callable[..., float]
 
@@ -78,13 +80,15 @@ def compile_formula(source: str) -> ScoreFormula:
     return score
 
 
-# The fragment score: P1, P2 in {0, 1}; L and V are ranks (1 = the best fragment of the signal,
-# infinity = the signal gave the fragment none: no match, at or below the median cosine, signal
-# off), so (K+1)/(K+L) is 0 for those; K is the RRF constant (SEARCH_RRF_K). Checked on a grid
-# of those values that the formula is defined, never negative, and highest when P1 = P2 = 1 and
-# both ranks are 1, so the relevance percentage (score / the score of a perfect fragment)
-# stays between 0 and 100.
-SEARCH_VARIABLES = ("P1", "P2", "L", "V", "K")
+# The fragment score: P1, P2 in {0, 1}; L, V and Q are ranks (1 = the best fragment of the
+# signal, infinity = the signal gave the fragment none: no match, a cosine below the minimum,
+# signal off), so (K+1)/(K+L) is 0 for those; K is the RRF constant (SEARCH_RRF_K). Checked on a
+# grid of those values that the formula is defined, never negative, and highest when P1 = P2 = 1
+# and every rank is 1, so the relevance percentage (score / the score of a perfect fragment)
+# stays between 0 and 100. Every number and division is real (float), so ((K+1)/(K+L))/2.0 is
+# 0.5 for the best lexical fragment, never a truncated 0.
+SEARCH_VARIABLES = ("P1", "P2", "L", "V", "Q", "K")
+SEARCH_RANKS = ("L", "V", "Q")
 SEARCH_PROBES = (0, 0.5, 1)
 SEARCH_RANK_PROBES = (1, 2, 10, 1000, math.inf)
 
@@ -93,18 +97,18 @@ SEARCH_RANK_PROBES = (1, 2, 10, 1000, math.inf)
 def compile_search_formula(source: str, k: int) -> NamedFormula:
     evaluate = _build(_parse(source, SEARCH_VARIABLES), SEARCH_VARIABLES)
 
-    def score(p1: float, p2: float, l: float, v: float) -> float:  # noqa: E741
-        return float(evaluate((p1, p2, l, v, float(k))))
+    def score(p1: float, p2: float, l: float, v: float, q: float) -> float:  # noqa: E741
+        return float(evaluate((float(p1), float(p2), float(l), float(v), float(q), float(k))))
 
     try:
-        best = score(1, 1, 1, 1)
+        best = score(1, 1, 1, 1, 1)
         if not math.isfinite(best) or best <= 0:
-            raise ValueError("formula must be positive for P1=P2=1 and L=V=1")
+            raise ValueError("formula must be positive for P1=P2=1 and L=V=Q=1")
         for p1, p2 in product(SEARCH_PROBES, repeat=2):
-            for rank_l, rank_v in product(SEARCH_RANK_PROBES, repeat=2):
-                result = score(p1, p2, rank_l, rank_v)
+            for ranks in product(SEARCH_RANK_PROBES, repeat=len(SEARCH_RANKS)):
+                result = score(p1, p2, *ranks)
                 if not math.isfinite(result) or result < 0 or result > best + 1e-9:
-                    raise ValueError("formula must be between 0 and its value at P1=P2=1, L=V=1")
+                    raise ValueError("formula must be between 0 and its value at P1=P2=1, L=V=Q=1")
     except (ZeroDivisionError, OverflowError):
         raise ValueError("formula must be defined for every value") from None
     return score
@@ -133,3 +137,12 @@ def search_formula_sql(source: str, columns: dict[str, str], k: int) -> str:
         raise ValueError("unsupported element in formula")
 
     return render(_parse(source, SEARCH_VARIABLES))
+
+
+# The variables a valid search formula uses, e.g. whether it has Q at all: a signal the formula
+# does not name cannot change any score, so the search does not compute it.
+@lru_cache(maxsize=8)
+def search_formula_names(source: str) -> frozenset[str]:
+    return frozenset(
+        node.id for node in ast.walk(_parse(source, SEARCH_VARIABLES)) if isinstance(node, ast.Name)
+    )

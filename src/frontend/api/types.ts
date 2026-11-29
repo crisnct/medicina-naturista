@@ -27,6 +27,8 @@ export interface FragmentItem {
   // The ranks the score formula uses: V (by cosine similarity) and L (by BM25); null without one.
   semanticRank?: number | null;
   lexicalRank?: number | null;
+  // Q: the rank of the fragment's closest level L1 question; null without one, absent in old messages.
+  questionRank?: number | null;
   // The BM25 of the fragment as a percentage of the best BM25 of the search; null when it has none.
   lexicalPercent?: number | null;
   // Where the condition the patient named was found: in the fragment's title, in its text, or nowhere.
@@ -49,6 +51,8 @@ export interface SearchSignals {
   conditions: boolean;
   lexical: boolean;
   semantic: boolean;
+  // Q: the questions of the published level L1 (absent on messages from before the signal existed).
+  questions: boolean;
 }
 
 export interface FragmentsMessage extends MessageIdentity {

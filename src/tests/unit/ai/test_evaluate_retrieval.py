@@ -96,8 +96,11 @@ class MetricTests(unittest.TestCase):
 
         summary = ev.summarize(rows)
 
-        self.assertEqual(summary["signals"], "ABC")
+        self.assertEqual(summary["signals"], "ABCD")
         self.assertEqual(summary["priority_order_violations"], 0)
+        # A row without has_condition counts as a query without a condition.
+        self.assertEqual(summary["queries_without_condition"], 1)
+        self.assertEqual(summary["queries_with_questions"], 0)
 
     def test_shipped_cases_are_well_formed(self):
         cases = ev.load_cases(ev.CASES_PATH)

@@ -6,7 +6,7 @@ import { api, ApiError } from "../api/client";
 import { useConversation } from "./useConversation";
 import type { ChatMessage, ReportGeneration } from "../api/types";
 
-const signals = { conditions: true, lexical: true, semantic: true };
+const signals = { conditions: true, lexical: true, semantic: true, questions: true };
 const old: ChatMessage[] = [
   { kind: "text", role: "user", content: "old", groupId: "old" },
   { kind: "generate", role: "assistant", searchId: "s", busy: false, groupId: "old" },

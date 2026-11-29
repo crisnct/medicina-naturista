@@ -47,6 +47,7 @@ export const TEXT_PARAMETERS = {
   "interface.search_conditions": [],
   "interface.search_lexical": [],
   "interface.search_semantic": [],
+  "interface.search_questions": [],
   "interface.search_last_signal_hint": [],
   "interface.categories_deselect_all": [],
   "interface.categories_unavailable": [],
@@ -81,6 +82,8 @@ export const TEXT_PARAMETERS = {
   "interface.example_garlic_query": [],
   "interface.example_knowledge_label": [],
   "interface.example_knowledge_query": [],
+  "interface.example_knowledge_herb_label": [],
+  "interface.example_knowledge_herb_query": [],
   "interface.composer_search_hint": [],
   "interface.example_flu_label": [],
   "interface.example_flu_query": [],
@@ -147,6 +150,9 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.fragments_semantic_score_label": [],
   "interface.fragments_semantic_rank": [
+    "rank"
+  ],
+  "interface.fragments_question_rank": [
     "rank"
   ],
   "interface.fragments_show_sources": [],

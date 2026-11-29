@@ -15,16 +15,16 @@ describe("useSearchSignals", () => {
   it("starts from the stored choice", () => {
     window.localStorage.setItem(
       SEARCH_SIGNALS_KEY,
-      JSON.stringify({ conditions: true, lexical: false, semantic: false }),
+      JSON.stringify({ conditions: true, lexical: false, semantic: false, questions: false }),
     );
 
     const { result } = renderHook(() => useSearchSignals());
 
-    expect(result.current.signals).toEqual({ conditions: true, lexical: false, semantic: false });
+    expect(result.current.signals).toEqual({ conditions: true, lexical: false, semantic: false, questions: false });
   });
 
   it("starts with every signal on when the stored value is corrupt or has none on", () => {
-    for (const raw of ["{", JSON.stringify({ conditions: false, lexical: false, semantic: false })]) {
+    for (const raw of ["{", JSON.stringify({ conditions: false, lexical: false, semantic: false, questions: false })]) {
       window.localStorage.setItem(SEARCH_SIGNALS_KEY, raw);
 
       const { result } = renderHook(() => useSearchSignals());
@@ -36,27 +36,29 @@ describe("useSearchSignals", () => {
   it("keeps every change in localStorage", () => {
     const { result } = renderHook(() => useSearchSignals());
 
-    act(() => result.current.setSignals({ conditions: false, lexical: true, semantic: true }));
+    act(() => result.current.setSignals({ conditions: false, lexical: true, semantic: true, questions: true }));
 
-    expect(result.current.signals).toEqual({ conditions: false, lexical: true, semantic: true });
+    expect(result.current.signals).toEqual({ conditions: false, lexical: true, semantic: true, questions: true });
     expect(JSON.parse(window.localStorage.getItem(SEARCH_SIGNALS_KEY) ?? "null")).toEqual({
       conditions: false,
       lexical: true,
       semantic: true,
+      questions: true,
     });
   });
 
   it("never reaches zero signals", () => {
     const { result } = renderHook(() => useSearchSignals());
-    act(() => result.current.setSignals({ conditions: false, lexical: true, semantic: false }));
+    act(() => result.current.setSignals({ conditions: false, lexical: true, semantic: false, questions: false }));
 
-    act(() => result.current.setSignals({ conditions: false, lexical: false, semantic: false }));
+    act(() => result.current.setSignals({ conditions: false, lexical: false, semantic: false, questions: false }));
 
-    expect(result.current.signals).toEqual({ conditions: false, lexical: true, semantic: false });
+    expect(result.current.signals).toEqual({ conditions: false, lexical: true, semantic: false, questions: false });
     expect(JSON.parse(window.localStorage.getItem(SEARCH_SIGNALS_KEY) ?? "null")).toEqual({
       conditions: false,
       lexical: true,
       semantic: false,
+      questions: false,
     });
   });
 });

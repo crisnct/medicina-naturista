@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-11-29T06:49:53.309Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-11-29T07:22:15.845Z
 > Files: 591 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -523,8 +523,8 @@
 - `ollama_loading.py` — Loads of the app's local Ollama models go through the LLM host agent, so Colibri's model leaves (~906 tok)
 - `providers.py` — Per-provider transport settings for report generation. (~2646 tok)
 - `report_validation.py` — Validate the report contract against the exact evidence snapshot. (~2070 tok)
-- `retrieval.py` — Local-only retrieval over the existing hybrid index. (~3085 tok)
-- `search.py` — Offline search over the Postgres-backed medical index. Every fragment gets (~8372 tok)
+- `retrieval.py` — Local-only retrieval over the existing hybrid index. (~3036 tok)
+- `search.py` — Offline search over the Postgres-backed medical index. Every fragment gets (~9686 tok)
 - `vllm_embed_server.py` — Life cycle of the `vllm-embed` Compose service for an index build. (~1684 tok)
 
 ## src/backend/ai/prompts/
@@ -559,7 +559,7 @@
 
 ## src/backend/core/
 
-- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~4030 tok)
+- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~4084 tok)
 - `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~17652 tok)
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
 - `herb_categories.py` — Catalog groups and ranking scopes, independent of taxonomy and matching names. (~992 tok)
@@ -570,7 +570,7 @@
 - `report_batches.py` — Whole-fragment batches and lossless exact deduplication for one report worker. (~825 tok)
 - `report_feedback.py` — The admin's rating of a published report and the example it may keep, independent of storage. (~1533 tok)
 - `report_generation.py` — Process-owned execution; session admission bounds the executor's pending work. (~2911 tok)
-- `report_metrics.py` — Validated measurements for one published report, independent of storage. (~2290 tok)
+- `report_metrics.py` — Validated measurements for one published report, independent of storage. (~2329 tok)
 - `report_models.py` — Supported report choices and their immutable provider routing. (~3488 tok)
 - `score_formula.py` — Operator-supplied arithmetic over named variables (L1/L2/L3 for the product tops, P1/P2/L/V/K for (~1695 tok)
 - `sessions.py` — Atomic tab lifetimes, operation commits and bounded ephemeral retention. (~17190 tok)
@@ -749,7 +749,7 @@
 - `test_herbs_index.py` — Atomic derived associations on an isolated PostgreSQL fixture. (~8606 tok)
 - `test_index_integrity.py` — Failure injection and actual PostgreSQL advisory-lock semantics. (~3935 tok)
 - `test_report_metrics_database.py` — Real metrics transactions against disposable PostgreSQL only. (~1939 tok)
-- `test_search.py` — Tests for the combined fragment score (backend.ai.search): the (~11297 tok)
+- `test_search.py` — Tests for the combined fragment score (backend.ai.search): the (~11633 tok)
 
 ## src/tests/support/
 

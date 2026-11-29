@@ -12613,6 +12613,150 @@
       "last_seen": "2026-11-28T21:52:48.808Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of search.py",
+      "file": "src/backend/ai/search.py",
+      "root_cause": "6 lines replaced/restructured",
+      "fix": "Rewrote 23→40 lines (6 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-702",
+      "timestamp": "2026-11-29T07:09:48.281Z",
+      "last_seen": "2026-11-29T07:09:48.281Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of search.py",
+      "file": "src/backend/ai/search.py",
+      "root_cause": "3 lines replaced/restructured",
+      "fix": "Rewrote 6→7 lines (3 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-703",
+      "timestamp": "2026-11-29T07:09:50.655Z",
+      "last_seen": "2026-11-29T07:09:50.655Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of search.py",
+      "file": "src/backend/ai/search.py",
+      "root_cause": "6 lines replaced/restructured",
+      "fix": "Rewrote 8→13 lines (6 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-704",
+      "timestamp": "2026-11-29T07:09:53.064Z",
+      "last_seen": "2026-11-29T07:09:53.064Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of search.py",
+      "file": "src/backend/ai/search.py",
+      "root_cause": "3 lines replaced/restructured",
+      "fix": "Rewrote 6→10 lines (3 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-705",
+      "timestamp": "2026-11-29T07:10:24.348Z",
+      "last_seen": "2026-11-29T07:10:24.348Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of search.py",
+      "file": "src/backend/ai/search.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 8→15 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-706",
+      "timestamp": "2026-11-29T07:10:33.010Z",
+      "last_seen": "2026-11-29T07:10:33.010Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/backend/ai/search.py",
+      "root_cause": "Had \"signals to score with: any combination of A (cond",
+      "fix": "Changed to \"signals to score with: any combination of A (cond",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-707",
+      "timestamp": "2026-11-29T07:10:38.208Z",
+      "last_seen": "2026-11-29T07:10:38.208Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/backend/ai/search.py",
+      "root_cause": "Had '] or 0.0:.4f}\"",
+      "fix": "Changed to '] or 0.0:.4f} Q={result['",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-708",
+      "timestamp": "2026-11-29T07:10:40.566Z",
+      "last_seen": "2026-11-29T07:10:40.566Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of retrieval.py",
+      "file": "src/backend/ai/retrieval.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 12→19 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-709",
+      "timestamp": "2026-11-29T07:11:00.835Z",
+      "last_seen": "2026-11-29T07:11:00.835Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -13365,7 +13509,15 @@
     "c9583ed7-bba4-4527-a655-75cd9d3e5f49": true,
     "15321c11-e68d-4cef-a4d0-7d4b60aaa6a2": true,
     "290bb06b-7cb4-4cc4-93b1-859c8adce0ae": true,
-    "71c3a5e7-25e5-4e7a-afb7-41d51b23c389": true
+    "71c3a5e7-25e5-4e7a-afb7-41d51b23c389": true,
+    "42b3a113-9185-4ddd-9f4c-431915e33823": true,
+    "cb4bbac7-27b9-486f-aa36-377c98052701": true,
+    "c8f06add-4a74-40d5-ae3c-2568f3cf3c36": true,
+    "cdf75d01-d441-42ee-ad14-842b14e4ca86": true,
+    "54bbe48c-84ce-4142-b957-3dc8c1515a4a": true,
+    "71d63fd8-0195-4b64-bc6a-03fd0a7dc8d7": true,
+    "ef7447f4-80be-4c32-8e7e-ed18f65b224e": true,
+    "edf432b7-3c10-42dc-aa3b-7c858e4aefba": true
   },
-  "next_id": 702
+  "next_id": 710
 }

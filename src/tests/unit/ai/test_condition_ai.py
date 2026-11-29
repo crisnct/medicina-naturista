@@ -435,13 +435,14 @@ class EffectiveSignalsTests(unittest.TestCase):
         ):
             with self.subTest(code=code):
                 self.assertEqual(
-                    effective_signals(SearchSignals.from_code(code), resolved).code, expected
+                    effective_signals(SearchSignals.from_code(code), resolved, questions=True).code,
+                    expected,
                 )
 
     def test_the_signals_stay_when_the_message_names_a_condition(self):
         resolved = ConditionDictionary(conditions_from_rows(DICTIONARY_TEXT)).resolve("gripa")
 
-        self.assertIs(effective_signals(ALL_SIGNALS, resolved), ALL_SIGNALS)
+        self.assertIs(effective_signals(ALL_SIGNALS, resolved, questions=True), ALL_SIGNALS)
 
     def test_a_condition_from_the_ai_keeps_the_conditions_signal(self):
         with patch.object(conditions, "load_dictionary", return_value=ConditionDictionary([])):
@@ -449,11 +450,11 @@ class EffectiveSignalsTests(unittest.TestCase):
                 resolve_query("durere de cap"),
                 ({"index": 1, "name": "Cefalee", "terms": ["Cefalee"]},),
             )
-            self.assertIs(effective_signals(ALL_SIGNALS, resolved), ALL_SIGNALS)
+            self.assertIs(effective_signals(ALL_SIGNALS, resolved, questions=True), ALL_SIGNALS)
 
     def test_without_the_conditions_signal_the_best_fragment_can_reach_a_hundred_percent(self):
         resolved = ConditionDictionary([]).resolve("durere de cap")
-        effective = effective_signals(ALL_SIGNALS, resolved)
+        effective = effective_signals(ALL_SIGNALS, resolved, questions=True)
 
         self.assertEqual(max_score(effective), 3)
         self.assertEqual(max_score(ALL_SIGNALS), 9)

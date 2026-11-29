@@ -224,6 +224,8 @@ export function FragmentsPanel({ message }: { message: FragmentsMessage }) {
                 scoreParts.push(tr("interface.fragments_semantic_rank", { rank: fragment.semanticRank }));
               if (signals.lexical && fragment.lexicalRank != null)
                 scoreParts.push(tr("interface.fragments_lexical_rank", { rank: fragment.lexicalRank }));
+              if (signals.questions && fragment.questionRank != null)
+                scoreParts.push(tr("interface.fragments_question_rank", { rank: fragment.questionRank }));
               return (
                 <div className="fragments-panel-fragment" key={index}>
                   <p className="fragments-panel-fragment-text"><HighlightedSource text={fragment.text} highlights={fragment.highlights ?? []} /></p>

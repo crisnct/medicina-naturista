@@ -1093,7 +1093,7 @@ class WebTests(unittest.TestCase):
     # The chosen signals are kept on the session, reach retrieval, and travel in the fragments message.
     def test_messages_store_the_chosen_signals_and_the_search_uses_them(self):
         sid, tab = "L" * 43, "tab-signals002"
-        chosen = {"conditions": False, "lexical": True, "semantic": True}
+        chosen = {"conditions": False, "lexical": True, "semantic": True, "questions": True}
         with patch.object(self.deps, "retriever", FakeRetriever()):
             self.client.get("/api/session", headers=_headers(sid, tab))
             messages = _send(self.client, sid, tab, "Gripă", [], signals=chosen)
@@ -1110,7 +1110,12 @@ class WebTests(unittest.TestCase):
             )
 
             # The next message may choose again; the first search keeps what it was scored with.
-            only_conditions = {"conditions": True, "lexical": False, "semantic": False}
+            only_conditions = {
+                "conditions": True,
+                "lexical": False,
+                "semantic": False,
+                "questions": False,
+            }
             later = _send(self.client, sid, tab, "Migrenă", [], signals=only_conditions)
             self.assertEqual(_by_kind(later, "fragments")["signals"], only_conditions)
             self.assertEqual(
@@ -1122,7 +1127,7 @@ class WebTests(unittest.TestCase):
     # A request with every signal off is refused with 422 and changes nothing.
     def test_messages_reject_a_request_without_any_signal(self):
         sid, tab = "M" * 43, "tab-signals003"
-        none_on = {"conditions": False, "lexical": False, "semantic": False}
+        none_on = {"conditions": False, "lexical": False, "semantic": False, "questions": False}
         with patch.object(self.deps, "retriever", FakeRetriever()):
             self.client.get("/api/session", headers=_headers(sid, tab))
             history_before = len(self.deps.store.get(sid, tab).history)
@@ -1150,7 +1155,12 @@ class WebTests(unittest.TestCase):
                     tab,
                     "Gripă",
                     [],
-                    signals={"conditions": True, "lexical": False, "semantic": True},
+                    signals={
+                        "conditions": True,
+                        "lexical": False,
+                        "semantic": True,
+                        "questions": False,
+                    },
                 )
 
         self.assertTrue(
@@ -1332,7 +1342,12 @@ class WebTests(unittest.TestCase):
                 )
 
     def test_only_the_conditions_signal_stops_the_search_when_no_condition_is_found(self):
-        only_conditions = {"conditions": True, "lexical": False, "semantic": False}
+        only_conditions = {
+            "conditions": True,
+            "lexical": False,
+            "semantic": False,
+            "questions": False,
+        }
 
         messages, _ai_step, session, _seen = self._send_with_ai(
             "durere de cap",
@@ -1468,6 +1483,8 @@ class WebTests(unittest.TestCase):
             {
                 **self._ranked(1, "a.md", 1, 5, 0.5),
                 "score": 3.0,
+                # As rank() reports them: no condition, no Q in the default formula.
+                "signals": SearchSignals(False, True, True, False),
                 "condition_in_title": None,
                 "condition_in_text": None,
                 "lexical_rank": 1,
@@ -1488,7 +1505,12 @@ class WebTests(unittest.TestCase):
                 "test-generation",
             )
             profile.ai_conditions = ({"index": 1, "name": "Cefalee", "terms": ["Cefalee"]},)
-            ranked[0].update(score=7.0, condition_in_title=True, condition_in_text=False)
+            ranked[0].update(
+                score=7.0,
+                condition_in_title=True,
+                condition_in_text=False,
+                signals=SearchSignals(True, True, True, False),
+            )
             with_ai_condition = retriever._collect(
                 session,
                 None,
@@ -1567,14 +1589,16 @@ class WebTests(unittest.TestCase):
 
         default = handlers._fragments_message("search-1", evidence)
         chosen = handlers._fragments_message(
-            "search-1", evidence, SearchSignals(False, True, False)
+            "search-1", evidence, SearchSignals(False, True, False, False)
         )
 
         self.assertEqual(
-            default["signals"], {"conditions": True, "lexical": True, "semantic": True}
+            default["signals"],
+            {"conditions": True, "lexical": True, "semantic": True, "questions": True},
         )
         self.assertEqual(
-            chosen["signals"], {"conditions": False, "lexical": True, "semantic": False}
+            chosen["signals"],
+            {"conditions": False, "lexical": True, "semantic": False, "questions": False},
         )
 
     # A fragment missing found_by_lexical (older cached evidence, or a caller
@@ -1949,6 +1973,8 @@ class WebTests(unittest.TestCase):
         return {
             "chunk_id": chunk_id,
             "score": MAX_SCORE * fraction,
+            # rank() reports the signals it actually used with every result.
+            "signals": ALL_SIGNALS,
             "found_by_lexical": lexical,
             "condition_in_title": False,
             "condition_in_text": False,
@@ -2030,6 +2056,7 @@ class WebTests(unittest.TestCase):
                     {
                         **self._ranked(1, "a.md", 1, 5, 0.5),
                         "score": 3.0,
+                        "signals": signals,
                         # The condition is in the title when the signal is on (P2 = 0).
                         "condition_in_title": True if signals.conditions else None,
                         "condition_in_text": False if signals.conditions else None,

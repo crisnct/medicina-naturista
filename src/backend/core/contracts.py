@@ -64,6 +64,9 @@ class EvidenceItem(TypedDict):
     lexical_percent: NotRequired[float | None]
     semantic_rank: NotRequired[int | None]
     semantic_similarity: NotRequired[float | None]
+    # Q: the rank of the closest L1 question of the fragment and its cosine; None without one.
+    question_rank: NotRequired[int | None]
+    question_similarity: NotRequired[float | None]
     condition_in_title: NotRequired[bool | None]
     condition_in_text: NotRequired[bool | None]
     business_category: NotRequired[str | None]
