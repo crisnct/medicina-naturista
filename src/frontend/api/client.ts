@@ -11,6 +11,10 @@ import type {
   HerbEvidenceKind,
   HerbSafetyPage,
   HerbSafetyEvidencePage,
+  KnowledgeAncestorsPage,
+  KnowledgeFilters,
+  KnowledgeItemsPage,
+  KnowledgeSourcesPage,
   ReportGeneration,
   MessagesResponse,
   GenerationLimits,
@@ -112,6 +116,21 @@ export const api = {
     if (evidenceKind !== "positive") query.set("evidenceKind", evidenceKind);
     if (conditionId !== null) query.set("conditionId", String(conditionId));
     return request<HerbEvidencePage>(`/api/herb-evidence/${encodeURIComponent(groupId)}?${query}`, { signal });
+  },
+  getKnowledgeLevel: (level: number, language: Language, version: string, filters: KnowledgeFilters, offset: number, signal: AbortSignal) => {
+    const query = new URLSearchParams({ language, version, offset: String(offset) });
+    if (filters.kind) query.set("kind", filters.kind);
+    if (filters.subject) query.set("subject", filters.subject);
+    if (filters.query) query.set("q", filters.query);
+    if (filters.relevance) query.set("relevance", filters.relevance);
+    return request<KnowledgeItemsPage>(`/api/knowledge/${level}?${query}`, { signal });
+  },
+  getKnowledgeSources: (itemId: number, language: Language, offset: number, signal: AbortSignal) =>
+    request<KnowledgeSourcesPage>(`/api/knowledge/items/${itemId}/sources?${new URLSearchParams({ language, offset: String(offset) })}`, { signal }),
+  getKnowledgeAncestors: (itemId: number, language: Language, level: number | null, offset: number, signal: AbortSignal) => {
+    const query = new URLSearchParams({ language, offset: String(offset) });
+    if (level !== null) query.set("level", String(level));
+    return request<KnowledgeAncestorsPage>(`/api/knowledge/items/${itemId}/ancestors?${query}`, { signal });
   },
   getReportModels: () => request<ReportModelsResponse>("/api/report-models"),
   getHerbSafety: (groupId: string, offset: number, signal: AbortSignal) =>

@@ -334,6 +334,79 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.herb_evidence_empty": [],
   "interface.herb_evidence_stale": [],
+  "interface.knowledge_title": [
+    "level"
+  ],
+  "interface.knowledge_summary": [
+    "date",
+    "items_count",
+    "model"
+  ],
+  "interface.knowledge_summary_fragments": [
+    "items_count",
+    "model"
+  ],
+  "interface.knowledge_kind_filter": [],
+  "interface.knowledge_relevance_filter": [],
+  "interface.knowledge_relevance_normal": [],
+  "interface.knowledge_relevance_low": [],
+  "interface.knowledge_subject_condition": [
+    "name"
+  ],
+  "interface.knowledge_subject_herb": [
+    "name"
+  ],
+  "interface.knowledge_query_notice": [
+    "query"
+  ],
+  "interface.knowledge_search_label": [],
+  "interface.knowledge_search_button": [],
+  "interface.knowledge_loading": [],
+  "interface.knowledge_error": [],
+  "interface.knowledge_shown": [
+    "total_count",
+    "visible_count"
+  ],
+  "interface.knowledge_empty": [],
+  "interface.knowledge_kind_claim": [],
+  "interface.knowledge_kind_question": [],
+  "interface.knowledge_kind_fact": [],
+  "interface.knowledge_kind_dossier": [],
+  "interface.knowledge_kind_theme": [],
+  "interface.knowledge_kind_pattern": [],
+  "interface.knowledge_kind_gap": [],
+  "interface.knowledge_kind_connection": [],
+  "interface.knowledge_kind_hypothesis": [],
+  "interface.knowledge_kind_research_gap": [],
+  "interface.knowledge_kind_safety_conflict": [],
+  "interface.knowledge_low_relevance": [],
+  "interface.knowledge_deduction": [],
+  "interface.knowledge_conflict": [],
+  "interface.knowledge_verification_unverified": [],
+  "interface.knowledge_verification_supported": [],
+  "interface.knowledge_verification_contradicted": [],
+  "interface.knowledge_verification_no_evidence": [],
+  "interface.knowledge_detail_subject": [],
+  "interface.knowledge_detail_part": [],
+  "interface.knowledge_detail_form": [],
+  "interface.knowledge_detail_dose": [],
+  "interface.knowledge_detail_duration": [],
+  "interface.knowledge_detail_population": [],
+  "interface.knowledge_sources": [
+    "count"
+  ],
+  "interface.knowledge_no_sources": [],
+  "interface.knowledge_ancestors": [
+    "count"
+  ],
+  "interface.knowledge_ancestors_levels": [],
+  "interface.knowledge_ancestors_level": [
+    "count",
+    "level"
+  ],
+  "interface.knowledge_ancestors_empty": [],
+  "interface.knowledge_fragment_missing": [],
+  "interface.knowledge_quote_legend": [],
   "interface.hero_title_emphasis": [],
   "interface.hero_assistant_label": [],
   "interface.hero_library_label": [],

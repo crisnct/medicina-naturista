@@ -20,6 +20,7 @@ from backend.core.contracts import (
     LookupHerbImage,
     LookupHerbSafety,
     LookupHerbSafetyEvidence,
+    LookupKnowledgeLevel,
     ReadLocalModels,
     RecommendReportOutput,
     RecordReportBatchUsage,
@@ -67,3 +68,4 @@ class Dependencies:
     report_herb_safety: LoadReportHerbSafety | None = None
     local_models: ReadLocalModels | None = None
     learning: ControlLearning | None = None
+    knowledge_lookup: LookupKnowledgeLevel | None = None

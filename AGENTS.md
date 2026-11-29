@@ -179,9 +179,11 @@ aliases for the Windows lock.
   SQL in `ai/knowledge_repository.py`): a claim is kept only when its quote is located in the
   fragment, and the stored quote is the fragment's text, never the model's. Bump
   `knowledge_l1.OUTPUT_VERSION` when the meaning of the stored output changes: every unpublished
-  run with the old prompt hash is then abandoned and the cache is not reused. The web app reads only
-  `knowledge_runs`, for the admin's learning control (`/api/learning`, `ai/learning_control.py`,
-  rules in `core/learning.py`); the build always runs on the host, started, stopped and paused for
+  run with the old prompt hash is then abandoned and the cache is not reused. The web app reads
+  `knowledge_runs` for the admin's learning control (`/api/learning`, `ai/learning_control.py`,
+  rules in `core/learning.py`) and, for every chat, only the active runs' items and sources
+  (`ai/knowledge_view.py`, `/api/knowledge/…`; a request is recognized locally, never by the model;
+  pages carry the run or index generation and answer `KNOWLEDGE_STALE` after a republication); the build always runs on the host, started, stopped and paused for
   local reports by the LLM host agent (`/knowledge…` through the orchestrator relay, outside its
   change lock, never waiting for the build), never in the web process.
 - Model output is re-validated in `ai/report_validation.py`: recommendations citing fragments that

@@ -185,6 +185,52 @@ class ControlLearning(Protocol):
     def stop(self, level: int | None) -> LearningState: ...
 
 
+KnowledgeKind = Literal[
+    "claim",
+    "question",
+    "fact",
+    "dossier",
+    "theme",
+    "pattern",
+    "gap",
+    "connection",
+    "hypothesis",
+    "research_gap",
+    "safety_conflict",
+]
+KnowledgeRelevance = Literal["normal", "low"]
+
+
+# The catalog entity a knowledge view is filtered by: its key (`herb:<name>`, `condition:<name>`)
+# and the name shown in the view's language.
+class KnowledgeSubject(TypedDict):
+    key: str
+    name: str
+    type: Literal["herb", "condition"]
+
+
+class KnowledgeKindCount(TypedDict):
+    kind: KnowledgeKind
+    count: int
+
+
+# One published knowledge level as the chat shows it. `version` is the active run (L1-L4) or the
+# index generation (L0) the pages are read from; a newer publication makes the pages stale.
+class KnowledgeOverview(TypedDict):
+    status: Literal["ready", "not_built"]
+    level: int
+    version: NotRequired[str]
+    itemsCount: NotRequired[int]
+    publishedUtc: NotRequired[str | None]
+    model: NotRequired[str]
+    kinds: NotRequired[list[KnowledgeKindCount]]
+    subject: NotRequired[KnowledgeSubject | None]
+    query: NotRequired[str | None]
+
+
+LookupKnowledgeLevel = Callable[[int, "str | None"], KnowledgeOverview]
+
+
 # Shows the check to the user and blocks until the answer; raises when the job is cancelled.
 class ConfirmResources(Protocol):
     def __call__(self, check: ResourceCheck) -> ResourceDecision: ...
@@ -309,7 +355,7 @@ class HerbEvidenceReference(TypedDict):
 class HerbHighlight(TypedDict):
     start: int
     end: int
-    kind: Literal["herb", "condition", "warning"]
+    kind: Literal["herb", "condition", "warning", "quote"]
 
 
 class HerbEvidenceFragment(TypedDict):

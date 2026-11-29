@@ -311,6 +311,14 @@ class _Slot:
     messages: list[str]
     keys: list[str]
     results: list[Extraction | None]
+    # The keys answered from the cache when the fragment was prepared.
+    cached: frozenset[str] = frozenset()
+
+    # Whether any window had to be asked of the model; a fragment answered from the cache alone
+    # takes no model time.
+    @property
+    def asked(self) -> bool:
+        return any(key not in self.cached for key in self.keys)
 
     @property
     def complete(self) -> bool:
@@ -333,8 +341,11 @@ class LevelOneBuild:
     prompt: str = field(init=False)
     prompt_sha: str = field(init=False)
     schema: dict[str, Any] = field(init=False)
-    # (monotonic time, units done) at the start of the current speed sample.
+    # (monotonic time, model units) at the start of the current speed sample.
     _speed_mark: tuple[float, int] | None = field(init=False, default=None)
+    # Fragments that needed the model; only they enter the speed, since a resumed run first goes
+    # through the fragments that gave nothing, answered from the cache in milliseconds.
+    _model_units: int = field(init=False, default=0)
 
     def __post_init__(self) -> None:
         self.prompt = system_prompt(self.language)
@@ -368,7 +379,7 @@ class LevelOneBuild:
         results = [extraction_from_output(cached[key]) if key in cached else None for key in keys]
         self._add("windows", len(windows))
         self._add("cache_hits", len(cached))
-        return _Slot(fragment, text, windows, messages, keys, results)
+        return _Slot(fragment, text, windows, messages, keys, results, frozenset(cached))
 
     # Runs in a worker thread. An answer that is truncated or not the promised JSON is asked again
     # on the two halves of the window; at the smallest size the window is given up (and cached so).
@@ -436,12 +447,12 @@ class LevelOneBuild:
 
     # The seconds per unit as a moving average over samples of SPEED_SAMPLE_UNITS units, saved with
     # the progress, where the app's time left reads it. A sample starts once the model answers, so
-    # neither the server's start nor a pause enters it.
+    # neither the server's start nor a pause enters it, and counts only fragments sent to the model.
     def _sample_speed(self) -> None:
         if self._speed_mark is None:
             return
         started, done = self._speed_mark
-        units = self.units_done - done
+        units = self._model_units - done
         if units < SPEED_SAMPLE_UNITS:
             return
         now = time.monotonic()
@@ -454,7 +465,7 @@ class LevelOneBuild:
             3,
         )
         self.counters["speed_samples"] = int(self.counters.get("speed_samples", 0)) + 1
-        self._speed_mark = (now, self.units_done)
+        self._speed_mark = (now, self._model_units)
 
     def _stop_requested(self) -> bool:
         if self.stopping or self.stop is None or not self.stop.requested():
@@ -473,7 +484,9 @@ class LevelOneBuild:
     def _finish(self, slot: _Slot) -> None:
         items = self._items(slot)
         self.units_done += 1
-        self._sample_speed()
+        if slot.asked:
+            self._model_units += 1
+            self._sample_speed()
         self.counters["usage"] = dict(self.model.usage)
         if items:
             self.repository.write_fragment(
@@ -517,7 +530,7 @@ class LevelOneBuild:
 
         try:
             with self.model.serving(self.stop):
-                self._speed_mark = (time.monotonic(), self.units_done)
+                self._speed_mark = (time.monotonic(), self._model_units)
                 for fragment in fragments:
                     if self._stop_requested():
                         break

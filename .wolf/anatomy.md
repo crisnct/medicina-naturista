@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-11-29T06:02:20.154Z
-> Files: 588 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-11-29T06:49:53.309Z
+> Files: 591 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -251,6 +251,10 @@
 - `compare_samples.py` — Compare two L1 sample review files (aiWork/knowledge-l1-sample/*.md): v1 run 7 vs the v2 sample. (~1219 tok)
 - `export_l1.py` — Export the level 1 knowledge of one run to Markdown files, grouped by subject. (~1373 tok)
 - `probe_failed.py` — Ask the L1 model again for a few windows that failed in a sample and save the raw answers. (~631 tok)
+
+## aiWork/e5-preview/
+
+- `main.tsx` — Preview harness for E5: the real KnowledgeLevelPanel in a chat bubble, with a mocked API serving (~1026 tok)
 
 ## aiWork/emb4b/
 
@@ -511,9 +515,10 @@
 - `index_state.py` — One PostgreSQL advisory lock and compatibility contract for the index. (~1796 tok)
 - `knowledge_l1.py` — Level 1 of the multilevel knowledge: prompt, output schema, windows, quote location, linking. (~8053 tok)
 - `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~5084 tok)
+- `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~6468 tok)
 - `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~938 tok)
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2373 tok)
-- `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~9708 tok)
+- `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~10357 tok)
 - `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~9882 tok)
 - `ollama_loading.py` — Loads of the app's local Ollama models go through the LLM host agent, so Colibri's model leaves (~906 tok)
 - `providers.py` — Per-provider transport settings for report generation. (~2646 tok)
@@ -554,7 +559,7 @@
 
 ## src/backend/core/
 
-- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~3686 tok)
+- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~4030 tok)
 - `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~17652 tok)
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
 - `herb_categories.py` — Catalog groups and ranking scopes, independent of taxonomy and matching names. (~992 tok)
@@ -669,6 +674,7 @@
 - `HerbWarningsPanel.tsx` — groups (~1081 tok)
 - `Hero.tsx` — Hero (~868 tok)
 - `HeroEmblem.tsx` — Emblems for the hero kicker. Hero.tsx renders one of them; to switch back, change the import (~943 tok)
+- `KnowledgeLevelPanel.tsx` — KIND_LABELS (~4311 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)
 - `LearningControl.tsx` — STATUS_LABELS — renders table, modal (~4334 tok)
 - `LocalModelsDock.tsx` — RUNTIMES (~1518 tok)
@@ -704,7 +710,7 @@
 - `backup_database.bat` (~552 tok)
 - `backup_database.ps1` — Declares Invoke (~403 tok)
 - `build_hybrid_index.py` — Incrementally sync a traceable, local-only hybrid index for a Markdown (~21606 tok)
-- `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); level 1 for now. (~10583 tok)
+- `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); level 1 for now. (~10790 tok)
 - `caution_herb_ranking.py` — Prepare and publish warning projections using indexed data and caches only, without AI. (~284 tok)
 - `clean_documents.py` — Rewrite Markdown source files in place so that the fragments sent to the AI (~20376 tok)
 - `colibri_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the Colibri host agent. (~622 tok)

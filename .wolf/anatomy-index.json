@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-11-29T06:02:20.154Z",
-    "fileCount": 588,
+    "lastScanned": "2026-11-29T06:49:53.309Z",
+    "fileCount": 591,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "9984c188a4621ae4bb812ffa8e2c580a6faab1219c12a6051c4617acd776fd98",
-    "storeUpdatedAt": "2026-11-29T06:02:20.166Z",
-    "rootHash": "27396057af372bed"
+    "renderedHash": "414f3cece00ec11db2396a7b7ba8b77f7fad8e10dbfad7c449a135942b24b725",
+    "storeUpdatedAt": "2026-11-29T06:49:53.361Z",
+    "rootHash": "d92a48ffa648dfa2"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -1016,82 +1016,96 @@
     },
     "src/backend/ai/message_classification.py": {
       "description": "Small, validated intent decisions through the existing local Ollama model.",
-      "tokens": 9708,
-      "hash": "79b1ccc6cdf32fa2",
-      "size": 33995,
-      "mtimeMs": 1795682985844.6304,
-      "updatedAt": "2026-11-26T08:49:46.091Z",
+      "tokens": 10357,
+      "hash": "b23c0fae1c06e7f3",
+      "size": 36266,
+      "mtimeMs": 1795932980738.0562,
+      "updatedAt": "2026-11-29T06:16:21.620Z",
       "source": "hook",
       "symbols": [
         {
           "name": "MessageClassification",
           "kind": "class",
-          "startLine": 36,
-          "endLine": 79,
+          "startLine": 39,
+          "endLine": 82,
           "tokens": 667
         },
         {
           "name": "explicit_remedy_request",
           "kind": "fn",
-          "startLine": 80,
-          "endLine": 118,
-          "tokens": 560
+          "startLine": 83,
+          "endLine": 121,
+          "tokens": 543
+        },
+        {
+          "name": "KnowledgeRequest",
+          "kind": "class",
+          "startLine": 122,
+          "endLine": 151,
+          "tokens": 400
+        },
+        {
+          "name": "explicit_knowledge_request",
+          "kind": "fn",
+          "startLine": 152,
+          "endLine": 163,
+          "tokens": 145
         },
         {
           "name": "_top_categories",
           "kind": "fn",
-          "startLine": 119,
-          "endLine": 135,
+          "startLine": 164,
+          "endLine": 180,
           "tokens": 160
         },
         {
           "name": "_top_decision",
           "kind": "fn",
-          "startLine": 136,
-          "endLine": 162,
+          "startLine": 181,
+          "endLine": 207,
           "tokens": 216
         },
         {
           "name": "_condition_herb_top",
           "kind": "fn",
-          "startLine": 163,
-          "endLine": 241,
+          "startLine": 208,
+          "endLine": 286,
           "tokens": 1014
         },
         {
           "name": "explicit_herb_top",
           "kind": "fn",
-          "startLine": 242,
-          "endLine": 347,
+          "startLine": 287,
+          "endLine": 392,
           "tokens": 1393
         },
         {
           "name": "complete_general_question",
           "kind": "fn",
-          "startLine": 348,
-          "endLine": 371,
+          "startLine": 393,
+          "endLine": 416,
           "tokens": 301
         },
         {
           "name": "explicit_herb_request",
           "kind": "fn",
-          "startLine": 372,
-          "endLine": 409,
+          "startLine": 417,
+          "endLine": 454,
           "tokens": 458
         },
         {
           "name": "_semantic_condition_top",
           "kind": "fn",
-          "startLine": 410,
-          "endLine": 451,
+          "startLine": 455,
+          "endLine": 496,
           "tokens": 478
         },
         {
           "name": "MessageClassifier",
           "kind": "class",
-          "startLine": 452,
-          "endLine": 728,
-          "tokens": 3930
+          "startLine": 497,
+          "endLine": 778,
+          "tokens": 4001
         }
       ]
     },
@@ -3750,11 +3764,11 @@
     },
     "src/backend/core/contracts.py": {
       "description": "Shared data and port contracts; independent of HTTP and the UI.",
-      "tokens": 3686,
-      "hash": "b69ecdbcb9197f45",
-      "size": 12898,
-      "mtimeMs": 1795885815983.4353,
-      "updatedAt": "2026-11-28T17:10:16.208Z",
+      "tokens": 4030,
+      "hash": "42e754113bd1b31e",
+      "size": 14105,
+      "mtimeMs": 1795932952574.416,
+      "updatedAt": "2026-11-29T06:15:52.796Z",
       "source": "hook",
       "symbols": [
         {
@@ -3845,127 +3859,127 @@
           "name": "ControlLearning",
           "kind": "class",
           "startLine": 182,
-          "endLine": 188,
-          "tokens": 89
+          "endLine": 205,
+          "tokens": 175
+        },
+        {
+          "name": "KnowledgeSubject",
+          "kind": "class",
+          "startLine": 206,
+          "endLine": 211,
+          "tokens": 30
+        },
+        {
+          "name": "KnowledgeKindCount",
+          "kind": "class",
+          "startLine": 212,
+          "endLine": 218,
+          "tokens": 76
+        },
+        {
+          "name": "KnowledgeOverview",
+          "kind": "class",
+          "startLine": 219,
+          "endLine": 234,
+          "tokens": 151
         },
         {
           "name": "ConfirmResources",
           "kind": "class",
-          "startLine": 189,
-          "endLine": 192,
+          "startLine": 235,
+          "endLine": 238,
           "tokens": 30
         },
         {
           "name": "ReportModelRuntime",
           "kind": "class",
-          "startLine": 193,
-          "endLine": 207,
+          "startLine": 239,
+          "endLine": 253,
           "tokens": 124
         },
         {
           "name": "EstimateReportDuration",
           "kind": "class",
-          "startLine": 208,
-          "endLine": 213,
+          "startLine": 254,
+          "endLine": 259,
           "tokens": 52
         },
         {
           "name": "RecommendReportOutput",
           "kind": "class",
-          "startLine": 214,
-          "endLine": 219,
+          "startLine": 260,
+          "endLine": 265,
           "tokens": 48
         },
         {
           "name": "RetrievalProtocol",
           "kind": "class",
-          "startLine": 220,
-          "endLine": 227,
+          "startLine": 266,
+          "endLine": 273,
           "tokens": 74
         },
         {
           "name": "EmailProtocol",
           "kind": "class",
-          "startLine": 228,
-          "endLine": 237,
+          "startLine": 274,
+          "endLine": 283,
           "tokens": 103
         },
         {
           "name": "ReportHerbSafety",
           "kind": "class",
-          "startLine": 238,
-          "endLine": 256,
+          "startLine": 284,
+          "endLine": 302,
           "tokens": 218
         },
         {
           "name": "HerbCondition",
           "kind": "class",
-          "startLine": 257,
-          "endLine": 265,
+          "startLine": 303,
+          "endLine": 311,
           "tokens": 55
         },
         {
           "name": "HerbContraindication",
           "kind": "class",
-          "startLine": 266,
-          "endLine": 269,
+          "startLine": 312,
+          "endLine": 315,
           "tokens": 21
         },
         {
           "name": "HerbLookupResult",
           "kind": "class",
-          "startLine": 270,
-          "endLine": 298,
+          "startLine": 316,
+          "endLine": 344,
           "tokens": 318
         },
         {
           "name": "HerbEvidenceReference",
           "kind": "class",
-          "startLine": 299,
-          "endLine": 308,
+          "startLine": 345,
+          "endLine": 354,
           "tokens": 92
         },
         {
           "name": "HerbHighlight",
           "kind": "class",
-          "startLine": 309,
-          "endLine": 314,
-          "tokens": 32
+          "startLine": 355,
+          "endLine": 360,
+          "tokens": 35
         },
         {
           "name": "HerbEvidenceFragment",
           "kind": "class",
-          "startLine": 315,
-          "endLine": 326,
+          "startLine": 361,
+          "endLine": 372,
           "tokens": 75
         },
         {
           "name": "HerbEvidencePage",
           "kind": "class",
-          "startLine": 327,
-          "endLine": 337,
-          "tokens": 79
-        },
-        {
-          "name": "LookupHerbEvidence",
-          "kind": "class",
-          "startLine": 338,
-          "endLine": 350,
-          "tokens": 91
-        },
-        {
-          "name": "HerbSafetyReference",
-          "kind": "class",
-          "startLine": 351,
-          "endLine": 356,
-          "tokens": 32
-        },
-        {
-          "name": "HerbWarning",
-          "kind": "class",
-          "startLine": 357,
-          "endLine": 416,
-          "tokens": 426
+          "startLine": 373,
+          "endLine": 462,
+          "tokens": 628
         }
       ]
     },
@@ -15633,11 +15647,11 @@
     },
     "src/scripts/build_knowledge.py": {
       "description": "Build the multilevel knowledge from the index fragments (plan 2026-11-27); level 1 for now.",
-      "tokens": 10583,
-      "hash": "4af194c3f6cdb866",
-      "size": 37049,
-      "mtimeMs": 1795902912758.1687,
-      "updatedAt": "2026-11-28T21:55:13.576Z",
+      "tokens": 10790,
+      "hash": "8dd46e105b9ed72d",
+      "size": 37773,
+      "mtimeMs": 1795934992514.4841,
+      "updatedAt": "2026-11-29T06:49:53.307Z",
       "source": "hook",
       "symbols": [
         {
@@ -15672,70 +15686,70 @@
           "name": "_Slot",
           "kind": "class",
           "startLine": 305,
-          "endLine": 320,
-          "tokens": 112
+          "endLine": 328,
+          "tokens": 210
         },
         {
           "name": "LevelOneBuild",
           "kind": "class",
-          "startLine": 321,
-          "endLine": 577,
-          "tokens": 3126
+          "startLine": 329,
+          "endLine": 590,
+          "tokens": 3232
         },
         {
           "name": "_review_entry",
           "kind": "fn",
-          "startLine": 578,
-          "endLine": 591,
+          "startLine": 591,
+          "endLine": 604,
           "tokens": 211
         },
         {
           "name": "embed_items",
           "kind": "fn",
-          "startLine": 592,
-          "endLine": 628,
+          "startLine": 605,
+          "endLine": 641,
           "tokens": 427
         },
         {
           "name": "sample_fragments",
           "kind": "fn",
-          "startLine": 629,
-          "endLine": 638,
+          "startLine": 642,
+          "endLine": 651,
           "tokens": 84
         },
         {
           "name": "_lines",
           "kind": "fn",
-          "startLine": 639,
-          "endLine": 644,
+          "startLine": 652,
+          "endLine": 657,
           "tokens": 85
         },
         {
           "name": "write_review",
           "kind": "fn",
-          "startLine": 645,
-          "endLine": 715,
+          "startLine": 658,
+          "endLine": 728,
           "tokens": 826
         },
         {
           "name": "build_level_one",
           "kind": "fn",
-          "startLine": 716,
-          "endLine": 825,
+          "startLine": 729,
+          "endLine": 838,
           "tokens": 1154
         },
         {
           "name": "parse_args",
           "kind": "fn",
-          "startLine": 826,
-          "endLine": 843,
+          "startLine": 839,
+          "endLine": 856,
           "tokens": 204
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 844,
-          "endLine": 886,
+          "startLine": 857,
+          "endLine": 899,
           "tokens": 540
         }
       ]
@@ -16269,6 +16283,284 @@
           "startLine": 56,
           "endLine": 124,
           "tokens": 889
+        }
+      ]
+    },
+    "src/backend/ai/knowledge_view.py": {
+      "description": "Read-only views of the published multilevel knowledge for the chat (plan section 9b).",
+      "tokens": 6468,
+      "hash": "b7c18b2383025ee2",
+      "size": 22644,
+      "mtimeMs": 1795933735186.657,
+      "updatedAt": "2026-11-29T06:28:55.448Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "KnowledgeItem",
+          "kind": "class",
+          "startLine": 46,
+          "endLine": 67,
+          "tokens": 123
+        },
+        {
+          "name": "KnowledgeFragment",
+          "kind": "class",
+          "startLine": 68,
+          "endLine": 80,
+          "tokens": 100
+        },
+        {
+          "name": "KnowledgeItemsPage",
+          "kind": "class",
+          "startLine": 81,
+          "endLine": 89,
+          "tokens": 60
+        },
+        {
+          "name": "KnowledgeSourcesPage",
+          "kind": "class",
+          "startLine": 90,
+          "endLine": 96,
+          "tokens": 40
+        },
+        {
+          "name": "KnowledgeLevelCount",
+          "kind": "class",
+          "startLine": 97,
+          "endLine": 101,
+          "tokens": 20
+        },
+        {
+          "name": "KnowledgeAncestorsPage",
+          "kind": "class",
+          "startLine": 102,
+          "endLine": 110,
+          "tokens": 55
+        },
+        {
+          "name": "stale",
+          "kind": "fn",
+          "startLine": 111,
+          "endLine": 114,
+          "tokens": 34
+        },
+        {
+          "name": "_like",
+          "kind": "fn",
+          "startLine": 115,
+          "endLine": 120,
+          "tokens": 61
+        },
+        {
+          "name": "_plain",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 124,
+          "tokens": 28
+        },
+        {
+          "name": "_herb_name",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 130,
+          "tokens": 93
+        },
+        {
+          "name": "_subject",
+          "kind": "fn",
+          "startLine": 131,
+          "endLine": 155,
+          "tokens": 271
+        },
+        {
+          "name": "_begin",
+          "kind": "fn",
+          "startLine": 156,
+          "endLine": 159,
+          "tokens": 36
+        },
+        {
+          "name": "_active_run",
+          "kind": "fn",
+          "startLine": 160,
+          "endLine": 169,
+          "tokens": 91
+        },
+        {
+          "name": "knowledge_overview",
+          "kind": "fn",
+          "startLine": 170,
+          "endLine": 221,
+          "tokens": 593
+        },
+        {
+          "name": "_item",
+          "kind": "fn",
+          "startLine": 222,
+          "endLine": 283,
+          "tokens": 614
+        },
+        {
+          "name": "_items_page",
+          "kind": "fn",
+          "startLine": 284,
+          "endLine": 329,
+          "tokens": 395
+        },
+        {
+          "name": "_word_pattern",
+          "kind": "fn",
+          "startLine": 330,
+          "endLine": 334,
+          "tokens": 49
+        },
+        {
+          "name": "_herb",
+          "kind": "fn",
+          "startLine": 335,
+          "endLine": 340,
+          "tokens": 52
+        },
+        {
+          "name": "_condition",
+          "kind": "fn",
+          "startLine": 341,
+          "endLine": 345,
+          "tokens": 62
+        },
+        {
+          "name": "_subject_matchers",
+          "kind": "fn",
+          "startLine": 346,
+          "endLine": 372,
+          "tokens": 353
+        },
+        {
+          "name": "_fragments_page",
+          "kind": "fn",
+          "startLine": 373,
+          "endLine": 433,
+          "tokens": 632
+        },
+        {
+          "name": "knowledge_page",
+          "kind": "fn",
+          "startLine": 434,
+          "endLine": 458,
+          "tokens": 244
+        },
+        {
+          "name": "_published_item",
+          "kind": "fn",
+          "startLine": 459,
+          "endLine": 472,
+          "tokens": 136
+        },
+        {
+          "name": "_quote_span",
+          "kind": "fn",
+          "startLine": 473,
+          "endLine": 479,
+          "tokens": 93
+        },
+        {
+          "name": "knowledge_sources",
+          "kind": "fn",
+          "startLine": 480,
+          "endLine": 548,
+          "tokens": 940
+        },
+        {
+          "name": "knowledge_ancestors",
+          "kind": "fn",
+          "startLine": 549,
+          "endLine": 599,
+          "tokens": 613
+        }
+      ]
+    },
+    "src/frontend/components/KnowledgeLevelPanel.tsx": {
+      "description": "KIND_LABELS",
+      "tokens": 4311,
+      "hash": "d6702958eea1b3fe",
+      "size": 15088,
+      "mtimeMs": 1795933216651.6516,
+      "updatedAt": "2026-11-29T06:20:17.571Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "errorText",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 36,
+          "tokens": 38
+        },
+        {
+          "name": "isTerminal",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 40,
+          "tokens": 38
+        },
+        {
+          "name": "number",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 42,
+          "tokens": 19
+        },
+        {
+          "name": "FragmentCard",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 52,
+          "tokens": 194
+        },
+        {
+          "name": "KnowledgeSources",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 81,
+          "tokens": 545
+        },
+        {
+          "name": "KnowledgeAncestors",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 117,
+          "tokens": 690
+        },
+        {
+          "name": "KnowledgeItemCard",
+          "kind": "fn",
+          "startLine": 118,
+          "endLine": 151,
+          "tokens": 703
+        },
+        {
+          "name": "KnowledgeLevelPanel",
+          "kind": "fn",
+          "startLine": 152,
+          "endLine": 241,
+          "tokens": 1644
+        }
+      ]
+    },
+    "aiWork/e5-preview/main.tsx": {
+      "description": "Preview harness for E5: the real KnowledgeLevelPanel in a chat bubble, with a mocked API serving",
+      "tokens": 1026,
+      "hash": "a483091569c0d9c1",
+      "size": 3595,
+      "mtimeMs": 1795933830355.1028,
+      "updatedAt": "2026-11-29T06:30:31.220Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "json",
+          "kind": "fn",
+          "startLine": 20,
+          "endLine": 67,
+          "tokens": 767
         }
       ]
     }

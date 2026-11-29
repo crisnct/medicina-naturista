@@ -1,0 +1,240 @@
+import { useId, useState, type FormEvent } from "react";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { api, ApiError } from "../api/client";
+import type { KnowledgeFilters, KnowledgeFragment, KnowledgeItem, KnowledgeKind, KnowledgeLevelMessage, KnowledgeRelevance } from "../api/types";
+import { locale, tr, type Language } from "../lib/texts";
+import { DoctorAvatar } from "./DoctorAvatar";
+import { HighlightedSource } from "./HerbEvidencePanel";
+
+const KIND_LABELS = {
+  claim: "interface.knowledge_kind_claim",
+  question: "interface.knowledge_kind_question",
+  fact: "interface.knowledge_kind_fact",
+  dossier: "interface.knowledge_kind_dossier",
+  theme: "interface.knowledge_kind_theme",
+  pattern: "interface.knowledge_kind_pattern",
+  gap: "interface.knowledge_kind_gap",
+  connection: "interface.knowledge_kind_connection",
+  hypothesis: "interface.knowledge_kind_hypothesis",
+  research_gap: "interface.knowledge_kind_research_gap",
+  safety_conflict: "interface.knowledge_kind_safety_conflict",
+} as const satisfies Record<KnowledgeKind, string>;
+
+const VERIFICATION_LABELS = {
+  unverified: "interface.knowledge_verification_unverified",
+  supported: "interface.knowledge_verification_supported",
+  contradicted: "interface.knowledge_verification_contradicted",
+  no_evidence: "interface.knowledge_verification_no_evidence",
+} as const;
+
+// A stale page means a new publication: the panel stops and asks for the question again.
+const TERMINAL_CODES = ["KNOWLEDGE_STALE", "SESSION_EXPIRED", "SESSION_CLOSED"];
+
+function errorText(error: unknown): string {
+  return error instanceof ApiError ? error.message : tr("interface.knowledge_error");
+}
+
+function isTerminal(error: unknown): boolean {
+  return error instanceof ApiError && TERMINAL_CODES.includes(error.code ?? "");
+}
+
+const number = (value: number) => value.toLocaleString(locale());
+
+function FragmentCard({ fragment }: { fragment: KnowledgeFragment }) {
+  return <article className="herb-evidence-fragment">
+    {fragment.heading && <h5><HighlightedSource text={fragment.heading} highlights={fragment.headingHighlights} /></h5>}
+    {fragment.text === null
+      ? <p className="knowledge-missing">{tr("interface.knowledge_fragment_missing")}</p>
+      : <p className="herb-evidence-text"><HighlightedSource text={fragment.text} highlights={fragment.textHighlights} /></p>}
+    <p className="fragment-source">{tr("interface.herb_evidence_source", { document: fragment.document, line_start: fragment.lineStart, line_end: fragment.lineEnd })}</p>
+  </article>;
+}
+
+function KnowledgeSources({ item, language }: { item: KnowledgeItem; language: Language }) {
+  const query = useInfiniteQuery({
+    queryKey: ["knowledge-sources", language, item.itemId],
+    initialPageParam: 0,
+    queryFn: ({ pageParam, signal }) => api.getKnowledgeSources(item.itemId, language, pageParam, signal),
+    getNextPageParam: (page) => page.nextOffset ?? undefined,
+    staleTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+  const terminal = isTerminal(query.error);
+  const fragments = terminal ? [] : query.data?.pages.flatMap((page) => page.fragments) ?? [];
+  const page = query.data?.pages[0];
+  return <div className="knowledge-nested" aria-busy={query.isFetching}>
+    {item.kind === "claim" && <p className="herb-evidence-legend"><mark className="herb-evidence-mark-quote">{tr("interface.knowledge_quote_legend")}</mark></p>}
+    {query.isPending && <p role="status">{tr("interface.knowledge_loading")}</p>}
+    {query.isError && <div role="alert">
+      <p>{errorText(query.error)}</p>
+      {!terminal && <button type="button" disabled={query.isFetching} onClick={() => void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch())}>{tr("interface.herb_evidence_retry")}</button>}
+    </div>}
+    {fragments.map((fragment) => <FragmentCard key={`${fragment.textSha256}-${fragment.document}-${fragment.lineStart}`} fragment={fragment} />)}
+    {!terminal && page && <>
+      <p className="herb-evidence-count" role="status">{tr("interface.knowledge_shown", { visible_count: number(fragments.length), total_count: number(page.total) })}</p>
+      {query.hasNextPage && !query.isError && <button type="button" disabled={query.isFetching} onClick={() => void query.fetchNextPage()}>{query.isFetchingNextPage ? tr("interface.knowledge_loading") : tr("interface.herb_evidence_more")}</button>}
+    </>}
+  </div>;
+}
+
+function KnowledgeAncestors({ item, language }: { item: KnowledgeItem; language: Language }) {
+  // null: the server opens the level just below the item.
+  const [level, setLevel] = useState<number | null>(null);
+  const query = useInfiniteQuery({
+    queryKey: ["knowledge-ancestors", language, item.itemId, level],
+    initialPageParam: 0,
+    queryFn: ({ pageParam, signal }) => api.getKnowledgeAncestors(item.itemId, language, level, pageParam, signal),
+    getNextPageParam: (page) => page.nextOffset ?? undefined,
+    staleTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+  const terminal = isTerminal(query.error);
+  const page = query.data?.pages[0];
+  const items = terminal ? [] : query.data?.pages.flatMap((entry) => entry.items) ?? [];
+  return <div className="knowledge-nested" aria-busy={query.isFetching}>
+    {page && page.levels.length > 1 && <div className="knowledge-levels" role="group" aria-label={tr("interface.knowledge_ancestors_levels")}>
+      {page.levels.map((entry) => <button key={entry.level} type="button" aria-pressed={entry.level === page.level} onClick={() => setLevel(entry.level)}>
+        {tr("interface.knowledge_ancestors_level", { level: entry.level, count: number(entry.count) })}
+      </button>)}
+    </div>}
+    {query.isPending && <p role="status">{tr("interface.knowledge_loading")}</p>}
+    {query.isError && <div role="alert">
+      <p>{errorText(query.error)}</p>
+      {!terminal && <button type="button" disabled={query.isFetching} onClick={() => void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch())}>{tr("interface.herb_evidence_retry")}</button>}
+    </div>}
+    {page && page.levels.length === 0 && <p>{tr("interface.knowledge_ancestors_empty")}</p>}
+    {items.map((ancestor) => <KnowledgeItemCard key={ancestor.itemId} item={ancestor} level={page?.level ?? 1} language={language} />)}
+    {!terminal && page && page.levels.length > 0 && <>
+      <p className="herb-evidence-count" role="status">{tr("interface.knowledge_shown", { visible_count: number(items.length), total_count: number(page.total) })}</p>
+      {query.hasNextPage && !query.isError && <button type="button" disabled={query.isFetching} onClick={() => void query.fetchNextPage()}>{query.isFetchingNextPage ? tr("interface.knowledge_loading") : tr("interface.herb_evidence_more")}</button>}
+    </>}
+  </div>;
+}
+
+function KnowledgeItemCard({ item, level, language }: { item: KnowledgeItem; level: number; language: Language }) {
+  const [sourcesOpen, setSourcesOpen] = useState(false);
+  const [ancestorsOpen, setAncestorsOpen] = useState(false);
+  const details = [
+    ["interface.knowledge_detail_subject", item.subject],
+    ["interface.knowledge_detail_part", item.plantPart],
+    ["interface.knowledge_detail_form", item.preparationForm],
+    ["interface.knowledge_detail_dose", item.dose],
+    ["interface.knowledge_detail_duration", item.duration],
+    ["interface.knowledge_detail_population", item.population],
+  ] as const;
+  return <article className={`knowledge-item${item.relevance === "low" ? " knowledge-item-low" : ""}`}>
+    <p className="knowledge-badges">
+      <span className="knowledge-badge">{tr(KIND_LABELS[item.kind])}</span>
+      {item.relevance === "low" && <span className="knowledge-badge knowledge-badge-muted">{tr("interface.knowledge_low_relevance")}</span>}
+      {level === 4 && <span className="knowledge-badge knowledge-badge-deduction">{tr("interface.knowledge_deduction")}</span>}
+      {item.verificationStatus && <span className="knowledge-badge">{tr(VERIFICATION_LABELS[item.verificationStatus])}</span>}
+      {item.conflict && <span className="knowledge-badge knowledge-badge-conflict">{tr("interface.knowledge_conflict")}</span>}
+    </p>
+    <p className="knowledge-body">{item.body}</p>
+    {details.some(([, value]) => value) && <dl className="knowledge-details">
+      {details.filter(([, value]) => value).map(([label, value]) => <div key={label}><dt>{tr(label)}</dt><dd>{value}</dd></div>)}
+    </dl>}
+    <p className="knowledge-links">
+      {item.sourceCount > 0
+        ? <button type="button" className="link-button" aria-expanded={sourcesOpen} onClick={() => setSourcesOpen((open) => !open)}>{tr("interface.knowledge_sources", { count: number(item.sourceCount) })}</button>
+        : <span className="knowledge-missing">{tr("interface.knowledge_no_sources")}</span>}
+      {level >= 2 && <button type="button" className="link-button" aria-expanded={ancestorsOpen} disabled={item.ancestorCount === 0} onClick={() => setAncestorsOpen((open) => !open)}>{tr("interface.knowledge_ancestors", { count: number(item.ancestorCount) })}</button>}
+    </p>
+    {sourcesOpen && <KnowledgeSources item={item} language={language} />}
+    {ancestorsOpen && <KnowledgeAncestors item={item} language={language} />}
+  </article>;
+}
+
+export function KnowledgeLevelPanel({ message }: { message: KnowledgeLevelMessage }) {
+  const kindId = useId();
+  const relevanceId = useId();
+  const searchId = useId();
+  const language: Language = message.language ?? "ro";
+  const [kind, setKind] = useState<KnowledgeKind | null>(null);
+  const [relevance, setRelevance] = useState<KnowledgeRelevance | null>(null);
+  const [bySubject, setBySubject] = useState(message.subject !== null);
+  const [draft, setDraft] = useState(message.query ?? "");
+  const [search, setSearch] = useState(message.query ?? "");
+  const filters: KnowledgeFilters = {
+    kind,
+    subject: bySubject ? message.subject?.key ?? null : null,
+    query: search.trim() || null,
+    relevance,
+  };
+  const query = useInfiniteQuery({
+    queryKey: ["knowledge-level", language, message.level, message.version, filters],
+    initialPageParam: 0,
+    queryFn: ({ pageParam, signal }) => api.getKnowledgeLevel(message.level, language, message.version, filters, pageParam, signal),
+    getNextPageParam: (page) => page.nextOffset ?? undefined,
+    staleTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+  const terminal = isTerminal(query.error);
+  const page = query.data?.pages[0];
+  const items = terminal ? [] : query.data?.pages.flatMap((entry) => entry.items ?? []) ?? [];
+  const fragments = terminal ? [] : query.data?.pages.flatMap((entry) => entry.fragments ?? []) ?? [];
+  const shown = message.level === 0 ? fragments.length : items.length;
+  const published = message.publishedUtc ? new Date(message.publishedUtc).toLocaleDateString(locale(), { dateStyle: "medium" }) : "";
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSearch(draft);
+  }
+  return <section className="herb-conditions-panel knowledge-panel" aria-label={tr("interface.knowledge_title", { level: message.level })}>
+    <div className="chatbot-message-header">
+      <DoctorAvatar />
+      <div>
+        <h3>{tr("interface.knowledge_title", { level: message.level })}</h3>
+        <p className="knowledge-summary">{message.level === 0
+          ? tr("interface.knowledge_summary_fragments", { items_count: number(message.itemsCount), model: message.model })
+          : tr("interface.knowledge_summary", { items_count: number(message.itemsCount), date: published, model: message.model })}</p>
+      </div>
+    </div>
+    <div className="herb-evidence-toolbar knowledge-toolbar">
+      {message.level > 0 && message.kinds.length > 1 && <label htmlFor={kindId}>{tr("interface.knowledge_kind_filter")}
+        <select id={kindId} value={kind ?? "all"} onChange={(event) => setKind(event.target.value === "all" ? null : event.target.value as KnowledgeKind)}>
+          <option value="all">{tr("common.all")}</option>
+          {message.kinds.map((entry) => <option key={entry.kind} value={entry.kind}>{`${tr(KIND_LABELS[entry.kind])} (${number(entry.count)})`}</option>)}
+        </select>
+      </label>}
+      {message.level > 0 && <label htmlFor={relevanceId}>{tr("interface.knowledge_relevance_filter")}
+        <select id={relevanceId} value={relevance ?? "all"} onChange={(event) => setRelevance(event.target.value === "all" ? null : event.target.value as KnowledgeRelevance)}>
+          <option value="all">{tr("common.all")}</option>
+          <option value="normal">{tr("interface.knowledge_relevance_normal")}</option>
+          <option value="low">{tr("interface.knowledge_relevance_low")}</option>
+        </select>
+      </label>}
+      {message.subject && <label className="knowledge-subject">
+        <input type="checkbox" checked={bySubject} onChange={(event) => setBySubject(event.target.checked)} />
+        {tr(message.subject.type === "herb" ? "interface.knowledge_subject_herb" : "interface.knowledge_subject_condition", { name: message.subject.name })}
+      </label>}
+      <form className="knowledge-search" role="search" onSubmit={submit}>
+        <label htmlFor={searchId}>{tr("interface.knowledge_search_label")}
+          <input id={searchId} type="search" maxLength={200} value={draft} onChange={(event) => setDraft(event.target.value)} />
+        </label>
+        <button type="submit" disabled={query.isFetching && !query.isFetchingNextPage}>{tr("interface.knowledge_search_button")}</button>
+      </form>
+    </div>
+    {message.query && <p className="knowledge-notice">{tr("interface.knowledge_query_notice", { query: message.query })}</p>}
+    <div className="knowledge-results" aria-busy={query.isFetching}>
+      {query.isPending && <p role="status">{tr("interface.knowledge_loading")}</p>}
+      {query.isError && <div role="alert">
+        <p>{errorText(query.error)}</p>
+        {!terminal && <button type="button" disabled={query.isFetching} onClick={() => void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch())}>{tr("interface.herb_evidence_retry")}</button>}
+      </div>}
+      {message.level === 0
+        ? fragments.map((fragment) => <FragmentCard key={fragment.chunkId ?? fragment.textSha256} fragment={fragment} />)
+        : items.map((item) => <KnowledgeItemCard key={item.itemId} item={item} level={message.level} language={language} />)}
+      {!terminal && page && <>
+        {shown === 0 && <p>{tr("interface.knowledge_empty")}</p>}
+        <p className="herb-evidence-count" role="status">{tr("interface.knowledge_shown", { visible_count: number(shown), total_count: number(page.total) })}</p>
+        {query.hasNextPage && !query.isError && <button type="button" disabled={query.isFetching} onClick={() => void query.fetchNextPage()}>{query.isFetchingNextPage ? tr("interface.knowledge_loading") : tr("interface.herb_evidence_more")}</button>}
+      </>}
+    </div>
+  </section>;
+}

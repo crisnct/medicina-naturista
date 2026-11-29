@@ -4249,3 +4249,14 @@ description: chronological action log per session, consolidated weekly
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
+| 08:12 | Session end: 13 writes across 7 files (knowledge_l1.py, knowledge_repository.py, build_knowledge.py, AGENTS.md, compare_samples.py) | 6 reads | ~6074 tok |
+| 08:15 | Edited src/backend/core/contracts.py | modified KnowledgeSubject() | ~369 |
+| 08:15 | Edited src/backend/core/contracts.py | modified HerbEvidenceFragment() | ~29 |
+| 08:16 | Edited src/backend/ai/message_classification.py | modified explicit_knowledge_request() | ~555 |
+| 08:16 | Edited src/backend/ai/message_classification.py | added 1 import(s) | ~28 |
+| 08:16 | Edited src/backend/ai/message_classification.py | modified explicit_knowledge_request() | ~75 |
+| 08:17 | Created src/backend/ai/knowledge_view.py | — | ~6306 |
+| 08:20 | Created src/frontend/components/KnowledgeLevelPanel.tsx | — | ~4311 |
+| 08:28 | Edited src/backend/ai/knowledge_view.py | 2→6 lines | ~105 |
+| 08:30 | Created aiWork/e5-preview/main.tsx | — | ~1026 |
+| 08:49 | Edited src/scripts/build_knowledge.py | modified asked() | ~113 |

@@ -15,7 +15,12 @@ from backend.ai.categories import category_selection
 from backend.ai.client import AIUnavailable
 from backend.ai.condition_ai import catalog_condition_names, resolved_for
 from backend.ai.conditions import ResolvedQuery, _normalize, resolve_query
-from backend.ai.message_classification import MessageClassification, explicit_herb_top
+from backend.ai.message_classification import (
+    KnowledgeRequest,
+    MessageClassification,
+    explicit_herb_top,
+    explicit_knowledge_request,
+)
 from backend.ai.report_validation import ValidatedReport, validate_report
 from backend.ai.search import ALL_SIGNALS, SearchSignals
 from backend.config import Settings
@@ -29,6 +34,7 @@ from backend.core.contracts import (
     ListTopHerbsForCondition,
     LoadReportHerbSafety,
     LookupHerb,
+    LookupKnowledgeLevel,
     RecommendReportOutput,
     RecordReportBatchUsage,
     RecordReportMetrics,
@@ -309,6 +315,8 @@ class ConversationService:
     report_batch_workers: int | None = None
     report_max_output_tokens: int | None = None
     report_thinking_tokens: int | None = None
+    # A published knowledge level for the chat (plan 9b); None answers that it is unavailable.
+    knowledge_lookup: LookupKnowledgeLevel | None = None
 
     # Measurements must never stop a report: without them the configured budget applies.
     def _learned_thinking_tokens(self) -> int | None:
@@ -577,6 +585,14 @@ class ConversationService:
                         )
                     )
                     return self._commit_route(operation, notices)
+            # An explicit request for a knowledge level needs neither the classifier nor a search.
+            knowledge = (
+                explicit_knowledge_request(routing.message) if selected_herb is None else None
+            )
+            if knowledge is not None:
+                self._clear_pending(routing)
+                routing.intent = "cunostinte"
+                return self._route_knowledge(operation, knowledge, notices)
             try:
                 self.store.checkpoint(operation)
                 with operation_budget(self.budget(operation)):
@@ -650,17 +666,7 @@ class ConversationService:
             if EMAIL_PATTERN.fullmatch(routing.message):
                 decision = MessageClassification(intent="email_raport")
             routing.intent = decision.intent
-            routing.classified = True
-            routing.clarification = ""
-            routing.herb_choices = ()
-            routing.top_herb_choices = ()
-            routing.top_count = None
-            routing.top_category = None
-            routing.top_clarification = None
-            routing.top_condition = None
-            routing.top_condition_choices = ()
-            if decision.intent != "top_plante":
-                routing.top_condition_required = False
+            self._clear_pending(routing, keep_top_condition=decision.intent == "top_plante")
             if decision.intent == "diverse" and not decision.needs_clarification:
                 notices.append(text_message("assistant", general_question_notice()))
             if decision.intent == "email_raport":
@@ -727,6 +733,50 @@ class ConversationService:
             return cancelled(startSearch=False, identifyCondition=False)
         finally:
             self.store.finish_operation(operation)
+
+    # A routed message answers whatever question was pending.
+    @staticmethod
+    def _clear_pending(routing: MessageRouting, *, keep_top_condition: bool = False) -> None:
+        routing.classified = True
+        routing.clarification = ""
+        routing.herb_choices = ()
+        routing.top_herb_choices = ()
+        routing.top_count = None
+        routing.top_category = None
+        routing.top_clarification = None
+        routing.top_condition = None
+        routing.top_condition_choices = ()
+        if not keep_top_condition:
+            routing.top_condition_required = False
+
+    # The level's published knowledge as a chat panel the user pages through; a level not built
+    # yet is said in words.
+    def _route_knowledge(
+        self,
+        operation: SessionOperation,
+        request: KnowledgeRequest,
+        notices: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        if self.knowledge_lookup is None:
+            raise ApplicationError("KNOWLEDGE_UNAVAILABLE", tr("errors.knowledge_unavailable"), 503)
+        with operation_budget(self.budget(operation)):
+            data = self.knowledge_lookup(request.level, request.subject)
+        self.store.checkpoint(operation)
+        if data["status"] == "not_built":
+            notices.append(
+                text_message(
+                    "assistant", tr("conversation.knowledge_level_not_built", level=request.level)
+                )
+            )
+        else:
+            notices.append(
+                {
+                    "kind": "knowledge_level",
+                    "role": "assistant",
+                    **{key: value for key, value in data.items() if key != "status"},
+                }
+            )
+        return self._commit_route(operation, notices)
 
     def _commit_route(
         self,

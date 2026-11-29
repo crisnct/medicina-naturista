@@ -1260,6 +1260,38 @@ button.cat-toggle.cat-toggle-open svg {
 /* Fragments panel: the patient's conditions (green) and the words the lexical search found (yellow). */
 .herb-evidence-mark-searched { background: #bbf7d0; color: #153d27; }
 .herb-evidence-mark-lexical { background: #fef08a; color: #44360a; }
+/* Knowledge levels in the chat (plan 9b): the quote of an L1 claim in its source fragment. */
+.herb-evidence-mark-quote { background: #c7e3f6; color: #123a57; }
+.knowledge-panel .chatbot-message-header h3 { margin: 0; }
+.knowledge-summary { margin: .25rem 0 0; font-size: .9rem; color: #405436; overflow-wrap: anywhere; }
+.knowledge-toolbar { margin-top: .75rem; }
+.knowledge-toolbar input[type="search"] { max-width: 100%; padding: .4rem .6rem; border: 1px solid #9aad91; border-radius: .4rem; }
+.knowledge-search { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
+.knowledge-search label { display: grid; gap: .35rem; }
+.knowledge-subject { display: flex !important; align-items: center; gap: .4rem; }
+.knowledge-notice { font-size: .85rem; color: #5c3b12; }
+.knowledge-results { margin-top: .5rem; }
+.knowledge-item { border-top: 1px solid #d8dfc6; margin-top: 1rem; padding-top: .75rem; overflow-wrap: anywhere; }
+.knowledge-item-low .knowledge-body { color: #5f6b58; }
+.knowledge-badges { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 .35rem; }
+.knowledge-badge { padding: .05rem .45rem; border-radius: .6rem; background: #e3ead3; color: #285c42; font-size: .75rem; font-weight: 600; }
+.knowledge-badge-muted { background: #ececec; color: #555; }
+.knowledge-badge-deduction { background: #fde7c8; color: #6b3d0a; }
+.knowledge-badge-conflict { background: #fbd5d5; color: #7a1d1d; }
+.knowledge-body { margin: 0 0 .35rem; line-height: 1.5; }
+.knowledge-details { display: flex; flex-wrap: wrap; gap: .15rem 1rem; margin: 0 0 .35rem; font-size: .85rem; color: #405436; }
+.knowledge-details > div { display: flex; gap: .3rem; }
+.knowledge-details dt { font-weight: 600; }
+.knowledge-details dd { margin: 0; }
+.knowledge-links { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; font-size: .9rem; }
+.knowledge-links .link-button { padding: 0; border: 0; background: none; color: #285c42; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.knowledge-links .link-button:disabled { color: #8a8a8a; cursor: default; text-decoration: none; }
+.knowledge-missing { color: #777; font-style: italic; }
+.knowledge-nested { margin: .5rem 0 0 .75rem; padding-left: .75rem; border-left: 3px solid #d8dfc6; }
+.knowledge-levels { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
+.knowledge-levels button[aria-pressed="true"] { font-weight: 700; }
+.knowledge-panel mark { border-radius: .15rem; }
+.knowledge-panel button:focus-visible, .knowledge-panel select:focus-visible, .knowledge-panel input:focus-visible { outline: 2px solid #285c42; outline-offset: 3px; }
 .fragments-panel-legend { display: flex; flex-wrap: wrap; gap: .75rem; font-size: .85rem; margin: .5rem 0; }
 .fragments-panel-list mark { border-radius: .15rem; }
 .herb-warnings-group > h5 { margin: .9rem 0 .35rem; padding-bottom: .1rem; font-size: .85rem; font-style: italic; border-bottom: 1px solid #b5b5b5; }

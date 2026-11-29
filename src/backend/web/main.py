@@ -36,6 +36,12 @@ from backend.ai.herb_safety import (
 )
 from backend.ai.herbs import load_herbs
 from backend.ai.index_state import IndexUnavailable, index_reader
+from backend.ai.knowledge_view import (
+    knowledge_ancestors,
+    knowledge_overview,
+    knowledge_page,
+    knowledge_sources,
+)
 from backend.ai.learning_control import LearningControl, knowledge_models
 from backend.ai.local_models import LocalModels
 from backend.ai.message_classification import MessageClassifier
@@ -52,6 +58,7 @@ from backend.core.contracts import (
     ControlLearning,
     HerbSafetyEvidencePage,
     HerbSafetyPage,
+    KnowledgeKind,
     ReportEffort,
     ReportModel,
 )
@@ -724,6 +731,7 @@ def _conversation(
         report_batch_workers=batch_workers,
         report_max_output_tokens=max_output_tokens,
         report_thinking_tokens=thinking_tokens,
+        knowledge_lookup=deps.knowledge_lookup or knowledge_overview,
     )
 
 
@@ -872,6 +880,63 @@ def _learning(request: Request) -> ControlLearning:
             "KNOWLEDGE_STATE_UNAVAILABLE", tr("errors.knowledge_state_unavailable"), 503
         )
     return learning
+
+
+# Every visitor with a chat reads every level (D11). The pages carry the language and version of
+# their chat message; a newer publication answers KNOWLEDGE_STALE.
+def _knowledge_request(request: Request, language: str):
+    _require_initialized(request)
+    deps = _deps(request)
+    deps.request_limiter.check((_client_ip(request), deps.settings.max_requests_per_minute))
+    _current(request)
+    return language_scope(validate_language(language))
+
+
+@router.get("/api/knowledge/items/{item_id}/sources")
+def get_knowledge_sources(
+    request: Request,
+    item_id: int = Path(ge=1, le=9223372036854775807),
+    language: Literal["ro", "en"] = Query(),
+    offset: int = Query(default=0, ge=0, le=2147483647),
+):
+    with _knowledge_request(request, language):
+        return knowledge_sources(item_id, offset=offset)
+
+
+@router.get("/api/knowledge/items/{item_id}/ancestors")
+def get_knowledge_ancestors(
+    request: Request,
+    item_id: int = Path(ge=1, le=9223372036854775807),
+    language: Literal["ro", "en"] = Query(),
+    level: int | None = Query(default=None, ge=1, le=3),
+    offset: int = Query(default=0, ge=0, le=2147483647),
+):
+    with _knowledge_request(request, language):
+        return knowledge_ancestors(item_id, level=level, offset=offset)
+
+
+@router.get("/api/knowledge/{level}")
+def get_knowledge_level(
+    request: Request,
+    level: int = Path(ge=0, le=4),
+    language: Literal["ro", "en"] = Query(),
+    version: str = Query(pattern=r"^[A-Za-z0-9_.:-]{1,128}$"),
+    offset: int = Query(default=0, ge=0, le=2147483647),
+    kind: KnowledgeKind | None = Query(default=None),
+    subject: str | None = Query(default=None, pattern=r"^(herb|condition):\S.{0,239}$"),
+    q: str | None = Query(default=None, min_length=1, max_length=200),
+    relevance: Literal["normal", "low"] | None = Query(default=None),
+):
+    with _knowledge_request(request, language):
+        return knowledge_page(
+            level,
+            version,
+            offset=offset,
+            kind=kind,
+            subject_key=subject,
+            query=q.strip() or None if q else None,
+            relevance=relevance,
+        )
 
 
 @router.get("/api/learning")

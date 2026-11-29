@@ -1,0 +1,600 @@
+"""Read-only views of the published multilevel knowledge for the chat (plan section 9b).
+
+Only active runs (L1-L4) and the current index (L0) are read, inside one index reader transaction.
+A page names the version its message was built from; once another run or index generation is
+published the version no longer matches and the page answers KNOWLEDGE_STALE, so the user asks
+again. Nothing here calls a model or searches: a level is listed, filtered and paged.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any, NotRequired, TypedDict
+
+from psycopg import Connection
+from psycopg_pool import PoolTimeout
+
+from backend.ai.conditions import Condition, find_conditions
+from backend.ai.herb_association_rules import NameMatcher
+from backend.ai.herb_evidence import highlights
+from backend.ai.herb_index_catalog import normalize_herb_name
+from backend.ai.herb_repository import catalog_snapshot
+from backend.ai.herbs import Herb
+from backend.ai.index_state import IndexUnavailable, index_reader
+from backend.ai.knowledge_l1 import strip_diacritics
+from backend.core.contracts import (
+    HerbHighlight,
+    KnowledgeKind,
+    KnowledgeKindCount,
+    KnowledgeOverview,
+    KnowledgeRelevance,
+    KnowledgeSubject,
+)
+from backend.core.errors import ApplicationError
+from backend.core.language import Language, current_language
+from backend.core.operation_context import checkpoint
+from backend.core.texts import tr
+
+PAGE_SIZE = 20
+# A filter over a whole level scans it; bound the worst case instead of holding a pool connection.
+STATEMENT_TIMEOUT = "15s"
+# Romanian letters with diacritics and their plain forms, for matching text typed without them
+# against fragments written with them (both cedilla and comma forms occur in the corpus).
+_RO_LETTERS = ("ăâîșşțţ", "aaiisstt")
+
+
+class KnowledgeItem(TypedDict):
+    itemId: int
+    kind: KnowledgeKind
+    body: str
+    subjectKey: str | None
+    subject: str
+    relation: str
+    object: str
+    subjectType: str
+    plantPart: str
+    preparationForm: str
+    dose: str
+    duration: str
+    population: str
+    relevance: KnowledgeRelevance
+    sourceCount: int
+    ancestorCount: int
+    origin: str
+    verificationStatus: str | None
+    conflict: bool
+
+
+class KnowledgeFragment(TypedDict):
+    chunkId: int | None
+    textSha256: str
+    document: str
+    lineStart: int
+    lineEnd: int
+    heading: str
+    # None when the fragment is no longer in the index (its document was changed or deleted).
+    text: str | None
+    headingHighlights: list[HerbHighlight]
+    textHighlights: list[HerbHighlight]
+
+
+class KnowledgeItemsPage(TypedDict):
+    level: int
+    version: str
+    total: int
+    nextOffset: int | None
+    items: NotRequired[list[KnowledgeItem]]
+    fragments: NotRequired[list[KnowledgeFragment]]
+
+
+class KnowledgeSourcesPage(TypedDict):
+    itemId: int
+    total: int
+    nextOffset: int | None
+    fragments: list[KnowledgeFragment]
+
+
+class KnowledgeLevelCount(TypedDict):
+    level: int
+    count: int
+
+
+class KnowledgeAncestorsPage(TypedDict):
+    itemId: int
+    level: int | None
+    levels: list[KnowledgeLevelCount]
+    total: int
+    nextOffset: int | None
+    items: list[KnowledgeItem]
+
+
+def stale() -> ApplicationError:
+    return ApplicationError("KNOWLEDGE_STALE", tr("errors.knowledge_stale"), 409)
+
+
+def _like(value: str) -> str:
+    escaped = value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
+# The plain lowercase form both sides of a text filter are compared in.
+def _plain(value: str) -> str:
+    return strip_diacritics(" ".join(value.split())).casefold()
+
+
+def _herb_name(herb: Herb, language: Language) -> str:
+    return herb.ro if language == "ro" else herb.en or herb.latin or herb.ro
+
+
+# A condition named alone wins, then a product named alone; anything else (several entities, none)
+# filters by text, so the request is never refused and the header says which filter applies.
+def _subject(
+    connection: Connection, text: str, language: Language
+) -> tuple[KnowledgeSubject | None, str | None]:
+    conditions = find_conditions(text)
+    if len(conditions) == 1:
+        condition = conditions[0]
+        return {
+            "key": f"condition:{condition.name}",
+            "name": condition.display_name,
+            "type": "condition",
+        }, None
+    herbs = catalog_snapshot(connection).catalog.mentions(text) if not conditions else []
+    # A canonical name wins over another product's regional alias ("musetel"), as in L1 linking.
+    canonical = [
+        herb for herb in herbs if normalize_herb_name(herb.ro) == normalize_herb_name(text)
+    ]
+    if len(canonical) == 1:
+        herbs = canonical
+    if len(herbs) == 1:
+        return {
+            "key": f"herb:{herbs[0].ro}",
+            "name": _herb_name(herbs[0], language),
+            "type": "herb",
+        }, None
+    return None, " ".join(text.split())
+
+
+def _begin(connection: Connection) -> None:
+    connection.execute(f"SET LOCAL statement_timeout = '{STATEMENT_TIMEOUT}'")
+
+
+def _active_run(connection: Connection, language: str, level: int) -> tuple[Any, ...] | None:
+    return connection.execute(
+        """
+        SELECT run_id, model, published_utc FROM knowledge_runs
+        WHERE language = %s AND level = %s AND is_active
+        """,
+        (language, level),
+    ).fetchone()
+
+
+def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOverview:
+    language = current_language()
+    try:
+        with index_reader() as (connection, metadata):
+            _begin(connection)
+            subject, query = (
+                _subject(connection, subject_text, language) if subject_text else (None, None)
+            )
+            if level == 0:
+                row = connection.execute(
+                    "SELECT count(*) FROM chunks WHERE language = %s", (language,)
+                ).fetchone()
+                assert row is not None
+                return {
+                    "status": "ready",
+                    "level": 0,
+                    "version": metadata.index_generation,
+                    "itemsCount": int(row[0]),
+                    "publishedUtc": None,
+                    "model": metadata.model_name,
+                    "kinds": [],
+                    "subject": subject,
+                    "query": query,
+                }
+            run = _active_run(connection, language, level)
+            if run is None:
+                return {"status": "not_built", "level": level}
+            kinds: list[KnowledgeKindCount] = [
+                {"kind": kind, "count": int(count)}
+                for kind, count in connection.execute(
+                    """
+                    SELECT kind, count(*) FROM knowledge_items WHERE run_id = %s
+                    GROUP BY kind ORDER BY count(*) DESC, kind
+                    """,
+                    (run[0],),
+                ).fetchall()
+            ]
+            return {
+                "status": "ready",
+                "level": level,
+                "version": str(run[0]),
+                "itemsCount": sum(entry["count"] for entry in kinds),
+                "publishedUtc": run[2].isoformat() if run[2] else None,
+                "model": str(run[1]),
+                "kinds": kinds,
+                "subject": subject,
+                "query": query,
+            }
+    except PoolTimeout:
+        raise IndexUnavailable("INDEX_UNAVAILABLE") from None
+
+
+def _item(row: tuple[Any, ...]) -> KnowledgeItem:
+    (
+        item_id,
+        kind,
+        body,
+        subject_key,
+        attributes,
+        source_count,
+        ancestor_count,
+        origin,
+        verification,
+    ) = row
+
+    def field(name: str) -> str:
+        value = attributes.get(name)
+        return "" if value is None else str(value)
+
+    return {
+        "itemId": int(item_id),
+        "kind": kind,
+        "body": body,
+        "subjectKey": subject_key,
+        "subject": field("subject"),
+        "relation": field("relation"),
+        "object": field("object"),
+        "subjectType": field("subject_type"),
+        "plantPart": field("plant_part"),
+        "preparationForm": field("preparation_form"),
+        "dose": field("dose"),
+        "duration": field("duration"),
+        "population": field("population"),
+        "relevance": "low" if attributes.get("relevance") == "low" else "normal",
+        "sourceCount": int(source_count),
+        "ancestorCount": int(ancestor_count),
+        "origin": origin,
+        "verificationStatus": verification,
+        "conflict": kind == "safety_conflict" or bool(attributes.get("conflict")),
+    }
+
+
+_ITEM_COLUMNS = (
+    "i.item_id, i.kind, i.body, i.subject_key, i.attributes, i.source_count, i.ancestor_count, "
+    "i.origin, i.verification_status"
+)
+
+# Every filter is optional; a NULL parameter disables it. Questions and other items without a
+# relevance count as normal. Built once from constants: no value enters the statement text.
+_ITEMS_FILTER = """
+FROM knowledge_items i
+WHERE i.run_id = %(run_id)s
+  AND (%(kind)s::text IS NULL OR i.kind = %(kind)s)
+  AND (%(subject)s::text IS NULL OR i.subject_key = %(subject)s
+       OR i.attributes->>'object_key' = %(subject)s)
+  AND (%(relevance)s::text IS NULL
+       OR COALESCE(i.attributes->>'relevance', 'normal') = %(relevance)s)
+  AND (%(query)s::text IS NULL
+       OR translate(lower(i.body), %(from)s, %(to)s) LIKE %(query)s
+       OR translate(lower(i.attributes->>'subject'), %(from)s, %(to)s) LIKE %(query)s
+       OR translate(lower(i.attributes->>'object'), %(from)s, %(to)s) LIKE %(query)s)
+"""
+
+
+def _items_page(
+    connection: Connection,
+    level: int,
+    version: str,
+    offset: int,
+    kind: KnowledgeKind | None,
+    subject_key: str | None,
+    query: str | None,
+    relevance: KnowledgeRelevance | None,
+) -> KnowledgeItemsPage:
+    language = current_language()
+    run = _active_run(connection, language, level)
+    if run is None or str(run[0]) != version:
+        raise stale()
+    params = {
+        "run_id": run[0],
+        "kind": kind,
+        "subject": subject_key,
+        "relevance": relevance,
+        "query": _like(_plain(query)) if query else None,
+        "from": _RO_LETTERS[0],
+        "to": _RO_LETTERS[1],
+        "limit": PAGE_SIZE,
+        "offset": offset,
+    }
+    row = connection.execute("SELECT count(*) " + _ITEMS_FILTER, params).fetchone()
+    assert row is not None
+    total = int(row[0])
+    rows = connection.execute(
+        "SELECT "
+        + _ITEM_COLUMNS
+        + _ITEMS_FILTER
+        + "ORDER BY i.item_id LIMIT %(limit)s OFFSET %(offset)s",
+        params,
+    ).fetchall()
+    items = [_item(row) for row in rows]
+    return {
+        "level": level,
+        "version": version,
+        "total": total,
+        "nextOffset": offset + len(items) if items and offset + len(items) < total else None,
+        "items": items,
+    }
+
+
+# A catalog name as a whole-word regular expression over the plain text of a fragment.
+def _word_pattern(name: str) -> str:
+    words = [re.sub(r"([^0-9a-z])", r"\\\1", word) for word in _plain(name).split()]
+    return r"\m" + r"\s+".join(words) + r"\M"
+
+
+def _herb(connection: Connection, name: str) -> Herb | None:
+    return next(
+        (herb for herb in catalog_snapshot(connection).catalog.herbs if herb.ro == name), None
+    )
+
+
+def _condition(name: str) -> Condition | None:
+    return next((found for found in find_conditions(name) if found.name == name), None)
+
+
+# The subject's names marked in a fragment, as in the product evidence panel.
+def _subject_matchers(
+    connection: Connection, subject_key: str | None
+) -> tuple[NameMatcher, NameMatcher]:
+    empty = NameMatcher(())
+    if not subject_key:
+        return empty, empty
+    kind, _, name = subject_key.partition(":")
+    if kind == "herb" and (herb := _herb(connection, name)) is not None:
+        names = tuple((normalize_herb_name(term), (herb.id,)) for term in herb.names)
+        return NameMatcher(tuple((term, ids) for term, ids in names if term)), empty
+    if kind == "condition" and (condition := _condition(name)) is not None:
+        terms = {normalize_herb_name(term) for term in condition.terms}
+        return empty, NameMatcher(tuple((term, (1,)) for term in sorted(terms) if term))
+    return empty, empty
+
+
+_FRAGMENTS_FILTER = """
+FROM chunks c
+WHERE c.language = %(language)s
+  AND (%(condition)s::text IS NULL OR %(condition)s = ANY(c.primary_medical_conditions)
+       OR %(condition)s = ANY(c.secondary_medical_conditions))
+  AND (%(names)s::text[] IS NULL OR translate(lower(c.text), %(from)s, %(to)s) ~ ANY(%(names)s))
+  AND (%(query)s::text IS NULL OR translate(lower(c.text), %(from)s, %(to)s) LIKE %(query)s
+       OR translate(lower(c.heading), %(from)s, %(to)s) LIKE %(query)s)
+"""
+
+
+def _fragments_page(
+    connection: Connection,
+    generation: str,
+    version: str,
+    offset: int,
+    subject_key: str | None,
+    query: str | None,
+) -> KnowledgeItemsPage:
+    if generation != version:
+        raise stale()
+    kind, _, name = (subject_key or "").partition(":")
+    herb = _herb(connection, name) if kind == "herb" else None
+    params = {
+        "language": current_language(),
+        "condition": name if kind == "condition" else None,
+        "names": sorted({_word_pattern(term) for term in herb.names}) if herb else None,
+        "query": _like(_plain(query)) if query else None,
+        "from": _RO_LETTERS[0],
+        "to": _RO_LETTERS[1],
+        "limit": PAGE_SIZE,
+        "offset": offset,
+    }
+    if kind == "herb" and herb is None:
+        params["names"] = []
+    row = connection.execute("SELECT count(*) " + _FRAGMENTS_FILTER, params).fetchone()
+    assert row is not None
+    total = int(row[0])
+    rows = connection.execute(
+        "SELECT c.chunk_id, c.text_sha256, c.source_relative_path, c.line_start, c.line_end, "
+        "c.heading, c.text "
+        + _FRAGMENTS_FILTER
+        + "ORDER BY c.source_relative_path, c.line_start, c.chunk_id "
+        "LIMIT %(limit)s OFFSET %(offset)s",
+        params,
+    ).fetchall()
+    herb_matcher, condition_matcher = _subject_matchers(connection, subject_key)
+    fragments: list[KnowledgeFragment] = []
+    for chunk_id, sha, document, line_start, line_end, heading, text in rows:
+        checkpoint()
+        fragments.append(
+            {
+                "chunkId": chunk_id,
+                "textSha256": sha,
+                "document": document,
+                "lineStart": line_start,
+                "lineEnd": line_end,
+                "heading": heading,
+                "text": text,
+                "headingHighlights": highlights(heading, herb_matcher, condition_matcher),
+                "textHighlights": highlights(text, herb_matcher, condition_matcher),
+            }
+        )
+    return {
+        "level": 0,
+        "version": version,
+        "total": total,
+        "nextOffset": offset + len(rows) if rows and offset + len(rows) < total else None,
+        "fragments": fragments,
+    }
+
+
+def knowledge_page(
+    level: int,
+    version: str,
+    *,
+    offset: int = 0,
+    kind: KnowledgeKind | None = None,
+    subject_key: str | None = None,
+    query: str | None = None,
+    relevance: KnowledgeRelevance | None = None,
+) -> KnowledgeItemsPage:
+    try:
+        with index_reader() as (connection, metadata):
+            _begin(connection)
+            if level == 0:
+                return _fragments_page(
+                    connection, metadata.index_generation, version, offset, subject_key, query
+                )
+            return _items_page(
+                connection, level, version, offset, kind, subject_key, query, relevance
+            )
+    except PoolTimeout:
+        raise IndexUnavailable("INDEX_UNAVAILABLE") from None
+
+
+# The item, when its run is still published in the current language: (level, kind, attributes).
+def _published_item(connection: Connection, item_id: int) -> tuple[int, str, dict[str, Any]]:
+    row = connection.execute(
+        """
+        SELECT r.level, i.kind, i.attributes FROM knowledge_items i
+        JOIN knowledge_runs r USING (run_id)
+        WHERE i.item_id = %s AND r.is_active AND r.language = %s
+        """,
+        (item_id, current_language()),
+    ).fetchone()
+    if row is None:
+        raise stale()
+    return int(row[0]), str(row[1]), dict(row[2])
+
+
+def _quote_span(attributes: dict[str, Any], text: str) -> list[HerbHighlight]:
+    start, end = attributes.get("quote_start"), attributes.get("quote_end")
+    if isinstance(start, int) and isinstance(end, int) and 0 <= start < end <= len(text):
+        return [{"start": start, "end": end, "kind": "quote"}]
+    return []
+
+
+def knowledge_sources(item_id: int, *, offset: int = 0) -> KnowledgeSourcesPage:
+    try:
+        with index_reader() as (connection, _):
+            _begin(connection)
+            _, kind, attributes = _published_item(connection, item_id)
+            row = connection.execute(
+                "SELECT count(*) FROM knowledge_item_sources WHERE item_id = %s", (item_id,)
+            ).fetchone()
+            assert row is not None
+            total = int(row[0])
+            sources = connection.execute(
+                """
+                SELECT language, text_sha256, source_relative_path, line_start, line_end
+                FROM knowledge_item_sources WHERE item_id = %s
+                ORDER BY source_relative_path, line_start, text_sha256
+                LIMIT %s OFFSET %s
+                """,
+                (item_id, PAGE_SIZE, offset),
+            ).fetchall()
+            # The fragments of the page in today's index, by content hash; the occurrence at the
+            # stored place first, since the same text may stand in several documents.
+            current: dict[str, list[tuple[Any, ...]]] = {}
+            if sources:
+                for chunk in connection.execute(
+                    """
+                    SELECT text_sha256, chunk_id, source_relative_path, line_start, line_end,
+                           heading, text
+                    FROM chunks WHERE language = %s AND text_sha256 = ANY(%s)
+                    ORDER BY chunk_id
+                    """,
+                    (sources[0][0], sorted({source[1] for source in sources})),
+                ).fetchall():
+                    current.setdefault(chunk[0], []).append(chunk)
+            fragments: list[KnowledgeFragment] = []
+            for _language, sha, document, line_start, line_end in sources:
+                checkpoint()
+                chunks = sorted(
+                    current.get(sha, []),
+                    key=lambda chunk: (chunk[2] != document, abs(chunk[3] - line_start)),
+                )
+                chunk = chunks[0] if chunks else None
+                text = None if chunk is None else str(chunk[6])
+                fragments.append(
+                    {
+                        "chunkId": None if chunk is None else int(chunk[1]),
+                        "textSha256": sha,
+                        "document": document if chunk is None else str(chunk[2]),
+                        "lineStart": line_start if chunk is None else int(chunk[3]),
+                        "lineEnd": line_end if chunk is None else int(chunk[4]),
+                        "heading": "" if chunk is None else str(chunk[5]),
+                        "text": text,
+                        "headingHighlights": [],
+                        "textHighlights": _quote_span(attributes, text)
+                        if text is not None and kind == "claim"
+                        else [],
+                    }
+                )
+            return {
+                "itemId": item_id,
+                "total": total,
+                "nextOffset": offset + len(sources)
+                if sources and offset + len(sources) < total
+                else None,
+                "fragments": fragments,
+            }
+    except PoolTimeout:
+        raise IndexUnavailable("INDEX_UNAVAILABLE") from None
+
+
+def knowledge_ancestors(
+    item_id: int, *, level: int | None = None, offset: int = 0
+) -> KnowledgeAncestorsPage:
+    try:
+        with index_reader() as (connection, _):
+            _begin(connection)
+            item_level, _, _ = _published_item(connection, item_id)
+            levels: list[KnowledgeLevelCount] = [
+                {"level": int(found), "count": int(count)}
+                for found, count in connection.execute(
+                    """
+                    SELECT ancestor_level, count(*) FROM knowledge_item_ancestors
+                    WHERE item_id = %s GROUP BY ancestor_level ORDER BY ancestor_level DESC
+                    """,
+                    (item_id,),
+                ).fetchall()
+            ]
+            # The level just below opens first (an L2 dossier shows its L1 facts).
+            if level is None:
+                below = [entry["level"] for entry in levels if entry["level"] < item_level]
+                level = below[0] if below else None
+            total = next((entry["count"] for entry in levels if entry["level"] == level), 0)
+            rows = (
+                connection.execute(
+                    "SELECT "
+                    + _ITEM_COLUMNS
+                    + """
+                    FROM knowledge_item_ancestors a
+                    JOIN knowledge_items i ON i.item_id = a.ancestor_item_id
+                    WHERE a.item_id = %s AND a.ancestor_level = %s
+                    ORDER BY i.item_id LIMIT %s OFFSET %s
+                    """,
+                    (item_id, level, PAGE_SIZE, offset),
+                ).fetchall()
+                if level is not None
+                else []
+            )
+            items = [_item(row) for row in rows]
+            return {
+                "itemId": item_id,
+                "level": level,
+                "levels": levels,
+                "total": total,
+                "nextOffset": offset + len(items)
+                if items and offset + len(items) < total
+                else None,
+                "items": items,
+            }
+    except PoolTimeout:
+        raise IndexUnavailable("INDEX_UNAVAILABLE") from None

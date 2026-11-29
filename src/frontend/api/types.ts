@@ -221,7 +221,7 @@ export interface HerbConditionsMessage extends MessageIdentity {
 export interface HerbHighlight {
   start: number;
   end: number;
-  kind: "herb" | "condition" | "warning" | "searched" | "lexical";
+  kind: "herb" | "condition" | "warning" | "searched" | "lexical" | "quote";
 }
 
 export interface HerbWarning {
@@ -274,7 +274,100 @@ export interface HerbEvidencePage {
   cautionRunId?: string;
 }
 
-export type ChatMessage = TextMessage | FragmentsMessage | GenerateMessage | DownloadMessage | HerbConditionsMessage;
+export type KnowledgeKind = "claim" | "question" | "fact" | "dossier" | "theme" | "pattern" | "gap"
+  | "connection" | "hypothesis" | "research_gap" | "safety_conflict";
+export type KnowledgeRelevance = "normal" | "low";
+
+export interface KnowledgeSubject {
+  key: string;
+  name: string;
+  type: "herb" | "condition";
+}
+
+// One published knowledge level shown in the chat. `version` is the run (L1-L4) or the index
+// generation (L0) the pages are read from; after a new publication they answer KNOWLEDGE_STALE.
+export interface KnowledgeLevelMessage extends MessageIdentity {
+  kind: "knowledge_level";
+  role: "assistant";
+  level: number;
+  version: string;
+  itemsCount: number;
+  publishedUtc: string | null;
+  model: string;
+  kinds: { kind: KnowledgeKind; count: number }[];
+  subject: KnowledgeSubject | null;
+  // Free text the subject filter fell back to, when no single catalog entity was recognized.
+  query: string | null;
+}
+
+export interface KnowledgeItem {
+  itemId: number;
+  kind: KnowledgeKind;
+  body: string;
+  subjectKey: string | null;
+  subject: string;
+  relation: string;
+  object: string;
+  subjectType: string;
+  plantPart: string;
+  preparationForm: string;
+  dose: string;
+  duration: string;
+  population: string;
+  relevance: KnowledgeRelevance;
+  sourceCount: number;
+  ancestorCount: number;
+  origin: string;
+  verificationStatus: "unverified" | "supported" | "contradicted" | "no_evidence" | null;
+  conflict: boolean;
+}
+
+export interface KnowledgeFragment {
+  chunkId: number | null;
+  textSha256: string;
+  document: string;
+  lineStart: number;
+  lineEnd: number;
+  heading: string;
+  // null when the fragment is no longer in the index.
+  text: string | null;
+  headingHighlights: HerbHighlight[];
+  textHighlights: HerbHighlight[];
+}
+
+export interface KnowledgeItemsPage {
+  level: number;
+  version: string;
+  total: number;
+  nextOffset: number | null;
+  items?: KnowledgeItem[];
+  fragments?: KnowledgeFragment[];
+}
+
+export interface KnowledgeSourcesPage {
+  itemId: number;
+  total: number;
+  nextOffset: number | null;
+  fragments: KnowledgeFragment[];
+}
+
+export interface KnowledgeAncestorsPage {
+  itemId: number;
+  level: number | null;
+  levels: { level: number; count: number }[];
+  total: number;
+  nextOffset: number | null;
+  items: KnowledgeItem[];
+}
+
+export interface KnowledgeFilters {
+  kind: KnowledgeKind | null;
+  subject: string | null;
+  query: string | null;
+  relevance: KnowledgeRelevance | null;
+}
+
+export type ChatMessage = TextMessage | FragmentsMessage | GenerateMessage | DownloadMessage | HerbConditionsMessage | KnowledgeLevelMessage;
 
 export interface CategoryNode {
   id: string;
@@ -477,7 +570,7 @@ export interface SendMessageResponse extends ResourceInvalidations {
 }
 
 export interface ClassificationResponse extends SendMessageResponse {
-  intent?: "remedii" | "planta" | "diverse" | "email_raport" | "top_plante";
+  intent?: "remedii" | "planta" | "diverse" | "email_raport" | "top_plante" | "cunostinte";
   // The classification needs the local classifier, which Ollama does not hold: nothing was
   // classified; load it and ask again.
   loadClassifierModel?: boolean;
