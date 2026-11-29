@@ -854,8 +854,11 @@ class AIConditionRankTests(RankTestCase):
                 item["condition_in_title"] or item["condition_in_text"] for item in results.values()
             )
         )
-        # The conditions signal stays on, because the message has a (AI) condition.
-        self.assertEqual(results["x/migrena.md"]["signals"], search.ALL_SIGNALS)
+        # The conditions signal stays on, because the message has a (AI) condition; the
+        # questions signal is left out, as there is no published L1 run here.
+        self.assertEqual(
+            results["x/migrena.md"]["signals"], replace(search.ALL_SIGNALS, questions=False)
+        )
 
     def test_the_same_message_without_the_ai_does_not_find_the_synonym(self):
         results = self.by_path(search.rank("tulburare ciudata"))

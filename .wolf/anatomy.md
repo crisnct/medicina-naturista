@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-11-29T07:22:15.845Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-11-29T08:02:39.249Z
 > Files: 591 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -749,7 +749,7 @@
 - `test_herbs_index.py` — Atomic derived associations on an isolated PostgreSQL fixture. (~8606 tok)
 - `test_index_integrity.py` — Failure injection and actual PostgreSQL advisory-lock semantics. (~3935 tok)
 - `test_report_metrics_database.py` — Real metrics transactions against disposable PostgreSQL only. (~1939 tok)
-- `test_search.py` — Tests for the combined fragment score (backend.ai.search): the (~11633 tok)
+- `test_search.py` — Tests for the combined fragment score (backend.ai.search): the (~11671 tok)
 
 ## src/tests/support/
 

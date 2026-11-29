@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-11-29T07:22:15.845Z",
+    "lastScanned": "2026-11-29T08:02:39.249Z",
     "fileCount": 591,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "d36be39d7b3d3b109c5f9be1d56448d0db06a9729826ce535b26d86eefb56784",
-    "storeUpdatedAt": "2026-11-29T07:22:15.899Z",
-    "rootHash": "cd6da6c8719ef848"
+    "renderedHash": "09695d2ba593d75782ae976f0b283c6eaef7665125c472db5d3007a4564b14dc",
+    "storeUpdatedAt": "2026-11-29T08:02:39.298Z",
+    "rootHash": "120fe36f61c01962"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -9621,11 +9621,11 @@
     },
     "src/tests/integration/test_search.py": {
       "description": "Tests for the combined fragment score (backend.ai.search): the",
-      "tokens": 11633,
-      "hash": "d604c095f29d38ad",
-      "size": 40714,
-      "mtimeMs": 1795936934960.316,
-      "updatedAt": "2026-11-29T07:22:15.837Z",
+      "tokens": 11671,
+      "hash": "5edc15aba4ef9f0e",
+      "size": 40847,
+      "mtimeMs": 1795939358288.5845,
+      "updatedAt": "2026-11-29T08:02:39.246Z",
       "source": "hook",
       "symbols": [
         {
@@ -9807,8 +9807,8 @@
           "name": "AIConditionRankTests",
           "kind": "class",
           "startLine": 821,
-          "endLine": 885,
-          "tokens": 884
+          "endLine": 888,
+          "tokens": 921
         }
       ]
     },

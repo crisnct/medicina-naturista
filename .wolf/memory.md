@@ -4292,3 +4292,6 @@ description: chronological action log per session, consolidated weekly
 | 09:11 | Edited src/backend/core/report_metrics.py | 4→5 lines | ~43 |
 | 09:11 | Edited src/backend/core/report_metrics.py | 2→3 lines | ~53 |
 | 09:22 | Edited src/tests/integration/test_search.py | 2→3 lines | ~38 |
+<!-- session:ODc0N2U0MGYtYTcyOS00N2FhLTliMGMtOWNhZGM1ZTI0OWEz -->
+| 2026-11-29T07:37:19.050Z | E6: questions signal Q (code D) in score grammar, search SQL, UI checkbox, evaluate_retrieval --formula and condition split, q_rank in citation log; Q formula set in .env at user's request | src/backend/core/score_formula.py,src/backend/ai/search.py,src/backend/ai/retrieval.py,src/scripts/evaluate_retrieval.py,src/frontend/components/CategoryFilterPanel.tsx,README.md,architecture/fragment-search-and-scoring.xmind,.env | 453 unit + 117 pytest + 58 frontend pass; eval without Q nDCG 0.7128->0.7136; Q gate pending L1 publish |
+| 10:02 | Edited src/tests/integration/test_search.py | 2→5 lines | ~84 |
