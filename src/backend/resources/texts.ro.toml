@@ -498,6 +498,8 @@ learning_summary_running = "L{level} rulează · {eta} rămase"
 learning_summary_estimating = "L{level} rulează · se estimează…"
 # Parameters: level
 learning_summary_stopping = "L{level} se oprește…"
+# Parameters: new, removed
+learning_summary_changes = "index schimbat: {new} fragmente noi, {removed} dispărute"
 # Parameters: level
 learning_summary_paused = "L{level} în pauză pentru un raport"
 # Parameters: level
@@ -536,16 +538,26 @@ learning_outdated = "neactualizat: {reasons}"
 learning_outdated_model = "alt model"
 learning_outdated_prompt = "alt prompt"
 learning_outdated_index = "index schimbat"
+learning_outdated_consolidation = "consolidare nouă"
 learning_outdated_lower_level = "nivelul inferior republicat"
 # Parameters: date, language
 learning_language_published = "{language}: publicat {date}"
 # Parameters: language
 learning_language_not_published = "{language}: nepublicat"
+learning_language_duration = "durata învățării: {duration}"
+learning_duration_minutes = "{minutes} min"
+learning_duration_hours = "{hours} h {minutes} min"
 # Parameters: done, total
 learning_units = "{done} / {total} fragmente"
 learning_units_embedding = "{done} / {total} vectori"
 learning_phase_extracting = "extragere"
 learning_phase_embedding = "calculul vectorilor"
+learning_phase_consolidating = "consolidare: fapte, conflicte și graf"
+learning_index_changes_title = "Schimbări în index față de L1 publicat"
+# Parameters: language, new, removed
+learning_index_changes = "{language}: {new} fragmente noi, {removed} dispărute"
+# Parameters: count, language, percent
+learning_removal_warning = "Au dispărut {count} fragmente ({percent}%) din indexul {language}. L1 nu retrage sursele lor fără confirmarea ta: dacă reindexarea e completă și intenționată, pornește L1 și confirmă retragerea."
 # Parameters: speed, requests
 learning_generation = "generare: {speed} tok/s · {requests} cereri active"
 # Parameters: requests
@@ -564,6 +576,7 @@ learning_start_all = "Pornește toate nivelurile, în ordine"
 learning_stop_all = "Oprește tot"
 learning_confirm_yes = "Da, în ordine"
 learning_confirm_no = "Nu"
+learning_confirm_removal = "Da, retrage sursele"
 learning_command_failed = "Comanda nu a putut fi trimisă. Încearcă din nou."
 learning_state_failed = "Starea învățării nu poate fi citită acum."
 
@@ -750,6 +763,7 @@ knowledge_state_unavailable = "Starea învățării multinivel nu poate fi citit
 knowledge_build_running = "O construire a cunoștințelor pornită din afara aplicației rulează deja. Așteptați să se termine sau opriți tot și încercați din nou."
 knowledge_level_not_implemented = "Nivelul L{level} nu este implementat încă."
 knowledge_lower_level_required = "L{level} se construiește din L{lower}, care nu e publicat încă. Pornesc întâi L{lower}?"
+knowledge_removal_confirmation_required = "Au dispărut {count} fragmente ({percent}%) din indexul {index}. Dacă reindexarea e completă și intenționată, confirmă retragerea."
 knowledge_start_failed = "Agentul LLM nu a putut porni construirea cunoștințelor. Verificați mediul .venv al proiectului și jurnalul logs/knowledge-build.log."
 ai_response_invalid = "Răspunsul AI nu a putut fi validat. Încercați din nou."
 ai_response_invalid_retry = "Răspunsul AI nu a putut fi validat. Puteți încerca din nou."

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-11-29T13:52:04.338Z
-> Files: 600 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-11-29T17:50:49.027Z
+> Files: 602 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -10,7 +10,7 @@
 ## ./
 
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~4478 tok)
+- `AGENTS.md` — AGENTS.md (~4857 tok)
 - `CLAUDE.md` — Claude Code entry point (~384 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~5732 tok)
 - `pyproject.toml` — " = ["E402"] (~629 tok)
@@ -85,7 +85,7 @@
 - `2026-11-24-ollama-gpu-si-model-embeddings-chat.md` — Descărcarea modelelor Ollama înainte de vLLM și încărcarea modelului de embeddings la întrebări (~2114 tok)
 - `2026-11-24-qwen3-embedding-4b.md` — Trecerea la Qwen3-Embedding-4B (~3925 tok)
 - `2026-11-25-ultimul-model-raport-in-panou.md` — Plan: ultimul model AI folosit la un raport, afisat in panoul de generare (~1595 tok)
-- `2026-11-27-invatare-multinivel-din-embeddinguri.md` — Plan: învățare multinivel (L0–L4) din fragmente și embeddinguri (~23375 tok)
+- `2026-11-27-invatare-multinivel-din-embeddinguri.md` — Plan: învățare multinivel (L0–L4) din fragmente și embeddinguri (~43331 tok)
 - `2026-11-27-verificare-reocr-viziune-extract-pdf.md` — Plan: PaddleOCR pentru paginile scanate în `extract_pdf_markdown.py` (~3460 tok)
 - `2026-11-29-merging-qwen35-4b-romana.md` — Plan: un qwen3.5:4b mai bun în română prin model merging (cu Qwen3.5-4B-EU) (~4880 tok)
 - `2026-11-29-test-calitate-raport-ro-vs-en-qwen35-4b.md` — Test: calitatea raportului qwen3.5:4b (vLLM) pe fragmente RO vs EN (~3097 tok)
@@ -528,13 +528,14 @@
 - `herb_safety.py` — Read published model-knowledge messages; consultation never invokes a model. (~1386 tok)
 - `herbs.py` — PostgreSQL plants/products and the strict parser for offline botanical sources. (~3667 tok)
 - `index_state.py` — One PostgreSQL advisory lock and compatibility contract for the index. (~1796 tok)
-- `knowledge_l1.py` — Level 1 of the multilevel knowledge: prompt, output schema, windows, quote location, linking. (~8053 tok)
-- `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~5192 tok)
-- `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~6468 tok)
-- `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~2052 tok)
+- `knowledge_consolidation.py` — Level 1 consolidation (plan 2026-11-27, phase 3 and 3.5b): the run's claims become facts and the (~4488 tok)
+- `knowledge_l1.py` — Level 1 of the multilevel knowledge: prompt, output schema, windows, quote location, linking. (~8246 tok)
+- `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~7964 tok)
+- `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~6799 tok)
+- `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~2284 tok)
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2373 tok)
 - `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~10357 tok)
-- `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~9882 tok)
+- `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~9958 tok)
 - `ollama_loading.py` — Loads of the app's local Ollama models go through the LLM host agent, so Colibri's model leaves (~906 tok)
 - `providers.py` — Per-provider transport settings for report generation. (~2646 tok)
 - `report_validation.py` — Validate the report contract against the exact evidence snapshot. (~2070 tok)
@@ -579,7 +580,7 @@
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
 - `herb_categories.py` — Catalog groups and ranking scopes, independent of taxonomy and matching names. (~992 tok)
 - `language.py` — Validated languages and isolated execution scopes; no process-wide mutable locale. (~353 tok)
-- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~5043 tok)
+- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~6495 tok)
 - `models.py` — Minimal medical context collected before report generation. (~6401 tok)
 - `operation_context.py` — Propagate a worker's deadline to synchronous I/O without changing public ports. (~2035 tok)
 - `report_batches.py` — Whole-fragment batches and lossless exact deduplication for one report worker. (~825 tok)
@@ -628,10 +629,11 @@
 - `043_gripa_flu_synonyms.sql` — Plain English names of Gripa; the catalog only had "seasonal flu". Safe to run more than once. (~94 tok)
 - `046_report_feedback.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~1329 tok)
 - `047_knowledge_levels.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~3138 tok)
+- `048_knowledge_consolidation.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~730 tok)
 
 ## src/backend/persistence/
 
-- `learning_status.py` — Read-only snapshot of the multilevel knowledge runs for the learning control, in one short (~1068 tok)
+- `learning_status.py` — Read-only snapshot of the multilevel knowledge runs for the learning control, in one short (~1234 tok)
 - `report_metrics.py` — Short, bounded transactions for published report measurements. (~1057 tok)
 
 ## src/backend/reporting/
@@ -725,7 +727,7 @@
 - `backup_database.bat` (~552 tok)
 - `backup_database.ps1` — Declares Invoke (~403 tok)
 - `build_hybrid_index.py` — Incrementally sync a traceable, local-only hybrid index for a Markdown (~21606 tok)
-- `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); level 1 for now. (~11214 tok)
+- `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); level 1 for now. (~13464 tok)
 - `caution_herb_ranking.py` — Prepare and publish warning projections using indexed data and caches only, without AI. (~284 tok)
 - `clean_documents.py` — Rewrite Markdown source files in place so that the fragments sent to the AI (~20376 tok)
 - `colibri_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the Colibri host agent. (~622 tok)
@@ -738,7 +740,7 @@
 - `herb_product_safety_index.py` — One local-model request per uncached catalog product; no corpus or association inference. (~3632 tok)
 - `herb_safety_index.py` — Shared progress helpers and the public safety command, which uses product knowledge. (~647 tok)
 - `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~705 tok)
-- `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~17606 tok)
+- `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~17796 tok)
 - `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4244 tok)
 - `manage_texts.py` — Export public copy and regenerate key/parameter metadata, never a second editable catalog. (~783 tok)
 - `pdf_chapters.py` — Recover a book's chapters from the running heads printed at the top of its pages. (~3287 tok)

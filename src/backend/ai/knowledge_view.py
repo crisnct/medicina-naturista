@@ -481,11 +481,25 @@ def _published_item(connection: Connection, item_id: int) -> tuple[int, str, dic
     return int(row[0]), str(row[1]), dict(row[2])
 
 
-def _quote_span(attributes: dict[str, Any], text: str) -> list[HerbHighlight]:
-    start, end = attributes.get("quote_start"), attributes.get("quote_end")
-    if isinstance(start, int) and isinstance(end, int) and 0 <= start < end <= len(text):
-        return [{"start": start, "end": end, "kind": "quote"}]
-    return []
+# The quotes to mark in a source fragment: a claim's own quote; for a fact, the quotes of its claims
+# that stand in this fragment (attributes.quotes, by fragment hash).
+def _quote_spans(
+    kind: str, attributes: dict[str, Any], text_sha256: str, text: str
+) -> list[HerbHighlight]:
+    if kind == "claim":
+        spans = [[attributes.get("quote_start"), attributes.get("quote_end")]]
+    elif kind == "fact" and isinstance(attributes.get("quotes"), dict):
+        spans = attributes["quotes"].get(text_sha256) or []
+    else:
+        return []
+    marks: list[HerbHighlight] = []
+    for span in spans:
+        if not (isinstance(span, list) and len(span) == 2):
+            continue
+        start, end = span
+        if isinstance(start, int) and isinstance(end, int) and 0 <= start < end <= len(text):
+            marks.append({"start": start, "end": end, "kind": "quote"})
+    return sorted(marks, key=lambda mark: mark["start"])
 
 
 def knowledge_sources(item_id: int, *, offset: int = 0) -> KnowledgeSourcesPage:
@@ -540,9 +554,9 @@ def knowledge_sources(item_id: int, *, offset: int = 0) -> KnowledgeSourcesPage:
                         "heading": "" if chunk is None else str(chunk[5]),
                         "text": text,
                         "headingHighlights": [],
-                        "textHighlights": _quote_span(attributes, text)
-                        if text is not None and kind == "claim"
-                        else [],
+                        "textHighlights": []
+                        if text is None
+                        else _quote_spans(kind, attributes, sha, text),
                     }
                 )
             return {

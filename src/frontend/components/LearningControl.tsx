@@ -21,6 +21,7 @@ const OUTDATED_LABELS = {
   model: "interface.learning_outdated_model",
   prompt: "interface.learning_outdated_prompt",
   index: "interface.learning_outdated_index",
+  consolidation: "interface.learning_outdated_consolidation",
   lower_level: "interface.learning_outdated_lower_level",
 } as const;
 const LEVEL_NAMES = {
@@ -32,6 +33,7 @@ const LEVEL_NAMES = {
 const PHASE_LABELS = {
   extracting: "interface.learning_phase_extracting",
   embedding: "interface.learning_phase_embedding",
+  consolidating: "interface.learning_phase_consolidating",
 } as const;
 // A level whose build process exists: it can be stopped, not started.
 const WORKING = new Set(["running", "stopping", "paused_for_report"]);
@@ -45,6 +47,14 @@ function formatEta(seconds: number): string {
   const minutes = Math.round(seconds / 60);
   if (minutes < 60) return tr("interface.learning_eta_minutes", { minutes });
   return tr("interface.learning_eta_hours", { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
+}
+
+// A finished build's working time, without the "~" of an estimate.
+function formatDuration(seconds: number): string {
+  if (seconds < 60) return tr("interface.learning_eta_less_than_minute");
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return tr("interface.learning_duration_minutes", { minutes });
+  return tr("interface.learning_duration_hours", { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
 }
 
 function formatDate(iso: string): string {
@@ -73,6 +83,13 @@ function summary(state: LearningState | undefined, failed: boolean): string | nu
   }
   const queued = state.levels.find((level) => level.status === "queued");
   if (queued) return tr("interface.learning_summary_queued", { level: queued.level });
+  const changes = (state.indexChanges ?? []).filter((item) => item.new > 0 || item.removed > 0);
+  if (changes.length > 0) {
+    return tr("interface.learning_summary_changes", {
+      new: number(changes.reduce((sum, item) => sum + item.new, 0)),
+      removed: number(changes.reduce((sum, item) => sum + item.removed, 0)),
+    });
+  }
   return tr("interface.learning_summary_stopped");
 }
 
@@ -91,6 +108,9 @@ function LanguageLine({ item }: { item: LearningLanguageState }) {
       ? tr("interface.learning_language_published", { language, date: formatDate(item.published) })
       : tr("interface.learning_language_not_published", { language }),
   ];
+  if (item.published && item.durationSeconds !== null) {
+    parts.push(tr("interface.learning_language_duration", { duration: formatDuration(item.durationSeconds) }));
+  }
   if (item.runStatus && UNFINISHED_RUNS.has(item.runStatus) && item.unitsTotal !== null && item.unitsDone !== null) {
     parts.push(tr("interface.learning_units", { done: number(item.unitsDone), total: number(item.unitsTotal) }));
   }
@@ -192,8 +212,12 @@ function LearningDialog({ state, error, onClose }: {
   const start = useStartLearning();
   const stop = useStopLearning();
   const [stopRequested, setStopRequested] = useState(false);
-  // A start whose lower level is unpublished asks first; the server's message holds the question.
-  const [confirmLower, setConfirmLower] = useState<{ level: number; message: string } | null>(null);
+  // A start whose lower level is unpublished, or that would withdraw the sources of over a fifth of
+  // L1's fragments, asks first; the server's message holds the question, and the answer is sent
+  // with the consents already given.
+  const [confirm, setConfirm] = useState<{
+    level: number | null; message: string; kind: "lower" | "removal"; includeLower: boolean; confirmRemoval: boolean;
+  } | null>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -207,21 +231,24 @@ function LearningDialog({ state, error, onClose }: {
   }, []);
 
   const busy = start.isPending || stop.isPending;
-  const startLevel = (level: number | null, includeLower = false) => {
-    setConfirmLower(null);
+  const startLevel = (level: number | null, includeLower = false, confirmRemoval = false) => {
+    setConfirm(null);
     stop.reset();
-    start.mutate({ level, includeLower }, {
+    start.mutate({ level, includeLower, confirmRemoval }, {
       onSuccess: () => setStopRequested(false),
       onError: (failure) => {
-        if (level !== null && failure instanceof ApiError && failure.code === "KNOWLEDGE_LOWER_LEVEL_REQUIRED") {
+        if (!(failure instanceof ApiError)) return;
+        const kind = failure.code === "KNOWLEDGE_LOWER_LEVEL_REQUIRED" && level !== null ? "lower"
+          : failure.code === "KNOWLEDGE_REMOVAL_CONFIRMATION_REQUIRED" ? "removal" : null;
+        if (kind) {
           start.reset();
-          setConfirmLower({ level, message: failure.message });
+          setConfirm({ level, message: failure.message, kind, includeLower, confirmRemoval });
         }
       },
     });
   };
   const stopLevel = (level: number | null) => {
-    setConfirmLower(null);
+    setConfirm(null);
     start.reset();
     stop.mutate(level, { onSuccess: () => setStopRequested(true) });
   };
@@ -230,6 +257,8 @@ function LearningDialog({ state, error, onClose }: {
   const working = levels.some((level) => WORKING.has(level.status) || level.status === "queued");
   const failedExit = state?.lastExit?.outcome === "failed" ? state.lastExit : null;
   const commandFailure = start.error ?? stop.error;
+  const changes = state?.indexChanges ?? [];
+  const changed = changes.some((item) => item.new > 0 || item.removed > 0);
 
   return createPortal(
     <dialog ref={dialogRef} className="learning-dialog" aria-labelledby="learning-dialog-title"
@@ -257,6 +286,21 @@ function LearningDialog({ state, error, onClose }: {
               })}
             </p>
           )}
+          {changed && (
+            <div className="learning-info learning-changes" role="status">
+              <span>{tr("interface.learning_index_changes_title")}: </span>
+              {changes.map((item) => tr("interface.learning_index_changes", {
+                language: item.language.toUpperCase(), new: number(item.new), removed: number(item.removed),
+              })).join(" · ")}
+            </div>
+          )}
+          {changes.filter((item) => item.needsConfirmation).map((item) => (
+            <p key={item.language} className="learning-alert" role="status">
+              {tr("interface.learning_removal_warning", {
+                count: number(item.removed), percent: item.removedPercent, language: item.language.toUpperCase(),
+              })}
+            </p>
+          ))}
           <div className="learning-table-wrap">
             <table className="learning-table">
               <thead>
@@ -281,13 +325,16 @@ function LearningDialog({ state, error, onClose }: {
           {(stopRequested || levels.some((level) => level.status === "stopping")) && (
             <p className="learning-info" role="status">{tr("interface.learning_stop_note")}</p>
           )}
-          {confirmLower && (
-            <div className="learning-confirm" role="alertdialog" aria-label={confirmLower.message}>
-              <p>{confirmLower.message}</p>
+          {confirm && (
+            <div className="learning-confirm" role="alertdialog" aria-label={confirm.message}>
+              <p>{confirm.message}</p>
               <div className="learning-actions">
                 <button type="button" className="first-visit-confirm learning-primary" disabled={busy}
-                  onClick={() => startLevel(confirmLower.level, true)}>{tr("interface.learning_confirm_yes")}</button>
-                <button type="button" className="secondary-button" onClick={() => setConfirmLower(null)}>
+                  onClick={() => startLevel(confirm.level, confirm.includeLower || confirm.kind === "lower",
+                    confirm.confirmRemoval || confirm.kind === "removal")}>
+                  {tr(confirm.kind === "lower" ? "interface.learning_confirm_yes" : "interface.learning_confirm_removal")}
+                </button>
+                <button type="button" className="secondary-button" onClick={() => setConfirm(null)}>
                   {tr("interface.learning_confirm_no")}
                 </button>
               </div>

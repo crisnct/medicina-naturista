@@ -3,9 +3,12 @@
 Runs on the host, never in the web process, with local models only (the corpus never leaves the
 machine). Level 1 sends every distinct fragment of a language, in windows, to KNOWLEDGE_L1_MODEL,
 keeps the claims whose quote is found in the fragment and the questions, caches every validated
-answer, embeds the items on vllm-embed and publishes the language's run atomically. A stopped or
-crashed run continues on the next start, and a language whose published run is up to date is
-skipped; --sample N writes an unpublished run and a review file. Only Romanian is built unless
+answer, embeds the items on vllm-embed, consolidates the claims into facts and the typed graph
+(knowledge_consolidation) and publishes the language's run atomically. A stopped or crashed run
+continues on the next start, and a language whose published run is up to date is skipped; a run
+whose fragments all come from the cache never starts the model's server. A run that would withdraw
+the sources of over a fifth of the published run's fragments needs --confirm-removal (plan 5.4c).
+--sample N writes an unpublished run and a review file. Only Romanian is built unless
 KNOWLEDGE_ENGLISH_ENABLED is on.
 
 The app starts and stops it through the LLM host agent (plan 5.4b). A stop is the stop file: the
@@ -27,15 +30,23 @@ import threading
 import time
 from collections.abc import Iterator, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
 import httpx
+import numpy as np
 
 from backend.ai.embedding_model import create_embedding_model, get_profile
 from backend.ai.index_state import IndexUnavailable
+from backend.ai.knowledge_consolidation import (
+    CONSOLIDATION_VERSION,
+    carried_facts,
+    consolidate,
+    merge_terms,
+    term_counts,
+)
 from backend.ai.knowledge_l1 import (
     MAX_OUTPUT_TOKENS,
     CatalogLinker,
@@ -61,7 +72,7 @@ from backend.ai.knowledge_repository import Fragment, IndexSnapshot, KnowledgeRe
 from backend.ai.vllm_embed_server import running_embedding_server
 from backend.config import Settings, configure_settings, knowledge_languages
 from backend.core.language import LANGUAGES, Language, language_scope
-from backend.core.learning import SPEED_SAMPLE_UNITS, up_to_date, update_speed
+from backend.core.learning import SPEED_SAMPLE_UNITS, IndexChanges, up_to_date, update_speed
 from backend.core.report_models import REPORT_MODELS, ReportModel
 
 logger = logging.getLogger("naturist.knowledge")
@@ -347,6 +358,9 @@ class LevelOneBuild:
     # Fragments that needed the model; only they enter the speed, since a resumed run first goes
     # through the fragments that gave nothing, answered from the cache in milliseconds.
     _model_units: int = field(init=False, default=0)
+    # Fragments the cache answered alone in this process, and the seconds they took.
+    _cached_units: int = field(init=False, default=0)
+    _cached_seconds: float = field(init=False, default=0.0)
 
     def __post_init__(self) -> None:
         self.prompt = system_prompt(self.language)
@@ -482,24 +496,41 @@ class LevelOneBuild:
         self.repository.set_status(self.run_id, "stopping", self.counters)
         return True
 
-    def _finish(self, slot: _Slot) -> None:
+    # The seconds per fragment still to do, saved for the app's time left and the log: the share of
+    # this process's fragments the cache answered alone at their measured time, the rest at the
+    # model's speed. A rerun from the cache (new index generation, new consolidation) thus shows
+    # minutes, not the hours its model speed would give.
+    def _fragment_speed(self) -> None:
+        done = self._model_units + self._cached_units
+        speed = self.counters.get("seconds_per_unit")
+        model = float(speed) if isinstance(speed, (int, float)) else None
+        if not done or (self._model_units and model is None):
+            return
+        cached = self._cached_seconds / self._cached_units if self._cached_units else 0.0
+        blended = (self._model_units * (model or 0.0) + self._cached_units * cached) / done
+        self.counters["seconds_per_fragment"] = round(blended, 3)
+
+    # `began` is when a fragment the cache answered alone was taken up: its time, write included,
+    # enters the cached speed after its own save.
+    def _finish(self, slot: _Slot, began: float | None = None) -> None:
         items = self._items(slot)
         self.units_done += 1
         if slot.asked:
             self._model_units += 1
             self._sample_speed()
+        self._fragment_speed()
         self.counters["usage"] = dict(self.model.usage)
-        if items:
-            self.repository.write_fragment(
-                self.run_id,
-                self.language,
-                slot.fragment,
-                items,
-                self.units_done,
-                self.counters,
-            )
-        else:
-            self.repository.progress(self.run_id, self.units_done, self.counters)
+        self.repository.write_fragment(
+            self.run_id,
+            self.language,
+            slot.fragment,
+            items,
+            self.units_done,
+            self.counters,
+        )
+        if began is not None and not slot.asked:
+            self._cached_units += 1
+            self._cached_seconds += time.monotonic() - began
         if self.review is not None:
             self.review.append(_review_entry(slot, items))
 
@@ -513,11 +544,14 @@ class LevelOneBuild:
         if slot.complete:
             self._finish(slot)
 
+    # The model's server starts with the first window the cache cannot answer, so a run that only
+    # repeats cached fragments (a new index generation, a new consolidation) never starts it.
     def extract(self, fragments: Sequence[Fragment]) -> None:
         started = time.monotonic()
         reported = started
         pending: dict[Future[Extraction], tuple[_Slot, int]] = {}
         pool = ThreadPoolExecutor(self.model.parallel)
+        server = ExitStack()
 
         def drain(block: bool) -> None:
             nonlocal reported
@@ -530,14 +564,17 @@ class LevelOneBuild:
                 self._log_progress()
 
         try:
-            with self.model.serving(self.stop):
-                self._speed_mark = (time.monotonic(), self._model_units)
+            with server:
                 for fragment in fragments:
                     if self._stop_requested():
                         break
+                    began = time.monotonic()
                     slot = self._prepare(fragment)
                     for index, result in enumerate(slot.results):
                         if result is None:
+                            if self._speed_mark is None:
+                                server.enter_context(self.model.serving(self.stop))
+                                self._speed_mark = (time.monotonic(), self._model_units)
                             future = pool.submit(
                                 self._extract,
                                 slot,
@@ -547,7 +584,7 @@ class LevelOneBuild:
                             )
                             pending[future] = (slot, index)
                     if slot.complete:
-                        self._finish(slot)
+                        self._finish(slot, began)
                     while len(pending) >= 2 * self.model.parallel and not self._stop_requested():
                         drain(block=True)
                     drain(block=False)
@@ -567,8 +604,8 @@ class LevelOneBuild:
             raise BuildStopped()
 
     def _log_progress(self) -> None:
-        # The same moving average as the app's time left (no server start, no pauses).
-        speed = self.counters.get("seconds_per_unit")
+        # The same speed as the app's time left (no server start, no pauses, the cache's share).
+        speed = self.counters.get("seconds_per_fragment", self.counters.get("seconds_per_unit"))
         remaining = self.units_total - self.units_done
         eta = (
             f"{remaining * float(speed) / 60:.0f} min"
@@ -652,6 +689,87 @@ def embed_items(
             page = repository.items_without_embedding(run_id, EMBED_PAGE)
     counters["embedding_seconds"] = round(
         float(counters.get("embedding_seconds", 0)) + time.monotonic() - started, 1
+    )
+
+
+# The unlinked names of the run's claims on vllm-embed, with the index model and the passage
+# template on both sides, so their cosine compares like with like; unit rows in `names` order.
+def embed_terms(
+    names: Sequence[str], snapshot: IndexSnapshot, stop: StopSignal | None = None
+) -> np.ndarray:
+    if not names:
+        return np.zeros((0, snapshot.model_dimension), dtype=np.float32)
+    profile = get_profile(snapshot.model_name)
+    embedder = create_embedding_model(snapshot.model_name)
+    vectors: list[np.ndarray] = []
+    with running_embedding_server():
+        for start in range(0, len(names), EMBED_PAGE):
+            if stop is not None and stop.requested():
+                raise BuildStopped()
+            page = names[start : start + EMBED_PAGE]
+            vectors.extend(embedder.embed([profile.passage_text(name) for name in page]))
+    return np.asarray(vectors, dtype=np.float32)
+
+
+# Level 1 consolidation (plan 5.4 step 5, 5.4c): the run's normal claims become facts and kg_edges,
+# the unlinked names merged by embedding; the facts of the published run whose fragments all left
+# the index stay without sources. Replaces any earlier consolidation of the run, so a stopped
+# consolidation simply runs again on the next start.
+def consolidate_run(
+    repository: KnowledgeRepository,
+    run_id: int,
+    language: Language,
+    snapshot: IndexSnapshot,
+    linker: CatalogLinker,
+    counters: dict[str, Any],
+    units_done: int,
+    carry: bool,
+    stop: StopSignal | None = None,
+) -> None:
+    started = time.monotonic()
+    counters["phase"] = "consolidating"
+    repository.progress(run_id, units_done, counters)
+    claims = repository.normal_claims(run_id)
+    counts = term_counts(claims)
+    names = sorted(counts)
+    canonical = merge_terms(names, counts, embed_terms(names, snapshot, stop))
+    facts = consolidate(claims, canonical, lambda key: linker.display_name(key, language))
+    carried = []
+    active = repository.active_run(language, LEVEL) if carry else None
+    if active is not None and active.run_id != run_id:
+        current = {fragment.text_sha256 for fragment in snapshot.fragments}
+        carried = carried_facts(
+            repository.run_facts(active.run_id), {fact.key for fact in facts}, current
+        )
+    if stop is not None and stop.requested():
+        raise BuildStopped()
+    repository.write_facts(run_id, language, facts, carried)
+    counters.update(
+        consolidation_version=CONSOLIDATION_VERSION,
+        terms=len(names),
+        term_groups=len(set(canonical.values())),
+        facts=len(facts) + len(carried),
+        facts_conflict=sum(1 for fact in facts if fact.attributes["conflict"]),
+        facts_without_sources=len(carried),
+        edges=sum(1 for fact in facts if fact.edge is not None),
+        edges_term=sum(
+            1
+            for fact in facts
+            if fact.edge is not None and "term:" in (fact.edge.src_key[:5], fact.edge.dst_key[:5])
+        ),
+        consolidation_seconds=round(
+            float(counters.get("consolidation_seconds", 0)) + time.monotonic() - started, 1
+        ),
+    )
+    repository.progress(run_id, units_done, counters)
+    logger.info(
+        "knowledge_consolidated language=%s run=%s facts=%s conflicts=%s edges=%s carried=%s",
+        language,
+        run_id,
+        counters["facts"],
+        counters["facts_conflict"],
+        counters["edges"],
+        len(carried),
     )
 
 
@@ -742,12 +860,22 @@ def write_review(
     return path
 
 
+def removal_refusal(language: str, changes: IndexChanges) -> str:
+    return (
+        f"KNOWLEDGE_REMOVAL_CONFIRMATION_REQUIRED: {changes.removed} of the {changes.processed} "
+        f"fragments ({changes.removed_percent}%) of the published {language} level 1 left the "
+        "index; if the reindex is complete and intended, confirm the removal in the learning "
+        "window (or pass --confirm-removal)"
+    )
+
+
 def build_level_one(
     repository: KnowledgeRepository,
     settings: Settings,
     language: Language,
     sample: int | None,
     stop: StopSignal | None = None,
+    confirm_removal: bool = False,
 ) -> dict[str, Any]:
     choice = settings.knowledge_l1_model
     prompt_sha = prompt_sha256(language)
@@ -766,7 +894,9 @@ def build_level_one(
         if (
             run is None
             and active
-            and up_to_date(active, choice, prompt_sha, snapshot.index_generation)
+            and up_to_date(
+                active, choice, prompt_sha, snapshot.index_generation, CONSOLIDATION_VERSION
+            )
         ):
             logger.info(
                 "knowledge_up_to_date language=%s level=%s run=%s", language, LEVEL, active.run_id
@@ -778,6 +908,17 @@ def build_level_one(
                 "published": True,
                 "skipped": "up_to_date",
             }
+        # The run that replaces the published one withdraws the sources of the fragments that
+        # left the index; past a fifth of them only on the admin's word, which the run keeps for
+        # its resumes on the same index.
+        if active is not None:
+            changes = repository.index_changes(active.run_id, language)
+            confirmed = confirm_removal or (
+                run is not None
+                and run.counters.get("removal_confirmed") == snapshot.index_generation
+            )
+            if changes.needs_confirmation and not confirmed:
+                raise RuntimeError(removal_refusal(language, changes))
     if run is None:
         counters: dict[str, Any] = {} if sample is None else {"sample": sample}
         speed = repository.previous_speed(LEVEL, choice)
@@ -793,11 +934,13 @@ def build_level_one(
         embedding_model=snapshot.model_name,
         phase="extracting",
     )
+    if confirm_removal:
+        counters["removal_confirmed"] = snapshot.index_generation
     current = {fragment.text_sha256 for fragment in fragments}
-    removed = repository.fragments_with_items(run_id) - current
+    removed = repository.processed_fragments(run_id) - current
     if removed:
         repository.delete_fragment_items(run_id, removed)
-    done = repository.fragments_with_items(run_id)
+    done = repository.processed_fragments(run_id)
     todo = [fragment for fragment in fragments if fragment.text_sha256 not in done]
     repository.start_run(run_id, len(fragments), len(fragments) - len(todo))
     logger.info(
@@ -826,7 +969,20 @@ def build_level_one(
         build.extract(todo)
         counters["phase"] = "embedding"
         repository.progress(run_id, build.units_done, counters)
-        embed_items(repository, run_id, language, snapshot, counters, build.units_done, stop)
+        # One vllm-embed start for the items' vectors and the consolidation's terms.
+        with running_embedding_server():
+            embed_items(repository, run_id, language, snapshot, counters, build.units_done, stop)
+            consolidate_run(
+                repository,
+                run_id,
+                language,
+                snapshot,
+                linker,
+                counters,
+                build.units_done,
+                carry=sample is None,
+                stop=stop,
+            )
         counters["items"] = repository.item_counts(run_id)
         counters.pop("phase", None)
         repository.set_status(run_id, "ready", counters)
@@ -866,6 +1022,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         type=int,
         metavar="N",
         help="process N fragments into an unpublished run and write a review file",
+    )
+    parser.add_argument(
+        "--confirm-removal",
+        action="store_true",
+        help="withdraw the sources even when over a fifth of the published fragments left the index",
     )
     parser.add_argument(
         "--stop-file",
@@ -910,7 +1071,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 1
         for language in languages:
             with language_scope(language):
-                summary = build_level_one(repository, settings, language, arguments.sample, stop)
+                summary = build_level_one(
+                    repository,
+                    settings,
+                    language,
+                    arguments.sample,
+                    stop,
+                    arguments.confirm_removal,
+                )
             print(json.dumps(summary, ensure_ascii=False, sort_keys=True), flush=True)
     except (KeyboardInterrupt, BuildStopped):
         print("Stopped; the next start continues the run.", file=sys.stderr)

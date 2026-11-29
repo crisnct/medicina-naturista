@@ -12901,6 +12901,204 @@
       "last_seen": "2026-11-29T13:52:02.095Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_consolidation.py",
+      "file": "src/backend/ai/knowledge_consolidation.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 3→5 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-718",
+      "timestamp": "2026-11-29T14:31:38.668Z",
+      "last_seen": "2026-11-29T14:45:10.767Z",
+      "occurrences": 2,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_repository.py",
+      "file": "src/backend/ai/knowledge_repository.py",
+      "root_cause": "7 lines replaced/restructured",
+      "fix": "Rewrote 23→31 lines (7 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-719",
+      "timestamp": "2026-11-29T14:32:15.543Z",
+      "last_seen": "2026-11-29T14:32:15.543Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of learning.py",
+      "file": "src/backend/core/learning.py",
+      "root_cause": "3 lines replaced/restructured",
+      "fix": "Rewrote 3→21 lines (3 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-720",
+      "timestamp": "2026-11-29T14:33:24.242Z",
+      "last_seen": "2026-11-29T14:33:24.242Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of learning.py",
+      "file": "src/backend/core/learning.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 9→19 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-721",
+      "timestamp": "2026-11-29T14:34:50.016Z",
+      "last_seen": "2026-11-29T14:34:50.016Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "src/backend/core/learning.py",
+      "root_cause": "Was returning: run.level == 1 and version is not None and run.cou",
+      "fix": "Now returns: (",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-722",
+      "timestamp": "2026-11-29T14:35:03.247Z",
+      "last_seen": "2026-11-29T14:35:03.247Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of learning_control.py",
+      "file": "src/backend/ai/learning_control.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 3→7 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-723",
+      "timestamp": "2026-11-29T14:36:13.097Z",
+      "last_seen": "2026-11-29T14:36:13.097Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of model_runtime.py",
+      "file": "src/backend/ai/model_runtime.py",
+      "root_cause": "7 lines replaced/restructured",
+      "fix": "Rewrote 11→11 lines (7 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-724",
+      "timestamp": "2026-11-29T14:36:34.408Z",
+      "last_seen": "2026-11-29T14:36:34.408Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of llm_host_agent.py",
+      "file": "src/scripts/llm_host_agent.py",
+      "root_cause": "9 lines replaced/restructured",
+      "fix": "Rewrote 11→3 lines (9 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-725",
+      "timestamp": "2026-11-29T14:37:05.468Z",
+      "last_seen": "2026-11-29T14:37:05.468Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "src/backend/ai/knowledge_view.py",
+      "root_cause": "Was returning: [{\"start\": start, \"end\": end, \"kind\": \"quote\"}]",
+      "fix": "Now returns: []",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-726",
+      "timestamp": "2026-11-29T14:39:49.315Z",
+      "last_seen": "2026-11-29T14:39:49.315Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/scripts/build_knowledge.py",
+      "root_cause": "Had 's time left (no server start, no pauses).\n       ",
+      "fix": "Changed to 's time left (no server start, no pauses, the cach",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-727",
+      "timestamp": "2026-11-29T17:47:58.296Z",
+      "last_seen": "2026-11-29T17:47:58.296Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "src/backend/core/learning.py",
+      "root_cause": "Was returning: unfinished[0].seconds_per_unit",
+      "fix": "Now returns: unfinished[0].seconds_per_fragment",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-728",
+      "timestamp": "2026-11-29T17:48:13.330Z",
+      "last_seen": "2026-11-29T17:48:13.330Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -13669,7 +13867,19 @@
     "f6501a1f-315d-4d1a-9a60-0795f7e983cb": true,
     "5d98591e-b88b-4b31-93a1-de2144ed1fb8": true,
     "1fd714bf-3fd9-491b-b9e8-0795fb301a1b": true,
-    "6d5bf0f2-6632-4c36-ba1b-21a4a3b9f365": true
+    "6d5bf0f2-6632-4c36-ba1b-21a4a3b9f365": true,
+    "b7753091-62f1-46f2-a0c6-99847810a2de": true,
+    "b59a1884-0fc7-4565-94d3-9a6f0e369934": true,
+    "cb11c424-62a9-4299-8372-bf92960d1f0e": true,
+    "30d6673f-c35a-4d4d-893b-38b19a9e7691": true,
+    "5e676602-6303-4068-b638-11dc05346e7e": true,
+    "2b129609-8433-48be-afc0-9c38277e8ae7": true,
+    "2b8331e9-74c2-46f2-afb7-cc0f8dcec1e6": true,
+    "fa7e026b-48b6-450b-a397-6e299291c095": true,
+    "3f2c0277-80e7-44a9-9548-67e8f4a988d0": true,
+    "cc13d64f-e070-4c8f-bd08-e2a8fcfb9b5a": true,
+    "b4606c3f-85c3-46f6-ade1-b4cca3fa430d": true,
+    "310ce8c7-d1c6-4043-b176-b576b256b241": true
   },
-  "next_id": 718
+  "next_id": 729
 }

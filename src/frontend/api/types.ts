@@ -519,7 +519,7 @@ export interface LocalModelsState {
 export type LearningLevelStatus =
   | "not_implemented" | "running" | "stopping" | "paused_for_report" | "queued"
   | "published" | "partial" | "stopped" | "failed" | "not_built";
-export type LearningOutdatedReason = "model" | "prompt" | "index" | "lower_level";
+export type LearningOutdatedReason = "model" | "prompt" | "index" | "consolidation" | "lower_level";
 
 export interface LearningLanguageState {
   language: "ro" | "en";
@@ -529,6 +529,8 @@ export interface LearningLanguageState {
   unitsDone: number | null;
   unitsTotal: number | null;
   outdated: LearningOutdatedReason[];
+  // How long the build of the published run worked, pauses left out; null when not published.
+  durationSeconds: number | null;
 }
 
 export interface LearningLevelState {
@@ -555,6 +557,17 @@ export interface LearningState {
   queue: number[];
   lastExit: { level?: number; outcome?: string; exitCode?: number | null; error?: string | null; finishedUtc?: string } | null;
   levels: LearningLevelState[];
+  // Per language with a published L1: the fragments new to it and gone from the index (plan 5.4c);
+  // needsConfirmation when over a fifth of its fragments left (an interrupted reindex?).
+  indexChanges?: LearningIndexChanges[];
+}
+
+export interface LearningIndexChanges {
+  language: "ro" | "en";
+  new: number;
+  removed: number;
+  removedPercent: number;
+  needsConfirmation: boolean;
 }
 
 export interface MessagesResponse extends ResourceInvalidations {

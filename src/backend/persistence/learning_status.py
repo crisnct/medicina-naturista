@@ -10,9 +10,14 @@ import psycopg
 from psycopg_pool import ConnectionPool
 
 from backend.ai.index_state import INDEX_LOCK
-from backend.ai.knowledge_repository import KNOWLEDGE_LOCK, RUN_COLUMNS, run_from_row
+from backend.ai.knowledge_repository import (
+    INDEX_CHANGES_SQL,
+    KNOWLEDGE_LOCK,
+    RUN_COLUMNS,
+    run_from_row,
+)
 from backend.core.errors import ApplicationError
-from backend.core.learning import IMPLEMENTED_LEVELS, LearningSnapshot
+from backend.core.learning import IMPLEMENTED_LEVELS, IndexChanges, LearningSnapshot
 from backend.core.texts import tr
 
 # Built once from constants: no value ever enters the statement text.
@@ -76,6 +81,15 @@ class PostgresLearningSnapshot:
                 row = connection.execute(_SPEED_SQL, (level, self.models[level])).fetchone()
                 if row and row[0] and row[0] > 0:
                     speeds[level] = float(row[0])
+            # Milliseconds: two sets of about 12,000 hashes per language.
+            changes: dict[str, IndexChanges] = {}
+            for run in active:
+                if run.level == 1:
+                    counts = connection.execute(
+                        INDEX_CHANGES_SQL, {"language": run.language, "run_id": run.run_id}
+                    ).fetchone()
+                    if counts is not None:
+                        changes[run.language] = IndexChanges(*(int(value) for value in counts))
         return LearningSnapshot(
             latest,
             active,
@@ -84,4 +98,5 @@ class PostgresLearningSnapshot:
             not (shared and shared[0]),
             bool(held and held[0]),
             speeds,
+            changes,
         )

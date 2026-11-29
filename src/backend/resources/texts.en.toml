@@ -469,6 +469,8 @@ learning_summary_running = "L{level} running · {eta} left"
 learning_summary_estimating = "L{level} running · estimating…"
 # Parameters: level
 learning_summary_stopping = "L{level} stopping…"
+# Parameters: new, removed
+learning_summary_changes = "index changed: {new} new fragments, {removed} removed"
 # Parameters: level
 learning_summary_paused = "L{level} paused for a report"
 # Parameters: level
@@ -507,16 +509,26 @@ learning_outdated = "outdated: {reasons}"
 learning_outdated_model = "another model"
 learning_outdated_prompt = "another prompt"
 learning_outdated_index = "index changed"
+learning_outdated_consolidation = "new consolidation"
 learning_outdated_lower_level = "lower level republished"
 # Parameters: date, language
 learning_language_published = "{language}: published {date}"
 # Parameters: language
 learning_language_not_published = "{language}: not published"
+learning_language_duration = "build time: {duration}"
+learning_duration_minutes = "{minutes} min"
+learning_duration_hours = "{hours} h {minutes} min"
 # Parameters: done, total
 learning_units = "{done} / {total} fragments"
 learning_units_embedding = "{done} / {total} vectors"
 learning_phase_extracting = "extraction"
 learning_phase_embedding = "computing the vectors"
+learning_phase_consolidating = "consolidation: facts, conflicts and graph"
+learning_index_changes_title = "Index changes since the published L1"
+# Parameters: language, new, removed
+learning_index_changes = "{language}: {new} new fragments, {removed} removed"
+# Parameters: count, language, percent
+learning_removal_warning = "{count} fragments ({percent}%) disappeared from the {language} index. L1 does not withdraw their sources without your confirmation: if the reindex is complete and intended, start L1 and confirm the removal."
 # Parameters: speed, requests
 learning_generation = "generating: {speed} tok/s · {requests} active requests"
 # Parameters: requests
@@ -535,6 +547,7 @@ learning_start_all = "Start all levels, in order"
 learning_stop_all = "Stop all"
 learning_confirm_yes = "Yes, in order"
 learning_confirm_no = "No"
+learning_confirm_removal = "Yes, withdraw the sources"
 learning_command_failed = "The command could not be sent. Try again."
 learning_state_failed = "The learning state cannot be read right now."
 
@@ -703,6 +716,7 @@ knowledge_state_unavailable = "The multilevel learning state cannot be read righ
 knowledge_build_running = "A knowledge build started outside the app is already running. Wait for it to finish, or stop all and try again."
 knowledge_level_not_implemented = "Level L{level} is not implemented yet."
 knowledge_lower_level_required = "L{level} is built from L{lower}, which is not published yet. Start L{lower} first?"
+knowledge_removal_confirmation_required = "{count} fragments ({percent}%) disappeared from the {index} index. If the reindex is complete and intended, confirm the removal."
 knowledge_start_failed = "The LLM host agent could not start the knowledge build. Check the project's .venv and the log logs/knowledge-build.log."
 ai_response_invalid = "The AI response could not be validated. Try again."
 ai_response_invalid_retry = "The AI response could not be validated. Please try again."

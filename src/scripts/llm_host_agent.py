@@ -768,6 +768,9 @@ class KnowledgeJobs:
         # A local report holds the GPU: nothing starts until resume.
         self._paused = False
         self._last: dict[str, Any] | None = None
+        # The admin confirmed that level 1 may withdraw the sources of the fragments that left the
+        # index; passed to the next level-1 process only (the run remembers it on its resumes).
+        self._confirm_removal = False
 
     def status(self) -> dict[str, Any]:
         with self._lock:
@@ -786,9 +789,13 @@ class KnowledgeJobs:
     # The app's start: `paused` says whether a local report runs right now, so the levels wait for
     # its end instead of taking the GPU from it. A level being stopped and started again simply
     # goes on (if the build already saw the stop, it is started again when it exits).
-    def start(self, levels: tuple[int, ...], paused: bool) -> dict[str, Any]:
+    def start(
+        self, levels: tuple[int, ...], paused: bool, confirm_removal: bool = False
+    ) -> dict[str, Any]:
         with self._lock:
             self._paused = paused
+            if confirm_removal and 1 in levels:
+                self._confirm_removal = True
             if self._stopping and self._level in levels:
                 self._stopping = False
                 _clear_stop_file()
@@ -870,6 +877,17 @@ class KnowledgeJobs:
             self._level = None
             raise AgentError(502, "KNOWLEDGE_PYTHON_MISSING")
         _clear_stop_file()
+        command = [
+            str(self.python),
+            "-m",
+            "scripts.build_knowledge",
+            "--level",
+            str(level),
+            "--stop-file",
+            str(knowledge_stop_file()),
+        ]
+        if level == 1 and self._confirm_removal:
+            command.append("--confirm-removal")
         environment = dict(os.environ)
         environment["PYTHONPATH"] = str(self.repo_dir / "src")
         environment["PYTHONUNBUFFERED"] = "1"
@@ -880,15 +898,7 @@ class KnowledgeJobs:
                 log.write(f"\n=== knowledge level {level} started {_utc_now()} ===\n".encode())
                 log.flush()
                 process = subprocess.Popen(
-                    [
-                        str(self.python),
-                        "-m",
-                        "scripts.build_knowledge",
-                        "--level",
-                        str(level),
-                        "--stop-file",
-                        str(knowledge_stop_file()),
-                    ],
+                    command,
                     stdout=log,
                     stderr=subprocess.STDOUT,
                     stdin=subprocess.DEVNULL,
@@ -901,6 +911,8 @@ class KnowledgeJobs:
             self._level = None
             raise AgentError(502, "KNOWLEDGE_START_FAILED") from None
         self._process, self._level, self._stopping = process, level, False
+        if level == 1:
+            self._confirm_removal = False
         logger.info("knowledge_started level=%s pid=%s", level, process.pid)
         threading.Thread(
             target=self._watch, args=(process, level), name=f"knowledge-l{level}", daemon=True
@@ -984,16 +996,17 @@ def _clear_stop_file() -> None:
         logger.warning("knowledge_stop_file_kept type=%s", type(exc).__name__)
 
 
-# The body of POST /knowledge/start ({"levels", "paused"}) and /knowledge/stop ({"levels"}):
-# distinct levels 1-4; anything else is refused.
-def parse_knowledge(body: bytes, *, start: bool) -> tuple[tuple[int, ...], bool]:
+# The body of POST /knowledge/start ({"levels", "paused", "confirm_removal"}) and /knowledge/stop
+# ({"levels"}): distinct levels 1-4; anything else is refused.
+def parse_knowledge(body: bytes, *, start: bool) -> tuple[tuple[int, ...], bool, bool]:
     try:
         data = json.loads(body or b"{}")
     except ValueError:
         raise AgentError(400, "BAD_REQUEST") from None
-    if not isinstance(data, dict) or set(data) - {"levels", "paused"}:
+    if not isinstance(data, dict) or set(data) - {"levels", "paused", "confirm_removal"}:
         raise AgentError(400, "BAD_REQUEST")
     levels, paused = data.get("levels"), data.get("paused", False)
+    confirm_removal = data.get("confirm_removal", False)
     valid = (
         isinstance(levels, list)
         and 0 < len(levels) <= len(KNOWLEDGE_LEVELS)
@@ -1001,11 +1014,12 @@ def parse_knowledge(body: bytes, *, start: bool) -> tuple[tuple[int, ...], bool]
         and set(levels) <= KNOWLEDGE_LEVELS
         and len(set(levels)) == len(levels)
         and isinstance(paused, bool)
-        and (start or "paused" not in data)
+        and isinstance(confirm_removal, bool)
+        and (start or not {"paused", "confirm_removal"} & set(data))
     )
     if not valid or not isinstance(levels, list):
         raise AgentError(400, "BAD_REQUEST")
-    return tuple(sorted(levels)), paused
+    return tuple(sorted(levels)), paused, confirm_removal
 
 
 def _ollama_json(

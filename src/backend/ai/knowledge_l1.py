@@ -604,6 +604,10 @@ class CatalogLinker:
             max((term.count(" ") + 1 for term in terms), default=1),
         )
 
+    # The name the model is asked to use for a key in this language (its catalog name otherwise).
+    def display_name(self, key: str, language: str) -> str:
+        return self.display.get(key, {}).get(language) or key.split(":", 1)[1]
+
     # The key of a name, else of the name without its plant part and preparation form.
     def link(self, name: str, language: str = "ro") -> str | None:
         key = self.terms.get(normalize_herb_name(name))
@@ -637,7 +641,7 @@ class CatalogLinker:
             index += max(size, 1)
         names = []
         for key, term in found.items():
-            shown = self.display.get(key, {}).get(language) or key.split(":", 1)[1]
+            shown = self.display_name(key, language)
             names.append(
                 shown if normalize_herb_name(shown) == term else f"{shown} (in the text: {term})"
             )

@@ -243,17 +243,17 @@ class VllmRuntime:
     # The admin's start of the knowledge levels, lowest first. During a local report they wait for
     # its end (finish() lets them go); otherwise an idle vLLM report server that is not a knowledge
     # model's is stopped first, since the orchestrator refuses a second server beside it.
-    def start_knowledge(self, levels: Sequence[int]) -> None:
+    # `confirm_removal` is the admin's confirmation that level 1 may withdraw the sources of the
+    # fragments that left the index; the key is sent only when true, as older agents refuse it.
+    def start_knowledge(self, levels: Sequence[int], confirm_removal: bool = False) -> None:
         with self._knowledge_lock:
             busy = self._active_report is not None or self._colibri_report_running
             if not busy:
                 self._free_gpu_for_knowledge()
-            self._agent(
-                "POST",
-                "/knowledge/start",
-                {"levels": list(levels), "paused": busy},
-                timeout=_KNOWLEDGE_TIMEOUT,
-            )
+            body: dict[str, Any] = {"levels": list(levels), "paused": busy}
+            if confirm_removal:
+                body["confirm_removal"] = True
+            self._agent("POST", "/knowledge/start", body, timeout=_KNOWLEDGE_TIMEOUT)
             if busy:
                 self._resume_knowledge = True
         logger.info("knowledge_start levels=%s waits_for_report=%s", list(levels), busy)

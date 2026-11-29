@@ -7,6 +7,7 @@ switched active, in one transaction, and the previous run stays active until the
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -16,8 +17,15 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from backend.ai.index_state import INDEX_LOCK, IndexUnavailable, read_metadata
+from backend.ai.knowledge_consolidation import (
+    Claim,
+    Fact,
+    PreviousFact,
+    Source,
+    carried_attributes,
+)
 from backend.ai.knowledge_l1 import CatalogEntry
-from backend.core.learning import KnowledgeRun
+from backend.core.learning import IndexChanges, KnowledgeRun
 
 # Advisory lock of the knowledge builds; distinct from INDEX_LOCK and the migration lock.
 KNOWLEDGE_LOCK = 7261040247
@@ -35,6 +43,18 @@ _ACTIVE_RUN_SQL = (
     + RUN_COLUMNS
     + " FROM knowledge_runs WHERE language = %s AND level = %s AND is_active"
 )
+# The distinct fragments of a language in the index against those a level-1 run processed: new,
+# removed and processed (plan 5.4c). A fragment moved by a reindex keeps its hash and counts in
+# neither; a changed one is one removed and one new.
+INDEX_CHANGES_SQL = """
+WITH current AS (SELECT DISTINCT text_sha256 FROM chunks WHERE language = %(language)s),
+     processed AS (SELECT text_sha256 FROM knowledge_run_fragments WHERE run_id = %(run_id)s)
+SELECT (SELECT count(*) FROM (SELECT text_sha256 FROM current
+                              EXCEPT SELECT text_sha256 FROM processed) n),
+       (SELECT count(*) FROM (SELECT text_sha256 FROM processed
+                              EXCEPT SELECT text_sha256 FROM current) r),
+       (SELECT count(*) FROM processed)
+"""
 
 
 def run_from_row(row: Sequence[Any]) -> KnowledgeRun:
@@ -249,29 +269,37 @@ class KnowledgeRepository:
             (status, Jsonb(counters), status, run_id),
         )
 
-    # Fragments that already have items in the run (a resumed run skips them).
-    def fragments_with_items(self, run_id: int) -> set[str]:
+    # Fragments the run already processed, with or without items (a resumed run skips them).
+    def processed_fragments(self, run_id: int) -> set[str]:
         rows = self._connection.execute(
-            """
-            SELECT DISTINCT l.parent_text_sha256
-            FROM knowledge_links l JOIN knowledge_items i ON i.item_id = l.child_item_id
-            WHERE i.run_id = %s AND l.parent_text_sha256 IS NOT NULL
-            """,
-            (run_id,),
+            "SELECT text_sha256 FROM knowledge_run_fragments WHERE run_id = %s", (run_id,)
         ).fetchall()
         return {sha for (sha,) in rows}
 
     # A resumed run drops the items of fragments that left the index since it stopped.
     def delete_fragment_items(self, run_id: int, text_sha256s: Iterable[str]) -> int:
-        cursor = self._connection.execute(
-            """
-            DELETE FROM knowledge_items i USING knowledge_links l
-            WHERE i.run_id = %s AND l.child_item_id = i.item_id
-              AND l.parent_text_sha256 = ANY(%s)
-            """,
-            (run_id, list(text_sha256s)),
-        )
+        hashes = list(text_sha256s)
+        with self._connection.transaction():
+            cursor = self._connection.execute(
+                """
+                DELETE FROM knowledge_items i USING knowledge_links l
+                WHERE i.run_id = %s AND l.child_item_id = i.item_id
+                  AND l.parent_text_sha256 = ANY(%s)
+                """,
+                (run_id, hashes),
+            )
+            self._connection.execute(
+                "DELETE FROM knowledge_run_fragments WHERE run_id = %s AND text_sha256 = ANY(%s)",
+                (run_id, hashes),
+            )
         return cursor.rowcount
+
+    def index_changes(self, run_id: int, language: str) -> IndexChanges:
+        row = self._connection.execute(
+            INDEX_CHANGES_SQL, {"language": language, "run_id": run_id}
+        ).fetchone()
+        assert row is not None
+        return IndexChanges(int(row[0]), int(row[1]), int(row[2]))
 
     def cached_outputs(
         self, keys: Sequence[str], prompt_sha: str, model: str
@@ -294,8 +322,9 @@ class KnowledgeRepository:
             (key, prompt_sha, model, Jsonb(output)),
         )
 
-    # The items of one L1 fragment with their sources (every occurrence of the text) and their L0
-    # parent, plus the run's progress, in one transaction: a crash never leaves half a fragment.
+    # The items of one L1 fragment (maybe none) with their sources (every occurrence of the text)
+    # and their L0 parent, the fragment recorded as processed and the run's progress, in one
+    # transaction: a crash never leaves half a fragment.
     def write_fragment(
         self,
         run_id: int,
@@ -350,6 +379,13 @@ class KnowledgeRepository:
                     (item_id, fragment.text_sha256),
                 )
                 written += 1
+            self._connection.execute(
+                """
+                INSERT INTO knowledge_run_fragments (run_id, text_sha256) VALUES (%s, %s)
+                ON CONFLICT DO NOTHING
+                """,
+                (run_id, fragment.text_sha256),
+            )
             self.progress(run_id, units_done, counters)
         return written
 
@@ -398,6 +434,181 @@ class KnowledgeRepository:
             cursor.executemany(
                 "UPDATE knowledge_items SET embedding = %s WHERE item_id = %s",
                 [(vector, item_id) for item_id, vector in rows],
+            )
+
+    # The run's normal-relevance claims with their sources, for the consolidation.
+    def normal_claims(self, run_id: int) -> list[Claim]:
+        rows = self._connection.execute(
+            """
+            SELECT i.item_id, i.input_sha256, i.body, i.attributes,
+                   array_agg(s.text_sha256 ORDER BY s.source_relative_path, s.line_start),
+                   array_agg(s.source_relative_path ORDER BY s.source_relative_path, s.line_start),
+                   array_agg(s.line_start ORDER BY s.source_relative_path, s.line_start),
+                   array_agg(s.line_end ORDER BY s.source_relative_path, s.line_start)
+            FROM knowledge_items i JOIN knowledge_item_sources s USING (item_id)
+            WHERE i.run_id = %s AND i.kind = 'claim' AND i.attributes->>'relevance' = 'normal'
+            GROUP BY i.item_id ORDER BY i.item_id
+            """,
+            (run_id,),
+        ).fetchall()
+        return [
+            Claim(
+                int(item_id),
+                str(input_sha),
+                str(body),
+                dict(attributes),
+                tuple(
+                    Source(str(sha), str(path), int(start), int(end))
+                    for sha, path, start, end in zip(shas, paths, starts, ends, strict=True)
+                ),
+            )
+            for item_id, input_sha, body, attributes, shas, paths, starts, ends in rows
+        ]
+
+    # The facts of a run with the fragments of their sources (none for a fact carried before).
+    def run_facts(self, run_id: int) -> list[PreviousFact]:
+        rows = self._connection.execute(
+            """
+            SELECT i.item_id, i.body, i.subject_key, i.attributes, i.input_sha256,
+                   array_remove(array_agg(DISTINCT s.text_sha256), NULL)
+            FROM knowledge_items i LEFT JOIN knowledge_item_sources s USING (item_id)
+            WHERE i.run_id = %s AND i.kind = 'fact'
+            GROUP BY i.item_id ORDER BY i.item_id
+            """,
+            (run_id,),
+        ).fetchall()
+        return [
+            PreviousFact(
+                int(item_id),
+                str(body),
+                subject_key,
+                dict(attributes),
+                str(input_sha),
+                frozenset(shas),
+            )
+            for item_id, body, subject_key, attributes, input_sha, shas in rows
+        ]
+
+    # The run's facts and graph, replacing any earlier consolidation of the run, in one transaction:
+    # each fact with the union of its claims' sources, a link to each claim, its edge, and the
+    # vector of its representative claim (same text); a carried fact keeps its old vector, with no
+    # source, link or edge. Bulk COPY: a full run has tens of thousands of facts.
+    def write_facts(
+        self,
+        run_id: int,
+        language: str,
+        facts: Sequence[Fact],
+        carried: Sequence[PreviousFact],
+    ) -> None:
+        connection = self._connection
+        with connection.transaction(), connection.cursor() as cursor:
+            cursor.execute("DELETE FROM kg_edges WHERE run_id = %s", (run_id,))
+            cursor.execute(
+                "DELETE FROM knowledge_items WHERE run_id = %s AND kind = 'fact'", (run_id,)
+            )
+            count = len(facts) + len(carried)
+            if count == 0:
+                return
+            ids = [
+                int(row[0])
+                for row in cursor.execute(
+                    """
+                    SELECT nextval(pg_get_serial_sequence('knowledge_items', 'item_id'))
+                    FROM generate_series(1, %s)
+                    """,
+                    (count,),
+                ).fetchall()
+            ]
+            fact_ids, carried_ids = ids[: len(facts)], ids[len(facts) :]
+            with cursor.copy(
+                "COPY knowledge_items (item_id, run_id, kind, subject_key, body, attributes, "
+                "input_sha256, source_count, ancestor_count) FROM STDIN"
+            ) as copy:
+                for item_id, fact in zip(fact_ids, facts, strict=True):
+                    copy.write_row(
+                        (
+                            item_id,
+                            run_id,
+                            "fact",
+                            fact.subject_key,
+                            fact.body,
+                            json.dumps(fact.attributes, ensure_ascii=False),
+                            fact.input_sha256,
+                            len(fact.sources),
+                            0,
+                        )
+                    )
+                for item_id, old in zip(carried_ids, carried, strict=True):
+                    copy.write_row(
+                        (
+                            item_id,
+                            run_id,
+                            "fact",
+                            old.subject_key,
+                            old.body,
+                            json.dumps(carried_attributes(old), ensure_ascii=False),
+                            old.input_sha256,
+                            0,
+                            0,
+                        )
+                    )
+            with cursor.copy(
+                "COPY knowledge_item_sources (item_id, language, text_sha256, "
+                "source_relative_path, line_start, line_end) FROM STDIN"
+            ) as copy:
+                for item_id, fact in zip(fact_ids, facts, strict=True):
+                    for source in fact.sources:
+                        copy.write_row(
+                            (
+                                item_id,
+                                language,
+                                source.text_sha256,
+                                source.document,
+                                source.line_start,
+                                source.line_end,
+                            )
+                        )
+            with cursor.copy(
+                "COPY knowledge_links (child_item_id, parent_item_id) FROM STDIN"
+            ) as copy:
+                for item_id, fact in zip(fact_ids, facts, strict=True):
+                    for claim_id in fact.claims:
+                        copy.write_row((item_id, claim_id))
+            with cursor.copy(
+                "COPY kg_edges (run_id, src_key, relation, dst_key, support_count, "
+                "against_count, fact_item_id, document_count, weight) FROM STDIN"
+            ) as copy:
+                for item_id, fact in zip(fact_ids, facts, strict=True):
+                    if fact.edge is not None:
+                        edge = fact.edge
+                        copy.write_row(
+                            (
+                                run_id,
+                                edge.src_key,
+                                edge.relation,
+                                edge.dst_key,
+                                edge.support_count,
+                                edge.against_count,
+                                item_id,
+                                edge.document_count,
+                                edge.weight,
+                            )
+                        )
+            cursor.execute(
+                "CREATE TEMP TABLE knowledge_fact_vectors (item_id BIGINT, from_item_id BIGINT) "
+                "ON COMMIT DROP"
+            )
+            with cursor.copy("COPY knowledge_fact_vectors FROM STDIN") as copy:
+                for item_id, fact in zip(fact_ids, facts, strict=True):
+                    copy.write_row((item_id, fact.claims[0]))
+                for item_id, old in zip(carried_ids, carried, strict=True):
+                    copy.write_row((item_id, old.item_id))
+            cursor.execute(
+                """
+                UPDATE knowledge_items i SET embedding = s.embedding
+                FROM knowledge_fact_vectors v JOIN knowledge_items s ON s.item_id = v.from_item_id
+                WHERE i.item_id = v.item_id
+                """
             )
 
     def item_counts(self, run_id: int) -> dict[str, int]:

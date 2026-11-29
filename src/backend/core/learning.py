@@ -9,7 +9,7 @@ average of the seconds per unit that the build keeps itself, so pauses never ent
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Literal, TypedDict
 
@@ -28,6 +28,10 @@ SPEED_SMOOTHING = 0.3
 # Units per speed sample (about a minute of level 1 on vLLM); before the first one the time left is
 # unknown, unless an earlier run with the same model gave a speed to start from.
 SPEED_SAMPLE_UNITS = 20
+# Share of the published level 1's fragments that may leave the index before level 1 removes their
+# sources only on the admin's confirmation (plan 5.4c): an interrupted or empty reindex must not
+# empty the knowledge's sources.
+REMOVAL_CONFIRM_SHARE = 0.2
 
 LevelStatus = Literal[
     "not_implemented",
@@ -41,9 +45,27 @@ LevelStatus = Literal[
     "failed",
     "not_built",
 ]
-# Why a published level needs a new run: another model or prompt, a changed index (level 1), or a
-# lower level published after it.
-OutdatedReason = Literal["model", "prompt", "index", "lower_level"]
+# Why a published level needs a new run: another model or prompt, a changed index or a newer
+# consolidation (level 1), or a lower level published after it.
+OutdatedReason = Literal["model", "prompt", "index", "consolidation", "lower_level"]
+
+
+@dataclass(frozen=True)
+class IndexChanges:
+    """A language's distinct fragments in the index against those its published level 1 processed:
+    new ones (to extract), removed ones (whose sources level 1 withdraws) and all processed."""
+
+    new: int
+    removed: int
+    processed: int
+
+    @property
+    def removed_percent(self) -> int:
+        return round(100 * self.removed / self.processed) if self.processed else 0
+
+    @property
+    def needs_confirmation(self) -> bool:
+        return self.processed > 0 and self.removed > REMOVAL_CONFIRM_SHARE * self.processed
 
 
 @dataclass(frozen=True)
@@ -69,6 +91,24 @@ class KnowledgeRun:
         value = self.counters.get("seconds_per_unit")
         return float(value) if isinstance(value, (int, float)) and value > 0 else None
 
+    # Seconds per fragment still to do, as the build last measured it: the cache's share of the
+    # fragments at the cache's time, the rest at the model's speed; the model's speed until then.
+    @property
+    def seconds_per_fragment(self) -> float | None:
+        value = self.counters.get("seconds_per_fragment")
+        if isinstance(value, (int, float)) and value > 0:
+            return float(value)
+        return self.seconds_per_unit
+
+    # The time the build worked on the run, pauses left out: the extraction, the vectors and the
+    # consolidation, summed over every resume. None for a run that recorded none of them.
+    @property
+    def work_seconds(self) -> int | None:
+        keys = ("extraction_seconds", "embedding_seconds", "consolidation_seconds")
+        parts = [self.counters.get(key) for key in keys]
+        values = [float(part) for part in parts if isinstance(part, (int, float))]
+        return round(sum(values)) if values else None
+
 
 @dataclass(frozen=True)
 class LearningSnapshot:
@@ -84,6 +124,8 @@ class LearningSnapshot:
     build_lock_held: bool
     # Seconds per unit of the newest finished run of each level with its configured model.
     previous_speed: Mapping[int, float]
+    # Per language, the index changes since its published level 1 (none without one).
+    index_changes: Mapping[str, IndexChanges] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -128,6 +170,8 @@ class LanguageState(TypedDict):
     unitsDone: int | None
     unitsTotal: int | None
     outdated: list[OutdatedReason]
+    # How long the build of the published run worked, pauses left out; None when not published.
+    durationSeconds: int | None
 
 
 # What the vLLM server of a working level is generating now: the generated tokens per second of
@@ -153,6 +197,15 @@ class LevelState(TypedDict):
     generation: GenerationState | None
 
 
+# A language's index changes since its published level 1 (plan 5.4c), shown above the levels.
+class IndexChangesState(TypedDict):
+    language: str
+    new: int
+    removed: int
+    removedPercent: int
+    needsConfirmation: bool
+
+
 class LearningState(TypedDict):
     agentAvailable: bool
     indexMaintenance: bool
@@ -161,6 +214,7 @@ class LearningState(TypedDict):
     queue: list[int]
     lastExit: dict[str, Any] | None
     levels: list[LevelState]
+    indexChanges: list[IndexChangesState]
 
 
 def update_speed(previous: float | None, sample: float) -> float:
@@ -182,14 +236,28 @@ def abandoned(run: KnowledgeRun, model: str, prompt_sha256: str | None) -> bool:
     )
 
 
-# A published run that a new run would only repeat: same model and prompt, built from this index.
+# A published run that a new run would only repeat: same model and prompt, built from this index
+# and, at level 1, consolidated by this version of the consolidation (None skips that check).
 def up_to_date(
-    run: KnowledgeRun, model: str, prompt_sha256: str | None, index_generation: str | None
+    run: KnowledgeRun,
+    model: str,
+    prompt_sha256: str | None,
+    index_generation: str | None,
+    consolidation_version: int | None = None,
 ) -> bool:
     return (
         run.model == model
         and run.prompt_sha256 == prompt_sha256
         and run.counters.get("index_generation") == index_generation
+        and not _consolidation_outdated(run, consolidation_version)
+    )
+
+
+def _consolidation_outdated(run: KnowledgeRun, version: int | None) -> bool:
+    return (
+        run.level == 1
+        and version is not None
+        and run.counters.get("consolidation_version") != version
     )
 
 
@@ -247,6 +315,7 @@ def _outdated(
     prompt: str | None,
     index_generation: str | None,
     lower: KnowledgeRun | None,
+    consolidation_version: int | None = None,
 ) -> list[OutdatedReason]:
     reasons: list[OutdatedReason] = []
     if run.model != model:
@@ -255,6 +324,8 @@ def _outdated(
         reasons.append("prompt")
     if run.level == 1 and run.counters.get("index_generation") != index_generation:
         reasons.append("index")
+    if _consolidation_outdated(run, consolidation_version):
+        reasons.append("consolidation")
     if (
         lower is not None
         and lower.published_utc is not None
@@ -298,6 +369,7 @@ def _level_one_work(
     model: str,
     prompts: Mapping[str, str],
     languages: Sequence[Language],
+    consolidation_version: int | None = None,
 ) -> tuple[int, int]:
     done = total = 0
     for language in languages:
@@ -307,7 +379,11 @@ def _level_one_work(
             done += run.units_done
             total += run.units_total or snapshot.fragments.get(language, 0)
         elif published is not None and up_to_date(
-            published, model, prompts.get(language), snapshot.index_generation
+            published,
+            model,
+            prompts.get(language),
+            snapshot.index_generation,
+            consolidation_version,
         ):
             continue
         else:
@@ -316,10 +392,10 @@ def _level_one_work(
 
 
 def _speed(level: int, runs: Sequence[KnowledgeRun], snapshot: LearningSnapshot) -> float | None:
-    unfinished = [run for run in runs if run.unfinished and run.seconds_per_unit is not None]
+    unfinished = [run for run in runs if run.unfinished and run.seconds_per_fragment is not None]
     unfinished.sort(key=lambda run: run.status not in ("running", "stopping"))
     if unfinished:
-        return unfinished[0].seconds_per_unit
+        return unfinished[0].seconds_per_fragment
     return snapshot.previous_speed.get(level)
 
 
@@ -348,9 +424,11 @@ def learning_state(
     models: Mapping[int, str],
     prompts: Mapping[tuple[int, str], str],
     languages: Sequence[Language],
+    consolidation_version: int | None = None,
 ) -> LearningState:
     """The popup's state for the languages the knowledge is built in (Romanian, plus English when
-    enabled); runs of another language are left out."""
+    enabled); runs of another language are left out. `consolidation_version` is the level-1
+    consolidation the build applies now: a published level 1 with another one is outdated."""
     latest = {(run.level, run.language): run for run in snapshot.latest}
     active = {(run.level, run.language): run for run in snapshot.active}
     levels: list[LevelState] = []
@@ -375,6 +453,7 @@ def learning_state(
                     prompts.get((level, language)),
                     snapshot.index_generation,
                     active.get((level - 1, language)),
+                    consolidation_version,
                 )
                 if published is not None
                 else []
@@ -389,6 +468,7 @@ def learning_state(
                     "unitsDone": run.units_done if run is not None else None,
                     "unitsTotal": run.units_total if run is not None else None,
                     "outdated": outdated,
+                    "durationSeconds": published.work_seconds if published is not None else None,
                 }
             )
         units_done = units_total = eta = None
@@ -405,6 +485,7 @@ def learning_state(
                     if (1, language) in prompts
                 },
                 languages,
+                consolidation_version,
             )
             running = [run for run in level_latest if run is not None and run.unfinished]
             speed = _speed(level, running, snapshot)
@@ -423,6 +504,9 @@ def learning_state(
                 units_done, units_total, eta = _embedding_work(
                     working, max(0, units_total - units_done), speed, status
                 )
+            # The consolidation (facts, conflicts, graph) has no unit count; it takes minutes.
+            if phase == "consolidating":
+                eta = None
         levels.append(
             {
                 "level": level,
@@ -446,4 +530,37 @@ def learning_state(
         "queue": list(jobs.queue) if jobs is not None else [],
         "lastExit": dict(jobs.last) if jobs is not None and jobs.last is not None else None,
         "levels": levels,
+        "indexChanges": [
+            {
+                "language": language,
+                "new": changes.new,
+                "removed": changes.removed,
+                "removedPercent": changes.removed_percent,
+                "needsConfirmation": changes.needs_confirmation,
+            }
+            for language in languages
+            if (changes := snapshot.index_changes.get(language)) is not None
+        ],
     }
+
+
+# The confirmation a start of level 1 needs: the first language whose published level 1 would lose
+# more than REMOVAL_CONFIRM_SHARE of its fragments' sources, as an error the popup turns into a
+# question; None when nothing needs it.
+def removal_confirmation(
+    snapshot: LearningSnapshot, languages: Sequence[Language]
+) -> ApplicationError | None:
+    for language in languages:
+        changes = snapshot.index_changes.get(language)
+        if changes is not None and changes.needs_confirmation:
+            return ApplicationError(
+                "KNOWLEDGE_REMOVAL_CONFIRMATION_REQUIRED",
+                tr(
+                    "errors.knowledge_removal_confirmation_required",
+                    count=changes.removed,
+                    percent=changes.removed_percent,
+                    index=language.upper(),
+                ),
+                409,
+            )
+    return None

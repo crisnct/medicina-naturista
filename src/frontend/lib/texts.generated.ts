@@ -620,6 +620,10 @@ export const TEXT_PARAMETERS = {
   "interface.learning_summary_stopping": [
     "level"
   ],
+  "interface.learning_summary_changes": [
+    "new",
+    "removed"
+  ],
   "interface.learning_summary_paused": [
     "level"
   ],
@@ -663,6 +667,7 @@ export const TEXT_PARAMETERS = {
   "interface.learning_outdated_model": [],
   "interface.learning_outdated_prompt": [],
   "interface.learning_outdated_index": [],
+  "interface.learning_outdated_consolidation": [],
   "interface.learning_outdated_lower_level": [],
   "interface.learning_language_published": [
     "date",
@@ -670,6 +675,16 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.learning_language_not_published": [
     "language"
+  ],
+  "interface.learning_language_duration": [
+    "duration"
+  ],
+  "interface.learning_duration_minutes": [
+    "minutes"
+  ],
+  "interface.learning_duration_hours": [
+    "hours",
+    "minutes"
   ],
   "interface.learning_units": [
     "done",
@@ -681,6 +696,18 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.learning_phase_extracting": [],
   "interface.learning_phase_embedding": [],
+  "interface.learning_phase_consolidating": [],
+  "interface.learning_index_changes_title": [],
+  "interface.learning_index_changes": [
+    "language",
+    "new",
+    "removed"
+  ],
+  "interface.learning_removal_warning": [
+    "count",
+    "language",
+    "percent"
+  ],
   "interface.learning_generation": [
     "requests",
     "speed"
@@ -705,6 +732,7 @@ export const TEXT_PARAMETERS = {
   "interface.learning_stop_all": [],
   "interface.learning_confirm_yes": [],
   "interface.learning_confirm_no": [],
+  "interface.learning_confirm_removal": [],
   "interface.learning_command_failed": [],
   "interface.learning_state_failed": []
 } as const;

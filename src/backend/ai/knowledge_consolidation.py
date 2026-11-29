@@ -1,0 +1,414 @@
+"""Level 1 consolidation (plan 2026-11-27, phase 3 and 3.5b): the run's claims become facts and the
+typed graph `kg_edges`.
+
+Pure functions. A fact is every normal-relevance claim with the same canonical subject, relation and
+object: the catalog key where the claim links, otherwise `term:<name>`, the name normalized (lower
+case, no diacritics) with its synonyms merged by embedding under one dictionary-form name. A fact
+counts its claims, its distinct documents and the claims of the opposite polarity on the same pair
+(a conflict, like `mixed` in herb_positive). An edge weighs the distinct documents (books, not
+fragments) by the trust of their folder, minus the opposing documents. Low-relevance claims, doses
+and preparation steps never become edges.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections import Counter
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass
+from typing import Any
+
+import numpy as np
+
+from backend.ai.herb_index_catalog import normalize_herb_name
+
+# Bumped when the meaning of the facts or edges changes: a published level 1 without this version is
+# outdated, and the next start consolidates a new run (the extraction comes from the cache).
+CONSOLIDATION_VERSION = 1
+# Relations between two concepts; `dose` and `preparation` qualify a subject and stay facts only.
+GRAPH_RELATIONS = frozenset(
+    {
+        "helps",
+        "treats",
+        "prevents",
+        "contraindicated",
+        "interacts",
+        "side_effect",
+        "causes",
+        "caution",
+        "contains",
+        "property",
+    }
+)
+# Two claims of opposite polarity on the same subject and object are a conflict, like a use against
+# a warning in herb_positive (`mixed`). `causes` is no warning: on run 14 most of its "conflicts"
+# were a deficiency ("lack of vitamin A causes night blindness" against "vitamin A treats it").
+POSITIVE_RELATIONS = frozenset({"helps", "treats", "prevents"})
+NEGATIVE_RELATIONS = frozenset({"contraindicated", "side_effect", "caution"})
+# An unlinked name of more words is a phrase, not a concept: its fact stays, without an edge.
+MAX_TERM_WORDS = 4
+# Two unlinked names at least this close (index model, unit vectors) are one term. Measured at E7 on
+# the 24,818 short terms of run 14 (plan section 25): above it almost only inflections and true
+# synonyms ("antiinflamator" = "anti inflammatory" 0.944); at 0.90-0.92 opposites and other
+# compounds merge ("reglarea" / "reprimare a emotiilor", magnesium sulphate / citrate).
+TERM_SYNONYM_COSINE = 0.94
+# Trust of a document by its folder (the second part of its path); anything else counts as unknown.
+FOLDER_TRUST: Mapping[str, float] = {
+    "surse sigure": 1.0,
+    "safe": 1.0,
+    "surse partial sigure": 0.6,
+    "partial safe": 0.6,
+    "surse necunoscute": 0.3,
+    "unknown": 0.3,
+}
+DEFAULT_TRUST = 0.3
+# Distinct values of a qualifier (dose, plant part, ...) shown on a fact, most trusted claim first.
+MAX_QUALIFIER_VALUES = 5
+# Rows of the similarity matrix computed at once (2,048 x 30,000 float32 is about 240 MB).
+SIMILARITY_BLOCK = 2_048
+_QUALIFIERS = ("plant_part", "preparation_form", "dose", "duration", "population")
+
+
+def document_trust(document: str) -> float:
+    for part in document.replace("\\", "/").split("/")[:3]:
+        trust = FOLDER_TRUST.get(part.strip().casefold())
+        if trust is not None:
+            return trust
+    return DEFAULT_TRUST
+
+
+@dataclass(frozen=True)
+class Source:
+    text_sha256: str
+    document: str
+    line_start: int
+    line_end: int
+
+
+@dataclass(frozen=True)
+class Claim:
+    """A claim of the run with its sources (every occurrence of its fragment's text)."""
+
+    item_id: int
+    input_sha256: str
+    body: str
+    attributes: Mapping[str, Any]
+    sources: tuple[Source, ...]
+
+
+@dataclass(frozen=True)
+class Edge:
+    src_key: str
+    relation: str
+    dst_key: str
+    support_count: int
+    against_count: int
+    document_count: int
+    weight: float
+
+
+@dataclass(frozen=True)
+class Fact:
+    """`claims` are the item ids of its claims, the representative (whose statement is the body)
+    first; `sources` is the union of their sources."""
+
+    key: str
+    body: str
+    subject_key: str | None
+    attributes: dict[str, Any]
+    input_sha256: str
+    claims: tuple[int, ...]
+    sources: tuple[Source, ...]
+    edge: Edge | None
+
+
+@dataclass(frozen=True)
+class PreviousFact:
+    """A fact of the published run, with the fragments its sources had."""
+
+    item_id: int
+    body: str
+    subject_key: str | None
+    attributes: Mapping[str, Any]
+    input_sha256: str
+    fragments: frozenset[str]
+
+
+def term_name(value: object) -> str:
+    return normalize_herb_name(value) if isinstance(value, str) else ""
+
+
+def is_node_term(name: str) -> bool:
+    return 0 < len(name.split()) <= MAX_TERM_WORDS
+
+
+def _normal(claim: Claim) -> bool:
+    return claim.attributes.get("relevance") == "normal"
+
+
+def _unlinked(claim: Claim, side: str) -> str:
+    key = claim.attributes.get(f"{side}_key")
+    return "" if isinstance(key, str) and key else term_name(claim.attributes.get(side))
+
+
+# The unlinked names that may become graph nodes, with the claims using them: the subject of every
+# normal claim and the object of a graph relation.
+def term_counts(claims: Iterable[Claim]) -> Counter[str]:
+    counts: Counter[str] = Counter()
+    for claim in claims:
+        if not _normal(claim):
+            continue
+        sides = ("subject", "object") if claim.attributes.get("relation") in GRAPH_RELATIONS else ()
+        for side in sides or ("subject",):
+            name = _unlinked(claim, side)
+            if is_node_term(name):
+                counts[name] += 1
+    return counts
+
+
+# For each row, the other rows at cosine >= threshold, computed block by block.
+def _neighbours(vectors: np.ndarray, threshold: float) -> list[list[tuple[int, float]]]:
+    result: list[list[tuple[int, float]]] = [[] for _ in range(len(vectors))]
+    for start in range(0, len(vectors), SIMILARITY_BLOCK):
+        block = vectors[start : start + SIMILARITY_BLOCK] @ vectors.T
+        rows, columns = np.nonzero(block >= threshold)
+        for row, column in zip(rows.tolist(), columns.tolist(), strict=True):
+            if start + row != column:
+                result[start + row].append((column, float(block[row, column])))
+    return result
+
+
+def merge_terms(
+    names: Sequence[str],
+    counts: Mapping[str, int],
+    vectors: np.ndarray,
+    threshold: float = TERM_SYNONYM_COSINE,
+) -> dict[str, str]:
+    """Each name's canonical name. Leader clustering: by descending use, a name joins the closest
+    earlier leader at cosine >= threshold, else it leads, so a group never chains through members.
+    A group is named by its shortest name used at least half as often as its most used one: the
+    dictionary form ("tanin" for "taninuri") without a rare clipped or foreign form ("alapt",
+    "immune system") winning."""
+    if not names:
+        return {}
+    matrix = np.asarray(vectors, dtype=np.float32)
+    matrix = matrix / np.maximum(np.linalg.norm(matrix, axis=1, keepdims=True), 1e-12)
+    neighbours = _neighbours(matrix, threshold)
+    order = sorted(range(len(names)), key=lambda i: (-counts.get(names[i], 0), names[i]))
+    leader_of: dict[int, int] = {}
+    for index in order:
+        best: tuple[int, float] | None = None
+        for other, cosine in neighbours[index]:
+            if leader_of.get(other) == other and (best is None or cosine > best[1]):
+                best = (other, cosine)
+        leader_of[index] = index if best is None else best[0]
+    groups: dict[int, list[str]] = {}
+    for index, leader in leader_of.items():
+        groups.setdefault(leader, []).append(names[index])
+    canonical: dict[str, str] = {}
+    for members in groups.values():
+        most = max(counts.get(member, 0) for member in members)
+        name = min(
+            (member for member in members if 2 * counts.get(member, 0) >= most),
+            key=lambda member: (len(member), -counts.get(member, 0), member),
+        )
+        canonical.update((member, name) for member in members)
+    return canonical
+
+
+# A side's node: its catalog key; else `term:<canonical name>` for a short unlinked name that may be a
+# node; else `text:<normalized name>`, which identifies the fact but never makes an edge.
+def _side_key(claim: Claim, side: str, canonical: Mapping[str, str], node: bool) -> str | None:
+    key = claim.attributes.get(f"{side}_key")
+    if isinstance(key, str) and key:
+        return key
+    name = term_name(claim.attributes.get(side))
+    if not name:
+        return None
+    if node and is_node_term(name):
+        return "term:" + canonical.get(name, name)
+    return "text:" + name
+
+
+def _graph_key(key: str) -> bool:
+    return not key.startswith("text:")
+
+
+def _polarity(relation: str) -> str | None:
+    if relation in POSITIVE_RELATIONS:
+        return "positive"
+    if relation in NEGATIVE_RELATIONS:
+        return "negative"
+    return None
+
+
+def _claim_trust(claim: Claim) -> float:
+    return max((document_trust(source.document) for source in claim.sources), default=0.0)
+
+
+def _distinct(values: Iterable[object], limit: int) -> str:
+    seen: dict[str, None] = {}
+    for value in values:
+        text = str(value or "").strip()
+        if text and text.casefold() not in {item.casefold() for item in seen}:
+            seen[text] = None
+    return "; ".join(list(seen)[:limit])
+
+
+def _sha256(value: object) -> str:
+    return hashlib.sha256(json.dumps(value, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def consolidate(
+    claims: Iterable[Claim],
+    canonical: Mapping[str, str],
+    display: Callable[[str], str],
+) -> list[Fact]:
+    """The facts of the run's normal claims, ordered by their key. `display` names a catalog key in
+    the run's language."""
+    groups: dict[tuple[str, str, str], list[Claim]] = {}
+    opposite: dict[tuple[str, str], dict[str, list[Claim]]] = {}
+    for claim in claims:
+        if not _normal(claim):
+            continue
+        relation = str(claim.attributes.get("relation", ""))
+        src = _side_key(claim, "subject", canonical, node=True)
+        dst = _side_key(claim, "object", canonical, node=relation in GRAPH_RELATIONS)
+        if src is None or dst is None:
+            continue
+        groups.setdefault((src, relation, dst), []).append(claim)
+        polarity = _polarity(relation)
+        if polarity is not None:
+            sides = opposite.setdefault((src, dst), {"positive": [], "negative": []})
+            sides[polarity].append(claim)
+
+    def name(key: str, claim: Claim, side: str) -> str:
+        kind, _, value = key.partition(":")
+        if kind == "term":
+            return value
+        if kind == "text":
+            return str(claim.attributes.get(side, "")) or value
+        return display(key)
+
+    facts: list[Fact] = []
+    for (src, relation, dst), members in sorted(groups.items()):
+        members.sort(
+            key=lambda claim: (
+                -_claim_trust(claim),
+                claim.attributes.get("quote_match") != "exact",
+                claim.item_id,
+            )
+        )
+        lead = members[0]
+        polarity = _polarity(relation)
+        against: list[Claim] = []
+        if polarity is not None:
+            against = opposite[(src, dst)]["negative" if polarity == "positive" else "positive"]
+        sources: dict[tuple[str, str, int], Source] = {}
+        quotes: dict[str, list[list[int]]] = {}
+        for claim in members:
+            for source in claim.sources:
+                sources.setdefault((source.text_sha256, source.document, source.line_start), source)
+            start, end = claim.attributes.get("quote_start"), claim.attributes.get("quote_end")
+            if claim.sources and isinstance(start, int) and isinstance(end, int):
+                spans = quotes.setdefault(claim.sources[0].text_sha256, [])
+                if [start, end] not in spans:
+                    spans.append([start, end])
+        documents = {source.document for source in sources.values()}
+        against_documents = {source.document for claim in against for source in claim.sources}
+        weight = max(
+            0.0,
+            sum(map(document_trust, documents)) - sum(map(document_trust, against_documents)),
+        )
+        types = Counter(str(claim.attributes.get("subject_type", "")) for claim in members)
+        subject_key = src if src.split(":", 1)[0] in ("herb", "condition") else None
+        object_key = dst if dst.split(":", 1)[0] in ("herb", "condition") else None
+        key = json.dumps([src, relation, dst], ensure_ascii=False)
+        attributes: dict[str, Any] = {
+            "fact_key": key,
+            "subject": name(src, lead, "subject"),
+            "subject_type": types.most_common(1)[0][0],
+            "relation": relation,
+            "object": name(dst, lead, "object"),
+            "subject_key": subject_key,
+            "object_key": object_key,
+            "src_key": src if _graph_key(src) else None,
+            "dst_key": dst if _graph_key(dst) else None,
+            **{
+                field: _distinct(
+                    (claim.attributes.get(field) for claim in members), MAX_QUALIFIER_VALUES
+                )
+                for field in _QUALIFIERS
+            },
+            "relevance": "normal",
+            "support_count": len(members),
+            "against_count": len(against),
+            "document_count": len(documents),
+            "weight": round(weight, 3),
+            "conflict": bool(against),
+            "quotes": quotes,
+            "representative_item_id": lead.item_id,
+        }
+        if against:
+            attributes["against_relations"] = sorted(
+                {str(claim.attributes.get("relation")) for claim in against}
+            )
+        edge = None
+        if relation in GRAPH_RELATIONS and _graph_key(src) and _graph_key(dst) and src != dst:
+            edge = Edge(
+                src,
+                relation,
+                dst,
+                len(members),
+                len(against),
+                len(documents),
+                round(weight, 3),
+            )
+        facts.append(
+            Fact(
+                key,
+                lead.body,
+                subject_key or object_key,
+                attributes,
+                _sha256(
+                    [
+                        CONSOLIDATION_VERSION,
+                        key,
+                        sorted([claim.input_sha256, claim.body] for claim in members),
+                    ]
+                ),
+                tuple(claim.item_id for claim in members),
+                tuple(sources.values()),
+                edge,
+            )
+        )
+    return facts
+
+
+def carried_facts(
+    previous: Iterable[PreviousFact], kept: set[str], current_fragments: set[str]
+) -> list[PreviousFact]:
+    """Facts of the published run that the new run no longer has only because every fragment they
+    came from left the index: they stay published without sources (plan 5.4c). A fact whose
+    fragments remain but whose claims changed is not carried."""
+    return [
+        fact
+        for fact in previous
+        if fact.attributes.get("fact_key") not in kept and not fact.fragments & current_fragments
+    ]
+
+
+# The attributes of a carried fact: nothing supports it in the index any more.
+def carried_attributes(fact: PreviousFact) -> dict[str, Any]:
+    return {
+        **fact.attributes,
+        "support_count": 0,
+        "against_count": 0,
+        "document_count": 0,
+        "weight": 0.0,
+        "conflict": False,
+        "quotes": {},
+        "against_relations": [],
+        "representative_item_id": None,
+    }

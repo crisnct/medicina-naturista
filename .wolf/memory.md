@@ -4361,3 +4361,72 @@ description: chronological action log per session, consolidated weekly
 | 15:51 | Edited src/scripts/build_knowledge.py | 1→2 lines | ~45 |
 | 15:52 | Edited src/backend/core/learning.py | 12→17 lines | ~237 |
 | 15:52 | Edited src/backend/core/learning.py | modified _embedding_work() | ~308 |
+| 16:09 | Session end: 9 writes across 1 files (2026-11-29-merging-qwen35-4b-romana.md) | 0 reads | ~5814 tok |
+| 16:09 | Session end: 21 writes across 7 files (build_cases.py, run_reports.py, metrics.py, grammar_manual.md, 2026-11-29-test-calitate-raport-ro-vs-en-qwen35-4b.md) | 3 reads | ~14926 tok |
+
+## Session: 2026-11-29 16:11
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 16:28 | Created src/backend/ai/knowledge_consolidation.py | — | ~4274 |
+| 16:29 | Created src/backend/migrations/048_knowledge_consolidation.sql | — | ~730 |
+| 16:31 | Edited src/backend/ai/knowledge_consolidation.py | modified 14() | ~116 |
+| 16:31 | Edited src/backend/ai/knowledge_consolidation.py | 2→3 lines | ~64 |
+| 16:31 | Edited src/backend/ai/knowledge_consolidation.py | modified values() | ~101 |
+| 16:31 | Edited src/backend/ai/knowledge_repository.py | expanded (+8 lines) | ~154 |
+| 16:32 | Edited src/backend/ai/knowledge_repository.py | expanded (+12 lines) | ~278 |
+| 16:32 | Edited src/backend/ai/knowledge_repository.py | modified processed_fragments() | ~414 |
+| 16:32 | Edited src/backend/ai/knowledge_repository.py | 2→3 lines | ~71 |
+| 16:32 | Edited src/backend/ai/knowledge_repository.py | expanded (+7 lines) | ~108 |
+| 16:32 | Edited src/backend/ai/knowledge_repository.py | modified normal_claims() | ~2250 |
+| 16:33 | Edited src/backend/core/learning.py | modified confirmation() | ~132 |
+| 16:33 | Edited src/backend/core/learning.py | modified removed_percent() | ~234 |
+| 16:33 | Edited src/backend/core/learning.py | 2→4 lines | ~84 |
+| 16:33 | Edited src/backend/core/learning.py | 2→2 lines | ~20 |
+| 16:34 | Edited src/backend/core/learning.py | modified up_to_date() | ~222 |
+| 16:34 | Edited src/backend/core/learning.py | modified _consolidation_outdated() | ~156 |
+| 16:34 | Edited src/backend/core/learning.py | 13→18 lines | ~181 |
+| 16:35 | Edited src/backend/core/learning.py | 1→5 lines | ~40 |
+| 16:35 | Edited src/backend/core/learning.py | modified IndexChangesState() | ~141 |
+| 16:35 | Edited src/backend/core/learning.py | 5→7 lines | ~123 |
+| 16:35 | Edited src/backend/core/learning.py | 6→7 lines | ~69 |
+| 16:35 | Edited src/backend/core/learning.py | 8→9 lines | ~120 |
+| 16:35 | Edited src/backend/core/learning.py | 4→7 lines | ~110 |
+| 16:35 | Edited src/backend/core/learning.py | added 1 condition(s) | ~414 |
+| 16:35 | Edited src/backend/persistence/learning_status.py | 4→9 lines | ~88 |
+| 16:35 | Edited src/backend/persistence/learning_status.py | expanded (+10 lines) | ~304 |
+| 16:36 | Edited src/backend/ai/learning_control.py | added 1 import(s) | ~49 |
+| 16:36 | Edited src/backend/ai/learning_control.py | 4→5 lines | ~25 |
+| 16:36 | Edited src/backend/ai/learning_control.py | 3→8 lines | ~60 |
+| 16:36 | Edited src/backend/ai/learning_control.py | modified start() | ~140 |
+| 16:36 | Edited src/backend/ai/learning_control.py | 5→10 lines | ~138 |
+| 16:36 | Edited src/backend/ai/model_runtime.py | modified start_knowledge() | ~205 |
+| 16:36 | Edited src/scripts/llm_host_agent.py | 3→6 lines | ~109 |
+| 16:36 | Edited src/scripts/llm_host_agent.py | modified start() | ~79 |
+| 16:37 | Edited src/scripts/llm_host_agent.py | expanded (+11 lines) | ~113 |
+| 16:37 | Edited src/scripts/llm_host_agent.py | reduced (-8 lines) | ~30 |
+| 16:37 | Edited src/scripts/llm_host_agent.py | 2→4 lines | ~62 |
+| 16:37 | Edited src/scripts/llm_host_agent.py | inline fix | ~28 |
+| 16:38 | Edited src/scripts/llm_host_agent.py | inline fix | ~24 |
+| 16:38 | Edited src/backend/core/learning.py | modified work_seconds() | ~110 |
+| 16:39 | Edited src/backend/ai/knowledge_l1.py | modified display_name() | ~112 |
+| 16:39 | Edited src/backend/ai/knowledge_l1.py | modified items() | ~27 |
+| 16:39 | Edited src/backend/ai/knowledge_view.py | modified _quote_spans() | ~268 |
+| 16:39 | Edited src/backend/ai/knowledge_view.py | _quote_span() → _quote_spans() | ~45 |
+| 16:45 | Edited src/backend/ai/knowledge_consolidation.py | 3→5 lines | ~125 |
+| 16:56 | Edited .claude/launch.json | expanded (+6 lines) | ~66 |
+| 16:56 | Edited .claude/launch.json | removed 9 lines | ~8 |
+| 16:58 | Edited AGENTS.md | expanded (+6 lines) | ~164 |
+<!-- session:ZDYxMTNhNWMtMzg5OS00OTEwLTk2ZjctMzk1ZWVkNGZiOWY4 -->
+| 2026-11-29T16:53:45.395Z | E7: L1 consolidation into facts/kg_edges (term synonyms 0.94, causes not a conflict), knowledge_run_fragments + index changes in the popup, mass-removal confirmation via agent --confirm-removal, lazy model server; migration 048 applied; app rebuilt, agent restarted, L1 run 16 started from cache | src/backend/ai/knowledge_consolidation.py,src/backend/migrations/048_knowledge_consolidation.sql,src/scripts/build_knowledge.py,src/backend/core/learning.py,src/frontend/components/LearningControl.tsx | ruff/mypy/453 unit+117 pytest/58 frontend pass; run 16 in progress |
+| 19:30 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified min() | ~336 |
+| 19:30 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 3→3 lines | ~68 |
+| 19:47 | Edited src/scripts/build_knowledge.py | modified __post_init__() | ~83 |
+| 19:47 | Edited src/scripts/build_knowledge.py | modified _fragment_speed() | ~389 |
+| 19:47 | Edited src/scripts/build_knowledge.py | 5→8 lines | ~88 |
+| 19:47 | Edited src/scripts/build_knowledge.py | modified _stop_requested() | ~50 |
+| 19:47 | Edited src/scripts/build_knowledge.py | 3→3 lines | ~36 |
+| 19:47 | Edited src/scripts/build_knowledge.py | 2→2 lines | ~56 |
+| 19:48 | Edited src/backend/core/learning.py | modified seconds_per_fragment() | ~168 |
+| 19:48 | Edited src/backend/core/learning.py | 4→4 lines | ~70 |
+| 19:50 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified fals() | ~174 |

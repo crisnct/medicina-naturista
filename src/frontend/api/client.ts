@@ -195,9 +195,12 @@ export const api = {
   getLearning: (signal?: AbortSignal) => request<LearningState>("/api/learning", {
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
   }),
-  startLearning: (level: number | null, includeLower = false) => request<LearningState>("/api/learning/start", {
+  startLearning: (level: number | null, includeLower = false, confirmRemoval = false) => request<LearningState>("/api/learning/start", {
     method: "POST",
-    body: JSON.stringify(level === null ? { all: true } : { level, include_lower: includeLower }),
+    body: JSON.stringify({
+      ...(level === null ? { all: true } : { level, include_lower: includeLower }),
+      ...(confirmRemoval ? { confirm_removal: true } : {}),
+    }),
     // A start may first stop an idle vLLM report server to free the GPU.
     signal: AbortSignal.timeout(60000),
   }),

@@ -181,7 +181,13 @@ aliases for the Windows lock.
   SQL in `ai/knowledge_repository.py`): a claim is kept only when its quote is located in the
   fragment, and the stored quote is the fragment's text, never the model's. Bump
   `knowledge_l1.OUTPUT_VERSION` when the meaning of the stored output changes: every unpublished
-  run with the old prompt hash is then abandoned and the cache is not reused. The web app reads
+  run with the old prompt hash is then abandoned and the cache is not reused. The same build then
+  consolidates the claims into `fact` items and `kg_edges` (`ai/knowledge_consolidation.py`,
+  migration `048`); bump `CONSOLIDATION_VERSION` when facts or edges change meaning (the next run
+  rebuilds from the cache). Every processed fragment is recorded in `knowledge_run_fragments`, which
+  the learning control compares with `chunks` for the new and removed fragments; a level 1 that
+  would withdraw the sources of over a fifth of its fragments starts only with the admin's
+  `confirm_removal`. The web app reads
   `knowledge_runs` for the admin's learning control (`/api/learning`, `ai/learning_control.py`,
   rules in `core/learning.py`) and, for every chat, only the active runs' items and sources
   (`ai/knowledge_view.py`, `/api/knowledge/…`; a request is recognized locally, never by the model;

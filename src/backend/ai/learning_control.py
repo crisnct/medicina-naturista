@@ -17,6 +17,7 @@ from typing import cast
 import httpx
 
 from backend.ai.index_state import IndexUnavailable
+from backend.ai.knowledge_consolidation import CONSOLIDATION_VERSION
 from backend.ai.knowledge_l1 import prompt_sha256
 from backend.ai.model_runtime import VllmRuntime
 from backend.config import Settings, knowledge_languages
@@ -29,6 +30,7 @@ from backend.core.learning import (
     learning_state,
     plan_start,
     published_levels,
+    removal_confirmation,
 )
 from backend.core.report_models import REPORT_MODELS, ReportModel
 from backend.core.texts import tr
@@ -141,7 +143,12 @@ class LearningControl:
     def state(self) -> LearningState:
         jobs = self._runtime.knowledge_jobs() if self._runtime is not None else None
         state = learning_state(
-            self._snapshot(), jobs, self._models, self._prompts(), self._languages
+            self._snapshot(),
+            jobs,
+            self._models,
+            self._prompts(),
+            self._languages,
+            CONSOLIDATION_VERSION,
         )
         if self._meter is not None:
             for level in state["levels"]:
@@ -152,8 +159,12 @@ class LearningControl:
         return state
 
     # Refused during an index sync (the build would be refused too) and beside a build this app
-    # did not start; a level whose lower level is not published needs include_lower.
-    def start(self, level: int | None, include_lower: bool) -> LearningState:
+    # did not start; a level whose lower level is not published needs include_lower, and a start of
+    # level 1 that would withdraw the sources of over a fifth of its fragments needs
+    # confirm_removal (an interrupted reindex must not empty the knowledge's sources).
+    def start(
+        self, level: int | None, include_lower: bool, confirm_removal: bool = False
+    ) -> LearningState:
         runtime = self._require_runtime()
         snapshot = self._snapshot()
         jobs = runtime.knowledge_jobs()
@@ -170,7 +181,12 @@ class LearningControl:
         levels = plan_start(
             level, include_lower, published_levels(snapshot, self._languages), jobs.scheduled
         )
-        runtime.start_knowledge(levels)
+        removal = 1 in levels and 1 not in jobs.scheduled
+        if removal and not confirm_removal:
+            refusal = removal_confirmation(snapshot, self._languages)
+            if refusal is not None:
+                raise refusal
+        runtime.start_knowledge(levels, confirm_removal=removal and confirm_removal)
         return self.state()
 
     # None stops every level, a build started by hand included.
