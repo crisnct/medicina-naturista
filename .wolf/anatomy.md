@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-11-29T11:46:17.481Z
-> Files: 599 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-11-29T13:52:04.338Z
+> Files: 600 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -87,6 +87,7 @@
 - `2026-11-25-ultimul-model-raport-in-panou.md` — Plan: ultimul model AI folosit la un raport, afisat in panoul de generare (~1595 tok)
 - `2026-11-27-invatare-multinivel-din-embeddinguri.md` — Plan: învățare multinivel (L0–L4) din fragmente și embeddinguri (~23375 tok)
 - `2026-11-27-verificare-reocr-viziune-extract-pdf.md` — Plan: PaddleOCR pentru paginile scanate în `extract_pdf_markdown.py` (~3460 tok)
+- `2026-11-29-merging-qwen35-4b-romana.md` — Plan: un qwen3.5:4b mai bun în română prin model merging (cu Qwen3.5-4B-EU) (~4880 tok)
 - `2026-11-29-test-calitate-raport-ro-vs-en-qwen35-4b.md` — Test: calitatea raportului qwen3.5:4b (vLLM) pe fragmente RO vs EN (~3097 tok)
 - `plan-effort-generare-raport.md` — Plan: selector de effort AI la generarea raportului (~3459 tok)
 - `plan-extindere-atentionari-contraindicatii-interactiuni.md` — Plan: refacerea atentionarilor, contraindicatiilor si interactiunilor per produs naturist (~7102 tok)
@@ -528,7 +529,7 @@
 - `herbs.py` — PostgreSQL plants/products and the strict parser for offline botanical sources. (~3667 tok)
 - `index_state.py` — One PostgreSQL advisory lock and compatibility contract for the index. (~1796 tok)
 - `knowledge_l1.py` — Level 1 of the multilevel knowledge: prompt, output schema, windows, quote location, linking. (~8053 tok)
-- `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~5084 tok)
+- `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~5192 tok)
 - `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~6468 tok)
 - `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~2052 tok)
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2373 tok)
@@ -578,7 +579,7 @@
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
 - `herb_categories.py` — Catalog groups and ranking scopes, independent of taxonomy and matching names. (~992 tok)
 - `language.py` — Validated languages and isolated execution scopes; no process-wide mutable locale. (~353 tok)
-- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~4549 tok)
+- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~5043 tok)
 - `models.py` — Minimal medical context collected before report generation. (~6401 tok)
 - `operation_context.py` — Propagate a worker's deadline to synchronous I/O without changing public ports. (~2035 tok)
 - `report_batches.py` — Whole-fragment batches and lossless exact deduplication for one report worker. (~825 tok)
@@ -724,7 +725,7 @@
 - `backup_database.bat` (~552 tok)
 - `backup_database.ps1` — Declares Invoke (~403 tok)
 - `build_hybrid_index.py` — Incrementally sync a traceable, local-only hybrid index for a Markdown (~21606 tok)
-- `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); level 1 for now. (~10790 tok)
+- `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); level 1 for now. (~11214 tok)
 - `caution_herb_ranking.py` — Prepare and publish warning projections using indexed data and caches only, without AI. (~284 tok)
 - `clean_documents.py` — Rewrite Markdown source files in place so that the fragments sent to the AI (~20376 tok)
 - `colibri_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the Colibri host agent. (~622 tok)

@@ -675,6 +675,10 @@ export const TEXT_PARAMETERS = {
     "done",
     "total"
   ],
+  "interface.learning_units_embedding": [
+    "done",
+    "total"
+  ],
   "interface.learning_phase_extracting": [],
   "interface.learning_phase_embedding": [],
   "interface.learning_generation": [

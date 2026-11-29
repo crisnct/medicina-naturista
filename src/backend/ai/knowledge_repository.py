@@ -386,6 +386,13 @@ class KnowledgeRepository:
         ).fetchall()
         return [(int(item_id), body) for item_id, body in rows]
 
+    # Items of the run with a vector and all items of the run.
+    def embedding_counts(self, run_id: int) -> tuple[int, int]:
+        row = self._connection.execute(
+            "SELECT count(embedding), count(*) FROM knowledge_items WHERE run_id = %s", (run_id,)
+        ).fetchone()
+        return (int(row[0]), int(row[1])) if row is not None else (0, 0)
+
     def store_embeddings(self, rows: Sequence[tuple[int, np.ndarray]]) -> None:
         with self._connection.transaction(), self._connection.cursor() as cursor:
             cursor.executemany(

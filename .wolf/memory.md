@@ -4334,3 +4334,30 @@ description: chronological action log per session, consolidated weekly
 | 13:27 | Edited aiWork/lang-quality/metrics.py | 2→5 lines | ~41 |
 | 13:27 | Edited aiWork/lang-quality/metrics.py | 2→4 lines | ~64 |
 | 13:46 | Edited aiPlans/2026-11-29-test-calitate-raport-ro-vs-en-qwen35-4b.md | modified pereche() | ~1292 |
+
+## Session: 2026-11-29 15:06
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-29 15:07
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:17 | Created aiPlans/2026-11-29-merging-qwen35-4b-romana.md | — | ~4049 |
+| 15:17 | Edited aiPlans/2026-11-29-merging-qwen35-4b-romana.md | inline fix | ~11 |
+<!-- session:MzEwOWRhYjMtYmZmNC00MjVlLTkzZWItYjc1MTg5OTQ4M2Jj -->
+| 2026-11-29T13:21:13.923Z | Wrote merging plan for qwen3.5:4b + Qwen3.5-4B-EU (user excluded full FT, CPT, LoRA); Gemma 4 recommended as alternative | aiPlans/2026-11-29-merging-qwen35-4b-romana.md | plan only, nothing run |
+| 15:25 | Edited aiPlans/2026-11-29-merging-qwen35-4b-romana.md | 1→3 lines | ~74 |
+| 15:25 | Edited aiPlans/2026-11-29-merging-qwen35-4b-romana.md | expanded (+19 lines) | ~518 |
+| 15:25 | Edited aiPlans/2026-11-29-merging-qwen35-4b-romana.md | 1→2 lines | ~126 |
+| 15:25 | Edited aiPlans/2026-11-29-merging-qwen35-4b-romana.md | expanded (+18 lines) | ~379 |
+| 15:25 | Edited aiPlans/2026-11-29-merging-qwen35-4b-romana.md | Base() → text() | ~164 |
+| 15:25 | Edited aiPlans/2026-11-29-merging-qwen35-4b-romana.md | 1→2 lines | ~71 |
+| 15:25 | Edited aiPlans/2026-11-29-merging-qwen35-4b-romana.md | 1→2 lines | ~37 |
+| 15:51 | Edited src/backend/ai/knowledge_repository.py | modified embedding_counts() | ~126 |
+| 15:51 | Edited src/scripts/build_knowledge.py | modified embed_items() | ~598 |
+| 15:51 | Edited src/scripts/build_knowledge.py | 2→1 lines | ~27 |
+| 15:51 | Edited src/scripts/build_knowledge.py | 1→2 lines | ~45 |
+| 15:52 | Edited src/backend/core/learning.py | 12→17 lines | ~237 |
+| 15:52 | Edited src/backend/core/learning.py | modified _embedding_work() | ~308 |

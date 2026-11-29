@@ -543,6 +543,7 @@ learning_language_published = "{language}: publicat {date}"
 learning_language_not_published = "{language}: nepublicat"
 # Parameters: done, total
 learning_units = "{done} / {total} fragmente"
+learning_units_embedding = "{done} / {total} vectori"
 learning_phase_extracting = "extragere"
 learning_phase_embedding = "calculul vectorilor"
 # Parameters: speed, requests
@@ -550,7 +551,7 @@ learning_generation = "generare: {speed} tok/s · {requests} cereri active"
 # Parameters: requests
 learning_generation_measuring = "generare: se măsoară… · {requests} cereri active"
 learning_eta_estimating = "se estimează…"
-learning_eta_note = "ETA fără pauze și fără calculul final al vectorilor."
+learning_eta_note = "ETA fără pauze; în timpul extragerii nu include calculul final al vectorilor."
 learning_eta_less_than_minute = "< 1 min"
 # Parameters: minutes
 learning_eta_minutes = "~{minutes} min"

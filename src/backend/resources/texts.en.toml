@@ -514,6 +514,7 @@ learning_language_published = "{language}: published {date}"
 learning_language_not_published = "{language}: not published"
 # Parameters: done, total
 learning_units = "{done} / {total} fragments"
+learning_units_embedding = "{done} / {total} vectors"
 learning_phase_extracting = "extraction"
 learning_phase_embedding = "computing the vectors"
 # Parameters: speed, requests
@@ -521,7 +522,7 @@ learning_generation = "generating: {speed} tok/s · {requests} active requests"
 # Parameters: requests
 learning_generation_measuring = "generating: measuring… · {requests} active requests"
 learning_eta_estimating = "estimating…"
-learning_eta_note = "ETA without pauses and without the final vector computation."
+learning_eta_note = "ETA without pauses; while extracting it leaves out the final vector computation."
 learning_eta_less_than_minute = "< 1 min"
 # Parameters: minutes
 learning_eta_minutes = "~{minutes} min"

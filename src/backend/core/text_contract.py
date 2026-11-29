@@ -493,6 +493,7 @@ TEXT_PARAMETERS: dict[str, tuple[str, ...]] = {
     "interface.learning_language_published": ("date", "language"),
     "interface.learning_language_not_published": ("language",),
     "interface.learning_units": ("done", "total"),
+    "interface.learning_units_embedding": ("done", "total"),
     "interface.learning_phase_extracting": (),
     "interface.learning_phase_embedding": (),
     "interface.learning_generation": ("requests", "speed"),

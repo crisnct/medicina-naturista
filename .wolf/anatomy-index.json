@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-11-29T11:46:17.481Z",
-    "fileCount": 599,
+    "lastScanned": "2026-11-29T13:52:04.338Z",
+    "fileCount": 600,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "de7f97b3fde494aa8a4a5f60ce2ef7526681edebb0c8959b1cfa01b1fa0e4609",
-    "storeUpdatedAt": "2026-11-29T11:46:17.493Z",
-    "rootHash": "b2716088cc1c12c2"
+    "renderedHash": "105d56b27206c2ef1ecd500526a093b3e75c6d22f75539a80b8ee02c87cd42a9",
+    "storeUpdatedAt": "2026-11-29T13:52:04.348Z",
+    "rootHash": "3b0f8911d3a6f508"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -15594,11 +15594,11 @@
     },
     "src/backend/ai/knowledge_repository.py": {
       "description": "Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047).",
-      "tokens": 5084,
-      "hash": "5e618026ce1a08ed",
-      "size": 17793,
-      "mtimeMs": 1795902868003.1387,
-      "updatedAt": "2026-11-28T21:54:28.228Z",
+      "tokens": 5192,
+      "hash": "b6fd809a7c8db066",
+      "size": 18171,
+      "mtimeMs": 1795960296896.1226,
+      "updatedAt": "2026-11-29T13:51:37.172Z",
       "source": "hook",
       "symbols": [
         {
@@ -15647,117 +15647,117 @@
           "name": "KnowledgeRepository",
           "kind": "class",
           "startLine": 98,
-          "endLine": 433,
-          "tokens": 4224
+          "endLine": 441,
+          "tokens": 4330
         }
       ]
     },
     "src/scripts/build_knowledge.py": {
       "description": "Build the multilevel knowledge from the index fragments (plan 2026-11-27); level 1 for now.",
-      "tokens": 10790,
-      "hash": "8dd46e105b9ed72d",
-      "size": 37773,
-      "mtimeMs": 1795934992514.4841,
-      "updatedAt": "2026-11-29T06:49:53.307Z",
+      "tokens": 11214,
+      "hash": "422a3453fb43d415",
+      "size": 39257,
+      "mtimeMs": 1795960306359.4111,
+      "updatedAt": "2026-11-29T13:51:46.551Z",
       "source": "hook",
       "symbols": [
         {
           "name": "BuildStopped",
           "kind": "class",
-          "startLine": 94,
-          "endLine": 97,
+          "startLine": 95,
+          "endLine": 98,
           "tokens": 36
         },
         {
           "name": "StopSignal",
           "kind": "class",
-          "startLine": 98,
-          "endLine": 118,
+          "startLine": 99,
+          "endLine": 119,
           "tokens": 200
         },
         {
           "name": "Answer",
           "kind": "class",
-          "startLine": 119,
-          "endLine": 123,
+          "startLine": 120,
+          "endLine": 124,
           "tokens": 15
         },
         {
           "name": "KnowledgeModel",
           "kind": "class",
-          "startLine": 124,
-          "endLine": 304,
+          "startLine": 125,
+          "endLine": 305,
           "tokens": 2312
         },
         {
           "name": "_Slot",
           "kind": "class",
-          "startLine": 305,
-          "endLine": 328,
+          "startLine": 306,
+          "endLine": 329,
           "tokens": 210
         },
         {
           "name": "LevelOneBuild",
           "kind": "class",
-          "startLine": 329,
-          "endLine": 590,
+          "startLine": 330,
+          "endLine": 591,
           "tokens": 3232
         },
         {
           "name": "_review_entry",
           "kind": "fn",
-          "startLine": 591,
-          "endLine": 604,
-          "tokens": 211
+          "startLine": 592,
+          "endLine": 607,
+          "tokens": 265
         },
         {
           "name": "embed_items",
           "kind": "fn",
-          "startLine": 605,
-          "endLine": 641,
-          "tokens": 427
+          "startLine": 608,
+          "endLine": 657,
+          "tokens": 624
         },
         {
           "name": "sample_fragments",
           "kind": "fn",
-          "startLine": 642,
-          "endLine": 651,
+          "startLine": 658,
+          "endLine": 667,
           "tokens": 84
         },
         {
           "name": "_lines",
           "kind": "fn",
-          "startLine": 652,
-          "endLine": 657,
+          "startLine": 668,
+          "endLine": 673,
           "tokens": 85
         },
         {
           "name": "write_review",
           "kind": "fn",
-          "startLine": 658,
-          "endLine": 728,
+          "startLine": 674,
+          "endLine": 744,
           "tokens": 826
         },
         {
           "name": "build_level_one",
           "kind": "fn",
-          "startLine": 729,
-          "endLine": 838,
-          "tokens": 1154
+          "startLine": 745,
+          "endLine": 854,
+          "tokens": 1159
         },
         {
           "name": "parse_args",
           "kind": "fn",
-          "startLine": 839,
-          "endLine": 856,
-          "tokens": 204
+          "startLine": 855,
+          "endLine": 877,
+          "tokens": 238
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 857,
-          "endLine": 899,
-          "tokens": 540
+          "startLine": 878,
+          "endLine": 928,
+          "tokens": 641
         }
       ]
     },
@@ -15788,11 +15788,11 @@
     },
     "src/backend/core/learning.py": {
       "description": "Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the",
-      "tokens": 4549,
-      "hash": "dcb48f6f99786494",
-      "size": 15920,
-      "mtimeMs": 1795940931331.657,
-      "updatedAt": "2026-11-29T08:28:52.117Z",
+      "tokens": 5043,
+      "hash": "11c747818149bfc0",
+      "size": 17649,
+      "mtimeMs": 1795960324121.7285,
+      "updatedAt": "2026-11-29T13:52:04.337Z",
       "source": "hook",
       "symbols": [
         {
@@ -15862,64 +15862,71 @@
           "name": "up_to_date",
           "kind": "fn",
           "startLine": 186,
-          "endLine": 195,
-          "tokens": 81
+          "endLine": 196,
+          "tokens": 106
         },
         {
           "name": "published_levels",
           "kind": "fn",
-          "startLine": 196,
-          "endLine": 204,
-          "tokens": 127
+          "startLine": 197,
+          "endLine": 205,
+          "tokens": 136
         },
         {
           "name": "plan_start",
           "kind": "fn",
-          "startLine": 205,
-          "endLine": 238,
+          "startLine": 206,
+          "endLine": 239,
           "tokens": 312
         },
         {
           "name": "_iso",
           "kind": "fn",
-          "startLine": 239,
-          "endLine": 242,
+          "startLine": 240,
+          "endLine": 243,
           "tokens": 32
         },
         {
           "name": "_outdated",
           "kind": "fn",
-          "startLine": 243,
-          "endLine": 266,
+          "startLine": 244,
+          "endLine": 267,
           "tokens": 205
         },
         {
           "name": "_status",
           "kind": "fn",
-          "startLine": 267,
-          "endLine": 292,
+          "startLine": 268,
+          "endLine": 293,
           "tokens": 332
         },
         {
           "name": "_level_one_work",
           "kind": "fn",
-          "startLine": 293,
-          "endLine": 315,
-          "tokens": 214
+          "startLine": 294,
+          "endLine": 317,
+          "tokens": 224
         },
         {
           "name": "_speed",
           "kind": "fn",
-          "startLine": 316,
-          "endLine": 323,
-          "tokens": 110
+          "startLine": 318,
+          "endLine": 329,
+          "tokens": 204
+        },
+        {
+          "name": "_embedding_work",
+          "kind": "fn",
+          "startLine": 330,
+          "endLine": 344,
+          "tokens": 200
         },
         {
           "name": "learning_state",
           "kind": "fn",
-          "startLine": 324,
-          "endLine": 420,
-          "tokens": 1181
+          "startLine": 345,
+          "endLine": 450,
+          "tokens": 1329
         }
       ]
     },
@@ -16836,6 +16843,15 @@
           "tokens": 841
         }
       ]
+    },
+    "aiPlans/2026-11-29-merging-qwen35-4b-romana.md": {
+      "description": "Plan: un qwen3.5:4b mai bun în română prin model merging (cu Qwen3.5-4B-EU)",
+      "tokens": 4880,
+      "hash": "4b94eafe342c4958",
+      "size": 20308,
+      "mtimeMs": 1795958729189.646,
+      "updatedAt": "2026-11-29T13:25:29.501Z",
+      "source": "hook"
     }
   },
   "preamble": [

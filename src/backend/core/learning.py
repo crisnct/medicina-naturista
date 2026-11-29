@@ -323,6 +323,25 @@ def _speed(level: int, runs: Sequence[KnowledgeRun], snapshot: LearningSnapshot)
     return snapshot.previous_speed.get(level)
 
 
+# While a run computes the vectors of its items, the level's progress counts vectors and the ETA is
+# the vectors left at the measured seconds per item plus the fragments still to extract (the other
+# languages). Until the build saves its first counts, or before the first page is measured, the
+# progress or the ETA is unknown.
+def _embedding_work(
+    run: KnowledgeRun, fragments_left: int, speed: float | None, status: LevelStatus
+) -> tuple[int | None, int | None, int | None]:
+    done = run.counters.get("embedding_done")
+    total = run.counters.get("embedding_total")
+    if not isinstance(done, int) or not isinstance(total, int):
+        return None, None, None
+    per_item = run.counters.get("embedding_seconds_per_item")
+    if status == "stopping" or not isinstance(per_item, (int, float)) or per_item <= 0:
+        return done, total, None
+    if fragments_left and speed is None:
+        return done, total, None
+    return done, total, round(max(0, total - done) * per_item + fragments_left * (speed or 0))
+
+
 def learning_state(
     snapshot: LearningSnapshot,
     jobs: BuildJobs | None,
@@ -391,14 +410,19 @@ def learning_state(
             speed = _speed(level, running, snapshot)
             if speed is not None and status != "stopping":
                 eta = round(max(0, units_total - units_done) * speed)
-            phase = next(
+            working = next(
                 (
-                    str(run.counters["phase"])
+                    run
                     for run in running
                     if run.status in ("running", "stopping") and "phase" in run.counters
                 ),
                 None,
             )
+            phase = str(working.counters["phase"]) if working is not None else None
+            if working is not None and phase == "embedding":
+                units_done, units_total, eta = _embedding_work(
+                    working, max(0, units_total - units_done), speed, status
+                )
         levels.append(
             {
                 "level": level,

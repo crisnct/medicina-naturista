@@ -157,7 +157,8 @@ function LevelRow({ level, state, busy, onStart, onStop }: {
       <td>
         {progress !== null && level.unitsDone !== null && level.unitsTotal !== null ? (
           <>
-            <span>{tr("interface.learning_units", { done: number(level.unitsDone), total: number(level.unitsTotal) })}</span>
+            <span>{tr(level.phase === "embedding" ? "interface.learning_units_embedding" : "interface.learning_units",
+              { done: number(level.unitsDone), total: number(level.unitsTotal) })}</span>
             <span className="learning-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
               <span style={{ width: `${progress}%` }} />
             </span>

@@ -603,23 +603,32 @@ def _review_entry(slot: _Slot, items: list[NewItem]) -> dict[str, Any]:
 
 # Items of the run get the vectors of identical items of the active run, the rest are embedded with
 # the index model on vllm-embed (same space as chunks.embedding), page by page so a stop keeps them.
+# After each page the run's counters hold the items with a vector, all items and the measured
+# seconds per item, which the learning popup turns into the progress and the ETA of this phase.
 def embed_items(
     repository: KnowledgeRepository,
     run_id: int,
     language: Language,
     snapshot: IndexSnapshot,
     counters: dict[str, Any],
+    units_done: int,
     stop: StopSignal | None = None,
 ) -> None:
     started = time.monotonic()
     reused = repository.reuse_embeddings(run_id, language, LEVEL, snapshot.model_dimension)
     counters["embeddings_reused"] = int(counters.get("embeddings_reused", 0)) + reused
+    counters["embedding_done"], counters["embedding_total"] = repository.embedding_counts(run_id)
+    counters.pop("embedding_seconds_per_item", None)
+    repository.progress(run_id, units_done, counters)
     page = repository.items_without_embedding(run_id, EMBED_PAGE)
     if not page:
         return
     profile = get_profile(snapshot.model_name)
     embedder = create_embedding_model(snapshot.model_name)
     with running_embedding_server():
+        # Measured from the first request, so the server's start does not count.
+        measured_from = time.monotonic()
+        measured = 0
         while page:
             if stop is not None and stop.requested():
                 raise BuildStopped()
@@ -627,7 +636,13 @@ def embed_items(
             repository.store_embeddings(
                 [(item_id, vector) for (item_id, _), vector in zip(page, vectors, strict=True)]
             )
+            measured += len(page)
             counters["embedded"] = int(counters.get("embedded", 0)) + len(page)
+            counters["embedding_done"] = int(counters["embedding_done"]) + len(page)
+            counters["embedding_seconds_per_item"] = round(
+                (time.monotonic() - measured_from) / measured, 5
+            )
+            repository.progress(run_id, units_done, counters)
             logger.info(
                 "knowledge_embedding language=%s run=%s embedded=%s",
                 language,
@@ -811,7 +826,7 @@ def build_level_one(
         build.extract(todo)
         counters["phase"] = "embedding"
         repository.progress(run_id, build.units_done, counters)
-        embed_items(repository, run_id, language, snapshot, counters, stop)
+        embed_items(repository, run_id, language, snapshot, counters, build.units_done, stop)
         counters["items"] = repository.item_counts(run_id)
         counters.pop("phase", None)
         repository.set_status(run_id, "ready", counters)

@@ -12883,6 +12883,24 @@
       "last_seen": "2026-11-29T11:27:44.273Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of learning.py",
+      "file": "src/backend/core/learning.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 12→17 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-717",
+      "timestamp": "2026-11-29T13:52:02.095Z",
+      "last_seen": "2026-11-29T13:52:02.095Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -13650,7 +13668,8 @@
     "43e4e971-a32b-4248-a5a8-06a9b0a05479": true,
     "f6501a1f-315d-4d1a-9a60-0795f7e983cb": true,
     "5d98591e-b88b-4b31-93a1-de2144ed1fb8": true,
-    "1fd714bf-3fd9-491b-b9e8-0795fb301a1b": true
+    "1fd714bf-3fd9-491b-b9e8-0795fb301a1b": true,
+    "6d5bf0f2-6632-4c36-ba1b-21a4a3b9f365": true
   },
-  "next_id": 717
+  "next_id": 718
 }
