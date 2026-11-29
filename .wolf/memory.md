@@ -4223,3 +4223,29 @@ description: chronological action log per session, consolidated weekly
 | 21:17 | Session end: 5 writes across 4 files (047_knowledge_levels.sql, config.py, docker-compose.yaml, AGENTS.md) | 3 reads | ~3687 tok |
 | 21:17 | Session end: 15 writes across 6 files (knowledge_l1_system.md, knowledge_l1.py, knowledge_repository.py, build_knowledge.py, check_e3.py) | 5 reads | ~26760 tok |
 | 21:20 | Edited src/scripts/build_knowledge.py | server() → qwen35() | ~47 |
+| 21:32 | Session end: 22 writes across 11 files (main.py, types.ts, client.ts, useLearning.ts, LearningControl.tsx) | 7 reads | ~17250 tok |
+
+## Session: 2026-11-28 23:47
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 23:52 | Edited src/backend/ai/knowledge_l1.py | modified user_message() | ~178 |
+| 23:54 | Edited src/backend/ai/knowledge_repository.py | modified catalog_entries() | ~365 |
+| 23:54 | Edited src/backend/ai/knowledge_repository.py | added 1 import(s) | ~37 |
+| 23:55 | Edited src/scripts/build_knowledge.py | modified _message() | ~75 |
+| 23:57 | Edited src/backend/ai/knowledge_l1.py | modified names_in() | ~221 |
+| 23:57 | Edited src/backend/ai/knowledge_l1.py | 5→6 lines | ~68 |
+| 23:58 | Edited src/backend/ai/knowledge_l1.py | 2→3 lines | ~42 |
+| 23:58 | Edited src/backend/ai/knowledge_l1.py | 2→4 lines | ~47 |
+| 00:01 | Edited AGENTS.md | 1→3 lines | ~75 |
+<!-- session:ZGY4ZmY3MzUtMTU4Ni00NTBkLThlMmYtMDY0YjZhMDAxZGMw -->
+| 2026-11-28T22:05:46.770Z | E4c L1 v2: catalog names in the L1 message, subject_type/plant_part/preparation_form, local cleanup and relevance; OUTPUT_VERSION 2 invalidates run 10 and the cache; abandoned runs hidden from the learning state | src/backend/ai/knowledge_l1.py,src/backend/ai/knowledge_repository.py,src/scripts/build_knowledge.py,src/backend/core/learning.py,src/backend/ai/prompts/knowledge_l1_system.md,src/backend/ai/prompts/en/knowledge_l1_system.md,README.md,AGENTS.md | ruff, mypy, 453 unit tests pass; run-10 local measurement 34.6% -> 39.1% linked; sample 200 running |
+| 00:06 | Created aiWork/e4c-measure/compare_samples.py | — | ~1175 |
+| 00:06 | Edited aiWork/e4c-measure/compare_samples.py | modified splitlines() | ~72 |
+| 00:26 | Created aiWork/e4c-measure/probe_failed.py | — | ~631 |
+| 08:02 | Created aiWork/e4c-measure/export_l1.py | — | ~1373 |
+
+## Session: 2026-11-29 08:09
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|

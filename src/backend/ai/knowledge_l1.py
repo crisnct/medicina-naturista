@@ -2,7 +2,9 @@
 
 Pure functions (the prompt file is the only thing read). A claim survives only when its quote is found
 in the fragment, and the quote stored is always the fragment's own text with its offsets, never what
-the model wrote.
+the model wrote. Version 2 (E4c) gives the model the catalog names found in its text, asks for the
+subject's type, the plant part and the preparation form, and files every claim with a relevance
+after a local cleanup.
 """
 
 from __future__ import annotations
@@ -11,12 +13,12 @@ import hashlib
 import json
 import re
 import unicodedata
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from backend.ai.herb_index_catalog import normalize_herb_name
+from backend.ai.herb_index_catalog import HERB_TOKENS, normalize_herb_name
 from backend.core.language import Language, read_prompt
 
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_l1_system.md"
@@ -35,6 +37,27 @@ RELATIONS: tuple[str, ...] = (
     "contains",
     "property",
 )
+# Closed list of what a claim is about; `other` (physics, general chemistry, history) is always low
+# relevance. A catalog row of `herbs` may have any product type (herb:vitamina C is a vitamin).
+SUBJECT_TYPES: tuple[str, ...] = (
+    "herb",
+    "supplement",
+    "fruit",
+    "veggie",
+    "cereal",
+    "oil",
+    "essential_oil",
+    "aminoacid",
+    "vitamin",
+    "mineral",
+    "medicine",
+    "medical_condition",
+    "symptom",
+    "practice",
+    "other",
+)
+# A claim with one of these relations is kept at normal relevance even when nothing links.
+SAFETY_RELATIONS = frozenset({"contraindicated", "interacts", "side_effect", "caution"})
 MAX_CLAIMS = 25
 MAX_QUESTIONS = 5
 # A fragment longer than this is sent in windows: the E0 pilot truncated the answer (4096 tokens)
@@ -44,8 +67,12 @@ WINDOW_CHARS = 4_000
 MIN_WINDOW_CHARS = 1_000
 # A tolerant quote match needs this many letters and digits, so a short common word never matches.
 MIN_QUOTE_KEY_CHARS = 8
+# The answer's token limit. Version 2 writes 11 fields per claim, often the same long quote for every
+# claim of a sentence, and the 4B model indents its JSON: at 4,096 the E4c sample lost 8 of 211
+# windows (fragments of 600-1,900 characters cannot be halved). vLLM serves 32,768 per request.
+MAX_OUTPUT_TOKENS = 8_192
 # Bumped when the meaning of the stored output changes, so the cache and the runs start over.
-OUTPUT_VERSION = 1
+OUTPUT_VERSION = 2
 
 # Models drop Markdown emphasis when they copy a quote (E0: 83% -> 100% exact on qwen3.5:9b), so the
 # model sees the fragment without bold/italic markers and the quote is located in that text. Links
@@ -77,8 +104,11 @@ def response_schema() -> dict[str, Any]:
                     "type": "object",
                     "properties": {
                         "subject": text,
+                        "subject_type": {"type": "string", "enum": list(SUBJECT_TYPES)},
                         "relation": {"type": "string", "enum": list(RELATIONS)},
                         "object": text,
+                        "plant_part": text,
+                        "preparation_form": text,
                         "dose": text,
                         "duration": text,
                         "population": text,
@@ -87,8 +117,11 @@ def response_schema() -> dict[str, Any]:
                     },
                     "required": [
                         "subject",
+                        "subject_type",
                         "relation",
                         "object",
+                        "plant_part",
+                        "preparation_form",
                         "dose",
                         "duration",
                         "population",
@@ -124,6 +157,7 @@ def prompt_sha256(language: Language) -> str:
                 WINDOW_CHARS,
                 MIN_WINDOW_CHARS,
                 MIN_QUOTE_KEY_CHARS,
+                MAX_OUTPUT_TOKENS,
             ],
             ensure_ascii=False,
             sort_keys=True,
@@ -204,9 +238,16 @@ def halve(text: str, window: Window) -> tuple[Window, Window] | None:
     return Window(window.start, cut), Window(cut, window.end)
 
 
-def user_message(heading: str, text: str, part: int, parts: int) -> str:
+# `names` are the catalog names found in the section path and the text (CatalogLinker.names_in); they
+# are part of the message, so of the cache key: a catalog change redoes only the fragments it touches.
+def user_message(heading: str, text: str, part: int, parts: int, names: Sequence[str] = ()) -> str:
     position = f" (part {part} of {parts} of a longer text)" if parts > 1 else ""
-    return f"Section path: {heading or '-'}\n\nFragment{position}:\n<<<\n{text}\n>>>"
+    known = (
+        "Known catalog names:\n" + "\n".join(f"- {name}" for name in names) + "\n\n"
+        if names
+        else ""
+    )
+    return f"Section path: {heading or '-'}\n\n{known}Fragment{position}:\n<<<\n{text}\n>>>"
 
 
 # Letters and digits only, lower case, without diacritics, each with its position in `text`: OCR line
@@ -244,7 +285,19 @@ def locate_quote(text: str, quote: str) -> tuple[int, int, str] | None:
     return positions[found], positions[found + len(wanted) - 1] + 1, "tolerant"
 
 
-_FIELDS = ("subject", "relation", "object", "dose", "duration", "population", "statement", "quote")
+_FIELDS = (
+    "subject",
+    "subject_type",
+    "relation",
+    "object",
+    "plant_part",
+    "preparation_form",
+    "dose",
+    "duration",
+    "population",
+    "statement",
+    "quote",
+)
 
 
 @dataclass(frozen=True)
@@ -330,6 +383,8 @@ def parse_response(
         reason = None
         if values["relation"] not in RELATIONS:
             reason = "unknown_relation"
+        elif values["subject_type"] not in SUBJECT_TYPES:
+            reason = "unknown_subject_type"
         elif not (values["subject"] and values["object"] and values["statement"]):
             reason = "missing_field"
         located = locate_quote(excerpt, values["quote"]) if reason is None else None
@@ -354,42 +409,308 @@ def parse_response(
     return Extraction(tuple(claims), questions, tuple(rejected))
 
 
+# The plant part or preparation form a name may start with ("radacina de ipeca", "tinctura de
+# arnica") or, in English, end with ("valerian root") or start with ("tincture of arnica"): normalized
+# word(s) -> (field, value in dictionary form). The name links without them; the value is kept.
+_RO_PREFIXES: dict[str, tuple[str, str]] = {
+    **{
+        word: ("plant_part", value)
+        for value, words in (
+            ("radacina", ("radacina", "radacini", "radacinile")),
+            ("rizom", ("rizom", "rizomi")),
+            ("frunze", ("frunze", "frunza", "frunzele")),
+            ("flori", ("flori", "floare", "florile")),
+            ("muguri", ("muguri", "mugur", "mugurii")),
+            ("germeni", ("germeni",)),
+            ("seminte", ("seminte", "samanta", "semintele")),
+            ("fructe", ("fructe", "fruct", "fructele")),
+            ("scoarta", ("scoarta", "coaja")),
+            ("pulpa", ("pulpa", "miez")),
+            ("planta intreaga", ("planta intreaga",)),
+            ("parti aeriene", ("parti aeriene", "partea aeriana")),
+        )
+        for word in words
+    },
+    **{
+        word: ("preparation_form", value)
+        for value, words in (
+            ("ceai", ("ceai", "ceaiul")),
+            ("infuzie", ("infuzie", "infuzia")),
+            ("decoct", ("decoct", "decoctul", "decoctie")),
+            ("macerat", ("macerat", "maceratul", "maceratie")),
+            ("tinctura", ("tinctura",)),
+            ("pulbere", ("pulbere", "pulberea")),
+            ("extract", ("extract", "extractul")),
+            ("sirop", ("sirop", "siropul")),
+            ("suc", ("suc", "sucul")),
+            ("ulei esential", ("ulei esential", "uleiul esential")),
+            ("ulei", ("ulei", "uleiul")),
+            ("unguent", ("unguent",)),
+            ("cataplasma", ("cataplasma",)),
+            ("compresa", ("compresa", "comprese")),
+            ("gargara", ("gargara",)),
+        )
+        for word in words
+    },
+}
+_EN_AFFIXES: dict[str, tuple[str, str]] = {
+    **{
+        word: ("plant_part", value)
+        for value, words in (
+            ("root", ("root", "roots")),
+            ("rhizome", ("rhizome", "rhizomes")),
+            ("leaf", ("leaf", "leaves")),
+            ("flower", ("flower", "flowers")),
+            ("bud", ("bud", "buds")),
+            ("seed", ("seed", "seeds")),
+            ("fruit", ("fruit", "fruits", "berry", "berries")),
+            ("pulp", ("pulp", "flesh")),
+            ("bark", ("bark",)),
+            ("whole plant", ("whole plant",)),
+            ("aerial parts", ("aerial parts",)),
+        )
+        for word in words
+    },
+    **{
+        word: ("preparation_form", value)
+        for value, words in (
+            ("tea", ("tea",)),
+            ("infusion", ("infusion",)),
+            ("decoction", ("decoction",)),
+            ("tincture", ("tincture",)),
+            ("powder", ("powder",)),
+            ("extract", ("extract",)),
+            ("syrup", ("syrup",)),
+            ("juice", ("juice",)),
+            ("essential oil", ("essential oil",)),
+            ("oil", ("oil",)),
+            ("ointment", ("ointment",)),
+            ("poultice", ("poultice",)),
+            ("compress", ("compress",)),
+        )
+        for word in words
+    },
+}
+# The word between a leading part or form and the name: "radacina de ...", "tincture of ...".
+_LINK_WORDS = {"ro": ("de", "din"), "en": ("of",)}
+
+
+def _affix(
+    words: list[str], table: Mapping[str, tuple[str, str]], at_start: bool
+) -> tuple[tuple[str, str], int] | None:
+    for size in (2, 1):
+        if len(words) <= size:
+            continue
+        piece = " ".join(words[:size] if at_start else words[-size:])
+        if piece in table:
+            return table[piece], size
+    return None
+
+
+# A normalized name without its leading (and, in English, trailing) plant part and preparation form,
+# and the {field: value} taken off: "tinctura din radacina de ipeca" -> "ipeca", form and part.
+def split_name(name: str, language: str) -> tuple[str, dict[str, str]]:
+    words = normalize_herb_name(name).split()
+    taken: dict[str, str] = {}
+    table = _RO_PREFIXES if language == "ro" else _EN_AFFIXES
+    links = _LINK_WORDS["ro" if language == "ro" else "en"]
+    while True:
+        found = _affix(words, table, at_start=True)
+        if found and len(words) > found[1] + 1 and words[found[1]] in links:
+            (name_field, value), size = found
+            taken.setdefault(name_field, value)
+            words = words[size + 1 :]
+            continue
+        found = None if language == "ro" else _affix(words, table, at_start=False)
+        if found is None:
+            break
+        (name_field, value), size = found
+        taken.setdefault(name_field, value)
+        words = words[:-size]
+    return " ".join(words), taken
+
+
+@dataclass(frozen=True)
+class CatalogEntry:
+    """One catalog row: the name its key uses, the English name, the Latin name (herbs) and every
+    other name it is known by (Latin synonyms, regional and English aliases, condition synonyms)."""
+
+    name: str
+    en: str | None = None
+    latin: str | None = None
+    aliases: tuple[str, ...] = ()
+
+
+# A one-word catalog name in capitals, or of at most 4 characters with a capital ("PE", "Hpv",
+# "MSM"), is an acronym: a text holds it only written so, never as the common word ("pe" = "on").
+def _acronym(term: str) -> bool:
+    stripped = term.strip()
+    return " " not in stripped and (
+        stripped.isupper() or (len(stripped) <= 4 and any(char.isupper() for char in stripped))
+    )
+
+
 @dataclass(frozen=True)
 class CatalogLinker:
-    """Normalized catalog names (herbs with aliases, conditions with synonyms) to entity keys
-    (`herb:<name>`, `condition:<canonical name>`). A canonical name wins over other entities' aliases
-    ("musetel" is one herb's name and another's regional alias); any other shared name links to
-    none."""
+    """Normalized catalog names (herbs with Latin names and aliases, conditions with synonyms) to
+    entity keys (`herb:<name>`, `condition:<canonical name>`). A canonical name wins over other
+    entities' aliases ("musetel" is one herb's name and another's regional alias); any other shared
+    name links to none. A Latin genus links only when a single herb has it. `display` holds the name
+    the model is asked to use, per language."""
 
     terms: Mapping[str, str]
+    display: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
+    # Normalized one-word term -> the acronyms spelling it, found in a text only as written.
+    acronyms: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    # Words in the longest term: the widest window names_in tries.
+    longest: int = 1
 
     @classmethod
     def build(
-        cls,
-        herbs: Iterable[tuple[str, Iterable[str]]],
-        conditions: Iterable[tuple[str, Iterable[str]]],
+        cls, herbs: Iterable[CatalogEntry], conditions: Iterable[CatalogEntry]
     ) -> CatalogLinker:
         # owners[term] = (keys owning it as canonical name, keys owning it as an alias)
         owners: dict[str, tuple[set[str], set[str]]] = {}
-        for prefix, entities in (("herb", herbs), ("condition", conditions)):
-            for name, aliases in entities:
-                key = f"{prefix}:{name}"
-                for tier, term in [(0, name), *((1, alias) for alias in aliases)]:
-                    normalized = normalize_herb_name(term or "")
-                    if normalized:
-                        owners.setdefault(normalized, (set(), set()))[tier].add(key)
+        display: dict[str, dict[str, str]] = {}
+        acronyms: dict[str, set[str]] = {}
+        genera: dict[str, set[str]] = {}
+        for prefix, entries in (("herb", herbs), ("condition", conditions)):
+            for entry in entries:
+                key = f"{prefix}:{entry.name}"
+                display[key] = {"ro": entry.name, "en": entry.en or entry.latin or entry.name}
+                others = [name for name in (entry.en, entry.latin, *entry.aliases) if name]
+                for tier, term in [(0, entry.name), *((1, name) for name in others)]:
+                    normalized = normalize_herb_name(term)
+                    if not normalized:
+                        continue
+                    owners.setdefault(normalized, (set(), set()))[tier].add(key)
+                    if _acronym(term):
+                        acronyms.setdefault(normalized, set()).add(term.strip())
+                latin_words = normalize_herb_name(entry.latin or "").split()
+                if len(latin_words) > 1:
+                    genera.setdefault(latin_words[0], set()).add(key)
         terms = {}
         for term, (canonical, aliases) in owners.items():
             keys = canonical or aliases
             if len(keys) == 1:
                 terms[term] = next(iter(keys))
-        return cls(terms)
+        for genus, keys in genera.items():
+            if len(keys) == 1 and genus not in owners:
+                terms[genus] = next(iter(keys))
+        return cls(
+            terms,
+            display,
+            {term: tuple(sorted(spelled)) for term, spelled in acronyms.items() if term in terms},
+            max((term.count(" ") + 1 for term in terms), default=1),
+        )
 
-    def link(self, name: str) -> str | None:
-        return self.terms.get(normalize_herb_name(name))
+    # The key of a name, else of the name without its plant part and preparation form.
+    def link(self, name: str, language: str = "ro") -> str | None:
+        key = self.terms.get(normalize_herb_name(name))
+        if key is None:
+            rest, _ = split_name(name, language)
+            key = self.terms.get(rest)
+        return key
+
+    # The catalog names in `text` (the section path and one window) in order of first appearance,
+    # each as the language's display name, followed by the form found in the text when that differs
+    # ("levantica (in the text: lavandula)"). Longest match first; acronyms only as written.
+    def names_in(self, text: str, language: str) -> list[str]:
+        pairs = [(token, normalize_herb_name(token)) for token in HERB_TOKENS.findall(text)]
+        written = [token for token, word in pairs if word]
+        words = [word for _, word in pairs if word]
+        found: dict[str, str] = {}
+        index = 0
+        while index < len(words):
+            size = min(self.longest, len(words) - index)
+            while size > 0:
+                term = " ".join(words[index : index + size])
+                key = self.terms.get(term)
+                spelled = self.acronyms.get(term) if size == 1 else None
+                if key is not None and (
+                    not spelled
+                    or any(written[index] in (acronym, acronym.upper()) for acronym in spelled)
+                ):
+                    found.setdefault(key, term)
+                    break
+                size -= 1
+            index += max(size, 1)
+        names = []
+        for key, term in found.items():
+            shown = self.display.get(key, {}).get(language) or key.split(":", 1)[1]
+            names.append(
+                shown if normalize_herb_name(shown) == term else f"{shown} (in the text: {term})"
+            )
+        return names
 
 
-# Catalog keys of a claim's subject and object; the item is filed under the subject when it is a
-# catalog entity, else under the object.
-def claim_keys(claim: Mapping[str, Any], linker: CatalogLinker) -> tuple[str | None, str | None]:
-    return linker.link(str(claim.get("subject", ""))), linker.link(str(claim.get("object", "")))
+def strip_diacritics(value: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", value)
+    return unicodedata.normalize(
+        "NFC", "".join(char for char in decomposed if not unicodedata.combining(char))
+    )
+
+
+# A duration written in a dose or preparation object ("20 de zile", "10-14 days"), copied to an
+# empty "duration"; a frequency ("de 3 ori pe zi") has no number right before its unit.
+_DURATION = re.compile(
+    r"\b\d+(?:[.,]\d+)?(?:\s*-\s*\d+(?:[.,]\d+)?)?\s*(?:de\s+)?"
+    r"(?:zile|zi|saptamani|saptamana|luni|luna|ani|days?|weeks?|months?|years?)\b",
+    re.IGNORECASE,
+)
+# The fields written in the run's language (the quote keeps the fragment's own characters).
+_TEXT_FIELDS = (
+    "statement",
+    "subject",
+    "object",
+    "plant_part",
+    "preparation_form",
+    "dose",
+    "duration",
+    "population",
+)
+
+
+# A claim as it is stored: cleaned locally (Romanian without diacritics except the quote; a `dose`
+# claim's empty dose filled with its object; a duration in a dose or preparation object copied to an
+# empty duration), with the plant part and preparation form taken off the subject when the model left
+# them empty, its catalog keys and its relevance (`low` for type `other`, or when nothing links and
+# the relation is not a safety one).
+def finish_claim(claim: Mapping[str, Any], linker: CatalogLinker, language: str) -> dict[str, Any]:
+    result = dict(claim)
+    if language == "ro":
+        for name in _TEXT_FIELDS:
+            result[name] = strip_diacritics(str(result.get(name) or ""))
+    if result.get("relation") == "dose" and not result.get("dose"):
+        result["dose"] = result.get("object", "")
+    if result.get("relation") in ("dose", "preparation") and not result.get("duration"):
+        duration = _DURATION.search(str(result.get("object", "")))
+        if duration:
+            result["duration"] = duration.group(0)
+    _, taken = split_name(str(result.get("subject", "")), language)
+    for name, value in taken.items():
+        if not result.get(name):
+            result[name] = value
+    subject_key = linker.link(str(result.get("subject", "")), language)
+    object_key = linker.link(str(result.get("object", "")), language)
+    normal = result.get("subject_type") != "other" and (
+        subject_key is not None
+        or object_key is not None
+        or result.get("relation") in SAFETY_RELATIONS
+    )
+    result.update(
+        subject_key=subject_key,
+        object_key=object_key,
+        relevance="normal" if normal else "low",
+    )
+    return result
+
+
+# The identity of a claim inside one fragment, for dropping exact duplicates: subject, relation and
+# object, normalized.
+def claim_identity(claim: Mapping[str, Any]) -> tuple[str, str, str]:
+    return (
+        normalize_herb_name(str(claim.get("subject", ""))),
+        str(claim.get("relation", "")),
+        normalize_herb_name(str(claim.get("object", ""))),
+    )

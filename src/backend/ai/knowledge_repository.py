@@ -16,6 +16,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from backend.ai.index_state import INDEX_LOCK, IndexUnavailable, read_metadata
+from backend.ai.knowledge_l1 import CatalogEntry
 from backend.core.learning import KnowledgeRun
 
 # Advisory lock of the knowledge builds; distinct from INDEX_LOCK and the migration lock.
@@ -147,34 +148,31 @@ class KnowledgeRepository:
             tuple(fragments),
         )
 
-    # Herbs (canonical Romanian name; Latin, English and alias names) and conditions (canonical name;
-    # English name and synonyms), for linking claims to catalog keys.
-    def catalog_names(
-        self,
-    ) -> tuple[list[tuple[str, list[str]]], list[tuple[str, list[str]]]]:
+    # Herbs (Romanian name, English and Latin names, aliases) and conditions (canonical name, English
+    # name, synonyms), for the catalog names given to the model and for linking claims to keys.
+    def catalog_entries(self) -> tuple[list[CatalogEntry], list[CatalogEntry]]:
         herbs = self._connection.execute(
             """
-            SELECT COALESCE(h.ro, h.latin, h.en),
-                   array_remove(ARRAY[h.latin, h.en], NULL)
-                   || COALESCE(array_agg(a.name) FILTER (WHERE a.name IS NOT NULL), ARRAY[]::text[])
+            SELECT h.ro, NULLIF(h.en, ''), h.latin,
+                   COALESCE(array_agg(a.name) FILTER (WHERE a.name IS NOT NULL), ARRAY[]::text[])
             FROM herbs h LEFT JOIN herb_aliases a ON a.herb_id = h.id
-            WHERE COALESCE(h.ro, h.latin, h.en) IS NOT NULL
             GROUP BY h.id
             """
         ).fetchall()
         conditions = self._connection.execute(
             """
-            SELECT c.name,
-                   array_remove(ARRAY[c.en], NULL)
-                   || COALESCE(array_agg(s.synonym) FILTER (WHERE s.synonym IS NOT NULL),
-                               ARRAY[]::text[])
+            SELECT c.name, NULLIF(c.en, ''), NULL,
+                   COALESCE(array_agg(s.synonym) FILTER (WHERE s.synonym IS NOT NULL),
+                            ARRAY[]::text[])
             FROM medical_conditions c
             LEFT JOIN medical_condition_synonyms s ON s.medical_condition_id = c.id
             GROUP BY c.id
             """
         ).fetchall()
-        return [(name, list(aliases)) for name, aliases in herbs], [
-            (name, list(aliases)) for name, aliases in conditions
+        return [
+            CatalogEntry(name, en, latin, tuple(aliases)) for name, en, latin, aliases in herbs
+        ], [
+            CatalogEntry(name, en, latin, tuple(aliases)) for name, en, latin, aliases in conditions
         ]
 
     # The latest stopped or crashed full run with the same model and prompt, to continue it.

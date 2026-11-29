@@ -36,12 +36,14 @@ import httpx
 from backend.ai.embedding_model import create_embedding_model, get_profile
 from backend.ai.index_state import IndexUnavailable
 from backend.ai.knowledge_l1 import (
+    MAX_OUTPUT_TOKENS,
     CatalogLinker,
     Extraction,
     ModelText,
     Window,
-    claim_keys,
+    claim_identity,
     extraction_from_output,
+    finish_claim,
     halve,
     input_sha256,
     merge,
@@ -50,6 +52,7 @@ from backend.ai.knowledge_l1 import (
     prompt_sha256,
     response_schema,
     split_windows,
+    strip_diacritics,
     system_prompt,
     user_message,
 )
@@ -67,7 +70,6 @@ LEVEL = 1
 # aggregate at 16); Ollama serves one at a time.
 VLLM_PARALLEL = 24
 OLLAMA_CONTEXT = 16_384
-MAX_OUTPUT_TOKENS = 4_096
 REQUEST_TIMEOUT_SECONDS = 900.0
 REQUEST_ATTEMPTS = 3
 RETRY_SECONDS = 5.0
@@ -342,11 +344,20 @@ class LevelOneBuild:
     def _add(self, name: str, value: int = 1) -> None:
         self.counters[name] = int(self.counters.get(name, 0)) + value
 
+    # The message of one window: the section path, the catalog names found there and in the
+    # window, and the window's text.
+    def _message(
+        self, fragment: Fragment, text: ModelText, window: Window, part: int, parts: int
+    ) -> str:
+        excerpt = text.text[window.start : window.end]
+        names = self.linker.names_in(f"{fragment.heading}\n{excerpt}", self.language)
+        return user_message(fragment.heading, excerpt, part, parts, names)
+
     def _prepare(self, fragment: Fragment) -> _Slot:
         text = model_text(fragment.text)
         windows = split_windows(text.text)
         messages = [
-            user_message(fragment.heading, text.text[window.start : window.end], part, len(windows))
+            self._message(fragment, text, window, part, len(windows))
             for part, window in enumerate(windows, start=1)
         ]
         keys = [
@@ -377,12 +388,7 @@ class LevelOneBuild:
             self._extract(
                 slot,
                 half,
-                user_message(
-                    slot.fragment.heading,
-                    slot.text.text[half.start : half.end],
-                    part,
-                    len(slot.windows),
-                ),
+                self._message(slot.fragment, slot.text, half, part, len(slot.windows)),
                 part,
             )
             for half in halves
@@ -390,26 +396,35 @@ class LevelOneBuild:
         merged = merge(parts)
         return replace(merged, splits=merged.splits + 1)
 
+    # The fragment's items: every claim finished locally (cleanup, catalog keys, relevance), an
+    # exact duplicate of an earlier claim of the same fragment dropped; questions once each.
     def _items(self, slot: _Slot) -> list[NewItem]:
         items: list[NewItem] = []
+        seen_claims: set[tuple[str, str, str]] = set()
         seen_questions: set[str] = set()
         for key, result in zip(slot.keys, slot.results, strict=True):
             assert result is not None
-            for claim in result.claims:
-                subject_key, object_key = claim_keys(claim, self.linker)
+            for raw_claim in result.claims:
+                claim = finish_claim(raw_claim, self.linker, self.language)
+                identity = claim_identity(claim)
+                if identity in seen_claims:
+                    self._add("claims_duplicate")
+                    continue
+                seen_claims.add(identity)
+                subject_key, object_key = claim["subject_key"], claim["object_key"]
                 items.append(
-                    NewItem(
-                        "claim",
-                        claim["statement"],
-                        subject_key or object_key,
-                        {**claim, "subject_key": subject_key, "object_key": object_key},
-                        key,
-                    )
+                    NewItem("claim", claim["statement"], subject_key or object_key, claim, key)
                 )
                 self._add(f"quote_{claim['quote_match']}")
+                self._add(f"relevance_{claim['relevance']}")
+                self._add(f"type_{claim['subject_type']}")
                 if subject_key or object_key:
                     self._add("claims_linked")
+                if claim.get("plant_part") or claim.get("preparation_form"):
+                    self._add("claims_part_or_form")
             for question in result.questions:
+                if self.language == "ro":
+                    question = strip_diacritics(question)
                 folded = " ".join(question.casefold().split())
                 if folded not in seen_questions:
                     seen_questions.add(folded)
@@ -659,12 +674,14 @@ def write_review(
                 key for key in (claim.get("subject_key"), claim.get("object_key")) if key
             )
             qualifiers = ", ".join(
-                f"{name} {claim[name]}"
-                for name in ("dose", "duration", "population")
+                f"{name.replace('_', ' ')} {claim[name]}"
+                for name in ("plant_part", "preparation_form", "dose", "duration", "population")
                 if claim.get(name)
             )
             lines.append(
-                f"- **{claim['subject']}** `{claim['relation']}` **{claim['object']}**"
+                f"- {'' if claim.get('relevance') == 'normal' else '(low) '}"
+                f"**{claim['subject']}** _{claim.get('subject_type', '')}_ "
+                f"`{claim['relation']}` **{claim['object']}**"
                 + (f" ({qualifiers})" if qualifiers else "")
                 + (f" [{keys}]" if keys else "")
                 + f" — {item.body}"
@@ -706,7 +723,7 @@ def build_level_one(
     choice = settings.knowledge_l1_model
     prompt_sha = prompt_sha256(language)
     snapshot = repository.index_snapshot(language)
-    herbs, conditions = repository.catalog_names()
+    herbs, conditions = repository.catalog_entries()
     linker = CatalogLinker.build(herbs, conditions)
     fragments: Sequence[Fragment] = snapshot.fragments
     run = None

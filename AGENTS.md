@@ -177,7 +177,9 @@ aliases for the Windows lock.
   never goes to an external provider. Provenance is `chunks.text_sha256`, never `chunk_id`. Level 1
   is built by `scripts/build_knowledge.py --level 1` on the host (logic in `ai/knowledge_l1.py`,
   SQL in `ai/knowledge_repository.py`): a claim is kept only when its quote is located in the
-  fragment, and the stored quote is the fragment's text, never the model's. The web app reads only
+  fragment, and the stored quote is the fragment's text, never the model's. Bump
+  `knowledge_l1.OUTPUT_VERSION` when the meaning of the stored output changes: every unpublished
+  run with the old prompt hash is then abandoned and the cache is not reused. The web app reads only
   `knowledge_runs`, for the admin's learning control (`/api/learning`, `ai/learning_control.py`,
   rules in `core/learning.py`); the build always runs on the host, started, stopped and paused for
   local reports by the LLM host agent (`/knowledge…` through the orchestrator relay, outside its

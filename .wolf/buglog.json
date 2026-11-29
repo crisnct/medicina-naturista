@@ -12595,6 +12595,24 @@
       "last_seen": "2026-11-28T19:01:59.492Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "src/backend/ai/knowledge_l1.py",
+      "root_cause": "Was returning: f\"Section path: {heading or '-'}\\n\\nFragment{posit",
+      "fix": "Now returns: f\"Section path: {heading or '-'}\\n\\n{known}Fragmen",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-701",
+      "timestamp": "2026-11-28T21:52:48.808Z",
+      "last_seen": "2026-11-28T21:52:48.808Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -13346,7 +13364,8 @@
     "21471c31-e003-4dde-834c-97345191dc31": true,
     "c9583ed7-bba4-4527-a655-75cd9d3e5f49": true,
     "15321c11-e68d-4cef-a4d0-7d4b60aaa6a2": true,
-    "290bb06b-7cb4-4cc4-93b1-859c8adce0ae": true
+    "290bb06b-7cb4-4cc4-93b1-859c8adce0ae": true,
+    "71c3a5e7-25e5-4e7a-afb7-41d51b23c389": true
   },
-  "next_id": 701
+  "next_id": 702
 }

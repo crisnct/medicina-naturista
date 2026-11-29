@@ -159,6 +159,19 @@ def update_speed(previous: float | None, sample: float) -> float:
     return SPEED_SMOOTHING * sample + (1 - SPEED_SMOOTHING) * previous
 
 
+# A stopped or failed run with another model or prompt is abandoned: build_knowledge never resumes
+# it (it starts a new run), so it shows neither as saved progress nor as a failure. A running run
+# stays visible whatever its prompt: the build may run newer code than the web app.
+def abandoned(run: KnowledgeRun, model: str, prompt_sha256: str | None) -> bool:
+    return (
+        run.unfinished
+        and run.status in ("paused", "failed", "queued")
+        and (
+            run.model != model or (prompt_sha256 is not None and run.prompt_sha256 != prompt_sha256)
+        )
+    )
+
+
 # A published run that a new run would only repeat: same model and prompt, built from this index.
 def up_to_date(
     run: KnowledgeRun, model: str, prompt_sha256: str | None, index_generation: str | None
@@ -309,7 +322,13 @@ def learning_state(
     levels: list[LevelState] = []
     for level in LEVELS:
         model = models[level]
-        level_latest = [latest.get((level, language)) for language in LANGUAGES]
+        level_latest = [
+            run
+            if run is None or not abandoned(run, model, prompts.get((level, language)))
+            else None
+            for language in LANGUAGES
+            for run in (latest.get((level, language)),)
+        ]
         level_active = [active.get((level, language)) for language in LANGUAGES]
         status = _status(level, jobs, level_latest, level_active)
         languages: list[LanguageState] = []

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-11-28T19:20:24.640Z",
-    "fileCount": 585,
+    "lastScanned": "2026-11-29T06:02:20.154Z",
+    "fileCount": 588,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "84924e5db14426eee9d635a1f96634752a1ce1e005b1ed3579ca7e5a8eb6092c",
-    "storeUpdatedAt": "2026-11-28T19:20:24.652Z",
-    "rootHash": "17a672add91ed10f"
+    "renderedHash": "9984c188a4621ae4bb812ffa8e2c580a6faab1219c12a6051c4617acd776fd98",
+    "storeUpdatedAt": "2026-11-29T06:02:20.166Z",
+    "rootHash": "27396057af372bed"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -8159,11 +8159,11 @@
     },
     "AGENTS.md": {
       "description": "AGENTS.md",
-      "tokens": 4433,
-      "hash": "6e72edf83f180549",
-      "size": 17777,
-      "mtimeMs": 1795886271690.4314,
-      "updatedAt": "2026-11-28T17:17:51.908Z",
+      "tokens": 4478,
+      "hash": "a109a7469721c935",
+      "size": 17957,
+      "mtimeMs": 1795903315614.004,
+      "updatedAt": "2026-11-28T22:01:56.469Z",
       "source": "hook"
     },
     ".claude/README.md": {
@@ -15359,334 +15359,383 @@
     },
     "src/backend/ai/knowledge_l1.py": {
       "description": "Level 1 of the multilevel knowledge: prompt, output schema, windows, quote location, linking.",
-      "tokens": 4143,
-      "hash": "117e9f70b74baf55",
-      "size": 14498,
-      "mtimeMs": 1795884308746.6934,
-      "updatedAt": "2026-11-28T16:45:08.961Z",
+      "tokens": 8053,
+      "hash": "a126494fb94411d8",
+      "size": 28184,
+      "mtimeMs": 1795903083377.705,
+      "updatedAt": "2026-11-28T21:58:04.239Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_markup_spans",
           "kind": "fn",
-          "startLine": 58,
-          "endLine": 67,
+          "startLine": 81,
+          "endLine": 90,
           "tokens": 91
         },
         {
           "name": "response_schema",
           "kind": "fn",
-          "startLine": 68,
-          "endLine": 107,
-          "tokens": 382
+          "startLine": 91,
+          "endLine": 136,
+          "tokens": 469
         },
         {
           "name": "system_prompt",
           "kind": "fn",
-          "startLine": 108,
-          "endLine": 111,
+          "startLine": 137,
+          "endLine": 140,
           "tokens": 27
         },
         {
           "name": "sha256_text",
           "kind": "fn",
-          "startLine": 112,
-          "endLine": 116,
+          "startLine": 141,
+          "endLine": 145,
           "tokens": 58
         },
         {
           "name": "prompt_sha256",
           "kind": "fn",
-          "startLine": 117,
-          "endLine": 134,
+          "startLine": 146,
+          "endLine": 163,
           "tokens": 144
         },
         {
           "name": "input_sha256",
           "kind": "fn",
-          "startLine": 135,
-          "endLine": 139,
+          "startLine": 164,
+          "endLine": 168,
           "tokens": 60
         },
         {
           "name": "ModelText",
           "kind": "class",
-          "startLine": 140,
-          "endLine": 150,
+          "startLine": 169,
+          "endLine": 179,
           "tokens": 113
         },
         {
           "name": "model_text",
           "kind": "fn",
-          "startLine": 151,
-          "endLine": 165,
+          "startLine": 180,
+          "endLine": 194,
           "tokens": 127
         },
         {
           "name": "Window",
           "kind": "class",
-          "startLine": 166,
-          "endLine": 171,
+          "startLine": 195,
+          "endLine": 200,
           "tokens": 41
         },
         {
           "name": "_cut",
           "kind": "fn",
-          "startLine": 172,
-          "endLine": 181,
+          "startLine": 201,
+          "endLine": 210,
           "tokens": 123
         },
         {
           "name": "split_windows",
           "kind": "fn",
-          "startLine": 182,
-          "endLine": 197,
+          "startLine": 211,
+          "endLine": 226,
           "tokens": 156
         },
         {
           "name": "halve",
           "kind": "fn",
-          "startLine": 198,
-          "endLine": 206,
-          "tokens": 102
+          "startLine": 227,
+          "endLine": 237,
+          "tokens": 161
         },
         {
           "name": "user_message",
           "kind": "fn",
-          "startLine": 207,
-          "endLine": 213,
-          "tokens": 127
+          "startLine": 238,
+          "endLine": 249,
+          "tokens": 176
         },
         {
           "name": "_match_key",
           "kind": "fn",
-          "startLine": 214,
-          "endLine": 229,
+          "startLine": 250,
+          "endLine": 265,
           "tokens": 190
         },
         {
           "name": "locate_quote",
           "kind": "fn",
-          "startLine": 230,
-          "endLine": 250,
-          "tokens": 194
+          "startLine": 266,
+          "endLine": 298,
+          "tokens": 222
         },
         {
           "name": "Extraction",
           "kind": "class",
-          "startLine": 251,
-          "endLine": 269,
+          "startLine": 299,
+          "endLine": 317,
           "tokens": 188
         },
         {
           "name": "extraction_from_output",
           "kind": "fn",
-          "startLine": 270,
-          "endLine": 278,
+          "startLine": 318,
+          "endLine": 326,
           "tokens": 77
         },
         {
           "name": "merge",
           "kind": "fn",
-          "startLine": 279,
-          "endLine": 289,
+          "startLine": 327,
+          "endLine": 337,
           "tokens": 120
         },
         {
           "name": "unique_questions",
           "kind": "fn",
-          "startLine": 290,
-          "endLine": 300,
+          "startLine": 338,
+          "endLine": 348,
           "tokens": 111
         },
         {
           "name": "_text",
           "kind": "fn",
-          "startLine": 301,
-          "endLine": 306,
+          "startLine": 349,
+          "endLine": 354,
           "tokens": 74
         },
         {
           "name": "parse_response",
           "kind": "fn",
-          "startLine": 307,
-          "endLine": 357,
-          "tokens": 559
+          "startLine": 355,
+          "endLine": 490,
+          "tokens": 1526
+        },
+        {
+          "name": "_affix",
+          "kind": "fn",
+          "startLine": 491,
+          "endLine": 504,
+          "tokens": 158
+        },
+        {
+          "name": "split_name",
+          "kind": "fn",
+          "startLine": 505,
+          "endLine": 526,
+          "tokens": 249
+        },
+        {
+          "name": "CatalogEntry",
+          "kind": "class",
+          "startLine": 527,
+          "endLine": 538,
+          "tokens": 148
+        },
+        {
+          "name": "_acronym",
+          "kind": "fn",
+          "startLine": 539,
+          "endLine": 546,
+          "tokens": 65
         },
         {
           "name": "CatalogLinker",
           "kind": "class",
-          "startLine": 358,
-          "endLine": 393,
-          "tokens": 450
+          "startLine": 547,
+          "endLine": 639,
+          "tokens": 1322
         },
         {
-          "name": "claim_keys",
+          "name": "strip_diacritics",
           "kind": "fn",
-          "startLine": 394,
-          "endLine": 396,
-          "tokens": 56
+          "startLine": 640,
+          "endLine": 671,
+          "tokens": 368
+        },
+        {
+          "name": "finish_claim",
+          "kind": "fn",
+          "startLine": 672,
+          "endLine": 703,
+          "tokens": 394
+        },
+        {
+          "name": "claim_identity",
+          "kind": "fn",
+          "startLine": 704,
+          "endLine": 710,
+          "tokens": 71
         }
       ]
     },
     "src/backend/ai/knowledge_repository.py": {
       "description": "Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047).",
-      "tokens": 4497,
-      "hash": "72f4754f04ff92ec",
-      "size": 15737,
-      "mtimeMs": 1795877618640.8245,
-      "updatedAt": "2026-11-28T14:53:38.880Z",
+      "tokens": 5084,
+      "hash": "5e618026ce1a08ed",
+      "size": 17793,
+      "mtimeMs": 1795902868003.1387,
+      "updatedAt": "2026-11-28T21:54:28.228Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "run_from_row",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 56,
+          "tokens": 105
+        },
+        {
           "name": "Location",
           "kind": "class",
-          "startLine": 27,
-          "endLine": 33,
+          "startLine": 57,
+          "endLine": 63,
           "tokens": 32
         },
         {
           "name": "Fragment",
           "kind": "class",
-          "startLine": 34,
-          "endLine": 44,
+          "startLine": 64,
+          "endLine": 74,
           "tokens": 86
         },
         {
           "name": "IndexSnapshot",
           "kind": "class",
-          "startLine": 45,
-          "endLine": 52,
+          "startLine": 75,
+          "endLine": 82,
           "tokens": 44
         },
         {
           "name": "NewItem",
           "kind": "class",
-          "startLine": 53,
-          "endLine": 61,
+          "startLine": 83,
+          "endLine": 91,
           "tokens": 43
         },
         {
           "name": "Run",
           "kind": "class",
-          "startLine": 62,
-          "endLine": 67,
+          "startLine": 92,
+          "endLine": 97,
           "tokens": 21
         },
         {
           "name": "KnowledgeRepository",
           "kind": "class",
-          "startLine": 68,
-          "endLine": 390,
-          "tokens": 4000
+          "startLine": 98,
+          "endLine": 433,
+          "tokens": 4224
         }
       ]
     },
     "src/scripts/build_knowledge.py": {
       "description": "Build the multilevel knowledge from the index fragments (plan 2026-11-27); level 1 for now.",
-      "tokens": 9978,
-      "hash": "56c1feafc349ea71",
-      "size": 34930,
-      "mtimeMs": 1795893624381.0286,
-      "updatedAt": "2026-11-28T19:20:24.639Z",
+      "tokens": 10583,
+      "hash": "4af194c3f6cdb866",
+      "size": 37049,
+      "mtimeMs": 1795902912758.1687,
+      "updatedAt": "2026-11-28T21:55:13.576Z",
       "source": "hook",
       "symbols": [
         {
           "name": "BuildStopped",
           "kind": "class",
-          "startLine": 92,
-          "endLine": 95,
+          "startLine": 94,
+          "endLine": 97,
           "tokens": 36
         },
         {
           "name": "StopSignal",
           "kind": "class",
-          "startLine": 96,
-          "endLine": 116,
+          "startLine": 98,
+          "endLine": 118,
           "tokens": 200
         },
         {
           "name": "Answer",
           "kind": "class",
-          "startLine": 117,
-          "endLine": 121,
+          "startLine": 119,
+          "endLine": 123,
           "tokens": 15
         },
         {
           "name": "KnowledgeModel",
           "kind": "class",
-          "startLine": 122,
-          "endLine": 302,
+          "startLine": 124,
+          "endLine": 304,
           "tokens": 2312
         },
         {
           "name": "_Slot",
           "kind": "class",
-          "startLine": 303,
-          "endLine": 318,
+          "startLine": 305,
+          "endLine": 320,
           "tokens": 112
         },
         {
           "name": "LevelOneBuild",
           "kind": "class",
-          "startLine": 319,
-          "endLine": 562,
-          "tokens": 2839
+          "startLine": 321,
+          "endLine": 577,
+          "tokens": 3126
         },
         {
           "name": "_review_entry",
           "kind": "fn",
-          "startLine": 563,
-          "endLine": 576,
+          "startLine": 578,
+          "endLine": 591,
           "tokens": 211
         },
         {
           "name": "embed_items",
           "kind": "fn",
-          "startLine": 577,
-          "endLine": 613,
+          "startLine": 592,
+          "endLine": 628,
           "tokens": 427
         },
         {
           "name": "sample_fragments",
           "kind": "fn",
-          "startLine": 614,
-          "endLine": 623,
+          "startLine": 629,
+          "endLine": 638,
           "tokens": 84
         },
         {
           "name": "_lines",
           "kind": "fn",
-          "startLine": 624,
-          "endLine": 629,
+          "startLine": 639,
+          "endLine": 644,
           "tokens": 85
         },
         {
           "name": "write_review",
           "kind": "fn",
-          "startLine": 630,
-          "endLine": 698,
-          "tokens": 774
+          "startLine": 645,
+          "endLine": 715,
+          "tokens": 826
         },
         {
           "name": "build_level_one",
           "kind": "fn",
-          "startLine": 699,
-          "endLine": 808,
+          "startLine": 716,
+          "endLine": 825,
           "tokens": 1154
         },
         {
           "name": "parse_args",
           "kind": "fn",
-          "startLine": 809,
-          "endLine": 826,
+          "startLine": 826,
+          "endLine": 843,
           "tokens": 204
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 827,
-          "endLine": 869,
+          "startLine": 844,
+          "endLine": 886,
           "tokens": 540
         }
       ]
@@ -16147,6 +16196,81 @@
       "mtimeMs": 1795892542012.0796,
       "updatedAt": "2026-11-28T19:02:22.230Z",
       "source": "hook"
+    },
+    "aiWork/e4c-measure/compare_samples.py": {
+      "description": "Compare two L1 sample review files (aiWork/knowledge-l1-sample/*.md): v1 run 7 vs the v2 sample.",
+      "tokens": 1219,
+      "hash": "a953c22611b17aa0",
+      "size": 4267,
+      "mtimeMs": 1795903586648.5505,
+      "updatedAt": "2026-11-28T22:06:27.422Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "parse",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 45,
+          "tokens": 224
+        },
+        {
+          "name": "summary",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 70,
+          "tokens": 460
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 95,
+          "tokens": 319
+        }
+      ]
+    },
+    "aiWork/e4c-measure/probe_failed.py": {
+      "description": "Ask the L1 model again for a few windows that failed in a sample and save the raw answers.",
+      "tokens": 631,
+      "hash": "be01d0910825d7ea",
+      "size": 2206,
+      "mtimeMs": 1795904759102.7698,
+      "updatedAt": "2026-11-28T22:25:59.954Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 63,
+          "tokens": 429
+        }
+      ]
+    },
+    "aiWork/e4c-measure/export_l1.py": {
+      "description": "Export the level 1 knowledge of one run to Markdown files, grouped by subject.",
+      "tokens": 1373,
+      "hash": "a532ca3439762227",
+      "size": 4818,
+      "mtimeMs": 1795932139922.0183,
+      "updatedAt": "2026-11-29T06:02:20.153Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "claim_line",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 55,
+          "tokens": 219
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 124,
+          "tokens": 889
+        }
+      ]
     }
   },
   "preamble": [
