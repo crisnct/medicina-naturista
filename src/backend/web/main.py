@@ -42,7 +42,7 @@ from backend.ai.knowledge_view import (
     knowledge_page,
     knowledge_sources,
 )
-from backend.ai.learning_control import LearningControl, knowledge_models
+from backend.ai.learning_control import GenerationMeter, LearningControl, knowledge_models
 from backend.ai.local_models import LocalModels
 from backend.ai.message_classification import MessageClassifier
 from backend.ai.model_runtime import VllmRuntime
@@ -1648,6 +1648,7 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
                         cfg,
                         PostgresLearningSnapshot(get_pool, knowledge_models(cfg)),
                         model_runtime,
+                        GenerationMeter(cfg.vllm_api_base),
                     ),
                 )
                 application.state.dependencies = runtime

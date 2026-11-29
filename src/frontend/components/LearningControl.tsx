@@ -162,6 +162,16 @@ function LevelRow({ level, state, busy, onStart, onStop }: {
               <span style={{ width: `${progress}%` }} />
             </span>
             {phase && <span className="learning-phase">{phase}</span>}
+            {level.generation && (
+              <span className="learning-phase learning-generation">
+                {level.generation.tokensPerSecond === null
+                  ? tr("interface.learning_generation_measuring", { requests: number(level.generation.activeRequests) })
+                  : tr("interface.learning_generation", {
+                    speed: number(Math.round(level.generation.tokensPerSecond)),
+                    requests: number(level.generation.activeRequests),
+                  })}
+              </span>
+            )}
           </>
         ) : "—"}
       </td>

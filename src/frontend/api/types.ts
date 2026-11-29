@@ -542,6 +542,9 @@ export interface LearningLevelState {
   etaSeconds: number | null;
   outdated: LearningOutdatedReason[];
   languages: LearningLanguageState[];
+  // What the level's vLLM server generates now: all requests' tokens per second (null until
+  // measured) and the requests it generates for; null when the level does not work on vLLM.
+  generation?: { tokensPerSecond: number | null; activeRequests: number } | null;
 }
 
 export interface LearningState {

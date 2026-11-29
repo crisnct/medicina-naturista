@@ -7,23 +7,102 @@ with the runs in the database, so it survives app restarts and shows the same in
 
 from __future__ import annotations
 
+import re
+import threading
+import time
+from collections import deque
 from collections.abc import Callable
+from typing import cast
+
+import httpx
 
 from backend.ai.index_state import IndexUnavailable
 from backend.ai.knowledge_l1 import prompt_sha256
 from backend.ai.model_runtime import VllmRuntime
-from backend.config import Settings
+from backend.config import Settings, knowledge_languages
 from backend.core.errors import ApplicationError
-from backend.core.language import LANGUAGES
 from backend.core.learning import (
     LEVELS,
+    GenerationState,
     LearningSnapshot,
     LearningState,
     learning_state,
     plan_start,
     published_levels,
 )
+from backend.core.report_models import REPORT_MODELS, ReportModel
 from backend.core.texts import tr
+
+# One Prometheus sample line of vLLM's /metrics: name{labels} value.
+_METRIC_LINE = re.compile(r"^(vllm:[a-z_]+)\{([^}]*)\}\s+(\S+)$")
+# The rate is the growth of the generated-token counter over the samples of the last
+# _RATE_WINDOW_SECONDS, once they span at least _RATE_MIN_SECONDS (the popup asks every few seconds).
+_RATE_WINDOW_SECONDS = 30.0
+_RATE_MIN_SECONDS = 2.0
+_METRICS_TIMEOUT = httpx.Timeout(1.5)
+
+
+# What the vLLM server is generating now, from its Prometheus counters: the running requests
+# (vllm:num_requests_running) and the generated tokens per second of all of them together (the
+# growth of vllm:generation_tokens_total between samples). The counters are the server's own,
+# so a report that uses the same server would count too; the popup shows them only while a
+# level works, and a local report pauses the learning. Nothing is stored beyond the samples of
+# the last half minute, and a failed read shows nothing.
+class GenerationMeter:
+    def __init__(
+        self,
+        vllm_api_base: str,
+        *,
+        http: httpx.Client | None = None,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self._url = str(httpx.URL(vllm_api_base).copy_with(path="/metrics"))
+        self._http = http or httpx.Client()
+        self._clock = clock
+        self._samples: dict[str, deque[tuple[float, float]]] = {}
+        self._lock = threading.Lock()
+
+    def read(self, served_model: str) -> GenerationState | None:
+        try:
+            response = self._http.get(self._url, timeout=_METRICS_TIMEOUT)
+            response.raise_for_status()
+        except httpx.HTTPError:
+            return None
+        running = generated = None
+        label = f'model_name="{served_model}"'
+        for line in response.text.splitlines():
+            match = _METRIC_LINE.match(line)
+            if match is None or label not in match.group(2):
+                continue
+            try:
+                value = float(match.group(3))
+            except ValueError:
+                continue
+            if match.group(1) == "vllm:num_requests_running":
+                running = (running or 0.0) + value
+            elif match.group(1) == "vllm:generation_tokens_total":
+                generated = (generated or 0.0) + value
+        if running is None or generated is None:
+            return None
+        return {
+            "tokensPerSecond": self._rate(served_model, generated),
+            "activeRequests": int(running),
+        }
+
+    def _rate(self, served_model: str, generated: float) -> float | None:
+        now = self._clock()
+        with self._lock:
+            samples = self._samples.setdefault(served_model, deque())
+            # A smaller counter means the server restarted: its earlier samples no longer count.
+            if samples and generated < samples[-1][1]:
+                samples.clear()
+            samples.append((now, generated))
+            while len(samples) > 2 and now - samples[1][0] >= _RATE_WINDOW_SECONDS:
+                samples.popleft()
+            first_time, first_value = samples[0]
+            if now - first_time < _RATE_MIN_SECONDS:
+                return None
+            return round((generated - first_value) / (now - first_time), 1)
 
 
 def knowledge_models(settings: Settings) -> dict[int, str]:
@@ -41,13 +120,16 @@ class LearningControl:
         settings: Settings,
         snapshot: Callable[[], LearningSnapshot],
         runtime: VllmRuntime | None,
+        meter: GenerationMeter | None = None,
     ) -> None:
         self._models = knowledge_models(settings)
+        self._languages = knowledge_languages(settings)
         self._snapshot = snapshot
         self._runtime = runtime
+        self._meter = meter
 
     def _prompts(self) -> dict[tuple[int, str], str]:
-        return {(1, language): prompt_sha256(language) for language in LANGUAGES}
+        return {(1, language): prompt_sha256(language) for language in self._languages}
 
     def _require_runtime(self) -> VllmRuntime:
         if self._runtime is None:
@@ -58,7 +140,16 @@ class LearningControl:
 
     def state(self) -> LearningState:
         jobs = self._runtime.knowledge_jobs() if self._runtime is not None else None
-        return learning_state(self._snapshot(), jobs, self._models, self._prompts())
+        state = learning_state(
+            self._snapshot(), jobs, self._models, self._prompts(), self._languages
+        )
+        if self._meter is not None:
+            for level in state["levels"]:
+                # The settings accept only catalog models for the levels.
+                spec = REPORT_MODELS[cast(ReportModel, level["model"])]
+                if level["status"] in ("running", "stopping") and spec.provider == "vllm":
+                    level["generation"] = self._meter.read(spec.model)
+        return state
 
     # Refused during an index sync (the build would be refused too) and beside a build this app
     # did not start; a level whose lower level is not published needs include_lower.
@@ -76,7 +167,9 @@ class LearningControl:
             raise ApplicationError(
                 "KNOWLEDGE_BUILD_RUNNING", tr("errors.knowledge_build_running"), 409
             )
-        levels = plan_start(level, include_lower, published_levels(snapshot), jobs.scheduled)
+        levels = plan_start(
+            level, include_lower, published_levels(snapshot, self._languages), jobs.scheduled
+        )
         runtime.start_knowledge(levels)
         return self.state()
 

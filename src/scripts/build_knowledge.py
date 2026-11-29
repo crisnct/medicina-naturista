@@ -5,7 +5,8 @@ machine). Level 1 sends every distinct fragment of a language, in windows, to KN
 keeps the claims whose quote is found in the fragment and the questions, caches every validated
 answer, embeds the items on vllm-embed and publishes the language's run atomically. A stopped or
 crashed run continues on the next start, and a language whose published run is up to date is
-skipped; --sample N writes an unpublished run and a review file.
+skipped; --sample N writes an unpublished run and a review file. Only Romanian is built unless
+KNOWLEDGE_ENGLISH_ENABLED is on.
 
 The app starts and stops it through the LLM host agent (plan 5.4b). A stop is the stop file: the
 build sends no new request, finishes the ones in flight, stops the model servers it started, marks
@@ -58,7 +59,7 @@ from backend.ai.knowledge_l1 import (
 )
 from backend.ai.knowledge_repository import Fragment, IndexSnapshot, KnowledgeRepository, NewItem
 from backend.ai.vllm_embed_server import running_embedding_server
-from backend.config import Settings, configure_settings
+from backend.config import Settings, configure_settings, knowledge_languages
 from backend.core.language import LANGUAGES, Language, language_scope
 from backend.core.learning import SPEED_SAMPLE_UNITS, up_to_date, update_speed
 from backend.core.report_models import REPORT_MODELS, ReportModel
@@ -839,7 +840,12 @@ def build_level_one(
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build the multilevel knowledge (L1-L4).")
     parser.add_argument("--level", type=int, choices=(1, 2, 3, 4), required=True)
-    parser.add_argument("--language", choices=(*LANGUAGES, "all"), default="all")
+    parser.add_argument(
+        "--language",
+        choices=(*LANGUAGES, "all"),
+        default="all",
+        help="all = the knowledge languages: ro, plus en with KNOWLEDGE_ENGLISH_ENABLED",
+    )
     parser.add_argument(
         "--sample",
         type=int,
@@ -870,8 +876,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     logging.getLogger("httpx").setLevel(logging.WARNING)
     settings = Settings.from_env(dotenv=True)
     configure_settings(settings)
+    enabled = knowledge_languages(settings)
+    if arguments.language != "all" and arguments.language not in enabled:
+        print(
+            f"KNOWLEDGE_LANGUAGE_DISABLED: the knowledge is built for {', '.join(enabled)} only; "
+            "set KNOWLEDGE_ENGLISH_ENABLED=true to build English",
+            file=sys.stderr,
+        )
+        return 2
     languages: tuple[Language, ...] = (
-        LANGUAGES if arguments.language == "all" else (arguments.language,)
+        enabled if arguments.language == "all" else (arguments.language,)
     )
     stop = StopSignal(arguments.stop_file or Path(tempfile.gettempdir()) / STOP_FILE_NAME)
     repository = KnowledgeRepository(settings.database_url)

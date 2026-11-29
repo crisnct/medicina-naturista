@@ -20,7 +20,7 @@ from backend.ai.conditions import ResolvedQuery, load_dictionary, resolve_query
 from backend.ai.embedding_model import OllamaQueryEmbedding, cached_query_model, get_profile
 from backend.ai.index_state import index_reader
 from backend.ai.query_terms import GENERIC_QUERY_WORDS, plain
-from backend.config import settings
+from backend.config import knowledge_languages, settings
 from backend.core.language import Language, current_language, language_scope, validate_language
 from backend.core.score_formula import (
     compile_search_formula,
@@ -417,8 +417,11 @@ WHERE language = %s AND level = 1 AND is_active AND counters->>'embedding_model'
 """
 
 
-# The published L1 run the questions signal can use, or None (no run, another embedding model).
+# The published L1 run the questions signal can use, or None (no run, another embedding model, or
+# a language the knowledge is not built in: English unless KNOWLEDGE_ENGLISH_ENABLED).
 def question_run(connection, language: str, model_name: str) -> int | None:
+    if language not in knowledge_languages(settings):
+        return None
     row = connection.execute(_QUESTION_RUN_SQL, (language, model_name)).fetchone()
     return int(row[0]) if row else None
 

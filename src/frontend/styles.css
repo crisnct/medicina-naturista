@@ -2013,6 +2013,8 @@ p.source-important {
 }
 .learning-progress > span { display: block; height: 100%; background: var(--nature-primary); }
 .learning-phase { font-size: 12px; color: var(--nature-muted); }
+/* The live generation speed goes on its own line, under the phase. */
+.learning-generation { display: block; font-variant-numeric: tabular-nums; }
 .learning-eta { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .learning-model { font-size: 12px; overflow-wrap: anywhere; }
 /* On a phone the command column matters more than the model name. */

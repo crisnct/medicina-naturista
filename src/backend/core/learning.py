@@ -14,7 +14,7 @@ from datetime import datetime
 from typing import Any, Literal, TypedDict
 
 from backend.core.errors import ApplicationError
-from backend.core.language import LANGUAGES
+from backend.core.language import Language
 from backend.core.texts import tr
 
 LEVELS = (1, 2, 3, 4)
@@ -130,6 +130,14 @@ class LanguageState(TypedDict):
     outdated: list[OutdatedReason]
 
 
+# What the vLLM server of a working level is generating now: the generated tokens per second of
+# all its requests together (None until two samples a few seconds apart exist) and the requests
+# it is generating for.
+class GenerationState(TypedDict):
+    tokensPerSecond: float | None
+    activeRequests: int
+
+
 class LevelState(TypedDict):
     level: int
     implemented: bool
@@ -141,6 +149,8 @@ class LevelState(TypedDict):
     etaSeconds: int | None
     outdated: list[OutdatedReason]
     languages: list[LanguageState]
+    # Only on a running or stopping level whose model a vLLM server serves; None otherwise.
+    generation: GenerationState | None
 
 
 class LearningState(TypedDict):
@@ -183,10 +193,11 @@ def up_to_date(
     )
 
 
-def published_levels(snapshot: LearningSnapshot) -> frozenset[int]:
+# A level is published when every language the knowledge is built in has a published run.
+def published_levels(snapshot: LearningSnapshot, languages: Sequence[Language]) -> frozenset[int]:
     keys = {(run.level, run.language) for run in snapshot.active}
     return frozenset(
-        level for level in LEVELS if all((level, language) in keys for language in LANGUAGES)
+        level for level in LEVELS if all((level, language) in keys for language in languages)
     )
 
 
@@ -286,9 +297,10 @@ def _level_one_work(
     snapshot: LearningSnapshot,
     model: str,
     prompts: Mapping[str, str],
+    languages: Sequence[Language],
 ) -> tuple[int, int]:
     done = total = 0
-    for language in LANGUAGES:
+    for language in languages:
         run = latest.get(language)
         published = active.get(language)
         if run is not None and run.unfinished:
@@ -316,7 +328,10 @@ def learning_state(
     jobs: BuildJobs | None,
     models: Mapping[int, str],
     prompts: Mapping[tuple[int, str], str],
+    languages: Sequence[Language],
 ) -> LearningState:
+    """The popup's state for the languages the knowledge is built in (Romanian, plus English when
+    enabled); runs of another language are left out."""
     latest = {(run.level, run.language): run for run in snapshot.latest}
     active = {(run.level, run.language): run for run in snapshot.active}
     levels: list[LevelState] = []
@@ -326,14 +341,14 @@ def learning_state(
             run
             if run is None or not abandoned(run, model, prompts.get((level, language)))
             else None
-            for language in LANGUAGES
+            for language in languages
             for run in (latest.get((level, language)),)
         ]
-        level_active = [active.get((level, language)) for language in LANGUAGES]
+        level_active = [active.get((level, language)) for language in languages]
         status = _status(level, jobs, level_latest, level_active)
-        languages: list[LanguageState] = []
+        language_states: list[LanguageState] = []
         reasons: list[OutdatedReason] = []
-        for language, run, published in zip(LANGUAGES, level_latest, level_active, strict=True):
+        for language, run, published in zip(languages, level_latest, level_active, strict=True):
             outdated = (
                 _outdated(
                     published,
@@ -346,7 +361,7 @@ def learning_state(
                 else []
             )
             reasons.extend(reason for reason in outdated if reason not in reasons)
-            languages.append(
+            language_states.append(
                 {
                     "language": language,
                     "runStatus": run.status if run is not None else None,
@@ -361,15 +376,16 @@ def learning_state(
         phase = None
         if level == 1 and status in ("running", "stopping", "paused_for_report"):
             units_done, units_total = _level_one_work(
-                {language: run for language, run in zip(LANGUAGES, level_latest) if run},
-                {language: run for language, run in zip(LANGUAGES, level_active) if run},
+                {language: run for language, run in zip(languages, level_latest) if run},
+                {language: run for language, run in zip(languages, level_active) if run},
                 snapshot,
                 model,
                 {
                     language: prompts[(1, language)]
-                    for language in LANGUAGES
+                    for language in languages
                     if (1, language) in prompts
                 },
+                languages,
             )
             running = [run for run in level_latest if run is not None and run.unfinished]
             speed = _speed(level, running, snapshot)
@@ -394,7 +410,8 @@ def learning_state(
                 "unitsTotal": units_total,
                 "etaSeconds": eta,
                 "outdated": reasons,
-                "languages": languages,
+                "languages": language_states,
+                "generation": None,
             }
         )
     return {

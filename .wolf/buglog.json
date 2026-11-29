@@ -12757,6 +12757,132 @@
       "last_seen": "2026-11-29T07:11:00.835Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Missing error handling in __init__()",
+      "file": "src/backend/ai/learning_control.py",
+      "root_cause": "Code path had no error handling — exceptions would propagate uncaught",
+      "fix": "Added try/catch block",
+      "tags": [
+        "auto-detected",
+        "error-handling",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-710",
+      "timestamp": "2026-11-29T08:29:07.595Z",
+      "last_seen": "2026-11-29T08:29:07.595Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "src/backend/ai/learning_control.py",
+      "root_cause": "Was returning: learning_state(self._snapshot(), jobs, self._model",
+      "fix": "Now returns: state",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-711",
+      "timestamp": "2026-11-29T08:29:11.146Z",
+      "last_seen": "2026-11-29T08:29:11.146Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "aiWork/lang-quality/metrics.py",
+      "root_cause": "Was returning: [(section, item) for section, items in row[\"sectio",
+      "fix": "Now returns: [",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-712",
+      "timestamp": "2026-11-29T10:55:39.523Z",
+      "last_seen": "2026-11-29T10:55:39.523Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of metrics.py",
+      "file": "aiWork/lang-quality/metrics.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 5→31 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-713",
+      "timestamp": "2026-11-29T10:57:31.070Z",
+      "last_seen": "2026-11-29T10:57:31.070Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of metrics.py",
+      "file": "aiWork/lang-quality/metrics.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 5→7 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-714",
+      "timestamp": "2026-11-29T10:57:42.334Z",
+      "last_seen": "2026-11-29T10:57:42.334Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "aiWork/lang-quality/metrics.py",
+      "root_cause": "Had \"language\"",
+      "fix": "Changed to 's names and numbers are checked against (its own ",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-715",
+      "timestamp": "2026-11-29T11:26:44.884Z",
+      "last_seen": "2026-11-29T11:26:44.884Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "aiWork/lang-quality/metrics.py",
+      "root_cause": "Had \".join(f[language][\"",
+      "fix": "Changed to \".join(f[side][\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-716",
+      "timestamp": "2026-11-29T11:27:44.273Z",
+      "last_seen": "2026-11-29T11:27:44.273Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -13517,7 +13643,14 @@
     "54bbe48c-84ce-4142-b957-3dc8c1515a4a": true,
     "71d63fd8-0195-4b64-bc6a-03fd0a7dc8d7": true,
     "ef7447f4-80be-4c32-8e7e-ed18f65b224e": true,
-    "edf432b7-3c10-42dc-aa3b-7c858e4aefba": true
+    "edf432b7-3c10-42dc-aa3b-7c858e4aefba": true,
+    "d400b1e1-6456-413e-b68c-d0296d61bb60": true,
+    "5972847f-d924-4412-9351-a210b349059c": true,
+    "369122fc-c13c-4ffa-a900-9f8819887ef3": true,
+    "43e4e971-a32b-4248-a5a8-06a9b0a05479": true,
+    "f6501a1f-315d-4d1a-9a60-0795f7e983cb": true,
+    "5d98591e-b88b-4b31-93a1-de2144ed1fb8": true,
+    "1fd714bf-3fd9-491b-b9e8-0795fb301a1b": true
   },
-  "next_id": 710
+  "next_id": 717
 }

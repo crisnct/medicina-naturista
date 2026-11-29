@@ -761,12 +761,13 @@ class ConversationService:
         with operation_budget(self.budget(operation)):
             data = self.knowledge_lookup(request.level, request.subject)
         self.store.checkpoint(operation)
-        if data["status"] == "not_built":
-            notices.append(
-                text_message(
-                    "assistant", tr("conversation.knowledge_level_not_built", level=request.level)
-                )
+        if data["status"] in ("not_built", "language_disabled"):
+            key = (
+                "conversation.knowledge_level_not_built"
+                if data["status"] == "not_built"
+                else "conversation.knowledge_language_disabled"
             )
+            notices.append(text_message("assistant", tr(key, level=request.level)))
         else:
             notices.append(
                 {

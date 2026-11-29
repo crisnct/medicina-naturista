@@ -4295,3 +4295,42 @@ description: chronological action log per session, consolidated weekly
 <!-- session:ODc0N2U0MGYtYTcyOS00N2FhLTliMGMtOWNhZGM1ZTI0OWEz -->
 | 2026-11-29T07:37:19.050Z | E6: questions signal Q (code D) in score grammar, search SQL, UI checkbox, evaluate_retrieval --formula and condition split, q_rank in citation log; Q formula set in .env at user's request | src/backend/core/score_formula.py,src/backend/ai/search.py,src/backend/ai/retrieval.py,src/scripts/evaluate_retrieval.py,src/frontend/components/CategoryFilterPanel.tsx,README.md,architecture/fragment-search-and-scoring.xmind,.env | 453 unit + 117 pytest + 58 frontend pass; eval without Q nDCG 0.7128->0.7136; Q gate pending L1 publish |
 | 10:02 | Edited src/tests/integration/test_search.py | 2→5 lines | ~84 |
+
+## Session: 2026-11-29 10:09
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:28 | Edited src/backend/core/learning.py | modified GenerationState() | ~205 |
+| 10:28 | Edited src/backend/core/learning.py | 4→5 lines | ~39 |
+| 10:29 | Edited src/backend/ai/learning_control.py | added error handling | ~1110 |
+| 10:29 | Edited src/backend/ai/learning_control.py | 5→7 lines | ~69 |
+| 10:29 | Edited src/backend/ai/learning_control.py | expanded (+6 lines) | ~142 |
+| 10:29 | Edited src/backend/web/main.py | 3→4 lines | ~59 |
+| 10:29 | Edited src/backend/ai/learning_control.py | get() → cast() | ~110 |
+| 10:29 | Edited src/backend/ai/learning_control.py | inline fix | ~19 |
+| 10:29 | Edited src/backend/ai/learning_control.py | added 1 import(s) | ~18 |
+| 10:30 | Created aiWork/e6-check/edit_generation_ui.py | — | ~775 |
+| 10:30 | Edited src/frontend/styles.css | CSS: display, font-variant-numeric | ~61 |
+| 12:50 | Created aiWork/lang-quality/build_cases.py | — | ~1773 |
+| 12:51 | Created aiWork/lang-quality/run_reports.py | — | ~1101 |
+| 12:54 | Created aiWork/lang-quality/metrics.py | — | ~3694 |
+| 12:54 | Session end: 39 writes across 10 files (search.py, retrieval.py, contracts.py, report_metrics.py, test_search.py) | 11 reads | ~10038 tok |
+| 12:54 | Session end: 10 writes across 6 files (contracts.py, message_classification.py, knowledge_view.py, KnowledgeLevelPanel.tsx, main.tsx) | 7 reads | ~16055 tok |
+| 12:55 | Edited aiWork/lang-quality/metrics.py | modified items_of() | ~113 |
+| 12:55 | Edited aiWork/lang-quality/metrics.py | modified herbs_by() | ~132 |
+| 12:55 | Edited aiWork/lang-quality/metrics.py | modified in() | ~189 |
+| 12:55 | Edited aiWork/lang-quality/metrics.py | modified max() | ~101 |
+| 12:57 | Edited aiWork/lang-quality/metrics.py | modified findall() | ~638 |
+| 12:57 | Edited aiWork/lang-quality/metrics.py | modified strings() | ~407 |
+| 12:57 | Edited aiWork/lang-quality/metrics.py | modified print() | ~98 |
+| 12:57 | Edited aiWork/lang-quality/metrics.py | pair() → names() | ~114 |
+| 12:59 | Created aiWork/lang-quality/grammar_manual.md | — | ~378 |
+| 13:12 | Created aiPlans/2026-11-29-test-calitate-raport-ro-vs-en-qwen35-4b.md | — | ~2092 |
+| 13:26 | Created aiWork/lang-quality/translate_reports.py | — | ~994 |
+| 13:26 | Edited aiWork/lang-quality/metrics.py | modified synthesis_metrics() | ~60 |
+| 13:26 | Created aiWork/lang-quality/compare.py | — | ~1331 |
+| 13:26 | Edited aiWork/lang-quality/compare.py | inline fix | ~17 |
+| 13:27 | Edited aiWork/lang-quality/metrics.py | 2→2 lines | ~29 |
+| 13:27 | Edited aiWork/lang-quality/metrics.py | 2→5 lines | ~41 |
+| 13:27 | Edited aiWork/lang-quality/metrics.py | 2→4 lines | ~64 |
+| 13:46 | Edited aiPlans/2026-11-29-test-calitate-raport-ro-vs-en-qwen35-4b.md | modified pereche() | ~1292 |

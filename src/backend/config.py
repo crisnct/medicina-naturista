@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
 
+from backend.core.language import LANGUAGES, Language
 from backend.core.report_models import (
     DEFAULT_REPORT_EFFORT,
     DEFAULT_REPORT_MODEL,
@@ -382,6 +383,9 @@ class Settings:
     knowledge_l2_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
     knowledge_l3_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
     knowledge_l4_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
+    # The knowledge levels (L1-L4) are built in Romanian only unless this is on; see
+    # knowledge_languages.
+    knowledge_english_enabled: bool = False
     # Empty keeps the single-product monolingual flow; see parse_safety_scope.
     herb_safety_extension_products: str = ""
     # Orders "top N <category> for <condition>"; see core/score_formula.py for the grammar.
@@ -572,6 +576,7 @@ class Settings:
             knowledge_l2_model=_knowledge_model(2, env),
             knowledge_l3_model=_knowledge_model(3, env),
             knowledge_l4_model=_knowledge_model(4, env),
+            knowledge_english_enabled=_bool("KNOWLEDGE_ENGLISH_ENABLED", False, env=env),
             herb_condition_top_formula=env.get(
                 "HERB_CONDITION_TOP_FORMULA", DEFAULT_FORMULA
             ).strip(),
@@ -962,6 +967,12 @@ class Settings:
 
 
 settings = Settings()
+
+
+# The languages the knowledge levels (L1-L4) are built, shown and searched in: Romanian, plus English
+# when KNOWLEDGE_ENGLISH_ENABLED is on.
+def knowledge_languages(value: Settings) -> tuple[Language, ...]:
+    return LANGUAGES if value.knowledge_english_enabled else ("ro",)
 
 
 def configure_settings(value: Settings) -> None:

@@ -545,6 +545,10 @@ learning_language_not_published = "{language}: nepublicat"
 learning_units = "{done} / {total} fragmente"
 learning_phase_extracting = "extragere"
 learning_phase_embedding = "calculul vectorilor"
+# Parameters: speed, requests
+learning_generation = "generare: {speed} tok/s · {requests} cereri active"
+# Parameters: requests
+learning_generation_measuring = "generare: se măsoară… · {requests} cereri active"
 learning_eta_estimating = "se estimează…"
 learning_eta_note = "ETA fără pauze și fără calculul final al vectorilor."
 learning_eta_less_than_minute = "< 1 min"
@@ -565,6 +569,8 @@ learning_state_failed = "Starea învățării nu poate fi citită acum."
 [conversation]
 # Parameters: level
 knowledge_level_not_built = "Nivelul L{level} nu a fost generat încă."
+# Parameters: level
+knowledge_language_disabled = "Nivelul L{level} se generează momentan doar în română."
 search_not_allowed = "Acest mesaj nu pornește o căutare de fragmente."
 condition_singular = "afecțiune"
 condition_plural = "afecțiuni"

@@ -220,7 +220,7 @@ class KnowledgeKindCount(TypedDict):
 # One published knowledge level as the chat shows it. `version` is the active run (L1-L4) or the
 # index generation (L0) the pages are read from; a newer publication makes the pages stale.
 class KnowledgeOverview(TypedDict):
-    status: Literal["ready", "not_built"]
+    status: Literal["ready", "not_built", "language_disabled"]
     level: int
     version: NotRequired[str]
     itemsCount: NotRequired[int]

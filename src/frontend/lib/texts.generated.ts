@@ -677,6 +677,13 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.learning_phase_extracting": [],
   "interface.learning_phase_embedding": [],
+  "interface.learning_generation": [
+    "requests",
+    "speed"
+  ],
+  "interface.learning_generation_measuring": [
+    "requests"
+  ],
   "interface.learning_eta_estimating": [],
   "interface.learning_eta_note": [],
   "interface.learning_eta_less_than_minute": [],

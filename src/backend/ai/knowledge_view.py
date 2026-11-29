@@ -22,6 +22,7 @@ from backend.ai.herb_repository import catalog_snapshot
 from backend.ai.herbs import Herb
 from backend.ai.index_state import IndexUnavailable, index_reader
 from backend.ai.knowledge_l1 import strip_diacritics
+from backend.config import knowledge_languages, settings
 from backend.core.contracts import (
     HerbHighlight,
     KnowledgeKind,
@@ -159,7 +160,11 @@ def _begin(connection: Connection) -> None:
     connection.execute(f"SET LOCAL statement_timeout = '{STATEMENT_TIMEOUT}'")
 
 
+# The published run of a level; none in a language the knowledge is not built in (English unless
+# KNOWLEDGE_ENGLISH_ENABLED), even if one was published while it was.
 def _active_run(connection: Connection, language: str, level: int) -> tuple[Any, ...] | None:
+    if language not in knowledge_languages(settings):
+        return None
     return connection.execute(
         """
         SELECT run_id, model, published_utc FROM knowledge_runs
@@ -193,6 +198,8 @@ def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOvervie
                     "subject": subject,
                     "query": query,
                 }
+            if language not in knowledge_languages(settings):
+                return {"status": "language_disabled", "level": level}
             run = _active_run(connection, language, level)
             if run is None:
                 return {"status": "not_built", "level": level}
@@ -459,6 +466,8 @@ def knowledge_page(
 
 # The item, when its run is still published in the current language: (level, kind, attributes).
 def _published_item(connection: Connection, item_id: int) -> tuple[int, str, dict[str, Any]]:
+    if current_language() not in knowledge_languages(settings):
+        raise stale()
     row = connection.execute(
         """
         SELECT r.level, i.kind, i.attributes FROM knowledge_items i

@@ -174,7 +174,9 @@ aliases for the Windows lock.
   cloud provider. A failure degrades gracefully to the existing flow; it never escalates.
 - Multilevel knowledge (migration `047`): `KNOWLEDGE_L1_MODEL` … `KNOWLEDGE_L4_MODEL`
   must name a local Ollama or vLLM model of the report catalog (validated in `config.py`); the corpus
-  never goes to an external provider. Provenance is `chunks.text_sha256`, never `chunk_id`. Level 1
+  never goes to an external provider. The levels are Romanian-only unless
+  `KNOWLEDGE_ENGLISH_ENABLED` is on: take the languages from `config.knowledge_languages`, never
+  from `LANGUAGES`, in the build, the learning control, the chat view and the questions signal. Provenance is `chunks.text_sha256`, never `chunk_id`. Level 1
   is built by `scripts/build_knowledge.py --level 1` on the host (logic in `ai/knowledge_l1.py`,
   SQL in `ai/knowledge_repository.py`): a claim is kept only when its quote is located in the
   fragment, and the stored quote is the fragment's text, never the model's. Bump

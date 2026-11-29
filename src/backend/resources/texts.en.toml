@@ -516,6 +516,10 @@ learning_language_not_published = "{language}: not published"
 learning_units = "{done} / {total} fragments"
 learning_phase_extracting = "extraction"
 learning_phase_embedding = "computing the vectors"
+# Parameters: speed, requests
+learning_generation = "generating: {speed} tok/s · {requests} active requests"
+# Parameters: requests
+learning_generation_measuring = "generating: measuring… · {requests} active requests"
 learning_eta_estimating = "estimating…"
 learning_eta_note = "ETA without pauses and without the final vector computation."
 learning_eta_less_than_minute = "< 1 min"
@@ -536,6 +540,8 @@ learning_state_failed = "The learning state cannot be read right now."
 [conversation]
 # Parameters: level
 knowledge_level_not_built = "Level L{level} has not been built yet."
+# Parameters: level
+knowledge_language_disabled = "Level L{level} is built only in Romanian for now; switch the app to Romanian to see it."
 search_not_allowed = "This message does not start an excerpt search."
 condition_singular = "condition"
 condition_plural = "conditions"

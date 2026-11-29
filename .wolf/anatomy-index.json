@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-11-29T08:02:39.249Z",
-    "fileCount": 591,
+    "lastScanned": "2026-11-29T11:46:17.481Z",
+    "fileCount": 599,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "09695d2ba593d75782ae976f0b283c6eaef7665125c472db5d3007a4564b14dc",
-    "storeUpdatedAt": "2026-11-29T08:02:39.298Z",
-    "rootHash": "120fe36f61c01962"
+    "renderedHash": "de7f97b3fde494aa8a4a5f60ce2ef7526681edebb0c8959b1cfa01b1fa0e4609",
+    "storeUpdatedAt": "2026-11-29T11:46:17.493Z",
+    "rootHash": "b2716088cc1c12c2"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -170,11 +170,11 @@
     },
     "src/frontend/styles.css": {
       "description": "Styles: 90 rules, 15 vars",
-      "tokens": 16334,
-      "hash": "62dfeec7e639f1f3",
-      "size": 57172,
-      "mtimeMs": 1795892519217.9524,
-      "updatedAt": "2026-11-28T19:01:59.459Z",
+      "tokens": 17133,
+      "hash": "fd2f162074a11adf",
+      "size": 59968,
+      "mtimeMs": 1795941048071.3306,
+      "updatedAt": "2026-11-29T08:30:49.009Z",
       "source": "hook"
     },
     "src/backend/core/texts.py": {
@@ -369,222 +369,222 @@
     },
     "src/backend/web/main.py": {
       "description": "FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits.",
-      "tokens": 20706,
-      "hash": "8ea6a9f9f8714b6d",
-      "size": 72472,
-      "mtimeMs": 1795892022046.223,
-      "updatedAt": "2026-11-28T18:53:42.856Z",
+      "tokens": 21973,
+      "hash": "e7f572ef1892ab4d",
+      "size": 76908,
+      "mtimeMs": 1795940953530.9316,
+      "updatedAt": "2026-11-29T08:29:14.210Z",
       "source": "hook",
       "symbols": [
         {
           "name": "owner_only_message",
           "kind": "fn",
-          "startLine": 117,
-          "endLine": 124,
+          "startLine": 124,
+          "endLine": 131,
           "tokens": 37
         },
         {
           "name": "application_texts",
           "kind": "fn",
-          "startLine": 125,
-          "endLine": 130,
+          "startLine": 132,
+          "endLine": 137,
           "tokens": 76
         },
         {
           "name": "localized_source_label",
           "kind": "fn",
-          "startLine": 131,
-          "endLine": 143,
+          "startLine": 138,
+          "endLine": 150,
           "tokens": 125
         },
         {
           "name": "_category_node_payload",
           "kind": "fn",
-          "startLine": 144,
-          "endLine": 155,
+          "startLine": 151,
+          "endLine": 162,
           "tokens": 117
         },
         {
           "name": "SignalsPayload",
           "kind": "class",
-          "startLine": 156,
-          "endLine": 172,
-          "tokens": 149
+          "startLine": 163,
+          "endLine": 183,
+          "tokens": 180
         },
         {
           "name": "MessageRequest",
           "kind": "class",
-          "startLine": 173,
-          "endLine": 181,
+          "startLine": 184,
+          "endLine": 192,
           "tokens": 128
         },
         {
           "name": "LocalModelUnloadRequest",
           "kind": "class",
-          "startLine": 182,
-          "endLine": 188,
+          "startLine": 193,
+          "endLine": 199,
           "tokens": 99
         },
         {
           "name": "LearningStartRequest",
           "kind": "class",
-          "startLine": 189,
-          "endLine": 200,
+          "startLine": 200,
+          "endLine": 211,
           "tokens": 124
         },
         {
           "name": "LearningStopRequest",
           "kind": "class",
-          "startLine": 201,
-          "endLine": 213,
+          "startLine": 212,
+          "endLine": 224,
           "tokens": 154
         },
         {
           "name": "ReportFeedbackRequest",
           "kind": "class",
-          "startLine": 214,
-          "endLine": 221,
+          "startLine": 225,
+          "endLine": 232,
           "tokens": 101
         },
         {
           "name": "GenerateRequest",
           "kind": "class",
-          "startLine": 222,
-          "endLine": 236,
+          "startLine": 233,
+          "endLine": 247,
           "tokens": 246
         },
         {
           "name": "AIActivityResponse",
           "kind": "class",
-          "startLine": 237,
-          "endLine": 245,
+          "startLine": 248,
+          "endLine": 256,
           "tokens": 122
         },
         {
           "name": "ReportDurationEstimateResponse",
           "kind": "class",
-          "startLine": 246,
-          "endLine": 253,
+          "startLine": 257,
+          "endLine": 264,
           "tokens": 74
         },
         {
           "name": "ReportOutputRecommendationResponse",
           "kind": "class",
-          "startLine": 254,
-          "endLine": 261,
+          "startLine": 265,
+          "endLine": 272,
           "tokens": 90
         },
         {
           "name": "ReportBatchEstimateResponse",
           "kind": "class",
-          "startLine": 262,
-          "endLine": 270,
+          "startLine": 273,
+          "endLine": 281,
           "tokens": 89
         },
         {
           "name": "ReportBatchPreviewResponse",
           "kind": "class",
-          "startLine": 271,
-          "endLine": 282,
+          "startLine": 282,
+          "endLine": 293,
           "tokens": 153
         },
         {
           "name": "ResourceCheckResponse",
           "kind": "class",
-          "startLine": 283,
-          "endLine": 295,
+          "startLine": 294,
+          "endLine": 306,
           "tokens": 120
         },
         {
           "name": "ResourceDecisionPayload",
           "kind": "class",
-          "startLine": 296,
-          "endLine": 299,
+          "startLine": 307,
+          "endLine": 310,
           "tokens": 25
         },
         {
           "name": "GenerateResponse",
           "kind": "class",
-          "startLine": 300,
-          "endLine": 338,
+          "startLine": 311,
+          "endLine": 349,
           "tokens": 416
         },
         {
           "name": "_deps",
           "kind": "fn",
-          "startLine": 339,
-          "endLine": 342,
+          "startLine": 350,
+          "endLine": 353,
           "tokens": 26
         },
         {
           "name": "_identity",
           "kind": "fn",
-          "startLine": 343,
-          "endLine": 354,
+          "startLine": 354,
+          "endLine": 365,
           "tokens": 135
         },
         {
           "name": "_current",
           "kind": "fn",
-          "startLine": 355,
-          "endLine": 364,
+          "startLine": 366,
+          "endLine": 375,
           "tokens": 107
         },
         {
           "name": "change_language",
           "kind": "fn",
-          "startLine": 365,
-          "endLine": 370,
+          "startLine": 376,
+          "endLine": 381,
           "tokens": 53
         },
         {
           "name": "_client_ip",
           "kind": "fn",
-          "startLine": 371,
-          "endLine": 376,
+          "startLine": 382,
+          "endLine": 387,
           "tokens": 74
         },
         {
           "name": "_application_error_response",
           "kind": "fn",
-          "startLine": 377,
-          "endLine": 385,
+          "startLine": 388,
+          "endLine": 396,
           "tokens": 109
         },
         {
           "name": "_revision",
           "kind": "fn",
-          "startLine": 386,
-          "endLine": 398,
+          "startLine": 397,
+          "endLine": 409,
           "tokens": 103
         },
         {
           "name": "_cancelled",
           "kind": "fn",
-          "startLine": 399,
-          "endLine": 403,
+          "startLine": 410,
+          "endLine": 414,
           "tokens": 34
         },
         {
           "name": "healthz",
           "kind": "fn",
-          "startLine": 404,
-          "endLine": 421,
+          "startLine": 415,
+          "endLine": 432,
           "tokens": 155
         },
         {
           "name": "readyz",
           "kind": "fn",
-          "startLine": 422,
-          "endLine": 431,
+          "startLine": 433,
+          "endLine": 442,
           "tokens": 75
         },
         {
           "name": "startup_status",
           "kind": "fn",
-          "startLine": 432,
-          "endLine": 1836,
-          "tokens": 16126
+          "startLine": 443,
+          "endLine": 1906,
+          "tokens": 16775
         }
       ]
     },
@@ -15788,11 +15788,11 @@
     },
     "src/backend/core/learning.py": {
       "description": "Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the",
-      "tokens": 4053,
-      "hash": "644224921eb67f02",
-      "size": 14184,
-      "mtimeMs": 1795885441377.6216,
-      "updatedAt": "2026-11-28T17:04:01.619Z",
+      "tokens": 4549,
+      "hash": "dcb48f6f99786494",
+      "size": 15920,
+      "mtimeMs": 1795940931331.657,
+      "updatedAt": "2026-11-29T08:28:52.117Z",
       "source": "hook",
       "symbols": [
         {
@@ -15820,92 +15820,106 @@
           "name": "LanguageState",
           "kind": "class",
           "startLine": 123,
-          "endLine": 132,
-          "tokens": 61
+          "endLine": 135,
+          "tokens": 123
+        },
+        {
+          "name": "GenerationState",
+          "kind": "class",
+          "startLine": 136,
+          "endLine": 140,
+          "tokens": 27
         },
         {
           "name": "LevelState",
           "kind": "class",
-          "startLine": 133,
-          "endLine": 145,
-          "tokens": 80
+          "startLine": 141,
+          "endLine": 155,
+          "tokens": 117
         },
         {
           "name": "LearningState",
           "kind": "class",
-          "startLine": 146,
-          "endLine": 155,
+          "startLine": 156,
+          "endLine": 165,
           "tokens": 64
         },
         {
           "name": "update_speed",
           "kind": "fn",
-          "startLine": 156,
-          "endLine": 162,
-          "tokens": 86
+          "startLine": 166,
+          "endLine": 174,
+          "tokens": 138
+        },
+        {
+          "name": "abandoned",
+          "kind": "fn",
+          "startLine": 175,
+          "endLine": 185,
+          "tokens": 116
         },
         {
           "name": "up_to_date",
           "kind": "fn",
-          "startLine": 163,
-          "endLine": 172,
+          "startLine": 186,
+          "endLine": 195,
           "tokens": 81
         },
         {
           "name": "published_levels",
           "kind": "fn",
-          "startLine": 173,
-          "endLine": 181,
+          "startLine": 196,
+          "endLine": 204,
           "tokens": 127
         },
         {
           "name": "plan_start",
           "kind": "fn",
-          "startLine": 182,
-          "endLine": 215,
+          "startLine": 205,
+          "endLine": 238,
           "tokens": 312
         },
         {
           "name": "_iso",
           "kind": "fn",
-          "startLine": 216,
-          "endLine": 219,
+          "startLine": 239,
+          "endLine": 242,
           "tokens": 32
         },
         {
           "name": "_outdated",
           "kind": "fn",
-          "startLine": 220,
-          "endLine": 243,
+          "startLine": 243,
+          "endLine": 266,
           "tokens": 205
         },
         {
           "name": "_status",
           "kind": "fn",
-          "startLine": 244,
-          "endLine": 269,
+          "startLine": 267,
+          "endLine": 292,
           "tokens": 332
         },
         {
           "name": "_level_one_work",
           "kind": "fn",
-          "startLine": 270,
-          "endLine": 292,
+          "startLine": 293,
+          "endLine": 315,
           "tokens": 214
         },
         {
           "name": "_speed",
           "kind": "fn",
-          "startLine": 293,
-          "endLine": 300,
+          "startLine": 316,
+          "endLine": 323,
           "tokens": 110
         },
         {
           "name": "learning_state",
           "kind": "fn",
-          "startLine": 301,
-          "endLine": 386,
-          "tokens": 1099
+          "startLine": 324,
+          "endLine": 420,
+          "tokens": 1181
         }
       ]
     },
@@ -15929,26 +15943,33 @@
     },
     "src/backend/ai/learning_control.py": {
       "description": "The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop.",
-      "tokens": 938,
-      "hash": "c40cb7803c220a8b",
-      "size": 3280,
-      "mtimeMs": 1795885798809.5696,
-      "updatedAt": "2026-11-28T17:09:59.140Z",
+      "tokens": 2052,
+      "hash": "991d5a099d678aa2",
+      "size": 7181,
+      "mtimeMs": 1795940997846.25,
+      "updatedAt": "2026-11-29T08:29:58.652Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "GenerationMeter",
+          "kind": "class",
+          "startLine": 52,
+          "endLine": 108,
+          "tokens": 654
+        },
+        {
           "name": "knowledge_models",
           "kind": "fn",
-          "startLine": 29,
-          "endLine": 37,
+          "startLine": 109,
+          "endLine": 117,
           "tokens": 69
         },
         {
           "name": "LearningControl",
           "kind": "class",
-          "startLine": 38,
-          "endLine": 87,
-          "tokens": 604
+          "startLine": 118,
+          "endLine": 176,
+          "tokens": 742
         }
       ]
     },
@@ -16568,6 +16589,251 @@
           "startLine": 20,
           "endLine": 67,
           "tokens": 767
+        }
+      ]
+    },
+    "aiWork/e6-check/edit_generation_ui.py": {
+      "description": "edit",
+      "tokens": 775,
+      "hash": "9d741586c0c1f706",
+      "size": 2721,
+      "mtimeMs": 1795941029700.6086,
+      "updatedAt": "2026-11-29T08:30:30.534Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "edit",
+          "kind": "fn",
+          "startLine": 6,
+          "endLine": 65,
+          "tokens": 753
+        }
+      ]
+    },
+    "aiWork/lang-quality/build_cases.py": {
+      "description": "Paired RO/EN evidence sets: the RO search's best fragments whose EN translation is one aligned chunk",
+      "tokens": 1773,
+      "hash": "44bafb6f475c7e30",
+      "size": 6250,
+      "mtimeMs": 1795949399974.359,
+      "updatedAt": "2026-11-29T10:50:00.319Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "context",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 96,
+          "tokens": 76
+        },
+        {
+          "name": "pair",
+          "kind": "fn",
+          "startLine": 97,
+          "endLine": 112,
+          "tokens": 214
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 113,
+          "endLine": 148,
+          "tokens": 484
+        }
+      ]
+    },
+    "aiWork/lang-quality/run_reports.py": {
+      "description": "Generate the app's report for every case in RO and in EN with vllm-qwen3.5:4b.",
+      "tokens": 1101,
+      "hash": "9ade88f3b243535e",
+      "size": 3851,
+      "mtimeMs": 1795949503107.9067,
+      "updatedAt": "2026-11-29T10:51:43.344Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "done_keys",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 48,
+          "tokens": 99
+        },
+        {
+          "name": "evidence_for",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 61,
+          "tokens": 136
+        },
+        {
+          "name": "run",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 89,
+          "tokens": 341
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 109,
+          "tokens": 168
+        }
+      ]
+    },
+    "aiWork/lang-quality/metrics.py": {
+      "description": "Language-quality and synthesis metrics of the RO/EN reports, paired per case (EN - RO).",
+      "tokens": 4594,
+      "hash": "bc899bf626d81714",
+      "size": 16105,
+      "mtimeMs": 1795951667523.3848,
+      "updatedAt": "2026-11-29T11:27:47.757Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "fold",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 43,
+          "tokens": 44
+        },
+        {
+          "name": "load_dictionaries",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 59,
+          "tokens": 180
+        },
+        {
+          "name": "catalogs",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 71,
+          "tokens": 79
+        },
+        {
+          "name": "herbs_by",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 78,
+          "tokens": 101
+        },
+        {
+          "name": "herbs_in",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 86,
+          "tokens": 83
+        },
+        {
+          "name": "items_of",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 94,
+          "tokens": 62
+        },
+        {
+          "name": "language_metrics",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 126,
+          "tokens": 470
+        },
+        {
+          "name": "synthesis_metrics",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 178,
+          "tokens": 804
+        },
+        {
+          "name": "wilcoxon",
+          "kind": "fn",
+          "startLine": 179,
+          "endLine": 196,
+          "tokens": 194
+        },
+        {
+          "name": "bootstrap",
+          "kind": "fn",
+          "startLine": 197,
+          "endLine": 203,
+          "tokens": 86
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 204,
+          "endLine": 353,
+          "tokens": 2114
+        }
+      ]
+    },
+    "aiWork/lang-quality/grammar_manual.md": {
+      "description": "Manual grammar review (Claude), 30 random non-nutrition items per language",
+      "tokens": 355,
+      "hash": "fb6316ffeb214432",
+      "size": 1432,
+      "mtimeMs": 1795949943487.8447,
+      "updatedAt": "2026-11-29T10:59:03.728Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-11-29-test-calitate-raport-ro-vs-en-qwen35-4b.md": {
+      "description": "Test: calitatea raportului qwen3.5:4b (vLLM) pe fragmente RO vs EN",
+      "tokens": 3097,
+      "hash": "476cebaba00dc8c0",
+      "size": 13160,
+      "mtimeMs": 1795952777249.1716,
+      "updatedAt": "2026-11-29T11:46:17.480Z",
+      "source": "hook"
+    },
+    "aiWork/lang-quality/translate_reports.py": {
+      "description": "Translate EN reports into Romanian with the local TranslateGemma server (vllm-translate).",
+      "tokens": 994,
+      "hash": "60c0006df8c5d8c7",
+      "size": 3479,
+      "mtimeMs": 1795951578820.617,
+      "updatedAt": "2026-11-29T11:26:19.050Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "translate",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 57,
+          "tokens": 173
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 90,
+          "tokens": 406
+        }
+      ]
+    },
+    "aiWork/lang-quality/compare.py": {
+      "description": "Five pipelines, the same 30 cases, paired comparisons (metrics from metrics.py).",
+      "tokens": 1306,
+      "hash": "fe532afe78ab5967",
+      "size": 4569,
+      "mtimeMs": 1795951613601.2632,
+      "updatedAt": "2026-11-29T11:26:53.849Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "load",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 47,
+          "tokens": 257
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 116,
+          "tokens": 841
         }
       ]
     }
