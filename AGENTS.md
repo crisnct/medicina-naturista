@@ -184,7 +184,8 @@ aliases for the Windows lock.
   run with the old prompt hash is then abandoned and the cache is not reused. The same build then
   consolidates the claims into `fact` items and `kg_edges` (`ai/knowledge_consolidation.py`,
   migration `048`); bump `CONSOLIDATION_VERSION` when facts or edges change meaning (the next run
-  rebuilds from the cache). Every processed fragment is recorded in `knowledge_run_fragments`, which
+  rebuilds from the cache). The graph cleanup there (relation signatures, denied uses, empty terms)
+  keeps a fact without its edge and records why in `edge_rejected`. Every processed fragment is recorded in `knowledge_run_fragments`, which
   the learning control compares with `chunks` for the new and removed fragments; a level 1 that
   would withdraw the sources of over a fifth of its fragments starts only with the admin's
   `confirm_removal`. Level 2 (`--level 2`, `scripts/knowledge_level_two.py`, logic in

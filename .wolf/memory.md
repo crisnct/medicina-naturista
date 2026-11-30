@@ -4572,3 +4572,48 @@ description: chronological action log per session, consolidated weekly
 | 15:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 1→5 lines | ~92 |
 | 15:28 | Created aiWork/methods-probe/replace_region.py | — | ~254 |
 | 15:28 | Created aiWork/methods-probe/spec1.txt | — | ~3646 |
+| 15:29 | Created aiWork/methods-probe/move_l2.py | — | ~533 |
+| 15:29 | Created aiWork/methods-probe/multi_replace.py | — | ~190 |
+| 15:29 | Created aiWork/methods-probe/spec2.txt | — | ~1108 |
+| 15:30 | Created aiWork/methods-probe/spec3.txt | — | ~2785 |
+| 15:32 | Created aiWork/methods-probe/spec4.txt | — | ~2391 |
+| 15:33 | Created aiWork/methods-probe/spec5.txt | — | ~3611 |
+| 15:34 | Created aiWork/methods-probe/spec6.txt | — | ~4139 |
+| 15:35 | Created aiWork/methods-probe/spec7.txt | — | ~1342 |
+| 15:35 | Created aiWork/methods-probe/check_plan.py | — | ~432 |
+| 15:36 | Created aiWork/methods-probe/spec8.txt | — | ~147 |
+| 15:36 | Created aiWork/methods-probe/swap55.py | — | ~101 |
+<!-- session:YWJlYmE1MGMtMWM1ZC00ZWMyLWI5YjgtMjM5ODg1ZmNkNDgz -->
+| 2026-11-30T13:37:00.636Z | Analyzed GNN/neuro-symbolic/RL/SSL/ILP for L1-L4 on the published L1 graph; consolidated the multilevel plan: level specs in 3.6-3.9, methods in 7.7, phases with status, single reference list, implementation stages (with new E8c, E10b, E11a-c, E12b, E15, E16) at the end | aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md,aiWork/methods-probe/ | plan only; references checked by script, no dangling section refs, all table rows well-formed; no code changed |
+
+## Session: 2026-11-30 15:45
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:46 | Created aiWork/methods-probe/simplify.py | — | ~2342 |
+| 15:47 | Created aiWork/methods-probe/spec9.txt | — | ~1786 |
+| 15:47 | Created aiWork/methods-probe/spec10.txt | — | ~922 |
+| 15:52 | Created aiWork/methods-probe/drop_a7.py | — | ~296 |
+
+## Session: 2026-11-30 15:56
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:58 | Created src/backend/migrations/049_kg_edges_fact_index.sql | — | ~113 |
+| 15:58 | Edited src/backend/ai/knowledge_repository.py | modified _delete_superseded() | ~535 |
+| 16:01 | Created src/backend/migrations/049_kg_edges_fact_index.sql | — | ~178 |
+<!-- session:MTE5ZTAyYjUtYTQ4ZS00YjkyLWE3NTItYjU4OWYyMTJmMzNl -->
+| 2026-11-30T14:03:18.935Z | Deleted inactive L1 runs 10/14/15 (DB 7.1 GB -> 4.5 GB after VACUUM FULL); publish() now deletes superseded runs not referenced by other levels; migration 049 adds FK indexes kg_edges.fact_item_id and knowledge_links.child_item_id (delete went from >10 min to 18 s) | src/backend/ai/knowledge_repository.py,src/backend/migrations/049_kg_edges_fact_index.sql,README.md | ruff ok; cleanup query dry-run selects L2 19/20/22 only; migration 049 applied; no tests exist for the repository |
+| 16:03 | Created aiWork/e8c-check/edit_consolidation.py | — | ~2478 |
+| 16:05 | Created src/backend/migrations/050_drop_sulfina_sarcina_alias.sql | — | ~214 |
+| 16:05 | Created aiWork/e8c-check/dry_run.py | — | ~1596 |
+| 16:07 | Edited src/backend/ai/knowledge_consolidation.py | 2→4 lines | ~82 |
+| 16:07 | Edited src/backend/ai/knowledge_consolidation.py | inline fix | ~21 |
+| 16:07 | Edited src/backend/ai/knowledge_consolidation.py | 4→6 lines | ~96 |
+| 16:07 | Edited src/backend/ai/knowledge_consolidation.py | 2→5 lines | ~56 |
+| 16:07 | Edited src/backend/ai/knowledge_consolidation.py | modified negated() | ~303 |
+| 16:08 | Created aiWork/e8c-check/probe_cache.py | — | ~396 |
+| 16:11 | Created aiWork/e8c-check/edit_plan.py | — | ~3079 |
+<!-- session:NTAwMzE5MGItMGU2Yy00M2U3LTkwZTctYjJmMGUzYWYwYTlh -->
+| 2026-11-30T14:13:26.143Z | E8c L1 graph cleanup: CatalogLinker drops product aliases that name a condition or a state; relation signatures, denied uses and empty terms keep facts but drop edges (edge_rejected, CONSOLIDATION_VERSION 2); migration 050 removes sulfina alias sarcina; plan 3.3/9.3/9.4/B.13, README, AGENTS updated | src/backend/ai/knowledge_l1.py,src/backend/ai/knowledge_consolidation.py,src/backend/ai/knowledge_repository.py,src/scripts/build_knowledge.py,src/backend/migrations/050_drop_sulfina_sarcina_alias.sql,README.md,AGENTS.md,aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | ruff, mypy, 453 unit tests ok; dry run on run 16: 56810 -> 50786 edges; L1/L2 rerun and migration 050 not run; user verifying 30 removed edges |
+| 16:16 | Created src/backend/migrations/050_knowledge_vectors_halfvec.sql | — | ~453 |

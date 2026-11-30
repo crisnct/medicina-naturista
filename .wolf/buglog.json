@@ -13549,6 +13549,42 @@
       "last_seen": "2026-11-30T12:01:57.104Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_consolidation.py",
+      "file": "src/backend/ai/knowledge_consolidation.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 4→6 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-754",
+      "timestamp": "2026-11-30T14:07:35.340Z",
+      "last_seen": "2026-11-30T14:07:35.340Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_consolidation.py",
+      "file": "src/backend/ai/knowledge_consolidation.py",
+      "root_cause": "6 lines replaced/restructured",
+      "fix": "Rewrote 19→24 lines (6 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-755",
+      "timestamp": "2026-11-30T14:07:55.599Z",
+      "last_seen": "2026-11-30T14:07:55.599Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -14354,7 +14390,9 @@
     "238ccd4e-4b05-4e0d-9541-f4bec6e642d1": true,
     "e281d8a0-1e25-4f36-9dc7-29bc7234134a": true,
     "c74d2c1c-30d2-497a-b416-f3ad65e4f0cc": true,
-    "d572a653-7eef-42e5-97e6-f08d40da971c": true
+    "d572a653-7eef-42e5-97e6-f08d40da971c": true,
+    "c11e8dfb-4dcd-441d-8c47-78d162efea3e": true,
+    "fea2d976-88be-4aa1-b5fa-2418c1190abe": true
   },
-  "next_id": 754
+  "next_id": 756
 }

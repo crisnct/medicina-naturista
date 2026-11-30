@@ -8,12 +8,17 @@ counts its claims, its distinct documents and the claims of the opposite polarit
 (a conflict, like `mixed` in herb_positive). An edge weighs the distinct documents (books, not
 fragments) by the trust of their folder, minus the opposing documents. Low-relevance claims, doses
 and preparation steps never become edges.
+
+Graph cleanup (plan 3.3, E8c), without the model: a fact whose subject or object does not fit its
+relation's signature, a use whose quote denies it, and an empty or one- or two-letter term make no
+edge; the fact stays, with the reason in `edge_rejected`.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -25,7 +30,7 @@ from backend.ai.herb_index_catalog import normalize_herb_name
 
 # Bumped when the meaning of the facts or edges changes: a published level 1 without this version is
 # outdated, and the next start consolidates a new run (the extraction comes from the cache).
-CONSOLIDATION_VERSION = 1
+CONSOLIDATION_VERSION = 2
 # Relations between two concepts; `dose` and `preparation` qualify a subject and stay facts only.
 GRAPH_RELATIONS = frozenset(
     {
@@ -65,6 +70,95 @@ FOLDER_TRUST: Mapping[str, float] = {
 DEFAULT_TRUST = 0.3
 # Distinct values of a qualifier (dose, plant part, ...) shown on a fact, most trusted claim first.
 MAX_QUALIFIER_VALUES = 5
+# Subject types that may use, contain or warn: products, foods, medicines and practices (L1 schema).
+REMEDY_TYPES = frozenset(
+    {
+        "herb",
+        "supplement",
+        "fruit",
+        "veggie",
+        "cereal",
+        "oil",
+        "essential_oil",
+        "aminoacid",
+        "vitamin",
+        "mineral",
+        "medicine",
+        "practice",
+    }
+)
+# Catalog categories that are constituents of other products: "gutui contains vitamina A" is an edge,
+# "patrunjel contains usturoi" is not. The catalog has no category for mixtures.
+CONSTITUENT_CATEGORIES = frozenset({"vitamine", "minerale", "aminoacizi"})
+# The kinds of node a relation may join (plan 3.3): whether its subject must be a remedy (a catalog
+# product, or a term whose subject type is in REMEDY_TYPES) and the kinds its object may be:
+# `condition`, `term`, `herb` (any catalog product), `constituent` (a product in
+# CONSTITUENT_CATEGORIES) or `ingredient` (a catalog product inside a product the catalog does not
+# list, usually a mixture: "ceai antigripal contains tei"). A fact outside its signature makes no
+# edge.
+_ANY_OBJECT = frozenset({"condition", "term", "herb"})
+RELATION_SIGNATURES: Mapping[str, tuple[bool, frozenset[str]]] = {
+    "helps": (True, frozenset({"condition", "term"})),
+    "treats": (True, frozenset({"condition", "term"})),
+    "prevents": (True, frozenset({"condition", "term"})),
+    "side_effect": (True, frozenset({"condition", "term"})),
+    "contraindicated": (True, _ANY_OBJECT),
+    "caution": (True, _ANY_OBJECT),
+    "interacts": (True, frozenset({"herb", "term"})),
+    "contains": (True, frozenset({"term", "constituent", "ingredient"})),
+    "property": (True, frozenset({"term"})),
+    "causes": (False, _ANY_OBJECT),
+}
+# Terms that say nothing as a node (measured on run 16, plan A.10.1), normalized; a term of at most
+# MAX_EMPTY_TERM_LETTERS letters and digits ("p", "ca", "99") is empty too.
+EMPTY_TERMS = frozenset(
+    {
+        "pulbere",
+        "pudra",
+        "pudra amestecata",
+        "util",
+        "utila",
+        "utile",
+        "scent",
+        "planta",
+        "plante",
+        "plante medicinale",
+        "efect",
+        "efecte",
+        "efecte secundare",
+        "beneficii",
+        "sanatate",
+        "remediu",
+        "remedii",
+        "tratament",
+        "produs",
+        "produse",
+        "preparat",
+        "substante",
+    }
+)
+MAX_EMPTY_TERM_LETTERS = 2
+# A use (POSITIVE_RELATIONS) whose quote denies it near its object ("nu ajuta la tuse", "fara
+# efect"), on the normalized quote. Not denials: "fara efecte secundare", "ulcere care nu se
+# vindeca" (the wound, not the remedy) and a condition ("daca tratamentul nu este eficient, ...").
+NEGATION = re.compile(
+    r"\b(?:"
+    r"nu se recomanda"
+    r"|nu (?:il |o |le )?(?:recomanda|ajuta|trateaza|vindeca|previne|amelioreaza)"
+    r"|nu (?:este|e|sunt) (?:recomandat|recomandata|recomandate|eficient|eficienta|eficiente"
+    r"|indicat|indicata|indicate)"
+    r"|nu (?:are|au) (?:niciun |nici un )?efect"
+    r"|fara (?:niciun |nici un )?efect"
+    r"|ineficient|ineficienta|ineficiente"
+    r"|not recommended|no effect|not effective|ineffective"
+    r"|(?:does|do|did) not (?:help|treat|prevent|cure|work)"
+    r")\b"
+)
+# Characters between a denial and the object's mention in the normalized quote: about eight words.
+NEGATION_DISTANCE = 60
+# A denial within this many characters after one of these words is a condition, not a denial.
+CONDITIONAL = re.compile(r"\b(?:daca|cand|if|when)\b")
+CONDITIONAL_SPAN = 30
 # Rows of the similarity matrix computed at once (2,048 x 30,000 float32 is about 240 MB).
 SIMILARITY_BLOCK = 2_048
 _QUALIFIERS = ("plant_part", "preparation_form", "dose", "duration", "population")
@@ -235,6 +329,59 @@ def _graph_key(key: str) -> bool:
     return not key.startswith("text:")
 
 
+def _kind(key: str) -> str:
+    return key.split(":", 1)[0]
+
+
+def empty_term(key: str) -> bool:
+    if _kind(key) != "term":
+        return False
+    name = key.split(":", 1)[1]
+    return name in EMPTY_TERMS or len(name.replace(" ", "")) <= MAX_EMPTY_TERM_LETTERS
+
+
+def fits_signature(
+    src: str, relation: str, dst: str, subject_type: str, categories: Mapping[str, str]
+) -> bool:
+    """Whether the relation may join these nodes (RELATION_SIGNATURES); `categories` holds the
+    catalog category of a product key."""
+    signature = RELATION_SIGNATURES.get(relation)
+    if signature is None:
+        return False
+    remedy_subject, objects = signature
+    if remedy_subject:
+        kind = _kind(src)
+        if kind == "condition" or (kind == "term" and subject_type not in REMEDY_TYPES):
+            return False
+    kinds = {_kind(dst)}
+    if categories.get(dst) in CONSTITUENT_CATEGORIES:
+        kinds.add("constituent")
+    if _kind(src) == "term" and _kind(dst) == "herb":
+        kinds.add("ingredient")
+    return bool(kinds & objects)
+
+
+def negated(claim: Claim) -> bool:
+    """Whether a use's quote denies it: a denial within NEGATION_DISTANCE characters of the
+    object's mention in the quote, not right after a conditional word. A quote that does not name
+    the object denies nothing ("daca medicamentele nu au efect, se poate prescrie X")."""
+    if claim.attributes.get("relation") not in POSITIVE_RELATIONS:
+        return False
+    quote = term_name(claim.attributes.get("quote"))
+    denials = [
+        match.start()
+        for match in NEGATION.finditer(quote)
+        if not CONDITIONAL.search(quote, max(0, match.start() - CONDITIONAL_SPAN), match.start())
+    ]
+    target = term_name(claim.attributes.get("object"))
+    if not denials or not target:
+        return False
+    mentions = [match.start() for match in re.finditer(re.escape(target), quote)]
+    return any(
+        abs(denial - mention) <= NEGATION_DISTANCE for denial in denials for mention in mentions
+    )
+
+
 def _polarity(relation: str) -> str | None:
     if relation in POSITIVE_RELATIONS:
         return "positive"
@@ -264,9 +411,11 @@ def consolidate(
     claims: Iterable[Claim],
     canonical: Mapping[str, str],
     display: Callable[[str], str],
+    categories: Mapping[str, str] | None = None,
 ) -> list[Fact]:
     """The facts of the run's normal claims, ordered by their key. `display` names a catalog key in
-    the run's language."""
+    the run's language; `categories` holds the catalog category of a product key."""
+    categories = categories or {}
     groups: dict[tuple[str, str, str], list[Claim]] = {}
     opposite: dict[tuple[str, str], dict[str, list[Claim]]] = {}
     for claim in claims:
@@ -356,15 +505,37 @@ def consolidate(
             )
         edge = None
         if relation in GRAPH_RELATIONS and _graph_key(src) and _graph_key(dst) and src != dst:
-            edge = Edge(
-                src,
-                relation,
-                dst,
-                len(members),
-                len(against),
-                len(documents),
-                round(weight, 3),
-            )
+            # The edge counts only the claims whose quote does not deny them.
+            supporting = [claim for claim in members if not negated(claim)]
+            if len(supporting) < len(members):
+                attributes["negated_count"] = len(members) - len(supporting)
+            rejected = None
+            if empty_term(src) or empty_term(dst):
+                rejected = "empty_term"
+            elif not fits_signature(src, relation, dst, attributes["subject_type"], categories):
+                rejected = "signature"
+            elif not supporting:
+                rejected = "negation"
+            if rejected is not None:
+                attributes["edge_rejected"] = rejected
+            else:
+                edge_documents = {
+                    source.document for claim in supporting for source in claim.sources
+                }
+                edge_weight = max(
+                    0.0,
+                    sum(map(document_trust, edge_documents))
+                    - sum(map(document_trust, against_documents)),
+                )
+                edge = Edge(
+                    src,
+                    relation,
+                    dst,
+                    len(supporting),
+                    len(against),
+                    len(edge_documents),
+                    round(edge_weight, 3),
+                )
         facts.append(
             Fact(
                 key,

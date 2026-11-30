@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-11-30T13:28:58.876Z",
-    "fileCount": 633,
+    "lastScanned": "2026-11-30T14:16:09.407Z",
+    "fileCount": 655,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "ed828385db3947cd2ddf607c1c573bdfffdea6288ec9dd42a6ffb73a312a944d",
-    "storeUpdatedAt": "2026-11-30T13:28:58.927Z",
-    "rootHash": "ddd3939c8966b07b"
+    "renderedHash": "29c28c193da10f69d48876da7091ff716ec89ee35d2fa2f3b66f8d5893071707",
+    "storeUpdatedAt": "2026-11-30T14:16:09.419Z",
+    "rootHash": "c860cd478669e697"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -15636,11 +15636,11 @@
     },
     "src/backend/ai/knowledge_repository.py": {
       "description": "Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047).",
-      "tokens": 9670,
-      "hash": "e43c36ef5c65728c",
-      "size": 33842,
-      "mtimeMs": 1796030187472.1458,
-      "updatedAt": "2026-11-30T09:16:27.720Z",
+      "tokens": 10162,
+      "hash": "aaadcebdbb926261",
+      "size": 35566,
+      "mtimeMs": 1796047130142.8071,
+      "updatedAt": "2026-11-30T13:58:50.377Z",
       "source": "hook",
       "symbols": [
         {
@@ -15689,8 +15689,8 @@
           "name": "KnowledgeRepository",
           "kind": "class",
           "startLine": 118,
-          "endLine": 786,
-          "tokens": 8445
+          "endLine": 817,
+          "tokens": 8929
         }
       ]
     },
@@ -16946,165 +16946,193 @@
     },
     "src/backend/ai/knowledge_consolidation.py": {
       "description": "Level 1 consolidation (plan 2026-11-27, phase 3 and 3.5b): the run's claims become facts and the",
-      "tokens": 4488,
-      "hash": "63c8a24951acdc29",
-      "size": 15705,
-      "mtimeMs": 1795963510496.2266,
-      "updatedAt": "2026-11-29T14:45:10.734Z",
+      "tokens": 6676,
+      "hash": "27952a4d2780aecd",
+      "size": 23366,
+      "mtimeMs": 1796047675333.4524,
+      "updatedAt": "2026-11-30T14:07:55.566Z",
       "source": "hook",
       "symbols": [
         {
           "name": "document_trust",
           "kind": "fn",
-          "startLine": 73,
-          "endLine": 81,
+          "startLine": 167,
+          "endLine": 175,
           "tokens": 77
         },
         {
           "name": "Source",
           "kind": "class",
-          "startLine": 82,
-          "endLine": 89,
+          "startLine": 176,
+          "endLine": 183,
           "tokens": 34
         },
         {
           "name": "Claim",
           "kind": "class",
-          "startLine": 90,
-          "endLine": 100,
+          "startLine": 184,
+          "endLine": 194,
           "tokens": 71
         },
         {
           "name": "Edge",
           "kind": "class",
-          "startLine": 101,
-          "endLine": 111,
+          "startLine": 195,
+          "endLine": 205,
           "tokens": 51
         },
         {
           "name": "Fact",
           "kind": "class",
-          "startLine": 112,
-          "endLine": 126,
+          "startLine": 206,
+          "endLine": 220,
           "tokens": 109
         },
         {
           "name": "PreviousFact",
           "kind": "class",
-          "startLine": 127,
-          "endLine": 137,
+          "startLine": 221,
+          "endLine": 231,
           "tokens": 70
         },
         {
           "name": "term_name",
           "kind": "fn",
-          "startLine": 138,
-          "endLine": 141,
+          "startLine": 232,
+          "endLine": 235,
           "tokens": 32
         },
         {
           "name": "is_node_term",
           "kind": "fn",
-          "startLine": 142,
-          "endLine": 145,
+          "startLine": 236,
+          "endLine": 239,
           "tokens": 26
         },
         {
           "name": "_normal",
           "kind": "fn",
-          "startLine": 146,
-          "endLine": 149,
+          "startLine": 240,
+          "endLine": 243,
           "tokens": 27
         },
         {
           "name": "_unlinked",
           "kind": "fn",
-          "startLine": 150,
-          "endLine": 156,
+          "startLine": 244,
+          "endLine": 250,
           "tokens": 96
         },
         {
           "name": "term_counts",
           "kind": "fn",
-          "startLine": 157,
-          "endLine": 170,
+          "startLine": 251,
+          "endLine": 264,
           "tokens": 151
         },
         {
           "name": "_neighbours",
           "kind": "fn",
-          "startLine": 171,
-          "endLine": 181,
+          "startLine": 265,
+          "endLine": 275,
           "tokens": 162
         },
         {
           "name": "merge_terms",
           "kind": "fn",
-          "startLine": 182,
-          "endLine": 221,
+          "startLine": 276,
+          "endLine": 315,
           "tokens": 566
         },
         {
           "name": "_side_key",
           "kind": "fn",
-          "startLine": 222,
-          "endLine": 233,
+          "startLine": 316,
+          "endLine": 327,
           "tokens": 114
         },
         {
           "name": "_graph_key",
           "kind": "fn",
-          "startLine": 234,
-          "endLine": 237,
+          "startLine": 328,
+          "endLine": 331,
           "tokens": 22
+        },
+        {
+          "name": "_kind",
+          "kind": "fn",
+          "startLine": 332,
+          "endLine": 335,
+          "tokens": 18
+        },
+        {
+          "name": "empty_term",
+          "kind": "fn",
+          "startLine": 336,
+          "endLine": 342,
+          "tokens": 59
+        },
+        {
+          "name": "fits_signature",
+          "kind": "fn",
+          "startLine": 343,
+          "endLine": 363,
+          "tokens": 226
+        },
+        {
+          "name": "negated",
+          "kind": "fn",
+          "startLine": 364,
+          "endLine": 384,
+          "tokens": 274
         },
         {
           "name": "_polarity",
           "kind": "fn",
-          "startLine": 238,
-          "endLine": 245,
+          "startLine": 385,
+          "endLine": 392,
           "tokens": 55
         },
         {
           "name": "_claim_trust",
           "kind": "fn",
-          "startLine": 246,
-          "endLine": 249,
+          "startLine": 393,
+          "endLine": 396,
           "tokens": 38
         },
         {
           "name": "_distinct",
           "kind": "fn",
-          "startLine": 250,
-          "endLine": 258,
+          "startLine": 397,
+          "endLine": 405,
           "tokens": 88
         },
         {
           "name": "_sha256",
           "kind": "fn",
-          "startLine": 259,
-          "endLine": 262,
+          "startLine": 406,
+          "endLine": 409,
           "tokens": 37
         },
         {
           "name": "consolidate",
           "kind": "fn",
-          "startLine": 263,
-          "endLine": 388,
-          "tokens": 1472
+          "startLine": 410,
+          "endLine": 559,
+          "tokens": 1830
         },
         {
           "name": "carried_facts",
           "kind": "fn",
-          "startLine": 389,
-          "endLine": 402,
+          "startLine": 560,
+          "endLine": 573,
           "tokens": 178
         },
         {
           "name": "carried_attributes",
           "kind": "fn",
-          "startLine": 403,
-          "endLine": 415,
+          "startLine": 574,
+          "endLine": 586,
           "tokens": 97
         }
       ]
@@ -18263,6 +18291,312 @@
       "size": 14253,
       "mtimeMs": 1796045338055.324,
       "updatedAt": "2026-11-30T13:28:58.873Z",
+      "source": "hook"
+    },
+    "aiWork/methods-probe/move_l2.py": {
+      "description": "Move the current L2 dossier specification out of the stage reports (14.16.x) into 3.7.",
+      "tokens": 533,
+      "hash": "b196f912d76f86bc",
+      "size": 1887,
+      "mtimeMs": 1796045362796.6519,
+      "updatedAt": "2026-11-30T13:29:23.659Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "take",
+          "kind": "fn",
+          "startLine": 9,
+          "endLine": 51,
+          "tokens": 485
+        }
+      ]
+    },
+    "aiWork/methods-probe/multi_replace.py": {
+      "description": "Apply exact replacements from a UTF-8 spec file.",
+      "tokens": 190,
+      "hash": "e60cf5f73b51f19e",
+      "size": 663,
+      "mtimeMs": 1796045395843.468,
+      "updatedAt": "2026-11-30T13:29:56.102Z",
+      "source": "hook"
+    },
+    "aiWork/methods-probe/spec2.txt": {
+      "description": "",
+      "tokens": 1039,
+      "hash": "a32ed6dc7fd8ed15",
+      "size": 4313,
+      "mtimeMs": 1796045396866.1384,
+      "updatedAt": "2026-11-30T13:29:57.101Z",
+      "source": "hook"
+    },
+    "aiWork/methods-probe/spec3.txt": {
+      "description": "",
+      "tokens": 2611,
+      "hash": "0c936e53f5ec4568",
+      "size": 10884,
+      "mtimeMs": 1796045457879.398,
+      "updatedAt": "2026-11-30T13:30:58.693Z",
+      "source": "hook"
+    },
+    "aiWork/methods-probe/spec4.txt": {
+      "description": "",
+      "tokens": 2242,
+      "hash": "966c3fd36ef62465",
+      "size": 9292,
+      "mtimeMs": 1796045524392.8118,
+      "updatedAt": "2026-11-30T13:32:04.623Z",
+      "source": "hook"
+    },
+    "aiWork/methods-probe/spec5.txt": {
+      "description": "",
+      "tokens": 3385,
+      "hash": "8e698d189eede11f",
+      "size": 14108,
+      "mtimeMs": 1796045593730.8423,
+      "updatedAt": "2026-11-30T13:33:13.978Z",
+      "source": "hook"
+    },
+    "aiWork/methods-probe/spec6.txt": {
+      "description": "",
+      "tokens": 3880,
+      "hash": "4596f95a12744009",
+      "size": 16142,
+      "mtimeMs": 1796045668325.836,
+      "updatedAt": "2026-11-30T13:34:29.101Z",
+      "source": "hook"
+    },
+    "aiWork/methods-probe/spec7.txt": {
+      "description": "",
+      "tokens": 1258,
+      "hash": "daa41842f5988251",
+      "size": 5234,
+      "mtimeMs": 1796045714611.9734,
+      "updatedAt": "2026-11-30T13:35:14.874Z",
+      "source": "hook"
+    },
+    "aiWork/methods-probe/check_plan.py": {
+      "description": "Check the consolidated plan: removed lines vs the backup, and dangling section references.",
+      "tokens": 432,
+      "hash": "ec819bb10d9aa2a1",
+      "size": 1514,
+      "mtimeMs": 1796045729431.5251,
+      "updatedAt": "2026-11-30T13:35:30.218Z",
+      "source": "hook"
+    },
+    "aiWork/methods-probe/spec8.txt": {
+      "description": "",
+      "tokens": 137,
+      "hash": "6c385b7a4c15de81",
+      "size": 577,
+      "mtimeMs": 1796045775018.7842,
+      "updatedAt": "2026-11-30T13:36:15.812Z",
+      "source": "hook"
+    },
+    "aiWork/methods-probe/swap55.py": {
+      "description": "",
+      "tokens": 101,
+      "hash": "9f927cc5997f4412",
+      "size": 353,
+      "mtimeMs": 1796045794052.2588,
+      "updatedAt": "2026-11-30T13:36:34.289Z",
+      "source": "hook"
+    },
+    "aiWork/methods-probe/simplify.py": {
+      "description": "Reassemble the multilevel plan into a flat layout and remap section references.",
+      "tokens": 2342,
+      "hash": "f9792dba902a3620",
+      "size": 8312,
+      "mtimeMs": 1796046372696.937,
+      "updatedAt": "2026-11-30T13:46:12.939Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "b",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 29,
+          "tokens": 12
+        },
+        {
+          "name": "demote_inner",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 39,
+          "tokens": 73
+        },
+        {
+          "name": "h",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 43,
+          "tokens": 36
+        },
+        {
+          "name": "put",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 58,
+          "tokens": 108
+        },
+        {
+          "name": "top",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 202,
+          "tokens": 1591
+        },
+        {
+          "name": "remap_line",
+          "kind": "fn",
+          "startLine": 203,
+          "endLine": 233,
+          "tokens": 320
+        }
+      ]
+    },
+    "aiWork/methods-probe/spec9.txt": {
+      "description": "",
+      "tokens": 1674,
+      "hash": "4ac5a56a1d65b632",
+      "size": 6988,
+      "mtimeMs": 1796046471960.0051,
+      "updatedAt": "2026-11-30T13:47:52.213Z",
+      "source": "hook"
+    },
+    "aiWork/methods-probe/spec10.txt": {
+      "description": "",
+      "tokens": 864,
+      "hash": "a10b61bfdbfadbd6",
+      "size": 3605,
+      "mtimeMs": 1796046472965.9414,
+      "updatedAt": "2026-11-30T13:47:53.443Z",
+      "source": "hook"
+    },
+    "aiWork/methods-probe/drop_a7.py": {
+      "description": "ren",
+      "tokens": 296,
+      "hash": "1e702209e049d090",
+      "size": 1040,
+      "mtimeMs": 1796046728731.574,
+      "updatedAt": "2026-11-30T13:52:09.469Z",
+      "source": "hook"
+    },
+    "src/backend/migrations/049_kg_edges_fact_index.sql": {
+      "description": "PostgreSQL. Applied transactionally by scripts.migrate_database.",
+      "tokens": 178,
+      "hash": "8c2e72ed9a296fd3",
+      "size": 666,
+      "mtimeMs": 1796047307151.7,
+      "updatedAt": "2026-11-30T14:01:47.399Z",
+      "source": "hook"
+    },
+    "aiWork/e8c-check/edit_consolidation.py": {
+      "description": "One-off edit of knowledge_consolidation.py for E8c (graph cleanup).",
+      "tokens": 2478,
+      "hash": "329e7cf8dd80a61d",
+      "size": 8671,
+      "mtimeMs": 1796047416161.1384,
+      "updatedAt": "2026-11-30T14:03:37.283Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "rep",
+          "kind": "fn",
+          "startLine": 9,
+          "endLine": 131,
+          "tokens": 1189
+        },
+        {
+          "name": "_kind",
+          "kind": "fn",
+          "startLine": 132,
+          "endLine": 135,
+          "tokens": 18
+        },
+        {
+          "name": "empty_term",
+          "kind": "fn",
+          "startLine": 136,
+          "endLine": 142,
+          "tokens": 59
+        },
+        {
+          "name": "fits_signature",
+          "kind": "fn",
+          "startLine": 143,
+          "endLine": 161,
+          "tokens": 201
+        },
+        {
+          "name": "negated",
+          "kind": "fn",
+          "startLine": 162,
+          "endLine": 250,
+          "tokens": 958
+        }
+      ]
+    },
+    "src/backend/migrations/050_drop_sulfina_sarcina_alias.sql": {
+      "description": "PostgreSQL. Applied transactionally by scripts.migrate_database.",
+      "tokens": 214,
+      "hash": "1dc9f8c6e1f99d94",
+      "size": 801,
+      "mtimeMs": 1796047500941.8608,
+      "updatedAt": "2026-11-30T14:05:01.845Z",
+      "source": "hook"
+    },
+    "aiWork/e8c-check/dry_run.py": {
+      "description": "E8c dry run, read-only: the new consolidation (graph cleanup) on the claims of the published RO L1",
+      "tokens": 1596,
+      "hash": "717396854af84dc7",
+      "size": 5591,
+      "mtimeMs": 1796047533096.101,
+      "updatedAt": "2026-11-30T14:05:33.842Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "entry",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 145,
+          "tokens": 484
+        }
+      ]
+    },
+    "aiWork/e8c-check/probe_cache.py": {
+      "description": "Read-only: the RO L1 windows the cache cannot answer with the new catalog linker (their message's",
+      "tokens": 396,
+      "hash": "b7f716d47ac4183f",
+      "size": 1385,
+      "mtimeMs": 1796047701916.2097,
+      "updatedAt": "2026-11-30T14:08:22.160Z",
+      "source": "hook"
+    },
+    "aiWork/e8c-check/edit_plan.py": {
+      "description": "One-off edit of the multilevel plan for E8c.",
+      "tokens": 3079,
+      "hash": "27f993c84997af82",
+      "size": 11161,
+      "mtimeMs": 1796047919262.1985,
+      "updatedAt": "2026-11-30T14:11:59.495Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "rep",
+          "kind": "fn",
+          "startLine": 9,
+          "endLine": 174,
+          "tokens": 3026
+        }
+      ]
+    },
+    "src/backend/migrations/050_knowledge_vectors_halfvec.sql": {
+      "description": "PostgreSQL. Applied transactionally by scripts.migrate_database.",
+      "tokens": 453,
+      "hash": "dbb026b5ce7fe32f",
+      "size": 1698,
+      "mtimeMs": 1796048169105.434,
+      "updatedAt": "2026-11-30T14:16:09.406Z",
       "source": "hook"
     }
   },

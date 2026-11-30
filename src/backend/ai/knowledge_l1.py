@@ -539,6 +539,15 @@ class CatalogEntry:
     en: str | None = None
     latin: str | None = None
     aliases: tuple[str, ...] = ()
+    # The herb's catalog category ("vitamine", "plante medicinale", ...); None for a condition.
+    category: str | None = None
+
+
+# States of a person, not products: a product alias spelled so names the state in a text ("sarcina"
+# was a regional alias of sulfina, which made sulfina the most contraindicated product, plan 3.3).
+STATE_NAMES = frozenset(
+    {"sarcina", "graviditate", "alaptare", "lactatie", "pregnancy", "breastfeeding", "lactation"}
+)
 
 
 # A one-word catalog name in capitals, or of at most 4 characters with a capital ("PE", "Hpv",
@@ -555,8 +564,10 @@ class CatalogLinker:
     """Normalized catalog names (herbs with Latin names and aliases, conditions with synonyms) to
     entity keys (`herb:<name>`, `condition:<canonical name>`). A canonical name wins over other
     entities' aliases ("musetel" is one herb's name and another's regional alias); any other shared
-    name links to none. A Latin genus links only when a single herb has it. `display` holds the name
-    the model is asked to use, per language."""
+    name links to none. A Latin genus links only when a single herb has it. A herb's other name that
+    is a condition's name or synonym, or a state (STATE_NAMES), is dropped: it names the condition or
+    the state in a text, not the product. `display` holds the name the model is asked to use, per
+    language."""
 
     terms: Mapping[str, str]
     display: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
@@ -564,6 +575,10 @@ class CatalogLinker:
     acronyms: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
     # Words in the longest term: the widest window names_in tries.
     longest: int = 1
+    # Herb key -> catalog category.
+    categories: Mapping[str, str] = field(default_factory=dict)
+    # The herbs' other names dropped as a condition's or a state's name: "herb:<name>: <alias>".
+    dropped: tuple[str, ...] = ()
 
     @classmethod
     def build(
@@ -574,14 +589,28 @@ class CatalogLinker:
         display: dict[str, dict[str, str]] = {}
         acronyms: dict[str, set[str]] = {}
         genera: dict[str, set[str]] = {}
+        categories: dict[str, str] = {}
+        dropped: list[str] = []
+        conditions = list(conditions)
+        reserved = {normalize_herb_name(name) for name in STATE_NAMES} | {
+            normalize_herb_name(name)
+            for entry in conditions
+            for name in (entry.name, entry.en, entry.latin, *entry.aliases)
+            if name
+        }
         for prefix, entries in (("herb", herbs), ("condition", conditions)):
             for entry in entries:
                 key = f"{prefix}:{entry.name}"
                 display[key] = {"ro": entry.name, "en": entry.en or entry.latin or entry.name}
+                if entry.category:
+                    categories[key] = entry.category
                 others = [name for name in (entry.en, entry.latin, *entry.aliases) if name]
                 for tier, term in [(0, entry.name), *((1, name) for name in others)]:
                     normalized = normalize_herb_name(term)
                     if not normalized:
+                        continue
+                    if prefix == "herb" and tier == 1 and normalized in reserved:
+                        dropped.append(f"{key}: {term}")
                         continue
                     owners.setdefault(normalized, (set(), set()))[tier].add(key)
                     if _acronym(term):
@@ -602,6 +631,8 @@ class CatalogLinker:
             display,
             {term: tuple(sorted(spelled)) for term, spelled in acronyms.items() if term in terms},
             max((term.count(" ") + 1 for term in terms), default=1),
+            categories,
+            tuple(sorted(set(dropped))),
         )
 
     # The name the model is asked to use for a key in this language (its catalog name otherwise).

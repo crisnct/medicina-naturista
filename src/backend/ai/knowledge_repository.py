@@ -174,7 +174,8 @@ class KnowledgeRepository:
         herbs = self._connection.execute(
             """
             SELECT h.ro, NULLIF(h.en, ''), h.latin,
-                   COALESCE(array_agg(a.name) FILTER (WHERE a.name IS NOT NULL), ARRAY[]::text[])
+                   COALESCE(array_agg(a.name) FILTER (WHERE a.name IS NOT NULL), ARRAY[]::text[]),
+                   h.category
             FROM herbs h LEFT JOIN herb_aliases a ON a.herb_id = h.id
             GROUP BY h.id
             """
@@ -190,7 +191,8 @@ class KnowledgeRepository:
             """
         ).fetchall()
         return [
-            CatalogEntry(name, en, latin, tuple(aliases)) for name, en, latin, aliases in herbs
+            CatalogEntry(name, en, latin, tuple(aliases), category)
+            for name, en, latin, aliases, category in herbs
         ], [
             CatalogEntry(name, en, latin, tuple(aliases)) for name, en, latin, aliases in conditions
         ]
@@ -403,7 +405,7 @@ class KnowledgeRepository:
             UPDATE knowledge_items n SET embedding = o.embedding
             FROM knowledge_items o
             JOIN knowledge_runs r ON r.run_id = o.run_id
-            WHERE n.run_id = %s AND n.embedding IS NULL
+            WHERE n.run_id = %s AND n.embedding IS NULL AND n.vector_item_id IS NULL
               AND r.is_active AND r.language = %s AND r.level = %s
               AND o.embedding IS NOT NULL AND vector_dims(o.embedding) = %s
               AND o.input_sha256 = n.input_sha256 AND o.kind = n.kind AND o.body = n.body
@@ -416,16 +418,22 @@ class KnowledgeRepository:
         rows = self._connection.execute(
             """
             SELECT item_id, body FROM knowledge_items
-            WHERE run_id = %s AND embedding IS NULL ORDER BY item_id LIMIT %s
+            WHERE run_id = %s AND embedding IS NULL AND vector_item_id IS NULL
+            ORDER BY item_id LIMIT %s
             """,
             (run_id, limit),
         ).fetchall()
         return [(int(item_id), body) for item_id, body in rows]
 
-    # Items of the run with a vector and all items of the run.
+    # Items of the run with a vector (their own or their claim's) and all items of the run.
     def embedding_counts(self, run_id: int) -> tuple[int, int]:
         row = self._connection.execute(
-            "SELECT count(embedding), count(*) FROM knowledge_items WHERE run_id = %s", (run_id,)
+            """
+            SELECT count(*) FILTER (WHERE embedding IS NOT NULL OR vector_item_id IS NOT NULL),
+                   count(*)
+            FROM knowledge_items WHERE run_id = %s
+            """,
+            (run_id,),
         ).fetchone()
         return (int(row[0]), int(row[1])) if row is not None else (0, 0)
 
@@ -490,9 +498,9 @@ class KnowledgeRepository:
         ]
 
     # The run's facts and graph, replacing any earlier consolidation of the run, in one transaction:
-    # each fact with the union of its claims' sources, a link to each claim, its edge, and the
-    # vector of its representative claim (same text); a carried fact keeps its old vector, with no
-    # source, link or edge. Bulk COPY: a full run has tens of thousands of facts.
+    # each fact with the union of its claims' sources, a link to each claim, its edge, and its
+    # representative claim (same text), whose vector it reads (vector_item_id, not a copy); a
+    # carried fact keeps a copy of its old vector, with no source, link or edge. Bulk COPY: a full run has tens of thousands of facts.
     def write_facts(
         self,
         run_id: int,
@@ -522,7 +530,7 @@ class KnowledgeRepository:
             fact_ids, carried_ids = ids[: len(facts)], ids[len(facts) :]
             with cursor.copy(
                 "COPY knowledge_items (item_id, run_id, kind, subject_key, body, attributes, "
-                "input_sha256, source_count, ancestor_count) FROM STDIN"
+                "input_sha256, source_count, ancestor_count, vector_item_id) FROM STDIN"
             ) as copy:
                 for item_id, fact in zip(fact_ids, facts, strict=True):
                     copy.write_row(
@@ -536,6 +544,7 @@ class KnowledgeRepository:
                             fact.input_sha256,
                             len(fact.sources),
                             0,
+                            fact.claims[0],
                         )
                     )
                 for item_id, old in zip(carried_ids, carried, strict=True):
@@ -550,6 +559,7 @@ class KnowledgeRepository:
                             old.input_sha256,
                             0,
                             0,
+                            None,
                         )
                     )
             with cursor.copy(
@@ -594,19 +604,21 @@ class KnowledgeRepository:
                                 edge.weight,
                             )
                         )
+            if not carried:
+                return
             cursor.execute(
                 "CREATE TEMP TABLE knowledge_fact_vectors (item_id BIGINT, from_item_id BIGINT) "
                 "ON COMMIT DROP"
             )
             with cursor.copy("COPY knowledge_fact_vectors FROM STDIN") as copy:
-                for item_id, fact in zip(fact_ids, facts, strict=True):
-                    copy.write_row((item_id, fact.claims[0]))
                 for item_id, old in zip(carried_ids, carried, strict=True):
                     copy.write_row((item_id, old.item_id))
             cursor.execute(
                 """
-                UPDATE knowledge_items i SET embedding = s.embedding
-                FROM knowledge_fact_vectors v JOIN knowledge_items s ON s.item_id = v.from_item_id
+                UPDATE knowledge_items i SET embedding = COALESCE(s.embedding, c.embedding)
+                FROM knowledge_fact_vectors v
+                JOIN knowledge_items s ON s.item_id = v.from_item_id
+                LEFT JOIN knowledge_items c ON c.item_id = s.vector_item_id
                 WHERE i.item_id = v.item_id
                 """
             )
@@ -632,13 +644,14 @@ class KnowledgeRepository:
             for item_id, body, subject_key, attributes, shas in rows
         ]
 
-    # The embeddings of the given facts (those of the free dossiers, grouped by them), by item id;
-    # a fact without one is left out.
+    # The embeddings of the given facts (those of the free dossiers, grouped by them), their own or
+    # their representative claim's, by item id; a fact without one is left out.
     def fact_vectors(self, item_ids: Sequence[int]) -> dict[int, np.ndarray]:
         rows = self._connection.execute(
             """
-            SELECT item_id, embedding::real[] FROM knowledge_items
-            WHERE item_id = ANY(%s) AND embedding IS NOT NULL
+            SELECT i.item_id, COALESCE(i.embedding, c.embedding)::real[]
+            FROM knowledge_items i LEFT JOIN knowledge_items c ON c.item_id = i.vector_item_id
+            WHERE i.item_id = ANY(%s) AND COALESCE(i.embedding, c.embedding) IS NOT NULL
             """,
             (list(item_ids),),
         ).fetchall()
@@ -760,7 +773,8 @@ class KnowledgeRepository:
                 """
                 SELECT r.units_done = r.units_total,
                        NOT EXISTS (SELECT 1 FROM knowledge_items i
-                                   WHERE i.run_id = r.run_id AND i.embedding IS NULL)
+                                   WHERE i.run_id = r.run_id AND i.embedding IS NULL
+                                     AND i.vector_item_id IS NULL)
                 FROM knowledge_runs r
                 WHERE r.run_id = %s AND r.status = 'ready' AND NOT r.counters ? 'sample'
                 FOR UPDATE
@@ -782,4 +796,35 @@ class KnowledgeRepository:
                 WHERE run_id = %s
                 """,
                 (run_id,),
+            )
+            self._delete_superseded(language)
+
+    # Only the active run of a language and level is read; the inactive runs it superseded (ready,
+    # or paused or failed and older than it) only take space. Their items, sources, links and graph
+    # edges go with them (ON DELETE CASCADE). A run whose items a run of another level still builds
+    # on stays, so a published level 2 keeps its level-1 sources; the higher levels go first, so a
+    # lower run held only by them goes in the same pass. A level without an active run is left alone.
+    def _delete_superseded(self, language: str) -> None:
+        levels = self._connection.execute(
+            "SELECT DISTINCT level FROM knowledge_runs WHERE language = %s ORDER BY level DESC",
+            (language,),
+        ).fetchall()
+        for (level,) in levels:
+            self._connection.execute(
+                """
+                DELETE FROM knowledge_runs r
+                USING knowledge_runs a
+                WHERE a.language = %s AND a.level = %s AND a.is_active
+                  AND r.language = a.language AND r.level = a.level AND NOT r.is_active
+                  AND (r.status = 'ready'
+                       OR (r.status IN ('paused', 'failed') AND r.created_utc < a.created_utc))
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM knowledge_items i
+                      JOIN knowledge_item_ancestors x ON x.ancestor_item_id = i.item_id
+                      JOIN knowledge_items d ON d.item_id = x.item_id
+                      WHERE i.run_id = r.run_id AND d.run_id <> r.run_id
+                  )
+                """,
+                (language, level),
             )

@@ -386,11 +386,12 @@ _NO_SEMANTIC_VALUE = _INFINITE_RANK
 # (the highest cosine over the questions whose source it is). The question vectors were made
 # by the index model (scripts/build_knowledge.py), so they share the space of the fragments';
 # the questions are embedded as passages, the message as a query, as for the fragments.
+# The knowledge vectors are halfvec (migration 051): the message's vector is cast to match.
 # Q is then ranked like V: bands 0.02 wide, ranked densely over the pool, infinity below
 # SEARCH_MIN_SEMANTIC_SIMILARITY and for a fragment without questions (NULLS LAST keeps those
 # out of the better ranks).
 _QUESTIONS_CTE = """questions AS MATERIALIZED (
-    SELECT s.text_sha256, max(-(i.embedding <#> %(vector)s)) AS question_cosine
+    SELECT s.text_sha256, max(-(i.embedding <#> %(vector)s::halfvec)) AS question_cosine
     FROM knowledge_items i
     JOIN knowledge_item_sources s ON s.item_id = i.item_id
     WHERE i.run_id = %(question_run)s AND i.kind = 'question' AND i.embedding IS NOT NULL

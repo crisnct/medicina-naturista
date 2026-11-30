@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-11-30T13:28:58.876Z
-> Files: 633 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-11-30T14:16:09.407Z
+> Files: 655 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -282,6 +282,13 @@
 - `remove_dead.py` — drop_function (~284 tok)
 - `render_condition.py` — Read-only: the L2 dossier of one condition as the new code builds it, without the model's intro. (~603 tok)
 
+## aiWork/e8c-check/
+
+- `dry_run.py` — E8c dry run, read-only: the new consolidation (graph cleanup) on the claims of the published RO L1 (~1596 tok)
+- `edit_consolidation.py` — One-off edit of knowledge_consolidation.py for E8c (graph cleanup). (~2478 tok)
+- `edit_plan.py` — One-off edit of the multilevel plan for E8c. (~3079 tok)
+- `probe_cache.py` — Read-only: the RO L1 windows the cache cannot answer with the new catalog linker (their message's (~396 tok)
+
 ## aiWork/emb4b/
 
 - `bench_tokens.py` — Throughput of the vllm-embed-4b server on a fixed slice of the RO windows. (~590 tok)
@@ -323,8 +330,23 @@
 
 ## aiWork/methods-probe/
 
+- `check_plan.py` — Check the consolidated plan: removed lines vs the backup, and dangling section references. (~432 tok)
+- `drop_a7.py` — ren (~296 tok)
+- `move_l2.py` — Move the current L2 dossier specification out of the stage reports (14.16.x) into 3.7. (~533 tok)
+- `multi_replace.py` — Apply exact replacements from a UTF-8 spec file. (~190 tok)
 - `replace_region.py` — Replace a region of a UTF-8 file: from START (inclusive) to END (inclusive) with NEW. (~254 tok)
+- `simplify.py` — Reassemble the multilevel plan into a flat layout and remap section references. (~2342 tok)
 - `spec1.txt` (~3418 tok)
+- `spec10.txt` (~864 tok)
+- `spec2.txt` (~1039 tok)
+- `spec3.txt` (~2611 tok)
+- `spec4.txt` (~2242 tok)
+- `spec5.txt` (~3385 tok)
+- `spec6.txt` (~3880 tok)
+- `spec7.txt` (~1258 tok)
+- `spec8.txt` (~137 tok)
+- `spec9.txt` (~1674 tok)
+- `swap55.py` (~101 tok)
 
 ## aiWork/ocr-bench/
 
@@ -562,7 +584,7 @@
 - `herb_safety.py` — Read published model-knowledge messages; consultation never invokes a model. (~2292 tok)
 - `herbs.py` — PostgreSQL plants/products and the strict parser for offline botanical sources. (~3667 tok)
 - `index_state.py` — One PostgreSQL advisory lock and compatibility contract for the index. (~1796 tok)
-- `knowledge_consolidation.py` — Level 1 consolidation (plan 2026-11-27, phase 3 and 3.5b): the run's claims become facts and the (~4488 tok)
+- `knowledge_consolidation.py` — Level 1 consolidation (plan 2026-11-27, phase 3 and 3.5b): the run's claims become facts and the (~6676 tok)
 - `knowledge_dossier_body.py` — The JSON body of a level 2 dossier (knowledge_items.body) and its text for reading and embedding. (~3186 tok)
 - `knowledge_dossier_condition.py` — The computed dossier of a condition (level 2, plan section 26): every section from the data. (~3660 tok)
 - `knowledge_dossier_free.py` — The free dossiers of level 2 (plan section 26.8): the L1 facts that name no catalog entity. (~2369 tok)
@@ -570,7 +592,7 @@
 - `knowledge_dossier_product.py` — The computed dossier of a product (level 2, plan section 26): every section from the data. (~2720 tok)
 - `knowledge_l1.py` — Level 1 of the multilevel knowledge: prompt, output schema, windows, quote location, linking. (~8314 tok)
 - `knowledge_l2.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~5385 tok)
-- `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~9670 tok)
+- `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~10162 tok)
 - `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~6799 tok)
 - `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~2284 tok)
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2373 tok)
@@ -672,6 +694,9 @@
 - `046_report_feedback.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~1329 tok)
 - `047_knowledge_levels.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~3138 tok)
 - `048_knowledge_consolidation.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~730 tok)
+- `049_kg_edges_fact_index.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~178 tok)
+- `050_drop_sulfina_sarcina_alias.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~214 tok)
+- `050_knowledge_vectors_halfvec.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~453 tok)
 
 ## src/backend/persistence/
 

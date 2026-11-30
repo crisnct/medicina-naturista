@@ -755,7 +755,9 @@ def consolidate_run(
     counts = term_counts(claims)
     names = sorted(counts)
     canonical = merge_terms(names, counts, embed_terms(names, snapshot, stop))
-    facts = consolidate(claims, canonical, lambda key: linker.display_name(key, language))
+    facts = consolidate(
+        claims, canonical, lambda key: linker.display_name(key, language), linker.categories
+    )
     carried = []
     active = repository.active_run(language, LEVEL) if carry else None
     if active is not None and active.run_id != run_id:
@@ -779,6 +781,16 @@ def consolidate_run(
             for fact in facts
             if fact.edge is not None and "term:" in (fact.edge.src_key[:5], fact.edge.dst_key[:5])
         ),
+        # The graph cleanup (plan 3.3): the facts that make no edge, by reason, the denied claims
+        # and the products' other names dropped as a condition's or a state's name.
+        **{
+            f"edges_rejected_{reason}": sum(
+                1 for fact in facts if fact.attributes.get("edge_rejected") == reason
+            )
+            for reason in ("signature", "negation", "empty_term")
+        },
+        claims_negated=sum(int(fact.attributes.get("negated_count", 0)) for fact in facts),
+        catalog_aliases_dropped=list(linker.dropped),
         consolidation_seconds=round(
             float(counters.get("consolidation_seconds", 0)) + time.monotonic() - started, 1
         ),
