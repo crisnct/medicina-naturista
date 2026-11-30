@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-11-29T17:50:49.027Z
-> Files: 602 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-11-30T13:28:58.876Z
+> Files: 633 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -85,7 +85,7 @@
 - `2026-11-24-ollama-gpu-si-model-embeddings-chat.md` — Descărcarea modelelor Ollama înainte de vLLM și încărcarea modelului de embeddings la întrebări (~2114 tok)
 - `2026-11-24-qwen3-embedding-4b.md` — Trecerea la Qwen3-Embedding-4B (~3925 tok)
 - `2026-11-25-ultimul-model-raport-in-panou.md` — Plan: ultimul model AI folosit la un raport, afisat in panoul de generare (~1595 tok)
-- `2026-11-27-invatare-multinivel-din-embeddinguri.md` — Plan: învățare multinivel (L0–L4) din fragmente și embeddinguri (~43331 tok)
+- `2026-11-27-invatare-multinivel-din-embeddinguri.md` — Plan: învățare multinivel (L0–L4) din fragmente și embeddinguri (~55334 tok)
 - `2026-11-27-verificare-reocr-viziune-extract-pdf.md` — Plan: PaddleOCR pentru paginile scanate în `extract_pdf_markdown.py` (~3460 tok)
 - `2026-11-29-merging-qwen35-4b-romana.md` — Plan: un qwen3.5:4b mai bun în română prin model merging (cu Qwen3.5-4B-EU) (~4880 tok)
 - `2026-11-29-test-calitate-raport-ro-vs-en-qwen35-4b.md` — Test: calitatea raportului qwen3.5:4b (vLLM) pe fragmente RO vs EN (~3097 tok)
@@ -262,6 +262,26 @@
 
 - `edit_generation_ui.py` — edit (~775 tok)
 
+## aiWork/e8-check/
+
+- `condition_plans.py.txt` — The products of the chat's top for the condition with their keys (herb:<Romanian name>): the top (~1819 tok)
+- `edit_docs.py` — edit (~1217 tok)
+- `edit_docs2.py` (~940 tok)
+- `edit_inputs.py` — PlanSources: rep (~2075 tok)
+- `edit_inputs2.py` — rep, dossier_fragments (~522 tok)
+- `edit_intro.py` — edit, build_request, build_request, listed (~901 tok)
+- `edit_l2_intro.py` (~405 tok)
+- `edit_mention.py` — rep, names_any (~666 tok)
+- `edit_texts.py` (~1475 tok)
+- `edit_texts2.py` (~906 tok)
+- `herb_plans.py.txt` — The positive recommendations the positive ranking kept (the evidence the chat's "View source (~778 tok)
+- `herb_plans2.py.txt` — The sentences of the index that name each product key, for the products the library says nothing (~1543 tok)
+- `intro_live.py` — Live check of the condition intro: plans, one model request per named condition, the full body. (~660 tok)
+- `plan_26_6.md` — ## 26.6 Dosarul afecțiunii, calculat din date (decis și implementat 2026-11-30) (~1244 tok)
+- `plan_26_7.md` — ## 26.7 Introducerea afecțiunii și dosarul produsului, fără model (decis și implementat 2026-11-30) (~922 tok)
+- `remove_dead.py` — drop_function (~284 tok)
+- `render_condition.py` — Read-only: the L2 dossier of one condition as the new code builds it, without the model's intro. (~603 tok)
+
 ## aiWork/emb4b/
 
 - `bench_tokens.py` — Throughput of the vllm-embed-4b server on a fixed slice of the RO windows. (~590 tok)
@@ -283,6 +303,15 @@
 
 - `l1_pilot.py` — E0 pilot (plan 2026-11-27, phase 0): L1 extraction on ~200 RO fragments with three local models. (~8661 tok)
 
+## aiWork/knowledge-l2-free/
+
+- `pilot.py` — E8b pilot: the grouping of the free L1 facts (plan 26.8), measured on the published RO level 1. (~1308 tok)
+
+## aiWork/knowledge-l2-sample/
+
+- `condition_dossier.py` — Builds the level-2 dossier of one condition (no writes to the knowledge runs) as JSON and text. (~1346 tok)
+- `free_dossier.py` — Builds free level-2 dossiers (no writes to the knowledge runs) as JSON and text. (~953 tok)
+
 ## aiWork/lang-quality/
 
 - `build_cases.py` — Paired RO/EN evidence sets: the RO search's best fragments whose EN translation is one aligned chunk (~1773 tok)
@@ -291,6 +320,11 @@
 - `metrics.py` — Language-quality and synthesis metrics of the RO/EN reports, paired per case (EN - RO). (~4594 tok)
 - `run_reports.py` — Generate the app's report for every case in RO and in EN with vllm-qwen3.5:4b. (~1101 tok)
 - `translate_reports.py` — Translate EN reports into Romanian with the local TranslateGemma server (vllm-translate). (~994 tok)
+
+## aiWork/methods-probe/
+
+- `replace_region.py` — Replace a region of a UTF-8 file: from START (inclusive) to END (inclusive) with NEW. (~254 tok)
+- `spec1.txt` (~3418 tok)
 
 ## aiWork/ocr-bench/
 
@@ -512,9 +546,9 @@
 - `herb_caution_projection.py` — Project warnings locally from existing rules and validated model responses; never infer. (~2968 tok)
 - `herb_caution_repository.py` — Persist local warning projections and publish compatible positive/caution generations atomically. (~4798 tok)
 - `herb_condition_scores.py` — Precompute L1, L2 and L3 per product and condition for the active positive generation. (~1572 tok)
-- `herb_conditions.py` — Read a product's positive conditions from the same published generation as its ranking. (~1771 tok)
+- `herb_conditions.py` — Read a product's positive conditions from the same published generation as its ranking. (~1926 tok)
 - `herb_display.py` — Restore unambiguous product spellings using the operation's bundled dictionary. (~528 tok)
-- `herb_evidence.py` — Read complete source fragments from one published positive-association generation. (~2546 tok)
+- `herb_evidence.py` — Read complete source fragments from one published positive-association generation. (~2852 tok)
 - `herb_images.py` — Resolve catalog product images locally without exposing the source directory. (~710 tok)
 - `herb_positive_repository.py` — Short snapshot/cache transactions and atomic publication of source-polarity generations. (~6518 tok)
 - `herb_product_safety_dedup.py` — Merge bilingual stage answers into one list per product, once, without duplicates. (~1417 tok)
@@ -525,12 +559,18 @@
 - `herb_safety_extraction.py` — Inventory product safety independently of disease scope, preserving original source offsets. (~3634 tok)
 - `herb_safety_repository.py` — Persist safety generations and validated caches without performing any model or network I/O. (~5302 tok)
 - `herb_safety_validation.py` — Prompt paths and the warnings schema still shared with the association classification. (~871 tok)
-- `herb_safety.py` — Read published model-knowledge messages; consultation never invokes a model. (~1386 tok)
+- `herb_safety.py` — Read published model-knowledge messages; consultation never invokes a model. (~2292 tok)
 - `herbs.py` — PostgreSQL plants/products and the strict parser for offline botanical sources. (~3667 tok)
 - `index_state.py` — One PostgreSQL advisory lock and compatibility contract for the index. (~1796 tok)
 - `knowledge_consolidation.py` — Level 1 consolidation (plan 2026-11-27, phase 3 and 3.5b): the run's claims become facts and the (~4488 tok)
-- `knowledge_l1.py` — Level 1 of the multilevel knowledge: prompt, output schema, windows, quote location, linking. (~8246 tok)
-- `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~7964 tok)
+- `knowledge_dossier_body.py` — The JSON body of a level 2 dossier (knowledge_items.body) and its text for reading and embedding. (~3186 tok)
+- `knowledge_dossier_condition.py` — The computed dossier of a condition (level 2, plan section 26): every section from the data. (~3660 tok)
+- `knowledge_dossier_free.py` — The free dossiers of level 2 (plan section 26.8): the L1 facts that name no catalog entity. (~2369 tok)
+- `knowledge_dossier_inputs.py` — Inputs of the level 2 dossiers (plan section 26), read once per build in one index snapshot. (~8906 tok)
+- `knowledge_dossier_product.py` — The computed dossier of a product (level 2, plan section 26): every section from the data. (~2720 tok)
+- `knowledge_l1.py` — Level 1 of the multilevel knowledge: prompt, output schema, windows, quote location, linking. (~8314 tok)
+- `knowledge_l2.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~5385 tok)
+- `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~9670 tok)
 - `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~6799 tok)
 - `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~2284 tok)
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2373 tok)
@@ -540,7 +580,7 @@
 - `providers.py` — Per-provider transport settings for report generation. (~2646 tok)
 - `report_validation.py` — Validate the report contract against the exact evidence snapshot. (~2070 tok)
 - `retrieval.py` — Local-only retrieval over the existing hybrid index. (~3036 tok)
-- `search.py` — Offline search over the Postgres-backed medical index. Every fragment gets (~9686 tok)
+- `search.py` — Offline search over the Postgres-backed medical index. Every fragment gets (~9760 tok)
 - `vllm_embed_server.py` — Life cycle of the `vllm-embed` Compose service for an index build. (~1684 tok)
 
 ## src/backend/ai/prompts/
@@ -554,6 +594,7 @@
 - `herb_safety_system.md` — Atentionari si interactiuni sustinute de sursa (~1506 tok)
 - `herb_safety_transport.md` — Raspuns exclusiv pentru atentionari (~170 tok)
 - `knowledge_l1_system.md` (~816 tok)
+- `knowledge_l2_system.md` (~460 tok)
 - `message_classification_system.md` — Rol (~3940 tok)
 
 ## src/backend/ai/prompts/en/
@@ -567,6 +608,7 @@
 - `herb_safety_system.md` — Source-supported warnings and interactions (~923 tok)
 - `herb_safety_transport.md` — Warnings-only output (~149 tok)
 - `knowledge_l1_system.md` (~812 tok)
+- `knowledge_l2_system.md` (~442 tok)
 - `message_classification_system.md` — Deterministic message intent classification (~1045 tok)
 
 ## src/backend/ai/resources/
@@ -739,6 +781,7 @@
 - `herb_product_safety_extension.py` — Bilingual product safety in batches: ministral and deepseek, one merge, a run per language. (~8449 tok)
 - `herb_product_safety_index.py` — One local-model request per uncached catalog product; no corpus or association inference. (~3632 tok)
 - `herb_safety_index.py` — Shared progress helpers and the public safety command, which uses product knowledge. (~647 tok)
+- `knowledge_level_two.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~7728 tok)
 - `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~705 tok)
 - `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~17796 tok)
 - `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4244 tok)

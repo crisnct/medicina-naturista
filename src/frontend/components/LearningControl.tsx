@@ -34,6 +34,8 @@ const PHASE_LABELS = {
   extracting: "interface.learning_phase_extracting",
   embedding: "interface.learning_phase_embedding",
   consolidating: "interface.learning_phase_consolidating",
+  preparing: "interface.learning_phase_preparing",
+  writing: "interface.learning_phase_writing",
 } as const;
 // A level whose build process exists: it can be stopped, not started.
 const WORKING = new Set(["running", "stopping", "paused_for_report"]);
@@ -101,7 +103,7 @@ function stateError(error: unknown): string {
   return error instanceof ApiError && error.code ? error.message : tr("interface.learning_state_failed");
 }
 
-function LanguageLine({ item }: { item: LearningLanguageState }) {
+function LanguageLine({ item, level }: { item: LearningLanguageState; level: number }) {
   const language = item.language.toUpperCase();
   const parts = [
     item.published
@@ -111,8 +113,9 @@ function LanguageLine({ item }: { item: LearningLanguageState }) {
   if (item.published && item.durationSeconds !== null) {
     parts.push(tr("interface.learning_language_duration", { duration: formatDuration(item.durationSeconds) }));
   }
-  if (item.runStatus && UNFINISHED_RUNS.has(item.runStatus) && item.unitsTotal !== null && item.unitsDone !== null) {
-    parts.push(tr("interface.learning_units", { done: number(item.unitsDone), total: number(item.unitsTotal) }));
+  // A level-2 run counts its units only after reading its plans (0 of 0 until then).
+  if (item.runStatus && UNFINISHED_RUNS.has(item.runStatus) && item.unitsTotal && item.unitsDone !== null) {
+    parts.push(tr(level === 2 ? "interface.learning_units_dossiers" : "interface.learning_units", { done: number(item.unitsDone), total: number(item.unitsTotal) }));
   }
   if (item.outdated.length > 0) parts.push(outdatedText(item.outdated));
   return <li>{parts.join(" · ")}</li>;
@@ -158,8 +161,8 @@ function LevelRow({ level, state, busy, onStart, onStop }: {
     );
   }
   return (
-    <tr className={level.implemented ? undefined : "learning-row-disabled"}>
-      <th scope="row">
+    <tr className={`learning-level-${level.level}${level.implemented ? "" : " learning-row-disabled"}`}>
+      <th scope="row" className="learning-level-cell">
         <span className="learning-level">L{level.level}</span>
         <span className="learning-level-name">{tr(LEVEL_NAMES[level.level as keyof typeof LEVEL_NAMES])}</span>
       </th>
@@ -170,14 +173,14 @@ function LevelRow({ level, state, busy, onStart, onStop }: {
         )}
         {level.implemented && (
           <ul className="learning-languages">
-            {level.languages.map((item) => <LanguageLine key={item.language} item={item} />)}
+            {level.languages.map((item) => <LanguageLine key={item.language} item={item} level={level.level} />)}
           </ul>
         )}
       </td>
       <td>
         {progress !== null && level.unitsDone !== null && level.unitsTotal !== null ? (
           <>
-            <span>{tr(level.phase === "embedding" ? "interface.learning_units_embedding" : "interface.learning_units",
+            <span>{tr(level.phase === "embedding" ? "interface.learning_units_embedding" : level.level === 2 ? "interface.learning_units_dossiers" : "interface.learning_units",
               { done: number(level.unitsDone), total: number(level.unitsTotal) })}</span>
             <span className="learning-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
               <span style={{ width: `${progress}%` }} />

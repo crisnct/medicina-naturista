@@ -112,8 +112,15 @@ def active_product_safety_run(
     return row[0], "ready"
 
 
-def safety_metadata(connection: Connection, herb_id: int, settings: Settings) -> HerbLookupResult:
-    run_id, status = active_product_safety_run(connection, settings)
+# `active` is the active_product_safety_run() result when the caller already read it in the same
+# transaction (the level 2 dossiers read it once for every product instead of once per product).
+def safety_metadata(
+    connection: Connection,
+    herb_id: int,
+    settings: Settings,
+    active: tuple[str | None, HerbCautionStatus] | None = None,
+) -> HerbLookupResult:
+    run_id, status = active or active_product_safety_run(connection, settings)
     result: HerbLookupResult = {
         "status": "found",
         "safetyRunId": run_id,

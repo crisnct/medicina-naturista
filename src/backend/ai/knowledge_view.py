@@ -21,6 +21,7 @@ from backend.ai.herb_index_catalog import normalize_herb_name
 from backend.ai.herb_repository import catalog_snapshot
 from backend.ai.herbs import Herb
 from backend.ai.index_state import IndexUnavailable, index_reader
+from backend.ai.knowledge_dossier_body import render_text
 from backend.ai.knowledge_l1 import strip_diacritics
 from backend.config import knowledge_languages, settings
 from backend.core.contracts import (
@@ -248,7 +249,8 @@ def _item(row: tuple[Any, ...]) -> KnowledgeItem:
     return {
         "itemId": int(item_id),
         "kind": kind,
-        "body": body,
+        # A dossier's body is JSON (knowledge_dossier_body); the chat shows its text.
+        "body": render_text(body) if kind == "dossier" else body,
         "subjectKey": subject_key,
         "subject": field("subject"),
         "relation": field("relation"),
@@ -482,13 +484,14 @@ def _published_item(connection: Connection, item_id: int) -> tuple[int, str, dic
 
 
 # The quotes to mark in a source fragment: a claim's own quote; for a fact, the quotes of its claims
-# that stand in this fragment (attributes.quotes, by fragment hash).
+# that stand in this fragment, for a dossier the quotes its summary cites (attributes.quotes, by
+# fragment hash).
 def _quote_spans(
     kind: str, attributes: dict[str, Any], text_sha256: str, text: str
 ) -> list[HerbHighlight]:
     if kind == "claim":
         spans = [[attributes.get("quote_start"), attributes.get("quote_end")]]
-    elif kind == "fact" and isinstance(attributes.get("quotes"), dict):
+    elif kind in ("fact", "dossier") and isinstance(attributes.get("quotes"), dict):
         spans = attributes["quotes"].get(text_sha256) or []
     else:
         return []

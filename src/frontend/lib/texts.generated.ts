@@ -697,6 +697,12 @@ export const TEXT_PARAMETERS = {
   "interface.learning_phase_extracting": [],
   "interface.learning_phase_embedding": [],
   "interface.learning_phase_consolidating": [],
+  "interface.learning_units_dossiers": [
+    "done",
+    "total"
+  ],
+  "interface.learning_phase_preparing": [],
+  "interface.learning_phase_writing": [],
   "interface.learning_index_changes_title": [],
   "interface.learning_index_changes": [
     "language",

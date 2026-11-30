@@ -524,6 +524,9 @@ learning_units_embedding = "{done} / {total} vectors"
 learning_phase_extracting = "extraction"
 learning_phase_embedding = "computing the vectors"
 learning_phase_consolidating = "consolidation: facts, conflicts and graph"
+learning_units_dossiers = "{done} / {total} dossiers"
+learning_phase_preparing = "preparing the dossiers"
+learning_phase_writing = "writing the dossiers"
 learning_index_changes_title = "Index changes since the published L1"
 # Parameters: language, new, removed
 learning_index_changes = "{language}: {new} new fragments, {removed} removed"
@@ -556,6 +559,75 @@ learning_state_failed = "The learning state cannot be read right now."
 knowledge_level_not_built = "Level L{level} has not been built yet."
 # Parameters: level
 knowledge_language_disabled = "Level L{level} is built only in Romanian for now; switch the app to Romanian to see it."
+# Parameters: name
+knowledge_dossier_condition = "Dossier of the condition {name}"
+# Parameters: name
+knowledge_dossier_herb = "Dossier of the product {name}"
+knowledge_dossier_section_intro = "In short"
+knowledge_dossier_about = "About the condition"
+knowledge_dossier_about_property = "Characteristics"
+knowledge_dossier_about_cause = "Causes"
+knowledge_dossier_about_effect = "What it causes (symptoms, complications)"
+knowledge_dossier_about_duration = "Duration"
+knowledge_dossier_about_course = "Course and treatment"
+knowledge_dossier_about_other = "Other"
+# Parameters: count
+knowledge_dossier_remedies_top = "Remedies: products with positive recommendations ({count}, in the order of the top)"
+# Parameters: conditions, name, position, text, title
+knowledge_dossier_remedy_top = "{position}. {name} · fragments dedicated to the condition: {title} · fragments mentioning it: {text} · useful in conditions: {conditions}"
+# Parameters: text
+knowledge_dossier_recommendation = "From the source: \"{text}\""
+# Parameters: count
+knowledge_dossier_remedies_facts = "Remedies: other products, from the L1 facts only ({count})"
+# Parameters: count
+knowledge_dossier_remedies_other = "Other remedies and practices ({count})"
+knowledge_dossier_avoid = "What to avoid"
+# Parameters: count, name
+knowledge_dossier_prohibited = "Prohibited in the sources: {name} (fragments: {count})"
+knowledge_dossier_prohibited_recommended = " · also has positive recommendations"
+knowledge_dossier_avoid_none = "The sources say nothing."
+knowledge_dossier_disagreements = "Where the sources disagree"
+# Parameters: against, support, text
+knowledge_dossier_conflict = "{text} (claims for: {support}, against: {against})"
+# Parameters: name
+knowledge_dossier_recommended_and_prohibited = "{name}: recommended and prohibited in the sources"
+# Parameters: count
+knowledge_dossier_documents = "documents: {count}"
+# Parameters: paths
+knowledge_dossier_fragment_places = "fragments: {paths}"
+knowledge_dossier_qualifier_part = "part"
+knowledge_dossier_qualifier_form = "form"
+knowledge_dossier_qualifier_dose = "dose"
+knowledge_dossier_qualifier_duration = "duration"
+knowledge_dossier_qualifier_population = "for"
+# Parameters: documents, facts, fragments, title
+knowledge_dossier_condition_counts = "Fragments: {fragments} from {documents} documents (condition in the title: {title}) · L1 facts: {facts}"
+# Parameters: count
+knowledge_dossier_product_uses = "What it is good for: conditions with positive recommendations ({count})"
+# Parameters: count
+knowledge_dossier_product_other_uses = "Other uses, from the L1 facts ({count})"
+knowledge_dossier_product_usage = "How it is used"
+knowledge_dossier_product_unspecified = "no part or form given"
+knowledge_dossier_product_safety = "Safety, from the sources"
+# Parameters: name
+knowledge_dossier_product_prohibited = "Prohibited in the sources in: {name}"
+knowledge_dossier_product_mentions = "What the library says"
+# Parameters: caution, facts, positive
+knowledge_dossier_product_counts = "Fragments with recommendations: {positive} · with prohibitions: {caution} · L1 facts: {facts}"
+# Parameters: count, names
+knowledge_dossier_properties = "Properties and constituents ({count}): {names}"
+# Parameters: name
+knowledge_dossier_shared_name = "The L1 facts are about \"{name}\", without species: every product with this name shares them."
+knowledge_dossier_nothing = "The library says nothing about this product."
+# Parameters: name
+knowledge_dossier_free = "Free dossier: {name}"
+knowledge_dossier_section_summary = "In short"
+knowledge_dossier_free_contraindicated = "Contraindications"
+knowledge_dossier_free_side_effect = "Side effects"
+knowledge_dossier_free_caution = "Cautions"
+knowledge_dossier_free_interacts = "Interactions"
+# Parameters: documents, facts, fragments
+knowledge_dossier_free_counts = "L1 facts: {facts} · documents: {documents} · fragments: {fragments}"
 search_not_allowed = "This message does not start an excerpt search."
 condition_singular = "condition"
 condition_plural = "conditions"

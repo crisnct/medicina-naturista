@@ -128,8 +128,9 @@ def _ranking_rows(
     return _ranked(rows)
 
 
-# Orders eligible products by the operator's formula, then by L3 and ID so ties stay stable.
-def _condition_rows(
+# Orders eligible products by the operator's formula, then by L3 and ID so ties stay stable: the
+# chat's "Top produse pentru <afectiune>"; the level 2 dossier of a condition lists the same.
+def condition_top_rows(
     connection: psycopg.Connection,
     run_id: str,
     count: int,
@@ -224,7 +225,7 @@ def list_top_herbs_for_condition(
             "status": "found",
             "condition": {"id": condition_id, "name": name},
             "positiveRunId": run_id,
-            "herbs": _condition_rows(
+            "herbs": condition_top_rows(
                 connection,
                 run_id,
                 count,

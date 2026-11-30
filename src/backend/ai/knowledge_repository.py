@@ -611,6 +611,140 @@ class KnowledgeRepository:
                 """
             )
 
+    # The normal facts of a level-1 run for the dossiers: id, text, subject key, attributes (without
+    # the quotes) and the fragments of their sources.
+    def dossier_facts(
+        self, run_id: int
+    ) -> list[tuple[int, str, str | None, dict[str, Any], list[str]]]:
+        rows = self._connection.execute(
+            """
+            SELECT i.item_id, i.body, i.subject_key, i.attributes - 'quotes',
+                   array_remove(array_agg(DISTINCT s.text_sha256), NULL)
+            FROM knowledge_items i LEFT JOIN knowledge_item_sources s USING (item_id)
+            WHERE i.run_id = %s AND i.kind = 'fact'
+              AND COALESCE(i.attributes->>'relevance', 'normal') = 'normal'
+            GROUP BY i.item_id ORDER BY i.item_id
+            """,
+            (run_id,),
+        ).fetchall()
+        return [
+            (int(item_id), str(body), subject_key, dict(attributes), list(shas))
+            for item_id, body, subject_key, attributes, shas in rows
+        ]
+
+    # The embeddings of the given facts (those of the free dossiers, grouped by them), by item id;
+    # a fact without one is left out.
+    def fact_vectors(self, item_ids: Sequence[int]) -> dict[int, np.ndarray]:
+        rows = self._connection.execute(
+            """
+            SELECT item_id, embedding::real[] FROM knowledge_items
+            WHERE item_id = ANY(%s) AND embedding IS NOT NULL
+            """,
+            (list(item_ids),),
+        ).fetchall()
+        return {int(item_id): np.asarray(vector, dtype=np.float32) for item_id, vector in rows}
+
+    # The units (subjects) a level-2 run already wrote a dossier for.
+    def dossier_units(self, run_id: int) -> set[str]:
+        rows = self._connection.execute(
+            """
+            SELECT attributes->>'unit' FROM knowledge_items
+            WHERE run_id = %s AND kind = 'dossier'
+            """,
+            (run_id,),
+        ).fetchall()
+        return {str(unit) for (unit,) in rows if unit}
+
+    # One dossier in one transaction (a crash never leaves half of one): the item; its sources, the
+    # union of its facts' sources and of the fragments it used directly (every occurrence); its
+    # parents, each fact and each fragment; its ancestors, the facts (level 1, whose own ancestors
+    # are none); the counts; and the run's progress.
+    def write_dossier(
+        self,
+        run_id: int,
+        language: str,
+        item: NewItem,
+        fact_ids: Sequence[int],
+        fragments: Sequence[Fragment],
+        units_done: int,
+        counters: dict[str, Any],
+    ) -> int:
+        connection = self._connection
+        with connection.transaction(), connection.cursor() as cursor:
+            row = cursor.execute(
+                """
+                INSERT INTO knowledge_items (run_id, kind, subject_key, body, attributes,
+                                             input_sha256, source_count, ancestor_count)
+                VALUES (%s, %s, %s, %s, %s, %s, 0, 0) RETURNING item_id
+                """,
+                (
+                    run_id,
+                    item.kind,
+                    item.subject_key,
+                    item.body,
+                    Jsonb(item.attributes),
+                    item.input_sha256,
+                ),
+            ).fetchone()
+            assert row is not None
+            item_id = int(row[0])
+            facts = list(dict.fromkeys(fact_ids))
+            cursor.execute(
+                """
+                INSERT INTO knowledge_item_sources (item_id, language, text_sha256,
+                    source_relative_path, line_start, line_end)
+                SELECT DISTINCT %s, language, text_sha256, source_relative_path, line_start, line_end
+                FROM knowledge_item_sources WHERE item_id = ANY(%s)
+                ON CONFLICT DO NOTHING
+                """,
+                (item_id, facts),
+            )
+            cursor.executemany(
+                """
+                INSERT INTO knowledge_item_sources (item_id, language, text_sha256,
+                    source_relative_path, line_start, line_end)
+                VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING
+                """,
+                [
+                    (
+                        item_id,
+                        language,
+                        fragment.text_sha256,
+                        location.source_relative_path,
+                        location.line_start,
+                        location.line_end,
+                    )
+                    for fragment in fragments
+                    for location in fragment.locations
+                ],
+            )
+            cursor.executemany(
+                "INSERT INTO knowledge_links (child_item_id, parent_item_id) VALUES (%s, %s)",
+                [(item_id, fact_id) for fact_id in facts],
+            )
+            cursor.executemany(
+                "INSERT INTO knowledge_links (child_item_id, parent_text_sha256) VALUES (%s, %s)",
+                [(item_id, sha) for sha in dict.fromkeys(f.text_sha256 for f in fragments)],
+            )
+            cursor.executemany(
+                """
+                INSERT INTO knowledge_item_ancestors (item_id, ancestor_item_id, ancestor_level)
+                VALUES (%s, %s, 1)
+                """,
+                [(item_id, fact_id) for fact_id in facts],
+            )
+            cursor.execute(
+                """
+                UPDATE knowledge_items SET
+                    source_count = (SELECT count(*) FROM knowledge_item_sources WHERE item_id = %s),
+                    ancestor_count = %s
+                WHERE item_id = %s
+                """,
+                (item_id, len(facts), item_id),
+            )
+            self.progress(run_id, units_done, counters)
+        return item_id
+
     def item_counts(self, run_id: int) -> dict[str, int]:
         rows = self._connection.execute(
             "SELECT kind, count(*) FROM knowledge_items WHERE run_id = %s GROUP BY kind",

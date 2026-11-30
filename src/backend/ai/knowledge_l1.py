@@ -620,6 +620,17 @@ class CatalogLinker:
     # each as the language's display name, followed by the form found in the text when that differs
     # ("levantica (in the text: lavandula)"). Longest match first; acronyms only as written.
     def names_in(self, text: str, language: str) -> list[str]:
+        names = []
+        for key, term in self.terms_in(text).items():
+            shown = self.display_name(key, language)
+            names.append(
+                shown if normalize_herb_name(shown) == term else f"{shown} (in the text: {term})"
+            )
+        return names
+
+    # The keys of the catalog names in `text`, in order of first appearance, each with the
+    # normalized form found; same matching as names_in.
+    def terms_in(self, text: str) -> dict[str, str]:
         pairs = [(token, normalize_herb_name(token)) for token in HERB_TOKENS.findall(text)]
         written = [token for token, word in pairs if word]
         words = [word for _, word in pairs if word]
@@ -639,13 +650,7 @@ class CatalogLinker:
                     break
                 size -= 1
             index += max(size, 1)
-        names = []
-        for key, term in found.items():
-            shown = self.display_name(key, language)
-            names.append(
-                shown if normalize_herb_name(shown) == term else f"{shown} (in the text: {term})"
-            )
-        return names
+        return found
 
 
 def strip_diacritics(value: str) -> str:

@@ -13099,6 +13099,456 @@
       "last_seen": "2026-11-29T17:48:13.330Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Missing error handling in herb_conditions_for()",
+      "file": "src/backend/ai/herb_conditions.py",
+      "root_cause": "Code path had no error handling — exceptions would propagate uncaught",
+      "fix": "Added try/catch block",
+      "tags": [
+        "auto-detected",
+        "error-handling",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-729",
+      "timestamp": "2026-11-29T18:33:38.904Z",
+      "last_seen": "2026-11-29T18:33:38.904Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of herb_safety.py",
+      "file": "src/backend/ai/herb_safety.py",
+      "root_cause": "9 lines replaced/restructured",
+      "fix": "Rewrote 15→7 lines (9 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-730",
+      "timestamp": "2026-11-29T18:34:29.580Z",
+      "last_seen": "2026-11-29T18:34:29.580Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/backend/ai/knowledge_l2.py",
+      "root_cause": "Had \"{fact.subject}\n{fact.object}\n{fact.body}\"",
+      "fix": "Changed to \"{fact.subject}\\n{fact.object}\\n{fact.body}\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-731",
+      "timestamp": "2026-11-29T19:22:53.217Z",
+      "last_seen": "2026-11-29T19:22:53.217Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_l2.py",
+      "file": "src/backend/ai/knowledge_l2.py",
+      "root_cause": "3 lines replaced/restructured",
+      "fix": "Rewrote 16→24 lines (3 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-732",
+      "timestamp": "2026-11-30T09:15:28.343Z",
+      "last_seen": "2026-11-30T09:15:28.343Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_dossier_free.py",
+      "file": "src/backend/ai/knowledge_dossier_free.py",
+      "root_cause": "12 lines replaced/restructured",
+      "fix": "Rewrote 15→11 lines (12 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-733",
+      "timestamp": "2026-11-30T09:15:43.297Z",
+      "last_seen": "2026-11-30T09:15:43.297Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: SEED should be FREE_SEED",
+      "file": "src/backend/ai/knowledge_dossier_free.py",
+      "root_cause": "Used \"SEED\" instead of \"FREE_SEED\"",
+      "fix": "Changed SEED → FREE_SEED",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-734",
+      "timestamp": "2026-11-30T09:15:46.930Z",
+      "last_seen": "2026-11-30T09:15:46.930Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: tuple should be FactRow",
+      "file": "src/backend/ai/knowledge_dossier_inputs.py",
+      "root_cause": "Used \"tuple\" instead of \"FactRow\"",
+      "fix": "Changed tuple → FactRow",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-735",
+      "timestamp": "2026-11-30T09:16:53.733Z",
+      "last_seen": "2026-11-30T09:16:53.733Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: plan should be name",
+      "file": "src/scripts/knowledge_level_two.py",
+      "root_cause": "Used \"plan\" instead of \"name\"",
+      "fix": "Changed plan → name",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-736",
+      "timestamp": "2026-11-30T09:17:33.061Z",
+      "last_seen": "2026-11-30T09:17:33.061Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_level_two.py",
+      "file": "src/scripts/knowledge_level_two.py",
+      "root_cause": "5 lines replaced/restructured",
+      "fix": "Rewrote 18→24 lines (5 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-737",
+      "timestamp": "2026-11-30T09:17:35.492Z",
+      "last_seen": "2026-11-30T09:17:35.492Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_level_two.py",
+      "file": "src/scripts/knowledge_level_two.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 6→7 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-738",
+      "timestamp": "2026-11-30T09:17:44.073Z",
+      "last_seen": "2026-11-30T09:17:44.073Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Missing error handling in knowledge_dossier_free.py",
+      "file": "src/backend/ai/knowledge_dossier_free.py",
+      "root_cause": "Code path had no error handling — exceptions would propagate uncaught",
+      "fix": "Added try/catch block",
+      "tags": [
+        "auto-detected",
+        "error-handling",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-739",
+      "timestamp": "2026-11-30T09:17:55.789Z",
+      "last_seen": "2026-11-30T09:17:55.789Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_dossier_body.py",
+      "file": "src/backend/ai/knowledge_dossier_body.py",
+      "root_cause": "3 lines replaced/restructured",
+      "fix": "Rewrote 14→16 lines (3 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-740",
+      "timestamp": "2026-11-30T09:45:57.671Z",
+      "last_seen": "2026-11-30T09:45:57.671Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_dossier_inputs.py",
+      "file": "src/backend/ai/knowledge_dossier_inputs.py",
+      "root_cause": "9 lines replaced/restructured",
+      "fix": "Rewrote 24→32 lines (9 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-741",
+      "timestamp": "2026-11-30T09:47:41.463Z",
+      "last_seen": "2026-11-30T09:47:41.463Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_dossier_body.py",
+      "file": "src/backend/ai/knowledge_dossier_body.py",
+      "root_cause": "3 lines replaced/restructured",
+      "fix": "Rewrote 4→6 lines (3 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-742",
+      "timestamp": "2026-11-30T10:29:53.385Z",
+      "last_seen": "2026-11-30T10:29:53.385Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_dossier_body.py",
+      "file": "src/backend/ai/knowledge_dossier_body.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 4→8 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-743",
+      "timestamp": "2026-11-30T10:29:56.894Z",
+      "last_seen": "2026-11-30T10:29:56.894Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "src/backend/ai/knowledge_dossier_body.py",
+      "root_cause": "Was returning: fact_node(fact.item_id, fact.body, fact.document_c",
+      "fix": "Now returns: fact_node(fact.item_id, fact.body, documents or fa",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-744",
+      "timestamp": "2026-11-30T10:29:59.392Z",
+      "last_seen": "2026-11-30T10:29:59.392Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_dossier_body.py",
+      "file": "src/backend/ai/knowledge_dossier_body.py",
+      "root_cause": "7 lines replaced/restructured",
+      "fix": "Rewrote 21→52 lines (7 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-745",
+      "timestamp": "2026-11-30T10:30:01.824Z",
+      "last_seen": "2026-11-30T10:30:01.824Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "src/backend/ai/knowledge_dossier_body.py",
+      "root_cause": "Was returning: {key: _strip(item) for key, item in value.items()}",
+      "fix": "Now returns: {",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-746",
+      "timestamp": "2026-11-30T10:30:04.223Z",
+      "last_seen": "2026-11-30T10:30:04.223Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_dossier_body.py",
+      "file": "src/backend/ai/knowledge_dossier_body.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 5→5 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-747",
+      "timestamp": "2026-11-30T10:30:08.567Z",
+      "last_seen": "2026-11-30T10:30:08.567Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/backend/ai/knowledge_dossier_body.py",
+      "root_cause": "Had 's labels (Romanian without diacritics, as stored)",
+      "fix": "Changed to 's labels (Romanian without diacritics, as stored,",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-748",
+      "timestamp": "2026-11-30T10:30:12.996Z",
+      "last_seen": "2026-11-30T10:30:12.996Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "src/backend/ai/knowledge_dossier_body.py",
+      "root_cause": "Was returning: strip_diacritics(text) if (language or current_lan",
+      "fix": "Now returns: \"\\n\".join(lines)",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-749",
+      "timestamp": "2026-11-30T10:30:15.544Z",
+      "last_seen": "2026-11-30T10:30:15.544Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_dossier_product.py",
+      "file": "src/backend/ai/knowledge_dossier_product.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 16→21 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-750",
+      "timestamp": "2026-11-30T10:30:35.770Z",
+      "last_seen": "2026-11-30T10:30:35.770Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: document_paths should be fragment_paths",
+      "file": "src/backend/ai/knowledge_dossier_product.py",
+      "root_cause": "Used \"document_paths\" instead of \"fragment_paths\"",
+      "fix": "Changed document_paths → fragment_paths",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-751",
+      "timestamp": "2026-11-30T11:52:56.399Z",
+      "last_seen": "2026-11-30T11:52:56.399Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/backend/ai/knowledge_dossier_body.py",
+      "root_cause": "Had \"documents\"",
+      "fix": "Changed to ' places (document path:lines).\nVERBATIM_KEYS = fr",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-752",
+      "timestamp": "2026-11-30T11:53:16.318Z",
+      "last_seen": "2026-11-30T11:53:16.318Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of condition_dossier.py",
+      "file": "aiWork/knowledge-l2-sample/condition_dossier.py",
+      "root_cause": "7 lines replaced/restructured",
+      "fix": "Rewrote 9→5 lines (7 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-753",
+      "timestamp": "2026-11-30T12:01:57.104Z",
+      "last_seen": "2026-11-30T12:01:57.104Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -13879,7 +14329,32 @@
     "3f2c0277-80e7-44a9-9548-67e8f4a988d0": true,
     "cc13d64f-e070-4c8f-bd08-e2a8fcfb9b5a": true,
     "b4606c3f-85c3-46f6-ade1-b4cca3fa430d": true,
-    "310ce8c7-d1c6-4043-b176-b576b256b241": true
+    "310ce8c7-d1c6-4043-b176-b576b256b241": true,
+    "c12a28bc-6c9b-4dbc-b31c-ab2b2a2cbedc": true,
+    "c661887c-6a8f-44c1-95c1-38abc70ea573": true,
+    "5a26dcc9-00ef-440e-acbc-79605418b7b3": true,
+    "03a5a80e-78e1-4da5-8a03-c12fe62d5a66": true,
+    "521b4488-dbc4-4fb2-a4b6-0bdd71bc4fbd": true,
+    "77e4ccef-e5e2-4dfb-a4dd-e0a30314acbc": true,
+    "80b41dd3-06b4-4be6-bc4f-3ef911fcc0be": true,
+    "45652c47-0a3d-41fd-a2ba-617791b290d5": true,
+    "7b1e5bae-2d89-45fb-b610-bbcad0d7fe9f": true,
+    "6b94a66d-cec2-48d4-a496-5f5d37ec57be": true,
+    "c4262e73-21cc-4fec-8132-b4520f7ef9d9": true,
+    "f2b0e140-2724-4bcf-9f59-303415c442b2": true,
+    "5ba9d524-bb4b-4fb5-94ba-43ef1fe5a35e": true,
+    "43881b11-3de6-4545-8cc0-a4e54e790a0c": true,
+    "39037cbe-df26-4104-a167-ebe6175c347a": true,
+    "65337629-1532-4169-a51c-7b7bb242962b": true,
+    "e078de30-3d74-4df8-aa40-8de2b0c574d6": true,
+    "adbc3c57-0bb8-4d62-994d-87898ad47451": true,
+    "704df678-cc92-449e-a7df-87c4d3b64d15": true,
+    "5410b2ad-ed0f-4ab9-8b66-6ada1b367ee2": true,
+    "15636371-5978-449a-96ac-23853efe8cba": true,
+    "238ccd4e-4b05-4e0d-9541-f4bec6e642d1": true,
+    "e281d8a0-1e25-4f36-9dc7-29bc7234134a": true,
+    "c74d2c1c-30d2-497a-b416-f3ad65e4f0cc": true,
+    "d572a653-7eef-42e5-97e6-f08d40da971c": true
   },
-  "next_id": 729
+  "next_id": 754
 }

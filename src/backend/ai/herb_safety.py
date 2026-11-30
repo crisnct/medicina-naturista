@@ -115,6 +115,25 @@ def report_herb_title(herb: Herb) -> str:
     return title
 
 
+# The published safety messages of the products (warnings, then contraindications, then
+# interactions), as the report and the chat show them. They come from the model's own knowledge,
+# not from the sources: the level 2 dossiers attach them verbatim, labelled, and never give them to
+# the dossier's model (plan section 26).
+def product_safety_messages(
+    connection: Connection, run_id: str, herb_ids: Sequence[int]
+) -> dict[int, list[tuple[HerbSafetyKind, str]]]:
+    rows = connection.execute(
+        "SELECT herb_id,message_type,problem FROM herb_safety_messages "
+        "WHERE run_id=%s AND herb_id=ANY(%s) ORDER BY herb_id,CASE message_type "
+        "WHEN 'warning' THEN 0 WHEN 'contraindication' THEN 1 ELSE 2 END,problem,message_id",
+        (run_id, list(herb_ids)),
+    ).fetchall()
+    messages: dict[int, list[tuple[HerbSafetyKind, str]]] = {}
+    for herb_id, kind, problem in rows:
+        messages.setdefault(herb_id, []).append((cast(HerbSafetyKind, kind), problem))
+    return messages
+
+
 # Every catalog product named by a report label, once, with its messages from the active
 # generation of the current language. The report must not fail for these extra items, so an
 # unavailable database or generation yields none.
@@ -134,18 +153,10 @@ def load_report_herb_safety(
             }
             if not herbs:
                 return ()
-            rows = connection.execute(
-                "SELECT herb_id,message_type,problem FROM herb_safety_messages "
-                "WHERE run_id=%s AND herb_id=ANY(%s) ORDER BY herb_id,CASE message_type "
-                "WHEN 'warning' THEN 0 WHEN 'contraindication' THEN 1 ELSE 2 END,problem,message_id",
-                (run_id, list(herbs)),
-            ).fetchall()
+            messages = product_safety_messages(connection, run_id, list(herbs))
     except (psycopg.Error, PoolTimeout, IndexUnavailable) as error:
         logger.error("report_herb_safety_unavailable error_type=%s", type(error).__name__)
         return ()
-    messages: dict[int, list[tuple[HerbSafetyKind, str]]] = {}
-    for herb_id, kind, problem in rows:
-        messages.setdefault(herb_id, []).append((cast(HerbSafetyKind, kind), problem))
     return tuple(
         ReportHerbSafety(report_herb_title(herbs[herb_id]), tuple(items))
         for herb_id, items in messages.items()

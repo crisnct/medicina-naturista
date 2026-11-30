@@ -1279,6 +1279,7 @@ button.cat-toggle.cat-toggle-open svg {
 .knowledge-badge-deduction { background: #fde7c8; color: #6b3d0a; }
 .knowledge-badge-conflict { background: #fbd5d5; color: #7a1d1d; }
 .knowledge-body { margin: 0 0 .35rem; line-height: 1.5; }
+.knowledge-item-dossier .knowledge-body { white-space: pre-line; }
 .knowledge-details { display: flex; flex-wrap: wrap; gap: .15rem 1rem; margin: 0 0 .35rem; font-size: .85rem; color: #405436; }
 .knowledge-details > div { display: flex; gap: .3rem; }
 .knowledge-details dt { font-weight: 600; }
@@ -1994,6 +1995,21 @@ p.source-important {
 .learning-level { display: block; font-size: 15px; font-weight: 700; color: var(--nature-primary); }
 .learning-level-name { display: block; font-size: 12px; font-weight: 400; color: var(--nature-muted); }
 .learning-row-disabled .learning-level { color: var(--nature-muted); }
+/* Each level's own color, after what it holds: L1 extracted claims (blue), L2 dossiers (green),
+   L3 themes and patterns (amber), L4 creative hypotheses (violet). */
+.learning-level-cell { border-left: 4px solid transparent; }
+.learning-level-1 > th, .learning-level-1 > td { background: #e8f1fb; }
+.learning-level-1 > .learning-level-cell { border-left-color: #3b7dc4; }
+.learning-level-1 .learning-level { color: #24598f; }
+.learning-level-2 > th, .learning-level-2 > td { background: #e6f4ea; }
+.learning-level-2 > .learning-level-cell { border-left-color: #3f9a5c; }
+.learning-level-2 .learning-level { color: #2a6e40; }
+.learning-level-3 > th, .learning-level-3 > td { background: #fdf3e1; }
+.learning-level-3 > .learning-level-cell { border-left-color: #d49a2a; }
+.learning-level-3 .learning-level { color: #8f6312; }
+.learning-level-4 > th, .learning-level-4 > td { background: #f1ebfa; }
+.learning-level-4 > .learning-level-cell { border-left-color: #8a63c9; }
+.learning-level-4 .learning-level { color: #5e3f94; }
 .learning-status { font-weight: 700; }
 .learning-status-running, .learning-status-stopping, .learning-status-paused_for_report { color: var(--nature-primary); }
 .learning-status-published { color: var(--nature-success); }

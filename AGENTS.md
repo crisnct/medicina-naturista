@@ -187,7 +187,16 @@ aliases for the Windows lock.
   rebuilds from the cache). Every processed fragment is recorded in `knowledge_run_fragments`, which
   the learning control compares with `chunks` for the new and removed fragments; a level 1 that
   would withdraw the sources of over a fifth of its fragments starts only with the admin's
-  `confirm_removal`. The web app reads
+  `confirm_removal`. Level 2 (`--level 2`, `scripts/knowledge_level_two.py`, logic in
+  `ai/knowledge_l2.py`) builds the dossiers of every condition and every catalog product from
+  the inputs the chat already uses (`ai/knowledge_dossier_inputs.py`: the conditions search
+  `rank()` with only signal A, `herb_conditions_for`, `evidence_chunk_ids`, the condition top);
+  reuse them, never add a retrieval of its own. A condition's dossier is computed from
+  the data (`ai/knowledge_dossier_condition.py`); the model writes only its introduction (3-10
+  sentences). A product's dossier uses no model (`ai/knowledge_dossier_product.py`). The facts that name no catalog entity form the free dossiers (`ai/knowledge_dossier_free.py`): grouped by their embeddings with HDBSCAN (scikit-learn, imported lazily, dev lock only, never the web image), listed from the data, titled and summarized by the model; the grouping constants are part of the level's prompt hash. A dossier's body is JSON (`ai/knowledge_dossier_body.py`); the chat and the embedding read its `render_text()`. A summary sentence is kept only with a valid fact
+  citation or a located quote, and the product safety messages (model knowledge) never enter the
+  dossier model's input: they are attached verbatim, labelled. Bump `knowledge_l2.OUTPUT_VERSION`
+  when the dossier output changes meaning. The web app reads
   `knowledge_runs` for the admin's learning control (`/api/learning`, `ai/learning_control.py`,
   rules in `core/learning.py`) and, for every chat, only the active runs' items and sources
   (`ai/knowledge_view.py`, `/api/knowledge/…`; a request is recognized locally, never by the model;

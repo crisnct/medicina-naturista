@@ -74,6 +74,24 @@ def evidence_counts(
     return row[0], row[1]
 
 
+# The fragments the chat's "Vezi fragmentele" lists for a product (positive recommendations, or
+# prohibitions with evidence_kind "contraindication"), as chunk ids in index order; the level 2
+# dossiers of the products read them (plan section 26).
+def evidence_chunk_ids(
+    connection: Connection,
+    run_id: str,
+    herb_id: int,
+    *,
+    evidence_kind: HerbEvidenceKind = "positive",
+) -> list[int]:
+    eligible_sql = CAUTION_ELIGIBLE_SQL if evidence_kind == "contraindication" else ELIGIBLE_SQL
+    rows = connection.execute(
+        eligible_sql + "SELECT chunk_id FROM selected ORDER BY chunk_id",
+        (run_id, herb_id, None, None),
+    ).fetchall()
+    return [int(chunk_id) for (chunk_id,) in rows]
+
+
 # Resolve overlaps once on the server; product names win without changing source text.
 def highlights(
     text: str, herb_matcher: NameMatcher, condition_matcher: NameMatcher

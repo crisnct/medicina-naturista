@@ -2,17 +2,17 @@
   "schema_version": 1,
   "environments": {
     "windows-py311": {
-      "pyproject_sha256": "4dbe1cb15b385996a7c1d5405b624f97f23e3b132588102fd0d521653519b2b0",
+      "pyproject_sha256": "bb77b22253cb26909da94cf2858ae9edce87ebac9c22fb5fbddf3ec4adfd29fd",
       "locks": {
         "requirements-runtime.lock": "68207cd7ada74e82c2adbcf47ab00955f2c77d7f6ae6bd10824ba62659d129a5",
-        "requirements-dev.lock": "c8b79e2eb6ea9d1373c36e6eb1c4bb9d36fcb5869d27cc351004c6da00cea739"
+        "requirements-dev.lock": "9a8f39fab5fb814ad42850f531b8e23e6387b937fc07cac5ab0d7f5aab91231a"
       }
     },
     "linux-py311": {
-      "pyproject_sha256": "4dbe1cb15b385996a7c1d5405b624f97f23e3b132588102fd0d521653519b2b0",
+      "pyproject_sha256": "bb77b22253cb26909da94cf2858ae9edce87ebac9c22fb5fbddf3ec4adfd29fd",
       "locks": {
         "requirements-runtime-py311-linux.lock": "35f3c0b07b141e6ca1e54084cb96ef6ea5ca7fc301bb4364101d21481dc25014",
-        "requirements-dev-py311-linux.lock": "fb7592a92b7a422f1b0b8e3b89d1f5150568009bad952f0f28c668d4ffad0a11"
+        "requirements-dev-py311-linux.lock": "632ef37d78774ad383e05b863255f652e445f4242f312d1d52632a651ef6ad2e"
       }
     }
   }

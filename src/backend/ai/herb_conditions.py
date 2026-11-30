@@ -12,10 +12,11 @@ from backend.ai.herb_evidence import evidence_counts
 from backend.ai.herb_product_safety_repository import safety_metadata
 from backend.ai.herb_repository import catalog_snapshot
 from backend.ai.herb_run_cache import active_run
+from backend.ai.herbs import Herb
 from backend.ai.index_state import INDEX_LOCK, IndexUnavailable
 from backend.config import Settings
 from backend.config import settings as default_settings
-from backend.core.contracts import HerbLookupResult
+from backend.core.contracts import HerbCautionStatus, HerbLookupResult
 from backend.core.language import current_language
 from backend.core.operation_context import remaining_timeout
 
@@ -66,76 +67,87 @@ def lookup_herb_conditions(name: str, *, settings: Settings = default_settings) 
                         for herb in matches
                     ),
                 }
-            selected = matches[0]
-            canonical = selected.ro
-            species = [selected.latin] if selected.latin else []
-            run_id = active_run(connection, settings)
-            rows = connection.execute(
-                HERB_CONDITIONS_SQL.replace("mc.name", "mc.en")
-                if current_language() == "en"
-                else HERB_CONDITIONS_SQL,
-                (run_id, literal_pattern(canonical), selected.id),
-            ).fetchall()
-            fragments_count, documents_count = evidence_counts(connection, run_id, selected.id)
-            result: HerbLookupResult = {
-                "status": "found",
-                "herbId": selected.id,
-                "positiveRunId": run_id,
-                "fragmentsCount": fragments_count,
-                "documentsCount": documents_count,
-                "herbName": romanian_herb_name(
-                    (selected.en or selected.latin) if current_language() == "en" else canonical,
-                    latin=selected.latin,
-                ),
-                "species": species,
-                "entriesCount": len(rows),
-                "conditions": [
-                    {"id": condition_id, "name": condition} for condition_id, condition in rows
-                ],
-            }
-            caution_run, caution_status = active_caution_run(connection, run_id)
-            result.update(
-                {
-                    "cautionRunId": caution_run,
-                    "contraindicationsStatus": caution_status,
-                    "contraindicationsCount": None,
-                    "contraindications": [],
-                    "contraindicationFragmentsCount": 0,
-                    "contraindicationDocumentsCount": 0,
-                }
-            )
-            if caution_run is not None:
-                contraindications = connection.execute(
-                    (
-                        "SELECT mc.id,mc.name,p.has_recommendation OR COALESCE("
-                        "hp.positive_count>0 OR hp.mixed_count>0,false) "
-                        "FROM herb_caution_pairs p JOIN medical_conditions mc ON mc.id=p.medical_condition_id "
-                        "LEFT JOIN herb_positive_pairs hp ON hp.run_id=%s AND hp.herb_id=p.herb_id "
-                        "AND hp.medical_condition_id=p.medical_condition_id "
-                        "WHERE p.run_id=%s AND p.herb_id=%s AND p.prohibition_count>0 ORDER BY mc.name,mc.id"
-                    ).replace("mc.name", "mc.en" if current_language() == "en" else "mc.name"),
-                    (run_id, caution_run, selected.id),
-                ).fetchall()
-                unknown = connection.execute(
-                    "SELECT COALESCE(sum(unknown_count),0) FROM herb_caution_pairs WHERE run_id=%s AND herb_id=%s",
-                    (caution_run, selected.id),
-                ).fetchone()
-                negative_fragments, negative_documents = evidence_counts(
-                    connection, caution_run, selected.id, evidence_kind="contraindication"
-                )
-                result.update(
-                    {
-                        "contraindicationsStatus": "partial" if unknown and unknown[0] else "ready",
-                        "contraindicationsCount": len(contraindications),
-                        "contraindications": [
-                            {"id": identifier, "name": condition, "hasRecommendation": recommended}
-                            for identifier, condition, recommended in contraindications
-                        ],
-                        "contraindicationFragmentsCount": negative_fragments,
-                        "contraindicationDocumentsCount": negative_documents,
-                    }
-                )
-            result.update(safety_metadata(connection, selected.id, settings))
-            return result
+            return herb_conditions_for(connection, matches[0], settings)
     except (psycopg.Error, PoolTimeout):
         raise IndexUnavailable("INDEX_HERBS_UNAVAILABLE") from None
+
+
+# What the chat shows for "La ce e bun X" about one catalog product, read on the caller's
+# connection, in its transaction and under its index lock: the conditions with positive
+# recommendations, the prohibitions found in the sources and the safety counts. The level 2
+# dossiers of the products read the same (plan section 26); they pass the safety generation they
+# read once (`safety_run`, see safety_metadata).
+def herb_conditions_for(
+    connection: psycopg.Connection,
+    selected: Herb,
+    settings: Settings = default_settings,
+    safety_run: tuple[str | None, HerbCautionStatus] | None = None,
+) -> HerbLookupResult:
+    canonical = selected.ro
+    species = [selected.latin] if selected.latin else []
+    run_id = active_run(connection, settings)
+    rows = connection.execute(
+        HERB_CONDITIONS_SQL.replace("mc.name", "mc.en")
+        if current_language() == "en"
+        else HERB_CONDITIONS_SQL,
+        (run_id, literal_pattern(canonical), selected.id),
+    ).fetchall()
+    fragments_count, documents_count = evidence_counts(connection, run_id, selected.id)
+    result: HerbLookupResult = {
+        "status": "found",
+        "herbId": selected.id,
+        "positiveRunId": run_id,
+        "fragmentsCount": fragments_count,
+        "documentsCount": documents_count,
+        "herbName": romanian_herb_name(
+            (selected.en or selected.latin) if current_language() == "en" else canonical,
+            latin=selected.latin,
+        ),
+        "species": species,
+        "entriesCount": len(rows),
+        "conditions": [{"id": condition_id, "name": condition} for condition_id, condition in rows],
+    }
+    caution_run, caution_status = active_caution_run(connection, run_id)
+    result.update(
+        {
+            "cautionRunId": caution_run,
+            "contraindicationsStatus": caution_status,
+            "contraindicationsCount": None,
+            "contraindications": [],
+            "contraindicationFragmentsCount": 0,
+            "contraindicationDocumentsCount": 0,
+        }
+    )
+    if caution_run is not None:
+        contraindications = connection.execute(
+            (
+                "SELECT mc.id,mc.name,p.has_recommendation OR COALESCE("
+                "hp.positive_count>0 OR hp.mixed_count>0,false) "
+                "FROM herb_caution_pairs p JOIN medical_conditions mc ON mc.id=p.medical_condition_id "
+                "LEFT JOIN herb_positive_pairs hp ON hp.run_id=%s AND hp.herb_id=p.herb_id "
+                "AND hp.medical_condition_id=p.medical_condition_id "
+                "WHERE p.run_id=%s AND p.herb_id=%s AND p.prohibition_count>0 ORDER BY mc.name,mc.id"
+            ).replace("mc.name", "mc.en" if current_language() == "en" else "mc.name"),
+            (run_id, caution_run, selected.id),
+        ).fetchall()
+        unknown = connection.execute(
+            "SELECT COALESCE(sum(unknown_count),0) FROM herb_caution_pairs WHERE run_id=%s AND herb_id=%s",
+            (caution_run, selected.id),
+        ).fetchone()
+        negative_fragments, negative_documents = evidence_counts(
+            connection, caution_run, selected.id, evidence_kind="contraindication"
+        )
+        result.update(
+            {
+                "contraindicationsStatus": "partial" if unknown and unknown[0] else "ready",
+                "contraindicationsCount": len(contraindications),
+                "contraindications": [
+                    {"id": identifier, "name": condition, "hasRecommendation": recommended}
+                    for identifier, condition, recommended in contraindications
+                ],
+                "contraindicationFragmentsCount": negative_fragments,
+                "contraindicationDocumentsCount": negative_documents,
+            }
+        )
+    result.update(safety_metadata(connection, selected.id, settings, safety_run))
+    return result

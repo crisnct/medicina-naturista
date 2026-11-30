@@ -1,0 +1,306 @@
+"""The JSON body of a level 2 dossier (knowledge_items.body) and its text for reading and embedding.
+
+Pure functions. A dossier's body is one JSON object (FORMAT): its kind and title, the model's
+summary with its citations, the computed sections, the counts line and, in a product's dossier, the
+root list of the fragments its facts cite. A section holds nodes; a node is an L1 fact (its id,
+statement, qualifiers and the count of its documents, or in a product's dossier the ids of its
+fragments in the root list), a recommending or mentioning sentence of a fragment (its hash and
+span), or a text, each with optional child nodes. A root fragment is its place in the index,
+document path:first-last line, listed once. The chat shows, and the embedding reads, the text
+render_text() makes of it. Romanian is stored without diacritics, except the paths, kept as the
+index stores them.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any
+
+from backend.ai.knowledge_l1 import strip_diacritics
+from backend.ai.knowledge_l2 import DossierFact
+from backend.core.language import Language, current_language
+from backend.core.texts import tr
+
+FORMAT = "dossier/1"
+Node = dict[str, Any]
+Section = dict[str, Any]
+# The L1 qualifiers a fact node keeps, with the label of each in the text.
+QUALIFIER_LABELS = (
+    ("plant_part", "part"),
+    ("preparation_form", "form"),
+    ("dose", "dose"),
+    ("duration", "duration"),
+    ("population", "population"),
+)
+_INDENT = ("- ", "   - ", "      - ")
+# Kept verbatim in a Romanian body: the fragments' places (document path:lines).
+VERBATIM_KEYS = frozenset({"fragments"})
+# Stands for the paths in a label, so the label alone loses its diacritics.
+_PATHS = "\x00"
+
+
+# A place of a fragment in the index: document relative path, first and last line.
+Location = tuple[str, int, int]
+
+
+# The given fragments as document path:first-last line, every place each once, sorted.
+def fragment_paths(shas: Iterable[str], locations: Mapping[str, Sequence[Location]]) -> list[str]:
+    return sorted(
+        {f"{path}:{start}-{end}" for sha in shas for path, start, end in locations.get(sha, ())}
+    )
+
+
+def fact_node(
+    item_id: int,
+    text: str,
+    documents: int,
+    qualifiers: Iterable[tuple[str, str]] = (),
+    fragments: Sequence[str] = (),
+) -> Node:
+    """`fragments`, when given, are the places of the fact's fragments (path:first-last line),
+    cited instead of the count of its documents; the body cites them by their root id."""
+    node: Node = {"fact": item_id, "text": text.strip()}
+    if fragments:
+        node["fragments"] = list(fragments)
+    else:
+        node["documents"] = documents
+    values = {name: value for name, value in qualifiers if value}
+    if values:
+        node["qualifiers"] = values
+    return node
+
+
+def from_fact(fact: DossierFact, fragments: Sequence[str] = ()) -> Node:
+    return fact_node(fact.item_id, fact.body, fact.document_count, fact.values, fragments)
+
+
+# A fact level 1 marked as a conflict, with the claims for and against it.
+def conflict_node(fact: DossierFact) -> Node:
+    return text_node(
+        tr(
+            "conversation.knowledge_dossier_conflict",
+            text=fact.body.strip().rstrip("."),
+            support=fact.support,
+            against=fact.against,
+        ),
+        conflict=fact.item_id,
+    )
+
+
+def sentence_node(text: str, sha: str, start: int, end: int) -> Node:
+    return {"quote": text, "fragment": sha, "span": [start, end]}
+
+
+def text_node(text: str, items: Sequence[Node] = (), **extra: Any) -> Node:
+    node: Node = {"text": text, **extra}
+    if items:
+        node["items"] = list(items)
+    return node
+
+
+def section(title: str, items: Sequence[Node] = (), **extra: Any) -> Section:
+    return {"title": title, "items": list(items), **extra}
+
+
+# A label of the catalog, without diacritics in Romanian; `paths` replace {paths} verbatim.
+def _label(key: str, language: Language | None, paths: Sequence[str] = (), **params: Any) -> str:
+    text = tr(key, paths=_PATHS, **params) if paths else tr(key, **params)
+    if (language or current_language()) == "ro":
+        text = strip_diacritics(text)
+    return text.replace(_PATHS, "; ".join(paths))
+
+
+def fact_text(
+    text: str,
+    qualifiers: Mapping[str, str],
+    documents: int | Sequence[str],
+    language: Language | None = None,
+) -> str:
+    """`documents` is the count of the fact's documents, or the places of its fragments."""
+    shown = "; ".join(
+        f"{_label(f'conversation.knowledge_dossier_qualifier_{label}', language)}: "
+        f"{qualifiers[name]}"
+        for name, label in QUALIFIER_LABELS
+        if qualifiers.get(name)
+    )
+    statement = text.strip().rstrip(".") + "."
+    cited = (
+        _label("conversation.knowledge_dossier_documents", language, count=documents)
+        if isinstance(documents, int)
+        else _label("conversation.knowledge_dossier_fragment_places", language, documents)
+    )
+    return f"{statement}{f' [{shown}]' if shown else ''} ({cited})"
+
+
+# `places` resolves the ids a stored fact cites in "fragments" (the body's root list); a fact not
+# yet stored cites the places themselves.
+def node_text(
+    node: Node, language: Language | None = None, places: Mapping[int, str] | None = None
+) -> str:
+    if "fact" in node:
+        fragments = node.get("fragments")
+        return fact_text(
+            str(node.get("text") or ""),
+            node.get("qualifiers") or {},
+            [
+                (places or {}).get(place, str(place)) if isinstance(place, int) else str(place)
+                for place in fragments
+            ]
+            if isinstance(fragments, list) and fragments
+            else int(node.get("documents") or 0),
+            language,
+        )
+    if "quote" in node:
+        return _label("conversation.knowledge_dossier_recommendation", language, text=node["quote"])
+    return str(node.get("text") or "")
+
+
+def _fold(text: str) -> str:
+    return " ".join(text.casefold().split())
+
+
+# Nodes whose text was already shown at the same place (a statement level 1 filed twice) show once.
+def unique_nodes(nodes: Iterable[Node]) -> list[Node]:
+    seen: set[str] = set()
+    kept = []
+    for node in nodes:
+        folded = _fold(node_text(node))
+        if folded not in seen:
+            seen.add(folded)
+            kept.append(node)
+    return kept
+
+
+def _strip(value: Any) -> Any:
+    if isinstance(value, str):
+        return strip_diacritics(value)
+    if isinstance(value, list):
+        return [_strip(item) for item in value]
+    if isinstance(value, dict):
+        return {key: item if key in VERBATIM_KEYS else _strip(item) for key, item in value.items()}
+    return value
+
+
+# A copy of a section or node in which every fact cites its fragments' places by their id in
+# `places`, numbered from 1 in order of first appearance.
+def _cite(value: Any, places: dict[str, int]) -> Any:
+    if isinstance(value, list):
+        return [_cite(item, places) for item in value]
+    if not isinstance(value, dict):
+        return value
+    cited = {key: _cite(item, places) for key, item in value.items()}
+    if "fact" in value and isinstance(value.get("fragments"), list):
+        cited["fragments"] = [
+            places.setdefault(str(path), len(places) + 1) for path in value["fragments"]
+        ]
+    return cited
+
+
+def dossier_json(
+    kind: str,
+    title: str,
+    summary: Mapping[str, Sequence[Mapping[str, Any]]],
+    sections: Sequence[Section],
+    counts: str,
+    language: Language,
+) -> str:
+    """`summary` maps the model's sections ("intro", "summary") to their kept sentences, each
+    {"text", "facts", "quotes"}; empty ones are left out."""
+    places: dict[str, int] = {}
+    body: dict[str, Any] = {
+        "format": FORMAT,
+        "kind": kind,
+        "title": title,
+        "summary": [
+            {
+                "title": tr(f"conversation.knowledge_dossier_section_{name}"),
+                "sentences": list(sentences),
+            }
+            for name, sentences in summary.items()
+            if sentences
+        ],
+        "sections": [_cite(item, places) for item in sections if _shown(item)],
+        "counts": counts,
+    }
+    # Every place a fact cites, once, with the id the facts cite it by.
+    if places:
+        body["fragments"] = [{"id": number, "path": path} for path, number in places.items()]
+    # The fragment hashes and spans are ASCII and the paths stay verbatim; the text loses its
+    # diacritics.
+    stored = _strip(body) if language == "ro" else body
+    return json.dumps(stored, ensure_ascii=False)
+
+
+def _shown(item: Section) -> bool:
+    return bool(item.get("items") or item.get("text") or item.get("terms"))
+
+
+def parse(body: str) -> dict[str, Any] | None:
+    if not body.startswith("{"):
+        return None
+    try:
+        data = json.loads(body)
+    except ValueError:
+        return None
+    return data if isinstance(data, dict) and data.get("format") == FORMAT else None
+
+
+def _node_lines(
+    node: Node, depth: int, language: Language | None, places: Mapping[int, str]
+) -> list[str]:
+    text = node_text(node, language, places)
+    if "position" in node:
+        line = f"{node['position']}. {text}"
+    else:
+        line = _INDENT[min(depth, len(_INDENT) - 1)] + text
+    lines = [line]
+    for child in node.get("items") or []:
+        lines += _node_lines(child, depth + 1, language, places)
+    return lines
+
+
+def _section_lines(
+    item: Section, language: Language | None, places: Mapping[int, str]
+) -> list[str]:
+    if item.get("text"):
+        return [str(item["text"])]
+    if item.get("terms"):
+        terms = [str(term) for term in item["terms"]]
+        return [
+            _label(
+                "conversation.knowledge_dossier_properties",
+                language,
+                count=len(terms),
+                names=", ".join(terms),
+            )
+        ]
+    lines = [str(item.get("title") or "")]
+    if item.get("note"):
+        lines.append(str(item["note"]))
+    for node in item.get("items") or []:
+        lines += _node_lines(node, 0, language, places)
+    return lines
+
+
+# A dossier's text: the title, the summary, the sections and the counts, a blank line between
+# them, in the language's labels (Romanian without diacritics, as stored, the paths verbatim); a
+# body that is not a dossier's JSON is returned as it is.
+def render_text(body: str, language: Language | None = None) -> str:
+    data = parse(body)
+    if data is None:
+        return body
+    places = {
+        int(place["id"]): str(place["path"])
+        for place in data.get("fragments") or []
+        if isinstance(place, dict) and "id" in place
+    }
+    lines = [str(data.get("title") or "")]
+    for part in data.get("summary") or []:
+        lines += ["", str(part.get("title") or "")]
+        lines += [f"- {sentence.get('text', '')}" for sentence in part.get("sentences") or []]
+    for item in data.get("sections") or []:
+        lines += ["", *_section_lines(item, language, places)]
+    if data.get("counts"):
+        lines += ["", str(data["counts"])]
+    return "\n".join(lines)

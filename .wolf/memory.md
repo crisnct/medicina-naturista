@@ -4430,3 +4430,145 @@ description: chronological action log per session, consolidated weekly
 | 19:48 | Edited src/backend/core/learning.py | modified seconds_per_fragment() | ~168 |
 | 19:48 | Edited src/backend/core/learning.py | 4→4 lines | ~70 |
 | 19:50 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified fals() | ~174 |
+
+## Session: 2026-11-29 19:56
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 19:57 | Session end: 60 writes across 14 files (knowledge_consolidation.py, 048_knowledge_consolidation.sql, knowledge_repository.py, learning.py, learning_status.py) | 6 reads | ~22261 tok |
+| 20:08 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~115 |
+| 20:08 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~70 |
+<!-- session:ZGMzYTBmMTAtZmRmMy00NzIyLWFkMGUtNjg3Zjk2YzBiMWQw -->
+| 2026-11-29T18:26:52.483Z | E8 plan revised: L2 dossiers reuse Cautare afectiuni (search.rank signal A) and the La ce e bun X flow; all 1,585 products; safety-message rule left open | aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | plan only, no code; numbers measured in the DB |
+| 20:28 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~19 |
+| 20:33 | Edited src/backend/ai/herb_conditions.py | modified herb_conditions_for() | ~250 |
+| 20:34 | Created src/backend/ai/herb_conditions.py | — | ~1926 |
+| 20:34 | Edited src/backend/ai/herb_evidence.py | modified evidence_chunk_ids() | ~230 |
+| 20:34 | Edited src/backend/ai/herb_safety.py | reduced (-8 lines) | ~94 |
+| 20:34 | Edited src/backend/ai/herb_safety.py | modified product_safety_messages() | ~315 |
+| 20:37 | Edited src/backend/ai/knowledge_l1.py | modified names_in() | ~184 |
+| 20:37 | Edited src/backend/ai/knowledge_l1.py | removed 8 lines | ~16 |
+| 20:39 | Created src/backend/ai/prompts/knowledge_l2_system.md | — | ~491 |
+| 20:39 | Created src/backend/ai/prompts/en/knowledge_l2_system.md | — | ~472 |
+| 20:40 | Created src/backend/ai/knowledge_l2.py | — | ~5109 |
+| 20:42 | Edited src/backend/ai/knowledge_repository.py | modified dossier_facts() | ~1493 |
+| 20:44 | Created src/backend/ai/knowledge_dossier_inputs.py | — | ~5172 |
+| 21:06 | Created src/scripts/knowledge_level_two.py | — | ~6621 |
+| 21:22 | Edited src/backend/ai/knowledge_l2.py | 3→1 lines | ~27 |
+<!-- session:ZGMzYTBmMTAtZmRmMy00NzIyLWFkMGUtNjg3Zjk2YzBiMWQw -->
+| 2026-11-29T19:37:51.705Z | E8a: level 2 dossiers (conditions via rank signal A, all products via herb_conditions_for) built; pilot 20 dossiers 92% sentences kept | src/backend/ai/knowledge_l2.py,src/backend/ai/knowledge_dossier_inputs.py,src/scripts/knowledge_level_two.py | ruff, mypy, 453 unit + 117 pytest, frontend 58 ok; integration not runnable (docker pipe) |
+| 09:56 | Created src/backend/ai/knowledge_dossier_condition.py | — | ~3660 |
+| 09:58 | Created aiWork/e8-check/edit_inputs.py | — | ~2075 |
+| 09:58 | Created aiWork/e8-check/condition_plans.py.txt | — | ~1940 |
+| 09:59 | Created aiWork/e8-check/edit_texts.py | — | ~1475 |
+| 10:01 | Created aiWork/e8-check/render_condition.py | — | ~603 |
+| 10:04 | Created aiWork/e8-check/edit_intro.py | — | ~901 |
+| 10:04 | Created aiWork/e8-check/intro_live.py | — | ~660 |
+| 10:05 | Created aiWork/e8-check/edit_docs.py | — | ~1217 |
+| 10:05 | Created aiWork/e8-check/plan_26_6.md | — | ~1327 |
+| 10:42 | Created aiWork/e8-check/edit_l2_intro.py | — | ~405 |
+| 10:43 | Created src/backend/ai/knowledge_dossier_product.py | — | ~2324 |
+| 10:44 | Created aiWork/e8-check/herb_plans.py.txt | — | ~830 |
+| 10:44 | Created aiWork/e8-check/herb_plans2.py.txt | — | ~1646 |
+| 10:44 | Created aiWork/e8-check/edit_inputs2.py | — | ~522 |
+| 10:45 | Created aiWork/e8-check/remove_dead.py | — | ~284 |
+| 10:45 | Created aiWork/e8-check/edit_texts2.py | — | ~906 |
+| 10:54 | Created aiWork/e8-check/edit_mention.py | — | ~666 |
+| 10:58 | Created aiWork/e8-check/plan_26_7.md | — | ~983 |
+| 10:58 | Created aiWork/e8-check/edit_docs2.py | — | ~940 |
+
+## Session: 2026-11-30 11:07
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:14 | Created src/backend/ai/knowledge_dossier_free.py | — | ~2385 |
+| 11:15 | Edited src/backend/ai/knowledge_l2.py | 2→2 lines | ~30 |
+| 11:15 | Edited src/backend/ai/knowledge_l2.py | 2→4 lines | ~70 |
+| 11:15 | Edited src/backend/ai/knowledge_l2.py | 2 → 3 | ~6 |
+| 11:15 | Edited src/backend/ai/knowledge_l2.py | modified pilot() | ~158 |
+| 11:15 | Edited src/backend/ai/knowledge_l2.py | 6→11 lines | ~179 |
+| 11:15 | Edited src/backend/ai/knowledge_l2.py | modified _titled() | ~218 |
+| 11:15 | Edited src/backend/ai/knowledge_l2.py | expanded (+7 lines) | ~94 |
+| 11:15 | Edited src/backend/ai/knowledge_l2.py | 3→5 lines | ~57 |
+| 11:15 | Edited src/backend/ai/knowledge_l2.py | modified _titled() | ~106 |
+| 11:15 | Edited src/backend/ai/knowledge_l2.py | modified _title() | ~164 |
+| 11:15 | Edited src/backend/ai/knowledge_dossier_free.py | 15→11 lines | ~65 |
+| 11:15 | Edited src/backend/ai/knowledge_dossier_free.py | 6→6 lines | ~60 |
+| 11:15 | Edited src/backend/ai/knowledge_dossier_free.py | inline fix | ~27 |
+| 11:16 | Edited src/backend/ai/knowledge_repository.py | modified fact_vectors() | ~182 |
+| 11:16 | Edited src/backend/ai/knowledge_dossier_inputs.py | expanded (+8 lines) | ~115 |
+| 11:16 | Edited src/backend/ai/knowledge_dossier_inputs.py | 7→9 lines | ~97 |
+| 11:16 | Edited src/backend/ai/knowledge_dossier_inputs.py | modified free_facts() | ~860 |
+| 11:16 | Edited src/backend/ai/knowledge_dossier_inputs.py | added 1 import(s) | ~20 |
+| 11:16 | Edited src/backend/ai/knowledge_dossier_inputs.py | modified dossier_plans() | ~15 |
+| 11:17 | Edited src/backend/ai/knowledge_dossier_inputs.py | 3→5 lines | ~93 |
+| 11:17 | Edited src/scripts/knowledge_level_two.py | 1→6 lines | ~34 |
+| 11:17 | Edited src/scripts/knowledge_level_two.py | 1→5 lines | ~51 |
+| 11:17 | Edited src/scripts/knowledge_level_two.py | modified sample_plans() | ~120 |
+| 11:17 | Edited src/scripts/knowledge_level_two.py | 2→4 lines | ~100 |
+| 11:17 | Edited src/scripts/knowledge_level_two.py | 2→2 lines | ~21 |
+| 11:17 | Edited src/scripts/knowledge_level_two.py | modified dossiers() | ~340 |
+| 11:17 | Edited src/scripts/knowledge_level_two.py | 6→7 lines | ~159 |
+| 11:17 | Edited src/backend/ai/knowledge_dossier_free.py | added error handling | ~90 |
+| 11:18 | Edited src/backend/ai/knowledge_dossier_free.py | modified tolist() | ~84 |
+| 11:19 | Created aiWork/knowledge-l2-free/pilot.py | — | ~1308 |
+| 11:45 | Created src/backend/ai/knowledge_dossier_body.py | — | ~1876 |
+| 11:45 | Edited src/backend/ai/knowledge_dossier_body.py | added 1 condition(s) | ~222 |
+| 11:46 | Edited src/backend/ai/knowledge_dossier_body.py | 2→2 lines | ~18 |
+| 11:46 | Edited src/backend/ai/knowledge_dossier_body.py | modified from_fact() | ~163 |
+| 11:46 | Edited src/backend/ai/knowledge_dossier_body.py | added 1 import(s) | ~29 |
+| 11:47 | Edited src/backend/ai/knowledge_dossier_inputs.py | modified get() | ~354 |
+| 12:29 | Edited src/backend/ai/knowledge_dossier_body.py | 4→6 lines | ~151 |
+| 12:29 | Edited src/backend/ai/knowledge_dossier_body.py | 2→6 lines | ~76 |
+| 12:29 | Edited src/backend/ai/knowledge_dossier_body.py | 4→8 lines | ~74 |
+| 12:29 | Edited src/backend/ai/knowledge_dossier_body.py | modified from_fact() | ~73 |
+| 12:30 | Edited src/backend/ai/knowledge_dossier_body.py | added 1 condition(s) | ~574 |
+| 12:30 | Edited src/backend/ai/knowledge_dossier_body.py | modified isinstance() | ~49 |
+| 12:30 | Edited src/backend/ai/knowledge_dossier_body.py | 1→2 lines | ~32 |
+| 12:30 | Edited src/backend/ai/knowledge_dossier_body.py | modified _node_lines() | ~34 |
+| 12:30 | Edited src/backend/ai/knowledge_dossier_body.py | modified _section_lines() | ~43 |
+| 12:30 | Edited src/backend/ai/knowledge_dossier_body.py | 3→4 lines | ~40 |
+| 12:30 | Edited src/backend/ai/knowledge_dossier_body.py | 2→2 lines | ~19 |
+| 12:30 | Edited src/backend/ai/knowledge_dossier_body.py | 2→2 lines | ~44 |
+| 12:30 | Edited src/backend/ai/knowledge_dossier_body.py | modified get() | ~44 |
+| 12:30 | Edited src/backend/ai/knowledge_dossier_product.py | modified listed() | ~314 |
+| 12:30 | Edited src/backend/ai/knowledge_dossier_product.py | len() → fragment_paths() | ~147 |
+| 12:30 | Edited src/backend/ai/knowledge_dossier_product.py | modified document_paths() | ~201 |
+| 12:30 | Edited src/backend/ai/knowledge_dossier_inputs.py | modified as() | ~134 |
+| 12:30 | Edited src/backend/ai/knowledge_dossier_inputs.py | 3→3 lines | ~40 |
+| 12:30 | Edited src/backend/ai/knowledge_dossier_inputs.py | 5→6 lines | ~61 |
+| 12:30 | Edited src/backend/ai/knowledge_dossier_inputs.py | 2→3 lines | ~27 |
+| 12:31 | Edited src/backend/ai/knowledge_dossier_free.py | 2→4 lines | ~52 |
+| 13:52 | Edited src/backend/ai/knowledge_dossier_product.py | 6→1 lines | ~25 |
+| 13:52 | Edited src/backend/ai/knowledge_dossier_product.py | inline fix | ~28 |
+| 13:52 | Edited src/backend/ai/knowledge_dossier_product.py | inline fix | ~29 |
+| 13:52 | Edited src/backend/ai/knowledge_dossier_product.py | fragment_paths() → split() | ~110 |
+| 13:53 | Edited src/backend/ai/knowledge_dossier_body.py | removed 8 lines | ~11 |
+| 13:53 | Edited src/backend/ai/knowledge_dossier_body.py | 2→2 lines | ~39 |
+| 13:53 | Edited src/backend/ai/knowledge_dossier_body.py | 2→2 lines | ~37 |
+| 13:53 | Edited src/backend/ai/knowledge_dossier_body.py | 1→2 lines | ~37 |
+| 13:56 | Created src/backend/ai/knowledge_dossier_body.py | — | ~3064 |
+| 14:00 | Created aiWork/knowledge-l2-sample/condition_dossier.py | — | ~1410 |
+| 14:01 | Edited aiWork/knowledge-l2-sample/condition_dossier.py | 9→5 lines | ~78 |
+| 14:05 | Edited src/backend/ai/knowledge_dossier_body.py | modified fragment_paths() | ~126 |
+| 14:11 | Edited src/backend/ai/search.py | modified warm_up() | ~67 |
+| 14:11 | Edited src/backend/ai/search.py | modified warm_up() | ~73 |
+| 14:14 | Created aiWork/knowledge-l2-sample/free_dossier.py | — | ~953 |
+
+## Session: 2026-11-30 14:18
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:35 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 1→2 lines | ~29 |
+| 14:35 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 2→5 lines | ~205 |
+| 14:35 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~21 |
+| 14:35 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified ie() | ~52 |
+| 14:35 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified 30() | ~88 |
+| 14:35 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 2→3 lines | ~42 |
+| 15:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified standard() | ~456 |
+| 15:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified avansate() | ~162 |
+| 15:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 3→3 lines | ~227 |
+| 15:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified atunci() | ~257 |
+| 15:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 1→5 lines | ~92 |
+| 15:28 | Created aiWork/methods-probe/replace_region.py | — | ~254 |
+| 15:28 | Created aiWork/methods-probe/spec1.txt | — | ~3646 |

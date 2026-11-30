@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-11-29T17:50:49.027Z",
-    "fileCount": 602,
+    "lastScanned": "2026-11-30T13:28:58.876Z",
+    "fileCount": 633,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "5e6c725571bd920b493510bc2d4ec59bb7d3b73b2dd287cc48fe1248d3123056",
-    "storeUpdatedAt": "2026-11-29T17:50:49.039Z",
-    "rootHash": "1102ccfa6628243e"
+    "renderedHash": "ed828385db3947cd2ddf607c1c573bdfffdea6288ec9dd42a6ffb73a312a944d",
+    "storeUpdatedAt": "2026-11-30T13:28:58.927Z",
+    "rootHash": "ddd3939c8966b07b"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -3639,26 +3639,33 @@
     },
     "src/backend/ai/herb_conditions.py": {
       "description": "Read a product's positive conditions from the same published generation as its ranking.",
-      "tokens": 1771,
-      "hash": "9704b439b34f248f",
-      "size": 6197,
-      "mtimeMs": 1793172610851.132,
-      "updatedAt": "2026-10-28T07:30:11.676Z",
+      "tokens": 1926,
+      "hash": "9675cdeb15b09800",
+      "size": 6740,
+      "mtimeMs": 1795977247683.8286,
+      "updatedAt": "2026-11-29T18:34:08.485Z",
       "source": "hook",
       "symbols": [
         {
           "name": "literal_pattern",
           "kind": "fn",
-          "startLine": 31,
-          "endLine": 34,
+          "startLine": 33,
+          "endLine": 36,
           "tokens": 34
         },
         {
           "name": "lookup_herb_conditions",
           "kind": "fn",
-          "startLine": 35,
-          "endLine": 130,
-          "tokens": 1412
+          "startLine": 37,
+          "endLine": 78,
+          "tokens": 590
+        },
+        {
+          "name": "herb_conditions_for",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 150,
+          "tokens": 956
         }
       ]
     },
@@ -3985,33 +3992,40 @@
     },
     "src/backend/ai/herb_evidence.py": {
       "description": "Read complete source fragments from one published positive-association generation.",
-      "tokens": 2546,
-      "hash": "35fd411d8720c69c",
-      "size": 8908,
-      "mtimeMs": 1792989980537.5496,
-      "updatedAt": "2026-10-26T04:46:21.592Z",
+      "tokens": 2852,
+      "hash": "116258f5b620beed",
+      "size": 9980,
+      "mtimeMs": 1795977256827.5044,
+      "updatedAt": "2026-11-29T18:34:17.063Z",
       "source": "hook",
       "symbols": [
         {
           "name": "evidence_counts",
           "kind": "fn",
-          "startLine": 56,
-          "endLine": 70,
-          "tokens": 190
+          "startLine": 59,
+          "endLine": 79,
+          "tokens": 241
+        },
+        {
+          "name": "evidence_chunk_ids",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 95,
+          "tokens": 160
         },
         {
           "name": "highlights",
           "kind": "fn",
-          "startLine": 71,
-          "endLine": 95,
+          "startLine": 96,
+          "endLine": 120,
           "tokens": 322
         },
         {
           "name": "lookup_herb_evidence",
           "kind": "fn",
-          "startLine": 96,
-          "endLine": 190,
-          "tokens": 1438
+          "startLine": 121,
+          "endLine": 221,
+          "tokens": 1496
         }
       ]
     },
@@ -5709,46 +5723,74 @@
     },
     "src/backend/ai/herb_safety.py": {
       "description": "Read published model-knowledge messages; consultation never invokes a model.",
-      "tokens": 1386,
-      "hash": "6365a11e48eea83c",
-      "size": 4850,
-      "mtimeMs": 1793651183559.4556,
-      "updatedAt": "2026-11-02T20:26:23.894Z",
+      "tokens": 2292,
+      "hash": "f0695a8cd6a6e33f",
+      "size": 8020,
+      "mtimeMs": 1795977277859.0847,
+      "updatedAt": "2026-11-29T18:34:38.687Z",
       "source": "hook",
       "symbols": [
         {
           "name": "require_run",
           "kind": "fn",
-          "startLine": 29,
-          "endLine": 36,
+          "startLine": 43,
+          "endLine": 50,
           "tokens": 77
         },
         {
           "name": "source_unavailable",
           "kind": "fn",
-          "startLine": 37,
-          "endLine": 40,
+          "startLine": 51,
+          "endLine": 54,
           "tokens": 42
         },
         {
           "name": "lookup_herb_safety",
           "kind": "fn",
-          "startLine": 41,
-          "endLine": 90,
-          "tokens": 620
+          "startLine": 55,
+          "endLine": 103,
+          "tokens": 594
+        },
+        {
+          "name": "_capitalized",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 109,
+          "tokens": 75
+        },
+        {
+          "name": "report_herb_title",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 121,
+          "tokens": 178
+        },
+        {
+          "name": "product_safety_messages",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 139,
+          "tokens": 262
+        },
+        {
+          "name": "load_report_herb_safety",
+          "kind": "fn",
+          "startLine": 140,
+          "endLine": 166,
+          "tokens": 316
         },
         {
           "name": "warning_highlights",
           "kind": "fn",
-          "startLine": 91,
-          "endLine": 114,
+          "startLine": 167,
+          "endLine": 190,
           "tokens": 302
         },
         {
           "name": "lookup_herb_safety_evidence",
           "kind": "fn",
-          "startLine": 115,
-          "endLine": 125,
+          "startLine": 191,
+          "endLine": 201,
           "tokens": 91
         }
       ]
@@ -12906,11 +12948,11 @@
     },
     "src/backend/ai/search.py": {
       "description": "Offline search over the Postgres-backed medical index. Every fragment gets",
-      "tokens": 9686,
-      "hash": "d350425f55573b9f",
-      "size": 33909,
-      "mtimeMs": 1795936240313.3372,
-      "updatedAt": "2026-11-29T07:10:40.534Z",
+      "tokens": 9760,
+      "hash": "c6aca68274bb3f39",
+      "size": 34167,
+      "mtimeMs": 1796040719479.468,
+      "updatedAt": "2026-11-30T12:11:59.734Z",
       "source": "hook",
       "symbols": [
         {
@@ -13015,70 +13057,70 @@
           "name": "lexical_query",
           "kind": "fn",
           "startLine": 265,
-          "endLine": 420,
-          "tokens": 2342
+          "endLine": 421,
+          "tokens": 2368
         },
         {
           "name": "question_run",
           "kind": "fn",
-          "startLine": 421,
-          "endLine": 427,
-          "tokens": 93
+          "startLine": 422,
+          "endLine": 430,
+          "tokens": 114
         },
         {
           "name": "formula_uses_questions",
           "kind": "fn",
-          "startLine": 428,
-          "endLine": 492,
+          "startLine": 431,
+          "endLine": 496,
           "tokens": 1013
         },
         {
           "name": "rank",
           "kind": "fn",
-          "startLine": 493,
-          "endLine": 507,
+          "startLine": 497,
+          "endLine": 511,
           "tokens": 153
         },
         {
           "name": "_rank",
           "kind": "fn",
-          "startLine": 508,
-          "endLine": 622,
+          "startLine": 512,
+          "endLine": 626,
           "tokens": 1631
         },
         {
           "name": "_lexical_band_width",
           "kind": "fn",
-          "startLine": 623,
-          "endLine": 627,
+          "startLine": 627,
+          "endLine": 631,
           "tokens": 50
         },
         {
           "name": "_finite_rank",
           "kind": "fn",
-          "startLine": 628,
-          "endLine": 633,
+          "startLine": 632,
+          "endLine": 637,
           "tokens": 72
         },
         {
           "name": "published_query_model",
           "kind": "fn",
-          "startLine": 634,
-          "endLine": 642,
-          "tokens": 135
+          "startLine": 638,
+          "endLine": 647,
+          "tokens": 151
         },
         {
           "name": "warm_up",
           "kind": "fn",
-          "startLine": 643,
-          "endLine": 647,
-          "tokens": 50
+          "startLine": 648,
+          "endLine": 652,
+          "tokens": 55
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 648,
-          "endLine": 699,
+          "startLine": 653,
+          "endLine": 704,
           "tokens": 618
         }
       ]
@@ -15106,11 +15148,11 @@
     },
     "aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md": {
       "description": "Plan: învățare multinivel (L0–L4) din fragmente și embeddinguri",
-      "tokens": 43331,
-      "hash": "dcb082ea06fbb624",
-      "size": 180688,
-      "mtimeMs": 1795974648783.089,
-      "updatedAt": "2026-11-29T17:50:49.026Z",
+      "tokens": 55334,
+      "hash": "1c3ddc2cbea36655",
+      "size": 231100,
+      "mtimeMs": 1796045265620.849,
+      "updatedAt": "2026-11-30T13:27:45.868Z",
       "source": "hook"
     },
     "aiWork/knowledge-l1-pilot/l1_pilot.py": {
@@ -15380,11 +15422,11 @@
     },
     "src/backend/ai/knowledge_l1.py": {
       "description": "Level 1 of the multilevel knowledge: prompt, output schema, windows, quote location, linking.",
-      "tokens": 8246,
-      "hash": "49a2341b0440545b",
-      "size": 28858,
-      "mtimeMs": 1795963172434.3271,
-      "updatedAt": "2026-11-29T14:39:32.700Z",
+      "tokens": 8314,
+      "hash": "5244c25c9810f4b8",
+      "size": 29099,
+      "mtimeMs": 1795977457849.136,
+      "updatedAt": "2026-11-29T18:37:38.686Z",
       "source": "hook",
       "symbols": [
         {
@@ -15566,39 +15608,39 @@
           "name": "CatalogLinker",
           "kind": "class",
           "startLine": 554,
-          "endLine": 650,
-          "tokens": 1386
+          "endLine": 655,
+          "tokens": 1454
         },
         {
           "name": "strip_diacritics",
           "kind": "fn",
-          "startLine": 651,
-          "endLine": 682,
+          "startLine": 656,
+          "endLine": 687,
           "tokens": 368
         },
         {
           "name": "finish_claim",
           "kind": "fn",
-          "startLine": 683,
-          "endLine": 714,
+          "startLine": 688,
+          "endLine": 719,
           "tokens": 394
         },
         {
           "name": "claim_identity",
           "kind": "fn",
-          "startLine": 715,
-          "endLine": 721,
+          "startLine": 720,
+          "endLine": 726,
           "tokens": 71
         }
       ]
     },
     "src/backend/ai/knowledge_repository.py": {
       "description": "Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047).",
-      "tokens": 7964,
-      "hash": "db398ad3024cfd8a",
-      "size": 27873,
-      "mtimeMs": 1795962773799.02,
-      "updatedAt": "2026-11-29T14:32:54.695Z",
+      "tokens": 9670,
+      "hash": "e43c36ef5c65728c",
+      "size": 33842,
+      "mtimeMs": 1796030187472.1458,
+      "updatedAt": "2026-11-30T09:16:27.720Z",
       "source": "hook",
       "symbols": [
         {
@@ -15647,8 +15689,8 @@
           "name": "KnowledgeRepository",
           "kind": "class",
           "startLine": 118,
-          "endLine": 647,
-          "tokens": 6779
+          "endLine": 786,
+          "tokens": 8445
         }
       ]
     },
@@ -17074,6 +17116,1153 @@
       "size": 2737,
       "mtimeMs": 1795962560980.5059,
       "updatedAt": "2026-11-29T14:29:21.792Z",
+      "source": "hook"
+    },
+    "src/backend/ai/prompts/knowledge_l2_system.md": {
+      "description": "",
+      "tokens": 460,
+      "hash": "df430d15e7b7f92b",
+      "size": 1843,
+      "mtimeMs": 1795977553604.2297,
+      "updatedAt": "2026-11-29T18:39:14.430Z",
+      "source": "hook"
+    },
+    "src/backend/ai/prompts/en/knowledge_l2_system.md": {
+      "description": "",
+      "tokens": 442,
+      "hash": "cc5d10a268a66833",
+      "size": 1767,
+      "mtimeMs": 1795977566932.9795,
+      "updatedAt": "2026-11-29T18:39:27.751Z",
+      "source": "hook"
+    },
+    "src/backend/ai/knowledge_l2.py": {
+      "description": "Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts.",
+      "tokens": 5385,
+      "hash": "d4026cc994bdd6af",
+      "size": 18845,
+      "mtimeMs": 1796030133361.0085,
+      "updatedAt": "2026-11-30T09:15:33.604Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "sha256_text",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 87,
+          "tokens": 28
+        },
+        {
+          "name": "system_prompt",
+          "kind": "fn",
+          "startLine": 88,
+          "endLine": 91,
+          "tokens": 27
+        },
+        {
+          "name": "_sentence_schema",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 113,
+          "tokens": 196
+        },
+        {
+          "name": "_titled",
+          "kind": "fn",
+          "startLine": 114,
+          "endLine": 117,
+          "tokens": 33
+        },
+        {
+          "name": "response_schema",
+          "kind": "fn",
+          "startLine": 118,
+          "endLine": 140,
+          "tokens": 213
+        },
+        {
+          "name": "prompt_sha256",
+          "kind": "fn",
+          "startLine": 141,
+          "endLine": 171,
+          "tokens": 283
+        },
+        {
+          "name": "request_key",
+          "kind": "fn",
+          "startLine": 172,
+          "endLine": 176,
+          "tokens": 51
+        },
+        {
+          "name": "DossierFact",
+          "kind": "class",
+          "startLine": 177,
+          "endLine": 205,
+          "tokens": 281
+        },
+        {
+          "name": "DossierFragment",
+          "kind": "class",
+          "startLine": 206,
+          "endLine": 215,
+          "tokens": 65
+        },
+        {
+          "name": "DossierRequest",
+          "kind": "class",
+          "startLine": 216,
+          "endLine": 227,
+          "tokens": 95
+        },
+        {
+          "name": "Sentence",
+          "kind": "class",
+          "startLine": 228,
+          "endLine": 235,
+          "tokens": 52
+        },
+        {
+          "name": "ParsedAnswer",
+          "kind": "class",
+          "startLine": 236,
+          "endLine": 246,
+          "tokens": 118
+        },
+        {
+          "name": "fact_line",
+          "kind": "fn",
+          "startLine": 247,
+          "endLine": 261,
+          "tokens": 156
+        },
+        {
+          "name": "select_facts",
+          "kind": "fn",
+          "startLine": 262,
+          "endLine": 284,
+          "tokens": 219
+        },
+        {
+          "name": "select_fragments",
+          "kind": "fn",
+          "startLine": 285,
+          "endLine": 302,
+          "tokens": 157
+        },
+        {
+          "name": "build_request",
+          "kind": "fn",
+          "startLine": 303,
+          "endLine": 317,
+          "tokens": 119
+        },
+        {
+          "name": "user_message",
+          "kind": "fn",
+          "startLine": 318,
+          "endLine": 343,
+          "tokens": 294
+        },
+        {
+          "name": "worth_asking",
+          "kind": "fn",
+          "startLine": 344,
+          "endLine": 347,
+          "tokens": 33
+        },
+        {
+          "name": "_text",
+          "kind": "fn",
+          "startLine": 348,
+          "endLine": 353,
+          "tokens": 86
+        },
+        {
+          "name": "_title",
+          "kind": "fn",
+          "startLine": 354,
+          "endLine": 363,
+          "tokens": 170
+        },
+        {
+          "name": "parse_answer",
+          "kind": "fn",
+          "startLine": 364,
+          "endLine": 456,
+          "tokens": 1036
+        },
+        {
+          "name": "section_title",
+          "kind": "fn",
+          "startLine": 457,
+          "endLine": 462,
+          "tokens": 88
+        },
+        {
+          "name": "dossier_body",
+          "kind": "fn",
+          "startLine": 463,
+          "endLine": 487,
+          "tokens": 246
+        },
+        {
+          "name": "quote_spans",
+          "kind": "fn",
+          "startLine": 488,
+          "endLine": 497,
+          "tokens": 140
+        }
+      ]
+    },
+    "src/backend/ai/knowledge_dossier_inputs.py": {
+      "description": "Inputs of the level 2 dossiers (plan section 26), read once per build in one index snapshot.",
+      "tokens": 8906,
+      "hash": "1818c6817da767c6",
+      "size": 31172,
+      "mtimeMs": 1796034656216.4763,
+      "updatedAt": "2026-11-30T10:30:56.464Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Subject",
+          "kind": "class",
+          "startLine": 91,
+          "endLine": 103,
+          "tokens": 111
+        },
+        {
+          "name": "DossierPlan",
+          "kind": "class",
+          "startLine": 104,
+          "endLine": 123,
+          "tokens": 232
+        },
+        {
+          "name": "PlanSources",
+          "kind": "class",
+          "startLine": 124,
+          "endLine": 134,
+          "tokens": 101
+        },
+        {
+          "name": "_Facts",
+          "kind": "class",
+          "startLine": 135,
+          "endLine": 139,
+          "tokens": 59
+        },
+        {
+          "name": "_qualifiers",
+          "kind": "fn",
+          "startLine": 140,
+          "endLine": 145,
+          "tokens": 51
+        },
+        {
+          "name": "dossier_fact",
+          "kind": "fn",
+          "startLine": 146,
+          "endLine": 176,
+          "tokens": 308
+        },
+        {
+          "name": "_index_facts",
+          "kind": "fn",
+          "startLine": 177,
+          "endLine": 189,
+          "tokens": 157
+        },
+        {
+          "name": "_unique",
+          "kind": "fn",
+          "startLine": 190,
+          "endLine": 196,
+          "tokens": 106
+        },
+        {
+          "name": "_terms",
+          "kind": "fn",
+          "startLine": 197,
+          "endLine": 208,
+          "tokens": 133
+        },
+        {
+          "name": "_plan",
+          "kind": "fn",
+          "startLine": 209,
+          "endLine": 245,
+          "tokens": 364
+        },
+        {
+          "name": "_top",
+          "kind": "fn",
+          "startLine": 246,
+          "endLine": 291,
+          "tokens": 474
+        },
+        {
+          "name": "_recommendations",
+          "kind": "fn",
+          "startLine": 292,
+          "endLine": 338,
+          "tokens": 551
+        },
+        {
+          "name": "_fold",
+          "kind": "fn",
+          "startLine": 339,
+          "endLine": 342,
+          "tokens": 22
+        },
+        {
+          "name": "names_any",
+          "kind": "fn",
+          "startLine": 343,
+          "endLine": 355,
+          "tokens": 162
+        },
+        {
+          "name": "closest_mention",
+          "kind": "fn",
+          "startLine": 356,
+          "endLine": 373,
+          "tokens": 222
+        },
+        {
+          "name": "_prohibitions",
+          "kind": "fn",
+          "startLine": 374,
+          "endLine": 393,
+          "tokens": 196
+        },
+        {
+          "name": "_condition_plans",
+          "kind": "fn",
+          "startLine": 394,
+          "endLine": 498,
+          "tokens": 1175
+        },
+        {
+          "name": "mentions",
+          "kind": "fn",
+          "startLine": 499,
+          "endLine": 518,
+          "tokens": 233
+        },
+        {
+          "name": "_herb_plans",
+          "kind": "fn",
+          "startLine": 519,
+          "endLine": 667,
+          "tokens": 1652
+        },
+        {
+          "name": "free_facts",
+          "kind": "fn",
+          "startLine": 668,
+          "endLine": 677,
+          "tokens": 120
+        },
+        {
+          "name": "FreeGrouping",
+          "kind": "class",
+          "startLine": 678,
+          "endLine": 686,
+          "tokens": 127
+        },
+        {
+          "name": "free_plans",
+          "kind": "fn",
+          "startLine": 687,
+          "endLine": 738,
+          "tokens": 516
+        },
+        {
+          "name": "dossier_fragments",
+          "kind": "fn",
+          "startLine": 739,
+          "endLine": 753,
+          "tokens": 159
+        },
+        {
+          "name": "dossier_plans",
+          "kind": "fn",
+          "startLine": 754,
+          "endLine": 788,
+          "tokens": 423
+        }
+      ]
+    },
+    "src/scripts/knowledge_level_two.py": {
+      "description": "Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts.",
+      "tokens": 7728,
+      "hash": "381af6067de678e6",
+      "size": 27048,
+      "mtimeMs": 1796030263804.3362,
+      "updatedAt": "2026-11-30T09:17:44.039Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "request_tokens",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 96,
+          "tokens": 42
+        },
+        {
+          "name": "_Slot",
+          "kind": "class",
+          "startLine": 97,
+          "endLine": 115,
+          "tokens": 166
+        },
+        {
+          "name": "merge_quotes",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 126,
+          "tokens": 147
+        },
+        {
+          "name": "source_generations",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 142,
+          "tokens": 191
+        },
+        {
+          "name": "sample_plans",
+          "kind": "fn",
+          "startLine": 143,
+          "endLine": 161,
+          "tokens": 154
+        },
+        {
+          "name": "LevelTwoBuild",
+          "kind": "class",
+          "startLine": 162,
+          "endLine": 436,
+          "tokens": 3444
+        },
+        {
+          "name": "write_review",
+          "kind": "fn",
+          "startLine": 437,
+          "endLine": 495,
+          "tokens": 746
+        },
+        {
+          "name": "build_level_two",
+          "kind": "fn",
+          "startLine": 496,
+          "endLine": 651,
+          "tokens": 1775
+        }
+      ]
+    },
+    "src/backend/ai/knowledge_dossier_condition.py": {
+      "description": "The computed dossier of a condition (level 2, plan section 26): every section from the data.",
+      "tokens": 3660,
+      "hash": "f6bd50d40a74cbb0",
+      "size": 12808,
+      "mtimeMs": 1796025378208.6946,
+      "updatedAt": "2026-11-30T07:56:19.141Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "TopHerb",
+          "kind": "class",
+          "startLine": 60,
+          "endLine": 71,
+          "tokens": 69
+        },
+        {
+          "name": "Recommendation",
+          "kind": "class",
+          "startLine": 72,
+          "endLine": 83,
+          "tokens": 88
+        },
+        {
+          "name": "Prohibition",
+          "kind": "class",
+          "startLine": 84,
+          "endLine": 90,
+          "tokens": 29
+        },
+        {
+          "name": "ConditionDossier",
+          "kind": "class",
+          "startLine": 91,
+          "endLine": 104,
+          "tokens": 191
+        },
+        {
+          "name": "sentence_span",
+          "kind": "fn",
+          "startLine": 105,
+          "endLine": 111,
+          "tokens": 106
+        },
+        {
+          "name": "_documents",
+          "kind": "fn",
+          "startLine": 112,
+          "endLine": 115,
+          "tokens": 31
+        },
+        {
+          "name": "fact_line",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 126,
+          "tokens": 118
+        },
+        {
+          "name": "_unique",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 139,
+          "tokens": 128
+        },
+        {
+          "name": "describes",
+          "kind": "fn",
+          "startLine": 140,
+          "endLine": 146,
+          "tokens": 76
+        },
+        {
+          "name": "_Sorted",
+          "kind": "class",
+          "startLine": 147,
+          "endLine": 157,
+          "tokens": 199
+        },
+        {
+          "name": "_sort",
+          "kind": "fn",
+          "startLine": 158,
+          "endLine": 192,
+          "tokens": 482
+        },
+        {
+          "name": "condition_dossier",
+          "kind": "fn",
+          "startLine": 193,
+          "endLine": 310,
+          "tokens": 1392
+        },
+        {
+          "name": "fact_support",
+          "kind": "fn",
+          "startLine": 311,
+          "endLine": 314,
+          "tokens": 39
+        },
+        {
+          "name": "fact_against",
+          "kind": "fn",
+          "startLine": 315,
+          "endLine": 317,
+          "tokens": 32
+        }
+      ]
+    },
+    "aiWork/e8-check/edit_inputs.py": {
+      "description": "PlanSources: rep",
+      "tokens": 2075,
+      "hash": "a9c3d1033fe98b5c",
+      "size": 7264,
+      "mtimeMs": 1796025486165.5554,
+      "updatedAt": "2026-11-30T07:58:07.008Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "rep",
+          "kind": "fn",
+          "startLine": 7,
+          "endLine": 58,
+          "tokens": 749
+        },
+        {
+          "name": "PlanSources",
+          "kind": "class",
+          "startLine": 59,
+          "endLine": 68,
+          "tokens": 122
+        },
+        {
+          "name": "PlanSources",
+          "kind": "class",
+          "startLine": 69,
+          "endLine": 91,
+          "tokens": 282
+        },
+        {
+          "name": "_tidy",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 101,
+          "tokens": 71
+        },
+        {
+          "name": "_plan",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 176,
+          "tokens": 818
+        }
+      ]
+    },
+    "aiWork/e8-check/condition_plans.py.txt": {
+      "description": "The products of the chat's top for the condition with their keys (herb:<Romanian name>): the top",
+      "tokens": 1819,
+      "hash": "42c1e5320f88ec6e",
+      "size": 7274,
+      "mtimeMs": 1796025489598.9956,
+      "updatedAt": "2026-11-30T07:58:10.188Z",
+      "source": "hook"
+    },
+    "aiWork/e8-check/edit_texts.py": {
+      "description": "",
+      "tokens": 1475,
+      "hash": "75f54d0c5458681a",
+      "size": 5201,
+      "mtimeMs": 1796025543523.398,
+      "updatedAt": "2026-11-30T07:59:04.354Z",
+      "source": "hook"
+    },
+    "aiWork/e8-check/render_condition.py": {
+      "description": "Read-only: the L2 dossier of one condition as the new code builds it, without the model's intro.",
+      "tokens": 603,
+      "hash": "5b08370b1e82e5f3",
+      "size": 2112,
+      "mtimeMs": 1796025672925.9358,
+      "updatedAt": "2026-11-30T08:01:13.171Z",
+      "source": "hook"
+    },
+    "aiWork/e8-check/edit_intro.py": {
+      "description": "edit, build_request, build_request, listed",
+      "tokens": 901,
+      "hash": "d68c8fbd52e04b9a",
+      "size": 3153,
+      "mtimeMs": 1796025867782.5735,
+      "updatedAt": "2026-11-30T08:04:28.017Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "edit",
+          "kind": "fn",
+          "startLine": 4,
+          "endLine": 102,
+          "tokens": 894
+        }
+      ]
+    },
+    "aiWork/e8-check/intro_live.py": {
+      "description": "Live check of the condition intro: plans, one model request per named condition, the full body.",
+      "tokens": 660,
+      "hash": "58c9db1d5a0c9536",
+      "size": 2309,
+      "mtimeMs": 1796025883474.011,
+      "updatedAt": "2026-11-30T08:04:43.737Z",
+      "source": "hook"
+    },
+    "aiWork/e8-check/edit_docs.py": {
+      "description": "edit",
+      "tokens": 1217,
+      "hash": "86900433801d7519",
+      "size": 4327,
+      "mtimeMs": 1796025909973.1455,
+      "updatedAt": "2026-11-30T08:05:10.216Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "edit",
+          "kind": "fn",
+          "startLine": 4,
+          "endLine": 76,
+          "tokens": 1209
+        }
+      ]
+    },
+    "aiWork/e8-check/plan_26_6.md": {
+      "description": "## 26.6 Dosarul afecțiunii, calculat din date (decis și implementat 2026-11-30)",
+      "tokens": 1244,
+      "hash": "40f445c8b8f50d77",
+      "size": 5240,
+      "mtimeMs": 1796025936924.3347,
+      "updatedAt": "2026-11-30T08:05:37.166Z",
+      "source": "hook"
+    },
+    "aiWork/e8-check/edit_l2_intro.py": {
+      "description": "",
+      "tokens": 405,
+      "hash": "618889d40513ff82",
+      "size": 1417,
+      "mtimeMs": 1796028172074.906,
+      "updatedAt": "2026-11-30T08:42:52.343Z",
+      "source": "hook"
+    },
+    "src/backend/ai/knowledge_dossier_product.py": {
+      "description": "The computed dossier of a product (level 2, plan section 26): every section from the data.",
+      "tokens": 2720,
+      "hash": "f763a552b1367f77",
+      "size": 9521,
+      "mtimeMs": 1796039578703.3076,
+      "updatedAt": "2026-11-30T11:52:58.948Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ProductProhibition",
+          "kind": "class",
+          "startLine": 36,
+          "endLine": 41,
+          "tokens": 27
+        },
+        {
+          "name": "ProductDossier",
+          "kind": "class",
+          "startLine": 42,
+          "endLine": 56,
+          "tokens": 180
+        },
+        {
+          "name": "fragment_paths",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 64,
+          "tokens": 110
+        },
+        {
+          "name": "_other",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 70,
+          "tokens": 52
+        },
+        {
+          "name": "product_dossier",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 244,
+          "tokens": 1904
+        }
+      ]
+    },
+    "aiWork/e8-check/herb_plans.py.txt": {
+      "description": "The positive recommendations the positive ranking kept (the evidence the chat's \"View source",
+      "tokens": 778,
+      "hash": "970318088fe8196e",
+      "size": 3112,
+      "mtimeMs": 1796028243602.832,
+      "updatedAt": "2026-11-30T08:44:03.834Z",
+      "source": "hook"
+    },
+    "aiWork/e8-check/herb_plans2.py.txt": {
+      "description": "The sentences of the index that name each product key, for the products the library says nothing",
+      "tokens": 1543,
+      "hash": "4642e6130ae6d88d",
+      "size": 6169,
+      "mtimeMs": 1796028274906.4673,
+      "updatedAt": "2026-11-30T08:44:35.821Z",
+      "source": "hook"
+    },
+    "aiWork/e8-check/edit_inputs2.py": {
+      "description": "rep, dossier_fragments",
+      "tokens": 522,
+      "hash": "1f97db31c859e49e",
+      "size": 1824,
+      "mtimeMs": 1796028278852.5542,
+      "updatedAt": "2026-11-30T08:44:39.709Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "rep",
+          "kind": "fn",
+          "startLine": 7,
+          "endLine": 47,
+          "tokens": 488
+        }
+      ]
+    },
+    "aiWork/e8-check/remove_dead.py": {
+      "description": "drop_function",
+      "tokens": 284,
+      "hash": "314ad6fd2f98969f",
+      "size": 994,
+      "mtimeMs": 1796028314370.4653,
+      "updatedAt": "2026-11-30T08:45:14.622Z",
+      "source": "hook"
+    },
+    "aiWork/e8-check/edit_texts2.py": {
+      "description": "",
+      "tokens": 906,
+      "hash": "c926f4361a48b58c",
+      "size": 3189,
+      "mtimeMs": 1796028336232.5837,
+      "updatedAt": "2026-11-30T08:45:36.474Z",
+      "source": "hook"
+    },
+    "aiWork/e8-check/edit_mention.py": {
+      "description": "rep, names_any",
+      "tokens": 666,
+      "hash": "003c1419b5879e23",
+      "size": 2330,
+      "mtimeMs": 1796028883086.4211,
+      "updatedAt": "2026-11-30T08:54:43.335Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "rep",
+          "kind": "fn",
+          "startLine": 7,
+          "endLine": 35,
+          "tokens": 340
+        },
+        {
+          "name": "names_any",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 61,
+          "tokens": 293
+        }
+      ]
+    },
+    "aiWork/e8-check/plan_26_7.md": {
+      "description": "## 26.7 Introducerea afecțiunii și dosarul produsului, fără model (decis și implementat 2026-11-30)",
+      "tokens": 922,
+      "hash": "82a88fc981536e7f",
+      "size": 3871,
+      "mtimeMs": 1796029114495.2664,
+      "updatedAt": "2026-11-30T08:58:34.746Z",
+      "source": "hook"
+    },
+    "aiWork/e8-check/edit_docs2.py": {
+      "description": "",
+      "tokens": 940,
+      "hash": "b63ab6c67515e4e8",
+      "size": 3335,
+      "mtimeMs": 1796029115480.3435,
+      "updatedAt": "2026-11-30T08:58:35.729Z",
+      "source": "hook"
+    },
+    "src/backend/ai/knowledge_dossier_free.py": {
+      "description": "The free dossiers of level 2 (plan section 26.8): the L1 facts that name no catalog entity.",
+      "tokens": 2369,
+      "hash": "a8ff506ea2148e44",
+      "size": 8290,
+      "mtimeMs": 1796034677988.3718,
+      "updatedAt": "2026-11-30T10:31:18.230Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_catalog",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 52,
+          "tokens": 63
+        },
+        {
+          "name": "is_free",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 57,
+          "tokens": 41
+        },
+        {
+          "name": "Grouping",
+          "kind": "class",
+          "startLine": 58,
+          "endLine": 66,
+          "tokens": 72
+        },
+        {
+          "name": "_normalized",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 73,
+          "tokens": 104
+        },
+        {
+          "name": "group_facts",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 126,
+          "tokens": 638
+        },
+        {
+          "name": "group_unit",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 131,
+          "tokens": 62
+        },
+        {
+          "name": "_fold",
+          "kind": "fn",
+          "startLine": 132,
+          "endLine": 136,
+          "tokens": 52
+        },
+        {
+          "name": "subjects",
+          "kind": "fn",
+          "startLine": 137,
+          "endLine": 148,
+          "tokens": 120
+        },
+        {
+          "name": "fallback_title",
+          "kind": "fn",
+          "startLine": 149,
+          "endLine": 155,
+          "tokens": 58
+        },
+        {
+          "name": "FreeDossier",
+          "kind": "class",
+          "startLine": 156,
+          "endLine": 161,
+          "tokens": 48
+        },
+        {
+          "name": "_relation_title",
+          "kind": "fn",
+          "startLine": 162,
+          "endLine": 169,
+          "tokens": 113
+        },
+        {
+          "name": "free_dossier",
+          "kind": "fn",
+          "startLine": 170,
+          "endLine": 212,
+          "tokens": 545
+        }
+      ]
+    },
+    "aiWork/knowledge-l2-free/pilot.py": {
+      "description": "E8b pilot: the grouping of the free L1 facts (plan 26.8), measured on the published RO level 1.",
+      "tokens": 1308,
+      "hash": "a425a6a47bf245ff",
+      "size": 4576,
+      "mtimeMs": 1796030357794.966,
+      "updatedAt": "2026-11-30T09:19:18.032Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "labels_of",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 44,
+          "tokens": 61
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 108,
+          "tokens": 824
+        }
+      ]
+    },
+    "src/backend/ai/knowledge_dossier_body.py": {
+      "description": "The JSON body of a level 2 dossier (knowledge_items.body) and its text for reading and embedding.",
+      "tokens": 3186,
+      "hash": "f91c8d08a0c25345",
+      "size": 11151,
+      "mtimeMs": 1796040346283.605,
+      "updatedAt": "2026-11-30T12:05:46.547Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "fragment_paths",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 53,
+          "tokens": 64
+        },
+        {
+          "name": "fact_node",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 73,
+          "tokens": 186
+        },
+        {
+          "name": "from_fact",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 78,
+          "tokens": 69
+        },
+        {
+          "name": "conflict_node",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 90,
+          "tokens": 86
+        },
+        {
+          "name": "sentence_node",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 94,
+          "tokens": 40
+        },
+        {
+          "name": "text_node",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 101,
+          "tokens": 53
+        },
+        {
+          "name": "section",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 106,
+          "tokens": 66
+        },
+        {
+          "name": "_label",
+          "kind": "fn",
+          "startLine": 107,
+          "endLine": 113,
+          "tokens": 89
+        },
+        {
+          "name": "fact_text",
+          "kind": "fn",
+          "startLine": 114,
+          "endLine": 137,
+          "tokens": 272
+        },
+        {
+          "name": "node_text",
+          "kind": "fn",
+          "startLine": 138,
+          "endLine": 158,
+          "tokens": 216
+        },
+        {
+          "name": "_fold",
+          "kind": "fn",
+          "startLine": 159,
+          "endLine": 163,
+          "tokens": 50
+        },
+        {
+          "name": "unique_nodes",
+          "kind": "fn",
+          "startLine": 164,
+          "endLine": 174,
+          "tokens": 76
+        },
+        {
+          "name": "_strip",
+          "kind": "fn",
+          "startLine": 175,
+          "endLine": 186,
+          "tokens": 138
+        },
+        {
+          "name": "_cite",
+          "kind": "fn",
+          "startLine": 187,
+          "endLine": 199,
+          "tokens": 139
+        },
+        {
+          "name": "dossier_json",
+          "kind": "fn",
+          "startLine": 200,
+          "endLine": 234,
+          "tokens": 358
+        },
+        {
+          "name": "_shown",
+          "kind": "fn",
+          "startLine": 235,
+          "endLine": 238,
+          "tokens": 32
+        },
+        {
+          "name": "parse",
+          "kind": "fn",
+          "startLine": 239,
+          "endLine": 248,
+          "tokens": 78
+        },
+        {
+          "name": "_node_lines",
+          "kind": "fn",
+          "startLine": 249,
+          "endLine": 262,
+          "tokens": 128
+        },
+        {
+          "name": "_section_lines",
+          "kind": "fn",
+          "startLine": 263,
+          "endLine": 288,
+          "tokens": 270
+        },
+        {
+          "name": "render_text",
+          "kind": "fn",
+          "startLine": 289,
+          "endLine": 307,
+          "tokens": 212
+        }
+      ]
+    },
+    "aiWork/knowledge-l2-sample/condition_dossier.py": {
+      "description": "Builds the level-2 dossier of one condition (no writes to the knowledge runs) as JSON and text.",
+      "tokens": 1346,
+      "hash": "48ae668ba3a2d926",
+      "size": 4709,
+      "mtimeMs": 1796040116825.2583,
+      "updatedAt": "2026-11-30T12:01:57.071Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "only_one",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 105,
+          "tokens": 847
+        }
+      ]
+    },
+    "aiWork/knowledge-l2-sample/free_dossier.py": {
+      "description": "Builds free level-2 dossiers (no writes to the knowledge runs) as JSON and text.",
+      "tokens": 953,
+      "hash": "1ea0c02cfe29ef51",
+      "size": 3334,
+      "mtimeMs": 1796040874215.443,
+      "updatedAt": "2026-11-30T12:14:34.452Z",
+      "source": "hook"
+    },
+    "aiWork/methods-probe/replace_region.py": {
+      "description": "Replace a region of a UTF-8 file: from START (inclusive) to END (inclusive) with NEW.",
+      "tokens": 254,
+      "hash": "a61752795cb8ac52",
+      "size": 889,
+      "mtimeMs": 1796045282704.7249,
+      "updatedAt": "2026-11-30T13:28:02.940Z",
+      "source": "hook"
+    },
+    "aiWork/methods-probe/spec1.txt": {
+      "description": "",
+      "tokens": 3418,
+      "hash": "dcb7b395796ed62b",
+      "size": 14253,
+      "mtimeMs": 1796045338055.324,
+      "updatedAt": "2026-11-30T13:28:58.873Z",
       "source": "hook"
     }
   },

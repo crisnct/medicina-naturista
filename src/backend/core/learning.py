@@ -19,7 +19,7 @@ from backend.core.texts import tr
 
 LEVELS = (1, 2, 3, 4)
 # The levels scripts/build_knowledge.py can build so far; the others are shown, but not started.
-IMPLEMENTED_LEVELS = (1,)
+IMPLEMENTED_LEVELS = (1, 2)
 # Statuses of an unfinished full run, which the next start of its level continues.
 UNFINISHED_STATUSES = frozenset({"queued", "running", "paused", "stopping", "failed"})
 # Weight of the newest sample in the moving average of the seconds per unit: the estimate follows a
@@ -101,10 +101,17 @@ class KnowledgeRun:
         return self.seconds_per_unit
 
     # The time the build worked on the run, pauses left out: the extraction, the vectors and the
-    # consolidation, summed over every resume. None for a run that recorded none of them.
+    # consolidation (level 1), the preparation and the writing of the dossiers (level 2), summed
+    # over every resume. None for a run that recorded none of them.
     @property
     def work_seconds(self) -> int | None:
-        keys = ("extraction_seconds", "embedding_seconds", "consolidation_seconds")
+        keys = (
+            "extraction_seconds",
+            "embedding_seconds",
+            "consolidation_seconds",
+            "preparing_seconds",
+            "writing_seconds",
+        )
         parts = [self.counters.get(key) for key in keys]
         values = [float(part) for part in parts if isinstance(part, (int, float))]
         return round(sum(values)) if values else None
@@ -418,6 +425,35 @@ def _embedding_work(
     return done, total, round(max(0, total - done) * per_item + fragments_left * (speed or 0))
 
 
+# A higher level counts its units (level 2: dossiers) only once its run has read its inputs, so the
+# progress is that of the working run: unknown while it prepares, then the units of every
+# unfinished language, the vectors while it embeds. The time left uses the run's own speed.
+def _upper_level_work(
+    level: int, runs: Sequence[KnowledgeRun], snapshot: LearningSnapshot, status: LevelStatus
+) -> tuple[int | None, int | None, int | None, str | None]:
+    unfinished = [run for run in runs if run.unfinished]
+    working = next(
+        (run for run in unfinished if run.status in ("running", "stopping")),
+        unfinished[0] if unfinished else None,
+    )
+    if working is None:
+        return None, None, None, None
+    phase = working.counters.get("phase")
+    phase = str(phase) if isinstance(phase, str) else None
+    speed = _speed(level, unfinished, snapshot)
+    if phase == "embedding":
+        done, total, eta = _embedding_work(working, 0, speed, status)
+        return done, total, eta, phase
+    if phase == "preparing" or not working.units_total:
+        return None, None, None, phase
+    done = sum(run.units_done for run in unfinished if run.units_total)
+    total = sum(run.units_total or 0 for run in unfinished)
+    eta = (
+        round(max(0, total - done) * speed) if speed is not None and status != "stopping" else None
+    )
+    return done, total, eta, phase
+
+
 def learning_state(
     snapshot: LearningSnapshot,
     jobs: BuildJobs | None,
@@ -507,6 +543,10 @@ def learning_state(
             # The consolidation (facts, conflicts, graph) has no unit count; it takes minutes.
             if phase == "consolidating":
                 eta = None
+        elif level > 1 and status in ("running", "stopping", "paused_for_report"):
+            units_done, units_total, eta, phase = _upper_level_work(
+                level, [run for run in level_latest if run is not None], snapshot, status
+            )
         levels.append(
             {
                 "level": level,

@@ -1,4 +1,4 @@
-"""Build the multilevel knowledge from the index fragments (plan 2026-11-27); level 1 for now.
+"""Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 1 and 2.
 
 Runs on the host, never in the web process, with local models only (the corpus never leaves the
 machine). Level 1 sends every distinct fragment of a language, in windows, to KNOWLEDGE_L1_MODEL,
@@ -9,7 +9,8 @@ continues on the next start, and a language whose published run is up to date is
 whose fragments all come from the cache never starts the model's server. A run that would withdraw
 the sources of over a fifth of the published run's fragments needs --confirm-removal (plan 5.4c).
 --sample N writes an unpublished run and a review file. Only Romanian is built unless
-KNOWLEDGE_ENGLISH_ENABLED is on.
+KNOWLEDGE_ENGLISH_ENABLED is on. Level 2, the dossiers of the catalog's conditions and products,
+is in scripts/knowledge_level_two.py.
 
 The app starts and stops it through the LLM host agent (plan 5.4b). A stop is the stop file: the
 build sends no new request, finishes the ones in flight, stops the model servers it started, marks
@@ -47,6 +48,7 @@ from backend.ai.knowledge_consolidation import (
     merge_terms,
     term_counts,
 )
+from backend.ai.knowledge_dossier_body import render_text
 from backend.ai.knowledge_l1 import (
     MAX_OUTPUT_TOKENS,
     CatalogLinker,
@@ -72,7 +74,13 @@ from backend.ai.knowledge_repository import Fragment, IndexSnapshot, KnowledgeRe
 from backend.ai.vllm_embed_server import running_embedding_server
 from backend.config import Settings, configure_settings, knowledge_languages
 from backend.core.language import LANGUAGES, Language, language_scope
-from backend.core.learning import SPEED_SAMPLE_UNITS, IndexChanges, up_to_date, update_speed
+from backend.core.learning import (
+    IMPLEMENTED_LEVELS,
+    SPEED_SAMPLE_UNITS,
+    IndexChanges,
+    up_to_date,
+    update_speed,
+)
 from backend.core.report_models import REPORT_MODELS, ReportModel
 
 logger = logging.getLogger("naturist.knowledge")
@@ -154,12 +162,18 @@ class KnowledgeModel:
         self._client.close()
 
     # Transport errors are retried a few times; then the run stops (resumable), nothing is cached.
-    def complete(self, system: str, message: str, schema: dict[str, Any]) -> Answer:
+    def complete(
+        self,
+        system: str,
+        message: str,
+        schema: dict[str, Any],
+        max_tokens: int = MAX_OUTPUT_TOKENS,
+    ) -> Answer:
         for attempt in range(1, REQUEST_ATTEMPTS + 1):
             try:
                 if self.spec.provider == "vllm":
-                    return self._vllm(system, message, schema)
-                return self._ollama(system, message, schema)
+                    return self._vllm(system, message, schema, max_tokens)
+                return self._ollama(system, message, schema, max_tokens)
             except (httpx.HTTPError, KeyError, IndexError, ValueError, TypeError) as exc:
                 if attempt == REQUEST_ATTEMPTS:
                     raise RuntimeError(
@@ -175,11 +189,11 @@ class KnowledgeModel:
             self.usage["output_tokens"] += output_tokens
             self.usage["truncated"] += int(truncated)
 
-    def _vllm(self, system: str, message: str, schema: dict[str, Any]) -> Answer:
+    def _vllm(self, system: str, message: str, schema: dict[str, Any], max_tokens: int) -> Answer:
         payload: dict[str, Any] = {
             "model": self.spec.model,
             "temperature": 0,
-            "max_tokens": MAX_OUTPUT_TOKENS,
+            "max_tokens": max_tokens,
             "messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": message},
@@ -202,7 +216,7 @@ class KnowledgeModel:
         self._count(usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0), truncated)
         return Answer(choice["message"].get("content") or "", truncated)
 
-    def _ollama(self, system: str, message: str, schema: dict[str, Any]) -> Answer:
+    def _ollama(self, system: str, message: str, schema: dict[str, Any], max_tokens: int) -> Answer:
         payload: dict[str, Any] = {
             "model": self.spec.model,
             "stream": False,
@@ -211,7 +225,7 @@ class KnowledgeModel:
             "options": {
                 "temperature": 0,
                 "num_ctx": OLLAMA_CONTEXT,
-                "num_predict": MAX_OUTPUT_TOKENS,
+                "num_predict": max_tokens,
             },
             "messages": [
                 {"role": "system", "content": system},
@@ -638,10 +652,12 @@ def _review_entry(slot: _Slot, items: list[NewItem]) -> dict[str, Any]:
     }
 
 
-# Items of the run get the vectors of identical items of the active run, the rest are embedded with
-# the index model on vllm-embed (same space as chunks.embedding), page by page so a stop keeps them.
-# After each page the run's counters hold the items with a vector, all items and the measured
-# seconds per item, which the learning popup turns into the progress and the ETA of this phase.
+# Items of the run get the vectors of identical items of the active run of the level, the rest are
+# embedded with the index model on vllm-embed (same space as chunks.embedding), page by page so a
+# stop keeps them. After each page the run's counters hold the items with a vector, all items and
+# the measured seconds per item, which the learning popup turns into the progress and the ETA of
+# this phase. A dossier (level 2) is embedded by the first `max_chars` characters of its text (not
+# of its JSON body), one window of the index model: its title and the start of its summary.
 def embed_items(
     repository: KnowledgeRepository,
     run_id: int,
@@ -650,9 +666,11 @@ def embed_items(
     counters: dict[str, Any],
     units_done: int,
     stop: StopSignal | None = None,
+    level: int = LEVEL,
+    max_chars: int | None = None,
 ) -> None:
     started = time.monotonic()
-    reused = repository.reuse_embeddings(run_id, language, LEVEL, snapshot.model_dimension)
+    reused = repository.reuse_embeddings(run_id, language, level, snapshot.model_dimension)
     counters["embeddings_reused"] = int(counters.get("embeddings_reused", 0)) + reused
     counters["embedding_done"], counters["embedding_total"] = repository.embedding_counts(run_id)
     counters.pop("embedding_seconds_per_item", None)
@@ -669,7 +687,11 @@ def embed_items(
         while page:
             if stop is not None and stop.requested():
                 raise BuildStopped()
-            vectors = list(embedder.embed([profile.passage_text(body) for _, body in page]))
+            vectors = list(
+                embedder.embed(
+                    [profile.passage_text(render_text(body)[:max_chars]) for _, body in page]
+                )
+            )
             repository.store_embeddings(
                 [(item_id, vector) for (item_id, _), vector in zip(page, vectors, strict=True)]
             )
@@ -1021,7 +1043,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--sample",
         type=int,
         metavar="N",
-        help="process N fragments into an unpublished run and write a review file",
+        help="process N fragments (level 1) or N dossiers (level 2) into an unpublished run and "
+        "write a review file",
     )
     parser.add_argument(
         "--confirm-removal",
@@ -1038,7 +1061,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = parse_args(argv)
-    if arguments.level != LEVEL:
+    if arguments.level not in IMPLEMENTED_LEVELS:
         print(
             f"KNOWLEDGE_LEVEL_NOT_IMPLEMENTED: level {arguments.level} comes in a later stage",
             file=sys.stderr,
@@ -1071,14 +1094,21 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 1
         for language in languages:
             with language_scope(language):
-                summary = build_level_one(
-                    repository,
-                    settings,
-                    language,
-                    arguments.sample,
-                    stop,
-                    arguments.confirm_removal,
-                )
+                if arguments.level == 2:
+                    from scripts.knowledge_level_two import build_level_two
+
+                    summary = build_level_two(
+                        repository, settings, language, arguments.sample, stop
+                    )
+                else:
+                    summary = build_level_one(
+                        repository,
+                        settings,
+                        language,
+                        arguments.sample,
+                        stop,
+                        arguments.confirm_removal,
+                    )
             print(json.dumps(summary, ensure_ascii=False, sort_keys=True), flush=True)
     except (KeyboardInterrupt, BuildStopped):
         print("Stopped; the next start continues the run.", file=sys.stderr)

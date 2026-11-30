@@ -553,6 +553,9 @@ learning_units_embedding = "{done} / {total} vectori"
 learning_phase_extracting = "extragere"
 learning_phase_embedding = "calculul vectorilor"
 learning_phase_consolidating = "consolidare: fapte, conflicte și graf"
+learning_units_dossiers = "{done} / {total} dosare"
+learning_phase_preparing = "pregătirea dosarelor"
+learning_phase_writing = "scrierea dosarelor"
 learning_index_changes_title = "Schimbări în index față de L1 publicat"
 # Parameters: language, new, removed
 learning_index_changes = "{language}: {new} fragmente noi, {removed} dispărute"
@@ -585,6 +588,75 @@ learning_state_failed = "Starea învățării nu poate fi citită acum."
 knowledge_level_not_built = "Nivelul L{level} nu a fost generat încă."
 # Parameters: level
 knowledge_language_disabled = "Nivelul L{level} se generează momentan doar în română."
+# Parameters: name
+knowledge_dossier_condition = "Dosarul afecțiunii {name}"
+# Parameters: name
+knowledge_dossier_herb = "Dosarul produsului {name}"
+knowledge_dossier_section_intro = "Pe scurt"
+knowledge_dossier_about = "Despre afecțiune"
+knowledge_dossier_about_property = "Caracteristici"
+knowledge_dossier_about_cause = "Cauze"
+knowledge_dossier_about_effect = "Ce provoacă (simptome, complicații)"
+knowledge_dossier_about_duration = "Durata"
+knowledge_dossier_about_course = "Evoluție și tratament"
+knowledge_dossier_about_other = "Altele"
+# Parameters: count
+knowledge_dossier_remedies_top = "Remedii: produse cu recomandări pozitive ({count}, în ordinea topului)"
+# Parameters: conditions, name, position, text, title
+knowledge_dossier_remedy_top = "{position}. {name} · fragmente dedicate afecțiunii: {title} · fragmente care o menționează: {text} · util în afecțiuni: {conditions}"
+# Parameters: text
+knowledge_dossier_recommendation = "Din sursă: „{text}”"
+# Parameters: count
+knowledge_dossier_remedies_facts = "Remedii: alte produse, doar din faptele L1 ({count})"
+# Parameters: count
+knowledge_dossier_remedies_other = "Alte remedii și practici ({count})"
+knowledge_dossier_avoid = "Ce trebuie evitat"
+# Parameters: count, name
+knowledge_dossier_prohibited = "Interzis în surse: {name} (fragmente: {count})"
+knowledge_dossier_prohibited_recommended = " · are și recomandări pozitive"
+knowledge_dossier_avoid_none = "Sursele nu spun nimic."
+knowledge_dossier_disagreements = "Unde nu sunt de acord sursele"
+# Parameters: against, support, text
+knowledge_dossier_conflict = "{text} (afirmații pentru: {support}, împotrivă: {against})"
+# Parameters: name
+knowledge_dossier_recommended_and_prohibited = "{name}: recomandat și interzis în surse"
+# Parameters: count
+knowledge_dossier_documents = "documente: {count}"
+# Parameters: paths
+knowledge_dossier_fragment_places = "fragmente: {paths}"
+knowledge_dossier_qualifier_part = "parte"
+knowledge_dossier_qualifier_form = "formă"
+knowledge_dossier_qualifier_dose = "doză"
+knowledge_dossier_qualifier_duration = "durată"
+knowledge_dossier_qualifier_population = "pentru"
+# Parameters: documents, facts, fragments, title
+knowledge_dossier_condition_counts = "Fragmente: {fragments} din {documents} documente (cu afecțiunea în titlu: {title}) · fapte L1: {facts}"
+# Parameters: count
+knowledge_dossier_product_uses = "La ce e bun: afecțiuni cu recomandări pozitive ({count})"
+# Parameters: count
+knowledge_dossier_product_other_uses = "Alte utilizări, din faptele L1 ({count})"
+knowledge_dossier_product_usage = "Cum se folosește"
+knowledge_dossier_product_unspecified = "fără parte sau formă precizată"
+knowledge_dossier_product_safety = "Siguranță, din surse"
+# Parameters: name
+knowledge_dossier_product_prohibited = "Interzis în surse în: {name}"
+knowledge_dossier_product_mentions = "Ce spune biblioteca"
+# Parameters: caution, facts, positive
+knowledge_dossier_product_counts = "Fragmente cu recomandări: {positive} · cu interdicții: {caution} · fapte L1: {facts}"
+# Parameters: count, names
+knowledge_dossier_properties = "Proprietăți și constituenți ({count}): {names}"
+# Parameters: name
+knowledge_dossier_shared_name = "Faptele L1 sunt despre „{name}”, fără specie: sunt comune tuturor produselor cu acest nume."
+knowledge_dossier_nothing = "Biblioteca nu spune nimic despre acest produs."
+# Parameters: name
+knowledge_dossier_free = "Dosar liber: {name}"
+knowledge_dossier_section_summary = "Pe scurt"
+knowledge_dossier_free_contraindicated = "Contraindicații"
+knowledge_dossier_free_side_effect = "Efecte adverse"
+knowledge_dossier_free_caution = "Precauții"
+knowledge_dossier_free_interacts = "Interacțiuni"
+# Parameters: documents, facts, fragments
+knowledge_dossier_free_counts = "Fapte L1: {facts} · documente: {documents} · fragmente: {fragments}"
 search_not_allowed = "Acest mesaj nu pornește o căutare de fragmente."
 condition_singular = "afecțiune"
 condition_plural = "afecțiuni"

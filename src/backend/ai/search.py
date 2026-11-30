@@ -642,10 +642,11 @@ def published_query_model() -> OllamaQueryEmbedding:
 
 
 # Run one throwaway search so the first real one is fast: it loads the condition dictionary and
-# pulls the index into Postgres's buffers. The semantic signal is off, so it needs only what the
-# app owns; the question embedder is loaded before each semantic search, not at startup.
+# pulls the index into Postgres's buffers. The semantic and questions signals are off (both embed
+# the question with Ollama), so it needs only what the app owns; the question embedder is loaded
+# before each semantic search, not at startup.
 def warm_up() -> None:
-    rank("gripa", max_chars=1, signals=SearchSignals(semantic=False))
+    rank("gripa", max_chars=1, signals=SearchSignals(semantic=False, questions=False))
 
 
 # Parse search arguments, execute the search, and print human or JSON results.

@@ -24,7 +24,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["testcontainers[postgres]>=4,<5", "ruff>=0.17,<1", "mypy>=2.4,<3", "pip-tools==7.6.2", "pytest>=9,<10"]
+# scikit-learn groups the free level-2 dossiers in the learning CLI on the host (HDBSCAN, PCA);
+# never in the web image, which installs the runtime lock only.
+dev = ["testcontainers[postgres]>=4,<5", "ruff>=0.17,<1", "mypy>=2.4,<3", "pip-tools==7.6.2", "pytest>=9,<10", "scikit-learn>=1.6,<2"]
 pdf = ["PyMuPDF>=1.26,<2", "Pillow>=10.4,<13"]
 
 [project.scripts]
@@ -68,7 +70,8 @@ select = ["E4", "E7", "E9", "F", "I"]
 [tool.mypy]
 python_version = "3.11"
 mypy_path = "src"
-files = ["src/backend/config.py", "src/backend/core/contracts.py", "src/backend/core/operation_context.py", "src/backend/core/conversation.py", "src/backend/core/models.py", "src/backend/web/dependencies.py", "src/backend/ai/content_evaluation.py", "src/backend/ai/local_models.py", "src/backend/ai/knowledge_l1.py", "src/backend/ai/knowledge_consolidation.py", "src/backend/ai/knowledge_repository.py", "src/scripts/build_knowledge.py", "src/backend/core/learning.py", "src/backend/persistence/learning_status.py", "src/backend/ai/learning_control.py", "src/backend/ai/knowledge_view.py"]
+explicit_package_bases = true
+files = ["src/backend/config.py", "src/backend/core/contracts.py", "src/backend/core/operation_context.py", "src/backend/core/conversation.py", "src/backend/core/models.py", "src/backend/web/dependencies.py", "src/backend/ai/content_evaluation.py", "src/backend/ai/local_models.py", "src/backend/ai/knowledge_l1.py", "src/backend/ai/knowledge_consolidation.py", "src/backend/ai/knowledge_repository.py", "src/scripts/build_knowledge.py", "src/backend/core/learning.py", "src/backend/persistence/learning_status.py", "src/backend/ai/learning_control.py", "src/backend/ai/knowledge_view.py", "src/backend/ai/knowledge_l2.py", "src/backend/ai/knowledge_dossier_inputs.py", "src/backend/ai/knowledge_dossier_condition.py", "src/backend/ai/knowledge_dossier_product.py", "src/backend/ai/knowledge_dossier_free.py", "src/scripts/knowledge_level_two.py"]
 follow_imports = "silent"
 check_untyped_defs = true
 warn_unused_ignores = true
