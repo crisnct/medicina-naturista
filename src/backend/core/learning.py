@@ -28,6 +28,11 @@ SPEED_SMOOTHING = 0.3
 # Units per speed sample (about a minute of level 1 on vLLM); before the first one the time left is
 # unknown, unless an earlier run with the same model gave a speed to start from.
 SPEED_SAMPLE_UNITS = 20
+# Units the time left looks back on to tell how many of the next ones the cache (or a skip) will
+# answer at once. A resumed run's first units come from the cache in milliseconds; averaged over
+# the whole process they carried into hours of model work after them (2026-11-30, run 29: 0.43 s
+# per fragment shown for 2.6 s measured, 56 min shown for about 5 h).
+RECENT_UNITS = 200
 # Share of the published level 1's fragments that may leave the index before level 1 removes their
 # sources only on the admin's confirmation (plan 5.4c): an interrupted or empty reindex must not
 # empty the knowledge's sources.
@@ -228,6 +233,20 @@ def update_speed(previous: float | None, sample: float) -> float:
     if previous is None or previous <= 0:
         return sample
     return SPEED_SMOOTHING * sample + (1 - SPEED_SMOOTHING) * previous
+
+
+# Seconds per unit still to do: the share of the recent units (True: answered at once, from the
+# cache or skipped) at their measured speed, the rest at the model's. None when nothing was done
+# yet, or the recent units needed the model and its speed is not measured yet.
+def blended_speed(
+    recent_fast: Sequence[bool], fast_seconds: float, model_seconds: float | None
+) -> float | None:
+    if not recent_fast:
+        return None
+    share = sum(recent_fast) / len(recent_fast)
+    if share < 1 and model_seconds is None:
+        return None
+    return share * fast_seconds + (1 - share) * (model_seconds or 0.0)
 
 
 # A stopped or failed run with another model or prompt is abandoned: build_knowledge never resumes

@@ -66,6 +66,18 @@ function formatDate(iso: string): string {
     : date.toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" });
 }
 
+// "4.416 / 11.930 fragmente" as the count on one line and the unit on the next; both languages
+// write the count first, and a text that does not start with it is shown whole.
+function ProgressUnits({ text, count }: { text: string; count: string }) {
+  if (!text.startsWith(count)) return <span className="learning-units">{text}</span>;
+  return (
+    <span className="learning-units">
+      <span className="learning-units-count">{count}</span>
+      <span className="learning-units-name">{text.slice(count.length).trim()}</span>
+    </span>
+  );
+}
+
 function outdatedText(reasons: LearningOutdatedReason[]): string {
   return tr("interface.learning_outdated", { reasons: reasons.map((reason) => tr(OUTDATED_LABELS[reason])).join(", ") });
 }
@@ -180,21 +192,25 @@ function LevelRow({ level, state, busy, onStart, onStop }: {
       <td>
         {progress !== null && level.unitsDone !== null && level.unitsTotal !== null ? (
           <>
-            <span>{tr(level.phase === "embedding" ? "interface.learning_units_embedding" : level.level === 2 ? "interface.learning_units_dossiers" : "interface.learning_units",
-              { done: number(level.unitsDone), total: number(level.unitsTotal) })}</span>
+            <ProgressUnits
+              text={tr(level.phase === "embedding" ? "interface.learning_units_embedding" : level.level === 2 ? "interface.learning_units_dossiers" : "interface.learning_units",
+                { done: number(level.unitsDone), total: number(level.unitsTotal) })}
+              count={`${number(level.unitsDone)} / ${number(level.unitsTotal)}`} />
             <span className="learning-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
               <span style={{ width: `${progress}%` }} />
             </span>
             {phase && <span className="learning-phase">{phase}</span>}
             {level.generation && (
-              <span className="learning-phase learning-generation">
-                {level.generation.tokensPerSecond === null
-                  ? tr("interface.learning_generation_measuring", { requests: number(level.generation.activeRequests) })
-                  : tr("interface.learning_generation", {
-                    speed: number(Math.round(level.generation.tokensPerSecond)),
-                    requests: number(level.generation.activeRequests),
-                  })}
-              </span>
+              <>
+                <span className="learning-phase learning-generation">
+                  {level.generation.tokensPerSecond === null
+                    ? tr("interface.learning_generation_measuring")
+                    : tr("interface.learning_generation", { speed: number(Math.round(level.generation.tokensPerSecond)) })}
+                </span>
+                <span className="learning-phase learning-generation">
+                  {tr("interface.learning_active_requests", { requests: number(level.generation.activeRequests) })}
+                </span>
+              </>
             )}
           </>
         ) : "—"}
@@ -258,6 +274,28 @@ function LearningDialog({ state, error, onClose }: {
 
   const levels = state?.levels ?? [];
   const working = levels.some((level) => WORKING.has(level.status) || level.status === "queued");
+  // "Continue with the next levels": the implemented levels above the one learning now go into the
+  // agent's queue (a start of the highest, the ones between it and the running level included),
+  // which starts each after the one below it finishes and drops them when it fails or is stopped.
+  // Checked while a level above the learning one is queued; unchecking takes them off the queue
+  // and leaves the running level alone.
+  const learningLevel = levels.find((level) => level.status === "running" || level.status === "paused_for_report");
+  const nextLevels = learningLevel === undefined ? []
+    : levels.filter((level) => level.implemented && level.level > learningLevel.level).map((level) => level.level);
+  const continueAvailable = nextLevels.length > 0 && !!state?.agentAvailable && !state.indexMaintenance && !state.externalBuild;
+  const continueChecked = learningLevel !== undefined
+    && (state?.queue ?? []).some((queued) => queued > learningLevel.level);
+  const toggleContinue = (checked: boolean) => {
+    if (learningLevel === undefined || nextLevels.length === 0) return;
+    setConfirm(null);
+    if (checked) {
+      stop.reset();
+      start.mutate({ level: Math.max(...nextLevels), includeLower: true, confirmRemoval: false });
+    } else {
+      start.reset();
+      stop.mutate(learningLevel.level + 1);
+    }
+  };
   const failedExit = state?.lastExit?.outcome === "failed" ? state.lastExit : null;
   const commandFailure = start.error ?? stop.error;
   const changes = state?.indexChanges ?? [];
@@ -283,10 +321,12 @@ function LearningDialog({ state, error, onClose }: {
           {state.pausedForReport && <p className="learning-info" role="status">{tr("interface.learning_paused_for_report")}</p>}
           {failedExit && !working && (
             <p className="learning-alert" role="status">
-              {tr("interface.learning_last_failed", {
-                level: failedExit.level ?? "?",
-                error: failedExit.error ?? tr("interface.learning_last_failed_unknown"),
-              })}
+              {failedExit.error === "KNOWLEDGE_HERB_RANKINGS_UNAVAILABLE"
+                ? tr("interface.learning_failed_herb_rankings", { level: failedExit.level ?? "?" })
+                : tr("interface.learning_last_failed", {
+                  level: failedExit.level ?? "?",
+                  error: failedExit.error ?? tr("interface.learning_last_failed_unknown"),
+                })}
             </p>
           )}
           {changed && (
@@ -355,6 +395,12 @@ function LearningDialog({ state, error, onClose }: {
               onClick={() => stopLevel(null)}>
               {tr("interface.learning_stop_all")}
             </button>
+            <label className="learning-continue"
+              title={continueAvailable ? undefined : tr("interface.learning_continue_next_unavailable")}>
+              <input type="checkbox" checked={continueChecked} disabled={busy || !continueAvailable}
+                onChange={(event) => toggleContinue(event.target.checked)} />
+              {tr("interface.learning_continue_next")}
+            </label>
           </div>
         </>
       )}
@@ -363,14 +409,58 @@ function LearningDialog({ state, error, onClose }: {
   );
 }
 
+// Statuses in which a level is learning right now; the button then pulses in that level's colour.
+const LEARNING = new Set(["running", "stopping"]);
+// Statuses a level reaches when its learning finished (every language, or only some of them).
+const FINISHED = new Set(["published", "partial"]);
+
+// Two short rising notes, made in the browser (no audio file). A browser plays it only after the
+// page had a click or a key press; before that it stays silent instead of failing.
+function playFinishedChime(): void {
+  const Context = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Context) return;
+  const context = new Context();
+  void context.resume().catch(() => undefined);
+  const start = context.currentTime;
+  [[880, 0], [1318.5, 0.18]].forEach(([frequency, offset]) => {
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.0001, start + offset);
+    gain.gain.exponentialRampToValueAtTime(0.25, start + offset + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + offset + 0.45);
+    oscillator.connect(gain).connect(context.destination);
+    oscillator.start(start + offset);
+    oscillator.stop(start + offset + 0.5);
+  });
+  window.setTimeout(() => void context.close().catch(() => undefined), 1000);
+}
+
+// Plays the chime once when a level seen learning is seen finished (not on a stop or a failure).
+function useFinishedChime(state: LearningState | undefined): void {
+  const previous = useRef(new Map<number, string>());
+  useEffect(() => {
+    if (state === undefined) return;
+    const finished = state.levels.some(
+      (level) => FINISHED.has(level.status) && LEARNING.has(previous.current.get(level.level) ?? ""),
+    );
+    previous.current = new Map(state.levels.map((level) => [level.level, level.status]));
+    if (finished) playFinishedChime();
+  }, [state]);
+}
+
 // The admin's multilevel learning button, above the window of local models; it opens the levels.
 export function LearningControl() {
   const [open, setOpen] = useState(false);
   const query = useLearning(open);
   const text = summary(query.data, query.isError && query.data === undefined);
+  const learning = query.data?.levels.find((level) => LEARNING.has(level.status));
+  useFinishedChime(query.data);
   return (
     <>
-      <button type="button" className="learning-button" aria-haspopup="dialog" aria-expanded={open}
+      <button type="button" className={`learning-button${learning ? ` learning-button-active learning-button-l${learning.level}` : ""}`}
+        aria-haspopup="dialog" aria-expanded={open}
         title={tr("interface.learning_open")} onClick={() => setOpen(true)}>
         <span aria-hidden="true">🎓</span>
         <span className="learning-button-text">

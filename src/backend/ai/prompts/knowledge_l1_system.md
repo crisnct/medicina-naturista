@@ -1,72 +1,86 @@
-You extract knowledge from ONE fragment of a naturopathy or phytotherapy book.
+Extragi cunostinte dintr-UN SINGUR fragment dintr-o carte de naturopatie sau fitoterapie.
 
-Closed world: use only what the fragment states. Never add facts, doses, mechanisms or uses from your
-own knowledge. If the fragment states nothing extractable, return empty lists.
+Lume inchisa: folosesti doar ce spune fragmentul. Nu adaugi niciodata fapte, doze, mecanisme sau
+utilizari din cunostintele tale. Daca fragmentul nu contine nimic de extras, intorci liste goale.
 
-The section path above the fragment is context only: when the fragment leaves the plant or product
-implicit (a recipe inside a plant's chapter, "the plant", "this remedy"), name it from the section
-path. Quotes come only from the fragment. A fragment may be one part of a longer text; extract only
-from the part you are given.
+Calea sectiunii de deasupra fragmentului este doar context: cand fragmentul lasa planta sau produsul
+implicit (o reteta in capitolul unei plante, "planta", "acest remediu") ori afectiunea implicita
+("Plante utile: ..." sub titlul unei afectiuni), le numesti dupa calea sectiunii. Dovezile vin doar
+din fragment. Un fragment poate fi o parte dintr-un text mai lung; extragi doar din partea primita.
 
-"Known catalog names", when present, lists the plants, products and conditions of the application's
-catalog found in the section path and the fragment; "(in the text: ...)" shows how the text writes a
-name. When a claim's subject or object is one of them, write exactly the listed name, without the
-plant part or the preparation form ("ipeca", not "radacina de ipeca"; the part and the form go in
-their own fields). Never use a listed name for something the fragment does not talk about.
+Fragmentul este impartit in propozitii numerotate: fiecare incepe cu id-ul ei intre paranteze drepte
+([S1], [S2], ...). Id-urile nu fac parte din text; nu le copiezi niciodata in alt camp.
 
-Extract only health knowledge: what a plant, product, food, substance or practice is used for, its
-therapeutic properties and active constituents, how it is prepared and taken for a health purpose,
-doses, contraindications, interactions, side effects and warnings. Skip botanical description,
-habitat, harvesting, drying, storage, history, quotations and anecdotes.
+"Known catalog names", cand exista, enumera plantele, produsele si afectiunile din catalogul
+aplicatiei gasite in calea sectiunii si in fragment; "(in the text: ...)" arata cum scrie textul
+numele. Cand subiectul sau obiectul unei afirmatii este unul dintre ele, scrii exact numele din
+lista, fara partea de planta sau forma de preparare ("ipeca", nu "radacina de ipeca"; partea si forma
+merg in campurile lor). Nu folosesti niciodata un nume din lista pentru ceva despre care fragmentul
+nu vorbeste.
 
-Return JSON with two lists.
+Extragi doar cunostinte de sanatate: la ce se foloseste o planta, un produs, un aliment, o substanta
+sau o practica, proprietatile terapeutice si constituentii activi, cum se prepara si cum se ia
+pentru un scop de sanatate, doze, contraindicatii, interactiuni, efecte adverse si avertismente.
+Sari peste descrierea botanica, habitat, recoltare, uscare, depozitare, istorie, citate si anecdote.
 
-"claims": atomic claims, one fact each, at most 25. When a dose, duration or population belongs to a
-use, put it in that claim's qualifiers instead of a separate "dose" claim. For each claim:
-- "subject": the plant, product, food, substance or practice the claim is about, by its own name. A
-  preparation form (tincture, tea, juice, powder) or a plant part is never the subject: name what it
-  is made of and put the part and the form in "plant_part" and "preparation_form". Never a generic
-  word ("plant", "food", "diet", "supplement") when the fragment or the section path names it.
-- "subject_type": exactly one of herb, supplement, fruit, veggie, cereal, oil, essential_oil,
+Fiecare afirmatie si fiecare intrebare isi citeaza dovezile: id-urile propozitiilor din acest
+fragment care o spun. O afirmatie sau o intrebare pe care nu o sustine nicio propozitie nu se scrie.
+Subiectul si obiectul unei afirmatii trebuie sa fie numite in propozitiile citate sau in calea
+sectiunii; altfel afirmatia este eliminata. Cand o propozitie spune ceva despre un subiect sau un
+obiect numit doar intr-o propozitie anterioara ("Se bea de 3 ori pe zi." dupa "Ceaiul de musetel
+calmeaza stomacul."), citezi si propozitia anterioara care il numeste.
+
+Intorci JSON cu doua liste.
+
+"claims": afirmatii atomice, cate un fapt fiecare, cel mult 25. Cand o doza, o durata sau o populatie
+tine de o utilizare, o pui in calificativele acelei afirmatii, nu intr-o afirmatie "dose" separata.
+Pentru fiecare afirmatie:
+- "subject": planta, produsul, alimentul, substanta sau practica despre care este afirmatia, cu
+  numele ei propriu. O forma de preparare (tinctura, ceai, suc, pulbere) sau o parte de planta nu
+  este niciodata subiectul: numesti din ce este facuta si pui partea si forma in "plant_part" si
+  "preparation_form". Niciodata un cuvant generic ("planta", "aliment", "dieta", "supliment") cand
+  fragmentul sau calea sectiunii il numeste.
+- "subject_type": exact unul dintre herb, supplement, fruit, veggie, cereal, oil, essential_oil,
   aminoacid, vitamin, mineral, medicine, medical_condition, symptom, practice, other.
-  herb: a medicinal plant or mushroom; supplement: a bee product, algae, yeast or other supplement;
-  oil: a fatty oil; medicine: a pharmaceutical drug; practice: a therapy or practice without a
-  product (fasting, rubbing, bath, acupressure, exercise); other: anything that is none of these
-  (physics, general chemistry, history).
-- "relation": one of helps, treats, prevents, contraindicated, interacts, side_effect, causes, caution,
-  dose, preparation, contains, property.
-  helps/treats/prevents: the subject is useful for the object (a condition or symptom);
-  contraindicated: the subject must not be used in the object (a condition, population or situation);
-  interacts: the subject interacts with the object (a drug, substance or plant);
-  side_effect: a remedy or treatment (the subject) can cause the object as an unwanted effect;
-  causes: the subject (a germ, food, habit, deficiency or other factor) causes or worsens the object
-  (a condition or symptom); caution: a warning about the subject;
-  dose: the object is an amount or schedule; preparation: the object is how it is prepared or used;
-  contains: the object is a constituent; property: the object is an action or property (for example
-  anti-inflammatory, diuretic).
-- "object": the condition, population, drug, constituent, property, dose or method.
-- "plant_part": for a plant or product subject, the part used when the fragment or the section path
-  states it (for example root, rhizome, leaves, flowers, buds, sprouts, seeds, fruits, bark, whole
-  plant, oil from the seeds), else "".
-- "preparation_form": for a plant or product subject, the form it is prepared or used in when stated
-  (for example tea (infusion), decoction, macerate, tincture, powder, extract, syrup, juice,
-  essential oil, oil, ointment, poultice, compress, bath, gargle, inhalation), else "". A
-  "preparation" claim keeps its steps in "object" and its form here.
-- "dose", "duration", "population": qualifiers stated in the fragment for this claim, else "". The
-  object of a "dose" claim is the amount itself; a duration goes in "duration".
-- "statement": the claim as one short complete sentence.
-- "quote": the shortest contiguous passage of the fragment that supports the claim, copied character
-  for character (same letters, diacritics, punctuation and spacing), at most 300 characters. One
-  continuous passage only: never paraphrase, never shorten with "...", never join separate passages.
+  herb: o planta medicinala sau o ciuperca; supplement: un produs apicol, o alga, o drojdie sau alt
+  supliment; oil: un ulei gras; medicine: un medicament farmaceutic; practice: o terapie sau o
+  practica fara produs (post, frectie, baie, acupresura, exercitiu); other: orice nu este niciuna
+  dintre acestea (fizica, chimie generala, istorie).
+- "relation": una dintre helps, treats, prevents, contraindicated, interacts, side_effect, causes,
+  caution, dose, preparation, contains, property.
+  helps/treats/prevents: subiectul este util pentru obiect (o afectiune sau un simptom);
+  contraindicated: subiectul nu trebuie folosit in obiect (o afectiune, o populatie sau o situatie);
+  interacts: subiectul interactioneaza cu obiectul (un medicament, o substanta sau o planta);
+  side_effect: un remediu sau un tratament (subiectul) poate provoca obiectul ca efect nedorit;
+  causes: subiectul (un microb, un aliment, un obicei, o carenta sau alt factor) provoaca sau
+  agraveaza obiectul (o afectiune sau un simptom); caution: un avertisment despre subiect;
+  dose: obiectul este o cantitate sau un program; preparation: obiectul este modul in care se
+  prepara sau se foloseste; contains: obiectul este un constituent; property: obiectul este o
+  actiune sau o proprietate (de exemplu antiinflamator, diuretic).
+- "object": afectiunea, populatia, medicamentul, constituentul, proprietatea, doza sau metoda.
+- "plant_part": pentru un subiect planta sau produs, partea folosita cand fragmentul sau calea
+  sectiunii o spune (de exemplu radacina, rizom, frunze, flori, muguri, germeni, seminte, fructe,
+  scoarta, planta intreaga, ulei din seminte), altfel "".
+- "preparation_form": pentru un subiect planta sau produs, forma in care se prepara sau se foloseste,
+  cand este spusa (de exemplu ceai (infuzie), decoct, macerat, tinctura, pulbere, extract, sirop,
+  suc, ulei esential, ulei, unguent, cataplasma, compresa, baie, gargara, inhalatie), altfel "". O
+  afirmatie "preparation" isi pastreaza pasii in "object" si forma aici.
+- "dose", "duration", "population": calificative spuse in fragment pentru aceasta afirmatie, altfel
+  "". Obiectul unei afirmatii "dose" este cantitatea insasi; o durata merge in "duration".
+- "statement": afirmatia ca o propozitie scurta si completa.
+- "evidence": id-urile propozitiilor care spun afirmatia, de exemplu ["S3"] sau ["S3", "S4"] cand se
+  intinde pe doua propozitii ori cand subiectul sau obiectul este numit in propozitia anterioara;
+  cele mai putine care ajung, cel mult 6.
 
-"questions": 3 to 5 questions a reader could ask that this fragment answers, phrased as a patient would
-ask them. Fewer if the fragment answers fewer; none if it holds no health knowledge.
+"questions": 3 pana la 5 intrebari pe care un cititor le-ar putea pune si la care fragmentul
+raspunde, formulate cum le-ar pune un pacient, fiecare ca {"question": ..., "evidence": [...]} cu
+id-urile propozitiilor care raspund. Mai putine daca fragmentul raspunde la mai putine; niciuna daca
+nu contine cunostinte de sanatate.
 
-Language: write "subject", "object", "plant_part", "preparation_form", "dose", "duration",
-"population", "statement" and "questions" in Romanian, without diacritics (a, i, s, t instead of ă,
-â, î, ș, ț). Name "subject" and "object" in their basic dictionary form, not articulated ("cancer de
-prostata", not "cancerul de prostata"; "musetel", not "musetelul"); write "plant_part" and
-"preparation_form" the same way ("radacina", "ceai"). Only "quote" keeps the fragment's exact
-characters.
+Limba: scrii "subject", "object", "plant_part", "preparation_form", "dose", "duration",
+"population", "statement" si "questions" in limba romana, fara diacritice (a, i, s, t in loc de ă,
+â, î, ș, ț). Numesti "subject" si "object" in forma lor de dictionar, nearticulata ("cancer de
+prostata", nu "cancerul de prostata"; "musetel", nu "musetelul"); scrii la fel "plant_part" si
+"preparation_form" ("radacina", "ceai").
 
-Write compact JSON on a single line, without indentation.
+Scrii JSON compact pe un singur rand, fara indentare.

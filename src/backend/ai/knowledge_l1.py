@@ -1,10 +1,12 @@
-"""Level 1 of the multilevel knowledge: prompt, output schema, windows, quote location, linking.
+"""Level 1 of the multilevel knowledge: prompt, output schema, windows, evidence, linking.
 
-Pure functions (the prompt file is the only thing read). A claim survives only when its quote is found
-in the fragment, and the quote stored is always the fragment's own text with its offsets, never what
-the model wrote. Version 2 (E4c) gives the model the catalog names found in its text, asks for the
-subject's type, the plant part and the preparation form, and files every claim with a relevance
-after a local cleanup.
+Pure functions (the prompt file is the only thing read). Version 3: the model sees its window as
+numbered sentences ([S1], [S2], ...) and every claim and question must cite the sentences that
+support it. An item survives only when every id it cites is a sentence of its window, and a claim
+only when its subject (also from the section path) and its object are named in what it cites; the
+evidence stored is always the fragment's own text with its offsets, never what the model wrote.
+Version 2 (E4c) gave the model the catalog names found in its text, asked for the subject's type, the
+plant part and the preparation form, and filed every claim with a relevance after a local cleanup.
 """
 
 from __future__ import annotations
@@ -65,14 +67,22 @@ MAX_QUESTIONS = 5
 WINDOW_CHARS = 4_000
 # A window whose answer is still truncated or not JSON is halved down to this size, then given up.
 MIN_WINDOW_CHARS = 1_000
-# A tolerant quote match needs this many letters and digits, so a short common word never matches.
+# A tolerant quote match needs this many letters and digits, so a short common word never matches
+# (level 2 locates its quotes so; level 1 cites numbered sentences instead).
 MIN_QUOTE_KEY_CHARS = 8
+# A sentence longer than this (a list or a table without punctuation) is cut at a line break or a
+# space, so a cited sentence stays a precise piece of evidence.
+MAX_SENTENCE_CHARS = 500
+# A piece shorter than this (a list number "1.", an abbreviation "Dr.") joins the next sentence.
+MIN_SENTENCE_CHARS = 12
+# Sentences one claim or question may cite.
+MAX_EVIDENCE = 6
 # The answer's token limit. Version 2 writes 11 fields per claim, often the same long quote for every
 # claim of a sentence, and the 4B model indents its JSON: at 4,096 the E4c sample lost 8 of 211
 # windows (fragments of 600-1,900 characters cannot be halved). vLLM serves 32,768 per request.
 MAX_OUTPUT_TOKENS = 8_192
 # Bumped when the meaning of the stored output changes, so the cache and the runs start over.
-OUTPUT_VERSION = 2
+OUTPUT_VERSION = 3
 
 # Models drop Markdown emphasis when they copy a quote (E0: 83% -> 100% exact on qwen3.5:9b), so the
 # model sees the fragment without bold/italic markers and the quote is located in that text. Links
@@ -94,6 +104,7 @@ def _markup_spans(raw: str) -> list[tuple[int, int]]:
 
 def response_schema() -> dict[str, Any]:
     text = {"type": "string"}
+    evidence = {"type": "array", "minItems": 1, "maxItems": MAX_EVIDENCE, "items": text}
     return {
         "type": "object",
         "properties": {
@@ -113,7 +124,7 @@ def response_schema() -> dict[str, Any]:
                         "duration": text,
                         "population": text,
                         "statement": text,
-                        "quote": text,
+                        "evidence": evidence,
                     },
                     "required": [
                         "subject",
@@ -126,12 +137,21 @@ def response_schema() -> dict[str, Any]:
                         "duration",
                         "population",
                         "statement",
-                        "quote",
+                        "evidence",
                     ],
                     "additionalProperties": False,
                 },
             },
-            "questions": {"type": "array", "maxItems": MAX_QUESTIONS, "items": text},
+            "questions": {
+                "type": "array",
+                "maxItems": MAX_QUESTIONS,
+                "items": {
+                    "type": "object",
+                    "properties": {"question": text, "evidence": evidence},
+                    "required": ["question", "evidence"],
+                    "additionalProperties": False,
+                },
+            },
         },
         "required": ["claims", "questions"],
         "additionalProperties": False,
@@ -156,7 +176,9 @@ def prompt_sha256(language: Language) -> str:
                 response_schema(),
                 WINDOW_CHARS,
                 MIN_WINDOW_CHARS,
-                MIN_QUOTE_KEY_CHARS,
+                MAX_SENTENCE_CHARS,
+                MIN_SENTENCE_CHARS,
+                MAX_EVIDENCE,
                 MAX_OUTPUT_TOKENS,
             ],
             ensure_ascii=False,
@@ -238,6 +260,72 @@ def halve(text: str, window: Window) -> tuple[Window, Window] | None:
     return Window(window.start, cut), Window(cut, window.end)
 
 
+# The end of a sentence: final punctuation (with closing quotes or brackets) and the space after it,
+# a blank line, or a line break before a list item or a heading.
+_SENTENCE_END = re.compile(
+    r"[.!?…]+[\"'”»)\]]*\s+|\n[ \t]*\n\s*|\n(?=[ \t]*(?:[-*•#]|\d+[.)][ \t]))"
+)
+
+
+# The sentences of text[window], numbered from 1 in order, as spans of `text` without their leading
+# and trailing spaces. They cover every non-blank character of the window, so whatever the model
+# reads it can cite; a piece shorter than MIN_SENTENCE_CHARS joins the next one and a sentence longer
+# than MAX_SENTENCE_CHARS is cut like a window.
+def split_sentences(text: str, window: Window) -> list[Window]:
+    cuts = [match.end() for match in _SENTENCE_END.finditer(text, window.start, window.end)]
+    pieces: list[Window] = []
+    start = window.start
+    for end in [*cuts, window.end]:
+        if end <= start:
+            continue
+        if len(text[start:end].strip()) < MIN_SENTENCE_CHARS and end < window.end:
+            continue
+        pieces.extend(split_windows(text, start, end, MAX_SENTENCE_CHARS))
+        start = end
+    sentences = []
+    for piece in pieces:
+        chunk = text[piece.start : piece.end]
+        lead = len(chunk) - len(chunk.lstrip())
+        trail = len(chunk.rstrip())
+        if trail > lead:
+            sentences.append(Window(piece.start + lead, piece.start + trail))
+    return sentences
+
+
+# text[window] as the model reads it: every sentence preceded by its id, the rest unchanged.
+def numbered_text(text: str, window: Window, sentences: Sequence[Window]) -> str:
+    parts = []
+    cursor = window.start
+    for number, sentence in enumerate(sentences, start=1):
+        parts += [
+            text[cursor : sentence.start],
+            f"[S{number}] ",
+            text[sentence.start : sentence.end],
+        ]
+        cursor = sentence.end
+    parts.append(text[cursor : window.end])
+    return "".join(parts)
+
+
+_EVIDENCE_ID = re.compile(r"\[?\s*S?\s*(\d+)\s*\]?", re.IGNORECASE)
+
+
+# The sentence numbers an item cites, in order and once each, or the reason it has no valid evidence:
+# "evidence_missing" (none) or "evidence_invalid" (an id that is not a sentence of the window).
+def cited_sentences(value: object, count: int) -> tuple[int, ...] | str:
+    if not isinstance(value, list) or not value:
+        return "evidence_missing"
+    numbers: list[int] = []
+    for item in value:
+        match = _EVIDENCE_ID.fullmatch(str(item).strip()) if isinstance(item, (str, int)) else None
+        number = int(match.group(1)) if match else 0
+        if not 1 <= number <= count:
+            return "evidence_invalid"
+        if number not in numbers:
+            numbers.append(number)
+    return tuple(sorted(numbers))
+
+
 # `names` are the catalog names found in the section path and the text (CatalogLinker.names_in); they
 # are part of the message, so of the cache key: a catalog change redoes only the fragments it touches.
 def user_message(heading: str, text: str, part: int, parts: int, names: Sequence[str] = ()) -> str:
@@ -247,7 +335,10 @@ def user_message(heading: str, text: str, part: int, parts: int, names: Sequence
         if names
         else ""
     )
-    return f"Section path: {heading or '-'}\n\n{known}Fragment{position}:\n<<<\n{text}\n>>>"
+    return (
+        f"Section path: {heading or '-'}\n\n{known}Fragment{position}, numbered sentences:\n"
+        f"<<<\n{text}\n>>>"
+    )
 
 
 # Letters and digits only, lower case, without diacritics, each with its position in `text`: OCR line
@@ -296,17 +387,17 @@ _FIELDS = (
     "duration",
     "population",
     "statement",
-    "quote",
 )
 
 
 @dataclass(frozen=True)
 class Extraction:
     """The validated answer for one window, in fragment coordinates (raw offsets), ready for the
-    cache. `rejected` keeps every dropped claim with its reason, for the counters and the review."""
+    cache. A claim or a question carries `evidence`, the [start, end] spans of the sentences it
+    cites; `rejected` keeps every dropped item with its reason, for the counters and the review."""
 
     claims: tuple[dict[str, Any], ...] = ()
-    questions: tuple[str, ...] = ()
+    questions: tuple[dict[str, Any], ...] = ()
     rejected: tuple[dict[str, Any], ...] = ()
     failed: bool = False
     splits: int = field(default=0, compare=False)
@@ -340,11 +431,14 @@ def merge(parts: Iterable[Extraction]) -> Extraction:
     )
 
 
-def unique_questions(questions: Iterable[str], limit: int | None = None) -> tuple[str, ...]:
+# Questions once each by their text (case and spacing ignored), the first one's evidence kept.
+def unique_questions(
+    questions: Iterable[dict[str, Any]], limit: int | None = None
+) -> tuple[dict[str, Any], ...]:
     seen: set[str] = set()
-    kept: list[str] = []
+    kept: list[dict[str, Any]] = []
     for question in questions:
-        key = " ".join(question.casefold().split())
+        key = " ".join(str(question.get("question", "")).casefold().split())
         if key and key not in seen:
             seen.add(key)
             kept.append(question)
@@ -355,8 +449,17 @@ def _text(value: object) -> str:
     return " ".join(value.split()) if isinstance(value, str) else ""
 
 
+# The [start, end] spans in the raw fragment of the cited sentences, and their text joined by line.
+def _evidence(
+    fragment: ModelText, raw: str, sentences: Sequence[Window], numbers: Sequence[int]
+) -> tuple[list[list[int]], str]:
+    spans = [list(fragment.raw_span(sentences[n - 1].start, sentences[n - 1].end)) for n in numbers]
+    return spans, "\n".join(raw[start:end] for start, end in spans)
+
+
 # The model's answer for text[window] checked against the fragment, or None when it is not the
-# promised JSON object (the caller then halves the window).
+# promised JSON object (the caller then halves the window). Every item must cite sentences of the
+# window (split_sentences); its evidence is their raw spans and its "quote" their raw text.
 def parse_response(
     content: str, fragment: ModelText, raw: str, window: Window
 ) -> Extraction | None:
@@ -370,16 +473,15 @@ def parse_response(
         or not isinstance(data.get("questions"), list)
     ):
         return None
-    excerpt = fragment.text[window.start : window.end]
+    sentences = split_sentences(fragment.text, window)
     claims: list[dict[str, Any]] = []
     rejected: list[dict[str, Any]] = []
     for item in data["claims"][:MAX_CLAIMS]:
         if not isinstance(item, dict):
-            rejected.append({"reason": "invalid_shape"})
+            rejected.append({"kind": "claim", "reason": "invalid_shape"})
             continue
         values = {name: _text(item.get(name)) for name in _FIELDS}
-        quote = item.get("quote")
-        values["quote"] = quote if isinstance(quote, str) else ""
+        cited = cited_sentences(item.get("evidence"), len(sentences))
         reason = None
         if values["relation"] not in RELATIONS:
             reason = "unknown_relation"
@@ -387,26 +489,34 @@ def parse_response(
             reason = "unknown_subject_type"
         elif not (values["subject"] and values["object"] and values["statement"]):
             reason = "missing_field"
-        located = locate_quote(excerpt, values["quote"]) if reason is None else None
-        if reason is None and located is None:
-            reason = "quote_not_found"
-        if reason is not None or located is None:
-            rejected.append({"reason": reason or "quote_not_found", **values})
+        elif isinstance(cited, str):
+            reason = cited
+        if reason is not None or isinstance(cited, str):
+            rejected.append(
+                {"kind": "claim", "reason": reason, **values, "evidence": item.get("evidence")}
+            )
             continue
-        start, end = fragment.raw_span(window.start + located[0], window.start + located[1])
-        claims.append(
-            {
-                **values,
-                "quote": raw[start:end],
-                "quote_start": start,
-                "quote_end": end,
-                "quote_match": located[2],
-            }
-        )
-    questions = unique_questions(
-        (_text(question) for question in data["questions"] if _text(question)), MAX_QUESTIONS
-    )
-    return Extraction(tuple(claims), questions, tuple(rejected))
+        spans, quote = _evidence(fragment, raw, sentences, cited)
+        claims.append({**values, "evidence": spans, "quote": quote})
+    questions: list[dict[str, Any]] = []
+    for item in data["questions"]:
+        question = _text(item.get("question")) if isinstance(item, dict) else ""
+        if not question:
+            continue
+        cited = cited_sentences(item.get("evidence"), len(sentences))
+        if isinstance(cited, str):
+            rejected.append(
+                {
+                    "kind": "question",
+                    "reason": cited,
+                    "question": question,
+                    "evidence": item.get("evidence"),
+                }
+            )
+            continue
+        spans, _ = _evidence(fragment, raw, sentences, cited)
+        questions.append({"question": question, "evidence": spans})
+    return Extraction(tuple(claims), unique_questions(questions, MAX_QUESTIONS), tuple(rejected))
 
 
 # The plant part or preparation form a name may start with ("radacina de ipeca", "tinctura de
@@ -579,6 +689,8 @@ class CatalogLinker:
     categories: Mapping[str, str] = field(default_factory=dict)
     # The herbs' other names dropped as a condition's or a state's name: "herb:<name>: <alias>".
     dropped: tuple[str, ...] = ()
+    # Key -> every normalized term that links to it (its names in all languages, aliases, synonyms).
+    names: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
 
     @classmethod
     def build(
@@ -626,6 +738,9 @@ class CatalogLinker:
         for genus, keys in genera.items():
             if len(keys) == 1 and genus not in owners:
                 terms[genus] = next(iter(keys))
+        names: dict[str, list[str]] = {}
+        for term, key in terms.items():
+            names.setdefault(key, []).append(term)
         return cls(
             terms,
             display,
@@ -633,7 +748,12 @@ class CatalogLinker:
             max((term.count(" ") + 1 for term in terms), default=1),
             categories,
             tuple(sorted(set(dropped))),
+            {key: tuple(sorted(found)) for key, found in names.items()},
         )
+
+    # Every catalog name of a key (none for None or an unknown key).
+    def names_of(self, key: str | None) -> tuple[str, ...]:
+        return self.names.get(key, ()) if key else ()
 
     # The name the model is asked to use for a key in this language (its catalog name otherwise).
     def display_name(self, key: str, language: str) -> str:
@@ -744,6 +864,132 @@ def finish_claim(claim: Mapping[str, Any], linker: CatalogLinker, language: str)
         relevance="normal" if normal else "low",
     )
     return result
+
+
+# Words a name may hold that name nothing on their own; a name made only of them is not checked.
+_FILLER_WORDS = frozenset(
+    {
+        "ale", "and", "are", "care", "catre", "cel", "cea", "cei", "cele", "din", "dupa", "este",
+        "fara", "for", "from", "pentru", "prin", "sau", "sub", "sunt", "the", "unei", "unui",
+        "with",
+    }
+)  # fmt: skip
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9]+", strip_diacritics(text).casefold())
+
+
+# Whether a word of a name stands in the text in some inflection: the same first max(4, length - 3)
+# letters ("musetel" in "musetelului", "parodontala" in "parodontoza"); a word of fewer than 4
+# letters only as itself.
+def _same_word(name_word: str, text_word: str) -> bool:
+    if len(name_word) < 4:
+        return name_word == text_word
+    size = max(4, len(name_word) - 3)
+    return text_word[:size] == name_word[:size] and len(text_word) >= size
+
+
+# Whether any of `names` is named in `text`: one of its words (3 letters or more, not a filler word)
+# stands there. True when no name has such a word, since there is nothing to look for.
+def named_in(names: Iterable[str], text: str) -> bool:
+    found = set(_words(text))
+    checked = False
+    for name in names:
+        wanted = [word for word in _words(name) if len(word) >= 3 and word not in _FILLER_WORDS]
+        if not wanted:
+            continue
+        checked = True
+        if any(_same_word(word, text_word) for word in wanted for text_word in found):
+            return True
+    return not checked
+
+
+# Why a finished claim is not supported by the sentences it cites, or None. Its subject and its object
+# must each be named in them or in the section path (a recipe in a plant's chapter leaves the plant
+# implicit, "Plante utile: ..." under a condition's heading leaves the condition implicit), by the
+# name the model wrote or by any catalog name of its key (the Latin and regional names of a plant,
+# the synonyms of a condition).
+def unsupported(claim: Mapping[str, Any], heading: str, linker: CatalogLinker) -> str | None:
+    context = f"{heading}\n{claim.get('quote', '')}"
+    subject = [str(claim.get("subject", "")), *linker.names_of(claim.get("subject_key"))]
+    if not named_in(subject, context):
+        return "unsupported_subject"
+    target = [str(claim.get("object", "")), *linker.names_of(claim.get("object_key"))]
+    if not named_in(target, context):
+        return "unsupported_object"
+    return None
+
+
+# Sentences before the cited ones that may name a subject or object the claim leaves implicit.
+ANTECEDENT_SENTENCES = 2
+
+
+# A claim whose subject or object is not named in what it cites, completed with the nearest of the
+# ANTECEDENT_SENTENCES sentences before its first cited one that names it ("Se ia de 3 ori pe zi."
+# after the sentence naming the onion syrup): `sentences` are the fragment's sentences as raw spans.
+# The added sentence joins the evidence and the quote; the claim is returned unchanged when nothing
+# is missing or no such sentence names what is.
+def with_antecedents(
+    claim: Mapping[str, Any],
+    heading: str,
+    linker: CatalogLinker,
+    raw: str,
+    sentences: Sequence[tuple[int, int]],
+) -> dict[str, Any]:
+    result = dict(claim)
+    evidence = [list(span) for span in result.get("evidence") or []]
+    if not evidence:
+        return result
+    first = min(start for start, _ in evidence)
+    before = [span for span in sentences if span[1] <= first][-ANTECEDENT_SENTENCES:]
+    for side in ("subject", "object"):
+        names = [str(result.get(side, "")), *linker.names_of(result.get(f"{side}_key"))]
+        if named_in(names, f"{heading}\n{result.get('quote', '')}"):
+            continue
+        for start, end in reversed(before):
+            if named_in(names, raw[start:end]) and [start, end] not in evidence:
+                evidence = sorted([*evidence, [start, end]])
+                result["evidence"] = evidence
+                result["quote"] = "\n".join(raw[a:b] for a, b in evidence)
+                result["antecedent"] = True
+                break
+    return result
+
+
+# Function words of each language a corpus folder may hold; ones shared with Romanian ("de", "la",
+# "in", "a", "e") are left out, so they count for no language.
+_FUNCTION_WORDS: Mapping[str, frozenset[str]] = {
+    "ro": frozenset(
+        "si este sunt pentru care sau din cu pe nu se mai ca dupa fara prin iar sa lui acest "
+        "aceasta poate foarte".split()
+    ),
+    "en": frozenset(
+        "the and of is are with for that this to be it as from or by which can should your".split()
+    ),
+    "fr": frozenset("les des est et du une pour dans qui sont avec pas".split()),
+    "de": frozenset("der die das und ist nicht mit von den zu sind auch".split()),
+    "es": frozenset("los las del que y por para con es son como".split()),
+    "it": frozenset("il gli della che per sono con non delle nel".split()),
+}
+
+
+# Whether a fragment is written in the run's language: it is not when another language's function
+# words are at least 3 and more than twice the run language's own. A heading or a list of names (no
+# function words at all) counts as the run's language. In the Romanian corpus 1,361 of 11,930
+# fragments are English (2026-11-30); none is in another language.
+def written_in(text: str, language: str) -> bool:
+    words = _words(text)
+    own = sum(1 for word in words if word in _FUNCTION_WORDS.get(language, frozenset()))
+    foreign = max(
+        (
+            sum(1 for word in words if word in function_words)
+            for lang, function_words in _FUNCTION_WORDS.items()
+            if lang != language
+        ),
+        default=0,
+    )
+    return not (foreign >= 3 and foreign > 2 * own)
 
 
 # The identity of a claim inside one fragment, for dropping exact duplicates: subject, relation and

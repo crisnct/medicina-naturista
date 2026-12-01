@@ -55,8 +55,14 @@ from backend.ai.knowledge_l2 import (
 from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewItem
 from backend.ai.vllm_embed_server import running_embedding_server
 from backend.config import Settings
+from backend.core.errors import ApplicationError
 from backend.core.language import Language
-from backend.core.learning import SPEED_SAMPLE_UNITS, update_speed
+from backend.core.learning import (
+    RECENT_UNITS,
+    SPEED_SAMPLE_UNITS,
+    blended_speed,
+    update_speed,
+)
 from backend.core.texts import tr
 from scripts.build_knowledge import (
     PROGRESS_SECONDS,
@@ -123,12 +129,19 @@ def merge_quotes(*parts: dict[str, list[list[int]]]) -> dict[str, list[list[int]
 
 
 # The generations the dossiers are read from: when all are unchanged (with the same model and
-# prompt), a published level 2 is up to date.
+# prompt), a published level 2 is up to date. A ranking that is missing or stale (after a catalog or
+# index change) stops the build with a code the learning window shows.
 def source_generations(settings: Settings, l1_run_id: int, index_generation: str) -> dict[str, Any]:
     with index_reader() as (connection, _):
-        positive = active_run(connection, settings)
-        caution, _status = active_caution_run(connection, positive)
-        safety, _safety_status = active_product_safety_run(connection, settings)
+        try:
+            positive = active_run(connection, settings)
+            caution, _status = active_caution_run(connection, positive)
+            safety, _safety_status = active_product_safety_run(connection, settings)
+        except ApplicationError as exc:
+            raise RuntimeError(
+                "KNOWLEDGE_HERB_RANKINGS_UNAVAILABLE: the positive ranking, the prohibitions or the "
+                "safety messages are missing or outdated for the current catalog and index"
+            ) from exc
     return {
         "l1_run_id": l1_run_id,
         "positive_run": positive,
@@ -178,6 +191,8 @@ class LevelTwoBuild:
     _model_units: int = field(init=False, default=0)
     _cached_units: int = field(init=False, default=0)
     _cached_seconds: float = field(init=False, default=0.0)
+    # Whether each of the last RECENT_UNITS dossiers was answered from the cache alone.
+    _recent: deque[bool] = field(init=False, default_factory=lambda: deque(maxlen=RECENT_UNITS))
 
     def __post_init__(self) -> None:
         self.prompt = system_prompt(self.language)
@@ -237,16 +252,15 @@ class LevelTwoBuild:
         self._speed_mark = (now, self._model_units)
 
     # As at level 1 (saved as seconds_per_fragment, which the popup reads for every level): the
-    # dossiers answered from the cache alone at their measured time, the rest at the model's speed.
+    # share of the last RECENT_UNITS dossiers answered from the cache alone at their measured time,
+    # the rest at the model's speed.
     def _unit_speed(self) -> None:
-        done = self._model_units + self._cached_units
         speed = self.counters.get("seconds_per_unit")
         model = float(speed) if isinstance(speed, (int, float)) else None
-        if not done or (self._model_units and model is None):
-            return
         cached = self._cached_seconds / self._cached_units if self._cached_units else 0.0
-        blended = (self._model_units * (model or 0.0) + self._cached_units * cached) / done
-        self.counters["seconds_per_fragment"] = round(blended, 3)
+        blended = blended_speed(self._recent, cached, model)
+        if blended is not None:
+            self.counters["seconds_per_fragment"] = round(blended, 3)
 
     def _stop_requested(self) -> bool:
         if self.stopping or self.stop is None or not self.stop.requested():
@@ -315,6 +329,7 @@ class LevelTwoBuild:
     def _finish(self, slot: _Slot, began: float | None = None) -> None:
         item = self._item(slot)
         self.units_done += 1
+        self._recent.append(not slot.asked)
         if slot.asked:
             self._model_units += 1
             self._sample_speed()

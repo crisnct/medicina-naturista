@@ -4,9 +4,12 @@ Closed world: use only what the fragment states. Never add facts, doses, mechani
 own knowledge. If the fragment states nothing extractable, return empty lists.
 
 The section path above the fragment is context only: when the fragment leaves the plant or product
-implicit (a recipe inside a plant's chapter, "the plant", "this remedy"), name it from the section
-path. Quotes come only from the fragment. A fragment may be one part of a longer text; extract only
-from the part you are given.
+implicit (a recipe inside a plant's chapter, "the plant", "this remedy") or the condition implicit
+("Useful herbs: ..." under a condition's heading), name them from the section path. Evidence comes only from the fragment. A fragment may be one part of a longer text; extract
+only from the part you are given.
+
+The fragment is split into numbered sentences: each one starts with its id in square brackets
+([S1], [S2], ...). The ids are not part of the text; never copy them into any other field.
 
 "Known catalog names", when present, lists the plants, products and conditions of the application's
 catalog found in the section path and the fragment; "(in the text: ...)" shows how the text writes a
@@ -18,6 +21,13 @@ Extract only health knowledge: what a plant, product, food, substance or practic
 therapeutic properties and active constituents, how it is prepared and taken for a health purpose,
 doses, contraindications, interactions, side effects and warnings. Skip botanical description,
 habitat, harvesting, drying, storage, history, quotations and anecdotes.
+
+Every claim and every question must cite its evidence: the ids of the sentences of this fragment
+that state it. A claim or question that no sentence supports must not be written. A claim's subject
+and object must be named in the sentences it cites or in the section path; otherwise it is
+discarded. When a sentence says something about a subject or object named only in an earlier
+sentence ("Drink it 3 times a day." after "Chamomile tea calms the stomach."), cite that earlier
+sentence too.
 
 Return JSON with two lists.
 
@@ -55,17 +65,18 @@ use, put it in that claim's qualifiers instead of a separate "dose" claim. For e
 - "dose", "duration", "population": qualifiers stated in the fragment for this claim, else "". The
   object of a "dose" claim is the amount itself; a duration goes in "duration".
 - "statement": the claim as one short complete sentence.
-- "quote": the shortest contiguous passage of the fragment that supports the claim, copied character
-  for character (same letters, punctuation and spacing), at most 300 characters. One continuous
-  passage only: never paraphrase, never shorten with "...", never join separate passages.
+- "evidence": the ids of the sentences that state the claim, for example ["S3"] or ["S3", "S4"]
+  when it spans two sentences or its subject or object is named in the earlier one; the fewest that
+  suffice, at most 6.
 
 "questions": 3 to 5 questions a reader could ask that this fragment answers, phrased as a patient would
-ask them. Fewer if the fragment answers fewer; none if it holds no health knowledge.
+ask them, each as {"question": ..., "evidence": [...]} with the ids of the sentences that answer it.
+Fewer if the fragment answers fewer; none if it holds no health knowledge.
 
 Language: write "subject", "object", "plant_part", "preparation_form", "dose", "duration",
 "population", "statement" and "questions" in English. Name "subject" and "object" in their basic
 dictionary form, singular and without articles ("prostate cancer", not "the prostate cancers";
 "chamomile", not "the chamomile"); write "plant_part" and "preparation_form" the same way ("root",
-"tea"). Only "quote" keeps the fragment's exact characters.
+"tea").
 
 Write compact JSON on a single line, without indentation.

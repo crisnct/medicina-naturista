@@ -1,9 +1,11 @@
 """Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 1 and 2.
 
 Runs on the host, never in the web process, with local models only (the corpus never leaves the
-machine). Level 1 sends every distinct fragment of a language, in windows, to KNOWLEDGE_L1_MODEL,
-keeps the claims whose quote is found in the fragment and the questions, caches every validated
-answer, embeds the items on vllm-embed, consolidates the claims into facts and the typed graph
+machine). Level 1 sends every distinct fragment of a language, in windows of numbered sentences,
+to KNOWLEDGE_L1_MODEL, keeps the claims and questions that cite sentences of their window (a claim
+also only when its subject and object are named in them or in the section path; a fragment in
+another language is skipped), caches every validated answer, embeds the items on vllm-embed,
+consolidates the claims into facts and the typed graph
 (knowledge_consolidation) and publishes the language's run atomically. A stopped or crashed run
 continues on the next start, and a language whose published run is up to date is skipped; a run
 whose fragments all come from the cache never starts the model's server. A run that would withdraw
@@ -29,6 +31,7 @@ import sys
 import tempfile
 import threading
 import time
+from collections import deque
 from collections.abc import Iterator, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextlib import ExitStack, contextmanager
@@ -62,13 +65,18 @@ from backend.ai.knowledge_l1 import (
     input_sha256,
     merge,
     model_text,
+    numbered_text,
     parse_response,
     prompt_sha256,
     response_schema,
+    split_sentences,
     split_windows,
     strip_diacritics,
     system_prompt,
+    unsupported,
     user_message,
+    with_antecedents,
+    written_in,
 )
 from backend.ai.knowledge_repository import Fragment, IndexSnapshot, KnowledgeRepository, NewItem
 from backend.ai.vllm_embed_server import running_embedding_server
@@ -76,8 +84,10 @@ from backend.config import Settings, configure_settings, knowledge_languages
 from backend.core.language import LANGUAGES, Language, language_scope
 from backend.core.learning import (
     IMPLEMENTED_LEVELS,
+    RECENT_UNITS,
     SPEED_SAMPLE_UNITS,
     IndexChanges,
+    blended_speed,
     up_to_date,
     update_speed,
 )
@@ -339,6 +349,8 @@ class _Slot:
     results: list[Extraction | None]
     # The keys answered from the cache when the fragment was prepared.
     cached: frozenset[str] = frozenset()
+    # The claims dropped by the support check (_items), for the review.
+    unsupported: list[dict[str, Any]] = field(default_factory=list)
 
     # Whether any window had to be asked of the model; a fragment answered from the cache alone
     # takes no model time.
@@ -375,6 +387,8 @@ class LevelOneBuild:
     # Fragments the cache answered alone in this process, and the seconds they took.
     _cached_units: int = field(init=False, default=0)
     _cached_seconds: float = field(init=False, default=0.0)
+    # Whether each of the last RECENT_UNITS fragments was answered at once (cache or skip).
+    _recent: deque[bool] = field(init=False, default_factory=lambda: deque(maxlen=RECENT_UNITS))
 
     def __post_init__(self) -> None:
         self.prompt = system_prompt(self.language)
@@ -385,13 +399,14 @@ class LevelOneBuild:
         self.counters[name] = int(self.counters.get(name, 0)) + value
 
     # The message of one window: the section path, the catalog names found there and in the
-    # window, and the window's text.
+    # window, and the window's text as numbered sentences (the ids its claims and questions cite).
     def _message(
         self, fragment: Fragment, text: ModelText, window: Window, part: int, parts: int
     ) -> str:
         excerpt = text.text[window.start : window.end]
         names = self.linker.names_in(f"{fragment.heading}\n{excerpt}", self.language)
-        return user_message(fragment.heading, excerpt, part, parts, names)
+        numbered = numbered_text(text.text, window, split_sentences(text.text, window))
+        return user_message(fragment.heading, numbered, part, parts, names)
 
     def _prepare(self, fragment: Fragment) -> _Slot:
         text = model_text(fragment.text)
@@ -436,16 +451,35 @@ class LevelOneBuild:
         merged = merge(parts)
         return replace(merged, splits=merged.splits + 1)
 
-    # The fragment's items: every claim finished locally (cleanup, catalog keys, relevance), an
-    # exact duplicate of an earlier claim of the same fragment dropped; questions once each.
+    # The fragment's items: every claim finished locally (cleanup, catalog keys, relevance) and kept
+    # only when its subject and object are named in the sentences it cites (unsupported), an exact
+    # duplicate of an earlier claim of the same fragment dropped; questions once each. Both keep
+    # their evidence, the raw spans of the cited sentences. The support check runs here, not in
+    # parse_response, so a change of it or of the catalog needs no new model answer.
     def _items(self, slot: _Slot) -> list[NewItem]:
         items: list[NewItem] = []
         seen_claims: set[tuple[str, str, str]] = set()
         seen_questions: set[str] = set()
+        whole = Window(0, len(slot.text.text))
+        sentences = [
+            slot.text.raw_span(sentence.start, sentence.end)
+            for sentence in split_sentences(slot.text.text, whole)
+        ]
         for key, result in zip(slot.keys, slot.results, strict=True):
             assert result is not None
             for raw_claim in result.claims:
-                claim = finish_claim(raw_claim, self.linker, self.language)
+                claim = with_antecedents(
+                    finish_claim(raw_claim, self.linker, self.language),
+                    slot.fragment.heading,
+                    self.linker,
+                    slot.fragment.text,
+                    sentences,
+                )
+                reason = unsupported(claim, slot.fragment.heading, self.linker)
+                if reason is not None:
+                    self._add(f"rejected_{reason}")
+                    slot.unsupported.append({"kind": "claim", "reason": reason, **claim})
+                    continue
                 identity = claim_identity(claim)
                 if identity in seen_claims:
                     self._add("claims_duplicate")
@@ -455,20 +489,24 @@ class LevelOneBuild:
                 items.append(
                     NewItem("claim", claim["statement"], subject_key or object_key, claim, key)
                 )
-                self._add(f"quote_{claim['quote_match']}")
+                self._add(f"evidence_sentences_{min(len(claim['evidence']), 3)}")
+                self._add("evidence_antecedent", int(bool(claim.get("antecedent"))))
                 self._add(f"relevance_{claim['relevance']}")
                 self._add(f"type_{claim['subject_type']}")
                 if subject_key or object_key:
                     self._add("claims_linked")
                 if claim.get("plant_part") or claim.get("preparation_form"):
                     self._add("claims_part_or_form")
-            for question in result.questions:
+            for asked in result.questions:
+                question = str(asked["question"])
                 if self.language == "ro":
                     question = strip_diacritics(question)
                 folded = " ".join(question.casefold().split())
                 if folded not in seen_questions:
                     seen_questions.add(folded)
-                    items.append(NewItem("question", question, None, {}, key))
+                    items.append(
+                        NewItem("question", question, None, {"evidence": asked["evidence"]}, key)
+                    )
             for rejected in result.rejected:
                 self._add(f"rejected_{rejected.get('reason', 'unknown')}")
             self._add("windows_failed", int(result.failed))
@@ -511,24 +549,24 @@ class LevelOneBuild:
         return True
 
     # The seconds per fragment still to do, saved for the app's time left and the log: the share of
-    # this process's fragments the cache answered alone at their measured time, the rest at the
-    # model's speed. A rerun from the cache (new index generation, new consolidation) thus shows
-    # minutes, not the hours its model speed would give.
+    # the last RECENT_UNITS fragments answered at once (cache or other language) at their measured
+    # time, the rest at the model's speed. A rerun from the cache (new index generation, new
+    # consolidation) thus shows minutes, and a resumed run past its cached fragments the model's
+    # hours, not an average of both.
     def _fragment_speed(self) -> None:
-        done = self._model_units + self._cached_units
         speed = self.counters.get("seconds_per_unit")
         model = float(speed) if isinstance(speed, (int, float)) else None
-        if not done or (self._model_units and model is None):
-            return
-        cached = self._cached_seconds / self._cached_units if self._cached_units else 0.0
-        blended = (self._model_units * (model or 0.0) + self._cached_units * cached) / done
-        self.counters["seconds_per_fragment"] = round(blended, 3)
+        fast = self._cached_seconds / self._cached_units if self._cached_units else 0.0
+        blended = blended_speed(self._recent, fast, model)
+        if blended is not None:
+            self.counters["seconds_per_fragment"] = round(blended, 3)
 
     # `began` is when a fragment the cache answered alone was taken up: its time, write included,
     # enters the cached speed after its own save.
     def _finish(self, slot: _Slot, began: float | None = None) -> None:
         items = self._items(slot)
         self.units_done += 1
+        self._recent.append(not slot.asked)
         if slot.asked:
             self._model_units += 1
             self._sample_speed()
@@ -582,6 +620,25 @@ class LevelOneBuild:
                 for fragment in fragments:
                     if self._stop_requested():
                         break
+                    # A fragment in another language (an English book in the Romanian corpus) is
+                    # not sent: it counts as processed, with no items.
+                    if not written_in(fragment.text, self.language):
+                        skipped = time.monotonic()
+                        self.units_done += 1
+                        self._add("fragments_other_language")
+                        self._recent.append(True)
+                        self._fragment_speed()
+                        self.repository.write_fragment(
+                            self.run_id,
+                            self.language,
+                            fragment,
+                            [],
+                            self.units_done,
+                            self.counters,
+                        )
+                        self._cached_units += 1
+                        self._cached_seconds += time.monotonic() - skipped
+                        continue
                     began = time.monotonic()
                     slot = self._prepare(fragment)
                     for index, result in enumerate(slot.results):
@@ -646,8 +703,9 @@ def _review_entry(slot: _Slot, items: list[NewItem]) -> dict[str, Any]:
         "fragment": slot.fragment,
         "windows": len(slot.windows),
         "claims": [item for item in items if item.kind == "claim"],
-        "questions": [item.body for item in items if item.kind == "question"],
-        "rejected": [rejected for result in results for rejected in result.rejected],
+        "questions": [item for item in items if item.kind == "question"],
+        "rejected": [rejected for result in results for rejected in result.rejected]
+        + slot.unsupported,
         "failed": sum(int(result.failed) for result in results),
     }
 
@@ -822,7 +880,7 @@ def _lines(location: Any) -> str:
 
 
 # The review file of a sample run (git-ignored aiWork/): every fragment with its claims, questions
-# and rejected claims, and the fragment text to check the quotes against.
+# and rejected items, each with the sentences it cites, and the fragment text.
 def write_review(
     language: Language, run_id: int, counters: dict[str, Any], entries: list[dict[str, Any]]
 ) -> Path:
@@ -868,16 +926,28 @@ def write_review(
                 + f" — {item.body}"
             )
             lines.append(
-                f"  - quote ({claim['quote_match']}, {claim['quote_start']}-{claim['quote_end']}): "
+                f"  - evidence {claim['evidence']}: "
                 + json.dumps(claim["quote"], ensure_ascii=False)
             )
         lines += ["", f"### Questions ({len(entry['questions'])})", ""]
-        lines += [f"- {question}" for question in entry["questions"]]
+        for item in entry["questions"]:
+            spans = item.attributes["evidence"]
+            cited = "\n".join(fragment.text[start:end] for start, end in spans)
+            lines.append(f"- {item.body}")
+            lines.append(f"  - evidence {spans}: " + json.dumps(cited, ensure_ascii=False))
         lines += ["", f"### Rejected ({len(entry['rejected'])})", ""]
         for rejected in entry["rejected"]:
+            text = rejected.get("statement") or rejected.get("question", "")
+            cited = rejected.get("quote") or rejected.get("evidence")
             lines.append(
-                f"- {rejected.get('reason')}: {rejected.get('statement', '')} — model quote "
-                + json.dumps(rejected.get("quote", ""), ensure_ascii=False)
+                f"- {rejected.get('kind', 'claim')} {rejected.get('reason')}: {text}"
+                + (
+                    f" ({rejected.get('subject', '')} / {rejected.get('object', '')})"
+                    if rejected.get("kind", "claim") == "claim"
+                    else ""
+                )
+                + " — cites "
+                + json.dumps(cited, ensure_ascii=False)
             )
         lines += [
             "",

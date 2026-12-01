@@ -21,6 +21,7 @@ from backend.ai.herb_index_catalog import normalize_herb_name
 from backend.ai.herb_repository import catalog_snapshot
 from backend.ai.herbs import Herb
 from backend.ai.index_state import IndexUnavailable, index_reader
+from backend.ai.knowledge_consolidation import claim_spans
 from backend.ai.knowledge_dossier_body import render_text
 from backend.ai.knowledge_l1 import strip_diacritics
 from backend.config import knowledge_languages, settings
@@ -483,14 +484,21 @@ def _published_item(connection: Connection, item_id: int) -> tuple[int, str, dic
     return int(row[0]), str(row[1]), dict(row[2])
 
 
-# The quotes to mark in a source fragment: a claim's own quote; for a fact, the quotes of its claims
-# that stand in this fragment, for a dossier the quotes its summary cites (attributes.quotes, by
-# fragment hash).
+# The quotes to mark in a source fragment: the passages the item cites that stand in it (`linked`,
+# from knowledge_item_evidence: a claim's or a question's sentences, a fact's union of its claims'
+# passages); for an item stored before migration 052, a claim's or question's own spans or quote, a
+# fact's or a dossier's quotes by fragment hash (attributes.quotes).
 def _quote_spans(
-    kind: str, attributes: dict[str, Any], text_sha256: str, text: str
+    kind: str,
+    attributes: dict[str, Any],
+    text_sha256: str,
+    text: str,
+    linked: dict[str, list[list[int]]] | None = None,
 ) -> list[HerbHighlight]:
-    if kind == "claim":
-        spans = [[attributes.get("quote_start"), attributes.get("quote_end")]]
+    if linked:
+        spans = linked.get(text_sha256) or []
+    elif kind in ("claim", "question"):
+        spans = [list(span) for span in claim_spans(attributes)]
     elif kind in ("fact", "dossier") and isinstance(attributes.get("quotes"), dict):
         spans = attributes["quotes"].get(text_sha256) or []
     else:
@@ -510,6 +518,16 @@ def knowledge_sources(item_id: int, *, offset: int = 0) -> KnowledgeSourcesPage:
         with index_reader() as (connection, _):
             _begin(connection)
             _, kind, attributes = _published_item(connection, item_id)
+            linked: dict[str, list[list[int]]] = {}
+            for sha, start, end in connection.execute(
+                """
+                SELECT e.text_sha256, e.span_start, e.span_end
+                FROM knowledge_item_evidence l JOIN knowledge_evidence e USING (evidence_id)
+                WHERE l.item_id = %s ORDER BY l.position
+                """,
+                (item_id,),
+            ).fetchall():
+                linked.setdefault(str(sha), []).append([int(start), int(end)])
             row = connection.execute(
                 "SELECT count(*) FROM knowledge_item_sources WHERE item_id = %s", (item_id,)
             ).fetchone()
@@ -559,7 +577,7 @@ def knowledge_sources(item_id: int, *, offset: int = 0) -> KnowledgeSourcesPage:
                         "headingHighlights": [],
                         "textHighlights": []
                         if text is None
-                        else _quote_spans(kind, attributes, sha, text),
+                        else _quote_spans(kind, attributes, sha, text, linked),
                     }
                 )
             return {

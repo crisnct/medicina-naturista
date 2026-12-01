@@ -13585,6 +13585,60 @@
       "last_seen": "2026-11-30T14:07:55.599Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_l1.py",
+      "file": "src/backend/ai/knowledge_l1.py",
+      "root_cause": "7 lines replaced/restructured",
+      "fix": "Rewrote 13→52 lines (7 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-756",
+      "timestamp": "2026-11-30T15:12:15.314Z",
+      "last_seen": "2026-11-30T15:12:15.314Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_l1.py",
+      "file": "src/backend/ai/knowledge_l1.py",
+      "root_cause": "4 lines replaced/restructured",
+      "fix": "Rewrote 7→4 lines (4 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-757",
+      "timestamp": "2026-11-30T15:12:20.959Z",
+      "last_seen": "2026-11-30T15:12:20.959Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Missing error handling in source_generations()",
+      "file": "src/scripts/knowledge_level_two.py",
+      "root_cause": "Code path had no error handling — exceptions would propagate uncaught",
+      "fix": "Added try/catch block",
+      "tags": [
+        "auto-detected",
+        "error-handling",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-758",
+      "timestamp": "2026-12-01T03:08:49.356Z",
+      "last_seen": "2026-12-01T03:08:49.356Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -14392,7 +14446,10 @@
     "c74d2c1c-30d2-497a-b416-f3ad65e4f0cc": true,
     "d572a653-7eef-42e5-97e6-f08d40da971c": true,
     "c11e8dfb-4dcd-441d-8c47-78d162efea3e": true,
-    "fea2d976-88be-4aa1-b5fa-2418c1190abe": true
+    "fea2d976-88be-4aa1-b5fa-2418c1190abe": true,
+    "53216067-06f8-4508-acfe-842018911f29": true,
+    "655c0279-c1ee-4429-9718-e1c372e84236": true,
+    "d56ac0f1-f165-495d-af01-65de3836efba": true
   },
-  "next_id": 756
+  "next_id": 759
 }

@@ -99,6 +99,32 @@ class IndexSnapshot:
     fragments: tuple[Fragment, ...]
 
 
+# What an item's attributes say about its evidence before it is written: the raw [start, end] spans
+# of its passages ("evidence") and their text ("quote"). Both go to the evidence tables (migration
+# 052) instead of the item's attributes.
+EVIDENCE_ATTRIBUTES = ("evidence", "quote")
+# The kinds every one of which must cite at least one passage.
+CITING_KINDS = frozenset({"claim", "question"})
+
+
+# The id of a passage: its fragment and span.
+def evidence_id(text_sha256: str, start: int, end: int) -> str:
+    return f"{text_sha256}:{start}-{end}"
+
+
+# An item's passages as distinct (start, end) spans in citation order; a claim or a question without
+# one is a programming error (parse_response drops those), never written.
+def evidence_spans(item: NewItem) -> list[tuple[int, int]]:
+    spans = list(
+        dict.fromkeys(
+            (int(start), int(end)) for start, end in item.attributes.get("evidence") or ()
+        )
+    )
+    if item.kind in CITING_KINDS and not spans:
+        raise RuntimeError(f"KNOWLEDGE_ITEM_WITHOUT_EVIDENCE: a {item.kind} cites no passage")
+    return spans
+
+
 @dataclass(frozen=True)
 class NewItem:
     kind: str
@@ -229,10 +255,13 @@ class KnowledgeRepository:
 
     # Sample runs are review material only; a new sample replaces the previous ones.
     def delete_sample_runs(self, language: str, level: int) -> int:
-        cursor = self._connection.execute(
-            "DELETE FROM knowledge_runs WHERE language = %s AND level = %s AND counters ? 'sample'",
-            (language, level),
-        )
+        with self._connection.transaction():
+            cursor = self._connection.execute(
+                "DELETE FROM knowledge_runs WHERE language = %s AND level = %s "
+                "AND counters ? 'sample'",
+                (language, level),
+            )
+            self._delete_orphan_evidence()
         return cursor.rowcount
 
     def create_run(
@@ -339,6 +368,12 @@ class KnowledgeRepository:
         written = 0
         with self._connection.transaction():
             for item in items:
+                attributes = {
+                    name: value
+                    for name, value in item.attributes.items()
+                    if name not in EVIDENCE_ATTRIBUTES
+                }
+                spans = evidence_spans(item)
                 row = self._connection.execute(
                     """
                     INSERT INTO knowledge_items (run_id, kind, subject_key, body, attributes,
@@ -350,13 +385,14 @@ class KnowledgeRepository:
                         item.kind,
                         item.subject_key,
                         item.body,
-                        Jsonb(item.attributes),
+                        Jsonb(attributes),
                         item.input_sha256,
                         len(fragment.locations),
                     ),
                 ).fetchone()
                 assert row is not None
                 item_id = row[0]
+                self._link_evidence(item_id, fragment, spans)
                 with self._connection.cursor() as cursor:
                     cursor.executemany(
                         """
@@ -390,6 +426,45 @@ class KnowledgeRepository:
             )
             self.progress(run_id, units_done, counters)
         return written
+
+    # The passages an item cites, stored once in knowledge_evidence (an existing id is kept: its
+    # fragment and span, so its text, are the same) and linked to the item in citation order.
+    def _link_evidence(
+        self, item_id: int, fragment: Fragment, spans: Sequence[tuple[int, int]]
+    ) -> None:
+        if not spans:
+            return
+        rows = [(evidence_id(fragment.text_sha256, start, end), start, end) for start, end in spans]
+        with self._connection.cursor() as cursor:
+            cursor.executemany(
+                """
+                INSERT INTO knowledge_evidence (evidence_id, text_sha256, span_start, span_end, text)
+                VALUES (%s, %s, %s, %s, %s) ON CONFLICT (evidence_id) DO NOTHING
+                """,
+                [
+                    (passage, fragment.text_sha256, start, end, fragment.text[start:end])
+                    for passage, start, end in rows
+                ],
+            )
+            cursor.executemany(
+                """
+                INSERT INTO knowledge_item_evidence (item_id, evidence_id, position)
+                VALUES (%s, %s, %s)
+                """,
+                [(item_id, passage, position) for position, (passage, _, _) in enumerate(rows)],
+            )
+
+    # The passages no item cites any more (their runs were deleted).
+    def _delete_orphan_evidence(self) -> int:
+        cursor = self._connection.execute(
+            """
+            DELETE FROM knowledge_evidence e
+            WHERE NOT EXISTS (
+                SELECT 1 FROM knowledge_item_evidence l WHERE l.evidence_id = e.evidence_id
+            )
+            """
+        )
+        return cursor.rowcount
 
     def progress(self, run_id: int, units_done: int, counters: dict[str, Any]) -> None:
         self._connection.execute(
@@ -452,7 +527,12 @@ class KnowledgeRepository:
                    array_agg(s.text_sha256 ORDER BY s.source_relative_path, s.line_start),
                    array_agg(s.source_relative_path ORDER BY s.source_relative_path, s.line_start),
                    array_agg(s.line_start ORDER BY s.source_relative_path, s.line_start),
-                   array_agg(s.line_end ORDER BY s.source_relative_path, s.line_start)
+                   array_agg(s.line_end ORDER BY s.source_relative_path, s.line_start),
+                   (SELECT array_agg(l.evidence_id ORDER BY l.position)
+                    FROM knowledge_item_evidence l WHERE l.item_id = i.item_id),
+                   (SELECT string_agg(e.text, E'\n' ORDER BY l.position)
+                    FROM knowledge_item_evidence l JOIN knowledge_evidence e USING (evidence_id)
+                    WHERE l.item_id = i.item_id)
             FROM knowledge_items i JOIN knowledge_item_sources s USING (item_id)
             WHERE i.run_id = %s AND i.kind = 'claim' AND i.attributes->>'relevance' = 'normal'
             GROUP BY i.item_id ORDER BY i.item_id
@@ -464,13 +544,17 @@ class KnowledgeRepository:
                 int(item_id),
                 str(input_sha),
                 str(body),
-                dict(attributes),
+                {
+                    **dict(attributes),
+                    "evidence_ids": list(passages or ()),
+                    "quote": quote or "",
+                },
                 tuple(
                     Source(str(sha), str(path), int(start), int(end))
                     for sha, path, start, end in zip(shas, paths, starts, ends, strict=True)
                 ),
             )
-            for item_id, input_sha, body, attributes, shas, paths, starts, ends in rows
+            for item_id, input_sha, body, attributes, shas, paths, starts, ends, passages, quote in rows
         ]
 
     # The facts of a run with the fragments of their sources (none for a fact carried before).
@@ -585,6 +669,12 @@ class KnowledgeRepository:
                     for claim_id in fact.claims:
                         copy.write_row((item_id, claim_id))
             with cursor.copy(
+                "COPY knowledge_item_evidence (item_id, evidence_id, position) FROM STDIN"
+            ) as copy:
+                for item_id, fact in zip(fact_ids, facts, strict=True):
+                    for position, passage in enumerate(fact.evidence):
+                        copy.write_row((item_id, passage, position))
+            with cursor.copy(
                 "COPY kg_edges (run_id, src_key, relation, dst_key, support_count, "
                 "against_count, fact_item_id, document_count, weight) FROM STDIN"
             ) as copy:
@@ -620,6 +710,14 @@ class KnowledgeRepository:
                 JOIN knowledge_items s ON s.item_id = v.from_item_id
                 LEFT JOIN knowledge_items c ON c.item_id = s.vector_item_id
                 WHERE i.item_id = v.item_id
+                """
+            )
+            cursor.execute(
+                """
+                INSERT INTO knowledge_item_evidence (item_id, evidence_id, position)
+                SELECT v.item_id, l.evidence_id, l.position
+                FROM knowledge_fact_vectors v
+                JOIN knowledge_item_evidence l ON l.item_id = v.from_item_id
                 """
             )
 
@@ -828,3 +926,4 @@ class KnowledgeRepository:
                 """,
                 (language, level),
             )
+        self._delete_orphan_evidence()

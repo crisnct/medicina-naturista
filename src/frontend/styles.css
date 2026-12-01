@@ -1436,6 +1436,8 @@ button.cat-toggle.cat-toggle-open svg {
     }
     /* Keep the explicitly requested slow progress indicator visible in motion. */
     .loader { animation-duration: 0.5s !important; }
+    /* The admin chose that learning always pulses. */
+    .learning-button-active { animation-duration: 1.6s !important; }
 }
 
 /* Shared hierarchy and disclosure controls for the full conversation flow. */
@@ -1939,6 +1941,26 @@ p.source-important {
     cursor: pointer;
 }
 .learning-button:hover { background: var(--nature-soft); }
+/* While a level learns, the button pulses in that level's colour: from its row's background to a
+   deeper tint of it, with a glow of its edge colour; also when the system asks for less motion
+   (the admin's choice). */
+.learning-button-l1 { --learning-calm: #e8f1fb; --learning-peak: #c9def5; --learning-edge: #3b7dc4; }
+.learning-button-l2 { --learning-calm: #e6f4ea; --learning-peak: #c6e6cf; --learning-edge: #3f9a5c; }
+.learning-button-l3 { --learning-calm: #fdf3e1; --learning-peak: #f8e0b0; --learning-edge: #d49a2a; }
+.learning-button-l4 { --learning-calm: #f1ebfa; --learning-peak: #ddd0f3; --learning-edge: #8a63c9; }
+.learning-button-active {
+    background: var(--learning-calm);
+    border-color: var(--learning-edge);
+    animation: learning-pulse 1.6s ease-in-out infinite;
+}
+.learning-button-active:hover { background: var(--learning-peak); }
+@keyframes learning-pulse {
+    0%, 100% { background-color: var(--learning-calm); box-shadow: 0 3px 12px rgb(36 51 46 / .12); }
+    50% {
+        background-color: var(--learning-peak);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--learning-edge) 30%, transparent);
+    }
+}
 .learning-button-text { display: flex; flex-direction: column; min-width: 0; }
 .learning-button-title { font-weight: 700; color: var(--nature-primary); }
 .learning-button-state { font-size: 11px; color: var(--nature-muted); overflow-wrap: anywhere; }
@@ -1972,6 +1994,8 @@ p.source-important {
 }
 .learning-note, .learning-footnote { color: var(--nature-muted); }
 .learning-footnote { font-size: 12px; }
+.learning-continue { display: flex; align-items: center; gap: 8px; margin-left: 8px; color: var(--nature-text); cursor: pointer; }
+.learning-continue:has(input:disabled) { color: var(--nature-muted); cursor: default; }
 .learning-alert, .learning-info { padding: 8px 10px; border-radius: 8px; }
 .learning-alert { color: var(--nature-warning); background: #fff1e3; }
 .learning-info { color: var(--nature-primary); background: var(--nature-soft); }
@@ -2030,9 +2054,13 @@ p.source-important {
 .learning-progress > span { display: block; height: 100%; background: var(--nature-primary); }
 .learning-phase { font-size: 12px; color: var(--nature-muted); }
 /* The live generation speed goes on its own line, under the phase. */
-.learning-generation { display: block; font-variant-numeric: tabular-nums; }
+.learning-generation { display: block; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .learning-eta { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.learning-model { font-size: 12px; overflow-wrap: anywhere; }
+/* The count and the model name keep one line (the unit of the count goes on the next one): the
+   table widens their columns and the state column, which wraps, gives the room. */
+.learning-units { display: block; font-variant-numeric: tabular-nums; }
+.learning-units-count, .learning-units-name { display: block; white-space: nowrap; }
+.learning-model { font-size: 12px; white-space: nowrap; }
 /* On a phone the command column matters more than the model name. */
 @media (max-width: 640px) {
     .learning-dialog { width: calc(100vw - 16px); max-width: none; padding: 12px; }

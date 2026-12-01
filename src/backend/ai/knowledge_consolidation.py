@@ -205,7 +205,8 @@ class Edge:
 @dataclass(frozen=True)
 class Fact:
     """`claims` are the item ids of its claims, the representative (whose statement is the body)
-    first; `sources` is the union of their sources."""
+    first; `sources` is the union of their sources and `evidence` the union of the passages they
+    cite (knowledge_evidence ids), in order of first citation."""
 
     key: str
     body: str
@@ -215,6 +216,7 @@ class Fact:
     claims: tuple[int, ...]
     sources: tuple[Source, ...]
     edge: Edge | None
+    evidence: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -361,6 +363,26 @@ def fits_signature(
     return bool(kinds & objects)
 
 
+# The spans an item stored before the evidence tables (migration 052) marks in its fragment: the
+# sentences it cites (`evidence`, level 1 version 3 samples) or its located quote (version 2).
+def claim_spans(attributes: Mapping[str, Any]) -> list[tuple[int, int]]:
+    evidence = attributes.get("evidence")
+    pairs = (
+        evidence
+        if isinstance(evidence, list)
+        else [[attributes.get("quote_start"), attributes.get("quote_end")]]
+    )
+    return [
+        (span[0], span[1])
+        for span in pairs
+        if isinstance(span, list)
+        and len(span) == 2
+        and isinstance(span[0], int)
+        and isinstance(span[1], int)
+        and span[0] < span[1]
+    ]
+
+
 def negated(claim: Claim) -> bool:
     """Whether a use's quote denies it: a denial within NEGATION_DISTANCE characters of the
     object's mention in the quote, not right after a conditional word. A quote that does not name
@@ -445,7 +467,6 @@ def consolidate(
         members.sort(
             key=lambda claim: (
                 -_claim_trust(claim),
-                claim.attributes.get("quote_match") != "exact",
                 claim.item_id,
             )
         )
@@ -455,15 +476,11 @@ def consolidate(
         if polarity is not None:
             against = opposite[(src, dst)]["negative" if polarity == "positive" else "positive"]
         sources: dict[tuple[str, str, int], Source] = {}
-        quotes: dict[str, list[list[int]]] = {}
+        evidence: dict[str, None] = {}
         for claim in members:
             for source in claim.sources:
                 sources.setdefault((source.text_sha256, source.document, source.line_start), source)
-            start, end = claim.attributes.get("quote_start"), claim.attributes.get("quote_end")
-            if claim.sources and isinstance(start, int) and isinstance(end, int):
-                spans = quotes.setdefault(claim.sources[0].text_sha256, [])
-                if [start, end] not in spans:
-                    spans.append([start, end])
+            evidence.update(dict.fromkeys(claim.attributes.get("evidence_ids") or ()))
         documents = {source.document for source in sources.values()}
         against_documents = {source.document for claim in against for source in claim.sources}
         weight = max(
@@ -496,7 +513,6 @@ def consolidate(
             "document_count": len(documents),
             "weight": round(weight, 3),
             "conflict": bool(against),
-            "quotes": quotes,
             "representative_item_id": lead.item_id,
         }
         if against:
@@ -552,6 +568,7 @@ def consolidate(
                 tuple(claim.item_id for claim in members),
                 tuple(sources.values()),
                 edge,
+                tuple(evidence),
             )
         )
     return facts
@@ -570,16 +587,16 @@ def carried_facts(
     ]
 
 
-# The attributes of a carried fact: nothing supports it in the index any more.
+# The attributes of a carried fact: nothing supports it in the index any more. Its passages stay
+# linked (knowledge_item_evidence); the spans an earlier version kept in "quotes" are dropped.
 def carried_attributes(fact: PreviousFact) -> dict[str, Any]:
     return {
-        **fact.attributes,
+        **{name: value for name, value in fact.attributes.items() if name != "quotes"},
         "support_count": 0,
         "against_count": 0,
         "document_count": 0,
         "weight": 0.0,
         "conflict": False,
-        "quotes": {},
         "against_relations": [],
         "representative_item_id": None,
     }

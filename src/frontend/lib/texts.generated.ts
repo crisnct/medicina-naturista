@@ -641,6 +641,9 @@ export const TEXT_PARAMETERS = {
     "level"
   ],
   "interface.learning_last_failed_unknown": [],
+  "interface.learning_failed_herb_rankings": [
+    "level"
+  ],
   "interface.learning_column_level": [],
   "interface.learning_column_status": [],
   "interface.learning_column_progress": [],
@@ -715,12 +718,12 @@ export const TEXT_PARAMETERS = {
     "percent"
   ],
   "interface.learning_generation": [
-    "requests",
     "speed"
   ],
-  "interface.learning_generation_measuring": [
+  "interface.learning_active_requests": [
     "requests"
   ],
+  "interface.learning_generation_measuring": [],
   "interface.learning_eta_estimating": [],
   "interface.learning_eta_note": [],
   "interface.learning_eta_less_than_minute": [],
@@ -736,6 +739,8 @@ export const TEXT_PARAMETERS = {
   "interface.learning_cancel": [],
   "interface.learning_start_all": [],
   "interface.learning_stop_all": [],
+  "interface.learning_continue_next": [],
+  "interface.learning_continue_next_unavailable": [],
   "interface.learning_confirm_yes": [],
   "interface.learning_confirm_no": [],
   "interface.learning_confirm_removal": [],

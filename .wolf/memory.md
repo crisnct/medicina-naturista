@@ -4617,3 +4617,63 @@ description: chronological action log per session, consolidated weekly
 <!-- session:NTAwMzE5MGItMGU2Yy00M2U3LTkwZTctYjJmMGUzYWYwYTlh -->
 | 2026-11-30T14:13:26.143Z | E8c L1 graph cleanup: CatalogLinker drops product aliases that name a condition or a state; relation signatures, denied uses and empty terms keep facts but drop edges (edge_rejected, CONSOLIDATION_VERSION 2); migration 050 removes sulfina alias sarcina; plan 3.3/9.3/9.4/B.13, README, AGENTS updated | src/backend/ai/knowledge_l1.py,src/backend/ai/knowledge_consolidation.py,src/backend/ai/knowledge_repository.py,src/scripts/build_knowledge.py,src/backend/migrations/050_drop_sulfina_sarcina_alias.sql,README.md,AGENTS.md,aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | ruff, mypy, 453 unit tests ok; dry run on run 16: 56810 -> 50786 edges; L1/L2 rerun and migration 050 not run; user verifying 30 removed edges |
 | 16:16 | Created src/backend/migrations/050_knowledge_vectors_halfvec.sql | — | ~453 |
+| 16:42 | Created aiWork/edit_l1_evidence.py | — | ~3995 |
+| 16:42 | Edited src/backend/ai/knowledge_l1.py | 3→5 lines | ~64 |
+| 16:42 | Edited src/backend/ai/knowledge_l1.py | modified names_of() | ~240 |
+| 16:42 | Edited src/backend/ai/knowledge_l1.py | modified _words() | ~723 |
+| 16:43 | Created aiWork/edit_build_evidence.py | — | ~2318 |
+| 17:12 | Edited src/backend/ai/knowledge_l1.py | modified unsupported() | ~777 |
+| 17:12 | Edited src/backend/ai/knowledge_l1.py | modified written_in() | ~52 |
+| 17:12 | Edited src/scripts/build_knowledge.py | modified _stop_requested() | ~250 |
+| 17:13 | Created src/backend/ai/prompts/knowledge_l1_system.md | — | ~1743 |
+| 17:24 | Edited src/backend/ai/knowledge_l1.py | modified with_antecedents() | ~482 |
+| 19:54 | Created src/backend/migrations/052_knowledge_evidence.sql | — | ~467 |
+| 19:56 | Created aiWork/edit_repo_evidence.py | — | ~3091 |
+| 19:57 | Created aiWork/export_l1_product.py | — | ~1168 |
+| 20:37 | Created aiWork/edit_eta.py | — | ~1628 |
+| 22:44 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~36 |
+| 22:44 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 3→4 lines | ~82 |
+
+## Session: 2026-11-30 22:58
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 22:58 | Session end: 30 writes across 18 files (2026-11-27-invatare-multinivel-din-embeddinguri.md, replace_region.py, spec1.txt, move_l2.py, multi_replace.py) | 0 reads | ~29456 tok |
+| 22:58 | Session end: 73 writes across 11 files (knowledge_dossier_free.py, knowledge_l2.py, knowledge_repository.py, knowledge_dossier_inputs.py, knowledge_level_two.py) | 13 reads | ~28850 tok |
+| 22:58 | Session end: 18 writes across 12 files (049_kg_edges_fact_index.sql, knowledge_repository.py, 050_knowledge_vectors_halfvec.sql, edit_l1_evidence.py, knowledge_l1.py) | 9 reads | ~22540 tok |
+| 22:58 | Session end: 10 writes across 6 files (edit_consolidation.py, 050_drop_sulfina_sarcina_alias.sql, dry_run.py, knowledge_consolidation.py, probe_cache.py) | 5 reads | ~8336 tok |
+| 23:18 | Created aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | — | ~3994 |
+| 23:21 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified document() | ~785 |
+| 23:21 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | inline fix | ~91 |
+| 23:21 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | expanded (+6 lines) | ~148 |
+| 23:21 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 1→3 lines | ~62 |
+| 23:21 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→2 lines | ~55 |
+| 23:22 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 6→5 lines | ~97 |
+| 23:22 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | buna() → embeddings() | ~70 |
+<!-- session:OTJhYWZmODUtMzMyZS00ZDllLWIzYzctNTk2MGI5YzliOTRh -->
+| 2026-11-30T21:22:27.938Z | Wrote plan moving build_hybrid_index stages X1-X8 into learning levels L0-L2 and renumbering knowledge L1-L4 to L3-L6; L0 publication split into several transactions with a start marker (I11 one document per transaction, I12 write while embedding, both accepted); durations from DB history | aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md,aiWork/time_condition_scores.py | plan only, no code; X2 timed at 13 ms via rolled-back EXPLAIN ANALYZE; I1-I10 open |
+| 23:26 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 5→6 lines | ~150 |
+| 23:26 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | expanded (+41 lines) | ~655 |
+| 23:26 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified invatarii() | ~125 |
+| 23:26 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 1→2 lines | ~46 |
+| 23:26 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→2 lines | ~50 |
+| 23:26 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | expanded (+11 lines) | ~275 |
+| 23:26 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | removed 3 lines | ~3 |
+| 23:26 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→3 lines | ~56 |
+| 23:35 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | inline fix | ~52 |
+| 23:35 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→2 lines | ~51 |
+| 23:35 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified cod() | ~385 |
+| 23:35 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified adminul() | ~126 |
+| 23:36 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified N3() | ~332 |
+| 23:36 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified invatarii() | ~474 |
+| 23:36 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified da() | ~492 |
+| 23:37 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 7→6 lines | ~96 |
+| 23:37 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 1→2 lines | ~40 |
+| 23:38 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | expanded (+52 lines) | ~851 |
+| 23:38 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified eroare() | ~166 |
+| 23:38 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 1→4 lines | ~89 |
+| 23:40 | Session end: 28 writes across 1 files (2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md) | 6 reads | ~10516 tok |
+| 05:08 | Created src/backend/migrations/053_restore_sulfina_sarcina_alias.sql | — | ~193 |
+| 05:08 | Edited src/scripts/knowledge_level_two.py | added error handling | ~238 |
+| 05:09 | Edited src/frontend/components/LearningControl.tsx | modified tr() | ~112 |
+| 05:12 | Created aiWork/e8c-check/edit_plan2.py | — | ~590 |

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-11-30T14:16:09.407Z
-> Files: 655 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T03:12:40.055Z
+> Files: 664 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -85,10 +85,11 @@
 - `2026-11-24-ollama-gpu-si-model-embeddings-chat.md` — Descărcarea modelelor Ollama înainte de vLLM și încărcarea modelului de embeddings la întrebări (~2114 tok)
 - `2026-11-24-qwen3-embedding-4b.md` — Trecerea la Qwen3-Embedding-4B (~3925 tok)
 - `2026-11-25-ultimul-model-raport-in-panou.md` — Plan: ultimul model AI folosit la un raport, afisat in panoul de generare (~1595 tok)
-- `2026-11-27-invatare-multinivel-din-embeddinguri.md` — Plan: învățare multinivel (L0–L4) din fragmente și embeddinguri (~55334 tok)
+- `2026-11-27-invatare-multinivel-din-embeddinguri.md` — Plan: învățare multinivel (L0–L4) din fragmente și embeddinguri (~58764 tok)
 - `2026-11-27-verificare-reocr-viziune-extract-pdf.md` — Plan: PaddleOCR pentru paginile scanate în `extract_pdf_markdown.py` (~3460 tok)
 - `2026-11-29-merging-qwen35-4b-romana.md` — Plan: un qwen3.5:4b mai bun în română prin model merging (cu Qwen3.5-4B-EU) (~4880 tok)
 - `2026-11-29-test-calitate-raport-ro-vs-en-qwen35-4b.md` — Test: calitatea raportului qwen3.5:4b (vLLM) pe fragmente RO vs EN (~3097 tok)
+- `2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md` — Plan: etapele din `build_hybrid_index.py` devin nivelurile de invatare L0-L2 (~6775 tok)
 - `plan-effort-generare-raport.md` — Plan: selector de effort AI la generarea raportului (~3459 tok)
 - `plan-extindere-atentionari-contraindicatii-interactiuni.md` — Plan: refacerea atentionarilor, contraindicatiilor si interactiunilor per produs naturist (~7102 tok)
 - `plan-setari-lot-raport-ui.md` — Plan: setări tehnice ale raportului în UI (tokeni per lot, loturi paralele, tokeni de ieșire) (~3891 tok)
@@ -201,12 +202,17 @@
 - `compare_safety.py` — Scratch: find the herb_name rule of the JSON file and diff it against the live database. (~410 tok)
 - `e2e_extension.py` — Q: answer, complete_json, complete_batch, embed + 1 more (~2251 tok)
 - `e2e_resume.py` — Q: msgs, complete_json, complete_batch, run (~1203 tok)
+- `edit_build_evidence.py` — One-off edit: build_knowledge level 1 to the evidence-citing extraction (version 3). (~2318 tok)
 - `edit_client.py` (~2174 tok)
+- `edit_eta.py` — One-off edit: the time left of levels 1 and 2 blends speeds over the recent units only. (~1628 tok)
 - `edit_frontend.py` — apply (~1069 tok)
+- `edit_l1_evidence.py` — One-off edit: L1 extraction to numbered sentences with evidence ids (version 3). (~3995 tok)
 - `edit_main.py` (~1655 tok)
 - `edit_readme.py` (~1876 tok)
+- `edit_repo_evidence.py` — One-off edit: knowledge_repository writes and reads evidence through migration 052's tables. (~3091 tok)
 - `edit_retrieval.py` — EvidenceTokenBudget: apply, collect, collect, content_budget + 1 more (~1805 tok)
 - `edit_texts.py` — apply (~705 tok)
+- `export_l1_product.py` — Export every L1 item about one catalog product from one run as JSON: each cited passage once in (~1168 tok)
 - `export_safety_current.py` — Scratch: dump the active herb_safety_messages rows (both languages) with herb identity. (~504 tok)
 - `export_safety_current.sql` (~143 tok)
 - `extract_old_rows.py` — Scratch: write the file rows that the database no longer holds into a separate JSON file. (~455 tok)
@@ -287,6 +293,7 @@
 - `dry_run.py` — E8c dry run, read-only: the new consolidation (graph cleanup) on the claims of the published RO L1 (~1596 tok)
 - `edit_consolidation.py` — One-off edit of knowledge_consolidation.py for E8c (graph cleanup). (~2478 tok)
 - `edit_plan.py` — One-off edit of the multilevel plan for E8c. (~3079 tok)
+- `edit_plan2.py` — Plan update after migration 050 was applied and L2 failed on the stale positive ranking. (~590 tok)
 - `probe_cache.py` — Read-only: the RO L1 windows the cache cannot answer with the new catalog linker (their message's (~396 tok)
 
 ## aiWork/emb4b/
@@ -590,7 +597,7 @@
 - `knowledge_dossier_free.py` — The free dossiers of level 2 (plan section 26.8): the L1 facts that name no catalog entity. (~2369 tok)
 - `knowledge_dossier_inputs.py` — Inputs of the level 2 dossiers (plan section 26), read once per build in one index snapshot. (~8906 tok)
 - `knowledge_dossier_product.py` — The computed dossier of a product (level 2, plan section 26): every section from the data. (~2720 tok)
-- `knowledge_l1.py` — Level 1 of the multilevel knowledge: prompt, output schema, windows, quote location, linking. (~8314 tok)
+- `knowledge_l1.py` — Level 1 of the multilevel knowledge: prompt, output schema, windows, evidence, linking. (~12089 tok)
 - `knowledge_l2.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~5385 tok)
 - `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~10162 tok)
 - `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~6799 tok)
@@ -615,7 +622,7 @@
 - `herb_product_safety_system.md` — Siguranta unui singur produs naturist (~717 tok)
 - `herb_safety_system.md` — Atentionari si interactiuni sustinute de sursa (~1506 tok)
 - `herb_safety_transport.md` — Raspuns exclusiv pentru atentionari (~170 tok)
-- `knowledge_l1_system.md` (~816 tok)
+- `knowledge_l1_system.md` (~1634 tok)
 - `knowledge_l2_system.md` (~460 tok)
 - `message_classification_system.md` — Rol (~3940 tok)
 
@@ -697,6 +704,8 @@
 - `049_kg_edges_fact_index.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~178 tok)
 - `050_drop_sulfina_sarcina_alias.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~214 tok)
 - `050_knowledge_vectors_halfvec.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~453 tok)
+- `052_knowledge_evidence.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~467 tok)
+- `053_restore_sulfina_sarcina_alias.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~193 tok)
 
 ## src/backend/persistence/
 
@@ -760,7 +769,7 @@
 - `HeroEmblem.tsx` — Emblems for the hero kicker. Hero.tsx renders one of them; to switch back, change the import (~943 tok)
 - `KnowledgeLevelPanel.tsx` — KIND_LABELS (~4311 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)
-- `LearningControl.tsx` — STATUS_LABELS — renders table, modal (~4334 tok)
+- `LearningControl.tsx` — STATUS_LABELS (~6909 tok)
 - `LocalModelsDock.tsx` — RUNTIMES (~1518 tok)
 - `MessageBubble.tsx` — MessageBubble (~970 tok)
 - `ModelWarmupDialog.tsx` — gigabytes — renders modal (~1798 tok)
@@ -794,7 +803,7 @@
 - `backup_database.bat` (~552 tok)
 - `backup_database.ps1` — Declares Invoke (~403 tok)
 - `build_hybrid_index.py` — Incrementally sync a traceable, local-only hybrid index for a Markdown (~21606 tok)
-- `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); level 1 for now. (~13464 tok)
+- `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 1 and 2. (~14656 tok)
 - `caution_herb_ranking.py` — Prepare and publish warning projections using indexed data and caches only, without AI. (~284 tok)
 - `clean_documents.py` — Rewrite Markdown source files in place so that the fragments sent to the AI (~20376 tok)
 - `colibri_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the Colibri host agent. (~622 tok)
@@ -806,7 +815,7 @@
 - `herb_product_safety_extension.py` — Bilingual product safety in batches: ministral and deepseek, one merge, a run per language. (~8449 tok)
 - `herb_product_safety_index.py` — One local-model request per uncached catalog product; no corpus or association inference. (~3632 tok)
 - `herb_safety_index.py` — Shared progress helpers and the public safety command, which uses product knowledge. (~647 tok)
-- `knowledge_level_two.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~7728 tok)
+- `knowledge_level_two.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~8126 tok)
 - `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~705 tok)
 - `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~17796 tok)
 - `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4244 tok)
