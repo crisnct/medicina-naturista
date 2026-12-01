@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T03:12:40.055Z",
-    "fileCount": 664,
+    "lastScanned": "2026-12-01T03:51:34.982Z",
+    "fileCount": 668,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "688662418b4a993410545077d48f4dc31089c3d5359c65582cbd2ac694c946a4",
-    "storeUpdatedAt": "2026-12-01T03:12:40.068Z",
-    "rootHash": "d1938aa53501df48"
+    "renderedHash": "a1ac030913699c3ac1d49e33ae6306d05b5c19c817154b7015126969a1659f1e",
+    "storeUpdatedAt": "2026-12-01T03:51:35.034Z",
+    "rootHash": "6944de0082a36def"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -360,11 +360,11 @@
     },
     "docker-compose.yaml": {
       "description": "Docker Compose: 2 services",
-      "tokens": 5732,
-      "hash": "43d1268132f6894d",
-      "size": 20062,
-      "mtimeMs": 1795875603734.0193,
-      "updatedAt": "2026-11-28T14:20:04.634Z",
+      "tokens": 5780,
+      "hash": "12d5af05a93675cc",
+      "size": 20229,
+      "mtimeMs": 1796095633038.2715,
+      "updatedAt": "2026-12-01T03:27:13.306Z",
       "source": "hook"
     },
     "src/backend/web/main.py": {
@@ -1110,12 +1110,12 @@
       ]
     },
     "src/backend/ai/prompts/message_classification_system.md": {
-      "description": "Rol",
-      "tokens": 3940,
-      "hash": "ffefaf43110c4713",
-      "size": 16534,
-      "mtimeMs": 1792988397131.3733,
-      "updatedAt": "2026-10-26T04:19:57.737Z",
+      "description": "Role",
+      "tokens": 3931,
+      "hash": "deb3e0acf4d14dbb",
+      "size": 15787,
+      "mtimeMs": 1796096604988.516,
+      "updatedAt": "2026-12-01T03:43:25.840Z",
       "source": "hook"
     },
     "src/backend/migrations/018_reclassify_oils_medicines_and_beta_carotene.sql": {
@@ -2035,12 +2035,12 @@
       ]
     },
     "src/backend/ai/prompts/herb_association_classification_system.md": {
-      "description": "Clasificarea afirmatiilor despre produs",
-      "tokens": 572,
-      "hash": "1b310e69fa8e8d6d",
-      "size": 2290,
-      "mtimeMs": 1792877809391.7437,
-      "updatedAt": "2026-10-24T21:36:49.898Z",
+      "description": "Classify the statements about a product",
+      "tokens": 617,
+      "hash": "c7795450810725b9",
+      "size": 2471,
+      "mtimeMs": 1796096443701.0532,
+      "updatedAt": "2026-12-01T03:40:43.951Z",
       "source": "hook"
     },
     "src/backend/ai/client.py": {
@@ -3092,12 +3092,12 @@
       "source": "hook"
     },
     "src/backend/ai/prompts/herb_association_classification_transport.md": {
-      "description": "Raspuns JSON",
-      "tokens": 189,
-      "hash": "8e08bc736a187f18",
-      "size": 756,
-      "mtimeMs": 1792824787789.2197,
-      "updatedAt": "2026-10-24T06:53:08.510Z",
+      "description": "Classification of the whole fragment",
+      "tokens": 238,
+      "hash": "40dcdf2882095562",
+      "size": 951,
+      "mtimeMs": 1796096444705.432,
+      "updatedAt": "2026-12-01T03:40:44.962Z",
       "source": "hook"
     },
     "aiPlans/tmp/positive-ranking-optimized-benchmark.py": {
@@ -5573,12 +5573,12 @@
       ]
     },
     "src/backend/ai/prompts/herb_safety_system.md": {
-      "description": "Atentionari si interactiuni sustinute de sursa",
-      "tokens": 1506,
-      "hash": "606bf4595ade6afe",
-      "size": 6024,
-      "mtimeMs": 1793051018370.3528,
-      "updatedAt": "2026-10-26T21:43:39.772Z",
+      "description": "Warnings and interactions supported by the source",
+      "tokens": 1585,
+      "hash": "489f9bd01264827d",
+      "size": 6350,
+      "mtimeMs": 1796096460735.0352,
+      "updatedAt": "2026-12-01T03:41:01.509Z",
       "source": "hook"
     },
     "src/backend/ai/prompts/herb_safety_transport.md": {
@@ -5591,12 +5591,12 @@
       "source": "hook"
     },
     "src/backend/ai/prompts/herb_association_with_warnings_transport.md": {
-      "description": "Clasificare si atentionari in acelasi raspuns",
-      "tokens": 289,
-      "hash": "fd65cdca7782f263",
-      "size": 1155,
-      "mtimeMs": 1793049770936.0085,
-      "updatedAt": "2026-10-26T21:22:52.125Z",
+      "description": "Classification and warnings in the same answer",
+      "tokens": 322,
+      "hash": "a34e008b0b3a9893",
+      "size": 1295,
+      "mtimeMs": 1796096445704.5366,
+      "updatedAt": "2026-12-01T03:40:45.947Z",
       "source": "hook"
     },
     "src/backend/migrations/029_herb_safety_warnings.sql": {
@@ -6141,12 +6141,12 @@
       ]
     },
     "src/backend/ai/prompts/herb_product_safety_system.md": {
-      "description": "Siguranta unui singur produs naturist",
-      "tokens": 717,
-      "hash": "591113b00a7b1ae0",
-      "size": 2867,
-      "mtimeMs": 1793084665467.5608,
-      "updatedAt": "2026-10-27T07:04:26.306Z",
+      "description": "Safety of a single natural product",
+      "tokens": 757,
+      "hash": "977d038c1211a9b2",
+      "size": 3033,
+      "mtimeMs": 1796096446725.944,
+      "updatedAt": "2026-12-01T03:40:46.981Z",
       "source": "hook"
     },
     "src/backend/migrations/031_herb_product_safety_knowledge.sql": {
@@ -6720,11 +6720,11 @@
     },
     "src/backend/ai/report_validation.py": {
       "description": "Validate the report contract against the exact evidence snapshot.",
-      "tokens": 2070,
-      "hash": "ef0c32e630b7fafe",
-      "size": 7247,
-      "mtimeMs": 1793819309518.2646,
-      "updatedAt": "2026-11-04T19:08:29.869Z",
+      "tokens": 2548,
+      "hash": "0bac5ff37b78a051",
+      "size": 8922,
+      "mtimeMs": 1796096545835.0098,
+      "updatedAt": "2026-12-01T03:42:26.654Z",
       "source": "hook",
       "symbols": [
         {
@@ -6759,28 +6759,35 @@
           "name": "ValidatedReport",
           "kind": "class",
           "startLine": 54,
-          "endLine": 72,
-          "tokens": 167
+          "endLine": 92,
+          "tokens": 400
+        },
+        {
+          "name": "from_model_keys",
+          "kind": "fn",
+          "startLine": 93,
+          "endLine": 106,
+          "tokens": 170
         },
         {
           "name": "report_response_schema",
           "kind": "fn",
-          "startLine": 73,
-          "endLine": 119,
-          "tokens": 437
+          "startLine": 107,
+          "endLine": 157,
+          "tokens": 502
         },
         {
           "name": "normalize_nutrition",
           "kind": "fn",
-          "startLine": 120,
-          "endLine": 135,
+          "startLine": 158,
+          "endLine": 173,
           "tokens": 171
         },
         {
           "name": "validate_report",
           "kind": "fn",
-          "startLine": 136,
-          "endLine": 198,
+          "startLine": 174,
+          "endLine": 236,
           "tokens": 826
         }
       ]
@@ -7611,11 +7618,11 @@
     },
     "src/backend/core/language.py": {
       "description": "Validated languages and isolated execution scopes; no process-wide mutable locale.",
-      "tokens": 353,
-      "hash": "cc4ecd236c8307be",
-      "size": 1234,
-      "mtimeMs": 1793275113385.942,
-      "updatedAt": "2026-10-29T11:58:33.917Z",
+      "tokens": 380,
+      "hash": "69f24eae242a6435",
+      "size": 1329,
+      "mtimeMs": 1796097094130.6711,
+      "updatedAt": "2026-12-01T03:51:34.978Z",
       "source": "hook"
     },
     "src/backend/resources/texts.en.toml": {
@@ -8215,11 +8222,11 @@
     },
     "AGENTS.md": {
       "description": "AGENTS.md",
-      "tokens": 4857,
-      "hash": "2d25bab3f4ae8d42",
-      "size": 19475,
-      "mtimeMs": 1795964282955.1167,
-      "updatedAt": "2026-11-29T14:58:03.283Z",
+      "tokens": 5369,
+      "hash": "19a7ab6235873d92",
+      "size": 21522,
+      "mtimeMs": 1796096936326.7742,
+      "updatedAt": "2026-12-01T03:48:57.147Z",
       "source": "hook"
     },
     ".claude/README.md": {
@@ -18850,6 +18857,51 @@
           "tokens": 525
         }
       ]
+    },
+    "aiWork/prompt-lang/run_sample.py": {
+      "description": "L1 sample (RO fragments) with the Romanian system prompt or the English one asking for Romanian",
+      "tokens": 320,
+      "hash": "e17490e0c45db3a4",
+      "size": 1118,
+      "mtimeMs": 1796095199997.1133,
+      "updatedAt": "2026-12-01T03:20:00.833Z",
+      "source": "hook"
+    },
+    "aiWork/prompt-lang/compare.py": {
+      "description": "Compare two L1 sample review files (same fragments): `compare.py ro.md en.md`.",
+      "tokens": 849,
+      "hash": "9e80c4f50e5e1f3b",
+      "size": 2986,
+      "mtimeMs": 1796095440542.1145,
+      "updatedAt": "2026-12-01T03:24:00.780Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "read",
+          "kind": "fn",
+          "startLine": 14,
+          "endLine": 68,
+          "tokens": 732
+        }
+      ]
+    },
+    "src/backend/ai/prompts/condition_identification_system.md": {
+      "description": "Role and goal",
+      "tokens": 2552,
+      "hash": "6b7b20dbec25924a",
+      "size": 10257,
+      "mtimeMs": 1796096426757.42,
+      "updatedAt": "2026-12-01T03:40:27.005Z",
+      "source": "hook"
+    },
+    "src/backend/ai/prompts/generate_report_system.md": {
+      "description": "Role",
+      "tokens": 2326,
+      "hash": "370a55a22bbe9719",
+      "size": 9311,
+      "mtimeMs": 1796096517044.8643,
+      "updatedAt": "2026-12-01T03:41:57.910Z",
+      "source": "hook"
     }
   },
   "preamble": [

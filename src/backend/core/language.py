@@ -32,9 +32,10 @@ def language_scope(language: Language) -> Iterator[None]:
         _language.reset(token)
 
 
+# A prompt's English variant sits next to it, with `_en` before the extension.
 def prompt_path(path: Path, language: Language | None = None) -> Path:
     selected = validate_language(language or current_language())
-    return path if selected == "ro" else path.parent / "en" / path.name
+    return path if selected == "ro" else path.with_name(f"{path.stem}_en{path.suffix}")
 
 
 def read_prompt(path: Path, language: Language | None = None) -> str:

@@ -216,7 +216,7 @@ $env:PYTHONPATH = "src"
 .\.venv\Scripts\python.exe src\scripts\build_hybrid_index.py
 ```
 
-The server needs most of the GPU: if another `medicina-vllm-*` container is running, the build stops with `VLLM_GPU_BUSY` naming it and stops nothing. Ollama models that hold GPU memory are unloaded before the start (the orchestrator asks the LLM host agent); if one is still loaded after 30 s, the build stops with `OLLAMA_GPU_BUSY`. There is no CPU fallback (a full build would take hours). Its weights are read offline from `model_cache/` (Hugging Face layout, `models--Qwen--Qwen3-Embedding-4B`). The model that embeds questions in Ollama runs on the CPU, so it does not block the build. The server flags are fixed in `docker-compose.yaml` (fp8 weights and fp8 KV cache, `--max-model-len 2048`, `--gpu-memory-utilization 0.8`); only `EMBEDDING_THREADS` and the ports come from `.env`. Measured 21 windows/s at 55 W (about 42 minutes for the whole corpus); recreate the container after editing the flags (`docker compose --profile vllm-embed create --force-recreate vllm-embed`).
+The server needs most of the GPU: if another `medicina-vllm-*` container is running, the build stops with `VLLM_GPU_BUSY` naming it and stops nothing. Ollama models that hold GPU memory are unloaded before the start (the orchestrator asks the LLM host agent); if one is still loaded after 30 s, the build stops with `OLLAMA_GPU_BUSY`. There is no CPU fallback (a full build would take hours). Its weights are read offline from the Docker volume `vllm_hf_cache` (`hub/models--Qwen--Qwen3-Embedding-4B`, Hugging Face layout), the one the report servers use: read through the Windows bind mount of `model_cache/` they took 246 s to load, from the volume 7 s (the server is ready in about 50 s; measured 2026-12-01). Copy them there once from `model_cache/`, then recreate the container: `docker run --rm --entrypoint sh -v vllm_hf_cache:/v -v ${PWD}/model_cache:/src:ro vllm/vllm-openai:v0.32.0 -c 'mkdir -p /v/hub && cp -a /src/models--Qwen--Qwen3-Embedding-4B /v/hub/'`. The model that embeds questions in Ollama runs on the CPU, so it does not block the build. The server flags are fixed in `docker-compose.yaml` (fp8 weights and fp8 KV cache, `--max-model-len 2048`, `--gpu-memory-utilization 0.8`); only `EMBEDDING_THREADS` and the ports come from `.env`. Measured 21 windows/s at 55 W (about 42 minutes for the whole corpus); recreate the container after editing the flags (`docker compose --profile vllm-embed create --force-recreate vllm-embed`).
 
 `pyahocorasick` (imported as `ahocorasick`) must be installed in the environment used for indexing; the builder checks it before starting and prints the install command.
 
@@ -813,7 +813,7 @@ For embeddings, a fragment longer than 1400 characters is split into windows tha
 
 ## 🐳 Running with Docker Compose
 
-Before building, make sure these exist: `medicina-naturista-documente/data/documents/`, `model_cache/` (with the embedding model already downloaded, because the container runs offline) and a local `.env` with `POSTGRES_PASSWORD`, `OWNER_KEY` and the key of the chosen AI provider (`X_API_KEY`, `DEEPSEEK_API_KEY`, `HF_TOKEN` or `OLLAMA_API_KEY`).
+Before building, make sure these exist: `medicina-naturista-documente/data/documents/`, `model_cache/` and the volume `vllm_hf_cache` (with the embedding model already downloaded and copied there, because the container runs offline; see the embedding server above) and a local `.env` with `POSTGRES_PASSWORD`, `OWNER_KEY` and the key of the chosen AI provider (`X_API_KEY`, `DEEPSEEK_API_KEY`, `HF_TOKEN` or `OLLAMA_API_KEY`).
 
 The stack has these services:
 
@@ -980,7 +980,7 @@ The `.env` file is ignored by Git. The main values recognized by the application
 | `HERB_IMAGES_DIR` | `medicina-naturista-documente/data/images` | The optional directory with the products' PNG pictures; mounted read-only in Docker. |
 | `DATABASE_URL` | `postgresql:// medicina:medicina @127.0.0.1:5432/medicina` | The Postgres connection of the hybrid index (`pgvector` + `tsvector`). |
 | `DATABASE_BOOTSTRAP_URL` | empty | Optional maintenance connection for creating a missing database, on the same server as `DATABASE_URL`; used only by reindexing. By default the target's credentials on the `postgres` database are used. |
-| `MODEL_CACHE_DIR` | `model_cache` | The directory of the Hugging Face weights that `vllm-embed` reads offline. |
+| `MODEL_CACHE_DIR` | `model_cache` | The directory of the local Hugging Face weights; `vllm-embed` reads its copy in the volume `vllm_hf_cache`. |
 | `EMBEDDING_THREADS` | `24` | The simultaneous requests of the index build to `vllm-embed`; Compose also uses it as the server's `--max-num-seqs`. Not used by the application. |
 | `VLLM_EMBED_HOST_PORT` | `8002` | The loopback port of `vllm-embed` on the host; read by Compose and by the build. |
 | `LLM_ORCHESTRATOR_HOST_PORT` | `8081` | The loopback port of `llm-orchestrator` on the host, through which the index build starts and stops `vllm-embed`; read by Compose and by the build. |

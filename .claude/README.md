@@ -38,7 +38,7 @@ with access to this checkout. Do not claim instructions were loaded without read
 | `launch.json` | Preview servers: `naturist-app` (Uvicorn, port 7861) and `naturist-frontend` (Vite, port 5173) |
 
 The application is bilingual (Romanian default, English): keep user-facing copy in
-`src/backend/resources/texts.{ro,en}.toml` and prompts in `ai/prompts/` and `ai/prompts/en/`.
+`src/backend/resources/texts.{ro,en}.toml` and prompts in `ai/prompts/` (`<name>.md` and `<name>_en.md`).
 Role guides here describe the conventions; `AGENTS.md` and `README.md` remain authoritative.
 
 ## Tool and shell compatibility

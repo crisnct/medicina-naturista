@@ -213,7 +213,9 @@
   # host Ollama models that hold GPU memory before the start). Questions in the app never use it; the host Ollama embeds
   # them on the CPU.
   # Create it once: docker compose --profile vllm-embed create
-  # The weights are read offline from ./model_cache (Hugging Face layout, models--Qwen--Qwen3-Embedding-4B).
+  # The weights are read offline from the shared volume vllm_hf_cache (hub/models--Qwen--Qwen3-Embedding-4B,
+  # copied once from ./model_cache): read through the Windows bind mount they took 246 s to load
+  # (2026-12-01), from the volume the report models load in 10-20 s.
   # Measured on the RTX 3500 Ada at 55 W (2026-11-23/24): fp8_per_tensor weights, bf16 for the rest and
   # fp8 KV cache, 24 simultaneous requests of 16 windows: 21 windows/s (about 42 min for the whole
   # corpus), nDCG@10 the same as bf16 weights. The 0.6B model did 103 windows/s but ranks worse.
@@ -231,10 +233,7 @@
     environment:
       HF_HUB_OFFLINE: "1"
     volumes:
-      - type: bind
-        source: ./model_cache
-        target: /root/.cache/huggingface/hub
-        read_only: true
+      - vllm_hf_cache:/root/.cache/huggingface:ro
       # The compiled graphs: a start that finds them is ready in about 60 s instead of 150 s.
       - vllm_compile_cache:/root/.cache/vllm
     ports:

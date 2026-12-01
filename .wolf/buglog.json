@@ -13639,6 +13639,24 @@
       "last_seen": "2026-12-01T03:08:49.356Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "src/backend/core/language.py",
+      "root_cause": "Was returning: path if selected == \"ro\" else path.parent / \"en\" /",
+      "fix": "Now returns: path if selected == \"ro\" else path.with_name(f\"{pa",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-759",
+      "timestamp": "2026-12-01T03:51:35.112Z",
+      "last_seen": "2026-12-01T03:51:35.112Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -14449,7 +14467,8 @@
     "fea2d976-88be-4aa1-b5fa-2418c1190abe": true,
     "53216067-06f8-4508-acfe-842018911f29": true,
     "655c0279-c1ee-4429-9718-e1c372e84236": true,
-    "d56ac0f1-f165-495d-af01-65de3836efba": true
+    "d56ac0f1-f165-495d-af01-65de3836efba": true,
+    "5fe2d078-15a9-4e09-ada9-e14e9cb1535e": true
   },
-  "next_id": 759
+  "next_id": 760
 }

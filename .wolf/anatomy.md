@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T03:12:40.055Z
-> Files: 664 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T03:51:34.982Z
+> Files: 668 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -10,9 +10,9 @@
 ## ./
 
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~4857 tok)
+- `AGENTS.md` — AGENTS.md (~5369 tok)
 - `CLAUDE.md` — Claude Code entry point (~384 tok)
-- `docker-compose.yaml` — Docker Compose: 2 services (~5732 tok)
+- `docker-compose.yaml` — Docker Compose: 2 services (~5780 tok)
 - `pyproject.toml` — " = ["E402"] (~629 tok)
 - `README.md` — Project documentation (~43281 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
@@ -364,6 +364,11 @@
 - `pipeline_ab.py` — A/B: the extractor with PaddleOCR read sequentially (A) or on its background thread (B). (~364 tok)
 - `pipeline_overhead.py` — Pipelining gain measured independently of GPU speed: wall time minus PaddleOCR worker time. (~612 tok)
 
+## aiWork/prompt-lang/
+
+- `compare.py` — Compare two L1 sample review files (same fragments): `compare.py ro.md en.md`. (~849 tok)
+- `run_sample.py` — L1 sample (RO fragments) with the Romanian system prompt or the English one asking for Romanian (~320 tok)
+
 ## aiWork/translate/out/
 
 - `f001_001.txt` — Herbal Antivirals (~3877 tok)
@@ -607,24 +612,26 @@
 - `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~9958 tok)
 - `ollama_loading.py` — Loads of the app's local Ollama models go through the LLM host agent, so Colibri's model leaves (~906 tok)
 - `providers.py` — Per-provider transport settings for report generation. (~2646 tok)
-- `report_validation.py` — Validate the report contract against the exact evidence snapshot. (~2070 tok)
+- `report_validation.py` — Validate the report contract against the exact evidence snapshot. (~2548 tok)
 - `retrieval.py` — Local-only retrieval over the existing hybrid index. (~3036 tok)
 - `search.py` — Offline search over the Postgres-backed medical index. Every fragment gets (~9760 tok)
 - `vllm_embed_server.py` — Life cycle of the `vllm-embed` Compose service for an index build. (~1684 tok)
 
 ## src/backend/ai/prompts/
 
-- `herb_association_classification_system.md` — Clasificarea afirmatiilor despre produs (~572 tok)
-- `herb_association_classification_transport.md` — Raspuns JSON (~189 tok)
-- `herb_association_with_warnings_transport.md` — Clasificare si atentionari in acelasi raspuns (~289 tok)
+- `condition_identification_system.md` — Role and goal (~2552 tok)
+- `generate_report_system.md` — Role (~2326 tok)
+- `herb_association_classification_system.md` — Classify the statements about a product (~617 tok)
+- `herb_association_classification_transport.md` — Classification of the whole fragment (~238 tok)
+- `herb_association_with_warnings_transport.md` — Classification and warnings in the same answer (~322 tok)
 - `herb_product_safety_bilingual_system.md` — Safety of natural products, written in Romanian and English (~889 tok)
 - `herb_product_safety_dedup_system.md` — Deduplicating a product's safety messages (~443 tok)
-- `herb_product_safety_system.md` — Siguranta unui singur produs naturist (~717 tok)
-- `herb_safety_system.md` — Atentionari si interactiuni sustinute de sursa (~1506 tok)
+- `herb_product_safety_system.md` — Safety of a single natural product (~757 tok)
+- `herb_safety_system.md` — Warnings and interactions supported by the source (~1585 tok)
 - `herb_safety_transport.md` — Raspuns exclusiv pentru atentionari (~170 tok)
 - `knowledge_l1_system.md` (~1634 tok)
 - `knowledge_l2_system.md` (~460 tok)
-- `message_classification_system.md` — Rol (~3940 tok)
+- `message_classification_system.md` — Role (~3931 tok)
 
 ## src/backend/ai/prompts/en/
 
@@ -650,7 +657,7 @@
 - `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~17652 tok)
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
 - `herb_categories.py` — Catalog groups and ranking scopes, independent of taxonomy and matching names. (~992 tok)
-- `language.py` — Validated languages and isolated execution scopes; no process-wide mutable locale. (~353 tok)
+- `language.py` — Validated languages and isolated execution scopes; no process-wide mutable locale. (~380 tok)
 - `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~6495 tok)
 - `models.py` — Minimal medical context collected before report generation. (~6401 tok)
 - `operation_context.py` — Propagate a worker's deadline to synchronous I/O without changing public ports. (~2035 tok)

@@ -1,14 +1,16 @@
-# Clasificare si atentionari in acelasi raspuns
+# Classification and warnings in the same answer
 
-Returneaza numai obiectul JSON cu doua sectiuni: `relations` si `warnings`.
-Foloseste JSON compact, fara Markdown, comentarii sau text in afara obiectului.
-In `relations`, include fiecare ID din `candidates` exact o data, cu aceleasi trei campuri:
-`local_condition` (forma locala a afectiunii), `recommendation` si `prohibition` (booleeni).
-Pastreaza regulile clasificarii produs-afectiune, inclusiv prioritatea aplicatiei pentru recomandari.
-In `warnings`, include fiecare ID din `safety_targets` exact o data, cu `status` si `items`.
-Fiecare element din items contine exact `kind`, `focus_id`, `summary`, `passage_ids` si `partners`.
-`focus_id` apartine listei tintei `warning_statement_ids`; `summary` este formularea scurta afisata.
-`passage_ids` selecteaza ID-uri din catalogul unitatii tintei; nu returna textul citatelor.
-`units[].text` contine fragmentul indexat integral, intr-un singur camp. Citeste-l integral.
-Atentionarile se refera la produs, independent de afectiunea unei relatii. Nu le repeta
-pentru fiecare afectiune si nu schimba clasificarea relatiei doar pentru a returna atentionari.
+Return only the JSON object with two sections: `relations` and `warnings`.
+Use compact JSON, without Markdown, comments or text outside the object.
+In `relations`, include each ID of `candidates` exactly once, with the same three fields:
+`local_condition` (the local form of the condition, in Romanian, as the text writes it),
+`recommendation` and `prohibition` (booleans).
+Keep the rules of the product–condition classification, including the application's priority for recommendations.
+In `warnings`, include each ID of `safety_targets` exactly once, with `status` and `items`.
+Each element of items contains exactly `kind`, `focus_id`, `summary`, `passage_ids` and `partners`.
+`focus_id` belongs to the target's list `warning_statement_ids`; `summary` is the short wording shown,
+written in Romanian with the correct diacritics (ă, â, î, ș, ț).
+`passage_ids` selects IDs from the catalog of the target's unit; do not return the text of the quotations.
+`units[].text` contains the whole indexed fragment, in a single field. Read it entirely.
+The warnings concern the product, independently of the condition of a relation. Do not repeat them
+for each condition and do not change the classification of a relation only to return warnings.

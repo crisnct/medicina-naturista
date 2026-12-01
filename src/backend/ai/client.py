@@ -28,6 +28,7 @@ from backend.ai.report_validation import (
     ReportValidationError,
     ValidatedReport,
     ValidationWarning,
+    from_model_keys,
     report_response_schema,
     validate_report,
 )
@@ -1293,6 +1294,7 @@ class ResponsesClient:
             )
         else:
             result = self.complete_json(self._report_prompt(), user, max_output_tokens)
+        result = from_model_keys(result)
         try:
             return validate_report(result, evidence, allow_empty=True, strict=True)
         except ReportValidationError as exc:

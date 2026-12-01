@@ -39,7 +39,7 @@ src/backend/
                        language scope (language.py), text catalog access (texts.py)
   ai/                  Fragmentation, condition & herb catalogs, hybrid search, retrieval,
                        embedding model, LLM clients, provider configs,
-                       prompts/*.md (RO) and prompts/en/*.md (EN)
+                       prompts/*.md (RO) and prompts/*_en.md (EN)
   web/                 FastAPI boundary (main.py), DI container, body limit, static serving
   reporting/           PDF (ReportLab) and chat message rendering
   integrations/        Gmail OAuth2 delivery
@@ -207,9 +207,14 @@ aliases for the Windows lock.
 - Model output is re-validated in `ai/report_validation.py`: recommendations citing fragments that
   do not exist are dropped, and a partially valid report is labelled as partial in chat and PDF.
   Citation checking is not clinical validation — never imply that it is.
-- Prompts are Markdown files loaded at runtime via `core/language.py::read_prompt`: Romanian in
-  `ai/prompts/`, English in `ai/prompts/en/` with the same file names, JSON keys and citation
-  rules. Edit both variants together.
+- Prompts are Markdown files loaded at runtime via `core/language.py::read_prompt`: the variant for
+  Romanian `ai/prompts/<name>.md`, for English `ai/prompts/<name>_en.md` next to it, with the same JSON keys
+  and citation rules. Edit both variants together. Every system prompt is written in English (the
+  level-1 one is still Romanian until its re-extraction is scheduled): the Romanian variant states
+  the output language and diacritics explicitly and keeps its examples in Romanian. JSON field
+  names sent to a model are English; the report's are mapped back to the internal section names by
+  `report_validation.from_model_keys`. Changing a prompt changes the hash of the results built
+  with it (positive tops, prohibitions, product safety, knowledge caches), which are then rebuilt.
 - Embeddings are `Qwen/Qwen3-Embedding-4B`, 2560 dimensions: the index is built through the local
   `vllm-embed` server on the GPU (fp8), questions are embedded by the host Ollama
   (`qwen3-embedding:4b-q8_0`) on the CPU, and an Ollama failure stops the semantic signal with

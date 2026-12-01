@@ -4677,3 +4677,20 @@ description: chronological action log per session, consolidated weekly
 | 05:08 | Edited src/scripts/knowledge_level_two.py | added error handling | ~238 |
 | 05:09 | Edited src/frontend/components/LearningControl.tsx | modified tr() | ~112 |
 | 05:12 | Created aiWork/e8c-check/edit_plan2.py | — | ~590 |
+| 05:18 | Created aiWork/prompt-lang/run_sample.py | — | ~216 |
+| 05:20 | Created aiWork/prompt-lang/run_sample.py | — | ~320 |
+| 05:24 | Created aiWork/prompt-lang/compare.py | — | ~849 |
+| 05:27 | Edited docker-compose.yaml | model_cache() → vllm_hf_cache() | ~79 |
+| 05:27 | Edited docker-compose.yaml | 6→3 lines | ~45 |
+| 05:40 | Created src/backend/ai/prompts/condition_identification_system.md | — | ~2722 |
+| 05:40 | Created src/backend/ai/prompts/herb_association_classification_system.md | — | ~658 |
+| 05:40 | Created src/backend/ai/prompts/herb_association_classification_transport.md | — | ~254 |
+| 05:40 | Created src/backend/ai/prompts/herb_association_with_warnings_transport.md | — | ~344 |
+| 05:40 | Created src/backend/ai/prompts/herb_product_safety_system.md | — | ~807 |
+| 05:41 | Created src/backend/ai/prompts/herb_safety_system.md | — | ~1691 |
+| 05:41 | Created src/backend/ai/prompts/generate_report_system.md | — | ~2481 |
+| 05:42 | Edited src/backend/ai/report_validation.py | modified from_model_keys() | ~496 |
+| 05:42 | Edited src/backend/ai/report_validation.py | 28→32 lines | ~314 |
+| 05:43 | Created src/backend/ai/prompts/message_classification_system.md | — | ~4194 |
+| 05:48 | Edited AGENTS.md | modified English() | ~209 |
+| 05:51 | Edited src/backend/core/language.py | modified prompt_path() | ~87 |

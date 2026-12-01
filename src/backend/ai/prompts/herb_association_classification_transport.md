@@ -1,12 +1,12 @@
-# Clasificarea fragmentului integral
+# Classification of the whole fragment
 
-Returneaza numai `{"relations":{"r0":{"local_condition":"...","recommendation":false,"prohibition":false}}}` si include fiecare ID din `candidates` exact o data.
+Return only `{"relations":{"r0":{"local_condition":"...","recommendation":false,"prohibition":false}}}` and include each ID of `candidates` exactly once.
 
-`units[].text` este fragmentul indexat integral, intr-un singur camp. Citeste-l de la inceput pana la sfarsit. Nu presupune ca este impartit in parti sau ca unele parti lipsesc.
+`units[].text` is the whole indexed fragment, in a single field. Read it from beginning to end. Do not assume that it is split into parts or that parts are missing.
 
-Pentru fiecare relatie:
-- `local_condition`: denumirea afectiunii asa cum apare in contextul afirmatiei despre produs; sir gol daca nu o poti identifica.
-- `recommendation`: `true` daca sursa recomanda candidatul pentru afectiunea locala.
-- `prohibition`: `true` daca sursa cere explicit evitarea candidatului pentru afectiunea locala.
+For each relation:
+- `local_condition`: the name of the condition as it appears, in Romanian, in the context of the statement about the product; an empty string when you cannot identify it.
+- `recommendation`: `true` when the source recommends the candidate for the local condition.
+- `prohibition`: `true` when the source explicitly asks to avoid the candidate for the local condition.
 
-Foloseste textul integral, titlurile si contextul candidatului. Nu transfera afirmatii intre produse sau afectiuni. Nu returna citate, ID-uri de citat, etichete finale, explicatii sau alte campuri.
+Use the whole text, the headings and the candidate's context. Do not transfer statements between products or conditions. Return no quotations, quotation IDs, final labels, explanations or other fields.

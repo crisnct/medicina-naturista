@@ -68,8 +68,42 @@ NUTRITION_FIELDS = {
     "alte": "ALTE",
 }
 
+# The model reads and writes English keys (the system prompts and the schema are in English); the
+# rest of the application, the stored reports and the PDF keep the internal names.
+MODEL_SECTION_KEYS: dict[str, Section] = {
+    "internal_use": "uz_intern",
+    "nutrition": "nutritie",
+    "external_use": "uz_extern",
+    "other_recommendations": "alte_recomandari",
+    "warnings": "atentionari",
+}
+MODEL_NUTRITION_KEYS = {
+    "recipes": "retete",
+    "recommended_foods": "recomandate",
+    "not_recommended_foods": "nerecomandate",
+    "forbidden_foods": "interzise",
+    "other": "alte",
+}
+_SECTION_MODEL_KEYS = {internal: model for model, internal in MODEL_SECTION_KEYS.items()}
+_NUTRITION_MODEL_KEYS = {internal: model for model, internal in MODEL_NUTRITION_KEYS.items()}
+
+
+# A model answer with the internal keys, ready for validate_report; unknown keys are kept, so the
+# validation still reports them.
+def from_model_keys(value: Any) -> Any:
+    if not isinstance(value, dict):
+        return value
+    report = {MODEL_SECTION_KEYS.get(key, key): items for key, items in value.items()}
+    nutrition = report.get("nutritie")
+    if isinstance(nutrition, dict):
+        report["nutritie"] = {
+            MODEL_NUTRITION_KEYS.get(key, key): items for key, items in nutrition.items()
+        }
+    return report
+
 
 # Constrain structure and batch-local citations before generation, then validate again locally.
+# The schema uses the model's English keys (MODEL_SECTION_KEYS, MODEL_NUTRITION_KEYS).
 def report_response_schema(evidence: dict) -> dict[str, Any]:
     def recommendation(min_ids: int) -> dict[str, Any]:
         return {
@@ -87,16 +121,16 @@ def report_response_schema(evidence: dict) -> dict[str, Any]:
         }
 
     properties: dict[str, Any] = {
-        section: {"type": "array", "items": recommendation(1)}
+        _SECTION_MODEL_KEYS[section]: {"type": "array", "items": recommendation(1)}
         for section in SECTIONS
         if section != "nutritie"
     }
-    properties["nutritie"] = {
+    properties[_SECTION_MODEL_KEYS["nutritie"]] = {
         "type": "object",
         "additionalProperties": False,
-        "required": list(NUTRITION_FIELDS),
+        "required": [_NUTRITION_MODEL_KEYS[field] for field in NUTRITION_FIELDS],
         "properties": {
-            "retete": {
+            _NUTRITION_MODEL_KEYS["retete"]: {
                 "type": "array",
                 "items": {
                     "anyOf": [
@@ -105,13 +139,17 @@ def report_response_schema(evidence: dict) -> dict[str, Any]:
                     ]
                 },
             },
-            **{field: {"type": "string"} for field in NUTRITION_FIELDS if field != "retete"},
+            **{
+                _NUTRITION_MODEL_KEYS[field]: {"type": "string"}
+                for field in NUTRITION_FIELDS
+                if field != "retete"
+            },
         },
     }
     return {
         "type": "object",
         "additionalProperties": False,
-        "required": list(SECTIONS),
+        "required": [_SECTION_MODEL_KEYS[section] for section in SECTIONS],
         "properties": properties,
     }
 
