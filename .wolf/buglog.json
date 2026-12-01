@@ -14161,6 +14161,24 @@
       "last_seen": "2026-12-01T16:08:43.222Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "src/backend/ai/knowledge_lbd.py",
+      "root_cause": "Was returning: _rows_to_nodes(graph, counted, graph.nodes, \"node\"",
+      "fix": "Now returns: counted",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-788",
+      "timestamp": "2026-12-01T17:37:58.819Z",
+      "last_seen": "2026-12-01T17:37:58.819Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -15001,7 +15019,8 @@
     "9d62cb70-7faa-453c-b139-ff2165494260": true,
     "f560cec0-8e26-4617-9172-59659f0163be": true,
     "2b54a111-1f37-4474-9a97-59b4eb920ebe": true,
-    "a54c631c-9ed6-48b4-95cc-761a528e8454": true
+    "a54c631c-9ed6-48b4-95cc-761a528e8454": true,
+    "dfbe1be4-28dd-4b35-8a2a-455a38c6c6bc": true
   },
-  "next_id": 788
+  "next_id": 789
 }

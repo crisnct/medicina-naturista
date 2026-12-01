@@ -1019,6 +1019,12 @@ class KnowledgeRepository:
     # The edges of a level-1 graph that leave a product, each with the distinct documents of its
     # fact's sources, as the rules read them (knowledge_rules.rule_edges).
     def product_edges(self, run_id: int) -> list[tuple[Any, ...]]:
+        return self.graph_edges(run_id, "herb:%")
+
+    # Every edge of a level-1 graph (or those whose source matches `source`), conflicts included,
+    # as (src, relation, dst, documents, fact id, support, against): the discovery of level 4
+    # (knowledge_lbd) reads the whole graph.
+    def graph_edges(self, run_id: int, source: str = "%") -> list[tuple[Any, ...]]:
         return [
             tuple(row)
             for row in self._connection.execute(
@@ -1028,12 +1034,55 @@ class KnowledgeRepository:
                              WHERE s.item_id = e.fact_item_id),
                        e.fact_item_id, e.support_count, e.against_count
                 FROM kg_edges e
-                WHERE e.run_id = %s AND e.src_key LIKE 'herb:%%'
+                WHERE e.run_id = %s AND e.src_key LIKE %s
                 ORDER BY e.src_key, e.relation, e.dst_key
                 """,
-                (run_id,),
+                (run_id, source),
             ).fetchall()
         ]
+
+    # The facts of a level-1 run naming a condition, edge or not (a fact outside its relation's
+    # signature has none), with their relation, keys and documents: what level 4's novelty filter
+    # reads besides the edges.
+    def condition_facts(self, run_id: int) -> list[tuple[str, tuple[str | None, ...], list[str]]]:
+        rows = self._connection.execute(
+            """
+            SELECT i.attributes->>'relation',
+                   ARRAY[i.attributes->>'subject_key', i.attributes->>'object_key',
+                         i.attributes->>'src_key', i.attributes->>'dst_key'],
+                   ARRAY(SELECT DISTINCT s.source_relative_path FROM knowledge_item_sources s
+                         WHERE s.item_id = i.item_id)
+            FROM knowledge_items i
+            WHERE i.run_id = %s AND i.kind = 'fact'
+              AND (i.attributes->>'object_key' LIKE 'condition:%%'
+                   OR i.attributes->>'subject_key' LIKE 'condition:%%'
+                   OR i.attributes->>'dst_key' LIKE 'condition:%%'
+                   OR i.attributes->>'src_key' LIKE 'condition:%%')
+            """,
+            (run_id,),
+        ).fetchall()
+        return [
+            (str(relation or ""), tuple(keys), list(documents))
+            for relation, keys, documents in rows
+        ]
+
+    # The vectors of a level-2 run's condition and product dossiers, by subject key.
+    def dossier_vectors(self, run_id: int) -> dict[str, np.ndarray]:
+        rows = self._connection.execute(
+            """
+            SELECT subject_key, embedding::real[] FROM knowledge_items
+            WHERE run_id = %s AND kind = 'dossier' AND subject_key IS NOT NULL
+              AND embedding IS NOT NULL AND attributes->>'subject_type' = ANY(%s)
+            """,
+            (run_id, ["condition", "herb"]),
+        ).fetchall()
+        return {str(key): np.asarray(vector, dtype=np.float32) for key, vector in rows}
+
+    def item_bodies(self, item_ids: Sequence[int]) -> dict[int, str]:
+        rows = self._connection.execute(
+            "SELECT item_id, body FROM knowledge_items WHERE item_id = ANY(%s)", (list(item_ids),)
+        ).fetchall()
+        return {int(item_id): str(body) for item_id, body in rows}
 
     # The rules of a level 3 run, replacing any written before, in one transaction; each rule's
     # parents are the level-1 facts of its instances. Returns the item id of every rule by its key.

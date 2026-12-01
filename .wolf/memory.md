@@ -4876,3 +4876,19 @@ description: chronological action log per session, consolidated weekly
 | 18:08 | Edited src/frontend/components/LearningControl.tsx | 1→4 lines | ~70 |
 | 18:08 | Edited src/frontend/styles.css | CSS: background, box-shadow | ~82 |
 | 18:09 | Edited .claude/launch.json | expanded (+11 lines) | ~84 |
+
+## Session: 2026-12-01 19:15
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 19:37 | Created src/backend/ai/knowledge_lbd.py | — | ~9487 |
+| 19:37 | Edited src/backend/ai/knowledge_lbd.py | modified through_products() | ~84 |
+| 19:38 | Edited src/backend/ai/knowledge_lbd.py | — | ~0 |
+| 19:38 | Created src/backend/ai/knowledge_lbd_holdout.py | — | ~2475 |
+| 19:39 | Edited src/backend/ai/knowledge_repository.py | modified product_edges() | ~940 |
+| 19:40 | Created src/scripts/evaluate_lbd.py | — | ~3862 |
+<!-- session:NzBlMmI4YWQtZGZkOC00YTU5LWJlYzUtYTQ3MTFmODRlMWMy -->
+| 2026-12-01T18:15:55.692Z | E11a: L4 literature-based discovery (patterns P/K/S/N/W, rules, novelty filter, measures) and hidden-books evaluation, read-only CLI evaluate_lbd; user verdict 33/35 useful | src/backend/ai/knowledge_lbd.py,src/backend/ai/knowledge_lbd_holdout.py,src/scripts/evaluate_lbd.py,src/backend/ai/knowledge_repository.py,README.md,AGENTS.md,pyproject.toml,aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | ruff, mypy, 453 unit tests pass; recall above random except W/RW |
+| 20:44 | Created aiWork/e11-validate/edit_plan.py | — | ~2489 |
+| 20:45 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified corecte() | ~121 |
+| 20:50 | Created aiWork/e11-validate/edit_plan_e9.py | — | ~616 |

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T16:09:11.638Z",
-    "fileCount": 688,
+    "lastScanned": "2026-12-01T18:50:05.980Z",
+    "fileCount": 693,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "c1e2e4828d384bc3b1eca461ca37b651c29da531e90f0a618166c4e4ea1f1e39",
-    "storeUpdatedAt": "2026-12-01T16:09:11.647Z",
-    "rootHash": "d84e77e63436ae4c"
+    "renderedHash": "b6b684f7e73df0c4355b12908f76a318eb664399eca5add62b20663c2d2a1a5b",
+    "storeUpdatedAt": "2026-12-01T18:50:05.993Z",
+    "rootHash": "7e7d383243aef5d3"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -15227,11 +15227,11 @@
     },
     "aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md": {
       "description": "Plan: învățare multinivel (L0–L4) din fragmente și embeddinguri",
-      "tokens": 63606,
-      "hash": "7c34313a01637dd0",
-      "size": 265383,
-      "mtimeMs": 1796110453799.173,
-      "updatedAt": "2026-12-01T07:34:13.980Z",
+      "tokens": 72089,
+      "hash": "e79da86683c4a78f",
+      "size": 300874,
+      "mtimeMs": 1796150737748.1084,
+      "updatedAt": "2026-12-01T18:45:37.997Z",
       "source": "hook"
     },
     "aiWork/knowledge-l1-pilot/l1_pilot.py": {
@@ -15722,11 +15722,11 @@
     },
     "src/backend/ai/knowledge_repository.py": {
       "description": "Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047).",
-      "tokens": 14216,
-      "hash": "90e726805ac0b9bd",
-      "size": 49753,
-      "mtimeMs": 1796138081545.1619,
-      "updatedAt": "2026-12-01T15:14:42.416Z",
+      "tokens": 14968,
+      "hash": "77fcc2f3e70be954",
+      "size": 52388,
+      "mtimeMs": 1796146746685.107,
+      "updatedAt": "2026-12-01T17:39:07.518Z",
       "source": "hook",
       "symbols": [
         {
@@ -15789,8 +15789,8 @@
           "name": "KnowledgeRepository",
           "kind": "class",
           "startLine": 147,
-          "endLine": 1129,
-          "tokens": 12518
+          "endLine": 1178,
+          "tokens": 13257
         }
       ]
     },
@@ -20015,6 +20015,418 @@
           "startLine": 107,
           "endLine": 242,
           "tokens": 1613
+        }
+      ]
+    },
+    "src/backend/ai/knowledge_lbd.py": {
+      "description": "Literature-based discovery for level 4 (plan 6.2, D14): the A-B-C paths of the level-1 graph.",
+      "tokens": 9407,
+      "hash": "e1cc76937523486c",
+      "size": 32922,
+      "mtimeMs": 1796146688597.0503,
+      "updatedAt": "2026-12-01T17:38:09.441Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_kind",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 97,
+          "tokens": 18
+        },
+        {
+          "name": "_empty",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 101,
+          "tokens": 31
+        },
+        {
+          "name": "_level",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 106,
+          "tokens": 43
+        },
+        {
+          "name": "LbdEdge",
+          "kind": "class",
+          "startLine": 107,
+          "endLine": 121,
+          "tokens": 121
+        },
+        {
+          "name": "lbd_edges",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 132,
+          "tokens": 132
+        },
+        {
+          "name": "product_condition_pair",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 141,
+          "tokens": 153
+        },
+        {
+          "name": "co_mentions",
+          "kind": "fn",
+          "startLine": 142,
+          "endLine": 164,
+          "tokens": 263
+        },
+        {
+          "name": "Known",
+          "kind": "class",
+          "startLine": 165,
+          "endLine": 192,
+          "tokens": 369
+        },
+        {
+          "name": "known_pairs",
+          "kind": "fn",
+          "startLine": 193,
+          "endLine": 219,
+          "tokens": 295
+        },
+        {
+          "name": "_Axis",
+          "kind": "class",
+          "startLine": 220,
+          "endLine": 235,
+          "tokens": 109
+        },
+        {
+          "name": "_sparse",
+          "kind": "fn",
+          "startLine": 236,
+          "endLine": 250,
+          "tokens": 132
+        },
+        {
+          "name": "_boolean",
+          "kind": "fn",
+          "startLine": 251,
+          "endLine": 255,
+          "tokens": 36
+        },
+        {
+          "name": "Graph",
+          "kind": "class",
+          "startLine": 256,
+          "endLine": 341,
+          "tokens": 678
+        },
+        {
+          "name": "build_graph",
+          "kind": "fn",
+          "startLine": 342,
+          "endLine": 380,
+          "tokens": 581
+        },
+        {
+          "name": "_profiles",
+          "kind": "fn",
+          "startLine": 381,
+          "endLine": 385,
+          "tokens": 44
+        },
+        {
+          "name": "_normalized_rows",
+          "kind": "fn",
+          "startLine": 386,
+          "endLine": 393,
+          "tokens": 87
+        },
+        {
+          "name": "_analogs",
+          "kind": "fn",
+          "startLine": 394,
+          "endLine": 416,
+          "tokens": 250
+        },
+        {
+          "name": "_Paths",
+          "kind": "class",
+          "startLine": 417,
+          "endLine": 435,
+          "tokens": 166
+        },
+        {
+          "name": "Themes",
+          "kind": "class",
+          "startLine": 436,
+          "endLine": 444,
+          "tokens": 76
+        },
+        {
+          "name": "graph_themes",
+          "kind": "fn",
+          "startLine": 445,
+          "endLine": 458,
+          "tokens": 184
+        },
+        {
+          "name": "_paths",
+          "kind": "fn",
+          "startLine": 459,
+          "endLine": 488,
+          "tokens": 414
+        },
+        {
+          "name": "pattern_parts",
+          "kind": "fn",
+          "startLine": 489,
+          "endLine": 509,
+          "tokens": 275
+        },
+        {
+          "name": "_analog_matrix",
+          "kind": "fn",
+          "startLine": 510,
+          "endLine": 519,
+          "tokens": 120
+        },
+        {
+          "name": "Scores",
+          "kind": "class",
+          "startLine": 520,
+          "endLine": 531,
+          "tokens": 99
+        },
+        {
+          "name": "_pair_matrix",
+          "kind": "fn",
+          "startLine": 532,
+          "endLine": 540,
+          "tokens": 109
+        },
+        {
+          "name": "_profile_cosine",
+          "kind": "fn",
+          "startLine": 541,
+          "endLine": 548,
+          "tokens": 110
+        },
+        {
+          "name": "_dossier_cosine",
+          "kind": "fn",
+          "startLine": 549,
+          "endLine": 568,
+          "tokens": 246
+        },
+        {
+          "name": "_rule_matrices",
+          "kind": "fn",
+          "startLine": 569,
+          "endLine": 583,
+          "tokens": 173
+        },
+        {
+          "name": "score",
+          "kind": "fn",
+          "startLine": 584,
+          "endLine": 637,
+          "tokens": 684
+        },
+        {
+          "name": "_sum_paths",
+          "kind": "fn",
+          "startLine": 638,
+          "endLine": 845,
+          "tokens": 2309
+        }
+      ]
+    },
+    "src/backend/ai/knowledge_lbd_holdout.py": {
+      "description": "The hidden-sources evaluation of level 4's discovery (plan 6.2): \"one source left out\".",
+      "tokens": 2475,
+      "hash": "b584b939b33207ad",
+      "size": 8660,
+      "mtimeMs": 1796146725256.2607,
+      "updatedAt": "2026-12-01T17:38:46.108Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "LbdInputs",
+          "kind": "class",
+          "startLine": 45,
+          "endLine": 55,
+          "tokens": 86
+        },
+        {
+          "name": "_Tally",
+          "kind": "class",
+          "startLine": 56,
+          "endLine": 88,
+          "tokens": 347
+        },
+        {
+          "name": "_uses",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 100,
+          "tokens": 116
+        },
+        {
+          "name": "_alone",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 108,
+          "tokens": 76
+        },
+        {
+          "name": "_tally",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 153,
+          "tokens": 518
+        },
+        {
+          "name": "_run",
+          "kind": "fn",
+          "startLine": 154,
+          "endLine": 166,
+          "tokens": 93
+        },
+        {
+          "name": "_winners",
+          "kind": "fn",
+          "startLine": 167,
+          "endLine": 179,
+          "tokens": 144
+        },
+        {
+          "name": "holdout_evaluation",
+          "kind": "fn",
+          "startLine": 180,
+          "endLine": 239,
+          "tokens": 678
+        }
+      ]
+    },
+    "src/scripts/evaluate_lbd.py": {
+      "description": "Level 4's literature-based discovery measured on the published graph (plan 6.2, E11a); read-only.",
+      "tokens": 3862,
+      "hash": "cd76a3d5497ca88d",
+      "size": 13538,
+      "mtimeMs": 1796146807140.3882,
+      "updatedAt": "2026-12-01T17:40:08.017Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_name",
+          "kind": "fn",
+          "startLine": 69,
+          "endLine": 72,
+          "tokens": 18
+        },
+        {
+          "name": "_document",
+          "kind": "fn",
+          "startLine": 73,
+          "endLine": 76,
+          "tokens": 26
+        },
+        {
+          "name": "_edge_text",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 84,
+          "tokens": 87
+        },
+        {
+          "name": "_path_lines",
+          "kind": "fn",
+          "startLine": 85,
+          "endLine": 99,
+          "tokens": 217
+        },
+        {
+          "name": "_candidate_lines",
+          "kind": "fn",
+          "startLine": 100,
+          "endLine": 133,
+          "tokens": 387
+        },
+        {
+          "name": "_gap_lines",
+          "kind": "fn",
+          "startLine": 134,
+          "endLine": 149,
+          "tokens": 151
+        },
+        {
+          "name": "_figures_lines",
+          "kind": "fn",
+          "startLine": 150,
+          "endLine": 174,
+          "tokens": 356
+        },
+        {
+          "name": "write_review",
+          "kind": "fn",
+          "startLine": 175,
+          "endLine": 234,
+          "tokens": 572
+        },
+        {
+          "name": "evaluate",
+          "kind": "fn",
+          "startLine": 235,
+          "endLine": 310,
+          "tokens": 980
+        },
+        {
+          "name": "parse_args",
+          "kind": "fn",
+          "startLine": 311,
+          "endLine": 320,
+          "tokens": 141
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 321,
+          "endLine": 349,
+          "tokens": 309
+        }
+      ]
+    },
+    "aiWork/e11-validate/edit_plan.py": {
+      "description": "One-off edit of the multilevel plan: section 6.5 (deterministic validation) and its links.",
+      "tokens": 2489,
+      "hash": "934c94564344ed18",
+      "size": 9085,
+      "mtimeMs": 1796150647902.013,
+      "updatedAt": "2026-12-01T18:44:08.783Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "rep",
+          "kind": "fn",
+          "startLine": 7,
+          "endLine": 134,
+          "tokens": 2431
+        }
+      ]
+    },
+    "aiWork/e11-validate/edit_plan_e9.py": {
+      "description": "One-off edit of the multilevel plan: the E9 gate is dropped (user's decision, 2026-12-01).",
+      "tokens": 616,
+      "hash": "1dcd69540010badc",
+      "size": 2234,
+      "mtimeMs": 1796151005167.3293,
+      "updatedAt": "2026-12-01T18:50:05.980Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "rep",
+          "kind": "fn",
+          "startLine": 7,
+          "endLine": 42,
+          "tokens": 559
         }
       ]
     }

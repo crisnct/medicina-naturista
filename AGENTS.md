@@ -215,7 +215,13 @@ aliases for the Windows lock.
   sparse matrices in products, distinct documents and lift, without a model (the code writes the
   text); a rule's parents are the level-1 facts of its instances, and its hidden-pairs recall@200
   ("one book left out") goes into the run's counters. The grouping, pattern and rule constants are
-  part of the level's prompt hash; bump `knowledge_l3.OUTPUT_VERSION` when the output changes meaning. The web app reads
+  part of the level's prompt hash; bump `knowledge_l3.OUTPUT_VERSION` when the output changes meaning.
+  Level 4 is not built yet: its literature-based discovery (plan 6.2, E11a) is pure
+  (`ai/knowledge_lbd.py`: the closed A-B-C patterns P, K, S, N, W over the same level-1 graph, the
+  level-3 rules' predictions, the novelty filter against facts and level-0 co-mentions, the measures
+  as sparse products; `ai/knowledge_lbd_holdout.py`: the hidden-books evaluation) and is measured,
+  read-only, by `scripts/evaluate_lbd.py`; `RANKING_MEASURES` holds each scope's measured winner, so
+  change a pattern or a measure only with a new evaluation. The web app reads
   `knowledge_runs` for the admin's learning control (`/api/learning`, `ai/learning_control.py`,
   rules in `core/learning.py`) and, for every chat, only the active runs' items and sources
   (`ai/knowledge_view.py`, `/api/knowledge/…`; a request is recognized locally, never by the model;
