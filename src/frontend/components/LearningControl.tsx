@@ -38,6 +38,7 @@ const PHASE_LABELS = {
   writing: "interface.learning_phase_writing",
   grouping: "interface.learning_phase_grouping",
   naming: "interface.learning_phase_naming",
+  rules: "interface.learning_phase_rules",
   patterns: "interface.learning_phase_patterns",
 } as const;
 // The unit a level counts, when it is not fragments.
@@ -108,14 +109,9 @@ function formatDate(iso: string): string {
 
 // "4.416 / 11.930 fragmente" as the count on one line and the unit on the next; both languages
 // write the count first, and a text that does not start with it is shown whole.
-function ProgressUnits({ text, count }: { text: string; count: string }) {
-  if (!text.startsWith(count)) return <span className="learning-units">{text}</span>;
-  return (
-    <span className="learning-units">
-      <span className="learning-units-count">{count}</span>
-      <span className="learning-units-name">{text.slice(count.length).trim()}</span>
-    </span>
-  );
+// The count with its unit ("42 / 43 teme") on one line.
+function ProgressUnits({ text }: { text: string }) {
+  return <span className="learning-units">{text}</span>;
 }
 
 function outdatedText(reasons: LearningOutdatedReason[]): string {
@@ -190,8 +186,7 @@ function PreparationProgress({ preparation, phase, level }: {
     <>
       {counted && (
         <>
-          <ProgressUnits text={tr(unit, { done: number(done), total: number(total) })}
-            count={`${number(done)} / ${number(total)}`} />
+          <ProgressUnits text={tr(unit, { done: number(done), total: number(total) })} />
           <span className="learning-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100}
             aria-valuenow={Math.min(100, Math.round((done / total) * 100))}>
             <span style={{ width: `${Math.min(100, Math.round((done / total) * 100))}%` }} />
@@ -259,7 +254,10 @@ function LevelRow({ level, state, busy, onStart, onStop }: {
         <span className="learning-level-name">{tr(LEVEL_NAMES[level.level as keyof typeof LEVEL_NAMES])}</span>
       </th>
       <td>
-        <span className={`learning-status learning-status-${level.status}`}>{tr(STATUS_LABELS[level.status])}</span>
+        <span className={`learning-status learning-status-${level.status}${
+          level.status === "published" && level.outdated.length > 0 ? " learning-status-outdated" : ""}`}>
+          {tr(STATUS_LABELS[level.status])}
+        </span>
         {level.outdated.length > 0 && level.status === "published" && (
           <span className="learning-outdated">{outdatedText(level.outdated)}</span>
         )}
@@ -275,8 +273,7 @@ function LevelRow({ level, state, busy, onStart, onStop }: {
           <>
             <ProgressUnits
               text={tr(level.phase === "embedding" ? "interface.learning_units_embedding" : LEVEL_UNITS[level.level] ?? "interface.learning_units",
-                { done: number(level.unitsDone), total: number(level.unitsTotal) })}
-              count={`${number(level.unitsDone)} / ${number(level.unitsTotal)}`} />
+                { done: number(level.unitsDone), total: number(level.unitsTotal) })} />
             <span className="learning-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
               <span style={{ width: `${progress}%` }} />
             </span>

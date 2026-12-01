@@ -1,10 +1,12 @@
-"""The patterns and gaps level 3 counts over its condition themes (plan 5.3), worded from templates.
+"""The patterns and gaps level 3 counts over its condition themes (plan 5.3) and the text of its
+rules (plan 5.2), worded from templates.
 
 Pure functions; no model. An overlap is two themes whose conditions share many recommended
-products; a contradiction, a theme with far more source conflicts than the themes' average. The
-gaps are the conditions of a theme without a dedicated chapter (R1) and the condition dossiers no
-theme took. Every finding names the dossiers it counts, which are its parents and so carry its
-sources back to level 0.
+products; a contradiction, a theme with far more source conflicts than the themes' average; the
+rules of a theme, a body whose `helps` rules conclude several of its conditions. The gaps are the
+conditions of a theme without a dedicated chapter (R1) and the condition dossiers no theme took.
+Every finding names the dossiers (or, for the rules of a theme, the rules) it counts, which are its
+parents and so carry its sources back to level 0.
 """
 
 from __future__ import annotations
@@ -15,6 +17,7 @@ from itertools import combinations
 from typing import Any
 
 from backend.ai.knowledge_l1 import strip_diacritics
+from backend.ai.knowledge_rules import Rule
 from backend.ai.knowledge_themes import ThemeDossier, jaccard
 from backend.core.language import Language
 from backend.core.texts import tr
@@ -28,9 +31,11 @@ CONTRADICTION_MIN_CONFLICTS = 5
 CONTRADICTION_FACTOR = 2.0
 # A gap of a theme names at least this many of its members.
 GAP_MIN_MEMBERS = 3
-# Bumped when the wording of the findings changes, so the published level 3 shows as outdated.
-# 2: every name listed, never cut after ten (2026-12-01).
-FINDINGS_VERSION = 2
+# The rules of a theme: one body's `helps` rules conclude at least this many of its conditions.
+RULE_THEME_MIN_CONDITIONS = 3
+# Bumped when the wording of the findings or of the rules changes, so the published level 3 shows
+# as outdated. 2: every name listed, never cut after ten (2026-12-01). 3: the rules (E10b).
+FINDINGS_VERSION = 3
 
 
 @dataclass(frozen=True)
@@ -53,6 +58,8 @@ class Finding:
     # The dossiers it counts (item ids of level 2).
     parents: tuple[int, ...]
     numbers: Mapping[str, Any] = field(default_factory=dict)
+    # The level of the parents: 2 for dossiers, 3 for the rules of a theme.
+    parent_level: int = 2
 
 
 def _text(language: Language, key: str, **params: Any) -> str:
@@ -192,16 +199,85 @@ def gaps(
     return found
 
 
-# Every pattern and gap of the themes, in a stable order: overlaps, contradictions, then the gaps.
+def name_of(key: str) -> str:
+    return key.split(":", 1)[-1]
+
+
+# A rule as the chat shows it: "The products with the property "astringent" help with Diaree: 8 of
+# 23 products, 7 documents, lift 11.2."
+def rule_text(rule: Rule, language: Language) -> str:
+    return _text(
+        language,
+        f"knowledge_rule_{rule.conclusion}_{rule.body_relation}",
+        body=name_of(rule.body),
+        target=name_of(rule.target),
+        products=len(rule.products),
+        body_products=rule.body_products,
+        documents=rule.documents,
+        lift=_number(rule.lift, language),
+    )
+
+
+# The rules of each theme: a body whose `helps` rules conclude at least RULE_THEME_MIN_CONDITIONS
+# of the theme's conditions, its parents those rules (`rule_ids` by Rule.key).
+def theme_rules(
+    themes: Sequence[ThemeView],
+    rules: Sequence[Rule],
+    rule_ids: Mapping[str, int],
+    language: Language,
+) -> list[Finding]:
+    found: list[Finding] = []
+    for theme in themes:
+        members = {member.key for member in theme.members}
+        by_body: dict[tuple[str, str], list[Rule]] = {}
+        for rule in rules:
+            if rule.conclusion == "helps" and rule.target in members and rule.key in rule_ids:
+                by_body.setdefault((rule.body_relation, rule.body), []).append(rule)
+        for (relation, body), chosen in sorted(by_body.items()):
+            if len(chosen) < RULE_THEME_MIN_CONDITIONS:
+                continue
+            chosen.sort(key=lambda rule: (-rule.lift, rule.target))
+            found.append(
+                Finding(
+                    "pattern",
+                    "theme_rules",
+                    _text(
+                        language,
+                        f"knowledge_theme_rules_{relation}",
+                        body=name_of(body),
+                        count=len(chosen),
+                        name=theme.name,
+                        names=_listed([name_of(rule.target) for rule in chosen]),
+                    ),
+                    (theme.theme_id,),
+                    tuple(rule.target for rule in chosen),
+                    tuple(rule_ids[rule.key] for rule in chosen),
+                    {
+                        "body": body,
+                        "body_relation": relation,
+                        "rules": len(chosen),
+                        "max_lift": chosen[0].lift,
+                    },
+                    3,
+                )
+            )
+    return found
+
+
+# Every pattern and gap of the themes, in a stable order: overlaps, contradictions, the rules of
+# the themes, then the gaps.
 def findings(
     themes: Iterable[ThemeView],
     unassigned: Sequence[ThemeDossier],
     links: Mapping[str, Mapping[str, int]],
     language: Language,
+    rules: Sequence[Rule] = (),
+    rule_ids: Mapping[str, int] | None = None,
 ) -> list[Finding]:
     listed = list(themes)
     return [
         *overlaps(listed, links, language),
         *contradictions(listed, language),
+        *theme_rules(listed, rules, rule_ids or {}, language),
         *gaps(listed, unassigned, language),
     ]

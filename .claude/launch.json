@@ -39,6 +39,17 @@
         "aiWork/e7-preview/vite.config.ts"
       ],
       "port": 5181
+    },
+    {
+      "name": "learning-preview-alt",
+      "runtimeExecutable": "src/frontend/node_modules/.bin/vite.cmd",
+      "runtimeArgs": [
+        "--config",
+        "aiWork/e7-preview/vite.config.ts",
+        "--port",
+        "5182"
+      ],
+      "port": 5182
     }
   ]
 }

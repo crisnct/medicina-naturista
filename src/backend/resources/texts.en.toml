@@ -298,6 +298,7 @@ knowledge_kind_dossier = "dossier"
 knowledge_kind_theme = "theme"
 knowledge_kind_pattern = "pattern"
 knowledge_kind_gap = "gap"
+knowledge_kind_rule = "rule"
 knowledge_kind_connection = "connection"
 knowledge_kind_hypothesis = "hypothesis"
 knowledge_kind_research_gap = "research gap"
@@ -558,6 +559,7 @@ learning_units_products = "{done} / {total} products"
 learning_phase_grouping = "grouping the dossiers into themes"
 learning_phase_naming = "naming the themes"
 learning_phase_patterns = "patterns and gaps"
+learning_phase_rules = "the rules of the L1 graph"
 # Parameters: done, total
 learning_units_themes = "{done} / {total} themes"
 # Parameters: done, total
@@ -687,6 +689,18 @@ knowledge_theme_contradiction = "The theme \"{name}\" has {conflicts} conflicts 
 knowledge_theme_gap_no_dedicated_chapter = "In the theme \"{name}\", {count} of {members} conditions have no dedicated chapter: {names}."
 # Parameters: count, names
 knowledge_theme_gap_unassigned = "{count} conditions fit no theme: {names}."
+# Parameters: body, body_products, documents, lift, products, target
+knowledge_rule_helps_property = "The products with the property \"{body}\" help with {target}: {products} of {body_products} products, {documents} documents, lift {lift}."
+# Parameters: body, body_products, documents, lift, products, target
+knowledge_rule_helps_contains = "The products that contain \"{body}\" help with {target}: {products} of {body_products} products, {documents} documents, lift {lift}."
+# Parameters: body, body_products, documents, lift, products, target
+knowledge_rule_unsafe_property = "The products with the property \"{body}\" call for caution or are contraindicated in {target}: {products} of {body_products} products, {documents} documents, lift {lift}."
+# Parameters: body, body_products, documents, lift, products, target
+knowledge_rule_unsafe_contains = "The products that contain \"{body}\" call for caution or are contraindicated in {target}: {products} of {body_products} products, {documents} documents, lift {lift}."
+# Parameters: body, count, name, names
+knowledge_theme_rules_property = "The products with the property \"{body}\" help with {count} conditions of the theme \"{name}\": {names}."
+# Parameters: body, count, name, names
+knowledge_theme_rules_contains = "The products that contain \"{body}\" help with {count} conditions of the theme \"{name}\": {names}."
 search_not_allowed = "This message does not start an excerpt search."
 condition_singular = "condition"
 condition_plural = "conditions"

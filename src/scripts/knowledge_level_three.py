@@ -1,16 +1,19 @@
 """Level 3 of the multilevel knowledge: the themes of the published level 2 dossiers, with the
-patterns and gaps counted over them.
+patterns and gaps counted over them, and the rules mined from the level-1 graph.
 
 Started by scripts.build_knowledge --level 3 (from the learning popup through the LLM host agent).
 It reads the published level 2 dossiers once, groups each kind of them (conditions, products, free
 dossiers; knowledge_themes, which needs scikit-learn on the host) and refuses a grouping that misses
 its gates, names and summarizes every theme with KNOWLEDGE_L3_MODEL (knowledge_l3: the level-1
 machinery of parallel requests, strict JSON, cache, lazy server start and the stop file), writes
-each theme with its members' sources and its centroid as its vector, counts the patterns and gaps
-(knowledge_theme_patterns), embeds them and publishes the language's run atomically. A stopped run
+each theme with its members' sources and its centroid as its vector, mines the rules from the graph
+of the level 1 that level 2 was built on (knowledge_rules, plan 5.2; their hidden-pairs recall goes
+into the counters), counts the patterns and gaps (knowledge_theme_patterns, the rules of a theme
+among them), embeds them and publishes the language's run atomically. A stopped run
 continues on the next start with the themes it has not written; a run built on another published
 level 2 is not continued, and a published level 3 whose model, prompt, level 2 and index are
-unchanged is skipped (plan 5.3).
+unchanged is skipped (plan 5.3). A sample run also lists RULES_REVIEWED rules at random for the
+admin's verdict (plan 5.2, the gate of E10b).
 """
 
 from __future__ import annotations
@@ -54,7 +57,8 @@ from backend.ai.knowledge_l3 import (
     user_message,
 )
 from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewItem
-from backend.ai.knowledge_theme_patterns import Finding, ThemeView, findings
+from backend.ai.knowledge_rules import Rule, holdout_recall, mine_rules, rule_edges
+from backend.ai.knowledge_theme_patterns import Finding, ThemeView, findings, rule_text
 from backend.ai.knowledge_themes import (
     THEMED,
     Theme,
@@ -89,6 +93,8 @@ REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l3-samp
 PREPARING_SECONDS = 3.0
 # The condition names embedded per request, small enough for the step to move.
 NAME_PAGE = 128
+# The rules a sample run lists for the admin's verdict (useful, trivial or false; plan 5.2).
+RULES_REVIEWED = 30
 
 
 @dataclass
@@ -450,6 +456,33 @@ class LevelThreeBuild:
         return reported
 
 
+# A rule as an item: about its condition (a state of the body is no catalog entity), listing its
+# instances' products and the condition in `keys`, so the chat finds it by either.
+def rule_item(rule: Rule, language: Language) -> NewItem:
+    condition = rule.target if rule.target.startswith("condition:") else None
+    attributes = {
+        "conclusion": rule.conclusion,
+        "body_relation": rule.body_relation,
+        "body_key": rule.body,
+        "target_key": rule.target,
+        "keys": ([condition] if condition else []) + list(rule.products),
+        "products": list(rule.products),
+        "body_products": rule.body_products,
+        "documents": rule.documents,
+        "confidence": rule.confidence,
+        "lift": rule.lift,
+        "pca_confidence": rule.pca_confidence,
+        "predicted": list(rule.predicted),
+    }
+    return NewItem(
+        "rule",
+        rule_text(rule, language),
+        condition,
+        attributes,
+        sha256_text(json.dumps([rule.key, list(rule.products), list(rule.facts)])),
+    )
+
+
 def finding_item(finding: Finding) -> NewItem:
     attributes = {
         "type": finding.type,
@@ -466,14 +499,24 @@ def finding_item(finding: Finding) -> NewItem:
     )
 
 
+# The rules a sample run lists for the admin's verdict: chosen at random, with a fixed seed.
+def sample_rules(rules: Sequence[Rule], size: int = RULES_REVIEWED) -> list[Rule]:
+    chosen = list(rules)
+    random.Random(SAMPLE_SEED).shuffle(chosen)
+    return chosen[:size]
+
+
 # The review file of a sample run (git-ignored aiWork/): each theme's text, the members and
-# fragments the model was given, then the patterns and gaps.
+# fragments the model was given, then the patterns and gaps, the rules to judge and the recall of
+# their predictions per book left out.
 def write_review(
     language: Language,
     run_id: int,
     counters: Mapping[str, Any],
     plans: Sequence[ThemePlan],
     found: Sequence[Finding],
+    rules: Sequence[Rule] = (),
+    holdout: Mapping[str, Any] | None = None,
 ) -> Path:
     REVIEW_DIR.mkdir(parents=True, exist_ok=True)
     path = REVIEW_DIR / f"{language}-run{run_id}.md"
@@ -505,6 +548,23 @@ def write_review(
         lines.append("")
     lines += ["## Patterns and gaps", ""]
     lines += [f"- [{finding.kind}/{finding.type}] {finding.text}" for finding in found]
+    lines += ["", f"## {len(rules)} rules at random: useful, trivial or false?", ""]
+    for number, rule in enumerate(rules, start=1):
+        predicted = [key.split(":", 1)[-1] for key in rule.predicted]
+        lines += [
+            f"{number}. [ ] useful [ ] trivial [ ] false: {rule_text(rule, language)}",
+            f"   - confidence {rule.confidence}, PCA confidence {rule.pca_confidence}",
+            f"   - products: {', '.join(key.split(':', 1)[-1] for key in rule.products)}",
+            f"   - predicted ({len(predicted)}): "
+            + ", ".join(predicted[:20])
+            + (", ..." if len(predicted) > 20 else ""),
+        ]
+    if holdout:
+        lines += ["", "## Hidden pairs, per book left out", ""]
+        lines += [
+            f"- {book['document']}: {book['found']} / {book['hidden']} (random {book['random']})"
+            for book in holdout.get("per_book", ())
+        ]
     path.write_text("\n".join(lines), encoding="utf-8")
     return path
 
@@ -524,8 +584,16 @@ def build_level_three(
         raise RuntimeError(
             f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 2 of {language} is not published"
         )
+    # The rules read the graph of the level 1 that level 2 was built on, so the chain holds even
+    # while a newer level 1 is published and level 2 is not yet rebuilt on it.
+    level_one = level_two.counters.get("l1_run_id")
+    if not isinstance(level_one, (int, str)) or not str(level_one).isdigit():
+        raise RuntimeError(
+            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 2 of {language} names no level 1 run"
+        )
     snapshot = repository.index_snapshot(language)
     generations = {
+        "l1_run_id": int(level_one),
         "l2_run_id": level_two.run_id,
         "index_generation": snapshot.index_generation,
     }
@@ -573,6 +641,8 @@ def build_level_three(
     model = KnowledgeModel(settings, choice)
     build: LevelThreeBuild | None = None
     found: list[Finding] = []
+    rules: list[Rule] = []
+    holdout: dict[str, Any] = {}
     reported = 0.0
 
     # The step the run is at and what it has done of it, for the popup while no theme is counted
@@ -665,6 +735,29 @@ def build_level_three(
         build.write(todo)
         # Every theme's name as written (a resumed run wrote some before), for the patterns.
         names = {theme_id: title for _, theme_id, title, _ in repository.run_themes(run_id)}
+        counters["phase"] = "rules"
+        repository.progress(run_id, build.units_done, counters)
+        began = time.monotonic()
+        edges = rule_edges(repository.product_edges(int(level_one)))
+        rules = mine_rules(edges)
+        rule_ids = repository.write_rules(
+            run_id,
+            language,
+            [(rule.key, rule_item(rule, language), rule.facts) for rule in rules],
+            build.units_done,
+            counters,
+        )
+        holdout = holdout_recall(edges)
+        counters["rules"] = {
+            **Counter(rule.conclusion for rule in rules),
+            "predictions": sum(len(rule.predicted) for rule in rules),
+            "edges": len(edges),
+        }
+        # The per-book figures name documents: only the aggregates go into the counters.
+        counters["rules_holdout"] = {
+            name: value for name, value in holdout.items() if name != "per_book"
+        }
+        counters["rules_seconds"] = round(time.monotonic() - began, 1)
         counters["phase"] = "patterns"
         repository.progress(run_id, build.units_done, counters)
         views = [
@@ -675,12 +768,12 @@ def build_level_three(
             )
             for plan in plans
         ]
-        found = findings(views, grouped.unassigned, links, language)
+        found = findings(views, grouped.unassigned, links, language, rules, rule_ids)
         counters["findings"] = dict(Counter(f"{finding.kind}_{finding.type}" for finding in found))
         repository.write_findings(
             run_id,
             language,
-            [(finding_item(finding), finding.parents) for finding in found],
+            [(finding_item(finding), finding.parents, finding.parent_level) for finding in found],
             build.units_done,
             counters,
         )
@@ -710,5 +803,9 @@ def build_level_three(
         **counters,
     }
     if build is not None and build.review is not None:
-        summary["review_file"] = str(write_review(language, run_id, counters, build.review, found))
+        summary["review_file"] = str(
+            write_review(
+                language, run_id, counters, build.review, found, sample_rules(rules), holdout
+            )
+        )
     return summary

@@ -14,6 +14,7 @@ const KIND_LABELS = {
   theme: "interface.knowledge_kind_theme",
   pattern: "interface.knowledge_kind_pattern",
   gap: "interface.knowledge_kind_gap",
+  rule: "interface.knowledge_kind_rule",
   connection: "interface.knowledge_kind_connection",
   hypothesis: "interface.knowledge_kind_hypothesis",
   research_gap: "interface.knowledge_kind_research_gap",

@@ -209,8 +209,13 @@ aliases for the Windows lock.
   2's citation checks (`knowledge_l2.parse_answer`, the members standing for the facts); the
   patterns and gaps are counted and worded from text templates, with no model. A theme's body is a
   `dossier/1` JSON of kind `theme`, its vector the centroid of its members' grouping vectors, its
-  ancestors its dossiers and their facts. The grouping and pattern constants are part of the
-  level's prompt hash; bump `knowledge_l3.OUTPUT_VERSION` when the output changes meaning. The web app reads
+  ancestors its dossiers and their facts. Level 3 also mines the rules (`ai/knowledge_rules.py`,
+  migration `055`, plan 5.2): `helps|unsafe(X, C) <= property|contains(X, B)` over the graph of the
+  level 1 that level 2 was built on (`counters.l1_run_id`, never the newest level 1), counted with
+  sparse matrices in products, distinct documents and lift, without a model (the code writes the
+  text); a rule's parents are the level-1 facts of its instances, and its hidden-pairs recall@200
+  ("one book left out") goes into the run's counters. The grouping, pattern and rule constants are
+  part of the level's prompt hash; bump `knowledge_l3.OUTPUT_VERSION` when the output changes meaning. The web app reads
   `knowledge_runs` for the admin's learning control (`/api/learning`, `ai/learning_control.py`,
   rules in `core/learning.py`) and, for every chat, only the active runs' items and sources
   (`ai/knowledge_view.py`, `/api/knowledge/…`; a request is recognized locally, never by the model;

@@ -205,6 +205,7 @@ KnowledgeKind = Literal[
     "theme",
     "pattern",
     "gap",
+    "rule",
     "connection",
     "hypothesis",
     "research_gap",

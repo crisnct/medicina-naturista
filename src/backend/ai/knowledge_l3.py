@@ -19,6 +19,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+from backend.ai import knowledge_rules as rules
 from backend.ai import knowledge_theme_patterns as patterns
 from backend.ai import knowledge_themes as themes
 from backend.ai.knowledge_dossier_body import dossier_json, embedding_text, section, text_node
@@ -95,8 +96,9 @@ def naming_sha256(language: Language) -> str:
     )
 
 
-# Everything that changes the run's themes, their text or the findings: the run's prompt hash, so a
-# change makes the published level 3 outdated.
+# Everything that changes the run's themes, their text, the findings or the rules: the run's prompt
+# hash, so a change makes the published level 3 outdated. The hidden-pairs evaluation only measures
+# the rules, so its constants are not part of it.
 def prompt_sha256(language: Language) -> str:
     return sha256_text(
         json.dumps(
@@ -124,6 +126,15 @@ def prompt_sha256(language: Language) -> str:
                 patterns.CONTRADICTION_MIN_CONFLICTS,
                 patterns.CONTRADICTION_FACTOR,
                 patterns.GAP_MIN_MEMBERS,
+                patterns.RULE_THEME_MIN_CONDITIONS,
+                rules.RULES_VERSION,
+                rules.MIN_PRODUCTS,
+                rules.MIN_DOCUMENTS,
+                rules.MIN_LIFT,
+                sorted(rules.HELPS_RELATIONS),
+                sorted(rules.UNSAFE_RELATIONS),
+                rules.BODY_RELATIONS,
+                {kind: sorted(kinds) for kind, kinds in rules.TARGET_KINDS.items()},
             ],
             ensure_ascii=False,
             sort_keys=True,

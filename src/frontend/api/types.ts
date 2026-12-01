@@ -278,7 +278,7 @@ export interface HerbEvidencePage {
   cautionRunId?: string;
 }
 
-export type KnowledgeKind = "claim" | "question" | "fact" | "dossier" | "theme" | "pattern" | "gap"
+export type KnowledgeKind = "claim" | "question" | "fact" | "dossier" | "theme" | "pattern" | "gap" | "rule"
   | "connection" | "hypothesis" | "research_gap" | "safety_conflict";
 export type KnowledgeRelevance = "normal" | "low";
 // What a level-2 dossier is about: a condition, a product (herb) or a free group of facts.

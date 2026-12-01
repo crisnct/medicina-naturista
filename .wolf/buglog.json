@@ -14143,6 +14143,24 @@
       "last_seen": "2026-12-01T10:49:03.079Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Type error",
+      "file": "src/frontend/components/LearningControl.tsx",
+      "root_cause": "Missing or incorrect type annotation",
+      "fix": "Added type assertion/annotation",
+      "tags": [
+        "auto-detected",
+        "type-fix",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-787",
+      "timestamp": "2026-12-01T16:08:43.222Z",
+      "last_seen": "2026-12-01T16:08:43.222Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -14982,7 +15000,8 @@
     "0c5548fa-89c7-4c49-9847-da0a906c53f1": true,
     "9d62cb70-7faa-453c-b139-ff2165494260": true,
     "f560cec0-8e26-4617-9172-59659f0163be": true,
-    "2b54a111-1f37-4474-9a97-59b4eb920ebe": true
+    "2b54a111-1f37-4474-9a97-59b4eb920ebe": true,
+    "a54c631c-9ed6-48b4-95cc-761a528e8454": true
   },
-  "next_id": 787
+  "next_id": 788
 }

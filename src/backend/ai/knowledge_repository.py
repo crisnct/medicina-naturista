@@ -1002,7 +1002,7 @@ class KnowledgeRepository:
         self,
         run_id: int,
         language: str,
-        findings: Sequence[tuple[NewItem, Sequence[int]]],
+        findings: Sequence[tuple[NewItem, Sequence[int], int]],
         units_done: int,
         counters: dict[str, Any],
     ) -> None:
@@ -1011,9 +1011,49 @@ class KnowledgeRepository:
                 "DELETE FROM knowledge_items WHERE run_id = %s AND kind IN ('pattern', 'gap')",
                 (run_id,),
             )
-            for item, parents in findings:
-                self._insert_item(cursor, run_id, language, item, parents, 2, ())
+            # A finding counts level-2 dossiers or, for the rules of a theme, level-3 rules.
+            for item, parents, parent_level in findings:
+                self._insert_item(cursor, run_id, language, item, parents, parent_level, ())
             self.progress(run_id, units_done, counters)
+
+    # The edges of a level-1 graph that leave a product, each with the distinct documents of its
+    # fact's sources, as the rules read them (knowledge_rules.rule_edges).
+    def product_edges(self, run_id: int) -> list[tuple[Any, ...]]:
+        return [
+            tuple(row)
+            for row in self._connection.execute(
+                """
+                SELECT e.src_key, e.relation, e.dst_key,
+                       ARRAY(SELECT DISTINCT s.source_relative_path FROM knowledge_item_sources s
+                             WHERE s.item_id = e.fact_item_id),
+                       e.fact_item_id, e.support_count, e.against_count
+                FROM kg_edges e
+                WHERE e.run_id = %s AND e.src_key LIKE 'herb:%%'
+                ORDER BY e.src_key, e.relation, e.dst_key
+                """,
+                (run_id,),
+            ).fetchall()
+        ]
+
+    # The rules of a level 3 run, replacing any written before, in one transaction; each rule's
+    # parents are the level-1 facts of its instances. Returns the item id of every rule by its key.
+    def write_rules(
+        self,
+        run_id: int,
+        language: str,
+        rules: Sequence[tuple[str, NewItem, Sequence[int]]],
+        units_done: int,
+        counters: dict[str, Any],
+    ) -> dict[str, int]:
+        written: dict[str, int] = {}
+        with self._connection.transaction(), self._connection.cursor() as cursor:
+            cursor.execute(
+                "DELETE FROM knowledge_items WHERE run_id = %s AND kind = 'rule'", (run_id,)
+            )
+            for key, item, facts in rules:
+                written[key] = self._insert_item(cursor, run_id, language, item, facts, 1, ())
+            self.progress(run_id, units_done, counters)
+        return written
 
     def item_counts(self, run_id: int) -> dict[str, int]:
         rows = self._connection.execute(

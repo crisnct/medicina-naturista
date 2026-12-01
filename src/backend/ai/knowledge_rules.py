@@ -1,0 +1,334 @@
+"""The rules of level 3, mined from the level-1 graph (plan 5.2, D16): `helps(X, C) <= property(X, B)`.
+
+Pure functions; no model and no database. A rule says that the products with a property or a
+constituent B are, far more often than the products in general, said to help with a condition C
+(`helps`) or to be unsafe in C (`unsafe`). It is counted, never guessed: in products, in distinct
+documents (a single book's list is not a rule) and by its lift over the base rate of C (a
+condition every book names is not a rule either). The text of a rule is written by the code. The
+hidden-pairs evaluation ("one source left out", plan 6.2) measures whether the rules mined without
+a book find the uses only that book states. scipy is imported where it is used: the web process
+imports this module (for the level's hash) and has no scipy.
+"""
+
+from __future__ import annotations
+
+import random
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any
+
+import numpy as np
+
+if TYPE_CHECKING:
+    from scipy import sparse
+
+# The relations an edge of the graph stands for in a rule.
+HELPS_RELATIONS = frozenset({"helps", "treats", "prevents"})
+UNSAFE_RELATIONS = frozenset({"contraindicated", "caution", "side_effect"})
+BODY_RELATIONS = ("property", "contains")
+# What a conclusion may name: a use names a condition; a precaution also a state of the body
+# ("timpul sarcinii" is a term, not a catalog condition).
+TARGET_KINDS: Mapping[str, frozenset[str]] = {
+    "helps": frozenset({"condition"}),
+    "unsafe": frozenset({"condition", "term"}),
+}
+# The thresholds of a rule (plan 5.2, from the probe of A.10.1).
+MIN_PRODUCTS = 5
+MIN_DOCUMENTS = 5
+MIN_LIFT = 3.0
+# Bumped when the meaning of a rule changes, so the published level 3 shows as outdated.
+RULES_VERSION = 1
+# The hidden-pairs evaluation: the top of the ranked predictions, the books left out (each alone
+# supports at least this many uses), the share of the uses with several books hidden at random.
+TOP_K = 200
+HOLDOUT_MIN_PAIRS = 20
+HOLDOUT_SHARE = 0.10
+HOLDOUT_SEED = 20261201
+
+
+@dataclass(frozen=True)
+class RuleEdge:
+    """An edge of the level-1 graph as the rules read it: from a product, without conflict."""
+
+    product: str
+    relation: str
+    target: str
+    documents: frozenset[str]
+    fact_id: int
+
+
+@dataclass(frozen=True)
+class Rule:
+    conclusion: str
+    body_relation: str
+    body: str
+    target: str
+    # The products with the body and the conclusion (the rule's instances), sorted.
+    products: tuple[str, ...]
+    # The products with the body.
+    body_products: int
+    documents: int
+    confidence: float
+    lift: float
+    # AMIE's PCA confidence: only the products with some conclusion of this kind count against.
+    pca_confidence: float
+    # The products with the body and without the conclusion: what the rule predicts.
+    predicted: tuple[str, ...]
+    # The level-1 facts of the instances (their body and conclusion edges).
+    facts: tuple[int, ...] = field(default=(), compare=False)
+
+    @property
+    def key(self) -> str:
+        return f"{self.conclusion}|{self.body_relation}|{self.body}|{self.target}"
+
+
+def conclusion_of(relation: str) -> str | None:
+    if relation in HELPS_RELATIONS:
+        return "helps"
+    if relation in UNSAFE_RELATIONS:
+        return "unsafe"
+    return None
+
+
+def _kind(key: str) -> str:
+    return key.split(":", 1)[0]
+
+
+# The edges a rule can use: from a product, a body to a term or a conclusion to its target kinds,
+# never an edge that sources contradict (both polarities on it).
+def rule_edges(rows: Iterable[Sequence[Any]]) -> list[RuleEdge]:
+    found: list[RuleEdge] = []
+    for src, relation, dst, documents, fact_id, support, against in rows:
+        if _kind(src) != "herb" or not support or against or fact_id is None or not documents:
+            continue
+        conclusion = conclusion_of(relation)
+        if relation in BODY_RELATIONS:
+            if _kind(dst) != "term":
+                continue
+        elif conclusion is None or _kind(dst) not in TARGET_KINDS[conclusion]:
+            continue
+        found.append(RuleEdge(src, relation, dst, frozenset(documents), int(fact_id)))
+    return found
+
+
+@dataclass
+class _Side:
+    """One side of the rules (bodies or conclusions): its columns and, per cell, the documents
+    and facts."""
+
+    columns: dict[tuple[str, str], int] = field(default_factory=dict)
+    cells: dict[tuple[int, int], tuple[set[str], set[int]]] = field(default_factory=dict)
+
+    def add(self, row: int, column: tuple[str, str], edge: RuleEdge) -> None:
+        index = self.columns.setdefault(column, len(self.columns))
+        documents, facts = self.cells.setdefault((row, index), (set(), set()))
+        documents |= edge.documents
+        facts.add(edge.fact_id)
+
+    def matrix(self, rows: int) -> sparse.csc_matrix:
+        from scipy import sparse
+
+        if not self.cells:
+            return sparse.csc_matrix((rows, 0), dtype=np.int32)
+        keys = list(self.cells)
+        return sparse.csc_matrix(
+            (
+                np.ones(len(keys), dtype=np.int32),
+                ([row for row, _ in keys], [column for _, column in keys]),
+            ),
+            shape=(rows, len(self.columns)),
+        )
+
+
+# Every rule over the thresholds, the strongest first (lift, then products, then the key).
+def mine_rules(edges: Sequence[RuleEdge]) -> list[Rule]:
+    products: dict[str, int] = {}
+    bodies, heads = _Side(), _Side()
+    for edge in edges:
+        row = products.setdefault(edge.product, len(products))
+        conclusion = conclusion_of(edge.relation)
+        if edge.relation in BODY_RELATIONS:
+            bodies.add(row, (edge.relation, edge.target), edge)
+        elif conclusion is not None:
+            heads.add(row, (conclusion, edge.target), edge)
+    if not bodies.columns or not heads.columns:
+        return []
+    names = list(products)
+    body_matrix = bodies.matrix(len(names))
+    head_matrix = heads.matrix(len(names))
+    # The base rate of a conclusion is counted over the products that have some body at all.
+    universe = np.asarray(body_matrix.sum(axis=1)).ravel() > 0
+    universe_size = int(universe.sum())
+    head_base = np.asarray(head_matrix[universe].sum(axis=0)).ravel() / max(universe_size, 1)
+    body_size = np.asarray(body_matrix.sum(axis=0)).ravel()
+    head_columns = list(heads.columns)
+    kind_rows = {
+        kind: np.asarray(
+            head_matrix[
+                :, [index for (conclusion, _), index in heads.columns.items() if conclusion == kind]
+            ].sum(axis=1)
+        ).ravel()
+        > 0
+        for kind in TARGET_KINDS
+    }
+    pca_size = {
+        kind: np.asarray(body_matrix.T @ rows.astype(np.int32)).ravel()
+        for kind, rows in kind_rows.items()
+    }
+    support = (body_matrix.T @ head_matrix).tocoo()
+    body_columns = list(bodies.columns)
+    body_rows = {index: set(body_matrix[:, index].indices) for index in range(len(body_columns))}
+    head_rows = {index: set(head_matrix[:, index].indices) for index in range(len(head_columns))}
+    rules: list[Rule] = []
+    for body_index, head_index, count in zip(support.row, support.col, support.data, strict=True):
+        if count < MIN_PRODUCTS:
+            continue
+        confidence = count / body_size[body_index]
+        lift = confidence / head_base[head_index] if head_base[head_index] else 0.0
+        if lift < MIN_LIFT:
+            continue
+        common = body_rows[body_index] & head_rows[head_index]
+        documents: set[str] = set()
+        facts: set[int] = set()
+        for row in common:
+            for side, index in ((bodies, body_index), (heads, head_index)):
+                cell_documents, cell_facts = side.cells[(row, index)]
+                documents |= cell_documents
+                facts |= cell_facts
+        if len(documents) < MIN_DOCUMENTS:
+            continue
+        body_relation, body = body_columns[body_index]
+        conclusion, target = head_columns[head_index]
+        denominator = pca_size[conclusion][body_index]
+        rules.append(
+            Rule(
+                conclusion,
+                body_relation,
+                body,
+                target,
+                tuple(sorted(names[row] for row in common)),
+                int(body_size[body_index]),
+                len(documents),
+                round(float(confidence), 4),
+                round(float(lift), 3),
+                round(float(count / denominator), 4) if denominator else 0.0,
+                tuple(sorted(names[row] for row in body_rows[body_index] - common)),
+                tuple(sorted(facts)),
+            )
+        )
+    rules.sort(key=lambda rule: (-rule.lift, -len(rule.products), rule.key))
+    return rules
+
+
+# The (product, condition) uses the `helps` rules predict, each scored by the strongest rule that
+# predicts it, best first.
+def ranked_predictions(rules: Iterable[Rule]) -> list[tuple[str, str]]:
+    scores: dict[tuple[str, str], tuple[float, int]] = {}
+    for rule in rules:
+        if rule.conclusion != "helps":
+            continue
+        for product in rule.predicted:
+            pair = (product, rule.target)
+            score = (rule.lift, len(rule.products))
+            if score > scores.get(pair, (0.0, 0)):
+                scores[pair] = score
+    return sorted(scores, key=lambda pair: (-scores[pair][0], -scores[pair][1], pair))
+
+
+@dataclass(frozen=True)
+class Holdout:
+    """One hidden set: the uses hidden and the rate a random ranking would find at TOP_K."""
+
+    name: str
+    hidden: int
+    found: int
+    random: float
+
+
+def _evaluate(name: str, edges: Sequence[RuleEdge], hidden: set[tuple[str, str]]) -> Holdout:
+    rules = mine_rules(edges)
+    top = set(ranked_predictions(rules)[:TOP_K])
+    known = {(edge.product, edge.target) for edge in edges if edge.relation in HELPS_RELATIONS}
+    products = {edge.product for edge in edges if edge.relation in BODY_RELATIONS}
+    conditions = {target for _, target in known} | {target for _, target in hidden}
+    pool = len(products) * len(conditions) - len(known)
+    return Holdout(name, len(hidden), len(hidden & top), min(1.0, TOP_K / pool) if pool else 0.0)
+
+
+def _uses(edges: Iterable[RuleEdge]) -> dict[tuple[str, str], set[str]]:
+    uses: dict[tuple[str, str], set[str]] = {}
+    for edge in edges:
+        if edge.relation in HELPS_RELATIONS:
+            uses.setdefault((edge.product, edge.target), set()).update(edge.documents)
+    return uses
+
+
+# Recall@TOP_K of the `helps` predictions on hidden uses (plan 6.2): every book that alone supports
+# at least HOLDOUT_MIN_PAIRS uses is left out in turn (its documents leave every edge; an edge left
+# without documents leaves the graph) and its own uses are looked for in the rules mined from the
+# rest; then HOLDOUT_SHARE of the uses with several books are removed at random. The random rate
+# is what a random ranking of the unknown (product, condition) pairs would find.
+def holdout_recall(edges: Sequence[RuleEdge]) -> dict[str, Any]:
+    uses = _uses(edges)
+    alone: dict[str, set[tuple[str, str]]] = {}
+    for pair, documents in uses.items():
+        if len(documents) == 1:
+            alone.setdefault(next(iter(documents)), set()).add(pair)
+    results: list[Holdout] = []
+    for document in sorted(alone):
+        hidden = alone[document]
+        if len(hidden) < HOLDOUT_MIN_PAIRS:
+            continue
+        rest = [
+            RuleEdge(edge.product, edge.relation, edge.target, edge.documents - {document}, 0)
+            for edge in edges
+            if edge.documents - {document}
+        ]
+        results.append(_evaluate(document, rest, hidden))
+    shared = sorted(pair for pair, documents in uses.items() if len(documents) > 1)
+    chosen = set(random.Random(HOLDOUT_SEED).sample(shared, int(len(shared) * HOLDOUT_SHARE)))
+    shared_result = (
+        _evaluate(
+            "shared",
+            [
+                edge
+                for edge in edges
+                if not (edge.relation in HELPS_RELATIONS and (edge.product, edge.target) in chosen)
+            ],
+            chosen,
+        )
+        if chosen
+        else None
+    )
+    hidden_total = sum(result.hidden for result in results)
+    found_total = sum(result.found for result in results)
+    summary: dict[str, Any] = {
+        "top_k": TOP_K,
+        "books": len(results),
+        "books_hidden": hidden_total,
+        "books_found": found_total,
+        "books_recall": round(found_total / hidden_total, 4) if hidden_total else None,
+        # The books weighted by their hidden uses, like the recall.
+        "books_random": (
+            round(sum(result.random * result.hidden for result in results) / hidden_total, 4)
+            if hidden_total
+            else None
+        ),
+        "per_book": [
+            {
+                "document": result.name,
+                "hidden": result.hidden,
+                "found": result.found,
+                "random": round(result.random, 4),
+            }
+            for result in results
+        ],
+    }
+    if shared_result is not None:
+        summary |= {
+            "shared_hidden": shared_result.hidden,
+            "shared_found": shared_result.found,
+            "shared_recall": round(shared_result.found / shared_result.hidden, 4),
+            "shared_random": round(shared_result.random, 4),
+        }
+    return summary

@@ -388,6 +388,7 @@ export const TEXT_PARAMETERS = {
   "interface.knowledge_kind_theme": [],
   "interface.knowledge_kind_pattern": [],
   "interface.knowledge_kind_gap": [],
+  "interface.knowledge_kind_rule": [],
   "interface.knowledge_kind_connection": [],
   "interface.knowledge_kind_hypothesis": [],
   "interface.knowledge_kind_research_gap": [],
@@ -749,6 +750,7 @@ export const TEXT_PARAMETERS = {
   "interface.learning_phase_grouping": [],
   "interface.learning_phase_naming": [],
   "interface.learning_phase_patterns": [],
+  "interface.learning_phase_rules": [],
   "interface.learning_units_themes": [
     "done",
     "total"

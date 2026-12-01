@@ -313,6 +313,7 @@ knowledge_kind_dossier = "dosar"
 knowledge_kind_theme = "temă"
 knowledge_kind_pattern = "tipar"
 knowledge_kind_gap = "gol"
+knowledge_kind_rule = "regulă"
 knowledge_kind_connection = "legătură"
 knowledge_kind_hypothesis = "ipoteză"
 knowledge_kind_research_gap = "gol de cercetare"
@@ -587,6 +588,7 @@ learning_units_products = "{done} / {total} produse"
 learning_phase_grouping = "gruparea dosarelor în teme"
 learning_phase_naming = "numirea temelor"
 learning_phase_patterns = "tipare și goluri"
+learning_phase_rules = "regulile din graful L1"
 # Parameters: done, total
 learning_units_themes = "{done} / {total} teme"
 # Parameters: done, total
@@ -716,6 +718,18 @@ knowledge_theme_contradiction = "Tema „{name}” are {conflicts} conflicte în
 knowledge_theme_gap_no_dedicated_chapter = "În tema „{name}”, {count} din {members} afecțiuni nu au niciun capitol dedicat: {names}."
 # Parameters: count, names
 knowledge_theme_gap_unassigned = "{count} afecțiuni nu se potrivesc în nicio temă: {names}."
+# Parameters: body, body_products, documents, lift, products, target
+knowledge_rule_helps_property = "Produsele cu proprietatea „{body}” ajută la {target}: {products} din {body_products} produse, {documents} documente, lift {lift}."
+# Parameters: body, body_products, documents, lift, products, target
+knowledge_rule_helps_contains = "Produsele care conțin „{body}” ajută la {target}: {products} din {body_products} produse, {documents} documente, lift {lift}."
+# Parameters: body, body_products, documents, lift, products, target
+knowledge_rule_unsafe_property = "Produsele cu proprietatea „{body}” cer prudență sau sunt contraindicate la {target}: {products} din {body_products} produse, {documents} documente, lift {lift}."
+# Parameters: body, body_products, documents, lift, products, target
+knowledge_rule_unsafe_contains = "Produsele care conțin „{body}” cer prudență sau sunt contraindicate la {target}: {products} din {body_products} produse, {documents} documente, lift {lift}."
+# Parameters: body, count, name, names
+knowledge_theme_rules_property = "Produsele cu proprietatea „{body}” ajută la {count} afecțiuni din tema „{name}”: {names}."
+# Parameters: body, count, name, names
+knowledge_theme_rules_contains = "Produsele care conțin „{body}” ajută la {count} afecțiuni din tema „{name}”: {names}."
 search_not_allowed = "Acest mesaj nu pornește o căutare de fragmente."
 condition_singular = "afecțiune"
 condition_plural = "afecțiuni"
