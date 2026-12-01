@@ -198,7 +198,19 @@ aliases for the Windows lock.
   sentences). A product's dossier uses no model (`ai/knowledge_dossier_product.py`). The facts that name no catalog entity form the free dossiers (`ai/knowledge_dossier_free.py`): grouped by their embeddings with HDBSCAN (scikit-learn, imported lazily, dev lock only, never the web image), listed from the data, titled and summarized by the model; the grouping constants are part of the level's prompt hash. A dossier's body is JSON (`ai/knowledge_dossier_body.py`); the chat and the embedding read its `render_text()`. A summary sentence is kept only with a valid fact
   citation or a located quote, and the product safety messages (model knowledge) never enter the
   dossier model's input: they are attached verbatim, labelled. Bump `knowledge_l2.OUTPUT_VERSION`
-  when the dossier output changes meaning. The web app reads
+  when the dossier output changes meaning. Level 3 (`--level 3`, `scripts/knowledge_level_three.py`;
+  logic in `ai/knowledge_themes.py`, `ai/knowledge_theme_patterns.py`, `ai/knowledge_l3.py`) groups
+  only the published condition dossiers into themes (products and free dossiers did not group; a
+  theme lists its conditions' most recommended products), with the free dossiers' HDBSCAN on each
+  condition's name embedded again on `vllm-embed` (the stored dossier vectors mix summaries with
+  the start of a template; they stay for the routing at answer time); a theme over a tenth of the
+  conditions is a catch-all and is dissolved, and a grouping that misses its gates stops the run
+  (`KNOWLEDGE_THEME_GATES_FAILED`). The model only names a theme and writes its summary, with level
+  2's citation checks (`knowledge_l2.parse_answer`, the members standing for the facts); the
+  patterns and gaps are counted and worded from text templates, with no model. A theme's body is a
+  `dossier/1` JSON of kind `theme`, its vector the centroid of its members' grouping vectors, its
+  ancestors its dossiers and their facts. The grouping and pattern constants are part of the
+  level's prompt hash; bump `knowledge_l3.OUTPUT_VERSION` when the output changes meaning. The web app reads
   `knowledge_runs` for the admin's learning control (`/api/learning`, `ai/learning_control.py`,
   rules in `core/learning.py`) and, for every chat, only the active runs' items and sources
   (`ai/knowledge_view.py`, `/api/knowledge/…`; a request is recognized locally, never by the model;

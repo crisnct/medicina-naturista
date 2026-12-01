@@ -577,19 +577,30 @@ learning_preparing_facts = "citirea faptelor L1"
 learning_preparing_conditions = "dosarele afecțiunilor"
 learning_preparing_products = "dosarele produselor"
 learning_preparing_grouping = "gruparea faptelor libere"
+learning_preparing_dossiers = "citirea dosarelor L2"
+learning_preparing_names = "vectorii numelor afecțiunilor"
+learning_preparing_themes = "gruparea în teme și verificarea stabilității"
+learning_preparing_fragments = "fragmentele reprezentative ale temelor"
 # Parameters: done, total
 learning_units_conditions = "{done} / {total} afecțiuni"
 learning_units_products = "{done} / {total} produse"
+learning_phase_grouping = "gruparea dosarelor în teme"
+learning_phase_naming = "numirea temelor"
+learning_phase_patterns = "tipare și goluri"
+# Parameters: done, total
+learning_units_themes = "{done} / {total} teme"
+# Parameters: done, total
+learning_units_groupings = "{done} / {total} grupări"
 learning_index_changes_title = "Schimbări în index față de L1 publicat"
 # Parameters: language, new, removed
 learning_index_changes = "{language}: {new} fragmente noi, {removed} dispărute"
 # Parameters: count, language, percent
 learning_removal_warning = "Au dispărut {count} fragmente ({percent}%) din indexul {language}. L1 nu retrage sursele lor fără confirmarea ta: dacă reindexarea e completă și intenționată, pornește L1 și confirmă retragerea."
 # Parameters: speed, requests
-learning_generation = "Viteza AI: {speed} tok/s"
+learning_generation = "{speed} tok/s"
 learning_active_requests = "{requests} cereri active"
 # Parameters: requests
-learning_generation_measuring = "Viteza AI: se măsoară…"
+learning_generation_measuring = "se măsoară tok/s…"
 learning_eta_estimating = "se estimează…"
 learning_eta_note = "ETA fără pauze; în timpul extragerii nu include calculul final al vectorilor."
 learning_eta_less_than_minute = "< 1 min"
@@ -686,6 +697,25 @@ knowledge_dossier_free_caution = "Precauții"
 knowledge_dossier_free_interacts = "Interacțiuni"
 # Parameters: documents, facts, fragments
 knowledge_dossier_free_counts = "Fapte L1: {facts} · documente: {documents} · fragmente: {fragments}"
+# Parameters: name
+knowledge_theme_title = "Tema de afecțiuni „{name}”"
+# Parameters: count
+knowledge_theme_members = "Membri ({count}), cei mai apropiați de centrul temei întâi"
+knowledge_theme_linked = "Produsele recomandate la cele mai multe afecțiuni ale temei"
+# Parameters: count, name
+knowledge_theme_linked_item = "{name} (la {count} afecțiuni)"
+# Parameters: words
+knowledge_theme_keywords = "Cuvinte-cheie: {words}"
+# Parameters: cohesion, fragments, members
+knowledge_theme_counts = "Afecțiuni: {members} · fragmente reprezentative: {fragments} · coeziune: {cohesion}"
+# Parameters: first, names, second, shared
+knowledge_theme_overlap = "Temele „{first}” și „{second}” au {shared} produse recomandate comune: {names}."
+# Parameters: conflicts, factor, name
+knowledge_theme_contradiction = "Tema „{name}” are {conflicts} conflicte între surse, de {factor} ori media temelor."
+# Parameters: count, members, name, names
+knowledge_theme_gap_no_dedicated_chapter = "În tema „{name}”, {count} din {members} afecțiuni nu au niciun capitol dedicat: {names}."
+# Parameters: count, names
+knowledge_theme_gap_unassigned = "{count} afecțiuni nu se potrivesc în nicio temă: {names}."
 search_not_allowed = "Acest mesaj nu pornește o căutare de fragmente."
 condition_singular = "afecțiune"
 condition_plural = "afecțiuni"

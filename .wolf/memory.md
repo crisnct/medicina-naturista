@@ -4829,3 +4829,36 @@ description: chronological action log per session, consolidated weekly
 | 11:12 | Edited src/scripts/knowledge_level_two.py | inline fix | ~28 |
 | 11:12 | Edited src/scripts/knowledge_level_two.py | 7→10 lines | ~128 |
 | 11:12 | Edited src/scripts/knowledge_level_two.py | 3→4 lines | ~49 |
+
+## Session: 2026-12-01 11:21
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:22 | Created aiWork/knowledge-l3-pilot/pilot.py | — | ~3144 |
+| 11:25 | Created src/backend/ai/knowledge_themes.py | — | ~3940 |
+| 11:26 | Created src/backend/ai/knowledge_theme_patterns.py | — | ~3260 |
+| 11:26 | Edited src/backend/ai/knowledge_dossier_free.py | 2→3 lines | ~26 |
+| 11:26 | Edited src/backend/ai/knowledge_dossier_free.py | inline fix | ~13 |
+| 11:26 | Edited src/backend/ai/knowledge_dossier_free.py | 2→4 lines | ~107 |
+| 11:27 | Created src/backend/ai/prompts/knowledge_l3_system.md | — | ~545 |
+| 11:27 | Created src/backend/ai/prompts/knowledge_l3_system_en.md | — | ~528 |
+| 11:28 | Created src/backend/ai/knowledge_l3.py | — | ~3052 |
+| 11:28 | Created aiWork/knowledge-l3-pilot/pilot_alt.py | — | ~1462 |
+| 11:31 | Created aiWork/knowledge-l3-pilot/pilot_links.py | — | ~2018 |
+| 11:33 | Created aiWork/knowledge-l3-pilot/pilot_reembed.py | — | ~2161 |
+| 11:34 | Session end: 91 writes across 22 files (knowledge_dossier_body.py, operation_context.py, report_batches.py, providers.py, client.py) | 10 reads | ~32000 tok |
+| 11:35 | Created src/scripts/knowledge_level_three.py | — | ~7602 |
+| 11:41 | Created aiWork/knowledge-l3-pilot/pilot_final.py | — | ~1709 |
+| 11:44 | Edited AGENTS.md | expanded (+11 lines) | ~334 |
+| 12:02 | Created aiWork/knowledge-l3-pilot/vector_variants.py | — | ~3106 |
+| 12:30 | Created src/backend/ai/knowledge_l3.py | — | ~2986 |
+| 12:31 | Created src/backend/ai/knowledge_theme_patterns.py | — | ~2086 |
+| 12:37 | Edited src/frontend/vite.config.ts | modified localTextCatalog() | ~202 |
+| 12:49 | Edited src/backend/ai/knowledge_l3.py | inline fix | ~19 |
+<!-- session:YWMyOGIwMjYtOTgzZS00ZmUzLTg2NzAtMTcxYmViYmNjZmRk -->
+| 2026-12-01T10:57:22.193Z | E10: level 3 condition themes (grouping by name vectors, catch-all dissolved, gates), naming with level-2 checks, patterns and gaps from templates; popup and chat wiring; plan 5.3 results and D20 | src/scripts/knowledge_level_three.py,src/backend/ai/knowledge_themes.py,src/backend/ai/knowledge_theme_patterns.py,src/backend/ai/knowledge_l3.py,src/backend/ai/knowledge_repository.py | ruff, mypy, 453 unit tests, frontend tests pass; sample run 36 clean |
+
+## Session: 2026-12-01 16:45
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|

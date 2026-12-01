@@ -58,7 +58,7 @@ body {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 10px 16px;
-    padding: 18px 30px 0;
+    padding: 14px 24px 0;
 }
 
 .hero-kicker {
@@ -74,23 +74,26 @@ body {
 
 .hero-kicker svg {
     flex-shrink: 0;
+    width: 32px;
+    height: 32px;
 }
 
 .hero-main {
     display: grid;
-    grid-template-columns: minmax(0,1fr) 175px;
-    gap: 24px;
+    grid-template-columns: minmax(0,1fr) 140px;
+    gap: 20px;
     align-items: last baseline;
-    padding: 22px 30px 23px;
+    padding: 16px 24px 16px;
 }
 
 .hero-title-block h1 {
     font-family: Georgia,"Times New Roman",serif;
     font-weight: 500;
-    font-size: 54px;
-    line-height: 1.13;
-    letter-spacing: -1.3px;
-    margin: 0 0 46px;
+    font-size: 36px;
+    line-height: 1.1;
+    letter-spacing: -0.8px;
+    margin: auto 0;
+    padding-bottom: 16px;
     color: #173a28;
 }
 
@@ -101,9 +104,9 @@ body {
 .hero-title-block p {
     font-family: "Segoe UI",Arial,sans-serif;
     color: #3f5247;
-    font-size: 13px;
+    font-size: 12.5px;
     font-style: italic;
-    line-height: 1.65;
+    line-height: 1.55;
     margin: 0;
     max-width: 420px;
 }
@@ -119,24 +122,24 @@ body {
 
 .hero-portrait {
     position: relative;
-    width: 151px;
-    height: 137px;
+    width: 112px;
+    height: 100px;
 }
 
 .hero-portrait::before {
     content:  "";
     position: absolute;
-    inset: 11px 4px 0;
-    border-radius: 83px 83px 40px 40px;
+    inset: 8px 3px 0;
+    border-radius: 62px 62px 30px 30px;
     background: #b5d3a8;
 }
 
 .hero-doctor {
     position: absolute;
-    left: 4px;
+    left: 3px;
     bottom: 0;
-    width: 144px;
-    height: 144px;
+    width: 106px;
+    height: 106px;
     object-fit: contain;
     mask-image: linear-gradient(#000 82%,transparent);
 }
@@ -144,9 +147,9 @@ body {
 .herbs-strip {
     position: absolute;
     bottom: -4px;
-    left: -8px;
-    width: 168px;
-    height: 35px;
+    left: -6px;
+    width: 124px;
+    height: 26px;
     overflow: hidden;
     pointer-events: none;
     opacity: 0.85;
@@ -155,16 +158,16 @@ body {
 .herbs-strip img {
     position: absolute;
     bottom: 0;
-    left: -24px;
-    width: 217px;
+    left: -18px;
+    width: 160px;
     height: auto;
     mask-image: linear-gradient(to top,#000 70%,transparent);
 }
 
 .hero-person figcaption {
-    margin: 4px 0 0;
+    margin: 2px 0 0;
     text-align: center;
-    line-height: 1.5;
+    line-height: 1.4;
     font-size: 11px;
     white-space: nowrap;
 }
@@ -172,20 +175,25 @@ body {
 .hero-person strong {
     display: block;
     color: #234a33;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 650;
 }
 
 .hero-person figcaption span {
     display: block;
     color: #4a5d50;
-    font-size: 13px;
+    font-size: 12px;
     font-style: italic;
     font-weight: 400;
     letter-spacing: 0.25px;
 }
 
-.hero-title-block { min-width: 0; }
+.hero-title-block {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    min-width: 0;
+}
 .hero-medical-note { color: #4c5a50; font-size: inherit; }
 
 #conversation-card {
@@ -1280,6 +1288,7 @@ button.cat-toggle.cat-toggle-open svg {
 .knowledge-badge-conflict { background: #fbd5d5; color: #7a1d1d; }
 .knowledge-body { margin: 0 0 .35rem; line-height: 1.5; }
 .knowledge-item-dossier .knowledge-body { white-space: pre-line; }
+.knowledge-item-dossier .knowledge-body::first-line { font-weight: 700; }
 .knowledge-details { display: flex; flex-wrap: wrap; gap: .15rem 1rem; margin: 0 0 .35rem; font-size: .85rem; color: #405436; }
 .knowledge-details > div { display: flex; gap: .3rem; }
 .knowledge-details dt { font-weight: 600; }
@@ -1595,11 +1604,11 @@ p.source-important {
 
 @media (max-width: 580px) {
     #app-shell { gap: 14px; }
-    .hero-header { padding: 18px 22px 0; }
+    .hero-header { padding: 14px 18px 0; }
     .hero-kicker { font-size: 10px; }
     .language-selector { margin-right: -8px; }
-    .hero-main { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 8px 22px 22px; }
-    .hero-title-block h1 { margin: 0 0 12px; font-size: 42px; letter-spacing: -0.9px; }
+    .hero-main { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 6px 18px 16px; }
+    .hero-title-block h1 { margin: 0 0 10px; font-size: 34px; letter-spacing: -0.7px; }
     .hero-title-block p { font-size: 12px; }
     .hero-person { flex-direction: row; justify-self: start; gap: 10px; }
     .hero-portrait { width: 68px; height: 64px; }
@@ -1768,8 +1777,9 @@ p.source-important {
     z-index: 20;
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
+    align-items: stretch;
     gap: 6px;
+    width: min(220px, calc(100vw - 24px));
 }
 .local-models-dock,
 .local-models-pill,
@@ -1814,7 +1824,6 @@ p.source-important {
     display: flex;
     flex-direction: column;
     gap: 5px;
-    min-width: 170px;
     padding: 5px;
     border: 1px solid var(--nature-border);
     border-radius: 10px;
@@ -1831,7 +1840,6 @@ p.source-important {
 .host-memory-bar { display: block; height: 4px; border-radius: 999px; background: var(--nature-soft); overflow: hidden; }
 .host-memory-bar > span { display: block; height: 100%; background: var(--nature-primary); }
 .local-models-dock {
-    width: min(220px, calc(100vw - 24px));
     max-height: min(45vh, 320px);
     overflow-y: auto;
     padding: 6px 9px;
@@ -1840,6 +1848,7 @@ p.source-important {
     line-height: 1.3;
 }
 .local-models-pill {
+    align-self: flex-end;
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -1855,8 +1864,8 @@ p.source-important {
     .local-dock-stack {
         right: auto;
         left: calc(50% + 332px);
-        align-items: flex-start;
     }
+    .local-models-pill { align-self: flex-start; }
 }
 .local-models-count {
     min-width: 16px;
@@ -1985,7 +1994,6 @@ p.source-important {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    max-width: min(220px, calc(100vw - 24px));
     padding: 4px 9px;
     border-radius: 10px;
     font-size: 12px;
@@ -2116,14 +2124,15 @@ p.source-important {
 .learning-status-not_implemented { font-weight: 400; color: var(--nature-muted); }
 .learning-outdated { display: block; font-size: 12px; color: var(--nature-warning); }
 .learning-languages { margin: 4px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--nature-muted); }
+/* The progress column is half as wide again as its content needs, growing into the status column. */
+.learning-progress-column { width: 150px; }
 .learning-progress {
     display: block;
     width: 100%;
-    max-width: 140px;
-    height: 4px;
+    height: 8px;
     margin: 4px 0;
     overflow: hidden;
-    border-radius: 2px;
+    border-radius: 4px;
     background: var(--nature-border);
 }
 .learning-progress > span { display: block; height: 100%; background: var(--nature-primary); }
@@ -2144,6 +2153,7 @@ p.source-important {
     .learning-table { font-size: 12px; }
     .learning-table th, .learning-table td { padding: 6px 3px; }
     .learning-table .learning-model { display: none; }
+    .learning-progress-column { width: auto; }
     .learning-command { padding: 4px 8px; }
 }
 .learning-command {

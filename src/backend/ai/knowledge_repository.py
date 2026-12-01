@@ -25,10 +25,13 @@ from backend.ai.knowledge_consolidation import (
     carried_attributes,
 )
 from backend.ai.knowledge_l1 import CatalogEntry
+from backend.ai.knowledge_themes import LINKED, ThemeDossier, read_dossier
 from backend.core.learning import IndexChanges, KnowledgeRun
 
 # Advisory lock of the knowledge builds; distinct from INDEX_LOCK and the migration lock.
 KNOWLEDGE_LOCK = 7261040247
+# The text search configuration of each language (the stems of the theme keywords).
+TEXT_SEARCH_CONFIGS = {"ro": "romanian", "en": "english"}
 # Statuses a stopped or crashed full run can be resumed from.
 RESUMABLE_STATUSES = ("running", "paused", "stopping", "failed")
 # The columns run_from_row reads, in its order.
@@ -789,81 +792,228 @@ class KnowledgeRepository:
         units_done: int,
         counters: dict[str, Any],
     ) -> int:
-        connection = self._connection
-        with connection.transaction(), connection.cursor() as cursor:
-            row = cursor.execute(
-                """
-                INSERT INTO knowledge_items (run_id, kind, subject_key, body, attributes,
-                                             input_sha256, source_count, ancestor_count)
-                VALUES (%s, %s, %s, %s, %s, %s, 0, 0) RETURNING item_id
-                """,
-                (
-                    run_id,
-                    item.kind,
-                    item.subject_key,
-                    item.body,
-                    Jsonb(item.attributes),
-                    item.input_sha256,
-                ),
-            ).fetchone()
-            assert row is not None
-            item_id = int(row[0])
-            facts = list(dict.fromkeys(fact_ids))
-            cursor.execute(
-                """
-                INSERT INTO knowledge_item_sources (item_id, language, text_sha256,
-                    source_relative_path, line_start, line_end)
-                SELECT DISTINCT %s, language, text_sha256, source_relative_path, line_start, line_end
-                FROM knowledge_item_sources WHERE item_id = ANY(%s)
-                ON CONFLICT DO NOTHING
-                """,
-                (item_id, facts),
-            )
-            cursor.executemany(
-                """
-                INSERT INTO knowledge_item_sources (item_id, language, text_sha256,
-                    source_relative_path, line_start, line_end)
-                VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING
-                """,
-                [
-                    (
-                        item_id,
-                        language,
-                        fragment.text_sha256,
-                        location.source_relative_path,
-                        location.line_start,
-                        location.line_end,
-                    )
-                    for fragment in fragments
-                    for location in fragment.locations
-                ],
-            )
-            cursor.executemany(
-                "INSERT INTO knowledge_links (child_item_id, parent_item_id) VALUES (%s, %s)",
-                [(item_id, fact_id) for fact_id in facts],
-            )
-            cursor.executemany(
-                "INSERT INTO knowledge_links (child_item_id, parent_text_sha256) VALUES (%s, %s)",
-                [(item_id, sha) for sha in dict.fromkeys(f.text_sha256 for f in fragments)],
-            )
-            cursor.executemany(
-                """
-                INSERT INTO knowledge_item_ancestors (item_id, ancestor_item_id, ancestor_level)
-                VALUES (%s, %s, 1)
-                """,
-                [(item_id, fact_id) for fact_id in facts],
-            )
-            cursor.execute(
-                """
-                UPDATE knowledge_items SET
-                    source_count = (SELECT count(*) FROM knowledge_item_sources WHERE item_id = %s),
-                    ancestor_count = %s
-                WHERE item_id = %s
-                """,
-                (item_id, len(facts), item_id),
+        return self.write_item(run_id, language, item, fact_ids, 1, fragments, units_done, counters)
+
+    # One item of level 2 or above in one transaction, with the run's progress.
+    def write_item(
+        self,
+        run_id: int,
+        language: str,
+        item: NewItem,
+        parent_ids: Sequence[int],
+        parent_level: int,
+        fragments: Sequence[Fragment],
+        units_done: int,
+        counters: dict[str, Any],
+        embedding: np.ndarray | None = None,
+    ) -> int:
+        with self._connection.transaction(), self._connection.cursor() as cursor:
+            item_id = self._insert_item(
+                cursor, run_id, language, item, parent_ids, parent_level, fragments, embedding
             )
             self.progress(run_id, units_done, counters)
         return item_id
+
+    # The item; its sources, the union of its parents' sources and of the fragments it used
+    # directly (every occurrence); its parents, each item and each fragment; its ancestors, the
+    # parents (at `parent_level`) and their own ancestors; the counts.
+    def _insert_item(
+        self,
+        cursor: psycopg.Cursor[Any],
+        run_id: int,
+        language: str,
+        item: NewItem,
+        parent_ids: Sequence[int],
+        parent_level: int,
+        fragments: Sequence[Fragment],
+        embedding: np.ndarray | None = None,
+    ) -> int:
+        row = cursor.execute(
+            """
+            INSERT INTO knowledge_items (run_id, kind, subject_key, body, attributes,
+                                         input_sha256, source_count, ancestor_count, embedding)
+            VALUES (%s, %s, %s, %s, %s, %s, 0, 0, %s) RETURNING item_id
+            """,
+            (
+                run_id,
+                item.kind,
+                item.subject_key,
+                item.body,
+                Jsonb(item.attributes),
+                item.input_sha256,
+                embedding,
+            ),
+        ).fetchone()
+        assert row is not None
+        item_id = int(row[0])
+        parents = list(dict.fromkeys(parent_ids))
+        cursor.execute(
+            """
+            INSERT INTO knowledge_item_sources (item_id, language, text_sha256,
+                source_relative_path, line_start, line_end)
+            SELECT DISTINCT %s, language, text_sha256, source_relative_path, line_start, line_end
+            FROM knowledge_item_sources WHERE item_id = ANY(%s)
+            ON CONFLICT DO NOTHING
+            """,
+            (item_id, parents),
+        )
+        cursor.executemany(
+            """
+            INSERT INTO knowledge_item_sources (item_id, language, text_sha256,
+                source_relative_path, line_start, line_end)
+            VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING
+            """,
+            [
+                (
+                    item_id,
+                    language,
+                    fragment.text_sha256,
+                    location.source_relative_path,
+                    location.line_start,
+                    location.line_end,
+                )
+                for fragment in fragments
+                for location in fragment.locations
+            ],
+        )
+        cursor.executemany(
+            "INSERT INTO knowledge_links (child_item_id, parent_item_id) VALUES (%s, %s)",
+            [(item_id, parent_id) for parent_id in parents],
+        )
+        cursor.executemany(
+            "INSERT INTO knowledge_links (child_item_id, parent_text_sha256) VALUES (%s, %s)",
+            [(item_id, sha) for sha in dict.fromkeys(f.text_sha256 for f in fragments)],
+        )
+        cursor.execute(
+            """
+            INSERT INTO knowledge_item_ancestors (item_id, ancestor_item_id, ancestor_level)
+            SELECT %s, parent, %s FROM unnest(%s::bigint[]) AS parent
+            UNION
+            SELECT %s, ancestor_item_id, ancestor_level FROM knowledge_item_ancestors
+            WHERE item_id = ANY(%s)
+            ON CONFLICT DO NOTHING
+            """,
+            (item_id, parent_level, parents, item_id, parents),
+        )
+        cursor.execute(
+            """
+            UPDATE knowledge_items SET
+                source_count = (SELECT count(*) FROM knowledge_item_sources WHERE item_id = %s),
+                ancestor_count = (SELECT count(*) FROM knowledge_item_ancestors WHERE item_id = %s)
+            WHERE item_id = %s
+            """,
+            (item_id, item_id, item_id),
+        )
+        return item_id
+
+    # The published condition and product dossiers of a level 2 run, as the themes read them: the
+    # links their body lists (a condition's products, a product's conditions), their conflicts and
+    # terms, the distinct documents of their sources and whether one of their fragments is a
+    # chapter dedicated to a condition (R1).
+    def theme_dossiers(self, run_id: int) -> list[ThemeDossier]:
+        rows = self._connection.execute(
+            """
+            SELECT i.item_id, i.subject_key, i.attributes->>'subject_type',
+                   COALESCE(i.attributes->>'title', i.subject_key), i.body, i.input_sha256,
+                   (SELECT count(DISTINCT s.source_relative_path)
+                    FROM knowledge_item_sources s WHERE s.item_id = i.item_id),
+                   EXISTS (SELECT 1 FROM knowledge_item_sources s
+                           JOIN chunks c ON c.language = s.language AND c.text_sha256 = s.text_sha256
+                           WHERE s.item_id = i.item_id AND c.business_category = 'R1')
+            FROM knowledge_items i
+            WHERE i.run_id = %s AND i.kind = 'dossier' AND i.subject_key IS NOT NULL
+              AND i.attributes->>'subject_type' = ANY(%s)
+            ORDER BY i.item_id
+            """,
+            (run_id, list(LINKED)),
+        ).fetchall()
+        found: list[ThemeDossier] = []
+        for item_id, key, grouping, title, body, input_sha, documents, dedicated in rows:
+            if grouping not in LINKED:
+                continue
+            links, conflicts, terms = read_dossier(grouping, body)
+            found.append(
+                ThemeDossier(
+                    int(item_id),
+                    str(key),
+                    str(grouping),
+                    str(title),
+                    str(body),
+                    str(input_sha),
+                    links,
+                    conflicts,
+                    terms,
+                    int(documents),
+                    bool(dedicated),
+                )
+            )
+        return found
+
+    # The themes of a level 3 run: grouping, theme id, name and member keys.
+    def run_themes(self, run_id: int) -> list[tuple[str, str, str, frozenset[str]]]:
+        rows = self._connection.execute(
+            """
+            SELECT attributes->>'grouping', attributes->>'theme_id', attributes->>'title',
+                   attributes->'keys'
+            FROM knowledge_items WHERE run_id = %s AND kind = 'theme'
+            ORDER BY item_id
+            """,
+            (run_id,),
+        ).fetchall()
+        return [
+            (str(grouping), str(theme_id), str(title), frozenset(str(key) for key in keys or ()))
+            for grouping, theme_id, title, keys in rows
+        ]
+
+    # The words' stems in the language's text search configuration (snowball); a stop word has none.
+    def stems(self, words: Sequence[str], language: str) -> dict[str, str]:
+        rows = self._connection.execute(
+            """
+            SELECT word, (SELECT lexeme FROM unnest(to_tsvector(%s::regconfig, word)) LIMIT 1)
+            FROM unnest(%s::text[]) AS word
+            """,
+            (TEXT_SEARCH_CONFIGS[language], list(words)),
+        ).fetchall()
+        return {str(word): str(stem) for word, stem in rows if stem}
+
+    # The fragments of the given items' sources closest to a vector, with their document, at most
+    # `limit` (a fragment occurring in several documents once per document).
+    def closest_fragments(
+        self, item_ids: Sequence[int], language: str, vector: np.ndarray, limit: int
+    ) -> list[tuple[str, str]]:
+        rows = self._connection.execute(
+            """
+            WITH sources AS (
+                SELECT DISTINCT text_sha256 FROM knowledge_item_sources
+                WHERE item_id = ANY(%s) AND language = %s
+            )
+            SELECT c.text_sha256, c.source_relative_path
+            FROM chunks c JOIN sources s USING (text_sha256)
+            WHERE c.language = %s AND c.embedding IS NOT NULL
+            ORDER BY c.embedding <=> %s, c.text_sha256, c.source_relative_path
+            LIMIT %s
+            """,
+            (list(item_ids), language, language, vector, limit),
+        ).fetchall()
+        return [(str(sha), str(path)) for sha, path in rows]
+
+    # The patterns and gaps of a level 3 run, replacing any written before, in one transaction.
+    def write_findings(
+        self,
+        run_id: int,
+        language: str,
+        findings: Sequence[tuple[NewItem, Sequence[int]]],
+        units_done: int,
+        counters: dict[str, Any],
+    ) -> None:
+        with self._connection.transaction(), self._connection.cursor() as cursor:
+            cursor.execute(
+                "DELETE FROM knowledge_items WHERE run_id = %s AND kind IN ('pattern', 'gap')",
+                (run_id,),
+            )
+            for item, parents in findings:
+                self._insert_item(cursor, run_id, language, item, parents, 2, ())
+            self.progress(run_id, units_done, counters)
 
     def item_counts(self, run_id: int) -> dict[str, int]:
         rows = self._connection.execute(

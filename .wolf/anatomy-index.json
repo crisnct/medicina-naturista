@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T09:12:26.250Z",
-    "fileCount": 673,
+    "lastScanned": "2026-12-01T10:49:02.943Z",
+    "fileCount": 685,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "b8bf73e445efbe96944a458062126f8fd2d1fe4dd4b7e347dd9a889f24460c18",
-    "storeUpdatedAt": "2026-12-01T09:12:26.263Z",
-    "rootHash": "b5b64dff5bdf5885"
+    "renderedHash": "a156648830a3736a11445c8d49919863bb07e93f7cd976ff53f7f3d835907b66",
+    "storeUpdatedAt": "2026-12-01T10:49:02.997Z",
+    "rootHash": "6f0e22c3191201f1"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -590,12 +590,21 @@
     },
     "src/frontend/vite.config.ts": {
       "description": "/ <reference types=\"vitest/config\" />",
-      "tokens": 1158,
-      "hash": "dbad6834cb9f1393",
-      "size": 4053,
-      "mtimeMs": 1792552012501.587,
-      "updatedAt": "2026-10-21T03:06:53.280Z",
-      "source": "hook"
+      "tokens": 1210,
+      "hash": "6e79d24180de0d3b",
+      "size": 4233,
+      "mtimeMs": 1796121443879.8564,
+      "updatedAt": "2026-12-01T10:37:25.130Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "localTextCatalog",
+          "kind": "fn",
+          "startLine": 8,
+          "endLine": 95,
+          "tokens": 1095
+        }
+      ]
     },
     "src/frontend/setupTests.ts": {
       "description": "Declares __APP_TEST_TEXTS__",
@@ -8285,11 +8294,11 @@
     },
     "AGENTS.md": {
       "description": "AGENTS.md",
-      "tokens": 5543,
-      "hash": "474f9bc0f68aca4f",
-      "size": 22219,
-      "mtimeMs": 1796111606025.203,
-      "updatedAt": "2026-12-01T07:53:26.186Z",
+      "tokens": 5833,
+      "hash": "5577f2e28c645461",
+      "size": 23381,
+      "mtimeMs": 1796118262220.276,
+      "updatedAt": "2026-12-01T09:44:23.149Z",
       "source": "hook"
     },
     ".claude/README.md": {
@@ -18133,11 +18142,11 @@
     },
     "src/backend/ai/knowledge_dossier_free.py": {
       "description": "The free dossiers of level 2 (plan section 26.8): the L1 facts that name no catalog entity.",
-      "tokens": 2369,
-      "hash": "a8ff506ea2148e44",
-      "size": 8290,
-      "mtimeMs": 1796034677988.3718,
-      "updatedAt": "2026-11-30T10:31:18.230Z",
+      "tokens": 2429,
+      "hash": "40b943684ccf7c18",
+      "size": 8500,
+      "mtimeMs": 1796117203670.573,
+      "updatedAt": "2026-12-01T09:26:43.940Z",
       "source": "hook",
       "symbols": [
         {
@@ -18165,63 +18174,63 @@
           "name": "_normalized",
           "kind": "fn",
           "startLine": 67,
-          "endLine": 73,
-          "tokens": 104
+          "endLine": 75,
+          "tokens": 154
         },
         {
           "name": "group_facts",
           "kind": "fn",
-          "startLine": 74,
-          "endLine": 126,
-          "tokens": 638
+          "startLine": 76,
+          "endLine": 129,
+          "tokens": 647
         },
         {
           "name": "group_unit",
           "kind": "fn",
-          "startLine": 127,
-          "endLine": 131,
+          "startLine": 130,
+          "endLine": 134,
           "tokens": 62
         },
         {
           "name": "_fold",
           "kind": "fn",
-          "startLine": 132,
-          "endLine": 136,
+          "startLine": 135,
+          "endLine": 139,
           "tokens": 52
         },
         {
           "name": "subjects",
           "kind": "fn",
-          "startLine": 137,
-          "endLine": 148,
+          "startLine": 140,
+          "endLine": 151,
           "tokens": 120
         },
         {
           "name": "fallback_title",
           "kind": "fn",
-          "startLine": 149,
-          "endLine": 155,
+          "startLine": 152,
+          "endLine": 158,
           "tokens": 58
         },
         {
           "name": "FreeDossier",
           "kind": "class",
-          "startLine": 156,
-          "endLine": 161,
+          "startLine": 159,
+          "endLine": 164,
           "tokens": 48
         },
         {
           "name": "_relation_title",
           "kind": "fn",
-          "startLine": 162,
-          "endLine": 169,
+          "startLine": 165,
+          "endLine": 172,
           "tokens": 113
         },
         {
           "name": "free_dossier",
           "kind": "fn",
-          "startLine": 170,
-          "endLine": 212,
+          "startLine": 173,
+          "endLine": 215,
           "tokens": 545
         }
       ]
@@ -19175,6 +19184,666 @@
           "startLine": 34,
           "endLine": 105,
           "tokens": 1095
+        }
+      ]
+    },
+    "aiWork/knowledge-l3-pilot/pilot.py": {
+      "description": "E10 pilot: the grouping of the published RO level 2 dossiers into themes (plan 5.3, step 0).",
+      "tokens": 3144,
+      "hash": "2e069028e2eafbcc",
+      "size": 11005,
+      "mtimeMs": 1796116919046.1821,
+      "updatedAt": "2026-12-01T09:21:59.922Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "links_of",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 67,
+          "tokens": 256
+        },
+        {
+          "name": "unit_rows",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 72,
+          "tokens": 46
+        },
+        {
+          "name": "labels_of",
+          "kind": "fn",
+          "startLine": 73,
+          "endLine": 81,
+          "tokens": 85
+        },
+        {
+          "name": "link_graph",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 102,
+          "tokens": 286
+        },
+        {
+          "name": "modularity",
+          "kind": "fn",
+          "startLine": 103,
+          "endLine": 115,
+          "tokens": 129
+        },
+        {
+          "name": "stability",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 125,
+          "tokens": 122
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 126,
+          "endLine": 250,
+          "tokens": 1742
+        }
+      ]
+    },
+    "src/backend/ai/knowledge_themes.py": {
+      "description": "Level 3 of the multilevel knowledge: the themes, groups of related level 2 dossiers (plan 5.3).",
+      "tokens": 3940,
+      "hash": "278e6fc9eb4fdab7",
+      "size": 13790,
+      "mtimeMs": 1796117119359.995,
+      "updatedAt": "2026-12-01T09:25:19.608Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ThemeDossier",
+          "kind": "class",
+          "startLine": 48,
+          "endLine": 67,
+          "tokens": 169
+        },
+        {
+          "name": "GroupingQuality",
+          "kind": "class",
+          "startLine": 68,
+          "endLine": 100,
+          "tokens": 311
+        },
+        {
+          "name": "Theme",
+          "kind": "class",
+          "startLine": 101,
+          "endLine": 110,
+          "tokens": 80
+        },
+        {
+          "name": "_nodes",
+          "kind": "fn",
+          "startLine": 111,
+          "endLine": 116,
+          "tokens": 49
+        },
+        {
+          "name": "_cited",
+          "kind": "fn",
+          "startLine": 117,
+          "endLine": 123,
+          "tokens": 54
+        },
+        {
+          "name": "_data",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 134,
+          "tokens": 134
+        },
+        {
+          "name": "read_dossier",
+          "kind": "fn",
+          "startLine": 135,
+          "endLine": 154,
+          "tokens": 276
+        },
+        {
+          "name": "symmetric_links",
+          "kind": "fn",
+          "startLine": 155,
+          "endLine": 164,
+          "tokens": 118
+        },
+        {
+          "name": "normalized",
+          "kind": "fn",
+          "startLine": 165,
+          "endLine": 169,
+          "tokens": 48
+        },
+        {
+          "name": "_labels",
+          "kind": "fn",
+          "startLine": 170,
+          "endLine": 177,
+          "tokens": 87
+        },
+        {
+          "name": "link_graph",
+          "kind": "fn",
+          "startLine": 178,
+          "endLine": 208,
+          "tokens": 370
+        },
+        {
+          "name": "modularity",
+          "kind": "fn",
+          "startLine": 209,
+          "endLine": 222,
+          "tokens": 136
+        },
+        {
+          "name": "GroupingOptions",
+          "kind": "class",
+          "startLine": 223,
+          "endLine": 239,
+          "tokens": 143
+        },
+        {
+          "name": "group_dossiers",
+          "kind": "fn",
+          "startLine": 240,
+          "endLine": 279,
+          "tokens": 422
+        },
+        {
+          "name": "centroid",
+          "kind": "fn",
+          "startLine": 280,
+          "endLine": 286,
+          "tokens": 90
+        },
+        {
+          "name": "by_closeness",
+          "kind": "fn",
+          "startLine": 287,
+          "endLine": 292,
+          "tokens": 98
+        },
+        {
+          "name": "new_theme_id",
+          "kind": "fn",
+          "startLine": 293,
+          "endLine": 297,
+          "tokens": 54
+        },
+        {
+          "name": "jaccard",
+          "kind": "fn",
+          "startLine": 298,
+          "endLine": 304,
+          "tokens": 100
+        },
+        {
+          "name": "theme_ids",
+          "kind": "fn",
+          "startLine": 305,
+          "endLine": 327,
+          "tokens": 255
+        },
+        {
+          "name": "words",
+          "kind": "fn",
+          "startLine": 328,
+          "endLine": 334,
+          "tokens": 98
+        },
+        {
+          "name": "keywords",
+          "kind": "fn",
+          "startLine": 335,
+          "endLine": 356,
+          "tokens": 255
+        }
+      ]
+    },
+    "src/backend/ai/knowledge_theme_patterns.py": {
+      "description": "The patterns and gaps level 3 counts over its condition themes (plan 5.3), worded from templates.",
+      "tokens": 2086,
+      "hash": "193897902aa7cfc4",
+      "size": 7303,
+      "mtimeMs": 1796121075479.8735,
+      "updatedAt": "2026-12-01T10:31:16.481Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ThemeView",
+          "kind": "class",
+          "startLine": 36,
+          "endLine": 44,
+          "tokens": 47
+        },
+        {
+          "name": "Finding",
+          "kind": "class",
+          "startLine": 45,
+          "endLine": 56,
+          "tokens": 94
+        },
+        {
+          "name": "_text",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 61,
+          "tokens": 50
+        },
+        {
+          "name": "_number",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 66,
+          "tokens": 42
+        },
+        {
+          "name": "_listed",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 71,
+          "tokens": 43
+        },
+        {
+          "name": "_products",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 75,
+          "tokens": 50
+        },
+        {
+          "name": "overlaps",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 114,
+          "tokens": 403
+        },
+        {
+          "name": "contradictions",
+          "kind": "fn",
+          "startLine": 115,
+          "endLine": 147,
+          "tokens": 369
+        },
+        {
+          "name": "gaps",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 194,
+          "tokens": 484
+        },
+        {
+          "name": "findings",
+          "kind": "fn",
+          "startLine": 195,
+          "endLine": 207,
+          "tokens": 101
+        }
+      ]
+    },
+    "src/backend/ai/prompts/knowledge_l3_system.md": {
+      "description": "",
+      "tokens": 511,
+      "hash": "4562e807755b0bbd",
+      "size": 2047,
+      "mtimeMs": 1796117229639.54,
+      "updatedAt": "2026-12-01T09:27:09.949Z",
+      "source": "hook"
+    },
+    "src/backend/ai/prompts/knowledge_l3_system_en.md": {
+      "description": "",
+      "tokens": 495,
+      "hash": "79a8be9cc3fdd768",
+      "size": 1977,
+      "mtimeMs": 1796117230825.1113,
+      "updatedAt": "2026-12-01T09:27:11.376Z",
+      "source": "hook"
+    },
+    "src/backend/ai/knowledge_l3.py": {
+      "description": "Level 3 of the multilevel knowledge: the themes' names, summaries and bodies (plan 5.3).",
+      "tokens": 3324,
+      "hash": "006d5a166d40b85f",
+      "size": 11633,
+      "mtimeMs": 1796122142085.6619,
+      "updatedAt": "2026-12-01T10:49:02.940Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "sha256_text",
+          "kind": "fn",
+          "startLine": 73,
+          "endLine": 76,
+          "tokens": 28
+        },
+        {
+          "name": "system_prompt",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 80,
+          "tokens": 27
+        },
+        {
+          "name": "theme_schema",
+          "kind": "fn",
+          "startLine": 81,
+          "endLine": 85,
+          "tokens": 51
+        },
+        {
+          "name": "prompt_sha256",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 123,
+          "tokens": 363
+        },
+        {
+          "name": "request_key",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 130,
+          "tokens": 118
+        },
+        {
+          "name": "grouping_text",
+          "kind": "fn",
+          "startLine": 131,
+          "endLine": 135,
+          "tokens": 50
+        },
+        {
+          "name": "member_fact",
+          "kind": "fn",
+          "startLine": 136,
+          "endLine": 153,
+          "tokens": 180
+        },
+        {
+          "name": "theme_fragment",
+          "kind": "fn",
+          "startLine": 154,
+          "endLine": 164,
+          "tokens": 174
+        },
+        {
+          "name": "pick_fragments",
+          "kind": "fn",
+          "startLine": 165,
+          "endLine": 177,
+          "tokens": 131
+        },
+        {
+          "name": "theme_request",
+          "kind": "fn",
+          "startLine": 178,
+          "endLine": 189,
+          "tokens": 91
+        },
+        {
+          "name": "user_message",
+          "kind": "fn",
+          "startLine": 190,
+          "endLine": 215,
+          "tokens": 265
+        },
+        {
+          "name": "parse_theme",
+          "kind": "fn",
+          "startLine": 216,
+          "endLine": 243,
+          "tokens": 248
+        },
+        {
+          "name": "fallback_title",
+          "kind": "fn",
+          "startLine": 244,
+          "endLine": 247,
+          "tokens": 51
+        },
+        {
+          "name": "_number",
+          "kind": "fn",
+          "startLine": 248,
+          "endLine": 252,
+          "tokens": 42
+        },
+        {
+          "name": "_plain",
+          "kind": "fn",
+          "startLine": 253,
+          "endLine": 259,
+          "tokens": 113
+        },
+        {
+          "name": "theme_body",
+          "kind": "fn",
+          "startLine": 260,
+          "endLine": 311,
+          "tokens": 424
+        }
+      ]
+    },
+    "aiWork/knowledge-l3-pilot/pilot_alt.py": {
+      "description": "E10 pilot, alternatives to HDBSCAN: K-Means and agglomerative clustering on the dossier vectors.",
+      "tokens": 1462,
+      "hash": "a61ce303e22a6a52",
+      "size": 5114,
+      "mtimeMs": 1796117314660.8074,
+      "updatedAt": "2026-12-01T09:28:35.603Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "reduce",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 37,
+          "tokens": 68
+        },
+        {
+          "name": "cluster",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 45,
+          "tokens": 92
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 117,
+          "tokens": 1016
+        }
+      ]
+    },
+    "aiWork/knowledge-l3-pilot/pilot_links.py": {
+      "description": "E10 pilot, the link profile as the representation: a dossier is the TF-IDF of the entities it",
+      "tokens": 2018,
+      "hash": "5ff5ecf312a38ff0",
+      "size": 7060,
+      "mtimeMs": 1796117464028.723,
+      "updatedAt": "2026-12-01T09:31:05.121Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "profile",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 47,
+          "tokens": 226
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 146,
+          "tokens": 1493
+        }
+      ]
+    },
+    "aiWork/knowledge-l3-pilot/pilot_reembed.py": {
+      "description": "E10 pilot, uniform texts: each dossier embedded again (vllm-embed, the index model) from a short",
+      "tokens": 2161,
+      "hash": "9710e60a66203c03",
+      "size": 7561,
+      "mtimeMs": 1796117607565.7966,
+      "updatedAt": "2026-12-01T09:33:28.571Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "summary",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 41,
+          "tokens": 54
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 165,
+          "tokens": 1733
+        }
+      ]
+    },
+    "src/scripts/knowledge_level_three.py": {
+      "description": "Level 3 of the multilevel knowledge: the themes of the published level 2 dossiers, with the",
+      "tokens": 7602,
+      "hash": "5355fd9fcf9b5402",
+      "size": 26609,
+      "mtimeMs": 1796117717928.8901,
+      "updatedAt": "2026-12-01T09:35:18.198Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ThemePlan",
+          "kind": "class",
+          "startLine": 90,
+          "endLine": 106,
+          "tokens": 120
+        },
+        {
+          "name": "Grouped",
+          "kind": "class",
+          "startLine": 107,
+          "endLine": 116,
+          "tokens": 126
+        },
+        {
+          "name": "group_all",
+          "kind": "fn",
+          "startLine": 117,
+          "endLine": 160,
+          "tokens": 572
+        },
+        {
+          "name": "theme_words",
+          "kind": "fn",
+          "startLine": 161,
+          "endLine": 171,
+          "tokens": 93
+        },
+        {
+          "name": "linked_entities",
+          "kind": "fn",
+          "startLine": 172,
+          "endLine": 176,
+          "tokens": 76
+        },
+        {
+          "name": "theme_plans",
+          "kind": "fn",
+          "startLine": 177,
+          "endLine": 223,
+          "tokens": 463
+        },
+        {
+          "name": "sample_plans",
+          "kind": "fn",
+          "startLine": 224,
+          "endLine": 235,
+          "tokens": 136
+        },
+        {
+          "name": "LevelThreeBuild",
+          "kind": "class",
+          "startLine": 236,
+          "endLine": 451,
+          "tokens": 2561
+        },
+        {
+          "name": "finding_item",
+          "kind": "fn",
+          "startLine": 452,
+          "endLine": 469,
+          "tokens": 186
+        },
+        {
+          "name": "write_review",
+          "kind": "fn",
+          "startLine": 470,
+          "endLine": 506,
+          "tokens": 372
+        },
+        {
+          "name": "build_level_three",
+          "kind": "fn",
+          "startLine": 507,
+          "endLine": 680,
+          "tokens": 2023
+        },
+        {
+          "name": "theme_text",
+          "kind": "fn",
+          "startLine": 681,
+          "endLine": 683,
+          "tokens": 44
+        }
+      ]
+    },
+    "aiWork/knowledge-l3-pilot/pilot_final.py": {
+      "description": "E10 pilot, final: the production grouping (knowledge_themes.group_dossiers, catch-all themes",
+      "tokens": 1709,
+      "hash": "687fd173f746aae4",
+      "size": 5985,
+      "mtimeMs": 1796118093562.5068,
+      "updatedAt": "2026-12-01T09:41:34.445Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 131,
+          "tokens": 1382
+        }
+      ]
+    },
+    "aiWork/knowledge-l3-pilot/vector_variants.py": {
+      "description": "Which text should a condition dossier's vector (L2) be made from? Four variants, measured on the",
+      "tokens": 3106,
+      "hash": "f58f82dcc96dfe0d",
+      "size": 10872,
+      "mtimeMs": 1796119370793.5374,
+      "updatedAt": "2026-12-01T10:02:51.029Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "unit",
+          "kind": "fn",
+          "startLine": 97,
+          "endLine": 101,
+          "tokens": 46
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 241,
+          "tokens": 1747
         }
       ]
     }

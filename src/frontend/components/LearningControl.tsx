@@ -36,18 +36,47 @@ const PHASE_LABELS = {
   consolidating: "interface.learning_phase_consolidating",
   preparing: "interface.learning_phase_preparing",
   writing: "interface.learning_phase_writing",
+  grouping: "interface.learning_phase_grouping",
+  naming: "interface.learning_phase_naming",
+  patterns: "interface.learning_phase_patterns",
 } as const;
-// The steps of a level-2 preparation, in order, and the unit of the steps that count subjects.
-const PREPARATION_STEPS = {
-  facts: "interface.learning_preparing_facts",
-  conditions: "interface.learning_preparing_conditions",
-  products: "interface.learning_preparing_products",
-  grouping: "interface.learning_preparing_grouping",
-} as const;
-const PREPARATION_UNITS = {
-  conditions: "interface.learning_units_conditions",
-  products: "interface.learning_units_products",
-} as const;
+// The unit a level counts, when it is not fragments.
+const LEVEL_UNITS: Partial<Record<number, "interface.learning_units_dossiers" | "interface.learning_units_themes">> = {
+  2: "interface.learning_units_dossiers",
+  3: "interface.learning_units_themes",
+};
+// The steps a level prepares before it counts a unit (level 2: its dossiers' inputs; level 3: the
+// grouping into themes), in order, and the unit of the steps that count what they do.
+type StepKey =
+  | "interface.learning_preparing_facts" | "interface.learning_preparing_conditions"
+  | "interface.learning_preparing_products" | "interface.learning_preparing_grouping"
+  | "interface.learning_preparing_dossiers" | "interface.learning_preparing_names"
+  | "interface.learning_preparing_themes" | "interface.learning_preparing_fragments";
+type UnitKey =
+  | "interface.learning_units_conditions" | "interface.learning_units_products"
+  | "interface.learning_units_groupings" | "interface.learning_units_themes";
+const PREPARATION_STEPS: Record<number, Record<string, StepKey>> = {
+  2: {
+    facts: "interface.learning_preparing_facts",
+    conditions: "interface.learning_preparing_conditions",
+    products: "interface.learning_preparing_products",
+    grouping: "interface.learning_preparing_grouping",
+  },
+  3: {
+    dossiers: "interface.learning_preparing_dossiers",
+    names: "interface.learning_preparing_names",
+    themes: "interface.learning_preparing_themes",
+    fragments: "interface.learning_preparing_fragments",
+  },
+};
+const PREPARATION_UNITS: Record<number, Record<string, UnitKey>> = {
+  2: { conditions: "interface.learning_units_conditions", products: "interface.learning_units_products" },
+  3: {
+    names: "interface.learning_units_conditions",
+    themes: "interface.learning_units_groupings",
+    fragments: "interface.learning_units_themes",
+  },
+};
 // A level whose build process exists: it can be stopped, not started.
 const WORKING = new Set(["running", "stopping", "paused_for_report"]);
 // Unfinished runs of a language, whose saved progress the next start continues.
@@ -136,24 +165,26 @@ function LanguageLine({ item, level }: { item: LearningLanguageState; level: num
   if (item.published && item.durationSeconds !== null) {
     parts.push(tr("interface.learning_language_duration", { duration: formatDuration(item.durationSeconds) }));
   }
-  // A level-2 run counts its units only after reading its plans (0 of 0 until then).
+  // A level-2 or level-3 run counts its units only after reading its plans (0 of 0 until then).
   if (item.runStatus && UNFINISHED_RUNS.has(item.runStatus) && item.unitsTotal && item.unitsDone !== null) {
-    parts.push(tr(level === 2 ? "interface.learning_units_dossiers" : "interface.learning_units", { done: number(item.unitsDone), total: number(item.unitsTotal) }));
+    parts.push(tr(LEVEL_UNITS[level] ?? "interface.learning_units", { done: number(item.unitsDone), total: number(item.unitsTotal) }));
   }
   if (item.outdated.length > 0) parts.push(outdatedText(item.outdated));
   return <li>{parts.join(" · ")}</li>;
 }
 
-// The minutes a level-2 run prepares before it counts a dossier: the step (of how many), its subjects
-// done with a bar when it counts them, so the admin sees the build moving.
-function PreparationProgress({ preparation, phase }: {
+// The minutes a level-2 or level-3 run prepares before it counts a unit: the step (of how many),
+// what it has done of it with a bar when it counts, so the admin sees the build moving and at what.
+function PreparationProgress({ preparation, phase, level }: {
   preparation: NonNullable<LearningLevelState["preparation"]>;
   phase: string | null;
+  level: number;
 }) {
-  const steps = Object.keys(PREPARATION_STEPS);
+  const names = PREPARATION_STEPS[level] ?? {};
+  const steps = Object.keys(names);
   const index = steps.indexOf(preparation.step);
   const { done, total } = preparation;
-  const unit = PREPARATION_UNITS[preparation.step as keyof typeof PREPARATION_UNITS];
+  const unit = (PREPARATION_UNITS[level] ?? {})[preparation.step];
   const counted = unit !== undefined && done !== null && total !== null && total > 0;
   return (
     <>
@@ -173,7 +204,7 @@ function PreparationProgress({ preparation, phase }: {
           {tr("interface.learning_preparing_step", {
             step: index + 1,
             steps: steps.length,
-            name: tr(PREPARATION_STEPS[preparation.step as keyof typeof PREPARATION_STEPS]),
+            name: tr(names[preparation.step]),
           })}
         </span>
       )}
@@ -239,11 +270,11 @@ function LevelRow({ level, state, busy, onStart, onStop }: {
         )}
       </td>
       <td>
-        {level.preparation ? <PreparationProgress preparation={level.preparation} phase={phase} /> :
+        {level.preparation ? <PreparationProgress preparation={level.preparation} phase={phase} level={level.level} /> :
           progress !== null && level.unitsDone !== null && level.unitsTotal !== null ? (
           <>
             <ProgressUnits
-              text={tr(level.phase === "embedding" ? "interface.learning_units_embedding" : level.level === 2 ? "interface.learning_units_dossiers" : "interface.learning_units",
+              text={tr(level.phase === "embedding" ? "interface.learning_units_embedding" : LEVEL_UNITS[level.level] ?? "interface.learning_units",
                 { done: number(level.unitsDone), total: number(level.unitsTotal) })}
               count={`${number(level.unitsDone)} / ${number(level.unitsTotal)}`} />
             <span className="learning-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
@@ -400,7 +431,7 @@ function LearningDialog({ state, error, onClose }: {
                 <tr>
                   <th scope="col">{tr("interface.learning_column_level")}</th>
                   <th scope="col">{tr("interface.learning_column_status")}</th>
-                  <th scope="col">{tr("interface.learning_column_progress")}</th>
+                  <th scope="col" className="learning-progress-column">{tr("interface.learning_column_progress")}</th>
                   <th scope="col" title={tr("interface.learning_eta_note")}>{tr("interface.learning_column_eta")}</th>
                   <th scope="col" className="learning-model">{tr("interface.learning_column_model")}</th>
                   <th scope="col">{tr("interface.learning_column_command")}</th>

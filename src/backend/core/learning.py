@@ -19,7 +19,7 @@ from backend.core.texts import tr
 
 LEVELS = (1, 2, 3, 4)
 # The levels scripts/build_knowledge.py can build so far; the others are shown, but not started.
-IMPLEMENTED_LEVELS = (1, 2)
+IMPLEMENTED_LEVELS = (1, 2, 3)
 # Statuses of an unfinished full run, which the next start of its level continues.
 UNFINISHED_STATUSES = frozenset({"queued", "running", "paused", "stopping", "failed"})
 # Weight of the newest sample in the moving average of the seconds per unit: the estimate follows a
@@ -194,8 +194,9 @@ class GenerationState(TypedDict):
     activeRequests: int
 
 
-# The step of a level-2 run that prepares its dossiers (facts, conditions, products, grouping),
-# with the subjects done of the step when it counts them (None when it does not).
+# The step of a run that prepares its units (level 2: facts, conditions, products, grouping;
+# level 3: dossiers, names, themes, fragments), with what it has done of the step when it counts
+# (None when it does not).
 class PreparationState(TypedDict):
     step: str
     done: int | None
@@ -215,7 +216,7 @@ class LevelState(TypedDict):
     languages: list[LanguageState]
     # Only on a running or stopping level whose model a vLLM server serves; None otherwise.
     generation: GenerationState | None
-    # Only while a level-2 run prepares its dossiers and has written its step; None otherwise.
+    # Only while a level-2 or level-3 run prepares and has written its step; None otherwise.
     preparation: PreparationState | None
 
 
@@ -454,6 +455,11 @@ def _embedding_work(
     return done, total, round(max(0, total - done) * per_item + fragments_left * (speed or 0))
 
 
+# The phases in which a higher level reads its inputs before it counts a unit, with the step it is at
+# (level 2 preparing its dossiers, level 3 grouping them into themes).
+PREPARING_PHASES = frozenset({"preparing", "grouping"})
+
+
 # A higher level counts its units (level 2: dossiers) only once its run has read its inputs, so the
 # progress is that of the working run: unknown while it prepares, then the units of every
 # unfinished language, the vectors while it embeds. The time left uses the run's own speed.
@@ -473,8 +479,8 @@ def _upper_level_work(
     if phase == "embedding":
         done, total, eta = _embedding_work(working, 0, speed, status)
         return done, total, eta, phase, None
-    if phase == "preparing" or not working.units_total:
-        return None, None, None, phase, _preparation(working) if phase == "preparing" else None
+    if phase in PREPARING_PHASES or not working.units_total:
+        return None, None, None, phase, _preparation(working) if phase in PREPARING_PHASES else None
     done = sum(run.units_done for run in unfinished if run.units_total)
     total = sum(run.units_total or 0 for run in unfinished)
     eta = (

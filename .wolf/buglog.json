@@ -14089,6 +14089,60 @@
       "last_seen": "2026-12-01T09:12:16.413Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: Grouping should be selection",
+      "file": "src/backend/ai/knowledge_dossier_free.py",
+      "root_cause": "Used \"Grouping\" instead of \"selection\"",
+      "fix": "Changed Grouping → selection",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-784",
+      "timestamp": "2026-12-01T09:26:37.358Z",
+      "last_seen": "2026-12-01T09:26:37.358Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: eom should be selection",
+      "file": "src/backend/ai/knowledge_dossier_free.py",
+      "root_cause": "Used \"eom\" instead of \"selection\"",
+      "fix": "Changed eom → selection",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-785",
+      "timestamp": "2026-12-01T09:26:40.413Z",
+      "last_seen": "2026-12-01T09:26:40.413Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/backend/ai/knowledge_l3.py",
+      "root_cause": "Had \"\\]|\\.)*\"",
+      "fix": "Changed to \"\\\\]|\\\\.)*\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-786",
+      "timestamp": "2026-12-01T10:49:03.079Z",
+      "last_seen": "2026-12-01T10:49:03.079Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -14925,7 +14979,10 @@
     "740acbaf-a60a-4d6f-9532-ab14ab19ac5c": true,
     "16851835-71a3-410d-8dc8-1c64af244826": true,
     "d2e57ba1-8a4a-4672-8b3b-033d2243272e": true,
-    "0c5548fa-89c7-4c49-9847-da0a906c53f1": true
+    "0c5548fa-89c7-4c49-9847-da0a906c53f1": true,
+    "9d62cb70-7faa-453c-b139-ff2165494260": true,
+    "f560cec0-8e26-4617-9172-59659f0163be": true,
+    "2b54a111-1f37-4474-9a97-59b4eb920ebe": true
   },
-  "next_id": 784
+  "next_id": 787
 }

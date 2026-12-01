@@ -269,8 +269,8 @@ def _item(row: tuple[Any, ...]) -> KnowledgeItem:
     return {
         "itemId": int(item_id),
         "kind": kind,
-        # A dossier's body is JSON (knowledge_dossier_body); the chat shows its text.
-        "body": render_text(body) if kind == "dossier" else body,
+        # A dossier's or a theme's body is JSON (knowledge_dossier_body); the chat shows its text.
+        "body": render_text(body) if kind in ("dossier", "theme") else body,
         "subjectKey": subject_key,
         "subject": field("subject"),
         "relation": field("relation"),
@@ -296,7 +296,9 @@ _ITEM_COLUMNS = (
 )
 
 # Every filter is optional; a NULL parameter disables it. Questions and other items without a
-# relevance count as normal. Built once from constants: no value enters the statement text.
+# relevance count as normal. Built once from constants: no value enters the statement text. A
+# level 3 item is about the dossiers it lists (attributes.keys: a theme's members, the products and
+# conditions a pattern or gap counts).
 # With the condition or product dossiers chosen, the text filter reads only the dossier's title
 # ("Dosarul afectiunii Abces anorectal"), not its whole body, which names many other subjects; the
 # title is read only from a JSON body (CASE keeps the cast off any other body).
@@ -305,7 +307,8 @@ FROM knowledge_items i
 WHERE i.run_id = %(run_id)s
   AND (%(kind)s::text IS NULL OR i.kind = %(kind)s)
   AND (%(subject)s::text IS NULL OR i.subject_key = %(subject)s
-       OR i.attributes->>'object_key' = %(subject)s)
+       OR i.attributes->>'object_key' = %(subject)s
+       OR COALESCE(i.attributes->'keys', '[]'::jsonb) ? %(subject)s)
   AND (%(relevance)s::text IS NULL
        OR COALESCE(i.attributes->>'relevance', 'normal') = %(relevance)s)
   AND (%(dossier)s::text IS NULL
@@ -526,7 +529,7 @@ def _published_item(connection: Connection, item_id: int) -> tuple[int, str, dic
 # The quotes to mark in a source fragment: the passages the item cites that stand in it (`linked`,
 # from knowledge_item_evidence: a claim's or a question's sentences, a fact's union of its claims'
 # passages); for an item stored before migration 052, a claim's or question's own spans or quote, a
-# fact's or a dossier's quotes by fragment hash (attributes.quotes).
+# fact's, a dossier's or a theme's quotes by fragment hash (attributes.quotes).
 def _quote_spans(
     kind: str,
     attributes: dict[str, Any],
@@ -538,7 +541,7 @@ def _quote_spans(
         spans = linked.get(text_sha256) or []
     elif kind in ("claim", "question"):
         spans = [list(span) for span in claim_spans(attributes)]
-    elif kind in ("fact", "dossier") and isinstance(attributes.get("quotes"), dict):
+    elif kind in ("fact", "dossier", "theme") and isinstance(attributes.get("quotes"), dict):
         spans = attributes["quotes"].get(text_sha256) or []
     else:
         return []

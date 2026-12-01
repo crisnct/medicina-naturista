@@ -126,7 +126,7 @@ function KnowledgeItemCard({ item, level, language }: { item: KnowledgeItem; lev
     ["interface.knowledge_detail_duration", item.duration],
     ["interface.knowledge_detail_population", item.population],
   ] as const;
-  return <article className={`knowledge-item${item.relevance === "low" ? " knowledge-item-low" : ""}${item.kind === "dossier" ? " knowledge-item-dossier" : ""}`}>
+  return <article className={`knowledge-item${item.relevance === "low" ? " knowledge-item-low" : ""}${item.kind === "dossier" || item.kind === "theme" ? " knowledge-item-dossier" : ""}`}>
     <p className="knowledge-badges">
       <span className="knowledge-badge">{tr(KIND_LABELS[item.kind])}</span>
       {item.relevance === "low" && <span className="knowledge-badge knowledge-badge-muted">{tr("interface.knowledge_low_relevance")}</span>}

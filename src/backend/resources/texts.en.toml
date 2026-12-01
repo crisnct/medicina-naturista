@@ -548,19 +548,30 @@ learning_preparing_facts = "reading the L1 facts"
 learning_preparing_conditions = "the condition dossiers"
 learning_preparing_products = "the product dossiers"
 learning_preparing_grouping = "grouping the free facts"
+learning_preparing_dossiers = "reading the L2 dossiers"
+learning_preparing_names = "the vectors of the condition names"
+learning_preparing_themes = "grouping into themes and checking stability"
+learning_preparing_fragments = "the themes' representative fragments"
 # Parameters: done, total
 learning_units_conditions = "{done} / {total} conditions"
 learning_units_products = "{done} / {total} products"
+learning_phase_grouping = "grouping the dossiers into themes"
+learning_phase_naming = "naming the themes"
+learning_phase_patterns = "patterns and gaps"
+# Parameters: done, total
+learning_units_themes = "{done} / {total} themes"
+# Parameters: done, total
+learning_units_groupings = "{done} / {total} groupings"
 learning_index_changes_title = "Index changes since the published L1"
 # Parameters: language, new, removed
 learning_index_changes = "{language}: {new} new fragments, {removed} removed"
 # Parameters: count, language, percent
 learning_removal_warning = "{count} fragments ({percent}%) disappeared from the {language} index. L1 does not withdraw their sources without your confirmation: if the reindex is complete and intended, start L1 and confirm the removal."
 # Parameters: speed, requests
-learning_generation = "AI speed: {speed} tok/s"
+learning_generation = "{speed} tok/s"
 learning_active_requests = "{requests} active requests"
 # Parameters: requests
-learning_generation_measuring = "AI speed: measuring…"
+learning_generation_measuring = "measuring tok/s…"
 learning_eta_estimating = "estimating…"
 learning_eta_note = "ETA without pauses; while extracting it leaves out the final vector computation."
 learning_eta_less_than_minute = "< 1 min"
@@ -657,6 +668,25 @@ knowledge_dossier_free_caution = "Cautions"
 knowledge_dossier_free_interacts = "Interactions"
 # Parameters: documents, facts, fragments
 knowledge_dossier_free_counts = "L1 facts: {facts} · documents: {documents} · fragments: {fragments}"
+# Parameters: name
+knowledge_theme_title = "Theme of conditions \"{name}\""
+# Parameters: count
+knowledge_theme_members = "Members ({count}), the closest to the theme's centre first"
+knowledge_theme_linked = "The products recommended for most of the theme's conditions"
+# Parameters: count, name
+knowledge_theme_linked_item = "{name} (for {count} conditions)"
+# Parameters: words
+knowledge_theme_keywords = "Keywords: {words}"
+# Parameters: cohesion, fragments, members
+knowledge_theme_counts = "Conditions: {members} · representative fragments: {fragments} · cohesion: {cohesion}"
+# Parameters: first, names, second, shared
+knowledge_theme_overlap = "The themes \"{first}\" and \"{second}\" share {shared} recommended products: {names}."
+# Parameters: conflicts, factor, name
+knowledge_theme_contradiction = "The theme \"{name}\" has {conflicts} conflicts between sources, {factor} times the themes' average."
+# Parameters: count, members, name, names
+knowledge_theme_gap_no_dedicated_chapter = "In the theme \"{name}\", {count} of {members} conditions have no dedicated chapter: {names}."
+# Parameters: count, names
+knowledge_theme_gap_unassigned = "{count} conditions fit no theme: {names}."
 search_not_allowed = "This message does not start an excerpt search."
 condition_singular = "condition"
 condition_plural = "conditions"

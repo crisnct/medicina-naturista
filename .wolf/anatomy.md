@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T09:12:26.250Z
-> Files: 673 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T10:49:02.943Z
+> Files: 685 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -10,7 +10,7 @@
 ## ./
 
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~5543 tok)
+- `AGENTS.md` — AGENTS.md (~5833 tok)
 - `CLAUDE.md` — Claude Code entry point (~384 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~5780 tok)
 - `pyproject.toml` — " = ["E402"] (~629 tok)
@@ -335,6 +335,15 @@
 - `condition_dossier.py` — Builds the level-2 dossier of one condition (no writes to the knowledge runs) as JSON and text. (~1346 tok)
 - `free_dossier.py` — Builds free level-2 dossiers (no writes to the knowledge runs) as JSON and text. (~953 tok)
 
+## aiWork/knowledge-l3-pilot/
+
+- `pilot_alt.py` — E10 pilot, alternatives to HDBSCAN: K-Means and agglomerative clustering on the dossier vectors. (~1462 tok)
+- `pilot_final.py` — E10 pilot, final: the production grouping (knowledge_themes.group_dossiers, catch-all themes (~1709 tok)
+- `pilot_links.py` — E10 pilot, the link profile as the representation: a dossier is the TF-IDF of the entities it (~2018 tok)
+- `pilot_reembed.py` — E10 pilot, uniform texts: each dossier embedded again (vllm-embed, the index model) from a short (~2161 tok)
+- `pilot.py` — E10 pilot: the grouping of the published RO level 2 dossiers into themes (plan 5.3, step 0). (~3144 tok)
+- `vector_variants.py` — Which text should a condition dossier's vector (L2) be made from? Four variants, measured on the (~3106 tok)
+
 ## aiWork/lang-quality/
 
 - `build_cases.py` — Paired RO/EN evidence sets: the RO search's best fragments whose EN translation is one aligned chunk (~1773 tok)
@@ -608,13 +617,16 @@
 - `knowledge_consolidation.py` — Level 1 consolidation (plan 2026-11-27, phase 3 and 3.5b): the run's claims become facts and the (~6676 tok)
 - `knowledge_dossier_body.py` — The JSON body of a level 2 dossier (knowledge_items.body) and its text for reading and embedding. (~3709 tok)
 - `knowledge_dossier_condition.py` — The computed dossier of a condition (level 2, plan section 26): every section from the data. (~3660 tok)
-- `knowledge_dossier_free.py` — The free dossiers of level 2 (plan section 26.8): the L1 facts that name no catalog entity. (~2369 tok)
+- `knowledge_dossier_free.py` — The free dossiers of level 2 (plan section 26.8): the L1 facts that name no catalog entity. (~2429 tok)
 - `knowledge_dossier_inputs.py` — Inputs of the level 2 dossiers (plan section 26), read once per build in one index snapshot. (~9050 tok)
 - `knowledge_dossier_product.py` — The computed dossier of a product (level 2, plan section 26): every section from the data. (~2720 tok)
 - `knowledge_l1.py` — Level 1 of the multilevel knowledge: prompt, output schema, windows, evidence, linking. (~12089 tok)
 - `knowledge_l2.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~5385 tok)
+- `knowledge_l3.py` — Level 3 of the multilevel knowledge: the themes' names, summaries and bodies (plan 5.3). (~3324 tok)
 - `knowledge_report.py` — The published knowledge levels at answer time (plan section 8.1, stage E9). (~3336 tok)
 - `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~11770 tok)
+- `knowledge_theme_patterns.py` — The patterns and gaps level 3 counts over its condition themes (plan 5.3), worded from templates. (~2086 tok)
+- `knowledge_themes.py` — Level 3 of the multilevel knowledge: the themes, groups of related level 2 dossiers (plan 5.3). (~3940 tok)
 - `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~7641 tok)
 - `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~2284 tok)
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2373 tok)
@@ -642,6 +654,8 @@
 - `herb_safety_transport.md` — Raspuns exclusiv pentru atentionari (~170 tok)
 - `knowledge_l1_system.md` (~1634 tok)
 - `knowledge_l2_system.md` (~460 tok)
+- `knowledge_l3_system_en.md` (~495 tok)
+- `knowledge_l3_system.md` (~511 tok)
 - `message_classification_system.md` — Role (~3931 tok)
 
 ## src/backend/ai/prompts/en/
@@ -756,7 +770,7 @@
 - `main.tsx` — queryClient (~220 tok)
 - `setupTests.ts` — Declares __APP_TEST_TEXTS__ (~206 tok)
 - `styles.css` — Styles: 90 rules, 15 vars (~18976 tok)
-- `vite.config.ts` — / <reference types="vitest/config" /> (~1158 tok)
+- `vite.config.ts` — / <reference types="vitest/config" /> (~1210 tok)
 - `zz_tmp_app.test.tsx` — node (~996 tok)
 
 ## src/frontend/api/
@@ -833,6 +847,7 @@
 - `herb_product_safety_extension.py` — Bilingual product safety in batches: ministral and deepseek, one merge, a run per language. (~8449 tok)
 - `herb_product_safety_index.py` — One local-model request per uncached catalog product; no corpus or association inference. (~3632 tok)
 - `herb_safety_index.py` — Shared progress helpers and the public safety command, which uses product knowledge. (~647 tok)
+- `knowledge_level_three.py` — Level 3 of the multilevel knowledge: the themes of the published level 2 dossiers, with the (~7602 tok)
 - `knowledge_level_two.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~8524 tok)
 - `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~705 tok)
 - `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~17796 tok)

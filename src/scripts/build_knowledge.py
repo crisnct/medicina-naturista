@@ -32,7 +32,7 @@ import tempfile
 import threading
 import time
 from collections import deque
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field, replace
@@ -780,7 +780,11 @@ def embed_items(
 # The unlinked names of the run's claims on vllm-embed, with the index model and the passage
 # template on both sides, so their cosine compares like with like; unit rows in `names` order.
 def embed_terms(
-    names: Sequence[str], snapshot: IndexSnapshot, stop: StopSignal | None = None
+    names: Sequence[str],
+    snapshot: IndexSnapshot,
+    stop: StopSignal | None = None,
+    progress: Callable[[int, int], None] | None = None,
+    page_size: int = EMBED_PAGE,
 ) -> np.ndarray:
     if not names:
         return np.zeros((0, snapshot.model_dimension), dtype=np.float32)
@@ -788,11 +792,13 @@ def embed_terms(
     embedder = create_embedding_model(snapshot.model_name)
     vectors: list[np.ndarray] = []
     with running_embedding_server():
-        for start in range(0, len(names), EMBED_PAGE):
+        for start in range(0, len(names), page_size):
             if stop is not None and stop.requested():
                 raise BuildStopped()
-            page = names[start : start + EMBED_PAGE]
+            page = names[start : start + page_size]
             vectors.extend(embedder.embed([profile.passage_text(name) for name in page]))
+            if progress is not None:
+                progress(len(vectors), len(names))
     return np.asarray(vectors, dtype=np.float32)
 
 
@@ -1130,8 +1136,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--sample",
         type=int,
         metavar="N",
-        help="process N fragments (level 1) or N dossiers (level 2) into an unpublished run and "
-        "write a review file",
+        help="process N fragments (level 1), N dossiers (level 2) or N themes (level 3) into an "
+        "unpublished run and write a review file",
     )
     parser.add_argument(
         "--confirm-removal",
@@ -1185,6 +1191,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                     from scripts.knowledge_level_two import build_level_two
 
                     summary = build_level_two(
+                        repository, settings, language, arguments.sample, stop
+                    )
+                elif arguments.level == 3:
+                    from scripts.knowledge_level_three import build_level_three
+
+                    summary = build_level_three(
                         repository, settings, language, arguments.sample, stop
                     )
                 else:

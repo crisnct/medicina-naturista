@@ -71,6 +71,8 @@ def _normalized(vectors: np.ndarray) -> np.ndarray:
 
 # HDBSCAN on the PCA of the normalized vectors (euclidean distance there ranks like the cosine),
 # then the left-out facts attached to the closest centroid of the full vectors when close enough.
+# `selection` "leaf" takes the finest clusters of HDBSCAN's tree instead of the most persistent
+# ("eom"), which on the level 3 dossiers were a few giant ones (plan 5.3, pilot).
 def group_facts(
     vectors: np.ndarray,
     *,
@@ -78,6 +80,7 @@ def group_facts(
     min_cluster_size: int = FREE_MIN_CLUSTER_SIZE,
     min_samples: int = FREE_MIN_SAMPLES,
     attach_cosine: float = FREE_ATTACH_COSINE,
+    selection: str = "eom",
 ) -> Grouping:
     count = len(vectors)
     if count < min_cluster_size:
@@ -97,7 +100,7 @@ def group_facts(
     labels = HDBSCAN(
         min_cluster_size=min_cluster_size,
         min_samples=min_samples,
-        cluster_selection_method="eom",
+        cluster_selection_method=selection,
         # The reduced vectors are used once; copying them would change nothing but the memory.
         copy=False,
     ).fit_predict(reduced)

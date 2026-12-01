@@ -734,11 +734,26 @@ export const TEXT_PARAMETERS = {
   "interface.learning_preparing_conditions": [],
   "interface.learning_preparing_products": [],
   "interface.learning_preparing_grouping": [],
+  "interface.learning_preparing_dossiers": [],
+  "interface.learning_preparing_names": [],
+  "interface.learning_preparing_themes": [],
+  "interface.learning_preparing_fragments": [],
   "interface.learning_units_conditions": [
     "done",
     "total"
   ],
   "interface.learning_units_products": [
+    "done",
+    "total"
+  ],
+  "interface.learning_phase_grouping": [],
+  "interface.learning_phase_naming": [],
+  "interface.learning_phase_patterns": [],
+  "interface.learning_units_themes": [
+    "done",
+    "total"
+  ],
+  "interface.learning_units_groupings": [
     "done",
     "total"
   ],
