@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T07:19:37.254Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T07:28:39.901Z
 > Files: 669 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -745,7 +745,7 @@
 - `index.html` — __APP_TITLE__ (~135 tok)
 - `main.tsx` — queryClient (~220 tok)
 - `setupTests.ts` — Declares __APP_TEST_TEXTS__ (~206 tok)
-- `styles.css` — Styles: 95 rules, 15 vars (~17624 tok)
+- `styles.css` — Styles: 90 rules, 15 vars (~18976 tok)
 - `vite.config.ts` — / <reference types="vitest/config" /> (~1158 tok)
 - `zz_tmp_app.test.tsx` — node (~996 tok)
 

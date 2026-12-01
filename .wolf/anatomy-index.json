@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T07:19:37.254Z",
+    "lastScanned": "2026-12-01T07:28:39.901Z",
     "fileCount": 669,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "173ccd245181af0f79d186fd030200d30a7d6e2e3b08d211b23084e514c53b8f",
-    "storeUpdatedAt": "2026-12-01T07:19:37.273Z",
-    "rootHash": "eaa1e472abbc658d"
+    "renderedHash": "3974c96a0634372be4affc91e1159834388eb543bcfc39e4920b01d74cd7719d",
+    "storeUpdatedAt": "2026-12-01T07:28:39.917Z",
+    "rootHash": "63a1dde5ae633471"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -169,12 +169,12 @@
       ]
     },
     "src/frontend/styles.css": {
-      "description": "Styles: 95 rules, 15 vars",
-      "tokens": 17624,
-      "hash": "2619028775716658",
-      "size": 61684,
-      "mtimeMs": 1796108020790.2288,
-      "updatedAt": "2026-12-01T06:53:41.088Z",
+      "description": "Styles: 90 rules, 15 vars",
+      "tokens": 18976,
+      "hash": "42b475947db753b2",
+      "size": 66422,
+      "mtimeMs": 1796110119637.9656,
+      "updatedAt": "2026-12-01T07:28:39.901Z",
       "source": "hook"
     },
     "src/backend/core/texts.py": {

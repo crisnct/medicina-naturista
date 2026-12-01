@@ -4727,3 +4727,6 @@ description: chronological action log per session, consolidated weekly
 | 2026-12-01T07:06:22.103Z | Learning row pulses while running; L2 preparation writes step/done/total counters shown in the Progress column; public GPU temperature badge (host agent nvidia-smi -> /models -> /api/local-models) with green/yellow/red/pulsing bands; host agent restarted and app rebuilt | src/backend/core/learning.py,src/backend/ai/knowledge_dossier_inputs.py,src/scripts/knowledge_level_two.py,src/scripts/llm_host_agent.py,src/backend/ai/local_models.py,src/frontend/components/LearningControl.tsx,src/frontend/components/LocalModelsDock.tsx,src/frontend/styles.css | ruff/mypy/typecheck ok; 684 unit + 58 frontend tests pass; live app shows GPU 38 C |
 | 09:19 | Edited src/backend/ai/knowledge_view.py | 1→2 lines | ~33 |
 | 09:19 | Edited src/backend/ai/knowledge_view.py | 1→3 lines | ~44 |
+| 09:26 | Edited src/frontend/styles.css | expanded (+12 lines) | ~114 |
+| 09:27 | Edited src/frontend/styles.css | 3→3 lines | ~26 |
+| 09:28 | Edited src/frontend/styles.css | 3→3 lines | ~26 |

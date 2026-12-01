@@ -13657,6 +13657,60 @@
       "last_seen": "2026-12-01T03:51:35.112Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "CSS fix: color",
+      "file": "src/frontend/styles.css",
+      "root_cause": "color: var(--nature-success) → #fff",
+      "fix": "Changed color: var(--nature-success) → #fff",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-760",
+      "timestamp": "2026-12-01T07:26:47.233Z",
+      "last_seen": "2026-12-01T07:26:47.233Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "CSS fix: background, box-shadow",
+      "file": "src/frontend/styles.css",
+      "root_cause": "background: var(--nature-success) → #43a047; box-shadow: 0 1px 3px rgb(46 125 50 / .35) → 0 1px 3px rgb(67 160 71 / .35)",
+      "fix": "Changed background: var(--nature-success) → #43a047; box-shadow: 0 1px 3px rgb(46 125 50 / .35) → 0 1px 3px rgb(67 160 71 / .35)",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-761",
+      "timestamp": "2026-12-01T07:27:57.855Z",
+      "last_seen": "2026-12-01T07:27:57.855Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "CSS fix: background, box-shadow",
+      "file": "src/frontend/styles.css",
+      "root_cause": "background: #43a047 → #388e3c; box-shadow: 0 1px 3px rgb(67 160 71 / .35) → 0 1px 3px rgb(56 142 60 / .35)",
+      "fix": "Changed background: #43a047 → #388e3c; box-shadow: 0 1px 3px rgb(67 160 71 / .35) → 0 1px 3px rgb(56 142 60 / .35)",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-762",
+      "timestamp": "2026-12-01T07:28:39.939Z",
+      "last_seen": "2026-12-01T07:28:39.939Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -14468,7 +14522,10 @@
     "53216067-06f8-4508-acfe-842018911f29": true,
     "655c0279-c1ee-4429-9718-e1c372e84236": true,
     "d56ac0f1-f165-495d-af01-65de3836efba": true,
-    "5fe2d078-15a9-4e09-ada9-e14e9cb1535e": true
+    "5fe2d078-15a9-4e09-ada9-e14e9cb1535e": true,
+    "e53b2684-e569-454c-96f9-1a6e6365a7e3": true,
+    "a8f78718-c2d6-4772-a343-a389dbe8e688": true,
+    "e1020c72-f821-4c5e-945a-ae3168ae9dc0": true
   },
-  "next_id": 760
+  "next_id": 763
 }
