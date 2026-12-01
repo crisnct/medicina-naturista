@@ -221,7 +221,12 @@ aliases for the Windows lock.
   level-3 rules' predictions, the novelty filter against facts and level-0 co-mentions, the measures
   as sparse products; `ai/knowledge_lbd_holdout.py`: the hidden-books evaluation) and is measured,
   read-only, by `scripts/evaluate_lbd.py`; `RANKING_MEASURES` holds each scope's measured winner, so
-  change a pattern or a measure only with a new evaluation. The web app reads
+  change a pattern or a measure only with a new evaluation. Its learned ranker (E11b,
+  `ai/knowledge_lbd_ranker.py`: a logistic regression over the measures and the popularity of
+  the pair's ends, trained and evaluated book by book on the same hidden sets; scikit-learn
+  imported only there) is measured by the same script; its gain over the best single measure is
+  within one to four hidden pairs, so level 4 ranks by Adamic-Adar (`RANKING_MEASURES["all"]`,
+  the user's decision) and the ranker ranks nothing. The web app reads
   `knowledge_runs` for the admin's learning control (`/api/learning`, `ai/learning_control.py`,
   rules in `core/learning.py`) and, for every chat, only the active runs' items and sources
   (`ai/knowledge_view.py`, `/api/knowledge/…`; a request is recognized locally, never by the model;

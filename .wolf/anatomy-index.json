@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T18:50:05.980Z",
-    "fileCount": 693,
+    "lastScanned": "2026-12-01T19:25:37.696Z",
+    "fileCount": 699,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "b6b684f7e73df0c4355b12908f76a318eb664399eca5add62b20663c2d2a1a5b",
-    "storeUpdatedAt": "2026-12-01T18:50:05.993Z",
-    "rootHash": "7e7d383243aef5d3"
+    "renderedHash": "f355674e5861ddbaca9d981782cee950176ed7ba6994b8a1c06c171aef72b911",
+    "storeUpdatedAt": "2026-12-01T19:25:37.750Z",
+    "rootHash": "2772bfc288c20fcc"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -20020,222 +20020,222 @@
     },
     "src/backend/ai/knowledge_lbd.py": {
       "description": "Literature-based discovery for level 4 (plan 6.2, D14): the A-B-C paths of the level-1 graph.",
-      "tokens": 9407,
-      "hash": "e1cc76937523486c",
-      "size": 32922,
-      "mtimeMs": 1796146688597.0503,
-      "updatedAt": "2026-12-01T17:38:09.441Z",
+      "tokens": 9840,
+      "hash": "427aae2707f1b0ed",
+      "size": 34440,
+      "mtimeMs": 1796153136810.8833,
+      "updatedAt": "2026-12-01T19:25:37.693Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_kind",
           "kind": "fn",
-          "startLine": 94,
-          "endLine": 97,
+          "startLine": 99,
+          "endLine": 102,
           "tokens": 18
         },
         {
           "name": "_empty",
           "kind": "fn",
-          "startLine": 98,
-          "endLine": 101,
+          "startLine": 103,
+          "endLine": 106,
           "tokens": 31
         },
         {
           "name": "_level",
           "kind": "fn",
-          "startLine": 102,
-          "endLine": 106,
+          "startLine": 107,
+          "endLine": 111,
           "tokens": 43
         },
         {
           "name": "LbdEdge",
           "kind": "class",
-          "startLine": 107,
-          "endLine": 121,
+          "startLine": 112,
+          "endLine": 126,
           "tokens": 121
         },
         {
           "name": "lbd_edges",
           "kind": "fn",
-          "startLine": 122,
-          "endLine": 132,
+          "startLine": 127,
+          "endLine": 137,
           "tokens": 132
         },
         {
           "name": "product_condition_pair",
           "kind": "fn",
-          "startLine": 133,
-          "endLine": 141,
+          "startLine": 138,
+          "endLine": 146,
           "tokens": 153
         },
         {
           "name": "co_mentions",
           "kind": "fn",
-          "startLine": 142,
-          "endLine": 164,
+          "startLine": 147,
+          "endLine": 169,
           "tokens": 263
         },
         {
           "name": "Known",
           "kind": "class",
-          "startLine": 165,
-          "endLine": 192,
-          "tokens": 369
+          "startLine": 170,
+          "endLine": 195,
+          "tokens": 365
         },
         {
           "name": "known_pairs",
           "kind": "fn",
-          "startLine": 193,
-          "endLine": 219,
+          "startLine": 196,
+          "endLine": 222,
           "tokens": 295
         },
         {
           "name": "_Axis",
           "kind": "class",
-          "startLine": 220,
-          "endLine": 235,
+          "startLine": 223,
+          "endLine": 238,
           "tokens": 109
         },
         {
           "name": "_sparse",
           "kind": "fn",
-          "startLine": 236,
-          "endLine": 250,
+          "startLine": 239,
+          "endLine": 253,
           "tokens": 132
         },
         {
           "name": "_boolean",
           "kind": "fn",
-          "startLine": 251,
-          "endLine": 255,
+          "startLine": 254,
+          "endLine": 258,
           "tokens": 36
         },
         {
           "name": "Graph",
           "kind": "class",
-          "startLine": 256,
-          "endLine": 341,
+          "startLine": 259,
+          "endLine": 344,
           "tokens": 678
         },
         {
           "name": "build_graph",
           "kind": "fn",
-          "startLine": 342,
-          "endLine": 380,
+          "startLine": 345,
+          "endLine": 383,
           "tokens": 581
         },
         {
           "name": "_profiles",
           "kind": "fn",
-          "startLine": 381,
-          "endLine": 385,
+          "startLine": 384,
+          "endLine": 388,
           "tokens": 44
         },
         {
           "name": "_normalized_rows",
           "kind": "fn",
-          "startLine": 386,
-          "endLine": 393,
+          "startLine": 389,
+          "endLine": 396,
           "tokens": 87
         },
         {
           "name": "_analogs",
           "kind": "fn",
-          "startLine": 394,
-          "endLine": 416,
+          "startLine": 397,
+          "endLine": 419,
           "tokens": 250
         },
         {
           "name": "_Paths",
           "kind": "class",
-          "startLine": 417,
-          "endLine": 435,
+          "startLine": 420,
+          "endLine": 438,
           "tokens": 166
         },
         {
           "name": "Themes",
           "kind": "class",
-          "startLine": 436,
-          "endLine": 444,
+          "startLine": 439,
+          "endLine": 447,
           "tokens": 76
         },
         {
           "name": "graph_themes",
           "kind": "fn",
-          "startLine": 445,
-          "endLine": 458,
+          "startLine": 448,
+          "endLine": 461,
           "tokens": 184
         },
         {
           "name": "_paths",
           "kind": "fn",
-          "startLine": 459,
-          "endLine": 488,
+          "startLine": 462,
+          "endLine": 491,
           "tokens": 414
         },
         {
           "name": "pattern_parts",
           "kind": "fn",
-          "startLine": 489,
-          "endLine": 509,
+          "startLine": 492,
+          "endLine": 512,
           "tokens": 275
         },
         {
           "name": "_analog_matrix",
           "kind": "fn",
-          "startLine": 510,
-          "endLine": 519,
+          "startLine": 513,
+          "endLine": 522,
           "tokens": 120
         },
         {
           "name": "Scores",
           "kind": "class",
-          "startLine": 520,
-          "endLine": 531,
+          "startLine": 523,
+          "endLine": 534,
           "tokens": 99
         },
         {
           "name": "_pair_matrix",
           "kind": "fn",
-          "startLine": 532,
-          "endLine": 540,
+          "startLine": 535,
+          "endLine": 543,
           "tokens": 109
         },
         {
           "name": "_profile_cosine",
           "kind": "fn",
-          "startLine": 541,
-          "endLine": 548,
+          "startLine": 544,
+          "endLine": 551,
           "tokens": 110
         },
         {
           "name": "_dossier_cosine",
           "kind": "fn",
-          "startLine": 549,
-          "endLine": 568,
+          "startLine": 552,
+          "endLine": 571,
           "tokens": 246
         },
         {
           "name": "_rule_matrices",
           "kind": "fn",
-          "startLine": 569,
-          "endLine": 583,
+          "startLine": 572,
+          "endLine": 586,
           "tokens": 173
         },
         {
           "name": "score",
           "kind": "fn",
-          "startLine": 584,
-          "endLine": 637,
-          "tokens": 684
+          "startLine": 587,
+          "endLine": 638,
+          "tokens": 678
         },
         {
           "name": "_sum_paths",
           "kind": "fn",
-          "startLine": 638,
-          "endLine": 845,
-          "tokens": 2309
+          "startLine": 639,
+          "endLine": 855,
+          "tokens": 2364
         }
       ]
     },
@@ -20427,6 +20427,240 @@
           "startLine": 7,
           "endLine": 42,
           "tokens": 559
+        }
+      ]
+    },
+    "src/backend/ai/knowledge_lbd_ranker.py": {
+      "description": "The learned ranker of level 4 (plan 6.3, E11b): a logistic regression over explicit measures.",
+      "tokens": 2975,
+      "hash": "5a57765d564c6e5f",
+      "size": 10411,
+      "mtimeMs": 1796152258231.1985,
+      "updatedAt": "2026-12-01T19:10:58.466Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "candidate_mask",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 67,
+          "tokens": 32
+        },
+        {
+          "name": "features",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 86,
+          "tokens": 240
+        },
+        {
+          "name": "Ranker",
+          "kind": "class",
+          "startLine": 87,
+          "endLine": 118,
+          "tokens": 312
+        },
+        {
+          "name": "train",
+          "kind": "fn",
+          "startLine": 119,
+          "endLine": 137,
+          "tokens": 184
+        },
+        {
+          "name": "ranked",
+          "kind": "fn",
+          "startLine": 138,
+          "endLine": 144,
+          "tokens": 79
+        },
+        {
+          "name": "_by_feature",
+          "kind": "fn",
+          "startLine": 145,
+          "endLine": 149,
+          "tokens": 44
+        },
+        {
+          "name": "_Sample",
+          "kind": "class",
+          "startLine": 150,
+          "endLine": 156,
+          "tokens": 54
+        },
+        {
+          "name": "_sample",
+          "kind": "fn",
+          "startLine": 157,
+          "endLine": 167,
+          "tokens": 180
+        },
+        {
+          "name": "_stacked",
+          "kind": "fn",
+          "startLine": 168,
+          "endLine": 174,
+          "tokens": 64
+        },
+        {
+          "name": "_tally",
+          "kind": "fn",
+          "startLine": 175,
+          "endLine": 185,
+          "tokens": 122
+        },
+        {
+          "name": "RankerEvaluation",
+          "kind": "class",
+          "startLine": 186,
+          "endLine": 194,
+          "tokens": 78
+        },
+        {
+          "name": "_gain",
+          "kind": "fn",
+          "startLine": 195,
+          "endLine": 213,
+          "tokens": 250
+        },
+        {
+          "name": "ranker_evaluation",
+          "kind": "fn",
+          "startLine": 214,
+          "endLine": 247,
+          "tokens": 422
+        }
+      ]
+    },
+    "aiWork/e11-validate/wire_ranker.py": {
+      "description": "One-off edit: wire the E11b ranker into scripts/evaluate_lbd.py.",
+      "tokens": 2549,
+      "hash": "11675ce128b17e7c",
+      "size": 8927,
+      "mtimeMs": 1796151340189.9336,
+      "updatedAt": "2026-12-01T18:55:41.016Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "rep",
+          "kind": "fn",
+          "startLine": 7,
+          "endLine": 79,
+          "tokens": 999
+        },
+        {
+          "name": "_ranked_candidates",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 99,
+          "tokens": 189
+        },
+        {
+          "name": "_ranker_candidate_lines",
+          "kind": "fn",
+          "startLine": 100,
+          "endLine": 130,
+          "tokens": 326
+        },
+        {
+          "name": "_free_path",
+          "kind": "fn",
+          "startLine": 131,
+          "endLine": 139,
+          "tokens": 75
+        },
+        {
+          "name": "write_review",
+          "kind": "fn",
+          "startLine": 140,
+          "endLine": 206,
+          "tokens": 918
+        }
+      ]
+    },
+    "aiWork/e11-validate/ranker_iter2.py": {
+      "description": "One-off edit: popularity features and hard negatives for the E11b ranker.",
+      "tokens": 1124,
+      "hash": "7cf690a757600e45",
+      "size": 3933,
+      "mtimeMs": 1796151824577.0974,
+      "updatedAt": "2026-12-01T19:03:44.808Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "rep",
+          "kind": "fn",
+          "startLine": 7,
+          "endLine": 60,
+          "tokens": 659
+        },
+        {
+          "name": "_sample",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 69,
+          "tokens": 180
+        },
+        {
+          "name": "_sample",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 85,
+          "tokens": 238
+        }
+      ]
+    },
+    "aiWork/e11-validate/ranker_iter3.py": {
+      "description": "One-off edit: back to random negatives (hard ones from the Adamic-Adar top biased the model).",
+      "tokens": 519,
+      "hash": "cbdb223af94b004b",
+      "size": 1815,
+      "mtimeMs": 1796151972323.035,
+      "updatedAt": "2026-12-01T19:06:12.562Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "rep",
+          "kind": "fn",
+          "startLine": 7,
+          "endLine": 46,
+          "tokens": 466
+        }
+      ]
+    },
+    "aiWork/e11-validate/docs_e11b.py": {
+      "description": "One-off edit: document E11b (the learned ranker) in README, AGENTS.md and the plan.",
+      "tokens": 2332,
+      "hash": "a271234596f9f0ce",
+      "size": 8394,
+      "mtimeMs": 1796152176779.6724,
+      "updatedAt": "2026-12-01T19:09:37.038Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "edit",
+          "kind": "fn",
+          "startLine": 4,
+          "endLine": 129,
+          "tokens": 2305
+        }
+      ]
+    },
+    "aiWork/e11-validate/decide_aa.py": {
+      "description": "One-off edit: L4's main ranking is Adamic-Adar (user's decision, 2026-12-01), not the ranker.",
+      "tokens": 1491,
+      "hash": "9bc627ff97faf066",
+      "size": 5367,
+      "mtimeMs": 1796153118643.883,
+      "updatedAt": "2026-12-01T19:25:19.512Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "edit",
+          "kind": "fn",
+          "startLine": 4,
+          "endLine": 100,
+          "tokens": 1462
         }
       ]
     }

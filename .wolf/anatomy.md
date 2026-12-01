@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T18:50:05.980Z
-> Files: 693 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T19:25:37.696Z
+> Files: 699 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -250,8 +250,13 @@
 
 ## aiWork/e11-validate/
 
+- `decide_aa.py` — One-off edit: L4's main ranking is Adamic-Adar (user's decision, 2026-12-01), not the ranker. (~1491 tok)
+- `docs_e11b.py` — One-off edit: document E11b (the learned ranker) in README, AGENTS.md and the plan. (~2332 tok)
 - `edit_plan_e9.py` — One-off edit of the multilevel plan: the E9 gate is dropped (user's decision, 2026-12-01). (~616 tok)
 - `edit_plan.py` — One-off edit of the multilevel plan: section 6.5 (deterministic validation) and its links. (~2489 tok)
+- `ranker_iter2.py` — One-off edit: popularity features and hard negatives for the E11b ranker. (~1124 tok)
+- `ranker_iter3.py` — One-off edit: back to random negatives (hard ones from the Adamic-Adar top biased the model). (~519 tok)
+- `wire_ranker.py` — One-off edit: wire the E11b ranker into scripts/evaluate_lbd.py. (~2549 tok)
 
 ## aiWork/e4a-check/
 
@@ -633,7 +638,8 @@
 - `knowledge_l2.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~5385 tok)
 - `knowledge_l3.py` — Level 3 of the multilevel knowledge: the themes' names, summaries and bodies (plan 5.3). (~3324 tok)
 - `knowledge_lbd_holdout.py` — The hidden-sources evaluation of level 4's discovery (plan 6.2): "one source left out". (~2475 tok)
-- `knowledge_lbd.py` — Literature-based discovery for level 4 (plan 6.2, D14): the A-B-C paths of the level-1 graph. (~9407 tok)
+- `knowledge_lbd_ranker.py` — The learned ranker of level 4 (plan 6.3, E11b): a logistic regression over explicit measures. (~2975 tok)
+- `knowledge_lbd.py` — Literature-based discovery for level 4 (plan 6.2, D14): the A-B-C paths of the level-1 graph. (~9840 tok)
 - `knowledge_report.py` — The published knowledge levels at answer time (plan section 8.1, stage E9). (~3336 tok)
 - `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~14968 tok)
 - `knowledge_rules.py` — The rules of level 3, mined from the level-1 graph (plan 5.2, D16): `helps(X, C) <= property(X, B)`. (~3784 tok)

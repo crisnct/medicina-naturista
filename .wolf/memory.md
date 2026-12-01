@@ -4892,3 +4892,11 @@ description: chronological action log per session, consolidated weekly
 | 20:44 | Created aiWork/e11-validate/edit_plan.py | — | ~2489 |
 | 20:45 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified corecte() | ~121 |
 | 20:50 | Created aiWork/e11-validate/edit_plan_e9.py | — | ~616 |
+| 20:54 | Created src/backend/ai/knowledge_lbd_ranker.py | — | ~2616 |
+| 20:55 | Created aiWork/e11-validate/wire_ranker.py | — | ~2549 |
+| 21:03 | Created aiWork/e11-validate/ranker_iter2.py | — | ~1124 |
+| 21:06 | Created aiWork/e11-validate/ranker_iter3.py | — | ~519 |
+| 21:09 | Created aiWork/e11-validate/docs_e11b.py | — | ~2332 |
+| 21:10 | Edited src/backend/ai/knowledge_lbd_ranker.py | 1→2 lines | ~48 |
+| 21:25 | Created aiWork/e11-validate/decide_aa.py | — | ~1491 |
+| 21:25 | Edited src/backend/ai/knowledge_lbd.py | inline fix | ~11 |

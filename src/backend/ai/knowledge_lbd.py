@@ -46,13 +46,16 @@ LEAKY_MEASURES = frozenset({"dossier_cosine"})
 # The measure each scope is ranked by: the winner of the hidden-sources evaluation on Romanian
 # (plan 6.2; scripts.evaluate_lbd on L1 run 29, 2026-12-01, both hidden sets together). W and RW
 # found next to nothing hidden (268 warnings, 11 reachable), so theirs is not a measured choice.
+# `all`, the ranking of level 4, is Adamic-Adar by the admin's choice (2026-12-01): LTC won by one
+# pair, the learned ranker (E11b) by three on the books but lost one on the shared pairs, and
+# Adamic-Adar ranks the true pairs higher there (MRR 0.034 against 0.033 and 0.013).
 RANKING_MEASURES: Mapping[str, str] = {
     "P": "ltc",
     "K": "ltc",
     "S": "profile_cosine",
     "N": "profile_cosine",
     "R": "context",
-    "all": "ltc",
+    "all": "adamic_adar",
     "W": "amw",
     "RW": "profile_cosine",
 }

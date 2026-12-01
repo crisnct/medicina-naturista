@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import random
 import time
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -58,7 +58,9 @@ class LbdInputs:
 
 
 @dataclass
-class _Tally:
+class Tally:
+    """What one scope found of the hidden pairs, summed over the hidden sets."""
+
     hidden: int = 0
     known: int = 0
     reachable: int = 0
@@ -111,62 +113,75 @@ def _alone(uses: Mapping[Pair, set[str]]) -> dict[str, set[Pair]]:
     return found
 
 
-def _tally(
-    tallies: dict[str, _Tally],
+# Count one hidden set into a tally: the pairs the rest already knows, those among the candidates
+# and where each ranking (by name) puts them; the random rates over the unknown pairs.
+def record(
+    tally: Tally,
     scores: Scores,
-    hidden: set[Pair],
-    hidden_unsafe: set[Pair],
+    wanted: set[Pair],
+    known: np.ndarray,
+    candidates: np.ndarray,
+    orders: Mapping[str, np.ndarray],
 ) -> None:
     graph = scores.graph
     size = len(graph.products) * len(graph.conditions)
+    pool = size - int(known.sum())
+    tally.hidden += len(wanted)
+    tally.runs += 1
+    tally.candidates += int(candidates.sum())
+    for k in TOP_K:
+        tally.add_random(f"recall@{k}", len(wanted) * min(1.0, k / pool) if pool else 0.0)
+    tally.add_random("mrr", len(wanted) * harmonic(pool))
+    flats = hidden_flats(scores, wanted, known, candidates, tally)
+    for name, order in orders.items():
+        position = np.full(size, -1, dtype=np.int64)
+        position[order] = np.arange(1, order.size + 1)
+        ranks = position[flats] if flats.size else np.zeros(0, dtype=np.int64)
+        for k in TOP_K:
+            tally.add(name, f"recall@{k}", float(((ranks > 0) & (ranks <= k)).sum()))
+        tally.add(name, "mrr", float((1.0 / ranks[ranks > 0]).sum()))
+
+
+# The flat indices of the hidden pairs among the candidates; with a tally, the known and reachable
+# ones are counted into it.
+def hidden_flats(
+    scores: Scores,
+    wanted: set[Pair],
+    known: np.ndarray,
+    candidates: np.ndarray,
+    tally: Tally | None = None,
+) -> np.ndarray:
+    graph = scores.graph
+    flats: list[int] = []
+    for product, condition in sorted(wanted):
+        row = graph.products.at.get(product)
+        column = graph.conditions.at.get(condition)
+        if row is None or column is None:
+            continue
+        if known[row, column]:
+            if tally is not None:
+                tally.known += 1
+            continue
+        if candidates[row, column]:
+            if tally is not None:
+                tally.reachable += 1
+            flats.append(row * len(graph.conditions) + column)
+    return np.array(flats, dtype=np.int64)
+
+
+def _tally(tallies: dict[str, Tally], scores: Scores, holdout: Holdout) -> None:
     for scope in SCOPES:
         safety = scope in SAFETY_SCOPES
-        wanted = hidden_unsafe if safety else hidden
-        if not wanted:
-            continue
-        tally = tallies[scope]
-        known = scores.warned if safety else scores.known
-        pool = size - int(known.sum())
-        tally.hidden += len(wanted)
-        tally.runs += 1
-        candidates = scores.candidates[scope]
-        tally.candidates += int(candidates.sum())
-        for k in TOP_K:
-            tally.add_random(f"recall@{k}", len(wanted) * min(1.0, k / pool) if pool else 0.0)
-        tally.add_random("mrr", len(wanted) * harmonic(pool))
-        flats: list[int] = []
-        for product, condition in wanted:
-            row = graph.products.at.get(product)
-            column = graph.conditions.at.get(condition)
-            if row is None or column is None:
-                continue
-            if known[row, column]:
-                tally.known += 1
-                continue
-            if candidates[row, column]:
-                tally.reachable += 1
-                flats.append(row * len(graph.conditions) + column)
-        for measure in scope_measures(scope):
-            order = ranking(scores, scope, measure)
-            position = np.full(size, -1, dtype=np.int64)
-            position[order] = np.arange(1, order.size + 1)
-            ranks = position[flats] if flats else np.zeros(0, dtype=np.int64)
-            for k in TOP_K:
-                tally.add(measure, f"recall@{k}", float(((ranks > 0) & (ranks <= k)).sum()))
-            tally.add(measure, "mrr", float((1.0 / ranks[ranks > 0]).sum()))
-
-
-def _run(
-    tallies: dict[str, _Tally],
-    inputs: LbdInputs,
-    edges: Sequence[LbdEdge],
-    known: Known,
-    hidden: set[Pair],
-    hidden_unsafe: set[Pair],
-) -> None:
-    graph = build_graph(edges)
-    scores = score(graph, known, inputs.themes, inputs.dossiers)
-    _tally(tallies, scores, hidden, hidden_unsafe)
+        wanted = holdout.hidden_unsafe if safety else holdout.hidden
+        if wanted:
+            record(
+                tallies[scope],
+                scores,
+                wanted,
+                scores.warned if safety else scores.known,
+                scores.candidates[scope],
+                {measure: ranking(scores, scope, measure) for measure in scope_measures(scope)},
+            )
 
 
 # Each scope's best measure over both hidden sets together (pairs found at 200, then the reciprocal
@@ -190,23 +205,41 @@ def _winners(*summaries: Mapping[str, Any]) -> dict[str, str]:
     }
 
 
-def holdout_evaluation(inputs: LbdInputs) -> dict[str, Any]:
-    started = time.monotonic()
+@dataclass(frozen=True)
+class Holdout:
+    """One hidden set: its name (a book, or `shared`), the rest of the graph and what it hides."""
+
+    name: str
+    edges: tuple[LbdEdge, ...]
+    known: Known
+    hidden: set[Pair]
+    hidden_unsafe: set[Pair]
+
+    @property
+    def shared(self) -> bool:
+        return self.name == SHARED
+
+    def scores(self, inputs: LbdInputs) -> Scores:
+        return score(build_graph(self.edges), self.known, inputs.themes, inputs.dossiers)
+
+
+SHARED = "shared"
+
+
+# Every book that alone states at least HOLDOUT_MIN_PAIRS uses, left out in turn, then the shared
+# pairs hidden at random (the last one, named SHARED).
+def holdouts(inputs: LbdInputs) -> Iterator[Holdout]:
     helps = _uses(inputs.edges, POSITIVE_RELATIONS)
     unsafe = _uses(inputs.edges, UNSAFE_RELATIONS)
     alone, alone_unsafe = _alone(helps), _alone(unsafe)
-    books = sorted(book for book, pairs in alone.items() if len(pairs) >= HOLDOUT_MIN_PAIRS)
-    by_books = {scope: _Tally() for scope in SCOPES}
-    for book in books:
-        rest = [
-            LbdEdge(edge.src, edge.relation, edge.dst, edge.documents - {book}, edge.fact_id)
-            for edge in inputs.edges
-            if edge.documents - {book}
-        ]
-        _run(
-            by_books,
-            inputs,
-            rest,
+    for book in sorted(book for book, pairs in alone.items() if len(pairs) >= HOLDOUT_MIN_PAIRS):
+        yield Holdout(
+            book,
+            tuple(
+                LbdEdge(edge.src, edge.relation, edge.dst, edge.documents - {book}, edge.fact_id)
+                for edge in inputs.edges
+                if edge.documents - {book}
+            ),
             inputs.known.without(document=book),
             alone[book],
             alone_unsafe.get(book, set()),
@@ -216,31 +249,45 @@ def holdout_evaluation(inputs: LbdInputs) -> dict[str, Any]:
     shared_unsafe = sorted(pair for pair, documents in unsafe.items() if len(documents) > 1)
     chosen = set(chooser.sample(shared, int(len(shared) * HOLDOUT_SHARE)))
     chosen_unsafe = set(chooser.sample(shared_unsafe, int(len(shared_unsafe) * HOLDOUT_SHARE)))
-    by_pairs = {scope: _Tally() for scope in SCOPES}
     if chosen or chosen_unsafe:
-        rest = [
-            edge
-            for edge in inputs.edges
-            if not (
-                (edge.src, edge.dst) in chosen
-                and edge.relation in POSITIVE_RELATIONS
-                or (edge.src, edge.dst) in chosen_unsafe
-                and edge.relation in UNSAFE_RELATIONS
-            )
-        ]
-        _run(
-            by_pairs,
-            inputs,
-            rest,
+        yield Holdout(
+            SHARED,
+            tuple(
+                edge
+                for edge in inputs.edges
+                if not (
+                    (edge.src, edge.dst) in chosen
+                    and edge.relation in POSITIVE_RELATIONS
+                    or (edge.src, edge.dst) in chosen_unsafe
+                    and edge.relation in UNSAFE_RELATIONS
+                )
+            ),
             inputs.known.without(pairs=frozenset(chosen | chosen_unsafe)),
             chosen,
             chosen_unsafe,
         )
+
+
+# Every scope and measure on every hidden set; `observe` sees each hidden set's scores as they are
+# computed (the ranker collects its samples there, so the graphs are scored once).
+def holdout_evaluation(
+    inputs: LbdInputs, observe: Callable[[Holdout, Scores], None] | None = None
+) -> dict[str, Any]:
+    started = time.monotonic()
+    by_books = {scope: Tally() for scope in SCOPES}
+    by_pairs = {scope: Tally() for scope in SCOPES}
+    books = 0
+    for holdout in holdouts(inputs):
+        scores = holdout.scores(inputs)
+        books += not holdout.shared
+        _tally(by_pairs if holdout.shared else by_books, scores, holdout)
+        if observe is not None:
+            observe(holdout, scores)
     books_summary = {scope: tally.summary() for scope, tally in by_books.items() if tally.hidden}
     pairs_summary = {scope: tally.summary() for scope, tally in by_pairs.items() if tally.hidden}
     return {
         "top_k": list(TOP_K),
-        "books": len(books),
+        "books": books,
         "by_books": books_summary,
         "by_shared_pairs": pairs_summary,
         "winners": _winners(books_summary, pairs_summary),

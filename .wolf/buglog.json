@@ -14179,6 +14179,24 @@
       "last_seen": "2026-12-01T17:37:58.819Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: 031 should be 033",
+      "file": "src/backend/ai/knowledge_lbd.py",
+      "root_cause": "Used \"031\" instead of \"033\"",
+      "fix": "Changed 031 → 033",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-789",
+      "timestamp": "2026-12-01T19:25:37.836Z",
+      "last_seen": "2026-12-01T19:25:37.836Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -15020,7 +15038,8 @@
     "f560cec0-8e26-4617-9172-59659f0163be": true,
     "2b54a111-1f37-4474-9a97-59b4eb920ebe": true,
     "a54c631c-9ed6-48b4-95cc-761a528e8454": true,
-    "dfbe1be4-28dd-4b35-8a2a-455a38c6c6bc": true
+    "dfbe1be4-28dd-4b35-8a2a-455a38c6c6bc": true,
+    "6e652f2b-dc18-491a-8e05-a5b081845d85": true
   },
-  "next_id": 789
+  "next_id": 790
 }
