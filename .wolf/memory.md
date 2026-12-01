@@ -4694,3 +4694,34 @@ description: chronological action log per session, consolidated weekly
 | 05:43 | Created src/backend/ai/prompts/message_classification_system.md | — | ~4194 |
 | 05:48 | Edited AGENTS.md | modified English() | ~209 |
 | 05:51 | Edited src/backend/core/language.py | modified prompt_path() | ~87 |
+
+## Session: 2026-12-01 06:00
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-01 06:12
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 06:24 | Created aiPlans/2026-12-01-vllm-gemma4-e2b-inlocuieste-qwen25.md | — | ~2735 |
+| 06:32 | Edited aiPlans/2026-12-01-vllm-gemma4-e2b-inlocuieste-qwen25.md | modified V1() | ~758 |
+| 06:48 | Session end: 2 writes across 1 files (2026-12-01-vllm-gemma4-e2b-inlocuieste-qwen25.md) | 0 reads | ~3742 tok |
+
+## Session: 2026-12-01 08:24
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-01 08:38
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 08:45 | Edited src/frontend/components/LearningControl.tsx | 1→2 lines | ~49 |
+| 08:46 | Edited src/frontend/styles.css | expanded (+10 lines) | ~200 |
+| 08:46 | Edited src/frontend/styles.css | 1→3 lines | ~38 |
+| 08:49 | Edited src/backend/ai/knowledge_dossier_inputs.py | modified _no_progress() | ~94 |
+| 08:50 | Edited src/backend/core/learning.py | 7→4 lines | ~84 |
+| 08:53 | Edited src/frontend/styles.css | 1→3 lines | ~62 |
+<!-- session:ZmQ2NTQ1NTktZTUwOC00MmJjLThmZjctMGFiYjdiMTYzNmYz -->
+| 2026-12-01T07:06:22.103Z | Learning row pulses while running; L2 preparation writes step/done/total counters shown in the Progress column; public GPU temperature badge (host agent nvidia-smi -> /models -> /api/local-models) with green/yellow/red/pulsing bands; host agent restarted and app rebuilt | src/backend/core/learning.py,src/backend/ai/knowledge_dossier_inputs.py,src/scripts/knowledge_level_two.py,src/scripts/llm_host_agent.py,src/backend/ai/local_models.py,src/frontend/components/LearningControl.tsx,src/frontend/components/LocalModelsDock.tsx,src/frontend/styles.css | ruff/mypy/typecheck ok; 684 unit + 58 frontend tests pass; live app shows GPU 38 C |

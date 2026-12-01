@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T03:51:34.982Z",
-    "fileCount": 668,
+    "lastScanned": "2026-12-01T06:53:41.089Z",
+    "fileCount": 669,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "a1ac030913699c3ac1d49e33ae6306d05b5c19c817154b7015126969a1659f1e",
-    "storeUpdatedAt": "2026-12-01T03:51:35.034Z",
-    "rootHash": "6944de0082a36def"
+    "renderedHash": "a14e2bcda31b91f478ec0513be6aead131289aa37bea27b5f96c61367472458b",
+    "storeUpdatedAt": "2026-12-01T06:53:41.102Z",
+    "rootHash": "2244c1eed37fa55e"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -169,12 +169,12 @@
       ]
     },
     "src/frontend/styles.css": {
-      "description": "Styles: 90 rules, 15 vars",
-      "tokens": 17133,
-      "hash": "fd2f162074a11adf",
-      "size": 59968,
-      "mtimeMs": 1795941048071.3306,
-      "updatedAt": "2026-11-29T08:30:49.009Z",
+      "description": "Styles: 95 rules, 15 vars",
+      "tokens": 17624,
+      "hash": "2619028775716658",
+      "size": 61684,
+      "mtimeMs": 1796108020790.2288,
+      "updatedAt": "2026-12-01T06:53:41.088Z",
       "source": "hook"
     },
     "src/backend/core/texts.py": {
@@ -15865,172 +15865,200 @@
     },
     "src/backend/core/learning.py": {
       "description": "Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the",
-      "tokens": 6495,
-      "hash": "324b8916f1e1e449",
-      "size": 22731,
-      "mtimeMs": 1795974493058.2095,
-      "updatedAt": "2026-11-29T17:48:13.293Z",
+      "tokens": 7631,
+      "hash": "742edc0129a406dc",
+      "size": 26707,
+      "mtimeMs": 1796107827826.4258,
+      "updatedAt": "2026-12-01T06:50:28.069Z",
       "source": "hook",
       "symbols": [
         {
           "name": "IndexChanges",
           "kind": "class",
-          "startLine": 54,
-          "endLine": 71,
+          "startLine": 59,
+          "endLine": 76,
           "tokens": 165
         },
         {
           "name": "KnowledgeRun",
           "kind": "class",
-          "startLine": 72,
-          "endLine": 113,
-          "tokens": 451
+          "startLine": 77,
+          "endLine": 125,
+          "tokens": 504
         },
         {
           "name": "LearningSnapshot",
           "kind": "class",
-          "startLine": 114,
-          "endLine": 131,
+          "startLine": 126,
+          "endLine": 143,
           "tokens": 249
         },
         {
           "name": "BuildJobs",
           "kind": "class",
-          "startLine": 132,
-          "endLine": 164,
+          "startLine": 144,
+          "endLine": 176,
           "tokens": 337
         },
         {
           "name": "LanguageState",
           "kind": "class",
-          "startLine": 165,
-          "endLine": 179,
+          "startLine": 177,
+          "endLine": 191,
           "tokens": 160
         },
         {
           "name": "GenerationState",
           "kind": "class",
-          "startLine": 180,
-          "endLine": 184,
+          "startLine": 192,
+          "endLine": 198,
+          "tokens": 78
+        },
+        {
+          "name": "PreparationState",
+          "kind": "class",
+          "startLine": 199,
+          "endLine": 204,
           "tokens": 27
         },
         {
           "name": "LevelState",
           "kind": "class",
-          "startLine": 185,
-          "endLine": 200,
-          "tokens": 144
+          "startLine": 205,
+          "endLine": 222,
+          "tokens": 183
         },
         {
           "name": "IndexChangesState",
           "kind": "class",
-          "startLine": 201,
-          "endLine": 208,
+          "startLine": 223,
+          "endLine": 230,
           "tokens": 40
         },
         {
           "name": "LearningState",
           "kind": "class",
-          "startLine": 209,
-          "endLine": 219,
+          "startLine": 231,
+          "endLine": 241,
           "tokens": 76
         },
         {
           "name": "update_speed",
           "kind": "fn",
-          "startLine": 220,
-          "endLine": 228,
-          "tokens": 138
+          "startLine": 242,
+          "endLine": 250,
+          "tokens": 136
+        },
+        {
+          "name": "blended_speed",
+          "kind": "fn",
+          "startLine": 251,
+          "endLine": 264,
+          "tokens": 180
         },
         {
           "name": "abandoned",
           "kind": "fn",
-          "startLine": 229,
-          "endLine": 240,
+          "startLine": 265,
+          "endLine": 276,
           "tokens": 142
         },
         {
           "name": "up_to_date",
           "kind": "fn",
-          "startLine": 241,
-          "endLine": 255,
+          "startLine": 277,
+          "endLine": 291,
           "tokens": 117
         },
         {
           "name": "_consolidation_outdated",
           "kind": "fn",
-          "startLine": 256,
-          "endLine": 264,
+          "startLine": 292,
+          "endLine": 300,
           "tokens": 88
         },
         {
           "name": "published_levels",
           "kind": "fn",
-          "startLine": 265,
-          "endLine": 273,
+          "startLine": 301,
+          "endLine": 309,
           "tokens": 136
         },
         {
           "name": "plan_start",
           "kind": "fn",
-          "startLine": 274,
-          "endLine": 307,
+          "startLine": 310,
+          "endLine": 343,
           "tokens": 312
         },
         {
           "name": "_iso",
           "kind": "fn",
-          "startLine": 308,
-          "endLine": 311,
+          "startLine": 344,
+          "endLine": 347,
           "tokens": 32
         },
         {
           "name": "_outdated",
           "kind": "fn",
-          "startLine": 312,
-          "endLine": 338,
+          "startLine": 348,
+          "endLine": 374,
           "tokens": 246
         },
         {
           "name": "_status",
           "kind": "fn",
-          "startLine": 339,
-          "endLine": 364,
+          "startLine": 375,
+          "endLine": 400,
           "tokens": 332
         },
         {
           "name": "_level_one_work",
           "kind": "fn",
-          "startLine": 365,
-          "endLine": 393,
+          "startLine": 401,
+          "endLine": 429,
           "tokens": 257
         },
         {
           "name": "_speed",
           "kind": "fn",
-          "startLine": 394,
-          "endLine": 405,
+          "startLine": 430,
+          "endLine": 441,
           "tokens": 206
         },
         {
           "name": "_embedding_work",
           "kind": "fn",
-          "startLine": 406,
-          "endLine": 420,
-          "tokens": 200
+          "startLine": 442,
+          "endLine": 459,
+          "tokens": 280
+        },
+        {
+          "name": "_upper_level_work",
+          "kind": "fn",
+          "startLine": 460,
+          "endLine": 485,
+          "tokens": 348
+        },
+        {
+          "name": "_preparation",
+          "kind": "fn",
+          "startLine": 486,
+          "endLine": 495,
+          "tokens": 132
         },
         {
           "name": "learning_state",
           "kind": "fn",
-          "startLine": 421,
-          "endLine": 549,
-          "tokens": 1665
+          "startLine": 496,
+          "endLine": 630,
+          "tokens": 1762
         },
         {
           "name": "removal_confirmation",
           "kind": "fn",
-          "startLine": 550,
-          "endLine": 567,
+          "startLine": 631,
+          "endLine": 648,
           "tokens": 190
         }
       ]
@@ -16213,11 +16241,11 @@
     },
     "src/frontend/components/LearningControl.tsx": {
       "description": "STATUS_LABELS",
-      "tokens": 6909,
-      "hash": "6c24ff2c264c88e3",
-      "size": 24189,
-      "mtimeMs": 1796094557385.135,
-      "updatedAt": "2026-12-01T03:09:17.655Z",
+      "tokens": 6928,
+      "hash": "82db382f3083078f",
+      "size": 24256,
+      "mtimeMs": 1796107558834.4077,
+      "updatedAt": "2026-12-01T06:45:59.102Z",
       "source": "hook",
       "symbols": [
         {
@@ -16294,35 +16322,35 @@
           "name": "LevelRow",
           "kind": "fn",
           "startLine": 136,
-          "endLine": 224,
-          "tokens": 1209
+          "endLine": 225,
+          "tokens": 1228
         },
         {
           "name": "LearningDialog",
           "kind": "fn",
-          "startLine": 225,
-          "endLine": 418,
+          "startLine": 226,
+          "endLine": 419,
           "tokens": 2954
         },
         {
           "name": "playFinishedChime",
           "kind": "fn",
-          "startLine": 419,
-          "endLine": 440,
+          "startLine": 420,
+          "endLine": 441,
           "tokens": 304
         },
         {
           "name": "useFinishedChime",
           "kind": "fn",
-          "startLine": 441,
-          "endLine": 453,
+          "startLine": 442,
+          "endLine": 454,
           "tokens": 164
         },
         {
           "name": "LearningControl",
           "kind": "fn",
-          "startLine": 454,
-          "endLine": 475,
+          "startLine": 455,
+          "endLine": 476,
           "tokens": 286
         }
       ]
@@ -17387,11 +17415,11 @@
     },
     "src/backend/ai/knowledge_dossier_inputs.py": {
       "description": "Inputs of the level 2 dossiers (plan section 26), read once per build in one index snapshot.",
-      "tokens": 8906,
-      "hash": "1818c6817da767c6",
-      "size": 31172,
-      "mtimeMs": 1796034656216.4763,
-      "updatedAt": "2026-11-30T10:30:56.464Z",
+      "tokens": 9050,
+      "hash": "cf4ba0582e57f9e1",
+      "size": 31677,
+      "mtimeMs": 1796107768489.4885,
+      "updatedAt": "2026-12-01T06:49:28.908Z",
       "source": "hook",
       "symbols": [
         {
@@ -17405,162 +17433,169 @@
           "name": "DossierPlan",
           "kind": "class",
           "startLine": 104,
-          "endLine": 123,
-          "tokens": 232
+          "endLine": 127,
+          "tokens": 287
+        },
+        {
+          "name": "_no_progress",
+          "kind": "fn",
+          "startLine": 128,
+          "endLine": 132,
+          "tokens": 27
         },
         {
           "name": "PlanSources",
           "kind": "class",
-          "startLine": 124,
-          "endLine": 134,
+          "startLine": 133,
+          "endLine": 143,
           "tokens": 101
         },
         {
           "name": "_Facts",
           "kind": "class",
-          "startLine": 135,
-          "endLine": 139,
+          "startLine": 144,
+          "endLine": 148,
           "tokens": 59
         },
         {
           "name": "_qualifiers",
           "kind": "fn",
-          "startLine": 140,
-          "endLine": 145,
+          "startLine": 149,
+          "endLine": 154,
           "tokens": 51
         },
         {
           "name": "dossier_fact",
           "kind": "fn",
-          "startLine": 146,
-          "endLine": 176,
+          "startLine": 155,
+          "endLine": 185,
           "tokens": 308
         },
         {
           "name": "_index_facts",
           "kind": "fn",
-          "startLine": 177,
-          "endLine": 189,
+          "startLine": 186,
+          "endLine": 198,
           "tokens": 157
         },
         {
           "name": "_unique",
           "kind": "fn",
-          "startLine": 190,
-          "endLine": 196,
+          "startLine": 199,
+          "endLine": 205,
           "tokens": 106
         },
         {
           "name": "_terms",
           "kind": "fn",
-          "startLine": 197,
-          "endLine": 208,
+          "startLine": 206,
+          "endLine": 217,
           "tokens": 133
         },
         {
           "name": "_plan",
           "kind": "fn",
-          "startLine": 209,
-          "endLine": 245,
+          "startLine": 218,
+          "endLine": 254,
           "tokens": 364
         },
         {
           "name": "_top",
           "kind": "fn",
-          "startLine": 246,
-          "endLine": 291,
+          "startLine": 255,
+          "endLine": 300,
           "tokens": 474
         },
         {
           "name": "_recommendations",
           "kind": "fn",
-          "startLine": 292,
-          "endLine": 338,
+          "startLine": 301,
+          "endLine": 347,
           "tokens": 551
         },
         {
           "name": "_fold",
           "kind": "fn",
-          "startLine": 339,
-          "endLine": 342,
+          "startLine": 348,
+          "endLine": 351,
           "tokens": 22
         },
         {
           "name": "names_any",
           "kind": "fn",
-          "startLine": 343,
-          "endLine": 355,
+          "startLine": 352,
+          "endLine": 364,
           "tokens": 162
         },
         {
           "name": "closest_mention",
           "kind": "fn",
-          "startLine": 356,
-          "endLine": 373,
+          "startLine": 365,
+          "endLine": 382,
           "tokens": 222
         },
         {
           "name": "_prohibitions",
           "kind": "fn",
-          "startLine": 374,
-          "endLine": 393,
+          "startLine": 383,
+          "endLine": 402,
           "tokens": 196
         },
         {
           "name": "_condition_plans",
           "kind": "fn",
-          "startLine": 394,
-          "endLine": 498,
-          "tokens": 1175
+          "startLine": 403,
+          "endLine": 515,
+          "tokens": 1220
         },
         {
           "name": "mentions",
           "kind": "fn",
-          "startLine": 499,
-          "endLine": 518,
+          "startLine": 516,
+          "endLine": 535,
           "tokens": 233
         },
         {
           "name": "_herb_plans",
           "kind": "fn",
-          "startLine": 519,
-          "endLine": 667,
+          "startLine": 536,
+          "endLine": 684,
           "tokens": 1652
         },
         {
           "name": "free_facts",
           "kind": "fn",
-          "startLine": 668,
-          "endLine": 677,
+          "startLine": 685,
+          "endLine": 694,
           "tokens": 120
         },
         {
           "name": "FreeGrouping",
           "kind": "class",
-          "startLine": 678,
-          "endLine": 686,
+          "startLine": 695,
+          "endLine": 703,
           "tokens": 127
         },
         {
           "name": "free_plans",
           "kind": "fn",
-          "startLine": 687,
-          "endLine": 738,
+          "startLine": 704,
+          "endLine": 755,
           "tokens": 516
         },
         {
           "name": "dossier_fragments",
           "kind": "fn",
-          "startLine": 739,
-          "endLine": 753,
+          "startLine": 756,
+          "endLine": 770,
           "tokens": 159
         },
         {
           "name": "dossier_plans",
           "kind": "fn",
-          "startLine": 754,
-          "endLine": 788,
-          "tokens": 423
+          "startLine": 771,
+          "endLine": 807,
+          "tokens": 433
         }
       ]
     },
@@ -18901,6 +18936,15 @@
       "size": 9311,
       "mtimeMs": 1796096517044.8643,
       "updatedAt": "2026-12-01T03:41:57.910Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-01-vllm-gemma4-e2b-inlocuieste-qwen25.md": {
+      "description": "Plan: Gemma 4 E2B prin vLLM in locul lui Qwen2.5-7B",
+      "tokens": 3261,
+      "hash": "2b99bde0eee3d29e",
+      "size": 13042,
+      "mtimeMs": 1796099555812.3113,
+      "updatedAt": "2026-12-01T04:32:36.054Z",
       "source": "hook"
     }
   },

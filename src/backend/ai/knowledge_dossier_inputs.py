@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -118,6 +118,15 @@ class DossierPlan:
     # line; None gives the product's line of what the model was given.
     quotes: dict[str, list[list[int]]] = field(default_factory=dict)
     footer: str | None = None
+
+
+# Told while the plans are read, so the popup shows the preparation moving: the step
+# ("conditions", "products") and how many of its subjects are done, of how many.
+PlanProgress = Callable[[str, int, int], None]
+
+
+def _no_progress(step: str, done: int, total: int) -> None:
+    pass
 
 
 @dataclass(frozen=True)
@@ -400,6 +409,7 @@ def _condition_plans(
     chunk_shas: Mapping[int, str],
     settings: Settings,
     locations: Mapping[str, Sequence[tuple[str, int, int]]],
+    progress: PlanProgress = _no_progress,
 ) -> list[DossierPlan]:
     in_chunks = {
         str(name)
@@ -427,9 +437,13 @@ def _condition_plans(
     herb_names = {herb.id: herb.ro for herb in herbs}
     key_names = {f"herb:{herb.ro}": herb.ro for herb in herbs}
     plans = []
-    for condition in load_dictionary().conditions:
-        if condition.name not in in_chunks and condition.name not in with_facts:
-            continue
+    conditions = [
+        condition
+        for condition in load_dictionary().conditions
+        if condition.name in in_chunks or condition.name in with_facts
+    ]
+    for done, condition in enumerate(conditions):
+        progress("conditions", done, len(conditions))
         key = f"condition:{condition.name}"
         resolved = ResolvedQuery((QuerySegment(condition.name, (condition,), "", True),))
         found = (
@@ -534,6 +548,7 @@ def _herb_plans(
     chunk_shas: Mapping[int, str],
     settings: Settings,
     locations: Mapping[str, Sequence[tuple[str, int, int]]],
+    progress: PlanProgress = _no_progress,
 ) -> list[DossierPlan]:
     herbs = catalog_snapshot(connection).catalog.herbs
     safety = (
@@ -552,7 +567,8 @@ def _herb_plans(
     lookups = {}
     recommended: dict[int, list[Recommendation]] = {}
     caution_shas: dict[int, list[str]] = {}
-    for herb in herbs:
+    for done, herb in enumerate(herbs):
+        progress("products", done, len(herbs))
         lookups[herb.id] = herb_conditions_for(
             connection, herb, settings, (sources.safety_run, sources.safety_status)
         )
@@ -585,6 +601,7 @@ def _herb_plans(
         and not facts.by_subject.get(f"herb:{herb.ro}")
         and not facts.by_object.get(f"herb:{herb.ro}")
     }
+    progress("products", len(herbs), len(herbs))
     mentioned = mentions(silent, fragments.values(), linker)
     plans = []
     for herb in herbs:
@@ -765,6 +782,7 @@ def dossier_plans(
     linker: CatalogLinker,
     language: Language,
     settings: Settings,
+    progress: PlanProgress = _no_progress,
 ) -> tuple[list[DossierPlan], PlanSources]:
     facts = _index_facts(fact_rows)
     fragments = tuple(fragments)
@@ -789,9 +807,18 @@ def dossier_plans(
             ).fetchall()
         }
         plans = _condition_plans(
-            connection, language, facts, by_sha, sources, chunk_shas, settings, locations
+            connection, language, facts, by_sha, sources, chunk_shas, settings, locations, progress
         )
         plans += _herb_plans(
-            connection, language, facts, by_sha, linker, sources, chunk_shas, settings, locations
+            connection,
+            language,
+            facts,
+            by_sha,
+            linker,
+            sources,
+            chunk_shas,
+            settings,
+            locations,
+            progress,
         )
     return plans, sources

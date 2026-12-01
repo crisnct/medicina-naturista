@@ -37,6 +37,17 @@ const PHASE_LABELS = {
   preparing: "interface.learning_phase_preparing",
   writing: "interface.learning_phase_writing",
 } as const;
+// The steps of a level-2 preparation, in order, and the unit of the steps that count subjects.
+const PREPARATION_STEPS = {
+  facts: "interface.learning_preparing_facts",
+  conditions: "interface.learning_preparing_conditions",
+  products: "interface.learning_preparing_products",
+  grouping: "interface.learning_preparing_grouping",
+} as const;
+const PREPARATION_UNITS = {
+  conditions: "interface.learning_units_conditions",
+  products: "interface.learning_units_products",
+} as const;
 // A level whose build process exists: it can be stopped, not started.
 const WORKING = new Set(["running", "stopping", "paused_for_report"]);
 // Unfinished runs of a language, whose saved progress the next start continues.
@@ -133,6 +144,43 @@ function LanguageLine({ item, level }: { item: LearningLanguageState; level: num
   return <li>{parts.join(" · ")}</li>;
 }
 
+// The minutes a level-2 run prepares before it counts a dossier: the step (of how many), its subjects
+// done with a bar when it counts them, so the admin sees the build moving.
+function PreparationProgress({ preparation, phase }: {
+  preparation: NonNullable<LearningLevelState["preparation"]>;
+  phase: string | null;
+}) {
+  const steps = Object.keys(PREPARATION_STEPS);
+  const index = steps.indexOf(preparation.step);
+  const { done, total } = preparation;
+  const unit = PREPARATION_UNITS[preparation.step as keyof typeof PREPARATION_UNITS];
+  const counted = unit !== undefined && done !== null && total !== null && total > 0;
+  return (
+    <>
+      {counted && (
+        <>
+          <ProgressUnits text={tr(unit, { done: number(done), total: number(total) })}
+            count={`${number(done)} / ${number(total)}`} />
+          <span className="learning-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100}
+            aria-valuenow={Math.min(100, Math.round((done / total) * 100))}>
+            <span style={{ width: `${Math.min(100, Math.round((done / total) * 100))}%` }} />
+          </span>
+        </>
+      )}
+      {phase && <span className="learning-phase">{phase}</span>}
+      {index >= 0 && (
+        <span className="learning-phase learning-preparing-step">
+          {tr("interface.learning_preparing_step", {
+            step: index + 1,
+            steps: steps.length,
+            name: tr(PREPARATION_STEPS[preparation.step as keyof typeof PREPARATION_STEPS]),
+          })}
+        </span>
+      )}
+    </>
+  );
+}
+
 function LevelRow({ level, state, busy, onStart, onStop }: {
   level: LearningLevelState;
   state: LearningState;
@@ -173,7 +221,8 @@ function LevelRow({ level, state, busy, onStart, onStop }: {
     );
   }
   return (
-    <tr className={`learning-level-${level.level}${level.implemented ? "" : " learning-row-disabled"}`}>
+    <tr className={`learning-level-${level.level}${level.implemented ? "" : " learning-row-disabled"}${
+      LEARNING.has(level.status) ? " learning-row-active" : ""}`}>
       <th scope="row" className="learning-level-cell">
         <span className="learning-level">L{level.level}</span>
         <span className="learning-level-name">{tr(LEVEL_NAMES[level.level as keyof typeof LEVEL_NAMES])}</span>
@@ -190,7 +239,8 @@ function LevelRow({ level, state, busy, onStart, onStop }: {
         )}
       </td>
       <td>
-        {progress !== null && level.unitsDone !== null && level.unitsTotal !== null ? (
+        {level.preparation ? <PreparationProgress preparation={level.preparation} phase={phase} /> :
+          progress !== null && level.unitsDone !== null && level.unitsTotal !== null ? (
           <>
             <ProgressUnits
               text={tr(level.phase === "embedding" ? "interface.learning_units_embedding" : level.level === 2 ? "interface.learning_units_dossiers" : "interface.learning_units",

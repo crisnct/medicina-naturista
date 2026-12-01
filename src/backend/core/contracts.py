@@ -175,6 +175,13 @@ class LocalModelsState(TypedDict):
     available: bool
     partial: bool
     models: list[LocalModel]
+    # The host GPU's temperature in degrees Celsius, as the host agent read it; None when unknown.
+    gpuTemperatureC: float | None
+    # The host's memory in use and in total, in GB (RAM, and the GPU's VRAM); None when unknown.
+    ramUsedGb: float | None
+    ramTotalGb: float | None
+    vramUsedGb: float | None
+    vramTotalGb: float | None
 
 
 class ReadLocalModels(Protocol):

@@ -35,7 +35,40 @@ _VLLM_OTHERS: dict[str, tuple[str, LocalModelRole]] = {
     "vllm-embed": (DEFAULT_MODEL, "index_embedding"),
     "vllm-translate": ("translategemma", "translation"),
 }
-_UNAVAILABLE: LocalModelsState = {"available": False, "partial": False, "models": []}
+_UNAVAILABLE: LocalModelsState = {
+    "available": False,
+    "partial": False,
+    "models": [],
+    "gpuTemperatureC": None,
+    "ramUsedGb": None,
+    "ramTotalGb": None,
+    "vramUsedGb": None,
+    "vramTotalGb": None,
+}
+
+
+# The agent's GPU temperature, when it is a plausible number of degrees Celsius.
+def _temperature(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value) if 0 <= value < 150 else None
+
+
+# The agent's RAM or VRAM ("ram", "vram") in use and in total, in GB; None for both unless both are
+# plausible.
+def _memory(agent: dict[str, Any] | None, kind: str) -> tuple[float | None, float | None]:
+    used = agent.get(f"{kind}UsedGb") if agent else None
+    total = agent.get(f"{kind}TotalGb") if agent else None
+    if (
+        isinstance(used, (int, float))
+        and isinstance(total, (int, float))
+        and not isinstance(used, bool)
+        and not isinstance(total, bool)
+        and 0 <= used <= total
+        and total > 0
+    ):
+        return float(used), float(total)
+    return None, None
 
 
 # Ollama names a model without a tag `<name>:latest`.
@@ -97,10 +130,16 @@ class LocalModels:
             models.extend(self._vllm(status))
         if agent is not None:
             models.extend(self._colibri(agent.get("colibri")))
+        ram, vram = _memory(agent, "ram"), _memory(agent, "vram")
         return {
             "available": True,
             "partial": status is None or agent is None,
             "models": models,
+            "gpuTemperatureC": _temperature(agent.get("gpuTemperatureC") if agent else None),
+            "ramUsedGb": ram[0],
+            "ramTotalGb": ram[1],
+            "vramUsedGb": vram[0],
+            "vramTotalGb": vram[1],
         }
 
     def _get(self, path: str) -> dict[str, Any] | None:

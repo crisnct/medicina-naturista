@@ -578,6 +578,20 @@ export const TEXT_PARAMETERS = {
   "interface.model_huggingface_deepseek_flash": [],
   "interface.model_grok43": [],
   "interface.local_models_title": [],
+  "interface.gpu_temperature": [
+    "temperature"
+  ],
+  "interface.gpu_temperature_title": [],
+  "interface.ram_usage": [
+    "total",
+    "used"
+  ],
+  "interface.vram_usage": [
+    "total",
+    "used"
+  ],
+  "interface.ram_usage_title": [],
+  "interface.vram_usage_title": [],
   "interface.local_models_toggle_open": [],
   "interface.local_models_toggle_close": [],
   "interface.local_models_empty": [],
@@ -706,6 +720,23 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.learning_phase_preparing": [],
   "interface.learning_phase_writing": [],
+  "interface.learning_preparing_step": [
+    "name",
+    "step",
+    "steps"
+  ],
+  "interface.learning_preparing_facts": [],
+  "interface.learning_preparing_conditions": [],
+  "interface.learning_preparing_products": [],
+  "interface.learning_preparing_grouping": [],
+  "interface.learning_units_conditions": [
+    "done",
+    "total"
+  ],
+  "interface.learning_units_products": [
+    "done",
+    "total"
+  ],
   "interface.learning_index_changes_title": [],
   "interface.learning_index_changes": [
     "language",

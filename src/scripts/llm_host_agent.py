@@ -206,6 +206,50 @@ def vram_gb() -> tuple[float | None, float | None]:
     return round(free / 1024, 1), round(total / 1024, 1)
 
 
+# Physical memory in use and in total, in GB, as the app's window shows them: in use is what is not
+# available (the standby cache counts as available, as in Task Manager); None when Windows fails.
+def ram_usage_gb() -> tuple[float | None, float | None]:
+    status = _MemoryStatus()
+    status.dwLength = ctypes.sizeof(_MemoryStatus)
+    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+        return None, None
+    used = status.ullTotalPhys - status.ullAvailPhys
+    return round(used / 1024**3, 1), round(status.ullTotalPhys / 1024**3, 1)
+
+
+# The first NVIDIA GPU for the app's window: its core temperature in degrees Celsius and its memory
+# in use and in total in GB, read in one nvidia-smi call; None each when nvidia-smi is missing,
+# fails or reports none.
+def gpu_usage() -> dict[str, float | None]:
+    unknown: dict[str, float | None] = {
+        "gpuTemperatureC": None,
+        "vramUsedGb": None,
+        "vramTotalGb": None,
+    }
+    try:
+        output = subprocess.run(
+            [
+                "nvidia-smi",
+                "--query-gpu=temperature.gpu,memory.used,memory.total",
+                "--format=csv,noheader,nounits",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=COMMAND_TIMEOUT_SECONDS,
+            stdin=subprocess.DEVNULL,
+            creationflags=CREATE_NO_WINDOW,
+            check=True,
+        ).stdout
+        temperature, used, total = (float(value) for value in output.splitlines()[0].split(","))
+    except (OSError, subprocess.SubprocessError, ValueError, IndexError):
+        return unknown
+    return {
+        "gpuTemperatureC": temperature,
+        "vramUsedGb": round(used / 1024, 1),
+        "vramTotalGb": round(total / 1024, 1),
+    }
+
+
 # The working set of every process with this image name, in GB; None when none runs or tasklist
 # fails. Its memory column is "12,345 K" or "12.345 K" depending on the locale.
 def process_memory_gb(image: str) -> float | None:
@@ -530,7 +574,14 @@ class Agent:
                 "ramGb": process_memory_gb(COLIBRI_ENGINE_IMAGE),
                 "vramGb": self._colibri_vram_gb,
             }
-        return {"ollama": ollama, "colibri": colibri}
+        ram_used, ram_total = ram_usage_gb()
+        return {
+            "ollama": ollama,
+            "colibri": colibri,
+            **gpu_usage(),
+            "ramUsedGb": ram_used,
+            "ramTotalGb": ram_total,
+        }
 
     # The request `coli stop` makes; the forced stop above remains for a server that ignores it.
     def _request_graceful_stop(self) -> None:

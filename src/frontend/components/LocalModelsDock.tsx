@@ -1,7 +1,7 @@
 import { useState } from "react";
-import type { LocalModel, LocalModelRuntime } from "../api/types";
+import type { LocalModel, LocalModelRuntime, LocalModelsState } from "../api/types";
 import { useLocalModels, useUnloadLocalModel } from "../hooks/useLocalModels";
-import { tr } from "../lib/texts";
+import { locale, tr } from "../lib/texts";
 import { LearningControl } from "./LearningControl";
 
 const RUNTIMES: LocalModelRuntime[] = ["ollama", "vllm", "colibri"];
@@ -21,6 +21,63 @@ const ROLE_LABELS = {
 const OPEN_KEY = "naturist_local_models_open";
 // Below this width the window would cover the chat, so it starts as the pill there.
 const NARROW_QUERY = "(max-width: 640px)";
+
+// The GPU temperature's colour band: up to 50 °C green, to 60 yellow, to 70 red, above it a
+// pulsing bright red.
+function temperatureBand(celsius: number): "cool" | "warm" | "hot" | "critical" {
+  if (celsius <= 50) return "cool";
+  if (celsius <= 60) return "warm";
+  if (celsius <= 70) return "hot";
+  return "critical";
+}
+
+const gigabytes = (value: number) => value.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+// One memory's use with a thin bar; nothing when the host did not report it.
+function MemoryUsage({ used, total, text, title }: {
+  used: number | null | undefined;
+  total: number | null | undefined;
+  text: "interface.ram_usage" | "interface.vram_usage";
+  title: "interface.ram_usage_title" | "interface.vram_usage_title";
+}) {
+  if (used === null || used === undefined || !total) return null;
+  const percent = Math.min(100, Math.round((used / total) * 100));
+  return (
+    <div className="host-memory" title={tr(title)}>
+      <span className="host-memory-text">{tr(text, { used: gigabytes(used), total: gigabytes(total) })}</span>
+      <span className="host-memory-bar" role="progressbar" aria-label={tr(title)}
+        aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+        <span style={{ width: `${percent}%` }} />
+      </span>
+    </div>
+  );
+}
+
+// The host's GPU temperature, and under it the RAM and VRAM in use, at the top of the stack; the
+// server sends them only to the admin, and each part shows only when reported.
+function HostUsage({ state }: { state: LocalModelsState | undefined }) {
+  const celsius = state?.gpuTemperatureC;
+  const memory = [
+    <MemoryUsage key="ram" used={state?.ramUsedGb} total={state?.ramTotalGb}
+      text="interface.ram_usage" title="interface.ram_usage_title" />,
+    <MemoryUsage key="vram" used={state?.vramUsedGb} total={state?.vramTotalGb}
+      text="interface.vram_usage" title="interface.vram_usage_title" />,
+  ];
+  const hasMemory = Boolean(state?.ramTotalGb || state?.vramTotalGb);
+  if ((celsius === null || celsius === undefined) && !hasMemory) return null;
+  return (
+    <div className="host-usage">
+      {celsius !== null && celsius !== undefined && (
+        <div className={`gpu-temperature gpu-temperature-${temperatureBand(celsius)}`}
+          title={tr("interface.gpu_temperature_title")}>
+          <span aria-hidden="true">🌡️</span>
+          {tr("interface.gpu_temperature", { temperature: celsius.toLocaleString(locale(), { maximumFractionDigits: 2 }) })}
+        </div>
+      )}
+      {hasMemory && memory}
+    </div>
+  );
+}
 
 function initiallyOpen(): boolean {
   try {
@@ -76,9 +133,11 @@ export function LocalModelsDock() {
   };
 
   const learning = state?.canLearn ? <LearningControl /> : null;
+  const temperature = <HostUsage state={state} />;
   if (!open) {
     return (
       <div className="local-dock-stack">
+        {temperature}
         {learning}
         <button type="button" className="local-models-pill" aria-expanded="false"
           aria-label={tr("interface.local_models_toggle_open")} title={tr("interface.local_models_title")}
@@ -93,6 +152,7 @@ export function LocalModelsDock() {
   const unavailable = query.isError || (state !== undefined && !state.available);
   return (
     <div className="local-dock-stack">
+      {temperature}
       {learning}
       <aside className="local-models-dock" aria-label={tr("interface.local_models_title")}>
         <header className="local-models-header">

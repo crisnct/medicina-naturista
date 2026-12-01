@@ -1437,7 +1437,10 @@ button.cat-toggle.cat-toggle-open svg {
     /* Keep the explicitly requested slow progress indicator visible in motion. */
     .loader { animation-duration: 0.5s !important; }
     /* The admin chose that learning always pulses. */
-    .learning-button-active { animation-duration: 1.6s !important; }
+    .learning-button-active,
+    .learning-row-active > th,
+    .learning-row-active > td { animation-duration: 1.6s !important; }
+    .gpu-temperature-critical { animation-duration: 1s !important; }
 }
 
 /* Shared hierarchy and disclosure controls for the full conversation flow. */
@@ -1777,6 +1780,56 @@ p.source-important {
     border: 1px solid var(--nature-border);
     box-shadow: 0 3px 12px rgb(36 51 46 / .12);
 }
+/* The GPU temperature above the stack, coloured by band: green up to 50 °C, yellow to 60, red to
+   70, and above 70 a bright red that pulses (also when the system asks for less motion). */
+.gpu-temperature {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-family: "Roboto Condensed", Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 3px 12px rgb(36 51 46 / .12);
+}
+.gpu-temperature-cool { color: #1f5e33; background: #d4efdc; border-color: #3f9a5c; }
+.gpu-temperature-warm { color: #6b4e00; background: #fbe98a; border-color: #d4b106; }
+.gpu-temperature-hot { color: #fff; background: #c62828; border-color: #8e1b1b; }
+.gpu-temperature-critical {
+    color: #fff;
+    background: #ff1a1a;
+    border-color: #b30000;
+    animation: gpu-temperature-pulse 1s ease-in-out infinite;
+}
+@keyframes gpu-temperature-pulse {
+    0%, 100% { background-color: #ff1a1a; box-shadow: 0 0 0 0 rgb(255 26 26 / .6); }
+    50% { background-color: #b30000; box-shadow: 0 0 0 6px rgb(255 26 26 / 0); }
+}
+/* One card: the temperature on top as a coloured band, under it the RAM and VRAM in use, each
+   with a thin bar. */
+.host-usage {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 170px;
+    padding: 5px;
+    border: 1px solid var(--nature-border);
+    border-radius: 10px;
+    background: var(--nature-surface);
+    box-shadow: 0 3px 12px rgb(36 51 46 / .12);
+    font-family: "Roboto Condensed", Arial, sans-serif;
+    font-size: 12px;
+    color: var(--nature-text);
+}
+.host-usage .gpu-temperature { display: flex; border-radius: 7px; box-shadow: none; }
+.host-memory:last-child { padding-bottom: 2px; }
+.host-memory { display: flex; flex-direction: column; gap: 2px; padding: 0 4px; }
+.host-memory-text { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.host-memory-bar { display: block; height: 4px; border-radius: 999px; background: var(--nature-soft); overflow: hidden; }
+.host-memory-bar > span { display: block; height: 100%; background: var(--nature-primary); }
 .local-models-dock {
     width: min(220px, calc(100vw - 24px));
     max-height: min(45vh, 320px);
@@ -2034,6 +2087,16 @@ p.source-important {
 .learning-level-4 > th, .learning-level-4 > td { background: #f1ebfa; }
 .learning-level-4 > .learning-level-cell { border-left-color: #8a63c9; }
 .learning-level-4 .learning-level { color: #5e3f94; }
+/* The learning level's whole row pulses like the learning button, in the level's colours. */
+.learning-level-1 { --learning-calm: #e8f1fb; --learning-peak: #c9def5; }
+.learning-level-2 { --learning-calm: #e6f4ea; --learning-peak: #c6e6cf; }
+.learning-level-3 { --learning-calm: #fdf3e1; --learning-peak: #f8e0b0; }
+.learning-level-4 { --learning-calm: #f1ebfa; --learning-peak: #ddd0f3; }
+.learning-row-active > th, .learning-row-active > td { animation: learning-row-pulse 1.6s ease-in-out infinite; }
+@keyframes learning-row-pulse {
+    0%, 100% { background-color: var(--learning-calm); }
+    50% { background-color: var(--learning-peak); }
+}
 .learning-status { font-weight: 700; }
 .learning-status-running, .learning-status-stopping, .learning-status-paused_for_report { color: var(--nature-primary); }
 .learning-status-published { color: var(--nature-success); }
@@ -2055,6 +2118,8 @@ p.source-important {
 .learning-phase { font-size: 12px; color: var(--nature-muted); }
 /* The live generation speed goes on its own line, under the phase. */
 .learning-generation { display: block; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* The step of a level-2 preparation, on its own line under the phase. */
+.learning-preparing-step { display: block; }
 .learning-eta { white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* The count and the model name keep one line (the unit of the count goes on the next one): the
    table widens their columns and the state column, which wraps, gives the room. */

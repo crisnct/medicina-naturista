@@ -194,6 +194,14 @@ class GenerationState(TypedDict):
     activeRequests: int
 
 
+# The step of a level-2 run that prepares its dossiers (facts, conditions, products, grouping),
+# with the subjects done of the step when it counts them (None when it does not).
+class PreparationState(TypedDict):
+    step: str
+    done: int | None
+    total: int | None
+
+
 class LevelState(TypedDict):
     level: int
     implemented: bool
@@ -207,6 +215,8 @@ class LevelState(TypedDict):
     languages: list[LanguageState]
     # Only on a running or stopping level whose model a vLLM server serves; None otherwise.
     generation: GenerationState | None
+    # Only while a level-2 run prepares its dossiers and has written its step; None otherwise.
+    preparation: PreparationState | None
 
 
 # A language's index changes since its published level 1 (plan 5.4c), shown above the levels.
@@ -449,28 +459,38 @@ def _embedding_work(
 # unfinished language, the vectors while it embeds. The time left uses the run's own speed.
 def _upper_level_work(
     level: int, runs: Sequence[KnowledgeRun], snapshot: LearningSnapshot, status: LevelStatus
-) -> tuple[int | None, int | None, int | None, str | None]:
+) -> tuple[int | None, int | None, int | None, str | None, PreparationState | None]:
     unfinished = [run for run in runs if run.unfinished]
     working = next(
         (run for run in unfinished if run.status in ("running", "stopping")),
         unfinished[0] if unfinished else None,
     )
     if working is None:
-        return None, None, None, None
+        return None, None, None, None, None
     phase = working.counters.get("phase")
     phase = str(phase) if isinstance(phase, str) else None
     speed = _speed(level, unfinished, snapshot)
     if phase == "embedding":
         done, total, eta = _embedding_work(working, 0, speed, status)
-        return done, total, eta, phase
+        return done, total, eta, phase, None
     if phase == "preparing" or not working.units_total:
-        return None, None, None, phase
+        return None, None, None, phase, _preparation(working) if phase == "preparing" else None
     done = sum(run.units_done for run in unfinished if run.units_total)
     total = sum(run.units_total or 0 for run in unfinished)
     eta = (
         round(max(0, total - done) * speed) if speed is not None and status != "stopping" else None
     )
-    return done, total, eta, phase
+    return done, total, eta, phase, None
+
+
+def _preparation(run: KnowledgeRun) -> PreparationState | None:
+    step = run.counters.get("preparing_step")
+    if not isinstance(step, str):
+        return None
+    done, total = run.counters.get("preparing_done"), run.counters.get("preparing_total")
+    if not (isinstance(done, int) and isinstance(total, int) and total > 0):
+        return {"step": step, "done": None, "total": None}
+    return {"step": step, "done": min(done, total), "total": total}
 
 
 def learning_state(
@@ -528,6 +548,7 @@ def learning_state(
             )
         units_done = units_total = eta = None
         phase = None
+        preparation = None
         if level == 1 and status in ("running", "stopping", "paused_for_report"):
             units_done, units_total = _level_one_work(
                 {language: run for language, run in zip(languages, level_latest) if run},
@@ -563,7 +584,7 @@ def learning_state(
             if phase == "consolidating":
                 eta = None
         elif level > 1 and status in ("running", "stopping", "paused_for_report"):
-            units_done, units_total, eta, phase = _upper_level_work(
+            units_done, units_total, eta, phase, preparation = _upper_level_work(
                 level, [run for run in level_latest if run is not None], snapshot, status
             )
         levels.append(
@@ -579,6 +600,7 @@ def learning_state(
                 "outdated": reasons,
                 "languages": language_states,
                 "generation": None,
+                "preparation": preparation,
             }
         )
     return {

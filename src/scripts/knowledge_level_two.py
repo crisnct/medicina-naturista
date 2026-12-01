@@ -572,14 +572,36 @@ def build_level_two(
         repository.set_status(run_id, "running", counters)
     model = KnowledgeModel(settings, choice)
     build: LevelTwoBuild | None = None
+    reported = 0.0
+
+    # The preparation takes minutes with no dossier counted yet: its step and the subjects done of
+    # it are written (a new step and a finished one at once, the progress every few seconds) for
+    # the popup to show. Only the counters change: a resumed run keeps its units meanwhile.
+    def prepared(step: str, done: int = 0, total: int = 0) -> None:
+        nonlocal reported
+        now = time.monotonic()
+        if (
+            step == counters.get("preparing_step")
+            and done < total
+            and now - reported < PROGRESS_SECONDS
+        ):
+            return
+        reported = now
+        counters.update(preparing_step=step, preparing_done=done, preparing_total=total)
+        repository.set_status(run_id, "running", counters)
+
     try:
         started = time.monotonic()
+        prepared("facts")
         herbs, conditions = repository.catalog_entries()
         linker = CatalogLinker.build(herbs, conditions)
         fact_rows = repository.dossier_facts(level_one.run_id)
-        plans, sources = dossier_plans(fact_rows, snapshot.fragments, linker, language, settings)
+        plans, sources = dossier_plans(
+            fact_rows, snapshot.fragments, linker, language, settings, prepared
+        )
         # The free dossiers (plan 26.8): the facts no condition or product dossier lists, grouped
         # by their level-1 embeddings.
+        prepared("grouping")
         grouped_at = time.monotonic()
         free = free_facts(fact_rows)
         grouping = free_plans(
@@ -599,6 +621,8 @@ def build_level_two(
         done = repository.dossier_units(run_id)
         todo = [plan for plan in plans if plan.subject.unit not in done]
         units_done = len(plans) - len(todo)
+        for name in ("preparing_step", "preparing_done", "preparing_total"):
+            counters.pop(name, None)
         counters["phase"] = "writing"
         repository.start_run(run_id, len(plans), units_done)
         repository.progress(run_id, units_done, counters)

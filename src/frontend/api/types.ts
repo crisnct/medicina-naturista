@@ -509,6 +509,13 @@ export interface LocalModelsState {
   available: boolean;
   partial: boolean;
   models: LocalModel[];
+  // The host GPU's temperature in degrees Celsius, for the admin only; null when unknown.
+  gpuTemperatureC?: number | null;
+  // The host's RAM and the GPU's VRAM in use and in total, in GB, for the admin only; null otherwise.
+  ramUsedGb?: number | null;
+  ramTotalGb?: number | null;
+  vramUsedGb?: number | null;
+  vramTotalGb?: number | null;
   // The viewer is the admin: each model gets an unload button.
   canUnload?: boolean;
   // The viewer is the admin and the app reads the knowledge runs: the learning button shows.
@@ -547,6 +554,9 @@ export interface LearningLevelState {
   // What the level's vLLM server generates now: all requests' tokens per second (null until
   // measured) and the requests it generates for; null when the level does not work on vLLM.
   generation?: { tokensPerSecond: number | null; activeRequests: number } | null;
+  // While a level-2 run prepares its dossiers: its step and the step's subjects done of how many
+  // (null when the step does not count them); null otherwise.
+  preparation?: { step: string; done: number | null; total: number | null } | null;
 }
 
 export interface LearningState {

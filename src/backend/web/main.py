@@ -831,8 +831,9 @@ def _load_busy(request: Request, *, on_cpu: bool) -> bool:
     return isinstance(runtime, VllmRuntime) and runtime.load_busy(on_cpu)
 
 
-# The chat's window of loaded local models, for every visitor. Native runs (no orchestrator)
-# have no source to read; the reader caches one answer for every visitor for a few seconds.
+# The chat's window of loaded local models, for every visitor; the host's GPU temperature, RAM and
+# VRAM above it only for the admin. Native runs (no orchestrator) have no source to read; the
+# reader caches one answer for every visitor for a few seconds.
 @router.get("/api/local-models")
 def get_local_models(request: Request):
     deps = _deps(request)
@@ -845,11 +846,30 @@ def get_local_models(request: Request):
             "available": False,
             "partial": False,
             "models": [],
+            "gpuTemperatureC": None,
+            "ramUsedGb": None,
+            "ramTotalGb": None,
+            "vramUsedGb": None,
+            "vramTotalGb": None,
             "canUnload": False,
             "canLearn": can_learn,
         }
+    state = reader()
+    # The host's GPU temperature, RAM and VRAM are the admin's alone.
+    host = (
+        {}
+        if owner
+        else {
+            "gpuTemperatureC": None,
+            "ramUsedGb": None,
+            "ramTotalGb": None,
+            "vramUsedGb": None,
+            "vramTotalGb": None,
+        }
+    )
     return {
-        **reader(),
+        **state,
+        **host,
         "canUnload": owner and isinstance(deps.model_runtime, VllmRuntime),
         "canLearn": can_learn,
     }
