@@ -33,6 +33,62 @@ def partition_evidence(evidence: Evidence, fits: Callable[[Evidence], bool]) -> 
     return batches
 
 
+# The report's derived knowledge (its dossiers' text, plan 8.1) in parts of at most `limit`
+# characters, cut between lines; a line longer than the limit is cut inside. An empty text has no
+# part.
+def split_text(text: str, limit: int) -> list[str]:
+    parts: list[str] = []
+    current: list[str] = []
+    size = 0
+    for line in text.strip().splitlines():
+        for start in range(0, max(len(line), 1), limit):
+            piece = line[start : start + limit]
+            if current and size + 1 + len(piece) > limit:
+                parts.append("\n".join(current))
+                current, size = [], 0
+            size += len(piece) + (1 if current else 0)
+            current.append(piece)
+    if current:
+        parts.append("\n".join(current))
+    return [part.strip() for part in parts if part.strip()]
+
+
+# Like partition_evidence, but every batch also carries one part of the knowledge: the first batch
+# the first part, the next the next one, round the parts again when the fragments outlast them.
+# `fits` judges a batch together with its part (every limit), `fits_context` only whether its
+# request fits the model's context. A fragment that fits no batch goes alone, with its part while
+# the context holds both, else without one (""); with fewer batches than parts, the last parts are
+# not sent.
+def partition_with_knowledge(
+    evidence: Evidence,
+    parts: list[str],
+    fits: Callable[[Evidence, str], bool],
+    fits_context: Callable[[Evidence, str], bool],
+) -> list[tuple[Evidence, str]]:
+    if not parts:
+        return [
+            (batch, "") for batch in partition_evidence(evidence, lambda batch: fits(batch, ""))
+        ]
+    batches: list[tuple[Evidence, str]] = []
+    current: Evidence = {}
+    for token in sorted(
+        evidence, key=lambda key: evidence[key].get("score", float("-inf")), reverse=True
+    ):
+        part = parts[len(batches) % len(parts)]
+        candidate = {**current, token: evidence[token]}
+        if current and not fits(candidate, part):
+            batches.append((current, part))
+            part = parts[len(batches) % len(parts)]
+            candidate = {token: evidence[token]}
+        current = candidate
+        if len(current) == 1 and not fits(current, part):
+            batches.append((current, part if fits_context(current, part) else ""))
+            current = {}
+    if current:
+        batches.append((current, parts[len(batches) % len(parts)]))
+    return batches
+
+
 # The fragment text one batch carries, as the panel counts it ("charactersCount").
 def evidence_chars(evidence: Evidence) -> int:
     return sum(len(item.get("text", "")) for item in evidence.values())

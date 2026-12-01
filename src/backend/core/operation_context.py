@@ -199,6 +199,24 @@ def report_batch_scope(
         _report_batch_max_chars.reset(tokens[0])
 
 
+# The derived knowledge of one report (the text of its conditions' level 2 dossiers, plan 8.1),
+# given to the model before the fragments as a synthesis it must not cite; "" sends none.
+_report_knowledge: ContextVar[str] = ContextVar("report_knowledge", default="")
+
+
+def current_report_knowledge() -> str:
+    return _report_knowledge.get()
+
+
+@contextmanager
+def report_knowledge_scope(text: str) -> Iterator[None]:
+    token = _report_knowledge.set(text)
+    try:
+        yield
+    finally:
+        _report_knowledge.reset(token)
+
+
 # Each submitted worker owns a fresh context; sibling failure cannot escape its request budget.
 @contextmanager
 def report_batch_context(index: int, stopped: Callable[[], bool]) -> Iterator[None]:

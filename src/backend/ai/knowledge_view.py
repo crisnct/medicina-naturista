@@ -297,6 +297,9 @@ _ITEM_COLUMNS = (
 
 # Every filter is optional; a NULL parameter disables it. Questions and other items without a
 # relevance count as normal. Built once from constants: no value enters the statement text.
+# With the condition or product dossiers chosen, the text filter reads only the dossier's title
+# ("Dosarul afectiunii Abces anorectal"), not its whole body, which names many other subjects; the
+# title is read only from a JSON body (CASE keeps the cast off any other body).
 _ITEMS_FILTER = """
 FROM knowledge_items i
 WHERE i.run_id = %(run_id)s
@@ -308,9 +311,13 @@ WHERE i.run_id = %(run_id)s
   AND (%(dossier)s::text IS NULL
        OR (i.kind = 'dossier' AND i.attributes->>'subject_type' = %(dossier)s))
   AND (%(query)s::text IS NULL
-       OR translate(lower(i.body), %(from)s, %(to)s) LIKE %(query)s
-       OR translate(lower(i.attributes->>'subject'), %(from)s, %(to)s) LIKE %(query)s
-       OR translate(lower(i.attributes->>'object'), %(from)s, %(to)s) LIKE %(query)s)
+       OR (CASE WHEN %(dossier)s::text IN ('condition', 'herb')
+           THEN translate(lower(CASE WHEN left(i.body, 1) = '{' THEN i.body::jsonb->>'title' END),
+                          %(from)s, %(to)s) LIKE %(query)s
+           ELSE translate(lower(i.body), %(from)s, %(to)s) LIKE %(query)s
+                OR translate(lower(i.attributes->>'subject'), %(from)s, %(to)s) LIKE %(query)s
+                OR translate(lower(i.attributes->>'object'), %(from)s, %(to)s) LIKE %(query)s
+           END))
 """
 
 

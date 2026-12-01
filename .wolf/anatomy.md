@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T07:28:39.901Z
-> Files: 669 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T09:12:26.250Z
+> Files: 673 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -10,7 +10,7 @@
 ## ./
 
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~5369 tok)
+- `AGENTS.md` — AGENTS.md (~5543 tok)
 - `CLAUDE.md` — Claude Code entry point (~384 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~5780 tok)
 - `pyproject.toml` — " = ["E402"] (~629 tok)
@@ -85,7 +85,7 @@
 - `2026-11-24-ollama-gpu-si-model-embeddings-chat.md` — Descărcarea modelelor Ollama înainte de vLLM și încărcarea modelului de embeddings la întrebări (~2114 tok)
 - `2026-11-24-qwen3-embedding-4b.md` — Trecerea la Qwen3-Embedding-4B (~3925 tok)
 - `2026-11-25-ultimul-model-raport-in-panou.md` — Plan: ultimul model AI folosit la un raport, afisat in panoul de generare (~1595 tok)
-- `2026-11-27-invatare-multinivel-din-embeddinguri.md` — Plan: învățare multinivel (L0–L4) din fragmente și embeddinguri (~58764 tok)
+- `2026-11-27-invatare-multinivel-din-embeddinguri.md` — Plan: învățare multinivel (L0–L4) din fragmente și embeddinguri (~63606 tok)
 - `2026-11-27-verificare-reocr-viziune-extract-pdf.md` — Plan: PaddleOCR pentru paginile scanate în `extract_pdf_markdown.py` (~3460 tok)
 - `2026-11-29-merging-qwen35-4b-romana.md` — Plan: un qwen3.5:4b mai bun în română prin model merging (cu Qwen3.5-4B-EU) (~4880 tok)
 - `2026-11-29-test-calitate-raport-ro-vs-en-qwen35-4b.md` — Test: calitatea raportului qwen3.5:4b (vLLM) pe fragmente RO vs EN (~3097 tok)
@@ -296,6 +296,14 @@
 - `edit_plan.py` — One-off edit of the multilevel plan for E8c. (~3079 tok)
 - `edit_plan2.py` — Plan update after migration 050 was applied and L2 failed on the stale positive ranking. (~590 tok)
 - `probe_cache.py` — Read-only: the RO L1 windows the cache cannot answer with the new catalog linker (their message's (~396 tok)
+
+## aiWork/e9-check/
+
+- `ab_reports.py` — E9 gate: blind A/B comparison on 20 reports (plan 8.1 and 9.3). (~3339 tok)
+
+## aiWork/e9-check/xmind/
+
+- `add_topics.py` — E9: add the knowledge-at-answer-time topics to two XMind 8 diagrams (content.xml only). (~1387 tok)
 
 ## aiWork/emb4b/
 
@@ -568,7 +576,7 @@
 ## src/backend/ai/
 
 - `classifier_model.py` — The local classifier model (message classification and condition identification) is in Ollama (~890 tok)
-- `client.py` — Sequential whole-fragment report batches through the selected AI provider. (~20363 tok)
+- `client.py` — Sequential whole-fragment report batches through the selected AI provider. (~21784 tok)
 - `condition_ai.py` — Identification of the condition a message names when the dictionary does not (~3382 tok)
 - `condition_repository.py` — Ordered PostgreSQL condition snapshots shared by retrieval and indexing. (~1579 tok)
 - `conditions.py` — Medical-condition matching over an ordered PostgreSQL catalog snapshot. (~4072 tok)
@@ -598,21 +606,22 @@
 - `herbs.py` — PostgreSQL plants/products and the strict parser for offline botanical sources. (~3667 tok)
 - `index_state.py` — One PostgreSQL advisory lock and compatibility contract for the index. (~1796 tok)
 - `knowledge_consolidation.py` — Level 1 consolidation (plan 2026-11-27, phase 3 and 3.5b): the run's claims become facts and the (~6676 tok)
-- `knowledge_dossier_body.py` — The JSON body of a level 2 dossier (knowledge_items.body) and its text for reading and embedding. (~3186 tok)
+- `knowledge_dossier_body.py` — The JSON body of a level 2 dossier (knowledge_items.body) and its text for reading and embedding. (~3709 tok)
 - `knowledge_dossier_condition.py` — The computed dossier of a condition (level 2, plan section 26): every section from the data. (~3660 tok)
 - `knowledge_dossier_free.py` — The free dossiers of level 2 (plan section 26.8): the L1 facts that name no catalog entity. (~2369 tok)
 - `knowledge_dossier_inputs.py` — Inputs of the level 2 dossiers (plan section 26), read once per build in one index snapshot. (~9050 tok)
 - `knowledge_dossier_product.py` — The computed dossier of a product (level 2, plan section 26): every section from the data. (~2720 tok)
 - `knowledge_l1.py` — Level 1 of the multilevel knowledge: prompt, output schema, windows, evidence, linking. (~12089 tok)
 - `knowledge_l2.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~5385 tok)
-- `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~10162 tok)
-- `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~7486 tok)
+- `knowledge_report.py` — The published knowledge levels at answer time (plan section 8.1, stage E9). (~3336 tok)
+- `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~11770 tok)
+- `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~7641 tok)
 - `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~2284 tok)
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2373 tok)
 - `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~10357 tok)
 - `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~9958 tok)
 - `ollama_loading.py` — Loads of the app's local Ollama models go through the LLM host agent, so Colibri's model leaves (~906 tok)
-- `providers.py` — Per-provider transport settings for report generation. (~2646 tok)
+- `providers.py` — Per-provider transport settings for report generation. (~2714 tok)
 - `report_validation.py` — Validate the report contract against the exact evidence snapshot. (~2548 tok)
 - `retrieval.py` — Local-only retrieval over the existing hybrid index. (~3036 tok)
 - `search.py` — Offline search over the Postgres-backed medical index. Every fragment gets (~9760 tok)
@@ -621,7 +630,8 @@
 ## src/backend/ai/prompts/
 
 - `condition_identification_system.md` — Role and goal (~2552 tok)
-- `generate_report_system.md` — Role (~2326 tok)
+- `generate_report_system_en.md` — Role (~1710 tok)
+- `generate_report_system.md` — Role (~2520 tok)
 - `herb_association_classification_system.md` — Classify the statements about a product (~617 tok)
 - `herb_association_classification_transport.md` — Classification of the whole fragment (~238 tok)
 - `herb_association_with_warnings_transport.md` — Classification and warnings in the same answer (~322 tok)
@@ -654,15 +664,15 @@
 
 ## src/backend/core/
 
-- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~4084 tok)
-- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~17652 tok)
+- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~4634 tok)
+- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~19643 tok)
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
 - `herb_categories.py` — Catalog groups and ranking scopes, independent of taxonomy and matching names. (~992 tok)
 - `language.py` — Validated languages and isolated execution scopes; no process-wide mutable locale. (~380 tok)
 - `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~7631 tok)
 - `models.py` — Minimal medical context collected before report generation. (~6401 tok)
-- `operation_context.py` — Propagate a worker's deadline to synchronous I/O without changing public ports. (~2035 tok)
-- `report_batches.py` — Whole-fragment batches and lossless exact deduplication for one report worker. (~825 tok)
+- `operation_context.py` — Propagate a worker's deadline to synchronous I/O without changing public ports. (~2675 tok)
+- `report_batches.py` — Whole-fragment batches and lossless exact deduplication for one report worker. (~1591 tok)
 - `report_feedback.py` — The admin's rating of a published report and the example it may keep, independent of storage. (~1533 tok)
 - `report_generation.py` — Process-owned execution; session admission bounds the executor's pending work. (~2911 tok)
 - `report_metrics.py` — Validated measurements for one published report, independent of storage. (~2329 tok)
@@ -734,8 +744,8 @@
 
 ## src/backend/web/
 
-- `dependencies.py` — Injectable boundaries; constructing these objects performs no infrastructure I/O. (~663 tok)
-- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~21973 tok)
+- `dependencies.py` — Injectable boundaries; constructing these objects performs no infrastructure I/O. (~799 tok)
+- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~22430 tok)
 - `texts.py` — Bootstrap public copy in the original Vite HTML; assets retain normal static serving. (~558 tok)
 
 ## src/frontend/
@@ -775,7 +785,7 @@
 - `HerbWarningsPanel.tsx` — groups (~1081 tok)
 - `Hero.tsx` — Hero (~868 tok)
 - `HeroEmblem.tsx` — Emblems for the hero kicker. Hero.tsx renders one of them; to switch back, change the import (~943 tok)
-- `KnowledgeLevelPanel.tsx` — KIND_LABELS (~4311 tok)
+- `KnowledgeLevelPanel.tsx` — KIND_LABELS (~4684 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)
 - `LearningControl.tsx` — STATUS_LABELS (~6928 tok)
 - `LocalModelsDock.tsx` — RUNTIMES (~1518 tok)
@@ -811,7 +821,7 @@
 - `backup_database.bat` (~552 tok)
 - `backup_database.ps1` — Declares Invoke (~403 tok)
 - `build_hybrid_index.py` — Incrementally sync a traceable, local-only hybrid index for a Markdown (~21606 tok)
-- `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 1 and 2. (~14656 tok)
+- `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 1 and 2. (~15047 tok)
 - `caution_herb_ranking.py` — Prepare and publish warning projections using indexed data and caches only, without AI. (~284 tok)
 - `clean_documents.py` — Rewrite Markdown source files in place so that the fragments sent to the AI (~20376 tok)
 - `colibri_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the Colibri host agent. (~622 tok)
@@ -823,7 +833,7 @@
 - `herb_product_safety_extension.py` — Bilingual product safety in batches: ministral and deepseek, one merge, a run per language. (~8449 tok)
 - `herb_product_safety_index.py` — One local-model request per uncached catalog product; no corpus or association inference. (~3632 tok)
 - `herb_safety_index.py` — Shared progress helpers and the public safety command, which uses product knowledge. (~647 tok)
-- `knowledge_level_two.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~8126 tok)
+- `knowledge_level_two.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~8524 tok)
 - `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~705 tok)
 - `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~17796 tok)
 - `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4244 tok)
@@ -886,5 +896,5 @@
 
 - `test_message_routing.py` — Intent routing, cancellation and email claims with isolated HTTP dependencies. (~9278 tok)
 - `test_report_metrics.py` — HTTP model binding, strict score validation and receipt idempotency. (~1677 tok)
-- `test_sessions_owner.py` — HTTP races, owner revocation and streaming limits, using synthetic dependencies. (~10126 tok)
-- `test_web.py` — Smoke tests for the local web application; no live xAI requests. (~29426 tok)
+- `test_sessions_owner.py` — HTTP races, owner revocation and streaming limits, using synthetic dependencies. (~10096 tok)
+- `test_web.py` — Smoke tests for the local web application; no live xAI requests. (~30369 tok)

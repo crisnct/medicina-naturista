@@ -251,6 +251,10 @@ class WebTests(unittest.TestCase):
             RateLimiter(),
             b"synthetic-csrf-secret",
             classify=lambda message, context: MessageClassification(intent="remedii"),
+            # No published knowledge level: no routing, no dossier, no conflicts.
+            route_conditions=lambda resolved: AIConditionResult(),
+            report_knowledge=lambda profile: "",
+            report_conflicts=lambda labels, profile: (),
         )
         # Ordinary web tests isolate the identification step; condition tests
         # restore its real scheduling predicate and inject a synthetic answer.

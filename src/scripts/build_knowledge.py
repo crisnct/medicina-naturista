@@ -51,7 +51,7 @@ from backend.ai.knowledge_consolidation import (
     merge_terms,
     term_counts,
 )
-from backend.ai.knowledge_dossier_body import render_text
+from backend.ai.knowledge_dossier_body import embedding_text
 from backend.ai.knowledge_l1 import (
     MAX_OUTPUT_TOKENS,
     CatalogLinker,
@@ -714,8 +714,10 @@ def _review_entry(slot: _Slot, items: list[NewItem]) -> dict[str, Any]:
 # embedded with the index model on vllm-embed (same space as chunks.embedding), page by page so a
 # stop keeps them. After each page the run's counters hold the items with a vector, all items and
 # the measured seconds per item, which the learning popup turns into the progress and the ETA of
-# this phase. A dossier (level 2) is embedded by the first `max_chars` characters of its text (not
-# of its JSON body), one window of the index model: its title and the start of its summary.
+# this phase. A dossier (level 2) is embedded by its title and its summary's sentences, or, without a
+# summary, by the first `max_chars` characters of its text (knowledge_dossier_body.embedding_text());
+# `embedding_version` (EMBEDDING_TEXT_VERSION at level 2) keeps the vectors of a run that embedded
+# another text from being reused.
 def embed_items(
     repository: KnowledgeRepository,
     run_id: int,
@@ -726,9 +728,12 @@ def embed_items(
     stop: StopSignal | None = None,
     level: int = LEVEL,
     max_chars: int | None = None,
+    embedding_version: int | None = None,
 ) -> None:
     started = time.monotonic()
-    reused = repository.reuse_embeddings(run_id, language, level, snapshot.model_dimension)
+    reused = repository.reuse_embeddings(
+        run_id, language, level, snapshot.model_dimension, embedding_version
+    )
     counters["embeddings_reused"] = int(counters.get("embeddings_reused", 0)) + reused
     counters["embedding_done"], counters["embedding_total"] = repository.embedding_counts(run_id)
     counters.pop("embedding_seconds_per_item", None)
@@ -747,7 +752,7 @@ def embed_items(
                 raise BuildStopped()
             vectors = list(
                 embedder.embed(
-                    [profile.passage_text(render_text(body)[:max_chars]) for _, body in page]
+                    [profile.passage_text(embedding_text(body, max_chars)) for _, body in page]
                 )
             )
             repository.store_embeddings(

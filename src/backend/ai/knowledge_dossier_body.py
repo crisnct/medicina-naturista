@@ -23,6 +23,10 @@ from backend.core.language import Language, current_language
 from backend.core.texts import tr
 
 FORMAT = "dossier/1"
+# What a dossier's vector is made of (embedding_text()); a run stores it in its counters, and the
+# vectors of a run with another version are never reused. 1: the first window of the text; 2: the
+# title and the summary's sentences, the first window only without a summary (2026-12-01).
+EMBEDDING_TEXT_VERSION = 2
 Node = dict[str, Any]
 Section = dict[str, Any]
 # The L1 qualifiers a fact node keeps, with the label of each in the text.
@@ -116,8 +120,10 @@ def fact_text(
     qualifiers: Mapping[str, str],
     documents: int | Sequence[str],
     language: Language | None = None,
+    with_places: bool = True,
 ) -> str:
-    """`documents` is the count of the fact's documents, or the places of its fragments."""
+    """`documents` is the count of the fact's documents, or the places of its fragments; without
+    `with_places` the places are only counted."""
     shown = "; ".join(
         f"{_label(f'conversation.knowledge_dossier_qualifier_{label}', language)}: "
         f"{qualifiers[name]}"
@@ -125,18 +131,22 @@ def fact_text(
         if qualifiers.get(name)
     )
     statement = text.strip().rstrip(".") + "."
-    cited = (
-        _label("conversation.knowledge_dossier_documents", language, count=documents)
-        if isinstance(documents, int)
-        else _label("conversation.knowledge_dossier_fragment_places", language, documents)
-    )
+    if isinstance(documents, int):
+        cited = _label("conversation.knowledge_dossier_documents", language, count=documents)
+    elif with_places:
+        cited = _label("conversation.knowledge_dossier_fragment_places", language, documents)
+    else:
+        cited = _label("conversation.knowledge_dossier_fragments", language, count=len(documents))
     return f"{statement}{f' [{shown}]' if shown else ''} ({cited})"
 
 
 # `places` resolves the ids a stored fact cites in "fragments" (the body's root list); a fact not
 # yet stored cites the places themselves.
 def node_text(
-    node: Node, language: Language | None = None, places: Mapping[int, str] | None = None
+    node: Node,
+    language: Language | None = None,
+    places: Mapping[int, str] | None = None,
+    with_places: bool = True,
 ) -> str:
     if "fact" in node:
         fragments = node.get("fragments")
@@ -150,6 +160,7 @@ def node_text(
             if isinstance(fragments, list) and fragments
             else int(node.get("documents") or 0),
             language,
+            with_places,
         )
     if "quote" in node:
         return _label("conversation.knowledge_dossier_recommendation", language, text=node["quote"])
@@ -247,21 +258,25 @@ def parse(body: str) -> dict[str, Any] | None:
 
 
 def _node_lines(
-    node: Node, depth: int, language: Language | None, places: Mapping[int, str]
+    node: Node,
+    depth: int,
+    language: Language | None,
+    places: Mapping[int, str],
+    with_places: bool,
 ) -> list[str]:
-    text = node_text(node, language, places)
+    text = node_text(node, language, places, with_places)
     if "position" in node:
         line = f"{node['position']}. {text}"
     else:
         line = _INDENT[min(depth, len(_INDENT) - 1)] + text
     lines = [line]
     for child in node.get("items") or []:
-        lines += _node_lines(child, depth + 1, language, places)
+        lines += _node_lines(child, depth + 1, language, places, with_places)
     return lines
 
 
 def _section_lines(
-    item: Section, language: Language | None, places: Mapping[int, str]
+    item: Section, language: Language | None, places: Mapping[int, str], with_places: bool
 ) -> list[str]:
     if item.get("text"):
         return [str(item["text"])]
@@ -279,14 +294,16 @@ def _section_lines(
     if item.get("note"):
         lines.append(str(item["note"]))
     for node in item.get("items") or []:
-        lines += _node_lines(node, 0, language, places)
+        lines += _node_lines(node, 0, language, places, with_places)
     return lines
 
 
 # A dossier's text: the title, the summary, the sections and the counts, a blank line between
 # them, in the language's labels (Romanian without diacritics, as stored, the paths verbatim); a
-# body that is not a dossier's JSON is returned as it is.
-def render_text(body: str, language: Language | None = None) -> str:
+# body that is not a dossier's JSON is returned as it is. Without `with_places` a fact names only
+# the count of its fragments, not their places: the report's prompt (plan 8.1) has no use for them
+# and must not take them for citable sources.
+def render_text(body: str, language: Language | None = None, with_places: bool = True) -> str:
     data = parse(body)
     if data is None:
         return body
@@ -300,7 +317,25 @@ def render_text(body: str, language: Language | None = None) -> str:
         lines += ["", str(part.get("title") or "")]
         lines += [f"- {sentence.get('text', '')}" for sentence in part.get("sentences") or []]
     for item in data.get("sections") or []:
-        lines += ["", *_section_lines(item, language, places)]
+        lines += ["", *_section_lines(item, language, places, with_places)]
     if data.get("counts"):
         lines += ["", str(data["counts"])]
     return "\n".join(lines)
+
+
+# The text a knowledge item is embedded by. A dossier with a summary: its title, then every sentence
+# of its summary (the model's "In short"), one per line, whole (at most ~1,500 characters, well under
+# the embedding server's 2,048 tokens). A dossier without one (most conditions without facts about
+# themselves, every product): the first `max_chars` characters of its text, as before. Any other
+# item: its text, cut the same way.
+def embedding_text(body: str, max_chars: int | None = None) -> str:
+    data = parse(body)
+    sentences = [
+        str(sentence.get("text") or "").strip()
+        for part in (data or {}).get("summary") or []
+        for sentence in part.get("sentences") or []
+    ]
+    sentences = [sentence for sentence in sentences if sentence]
+    if data is not None and sentences:
+        return "\n".join([str(data.get("title") or ""), *sentences]).strip()
+    return render_text(body)[:max_chars]

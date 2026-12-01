@@ -50,6 +50,7 @@ from backend.core.operation_context import (
     current_report_batch_max_chars,
     current_report_batch_workers,
     current_report_effort,
+    current_report_knowledge,
     current_report_max_output_tokens,
     current_report_thinking_override,
     current_report_thinking_tokens,
@@ -63,7 +64,12 @@ from backend.core.operation_context import (
     report_batch_scope,
     report_effort_scope,
 )
-from backend.core.report_batches import combine_reports, evidence_chars, partition_evidence
+from backend.core.report_batches import (
+    combine_reports,
+    evidence_chars,
+    partition_with_knowledge,
+    split_text,
+)
 from backend.core.report_models import (
     REPORT_MODELS,
     REPORT_THINKING_CONTEXT_DIVISOR,
@@ -82,6 +88,8 @@ GENERATE_REPORT_SYSTEM_PROMPT_PATH = (
 REPORT_TOKEN_FRAMING_RESERVE = 256
 # A batch cut off by its output limit is retried with at most this multiple of the chosen limit.
 REPORT_OUTPUT_RETRY_FACTOR = 4
+# Below this many characters a part of the derived knowledge says too little to be worth sending.
+MIN_KNOWLEDGE_PART_CHARS = 1_000
 # Reasoning shares the output limit with the JSON answer: the chosen limit stays the answer's
 # budget and a reasoning effort adds the thinking budget, capped by REPORT_THINKING_CONTEXT_DIVISOR.
 
@@ -842,28 +850,51 @@ class ResponsesClient:
     def _evidence_entries(self, evidence: Evidence) -> list[dict[str, str]]:
         return _ordered_entries(evidence)
 
-    def _report_user_message(self, profile: ProfilePayload, evidence: Evidence) -> str:
+    # `knowledge` is the batch's part of the report's derived knowledge (plan 8.1), placed before
+    # the fragments and labelled as a synthesis that is not a source; "" leaves the block out.
+    def _report_user_message(
+        self, profile: ProfilePayload, evidence: Evidence, knowledge: str = ""
+    ) -> str:
         if current_language() == "en":
+            synthesis = (
+                "\nDerived synthesis of the local library (level L2 dossier). It is NOT a source: "
+                "it has no evidence IDs, never cite it and never recommend anything only because "
+                "it says so; use it only for orientation:\n" + knowledge + "\n"
+                if knowledge
+                else ""
+            )
             return (
                 "Health problem for natural recommendations:\n"
                 + json.dumps(profile, ensure_ascii=False)
+                + synthesis
                 + "\nAll approved local excerpts:\n"
                 + json.dumps(self._evidence_entries(evidence), ensure_ascii=False)
             )
-        return f"""
+        message = f"""
             Problema pentru care se solicită recomandări naturiste:
             {json.dumps(profile, ensure_ascii=False)}
 
             Toate fragmentele locale admise:
             {json.dumps(self._evidence_entries(evidence), ensure_ascii=False)}
         """.strip()
+        if not knowledge:
+            return message
+        head, separator, tail = message.partition("\n\n")
+        return (
+            f"{head}{separator}"
+            "Sinteză derivată din biblioteca locală (dosarul nivelului L2). NU este sursă: nu are "
+            "ID-uri, nu o cita și nu recomanda nimic doar pentru că apare în ea; folosește-o doar "
+            f"ca orientare:\n{knowledge}\n\n{tail}"
+        )
 
     # Use the same payload as generation, including the schema's batch-local citation IDs.
-    def _report_input_tokens(self, profile: ProfilePayload, evidence: Evidence) -> int:
+    def _report_input_tokens(
+        self, profile: ProfilePayload, evidence: Evidence, knowledge: str = ""
+    ) -> int:
         checkpoint()
         payload = self._build_payload(
             self._report_prompt(),
-            self._report_user_message(profile, evidence),
+            self._report_user_message(profile, evidence, knowledge),
             self._report_max_output_tokens(),
             schema=report_response_schema(evidence) if self._sends_schema else None,
         )
@@ -921,18 +952,44 @@ class ResponsesClient:
     def _report_context_room(self) -> int:
         return self._request_context_tokens() - self._report_max_output_tokens()
 
-    # A batch closes at the character limit, or earlier when its request would not fit the context.
-    def _partition(self, profile: ProfilePayload, evidence: Evidence) -> list[Evidence]:
+    # The report's derived knowledge (plan 8.1) as the parts its batches carry: the whole text while
+    # it takes at most half of the context a request has left for its input, else cut into parts of
+    # that size, so every request still has room for fragments. The batch character limit counts
+    # fragments only, so it does not bound the knowledge. Every report model receives it, local or in
+    # the cloud (decided 2026-12-01).
+    def _knowledge_parts(self, profile: ProfilePayload) -> list[str]:
+        knowledge = current_report_knowledge().strip()
+        if not knowledge:
+            return []
+        free_tokens = self._report_context_room() - self._report_input_tokens(profile, {})
+        # Tokens are estimated as UTF-8 bytes / 3 (estimate_tokens): 3 characters of the mostly
+        # ASCII text per token, half of the free room.
+        limit = free_tokens * 3 // 2
+        if limit < MIN_KNOWLEDGE_PART_CHARS:
+            return []
+        parts = split_text(knowledge, limit)
+        if len(parts) > 1:
+            parts = [f"[{index}/{len(parts)}]\n{part}" for index, part in enumerate(parts, 1)]
+        return parts
+
+    # A batch closes at the character limit of its fragments, or earlier when its request, with its
+    # part of the derived knowledge, would not fit the context.
+    def _partition(self, profile: ProfilePayload, evidence: Evidence) -> list[tuple[Evidence, str]]:
         room = self._report_context_room()
         if room <= 0:
             raise AIUnavailable(tr("errors.ai_context_limit"), reason="context_limit")
         max_chars = self._report_batch_chars()
-        return partition_evidence(
+
+        def fits_context(batch: Evidence, knowledge: str) -> bool:
+            return self._report_input_tokens(profile, batch, knowledge) <= room
+
+        return partition_with_knowledge(
             evidence,
-            lambda batch: (
-                evidence_chars(batch) <= max_chars
-                and self._report_input_tokens(profile, batch) <= room
+            self._knowledge_parts(profile),
+            lambda batch, knowledge: (
+                evidence_chars(batch) <= max_chars and fits_context(batch, knowledge)
             ),
+            fits_context,
         )
 
     # A fragment whose own request leaves no room for the output in the context is refused by
@@ -1016,6 +1073,17 @@ class ResponsesClient:
         if not evidence:
             raise AIUnavailable(tr("errors.ai_context_limit"), reason="context_limit")
         batches = self._partition(profile, evidence)
+        knowledge_parts = {knowledge for _, knowledge in batches if knowledge}
+        if current_report_knowledge():
+            logger.info(
+                "report_knowledge_planned provider=%s chars=%s parts_sent=%s "
+                "batches_with_knowledge=%s batches=%s",
+                self.provider.name,
+                len(current_report_knowledge()),
+                len(knowledge_parts),
+                sum(1 for _, knowledge in batches if knowledge),
+                len(batches),
+            )
         emit_report_batch(0, len(batches))
         reports: dict[int, ValidatedReport] = {}
         stopped = threading.Event()
@@ -1028,10 +1096,10 @@ class ResponsesClient:
                     failures.append(exc)
                 stopped.set()
 
-        def generate_batch(index: int, batch: Evidence) -> ValidatedReport:
+        def generate_batch(index: int, batch: Evidence, knowledge: str) -> ValidatedReport:
             with report_batch_context(index, stopped.is_set):
                 try:
-                    result = self._run_report_batch(profile, batch, index, len(batches))
+                    result = self._run_report_batch(profile, batch, index, len(batches), knowledge)
                     checkpoint()
                     emit_report_batch(index, len(batches), result)
                     logger.info(
@@ -1081,7 +1149,7 @@ class ResponsesClient:
                 ):
                     context = copy_context()
                     future = executor.submit(
-                        context.run, generate_batch, next_index, batches[next_index - 1]
+                        context.run, generate_batch, next_index, *batches[next_index - 1]
                     )
                     pending[future] = next_index
                     next_index += 1
@@ -1114,13 +1182,13 @@ class ResponsesClient:
         return ValidatedReport(sections=final.sections, partial=True, validationWarnings=warnings)
 
     def _run_report_batch(
-        self, profile: ProfilePayload, batch: Evidence, index: int, total: int
+        self, profile: ProfilePayload, batch: Evidence, index: int, total: int, knowledge: str = ""
     ) -> ValidatedReport:
         checkpoint()
         logger.info(
             "report_batch_started provider=%s model=%s parallel_limit=%s batch=%s total=%s "
-            "fragments=%s chars=%s max_chars=%s input_tokens_upper_bound=%s context_room=%s "
-            "counting=utf8_bytes_div3",
+            "fragments=%s chars=%s knowledge_chars=%s max_chars=%s input_tokens_upper_bound=%s "
+            "context_room=%s counting=utf8_bytes_div3",
             self.provider.name,
             self.provider.model,
             self._batch_workers(),
@@ -1128,13 +1196,14 @@ class ResponsesClient:
             total,
             len(batch),
             evidence_chars(batch),
+            len(knowledge),
             self._report_batch_chars(),
-            self._report_input_tokens(profile, batch),
+            self._report_input_tokens(profile, batch, knowledge),
             self._report_context_room(),
         )
         try:
             result = self._generate_batch_recovering(
-                profile, batch, self._report_max_output_tokens()
+                profile, batch, self._report_max_output_tokens(), knowledge=knowledge
             )
         except ReportValidationError as first:
             # A small model now and then returns a malformed item (an empty placeholder in a
@@ -1144,7 +1213,7 @@ class ResponsesClient:
             checkpoint()
             try:
                 result = self._generate_batch_recovering(
-                    profile, batch, self._report_max_output_tokens()
+                    profile, batch, self._report_max_output_tokens(), knowledge=knowledge
                 )
             except ReportValidationError as second:
                 result = self._salvage_batch(first, second, index, total)
@@ -1199,15 +1268,19 @@ class ResponsesClient:
         evidence: Evidence,
         max_output_tokens: int,
         chosen: int | None = None,
+        *,
+        knowledge: str = "",
     ) -> ValidatedReport:
         chosen = chosen or max_output_tokens
         try:
-            return self._generate_batch(profile, evidence, max_output_tokens)
+            return self._generate_batch(profile, evidence, max_output_tokens, knowledge=knowledge)
         except AIUnavailable as exc:
             if exc.reason != "output_limit":
                 raise
             checkpoint()
-            room = self._request_context_tokens() - self._report_input_tokens(profile, evidence)
+            room = self._request_context_tokens() - self._report_input_tokens(
+                profile, evidence, knowledge
+            )
             larger = min(max_output_tokens * 2, room, chosen * REPORT_OUTPUT_RETRY_FACTOR)
             if larger > max_output_tokens:
                 logger.warning(
@@ -1219,7 +1292,9 @@ class ResponsesClient:
                     max_output_tokens,
                     larger,
                 )
-                return self._generate_batch_recovering(profile, evidence, larger, chosen)
+                return self._generate_batch_recovering(
+                    profile, evidence, larger, chosen, knowledge=knowledge
+                )
             if self._reasoning_enabled():
                 # The limit cannot grow further and the thinking likely used it: answer the batch
                 # without thinking, which needs only the room of the JSON answer.
@@ -1233,7 +1308,11 @@ class ResponsesClient:
                 )
                 with report_effort_scope("low"):
                     return self._generate_batch_recovering(
-                        profile, evidence, self._report_max_output_tokens(), None
+                        profile,
+                        evidence,
+                        self._report_max_output_tokens(),
+                        None,
+                        knowledge=knowledge,
                     )
             if len(evidence) == 1:
                 raise
@@ -1247,16 +1326,23 @@ class ResponsesClient:
             middle = len(items) // 2
             return combine_reports(
                 [
-                    self._generate_batch_recovering(profile, dict(half), chosen)
+                    self._generate_batch_recovering(
+                        profile, dict(half), chosen, knowledge=knowledge
+                    )
                     for half in (items[:middle], items[middle:])
                 ]
             )
 
     # Every request uses the original prompt and validates citations against only its own batch.
     def _generate_batch(
-        self, profile: ProfilePayload, evidence: Evidence, max_output_tokens: int
+        self,
+        profile: ProfilePayload,
+        evidence: Evidence,
+        max_output_tokens: int,
+        *,
+        knowledge: str = "",
     ) -> ValidatedReport:
-        input_tokens = self._report_input_tokens(profile, evidence)
+        input_tokens = self._report_input_tokens(profile, evidence, knowledge)
         room = self._report_context_room()
         chars = evidence_chars(evidence)
         max_chars = self._report_batch_chars()
@@ -1276,7 +1362,7 @@ class ResponsesClient:
             )
         entries = self._evidence_entries(evidence)
         self._log_fragment_inventory(entries, "fragments_sent_to_ai")
-        user = self._report_user_message(profile, evidence)
+        user = self._report_user_message(profile, evidence, knowledge)
         logger.info(
             "ai_request_payload_prepared provider=%s chars=%s input_tokens_upper_bound=%s "
             "evidence_entries=%s counting=utf8_bytes_div3",

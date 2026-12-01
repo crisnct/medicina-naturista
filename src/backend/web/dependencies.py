@@ -14,7 +14,9 @@ from backend.core.contracts import (
     IdentifyCondition,
     ListTopHerbs,
     ListTopHerbsForCondition,
+    LoadReportConflicts,
     LoadReportHerbSafety,
+    LoadReportKnowledge,
     LookupHerb,
     LookupHerbEvidence,
     LookupHerbImage,
@@ -69,3 +71,7 @@ class Dependencies:
     local_models: ReadLocalModels | None = None
     learning: ControlLearning | None = None
     knowledge_lookup: LookupKnowledgeLevel | None = None
+    # The knowledge levels at answer time (ai/knowledge_report.py); None uses the published ones.
+    route_conditions: IdentifyCondition | None = None
+    report_knowledge: LoadReportKnowledge | None = None
+    report_conflicts: LoadReportConflicts | None = None

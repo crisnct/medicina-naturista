@@ -22,9 +22,10 @@ the corpus, shows the retrieved fragments for review, and only then sends the se
 a chosen LLM to draft a structured report, rendered as a PDF and optionally emailed via Gmail.
 
 **Privacy is a design constraint, not a feature.** Documents, fragmentation, indexing, retrieval,
-message classification and condition identification all run locally. Only the consultation profile
-plus the fragments the user approved ever leave the machine, and only to the model picked for that
-one report.
+message classification and condition identification all run locally. Only the consultation profile,
+the fragments the user approved and the level 2 dossiers of the report's conditions (a derived
+synthesis of the corpus, decided by the user on 2026-12-01) ever leave the machine, and only to the
+model picked for that one report.
 
 License: Business Source License 1.1 (non-production use free; production needs a commercial
 agreement). Do not relicense files or add code under incompatible terms.
@@ -203,7 +204,14 @@ aliases for the Windows lock.
   (`ai/knowledge_view.py`, `/api/knowledge/…`; a request is recognized locally, never by the model;
   pages carry the run or index generation and answer `KNOWLEDGE_STALE` after a republication); the build always runs on the host, started, stopped and paused for
   local reports by the LLM host agent (`/knowledge…` through the orchestrator relay, outside its
-  change lock, never waiting for the build), never in the web process.
+  change lock, never waiting for the build), never in the web process. At answer time
+  (`ai/knowledge_report.py`, plan 8.1) a message without a dictionary condition is first routed to
+  the closest published condition dossier (cosine ≥ `ROUTE_MIN_COSINE`), the AI only for what
+  remains; the report's condition dossiers go into the report prompt as a labelled, uncitable
+  synthesis, for every report model, local or in the cloud, whole or split into parts that the
+  batches take in turn
+  (`report_batches.partition_with_knowledge`); the level 1 conflicts of the report's conditions and
+  products are appended to its warnings by the application. Nothing derived is ever evidence.
 - Model output is re-validated in `ai/report_validation.py`: recommendations citing fragments that
   do not exist are dropped, and a partially valid report is labelled as partial in chat and PDF.
   Citation checking is not clinical validation — never imply that it is.

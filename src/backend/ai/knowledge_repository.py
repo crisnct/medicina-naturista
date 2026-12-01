@@ -473,8 +473,16 @@ class KnowledgeRepository:
         )
 
     # Embeddings of identical items (same input, kind and text) of the active run of the level,
-    # when they have the index model's width; returns how many were copied.
-    def reuse_embeddings(self, run_id: int, language: str, level: int, dimension: int) -> int:
+    # when they have the index model's width and, with `embedding_version`, were embedded from the
+    # same text (the run's counters.embedding_text_version); returns how many were copied.
+    def reuse_embeddings(
+        self,
+        run_id: int,
+        language: str,
+        level: int,
+        dimension: int,
+        embedding_version: int | None = None,
+    ) -> int:
         cursor = self._connection.execute(
             """
             UPDATE knowledge_items n SET embedding = o.embedding
@@ -484,8 +492,9 @@ class KnowledgeRepository:
               AND r.is_active AND r.language = %s AND r.level = %s
               AND o.embedding IS NOT NULL AND vector_dims(o.embedding) = %s
               AND o.input_sha256 = n.input_sha256 AND o.kind = n.kind AND o.body = n.body
+              AND (%s::int IS NULL OR r.counters->>'embedding_text_version' = %s::text)
             """,
-            (run_id, language, level, dimension),
+            (run_id, language, level, dimension, embedding_version, embedding_version),
         )
         return cursor.rowcount
 

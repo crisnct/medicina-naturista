@@ -36,6 +36,11 @@ from backend.ai.herb_safety import (
 )
 from backend.ai.herbs import load_herbs
 from backend.ai.index_state import IndexUnavailable, index_reader
+from backend.ai.knowledge_report import (
+    load_report_conflicts,
+    load_report_dossiers,
+    route_condition_dossiers,
+)
 from backend.ai.knowledge_view import (
     knowledge_ancestors,
     knowledge_overview,
@@ -75,7 +80,11 @@ from backend.core.models import (
     OperationResult,
     SessionData,
 )
-from backend.core.operation_context import OperationBudget, operation_budget
+from backend.core.operation_context import (
+    OperationBudget,
+    operation_budget,
+    report_knowledge_scope,
+)
 from backend.core.owner_auth import OwnerAuth, PostgresOwnerSessionRepository
 from backend.core.rate_limits import RateLimiter
 from backend.core.report_generation import ReportGenerationService
@@ -739,6 +748,9 @@ def _conversation(
         report_max_output_tokens=max_output_tokens,
         report_thinking_tokens=thinking_tokens,
         knowledge_lookup=deps.knowledge_lookup or knowledge_overview,
+        route_conditions=deps.route_conditions or route_condition_dossiers,
+        report_knowledge=deps.report_knowledge or load_report_dossiers,
+        report_conflicts=deps.report_conflicts or load_report_conflicts,
     )
 
 
@@ -1273,15 +1285,18 @@ def report_batches_estimate(
             raise ApplicationError("SEARCH_UNAVAILABLE", tr("errors.search_evidence_missing"))
         profile, evidence = search.profile, evidence_above(search.evidence, minScore)
     ai = deps.report_clients[model] if deps.report_clients is not None else deps.ai
-    plan = ai.plan_report_batches(
-        profile,
-        evidence,
-        _effective_effort(model, effort),
-        batchMaxChars,
-        maxOutputTokens,
-        batchWorkers,
-        thinkingTokens,
-    )
+    # The batches carry the dossiers of the report's conditions too, as generate() sends them.
+    knowledge = (deps.report_knowledge or load_report_dossiers)(profile) if evidence else ""
+    with report_knowledge_scope(knowledge):
+        plan = ai.plan_report_batches(
+            profile,
+            evidence,
+            _effective_effort(model, effort),
+            batchMaxChars,
+            maxOutputTokens,
+            batchWorkers,
+            thinkingTokens,
+        )
     return ReportBatchEstimateResponse(
         searchId=search_id,
         batches=plan.batches,

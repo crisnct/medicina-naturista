@@ -372,6 +372,7 @@ export const TEXT_PARAMETERS = {
     "query"
   ],
   "interface.knowledge_search_label": [],
+  "interface.knowledge_search_title_label": [],
   "interface.knowledge_search_button": [],
   "interface.knowledge_loading": [],
   "interface.knowledge_error": [],

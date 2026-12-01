@@ -7,7 +7,7 @@ import unicodedata
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from backend.core.contracts import HerbSafetyKind, ReportHerbSafety
+from backend.core.contracts import ReportHerbSafety, ReportSafetyKind
 from backend.core.texts import tr
 
 HERB_SECTIONS = frozenset({"uz_intern", "uz_extern", "alte_recomandari", "atentionari"})
@@ -118,5 +118,5 @@ def warning_entries(
     return sorted([*items, *herb_safety], key=warning_sort_key)
 
 
-def safety_message_text(kind: HerbSafetyKind, message: str) -> str:
+def safety_message_text(kind: ReportSafetyKind, message: str) -> str:
     return f"{tr(f'report.herb_safety_{kind}_prefix')}: {message}"

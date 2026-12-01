@@ -230,7 +230,7 @@ export function KnowledgeLevelPanel({ message }: { message: KnowledgeLevelMessag
         {tr(message.subject.type === "herb" ? "interface.knowledge_subject_herb" : "interface.knowledge_subject_condition", { name: message.subject.name })}
       </label>}
       <form className="knowledge-search" role="search" onSubmit={submit}>
-        <label htmlFor={searchId}>{tr("interface.knowledge_search_label")}
+        <label htmlFor={searchId}>{tr(dossier === "condition" || dossier === "herb" ? "interface.knowledge_search_title_label" : "interface.knowledge_search_label")}
           <input id={searchId} type="search" maxLength={200} value={draft} onChange={(event) => setDraft(event.target.value)} />
         </label>
         <button type="submit" disabled={query.isFetching && !query.isFetchingNextPage}>{tr("interface.knowledge_search_button")}</button>

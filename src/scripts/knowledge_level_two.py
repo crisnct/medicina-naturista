@@ -31,7 +31,7 @@ from backend.ai.herb_caution_repository import active_caution_run
 from backend.ai.herb_product_safety_repository import active_product_safety_run
 from backend.ai.herb_run_cache import active_run
 from backend.ai.index_state import index_reader
-from backend.ai.knowledge_dossier_body import dossier_json, render_text
+from backend.ai.knowledge_dossier_body import EMBEDDING_TEXT_VERSION, dossier_json, render_text
 from backend.ai.knowledge_dossier_inputs import (
     DossierPlan,
     dossier_plans,
@@ -148,6 +148,9 @@ def source_generations(settings: Settings, l1_run_id: int, index_generation: str
         "caution_run": caution,
         "safety_run": safety,
         "index_generation": index_generation,
+        # What the vectors are made of: a published run embedded another way is outdated, and its
+        # vectors are not reused (the dossiers' text comes again from the cache, no model request).
+        "embedding_text_version": EMBEDDING_TEXT_VERSION,
     }
 
 
@@ -662,6 +665,7 @@ def build_level_two(
                 stop,
                 level=LEVEL,
                 max_chars=get_profile(snapshot.model_name).max_chars,
+                embedding_version=EMBEDDING_TEXT_VERSION,
             )
         counters["items"] = repository.item_counts(run_id)
         counters.pop("phase", None)

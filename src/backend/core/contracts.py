@@ -297,14 +297,17 @@ class EmailProtocol(Protocol):
 
 
 HerbSafetyKind = Literal["warning", "contraindication", "interaction"]
+# A report's warning added by the application: a product's published safety message, or a fact of
+# level 1 on which the sources disagree ("conflict", plan 8.1), labelled as not a source.
+ReportSafetyKind = Literal["warning", "contraindication", "interaction", "conflict"]
 
 
-# One catalog product's published safety messages, read once per report so that the chat
-# text and the PDF show the same snapshot.
+# One catalog product's (or condition's) safety messages and level 1 conflicts, read once per
+# report so that the chat text and the PDF show the same snapshot.
 @dataclass(frozen=True)
 class ReportHerbSafety:
     title: str
-    messages: tuple[tuple[HerbSafetyKind, str], ...]
+    messages: tuple[tuple[ReportSafetyKind, str], ...]
 
 
 IdentifyCondition = Callable[["ResolvedQuery"], "AIConditionResult"]
@@ -312,6 +315,10 @@ RenderPDF = Callable[
     [ProfilePayload, "ValidatedReport", Evidence, float, tuple[ReportHerbSafety, ...]], bytes
 ]
 LoadReportHerbSafety = Callable[[list[str]], tuple[ReportHerbSafety, ...]]
+# The text of the level 2 dossiers of a report's conditions, for its prompt (plan 8.1); "" if none.
+LoadReportKnowledge = Callable[[ProfilePayload], str]
+# The level 1 conflicts of a report's products (its labels) and conditions (its profile).
+LoadReportConflicts = Callable[[list[str], ProfilePayload], tuple[ReportHerbSafety, ...]]
 ClassifyMessage = Callable[[str, dict[str, object]], "MessageClassification"]
 RecordReportMetrics = Callable[["ReportMetrics"], int]
 SaveReportFeedback = Callable[["ReportFeedback", "ReportExample | None"], None]

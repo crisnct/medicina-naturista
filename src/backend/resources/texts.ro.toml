@@ -299,6 +299,7 @@ knowledge_subject_herb = "Doar despre produsul {name}"
 # Parameters: query
 knowledge_query_notice = "„{query}” nu este o afecțiune sau un produs recunoscut; se caută în text."
 knowledge_search_label = "Caută în text"
+knowledge_search_title_label = "Caută în titlu"
 knowledge_search_button = "Caută"
 knowledge_loading = "Se încarcă cunoștințele…"
 knowledge_error = "Cunoștințele nu au putut fi încărcate. Încercați din nou."
@@ -650,6 +651,8 @@ knowledge_dossier_recommended_and_prohibited = "{name}: recomandat și interzis 
 knowledge_dossier_documents = "documente: {count}"
 # Parameters: paths
 knowledge_dossier_fragment_places = "fragmente: {paths}"
+# Parameters: count
+knowledge_dossier_fragments = "fragmente: {count}"
 knowledge_dossier_qualifier_part = "parte"
 knowledge_dossier_qualifier_form = "formă"
 knowledge_dossier_qualifier_dose = "doză"
@@ -692,6 +695,7 @@ choose_category = """Alegeți o singură categorie pentru top și răspundeți c
 {categories}"""
 condition_identified = "Am identificat afecțiunea"
 condition_identified_by_ai = "Am identificat afecțiunea (cu ajutorul AI)"
+condition_identified_by_dossier = "Am identificat afecțiunea (din dosarele nivelului L2)"
 # Parameters: aliases, conditions, count, latin, name, position, useful
 herb_ranking_entry = "{position}. **{name}**{latin}{fragments}{aliases} · {useful} în {count} {conditions}"
 herb_ranking_title_fragments_one = " · {count} fragment dedicat afecțiunii"
@@ -900,6 +904,7 @@ warnings = "Atenționări"
 herb_safety_warning_prefix = "Atenționare"
 herb_safety_contraindication_prefix = "Contraindicație"
 herb_safety_interaction_prefix = "Interacțiune"
+herb_safety_conflict_prefix = "Sursele nu sunt de acord (sinteză din nivelul L1, nu este sursă)"
 back_reference = "← înapoi"
 bibliography_chat = """
 

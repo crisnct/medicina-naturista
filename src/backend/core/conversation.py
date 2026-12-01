@@ -13,8 +13,14 @@ from typing import Any, cast
 
 from backend.ai.categories import category_selection
 from backend.ai.client import AIUnavailable
-from backend.ai.condition_ai import catalog_condition_names, resolved_for
+from backend.ai.condition_ai import (
+    AIConditionResult,
+    catalog_condition_names,
+    resolved_for,
+    with_ai_conditions,
+)
 from backend.ai.conditions import ResolvedQuery, _normalize, resolve_query
+from backend.ai.knowledge_report import merge_report_safety
 from backend.ai.message_classification import (
     KnowledgeRequest,
     MessageClassification,
@@ -29,10 +35,13 @@ from backend.core.contracts import (
     ClassifyMessage,
     EmailProtocol,
     Evidence,
+    IdentifiedCondition,
     IdentifyCondition,
     ListTopHerbs,
     ListTopHerbsForCondition,
+    LoadReportConflicts,
     LoadReportHerbSafety,
+    LoadReportKnowledge,
     LookupHerb,
     LookupKnowledgeLevel,
     RecommendReportOutput,
@@ -61,6 +70,7 @@ from backend.core.operation_context import (
     ReportUsage,
     operation_budget,
     report_batch_index,
+    report_knowledge_scope,
     report_thinking_scope,
     report_usage_scope,
 )
@@ -214,11 +224,13 @@ def report_started_message(session, retriever) -> dict:
 # signal alone, only those conditions are named; with neither, nothing is.
 # None when nothing is to be named. `health_problem` is the typed text, or the
 # message already resolved (dictionary plus AI conditions, see resolved_for());
-# `by_ai` marks the conditions as identified by the AI rather than the dictionary.
+# `by_ai` marks the conditions as identified by the AI rather than the dictionary, `by_dossier` as
+# found among the level 2 dossiers (ai/knowledge_report.py).
 def condition_identified_message(
     health_problem: str | ResolvedQuery,
     signals: SearchSignals = ALL_SIGNALS,
     by_ai: bool = False,
+    by_dossier: bool = False,
 ) -> dict | None:
     resolved = (
         health_problem
@@ -244,7 +256,9 @@ def condition_identified_message(
     lines = []
     for condition in conditions:
         label = (
-            tr("conversation.condition_identified_by_ai")
+            tr("conversation.condition_identified_by_dossier")
+            if by_dossier
+            else tr("conversation.condition_identified_by_ai")
             if by_ai
             else tr("conversation.condition_identified")
         )
@@ -317,6 +331,13 @@ class ConversationService:
     report_thinking_tokens: int | None = None
     # A published knowledge level for the chat (plan 9b); None answers that it is unavailable.
     knowledge_lookup: LookupKnowledgeLevel | None = None
+    # The level 2 dossiers at answer time (plan 8.1, ai/knowledge_report.py); None leaves each out:
+    # the routing of a message without a dictionary condition, before the condition AI ...
+    route_conditions: IdentifyCondition | None = None
+    # ... the dossiers of the report's conditions in its prompt ...
+    report_knowledge: LoadReportKnowledge | None = None
+    # ... and the level 1 conflicts among the report's warnings.
+    report_conflicts: LoadReportConflicts | None = None
 
     # Measurements must never stop a report: without them the configured budget applies.
     def _learned_thinking_tokens(self) -> int | None:
@@ -1131,18 +1152,29 @@ class ConversationService:
                 self.store.checkpoint(operation)
                 return {**OperationResult().as_dict(), "startSearch": True}
             self.store.checkpoint(operation)
+            resolved = resolve_query(snapshot.profile.health_problem)
             with operation_budget(self.budget(operation)):
-                result = self.identify(resolve_query(snapshot.profile.health_problem))
+                routed, result = self._identify_conditions(resolved)
             self.store.checkpoint(operation)
             profile = snapshot.profile
-            profile.ai_conditions = copy.deepcopy(result.answers)
+            profile.ai_conditions = copy.deepcopy(
+                tuple(sorted((*routed.answers, *result.answers), key=lambda item: item["index"]))
+            )
             messages, start_search = [], True
-            if result.identified:
-                identified = condition_identified_message(
-                    resolved_for(profile), snapshot.search_signals, by_ai=True
-                )
-                if identified:
-                    messages.append(identified)
+            if routed.identified or result.identified:
+                for found, by_dossier in ((routed, True), (result, False)):
+                    identified = (
+                        condition_identified_message(
+                            with_ai_conditions(resolved, found.answers),
+                            snapshot.search_signals,
+                            by_ai=not by_dossier,
+                            by_dossier=by_dossier,
+                        )
+                        if found.identified
+                        else None
+                    )
+                    if identified:
+                        messages.append(identified)
             elif not snapshot.search_signals.without_conditions:
                 messages.append(text_message("assistant", condition_not_identified_stops()))
                 start_search = False
@@ -1161,6 +1193,40 @@ class ConversationService:
             return cancelled(startSearch=False)
         finally:
             self.store.finish_operation(operation)
+
+    # The conditions of the segments the dictionary does not know: first the closest level 2
+    # condition dossiers (route_conditions), then the AI for the segments still without one, its
+    # answers renumbered to the message's segments. The AI is not asked when every segment was
+    # routed, and is asked exactly as before when routing is off or found nothing.
+    def _identify_conditions(
+        self, resolved: ResolvedQuery
+    ) -> tuple[AIConditionResult, AIConditionResult]:
+        routed = (
+            self.route_conditions(resolved)
+            if self.route_conditions is not None
+            else AIConditionResult()
+        )
+        if not routed.identified:
+            return routed, self.identify(resolved)
+        found = {answer["index"] for answer in routed.answers}
+        remaining = [
+            (index, segment)
+            for index, segment in enumerate(resolved.segments, start=1)
+            if index not in found and not segment.conditions
+        ]
+        if not remaining:
+            return routed, AIConditionResult()
+        result = self.identify(ResolvedQuery(tuple(segment for _, segment in remaining)))
+        answers = tuple(
+            IdentifiedCondition(
+                index=remaining[answer["index"] - 1][0],
+                name=answer["name"],
+                terms=list(answer["terms"]),
+            )
+            for answer in result.answers
+            if 1 <= answer["index"] <= len(remaining)
+        )
+        return routed, replace(result, answers=answers)
 
     def search(self, session: SessionData, expected_revision: int | None = None) -> dict[str, Any]:
         try:
@@ -1333,6 +1399,9 @@ class ConversationService:
                     report_usage_scope(usage),
                     report_thinking_scope(self._learned_thinking_tokens()),
                     operation_budget(self.budget(operation)),
+                    report_knowledge_scope(
+                        self.report_knowledge(profile) if self.report_knowledge is not None else ""
+                    ),
                 ):
                     sections = self.ai.generate(
                         profile,
@@ -1351,10 +1420,12 @@ class ConversationService:
             self.store.generation_stage(operation, "rendering_pdf")
             with operation_budget(self.budget(operation)):
                 # One read shared by the PDF and the chat text, so both show the same messages.
-                herb_safety = (
-                    self.report_herb_safety(safety_labels(sections.section_payload()))
-                    if self.report_herb_safety is not None
-                    else ()
+                labels = safety_labels(sections.section_payload())
+                herb_safety = merge_report_safety(
+                    self.report_herb_safety(labels) if self.report_herb_safety is not None else (),
+                    self.report_conflicts(labels, profile)
+                    if self.report_conflicts is not None
+                    else (),
                 )
                 report = self.pdf(profile, sections, evidence, min_score, herb_safety)
             self.store.generation_stage(operation, "publishing")

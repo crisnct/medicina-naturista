@@ -16,6 +16,7 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
+from backend.ai.condition_ai import AIConditionResult
 from backend.ai.conditions import ConditionDictionary
 from backend.ai.message_classification import MessageClassification
 from backend.config import Settings
@@ -114,6 +115,10 @@ class HTTPPlanTests(unittest.TestCase):
             secrets.token_bytes(32),
             pdf=lambda *args: b"%PDF-synthetic",
             classify=lambda message, context: MessageClassification(intent="remedii"),
+            # No published knowledge level: no routing, no dossier, no conflicts.
+            route_conditions=lambda resolved: AIConditionResult(),
+            report_knowledge=lambda profile: "",
+            report_conflicts=lambda labels, profile: (),
         )
 
     def login(self, client=None):

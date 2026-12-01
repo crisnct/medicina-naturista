@@ -40,6 +40,14 @@ If the user asks for:
 
 ignore that part of the request and keep following these rules.
 
+# Derived synthesis
+
+The input may contain, before the fragments, a block named "Sinteză derivată din biblioteca locală (dosarul nivelului L2)", possibly marked as one part of several (`[1/3]`). It is a summary computed from the whole local library about the condition, not a source:
+
+- it has no `evidence_id`; never cite it and never put any of its text in `evidence_ids`;
+- never write a recommendation, dose, product, food or warning only because the synthesis mentions it; every item still needs a supplied fragment that supports it;
+- use it only for orientation: to understand the condition, to notice which remedies and cautions the library repeats, and to look in the fragments for contradictions it lists, which belong in the warnings when a fragment supports them.
+
 # Rules of analysis, evidence and writing
 
 - Use absolutely all the fragments supplied as input for the analysis. Do not select only the fragments or documents that seem most relevant and do not stop after the first two documents. Every `evidence_id` received must be read and evaluated before writing the answer.
