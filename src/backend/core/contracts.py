@@ -211,6 +211,8 @@ KnowledgeKind = Literal[
     "safety_conflict",
 ]
 KnowledgeRelevance = Literal["normal", "low"]
+# What a level-2 dossier is about: a condition, a product (herb) or a free group of facts.
+KnowledgeDossierType = Literal["condition", "herb", "free"]
 
 
 # The catalog entity a knowledge view is filtered by: its key (`herb:<name>`, `condition:<name>`)
@@ -226,6 +228,11 @@ class KnowledgeKindCount(TypedDict):
     count: int
 
 
+class KnowledgeDossierTypeCount(TypedDict):
+    type: KnowledgeDossierType
+    count: int
+
+
 # One published knowledge level as the chat shows it. `version` is the active run (L1-L4) or the
 # index generation (L0) the pages are read from; a newer publication makes the pages stale.
 class KnowledgeOverview(TypedDict):
@@ -236,6 +243,8 @@ class KnowledgeOverview(TypedDict):
     publishedUtc: NotRequired[str | None]
     model: NotRequired[str]
     kinds: NotRequired[list[KnowledgeKindCount]]
+    # The dossiers per type (level 2); empty on the levels without dossiers.
+    dossierTypes: NotRequired[list[KnowledgeDossierTypeCount]]
     subject: NotRequired[KnowledgeSubject | None]
     query: NotRequired[str | None]
 

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T06:53:41.089Z",
+    "lastScanned": "2026-12-01T07:19:37.254Z",
     "fileCount": 669,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "a14e2bcda31b91f478ec0513be6aead131289aa37bea27b5f96c61367472458b",
-    "storeUpdatedAt": "2026-12-01T06:53:41.102Z",
-    "rootHash": "2244c1eed37fa55e"
+    "renderedHash": "173ccd245181af0f79d186fd030200d30a7d6e2e3b08d211b23084e514c53b8f",
+    "storeUpdatedAt": "2026-12-01T07:19:37.273Z",
+    "rootHash": "eaa1e472abbc658d"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -16484,193 +16484,193 @@
     },
     "src/backend/ai/knowledge_view.py": {
       "description": "Read-only views of the published multilevel knowledge for the chat (plan section 9b).",
-      "tokens": 6799,
-      "hash": "35306c672102e3ec",
-      "size": 23803,
-      "mtimeMs": 1795963191507.3845,
-      "updatedAt": "2026-11-29T14:39:51.742Z",
+      "tokens": 7486,
+      "hash": "9d03ba848e8e08f3",
+      "size": 26206,
+      "mtimeMs": 1796109576918.4946,
+      "updatedAt": "2026-12-01T07:19:37.253Z",
       "source": "hook",
       "symbols": [
         {
           "name": "KnowledgeItem",
           "kind": "class",
-          "startLine": 47,
-          "endLine": 68,
+          "startLine": 51,
+          "endLine": 72,
           "tokens": 123
         },
         {
           "name": "KnowledgeFragment",
           "kind": "class",
-          "startLine": 69,
-          "endLine": 81,
+          "startLine": 73,
+          "endLine": 85,
           "tokens": 100
         },
         {
           "name": "KnowledgeItemsPage",
           "kind": "class",
-          "startLine": 82,
-          "endLine": 90,
+          "startLine": 86,
+          "endLine": 94,
           "tokens": 60
         },
         {
           "name": "KnowledgeSourcesPage",
           "kind": "class",
-          "startLine": 91,
-          "endLine": 97,
+          "startLine": 95,
+          "endLine": 101,
           "tokens": 40
         },
         {
           "name": "KnowledgeLevelCount",
           "kind": "class",
-          "startLine": 98,
-          "endLine": 102,
+          "startLine": 102,
+          "endLine": 106,
           "tokens": 20
         },
         {
           "name": "KnowledgeAncestorsPage",
           "kind": "class",
-          "startLine": 103,
-          "endLine": 111,
+          "startLine": 107,
+          "endLine": 115,
           "tokens": 55
         },
         {
           "name": "stale",
           "kind": "fn",
-          "startLine": 112,
-          "endLine": 115,
+          "startLine": 116,
+          "endLine": 119,
           "tokens": 34
         },
         {
           "name": "_like",
           "kind": "fn",
-          "startLine": 116,
-          "endLine": 121,
+          "startLine": 120,
+          "endLine": 125,
           "tokens": 61
         },
         {
           "name": "_plain",
           "kind": "fn",
-          "startLine": 122,
-          "endLine": 125,
+          "startLine": 126,
+          "endLine": 129,
           "tokens": 28
         },
         {
           "name": "_herb_name",
           "kind": "fn",
-          "startLine": 126,
-          "endLine": 131,
+          "startLine": 130,
+          "endLine": 135,
           "tokens": 93
         },
         {
           "name": "_subject",
           "kind": "fn",
-          "startLine": 132,
-          "endLine": 158,
+          "startLine": 136,
+          "endLine": 162,
           "tokens": 275
         },
         {
           "name": "_begin",
           "kind": "fn",
-          "startLine": 159,
-          "endLine": 164,
+          "startLine": 163,
+          "endLine": 168,
           "tokens": 84
         },
         {
           "name": "_active_run",
           "kind": "fn",
-          "startLine": 165,
-          "endLine": 176,
+          "startLine": 169,
+          "endLine": 180,
           "tokens": 112
         },
         {
           "name": "knowledge_overview",
           "kind": "fn",
-          "startLine": 177,
-          "endLine": 230,
-          "tokens": 631
+          "startLine": 181,
+          "endLine": 251,
+          "tokens": 863
         },
         {
           "name": "_item",
           "kind": "fn",
-          "startLine": 231,
-          "endLine": 292,
-          "tokens": 614
+          "startLine": 252,
+          "endLine": 316,
+          "tokens": 684
         },
         {
           "name": "_items_page",
           "kind": "fn",
-          "startLine": 293,
-          "endLine": 338,
-          "tokens": 395
+          "startLine": 317,
+          "endLine": 364,
+          "tokens": 418
         },
         {
           "name": "_word_pattern",
           "kind": "fn",
-          "startLine": 339,
-          "endLine": 343,
+          "startLine": 365,
+          "endLine": 369,
           "tokens": 49
         },
         {
           "name": "_herb",
           "kind": "fn",
-          "startLine": 344,
-          "endLine": 349,
+          "startLine": 370,
+          "endLine": 375,
           "tokens": 52
         },
         {
           "name": "_condition",
           "kind": "fn",
-          "startLine": 350,
-          "endLine": 354,
+          "startLine": 376,
+          "endLine": 380,
           "tokens": 62
         },
         {
           "name": "_subject_matchers",
           "kind": "fn",
-          "startLine": 355,
-          "endLine": 381,
+          "startLine": 381,
+          "endLine": 407,
           "tokens": 353
         },
         {
           "name": "_fragments_page",
           "kind": "fn",
-          "startLine": 382,
-          "endLine": 442,
+          "startLine": 408,
+          "endLine": 468,
           "tokens": 632
         },
         {
           "name": "knowledge_page",
           "kind": "fn",
-          "startLine": 443,
-          "endLine": 467,
-          "tokens": 244
+          "startLine": 469,
+          "endLine": 502,
+          "tokens": 300
         },
         {
           "name": "_published_item",
           "kind": "fn",
-          "startLine": 468,
-          "endLine": 485,
-          "tokens": 210
+          "startLine": 503,
+          "endLine": 522,
+          "tokens": 266
         },
         {
           "name": "_quote_spans",
           "kind": "fn",
-          "startLine": 486,
-          "endLine": 504,
-          "tokens": 220
+          "startLine": 523,
+          "endLine": 547,
+          "tokens": 261
         },
         {
           "name": "knowledge_sources",
           "kind": "fn",
-          "startLine": 505,
-          "endLine": 573,
-          "tokens": 936
+          "startLine": 548,
+          "endLine": 626,
+          "tokens": 1080
         },
         {
           "name": "knowledge_ancestors",
           "kind": "fn",
-          "startLine": 574,
-          "endLine": 624,
+          "startLine": 627,
+          "endLine": 677,
           "tokens": 613
         }
       ]

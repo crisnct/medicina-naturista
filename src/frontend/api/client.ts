@@ -123,6 +123,7 @@ export const api = {
     if (filters.subject) query.set("subject", filters.subject);
     if (filters.query) query.set("q", filters.query);
     if (filters.relevance) query.set("relevance", filters.relevance);
+    if (filters.dossier) query.set("dossier", filters.dossier);
     return request<KnowledgeItemsPage>(`/api/knowledge/${level}?${query}`, { signal });
   },
   getKnowledgeSources: (itemId: number, language: Language, offset: number, signal: AbortSignal) =>

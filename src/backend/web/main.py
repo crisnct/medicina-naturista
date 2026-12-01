@@ -953,6 +953,7 @@ def get_knowledge_level(
     subject: str | None = Query(default=None, pattern=r"^(herb|condition):\S.{0,239}$"),
     q: str | None = Query(default=None, min_length=1, max_length=200),
     relevance: Literal["normal", "low"] | None = Query(default=None),
+    dossier: Literal["condition", "herb", "free"] | None = Query(default=None),
 ):
     with _knowledge_request(request, language):
         return knowledge_page(
@@ -963,6 +964,7 @@ def get_knowledge_level(
             subject_key=subject,
             query=q.strip() or None if q else None,
             relevance=relevance,
+            dossier_type=dossier,
         )
 
 

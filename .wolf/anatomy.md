@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T06:53:41.089Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T07:19:37.254Z
 > Files: 669 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -606,7 +606,7 @@
 - `knowledge_l1.py` — Level 1 of the multilevel knowledge: prompt, output schema, windows, evidence, linking. (~12089 tok)
 - `knowledge_l2.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~5385 tok)
 - `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~10162 tok)
-- `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~6799 tok)
+- `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~7486 tok)
 - `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~2284 tok)
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2373 tok)
 - `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~10357 tok)

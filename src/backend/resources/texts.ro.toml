@@ -288,6 +288,10 @@ knowledge_kind_filter = "Tip"
 knowledge_relevance_filter = "Relevanță"
 knowledge_relevance_normal = "normală"
 knowledge_relevance_low = "scăzută"
+knowledge_dossier_filter = "Tip dosar"
+knowledge_dossier_condition = "afecțiune"
+knowledge_dossier_herb = "produs"
+knowledge_dossier_free = "liber"
 # Parameters: name
 knowledge_subject_condition = "Doar despre afecțiunea {name}"
 # Parameters: name

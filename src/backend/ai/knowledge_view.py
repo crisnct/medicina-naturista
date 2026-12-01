@@ -27,6 +27,8 @@ from backend.ai.knowledge_l1 import strip_diacritics
 from backend.config import knowledge_languages, settings
 from backend.core.contracts import (
     HerbHighlight,
+    KnowledgeDossierType,
+    KnowledgeDossierTypeCount,
     KnowledgeKind,
     KnowledgeKindCount,
     KnowledgeOverview,
@@ -197,6 +199,7 @@ def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOvervie
                     "publishedUtc": None,
                     "model": metadata.model_name,
                     "kinds": [],
+                    "dossierTypes": [],
                     "subject": subject,
                     "query": query,
                 }
@@ -215,6 +218,21 @@ def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOvervie
                     (run[0],),
                 ).fetchall()
             ]
+            dossier_types: list[KnowledgeDossierTypeCount] = [
+                {"type": dossier_type, "count": int(count)}
+                for dossier_type, count in connection.execute(
+                    """
+                    SELECT attributes->>'subject_type', count(*) FROM knowledge_items
+                    WHERE run_id = %s AND kind = 'dossier'
+                      AND attributes->>'subject_type' IN ('condition', 'herb', 'free')
+                    GROUP BY 1
+                    ORDER BY array_position(
+                        ARRAY['condition', 'herb', 'free'], attributes->>'subject_type'
+                    )
+                    """,
+                    (run[0],),
+                ).fetchall()
+            ]
             return {
                 "status": "ready",
                 "level": level,
@@ -223,6 +241,7 @@ def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOvervie
                 "publishedUtc": run[2].isoformat() if run[2] else None,
                 "model": str(run[1]),
                 "kinds": kinds,
+                "dossierTypes": dossier_types,
                 "subject": subject,
                 "query": query,
             }
@@ -286,6 +305,8 @@ WHERE i.run_id = %(run_id)s
        OR i.attributes->>'object_key' = %(subject)s)
   AND (%(relevance)s::text IS NULL
        OR COALESCE(i.attributes->>'relevance', 'normal') = %(relevance)s)
+  AND (%(dossier)s::text IS NULL
+       OR (i.kind = 'dossier' AND i.attributes->>'subject_type' = %(dossier)s))
   AND (%(query)s::text IS NULL
        OR translate(lower(i.body), %(from)s, %(to)s) LIKE %(query)s
        OR translate(lower(i.attributes->>'subject'), %(from)s, %(to)s) LIKE %(query)s
@@ -302,6 +323,7 @@ def _items_page(
     subject_key: str | None,
     query: str | None,
     relevance: KnowledgeRelevance | None,
+    dossier_type: KnowledgeDossierType | None,
 ) -> KnowledgeItemsPage:
     language = current_language()
     run = _active_run(connection, language, level)
@@ -312,6 +334,7 @@ def _items_page(
         "kind": kind,
         "subject": subject_key,
         "relevance": relevance,
+        "dossier": dossier_type,
         "query": _like(_plain(query)) if query else None,
         "from": _RO_LETTERS[0],
         "to": _RO_LETTERS[1],
@@ -452,6 +475,7 @@ def knowledge_page(
     subject_key: str | None = None,
     query: str | None = None,
     relevance: KnowledgeRelevance | None = None,
+    dossier_type: KnowledgeDossierType | None = None,
 ) -> KnowledgeItemsPage:
     try:
         with index_reader() as (connection, metadata):
@@ -461,7 +485,15 @@ def knowledge_page(
                     connection, metadata.index_generation, version, offset, subject_key, query
                 )
             return _items_page(
-                connection, level, version, offset, kind, subject_key, query, relevance
+                connection,
+                level,
+                version,
+                offset,
+                kind,
+                subject_key,
+                query,
+                relevance,
+                dossier_type,
             )
     except PoolTimeout:
         raise IndexUnavailable("INDEX_UNAVAILABLE") from None

@@ -281,6 +281,8 @@ export interface HerbEvidencePage {
 export type KnowledgeKind = "claim" | "question" | "fact" | "dossier" | "theme" | "pattern" | "gap"
   | "connection" | "hypothesis" | "research_gap" | "safety_conflict";
 export type KnowledgeRelevance = "normal" | "low";
+// What a level-2 dossier is about: a condition, a product (herb) or a free group of facts.
+export type KnowledgeDossierType = "condition" | "herb" | "free";
 
 export interface KnowledgeSubject {
   key: string;
@@ -299,6 +301,8 @@ export interface KnowledgeLevelMessage extends MessageIdentity {
   publishedUtc: string | null;
   model: string;
   kinds: { kind: KnowledgeKind; count: number }[];
+  // The dossiers per type (level 2); absent on older messages and empty on other levels.
+  dossierTypes?: { type: KnowledgeDossierType; count: number }[];
   subject: KnowledgeSubject | null;
   // Free text the subject filter fell back to, when no single catalog entity was recognized.
   query: string | null;
@@ -369,6 +373,7 @@ export interface KnowledgeFilters {
   subject: string | null;
   query: string | null;
   relevance: KnowledgeRelevance | null;
+  dossier: KnowledgeDossierType | null;
 }
 
 export type ChatMessage = TextMessage | FragmentsMessage | GenerateMessage | DownloadMessage | HerbConditionsMessage | KnowledgeLevelMessage;

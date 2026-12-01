@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { api, ApiError } from "../api/client";
-import type { KnowledgeFilters, KnowledgeFragment, KnowledgeItem, KnowledgeKind, KnowledgeLevelMessage, KnowledgeRelevance } from "../api/types";
+import type { KnowledgeDossierType, KnowledgeFilters, KnowledgeFragment, KnowledgeItem, KnowledgeKind, KnowledgeLevelMessage, KnowledgeRelevance } from "../api/types";
 import { locale, tr, type Language } from "../lib/texts";
 import { DoctorAvatar } from "./DoctorAvatar";
 import { HighlightedSource } from "./HerbEvidencePanel";
@@ -149,13 +149,22 @@ function KnowledgeItemCard({ item, level, language }: { item: KnowledgeItem; lev
   </article>;
 }
 
+const DOSSIER_LABELS = {
+  condition: "interface.knowledge_dossier_condition",
+  herb: "interface.knowledge_dossier_herb",
+  free: "interface.knowledge_dossier_free",
+} as const;
+
 export function KnowledgeLevelPanel({ message }: { message: KnowledgeLevelMessage }) {
   const kindId = useId();
   const relevanceId = useId();
+  const dossierId = useId();
   const searchId = useId();
   const language: Language = message.language ?? "ro";
   const [kind, setKind] = useState<KnowledgeKind | null>(null);
   const [relevance, setRelevance] = useState<KnowledgeRelevance | null>(null);
+  const [dossier, setDossier] = useState<KnowledgeDossierType | null>(null);
+  const dossierTypes = message.dossierTypes ?? [];
   const [bySubject, setBySubject] = useState(message.subject !== null);
   const [draft, setDraft] = useState(message.query ?? "");
   const [search, setSearch] = useState(message.query ?? "");
@@ -164,6 +173,7 @@ export function KnowledgeLevelPanel({ message }: { message: KnowledgeLevelMessag
     subject: bySubject ? message.subject?.key ?? null : null,
     query: search.trim() || null,
     relevance,
+    dossier,
   };
   const query = useInfiniteQuery({
     queryKey: ["knowledge-level", language, message.level, message.version, filters],
@@ -202,7 +212,13 @@ export function KnowledgeLevelPanel({ message }: { message: KnowledgeLevelMessag
           {message.kinds.map((entry) => <option key={entry.kind} value={entry.kind}>{`${tr(KIND_LABELS[entry.kind])} (${number(entry.count)})`}</option>)}
         </select>
       </label>}
-      {message.level > 0 && <label htmlFor={relevanceId}>{tr("interface.knowledge_relevance_filter")}
+      {dossierTypes.length > 1 && <label htmlFor={dossierId}>{tr("interface.knowledge_dossier_filter")}
+        <select id={dossierId} value={dossier ?? "all"} onChange={(event) => setDossier(event.target.value === "all" ? null : event.target.value as KnowledgeDossierType)}>
+          <option value="all">{tr("common.all")}</option>
+          {dossierTypes.map((entry) => <option key={entry.type} value={entry.type}>{`${tr(DOSSIER_LABELS[entry.type])} (${number(entry.count)})`}</option>)}
+        </select>
+      </label>}
+      {message.level === 1 && <label htmlFor={relevanceId}>{tr("interface.knowledge_relevance_filter")}
         <select id={relevanceId} value={relevance ?? "all"} onChange={(event) => setRelevance(event.target.value === "all" ? null : event.target.value as KnowledgeRelevance)}>
           <option value="all">{tr("common.all")}</option>
           <option value="normal">{tr("interface.knowledge_relevance_normal")}</option>

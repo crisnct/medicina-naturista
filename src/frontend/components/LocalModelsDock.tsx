@@ -53,7 +53,7 @@ function MemoryUsage({ used, total, text, title }: {
   );
 }
 
-// The host's GPU temperature, and under it the RAM and VRAM in use, at the top of the stack; the
+// The host's GPU temperature, and under it the RAM and VRAM in use, under the learning button; the
 // server sends them only to the admin, and each part shows only when reported.
 function HostUsage({ state }: { state: LocalModelsState | undefined }) {
   const celsius = state?.gpuTemperatureC;
@@ -137,8 +137,8 @@ export function LocalModelsDock() {
   if (!open) {
     return (
       <div className="local-dock-stack">
-        {temperature}
         {learning}
+        {temperature}
         <button type="button" className="local-models-pill" aria-expanded="false"
           aria-label={tr("interface.local_models_toggle_open")} title={tr("interface.local_models_title")}
           onClick={() => toggle(true)}>
@@ -152,8 +152,8 @@ export function LocalModelsDock() {
   const unavailable = query.isError || (state !== undefined && !state.available);
   return (
     <div className="local-dock-stack">
-      {temperature}
       {learning}
+      {temperature}
       <aside className="local-models-dock" aria-label={tr("interface.local_models_title")}>
         <header className="local-models-header">
           <h2>{tr("interface.local_models_title")}</h2>

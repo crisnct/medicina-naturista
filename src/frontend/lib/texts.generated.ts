@@ -358,6 +358,10 @@ export const TEXT_PARAMETERS = {
   "interface.knowledge_relevance_filter": [],
   "interface.knowledge_relevance_normal": [],
   "interface.knowledge_relevance_low": [],
+  "interface.knowledge_dossier_filter": [],
+  "interface.knowledge_dossier_condition": [],
+  "interface.knowledge_dossier_herb": [],
+  "interface.knowledge_dossier_free": [],
   "interface.knowledge_subject_condition": [
     "name"
   ],

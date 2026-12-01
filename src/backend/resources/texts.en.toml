@@ -273,6 +273,10 @@ knowledge_kind_filter = "Type"
 knowledge_relevance_filter = "Relevance"
 knowledge_relevance_normal = "normal"
 knowledge_relevance_low = "low"
+knowledge_dossier_filter = "Dossier type"
+knowledge_dossier_condition = "condition"
+knowledge_dossier_herb = "product"
+knowledge_dossier_free = "free"
 # Parameters: name
 knowledge_subject_condition = "Only about the condition {name}"
 # Parameters: name
