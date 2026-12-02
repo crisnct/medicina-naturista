@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-01T19:25:37.696Z",
-    "fileCount": 699,
+    "lastScanned": "2026-12-02T08:50:07.848Z",
+    "fileCount": 711,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "f355674e5861ddbaca9d981782cee950176ed7ba6994b8a1c06c171aef72b911",
-    "storeUpdatedAt": "2026-12-01T19:25:37.750Z",
-    "rootHash": "2772bfc288c20fcc"
+    "renderedHash": "2e3fe562fdc6146d91bed2c505ba450ebc47e8e253a8af33fe547bbc3cd1465b",
+    "storeUpdatedAt": "2026-12-02T08:50:07.901Z",
+    "rootHash": "8d88a47b48565ab5"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -169,12 +169,12 @@
       ]
     },
     "src/frontend/styles.css": {
-      "description": "Styles: 94 rules, 15 vars",
-      "tokens": 18525,
-      "hash": "72eb9d2bbf1e4d9b",
-      "size": 64843,
-      "mtimeMs": 1796141326793.5676,
-      "updatedAt": "2026-12-01T16:08:47.066Z",
+      "description": "Styles: 88 rules, 15 vars",
+      "tokens": 19121,
+      "hash": "64bed89f0d02a92c",
+      "size": 66928,
+      "mtimeMs": 1796201406908.9136,
+      "updatedAt": "2026-12-02T08:50:07.845Z",
       "source": "hook"
     },
     "src/backend/core/texts.py": {
@@ -15722,75 +15722,75 @@
     },
     "src/backend/ai/knowledge_repository.py": {
       "description": "Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047).",
-      "tokens": 14968,
-      "hash": "77fcc2f3e70be954",
-      "size": 52388,
-      "mtimeMs": 1796146746685.107,
-      "updatedAt": "2026-12-01T17:39:07.518Z",
+      "tokens": 17158,
+      "hash": "395148dd49a13d2d",
+      "size": 60053,
+      "mtimeMs": 1796156104594.2144,
+      "updatedAt": "2026-12-01T20:15:05.472Z",
       "source": "hook",
       "symbols": [
         {
           "name": "run_from_row",
           "kind": "fn",
-          "startLine": 63,
-          "endLine": 79,
+          "startLine": 64,
+          "endLine": 80,
           "tokens": 105
         },
         {
           "name": "Location",
           "kind": "class",
-          "startLine": 80,
-          "endLine": 86,
+          "startLine": 81,
+          "endLine": 87,
           "tokens": 32
         },
         {
           "name": "Fragment",
           "kind": "class",
-          "startLine": 87,
-          "endLine": 97,
+          "startLine": 88,
+          "endLine": 98,
           "tokens": 86
         },
         {
           "name": "IndexSnapshot",
           "kind": "class",
-          "startLine": 98,
-          "endLine": 113,
+          "startLine": 99,
+          "endLine": 114,
           "tokens": 164
         },
         {
           "name": "evidence_id",
           "kind": "fn",
-          "startLine": 114,
-          "endLine": 119,
+          "startLine": 115,
+          "endLine": 120,
           "tokens": 81
         },
         {
           "name": "evidence_spans",
           "kind": "fn",
-          "startLine": 120,
-          "endLine": 131,
+          "startLine": 121,
+          "endLine": 132,
           "tokens": 113
         },
         {
           "name": "NewItem",
           "kind": "class",
-          "startLine": 132,
-          "endLine": 140,
+          "startLine": 133,
+          "endLine": 141,
           "tokens": 43
         },
         {
           "name": "Run",
           "kind": "class",
-          "startLine": 141,
-          "endLine": 146,
+          "startLine": 142,
+          "endLine": 147,
           "tokens": 21
         },
         {
           "name": "KnowledgeRepository",
           "kind": "class",
-          "startLine": 147,
-          "endLine": 1178,
-          "tokens": 13257
+          "startLine": 148,
+          "endLine": 1347,
+          "tokens": 15380
         }
       ]
     },
@@ -20663,6 +20663,565 @@
           "tokens": 1462
         }
       ]
+    },
+    "aiWork/e8c-check/record_verdict.py": {
+      "description": "One-off edit: record the user's E8c verdict (review-removed-edges.md, 2026-12-01).",
+      "tokens": 755,
+      "hash": "468b97af96820433",
+      "size": 2725,
+      "mtimeMs": 1796153811170.3987,
+      "updatedAt": "2026-12-01T19:36:52.000Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "rep",
+          "kind": "fn",
+          "startLine": 7,
+          "endLine": 50,
+          "tokens": 700
+        }
+      ]
+    },
+    "aiWork/e8c-check/record_passed.py": {
+      "description": "One-off edit: the E8c gate is passed (user's decision, 2026-12-01).",
+      "tokens": 317,
+      "hash": "3c04369fbf618922",
+      "size": 1135,
+      "mtimeMs": 1796154527318.507,
+      "updatedAt": "2026-12-01T19:48:47.560Z",
+      "source": "hook"
+    },
+    "src/backend/ai/knowledge_l4_validation.py": {
+      "description": "The deterministic validation of level 4 (plan 6.5): no model, the last word on a candidate.",
+      "tokens": 6240,
+      "hash": "4b0e41b000c1d744",
+      "size": 21841,
+      "mtimeMs": 1796197439229.1396,
+      "updatedAt": "2026-12-02T07:43:59.474Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "normalized",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 120,
+          "tokens": 35
+        },
+        {
+          "name": "Passage",
+          "kind": "class",
+          "startLine": 121,
+          "endLine": 152,
+          "tokens": 402
+        },
+        {
+          "name": "in_sentence",
+          "kind": "fn",
+          "startLine": 153,
+          "endLine": 175,
+          "tokens": 335
+        },
+        {
+          "name": "by_fragment",
+          "kind": "fn",
+          "startLine": 176,
+          "endLine": 193,
+          "tokens": 166
+        },
+        {
+          "name": "Names",
+          "kind": "class",
+          "startLine": 194,
+          "endLine": 212,
+          "tokens": 212
+        },
+        {
+          "name": "_word_matches",
+          "kind": "fn",
+          "startLine": 213,
+          "endLine": 227,
+          "tokens": 192
+        },
+        {
+          "name": "mentions",
+          "kind": "fn",
+          "startLine": 228,
+          "endLine": 243,
+          "tokens": 189
+        },
+        {
+          "name": "_denied",
+          "kind": "fn",
+          "startLine": 244,
+          "endLine": 263,
+          "tokens": 254
+        },
+        {
+          "name": "_direction",
+          "kind": "fn",
+          "startLine": 264,
+          "endLine": 290,
+          "tokens": 260
+        },
+        {
+          "name": "EdgeVerdict",
+          "kind": "class",
+          "startLine": 291,
+          "endLine": 324,
+          "tokens": 297
+        },
+        {
+          "name": "check_edge",
+          "kind": "fn",
+          "startLine": 325,
+          "endLine": 392,
+          "tokens": 852
+        },
+        {
+          "name": "check_edges",
+          "kind": "fn",
+          "startLine": 393,
+          "endLine": 403,
+          "tokens": 89
+        },
+        {
+          "name": "is_use",
+          "kind": "fn",
+          "startLine": 404,
+          "endLine": 408,
+          "tokens": 30
+        },
+        {
+          "name": "Leg",
+          "kind": "class",
+          "startLine": 409,
+          "endLine": 431,
+          "tokens": 242
+        },
+        {
+          "name": "robust",
+          "kind": "fn",
+          "startLine": 432,
+          "endLine": 439,
+          "tokens": 87
+        },
+        {
+          "name": "Confirmation",
+          "kind": "class",
+          "startLine": 440,
+          "endLine": 449,
+          "tokens": 62
+        },
+        {
+          "name": "confirmation",
+          "kind": "fn",
+          "startLine": 450,
+          "endLine": 471,
+          "tokens": 215
+        },
+        {
+          "name": "verification_status",
+          "kind": "fn",
+          "startLine": 472,
+          "endLine": 481,
+          "tokens": 91
+        },
+        {
+          "name": "validation_constants",
+          "kind": "fn",
+          "startLine": 482,
+          "endLine": 508,
+          "tokens": 208
+        }
+      ]
+    },
+    "aiWork/e11-validate/gate_validation.py": {
+      "description": "Probe (read-only): the 6.5 validation on the E11a gate file and on the whole graph of L1 run 29.",
+      "tokens": 1083,
+      "hash": "0b8b7d8eb6f62303",
+      "size": 3792,
+      "mtimeMs": 1796155558304.7336,
+      "updatedAt": "2026-12-01T20:05:59.190Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "family",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 96,
+          "tokens": 734
+        }
+      ]
+    },
+    "src/backend/migrations/056_knowledge_precautions.sql": {
+      "description": "PostgreSQL. Applied transactionally by scripts.migrate_database.",
+      "tokens": 386,
+      "hash": "dc7dc5af30ae0da0",
+      "size": 1445,
+      "mtimeMs": 1796155799119.0442,
+      "updatedAt": "2026-12-01T20:10:00.033Z",
+      "source": "hook"
+    },
+    "src/backend/ai/knowledge_l4.py": {
+      "description": "Level 4 of the multilevel knowledge: hypotheses, connections, precautions and research gaps",
+      "tokens": 11120,
+      "hash": "56c8cc2e01c65f95",
+      "size": 38924,
+      "mtimeMs": 1796155990699.4111,
+      "updatedAt": "2026-12-01T20:13:11.668Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "sha256_text",
+          "kind": "fn",
+          "startLine": 97,
+          "endLine": 100,
+          "tokens": 28
+        },
+        {
+          "name": "system_prompt",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 104,
+          "tokens": 27
+        },
+        {
+          "name": "verify_prompt",
+          "kind": "fn",
+          "startLine": 105,
+          "endLine": 108,
+          "tokens": 29
+        },
+        {
+          "name": "answer_schema",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 134,
+          "tokens": 280
+        },
+        {
+          "name": "verify_schema",
+          "kind": "fn",
+          "startLine": 135,
+          "endLine": 161,
+          "tokens": 269
+        },
+        {
+          "name": "Sampling",
+          "kind": "class",
+          "startLine": 162,
+          "endLine": 175,
+          "tokens": 136
+        },
+        {
+          "name": "generation_sha256",
+          "kind": "fn",
+          "startLine": 176,
+          "endLine": 196,
+          "tokens": 208
+        },
+        {
+          "name": "prompt_sha256",
+          "kind": "fn",
+          "startLine": 197,
+          "endLine": 243,
+          "tokens": 438
+        },
+        {
+          "name": "request_key",
+          "kind": "fn",
+          "startLine": 244,
+          "endLine": 247,
+          "tokens": 52
+        },
+        {
+          "name": "unit_key",
+          "kind": "fn",
+          "startLine": 248,
+          "endLine": 251,
+          "tokens": 31
+        },
+        {
+          "name": "plain",
+          "kind": "fn",
+          "startLine": 252,
+          "endLine": 255,
+          "tokens": 33
+        },
+        {
+          "name": "name_of",
+          "kind": "fn",
+          "startLine": 256,
+          "endLine": 263,
+          "tokens": 53
+        },
+        {
+          "name": "Link",
+          "kind": "class",
+          "startLine": 264,
+          "endLine": 287,
+          "tokens": 215
+        },
+        {
+          "name": "CandidateInput",
+          "kind": "class",
+          "startLine": 288,
+          "endLine": 320,
+          "tokens": 277
+        },
+        {
+          "name": "_pattern_name",
+          "kind": "fn",
+          "startLine": 321,
+          "endLine": 332,
+          "tokens": 121
+        },
+        {
+          "name": "path_legs",
+          "kind": "fn",
+          "startLine": 333,
+          "endLine": 354,
+          "tokens": 236
+        },
+        {
+          "name": "candidate_paths",
+          "kind": "fn",
+          "startLine": 355,
+          "endLine": 360,
+          "tokens": 93
+        },
+        {
+          "name": "is_robust",
+          "kind": "fn",
+          "startLine": 361,
+          "endLine": 366,
+          "tokens": 73
+        },
+        {
+          "name": "_first_passage",
+          "kind": "fn",
+          "startLine": 367,
+          "endLine": 374,
+          "tokens": 71
+        },
+        {
+          "name": "_Numbering",
+          "kind": "class",
+          "startLine": 375,
+          "endLine": 414,
+          "tokens": 439
+        },
+        {
+          "name": "candidate_links",
+          "kind": "fn",
+          "startLine": 415,
+          "endLine": 464,
+          "tokens": 476
+        },
+        {
+          "name": "_link_line",
+          "kind": "fn",
+          "startLine": 465,
+          "endLine": 480,
+          "tokens": 192
+        },
+        {
+          "name": "user_message",
+          "kind": "fn",
+          "startLine": 481,
+          "endLine": 518,
+          "tokens": 439
+        },
+        {
+          "name": "Sample",
+          "kind": "class",
+          "startLine": 519,
+          "endLine": 534,
+          "tokens": 108
+        },
+        {
+          "name": "_text",
+          "kind": "fn",
+          "startLine": 535,
+          "endLine": 538,
+          "tokens": 30
+        },
+        {
+          "name": "_numbers",
+          "kind": "fn",
+          "startLine": 539,
+          "endLine": 547,
+          "tokens": 94
+        },
+        {
+          "name": "_closed",
+          "kind": "fn",
+          "startLine": 548,
+          "endLine": 551,
+          "tokens": 38
+        },
+        {
+          "name": "parse_sample",
+          "kind": "fn",
+          "startLine": 552,
+          "endLine": 622,
+          "tokens": 834
+        },
+        {
+          "name": "_jaccard",
+          "kind": "fn",
+          "startLine": 623,
+          "endLine": 628,
+          "tokens": 53
+        },
+        {
+          "name": "Agreement",
+          "kind": "class",
+          "startLine": 629,
+          "endLine": 1060,
+          "tokens": 4531
+        }
+      ]
+    },
+    "src/backend/ai/prompts/knowledge_l4_system.md": {
+      "description": "",
+      "tokens": 559,
+      "hash": "37f4452637f5b8bd",
+      "size": 2240,
+      "mtimeMs": 1796156020974.411,
+      "updatedAt": "2026-12-01T20:13:42.083Z",
+      "source": "hook"
+    },
+    "src/backend/ai/prompts/knowledge_l4_system_en.md": {
+      "description": "",
+      "tokens": 544,
+      "hash": "30adbc032c059514",
+      "size": 2174,
+      "mtimeMs": 1796156024788.2156,
+      "updatedAt": "2026-12-01T20:13:45.808Z",
+      "source": "hook"
+    },
+    "src/backend/ai/prompts/knowledge_l4_verify_system.md": {
+      "description": "",
+      "tokens": 225,
+      "hash": "c618baeef3c52ea0",
+      "size": 897,
+      "mtimeMs": 1796156028500.6184,
+      "updatedAt": "2026-12-01T20:13:49.339Z",
+      "source": "hook"
+    },
+    "src/backend/ai/prompts/knowledge_l4_verify_system_en.md": {
+      "description": "",
+      "tokens": 224,
+      "hash": "f4fc497989465d59",
+      "size": 896,
+      "mtimeMs": 1796156032041.157,
+      "updatedAt": "2026-12-01T20:13:52.876Z",
+      "source": "hook"
+    },
+    "src/scripts/knowledge_level_four.py": {
+      "description": "Level 4 of the multilevel knowledge: hypotheses, connections, precautions, safety conflicts and",
+      "tokens": 13570,
+      "hash": "63aa6476eafcbbf9",
+      "size": 47510,
+      "mtimeMs": 1796156387801.4077,
+      "updatedAt": "2026-12-01T20:19:48.700Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_document",
+          "kind": "fn",
+          "startLine": 131,
+          "endLine": 135,
+          "tokens": 29
+        },
+        {
+          "name": "Plan",
+          "kind": "class",
+          "startLine": 136,
+          "endLine": 147,
+          "tokens": 98
+        },
+        {
+          "name": "Carried",
+          "kind": "class",
+          "startLine": 148,
+          "endLine": 160,
+          "tokens": 70
+        },
+        {
+          "name": "Inputs",
+          "kind": "class",
+          "startLine": 161,
+          "endLine": 182,
+          "tokens": 238
+        },
+        {
+          "name": "product_warnings",
+          "kind": "fn",
+          "startLine": 183,
+          "endLine": 197,
+          "tokens": 158
+        },
+        {
+          "name": "LevelFourBuild",
+          "kind": "class",
+          "startLine": 198,
+          "endLine": 477,
+          "tokens": 3466
+        },
+        {
+          "name": "evaluation_counters",
+          "kind": "fn",
+          "startLine": 478,
+          "endLine": 502,
+          "tokens": 281
+        },
+        {
+          "name": "read_inputs",
+          "kind": "fn",
+          "startLine": 503,
+          "endLine": 575,
+          "tokens": 786
+        },
+        {
+          "name": "carry",
+          "kind": "fn",
+          "startLine": 576,
+          "endLine": 639,
+          "tokens": 672
+        },
+        {
+          "name": "_edge_lines",
+          "kind": "fn",
+          "startLine": 640,
+          "endLine": 656,
+          "tokens": 247
+        },
+        {
+          "name": "write_review",
+          "kind": "fn",
+          "startLine": 657,
+          "endLine": 769,
+          "tokens": 1419
+        },
+        {
+          "name": "build_level_four",
+          "kind": "fn",
+          "startLine": 770,
+          "endLine": 1191,
+          "tokens": 4845
+        }
+      ]
+    },
+    "aiWork/e11-validate/bench_l4.py": {
+      "description": "Bench (no database writes): L4 generation speed on vLLM with n=4, by sampling setting.",
+      "tokens": 929,
+      "hash": "91bf9cf8883bac0c",
+      "size": 3251,
+      "mtimeMs": 1796159715620.2368,
+      "updatedAt": "2026-12-01T21:15:15.862Z",
+      "source": "hook"
     }
   },
   "preamble": [

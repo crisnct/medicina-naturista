@@ -303,6 +303,7 @@ knowledge_kind_connection = "connection"
 knowledge_kind_hypothesis = "hypothesis"
 knowledge_kind_research_gap = "research gap"
 knowledge_kind_safety_conflict = "safety conflict"
+knowledge_kind_precaution = "precaution"
 knowledge_low_relevance = "low relevance"
 knowledge_deduction = "deduction, not directly supported"
 knowledge_conflict = "conflict"
@@ -564,6 +565,15 @@ learning_phase_rules = "the rules of the L1 graph"
 learning_units_themes = "{done} / {total} themes"
 # Parameters: done, total
 learning_units_groupings = "{done} / {total} groupings"
+learning_phase_discovering = "validating the L1 graph and choosing the candidates"
+learning_phase_generating = "writing the hypotheses"
+learning_phase_deriving = "the carried hypotheses, the precautions and the gaps"
+learning_preparing_graph = "the L1 graph, the co-mentions and the themes"
+learning_preparing_validation = "validating the edges against their passages"
+learning_preparing_evaluation = "the hidden-sources evaluation"
+learning_preparing_candidates = "the candidates and the published hypotheses"
+# Parameters: done, total
+learning_units_candidates = "{done} / {total} candidates"
 learning_index_changes_title = "Index changes since the published L1"
 # Parameters: language, new, removed
 learning_index_changes = "{language}: {new} new fragments, {removed} removed"
@@ -697,6 +707,18 @@ knowledge_rule_helps_contains = "The products that contain \"{body}\" help with 
 knowledge_rule_unsafe_property = "The products with the property \"{body}\" call for caution or are contraindicated in {target}: {products} of {body_products} products, {documents} documents, lift {lift}."
 # Parameters: body, body_products, documents, lift, products, target
 knowledge_rule_unsafe_contains = "The products that contain \"{body}\" call for caution or are contraindicated in {target}: {products} of {body_products} products, {documents} documents, lift {lift}."
+# Parameters: condition, product, reason
+knowledge_l4_precaution = "Precaution for {product} in {condition}: {reason}"
+# Parameters: condition, product, reason
+knowledge_l4_conflict = "The corpus recommends {product} for {condition}, but {reason}"
+# Parameters: condition, product, term
+knowledge_l4_reason_risk = "the sources say that {product} interacts with {term} with a risk (it lowers or strengthens the effect), and {term} is used for {condition}."
+# Parameters: condition, product, term
+knowledge_l4_reason_warning = "the sources say that {product} calls for caution or is contraindicated in {term}, and {term} occurs in {condition}."
+# Parameters: condition, product, warning
+knowledge_l4_warning_conflict = "The corpus recommends {product} for {condition}, but the product's existing warning (model knowledge, not from the sources) says: \"{warning}\"."
+# Parameters: condition, products, terms
+knowledge_l4_gap = "Open question: the sources say that {terms} help with {condition}, but none of the {products} products linked to {condition} has these properties or constituents."
 # Parameters: body, count, name, names
 knowledge_theme_rules_property = "The products with the property \"{body}\" help with {count} conditions of the theme \"{name}\": {names}."
 # Parameters: body, count, name, names
@@ -901,6 +923,7 @@ herb_safety_warning_prefix = "Warning"
 herb_safety_contraindication_prefix = "Contraindication"
 herb_safety_interaction_prefix = "Interaction"
 herb_safety_conflict_prefix = "The sources disagree (synthesis of level L1, not a source)"
+herb_safety_precaution_prefix = "Precaution deduced from the corpus, not directly supported (level L4, not a source)"
 back_reference = "← back"
 bibliography_chat = "\n\nBibliography:"
 bibliography_heading = "Bibliography"

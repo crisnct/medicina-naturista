@@ -216,17 +216,32 @@ aliases for the Windows lock.
   text); a rule's parents are the level-1 facts of its instances, and its hidden-pairs recall@200
   ("one book left out") goes into the run's counters. The grouping, pattern and rule constants are
   part of the level's prompt hash; bump `knowledge_l3.OUTPUT_VERSION` when the output changes meaning.
-  Level 4 is not built yet: its literature-based discovery (plan 6.2, E11a) is pure
-  (`ai/knowledge_lbd.py`: the closed A-B-C patterns P, K, S, N, W over the same level-1 graph, the
-  level-3 rules' predictions, the novelty filter against facts and level-0 co-mentions, the measures
-  as sparse products; `ai/knowledge_lbd_holdout.py`: the hidden-books evaluation) and is measured,
-  read-only, by `scripts/evaluate_lbd.py`; `RANKING_MEASURES` holds each scope's measured winner, so
-  change a pattern or a measure only with a new evaluation. Its learned ranker (E11b,
-  `ai/knowledge_lbd_ranker.py`: a logistic regression over the measures and the popularity of
-  the pair's ends, trained and evaluated book by book on the same hidden sets; scikit-learn
-  imported only there) is measured by the same script; its gain over the best single measure is
-  within one to four hidden pairs, so level 4 ranks by Adamic-Adar (`RANKING_MEASURES["all"]`,
-  the user's decision) and the ranker ranks nothing. The web app reads
+  Level 4 (`--level 4`, `scripts/knowledge_level_four.py`, plan 6, E11c) reads the graph of the
+  level 1 that level 3 was built on. Its deterministic validation (`ai/knowledge_l4_validation.py`,
+  plan 6.5, no model, the last word) calls an edge anchored when its passages (one fragment's read
+  together) name its object and the passage or its section path its subject; on the strict relations
+  (`causes`, `interacts`, the safety relations) an unanchored edge is rejected, on the others it is
+  kept, labelled, and never closes a path. Every relation rejects a denied or absent object, a
+  reversed `causes` and an `interacts` worded as a synergy; the phrases are part of the level's hash.
+  The literature-based discovery (`ai/knowledge_lbd.py`: the closed
+  A-B-C patterns P, K, S, N, W over the validated graph, the level-3 rules' predictions, the
+  novelty filter against facts and level-0 co-mentions, sparse products; `ai/knowledge_lbd_holdout.py`:
+  the hidden-books evaluation, whose figures go into the run's counters) ranks by Adamic-Adar
+  (`RANKING_MEASURES["all"]`, the user's decision; the learned ranker of E11b,
+  `ai/knowledge_lbd_ranker.py`, is only measured by `scripts/evaluate_lbd.py`), the robust
+  candidates first (a path survives leaving out any book). `KNOWLEDGE_L4_MODEL` writes only the
+  hypotheses and connections (`ai/knowledge_l4.py`), no precautions: several samples per candidate
+  with thinking and a high temperature (self-consistency), kept only in the run's language, when the
+  mechanism reaches the condition through an anchored edge, a general term (`GENERAL_PRODUCTS`) only
+  with a direct link to the condition or a second term, and names no catalog entity outside the
+  inputs; Chain-of-Verification at temperature 0 is a signal, never decisive. The precautions (kind
+  `precaution`, migration `056`), safety conflicts and research gaps are worded by the code from the
+  W paths and the products' existing warnings (quoted verbatim, origin `warning`); the level-3
+  `unsafe` rules give none. A run carries the published
+  model items (re-derived on the new graph; their status from later level-0 windows, check 6),
+  explores untried candidates and keeps at most `MODEL_ITEMS_MAX`. At answer time the level-4
+  safety conflicts marked `report` about a recommended product in one of the
+  report's conditions join the report's warnings (`knowledge_report.load_report_conflicts`). The web app reads
   `knowledge_runs` for the admin's learning control (`/api/learning`, `ai/learning_control.py`,
   rules in `core/learning.py`) and, for every chat, only the active runs' items and sources
   (`ai/knowledge_view.py`, `/api/knowledge/…`; a request is recognized locally, never by the model;

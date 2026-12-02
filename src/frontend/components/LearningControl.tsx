@@ -40,11 +40,16 @@ const PHASE_LABELS = {
   naming: "interface.learning_phase_naming",
   rules: "interface.learning_phase_rules",
   patterns: "interface.learning_phase_patterns",
+  discovering: "interface.learning_phase_discovering",
+  generating: "interface.learning_phase_generating",
+  deriving: "interface.learning_phase_deriving",
 } as const;
 // The unit a level counts, when it is not fragments.
-const LEVEL_UNITS: Partial<Record<number, "interface.learning_units_dossiers" | "interface.learning_units_themes">> = {
+const LEVEL_UNITS: Partial<Record<number,
+  "interface.learning_units_dossiers" | "interface.learning_units_themes" | "interface.learning_units_candidates">> = {
   2: "interface.learning_units_dossiers",
   3: "interface.learning_units_themes",
+  4: "interface.learning_units_candidates",
 };
 // The steps a level prepares before it counts a unit (level 2: its dossiers' inputs; level 3: the
 // grouping into themes), in order, and the unit of the steps that count what they do.
@@ -52,7 +57,9 @@ type StepKey =
   | "interface.learning_preparing_facts" | "interface.learning_preparing_conditions"
   | "interface.learning_preparing_products" | "interface.learning_preparing_grouping"
   | "interface.learning_preparing_dossiers" | "interface.learning_preparing_names"
-  | "interface.learning_preparing_themes" | "interface.learning_preparing_fragments";
+  | "interface.learning_preparing_themes" | "interface.learning_preparing_fragments"
+  | "interface.learning_preparing_graph" | "interface.learning_preparing_validation"
+  | "interface.learning_preparing_evaluation" | "interface.learning_preparing_candidates";
 type UnitKey =
   | "interface.learning_units_conditions" | "interface.learning_units_products"
   | "interface.learning_units_groupings" | "interface.learning_units_themes";
@@ -68,6 +75,12 @@ const PREPARATION_STEPS: Record<number, Record<string, StepKey>> = {
     names: "interface.learning_preparing_names",
     themes: "interface.learning_preparing_themes",
     fragments: "interface.learning_preparing_fragments",
+  },
+  4: {
+    graph: "interface.learning_preparing_graph",
+    validation: "interface.learning_preparing_validation",
+    evaluation: "interface.learning_preparing_evaluation",
+    candidates: "interface.learning_preparing_candidates",
   },
 };
 const PREPARATION_UNITS: Record<number, Record<string, UnitKey>> = {
@@ -169,7 +182,7 @@ function LanguageLine({ item, level }: { item: LearningLanguageState; level: num
   return <li>{parts.join(" · ")}</li>;
 }
 
-// The minutes a level-2 or level-3 run prepares before it counts a unit: the step (of how many),
+// The minutes a level-2, level-3 or level-4 run prepares before it counts a unit: the step (of how many),
 // what it has done of it with a bar when it counts, so the admin sees the build moving and at what.
 function PreparationProgress({ preparation, phase, level }: {
   preparation: NonNullable<LearningLevelState["preparation"]>;

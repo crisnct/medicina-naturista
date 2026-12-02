@@ -19,6 +19,7 @@ const KIND_LABELS = {
   hypothesis: "interface.knowledge_kind_hypothesis",
   research_gap: "interface.knowledge_kind_research_gap",
   safety_conflict: "interface.knowledge_kind_safety_conflict",
+  precaution: "interface.knowledge_kind_precaution",
 } as const satisfies Record<KnowledgeKind, string>;
 
 const VERIFICATION_LABELS = {

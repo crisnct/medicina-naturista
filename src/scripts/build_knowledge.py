@@ -1,4 +1,4 @@
-"""Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 1 and 2.
+"""Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 1 to 4.
 
 Runs on the host, never in the web process, with local models only (the corpus never leaves the
 machine). Level 1 sends every distinct fragment of a language, in windows of numbered sentences,
@@ -12,7 +12,8 @@ whose fragments all come from the cache never starts the model's server. A run t
 the sources of over a fifth of the published run's fragments needs --confirm-removal (plan 5.4c).
 --sample N writes an unpublished run and a review file. Only Romanian is built unless
 KNOWLEDGE_ENGLISH_ENABLED is on. Level 2, the dossiers of the catalog's conditions and products,
-is in scripts/knowledge_level_two.py.
+is in scripts/knowledge_level_two.py, level 3 (themes and rules) in scripts/knowledge_level_three.py
+and level 4 (hypotheses, precautions, gaps) in scripts/knowledge_level_four.py.
 
 The app starts and stops it through the LLM host agent (plan 5.4b). A stop is the stop file: the
 build sends no new request, finishes the ones in flight, stops the model servers it started, marks
@@ -78,6 +79,7 @@ from backend.ai.knowledge_l1 import (
     with_antecedents,
     written_in,
 )
+from backend.ai.knowledge_l4 import Sampling
 from backend.ai.knowledge_repository import Fragment, IndexSnapshot, KnowledgeRepository, NewItem
 from backend.ai.vllm_embed_server import running_embedding_server
 from backend.config import Settings, configure_settings, knowledge_languages
@@ -152,8 +154,10 @@ class Answer:
 
 
 class KnowledgeModel:
-    """The level's local model: requests with a strict JSON schema, thinking off, temperature 0, and
-    the vLLM server's life cycle through the llm-orchestrator (Ollama loads on the first request)."""
+    """The level's local model: requests with a strict JSON schema, by default thinking off and
+    temperature 0 (level 4's generation samples freely: a temperature, min_p and a thinking budget),
+    and the vLLM server's life cycle through the llm-orchestrator (Ollama loads on the first
+    request)."""
 
     def __init__(self, settings: Settings, choice: ReportModel) -> None:
         self.choice = choice
@@ -171,19 +175,36 @@ class KnowledgeModel:
     def close(self) -> None:
         self._client.close()
 
-    # Transport errors are retried a few times; then the run stops (resumable), nothing is cached.
     def complete(
         self,
         system: str,
         message: str,
         schema: dict[str, Any],
         max_tokens: int = MAX_OUTPUT_TOKENS,
+        sampling: Sampling | None = None,
     ) -> Answer:
+        return self.complete_many(system, message, schema, max_tokens, sampling, 1)[0]
+
+    # `count` independent answers to one message: one vLLM request (the prompt is read once), or
+    # one Ollama request each. Transport errors are retried a few times; then the run stops
+    # (resumable), nothing is cached.
+    def complete_many(
+        self,
+        system: str,
+        message: str,
+        schema: dict[str, Any],
+        max_tokens: int,
+        sampling: Sampling | None,
+        count: int,
+    ) -> list[Answer]:
+        chosen = sampling or Sampling()
         for attempt in range(1, REQUEST_ATTEMPTS + 1):
             try:
                 if self.spec.provider == "vllm":
-                    return self._vllm(system, message, schema, max_tokens)
-                return self._ollama(system, message, schema, max_tokens)
+                    return self._vllm(system, message, schema, max_tokens, chosen, count)
+                return [
+                    self._ollama(system, message, schema, max_tokens, chosen) for _ in range(count)
+                ]
             except (httpx.HTTPError, KeyError, IndexError, ValueError, TypeError) as exc:
                 if attempt == REQUEST_ATTEMPTS:
                     raise RuntimeError(
@@ -199,11 +220,22 @@ class KnowledgeModel:
             self.usage["output_tokens"] += output_tokens
             self.usage["truncated"] += int(truncated)
 
-    def _vllm(self, system: str, message: str, schema: dict[str, Any], max_tokens: int) -> Answer:
+    def _vllm(
+        self,
+        system: str,
+        message: str,
+        schema: dict[str, Any],
+        max_tokens: int,
+        sampling: Sampling,
+        count: int = 1,
+    ) -> list[Answer]:
+        thinking = sampling.thinking_tokens > 0 and self.spec.effort_control != "none"
         payload: dict[str, Any] = {
             "model": self.spec.model,
-            "temperature": 0,
-            "max_tokens": max_tokens,
+            "n": count,
+            "temperature": sampling.temperature,
+            # The thinking budget comes on top of the answer's tokens.
+            "max_tokens": max_tokens + (sampling.thinking_tokens if thinking else 0),
             "messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": message},
@@ -213,37 +245,61 @@ class KnowledgeModel:
                 "json_schema": {"name": "knowledge", "schema": schema, "strict": True},
             },
         }
+        if sampling.min_p > 0:
+            payload["min_p"] = sampling.min_p
         if self.spec.effort_control != "none":
-            payload["chat_template_kwargs"] = {"enable_thinking": False}
+            payload["chat_template_kwargs"] = {"enable_thinking": thinking}
+            if thinking:
+                payload["thinking_token_budget"] = sampling.thinking_tokens
         response = self._client.post(
             f"{self._settings.vllm_api_base}/chat/completions", json=payload
         )
         response.raise_for_status()
         body = response.json()
-        choice = body["choices"][0]
-        truncated = choice.get("finish_reason") == "length"
+        choices = sorted(body["choices"], key=lambda choice: int(choice.get("index", 0)))
+        answers = [
+            Answer(choice["message"].get("content") or "", choice.get("finish_reason") == "length")
+            for choice in choices[:count]
+        ]
+        if len(answers) != count:
+            raise ValueError("fewer choices than asked")
         usage = body.get("usage") or {}
-        self._count(usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0), truncated)
-        return Answer(choice["message"].get("content") or "", truncated)
+        self._count(
+            usage.get("prompt_tokens", 0),
+            usage.get("completion_tokens", 0),
+            any(answer.truncated for answer in answers),
+        )
+        return answers
 
-    def _ollama(self, system: str, message: str, schema: dict[str, Any], max_tokens: int) -> Answer:
+    def _ollama(
+        self,
+        system: str,
+        message: str,
+        schema: dict[str, Any],
+        max_tokens: int,
+        sampling: Sampling,
+    ) -> Answer:
+        thinking = sampling.thinking_tokens > 0 and self.spec.effort_control == "ollama_think"
+        options: dict[str, Any] = {
+            "temperature": sampling.temperature,
+            "num_ctx": OLLAMA_CONTEXT,
+            "num_predict": max_tokens + (sampling.thinking_tokens if thinking else 0),
+        }
+        if sampling.min_p > 0:
+            options["min_p"] = sampling.min_p
         payload: dict[str, Any] = {
             "model": self.spec.model,
             "stream": False,
             "format": schema,
             "keep_alive": self._settings.ollama_keep_alive_seconds,
-            "options": {
-                "temperature": 0,
-                "num_ctx": OLLAMA_CONTEXT,
-                "num_predict": max_tokens,
-            },
+            "options": options,
             "messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": message},
             ],
         }
         if self.spec.effort_control == "ollama_think":
-            payload["think"] = False
+            payload["think"] = thinking
         base = self._settings.ollama_api_base.removesuffix("/v1")
         response = self._client.post(f"{base}/api/chat", json=payload)
         response.raise_for_status()
@@ -1136,8 +1192,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--sample",
         type=int,
         metavar="N",
-        help="process N fragments (level 1), N dossiers (level 2) or N themes (level 3) into an "
-        "unpublished run and write a review file",
+        help="process N fragments (level 1), N dossiers (level 2), N themes (level 3) or N "
+        "candidates (level 4) into an unpublished run and write a review file",
     )
     parser.add_argument(
         "--confirm-removal",
@@ -1197,6 +1253,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                     from scripts.knowledge_level_three import build_level_three
 
                     summary = build_level_three(
+                        repository, settings, language, arguments.sample, stop
+                    )
+                elif arguments.level == 4:
+                    from scripts.knowledge_level_four import build_level_four
+
+                    summary = build_level_four(
                         repository, settings, language, arguments.sample, stop
                     )
                 else:

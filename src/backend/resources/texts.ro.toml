@@ -318,6 +318,7 @@ knowledge_kind_connection = "legătură"
 knowledge_kind_hypothesis = "ipoteză"
 knowledge_kind_research_gap = "gol de cercetare"
 knowledge_kind_safety_conflict = "conflict de siguranță"
+knowledge_kind_precaution = "precauție"
 knowledge_low_relevance = "relevanță scăzută"
 knowledge_deduction = "deducție, nesusținută direct"
 knowledge_conflict = "conflict"
@@ -593,6 +594,15 @@ learning_phase_rules = "regulile din graful L1"
 learning_units_themes = "{done} / {total} teme"
 # Parameters: done, total
 learning_units_groupings = "{done} / {total} grupări"
+learning_phase_discovering = "validarea grafului L1 și alegerea candidaților"
+learning_phase_generating = "scrierea ipotezelor"
+learning_phase_deriving = "ipotezele reportate, precauțiile și golurile"
+learning_preparing_graph = "graful L1, co-mențiunile și temele"
+learning_preparing_validation = "validarea muchiilor în citatele lor"
+learning_preparing_evaluation = "evaluarea pe surse ascunse"
+learning_preparing_candidates = "candidații și ipotezele publicate"
+# Parameters: done, total
+learning_units_candidates = "{done} / {total} candidați"
 learning_index_changes_title = "Schimbări în index față de L1 publicat"
 # Parameters: language, new, removed
 learning_index_changes = "{language}: {new} fragmente noi, {removed} dispărute"
@@ -726,6 +736,18 @@ knowledge_rule_helps_contains = "Produsele care conțin „{body}” ajută la {
 knowledge_rule_unsafe_property = "Produsele cu proprietatea „{body}” cer prudență sau sunt contraindicate la {target}: {products} din {body_products} produse, {documents} documente, lift {lift}."
 # Parameters: body, body_products, documents, lift, products, target
 knowledge_rule_unsafe_contains = "Produsele care conțin „{body}” cer prudență sau sunt contraindicate la {target}: {products} din {body_products} produse, {documents} documente, lift {lift}."
+# Parameters: condition, product, reason
+knowledge_l4_precaution = "Precauție pentru {product} la {condition}: {reason}"
+# Parameters: condition, product, reason
+knowledge_l4_conflict = "Corpusul recomandă {product} la {condition}, dar {reason}"
+# Parameters: condition, product, term
+knowledge_l4_reason_risk = "sursele spun că {product} interacționează cu {term} cu un risc (scade sau potențează efectul), iar {term} se folosește la {condition}."
+# Parameters: condition, product, term
+knowledge_l4_reason_warning = "sursele spun că {product} cere prudență sau e contraindicat în {term}, iar {term} apare la {condition}."
+# Parameters: condition, product, warning
+knowledge_l4_warning_conflict = "Corpusul recomandă {product} la {condition}, dar avertismentul existent al produsului (cunoștințe ale modelului, nu din surse) spune: „{warning}”."
+# Parameters: condition, products, terms
+knowledge_l4_gap = "Întrebare deschisă: sursele spun că {terms} ajută la {condition}, dar niciunul dintre cele {products} produse legate de {condition} nu are aceste proprietăți sau constituenți."
 # Parameters: body, count, name, names
 knowledge_theme_rules_property = "Produsele cu proprietatea „{body}” ajută la {count} afecțiuni din tema „{name}”: {names}."
 # Parameters: body, count, name, names
@@ -949,6 +971,7 @@ herb_safety_warning_prefix = "Atenționare"
 herb_safety_contraindication_prefix = "Contraindicație"
 herb_safety_interaction_prefix = "Interacțiune"
 herb_safety_conflict_prefix = "Sursele nu sunt de acord (sinteză din nivelul L1, nu este sursă)"
+herb_safety_precaution_prefix = "Precauție dedusă din corpus, nesusținută direct (nivelul L4, nu este sursă)"
 back_reference = "← înapoi"
 bibliography_chat = """
 

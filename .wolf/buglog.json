@@ -14197,6 +14197,132 @@
       "last_seen": "2026-12-01T19:25:37.836Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: provoaca should be provoca",
+      "file": "src/backend/ai/knowledge_l4_validation.py",
+      "root_cause": "Used \"provoaca\" instead of \"provoca\"",
+      "fix": "Changed provoaca → provoca",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-790",
+      "timestamp": "2026-12-01T20:05:09.263Z",
+      "last_seen": "2026-12-01T20:05:09.263Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "src/backend/ai/knowledge_l4_validation.py",
+      "root_cause": "Was returning: any(abs(denial - mention) <= NEGATION_DISTANCE for",
+      "fix": "Now returns: True",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-791",
+      "timestamp": "2026-12-01T20:07:31.833Z",
+      "last_seen": "2026-12-01T20:07:31.833Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_repository.py",
+      "file": "src/backend/ai/knowledge_repository.py",
+      "root_cause": "3 lines replaced/restructured",
+      "fix": "Rewrote 33→59 lines (3 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-792",
+      "timestamp": "2026-12-01T20:14:27.678Z",
+      "last_seen": "2026-12-01T20:14:27.678Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: Sequence should be Mapping",
+      "file": "src/backend/ai/knowledge_repository.py",
+      "root_cause": "Used \"Sequence\" instead of \"Mapping\"",
+      "fix": "Changed Sequence → Mapping",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-793",
+      "timestamp": "2026-12-01T20:14:38.619Z",
+      "last_seen": "2026-12-01T20:14:38.619Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "src/backend/ai/knowledge_l4_validation.py",
+      "root_cause": "Was returning: Passage(text[start:end].strip(), passage.heading, ",
+      "fix": "Now returns: Passage(",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-794",
+      "timestamp": "2026-12-02T07:43:54.274Z",
+      "last_seen": "2026-12-02T07:43:54.274Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: text should be read_own",
+      "file": "src/backend/ai/knowledge_l4_validation.py",
+      "root_cause": "Used \"text\" instead of \"read_own\"",
+      "fix": "Changed text → read_own",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-795",
+      "timestamp": "2026-12-02T07:43:59.515Z",
+      "last_seen": "2026-12-02T07:43:59.515Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "CSS fix: width",
+      "file": "src/frontend/styles.css",
+      "root_cause": "width: 150px → 180px",
+      "fix": "Changed width: 150px → 180px",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-796",
+      "timestamp": "2026-12-02T08:50:07.980Z",
+      "last_seen": "2026-12-02T08:50:07.980Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -15039,7 +15165,14 @@
     "2b54a111-1f37-4474-9a97-59b4eb920ebe": true,
     "a54c631c-9ed6-48b4-95cc-761a528e8454": true,
     "dfbe1be4-28dd-4b35-8a2a-455a38c6c6bc": true,
-    "6e652f2b-dc18-491a-8e05-a5b081845d85": true
+    "6e652f2b-dc18-491a-8e05-a5b081845d85": true,
+    "ac449dae-12d2-4ddc-ac53-9362b615b18f": true,
+    "4214a020-a85a-425f-8190-5f844d2d7f36": true,
+    "f467a1dd-3234-4eef-88f9-dc0b2faf328b": true,
+    "85d1097c-efc3-4896-9099-62c0d7fadee0": true,
+    "10e12290-15fe-4305-b517-6f6ea11aac1e": true,
+    "431b4987-3639-4578-8948-511875a3ebba": true,
+    "6c3b6a1b-dc75-4d31-8f58-bd870ce2b46a": true
   },
-  "next_id": 790
+  "next_id": 797
 }

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-01T19:25:37.696Z
-> Files: 699 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-02T08:50:07.848Z
+> Files: 711 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -250,10 +250,12 @@
 
 ## aiWork/e11-validate/
 
+- `bench_l4.py` — Bench (no database writes): L4 generation speed on vLLM with n=4, by sampling setting. (~929 tok)
 - `decide_aa.py` — One-off edit: L4's main ranking is Adamic-Adar (user's decision, 2026-12-01), not the ranker. (~1491 tok)
 - `docs_e11b.py` — One-off edit: document E11b (the learned ranker) in README, AGENTS.md and the plan. (~2332 tok)
 - `edit_plan_e9.py` — One-off edit of the multilevel plan: the E9 gate is dropped (user's decision, 2026-12-01). (~616 tok)
 - `edit_plan.py` — One-off edit of the multilevel plan: section 6.5 (deterministic validation) and its links. (~2489 tok)
+- `gate_validation.py` — Probe (read-only): the 6.5 validation on the E11a gate file and on the whole graph of L1 run 29. (~1083 tok)
 - `ranker_iter2.py` — One-off edit: popularity features and hard negatives for the E11b ranker. (~1124 tok)
 - `ranker_iter3.py` — One-off edit: back to random negatives (hard ones from the Adamic-Adar top biased the model). (~519 tok)
 - `wire_ranker.py` — One-off edit: wire the E11b ranker into scripts/evaluate_lbd.py. (~2549 tok)
@@ -310,6 +312,8 @@
 - `edit_plan.py` — One-off edit of the multilevel plan for E8c. (~3079 tok)
 - `edit_plan2.py` — Plan update after migration 050 was applied and L2 failed on the stale positive ranking. (~590 tok)
 - `probe_cache.py` — Read-only: the RO L1 windows the cache cannot answer with the new catalog linker (their message's (~396 tok)
+- `record_passed.py` — One-off edit: the E8c gate is passed (user's decision, 2026-12-01). (~317 tok)
+- `record_verdict.py` — One-off edit: record the user's E8c verdict (review-removed-edges.md, 2026-12-01). (~755 tok)
 
 ## aiWork/e9-check/
 
@@ -637,11 +641,13 @@
 - `knowledge_l1.py` — Level 1 of the multilevel knowledge: prompt, output schema, windows, evidence, linking. (~12089 tok)
 - `knowledge_l2.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~5385 tok)
 - `knowledge_l3.py` — Level 3 of the multilevel knowledge: the themes' names, summaries and bodies (plan 5.3). (~3324 tok)
+- `knowledge_l4_validation.py` — The deterministic validation of level 4 (plan 6.5): no model, the last word on a candidate. (~6240 tok)
+- `knowledge_l4.py` — Level 4 of the multilevel knowledge: hypotheses, connections, precautions and research gaps (~11120 tok)
 - `knowledge_lbd_holdout.py` — The hidden-sources evaluation of level 4's discovery (plan 6.2): "one source left out". (~2475 tok)
 - `knowledge_lbd_ranker.py` — The learned ranker of level 4 (plan 6.3, E11b): a logistic regression over explicit measures. (~2975 tok)
 - `knowledge_lbd.py` — Literature-based discovery for level 4 (plan 6.2, D14): the A-B-C paths of the level-1 graph. (~9840 tok)
 - `knowledge_report.py` — The published knowledge levels at answer time (plan section 8.1, stage E9). (~3336 tok)
-- `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~14968 tok)
+- `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~17158 tok)
 - `knowledge_rules.py` — The rules of level 3, mined from the level-1 graph (plan 5.2, D16): `helps(X, C) <= property(X, B)`. (~3784 tok)
 - `knowledge_theme_patterns.py` — The patterns and gaps level 3 counts over its condition themes (plan 5.3), worded from templates. (~2086 tok)
 - `knowledge_themes.py` — Level 3 of the multilevel knowledge: the themes, groups of related level 2 dossiers (plan 5.3). (~3940 tok)
@@ -674,6 +680,10 @@
 - `knowledge_l2_system.md` (~460 tok)
 - `knowledge_l3_system_en.md` (~495 tok)
 - `knowledge_l3_system.md` (~511 tok)
+- `knowledge_l4_system_en.md` (~544 tok)
+- `knowledge_l4_system.md` (~559 tok)
+- `knowledge_l4_verify_system_en.md` (~224 tok)
+- `knowledge_l4_verify_system.md` (~225 tok)
 - `message_classification_system.md` — Role (~3931 tok)
 
 ## src/backend/ai/prompts/en/
@@ -757,6 +767,7 @@
 - `052_knowledge_evidence.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~467 tok)
 - `053_restore_sulfina_sarcina_alias.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~193 tok)
 - `055_knowledge_rules.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~253 tok)
+- `056_knowledge_precautions.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~386 tok)
 
 ## src/backend/persistence/
 
@@ -788,7 +799,7 @@
 - `index.html` — __APP_TITLE__ (~135 tok)
 - `main.tsx` — queryClient (~220 tok)
 - `setupTests.ts` — Declares __APP_TEST_TEXTS__ (~206 tok)
-- `styles.css` — Styles: 94 rules, 15 vars (~18525 tok)
+- `styles.css` — Styles: 88 rules, 15 vars (~19121 tok)
 - `vite.config.ts` — / <reference types="vitest/config" /> (~1210 tok)
 - `zz_tmp_app.test.tsx` — node (~996 tok)
 
@@ -867,6 +878,7 @@
 - `herb_product_safety_extension.py` — Bilingual product safety in batches: ministral and deepseek, one merge, a run per language. (~8449 tok)
 - `herb_product_safety_index.py` — One local-model request per uncached catalog product; no corpus or association inference. (~3632 tok)
 - `herb_safety_index.py` — Shared progress helpers and the public safety command, which uses product knowledge. (~647 tok)
+- `knowledge_level_four.py` — Level 4 of the multilevel knowledge: hypotheses, connections, precautions, safety conflicts and (~13570 tok)
 - `knowledge_level_three.py` — Level 3 of the multilevel knowledge: the themes of the published level 2 dossiers, with the (~9462 tok)
 - `knowledge_level_two.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~8524 tok)
 - `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~705 tok)

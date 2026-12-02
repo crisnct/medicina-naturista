@@ -18,8 +18,8 @@ from backend.core.language import Language
 from backend.core.texts import tr
 
 LEVELS = (1, 2, 3, 4)
-# The levels scripts/build_knowledge.py can build so far; the others are shown, but not started.
-IMPLEMENTED_LEVELS = (1, 2, 3)
+# The levels scripts/build_knowledge.py can build; another level is shown, but not started.
+IMPLEMENTED_LEVELS = (1, 2, 3, 4)
 # Statuses of an unfinished full run, which the next start of its level continues.
 UNFINISHED_STATUSES = frozenset({"queued", "running", "paused", "stopping", "failed"})
 # Weight of the newest sample in the moving average of the seconds per unit: the estimate follows a
@@ -456,8 +456,9 @@ def _embedding_work(
 
 
 # The phases in which a higher level reads its inputs before it counts a unit, with the step it is at
-# (level 2 preparing its dossiers, level 3 grouping them into themes).
-PREPARING_PHASES = frozenset({"preparing", "grouping"})
+# (level 2 preparing its dossiers, level 3 grouping them into themes, level 4 validating the graph
+# and choosing its candidates).
+PREPARING_PHASES = frozenset({"preparing", "grouping", "discovering"})
 
 
 # A higher level counts its units (level 2: dossiers) only once its run has read its inputs, so the

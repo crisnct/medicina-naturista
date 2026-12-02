@@ -8,7 +8,7 @@ switched active, in one transaction, and the previous run stays active until the
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -25,6 +25,7 @@ from backend.ai.knowledge_consolidation import (
     carried_attributes,
 )
 from backend.ai.knowledge_l1 import CatalogEntry
+from backend.ai.knowledge_l4_validation import Passage
 from backend.ai.knowledge_themes import LINKED, ThemeDossier, read_dossier
 from backend.core.learning import IndexChanges, KnowledgeRun
 
@@ -816,7 +817,10 @@ class KnowledgeRepository:
 
     # The item; its sources, the union of its parents' sources and of the fragments it used
     # directly (every occurrence); its parents, each item and each fragment; its ancestors, the
-    # parents (at `parent_level`) and their own ancestors; the counts.
+    # parents (at `parent_level`) and their own ancestors; the counts. `context` holds more parents
+    # by level whose own sources are not copied (level 4: the dossiers, themes and rules it read,
+    # which name hundreds of fragments the item does not rest on); they and their ancestors are
+    # its ancestors too.
     def _insert_item(
         self,
         cursor: psycopg.Cursor[Any],
@@ -827,12 +831,16 @@ class KnowledgeRepository:
         parent_level: int,
         fragments: Sequence[Fragment],
         embedding: np.ndarray | None = None,
+        context: Mapping[int, Sequence[int]] | None = None,
+        origin: str = "corpus",
+        verification: str | None = None,
     ) -> int:
         row = cursor.execute(
             """
             INSERT INTO knowledge_items (run_id, kind, subject_key, body, attributes,
-                                         input_sha256, source_count, ancestor_count, embedding)
-            VALUES (%s, %s, %s, %s, %s, %s, 0, 0, %s) RETURNING item_id
+                                         input_sha256, source_count, ancestor_count, embedding,
+                                         origin, verification_status)
+            VALUES (%s, %s, %s, %s, %s, %s, 0, 0, %s, %s, %s) RETURNING item_id
             """,
             (
                 run_id,
@@ -842,10 +850,29 @@ class KnowledgeRepository:
                 Jsonb(item.attributes),
                 item.input_sha256,
                 embedding,
+                origin,
+                verification,
             ),
         ).fetchone()
         assert row is not None
         item_id = int(row[0])
+        for level, ids in (context or {}).items():
+            others = [other for other in dict.fromkeys(ids) if other not in parent_ids]
+            cursor.executemany(
+                "INSERT INTO knowledge_links (child_item_id, parent_item_id) VALUES (%s, %s)",
+                [(item_id, other) for other in others],
+            )
+            cursor.execute(
+                """
+                INSERT INTO knowledge_item_ancestors (item_id, ancestor_item_id, ancestor_level)
+                SELECT %s, parent, %s FROM unnest(%s::bigint[]) AS parent
+                UNION
+                SELECT %s, ancestor_item_id, ancestor_level FROM knowledge_item_ancestors
+                WHERE item_id = ANY(%s)
+                ON CONFLICT DO NOTHING
+                """,
+                (item_id, level, others, item_id, others),
+            )
         parents = list(dict.fromkeys(parent_ids))
         cursor.execute(
             """
@@ -1078,6 +1105,33 @@ class KnowledgeRepository:
         ).fetchall()
         return {str(key): np.asarray(vector, dtype=np.float32) for key, vector in rows}
 
+    # The passages the given facts cite, in citation order, each with the section path of its
+    # fragment (empty once the fragment left the index): what level 4's validation reads (plan 6.5).
+    def fact_passages(self, item_ids: Sequence[int], language: str) -> dict[int, list[Passage]]:
+        rows = self._connection.execute(
+            """
+            WITH headings AS (
+                SELECT DISTINCT ON (text_sha256) text_sha256, heading FROM chunks
+                WHERE language = %s
+                ORDER BY text_sha256, source_relative_path, line_start
+            )
+            SELECT l.item_id, e.text, COALESCE(h.heading, ''), e.text_sha256, e.span_start,
+                   e.span_end
+            FROM knowledge_item_evidence l
+            JOIN knowledge_evidence e USING (evidence_id)
+            LEFT JOIN headings h ON h.text_sha256 = e.text_sha256
+            WHERE l.item_id = ANY(%s)
+            ORDER BY l.item_id, l.position
+            """,
+            (language, list(item_ids)),
+        ).fetchall()
+        found: dict[int, list[Passage]] = {}
+        for item_id, text, heading, sha, start, end in rows:
+            found.setdefault(int(item_id), []).append(
+                Passage(str(text), str(heading), str(sha), int(start), int(end))
+            )
+        return found
+
     def item_bodies(self, item_ids: Sequence[int]) -> dict[int, str]:
         rows = self._connection.execute(
             "SELECT item_id, body FROM knowledge_items WHERE item_id = ANY(%s)", (list(item_ids),)
@@ -1103,6 +1157,124 @@ class KnowledgeRepository:
                 written[key] = self._insert_item(cursor, run_id, language, item, facts, 1, ())
             self.progress(run_id, units_done, counters)
         return written
+
+    # One level-4 item in one transaction: its sources are those of the level-1 facts it rests on
+    # and the fragments that confirmed it; the dossiers, themes and rules it read are ancestors
+    # (`context`, by level), not sources.
+    def write_derived(
+        self,
+        run_id: int,
+        language: str,
+        item: NewItem,
+        fact_ids: Sequence[int],
+        context: Mapping[int, Sequence[int]],
+        fragments: Sequence[Fragment],
+        units_done: int,
+        counters: dict[str, Any],
+        origin: str = "corpus",
+        verification: str | None = None,
+    ) -> int:
+        with self._connection.transaction(), self._connection.cursor() as cursor:
+            item_id = self._insert_item(
+                cursor,
+                run_id,
+                language,
+                item,
+                fact_ids,
+                1,
+                fragments,
+                context=context,
+                origin=origin,
+                verification=verification,
+            )
+            self.progress(run_id, units_done, counters)
+        return item_id
+
+    # The units a level-4 run wrote (a resumed run skips them).
+    def run_units(self, run_id: int) -> set[str]:
+        rows = self._connection.execute(
+            "SELECT attributes->>'unit' FROM knowledge_items WHERE run_id = %s", (run_id,)
+        ).fetchall()
+        return {str(unit) for (unit,) in rows if unit}
+
+    # The items of the given kinds of a run, as a new level-4 run carries them: id, kind, text,
+    # attributes and verification status.
+    def run_items(
+        self, run_id: int, kinds: Sequence[str]
+    ) -> list[tuple[int, str, str, dict[str, Any], str | None]]:
+        rows = self._connection.execute(
+            """
+            SELECT item_id, kind, body, attributes, verification_status FROM knowledge_items
+            WHERE run_id = %s AND kind = ANY(%s) ORDER BY item_id
+            """,
+            (run_id, list(kinds)),
+        ).fetchall()
+        return [
+            (int(item_id), str(kind), str(body), dict(attributes), status)
+            for item_id, kind, body, attributes, status in rows
+        ]
+
+    # The rules of a level-3 run by their key (knowledge_rules.Rule.key).
+    def rule_items(self, run_id: int) -> dict[str, int]:
+        rows = self._connection.execute(
+            """
+            SELECT item_id, attributes->>'conclusion', attributes->>'body_relation',
+                   attributes->>'body_key', attributes->>'target_key'
+            FROM knowledge_items WHERE run_id = %s AND kind = 'rule'
+            """,
+            (run_id,),
+        ).fetchall()
+        return {
+            f"{conclusion}|{relation}|{body}|{target}": int(item_id)
+            for item_id, conclusion, relation, body, target in rows
+        }
+
+    # The themes of a level-3 run: item id, name and member keys.
+    def theme_items(self, run_id: int) -> list[tuple[int, str, frozenset[str]]]:
+        rows = self._connection.execute(
+            """
+            SELECT item_id, attributes->>'title', attributes->'keys' FROM knowledge_items
+            WHERE run_id = %s AND kind = 'theme' ORDER BY item_id
+            """,
+            (run_id,),
+        ).fetchall()
+        return [
+            (int(item_id), str(title), frozenset(str(key) for key in keys or ()))
+            for item_id, title, keys in rows
+        ]
+
+    # The condition and product dossiers of a level-2 run by subject key: item id and body.
+    def dossier_items(self, run_id: int, keys: Sequence[str]) -> dict[str, tuple[int, str]]:
+        rows = self._connection.execute(
+            """
+            SELECT subject_key, item_id, body FROM knowledge_items
+            WHERE run_id = %s AND kind = 'dossier' AND subject_key = ANY(%s)
+            """,
+            (run_id, list(keys)),
+        ).fetchall()
+        return {str(key): (int(item_id), str(body)) for key, item_id, body in rows}
+
+    # The later of two items of the given kinds of a run whose vectors are this close (cosine).
+    def near_duplicates(self, run_id: int, kinds: Sequence[str], cosine: float) -> list[int]:
+        rows = self._connection.execute(
+            """
+            SELECT DISTINCT b.item_id
+            FROM knowledge_items a
+            JOIN knowledge_items b ON b.run_id = a.run_id AND b.kind = a.kind
+                                   AND b.item_id > a.item_id
+            WHERE a.run_id = %s AND a.kind = ANY(%s)
+              AND a.embedding IS NOT NULL AND b.embedding IS NOT NULL
+              AND (a.embedding <=> b.embedding) <= %s
+            """,
+            (run_id, list(kinds), 1.0 - cosine),
+        ).fetchall()
+        return [int(item_id) for (item_id,) in rows]
+
+    def delete_items(self, item_ids: Sequence[int]) -> int:
+        cursor = self._connection.execute(
+            "DELETE FROM knowledge_items WHERE item_id = ANY(%s)", (list(item_ids),)
+        )
+        return cursor.rowcount
 
     def item_counts(self, run_id: int) -> dict[str, int]:
         rows = self._connection.execute(

@@ -279,7 +279,7 @@ export interface HerbEvidencePage {
 }
 
 export type KnowledgeKind = "claim" | "question" | "fact" | "dossier" | "theme" | "pattern" | "gap" | "rule"
-  | "connection" | "hypothesis" | "research_gap" | "safety_conflict";
+  | "connection" | "hypothesis" | "research_gap" | "safety_conflict" | "precaution";
 export type KnowledgeRelevance = "normal" | "low";
 // What a level-2 dossier is about: a condition, a product (herb) or a free group of facts.
 export type KnowledgeDossierType = "condition" | "herb" | "free";

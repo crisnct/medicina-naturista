@@ -4900,3 +4900,48 @@ description: chronological action log per session, consolidated weekly
 | 21:10 | Edited src/backend/ai/knowledge_lbd_ranker.py | 1→2 lines | ~48 |
 | 21:25 | Created aiWork/e11-validate/decide_aa.py | — | ~1491 |
 | 21:25 | Edited src/backend/ai/knowledge_lbd.py | inline fix | ~11 |
+| 21:36 | Created aiWork/e8c-check/record_verdict.py | — | ~755 |
+| 21:48 | Created aiWork/e8c-check/record_passed.py | — | ~317 |
+
+## Session: 2026-12-01 21:51
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 22:04 | Created src/backend/ai/knowledge_l4_validation.py | — | ~4268 |
+| 22:05 | Edited src/backend/ai/knowledge_l4_validation.py | inline fix | ~13 |
+| 22:05 | Edited src/backend/ai/knowledge_repository.py | modified fact_passages() | ~354 |
+| 22:05 | Edited src/backend/ai/knowledge_repository.py | added 1 import(s) | ~30 |
+| 22:05 | Created aiWork/e11-validate/gate_validation.py | — | ~1083 |
+| 22:07 | Edited src/backend/ai/knowledge_l4_validation.py | modified absent() | ~111 |
+| 22:07 | Edited src/backend/ai/knowledge_l4_validation.py | expanded (+6 lines) | ~75 |
+| 22:07 | Edited src/backend/ai/knowledge_l4_validation.py | added 1 condition(s) | ~160 |
+| 22:10 | Created src/backend/migrations/056_knowledge_precautions.sql | — | ~386 |
+| 22:12 | Created src/backend/ai/knowledge_l4.py | — | ~11172 |
+| 22:13 | Edited src/backend/ai/knowledge_l4.py | removed 15 lines | ~8 |
+| 22:13 | Edited src/backend/ai/knowledge_l4.py | inline fix | ~22 |
+| 22:13 | Created src/backend/ai/prompts/knowledge_l4_system.md | — | ~596 |
+| 22:13 | Created src/backend/ai/prompts/knowledge_l4_system_en.md | — | ~580 |
+| 22:13 | Created src/backend/ai/prompts/knowledge_l4_verify_system.md | — | ~240 |
+| 22:13 | Created src/backend/ai/prompts/knowledge_l4_verify_system_en.md | — | ~239 |
+| 22:14 | Edited src/backend/ai/knowledge_repository.py | modified _insert_item() | ~744 |
+| 22:14 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~16 |
+| 22:15 | Edited src/backend/ai/knowledge_repository.py | modified write_derived() | ~1419 |
+| 22:19 | Created src/scripts/knowledge_level_four.py | — | ~13570 |
+| 22:31 | Session end: 19 writes across 15 files (knowledge_lbd.py, knowledge_lbd_holdout.py, knowledge_repository.py, evaluate_lbd.py, edit_plan.py) | 5 reads | ~53450 tok |
+| 22:31 | Session end: 9 writes across 8 files (knowledge_rules.py, 055_knowledge_rules.sql, knowledge_repository.py, edit_level_three.py, knowledge_level_three.py) | 7 reads | ~13444 tok |
+| 23:15 | Created aiWork/e11-validate/bench_l4.py | — | ~929 |
+| 23:15 | Edited src/backend/ai/knowledge_l4_validation.py | added 1 condition(s) | ~193 |
+<!-- session:NWVlZWJhZTgtNGVlZi00ZWYxLWIwZDQtZWY5ZTJlNjc4OWQ4 -->
+| 2026-12-01T21:40:16.589Z | E11c L4 generation and verification: 6.5 validation, L4 build with n=4 sampling, precautions (migration 056), report warnings, docs; deviations confirmed by user | src/backend/ai/knowledge_l4.py,src/backend/ai/knowledge_l4_validation.py,src/scripts/knowledge_level_four.py,src/backend/migrations/056_knowledge_precautions.sql | ruff, mypy, 453 unit tests, frontend tests pass; sample run 44 ok |
+| 09:43 | Edited src/backend/ai/knowledge_l4_validation.py | modified own() | ~154 |
+| 09:43 | Edited src/backend/ai/knowledge_l4_validation.py | 1→3 lines | ~34 |
+| 09:43 | Edited src/backend/ai/knowledge_l4_validation.py | 3→8 lines | ~74 |
+| 09:43 | Edited src/backend/ai/knowledge_l4_validation.py | modified by_fragment() | ~100 |
+| 09:43 | Edited src/backend/ai/knowledge_l4_validation.py | 3→5 lines | ~77 |
+| 09:43 | Edited src/backend/ai/knowledge_l4_validation.py | inline fix | ~10 |
+
+## Session: 2026-12-02 10:49
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:50 | Edited src/frontend/styles.css | 2→2 lines | ~42 |

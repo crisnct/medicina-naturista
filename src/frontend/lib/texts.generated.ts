@@ -393,6 +393,7 @@ export const TEXT_PARAMETERS = {
   "interface.knowledge_kind_hypothesis": [],
   "interface.knowledge_kind_research_gap": [],
   "interface.knowledge_kind_safety_conflict": [],
+  "interface.knowledge_kind_precaution": [],
   "interface.knowledge_low_relevance": [],
   "interface.knowledge_deduction": [],
   "interface.knowledge_conflict": [],
@@ -756,6 +757,17 @@ export const TEXT_PARAMETERS = {
     "total"
   ],
   "interface.learning_units_groupings": [
+    "done",
+    "total"
+  ],
+  "interface.learning_phase_discovering": [],
+  "interface.learning_phase_generating": [],
+  "interface.learning_phase_deriving": [],
+  "interface.learning_preparing_graph": [],
+  "interface.learning_preparing_validation": [],
+  "interface.learning_preparing_evaluation": [],
+  "interface.learning_preparing_candidates": [],
+  "interface.learning_units_candidates": [
     "done",
     "total"
   ],

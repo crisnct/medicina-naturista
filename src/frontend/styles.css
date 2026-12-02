@@ -2129,8 +2129,8 @@ p.source-important {
 .learning-status-not_implemented { font-weight: 400; color: var(--nature-muted); }
 .learning-outdated { display: block; font-size: 12px; color: var(--nature-warning); }
 .learning-languages { margin: 4px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--nature-muted); }
-/* The progress column is half as wide again as its content needs, growing into the status column. */
-.learning-progress-column { width: 150px; }
+/* The progress column is 1.8 times as wide as its content needs, growing into the status column. */
+.learning-progress-column { width: 180px; }
 .learning-progress {
     display: block;
     width: 100%;

@@ -210,6 +210,7 @@ KnowledgeKind = Literal[
     "hypothesis",
     "research_gap",
     "safety_conflict",
+    "precaution",
 ]
 KnowledgeRelevance = Literal["normal", "low"]
 # What a level-2 dossier is about: a condition, a product (herb) or a free group of facts.
@@ -298,9 +299,10 @@ class EmailProtocol(Protocol):
 
 
 HerbSafetyKind = Literal["warning", "contraindication", "interaction"]
-# A report's warning added by the application: a product's published safety message, or a fact of
-# level 1 on which the sources disagree ("conflict", plan 8.1), labelled as not a source.
-ReportSafetyKind = Literal["warning", "contraindication", "interaction", "conflict"]
+# A report's warning added by the application: a product's published safety message, a fact of
+# level 1 on which the sources disagree ("conflict", plan 8.1) or a level-4 precaution or safety
+# conflict deduced from the corpus ("precaution", plan 6.3, D18), labelled as not a source.
+ReportSafetyKind = Literal["warning", "contraindication", "interaction", "conflict", "precaution"]
 
 
 # One catalog product's (or condition's) safety messages and level 1 conflicts, read once per
