@@ -565,6 +565,7 @@ TEXT_PARAMETERS: dict[str, tuple[str, ...]] = {
     "interface.learning_phase_discovering": (),
     "interface.learning_phase_generating": (),
     "interface.learning_phase_deriving": (),
+    "interface.learning_phase_tuning": (),
     "interface.learning_preparing_graph": (),
     "interface.learning_preparing_validation": (),
     "interface.learning_preparing_evaluation": (),
@@ -958,6 +959,15 @@ TEXT_PARAMETERS: dict[str, tuple[str, ...]] = {
     "admin_notices.removal_confirmation": ("lang", "percent", "processed", "removed"),
     "admin_notices.safety_conflicts_new": ("count", "lang"),
     "admin_notices.rejection_rate_high": ("lang", "percent", "rejected", "total"),
+    "admin_notices.prompt_variant_applied": (
+        "dev_new",
+        "dev_old",
+        "lang",
+        "new_id",
+        "old_id",
+        "test_new",
+        "test_old",
+    ),
     "email.body": (),
     "email.subject": ("problem",),
 }

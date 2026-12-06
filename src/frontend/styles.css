@@ -1684,7 +1684,9 @@ p.source-important {
     color: var(--nature-primary); font-size: 14px; font-weight: 600; cursor: pointer;
     font: inherit; font-size: 14px; font-weight: 600; user-select: none;
 }
-.privacy-chip::-webkit-details-marker { display: none; }
+.source-notice .privacy-chip { gap: 6px; padding: 5px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+.privacy-chip .privacy-icon { width: 14px; height: 14px; }
+.privacy-chip .privacy-chevron { width: 10px; height: 10px; }
 .privacy-chip:hover { background: #e0efe3; }
 .privacy-chip:focus-visible { outline: 2px solid var(--nature-primary); outline-offset: 2px; }
 .privacy-chevron { transition: transform .15s ease; }
@@ -1703,7 +1705,20 @@ p.source-important {
 .privacy-point-icon { display: flex; justify-content: center; padding-top: 1px; color: #1f3a2a; }
 .privacy-points strong { display: block; margin-bottom: 2px; color: #1f3a2a; font-size: 14px; }
 .privacy-points p { margin: 0; color: var(--nature-muted); font-size: 14px; line-height: 1.45; }
-.source-notice { display: flex; flex-direction: column; gap: 12px; }
+/* Full-bleed gray footer band: it reaches the edges of the white card and follows its rounded bottom corners. */
+.source-notice { display: flex; flex-direction: column; gap: 12px; margin: 4px -22px -18px; padding: 14px 22px; border-top: 1px solid #2a2a28; border-radius: 0 0 21px 21px; background: #121211; color: #f4eee3; }
+.source-notice .privacy-chip { background: #1e1e1c; border-color: #3a3a37; color: #f4eee3; }
+.source-notice .privacy-chip:hover { background: #2a2a27; }
+.source-notice .privacy-chip:focus-visible, .source-notice .legal-links a:focus-visible { outline-color: #f4eee3; }
+.source-notice .legal-links a { color: #f4eee3; }
+.source-notice .legal-links a:hover { color: #fff8ec; }
+.source-notice .privacy-card { background: #1a1a18; border-color: #34342f; }
+.source-notice .privacy-card h3, .source-notice .privacy-points strong, .source-notice .privacy-point-icon, .source-notice .privacy-points .privacy-extra { color: #f4eee3; }
+.source-notice .privacy-points p { color: #cfc8bb; }
+.source-notice .privacy-actions { border-top-color: #34342f; }
+.source-notice .privacy-delete { background: transparent; border-color: #8a4a44; color: #f0a79f; }
+.source-notice .privacy-delete:hover:not(:disabled) { background: #2a1d1b; }
+.source-notice .privacy-delete-error { color: #f0a79f; }
 .legal-links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; }
 .legal-links a { color: var(--nature-primary); text-decoration: underline; text-underline-offset: 2px; }
 .legal-links a:hover { color: var(--nature-primary-hover); }
@@ -1758,6 +1773,7 @@ p.source-important {
     .hero-assistant-title { font-size: 16px; }
     .hero-notice { font-size: 13.5px; }
     #conversation-card { padding: 16px 14px 14px; }
+    .source-notice { margin: 4px -14px -14px; padding: 12px 14px; }
 }
 
 .hero-header .language-selector { margin-left: auto; }

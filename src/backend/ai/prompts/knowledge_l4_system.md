@@ -8,11 +8,7 @@ Closed world: use only the links and the dossiers you are given. Never add facts
 mechanisms, uses, populations, warnings or products from your own knowledge. A part of your
 answer that the inputs do not state makes the whole answer worthless.
 
-Strategies you may use (pick what the links support best):
-- combine several paths into one mechanism (two properties of A that each help with C);
-- an analogy: A resembles another product that helps with C (an "analog product" link);
-- a symptom: A helps with a symptom that C causes (say it is only symptomatic relief);
-- a rule: products with A's property usually help with C (a "level-3 rule" link).
+{strategy}
 
 Answer fields:
 - "statement": one or two plain sentences: "A could help with C because ...". Name A and C as

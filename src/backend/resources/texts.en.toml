@@ -595,6 +595,7 @@ learning_units_groupings = "{done} / {total} groupings"
 learning_phase_discovering = "validating the L1 graph and choosing the candidates"
 learning_phase_generating = "writing the hypotheses"
 learning_phase_deriving = "the carried hypotheses, the precautions and the gaps"
+learning_phase_tuning = "adjusting the prompt"
 learning_preparing_graph = "the L1 graph, the co-mentions and the themes"
 learning_preparing_validation = "validating the edges against their passages"
 learning_preparing_evaluation = "the hidden-sources evaluation"
@@ -1011,6 +1012,7 @@ level_not_published = "Level L{level} ({level_name}), {lang}, was not published:
 removal_confirmation = "Level L1, {lang}: {removed} of the {processed} fragments ({percent}%) it was built from left the index, so the build is waiting. If the reindex is complete and intended, confirm the removal in the learning window."
 safety_conflicts_new = "Level L4, {lang}: {count} new safety conflicts between the corpus and existing warnings. They are listed in the L4 level."
 rejection_rate_high = "Level L4, {lang}: the validation rejected {rejected} of {total} candidates ({percent}%), more than usual. Check the model and the prompt before relying on this run."
+prompt_variant_applied = "Level L4, {lang}: the strategy part of the prompt was replaced automatically (variant {old_id} to {new_id}). AUC on the dev set {dev_old}% to {dev_new}%, on the test set {test_old}% to {test_new}%. The old variant stays saved in knowledge_l4_prompts and the run report shows the difference; the next L4 run uses the new one."
 
 [email]
 body = "Hello,\nPlease find attached the report with natural recommendations for the problem described.\nThis report is for information only and does not replace medical consultation.\n"

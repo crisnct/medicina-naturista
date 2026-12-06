@@ -150,6 +150,19 @@ class Run:
     counters: dict[str, Any]
 
 
+@dataclass(frozen=True)
+class PromptVariant:
+    """A strategy section of the level-4 prompt (migration 058)."""
+
+    variant_id: int
+    strategy: str
+    parent_id: int | None
+    scores: dict[str, Any]
+
+
+_VARIANT_COLUMNS = "variant_id, strategy, parent_id, scores"
+
+
 class KnowledgeRepository:
     def __init__(self, database_url: str) -> None:
         from pgvector.psycopg import register_vector
@@ -167,6 +180,91 @@ class KnowledgeRepository:
             add_notice(self._connection, kind, params, dedup_key)
         except psycopg.Error:
             logger.warning("admin_notice_not_written kind=%s", kind, exc_info=True)
+
+    def _variant(self, row: Sequence[Any] | None) -> PromptVariant | None:
+        return (
+            None if row is None else PromptVariant(int(row[0]), str(row[1]), row[2], dict(row[3]))
+        )
+
+    def active_variant(self, language: str, immutable_sha: str) -> PromptVariant | None:
+        return self._variant(
+            self._connection.execute(
+                f"SELECT {_VARIANT_COLUMNS} FROM knowledge_l4_prompts "
+                "WHERE language = %s AND status = 'active' AND immutable_sha256 = %s",
+                (language, immutable_sha),
+            ).fetchone()
+        )
+
+    def variant(self, variant_id: int) -> PromptVariant | None:
+        return self._variant(
+            self._connection.execute(
+                f"SELECT {_VARIANT_COLUMNS} FROM knowledge_l4_prompts WHERE variant_id = %s",
+                (variant_id,),
+            ).fetchone()
+        )
+
+    def variant_strategies(self, language: str) -> list[str]:
+        rows = self._connection.execute(
+            "SELECT strategy FROM knowledge_l4_prompts WHERE language = %s", (language,)
+        ).fetchall()
+        return [str(row[0]) for row in rows]
+
+    # The variant with this text, created with the given status when it is new; its scores are
+    # kept when it exists.
+    def save_variant(
+        self,
+        language: str,
+        strategy: str,
+        strategy_sha: str,
+        immutable_sha: str,
+        parent_id: int | None,
+        origin: str,
+        status: str,
+    ) -> PromptVariant:
+        self._connection.execute(
+            """
+            INSERT INTO knowledge_l4_prompts
+                (language, strategy, strategy_sha256, immutable_sha256, parent_id, origin, status)
+            VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT (language, strategy_sha256) DO NOTHING
+            """,
+            (language, strategy, strategy_sha, immutable_sha, parent_id, origin, status),
+        )
+        row = self._connection.execute(
+            f"SELECT {_VARIANT_COLUMNS} FROM knowledge_l4_prompts "
+            "WHERE language = %s AND strategy_sha256 = %s",
+            (language, strategy_sha),
+        ).fetchone()
+        variant = self._variant(row)
+        assert variant is not None
+        return variant
+
+    def set_variant_scores(self, variant_id: int, scores: Mapping[str, Any]) -> None:
+        self._connection.execute(
+            "UPDATE knowledge_l4_prompts SET scores = %s WHERE variant_id = %s",
+            (Jsonb(dict(scores)), variant_id),
+        )
+
+    def reject_variant(self, variant_id: int) -> None:
+        self._connection.execute(
+            "UPDATE knowledge_l4_prompts SET status = 'rejected' "
+            "WHERE variant_id = %s AND status <> 'active'",
+            (variant_id,),
+        )
+
+    # The new variant becomes the language's active one and the old one is retired, in one
+    # transaction.
+    def activate_variant(self, language: str, variant_id: int) -> None:
+        with self._connection.transaction():
+            self._connection.execute(
+                "UPDATE knowledge_l4_prompts SET status = 'retired' "
+                "WHERE language = %s AND status = 'active' AND variant_id <> %s",
+                (language, variant_id),
+            )
+            self._connection.execute(
+                "UPDATE knowledge_l4_prompts SET status = 'active', applied_utc = now() "
+                "WHERE variant_id = %s",
+                (variant_id,),
+            )
 
     # The units done and in total of the latest non-sample run of a language and level.
     def run_progress(self, language: str, level: int) -> tuple[int, int]:

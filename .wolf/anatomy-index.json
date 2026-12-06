@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-06T11:01:39.829Z",
-    "fileCount": 722,
+    "lastScanned": "2026-12-06T13:20:09.400Z",
+    "fileCount": 724,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "eb3994b84228da095b85e879a4e05e1df693a0b8e3561e0e442c11eaf51c6aa8",
-    "storeUpdatedAt": "2026-12-06T11:01:39.842Z",
-    "rootHash": "ea87c861cad32aa0"
+    "renderedHash": "e209f5ab80cdea7177248b8d44b63917d07de5d39b72523eeebd1b4b06915a13",
+    "storeUpdatedAt": "2026-12-06T13:20:09.412Z",
+    "rootHash": "26d1c684a8e4b072"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -21446,6 +21446,224 @@
           "startLine": 35,
           "endLine": 72,
           "tokens": 548
+        }
+      ]
+    },
+    "src/backend/ai/knowledge_l4_tuning.py": {
+      "description": "Level 4's automatic prompt adjustment (plan 6.4, D17), the parts that need no model or database.",
+      "tokens": 3200,
+      "hash": "4bdd76a604e2beed",
+      "size": 11200,
+      "mtimeMs": 1796563209131.8127,
+      "updatedAt": "2026-12-06T13:20:09.399Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Arm",
+          "kind": "class",
+          "startLine": 43,
+          "endLine": 55,
+          "tokens": 62
+        },
+        {
+          "name": "arms_for",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 66,
+          "tokens": 89
+        },
+        {
+          "name": "Bandit",
+          "kind": "class",
+          "startLine": 67,
+          "endLine": 102,
+          "tokens": 423
+        },
+        {
+          "name": "arm_by_label",
+          "kind": "fn",
+          "startLine": 103,
+          "endLine": 131,
+          "tokens": 247
+        },
+        {
+          "name": "Labeled",
+          "kind": "class",
+          "startLine": 132,
+          "endLine": 140,
+          "tokens": 59
+        },
+        {
+          "name": "split_of",
+          "kind": "fn",
+          "startLine": 141,
+          "endLine": 144,
+          "tokens": 30
+        },
+        {
+          "name": "auc",
+          "kind": "fn",
+          "startLine": 145,
+          "endLine": 155,
+          "tokens": 117
+        },
+        {
+          "name": "duplicate_rate",
+          "kind": "fn",
+          "startLine": 156,
+          "endLine": 169,
+          "tokens": 152
+        },
+        {
+          "name": "SetScore",
+          "kind": "class",
+          "startLine": 170,
+          "endLine": 198,
+          "tokens": 258
+        },
+        {
+          "name": "pair_score",
+          "kind": "fn",
+          "startLine": 199,
+          "endLine": 202,
+          "tokens": 43
+        },
+        {
+          "name": "score_set",
+          "kind": "fn",
+          "startLine": 203,
+          "endLine": 219,
+          "tokens": 192
+        },
+        {
+          "name": "enough",
+          "kind": "fn",
+          "startLine": 220,
+          "endLine": 224,
+          "tokens": 55
+        },
+        {
+          "name": "better_on_dev",
+          "kind": "fn",
+          "startLine": 225,
+          "endLine": 232,
+          "tokens": 75
+        },
+        {
+          "name": "not_worse_on_test",
+          "kind": "fn",
+          "startLine": 233,
+          "endLine": 242,
+          "tokens": 86
+        },
+        {
+          "name": "tune_prompt",
+          "kind": "fn",
+          "startLine": 243,
+          "endLine": 246,
+          "tokens": 26
+        },
+        {
+          "name": "tune_schema",
+          "kind": "fn",
+          "startLine": 247,
+          "endLine": 257,
+          "tokens": 103
+        },
+        {
+          "name": "tune_message",
+          "kind": "fn",
+          "startLine": 258,
+          "endLine": 279,
+          "tokens": 237
+        },
+        {
+          "name": "normalize_strategy",
+          "kind": "fn",
+          "startLine": 280,
+          "endLine": 286,
+          "tokens": 55
+        },
+        {
+          "name": "parse_strategy",
+          "kind": "fn",
+          "startLine": 287,
+          "endLine": 297,
+          "tokens": 135
+        },
+        {
+          "name": "refuse_strategy",
+          "kind": "fn",
+          "startLine": 298,
+          "endLine": 311,
+          "tokens": 149
+        }
+      ]
+    },
+    "src/scripts/knowledge_l4_tuning.py": {
+      "description": "The automatic adjustment of the level-4 prompt inside a level-4 run (plan 6.4, D17, stage E12b).",
+      "tokens": 4827,
+      "hash": "11daa68b566c47fa",
+      "size": 16893,
+      "mtimeMs": 1796558334639.6006,
+      "updatedAt": "2026-12-06T11:58:54.896Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "current_variant",
+          "kind": "fn",
+          "startLine": 81,
+          "endLine": 96,
+          "tokens": 163
+        },
+        {
+          "name": "Collector",
+          "kind": "class",
+          "startLine": 97,
+          "endLine": 156,
+          "tokens": 787
+        },
+        {
+          "name": "candidate_inputs",
+          "kind": "fn",
+          "startLine": 157,
+          "endLine": 206,
+          "tokens": 417
+        },
+        {
+          "name": "Evaluation",
+          "kind": "class",
+          "startLine": 207,
+          "endLine": 213,
+          "tokens": 29
+        },
+        {
+          "name": "Tuner",
+          "kind": "class",
+          "startLine": 214,
+          "endLine": 334,
+          "tokens": 1482
+        },
+        {
+          "name": "_percent",
+          "kind": "fn",
+          "startLine": 335,
+          "endLine": 338,
+          "tokens": 19
+        },
+        {
+          "name": "_diff",
+          "kind": "fn",
+          "startLine": 339,
+          "endLine": 344,
+          "tokens": 97
+        },
+        {
+          "name": "tune",
+          "kind": "fn",
+          "startLine": 345,
+          "endLine": 438,
+          "tokens": 1088
         }
       ]
     }

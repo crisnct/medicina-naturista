@@ -52,6 +52,16 @@ from backend.core.texts import tr
 
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_l4_system.md"
 VERIFY_PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_l4_verify_system.md"
+# The system prompt has two sections (plan 6.4): the immutable one (closed world, answer fields,
+# language rules) with the marker where the strategy section goes, and the strategy section, which
+# the automatic tuning may rewrite (knowledge_l4_tuning). The immutable section's hash is fixed
+# here: an edit to the file must change it on purpose, and no variant can touch it.
+STRATEGY_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_l4_strategy.md"
+STRATEGY_MARKER = "{strategy}"
+IMMUTABLE_SHA256: Mapping[Language, str] = {
+    "ro": "d6436a33f16b28d95a9f23284610223a016cd483b910aee0af2fdb1042d4385a",
+    "en": "41d53385f39d8a5b9bfacf9f42a8a9000886cd92e988045a86e0fd98590efca9",
+}
 # Bumped when the meaning of the stored output changes, so the cache and the runs start over.
 OUTPUT_VERSION = 2
 # The kinds the model writes, and those the code words from the data.
@@ -110,8 +120,22 @@ def sha256_text(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
-def system_prompt(language: Language) -> str:
-    return read_prompt(PROMPT_PATH, language)
+def default_strategy() -> str:
+    return STRATEGY_PATH.read_text(encoding="utf-8").strip()
+
+
+# The immutable section with the strategy marker still in it; refused when it is not the one whose
+# hash the code fixes.
+def immutable_prompt(language: Language) -> str:
+    text = read_prompt(PROMPT_PATH, language)
+    if STRATEGY_MARKER not in text or sha256_text(text) != IMMUTABLE_SHA256[language]:
+        raise RuntimeError("KNOWLEDGE_L4_PROMPT_IMMUTABLE_CHANGED: the immutable section differs")
+    return text
+
+
+# The system prompt with the given strategy section (the default one when None).
+def system_prompt(language: Language, strategy: str | None = None) -> str:
+    return immutable_prompt(language).replace(STRATEGY_MARKER, strategy or default_strategy())
 
 
 def verify_prompt(language: Language) -> str:
@@ -174,12 +198,12 @@ VERIFICATION = Sampling()
 
 # What changes how the model is asked and how its answers are read: the key of its answers in the
 # cache, so a change to the budgets or the ranking never asks again for an unchanged message.
-def generation_sha256(language: Language) -> str:
+def generation_sha256(language: Language, strategy: str | None = None) -> str:
     return sha256_text(
         json.dumps(
             [
                 OUTPUT_VERSION,
-                system_prompt(language),
+                system_prompt(language, strategy),
                 verify_prompt(language),
                 answer_schema(),
                 verify_schema(),
@@ -781,7 +805,7 @@ def _link_line(link: Link) -> str:
     return " | ".join(part for part in parts if part)
 
 
-def user_message(candidate: CandidateInput) -> str:
+def user_message(candidate: CandidateInput, hint: str = "") -> str:
     mode = (
         "open discovery: no source links the product to the condition; propose how it could help"
         if candidate.kind == "hypothesis"
@@ -799,6 +823,8 @@ def user_message(candidate: CandidateInput) -> str:
     ]
     if candidate.theme:
         lines.append(f"Theme of the condition (level 3): {candidate.theme}")
+    if hint:
+        lines.append(f"Preferred strategy: {hint}")
     lines += ["", 'Links (cite them by number in "mechanism"):']
     lines += [_link_line(link) for link in candidate.links]
     for label, text in candidate.dossiers:

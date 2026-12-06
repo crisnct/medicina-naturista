@@ -30,6 +30,15 @@ KIND_PARAMETERS: Mapping[str, tuple[str, ...]] = {
     "removal_confirmation": ("language", "removed", "processed", "percent"),
     "safety_conflicts_new": ("language", "count"),
     "rejection_rate_high": ("language", "rejected", "total", "percent"),
+    "prompt_variant_applied": (
+        "language",
+        "old_id",
+        "new_id",
+        "dev_old",
+        "dev_new",
+        "test_old",
+        "test_new",
+    ),
 }
 
 

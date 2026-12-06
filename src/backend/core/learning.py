@@ -484,8 +484,12 @@ def _upper_level_work(
         return None, None, None, phase, _preparation(working) if phase in PREPARING_PHASES else None
     done = sum(run.units_done for run in unfinished if run.units_total)
     total = sum(run.units_total or 0 for run in unfinished)
+    # The prompt adjustment of level 4 comes after every candidate is counted: no time left can
+    # be told from the units, so none is shown.
     eta = (
-        round(max(0, total - done) * speed) if speed is not None and status != "stopping" else None
+        round(max(0, total - done) * speed)
+        if speed is not None and status != "stopping" and phase != "tuning"
+        else None
     )
     return done, total, eta, phase, None
 

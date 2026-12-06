@@ -43,6 +43,7 @@ const PHASE_LABELS = {
   discovering: "interface.learning_phase_discovering",
   generating: "interface.learning_phase_generating",
   deriving: "interface.learning_phase_deriving",
+  tuning: "interface.learning_phase_tuning",
 } as const;
 // The unit a level counts, when it is not fragments.
 const LEVEL_UNITS: Partial<Record<number,

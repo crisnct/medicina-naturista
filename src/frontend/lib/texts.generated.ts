@@ -795,6 +795,7 @@ export const TEXT_PARAMETERS = {
   "interface.learning_phase_discovering": [],
   "interface.learning_phase_generating": [],
   "interface.learning_phase_deriving": [],
+  "interface.learning_phase_tuning": [],
   "interface.learning_preparing_graph": [],
   "interface.learning_preparing_validation": [],
   "interface.learning_preparing_evaluation": [],

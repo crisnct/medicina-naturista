@@ -25,7 +25,7 @@ from collections import Counter, deque
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextlib import ExitStack
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import zip_longest
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -85,6 +85,7 @@ from backend.ai.knowledge_l4 import (
     warning_conflicts,
     weak_pairs,
 )
+from backend.ai.knowledge_l4_tuning import Arm, Bandit, arms_for
 from backend.ai.knowledge_l4_validation import (
     Confirmation,
     EdgeVerdict,
@@ -117,6 +118,7 @@ from scripts.build_knowledge import (
     StopSignal,
     embed_items,
 )
+from scripts.knowledge_l4_tuning import Collector, Tuner, candidate_inputs, current_variant, tune
 
 logger = logging.getLogger("naturist.knowledge")
 
@@ -144,6 +146,7 @@ class Plan:
     candidate: CandidateInput
     message: str
     keys: tuple[str, ...]
+    arm: Arm = Arm("free", 1.0)
     samples: list[Sample] = field(default_factory=list)
     agreed: Agreement | None = None
     verification: dict[str, Any] = field(default_factory=dict)
@@ -209,6 +212,10 @@ class LevelFourBuild:
     units_done: int
     units_total: int
     generation_sha: str
+    # The strategy section of the prompt this run asks with (None: the default one) and the
+    # bandit that learns which hint and temperature give valid answers (plan 6.4).
+    strategy: str | None = None
+    bandit: Bandit = field(default_factory=Bandit)
     review: list[tuple[Plan, int | None]] | None = None
     stop: StopSignal | None = None
     stopping: bool = False
@@ -248,11 +255,11 @@ class LevelFourBuild:
         missing = [key for key in plan.keys if key not in cached]
         if missing:
             fresh = self.model.complete_many(
-                system_prompt(language),
+                system_prompt(language, self.strategy),
                 plan.message,
                 answer_schema(),
                 MAX_OUTPUT_TOKENS,
-                GENERATION,
+                replace(GENERATION, temperature=plan.arm.temperature),
                 len(missing),
             )
             for key, answer in zip(missing, fresh, strict=True):
@@ -328,6 +335,10 @@ class LevelFourBuild:
             self._add("samples")
             self._add("samples_valid" if sample.valid else f"samples_failed_{sample.failure}")
         agreed = plan.agreed or agreement(plan.samples)
+        self.bandit.update(
+            plan.arm, sum(1 for sample in plan.samples if sample.valid), len(plan.samples)
+        )
+        self.counters["bandit"] = self.bandit.state
         self.counters["usage"] = dict(self.model.usage)
         if agreed.chosen is None:
             self._add("candidates_rejected")
@@ -800,7 +811,6 @@ def build_level_four(
 ) -> dict[str, Any]:
     choice = settings.knowledge_l4_model
     prompt_sha = prompt_sha256(language)
-    generation_sha = generation_sha256(language)
     level_three = repository.active_run(language, 3)
     if level_three is None:
         raise RuntimeError(
@@ -844,6 +854,22 @@ def build_level_four(
         counters["resumed"] = int(counters.get("resumed", 0)) + 1
         logger.info("knowledge_resume language=%s run=%s status=%s", language, run_id, run.status)
     counters.update(generations, embedding_model=snapshot.model_name, phase="discovering")
+    # The strategy section of the prompt (plan 6.4): the active variant, or the one a resumed run
+    # started with, so its answers in the cache stay the ones it asks for.
+    variant = current_variant(repository, language)
+    if run is not None and isinstance(counters.get("prompt_variant"), int):
+        variant = repository.variant(int(counters["prompt_variant"])) or variant
+    counters["prompt_variant"] = variant.variant_id
+    strategy = variant.strategy
+    generation_sha = generation_sha256(language, strategy)
+    # The bandit starts from the published run's state and keeps the same start when resumed, so
+    # a candidate gets the same arm.
+    if "bandit_start" not in counters:
+        counters["bandit_start"] = (
+            dict(active.counters.get("bandit") or {}) if active is not None else {}
+        )
+    bandit_start = Bandit.from_counters(counters["bandit_start"])
+    bandit = Bandit.from_counters(counters.get("bandit") or counters["bandit_start"])
     repository.set_status(run_id, "running", counters)
     model = KnowledgeModel(settings, choice)
     reported = 0.0
@@ -886,14 +912,7 @@ def build_level_four(
         stopped()
         valid = tuple(edge for edge in inputs.edges if inputs.verdicts[edge.fact_id].usable)
         lbd_inputs = LbdInputs(valid, inputs.known, inputs.themes, inputs.dossier_vectors)
-        prepared("evaluation")
-        evaluation = holdout_evaluation(lbd_inputs)
-        counters["evaluation"] = evaluation_counters(evaluation)
-        stopped()
-        prepared("candidates")
         graph = build_graph(valid)
-        scores = score(graph, inputs.known, inputs.themes, inputs.dossier_vectors)
-        inputs.scores = scores
         inputs.undecided = frozenset(
             edge.fact_id for edge in valid if inputs.verdicts[edge.fact_id].direction == "undecided"
         )
@@ -901,6 +920,28 @@ def build_level_four(
             frozenset(edge.fact_id for edge in valid if not inputs.verdicts[edge.fact_id].anchored),
             general_terms(graph),
         )
+        prepared("evaluation")
+        # The books left out in turn also give the labeled candidates the prompt tuning scores
+        # variants on (plan 6.4); a sample run does not tune.
+        collector = (
+            Collector(
+                inputs.known,
+                evidence,
+                lambda chosen, held: candidate_inputs(
+                    repository, inputs, l2_run_id, language, evidence, chosen, held
+                ),
+            )
+            if sample is None
+            else None
+        )
+        evaluation = holdout_evaluation(
+            lbd_inputs, collector.observe if collector is not None else None
+        )
+        counters["evaluation"] = evaluation_counters(evaluation)
+        stopped()
+        prepared("candidates")
+        scores = score(graph, inputs.known, inputs.themes, inputs.dossier_vectors)
+        inputs.scores = scores
         counters["lbd"] = {
             "products": len(graph.products),
             "conditions": len(graph.conditions),
@@ -1029,17 +1070,23 @@ def build_level_four(
             ]
             confirmed[pair] = confirmations(kept, pair[1], inputs.names)
         written = repository.run_units(run_id)
-        plans = [
-            Plan(
-                candidate,
-                message := user_message(candidate),
-                tuple(
-                    request_key(message, number, generation_sha, choice)
-                    for number in range(SAMPLES)
-                ),
+        plans = []
+        for candidate in inputs_of:
+            arm = bandit_start.draw(arms_for(candidate), f"{run_id}:{candidate.unit}")
+            message = user_message(candidate, arm.text)
+            # The temperature is not in the message, so the arm is in the key of its answers.
+            keyed = f"{message}\n#arm={arm.label}"
+            plans.append(
+                Plan(
+                    candidate,
+                    message,
+                    tuple(
+                        request_key(keyed, number, generation_sha, choice)
+                        for number in range(SAMPLES)
+                    ),
+                    arm,
+                )
             )
-            for candidate in inputs_of
-        ]
         todo = [plan for plan in plans if plan.candidate.unit not in written]
         units_done = len(plans) - len(todo)
         for name in ("preparing_step", "preparing_done", "preparing_total"):
@@ -1068,6 +1115,8 @@ def build_level_four(
             units_done,
             len(plans),
             generation_sha,
+            strategy,
+            bandit,
             [] if sample is not None else None,
             stop,
         )
@@ -1187,6 +1236,34 @@ def build_level_four(
         duplicates = repository.near_duplicates(run_id, MODEL_KINDS, DEDUP_COSINE)
         counters["duplicates_removed"] = repository.delete_items(duplicates)
         counters["items"] = repository.item_counts(run_id)
+        if collector is not None:
+            counters["phase"] = "tuning"
+            repository.progress(run_id, build.units_done, counters)
+
+            def tuning_step(name: str) -> None:
+                counters["tuning_step"] = name
+                repository.progress(run_id, build.units_done, counters)
+
+            try:
+                counters["tuning"] = tune(
+                    Tuner(
+                        repository,
+                        model,
+                        language,
+                        inputs.linker,
+                        inputs.names,
+                        stop,
+                        tuning_step,
+                    ),
+                    collector.items,
+                )
+            except (KeyboardInterrupt, BuildStopped):
+                raise
+            except Exception as exc:
+                # The run is complete without the adjustment; the log has the reason.
+                logger.warning("knowledge_tuning_failed type=%s", type(exc).__name__, exc_info=True)
+                counters["tuning_error"] = type(exc).__name__
+            counters.pop("tuning_step", None)
         counters.pop("phase", None)
         repository.set_status(run_id, "ready", counters)
         if sample is None:

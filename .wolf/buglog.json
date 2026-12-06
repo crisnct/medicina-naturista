@@ -14791,6 +14791,24 @@
       "last_seen": "2026-12-06T10:40:50.550Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: join should be n",
+      "file": "src/backend/ai/knowledge_l4_tuning.py",
+      "root_cause": "Used \"join\" instead of \"n\"",
+      "fix": "Changed join → n",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-823",
+      "timestamp": "2026-12-06T13:20:09.433Z",
+      "last_seen": "2026-12-06T13:20:09.433Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -15671,7 +15689,8 @@
     "cf2c9689-c7b8-4988-9bab-86feb2c4e79d": true,
     "43db62c5-1c6f-4880-aa44-7a02cbee94bc": true,
     "e4ea6622-7b8f-459f-897e-c1a4425c9fe7": true,
-    "866b67b0-aaf8-49ad-afcd-36d1daa45c89": true
+    "866b67b0-aaf8-49ad-afcd-36d1daa45c89": true,
+    "6c92bf6f-d441-4aa0-84f1-ff8ec51fe014": true
   },
-  "next_id": 823
+  "next_id": 824
 }

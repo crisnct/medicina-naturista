@@ -624,6 +624,7 @@ learning_units_groupings = "{done} / {total} grupări"
 learning_phase_discovering = "validarea grafului L1 și alegerea candidaților"
 learning_phase_generating = "scrierea ipotezelor"
 learning_phase_deriving = "ipotezele reportate, precauțiile și golurile"
+learning_phase_tuning = "ajustarea promptului"
 learning_preparing_graph = "graful L1, co-mențiunile și temele"
 learning_preparing_validation = "validarea muchiilor în citatele lor"
 learning_preparing_evaluation = "evaluarea pe surse ascunse"
@@ -1069,6 +1070,7 @@ level_not_published = "Nivelul L{level} ({level_name}), {lang}, nu a fost public
 removal_confirmation = "Nivelul L1, {lang}: {removed} din cele {processed} de fragmente ({percent}%) din care a fost construit au ieșit din index, deci construirea așteaptă. Dacă reindexarea e completă și intenționată, confirmă retragerea în fereastra de învățare."
 safety_conflicts_new = "Nivelul L4, {lang}: {count} conflicte de siguranță noi între corpus și avertismentele existente. Le găsești în nivelul L4."
 rejection_rate_high = "Nivelul L4, {lang}: validarea a respins {rejected} din {total} de candidați ({percent}%), mai mult decât de obicei. Verifică modelul și promptul înainte să te bazezi pe această rulare."
+prompt_variant_applied = "Nivelul L4, {lang}: partea de strategie a promptului a fost înlocuită automat (varianta {old_id} cu {new_id}). AUC pe setul dev {dev_old}% → {dev_new}%, pe setul test {test_old}% → {test_new}%. Varianta veche rămâne salvată în knowledge_l4_prompts, iar raportul rulării arată diferența; următoarea rulare L4 o folosește pe cea nouă."
 
 [email]
 body = """

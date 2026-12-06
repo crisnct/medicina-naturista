@@ -5070,3 +5070,15 @@ description: chronological action log per session, consolidated weekly
 | 13:01 | Edited src/scripts/llm_host_agent.py | modified _write_stop_file() | ~77 |
 <!-- session:NjFhMTFkMTItYzUzNS00YjVjLTk4YzctMmVmMjRiOGMzZjlj -->
 | 2026-12-06T11:46:13.296Z | E12 admin notices: migration 057, core/persistence admin_notices, GET/POST /api/admin/notices, build_knowledge notify_finished/interrupted, pause reason in stop file, chat app_notice message, texts RO/EN, README+plan | src/backend/migrations/057_admin_notices.sql,src/backend/core/admin_notices.py,src/backend/persistence/admin_notices.py,src/scripts/build_knowledge.py,src/scripts/llm_host_agent.py,src/backend/web/main.py,src/frontend/hooks/useAdminNotices.ts | 684 py tests + 58 vitest pass, ruff/tsc clean; 057 not applied |
+| 13:57 | Created src/backend/ai/knowledge_l4_tuning.py | — | ~2961 |
+| 13:58 | Created src/scripts/knowledge_l4_tuning.py | — | ~4827 |
+<!-- session:NjFhMTFkMTItYzUzNS00YjVjLTk4YzctMmVmMjRiOGMzZjlj -->
+| 2026-12-06T12:05:16.219Z | E12b: L4 prompt split immutable(hash fixed)/strategy, migration 058 knowledge_l4_prompts, bandit arms, tuning phase with dev/test sets from holdout evaluation, auto-apply + prompt_variant_applied notice, README/plan | src/backend/ai/knowledge_l4.py,src/backend/ai/knowledge_l4_tuning.py,src/scripts/knowledge_l4_tuning.py,src/scripts/knowledge_level_four.py,src/backend/migrations/058_knowledge_l4_prompts.sql | 684 py tests pass, ruff/tsc clean, collector checked on real data (30+30 per split); 058 not applied, no L4 run with tuning yet |
+| 14:23 | Session end: 1 writes across 1 files (dependabot.yml) | 0 reads | ~431 tok |
+| 14:23 | Session end: 6 writes across 4 files (057_admin_notices.sql, admin_notices.py, llm_host_agent.py, knowledge_l4_tuning.py) | 4 reads | ~10045 tok |
+| 14:23 | Session end: 25 writes across 7 files (text_contract.py, texts.ro.toml, texts.en.toml, GeneratePanel.tsx, styles.css) | 4 reads | ~7064 tok |
+| 14:23 | Session end: 63 writes across 21 files (texts.ro.toml, texts.en.toml, text_contract.py, texts.generated.ts, PrivacyNotice.tsx) | 2 reads | ~13427 tok |
+| 14:23 | Session end: 3 writes across 3 files (Hero.tsx, App.tsx, Composer.tsx) | 8 reads | ~6311 tok |
+| 15:20 | Edited src/backend/ai/knowledge_l4_tuning.py | 2→1 lines | ~6 |
+<!-- session:NjFhMTFkMTItYzUzNS00YjVjLTk4YzctMmVmMjRiOGMzZjlj -->
+| 2026-12-06T13:43:54.561Z | E12b closed as code ready, full cycle unseen: fixed serving scope, bullet-shape refusal, identical proposals, ETA in tuning phase; baseline dev .44/test .64 | src/scripts/knowledge_l4_tuning.py,src/backend/ai/knowledge_l4_tuning.py,src/backend/core/learning.py | proposals pass validation on real data; scoring/apply pending first L4 run |
