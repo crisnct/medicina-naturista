@@ -34,7 +34,7 @@ function renderPanel(fragments?: FragmentItem[], onGenerate = vi.fn(), lastRepor
 
 const button = () => screen.getByRole("button", { name: /Generează raportul/ });
 const chooseMinScore = (value: number) =>
-  fireEvent.change(screen.getByLabelText("Scor minim"), { target: { value: String(value) } });
+  fireEvent.change(screen.getByLabelText("Prag minim de relevanță"), { target: { value: String(value) } });
 
 describe("the minimum score next to Generează rețeta", () => {
   it("sends every fragment by default", () => {

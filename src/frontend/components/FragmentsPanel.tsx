@@ -106,7 +106,12 @@ export function FragmentsPanel({ message }: { message: FragmentsMessage }) {
     const conditions = new Set(others("condition").map((fragment) => fragment.conditionMatch ?? "none"));
     const documents = new Set(others("document").map((fragment) => fragment.document));
     return {
-      scores: MIN_SCORE_OPTIONS.filter(({ value }) => value === 0 || value === minScore || value <= bestScore),
+      // A threshold set with the report slider (e.g. 53) is not a preset: it still shows as the selected value.
+      scores: [
+        ...MIN_SCORE_OPTIONS,
+        ...(MIN_SCORE_OPTIONS.some(({ value }) => value === minScore) ? [] : [{ value: minScore, label: `≥ ${minScore}%` }]),
+      ].sort((a, b) => a.value - b.value)
+        .filter(({ value }) => value === 0 || value === minScore || value <= bestScore),
       semantic: reachable(
         SEMANTIC_OPTIONS.filter((value) => value >= (message.minSemanticSimilarity ?? 0) - 1e-9),
         minSemantic,

@@ -14,6 +14,7 @@ export function GenerationBatchEstimate({
   limits,
   eligibleCount,
   valid = true,
+  onCount,
 }: {
   searchId: string;
   minScore: number;
@@ -26,6 +27,8 @@ export function GenerationBatchEstimate({
   eligibleCount?: number;
   // False while a typed limit is not a usable number.
   valid?: boolean;
+  // The server's batch count for these inputs; undefined while it is not known.
+  onCount?: (batches: number | undefined) => void;
 }) {
   const key = JSON.stringify([searchId, minScore, model, effort, limits]);
   const [result, setResult] = useState<{ key: string; data: ReportBatchEstimate | null; error?: string }>();
@@ -58,6 +61,8 @@ export function GenerationBatchEstimate({
   else if (result.data === null) value = tr("interface.estimate_temporarily_unavailable");
   else value = String(result.data.batches);
   const data = ask && result?.key === key ? result.data : null;
+  const batches = data?.batches;
+  useEffect(() => { onCount?.(batches); }, [batches, onCount]);
   const warning = data !== null && data.oversizedBatches > 0
     ? tr("interface.generate_batches_oversized", { count: data.oversizedBatches }) : undefined;
 

@@ -174,7 +174,9 @@ export const TEXT_PARAMETERS = {
   "interface.effort_high": [],
   "interface.effort_unsupported_hint": [],
   "interface.generate_batch_chars_label": [],
-  "interface.generate_batch_workers_label": [],
+  "interface.generate_batch_workers_label": [
+    "maximum"
+  ],
   "interface.generate_batch_workers_invalid": [
     "maximum"
   ],
@@ -221,7 +223,11 @@ export const TEXT_PARAMETERS = {
     "effort"
   ],
   "interface.generate_count_pending": [],
-  "interface.generate_options_title": [],
+  "interface.generate_relevance_label": [],
+  "interface.generate_relevance_all": [],
+  "interface.generate_relevance_min": [],
+  "interface.generate_relevance_max": [],
+  "interface.generate_technical_params": [],
   "interface.generate_wait_notice": [],
   "interface.generate_title": [],
   "interface.generate_preparing": [],

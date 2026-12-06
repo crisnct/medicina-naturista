@@ -14323,6 +14323,258 @@
       "last_seen": "2026-12-02T08:50:07.980Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of GeneratePanel.tsx",
+      "file": "src/frontend/components/GeneratePanel.tsx",
+      "root_cause": "28 lines replaced/restructured",
+      "fix": "Rewrote 97→130 lines (28 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-797",
+      "timestamp": "2026-12-06T09:34:07.162Z",
+      "last_seen": "2026-12-06T09:34:07.162Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of GeneratePanel.tsx",
+      "file": "src/frontend/components/GeneratePanel.tsx",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 6→7 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-798",
+      "timestamp": "2026-12-06T09:34:18.202Z",
+      "last_seen": "2026-12-06T09:34:18.202Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of styles.css",
+      "file": "src/frontend/styles.css",
+      "root_cause": "12 lines replaced/restructured",
+      "fix": "Rewrote 12→79 lines (12 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-799",
+      "timestamp": "2026-12-06T09:34:41.660Z",
+      "last_seen": "2026-12-06T09:34:41.660Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "CSS fix: gap, line-height",
+      "file": "src/frontend/styles.css",
+      "root_cause": "gap: 0 → 8px; line-height: 1.35 → 1.5",
+      "fix": "Changed gap: 0 → 8px; line-height: 1.35 → 1.5",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-800",
+      "timestamp": "2026-12-06T09:34:44.461Z",
+      "last_seen": "2026-12-06T09:34:44.461Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of styles.css",
+      "file": "src/frontend/styles.css",
+      "root_cause": "4 lines replaced/restructured",
+      "fix": "Rewrote 18→23 lines (4 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-801",
+      "timestamp": "2026-12-06T09:34:47.296Z",
+      "last_seen": "2026-12-06T09:34:47.296Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/frontend/components/GeneratePanel.test.tsx",
+      "root_cause": "Had \"Scor minim\"",
+      "fix": "Changed to \"Prag minim de relevanță\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-802",
+      "timestamp": "2026-12-06T09:34:54.234Z",
+      "last_seen": "2026-12-06T09:34:54.234Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Type error",
+      "file": "src/frontend/components/FragmentsPanel.tsx",
+      "root_cause": "Missing or incorrect type annotation",
+      "fix": "Added type assertion/annotation",
+      "tags": [
+        "auto-detected",
+        "type-fix",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-803",
+      "timestamp": "2026-12-06T09:57:19.398Z",
+      "last_seen": "2026-12-06T09:57:19.398Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: 16px should be 14px",
+      "file": "src/frontend/styles.css",
+      "root_cause": "Used \"16px\" instead of \"14px\"",
+      "fix": "Changed 16px → 14px",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-804",
+      "timestamp": "2026-12-06T10:07:50.457Z",
+      "last_seen": "2026-12-06T10:07:50.457Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: 15px should be 13px",
+      "file": "src/frontend/styles.css",
+      "root_cause": "Used \"15px\" instead of \"13px\"",
+      "fix": "Changed 15px → 13px",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-805",
+      "timestamp": "2026-12-06T10:08:54.156Z",
+      "last_seen": "2026-12-06T10:08:54.156Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: 24px should be 20px",
+      "file": "src/frontend/styles.css",
+      "root_cause": "Used \"24px\" instead of \"20px\"",
+      "fix": "Changed 24px → 20px",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-806",
+      "timestamp": "2026-12-06T10:11:36.707Z",
+      "last_seen": "2026-12-06T10:11:36.707Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "CSS fix: border, background",
+      "file": "src/frontend/styles.css",
+      "root_cause": "border: 1px solid #dde3e0 → 1px solid var(--nature-border); background: var(--nature-surface) → var(--nature-soft)",
+      "fix": "Changed border: 1px solid #dde3e0 → 1px solid var(--nature-border); background: var(--nature-surface) → var(--nature-soft)",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-807",
+      "timestamp": "2026-12-06T10:13:28.826Z",
+      "last_seen": "2026-12-06T10:13:28.826Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "CSS fix: border, background",
+      "file": "src/frontend/styles.css",
+      "root_cause": "border: 1px solid var(--nature-border) → 1px solid #e4e0d8; background: var(--nature-soft) → #fffdf9",
+      "fix": "Changed border: 1px solid var(--nature-border) → 1px solid #e4e0d8; background: var(--nature-soft) → #fffdf9",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-808",
+      "timestamp": "2026-12-06T10:16:17.714Z",
+      "last_seen": "2026-12-06T10:16:17.714Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "CSS fix: border, background",
+      "file": "src/frontend/styles.css",
+      "root_cause": "border: 1px solid #e4e0d8 → 1px solid #eadfcf; background: #fffdf9 → #fffaf2",
+      "fix": "Changed border: 1px solid #e4e0d8 → 1px solid #eadfcf; background: #fffdf9 → #fffaf2",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-809",
+      "timestamp": "2026-12-06T10:17:13.282Z",
+      "last_seen": "2026-12-06T10:17:13.282Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: 20px should be 22px",
+      "file": "src/frontend/styles.css",
+      "root_cause": "Used \"20px\" instead of \"22px\"",
+      "fix": "Changed 20px → 22px",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-810",
+      "timestamp": "2026-12-06T10:18:09.792Z",
+      "last_seen": "2026-12-06T10:18:09.792Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -15172,7 +15424,21 @@
     "85d1097c-efc3-4896-9099-62c0d7fadee0": true,
     "10e12290-15fe-4305-b517-6f6ea11aac1e": true,
     "431b4987-3639-4578-8948-511875a3ebba": true,
-    "6c3b6a1b-dc75-4d31-8f58-bd870ce2b46a": true
+    "6c3b6a1b-dc75-4d31-8f58-bd870ce2b46a": true,
+    "ae31c390-72a4-442e-aad9-92d74e7201f4": true,
+    "efc7211a-07a6-4565-935a-95f605c5a62d": true,
+    "55fd48f5-432c-462b-98bc-90c344f32b63": true,
+    "ef2bde87-0f83-47ce-ba54-81c4697da0e6": true,
+    "a63fef05-00ce-4c03-8f80-2893d9be4578": true,
+    "42bb7150-745d-4bd1-895a-8d76199e1e7e": true,
+    "99377a23-3c6a-4b52-954a-13666541f643": true,
+    "f2880df6-20ec-4029-b7aa-77ba11565079": true,
+    "aacbaafe-9018-417a-88b4-0bbef23e7772": true,
+    "42cf5d97-1871-4e3f-bed2-3d33d1fed9b2": true,
+    "837e4984-4dc6-4b6b-97c8-ae34a1eb387b": true,
+    "ad615f81-97f3-44fd-9984-7a4bdc6d07c6": true,
+    "060d1bfa-9da1-4dc3-98e9-8a02128b31aa": true,
+    "eed9aa29-dafb-4970-a40f-be973f2fa015": true
   },
-  "next_id": 797
+  "next_id": 811
 }

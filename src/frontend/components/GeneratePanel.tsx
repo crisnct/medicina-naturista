@@ -1,9 +1,9 @@
 import { getLanguage, locale, tr } from "../lib/texts";
-import { useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { REPORT_EFFORTS, type FragmentItem, type GenerateMessage, type GenerationLimitDefaults, type GenerationLimits, type ReportEffort, type ReportModel, type ReportModelDetails } from "../api/types";
 import { useMinScore } from "../hooks/useMinScore";
 import { useOutputRecommendation } from "../hooks/useOutputRecommendation";
-import { MIN_SCORE_OPTIONS, reachesMinScore } from "../lib/scoreFilter";
+import { reachesMinScore } from "../lib/scoreFilter";
 import { checkLimits } from "../lib/generationLimits";
 import { TypingIndicator } from "./TypingIndicator";
 import { GenerationStreamPreview } from "./GenerationStreamPreview";
@@ -44,6 +44,9 @@ const TOKEN_LABELS = {
 type TokenField = keyof typeof TOKEN_LABELS;
 const TOKEN_FIELDS = Object.keys(TOKEN_LABELS) as TokenField[];
 
+// The parallel batches the label offers as its maximum, whatever higher limit the server allows.
+const SHOWN_WORKERS_LIMIT = 24;
+
 // A model this build does not know shows its raw catalog key.
 function lastReportLabel(model: string): string {
   return model in MODEL_LABELS ? tr(MODEL_LABELS[model as ReportModel]) : model;
@@ -83,12 +86,15 @@ export function GeneratePanel({
   const [minScore, setMinScore] = useMinScore(message.searchId);
   // The score also filters the fragments above, changing their height; the conversation
   // card has no scroll anchoring, so keep this selector where the user clicked it.
-  const minScoreSelect = useRef<HTMLSelectElement>(null);
-  const minScoreSelectTop = useRef<number | null>(null);
+  const minScoreInput = useRef<HTMLInputElement>(null);
+  const minScoreInputTop = useRef<number | null>(null);
+  const minScoreId = useId();
+  const modelId = useId();
+  const effortId = useId();
   useLayoutEffect(() => {
-    if (minScoreSelectTop.current === null || !minScoreSelect.current) return;
-    const shift = minScoreSelect.current.getBoundingClientRect().top - minScoreSelectTop.current;
-    minScoreSelectTop.current = null;
+    if (minScoreInputTop.current === null || !minScoreInput.current) return;
+    const shift = minScoreInput.current.getBoundingClientRect().top - minScoreInputTop.current;
+    minScoreInputTop.current = null;
     if (shift) window.scrollBy({ top: shift, behavior: "instant" });
   }, [minScore]);
   // A chosen effort belongs to the model it was chosen for; another model starts at its configured one.
@@ -126,6 +132,9 @@ export function GeneratePanel({
   const workersText = typedWorkers?.model === selectedModel
     ? typedWorkers.value : String(generationLimitDefaults?.batchWorkers.defaults?.[selectedModel] ?? 0);
   const maxWorkers = generationLimitDefaults?.batchWorkers.max ?? 0;
+  // More parallel batches than there are batches is pointless; the count is known once the estimate answers.
+  const [batchCount, setBatchCount] = useState<number>();
+  const workersCap = Math.min(SHOWN_WORKERS_LIMIT, batchCount ?? Infinity, maxWorkers);
   const workers = /^\d{1,4}$/.test(workersText.trim()) && Number(workersText) <= maxWorkers ? Number(workersText) : null;
   // One request may use only part of the context while batches run in parallel (0 and 1 = in succession).
   const requestContext = workers !== null && workers <= 1 ? contextTokens : reportModelDetails?.parallelContextTokens[selectedModel] ?? contextTokens;
@@ -180,101 +189,137 @@ export function GeneratePanel({
         />
       )}
       <div className="generate-recipe-copy">
-        <div className="chatbot-message-header">
-          <DoctorAvatar />
+        <div className="generate-recipe-header">
+          <span className="generate-recipe-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" />
+              <path d="M14 3v5h5M9 13h6M9 17h4" />
+            </svg>
+          </span>
           <h3>{tr("interface.generate_title")}</h3>
         </div>
         <p>{tr("interface.generate_description")}</p>
       </div>
       <div className="generate-recipe-actions">
         <div className="generation-options">
-          <h4>{tr("interface.generate_options_title")}</h4>
+          <div className="relevance-field">
+            <div className="generation-field-head">
+              <label htmlFor={minScoreId}>{tr("interface.generate_relevance_label")}</label>
+              <output className="relevance-badge" htmlFor={minScoreId}>
+                {minScore > 0 ? `≥ ${minScore}%` : tr("interface.generate_relevance_all")}
+              </output>
+            </div>
+            <input
+              id={minScoreId}
+              ref={minScoreInput}
+              className="relevance-slider"
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={minScore}
+              style={{ "--relevance-fill": `${minScore}%` } as CSSProperties}
+              disabled={message.busy || actionsDisabled}
+              onChange={(event) => {
+                minScoreInputTop.current = event.currentTarget.getBoundingClientRect().top;
+                setMinScore(Number(event.target.value));
+              }}
+            />
+            <div className="relevance-scale" aria-hidden="true">
+              <span>{tr("interface.generate_relevance_min")}</span>
+              <span>{tr("interface.generate_relevance_max")}</span>
+            </div>
+          </div>
           <div className="generation-model-options">
-            <label className="fragments-panel-filter">
-              {tr("common.minimum_score")}<select
-                ref={minScoreSelect}
-                value={minScore}
-                disabled={message.busy || actionsDisabled}
-                onChange={(event) => {
-                  minScoreSelectTop.current = event.currentTarget.getBoundingClientRect().top;
-                  setMinScore(Number(event.target.value));
-                }}
-              >
-                {MIN_SCORE_OPTIONS.map(({ value, label }) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="fragments-panel-filter">
-              {tr("interface.generate_model_label")}<select
+            <div className="generation-field">
+              <div className="generation-field-head">
+                <label htmlFor={modelId}>{tr("interface.generate_model_label")}</label>
+                {contextTokens !== undefined && (
+                  <small className="generation-model-context">{tr("interface.generate_model_context", { tokens: contextTokens.toLocaleString(locale()) })}</small>
+                )}
+              </div>
+              <select
+                id={modelId}
                 value={selectedModel}
                 disabled={message.busy || actionsDisabled || noModels}
                 onChange={(event) => setModel(event.target.value as ReportModel)}
               >
                 {reportModels.map((option) => <option key={option} value={option}>{tr(MODEL_LABELS[option])}</option>)}
               </select>
-              {contextTokens !== undefined && (
-                <small className="generation-model-context">{tr("interface.generate_model_context", { tokens: contextTokens.toLocaleString(locale()) })}</small>
-              )}
               {!effortSupported && !noModels && (
                 <small className="generation-effort-hint">{tr("interface.effort_unsupported_hint")}</small>
               )}
-            </label>
-            <label className="fragments-panel-filter">
-              {tr("interface.generate_effort_label")}<select
+            </div>
+            <div className="generation-field">
+              <div className="generation-field-head">
+                <label htmlFor={effortId}>{tr("interface.generate_effort_label")}</label>
+              </div>
+              <select
+                id={effortId}
                 value={effort}
                 disabled={message.busy || actionsDisabled || noModels || !effortSupported}
                 onChange={(event) => setTypedEffort({ model: selectedModel, value: event.target.value as ReportEffort })}
               >
                 {REPORT_EFFORTS.map((option) => <option key={option} value={option}>{tr(EFFORT_LABELS[option])}</option>)}
               </select>
-            </label>
-            {showLimits && (
-              <label className="fragments-panel-filter">
-                {tr("interface.generate_batch_workers_label")}<input
-                  type="text"
-                  inputMode="numeric"
-                  value={workersText}
-                  disabled={message.busy || actionsDisabled}
-                  aria-invalid={workers === null}
-                  onChange={(event) => setTypedWorkers({ model: selectedModel, value: event.target.value })}
-                />
-              </label>
-            )}
-            {showLimits && shownTokenFields.map((field) => (
-              <label key={field} className="fragments-panel-filter">
-                {tr(TOKEN_LABELS[field])}<input
-                  type="text"
-                  inputMode="numeric"
-                  value={tokenValue(field)}
-                  disabled={message.busy || actionsDisabled}
-                  aria-invalid={fieldError(field) !== undefined}
-                  onChange={(event) => setTypedTokens((old) => ({ ...old, [field]: { model: selectedModel, value: event.target.value } }))}
-                />
-              </label>
-            ))}
+            </div>
           </div>
-          {showLimits && workers === null && (
-            <p className="generate-recipe-warning" role="status">{tr("interface.generate_batch_workers_invalid", { maximum: maxWorkers })}</p>
+          {showLimits && (
+            <details className="generation-technical">
+              <summary>{tr("interface.generate_technical_params")}</summary>
+              <div className="generation-technical-box">
+                <div className="generation-technical-fields">
+                  {shownTokenFields.map((field) => (
+                    <Fragment key={field}>
+                    <label className="generation-field">
+                      <span className="generation-field-head">{tr(TOKEN_LABELS[field])}</span>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        value={tokenValue(field)}
+                        disabled={message.busy || actionsDisabled}
+                        aria-invalid={fieldError(field) !== undefined}
+                        onChange={(event) => setTypedTokens((old) => ({ ...old, [field]: { model: selectedModel, value: event.target.value } }))}
+                      />
+                    </label>
+                    {field === "batchMaxChars" && (
+                    <label className="generation-field">
+                    <span className="generation-field-head">{tr("interface.generate_batch_workers_label", { maximum: workersCap })}</span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={workersText}
+                      disabled={message.busy || actionsDisabled}
+                      aria-invalid={workers === null}
+                      onChange={(event) => setTypedWorkers({ model: selectedModel, value: event.target.value })}
+                    />
+                  </label>
+                    )}
+                    </Fragment>
+                  ))}
+                </div>
+                {workers === null && (
+                  <p className="generate-recipe-warning" role="status">{tr("interface.generate_batch_workers_invalid", { maximum: maxWorkers })}</p>
+                )}
+                {shownTokenFields.map((field) => fieldError(field) && (
+                  <p key={field} className="generate-recipe-warning" role="status">{fieldError(field)}</p>
+                ))}
+                {thinkingShown && (
+                  <p className="generation-technical-note" role="status">{tr("interface.generate_thinking_note")}</p>
+                )}
+                {recommendation && recommendedTokens !== undefined && (
+                  <p className={belowRecommended ? "generate-recipe-warning" : "generation-technical-note"} role="status">
+                    {belowRecommended
+                      ? tr("interface.generate_output_below_recommended", { tokens: recommendedTokens.toLocaleString(locale()) })
+                      : tr("interface.generate_output_recommended", { tokens: recommendedTokens.toLocaleString(locale()), count: recommendation.sampleCount })}
+                  </p>
+                )}
+                {limitsCheck?.notes.map((note) => (
+                  <p key={note.text} className={note.warning ? "generate-recipe-warning" : "generation-technical-note"} role="status">{note.text}</p>
+                ))}
+              </div>
+            </details>
           )}
-          {showLimits && shownTokenFields.map((field) => fieldError(field) && (
-            <p key={field} className="generate-recipe-warning" role="status">{fieldError(field)}</p>
-          ))}
-          {showLimits && thinkingShown && (
-            <p className="eligible-count" role="status">{tr("interface.generate_thinking_note")}</p>
-          )}
-          {showLimits && recommendation && recommendedTokens !== undefined && (
-            <p className={belowRecommended ? "generate-recipe-warning" : "eligible-count"} role="status">
-              {belowRecommended
-                ? tr("interface.generate_output_below_recommended", { tokens: recommendedTokens.toLocaleString(locale()) })
-                : tr("interface.generate_output_recommended", { tokens: recommendedTokens.toLocaleString(locale()), count: recommendation.sampleCount })}
-            </p>
-          )}
-          {showLimits && limitsCheck?.notes.map((note) => (
-            <p key={note.text} className={note.warning ? "generate-recipe-warning" : "eligible-count"} role="status">{note.text}</p>
-          ))}
           {modelRestricted && (
             <p className="generate-recipe-warning" role="status">
               {tr("common.owner_only_generation")}</p>
@@ -284,10 +329,11 @@ export function GeneratePanel({
           <div className="generate-report-status">
             {noneReach && <p className="generate-recipe-warning">{tr("interface.generate_no_eligible_fragments")}</p>}
             {noModels && <p className="generate-recipe-warning">{tr("interface.generate_no_models")}</p>}
-            <p className="eligible-count">
+            <p className="eligible-count generate-status-main">
+              <span className={`generate-status-dot${noneReach ? " is-empty" : ""}`} aria-hidden="true" />
               {tr("interface.generate_eligible_fragments_prefix")}{eligibleCount === undefined ? tr("interface.generate_count_pending") : <strong>{eligibleCount}</strong>}
             </p>
-            <p className="eligible-count">
+            <p className="eligible-count generate-status-detail">
               {tr("interface.generate_characters_prefix")}{eligibleCharacters === undefined ? tr("interface.generate_count_pending") : <strong>{eligibleCharacters.toLocaleString(locale())}</strong>}
             </p>
             <GenerationDurationEstimate
@@ -303,6 +349,7 @@ export function GeneratePanel({
               effort={effortSupported ? effort : undefined}
               limits={showLimits && limitsCheck?.limits && workers !== null ? { ...limitsCheck.limits, batchWorkers: workers } : undefined}
               eligibleCount={eligibleCount}
+              onCount={setBatchCount}
               valid={!showLimits || tokensValid}
             />
           </div>
