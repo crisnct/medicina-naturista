@@ -73,7 +73,7 @@ export function MessageBubble({
           <div className="message">
             {message.role === "assistant" ? (
               <div className="chatbot-message-content">
-                <DoctorAvatar />
+                {message.groupId !== "greeting" && <DoctorAvatar />}
                 <div className="chatbot-message-text">{renderRecommendationText(message.content)}</div>
               </div>
             ) : renderRecommendationText(message.content)}

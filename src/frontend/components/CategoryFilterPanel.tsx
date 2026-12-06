@@ -1,5 +1,5 @@
-import { tr } from "../lib/texts";
-import { useState } from "react";
+import { locale, tr } from "../lib/texts";
+import { useEffect, useRef, useState } from "react";
 import type { CategoryNode, SearchSignals } from "../api/types";
 import { collectRealIds, nodeCheckState, selectedDocumentCount, toggleNode } from "../lib/categoryTree";
 import { countOn } from "../lib/searchSignals";
@@ -56,6 +56,29 @@ export function SearchSignalsGroup({
 }
 
 export function CategoryFilterPanel({ tree, selected, onChange, signals, onSignalsChange }: Props) {
+  const details = useRef<HTMLDetailsElement>(null);
+
+  // The options open as a popover over the composer: a click outside or Escape closes them.
+  useEffect(() => {
+    const close = (event: Event) => {
+      const element = details.current;
+      if (!element?.open) return;
+      if (event instanceof KeyboardEvent) {
+        if (event.key !== "Escape") return;
+        element.open = false;
+        element.querySelector("summary")?.focus();
+      } else if (!element.contains(event.target as Node)) {
+        element.open = false;
+      }
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, []);
+
   if (tree === null) {
     return (
       <section className="category-filter-panel">
@@ -79,9 +102,16 @@ export function CategoryFilterPanel({ tree, selected, onChange, signals, onSigna
 
   return (
     <section className="category-filter-panel">
-      <details className="category-filter-details">
-        <summary className="category-filter-summary">
-          <span aria-hidden="true">{"🗂️"}</span> {tr("interface.categories_options_title")}<span className="selection-status">{checkedCount === 0 ? tr("interface.categories_none") : checkedCount >= totalReal ? tr("interface.categories_all") : tr("interface.categories_selected_count", { count: checkedCount })}</span>
+      <details className="category-filter-details" ref={details}>
+        <summary className="category-filter-summary" title={status}>
+          <svg className="category-filter-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.7" />
+            <path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M18.5 5.5l-1.9 1.9M7.4 16.6l-1.9 1.9" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+          </svg>
+          <span>{tr("interface.categories_options_title")} <span className="selection-status">({documents.toLocaleString(locale())}/{tree.totalDocuments.toLocaleString(locale())})</span></span>
+          <svg className="category-filter-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">
+            <path d="m2.5 4.5 3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </summary>
         <div className="category-filter-body">
           <SearchSignalsGroup signals={signals} onChange={onSignalsChange} />

@@ -50,6 +50,15 @@
         "5182"
       ],
       "port": 5182
+    },
+    {
+      "name": "ui-preview",
+      "runtimeExecutable": "src/frontend/node_modules/.bin/vite.cmd",
+      "runtimeArgs": [
+        "--config",
+        "aiWork/ui-preview/vite.config.ts"
+      ],
+      "port": 5183
     }
   ]
 }

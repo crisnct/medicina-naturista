@@ -75,7 +75,8 @@ export function App() {
     <div id="app-shell">
       <FirstVisitNotice language={language} languageDisabled={languageDisabled}
         onLanguageChange={(next) => void changeLanguage(next)} />
-      <Hero documentCount={categories.documentCount ?? conversation.documentCounts?.[language] ?? null} controls={<div className="language-selector">
+      <Hero documentCount={categories.documentCount ?? conversation.documentCounts?.[language] ?? null}
+        conditionCount={categories.conditionCount} herbCount={categories.herbCount} controls={<div className="language-selector">
         <span id="application-language-label">{language === "en" ? "Limbă" : "Language"}</span>
         <LanguageSelect value={language} labelId="application-language-label"
           disabled={languageDisabled} onChange={(next) => void changeLanguage(next)} />
@@ -118,16 +119,16 @@ export function App() {
           </button>
         )}
         {!conversation.isError && (
-          <>
-            <Composer disabled={changingLanguage || !startup.ready || categories.isLoading || conversation.isLoading || conversation.isSending || conversation.isGenerating || conversation.needsSessionRecovery || conversation.isReconnecting} processing={conversation.isSending} onSend={handleSend} />
-            <CategoryFilterPanel
-              tree={categories.tree}
-              selected={categories.selected}
-              onChange={categories.setSelected}
-              signals={searchSignals.signals}
-              onSignalsChange={searchSignals.setSignals}
-            />
-          </>
+          <Composer disabled={changingLanguage || !startup.ready || categories.isLoading || conversation.isLoading || conversation.isSending || conversation.isGenerating || conversation.needsSessionRecovery || conversation.isReconnecting} processing={conversation.isSending} onSend={handleSend}
+            options={
+              <CategoryFilterPanel
+                tree={categories.tree}
+                selected={categories.selected}
+                onChange={categories.setSelected}
+                signals={searchSignals.signals}
+                onSignalsChange={searchSignals.setSignals}
+              />
+            } />
         )}
         <footer className="source-notice">
           <details className="source-information">

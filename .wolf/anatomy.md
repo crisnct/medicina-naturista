@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-02T08:50:07.848Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T08:12:02.097Z
 > Files: 711 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -795,7 +795,7 @@
 ## src/frontend/
 
 - `App.test.tsx` — capacityMessage (~1534 tok)
-- `App.tsx` — App (~2385 tok)
+- `App.tsx` — App (~2482 tok)
 - `index.html` — __APP_TITLE__ (~135 tok)
 - `main.tsx` — queryClient (~220 tok)
 - `setupTests.ts` — Declares __APP_TEST_TEXTS__ (~206 tok)
@@ -812,7 +812,7 @@
 ## src/frontend/components/
 
 - `ChatHistory.tsx` — ChatHistory (~966 tok)
-- `Composer.tsx` — MAX_CHAT_CHARS — renders form (~1017 tok)
+- `Composer.tsx` — MAX_CHAT_CHARS — renders form (~1034 tok)
 - `FirstVisitNotice.tsx` — ACKNOWLEDGED_KEY — renders modal (~1004 tok)
 - `FragmentsPanel.test.tsx` (~310 tok)
 - `FragmentsPanel.tsx` — CONDITION_OPTIONS (~4271 tok)
@@ -827,7 +827,7 @@
 - `HerbEvidencePanel.tsx` — Python offsets count Unicode code points; ordinary JS slice counts UTF-16 units. (~1730 tok)
 - `HerbImageViewer.tsx` — Native modal dialogs keep keyboard focus inside and make the page beneath inert. (~432 tok)
 - `HerbWarningsPanel.tsx` — groups (~1081 tok)
-- `Hero.tsx` — Hero (~868 tok)
+- `Hero.tsx` — statsText (~783 tok)
 - `HeroEmblem.tsx` — Emblems for the hero kicker. Hero.tsx renders one of them; to switch back, change the import (~943 tok)
 - `KnowledgeLevelPanel.tsx` — KIND_LABELS (~4684 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)

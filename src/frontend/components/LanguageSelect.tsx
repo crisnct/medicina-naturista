@@ -102,7 +102,7 @@ export function LanguageSelect({ id = "application-language", value, labelId, di
         onKeyDown={onKeyDown}
       >
         <Flag language={current.value} />
-        <span>{current.name}</span>
+        <span>{current.value.toUpperCase()}</span>
         <svg className="language-chevron" viewBox="0 0 12 12" aria-hidden="true">
           <path d="m2.5 4.5 3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>

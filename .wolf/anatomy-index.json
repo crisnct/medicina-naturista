@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-02T08:50:07.848Z",
+    "lastScanned": "2026-12-06T08:12:02.097Z",
     "fileCount": 711,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "2e3fe562fdc6146d91bed2c505ba450ebc47e8e253a8af33fe547bbc3cd1465b",
-    "storeUpdatedAt": "2026-12-02T08:50:07.901Z",
-    "rootHash": "8d88a47b48565ab5"
+    "renderedHash": "c88cefa130c06a8aec8216934087b35d3a403685b6efdc6a84d4d52e2e5c8774",
+    "storeUpdatedAt": "2026-12-06T08:12:02.110Z",
+    "rootHash": "7893d0526953e174"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -982,19 +982,19 @@
     },
     "src/frontend/components/Composer.tsx": {
       "description": "MAX_CHAT_CHARS — renders form",
-      "tokens": 1017,
-      "hash": "1d7341cac422b620",
-      "size": 3559,
-      "mtimeMs": 1792987147188.671,
-      "updatedAt": "2026-10-26T03:59:08.787Z",
+      "tokens": 1034,
+      "hash": "6732ec548a2fc1dd",
+      "size": 3620,
+      "mtimeMs": 1796544721831.7954,
+      "updatedAt": "2026-12-06T08:12:02.096Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Composer",
           "kind": "fn",
           "startLine": 6,
-          "endLine": 83,
-          "tokens": 955
+          "endLine": 87,
+          "tokens": 991
         }
       ]
     },
@@ -7859,19 +7859,19 @@
     },
     "src/frontend/App.tsx": {
       "description": "App",
-      "tokens": 2385,
-      "hash": "1210efad6e6bc354",
-      "size": 8362,
-      "mtimeMs": 1795587510934.1033,
-      "updatedAt": "2026-11-25T06:18:31.656Z",
+      "tokens": 2482,
+      "hash": "11d635d1e9fc4375",
+      "size": 8699,
+      "mtimeMs": 1796544703013.0793,
+      "updatedAt": "2026-12-06T08:11:43.276Z",
       "source": "hook",
       "symbols": [
         {
           "name": "App",
           "kind": "fn",
-          "startLine": 17,
-          "endLine": 161,
-          "tokens": 2093
+          "startLine": 18,
+          "endLine": 164,
+          "tokens": 2170
         }
       ]
     },
@@ -7971,20 +7971,34 @@
       ]
     },
     "src/frontend/components/Hero.tsx": {
-      "description": "Hero",
-      "tokens": 868,
-      "hash": "6744077c586c8f7a",
-      "size": 3035,
-      "mtimeMs": 1794125522628.7285,
-      "updatedAt": "2026-11-08T08:12:02.876Z",
+      "description": "statsText",
+      "tokens": 783,
+      "hash": "32f7cc1a637e0e4a",
+      "size": 2741,
+      "mtimeMs": 1796544701953.6064,
+      "updatedAt": "2026-12-06T08:11:42.240Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "HeroProps",
+          "kind": "section",
+          "startLine": 6,
+          "endLine": 14,
+          "tokens": 101
+        },
+        {
+          "name": "statsText",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 27,
+          "tokens": 151
+        },
+        {
           "name": "Hero",
           "kind": "fn",
-          "startLine": 6,
-          "endLine": 55,
-          "tokens": 802
+          "startLine": 28,
+          "endLine": 62,
+          "tokens": 478
         }
       ]
     },

@@ -424,13 +424,18 @@ export const TEXT_PARAMETERS = {
   "interface.knowledge_quote_legend": [],
   "interface.hero_title_emphasis": [],
   "interface.hero_assistant_label": [],
-  "interface.hero_library_label": [],
   "interface.hero_document_count": [
     "count"
   ],
   "interface.hero_doctor_name": [],
   "interface.hero_description": [],
   "interface.hero_medical_notice": [],
+  "interface.hero_verify_notice": [],
+  "interface.hero_stats": [
+    "conditions",
+    "documents",
+    "herbs"
+  ],
   "interface.hero_portrait_alt": [],
   "interface.hero_title_prefix": [],
   "interface.page_description": [],

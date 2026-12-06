@@ -13,6 +13,13 @@
     --nature-danger-hover: #a02a22;
     --nature-warning: #a64b00;
     --nature-success: #2e7d32;
+    --font-ui: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --font-display: Georgia, "Times New Roman", serif;
+    --hero-green: #e4efe2;
+    --hero-border: #cadcc8;
+    --ink-green: #1d4a31;
+    --chip-bg: #eef5ec;
+    --chip-border: #cfe0cc;
 }
 
 * {
@@ -22,11 +29,11 @@
 body {
     min-height: 100vh;
     margin: 0;
-    font-family: Arial, sans-serif;
+    font-family: var(--font-ui);
     font-size: 17px;
     line-height: 1.5;
     color: var(--nature-text);
-    background: #f7f6f0;
+    background: #f7f7f4;
 }
 
 #root {
@@ -43,158 +50,112 @@ body {
 }
 
 #hero-panel {
-    overflow: hidden;
-    border: 1px solid #5f8f5a;
+    padding: 18px 22px 20px;
+    border: 1px solid var(--hero-border);
     border-radius: 22px;
-    background: rgb(117 255 2 / 0.08);
-    box-shadow: 0 8px 32px rgb(39 46 31 / 0.43);
-    font-family: "Segoe UI",Arial,sans-serif;
-    color: #173a28;
+    background: var(--hero-green);
+    /* Shadow along the bottom edge, from left to right; the negative spread keeps it off the sides. */
+    box-shadow: 0 14px 16px -8px rgb(40 70 45 / 0.38);
+    font-family: var(--font-ui);
+    color: var(--ink-green);
 }
 
 .hero-header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px 16px;
-    padding: 14px 24px 0;
+    gap: 10px 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--hero-border);
 }
 
-.hero-kicker {
+.hero-brand {
     display: flex;
     align-items: center;
-    gap: 9px;
-    color: #2f5a40;
-    font-size: 11px;
-    font-weight: 650;
-    letter-spacing: 1.6px;
-    text-transform: uppercase;
+    gap: 6px;
+    color: #2f6a4a;
 }
 
-.hero-kicker svg {
+.hero-emblem {
     flex-shrink: 0;
-    width: 32px;
-    height: 32px;
+    width: 24px;
+    height: 24px;
 }
 
-.hero-main {
-    display: grid;
-    grid-template-columns: minmax(0,1fr) 140px;
-    gap: 20px;
-    align-items: last baseline;
-    padding: 16px 24px 16px;
-}
-
-.hero-title-block h1 {
-    font-family: Georgia,"Times New Roman",serif;
-    font-weight: 500;
-    font-size: 36px;
+.hero-brand h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 700;
     line-height: 1.1;
-    letter-spacing: -0.8px;
-    margin: auto 0;
-    padding-bottom: 16px;
-    color: #173a28;
+    letter-spacing: -0.3px;
+    color: var(--ink-green);
 }
 
-.hero-title-block h1 span {
-    display: block;
-}
-
-.hero-title-block p {
-    font-family: "Segoe UI",Arial,sans-serif;
-    color: #3f5247;
-    font-size: 12.5px;
-    font-style: italic;
-    line-height: 1.55;
+/* Brand, counts and language share one line of the 640 px column; phones wrap the counts below. */
+.hero-stats {
     margin: 0;
-    max-width: 420px;
+    padding: 4px 10px;
+    white-space: nowrap;
+    border: 1px solid var(--hero-border);
+    border-radius: 999px;
+    background: #fff;
+    color: #2f4a38;
+    font-size: 11.5px;
+    line-height: 1.3;
 }
 
-.hero-person {
-    position: relative;
+.hero-assistant {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    align-self: last baseline;
-    margin: 0;
-}
-
-.hero-portrait {
-    position: relative;
-    width: 112px;
-    height: 100px;
-}
-
-.hero-portrait::before {
-    content:  "";
-    position: absolute;
-    inset: 8px 3px 0;
-    border-radius: 62px 62px 30px 30px;
-    background: #b5d3a8;
+    gap: 16px;
+    padding-top: 14px;
 }
 
 .hero-doctor {
-    position: absolute;
-    left: 3px;
-    bottom: 0;
-    width: 106px;
-    height: 106px;
-    object-fit: contain;
-    mask-image: linear-gradient(#000 82%,transparent);
+    flex: 0 0 auto;
+    width: 88px;
+    height: 88px;
+    border: 3px solid #5b8f62;
+    border-radius: 50%;
+    background: #f1ede1;
+    object-fit: cover;
+    object-position: center 18%;
+    box-shadow: 0 0 0 4px #fff;
 }
 
-.herbs-strip {
-    position: absolute;
-    bottom: -4px;
-    left: -6px;
-    width: 124px;
-    height: 26px;
-    overflow: hidden;
-    pointer-events: none;
-    opacity: 0.85;
+.hero-assistant-text { min-width: 0; }
+
+.hero-assistant-title {
+    margin: 0 0 6px;
+    color: var(--ink-green);
+    font-size: 18px;
+    line-height: 1.25;
 }
 
-.herbs-strip img {
-    position: absolute;
-    bottom: 0;
-    left: -18px;
-    width: 160px;
-    height: auto;
-    mask-image: linear-gradient(to top,#000 70%,transparent);
+.hero-assistant-title strong {
+    font-family: var(--font-display);
+    font-weight: 700;
 }
 
-.hero-person figcaption {
-    margin: 2px 0 0;
-    text-align: center;
-    line-height: 1.4;
-    font-size: 11px;
-    white-space: nowrap;
-}
+.hero-assistant-role { font-weight: 400; }
 
-.hero-person strong {
-    display: block;
-    color: #234a33;
+.hero-notice {
+    margin: 0;
+    color: #34493b;
     font-size: 14px;
-    font-weight: 650;
+    line-height: 1.45;
 }
 
-.hero-person figcaption span {
-    display: block;
-    color: #4a5d50;
-    font-size: 12px;
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: 0.25px;
-}
+/* The icon leads the first sentence; the second one always starts a new line. */
+.hero-notice-line + .hero-notice-line { display: block; }
 
-.hero-title-block {
-    display: flex;
-    flex-direction: column;
-    align-self: stretch;
-    min-width: 0;
+.hero-info-icon {
+    display: inline-block;
+    margin: 0 8px 0 0;
+    vertical-align: -3px;
+    color: #4b6a54;
 }
-.hero-medical-note { color: #4c5a50; font-size: inherit; }
 
 #conversation-card {
     position: relative;
@@ -204,11 +165,11 @@ body {
     font-size: 14px;
     gap: 16px;
     overflow-anchor: none;
-    padding: 24px;
-    border: 2px solid #a9c2a3;
-    border-radius: 20px;
-    background: #fffef9;
-    box-shadow: none;
+    padding: 20px 22px 18px;
+    border: 1px solid #dde5d9;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 8px 28px rgb(52 84 56 / 0.08);
 }
 
 #chat-header {
@@ -319,7 +280,7 @@ body {
 .category-filter-panel,
 .source-information,
 #message-row {
-    font-family: "Roboto Condensed", Arial, sans-serif;
+    font-family: var(--font-ui);
 }
 
 .message-wrap {
@@ -367,9 +328,20 @@ body {
     max-width: 92%;
 }
 
+.message-wrap.assistant.welcome-message,
 .message-wrap.assistant.welcome-message .message {
-    max-width: 70.84%;
+    width: 100%;
+    max-width: 100%;
 }
+
+.message-wrap.assistant.welcome-message .message {
+    padding: 14px 18px;
+    border: 0;
+    border-radius: 14px;
+    background: #eff4ed;
+}
+
+.welcome-message .message-line { font-size: 14px; line-height: 1.5; }
 
 .message-line {
     margin: 0.15em 0;
@@ -426,7 +398,7 @@ body {
 
 .fragments-panel-inner {
     box-sizing: border-box;
-    font-family: "Roboto Condensed", Arial, sans-serif;
+    font-family: var(--font-ui);
     min-width: 0;
     padding: 0;
     border: 1px solid var(--nature-border);
@@ -639,7 +611,7 @@ body {
     overflow-y: auto;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
-    font-family: "Roboto Condensed", Arial, sans-serif;
+    font-family: var(--font-ui);
     font-size: 13px;
     line-height: 1.4;
 }
@@ -684,7 +656,7 @@ body {
     border: 1px solid var(--nature-border);
     border-radius: 12px;
     background: var(--nature-soft);
-    font-family: "Roboto Condensed", Arial, sans-serif;
+    font-family: var(--font-ui);
 }
 
 .generation-progress-section {
@@ -907,37 +879,46 @@ body {
     transform: translateY(-1px);
 }
 
-#message-helper {
-    padding: 0 2px;
-    color: var(--nature-muted);
-    font-size: 12px;
-    line-height: 1.45;
-}
-
 #message-row {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
+}
+
+.composer-heading {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px 16px;
 }
 
 .composer-input-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: stretch;
-    gap: 8px;
+    position: relative;
+    display: block;
+    border: 2px solid #245b3f;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.composer-input-row:focus-within {
+    border-color: #15803d;
+    box-shadow: 0 0 0 3px rgba(47, 125, 109, 0.18);
 }
 
 #health-message {
+    display: block;
     width: 100%;
     min-width: 0;
-    min-height: 44px;
-    padding: 10px 14px;
-    border: 2px solid var(--nature-primary);
-    border-radius: 12px;
-    background: #fffdf9;
+    height: 96px;
+    padding: 16px 16px 56px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
     color: var(--nature-text);
     font: inherit;
-    font-family: "Roboto Condensed", Arial, sans-serif;
+    font-size: 16px;
     line-height: 1.5;
 }
 
@@ -947,22 +928,24 @@ body {
 
 #health-message:focus {
     outline: none;
-    border-color: #15803d;
-    box-shadow: 0 0 0 3px rgba(47, 125, 109, 0.18);
 }
 
 #send-message {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
     display: inline-flex;
     min-height: 44px;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 10px 16px;
+    padding: 8px 16px;
     border: 0;
     border-radius: 12px;
-    background: var(--nature-primary);
+    background: #245b3f;
     color: #fff;
     font: inherit;
+    font-size: 16px;
     font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
@@ -971,15 +954,15 @@ body {
 .send-question-icon { flex-shrink: 0; }
 
 #send-message:hover:not(:disabled) {
-    background: var(--nature-primary-hover);
+    background: #1b4a33;
     transform: translateY(-1px);
 }
 
 #send-message:disabled {
     cursor: not-allowed;
-    background: #9cb9b0;
+    background: #245b3f;
     box-shadow: none;
-    opacity: 0.75;
+    opacity: 0.6;
 }
 
 #send-message:focus-visible,
@@ -988,23 +971,44 @@ body {
     outline-offset: 3px;
 }
 
+#message-helper {
+    margin: 0;
+    padding: 0 2px;
+    color: var(--nature-muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.question-examples-label {
+    margin: 10px 0 0;
+    color: #5a6a5f;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+
 .category-filter-panel {
+    position: relative;
     margin: 0;
 }
 
-.category-filter-details {
-    border: 1px solid var(--nature-border);
-    border-radius: 14px;
-    background: var(--nature-soft);
+.category-filter-summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 2px;
+    cursor: pointer;
+    color: #2f4a38;
+    font-size: 14px;
+    list-style: none;
 }
 
-.category-filter-summary {
-    padding: 10px 16px;
-    cursor: pointer;
-    color: var(--nature-primary);
-    font-size: 14px;
-    font-weight: 700;
-}
+.category-filter-summary::-webkit-details-marker { display: none; }
+.category-filter-summary:hover { color: var(--nature-primary); }
+.category-filter-icon, .category-filter-chevron { flex-shrink: 0; }
+.category-filter-chevron { transition: transform 160ms ease; }
+.category-filter-details[open] .category-filter-chevron { transform: rotate(180deg); }
 
 .category-filter-unavailable {
     margin: 0;
@@ -1015,7 +1019,18 @@ body {
 }
 
 .category-filter-body {
-    padding: 0 16px 14px;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 30;
+    width: min(560px, calc(100vw - 48px));
+    max-height: min(70vh, 560px);
+    overflow-y: auto;
+    padding: 14px 16px;
+    border: 1px solid var(--nature-border);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgb(36 51 46 / 0.18);
 }
 
 .search-signals {
@@ -1186,16 +1201,6 @@ button.cat-toggle.cat-toggle-open svg {
         padding: 12px 10px 28px;
     }
 
-    #hero-panel {
-        border-radius: 16px;
-    }
-
-
-    #conversation-card {
-        padding: 16px;
-        border-radius: 16px;
-    }
-
     #chat-header {
         align-items: flex-start;
         flex-direction: column;
@@ -1207,10 +1212,6 @@ button.cat-toggle.cat-toggle-open svg {
 
     .message-wrap.bot.unwrapped > * {
         max-width: 96%;
-    }
-
-    .message-wrap.assistant.welcome-message .message {
-        max-width: 73.92%;
     }
 
     .report-ready-panel,
@@ -1382,7 +1383,7 @@ button.cat-toggle.cat-toggle-open svg {
     overflow: hidden;
     color: var(--nature-text);
     background: var(--nature-bg);
-    font-family: "Roboto Condensed", Arial, sans-serif;
+    font-family: var(--font-ui);
 }
 .herb-image-viewer[open] { display: flex; flex-direction: column; }
 .herb-image-viewer::backdrop { background: rgb(0 0 0 / .6); }
@@ -1464,7 +1465,7 @@ summary { cursor: pointer; overflow-wrap: anywhere; }
 button:disabled { cursor: not-allowed; }
 #app-shell button,
 #app-shell .pdf-download {
-    font-family: "Roboto Condensed", Arial, sans-serif;
+    font-family: var(--font-ui);
 }
 .question-examples { display: flex; flex-wrap: wrap; gap: 8px; }
 .example-button, .secondary-button {
@@ -1480,16 +1481,27 @@ button:disabled { cursor: not-allowed; }
 .example-button {
     max-width: 100%;
     overflow-wrap: anywhere;
-    min-height: 24px;
-    padding: 2px 8px;
-    border-radius: 8px;
+    min-height: 28px;
+    padding: 2px 10px;
+    border: 1px solid var(--chip-border);
+    border-radius: 999px;
+    background: var(--chip-bg);
+    color: #24402f;
     font-size: 12px;
 }
-.example-button:hover:not(:disabled), .secondary-button:hover:not(:disabled) { background: var(--nature-soft); }
+.example-button:hover:not(:disabled) { background: #e1eddd; border-color: #b7cfb2; }
+.secondary-button:hover:not(:disabled) { background: var(--nature-soft); }
 .example-button:disabled { color: var(--nature-muted); opacity: 0.65; }
-#message-row > label { font-size: 16px; font-weight: 700; line-height: 1.4; }
-.selection-status { display: inline; margin-left: 8px; color: var(--nature-muted); font-size: 14px; font-weight: 400; }
-.selection-status::before { content: "– "; }
+/* The question label is not shown, but it still names the field for screen readers. */
+.composer-heading > label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.selection-status { color: var(--nature-muted); font-weight: 400; }
 .search-results-panel {
     display: grid;
     grid-template-columns: 32px minmax(0, 1fr);
@@ -1602,33 +1614,34 @@ p.source-important {
     .herb-positive-content.has-image > .herb-conditions-list { column-count: 1; }
 }
 
-@media (max-width: 580px) {
-    #app-shell { gap: 14px; }
-    .hero-header { padding: 14px 18px 0; }
-    .hero-kicker { font-size: 10px; }
-    .language-selector { margin-right: -8px; }
-    .hero-main { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 6px 18px 16px; }
-    .hero-title-block h1 { margin: 0 0 10px; font-size: 34px; letter-spacing: -0.7px; }
-    .hero-title-block p { font-size: 12px; }
-    .hero-person { flex-direction: row; justify-self: start; gap: 10px; }
-    .hero-portrait { width: 68px; height: 64px; }
-    .hero-portrait::before { inset: 6px 0 0; border-radius: 40px 40px 20px 20px; }
-    .hero-doctor { left: 0; width: 68px; height: 68px; }
-    .hero-person figcaption { margin: 0; text-align: left; }
-    .hero-person strong { font-size: 14px; }
-    .hero-person figcaption span { font-size: 12px; }
-    .hero-portrait .herbs-strip { bottom: -4px; left: -4px; width: 76px; height: 20px; }
-    .hero-portrait .herbs-strip img { left: -15px; width: 120px; }
-    }
+@media (max-width: 480px) {
+    #hero-panel { padding: 14px 16px 16px; }
+    .hero-stats { order: 3; }
+    .hero-doctor { width: 76px; height: 76px; }
+    .hero-assistant { gap: 12px; }
+    .hero-assistant-title { font-size: 16px; }
+    .hero-notice { font-size: 13.5px; }
+    #conversation-card { padding: 16px 14px 14px; }
+}
+
+.hero-header .language-selector { margin-left: auto; }
 
 .language-selector {
     position: relative;
     z-index: 20;
     display: flex;
-    gap: 8px;
     align-items: center;
-    margin-right: -14px;
     font-size: 14px;
+}
+
+/* The label names the control for screen readers; the flag and code identify it on screen. */
+.language-selector > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 .language-select {
@@ -1646,10 +1659,13 @@ p.source-important {
 }
 
 .language-select > button {
-    padding: 2px 6px 2px 8px;
-    border: 1px solid #b9c9bd;
-    border-radius: 6px;
+    gap: 6px;
+    padding: 5px 8px;
+    border: 1px solid #d3e0d0;
+    border-radius: 12px;
     background: #fff;
+    box-shadow: 0 2px 8px rgb(52 84 56 / 0.1);
+    font-weight: 500;
     cursor: pointer;
 }
 
@@ -1665,15 +1681,15 @@ p.source-important {
 
 .language-flag {
     flex-shrink: 0;
-    width: 20px;
-    height: 14px;
-    border-radius: 2px;
+    width: 22px;
+    height: 15px;
+    border-radius: 3px;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, .15);
 }
 
 .language-chevron {
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
     margin-left: 2px;
 }
 
@@ -1709,7 +1725,7 @@ p.source-important {
     border-radius: 14px;
     background: var(--nature-surface);
     color: var(--nature-text);
-    font-family: "Roboto Condensed", Arial, sans-serif;
+    font-family: var(--font-ui);
     font-size: 14px;
 }
 .first-visit-dialog::backdrop { background: rgb(0 0 0 / .5); }
@@ -1784,7 +1800,7 @@ p.source-important {
 .local-models-dock,
 .local-models-pill,
 .learning-button {
-    font-family: "Roboto Condensed", Arial, sans-serif;
+    font-family: var(--font-ui);
     color: var(--nature-text);
     background: var(--nature-surface);
     border: 1px solid var(--nature-border);
@@ -1799,7 +1815,7 @@ p.source-important {
     padding: 3px 10px;
     border: 1px solid transparent;
     border-radius: 999px;
-    font-family: "Roboto Condensed", Arial, sans-serif;
+    font-family: var(--font-ui);
     font-size: 13px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -1829,7 +1845,7 @@ p.source-important {
     border-radius: 10px;
     background: var(--nature-surface);
     box-shadow: 0 3px 12px rgb(36 51 46 / .12);
-    font-family: "Roboto Condensed", Arial, sans-serif;
+    font-family: var(--font-ui);
     font-size: 12px;
     color: var(--nature-text);
 }
@@ -2033,7 +2049,7 @@ p.source-important {
     border-radius: 14px;
     background: var(--nature-surface);
     color: var(--nature-text);
-    font-family: "Roboto Condensed", Arial, sans-serif;
+    font-family: var(--font-ui);
     font-size: 14px;
     line-height: 1.4;
 }

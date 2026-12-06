@@ -1,37 +1,60 @@
 import type { ReactNode } from "react";
-import { tr } from "../lib/texts";
-import { HerbsStrip } from "./HerbsStrip";
-import { BookSunflowerEmblem } from "./HeroEmblem";
+import { locale, tr } from "../lib/texts";
+import { BookSprigEmblem } from "./HeroEmblem";
 import doctorPortrait from "../assets/dr-cuisor.webp";
 
-export function Hero({ controls, documentCount }: { controls?: ReactNode; documentCount?: number | null }) {
+interface HeroProps {
+  controls?: ReactNode;
+  documentCount?: number | null;
+  conditionCount?: number | null;
+  herbCount?: number | null;
+}
+
+// "386 documents · 1,585 natural products · 6,285 conditions": the counts come from the backend, so until
+// all three are known the pill falls back to the document count alone, and to nothing before that.
+function statsText({ documentCount, conditionCount, herbCount }: HeroProps): string | null {
+  if (typeof documentCount !== "number") return null;
+  if (typeof conditionCount !== "number" || typeof herbCount !== "number") {
+    return tr("interface.hero_document_count", { count: documentCount });
+  }
+  const format = new Intl.NumberFormat(locale());
+  return tr("interface.hero_stats", {
+    documents: format.format(documentCount),
+    herbs: format.format(herbCount),
+    conditions: format.format(conditionCount),
+  });
+}
+
+export function Hero(props: HeroProps) {
+  const stats = statsText(props);
   return (
     <section id="hero-panel" aria-labelledby="hero-title">
       <div className="hero-header">
-        <div className="hero-kicker">
-          <BookSunflowerEmblem />
-          <span>{tr("interface.hero_library_label")}{typeof documentCount === "number" && ` - ${tr("interface.hero_document_count", { count: documentCount })}`}</span>
+        <div className="hero-brand">
+          <BookSprigEmblem />
+          <h1 id="hero-title">{tr("interface.hero_title_prefix")}{tr("interface.hero_title_emphasis")}</h1>
         </div>
-        {controls}
+        {stats && <p className="hero-stats">{stats}</p>}
+        {props.controls}
       </div>
-      <div className="hero-main">
-        <div className="hero-title-block">
-          <h1 id="hero-title">{tr("interface.hero_title_prefix")}<span>{tr("interface.hero_title_emphasis")}</span></h1>
-          <p className="hero-description">
-            {tr("interface.hero_description")}{" "}
-            <span className="hero-medical-note">{tr("interface.hero_medical_notice")}</span>
+      <div className="hero-assistant">
+        <img className="hero-doctor" src={doctorPortrait} alt={tr("interface.hero_portrait_alt")} />
+        <div className="hero-assistant-text">
+          <p className="hero-assistant-title">
+            <strong>{tr("interface.hero_doctor_name")}</strong>
+            <span aria-hidden="true"> · </span>
+            <span className="hero-assistant-role">{tr("interface.hero_assistant_label")}</span>
+          </p>
+          <p className="hero-notice">
+            <svg className="hero-info-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="9.25" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              <path d="M12 11v5.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              <circle cx="12" cy="7.8" r="1.1" fill="currentColor" />
+            </svg>
+            <span className="hero-notice-line">{tr("interface.hero_description")} {tr("interface.hero_medical_notice")}</span>
+            <span className="hero-notice-line">{tr("interface.hero_verify_notice")}</span>
           </p>
         </div>
-        <figure className="hero-person">
-          <div className="hero-portrait">
-            <img className="hero-doctor" src={doctorPortrait} alt={tr("interface.hero_portrait_alt")} />
-            <HerbsStrip />
-          </div>
-          <figcaption className="hero-byline">
-            <strong>{tr("interface.hero_doctor_name")}</strong>
-            <span>{tr("interface.hero_assistant_label")}</span>
-          </figcaption>
-        </figure>
       </div>
     </section>
   );
