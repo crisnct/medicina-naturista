@@ -12,7 +12,6 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from fastapi.testclient import TestClient
 from httpx import Response
 from pypdf import PdfReader
 
@@ -47,6 +46,7 @@ from backend.reporting.recommendations import attach_herb_benefit_counts, recomm
 from backend.reporting.service import create_ranked_pdf
 from backend.web.dependencies import Dependencies
 from tests.support.conditions import conditions_from_rows
+from tests.support.consent import TestClient
 from tests.support.owners import FakeOwnerRepository
 
 # The highest score with every signal on; fragments in these tests are scored against it.

@@ -10,5 +10,7 @@ Object.defineProperty(globalThis, "localStorage", {
   get: () => jsdom.window.localStorage,
 });
 
-// The first-visit notice is a modal; existing tests start as a returning visitor.
-beforeEach(() => { jsdom.window.localStorage.setItem("naturist_first_visit_notice", String(Date.now())); });
+// The consent screen is a modal; existing tests start as a visitor who accepted the current terms.
+beforeEach(() => {
+  jsdom.window.localStorage.setItem("naturist_consent", JSON.stringify({ version: "v1.0", acceptedAt: Date.now() }));
+});

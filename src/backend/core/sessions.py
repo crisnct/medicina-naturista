@@ -1108,6 +1108,10 @@ class SessionStore:
                 evicted_groups,
             )
 
+    def record_consent(self, session: SessionData, version: str) -> None:
+        with self._lock, session.lock:
+            session.consent_version = version
+
     def set_language(self, session: SessionData, language: Language) -> None:
         with self._lock, session.lock:
             if session.language == language:

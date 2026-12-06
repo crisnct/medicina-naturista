@@ -7,6 +7,7 @@ import { CategoryFilterPanel } from "./components/CategoryFilterPanel";
 import { LanguageSelect } from "./components/LanguageSelect";
 import { OwnerNotice } from "./components/OwnerNotice";
 import { FirstVisitNotice } from "./components/FirstVisitNotice";
+import { PrivacyNotice } from "./components/PrivacyNotice";
 import { LocalModelsDock } from "./components/LocalModelsDock";
 import { useConversation } from "./hooks/useConversation";
 import { useCategories } from "./hooks/useCategories";
@@ -64,12 +65,6 @@ export function App() {
     conversation.clearBanner();
     conversation.sendMessage(message, Array.from(categories.selected), searchSignals.signals, onAccepted);
   };
-
-  const { documentCount, conditionCount, herbCount } = categories;
-  // The counts come from the backend; until all three are known the note keeps its plain wording.
-  const sourcesText = documentCount !== null && conditionCount !== null && herbCount !== null
-    ? tr("interface.app_data_usage_sources_counts_text", { documents: documentCount, conditions: conditionCount, herbs: herbCount })
-    : tr("interface.app_data_usage_sources_text");
 
   return (
     <div id="app-shell">
@@ -130,32 +125,7 @@ export function App() {
               />
             } />
         )}
-        <footer className="source-notice">
-          <details className="source-information">
-            <summary><h3>{tr("interface.app_data_usage_title")}</h3></summary>
-            <ul className="source-points">
-              <li>
-                <span className="source-point-icon" aria-hidden="true">📚</span>
-                <div><strong>{tr("interface.app_data_usage_sources_label")}</strong>{sourcesText}</div>
-              </li>
-              <li>
-                <span className="source-point-icon" aria-hidden="true">🤖</span>
-                <div><strong>{tr("interface.app_data_usage_providers_label")}</strong>{tr("interface.app_data_usage_providers_text")}</div>
-              </li>
-              <li>
-                <span className="source-point-icon" aria-hidden="true">🔒</span>
-                <div><strong>{tr("interface.app_data_usage_storage_label")}</strong>{tr("interface.app_data_usage_storage_text")}</div>
-              </li>
-              <li>
-                <span className="source-point-icon" aria-hidden="true">🛡️</span>
-                <div><strong>{tr("interface.app_data_usage_gdpr_label")}</strong>{tr("interface.app_data_usage_gdpr_text")}</div>
-              </li>
-            </ul>
-            <p className="source-important">
-              <strong>⚕️ {tr("interface.app_data_usage_medical_label")}</strong>{tr("interface.app_data_usage_medical_text")}
-            </p>
-          </details>
-        </footer>
+        <PrivacyNotice />
       </div>
       <LocalModelsDock />
     </div>

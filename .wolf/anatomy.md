@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T10:18:09.761Z
-> Files: 711 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T10:40:50.517Z
+> Files: 718 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -706,13 +706,14 @@
 
 ## src/backend/core/
 
+- `consent.py` — Version of the terms and privacy text the consent screen shows. (~83 tok)
 - `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~4634 tok)
 - `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~19643 tok)
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
 - `herb_categories.py` — Catalog groups and ranking scopes, independent of taxonomy and matching names. (~992 tok)
 - `language.py` — Validated languages and isolated execution scopes; no process-wide mutable locale. (~380 tok)
 - `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~7631 tok)
-- `models.py` — Minimal medical context collected before report generation. (~6401 tok)
+- `models.py` — Minimal medical context collected before report generation. (~6336 tok)
 - `operation_context.py` — Propagate a worker's deadline to synchronous I/O without changing public ports. (~2675 tok)
 - `report_batches.py` — Whole-fragment batches and lossless exact deduplication for one report worker. (~1591 tok)
 - `report_feedback.py` — The admin's rating of a published report and the example it may keep, independent of storage. (~1533 tok)
@@ -720,8 +721,8 @@
 - `report_metrics.py` — Validated measurements for one published report, independent of storage. (~2329 tok)
 - `report_models.py` — Supported report choices and their immutable provider routing. (~3488 tok)
 - `score_formula.py` — Operator-supplied arithmetic over named variables (L1/L2/L3 for the product tops, P1/P2/L/V/K for (~1695 tok)
-- `sessions.py` — Atomic tab lifetimes, operation commits and bounded ephemeral retention. (~17190 tok)
-- `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~12493 tok)
+- `sessions.py` — Atomic tab lifetimes, operation commits and bounded ephemeral retention. (~17236 tok)
+- `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~12536 tok)
 - `texts.py` — Validated bilingual copy with immutable catalogs selected by execution context. (~1002 tok)
 
 ## src/backend/index_sql/
@@ -783,37 +784,37 @@
 
 ## src/backend/resources/
 
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~17448 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~18154 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~17979 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~18721 tok)
 
 ## src/backend/web/
 
 - `dependencies.py` — Injectable boundaries; constructing these objects performs no infrastructure I/O. (~799 tok)
-- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~22430 tok)
+- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~22781 tok)
 - `texts.py` — Bootstrap public copy in the original Vite HTML; assets retain normal static serving. (~558 tok)
 
 ## src/frontend/
 
 - `App.test.tsx` — capacityMessage (~1534 tok)
-- `App.tsx` — App (~2482 tok)
+- `App.tsx` — App (~1962 tok)
 - `index.html` — __APP_TITLE__ (~135 tok)
-- `main.tsx` — queryClient (~220 tok)
-- `setupTests.ts` — Declares __APP_TEST_TEXTS__ (~206 tok)
-- `styles.css` — Styles: 88 rules, 22 vars (~20561 tok)
+- `main.tsx` — queryClient (~373 tok)
+- `setupTests.ts` — Declares __APP_TEST_TEXTS__ (~220 tok)
+- `styles.css` — Styles: 88 rules, 22 vars (~21935 tok)
 - `vite.config.ts` — / <reference types="vitest/config" /> (~1210 tok)
 - `zz_tmp_app.test.tsx` — node (~996 tok)
 
 ## src/frontend/api/
 
 - `client.test.ts` — Declares lockRequest (~1287 tok)
-- `client.ts` — API routes: GET (1 endpoints) (~3952 tok)
+- `client.ts` — API routes: GET (1 endpoints) (~4674 tok)
 - `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~4737 tok)
 
 ## src/frontend/components/
 
 - `ChatHistory.tsx` — ChatHistory (~966 tok)
 - `Composer.tsx` — MAX_CHAT_CHARS — renders form (~1034 tok)
-- `FirstVisitNotice.tsx` — ACKNOWLEDGED_KEY — renders modal (~1004 tok)
+- `FirstVisitNotice.tsx` — MEDICAL_POINTS — renders modal (~1357 tok)
 - `FragmentsPanel.test.tsx` (~310 tok)
 - `FragmentsPanel.tsx` — CONDITION_OPTIONS (~4410 tok)
 - `GeneratePanel.test.tsx` — message (~1014 tok)
@@ -832,9 +833,12 @@
 - `KnowledgeLevelPanel.tsx` — KIND_LABELS (~4684 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)
 - `LearningControl.tsx` — STATUS_LABELS (~8048 tok)
+- `LegalLinks.tsx` — Links to the two legal pages. They open in a new tab so that the consent screen and the (~187 tok)
+- `LegalPage.tsx` — Items (~430 tok)
 - `LocalModelsDock.tsx` — RUNTIMES (~1518 tok)
 - `MessageBubble.tsx` — MessageBubble (~970 tok)
 - `ModelWarmupDialog.tsx` — gigabytes — renders modal (~1798 tok)
+- `PrivacyNotice.tsx` — svgProps (~1260 tok)
 - `ReportFeedbackPanel.tsx` — SCORES (~1223 tok)
 - `SearchSignals.test.tsx` — tree (~1596 tok)
 - `TypingIndicator.tsx` — A slow status ring and elapsed time while retrieval or report generation is pending. (~466 tok)
@@ -854,10 +858,12 @@
 ## src/frontend/lib/
 
 - `categorySelection.ts` — localStorage key of the sources the patient ticked, one list per language (the folders (~376 tok)
+- `consent.ts` — What the user accepted on the consent screen is kept in this browser for 30 days. The server (~380 tok)
 - `generationFeedback.ts` — Exports AI_ACTIVITY_LABELS, ModelStage, GenerationFeedback (~366 tok)
 - `inlineMarkdown.tsx` — Renders the very small Markdown subset _recommendation_text() produces (~369 tok)
+- `legalContent.ts` — The two legal pages, in Romanian only (the law that governs them is Romanian). Fill in the (~3766 tok)
 - `scoreFilter.ts` — "Scor minim" thresholds (relevance percent), shared by the fragments panel (~361 tok)
-- `texts.generated.ts` — Exports TEXT_PARAMETERS (~3999 tok)
+- `texts.generated.ts` — Exports TEXT_PARAMETERS (~7915 tok)
 - `texts.ts` — Exports Language, getLanguage, locale, useLanguage + 4 more (~1206 tok)
 
 ## src/scripts/
@@ -912,6 +918,7 @@
 
 ## src/tests/support/
 
+- `consent.py` — A TestClient whose every new session has accepted the terms, as the real frontend does. (~222 tok)
 - `postgres.py` — Shared ephemeral Postgres fixture for tests that exercise the hybrid (~1419 tok)
 
 ## src/tests/unit/ai/
@@ -944,4 +951,4 @@
 - `test_message_routing.py` — Intent routing, cancellation and email claims with isolated HTTP dependencies. (~9278 tok)
 - `test_report_metrics.py` — HTTP model binding, strict score validation and receipt idempotency. (~1677 tok)
 - `test_sessions_owner.py` — HTTP races, owner revocation and streaming limits, using synthetic dependencies. (~10096 tok)
-- `test_web.py` — Smoke tests for the local web application; no live xAI requests. (~30369 tok)
+- `test_web.py` — Smoke tests for the local web application; no live xAI requests. (~30370 tok)

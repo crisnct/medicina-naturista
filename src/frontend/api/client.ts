@@ -31,6 +31,7 @@ import type {
   ResourceDecision,
 } from "./types";
 import { claimTab, releaseTab } from "../lib/tabLease";
+import { CONSENT_VERSION, hasValidConsent, storeConsent } from "../lib/consent";
 
 // Each loaded document owns a new conversation, including after a hard reload.
 // Keep the identity in memory so retries within this page use the same session.
@@ -101,11 +102,24 @@ export const api = {
     try {
       const session = await request<SessionResponse>("/api/session");
       sessionAdmitted = true;
+      // A consent still valid in this browser covers the new session too.
+      if (hasValidConsent()) await api.sendConsent().catch(() => {});
       return session;
     } catch (error) {
       if (!sessionAdmitted) releaseTab();
       throw error;
     }
+  },
+  // Both boxes of the consent screen were ticked: the server's session records the accepted version.
+  sendConsent: () => request<void>("/api/session/consent", {
+    method: "POST",
+    body: JSON.stringify({ termsAccepted: true, healthDataAccepted: true, version: CONSENT_VERSION }),
+  }),
+  // The user accepted on the screen: keep it 30 days and tell the session, if it already exists
+  // (otherwise getSession sends it as soon as the session does).
+  acceptConsent: async () => {
+    storeConsent();
+    if (sessionAdmitted) await api.sendConsent();
   },
   // The language is the one the caller means, not the current one: refetching a cached entry of
   // another language must not return the current language's tree.

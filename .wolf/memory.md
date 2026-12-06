@@ -4985,3 +4985,71 @@ description: chronological action log per session, consolidated weekly
 | 12:16 | Edited src/frontend/styles.css | CSS: box-shadow | ~45 |
 | 12:17 | Edited src/frontend/styles.css | 3→3 lines | ~23 |
 | 12:18 | Edited src/frontend/styles.css | inline fix | ~22 |
+
+## Session: 2026-12-06 12:20
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 12:20 | Edited src/backend/resources/texts.ro.toml | 4→4 lines | ~98 |
+| 12:20 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~34 |
+| 12:20 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~28 |
+| 12:20 | Edited src/backend/resources/texts.en.toml | 3→3 lines | ~94 |
+| 12:21 | Edited src/backend/core/text_contract.py | 1→2 lines | ~24 |
+| 12:21 | Edited src/frontend/lib/texts.generated.ts | 1→2 lines | ~23 |
+| 12:21 | Created src/frontend/components/PrivacyNotice.tsx | — | ~834 |
+| 12:21 | Edited src/frontend/App.tsx | removed 26 lines | ~8 |
+| 12:21 | Edited src/frontend/App.tsx | — | ~0 |
+| 12:21 | Edited src/frontend/App.tsx | added 1 import(s) | ~36 |
+| 12:21 | Edited src/frontend/styles.css | expanded (+27 lines) | ~462 |
+| 12:25 | Edited src/backend/resources/texts.ro.toml | 1→4 lines | ~81 |
+| 12:25 | Edited src/backend/resources/texts.en.toml | 1→4 lines | ~76 |
+| 12:25 | Edited src/backend/core/text_contract.py | 1→4 lines | ~56 |
+| 12:25 | Edited src/frontend/lib/texts.generated.ts | 1→4 lines | ~53 |
+| 12:25 | Edited src/frontend/components/PrivacyNotice.tsx | expanded (+6 lines) | ~125 |
+| 12:25 | Edited src/frontend/components/PrivacyNotice.tsx | added error handling | ~158 |
+| 12:25 | Edited src/frontend/components/PrivacyNotice.tsx | added 1 import(s) | ~35 |
+| 12:25 | Edited src/frontend/components/PrivacyNotice.tsx | expanded (+6 lines) | ~62 |
+| 12:25 | Edited src/frontend/styles.css | modified not() | ~184 |
+| 12:27 | Edited src/backend/core/models.py | 3→5 lines | ~70 |
+| 12:27 | Edited src/backend/core/sessions.py | modified record_consent() | ~68 |
+| 12:27 | Edited src/backend/web/main.py | modified _current() | ~421 |
+| 12:27 | Edited src/backend/web/main.py | _current() → _consented() | ~23 |
+| 12:27 | Edited src/backend/web/main.py | inline fix | ~28 |
+| 12:27 | Edited src/backend/web/main.py | inline fix | ~25 |
+| 12:27 | Edited src/backend/web/main.py | _current() → _consented() | ~79 |
+| 12:28 | Edited src/backend/web/main.py | _current() → _consented() | ~42 |
+| 12:28 | Edited src/backend/web/main.py | added 1 import(s) | ~38 |
+| 12:28 | Created src/backend/core/consent.py | — | ~83 |
+| 12:28 | Edited src/backend/resources/texts.ro.toml | expanded (+14 lines) | ~843 |
+| 12:28 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
+| 12:28 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~65 |
+| 12:28 | Edited src/backend/resources/texts.en.toml | expanded (+14 lines) | ~795 |
+| 12:28 | Edited src/backend/resources/texts.en.toml | — | ~0 |
+| 12:29 | Edited src/backend/resources/texts.en.toml | 1→3 lines | ~66 |
+| 12:29 | Created src/frontend/lib/consent.ts | — | ~313 |
+| 12:29 | Edited src/frontend/api/client.ts | added error handling | ~79 |
+| 12:29 | Edited src/frontend/api/client.ts | added 1 condition(s) | ~183 |
+| 12:29 | Edited src/frontend/api/client.ts | added 1 import(s) | ~39 |
+| 12:30 | Created src/frontend/components/FirstVisitNotice.tsx | — | ~1327 |
+| 12:30 | Edited src/frontend/styles.css | expanded (+15 lines) | ~460 |
+| 12:33 | Created src/tests/support/consent.py | — | ~222 |
+| 12:33 | Edited src/tests/unit/web/test_web.py | — | ~0 |
+| 12:33 | Edited src/tests/unit/web/test_web.py | added 1 import(s) | ~30 |
+| 12:33 | Edited src/tests/unit/web/test_sessions_owner.py | — | ~0 |
+| 12:33 | Edited src/tests/unit/web/test_sessions_owner.py | added 1 import(s) | ~30 |
+| 12:35 | Edited src/frontend/setupTests.ts | String() → stringify() | ~69 |
+| 12:36 | Created src/frontend/lib/legalContent.ts | — | ~3706 |
+| 12:36 | Created src/frontend/components/LegalPage.tsx | — | ~430 |
+| 12:36 | Created src/frontend/main.tsx | — | ~373 |
+| 12:37 | Edited src/backend/resources/texts.ro.toml | 1→4 lines | ~39 |
+| 12:37 | Edited src/backend/resources/texts.en.toml | 1→4 lines | ~36 |
+| 12:37 | Edited src/frontend/components/PrivacyNotice.tsx | 2→3 lines | ~22 |
+| 12:37 | Edited src/frontend/components/PrivacyNotice.tsx | added 1 import(s) | ~22 |
+| 12:37 | Created src/frontend/components/LegalLinks.tsx | — | ~187 |
+| 12:37 | Edited src/frontend/components/FirstVisitNotice.tsx | 2→3 lines | ~33 |
+| 12:37 | Edited src/frontend/components/FirstVisitNotice.tsx | added 1 import(s) | ~27 |
+| 12:37 | Edited src/frontend/styles.css | expanded (+14 lines) | ~317 |
+| 12:37 | Edited src/frontend/lib/consent.ts | added error handling | ~76 |
+| 12:37 | Edited src/frontend/components/PrivacyNotice.tsx | 7→11 lines | ~96 |
+| 12:37 | Edited src/frontend/components/PrivacyNotice.tsx | added 1 import(s) | ~24 |
+| 12:40 | Edited src/frontend/lib/legalContent.ts | "[Numele și Prenumele tău " → "Cristian Țone" | ~13 |

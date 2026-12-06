@@ -58,6 +58,7 @@ from backend.ai.retrieval import Retriever
 from backend.ai.search import SearchSignals, published_query_model
 from backend.ai.search import warm_up as warm_up_search
 from backend.config import Settings, configure_settings
+from backend.core.consent import CONSENT_VERSION
 from backend.core.contracts import (
     AIProtocol,
     ControlLearning,
@@ -375,13 +376,37 @@ def _identity(request: Request) -> tuple[str, str]:
     return cookie, tab
 
 
-def _current(request: Request, create: bool = False) -> SessionData:
+def _current(request: Request, create: bool = False, *, consent: bool = False) -> SessionData:
     cookie, tab = _identity(request)
     deps = _deps(request)
     session = deps.store.get(cookie, tab, create=create, client_ip=_client_ip(request))
     if session is None:
         raise ApplicationError("SESSION_EXPIRED", tr("errors.session_expired"))
+    if consent and session.consent_version != CONSENT_VERSION:
+        raise ApplicationError("CONSENT_REQUIRED", tr("errors.consent_required"), 403)
     return session
+
+
+# Endpoints that process what the user writes or call an AI provider need the accepted terms.
+def _consented(request: Request) -> SessionData:
+    return _current(request, consent=True)
+
+
+class ConsentRequest(BaseModel):
+    termsAccepted: bool = Field(strict=True)
+    healthDataAccepted: bool = Field(strict=True)
+    version: str = Field(max_length=32)
+
+
+# Both boxes of the consent screen, ticked, for the terms version this build serves.
+@router.post("/api/session/consent", status_code=204)
+def post_consent(payload: ConsentRequest, request: Request):
+    if not (payload.termsAccepted and payload.healthDataAccepted):
+        raise ApplicationError("CONSENT_REQUIRED", tr("errors.consent_required"), 403)
+    if payload.version != CONSENT_VERSION:
+        raise ApplicationError("CONSENT_VERSION", tr("errors.consent_version"), 409)
+    _deps(request).store.record_consent(_current(request), CONSENT_VERSION)
+    return Response(status_code=204)
 
 
 @router.post("/api/language")
@@ -757,7 +782,7 @@ def _conversation(
 @router.post("/api/messages")
 def post_message(payload: MessageRequest, request: Request):
     return _conversation(_deps(request)).message(
-        _current(request),
+        _consented(request),
         payload.message,
         set(payload.categories),
         payload.signals.to_signals(),
@@ -770,7 +795,7 @@ def post_message(payload: MessageRequest, request: Request):
 @router.post("/api/condition")
 def post_condition(request: Request):
     with classifier_model.request_scope(ask_before_load=False) as scope:
-        result = _conversation(_deps(request)).condition(_current(request), _revision(request))
+        result = _conversation(_deps(request)).condition(_consented(request), _revision(request))
     if not scope.used:
         classifier_model.release()
     return result
@@ -787,7 +812,7 @@ def post_classify(request: Request):
         raise ApplicationError("REVISION_REQUIRED", tr("errors.message_revision_required"), 422)
     ask = request.headers.get("x-classifier-model-loaded") != "1"
     with classifier_model.request_scope(ask_before_load=ask) as scope:
-        result = _conversation(_deps(request)).classify(_current(request), revision)
+        result = _conversation(_deps(request)).classify(_consented(request), revision)
     if scope.used and not result.get("identifyCondition"):
         classifier_model.release()
     return result
@@ -998,10 +1023,11 @@ def post_learning_stop(payload: LearningStopRequest, request: Request):
 @router.post("/api/search")
 def post_search(request: Request):
     deps = _deps(request)
+    session = _consented(request)
     if isinstance(deps.retriever, Retriever):
         with index_reader():
-            return _conversation(deps).search(_current(request), _revision(request))
-    return _conversation(deps).search(_current(request), _revision(request))
+            return _conversation(deps).search(session, _revision(request))
+    return _conversation(deps).search(session, _revision(request))
 
 
 def _generate_report(
@@ -1312,7 +1338,7 @@ def report_batches_estimate(
 )
 def generate(search_id: str, request: Request, payload: GenerateRequest | None = None):
     deps = _deps(request)
-    session = _current(request)
+    session = _consented(request)
     options = payload or GenerateRequest()
     model = _select_report_model(
         deps.settings,

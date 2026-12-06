@@ -100,8 +100,8 @@
       "observed_worktree": "D:\\Workspace\\medicina-naturista",
       "id": "bug-006",
       "timestamp": "2026-10-21T03:06:53.499Z",
-      "last_seen": "2026-11-08T08:25:39.785Z",
-      "occurrences": 2,
+      "last_seen": "2026-12-06T10:35:09.463Z",
+      "occurrences": 3,
       "related_bugs": []
     },
     {
@@ -14575,6 +14575,222 @@
       "last_seen": "2026-12-06T10:18:09.792Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Missing error handling in PrivacyNotice()",
+      "file": "src/frontend/components/PrivacyNotice.tsx",
+      "root_cause": "Code path had no error handling — exceptions would propagate uncaught",
+      "fix": "Added try/catch block",
+      "tags": [
+        "auto-detected",
+        "error-handling",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-811",
+      "timestamp": "2026-12-06T10:25:33.746Z",
+      "last_seen": "2026-12-06T10:25:33.746Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/frontend/components/PrivacyNotice.tsx",
+      "root_cause": "Had \"../lib/texts\"",
+      "fix": "Changed to \"../api/client\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-812",
+      "timestamp": "2026-12-06T10:25:36.514Z",
+      "last_seen": "2026-12-06T10:25:36.514Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: _current should be _consented",
+      "file": "src/backend/web/main.py",
+      "root_cause": "Used \"_current\" instead of \"_consented\"",
+      "fix": "Changed _current → _consented",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-813",
+      "timestamp": "2026-12-06T10:27:51.041Z",
+      "last_seen": "2026-12-06T10:28:02.133Z",
+      "occurrences": 4,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "src/backend/web/main.py",
+      "root_cause": "Was returning: _conversation(deps).search(_current(request), _rev",
+      "fix": "Now returns: _conversation(deps).search(session, _revision(requ",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-814",
+      "timestamp": "2026-12-06T10:27:59.488Z",
+      "last_seen": "2026-12-06T10:27:59.488Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Missing error handling in client.ts",
+      "file": "src/frontend/api/client.ts",
+      "root_cause": "Code path had no error handling — exceptions would propagate uncaught",
+      "fix": "Added try/catch block",
+      "tags": [
+        "auto-detected",
+        "error-handling",
+        "ts"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-815",
+      "timestamp": "2026-12-06T10:29:33.251Z",
+      "last_seen": "2026-12-06T10:29:33.251Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Missing await",
+      "file": "src/frontend/api/client.ts",
+      "root_cause": "Async call without await — returned Promise instead of value",
+      "fix": "Added await to async call",
+      "tags": [
+        "auto-detected",
+        "async-fix",
+        "ts"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-816",
+      "timestamp": "2026-12-06T10:29:37.143Z",
+      "last_seen": "2026-12-06T10:29:37.143Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of styles.css",
+      "file": "src/frontend/styles.css",
+      "root_cause": "3 lines replaced/restructured",
+      "fix": "Rewrote 5→20 lines (3 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-817",
+      "timestamp": "2026-12-06T10:30:01.898Z",
+      "last_seen": "2026-12-06T10:30:01.898Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: footer should be LegalLinks",
+      "file": "src/frontend/components/PrivacyNotice.tsx",
+      "root_cause": "Used \"footer\" instead of \"LegalLinks\"",
+      "fix": "Changed footer → LegalLinks",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-818",
+      "timestamp": "2026-12-06T10:37:14.366Z",
+      "last_seen": "2026-12-06T10:37:14.366Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: label should be LegalLinks",
+      "file": "src/frontend/components/FirstVisitNotice.tsx",
+      "root_cause": "Used \"label\" instead of \"LegalLinks\"",
+      "fix": "Changed label → LegalLinks",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-819",
+      "timestamp": "2026-12-06T10:37:19.193Z",
+      "last_seen": "2026-12-06T10:37:19.193Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Missing error handling in clearConsent()",
+      "file": "src/frontend/lib/consent.ts",
+      "root_cause": "Code path had no error handling — exceptions would propagate uncaught",
+      "fix": "Added try/catch block",
+      "tags": [
+        "auto-detected",
+        "error-handling",
+        "ts"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-820",
+      "timestamp": "2026-12-06T10:37:44.646Z",
+      "last_seen": "2026-12-06T10:37:44.646Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/frontend/components/PrivacyNotice.tsx",
+      "root_cause": "Had \"../lib/texts\"",
+      "fix": "Changed to \"../lib/consent\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-821",
+      "timestamp": "2026-12-06T10:37:48.519Z",
+      "last_seen": "2026-12-06T10:37:48.519Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/frontend/lib/legalContent.ts",
+      "root_cause": "Had \"[Numele și Prenumele tău sau Pseudonimul public]\"",
+      "fix": "Changed to \"Cristian Țone\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "ts"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-822",
+      "timestamp": "2026-12-06T10:40:50.550Z",
+      "last_seen": "2026-12-06T10:40:50.550Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -15438,7 +15654,23 @@
     "837e4984-4dc6-4b6b-97c8-ae34a1eb387b": true,
     "ad615f81-97f3-44fd-9984-7a4bdc6d07c6": true,
     "060d1bfa-9da1-4dc3-98e9-8a02128b31aa": true,
-    "eed9aa29-dafb-4970-a40f-be973f2fa015": true
+    "eed9aa29-dafb-4970-a40f-be973f2fa015": true,
+    "960a681a-eb6b-4e4a-b60f-8b9a3fd04a7f": true,
+    "c35d4637-edfc-4cf4-b80b-678c242ed323": true,
+    "300e787e-8f79-438f-9b3a-ffb18f01939e": true,
+    "e2278471-28de-49ed-a629-bd8bc6867827": true,
+    "c06cac9e-935b-4ebd-83bb-9dbafb767e59": true,
+    "ab0e7686-e733-451d-a1bc-9fd92ca54ece": true,
+    "a8d42e69-8aa0-45eb-b5a7-836aafc27311": true,
+    "f33ad55c-4c54-4f5c-9606-bfe5b4095857": true,
+    "4889a28a-9e9b-4715-ba03-2b2b48276104": true,
+    "d90fa2dc-ff67-4a4e-bbd9-503550a1fe8c": true,
+    "85ffea1a-72e8-4358-8961-53a39e8ff8f0": true,
+    "9bb25bd5-d404-44f4-880f-738aa57fa0f5": true,
+    "f81b2520-a3f7-41e2-8cdf-0cf7a2d2bdad": true,
+    "cf2c9689-c7b8-4988-9bab-86feb2c4e79d": true,
+    "43db62c5-1c6f-4880-aa44-7a02cbee94bc": true,
+    "e4ea6622-7b8f-459f-897e-c1a4425c9fe7": true
   },
-  "next_id": 811
+  "next_id": 823
 }

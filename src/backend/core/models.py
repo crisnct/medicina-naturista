@@ -415,6 +415,8 @@ class SessionData:
     lifetime_id: str = field(default_factory=lambda: secrets.token_urlsafe(24))
     active_page_id: str | None = None
     detached_until: float | None = None
+    # Version of the terms the user accepted for this session; None until accepted.
+    consent_version: str | None = None
     generations: dict[str, ReportGeneration] = field(default_factory=dict)
     generation_receipts: dict[str, str] = field(default_factory=dict)
     closed: bool = False

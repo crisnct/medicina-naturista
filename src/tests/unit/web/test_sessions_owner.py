@@ -14,8 +14,6 @@ from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
-from fastapi.testclient import TestClient
-
 from backend.ai.condition_ai import AIConditionResult
 from backend.ai.conditions import ConditionDictionary
 from backend.ai.message_classification import MessageClassification
@@ -28,6 +26,7 @@ from backend.web.access_logs import OwnerAccessLogFilter
 from backend.web.dependencies import Dependencies
 from backend.web.main import COOKIE, OWNER_COOKIE, create_app
 from tests.support.conditions import conditions_from_rows
+from tests.support.consent import TestClient
 from tests.support.owners import FakeOwnerRepository
 from tests.unit.web.test_web import post_report
 
