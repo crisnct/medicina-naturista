@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { LocalModel, LocalModelRuntime, LocalModelsState } from "../api/types";
 import { useLocalModels, useUnloadLocalModel } from "../hooks/useLocalModels";
 import { locale, tr } from "../lib/texts";
+import { GpuTemperature } from "./GpuTemperature";
 import { LearningControl } from "./LearningControl";
 
 const RUNTIMES: LocalModelRuntime[] = ["ollama", "vllm", "colibri"];
@@ -21,15 +22,6 @@ const ROLE_LABELS = {
 const OPEN_KEY = "naturist_local_models_open";
 // Below this width the window would cover the chat, so it starts as the pill there.
 const NARROW_QUERY = "(max-width: 640px)";
-
-// The GPU temperature's colour band: up to 50 °C green, to 60 yellow, to 70 red, above it a
-// pulsing bright red.
-function temperatureBand(celsius: number): "cool" | "warm" | "hot" | "critical" {
-  if (celsius <= 50) return "cool";
-  if (celsius <= 60) return "warm";
-  if (celsius <= 70) return "hot";
-  return "critical";
-}
 
 const gigabytes = (value: number) => value.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -67,13 +59,7 @@ function HostUsage({ state }: { state: LocalModelsState | undefined }) {
   if ((celsius === null || celsius === undefined) && !hasMemory) return null;
   return (
     <div className="host-usage">
-      {celsius !== null && celsius !== undefined && (
-        <div className={`gpu-temperature gpu-temperature-${temperatureBand(celsius)}`}
-          title={tr("interface.gpu_temperature_title")}>
-          <span aria-hidden="true">🌡️</span>
-          {tr("interface.gpu_temperature", { temperature: celsius.toLocaleString(locale(), { maximumFractionDigits: 2 }) })}
-        </div>
-      )}
+      <GpuTemperature celsius={celsius} />
       {hasMemory && memory}
     </div>
   );

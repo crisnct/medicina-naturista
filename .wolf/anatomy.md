@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T13:20:09.400Z
-> Files: 724 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T14:15:02.513Z
+> Files: 725 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -792,8 +792,8 @@
 
 ## src/backend/resources/
 
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~17979 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~18721 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~18687 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~19458 tok)
 
 ## src/backend/web/
 
@@ -808,7 +808,7 @@
 - `index.html` — __APP_TITLE__ (~135 tok)
 - `main.tsx` — queryClient (~373 tok)
 - `setupTests.ts` — Declares __APP_TEST_TEXTS__ (~220 tok)
-- `styles.css` — Styles: 88 rules, 22 vars (~21935 tok)
+- `styles.css` — Styles: 92 rules, 22 vars (~22022 tok)
 - `vite.config.ts` — / <reference types="vitest/config" /> (~1210 tok)
 - `zz_tmp_app.test.tsx` — node (~996 tok)
 
@@ -831,6 +831,7 @@
 - `GenerationDurationEstimate.tsx` — GenerationDurationEstimate (~718 tok)
 - `GenerationReportPreview.tsx` — Large state marks beside a batch's line; the state text next to them stays the accessible name. (~2401 tok)
 - `GenerationStreamPreview.tsx` — GenerationStreamPreview (~456 tok)
+- `GpuTemperature.tsx` — The GPU temperature's colour band: up to 50 °C green, to 60 yellow, to 70 red, above it a (~269 tok)
 - `HerbConditionsPanel.test.tsx` — message (~2834 tok)
 - `HerbConditionsPanel.tsx` — Remount for each product so an earlier image's load/error cannot alter its successor. (~2094 tok)
 - `HerbEvidencePanel.tsx` — Python offsets count Unicode code points; ordinary JS slice counts UTF-16 units. (~1730 tok)
@@ -840,10 +841,10 @@
 - `HeroEmblem.tsx` — Emblems for the hero kicker. Hero.tsx renders one of them; to switch back, change the import (~943 tok)
 - `KnowledgeLevelPanel.tsx` — KIND_LABELS (~4684 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)
-- `LearningControl.tsx` — STATUS_LABELS (~8048 tok)
+- `LearningControl.tsx` — STATUS_LABELS (~8953 tok)
 - `LegalLinks.tsx` — Links to the two legal pages. They open in a new tab so that the consent screen and the (~187 tok)
 - `LegalPage.tsx` — Items (~430 tok)
-- `LocalModelsDock.tsx` — RUNTIMES (~1518 tok)
+- `LocalModelsDock.tsx` — RUNTIMES (~2456 tok)
 - `MessageBubble.tsx` — MessageBubble (~970 tok)
 - `ModelWarmupDialog.tsx` — gigabytes — renders modal (~1798 tok)
 - `PrivacyNotice.tsx` — svgProps (~1260 tok)

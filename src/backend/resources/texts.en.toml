@@ -531,7 +531,6 @@ learning_failed_herb_rankings = "The last L{level} run failed: the positive rank
 learning_column_level = "Level"
 learning_column_status = "State"
 learning_column_progress = "Progress"
-learning_column_eta = "ETA"
 learning_column_model = "Model"
 learning_column_command = "Command"
 learning_level_1 = "Claims, facts and questions"
@@ -571,8 +570,6 @@ learning_phase_consolidating = "consolidation: facts, conflicts and graph"
 learning_units_dossiers = "{done} / {total} dossiers"
 learning_phase_preparing = "preparing the dossiers"
 learning_phase_writing = "writing the dossiers"
-# Parameters: step, steps, name
-learning_preparing_step = "step {step} of {steps}: {name}"
 learning_preparing_facts = "reading the L1 facts"
 learning_preparing_conditions = "the condition dossiers"
 learning_preparing_products = "the product dossiers"
@@ -613,7 +610,11 @@ learning_active_requests = "{requests} active requests"
 # Parameters: requests
 learning_generation_measuring = "measuring tok/s…"
 learning_eta_estimating = "estimating…"
-learning_eta_note = "ETA without pauses; while extracting it leaves out the final vector computation."
+# Parameters: task, tasks, eta
+learning_task_line = "Task {task}/{tasks} - ETA {eta}"
+# Parameters: eta
+learning_subtask_eta = "ETA: {eta}"
+learning_eta_unknown = "unknown"
 learning_eta_less_than_minute = "< 1 min"
 # Parameters: minutes
 learning_eta_minutes = "~{minutes} min"

@@ -3,7 +3,9 @@ import { createPortal } from "react-dom";
 import { ApiError } from "../api/client";
 import type { LearningLanguageState, LearningLevelState, LearningOutdatedReason, LearningState } from "../api/types";
 import { useLearning, useStartLearning, useStopLearning } from "../hooks/useLearning";
+import { useLocalModels } from "../hooks/useLocalModels";
 import { locale, tr } from "../lib/texts";
+import { GpuTemperature } from "./GpuTemperature";
 
 const STATUS_LABELS = {
   not_implemented: "interface.learning_status_not_implemented",
@@ -180,43 +182,123 @@ function LanguageLine({ item, level }: { item: LearningLanguageState; level: num
     parts.push(tr(LEVEL_UNITS[level] ?? "interface.learning_units", { done: number(item.unitsDone), total: number(item.unitsTotal) }));
   }
   if (item.outdated.length > 0) parts.push(outdatedText(item.outdated));
-  return <li>{parts.join(" · ")}</li>;
+  // The publication on the first line; the build time, the units and the outdated reasons on the next.
+  const [published, ...details] = parts;
+  return (
+    <li>
+      {published}
+      {details.length > 0 && <span className="learning-language-details">{capitalize(details.join(" · "))}</span>}
+    </li>
+  );
 }
 
-// The minutes a level-2, level-3 or level-4 run prepares before it counts a unit: the step (of how many),
-// what it has done of it with a bar when it counts, so the admin sees the build moving and at what.
-function PreparationProgress({ preparation, phase, level }: {
-  preparation: NonNullable<LearningLevelState["preparation"]>;
-  phase: string | null;
-  level: number;
-}) {
-  const names = PREPARATION_STEPS[level] ?? {};
-  const steps = Object.keys(names);
-  const index = steps.indexOf(preparation.step);
-  const { done, total } = preparation;
-  const unit = (PREPARATION_UNITS[level] ?? {})[preparation.step];
-  const counted = unit !== undefined && done !== null && total !== null && total > 0;
+// The phases a level goes through after its preparation steps, in the order its build runs them.
+const LATER_PHASES: Record<number, string[]> = {
+  1: ["extracting", "embedding", "consolidating"],
+  2: ["writing", "embedding"],
+  3: ["naming", "rules", "patterns", "embedding"],
+  4: ["generating", "deriving", "embedding", "tuning"],
+};
+// The phases in which a level reads its inputs step by step (the steps are reported separately).
+const PREPARING = new Set(["preparing", "grouping", "discovering"]);
+
+// A level's tasks in order: its preparation steps ("step:<name>"), then its phases. The vectors'
+// final computation is a task of its own, with its own bar.
+function levelTasks(level: number): string[] {
+  return [...Object.keys(PREPARATION_STEPS[level] ?? {}).map((step) => `step:${step}`), ...(LATER_PHASES[level] ?? [])];
+}
+
+// The task a working level is at, or null when its build has not reported one yet.
+function currentTask(level: LearningLevelState): string | null {
+  if (level.preparation) return `step:${level.preparation.step}`;
+  if (level.phase && PREPARING.has(level.phase)) {
+    const first = Object.keys(PREPARATION_STEPS[level.level] ?? {})[0];
+    return first ? `step:${first}` : null;
+  }
+  return level.phase ?? (level.level === 1 ? "extracting" : null);
+}
+
+const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase(locale()) + text.slice(1);
+
+// The time left of a counted step, from how fast the page has seen it advance (the build reports
+// no speed for the steps); null until it advanced for a few seconds.
+function useStepEta(key: string, done: number | null, total: number | null): number | null {
+  const start = useRef<{ key: string; time: number; done: number } | null>(null);
+  if (done === null || total === null) {
+    start.current = null;
+    return null;
+  }
+  const now = Date.now();
+  if (start.current === null || start.current.key !== key || done < start.current.done) {
+    start.current = { key, time: now, done };
+    return null;
+  }
+  const elapsed = (now - start.current.time) / 1000;
+  const gained = done - start.current.done;
+  if (gained <= 0 || elapsed < 5) return null;
+  return Math.round(((total - done) * elapsed) / gained);
+}
+
+// A working level's progress: "Task 2/6 - ETA ~25 min" for the whole level, then the bar, the
+// description and the time left of the task at hand. A task that cannot be measured shows a moving
+// bar and "unknown" instead of a made-up figure.
+function LevelProgress({ level }: { level: LearningLevelState }) {
+  const tasks = levelTasks(level.level);
+  const task = currentTask(level);
+  const index = task === null ? -1 : tasks.indexOf(task);
+  const isStep = task !== null && task.startsWith("step:");
+  const stepName = isStep ? task.slice(5) : null;
+  const prep = level.preparation;
+  const unit = stepName !== null ? (PREPARATION_UNITS[level.level] ?? {})[stepName] : undefined;
+  const stepCounted = isStep && !!prep && unit !== undefined
+    && prep.done !== null && prep.total !== null && prep.total > 0;
+  const unitsCounted = !isStep && level.unitsDone !== null && level.unitsTotal !== null && level.unitsTotal > 0;
+  const done = stepCounted ? prep.done : unitsCounted ? level.unitsDone : null;
+  const total = stepCounted ? prep.total : unitsCounted ? level.unitsTotal : null;
+  const percent = done !== null && total !== null && total > 0 ? Math.min(100, Math.round((done / total) * 100)) : null;
+  const stepEta = useStepEta(`${level.level}:${task}:${total}`, stepCounted ? done : null, stepCounted ? total : null);
+  const running = level.status === "running";
+  const taskEta = !running ? null : stepCounted ? stepEta : unitsCounted ? level.etaSeconds : null;
+  const phaseLabel = level.phase && level.phase in PHASE_LABELS
+    ? tr(PHASE_LABELS[level.phase as keyof typeof PHASE_LABELS]) : null;
+  const description = stepName !== null
+    ? tr((PREPARATION_STEPS[level.level] ?? {})[stepName])
+    : phaseLabel;
+  const unitsText = done !== null && total !== null
+    ? tr(stepCounted ? unit : level.phase === "embedding" ? "interface.learning_units_embedding"
+      : LEVEL_UNITS[level.level] ?? "interface.learning_units", { done: number(done), total: number(total) })
+    : null;
+  // Only the counted part of the level has a time, and the tasks after it have none yet: the
+  // level's total is unknown until its last task.
+  let totalEta = "—";
+  if (running) {
+    totalEta = index >= 0 && index < tasks.length - 1 ? tr("interface.learning_eta_unknown")
+      : level.etaSeconds === null ? tr("interface.learning_eta_estimating")
+        : formatEta(level.etaSeconds);
+  }
   return (
     <>
-      {counted && (
-        <>
-          <ProgressUnits text={tr(unit, { done: number(done), total: number(total) })} />
-          <span className="learning-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100}
-            aria-valuenow={Math.min(100, Math.round((done / total) * 100))}>
-            <span style={{ width: `${Math.min(100, Math.round((done / total) * 100))}%` }} />
-          </span>
-        </>
-      )}
-      {phase && <span className="learning-phase">{phase}</span>}
       {index >= 0 && (
-        <span className="learning-phase learning-preparing-step">
-          {tr("interface.learning_preparing_step", {
-            step: index + 1,
-            steps: steps.length,
-            name: tr(names[preparation.step]),
-          })}
+        <span className="learning-task-line">
+          {tr("interface.learning_task_line", { task: index + 1, tasks: tasks.length, eta: totalEta })}
         </span>
       )}
+      {percent !== null ? (
+        <span className="learning-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+          <span style={{ width: `${percent}%` }} />
+        </span>
+      ) : (
+        <span className="learning-progress learning-progress-indeterminate" role="progressbar" aria-busy="true">
+          <span />
+        </span>
+      )}
+      {description && <span className="learning-phase learning-task-description">{capitalize(description)}</span>}
+      {unitsText && <ProgressUnits text={unitsText} />}
+      <span className="learning-phase learning-task-eta">
+        {tr("interface.learning_subtask_eta", {
+          eta: !running ? "—" : taskEta === null ? tr("interface.learning_eta_unknown") : formatEta(taskEta),
+        })}
+      </span>
     </>
   );
 }
@@ -229,12 +311,6 @@ function LevelRow({ level, state, busy, onStart, onStop }: {
   onStop: (level: number) => void;
 }) {
   const working = WORKING.has(level.status);
-  const progress = level.unitsDone !== null && level.unitsTotal !== null && level.unitsTotal > 0
-    ? Math.min(100, Math.round((level.unitsDone / level.unitsTotal) * 100))
-    : null;
-  const phase = level.phase && level.phase in PHASE_LABELS ? tr(PHASE_LABELS[level.phase as keyof typeof PHASE_LABELS]) : null;
-  const eta = level.status !== "running" ? null
-    : level.etaSeconds === null ? tr("interface.learning_eta_estimating") : formatEta(level.etaSeconds);
   const canCommand = state.agentAvailable && !busy;
   let command;
   if (!level.implemented) {
@@ -282,16 +358,9 @@ function LevelRow({ level, state, busy, onStart, onStop }: {
         )}
       </td>
       <td>
-        {level.preparation ? <PreparationProgress preparation={level.preparation} phase={phase} level={level.level} /> :
-          progress !== null && level.unitsDone !== null && level.unitsTotal !== null ? (
+        {working ? (
           <>
-            <ProgressUnits
-              text={tr(level.phase === "embedding" ? "interface.learning_units_embedding" : LEVEL_UNITS[level.level] ?? "interface.learning_units",
-                { done: number(level.unitsDone), total: number(level.unitsTotal) })} />
-            <span className="learning-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
-              <span style={{ width: `${progress}%` }} />
-            </span>
-            {phase && <span className="learning-phase">{phase}</span>}
+            <LevelProgress level={level} />
             {level.generation && (
               <>
                 <span className="learning-phase learning-generation">
@@ -307,7 +376,6 @@ function LevelRow({ level, state, busy, onStart, onStop }: {
           </>
         ) : "—"}
       </td>
-      <td className="learning-eta">{eta ?? "—"}</td>
       <td className="learning-model">{level.model}</td>
       <td>{command}</td>
     </tr>
@@ -322,6 +390,8 @@ function LearningDialog({ state, error, onClose }: {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const start = useStartLearning();
   const stop = useStopLearning();
+  // The same query the window of local models polls, so it costs no extra request.
+  const hostState = useLocalModels();
   const [stopRequested, setStopRequested] = useState(false);
   // A start whose lower level is unpublished, or that would withdraw the sources of over a fifth of
   // L1's fragments, asks first; the server's message holds the question, and the answer is sent
@@ -398,8 +468,11 @@ function LearningDialog({ state, error, onClose }: {
       onCancel={(event) => { event.preventDefault(); onClose(); }}>
       <header className="learning-dialog-header">
         <h2 id="learning-dialog-title">{tr("interface.learning_title")}</h2>
-        <button type="button" className="learning-dialog-close" aria-label={tr("interface.learning_close")}
-          title={tr("interface.learning_close")} onClick={onClose}>×</button>
+        <div className="learning-dialog-header-end">
+          <GpuTemperature celsius={hostState.data?.gpuTemperatureC} />
+          <button type="button" className="learning-dialog-close" aria-label={tr("interface.learning_close")}
+            title={tr("interface.learning_close")} onClick={onClose}>×</button>
+        </div>
       </header>
       <p className="learning-note">{tr("interface.learning_start_note")}</p>
       {state === undefined ? (
@@ -443,7 +516,6 @@ function LearningDialog({ state, error, onClose }: {
                   <th scope="col">{tr("interface.learning_column_level")}</th>
                   <th scope="col">{tr("interface.learning_column_status")}</th>
                   <th scope="col" className="learning-progress-column">{tr("interface.learning_column_progress")}</th>
-                  <th scope="col" title={tr("interface.learning_eta_note")}>{tr("interface.learning_column_eta")}</th>
                   <th scope="col" className="learning-model">{tr("interface.learning_column_model")}</th>
                   <th scope="col">{tr("interface.learning_column_command")}</th>
                 </tr>
@@ -456,7 +528,6 @@ function LearningDialog({ state, error, onClose }: {
               </tbody>
             </table>
           </div>
-          <p className="learning-footnote">{tr("interface.learning_eta_note")}</p>
           {(stopRequested || levels.some((level) => level.status === "stopping")) && (
             <p className="learning-info" role="status">{tr("interface.learning_stop_note")}</p>
           )}

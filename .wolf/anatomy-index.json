@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-06T13:20:09.400Z",
-    "fileCount": 724,
+    "lastScanned": "2026-12-06T14:15:02.513Z",
+    "fileCount": 725,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "e209f5ab80cdea7177248b8d44b63917d07de5d39b72523eeebd1b4b06915a13",
-    "storeUpdatedAt": "2026-12-06T13:20:09.412Z",
-    "rootHash": "26d1c684a8e4b072"
+    "renderedHash": "0809d4be172fc39c8224f973e3d17456f5ca57fc5c0738257dbd9f91606395fc",
+    "storeUpdatedAt": "2026-12-06T14:15:02.525Z",
+    "rootHash": "279e4944e1b17c0a"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -169,12 +169,12 @@
       ]
     },
     "src/frontend/styles.css": {
-      "description": "Styles: 88 rules, 22 vars",
-      "tokens": 21935,
-      "hash": "f8b9dab37ccfbae8",
-      "size": 76775,
-      "mtimeMs": 1796553442611.557,
-      "updatedAt": "2026-12-06T10:37:22.845Z",
+      "description": "Styles: 92 rules, 22 vars",
+      "tokens": 22022,
+      "hash": "1115d9d1086a8c41",
+      "size": 77078,
+      "mtimeMs": 1796566212678.6814,
+      "updatedAt": "2026-12-06T14:10:13.581Z",
       "source": "hook"
     },
     "src/backend/core/texts.py": {
@@ -980,11 +980,11 @@
     },
     "src/backend/resources/texts.ro.toml": {
       "description": "Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română.",
-      "tokens": 18721,
-      "hash": "593526d8d8b7419b",
-      "size": 72375,
-      "mtimeMs": 1796553431926.6907,
-      "updatedAt": "2026-12-06T10:37:12.206Z",
+      "tokens": 19458,
+      "hash": "3be142c4fa03072b",
+      "size": 75192,
+      "mtimeMs": 1796566501289.0193,
+      "updatedAt": "2026-12-06T14:15:01.541Z",
       "source": "hook"
     },
     "src/frontend/components/Composer.tsx": {
@@ -7706,11 +7706,11 @@
     },
     "src/backend/resources/texts.en.toml": {
       "description": "English application copy. Keys and named parameters match texts.ro.toml exactly.",
-      "tokens": 17979,
-      "hash": "21d2be46e9f63007",
-      "size": 67607,
-      "mtimeMs": 1796553432985.2532,
-      "updatedAt": "2026-12-06T10:37:13.236Z",
+      "tokens": 18687,
+      "hash": "73398de684433155",
+      "size": 70260,
+      "mtimeMs": 1796566502241.9724,
+      "updatedAt": "2026-12-06T14:15:02.512Z",
       "source": "hook"
     },
     "src/backend/migrations/032_bilingual_chunks.sql": {
@@ -14837,33 +14837,54 @@
     },
     "src/frontend/components/LocalModelsDock.tsx": {
       "description": "RUNTIMES",
-      "tokens": 1518,
-      "hash": "868e0256ffb693cd",
-      "size": 5316,
-      "mtimeMs": 1795698624149.4065,
-      "updatedAt": "2026-11-26T13:10:24.988Z",
+      "tokens": 2456,
+      "hash": "36920adbf6cca607",
+      "size": 8601,
+      "mtimeMs": 1796566067275.002,
+      "updatedAt": "2026-12-06T14:07:48.132Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "gigabytes",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 28,
+          "tokens": 58
+        },
+        {
+          "name": "MemoryUsage",
+          "kind": "fn",
+          "startLine": 29,
+          "endLine": 49,
+          "tokens": 279
+        },
+        {
+          "name": "HostUsage",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 67,
+          "tokens": 206
+        },
+        {
           "name": "initiallyOpen",
           "kind": "fn",
-          "startLine": 24,
-          "endLine": 32,
+          "startLine": 68,
+          "endLine": 76,
           "tokens": 56
         },
         {
           "name": "Placement",
           "kind": "fn",
-          "startLine": 33,
-          "endLine": 59,
-          "tokens": 344
+          "startLine": 77,
+          "endLine": 104,
+          "tokens": 363
         },
         {
           "name": "LocalModelsDock",
           "kind": "fn",
-          "startLine": 60,
-          "endLine": 128,
-          "tokens": 830
+          "startLine": 105,
+          "endLine": 194,
+          "tokens": 1163
         }
       ]
     },
@@ -16341,123 +16362,151 @@
     },
     "src/frontend/components/LearningControl.tsx": {
       "description": "STATUS_LABELS",
-      "tokens": 8048,
-      "hash": "dadd7ce8ce9252e7",
-      "size": 28177,
-      "mtimeMs": 1796141322864.3782,
-      "updatedAt": "2026-12-01T16:08:43.174Z",
+      "tokens": 8953,
+      "hash": "5704a0f190747512",
+      "size": 31345,
+      "mtimeMs": 1796566500317.1648,
+      "updatedAt": "2026-12-06T14:15:00.581Z",
       "source": "hook",
       "symbols": [
         {
           "name": "number",
           "kind": "fn",
-          "startLine": 86,
-          "endLine": 87,
+          "startLine": 102,
+          "endLine": 103,
           "tokens": 19
         },
         {
           "name": "formatEta",
           "kind": "fn",
-          "startLine": 88,
-          "endLine": 95,
+          "startLine": 104,
+          "endLine": 111,
           "tokens": 120
         },
         {
           "name": "formatDuration",
           "kind": "fn",
-          "startLine": 96,
-          "endLine": 102,
+          "startLine": 112,
+          "endLine": 118,
           "tokens": 104
         },
         {
           "name": "formatDate",
           "kind": "fn",
-          "startLine": 103,
-          "endLine": 111,
-          "tokens": 109
+          "startLine": 119,
+          "endLine": 128,
+          "tokens": 126
         },
         {
           "name": "ProgressUnits",
           "kind": "fn",
-          "startLine": 112,
-          "endLine": 121,
-          "tokens": 107
+          "startLine": 129,
+          "endLine": 132,
+          "tokens": 32
         },
         {
           "name": "outdatedText",
           "kind": "fn",
-          "startLine": 122,
-          "endLine": 126,
+          "startLine": 133,
+          "endLine": 137,
           "tokens": 78
         },
         {
           "name": "summary",
           "kind": "fn",
-          "startLine": 127,
-          "endLine": 150,
+          "startLine": 138,
+          "endLine": 161,
           "tokens": 366
         },
         {
           "name": "commandError",
           "kind": "fn",
-          "startLine": 151,
-          "endLine": 154,
+          "startLine": 162,
+          "endLine": 165,
           "tokens": 46
         },
         {
           "name": "stateError",
           "kind": "fn",
-          "startLine": 155,
-          "endLine": 158,
+          "startLine": 166,
+          "endLine": 169,
           "tokens": 44
         },
         {
           "name": "LanguageLine",
           "kind": "fn",
-          "startLine": 159,
-          "endLine": 178,
-          "tokens": 338
+          "startLine": 170,
+          "endLine": 206,
+          "tokens": 550
         },
         {
-          "name": "PreparationProgress",
+          "name": "levelTasks",
           "kind": "fn",
-          "startLine": 179,
-          "endLine": 215,
-          "tokens": 393
+          "startLine": 207,
+          "endLine": 211,
+          "tokens": 73
+        },
+        {
+          "name": "currentTask",
+          "kind": "fn",
+          "startLine": 212,
+          "endLine": 220,
+          "tokens": 106
+        },
+        {
+          "name": "capitalize",
+          "kind": "fn",
+          "startLine": 221,
+          "endLine": 224,
+          "tokens": 76
+        },
+        {
+          "name": "useStepEta",
+          "kind": "fn",
+          "startLine": 225,
+          "endLine": 244,
+          "tokens": 256
+        },
+        {
+          "name": "LevelProgress",
+          "kind": "fn",
+          "startLine": 245,
+          "endLine": 305,
+          "tokens": 912
         },
         {
           "name": "LevelRow",
           "kind": "fn",
-          "startLine": 216,
-          "endLine": 309,
-          "tokens": 1290
+          "startLine": 306,
+          "endLine": 384,
+          "tokens": 922
         },
         {
           "name": "LearningDialog",
           "kind": "fn",
-          "startLine": 310,
-          "endLine": 503,
-          "tokens": 2965
+          "startLine": 385,
+          "endLine": 581,
+          "tokens": 2983
         },
         {
           "name": "playFinishedChime",
           "kind": "fn",
-          "startLine": 504,
-          "endLine": 525,
+          "startLine": 582,
+          "endLine": 603,
           "tokens": 304
         },
         {
           "name": "useFinishedChime",
           "kind": "fn",
-          "startLine": 526,
-          "endLine": 538,
+          "startLine": 604,
+          "endLine": 616,
           "tokens": 164
         },
         {
           "name": "LearningControl",
           "kind": "fn",
-          "startLine": 539,
-          "endLine": 560,
+          "startLine": 617,
+          "endLine": 638,
           "tokens": 286
         }
       ]
@@ -21666,6 +21715,15 @@
           "tokens": 1088
         }
       ]
+    },
+    "src/frontend/components/GpuTemperature.tsx": {
+      "description": "The GPU temperature's colour band: up to 50 °C green, to 60 yellow, to 70 red, above it a",
+      "tokens": 269,
+      "hash": "8686583068e13dd1",
+      "size": 945,
+      "mtimeMs": 1796566056728.0432,
+      "updatedAt": "2026-12-06T14:07:37.646Z",
+      "source": "hook"
     }
   },
   "preamble": [

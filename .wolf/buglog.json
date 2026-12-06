@@ -14809,6 +14809,114 @@
       "last_seen": "2026-12-06T13:20:09.433Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/frontend/components/LocalModelsDock.tsx",
+      "root_cause": "Had \"./LearningControl\"",
+      "fix": "Changed to \"./GpuTemperature\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-824",
+      "timestamp": "2026-12-06T14:07:48.277Z",
+      "last_seen": "2026-12-06T14:07:48.277Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Missing guard clause",
+      "file": "src/frontend/components/LearningControl.tsx",
+      "root_cause": "No early return/throw for edge case: level.preparation",
+      "fix": "Added guard clause: if (level.preparation)",
+      "tags": [
+        "auto-detected",
+        "guard-clause",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-825",
+      "timestamp": "2026-12-06T14:08:38.501Z",
+      "last_seen": "2026-12-06T14:08:38.501Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of LearningControl.tsx",
+      "file": "src/frontend/components/LearningControl.tsx",
+      "root_cause": "9 lines replaced/restructured",
+      "fix": "Rewrote 27→19 lines (9 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-826",
+      "timestamp": "2026-12-06T14:09:00.999Z",
+      "last_seen": "2026-12-06T14:09:00.999Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Null/undefined access in LearningControl.tsx",
+      "file": "src/frontend/components/LearningControl.tsx",
+      "root_cause": "Property access on potentially null/undefined value",
+      "fix": "Added null safety (optional chaining or null check)",
+      "tags": [
+        "auto-detected",
+        "null-safety",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-827",
+      "timestamp": "2026-12-06T14:09:18.392Z",
+      "last_seen": "2026-12-06T14:09:18.392Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "src/frontend/components/LearningControl.tsx",
+      "root_cause": "Was returning: <li>{parts.join(\" · \")}</li>;",
+      "fix": "Now returns: (",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-828",
+      "timestamp": "2026-12-06T14:09:39.209Z",
+      "last_seen": "2026-12-06T14:09:39.209Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "CSS fix: display",
+      "file": "src/frontend/styles.css",
+      "root_cause": "display: block → flex",
+      "fix": "Changed display: block → flex",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-829",
+      "timestamp": "2026-12-06T14:09:59.334Z",
+      "last_seen": "2026-12-06T14:09:59.334Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -15690,7 +15798,13 @@
     "43db62c5-1c6f-4880-aa44-7a02cbee94bc": true,
     "e4ea6622-7b8f-459f-897e-c1a4425c9fe7": true,
     "866b67b0-aaf8-49ad-afcd-36d1daa45c89": true,
-    "6c92bf6f-d441-4aa0-84f1-ff8ec51fe014": true
+    "6c92bf6f-d441-4aa0-84f1-ff8ec51fe014": true,
+    "f79ae9d3-ce64-4408-8e53-e2b475055e0b": true,
+    "8bc69171-6447-4be8-8129-778f0e5433a1": true,
+    "0380b217-b587-49e3-983c-5fc4d3679230": true,
+    "029d3a03-5ca2-4093-a7a0-f9391a7e32ff": true,
+    "04811ec6-2b01-46fc-929f-e9bebdd092de": true,
+    "c4afb57a-803c-4918-bb92-6140b8f6dd34": true
   },
-  "next_id": 824
+  "next_id": 830
 }

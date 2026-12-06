@@ -700,7 +700,6 @@ export const TEXT_PARAMETERS = {
   "interface.learning_column_level": [],
   "interface.learning_column_status": [],
   "interface.learning_column_progress": [],
-  "interface.learning_column_eta": [],
   "interface.learning_column_model": [],
   "interface.learning_column_command": [],
   "interface.learning_level_1": [],
@@ -759,11 +758,6 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.learning_phase_preparing": [],
   "interface.learning_phase_writing": [],
-  "interface.learning_preparing_step": [
-    "name",
-    "step",
-    "steps"
-  ],
   "interface.learning_preparing_facts": [],
   "interface.learning_preparing_conditions": [],
   "interface.learning_preparing_products": [],
@@ -823,7 +817,15 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.learning_generation_measuring": [],
   "interface.learning_eta_estimating": [],
-  "interface.learning_eta_note": [],
+  "interface.learning_task_line": [
+    "eta",
+    "task",
+    "tasks"
+  ],
+  "interface.learning_subtask_eta": [
+    "eta"
+  ],
+  "interface.learning_eta_unknown": [],
   "interface.learning_eta_less_than_minute": [],
   "interface.learning_eta_minutes": [
     "minutes"

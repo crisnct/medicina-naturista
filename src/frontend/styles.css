@@ -1706,18 +1706,18 @@ p.source-important {
 .privacy-points strong { display: block; margin-bottom: 2px; color: #1f3a2a; font-size: 14px; }
 .privacy-points p { margin: 0; color: var(--nature-muted); font-size: 14px; line-height: 1.45; }
 /* Full-bleed gray footer band: it reaches the edges of the white card and follows its rounded bottom corners. */
-.source-notice { display: flex; flex-direction: column; gap: 12px; margin: 4px -22px -18px; padding: 14px 22px; border-top: 1px solid #2a2a28; border-radius: 0 0 21px 21px; background: #121211; color: #f4eee3; }
-.source-notice .privacy-chip { background: #1e1e1c; border-color: #3a3a37; color: #f4eee3; }
-.source-notice .privacy-chip:hover { background: #2a2a27; }
+.source-notice { display: flex; flex-direction: column; gap: 12px; margin: 4px -22px -18px; padding: 14px 22px; border-top: 1px solid #2f5a45; border-radius: 0 0 21px 21px; background: #17382b; color: #f4eee3; }
+.source-notice .privacy-chip { background: #1f4a39; border-color: #3a6b55; color: #f4eee3; }
+.source-notice .privacy-chip:hover { background: #28594a; }
 .source-notice .privacy-chip:focus-visible, .source-notice .legal-links a:focus-visible { outline-color: #f4eee3; }
 .source-notice .legal-links a { color: #f4eee3; }
 .source-notice .legal-links a:hover { color: #fff8ec; }
-.source-notice .privacy-card { background: #1a1a18; border-color: #34342f; }
+.source-notice .privacy-card { background: #1f4a39; border-color: #3a6b55; }
 .source-notice .privacy-card h3, .source-notice .privacy-points strong, .source-notice .privacy-point-icon, .source-notice .privacy-points .privacy-extra { color: #f4eee3; }
-.source-notice .privacy-points p { color: #cfc8bb; }
-.source-notice .privacy-actions { border-top-color: #34342f; }
-.source-notice .privacy-delete { background: transparent; border-color: #8a4a44; color: #f0a79f; }
-.source-notice .privacy-delete:hover:not(:disabled) { background: #2a1d1b; }
+.source-notice .privacy-points p { color: #d3d9cb; }
+.source-notice .privacy-actions { border-top-color: #3a6b55; }
+.source-notice .privacy-delete { background: #c62828; border-color: #8e1b1b; color: #fff; }
+.source-notice .privacy-delete:hover:not(:disabled) { background: #a81f1f; }
 .source-notice .privacy-delete-error { color: #f0a79f; }
 .legal-links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; }
 .legal-links a { color: var(--nature-primary); text-decoration: underline; text-underline-offset: 2px; }
@@ -1736,10 +1736,10 @@ p.source-important {
 .privacy-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #d9e8dc; }
 .privacy-delete {
     display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px;
-    border: 1px solid #e3b8b8; border-radius: 10px; background: #fff;
-    color: var(--nature-danger); font-size: 14px; font-weight: 600; cursor: pointer;
+    border: 1px solid #8e1b1b; border-radius: 10px; background: #c62828;
+    color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
 }
-.privacy-delete:hover:not(:disabled) { background: #fdf0f0; }
+.privacy-delete:hover:not(:disabled) { background: #a81f1f; }
 .privacy-delete:disabled { opacity: .6; cursor: default; }
 .privacy-delete-error { color: var(--nature-danger); font-size: 13px; }
 .cat-label-text { overflow-wrap: anywhere; }
@@ -2236,8 +2236,7 @@ p.source-important {
     background: var(--nature-soft);
     cursor: pointer;
 }
-.learning-note, .learning-footnote { color: var(--nature-muted); }
-.learning-footnote { font-size: 12px; }
+.learning-note { color: var(--nature-muted); }
 .learning-continue { display: flex; align-items: center; gap: 8px; margin-left: 8px; color: var(--nature-text); cursor: pointer; }
 .learning-continue:has(input:disabled) { color: var(--nature-muted); cursor: default; }
 .learning-alert, .learning-info { padding: 8px 10px; border-radius: 8px; }
@@ -2327,9 +2326,25 @@ p.source-important {
 .learning-phase { font-size: 12px; color: var(--nature-muted); }
 /* The live generation speed goes on its own line, under the phase. */
 .learning-generation { display: block; white-space: nowrap; font-variant-numeric: tabular-nums; }
-/* The step of a level-2 preparation, on its own line under the phase. */
-.learning-preparing-step { display: block; }
-.learning-eta { white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* The level's task and total time ("Task 2/6 - ETA ~25 min"), over the bar of the task at hand. */
+.learning-task-line { display: block; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.learning-task-description, .learning-task-eta { display: block; }
+.learning-task-eta { white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* A task that cannot be measured: a bar segment that slides back and forth. */
+.learning-progress-indeterminate > span {
+    width: 35%;
+    animation: learning-progress-slide 1.4s ease-in-out infinite alternate;
+}
+@keyframes learning-progress-slide {
+    from { transform: translateX(0); }
+    to { transform: translateX(185%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .learning-progress-indeterminate > span { width: 100%; animation: none; opacity: .4; }
+}
+/* The build time and the units, under the publication line of a language. */
+.learning-language-details { display: block; }
+.learning-dialog-header-end { display: flex; align-items: center; gap: 10px; }
 /* The count with its unit and the model name keep one line: the table widens their columns and
    the state column, which wraps, gives the room. */
 .learning-units { display: block; white-space: nowrap; font-variant-numeric: tabular-nums; }

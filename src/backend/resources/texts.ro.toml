@@ -560,7 +560,6 @@ learning_failed_herb_rankings = "Ultima rulare L{level} a eșuat: clasamentul re
 learning_column_level = "Nivel"
 learning_column_status = "Stare"
 learning_column_progress = "Progres"
-learning_column_eta = "ETA"
 learning_column_model = "Model"
 learning_column_command = "Comandă"
 learning_level_1 = "Afirmații, fapte și întrebări"
@@ -600,8 +599,6 @@ learning_phase_consolidating = "consolidare: fapte, conflicte și graf"
 learning_units_dossiers = "{done} / {total} dosare"
 learning_phase_preparing = "pregătirea dosarelor"
 learning_phase_writing = "scrierea dosarelor"
-# Parameters: step, steps, name
-learning_preparing_step = "pasul {step} din {steps}: {name}"
 learning_preparing_facts = "citirea faptelor L1"
 learning_preparing_conditions = "dosarele afecțiunilor"
 learning_preparing_products = "dosarele produselor"
@@ -642,7 +639,11 @@ learning_active_requests = "{requests} cereri active"
 # Parameters: requests
 learning_generation_measuring = "se măsoară tok/s…"
 learning_eta_estimating = "se estimează…"
-learning_eta_note = "ETA fără pauze; în timpul extragerii nu include calculul final al vectorilor."
+# Parameters: task, tasks, eta
+learning_task_line = "Task {task}/{tasks} - ETA {eta}"
+# Parameters: eta
+learning_subtask_eta = "ETA: {eta}"
+learning_eta_unknown = "necunoscut"
 learning_eta_less_than_minute = "< 1 min"
 # Parameters: minutes
 learning_eta_minutes = "~{minutes} min"
