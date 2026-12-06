@@ -53,6 +53,7 @@ const points: { icon: ReactNode; label: string; text: string; extra?: string }[]
 
 // A compact chip that opens a short privacy card; the medical warning lives in the first-visit notice.
 export function PrivacyNotice() {
+  const [open, setOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -76,13 +77,17 @@ export function PrivacyNotice() {
 
   return (
     <footer className="source-notice">
-      <details className="privacy-details">
-        <summary className="privacy-chip">
+      <div className="privacy-bar">
+        <button type="button" className="privacy-chip" aria-expanded={open} aria-controls="privacy-card"
+          onClick={() => setOpen((value) => !value)}>
           <ShieldIcon filled />
           <span>{tr("interface.app_data_usage_toggle")}</span>
           <svg {...svgProps} width={12} height={12} strokeWidth={2.4} className="privacy-chevron"><path d="m6 9 6 6 6-6" /></svg>
-        </summary>
-        <section className="privacy-card" aria-labelledby="privacy-card-title">
+        </button>
+        <LegalLinks className="legal-links" />
+      </div>
+      {open && (
+        <section id="privacy-card" className="privacy-card" aria-labelledby="privacy-card-title">
           <h3 id="privacy-card-title"><ShieldIcon />{tr("interface.app_data_usage_title")}</h3>
           <ul className="privacy-points">
             {points.map((point) => (
@@ -103,8 +108,7 @@ export function PrivacyNotice() {
             {failed && <span role="alert" className="privacy-delete-error">{tr("interface.app_data_usage_delete_failed")}</span>}
           </div>
         </section>
-      </details>
-      <LegalLinks className="legal-links" />
+      )}
     </footer>
   );
 }

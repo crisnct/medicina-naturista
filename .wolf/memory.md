@@ -5059,3 +5059,14 @@ description: chronological action log per session, consolidated weekly
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
 | 12:57 | Created .github/dependabot.yml | — | ~431 |
+
+## Session: 2026-12-06 12:58
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 13:00 | Created src/backend/migrations/057_admin_notices.sql | — | ~568 |
+| 13:00 | Created src/backend/core/admin_notices.py | — | ~735 |
+| 13:00 | Created src/backend/persistence/admin_notices.py | — | ~837 |
+| 13:01 | Edited src/scripts/llm_host_agent.py | modified _write_stop_file() | ~77 |
+<!-- session:NjFhMTFkMTItYzUzNS00YjVjLTk4YzctMmVmMjRiOGMzZjlj -->
+| 2026-12-06T11:46:13.296Z | E12 admin notices: migration 057, core/persistence admin_notices, GET/POST /api/admin/notices, build_knowledge notify_finished/interrupted, pause reason in stop file, chat app_notice message, texts RO/EN, README+plan | src/backend/migrations/057_admin_notices.sql,src/backend/core/admin_notices.py,src/backend/persistence/admin_notices.py,src/scripts/build_knowledge.py,src/scripts/llm_host_agent.py,src/backend/web/main.py,src/frontend/hooks/useAdminNotices.ts | 684 py tests + 58 vitest pass, ruff/tsc clean; 057 not applied |

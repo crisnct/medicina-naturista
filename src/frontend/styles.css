@@ -343,6 +343,10 @@ body {
 
 .welcome-message .message-line { font-size: 14px; line-height: 1.5; }
 
+/* A message the application wrote on its own initiative, for the admin. */
+.app-notice .message { border-left: 3px solid #5f8f6a; }
+.app-notice-label { display: block; margin-bottom: 4px; color: #5f6b61; font-size: 12px; font-weight: 600; }
+
 .message-line {
     margin: 0.15em 0;
     font-size: 14px;
@@ -1673,18 +1677,18 @@ p.source-important {
 }
 .source-important strong { color: var(--nature-warning); }
 /* Privacy chip + card (footer). */
-.privacy-details { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.privacy-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; }
 .privacy-chip {
     display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px;
     border: 1px solid #cfe3d3; border-radius: 10px; background: #eaf4ec;
     color: var(--nature-primary); font-size: 14px; font-weight: 600; cursor: pointer;
-    list-style: none; user-select: none;
+    font: inherit; font-size: 14px; font-weight: 600; user-select: none;
 }
 .privacy-chip::-webkit-details-marker { display: none; }
 .privacy-chip:hover { background: #e0efe3; }
 .privacy-chip:focus-visible { outline: 2px solid var(--nature-primary); outline-offset: 2px; }
 .privacy-chevron { transition: transform .15s ease; }
-.privacy-details[open] .privacy-chevron { transform: rotate(180deg); }
+.privacy-chip[aria-expanded="true"] .privacy-chevron { transform: rotate(180deg); }
 .privacy-icon { flex: 0 0 auto; }
 .privacy-card {
     width: 100%; box-sizing: border-box; padding: 16px 20px;

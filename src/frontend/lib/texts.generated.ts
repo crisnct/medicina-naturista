@@ -658,6 +658,7 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.local_models_unload_failed": [],
   "interface.learning_title": [],
+  "interface.app_notice_label": [],
   "interface.learning_open": [],
   "interface.learning_close": [],
   "interface.learning_summary_stopped": [],

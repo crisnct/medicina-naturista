@@ -11980,8 +11980,8 @@
       "observed_worktree": "D:\\Workspace\\medicina-naturista",
       "id": "bug-666",
       "timestamp": "2026-11-26T13:04:51.728Z",
-      "last_seen": "2026-11-26T13:04:51.728Z",
-      "occurrences": 1,
+      "last_seen": "2026-12-06T11:01:39.863Z",
+      "occurrences": 2,
       "related_bugs": []
     },
     {
@@ -15670,7 +15670,8 @@
     "f81b2520-a3f7-41e2-8cdf-0cf7a2d2bdad": true,
     "cf2c9689-c7b8-4988-9bab-86feb2c4e79d": true,
     "43db62c5-1c6f-4880-aa44-7a02cbee94bc": true,
-    "e4ea6622-7b8f-459f-897e-c1a4425c9fe7": true
+    "e4ea6622-7b8f-459f-897e-c1a4425c9fe7": true,
+    "866b67b0-aaf8-49ad-afcd-36d1daa45c89": true
   },
   "next_id": 823
 }

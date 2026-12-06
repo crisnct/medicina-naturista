@@ -8,6 +8,7 @@ import type {
   LocalModelRuntime,
   LocalModelsState,
   LearningState,
+  AdminNotice,
   HerbEvidenceKind,
   HerbSafetyPage,
   HerbSafetyEvidencePage,
@@ -223,6 +224,13 @@ export const api = {
     method: "POST",
     body: JSON.stringify(level === null ? { all: true } : { level }),
     signal: AbortSignal.timeout(30000),
+  }),
+  // The application's messages for the admin: each is handed out once, in the interface language.
+  getAdminNotices: (language: string, signal?: AbortSignal) => request<{ notices: AdminNotice[] }>(`/api/admin/notices?language=${encodeURIComponent(language)}`, {
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
+  }),
+  markAdminNoticeRead: (id: number) => request<void>(`/api/admin/notices/${id}/read`, {
+    method: "POST", signal: AbortSignal.timeout(15000),
   }),
   search: (revision?: number) => request<MessagesResponse>("/api/search", {
     method: "POST", headers: revision === undefined ? {} : { "X-Context-Revision": String(revision) },

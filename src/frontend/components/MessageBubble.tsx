@@ -7,6 +7,7 @@ import { HerbConditionsPanel } from "./HerbConditionsPanel";
 import { KnowledgeLevelPanel } from "./KnowledgeLevelPanel";
 import { ReportFeedbackPanel } from "./ReportFeedbackPanel";
 import { DoctorAvatar } from "./DoctorAvatar";
+import { tr } from "../lib/texts";
 import type { GenerationFeedback } from "../lib/generationFeedback";
 
 export function MessageBubble({
@@ -38,6 +39,20 @@ export function MessageBubble({
   switch (message.kind) {
     case "herb_conditions":
       return <div className="message-wrap bot unwrapped"><HerbConditionsPanel message={message} /></div>;
+    case "app_notice":
+      return (
+        <div className="message-wrap assistant app-notice">
+          <div className="message">
+            <div className="chatbot-message-content">
+              <DoctorAvatar />
+              <div className="chatbot-message-text">
+                <small className="app-notice-label">{tr("interface.app_notice_label")}</small>
+                <div>{renderRecommendationText(message.content)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
     case "knowledge_level":
       return <div className="message-wrap bot unwrapped"><KnowledgeLevelPanel message={message} /></div>;
     case "fragments":

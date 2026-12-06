@@ -58,6 +58,7 @@ from backend.ai.retrieval import Retriever
 from backend.ai.search import SearchSignals, published_query_model
 from backend.ai.search import warm_up as warm_up_search
 from backend.config import Settings, configure_settings
+from backend.core.admin_notices import render_notice
 from backend.core.consent import CONSENT_VERSION
 from backend.core.contracts import (
     AIProtocol,
@@ -109,6 +110,7 @@ from backend.core.report_models import (
 from backend.core.sessions import SessionStore
 from backend.core.texts import catalog, public_catalog, tr
 from backend.integrations.gmail import send_report
+from backend.persistence.admin_notices import PostgresAdminNotices
 from backend.persistence.learning_status import PostgresLearningSnapshot
 from backend.persistence.report_feedback import PostgresReportFeedbackRepository
 from backend.persistence.report_metrics import PostgresReportMetricsRepository
@@ -1020,6 +1022,38 @@ def post_learning_stop(payload: LearningStopRequest, request: Request):
     return _learning(request).stop(payload.level)
 
 
+# The application's own messages for the admin (plan 2026-11-27, 8.3), in the interface language.
+# Each is handed out once (the next request never repeats it); everyone else gets 403.
+def _admin_notices(request: Request) -> PostgresAdminNotices:
+    if not getattr(request.state, "owner_authorized", False):
+        raise ApplicationError("MODEL_FORBIDDEN", tr("errors.admin_notices_forbidden"), 403)
+    notices = _deps(request).admin_notices
+    if notices is None:
+        raise ApplicationError(
+            "ADMIN_NOTICES_UNAVAILABLE", tr("errors.admin_notices_unavailable"), 503
+        )
+    return notices
+
+
+@router.get("/api/admin/notices")
+def get_admin_notices(request: Request, language: Literal["ro", "en"] = Query()):
+    messages = []
+    for notice in _admin_notices(request).take():
+        try:
+            text = render_notice(notice, language)
+        except (KeyError, ValueError):
+            logger.warning("admin_notice_not_rendered id=%s kind=%s", notice.notice_id, notice.kind)
+            continue
+        messages.append({"id": notice.notice_id, "text": text, "createdUtc": notice.created_utc})
+    return {"notices": messages}
+
+
+@router.post("/api/admin/notices/{notice_id}/read", status_code=204)
+def post_admin_notice_read(request: Request, notice_id: int = Path(ge=1, le=9223372036854775807)):
+    _admin_notices(request).mark_read(notice_id)
+    return Response(status_code=204)
+
+
 @router.post("/api/search")
 def post_search(request: Request):
     deps = _deps(request)
@@ -1710,6 +1744,7 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
                     recommend_report_thinking=metrics_repository.recommend_thinking_tokens,
                     model_runtime=model_runtime,
                     local_models=LocalModels(cfg) if cfg.llm_orchestrator_url else None,
+                    admin_notices=PostgresAdminNotices(get_pool),
                     learning=LearningControl(
                         cfg,
                         PostgresLearningSnapshot(get_pool, knowledge_models(cfg)),

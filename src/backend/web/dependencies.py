@@ -36,6 +36,7 @@ from backend.core.contracts import (
 from backend.core.owner_auth import OwnerAuth
 from backend.core.rate_limits import RateLimiter
 from backend.core.sessions import SessionStore
+from backend.persistence.admin_notices import PostgresAdminNotices
 
 
 @dataclass
@@ -70,6 +71,7 @@ class Dependencies:
     report_herb_safety: LoadReportHerbSafety | None = None
     local_models: ReadLocalModels | None = None
     learning: ControlLearning | None = None
+    admin_notices: PostgresAdminNotices | None = None
     knowledge_lookup: LookupKnowledgeLevel | None = None
     # The knowledge levels at answer time (ai/knowledge_report.py); None uses the published ones.
     route_conditions: IdentifyCondition | None = None

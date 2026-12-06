@@ -8,6 +8,7 @@ switched active, in one transaction, and the previous run stays active until the
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -28,6 +29,7 @@ from backend.ai.knowledge_l1 import CatalogEntry
 from backend.ai.knowledge_l4_validation import Passage
 from backend.ai.knowledge_themes import LINKED, ThemeDossier, read_dossier
 from backend.core.learning import IndexChanges, KnowledgeRun
+from backend.persistence.admin_notices import add_notice
 
 # Advisory lock of the knowledge builds; distinct from INDEX_LOCK and the migration lock.
 KNOWLEDGE_LOCK = 7261040247
@@ -138,6 +140,9 @@ class NewItem:
     input_sha256: str
 
 
+logger = logging.getLogger(__name__)
+
+
 @dataclass(frozen=True)
 class Run:
     run_id: int
@@ -154,6 +159,24 @@ class KnowledgeRepository:
 
     def close(self) -> None:
         self._connection.close()
+
+    # A message for the admin's chat (plan 8.3). A build never fails because a message could not
+    # be written (a schema without migration 057 included): the log has the reason.
+    def notify(self, kind: str, params: Mapping[str, Any], dedup_key: str | None = None) -> None:
+        try:
+            add_notice(self._connection, kind, params, dedup_key)
+        except psycopg.Error:
+            logger.warning("admin_notice_not_written kind=%s", kind, exc_info=True)
+
+    # The units done and in total of the latest non-sample run of a language and level.
+    def run_progress(self, language: str, level: int) -> tuple[int, int]:
+        row = self._connection.execute(
+            "SELECT units_done, units_total FROM knowledge_runs "
+            "WHERE language = %s AND level = %s AND NOT counters ? 'sample' "
+            "ORDER BY created_utc DESC, run_id DESC LIMIT 1",
+            (language, level),
+        ).fetchone()
+        return (int(row[0] or 0), int(row[1] or 0)) if row else (0, 0)
 
     # Session lock for the whole build; False when another build holds it.
     def try_lock(self) -> bool:

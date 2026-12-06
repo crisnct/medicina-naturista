@@ -896,7 +896,7 @@ class KnowledgeJobs:
                 )
                 logger.warning("knowledge_killed level=%s", self._level)
                 return {**self._snapshot(), "state": "killed"}
-            _write_stop_file()
+            _write_stop_file("pause")
             logger.info("knowledge_pausing level=%s", self._level)
             return {**self._snapshot(), "state": "pausing"}
 
@@ -1029,9 +1029,11 @@ def knowledge_stop_file() -> Path:
     return Path(tempfile.gettempdir()) / KNOWLEDGE_STOP_NAME
 
 
-def _write_stop_file() -> None:
+# The first line says why: a build tells a pause for a local report (no message for the admin) from
+# the admin's stop.
+def _write_stop_file(reason: str = "stop") -> None:
     try:
-        knowledge_stop_file().write_text(f"{os.getpid()}\n", encoding="ascii")
+        knowledge_stop_file().write_text(f"{reason}\n{os.getpid()}\n", encoding="ascii")
     except OSError as exc:
         logger.error("knowledge_stop_file_failed type=%s", type(exc).__name__)
         raise AgentError(500, "KNOWLEDGE_STOP_FAILED") from None

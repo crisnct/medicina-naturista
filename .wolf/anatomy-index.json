@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-06T10:57:09.084Z",
-    "fileCount": 719,
+    "lastScanned": "2026-12-06T11:01:39.829Z",
+    "fileCount": 722,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "fba75321da434385a4b514f3323cf218c9a760cff2809c345b8b2c2025fef7c4",
-    "storeUpdatedAt": "2026-12-06T10:57:09.095Z",
-    "rootHash": "31da1333d8d4d90d"
+    "renderedHash": "eb3994b84228da095b85e879a4e05e1df693a0b8e3561e0e442c11eaf51c6aa8",
+    "storeUpdatedAt": "2026-12-06T11:01:39.842Z",
+    "rootHash": "ea87c861cad32aa0"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -14388,11 +14388,11 @@
     },
     "src/scripts/llm_host_agent.py": {
       "description": "Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build.",
-      "tokens": 17796,
-      "hash": "6bf00a4c8aa492a9",
-      "size": 62289,
-      "mtimeMs": 1795963082746.1245,
-      "updatedAt": "2026-11-29T14:38:03.214Z",
+      "tokens": 18412,
+      "hash": "4a963a8b6b1ebfba",
+      "size": 64444,
+      "mtimeMs": 1796554899592.4038,
+      "updatedAt": "2026-12-06T11:01:39.828Z",
       "source": "hook",
       "symbols": [
         {
@@ -14421,174 +14421,188 @@
           "kind": "fn",
           "startLine": 188,
           "endLine": 210,
-          "tokens": 258
+          "tokens": 264
+        },
+        {
+          "name": "ram_usage_gb",
+          "kind": "fn",
+          "startLine": 211,
+          "endLine": 222,
+          "tokens": 170
+        },
+        {
+          "name": "gpu_usage",
+          "kind": "fn",
+          "startLine": 223,
+          "endLine": 254,
+          "tokens": 329
         },
         {
           "name": "process_memory_gb",
           "kind": "fn",
-          "startLine": 211,
-          "endLine": 238,
+          "startLine": 255,
+          "endLine": 282,
           "tokens": 338
         },
         {
           "name": "release_wsl_cache",
           "kind": "fn",
-          "startLine": 239,
-          "endLine": 267,
+          "startLine": 283,
+          "endLine": 311,
           "tokens": 299
         },
         {
           "name": "adaptive_cap",
           "kind": "fn",
-          "startLine": 268,
-          "endLine": 275,
+          "startLine": 312,
+          "endLine": 319,
           "tokens": 80
         },
         {
           "name": "prefill_extra_gb",
           "kind": "fn",
-          "startLine": 276,
-          "endLine": 281,
+          "startLine": 320,
+          "endLine": 325,
           "tokens": 83
         },
         {
           "name": "parse_plan",
           "kind": "fn",
-          "startLine": 282,
-          "endLine": 311,
+          "startLine": 326,
+          "endLine": 355,
           "tokens": 321
         },
         {
           "name": "Agent",
           "kind": "class",
-          "startLine": 312,
-          "endLine": 733,
-          "tokens": 5908
+          "startLine": 356,
+          "endLine": 784,
+          "tokens": 5959
         },
         {
           "name": "AgentError",
           "kind": "class",
-          "startLine": 734,
-          "endLine": 740,
+          "startLine": 785,
+          "endLine": 791,
           "tokens": 49
         },
         {
           "name": "_utc_now",
           "kind": "fn",
-          "startLine": 741,
-          "endLine": 744,
+          "startLine": 792,
+          "endLine": 795,
           "tokens": 25
         },
         {
           "name": "KnowledgeJobs",
           "kind": "class",
-          "startLine": 745,
-          "endLine": 976,
-          "tokens": 3118
+          "startLine": 796,
+          "endLine": 1027,
+          "tokens": 3120
         },
         {
           "name": "knowledge_stop_file",
           "kind": "fn",
-          "startLine": 977,
-          "endLine": 980,
-          "tokens": 28
+          "startLine": 1028,
+          "endLine": 1033,
+          "tokens": 62
         },
         {
           "name": "_write_stop_file",
           "kind": "fn",
-          "startLine": 981,
-          "endLine": 991,
-          "tokens": 166
+          "startLine": 1034,
+          "endLine": 1044,
+          "tokens": 174
         },
         {
           "name": "_clear_stop_file",
           "kind": "fn",
-          "startLine": 992,
-          "endLine": 1000,
+          "startLine": 1045,
+          "endLine": 1053,
           "tokens": 104
         },
         {
           "name": "parse_knowledge",
           "kind": "fn",
-          "startLine": 1001,
-          "endLine": 1024,
+          "startLine": 1054,
+          "endLine": 1077,
           "tokens": 305
         },
         {
           "name": "_ollama_json",
           "kind": "fn",
-          "startLine": 1025,
-          "endLine": 1039,
+          "startLine": 1078,
+          "endLine": 1092,
           "tokens": 160
         },
         {
           "name": "OllamaLoad",
           "kind": "class",
-          "startLine": 1040,
-          "endLine": 1054,
+          "startLine": 1093,
+          "endLine": 1107,
           "tokens": 152
         },
         {
           "name": "parse_load",
           "kind": "fn",
-          "startLine": 1055,
-          "endLine": 1089,
+          "startLine": 1108,
+          "endLine": 1142,
           "tokens": 392
         },
         {
           "name": "parse_release",
           "kind": "fn",
-          "startLine": 1090,
-          "endLine": 1101,
+          "startLine": 1143,
+          "endLine": 1154,
           "tokens": 132
         },
         {
           "name": "_names",
           "kind": "fn",
-          "startLine": 1102,
-          "endLine": 1106,
+          "startLine": 1155,
+          "endLine": 1159,
           "tokens": 54
         },
         {
           "name": "_ollama_placements",
           "kind": "fn",
-          "startLine": 1107,
-          "endLine": 1117,
+          "startLine": 1160,
+          "endLine": 1170,
           "tokens": 176
         },
         {
           "name": "_evict_ollama",
           "kind": "fn",
-          "startLine": 1118,
-          "endLine": 1144,
+          "startLine": 1171,
+          "endLine": 1197,
           "tokens": 339
         },
         {
           "name": "_ollama_models",
           "kind": "fn",
-          "startLine": 1145,
-          "endLine": 1151,
+          "startLine": 1198,
+          "endLine": 1204,
           "tokens": 66
         },
         {
           "name": "_handler",
           "kind": "fn",
-          "startLine": 1152,
-          "endLine": 1234,
+          "startLine": 1205,
+          "endLine": 1287,
           "tokens": 1041
         },
         {
           "name": "_arguments",
           "kind": "fn",
-          "startLine": 1235,
-          "endLine": 1310,
+          "startLine": 1288,
+          "endLine": 1363,
           "tokens": 1056
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 1311,
-          "endLine": 1335,
+          "startLine": 1364,
+          "endLine": 1388,
           "tokens": 219
         }
       ]
@@ -21368,6 +21382,72 @@
       "mtimeMs": 1796554628769.3374,
       "updatedAt": "2026-12-06T10:57:09.083Z",
       "source": "hook"
+    },
+    "src/backend/migrations/057_admin_notices.sql": {
+      "description": "PostgreSQL. Applied transactionally by scripts.migrate_database.",
+      "tokens": 568,
+      "hash": "5a2d991fc48a8c07",
+      "size": 2128,
+      "mtimeMs": 1796554826037.295,
+      "updatedAt": "2026-12-06T11:00:27.096Z",
+      "source": "hook"
+    },
+    "src/backend/core/admin_notices.py": {
+      "description": "Messages the application writes for the admin on its own initiative (plan 2026-11-27, 8.3).",
+      "tokens": 735,
+      "hash": "38f29924221ed744",
+      "size": 2570,
+      "mtimeMs": 1796554828429.9246,
+      "updatedAt": "2026-12-06T11:00:28.704Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "AdminNotice",
+          "kind": "class",
+          "startLine": 36,
+          "endLine": 42,
+          "tokens": 30
+        },
+        {
+          "name": "validated_params",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 54,
+          "tokens": 166
+        },
+        {
+          "name": "render_notice",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 66,
+          "tokens": 152
+        }
+      ]
+    },
+    "src/backend/persistence/admin_notices.py": {
+      "description": "The admin's messages table (migration 057): the build scripts write, the admin's chat reads.",
+      "tokens": 837,
+      "hash": "b2a16af7b050b31c",
+      "size": 2928,
+      "mtimeMs": 1796554852563.2583,
+      "updatedAt": "2026-12-06T11:00:53.464Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "add_notice",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 34,
+          "tokens": 77
+        },
+        {
+          "name": "PostgresAdminNotices",
+          "kind": "class",
+          "startLine": 35,
+          "endLine": 72,
+          "tokens": 548
+        }
+      ]
     }
   },
   "preamble": [

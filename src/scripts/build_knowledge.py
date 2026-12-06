@@ -33,7 +33,7 @@ import tempfile
 import threading
 import time
 from collections import deque
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field, replace
@@ -83,6 +83,7 @@ from backend.ai.knowledge_l4 import Sampling
 from backend.ai.knowledge_repository import Fragment, IndexSnapshot, KnowledgeRepository, NewItem
 from backend.ai.vllm_embed_server import running_embedding_server
 from backend.config import Settings, configure_settings, knowledge_languages
+from backend.core.admin_notices import REJECTION_MIN_CANDIDATES, REJECTION_SHARE_ALERT
 from backend.core.language import LANGUAGES, Language, language_scope
 from backend.core.learning import (
     IMPLEMENTED_LEVELS,
@@ -145,6 +146,13 @@ class StopSignal:
     def requested(self) -> bool:
         stamp = self._stamp()
         return stamp is not None and stamp != self._baseline
+
+    # The host agent writes "pause" for a local report's pause and "stop" for the admin's stop.
+    def is_pause(self) -> bool:
+        try:
+            return self.path.read_text(encoding="ascii").startswith("pause")
+        except OSError:
+            return False
 
 
 @dataclass(frozen=True)
@@ -1089,6 +1097,17 @@ def build_level_one(
                 and run.counters.get("removal_confirmed") == snapshot.index_generation
             )
             if changes.needs_confirmation and not confirmed:
+                if sample is None:
+                    repository.notify(
+                        "removal_confirmation",
+                        {
+                            "language": language,
+                            "removed": changes.removed,
+                            "processed": changes.processed,
+                            "percent": changes.removed_percent,
+                        },
+                        f"removal:{language}:{snapshot.index_generation}",
+                    )
                 raise RuntimeError(removal_refusal(language, changes))
     if run is None:
         counters: dict[str, Any] = {} if sample is None else {"sample": sample}
@@ -1208,6 +1227,88 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+# The admin's messages (plan 8.3) for a finished language build: the run's summary, the new level-4
+# safety conflicts and an unusual level-4 rejection rate. A probe (--sample) writes none.
+def notify_finished(repository: KnowledgeRepository, summary: Mapping[str, Any]) -> None:
+    if not summary.get("published"):
+        return
+    level, language, run_id = int(summary["level"]), str(summary["language"]), summary["run_id"]
+    items = summary.get("items")
+    repository.notify(
+        "learning_finished",
+        {
+            "level": level,
+            "language": language,
+            "items": sum(items.values()) if isinstance(items, dict) else 0,
+        },
+        f"finished:{run_id}",
+    )
+    if level != 4:
+        return
+    conflicts = int(summary.get("derived_safety_conflict", 0)) + int(
+        summary.get("written_safety_conflict", 0)
+    )
+    if conflicts:
+        repository.notify(
+            "safety_conflicts_new",
+            {"language": language, "count": conflicts},
+            f"conflicts:{run_id}",
+        )
+    rejected = int(summary.get("candidates_rejected", 0))
+    total = rejected + sum(
+        int(count) for name, count in summary.items() if name.startswith("written_")
+    )
+    if total >= REJECTION_MIN_CANDIDATES and rejected > REJECTION_SHARE_ALERT * total:
+        repository.notify(
+            "rejection_rate_high",
+            {
+                "language": language,
+                "rejected": rejected,
+                "total": total,
+                "percent": round(100 * rejected / total),
+            },
+            f"rejection:{run_id}",
+        )
+
+
+# The admin's message for a build that did not finish: stopped by the admin (a pause for a local
+# report is no news), the grouping's gates failed (the level stays unpublished) or any other
+# failure, with its error code. The removal confirmation was written where it was found.
+def notify_interrupted(
+    repository: KnowledgeRepository,
+    level: int,
+    language: str,
+    error: BaseException | None,
+    stop: StopSignal,
+) -> None:
+    if error is None:
+        if stop.is_pause():
+            return
+        done, total = repository.run_progress(language, level)
+        repository.notify(
+            "learning_stopped", {"level": level, "language": language, "done": done, "total": total}
+        )
+        return
+    code, _, detail = str(error).partition(":")
+    if code == "KNOWLEDGE_REMOVAL_CONFIRMATION_REQUIRED":
+        return
+    if code == "KNOWLEDGE_THEME_GATES_FAILED":
+        repository.notify(
+            "level_not_published",
+            # The gates' names, between the parentheses of the error.
+            {
+                "level": level,
+                "language": language,
+                "reason": detail[detail.find("(") + 1 :].rstrip(") "),
+            },
+        )
+        return
+    repository.notify(
+        "learning_failed",
+        {"level": level, "language": language, "error": code if detail else type(error).__name__},
+    )
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = parse_args(argv)
     if arguments.level not in IMPLEMENTED_LEVELS:
@@ -1237,6 +1338,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     stop = StopSignal(arguments.stop_file or Path(tempfile.gettempdir()) / STOP_FILE_NAME)
     repository = KnowledgeRepository(settings.database_url)
+    language: Language = languages[0]
     try:
         if not repository.try_lock():
             print("KNOWLEDGE_BUILD_RUNNING: another knowledge build is running", file=sys.stderr)
@@ -1271,12 +1373,20 @@ def main(argv: Sequence[str] | None = None) -> int:
                         arguments.confirm_removal,
                     )
             print(json.dumps(summary, ensure_ascii=False, sort_keys=True), flush=True)
+            if arguments.sample is None:
+                notify_finished(repository, summary)
     except (KeyboardInterrupt, BuildStopped):
         print("Stopped; the next start continues the run.", file=sys.stderr)
+        if arguments.sample is None:
+            notify_interrupted(repository, arguments.level, language, None, stop)
         return STOPPED_EXIT
     except IndexUnavailable as exc:
         print(f"{exc.code}: the index is being rebuilt or needs a resync", file=sys.stderr)
         return 1
+    except Exception as exc:
+        if arguments.sample is None:
+            notify_interrupted(repository, arguments.level, language, exc, stop)
+        raise
     finally:
         repository.close()
     return 0

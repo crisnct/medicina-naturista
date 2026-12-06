@@ -16,6 +16,19 @@ export interface TextMessage extends MessageIdentity {
   generationSearchId?: string;
 }
 
+// A message the application wrote for the admin on its own initiative (plan 8.3); shown once.
+export interface AppNoticeMessage extends MessageIdentity {
+  kind: "app_notice";
+  role: "assistant";
+  content: string;
+}
+
+export interface AdminNotice {
+  id: number;
+  text: string;
+  createdUtc: string;
+}
+
 export interface FragmentItem {
   document: string;
   text: string;
@@ -376,7 +389,7 @@ export interface KnowledgeFilters {
   dossier: KnowledgeDossierType | null;
 }
 
-export type ChatMessage = TextMessage | FragmentsMessage | GenerateMessage | DownloadMessage | HerbConditionsMessage | KnowledgeLevelMessage;
+export type ChatMessage = TextMessage | AppNoticeMessage | FragmentsMessage | GenerateMessage | DownloadMessage | HerbConditionsMessage | KnowledgeLevelMessage;
 
 export interface CategoryNode {
   id: string;

@@ -500,6 +500,7 @@ local_models_unload_failed = "The model could not be unloaded."
 
 # Multilevel learning control (admin only); plan 2026-11-27, 5.4b.
 learning_title = "Multilevel learning"
+app_notice_label = "Message from the application"
 learning_open = "Open the multilevel learning control"
 learning_close = "Close"
 learning_summary_stopped = "stopped"
@@ -906,6 +907,8 @@ report_unavailable = "The report is no longer available in this session."
 report_feedback_forbidden = "Only the administrator can rate reports."
 report_feedback_unavailable = "The report rating cannot be saved right now. Please try again."
 learning_forbidden = "Only the administrator can see and control the multilevel learning."
+admin_notices_forbidden = "Only the administrator can read the application's messages."
+admin_notices_unavailable = "The application's messages cannot be read right now."
 knowledge_state_unavailable = "The multilevel learning state cannot be read right now. Check the database and try again."
 knowledge_build_running = "A knowledge build started outside the app is already running. Wait for it to finish, or stop all and try again."
 knowledge_level_not_implemented = "Level L{level} is not implemented yet."
@@ -998,6 +1001,16 @@ foods_not_recommended = "Foods not recommended"
 foods_forbidden = "Strictly prohibited foods"
 model_suffix = ", using AI model **{model}**"
 page_label = "Page {number}"
+
+# Messages the application writes for the admin on its own initiative; plan 2026-11-27, 8.3.
+[admin_notices]
+learning_finished = "Learning finished: level L{level} ({level_name}), {lang}, published with {items} items."
+learning_stopped = "Learning stopped: level L{level} ({level_name}), {lang}, at {done} of {total}. The next start continues from here."
+learning_failed = "Learning failed: level L{level} ({level_name}), {lang} ({error}). Details in logs/knowledge-build.log."
+level_not_published = "Level L{level} ({level_name}), {lang}, was not published: the grouping misses its gates ({reason}). The previous version stays active."
+removal_confirmation = "Level L1, {lang}: {removed} of the {processed} fragments ({percent}%) it was built from left the index, so the build is waiting. If the reindex is complete and intended, confirm the removal in the learning window."
+safety_conflicts_new = "Level L4, {lang}: {count} new safety conflicts between the corpus and existing warnings. They are listed in the L4 level."
+rejection_rate_high = "Level L4, {lang}: the validation rejected {rejected} of {total} candidates ({percent}%), more than usual. Check the model and the prompt before relying on this run."
 
 [email]
 body = "Hello,\nPlease find attached the report with natural recommendations for the problem described.\nThis report is for information only and does not replace medical consultation.\n"

@@ -7,6 +7,7 @@ import type { ChatMessage, EmbeddingModelStatus, GenerationLimitDefaults, Genera
 import { reconcileRetention } from "../lib/retention";
 import type { GenerationFeedback } from "../lib/generationFeedback";
 import { useReportGeneration } from "./useReportGeneration";
+import { useAdminNotices } from "./useAdminNotices";
 
 // How often the chat asks again while a model in use holds the memory a load needs.
 const MODEL_WAIT_MS = 3000;
@@ -203,6 +204,8 @@ export function useConversation() {
   const allowedReportModels = reportModelsQuery.data?.allowedModels
     ?? [];
   const effortReportModels = reportModelsQuery.data?.effortModels ?? [];
+  // Only the admin has report models to allow; the server refuses everyone else.
+  useAdminNotices(allowedReportModels.length > 0, appendMessages);
   // Present only for the admin; the panel hides the limits without it.
   const { batchMaxChars, batchWorkers, maxOutputTokens, thinkingTokens, tokenBounds } = reportModelsQuery.data ?? {};
   const generationLimitDefaults: GenerationLimitDefaults | undefined = batchMaxChars && batchWorkers && maxOutputTokens && thinkingTokens && tokenBounds

@@ -1,0 +1,67 @@
+"""Messages the application writes for the admin on its own initiative (plan 2026-11-27, 8.3).
+
+Code writes an event kind with numbers and short codes; the text per interface language comes
+from the catalogs, so a message can only state what the data says. The kinds are the CHECK list of
+migration 057_admin_notices.sql.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any
+
+from backend.core.text_contract import TEXT_PARAMETERS
+from backend.core.texts import tr
+
+# A level-4 run whose model candidates were rejected above this share, from this many candidates,
+# is unusual (the sample runs of E11c rejected 3 to 25% of 60).
+REJECTION_SHARE_ALERT = 0.4
+REJECTION_MIN_CANDIDATES = 20
+# The longest error code a failure message quotes.
+MAX_ERROR_CHARS = 160
+
+# The parameters each kind carries, all required.
+KIND_PARAMETERS: Mapping[str, tuple[str, ...]] = {
+    "learning_finished": ("level", "language", "items"),
+    "learning_stopped": ("level", "language", "done", "total"),
+    "learning_failed": ("level", "language", "error"),
+    "level_not_published": ("level", "language", "reason"),
+    "removal_confirmation": ("language", "removed", "processed", "percent"),
+    "safety_conflicts_new": ("language", "count"),
+    "rejection_rate_high": ("language", "rejected", "total", "percent"),
+}
+
+
+@dataclass(frozen=True)
+class AdminNotice:
+    notice_id: int
+    kind: str
+    params: Mapping[str, Any]
+    created_utc: str
+
+
+def validated_params(kind: str, params: Mapping[str, Any]) -> dict[str, Any]:
+    expected = KIND_PARAMETERS.get(kind)
+    if expected is None or set(params) != set(expected):
+        raise ValueError(f"Admin notice {kind!r}: expected parameters {expected}")
+    clean = dict(params)
+    if "error" in clean:
+        clean["error"] = str(clean["error"])[:MAX_ERROR_CHARS]
+    return clean
+
+
+# The message in the given interface language; the level's name comes from the learning window's
+# texts. A notice the catalog cannot render (an old kind) raises, and the endpoint skips it.
+def render_notice(notice: AdminNotice, language: str) -> str:
+    params = dict(notice.params)
+    if "level" in params:
+        params["level_name"] = tr(
+            f"interface.learning_level_{int(params['level'])}", language=language
+        )
+    key = f"admin_notices.{notice.kind}"
+    # `language` is tr's own keyword, so the knowledge language is the text parameter `lang`.
+    if "language" in params:
+        params["lang"] = str(params["language"]).upper()
+    values = {name: params[name] for name in TEXT_PARAMETERS[key]}
+    return tr(key, language=language, **values)

@@ -529,6 +529,7 @@ local_models_unload_failed = "Modelul nu a putut fi descărcat."
 
 # Multilevel learning control (admin only); plan 2026-11-27, 5.4b.
 learning_title = "Învățare multinivel"
+app_notice_label = "Mesaj din inițiativa aplicației"
 learning_open = "Deschide controlul învățării multinivel"
 learning_close = "Închide"
 learning_summary_stopped = "oprită"
@@ -950,6 +951,8 @@ report_unavailable = "Raportul nu mai este disponibil în sesiune."
 report_feedback_forbidden = "Doar administratorul poate evalua rapoartele."
 report_feedback_unavailable = "Evaluarea raportului nu poate fi salvată acum. Încercați din nou."
 learning_forbidden = "Doar administratorul poate vedea și controla învățarea multinivel."
+admin_notices_forbidden = "Doar administratorul poate citi mesajele aplicației."
+admin_notices_unavailable = "Mesajele aplicației nu pot fi citite acum."
 knowledge_state_unavailable = "Starea învățării multinivel nu poate fi citită acum. Verificați baza de date și încercați din nou."
 knowledge_build_running = "O construire a cunoștințelor pornită din afara aplicației rulează deja. Așteptați să se termine sau opriți tot și încercați din nou."
 knowledge_level_not_implemented = "Nivelul L{level} nu este implementat încă."
@@ -1056,6 +1059,16 @@ foods_forbidden = "Alimente total interzise"
 model_suffix = ", folosind modelul AI **{model}**"
 # Parameters: number
 page_label = "Pagina {number}"
+
+# Mesaje scrise de aplicație pentru admin din proprie inițiativă; planul 2026-11-27, 8.3.
+[admin_notices]
+learning_finished = "Învățare terminată: nivelul L{level} ({level_name}), {lang}, publicat cu {items} de elemente."
+learning_stopped = "Învățare oprită: nivelul L{level} ({level_name}), {lang}, la {done} din {total}. Următoarea pornire continuă de aici."
+learning_failed = "Învățare eșuată: nivelul L{level} ({level_name}), {lang} ({error}). Detalii în logs/knowledge-build.log."
+level_not_published = "Nivelul L{level} ({level_name}), {lang}, nu a fost publicat: gruparea nu trece porțile ({reason}). Versiunea de dinainte rămâne activă."
+removal_confirmation = "Nivelul L1, {lang}: {removed} din cele {processed} de fragmente ({percent}%) din care a fost construit au ieșit din index, deci construirea așteaptă. Dacă reindexarea e completă și intenționată, confirmă retragerea în fereastra de învățare."
+safety_conflicts_new = "Nivelul L4, {lang}: {count} conflicte de siguranță noi între corpus și avertismentele existente. Le găsești în nivelul L4."
+rejection_rate_high = "Nivelul L4, {lang}: validarea a respins {rejected} din {total} de candidați ({percent}%), mai mult decât de obicei. Verifică modelul și promptul înainte să te bazezi pe această rulare."
 
 [email]
 body = """

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T10:57:09.084Z
-> Files: 719 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T11:01:39.829Z
+> Files: 722 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -710,6 +710,7 @@
 
 ## src/backend/core/
 
+- `admin_notices.py` — Messages the application writes for the admin on its own initiative (plan 2026-11-27, 8.3). (~735 tok)
 - `consent.py` — Version of the terms and privacy text the consent screen shows. (~83 tok)
 - `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~4634 tok)
 - `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~19643 tok)
@@ -773,9 +774,11 @@
 - `053_restore_sulfina_sarcina_alias.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~193 tok)
 - `055_knowledge_rules.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~253 tok)
 - `056_knowledge_precautions.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~386 tok)
+- `057_admin_notices.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~568 tok)
 
 ## src/backend/persistence/
 
+- `admin_notices.py` — The admin's messages table (migration 057): the build scripts write, the admin's chat reads. (~837 tok)
 - `learning_status.py` — Read-only snapshot of the multilevel knowledge runs for the learning control, in one short (~1234 tok)
 - `report_metrics.py` — Short, bounded transactions for published report measurements. (~1057 tok)
 
@@ -892,7 +895,7 @@
 - `knowledge_level_three.py` — Level 3 of the multilevel knowledge: the themes of the published level 2 dossiers, with the (~9462 tok)
 - `knowledge_level_two.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~8524 tok)
 - `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~705 tok)
-- `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~17796 tok)
+- `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~18412 tok)
 - `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4244 tok)
 - `manage_texts.py` — Export public copy and regenerate key/parameter metadata, never a second editable catalog. (~783 tok)
 - `pdf_chapters.py` — Recover a book's chapters from the running heads printed at the top of its pages. (~3287 tok)
