@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-06T10:40:50.517Z",
-    "fileCount": 718,
+    "lastScanned": "2026-12-06T10:57:09.084Z",
+    "fileCount": 719,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "840b7f31405d7d574e5dc4c1d18a592d49ecfb111e27ae306531dcead00b8580",
-    "storeUpdatedAt": "2026-12-06T10:40:50.530Z",
-    "rootHash": "bf6a100eebba99cc"
+    "renderedHash": "fba75321da434385a4b514f3323cf218c9a760cff2809c345b8b2c2025fef7c4",
+    "storeUpdatedAt": "2026-12-06T10:57:09.095Z",
+    "rootHash": "31da1333d8d4d90d"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -21358,6 +21358,15 @@
       "size": 654,
       "mtimeMs": 1796553437907.3489,
       "updatedAt": "2026-12-06T10:37:18.135Z",
+      "source": "hook"
+    },
+    ".github/dependabot.yml": {
+      "description": "Dependabot security updates: a pull request is opened only when a dependency has a known",
+      "tokens": 431,
+      "hash": "8cccd1349e5218cd",
+      "size": 1507,
+      "mtimeMs": 1796554628769.3374,
+      "updatedAt": "2026-12-06T10:57:09.083Z",
       "source": "hook"
     }
   },

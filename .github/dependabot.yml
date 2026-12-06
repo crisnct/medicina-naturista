@@ -1,11 +1,43 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+# Dependabot security updates: a pull request is opened only when a dependency has a known
+# vulnerability that a newer version fixes. `open-pull-requests-limit: 0` switches off the
+# routine version-update pull requests; security-update pull requests are not affected by it.
+# Prerequisite (repository setting, not a file): Settings -> Advanced Security ->
+# Dependabot alerts and Dependabot security updates must both be enabled.
+# https://docs.github.com/code-security/dependabot/dependabot-security-updates/configuring-dependabot-security-updates
 
 version: 2
 updates:
-  - package-ecosystem: "" # See documentation for possible values
-    directory: "/src" # Location of package manifests
+  # Python: pyproject.toml and requirements-*.txt at the repository root.
+  - package-ecosystem: "pip"
+    directory: "/"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 0
+
+  # Frontend: src/frontend/package.json + package-lock.json.
+  - package-ecosystem: "npm"
+    directory: "/src/frontend"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+
+  # Dockerfile base images (node, python).
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+
+  # docker-compose.yaml images (paradedb, vllm, python).
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+
+  # GitHub Actions in .github/workflows (pinned by commit SHA).
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0

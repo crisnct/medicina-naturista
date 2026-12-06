@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T10:40:50.517Z
-> Files: 718 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T10:57:09.084Z
+> Files: 719 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -44,6 +44,10 @@
 - `SKILL.md` — Engineering roles for medicina-naturista (~971 tok)
 - `xmind-architecture.md` — Senior architect — the architecture diagrams (~849 tok)
 - `xmind.md` — XMind 8 — file format and editing (~1060 tok)
+
+## .github/
+
+- `dependabot.yml` — Dependabot security updates: a pull request is opened only when a dependency has a known (~431 tok)
 
 ## .github/workflows/
 
