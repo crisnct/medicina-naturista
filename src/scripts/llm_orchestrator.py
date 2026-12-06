@@ -22,9 +22,11 @@ import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 
 logger = logging.getLogger("naturist.llm_orchestrator")
+
+ALLOWED_HOSTS = frozenset({"127.0.0.1", "localhost", "host.docker.internal"})
 
 # A container is named medicina-<service>; the Compose label must agree before anything changes.
 MANAGED_SERVICES = ("vllm-qwen35", "vllm-qwen25")
@@ -276,6 +278,32 @@ class _Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _allowed_post(self) -> bool:
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
+        if host not in ALLOWED_HOSTS:
+            self._reply(403, {"error": "HOST_NOT_ALLOWED"})
+            return False
+        if (self.headers.get("Sec-Fetch-Site") or "").lower() == "cross-site":
+            self._reply(403, {"error": "ORIGIN_FORBIDDEN"})
+            return False
+        source = self.headers.get("Origin") or self.headers.get("Referer")
+        if not source:
+            return True
+        try:
+            parsed = urlparse(source)
+        except ValueError:
+            parsed = None
+        if (
+            parsed is None
+            or parsed.scheme not in {"http", "https"}
+            or parsed.hostname not in ALLOWED_HOSTS
+            or parsed.username
+            or parsed.password
+        ):
+            self._reply(403, {"error": "ORIGIN_FORBIDDEN"})
+            return False
+        return True
+
     # The request body and the agent's answer pass as they are, its error codes included.
     def _relay(self, method: str) -> None:
         path = self.path.removeprefix(HOST_AGENT_PREFIX)
@@ -305,6 +333,8 @@ class _Handler(BaseHTTPRequestHandler):
             self._reply(exc.status, {"error": exc.code})
 
     def do_POST(self) -> None:
+        if not self._allowed_post():
+            return
         if self.path.startswith(f"{HOST_AGENT_PREFIX}/"):
             return self._relay("POST")
         parts = self.path.strip("/").split("/")

@@ -34,6 +34,7 @@ from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 logger = logging.getLogger("naturist.llm_host_agent")
 
@@ -1219,6 +1220,30 @@ def _handler(agent: Agent, knowledge: KnowledgeJobs) -> type[BaseHTTPRequestHand
             self._reply(403, {"error": "HOST_NOT_ALLOWED"})
             return False
 
+        def _allowed_post(self) -> bool:
+            if not self._allowed():
+                return False
+            if (self.headers.get("Sec-Fetch-Site") or "").lower() == "cross-site":
+                self._reply(403, {"error": "ORIGIN_FORBIDDEN"})
+                return False
+            source = self.headers.get("Origin") or self.headers.get("Referer")
+            if not source:
+                return True
+            try:
+                parsed = urlparse(source)
+            except ValueError:
+                parsed = None
+            if (
+                parsed is None
+                or parsed.scheme not in {"http", "https"}
+                or parsed.hostname not in ALLOWED_HOSTS
+                or parsed.username
+                or parsed.password
+            ):
+                self._reply(403, {"error": "ORIGIN_FORBIDDEN"})
+                return False
+            return True
+
         def do_GET(self) -> None:
             if not self._allowed():
                 return
@@ -1233,7 +1258,7 @@ def _handler(agent: Agent, knowledge: KnowledgeJobs) -> type[BaseHTTPRequestHand
             self._dispatch(action)
 
         def do_POST(self) -> None:
-            if not self._allowed():
+            if not self._allowed_post():
                 return
             actions = {
                 "/check": agent.check,
