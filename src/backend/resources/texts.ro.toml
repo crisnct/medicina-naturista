@@ -566,6 +566,7 @@ learning_level_1 = "Afirmații, fapte și întrebări"
 learning_level_2 = "Dosare"
 learning_level_3 = "Teme și tipare"
 learning_level_4 = "Conexiuni și ipoteze"
+learning_level_5 = "Formula căutării"
 learning_status_not_implemented = "Neimplementat încă"
 learning_status_running = "Rulează"
 learning_status_stopping = "Se oprește…"
@@ -622,6 +623,30 @@ learning_phase_discovering = "validarea grafului L1 și alegerea candidaților"
 learning_phase_generating = "scrierea ipotezelor"
 learning_phase_deriving = "ipotezele reportate, precauțiile și golurile"
 learning_phase_tuning = "ajustarea promptului"
+learning_phase_comments = "clasificarea comentariilor"
+learning_phase_collecting = "semnalele interogărilor etichetate"
+learning_phase_evaluating = "evaluarea formulelor candidate"
+# Parameters: done, total
+learning_units_comments = "{done} / {total} comentarii"
+# Parameters: done, total
+learning_units_queries = "{done} / {total} interogări"
+# Parameters: done, total
+learning_units_steps = "{done} / {total} pași"
+learning_formula_note = "Caută o formulă de scor mai bună pe cele 120 de interogări etichetate și pe feedbackul rapoartelor. Doar o propune în chat: .env îl schimbi tu."
+learning_formula_not_evaluated = "Neevaluată"
+learning_formula_evaluated = "Evaluată"
+# Parameters: date, reports
+learning_formula_evaluated_at = "{date} · {reports} rapoarte cu feedback"
+learning_formula_outcome_proposed = "o formulă mai bună a fost propusă în chat"
+learning_formula_outcome_not_better = "formula actuală rămâne cea mai bună"
+# Parameters: count
+learning_formula_new_reports = "{count} rapoarte noi cu feedback de la ultima evaluare"
+learning_summary_formula_running = "formula căutării rulează"
+learning_summary_formula_stopping = "formula căutării se oprește…"
+learning_summary_formula_paused = "formula căutării în pauză pentru un raport"
+learning_summary_formula_queued = "formula căutării în așteptare"
+# Parameters: error
+learning_last_failed_formula = "Ultima evaluare a formulei căutării a eșuat ({error}). Detalii în logs/knowledge-build.log."
 learning_preparing_graph = "graful L1, co-mențiunile și temele"
 learning_preparing_validation = "validarea muchiilor în citatele lor"
 learning_preparing_evaluation = "evaluarea pe surse ascunse"
@@ -1072,6 +1097,7 @@ removal_confirmation = "Nivelul L1, {lang}: {removed} din cele {processed} de fr
 safety_conflicts_new = "Nivelul L4, {lang}: {count} conflicte de siguranță noi între corpus și avertismentele existente. Le găsești în nivelul L4."
 rejection_rate_high = "Nivelul L4, {lang}: validarea a respins {rejected} din {total} de candidați ({percent}%), mai mult decât de obicei. Verifică modelul și promptul înainte să te bazezi pe această rulare."
 prompt_variant_applied = "Nivelul L4, {lang}: partea de strategie a promptului a fost înlocuită automat (varianta {old_id} cu {new_id}). AUC pe setul dev {dev_old}% → {dev_new}%, pe setul test {test_old}% → {test_new}%. Varianta veche rămâne salvată în knowledge_l4_prompts, iar raportul rulării arată diferența; următoarea rulare L4 o folosește pe cea nouă."
+search_formula_better = "Formula căutării: am găsit una mai bună. Actuală: {current} (K = {current_k}). Propusă: {proposed} (K = {k}). nDCG@10 pe cele 120 de interogări etichetate: total {ndcg_old}% → {ndcg_new}%, fără afecțiune {without_old}% → {without_new}%, cu afecțiune {with_old}% → {with_new}%. Rapoarte cu feedback care au contat: {reports}. Ca să o aplici, pune în .env SEARCH_SCORE_FORMULA={proposed} și SEARCH_RRF_K={k}, apoi reconstruiește și repornește aplicația (nu e nevoie de reindexare). Aplicația nu schimbă singură .env."
 
 [email]
 body = """

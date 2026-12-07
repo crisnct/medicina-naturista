@@ -123,6 +123,8 @@ from scripts.knowledge_l4_tuning import Collector, Tuner, candidate_inputs, curr
 logger = logging.getLogger("naturist.knowledge")
 
 LEVEL = 4
+# The share of connections in a `--sample N` run (a real run explores every one left).
+SAMPLE_CONNECTIONS = 10
 SAMPLE_SEED = 20261202
 REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l4-sample"
 PREPARING_SECONDS = 3.0
@@ -599,7 +601,8 @@ def read_inputs(
 
 # The items of the published level 4 the new run keeps: re-derived on the validated graph (6.5,
 # check 1: a mechanism edge gone or rejected drops the item), their status from the facts and the
-# windows (check 6), the decided ones first, then the robust, at most `limit`.
+# windows (check 6), the decided ones first, then the robust. At most `limit` hypotheses; the
+# connections have no limit (2026-12-07).
 def carry(
     repository: KnowledgeRepository,
     active_run_id: int | None,
@@ -656,8 +659,14 @@ def carry(
             -int(item.attributes.get("plausibility") or 0),
         )
     )
-    counters["carried_over_cap"] = max(0, len(found) - limit)
-    return found[:limit]
+    kept: list[Carried] = []
+    hypotheses = 0
+    for item in found:
+        if item.kind == "connection" or hypotheses < limit:
+            kept.append(item)
+            hypotheses += item.kind != "connection"
+    counters["carried_over_cap"] = len(found) - len(kept)
+    return kept
 
 
 def _edge_row(edge: LbdEdge | None) -> list[Any]:
@@ -960,9 +969,7 @@ def build_level_four(
             if active is not None and sample is None
             else []
         )
-        new_total = (
-            sample if sample is not None else NEW_HYPOTHESES + NEW_RULE_HYPOTHESES + NEW_CONNECTIONS
-        )
+        new_total = sample if sample is not None else NEW_HYPOTHESES + NEW_RULE_HYPOTHESES
         carried = (
             carry(
                 repository,
@@ -980,8 +987,9 @@ def build_level_four(
         exclude = set(previous_tried) | {
             unit_key(item.kind, item.chosen.product, item.chosen.condition) for item in carried
         }
+        connections: int | None
         if sample is not None:
-            share = (NEW_HYPOTHESES, NEW_RULE_HYPOTHESES, NEW_CONNECTIONS)
+            share = (NEW_HYPOTHESES, NEW_RULE_HYPOTHESES, SAMPLE_CONNECTIONS)
             whole = sum(share)
             hypotheses = max(1, round(sample * share[0] / whole))
             connections = max(0, round(sample * share[2] / whole))

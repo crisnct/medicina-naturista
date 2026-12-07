@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ApiError } from "../api/client";
-import type { LearningLanguageState, LearningLevelState, LearningOutdatedReason, LearningState } from "../api/types";
+import type {
+  LearningFormulaState, LearningLanguageState, LearningLevelState, LearningLevelStatus, LearningOutdatedReason,
+  LearningState,
+} from "../api/types";
 import { useLearning, useStartLearning, useStopLearning } from "../hooks/useLearning";
 import { useLocalModels } from "../hooks/useLocalModels";
 import { locale, tr } from "../lib/texts";
@@ -46,6 +49,15 @@ const PHASE_LABELS = {
   generating: "interface.learning_phase_generating",
   deriving: "interface.learning_phase_deriving",
   tuning: "interface.learning_phase_tuning",
+  comments: "interface.learning_phase_comments",
+  collecting: "interface.learning_phase_collecting",
+  evaluating: "interface.learning_phase_evaluating",
+} as const;
+// The search formula's steps count their own units (comments, queries, evaluation steps).
+const PHASE_UNITS = {
+  comments: "interface.learning_units_comments",
+  collecting: "interface.learning_units_queries",
+  evaluating: "interface.learning_units_steps",
 } as const;
 // The unit a level counts, when it is not fragments.
 const LEVEL_UNITS: Partial<Record<number,
@@ -149,6 +161,11 @@ function summary(state: LearningState | undefined, failed: boolean): string | nu
   }
   const queued = state.levels.find((level) => level.status === "queued");
   if (queued) return tr("interface.learning_summary_queued", { level: queued.level });
+  const formula = state.formula?.status;
+  if (formula === "running") return tr("interface.learning_summary_formula_running");
+  if (formula === "stopping") return tr("interface.learning_summary_formula_stopping");
+  if (formula === "paused_for_report") return tr("interface.learning_summary_formula_paused");
+  if (formula === "queued") return tr("interface.learning_summary_formula_queued");
   const changes = (state.indexChanges ?? []).filter((item) => item.new > 0 || item.removed > 0);
   if (changes.length > 0) {
     return tr("interface.learning_summary_changes", {
@@ -198,6 +215,7 @@ const LATER_PHASES: Record<number, string[]> = {
   2: ["writing", "embedding"],
   3: ["naming", "rules", "patterns", "embedding"],
   4: ["generating", "deriving", "embedding", "tuning"],
+  5: ["comments", "collecting", "evaluating"],
 };
 // The phases in which a level reads its inputs step by step (the steps are reported separately).
 const PREPARING = new Set(["preparing", "grouping", "discovering"]);
@@ -266,7 +284,8 @@ function LevelProgress({ level }: { level: LearningLevelState }) {
     : phaseLabel;
   const unitsText = done !== null && total !== null
     ? tr(stepCounted ? unit : level.phase === "embedding" ? "interface.learning_units_embedding"
-      : LEVEL_UNITS[level.level] ?? "interface.learning_units", { done: number(done), total: number(total) })
+      : PHASE_UNITS[level.phase as keyof typeof PHASE_UNITS] ?? LEVEL_UNITS[level.level] ?? "interface.learning_units",
+    { done: number(done), total: number(total) })
     : null;
   // Only the counted part of the level has a time, and the tasks after it have none yet: the
   // level's total is unknown until its last task.
@@ -382,6 +401,105 @@ function LevelRow({ level, state, busy, onStart, onStop }: {
   );
 }
 
+// The formula's job states as the levels' statuses, so its progress is drawn like a level's.
+const FORMULA_STATUS: Record<LearningFormulaState["status"], LearningLevelStatus> = {
+  running: "running",
+  stopping: "stopping",
+  paused_for_report: "paused_for_report",
+  queued: "queued",
+  evaluated: "published",
+  not_evaluated: "not_built",
+};
+
+function formulaAsLevel(formula: LearningFormulaState): LearningLevelState {
+  return {
+    level: 5,
+    implemented: true,
+    model: formula.model,
+    status: FORMULA_STATUS[formula.status],
+    phase: formula.phase,
+    unitsDone: formula.unitsDone,
+    unitsTotal: formula.unitsTotal,
+    etaSeconds: formula.etaSeconds,
+    outdated: [],
+    languages: [],
+  };
+}
+
+// The search formula's evaluation (plan 8.5): not a level of knowledge, so it has its own row with
+// the last evaluation, its result and the reports rated since.
+function FormulaRow({ formula, state, busy, onStart, onStop }: {
+  formula: LearningFormulaState;
+  state: LearningState;
+  busy: boolean;
+  onStart: (level: number) => void;
+  onStop: (level: number) => void;
+}) {
+  const working = WORKING.has(formula.status);
+  const canCommand = state.agentAvailable && !busy;
+  let command;
+  if (working) {
+    command = (
+      <button type="button" className="learning-command learning-command-stop"
+        disabled={!canCommand || formula.status === "stopping"} onClick={() => onStop(5)}>
+        {tr("interface.learning_stop")}
+      </button>
+    );
+  } else if (formula.status === "queued") {
+    command = (
+      <button type="button" className="learning-command" disabled={!canCommand} onClick={() => onStop(5)}>
+        {tr("interface.learning_cancel")}
+      </button>
+    );
+  } else {
+    command = (
+      <button type="button" className="learning-command learning-command-start"
+        disabled={!canCommand || state.indexMaintenance || state.externalBuild} onClick={() => onStart(5)}>
+        {tr("interface.learning_start")}
+      </button>
+    );
+  }
+  const evaluated = formula.evaluatedUtc !== null;
+  const details: string[] = [];
+  if (evaluated) {
+    details.push(tr("interface.learning_formula_evaluated_at", {
+      date: formatDate(formula.evaluatedUtc ?? ""), reports: number(formula.reportsAtEvaluation ?? 0),
+    }));
+    if (formula.durationSeconds !== null) {
+      details.push(tr("interface.learning_language_duration", { duration: formatDuration(formula.durationSeconds) }));
+    }
+    if (formula.outcome === "proposed") details.push(tr("interface.learning_formula_outcome_proposed"));
+    if (formula.outcome === "not_better") details.push(tr("interface.learning_formula_outcome_not_better"));
+  }
+  const newReports = formula.reportsAtEvaluation === null ? 0 : Math.max(0, formula.reportsRated - formula.reportsAtEvaluation);
+  if (newReports > 0) details.push(tr("interface.learning_formula_new_reports", { count: number(newReports) }));
+  const label = working || formula.status === "queued" ? tr(STATUS_LABELS[FORMULA_STATUS[formula.status]])
+    : tr(evaluated ? "interface.learning_formula_evaluated" : "interface.learning_formula_not_evaluated");
+  return (
+    <tr className={`learning-level-5${formula.status === "running" || formula.status === "stopping" ? " learning-row-active" : ""}`}>
+      <th scope="row" className="learning-level-cell">
+        <span className="learning-level">f(x)</span>
+        <span className="learning-level-name">{tr("interface.learning_level_5")}</span>
+      </th>
+      <td>
+        <span className={`learning-status learning-status-${FORMULA_STATUS[formula.status]}${
+          evaluated && !working ? " learning-status-published" : ""}`}>
+          {label}
+        </span>
+        <ul className="learning-languages">
+          <li>
+            {tr("interface.learning_formula_note")}
+            {details.length > 0 && <span className="learning-language-details">{capitalize(details.join(" · "))}</span>}
+          </li>
+        </ul>
+      </td>
+      <td>{working ? <LevelProgress level={formulaAsLevel(formula)} /> : "—"}</td>
+      <td className="learning-model">{formula.model}</td>
+      <td>{command}</td>
+    </tr>
+  );
+}
+
 function LearningDialog({ state, error, onClose }: {
   state: LearningState | undefined;
   error: unknown;
@@ -435,7 +553,9 @@ function LearningDialog({ state, error, onClose }: {
   };
 
   const levels = state?.levels ?? [];
-  const working = levels.some((level) => WORKING.has(level.status) || level.status === "queued");
+  const formulaStatus = state?.formula?.status;
+  const working = levels.some((level) => WORKING.has(level.status) || level.status === "queued")
+    || (formulaStatus !== undefined && (WORKING.has(formulaStatus) || formulaStatus === "queued"));
   // "Continue with the next levels": the implemented levels above the one learning now go into the
   // agent's queue (a start of the highest, the ones between it and the running level included),
   // which starts each after the one below it finishes and drops them when it fails or is stopped.
@@ -486,7 +606,11 @@ function LearningDialog({ state, error, onClose }: {
           {state.pausedForReport && <p className="learning-info" role="status">{tr("interface.learning_paused_for_report")}</p>}
           {failedExit && !working && (
             <p className="learning-alert" role="status">
-              {failedExit.error === "KNOWLEDGE_HERB_RANKINGS_UNAVAILABLE"
+              {failedExit.level === 5
+                ? tr("interface.learning_last_failed_formula", {
+                  error: failedExit.error ?? tr("interface.learning_last_failed_unknown"),
+                })
+                : failedExit.error === "KNOWLEDGE_HERB_RANKINGS_UNAVAILABLE"
                 ? tr("interface.learning_failed_herb_rankings", { level: failedExit.level ?? "?" })
                 : tr("interface.learning_last_failed", {
                   level: failedExit.level ?? "?",
@@ -525,6 +649,10 @@ function LearningDialog({ state, error, onClose }: {
                   <LevelRow key={level.level} level={level} state={state} busy={busy}
                     onStart={(value) => startLevel(value)} onStop={stopLevel} />
                 ))}
+                {state.formula && (
+                  <FormulaRow formula={state.formula} state={state} busy={busy}
+                    onStart={(value) => startLevel(value)} onStop={stopLevel} />
+                )}
               </tbody>
             </table>
           </div>

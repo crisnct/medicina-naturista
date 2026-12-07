@@ -207,12 +207,12 @@ class LocalModelUnloadRequest(BaseModel):
     id: str = Field(pattern=r"^[\w.:/-]{1,200}$")
 
 
-# The admin's start or stop of the multilevel learning: one level, or all of them. A start of a level
-# whose lower level is unpublished needs include_lower (the admin agreed to build that one first);
-# a start of level 1 that withdraws the sources of over a fifth of its fragments needs
-# confirm_removal.
+# The admin's start or stop of the multilevel learning: one level, or all of them; 5 is the search
+# formula's evaluation. A start of a level whose lower level is unpublished needs include_lower (the
+# admin agreed to build that one first); a start of level 1 that withdraws the sources of over a
+# fifth of its fragments needs confirm_removal.
 class LearningStartRequest(BaseModel):
-    level: int | None = Field(default=None, strict=True, ge=1, le=4)
+    level: int | None = Field(default=None, strict=True, ge=1, le=5)
     all: bool = Field(default=False, strict=True)
     include_lower: bool = Field(default=False, strict=True)
     confirm_removal: bool = Field(default=False, strict=True)
@@ -225,7 +225,7 @@ class LearningStartRequest(BaseModel):
 
 
 class LearningStopRequest(BaseModel):
-    level: int | None = Field(default=None, strict=True, ge=1, le=4)
+    level: int | None = Field(default=None, strict=True, ge=1, le=5)
     all: bool = Field(default=False, strict=True)
 
     @model_validator(mode="after")

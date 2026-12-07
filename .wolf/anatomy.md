@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T14:15:02.513Z
-> Files: 725 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-06T22:32:52.125Z
+> Files: 733 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -263,6 +263,12 @@
 - `ranker_iter2.py` — One-off edit: popularity features and hard negatives for the E11b ranker. (~1124 tok)
 - `ranker_iter3.py` — One-off edit: back to random negatives (hard ones from the Adamic-Adar top biased the model). (~519 tok)
 - `wire_ranker.py` — One-off edit: wire the E11b ranker into scripts/evaluate_lbd.py. (~2549 tok)
+
+## aiWork/e13-check/
+
+- `count_pairs.py` — Read-only count of the connection pairs level 4 could explore (weak_pairs' pool), per product. (~774 tok)
+- `heldout_eval.py` — Held-out check of the formula E13 proposed: signals of queries outside the 120, scored in memory. (~1401 tok)
+- `make_heldout.py` — Held-out labelled queries for the E13 formula check: topics the 120 queries of (~1544 tok)
 
 ## aiWork/e4a-check/
 
@@ -665,6 +671,8 @@
 - `providers.py` — Per-provider transport settings for report generation. (~2714 tok)
 - `report_validation.py` — Validate the report contract against the exact evidence snapshot. (~2548 tok)
 - `retrieval.py` — Local-only retrieval over the existing hybrid index. (~3036 tok)
+- `search_formula_learning.py` — Learning a better search score formula (plan 2026-11-27, 8.5 and 8.6, stage E13), with no I/O. (~6281 tok)
+- `search_formula_repository.py` — SQL of the search formula evaluation (migration 059 and the tables of 046): the host's build reads (~2022 tok)
 - `search.py` — Offline search over the Postgres-backed medical index. Every fragment gets (~9760 tok)
 - `vllm_embed_server.py` — Life cycle of the `vllm-embed` Compose service for an index build. (~1684 tok)
 
@@ -690,6 +698,7 @@
 - `knowledge_l4_verify_system_en.md` (~224 tok)
 - `knowledge_l4_verify_system.md` (~225 tok)
 - `message_classification_system.md` — Role (~3931 tok)
+- `search_formula_comment_system.md` (~283 tok)
 
 ## src/backend/ai/prompts/en/
 
@@ -726,7 +735,7 @@
 - `report_generation.py` — Process-owned execution; session admission bounds the executor's pending work. (~2911 tok)
 - `report_metrics.py` — Validated measurements for one published report, independent of storage. (~2329 tok)
 - `report_models.py` — Supported report choices and their immutable provider routing. (~3488 tok)
-- `score_formula.py` — Operator-supplied arithmetic over named variables (L1/L2/L3 for the product tops, P1/P2/L/V/K for (~1695 tok)
+- `score_formula.py` — Operator-supplied arithmetic over named variables (L1/L2/L3 for the product tops, P1/P2/L/V/Q/K (~2156 tok)
 - `sessions.py` — Atomic tab lifetimes, operation commits and bounded ephemeral retention. (~17236 tok)
 - `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~12536 tok)
 - `texts.py` — Validated bilingual copy with immutable catalogs selected by execution context. (~1002 tok)
@@ -776,6 +785,7 @@
 - `055_knowledge_rules.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~253 tok)
 - `056_knowledge_precautions.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~386 tok)
 - `057_admin_notices.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~568 tok)
+- `059_search_formula_runs.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~565 tok)
 
 ## src/backend/persistence/
 
@@ -798,7 +808,7 @@
 ## src/backend/web/
 
 - `dependencies.py` — Injectable boundaries; constructing these objects performs no infrastructure I/O. (~799 tok)
-- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~22781 tok)
+- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~23259 tok)
 - `texts.py` — Bootstrap public copy in the original Vite HTML; assets retain normal static serving. (~558 tok)
 
 ## src/frontend/
@@ -808,7 +818,7 @@
 - `index.html` — __APP_TITLE__ (~135 tok)
 - `main.tsx` — queryClient (~373 tok)
 - `setupTests.ts` — Declares __APP_TEST_TEXTS__ (~220 tok)
-- `styles.css` — Styles: 92 rules, 22 vars (~22022 tok)
+- `styles.css` — Styles: 92 rules, 22 vars (~22100 tok)
 - `vite.config.ts` — / <reference types="vitest/config" /> (~1210 tok)
 - `zz_tmp_app.test.tsx` — node (~996 tok)
 
@@ -816,7 +826,7 @@
 
 - `client.test.ts` — Declares lockRequest (~1287 tok)
 - `client.ts` — API routes: GET (1 endpoints) (~4674 tok)
-- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~4737 tok)
+- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~6505 tok)
 
 ## src/frontend/components/
 
@@ -841,7 +851,7 @@
 - `HeroEmblem.tsx` — Emblems for the hero kicker. Hero.tsx renders one of them; to switch back, change the import (~943 tok)
 - `KnowledgeLevelPanel.tsx` — KIND_LABELS (~4684 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)
-- `LearningControl.tsx` — STATUS_LABELS (~8953 tok)
+- `LearningControl.tsx` — STATUS_LABELS (~10580 tok)
 - `LegalLinks.tsx` — Links to the two legal pages. They open in a new tab so that the consent screen and the (~187 tok)
 - `LegalPage.tsx` — Items (~430 tok)
 - `LocalModelsDock.tsx` — RUNTIMES (~2456 tok)
@@ -893,12 +903,13 @@
 - `herb_product_safety_extension.py` — Bilingual product safety in batches: ministral and deepseek, one merge, a run per language. (~8449 tok)
 - `herb_product_safety_index.py` — One local-model request per uncached catalog product; no corpus or association inference. (~3632 tok)
 - `herb_safety_index.py` — Shared progress helpers and the public safety command, which uses product knowledge. (~647 tok)
+- `knowledge_formula.py` — Level 5 of the learning window: the search score formula's evaluation (plan 2026-11-27, 8.5 and (~3210 tok)
 - `knowledge_l4_tuning.py` — The automatic adjustment of the level-4 prompt inside a level-4 run (plan 6.4, D17, stage E12b). (~4827 tok)
 - `knowledge_level_four.py` — Level 4 of the multilevel knowledge: hypotheses, connections, precautions, safety conflicts and (~13570 tok)
 - `knowledge_level_three.py` — Level 3 of the multilevel knowledge: the themes of the published level 2 dossiers, with the (~9462 tok)
 - `knowledge_level_two.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~8524 tok)
 - `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~705 tok)
-- `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~18412 tok)
+- `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~18440 tok)
 - `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4244 tok)
 - `manage_texts.py` — Export public copy and regenerate key/parameter metadata, never a second editable catalog. (~783 tok)
 - `pdf_chapters.py` — Recover a book's chapters from the running heads printed at the top of its pages. (~3287 tok)

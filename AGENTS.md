@@ -239,7 +239,7 @@ aliases for the Windows lock.
   W paths and the products' existing warnings (quoted verbatim, origin `warning`); the level-3
   `unsafe` rules give none. A run carries the published
   model items (re-derived on the new graph; their status from later level-0 windows, check 6),
-  explores untried candidates and keeps at most `MODEL_ITEMS_MAX`. At answer time the level-4
+  explores untried candidates (the connections: every one left, round-robin across products, `NEW_CONNECTIONS` None, no limit; decided 2026-12-07) and keeps at most `MODEL_ITEMS_MAX` hypotheses plus every connection that still derives. At answer time the level-4
   safety conflicts marked `report` about a recommended product in one of the
   report's conditions join the report's warnings (`knowledge_report.load_report_conflicts`). The web app reads
   `knowledge_runs` for the admin's learning control (`/api/learning`, `ai/learning_control.py`,
@@ -322,6 +322,14 @@ formula names it and a published L1 run of the language was embedded with the in
 `effective_signals()` leaves it out, and the results carry the signals actually used. Changing weights or `K` changes retrieval quality —
 measure before and after with `scripts/evaluate_retrieval.py --content` against a labelled
 baseline, and say plainly that synthetic rankings validate the metric mechanism, not model quality.
+
+The formula is also searched for, never changed by the application: `scripts.build_knowledge --level 5`
+(`scripts/knowledge_formula.py`, logic in `ai/search_formula_learning.py`, plan 8.5/8.6) scores the formula in
+force and a grid of candidates, plus the weights learned from the reports' citation logs, on the
+signals of the 120 labelled queries computed once (a search with a formula that names every signal), and
+proposes a better one to the admin through the `search_formula_better` notice, once per formula and K. The
+thresholds (+0.01 nDCG@10, at most 0.01 lost on a subgroup, the feedback measure from 20 rated reports) are
+constants of the module; the admin edits `SEARCH_SCORE_FORMULA` and `SEARCH_RRF_K` in `.env` and restarts.
 
 ## Commits
 

@@ -577,6 +577,22 @@ export interface LearningLevelState {
   preparation?: { step: string; done: number | null; total: number | null } | null;
 }
 
+// The search formula's evaluation, the fifth job of the learning window (plan 8.5); the last
+// evaluation's result is "proposed" (a better formula went to the chat) or "not_better".
+export interface LearningFormulaState {
+  model: string;
+  status: "running" | "stopping" | "paused_for_report" | "queued" | "evaluated" | "not_evaluated";
+  phase: string | null;
+  unitsDone: number | null;
+  unitsTotal: number | null;
+  etaSeconds: number | null;
+  evaluatedUtc: string | null;
+  outcome: "proposed" | "not_better" | null;
+  reportsRated: number;
+  reportsAtEvaluation: number | null;
+  durationSeconds: number | null;
+}
+
 export interface LearningState {
   agentAvailable: boolean;
   indexMaintenance: boolean;
@@ -585,6 +601,7 @@ export interface LearningState {
   queue: number[];
   lastExit: { level?: number; outcome?: string; exitCode?: number | null; error?: string | null; finishedUtc?: string } | null;
   levels: LearningLevelState[];
+  formula?: LearningFormulaState;
   // Per language with a published L1: the fragments new to it and gone from the index (plan 5.4c);
   // needsConfirmation when over a fifth of its fragments left (an interrupted reindex?).
   indexChanges?: LearningIndexChanges[];

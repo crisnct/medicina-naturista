@@ -16,6 +16,7 @@ from backend.ai.knowledge_repository import (
     RUN_COLUMNS,
     run_from_row,
 )
+from backend.ai.search_formula_repository import read_formula_snapshot
 from backend.core.errors import ApplicationError
 from backend.core.learning import IMPLEMENTED_LEVELS, IndexChanges, LearningSnapshot
 from backend.core.texts import tr
@@ -99,4 +100,5 @@ class PostgresLearningSnapshot:
             bool(held and held[0]),
             speeds,
             changes,
+            read_formula_snapshot(connection),
         )

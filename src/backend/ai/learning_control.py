@@ -26,6 +26,7 @@ from backend.ai.model_runtime import VllmRuntime
 from backend.config import Settings, knowledge_languages
 from backend.core.errors import ApplicationError
 from backend.core.learning import (
+    FORMULA_LEVEL,
     LEVELS,
     GenerationState,
     LearningSnapshot,
@@ -157,6 +158,7 @@ class LearningControl:
             self._prompts(),
             self._languages,
             CONSOLIDATION_VERSION,
+            self._models[1],
         )
         if self._meter is not None:
             for level in state["levels"]:
@@ -197,7 +199,9 @@ class LearningControl:
         runtime.start_knowledge(levels, confirm_removal=removal and confirm_removal)
         return self.state()
 
-    # None stops every level, a build started by hand included.
+    # None stops every level and the formula's evaluation, a build started by hand included.
     def stop(self, level: int | None) -> LearningState:
-        self._require_runtime().stop_knowledge(LEVELS if level is None else (level,))
+        self._require_runtime().stop_knowledge(
+            (*LEVELS, FORMULA_LEVEL) if level is None else (level,)
+        )
         return self.state()

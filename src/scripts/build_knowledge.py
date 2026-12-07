@@ -1,4 +1,5 @@
-"""Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 1 to 4.
+"""Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 1 to 4, and the
+search formula's evaluation as level 5.
 
 Runs on the host, never in the web process, with local models only (the corpus never leaves the
 machine). Level 1 sends every distinct fragment of a language, in windows of numbered sentences,
@@ -13,7 +14,9 @@ the sources of over a fifth of the published run's fragments needs --confirm-rem
 --sample N writes an unpublished run and a review file. Only Romanian is built unless
 KNOWLEDGE_ENGLISH_ENABLED is on. Level 2, the dossiers of the catalog's conditions and products,
 is in scripts/knowledge_level_two.py, level 3 (themes and rules) in scripts/knowledge_level_three.py
-and level 4 (hypotheses, precautions, gaps) in scripts/knowledge_level_four.py.
+and level 4 (hypotheses, precautions, gaps) in scripts/knowledge_level_four.py. Level 5 is no
+knowledge: it evaluates the search score formula on the labelled queries and the reports' feedback
+and proposes a better one to the admin (scripts/knowledge_formula.py, plan 8.5).
 
 The app starts and stops it through the LLM host agent (plan 5.4b). A stop is the stop file: the
 build sends no new request, finishes the ones in flight, stops the model servers it started, marks
@@ -86,6 +89,7 @@ from backend.config import Settings, configure_settings, knowledge_languages
 from backend.core.admin_notices import REJECTION_MIN_CANDIDATES, REJECTION_SHARE_ALERT
 from backend.core.language import LANGUAGES, Language, language_scope
 from backend.core.learning import (
+    FORMULA_LEVEL,
     IMPLEMENTED_LEVELS,
     RECENT_UNITS,
     SPEED_SAMPLE_UNITS,
@@ -1200,7 +1204,9 @@ def build_level_one(
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build the multilevel knowledge (L1-L4).")
-    parser.add_argument("--level", type=int, choices=(1, 2, 3, 4), required=True)
+    parser.add_argument(
+        "--level", type=int, choices=(*IMPLEMENTED_LEVELS, FORMULA_LEVEL), required=True
+    )
     parser.add_argument(
         "--language",
         choices=(*LANGUAGES, "all"),
@@ -1212,7 +1218,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         type=int,
         metavar="N",
         help="process N fragments (level 1), N dossiers (level 2), N themes (level 3) or N "
-        "candidates (level 4) into an unpublished run and write a review file",
+        "candidates (level 4) into an unpublished run and write a review file; N queries of the "
+        "formula's evaluation (level 5), which writes nothing",
     )
     parser.add_argument(
         "--confirm-removal",
@@ -1282,7 +1289,7 @@ def notify_interrupted(
     stop: StopSignal,
 ) -> None:
     if error is None:
-        if stop.is_pause():
+        if stop.is_pause() or level == FORMULA_LEVEL:
             return
         done, total = repository.run_progress(language, level)
         repository.notify(
@@ -1311,7 +1318,7 @@ def notify_interrupted(
 
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = parse_args(argv)
-    if arguments.level not in IMPLEMENTED_LEVELS:
+    if arguments.level not in (*IMPLEMENTED_LEVELS, FORMULA_LEVEL):
         print(
             f"KNOWLEDGE_LEVEL_NOT_IMPLEMENTED: level {arguments.level} comes in a later stage",
             file=sys.stderr,
@@ -1343,6 +1350,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         if not repository.try_lock():
             print("KNOWLEDGE_BUILD_RUNNING: another knowledge build is running", file=sys.stderr)
             return 1
+        if arguments.level == FORMULA_LEVEL:
+            from scripts.knowledge_formula import build_formula
+
+            print(
+                json.dumps(
+                    build_formula(settings, stop, arguments.sample),
+                    ensure_ascii=False,
+                    sort_keys=True,
+                ),
+                flush=True,
+            )
+            return 0
         for language in languages:
             with language_scope(language):
                 if arguments.level == 2:

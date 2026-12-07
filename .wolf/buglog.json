@@ -14158,8 +14158,8 @@
       "observed_worktree": "D:\\Workspace\\medicina-naturista",
       "id": "bug-787",
       "timestamp": "2026-12-01T16:08:43.222Z",
-      "last_seen": "2026-12-01T16:08:43.222Z",
-      "occurrences": 1,
+      "last_seen": "2026-12-06T14:56:37.609Z",
+      "occurrences": 2,
       "related_bugs": []
     },
     {
@@ -14878,8 +14878,8 @@
       "observed_worktree": "D:\\Workspace\\medicina-naturista",
       "id": "bug-827",
       "timestamp": "2026-12-06T14:09:18.392Z",
-      "last_seen": "2026-12-06T14:09:18.392Z",
-      "occurrences": 1,
+      "last_seen": "2026-12-06T14:57:02.734Z",
+      "occurrences": 4,
       "related_bugs": []
     },
     {
@@ -14915,6 +14915,24 @@
       "id": "bug-829",
       "timestamp": "2026-12-06T14:09:59.334Z",
       "last_seen": "2026-12-06T14:09:59.334Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "CSS fix: color",
+      "file": "src/frontend/styles.css",
+      "root_cause": "color: #5e3f94 → #1f6460",
+      "fix": "Changed color: #5e3f94 → #1f6460",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-830",
+      "timestamp": "2026-12-06T14:57:14.879Z",
+      "last_seen": "2026-12-06T14:57:14.879Z",
       "occurrences": 1,
       "related_bugs": []
     }
@@ -15804,7 +15822,12 @@
     "0380b217-b587-49e3-983c-5fc4d3679230": true,
     "029d3a03-5ca2-4093-a7a0-f9391a7e32ff": true,
     "04811ec6-2b01-46fc-929f-e9bebdd092de": true,
-    "c4afb57a-803c-4918-bb92-6140b8f6dd34": true
+    "c4afb57a-803c-4918-bb92-6140b8f6dd34": true,
+    "adbd894c-01e0-41a8-9d1f-9d83e70868f9": true,
+    "e1abcd25-6def-457d-a3b0-1d6066f1fff8": true,
+    "85d37f37-f51b-4c5c-a476-805983f08cdc": true,
+    "61b0d244-2257-48b2-a365-e929078b8c2b": true,
+    "c1c4d16e-3c05-4f58-9afc-ecc4384dba48": true
   },
-  "next_id": 830
+  "next_id": 831
 }

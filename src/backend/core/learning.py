@@ -20,6 +20,11 @@ from backend.core.texts import tr
 LEVELS = (1, 2, 3, 4)
 # The levels scripts/build_knowledge.py can build; another level is shown, but not started.
 IMPLEMENTED_LEVELS = (1, 2, 3, 4)
+# The search formula's evaluation (plan 8.5, stage E13) is a job of the same queue after the levels,
+# `build_knowledge --level 5`; it builds no knowledge, so it needs no lower level and has no run in
+# knowledge_runs (migration 059 has its own table).
+FORMULA_LEVEL = 5
+JOB_LEVELS = (*LEVELS, FORMULA_LEVEL)
 # Statuses of an unfinished full run, which the next start of its level continues.
 UNFINISHED_STATUSES = frozenset({"queued", "running", "paused", "stopping", "failed"})
 # Weight of the newest sample in the moving average of the seconds per unit: the estimate follows a
@@ -123,6 +128,22 @@ class KnowledgeRun:
 
 
 @dataclass(frozen=True)
+class FormulaSnapshot:
+    """The search formula's evaluation as the database shows it: the newest finished one, the reports
+    rated now, and the run in progress (its step and counted units)."""
+
+    evaluated_utc: datetime | None
+    outcome: str | None
+    reports_at_evaluation: int | None
+    duration_seconds: int | None
+    reports_rated: int
+    phase: str | None = None
+    units_done: int = 0
+    units_total: int | None = None
+    seconds_per_unit: float | None = None
+
+
+@dataclass(frozen=True)
 class LearningSnapshot:
     # The newest full run (samples excluded) and the published run of each language and level.
     latest: tuple[KnowledgeRun, ...]
@@ -138,6 +159,8 @@ class LearningSnapshot:
     previous_speed: Mapping[int, float]
     # Per language, the index changes since its published level 1 (none without one).
     index_changes: Mapping[str, IndexChanges] = field(default_factory=dict)
+    # The search formula's evaluation; None without migration 059.
+    formula: FormulaSnapshot | None = None
 
 
 @dataclass(frozen=True)
@@ -159,11 +182,11 @@ class BuildJobs:
         queue = reply.get("queue")
         last = reply.get("last")
         return cls(
-            level if isinstance(level, int) and level in LEVELS else None,
+            level if isinstance(level, int) and level in JOB_LEVELS else None,
             reply.get("active") is True,
             reply.get("stopping") is True,
             reply.get("paused") is True,
-            tuple(item for item in queue if isinstance(item, int) and item in LEVELS)
+            tuple(item for item in queue if isinstance(item, int) and item in JOB_LEVELS)
             if isinstance(queue, list)
             else (),
             last if isinstance(last, dict) else None,
@@ -229,6 +252,27 @@ class IndexChangesState(TypedDict):
     needsConfirmation: bool
 
 
+FormulaStatus = Literal[
+    "running", "stopping", "paused_for_report", "queued", "evaluated", "not_evaluated"
+]
+
+
+# The search formula's row of the window (plan 8.5): its job, the step it is at with its counted
+# units, and the last evaluation (when, the reports rated then and now, and its result).
+class FormulaState(TypedDict):
+    model: str
+    status: FormulaStatus
+    phase: str | None
+    unitsDone: int | None
+    unitsTotal: int | None
+    etaSeconds: int | None
+    evaluatedUtc: str | None
+    outcome: str | None
+    reportsRated: int
+    reportsAtEvaluation: int | None
+    durationSeconds: int | None
+
+
 class LearningState(TypedDict):
     agentAvailable: bool
     indexMaintenance: bool
@@ -238,6 +282,7 @@ class LearningState(TypedDict):
     lastExit: dict[str, Any] | None
     levels: list[LevelState]
     indexChanges: list[IndexChangesState]
+    formula: FormulaState
 
 
 def update_speed(previous: float | None, sample: float) -> float:
@@ -315,7 +360,9 @@ def plan_start(
     scheduled: frozenset[int],
 ) -> tuple[int, ...]:
     if level is None:
-        return IMPLEMENTED_LEVELS
+        return (*IMPLEMENTED_LEVELS, FORMULA_LEVEL)
+    if level == FORMULA_LEVEL:
+        return (FORMULA_LEVEL,)
     if level not in IMPLEMENTED_LEVELS:
         raise ApplicationError(
             "KNOWLEDGE_LEVEL_NOT_IMPLEMENTED",
@@ -504,6 +551,51 @@ def _preparation(run: KnowledgeRun) -> PreparationState | None:
     return {"step": step, "done": min(done, total), "total": total}
 
 
+def _formula_status(jobs: BuildJobs | None, evaluated: bool) -> FormulaStatus:
+    if jobs is not None and jobs.level == FORMULA_LEVEL and jobs.active:
+        return "stopping" if jobs.stopping else "running"
+    if jobs is not None and jobs.level == FORMULA_LEVEL and jobs.paused:
+        return "paused_for_report"
+    if jobs is not None and FORMULA_LEVEL in jobs.queue:
+        return "queued"
+    return "evaluated" if evaluated else "not_evaluated"
+
+
+# The formula's row. While the job works, its step and units come from the run's row; the time left
+# is told only for the step that counts queries at a measured speed (the others have no unit).
+def formula_state(
+    formula: FormulaSnapshot | None, jobs: BuildJobs | None, model: str
+) -> FormulaState:
+    evaluated = formula is not None and formula.evaluated_utc is not None
+    status = _formula_status(jobs, evaluated)
+    working = status in ("running", "stopping", "paused_for_report")
+    counted = working and formula is not None and formula.units_total
+    eta = None
+    if (
+        status == "running"
+        and formula is not None
+        and formula.phase == "collecting"
+        and counted
+        and formula.seconds_per_unit is not None
+    ):
+        eta = round(
+            max(0, (formula.units_total or 0) - formula.units_done) * formula.seconds_per_unit
+        )
+    return {
+        "model": model,
+        "status": status,
+        "phase": formula.phase if working and formula is not None else None,
+        "unitsDone": formula.units_done if counted and formula is not None else None,
+        "unitsTotal": formula.units_total if counted and formula is not None else None,
+        "etaSeconds": eta,
+        "evaluatedUtc": _iso(formula.evaluated_utc) if formula is not None else None,
+        "outcome": formula.outcome if formula is not None else None,
+        "reportsRated": formula.reports_rated if formula is not None else 0,
+        "reportsAtEvaluation": formula.reports_at_evaluation if formula is not None else None,
+        "durationSeconds": formula.duration_seconds if formula is not None else None,
+    }
+
+
 def learning_state(
     snapshot: LearningSnapshot,
     jobs: BuildJobs | None,
@@ -511,6 +603,7 @@ def learning_state(
     prompts: Mapping[tuple[int, str], str],
     languages: Sequence[Language],
     consolidation_version: int | None = None,
+    formula_model: str = "",
 ) -> LearningState:
     """The popup's state for the languages the knowledge is built in (Romanian, plus English when
     enabled); runs of another language are left out. `consolidation_version` is the level-1
@@ -619,9 +712,10 @@ def learning_state(
         "indexMaintenance": snapshot.index_maintenance,
         "externalBuild": snapshot.build_lock_held and not (jobs is not None and jobs.active),
         "pausedForReport": jobs is not None and jobs.paused,
-        "queue": list(jobs.queue) if jobs is not None else [],
+        "queue": [level for level in jobs.queue if level in LEVELS] if jobs is not None else [],
         "lastExit": dict(jobs.last) if jobs is not None and jobs.last is not None else None,
         "levels": levels,
+        "formula": formula_state(snapshot.formula, jobs, formula_model),
         "indexChanges": [
             {
                 "language": language,

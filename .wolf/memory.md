@@ -5112,3 +5112,39 @@ description: chronological action log per session, consolidated weekly
 | 16:15 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
 | 16:15 | Edited src/backend/resources/texts.en.toml | — | ~0 |
 | 16:32 | Session end: 24 writes across 6 files (texts.ro.toml, texts.en.toml, GpuTemperature.tsx, LocalModelsDock.tsx, LearningControl.tsx) | 4 reads | ~3339 tok |
+
+## Session: 2026-12-06 16:44
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 16:49 | Edited src/backend/core/score_formula.py | modified compile_search_formula_arrays() | ~206 |
+| 16:49 | Edited src/backend/core/score_formula.py | added 1 import(s) | ~20 |
+| 16:51 | Created src/backend/ai/search_formula_learning.py | — | ~6281 |
+| 16:51 | Created src/backend/ai/prompts/search_formula_comment_system.md | — | ~302 |
+| 16:52 | Created src/backend/migrations/059_search_formula_runs.sql | — | ~565 |
+| 16:53 | Created src/backend/ai/search_formula_repository.py | — | ~2022 |
+| 16:53 | Edited src/backend/web/main.py | 5→4 lines | ~99 |
+| 16:55 | Created src/scripts/knowledge_formula.py | — | ~3210 |
+| 16:55 | Edited src/scripts/llm_host_agent.py | 1→2 lines | ~40 |
+| 16:55 | Edited src/scripts/llm_host_agent.py | inline fix | ~18 |
+| 16:56 | Edited src/frontend/components/LearningControl.tsx | 1→4 lines | ~48 |
+| 16:56 | Edited src/frontend/components/LearningControl.tsx | expanded (+9 lines) | ~138 |
+| 16:56 | Edited src/frontend/components/LearningControl.tsx | 2→3 lines | ~76 |
+| 16:56 | Edited src/frontend/components/LearningControl.tsx | CSS: 5 | ~30 |
+| 16:56 | Edited src/frontend/components/LearningControl.tsx | added optional chaining | ~159 |
+| 16:56 | Edited src/frontend/components/LearningControl.tsx | added nullish coalescing | ~1198 |
+| 16:57 | Edited src/frontend/components/LearningControl.tsx | 2→6 lines | ~91 |
+| 16:57 | Edited src/frontend/components/LearningControl.tsx | added optional chaining | ~70 |
+| 16:57 | Edited src/frontend/components/LearningControl.tsx | CSS: error | ~128 |
+| 16:57 | Edited src/frontend/api/types.ts | expanded (+16 lines) | ~196 |
+| 16:57 | Edited src/frontend/api/types.ts | 2→3 lines | ~30 |
+| 16:57 | Edited src/frontend/styles.css | 1→5 lines | ~99 |
+| 22:32 | Created aiWork/e13-check/make_heldout.py | — | ~1544 |
+| 22:33 | Created aiWork/e13-check/heldout_eval.py | — | ~1401 |
+| 00:32 | Created aiWork/e13-check/count_pairs.py | — | ~774 |
+| 08:35 | Session end: 25 writes across 14 files (score_formula.py, search_formula_learning.py, search_formula_comment_system.md, 059_search_formula_runs.sql, search_formula_repository.py) | 17 reads | ~47896 tok |
+
+## Session: 2026-12-07 08:42
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|

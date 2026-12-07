@@ -1712,10 +1712,10 @@ p.source-important {
 .source-notice .privacy-chip:focus-visible, .source-notice .legal-links a:focus-visible { outline-color: #f4eee3; }
 .source-notice .legal-links a { color: #f4eee3; }
 .source-notice .legal-links a:hover { color: #fff8ec; }
-.source-notice .privacy-card { background: #1f4a39; border-color: #3a6b55; }
+.source-notice .privacy-card { background: #2b2d2c; border-color: #4a4f4c; }
 .source-notice .privacy-card h3, .source-notice .privacy-points strong, .source-notice .privacy-point-icon, .source-notice .privacy-points .privacy-extra { color: #f4eee3; }
 .source-notice .privacy-points p { color: #d3d9cb; }
-.source-notice .privacy-actions { border-top-color: #3a6b55; }
+.source-notice .privacy-actions { border-top-color: #4a4f4c; }
 .source-notice .privacy-delete { background: #c62828; border-color: #8e1b1b; color: #fff; }
 .source-notice .privacy-delete:hover:not(:disabled) { background: #a81f1f; }
 .source-notice .privacy-delete-error { color: #f0a79f; }
@@ -2277,6 +2277,10 @@ p.source-important {
 .learning-level-4 > th, .learning-level-4 > td { background: #f1ebfa; }
 .learning-level-4 > .learning-level-cell { border-left-color: #8a63c9; }
 .learning-level-4 .learning-level { color: #5e3f94; }
+.learning-level-5 > th, .learning-level-5 > td { background: #e4f3f2; }
+.learning-level-5 > .learning-level-cell { border-left-color: #2f8f8a; }
+.learning-level-5 .learning-level { color: #1f6460; font-style: italic; }
+.learning-level-5 { --learning-calm: #e4f3f2; --learning-peak: #c3e4e2; }
 /* The learning level's whole row pulses like the learning button, in the level's colours. */
 .learning-level-1 { --learning-calm: #e8f1fb; --learning-peak: #c9def5; }
 .learning-level-2 { --learning-calm: #e6f4ea; --learning-peak: #c6e6cf; }

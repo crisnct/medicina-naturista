@@ -110,7 +110,8 @@ COLIBRI_PREFILL_WORKSPACE_MIB = 64
 # The knowledge build. It watches the stop file (knowledge_stop_file) and, once it appears,
 # finishes its requests in flight, stops the model servers it started, pauses its run and exits
 # with 130.
-KNOWLEDGE_LEVELS = frozenset({1, 2, 3, 4})
+# Levels 1-4 build knowledge; 5 is the search formula's evaluation (same script, same queue).
+KNOWLEDGE_LEVELS = frozenset({1, 2, 3, 4, 5})
 KNOWLEDGE_STOP_NAME = "medicina-knowledge-build.stop"
 KNOWLEDGE_STOPPED_EXIT = 130
 # Where a failed build's error code is looked for (its last lines), e.g. KNOWLEDGE_BUILD_RUNNING.
@@ -1050,7 +1051,7 @@ def _clear_stop_file() -> None:
 
 
 # The body of POST /knowledge/start ({"levels", "paused", "confirm_removal"}) and /knowledge/stop
-# ({"levels"}): distinct levels 1-4; anything else is refused.
+# ({"levels"}): distinct levels 1-5; anything else is refused.
 def parse_knowledge(body: bytes, *, start: bool) -> tuple[tuple[int, ...], bool, bool]:
     try:
         data = json.loads(body or b"{}")

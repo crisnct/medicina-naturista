@@ -9,6 +9,7 @@ import operator
 from collections.abc import Callable
 from functools import lru_cache
 from itertools import product
+from typing import Any
 
 DEFAULT_FORMULA = "2*L1+L2+100*L3"
 # L, V and Q are ranks (reciprocal rank fusion, see ai/search.py); K is SEARCH_RRF_K. The default
@@ -111,6 +112,20 @@ def compile_search_formula(source: str, k: int) -> NamedFormula:
                     raise ValueError("formula must be between 0 and its value at P1=P2=1, L=V=Q=1")
     except (ZeroDivisionError, OverflowError):
         raise ValueError("formula must be defined for every value") from None
+    return score
+
+
+# The same formula over whole arrays at once (numpy arrays or numbers; an infinite rank gives a 0
+# term), for measuring a formula on many candidates without a Python call per row. It goes through
+# the same whitelist and the same checks as compile_search_formula.
+@lru_cache(maxsize=8)
+def compile_search_formula_arrays(source: str, k: int) -> Callable[..., Any]:
+    compile_search_formula(source, k)
+    evaluate = _build(_parse(source, SEARCH_VARIABLES), SEARCH_VARIABLES)
+
+    def score(p1: Any, p2: Any, l: Any, v: Any, q: Any) -> Any:  # noqa: E741
+        return evaluate((p1, p2, l, v, q, float(k)))
+
     return score
 
 

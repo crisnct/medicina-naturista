@@ -26,6 +26,7 @@ import random
 import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from itertools import zip_longest
 from pathlib import Path
 from typing import Any
 
@@ -68,10 +69,12 @@ OUTPUT_VERSION = 2
 MODEL_KINDS = ("hypothesis", "connection")
 SAFETY_KINDS = ("precaution", "safety_conflict")
 # What one run explores anew (untried candidates; plan 6.1: new explorations at every run), and how
-# many model-written items the level keeps: the oldest without evidence leave first.
+# many hypotheses the level keeps: the oldest without evidence leave first. The connections have no
+# limit (decided 2026-12-07): a run explores every untried one (None), and the published ones that
+# still derive are all carried.
 NEW_HYPOTHESES = 40
 NEW_RULE_HYPOTHESES = 10
-NEW_CONNECTIONS = 10
+NEW_CONNECTIONS: int | None = None
 MODEL_ITEMS_MAX = 150
 # The best candidates by the ranking measure whose robustness is computed (the robust go first).
 POOL = 400
@@ -703,11 +706,13 @@ def choose(
 
 
 def weak_pairs(
-    scores: Scores, exclude: Iterable[str], limit: int, evidence: Evidence = Evidence()
+    scores: Scores, exclude: Iterable[str], limit: int | None, evidence: Evidence = Evidence()
 ) -> list[Chosen]:
     """Closed discovery (6.2): the uses only one book states, explained by at least two other link
-    terms, strongest by Adamic-Adar first: the connections."""
-    if limit <= 0:
+    terms: the connections. Without a limit per product the order is round-robin: the best pair
+    (Adamic-Adar) of every product first, then the second best of each, and so on, so a hub product
+    does not take all of them; `limit` None explores every pair left."""
+    if limit is not None and limit <= 0:
         return []
     graph = scores.graph
     skipped = set(exclude)
@@ -727,14 +732,20 @@ def weak_pairs(
         if len(found) == 1 and measures["ltc"][row, column] >= 2:
             ranked.append((float(measures["adamic_adar"][row, column]), (product, condition)))
     ranked.sort(key=lambda item: (-item[0], item[1]))
+    by_product: dict[str, list[Pair]] = {}
+    for _, found_pair in ranked:
+        by_product.setdefault(found_pair[0], []).append(found_pair)
+    rounds = zip_longest(*by_product.values())
     chosen: list[Chosen] = []
-    for _, (product, condition) in ranked:
+    for product, condition in (
+        found_pair for group in rounds for found_pair in group if found_pair
+    ):
         if unit_key("connection", product, condition) in skipped:
             continue
         pair = chosen_pair(scores, "connection", product, condition, "all", evidence)
         if pair is not None and pair.paths:
             chosen.append(pair)
-        if len(chosen) >= limit:
+        if limit is not None and len(chosen) >= limit:
             break
     chosen.sort(key=lambda found: not found.robust)
     return chosen
