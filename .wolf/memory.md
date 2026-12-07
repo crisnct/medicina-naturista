@@ -5165,3 +5165,9 @@ description: chronological action log per session, consolidated weekly
 | 09:48 | Edited src/backend/core/sessions.py | expanded (+10 lines) | ~238 |
 <!-- session:ZmVlZDY3ZjEtZGYyZS00ODYyLThlYjctOTI0ZjBiZmVmNzNm -->
 | 2026-12-07T07:52:56.551Z | Ollama report model loaded by the agent inside the request now sets the job stage warming_model (warm-up popup) and back to generating: ReportActivity model_loading/model_loaded from ensure_loaded, handled in SessionStore.generation_activity | src/backend/ai/ollama_loading.py,src/backend/core/sessions.py,src/backend/core/operation_context.py | ruff clean; 684 unit tests pass; ad-hoc SessionStore check ok; app rebuilt, real UI report not run |
+
+## Session: 2026-12-07 10:39
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:48 | Created src/backend/migrations/060_drop_report_feedback.sql | — | ~312 |

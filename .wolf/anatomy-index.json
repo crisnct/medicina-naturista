@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-07T07:48:51.437Z",
-    "fileCount": 733,
+    "lastScanned": "2026-12-07T08:48:03.893Z",
+    "fileCount": 734,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "55be01ca517764f4249bc657bb5fe547618dac883f5dc0c1fd172c2d6733ac92",
-    "storeUpdatedAt": "2026-12-07T07:48:51.449Z",
-    "rootHash": "03bcb62de27f6040"
+    "renderedHash": "4d5860cea60dd8ebd7882185555d2d9ca00bdc469174540c682732f2e6eb5c49",
+    "storeUpdatedAt": "2026-12-07T08:48:03.906Z",
+    "rootHash": "fd8708b439f59e6b"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -22125,6 +22125,15 @@
       "size": 2707,
       "mtimeMs": 1796596371885.3374,
       "updatedAt": "2026-12-06T22:32:52.124Z",
+      "source": "hook"
+    },
+    "src/backend/migrations/060_drop_report_feedback.sql": {
+      "description": "PostgreSQL. Applied transactionally by scripts.migrate_database.",
+      "tokens": 312,
+      "hash": "add01f07e8673b67",
+      "size": 1169,
+      "mtimeMs": 1796633283632.346,
+      "updatedAt": "2026-12-07T08:48:03.893Z",
       "source": "hook"
     }
   },

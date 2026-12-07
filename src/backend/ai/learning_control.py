@@ -158,7 +158,6 @@ class LearningControl:
             self._prompts(),
             self._languages,
             CONSOLIDATION_VERSION,
-            self._models[1],
         )
         if self._meter is not None:
             for level in state["levels"]:

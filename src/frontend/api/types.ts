@@ -200,10 +200,6 @@ export interface DownloadMessage extends MessageIdentity {
   reportId: string;
   url: string;
   filename: string;
-  // The report's measurements row, by which the admin rates it; null when it cannot be rated.
-  feedbackId?: number | null;
-  // True once the admin rated the report; the rating is then no longer offered.
-  feedbackRated?: boolean;
 }
 
 export type HerbEvidenceKind = "positive" | "contraindication";
@@ -580,7 +576,6 @@ export interface LearningLevelState {
 // The search formula's evaluation, the fifth job of the learning window (plan 8.5); the last
 // evaluation's result is "proposed" (a better formula went to the chat) or "not_better".
 export interface LearningFormulaState {
-  model: string;
   status: "running" | "stopping" | "paused_for_report" | "queued" | "evaluated" | "not_evaluated";
   phase: string | null;
   unitsDone: number | null;
@@ -588,8 +583,6 @@ export interface LearningFormulaState {
   etaSeconds: number | null;
   evaluatedUtc: string | null;
   outcome: "proposed" | "not_better" | null;
-  reportsRated: number;
-  reportsAtEvaluation: number | null;
   durationSeconds: number | null;
 }
 

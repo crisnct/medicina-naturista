@@ -8,21 +8,19 @@ is then scored on them in memory:
 - the learned one: weights fitted by a logistic regression over pairs (a fragment a report cited
   against one its model got and left out) from the citation log, rounded to halves (plan 8.6).
 
-A candidate is better than the formula in force only when all of these hold (the constants below):
-nDCG@10 on the labelled queries gains MIN_GAIN, no subgroup (queries with or without a condition)
-loses more than MAX_SUBGROUP_LOSS and, once enough reports were rated, the admin's feedback measure
-is not worse. The application only proposes it: the admin changes SEARCH_SCORE_FORMULA.
+A candidate is better than the formula in force only when both of these hold (the constants below):
+nDCG@10 on the labelled queries gains MIN_GAIN and no subgroup (queries with or without a condition)
+loses more than MAX_SUBGROUP_LOSS. The application only proposes it: the admin changes
+SEARCH_SCORE_FORMULA.
 """
 
 from __future__ import annotations
 
 import hashlib
 import itertools
-import json
 import math
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -39,41 +37,18 @@ K_GRID = (5, 10, 20)
 # the ranks that do not depend on the formula (they depend on the signals and the cosines only).
 SUPERSET_FORMULA = "P1+P2+(K+1)/(K+L)+(K+1)/(K+V)+(K+1)/(K+Q)"
 NDCG_DEPTH = 10
-# "Better" (plan 8.5, step 5): nDCG@10 gain over the formula in force, the largest loss on a
-# subgroup, and the number of rated reports from which the feedback measure counts.
+# "Better" (plan 8.5, step 5): nDCG@10 gain over the formula in force and the largest loss on a
+# subgroup.
 MIN_GAIN = 0.01
 MAX_SUBGROUP_LOSS = 0.01
+# The learned weights: the reports with pairs they need, pairs from one report, the fit and the
+# rounding.
 MIN_REPORTS = 20
-# A report rated at least this high has its cited fragments as positives; one rated at most
-# NEGATIVE_MAX_SCORE whose comment says the fragments were irrelevant has them as weak negatives.
-POSITIVE_MIN_SCORE = 7
-NEGATIVE_MAX_SCORE = 3
-NEGATIVE_CATEGORY = "irrelevant_fragments"
-# Candidates the feedback measure is computed for, best nDCG first, before the search gives up.
-FEEDBACK_CHECKED = 300
-# The learned weights: pairs from one report, the fit and the rounding.
 MAX_PAIRS_PER_REPORT = 2_000
 RIDGE = 0.01
 FIT_ITERATIONS = 600
 LEARNED_MAX_WEIGHT = 4.0
 LEARNED_STEP = 0.5
-# Weight of a report's pairs by its rating: a good report is trusted more than an unrated one, and
-# a report rated 3 or less is not used (its citations are what the admin criticised).
-RATED_WEIGHT = 1.0
-UNRATED_WEIGHT = 0.5
-
-COMMENT_CATEGORIES = (
-    "irrelevant_fragments",
-    "missing_information",
-    "wrong_condition",
-    "warnings",
-    "structure_style",
-    "other",
-)
-COMMENT_PROMPT_PATH = (
-    Path(__file__).resolve().parent / "prompts" / "search_formula_comment_system.md"
-)
-COMMENT_MAX_TOKENS = 200
 
 
 @dataclass(frozen=True)
@@ -126,13 +101,11 @@ class Query:
 @dataclass(frozen=True)
 class ReportLog:
     """The citation log of one report: its candidates' signals, which the model got and which it
-    cited, and the admin's rating and comment categories (None, empty without a rating)."""
+    cited."""
 
     signals: np.ndarray
     sent: np.ndarray
     cited: np.ndarray
-    rating: int | None = None
-    categories: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -145,37 +118,19 @@ class Figures:
 
 
 @dataclass(frozen=True)
-class FeedbackFigures:
-    """How high the reports' cited fragments rank, how many weak negatives still rank high, and
-    how many reports counted. `value` is what a formula is compared by."""
-
-    positive: float
-    negative: float
-    reports: int
-
-    @property
-    def value(self) -> float:
-        return self.positive - self.negative
-
-
-@dataclass(frozen=True)
 class Proposal:
     formula: Formula
     figures: Figures
-    feedback: FeedbackFigures | None
     learned: bool
 
 
 @dataclass(frozen=True)
 class Outcome:
     current: Figures
-    current_feedback: FeedbackFigures | None
     proposal: Proposal | None
     tried: int
-    # Reports with a rating, those whose citations fed the feedback measure, the pairs the
-    # learned weights were fitted on and the learned formula of each K (empty without enough data).
-    reports_rated: int
-    reports_counted: int
+    # The pairs the learned weights were fitted on and the learned formula of each K (empty without
+    # enough data).
     pairs: int
     learned: Mapping[int, Formula] = field(default_factory=dict)
 
@@ -222,11 +177,6 @@ def contributions(signals: np.ndarray, k: int) -> np.ndarray:
 ScoreFunction = Callable[[np.ndarray], np.ndarray]
 
 
-def scorer(formula: Formula) -> ScoreFunction:
-    weights = np.array(formula.weights)
-    return lambda signals: contributions(signals, formula.k) @ weights
-
-
 # Any formula the grammar accepts (the one in force), over the same signals.
 def source_scorer(source: str, k: int) -> ScoreFunction:
     evaluate = compile_search_formula_arrays(source, k)
@@ -236,15 +186,6 @@ def source_scorer(source: str, k: int) -> ScoreFunction:
             return np.asarray(evaluate(*signals.T), dtype=np.float64)
 
     return score
-
-
-# The indices of the best `depth` positive scores, best first, ties by index (the search's tie
-# order is the chunk id, and the rows are sorted by it).
-def top_order(column: np.ndarray, depth: int = NDCG_DEPTH) -> np.ndarray:
-    count = column.size
-    threshold = np.partition(column, count - depth)[count - depth] if count > depth else -math.inf
-    pool = np.flatnonzero((column >= threshold) & (column > 0))
-    return pool[np.argsort(-column[pool], kind="stable")][:depth]
 
 
 # nDCG@10 (binary gains) of each column of `scores` (N, G) for one query: the fragments the labels
@@ -291,38 +232,6 @@ def evaluate_source(source: str, k: int, queries: Sequence[Query]) -> Figures:
     return figures(per_query, queries)
 
 
-# The reports whose rating and citations can judge a formula: how a formula ranks the fragments
-# the good reports cited (nDCG@10 among the report's candidates, weighted by how good the report
-# was) and how many of the weak negatives it still puts among the best ten.
-def feedback_figures(logs: Sequence[ReportLog], score: ScoreFunction) -> FeedbackFigures:
-    discount = _discounts()
-    positive = positive_weight = negative = negative_weight = 0.0
-    counted = 0
-    for log in logs:
-        if log.rating is None or not log.cited.any():
-            continue
-        cited = int(log.cited.sum())
-        if log.rating >= POSITIVE_MIN_SCORE:
-            weight = (log.rating - (POSITIVE_MIN_SCORE - 1)) / (11 - POSITIVE_MIN_SCORE)
-            order = top_order(score(log.signals))
-            gain = float(discount[: order.size] @ log.cited[order].astype(np.float64))
-            positive += weight * gain / _ideal(cited)
-            positive_weight += weight
-        elif log.rating <= NEGATIVE_MAX_SCORE and NEGATIVE_CATEGORY in log.categories:
-            weight = (NEGATIVE_MAX_SCORE + 1 - log.rating) / (NEGATIVE_MAX_SCORE + 1)
-            order = top_order(score(log.signals))
-            negative += weight * float(log.cited[order].sum()) / min(NDCG_DEPTH, cited)
-            negative_weight += weight
-        else:
-            continue
-        counted += 1
-    return FeedbackFigures(
-        positive / positive_weight if positive_weight else 0.0,
-        negative / negative_weight if negative_weight else 0.0,
-        counted,
-    )
-
-
 # --- The candidates --------------------------------------------------------------------------
 
 
@@ -350,14 +259,12 @@ def _formula(weights: Sequence[float], k: int) -> Formula:
 
 # The pairs of a report: each fragment the report cited against each one its model got and left
 # out, as the difference of their contributions. Each report weighs the same however many pairs it
-# has, and a report is weighed by its rating.
+# has.
 def _pairs(logs: Sequence[ReportLog], k: int) -> tuple[np.ndarray, np.ndarray, int]:
     differences: list[np.ndarray] = []
     weights: list[np.ndarray] = []
     reports = 0
     for log in logs:
-        if log.rating is not None and log.rating <= NEGATIVE_MAX_SCORE:
-            continue
         cited = np.flatnonzero(log.cited)
         left_out = np.flatnonzero(log.sent & ~log.cited)
         if cited.size == 0 or left_out.size == 0:
@@ -369,13 +276,8 @@ def _pairs(logs: Sequence[ReportLog], k: int) -> tuple[np.ndarray, np.ndarray, i
         if diff.shape[0] > MAX_PAIRS_PER_REPORT:
             step = math.ceil(diff.shape[0] / MAX_PAIRS_PER_REPORT)
             diff = diff[::step]
-        trust = (
-            RATED_WEIGHT
-            if log.rating is not None and log.rating >= POSITIVE_MIN_SCORE
-            else UNRATED_WEIGHT
-        )
         differences.append(diff)
-        weights.append(np.full(diff.shape[0], trust / diff.shape[0]))
+        weights.append(np.full(diff.shape[0], 1.0 / diff.shape[0]))
         reports += 1
     if not differences:
         return np.empty((0, len(TERMS))), np.empty(0), 0
@@ -449,13 +351,6 @@ def search_formula(
     block: int = 256,
 ) -> Outcome:
     current = evaluate_source(current_source, current_k, queries)
-    rated = [log for log in logs if log.rating is not None]
-    usable = len(rated) >= MIN_REPORTS
-    current_feedback = (
-        feedback_figures(rated, source_scorer(current_source, current_k)) if usable else None
-    )
-    if current_feedback is not None and current_feedback.reports == 0:
-        current_feedback = None
     grid = grid_weights(questions)
     candidates: list[tuple[Formula, bool]] = []
     learned: dict[int, Formula] = {}
@@ -502,62 +397,7 @@ def search_formula(
         ),
     )
     proposal: Proposal | None = None
-    for index in order[:FEEDBACK_CHECKED]:
-        formula, from_logs = candidates[index]
-        feedback = (
-            feedback_figures(rated, scorer(formula)) if current_feedback is not None else None
-        )
-        if (
-            feedback is not None
-            and current_feedback is not None
-            and feedback.value < current_feedback.value - 1e-9
-        ):
-            continue
-        proposal = Proposal(formula, per_candidate[index], feedback, from_logs)
-        break
-    return Outcome(
-        current,
-        current_feedback,
-        proposal,
-        len(candidates),
-        len(rated),
-        current_feedback.reports if current_feedback is not None else 0,
-        pairs,
-        learned,
-    )
-
-
-# --- The admin's comments --------------------------------------------------------------------
-
-
-def comment_prompt() -> str:
-    return COMMENT_PROMPT_PATH.read_text(encoding="utf-8").strip()
-
-
-def comment_schema() -> dict[str, Any]:
-    return {
-        "type": "object",
-        "properties": {
-            "categories": {
-                "type": "array",
-                "items": {"type": "string", "enum": list(COMMENT_CATEGORIES)},
-                "maxItems": len(COMMENT_CATEGORIES),
-            }
-        },
-        "required": ["categories"],
-        "additionalProperties": False,
-    }
-
-
-# The categories of a model's answer, in the fixed order; None when it is not the schema's JSON.
-# A comment with text that matched no category is "other", never silently uncategorised.
-def parse_categories(content: str) -> tuple[str, ...] | None:
-    try:
-        data = json.loads(content)
-    except ValueError:
-        return None
-    items = data.get("categories") if isinstance(data, dict) else None
-    if not isinstance(items, list):
-        return None
-    chosen = {item for item in items if isinstance(item, str)} & set(COMMENT_CATEGORIES)
-    return tuple(name for name in COMMENT_CATEGORIES if name in chosen) or ("other",)
+    if order:
+        formula, from_logs = candidates[order[0]]
+        proposal = Proposal(formula, per_candidate[order[0]], from_logs)
+    return Outcome(current, proposal, len(candidates), pairs, learned)

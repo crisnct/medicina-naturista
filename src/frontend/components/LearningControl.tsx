@@ -49,13 +49,11 @@ const PHASE_LABELS = {
   generating: "interface.learning_phase_generating",
   deriving: "interface.learning_phase_deriving",
   tuning: "interface.learning_phase_tuning",
-  comments: "interface.learning_phase_comments",
   collecting: "interface.learning_phase_collecting",
   evaluating: "interface.learning_phase_evaluating",
 } as const;
-// The search formula's steps count their own units (comments, queries, evaluation steps).
+// The search formula's steps count their own units (queries, evaluation steps).
 const PHASE_UNITS = {
-  comments: "interface.learning_units_comments",
   collecting: "interface.learning_units_queries",
   evaluating: "interface.learning_units_steps",
 } as const;
@@ -215,7 +213,7 @@ const LATER_PHASES: Record<number, string[]> = {
   2: ["writing", "embedding"],
   3: ["naming", "rules", "patterns", "embedding"],
   4: ["generating", "deriving", "embedding", "tuning"],
-  5: ["comments", "collecting", "evaluating"],
+  5: ["collecting", "evaluating"],
 };
 // The phases in which a level reads its inputs step by step (the steps are reported separately).
 const PREPARING = new Set(["preparing", "grouping", "discovering"]);
@@ -415,7 +413,7 @@ function formulaAsLevel(formula: LearningFormulaState): LearningLevelState {
   return {
     level: 5,
     implemented: true,
-    model: formula.model,
+    model: "",
     status: FORMULA_STATUS[formula.status],
     phase: formula.phase,
     unitsDone: formula.unitsDone,
@@ -427,7 +425,7 @@ function formulaAsLevel(formula: LearningFormulaState): LearningLevelState {
 }
 
 // The search formula's evaluation (plan 8.5): not a level of knowledge, so it has its own row with
-// the last evaluation, its result and the reports rated since.
+// the last evaluation and its result.
 function FormulaRow({ formula, state, busy, onStart, onStop }: {
   formula: LearningFormulaState;
   state: LearningState;
@@ -462,17 +460,13 @@ function FormulaRow({ formula, state, busy, onStart, onStop }: {
   const evaluated = formula.evaluatedUtc !== null;
   const details: string[] = [];
   if (evaluated) {
-    details.push(tr("interface.learning_formula_evaluated_at", {
-      date: formatDate(formula.evaluatedUtc ?? ""), reports: number(formula.reportsAtEvaluation ?? 0),
-    }));
+    details.push(formatDate(formula.evaluatedUtc ?? ""));
     if (formula.durationSeconds !== null) {
       details.push(tr("interface.learning_language_duration", { duration: formatDuration(formula.durationSeconds) }));
     }
     if (formula.outcome === "proposed") details.push(tr("interface.learning_formula_outcome_proposed"));
     if (formula.outcome === "not_better") details.push(tr("interface.learning_formula_outcome_not_better"));
   }
-  const newReports = formula.reportsAtEvaluation === null ? 0 : Math.max(0, formula.reportsRated - formula.reportsAtEvaluation);
-  if (newReports > 0) details.push(tr("interface.learning_formula_new_reports", { count: number(newReports) }));
   const label = working || formula.status === "queued" ? tr(STATUS_LABELS[FORMULA_STATUS[formula.status]])
     : tr(evaluated ? "interface.learning_formula_evaluated" : "interface.learning_formula_not_evaluated");
   return (
@@ -494,7 +488,7 @@ function FormulaRow({ formula, state, busy, onStart, onStop }: {
         </ul>
       </td>
       <td>{working ? <LevelProgress level={formulaAsLevel(formula)} /> : "—"}</td>
-      <td className="learning-model">{formula.model}</td>
+      <td className="learning-model">—</td>
       <td>{command}</td>
     </tr>
   );

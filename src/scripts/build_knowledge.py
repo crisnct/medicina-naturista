@@ -15,7 +15,7 @@ the sources of over a fifth of the published run's fragments needs --confirm-rem
 KNOWLEDGE_ENGLISH_ENABLED is on. Level 2, the dossiers of the catalog's conditions and products,
 is in scripts/knowledge_level_two.py, level 3 (themes and rules) in scripts/knowledge_level_three.py
 and level 4 (hypotheses, precautions, gaps) in scripts/knowledge_level_four.py. Level 5 is no
-knowledge: it evaluates the search score formula on the labelled queries and the reports' feedback
+knowledge: it evaluates the search score formula on the labelled queries and the reports' citations
 and proposes a better one to the admin (scripts/knowledge_formula.py, plan 8.5).
 
 The app starts and stops it through the LLM host agent (plan 5.4b). A stop is the stop file: the

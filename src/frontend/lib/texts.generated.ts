@@ -116,20 +116,6 @@ export const TEXT_PARAMETERS = {
   "interface.download_pdf_label": [],
   "interface.download_hint": [],
   "interface.download_ready": [],
-  "interface.report_feedback_title": [],
-  "interface.report_feedback_hint": [],
-  "interface.report_feedback_score_label": [],
-  "interface.report_feedback_score_option": [
-    "score"
-  ],
-  "interface.report_feedback_comment_label": [],
-  "interface.report_feedback_comment_placeholder": [],
-  "interface.report_feedback_save_example": [],
-  "interface.report_feedback_save_example_hint": [],
-  "interface.report_feedback_submit": [],
-  "interface.report_feedback_saving": [],
-  "interface.report_feedback_failed": [],
-  "interface.report_feedback_not_ratable": [],
   "interface.fragments_display_filters_hint": [],
   "interface.fragments_condition": [],
   "interface.fragments_condition_in_text": [],
@@ -791,13 +777,8 @@ export const TEXT_PARAMETERS = {
   "interface.learning_phase_generating": [],
   "interface.learning_phase_deriving": [],
   "interface.learning_phase_tuning": [],
-  "interface.learning_phase_comments": [],
   "interface.learning_phase_collecting": [],
   "interface.learning_phase_evaluating": [],
-  "interface.learning_units_comments": [
-    "done",
-    "total"
-  ],
   "interface.learning_units_queries": [
     "done",
     "total"
@@ -809,15 +790,8 @@ export const TEXT_PARAMETERS = {
   "interface.learning_formula_note": [],
   "interface.learning_formula_not_evaluated": [],
   "interface.learning_formula_evaluated": [],
-  "interface.learning_formula_evaluated_at": [
-    "date",
-    "reports"
-  ],
   "interface.learning_formula_outcome_proposed": [],
   "interface.learning_formula_outcome_not_better": [],
-  "interface.learning_formula_new_reports": [
-    "count"
-  ],
   "interface.learning_summary_formula_running": [],
   "interface.learning_summary_formula_stopping": [],
   "interface.learning_summary_formula_paused": [],

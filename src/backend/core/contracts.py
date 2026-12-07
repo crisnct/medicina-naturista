@@ -20,7 +20,6 @@ if TYPE_CHECKING:
     from backend.ai.report_validation import ValidatedReport
     from backend.core.learning import LearningState
     from backend.core.models import SessionSnapshot
-    from backend.core.report_feedback import ReportExample, ReportFeedback
     from backend.core.report_metrics import (
         ReportBatchUsage,
         ReportDurationEstimate,
@@ -324,7 +323,6 @@ LoadReportKnowledge = Callable[[ProfilePayload], str]
 LoadReportConflicts = Callable[[list[str], ProfilePayload], tuple[ReportHerbSafety, ...]]
 ClassifyMessage = Callable[[str, dict[str, object]], "MessageClassification"]
 RecordReportMetrics = Callable[["ReportMetrics"], int]
-SaveReportFeedback = Callable[["ReportFeedback", "ReportExample | None"], None]
 RecordReportBatchUsage = Callable[
     [ReportModel, "ReportEffort | None", "tuple[ReportBatchUsage, ...]"], None
 ]

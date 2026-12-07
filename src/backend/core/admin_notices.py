@@ -40,8 +40,7 @@ KIND_PARAMETERS: Mapping[str, tuple[str, ...]] = {
         "test_new",
     ),
     # A better search score formula (plan 8.5, stage E13): the formula in force and the proposed one
-    # with their K, the nDCG@10 figures in percent (total, without and with a condition) and the
-    # reports with feedback that counted.
+    # with their K and the nDCG@10 figures in percent (total, without and with a condition).
     "search_formula_better": (
         "current",
         "current_k",
@@ -53,7 +52,6 @@ KIND_PARAMETERS: Mapping[str, tuple[str, ...]] = {
         "without_new",
         "with_old",
         "with_new",
-        "reports",
     ),
 }
 

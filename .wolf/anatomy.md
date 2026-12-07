@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-07T07:48:51.437Z
-> Files: 733 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-07T08:48:03.893Z
+> Files: 734 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -786,6 +786,7 @@
 - `056_knowledge_precautions.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~386 tok)
 - `057_admin_notices.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~568 tok)
 - `059_search_formula_runs.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~565 tok)
+- `060_drop_report_feedback.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~312 tok)
 
 ## src/backend/persistence/
 

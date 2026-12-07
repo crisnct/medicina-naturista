@@ -141,10 +141,8 @@ translates it. Codes are part of the API contract (`INDEX_MAINTENANCE`, `INDEX_R
    job admission (403 `MODEL_FORBIDDEN`), independently of what the UI shows.
 7. **No patient data in configuration, logs or metrics.** `report_generation_metrics` stores
    aggregates only and `report_evidence_log` only content hashes and score signals.
-   `LOG_FRAGMENT_TEXT` / `LOG_AI_RESPONSE_TEXT` must be off for public profiles. The only report
-   text in the database is what the admin chooses to save: the comment of a rating
-   (`report_feedback`) and, behind a checkbox, the validated recommendations of a report rated
-   8 or more (`report_examples`) — never the consultation profile, the question or the PDF.
+   `LOG_FRAGMENT_TEXT` / `LOG_AI_RESPONSE_TEXT` must be off for public profiles. No report text
+   is stored in the database.
 8. **Long operations run under `OperationBudget`** (`core/operation_context.py`), which bounds
    synchronous I/O and discards late results. It cannot kill threads — capacity stays owned by
    `SessionStore` until the worker actually exits.
@@ -328,7 +326,7 @@ The formula is also searched for, never changed by the application: `scripts.bui
 force and a grid of candidates, plus the weights learned from the reports' citation logs, on the
 signals of the 120 labelled queries computed once (a search with a formula that names every signal), and
 proposes a better one to the admin through the `search_formula_better` notice, once per formula and K. The
-thresholds (+0.01 nDCG@10, at most 0.01 lost on a subgroup, the feedback measure from 20 rated reports) are
+thresholds (+0.01 nDCG@10, at most 0.01 lost on a subgroup) are
 constants of the module; the admin edits `SEARCH_SCORE_FORMULA` and `SEARCH_RRF_K` in `.env` and restarts.
 
 ## Commits

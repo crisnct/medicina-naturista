@@ -129,14 +129,12 @@ class KnowledgeRun:
 
 @dataclass(frozen=True)
 class FormulaSnapshot:
-    """The search formula's evaluation as the database shows it: the newest finished one, the reports
-    rated now, and the run in progress (its step and counted units)."""
+    """The search formula's evaluation as the database shows it: the newest finished one and the run
+    in progress (its step and counted units)."""
 
     evaluated_utc: datetime | None
     outcome: str | None
-    reports_at_evaluation: int | None
     duration_seconds: int | None
-    reports_rated: int
     phase: str | None = None
     units_done: int = 0
     units_total: int | None = None
@@ -260,7 +258,6 @@ FormulaStatus = Literal[
 # The search formula's row of the window (plan 8.5): its job, the step it is at with its counted
 # units, and the last evaluation (when, the reports rated then and now, and its result).
 class FormulaState(TypedDict):
-    model: str
     status: FormulaStatus
     phase: str | None
     unitsDone: int | None
@@ -268,8 +265,6 @@ class FormulaState(TypedDict):
     etaSeconds: int | None
     evaluatedUtc: str | None
     outcome: str | None
-    reportsRated: int
-    reportsAtEvaluation: int | None
     durationSeconds: int | None
 
 
@@ -563,9 +558,7 @@ def _formula_status(jobs: BuildJobs | None, evaluated: bool) -> FormulaStatus:
 
 # The formula's row. While the job works, its step and units come from the run's row; the time left
 # is told only for the step that counts queries at a measured speed (the others have no unit).
-def formula_state(
-    formula: FormulaSnapshot | None, jobs: BuildJobs | None, model: str
-) -> FormulaState:
+def formula_state(formula: FormulaSnapshot | None, jobs: BuildJobs | None) -> FormulaState:
     evaluated = formula is not None and formula.evaluated_utc is not None
     status = _formula_status(jobs, evaluated)
     working = status in ("running", "stopping", "paused_for_report")
@@ -582,7 +575,6 @@ def formula_state(
             max(0, (formula.units_total or 0) - formula.units_done) * formula.seconds_per_unit
         )
     return {
-        "model": model,
         "status": status,
         "phase": formula.phase if working and formula is not None else None,
         "unitsDone": formula.units_done if counted and formula is not None else None,
@@ -590,8 +582,6 @@ def formula_state(
         "etaSeconds": eta,
         "evaluatedUtc": _iso(formula.evaluated_utc) if formula is not None else None,
         "outcome": formula.outcome if formula is not None else None,
-        "reportsRated": formula.reports_rated if formula is not None else 0,
-        "reportsAtEvaluation": formula.reports_at_evaluation if formula is not None else None,
         "durationSeconds": formula.duration_seconds if formula is not None else None,
     }
 
@@ -603,7 +593,6 @@ def learning_state(
     prompts: Mapping[tuple[int, str], str],
     languages: Sequence[Language],
     consolidation_version: int | None = None,
-    formula_model: str = "",
 ) -> LearningState:
     """The popup's state for the languages the knowledge is built in (Romanian, plus English when
     enabled); runs of another language are left out. `consolidation_version` is the level-1
@@ -715,7 +704,7 @@ def learning_state(
         "queue": [level for level in jobs.queue if level in LEVELS] if jobs is not None else [],
         "lastExit": dict(jobs.last) if jobs is not None and jobs.last is not None else None,
         "levels": levels,
-        "formula": formula_state(snapshot.formula, jobs, formula_model),
+        "formula": formula_state(snapshot.formula, jobs),
         "indexChanges": [
             {
                 "language": language,
