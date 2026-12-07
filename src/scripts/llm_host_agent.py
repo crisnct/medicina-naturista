@@ -11,7 +11,8 @@ time with the others queued, its graceful stop, and its pause during a local rep
 Standard library only, run by the system Python at logon (llm_host_agent_startup.ps1), because
 the app runs in Docker and can neither read the host's memory nor start a Windows process. It
 loads no model itself. It listens on loopback only and accepts no Host header but its own names,
-so a web page cannot reach it through DNS rebinding; Docker Desktop forwards
+so a web page cannot reach it through DNS rebinding, and it refuses any change a browser asks
+for (a cross-site form or fetch from a page, even one on localhost); Docker Desktop forwards
 host.docker.internal to the host's loopback, which is how the app and the orchestrator call it.
 """
 
@@ -34,12 +35,13 @@ from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
 
 logger = logging.getLogger("naturist.llm_host_agent")
 
 LISTEN_HOST = "127.0.0.1"
 ALLOWED_HOSTS = frozenset({"127.0.0.1", "localhost", "host.docker.internal"})
+# Only a browser sends these, and no browser page is a client: a change it asks for is refused.
+BROWSER_HEADERS = ("Origin", "Referer", "Sec-Fetch-Site")
 PLAN_TIMEOUT_SECONDS = 180
 COMMAND_TIMEOUT_SECONDS = 20
 HEALTH_TIMEOUT_SECONDS = 2.0
@@ -1223,23 +1225,7 @@ def _handler(agent: Agent, knowledge: KnowledgeJobs) -> type[BaseHTTPRequestHand
         def _allowed_post(self) -> bool:
             if not self._allowed():
                 return False
-            if (self.headers.get("Sec-Fetch-Site") or "").lower() == "cross-site":
-                self._reply(403, {"error": "ORIGIN_FORBIDDEN"})
-                return False
-            source = self.headers.get("Origin") or self.headers.get("Referer")
-            if not source:
-                return True
-            try:
-                parsed = urlparse(source)
-            except ValueError:
-                parsed = None
-            if (
-                parsed is None
-                or parsed.scheme not in {"http", "https"}
-                or parsed.hostname not in ALLOWED_HOSTS
-                or parsed.username
-                or parsed.password
-            ):
+            if any(self.headers.get(name) for name in BROWSER_HEADERS):
                 self._reply(403, {"error": "ORIGIN_FORBIDDEN"})
                 return False
             return True

@@ -1,7 +1,8 @@
 """The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers.
 
 Standard library only, because it runs unbuilt in the `llm-orchestrator` Compose service. The app
-reaches it on a network no other container joins, so it needs no credential of its own. Every
+reaches it on a network no other container joins, so it needs no credential of its own; its Host
+check and its refusal of browser requests keep web pages out of the host loopback port. Every
 start first has the LLM host agent (src/scripts/llm_host_agent.py) stop the Colibri server and
 unload the host Ollama models that hold GPU memory, because vLLM exits on startup when it cannot
 allocate its share. It never calls Ollama itself.
@@ -22,11 +23,15 @@ import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
-from urllib.parse import quote, urlparse
+from urllib.parse import quote
 
 logger = logging.getLogger("naturist.llm_orchestrator")
 
-ALLOWED_HOSTS = frozenset({"127.0.0.1", "localhost", "host.docker.internal"})
+# The app calls the Compose service name, the host build the loopback port; any other Host header
+# is a web page that reached the loopback port through DNS rebinding.
+ALLOWED_HOSTS = frozenset({"127.0.0.1", "localhost", "host.docker.internal", "llm-orchestrator"})
+# Only a browser sends these, and no browser page is a client: a change it asks for is refused.
+BROWSER_HEADERS = ("Origin", "Referer", "Sec-Fetch-Site")
 
 # A container is named medicina-<service>; the Compose label must agree before anything changes.
 MANAGED_SERVICES = ("vllm-qwen35", "vllm-qwen25")
@@ -278,28 +283,17 @@ class _Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _allowed_post(self) -> bool:
+    def _allowed(self) -> bool:
         host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
-        if host not in ALLOWED_HOSTS:
-            self._reply(403, {"error": "HOST_NOT_ALLOWED"})
-            return False
-        if (self.headers.get("Sec-Fetch-Site") or "").lower() == "cross-site":
-            self._reply(403, {"error": "ORIGIN_FORBIDDEN"})
-            return False
-        source = self.headers.get("Origin") or self.headers.get("Referer")
-        if not source:
+        if host in ALLOWED_HOSTS:
             return True
-        try:
-            parsed = urlparse(source)
-        except ValueError:
-            parsed = None
-        if (
-            parsed is None
-            or parsed.scheme not in {"http", "https"}
-            or parsed.hostname not in ALLOWED_HOSTS
-            or parsed.username
-            or parsed.password
-        ):
+        self._reply(403, {"error": "HOST_NOT_ALLOWED"})
+        return False
+
+    def _allowed_post(self) -> bool:
+        if not self._allowed():
+            return False
+        if any(self.headers.get(name) for name in BROWSER_HEADERS):
             self._reply(403, {"error": "ORIGIN_FORBIDDEN"})
             return False
         return True
@@ -323,6 +317,8 @@ class _Handler(BaseHTTPRequestHandler):
             self._reply(exc.status, {"error": exc.code})
 
     def do_GET(self) -> None:
+        if not self._allowed():
+            return
         if self.path.startswith(f"{HOST_AGENT_PREFIX}/"):
             return self._relay("GET")
         if self.path != "/status":

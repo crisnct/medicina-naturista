@@ -5082,3 +5082,10 @@ description: chronological action log per session, consolidated weekly
 | 15:20 | Edited src/backend/ai/knowledge_l4_tuning.py | 2→1 lines | ~6 |
 <!-- session:NjFhMTFkMTItYzUzNS00YjVjLTk4YzctMmVmMjRiOGMzZjlj -->
 | 2026-12-06T13:43:54.561Z | E12b closed as code ready, full cycle unseen: fixed serving scope, bullet-shape refusal, identical proposals, ETA in tuning phase; baseline dev .44/test .64 | src/scripts/knowledge_l4_tuning.py,src/backend/ai/knowledge_l4_tuning.py,src/backend/core/learning.py | proposals pass validation on real data; scoring/apply pending first L4 run |
+| 09:23 | Edited src/scripts/llm_orchestrator.py | 5→9 lines | ~146 |
+| 09:24 | Edited src/scripts/llm_orchestrator.py | modified _allowed() | ~149 |
+| 09:24 | Edited src/scripts/llm_orchestrator.py | modified do_GET() | ~40 |
+| 09:24 | Edited src/scripts/llm_orchestrator.py | 1→2 lines | ~55 |
+| 09:24 | Edited src/scripts/llm_host_agent.py | modified _allowed_post() | ~84 |
+| 09:24 | Edited src/scripts/llm_host_agent.py | 7→8 lines | ~96 |
+| 09:24 | Edited src/scripts/llm_host_agent.py | 1→2 lines | ~54 |

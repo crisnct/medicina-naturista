@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-06T13:20:09.400Z",
+    "lastScanned": "2026-12-07T07:24:48.131Z",
     "fileCount": 724,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "e209f5ab80cdea7177248b8d44b63917d07de5d39b72523eeebd1b4b06915a13",
-    "storeUpdatedAt": "2026-12-06T13:20:09.412Z",
-    "rootHash": "26d1c684a8e4b072"
+    "renderedHash": "3ca102557074869a9421f2f292e91bfee8d6a0746ed4cc3e057acbbcc2f8bebb",
+    "storeUpdatedAt": "2026-12-07T07:24:48.143Z",
+    "rootHash": "239987da5da50731"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -14388,221 +14388,221 @@
     },
     "src/scripts/llm_host_agent.py": {
       "description": "Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build.",
-      "tokens": 18412,
-      "hash": "4a963a8b6b1ebfba",
-      "size": 64444,
-      "mtimeMs": 1796554899592.4038,
-      "updatedAt": "2026-12-06T11:01:39.828Z",
+      "tokens": 18576,
+      "hash": "f745d173ca88b703",
+      "size": 65020,
+      "mtimeMs": 1796628287900.3877,
+      "updatedAt": "2026-12-07T07:24:48.130Z",
       "source": "hook",
       "symbols": [
         {
           "name": "AgentConfig",
           "kind": "class",
-          "startLine": 136,
-          "endLine": 163,
+          "startLine": 139,
+          "endLine": 166,
           "tokens": 269
         },
         {
           "name": "_MemoryStatus",
           "kind": "class",
-          "startLine": 164,
-          "endLine": 178,
+          "startLine": 167,
+          "endLine": 181,
           "tokens": 167
         },
         {
           "name": "ram_available_gb",
           "kind": "fn",
-          "startLine": 179,
-          "endLine": 187,
+          "startLine": 182,
+          "endLine": 190,
           "tokens": 111
         },
         {
           "name": "vram_gb",
           "kind": "fn",
-          "startLine": 188,
-          "endLine": 210,
+          "startLine": 191,
+          "endLine": 213,
           "tokens": 264
         },
         {
           "name": "ram_usage_gb",
           "kind": "fn",
-          "startLine": 211,
-          "endLine": 222,
+          "startLine": 214,
+          "endLine": 225,
           "tokens": 170
         },
         {
           "name": "gpu_usage",
           "kind": "fn",
-          "startLine": 223,
-          "endLine": 254,
+          "startLine": 226,
+          "endLine": 257,
           "tokens": 329
         },
         {
           "name": "process_memory_gb",
           "kind": "fn",
-          "startLine": 255,
-          "endLine": 282,
+          "startLine": 258,
+          "endLine": 285,
           "tokens": 338
         },
         {
           "name": "release_wsl_cache",
           "kind": "fn",
-          "startLine": 283,
-          "endLine": 311,
+          "startLine": 286,
+          "endLine": 314,
           "tokens": 299
         },
         {
           "name": "adaptive_cap",
           "kind": "fn",
-          "startLine": 312,
-          "endLine": 319,
+          "startLine": 315,
+          "endLine": 322,
           "tokens": 80
         },
         {
           "name": "prefill_extra_gb",
           "kind": "fn",
-          "startLine": 320,
-          "endLine": 325,
+          "startLine": 323,
+          "endLine": 328,
           "tokens": 83
         },
         {
           "name": "parse_plan",
           "kind": "fn",
-          "startLine": 326,
-          "endLine": 355,
+          "startLine": 329,
+          "endLine": 358,
           "tokens": 321
         },
         {
           "name": "Agent",
           "kind": "class",
-          "startLine": 356,
-          "endLine": 784,
+          "startLine": 359,
+          "endLine": 787,
           "tokens": 5959
         },
         {
           "name": "AgentError",
           "kind": "class",
-          "startLine": 785,
-          "endLine": 791,
+          "startLine": 788,
+          "endLine": 794,
           "tokens": 49
         },
         {
           "name": "_utc_now",
           "kind": "fn",
-          "startLine": 792,
-          "endLine": 795,
+          "startLine": 795,
+          "endLine": 798,
           "tokens": 25
         },
         {
           "name": "KnowledgeJobs",
           "kind": "class",
-          "startLine": 796,
-          "endLine": 1027,
+          "startLine": 799,
+          "endLine": 1030,
           "tokens": 3120
         },
         {
           "name": "knowledge_stop_file",
           "kind": "fn",
-          "startLine": 1028,
-          "endLine": 1033,
+          "startLine": 1031,
+          "endLine": 1036,
           "tokens": 62
         },
         {
           "name": "_write_stop_file",
           "kind": "fn",
-          "startLine": 1034,
-          "endLine": 1044,
+          "startLine": 1037,
+          "endLine": 1047,
           "tokens": 174
         },
         {
           "name": "_clear_stop_file",
           "kind": "fn",
-          "startLine": 1045,
-          "endLine": 1053,
+          "startLine": 1048,
+          "endLine": 1056,
           "tokens": 104
         },
         {
           "name": "parse_knowledge",
           "kind": "fn",
-          "startLine": 1054,
-          "endLine": 1077,
+          "startLine": 1057,
+          "endLine": 1080,
           "tokens": 305
         },
         {
           "name": "_ollama_json",
           "kind": "fn",
-          "startLine": 1078,
-          "endLine": 1092,
+          "startLine": 1081,
+          "endLine": 1095,
           "tokens": 160
         },
         {
           "name": "OllamaLoad",
           "kind": "class",
-          "startLine": 1093,
-          "endLine": 1107,
+          "startLine": 1096,
+          "endLine": 1110,
           "tokens": 152
         },
         {
           "name": "parse_load",
           "kind": "fn",
-          "startLine": 1108,
-          "endLine": 1142,
+          "startLine": 1111,
+          "endLine": 1145,
           "tokens": 392
         },
         {
           "name": "parse_release",
           "kind": "fn",
-          "startLine": 1143,
-          "endLine": 1154,
+          "startLine": 1146,
+          "endLine": 1157,
           "tokens": 132
         },
         {
           "name": "_names",
           "kind": "fn",
-          "startLine": 1155,
-          "endLine": 1159,
+          "startLine": 1158,
+          "endLine": 1162,
           "tokens": 54
         },
         {
           "name": "_ollama_placements",
           "kind": "fn",
-          "startLine": 1160,
-          "endLine": 1170,
+          "startLine": 1163,
+          "endLine": 1173,
           "tokens": 176
         },
         {
           "name": "_evict_ollama",
           "kind": "fn",
-          "startLine": 1171,
-          "endLine": 1197,
+          "startLine": 1174,
+          "endLine": 1200,
           "tokens": 339
         },
         {
           "name": "_ollama_models",
           "kind": "fn",
-          "startLine": 1198,
-          "endLine": 1204,
+          "startLine": 1201,
+          "endLine": 1207,
           "tokens": 66
         },
         {
           "name": "_handler",
           "kind": "fn",
-          "startLine": 1205,
-          "endLine": 1287,
-          "tokens": 1041
+          "startLine": 1208,
+          "endLine": 1298,
+          "tokens": 1127
         },
         {
           "name": "_arguments",
           "kind": "fn",
-          "startLine": 1288,
-          "endLine": 1363,
+          "startLine": 1299,
+          "endLine": 1374,
           "tokens": 1056
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 1364,
-          "endLine": 1388,
+          "startLine": 1375,
+          "endLine": 1399,
           "tokens": 219
         }
       ]
@@ -14618,116 +14618,116 @@
     },
     "src/scripts/llm_orchestrator.py": {
       "description": "The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers.",
-      "tokens": 4244,
-      "hash": "891c94fdaed5708a",
-      "size": 14851,
-      "mtimeMs": 1795885695030.3257,
-      "updatedAt": "2026-11-28T17:08:15.271Z",
+      "tokens": 4579,
+      "hash": "d5c086f166795ce0",
+      "size": 16024,
+      "mtimeMs": 1796628254561.8826,
+      "updatedAt": "2026-12-07T07:24:15.289Z",
       "source": "hook",
       "symbols": [
         {
           "name": "OrchestratorError",
           "kind": "class",
-          "startLine": 89,
-          "endLine": 95,
+          "startLine": 96,
+          "endLine": 102,
           "tokens": 51
         },
         {
           "name": "_DockerConnection",
           "kind": "class",
-          "startLine": 96,
-          "endLine": 102,
+          "startLine": 103,
+          "endLine": 109,
           "tokens": 66
         },
         {
           "name": "_docker",
           "kind": "fn",
-          "startLine": 103,
-          "endLine": 115,
+          "startLine": 110,
+          "endLine": 122,
           "tokens": 140
         },
         {
           "name": "_container_name",
           "kind": "fn",
-          "startLine": 116,
-          "endLine": 119,
+          "startLine": 123,
+          "endLine": 126,
           "tokens": 22
         },
         {
           "name": "service_status",
           "kind": "fn",
-          "startLine": 120,
-          "endLine": 140,
+          "startLine": 127,
+          "endLine": 147,
           "tokens": 273
         },
         {
           "name": "status_all",
           "kind": "fn",
-          "startLine": 141,
-          "endLine": 147,
+          "startLine": 148,
+          "endLine": 154,
           "tokens": 67
         },
         {
           "name": "_host_agent",
           "kind": "fn",
-          "startLine": 148,
-          "endLine": 153,
+          "startLine": 155,
+          "endLine": 160,
           "tokens": 76
         },
         {
           "name": "_agent_call",
           "kind": "fn",
-          "startLine": 154,
-          "endLine": 173,
+          "startLine": 161,
+          "endLine": 180,
           "tokens": 283
         },
         {
           "name": "relay_host_agent",
           "kind": "fn",
-          "startLine": 174,
-          "endLine": 185,
+          "startLine": 181,
+          "endLine": 192,
           "tokens": 185
         },
         {
           "name": "unload_ollama",
           "kind": "fn",
-          "startLine": 186,
-          "endLine": 202,
+          "startLine": 193,
+          "endLine": 209,
           "tokens": 178
         },
         {
           "name": "stop_colibri",
           "kind": "fn",
-          "startLine": 203,
-          "endLine": 222,
+          "startLine": 210,
+          "endLine": 229,
           "tokens": 192
         },
         {
           "name": "start_service",
           "kind": "fn",
-          "startLine": 223,
-          "endLine": 247,
+          "startLine": 230,
+          "endLine": 254,
           "tokens": 366
         },
         {
           "name": "stop_service",
           "kind": "fn",
-          "startLine": 248,
-          "endLine": 264,
+          "startLine": 255,
+          "endLine": 271,
           "tokens": 220
         },
         {
           "name": "_Handler",
           "kind": "class",
-          "startLine": 265,
-          "endLine": 324,
-          "tokens": 728
+          "startLine": 272,
+          "endLine": 350,
+          "tokens": 908
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 325,
-          "endLine": 336,
+          "startLine": 351,
+          "endLine": 362,
           "tokens": 108
         }
       ]

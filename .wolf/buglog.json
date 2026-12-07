@@ -14809,6 +14809,78 @@
       "last_seen": "2026-12-06T13:20:09.433Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of llm_orchestrator.py",
+      "file": "src/scripts/llm_orchestrator.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 5→9 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-824",
+      "timestamp": "2026-12-07T07:23:52.622Z",
+      "last_seen": "2026-12-07T07:23:52.622Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of llm_orchestrator.py",
+      "file": "src/scripts/llm_orchestrator.py",
+      "root_cause": "15 lines replaced/restructured",
+      "fix": "Rewrote 25→14 lines (15 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-825",
+      "timestamp": "2026-12-07T07:24:03.933Z",
+      "last_seen": "2026-12-07T07:24:03.933Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: Every should be its",
+      "file": "src/scripts/llm_orchestrator.py",
+      "root_cause": "Used \"Every\" instead of \"its\"",
+      "fix": "Changed Every → its",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-826",
+      "timestamp": "2026-12-07T07:24:15.407Z",
+      "last_seen": "2026-12-07T07:24:15.407Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of llm_host_agent.py",
+      "file": "src/scripts/llm_host_agent.py",
+      "root_cause": "14 lines replaced/restructured",
+      "fix": "Rewrote 23→7 lines (14 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-827",
+      "timestamp": "2026-12-07T07:24:44.684Z",
+      "last_seen": "2026-12-07T07:24:44.684Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -15690,7 +15762,11 @@
     "43db62c5-1c6f-4880-aa44-7a02cbee94bc": true,
     "e4ea6622-7b8f-459f-897e-c1a4425c9fe7": true,
     "866b67b0-aaf8-49ad-afcd-36d1daa45c89": true,
-    "6c92bf6f-d441-4aa0-84f1-ff8ec51fe014": true
+    "6c92bf6f-d441-4aa0-84f1-ff8ec51fe014": true,
+    "5037839b-0ea9-4746-81dd-9bfa4d6a1eec": true,
+    "65f5cc7d-fa3c-4ff7-aa28-eba64e6fb22c": true,
+    "2477b06d-547a-4710-8fbf-2535615dc10d": true,
+    "f64ed385-3a31-43ed-bad8-c3f5a7c74066": true
   },
-  "next_id": 824
+  "next_id": 828
 }
