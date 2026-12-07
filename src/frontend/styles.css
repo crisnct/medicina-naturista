@@ -8,6 +8,8 @@
     --nature-muted: #50625a;
     --nature-border: #dde9e2;
     --nature-soft: #f1f8f4;
+    /* Background of every chatbot message with the avatar, the welcome message's green. */
+    --chat-bubble: #eff4ed;
     --nature-focus: #be5d3f;
     --nature-danger: #c1352b;
     --nature-danger-hover: #a02a22;
@@ -54,8 +56,9 @@ body {
     border: 1px solid var(--hero-border);
     border-radius: 22px;
     background: var(--hero-green);
-    /* Shadow along the bottom edge, from left to right; the negative spread keeps it off the sides. */
-    box-shadow: 0 14px 16px -8px rgb(40 70 45 / 0.38);
+    /* Shadow along the bottom edge and down the right side; the negative spread keeps it off the
+       top and the left. */
+    box-shadow: 0 14px 16px -8px rgb(40 70 45 / 0.38), 12px 6px 16px -8px rgb(40 70 45 / 0.32);
     font-family: var(--font-ui);
     color: var(--ink-green);
 }
@@ -322,10 +325,16 @@ body {
 .message-wrap.assistant .message {
     width: fit-content;
     max-width: 100%;
+    background: var(--chat-bubble);
 }
 
 .message-wrap.bot.unwrapped > * {
     max-width: 92%;
+}
+
+/* The search results with their fragments use the whole width of the conversation. */
+.message-wrap.bot.unwrapped > .search-results-panel {
+    max-width: 100%;
 }
 
 .message-wrap.assistant.welcome-message,
@@ -338,14 +347,13 @@ body {
     padding: 14px 18px;
     border: 0;
     border-radius: 14px;
-    background: #eff4ed;
+    background: var(--chat-bubble);
 }
 
 .welcome-message .message-line { font-size: 14px; line-height: 1.5; }
 
 /* A message the application wrote on its own initiative, for the admin. */
-.app-notice .message { border-left: 3px solid #5f8f6a; }
-.app-notice-label { display: block; margin-bottom: 4px; color: #5f6b61; font-size: 12px; font-weight: 600; }
+.app-notice-label { margin: 0 0 4px; color: #5f6b61; font-size: 12px; font-weight: 600; }
 
 .message-line {
     margin: 0.15em 0;
@@ -407,7 +415,7 @@ body {
     padding: 0;
     border: 1px solid var(--nature-border);
     border-radius: 16px;
-    background: var(--nature-soft);
+    background: var(--chat-bubble);
 }
 
 .fragments-panel-list {
@@ -496,7 +504,7 @@ body {
     padding: 14px 18px;
     cursor: pointer;
     border-radius: 8px;
-    background: var(--nature-soft);
+    background: var(--chat-bubble);
     color: var(--nature-text);
     font-size: 14px;
     line-height: 1.5;
@@ -555,9 +563,10 @@ body {
     width: 100%;
     gap: 0;
     padding: 24px 32px;
-    border: 1px solid #eadfcf;
+    /* Same colours as the herb panel (.herb-conditions-panel). */
+    border: 1px solid #d8dfc6;
     border-radius: 16px;
-    background: #fffaf2;
+    background: #fafbf4;
     box-shadow: 0 2px 10px rgba(36, 51, 46, 0.06);
 }
 
@@ -764,7 +773,7 @@ body {
     padding: 20px;
     border: 1px solid #bfd8c9;
     border-radius: 16px;
-    background: #eff8f3;
+    background: var(--chat-bubble);
 }
 
 .report-ready-copy {
@@ -1520,7 +1529,7 @@ button:disabled { cursor: not-allowed; }
     padding: 12px 16px;
     border: 1px solid var(--nature-border);
     border-radius: 6px 16px 16px 16px;
-    background: var(--nature-soft);
+    background: var(--chat-bubble);
     color: var(--nature-text);
 }
 .search-results-summary { display: contents; }
@@ -2222,7 +2231,15 @@ p.source-important {
 }
 .learning-dialog::backdrop { background: rgb(0 0 0 / .5); }
 .learning-dialog button { font-family: inherit; }
-.learning-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* The title row stays on top while the dialog's content scrolls under it; the negative margins
+   let its background cover the dialog's padding. */
+.learning-dialog-header {
+    position: sticky; top: -20px; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin: -20px -24px 0; padding: 20px 24px 10px;
+    border-bottom: 1px solid var(--nature-border);
+    background: var(--nature-surface);
+}
 .learning-dialog-header h2 { margin: 0; color: var(--nature-primary); font-size: 20px; line-height: 1.3; }
 .learning-dialog-close {
     width: 32px;
@@ -2356,6 +2373,7 @@ p.source-important {
 /* On a phone the command column matters more than the model name. */
 @media (max-width: 640px) {
     .learning-dialog { width: calc(100vw - 16px); max-width: none; padding: 12px; }
+    .learning-dialog-header { top: -12px; margin: -12px -12px 0; padding: 12px 12px 8px; }
     .learning-table { font-size: 12px; }
     .learning-table th, .learning-table td { padding: 6px 3px; }
     .learning-table .learning-model { display: none; }
@@ -2381,3 +2399,34 @@ p.source-important {
 .learning-dialog .learning-primary:disabled { opacity: .5; cursor: not-allowed; }
 .learning-confirm { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--nature-accent); border-radius: 10px; }
 .learning-confirm p { margin: 0; }
+
+/* Page load: the hero panel comes down from the top, the conversation card rises from below and
+   the side dock (learning, GPU, local models) slides in from the right. The end state is
+   transform: none, so no panel keeps a transform (fixed and sticky children behave as before).
+   It plays even when the system asks for reduced motion (Windows with "Animation effects" off):
+   the global reduced-motion rule would otherwise cut it to 0.01 ms. */
+/* Starts completely above the window (its own height plus more than its top margin), fully opaque,
+   so the whole descent is visible. */
+@keyframes panel-enter-from-top {
+    from { transform: translateY(calc(-100% - 160px)); }
+    to { transform: none; }
+}
+/* Starts a whole window height lower, so it is completely below the window, and rises in. */
+@keyframes panel-enter-from-bottom {
+    from { transform: translateY(100vh); }
+    to { transform: none; }
+}
+/* A whole window width to the right: completely outside the window even on wide screens, where
+   the dock sits next to the column rather than at the right edge. */
+@keyframes panel-enter-from-right {
+    from { transform: translateX(100vw); }
+    to { transform: none; }
+}
+#hero-panel { animation: panel-enter-from-top 1000ms cubic-bezier(.2, .8, .2, 1) both; }
+#conversation-card { animation: panel-enter-from-bottom 1050ms cubic-bezier(.2, .8, .2, 1) 150ms both; }
+.local-dock-stack { animation: panel-enter-from-right 2000ms cubic-bezier(.2, .8, .2, 1) 600ms both; }
+@media (prefers-reduced-motion: reduce) {
+    #hero-panel { animation-duration: 1000ms !important; }
+    #conversation-card { animation-duration: 1050ms !important; }
+    .local-dock-stack { animation-duration: 2000ms !important; }
+}
