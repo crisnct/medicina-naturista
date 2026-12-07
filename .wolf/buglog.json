@@ -14935,6 +14935,96 @@
       "last_seen": "2026-12-06T14:57:14.879Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "src/scripts/llm_orchestrator.py",
+      "root_cause": "Was returning: self._relay(\"GET\")",
+      "fix": "Now returns: if self.path.startswith(f\"{HOST_AGENT_PREFIX}/\"):",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-831",
+      "timestamp": "2026-12-07T07:34:58.481Z",
+      "last_seen": "2026-12-07T07:35:01.034Z",
+      "occurrences": 2,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: Every should be its",
+      "file": "src/scripts/llm_orchestrator.py",
+      "root_cause": "Used \"Every\" instead of \"its\"",
+      "fix": "Changed Every → its",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-832",
+      "timestamp": "2026-12-07T07:35:03.550Z",
+      "last_seen": "2026-12-07T07:35:03.550Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: _allowed should be _allowed_post",
+      "file": "src/scripts/llm_host_agent.py",
+      "root_cause": "Used \"_allowed\" instead of \"_allowed_post\"",
+      "fix": "Changed _allowed → _allowed_post",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-833",
+      "timestamp": "2026-12-07T07:35:15.383Z",
+      "last_seen": "2026-12-07T07:35:15.383Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "src/backend/ai/ollama_loading.py",
+      "root_cause": "Was returning: if _loader(model, api, keep_alive, options, False)",
+      "fix": "Now returns: # Inside a report the job shows the model warm-up ",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-834",
+      "timestamp": "2026-12-07T07:48:47.782Z",
+      "last_seen": "2026-12-07T07:48:47.782Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "src/backend/core/sessions.py",
+      "root_cause": "Was returning: batch = self._report_batch(job, batch_index)",
+      "fix": "Now returns: # An Ollama report model the agent loads inside th",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-835",
+      "timestamp": "2026-12-07T07:48:51.471Z",
+      "last_seen": "2026-12-07T07:48:51.471Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -15827,7 +15917,13 @@
     "e1abcd25-6def-457d-a3b0-1d6066f1fff8": true,
     "85d37f37-f51b-4c5c-a476-805983f08cdc": true,
     "61b0d244-2257-48b2-a365-e929078b8c2b": true,
-    "c1c4d16e-3c05-4f58-9afc-ecc4384dba48": true
+    "c1c4d16e-3c05-4f58-9afc-ecc4384dba48": true,
+    "399a94fa-074b-4b35-9520-3164f3097a5d": true,
+    "c4f5222c-02cc-4890-911c-539fbccda88f": true,
+    "ada2743f-2dfe-4ae4-8f49-e7718be3588e": true,
+    "3cee0d24-f723-485e-9f08-b91c31b323cf": true,
+    "96835df1-354e-423f-b401-a557f070f403": true,
+    "fb3566fa-a907-416c-a9bd-a7805c57dbf5": true
   },
-  "next_id": 831
+  "next_id": 836
 }

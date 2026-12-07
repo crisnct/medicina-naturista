@@ -30,6 +30,9 @@ ReportActivityKind = Literal[
     "response_finished",
     "batch_failed",
     "batch_cancelled",
+    # The host agent loads the request's Ollama model; the job shows the model warm-up meanwhile.
+    "model_loading",
+    "model_loaded",
 ]
 
 

@@ -5148,3 +5148,20 @@ description: chronological action log per session, consolidated weekly
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
+| 09:34 | Edited src/scripts/llm_orchestrator.py | expanded (+6 lines) | ~141 |
+| 09:34 | Edited src/scripts/llm_orchestrator.py | modified _allowed() | ~172 |
+| 09:34 | Edited src/scripts/llm_orchestrator.py | modified do_GET() | ~51 |
+| 09:35 | Edited src/scripts/llm_orchestrator.py | modified do_POST() | ~53 |
+| 09:35 | Edited src/scripts/llm_orchestrator.py | 1→2 lines | ~55 |
+| 09:35 | Edited src/scripts/llm_host_agent.py | 2→4 lines | ~67 |
+| 09:35 | Edited src/scripts/llm_host_agent.py | modified _allowed_post() | ~119 |
+| 09:35 | Edited src/scripts/llm_host_agent.py | _allowed() → _allowed_post() | ~28 |
+| 09:35 | Edited src/scripts/llm_host_agent.py | 1→2 lines | ~54 |
+<!-- session:ZmVlZDY3ZjEtZGYyZS00ODYyLThlYjctOTI0ZjBiZmVmNzNm -->
+| 2026-12-07T07:35:44.941Z | PR 36 reimplemented on main: orchestrator allows llm-orchestrator Host, checks Host on GET; orchestrator and host agent refuse POSTs with Origin/Referer/Sec-Fetch-Site | src/scripts/llm_orchestrator.py,src/scripts/llm_host_agent.py | ruff clean; ad-hoc HTTP guard check 19/19 |
+| 09:48 | Edited src/backend/core/operation_context.py | 2→5 lines | ~47 |
+| 09:48 | Edited src/backend/ai/ollama_loading.py | modified is_loaded() | ~126 |
+| 09:48 | Edited src/backend/ai/ollama_loading.py | added 1 import(s) | ~36 |
+| 09:48 | Edited src/backend/core/sessions.py | expanded (+10 lines) | ~238 |
+<!-- session:ZmVlZDY3ZjEtZGYyZS00ODYyLThlYjctOTI0ZjBiZmVmNzNm -->
+| 2026-12-07T07:52:56.551Z | Ollama report model loaded by the agent inside the request now sets the job stage warming_model (warm-up popup) and back to generating: ReportActivity model_loading/model_loaded from ensure_loaded, handled in SessionStore.generation_activity | src/backend/ai/ollama_loading.py,src/backend/core/sessions.py,src/backend/core/operation_context.py | ruff clean; 684 unit tests pass; ad-hoc SessionStore check ok; app rebuilt, real UI report not run |

@@ -15,6 +15,7 @@ from typing import Any, Literal
 import httpx
 
 from backend.ai.providers import LOCAL_HOSTS
+from backend.core.operation_context import ReportActivity, emit_report_activity
 
 logger = logging.getLogger("naturist.ollama_loading")
 
@@ -77,7 +78,13 @@ def ensure_loaded(
         return
     if is_loaded(base, model):
         return
-    if _loader(model, api, keep_alive, options, False) != "loaded":
+    # Inside a report the job shows the model warm-up while the agent loads; elsewhere no-op.
+    emit_report_activity(ReportActivity("model_loading"))
+    try:
+        result = _loader(model, api, keep_alive, options, False)
+    finally:
+        emit_report_activity(ReportActivity("model_loaded"))
+    if result != "loaded":
         logger.info("ollama_load_left_to_request model=%s", model)
 
 

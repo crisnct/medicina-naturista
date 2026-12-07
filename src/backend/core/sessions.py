@@ -680,7 +680,17 @@ class SessionStore:
         with self._lock, operation.session.lock:
             self.checkpoint(operation)
             job = operation.session.generations.get(operation.operation_id)
-            if not job or job.state != "running" or job.stage != "generating":
+            if not job or job.state != "running":
+                return
+            # An Ollama report model the agent loads inside the first request: the job shows the
+            # model warm-up meanwhile, then generates again.
+            if event.kind in {"model_loading", "model_loaded"}:
+                stage = "warming_model" if event.kind == "model_loading" else "generating"
+                if job.stage in {"generating", "warming_model"} and job.stage != stage:
+                    job.stage = stage
+                    logger.info("report_job_stage_changed job_id=%s stage=%s", job.job_id, stage)
+                return
+            if job.stage != "generating":
                 return
             batch = self._report_batch(job, batch_index)
             now = self.clock()
