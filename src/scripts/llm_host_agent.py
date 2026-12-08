@@ -829,6 +829,9 @@ class KnowledgeJobs:
         # The admin confirmed that level 1 may withdraw the sources of the fragments that left the
         # index; passed to the next level-1 process only (the run remembers it on its resumes).
         self._confirm_removal = False
+        # The dataset size (`--size N`) of the queued levels and of the running one, kept for its
+        # restart after a pause; a level without one runs on all its data.
+        self._sizes: dict[int, int] = {}
 
     def status(self) -> dict[str, Any]:
         with self._lock:
@@ -841,14 +844,21 @@ class KnowledgeJobs:
             "stopping": self._stopping,
             "paused": self._paused,
             "queue": list(self._queue),
+            "sizes": {str(level): size for level, size in sorted(self._sizes.items())},
             "last": dict(self._last) if self._last is not None else None,
         }
 
     # The app's start: `paused` says whether a local report runs right now, so the levels wait for
     # its end instead of taking the GPU from it. A level being stopped and started again simply
     # goes on (if the build already saw the stop, it is started again when it exits).
+    # `sizes` gives the levels started on part of their data their size; the running level keeps
+    # the size it was started with, and a queued level takes the one of the latest start.
     def start(
-        self, levels: tuple[int, ...], paused: bool, confirm_removal: bool = False
+        self,
+        levels: tuple[int, ...],
+        paused: bool,
+        confirm_removal: bool = False,
+        sizes: dict[int, int] | None = None,
     ) -> dict[str, Any]:
         with self._lock:
             self._paused = paused
@@ -857,9 +867,23 @@ class KnowledgeJobs:
             if self._stopping and self._level in levels:
                 self._stopping = False
                 _clear_stop_file()
+            for level in levels:
+                if level == self._level:
+                    continue
+                size = (sizes or {}).get(level)
+                if size is None:
+                    self._sizes.pop(level, None)
+                else:
+                    self._sizes[level] = size
             self._queue = sorted(set(self._queue) | set(levels) - {self._level})
             self._advance()
+            self._forget_sizes()
             return self._snapshot()
+
+    # Under the lock: the sizes of the levels neither queued nor running any more.
+    def _forget_sizes(self) -> None:
+        kept = {*self._queue, *((self._level,) if self._level is not None else ())}
+        self._sizes = {level: size for level, size in self._sizes.items() if level in kept}
 
     # A stopped level ends with the levels queued above it, which would build on it; the running
     # level stops only when it is named. Stopping every level also stops a build this agent did not
@@ -880,6 +904,7 @@ class KnowledgeJobs:
                     self._level = None
             elif self._process is None and named == KNOWLEDGE_LEVELS:
                 _write_stop_file()
+            self._forget_sizes()
             logger.info("knowledge_stop levels=%s", ",".join(map(str, sorted(named))))
             return self._snapshot()
 
@@ -958,6 +983,8 @@ class KnowledgeJobs:
         ]
         if level == 1 and self._confirm_removal:
             command.append("--confirm-removal")
+        if level in self._sizes:
+            command += ["--size", str(self._sizes[level])]
         environment = dict(os.environ)
         environment["PYTHONPATH"] = str(self.repo_dir / "src")
         environment["PYTHONUNBUFFERED"] = "1"
@@ -1028,6 +1055,7 @@ class KnowledgeJobs:
                     "error": exc.code,
                     "finishedUtc": _utc_now(),
                 }
+            self._forget_sizes()
 
     # The last error code the build wrote, never its text (which may quote the corpus).
     def _error_code(self) -> str | None:
@@ -1072,17 +1100,21 @@ def _clear_stop_file() -> None:
         logger.warning("knowledge_stop_file_kept type=%s", type(exc).__name__)
 
 
-# The body of POST /knowledge/start ({"levels", "paused", "confirm_removal"}) and /knowledge/stop
-# ({"levels"}): distinct levels 1-5; anything else is refused.
-def parse_knowledge(body: bytes, *, start: bool) -> tuple[tuple[int, ...], bool, bool]:
+# The body of POST /knowledge/start ({"levels", "paused", "confirm_removal", "sizes"}) and
+# /knowledge/stop ({"levels"}): distinct levels 1-5, and the sizes of some of the levels started
+# ({"1": 2000}, each at least 1); anything else is refused.
+def parse_knowledge(
+    body: bytes, *, start: bool
+) -> tuple[tuple[int, ...], bool, bool, dict[int, int]]:
     try:
         data = json.loads(body or b"{}")
     except ValueError:
         raise AgentError(400, "BAD_REQUEST") from None
-    if not isinstance(data, dict) or set(data) - {"levels", "paused", "confirm_removal"}:
+    if not isinstance(data, dict) or set(data) - {"levels", "paused", "confirm_removal", "sizes"}:
         raise AgentError(400, "BAD_REQUEST")
     levels, paused = data.get("levels"), data.get("paused", False)
     confirm_removal = data.get("confirm_removal", False)
+    sizes = _parse_sizes(data.get("sizes", {}), levels)
     valid = (
         isinstance(levels, list)
         and 0 < len(levels) <= len(KNOWLEDGE_LEVELS)
@@ -1091,11 +1123,24 @@ def parse_knowledge(body: bytes, *, start: bool) -> tuple[tuple[int, ...], bool,
         and len(set(levels)) == len(levels)
         and isinstance(paused, bool)
         and isinstance(confirm_removal, bool)
-        and (start or not {"paused", "confirm_removal"} & set(data))
+        and (start or not {"paused", "confirm_removal", "sizes"} & set(data))
     )
     if not valid or not isinstance(levels, list):
         raise AgentError(400, "BAD_REQUEST")
-    return tuple(sorted(levels)), paused, confirm_removal
+    return tuple(sorted(levels)), paused, confirm_removal, sizes
+
+
+def _parse_sizes(raw: Any, levels: Any) -> dict[int, int]:
+    if not isinstance(raw, dict) or not isinstance(levels, list):
+        raise AgentError(400, "BAD_REQUEST")
+    sizes: dict[int, int] = {}
+    for key, size in raw.items():
+        if not (isinstance(key, str) and key.isdigit() and int(key) in levels):
+            raise AgentError(400, "BAD_REQUEST")
+        if not isinstance(size, int) or isinstance(size, bool) or size < 1:
+            raise AgentError(400, "BAD_REQUEST")
+        sizes[int(key)] = size
+    return sizes
 
 
 def _ollama_json(

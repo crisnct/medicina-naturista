@@ -11,7 +11,8 @@ consolidates the claims into facts and the typed graph
 continues on the next start, and a language whose published run is up to date is skipped; a run
 whose fragments all come from the cache never starts the model's server. A run that would withdraw
 the sources of over a fifth of the published run's fragments needs --confirm-removal (plan 5.4c).
---sample N writes an unpublished run and a review file. Only Romanian is built unless
+--sample N writes an unpublished run and a review file. --size N builds and publishes the level from
+N of its units only (the popup's dataset column, plan 2026-12-08). Only Romanian is built unless
 KNOWLEDGE_ENGLISH_ENABLED is on. Level 2, the dossiers of the catalog's conditions and products,
 is in scripts/knowledge_level_two.py, level 3 (themes and rules) in scripts/knowledge_level_three.py
 and level 4 (hypotheses, precautions, gaps) in scripts/knowledge_level_four.py. Level 5 is no
@@ -95,6 +96,7 @@ from backend.core.learning import (
     SPEED_SAMPLE_UNITS,
     IndexChanges,
     blended_speed,
+    dataset_counters,
     up_to_date,
     update_speed,
 )
@@ -1077,6 +1079,7 @@ def build_level_one(
     sample: int | None,
     stop: StopSignal | None = None,
     confirm_removal: bool = False,
+    size: int | None = None,
 ) -> dict[str, Any]:
     choice = settings.knowledge_l1_model
     prompt_sha = prompt_sha256(language)
@@ -1084,19 +1087,32 @@ def build_level_one(
     herbs, conditions = repository.catalog_entries()
     linker = CatalogLinker.build(herbs, conditions)
     fragments: Sequence[Fragment] = snapshot.fragments
+    # A size of at least every fragment is a run on all of them.
+    if size is not None and size >= len(fragments):
+        size = None
     run = None
     if sample is not None:
         repository.delete_sample_runs(language, LEVEL)
         fragments = sample_fragments(fragments, sample)
     else:
-        run = repository.resumable_run(language, LEVEL, choice, prompt_sha)
+        # A run on part of the data (--size) takes the samples' fragments, so a bigger size holds
+        # the smaller one's and finds its answers in the cache; it publishes like a full run, and
+        # the facts of the fragments left out are not carried (they are still in the index).
+        if size is not None:
+            fragments = sample_fragments(fragments, size)
+        run = repository.resumable_run(language, LEVEL, choice, prompt_sha, size)
         active = repository.active_run(language, LEVEL)
         # A new run would repeat the published one (a start after a pause in the next language).
         if (
             run is None
             and active
             and up_to_date(
-                active, choice, prompt_sha, snapshot.index_generation, CONSOLIDATION_VERSION
+                active,
+                choice,
+                prompt_sha,
+                snapshot.index_generation,
+                CONSOLIDATION_VERSION,
+                size,
             )
         ):
             logger.info(
@@ -1132,7 +1148,9 @@ def build_level_one(
                     )
                 raise RuntimeError(removal_refusal(language, changes))
     if run is None:
-        counters: dict[str, Any] = {} if sample is None else {"sample": sample}
+        counters: dict[str, Any] = (
+            {"sample": sample} if sample is not None else dataset_counters(size)
+        )
         speed = repository.previous_speed(LEVEL, choice)
         if speed is not None:
             counters["seconds_per_unit"] = speed
@@ -1146,6 +1164,8 @@ def build_level_one(
         embedding_model=snapshot.model_name,
         phase="extracting",
     )
+    if sample is None:
+        counters["dataset_total"] = len(snapshot.fragments)
     if confirm_removal:
         counters["removal_confirmed"] = snapshot.index_generation
     current = {fragment.text_sha256 for fragment in fragments}
@@ -1238,6 +1258,14 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="process N fragments (level 1), N dossiers (level 2), N themes (level 3) or N "
         "candidates (level 4) into an unpublished run and write a review file; N queries of the "
         "formula's evaluation (level 5), which writes nothing",
+    )
+    parser.add_argument(
+        "--size",
+        type=int,
+        metavar="N",
+        help="build and publish the level from part of its data: N fragments (level 1), N dossiers "
+        "(level 2), N themes (level 3), N candidates (level 4) or N labelled queries (level 5); "
+        "the samples' choice, so a bigger N holds a smaller one's units",
     )
     parser.add_argument(
         "--confirm-removal",
@@ -1345,6 +1373,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     if arguments.sample is not None and arguments.sample < 1:
         print("KNOWLEDGE_INVALID_SAMPLE: --sample must be at least 1", file=sys.stderr)
         return 2
+    if arguments.size is not None and arguments.size < 1:
+        print("KNOWLEDGE_INVALID_SIZE: --size must be at least 1", file=sys.stderr)
+        return 2
+    if arguments.size is not None and arguments.sample is not None:
+        print("KNOWLEDGE_INVALID_SIZE: --size and --sample exclude each other", file=sys.stderr)
+        return 2
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     # One line per model or embedding request would bury the progress lines (~60,000 per language).
     logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -1373,7 +1407,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
             print(
                 json.dumps(
-                    build_formula(settings, stop, arguments.sample),
+                    build_formula(settings, stop, arguments.sample, arguments.size),
                     ensure_ascii=False,
                     sort_keys=True,
                 ),
@@ -1386,19 +1420,19 @@ def main(argv: Sequence[str] | None = None) -> int:
                     from scripts.knowledge_level_two import build_level_two
 
                     summary = build_level_two(
-                        repository, settings, language, arguments.sample, stop
+                        repository, settings, language, arguments.sample, stop, arguments.size
                     )
                 elif arguments.level == 3:
                     from scripts.knowledge_level_three import build_level_three
 
                     summary = build_level_three(
-                        repository, settings, language, arguments.sample, stop
+                        repository, settings, language, arguments.sample, stop, arguments.size
                     )
                 elif arguments.level == 4:
                     from scripts.knowledge_level_four import build_level_four
 
                     summary = build_level_four(
-                        repository, settings, language, arguments.sample, stop
+                        repository, settings, language, arguments.sample, stop, arguments.size
                     )
                 else:
                     summary = build_level_one(
@@ -1408,6 +1442,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                         arguments.sample,
                         stop,
                         arguments.confirm_removal,
+                        arguments.size,
                     )
             print(json.dumps(summary, ensure_ascii=False, sort_keys=True), flush=True)
             if arguments.sample is None:

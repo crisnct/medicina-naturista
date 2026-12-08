@@ -7,7 +7,8 @@ computed once, with a formula that names every signal (the ranks do not depend o
 citations) are scored on those signals in memory and compared (ai/search_formula_learning.py). A
 better formula is only proposed: one message for the admin's chat, once per formula; the admin
 changes SEARCH_SCORE_FORMULA and restarts the app.
---sample N uses N of the queries and writes nothing (no run, no message).
+--sample N uses N of the queries and writes nothing (no run, no message); --size N uses the same N
+queries and writes the run and the message like a run on all of them (plan 2026-12-08, D4).
 """
 
 from __future__ import annotations
@@ -131,12 +132,16 @@ def _summary(
     queries: Sequence[Query],
     questions: bool,
     seconds: float,
+    size: int | None = None,
+    total: int | None = None,
 ) -> dict[str, Any]:
     proposal = outcome.proposal
     return {
         "level": LEVEL,
         "outcome": "proposed" if proposal is not None else "not_better",
         "queries": len(queries),
+        "dataset_size": size,
+        "dataset_total": total,
         "questions": questions,
         "candidates": outcome.tried,
         "pairs": outcome.pairs,
@@ -153,7 +158,8 @@ def _summary(
 
 
 # The admin's message for a better formula, once per formula and K (the key), never again after the
-# admin saw it.
+# admin saw it. A formula chosen on part of the queries has a key of its own per size, so the same
+# formula found again on all of them is announced again.
 def _announce(store: SearchFormulaRepository, summary: dict[str, Any], outcome: Outcome) -> None:
     proposal = outcome.proposal
     if proposal is None:
@@ -172,21 +178,30 @@ def _announce(store: SearchFormulaRepository, summary: dict[str, Any], outcome: 
             "without_new": _percent(new.without_condition),
             "with_old": _percent(old.with_condition),
             "with_new": _percent(new.with_condition),
+            "queries": summary["queries"],
+            "total": summary["dataset_total"] or summary["queries"],
         },
-        f"formula:{proposal.formula.key}",
+        f"formula:{proposal.formula.key}"
+        + ("" if summary["dataset_size"] is None else f":{summary['dataset_size']}"),
     )
 
 
 def build_formula(
-    settings: Settings, stop: StopSignal, sample: int | None = None
+    settings: Settings, stop: StopSignal, sample: int | None = None, size: int | None = None
 ) -> dict[str, Any]:
     began = time.monotonic()
     write = sample is None
+    total = len(load_cases(CASES_PATH))
+    # A size of at least every query is a run on all of them.
+    if size is not None and size >= total:
+        size = None
     store = SearchFormulaRepository(settings.database_url)
     run_id = store.start_run() if write else None
     progress = _Progress(store if write else None, run_id)
     try:
-        queries, questions = collect_queries(settings, stop, progress, sample)
+        queries, questions = collect_queries(
+            settings, stop, progress, sample if sample is not None else size
+        )
 
         def evaluating(done: int, total: int) -> None:
             progress.step("evaluating", done, total)
@@ -204,7 +219,15 @@ def build_formula(
             progress=evaluating,
             check=check,
         )
-        summary = _summary(settings, outcome, queries, questions, time.monotonic() - began)
+        summary = _summary(
+            settings,
+            outcome,
+            queries,
+            questions,
+            time.monotonic() - began,
+            size if write else None,
+            total,
+        )
         if run_id is not None:
             store.finish_run(run_id, "ready", summary)
             _announce(store, summary, outcome)

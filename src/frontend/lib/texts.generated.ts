@@ -688,8 +688,44 @@ export const TEXT_PARAMETERS = {
   "interface.learning_column_level": [],
   "interface.learning_column_status": [],
   "interface.learning_column_progress": [],
-  "interface.learning_column_model": [],
   "interface.learning_column_command": [],
+  "interface.learning_column_dataset": [],
+  "interface.learning_dataset_label": [
+    "level"
+  ],
+  "interface.learning_dataset_all": [],
+  "interface.learning_dataset_all_total": [
+    "total"
+  ],
+  "interface.learning_dataset_units_1": [
+    "count"
+  ],
+  "interface.learning_dataset_units_2": [
+    "count"
+  ],
+  "interface.learning_dataset_units_3": [
+    "count"
+  ],
+  "interface.learning_dataset_units_4": [
+    "count"
+  ],
+  "interface.learning_dataset_units_5": [
+    "count"
+  ],
+  "interface.learning_dataset_option_eta": [
+    "eta",
+    "option"
+  ],
+  "interface.learning_dataset_published": [
+    "option"
+  ],
+  "interface.learning_formula_queries": [
+    "queries",
+    "total"
+  ],
+  "interface.learning_model_tooltip": [
+    "model"
+  ],
   "interface.learning_level_1": [],
   "interface.learning_level_2": [],
   "interface.learning_level_3": [],

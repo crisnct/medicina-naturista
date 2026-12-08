@@ -118,7 +118,15 @@ from backend.ai.knowledge_lbd_holdout import LbdInputs, holdout_evaluation
 from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewItem
 from backend.config import Settings
 from backend.core.language import Language
-from backend.core.learning import RECENT_UNITS, SPEED_SAMPLE_UNITS, blended_speed, update_speed
+from backend.core.learning import (
+    RECENT_UNITS,
+    SPEED_SAMPLE_UNITS,
+    KnowledgeRun,
+    blended_speed,
+    dataset_counters,
+    dataset_size,
+    update_speed,
+)
 from scripts.build_knowledge import (
     PROGRESS_SECONDS,
     RETRY_FILE_NAME,
@@ -931,12 +939,26 @@ def kge_scores(
     return found
 
 
+# The candidates of a run on all the data, for a run on part of it (whose own choice stops at N):
+# those of the published run on all of it, else what this run chose.
+def full_total(active: KnowledgeRun | None, chosen: int) -> int:
+    if active is None:
+        return chosen
+    total = active.counters.get("dataset_total")
+    if isinstance(total, int):
+        return max(total, chosen)
+    if dataset_size(active.counters) is None and active.units_total:
+        return max(active.units_total, chosen)
+    return chosen
+
+
 def build_level_four(
     repository: KnowledgeRepository,
     settings: Settings,
     language: Language,
     sample: int | None,
     stop: StopSignal | None = None,
+    size: int | None = None,
 ) -> dict[str, Any]:
     choice = settings.knowledge_l4_model
     prompt_sha = prompt_sha256(language)
@@ -963,7 +985,7 @@ def build_level_four(
     if sample is not None:
         repository.delete_sample_runs(language, LEVEL)
     else:
-        run = repository.resumable_run(language, LEVEL, choice, prompt_sha)
+        run = repository.resumable_run(language, LEVEL, choice, prompt_sha, size)
         if run is not None and any(
             run.counters.get(name) != value for name, value in generations.items()
         ):
@@ -972,7 +994,9 @@ def build_level_four(
             )
             run = None
     if run is None:
-        counters: dict[str, Any] = {} if sample is None else {"sample": sample}
+        counters: dict[str, Any] = (
+            {"sample": sample} if sample is not None else dataset_counters(size)
+        )
         speed = repository.previous_speed(LEVEL, choice)
         if speed is not None:
             counters["seconds_per_unit"] = speed
@@ -1128,6 +1152,13 @@ def build_level_four(
             hypotheses = max(1, round(sample * share[0] / whole))
             connections = max(0, round(sample * share[2] / whole))
             rule_hypotheses = max(0, sample - hypotheses - connections)
+        elif size is not None:
+            # A run on part of the data (--size): the hypotheses of a full run first, then the
+            # connections in their order (the best pair of every product by KGE, then the second
+            # best...) up to N candidates in all.
+            hypotheses = min(NEW_HYPOTHESES, size)
+            rule_hypotheses = min(NEW_RULE_HYPOTHESES, size - hypotheses)
+            connections = None
         else:
             hypotheses, rule_hypotheses, connections = (
                 NEW_HYPOTHESES,
@@ -1137,7 +1168,13 @@ def build_level_four(
         chosen = choose(scores, "all", "hypothesis", exclude, hypotheses, evidence)
         exclude |= {item.unit for item in chosen}
         chosen += choose(scores, "R", "hypothesis", exclude, rule_hypotheses, evidence)
+        if sample is None and size is not None:
+            connections = max(0, size - len(chosen))
         chosen += weak_pairs(scores, exclude, connections, evidence)
+        if sample is None:
+            counters["dataset_total"] = (
+                len(chosen) if size is None else full_total(active, len(chosen))
+            )
         counters["chosen"] = dict(Counter(item.kind for item in chosen))
         counters["chosen_robust"] = sum(1 for item in chosen if item.robust)
         # Each pair's place in the KGE ranking and its neighbours in the KGE space (knowledge_kge).

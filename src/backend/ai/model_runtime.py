@@ -11,7 +11,7 @@ from __future__ import annotations
 import logging
 import threading
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any, cast
 
 import httpx
@@ -245,7 +245,14 @@ class VllmRuntime:
     # model's is stopped first, since the orchestrator refuses a second server beside it.
     # `confirm_removal` is the admin's confirmation that level 1 may withdraw the sources of the
     # fragments that left the index; the key is sent only when true, as older agents refuse it.
-    def start_knowledge(self, levels: Sequence[int], confirm_removal: bool = False) -> None:
+    # `sizes` are the dataset sizes of the levels started on part of their data (likewise sent
+    # only when there is one).
+    def start_knowledge(
+        self,
+        levels: Sequence[int],
+        confirm_removal: bool = False,
+        sizes: Mapping[int, int] | None = None,
+    ) -> None:
         with self._knowledge_lock:
             busy = self._active_report is not None or self._colibri_report_running
             if not busy:
@@ -253,6 +260,8 @@ class VllmRuntime:
             body: dict[str, Any] = {"levels": list(levels), "paused": busy}
             if confirm_removal:
                 body["confirm_removal"] = True
+            if sizes:
+                body["sizes"] = {str(level): size for level, size in sizes.items()}
             self._agent("POST", "/knowledge/start", body, timeout=_KNOWLEDGE_TIMEOUT)
             if busy:
                 self._resume_knowledge = True

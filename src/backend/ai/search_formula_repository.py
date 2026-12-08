@@ -57,7 +57,14 @@ def read_formula_snapshot(connection: psycopg.Connection[Any]) -> FormulaSnapsho
         units_done=int(running[1]) if running is not None else 0,
         units_total=int(running[2]) if running is not None and running[2] is not None else None,
         seconds_per_unit=float(running[3]) if running is not None and running[3] else None,
+        queries=_count(counters.get("queries")),
+        dataset_size=_count(counters.get("dataset_size")),
+        dataset_total=_count(counters.get("dataset_total")),
     )
+
+
+def _count(value: Any) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else None
 
 
 class SearchFormulaRepository:

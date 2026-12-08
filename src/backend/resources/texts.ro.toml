@@ -550,8 +550,31 @@ learning_failed_herb_rankings = "Ultima rulare L{level} a eșuat: clasamentul re
 learning_column_level = "Nivel"
 learning_column_status = "Stare"
 learning_column_progress = "Progres"
-learning_column_model = "Model"
 learning_column_command = "Comandă"
+learning_column_dataset = "Set de date"
+# Parameters: level
+learning_dataset_label = "Set de date pentru {level}"
+learning_dataset_all = "Toate"
+# Parameters: total
+learning_dataset_all_total = "Toate ({total})"
+# Parameters: count
+learning_dataset_units_1 = "{count} fragmente"
+# Parameters: count
+learning_dataset_units_2 = "{count} dosare"
+# Parameters: count
+learning_dataset_units_3 = "{count} teme"
+# Parameters: count
+learning_dataset_units_4 = "{count} candidați"
+# Parameters: count
+learning_dataset_units_5 = "{count} interogări"
+# Parameters: option, eta
+learning_dataset_option_eta = "{option} · {eta}"
+# Parameters: option
+learning_dataset_published = "publicat: {option}"
+# Parameters: queries, total
+learning_formula_queries = "pe {queries} din {total} de interogări"
+# Parameters: model
+learning_model_tooltip = "Model: {model}"
 learning_level_1 = "Afirmații, fapte și întrebări"
 learning_level_2 = "Dosare"
 learning_level_3 = "Teme și tipare"
@@ -1092,7 +1115,7 @@ removal_confirmation = "Nivelul L1, {lang}: {removed} din cele {processed} de fr
 safety_conflicts_new = "Nivelul L4, {lang}: {count} conflicte de siguranță noi între corpus și avertismentele existente. Le găsești în nivelul L4."
 rejection_rate_high = "Nivelul L4, {lang}: validarea a respins {rejected} din {total} de candidați ({percent}%), mai mult decât de obicei. Verifică modelul și promptul înainte să te bazezi pe această rulare."
 prompt_variant_applied = "Nivelul L4, {lang}: partea de strategie a promptului a fost înlocuită automat (varianta {old_id} cu {new_id}). AUC pe setul dev {dev_old}% → {dev_new}%, pe setul test {test_old}% → {test_new}%. Varianta veche rămâne salvată în knowledge_l4_prompts, iar raportul rulării arată diferența; următoarea rulare L4 o folosește pe cea nouă."
-search_formula_better = "Formula căutării: am găsit una mai bună. Actuală: {current} (K = {current_k}). Propusă: {proposed} (K = {k}). nDCG@10 pe cele 120 de interogări etichetate: total {ndcg_old}% → {ndcg_new}%, fără afecțiune {without_old}% → {without_new}%, cu afecțiune {with_old}% → {with_new}%. Ca să o aplici, pune în .env SEARCH_SCORE_FORMULA={proposed} și SEARCH_RRF_K={k}, apoi reconstruiește și repornește aplicația (nu e nevoie de reindexare). Aplicația nu schimbă singură .env."
+search_formula_better = "Formula căutării: am găsit una mai bună. Actuală: {current} (K = {current_k}). Propusă: {proposed} (K = {k}). nDCG@10 pe {queries} din cele {total} de interogări etichetate: total {ndcg_old}% → {ndcg_new}%, fără afecțiune {without_old}% → {without_new}%, cu afecțiune {with_old}% → {with_new}%. Ca să o aplici, pune în .env SEARCH_SCORE_FORMULA={proposed} și SEARCH_RRF_K={k}, apoi reconstruiește și repornește aplicația (nu e nevoie de reindexare). Aplicația nu schimbă singură .env."
 
 [email]
 body = """

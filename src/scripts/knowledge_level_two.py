@@ -61,6 +61,8 @@ from backend.core.learning import (
     RECENT_UNITS,
     SPEED_SAMPLE_UNITS,
     blended_speed,
+    dataset_counters,
+    dataset_size,
     update_speed,
 )
 from backend.core.texts import tr
@@ -518,6 +520,7 @@ def build_level_two(
     language: Language,
     sample: int | None,
     stop: StopSignal | None = None,
+    size: int | None = None,
 ) -> dict[str, Any]:
     choice = settings.knowledge_l2_model
     prompt_sha = prompt_sha256(language)
@@ -532,7 +535,7 @@ def build_level_two(
     if sample is not None:
         repository.delete_sample_runs(language, LEVEL)
     else:
-        run = repository.resumable_run(language, LEVEL, choice, prompt_sha)
+        run = repository.resumable_run(language, LEVEL, choice, prompt_sha, size)
         if run is not None and run.counters.get("l1_run_id") != level_one.run_id:
             logger.info(
                 "knowledge_not_resumed language=%s run=%s (other level 1)", language, run.run_id
@@ -544,6 +547,7 @@ def build_level_two(
             and active is not None
             and active.model == choice
             and active.prompt_sha256 == prompt_sha
+            and dataset_size(active.counters) == size
             and all(active.counters.get(name) == value for name, value in generations.items())
         ):
             logger.info(
@@ -557,7 +561,9 @@ def build_level_two(
                 "skipped": "up_to_date",
             }
     if run is None:
-        counters: dict[str, Any] = {} if sample is None else {"sample": sample}
+        counters: dict[str, Any] = (
+            {"sample": sample} if sample is not None else dataset_counters(size)
+        )
         speed = repository.previous_speed(LEVEL, choice)
         if speed is not None:
             counters["seconds_per_unit"] = speed
@@ -614,6 +620,11 @@ def build_level_two(
         counters.update(grouping.counters, grouping_seconds=round(time.monotonic() - grouped_at, 1))
         if sample is not None:
             plans = sample_plans(plans, sample)
+        else:
+            # A run on part of the data (--size) writes the samples' dossiers and publishes them.
+            counters["dataset_total"] = len(plans)
+            if size is not None:
+                plans = sample_plans(plans, size)
         # The generations the plans were actually read from (an index snapshot of their own).
         counters.update(
             positive_run=sources.positive_run,

@@ -15133,6 +15133,42 @@
       "last_seen": "2026-12-08T08:29:22.321Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_repository.py",
+      "file": "src/backend/ai/knowledge_repository.py",
+      "root_cause": "3 lines replaced/restructured",
+      "fix": "Rewrote 12→19 lines (3 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-842",
+      "timestamp": "2026-12-08T09:58:25.550Z",
+      "last_seen": "2026-12-08T09:58:25.550Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of build_knowledge.py",
+      "file": "src/scripts/build_knowledge.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 25→39 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-843",
+      "timestamp": "2026-12-08T09:59:20.949Z",
+      "last_seen": "2026-12-08T09:59:20.949Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -16037,7 +16073,9 @@
     "62d61ee2-795a-4d2e-abcc-6e4bc3e921f9": true,
     "1764267f-b16f-4f54-bb60-9b8b4cb785fc": true,
     "fa3a989b-6691-4950-9271-20e164a3419a": true,
-    "bb6a39d7-07e1-46f0-bd7c-0d66635bb03f": true
+    "bb6a39d7-07e1-46f0-bd7c-0d66635bb03f": true,
+    "3f4dc3ee-3da1-43e5-8ef4-eee2cd318018": true,
+    "5c80b39e-238f-40f1-9068-2ad82d7db84b": true
   },
-  "next_id": 842
+  "next_id": 844
 }

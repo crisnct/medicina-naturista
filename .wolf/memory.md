@@ -5241,3 +5241,60 @@ description: chronological action log per session, consolidated weekly
 | 08:54 | Edited src/backend/ai/knowledge_l4.py | modified convergence() | ~112 |
 | 08:54 | Edited src/backend/ai/knowledge_l4.py | them() → rest() | ~131 |
 | 10:29 | Edited src/frontend/components/LearningControl.tsx | reduced (-10 lines) | ~58 |
+
+## Session: 2026-12-08 10:48
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:49 | Created aiWork/e16-probe/probe.py | — | ~1637 |
+| 10:55 | Edited aiWork/e16-probe/probe.py | 1→4 lines | ~52 |
+| 11:04 | Created aiWork/e17-gnn/gnn_fast.py | — | ~2534 |
+
+## Session: 2026-12-08 11:16
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:26 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~69 |
+| 11:26 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~59 |
+| 11:26 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 1→2 lines | ~44 |
+| 11:26 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~22 |
+| 11:26 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | expanded (+49 lines) | ~966 |
+<!-- session:ZDg5OGE2ZTQtY2JmMy00YTJmLTlmNTEtZWRjYjJhN2ZlNzJj -->
+| 2026-12-08T09:26:48.992Z | E16 (signal G) simulated read-only on 120 eval queries: lowers nDCG@10 at every weight; E17 CompGCN lab probe on E15 validation: 49-50 vs KGE 61 found@200. Both recorded in plan (9.2, 9.3, B.24, B.25) as measured, not implemented | aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md,aiWork/e16-probe/probe.py,aiWork/e17-gnn/gnn_fast.py | probes ran; no app code changed |
+
+## Session: 2026-12-08 11:28
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-08 11:29
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:34 | Created aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | — | ~3471 |
+| 11:34 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | 2→1 lines | ~12 |
+| 11:34 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | inline fix | ~20 |
+| 11:42 | Created aiPlans/2026-12-08-nivelul-l5-visare-si-tribunal.md | — | ~8049 |
+| 11:49 | Created aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | — | ~3356 |
+| 11:53 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | 2→1 lines | ~28 |
+| 11:53 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | 1→2 lines | ~34 |
+| 11:53 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | inline fix | ~12 |
+| 11:53 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | 1→2 lines | ~108 |
+| 11:53 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | modified Formula() | ~165 |
+| 11:53 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | 1→3 lines | ~49 |
+| 11:53 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | modified f() | ~65 |
+| 11:56 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | modified vectori() | ~328 |
+| 11:56 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | modified buna() | ~236 |
+| 11:56 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | modified Locurile() | ~205 |
+| 11:56 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | 6→9 lines | ~158 |
+| 11:58 | Edited src/backend/ai/knowledge_repository.py | modified resumable_run() | ~291 |
+| 11:58 | Edited src/backend/core/learning.py | modified dataset_size() | ~118 |
+| 11:58 | Edited src/backend/core/learning.py | modified up_to_date() | ~206 |
+| 11:58 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~22 |
+| 11:59 | Edited src/scripts/build_knowledge.py | modified len() | ~469 |
+| 11:59 | Edited src/scripts/build_knowledge.py | 15→19 lines | ~238 |
+| 11:59 | Edited src/backend/core/learning.py | modified dataset_counters() | ~81 |
+| 11:59 | Edited src/scripts/build_knowledge.py | 3→4 lines | ~22 |
+| 11:59 | Edited src/scripts/build_knowledge.py | expanded (+8 lines) | ~119 |
+| 11:59 | Edited src/scripts/build_knowledge.py | 1→2 lines | ~57 |
+| 13:19 | Created src/scripts/restart_llm_host_agent.ps1 | — | ~171 |

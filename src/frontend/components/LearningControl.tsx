@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ApiError } from "../api/client";
 import type {
-  LearningFormulaState, LearningLanguageState, LearningLevelState, LearningLevelStatus, LearningOutdatedReason,
-  LearningState,
+  LearningDatasetOption, LearningDatasetState, LearningFormulaState, LearningLanguageState, LearningLevelState,
+  LearningLevelStatus, LearningOutdatedReason, LearningState,
 } from "../api/types";
 import { useLearning, useRetryLearning, useStartLearning, useStopLearning } from "../hooks/useLearning";
 import { useLocalModels } from "../hooks/useLocalModels";
@@ -111,6 +111,18 @@ const PREPARATION_UNITS: Record<number, Record<string, UnitKey>> = {
 };
 // A level whose build process exists: it can be stopped, not started.
 const WORKING = new Set(["running", "stopping", "paused_for_report"]);
+// The unit of each level's dataset sizes; 5 is the search formula.
+const DATASET_UNITS = {
+  1: "interface.learning_dataset_units_1",
+  2: "interface.learning_dataset_units_2",
+  3: "interface.learning_dataset_units_3",
+  4: "interface.learning_dataset_units_4",
+  5: "interface.learning_dataset_units_5",
+} as const;
+// The dataset size the admin chose per level (plan 2026-12-08), kept in this browser: {"1": 2000}.
+// A level without one runs on all its data.
+const DATASET_KEY = "learning.dataset";
+type DatasetChoices = Record<number, number>;
 // Unfinished runs of a language, whose saved progress the next start continues.
 const UNFINISHED_RUNS = new Set(["queued", "running", "paused", "stopping", "failed"]);
 
@@ -177,6 +189,120 @@ function summary(state: LearningState | undefined, failed: boolean): string | nu
     });
   }
   return tr("interface.learning_summary_stopped");
+}
+
+function readDatasetChoices(): DatasetChoices {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(DATASET_KEY) ?? "{}");
+    if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return {};
+    return Object.fromEntries(Object.entries(raw)
+      .filter(([level, size]) => /^[1-5]$/.test(level) && Number.isInteger(size) && size > 0)
+      .map(([level, size]) => [Number(level), size as number]));
+  } catch {
+    return {};
+  }
+}
+
+function useDatasetChoices(): [DatasetChoices, (level: number, size: number | null) => void] {
+  const [choices, setChoices] = useState(readDatasetChoices);
+  const choose = (level: number, size: number | null) => {
+    const next = { ...choices };
+    if (size === null) delete next[level];
+    else next[level] = size;
+    setChoices(next);
+    try {
+      localStorage.setItem(DATASET_KEY, JSON.stringify(next));
+    } catch {
+      // A browser that refuses storage keeps the choice for this page.
+    }
+  };
+  return [choices, choose];
+}
+
+// The size chosen for a level when the column still offers it; null (all the data) otherwise.
+function chosenSize(dataset: LearningDatasetState | undefined, choice: number | undefined): number | null {
+  return dataset !== undefined && choice !== undefined && dataset.options.some((option) => option.size === choice)
+    ? choice : null;
+}
+
+// The sizes a start sends: every level's choice still offered (the server keeps those it starts).
+function startSizes(state: LearningState | undefined, choices: DatasetChoices): Record<number, number> {
+  const sizes: Record<number, number> = {};
+  const datasets: [number, LearningDatasetState | undefined][] = [
+    ...(state?.levels ?? []).map((level): [number, LearningDatasetState | undefined] => [level.level, level.dataset]),
+    [5, state?.formula?.dataset],
+  ];
+  for (const [level, dataset] of datasets) {
+    const size = chosenSize(dataset, choices[level]);
+    if (size !== null) sizes[level] = size;
+  }
+  return sizes;
+}
+
+// "2.000 fragmente", or "Toate (11.930)" for all the data.
+function datasetText(level: number, size: number | null, total: number | null): string {
+  if (size === null) {
+    return total === null ? tr("interface.learning_dataset_all")
+      : tr("interface.learning_dataset_all_total", { total: number(total) });
+  }
+  return tr(DATASET_UNITS[level as keyof typeof DATASET_UNITS], { count: number(size) });
+}
+
+function optionText(level: number, option: LearningDatasetOption, total: number | null): string {
+  const text = datasetText(level, option.size, total);
+  return option.seconds === null ? text
+    : tr("interface.learning_dataset_option_eta", { option: text, eta: formatEta(option.seconds) });
+}
+
+interface DatasetProps {
+  level: number;
+  label: string;
+  dataset: LearningDatasetState | undefined;
+  choice: number | undefined;
+  locked: boolean;
+  showPublished: boolean;
+  onChoose: (level: number, size: number | null) => void;
+}
+
+// The dataset choice: the size the next start of the level runs on. While the level is scheduled it
+// shows the size of its job and cannot change; below, the size of the published run when it is
+// part of the data (the level is still "published", plan 2026-12-08 D1).
+function DatasetChoice({ level, label, dataset, choice, locked, showPublished, onChoose }: DatasetProps) {
+  if (dataset === undefined) return <>—</>;
+  const value = locked ? dataset.running : chosenSize(dataset, choice);
+  // A job on a size the column no longer offers (the total shrank) still shows its size.
+  const options = dataset.options.some((option) => option.size === value) ? dataset.options
+    : [{ size: value, seconds: null }, ...dataset.options];
+  return (
+    <>
+      <select aria-label={tr("interface.learning_dataset_label", { level: label })} value={value ?? ""}
+        disabled={locked} onChange={(event) => onChoose(level, event.target.value === "" ? null : Number(event.target.value))}>
+        {options.map((option) => (
+          <option key={option.size ?? "all"} value={option.size ?? ""}>{optionText(level, option, dataset.total)}</option>
+        ))}
+      </select>
+      {showPublished && dataset.published !== null && (
+        <span className="learning-dataset-published">
+          {tr("interface.learning_dataset_published", { option: datasetText(level, dataset.published, null) })}
+        </span>
+      )}
+    </>
+  );
+}
+
+// The dataset column, and the command cell. On a phone the column is hidden and the choice sits
+// above the command, so the table keeps the width it had with the model column hidden.
+function DatasetCell(props: DatasetProps) {
+  return <td className="learning-dataset"><DatasetChoice {...props} /></td>;
+}
+
+function CommandCell({ dataset, children }: { dataset: DatasetProps | null; children: ReactNode }) {
+  return (
+    <td className="learning-command-cell">
+      {dataset && <div className="learning-dataset-inline"><DatasetChoice {...dataset} /></div>}
+      {children}
+    </td>
+  );
 }
 
 function commandError(error: unknown): string {
@@ -317,10 +443,12 @@ function LevelProgress({ level }: { level: LearningLevelState }) {
   );
 }
 
-function LevelRow({ level, state, busy, onStart, onStop }: {
+function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop }: {
   level: LearningLevelState;
   state: LearningState;
   busy: boolean;
+  choice: number | undefined;
+  onChoose: (level: number, size: number | null) => void;
   onStart: (level: number) => void;
   onStop: (level: number) => void;
 }) {
@@ -350,10 +478,14 @@ function LevelRow({ level, state, busy, onStart, onStop }: {
       </button>
     );
   }
+  const dataset: DatasetProps | null = level.implemented ? {
+    level: level.level, label: `L${level.level}`, dataset: level.dataset, choice,
+    locked: working || level.status === "queued", showPublished: true, onChoose,
+  } : null;
   return (
     <tr className={`learning-level-${level.level}${level.implemented ? "" : " learning-row-disabled"}${
       LEARNING.has(level.status) ? " learning-row-active" : ""}`}>
-      <th scope="row" className="learning-level-cell">
+      <th scope="row" className="learning-level-cell" title={tr("interface.learning_model_tooltip", { model: level.model })}>
         <span className="learning-level">L{level.level}</span>
         <span className="learning-level-name">{tr(LEVEL_NAMES[level.level as keyof typeof LEVEL_NAMES])}</span>
       </th>
@@ -390,8 +522,8 @@ function LevelRow({ level, state, busy, onStart, onStop }: {
           </>
         ) : "—"}
       </td>
-      <td className="learning-model">{level.model}</td>
-      <td>{command}</td>
+      {dataset ? <DatasetCell {...dataset} /> : <td className="learning-dataset">—</td>}
+      <CommandCell dataset={dataset}>{command}</CommandCell>
     </tr>
   );
 }
@@ -423,10 +555,12 @@ function formulaAsLevel(formula: LearningFormulaState): LearningLevelState {
 
 // The search formula's evaluation (plan 8.5): not a level of knowledge, so it has its own row with
 // the last evaluation and its result.
-function FormulaRow({ formula, state, busy, onStart, onStop }: {
+function FormulaRow({ formula, state, busy, choice, onChoose, onStart, onStop }: {
   formula: LearningFormulaState;
   state: LearningState;
   busy: boolean;
+  choice: number | undefined;
+  onChoose: (level: number, size: number | null) => void;
   onStart: (level: number) => void;
   onStop: (level: number) => void;
 }) {
@@ -461,9 +595,20 @@ function FormulaRow({ formula, state, busy, onStart, onStop }: {
     if (formula.durationSeconds !== null) {
       details.push(tr("interface.learning_language_duration", { duration: formatDuration(formula.durationSeconds) }));
     }
+    // An evaluation on part of the labelled queries says on how many.
+    const dataset = formula.dataset;
+    if (dataset && dataset.published !== null && dataset.total !== null) {
+      details.push(tr("interface.learning_formula_queries", {
+        queries: number(dataset.published), total: number(dataset.total),
+      }));
+    }
     if (formula.outcome === "proposed") details.push(tr("interface.learning_formula_outcome_proposed"));
     if (formula.outcome === "not_better") details.push(tr("interface.learning_formula_outcome_not_better"));
   }
+  const dataset: DatasetProps = {
+    level: 5, label: "f(x)", dataset: formula.dataset, choice,
+    locked: working || formula.status === "queued", showPublished: false, onChoose,
+  };
   const label = working || formula.status === "queued" ? tr(STATUS_LABELS[FORMULA_STATUS[formula.status]])
     : tr(evaluated ? "interface.learning_formula_evaluated" : "interface.learning_formula_not_evaluated");
   return (
@@ -485,8 +630,8 @@ function FormulaRow({ formula, state, busy, onStart, onStop }: {
         </ul>
       </td>
       <td>{working ? <LevelProgress level={formulaAsLevel(formula)} /> : "—"}</td>
-      <td className="learning-model">—</td>
-      <td>{command}</td>
+      <DatasetCell {...dataset} />
+      <CommandCell dataset={dataset}>{command}</CommandCell>
     </tr>
   );
 }
@@ -521,11 +666,12 @@ function LearningDialog({ state, error, onClose }: {
     };
   }, []);
 
+  const [choices, choose] = useDatasetChoices();
   const busy = start.isPending || stop.isPending || retry.isPending;
   const startLevel = (level: number | null, includeLower = false, confirmRemoval = false) => {
     setConfirm(null);
     stop.reset();
-    start.mutate({ level, includeLower, confirmRemoval }, {
+    start.mutate({ level, includeLower, confirmRemoval, sizes: startSizes(state, choices) }, {
       onSuccess: () => setStopRequested(false),
       onError: (failure) => {
         if (!(failure instanceof ApiError)) return;
@@ -564,7 +710,9 @@ function LearningDialog({ state, error, onClose }: {
     setConfirm(null);
     if (checked) {
       stop.reset();
-      start.mutate({ level: Math.max(...nextLevels), includeLower: true, confirmRemoval: false });
+      start.mutate({
+        level: Math.max(...nextLevels), includeLower: true, confirmRemoval: false, sizes: startSizes(state, choices),
+      });
     } else {
       start.reset();
       stop.mutate(learningLevel.level + 1);
@@ -640,17 +788,19 @@ function LearningDialog({ state, error, onClose }: {
                   <th scope="col">{tr("interface.learning_column_level")}</th>
                   <th scope="col">{tr("interface.learning_column_status")}</th>
                   <th scope="col" className="learning-progress-column">{tr("interface.learning_column_progress")}</th>
-                  <th scope="col" className="learning-model">{tr("interface.learning_column_model")}</th>
+                  <th scope="col" className="learning-dataset">{tr("interface.learning_column_dataset")}</th>
                   <th scope="col">{tr("interface.learning_column_command")}</th>
                 </tr>
               </thead>
               <tbody>
                 {levels.map((level) => (
                   <LevelRow key={level.level} level={level} state={state} busy={busy}
+                    choice={choices[level.level]} onChoose={choose}
                     onStart={(value) => startLevel(value)} onStop={stopLevel} />
                 ))}
                 {state.formula && (
                   <FormulaRow formula={state.formula} state={state} busy={busy}
+                    choice={choices[5]} onChoose={choose}
                     onStart={(value) => startLevel(value)} onStop={stopLevel} />
                 )}
               </tbody>

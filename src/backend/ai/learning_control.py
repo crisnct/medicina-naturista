@@ -11,7 +11,7 @@ import re
 import threading
 import time
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import cast
 
 import httpx
@@ -31,6 +31,7 @@ from backend.core.learning import (
     GenerationState,
     LearningSnapshot,
     LearningState,
+    dataset_totals,
     learning_state,
     plan_start,
     published_levels,
@@ -170,9 +171,15 @@ class LearningControl:
     # Refused during an index sync (the build would be refused too) and beside a build this app
     # did not start; a level whose lower level is not published needs include_lower, and a start of
     # level 1 that would withdraw the sources of over a fifth of its fragments needs
-    # confirm_removal (an interrupted reindex must not empty the knowledge's sources).
+    # confirm_removal (an interrupted reindex must not empty the knowledge's sources). `sizes` are
+    # the dataset sizes the admin chose per level: the started levels keep theirs (a lower level
+    # added by include_lower included), and one not below the level's total means all its data.
     def start(
-        self, level: int | None, include_lower: bool, confirm_removal: bool = False
+        self,
+        level: int | None,
+        include_lower: bool,
+        confirm_removal: bool = False,
+        sizes: Mapping[int, int] | None = None,
     ) -> LearningState:
         runtime = self._require_runtime()
         snapshot = self._snapshot()
@@ -195,7 +202,13 @@ class LearningControl:
             refusal = removal_confirmation(snapshot, self._languages)
             if refusal is not None:
                 raise refusal
-        runtime.start_knowledge(levels, confirm_removal=removal and confirm_removal)
+        totals = dataset_totals(snapshot, self._languages)
+        chosen = {
+            started: size
+            for started, size in (sizes or {}).items()
+            if started in levels and (started not in totals or size < totals[started])
+        }
+        runtime.start_knowledge(levels, confirm_removal=removal and confirm_removal, sizes=chosen)
         return self.state()
 
     # A level-4 run waiting for GPU memory before its KGE training (LevelState.kgeMemory) measures

@@ -28,7 +28,7 @@ from backend.ai.knowledge_consolidation import (
 from backend.ai.knowledge_l1 import CatalogEntry
 from backend.ai.knowledge_l4_validation import Passage
 from backend.ai.knowledge_themes import LINKED, ThemeDossier, read_dossier
-from backend.core.learning import IndexChanges, KnowledgeRun
+from backend.core.learning import IndexChanges, KnowledgeRun, dataset_size
 from backend.persistence.admin_notices import add_notice
 
 # Advisory lock of the knowledge builds; distinct from INDEX_LOCK and the migration lock.
@@ -348,8 +348,12 @@ class KnowledgeRepository:
             CatalogEntry(name, en, latin, tuple(aliases)) for name, en, latin, aliases in conditions
         ]
 
-    # The latest stopped or crashed full run with the same model and prompt, to continue it.
-    def resumable_run(self, language: str, level: int, model: str, prompt_sha: str) -> Run | None:
+    # The latest stopped or crashed run (not a sample) with the same model and prompt, to continue
+    # it; only when it was started on the same dataset size (None: all the data), since a run on
+    # another size works on other units. The units it did come from the cache in a new run.
+    def resumable_run(
+        self, language: str, level: int, model: str, prompt_sha: str, size: int | None = None
+    ) -> Run | None:
         row = self._connection.execute(
             """
             SELECT run_id, status, counters FROM knowledge_runs
@@ -359,7 +363,10 @@ class KnowledgeRepository:
             """,
             (language, level, model, prompt_sha, list(RESUMABLE_STATUSES)),
         ).fetchone()
-        return Run(row[0], row[1], dict(row[2])) if row else None
+        if row is None:
+            return None
+        run = Run(row[0], row[1], dict(row[2]))
+        return run if dataset_size(run.counters) == size else None
 
     def active_run(self, language: str, level: int) -> KnowledgeRun | None:
         row = self._connection.execute(_ACTIVE_RUN_SQL, (language, level)).fetchone()

@@ -43,6 +43,31 @@ RECENT_UNITS = 200
 # empty the knowledge's sources.
 REMOVAL_CONFIRM_SHARE = 0.2
 
+
+# The dataset sizes the popup offers per level below "all of it" (plan 2026-12-08, section 3), in
+# the level's units: fragments, dossiers, themes, candidates, labelled queries. A size that is not
+# below the level's current total is not offered.
+DATASET_SIZES: Mapping[int, tuple[int, ...]] = {
+    1: (100, 500, 2_000, 6_000),
+    2: (30, 150, 600),
+    3: (5, 15),
+    4: (50, 300, 1_000, 2_500),
+    FORMULA_LEVEL: (20, 60),
+}
+
+
+# The dataset size a run was started on (`build_knowledge --size N`), from its counters: None for a
+# run on all the data. A run on N units publishes like one on all of them (plan 2026-12-08, D1).
+def dataset_size(counters: Mapping[str, Any]) -> int | None:
+    size = counters.get("dataset_size")
+    return size if isinstance(size, int) and not isinstance(size, bool) else None
+
+
+# The counters a new run starts with for its dataset size: none for all the data.
+def dataset_counters(size: int | None) -> dict[str, Any]:
+    return {} if size is None else {"dataset_size": size}
+
+
 LevelStatus = Literal[
     "not_implemented",
     "running",
@@ -139,6 +164,11 @@ class FormulaSnapshot:
     units_done: int = 0
     units_total: int | None = None
     seconds_per_unit: float | None = None
+    # The newest finished evaluation's queries, its dataset size (None: all of them) and the
+    # labelled queries there were then.
+    queries: int | None = None
+    dataset_size: int | None = None
+    dataset_total: int | None = None
 
 
 @dataclass(frozen=True)
@@ -172,6 +202,8 @@ class BuildJobs:
     paused: bool
     queue: tuple[int, ...]
     last: Mapping[str, Any] | None
+    # The dataset size of the scheduled levels started on part of their data.
+    sizes: Mapping[int, int] = field(default_factory=dict)
 
     # The agent's reply is checked field by field; anything malformed counts as no job.
     @classmethod
@@ -179,6 +211,7 @@ class BuildJobs:
         level = reply.get("level")
         queue = reply.get("queue")
         last = reply.get("last")
+        sizes = reply.get("sizes")
         return cls(
             level if isinstance(level, int) and level in JOB_LEVELS else None,
             reply.get("active") is True,
@@ -188,7 +221,23 @@ class BuildJobs:
             if isinstance(queue, list)
             else (),
             last if isinstance(last, dict) else None,
+            {
+                int(key): size
+                for key, size in sizes.items()
+                if isinstance(key, str)
+                and key.isdigit()
+                and int(key) in JOB_LEVELS
+                and isinstance(size, int)
+                and not isinstance(size, bool)
+                and size > 0
+            }
+            if isinstance(sizes, dict)
+            else {},
         )
+
+    # The size a scheduled level runs on; None for all its data, or when it is not scheduled.
+    def size_of(self, level: int) -> int | None:
+        return self.sizes.get(level) if level in self.scheduled else None
 
     @property
     def scheduled(self) -> frozenset[int]:
@@ -232,6 +281,23 @@ class KgeMemoryState(TypedDict):
     ramAvailableGb: float | None
 
 
+# One choice of the dataset column: a size (None: all the data) and the estimated seconds of a run
+# on it with the model's measured speed, no answer from the cache (None before a measured run).
+class DatasetOption(TypedDict):
+    size: int | None
+    seconds: int | None
+
+
+# The dataset column of a level or of the formula (plan 2026-12-08): the sizes offered, the level's
+# total units (None before it is known), the size of its scheduled job and of its published run
+# (None: all the data, or nothing scheduled or published).
+class DatasetState(TypedDict):
+    options: list[DatasetOption]
+    total: int | None
+    running: int | None
+    published: int | None
+
+
 class LevelState(TypedDict):
     level: int
     implemented: bool
@@ -249,6 +315,7 @@ class LevelState(TypedDict):
     preparation: PreparationState | None
     # Only while a level-4 run waits for GPU memory for its KGE training; None otherwise.
     kgeMemory: KgeMemoryState | None
+    dataset: DatasetState
 
 
 # A language's index changes since its published level 1 (plan 5.4c), shown above the levels.
@@ -276,6 +343,7 @@ class FormulaState(TypedDict):
     evaluatedUtc: str | None
     outcome: str | None
     durationSeconds: int | None
+    dataset: DatasetState
 
 
 class LearningState(TypedDict):
@@ -324,18 +392,21 @@ def abandoned(run: KnowledgeRun, model: str, prompt_sha256: str | None) -> bool:
 
 
 # A published run that a new run would only repeat: same model and prompt, built from this index
-# and, at level 1, consolidated by this version of the consolidation (None skips that check).
+# on the same dataset size (None: all the data) and, at level 1, consolidated by this version of
+# the consolidation (None skips that check).
 def up_to_date(
     run: KnowledgeRun,
     model: str,
     prompt_sha256: str | None,
     index_generation: str | None,
     consolidation_version: int | None = None,
+    size: int | None = None,
 ) -> bool:
     return (
         run.model == model
         and run.prompt_sha256 == prompt_sha256
         and run.counters.get("index_generation") == index_generation
+        and dataset_size(run.counters) == size
         and not _consolidation_outdated(run, consolidation_version)
     )
 
@@ -459,24 +530,32 @@ def _level_one_work(
     prompts: Mapping[str, str],
     languages: Sequence[Language],
     consolidation_version: int | None = None,
+    size: int | None = None,
 ) -> tuple[int, int]:
     done = total = 0
     for language in languages:
         run = latest.get(language)
         published = active.get(language)
+        fragments = snapshot.fragments.get(language, 0)
+        # A start on part of the data takes that many fragments; a size of at least every fragment
+        # is a start on all of them.
+        partial = size if size is not None and size < fragments else None
+        if partial is not None:
+            fragments = partial
         if run is not None and run.unfinished:
             done += run.units_done
-            total += run.units_total or snapshot.fragments.get(language, 0)
+            total += run.units_total or fragments
         elif published is not None and up_to_date(
             published,
             model,
             prompts.get(language),
             snapshot.index_generation,
             consolidation_version,
+            partial,
         ):
             continue
         else:
-            total += snapshot.fragments.get(language, 0)
+            total += fragments
     return done, total
 
 
@@ -611,6 +690,127 @@ def formula_state(formula: FormulaSnapshot | None, jobs: BuildJobs | None) -> Fo
         "evaluatedUtc": _iso(formula.evaluated_utc) if formula is not None else None,
         "outcome": formula.outcome if formula is not None else None,
         "durationSeconds": formula.duration_seconds if formula is not None else None,
+        "dataset": _formula_dataset(formula, jobs),
+    }
+
+
+# The labelled queries of the newest evaluation on all of them, else the count it recorded.
+def _formula_total(formula: FormulaSnapshot | None) -> int | None:
+    if formula is None:
+        return None
+    if formula.dataset_total:
+        return formula.dataset_total
+    return formula.queries if formula.dataset_size is None else None
+
+
+def _formula_dataset(formula: FormulaSnapshot | None, jobs: BuildJobs | None) -> DatasetState:
+    total = _formula_total(formula)
+    per_query = (
+        formula.duration_seconds / formula.queries
+        if formula is not None and formula.duration_seconds and formula.queries
+        else None
+    )
+    return {
+        "options": dataset_options(FORMULA_LEVEL, total, per_query, 0.0),
+        "total": total,
+        "running": jobs.size_of(FORMULA_LEVEL) if jobs is not None else None,
+        "published": formula.dataset_size if formula is not None else None,
+    }
+
+
+# The units of a level on all its data: the distinct fragments (level 1), else what its newest run
+# recorded (dataset_total, or the units of a run on all the data); None before the level ran.
+def level_total(
+    level: int,
+    runs: Sequence[KnowledgeRun | None],
+    snapshot: LearningSnapshot,
+    languages: Sequence[Language],
+) -> int | None:
+    if level == 1:
+        return (
+            max((snapshot.fragments.get(language, 0) for language in languages), default=0) or None
+        )
+    for run in runs:
+        if run is None:
+            continue
+        total = run.counters.get("dataset_total")
+        if isinstance(total, int) and total > 0:
+            return total
+        if dataset_size(run.counters) is None and run.units_total:
+            return run.units_total
+    return None
+
+
+# The totals the start of each level and of the formula compares a chosen size with.
+def dataset_totals(snapshot: LearningSnapshot, languages: Sequence[Language]) -> dict[int, int]:
+    totals: dict[int, int] = {}
+    for level in LEVELS:
+        runs = [
+            run
+            for run in (*snapshot.active, *snapshot.latest)
+            if run.level == level and run.language in languages
+        ]
+        total = level_total(level, runs, snapshot, languages)
+        if total is not None:
+            totals[level] = total
+    formula = _formula_total(snapshot.formula)
+    if formula is not None:
+        totals[FORMULA_LEVEL] = formula
+    return totals
+
+
+# The choices of the dataset column: the sizes below the total (all of them while it is unknown),
+# then all the data; each with N x the seconds per unit plus the level's preparation.
+def dataset_options(
+    level: int, total: int | None, seconds_per_unit: float | None, preparing: float
+) -> list[DatasetOption]:
+    def seconds(units: int | None) -> int | None:
+        if seconds_per_unit is None or units is None:
+            return None
+        return round(units * seconds_per_unit + preparing)
+
+    options: list[DatasetOption] = [
+        {"size": size, "seconds": seconds(size)}
+        for size in DATASET_SIZES.get(level, ())
+        if total is None or size < total
+    ]
+    options.append({"size": None, "seconds": seconds(total)})
+    return options
+
+
+# A level's dataset column; the speed is that of its newest finished run with its model, and the
+# preparation (levels 2-4) that of its newest run.
+def _level_dataset(
+    level: int,
+    runs: Sequence[KnowledgeRun | None],
+    published: Sequence[KnowledgeRun | None],
+    snapshot: LearningSnapshot,
+    jobs: BuildJobs | None,
+    languages: Sequence[Language],
+) -> DatasetState:
+    ordered = [*published, *runs]
+    total = level_total(level, ordered, snapshot, languages)
+    preparing = next(
+        (
+            float(value)
+            for run in ordered
+            if run is not None
+            and isinstance(value := run.counters.get("preparing_seconds"), (int, float))
+        ),
+        0.0,
+    )
+    speed = snapshot.previous_speed.get(level)
+    sized = next((run for run in published if run is not None), None)
+    return {
+        "options": dataset_options(
+            level,
+            total,
+            speed * len(languages) if speed is not None else None,
+            preparing * len(languages),
+        ),
+        "total": total,
+        "running": jobs.size_of(level) if jobs is not None else None,
+        "published": dataset_size(sized.counters) if sized is not None else None,
     }
 
 
@@ -683,6 +883,7 @@ def learning_state(
                 },
                 languages,
                 consolidation_version,
+                jobs.size_of(1) if jobs is not None else None,
             )
             running = [run for run in level_latest if run is not None and run.unfinished]
             speed = _speed(level, running, snapshot)
@@ -723,6 +924,9 @@ def learning_state(
                 "generation": None,
                 "preparation": preparation,
                 "kgeMemory": _kge_memory(level_latest) if status == "running" else None,
+                "dataset": _level_dataset(
+                    level, level_latest, level_active, snapshot, jobs, languages
+                ),
             }
         )
     return {

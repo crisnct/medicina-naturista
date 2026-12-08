@@ -20,6 +20,9 @@ REJECTION_SHARE_ALERT = 0.4
 REJECTION_MIN_CANDIDATES = 20
 # The longest error code a failure message quotes.
 MAX_ERROR_CHARS = 160
+# The labelled queries of tests/eval the search formula was evaluated on before it could use part
+# of them.
+LABELLED_QUERIES = 120
 
 # The parameters each kind carries, all required.
 KIND_PARAMETERS: Mapping[str, tuple[str, ...]] = {
@@ -40,7 +43,8 @@ KIND_PARAMETERS: Mapping[str, tuple[str, ...]] = {
         "test_new",
     ),
     # A better search score formula (plan 8.5, stage E13): the formula in force and the proposed one
-    # with their K and the nDCG@10 figures in percent (total, without and with a condition).
+    # with their K, the nDCG@10 figures in percent (total, without and with a condition) and the
+    # labelled queries they were measured on, of all of them (a run on part of them, plan 2026-12-08).
     "search_formula_better": (
         "current",
         "current_k",
@@ -52,6 +56,8 @@ KIND_PARAMETERS: Mapping[str, tuple[str, ...]] = {
         "without_new",
         "with_old",
         "with_new",
+        "queries",
+        "total",
     ),
 }
 
@@ -78,6 +84,11 @@ def validated_params(kind: str, params: Mapping[str, Any]) -> dict[str, Any]:
 # texts. A notice the catalog cannot render (an old kind) raises, and the endpoint skips it.
 def render_notice(notice: AdminNotice, language: str) -> str:
     params = dict(notice.params)
+    # The better formulas announced before the dataset sizes (2026-12-08) were all measured on the
+    # 120 labelled queries.
+    if notice.kind == "search_formula_better":
+        params.setdefault("queries", LABELLED_QUERIES)
+        params.setdefault("total", LABELLED_QUERIES)
     if "level" in params:
         params["level_name"] = tr(
             f"interface.learning_level_{int(params['level'])}", language=language

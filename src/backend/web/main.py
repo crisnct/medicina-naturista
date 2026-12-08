@@ -18,7 +18,7 @@ from urllib.parse import quote, urlparse
 from fastapi import APIRouter, FastAPI, HTTPException, Path, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, StrictInt, field_validator, model_validator
 
 from backend.ai import classifier_model
 from backend.ai.client import create_report_clients
@@ -209,12 +209,21 @@ class LocalModelUnloadRequest(BaseModel):
 # The admin's start or stop of the multilevel learning: one level, or all of them; 5 is the search
 # formula's evaluation. A start of a level whose lower level is unpublished needs include_lower (the
 # admin agreed to build that one first); a start of level 1 that withdraws the sources of over a
-# fifth of its fragments needs confirm_removal.
+# fifth of its fragments needs confirm_removal. `sizes` holds the dataset size the admin chose for
+# some levels ({"1": 2000}); a level without one runs on all its data.
 class LearningStartRequest(BaseModel):
     level: int | None = Field(default=None, strict=True, ge=1, le=5)
     all: bool = Field(default=False, strict=True)
     include_lower: bool = Field(default=False, strict=True)
     confirm_removal: bool = Field(default=False, strict=True)
+    sizes: dict[Literal["1", "2", "3", "4", "5"], StrictInt] = Field(default_factory=dict)
+
+    @field_validator("sizes")
+    @classmethod
+    def positive_sizes(cls, sizes: dict[str, int]) -> dict[str, int]:
+        if any(size < 1 for size in sizes.values()):
+            raise ValueError("A dataset size is at least 1")
+        return sizes
 
     @model_validator(mode="after")
     def one_target(self) -> LearningStartRequest:
@@ -1004,7 +1013,12 @@ def get_learning(request: Request):
 
 @router.post("/api/learning/start")
 def post_learning_start(payload: LearningStartRequest, request: Request):
-    return _learning(request).start(payload.level, payload.include_lower, payload.confirm_removal)
+    return _learning(request).start(
+        payload.level,
+        payload.include_lower,
+        payload.confirm_removal,
+        {int(level): size for level, size in payload.sizes.items()},
+    )
 
 
 @router.post("/api/learning/stop")

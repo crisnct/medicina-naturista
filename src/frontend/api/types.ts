@@ -556,6 +556,22 @@ export interface LearningLanguageState {
   durationSeconds: number | null;
 }
 
+// The dataset column of a level or of the formula (plan 2026-12-08): the sizes offered with the
+// estimated seconds of a run on each (no cache; null before a measured run), the last option being
+// all the data (size null); the level's total units, and the size of its scheduled job and of its
+// published run (null: all the data, or nothing scheduled or published).
+export interface LearningDatasetOption {
+  size: number | null;
+  seconds: number | null;
+}
+
+export interface LearningDatasetState {
+  options: LearningDatasetOption[];
+  total: number | null;
+  running: number | null;
+  published: number | null;
+}
+
 export interface LearningLevelState {
   level: number;
   implemented: boolean;
@@ -576,6 +592,7 @@ export interface LearningLevelState {
   // While a level-4 run waits for GPU memory before its KGE training (Ollama already stopped):
   // the free VRAM, what the training needs and the available RAM; null otherwise.
   kgeMemory?: { vramFreeGb: number; vramNeededGb: number; ramAvailableGb: number | null } | null;
+  dataset?: LearningDatasetState;
 }
 
 // The search formula's evaluation, the fifth job of the learning window (plan 8.5); the last
@@ -589,6 +606,7 @@ export interface LearningFormulaState {
   evaluatedUtc: string | null;
   outcome: "proposed" | "not_better" | null;
   durationSeconds: number | null;
+  dataset?: LearningDatasetState;
 }
 
 export interface LearningState {

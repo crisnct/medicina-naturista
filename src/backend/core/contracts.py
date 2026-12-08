@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NotRequired, Protocol, TypedDict
@@ -191,7 +191,11 @@ class ReadLocalModels(Protocol):
 class ControlLearning(Protocol):
     def state(self) -> LearningState: ...
     def start(
-        self, level: int | None, include_lower: bool, confirm_removal: bool = False
+        self,
+        level: int | None,
+        include_lower: bool,
+        confirm_removal: bool = False,
+        sizes: Mapping[int, int] | None = None,
     ) -> LearningState: ...
     def stop(self, level: int | None) -> LearningState: ...
     def retry(self) -> LearningState: ...

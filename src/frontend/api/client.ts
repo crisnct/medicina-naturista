@@ -211,11 +211,15 @@ export const api = {
   getLearning: (signal?: AbortSignal) => request<LearningState>("/api/learning", {
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
   }),
-  startLearning: (level: number | null, includeLower = false, confirmRemoval = false) => request<LearningState>("/api/learning/start", {
+  // `sizes`: the dataset size chosen per level ({1: 2000}); a level without one runs on all its data.
+  startLearning: (
+    level: number | null, includeLower = false, confirmRemoval = false, sizes: Record<number, number> = {},
+  ) => request<LearningState>("/api/learning/start", {
     method: "POST",
     body: JSON.stringify({
       ...(level === null ? { all: true } : { level, include_lower: includeLower }),
       ...(confirmRemoval ? { confirm_removal: true } : {}),
+      ...(Object.keys(sizes).length > 0 ? { sizes } : {}),
     }),
     // A start may first stop an idle vLLM report server to free the GPU.
     signal: AbortSignal.timeout(60000),

@@ -18,7 +18,7 @@ from backend.ai.knowledge_repository import (
 )
 from backend.ai.search_formula_repository import read_formula_snapshot
 from backend.core.errors import ApplicationError
-from backend.core.learning import IMPLEMENTED_LEVELS, IndexChanges, LearningSnapshot
+from backend.core.learning import IMPLEMENTED_LEVELS, IndexChanges, LearningSnapshot, dataset_size
 from backend.core.texts import tr
 
 # Built once from constants: no value ever enters the statement text.
@@ -90,7 +90,12 @@ class PostgresLearningSnapshot:
                         INDEX_CHANGES_SQL, {"language": run.language, "run_id": run.run_id}
                     ).fetchone()
                     if counts is not None:
-                        changes[run.language] = IndexChanges(*(int(value) for value in counts))
+                        new, removed, processed = (int(value) for value in counts)
+                        # A run on part of the fragments left the others out on purpose: only
+                        # the fragments that left the index count as changes (plan 2026-12-08).
+                        if dataset_size(run.counters) is not None:
+                            new = 0
+                        changes[run.language] = IndexChanges(new, removed, processed)
         return LearningSnapshot(
             latest,
             active,

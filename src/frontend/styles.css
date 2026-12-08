@@ -2294,17 +2294,37 @@ p.source-important {
 /* The build time and the units, under the publication line of a language. */
 .learning-language-details { display: block; }
 .learning-dialog-header-end { display: flex; align-items: center; gap: 10px; }
-/* The count with its unit and the model name keep one line: the table widens their columns and
-   the state column, which wraps, gives the room. */
+/* The count with its unit keeps one line: the table widens its column and the state column, which
+   wraps, gives the room. */
 .learning-units { display: block; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.learning-model { font-size: 12px; white-space: nowrap; }
-/* On a phone the command column matters more than the model name. */
+/* The dataset column: the size the next start runs on, with its estimated time. */
+.learning-dataset select,
+.learning-dataset-inline select {
+    max-width: 210px;
+    min-height: 32px;
+    padding: 4px 6px;
+    border: 1px solid #899f94;
+    border-radius: 10px;
+    background: #fffdf9;
+    color: var(--nature-text);
+    font: inherit;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+.learning-dataset select:disabled, .learning-dataset-inline select:disabled { opacity: .65; cursor: default; }
+.learning-dataset-published { display: block; margin-top: 4px; font-size: 11px; color: var(--nature-muted); }
+.learning-level-cell[title] { cursor: help; }
+.learning-dataset-inline { display: none; }
+/* On a phone the dataset choice moves above the command (CommandCell), so the table keeps its width. */
 @media (max-width: 640px) {
     .learning-dialog { width: calc(100vw - 16px); max-width: none; padding: 12px; }
     .learning-dialog-header { top: -12px; margin: -12px -12px 0; padding: 12px 12px 8px; }
     .learning-table { font-size: 12px; }
     .learning-table th, .learning-table td { padding: 6px 3px; }
-    .learning-table .learning-model { display: none; }
+    .learning-table .learning-dataset { display: none; }
+    .learning-dataset-inline { display: block; margin-bottom: 6px; }
+    .learning-dataset-inline select { max-width: 110px; }
     .learning-progress-column { width: auto; }
     .learning-command { padding: 4px 8px; }
 }
