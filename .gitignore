@@ -224,6 +224,7 @@ __marimo__/
 /var/output/
 /.venv-gpu/
 /.venv-ocr/
+/.venv-kge/
 /aiPlans/
 
 # Local dependency-resolution caches and one-off plan implementation helpers.

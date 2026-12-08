@@ -116,6 +116,9 @@ COLIBRI_PREFILL_WORKSPACE_MIB = 64
 # Levels 1-4 build knowledge; 5 is the search formula's evaluation (same script, same queue).
 KNOWLEDGE_LEVELS = frozenset({1, 2, 3, 4, 5})
 KNOWLEDGE_STOP_NAME = "medicina-knowledge-build.stop"
+# The admin's "retry" for a level-4 build waiting for GPU memory before its KGE training; the build
+# watches it like the stop file (scripts.build_knowledge.RETRY_FILE_NAME).
+KNOWLEDGE_RETRY_NAME = "medicina-knowledge-build.retry"
 KNOWLEDGE_STOPPED_EXIT = 130
 # Where a failed build's error code is looked for (its last lines), e.g. KNOWLEDGE_BUILD_RUNNING.
 KNOWLEDGE_LOG_TAIL_BYTES = 8192
@@ -880,6 +883,18 @@ class KnowledgeJobs:
             logger.info("knowledge_stop levels=%s", ",".join(map(str, sorted(named))))
             return self._snapshot()
 
+    # The admin's answer "retry" to a level-4 build that waits for GPU memory (its KGE training):
+    # the build measures again. A build that does not wait ignores the file.
+    def retry(self) -> dict[str, Any]:
+        with self._lock:
+            try:
+                knowledge_retry_file().write_text(f"retry\n{os.getpid()}\n", encoding="ascii")
+            except OSError as exc:
+                logger.error("knowledge_retry_file_failed type=%s", type(exc).__name__)
+                raise AgentError(500, "KNOWLEDGE_RETRY_FAILED") from None
+            logger.info("knowledge_retry level=%s", self._level)
+            return self._snapshot()
+
     # Before a local report. "pausing": the build is finishing its requests in flight (the app
     # polls GET /knowledge until it is no longer active); "paused": already waiting; "idle":
     # nothing to pause. `force` ends the process tree at once, for a build that does not stop in
@@ -1031,6 +1046,10 @@ class KnowledgeJobs:
 # app's "stop all" too. Resolved on use: a missing temp folder fails one call, not the agent.
 def knowledge_stop_file() -> Path:
     return Path(tempfile.gettempdir()) / KNOWLEDGE_STOP_NAME
+
+
+def knowledge_retry_file() -> Path:
+    return Path(tempfile.gettempdir()) / KNOWLEDGE_RETRY_NAME
 
 
 # The first line says why: a build tells a pause for a local report (no message for the admin) from
@@ -1258,6 +1277,7 @@ def _handler(agent: Agent, knowledge: KnowledgeJobs) -> type[BaseHTTPRequestHand
                 "/knowledge/pause": knowledge.pause,
                 "/knowledge/pause?force=1": lambda: knowledge.pause(force=True),
                 "/knowledge/resume": knowledge.resume,
+                "/knowledge/retry": knowledge.retry,
             }
             with_body = {"/ollama/load", "/ollama/release", "/knowledge/start", "/knowledge/stop"}
             if self.path in with_body:

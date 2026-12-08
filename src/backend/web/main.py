@@ -1012,6 +1012,12 @@ def post_learning_stop(payload: LearningStopRequest, request: Request):
     return _learning(request).stop(payload.level)
 
 
+# The admin's "retry" in the window's question about the GPU memory of level 4's KGE training.
+@router.post("/api/learning/retry")
+def post_learning_retry(request: Request):
+    return _learning(request).retry()
+
+
 # The application's own messages for the admin (plan 2026-11-27, 8.3), in the interface language.
 # Each is handed out once (the next request never repeats it); everyone else gets 403.
 def _admin_notices(request: Request) -> PostgresAdminNotices:

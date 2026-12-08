@@ -319,6 +319,8 @@ knowledge_kind_precaution = "precaution"
 knowledge_low_relevance = "low relevance"
 knowledge_deduction = "deduction, not directly supported"
 knowledge_conflict = "conflict"
+knowledge_methods_both = "found by KGE and Adamic-Adar"
+knowledge_methods_kge_only = "KGE only: newer, less certain"
 knowledge_verification_unverified = "unverified"
 knowledge_verification_supported = "supported by sources"
 knowledge_verification_contradicted = "contradicted by sources"
@@ -605,7 +607,20 @@ learning_last_failed_formula = "The last search formula evaluation failed ({erro
 learning_preparing_graph = "the L1 graph, the co-mentions and the themes"
 learning_preparing_validation = "validating the edges against their passages"
 learning_preparing_evaluation = "the hidden-sources evaluation"
+learning_preparing_kge = "training the KGE (link prediction) on the GPU"
 learning_preparing_candidates = "the candidates and the published hypotheses"
+# Parameters: done, total
+learning_units_epochs = "{done} / {total} epochs"
+learning_kge_memory_title = "Not enough GPU memory for KGE"
+learning_kge_memory_body = "Ollama was stopped, but the GPU still lacks the free memory for the KGE training of level L4. Close what uses the GPU (for example a vLLM container started separately, or other applications) and press Retry, or give up the run."
+# Parameters: available, needed
+learning_kge_memory_vram = "Free VRAM: {available} GB (needed {needed} GB)"
+# Parameters: available
+learning_kge_memory_ram = "Available RAM: {available} GB"
+learning_kge_memory_retry = "Retry"
+learning_kge_memory_give_up = "Give up"
+learning_failed_kge_unavailable = "The last L4 run stopped: KGE could not run (the .venv-kge environment is missing, there is no CUDA GPU, or the training failed). Details in logs/knowledge-build.log."
+learning_failed_kge_memory = "The last L4 run stopped: the GPU did not have enough free memory for the KGE training. Details in logs/knowledge-build.log."
 # Parameters: done, total
 learning_units_candidates = "{done} / {total} candidates"
 learning_index_changes_title = "Index changes since the published L1"
@@ -618,12 +633,10 @@ learning_generation = "{speed} tok/s"
 learning_active_requests = "{requests} active requests"
 # Parameters: requests
 learning_generation_measuring = "measuring tok/s…"
-learning_eta_estimating = "estimating…"
 # Parameters: task, tasks, eta
-learning_task_line = "Task {task}/{tasks} - ETA {eta}"
+learning_task_line = "Step {task}/{tasks}"
 # Parameters: eta
 learning_subtask_eta = "ETA: {eta}"
-learning_eta_unknown = "unknown"
 learning_eta_less_than_minute = "< 1 min"
 # Parameters: minutes
 learning_eta_minutes = "~{minutes} min"

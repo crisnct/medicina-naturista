@@ -15025,6 +15025,114 @@
       "last_seen": "2026-12-07T07:48:51.471Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of kge_fast.py",
+      "file": "aiWork/e15-kge/kge_fast.py",
+      "root_cause": "4 lines replaced/restructured",
+      "fix": "Rewrote 6→3 lines (4 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-836",
+      "timestamp": "2026-12-07T12:16:56.641Z",
+      "last_seen": "2026-12-07T12:16:56.641Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Missing error handling in _number()",
+      "file": "src/scripts/knowledge_level_four.py",
+      "root_cause": "Code path had no error handling — exceptions would propagate uncaught",
+      "fix": "Added try/catch block",
+      "tags": [
+        "auto-detected",
+        "error-handling",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-837",
+      "timestamp": "2026-12-07T15:25:41.285Z",
+      "last_seen": "2026-12-07T15:25:41.285Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_l4.py",
+      "file": "src/backend/ai/knowledge_l4.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 13→16 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-838",
+      "timestamp": "2026-12-08T06:35:48.590Z",
+      "last_seen": "2026-12-08T06:35:48.590Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_l4.py",
+      "file": "src/backend/ai/knowledge_l4.py",
+      "root_cause": "4 lines replaced/restructured",
+      "fix": "Rewrote 8→11 lines (4 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-839",
+      "timestamp": "2026-12-08T06:35:58.758Z",
+      "last_seen": "2026-12-08T06:35:58.758Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_l4.py",
+      "file": "src/backend/ai/knowledge_l4.py",
+      "root_cause": "3 lines replaced/restructured",
+      "fix": "Rewrote 3→7 lines (3 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-840",
+      "timestamp": "2026-12-08T06:54:00.975Z",
+      "last_seen": "2026-12-08T06:54:00.975Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "CSS fix: task",
+      "file": "src/frontend/components/LearningControl.tsx",
+      "root_cause": "task: index + 1, tasks: tasks.length, eta: totalEta → index + 1, tasks: tasks.length",
+      "fix": "Changed task: index + 1, tasks: tasks.length, eta: totalEta → index + 1, tasks: tasks.length",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-841",
+      "timestamp": "2026-12-08T08:29:22.321Z",
+      "last_seen": "2026-12-08T08:29:22.321Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -15923,7 +16031,13 @@
     "ada2743f-2dfe-4ae4-8f49-e7718be3588e": true,
     "3cee0d24-f723-485e-9f08-b91c31b323cf": true,
     "96835df1-354e-423f-b401-a557f070f403": true,
-    "fb3566fa-a907-416c-a9bd-a7805c57dbf5": true
+    "fb3566fa-a907-416c-a9bd-a7805c57dbf5": true,
+    "f527e2e4-c632-404c-b5ac-45a5286ec81e": true,
+    "3c5a8289-da4f-4856-b672-0ca4a5121306": true,
+    "62d61ee2-795a-4d2e-abcc-6e4bc3e921f9": true,
+    "1764267f-b16f-4f54-bb60-9b8b4cb785fc": true,
+    "fa3a989b-6691-4950-9271-20e164a3419a": true,
+    "bb6a39d7-07e1-46f0-bd7c-0d66635bb03f": true
   },
-  "next_id": 836
+  "next_id": 842
 }

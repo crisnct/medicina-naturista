@@ -1951,6 +1951,8 @@ p.source-important {
     font-size: 12px;
     color: var(--nature-text);
 }
+/* Taller in the learning popup's title row; the text keeps its size. */
+.learning-dialog-header .gpu-temperature { padding: 9px 14px; }
 .host-usage .gpu-temperature { display: flex; border-radius: 7px; box-shadow: none; }
 .host-memory:last-child { padding-bottom: 2px; }
 .host-memory { display: flex; flex-direction: column; gap: 2px; padding: 0 4px; }

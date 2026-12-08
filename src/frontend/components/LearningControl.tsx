@@ -5,7 +5,7 @@ import type {
   LearningFormulaState, LearningLanguageState, LearningLevelState, LearningLevelStatus, LearningOutdatedReason,
   LearningState,
 } from "../api/types";
-import { useLearning, useStartLearning, useStopLearning } from "../hooks/useLearning";
+import { useLearning, useRetryLearning, useStartLearning, useStopLearning } from "../hooks/useLearning";
 import { useLocalModels } from "../hooks/useLocalModels";
 import { locale, tr } from "../lib/texts";
 import { GpuTemperature } from "./GpuTemperature";
@@ -72,10 +72,12 @@ type StepKey =
   | "interface.learning_preparing_dossiers" | "interface.learning_preparing_names"
   | "interface.learning_preparing_themes" | "interface.learning_preparing_fragments"
   | "interface.learning_preparing_graph" | "interface.learning_preparing_validation"
-  | "interface.learning_preparing_evaluation" | "interface.learning_preparing_candidates";
+  | "interface.learning_preparing_evaluation" | "interface.learning_preparing_kge"
+  | "interface.learning_preparing_candidates";
 type UnitKey =
   | "interface.learning_units_conditions" | "interface.learning_units_products"
-  | "interface.learning_units_groupings" | "interface.learning_units_themes";
+  | "interface.learning_units_groupings" | "interface.learning_units_themes"
+  | "interface.learning_units_epochs";
 const PREPARATION_STEPS: Record<number, Record<string, StepKey>> = {
   2: {
     facts: "interface.learning_preparing_facts",
@@ -93,6 +95,7 @@ const PREPARATION_STEPS: Record<number, Record<string, StepKey>> = {
     graph: "interface.learning_preparing_graph",
     validation: "interface.learning_preparing_validation",
     evaluation: "interface.learning_preparing_evaluation",
+    kge: "interface.learning_preparing_kge",
     candidates: "interface.learning_preparing_candidates",
   },
 };
@@ -103,6 +106,8 @@ const PREPARATION_UNITS: Record<number, Record<string, UnitKey>> = {
     themes: "interface.learning_units_groupings",
     fragments: "interface.learning_units_themes",
   },
+  // The KGE training counts its epochs over every seed.
+  4: { kge: "interface.learning_units_epochs" },
 };
 // A level whose build process exists: it can be stopped, not started.
 const WORKING = new Set(["running", "stopping", "paused_for_report"]);
@@ -285,19 +290,11 @@ function LevelProgress({ level }: { level: LearningLevelState }) {
       : PHASE_UNITS[level.phase as keyof typeof PHASE_UNITS] ?? LEVEL_UNITS[level.level] ?? "interface.learning_units",
     { done: number(done), total: number(total) })
     : null;
-  // Only the counted part of the level has a time, and the tasks after it have none yet: the
-  // level's total is unknown until its last task.
-  let totalEta = "—";
-  if (running) {
-    totalEta = index >= 0 && index < tasks.length - 1 ? tr("interface.learning_eta_unknown")
-      : level.etaSeconds === null ? tr("interface.learning_eta_estimating")
-        : formatEta(level.etaSeconds);
-  }
   return (
     <>
       {index >= 0 && (
         <span className="learning-task-line">
-          {tr("interface.learning_task_line", { task: index + 1, tasks: tasks.length, eta: totalEta })}
+          {tr("interface.learning_task_line", { task: index + 1, tasks: tasks.length })}
         </span>
       )}
       {percent !== null ? (
@@ -311,11 +308,11 @@ function LevelProgress({ level }: { level: LearningLevelState }) {
       )}
       {description && <span className="learning-phase learning-task-description">{capitalize(description)}</span>}
       {unitsText && <ProgressUnits text={unitsText} />}
-      <span className="learning-phase learning-task-eta">
-        {tr("interface.learning_subtask_eta", {
-          eta: !running ? "—" : taskEta === null ? tr("interface.learning_eta_unknown") : formatEta(taskEta),
-        })}
-      </span>
+      {!(running && taskEta === null) && (
+        <span className="learning-phase learning-task-eta">
+          {tr("interface.learning_subtask_eta", { eta: running && taskEta !== null ? formatEta(taskEta) : "—" })}
+        </span>
+      )}
     </>
   );
 }
@@ -502,6 +499,7 @@ function LearningDialog({ state, error, onClose }: {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const start = useStartLearning();
   const stop = useStopLearning();
+  const retry = useRetryLearning();
   // The same query the window of local models polls, so it costs no extra request.
   const hostState = useLocalModels();
   const [stopRequested, setStopRequested] = useState(false);
@@ -523,7 +521,7 @@ function LearningDialog({ state, error, onClose }: {
     };
   }, []);
 
-  const busy = start.isPending || stop.isPending;
+  const busy = start.isPending || stop.isPending || retry.isPending;
   const startLevel = (level: number | null, includeLower = false, confirmRemoval = false) => {
     setConfirm(null);
     stop.reset();
@@ -573,7 +571,11 @@ function LearningDialog({ state, error, onClose }: {
     }
   };
   const failedExit = state?.lastExit?.outcome === "failed" ? state.lastExit : null;
-  const commandFailure = start.error ?? stop.error;
+  const commandFailure = start.error ?? stop.error ?? retry.error;
+  // A level-4 run waiting for GPU memory before its KGE training (Ollama already stopped): the admin
+  // frees the GPU and retries, or gives up (the level's stop).
+  const memoryLevel = levels.find((level) => level.kgeMemory);
+  const memory = memoryLevel?.kgeMemory ?? null;
   const changes = state?.indexChanges ?? [];
   const changed = changes.some((item) => item.new > 0 || item.removed > 0);
 
@@ -606,6 +608,10 @@ function LearningDialog({ state, error, onClose }: {
                 })
                 : failedExit.error === "KNOWLEDGE_HERB_RANKINGS_UNAVAILABLE"
                 ? tr("interface.learning_failed_herb_rankings", { level: failedExit.level ?? "?" })
+                : failedExit.error === "KNOWLEDGE_KGE_UNAVAILABLE"
+                ? tr("interface.learning_failed_kge_unavailable")
+                : failedExit.error === "KNOWLEDGE_KGE_MEMORY_INSUFFICIENT"
+                ? tr("interface.learning_failed_kge_memory")
                 : tr("interface.learning_last_failed", {
                   level: failedExit.level ?? "?",
                   error: failedExit.error ?? tr("interface.learning_last_failed_unknown"),
@@ -652,6 +658,31 @@ function LearningDialog({ state, error, onClose }: {
           </div>
           {(stopRequested || levels.some((level) => level.status === "stopping")) && (
             <p className="learning-info" role="status">{tr("interface.learning_stop_note")}</p>
+          )}
+          {memoryLevel && memory && (
+            <div className="learning-confirm" role="alertdialog" aria-label={tr("interface.learning_kge_memory_title")}>
+              <p><strong>{tr("interface.learning_kge_memory_title")}</strong></p>
+              <p>{tr("interface.learning_kge_memory_body")}</p>
+              <ul>
+                <li>{tr("interface.learning_kge_memory_vram", {
+                  available: memory.vramFreeGb.toLocaleString(locale()),
+                  needed: memory.vramNeededGb.toLocaleString(locale()),
+                })}</li>
+                {memory.ramAvailableGb !== null && (
+                  <li>{tr("interface.learning_kge_memory_ram", { available: memory.ramAvailableGb.toLocaleString(locale()) })}</li>
+                )}
+              </ul>
+              <div className="learning-actions">
+                <button type="button" className="first-visit-confirm learning-primary" disabled={busy}
+                  onClick={() => { stop.reset(); retry.mutate(); }}>
+                  {tr("interface.learning_kge_memory_retry")}
+                </button>
+                <button type="button" className="secondary-button" disabled={busy}
+                  onClick={() => stopLevel(memoryLevel.level)}>
+                  {tr("interface.learning_kge_memory_give_up")}
+                </button>
+              </div>
+            </div>
           )}
           {confirm && (
             <div className="learning-confirm" role="alertdialog" aria-label={confirm.message}>

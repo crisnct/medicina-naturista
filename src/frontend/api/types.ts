@@ -337,6 +337,8 @@ export interface KnowledgeItem {
   origin: string;
   verificationStatus: "unverified" | "supported" | "contradicted" | "no_evidence" | null;
   conflict: boolean;
+  // KGE top-200 hypotheses: "both" when also in the Adamic-Adar top 1,000; a label only.
+  methods: "both" | "kge_only" | null;
 }
 
 export interface KnowledgeFragment {
@@ -571,6 +573,9 @@ export interface LearningLevelState {
   // While a level-2 run prepares its dossiers: its step and the step's subjects done of how many
   // (null when the step does not count them); null otherwise.
   preparation?: { step: string; done: number | null; total: number | null } | null;
+  // While a level-4 run waits for GPU memory before its KGE training (Ollama already stopped):
+  // the free VRAM, what the training needs and the available RAM; null otherwise.
+  kgeMemory?: { vramFreeGb: number; vramNeededGb: number; ramAvailableGb: number | null } | null;
 }
 
 // The search formula's evaluation, the fifth job of the learning window (plan 8.5); the last

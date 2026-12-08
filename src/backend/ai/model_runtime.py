@@ -262,6 +262,11 @@ class VllmRuntime:
         self._agent("POST", "/knowledge/stop", {"levels": list(levels)}, timeout=_KNOWLEDGE_TIMEOUT)
         logger.info("knowledge_stop levels=%s", list(levels))
 
+    # The admin's "retry" to a level-4 build waiting for GPU memory (its KGE training).
+    def retry_knowledge(self) -> None:
+        self._agent("POST", "/knowledge/retry", timeout=_KNOWLEDGE_TIMEOUT)
+        logger.info("knowledge_retry")
+
     def _free_gpu_for_knowledge(self) -> None:
         try:
             status = self._status()

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-07T08:48:03.893Z
-> Files: 734 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T08:29:22.284Z
+> Files: 753 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -14,13 +14,15 @@
 - `CLAUDE.md` — Claude Code entry point (~384 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~5780 tok)
 - `pyproject.toml` — " = ["E402"] (~629 tok)
-- `README.md` — Project documentation (~43281 tok)
+- `README.md` — Project documentation (~60231 tok)
+- `requirements-kge.txt` — The learned link prediction of level 4 (KGE, plan 2026-11-27 6.6), installed in its own virtual (~153 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
 
 ## .claude/
 
 - `launch.json` (~339 tok)
 - `README.md` — Project documentation (~1335 tok)
+- `settings.json` (~1168 tok)
 
 ## .claude/agents/
 
@@ -89,7 +91,7 @@
 - `2026-11-24-ollama-gpu-si-model-embeddings-chat.md` — Descărcarea modelelor Ollama înainte de vLLM și încărcarea modelului de embeddings la întrebări (~2114 tok)
 - `2026-11-24-qwen3-embedding-4b.md` — Trecerea la Qwen3-Embedding-4B (~3925 tok)
 - `2026-11-25-ultimul-model-raport-in-panou.md` — Plan: ultimul model AI folosit la un raport, afisat in panoul de generare (~1595 tok)
-- `2026-11-27-invatare-multinivel-din-embeddinguri.md` — Plan: învățare multinivel (L0–L4) din fragmente și embeddinguri (~72089 tok)
+- `2026-11-27-invatare-multinivel-din-embeddinguri.md` — Plan: învățare multinivel (L0–L4) din fragmente și embeddinguri (~86122 tok)
 - `2026-11-27-verificare-reocr-viziune-extract-pdf.md` — Plan: PaddleOCR pentru paginile scanate în `extract_pdf_markdown.py` (~3460 tok)
 - `2026-11-29-merging-qwen35-4b-romana.md` — Plan: un qwen3.5:4b mai bun în română prin model merging (cu Qwen3.5-4B-EU) (~4880 tok)
 - `2026-11-29-test-calitate-raport-ro-vs-en-qwen35-4b.md` — Test: calitatea raportului qwen3.5:4b (vLLM) pe fragmente RO vs EN (~3097 tok)
@@ -269,6 +271,24 @@
 - `count_pairs.py` — Read-only count of the connection pairs level 4 could explore (weak_pairs' pool), per product. (~774 tok)
 - `heldout_eval.py` — Held-out check of the formula E13 proposed: signals of queries outside the 120, scored in memory. (~1401 tok)
 - `make_heldout.py` — Held-out labelled queries for the E13 formula check: topics the 120 queries of (~1544 tok)
+
+## aiWork/e15-kge/
+
+- `aa_review.py` — The Adamic-Adar top of the whole graph with its A-B-C paths, to mark beside the KGE top (~874 tok)
+- `agreement.py` — Does Adamic-Adar agreeing with KGE mean a more precise hypothesis? Numpy only, on the lab's (~669 tok)
+- `app_checks.py` — Ad-hoc checks of the app's KGE integration (no test files are added to the project): (~1517 tok)
+- `app_smoke.py` — Smoke test of the app's KGE path (knowledge_kge + scripts/kge_worker.py in .venv-kge) on the (~882 tok)
+- `kge_eval.py` — E15 offline test: does a KGE score (RotatE/ComplEx, PyKEEN in .venv-kge) find the hidden uses (~1984 tok)
+- `kge_fast.py` — Runs in .venv-kge (torch only). A small KGE trainer: ComplEx or DistMult, 1-vs-all cross-entropy (~2097 tok)
+- `kge_review.py` — The KGE discoveries on the whole graph, explained, for the admin to mark (main .venv). (~1934 tok)
+- `kge_train.py` — Runs in .venv-kge (PyKEEN): trains a KGE model on one hidden set's triples and writes the (~770 tok)
+- `kge_train2.py` — Runs in .venv-kge (PyKEEN). Trains one KGE configuration on one hidden set and writes the (~1430 tok)
+- `lab_eval.py` — Scores KGE configurations on the lab's hidden sets (numpy only). (~1622 tok)
+- `mark_review.py` — Writes Claude's marks (useful / trivial / false, with the reason) into a review file. (~390 tok)
+- `marks-kge.tsv` (~1123 tok)
+- `plan-6.6.md` — ## 6.6 KGE: predicția de legături învățată (E15, reproiectat 2026-12-07, D21) (~2191 tok)
+- `prepare_lab.py` — Prepares every hidden set once for the KGE lab (main .venv): the 26 books and the shared pairs (~1224 tok)
+- `prompt-implementare-kge.md` — Citește întâi (~2131 tok)
 
 ## aiWork/e4a-check/
 
@@ -648,15 +668,16 @@
 - `knowledge_dossier_free.py` — The free dossiers of level 2 (plan section 26.8): the L1 facts that name no catalog entity. (~2429 tok)
 - `knowledge_dossier_inputs.py` — Inputs of the level 2 dossiers (plan section 26), read once per build in one index snapshot. (~9050 tok)
 - `knowledge_dossier_product.py` — The computed dossier of a product (level 2, plan section 26): every section from the data. (~2720 tok)
+- `knowledge_kge.py` — The learned link prediction of level 4 (plan 2026-11-27 6.6, E15): KGE ranks the hypotheses. (~4035 tok)
 - `knowledge_l1.py` — Level 1 of the multilevel knowledge: prompt, output schema, windows, evidence, linking. (~12089 tok)
 - `knowledge_l2.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~5385 tok)
 - `knowledge_l3.py` — Level 3 of the multilevel knowledge: the themes' names, summaries and bodies (plan 5.3). (~3324 tok)
 - `knowledge_l4_tuning.py` — Level 4's automatic prompt adjustment (plan 6.4, D17), the parts that need no model or database. (~3200 tok)
 - `knowledge_l4_validation.py` — The deterministic validation of level 4 (plan 6.5): no model, the last word on a candidate. (~6240 tok)
-- `knowledge_l4.py` — Level 4 of the multilevel knowledge: hypotheses, connections, precautions and research gaps (~11120 tok)
+- `knowledge_l4.py` — Level 4 of the multilevel knowledge: hypotheses, connections, precautions and research gaps (~16132 tok)
 - `knowledge_lbd_holdout.py` — The hidden-sources evaluation of level 4's discovery (plan 6.2): "one source left out". (~2475 tok)
 - `knowledge_lbd_ranker.py` — The learned ranker of level 4 (plan 6.3, E11b): a logistic regression over explicit measures. (~2975 tok)
-- `knowledge_lbd.py` — Literature-based discovery for level 4 (plan 6.2, D14): the A-B-C paths of the level-1 graph. (~9840 tok)
+- `knowledge_lbd.py` — Literature-based discovery for level 4 (plan 6.2, D14): the A-B-C paths of the level-1 graph. (~10470 tok)
 - `knowledge_report.py` — The published knowledge levels at answer time (plan section 8.1, stage E9). (~3336 tok)
 - `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~17158 tok)
 - `knowledge_rules.py` — The rules of level 3, mined from the level-1 graph (plan 5.2, D16): `helps(X, C) <= property(X, B)`. (~3784 tok)
@@ -664,7 +685,7 @@
 - `knowledge_themes.py` — Level 3 of the multilevel knowledge: the themes, groups of related level 2 dossiers (plan 5.3). (~3940 tok)
 - `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~7641 tok)
 - `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~2284 tok)
-- `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2373 tok)
+- `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2953 tok)
 - `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~10357 tok)
 - `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~9958 tok)
 - `ollama_loading.py` — Loads of the app's local Ollama models go through the LLM host agent, so Colibri's model leaves (~1361 tok)
@@ -797,7 +818,7 @@
 ## src/backend/reporting/
 
 - `chat.py` — Reusable conversation rendering and structured chat-message builders. (~4028 tok)
-- `pdf.py` — Readable Romanian PDF report with source references next to each claim. (~15036 tok)
+- `pdf.py` — Readable Romanian PDF report with source references next to each claim. (~15791 tok)
 - `recommendations.py` — Pure label extraction and PDF-only ordering of recommendation copies. (~820 tok)
 - `service.py` — Prepare database-derived PDF scores before entering the pure renderer. (~813 tok)
 
@@ -852,7 +873,7 @@
 - `HeroEmblem.tsx` — Emblems for the hero kicker. Hero.tsx renders one of them; to switch back, change the import (~943 tok)
 - `KnowledgeLevelPanel.tsx` — KIND_LABELS (~4684 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)
-- `LearningControl.tsx` — STATUS_LABELS (~10580 tok)
+- `LearningControl.tsx` — STATUS_LABELS (~11177 tok)
 - `LegalLinks.tsx` — Links to the two legal pages. They open in a new tab so that the consent screen and the (~187 tok)
 - `LegalPage.tsx` — Items (~430 tok)
 - `LocalModelsDock.tsx` — RUNTIMES (~2456 tok)
@@ -904,9 +925,10 @@
 - `herb_product_safety_extension.py` — Bilingual product safety in batches: ministral and deepseek, one merge, a run per language. (~8449 tok)
 - `herb_product_safety_index.py` — One local-model request per uncached catalog product; no corpus or association inference. (~3632 tok)
 - `herb_safety_index.py` — Shared progress helpers and the public safety command, which uses product knowledge. (~647 tok)
+- `kge_worker.py` — The KGE trainer of level 4 (plan 2026-11-27 6.6, E15); run it with the `.venv-kge` interpreter. (~2514 tok)
 - `knowledge_formula.py` — Level 5 of the learning window: the search score formula's evaluation (plan 2026-11-27, 8.5 and (~3210 tok)
 - `knowledge_l4_tuning.py` — The automatic adjustment of the level-4 prompt inside a level-4 run (plan 6.4, D17, stage E12b). (~4827 tok)
-- `knowledge_level_four.py` — Level 4 of the multilevel knowledge: hypotheses, connections, precautions, safety conflicts and (~13570 tok)
+- `knowledge_level_four.py` — Level 4 of the multilevel knowledge: hypotheses, connections, precautions, safety conflicts and (~17479 tok)
 - `knowledge_level_three.py` — Level 3 of the multilevel knowledge: the themes of the published level 2 dossiers, with the (~9462 tok)
 - `knowledge_level_two.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~8524 tok)
 - `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~705 tok)

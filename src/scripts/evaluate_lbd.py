@@ -5,12 +5,15 @@ Reads the graph of the level 1 that the published level 3 was built on (that of 
 level 3), the level-3 themes, the level-2 dossier vectors and the level-0 fragments (the novelty
 filter's co-mentions), runs the hidden-sources evaluation and trains and evaluates the ranker on
 it (knowledge_lbd_holdout, knowledge_lbd_ranker; a few minutes), and lists the best candidates of
-every pattern and of the ranker with their paths and facts for the admin to read:
+every pattern and of the ranker with their paths and facts for the admin to read. With --kge it
+also trains the KGE that ranks level 4 (knowledge_kge, on the GPU: three seeds per hidden set,
+~2 hours; stop the vLLM servers first) on every hidden set and compares it with Adamic-Adar, which it
+replaced (plan 6.6): over the path candidates (what level 4 ranks) and over every unknown pair:
 aiWork/knowledge-l4-lbd/<language>-l1run<id>.md (never overwritten: a second run writes -2, -3,
 ...), the figures also as .json next to it. Nothing is written to the database and no language
 model is called.
 
-    python -m scripts.evaluate_lbd [--language ro] [--per-pattern 5] [--no-holdout]
+    python -m scripts.evaluate_lbd [--language ro] [--per-pattern 5] [--no-holdout] [--kge]
 """
 
 from __future__ import annotations
@@ -25,6 +28,9 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+import numpy as np
+
+from backend.ai import knowledge_kge as kge
 from backend.ai.index_state import IndexUnavailable
 from backend.ai.knowledge_l1 import CatalogLinker
 from backend.ai.knowledge_lbd import (
@@ -42,10 +48,12 @@ from backend.ai.knowledge_lbd import (
     known_pairs,
     lbd_edges,
     link_paths,
+    ranking,
     rules_for,
     score,
+    with_kge,
 )
-from backend.ai.knowledge_lbd_holdout import LbdInputs
+from backend.ai.knowledge_lbd_holdout import LbdInputs, Tally, holdouts, record
 from backend.ai.knowledge_lbd_ranker import (
     RANKER,
     Ranker,
@@ -278,6 +286,82 @@ def _ranker_candidate_lines(
     return lines
 
 
+# The KGE ranking of level 4 on the hidden sets (plan 6.6.2): a training per set, without the cache.
+# `paths` ranks the path candidates (what level 4 chooses from) by KGE and by Adamic-Adar; `unknown`
+# ranks every unknown pair by KGE (the laboratory's figure, B.22).
+def kge_evaluation(inputs: LbdInputs) -> dict[str, Any]:
+    started = time.monotonic()
+    tallies: dict[str, dict[str, Tally]] = {
+        group: {"paths": Tally(), "unknown": Tally()} for group in ("by_books", "by_shared_pairs")
+    }
+    count = 0
+    for holdout in holdouts(inputs):
+        if not holdout.hidden:
+            continue
+        scores = holdout.scores(inputs)
+        data = kge.kge_input(scores.graph, holdout.known.mentioned)
+        last = [0.0]
+
+        def progress(done: int, total: int, name: str = holdout.name) -> None:
+            now = time.monotonic()
+            if done == total or now - last[0] >= 30:
+                last[0] = now
+                logger.info("kge_evaluation set=%s epochs=%s/%s", name, done, total)
+
+        trained = kge.train(data, progress, lambda: None, cache_dir=None)
+        with_kge(scores, trained.scores)
+        group = tallies["by_shared_pairs" if holdout.shared else "by_books"]
+        record(
+            group["paths"],
+            scores,
+            holdout.hidden,
+            scores.known,
+            scores.candidates["all"],
+            {
+                "kge": ranking(scores, "all", "kge"),
+                "adamic_adar": ranking(scores, "all", "adamic_adar"),
+            },
+        )
+        unknown = ~scores.known
+        flat = np.flatnonzero(unknown.ravel())
+        values = scores.measures["all"]["kge"].ravel()[flat]
+        record(
+            group["unknown"],
+            scores,
+            holdout.hidden,
+            scores.known,
+            unknown,
+            {"kge": flat[np.lexsort((flat, -values))]},
+        )
+        count += 1
+    return {
+        "sets": count,
+        **{
+            group: {name: tally.summary() for name, tally in found.items() if tally.hidden}
+            for group, found in tallies.items()
+        },
+        "seconds": round(time.monotonic() - started, 1),
+    }
+
+
+def _kge_lines(summary: Mapping[str, Any]) -> list[str]:
+    lines = [
+        f"{summary['sets']} hidden sets, a training each; {summary['seconds']} s. Each cell: "
+        "found at 50 / found at 200 / MRR (rates of the hidden pairs).",
+        "",
+        "| hidden set | candidates | ranking | r@50 | r@200 | MRR |",
+        "|---|---|---|---|---|---|",
+    ]
+    for group in ("by_books", "by_shared_pairs"):
+        for name, figures in summary.get(group, {}).items():
+            for measure, rates in [("random", figures["random"]), *figures["measures"].items()]:
+                lines.append(
+                    f"| {group} | {name} | {measure} | {rates.get('recall@50')} | "
+                    f"{rates.get('recall@200')} | {rates.get('mrr')} |"
+                )
+    return [*lines, ""]
+
+
 # A path that does not exist yet: the review never overwrites one the admin may have marked.
 def _free_path(language: Language, l1_run_id: int) -> Path:
     stem = f"{language}-l1run{l1_run_id}"
@@ -298,6 +382,7 @@ def write_review(
     bodies_of: Any,
     ranker: Mapping[str, Any] | None = None,
     model: Ranker | None = None,
+    kge_summary: Mapping[str, Any] | None = None,
 ) -> Path:
     REVIEW_DIR.mkdir(parents=True, exist_ok=True)
     path = _free_path(language, l1_run_id)
@@ -332,6 +417,8 @@ def write_review(
     ]
     if evaluation is not None:
         lines += ["## Hidden-sources evaluation", ""] + _figures_lines(evaluation)
+    if kge_summary is not None:
+        lines += ["## KGE, the ranking of level 4 (E15)", ""] + _kge_lines(kge_summary)
     if ranker is not None:
         lines += ["## Learned ranker (E11b)", ""] + _ranker_lines(ranker)
     lines += [
@@ -367,7 +454,11 @@ def write_review(
 
 
 def evaluate(
-    repository: KnowledgeRepository, language: Language, per_pattern: int, holdout: bool
+    repository: KnowledgeRepository,
+    language: Language,
+    per_pattern: int,
+    holdout: bool,
+    with_kge_evaluation: bool = False,
 ) -> dict[str, Any]:
     level_three = repository.active_run(language, 3)
     level_two = repository.active_run(language, 2)
@@ -408,6 +499,7 @@ def evaluate(
     evaluation = result.evaluation if result is not None else None
     ranker = result.ranker if result is not None else None
     model = result.model if result is not None else None
+    kge_summary = kge_evaluation(inputs) if with_kge_evaluation else None
     began = time.monotonic()
     graph = build_graph(inputs.edges)
     scores = score(graph, inputs.known, themes, dossiers)
@@ -446,8 +538,9 @@ def evaluate(
         repository.item_bodies,
         ranker,
         model,
+        kge_summary,
     )
-    figures = {"counters": counters, "evaluation": evaluation, RANKER: ranker}
+    figures = {"counters": counters, "evaluation": evaluation, RANKER: ranker, "kge": kge_summary}
     review.with_suffix(".json").write_text(
         json.dumps(figures, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8"
     )
@@ -460,6 +553,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--per-pattern", type=int, default=5, help="candidates read per pattern")
     parser.add_argument(
         "--no-holdout", action="store_true", help="skip the hidden-sources evaluation"
+    )
+    parser.add_argument(
+        "--kge",
+        action="store_true",
+        help="train the KGE on every hidden set (GPU, ~2 hours) and compare it with Adamic-Adar",
     )
     return parser.parse_args(argv)
 
@@ -479,7 +577,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     repository = KnowledgeRepository(settings.database_url)
     try:
         summary = evaluate(
-            repository, arguments.language, max(1, arguments.per_pattern), not arguments.no_holdout
+            repository,
+            arguments.language,
+            max(1, arguments.per_pattern),
+            not arguments.no_holdout,
+            arguments.kge,
         )
     except IndexUnavailable as exc:
         print(f"{exc.code}: the index is being rebuilt or needs a resync", file=sys.stderr)

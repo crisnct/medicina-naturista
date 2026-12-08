@@ -59,7 +59,8 @@ COLIBRI_STOP_TIMEOUT_SECONDS = 120.0
 OLLAMA_UNLOAD_TIMEOUT_SECONDS = 60.0
 # The host agent's endpoints the app may call, as /host-agent<path> here: Colibri's status, memory
 # check, start and stop, the stop, start, unload and load of the host Ollama, the release of one
-# Ollama model, the loaded models, and the knowledge build's state, start, stop, pause and resume.
+# Ollama model, the loaded models, and the knowledge build's state, start, stop, pause, resume and
+# retry (a level-4 build waiting for GPU memory measures again).
 HOST_AGENT_PREFIX = "/host-agent"
 # The knowledge calls change no GPU state themselves (the build asks for its servers here, like any
 # client) and never wait for the build, so they skip the change lock: a build stopping its server
@@ -84,6 +85,7 @@ HOST_AGENT_RELAY = frozenset(
         ("POST", "/knowledge/pause"),
         ("POST", "/knowledge/pause?force=1"),
         ("POST", "/knowledge/resume"),
+        ("POST", "/knowledge/retry"),
     }
 )
 # The agent's /check runs `coli plan` (up to 180 s); /ollama/load first stops Colibri (up to 75 s),

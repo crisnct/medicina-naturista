@@ -1,0 +1,12 @@
+# The learned link prediction of level 4 (KGE, plan 2026-11-27 6.6), installed in its own virtual
+# environment (`.venv-kge`): the project's environment has no torch. The level-4 build runs
+# src/scripts/kge_worker.py with this interpreter. GPU only (CUDA 12.8 wheel); without the
+# environment or a CUDA GPU the level-4 run stops with KNOWLEDGE_KGE_UNAVAILABLE.
+#
+#   python -m venv .venv-kge
+#   .venv-kge/Scripts/python.exe -m pip install --no-cache-dir --disable-pip-version-check \
+#       -r requirements-kge.txt
+#
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.11.0+cu128
+numpy==2.4.6

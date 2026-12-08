@@ -5171,3 +5171,73 @@ description: chronological action log per session, consolidated weekly
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
 | 10:48 | Created src/backend/migrations/060_drop_report_feedback.sql | — | ~312 |
+| 10:55 | Created aiWork/e15-kge/kge_train.py | — | ~908 |
+| 10:56 | Edited aiWork/e15-kge/kge_train.py | inline fix | ~14 |
+| 10:56 | Created aiWork/e15-kge/kge_eval.py | — | ~1984 |
+| 11:04 | Session end: 1 writes across 1 files (060_drop_report_feedback.sql) | 0 reads | ~334 tok |
+
+## Session: 2026-12-07 11:22
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:24 | Edited .claude/settings.json | expanded (+6 lines) | ~84 |
+| 11:25 | Edited src/backend/reporting/pdf.py | modified enumerate() | ~45 |
+| 11:25 | Edited src/backend/reporting/pdf.py | 3→4 lines | ~43 |
+| 11:25 | Edited src/backend/reporting/pdf.py | 2→6 lines | ~115 |
+| 11:32 | Session end: 3 writes across 1 files (pdf.py) | 1 reads | ~203 tok |
+| 11:45 | Edited src/backend/ai/local_models.py | 1→3 lines | ~62 |
+| 11:45 | Edited src/backend/ai/local_models.py | 15.0 → 10.0 | ~14 |
+<!-- session:Yjk1MDdkM2MtYzM4OC00YzcwLWJiZmEtM2VmNzBlZjQzMmUx -->
+| 2026-12-07T10:32:54.753Z | E15 KGE offline test in aiWork/e15-kge (RotatE via PyKEEN in separate venv) vs Adamic-Adar on hidden sources; added env (PIP_CACHE_DIR, PYSTOW_HOME, TEMP/TMP -> aiWork) to .claude/settings.json because the sandbox blocks Python writes outside the project | aiWork/e15-kge/kge_eval.py,aiWork/e15-kge/kge_train.py,.claude/settings.json | books 23 vs 16 found@200, shared 14 vs 16, MRR shared 0.010 vs 0.034 |
+| 12:42 | Created aiWork/e15-kge/kge_train2.py | — | ~1430 |
+| 12:55 | Created aiWork/e15-kge/kge_fast.py | — | ~1870 |
+| 12:55 | Edited aiWork/e15-kge/kge_fast.py | 2→5 lines | ~85 |
+| 12:55 | Created aiWork/e15-kge/prepare_lab.py | — | ~1224 |
+| 12:56 | Created aiWork/e15-kge/lab_eval.py | — | ~1622 |
+| 14:16 | Created aiWork/e15-kge/kge_review.py | — | ~1934 |
+| 14:16 | Edited aiWork/e15-kge/kge_fast.py | 6→3 lines | ~60 |
+| 14:49 | Created aiWork/e15-kge/plan-6.6.md | — | ~2338 |
+| 16:29 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 2→4 lines | ~85 |
+| 16:29 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified Colibri() | ~484 |
+| 16:29 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 3→4 lines | ~86 |
+| 16:30 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~97 |
+| 16:34 | Created aiWork/e15-kge/mark_review.py | — | ~390 |
+| 16:34 | Created aiWork/e15-kge/marks-kge.tsv | — | ~1123 |
+| 16:34 | Created aiWork/e15-kge/aa_review.py | — | ~874 |
+| 16:39 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified ta() | ~178 |
+| 16:39 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified criteriu() | ~487 |
+| 17:16 | Created aiWork/e15-kge/prompt-implementare-kge.md | — | ~2268 |
+| 17:16 | Edited aiWork/e15-kge/prompt-implementare-kge.md | inline fix | ~12 |
+| 17:20 | Created requirements-kge.txt | — | ~163 |
+| 17:20 | Created src/scripts/kge_worker.py | — | ~2514 |
+
+## Session: 2026-12-07 17:21
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:22 | Created src/backend/ai/knowledge_kge.py | — | ~3776 |
+| 17:23 | Edited src/backend/ai/knowledge_lbd.py | 3→7 lines | ~115 |
+| 17:25 | Edited src/scripts/knowledge_level_four.py | added error handling | ~1282 |
+| 17:26 | Edited src/scripts/knowledge_level_four.py | modified compact() | ~158 |
+| 17:30 | Created aiWork/e15-kge/app_smoke.py | — | ~882 |
+| 17:37 | Edited src/backend/ai/knowledge_kge.py | 2→3 lines | ~70 |
+| 17:37 | Created aiWork/e15-kge/app_checks.py | — | ~1517 |
+| 17:45 | Edited README.md | 2→3 lines | ~67 |
+| 17:45 | Edited README.md | 2→3 lines | ~67 |
+| 17:45 | Edited README.md | inline fix | ~79 |
+| 17:45 | Edited README.md | inline fix | ~48 |
+| 17:45 | Edited README.md | inline fix | ~45 |
+| 17:45 | Edited README.md | inline fix | ~26 |
+| 17:45 | Edited README.md | modified graph() | ~788 |
+| 08:19 | Created aiWork/e15-kge/agreement.py | — | ~669 |
+| 08:35 | Edited src/backend/ai/knowledge_lbd.py | modified places() | ~133 |
+| 08:35 | Edited src/backend/ai/knowledge_l4.py | modified attributes() | ~181 |
+| 08:35 | Edited src/backend/ai/knowledge_l4.py | modified convergence() | ~208 |
+| 08:36 | Edited src/scripts/knowledge_level_four.py | 2→3 lines | ~58 |
+| 08:36 | Edited src/scripts/knowledge_level_four.py | 4→5 lines | ~57 |
+| 08:36 | Edited src/scripts/knowledge_level_four.py | 4→5 lines | ~16 |
+| 08:36 | Edited src/scripts/knowledge_level_four.py | expanded (+6 lines) | ~99 |
+| 08:40 | Edited README.md | inline fix | ~170 |
+| 08:54 | Edited src/backend/ai/knowledge_l4.py | modified convergence() | ~112 |
+| 08:54 | Edited src/backend/ai/knowledge_l4.py | them() → rest() | ~131 |
+| 10:29 | Edited src/frontend/components/LearningControl.tsx | reduced (-10 lines) | ~58 |

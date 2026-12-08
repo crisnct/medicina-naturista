@@ -3,12 +3,14 @@
 
 Pure functions (the prompt files and the texts are the only things read). The candidates come from
 the literature-based discovery (knowledge_lbd) run on the graph of the edges the deterministic
-validation kept (knowledge_l4_validation), ranked by Adamic-Adar, the robust ones first. A
+validation kept (knowledge_l4_validation), ranked by the learned link prediction (KGE,
+knowledge_kge; Adamic-Adar until 2026-12-07), the robust ones first. A
 candidate needs a path whose edge to the condition is anchored in its passage, and a path through
 a general link term (one GENERAL_PRODUCTS products share) counts only when the sources link the term
 to the condition directly or a second term joins it. The model writes only the hypotheses and the
 connections, several samples per candidate at a high temperature (self-consistency), from the
-candidate's numbered links (the level-1 facts with their passages), the level-2 dossiers of its
+candidate's numbered links (the level-1 facts with their passages, and its closest products in
+the KGE space that the sources say help with the condition), the level-2 dossiers of its
 product and condition and the level-3 theme of the condition. A sample is kept only when it is in
 the run's language, its mechanism chains the given links from the product to the condition by the
 same rules and it names only the catalog entities its inputs name; a second request at temperature
@@ -30,6 +32,7 @@ from itertools import zip_longest
 from pathlib import Path
 from typing import Any
 
+from backend.ai import knowledge_kge as kge
 from backend.ai import knowledge_lbd as lbd
 from backend.ai import knowledge_rules as rules
 from backend.ai.knowledge_consolidation import POSITIVE_RELATIONS
@@ -229,6 +232,7 @@ def prompt_sha256(language: Language) -> str:
                 generation_sha256(language),
                 validation_constants(),
                 dict(lbd.RANKING_MEASURES),
+                kge.method_sha256(),
                 sorted(lbd.EMPTY_LINK_TERMS),
                 lbd.WEIGHT_STEP,
                 lbd.MAX_WEIGHT,
@@ -357,6 +361,8 @@ class CandidateInput:
     rule_ids: tuple[int, ...] = ()
     # The general link terms among the links.
     general: frozenset[str] = frozenset()
+    # The pair's KGE score, its place in the KGE ranking and its neighbours (knowledge_kge).
+    kge: Mapping[str, Any] | None = None
 
     @property
     def unit(self) -> str:
@@ -379,6 +385,7 @@ def _pattern_name(pattern: str) -> str:
         "K": "constituent",
         "S": "symptom (symptomatic only)",
         "N": "analog",
+        "KGE": "learned analog (graph embedding)",
         "R": "level-3 rule",
     }.get(pattern, pattern)
 
@@ -546,6 +553,7 @@ def candidate_links(
     bodies: Mapping[int, str],
     language: Language,
     evidence: Evidence = Evidence(),
+    neighbours: Sequence[kge.Neighbour] = (),
 ) -> tuple[Link, ...]:
     numbering = _Numbering(passages, bodies, evidence)
     for edge in direct_edges[:2]:
@@ -574,6 +582,20 @@ def candidate_links(
             ]
             for edge in uses[:1]:
                 numbering.edge(edge, "through_use", path.pattern)
+    # The KGE neighbours, as analogs (pattern N): a product close in the learned space whose use for
+    # the condition the sources state.
+    for neighbour in neighbours:
+        shares = f"; shares: {', '.join(name_of(term) for term in neighbour.shared)}"
+        numbering.other(
+            "analog",
+            "KGE",
+            product,
+            "analog",
+            neighbour.product,
+            "close in the learned embedding of the graph "
+            f"(cosine {neighbour.cosine:.2f}{shares if neighbour.shared else ''})",
+        )
+        numbering.edge(neighbour.edge, "second", "KGE")
     for edge in body_edges:
         numbering.edge(edge, "first", "R")
     for rule in candidate_rules[:3]:
@@ -619,7 +641,7 @@ class Chosen:
 def _pair_measures(scores: Scores, scope: str, row: int, column: int) -> dict[str, float]:
     return {
         name: round(float(scores.measures[scope][name][row, column]), 4)
-        for name in lbd.scope_measures(scope)
+        for name in lbd.pair_measure_names(scores, scope)
     }
 
 
@@ -710,8 +732,9 @@ def weak_pairs(
 ) -> list[Chosen]:
     """Closed discovery (6.2): the uses only one book states, explained by at least two other link
     terms: the connections. Without a limit per product the order is round-robin: the best pair
-    (Adamic-Adar) of every product first, then the second best of each, and so on, so a hub product
-    does not take all of them; `limit` None explores every pair left."""
+    (by the ranking of `all`, the KGE score) of every product first, then the second best of each,
+    and so on, so a hub product does not take all of them; `limit` None explores every pair
+    left."""
     if limit is not None and limit <= 0:
         return []
     graph = scores.graph
@@ -726,11 +749,14 @@ def weak_pairs(
         ):
             documents.setdefault((edge.src, edge.dst), set()).update(edge.documents)
     measures = scores.measures["all"]
+    measure = lbd.RANKING_MEASURES["all"]
+    if measure not in measures:
+        raise RuntimeError("KNOWLEDGE_KGE_SCORES_MISSING: the run did not add the KGE scores")
     ranked: list[tuple[float, Pair]] = []
     for (product, condition), found in documents.items():
         row, column = graph.products.at[product], graph.conditions.at[condition]
         if len(found) == 1 and measures["ltc"][row, column] >= 2:
-            ranked.append((float(measures["adamic_adar"][row, column]), (product, condition)))
+            ranked.append((float(measures[measure][row, column]), (product, condition)))
     ranked.sort(key=lambda item: (-item[0], item[1]))
     by_product: dict[str, list[Pair]] = {}
     for _, found_pair in ranked:
@@ -751,6 +777,26 @@ def weak_pairs(
     return chosen
 
 
+@dataclass(frozen=True)
+class KgeExplanation:
+    """A pair's place in the KGE ranking of `all` (0: not a candidate there), its score, its
+    neighbours (knowledge_kge.neighbours) and its place in the Adamic-Adar ranking of `all`, which
+    only marks the pairs both methods put on top (convergence)."""
+
+    score: float
+    rank: int
+    neighbours: tuple[kge.Neighbour, ...]
+    adamic_adar_rank: int = 0
+
+    def attributes(self) -> dict[str, Any]:
+        return {
+            "score": round(self.score, 4),
+            "rank": self.rank,
+            "neighbours": kge.neighbour_attributes(self.neighbours),
+            "adamic_adar_rank": self.adamic_adar_rank,
+        }
+
+
 def candidate_input(
     chosen: Chosen,
     graph: Graph,
@@ -763,6 +809,7 @@ def candidate_input(
     linker: CatalogLinker,
     language: Language,
     evidence: Evidence = Evidence(),
+    explained: KgeExplanation | None = None,
 ) -> CandidateInput:
     links = candidate_links(
         graph,
@@ -776,6 +823,7 @@ def candidate_input(
         bodies,
         language,
         evidence,
+        explained.neighbours if explained is not None else (),
     )
     labels = (
         (_display(chosen.product, linker, language), chosen.product),
@@ -796,6 +844,7 @@ def candidate_input(
         tuple(dossiers[key][0] for _, key in labels if key in dossiers),
         tuple(rule_ids[rule.key] for rule in chosen.rules if rule.key in rule_ids),
         frozenset(key for link in links for key in (link.src, link.dst) if key in evidence.general),
+        explained.attributes() if explained is not None else None,
     )
 
 
@@ -1108,10 +1157,32 @@ def model_item_attributes(
         "falsifier": chosen.falsifier,
         "plausibility": chosen.plausibility,
         "agreement": agreed.attributes(),
-        "convergence": list(candidate.scopes),
+        "convergence": convergence(candidate),
         "cove": dict(verification),
         "theme": candidate.theme,
+        **({"kge": dict(candidate.kge)} if candidate.kge is not None else {}),
     }
+
+
+# What found the pair (6.3, point 6): its LBD patterns and rules, "kge" when it is in the top
+# kge.CONVERGENCE_TOP of the KGE ranking and "adamic_adar" when in the top ADAMIC_ADAR_TOP of
+# Adamic-Adar. On the hidden test sets, of the KGE top 200 those also in the AA top 1,000 were a
+# hidden pair 6.7x more often than the rest (1.50% against 0.22%; the most significant thresholds
+# were 800-1,000, aiWork/e15-kge/aa_threshold.py, 2026-12-08), so the chat marks them
+# (knowledge_view.methods); a label only, never a filter.
+ADAMIC_ADAR_TOP = 1000
+
+
+def convergence(candidate: CandidateInput) -> list[str]:
+    found = list(candidate.scopes)
+    for name, key, top in (
+        ("kge", "rank", kge.CONVERGENCE_TOP),
+        ("adamic_adar", "adamic_adar_rank", ADAMIC_ADAR_TOP),
+    ):
+        rank = int(candidate.kge.get(key, 0)) if candidate.kge is not None else 0
+        if 0 < rank <= top:
+            found.append(name)
+    return found
 
 
 def item_input_sha(candidate: CandidateInput, message: str, generation_sha: str) -> str:

@@ -9,6 +9,7 @@ again. Nothing here calls a model or searches: a level is listed, filtered and p
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from typing import Any, NotRequired, TypedDict
 
 from psycopg import Connection
@@ -68,6 +69,9 @@ class KnowledgeItem(TypedDict):
     origin: str
     verificationStatus: str | None
     conflict: bool
+    # A level 4 pair on top of KGE: "both" when also on top of Adamic-Adar, "kge_only" otherwise
+    # (knowledge_l4.convergence); None for the other items and the runs before the mark.
+    methods: str | None
 
 
 class KnowledgeFragment(TypedDict):
@@ -287,7 +291,18 @@ def _item(row: tuple[Any, ...]) -> KnowledgeItem:
         "origin": origin,
         "verificationStatus": verification,
         "conflict": kind == "safety_conflict" or bool(attributes.get("conflict")),
+        "methods": methods(attributes),
     }
+
+
+def methods(attributes: Mapping[str, Any]) -> str | None:
+    found = attributes.get("convergence")
+    learned = attributes.get("kge")
+    if not isinstance(found, list) or "kge" not in found:
+        return None
+    if not isinstance(learned, dict) or "adamic_adar_rank" not in learned:
+        return None
+    return "both" if "adamic_adar" in found else "kge_only"
 
 
 _ITEM_COLUMNS = (

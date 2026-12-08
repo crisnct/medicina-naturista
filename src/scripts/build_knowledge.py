@@ -125,6 +125,9 @@ REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l1-samp
 # host agent writes it (same user, same temp folder), so a build started by hand stops on the app's
 # "stop all" too.
 STOP_FILE_NAME = "medicina-knowledge-build.stop"
+# The host agent writes it when the admin answers "retry" in the learning window (level 4 waiting
+# for GPU memory before its KGE training), next to the stop file.
+RETRY_FILE_NAME = "medicina-knowledge-build.retry"
 STOPPED_EXIT = 130
 
 
@@ -157,6 +160,17 @@ class StopSignal:
             return self.path.read_text(encoding="ascii").startswith("pause")
         except OSError:
             return False
+
+
+class RetrySignal(StopSignal):
+    """The admin's "retry" (the retry file written after this build started); each one is taken
+    once, so the next write is a new retry."""
+
+    def take(self) -> bool:
+        if not self.requested():
+            return False
+        self._baseline = self._stamp()
+        return True
 
 
 @dataclass(frozen=True)
@@ -336,6 +350,10 @@ class KnowledgeModel:
             code = body.get("error") if isinstance(body, dict) else None
             raise RuntimeError(f"KNOWLEDGE_ORCHESTRATOR_ERROR: {code or response.status_code}")
         return body if isinstance(body, dict) else {}
+
+    # The LLM host agent, through the orchestrator's relay (its fixed list of endpoints).
+    def host_agent(self, method: str, path: str) -> dict[str, Any]:
+        return self._orchestrator(method, f"/host-agent{path}")
 
     def _service_state(self, service: str) -> str:
         status = self._orchestrator("GET", "/status")

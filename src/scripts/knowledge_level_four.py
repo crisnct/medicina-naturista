@@ -5,8 +5,11 @@ Started by scripts.build_knowledge --level 4 (from the learning popup through th
 It reads the graph of the level 1 that the published level 3 was built on, validates every edge
 against its passages (knowledge_l4_validation, plan 6.5: no model, the last word), runs the
 literature-based discovery on the edges that pass, measures it on hidden sources (the figures go
-into the counters), and lets KNOWLEDGE_L4_MODEL write the hypotheses and connections of the best
-untried candidates (several samples each, then Chain-of-Verification as a signal; knowledge_l4).
+into the counters), trains the learned link prediction that ranks the candidates (KGE on the GPU,
+knowledge_kge: the host agent stops Ollama first, and the admin is asked when the GPU memory is still
+short), and lets KNOWLEDGE_L4_MODEL write the hypotheses and connections of the best untried
+candidates (several samples each, then Chain-of-Verification as a signal; knowledge_l4). The model's
+server starts only after the KGE training.
 The items of the published level 4 are carried: re-derived on the new graph, searched again in the
 level-0 windows (check 6: supported, contradicted or no evidence) and kept up to a cap, the oldest
 without evidence leaving first. The precautions, safety conflicts and gaps are worded by the code
@@ -30,6 +33,7 @@ from itertools import zip_longest
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from backend.ai import knowledge_kge as kge
 from backend.ai.herb_product_safety_repository import active_product_safety_run
 from backend.ai.herb_repository import read_herbs
 from backend.ai.herb_safety import product_safety_messages
@@ -37,6 +41,7 @@ from backend.ai.index_state import index_reader
 from backend.ai.knowledge_dossier_body import render_text
 from backend.ai.knowledge_l1 import CatalogLinker
 from backend.ai.knowledge_l4 import (
+    ADAMIC_ADAR_TOP,
     DEDUP_COSINE,
     GENERATION,
     MAX_OUTPUT_TOKENS,
@@ -54,6 +59,7 @@ from backend.ai.knowledge_l4 import (
     Chosen,
     Derived,
     Evidence,
+    KgeExplanation,
     Sample,
     agreement,
     answer_schema,
@@ -104,7 +110,9 @@ from backend.ai.knowledge_lbd import (
     co_mentions,
     known_pairs,
     lbd_edges,
+    places,
     score,
+    with_kge,
 )
 from backend.ai.knowledge_lbd_holdout import LbdInputs, holdout_evaluation
 from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewItem
@@ -113,8 +121,10 @@ from backend.core.language import Language
 from backend.core.learning import RECENT_UNITS, SPEED_SAMPLE_UNITS, blended_speed, update_speed
 from scripts.build_knowledge import (
     PROGRESS_SECONDS,
+    RETRY_FILE_NAME,
     BuildStopped,
     KnowledgeModel,
+    RetrySignal,
     StopSignal,
     embed_items,
 )
@@ -132,7 +142,11 @@ PREPARING_SECONDS = 3.0
 EDGES_REVIEWED = 30
 PRECAUTIONS_REVIEWED = 30
 # The steps of the discovery, in order (the popup shows them while no candidate is counted).
-STEPS = ("graph", "validation", "evaluation", "candidates")
+STEPS = ("graph", "validation", "evaluation", "kge", "candidates")
+# How long a run waits for the admin's answer when the GPU memory is short for the KGE training
+# (the learning window asks: retry or give up); then it stops with KNOWLEDGE_KGE_MEMORY_INSUFFICIENT.
+KGE_MEMORY_WAIT_SECONDS = 30 * 60
+KGE_MEMORY_POLL_SECONDS = 1.0
 # The rejected candidates a run remembers as tried, at most (the oldest leave first).
 MAX_TRIED = 5_000
 
@@ -498,10 +512,14 @@ class LevelFourBuild:
 # The figures of the hidden-sources evaluation on the validated graph (plan 6.2: they belong to the
 # run's report): per scope, its ranking measure against a random ranking.
 def evaluation_counters(evaluation: Mapping[str, Any]) -> dict[str, Any]:
+    # The KGE ranking of `all` is measured by scripts.evaluate_lbd --kge (a training per hidden set,
+    # ~2 hours); a run shows Adamic-Adar there, the path measure it replaced, for reference.
     def compact(summary: Mapping[str, Any]) -> dict[str, Any]:
         found: dict[str, Any] = {}
         for scope, figures in summary.items():
             measure = RANKING_MEASURES.get(scope)
+            if measure is not None and measure not in figures["measures"]:
+                measure = "adamic_adar" if "adamic_adar" in figures["measures"] else None
             rates = figures["measures"].get(measure, {}) if measure else {}
             found[scope] = {
                 "hidden": figures["hidden"],
@@ -811,6 +829,108 @@ def write_review(
     return path
 
 
+def _number(value: object) -> float | None:
+    return float(value) if isinstance(value, (int, float)) else None
+
+
+# The GPU memory for the KGE training (plan 6.6.4, decided 2026-12-07): the host agent stops Ollama,
+# then measures the free VRAM; while it is short of kge.VRAM_NEEDED_GB the learning window asks the
+# admin (counters `kge_memory`), who closes what holds the GPU and answers retry (the retry file)
+# or gives up (the stop). Nothing but Ollama is stopped here. Without a stop file there is nobody
+# to ask, and an unanswered question ends the run after KGE_MEMORY_WAIT_SECONDS. Returns whether
+# Ollama ran (it is started again after the training) and the free VRAM measured.
+def free_gpu_for_kge(
+    model: KnowledgeModel,
+    counters: dict[str, Any],
+    publish: Callable[[], None],
+    stop: StopSignal | None,
+    clock: Callable[[], float] = time.monotonic,
+    sleep: Callable[[float], None] = time.sleep,
+) -> tuple[bool, float]:
+    was_running = bool(model.host_agent("POST", "/ollama/stop").get("wasRunning"))
+    retry = RetrySignal(stop.path.with_name(RETRY_FILE_NAME)) if stop is not None else None
+    asked = clock()
+    while True:
+        status = model.host_agent("GET", "/status")
+        vram, ram = _number(status.get("vramFreeGb")), _number(status.get("ramAvailableGb"))
+        if vram is None:
+            raise RuntimeError(
+                "KNOWLEDGE_KGE_MEMORY_INSUFFICIENT: the free GPU memory cannot be measured "
+                "(nvidia-smi on the host)"
+            )
+        if vram >= kge.VRAM_NEEDED_GB:
+            if counters.pop("kge_memory", None) is not None:
+                publish()
+            logger.info("kge_memory_free vram_free_gb=%s ollama_was_running=%s", vram, was_running)
+            return was_running, vram
+        logger.warning("kge_memory_short vram_free_gb=%s needed_gb=%s", vram, kge.VRAM_NEEDED_GB)
+        if stop is None or retry is None:
+            raise RuntimeError(
+                f"KNOWLEDGE_KGE_MEMORY_INSUFFICIENT: {vram} GB of VRAM free, "
+                f"{kge.VRAM_NEEDED_GB} GB needed"
+            )
+        counters["kge_memory"] = {
+            "vramFreeGb": vram,
+            "vramNeededGb": kge.VRAM_NEEDED_GB,
+            "ramAvailableGb": ram,
+        }
+        publish()
+        while not retry.take():
+            if stop.requested():
+                raise BuildStopped()
+            if clock() - asked >= KGE_MEMORY_WAIT_SECONDS:
+                raise RuntimeError(
+                    f"KNOWLEDGE_KGE_MEMORY_INSUFFICIENT: {vram} GB of VRAM free, "
+                    f"{kge.VRAM_NEEDED_GB} GB needed; no answer in "
+                    f"{KGE_MEMORY_WAIT_SECONDS // 60} minutes"
+                )
+            sleep(KGE_MEMORY_POLL_SECONDS)
+
+
+# The KGE scores of the run's graph (knowledge_kge): from the cache when the same graph was trained
+# on, else a training on the GPU after free_gpu_for_kge, with its progress as the step's epochs.
+def kge_scores(
+    graph: Any,
+    known: Known,
+    model: KnowledgeModel,
+    counters: dict[str, Any],
+    publish: Callable[[], None],
+    progress: Callable[[int, int], None],
+    stopped: Callable[[], None],
+    stop: StopSignal | None,
+) -> kge.KgeScores:
+    started = time.monotonic()
+    data = kge.kge_input(graph, known.mentioned)
+    problem = kge.environment_problem()
+    if problem is not None:
+        raise kge.KgeUnavailable(problem)
+    found = kge.cached(data.key())
+    vram: float | None = None
+    if found is None:
+        was_running, vram = free_gpu_for_kge(model, counters, publish, stop)
+        try:
+            found = kge.train(data, progress, stopped)
+        finally:
+            if was_running:
+                try:
+                    model.host_agent("POST", "/ollama/start")
+                except RuntimeError as exc:
+                    logger.warning("kge_ollama_restart_failed error=%s", str(exc).split(":")[0])
+    start = found.report.get("start") or {}
+    done = found.report.get("done") or {}
+    counters["kge"] = {
+        "cached": found.cached,
+        "seconds": round(time.monotonic() - started, 1),
+        "training_seconds": done.get("seconds"),
+        "triples": start.get("triples"),
+        "entities": start.get("entities"),
+        "device": start.get("device"),
+        "vram_free_gb": vram if vram is not None else start.get("vram_free_gb"),
+        "vram_peak_gb": done.get("vram_peak_gb"),
+    }
+    return found
+
+
 def build_level_four(
     repository: KnowledgeRepository,
     settings: Settings,
@@ -948,8 +1068,22 @@ def build_level_four(
         )
         counters["evaluation"] = evaluation_counters(evaluation)
         stopped()
+        prepared("kge")
+        learned = kge_scores(
+            graph,
+            inputs.known,
+            model,
+            counters,
+            lambda: repository.set_status(run_id, "running", counters),
+            step("kge"),
+            stopped,
+            stop,
+        )
+        stopped()
         prepared("candidates")
-        scores = score(graph, inputs.known, inputs.themes, inputs.dossier_vectors)
+        scores = with_kge(
+            score(graph, inputs.known, inputs.themes, inputs.dossier_vectors), learned.scores
+        )
         inputs.scores = scores
         counters["lbd"] = {
             "products": len(graph.products),
@@ -1006,12 +1140,38 @@ def build_level_four(
         chosen += weak_pairs(scores, exclude, connections, evidence)
         counters["chosen"] = dict(Counter(item.kind for item in chosen))
         counters["chosen_robust"] = sum(1 for item in chosen if item.robust)
+        # Each pair's place in the KGE ranking and its neighbours in the KGE space (knowledge_kge).
+        cosine = learned.product_cosine()
+        kge_ranks = kge.ranks(scores.measures["all"]["kge"], scores.candidates["all"])
+        adamic_adar_ranks = places(scores, "all", "adamic_adar")
+        explained: dict[str, KgeExplanation] = {}
+        for picked in chosen:
+            row, column = graph.products.at[picked.product], graph.conditions.at[picked.condition]
+            explained[picked.unit] = KgeExplanation(
+                float(scores.measures["all"]["kge"][row, column]),
+                int(kge_ranks[row, column]),
+                tuple(
+                    kge.neighbours(
+                        graph, cosine, picked.product, picked.condition, evidence.anchored
+                    )
+                ),
+                int(adamic_adar_ranks[row, column]),
+            )
+        counters["chosen_kge_top"] = sum(
+            1 for found in explained.values() if 0 < found.rank <= kge.CONVERGENCE_TOP
+        )
+        counters["chosen_both_top"] = sum(
+            1
+            for found in explained.values()
+            if 0 < found.rank <= kge.CONVERGENCE_TOP
+            and 0 < found.adamic_adar_rank <= ADAMIC_ADAR_TOP
+        )
         # The texts of the facts and the dossiers the model is given.
         fact_ids = {
             edge.fact_id
             for item in [*chosen, *(entry.chosen for entry in carried)]
             for edge in item.edges()
-        }
+        } | {near.edge.fact_id for found in explained.values() for near in found.neighbours}
         through = {
             edge.fact_id
             for item in chosen
@@ -1047,6 +1207,7 @@ def build_level_four(
                 inputs.linker,
                 language,
                 evidence,
+                explained.get(item.unit),
             )
             for item in chosen
         ]

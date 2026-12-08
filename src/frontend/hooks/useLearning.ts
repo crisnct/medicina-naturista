@@ -28,6 +28,14 @@ export function useStartLearning() {
   });
 }
 
+export function useRetryLearning() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.retryLearning(),
+    onSuccess: (state) => queryClient.setQueryData(LEARNING_KEY, state),
+  });
+}
+
 export function useStopLearning() {
   const queryClient = useQueryClient();
   return useMutation({

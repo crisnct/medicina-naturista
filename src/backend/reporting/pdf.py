@@ -337,6 +337,7 @@ class RoundedSection(Flowable):
         metrics = self._measure(available_width)
         first_content: list[Flowable] = []
         remainder: list[Flowable] = []
+        item_was_split = False
         for index, (flowable, space_before, height, space_after) in enumerate(metrics):
             required = space_before + height + space_after
             if required <= capacity:
@@ -349,6 +350,7 @@ class RoundedSection(Flowable):
             if parts:
                 first_content.append(parts[0])
                 remainder.extend(parts[1:])
+                item_was_split = True
             else:
                 remainder.append(flowable)
             remainder.extend(item for item, _, _, _ in metrics[index + 1 :])
@@ -356,8 +358,12 @@ class RoundedSection(Flowable):
 
         # Keep the colored heading, its white breathing room, and at least one
         # content item together when a card starts near the bottom of a page.
+        # A continuation may hold just a piece of one item: an item taller than a
+        # whole page (a product with many conflicts) could never be placed otherwise.
         heading_would_be_orphaned = self.bookmark and len(first_content) <= 2 and remainder
-        continuation_cannot_start = not self.bookmark and len(first_content) == 1 and remainder
+        continuation_cannot_start = (
+            not self.bookmark and len(first_content) == 1 and remainder and not item_was_split
+        )
         if not first_content or heading_would_be_orphaned or continuation_cannot_start:
             return []
         first = RoundedSection(

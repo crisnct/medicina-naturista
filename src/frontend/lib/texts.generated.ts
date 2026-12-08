@@ -409,6 +409,8 @@ export const TEXT_PARAMETERS = {
   "interface.knowledge_low_relevance": [],
   "interface.knowledge_deduction": [],
   "interface.knowledge_conflict": [],
+  "interface.knowledge_methods_both": [],
+  "interface.knowledge_methods_kge_only": [],
   "interface.knowledge_verification_unverified": [],
   "interface.knowledge_verification_supported": [],
   "interface.knowledge_verification_contradicted": [],
@@ -802,7 +804,25 @@ export const TEXT_PARAMETERS = {
   "interface.learning_preparing_graph": [],
   "interface.learning_preparing_validation": [],
   "interface.learning_preparing_evaluation": [],
+  "interface.learning_preparing_kge": [],
   "interface.learning_preparing_candidates": [],
+  "interface.learning_units_epochs": [
+    "done",
+    "total"
+  ],
+  "interface.learning_kge_memory_title": [],
+  "interface.learning_kge_memory_body": [],
+  "interface.learning_kge_memory_vram": [
+    "available",
+    "needed"
+  ],
+  "interface.learning_kge_memory_ram": [
+    "available"
+  ],
+  "interface.learning_kge_memory_retry": [],
+  "interface.learning_kge_memory_give_up": [],
+  "interface.learning_failed_kge_unavailable": [],
+  "interface.learning_failed_kge_memory": [],
   "interface.learning_units_candidates": [
     "done",
     "total"
@@ -825,16 +845,13 @@ export const TEXT_PARAMETERS = {
     "requests"
   ],
   "interface.learning_generation_measuring": [],
-  "interface.learning_eta_estimating": [],
   "interface.learning_task_line": [
-    "eta",
     "task",
     "tasks"
   ],
   "interface.learning_subtask_eta": [
     "eta"
   ],
-  "interface.learning_eta_unknown": [],
   "interface.learning_eta_less_than_minute": [],
   "interface.learning_eta_minutes": [
     "minutes"

@@ -1,4 +1,10 @@
 {
+  "env": {
+    "PIP_CACHE_DIR": "D:/Workspace/medicina-naturista/aiWork/cache/pip",
+    "PYSTOW_HOME": "D:/Workspace/medicina-naturista/aiWork/cache/pystow",
+    "TEMP": "D:/Workspace/medicina-naturista/aiWork/tmp",
+    "TMP": "D:/Workspace/medicina-naturista/aiWork/tmp"
+  },
   "hooks": {
     "SessionStart": [
       {

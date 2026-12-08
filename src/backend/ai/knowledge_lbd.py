@@ -46,20 +46,25 @@ LEAKY_MEASURES = frozenset({"dossier_cosine"})
 # The measure each scope is ranked by: the winner of the hidden-sources evaluation on Romanian
 # (plan 6.2; scripts.evaluate_lbd on L1 run 29, 2026-12-01, both hidden sets together). W and RW
 # found next to nothing hidden (268 warnings, 11 reachable), so theirs is not a measured choice.
-# `all`, the ranking of level 4, is Adamic-Adar by the admin's choice (2026-12-01): LTC won by one
-# pair, the learned ranker (E11b) by three on the books but lost one on the shared pairs, and
-# Adamic-Adar ranks the true pairs higher there (MRR 0.034 against 0.033 and 0.013).
+# `all`, the ranking of level 4, is the learned link prediction (KGE, knowledge_kge) by the
+# admin's choice (2026-12-07, D21), in place of Adamic-Adar: on L1 run 52 it found 64 hidden pairs
+# at 200 on validation against 45, 17 against 16 on the books and 21 against 16 on the shared pairs,
+# and 19 of its 30 best discoveries were useful against 12. Its matrix is not computed here (a
+# training on the GPU): the level-4 run adds it as the measure `kge` of `all` (with_kge), and the
+# hidden-sources evaluation of a run measures the path measures only (scripts.evaluate_lbd --kge
+# trains on every hidden set).
+KGE_MEASURE = "kge"
 RANKING_MEASURES: Mapping[str, str] = {
     "P": "ltc",
     "K": "ltc",
     "S": "profile_cosine",
     "N": "profile_cosine",
     "R": "context",
-    "all": "adamic_adar",
+    "all": KGE_MEASURE,
     "W": "amw",
     "RW": "profile_cosine",
 }
-# Terms that link anything to anything (plan 6.2; the rest is weighed down by Adamic-Adar), and the
+# Terms that link anything to anything (plan 6.2; the path measures weigh the rest down), and the
 # forms of preparation the L3 gate found as false bodies ("tinctura"), normalized.
 EMPTY_LINK_TERMS = frozenset(
     {
@@ -647,11 +652,36 @@ def scope_measures(scope: str) -> tuple[str, ...]:
     return RULE_MEASURES if scope in ("R", "RW") else MEASURES
 
 
+# The measures a pair of the scope shows: the scope's, and the KGE score when the run added it.
+def pair_measure_names(scores: Scores, scope: str) -> tuple[str, ...]:
+    extra = (KGE_MEASURE,) if KGE_MEASURE in scores.measures[scope] else ()
+    return scope_measures(scope) + extra
+
+
+# The KGE scores (products x conditions, in the graph's order) as the measure `kge` of `all`.
+def with_kge(scores: Scores, matrix: np.ndarray) -> Scores:
+    expected = (len(scores.graph.products), len(scores.graph.conditions))
+    if matrix.shape != expected:
+        raise ValueError(f"KGE scores of shape {matrix.shape}, the graph is {expected}")
+    # A node without triples scores -inf; the items' attributes are JSON, so it ranks last instead.
+    values = matrix.astype(np.float64)
+    finite = np.isfinite(values)
+    values[~finite] = values[finite].min() - 1.0 if finite.any() else 0.0
+    scores.measures["all"][KGE_MEASURE] = values
+    return scores
+
+
 # The candidates of a scope as flat indices of the products x conditions matrix, best first: by
-# the measure, then the link terms, then Adamic-Adar, then the index (deterministic).
+# the measure, then the link terms, then Adamic-Adar, then the index (deterministic). The KGE
+# ranking is by its score alone, then the index: Adamic-Adar does not even break its ties
+# (2026-12-07). A scores without the KGE matrix cannot rank by it (KNOWLEDGE_KGE_SCORES_MISSING).
 def ranking(scores: Scores, scope: str, measure: str) -> np.ndarray:
     measures = scores.measures[scope]
     flat = np.flatnonzero(scores.candidates[scope])
+    if measure == KGE_MEASURE:
+        if KGE_MEASURE not in measures:
+            raise RuntimeError("KNOWLEDGE_KGE_SCORES_MISSING: the run did not add the KGE scores")
+        return flat[np.lexsort((flat, -measures[KGE_MEASURE].ravel()[flat]))]
     return flat[
         np.lexsort(
             (
@@ -662,6 +692,16 @@ def ranking(scores: Scores, scope: str, measure: str) -> np.ndarray:
             )
         )
     ]
+
+
+# Each candidate's place in ranking(scores, scope, measure) (1 the best; 0 elsewhere), products x
+# conditions.
+def places(scores: Scores, scope: str, measure: str) -> np.ndarray:
+    shape = scores.candidates[scope].shape
+    found = np.zeros(shape[0] * shape[1], dtype=np.int64)
+    order = ranking(scores, scope, measure)
+    found[order] = np.arange(1, order.size + 1)
+    return found.reshape(shape)
 
 
 @dataclass(frozen=True)
@@ -703,7 +743,7 @@ def candidates(
                 graph.conditions.keys[column],
                 {
                     name: round(float(scores.measures[scope][name][row, column]), 4)
-                    for name in scope_measures(scope)
+                    for name in pair_measure_names(scores, scope)
                 },
                 patterns,
                 scope in SAFETY_SCOPES and treats[row, column] > 0,

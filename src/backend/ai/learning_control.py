@@ -198,6 +198,12 @@ class LearningControl:
         runtime.start_knowledge(levels, confirm_removal=removal and confirm_removal)
         return self.state()
 
+    # A level-4 run waiting for GPU memory before its KGE training (LevelState.kgeMemory) measures
+    # again; the admin closed what held the GPU. Giving up is the level's stop.
+    def retry(self) -> LearningState:
+        self._require_runtime().retry_knowledge()
+        return self.state()
+
     # None stops every level and the formula's evaluation, a build started by hand included.
     def stop(self, level: int | None) -> LearningState:
         self._require_runtime().stop_knowledge(

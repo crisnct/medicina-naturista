@@ -224,6 +224,14 @@ class PreparationState(TypedDict):
     total: int | None
 
 
+# A level-4 run waiting for GPU memory before its KGE training (the host agent stopped Ollama and the
+# free VRAM is still short): the window asks the admin to free it and retry, or to give up.
+class KgeMemoryState(TypedDict):
+    vramFreeGb: float
+    vramNeededGb: float
+    ramAvailableGb: float | None
+
+
 class LevelState(TypedDict):
     level: int
     implemented: bool
@@ -239,6 +247,8 @@ class LevelState(TypedDict):
     generation: GenerationState | None
     # Only while a level-2 or level-3 run prepares and has written its step; None otherwise.
     preparation: PreparationState | None
+    # Only while a level-4 run waits for GPU memory for its KGE training; None otherwise.
+    kgeMemory: KgeMemoryState | None
 
 
 # A language's index changes since its published level 1 (plan 5.4c), shown above the levels.
@@ -536,6 +546,24 @@ def _upper_level_work(
     return done, total, eta, phase, None
 
 
+def _kge_memory(runs: Sequence[KnowledgeRun | None]) -> KgeMemoryState | None:
+    for run in runs:
+        if run is None or run.status not in ("running", "stopping"):
+            continue
+        found = run.counters.get("kge_memory")
+        if not isinstance(found, dict):
+            continue
+        free, needed = found.get("vramFreeGb"), found.get("vramNeededGb")
+        ram = found.get("ramAvailableGb")
+        if isinstance(free, (int, float)) and isinstance(needed, (int, float)):
+            return {
+                "vramFreeGb": float(free),
+                "vramNeededGb": float(needed),
+                "ramAvailableGb": float(ram) if isinstance(ram, (int, float)) else None,
+            }
+    return None
+
+
 def _preparation(run: KnowledgeRun) -> PreparationState | None:
     step = run.counters.get("preparing_step")
     if not isinstance(step, str):
@@ -694,6 +722,7 @@ def learning_state(
                 "languages": language_states,
                 "generation": None,
                 "preparation": preparation,
+                "kgeMemory": _kge_memory(level_latest) if status == "running" else None,
             }
         )
     return {

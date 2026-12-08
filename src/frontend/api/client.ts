@@ -225,6 +225,11 @@ export const api = {
     body: JSON.stringify(level === null ? { all: true } : { level }),
     signal: AbortSignal.timeout(30000),
   }),
+  // A level-4 run waiting for GPU memory before its KGE training measures it again.
+  retryLearning: () => request<LearningState>("/api/learning/retry", {
+    method: "POST",
+    signal: AbortSignal.timeout(30000),
+  }),
   // The application's messages for the admin: each is handed out once, in the interface language.
   getAdminNotices: (language: string, signal?: AbortSignal) => request<{ notices: AdminNotice[] }>(`/api/admin/notices?language=${encodeURIComponent(language)}`, {
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),

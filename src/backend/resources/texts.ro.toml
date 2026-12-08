@@ -334,6 +334,8 @@ knowledge_kind_precaution = "precauție"
 knowledge_low_relevance = "relevanță scăzută"
 knowledge_deduction = "deducție, nesusținută direct"
 knowledge_conflict = "conflict"
+knowledge_methods_both = "gasita de KGE si Adamic-Adar"
+knowledge_methods_kge_only = "doar KGE, mai noua, mai putin sigura"
 knowledge_verification_unverified = "neverificată"
 knowledge_verification_supported = "susținută de surse"
 knowledge_verification_contradicted = "contrazisă de surse"
@@ -634,7 +636,20 @@ learning_last_failed_formula = "Ultima evaluare a formulei căutării a eșuat (
 learning_preparing_graph = "graful L1, co-mențiunile și temele"
 learning_preparing_validation = "validarea muchiilor în citatele lor"
 learning_preparing_evaluation = "evaluarea pe surse ascunse"
+learning_preparing_kge = "antrenarea KGE (predicția legăturilor) pe placa grafică"
 learning_preparing_candidates = "candidații și ipotezele publicate"
+# Parameters: done, total
+learning_units_epochs = "{done} / {total} epoci"
+learning_kge_memory_title = "Memorie insuficientă pe placa grafică pentru KGE"
+learning_kge_memory_body = "Am oprit Ollama, dar placa grafică tot nu are destulă memorie liberă pentru antrenarea KGE a nivelului L4. Închideți ce folosește placa grafică (de exemplu un container vLLM pornit separat sau alte aplicații) și apăsați Reîncearcă, sau renunțați la rulare."
+# Parameters: available, needed
+learning_kge_memory_vram = "VRAM liber: {available} GB (necesar {needed} GB)"
+# Parameters: available
+learning_kge_memory_ram = "RAM disponibil: {available} GB"
+learning_kge_memory_retry = "Reîncearcă"
+learning_kge_memory_give_up = "Renunță"
+learning_failed_kge_unavailable = "Ultima rulare L4 s-a oprit: KGE nu a putut rula (lipsește mediul .venv-kge, nu există o placă grafică CUDA sau antrenarea a eșuat). Detalii în logs/knowledge-build.log."
+learning_failed_kge_memory = "Ultima rulare L4 s-a oprit: placa grafică nu a avut destulă memorie liberă pentru antrenarea KGE. Detalii în logs/knowledge-build.log."
 # Parameters: done, total
 learning_units_candidates = "{done} / {total} candidați"
 learning_index_changes_title = "Schimbări în index față de L1 publicat"
@@ -647,12 +662,10 @@ learning_generation = "{speed} tok/s"
 learning_active_requests = "{requests} cereri active"
 # Parameters: requests
 learning_generation_measuring = "se măsoară tok/s…"
-learning_eta_estimating = "se estimează…"
 # Parameters: task, tasks, eta
-learning_task_line = "Task {task}/{tasks} - ETA {eta}"
+learning_task_line = "Pas {task}/{tasks}"
 # Parameters: eta
 learning_subtask_eta = "ETA: {eta}"
-learning_eta_unknown = "necunoscut"
 learning_eta_less_than_minute = "< 1 min"
 # Parameters: minutes
 learning_eta_minutes = "~{minutes} min"

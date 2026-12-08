@@ -24,7 +24,9 @@ logger = logging.getLogger("naturist.ai")
 
 # The chat asks every 3 s while its tab is visible; one read serves every visitor in that time.
 CACHE_SECONDS = 3.0
-_RELAY_TIMEOUT = httpx.Timeout(4.0, connect=2.0)
+# The host agent can take several seconds while another job keeps it or the GPU busy; at 4 s the
+# window lost its GPU and memory figures every few reads (2026-12-07).
+_RELAY_TIMEOUT = httpx.Timeout(10.0, connect=2.0)
 # A vLLM server answers /health only once its weights are loaded.
 _HEALTH_TIMEOUT = httpx.Timeout(1.0, connect=1.0)
 _RUNNING_STATES = frozenset({"running", "restarting"})
