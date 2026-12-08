@@ -169,6 +169,15 @@ class FormulaSnapshot:
     queries: int | None = None
     dataset_size: int | None = None
     dataset_total: int | None = None
+    # The formula and K the newest evaluation that found a better one proposed.
+    proposed_formula: str | None = None
+    proposed_k: int | None = None
+    # The newest run, when the admin stopped it: its dataset size (None: all the queries) and the
+    # queries it kept for the next start, of how many.
+    stopped: bool = False
+    stopped_size: int | None = None
+    stopped_done: int | None = None
+    stopped_total: int | None = None
 
 
 @dataclass(frozen=True)
@@ -296,6 +305,10 @@ class DatasetState(TypedDict):
     total: int | None
     running: int | None
     published: int | None
+    # A stopped (or failed) run a start continues, and its size (None: all the data): a start on
+    # another size begins a new run from 0.
+    stopped: bool
+    stoppedSize: int | None
 
 
 class LevelState(TypedDict):
@@ -328,7 +341,7 @@ class IndexChangesState(TypedDict):
 
 
 FormulaStatus = Literal[
-    "running", "stopping", "paused_for_report", "queued", "evaluated", "not_evaluated"
+    "running", "stopping", "paused_for_report", "queued", "stopped", "evaluated", "not_evaluated"
 ]
 
 
@@ -343,6 +356,11 @@ class FormulaState(TypedDict):
     evaluatedUtc: str | None
     outcome: str | None
     durationSeconds: int | None
+    proposedFormula: str | None
+    proposedK: int | None
+    # The queries the stopped evaluation kept, of how many.
+    stoppedDone: int | None
+    stoppedTotal: int | None
     dataset: DatasetState
 
 
@@ -462,6 +480,12 @@ def plan_start(
             )
         plan.insert(0, lower)
         lower -= 1
+    # With the consent, a level already running or queued below the plan ("continue with the next
+    # levels") brings in every level between it and the plan, published or not, so the levels
+    # always run in order and each one builds on the fresh one below it.
+    below = [scheduled_level for scheduled_level in scheduled if scheduled_level < plan[0]]
+    if include_lower and below:
+        plan[:0] = range(max(below) + 1, plan[0])
     return tuple(plan)
 
 
@@ -653,13 +677,15 @@ def _preparation(run: KnowledgeRun) -> PreparationState | None:
     return {"step": step, "done": min(done, total), "total": total}
 
 
-def _formula_status(jobs: BuildJobs | None, evaluated: bool) -> FormulaStatus:
+def _formula_status(jobs: BuildJobs | None, evaluated: bool, stopped: bool) -> FormulaStatus:
     if jobs is not None and jobs.level == FORMULA_LEVEL and jobs.active:
         return "stopping" if jobs.stopping else "running"
     if jobs is not None and jobs.level == FORMULA_LEVEL and jobs.paused:
         return "paused_for_report"
     if jobs is not None and FORMULA_LEVEL in jobs.queue:
         return "queued"
+    if stopped:
+        return "stopped"
     return "evaluated" if evaluated else "not_evaluated"
 
 
@@ -667,7 +693,7 @@ def _formula_status(jobs: BuildJobs | None, evaluated: bool) -> FormulaStatus:
 # is told only for the step that counts queries at a measured speed (the others have no unit).
 def formula_state(formula: FormulaSnapshot | None, jobs: BuildJobs | None) -> FormulaState:
     evaluated = formula is not None and formula.evaluated_utc is not None
-    status = _formula_status(jobs, evaluated)
+    status = _formula_status(jobs, evaluated, formula is not None and formula.stopped)
     working = status in ("running", "stopping", "paused_for_report")
     counted = working and formula is not None and formula.units_total
     eta = None
@@ -690,6 +716,10 @@ def formula_state(formula: FormulaSnapshot | None, jobs: BuildJobs | None) -> Fo
         "evaluatedUtc": _iso(formula.evaluated_utc) if formula is not None else None,
         "outcome": formula.outcome if formula is not None else None,
         "durationSeconds": formula.duration_seconds if formula is not None else None,
+        "proposedFormula": formula.proposed_formula if formula is not None else None,
+        "proposedK": formula.proposed_k if formula is not None else None,
+        "stoppedDone": formula.stopped_done if formula is not None else None,
+        "stoppedTotal": formula.stopped_total if formula is not None else None,
         "dataset": _formula_dataset(formula, jobs),
     }
 
@@ -715,6 +745,8 @@ def _formula_dataset(formula: FormulaSnapshot | None, jobs: BuildJobs | None) ->
         "total": total,
         "running": jobs.size_of(FORMULA_LEVEL) if jobs is not None else None,
         "published": formula.dataset_size if formula is not None else None,
+        "stopped": formula is not None and formula.stopped and bool(formula.stopped_done),
+        "stoppedSize": formula.stopped_size if formula is not None else None,
     }
 
 
@@ -801,6 +833,7 @@ def _level_dataset(
     )
     speed = snapshot.previous_speed.get(level)
     sized = next((run for run in published if run is not None), None)
+    stopped = next((run for run in runs if run is not None and run.unfinished), None)
     return {
         "options": dataset_options(
             level,
@@ -811,6 +844,8 @@ def _level_dataset(
         "total": total,
         "running": jobs.size_of(level) if jobs is not None else None,
         "published": dataset_size(sized.counters) if sized is not None else None,
+        "stopped": stopped is not None,
+        "stoppedSize": dataset_size(stopped.counters) if stopped is not None else None,
     }
 
 

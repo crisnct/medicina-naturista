@@ -646,7 +646,6 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.local_models_unload_failed": [],
   "interface.learning_title": [],
-  "interface.app_notice_label": [],
   "interface.learning_open": [],
   "interface.learning_close": [],
   "interface.learning_summary_stopped": [],
@@ -826,9 +825,20 @@ export const TEXT_PARAMETERS = {
     "total"
   ],
   "interface.learning_formula_note": [],
+  "interface.learning_formula_stopped_units": [
+    "done",
+    "total"
+  ],
+  "interface.learning_resume_same": [],
+  "interface.learning_resume_other": [
+    "dataset"
+  ],
+  "interface.learning_formula_proposed": [
+    "formula",
+    "k"
+  ],
   "interface.learning_formula_not_evaluated": [],
   "interface.learning_formula_evaluated": [],
-  "interface.learning_formula_outcome_proposed": [],
   "interface.learning_formula_outcome_not_better": [],
   "interface.learning_summary_formula_running": [],
   "interface.learning_summary_formula_stopping": [],
@@ -899,7 +909,6 @@ export const TEXT_PARAMETERS = {
   "interface.learning_start": [],
   "interface.learning_stop": [],
   "interface.learning_cancel": [],
-  "interface.learning_start_all": [],
   "interface.learning_stop_all": [],
   "interface.learning_continue_next": [],
   "interface.learning_continue_next_unavailable": [],

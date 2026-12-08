@@ -325,8 +325,8 @@ The formula is also searched for, never changed by the application: `scripts.bui
 (`scripts/knowledge_formula.py`, logic in `ai/search_formula_learning.py`, plan 8.5/8.6) scores the formula in
 force and a grid of candidates, plus the weights learned from the reports' citation logs, on the
 signals of the 120 labelled queries computed once (a search with a formula that names every signal), and
-proposes a better one to the admin through the `search_formula_better` notice, once per formula and K. The
-thresholds (+0.01 nDCG@10, at most 0.01 lost on a subgroup) are
+proposes a better one to the admin through the `search_formula_better` notice, after every
+evaluation that finds one. The thresholds (+0.01 nDCG@10, at most 0.01 lost on a subgroup) are
 constants of the module; the admin edits `SEARCH_SCORE_FORMULA` and `SEARCH_RRF_K` in `.env` and restarts.
 
 ## Commits

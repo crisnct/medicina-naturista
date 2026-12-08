@@ -519,7 +519,6 @@ local_models_unload_failed = "Modelul nu a putut fi descărcat."
 
 # Multilevel learning control (admin only); plan 2026-11-27, 5.4b.
 learning_title = "Învățare multinivel"
-app_notice_label = "Mesaj din inițiativa aplicației"
 learning_open = "Deschide controlul învățării multinivel"
 learning_close = "Închide"
 learning_summary_stopped = "oprită"
@@ -643,11 +642,17 @@ learning_phase_evaluating = "evaluarea formulelor candidate"
 learning_units_queries = "{done} / {total} interogări"
 # Parameters: done, total
 learning_units_steps = "{done} / {total} pași"
-learning_formula_note = "Caută o formulă de scor mai bună pe cele 120 de interogări etichetate și pe citările rapoartelor. Doar o propune în chat: .env îl schimbi tu."
+learning_formula_note = "Caută o formulă de scor mai bună pe cele 120 de interogări etichetate și pe citările rapoartelor."
+# Parameters: done, total
+learning_formula_stopped_units = "{done} din {total} interogări colectate"
+learning_resume_same = "Pornește continuă de unde a rămas."
+# Parameters: dataset
+learning_resume_other = "Oprit pe setul de date {dataset}. Cu setul ales acum, Pornește reia de la 0."
+# Parameters: formula, k
+learning_formula_proposed = "Ultima formulă propusă: {formula} (K = {k})"
 learning_formula_not_evaluated = "Neevaluată"
 learning_formula_evaluated = "Evaluată"
 # Parameters: date, reports
-learning_formula_outcome_proposed = "o formulă mai bună a fost propusă în chat"
 learning_formula_outcome_not_better = "formula actuală rămâne cea mai bună"
 # Parameters: count
 learning_summary_formula_running = "formula căutării rulează"
@@ -697,7 +702,6 @@ learning_eta_hours = "~{hours} h {minutes} min"
 learning_start = "Pornește"
 learning_stop = "Oprește"
 learning_cancel = "Anulează"
-learning_start_all = "Pornește toate nivelurile, în ordine"
 learning_stop_all = "Oprește tot"
 learning_continue_next = "Continuă cu învățarea pe nivelurile următoare când se termină"
 learning_continue_next_unavailable = "Se poate bifa cât timp învață un nivel urmat de un nivel funcțional."
@@ -1108,14 +1112,14 @@ page_label = "Pagina {number}"
 # Mesaje scrise de aplicație pentru admin din proprie inițiativă; planul 2026-11-27, 8.3.
 [admin_notices]
 learning_finished = "Învățare terminată: nivelul L{level} ({level_name}), {lang}, publicat cu {items} de elemente."
-learning_stopped = "Învățare oprită: nivelul L{level} ({level_name}), {lang}, la {done} din {total}. Următoarea pornire continuă de aici."
-learning_failed = "Învățare eșuată: nivelul L{level} ({level_name}), {lang} ({error}). Detalii în logs/knowledge-build.log."
-level_not_published = "Nivelul L{level} ({level_name}), {lang}, nu a fost publicat: gruparea nu trece porțile ({reason}). Versiunea de dinainte rămâne activă."
-removal_confirmation = "Nivelul L1, {lang}: {removed} din cele {processed} de fragmente ({percent}%) din care a fost construit au ieșit din index, deci construirea așteaptă. Dacă reindexarea e completă și intenționată, confirmă retragerea în fereastra de învățare."
-safety_conflicts_new = "Nivelul L4, {lang}: {count} conflicte de siguranță noi între corpus și avertismentele existente. Le găsești în nivelul L4."
-rejection_rate_high = "Nivelul L4, {lang}: validarea a respins {rejected} din {total} de candidați ({percent}%), mai mult decât de obicei. Verifică modelul și promptul înainte să te bazezi pe această rulare."
-prompt_variant_applied = "Nivelul L4, {lang}: partea de strategie a promptului a fost înlocuită automat (varianta {old_id} cu {new_id}). AUC pe setul dev {dev_old}% → {dev_new}%, pe setul test {test_old}% → {test_new}%. Varianta veche rămâne salvată în knowledge_l4_prompts, iar raportul rulării arată diferența; următoarea rulare L4 o folosește pe cea nouă."
-search_formula_better = "Formula căutării: am găsit una mai bună. Actuală: {current} (K = {current_k}). Propusă: {proposed} (K = {k}). nDCG@10 pe {queries} din cele {total} de interogări etichetate: total {ndcg_old}% → {ndcg_new}%, fără afecțiune {without_old}% → {without_new}%, cu afecțiune {with_old}% → {with_new}%. Ca să o aplici, pune în .env SEARCH_SCORE_FORMULA={proposed} și SEARCH_RRF_K={k}, apoi reconstruiește și repornește aplicația (nu e nevoie de reindexare). Aplicația nu schimbă singură .env."
+learning_stopped = "Învățare oprită: nivelul L{level} ({level_name}), {lang}, la {done} din {total}.\nUrmătoarea pornire continuă de aici."
+learning_failed = "Învățare eșuată: nivelul L{level} ({level_name}), {lang} ({error}).\nDetalii în logs/knowledge-build.log."
+level_not_published = "Nivelul L{level} ({level_name}), {lang}, nu a fost publicat: gruparea nu trece porțile ({reason}).\nVersiunea de dinainte rămâne activă."
+removal_confirmation = "Nivelul L1, {lang}: {removed} din cele {processed} de fragmente ({percent}%) din care a fost construit au ieșit din index, deci construirea așteaptă.\nDacă reindexarea e completă și intenționată, confirmă retragerea în fereastra de învățare."
+safety_conflicts_new = "Nivelul L4, {lang}: {count} conflicte de siguranță noi între corpus și avertismentele existente.\nLe găsești în nivelul L4."
+rejection_rate_high = "Nivelul L4, {lang}: validarea a respins {rejected} din {total} de candidați ({percent}%), mai mult decât de obicei.\nVerifică modelul și promptul înainte să te bazezi pe această rulare."
+prompt_variant_applied = "Nivelul L4, {lang}: partea de strategie a promptului a fost înlocuită automat (varianta {old_id} cu {new_id}).\nAUC pe setul dev {dev_old}% → {dev_new}%, pe setul test {test_old}% → {test_new}%.\nVarianta veche rămâne salvată în knowledge_l4_prompts, iar raportul rulării arată diferența; următoarea rulare L4 o folosește pe cea nouă."
+search_formula_better = "Formula căutării: am găsit una mai bună.\nActuală: {current} (K = {current_k}).\nPropusă: {proposed} (K = {k}).\n\n• nDCG@10 pe {queries} din cele {total} de interogări etichetate: total {ndcg_old}% → {ndcg_new}%,\n• fără afecțiune {without_old}% → {without_new}%,\n• cu afecțiune {with_old}% → {with_new}%.\n\nCa să o aplici, pune în .env\nSEARCH_SCORE_FORMULA={proposed} și SEARCH_RRF_K={k},\napoi reconstruiește și repornește aplicația (nu e nevoie de reindexare).\nAplicația nu schimbă singură .env."
 
 [email]
 body = """

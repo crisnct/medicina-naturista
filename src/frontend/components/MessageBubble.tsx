@@ -6,7 +6,6 @@ import { DownloadPanel } from "./DownloadPanel";
 import { HerbConditionsPanel } from "./HerbConditionsPanel";
 import { KnowledgeLevelPanel } from "./KnowledgeLevelPanel";
 import { DoctorAvatar } from "./DoctorAvatar";
-import { tr } from "../lib/texts";
 import type { GenerationFeedback } from "../lib/generationFeedback";
 
 export function MessageBubble({
@@ -45,7 +44,6 @@ export function MessageBubble({
             <div className="chatbot-message-content">
               <DoctorAvatar />
               <div className="chatbot-message-text">
-                <p className="app-notice-label">{tr("interface.app_notice_label")}</p>
                 {renderRecommendationText(message.content)}
               </div>
             </div>

@@ -570,6 +570,10 @@ export interface LearningDatasetState {
   total: number | null;
   running: number | null;
   published: number | null;
+  // A stopped (or failed) run a start continues on its size (null: all the data); another size
+  // starts from 0.
+  stopped?: boolean;
+  stoppedSize?: number | null;
 }
 
 export interface LearningLevelState {
@@ -598,7 +602,7 @@ export interface LearningLevelState {
 // The search formula's evaluation, the fifth job of the learning window (plan 8.5); the last
 // evaluation's result is "proposed" (a better formula went to the chat) or "not_better".
 export interface LearningFormulaState {
-  status: "running" | "stopping" | "paused_for_report" | "queued" | "evaluated" | "not_evaluated";
+  status: "running" | "stopping" | "paused_for_report" | "queued" | "stopped" | "evaluated" | "not_evaluated";
   phase: string | null;
   unitsDone: number | null;
   unitsTotal: number | null;
@@ -606,6 +610,12 @@ export interface LearningFormulaState {
   evaluatedUtc: string | null;
   outcome: "proposed" | "not_better" | null;
   durationSeconds: number | null;
+  // The formula and K the newest evaluation that found a better one proposed.
+  proposedFormula?: string | null;
+  proposedK?: number | null;
+  // The queries the stopped evaluation kept, of how many.
+  stoppedDone?: number | null;
+  stoppedTotal?: number | null;
   dataset?: LearningDatasetState;
 }
 

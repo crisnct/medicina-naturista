@@ -1465,4 +1465,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # Run with `python -m scripts.build_knowledge`, this module is `__main__`; the level modules
+    # import `scripts.build_knowledge`, which would load it a second time with its own BuildStopped,
+    # so a stop raised there would miss main's handler and read as a failure. One module, one class.
+    sys.modules.setdefault("scripts.build_knowledge", sys.modules[__name__])
     raise SystemExit(main())

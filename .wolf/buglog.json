@@ -14158,8 +14158,8 @@
       "observed_worktree": "D:\\Workspace\\medicina-naturista",
       "id": "bug-787",
       "timestamp": "2026-12-01T16:08:43.222Z",
-      "last_seen": "2026-12-06T14:56:37.609Z",
-      "occurrences": 2,
+      "last_seen": "2026-12-08T11:33:52.936Z",
+      "occurrences": 3,
       "related_bugs": []
     },
     {
@@ -14878,8 +14878,8 @@
       "observed_worktree": "D:\\Workspace\\medicina-naturista",
       "id": "bug-827",
       "timestamp": "2026-12-06T14:09:18.392Z",
-      "last_seen": "2026-12-06T14:57:02.734Z",
-      "occurrences": 4,
+      "last_seen": "2026-12-08T11:28:52.882Z",
+      "occurrences": 5,
       "related_bugs": []
     },
     {
@@ -15167,6 +15167,168 @@
       "id": "bug-843",
       "timestamp": "2026-12-08T09:59:20.949Z",
       "last_seen": "2026-12-08T09:59:20.949Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/frontend/components/LearningControl.tsx",
+      "root_cause": "Had \"stopping\"",
+      "fix": "Changed to \"learning-dialog-footer\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-844",
+      "timestamp": "2026-12-08T11:29:27.451Z",
+      "last_seen": "2026-12-08T11:29:27.451Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "CSS fix: padding",
+      "file": "src/frontend/styles.css",
+      "root_cause": "padding: 9px 14px → 12px 20px",
+      "fix": "Changed padding: 9px 14px → 12px 20px",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-845",
+      "timestamp": "2026-12-08T11:29:42.692Z",
+      "last_seen": "2026-12-08T11:29:42.692Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "CSS fix: width, height, font-size",
+      "file": "src/frontend/styles.css",
+      "root_cause": "width: 32px → 46px; height: 32px → 46px; font-size: 18px → 24px",
+      "fix": "Changed width: 32px → 46px; height: 32px → 46px; font-size: 18px → 24px",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-846",
+      "timestamp": "2026-12-08T11:29:58.376Z",
+      "last_seen": "2026-12-08T11:29:58.376Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/frontend/components/LearningControl.tsx",
+      "root_cause": "Had \"interface.learning_stop\"",
+      "fix": "Changed to \"pause\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-847",
+      "timestamp": "2026-12-08T11:33:27.813Z",
+      "last_seen": "2026-12-08T11:33:27.813Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/frontend/components/LearningControl.tsx",
+      "root_cause": "Had \"interface.learning_start\"",
+      "fix": "Changed to \"play\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-848",
+      "timestamp": "2026-12-08T11:33:38.057Z",
+      "last_seen": "2026-12-08T11:33:38.057Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "CSS fix: gap, padding, font-size",
+      "file": "src/frontend/styles.css",
+      "root_cause": "gap: 8px → 6px; padding: 12px 20px → 9px 15px; font-size: 17px → 14px",
+      "fix": "Changed gap: 8px → 6px; padding: 12px 20px → 9px 15px; font-size: 17px → 14px",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-849",
+      "timestamp": "2026-12-08T11:38:00.938Z",
+      "last_seen": "2026-12-08T11:38:00.938Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "CSS fix: width, height, font-size",
+      "file": "src/frontend/styles.css",
+      "root_cause": "width: 46px → 36px; height: 46px → 36px; font-size: 24px → 20px",
+      "fix": "Changed width: 46px → 36px; height: 46px → 36px; font-size: 24px → 20px",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-850",
+      "timestamp": "2026-12-08T11:38:11.889Z",
+      "last_seen": "2026-12-08T11:38:11.889Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_formula.py",
+      "file": "src/scripts/knowledge_formula.py",
+      "root_cause": "8 lines replaced/restructured",
+      "fix": "Rewrote 37→99 lines (8 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-851",
+      "timestamp": "2026-12-08T11:48:31.221Z",
+      "last_seen": "2026-12-08T11:48:31.221Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: Figures should be TERMS",
+      "file": "src/scripts/knowledge_formula.py",
+      "root_cause": "Used \"Figures\" instead of \"TERMS\"",
+      "fix": "Changed Figures → TERMS",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-852",
+      "timestamp": "2026-12-08T11:48:39.261Z",
+      "last_seen": "2026-12-08T11:48:39.261Z",
       "occurrences": 1,
       "related_bugs": []
     }
@@ -16075,7 +16237,18 @@
     "fa3a989b-6691-4950-9271-20e164a3419a": true,
     "bb6a39d7-07e1-46f0-bd7c-0d66635bb03f": true,
     "3f4dc3ee-3da1-43e5-8ef4-eee2cd318018": true,
-    "5c80b39e-238f-40f1-9068-2ad82d7db84b": true
+    "5c80b39e-238f-40f1-9068-2ad82d7db84b": true,
+    "17d85bcf-a8a6-4ad8-a809-0d08a402ee5d": true,
+    "c5fc8ba4-7906-48ec-b488-40086bab785b": true,
+    "d30f5b11-acfb-4203-804f-e73e0f660f9b": true,
+    "a9deac6d-bcf0-4d23-aa80-ced2e6f2cca5": true,
+    "9d2b24f4-73d6-4c2d-a235-4941f501d58c": true,
+    "b2adff44-c9c8-4377-bfe4-3f76180e812a": true,
+    "017331dd-6f67-46dc-a3cb-f42487b55252": true,
+    "175f497f-4845-457a-b09f-b01d197e39cd": true,
+    "dc7a55e2-01b0-4f0e-b949-8f7e1eb7d336": true,
+    "c9f08ec3-87fb-458b-aa90-36094d5e7c85": true,
+    "9ab2853d-2be4-4c0f-b531-9cde9b4694ad": true
   },
-  "next_id": 844
+  "next_id": 853
 }

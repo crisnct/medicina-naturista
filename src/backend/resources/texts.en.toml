@@ -490,7 +490,6 @@ local_models_unload_failed = "The model could not be unloaded."
 
 # Multilevel learning control (admin only); plan 2026-11-27, 5.4b.
 learning_title = "Multilevel learning"
-app_notice_label = "Message from the application"
 learning_open = "Open the multilevel learning control"
 learning_close = "Close"
 learning_summary_stopped = "stopped"
@@ -614,11 +613,17 @@ learning_phase_evaluating = "evaluating the candidate formulas"
 learning_units_queries = "{done} / {total} queries"
 # Parameters: done, total
 learning_units_steps = "{done} / {total} steps"
-learning_formula_note = "Looks for a better score formula on the 120 labelled queries and the reports' citations. It only proposes it in the chat: you change .env yourself."
+learning_formula_note = "Looks for a better score formula on the 120 labelled queries and the reports' citations."
+# Parameters: done, total
+learning_formula_stopped_units = "{done} of {total} queries collected"
+learning_resume_same = "Start continues from where it stopped."
+# Parameters: dataset
+learning_resume_other = "Stopped on the dataset {dataset}. With the dataset chosen now, Start begins again from 0."
+# Parameters: formula, k
+learning_formula_proposed = "Last proposed formula: {formula} (K = {k})"
 learning_formula_not_evaluated = "Not evaluated"
 learning_formula_evaluated = "Evaluated"
 # Parameters: date, reports
-learning_formula_outcome_proposed = "a better formula was proposed in the chat"
 learning_formula_outcome_not_better = "the current formula stays the best"
 # Parameters: count
 learning_summary_formula_running = "search formula running"
@@ -668,7 +673,6 @@ learning_eta_hours = "~{hours} h {minutes} min"
 learning_start = "Start"
 learning_stop = "Stop"
 learning_cancel = "Cancel"
-learning_start_all = "Start all levels, in order"
 learning_stop_all = "Stop all"
 learning_continue_next = "Continue learning the next levels when it finishes"
 learning_continue_next_unavailable = "Available while a level learns and a working level follows it."
@@ -1050,14 +1054,14 @@ page_label = "Page {number}"
 # Messages the application writes for the admin on its own initiative; plan 2026-11-27, 8.3.
 [admin_notices]
 learning_finished = "Learning finished: level L{level} ({level_name}), {lang}, published with {items} items."
-learning_stopped = "Learning stopped: level L{level} ({level_name}), {lang}, at {done} of {total}. The next start continues from here."
-learning_failed = "Learning failed: level L{level} ({level_name}), {lang} ({error}). Details in logs/knowledge-build.log."
-level_not_published = "Level L{level} ({level_name}), {lang}, was not published: the grouping misses its gates ({reason}). The previous version stays active."
-removal_confirmation = "Level L1, {lang}: {removed} of the {processed} fragments ({percent}%) it was built from left the index, so the build is waiting. If the reindex is complete and intended, confirm the removal in the learning window."
-safety_conflicts_new = "Level L4, {lang}: {count} new safety conflicts between the corpus and existing warnings. They are listed in the L4 level."
-rejection_rate_high = "Level L4, {lang}: the validation rejected {rejected} of {total} candidates ({percent}%), more than usual. Check the model and the prompt before relying on this run."
-prompt_variant_applied = "Level L4, {lang}: the strategy part of the prompt was replaced automatically (variant {old_id} to {new_id}). AUC on the dev set {dev_old}% to {dev_new}%, on the test set {test_old}% to {test_new}%. The old variant stays saved in knowledge_l4_prompts and the run report shows the difference; the next L4 run uses the new one."
-search_formula_better = "Search formula: I found a better one. Current: {current} (K = {current_k}). Proposed: {proposed} (K = {k}). nDCG@10 on {queries} of the {total} labelled queries: total {ndcg_old}% to {ndcg_new}%, without a condition {without_old}% to {without_new}%, with a condition {with_old}% to {with_new}%. To apply it, set SEARCH_SCORE_FORMULA={proposed} and SEARCH_RRF_K={k} in .env, then rebuild and restart the app (no reindex is needed). The application never changes .env by itself."
+learning_stopped = "Learning stopped: level L{level} ({level_name}), {lang}, at {done} of {total}.\nThe next start continues from here."
+learning_failed = "Learning failed: level L{level} ({level_name}), {lang} ({error}).\nDetails in logs/knowledge-build.log."
+level_not_published = "Level L{level} ({level_name}), {lang}, was not published: the grouping misses its gates ({reason}).\nThe previous version stays active."
+removal_confirmation = "Level L1, {lang}: {removed} of the {processed} fragments ({percent}%) it was built from left the index, so the build is waiting.\nIf the reindex is complete and intended, confirm the removal in the learning window."
+safety_conflicts_new = "Level L4, {lang}: {count} new safety conflicts between the corpus and existing warnings.\nThey are listed in the L4 level."
+rejection_rate_high = "Level L4, {lang}: the validation rejected {rejected} of {total} candidates ({percent}%), more than usual.\nCheck the model and the prompt before relying on this run."
+prompt_variant_applied = "Level L4, {lang}: the strategy part of the prompt was replaced automatically (variant {old_id} to {new_id}).\nAUC on the dev set {dev_old}% to {dev_new}%, on the test set {test_old}% to {test_new}%.\nThe old variant stays saved in knowledge_l4_prompts and the run report shows the difference; the next L4 run uses the new one."
+search_formula_better = "Search formula: I found a better one.\nCurrent: {current} (K = {current_k}).\nProposed: {proposed} (K = {k}).\n\n• nDCG@10 on {queries} of the {total} labelled queries: total {ndcg_old}% to {ndcg_new}%,\n• without a condition {without_old}% to {without_new}%,\n• with a condition {with_old}% to {with_new}%.\n\nTo apply it, set in .env\nSEARCH_SCORE_FORMULA={proposed} and SEARCH_RRF_K={k},\nthen rebuild and restart the app (no reindex is needed).\nThe application never changes .env by itself."
 
 [email]
 body = "Hello,\nPlease find attached the report with natural recommendations for the problem described.\nThis report is for information only and does not replace medical consultation.\n"

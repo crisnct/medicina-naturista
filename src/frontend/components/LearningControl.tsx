@@ -456,12 +456,16 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop }: {
   const canCommand = state.agentAvailable && !busy;
   let command;
   if (!level.implemented) {
-    command = <button type="button" className="learning-command" disabled>{tr("interface.learning_start")}</button>;
+    command = (
+      <button type="button" className="learning-command" disabled>
+        <CommandIcon kind="play" />{tr("interface.learning_start")}
+      </button>
+    );
   } else if (working) {
     command = (
       <button type="button" className="learning-command learning-command-stop"
         disabled={!canCommand || level.status === "stopping"} onClick={() => onStop(level.level)}>
-        {tr("interface.learning_stop")}
+        <CommandIcon kind="pause" />{tr("interface.learning_stop")}
       </button>
     );
   } else if (level.status === "queued") {
@@ -474,7 +478,7 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop }: {
     command = (
       <button type="button" className="learning-command learning-command-start"
         disabled={!canCommand || state.indexMaintenance || state.externalBuild} onClick={() => onStart(level.level)}>
-        {tr("interface.learning_start")}
+        <CommandIcon kind="play" />{tr("interface.learning_start")}
       </button>
     );
   }
@@ -501,6 +505,9 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop }: {
           <ul className="learning-languages">
             {level.languages.map((item) => <LanguageLine key={item.language} item={item} level={level.level} />)}
           </ul>
+        )}
+        {(level.status === "stopped" || level.status === "failed") && (
+          <ResumeNote level={level.level} dataset={level.dataset} choice={choice} />
         )}
       </td>
       <td>
@@ -534,6 +541,7 @@ const FORMULA_STATUS: Record<LearningFormulaState["status"], LearningLevelStatus
   stopping: "stopping",
   paused_for_report: "paused_for_report",
   queued: "queued",
+  stopped: "stopped",
   evaluated: "published",
   not_evaluated: "not_built",
 };
@@ -571,7 +579,7 @@ function FormulaRow({ formula, state, busy, choice, onChoose, onStart, onStop }:
     command = (
       <button type="button" className="learning-command learning-command-stop"
         disabled={!canCommand || formula.status === "stopping"} onClick={() => onStop(5)}>
-        {tr("interface.learning_stop")}
+        <CommandIcon kind="pause" />{tr("interface.learning_stop")}
       </button>
     );
   } else if (formula.status === "queued") {
@@ -584,7 +592,7 @@ function FormulaRow({ formula, state, busy, choice, onChoose, onStart, onStop }:
     command = (
       <button type="button" className="learning-command learning-command-start"
         disabled={!canCommand || state.indexMaintenance || state.externalBuild} onClick={() => onStart(5)}>
-        {tr("interface.learning_start")}
+        <CommandIcon kind="play" />{tr("interface.learning_start")}
       </button>
     );
   }
@@ -602,14 +610,14 @@ function FormulaRow({ formula, state, busy, choice, onChoose, onStart, onStop }:
         queries: number(dataset.published), total: number(dataset.total),
       }));
     }
-    if (formula.outcome === "proposed") details.push(tr("interface.learning_formula_outcome_proposed"));
     if (formula.outcome === "not_better") details.push(tr("interface.learning_formula_outcome_not_better"));
   }
   const dataset: DatasetProps = {
     level: 5, label: "f(x)", dataset: formula.dataset, choice,
     locked: working || formula.status === "queued", showPublished: false, onChoose,
   };
-  const label = working || formula.status === "queued" ? tr(STATUS_LABELS[FORMULA_STATUS[formula.status]])
+  const label = working || formula.status === "queued" || formula.status === "stopped"
+    ? tr(STATUS_LABELS[FORMULA_STATUS[formula.status]])
     : tr(evaluated ? "interface.learning_formula_evaluated" : "interface.learning_formula_not_evaluated");
   return (
     <tr className={`learning-level-5${formula.status === "running" || formula.status === "stopping" ? " learning-row-active" : ""}`}>
@@ -619,15 +627,28 @@ function FormulaRow({ formula, state, busy, choice, onChoose, onStart, onStop }:
       </th>
       <td>
         <span className={`learning-status learning-status-${FORMULA_STATUS[formula.status]}${
-          evaluated && !working ? " learning-status-published" : ""}`}>
+          evaluated && !working && formula.status !== "stopped" ? " learning-status-published" : ""}`}>
           {label}
         </span>
         <ul className="learning-languages">
           <li>
             {tr("interface.learning_formula_note")}
             {details.length > 0 && <span className="learning-language-details">{capitalize(details.join(" · "))}</span>}
+            {formula.proposedFormula && formula.proposedK != null && (
+              <span className="learning-language-details learning-formula-proposed">
+                {tr("interface.learning_formula_proposed", { formula: formula.proposedFormula, k: number(formula.proposedK) })}
+              </span>
+            )}
+            {formula.status === "stopped" && formula.stoppedDone && formula.stoppedTotal ? (
+              <span className="learning-language-details">
+                {tr("interface.learning_formula_stopped_units", {
+                  done: number(formula.stoppedDone), total: number(formula.stoppedTotal),
+                })}
+              </span>
+            ) : null}
           </li>
         </ul>
+        {formula.status === "stopped" && <ResumeNote level={5} dataset={formula.dataset} choice={choice} />}
       </td>
       <td>{working ? <LevelProgress level={formulaAsLevel(formula)} /> : "—"}</td>
       <DatasetCell {...dataset} />
@@ -806,6 +827,7 @@ function LearningDialog({ state, error, onClose }: {
               </tbody>
             </table>
           </div>
+          <div className="learning-dialog-footer">
           {(stopRequested || levels.some((level) => level.status === "stopping")) && (
             <p className="learning-info" role="status">{tr("interface.learning_stop_note")}</p>
           )}
@@ -851,27 +873,51 @@ function LearningDialog({ state, error, onClose }: {
           )}
           {commandFailure && <p className="learning-alert" role="alert">{commandError(commandFailure)}</p>}
           <div className="learning-actions">
-            <button type="button" className="first-visit-confirm learning-primary"
-              disabled={busy || working || !state.agentAvailable || state.indexMaintenance || state.externalBuild}
-              onClick={() => startLevel(null)}>
-              {tr("interface.learning_start_all")}
-            </button>
-            <button type="button" className="secondary-button"
-              disabled={busy || !state.agentAvailable || !(working || state.externalBuild)}
-              onClick={() => stopLevel(null)}>
-              {tr("interface.learning_stop_all")}
-            </button>
             <label className="learning-continue"
               title={continueAvailable ? undefined : tr("interface.learning_continue_next_unavailable")}>
               <input type="checkbox" checked={continueChecked} disabled={busy || !continueAvailable}
                 onChange={(event) => toggleContinue(event.target.checked)} />
               {tr("interface.learning_continue_next")}
             </label>
+            <button type="button" className="secondary-button learning-stop-all"
+              disabled={busy || !state.agentAvailable || !(working || state.externalBuild)}
+              onClick={() => stopLevel(null)}>
+              <CommandIcon kind="stop" />{tr("interface.learning_stop_all")}
+            </button>
+          </div>
           </div>
         </>
       )}
     </dialog>,
     document.body,
+  );
+}
+
+// Under a stopped level: whether its start continues the stopped run (the same dataset size) or,
+// on another size, begins a new run from 0.
+function ResumeNote({ level, dataset, choice }: {
+  level: number; dataset: LearningDatasetState | undefined; choice: number | undefined;
+}) {
+  if (!dataset?.stopped) return null;
+  const stoppedSize = dataset.stoppedSize ?? null;
+  return (
+    <p className="learning-resume">
+      {chosenSize(dataset, choice) === stoppedSize ? tr("interface.learning_resume_same")
+        : tr("interface.learning_resume_other", { dataset: datasetText(level, stoppedSize, dataset.total) })}
+    </p>
+  );
+}
+
+// The command buttons' icon: play on a stopped level, pause on one that learns now, and a red
+// square on the button that stops everything.
+function CommandIcon({ kind }: { kind: "play" | "pause" | "stop" }) {
+  return (
+    <svg className={`learning-command-icon learning-command-icon-${kind}`} viewBox="0 0 12 12" width="12" height="12"
+      aria-hidden="true" focusable="false">
+      {kind === "play" ? <path d="M3 1.5v9l7.5-4.5z" fill="currentColor" />
+        : kind === "pause" ? <path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z" fill="currentColor" />
+        : <rect x="1.5" y="1.5" width="9" height="9" rx="1" fill="currentColor" />}
+    </svg>
   );
 }
 

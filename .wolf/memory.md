@@ -5298,3 +5298,42 @@ description: chronological action log per session, consolidated weekly
 | 11:59 | Edited src/scripts/build_knowledge.py | expanded (+8 lines) | ~119 |
 | 11:59 | Edited src/scripts/build_knowledge.py | 1→2 lines | ~57 |
 | 13:19 | Created src/scripts/restart_llm_host_agent.ps1 | — | ~171 |
+
+## Session: 2026-12-08 13:24
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 13:27 | Created aiWork/fix3.py | — | ~171 |
+| 13:28 | Edited src/backend/ai/search_formula_repository.py | expanded (+6 lines) | ~116 |
+| 13:28 | Edited src/backend/ai/search_formula_repository.py | 2→3 lines | ~39 |
+| 13:28 | Edited src/backend/ai/search_formula_repository.py | 2→4 lines | ~62 |
+| 13:28 | Edited src/backend/core/learning.py | 6→9 lines | ~79 |
+| 13:28 | Edited src/backend/core/learning.py | 2→4 lines | ~33 |
+| 13:28 | Edited src/backend/core/learning.py | 2→4 lines | ~85 |
+| 13:28 | Edited src/backend/core/text_contract.py | 1→2 lines | ~30 |
+| 13:28 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~34 |
+| 13:28 | Edited src/backend/resources/texts.en.toml | 1→3 lines | ~34 |
+| 13:28 | Edited src/frontend/api/types.ts | 3→6 lines | ~61 |
+| 13:28 | Edited src/frontend/components/LearningControl.tsx | CSS: formula, k | ~126 |
+| 13:29 | Edited src/frontend/components/LearningControl.tsx | 2→3 lines | ~44 |
+| 13:29 | Edited src/frontend/components/LearningControl.tsx | 4→5 lines | ~35 |
+| 13:29 | Edited src/frontend/styles.css | expanded (+7 lines) | ~182 |
+| 13:29 | Edited src/frontend/styles.css | inline fix | ~26 |
+| 13:29 | Edited src/frontend/styles.css | 7→7 lines | ~47 |
+| 13:30 | Edited src/backend/core/learning.py | expanded (+6 lines) | ~146 |
+| 13:33 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~24 |
+| 13:33 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~24 |
+| 13:33 | Edited src/frontend/components/LearningControl.tsx | 1→5 lines | ~50 |
+| 13:33 | Edited src/frontend/components/LearningControl.tsx | CSS: icon, kind | ~161 |
+| 13:34 | Edited src/frontend/styles.css | modified not() | ~65 |
+<!-- session:M2Y0NmUzNzAtOWQwNS00MDJhLThhNzktY2MyZjEzZTMxY2Qy -->
+| 2026-12-08T11:36:02.498Z | Admin notices one sentence per line (formula notice bulleted); f(x) row: removed chat-proposal texts, shows last proposed formula (search_formula_runs counters); learning dialog: fixed header/thead/footer, bigger GPU pill and close, play/pause icons; plan_start with include_lower now fills levels between a scheduled lower level and the target (continue checkbox skipped published levels). App container rebuilt. | src/backend/core/learning.py,src/backend/ai/search_formula_repository.py,src/backend/resources/texts.ro.toml,src/backend/resources/texts.en.toml,src/frontend/components/LearningControl.tsx,src/frontend/styles.css | unit 684 pass, mypy ok, frontend 58 pass; container serves new code; visual check blocked by owner login |
+| 13:38 | Edited src/frontend/styles.css | inline fix | ~26 |
+| 13:38 | Edited src/frontend/styles.css | 6→6 lines | ~40 |
+| 13:39 | Edited src/frontend/components/LearningControl.tsx | — | ~0 |
+| 13:42 | Edited src/scripts/build_knowledge.py | 2→6 lines | ~124 |
+| 13:48 | Edited src/scripts/knowledge_formula.py | modified step() | ~198 |
+| 13:48 | Edited src/scripts/knowledge_formula.py | 3→4 lines | ~32 |
+| 13:48 | Edited src/scripts/knowledge_formula.py | modified collect_queries() | ~1270 |
+| 13:48 | Edited src/scripts/knowledge_formula.py | added 2 import(s) | ~29 |
+| 13:48 | Edited src/scripts/knowledge_formula.py | 2→3 lines | ~13 |

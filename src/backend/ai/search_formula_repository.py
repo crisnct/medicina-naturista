@@ -31,6 +31,23 @@ _RUNNING_SQL = (
     "SELECT phase, units_done, units_total, (counters->>'seconds_per_unit')::float8 "
     "FROM search_formula_runs WHERE status = 'running' ORDER BY run_id DESC LIMIT 1"
 )
+# The formula proposed by the newest finished evaluation that found a better one, with its K.
+_PROPOSED_SQL = (
+    "SELECT counters->>'proposed_formula', counters->'proposed_k' FROM search_formula_runs "
+    "WHERE status = 'ready' AND counters->>'proposed_formula' IS NOT NULL "
+    "ORDER BY run_id DESC LIMIT 1"
+)
+# The newest run that is not running: when the admin stopped it, the window shows the evaluation as
+# stopped, with the queries it kept and the dataset size a start must keep to continue it.
+_LAST_SQL = (
+    "SELECT status, counters->'dataset_size', "
+    "jsonb_array_length(counters->'collection'->'queries'), units_total "
+    "FROM search_formula_runs WHERE status <> 'running' ORDER BY run_id DESC LIMIT 1"
+)
+_COLLECTION_SQL = (
+    "SELECT status, counters->'collection' FROM search_formula_runs "
+    "WHERE status <> 'running' ORDER BY run_id DESC LIMIT 1"
+)
 
 
 def _rank(value: object) -> float:
@@ -44,9 +61,12 @@ def read_formula_snapshot(connection: psycopg.Connection[Any]) -> FormulaSnapsho
         with connection.transaction():
             ready = connection.execute(_READY_SQL).fetchone()
             running = connection.execute(_RUNNING_SQL).fetchone()
+            proposed = connection.execute(_PROPOSED_SQL).fetchone()
+            last = connection.execute(_LAST_SQL).fetchone()
     except psycopg.errors.UndefinedTable:
         return None
     counters = dict(ready[1]) if ready is not None else {}
+    stopped = last is not None and last[0] == "stopped"
     return FormulaSnapshot(
         evaluated_utc=ready[0] if ready is not None else None,
         outcome=str(counters["outcome"]) if "outcome" in counters else None,
@@ -60,6 +80,12 @@ def read_formula_snapshot(connection: psycopg.Connection[Any]) -> FormulaSnapsho
         queries=_count(counters.get("queries")),
         dataset_size=_count(counters.get("dataset_size")),
         dataset_total=_count(counters.get("dataset_total")),
+        proposed_formula=str(proposed[0]) if proposed is not None else None,
+        proposed_k=_count(proposed[1]) if proposed is not None else None,
+        stopped=stopped,
+        stopped_size=_count(last[1]) if stopped and last is not None else None,
+        stopped_done=int(last[2] or 0) if stopped and last is not None else None,
+        stopped_total=_count(last[3]) if stopped and last is not None else None,
     )
 
 
@@ -108,6 +134,13 @@ class SearchFormulaRepository:
                 )
             )
         return logs
+
+    # The queries the newest run kept when the admin stopped it, for the next start to continue.
+    def stopped_collection(self) -> Mapping[str, Any] | None:
+        row = self._connection.execute(_COLLECTION_SQL).fetchone()
+        if row is None or row[0] != "stopped" or not isinstance(row[1], dict):
+            return None
+        return dict(row[1])
 
     # Runs left "running" by a process that died are closed first, so only the new one is running.
     def start_run(self) -> int:

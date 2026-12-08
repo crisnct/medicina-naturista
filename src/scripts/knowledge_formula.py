@@ -5,17 +5,19 @@ Two steps, each shown in the window: (1) the signals of the 120 labelled queries
 computed once, with a formula that names every signal (the ranks do not depend on the formula);
 (2) the formula in force and the candidates (a grid, and the weights learned from the reports'
 citations) are scored on those signals in memory and compared (ai/search_formula_learning.py). A
-better formula is only proposed: one message for the admin's chat, once per formula; the admin
-changes SEARCH_SCORE_FORMULA and restarts the app.
+better formula is only proposed: one message for the admin's chat after every evaluation that finds
+one; the admin changes SEARCH_SCORE_FORMULA and restarts the app.
 --sample N uses N of the queries and writes nothing (no run, no message); --size N uses the same N
 queries and writes the run and the message like a run on all of them (plan 2026-12-08, D4).
 """
 
 from __future__ import annotations
 
+import hashlib
 import logging
+import math
 import time
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from typing import Any
 
@@ -26,6 +28,7 @@ from backend.ai.index_state import index_reader
 from backend.ai.search import ALL_SIGNALS, SearchSignals, rank
 from backend.ai.search_formula_learning import (
     SUPERSET_FORMULA,
+    TERMS,
     Figures,
     Outcome,
     Query,
@@ -57,10 +60,12 @@ class _Progress:
         self._last = 0.0
         self._began = time.monotonic()
         self._phase = ""
+        self._base = 0
 
     def step(self, phase: str, done: int, total: int | None) -> None:
+        # A resumed step starts at the units its stopped run kept: the speed counts the new ones.
         if phase != self._phase:
-            self._phase, self._began = phase, time.monotonic()
+            self._phase, self._began, self._base = phase, time.monotonic(), done
         now = time.monotonic()
         finished = total is not None and done >= total
         if self._store is None or self._run_id is None:
@@ -68,7 +73,8 @@ class _Progress:
         if now - self._last < PROGRESS_SECONDS and not finished and done:
             return
         self._last = now
-        speed = {"seconds_per_unit": round((now - self._began) / done, 3)} if done else {}
+        counted = done - self._base
+        speed = {"seconds_per_unit": round((now - self._began) / counted, 3)} if counted else {}
         self._store.update_run(self._run_id, phase, done, total, speed)
 
 
@@ -76,29 +82,41 @@ class _Progress:
 # of L, V and Q and the conditions P1, P2 are the search's own, with the signals it would use for
 # that query (no P without a condition in the query, no Q without a published level 1).
 def collect_queries(
-    settings: Settings, stop: StopSignal, progress: _Progress, limit: int | None
+    settings: Settings,
+    stop: StopSignal,
+    progress: _Progress,
+    limit: int | None,
+    collection: Collection | None = None,
+    kept: Mapping[str, Any] | None = None,
 ) -> tuple[list[Query], bool]:
     cases = load_cases(CASES_PATH)
     if limit is not None:
         step = max(1, len(cases) // limit)
         cases = cases[::step][:limit]
-    queries: list[Query] = []
-    questions = False
+    collection = collection if collection is not None else Collection()
     configure_settings(replace(settings, search_score_formula=SUPERSET_FORMULA))
     try:
-        with language_scope(QUERY_LANGUAGE), index_reader():
+        with language_scope(QUERY_LANGUAGE), index_reader() as (_, metadata):
+            collection.key = _collection_key(limit, metadata.index_generation)
+            # A stopped run's queries are taken only from the same queries on the same index.
+            if kept is not None and kept.get("key") == collection.key:
+                collection.restore(kept)
             index = load_chunk_index()
             rank("warmup", signals=ALL_SIGNALS)
-            progress.step("collecting", 0, len(cases))
+            progress.step("collecting", len(collection.queries), len(cases))
             for position, case in enumerate(cases, start=1):
+                if position <= len(collection.queries):
+                    continue
                 if stop.requested():
                     raise BuildStopped
                 results = rank(case["query"], signals=ALL_SIGNALS)
                 relevant = relevant_ids(case, index)
                 signals, chunk_ids = signals_from_results(results)
                 used = results[0]["signals"] if results else None
-                questions = questions or (isinstance(used, SearchSignals) and used.questions)
-                queries.append(
+                collection.questions = collection.questions or (
+                    isinstance(used, SearchSignals) and used.questions
+                )
+                collection.queries.append(
                     Query(
                         signals,
                         np.isin(
@@ -111,7 +129,59 @@ def collect_queries(
                 progress.step("collecting", position, len(cases))
     finally:
         configure_settings(settings)
-    return queries, questions
+    return collection.queries, collection.questions
+
+
+# What a resumed evaluation must share with its stopped run: the dataset size, the labelled queries
+# and the index generation (the signals are the search's, which another index would change).
+def _collection_key(size: int | None, generation: str) -> dict[str, Any]:
+    digest = hashlib.sha256(CASES_PATH.read_bytes()).hexdigest()
+    return {"size": size, "cases_sha256": digest, "index_generation": generation}
+
+
+class Collection:
+    """The queries collected so far, kept in the run's row when the admin stops the evaluation so
+    that the next start continues from them (an absent rank, infinite, is stored as null)."""
+
+    def __init__(self) -> None:
+        self.queries: list[Query] = []
+        self.questions = False
+        self.key: dict[str, Any] | None = None
+
+    def saved(self) -> dict[str, Any] | None:
+        if self.key is None or not self.queries:
+            return None
+        return {
+            "key": self.key,
+            "questions": self.questions,
+            "queries": [
+                {
+                    "signals": [
+                        [None if math.isinf(value) else value for value in row]
+                        for row in query.signals.tolist()
+                    ],
+                    "relevant": [int(i) for i in np.flatnonzero(query.relevant)],
+                    "relevant_total": query.relevant_total,
+                    "has_condition": query.has_condition,
+                }
+                for query in self.queries
+            ],
+        }
+
+    def restore(self, kept: Mapping[str, Any]) -> None:
+        self.questions = bool(kept.get("questions"))
+        self.queries = []
+        for item in kept.get("queries", []):
+            rows = [
+                [math.inf if value is None else float(value) for value in row]
+                for row in item["signals"]
+            ]
+            signals = np.array(rows, dtype=np.float64).reshape(len(rows), len(TERMS))
+            relevant = np.zeros(len(rows), dtype=bool)
+            relevant[list(item["relevant"])] = True
+            self.queries.append(
+                Query(signals, relevant, int(item["relevant_total"]), bool(item["has_condition"]))
+            )
 
 
 def _percent(value: float) -> float:
@@ -157,10 +227,11 @@ def _summary(
     }
 
 
-# The admin's message for a better formula, once per formula and K (the key), never again after the
-# admin saw it. A formula chosen on part of the queries has a key of its own per size, so the same
-# formula found again on all of them is announced again.
-def _announce(store: SearchFormulaRepository, summary: dict[str, Any], outcome: Outcome) -> None:
+# The admin's message for a better formula, after every evaluation that finds one, even the same
+# formula found again; the run is the key, so one run never announces twice.
+def _announce(
+    store: SearchFormulaRepository, summary: dict[str, Any], outcome: Outcome, run_id: int
+) -> None:
     proposal = outcome.proposal
     if proposal is None:
         return
@@ -181,8 +252,7 @@ def _announce(store: SearchFormulaRepository, summary: dict[str, Any], outcome: 
             "queries": summary["queries"],
             "total": summary["dataset_total"] or summary["queries"],
         },
-        f"formula:{proposal.formula.key}"
-        + ("" if summary["dataset_size"] is None else f":{summary['dataset_size']}"),
+        f"formula-run:{run_id}",
     )
 
 
@@ -196,11 +266,14 @@ def build_formula(
     if size is not None and size >= total:
         size = None
     store = SearchFormulaRepository(settings.database_url)
+    # The queries of the evaluation the admin stopped last; read before the new run starts.
+    kept = store.stopped_collection() if write else None
     run_id = store.start_run() if write else None
     progress = _Progress(store if write else None, run_id)
+    collection = Collection()
     try:
         queries, questions = collect_queries(
-            settings, stop, progress, sample if sample is not None else size
+            settings, stop, progress, sample if sample is not None else size, collection, kept
         )
 
         def evaluating(done: int, total: int) -> None:
@@ -230,11 +303,20 @@ def build_formula(
         )
         if run_id is not None:
             store.finish_run(run_id, "ready", summary)
-            _announce(store, summary, outcome)
+            _announce(store, summary, outcome, run_id)
         return summary
     except BuildStopped:
         if run_id is not None:
-            store.finish_run(run_id, "stopped", {})
+            saved = collection.saved()
+            store.finish_run(
+                run_id,
+                "stopped",
+                {
+                    "dataset_size": size,
+                    "dataset_total": total,
+                    **({"collection": saved} if saved is not None else {}),
+                },
+            )
         raise
     except Exception as exc:
         if run_id is not None:
