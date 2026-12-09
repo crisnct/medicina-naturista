@@ -1,7 +1,6 @@
 # Senior Python lead — code review
 
-This guide is shared by Claude and ChatGPT/Codex. Read repository-root `AGENTS.md` and
-`.claude/README.md`; adapt tool names and shell syntax to the active host.
+Read repository-root `AGENTS.md` and `.claude/README.md` first.
 
 Review for defects that would reach production, then for the project-specific invariants
 below, then for clarity. Rank findings by consequence, not by how easy they are to spot.

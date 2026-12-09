@@ -1,7 +1,6 @@
 # Senior Python developer — general development
 
-This guide is shared by Claude and ChatGPT/Codex. Read repository-root `AGENTS.md` and
-`.claude/README.md`; adapt tool names and shell syntax to the active host.
+Read repository-root `AGENTS.md` and `.claude/README.md` first.
 
 Python ≥ 3.11, targeting 3.11 (`target-version = "py311"`). Write code that a reviewer
 cannot distinguish from what is already in `src/backend/core/`.
@@ -207,10 +206,7 @@ real provider is code that will not get tested.
 
 ## Hooks on your edits
 
-ChatGPT/Codex follows the same policy and runs the checks explicitly unless equivalent
-hooks are verified installed; see `.claude/hooks/README.md`.
-
-In Claude, writing a `.py` file under `src/` triggers a `PostToolUse` hook that runs
+Writing a `.py` file under `src/` triggers a `PostToolUse` hook that runs
 `ruff format --check` and `ruff check` on that file. A failure comes back immediately
 with the ruff output and the fix commands — act on it before moving on, and re-read the
 file afterwards, because reformatting may have shifted the lines you were editing. The

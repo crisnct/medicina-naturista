@@ -134,17 +134,16 @@ function powershellRead(command, cwd) {
 
 async function main(raw) {
   const [agent, hook] = process.argv.slice(2);
-  if (!["claude", "codex"].includes(agent) || !HOOKS.has(hook)) {
-    throw new Error("Usage: openwolf-compat.js claude|codex <hook-name>");
+  if (agent !== "claude" || !HOOKS.has(hook)) {
+    throw new Error("Usage: openwolf-compat.js claude <hook-name>");
   }
   const input = JSON.parse(raw);
   if (JSON.parse(fs.readFileSync(path.join(ROOT, ".wolf/config.json"), "utf8"))
       .openwolf?.enabled === false) return;
-  // Agent identity comes from registration, not inherited environment from the other app.
+  // Agent identity comes from registration, not inherited environment from another app.
   for (const name of ["CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_PROJECT_DIR",
-    "CODEX_PROJECT_ROOT", "CODEX_SANDBOX", "CODEX_THREAD_ID", "GROK_HOOK_EVENT",
-    "GROK_SESSION_ID"]) delete process.env[name];
-  process.env[agent === "claude" ? "CLAUDE_PROJECT_DIR" : "CODEX_PROJECT_ROOT"] = ROOT;
+    "GROK_HOOK_EVENT", "GROK_SESSION_ID"]) delete process.env[name];
+  process.env.CLAUDE_PROJECT_DIR = ROOT;
   process.env.OPENWOLF_PROJECT_ROOT = ROOT;
   const cwd = typeof input.cwd === "string" ? input.cwd : ROOT;
   const payload = { ...input, cwd: ROOT };

@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Create or refresh a medicina-naturista session handoff or transfer local evidence between Claude and Codex when requested.
+description: Create or refresh a medicina-naturista session handoff when requested.
 ---
 
 # handoff

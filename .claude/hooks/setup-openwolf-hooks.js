@@ -13,7 +13,7 @@ if (!["--check", "--apply"].includes(mode)) {
 
 try {
   const pending = [];
-  for (const [file, agent] of [[".claude/settings.json", "claude"], [".codex/hooks.json", "codex"]]) {
+  for (const [file, agent] of [[".claude/settings.json", "claude"]]) {
     const target = path.join(root, file);
     const original = fs.readFileSync(target, "utf8");
     const settings = JSON.parse(original);
@@ -23,7 +23,7 @@ try {
         for (const hook of group.hooks || []) {
           const command = (hook.command || "").replaceAll("\\", "/");
           const native = command.match(/\/\.wolf\/hooks\/([\w-]+)\.js"?$/);
-          const adapter = command.match(/openwolf-compat\.js"?\s+(?:claude|codex)\s+([\w-]+)$/);
+          const adapter = command.match(/openwolf-compat\.js"?\s+claude\s+([\w-]+)$/);
           const name = native?.[1] || adapter?.[1];
           if (!name) continue;
           const script = path.join(root, ".wolf/hooks", `${name}.js`);
@@ -54,7 +54,7 @@ try {
     if (mode === "--apply") fs.writeFileSync(target, JSON.stringify(settings, null, 2) + "\n");
     console.log(`${mode === "--apply" ? "Updated" : "Needs update"}: ${file}`);
   }
-  if (!pending.length) console.log("OpenWolf adapters registered for Claude and Codex.");
+  if (!pending.length) console.log("OpenWolf adapters registered for Claude.");
   if (pending.length && mode === "--check") process.exitCode = 1;
 } catch (error) {
   console.error(error.message);

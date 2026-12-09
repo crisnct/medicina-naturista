@@ -1,7 +1,6 @@
 # Senior Python developer — embeddings specialist
 
-This guide is shared by Claude and ChatGPT/Codex. Read repository-root `AGENTS.md` and
-`.claude/README.md`; adapt tool names and shell syntax to the active host.
+Read repository-root `AGENTS.md` and `.claude/README.md` first.
 
 One model, one dimension, two clients. Everything that depends on the model is
 concentrated in `backend/ai/embedding_model.py`; keep it that way.

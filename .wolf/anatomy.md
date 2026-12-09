@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-09T13:34:40.689Z
-> Files: 795 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-09T15:09:13.262Z
+> Files: 803 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -10,13 +10,17 @@
 ## ./
 
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~5833 tok)
-- `CLAUDE.md` — Claude Code entry point (~384 tok)
+- `AGENTS.md` — AGENTS.md (~7732 tok)
+- `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~5780 tok)
 - `pyproject.toml` — " = ["E402"] (~629 tok)
 - `README.md` — Project documentation (~60231 tok)
 - `requirements-kge.txt` — The learned link prediction of level 4 (KGE, plan 2026-11-27 6.6), installed in its own virtual (~153 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
+
+## .agents/skills/handoff/
+
+- `SKILL.md` — handoff (~188 tok)
 
 ## .claude/
 
@@ -26,13 +30,22 @@
 
 ## .claude/agents/
 
-- `app-tester.md` — Environment (~3712 tok)
+- `app-tester.md` — Environment (~3652 tok)
+
+## .claude/commands/
+
+- `designqc.md` (~449 tok)
+- `handoff.md` (~296 tok)
+- `reframe.md` — Mode: migrate [framework] (~607 tok)
+- `security-audit.md` — Layer 1 — Dependencies (~579 tok)
 
 ## .claude/hooks/
 
 - `block-git-commit.js` — PreToolUse(Bash) guard: refuse any command that would create a commit or (~785 tok)
+- `openwolf-compat.js` — Keep harness translation outside OpenWolf's generated runtime, which updates overwrite. (~2607 tok)
 - `README.md` — Project documentation (~855 tok)
 - `ruff-format-check.js` — PostToolUse(Write|Edit|MultiEdit) advisory: after a .py file under src/ is (~1154 tok)
+- `setup-openwolf-hooks.js` — Reapply repository-owned adapters after OpenWolf regenerates harness registrations. (~847 tok)
 
 ## .claude/skills/medicina-engineering/
 
@@ -42,10 +55,14 @@
 - `draw-io.md` — draw.io diagrams (~920 tok)
 - `embeddings-engineering.md` — Senior Python developer — embeddings specialist (~2329 tok)
 - `python-code-review.md` — Senior Python lead — code review (~1190 tok)
-- `python-development.md` — Senior Python developer — general development (~3387 tok)
-- `SKILL.md` — Engineering roles for medicina-naturista (~971 tok)
+- `python-development.md` — Senior Python developer — general development (~3259 tok)
+- `SKILL.md` — Engineering roles for medicina-naturista (~1032 tok)
 - `xmind-architecture.md` — Senior architect — the architecture diagrams (~849 tok)
 - `xmind.md` — XMind 8 — file format and editing (~1060 tok)
+
+## .claude/skills/openwolf/
+
+- `SKILL.md` — OpenWolf Operating Protocol (~799 tok)
 
 ## .github/
 
@@ -660,7 +677,7 @@
 - `2026-11-25-performanta-colibri.md` — Analiza: viteza raportului cu Colibri (Qwen3.8-Flash-Next UD-Q2_0) (~3381 tok)
 - `2026-11-26-fereastra-modele-locale.md` — Plan: fereastra flotanta cu modelele AI locale incarcate (~1752 tok)
 - `2026-12-09-validare-europe-pmc-produse-raport.md` — Plan: validarea produselor din uz_intern / uz_extern cu studii din Europe PMC (~3906 tok)
-- `plan-review-search-paradedb.md` — Plan: external review of the lexical search in `search.py` (ParadeDB) (~2579 tok)
+- `plan-review-search-paradedb.md` — Plan: external review of the lexical search in `search.py` (ParadeDB) (~2581 tok)
 
 ## architecture/
 
@@ -739,7 +756,7 @@
 - `retrieval.py` — Local-only retrieval over the existing hybrid index. (~3036 tok)
 - `search_formula_learning.py` — Learning a better search score formula (plan 2026-11-27, 8.5 and 8.6, stage E13), with no I/O. (~6281 tok)
 - `search_formula_repository.py` — SQL of the search formula evaluation (migration 059 and the citation log of 046): the host's build (~1857 tok)
-- `search.py` — Offline search over the Postgres-backed medical index. Every fragment gets (~9760 tok)
+- `search.py` — Offline search over the Postgres-backed medical index. Every fragment gets (~11038 tok)
 - `vllm_embed_server.py` — Life cycle of the `vllm-embed` Compose service for an index build. (~1684 tok)
 
 ## src/backend/ai/prompts/

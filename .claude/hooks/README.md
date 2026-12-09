@@ -1,16 +1,14 @@
 # Project hooks
 
-Hooks owned by this repository, registered for Claude in `.claude/settings.json` and for
-Codex in `.codex/hooks.json`. The hooks under
+Hooks owned by this repository, registered for Claude in `.claude/settings.json`. The hooks under
 `.wolf/hooks/` belong to OpenWolf and are maintained separately — do not edit those here.
 
-## ChatGPT/Codex and manual use
+## Manual use
 
 Read repository-root `AGENTS.md` and `.claude/README.md`. These scripts work with Node
-from any assistant's terminal, but `.claude/settings.json` registers them only in Claude.
-Both configurations register the OpenWolf adapter and the no-commit guard. The adapter
-runs the Ruff check after each written file. A regex command check is advisory
-outside its registered host; it is not an OS security boundary.
+from any terminal. `.claude/settings.json` registers the OpenWolf adapter and the
+no-commit guard. The adapter runs the Ruff check after each written file. A regex
+command check is not an OS security boundary.
 
 From the repository root, in PowerShell or Bash:
 
@@ -23,13 +21,13 @@ The first command only checks the supplied command; it never executes Git. To ve
 blocking, supply `--command "git commit -m example"` and expect exit code 2. The file
 check runs Ruff without modifying the file. Both hooks retain Claude's JSON stdin
 contract; they also accept top-level `command`/`cmd` or `file_path` payloads for manual
-adapters. Codex patch translation is handled by `openwolf-compat.js`.
+use. `apply_patch` payload translation is handled by `openwolf-compat.js`.
 
 ## OpenWolf compatibility
 
-`openwolf-compat.js claude|codex <hook-name>` forwards native lifecycle events to
+`openwolf-compat.js claude <hook-name>` forwards native lifecycle events to
 OpenWolf and sets agent attribution explicitly. Claude's file payloads pass through;
-Codex `apply_patch` payloads are split into individual create, edit, move and delete
+`apply_patch` payloads are split into individual create, edit, move and delete
 observations. Each file gets its own event identifier derived from the tool call.
 Deletions remove stale anatomy entries using OpenWolf's locked store API. The adapter
 does not change OpenWolf's generated scripts or reconstruct historical empty sessions.
@@ -38,8 +36,6 @@ The Bash hook also registers literal, single-file PowerShell `Get-Content` reads
 Compound commands, globs and arbitrary shell writes are not interpreted as file events.
 Keep file edits in the host's dedicated edit tool for complete write bookkeeping.
 
-Both hosts share `.wolf/memory.md` and anatomy, while session state and usage attribution
-remain separate. A shared project journal does not synchronize the hosts' chat histories.
 Local command hooks require a host that supports them; cloud-orchestrated Work does not
 execute these local registrations.
 
@@ -51,8 +47,7 @@ node .claude/hooks/setup-openwolf-hooks.js --check
 ```
 
 The setup script preserves unrelated hooks and settings. Reload the sessions after
-configuration changes. Codex may require trust of changed hook definitions; approval
-belongs to the user and is not bypassed by these scripts. Run `openwolf.cmd status` and
+configuration changes. Run `openwolf.cmd status` and
 inspect new journal entries after real file edits. Initialization alone is not evidence
 that writes are being tracked.
 
@@ -95,7 +90,7 @@ output.
 ## `ruff-format-check.js`
 
 **Event:** `PostToolUse`, called by `openwolf-compat.js` after OpenWolf's
-`post-write.js` for each written file, in both hosts.
+`post-write.js` for each written file.
 
 After a `.py` file under `src/` is written, runs `ruff format --check` and `ruff check`
 on that one file — the two gates the CI `static` job applies to the whole tree. Exit 2

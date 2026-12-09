@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-09T13:34:40.689Z",
-    "fileCount": 795,
+    "lastScanned": "2026-12-09T15:09:13.262Z",
+    "fileCount": 803,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "8d1ce9b24f27115517f26e1f10a7af65c5f6c4e1cd567c21e21656e9af94bc55",
-    "storeUpdatedAt": "2026-12-09T13:34:40.703Z",
-    "rootHash": "8e64f310f557eff4"
+    "renderedHash": "dad3f611c243380925b5ce3d8564e225776273a64afc01437d4746ff44d45311",
+    "storeUpdatedAt": "2026-12-09T15:09:13.275Z",
+    "rootHash": "ecb437cea8dd53b5"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -39,29 +39,29 @@
     },
     ".claude/agents/app-tester.md": {
       "description": "Environment",
-      "tokens": 3712,
-      "hash": "220015ae67a0fa04",
-      "size": 14907,
-      "mtimeMs": 1793354869536.5154,
-      "updatedAt": "2026-10-30T10:07:49.835Z",
+      "tokens": 3652,
+      "hash": "90a8086048be1dba",
+      "size": 14670,
+      "mtimeMs": 1796828920722.1719,
+      "updatedAt": "2026-12-09T15:08:40.941Z",
       "source": "hook"
     },
     ".claude/skills/medicina-engineering/python-development.md": {
       "description": "Senior Python developer — general development",
-      "tokens": 3387,
-      "hash": "d05193570f6f3f3c",
-      "size": 13593,
-      "mtimeMs": 1793354875782.512,
-      "updatedAt": "2026-10-30T10:07:56.093Z",
+      "tokens": 3259,
+      "hash": "2970bde807582e09",
+      "size": 13084,
+      "mtimeMs": 1796828895381.4077,
+      "updatedAt": "2026-12-09T15:08:15.596Z",
       "source": "hook"
     },
     ".claude/skills/medicina-engineering/SKILL.md": {
       "description": "Engineering roles for medicina-naturista",
-      "tokens": 971,
-      "hash": "2a4040614a6af32d",
-      "size": 3903,
-      "mtimeMs": 1792223385839.301,
-      "updatedAt": "2026-10-17T07:49:46.162Z",
+      "tokens": 1032,
+      "hash": "47339384f173681c",
+      "size": 4148,
+      "mtimeMs": 1796828894490.3274,
+      "updatedAt": "2026-12-09T15:08:14.708Z",
       "source": "hook"
     },
     ".claude/skills/medicina-engineering/xmind-architecture.md": {
@@ -8322,11 +8322,11 @@
     },
     "AGENTS.md": {
       "description": "AGENTS.md",
-      "tokens": 5833,
-      "hash": "5577f2e28c645461",
-      "size": 23381,
-      "mtimeMs": 1796118262220.276,
-      "updatedAt": "2026-12-01T09:44:23.149Z",
+      "tokens": 7732,
+      "hash": "807af2d91c895514",
+      "size": 30974,
+      "mtimeMs": 1796828953030.0906,
+      "updatedAt": "2026-12-09T15:09:13.262Z",
       "source": "hook"
     },
     ".claude/README.md": {
@@ -8340,11 +8340,11 @@
     },
     "CLAUDE.md": {
       "description": "Claude Code entry point",
-      "tokens": 384,
-      "hash": "82851b3507e6faf6",
-      "size": 1534,
-      "mtimeMs": 1793354902711.7524,
-      "updatedAt": "2026-10-30T10:08:23.013Z",
+      "tokens": 377,
+      "hash": "ba744c1cde49d6f4",
+      "size": 1506,
+      "mtimeMs": 1796828951148.1675,
+      "updatedAt": "2026-12-09T15:09:11.387Z",
       "source": "hook"
     },
     "src/backend/reporting/recommendations.py": {
@@ -13048,180 +13048,194 @@
     },
     "src/backend/ai/search.py": {
       "description": "Offline search over the Postgres-backed medical index. Every fragment gets",
-      "tokens": 9760,
-      "hash": "c6aca68274bb3f39",
-      "size": 34167,
-      "mtimeMs": 1796040719479.468,
-      "updatedAt": "2026-11-30T12:11:59.734Z",
+      "tokens": 11038,
+      "hash": "d9f6c5ea63cdf9c2",
+      "size": 38641,
+      "mtimeMs": 1796828787722.031,
+      "updatedAt": "2026-12-09T15:06:28.674Z",
       "source": "hook",
       "symbols": [
         {
           "name": "SearchSignals",
           "kind": "class",
-          "startLine": 49,
-          "endLine": 107,
-          "tokens": 726
+          "startLine": 53,
+          "endLine": 125,
+          "tokens": 850
         },
         {
           "name": "score_sql",
           "kind": "fn",
-          "startLine": 108,
-          "endLine": 119,
-          "tokens": 224
+          "startLine": 126,
+          "endLine": 139,
+          "tokens": 262
         },
         {
           "name": "effective_signals",
           "kind": "fn",
-          "startLine": 120,
-          "endLine": 136,
-          "tokens": 258
+          "startLine": 140,
+          "endLine": 168,
+          "tokens": 364
         },
         {
           "name": "fragment_ceiling",
           "kind": "fn",
-          "startLine": 137,
-          "endLine": 149,
-          "tokens": 158
+          "startLine": 169,
+          "endLine": 182,
+          "tokens": 172
         },
         {
           "name": "max_score",
           "kind": "fn",
-          "startLine": 150,
-          "endLine": 160,
+          "startLine": 183,
+          "endLine": 193,
           "tokens": 123
         },
         {
           "name": "evidence_heading_prefix",
           "kind": "fn",
-          "startLine": 161,
-          "endLine": 165,
+          "startLine": 194,
+          "endLine": 198,
           "tokens": 58
         },
         {
           "name": "_words",
           "kind": "fn",
-          "startLine": 166,
-          "endLine": 171,
+          "startLine": 199,
+          "endLine": 204,
           "tokens": 70
         },
         {
           "name": "_fold",
           "kind": "fn",
-          "startLine": 172,
-          "endLine": 178,
+          "startLine": 205,
+          "endLine": 211,
           "tokens": 100
         },
         {
           "name": "_query_words",
           "kind": "fn",
-          "startLine": 179,
-          "endLine": 203,
-          "tokens": 368
+          "startLine": 212,
+          "endLine": 238,
+          "tokens": 424
         },
         {
           "name": "_Parameters",
           "kind": "class",
-          "startLine": 204,
-          "endLine": 214,
+          "startLine": 239,
+          "endLine": 249,
           "tokens": 96
         },
         {
           "name": "_terms_clause",
           "kind": "fn",
-          "startLine": 215,
-          "endLine": 225,
+          "startLine": 250,
+          "endLine": 260,
           "tokens": 147
         },
         {
           "name": "_phrase_clause",
           "kind": "fn",
-          "startLine": 226,
-          "endLine": 233,
+          "startLine": 261,
+          "endLine": 268,
           "tokens": 114
         },
         {
           "name": "_field_clauses",
           "kind": "fn",
-          "startLine": 234,
-          "endLine": 251,
+          "startLine": 269,
+          "endLine": 286,
           "tokens": 262
         },
         {
           "name": "lexical_terms",
           "kind": "fn",
-          "startLine": 252,
-          "endLine": 264,
+          "startLine": 287,
+          "endLine": 299,
           "tokens": 144
         },
         {
           "name": "lexical_query",
           "kind": "fn",
-          "startLine": 265,
-          "endLine": 421,
-          "tokens": 2368
+          "startLine": 300,
+          "endLine": 482,
+          "tokens": 2789
         },
         {
           "name": "question_run",
           "kind": "fn",
-          "startLine": 422,
-          "endLine": 430,
+          "startLine": 483,
+          "endLine": 491,
           "tokens": 114
         },
         {
           "name": "formula_uses_questions",
           "kind": "fn",
-          "startLine": 431,
-          "endLine": 496,
-          "tokens": 1013
+          "startLine": 492,
+          "endLine": 497,
+          "tokens": 76
+        },
+        {
+          "name": "l5_question_run",
+          "kind": "fn",
+          "startLine": 498,
+          "endLine": 506,
+          "tokens": 93
+        },
+        {
+          "name": "formula_uses_l5_questions",
+          "kind": "fn",
+          "startLine": 507,
+          "endLine": 572,
+          "tokens": 1014
         },
         {
           "name": "rank",
           "kind": "fn",
-          "startLine": 497,
-          "endLine": 511,
+          "startLine": 573,
+          "endLine": 587,
           "tokens": 153
         },
         {
           "name": "_rank",
           "kind": "fn",
-          "startLine": 512,
-          "endLine": 626,
-          "tokens": 1631
+          "startLine": 588,
+          "endLine": 722,
+          "tokens": 1866
         },
         {
           "name": "_lexical_band_width",
           "kind": "fn",
-          "startLine": 627,
-          "endLine": 631,
+          "startLine": 723,
+          "endLine": 727,
           "tokens": 50
         },
         {
           "name": "_finite_rank",
           "kind": "fn",
-          "startLine": 632,
-          "endLine": 637,
+          "startLine": 728,
+          "endLine": 733,
           "tokens": 72
         },
         {
           "name": "published_query_model",
           "kind": "fn",
-          "startLine": 638,
-          "endLine": 647,
+          "startLine": 734,
+          "endLine": 743,
           "tokens": 151
         },
         {
           "name": "warm_up",
           "kind": "fn",
-          "startLine": 648,
-          "endLine": 652,
+          "startLine": 744,
+          "endLine": 748,
           "tokens": 55
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 653,
-          "endLine": 704,
-          "tokens": 618
+          "startLine": 749,
+          "endLine": 800,
+          "tokens": 625
         }
       ]
     },
@@ -24140,11 +24154,11 @@
     },
     "aiplans/plan-review-search-paradedb.md": {
       "description": "Plan: external review of the lexical search in `search.py` (ParadeDB)",
-      "tokens": 2579,
-      "hash": "7a937d884cef0b43",
-      "size": 10315,
-      "mtimeMs": 1796822380748.2517,
-      "updatedAt": "2026-12-09T13:19:40.975Z",
+      "tokens": 2581,
+      "hash": "f5400e3c6ee4a58d",
+      "size": 10321,
+      "mtimeMs": 1796828805680.812,
+      "updatedAt": "2026-12-09T15:06:45.909Z",
       "source": "hook"
     },
     "aiPlans/plan-atentionari-din-sursa-migrare.md": {
@@ -24155,6 +24169,143 @@
       "mtimeMs": 1796823280468.59,
       "updatedAt": "2026-12-09T13:34:40.689Z",
       "source": "hook"
+    },
+    ".claude/commands/handoff.md": {
+      "description": "",
+      "tokens": 296,
+      "hash": "bf880e8227164c8d",
+      "size": 1188,
+      "mtimeMs": 1796828917258.5479,
+      "updatedAt": "2026-12-09T15:08:37.490Z",
+      "source": "hook"
+    },
+    ".claude/commands/designqc.md": {
+      "description": "",
+      "tokens": 449,
+      "hash": "395ebb440c8acaa0",
+      "size": 1794,
+      "mtimeMs": 1796828918144.417,
+      "updatedAt": "2026-12-09T15:08:38.362Z",
+      "source": "hook"
+    },
+    ".claude/commands/reframe.md": {
+      "description": "Mode: migrate [framework]",
+      "tokens": 607,
+      "hash": "dc0561621b464a25",
+      "size": 2446,
+      "mtimeMs": 1796828918960.0989,
+      "updatedAt": "2026-12-09T15:08:39.179Z",
+      "source": "hook"
+    },
+    ".claude/commands/security-audit.md": {
+      "description": "Layer 1 — Dependencies",
+      "tokens": 579,
+      "hash": "aa6f7eb9edf34970",
+      "size": 2336,
+      "mtimeMs": 1796828919876.944,
+      "updatedAt": "2026-12-09T15:08:40.089Z",
+      "source": "hook"
+    },
+    ".claude/skills/openwolf/SKILL.md": {
+      "description": "OpenWolf Operating Protocol",
+      "tokens": 799,
+      "hash": "fe9ac14e889e5a57",
+      "size": 3193,
+      "mtimeMs": 1796828922406.6638,
+      "updatedAt": "2026-12-09T15:08:42.624Z",
+      "source": "hook"
+    },
+    ".agents/skills/handoff/SKILL.md": {
+      "description": "handoff",
+      "tokens": 188,
+      "hash": "2cab23a9f6691490",
+      "size": 751,
+      "mtimeMs": 1796828931696.124,
+      "updatedAt": "2026-12-09T15:08:51.975Z",
+      "source": "hook"
+    },
+    ".claude/hooks/setup-openwolf-hooks.js": {
+      "description": "Reapply repository-owned adapters after OpenWolf regenerates harness registrations.",
+      "tokens": 847,
+      "hash": "989b16b34a4548cb",
+      "size": 2964,
+      "mtimeMs": 1796828936376.4282,
+      "updatedAt": "2026-12-09T15:08:56.633Z",
+      "source": "hook"
+    },
+    ".claude/hooks/openwolf-compat.js": {
+      "description": "Keep harness translation outside OpenWolf's generated runtime, which updates overwrite.",
+      "tokens": 2607,
+      "hash": "adbab9800be190f7",
+      "size": 9125,
+      "mtimeMs": 1796828940020.9226,
+      "updatedAt": "2026-12-09T15:09:00.237Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "patchFiles",
+          "kind": "fn",
+          "startLine": 17,
+          "endLine": 37,
+          "tokens": 276
+        },
+        {
+          "name": "projectFile",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 45,
+          "tokens": 79
+        },
+        {
+          "name": "runHook",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 60,
+          "tokens": 192
+        },
+        {
+          "name": "emit",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 88,
+          "tokens": 297
+        },
+        {
+          "name": "runtime",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 93,
+          "tokens": 61
+        },
+        {
+          "name": "deletedFile",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 117,
+          "tokens": 324
+        },
+        {
+          "name": "failed",
+          "kind": "fn",
+          "startLine": 118,
+          "endLine": 123,
+          "tokens": 76
+        },
+        {
+          "name": "powershellRead",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 134,
+          "tokens": 152
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 135,
+          "endLine": 209,
+          "tokens": 985
+        }
+      ]
     }
   },
   "preamble": [

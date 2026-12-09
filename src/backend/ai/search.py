@@ -220,10 +220,12 @@ def _query_words(segment: str) -> list[str]:
 # by the index itself (language stemmer, lowercase, diacritics folded), so none of that
 # is done here, and the user's text only ever travels as a bound parameter.
 #   * a plain expression, without its generic words (see _query_words()): the share of
-#     its words (TERMS_MATCH_FRACTION, rounded up) in
-#     any order, or the words as a phrase (up to PHRASE_SLOP words in between), which
-#     scores PHRASE_BOOST times more; found in the heading it scores HEADING_BOOST
-#     times more than in the text.
+#     its words (TERMS_MATCH_FRACTION, rounded up) anywhere in the field, plus, for two or
+#     more words, the words as a phrase (up to PHRASE_SLOP words in between). The two
+#     clauses are summed: a phrase match always matches the terms clause too (it needs
+#     every word), so it scores terms + PHRASE_BOOST * phrase, above the same words
+#     scattered. Found in the heading, a clause scores HEADING_BOOST times more than in
+#     the text.
 #   * an expression that IS a condition (QuerySegment.whole_condition, an exact term or
 #     a near-identical spelling of one): every name of the condition as a phrase.
 # The index has one stemmer per language (idx_chunks_bm25, migration 044).

@@ -6,7 +6,7 @@ description: Senior-engineer role guides for this repository — Python developm
 # Engineering roles for medicina-naturista
 
 Read the repository-root `AGENTS.md` first — it holds the shared project contract and invariants.
-Read `.claude/README.md` for tool, shell and hook differences between Claude and ChatGPT/Codex.
+Read `.claude/README.md` for tool, shell and hook notes.
 This file only
 routes you to the right role guide; each one encodes how *this* codebase does the work.
 
@@ -45,10 +45,9 @@ owns the conventions, fixtures and CI collection rules. These guides say how to 
 delegate only when the user or applicable instructions authorize delegation and the host
 supports it. Preserve user restrictions on creating new tests.
 
-## Checks across assistant hosts
+## Checks
 
-Claude registers two project hooks (`.claude/hooks/README.md`). ChatGPT/Codex must
-perform the equivalent checks explicitly unless matching hooks are verified installed:
+Claude registers two project hooks (`.claude/hooks/README.md`) that enforce:
 
 - **Commits are blocked.** `git commit`, `merge`, `revert`, `cherry-pick`, `am`, `rebase`
   and `push` are refused — committing is the user's decision. Do the work in the working

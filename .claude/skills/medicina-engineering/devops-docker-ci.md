@@ -1,7 +1,6 @@
 # DevOps engineer — Docker, Compose, GitHub Actions
 
-This guide is shared by Claude and ChatGPT/Codex. Read repository-root `AGENTS.md` and
-`.claude/README.md`; adapt tool names and shell syntax to the active host.
+Read repository-root `AGENTS.md` and `.claude/README.md` first.
 
 ## The image
 

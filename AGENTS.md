@@ -1,15 +1,15 @@
 # AGENTS.md
 
-Shared repository contract for Claude Code and ChatGPT/Codex with workspace access.
-Read `.claude/README.md` for host-specific tools, shell syntax and skill entry points.
+Repository contract for Claude Code with workspace access.
+Read `.claude/README.md` for tools, shell syntax and skill entry points.
 
 ## Shared workflows
 
 - Engineering: `.claude/skills/medicina-engineering/SKILL.md`; read only the relevant role guides.
 - Testing: `.claude/agents/app-tester.md` is a shared role; delegation is optional and must be authorized.
 - OpenWolf: `.claude/rules/openwolf.md` and `.claude/skills/openwolf/SKILL.md`. Hooks are automatic only where installed; use `rg` if its CLI is unavailable. Do not fabricate bookkeeping.
-- Handoff, design review, reframing and security audit: `.claude/commands/`; Codex adapters live in `.agents/skills/`. Read a workflow only when it applies.
-- Claude configuration in `.claude/settings.json` and `.claude/launch.json` is not Codex configuration. Enforce the no-commit policy and run Ruff even without hooks.
+- Handoff, design review, reframing and security audit: `.claude/commands/`; skill adapters live in `.agents/skills/`. Read a workflow only when it applies.
+- Enforce the no-commit policy and run Ruff even without hooks.
 - Preserve current user restrictions: modify or run existing tests; do not add test files or test cases. Memory writes require authorization under the current session rules.
 
 ## What this is

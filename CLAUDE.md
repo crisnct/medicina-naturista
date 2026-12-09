@@ -1,14 +1,14 @@
 # Claude Code entry point
 
 Read and follow [AGENTS.md](AGENTS.md) before working in this repository. It is the
-shared project contract for Claude Code and ChatGPT/Codex: what the app is (a bilingual
+shared project contract for Claude Code: what the app is (a bilingual
 RO/EN naturopathy assistant with a local hybrid-retrieval index), the layout, the commands
 for tests and CI, the conventions and the invariants that must not be broken.
 
-Read [.claude/README.md](.claude/README.md) for workflow discovery and host differences.
-Claude-specific hooks remain registered in `.claude/settings.json`; reusable role
-guides and commands remain under `.claude/` and are exposed to Codex through
-`.agents/skills/`. Keep project-wide instructions in `AGENTS.md` to avoid drift.
+Read [.claude/README.md](.claude/README.md) for workflow discovery.
+Claude hooks are registered in `.claude/settings.json`; reusable role guides and
+commands live under `.claude/` and are exposed as skills through `.agents/skills/`.
+Keep project-wide instructions in `AGENTS.md` to avoid drift.
 
 Claude-enforced policies, in short (details in `AGENTS.md` and `.claude/hooks/README.md`):
 

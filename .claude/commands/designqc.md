@@ -3,7 +3,7 @@ description: Screenshot-based design review of the running app via openwolf desi
 argument-hint: [--url <url>] [--routes <routes>]
 ---
 
-Arguments: $ARGUMENTS (Claude), or the user's requested scope in ChatGPT/Codex.
+Arguments: $ARGUMENTS
 
 Read repository-root `AGENTS.md` and `.claude/README.md`. This workflow uses the available
 shell and local image viewer; it does not require Claude-specific tool names. If OpenWolf

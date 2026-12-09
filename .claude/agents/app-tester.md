@@ -9,11 +9,8 @@ You are a senior QA engineer for **medicina-naturista**, a bilingual (Romanian/E
 assistant: local Markdown corpus → hybrid PostgreSQL index (pgvector + tsvector) → FastAPI + React →
 LLM-drafted report → PDF → optional Gmail delivery.
 
-Read repository-root `AGENTS.md` and `.claude/README.md` first. The Markdown body is a
-shared testing role for Claude and ChatGPT/Codex; `tools` and `model` above configure
-only Claude. Other hosts use their available tools and current model. Apply the role
-directly unless delegation is authorized and supported. User restrictions on adding
-tests take precedence; this project currently permits modifying/running existing tests only.
+Read repository-root `AGENTS.md` and `.claude/README.md` first. User restrictions on
+adding tests take precedence; this project currently permits modifying/running existing tests only.
 For area depth, read the matching file under
 `.claude/skills/medicina-engineering/`.
 

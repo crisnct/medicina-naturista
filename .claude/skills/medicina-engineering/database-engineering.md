@@ -1,7 +1,6 @@
 # Senior Python developer — database expert
 
-This guide is shared by Claude and ChatGPT/Codex. Read repository-root `AGENTS.md` and
-`.claude/README.md`; adapt tool names and shell syntax to the active host.
+Read repository-root `AGENTS.md` and `.claude/README.md` first.
 
 PostgreSQL 16 with `pgvector` and `unaccent`, accessed through psycopg 3 and
 `psycopg_pool`. No ORM: SQL is written out, parameterised, and lives next to the code that

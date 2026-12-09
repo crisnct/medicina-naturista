@@ -5,11 +5,10 @@ description: OpenWolf operating protocol for this project. Load when starting mu
 
 # OpenWolf Operating Protocol
 
-Read repository-root `AGENTS.md` and `.claude/README.md` for the shared contract and host
-compatibility. This protocol applies to Claude and ChatGPT/Codex. Bookkeeping is automatic
-only when OpenWolf hooks are installed in the current host. Claude's `.claude/settings.json`
-does not establish that for Codex. Never manually update `.wolf/anatomy.md`; use the CLI
-when available. Memory writes require authorization under the current session's rules.
+Read repository-root `AGENTS.md` and `.claude/README.md` for the shared contract.
+Bookkeeping is automatic only when OpenWolf hooks are installed. Never manually update
+`.wolf/anatomy.md`; use the CLI when available. Memory writes require authorization
+under the current session's rules.
 
 ## Session resume
 
@@ -43,8 +42,7 @@ After fixing any bug, failed test, failed build, or user-reported problem: appen
 
 ## Session end
 
-When handoff is requested, follow `.claude/commands/handoff.md`: Claude may use `/handoff`,
-while ChatGPT/Codex may invoke the handoff skill or read the workflow directly. Preserve
+When handoff is requested, follow `.claude/commands/handoff.md` (`/handoff`). Preserve
 unfinished work. Write session memory or learnings only when authorized; never invent
 hook-maintained entries, session IDs or successful runs.
 
