@@ -38,12 +38,17 @@ from backend.ai.search_formula_learning import (
 from backend.ai.search_formula_repository import SearchFormulaRepository
 from backend.config import Settings, configure_settings
 from backend.core.language import Language, language_scope
+from backend.core.learning import FORMULA_LEVEL
 from scripts.build_knowledge import BuildStopped, StopSignal
 from scripts.evaluate_retrieval import CASES_PATH, load_cases, load_chunk_index, relevant_ids
 
+# Every signal the formula can weigh, the level-5 questions (E) too.
+FORMULA_SIGNALS = replace(ALL_SIGNALS, l5_questions=True)
+
 logger = logging.getLogger("naturist.knowledge")
 
-LEVEL = 5
+# The formula's job number in the learning queue (core.learning.FORMULA_LEVEL; it was 5 until L5).
+LEVEL = FORMULA_LEVEL
 # The labelled queries are Romanian: the formula is one for every language, and the ranks do not
 # depend on the language of the report that cited a fragment.
 QUERY_LANGUAGE: Language = "ro"
@@ -102,19 +107,22 @@ def collect_queries(
             if kept is not None and kept.get("key") == collection.key:
                 collection.restore(kept)
             index = load_chunk_index()
-            rank("warmup", signals=ALL_SIGNALS)
+            rank("warmup", signals=FORMULA_SIGNALS)
             progress.step("collecting", len(collection.queries), len(cases))
             for position, case in enumerate(cases, start=1):
                 if position <= len(collection.queries):
                     continue
                 if stop.requested():
                     raise BuildStopped
-                results = rank(case["query"], signals=ALL_SIGNALS)
+                results = rank(case["query"], signals=FORMULA_SIGNALS)
                 relevant = relevant_ids(case, index)
                 signals, chunk_ids = signals_from_results(results)
                 used = results[0]["signals"] if results else None
                 collection.questions = collection.questions or (
                     isinstance(used, SearchSignals) and used.questions
+                )
+                collection.l5_questions = collection.l5_questions or (
+                    isinstance(used, SearchSignals) and used.l5_questions
                 )
                 collection.queries.append(
                     Query(
@@ -146,6 +154,7 @@ class Collection:
     def __init__(self) -> None:
         self.queries: list[Query] = []
         self.questions = False
+        self.l5_questions = False
         self.key: dict[str, Any] | None = None
 
     def saved(self) -> dict[str, Any] | None:
@@ -154,6 +163,7 @@ class Collection:
         return {
             "key": self.key,
             "questions": self.questions,
+            "l5_questions": self.l5_questions,
             "queries": [
                 {
                     "signals": [
@@ -170,10 +180,13 @@ class Collection:
 
     def restore(self, kept: Mapping[str, Any]) -> None:
         self.questions = bool(kept.get("questions"))
+        self.l5_questions = bool(kept.get("l5_questions"))
         self.queries = []
         for item in kept.get("queries", []):
+            # A collection kept before the level-5 rank (H) has one column less: H infinite.
             rows = [
                 [math.inf if value is None else float(value) for value in row]
+                + [math.inf] * (len(TERMS) - len(row))
                 for row in item["signals"]
             ]
             signals = np.array(rows, dtype=np.float64).reshape(len(rows), len(TERMS))
@@ -289,6 +302,7 @@ def build_formula(
             settings.search_rrf_k,
             store.report_logs(),
             questions=questions,
+            l5_questions=collection.l5_questions,
             progress=evaluating,
             check=check,
         )

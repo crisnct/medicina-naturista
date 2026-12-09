@@ -134,14 +134,14 @@ _KNOWLEDGE_PATTERNS = (
         r"|doresc|vreau sa vad) )?"
         r"(?:(?:toate )?(?P<knowledge>cunostintele|cunostinte)"
         r"(?: (?:de pe|de la|din|pe|la|de))? )?"
-        r"(?:(?P<word>nivelul|nivelului|nivel|level) l?(?P<level>[0-4])|l(?P<short>[0-4]))"
+        r"(?:(?P<word>nivelul|nivelului|nivel|level) l?(?P<level>[0-5])|l(?P<short>[0-5]))"
         r"(?: (?:despre|pentru|legate de|privind|cu privire la) (?P<subject>.+))?"
     ),
     re.compile(
         r"(?:please )?"
         r"(?:(?:show me|give me|show|list|display|i want|i d like) )?"
         r"(?:(?:all )?(?:the )?(?P<knowledge>knowledge)(?: (?:on|from|at|of|in))?(?: the)? )?"
-        r"(?:(?P<word>level) l?(?P<level>[0-4])|l(?P<short>[0-4]))(?: knowledge)?"
+        r"(?:(?P<word>level) l?(?P<level>[0-5])|l(?P<short>[0-5]))(?: knowledge)?"
         r"(?: (?:about|on|for|regarding|related to) (?P<subject>.+))?"
     ),
 )

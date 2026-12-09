@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { ApiError } from "../api/client";
 import type {
   LearningDatasetOption, LearningDatasetState, LearningFormulaState, LearningLanguageState, LearningLevelState,
-  LearningLevelStatus, LearningOutdatedReason, LearningState,
+  LearningLevelStatus, LearningLoopState, LearningOutdatedReason, LearningState,
 } from "../api/types";
 import { useLearning, useRetryLearning, useStartLearning, useStopLearning } from "../hooks/useLearning";
 import { useLocalModels } from "../hooks/useLocalModels";
@@ -34,6 +34,7 @@ const LEVEL_NAMES = {
   2: "interface.learning_level_2",
   3: "interface.learning_level_3",
   4: "interface.learning_level_4",
+  5: "interface.learning_level_5",
 } as const;
 const PHASE_LABELS = {
   extracting: "interface.learning_phase_extracting",
@@ -46,6 +47,7 @@ const PHASE_LABELS = {
   rules: "interface.learning_phase_rules",
   patterns: "interface.learning_phase_patterns",
   discovering: "interface.learning_phase_discovering",
+  dreaming: "interface.learning_phase_dreaming",
   generating: "interface.learning_phase_generating",
   deriving: "interface.learning_phase_deriving",
   tuning: "interface.learning_phase_tuning",
@@ -111,13 +113,17 @@ const PREPARATION_UNITS: Record<number, Record<string, UnitKey>> = {
 };
 // A level whose build process exists: it can be stopped, not started.
 const WORKING = new Set(["running", "stopping", "paused_for_report"]);
-// The unit of each level's dataset sizes; 5 is the search formula.
+// The search formula's evaluation runs as an internal job number (core.learning.FORMULA_LEVEL),
+// higher than every level so it stays last in the queue; level 5 is now L5 knowledge.
+const FORMULA_LEVEL = 9;
+// The unit of each level's dataset sizes; the formula job (9) counts labelled queries.
 const DATASET_UNITS = {
   1: "interface.learning_dataset_units_1",
   2: "interface.learning_dataset_units_2",
   3: "interface.learning_dataset_units_3",
   4: "interface.learning_dataset_units_4",
   5: "interface.learning_dataset_units_5",
+  9: "interface.learning_dataset_units_formula",
 } as const;
 // The dataset size the admin chose per level (plan 2026-12-08), kept in this browser: {"1": 2000}.
 // A level without one runs on all its data.
@@ -170,6 +176,8 @@ function summary(state: LearningState | undefined, failed: boolean): string | nu
     const level = working.level;
     if (working.status === "stopping") return tr("interface.learning_summary_stopping", { level });
     if (working.status === "paused_for_report") return tr("interface.learning_summary_paused", { level });
+    // The loop of level 5 has no time left to estimate.
+    if (working.loop) return tr("interface.learning_summary_loop", { level });
     return working.etaSeconds === null
       ? tr("interface.learning_summary_estimating", { level })
       : tr("interface.learning_summary_running", { level, eta: formatEta(working.etaSeconds) });
@@ -196,7 +204,7 @@ function readDatasetChoices(): DatasetChoices {
     const raw: unknown = JSON.parse(localStorage.getItem(DATASET_KEY) ?? "{}");
     if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return {};
     return Object.fromEntries(Object.entries(raw)
-      .filter(([level, size]) => /^[1-5]$/.test(level) && Number.isInteger(size) && size > 0)
+      .filter(([level, size]) => /^([1-5]|9)$/.test(level) && Number.isInteger(size) && size > 0)
       .map(([level, size]) => [Number(level), size as number]));
   } catch {
     return {};
@@ -230,7 +238,7 @@ function startSizes(state: LearningState | undefined, choices: DatasetChoices): 
   const sizes: Record<number, number> = {};
   const datasets: [number, LearningDatasetState | undefined][] = [
     ...(state?.levels ?? []).map((level): [number, LearningDatasetState | undefined] => [level.level, level.dataset]),
-    [5, state?.formula?.dataset],
+    [FORMULA_LEVEL, state?.formula?.dataset],
   ];
   for (const [level, dataset] of datasets) {
     const size = chosenSize(dataset, choices[level]);
@@ -527,11 +535,42 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop }: {
               </>
             )}
           </>
-        ) : "—"}
+        ) : level.loop ? null : "—"}
+        {level.loop && <LoopFigures loop={level.loop} />}
       </td>
       {dataset ? <DatasetCell {...dataset} /> : <td className="learning-dataset">—</td>}
       <CommandCell dataset={dataset}>{command}</CommandCell>
     </tr>
+  );
+}
+
+// The loop of level 5 has no time left: its newest run's figures instead (plan 2026-12-08, 6).
+function LoopFigures({ loop }: { loop: LearningLoopState }) {
+  return (
+    <>
+      <span className="learning-phase learning-loop">
+        {tr("interface.learning_loop_started", {
+          started: loop.startedUtc ? formatDate(loop.startedUtc) : "—",
+          epoch: number(loop.epoch),
+          iterations: number(loop.iterations),
+        })}
+      </span>
+      <span className="learning-phase learning-loop">
+        {tr("interface.learning_loop_figures", {
+          population: number(loop.population),
+          written: number(loop.written),
+          per_hour: loop.newPerHour === null ? "—" : number(Math.round(loop.newPerHour)),
+        })}
+      </span>
+      {loop.plausibleShare !== null && (
+        <span className="learning-phase learning-loop">
+          {tr("interface.learning_loop_plausible", {
+            share: number(Math.round(loop.plausibleShare * 100)),
+            strategy: loop.bestStrategy ?? "—",
+          })}
+        </span>
+      )}
+    </>
   );
 }
 
@@ -548,7 +587,7 @@ const FORMULA_STATUS: Record<LearningFormulaState["status"], LearningLevelStatus
 
 function formulaAsLevel(formula: LearningFormulaState): LearningLevelState {
   return {
-    level: 5,
+    level: FORMULA_LEVEL,
     implemented: true,
     model: "",
     status: FORMULA_STATUS[formula.status],
@@ -578,20 +617,20 @@ function FormulaRow({ formula, state, busy, choice, onChoose, onStart, onStop }:
   if (working) {
     command = (
       <button type="button" className="learning-command learning-command-stop"
-        disabled={!canCommand || formula.status === "stopping"} onClick={() => onStop(5)}>
+        disabled={!canCommand || formula.status === "stopping"} onClick={() => onStop(FORMULA_LEVEL)}>
         <CommandIcon kind="pause" />{tr("interface.learning_stop")}
       </button>
     );
   } else if (formula.status === "queued") {
     command = (
-      <button type="button" className="learning-command" disabled={!canCommand} onClick={() => onStop(5)}>
+      <button type="button" className="learning-command" disabled={!canCommand} onClick={() => onStop(FORMULA_LEVEL)}>
         {tr("interface.learning_cancel")}
       </button>
     );
   } else {
     command = (
       <button type="button" className="learning-command learning-command-start"
-        disabled={!canCommand || state.indexMaintenance || state.externalBuild} onClick={() => onStart(5)}>
+        disabled={!canCommand || state.indexMaintenance || state.externalBuild} onClick={() => onStart(FORMULA_LEVEL)}>
         <CommandIcon kind="play" />{tr("interface.learning_start")}
       </button>
     );
@@ -613,17 +652,17 @@ function FormulaRow({ formula, state, busy, choice, onChoose, onStart, onStop }:
     if (formula.outcome === "not_better") details.push(tr("interface.learning_formula_outcome_not_better"));
   }
   const dataset: DatasetProps = {
-    level: 5, label: "f(x)", dataset: formula.dataset, choice,
+    level: FORMULA_LEVEL, label: "f(x)", dataset: formula.dataset, choice,
     locked: working || formula.status === "queued", showPublished: false, onChoose,
   };
   const label = working || formula.status === "queued" || formula.status === "stopped"
     ? tr(STATUS_LABELS[FORMULA_STATUS[formula.status]])
     : tr(evaluated ? "interface.learning_formula_evaluated" : "interface.learning_formula_not_evaluated");
   return (
-    <tr className={`learning-level-5${formula.status === "running" || formula.status === "stopping" ? " learning-row-active" : ""}`}>
+    <tr className={`learning-level-formula${formula.status === "running" || formula.status === "stopping" ? " learning-row-active" : ""}`}>
       <th scope="row" className="learning-level-cell">
         <span className="learning-level">f(x)</span>
-        <span className="learning-level-name">{tr("interface.learning_level_5")}</span>
+        <span className="learning-level-name">{tr("interface.learning_formula_title")}</span>
       </th>
       <td>
         <span className={`learning-status learning-status-${FORMULA_STATUS[formula.status]}${
@@ -739,6 +778,10 @@ function LearningDialog({ state, error, onClose }: {
       stop.mutate(learningLevel.level + 1);
     }
   };
+  // The title row takes the colour of the level learning now and pulses with it.
+  const activeLevel = levels.find((level) => WORKING.has(level.status));
+  const headerTone = activeLevel !== undefined ? `l${activeLevel.level}`
+    : formulaStatus !== undefined && WORKING.has(formulaStatus) ? "formula" : null;
   const failedExit = state?.lastExit?.outcome === "failed" ? state.lastExit : null;
   const commandFailure = start.error ?? stop.error ?? retry.error;
   // A level-4 run waiting for GPU memory before its KGE training (Ollama already stopped): the admin
@@ -751,7 +794,7 @@ function LearningDialog({ state, error, onClose }: {
   return createPortal(
     <dialog ref={dialogRef} className="learning-dialog" aria-labelledby="learning-dialog-title"
       onCancel={(event) => { event.preventDefault(); onClose(); }}>
-      <header className="learning-dialog-header">
+      <header className={`learning-dialog-header${headerTone ? ` learning-header-active learning-header-${headerTone}` : ""}`}>
         <h2 id="learning-dialog-title">{tr("interface.learning_title")}</h2>
         <div className="learning-dialog-header-end">
           <GpuTemperature celsius={hostState.data?.gpuTemperatureC} />
@@ -821,7 +864,7 @@ function LearningDialog({ state, error, onClose }: {
                 ))}
                 {state.formula && (
                   <FormulaRow formula={state.formula} state={state} busy={busy}
-                    choice={choices[5]} onChoose={choose}
+                    choice={choices[FORMULA_LEVEL]} onChoose={choose}
                     onStart={(value) => startLevel(value)} onStop={stopLevel} />
                 )}
               </tbody>
@@ -879,11 +922,6 @@ function LearningDialog({ state, error, onClose }: {
                 onChange={(event) => toggleContinue(event.target.checked)} />
               {tr("interface.learning_continue_next")}
             </label>
-            <button type="button" className="secondary-button learning-stop-all"
-              disabled={busy || !state.agentAvailable || !(working || state.externalBuild)}
-              onClick={() => stopLevel(null)}>
-              <CommandIcon kind="stop" />{tr("interface.learning_stop_all")}
-            </button>
           </div>
           </div>
         </>
@@ -968,10 +1006,13 @@ export function LearningControl() {
   const query = useLearning(open);
   const text = summary(query.data, query.isError && query.data === undefined);
   const learning = query.data?.levels.find((level) => LEARNING.has(level.status));
+  const formulaStatus = query.data?.formula?.status;
+  const tone = learning ? `l${learning.level}`
+    : formulaStatus !== undefined && LEARNING.has(formulaStatus) ? "formula" : null;
   useFinishedChime(query.data);
   return (
     <>
-      <button type="button" className={`learning-button${learning ? ` learning-button-active learning-button-l${learning.level}` : ""}`}
+      <button type="button" className={`learning-button${tone ? ` learning-button-active learning-button-${tone}` : ""}`}
         aria-haspopup="dialog" aria-expanded={open}
         title={tr("interface.learning_open")} onClick={() => setOpen(true)}>
         <span aria-hidden="true">🎓</span>

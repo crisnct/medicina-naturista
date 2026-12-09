@@ -13,12 +13,14 @@ interface Props {
 }
 
 // The signals of the score the patient can switch on and off, one checkbox each
-// (A conditions, B lexical, C semantic, D questions of level L1 — see ai/search.py).
+// (A conditions, B lexical, C semantic, D questions of level L1, E questions of level L5 — see
+// ai/search.py).
 const SIGNAL_OPTIONS: { key: keyof SearchSignals; label: string }[] = [
   { key: "conditions", label: tr("interface.search_conditions") },
   { key: "lexical", label: tr("interface.search_lexical") },
   { key: "semantic", label: tr("interface.search_semantic") },
   { key: "questions", label: tr("interface.search_questions") },
+  { key: "l5Questions", label: tr("interface.search_l5_questions") },
 ];
 
 export const LAST_SIGNAL_HINT = tr("interface.search_last_signal_hint");

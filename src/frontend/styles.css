@@ -1393,6 +1393,7 @@ button.cat-toggle.cat-toggle-open svg {
     .learning-button-active,
     .learning-row-active > th,
     .learning-row-active > td { animation-duration: 1.6s !important; }
+    .learning-header-active { animation-duration: 1.6s !important; }
     .gpu-temperature-critical { animation-duration: 1s !important; }
 }
 
@@ -2128,6 +2129,8 @@ p.source-important {
 .learning-button-l2 { --learning-calm: #e6f4ea; --learning-peak: #c6e6cf; --learning-edge: #3f9a5c; }
 .learning-button-l3 { --learning-calm: #fdf3e1; --learning-peak: #f8e0b0; --learning-edge: #d49a2a; }
 .learning-button-l4 { --learning-calm: #f1ebfa; --learning-peak: #ddd0f3; --learning-edge: #8a63c9; }
+.learning-button-formula { --learning-calm: #e4f3f2; --learning-peak: #c3e4e2; --learning-edge: #2f8f8a; }
+.learning-button-l5 { --learning-calm: #fbeaf3; --learning-peak: #f5cfe3; --learning-edge: #d9679f; }
 .learning-button-active {
     background: var(--learning-calm);
     border-color: var(--learning-edge);
@@ -2174,6 +2177,13 @@ p.source-important {
     border-bottom: 1px solid var(--nature-border);
     background: var(--nature-surface);
 }
+.learning-header-l1 { --learning-calm: #e8f1fb; --learning-peak: #c9def5; }
+.learning-header-l2 { --learning-calm: #e6f4ea; --learning-peak: #c6e6cf; }
+.learning-header-l3 { --learning-calm: #fdf3e1; --learning-peak: #f8e0b0; }
+.learning-header-l4 { --learning-calm: #f1ebfa; --learning-peak: #ddd0f3; }
+.learning-header-l5 { --learning-calm: #fbeaf3; --learning-peak: #f5cfe3; }
+.learning-header-formula { --learning-calm: #e4f3f2; --learning-peak: #c3e4e2; }
+.learning-header-active { animation: learning-row-pulse 1.6s ease-in-out infinite; }
 .learning-dialog-header h2 { margin: 0; color: var(--nature-primary); font-size: 20px; line-height: 1.3; }
 .learning-dialog-close {
     width: 30px;
@@ -2188,7 +2198,7 @@ p.source-important {
     cursor: pointer;
 }
 .learning-note { color: var(--nature-muted); }
-.learning-continue { display: flex; align-items: center; gap: 8px; color: var(--nature-text); cursor: pointer; }
+.learning-continue { display: flex; margin-left: auto; align-items: center; gap: 8px; color: var(--nature-text); cursor: pointer; }
 .learning-continue:has(input:disabled) { color: var(--nature-muted); cursor: default; }
 .learning-alert, .learning-info { padding: 8px 10px; border-radius: 8px; }
 .learning-alert { color: var(--nature-warning); background: #fff1e3; }
@@ -2228,10 +2238,14 @@ p.source-important {
 .learning-level-4 > th, .learning-level-4 > td { background: #f1ebfa; }
 .learning-level-4 > .learning-level-cell { border-left-color: #8a63c9; }
 .learning-level-4 .learning-level { color: #5e3f94; }
-.learning-level-5 > th, .learning-level-5 > td { background: #e4f3f2; }
-.learning-level-5 > .learning-level-cell { border-left-color: #2f8f8a; }
-.learning-level-5 .learning-level { color: #1f6460; font-style: italic; }
-.learning-level-5 { --learning-calm: #e4f3f2; --learning-peak: #c3e4e2; }
+.learning-level-5 > th, .learning-level-5 > td { background: #fbeaf3; }
+.learning-level-5 > .learning-level-cell { border-left-color: #d9679f; }
+.learning-level-5 .learning-level { color: #a03e75; }
+.learning-level-5 { --learning-calm: #fbeaf3; --learning-peak: #f5cfe3; }
+.learning-level-formula > th, .learning-level-formula > td { background: #e4f3f2; }
+.learning-level-formula > .learning-level-cell { border-left-color: #2f8f8a; }
+.learning-level-formula .learning-level { color: #1f6460; font-style: italic; }
+.learning-level-formula { --learning-calm: #e4f3f2; --learning-peak: #c3e4e2; }
 /* The learning level's whole row pulses like the learning button, in the level's colours. */
 .learning-level-1 { --learning-calm: #e8f1fb; --learning-peak: #c9def5; }
 .learning-level-2 { --learning-calm: #e6f4ea; --learning-peak: #c6e6cf; }
@@ -2292,6 +2306,10 @@ p.source-important {
 .learning-phase { font-size: 12px; color: var(--nature-muted); }
 /* The live generation speed goes on its own line, under the phase. */
 .learning-generation { display: block; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.learning-loop { display: block; font-variant-numeric: tabular-nums; }
+.knowledge-free-meta { margin: 4px 0 0; font-size: 13px; color: var(--nature-muted); }
+.knowledge-free-dream { margin-top: 4px; font-size: 13px; color: var(--nature-muted); }
+.knowledge-free-dream summary { cursor: pointer; }
 /* The level's task and total time ("Task 2/6 - ETA ~25 min"), over the bar of the task at hand. */
 .learning-task-line { display: block; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .learning-task-description, .learning-task-eta { display: block; }
@@ -2359,13 +2377,6 @@ p.source-important {
     gap: 6px;
 }
 .learning-command-icon { flex: none; }
-/* "Stop all" is red like a level's stop: text, border and its square; filled red on hover. It sits
-   at the right edge of the actions row, the "continue" checkbox at the left. */
-.learning-dialog .learning-stop-all {
-    display: inline-flex; align-items: center; gap: 8px; margin-left: auto;
-    border-color: var(--nature-danger); color: var(--nature-danger);
-}
-.learning-dialog .learning-stop-all:hover:not(:disabled) { color: #fff; background: var(--nature-danger); }
 .learning-resume { margin: 6px 0 0; color: var(--nature-primary); font-size: 12px; font-weight: 600; }
 .learning-command:hover:not(:disabled) { background: var(--nature-soft); }
 .learning-command-stop { border-color: var(--nature-danger); color: var(--nature-danger); }

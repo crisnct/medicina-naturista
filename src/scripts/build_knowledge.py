@@ -156,12 +156,20 @@ class StopSignal:
         stamp = self._stamp()
         return stamp is not None and stamp != self._baseline
 
-    # The host agent writes "pause" for a local report's pause and "stop" for the admin's stop.
+    # The host agent writes "pause" for a local report's pause, "yield" when the loop of level 5
+    # gives its place to another level (it comes back after it) and "stop" for the admin's stop.
     def is_pause(self) -> bool:
+        return self._reason() == "pause"
+
+    def is_yield(self) -> bool:
+        return self._reason() == "yield"
+
+    def _reason(self) -> str:
         try:
-            return self.path.read_text(encoding="ascii").startswith("pause")
+            lines = self.path.read_text(encoding="ascii").splitlines()
+            return lines[0].strip() if lines else ""
         except OSError:
-            return False
+            return ""
 
 
 class RetrySignal(StopSignal):
@@ -199,9 +207,15 @@ class KnowledgeModel:
         )
         self._lock = threading.Lock()
         self.usage = {"requests": 0, "prompt_tokens": 0, "output_tokens": 0, "truncated": 0}
+        self._abandoned = False
 
     def close(self) -> None:
         self._client.close()
+
+    # The build stops without waiting for the requests in flight (level 5): they fail when the
+    # model's server stops, and are not retried.
+    def abandon(self) -> None:
+        self._abandoned = True
 
     def complete(
         self,
@@ -234,7 +248,7 @@ class KnowledgeModel:
                     self._ollama(system, message, schema, max_tokens, chosen) for _ in range(count)
                 ]
             except (httpx.HTTPError, KeyError, IndexError, ValueError, TypeError) as exc:
-                if attempt == REQUEST_ATTEMPTS:
+                if attempt == REQUEST_ATTEMPTS or self._abandoned:
                     raise RuntimeError(
                         f"KNOWLEDGE_MODEL_REQUEST_FAILED: {type(exc).__name__} from {self.choice}"
                     ) from None
@@ -1243,7 +1257,10 @@ def build_level_one(
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build the multilevel knowledge (L1-L4).")
     parser.add_argument(
-        "--level", type=int, choices=(*IMPLEMENTED_LEVELS, FORMULA_LEVEL), required=True
+        "--level",
+        type=int,
+        choices=(*IMPLEMENTED_LEVELS, FORMULA_LEVEL),
+        required=True,
     )
     parser.add_argument(
         "--language",
@@ -1335,7 +1352,7 @@ def notify_interrupted(
     stop: StopSignal,
 ) -> None:
     if error is None:
-        if stop.is_pause() or level == FORMULA_LEVEL:
+        if stop.is_pause() or stop.is_yield() or level == FORMULA_LEVEL:
             return
         done, total = repository.run_progress(language, level)
         repository.notify(
@@ -1432,6 +1449,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                     from scripts.knowledge_level_four import build_level_four
 
                     summary = build_level_four(
+                        repository, settings, language, arguments.sample, stop, arguments.size
+                    )
+                elif arguments.level == 5:
+                    from scripts.knowledge_level_five import build_level_five
+
+                    summary = build_level_five(
                         repository, settings, language, arguments.sample, stop, arguments.size
                     )
                 else:

@@ -5337,3 +5337,103 @@ description: chronological action log per session, consolidated weekly
 | 13:48 | Edited src/scripts/knowledge_formula.py | modified collect_queries() | ~1270 |
 | 13:48 | Edited src/scripts/knowledge_formula.py | added 2 import(s) | ~29 |
 | 13:48 | Edited src/scripts/knowledge_formula.py | 2→3 lines | ~13 |
+
+## Session: 2026-12-08 14:08
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:14 | Edited aiPlans/2026-12-08-nivelul-l5-visare-si-tribunal.md | 1→2 lines | ~36 |
+| 14:14 | Edited aiPlans/2026-12-08-nivelul-l5-visare-si-tribunal.md | deschise() → Decizii() | ~87 |
+| 14:14 | Created aiWork/l5-pilot/common.py | — | ~608 |
+| 14:15 | Edited aiWork/l5-pilot/common.py | modified save() | ~37 |
+| 14:15 | Created aiWork/l5-pilot/prepare.py | — | ~3948 |
+| 14:17 | Created aiWork/l5-pilot/prompts/dream.md | — | ~314 |
+| 14:17 | Created aiWork/l5-pilot/prompts/structure.md | — | ~414 |
+| 14:18 | Created aiWork/l5-pilot/generate.py | — | ~4234 |
+| 14:20 | Session end: 32 writes across 11 files (fix3.py, search_formula_repository.py, learning.py, text_contract.py, texts.ro.toml) | 2 reads | ~3770 tok |
+| 14:20 | Session end: 26 writes across 5 files (2026-12-08-set-de-date-invatare-multinivel.md, knowledge_repository.py, learning.py, build_knowledge.py, restart_llm_host_agent.ps1) | 10 reads | ~24139 tok |
+| 14:20 | Session end: 1 writes across 1 files (2026-12-08-nivelul-l5-visare-si-tribunal.md) | 0 reads | ~8624 tok |
+| 14:20 | Session end: 8 writes across 3 files (probe.py, gnn_fast.py, 2026-11-27-invatare-multinivel-din-embeddinguri.md) | 2 reads | ~9280 tok |
+| 14:22 | Created aiWork/l5-pilot/tribunal.py | — | ~5991 |
+| 14:23 | Edited aiWork/l5-pilot/tribunal.py | 2→2 lines | ~35 |
+| 14:23 | Edited aiWork/l5-pilot/tribunal.py | 4→8 lines | ~102 |
+| 14:23 | Edited aiWork/l5-pilot/tribunal.py | modified verdict() | ~145 |
+| 14:23 | Edited aiWork/l5-pilot/tribunal.py | added 1 condition(s) | ~245 |
+| 14:50 | Created aiWork/l5-pilot/recheck.py | — | ~1293 |
+| 14:50 | Edited aiWork/l5-pilot/recheck.py | 7→11 lines | ~146 |
+| 15:00 | Created aiWork/l5-pilot/RAPORT-F0.md | — | ~1554 |
+| 15:00 | Edited aiPlans/2026-12-08-nivelul-l5-visare-si-tribunal.md | modified 08() | ~95 |
+<!-- session:NGZlNTdhNGEtYTdiZS00NDhmLWEzNGUtZDFlM2M3Yjk1YTFk -->
+| 2026-12-08T13:00:46.790Z | L5 F0 pilot: seeds, dreams on vLLM qwen3.5-4b over a temperature grid, structuring, tribunal T1-T3 + sketched T4-T6; report aiWork/l5-pilot/RAPORT-F0.md; plan decisions D1-D7 recorded | aiPlans/2026-12-08-nivelul-l5-visare-si-tribunal.md,aiWork/l5-pilot/ | temperature gate passes at 1.3+thinking (72%); tribunal gate fails (0 plausible of 279); no app code changed |
+| 15:14 | Created aiWork/l5-pilot/prompts/structure_v2.md | — | ~656 |
+| 15:14 | Created aiWork/l5-pilot/structure_v2.py | — | ~2240 |
+| 15:15 | Created aiWork/l5-pilot/tribunal_v2.py | — | ~4663 |
+| 15:21 | Edited aiWork/l5-pilot/tribunal_v2.py | 8→9 lines | ~182 |
+| 15:22 | Created aiWork/l5-pilot/prompts/dream_v2.md | — | ~347 |
+| 15:22 | Created aiWork/l5-pilot/dream_v2.py | — | ~1225 |
+| 16:40 | Created aiWork/l5-pilot/prompts/judge.md | — | ~492 |
+| 16:40 | Created aiWork/l5-pilot/judge_model.py | — | ~1440 |
+| 16:50 | Edited aiPlans/2026-12-08-nivelul-l5-visare-si-tribunal.md | modified D9() | ~224 |
+| 16:50 | Edited aiPlans/2026-12-08-nivelul-l5-visare-si-tribunal.md | 1→5 lines | ~121 |
+| 17:17 | Edited src/backend/config.py | inline fix | ~10 |
+| 17:17 | Edited src/backend/config.py | 1→2 lines | ~36 |
+| 17:17 | Edited src/backend/config.py | 1→2 lines | ~33 |
+| 17:17 | Edited src/backend/core/learning.py | 7→10 lines | ~218 |
+| 17:17 | Edited src/backend/ai/learning_control.py | 3→4 lines | ~36 |
+| 17:17 | Created src/backend/migrations/061_knowledge_level_five.sql | — | ~470 |
+| 17:19 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~22 |
+| 17:19 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~21 |
+| 17:20 | Edited src/frontend/components/LearningControl.tsx | CSS: 5 | ~30 |
+| 17:20 | Edited src/frontend/components/LearningControl.tsx | CSS: 9 | ~197 |
+| 17:20 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~28 |
+| 17:20 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~15 |
+| 17:20 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~30 |
+| 17:20 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~34 |
+| 17:20 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~34 |
+| 17:20 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~31 |
+| 17:21 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~42 |
+| 17:21 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~43 |
+| 17:21 | Edited src/frontend/components/LearningControl.tsx | modified formulaAsLevel() | ~33 |
+| 17:24 | Edited src/backend/core/text_contract.py | 1→2 lines | ~25 |
+| 18:01 | Created src/backend/ai/prompts/knowledge_l5_dream_system.md | — | ~422 |
+| 18:02 | Created src/backend/ai/prompts/knowledge_l5_structure_system.md | — | ~650 |
+| 18:02 | Created src/backend/ai/prompts/knowledge_l5_judge_strict_system.md | — | ~492 |
+| 18:02 | Created src/backend/ai/prompts/knowledge_l5_judge_sanity_system.md | — | ~484 |
+| 18:05 | Created src/backend/ai/knowledge_l5.py | — | ~9464 |
+| 18:05 | Edited src/backend/ai/knowledge_l5.py | 2→2 lines | ~17 |
+| 18:05 | Edited src/backend/ai/knowledge_l5.py | inline fix | ~20 |
+| 18:05 | Edited src/backend/ai/knowledge_l5.py | 2→1 lines | ~16 |
+| 18:09 | Created src/scripts/knowledge_level_five.py | — | ~5535 |
+| 18:09 | Edited src/scripts/build_knowledge.py | expanded (+6 lines) | ~184 |
+| 18:10 | Edited src/scripts/build_knowledge.py | 3→5 lines | ~90 |
+| 18:10 | Edited src/scripts/build_knowledge.py | inline fix | ~20 |
+| 18:10 | Edited src/backend/ai/knowledge_l5.py | set() → str() | ~108 |
+| 18:16 | Edited src/scripts/knowledge_level_five.py | start_run() → NULL() | ~95 |
+| 19:05 | Edited src/backend/ai/knowledge_l5.py | modified draw_seeds() | ~96 |
+| 19:05 | Edited src/backend/ai/knowledge_l5.py | dict() → update() | ~48 |
+| 19:05 | Edited src/backend/ai/knowledge_l5.py | inline fix | ~24 |
+| 19:05 | Edited src/backend/ai/knowledge_l5.py | modified dream_sampling() | ~48 |
+| 19:06 | Edited src/backend/ai/knowledge_l5.py | shuffle() → random() | ~26 |
+| 19:06 | Edited src/backend/ai/knowledge_l5.py | 5→7 lines | ~105 |
+| 19:06 | Edited src/backend/ai/knowledge_l5.py | modified population() | ~110 |
+| 19:06 | Created src/backend/ai/prompts/knowledge_l5_tournament_system.md | — | ~232 |
+| 19:06 | Edited src/backend/ai/knowledge_repository.py | modified update_item_attributes() | ~198 |
+| 20:09 | Edited src/backend/ai/prompts/knowledge_l5_dream_system.md | 3→3 lines | ~66 |
+| 20:09 | Edited src/backend/ai/prompts/knowledge_l5_structure_system.md | 3→2 lines | ~49 |
+| 20:09 | Edited src/backend/ai/prompts/knowledge_l5_structure_system.md | 3→2 lines | ~33 |
+| 20:33 | Edited src/backend/ai/knowledge_l5.py | modified temperature() | ~99 |
+| 20:33 | Edited src/scripts/knowledge_level_five.py | 1→3 lines | ~66 |
+| 20:50 | Edited src/scripts/llm_host_agent.py | inline fix | ~33 |
+| 20:52 | Edited src/scripts/build_knowledge.py | split() → splitlines() | ~23 |
+| 20:53 | Edited src/scripts/build_knowledge.py | 1→2 lines | ~36 |
+| 20:54 | Edited src/frontend/api/types.ts | expanded (+13 lines) | ~159 |
+| 20:54 | Edited src/frontend/components/LearningControl.tsx | CSS: dreaming | ~30 |
+| 20:54 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~55 |
+| 20:54 | Edited src/frontend/components/LearningControl.tsx | CSS: null | ~64 |
+| 20:54 | Edited src/frontend/components/LearningControl.tsx | added nullish coalescing | ~315 |
+| 21:31 | Edited src/backend/core/score_formula.py | 5→5 lines | ~32 |
+| 21:45 | Edited src/backend/ai/model_runtime.py | expanded (+7 lines) | ~189 |
+| 23:07 | Created aiWork/agent_adopt_edit.py | — | ~2254 |
+| 23:52 | Created aiWork/f6-gate/measure.py | — | ~774 |
+| 00:01 | Created aiWork/f6-gate/read20.py | — | ~863 |
+| 09:01 | Edited src/frontend/components/LearningControl.tsx | — | ~0 |

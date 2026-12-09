@@ -113,13 +113,31 @@ COLIBRI_PREFILL_WORKSPACE_MIB = 64
 # The knowledge build. It watches the stop file (knowledge_stop_file) and, once it appears,
 # finishes its requests in flight, stops the model servers it started, pauses its run and exits
 # with 130.
-# Levels 1-4 build knowledge; 5 is the search formula's evaluation (same script, same queue).
-KNOWLEDGE_LEVELS = frozenset({1, 2, 3, 4, 5})
+# Levels 1-5 build knowledge; 9 is the search formula's evaluation (same script, same queue;
+# core.learning.FORMULA_LEVEL). Level 5 is a loop that runs until stopped (plan 2026-12-08, L5): it
+# always waits last in the queue, and it gives its place to any other level started while it runs
+# (D5): the agent stops it between two iterations, runs the others, then queues it again.
+KNOWLEDGE_LEVELS = frozenset({1, 2, 3, 4, 5, 9})
+LOOP_LEVEL = 5
+# The levels a stopped level takes with it from the queue (they build on it); level 5 and the
+# formula take none (nothing builds on them).
+_DEPENDENTS = {level: frozenset(range(level + 1, LOOP_LEVEL + 1)) for level in (1, 2, 3, 4)}
+
+
+# The queue's order: the levels in ascending order (a level builds on the one below), the formula
+# after them, the loop of level 5 last (it never ends on its own).
+def _ordered(levels: set[int]) -> list[int]:
+    return sorted(levels, key=lambda level: (level == LOOP_LEVEL, level))
+
+
 KNOWLEDGE_STOP_NAME = "medicina-knowledge-build.stop"
 # The admin's "retry" for a level-4 build waiting for GPU memory before its KGE training; the build
 # watches it like the stop file (scripts.build_knowledge.RETRY_FILE_NAME).
 KNOWLEDGE_RETRY_NAME = "medicina-knowledge-build.retry"
 KNOWLEDGE_STOPPED_EXIT = 130
+# The running build's process id and level, written at its start and removed at its exit, so an agent
+# restarted meanwhile takes the build over instead of losing it (KnowledgeJobs.adopt).
+KNOWLEDGE_JOB_NAME = "medicina-knowledge-build.job"
 # Where a failed build's error code is looked for (its last lines), e.g. KNOWLEDGE_BUILD_RUNNING.
 KNOWLEDGE_LOG_TAIL_BYTES = 8192
 _KNOWLEDGE_ERROR_RE = re.compile(r"\b((?:KNOWLEDGE|INDEX|VLLM)_[A-Z_]{3,})\b")
@@ -800,6 +818,81 @@ def _utc_now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
+# Windows process access for a build this agent did not start.
+_SYNCHRONIZE = 0x00100000
+_PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+_WAIT_OBJECT_0 = 0
+_INFINITE = 0xFFFFFFFF
+
+
+class _AdoptedBuild:
+    """A build an earlier agent started before it was restarted: waited on through a process
+    handle, with the same `pid`, `poll()` and `wait()` as the Popen of a build this agent starts."""
+
+    def __init__(self, pid: int, handle: int) -> None:
+        self.pid = pid
+        self.returncode: int | None = None
+        self._handle = handle
+        self._lock = threading.Lock()
+
+    @staticmethod
+    def open(pid: int) -> _AdoptedBuild | None:
+        kernel32 = ctypes.windll.kernel32
+        kernel32.OpenProcess.restype = ctypes.c_void_p
+        handle = kernel32.OpenProcess(_SYNCHRONIZE | _PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+        if not handle:
+            return None
+        build = _AdoptedBuild(pid, handle)
+        return None if build.poll() is not None else build
+
+    def poll(self) -> int | None:
+        with self._lock:
+            if self.returncode is None and self._wait(0) == _WAIT_OBJECT_0:
+                self._finish()
+            return self.returncode
+
+    def wait(self) -> int:
+        self._wait(_INFINITE)
+        with self._lock:
+            if self.returncode is None:
+                self._finish()
+            return int(self.returncode or 0)
+
+    def _wait(self, milliseconds: int) -> int:
+        return int(
+            ctypes.windll.kernel32.WaitForSingleObject(ctypes.c_void_p(self._handle), milliseconds)
+        )
+
+    # Under the lock, once: the exit code, then the handle is closed.
+    def _finish(self) -> None:
+        code = ctypes.c_ulong()
+        kernel32 = ctypes.windll.kernel32
+        kernel32.GetExitCodeProcess(ctypes.c_void_p(self._handle), ctypes.byref(code))
+        kernel32.CloseHandle(ctypes.c_void_p(self._handle))
+        self.returncode = int(code.value)
+
+
+# Whether the process is a knowledge build (a process id the job file names may have been reused
+# after the build ended).
+def _is_build_process(pid: int) -> bool:
+    script = (
+        f"(Get-CimInstance Win32_Process -Filter 'ProcessId={int(pid)}').CommandLine "
+        "-match 'scripts\\.build_knowledge'"
+    )
+    try:
+        completed = subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
+            capture_output=True,
+            text=True,
+            timeout=COMMAND_TIMEOUT_SECONDS,
+            stdin=subprocess.DEVNULL,
+            creationflags=CREATE_NO_WINDOW,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return completed.stdout.strip() == "True"
+
+
 class KnowledgeJobs:
     """The app's knowledge build on this host (plan 2026-11-27, 5.4b): one level's process at a time
     and the levels started after it queued in ascending order, since a level builds on the one
@@ -807,8 +900,8 @@ class KnowledgeJobs:
     progress; a pause (a local report needs the GPU) keeps the level and its queue until resume.
 
     The state lives in this process only: the database keeps each run's progress, and an agent
-    restarted mid-build no longer sees that build, whose lock the app then reports as an external
-    build. Nothing here waits for the build to exit, because the orchestrator relays these calls
+    restarted mid-build takes the running build over from the job file (`adopt`), losing only the
+    queue; a build started by hand stays one the app reports as external. Nothing here waits for the build to exit, because the orchestrator relays these calls
     while the build itself asks it to stop its servers.
     """
 
@@ -817,7 +910,7 @@ class KnowledgeJobs:
         self.python = python
         self.log_file = log_file
         self._lock = threading.Lock()
-        self._process: subprocess.Popen[bytes] | None = None
+        self._process: subprocess.Popen[bytes] | _AdoptedBuild | None = None
         # The level of the running process, or the one a pause keeps for resume.
         self._level: int | None = None
         self._queue: list[int] = []
@@ -825,6 +918,9 @@ class KnowledgeJobs:
         self._stopping = False
         # A local report holds the GPU: nothing starts until resume.
         self._paused = False
+        # The loop of level 5 is stopping to give its place to the levels started after it (D5):
+        # when it exits, it goes back to the end of the queue.
+        self._yielding = False
         self._last: dict[str, Any] | None = None
         # The admin confirmed that level 1 may withdraw the sources of the fragments that left the
         # index; passed to the next level-1 process only (the run remembers it on its resumes).
@@ -836,6 +932,31 @@ class KnowledgeJobs:
     def status(self) -> dict[str, Any]:
         with self._lock:
             return self._snapshot()
+
+    # An agent restarted while a build runs (its logon task restarts it after a crash, or the admin
+    # restarted it) takes that build over from the job file its predecessor wrote: the app shows
+    # the level running or stopping instead of a build started from a terminal, a stop or a pause
+    # reaches it as before, and its exit code moves the queue on. The queue and the sizes were the
+    # earlier agent's and are lost. A stale job file (the build gone, its id reused) is removed.
+    def adopt(self) -> None:
+        job = _read_job_file()
+        if job is None:
+            return
+        pid, level = job
+        build = _AdoptedBuild.open(pid) if _is_build_process(pid) else None
+        if build is None:
+            _clear_job_file()
+            return
+        reason = _stop_reason()
+        with self._lock:
+            self._process, self._level = build, level
+            self._stopping = reason == "stop"
+            self._yielding = reason == "yield"
+            self._paused = reason == "pause"
+        logger.info("knowledge_adopted level=%s pid=%s stop=%s", level, pid, reason or "none")
+        threading.Thread(
+            target=self._watch, args=(build, level), name=f"knowledge-l{level}", daemon=True
+        ).start()
 
     def _snapshot(self) -> dict[str, Any]:
         return {
@@ -875,7 +996,18 @@ class KnowledgeJobs:
                     self._sizes.pop(level, None)
                 else:
                     self._sizes[level] = size
-            self._queue = sorted(set(self._queue) | set(levels) - {self._level})
+            others = [level for level in levels if level != LOOP_LEVEL]
+            if self._level == LOOP_LEVEL and others and not self._stopping:
+                if self._process is not None:
+                    # The loop gives its place (D5): it ends its iteration, then waits last.
+                    self._yielding = True
+                    _write_stop_file("yield")
+                    logger.info("knowledge_yield level=%s for=%s", LOOP_LEVEL, others)
+                else:
+                    # Kept by a pause: the started levels go first when the pause ends.
+                    self._level = None
+                    self._queue.append(LOOP_LEVEL)
+            self._queue = _ordered(set(self._queue) | set(levels) - {self._level})
             self._advance()
             self._forget_sizes()
             return self._snapshot()
@@ -894,11 +1026,12 @@ class KnowledgeJobs:
             scheduled = {*self._queue, *((self._level,) if self._level is not None else ())}
             hit = named & scheduled
             if hit:
-                lowest = min(hit)
-                self._queue = [level for level in self._queue if level < lowest]
+                taken = set(hit).union(*(_DEPENDENTS.get(level, frozenset()) for level in hit))
+                self._queue = [level for level in self._queue if level not in taken]
             if self._level in named:
                 if self._process is not None:
                     self._stopping = True
+                    self._yielding = False
                     _write_stop_file()
                 else:
                     self._level = None
@@ -1008,6 +1141,7 @@ class KnowledgeJobs:
             self._level = None
             raise AgentError(502, "KNOWLEDGE_START_FAILED") from None
         self._process, self._level, self._stopping = process, level, False
+        _write_job_file(process.pid, level)
         if level == 1:
             self._confirm_removal = False
         logger.info("knowledge_started level=%s pid=%s", level, process.pid)
@@ -1015,15 +1149,20 @@ class KnowledgeJobs:
             target=self._watch, args=(process, level), name=f"knowledge-l{level}", daemon=True
         ).start()
 
-    def _watch(self, process: subprocess.Popen[bytes], level: int) -> None:
+    def _watch(self, process: subprocess.Popen[bytes] | _AdoptedBuild, level: int) -> None:
         code = process.wait()
         with self._lock:
             if self._process is not process:
                 return
             self._process = None
+            _clear_job_file()
             # The admin's stop wins over a pause that ended the same process.
             if self._stopping:
                 outcome, self._level = "stopped", None
+            elif self._yielding:
+                # The loop gave its place: the levels started meanwhile run first (D5).
+                outcome, self._level = "yielded", None
+                self._queue = _ordered({*self._queue, level})
             elif self._paused:
                 outcome = "paused"
             elif code == KNOWLEDGE_STOPPED_EXIT:
@@ -1033,9 +1172,11 @@ class KnowledgeJobs:
                 outcome, self._level = "completed", None
             else:
                 outcome, self._level = "failed", None
-                self._queue = [queued for queued in self._queue if queued < level]
+                dependents = _DEPENDENTS.get(level, frozenset())
+                self._queue = [queued for queued in self._queue if queued not in dependents]
             self._stopping = False
-            if outcome != "resumed":
+            self._yielding = False
+            if outcome not in ("resumed", "yielded"):
                 self._last = {
                     "level": level,
                     "outcome": outcome,
@@ -1080,6 +1221,43 @@ def knowledge_retry_file() -> Path:
     return Path(tempfile.gettempdir()) / KNOWLEDGE_RETRY_NAME
 
 
+def knowledge_job_file() -> Path:
+    return Path(tempfile.gettempdir()) / KNOWLEDGE_JOB_NAME
+
+
+# Best effort: without the file a restarted agent only loses the build, as before.
+def _write_job_file(pid: int, level: int) -> None:
+    try:
+        knowledge_job_file().write_text(json.dumps({"pid": pid, "level": level}), encoding="ascii")
+    except OSError as exc:
+        logger.warning("knowledge_job_file_failed type=%s", type(exc).__name__)
+
+
+def _read_job_file() -> tuple[int, int] | None:
+    try:
+        job = json.loads(knowledge_job_file().read_text(encoding="ascii"))
+        pid, level = int(job["pid"]), int(job["level"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return (pid, level) if pid > 0 and level in KNOWLEDGE_LEVELS else None
+
+
+def _clear_job_file() -> None:
+    try:
+        knowledge_job_file().unlink(missing_ok=True)
+    except OSError as exc:
+        logger.warning("knowledge_job_file_kept type=%s", type(exc).__name__)
+
+
+# The first line of the stop file (stop, pause or yield), or None without one.
+def _stop_reason() -> str | None:
+    try:
+        lines = knowledge_stop_file().read_text(encoding="ascii").splitlines()
+    except (OSError, ValueError):
+        return None
+    return lines[0].strip() if lines else None
+
+
 # The first line says why: a build tells a pause for a local report (no message for the admin) from
 # the admin's stop.
 def _write_stop_file(reason: str = "stop") -> None:
@@ -1101,7 +1279,7 @@ def _clear_stop_file() -> None:
 
 
 # The body of POST /knowledge/start ({"levels", "paused", "confirm_removal", "sizes"}) and
-# /knowledge/stop ({"levels"}): distinct levels 1-5, and the sizes of some of the levels started
+# /knowledge/stop ({"levels"}): distinct levels 1-5 and the formula 9, and the sizes of some of the levels started
 # ({"1": 2000}, each at least 1); anything else is refused.
 def parse_knowledge(
     body: bytes, *, start: bool
@@ -1447,6 +1625,7 @@ def main() -> None:
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
     )
+    knowledge.adopt()
     server = ThreadingHTTPServer((LISTEN_HOST, config.port), _handler(Agent(config), knowledge))
     logger.info(
         "agent_listening port=%s serve_port=%s model_id=%s threads=%s cap=%s prefill_rows=%s",

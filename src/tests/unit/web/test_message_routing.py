@@ -281,7 +281,13 @@ def test_diverse_only_conditions_requests_other_signals_without_clinical_warning
     first = accept(
         web,
         "cum prepar o infuzie?",
-        {"conditions": True, "lexical": False, "semantic": False, "questions": False},
+        {
+            "conditions": True,
+            "lexical": False,
+            "semantic": False,
+            "questions": False,
+            "l5Questions": False,
+        },
     )
     result = classify(web, first["contextRevision"]).json()
     assert not result["startSearch"]

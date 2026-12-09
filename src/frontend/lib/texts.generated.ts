@@ -68,6 +68,7 @@ export const TEXT_PARAMETERS = {
   "interface.search_lexical": [],
   "interface.search_semantic": [],
   "interface.search_questions": [],
+  "interface.search_l5_questions": [],
   "interface.search_last_signal_hint": [],
   "interface.categories_deselect_all": [],
   "interface.categories_unavailable": [],
@@ -406,8 +407,24 @@ export const TEXT_PARAMETERS = {
   "interface.knowledge_kind_research_gap": [],
   "interface.knowledge_kind_safety_conflict": [],
   "interface.knowledge_kind_precaution": [],
+  "interface.knowledge_kind_combination": [],
+  "interface.knowledge_kind_transfer": [],
+  "interface.knowledge_kind_population": [],
+  "interface.knowledge_kind_safety_concern": [],
   "interface.knowledge_low_relevance": [],
   "interface.knowledge_deduction": [],
+  "interface.knowledge_free_hypothesis": [],
+  "interface.knowledge_l5_meta": [
+    "elo",
+    "seen",
+    "tribunal"
+  ],
+  "interface.knowledge_l5_dream": [],
+  "interface.knowledge_tribunal_plausible": [],
+  "interface.knowledge_tribunal_weak": [],
+  "interface.knowledge_tribunal_unanchored": [],
+  "interface.knowledge_tribunal_rediscovered": [],
+  "interface.knowledge_tribunal_contradicted": [],
   "interface.knowledge_conflict": [],
   "interface.knowledge_methods_both": [],
   "interface.knowledge_methods_kge_only": [],
@@ -657,6 +674,9 @@ export const TEXT_PARAMETERS = {
   "interface.learning_summary_estimating": [
     "level"
   ],
+  "interface.learning_summary_loop": [
+    "level"
+  ],
   "interface.learning_summary_stopping": [
     "level"
   ],
@@ -711,6 +731,9 @@ export const TEXT_PARAMETERS = {
   "interface.learning_dataset_units_5": [
     "count"
   ],
+  "interface.learning_dataset_units_formula": [
+    "count"
+  ],
   "interface.learning_dataset_option_eta": [
     "eta",
     "option"
@@ -730,6 +753,7 @@ export const TEXT_PARAMETERS = {
   "interface.learning_level_3": [],
   "interface.learning_level_4": [],
   "interface.learning_level_5": [],
+  "interface.learning_formula_title": [],
   "interface.learning_status_not_implemented": [],
   "interface.learning_status_running": [],
   "interface.learning_status_stopping": [],
@@ -811,6 +835,21 @@ export const TEXT_PARAMETERS = {
     "total"
   ],
   "interface.learning_phase_discovering": [],
+  "interface.learning_phase_dreaming": [],
+  "interface.learning_loop_started": [
+    "epoch",
+    "iterations",
+    "started"
+  ],
+  "interface.learning_loop_figures": [
+    "per_hour",
+    "population",
+    "written"
+  ],
+  "interface.learning_loop_plausible": [
+    "share",
+    "strategy"
+  ],
   "interface.learning_phase_generating": [],
   "interface.learning_phase_deriving": [],
   "interface.learning_phase_tuning": [],
@@ -909,7 +948,6 @@ export const TEXT_PARAMETERS = {
   "interface.learning_start": [],
   "interface.learning_stop": [],
   "interface.learning_cancel": [],
-  "interface.learning_stop_all": [],
   "interface.learning_continue_next": [],
   "interface.learning_continue_next_unavailable": [],
   "interface.learning_confirm_yes": [],

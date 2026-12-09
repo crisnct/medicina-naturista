@@ -171,7 +171,7 @@ aliases for the Windows lock.
 - Message classification and unknown-condition identification use **only** the host Ollama model
   (`MEDICAL_CONDITION_AI_LOCAL_MODEL`, temperature 0, strict JSON schema), with no fallback to a
   cloud provider. A failure degrades gracefully to the existing flow; it never escalates.
-- Multilevel knowledge (migration `047`): `KNOWLEDGE_L1_MODEL` … `KNOWLEDGE_L4_MODEL`
+- Multilevel knowledge (migration `047`): `KNOWLEDGE_L1_MODEL` … `KNOWLEDGE_L5_MODEL`
   must name a local Ollama or vLLM model of the report catalog (validated in `config.py`); the corpus
   never goes to an external provider. The levels are Romanian-only unless
   `KNOWLEDGE_ENGLISH_ENABLED` is on: take the languages from `config.knowledge_languages`, never
@@ -239,7 +239,22 @@ aliases for the Windows lock.
   model items (re-derived on the new graph; their status from later level-0 windows, check 6),
   explores untried candidates (the connections: every one left, round-robin across products, `NEW_CONNECTIONS` None, no limit; decided 2026-12-07) and keeps at most `MODEL_ITEMS_MAX` hypotheses plus every connection that still derives. At answer time the level-4
   safety conflicts marked `report` about a recommended product in one of the
-  report's conditions join the report's warnings (`knowledge_report.load_report_conflicts`). The web app reads
+  report's conditions join the report's warnings (`knowledge_report.load_report_conflicts`).
+  Level 5 (`--level 5`, `scripts/knowledge_level_five.py`, logic in `ai/knowledge_l5.py`, plan
+  2026-12-08, migrations `061`, `062`) is an endless loop, never part of "start all": it dreams free
+  hypotheses with `KNOWLEDGE_L5_MODEL` (vLLM qwen3.5-4b, thinking on, 1,024 tokens) from seeds drawn
+  from L1-L4 and the population, structures them, annotates them with the tribunal (`tribunal()`:
+  cited facts, L4 anchoring, safety edges, rediscovered uses, votes of L2/L3/L4, KGE, LBD), merges
+  near duplicates and ranks them by Elo. The tribunal only annotates (the user's decision D11: the
+  strict validation rules come later from the user); the judge prompts exist but the loop never calls
+  them. A Thompson bandit over strategy × temperature is rewarded by a new item the tribunal calls
+  `plausible` whose pair is not already in L4 (`BANDIT_REWARD`, in the level's hash). The loop yields to any other job of the host agent (stop file reason `yield`, requeued
+  after them); a stop, pause or yield abandons the requests in flight (`_gather`, no retries) so it
+  ends in seconds. A restarted host agent takes a running build over from its job file (`adopt`) and publishes an epoch every `EPOCH_HOURS`; the first epoch of a language waits for the
+  admin's review (`aiWork/knowledge-l5-review/run-N.md`, then `python -m scripts.knowledge_level_five
+  --publish N`). Each hypothesis's questions are `question` items with the hypothesis's fragments as
+  sources, for the search signal H; `safety_concern` items never enter a report (D6, until reviewed).
+  Bump `knowledge_l5.OUTPUT_VERSION` when the stored output changes meaning. The web app reads
   `knowledge_runs` for the admin's learning control (`/api/learning`, `ai/learning_control.py`,
   rules in `core/learning.py`) and, for every chat, only the active runs' items and sources
   (`ai/knowledge_view.py`, `/api/knowledge/…`; a request is recognized locally, never by the model;
@@ -314,14 +329,16 @@ aliases for the Windows lock.
 
 One SQL query produces one score per fragment from the signals the user enabled:
 `4·P1 + 2·P2 + (K+1)/(K+L) + 2·(K+1)/(K+V)` (condition in title › condition in text › semantic ≥ lexical), the default
-of `SEARCH_SCORE_FORMULA` (grammar in `core/score_formula.py`, used by `ai/search.py`); L, V and Q are
+of `SEARCH_SCORE_FORMULA` (grammar in `core/score_formula.py`, used by `ai/search.py`); L, V, Q and H are
 ranks (RRF) and `K` = `SEARCH_RRF_K`. Q (signal `D`, the level L1 questions) counts only when the
-formula names it and a published L1 run of the language was embedded with the index model; otherwise
+formula names it and a published L1 run of the language was embedded with the index model; H (signal
+`E`, the questions of the published level 5, ticked by default since 2026-12-09) likewise with a published L5 run; otherwise
 `effective_signals()` leaves it out, and the results carry the signals actually used. Changing weights or `K` changes retrieval quality —
 measure before and after with `scripts/evaluate_retrieval.py --content` against a labelled
 baseline, and say plainly that synthetic rankings validate the metric mechanism, not model quality.
 
-The formula is also searched for, never changed by the application: `scripts.build_knowledge --level 5`
+The formula is also searched for, never changed by the application: `scripts.build_knowledge --level 9`
+(`FORMULA_LEVEL`, the job number 5 until level 5 existed)
 (`scripts/knowledge_formula.py`, logic in `ai/search_formula_learning.py`, plan 8.5/8.6) scores the formula in
 force and a grid of candidates, plus the weights learned from the reports' citation logs, on the
 signals of the 120 labelled queries computed once (a search with a formula that names every signal), and

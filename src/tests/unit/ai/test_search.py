@@ -41,17 +41,17 @@ def _signals(code: str) -> search.SearchSignals:
 
 COMBINATIONS = ("ABC", "AB", "AC", "BC", "A", "B", "C")
 # A signal code without the questions signal (D) is a SearchSignals with questions off.
-WITHOUT_QUESTIONS = {"questions": False}
+WITHOUT_QUESTIONS = {"questions": False, "l5_questions": False}
 
 
 class SearchSignalsTests(unittest.TestCase):
     def test_every_signal_is_on_by_default(self):
         self.assertEqual(search.ALL_SIGNALS, search.SearchSignals(True, True, True, True))
-        self.assertEqual(search.ALL_SIGNALS.code, "ABCD")
+        self.assertEqual(search.ALL_SIGNALS.code, "ABCDE")
 
     def test_at_least_one_signal_must_be_on(self):
         with self.assertRaises(ValueError):
-            search.SearchSignals(False, False, False, False)
+            search.SearchSignals(False, False, False, False, False)
 
     def test_code_and_from_code_round_trip(self):
         for code in COMBINATIONS:
@@ -59,10 +59,11 @@ class SearchSignalsTests(unittest.TestCase):
         self.assertEqual(
             _signals("ca"), search.SearchSignals(True, False, True, **WITHOUT_QUESTIONS)
         )  # any order, any case
-        self.assertEqual(_signals("dB"), search.SearchSignals(False, True, False, True))
+        self.assertEqual(_signals("dB"), search.SearchSignals(False, True, False, True, False))
 
     def test_from_code_rejects_empty_and_unknown_codes(self):
-        for code in ("", "  ", "E", "ABE"):
+        # E is the level-5 questions signal (plan 2026-12-08, 8); F is no signal.
+        for code in ("", "  ", "F", "ABF"):
             with self.subTest(code=code), self.assertRaises(ValueError):
                 search.SearchSignals.from_code(code)
 

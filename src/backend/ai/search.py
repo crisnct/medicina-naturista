@@ -41,6 +41,10 @@ from backend.core.score_formula import (
 #   D questions : Q = the same rank for the closest synthetic question of the fragment (the
 #                 L1 questions of the published knowledge run, see _QUESTIONS_CTE); infinity
 #                 below SEARCH_MIN_SEMANTIC_SIMILARITY or without questions
+#   E L5 questions: H = the same rank for the closest question of a level-5 hypothesis whose
+#                 sources include the fragment (the published L5 epoch, see _L5_QUESTIONS_CTE): the
+#                 hypothesis is a bridge, never the evidence, which stays the fragment (plan
+#                 2026-12-08, 8). Off by default until its gate (plan 8.3) passes.
 # Ties share a rank. The ranks are what reciprocal rank fusion needs: the formula turns them
 # into values, e.g. (K+1)/(K+L), which is 0 for an infinite rank (K is SEARCH_RRF_K). At
 # least one signal must be on. A signal that is off is not computed at all (its rank is
@@ -51,19 +55,24 @@ class SearchSignals:
     lexical: bool = True
     semantic: bool = True
     questions: bool = True
+    # E, the level-5 questions: on by default since 2026-12-09 (the admin's choice, with H in
+    # SEARCH_SCORE_FORMULA); it counts only when the formula names H and an L5 run is published.
+    l5_questions: bool = True
 
     def __post_init__(self) -> None:
-        if not (self.conditions or self.lexical or self.semantic or self.questions):
+        if not (
+            self.conditions or self.lexical or self.semantic or self.questions or self.l5_questions
+        ):
             raise ValueError("At least one search signal must be selected.")
 
     # Whether a signal that needs no condition in the message is on: without one, a message
     # whose condition nobody recognised has nothing to be searched by.
     @property
     def without_conditions(self) -> bool:
-        return self.lexical or self.semantic or self.questions
+        return self.lexical or self.semantic or self.questions or self.l5_questions
 
     # The letters of the signals that are on, e.g. "AC" (A conditions, B
-    # lexical, C semantic, D questions).
+    # lexical, C semantic, D questions, E level-5 questions).
     @property
     def code(self) -> str:
         flags = (
@@ -71,6 +80,7 @@ class SearchSignals:
             ("B", self.lexical),
             ("C", self.semantic),
             ("D", self.questions),
+            ("E", self.l5_questions),
         )
         return "".join(letter for letter, on in flags if on)
 
@@ -79,15 +89,16 @@ class SearchSignals:
     @classmethod
     def from_code(cls, code: str) -> SearchSignals:
         letters = set(code.strip().upper())
-        if not letters or not letters <= set("ABCD"):
+        if not letters or not letters <= set("ABCDE"):
             raise ValueError(
-                f"Search signals must be a non-empty combination of A, B, C and D, got {code!r}."
+                f"Search signals must be a non-empty combination of A, B, C, D and E, got {code!r}."
             )
         return cls(
             conditions="A" in letters,
             lexical="B" in letters,
             semantic="C" in letters,
             questions="D" in letters,
+            l5_questions="E" in letters,
         )
 
 
@@ -101,7 +112,14 @@ ALL_SIGNALS = SearchSignals()
 # rank (1), and V counts double (up to 2) because with the 4B model the semantic signal alone
 # ranks better than the lexical one combined with it. The default has no Q; the formula with
 # the questions signal, 4*P1 + 2*P2 + ((K+1)/(K+L))/2.0 + (K+1)/(K+V) + (K+1)/(K+Q), tops at 8.5.
-_SCORE_COLUMNS = {"P1": "p1", "P2": "p2", "L": "lexical", "V": "semantic", "Q": "question"}
+_SCORE_COLUMNS = {
+    "P1": "p1",
+    "P2": "p2",
+    "L": "lexical",
+    "V": "semantic",
+    "Q": "question",
+    "H": "l5_question",
+}
 
 
 # The formula as a SQL expression over the columns of the `ranked` CTE.
@@ -115,17 +133,31 @@ def score_sql() -> str:
 # and the other signals keep their place in the formula, which makes relevance_percent
 # relative to what could contribute (the best fragment can still reach 100%).
 # The questions signal needs a published L1 run embedded with the index's model and a
-# formula that names Q (`questions`, see question_run()); without them it is left out too.
+# formula that names Q (`questions`, see question_run()); without them it is left out too, and so
+# is the level-5 questions signal without a published L5 epoch and a formula naming H
+# (`l5_questions`, see l5_question_run()).
 # A signal with nothing else to fall back on stays (the search then finds nothing).
 def effective_signals(
-    signals: SearchSignals, resolved: ResolvedQuery, *, questions: bool
+    signals: SearchSignals,
+    resolved: ResolvedQuery,
+    *,
+    questions: bool,
+    l5_questions: bool = False,
 ) -> SearchSignals:
     if signals.conditions and not resolved.conditions:
-        if signals.lexical or signals.semantic or (signals.questions and questions):
+        if (
+            signals.lexical
+            or signals.semantic
+            or (signals.questions and questions)
+            or (signals.l5_questions and l5_questions)
+        ):
             signals = replace(signals, conditions=False)
     if signals.questions and not questions:
-        if signals.conditions or signals.lexical or signals.semantic:
+        if signals.conditions or signals.lexical or signals.semantic or signals.l5_questions:
             signals = replace(signals, questions=False)
+    if signals.l5_questions and not l5_questions:
+        if signals.conditions or signals.lexical or signals.semantic or signals.questions:
+            signals = replace(signals, l5_questions=False)
     return signals
 
 
@@ -141,6 +173,7 @@ def fragment_ceiling(signals: SearchSignals, p1: bool, p2: bool) -> float:
         1.0 if signals.lexical else math.inf,
         1.0 if signals.semantic else math.inf,
         1.0 if signals.questions else math.inf,
+        1.0 if signals.l5_questions else math.inf,
     )
     return compile_search_formula(settings.search_score_formula, settings.search_rrf_k)(*on)
 
@@ -324,16 +357,19 @@ pool AS (
 ),
 {lexical}
 {questions}
+{l5_questions}
 ranked AS (
-    SELECT p.chunk_id, p.p1, p.p2, p.cosine, l.bm25, q.question_cosine,
+    SELECT p.chunk_id, p.p1, p.p2, p.cosine, l.bm25, q.question_cosine, h.l5_question_cosine,
            {lexical_value} AS lexical,
            {semantic_value} AS semantic,
            {question_value} AS question,
+           {l5_question_value} AS l5_question,
            p.char_count + CASE WHEN btrim(p.heading) <> ''
                                THEN char_length(btrim(p.heading)) + %(heading_overhead)s ELSE 0 END AS evidence_chars
     FROM pool p
     LEFT JOIN lex l USING (chunk_id)
     LEFT JOIN questions q ON q.text_sha256 = p.text_sha256
+    LEFT JOIN l5_questions h ON h.text_sha256 = p.text_sha256
 ),
 scored AS (
     SELECT *, {score} AS score
@@ -345,7 +381,7 @@ kept AS (
     WHERE score > 0
 )
 SELECT k.chunk_id, k.score, k.p1, k.p2, k.lexical, k.semantic, k.cosine, k.bm25,
-       k.question, k.question_cosine,
+       k.question, k.question_cosine, k.l5_question, k.l5_question_cosine,
        c.source_relative_path, c.source_absolute_path, c.line_start, c.line_end,
        c.heading, c.text, c.source_sha256, c.text_sha256, c.business_category,
        c.primary_medical_conditions, c.secondary_medical_conditions
@@ -409,6 +445,28 @@ _QUESTION_VALUE = (
 )
 _NO_QUESTION_VALUE = _INFINITE_RANK
 
+# The level-5 questions signal (E, plan 2026-12-08, 8): the questions of the published L5 epoch's
+# hypotheses, each a source of the fragments the hypothesis rests on (the quotes of its level-1
+# facts), compared with the message like the L1 questions; a fragment keeps its closest one. H is
+# ranked like Q. The hypothesis itself is never scored or shown as evidence.
+_L5_QUESTIONS_CTE = """l5_questions AS MATERIALIZED (
+    SELECT s.text_sha256, max(-(i.embedding <#> %(vector)s::halfvec)) AS l5_question_cosine
+    FROM knowledge_items i
+    JOIN knowledge_item_sources s ON s.item_id = i.item_id
+    WHERE i.run_id = %(l5_question_run)s AND i.kind = 'question' AND i.embedding IS NOT NULL
+    GROUP BY s.text_sha256
+),"""
+_NO_L5_QUESTIONS_CTE = (
+    "l5_questions AS (SELECT NULL::text AS text_sha256, "
+    "NULL::double precision AS l5_question_cosine WHERE FALSE),"
+)
+_L5_QUESTION_BAND = f"floor(h.l5_question_cosine / {2 * SEMANTIC_TIE_TOLERANCE}::double precision)"
+_L5_QUESTION_VALUE = (
+    "CASE WHEN h.l5_question_cosine >= %(min_cosine)s "
+    f"THEN (DENSE_RANK() OVER (ORDER BY {_L5_QUESTION_BAND} DESC NULLS LAST))::double precision "
+    f"ELSE {_INFINITE_RANK} END"
+)
+
 # The L1 run whose questions the Q signal reads: the published one of the language, built
 # while the index had the same embedding model (counters.embedding_model, written by
 # scripts/build_knowledge.py), so its question vectors are comparable with the message's.
@@ -431,6 +489,21 @@ def question_run(connection, language: str, model_name: str) -> int | None:
 # is neither computed nor shown.
 def formula_uses_questions() -> bool:
     return "Q" in search_formula_names(settings.search_score_formula)
+
+
+# The published level-5 epoch whose questions the H signal reads, built while the index had the
+# same embedding model; None otherwise (as question_run()).
+def l5_question_run(connection, language: str, model_name: str) -> int | None:
+    if language not in knowledge_languages(settings):
+        return None
+    row = connection.execute(
+        _QUESTION_RUN_SQL.replace("level = 1", "level = 5"), (language, model_name)
+    ).fetchone()
+    return int(row[0]) if row else None
+
+
+def formula_uses_l5_questions() -> bool:
+    return "H" in search_formula_names(settings.search_score_formula)
 
 
 # The BM25 index's own scan: it finds the fragments the lexical query matches and scores
@@ -524,13 +597,24 @@ def _rank(query, category_ids, max_chars, signals, resolved, connection, metadat
         if signals.questions and formula_uses_questions()
         else None
     )
-    signals = effective_signals(signals, resolved, questions=questions_run is not None)
+    l5_run = (
+        l5_question_run(connection, language, metadata.model_name)
+        if signals.l5_questions and formula_uses_l5_questions()
+        else None
+    )
+    signals = effective_signals(
+        signals,
+        resolved,
+        questions=questions_run is not None,
+        l5_questions=l5_run is not None,
+    )
     condition_names = list(resolved.condition_names) if signals.conditions else []
     lexical = lexical_query(resolved) if signals.lexical else None
     questions = signals.questions and questions_run is not None
+    l5_questions = signals.l5_questions and l5_run is not None
     # Every signal that is on has nothing to look for (e.g. only the conditions
     # signal and no condition in the message): no fragment can score.
-    if not (condition_names or lexical or signals.semantic or questions):
+    if not (condition_names or lexical or signals.semantic or questions or l5_questions):
         return []
 
     category_where = "WHERE language = %(language)s" + (
@@ -550,12 +634,15 @@ def _rank(query, category_ids, max_chars, signals, resolved, connection, metadat
         semantic_value=_SEMANTIC_VALUE if signals.semantic else _NO_SEMANTIC_VALUE,
         questions=_QUESTIONS_CTE if questions else _NO_QUESTIONS_CTE,
         question_value=_QUESTION_VALUE if questions else _NO_QUESTION_VALUE,
+        l5_questions=_L5_QUESTIONS_CTE if l5_questions else _NO_L5_QUESTIONS_CTE,
+        l5_question_value=_L5_QUESTION_VALUE if l5_questions else _INFINITE_RANK,
         score=score_sql(),
     )
 
     parameters: dict[str, object] = {
         "language": language,
         "question_run": questions_run,
+        "l5_question_run": l5_run,
         "conditions": condition_names,
         **(lexical[1] if lexical else {}),
         "categories": list(category_ids) if category_ids else None,
@@ -565,7 +652,7 @@ def _rank(query, category_ids, max_chars, signals, resolved, connection, metadat
         "max_chars": max_chars if max_chars is not None else UNLIMITED_CHARS,
     }
     with connection.cursor(row_factory=namedtuple_row) as cursor:
-        if signals.semantic or questions:
+        if signals.semantic or questions or l5_questions:
             model_name, dimension = metadata.model_name, metadata.model_dimension
             # The profile of the model the index was built with decides how the
             # question is written (prefix / instruction) and its vector width.
@@ -600,6 +687,12 @@ def _rank(query, category_ids, max_chars, signals, resolved, connection, metadat
             "question_similarity": (
                 float(row.question_cosine)
                 if questions and row.question_cosine is not None
+                else None
+            ),
+            "l5_question_rank": _finite_rank(row.l5_question) if l5_questions else None,
+            "l5_question_similarity": (
+                float(row.l5_question_cosine)
+                if l5_questions and row.l5_question_cosine is not None
                 else None
             ),
             "found_by_lexical": row.bm25 is not None,
@@ -667,7 +760,7 @@ def main() -> None:
         "--signals",
         default=ALL_SIGNALS.code,
         help="signals to score with: any combination of A (conditions), B (lexical), C (semantic), "
-        "D (questions); default ABCD",
+        "D (questions), E (level-5 questions); default ABCDE",
     )
     args = parser.parse_args()
     try:

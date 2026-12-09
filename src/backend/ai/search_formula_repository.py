@@ -121,6 +121,8 @@ class SearchFormulaRepository:
                         _rank(row[3]),
                         _rank(row[4]),
                         _rank(row[5]),
+                        # The reports' logs carry no level-5 rank (H): infinite, no contribution.
+                        math.inf,
                     )
                     for row in rows
                 ],

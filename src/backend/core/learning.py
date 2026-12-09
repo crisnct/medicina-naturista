@@ -17,13 +17,18 @@ from backend.core.errors import ApplicationError
 from backend.core.language import Language
 from backend.core.texts import tr
 
-LEVELS = (1, 2, 3, 4)
+# Level 5 ("visare si tribunal", plan 2026-12-08) is a loop that runs until the admin stops it: it is
+# started on its own (never by "start all"), waits last in the queue and gives its place to any
+# other level started while it runs (D5; the host agent does it).
+LEVELS = (1, 2, 3, 4, 5)
 # The levels scripts/build_knowledge.py can build; another level is shown, but not started.
-IMPLEMENTED_LEVELS = (1, 2, 3, 4)
+IMPLEMENTED_LEVELS = (1, 2, 3, 4, 5)
+LOOP_LEVEL = 5
 # The search formula's evaluation (plan 8.5, stage E13) is a job of the same queue after the levels,
-# `build_knowledge --level 5`; it builds no knowledge, so it needs no lower level and has no run in
-# knowledge_runs (migration 059 has its own table).
-FORMULA_LEVEL = 5
+# `build_knowledge --level 9`; it builds no knowledge, so it needs no lower level and has no run in
+# knowledge_runs (migration 059 has its own table). It kept number 5 until L5 claimed it (migration
+# 061); the value is an internal job id, higher than every level so it stays last in the queue.
+FORMULA_LEVEL = 9
 JOB_LEVELS = (*LEVELS, FORMULA_LEVEL)
 # Statuses of an unfinished full run, which the next start of its level continues.
 UNFINISHED_STATUSES = frozenset({"queued", "running", "paused", "stopping", "failed"})
@@ -52,6 +57,9 @@ DATASET_SIZES: Mapping[int, tuple[int, ...]] = {
     2: (30, 150, 600),
     3: (5, 15),
     4: (50, 300, 1_000, 2_500),
+    # Level 5's sizes are iterations of its loop (plan 2026-12-08, 6: "Proba"); "all" runs until
+    # stopped.
+    5: (3, 10, 30),
     FORMULA_LEVEL: (20, 60),
 }
 
@@ -329,6 +337,21 @@ class LevelState(TypedDict):
     # Only while a level-4 run waits for GPU memory for its KGE training; None otherwise.
     kgeMemory: KgeMemoryState | None
     dataset: DatasetState
+    # Only for the loop of level 5 that has a run: its figures in place of a time left; None otherwise.
+    loop: LoopState | None
+
+
+# The loop of level 5 (plan 2026-12-08, 6): no time left, its figures instead.
+class LoopState(TypedDict):
+    startedUtc: str | None
+    # The epoch (plan 7) and its iterations.
+    epoch: int
+    iterations: int
+    population: int
+    written: int
+    newPerHour: float | None
+    plausibleShare: float | None
+    bestStrategy: str | None
 
 
 # A language's index changes since its published level 1 (plan 5.4c), shown above the levels.
@@ -454,7 +477,8 @@ def plan_start(
     scheduled: frozenset[int],
 ) -> tuple[int, ...]:
     if level is None:
-        return (*IMPLEMENTED_LEVELS, FORMULA_LEVEL)
+        # "Start all" builds what the others need; the loop of level 5 is started on its own.
+        return (*(lvl for lvl in IMPLEMENTED_LEVELS if lvl != LOOP_LEVEL), FORMULA_LEVEL)
     if level == FORMULA_LEVEL:
         return (FORMULA_LEVEL,)
     if level not in IMPLEMENTED_LEVELS:
@@ -538,6 +562,9 @@ def _status(
     if unfinished:
         return "failed" if any(run.status == "failed" for run in unfinished) else "stopped"
     published = sum(run is not None for run in active)
+    # The loop of level 5 ends only when stopped: its ready, unpublished run is a stopped one.
+    if level == LOOP_LEVEL and not published and any(run is not None for run in latest):
+        return "stopped"
     if published == len(active):
         return "published"
     return "partial" if published else "not_built"
@@ -647,6 +674,46 @@ def _upper_level_work(
         else None
     )
     return done, total, eta, phase, None
+
+
+# The figures of the newest run of the loop (plan 2026-12-08, 6): iterations, the population, the
+# hypotheses written, the new ones per hour over the last hours, the tribunal's plausible share and
+# the strategy that gave the most plausible ones.
+def _loop_state(runs: Sequence[KnowledgeRun | None]) -> LoopState | None:
+    run = next((run for run in runs if run is not None), None)
+    if run is None:
+        return None
+    counters = run.counters
+
+    def count(name: str) -> int:
+        value = counters.get(name)
+        return value if isinstance(value, int) else 0
+
+    states = counters.get("tribunal_states")
+    states = states if isinstance(states, dict) else {}
+    judged = sum(value for value in states.values() if isinstance(value, int))
+    plausible = states.get("plausible")
+    by_strategy = counters.get("plausible_by_strategy")
+    by_strategy = by_strategy if isinstance(by_strategy, dict) else {}
+    best = max(
+        (name for name, value in by_strategy.items() if isinstance(value, int) and value > 0),
+        key=lambda name: by_strategy[name],
+        default=None,
+    )
+    saturation = counters.get("saturation")
+    rate = saturation.get("new_per_hour") if isinstance(saturation, dict) else None
+    return {
+        "startedUtc": str(counters["started_utc"]) if counters.get("started_utc") else None,
+        "epoch": count("epoch") or 1,
+        "iterations": count("iterations"),
+        "population": count("population"),
+        "written": count("written"),
+        "newPerHour": float(rate) if isinstance(rate, (int, float)) else None,
+        "plausibleShare": (
+            round(plausible / judged, 3) if isinstance(plausible, int) and judged else None
+        ),
+        "bestStrategy": str(best) if best is not None else None,
+    }
 
 
 def _kge_memory(runs: Sequence[KnowledgeRun | None]) -> KgeMemoryState | None:
@@ -877,6 +944,8 @@ def learning_state(
         language_states: list[LanguageState] = []
         reasons: list[OutdatedReason] = []
         for language, run, published in zip(languages, level_latest, level_active, strict=True):
+            # The loop of level 5 never finishes: another prompt or constant only starts its
+            # bandit over, and it keeps publishing epochs by itself, so it is never "outdated".
             outdated = (
                 _outdated(
                     published,
@@ -886,7 +955,7 @@ def learning_state(
                     active.get((level - 1, language)),
                     consolidation_version,
                 )
-                if published is not None
+                if published is not None and level != LOOP_LEVEL
                 else []
             )
             reasons.extend(reason for reason in outdated if reason not in reasons)
@@ -962,6 +1031,7 @@ def learning_state(
                 "dataset": _level_dataset(
                     level, level_latest, level_active, snapshot, jobs, languages
                 ),
+                "loop": _loop_state(level_latest) if level == LOOP_LEVEL else None,
             }
         )
     return {

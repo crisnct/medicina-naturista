@@ -179,6 +179,7 @@ def fragments_message(
             "lexical": signals.lexical,
             "semantic": signals.semantic,
             "questions": signals.questions,
+            "l5Questions": signals.l5_questions,
         },
         # The search kept no fragment below this cosine similarity, so the panel offers no filter value under it.
         "minSemanticSimilarity": settings.search_min_semantic_similarity,

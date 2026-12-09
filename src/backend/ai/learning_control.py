@@ -22,6 +22,7 @@ from backend.ai.knowledge_l1 import prompt_sha256
 from backend.ai.knowledge_l2 import prompt_sha256 as dossier_prompt_sha256
 from backend.ai.knowledge_l3 import prompt_sha256 as theme_prompt_sha256
 from backend.ai.knowledge_l4 import prompt_sha256 as discovery_prompt_sha256
+from backend.ai.knowledge_l5 import prompt_sha256 as dream_prompt_sha256
 from backend.ai.model_runtime import VllmRuntime
 from backend.config import Settings, knowledge_languages
 from backend.core.errors import ApplicationError
@@ -118,6 +119,7 @@ def knowledge_models(settings: Settings) -> dict[int, str]:
         2: settings.knowledge_l2_model,
         3: settings.knowledge_l3_model,
         4: settings.knowledge_l4_model,
+        5: settings.knowledge_l5_model,
     }
 
 
@@ -141,6 +143,7 @@ class LearningControl:
             **{(2, language): dossier_prompt_sha256(language) for language in self._languages},
             **{(3, language): theme_prompt_sha256(language) for language in self._languages},
             **{(4, language): discovery_prompt_sha256(language) for language in self._languages},
+            **{(5, language): dream_prompt_sha256(language) for language in self._languages},
         }
 
     def _require_runtime(self) -> VllmRuntime:

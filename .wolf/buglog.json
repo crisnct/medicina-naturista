@@ -14878,8 +14878,8 @@
       "observed_worktree": "D:\\Workspace\\medicina-naturista",
       "id": "bug-827",
       "timestamp": "2026-12-06T14:09:18.392Z",
-      "last_seen": "2026-12-08T11:28:52.882Z",
-      "occurrences": 5,
+      "last_seen": "2026-12-08T18:54:30.846Z",
+      "occurrences": 6,
       "related_bugs": []
     },
     {
@@ -15329,6 +15329,294 @@
       "id": "bug-852",
       "timestamp": "2026-12-08T11:48:39.261Z",
       "last_seen": "2026-12-08T11:48:39.261Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of tribunal.py",
+      "file": "aiWork/l5-pilot/tribunal.py",
+      "root_cause": "4 lines replaced/restructured",
+      "fix": "Rewrote 6→10 lines (4 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-853",
+      "timestamp": "2026-12-08T12:23:49.276Z",
+      "last_seen": "2026-12-08T12:23:49.276Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of recheck.py",
+      "file": "aiWork/l5-pilot/recheck.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 7→11 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-854",
+      "timestamp": "2026-12-08T12:50:40.623Z",
+      "last_seen": "2026-12-08T12:50:40.623Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of tribunal_v2.py",
+      "file": "aiWork/l5-pilot/tribunal_v2.py",
+      "root_cause": "3 lines replaced/restructured",
+      "fix": "Rewrote 8→9 lines (3 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-855",
+      "timestamp": "2026-12-08T13:21:34.561Z",
+      "last_seen": "2026-12-08T13:21:34.561Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of learning.py",
+      "file": "src/backend/core/learning.py",
+      "root_cause": "5 lines replaced/restructured",
+      "fix": "Rewrote 7→10 lines (5 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-856",
+      "timestamp": "2026-12-08T15:17:22.606Z",
+      "last_seen": "2026-12-08T15:17:22.606Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of LearningControl.tsx",
+      "file": "src/frontend/components/LearningControl.tsx",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 10→13 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-857",
+      "timestamp": "2026-12-08T15:20:36.051Z",
+      "last_seen": "2026-12-08T15:20:36.051Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "CSS fix: level",
+      "file": "src/frontend/components/LearningControl.tsx",
+      "root_cause": "level: 5, label: \"f(x)\", dataset: formula.dataset, choice, → FORMULA_LEVEL, label: \"f(x)\", dataset: formula.dataset, choice,",
+      "fix": "Changed level: 5, label: \"f(x)\", dataset: formula.dataset, choice, → FORMULA_LEVEL, label: \"f(x)\", dataset: formula.dataset, choice,",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-858",
+      "timestamp": "2026-12-08T15:20:58.495Z",
+      "last_seen": "2026-12-08T15:20:58.495Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/frontend/components/LearningControl.tsx",
+      "root_cause": "Had \"interface.learning_level_5\"",
+      "fix": "Changed to \"interface.learning_formula_title\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-859",
+      "timestamp": "2026-12-08T15:21:01.136Z",
+      "last_seen": "2026-12-08T15:21:01.136Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "CSS fix: level",
+      "file": "src/frontend/components/LearningControl.tsx",
+      "root_cause": "level: 5, → FORMULA_LEVEL,",
+      "fix": "Changed level: 5, → FORMULA_LEVEL,",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "tsx"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-860",
+      "timestamp": "2026-12-08T15:21:04.125Z",
+      "last_seen": "2026-12-08T15:21:04.125Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/backend/core/text_contract.py",
+      "root_cause": "Had \"interface.learning_formula_note\"",
+      "fix": "Changed to \"interface.learning_formula_title\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-861",
+      "timestamp": "2026-12-08T15:24:39.184Z",
+      "last_seen": "2026-12-08T15:24:39.184Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: FORMULA_LEVEL should be 5",
+      "file": "src/scripts/build_knowledge.py",
+      "root_cause": "Used \"FORMULA_LEVEL\" instead of \"5\"",
+      "fix": "Changed FORMULA_LEVEL → 5",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-862",
+      "timestamp": "2026-12-08T16:10:02.366Z",
+      "last_seen": "2026-12-08T16:10:02.366Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: counts should be wanted",
+      "file": "src/backend/ai/knowledge_l5.py",
+      "root_cause": "Used \"counts\" instead of \"wanted\"",
+      "fix": "Changed counts → wanted",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-863",
+      "timestamp": "2026-12-08T17:05:52.814Z",
+      "last_seen": "2026-12-08T17:05:52.814Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "src/backend/ai/knowledge_l5.py",
+      "root_cause": "Was returning: Sampling(",
+      "fix": "Now returns: Sampling(temperature=temperature, min_p=DREAM_MIN_",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-864",
+      "timestamp": "2026-12-08T17:05:56.025Z",
+      "last_seen": "2026-12-08T17:05:56.025Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of knowledge_l5.py",
+      "file": "src/backend/ai/knowledge_l5.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 3→4 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-865",
+      "timestamp": "2026-12-08T18:33:27.905Z",
+      "last_seen": "2026-12-08T18:33:27.905Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "src/scripts/build_knowledge.py",
+      "root_cause": "Was returning: self.path.read_text(encoding=\"ascii\").split(\"",
+      "fix": "Now returns: self.path.read_text(encoding=\"ascii\").splitlines()",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-866",
+      "timestamp": "2026-12-08T18:52:54.530Z",
+      "last_seen": "2026-12-08T18:52:54.530Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong return value",
+      "file": "src/scripts/build_knowledge.py",
+      "root_cause": "Was returning: self.path.read_text(encoding=\"ascii\").splitlines()",
+      "fix": "Now returns: lines[0].strip() if lines else \"\"",
+      "tags": [
+        "auto-detected",
+        "return-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-867",
+      "timestamp": "2026-12-08T18:53:08.151Z",
+      "last_seen": "2026-12-08T18:53:08.151Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of model_runtime.py",
+      "file": "src/backend/ai/model_runtime.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 5→12 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-868",
+      "timestamp": "2026-12-08T19:45:53.552Z",
+      "last_seen": "2026-12-08T19:45:53.552Z",
       "occurrences": 1,
       "related_bugs": []
     }
@@ -16248,7 +16536,24 @@
     "175f497f-4845-457a-b09f-b01d197e39cd": true,
     "dc7a55e2-01b0-4f0e-b949-8f7e1eb7d336": true,
     "c9f08ec3-87fb-458b-aa90-36094d5e7c85": true,
-    "9ab2853d-2be4-4c0f-b531-9cde9b4694ad": true
+    "9ab2853d-2be4-4c0f-b531-9cde9b4694ad": true,
+    "e9a9ec52-110a-4680-af1a-0931564fbf70": true,
+    "529fb74c-ae0b-4ef8-a4c2-d3c1201996c0": true,
+    "5eefffe8-8554-4044-92f4-fe22e9c566dd": true,
+    "f59be214-519c-46fe-a053-b2463177ef21": true,
+    "efc5929e-ce30-45e6-a34b-d31fd50f2c5a": true,
+    "2abe586e-1e16-48da-91b9-c7fb3ef15055": true,
+    "9e7de10e-92f7-4809-92de-bb0c6353041c": true,
+    "346ee7e3-d92c-4661-9010-eb953765bb1c": true,
+    "493dcebc-f855-4bcf-a695-1252a99c32c7": true,
+    "316514e8-0638-4942-88ec-232613b950c2": true,
+    "7d760e09-e0bf-45a1-b8d3-178a0d67602a": true,
+    "52663a52-0634-48bc-87c5-da8ace1226d2": true,
+    "dfe86acb-2b42-4874-8212-0005adf16c80": true,
+    "42333e2d-c99c-4d35-8884-c1cade3eba7c": true,
+    "216cc5a7-ff43-4ed4-a047-59401a582580": true,
+    "2b2a1915-a8ee-4b39-b37b-d53ac64254b1": true,
+    "16d21414-437c-49b3-ae5b-f678288d1cd6": true
   },
-  "next_id": 853
+  "next_id": 869
 }

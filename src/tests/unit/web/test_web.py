@@ -1106,7 +1106,10 @@ class WebTests(unittest.TestCase):
                 self.deps.store.get(sid, tab).search_signals, SearchSignals(False, True, True)
             )
             self.assertEqual(FakeRetriever.signals, SearchSignals(False, True, True))
-            self.assertEqual(_by_kind(messages, "fragments")["signals"], chosen)
+            # The level-5 questions signal (E) is on unless unticked (since 2026-12-09).
+            self.assertEqual(
+                _by_kind(messages, "fragments")["signals"], {**chosen, "l5Questions": True}
+            )
             search_id = _by_kind(messages, "generate")["searchId"]
             self.assertEqual(
                 self.deps.store.get(sid, tab).searches[search_id].signals,
@@ -1119,6 +1122,7 @@ class WebTests(unittest.TestCase):
                 "lexical": False,
                 "semantic": False,
                 "questions": False,
+                "l5Questions": False,
             }
             later = _send(self.client, sid, tab, "Migrenă", [], signals=only_conditions)
             self.assertEqual(_by_kind(later, "fragments")["signals"], only_conditions)
@@ -1131,7 +1135,13 @@ class WebTests(unittest.TestCase):
     # A request with every signal off is refused with 422 and changes nothing.
     def test_messages_reject_a_request_without_any_signal(self):
         sid, tab = "M" * 43, "tab-signals003"
-        none_on = {"conditions": False, "lexical": False, "semantic": False, "questions": False}
+        none_on = {
+            "conditions": False,
+            "lexical": False,
+            "semantic": False,
+            "questions": False,
+            "l5Questions": False,
+        }
         with patch.object(self.deps, "retriever", FakeRetriever()):
             self.client.get("/api/session", headers=_headers(sid, tab))
             history_before = len(self.deps.store.get(sid, tab).history)
@@ -1351,6 +1361,7 @@ class WebTests(unittest.TestCase):
             "lexical": False,
             "semantic": False,
             "questions": False,
+            "l5Questions": False,
         }
 
         messages, _ai_step, session, _seen = self._send_with_ai(
@@ -1593,16 +1604,28 @@ class WebTests(unittest.TestCase):
 
         default = handlers._fragments_message("search-1", evidence)
         chosen = handlers._fragments_message(
-            "search-1", evidence, SearchSignals(False, True, False, False)
+            "search-1", evidence, SearchSignals(False, True, False, False, False)
         )
 
         self.assertEqual(
             default["signals"],
-            {"conditions": True, "lexical": True, "semantic": True, "questions": True},
+            {
+                "conditions": True,
+                "lexical": True,
+                "semantic": True,
+                "questions": True,
+                "l5Questions": True,
+            },
         )
         self.assertEqual(
             chosen["signals"],
-            {"conditions": False, "lexical": True, "semantic": False, "questions": False},
+            {
+                "conditions": False,
+                "lexical": True,
+                "semantic": False,
+                "questions": False,
+                "l5Questions": False,
+            },
         )
 
     # A fragment missing found_by_lexical (older cached evidence, or a caller

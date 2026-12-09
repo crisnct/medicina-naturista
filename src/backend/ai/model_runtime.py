@@ -226,9 +226,14 @@ class VllmRuntime:
                 return False
         if any(item.get("state") in _RUNNING_STATES for item in status["observed"].values()):
             return True
-        # A running knowledge build uses its vLLM server, which would otherwise look idle.
+        # A running knowledge build uses its vLLM server, which would otherwise look idle. While the
+        # agent does not answer (it restarts), a running vLLM server may be a build's: it counts as
+        # in use, so the chat waits instead of stopping it (the loop of level 5 lost its server so,
+        # 2026-12-08).
         jobs = self.knowledge_jobs()
-        return jobs is not None and jobs.active
+        if jobs is None:
+            return any(item.get("state") in _RUNNING_STATES for item in status["managed"].values())
+        return jobs.active
 
     # The LLM host agent's knowledge jobs; None when the agent cannot be asked.
     def knowledge_jobs(self) -> BuildJobs | None:

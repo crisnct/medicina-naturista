@@ -59,6 +59,15 @@ KIND_PARAMETERS: Mapping[str, tuple[str, ...]] = {
         "queries",
         "total",
     ),
+    # Level 5 (plan 2026-12-08, 6-7): an epoch published, one not published (reason: no_new, no new
+    # hypothesis; incomplete, an item without a vector), the first publication waiting for the
+    # admin's review (the run and its review file), the saturation of the loop and the new safety
+    # concerns of an epoch.
+    "l5_epoch_published": ("language", "epoch", "new", "population"),
+    "l5_epoch_rejected": ("language", "epoch", "reason"),
+    "l5_review_needed": ("language", "run", "file"),
+    "l5_saturated": ("language", "per_hour", "first_hour"),
+    "l5_safety_concern": ("language", "epoch", "count"),
 }
 
 

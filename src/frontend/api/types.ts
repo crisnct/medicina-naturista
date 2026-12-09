@@ -66,6 +66,8 @@ export interface SearchSignals {
   semantic: boolean;
   // Q: the questions of the published level L1 (absent on messages from before the signal existed).
   questions: boolean;
+  // H: the questions of the published level L5's hypotheses (E, on by default since 2026-12-09; absent before it).
+  l5Questions: boolean;
 }
 
 export interface FragmentsMessage extends MessageIdentity {
@@ -288,7 +290,9 @@ export interface HerbEvidencePage {
 }
 
 export type KnowledgeKind = "claim" | "question" | "fact" | "dossier" | "theme" | "pattern" | "gap" | "rule"
-  | "connection" | "hypothesis" | "research_gap" | "safety_conflict" | "precaution";
+  | "connection" | "hypothesis" | "research_gap" | "safety_conflict" | "precaution"
+  // Level 5's own kinds (its hypotheses and research gaps share level 4's).
+  | "combination" | "transfer" | "population" | "safety_concern";
 export type KnowledgeRelevance = "normal" | "low";
 // What a level-2 dossier is about: a condition, a product (herb) or a free group of facts.
 export type KnowledgeDossierType = "condition" | "herb" | "free";
@@ -339,6 +343,17 @@ export interface KnowledgeItem {
   conflict: boolean;
   // KGE top-200 hypotheses: "both" when also in the Adamic-Adar top 1,000; a label only.
   methods: "both" | "kge_only" | null;
+  // Level 5's free hypotheses: the tribunal's label, the Elo, how often the loop reached it and the
+  // dream it started from; null on the other levels.
+  freeHypothesis?: KnowledgeFreeHypothesis | null;
+}
+
+export interface KnowledgeFreeHypothesis {
+  tribunal: string;
+  elo: number | null;
+  seen: number | null;
+  strategy: string;
+  dream: string;
 }
 
 export interface KnowledgeFragment {
@@ -597,6 +612,20 @@ export interface LearningLevelState {
   // the free VRAM, what the training needs and the available RAM; null otherwise.
   kgeMemory?: { vramFreeGb: number; vramNeededGb: number; ramAvailableGb: number | null } | null;
   dataset?: LearningDatasetState;
+  // The loop of level 5, which never ends on its own: its newest run's figures in place of a time
+  // left; null on the other levels and before its first run.
+  loop?: LearningLoopState | null;
+}
+
+export interface LearningLoopState {
+  startedUtc: string | null;
+  epoch: number;
+  iterations: number;
+  population: number;
+  written: number;
+  newPerHour: number | null;
+  plausibleShare: number | null;
+  bestStrategy: string | null;
 }
 
 // The search formula's evaluation, the fifth job of the learning window (plan 8.5); the last

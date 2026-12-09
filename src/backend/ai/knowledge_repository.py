@@ -1318,6 +1318,27 @@ class KnowledgeRepository:
             self.progress(run_id, units_done, counters)
         return item_id
 
+    # Closes an open-ended run (level 5's epoch): its unit total becomes what it wrote, then ready.
+    def finish_open_run(self, run_id: int, units_done: int, counters: dict[str, Any]) -> None:
+        with self._connection.transaction():
+            self._connection.execute(
+                "UPDATE knowledge_runs SET units_total = %s, units_done = %s WHERE run_id = %s",
+                (units_done, units_done, run_id),
+            )
+            self.set_status(run_id, "ready", counters)
+
+    # Merges the given keys into the attributes of each item, in one transaction: level 5 keeps its
+    # population's Elo and `seen` there (plan 2026-12-08, 9.1).
+    def update_item_attributes(self, updates: Mapping[int, Mapping[str, Any]]) -> None:
+        if not updates:
+            return
+        with self._connection.transaction(), self._connection.cursor() as cursor:
+            for item_id, patch in updates.items():
+                cursor.execute(
+                    "UPDATE knowledge_items SET attributes = attributes || %s WHERE item_id = %s",
+                    (Jsonb(dict(patch)), item_id),
+                )
+
     # The units a level-4 run wrote (a resumed run skips them).
     def run_units(self, run_id: int) -> set[str]:
         rows = self._connection.execute(

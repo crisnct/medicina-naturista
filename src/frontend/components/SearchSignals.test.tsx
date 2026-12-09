@@ -43,11 +43,11 @@ describe("the search type checkboxes", () => {
 
     fireEvent.click(screen.getByLabelText("Căutare lexicală"));
 
-    expect(onSignalsChange).toHaveBeenCalledWith({ conditions: true, lexical: false, semantic: true, questions: true });
+    expect(onSignalsChange).toHaveBeenCalledWith({ conditions: true, lexical: false, semantic: true, questions: true, l5Questions: true });
   });
 
   it("disables the last checked box, so the choice cannot reach zero", () => {
-    renderPanel({ conditions: false, lexical: true, semantic: false, questions: false });
+    renderPanel({ conditions: false, lexical: true, semantic: false, questions: false, l5Questions: false });
 
     const last = screen.getByLabelText("Căutare lexicală");
     expect(last).toBeChecked();
@@ -59,7 +59,7 @@ describe("the search type checkboxes", () => {
   });
 
   it("does not disable a checked box while another one is checked too", () => {
-    renderPanel({ conditions: true, lexical: false, semantic: true, questions: false });
+    renderPanel({ conditions: true, lexical: false, semantic: true, questions: false, l5Questions: false });
 
     expect(screen.getByLabelText("Căutare afecțiuni")).toBeEnabled();
     expect(screen.getByLabelText("Căutare semantică")).toBeEnabled();
@@ -112,7 +112,7 @@ describe("the fragments panel", () => {
   });
 
   it("hides what the semantic signal brings when it was off", () => {
-    render(<FragmentsPanel message={{ ...fragments, signals: { conditions: true, lexical: true, semantic: false, questions: false } }} />);
+    render(<FragmentsPanel message={{ ...fragments, signals: { conditions: true, lexical: true, semantic: false, questions: false, l5Questions: false } }} />);
 
     expect(filterLabels()).toEqual(["Scor minim", "Afecțiune", "Similaritate lexicală", "Document"]);
     const line = screen.getByText(/Scor relevanță: 80%/);
@@ -121,7 +121,7 @@ describe("the fragments panel", () => {
   });
 
   it("hides what the lexical signal brings when it was off", () => {
-    render(<FragmentsPanel message={{ ...fragments, signals: { conditions: true, lexical: false, semantic: true, questions: false } }} />);
+    render(<FragmentsPanel message={{ ...fragments, signals: { conditions: true, lexical: false, semantic: true, questions: false, l5Questions: false } }} />);
 
     expect(filterLabels()).toEqual(["Scor minim", "Afecțiune", "Similaritate semantică", "Document"]);
     const line = screen.getByText(/Scor relevanță: 80%/);
@@ -129,14 +129,14 @@ describe("the fragments panel", () => {
   });
 
   it("hides what the conditions signal brings when it was off", () => {
-    render(<FragmentsPanel message={{ ...fragments, signals: { conditions: false, lexical: true, semantic: true, questions: false } }} />);
+    render(<FragmentsPanel message={{ ...fragments, signals: { conditions: false, lexical: true, semantic: true, questions: false, l5Questions: false } }} />);
 
     expect(filterLabels()).toEqual(["Scor minim", "Similaritate semantică", "Similaritate lexicală", "Document"]);
     expect(screen.getByText(/Scor relevanță: 80%/)).not.toHaveTextContent("Afecțiune în titlu");
   });
 
   it("always keeps the relevance score and the document filter", () => {
-    render(<FragmentsPanel message={{ ...fragments, signals: { conditions: false, lexical: false, semantic: true, questions: false } }} />);
+    render(<FragmentsPanel message={{ ...fragments, signals: { conditions: false, lexical: false, semantic: true, questions: false, l5Questions: false } }} />);
 
     expect(filterLabels()).toEqual(["Scor minim", "Similaritate semantică", "Document"]);
     expect(screen.getByText(/Scor relevanță: 80%/)).toBeInTheDocument();

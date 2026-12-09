@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-08T11:48:39.229Z
-> Files: 759 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-09T07:01:10.592Z
+> Files: 785 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -97,7 +97,7 @@
 - `2026-11-29-test-calitate-raport-ro-vs-en-qwen35-4b.md` — Test: calitatea raportului qwen3.5:4b (vLLM) pe fragmente RO vs EN (~3097 tok)
 - `2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md` — Plan: etapele din `build_hybrid_index.py` devin nivelurile de invatare L0-L2 (~6775 tok)
 - `2026-12-01-vllm-gemma4-e2b-inlocuieste-qwen25.md` — Plan: Gemma 4 E2B prin vLLM in locul lui Qwen2.5-7B (~3261 tok)
-- `2026-12-08-nivelul-l5-visare-si-tribunal.md` — Plan: nivelul L5 "Visare si tribunal" - ipoteze libere, verificate strict, in bucla (~7546 tok)
+- `2026-12-08-nivelul-l5-visare-si-tribunal.md` — Plan: nivelul L5 "Visare si tribunal" - ipoteze libere, verificate strict, in bucla (~8311 tok)
 - `2026-12-08-set-de-date-invatare-multinivel.md` — Plan: coloana "Set de date" in locul coloanei "Model" din "Invatare multinivel" (~3918 tok)
 - `plan-effort-generare-raport.md` — Plan: selector de effort AI la generarea raportului (~3459 tok)
 - `plan-extindere-atentionari-contraindicatii-interactiuni.md` — Plan: refacerea atentionarilor, contraindicatiilor si interactiunilor per produs naturist (~7102 tok)
@@ -199,6 +199,7 @@
 
 ## aiWork/
 
+- `agent_adopt_edit.py` — KnowledgeJobs: open, poll, wait, status + 5 more (~2254 tok)
 - `apply_limits.py` — Pydantic: ReportBatchEstimateResponse (~2797 tok)
 - `apply_model_limits.py` — edit, unique_pairs (~2794 tok)
 - `apply_tail.py` — prepare, run_language, resumable_run (~951 tok)
@@ -377,6 +378,11 @@
 - `run_rest.sh` — Sequential: (1) 4B with bf16 weights + fp8 KV cache over all windows -> *_bf16.npy, (~544 tok)
 - `scan_sql.py` — Time the exact cosine scan of ai/search.py at 1024 and 2560 dimensions, on TEMP tables with the (~831 tok)
 
+## aiWork/f6-gate/
+
+- `measure.py` — F6 gate (plan 2026-12-08, 8.3): does the level-5 questions signal H help the search? (~774 tok)
+- `read20.py` — F6 gate, step 2: 20 labelled queries read with and without H (current formula vs +0.5*H). (~863 tok)
+
 ## aiWork/knowledge-l1-e3-check/
 
 - `check_e3.py` — E3 offline check: pure L1 functions + every repository write, on the real schema, rolled back. (~3257 tok)
@@ -402,6 +408,27 @@
 - `pilot_reembed.py` — E10 pilot, uniform texts: each dossier embedded again (vllm-embed, the index model) from a short (~2161 tok)
 - `pilot.py` — E10 pilot: the grouping of the published RO level 2 dossiers into themes (plan 5.3, step 0). (~3144 tok)
 - `vector_variants.py` — Which text should a condition dossier's vector (L2) be made from? Four variants, measured on the (~3106 tok)
+
+## aiWork/l5-pilot/
+
+- `common.py` — F0 pilot of level 5 (plan aiPlans/2026-12-08-nivelul-l5-visare-si-tribunal.md): shared helpers. (~633 tok)
+- `dream_v2.py` — F0 v2, step 0b (plan D8): the dreams of the kept cells again (T 1.0 with and without thinking, (~1225 tok)
+- `generate.py` — F0 step 2: the dreams (free text, high temperature, min_p) and their structuring (temperature 0, (~4234 tok)
+- `judge_model.py` — F0 v3b (plan D9): a model judge (qwen3.5-4b via vLLM, thinking on, temperature 0) over the v3 (~1440 tok)
+- `prepare.py` — F0 step 1: read the published L1-L4, validate the L1 edges as level 4 does, cache what the tribunal (~3948 tok)
+- `RAPORT-F0.md` — L5, etapa F0 (pilotul) - raport, 2026-12-08 (~1457 tok)
+- `recheck.py` — F0 step 2b: the deterministic checks of plan 5.3 again, offline, with the catalog names matched (~1364 tok)
+- `structure_v2.py` — F0 v2, step 1 (plan D8): the dreams of the kept cells (T 1.0 with and without thinking, T 1.3 with (~2240 tok)
+- `tribunal_v2.py` — F0 v2, step 2 (plan D8): the tribunal on out/structured_v2.jsonl. (~4712 tok)
+- `tribunal.py` — F0 step 3: the tribunal on the structured dreams (plan 5.4): T1 anchoring of every link on a (~6321 tok)
+
+## aiWork/l5-pilot/prompts/
+
+- `dream_v2.md` (~325 tok)
+- `dream.md` (~294 tok)
+- `judge.md` (~461 tok)
+- `structure_v2.md` (~615 tok)
+- `structure.md` (~388 tok)
 
 ## aiWork/lang-quality/
 
@@ -639,7 +666,7 @@
 
 ## src/backend/
 
-- `config.py` — Environment-backed settings. No patient data belongs in configuration or logs. (~13720 tok)
+- `config.py` — Environment-backed settings. No patient data belongs in configuration or logs. (~13939 tok)
 
 ## src/backend/ai/
 
@@ -686,19 +713,20 @@
 - `knowledge_l4_tuning.py` — Level 4's automatic prompt adjustment (plan 6.4, D17), the parts that need no model or database. (~3200 tok)
 - `knowledge_l4_validation.py` — The deterministic validation of level 4 (plan 6.5): no model, the last word on a candidate. (~6240 tok)
 - `knowledge_l4.py` — Level 4 of the multilevel knowledge: hypotheses, connections, precautions and research gaps (~16132 tok)
+- `knowledge_l5.py` — Level 5 of the multilevel knowledge: free hypotheses, dreamed in a loop (~13050 tok)
 - `knowledge_lbd_holdout.py` — The hidden-sources evaluation of level 4's discovery (plan 6.2): "one source left out". (~2475 tok)
 - `knowledge_lbd_ranker.py` — The learned ranker of level 4 (plan 6.3, E11b): a logistic regression over explicit measures. (~2975 tok)
 - `knowledge_lbd.py` — Literature-based discovery for level 4 (plan 6.2, D14): the A-B-C paths of the level-1 graph. (~10470 tok)
 - `knowledge_report.py` — The published knowledge levels at answer time (plan section 8.1, stage E9). (~3336 tok)
-- `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~18712 tok)
+- `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~18895 tok)
 - `knowledge_rules.py` — The rules of level 3, mined from the level-1 graph (plan 5.2, D16): `helps(X, C) <= property(X, B)`. (~3784 tok)
 - `knowledge_theme_patterns.py` — The patterns and gaps level 3 counts over its condition themes (plan 5.3), worded from templates. (~2086 tok)
 - `knowledge_themes.py` — Level 3 of the multilevel knowledge: the themes, groups of related level 2 dossiers (plan 5.3). (~3940 tok)
 - `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~7641 tok)
-- `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~2284 tok)
+- `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~2789 tok)
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2953 tok)
 - `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~10357 tok)
-- `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~9958 tok)
+- `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~10014 tok)
 - `ollama_loading.py` — Loads of the app's local Ollama models go through the LLM host agent, so Colibri's model leaves (~1361 tok)
 - `providers.py` — Per-provider transport settings for report generation. (~2714 tok)
 - `report_validation.py` — Validate the report contract against the exact evidence snapshot. (~2548 tok)
@@ -729,6 +757,11 @@
 - `knowledge_l4_system.md` (~559 tok)
 - `knowledge_l4_verify_system_en.md` (~224 tok)
 - `knowledge_l4_verify_system.md` (~225 tok)
+- `knowledge_l5_dream_system.md` (~406 tok)
+- `knowledge_l5_judge_sanity_system.md` (~453 tok)
+- `knowledge_l5_judge_strict_system.md` (~461 tok)
+- `knowledge_l5_structure_system.md` (~580 tok)
+- `knowledge_l5_tournament_system.md` (~217 tok)
 - `message_classification_system.md` — Role (~3931 tok)
 - `search_formula_comment_system.md` (~283 tok)
 
@@ -759,7 +792,7 @@
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
 - `herb_categories.py` — Catalog groups and ranking scopes, independent of taxonomy and matching names. (~992 tok)
 - `language.py` — Validated languages and isolated execution scopes; no process-wide mutable locale. (~380 tok)
-- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~11713 tok)
+- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~12173 tok)
 - `models.py` — Minimal medical context collected before report generation. (~6336 tok)
 - `operation_context.py` — Propagate a worker's deadline to synchronous I/O without changing public ports. (~2715 tok)
 - `report_batches.py` — Whole-fragment batches and lossless exact deduplication for one report worker. (~1591 tok)
@@ -767,9 +800,9 @@
 - `report_generation.py` — Process-owned execution; session admission bounds the executor's pending work. (~2911 tok)
 - `report_metrics.py` — Validated measurements for one published report, independent of storage. (~2329 tok)
 - `report_models.py` — Supported report choices and their immutable provider routing. (~3488 tok)
-- `score_formula.py` — Operator-supplied arithmetic over named variables (L1/L2/L3 for the product tops, P1/P2/L/V/Q/K (~2156 tok)
+- `score_formula.py` — Operator-supplied arithmetic over named variables (L1/L2/L3 for the product tops, P1/P2/L/V/Q/H/K (~2259 tok)
 - `sessions.py` — Atomic tab lifetimes, operation commits and bounded ephemeral retention. (~17406 tok)
-- `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~13455 tok)
+- `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~13492 tok)
 - `texts.py` — Validated bilingual copy with immutable catalogs selected by execution context. (~1002 tok)
 
 ## src/backend/index_sql/
@@ -819,6 +852,7 @@
 - `057_admin_notices.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~568 tok)
 - `059_search_formula_runs.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~565 tok)
 - `060_drop_report_feedback.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~312 tok)
+- `061_knowledge_level_five.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~470 tok)
 
 ## src/backend/persistence/
 
@@ -835,8 +869,8 @@
 
 ## src/backend/resources/
 
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~19065 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~19853 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~19130 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~19910 tok)
 
 ## src/backend/web/
 
@@ -859,7 +893,7 @@
 
 - `client.test.ts` — Declares lockRequest (~1287 tok)
 - `client.ts` — API routes: GET (1 endpoints) (~4674 tok)
-- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~6774 tok)
+- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~6987 tok)
 
 ## src/frontend/components/
 
@@ -884,7 +918,7 @@
 - `HeroEmblem.tsx` — Emblems for the hero kicker. Hero.tsx renders one of them; to switch back, change the import (~943 tok)
 - `KnowledgeLevelPanel.tsx` — KIND_LABELS (~4684 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)
-- `LearningControl.tsx` — STATUS_LABELS (~13115 tok)
+- `LearningControl.tsx` — STATUS_LABELS (~14288 tok)
 - `LegalLinks.tsx` — Links to the two legal pages. They open in a new tab so that the consent screen and the (~187 tok)
 - `LegalPage.tsx` — Items (~430 tok)
 - `LocalModelsDock.tsx` — RUNTIMES (~2456 tok)
@@ -923,7 +957,7 @@
 - `backup_database.bat` (~552 tok)
 - `backup_database.ps1` — Declares Invoke (~403 tok)
 - `build_hybrid_index.py` — Incrementally sync a traceable, local-only hybrid index for a Markdown (~21606 tok)
-- `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 1 to 4, and the (~18198 tok)
+- `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 1 to 4, and the (~18380 tok)
 - `caution_herb_ranking.py` — Prepare and publish warning projections using indexed data and caches only, without AI. (~284 tok)
 - `clean_documents.py` — Rewrite Markdown source files in place so that the fragments sent to the AI (~20376 tok)
 - `colibri_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the Colibri host agent. (~622 tok)
@@ -939,11 +973,12 @@
 - `kge_worker.py` — The KGE trainer of level 4 (plan 2026-11-27 6.6, E15); run it with the `.venv-kge` interpreter. (~2514 tok)
 - `knowledge_formula.py` — Level 5 of the learning window: the search score formula's evaluation (plan 2026-11-27, 8.5 and (~3667 tok)
 - `knowledge_l4_tuning.py` — The automatic adjustment of the level-4 prompt inside a level-4 run (plan 6.4, D17, stage E12b). (~4827 tok)
+- `knowledge_level_five.py` — Level 5 of the multilevel knowledge: the dream loop (plan (~8296 tok)
 - `knowledge_level_four.py` — Level 4 of the multilevel knowledge: hypotheses, connections, precautions, safety conflicts and (~17479 tok)
 - `knowledge_level_three.py` — Level 3 of the multilevel knowledge: the themes of the published level 2 dossiers, with the (~9462 tok)
 - `knowledge_level_two.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~8524 tok)
 - `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~705 tok)
-- `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~18604 tok)
+- `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~20143 tok)
 - `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4579 tok)
 - `manage_texts.py` — Export public copy and regenerate key/parameter metadata, never a second editable catalog. (~783 tok)
 - `pdf_chapters.py` — Recover a book's chapters from the running heads printed at the top of its pages. (~3287 tok)

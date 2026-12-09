@@ -20,7 +20,22 @@ const KIND_LABELS = {
   research_gap: "interface.knowledge_kind_research_gap",
   safety_conflict: "interface.knowledge_kind_safety_conflict",
   precaution: "interface.knowledge_kind_precaution",
+  combination: "interface.knowledge_kind_combination",
+  transfer: "interface.knowledge_kind_transfer",
+  population: "interface.knowledge_kind_population",
+  safety_concern: "interface.knowledge_kind_safety_concern",
 } as const satisfies Record<KnowledgeKind, string>;
+
+// Level 5's tribunal labels (signals recorded on every free hypothesis; none refused it).
+const TRIBUNAL_LABELS: Record<string, "interface.knowledge_tribunal_plausible" | "interface.knowledge_tribunal_weak"
+  | "interface.knowledge_tribunal_unanchored" | "interface.knowledge_tribunal_rediscovered"
+  | "interface.knowledge_tribunal_contradicted"> = {
+  plausible: "interface.knowledge_tribunal_plausible",
+  weak: "interface.knowledge_tribunal_weak",
+  unanchored: "interface.knowledge_tribunal_unanchored",
+  rediscovered: "interface.knowledge_tribunal_rediscovered",
+  contradicted: "interface.knowledge_tribunal_contradicted",
+};
 
 const VERIFICATION_LABELS = {
   unverified: "interface.knowledge_verification_unverified",
@@ -133,11 +148,13 @@ function KnowledgeItemCard({ item, level, language }: { item: KnowledgeItem; lev
       <span className="knowledge-badge">{tr(KIND_LABELS[item.kind])}</span>
       {item.relevance === "low" && <span className="knowledge-badge knowledge-badge-muted">{tr("interface.knowledge_low_relevance")}</span>}
       {level === 4 && <span className="knowledge-badge knowledge-badge-deduction">{tr("interface.knowledge_deduction")}</span>}
+      {level === 5 && <span className="knowledge-badge knowledge-badge-deduction">{tr("interface.knowledge_free_hypothesis")}</span>}
       {item.verificationStatus && <span className="knowledge-badge">{tr(VERIFICATION_LABELS[item.verificationStatus])}</span>}
       {item.conflict && <span className="knowledge-badge knowledge-badge-conflict">{tr("interface.knowledge_conflict")}</span>}
       {item.methods && <span className="knowledge-badge">{tr(item.methods === "both" ? "interface.knowledge_methods_both" : "interface.knowledge_methods_kge_only")}</span>}
     </p>
     <p className="knowledge-body">{item.body}</p>
+    {item.freeHypothesis && <FreeHypothesisDetails free={item.freeHypothesis} />}
     {details.some(([, value]) => value) && <dl className="knowledge-details">
       {details.filter(([, value]) => value).map(([label, value]) => <div key={label}><dt>{tr(label)}</dt><dd>{value}</dd></div>)}
     </dl>}
@@ -150,6 +167,23 @@ function KnowledgeItemCard({ item, level, language }: { item: KnowledgeItem; lev
     {sourcesOpen && <KnowledgeSources item={item} language={language} />}
     {ancestorsOpen && <KnowledgeAncestors item={item} language={language} />}
   </article>;
+}
+
+function FreeHypothesisDetails({ free }: { free: NonNullable<KnowledgeItem["freeHypothesis"]> }) {
+  const label = TRIBUNAL_LABELS[free.tribunal];
+  return <>
+    <p className="knowledge-free-meta">
+      {tr("interface.knowledge_l5_meta", {
+        tribunal: label ? tr(label) : free.tribunal,
+        elo: free.elo === null ? "—" : number(Math.round(free.elo)),
+        seen: free.seen === null ? "—" : number(free.seen),
+      })}
+    </p>
+    {free.dream && <details className="knowledge-free-dream">
+      <summary>{tr("interface.knowledge_l5_dream")}</summary>
+      <p>{free.dream}</p>
+    </details>}
+  </>;
 }
 
 const DOSSIER_LABELS = {

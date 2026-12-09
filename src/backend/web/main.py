@@ -176,10 +176,14 @@ class SignalsPayload(BaseModel):
     lexical: bool = True
     semantic: bool = True
     questions: bool = True
+    # E, the level-5 questions (plan 2026-12-08, 8): on by default since 2026-12-09.
+    l5Questions: bool = True
 
     @model_validator(mode="after")
     def _at_least_one(self) -> "SignalsPayload":
-        if not (self.conditions or self.lexical or self.semantic or self.questions):
+        if not (
+            self.conditions or self.lexical or self.semantic or self.questions or self.l5Questions
+        ):
             raise ValueError(tr("errors.search_signal_required"))
         return self
 
@@ -189,6 +193,7 @@ class SignalsPayload(BaseModel):
             lexical=self.lexical,
             semantic=self.semantic,
             questions=self.questions,
+            l5_questions=self.l5Questions,
         )
 
 
@@ -211,12 +216,14 @@ class LocalModelUnloadRequest(BaseModel):
 # admin agreed to build that one first); a start of level 1 that withdraws the sources of over a
 # fifth of its fragments needs confirm_removal. `sizes` holds the dataset size the admin chose for
 # some levels ({"1": 2000}); a level without one runs on all its data.
+# The levels 1-5 and the formula's job 9 (core.learning.FORMULA_LEVEL); the learning control refuses
+# a number in between as not implemented.
 class LearningStartRequest(BaseModel):
-    level: int | None = Field(default=None, strict=True, ge=1, le=5)
+    level: int | None = Field(default=None, strict=True, ge=1, le=9)
     all: bool = Field(default=False, strict=True)
     include_lower: bool = Field(default=False, strict=True)
     confirm_removal: bool = Field(default=False, strict=True)
-    sizes: dict[Literal["1", "2", "3", "4", "5"], StrictInt] = Field(default_factory=dict)
+    sizes: dict[Literal["1", "2", "3", "4", "5", "9"], StrictInt] = Field(default_factory=dict)
 
     @field_validator("sizes")
     @classmethod
@@ -233,7 +240,7 @@ class LearningStartRequest(BaseModel):
 
 
 class LearningStopRequest(BaseModel):
-    level: int | None = Field(default=None, strict=True, ge=1, le=5)
+    level: int | None = Field(default=None, strict=True, ge=1, le=9)
     all: bool = Field(default=False, strict=True)
 
     @model_validator(mode="after")
@@ -973,7 +980,7 @@ def get_knowledge_ancestors(
     request: Request,
     item_id: int = Path(ge=1, le=9223372036854775807),
     language: Literal["ro", "en"] = Query(),
-    level: int | None = Query(default=None, ge=1, le=3),
+    level: int | None = Query(default=None, ge=1, le=4),
     offset: int = Query(default=0, ge=0, le=2147483647),
 ):
     with _knowledge_request(request, language):
@@ -983,7 +990,7 @@ def get_knowledge_ancestors(
 @router.get("/api/knowledge/{level}")
 def get_knowledge_level(
     request: Request,
-    level: int = Path(ge=0, le=4),
+    level: int = Path(ge=0, le=5),
     language: Literal["ro", "en"] = Query(),
     version: str = Query(pattern=r"^[A-Za-z0-9_.:-]{1,128}$"),
     offset: int = Query(default=0, ge=0, le=2147483647),

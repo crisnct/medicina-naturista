@@ -28,14 +28,15 @@ import numpy as np
 from backend.core.score_formula import compile_search_formula, compile_search_formula_arrays
 
 # The columns of a candidate's signals, in the order of the formula's variables.
-TERMS = ("P1", "P2", "L", "V", "Q")
-_TERM_TEXT = ("P1", "P2", "(K+1)/(K+L)", "(K+1)/(K+V)", "(K+1)/(K+Q)")
+# H, the level-5 questions (plan 2026-12-08, 8), is offered only when a published L5 epoch gave it.
+TERMS = ("P1", "P2", "L", "V", "Q", "H")
+_TERM_TEXT = ("P1", "P2", "(K+1)/(K+L)", "(K+1)/(K+V)", "(K+1)/(K+Q)", "(K+1)/(K+H)")
 # Weights tried for each term and the RRF constants tried (plan 8.5, step 3).
 WEIGHT_GRID = (0.0, 0.5, 1.0, 2.0, 4.0)
 K_GRID = (5, 10, 20)
 # A formula naming every signal: one search with it returns every fragment any signal reaches, with
 # the ranks that do not depend on the formula (they depend on the signals and the cosines only).
-SUPERSET_FORMULA = "P1+P2+(K+1)/(K+L)+(K+1)/(K+V)+(K+1)/(K+Q)"
+SUPERSET_FORMULA = "P1+P2+(K+1)/(K+L)+(K+1)/(K+V)+(K+1)/(K+Q)+(K+1)/(K+H)"
 NDCG_DEPTH = 10
 # "Better" (plan 8.5, step 5): nDCG@10 gain over the formula in force and the largest loss on a
 # subgroup.
@@ -53,9 +54,9 @@ LEARNED_STEP = 0.5
 
 @dataclass(frozen=True)
 class Formula:
-    """The weights of P1, P2, L, V and Q (each rank term is (K+1)/(K+rank)) and the constant K."""
+    """The weights of P1, P2, L, V, Q and H (each rank term is (K+1)/(K+rank)) and the constant K."""
 
-    weights: tuple[float, float, float, float, float]
+    weights: tuple[float, float, float, float, float, float]
     k: int
 
     @property
@@ -89,7 +90,7 @@ class Formula:
 
 @dataclass(frozen=True)
 class Query:
-    """One labelled query's candidates: signals (N, 5) in the order of TERMS, sorted by chunk id
+    """One labelled query's candidates: signals (N, 6) in the order of TERMS, sorted by chunk id
     (the tie order of the search), the relevant ones and how many fragments the labels name."""
 
     signals: np.ndarray
@@ -156,6 +157,7 @@ def signals_from_results(results: Sequence[Mapping[str, Any]]) -> tuple[np.ndarr
             _rank(item["lexical_rank"]),
             _rank(item["semantic_rank"]),
             _rank(item["question_rank"]),
+            _rank(item.get("l5_question_rank")),
         )
     return rows, np.array([int(item["chunk_id"]) for item in ordered], dtype=np.int64)
 
@@ -237,11 +239,13 @@ def evaluate_source(source: str, k: int, queries: Sequence[Query]) -> Figures:
 
 # Every weight vector of the grid, one per direction (a formula times a constant ranks alike), the
 # simplest representative: whole numbers first, then the smallest. Without the questions signal Q
-# has no weight.
-def grid_weights(questions: bool) -> list[tuple[float, ...]]:
+# has no weight, and without the level-5 questions signal neither has H.
+def grid_weights(questions: bool, l5_questions: bool = False) -> list[tuple[float, ...]]:
     best: dict[tuple[float, ...], tuple[tuple[int, float], tuple[float, ...]]] = {}
     for weights in itertools.product(WEIGHT_GRID, repeat=len(TERMS)):
         if not any(weights) or (not questions and weights[4] != 0):
+            continue
+        if not l5_questions and weights[5] != 0:
             continue
         top = max(weights)
         direction = tuple(round(weight / top, 6) for weight in weights)
@@ -253,8 +257,8 @@ def grid_weights(questions: bool) -> list[tuple[float, ...]]:
 
 
 def _formula(weights: Sequence[float], k: int) -> Formula:
-    a, b, c, d, e = weights
-    return Formula((a, b, c, d, e), k)
+    a, b, c, d, e, f = weights
+    return Formula((a, b, c, d, e, f), k)
 
 
 # The pairs of a report: each fragment the report cited against each one its model got and left
@@ -346,12 +350,13 @@ def search_formula(
     logs: Sequence[ReportLog],
     *,
     questions: bool,
+    l5_questions: bool = False,
     progress: Callable[[int, int], None] | None = None,
     check: Callable[[], None] | None = None,
     block: int = 256,
 ) -> Outcome:
     current = evaluate_source(current_source, current_k, queries)
-    grid = grid_weights(questions)
+    grid = grid_weights(questions, l5_questions)
     candidates: list[tuple[Formula, bool]] = []
     learned: dict[int, Formula] = {}
     pairs = 0
@@ -359,7 +364,11 @@ def search_formula(
         formulas = [(_formula(weights, k), False) for weights in grid]
         found, pairs_k = learned_formula(logs, k)
         pairs = max(pairs, pairs_k)
-        if found is not None and (questions or found.weights[4] == 0):
+        if (
+            found is not None
+            and (questions or found.weights[4] == 0)
+            and (l5_questions or found.weights[5] == 0)
+        ):
             learned[k] = found
             if all(found.weights != formula.weights for formula, _ in formulas):
                 formulas.append((found, True))

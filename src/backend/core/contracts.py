@@ -215,6 +215,11 @@ KnowledgeKind = Literal[
     "research_gap",
     "safety_conflict",
     "precaution",
+    # Level 5's own kinds (migration 061); its hypotheses and research gaps share L4's kinds.
+    "combination",
+    "transfer",
+    "population",
+    "safety_concern",
 ]
 KnowledgeRelevance = Literal["normal", "low"]
 # What a level-2 dossier is about: a condition, a product (herb) or a free group of facts.
@@ -239,7 +244,7 @@ class KnowledgeDossierTypeCount(TypedDict):
     count: int
 
 
-# One published knowledge level as the chat shows it. `version` is the active run (L1-L4) or the
+# One published knowledge level as the chat shows it. `version` is the active run (L1-L5) or the
 # index generation (L0) the pages are read from; a newer publication makes the pages stale.
 class KnowledgeOverview(TypedDict):
     status: Literal["ready", "not_built", "language_disabled"]

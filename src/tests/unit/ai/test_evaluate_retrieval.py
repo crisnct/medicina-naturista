@@ -96,7 +96,7 @@ class MetricTests(unittest.TestCase):
 
         summary = ev.summarize(rows)
 
-        self.assertEqual(summary["signals"], "ABCD")
+        self.assertEqual(summary["signals"], "ABCDE")
         self.assertEqual(summary["priority_order_violations"], 0)
         # A row without has_condition counts as a query without a condition.
         self.assertEqual(summary["queries_without_condition"], 1)

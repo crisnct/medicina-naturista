@@ -1,4 +1,4 @@
-"""Operator-supplied arithmetic over named variables (L1/L2/L3 for the product tops, P1/P2/L/V/Q/K
+"""Operator-supplied arithmetic over named variables (L1/L2/L3 for the product tops, P1/P2/L/V/Q/H/K
 for the fragment score); parsed from a whitelist, never `eval`-ed."""
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from itertools import product
 from typing import Any
 
 DEFAULT_FORMULA = "2*L1+L2+100*L3"
-# L, V and Q are ranks (reciprocal rank fusion, see ai/search.py); K is SEARCH_RRF_K. The default
+# L, V, Q and H are ranks (reciprocal rank fusion, see ai/search.py); K is SEARCH_RRF_K. The default
 # has no Q: the questions signal enters the score once SEARCH_SCORE_FORMULA names it, e.g.
 # 4*P1+2*P2+((K+1)/(K+L))/2.0+(K+1)/(K+V)+(K+1)/(K+Q) (61 nodes; the division is always real).
 DEFAULT_SEARCH_FORMULA = "4*P1+2*P2+(K+1)/(K+L)+2*(K+1)/(K+V)"
@@ -81,15 +81,17 @@ def compile_formula(source: str) -> ScoreFormula:
     return score
 
 
-# The fragment score: P1, P2 in {0, 1}; L, V and Q are ranks (1 = the best fragment of the
+# The fragment score: P1, P2 in {0, 1}; L, V, Q and H are ranks (1 = the best fragment of the
 # signal, infinity = the signal gave the fragment none: no match, a cosine below the minimum,
 # signal off), so (K+1)/(K+L) is 0 for those; K is the RRF constant (SEARCH_RRF_K). Checked on a
 # grid of those values that the formula is defined, never negative, and highest when P1 = P2 = 1
 # and every rank is 1, so the relevance percentage (score / the score of a perfect fragment)
 # stays between 0 and 100. Every number and division is real (float), so ((K+1)/(K+L))/2.0 is
 # 0.5 for the best lexical fragment, never a truncated 0.
-SEARCH_VARIABLES = ("P1", "P2", "L", "V", "Q", "K")
-SEARCH_RANKS = ("L", "V", "Q")
+# H is the rank of the closest level-5 question (plan 2026-12-08, 8: the search signal E), a rank
+# like Q; the default formula does not name it.
+SEARCH_VARIABLES = ("P1", "P2", "L", "V", "Q", "H", "K")
+SEARCH_RANKS = ("L", "V", "Q", "H")
 SEARCH_PROBES = (0, 0.5, 1)
 SEARCH_RANK_PROBES = (1, 2, 10, 1000, math.inf)
 
@@ -98,18 +100,29 @@ SEARCH_RANK_PROBES = (1, 2, 10, 1000, math.inf)
 def compile_search_formula(source: str, k: int) -> NamedFormula:
     evaluate = _build(_parse(source, SEARCH_VARIABLES), SEARCH_VARIABLES)
 
-    def score(p1: float, p2: float, l: float, v: float, q: float) -> float:  # noqa: E741
-        return float(evaluate((float(p1), float(p2), float(l), float(v), float(q), float(k))))
+    def score(
+        p1: float,
+        p2: float,
+        l: float,  # noqa: E741
+        v: float,
+        q: float,
+        h: float = math.inf,
+    ) -> float:
+        return float(
+            evaluate((float(p1), float(p2), float(l), float(v), float(q), float(h), float(k)))
+        )
 
     try:
-        best = score(1, 1, 1, 1, 1)
+        best = score(1, 1, 1, 1, 1, 1)
         if not math.isfinite(best) or best <= 0:
-            raise ValueError("formula must be positive for P1=P2=1 and L=V=Q=1")
+            raise ValueError("formula must be positive for P1=P2=1 and L=V=Q=H=1")
         for p1, p2 in product(SEARCH_PROBES, repeat=2):
             for ranks in product(SEARCH_RANK_PROBES, repeat=len(SEARCH_RANKS)):
                 result = score(p1, p2, *ranks)
                 if not math.isfinite(result) or result < 0 or result > best + 1e-9:
-                    raise ValueError("formula must be between 0 and its value at P1=P2=1, L=V=Q=1")
+                    raise ValueError(
+                        "formula must be between 0 and its value at P1=P2=1, L=V=Q=H=1"
+                    )
     except (ZeroDivisionError, OverflowError):
         raise ValueError("formula must be defined for every value") from None
     return score
@@ -123,8 +136,8 @@ def compile_search_formula_arrays(source: str, k: int) -> Callable[..., Any]:
     compile_search_formula(source, k)
     evaluate = _build(_parse(source, SEARCH_VARIABLES), SEARCH_VARIABLES)
 
-    def score(p1: Any, p2: Any, l: Any, v: Any, q: Any) -> Any:  # noqa: E741
-        return evaluate((p1, p2, l, v, q, float(k)))
+    def score(p1: Any, p2: Any, l: Any, v: Any, q: Any, h: Any = math.inf) -> Any:  # noqa: E741
+        return evaluate((p1, p2, l, v, q, h, float(k)))
 
     return score
 

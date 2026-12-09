@@ -226,7 +226,7 @@ def _bool(name: str, default: bool, env: Mapping[str, str] | None = None) -> boo
 # model, never an external provider, because the corpus does not leave the machine. vLLM
 # Qwen3.5-4B won the L1 pilot; the other levels start with it too.
 DEFAULT_KNOWLEDGE_MODEL: ReportModel = "vllm-qwen3.5:4b"
-KNOWLEDGE_LEVELS = (1, 2, 3, 4)
+KNOWLEDGE_LEVELS = (1, 2, 3, 4, 5)
 KNOWLEDGE_PROVIDERS = frozenset({"ollama", "vllm"})
 
 
@@ -383,6 +383,7 @@ class Settings:
     knowledge_l2_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
     knowledge_l3_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
     knowledge_l4_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
+    knowledge_l5_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
     # The knowledge levels (L1-L4) are built in Romanian only unless this is on; see
     # knowledge_languages.
     knowledge_english_enabled: bool = False
@@ -576,6 +577,7 @@ class Settings:
             knowledge_l2_model=_knowledge_model(2, env),
             knowledge_l3_model=_knowledge_model(3, env),
             knowledge_l4_model=_knowledge_model(4, env),
+            knowledge_l5_model=_knowledge_model(5, env),
             knowledge_english_enabled=_bool("KNOWLEDGE_ENGLISH_ENABLED", False, env=env),
             herb_condition_top_formula=env.get(
                 "HERB_CONDITION_TOP_FORMULA", DEFAULT_FORMULA

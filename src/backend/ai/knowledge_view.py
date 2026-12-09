@@ -1,6 +1,6 @@
 """Read-only views of the published multilevel knowledge for the chat (plan section 9b).
 
-Only active runs (L1-L4) and the current index (L0) are read, inside one index reader transaction.
+Only active runs (L1-L5) and the current index (L0) are read, inside one index reader transaction.
 A page names the version its message was built from; once another run or index generation is
 published the version no longer matches and the page answers KNOWLEDGE_STALE, so the user asks
 again. Nothing here calls a model or searches: a level is listed, filtered and paged.
@@ -72,6 +72,17 @@ class KnowledgeItem(TypedDict):
     # A level 4 pair on top of KGE: "both" when also on top of Adamic-Adar, "kge_only" otherwise
     # (knowledge_l4.convergence); None for the other items and the runs before the mark.
     methods: str | None
+    # Level 5's free hypotheses (plan 2026-12-08, 10): never backed directly by a source; the
+    # tribunal's label, the Elo, how often the loop reached it and the dream it started from.
+    freeHypothesis: FreeHypothesis | None
+
+
+class FreeHypothesis(TypedDict):
+    tribunal: str
+    elo: float | None
+    seen: int | None
+    strategy: str
+    dream: str
 
 
 class KnowledgeFragment(TypedDict):
@@ -222,6 +233,12 @@ def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOvervie
                     (run[0],),
                 ).fetchall()
             ]
+            # Level 5's questions are a type of the filter but not part of its count of items.
+            counted = sum(
+                entry["count"]
+                for entry in kinds
+                if not (level == LOOP_LEVEL and entry["kind"] == "question")
+            )
             dossier_types: list[KnowledgeDossierTypeCount] = [
                 {"type": dossier_type, "count": int(count)}
                 for dossier_type, count in connection.execute(
@@ -241,7 +258,7 @@ def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOvervie
                 "status": "ready",
                 "level": level,
                 "version": str(run[0]),
-                "itemsCount": sum(entry["count"] for entry in kinds),
+                "itemsCount": counted,
                 "publishedUtc": run[2].isoformat() if run[2] else None,
                 "model": str(run[1]),
                 "kinds": kinds,
@@ -292,6 +309,21 @@ def _item(row: tuple[Any, ...]) -> KnowledgeItem:
         "verificationStatus": verification,
         "conflict": kind == "safety_conflict" or bool(attributes.get("conflict")),
         "methods": methods(attributes),
+        "freeHypothesis": free_hypothesis(attributes),
+    }
+
+
+def free_hypothesis(attributes: Mapping[str, Any]) -> FreeHypothesis | None:
+    tribunal = attributes.get("tribunal")
+    if not isinstance(tribunal, str):
+        return None
+    elo, seen = attributes.get("elo"), attributes.get("seen")
+    return {
+        "tribunal": tribunal,
+        "elo": float(elo) if isinstance(elo, (int, float)) else None,
+        "seen": int(seen) if isinstance(seen, int) else None,
+        "strategy": str(attributes.get("strategy") or ""),
+        "dream": str(attributes.get("dream") or ""),
     }
 
 
@@ -304,6 +336,10 @@ def methods(attributes: Mapping[str, Any]) -> str | None:
         return None
     return "both" if "adamic_adar" in found else "kge_only"
 
+
+# Level 5: its questions support the search signal H and are not listed; its hypotheses come by Elo.
+LOOP_LEVEL = 5
+_ELO_ORDER = "ORDER BY (i.attributes->>'elo')::float8 DESC NULLS LAST, i.item_id "
 
 _ITEM_COLUMNS = (
     "i.item_id, i.kind, i.body, i.subject_key, i.attributes, i.source_count, i.ancestor_count, "
@@ -320,6 +356,7 @@ _ITEM_COLUMNS = (
 _ITEMS_FILTER = """
 FROM knowledge_items i
 WHERE i.run_id = %(run_id)s
+  AND NOT (%(hide_questions)s AND i.kind = 'question')
   AND (%(kind)s::text IS NULL OR i.kind = %(kind)s)
   AND (%(subject)s::text IS NULL OR i.subject_key = %(subject)s
        OR i.attributes->>'object_key' = %(subject)s
@@ -365,6 +402,9 @@ def _items_page(
         "to": _RO_LETTERS[1],
         "limit": PAGE_SIZE,
         "offset": offset,
+        # Level 5's questions (one to a few per hypothesis, over a thousand) are listed only when
+        # the type filter asks for them; they would bury the hypotheses.
+        "hide_questions": level == LOOP_LEVEL and kind != "question",
     }
     row = connection.execute("SELECT count(*) " + _ITEMS_FILTER, params).fetchone()
     assert row is not None
@@ -373,7 +413,9 @@ def _items_page(
         "SELECT "
         + _ITEM_COLUMNS
         + _ITEMS_FILTER
-        + "ORDER BY i.item_id LIMIT %(limit)s OFFSET %(offset)s",
+        # Level 5 lists its hypotheses by Elo (plan 2026-12-08, 5.5), the others in writing order.
+        + (_ELO_ORDER if level == LOOP_LEVEL else "ORDER BY i.item_id ")
+        + "LIMIT %(limit)s OFFSET %(offset)s",
         params,
     ).fetchall()
     items = [_item(row) for row in rows]
