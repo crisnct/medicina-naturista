@@ -40,7 +40,7 @@ rerun the evaluation.
 ## Two clients of one model
 
 - **`VllmEmbedding`, HTTP client of the `vllm-embed` Compose service** — index builds only,
-  `embed(texts, batch_size, parallel)` (`parallel` is ignored). `EMBEDDING_THREADS` (24) is the
+  `embed(texts, batch_size, parallel)` (`parallel` is ignored). `EMBEDDING_THREADS` (24, a constant of `ai/embedding_model.py`) is the
   number of simultaneous requests and also the server's `--max-num-seqs`; a request holds
   `BATCH_SIZE` (16) windows. `ai/vllm_embed_server.py` asks the `llm-orchestrator` (loopback port
   `LLM_ORCHESTRATOR_HOST_PORT`; only it has Docker access) to start the service when there is

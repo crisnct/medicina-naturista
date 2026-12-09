@@ -1,15 +1,15 @@
-"""The learned link prediction of level 4 (plan 2026-11-27 6.6, E15): KGE ranks the hypotheses.
+"""The learned link prediction of level 6 (plan 2026-11-27 6.6, E15): KGE ranks the hypotheses.
 
 A knowledge-graph embedding (ComplEx with N3, scripts/kge_worker.py in `.venv-kge`) is trained on
-the validated level-1 graph of the run, plus the level-0 co-mentions as `co_mentioned` edges; every
+the validated level-3 graph of the run, plus the level-0 co-mentions as `co_mentioned` edges; every
 product x condition pair gets a score, the mean over three seeds of ComplEx(p, helps, c) +
 ComplEx(c, helps^-1, p). It replaces Adamic-Adar as the ranking of the scope `all` and of the
-connections (decided 2026-12-07): on the hidden sources of L1 run 52 it found 64 pairs at 200 on
+connections (decided 2026-12-07): on the hidden sources of L3 run 52 it found 64 pairs at 200 on
 validation against 45, on the test 17 against 16 on the books and 21 against 16 on the shared
 pairs, and 19 of the 30 best discoveries were useful against 12 (B.22).
 
 This module builds the triples, runs the worker, reads its scores (cached by the hash of the
-triples and the method, so a run on the same level 1 does not train again) and explains a pair by
+triples and the method, so a run on the same level 3 does not train again) and explains a pair by
 its neighbours: the products closest to it in the KGE space that the sources say help with the
 condition. The GPU memory is the caller's (knowledge_level_four): the host agent stops Ollama, and
 when that is not enough the admin is asked. There is no CPU variant and no fallback to
@@ -47,13 +47,13 @@ INTERPRETER = (
     PROJECT_ROOT / ".venv-kge" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 )
 CACHE_DIR = PROJECT_ROOT / "var" / "kge"
-# The newest trainings kept in the cache (one per level-1 graph a run read).
+# The newest trainings kept in the cache (one per level-3 graph a run read).
 CACHE_KEEP = 3
 # Bumped when the triples or the scores change meaning (the worker's own constants are hashed too).
 KGE_VERSION = 1
 HELPS = "helps"
 CO_MENTIONED = "co_mentioned"
-# What one training needs on the GPU: on L1 run 52 (16,600 nodes, 91,000 triples, 2026-12-07)
+# What one training needs on the GPU: on L3 run 52 (16,600 nodes, 91,000 triples, 2026-12-07)
 # torch reserved 0.42 GB at most, the CUDA context ~0.5 GB more; the rest is a margin for a larger
 # graph. Three seeds took 335 s on an RTX 3500 Ada.
 VRAM_NEEDED_GB = 1.5
@@ -68,14 +68,14 @@ STDERR_LINES = 20
 
 
 class KgeUnavailable(RuntimeError):
-    """The environment is missing or the worker failed: the level-4 run stops (no fallback)."""
+    """The environment is missing or the worker failed: the level-6 run stops (no fallback)."""
 
     def __init__(self, detail: str) -> None:
         super().__init__(f"KNOWLEDGE_KGE_UNAVAILABLE: {detail}")
 
 
-# The method's hash, part of the level-4 prompt hash: a change to the worker, the triples or the
-# explanation makes the published level 4 outdated. Line endings do not count (a Windows checkout).
+# The method's hash, part of the level-6 prompt hash: a change to the worker, the triples or the
+# explanation makes the published level 6 outdated. Line endings do not count (a Windows checkout).
 @functools.cache
 def method_sha256() -> str:
     worker = WORKER.read_bytes().replace(b"\r\n", b"\n") if WORKER.is_file() else b""
@@ -88,7 +88,7 @@ def _clean(label: str) -> str:
 
 
 # The training's triples: the graph's edges, the positive relations merged into `helps`, and the
-# co-mentions of level 0 (pairs named together in a window, which level 1 may not have read).
+# co-mentions of level 0 (pairs named together in a window, which level 3 may not have read).
 def triples(edges: Iterable[LbdEdge], mentioned: Iterable[Pair]) -> list[tuple[str, str, str]]:
     found = {
         (

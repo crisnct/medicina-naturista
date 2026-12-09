@@ -41,7 +41,7 @@ _PROPOSED_SQL = (
 # stopped, with the queries it kept and the dataset size a start must keep to continue it.
 _LAST_SQL = (
     "SELECT status, counters->'dataset_size', "
-    "jsonb_array_length(counters->'collection'->'queries'), units_total "
+    "jsonb_array_length(counters->'collection'->'queries'), units_total, error "
     "FROM search_formula_runs WHERE status <> 'running' ORDER BY run_id DESC LIMIT 1"
 )
 _COLLECTION_SQL = (
@@ -86,6 +86,7 @@ def read_formula_snapshot(connection: psycopg.Connection[Any]) -> FormulaSnapsho
         stopped_size=_count(last[1]) if stopped and last is not None else None,
         stopped_done=int(last[2] or 0) if stopped and last is not None else None,
         stopped_total=_count(last[3]) if stopped and last is not None else None,
+        error=dict(last[4]) if last is not None and last[0] == "failed" and last[4] else None,
     )
 
 
@@ -121,7 +122,7 @@ class SearchFormulaRepository:
                         _rank(row[3]),
                         _rank(row[4]),
                         _rank(row[5]),
-                        # The reports' logs carry no level-5 rank (H): infinite, no contribution.
+                        # The reports' logs carry no level-7 rank (H): infinite, no contribution.
                         math.inf,
                     )
                     for row in rows

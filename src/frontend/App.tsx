@@ -13,6 +13,8 @@ import { useConversation } from "./hooks/useConversation";
 import { useCategories } from "./hooks/useCategories";
 import { useSearchSignals } from "./hooks/useSearchSignals";
 import { useStartup } from "./hooks/useStartup";
+import { useLearningNotice } from "./hooks/useLearningNotice";
+import { LearningNoticeBanner } from "./components/LearningNoticeBanner";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "./api/client";
 
@@ -23,6 +25,8 @@ export function App() {
   const [languageError, setLanguageError] = useState(false);
   const conversation = useConversation();
   const startup = useStartup();
+  // While the learning runs the chat is closed for everyone, the administrator included.
+  const learning = useLearningNotice();
   const categories = useCategories(startup.ready);
   const searchSignals = useSearchSignals();
 
@@ -103,7 +107,7 @@ export function App() {
             effortReportModels={conversation.effortReportModels}
             generationLimitDefaults={conversation.generationLimitDefaults}
             reportModelDetails={conversation.reportModelDetails}
-            actionsDisabled={changingLanguage || !startup.ready || conversation.needsSessionRecovery || conversation.isReconnecting || conversation.isSending || conversation.isGenerating}
+            actionsDisabled={learning.inProgress || changingLanguage || !startup.ready || conversation.needsSessionRecovery || conversation.isReconnecting || conversation.isSending || conversation.isGenerating}
             generationFeedback={conversation.generationFeedback}
           />
         )}
@@ -113,8 +117,9 @@ export function App() {
             {conversation.isReconnecting ? tr("interface.app_reconnecting_session") : tr("interface.app_reconnect_session")}
           </button>
         )}
+        {learning.inProgress && <LearningNoticeBanner etaSeconds={learning.etaSeconds} />}
         {!conversation.isError && (
-          <Composer disabled={changingLanguage || !startup.ready || categories.isLoading || conversation.isLoading || conversation.isSending || conversation.isGenerating || conversation.needsSessionRecovery || conversation.isReconnecting} processing={conversation.isSending} onSend={handleSend}
+          <Composer disabled={learning.inProgress || changingLanguage || !startup.ready || categories.isLoading || conversation.isLoading || conversation.isSending || conversation.isGenerating || conversation.needsSessionRecovery || conversation.isReconnecting} processing={conversation.isSending} onSend={handleSend}
             options={
               <CategoryFilterPanel
                 tree={categories.tree}

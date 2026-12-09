@@ -1,7 +1,7 @@
-"""The learned ranker of level 4 (plan 6.3, E11b): a logistic regression over explicit measures.
+"""The learned ranker of level 6 (plan 6.3, E11b): a logistic regression over explicit measures.
 
 Pure functions; no model of language and no database. A candidate (a pair of P, K, S or N, or one
-the level-3 rules predict) is described by the measures of knowledge_lbd: the link terms of each
+the level-5 rules predict) is described by the measures of knowledge_lbd: the link terms of each
 pattern, Adamic-Adar, AMW, the theme context, the profile cosine, the rules' lift and count, and
 the popularity of the pair's ends in the graph (GRAPH_FEATURES). The
 labels come from the hidden sets of knowledge_lbd_holdout: a hidden use the discovery reached is
@@ -9,7 +9,7 @@ positive, NEGATIVES candidates drawn at random from the same hidden set are nega
 evaluated book by book (trained on the other books), then on the shared pairs (trained on every
 book), against every single measure ranking the same candidates. A score is a sum of per-measure
 contributions, so every rank can be explained. The dossier cosine is left out: the dossiers were
-embedded with the hidden books. scikit-learn is imported where it is used, as in the level-2 build.
+embedded with the hidden books. scikit-learn is imported where it is used, as in the level-4 build.
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ REGULARIZATION = 1.0
 RANKER = "ranker"
 
 
-# What the ranker ranks: the pairs of P, K, S or N and those the level-3 rules predict.
+# What the ranker ranks: the pairs of P, K, S or N and those the level-5 rules predict.
 def candidate_mask(scores: Scores) -> np.ndarray:
     return scores.candidates["all"] | scores.candidates["R"]
 
@@ -185,7 +185,7 @@ def _tally(tally: Tally, holdout: Holdout, scores: Scores, ranker: Ranker) -> No
 @dataclass
 class RankerEvaluation:
     """The figures of the hidden-sources evaluation, the ranker's, and the ranker trained on every
-    book (the one level 4 ranks with)."""
+    book (the one level 6 ranks with)."""
 
     evaluation: dict[str, Any]
     ranker: dict[str, Any]

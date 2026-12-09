@@ -1,7 +1,7 @@
-"""Level 5 of the multilevel knowledge: the dream loop (plan
+"""Level 7 of the multilevel knowledge: the dream loop (plan
 aiPlans/2026-12-08-nivelul-l5-visare-si-tribunal.md, stages F2-F3).
 
-Started by scripts.build_knowledge --level 5. It reads the published levels L1-L4, then loops: each
+Started by scripts.build_knowledge --level 7. It reads the published levels L3-L6, then loops: each
 iteration draws a batch of seeds (a bandit arm, strategy x temperature, per slot; `mutate` and
 `crossover` from the population's best), the model dreams each one freely with thinking (a plain chat
 call, no schema), a second call structures the dream, and the tribunal records its signals
@@ -32,7 +32,7 @@ import numpy as np
 from backend.ai import knowledge_kge as kge
 from backend.ai import knowledge_l5 as l5
 from backend.ai.embedding_model import cached_query_model
-from backend.ai.knowledge_l1 import CatalogLinker, split_windows
+from backend.ai.knowledge_facts import CatalogLinker, split_windows
 from backend.ai.knowledge_l4 import Sampling, sha256_text
 from backend.ai.knowledge_l4_validation import Names, check_edges, in_sentence
 from backend.ai.knowledge_lbd import (
@@ -46,11 +46,12 @@ from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewIt
 from backend.config import Settings, configure_settings
 from backend.core.errors import ApplicationError
 from backend.core.language import Language
+from backend.core.learning import DREAMS_LEVEL, LINKS_LEVEL, THEMES_LEVEL
 from scripts.build_knowledge import VLLM_PARALLEL, BuildStopped, KnowledgeModel, StopSignal
 
 logger = logging.getLogger(__name__)
 
-LEVEL = 5
+LEVEL = DREAMS_LEVEL
 # Parallel requests: the server's --max-num-seqs, as for the other levels (a seed's dream and its
 # structuring run one after the other in its thread, so the batch keeps the server full).
 DREAM_PARALLEL = VLLM_PARALLEL
@@ -80,7 +81,7 @@ class Inputs:
     edges_by_line: dict[str, list[int]]
     passages: dict[int, list[Any]]
     fragments_by_sha: dict[str, Fragment]
-    # T6: the KGE scores of the published level 4's training (its cache), None without it.
+    # T6: the KGE scores of the published level 6's training (its cache), None without it.
     kge: l5.KgeLookup | None
     # T3: the level-0 windows naming a catalog product and a condition, and per key the windows
     # that name it (built once, so a hypothesis' pairs are looked up without reading the corpus).
@@ -265,9 +266,9 @@ def read_inputs(
     )
 
 
-# The published level 4's KGE scores from its cache (knowledge_kge, keyed by the graph's triples),
+# The published level 6's KGE scores from its cache (knowledge_kge, keyed by the graph's triples),
 # on the axes of the same validated graph; None when the cache does not hold them (T6 then votes
-# with the level-4 items and the LBD paths only). Never trains.
+# with the level-6 items and the LBD paths only). Never trains.
 def _kge_lookup(
     repository: KnowledgeRepository,
     l1_run_id: int,
@@ -388,14 +389,14 @@ def build_level_five(
     stop: StopSignal | None = None,
     size: int | None = None,
 ) -> dict[str, Any]:
-    """The loop, in epochs (plan 7): an epoch is a level-5 run; it closes after EPOCH_HOURS, at a
+    """The loop, in epochs (plan 7): an epoch is a level-7 run; it closes after EPOCH_HOURS, at a
     stop, a pause or a yield, and at the end of a sized run; the next one takes the population over.
     A sample run (--sample N) is one unpublished run of N iterations, without a population taken
     over."""
-    choice = settings.knowledge_l5_model
+    choice = settings.knowledge_l7_model
     prompt_sha = l5.prompt_sha256(language)
-    level_three = repository.active_run(language, 3)
-    level_four = repository.active_run(language, 4)
+    level_three = repository.active_run(language, THEMES_LEVEL)
+    level_four = repository.active_run(language, LINKS_LEVEL)
     if level_three is None or level_four is None:
         raise RuntimeError(
             f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: levels 1-4 of {language} must be published"
@@ -403,7 +404,7 @@ def build_level_five(
     lower = [level_three.counters.get(name) for name in ("l1_run_id", "l2_run_id")]
     if not all(str(value).isdigit() for value in lower):
         raise RuntimeError(
-            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 3 of {language} names no L1/L2 run"
+            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 5 of {language} names no L3/L4 run"
         )
     l1_run_id, l2_run_id = (int(str(value)) for value in lower)
     snapshot = repository.index_snapshot(language)
@@ -505,7 +506,7 @@ def build_level_five(
 
 @dataclass
 class Epoch:
-    """One level-5 run (plan 7.1): its counters, the items it wrote (units_done, hypotheses and
+    """One level-7 run (plan 7.1): its counters, the items it wrote (units_done, hypotheses and
     their questions, carried ones included) and when it started."""
 
     run_id: int
@@ -528,8 +529,8 @@ class Carried:
     questions: list[tuple[str, np.ndarray]]
 
 
-# The newest finished, non-sample epoch of the language built on the same levels 1-4: its
-# population is taken over (plan 7.2). After a republication of L1-L4 the population starts over
+# The newest finished, non-sample epoch of the language built on the same levels 3-6: its
+# population is taken over (plan 7.2). After a republication of L3-L6 the population starts over
 # (its links' facts and sources belong to the old levels).
 def _previous_epoch(
     repository: KnowledgeRepository, language: Language, base: dict[str, Any]
@@ -873,7 +874,7 @@ def write_review(repository: KnowledgeRepository, run_id: int) -> Path:
     return path
 
 
-# The admin's first publication of level 5 after the review (plan 7.3); later epochs publish
+# The admin's first publication of level 7 after the review (plan 7.3); later epochs publish
 # themselves.
 # Publication needs every item embedded; an item the CPU embedder could not embed when it was
 # written (Ollama down) or a member carried from a run before the loop embedded (run 69) gets its
@@ -982,7 +983,7 @@ def _draw(
     iteration: int,
 ) -> list[tuple[l5.Seed, l5.Arm, bool]]:
     """The batch's seeds: one bandit arm per slot (strategy x temperature); `mutate` and
-    `crossover` take the population's best when it has them (plan 5.5), else the level-4 items.
+    `crossover` take the population's best when it has them (plan 5.5), else the level-6 items.
     A strategy that gives no seed this iteration is not drawn again in it."""
     chosen: list[tuple[l5.Seed, l5.Arm, bool]] = []
     excluded: set[str] = set()
@@ -1144,8 +1145,8 @@ def _iteration(
         new_by[seed.strategy] += 1
         kinds[structured.kind] += 1
         # The bandit's reward (the admin's decision, 2026-12-09): a new hypothesis the tribunal
-        # labels plausible whose product-condition pair is not already a level-4 item. Without the
-        # level-4 condition (8 h of F7) it locked on `mutate` and `combo`, whose pairs L4 often
+        # labels plausible whose product-condition pair is not already a level-6 item. Without the
+        # level-6 condition (8 h of F7) it locked on `mutate` and `combo`, whose pairs L6 often
         # has, and starved `walk`, `gap` and `invert`, the newest ones.
         outcome_of[seed.seed_id] = verdict.state == "plausible" and not verdict.in_l4
     _write_new(repository, inputs, language, state, epoch, to_write, dreams)
@@ -1313,7 +1314,7 @@ def _tournament(
 
 
 # What a new hypothesis is written with: its attributes (the tribunal's signals, recorded for the
-# stricter validation to come, D11: none refused it), its input hash, subject and level-1 facts.
+# stricter validation to come, D11: none refused it), its input hash, subject and level-3 facts.
 def _item_parts(
     seed: l5.Seed,
     structured: l5.Structured,

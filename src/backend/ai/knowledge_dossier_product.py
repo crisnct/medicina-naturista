@@ -1,10 +1,10 @@
-"""The computed dossier of a product (level 2, plan section 26): every section from the data.
+"""The computed dossier of a product (level 4, plan section 26): every section from the data.
 
 Pure functions, no model and no database; the result is the sections of the dossier's JSON body. The inputs are what the database already holds about the
-product: its L1 facts, the conditions of the chat's answer to "La ce e bun X" with the sentence of
+product: its L3 facts, the conditions of the chat's answer to "La ce e bun X" with the sentence of
 each recommendation the positive ranking found, the prohibitions found in the sources, its
 properties and its safety messages (from a model's own knowledge, attached verbatim and labelled).
-Every condition is listed, with the product's L1 facts for it or, when there are none, the
+Every condition is listed, with the product's L3 facts for it or, when there are none, the
 recommending sentences; nothing is cut to a budget.
 """
 
@@ -27,8 +27,8 @@ from backend.ai.knowledge_dossier_body import (
     unique_nodes,
 )
 from backend.ai.knowledge_dossier_condition import Recommendation
-from backend.ai.knowledge_l1 import SAFETY_RELATIONS
-from backend.ai.knowledge_l2 import POSITIVE_RELATIONS, DossierFact
+from backend.ai.knowledge_dossiers import POSITIVE_RELATIONS, DossierFact
+from backend.ai.knowledge_facts import SAFETY_RELATIONS
 from backend.core.texts import tr
 
 USAGE_RELATIONS = frozenset({"preparation", "dose"})
@@ -52,7 +52,7 @@ class ProductDossier:
 
 
 # The other side of a fact of the product: its object when the product is the subject, else its
-# subject (level 1 sometimes extracts "condition helps product").
+# subject (level 3 sometimes extracts "condition helps product").
 def _other(fact: DossierFact, key: str) -> tuple[str, str]:
     if fact.subject_key == key:
         return fact.object_key, fact.object

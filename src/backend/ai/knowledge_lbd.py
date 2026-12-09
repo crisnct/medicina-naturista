@@ -1,9 +1,9 @@
-"""Literature-based discovery for level 4 (plan 6.2, D14): the A-B-C paths of the level-1 graph.
+"""Literature-based discovery for level 6 (plan 6.2, D14): the A-B-C paths of the level-3 graph.
 
 Pure functions; no model and no database. A candidate is a product A and a condition C that no
-level-1 fact joins and no level-0 window names together (the novelty filter), reached through
+level-3 fact joins and no level-0 window names together (the novelty filter), reached through
 link terms B by one of the closed patterns (P property, K constituent, S symptom, N analog, W
-safety) or predicted by the level-3 rules (R, RW); a gap (G) is a condition whose documented terms
+safety) or predicted by the level-5 rules (R, RW); a gap (G) is a condition whose documented terms
 no product linked to it has. Every measure is counted at once over the products x conditions
 matrix with sparse products, so a whole graph scores in seconds. scipy is imported where it is
 used, as in knowledge_rules.
@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 
 from backend.ai.knowledge_consolidation import POSITIVE_RELATIONS, document_trust
-from backend.ai.knowledge_l1 import split_windows
+from backend.ai.knowledge_facts import split_windows
 from backend.ai.knowledge_rules import UNSAFE_RELATIONS, Rule, mine_rules, rule_edges
 
 if TYPE_CHECKING:
@@ -32,7 +32,7 @@ WARNING_RELATIONS = frozenset({"contraindicated", "caution"})
 # A precaution is known when the sources already warn about the pair in one of these relations.
 KNOWN_UNSAFE_RELATIONS = UNSAFE_RELATIONS | {"interacts"}
 # The scopes ranked for hypotheses (`helps`) and for precautions (`unsafe`); `all` is P, K, S
-# and N together, R and RW the predictions of the level-3 rules.
+# and N together, R and RW the predictions of the level-5 rules.
 HYPOTHESIS_SCOPES = ("P", "K", "S", "N", "R", "all")
 SAFETY_SCOPES = ("W", "RW")
 SCOPES = HYPOTHESIS_SCOPES + SAFETY_SCOPES
@@ -40,17 +40,17 @@ PATH_MEASURES = ("ltc", "amw", "adamic_adar", "profile_cosine", "dossier_cosine"
 MEASURES = PATH_MEASURES + ("rule_lift",)
 # The rules' scopes have no link terms of their own: their `ltc` counts the rules.
 RULE_MEASURES = ("rule_lift", "ltc", "profile_cosine", "dossier_cosine", "context")
-# The dossier vectors are embedded from the whole level 2, the hidden sources included, so their
+# The dossier vectors are embedded from the whole level 4, the hidden sources included, so their
 # figures on hidden pairs are optimistic and they never win the evaluation.
 LEAKY_MEASURES = frozenset({"dossier_cosine"})
 # The measure each scope is ranked by: the winner of the hidden-sources evaluation on Romanian
-# (plan 6.2; scripts.evaluate_lbd on L1 run 29, 2026-12-01, both hidden sets together). W and RW
+# (plan 6.2; scripts.evaluate_lbd on L3 run 29, 2026-12-01, both hidden sets together). W and RW
 # found next to nothing hidden (268 warnings, 11 reachable), so theirs is not a measured choice.
-# `all`, the ranking of level 4, is the learned link prediction (KGE, knowledge_kge) by the
-# admin's choice (2026-12-07, D21), in place of Adamic-Adar: on L1 run 52 it found 64 hidden pairs
+# `all`, the ranking of level 6, is the learned link prediction (KGE, knowledge_kge) by the
+# admin's choice (2026-12-07, D21), in place of Adamic-Adar: on L3 run 52 it found 64 hidden pairs
 # at 200 on validation against 45, 17 against 16 on the books and 21 against 16 on the shared pairs,
 # and 19 of its 30 best discoveries were useful against 12. Its matrix is not computed here (a
-# training on the GPU): the level-4 run adds it as the measure `kge` of `all` (with_kge), and the
+# training on the GPU): the level-6 run adds it as the measure `kge` of `all` (with_kge), and the
 # hidden-sources evaluation of a run measures the path measures only (scripts.evaluate_lbd --kge
 # trains on every hidden set).
 KGE_MEASURE = "kge"
@@ -65,7 +65,7 @@ RANKING_MEASURES: Mapping[str, str] = {
     "RW": "profile_cosine",
 }
 # Terms that link anything to anything (plan 6.2; the path measures weigh the rest down), and the
-# forms of preparation the L3 gate found as false bodies ("tinctura"), normalized.
+# forms of preparation the L5 gate found as false bodies ("tinctura"), normalized.
 EMPTY_LINK_TERMS = frozenset(
     {
         "sanatate",
@@ -115,7 +115,7 @@ def _level(weight: float) -> float:
 
 @dataclass(frozen=True)
 class LbdEdge:
-    """An edge of the level-1 graph without conflict, with the documents of its fact."""
+    """An edge of the level-3 graph without conflict, with the documents of its fact."""
 
     src: str
     relation: str
@@ -147,8 +147,8 @@ def product_condition_pair(keys: Iterable[str | None]) -> Pair | None:
     return (product, condition) if product and condition else None
 
 
-# The (product, condition) pairs named together in one window of level 0 (the windows of level 1,
-# so a pair is "mentioned" where level 1 could have read it), with the documents of each window.
+# The (product, condition) pairs named together in one window of level 0 (the windows of level 3,
+# so a pair is "mentioned" where level 3 could have read it), with the documents of each window.
 def co_mentions(
     fragments: Iterable[tuple[str, Iterable[str]]],
     keys_in: Callable[[str], Iterable[str]],
@@ -442,7 +442,7 @@ class _Paths:
 
 @dataclass(frozen=True)
 class Themes:
-    """The level-3 themes over the graph's conditions: membership (conditions x themes), each
+    """The level-5 themes over the graph's conditions: membership (conditions x themes), each
     theme's condition indices and each condition's theme (-1 without one)."""
 
     membership: Any

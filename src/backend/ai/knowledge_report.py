@@ -3,12 +3,12 @@
 Three uses, all read-only and all local:
 
 - routing: a message (segment) the condition dictionary does not know is compared with the vectors
-  of the published level 2 condition dossiers; the closest one, when close enough, becomes the
+  of the published level 4 condition dossiers; the closest one, when close enough, becomes the
   segment's condition (P1/P2), before the condition AI is asked;
 - the report's prompt: the text of the dossiers of the report's conditions, which the report model
   reads as a derived synthesis it must not cite (every report model, local or in the cloud);
-- the report's warnings: the level 1 facts on which the sources disagree (against_count > 0) about
-  the report's conditions and the products it recommends, and the level 4 precautions and safety
+- the report's warnings: the level 3 facts on which the sources disagree (against_count > 0) about
+  the report's conditions and the products it recommends, and the level 6 precautions and safety
   conflicts about a recommended product in one of the report's conditions (plan 6.3, D10, D18),
   added by the application and labelled.
 
@@ -46,6 +46,7 @@ from backend.core.contracts import (
     ReportSafetyKind,
 )
 from backend.core.language import Language, current_language, language_scope, validate_language
+from backend.core.learning import DOSSIERS_LEVEL, FACTS_LEVEL, LINKS_LEVEL
 from backend.core.texts import tr
 
 logger = logging.getLogger("naturist.knowledge_report")
@@ -88,7 +89,7 @@ WHERE run_id = %(run)s AND kind = 'fact'
   AND (subject_key = ANY(%(keys)s) OR attributes->>'object_key' = ANY(%(keys)s))
 ORDER BY item_id
 """
-# The level-4 precautions and safety conflicts marked for the report (a rule above the report's
+# The level-6 precautions and safety conflicts marked for the report (a rule above the report's
 # lift, or a conflict with a use the corpus recommends) about a recommended product in one of the
 # report's conditions.
 _PRECAUTIONS_SQL = """
@@ -115,7 +116,7 @@ def _language(profile: ProfilePayload) -> Language:
 
 
 # The segments of `resolved` without a condition, each compared with the condition dossiers of the
-# published level 2 run; a segment whose closest dossier reaches ROUTE_MIN_COSINE gets that
+# published level 4 run; a segment whose closest dossier reaches ROUTE_MIN_COSINE gets that
 # condition, as an answer shaped like the condition AI's ({"index", "name", "terms"}), so search,
 # chat and PDF treat it like any identified condition (condition_ai.with_ai_conditions()).
 def route_condition_dossiers(resolved: ResolvedQuery) -> AIConditionResult:
@@ -131,7 +132,7 @@ def route_condition_dossiers(resolved: ResolvedQuery) -> AIConditionResult:
     try:
         answers: list[IdentifiedCondition] = []
         with index_reader() as (connection, metadata):
-            run = _active_run(connection, current_language(), 2, metadata.model_name)
+            run = _active_run(connection, current_language(), DOSSIERS_LEVEL, metadata.model_name)
             if run is None:
                 return AIConditionResult(backend=ROUTING_BACKEND, reason=NONE)
             profile = get_profile(metadata.model_name)
@@ -164,7 +165,7 @@ def route_condition_dossiers(resolved: ResolvedQuery) -> AIConditionResult:
     return AIConditionResult(tuple(answers), ROUTING_BACKEND, IDENTIFIED if answers else NONE)
 
 
-# The text of the published level 2 dossiers of the report's catalog conditions, in the order the
+# The text of the published level 4 dossiers of the report's catalog conditions, in the order the
 # message names them, a blank line between them, without the fragments' places (the report model
 # must not take them for sources). "" when there is none or the knowledge cannot be read.
 def load_report_dossiers(profile: ProfilePayload) -> str:
@@ -174,7 +175,7 @@ def load_report_dossiers(profile: ProfilePayload) -> str:
     language = _language(profile)
     try:
         with language_scope(language), index_reader() as (connection, _metadata):
-            run = _active_run(connection, language, 2)
+            run = _active_run(connection, language, DOSSIERS_LEVEL)
             if run is None:
                 return ""
             keys = [f"{CONDITION_PREFIX}{name}" for name in names]
@@ -197,12 +198,12 @@ def load_report_dossiers(profile: ProfilePayload) -> str:
     return text
 
 
-# The level 1 facts the sources disagree on (against_count > 0) about the report's catalog
+# The level 3 facts the sources disagree on (against_count > 0) about the report's catalog
 # conditions or a catalog product its recommendations name (`labels`, see safety_labels()), as
 # warning entries: one per product (titled like its safety messages, so both merge) or condition,
 # each fact under its subject when that is one of them, else under its object. They come from the
-# published level 1 run; none when it cannot be read. The level-4 precautions of a recommended
-# product in one of the report's conditions follow its conflicts, from the published level 4.
+# published level 3 run; none when it cannot be read. The level-6 precautions of a recommended
+# product in one of the report's conditions follow its conflicts, from the published level 6.
 def load_report_conflicts(
     labels: Sequence[str], profile: ProfilePayload
 ) -> tuple[ReportHerbSafety, ...]:
@@ -212,7 +213,7 @@ def load_report_conflicts(
     language = _language(profile)
     try:
         with language_scope(language), index_reader() as (connection, _metadata):
-            run = _active_run(connection, language, 1)
+            run = _active_run(connection, language, FACTS_LEVEL)
             if run is None:
                 return ()
             catalog = catalog_snapshot(connection).catalog
@@ -226,7 +227,7 @@ def load_report_conflicts(
                 f"{HERB_PREFIX}{herb.ro}": report_herb_title(herb) for herb in herbs.values()
             }
             rows = connection.execute(_CONFLICTS_SQL, {"run": run, "keys": list(titles)}).fetchall()
-            deduced = _active_run(connection, language, 4)
+            deduced = _active_run(connection, language, LINKS_LEVEL)
             products = [key for key in titles if key.startswith(HERB_PREFIX)]
             precautions = (
                 connection.execute(
@@ -243,7 +244,7 @@ def load_report_conflicts(
     except Exception as exc:
         logger.warning("report_conflicts_unavailable type=%s", type(exc).__name__)
         return ()
-    # A statement level 1 filed under several relations is several facts: it shows once, with the
+    # A statement level 3 filed under several relations is several facts: it shows once, with the
     # counts of the fact that has the most claims.
     grouped: dict[str, dict[str, tuple[str, int, int]]] = {}
     for subject_key, object_key, body, support, against in rows:

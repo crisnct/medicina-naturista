@@ -1,6 +1,6 @@
 """Read-only views of the published multilevel knowledge for the chat (plan section 9b).
 
-Only active runs (L1-L5) and the current index (L0) are read, inside one index reader transaction.
+Only active runs (L3-L7) and the current index (L0) are read, inside one index reader transaction.
 A page names the version its message was built from; once another run or index generation is
 published the version no longer matches and the page answers KNOWLEDGE_STALE, so the user asks
 again. Nothing here calls a model or searches: a level is listed, filtered and paged.
@@ -24,7 +24,7 @@ from backend.ai.herbs import Herb
 from backend.ai.index_state import IndexUnavailable, index_reader
 from backend.ai.knowledge_consolidation import claim_spans
 from backend.ai.knowledge_dossier_body import render_text
-from backend.ai.knowledge_l1 import strip_diacritics
+from backend.ai.knowledge_facts import strip_diacritics
 from backend.config import knowledge_languages, settings
 from backend.core.contracts import (
     HerbHighlight,
@@ -38,6 +38,7 @@ from backend.core.contracts import (
 )
 from backend.core.errors import ApplicationError
 from backend.core.language import Language, current_language
+from backend.core.learning import POSITIVE_LEVEL, SAFETY_LEVEL
 from backend.core.operation_context import checkpoint
 from backend.core.texts import tr
 
@@ -69,10 +70,10 @@ class KnowledgeItem(TypedDict):
     origin: str
     verificationStatus: str | None
     conflict: bool
-    # A level 4 pair on top of KGE: "both" when also on top of Adamic-Adar, "kge_only" otherwise
+    # A level 6 pair on top of KGE: "both" when also on top of Adamic-Adar, "kge_only" otherwise
     # (knowledge_l4.convergence); None for the other items and the runs before the mark.
     methods: str | None
-    # Level 5's free hypotheses (plan 2026-12-08, 10): never backed directly by a source; the
+    # Level 7's free hypotheses (plan 2026-12-08, 10): never backed directly by a source; the
     # tribunal's label, the Elo, how often the loop reached it and the dream it started from.
     freeHypothesis: FreeHypothesis | None
 
@@ -160,7 +161,7 @@ def _subject(
             "type": "condition",
         }, None
     herbs = catalog_snapshot(connection).catalog.mentions(text) if not conditions else []
-    # A canonical name wins over another product's regional alias ("musetel"), as in L1 linking.
+    # A canonical name wins over another product's regional alias ("musetel"), as in L3 linking.
     canonical = [
         herb for herb in herbs if normalize_herb_name(herb.ro) == normalize_herb_name(text)
     ]
@@ -218,6 +219,10 @@ def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOvervie
                     "subject": subject,
                     "query": query,
                 }
+            # Levels 1 and 2 keep their data in the herb tables (the rankings, the safety lists):
+            # there is nothing to page through, only the control row of the learning window.
+            if level in (POSITIVE_LEVEL, SAFETY_LEVEL):
+                return {"status": "not_listed", "level": level}
             if language not in knowledge_languages(settings):
                 return {"status": "language_disabled", "level": level}
             run = _active_run(connection, language, level)
@@ -233,7 +238,7 @@ def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOvervie
                     (run[0],),
                 ).fetchall()
             ]
-            # Level 5's questions are a type of the filter but not part of its count of items.
+            # Level 7's questions are a type of the filter but not part of its count of items.
             counted = sum(
                 entry["count"]
                 for entry in kinds
@@ -337,8 +342,8 @@ def methods(attributes: Mapping[str, Any]) -> str | None:
     return "both" if "adamic_adar" in found else "kge_only"
 
 
-# Level 5: its questions support the search signal H and are not listed; its hypotheses come by Elo.
-LOOP_LEVEL = 5
+# Level 7: its questions support the search signal H and are not listed; its hypotheses come by Elo.
+LOOP_LEVEL = 7
 _ELO_ORDER = "ORDER BY (i.attributes->>'elo')::float8 DESC NULLS LAST, i.item_id "
 
 _ITEM_COLUMNS = (
@@ -348,7 +353,7 @@ _ITEM_COLUMNS = (
 
 # Every filter is optional; a NULL parameter disables it. Questions and other items without a
 # relevance count as normal. Built once from constants: no value enters the statement text. A
-# level 3 item is about the dossiers it lists (attributes.keys: a theme's members, the products and
+# level 5 item is about the dossiers it lists (attributes.keys: a theme's members, the products and
 # conditions a pattern or gap counts).
 # With the condition or product dossiers chosen, the text filter reads only the dossier's title
 # ("Dosarul afectiunii Abces anorectal"), not its whole body, which names many other subjects; the
@@ -402,7 +407,7 @@ def _items_page(
         "to": _RO_LETTERS[1],
         "limit": PAGE_SIZE,
         "offset": offset,
-        # Level 5's questions (one to a few per hypothesis, over a thousand) are listed only when
+        # Level 7's questions (one to a few per hypothesis, over a thousand) are listed only when
         # the type filter asks for them; they would bury the hypotheses.
         "hide_questions": level == LOOP_LEVEL and kind != "question",
     }
@@ -413,7 +418,7 @@ def _items_page(
         "SELECT "
         + _ITEM_COLUMNS
         + _ITEMS_FILTER
-        # Level 5 lists its hypotheses by Elo (plan 2026-12-08, 5.5), the others in writing order.
+        # Level 7 lists its hypotheses by Elo (plan 2026-12-08, 5.5), the others in writing order.
         + (_ELO_ORDER if level == LOOP_LEVEL else "ORDER BY i.item_id ")
         + "LIMIT %(limit)s OFFSET %(offset)s",
         params,
@@ -708,7 +713,7 @@ def knowledge_ancestors(
                     (item_id,),
                 ).fetchall()
             ]
-            # The level just below opens first (an L2 dossier shows its L1 facts).
+            # The level just below opens first (an L4 dossier shows its L3 facts).
             if level is None:
                 below = [entry["level"] for entry in levels if entry["level"] < item_level]
                 level = below[0] if below else None

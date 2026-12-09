@@ -1,6 +1,6 @@
-"""Level 4's automatic prompt adjustment (plan 6.4, D17), the parts that need no model or database.
+"""Level 6's automatic prompt adjustment (plan 6.4, D17), the parts that need no model or database.
 
-Two loops over the system prompt of KNOWLEDGE_L4_MODEL, never over weights:
+Two loops over the system prompt of KNOWLEDGE_L6_MODEL, never over weights:
 
 - the bandit: a Thompson sampling over arms (a strategy hint x a temperature) that learns, from the
   samples that pass or fail the deterministic checks, how each candidate is best asked;
@@ -66,7 +66,7 @@ def arms_for(candidate: CandidateInput) -> list[Arm]:
 @dataclass
 class Bandit:
     """Beta posteriors per arm label: valid samples are successes, the rest failures. The state
-    lives in the L4 run's counters and starts the next run."""
+    lives in the L6 run's counters and starts the next run."""
 
     state: dict[str, list[int]] = field(default_factory=dict)
 

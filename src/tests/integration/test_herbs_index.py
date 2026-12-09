@@ -68,7 +68,7 @@ class HerbsIndexDatabaseTests(TestCase):
                 heading,
                 text,
                 len(text),
-                np.ones(db.DEFAULT_DIMENSION, dtype=np.float32),
+                np.ones(db._embedding_dimension(conn), dtype=np.float32),
                 list(primary),
                 list(secondary),
             ),
@@ -532,7 +532,7 @@ class HerbsIndexDatabaseTests(TestCase):
                 with self.assertRaises(HerbCatalogUnavailable):
                     self.prepare(conn)
 
-    def test_worker_startup_failure_precedes_document_writes(self):
+    def test_worker_startup_failure_follows_the_documents_and_leaves_the_marker(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory)
             (source / "a.md").write_text("# Gastrita\nMusetel.", encoding="utf-8")
@@ -563,10 +563,12 @@ class HerbsIndexDatabaseTests(TestCase):
                             gpu_usage=lambda: "N/A",
                             connection=conn,
                         )
-                write.assert_not_called()
-                self.assertEqual(
-                    conn.execute("SELECT count(*) FROM sync_metadata").fetchone()[0], 0
-                )
+                # The publication is several transactions (plan 2026-11-30, 3.1): the documents
+                # come first, the workers after them, and a failure between leaves the marker.
+                write.assert_called_once()
+                keys = {row[0] for row in conn.execute("SELECT key FROM sync_metadata")}
+                self.assertIn("index_publication", keys)
+                self.assertNotIn("index_generation", keys)
 
     def test_full_builder_fast_path_forcing_and_alias_change_skip_embeddings(self):
         with tempfile.TemporaryDirectory() as directory:

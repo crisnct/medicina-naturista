@@ -1,15 +1,15 @@
-"""Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts.
+"""Level 4 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts.
 
-Started by scripts.build_knowledge --level 2 (from the learning popup through the LLM host agent).
+Started by scripts.build_knowledge --level 4 (from the learning popup through the LLM host agent).
 It reads every dossier's inputs once, in one index snapshot (knowledge_dossier_inputs: the chat's
-condition search, its "La ce e bun X" answer, its safety messages and top, plus the published L1
+condition search, its "La ce e bun X" answer, its safety messages and top, plus the published L3
 facts), groups the facts that name no catalog entity by their embeddings (the free dossiers, which
-need scikit-learn on the host), sends the summary requests to KNOWLEDGE_L2_MODEL with the level-1 machinery (parallel
+need scikit-learn on the host), sends the summary requests to KNOWLEDGE_L4_MODEL with the level-3 machinery (parallel
 requests, strict JSON, cache, lazy server start, the stop file), writes each dossier with its
 sources, parents and ancestors in one transaction, embeds them and publishes the language's run
 atomically. A stopped run continues on the next start with the dossiers it has not written; a run
-built on another published level 1 is not continued, and a published level 2 whose model, prompt,
-level 1 and catalog generations are unchanged is skipped (plan section 26).
+built on another published level 3 is not continued, and a published level 4 whose model, prompt,
+level 3 and catalog generations are unchanged is skipped (plan section 26).
 """
 
 from __future__ import annotations
@@ -38,8 +38,7 @@ from backend.ai.knowledge_dossier_inputs import (
     free_facts,
     free_plans,
 )
-from backend.ai.knowledge_l1 import CatalogLinker
-from backend.ai.knowledge_l2 import (
+from backend.ai.knowledge_dossiers import (
     MAX_OUTPUT_TOKENS,
     DossierRequest,
     ParsedAnswer,
@@ -52,12 +51,15 @@ from backend.ai.knowledge_l2 import (
     system_prompt,
     user_message,
 )
+from backend.ai.knowledge_facts import CatalogLinker
 from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewItem
 from backend.ai.vllm_embed_server import running_embedding_server
 from backend.config import Settings
 from backend.core.errors import ApplicationError
 from backend.core.language import Language
 from backend.core.learning import (
+    DOSSIERS_LEVEL,
+    FACTS_LEVEL,
     RECENT_UNITS,
     SPEED_SAMPLE_UNITS,
     blended_speed,
@@ -76,7 +78,7 @@ from scripts.build_knowledge import (
 
 logger = logging.getLogger("naturist.knowledge")
 
-LEVEL = 2
+LEVEL = DOSSIERS_LEVEL
 SAMPLE_SEED = 20261129
 REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l2-sample"
 # The model's kind of subject, in the message.
@@ -86,7 +88,7 @@ _SUBJECT_KINDS = {
     "free": "group of related facts; its name here is only its most frequent subjects",
 }
 # The requests in flight are bounded by their tokens, not only by their number: the KV cache of
-# vllm-qwen35 holds ~222,000 tokens (its log, 2026-11-29) and a level-2 prompt runs up to ~20,000, so
+# vllm-qwen35 holds ~222,000 tokens (its log, 2026-11-29) and a level-4 prompt runs up to ~20,000, so
 # 24 at once overflowed it and vLLM preempted requests and read their prompts again (43 preemptions
 # in the first minutes of run 19). A request is sent while the estimate of those in flight, its own
 # included, stays under INFLIGHT_TOKENS (one is always allowed): its prompt at CHARS_PER_TOKEN
@@ -131,7 +133,7 @@ def merge_quotes(*parts: dict[str, list[list[int]]]) -> dict[str, list[list[int]
 
 
 # The generations the dossiers are read from: when all are unchanged (with the same model and
-# prompt), a published level 2 is up to date. A ranking that is missing or stale (after a catalog or
+# prompt), a published level 4 is up to date. A ranking that is missing or stale (after a catalog or
 # index change) stops the build with a code the learning window shows.
 def source_generations(settings: Settings, l1_run_id: int, index_generation: str) -> dict[str, Any]:
     with index_reader() as (connection, _):
@@ -256,7 +258,7 @@ class LevelTwoBuild:
         )
         self._speed_mark = (now, self._model_units)
 
-    # As at level 1 (saved as seconds_per_fragment, which the popup reads for every level): the
+    # As at level 3 (saved as seconds_per_fragment, which the popup reads for every level): the
     # share of the last RECENT_UNITS dossiers answered from the cache alone at their measured time,
     # the rest at the model's speed.
     def _unit_speed(self) -> None:
@@ -514,7 +516,7 @@ def write_review(
     return path
 
 
-def build_level_two(
+def build_dossiers(
     repository: KnowledgeRepository,
     settings: Settings,
     language: Language,
@@ -522,12 +524,12 @@ def build_level_two(
     stop: StopSignal | None = None,
     size: int | None = None,
 ) -> dict[str, Any]:
-    choice = settings.knowledge_l2_model
+    choice = settings.knowledge_l4_model
     prompt_sha = prompt_sha256(language)
-    level_one = repository.active_run(language, 1)
+    level_one = repository.active_run(language, FACTS_LEVEL)
     if level_one is None:
         raise RuntimeError(
-            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 1 of {language} is not published"
+            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 3 of {language} is not published"
         )
     snapshot = repository.index_snapshot(language)
     generations = source_generations(settings, level_one.run_id, snapshot.index_generation)
@@ -538,7 +540,7 @@ def build_level_two(
         run = repository.resumable_run(language, LEVEL, choice, prompt_sha, size)
         if run is not None and run.counters.get("l1_run_id") != level_one.run_id:
             logger.info(
-                "knowledge_not_resumed language=%s run=%s (other level 1)", language, run.run_id
+                "knowledge_not_resumed language=%s run=%s (other level 3)", language, run.run_id
             )
             run = None
         active = repository.active_run(language, LEVEL)
@@ -609,7 +611,7 @@ def build_level_two(
             fact_rows, snapshot.fragments, linker, language, settings, prepared
         )
         # The free dossiers (plan 26.8): the facts no condition or product dossier lists, grouped
-        # by their level-1 embeddings.
+        # by their level-3 embeddings.
         prepared("grouping")
         grouped_at = time.monotonic()
         free = free_facts(fact_rows)

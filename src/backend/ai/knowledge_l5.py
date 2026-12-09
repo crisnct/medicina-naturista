@@ -1,12 +1,12 @@
-"""Level 5 of the multilevel knowledge: free hypotheses, dreamed in a loop
+"""Level 7 of the multilevel knowledge: free hypotheses, dreamed in a loop
 (plan aiPlans/2026-12-08-nivelul-l5-visare-si-tribunal.md, stages F2-F3).
 
 Pure functions (only the prompt files and the texts are read). A seed is a starting point drawn from
-the published levels L1-L4; the model dreams freely at a high temperature (knowledge_level_five), a
+the published levels L3-L6; the model dreams freely at a high temperature (knowledge_level_five), a
 second call structures the dream into an atomic hypothesis (links tagged `fact N` or `new`), and the
-tribunal records its signals: T1 anchors every `fact` link on its cited level-1 fact through the
-level-4 deterministic validation (knowledge_l4_validation), T2 notes a level-1 safety edge against
-the use, T3 a use a source already states, and the votes T4-T6 (L2 dossier, L3 rule, L4/KGE/LBD).
+tribunal records its signals: T1 anchors every `fact` link on its cited level-3 fact through the
+level-6 deterministic validation (knowledge_l4_validation), T2 notes a level-3 safety edge against
+the use, T3 a use a source already states, and the votes T4-T6 (L4 dossier, L5 rule, L6/KGE/LBD).
 
 Validation relaxed (D11, 2026-12-08): generation comes first. Nothing the tribunal finds refuses a
 hypothesis; its signals are kept as attributes for the stricter rules the admin will write. Only an
@@ -33,7 +33,7 @@ from typing import Any
 
 import numpy as np
 
-from backend.ai.knowledge_l1 import CatalogLinker, strip_diacritics
+from backend.ai.knowledge_facts import CatalogLinker, strip_diacritics
 from backend.ai.knowledge_l4 import Sampling, in_language, sha256_text
 from backend.ai.knowledge_l4_validation import (
     Confirmation,
@@ -52,7 +52,7 @@ STRUCTURE_PROMPT = PROMPTS / "knowledge_l5_structure_system.md"
 JUDGE_STRICT_PROMPT = PROMPTS / "knowledge_l5_judge_strict_system.md"
 JUDGE_SANITY_PROMPT = PROMPTS / "knowledge_l5_judge_sanity_system.md"
 
-# Bumped when the meaning of a stored level-5 item changes, so the cache and the runs start over.
+# Bumped when the meaning of a stored level-7 item changes, so the cache and the runs start over.
 OUTPUT_VERSION = 1
 # The kinds the structuring may produce (migration 061). `hypothesis` and `research_gap` existed.
 MODEL_KINDS = (
@@ -264,11 +264,11 @@ class SeedInputs:
     """Everything the seed drawing and the tribunal read, as values (no I/O)."""
 
     edges: tuple[LbdEdge, ...]
-    usable: frozenset[int]  # fact ids whose edge passed the level-4 validation
+    usable: frozenset[int]  # fact ids whose edge passed the level-6 validation
     out_edges: Mapping[str, Sequence[LbdEdge]]
     in_edges: Mapping[str, Sequence[LbdEdge]]
     fact_body: Mapping[int, str]
-    dossiers: Mapping[str, str]  # condition key -> level-2 summary text
+    dossiers: Mapping[str, str]  # condition key -> level-4 summary text
     themes: Sequence[Theme]
     rules: Sequence[Mapping[str, Any]]
     l3_gaps: Sequence[Mapping[str, Any]]
@@ -718,7 +718,7 @@ class Anchoring:
 
 
 class Graph:
-    """The validated level-1 edges indexed for the tribunal: by node, and the usable verdict per
+    """The validated level-3 edges indexed for the tribunal: by node, and the usable verdict per
     fact id (from knowledge_l4_validation.check_edges)."""
 
     def __init__(self, inputs: SeedInputs, verdicts: Mapping[int, Any], names: Names) -> None:
@@ -761,8 +761,8 @@ class Graph:
 
 
 def anchor(structured: Structured, graph: Graph, cited: Mapping[int, Sequence[int]]) -> Anchoring:
-    """T1 (plan 5.4): a `fact` link is anchored when its cited level-1 fact names its subject and
-    object (catalog + synonyms) and the edge is usable and anchored by the level-4 validation. The
+    """T1 (plan 5.4): a `fact` link is anchored when its cited level-3 fact names its subject and
+    object (catalog + synonyms) and the edge is usable and anchored by the level-6 validation. The
     cosine of a searched fact is not used (a fact's vector is its whole source sentence)."""
     anchored: list[bool] = []
     fact_ids: list[int | None] = []
@@ -806,7 +806,7 @@ class Verdict:
     pairs: tuple[tuple[str, str], ...]
     contradicted: bool = False
     rediscovered: bool = False
-    # T6's parts: the pair is already a level-4 item (plan 3: such an idea is marked `in_l4`), in the
+    # T6's parts: the pair is already a level-6 item (plan 3: such an idea is marked `in_l4`), in the
     # KGE top of its condition, or joined by an LBD path.
     in_l4: bool = False
     kge_top: bool = False
@@ -827,9 +827,9 @@ def tribunal(
     names: Names,
 ) -> Verdict:
     """The tribunal's signals (plan 5.4), recorded on every hypothesis and never used to refuse one
-    (validation relaxed, D11): the links anchored on their cited level-1 facts (T1), a level-1
-    safety edge against the use (T2), a use a source already states (T3) and the votes of L2, L3
-    and L4 (T4-T6). `state` sums them up for the counters and the stricter rules to come."""
+    (validation relaxed, D11): the links anchored on their cited level-3 facts (T1), a level-3
+    safety edge against the use (T2), a use a source already states (T3) and the votes of L4, L5
+    and L6 (T4-T6). `state` sums them up for the counters and the stricter rules to come."""
     anchoring = anchor(structured, graph, cited)
     products = tuple(k for k in structured.product_keys if k)
     conditions = tuple(k for k in structured.condition_keys if k and k.startswith("condition:"))
@@ -976,7 +976,7 @@ TOURNAMENT_PAIRS = 8
 # The seeds of `mutate` and `crossover` come from this top share of the population by Elo.
 TOP_SHARE = 0.2
 # A new hypothesis this close to a member (cosine of their statements) merges into it (plan 5.5:
-# the L4 threshold, to recalibrate on F7's long run).
+# the L6 threshold, to recalibrate on F7's long run).
 DEDUP_COSINE = 0.92
 # Two ideas on the same catalog products are one idea from this cosine (F7 interim, 2026-12-09: on
 # run 75 the pairs with the same products between 0.80 and 0.92 were the same idea reworded, e.g.
@@ -993,7 +993,7 @@ ARM_TEMPERATURES = (1.0, 1.3)
 # hour's rate; the threshold is provisional until F7.
 SATURATION_WINDOW_SECONDS = 3 * 3600
 SATURATION_SHARE = 0.05
-# An epoch (plan 7.2, D3): a level-5 run closes and is published after this long.
+# An epoch (plan 7.2, D3): a level-7 run closes and is published after this long.
 EPOCH_HOURS = 4
 EPOCH_SECONDS = EPOCH_HOURS * 3600
 
@@ -1030,7 +1030,7 @@ def population_seed(
     strategy: str, members: Sequence[Member], inputs: SeedInputs, rng: random.Random
 ) -> Seed | None:
     """A `mutate` or `crossover` seed from the population's best (plan 5.5); None when the
-    population is too small, so the caller falls back to the level-4 items."""
+    population is too small, so the caller falls back to the level-6 items."""
     top = top_members(members)
     if strategy == "mutate" and top:
         member = rng.choice(top)
@@ -1102,10 +1102,10 @@ def arms() -> list[Arm]:
 
 @dataclass
 class Bandit:
-    """Thompson sampling over strategy x temperature (the mechanism of L4's bandit, E12b): a seed
+    """Thompson sampling over strategy x temperature (the mechanism of L6's bandit, E12b): a seed
     that ends as a new written hypothesis the tribunal labels `plausible` and whose product-condition
-    pair is not already a level-4 item is a success, any other a failure (D11: the label steers the
-    effort, it refuses nothing; the level-4 condition is the admin's, 2026-12-09). The state lives in
+    pair is not already a level-6 item is a success, any other a failure (D11: the label steers the
+    effort, it refuses nothing; the level-6 condition is the admin's, 2026-12-09). The state lives in
     the run's counters (plan 9.1) and starts the next run."""
 
     state: dict[str, list[int]]

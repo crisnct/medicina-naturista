@@ -39,10 +39,10 @@ from backend.core.score_formula import (
 #                 (cosines within +/- 0.01 share a rank, see _SEMANTIC_VALUE)
 #                 among the fragments of the search; infinity below SEARCH_MIN_SEMANTIC_SIMILARITY
 #   D questions : Q = the same rank for the closest synthetic question of the fragment (the
-#                 L1 questions of the published knowledge run, see _QUESTIONS_CTE); infinity
+#                 L3 questions of the published knowledge run, see _QUESTIONS_CTE); infinity
 #                 below SEARCH_MIN_SEMANTIC_SIMILARITY or without questions
-#   E L5 questions: H = the same rank for the closest question of a level-5 hypothesis whose
-#                 sources include the fragment (the published L5 epoch, see _L5_QUESTIONS_CTE): the
+#   E L7 questions: H = the same rank for the closest question of a level-7 hypothesis whose
+#                 sources include the fragment (the published L7 epoch, see _L5_QUESTIONS_CTE): the
 #                 hypothesis is a bridge, never the evidence, which stays the fragment (plan
 #                 2026-12-08, 8). Off by default until its gate (plan 8.3) passes.
 # Ties share a rank. The ranks are what reciprocal rank fusion needs: the formula turns them
@@ -55,8 +55,8 @@ class SearchSignals:
     lexical: bool = True
     semantic: bool = True
     questions: bool = True
-    # E, the level-5 questions: on by default since 2026-12-09 (the admin's choice, with H in
-    # SEARCH_SCORE_FORMULA); it counts only when the formula names H and an L5 run is published.
+    # E, the level-7 questions: on by default since 2026-12-09 (the admin's choice, with H in
+    # SEARCH_SCORE_FORMULA); it counts only when the formula names H and an L7 run is published.
     l5_questions: bool = True
 
     def __post_init__(self) -> None:
@@ -72,7 +72,7 @@ class SearchSignals:
         return self.lexical or self.semantic or self.questions or self.l5_questions
 
     # The letters of the signals that are on, e.g. "AC" (A conditions, B
-    # lexical, C semantic, D questions, E level-5 questions).
+    # lexical, C semantic, D questions, E level-7 questions).
     @property
     def code(self) -> str:
         flags = (
@@ -132,9 +132,9 @@ def score_sql() -> str:
 # ai/condition_ai.py): without one no fragment can score on it, so it is left out
 # and the other signals keep their place in the formula, which makes relevance_percent
 # relative to what could contribute (the best fragment can still reach 100%).
-# The questions signal needs a published L1 run embedded with the index's model and a
+# The questions signal needs a published L3 run embedded with the index's model and a
 # formula that names Q (`questions`, see question_run()); without them it is left out too, and so
-# is the level-5 questions signal without a published L5 epoch and a formula naming H
+# is the level-7 questions signal without a published L7 epoch and a formula naming H
 # (`l5_questions`, see l5_question_run()).
 # A signal with nothing else to fall back on stays (the search then finds nothing).
 def effective_signals(
@@ -322,7 +322,7 @@ def lexical_query(resolved: ResolvedQuery) -> tuple[str, dict[str, object]] | No
 #             condition arrays and the exact cosine similarity to the query
 #   lex       the fragments the BM25 index finds for the lexical query (see
 #             lexical_query()) with their BM25 score and its rank (lex_rank)
-#   questions the closest L1 question of every fragment that has questions: the highest
+#   questions the closest L3 question of every fragment that has questions: the highest
 #             cosine between the message and the questions whose source is the fragment
 #             (joined on text_sha256, so it survives reindexing)
 #   ranked    P1, P2, L = the BM25 rank, V = the cosine rank, Q = the rank of the closest
@@ -417,7 +417,7 @@ _SEMANTIC_VALUE = (
 )
 _NO_SEMANTIC_VALUE = _INFINITE_RANK
 
-# The questions signal (D): every L1 question of the published run (see question_run()) is
+# The questions signal (D): every L3 question of the published run (see question_run()) is
 # compared with the message's vector, exactly, and each fragment keeps its closest question
 # (the highest cosine over the questions whose source it is). The question vectors were made
 # by the index model (scripts/build_knowledge.py), so they share the space of the fragments';
@@ -445,9 +445,9 @@ _QUESTION_VALUE = (
 )
 _NO_QUESTION_VALUE = _INFINITE_RANK
 
-# The level-5 questions signal (E, plan 2026-12-08, 8): the questions of the published L5 epoch's
-# hypotheses, each a source of the fragments the hypothesis rests on (the quotes of its level-1
-# facts), compared with the message like the L1 questions; a fragment keeps its closest one. H is
+# The level-7 questions signal (E, plan 2026-12-08, 8): the questions of the published L7 epoch's
+# hypotheses, each a source of the fragments the hypothesis rests on (the quotes of its level-3
+# facts), compared with the message like the L3 questions; a fragment keeps its closest one. H is
 # ranked like Q. The hypothesis itself is never scored or shown as evidence.
 _L5_QUESTIONS_CTE = """l5_questions AS MATERIALIZED (
     SELECT s.text_sha256, max(-(i.embedding <#> %(vector)s::halfvec)) AS l5_question_cosine
@@ -467,16 +467,16 @@ _L5_QUESTION_VALUE = (
     f"ELSE {_INFINITE_RANK} END"
 )
 
-# The L1 run whose questions the Q signal reads: the published one of the language, built
+# The L3 run whose questions the Q signal reads: the published one of the language, built
 # while the index had the same embedding model (counters.embedding_model, written by
 # scripts/build_knowledge.py), so its question vectors are comparable with the message's.
 _QUESTION_RUN_SQL = """
 SELECT run_id FROM knowledge_runs
-WHERE language = %s AND level = 1 AND is_active AND counters->>'embedding_model' = %s
+WHERE language = %s AND level = 3 AND is_active AND counters->>'embedding_model' = %s
 """
 
 
-# The published L1 run the questions signal can use, or None (no run, another embedding model, or
+# The published L3 run the questions signal can use, or None (no run, another embedding model, or
 # a language the knowledge is not built in: English unless KNOWLEDGE_ENGLISH_ENABLED).
 def question_run(connection, language: str, model_name: str) -> int | None:
     if language not in knowledge_languages(settings):
@@ -491,13 +491,13 @@ def formula_uses_questions() -> bool:
     return "Q" in search_formula_names(settings.search_score_formula)
 
 
-# The published level-5 epoch whose questions the H signal reads, built while the index had the
+# The published level-7 epoch whose questions the H signal reads, built while the index had the
 # same embedding model; None otherwise (as question_run()).
 def l5_question_run(connection, language: str, model_name: str) -> int | None:
     if language not in knowledge_languages(settings):
         return None
     row = connection.execute(
-        _QUESTION_RUN_SQL.replace("level = 1", "level = 5"), (language, model_name)
+        _QUESTION_RUN_SQL.replace("level = 3", "level = 7"), (language, model_name)
     ).fetchone()
     return int(row[0]) if row else None
 
@@ -549,7 +549,7 @@ _NO_LEXICAL_VALUE = _INFINITE_RANK
 # the ones the AI identified, see condition_ai.resolved_for()); without it the
 # message is resolved against the dictionary alone.
 # Without any condition in the message the conditions signal is dropped, without a usable
-# L1 run (or a formula without Q) the questions signal (see effective_signals()); the
+# L3 run (or a formula without Q) the questions signal (see effective_signals()); the
 # results carry the signals actually used.
 #
 # category_ids optionally restricts the search to chunks whose category_id is
@@ -760,7 +760,7 @@ def main() -> None:
         "--signals",
         default=ALL_SIGNALS.code,
         help="signals to score with: any combination of A (conditions), B (lexical), C (semantic), "
-        "D (questions), E (level-5 questions); default ABCDE",
+        "D (questions), E (level-7 questions); default ABCDE",
     )
     args = parser.parse_args()
     try:

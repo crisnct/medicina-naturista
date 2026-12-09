@@ -523,8 +523,8 @@ class ExpressionTests(RankTestCase):
     def test_a_fragment_needs_three_quarters_of_the_words_of_an_expression(self):
         # 3 of the 4 words are enough ...
         self.assertEqual(set(self.lexical("durerea genunchiului la efort")), {"e/toate.md"})
-        # ... but "durere de genunchi" needs all 3: only one fragment has them.
-        self.assertEqual(set(self.lexical("durere de genunchi")), {"e/trei.md"})
+        # ... but "durere genunchi ameteala" needs all 3: only one fragment has them.
+        self.assertEqual(set(self.lexical("durere genunchi ameteala")), {"e/trei.md"})
 
     def test_words_match_through_their_inflections(self):
         # "durere genunchiul" finds "Durerea genunchiului" through the prefix stems.
@@ -768,7 +768,7 @@ class CategoryFilterTests(RankTestCase):
 
     def test_only_the_selected_categories_are_searched(self):
         results = search.rank(
-            "propozitie absenta din orice document", category_ids=frozenset({"catA"})
+            "text fara nimic special aici", category_ids=frozenset({"catA"})
         )
 
         self.assertTrue(results)
@@ -855,9 +855,11 @@ class AIConditionRankTests(RankTestCase):
             )
         )
         # The conditions signal stays on, because the message has a (AI) condition; the
-        # questions signal is left out, as there is no published L1 run here.
+        # questions signals (L3's and L7's, E is on by default) are left out, as there is no
+        # published L3 or L7 run here.
         self.assertEqual(
-            results["x/migrena.md"]["signals"], replace(search.ALL_SIGNALS, questions=False)
+            results["x/migrena.md"]["signals"],
+            replace(search.ALL_SIGNALS, questions=False, l5_questions=False),
         )
 
     def test_the_same_message_without_the_ai_does_not_find_the_synonym(self):

@@ -1,9 +1,9 @@
-"""Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 1 to 4, and the
-search formula's evaluation as level 5.
+"""Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 3 to 7, and the
+search formula's evaluation as job 9.
 
 Runs on the host, never in the web process, with local models only (the corpus never leaves the
-machine). Level 1 sends every distinct fragment of a language, in windows of numbered sentences,
-to KNOWLEDGE_L1_MODEL, keeps the claims and questions that cite sentences of their window (a claim
+machine). Level 3 sends every distinct fragment of a language, in windows of numbered sentences,
+to KNOWLEDGE_L3_MODEL, keeps the claims and questions that cite sentences of their window (a claim
 also only when its subject and object are named in them or in the section path; a fragment in
 another language is skipped), caches every validated answer, embeds the items on vllm-embed,
 consolidates the claims into facts and the typed graph
@@ -13,9 +13,9 @@ whose fragments all come from the cache never starts the model's server. A run t
 the sources of over a fifth of the published run's fragments needs --confirm-removal (plan 5.4c).
 --sample N writes an unpublished run and a review file. --size N builds and publishes the level from
 N of its units only (the popup's dataset column, plan 2026-12-08). Only Romanian is built unless
-KNOWLEDGE_ENGLISH_ENABLED is on. Level 2, the dossiers of the catalog's conditions and products,
-is in scripts/knowledge_level_two.py, level 3 (themes and rules) in scripts/knowledge_level_three.py
-and level 4 (hypotheses, precautions, gaps) in scripts/knowledge_level_four.py. Level 5 is no
+KNOWLEDGE_ENGLISH_ENABLED is on. Level 4, the dossiers of the catalog's conditions and products,
+is in scripts/knowledge_dossiers_build.py, level 5 (themes and rules) in scripts/knowledge_level_three.py
+and level 6 (hypotheses, precautions, gaps) in scripts/knowledge_level_four.py. Job 9 is no
 knowledge: it evaluates the search score formula on the labelled queries and the reports' citations
 and proposes a better one to the admin (scripts/knowledge_formula.py, plan 8.5).
 
@@ -23,7 +23,7 @@ The app starts and stops it through the LLM host agent (plan 5.4b). A stop is th
 build sends no new request, finishes the ones in flight, stops the model servers it started, marks
 the run paused and exits with 130, like Ctrl+C in a terminal.
 
-  PYTHONPATH=src .venv/Scripts/python.exe -m scripts.build_knowledge --level 1 --sample 200
+  PYTHONPATH=src .venv/Scripts/python.exe -m scripts.build_knowledge --level 3 --sample 200
 """
 
 from __future__ import annotations
@@ -57,7 +57,7 @@ from backend.ai.knowledge_consolidation import (
     term_counts,
 )
 from backend.ai.knowledge_dossier_body import embedding_text
-from backend.ai.knowledge_l1 import (
+from backend.ai.knowledge_facts import (
     MAX_OUTPUT_TOKENS,
     CatalogLinker,
     Extraction,
@@ -92,7 +92,10 @@ from backend.core.language import LANGUAGES, Language, language_scope
 from backend.core.learning import (
     FORMULA_LEVEL,
     IMPLEMENTED_LEVELS,
+    INDEX_LEVEL,
+    POSITIVE_LEVEL,
     RECENT_UNITS,
+    SAFETY_LEVEL,
     SPEED_SAMPLE_UNITS,
     IndexChanges,
     blended_speed,
@@ -104,7 +107,7 @@ from backend.core.report_models import REPORT_MODELS, ReportModel
 
 logger = logging.getLogger("naturist.knowledge")
 
-LEVEL = 1
+LEVEL = 3
 # Parallel requests to a vLLM server: the --max-num-seqs of vllm-qwen35 (E0 measured 467 tok/s
 # aggregate at 16); Ollama serves one at a time.
 VLLM_PARALLEL = 24
@@ -127,7 +130,7 @@ REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l1-samp
 # host agent writes it (same user, same temp folder), so a build started by hand stops on the app's
 # "stop all" too.
 STOP_FILE_NAME = "medicina-knowledge-build.stop"
-# The host agent writes it when the admin answers "retry" in the learning window (level 4 waiting
+# The host agent writes it when the admin answers "retry" in the learning window (level 6 waiting
 # for GPU memory before its KGE training), next to the stop file.
 RETRY_FILE_NAME = "medicina-knowledge-build.retry"
 STOPPED_EXIT = 130
@@ -156,7 +159,7 @@ class StopSignal:
         stamp = self._stamp()
         return stamp is not None and stamp != self._baseline
 
-    # The host agent writes "pause" for a local report's pause, "yield" when the loop of level 5
+    # The host agent writes "pause" for a local report's pause, "yield" when the loop of level 7
     # gives its place to another level (it comes back after it) and "stop" for the admin's stop.
     def is_pause(self) -> bool:
         return self._reason() == "pause"
@@ -191,7 +194,7 @@ class Answer:
 
 class KnowledgeModel:
     """The level's local model: requests with a strict JSON schema, by default thinking off and
-    temperature 0 (level 4's generation samples freely: a temperature, min_p and a thinking budget),
+    temperature 0 (level 6's generation samples freely: a temperature, min_p and a thinking budget),
     and the vLLM server's life cycle through the llm-orchestrator (Ollama loads on the first
     request)."""
 
@@ -212,7 +215,7 @@ class KnowledgeModel:
     def close(self) -> None:
         self._client.close()
 
-    # The build stops without waiting for the requests in flight (level 5): they fail when the
+    # The build stops without waiting for the requests in flight (level 7): they fail when the
     # model's server stops, and are not retried.
     def abandon(self) -> None:
         self._abandoned = True
@@ -816,9 +819,9 @@ def _review_entry(slot: _Slot, items: list[NewItem]) -> dict[str, Any]:
 # embedded with the index model on vllm-embed (same space as chunks.embedding), page by page so a
 # stop keeps them. After each page the run's counters hold the items with a vector, all items and
 # the measured seconds per item, which the learning popup turns into the progress and the ETA of
-# this phase. A dossier (level 2) is embedded by its title and its summary's sentences, or, without a
+# this phase. A dossier (level 4) is embedded by its title and its summary's sentences, or, without a
 # summary, by the first `max_chars` characters of its text (knowledge_dossier_body.embedding_text());
-# `embedding_version` (EMBEDDING_TEXT_VERSION at level 2) keeps the vectors of a run that embedded
+# `embedding_version` (EMBEDDING_TEXT_VERSION at level 4) keeps the vectors of a run that embedded
 # another text from being reused.
 def embed_items(
     repository: KnowledgeRepository,
@@ -904,7 +907,7 @@ def embed_terms(
     return np.asarray(vectors, dtype=np.float32)
 
 
-# Level 1 consolidation (plan 5.4 step 5, 5.4c): the run's normal claims become facts and kg_edges,
+# Level 3 consolidation (plan 5.4 step 5, 5.4c): the run's normal claims become facts and kg_edges,
 # the unlinked names merged by embedding; the facts of the published run whose fragments all left
 # the index stay without sources. Replaces any earlier consolidation of the run, so a stopped
 # consolidation simply runs again on the next start.
@@ -1086,7 +1089,7 @@ def removal_refusal(language: str, changes: IndexChanges) -> str:
     )
 
 
-def build_level_one(
+def build_facts(
     repository: KnowledgeRepository,
     settings: Settings,
     language: Language,
@@ -1095,7 +1098,7 @@ def build_level_one(
     confirm_removal: bool = False,
     size: int | None = None,
 ) -> dict[str, Any]:
-    choice = settings.knowledge_l1_model
+    choice = settings.knowledge_l3_model
     prompt_sha = prompt_sha256(language)
     snapshot = repository.index_snapshot(language)
     herbs, conditions = repository.catalog_entries()
@@ -1255,11 +1258,11 @@ def build_level_one(
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Build the multilevel knowledge (L1-L4).")
+    parser = argparse.ArgumentParser(description="Build the multilevel knowledge (L3-L7).")
     parser.add_argument(
         "--level",
         type=int,
-        choices=(*IMPLEMENTED_LEVELS, FORMULA_LEVEL),
+        choices=(INDEX_LEVEL, POSITIVE_LEVEL, SAFETY_LEVEL, *IMPLEMENTED_LEVELS, FORMULA_LEVEL),
         required=True,
     )
     parser.add_argument(
@@ -1272,17 +1275,27 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--sample",
         type=int,
         metavar="N",
-        help="process N fragments (level 1), N dossiers (level 2), N themes (level 3) or N "
-        "candidates (level 4) into an unpublished run and write a review file; N queries of the "
-        "formula's evaluation (level 5), which writes nothing",
+        help="process N fragments (level 3), N dossiers (level 4), N themes (level 5) or N "
+        "candidates (level 6) into an unpublished run and write a review file; N queries of the "
+        "formula's evaluation (job 9), which writes nothing",
     )
     parser.add_argument(
         "--size",
         type=int,
         metavar="N",
-        help="build and publish the level from part of its data: N fragments (level 1), N dossiers "
-        "(level 2), N themes (level 3), N candidates (level 4) or N labelled queries (level 5); "
+        help="build and publish the level from part of its data: N fragments (level 3), N dossiers "
+        "(level 4), N themes (level 5), N candidates (level 6) or N labelled queries (job 9); "
         "the samples' choice, so a bigger N holds a smaller one's units",
+    )
+    parser.add_argument(
+        "--analyze",
+        action="store_true",
+        help="levels 1 and 2 only: inventory the cache and say what would be asked, no model",
+    )
+    parser.add_argument(
+        "--caution",
+        action="store_true",
+        help="level 2 only: recompute and publish the product warnings instead (no model)",
     )
     parser.add_argument(
         "--confirm-removal",
@@ -1297,8 +1310,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-# The admin's messages (plan 8.3) for a finished language build: the run's summary, the new level-4
-# safety conflicts and an unusual level-4 rejection rate. A probe (--sample) writes none.
+# The admin's messages (plan 8.3) for a finished language build: the run's summary, the new level-6
+# safety conflicts and an unusual level-6 rejection rate. A probe (--sample) writes none.
 def notify_finished(repository: KnowledgeRepository, summary: Mapping[str, Any]) -> None:
     if not summary.get("published"):
         return
@@ -1313,7 +1326,7 @@ def notify_finished(repository: KnowledgeRepository, summary: Mapping[str, Any])
         },
         f"finished:{run_id}",
     )
-    if level != 4:
+    if level != 6:
         return
     conflicts = int(summary.get("derived_safety_conflict", 0)) + int(
         summary.get("written_safety_conflict", 0)
@@ -1339,6 +1352,25 @@ def notify_finished(repository: KnowledgeRepository, summary: Mapping[str, Any])
             },
             f"rejection:{run_id}",
         )
+
+
+# The failure of a level, with its whole stack trace, in the failed run for the admin's error window
+# (plan 2026-11-30, 5.2). The levels 0-2 are one pass for every language, the others one run per
+# language; a failure that cannot be written is only logged.
+def record_failure(
+    repository: KnowledgeRepository, level: int, language: str, error: BaseException
+) -> None:
+    from backend.core.error_report import error_report
+
+    try:
+        report = error_report(error, level=level, language=language)
+        if level == FORMULA_LEVEL:
+            repository.record_formula_error(report)
+        else:
+            index_level = level in (INDEX_LEVEL, POSITIVE_LEVEL, SAFETY_LEVEL)
+            repository.record_error(level, None if index_level else language, report)
+    except Exception:
+        logger.warning("knowledge_error_not_recorded level=%s", level, exc_info=True)
 
 
 # The admin's message for a build that did not finish: stopped by the admin (a pause for a local
@@ -1379,9 +1411,32 @@ def notify_interrupted(
     )
 
 
+# The cache and inventory analysis of level 1 (per language) or 2, without a model or a run.
+def analyze_index_level(settings: Settings, level: int, languages: Sequence[Language]) -> None:
+    from scripts.knowledge_rankings_build import host_settings
+
+    settings = host_settings(settings)
+    if level == POSITIVE_LEVEL:
+        from scripts.positive_herb_ranking import run_positive_ranking
+
+        for language in languages:
+            with language_scope(language):
+                run_positive_ranking(settings, analyze=True)
+    else:
+        from scripts.herb_safety_index import run_safety_index
+
+        run_safety_index(settings, analyze=True)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = parse_args(argv)
-    if arguments.level not in (*IMPLEMENTED_LEVELS, FORMULA_LEVEL):
+    if arguments.level not in (
+        INDEX_LEVEL,
+        POSITIVE_LEVEL,
+        SAFETY_LEVEL,
+        *IMPLEMENTED_LEVELS,
+        FORMULA_LEVEL,
+    ):
         print(
             f"KNOWLEDGE_LEVEL_NOT_IMPLEMENTED: level {arguments.level} comes in a later stage",
             file=sys.stderr,
@@ -1396,12 +1451,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     if arguments.size is not None and arguments.sample is not None:
         print("KNOWLEDGE_INVALID_SIZE: --size and --sample exclude each other", file=sys.stderr)
         return 2
+    if arguments.level in (INDEX_LEVEL, POSITIVE_LEVEL, SAFETY_LEVEL) and arguments.sample:
+        print(
+            "KNOWLEDGE_INVALID_SIZE: levels 0, 1 and 2 take no --sample",
+            file=sys.stderr,
+        )
+        return 2
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     # One line per model or embedding request would bury the progress lines (~60,000 per language).
     logging.getLogger("httpx").setLevel(logging.WARNING)
     settings = Settings.from_env(dotenv=True)
     configure_settings(settings)
-    enabled = knowledge_languages(settings)
+    # The levels 1 and 2 are the index's own (herb rankings, safety lists): both index languages,
+    # whatever the knowledge languages are.
+    enabled = (
+        LANGUAGES
+        if arguments.level in (POSITIVE_LEVEL, SAFETY_LEVEL)
+        else knowledge_languages(settings)
+    )
     if arguments.language != "all" and arguments.language not in enabled:
         print(
             f"KNOWLEDGE_LANGUAGE_DISABLED: the knowledge is built for {', '.join(enabled)} only; "
@@ -1419,6 +1486,44 @@ def main(argv: Sequence[str] | None = None) -> int:
         if not repository.try_lock():
             print("KNOWLEDGE_BUILD_RUNNING: another knowledge build is running", file=sys.stderr)
             return 1
+        # An index publication that did not finish: only level 0 (which goes on from where it
+        # stopped) and the formula's evaluation (it reads no index) may start.
+        if arguments.level not in (INDEX_LEVEL, FORMULA_LEVEL) and (
+            repository.index_publication_incomplete()
+        ):
+            print(
+                "INDEX_PUBLICATION_INCOMPLETE: the index publication did not finish; "
+                "run level 0 first",
+                file=sys.stderr,
+            )
+            return 1
+        if arguments.analyze:
+            if arguments.level not in (POSITIVE_LEVEL, SAFETY_LEVEL):
+                print("KNOWLEDGE_INVALID_OPTION: --analyze is for levels 1 and 2", file=sys.stderr)
+                return 2
+            analyze_index_level(settings, arguments.level, languages)
+            return 0
+        if arguments.level == SAFETY_LEVEL:
+            from scripts.knowledge_safety_build import build_safety, build_warnings
+
+            if arguments.caution:
+                summary = build_warnings(settings)
+            else:
+                summary = build_safety(repository, settings, stop, arguments.size)
+            print(json.dumps(summary, ensure_ascii=False, sort_keys=True, default=str), flush=True)
+            if not arguments.caution:
+                notify_finished(repository, summary)
+            return 0
+        if arguments.caution:
+            print("KNOWLEDGE_INVALID_OPTION: --caution is for level 2 only", file=sys.stderr)
+            return 2
+        if arguments.level == INDEX_LEVEL:
+            from scripts.knowledge_index_build import build_index
+
+            summary = build_index(repository, settings, stop, arguments.size)
+            print(json.dumps(summary, ensure_ascii=False, sort_keys=True), flush=True)
+            notify_finished(repository, summary)
+            return 0
         if arguments.level == FORMULA_LEVEL:
             from scripts.knowledge_formula import build_formula
 
@@ -1433,32 +1538,36 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         for language in languages:
             with language_scope(language):
-                if arguments.level == 2:
-                    from scripts.knowledge_level_two import build_level_two
+                if arguments.level == POSITIVE_LEVEL:
+                    from scripts.knowledge_rankings_build import build_rankings
 
-                    summary = build_level_two(
+                    summary = build_rankings(repository, settings, language, stop, arguments.size)
+                elif arguments.level == 4:
+                    from scripts.knowledge_dossiers_build import build_dossiers
+
+                    summary = build_dossiers(
                         repository, settings, language, arguments.sample, stop, arguments.size
                     )
-                elif arguments.level == 3:
+                elif arguments.level == 5:
                     from scripts.knowledge_level_three import build_level_three
 
                     summary = build_level_three(
                         repository, settings, language, arguments.sample, stop, arguments.size
                     )
-                elif arguments.level == 4:
+                elif arguments.level == 6:
                     from scripts.knowledge_level_four import build_level_four
 
                     summary = build_level_four(
                         repository, settings, language, arguments.sample, stop, arguments.size
                     )
-                elif arguments.level == 5:
+                elif arguments.level == 7:
                     from scripts.knowledge_level_five import build_level_five
 
                     summary = build_level_five(
                         repository, settings, language, arguments.sample, stop, arguments.size
                     )
                 else:
-                    summary = build_level_one(
+                    summary = build_facts(
                         repository,
                         settings,
                         language,
@@ -1481,6 +1590,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except Exception as exc:
         if arguments.sample is None:
             notify_interrupted(repository, arguments.level, language, exc, stop)
+            record_failure(repository, arguments.level, language, exc)
         raise
     finally:
         repository.close()

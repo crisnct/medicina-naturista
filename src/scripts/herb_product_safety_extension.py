@@ -116,10 +116,14 @@ class ExtensionCoordinator:
         *,
         counters: dict[str, Any] | None = None,
         clock: Callable[[], float] = time.monotonic,
+        limit: int | None = None,
     ) -> None:
         self.settings = settings
         self.repository = repository
         self.clock = clock
+        # The popup's dataset size: the first `limit` products that still need the model are read,
+        # their answers stay in the cache and nothing is written to a run or published.
+        self.limit = limit
         self.counters = counters if counters is not None else {}
         self.scope = parse_safety_scope(settings.herb_safety_extension_products)
         if self.scope.mode == "off":
@@ -316,7 +320,16 @@ class ExtensionCoordinator:
                 raise ValueError("HERB_PRODUCT_SAFETY_CONFIGURATION_CHANGED")
             answers[stage], _ = self._pending(stage, digests[stage])
         self.counters["safety_cache_hits"] = sum(len(found) for found in answers.values())
-        chunks = batches_of(list(self.targets), CHUNK_PRODUCTS)
+        todo = [
+            herb for herb in self.targets if any(herb.id not in answers[s] for s in self.stages)
+        ]
+        self.counters["safety_products_pending"] = len(todo)
+        # Nothing left for the model: a run on part of the products has nothing to warm, and a run
+        # on all of them costs no request, so it goes on and publishes like one.
+        if self.limit is not None and not todo:
+            self.limit = None
+        chosen = todo[: self.limit] if self.limit is not None else self.targets
+        chunks = batches_of(list(chosen), CHUNK_PRODUCTS)
         plan = [
             {
                 stage: batches_of(
@@ -337,12 +350,17 @@ class ExtensionCoordinator:
         )
         self.counters["safety_batches"] = total
         # Both runs exist before the first request, so their rows grow as products are prepared.
-        runs = {language: self._open_run(language, digest) for language in LANGUAGES}
-        self.counters.update(
-            run_ids={language: run for language, (run, _) in runs.items()},
-            run_id_ro=runs["ro"][0],
-            run_id_en=runs["en"][0],
+        runs = (
+            {}
+            if self.limit is not None
+            else {language: self._open_run(language, digest) for language in LANGUAGES}
         )
+        if runs:
+            self.counters.update(
+                run_ids={language: run for language, (run, _) in runs.items()},
+                run_id_ro=runs["ro"][0],
+                run_id_en=runs["en"][0],
+            )
         self.started = self.clock()
         self.counters["progress_stage"] = "product_safety"
         session = str(uuid4())
@@ -391,11 +409,15 @@ class ExtensionCoordinator:
                 + ([keys[herb.id]] if herb.id in keys else [])
                 for herb in ready
             }
-            self._write_products(
-                [herb for herb in ready if herb.id in merged], merged, stage_keys, runs, digest
-            )
+            if self.limit is None:
+                self._write_products(
+                    [herb for herb in ready if herb.id in merged], merged, stage_keys, runs, digest
+                )
             self.counters["safety_products_completed"] = len(outcomes)
         self.finished = self.clock()
+        if self.limit is not None:
+            self.counters.update(status="warmed", progress_stage="ready")
+            return self.counters
         self.counters["progress_stage"] = "safety_finalization"
         if missing:
             self.counters["safety_missing_products"] = len(missing)

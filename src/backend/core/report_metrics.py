@@ -102,7 +102,7 @@ class ReportEvidenceEntry:
     v_rank: int | None
     sent: bool
     cited: bool
-    # The rank of the fragment's closest L1 question (the questions signal); None when the
+    # The rank of the fragment's closest L3 question (the questions signal); None when the
     # search did not use that signal or the fragment has none.
     q_rank: int | None = None
 

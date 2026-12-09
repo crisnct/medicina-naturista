@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import psycopg
 from psycopg_pool import ConnectionPool
 
+from backend.ai import index_constants
 from backend.ai.index_state import INDEX_LOCK
 from backend.ai.knowledge_repository import (
     INDEX_CHANGES_SQL,
@@ -18,7 +19,13 @@ from backend.ai.knowledge_repository import (
 )
 from backend.ai.search_formula_repository import read_formula_snapshot
 from backend.core.errors import ApplicationError
-from backend.core.learning import IMPLEMENTED_LEVELS, IndexChanges, LearningSnapshot, dataset_size
+from backend.core.learning import (
+    FACTS_LEVEL,
+    IMPLEMENTED_LEVELS,
+    IndexChanges,
+    LearningSnapshot,
+    dataset_size,
+)
 from backend.core.texts import tr
 
 # Built once from constants: no value ever enters the statement text.
@@ -77,6 +84,10 @@ class PostgresLearningSnapshot:
             generation = connection.execute(
                 "SELECT value FROM sync_metadata WHERE key = 'index_generation'"
             ).fetchone()
+            incomplete = connection.execute(
+                "SELECT EXISTS (SELECT 1 FROM sync_metadata WHERE key = %s)",
+                (index_constants.PUBLICATION_MARKER_KEY,),
+            ).fetchone()
             speeds: dict[int, float] = {}
             for level in IMPLEMENTED_LEVELS:
                 row = connection.execute(_SPEED_SQL, (level, self.models[level])).fetchone()
@@ -85,7 +96,7 @@ class PostgresLearningSnapshot:
             # Milliseconds: two sets of about 12,000 hashes per language.
             changes: dict[str, IndexChanges] = {}
             for run in active:
-                if run.level == 1:
+                if run.level == FACTS_LEVEL:
                     counts = connection.execute(
                         INDEX_CHANGES_SQL, {"language": run.language, "run_id": run.run_id}
                     ).fetchone()
@@ -106,4 +117,5 @@ class PostgresLearningSnapshot:
             speeds,
             changes,
             read_formula_snapshot(connection),
+            bool(incomplete and incomplete[0]),
         )

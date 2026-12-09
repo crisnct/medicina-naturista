@@ -28,7 +28,7 @@ import numpy as np
 from backend.core.score_formula import compile_search_formula, compile_search_formula_arrays
 
 # The columns of a candidate's signals, in the order of the formula's variables.
-# H, the level-5 questions (plan 2026-12-08, 8), is offered only when a published L5 epoch gave it.
+# H, the level-7 questions (plan 2026-12-08, 8), is offered only when a published L7 epoch gave it.
 TERMS = ("P1", "P2", "L", "V", "Q", "H")
 _TERM_TEXT = ("P1", "P2", "(K+1)/(K+L)", "(K+1)/(K+V)", "(K+1)/(K+Q)", "(K+1)/(K+H)")
 # Weights tried for each term and the RRF constants tried (plan 8.5, step 3).
@@ -239,7 +239,7 @@ def evaluate_source(source: str, k: int, queries: Sequence[Query]) -> Figures:
 
 # Every weight vector of the grid, one per direction (a formula times a constant ranks alike), the
 # simplest representative: whole numbers first, then the smallest. Without the questions signal Q
-# has no weight, and without the level-5 questions signal neither has H.
+# has no weight, and without the level-7 questions signal neither has H.
 def grid_weights(questions: bool, l5_questions: bool = False) -> list[tuple[float, ...]]:
     best: dict[tuple[float, ...], tuple[tuple[int, float], tuple[float, ...]]] = {}
     for weights in itertools.product(WEIGHT_GRID, repeat=len(TERMS)):

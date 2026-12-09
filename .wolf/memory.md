@@ -5437,3 +5437,102 @@ description: chronological action log per session, consolidated weekly
 | 23:52 | Created aiWork/f6-gate/measure.py | — | ~774 |
 | 00:01 | Created aiWork/f6-gate/read20.py | — | ~863 |
 | 09:01 | Edited src/frontend/components/LearningControl.tsx | — | ~0 |
+
+## Session: 2026-12-09 09:31
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 09:37 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | expanded (+10 lines) | ~324 |
+| 09:38 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 4→6 lines | ~195 |
+| 09:38 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→2 lines | ~40 |
+| 09:38 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 3→4 lines | ~102 |
+| 09:38 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 3→6 lines | ~108 |
+| 09:38 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→3 lines | ~70 |
+| 09:39 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified adminul() | ~206 |
+| 09:39 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→2 lines | ~43 |
+| 09:39 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→2 lines | ~50 |
+| 09:39 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→2 lines | ~37 |
+| 09:39 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified implementare() | ~169 |
+| 09:40 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified date() | ~358 |
+| 09:40 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 4→8 lines | ~167 |
+| 09:40 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified fisierelor() | ~433 |
+| 09:40 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 1→2 lines | ~47 |
+| 09:41 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | inline fix | ~26 |
+| 09:41 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | ".env" → "LEVELS" | ~140 |
+| 09:41 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | inline fix | ~101 |
+| 09:41 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | inline fix | ~60 |
+| 09:41 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 054() → 064() | ~182 |
+| 09:41 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→2 lines | ~44 |
+| 09:42 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | inline fix | ~28 |
+| 09:42 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 1→2 lines | ~39 |
+| 09:42 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 3→4 lines | ~93 |
+| 09:42 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 3→6 lines | ~154 |
+| 09:42 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | expanded (+16 lines) | ~355 |
+| 09:43 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→2 lines | ~45 |
+| 09:43 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | inline fix | ~31 |
+| 09:49 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified erorii() | ~134 |
+| 09:49 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→2 lines | ~51 |
+| 09:49 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | "knowledge_runs.error" → "error JSONB" | ~32 |
+| 09:49 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 4→5 lines | ~131 |
+| 09:49 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | expanded (+8 lines) | ~148 |
+| 09:49 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | — | ~0 |
+| 09:49 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 1→2 lines | ~32 |
+<!-- session:NDYwYjhiNjQtMWQ4MS00M2RjLTlhOWUtNzllZjg3NDc4Njhl -->
+| 2026-12-09T07:49:34.169Z | Revised aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md: knowledge levels L1-L5 -> L3-L7 (range L0-L7, formula job stays 9), migrations 053/054 -> 063/064, decisions I15-I17 (l3/l4/l5 files keep numbers, error column on knowledge_runs + search_formula_runs, formula job treated as a level). Plan-only, no code. | aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | plan edited, no open questions left |
+| 09:52 | Edited src/backend/core/learning.py | modified build() | ~377 |
+| 09:52 | Edited src/backend/core/learning.py | 8→8 lines | ~82 |
+| 09:52 | Edited src/backend/core/learning.py | 3→3 lines | ~22 |
+| 09:52 | Edited src/backend/core/learning.py | inline fix | ~24 |
+| 09:52 | Edited src/backend/core/learning.py | inline fix | ~27 |
+| 09:52 | Edited src/backend/core/learning.py | 3→3 lines | ~42 |
+| 09:52 | Edited src/backend/core/learning.py | _level_one_work() → _facts_work() | ~208 |
+| 09:52 | Edited src/backend/core/learning.py | inline fix | ~27 |
+| 09:52 | Edited src/backend/core/learning.py | inline fix | ~5 |
+| 09:54 | Edited src/backend/ai/learning_control.py | 5→5 lines | ~57 |
+| 09:54 | Edited src/backend/ai/learning_control.py | 5→5 lines | ~134 |
+| 09:57 | Edited src/backend/core/learning.py | 2→6 lines | ~34 |
+| 10:00 | Created src/backend/migrations/063_learning_levels_renumbered.sql | — | ~696 |
+| 10:25 | Session end: 88 writes across 40 files (2026-12-08-nivelul-l5-visare-si-tribunal.md, common.py, prepare.py, dream.md, structure.md) | 38 reads | ~94079 tok |
+| 10:34 | Created src/scripts/knowledge_level_zero.py | — | ~1716 |
+| 10:38 | Created src/scripts/knowledge_level_one.py | — | ~1759 |
+| 10:39 | Created src/scripts/knowledge_safety_build.py | — | ~2289 |
+
+## Session: 2026-12-09 14:03
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:13 | Created aiplans/2026-12-09-validare-europe-pmc-produse-raport.md | — | ~4167 |
+| 14:42 | Session end: 1 writes across 1 files (2026-12-09-validare-europe-pmc-produse-raport.md) | 4 reads | ~4464 tok |
+
+## Session: 2026-12-09 15:02
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:07 | Created aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | — | ~6032 |
+
+## Session: 2026-12-09 15:12
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:13 | Created aiWork/bm25_review_probe.py | — | ~908 |
+
+## Session: 2026-12-09 15:14
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:18 | Created aiWork/bm25_review_probe2.py | — | ~806 |
+| 15:19 | Created aiplans/plan-review-search-paradedb.md | — | ~2751 |
+| 15:30 | Created aiPlans/plan-atentionari-din-sursa-migrare.md | — | ~10362 |
+| 15:33 | Edited aiPlans/plan-atentionari-din-sursa-migrare.md | 20→15 lines | ~224 |
+| 15:33 | Edited aiPlans/plan-atentionari-din-sursa-migrare.md | expanded (+13 lines) | ~263 |
+| 15:34 | Edited aiPlans/plan-atentionari-din-sursa-migrare.md | expanded (+39 lines) | ~914 |
+| 15:34 | Edited aiPlans/plan-atentionari-din-sursa-migrare.md | 2→2 lines | ~45 |
+| 15:34 | Edited aiPlans/plan-atentionari-din-sursa-migrare.md | 1→2 lines | ~28 |
+| 15:34 | Edited aiPlans/plan-atentionari-din-sursa-migrare.md | 2→3 lines | ~39 |
+| 15:34 | Edited aiPlans/plan-atentionari-din-sursa-migrare.md | 13→16 lines | ~307 |
+| 15:34 | Edited aiPlans/plan-atentionari-din-sursa-migrare.md | inline fix | ~22 |
+<!-- session:OTc0NzNkZDctNWFlMy00M2UzLTkwNTQtMzgzNTU4NDJjZmM4 -->
+| 2026-12-09T13:56:58.423Z | Compared ATENTIONARI source file with active RO herb_safety_messages; wrote approved plan for a separate herb_safety_source_messages table, catalog migration for 4 missing products, decisions D1-D7 confirmed | aiPlans/plan-atentionari-din-sursa-migrare.md | plan approved by user, no code or DB changes |
+| 16:18 | Session end: 9 writes across 1 files (plan-atentionari-din-sursa-migrare.md) | 3 reads | ~34002 tok |
+| 16:18 | Session end: 3 writes across 3 files (bm25_review_probe.py, bm25_review_probe2.py, plan-review-search-paradedb.md) | 2 reads | ~4889 tok |
+| 16:18 | Session end: 1 writes across 1 files (2026-12-09-traducere-corpus-ro-en-glosar-validare.md) | 0 reads | ~6463 tok |

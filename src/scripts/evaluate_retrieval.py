@@ -12,12 +12,12 @@ With SEARCH_SCORE_FORMULA at 4*P1+...+(K+1)/(K+V) it is 0 by construction; with 
 counting double (the default) a fragment without the condition can pass one with it
 when its lexical and semantic ranks are both near the top, so the count is a measured
 trade-off (181 over the 120 queries on 2026-11-24, against 0), not an invariant. --signals picks the signals the
-score is made of (A conditions, B lexical, C semantic, D questions, E level-5 questions; default ABCDE), to compare
+score is made of (A conditions, B lexical, C semantic, D questions, E level-7 questions; default ABCDE), to compare
 combinations; --formula scores with another SEARCH_SCORE_FORMULA without touching .env, e.g.
 the one with the questions signal, 4*P1+2*P2+((K+1)/(K+L))/2.0+(K+1)/(K+V)+(K+1)/(K+Q). The
 summary splits nDCG@10 by whether the query names a condition (the gate of the questions
 signal: +0.03 without a condition, no regression with one) and counts the queries the
-questions signal was used for (0 without a published L1 run or without Q in the formula).
+questions signal was used for (0 without a published L3 run or without Q in the formula).
 Read-only: never writes to the database. Run it before and after a scoring change and compare
 the summaries (--output saves the full JSON for diffing).
 """

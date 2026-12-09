@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-09T07:01:10.592Z
-> Files: 785 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-09T13:34:40.689Z
+> Files: 795 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -95,10 +95,12 @@
 - `2026-11-27-verificare-reocr-viziune-extract-pdf.md` — Plan: PaddleOCR pentru paginile scanate în `extract_pdf_markdown.py` (~3460 tok)
 - `2026-11-29-merging-qwen35-4b-romana.md` — Plan: un qwen3.5:4b mai bun în română prin model merging (cu Qwen3.5-4B-EU) (~4880 tok)
 - `2026-11-29-test-calitate-raport-ro-vs-en-qwen35-4b.md` — Test: calitatea raportului qwen3.5:4b (vLLM) pe fragmente RO vs EN (~3097 tok)
-- `2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md` — Plan: etapele din `build_hybrid_index.py` devin nivelurile de invatare L0-L2 (~6775 tok)
+- `2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md` — Plan: etapele din `build_hybrid_index.py` devin nivelurile de invatare L0-L2 (~8037 tok)
 - `2026-12-01-vllm-gemma4-e2b-inlocuieste-qwen25.md` — Plan: Gemma 4 E2B prin vLLM in locul lui Qwen2.5-7B (~3261 tok)
 - `2026-12-08-nivelul-l5-visare-si-tribunal.md` — Plan: nivelul L5 "Visare si tribunal" - ipoteze libere, verificate strict, in bucla (~8311 tok)
 - `2026-12-08-set-de-date-invatare-multinivel.md` — Plan: coloana "Set de date" in locul coloanei "Model" din "Invatare multinivel" (~3918 tok)
+- `2026-12-09-traducere-corpus-ro-en-glosar-validare.md` — Plan: retraducerea corpusului RO -> EN cu glosar din catalog si validare dupa traducere (~5655 tok)
+- `plan-atentionari-din-sursa-migrare.md` — Plan: atentionari si contraindicatii dintr-o sursa documentara, inserate printr-o migrare (~10369 tok)
 - `plan-effort-generare-raport.md` — Plan: selector de effort AI la generarea raportului (~3459 tok)
 - `plan-extindere-atentionari-contraindicatii-interactiuni.md` — Plan: refacerea atentionarilor, contraindicatiilor si interactiunilor per produs naturist (~7102 tok)
 - `plan-setari-lot-raport-ui.md` — Plan: setări tehnice ale raportului în UI (tokeni per lot, loturi paralele, tokeni de ieșire) (~3891 tok)
@@ -205,6 +207,8 @@
 - `apply_tail.py` — prepare, run_language, resumable_run (~951 tok)
 - `bench_gpu_slice.py` — Measure windows/s of the CUDA embedder for several _GPU_SLICE values (run with .venv-gpu). (~573 tok)
 - `bench_parallel_ollama.py` — Benchmark: sequential vs 2 parallel threads of association batches to Ollama qwen3.5:9b. (~2687 tok)
+- `bm25_review_probe.py` — Probe for the search.py ParadeDB review: timing of the lexical scan with and without the (~908 tok)
+- `bm25_review_probe2.py` — Second probe for the search.py review: typos with and without fuzzy, whether a resolved (~806 tok)
 - `check_chars_batches.py` (~310 tok)
 - `check_run_stage.py` — Throwaway: _run_stage with fakes -- local runs once, deepseek retries a transient failure. (~579 tok)
 - `check_write_retry.py` — Throwaway: ProductSafetyRepository.transaction retries a busy index lock on writes only. (~382 tok)
@@ -655,6 +659,8 @@
 - `2026-11-25-integrare-colibri-qwen38-flash-next.md` — Plan: Colibri cu Qwen3.8-Flash-Next UD-Q2_0 ca model de raport (~4643 tok)
 - `2026-11-25-performanta-colibri.md` — Analiza: viteza raportului cu Colibri (Qwen3.8-Flash-Next UD-Q2_0) (~3381 tok)
 - `2026-11-26-fereastra-modele-locale.md` — Plan: fereastra flotanta cu modelele AI locale incarcate (~1752 tok)
+- `2026-12-09-validare-europe-pmc-produse-raport.md` — Plan: validarea produselor din uz_intern / uz_extern cu studii din Europe PMC (~3906 tok)
+- `plan-review-search-paradedb.md` — Plan: external review of the lexical search in `search.py` (ParadeDB) (~2579 tok)
 
 ## architecture/
 
@@ -723,7 +729,7 @@
 - `knowledge_theme_patterns.py` — The patterns and gaps level 3 counts over its condition themes (plan 5.3), worded from templates. (~2086 tok)
 - `knowledge_themes.py` — Level 3 of the multilevel knowledge: the themes, groups of related level 2 dossiers (plan 5.3). (~3940 tok)
 - `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~7641 tok)
-- `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~2789 tok)
+- `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~2782 tok)
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2953 tok)
 - `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~10357 tok)
 - `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~10014 tok)
@@ -792,7 +798,7 @@
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
 - `herb_categories.py` — Catalog groups and ranking scopes, independent of taxonomy and matching names. (~992 tok)
 - `language.py` — Validated languages and isolated execution scopes; no process-wide mutable locale. (~380 tok)
-- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~12173 tok)
+- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~13263 tok)
 - `models.py` — Minimal medical context collected before report generation. (~6336 tok)
 - `operation_context.py` — Propagate a worker's deadline to synchronous I/O without changing public ports. (~2715 tok)
 - `report_batches.py` — Whole-fragment batches and lossless exact deduplication for one report worker. (~1591 tok)
@@ -853,6 +859,7 @@
 - `059_search_formula_runs.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~565 tok)
 - `060_drop_report_feedback.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~312 tok)
 - `061_knowledge_level_five.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~470 tok)
+- `063_learning_levels_renumbered.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~696 tok)
 
 ## src/backend/persistence/
 
@@ -975,8 +982,11 @@
 - `knowledge_l4_tuning.py` — The automatic adjustment of the level-4 prompt inside a level-4 run (plan 6.4, D17, stage E12b). (~4827 tok)
 - `knowledge_level_five.py` — Level 5 of the multilevel knowledge: the dream loop (plan (~8296 tok)
 - `knowledge_level_four.py` — Level 4 of the multilevel knowledge: hypotheses, connections, precautions, safety conflicts and (~17479 tok)
+- `knowledge_level_one.py` — Level 1 of the learning: the positive herb rankings and the condition scores (plan 2026-11-30). (~1759 tok)
 - `knowledge_level_three.py` — Level 3 of the multilevel knowledge: the themes of the published level 2 dossiers, with the (~9462 tok)
 - `knowledge_level_two.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~8524 tok)
+- `knowledge_level_zero.py` — Level 0 of the learning: the index itself (plan 2026-11-30, section 3). (~1716 tok)
+- `knowledge_safety_build.py` — Level 2 of the learning: the product safety lists and, on request, the warnings (plan 2026-11-30). (~2289 tok)
 - `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~705 tok)
 - `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~20143 tok)
 - `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4579 tok)

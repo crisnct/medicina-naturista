@@ -28,6 +28,7 @@ import type {
   SearchSignals,
   SendMessageResponse,
   SessionResponse,
+  LearningNotice,
   StartupStatus,
   ResourceDecision,
 } from "./types";
@@ -96,6 +97,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   changeLanguage: (language: Language) => request<{ language: Language }>("/api/language", { method: "POST", headers: { "X-App-Language": language } }),
   getStartup: () => request<StartupStatus>("/api/startup", { signal: AbortSignal.timeout(10000) }),
+  getLearningNotice: () => request<LearningNotice>("/api/learning-notice", { signal: AbortSignal.timeout(10000) }),
   getSession: async () => {
     while (!await claimTab(getTabId())) {
       tabId = crypto.randomUUID();
@@ -211,14 +213,17 @@ export const api = {
   getLearning: (signal?: AbortSignal) => request<LearningState>("/api/learning", {
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
   }),
-  // `sizes`: the dataset size chosen per level ({1: 2000}); a level without one runs on all its data.
+  // `sizes`: the dataset size chosen per level ({3: 2000}); a level without one runs on all its data.
+  // `caution`: level 2 builds the product warnings instead of its safety lists.
   startLearning: (
     level: number | null, includeLower = false, confirmRemoval = false, sizes: Record<number, number> = {},
+    caution = false,
   ) => request<LearningState>("/api/learning/start", {
     method: "POST",
     body: JSON.stringify({
       ...(level === null ? { all: true } : { level, include_lower: includeLower }),
       ...(confirmRemoval ? { confirm_removal: true } : {}),
+      ...(caution ? { caution: true } : {}),
       ...(Object.keys(sizes).length > 0 ? { sizes } : {}),
     }),
     // A start may first stop an idle vLLM report server to free the GPU.

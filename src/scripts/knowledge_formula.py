@@ -1,5 +1,5 @@
-"""Level 5 of the learning window: the search score formula's evaluation (plan 2026-11-27, 8.5 and
-8.6, stage E13), run by `scripts.build_knowledge --level 5` on the host.
+"""The learning window's job 9: the search score formula's evaluation (plan 2026-11-27, 8.5 and
+8.6, stage E13), run by `scripts.build_knowledge --level 9` on the host.
 
 Two steps, each shown in the window: (1) the signals of the 120 labelled queries of tests/eval are
 computed once, with a formula that names every signal (the ranks do not depend on the formula);
@@ -42,12 +42,13 @@ from backend.core.learning import FORMULA_LEVEL
 from scripts.build_knowledge import BuildStopped, StopSignal
 from scripts.evaluate_retrieval import CASES_PATH, load_cases, load_chunk_index, relevant_ids
 
-# Every signal the formula can weigh, the level-5 questions (E) too.
+# Every signal the formula can weigh, the level-7 questions (E) too.
 FORMULA_SIGNALS = replace(ALL_SIGNALS, l5_questions=True)
 
 logger = logging.getLogger("naturist.knowledge")
 
-# The formula's job number in the learning queue (core.learning.FORMULA_LEVEL; it was 5 until L5).
+# The formula's job number in the learning queue (core.learning.FORMULA_LEVEL; it was 5 until the
+# loop of free hypotheses took that number).
 LEVEL = FORMULA_LEVEL
 # The labelled queries are Romanian: the formula is one for every language, and the ranks do not
 # depend on the language of the report that cited a fragment.
@@ -85,7 +86,7 @@ class _Progress:
 
 # The signals of the labelled queries, searched with a formula that names every signal. The ranks
 # of L, V and Q and the conditions P1, P2 are the search's own, with the signals it would use for
-# that query (no P without a condition in the query, no Q without a published level 1).
+# that query (no P without a condition in the query, no Q without a published level 3).
 def collect_queries(
     settings: Settings,
     stop: StopSignal,
@@ -183,7 +184,7 @@ class Collection:
         self.l5_questions = bool(kept.get("l5_questions"))
         self.queries = []
         for item in kept.get("queries", []):
-            # A collection kept before the level-5 rank (H) has one column less: H infinite.
+            # A collection kept before the level-7 rank (H) has one column less: H infinite.
             rows = [
                 [math.inf if value is None else float(value) for value in row]
                 + [math.inf] * (len(TERMS) - len(row))

@@ -1,4 +1,4 @@
-"""Level 1 of the multilevel knowledge: prompt, output schema, windows, evidence, linking.
+"""Level 3 of the multilevel knowledge: prompt, output schema, windows, evidence, linking.
 
 Pure functions (the prompt file is the only thing read). Version 3: the model sees its window as
 numbered sentences ([S1], [S2], ...) and every claim and question must cite the sentences that
@@ -23,7 +23,7 @@ from typing import Any
 from backend.ai.herb_index_catalog import HERB_TOKENS, normalize_herb_name
 from backend.core.language import Language, read_prompt
 
-PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_l1_system.md"
+PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_facts_system.md"
 
 RELATIONS: tuple[str, ...] = (
     "helps",
@@ -68,7 +68,7 @@ WINDOW_CHARS = 4_000
 # A window whose answer is still truncated or not JSON is halved down to this size, then given up.
 MIN_WINDOW_CHARS = 1_000
 # A tolerant quote match needs this many letters and digits, so a short common word never matches
-# (level 2 locates its quotes so; level 1 cites numbered sentences instead).
+# (level 4 locates its quotes so; level 3 cites numbered sentences instead).
 MIN_QUOTE_KEY_CHARS = 8
 # A sentence longer than this (a list or a table without punctuation) is cut at a line break or a
 # space, so a cited sentence stays a precise piece of evidence.

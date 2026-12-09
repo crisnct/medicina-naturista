@@ -1,10 +1,10 @@
-"""Level 3 of the multilevel knowledge: the themes' names, summaries and bodies (plan 5.3).
+"""Level 5 of the multilevel knowledge: the themes' names, summaries and bodies (plan 5.3).
 
-Pure functions (the prompt file and the texts are the only things read). Level 3 groups only the
+Pure functions (the prompt file and the texts are the only things read). Level 5 groups only the
 condition dossiers (decided 2026-12-01: no product grouping passed the pilot's gates; the products
 show inside a condition theme). The model names a theme and writes its short summary from its
 keywords, its members closest to the centre and the representative fragments, with the request,
-schema and checks of level 2: a sentence must cite a member or a quote located in a fragment, and
+schema and checks of level 4: a sentence must cite a member or a quote located in a fragment, and
 may name only catalog entities its citations name. The grouping and pattern constants decide the
 run's themes and findings, so they are part of the level's hash.
 """
@@ -23,8 +23,7 @@ from backend.ai import knowledge_rules as rules
 from backend.ai import knowledge_theme_patterns as patterns
 from backend.ai import knowledge_themes as themes
 from backend.ai.knowledge_dossier_body import dossier_json, embedding_text, section, text_node
-from backend.ai.knowledge_l1 import CatalogLinker, model_text, strip_diacritics
-from backend.ai.knowledge_l2 import (
+from backend.ai.knowledge_dossiers import (
     DossierFact,
     DossierFragment,
     DossierRequest,
@@ -32,6 +31,7 @@ from backend.ai.knowledge_l2 import (
     parse_answer,
     response_schema,
 )
+from backend.ai.knowledge_facts import CatalogLinker, model_text, strip_diacritics
 from backend.ai.knowledge_themes import GroupingOptions, ThemeDossier
 from backend.core.language import Language, read_prompt
 from backend.core.texts import tr
@@ -64,7 +64,7 @@ KEYWORD_COUNT = 10
 TITLE_KEYWORDS = 3
 # The products recommended for most of a theme's conditions, listed in its body.
 LINKED_SHOWN = 10
-# As at level 2: at 2,048 the sample's answers with long quotes were cut (3 of 12, 2026-12-01).
+# As at level 4: at 2,048 the sample's answers with long quotes were cut (3 of 12, 2026-12-01).
 MAX_OUTPUT_TOKENS = 4_096
 _CATALOG_PREFIXES = ("condition:", "herb:")
 # The title at the start of an answer, as a JSON string.
@@ -97,7 +97,7 @@ def naming_sha256(language: Language) -> str:
 
 
 # Everything that changes the run's themes, their text, the findings or the rules: the run's prompt
-# hash, so a change makes the published level 3 outdated. The hidden-pairs evaluation only measures
+# hash, so a change makes the published level 5 outdated. The hidden-pairs evaluation only measures
 # the rules, so its constants are not part of it.
 def prompt_sha256(language: Language) -> str:
     return sha256_text(
@@ -154,7 +154,7 @@ def grouping_text(dossier: ThemeDossier) -> str:
     return dossier.title
 
 
-# A member as level 2's checks read a fact: its title and excerpt, and the catalog key it is about.
+# A member as level 4's checks read a fact: its title and excerpt, and the catalog key it is about.
 def member_fact(dossier: ThemeDossier) -> DossierFact:
     excerpt = " ".join(embedding_text(dossier.body, MEMBER_CHARS).split())[:MEMBER_CHARS]
     return DossierFact(

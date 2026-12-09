@@ -17,6 +17,7 @@ import numpy as np
 import psycopg
 from psycopg.types.json import Jsonb
 
+from backend.ai import index_constants
 from backend.ai.index_state import INDEX_LOCK, IndexUnavailable, read_metadata
 from backend.ai.knowledge_consolidation import (
     Claim,
@@ -25,10 +26,10 @@ from backend.ai.knowledge_consolidation import (
     Source,
     carried_attributes,
 )
-from backend.ai.knowledge_l1 import CatalogEntry
+from backend.ai.knowledge_facts import CatalogEntry
 from backend.ai.knowledge_l4_validation import Passage
 from backend.ai.knowledge_themes import LINKED, ThemeDossier, read_dossier
-from backend.core.learning import IndexChanges, KnowledgeRun, dataset_size
+from backend.core.learning import FACTS_LEVEL, IndexChanges, KnowledgeRun, dataset_size
 from backend.persistence.admin_notices import add_notice
 
 # Advisory lock of the knowledge builds; distinct from INDEX_LOCK and the migration lock.
@@ -40,7 +41,7 @@ RESUMABLE_STATUSES = ("running", "paused", "stopping", "failed")
 # The columns run_from_row reads, in its order.
 RUN_COLUMNS = (
     "run_id, language, level, model, prompt_sha256, status, is_active, units_total, units_done, "
-    "published_utc, counters"
+    "published_utc, counters, error"
 )
 
 # Built once from constants: no value ever enters the statement text.
@@ -49,7 +50,7 @@ _ACTIVE_RUN_SQL = (
     + RUN_COLUMNS
     + " FROM knowledge_runs WHERE language = %s AND level = %s AND is_active"
 )
-# The distinct fragments of a language in the index against those a level-1 run processed: new,
+# The distinct fragments of a language in the index against those a level-3 run processed: new,
 # removed and processed (plan 5.4c). A fragment moved by a reindex keeps its hash and counts in
 # neither; a changed one is one removed and one new.
 INDEX_CHANGES_SQL = """
@@ -76,6 +77,7 @@ def run_from_row(row: Sequence[Any]) -> KnowledgeRun:
         int(row[8]),
         row[9],
         dict(row[10]),
+        dict(row[11]) if len(row) > 11 and row[11] else None,
     )
 
 
@@ -152,7 +154,7 @@ class Run:
 
 @dataclass(frozen=True)
 class PromptVariant:
-    """A strategy section of the level-4 prompt (migration 058)."""
+    """A strategy section of the level-6 prompt (migration 058)."""
 
     variant_id: int
     strategy: str
@@ -275,6 +277,21 @@ class KnowledgeRepository:
             (language, level),
         ).fetchone()
         return (int(row[0] or 0), int(row[1] or 0)) if row else (0, 0)
+
+    # The generation the index is published at now, and whether a publication is unfinished (its
+    # marker exists: no reader trusts the index until a later level 0 run ends it).
+    def index_generation(self) -> str | None:
+        row = self._connection.execute(
+            "SELECT value FROM sync_metadata WHERE key = 'index_generation'"
+        ).fetchone()
+        return str(row[0]) if row else None
+
+    def index_publication_incomplete(self) -> bool:
+        row = self._connection.execute(
+            "SELECT EXISTS (SELECT 1 FROM sync_metadata WHERE key = %s)",
+            (index_constants.PUBLICATION_MARKER_KEY,),
+        ).fetchone()
+        return bool(row and row[0])
 
     # Session lock for the whole build; False when another build holds it.
     def try_lock(self) -> bool:
@@ -414,11 +431,41 @@ class KnowledgeRepository:
             """
             UPDATE knowledge_runs
             SET status = 'running', started_utc = COALESCE(started_utc, now()), finished_utc = NULL,
-                units_total = %s, units_done = %s
+                units_total = %s, units_done = %s, error = NULL
             WHERE run_id = %s
             """,
             (units_total, units_done, run_id),
         )
+
+    # The failure of the newest full run of a level (every language when `language` is None), for the
+    # admin's error window; only a run that is in status failed takes it.
+    def record_error(self, level: int, language: str | None, error: Mapping[str, Any]) -> int:
+        cursor = self._connection.execute(
+            """
+            UPDATE knowledge_runs SET error = %s::jsonb || jsonb_build_object(
+                'runId', run_id, 'language', language, 'unitsDone', units_done,
+                'unitsTotal', units_total, 'model', model, 'step', counters->>'phase')
+            WHERE status = 'failed' AND run_id IN (
+                SELECT DISTINCT ON (language) run_id FROM knowledge_runs
+                WHERE level = %s AND (%s::text IS NULL OR language = %s) AND NOT counters ? 'sample'
+                ORDER BY language, created_utc DESC, run_id DESC
+            )
+            """,
+            (Jsonb(dict(error)), level, language, language),
+        )
+        return cursor.rowcount
+
+    # The failure of the search formula's evaluation (its own table).
+    def record_formula_error(self, error: Mapping[str, Any]) -> int:
+        cursor = self._connection.execute(
+            """
+            UPDATE search_formula_runs SET error = %s::jsonb || jsonb_build_object(
+                'runId', run_id, 'unitsDone', units_done, 'unitsTotal', units_total, 'step', phase)
+            WHERE status = 'failed' AND run_id = (SELECT max(run_id) FROM search_formula_runs)
+            """,
+            (Jsonb(dict(error)),),
+        )
+        return cursor.rowcount
 
     def set_status(self, run_id: int, status: str, counters: dict[str, Any]) -> None:
         self._connection.execute(
@@ -485,7 +532,7 @@ class KnowledgeRepository:
             (key, prompt_sha, model, Jsonb(output)),
         )
 
-    # The items of one L1 fragment (maybe none) with their sources (every occurrence of the text)
+    # The items of one L3 fragment (maybe none) with their sources (every occurrence of the text)
     # and their L0 parent, the fragment recorded as processed and the run's progress, in one
     # transaction: a crash never leaves half a fragment.
     def write_fragment(
@@ -862,7 +909,7 @@ class KnowledgeRepository:
                 """
             )
 
-    # The normal facts of a level-1 run for the dossiers: id, text, subject key, attributes (without
+    # The normal facts of a level-3 run for the dossiers: id, text, subject key, attributes (without
     # the quotes) and the fragments of their sources.
     def dossier_facts(
         self, run_id: int
@@ -896,7 +943,7 @@ class KnowledgeRepository:
         ).fetchall()
         return {int(item_id): np.asarray(vector, dtype=np.float32) for item_id, vector in rows}
 
-    # The units (subjects) a level-2 run already wrote a dossier for.
+    # The units (subjects) a level-4 run already wrote a dossier for.
     def dossier_units(self, run_id: int) -> set[str]:
         rows = self._connection.execute(
             """
@@ -909,7 +956,7 @@ class KnowledgeRepository:
 
     # One dossier in one transaction (a crash never leaves half of one): the item; its sources, the
     # union of its facts' sources and of the fragments it used directly (every occurrence); its
-    # parents, each fact and each fragment; its ancestors, the facts (level 1, whose own ancestors
+    # parents, each fact and each fragment; its ancestors, the facts (level 3, whose own ancestors
     # are none); the counts; and the run's progress.
     def write_dossier(
         self,
@@ -921,9 +968,11 @@ class KnowledgeRepository:
         units_done: int,
         counters: dict[str, Any],
     ) -> int:
-        return self.write_item(run_id, language, item, fact_ids, 1, fragments, units_done, counters)
+        return self.write_item(
+            run_id, language, item, fact_ids, FACTS_LEVEL, fragments, units_done, counters
+        )
 
-    # One item of level 2 or above in one transaction, with the run's progress.
+    # One item of level 4 or above in one transaction, with the run's progress.
     def write_item(
         self,
         run_id: int,
@@ -946,7 +995,7 @@ class KnowledgeRepository:
     # The item; its sources, the union of its parents' sources and of the fragments it used
     # directly (every occurrence); its parents, each item and each fragment; its ancestors, the
     # parents (at `parent_level`) and their own ancestors; the counts. `context` holds more parents
-    # by level whose own sources are not copied (level 4: the dossiers, themes and rules it read,
+    # by level whose own sources are not copied (level 6: the dossiers, themes and rules it read,
     # which name hundreds of fragments the item does not rest on); they and their ancestors are
     # its ancestors too.
     def _insert_item(
@@ -1061,7 +1110,7 @@ class KnowledgeRepository:
         )
         return item_id
 
-    # The published condition and product dossiers of a level 2 run, as the themes read them: the
+    # The published condition and product dossiers of a level 4 run, as the themes read them: the
     # links their body lists (a condition's products, a product's conditions), their conflicts and
     # terms, the distinct documents of their sources and whether one of their fragments is a
     # chapter dedicated to a condition (R1).
@@ -1104,7 +1153,7 @@ class KnowledgeRepository:
             )
         return found
 
-    # The themes of a level 3 run: grouping, theme id, name and member keys.
+    # The themes of a level 5 run: grouping, theme id, name and member keys.
     def run_themes(self, run_id: int) -> list[tuple[str, str, str, frozenset[str]]]:
         rows = self._connection.execute(
             """
@@ -1152,7 +1201,7 @@ class KnowledgeRepository:
         ).fetchall()
         return [(str(sha), str(path)) for sha, path in rows]
 
-    # The patterns and gaps of a level 3 run, replacing any written before, in one transaction.
+    # The patterns and gaps of a level 5 run, replacing any written before, in one transaction.
     def write_findings(
         self,
         run_id: int,
@@ -1166,18 +1215,18 @@ class KnowledgeRepository:
                 "DELETE FROM knowledge_items WHERE run_id = %s AND kind IN ('pattern', 'gap')",
                 (run_id,),
             )
-            # A finding counts level-2 dossiers or, for the rules of a theme, level-3 rules.
+            # A finding counts level-4 dossiers or, for the rules of a theme, level-5 rules.
             for item, parents, parent_level in findings:
                 self._insert_item(cursor, run_id, language, item, parents, parent_level, ())
             self.progress(run_id, units_done, counters)
 
-    # The edges of a level-1 graph that leave a product, each with the distinct documents of its
+    # The edges of a level-3 graph that leave a product, each with the distinct documents of its
     # fact's sources, as the rules read them (knowledge_rules.rule_edges).
     def product_edges(self, run_id: int) -> list[tuple[Any, ...]]:
         return self.graph_edges(run_id, "herb:%")
 
-    # Every edge of a level-1 graph (or those whose source matches `source`), conflicts included,
-    # as (src, relation, dst, documents, fact id, support, against): the discovery of level 4
+    # Every edge of a level-3 graph (or those whose source matches `source`), conflicts included,
+    # as (src, relation, dst, documents, fact id, support, against): the discovery of level 6
     # (knowledge_lbd) reads the whole graph.
     def graph_edges(self, run_id: int, source: str = "%") -> list[tuple[Any, ...]]:
         return [
@@ -1196,8 +1245,8 @@ class KnowledgeRepository:
             ).fetchall()
         ]
 
-    # The facts of a level-1 run naming a condition, edge or not (a fact outside its relation's
-    # signature has none), with their relation, keys and documents: what level 4's novelty filter
+    # The facts of a level-3 run naming a condition, edge or not (a fact outside its relation's
+    # signature has none), with their relation, keys and documents: what level 6's novelty filter
     # reads besides the edges.
     def condition_facts(self, run_id: int) -> list[tuple[str, tuple[str | None, ...], list[str]]]:
         rows = self._connection.execute(
@@ -1221,7 +1270,7 @@ class KnowledgeRepository:
             for relation, keys, documents in rows
         ]
 
-    # The vectors of a level-2 run's condition and product dossiers, by subject key.
+    # The vectors of a level-4 run's condition and product dossiers, by subject key.
     def dossier_vectors(self, run_id: int) -> dict[str, np.ndarray]:
         rows = self._connection.execute(
             """
@@ -1234,7 +1283,7 @@ class KnowledgeRepository:
         return {str(key): np.asarray(vector, dtype=np.float32) for key, vector in rows}
 
     # The passages the given facts cite, in citation order, each with the section path of its
-    # fragment (empty once the fragment left the index): what level 4's validation reads (plan 6.5).
+    # fragment (empty once the fragment left the index): what level 6's validation reads (plan 6.5).
     def fact_passages(self, item_ids: Sequence[int], language: str) -> dict[int, list[Passage]]:
         rows = self._connection.execute(
             """
@@ -1266,8 +1315,8 @@ class KnowledgeRepository:
         ).fetchall()
         return {int(item_id): str(body) for item_id, body in rows}
 
-    # The rules of a level 3 run, replacing any written before, in one transaction; each rule's
-    # parents are the level-1 facts of its instances. Returns the item id of every rule by its key.
+    # The rules of a level 5 run, replacing any written before, in one transaction; each rule's
+    # parents are the level-3 facts of its instances. Returns the item id of every rule by its key.
     def write_rules(
         self,
         run_id: int,
@@ -1282,11 +1331,13 @@ class KnowledgeRepository:
                 "DELETE FROM knowledge_items WHERE run_id = %s AND kind = 'rule'", (run_id,)
             )
             for key, item, facts in rules:
-                written[key] = self._insert_item(cursor, run_id, language, item, facts, 1, ())
+                written[key] = self._insert_item(
+                    cursor, run_id, language, item, facts, FACTS_LEVEL, ()
+                )
             self.progress(run_id, units_done, counters)
         return written
 
-    # One level-4 item in one transaction: its sources are those of the level-1 facts it rests on
+    # One level-6 item in one transaction: its sources are those of the level-3 facts it rests on
     # and the fragments that confirmed it; the dossiers, themes and rules it read are ancestors
     # (`context`, by level), not sources.
     def write_derived(
@@ -1309,7 +1360,7 @@ class KnowledgeRepository:
                 language,
                 item,
                 fact_ids,
-                1,
+                FACTS_LEVEL,
                 fragments,
                 context=context,
                 origin=origin,
@@ -1318,7 +1369,7 @@ class KnowledgeRepository:
             self.progress(run_id, units_done, counters)
         return item_id
 
-    # Closes an open-ended run (level 5's epoch): its unit total becomes what it wrote, then ready.
+    # Closes an open-ended run (level 7's epoch): its unit total becomes what it wrote, then ready.
     def finish_open_run(self, run_id: int, units_done: int, counters: dict[str, Any]) -> None:
         with self._connection.transaction():
             self._connection.execute(
@@ -1327,7 +1378,7 @@ class KnowledgeRepository:
             )
             self.set_status(run_id, "ready", counters)
 
-    # Merges the given keys into the attributes of each item, in one transaction: level 5 keeps its
+    # Merges the given keys into the attributes of each item, in one transaction: level 7 keeps its
     # population's Elo and `seen` there (plan 2026-12-08, 9.1).
     def update_item_attributes(self, updates: Mapping[int, Mapping[str, Any]]) -> None:
         if not updates:
@@ -1339,14 +1390,14 @@ class KnowledgeRepository:
                     (Jsonb(dict(patch)), item_id),
                 )
 
-    # The units a level-4 run wrote (a resumed run skips them).
+    # The units a level-6 run wrote (a resumed run skips them).
     def run_units(self, run_id: int) -> set[str]:
         rows = self._connection.execute(
             "SELECT attributes->>'unit' FROM knowledge_items WHERE run_id = %s", (run_id,)
         ).fetchall()
         return {str(unit) for (unit,) in rows if unit}
 
-    # The items of the given kinds of a run, as a new level-4 run carries them: id, kind, text,
+    # The items of the given kinds of a run, as a new level-6 run carries them: id, kind, text,
     # attributes and verification status.
     def run_items(
         self, run_id: int, kinds: Sequence[str]
@@ -1363,7 +1414,7 @@ class KnowledgeRepository:
             for item_id, kind, body, attributes, status in rows
         ]
 
-    # The rules of a level-3 run by their key (knowledge_rules.Rule.key).
+    # The rules of a level-5 run by their key (knowledge_rules.Rule.key).
     def rule_items(self, run_id: int) -> dict[str, int]:
         rows = self._connection.execute(
             """
@@ -1378,7 +1429,7 @@ class KnowledgeRepository:
             for item_id, conclusion, relation, body, target in rows
         }
 
-    # The themes of a level-3 run: item id, name and member keys.
+    # The themes of a level-5 run: item id, name and member keys.
     def theme_items(self, run_id: int) -> list[tuple[int, str, frozenset[str]]]:
         rows = self._connection.execute(
             """
@@ -1392,7 +1443,7 @@ class KnowledgeRepository:
             for item_id, title, keys in rows
         ]
 
-    # The condition and product dossiers of a level-2 run by subject key: item id and body.
+    # The condition and product dossiers of a level-4 run by subject key: item id and body.
     def dossier_items(self, run_id: int, keys: Sequence[str]) -> dict[str, tuple[int, str]]:
         rows = self._connection.execute(
             """
@@ -1469,7 +1520,7 @@ class KnowledgeRepository:
     # Only the active run of a language and level is read; the inactive runs it superseded (ready,
     # or paused or failed and older than it) only take space. Their items, sources, links and graph
     # edges go with them (ON DELETE CASCADE). A run whose items a run of another level still builds
-    # on stays, so a published level 2 keeps its level-1 sources; the higher levels go first, so a
+    # on stays, so a published level 4 keeps its level-3 sources; the higher levels go first, so a
     # lower run held only by them goes in the same pass. A level without an active run is left alone.
     def _delete_superseded(self, language: str) -> None:
         levels = self._connection.execute(

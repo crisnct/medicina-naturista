@@ -9,6 +9,7 @@ import { useLearning, useRetryLearning, useStartLearning, useStopLearning } from
 import { useLocalModels } from "../hooks/useLocalModels";
 import { locale, tr } from "../lib/texts";
 import { GpuTemperature } from "./GpuTemperature";
+import { type ErrorView, LearningErrorDialog } from "./LearningErrorDialog";
 
 const STATUS_LABELS = {
   not_implemented: "interface.learning_status_not_implemented",
@@ -29,12 +30,35 @@ const OUTDATED_LABELS = {
   consolidation: "interface.learning_outdated_consolidation",
   lower_level: "interface.learning_outdated_lower_level",
 } as const;
+// What the error window shows for a level's failed run, for the formula's, and for a process that
+// failed before it had a run (its exit and its log).
+function levelErrorView(level: LearningLevelState): ErrorView {
+  return {
+    title: tr("interface.learning_error_title", { level: level.level }), error: level.error ?? null,
+    code: level.error?.code ?? null, exitCode: null, finishedUtc: null, log: null,
+  };
+}
+function formulaErrorView(formula: LearningFormulaState): ErrorView {
+  return {
+    title: tr("interface.learning_error_title_formula"), error: formula.error ?? null,
+    code: formula.error?.code ?? null, exitCode: null, finishedUtc: null, log: null,
+  };
+}
+function processErrorView(exit: NonNullable<LearningState["lastExit"]>): ErrorView {
+  return {
+    title: tr("interface.learning_error_title_process"), error: null, code: exit.error ?? null,
+    exitCode: exit.exitCode ?? null, finishedUtc: exit.finishedUtc ?? null, log: exit.log ?? null,
+  };
+}
 const LEVEL_NAMES = {
+  0: "interface.learning_level_0",
   1: "interface.learning_level_1",
   2: "interface.learning_level_2",
   3: "interface.learning_level_3",
   4: "interface.learning_level_4",
   5: "interface.learning_level_5",
+  6: "interface.learning_level_6",
+  7: "interface.learning_level_7",
 } as const;
 const PHASE_LABELS = {
   extracting: "interface.learning_phase_extracting",
@@ -53,6 +77,10 @@ const PHASE_LABELS = {
   tuning: "interface.learning_phase_tuning",
   collecting: "interface.learning_phase_collecting",
   evaluating: "interface.learning_phase_evaluating",
+  indexing: "interface.learning_phase_indexing",
+  classifying: "interface.learning_phase_classifying",
+  scores: "interface.learning_phase_scores",
+  safety: "interface.learning_phase_safety",
 } as const;
 // The search formula's steps count their own units (queries, evaluation steps).
 const PHASE_UNITS = {
@@ -61,12 +89,16 @@ const PHASE_UNITS = {
 } as const;
 // The unit a level counts, when it is not fragments.
 const LEVEL_UNITS: Partial<Record<number,
-  "interface.learning_units_dossiers" | "interface.learning_units_themes" | "interface.learning_units_candidates">> = {
-  2: "interface.learning_units_dossiers",
-  3: "interface.learning_units_themes",
-  4: "interface.learning_units_candidates",
+  "interface.learning_units_dossiers" | "interface.learning_units_themes" | "interface.learning_units_candidates"
+  | "interface.learning_units_files" | "interface.learning_units_requests">> = {
+  0: "interface.learning_units_files",
+  1: "interface.learning_units_requests",
+  2: "interface.learning_units_requests",
+  4: "interface.learning_units_dossiers",
+  5: "interface.learning_units_themes",
+  6: "interface.learning_units_candidates",
 };
-// The steps a level prepares before it counts a unit (level 2: its dossiers' inputs; level 3: the
+// The steps a level prepares before it counts a unit (level 4: its dossiers' inputs; level 5: the
 // grouping into themes), in order, and the unit of the steps that count what they do.
 type StepKey =
   | "interface.learning_preparing_facts" | "interface.learning_preparing_conditions"
@@ -81,19 +113,19 @@ type UnitKey =
   | "interface.learning_units_groupings" | "interface.learning_units_themes"
   | "interface.learning_units_epochs";
 const PREPARATION_STEPS: Record<number, Record<string, StepKey>> = {
-  2: {
+  4: {
     facts: "interface.learning_preparing_facts",
     conditions: "interface.learning_preparing_conditions",
     products: "interface.learning_preparing_products",
     grouping: "interface.learning_preparing_grouping",
   },
-  3: {
+  5: {
     dossiers: "interface.learning_preparing_dossiers",
     names: "interface.learning_preparing_names",
     themes: "interface.learning_preparing_themes",
     fragments: "interface.learning_preparing_fragments",
   },
-  4: {
+  6: {
     graph: "interface.learning_preparing_graph",
     validation: "interface.learning_preparing_validation",
     evaluation: "interface.learning_preparing_evaluation",
@@ -102,32 +134,38 @@ const PREPARATION_STEPS: Record<number, Record<string, StepKey>> = {
   },
 };
 const PREPARATION_UNITS: Record<number, Record<string, UnitKey>> = {
-  2: { conditions: "interface.learning_units_conditions", products: "interface.learning_units_products" },
-  3: {
+  4: { conditions: "interface.learning_units_conditions", products: "interface.learning_units_products" },
+  5: {
     names: "interface.learning_units_conditions",
     themes: "interface.learning_units_groupings",
     fragments: "interface.learning_units_themes",
   },
   // The KGE training counts its epochs over every seed.
-  4: { kge: "interface.learning_units_epochs" },
+  6: { kge: "interface.learning_units_epochs" },
 };
 // A level whose build process exists: it can be stopped, not started.
 const WORKING = new Set(["running", "stopping", "paused_for_report"]);
 // The search formula's evaluation runs as an internal job number (core.learning.FORMULA_LEVEL),
-// higher than every level so it stays last in the queue; level 5 is now L5 knowledge.
+// higher than every level so it stays last in the queue.
 const FORMULA_LEVEL = 9;
+// The level that reads the index fragments and extracts the facts (core.learning.FACTS_LEVEL).
+const FACTS_LEVEL = 3;
 // The unit of each level's dataset sizes; the formula job (9) counts labelled queries.
 const DATASET_UNITS = {
+  0: "interface.learning_dataset_units_0",
   1: "interface.learning_dataset_units_1",
   2: "interface.learning_dataset_units_2",
   3: "interface.learning_dataset_units_3",
   4: "interface.learning_dataset_units_4",
   5: "interface.learning_dataset_units_5",
+  6: "interface.learning_dataset_units_6",
+  7: "interface.learning_dataset_units_7",
   9: "interface.learning_dataset_units_formula",
 } as const;
-// The dataset size the admin chose per level (plan 2026-12-08), kept in this browser: {"1": 2000}.
+// The dataset size the admin chose per level (plan 2026-12-08), kept in this browser: {"3": 2000}.
 // A level without one runs on all its data.
-const DATASET_KEY = "learning.dataset";
+// v2: the choices saved under the numbers before the renumbering of the levels (plan 2026-11-30) no longer apply.
+const DATASET_KEY = "learning.dataset.v2";
 type DatasetChoices = Record<number, number>;
 // Unfinished runs of a language, whose saved progress the next start continues.
 const UNFINISHED_RUNS = new Set(["queued", "running", "paused", "stopping", "failed"]);
@@ -176,7 +214,7 @@ function summary(state: LearningState | undefined, failed: boolean): string | nu
     const level = working.level;
     if (working.status === "stopping") return tr("interface.learning_summary_stopping", { level });
     if (working.status === "paused_for_report") return tr("interface.learning_summary_paused", { level });
-    // The loop of level 5 has no time left to estimate.
+    // The loop of level 7 has no time left to estimate.
     if (working.loop) return tr("interface.learning_summary_loop", { level });
     return working.etaSeconds === null
       ? tr("interface.learning_summary_estimating", { level })
@@ -204,7 +242,7 @@ function readDatasetChoices(): DatasetChoices {
     const raw: unknown = JSON.parse(localStorage.getItem(DATASET_KEY) ?? "{}");
     if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return {};
     return Object.fromEntries(Object.entries(raw)
-      .filter(([level, size]) => /^([1-5]|9)$/.test(level) && Number.isInteger(size) && size > 0)
+      .filter(([level, size]) => /^([3-7]|9)$/.test(level) && Number.isInteger(size) && size > 0)
       .map(([level, size]) => [Number(level), size as number]));
   } catch {
     return {};
@@ -348,11 +386,14 @@ function LanguageLine({ item, level }: { item: LearningLanguageState; level: num
 
 // The phases a level goes through after its preparation steps, in the order its build runs them.
 const LATER_PHASES: Record<number, string[]> = {
-  1: ["extracting", "embedding", "consolidating"],
-  2: ["writing", "embedding"],
-  3: ["naming", "rules", "patterns", "embedding"],
-  4: ["generating", "deriving", "embedding", "tuning"],
-  5: ["collecting", "evaluating"],
+  0: ["indexing"],
+  1: ["classifying", "scores"],
+  2: ["safety"],
+  3: ["extracting", "embedding", "consolidating"],
+  4: ["writing", "embedding"],
+  5: ["naming", "rules", "patterns", "embedding"],
+  6: ["generating", "deriving", "embedding", "tuning"],
+  7: ["collecting", "evaluating"],
 };
 // The phases in which a level reads its inputs step by step (the steps are reported separately).
 const PREPARING = new Set(["preparing", "grouping", "discovering"]);
@@ -370,7 +411,7 @@ function currentTask(level: LearningLevelState): string | null {
     const first = Object.keys(PREPARATION_STEPS[level.level] ?? {})[0];
     return first ? `step:${first}` : null;
   }
-  return level.phase ?? (level.level === 1 ? "extracting" : null);
+  return level.phase ?? (level.level === FACTS_LEVEL ? "extracting" : null);
 }
 
 const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase(locale()) + text.slice(1);
@@ -451,7 +492,7 @@ function LevelProgress({ level }: { level: LearningLevelState }) {
   );
 }
 
-function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop }: {
+function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop, onWarnings, onShowError }: {
   level: LearningLevelState;
   state: LearningState;
   busy: boolean;
@@ -459,6 +500,8 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop }: {
   onChoose: (level: number, size: number | null) => void;
   onStart: (level: number) => void;
   onStop: (level: number) => void;
+  onWarnings: () => void;
+  onShowError: (view: ErrorView) => void;
 }) {
   const working = WORKING.has(level.status);
   const canCommand = state.agentAvailable && !busy;
@@ -509,6 +552,10 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop }: {
         {level.outdated.length > 0 && level.status === "published" && (
           <span className="learning-outdated">{outdatedText(level.outdated)}</span>
         )}
+        {level.status === "failed" && level.error && (
+          <button type="button" className="learning-error-button"
+            onClick={() => onShowError(levelErrorView(level))}>{tr("interface.learning_error_details")}</button>
+        )}
         {level.implemented && (
           <ul className="learning-languages">
             {level.languages.map((item) => <LanguageLine key={item.language} item={item} level={level.level} />)}
@@ -522,6 +569,21 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop }: {
         {working ? (
           <>
             <LevelProgress level={level} />
+            {level.details && (
+              <ul className="learning-details">
+                {level.details.ambiguous !== undefined && (
+                  <li>{tr("interface.learning_detail_ambiguous", { count: number(level.details.ambiguous) })}</li>
+                )}
+              </ul>
+            )}
+            {level.embedRequests && (
+              <span className="learning-phase learning-generation">
+                {tr("interface.learning_embed_requests", {
+                  running: number(level.embedRequests.running),
+                  waiting: number(level.embedRequests.waiting),
+                })}
+              </span>
+            )}
             {level.generation && (
               <>
                 <span className="learning-phase learning-generation">
@@ -539,12 +601,20 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop }: {
         {level.loop && <LoopFigures loop={level.loop} />}
       </td>
       {dataset ? <DatasetCell {...dataset} /> : <td className="learning-dataset">—</td>}
-      <CommandCell dataset={dataset}>{command}</CommandCell>
+      <CommandCell dataset={dataset}>
+        {command}
+        {level.level === 2 && !working && level.status !== "queued" && (
+          <button type="button" className="learning-command" title={tr("interface.learning_warnings_tooltip")}
+            disabled={!canCommand || state.indexMaintenance || state.externalBuild} onClick={onWarnings}>
+            {tr("interface.learning_warnings")}
+          </button>
+        )}
+      </CommandCell>
     </tr>
   );
 }
 
-// The loop of level 5 has no time left: its newest run's figures instead (plan 2026-12-08, 6).
+// The loop of level 7 has no time left: its newest run's figures instead (plan 2026-12-08, 6).
 function LoopFigures({ loop }: { loop: LearningLoopState }) {
   return (
     <>
@@ -581,6 +651,7 @@ const FORMULA_STATUS: Record<LearningFormulaState["status"], LearningLevelStatus
   paused_for_report: "paused_for_report",
   queued: "queued",
   stopped: "stopped",
+  failed: "failed",
   evaluated: "published",
   not_evaluated: "not_built",
 };
@@ -602,7 +673,7 @@ function formulaAsLevel(formula: LearningFormulaState): LearningLevelState {
 
 // The search formula's evaluation (plan 8.5): not a level of knowledge, so it has its own row with
 // the last evaluation and its result.
-function FormulaRow({ formula, state, busy, choice, onChoose, onStart, onStop }: {
+function FormulaRow({ formula, state, busy, choice, onChoose, onStart, onStop, onShowError }: {
   formula: LearningFormulaState;
   state: LearningState;
   busy: boolean;
@@ -610,6 +681,7 @@ function FormulaRow({ formula, state, busy, choice, onChoose, onStart, onStop }:
   onChoose: (level: number, size: number | null) => void;
   onStart: (level: number) => void;
   onStop: (level: number) => void;
+  onShowError: (view: ErrorView) => void;
 }) {
   const working = WORKING.has(formula.status);
   const canCommand = state.agentAvailable && !busy;
@@ -655,7 +727,7 @@ function FormulaRow({ formula, state, busy, choice, onChoose, onStart, onStop }:
     level: FORMULA_LEVEL, label: "f(x)", dataset: formula.dataset, choice,
     locked: working || formula.status === "queued", showPublished: false, onChoose,
   };
-  const label = working || formula.status === "queued" || formula.status === "stopped"
+  const label = working || formula.status === "queued" || formula.status === "stopped" || formula.status === "failed"
     ? tr(STATUS_LABELS[FORMULA_STATUS[formula.status]])
     : tr(evaluated ? "interface.learning_formula_evaluated" : "interface.learning_formula_not_evaluated");
   return (
@@ -669,6 +741,10 @@ function FormulaRow({ formula, state, busy, choice, onChoose, onStart, onStop }:
           evaluated && !working && formula.status !== "stopped" ? " learning-status-published" : ""}`}>
           {label}
         </span>
+        {formula.status === "failed" && formula.error && (
+          <button type="button" className="learning-error-button"
+            onClick={() => onShowError(formulaErrorView(formula))}>{tr("interface.learning_error_details")}</button>
+        )}
         <ul className="learning-languages">
           <li>
             {tr("interface.learning_formula_note")}
@@ -687,7 +763,7 @@ function FormulaRow({ formula, state, busy, choice, onChoose, onStart, onStop }:
             ) : null}
           </li>
         </ul>
-        {formula.status === "stopped" && <ResumeNote level={5} dataset={formula.dataset} choice={choice} />}
+        {formula.status === "stopped" && <ResumeNote level={FORMULA_LEVEL} dataset={formula.dataset} choice={choice} />}
       </td>
       <td>{working ? <LevelProgress level={formulaAsLevel(formula)} /> : "—"}</td>
       <DatasetCell {...dataset} />
@@ -708,8 +784,12 @@ function LearningDialog({ state, error, onClose }: {
   // The same query the window of local models polls, so it costs no extra request.
   const hostState = useLocalModels();
   const [stopRequested, setStopRequested] = useState(false);
+  // The error window of a failed run (plan 2026-11-30, 5.2): it opens by itself once, when a level
+  // goes to "failed" while the learning window is open, and again from the row's "Error details".
+  const [errorView, setErrorView] = useState<ErrorView | null>(null);
+  const seenStatuses = useRef<Map<string, string> | null>(null);
   // A start whose lower level is unpublished, or that would withdraw the sources of over a fifth of
-  // L1's fragments, asks first; the server's message holds the question, and the answer is sent
+  // L3's fragments, asks first; the server's message holds the question, and the answer is sent
   // with the consents already given.
   const [confirm, setConfirm] = useState<{
     level: number | null; message: string; kind: "lower" | "removal"; includeLower: boolean; confirmRemoval: boolean;
@@ -728,10 +808,10 @@ function LearningDialog({ state, error, onClose }: {
 
   const [choices, choose] = useDatasetChoices();
   const busy = start.isPending || stop.isPending || retry.isPending;
-  const startLevel = (level: number | null, includeLower = false, confirmRemoval = false) => {
+  const startLevel = (level: number | null, includeLower = false, confirmRemoval = false, caution = false) => {
     setConfirm(null);
     stop.reset();
-    start.mutate({ level, includeLower, confirmRemoval, sizes: startSizes(state, choices) }, {
+    start.mutate({ level, includeLower, confirmRemoval, sizes: startSizes(state, choices), caution }, {
       onSuccess: () => setStopRequested(false),
       onError: (failure) => {
         if (!(failure instanceof ApiError)) return;
@@ -749,6 +829,20 @@ function LearningDialog({ state, error, onClose }: {
     start.reset();
     stop.mutate(level, { onSuccess: () => setStopRequested(true) });
   };
+
+  useEffect(() => {
+    if (!state) return;
+    const current = new Map<string, string>(state.levels.map((item) => [`L${item.level}`, item.status]));
+    if (state.formula) current.set("f", state.formula.status);
+    const previous = seenStatuses.current;
+    seenStatuses.current = current;
+    if (previous === null) return;
+    const failed = state.levels.find((item) => item.status === "failed" && previous.get(`L${item.level}`) !== "failed" && item.error);
+    if (failed) setErrorView(levelErrorView(failed));
+    else if (state.formula?.status === "failed" && previous.get("f") !== "failed" && state.formula.error) {
+      setErrorView(formulaErrorView(state.formula));
+    }
+  }, [state]);
 
   const levels = state?.levels ?? [];
   const formulaStatus = state?.formula?.status;
@@ -782,6 +876,8 @@ function LearningDialog({ state, error, onClose }: {
   const activeLevel = levels.find((level) => WORKING.has(level.status));
   const headerTone = activeLevel !== undefined ? `l${activeLevel.level}`
     : formulaStatus !== undefined && WORKING.has(formulaStatus) ? "formula" : null;
+  // The title names the level learning now: "Învățare multinivel - L2".
+  const workingName = activeLevel !== undefined ? `L${activeLevel.level}` : headerTone === "formula" ? "f(x)" : null;
   const failedExit = state?.lastExit?.outcome === "failed" ? state.lastExit : null;
   const commandFailure = start.error ?? stop.error ?? retry.error;
   // A level-4 run waiting for GPU memory before its KGE training (Ollama already stopped): the admin
@@ -795,7 +891,7 @@ function LearningDialog({ state, error, onClose }: {
     <dialog ref={dialogRef} className="learning-dialog" aria-labelledby="learning-dialog-title"
       onCancel={(event) => { event.preventDefault(); onClose(); }}>
       <header className={`learning-dialog-header${headerTone ? ` learning-header-active learning-header-${headerTone}` : ""}`}>
-        <h2 id="learning-dialog-title">{tr("interface.learning_title")}</h2>
+        <h2 id="learning-dialog-title">{tr("interface.learning_title")}{workingName ? ` - ${workingName}` : ""}</h2>
         <div className="learning-dialog-header-end">
           <GpuTemperature celsius={hostState.data?.gpuTemperatureC} />
           <button type="button" className="learning-dialog-close" aria-label={tr("interface.learning_close")}
@@ -808,13 +904,14 @@ function LearningDialog({ state, error, onClose }: {
           : <span className="loader" aria-hidden="true" />
       ) : (
         <>
+          <div className="learning-scroll">
           {!state.agentAvailable && <p className="learning-alert" role="status">{tr("interface.learning_agent_unavailable")}</p>}
           {state.indexMaintenance && <p className="learning-alert" role="status">{tr("interface.learning_index_maintenance")}</p>}
           {state.externalBuild && <p className="learning-alert" role="status">{tr("interface.learning_external_build")}</p>}
           {state.pausedForReport && <p className="learning-info" role="status">{tr("interface.learning_paused_for_report")}</p>}
           {failedExit && !working && (
             <p className="learning-alert" role="status">
-              {failedExit.level === 5
+              {failedExit.level === FORMULA_LEVEL
                 ? tr("interface.learning_last_failed_formula", {
                   error: failedExit.error ?? tr("interface.learning_last_failed_unknown"),
                 })
@@ -828,6 +925,10 @@ function LearningDialog({ state, error, onClose }: {
                   level: failedExit.level ?? "?",
                   error: failedExit.error ?? tr("interface.learning_last_failed_unknown"),
                 })}
+              {failedExit.log && (
+                <button type="button" className="learning-error-button"
+                  onClick={() => setErrorView(processErrorView(failedExit))}>{tr("interface.learning_error_details")}</button>
+              )}
             </p>
           )}
           {changed && (
@@ -860,15 +961,17 @@ function LearningDialog({ state, error, onClose }: {
                 {levels.map((level) => (
                   <LevelRow key={level.level} level={level} state={state} busy={busy}
                     choice={choices[level.level]} onChoose={choose}
-                    onStart={(value) => startLevel(value)} onStop={stopLevel} />
+                    onStart={(value) => startLevel(value)} onStop={stopLevel}
+                    onWarnings={() => startLevel(2, false, false, true)} onShowError={setErrorView} />
                 ))}
                 {state.formula && (
                   <FormulaRow formula={state.formula} state={state} busy={busy}
                     choice={choices[FORMULA_LEVEL]} onChoose={choose}
-                    onStart={(value) => startLevel(value)} onStop={stopLevel} />
+                    onStart={(value) => startLevel(value)} onStop={stopLevel} onShowError={setErrorView} />
                 )}
               </tbody>
             </table>
+          </div>
           </div>
           <div className="learning-dialog-footer">
           {(stopRequested || levels.some((level) => level.status === "stopping")) && (
@@ -926,6 +1029,7 @@ function LearningDialog({ state, error, onClose }: {
           </div>
         </>
       )}
+      {errorView && <LearningErrorDialog view={errorView} onClose={() => setErrorView(null)} />}
     </dialog>,
     document.body,
   );
@@ -1010,6 +1114,8 @@ export function LearningControl() {
   const tone = learning ? `l${learning.level}`
     : formulaStatus !== undefined && LEARNING.has(formulaStatus) ? "formula" : null;
   useFinishedChime(query.data);
+  // Like the window's title: the level learning now, "Învățare multinivel - L2".
+  const learningName = learning ? `L${learning.level}` : tone === "formula" ? "f(x)" : null;
   return (
     <>
       <button type="button" className={`learning-button${tone ? ` learning-button-active learning-button-${tone}` : ""}`}
@@ -1017,7 +1123,7 @@ export function LearningControl() {
         title={tr("interface.learning_open")} onClick={() => setOpen(true)}>
         <span aria-hidden="true">🎓</span>
         <span className="learning-button-text">
-          <span className="learning-button-title">{tr("interface.learning_title")}</span>
+          <span className="learning-button-title">{tr("interface.learning_title")}{learningName ? ` - ${learningName}` : ""}</span>
           {text && <span className="learning-button-state">{text}</span>}
         </span>
       </button>

@@ -857,7 +857,7 @@ class ResponsesClient:
     ) -> str:
         if current_language() == "en":
             synthesis = (
-                "\nDerived synthesis of the local library (level L2 dossier). It is NOT a source: "
+                "\nDerived synthesis of the local library (level L4 dossier). It is NOT a source: "
                 "it has no evidence IDs, never cite it and never recommend anything only because "
                 "it says so; use it only for orientation:\n" + knowledge + "\n"
                 if knowledge
@@ -882,7 +882,7 @@ class ResponsesClient:
         head, separator, tail = message.partition("\n\n")
         return (
             f"{head}{separator}"
-            "Sinteză derivată din biblioteca locală (dosarul nivelului L2). NU este sursă: nu are "
+            "Sinteză derivată din biblioteca locală (dosarul nivelului L4). NU este sursă: nu are "
             "ID-uri, nu o cita și nu recomanda nimic doar pentru că apare în ea; folosește-o doar "
             f"ca orientare:\n{knowledge}\n\n{tail}"
         )

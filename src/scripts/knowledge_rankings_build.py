@@ -1,0 +1,174 @@
+"""Level 1 of the learning: the positive herb rankings and the condition scores (plan 2026-11-30).
+
+Started by scripts.build_knowledge --level 1, for both index languages. It is the part of the index
+build that came after the index itself: for each language the AI classification of the
+herb-condition pairs (cached, so a rerun on an unchanged index takes seconds and a first run hours),
+its publication together with the warnings projection and, without a model, the scores N1, N2 and N3
+of every product and condition that the tops of the chat sort by. The data stays in the herb tables;
+a run here is the control row of the learning window: status, requests done of those to send, time.
+"""
+
+from __future__ import annotations
+
+import logging
+import time
+from collections.abc import Mapping
+from dataclasses import replace
+from typing import Any
+from urllib.parse import urlsplit
+
+from backend.ai.knowledge_index_levels import positive_prompt_sha256
+from backend.ai.knowledge_repository import KnowledgeRepository
+from backend.config import Settings
+from backend.core.errors import OperationCancelled
+from backend.core.language import Language
+from backend.core.learning import POSITIVE_LEVEL, dataset_counters
+from scripts.build_knowledge import BuildStopped, StopSignal
+
+logger = logging.getLogger("naturist.knowledge")
+
+LEVEL = POSITIVE_LEVEL
+# Seconds between two writes of the progress counters.
+PROGRESS_SECONDS = 5.0
+
+
+# The same Ollama through its address on the host: Compose reaches it by the name the containers
+# use, a process on the Windows host through the loopback (as the index build always did).
+def host_settings(settings: Settings) -> Settings:
+    import sys
+
+    base = urlsplit(settings.herb_association_ai_base)
+    if sys.platform == "win32" and base.hostname == "host.docker.internal":
+        authority = "127.0.0.1" + (f":{base.port}" if base.port is not None else "")
+        return replace(settings, herb_association_ai_base=base._replace(netloc=authority).geturl())
+    return settings
+
+
+# The figures of the analysis the popup shows under the progress of level 1.
+DETAIL_COUNTERS = ("pairs", "ambiguous", "cache_hits", "batches", "herbs_pending")
+
+
+def build_rankings(
+    repository: KnowledgeRepository,
+    settings: Settings,
+    language: Language,
+    stop: StopSignal | None = None,
+    size: int | None = None,
+) -> dict[str, Any]:
+    from backend.ai.herb_condition_scores import rebuild_condition_scores
+    from scripts.herb_index_requests import release_index_model
+    from scripts.positive_herb_ranking import refresh_positive_ranking
+
+    settings = host_settings(settings)
+    model = settings.herb_association_ai_model
+    prompt_sha = positive_prompt_sha256(settings)
+    run = repository.resumable_run(language, LEVEL, model, prompt_sha)
+    if run is None:
+        counters: dict[str, Any] = {}
+        speed = repository.previous_speed(LEVEL, model)
+        if speed is not None:
+            counters["seconds_per_unit"] = speed
+        run_id = repository.create_run(language, LEVEL, model, prompt_sha, counters)
+    else:
+        run_id, counters = run.run_id, run.counters
+        counters["resumed"] = int(counters.get("resumed", 0)) + 1
+        logger.info("knowledge_resume language=%s level=%s run=%s", language, LEVEL, run_id)
+    counters.update(index_generation=repository.index_generation(), phase="classifying")
+    counters.pop("dataset_size", None)
+    counters.update(dataset_counters(size))
+    repository.start_run(run_id, 0, 0)
+    repository.progress(run_id, 0, counters)
+    began = time.monotonic()
+    last_progress = 0.0
+    totals = [0, 0]
+
+    # Between two requests of the model, never inside one: the answers already given are cached.
+    def cancel() -> None:
+        if stop is not None and stop.requested():
+            raise OperationCancelled()
+
+    def progress(figures: Mapping[str, Any]) -> None:
+        nonlocal last_progress
+        totals[0], totals[1] = int(figures.get("completed", 0)), int(figures.get("batches", 0))
+        # What the analysis found, for the popup's details (see learning_details()).
+        for name in DETAIL_COUNTERS:
+            if isinstance(figures.get(name), int):
+                counters[name] = figures[name]
+        # The plants the model still has to read are the popup's "all" total.
+        if figures.get("herbs_pending"):
+            counters["dataset_total"] = int(figures["herbs_pending"])
+        now = time.monotonic()
+        if now - last_progress < PROGRESS_SECONDS and totals[0] < totals[1]:
+            return
+        last_progress = now
+        if totals[0]:
+            counters["seconds_per_unit"] = round((now - began) / totals[0], 3)
+        repository.start_run(run_id, totals[1], totals[0])
+        repository.progress(run_id, totals[0], counters)
+
+    try:
+        summary = refresh_positive_ranking(
+            settings, cancel=cancel, on_progress=progress, herb_limit=size
+        )
+        if summary.get("status") == "warmed":
+            # A run on part of the plants only fills the cache: nothing to rank or publish, the
+            # published ranking stays as it is.
+            counters.update(
+                phase="warmed",
+                seconds=round(time.monotonic() - began, 1),
+                requests=int(summary.get("requests", 0)),
+            )
+            repository.start_run(run_id, totals[1], totals[1])
+            repository.progress(run_id, totals[1], counters)
+            repository.set_status(run_id, "ready", counters)
+            return {
+                "language": language,
+                "level": LEVEL,
+                "run_id": run_id,
+                "published": False,
+                "items": {"requests": int(summary.get("requests", 0))},
+            }
+        # A run that went on as one on all the plants is not "on N plants".
+        counters.pop("dataset_size", None)
+        counters["phase"] = "scores"
+        repository.progress(run_id, totals[0], counters)
+        scores = rebuild_condition_scores()
+    except OperationCancelled:
+        _finish(repository, run_id, totals, counters, "paused")
+        raise BuildStopped() from None
+    except BaseException:
+        _finish(repository, run_id, totals, counters, "failed")
+        raise
+    finally:
+        # The model is the host Ollama's: free its memory, as the index build always did.
+        release_index_model(settings)
+    counters.update(
+        phase="done",
+        seconds=round(time.monotonic() - began, 1),
+        requests=int(summary.get("requests", 0)),
+        cache_hits=int(summary.get("cache_hits", 0)),
+        score_rows=int(scores.get("row_count", 0)) if isinstance(scores, Mapping) else 0,
+    )
+    repository.start_run(run_id, totals[1], totals[1])
+    repository.progress(run_id, totals[1], counters)
+    repository.set_status(run_id, "ready", counters)
+    repository.publish(run_id, language, LEVEL)
+    return {
+        "language": language,
+        "level": LEVEL,
+        "run_id": run_id,
+        "published": True,
+        "items": {"requests": int(summary.get("requests", 0))},
+    }
+
+
+# A stopped or failed run keeps its progress; the next start continues it from the cache.
+def _finish(
+    repository: KnowledgeRepository,
+    run_id: int,
+    totals: list[int],
+    counters: dict[str, Any],
+    status: str,
+) -> None:
+    repository.progress(run_id, totals[0], counters)
+    repository.set_status(run_id, status, counters)

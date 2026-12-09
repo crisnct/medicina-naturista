@@ -1,4 +1,4 @@
-"""The rules of level 3, mined from the level-1 graph (plan 5.2, D16): `helps(X, C) <= property(X, B)`.
+"""The rules of level 5, mined from the level-3 graph (plan 5.2, D16): `helps(X, C) <= property(X, B)`.
 
 Pure functions; no model and no database. A rule says that the products with a property or a
 constituent B are, far more often than the products in general, said to help with a condition C
@@ -36,7 +36,7 @@ TARGET_KINDS: Mapping[str, frozenset[str]] = {
 MIN_PRODUCTS = 5
 MIN_DOCUMENTS = 5
 MIN_LIFT = 3.0
-# Bumped when the meaning of a rule changes, so the published level 3 shows as outdated.
+# Bumped when the meaning of a rule changes, so the published level 5 shows as outdated.
 RULES_VERSION = 1
 # The hidden-pairs evaluation: the top of the ranked predictions, the books left out (each alone
 # supports at least this many uses), the share of the uses with several books hidden at random.
@@ -48,7 +48,7 @@ HOLDOUT_SEED = 20261201
 
 @dataclass(frozen=True)
 class RuleEdge:
-    """An edge of the level-1 graph as the rules read it: from a product, without conflict."""
+    """An edge of the level-3 graph as the rules read it: from a product, without conflict."""
 
     product: str
     relation: str
@@ -74,7 +74,7 @@ class Rule:
     pca_confidence: float
     # The products with the body and without the conclusion: what the rule predicts.
     predicted: tuple[str, ...]
-    # The level-1 facts of the instances (their body and conclusion edges).
+    # The level-3 facts of the instances (their body and conclusion edges).
     facts: tuple[int, ...] = field(default=(), compare=False)
 
     @property

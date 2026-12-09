@@ -1,4 +1,4 @@
-"""Level 3 of the multilevel knowledge: the themes, groups of related level 2 dossiers (plan 5.3).
+"""Level 5 of the multilevel knowledge: the themes, groups of related level 4 dossiers (plan 5.3).
 
 Pure functions. The condition dossiers of a language are grouped by the vectors of their names
 with the HDBSCAN code of the free dossiers (knowledge_dossier_free.group_facts); the products the
@@ -48,7 +48,7 @@ _WORD = re.compile(r"[^\W\d_]{3,}", re.UNICODE)
 
 @dataclass(frozen=True)
 class ThemeDossier:
-    """A published level 2 dossier, as the themes use it."""
+    """A published level 4 dossier, as the themes use it."""
 
     item_id: int
     key: str

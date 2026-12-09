@@ -1,4 +1,4 @@
-"""The patterns and gaps level 3 counts over its condition themes (plan 5.3) and the text of its
+"""The patterns and gaps level 5 counts over its condition themes (plan 5.3) and the text of its
 rules (plan 5.2), worded from templates.
 
 Pure functions; no model. An overlap is two themes whose conditions share many recommended
@@ -16,10 +16,11 @@ from dataclasses import dataclass, field
 from itertools import combinations
 from typing import Any
 
-from backend.ai.knowledge_l1 import strip_diacritics
+from backend.ai.knowledge_facts import strip_diacritics
 from backend.ai.knowledge_rules import Rule
 from backend.ai.knowledge_themes import ThemeDossier, jaccard
 from backend.core.language import Language
+from backend.core.learning import DOSSIERS_LEVEL, THEMES_LEVEL
 from backend.core.texts import tr
 
 # An overlap: themes whose products share at least this Jaccard and this many products.
@@ -33,7 +34,7 @@ CONTRADICTION_FACTOR = 2.0
 GAP_MIN_MEMBERS = 3
 # The rules of a theme: one body's `helps` rules conclude at least this many of its conditions.
 RULE_THEME_MIN_CONDITIONS = 3
-# Bumped when the wording of the findings or of the rules changes, so the published level 3 shows
+# Bumped when the wording of the findings or of the rules changes, so the published level 5 shows
 # as outdated. 2: every name listed, never cut after ten (2026-12-01). 3: the rules (E10b).
 FINDINGS_VERSION = 3
 
@@ -55,11 +56,11 @@ class Finding:
     theme_ids: tuple[str, ...]
     # The catalog keys the finding is about (the chat filters by them).
     keys: tuple[str, ...]
-    # The dossiers it counts (item ids of level 2).
+    # The dossiers it counts (item ids of level 4).
     parents: tuple[int, ...]
     numbers: Mapping[str, Any] = field(default_factory=dict)
-    # The level of the parents: 2 for dossiers, 3 for the rules of a theme.
-    parent_level: int = 2
+    # The level of the parents: the dossiers, or the rules of a theme (level 7 items).
+    parent_level: int = DOSSIERS_LEVEL
 
 
 def _text(language: Language, key: str, **params: Any) -> str:
@@ -258,7 +259,7 @@ def theme_rules(
                         "rules": len(chosen),
                         "max_lift": chosen[0].lift,
                     },
-                    3,
+                    THEMES_LEVEL,
                 )
             )
     return found

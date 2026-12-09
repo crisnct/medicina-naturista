@@ -126,7 +126,7 @@ class KnowledgeRequest:
 
 
 # The whole message must be the request, so a health message mentioning a vertebra ("durere la
-# nivelul L4") or a number never becomes one; a bare "L1" needs the word for knowledge or level.
+# nivelul L6") or a number never becomes one; a bare "L3" needs the word for knowledge or level.
 _KNOWLEDGE_PATTERNS = (
     re.compile(
         r"(?:(?:te|va) rog )?"
@@ -134,20 +134,20 @@ _KNOWLEDGE_PATTERNS = (
         r"|doresc|vreau sa vad) )?"
         r"(?:(?:toate )?(?P<knowledge>cunostintele|cunostinte)"
         r"(?: (?:de pe|de la|din|pe|la|de))? )?"
-        r"(?:(?P<word>nivelul|nivelului|nivel|level) l?(?P<level>[0-5])|l(?P<short>[0-5]))"
+        r"(?:(?P<word>nivelul|nivelului|nivel|level) l?(?P<level>[0-7])|l(?P<short>[0-7]))"
         r"(?: (?:despre|pentru|legate de|privind|cu privire la) (?P<subject>.+))?"
     ),
     re.compile(
         r"(?:please )?"
         r"(?:(?:show me|give me|show|list|display|i want|i d like) )?"
         r"(?:(?:all )?(?:the )?(?P<knowledge>knowledge)(?: (?:on|from|at|of|in))?(?: the)? )?"
-        r"(?:(?P<word>level) l?(?P<level>[0-5])|l(?P<short>[0-5]))(?: knowledge)?"
+        r"(?:(?P<word>level) l?(?P<level>[0-7])|l(?P<short>[0-7]))(?: knowledge)?"
         r"(?: (?:about|on|for|regarding|related to) (?P<subject>.+))?"
     ),
 )
 
 
-# "Da-mi cunostintele de pe nivelul L1 despre gastrita" or "knowledge level 2": the level 0-4 and
+# "Da-mi cunostintele de pe nivelul L3 despre gastrita" or "knowledge level 4": the level 0-7 and
 # the optional subject, read locally in either language, without the model.
 def explicit_knowledge_request(message: str) -> KnowledgeRequest | None:
     normalized = _normalize(message)

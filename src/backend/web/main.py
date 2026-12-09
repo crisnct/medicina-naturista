@@ -47,7 +47,12 @@ from backend.ai.knowledge_view import (
     knowledge_page,
     knowledge_sources,
 )
-from backend.ai.learning_control import GenerationMeter, LearningControl, knowledge_models
+from backend.ai.learning_control import (
+    EmbedMeter,
+    GenerationMeter,
+    LearningControl,
+    knowledge_models,
+)
 from backend.ai.local_models import LocalModels
 from backend.ai.message_classification import MessageClassifier
 from backend.ai.model_runtime import VllmRuntime
@@ -132,6 +137,15 @@ CSRF_COOKIE = "naturist_owner_csrf"
 OWNER_COOKIE_MAX_AGE = 31536000
 
 
+# Where the app reads the embedding server's metrics: the compose service when the app runs in the
+# compose network (the report server is addressed by its service name there), else the host port.
+def _embed_base(cfg: Settings) -> str:
+    host = urlparse(cfg.vllm_api_base).hostname
+    if host in (None, "localhost", "127.0.0.1"):
+        return f"http://127.0.0.1:{cfg.vllm_embed_port}"
+    return "http://vllm-embed:8000"
+
+
 def owner_only_message() -> str:
     return tr("common.owner_only_generation")
 
@@ -176,7 +190,7 @@ class SignalsPayload(BaseModel):
     lexical: bool = True
     semantic: bool = True
     questions: bool = True
-    # E, the level-5 questions (plan 2026-12-08, 8): on by default since 2026-12-09.
+    # E, the level-7 questions (plan 2026-12-08, 8): on by default since 2026-12-09.
     l5Questions: bool = True
 
     @model_validator(mode="after")
@@ -211,19 +225,23 @@ class LocalModelUnloadRequest(BaseModel):
     id: str = Field(pattern=r"^[\w.:/-]{1,200}$")
 
 
-# The admin's start or stop of the multilevel learning: one level, or all of them; 5 is the search
+# The admin's start or stop of the multilevel learning: one level, or all of them; 9 is the search
 # formula's evaluation. A start of a level whose lower level is unpublished needs include_lower (the
-# admin agreed to build that one first); a start of level 1 that withdraws the sources of over a
+# admin agreed to build that one first); a start of level 3 that withdraws the sources of over a
 # fifth of its fragments needs confirm_removal. `sizes` holds the dataset size the admin chose for
-# some levels ({"1": 2000}); a level without one runs on all its data.
-# The levels 1-5 and the formula's job 9 (core.learning.FORMULA_LEVEL); the learning control refuses
+# some levels ({"3": 2000}); a level without one runs on all its data.
+# The levels 0-7 and the formula's job 9 (core.learning.FORMULA_LEVEL); the learning control refuses
 # a number in between as not implemented.
 class LearningStartRequest(BaseModel):
-    level: int | None = Field(default=None, strict=True, ge=1, le=9)
+    level: int | None = Field(default=None, strict=True, ge=0, le=9)
     all: bool = Field(default=False, strict=True)
     include_lower: bool = Field(default=False, strict=True)
     confirm_removal: bool = Field(default=False, strict=True)
-    sizes: dict[Literal["1", "2", "3", "4", "5", "9"], StrictInt] = Field(default_factory=dict)
+    # Level 2's warnings (the "Warnings" command) instead of its safety lists.
+    caution: bool = Field(default=False, strict=True)
+    sizes: dict[Literal["0", "1", "2", "3", "4", "5", "6", "7", "9"], StrictInt] = Field(
+        default_factory=dict
+    )
 
     @field_validator("sizes")
     @classmethod
@@ -236,11 +254,13 @@ class LearningStartRequest(BaseModel):
     def one_target(self) -> LearningStartRequest:
         if (self.level is None) == (not self.all):
             raise ValueError("Give either level or all")
+        if self.caution and self.level != 2:
+            raise ValueError("The warnings belong to level 2")
         return self
 
 
 class LearningStopRequest(BaseModel):
-    level: int | None = Field(default=None, strict=True, ge=1, le=9)
+    level: int | None = Field(default=None, strict=True, ge=0, le=9)
     all: bool = Field(default=False, strict=True)
 
     @model_validator(mode="after")
@@ -494,6 +514,26 @@ def startup_status(request: Request):
                 status["message"] = tr(key)
                 break
     return status
+
+
+# The chat is closed while the learning runs (plan 2026-11-30, 5.1): the models and the GPU are the
+# learning's, and during level 0 the index is locked. The administrator's own routes stay open.
+def _require_chat_open(request: Request) -> None:
+    learning = _deps(request).learning
+    if learning is not None and learning.notice()["inProgress"]:
+        raise ApplicationError(
+            "LEARNING_IN_PROGRESS",
+            tr("errors.learning_in_progress", name=tr("interface.hero_doctor_name")),
+            503,
+            retry_after=30,
+        )
+
+
+# What every visitor reads on its own timer: whether the chat is closed, and for how long.
+@router.get("/api/learning-notice")
+def get_learning_notice(request: Request):
+    learning = _deps(request).learning
+    return learning.notice() if learning is not None else {"inProgress": False, "etaSeconds": None}
 
 
 def _require_initialized(request: Request) -> None:
@@ -789,6 +829,7 @@ def _conversation(
 
 @router.post("/api/messages")
 def post_message(payload: MessageRequest, request: Request):
+    _require_chat_open(request)
     return _conversation(_deps(request)).message(
         _consented(request),
         payload.message,
@@ -802,6 +843,7 @@ def post_message(payload: MessageRequest, request: Request):
 # the model, the release is asked here, so the classification's keep-alive does not hold it.
 @router.post("/api/condition")
 def post_condition(request: Request):
+    _require_chat_open(request)
     with classifier_model.request_scope(ask_before_load=False) as scope:
         result = _conversation(_deps(request)).condition(_consented(request), _revision(request))
     if not scope.used:
@@ -815,6 +857,7 @@ def post_condition(request: Request):
 # message's last call: here, when no condition identification follows.
 @router.post("/api/classify")
 def post_classify(request: Request):
+    _require_chat_open(request)
     revision = _revision(request)
     if revision is None:
         raise ApplicationError("REVISION_REQUIRED", tr("errors.message_revision_required"), 422)
@@ -980,7 +1023,7 @@ def get_knowledge_ancestors(
     request: Request,
     item_id: int = Path(ge=1, le=9223372036854775807),
     language: Literal["ro", "en"] = Query(),
-    level: int | None = Query(default=None, ge=1, le=4),
+    level: int | None = Query(default=None, ge=3, le=6),
     offset: int = Query(default=0, ge=0, le=2147483647),
 ):
     with _knowledge_request(request, language):
@@ -990,7 +1033,7 @@ def get_knowledge_ancestors(
 @router.get("/api/knowledge/{level}")
 def get_knowledge_level(
     request: Request,
-    level: int = Path(ge=0, le=5),
+    level: int = Path(ge=0, le=7),
     language: Literal["ro", "en"] = Query(),
     version: str = Query(pattern=r"^[A-Za-z0-9_.:-]{1,128}$"),
     offset: int = Query(default=0, ge=0, le=2147483647),
@@ -1025,6 +1068,7 @@ def post_learning_start(payload: LearningStartRequest, request: Request):
         payload.include_lower,
         payload.confirm_removal,
         {int(level): size for level, size in payload.sizes.items()},
+        payload.caution,
     )
 
 
@@ -1033,7 +1077,7 @@ def post_learning_stop(payload: LearningStopRequest, request: Request):
     return _learning(request).stop(payload.level)
 
 
-# The admin's "retry" in the window's question about the GPU memory of level 4's KGE training.
+# The admin's "retry" in the window's question about the GPU memory of level 6's KGE training.
 @router.post("/api/learning/retry")
 def post_learning_retry(request: Request):
     return _learning(request).retry()
@@ -1073,6 +1117,7 @@ def post_admin_notice_read(request: Request, notice_id: int = Path(ge=1, le=9223
 
 @router.post("/api/search")
 def post_search(request: Request):
+    _require_chat_open(request)
     deps = _deps(request)
     session = _consented(request)
     if isinstance(deps.retriever, Retriever):
@@ -1388,6 +1433,7 @@ def report_batches_estimate(
     response_model=GenerateResponse,
 )
 def generate(search_id: str, request: Request, payload: GenerateRequest | None = None):
+    _require_chat_open(request)
     deps = _deps(request)
     session = _consented(request)
     options = payload or GenerateRequest()
@@ -1750,6 +1796,7 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
                         PostgresLearningSnapshot(get_pool, knowledge_models(cfg)),
                         model_runtime,
                         GenerationMeter(cfg.vllm_api_base),
+                        EmbedMeter(_embed_base(cfg)),
                     ),
                 )
                 application.state.dependencies = runtime

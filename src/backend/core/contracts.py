@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from backend.ai.conditions import ResolvedQuery
     from backend.ai.message_classification import MessageClassification
     from backend.ai.report_validation import ValidatedReport
-    from backend.core.learning import LearningState
+    from backend.core.learning import LearningNotice, LearningState
     from backend.core.models import SessionSnapshot
     from backend.core.report_metrics import (
         ReportBatchUsage,
@@ -63,7 +63,7 @@ class EvidenceItem(TypedDict):
     lexical_percent: NotRequired[float | None]
     semantic_rank: NotRequired[int | None]
     semantic_similarity: NotRequired[float | None]
-    # Q: the rank of the closest L1 question of the fragment and its cosine; None without one.
+    # Q: the rank of the closest L3 question of the fragment and its cosine; None without one.
     question_rank: NotRequired[int | None]
     question_similarity: NotRequired[float | None]
     condition_in_title: NotRequired[bool | None]
@@ -196,9 +196,12 @@ class ControlLearning(Protocol):
         include_lower: bool,
         confirm_removal: bool = False,
         sizes: Mapping[int, int] | None = None,
+        caution: bool = False,
     ) -> LearningState: ...
     def stop(self, level: int | None) -> LearningState: ...
     def retry(self) -> LearningState: ...
+    # The part of the state every visitor may see: the chat is closed while the learning runs.
+    def notice(self) -> LearningNotice: ...
 
 
 KnowledgeKind = Literal[
@@ -215,14 +218,14 @@ KnowledgeKind = Literal[
     "research_gap",
     "safety_conflict",
     "precaution",
-    # Level 5's own kinds (migration 061); its hypotheses and research gaps share L4's kinds.
+    # Level 7's own kinds (migration 061); its hypotheses and research gaps share L6's kinds.
     "combination",
     "transfer",
     "population",
     "safety_concern",
 ]
 KnowledgeRelevance = Literal["normal", "low"]
-# What a level-2 dossier is about: a condition, a product (herb) or a free group of facts.
+# What a level-4 dossier is about: a condition, a product (herb) or a free group of facts.
 KnowledgeDossierType = Literal["condition", "herb", "free"]
 
 
@@ -244,17 +247,17 @@ class KnowledgeDossierTypeCount(TypedDict):
     count: int
 
 
-# One published knowledge level as the chat shows it. `version` is the active run (L1-L5) or the
+# One published knowledge level as the chat shows it. `version` is the active run (L3-L7) or the
 # index generation (L0) the pages are read from; a newer publication makes the pages stale.
 class KnowledgeOverview(TypedDict):
-    status: Literal["ready", "not_built", "language_disabled"]
+    status: Literal["ready", "not_built", "language_disabled", "not_listed"]
     level: int
     version: NotRequired[str]
     itemsCount: NotRequired[int]
     publishedUtc: NotRequired[str | None]
     model: NotRequired[str]
     kinds: NotRequired[list[KnowledgeKindCount]]
-    # The dossiers per type (level 2); empty on the levels without dossiers.
+    # The dossiers per type (level 4); empty on the levels without dossiers.
     dossierTypes: NotRequired[list[KnowledgeDossierTypeCount]]
     subject: NotRequired[KnowledgeSubject | None]
     query: NotRequired[str | None]
@@ -309,12 +312,12 @@ class EmailProtocol(Protocol):
 
 HerbSafetyKind = Literal["warning", "contraindication", "interaction"]
 # A report's warning added by the application: a product's published safety message, a fact of
-# level 1 on which the sources disagree ("conflict", plan 8.1) or a level-4 precaution or safety
+# level 3 on which the sources disagree ("conflict", plan 8.1) or a level-6 precaution or safety
 # conflict deduced from the corpus ("precaution", plan 6.3, D18), labelled as not a source.
 ReportSafetyKind = Literal["warning", "contraindication", "interaction", "conflict", "precaution"]
 
 
-# One catalog product's (or condition's) safety messages and level 1 conflicts, read once per
+# One catalog product's (or condition's) safety messages and level 3 conflicts, read once per
 # report so that the chat text and the PDF show the same snapshot.
 @dataclass(frozen=True)
 class ReportHerbSafety:
@@ -327,9 +330,9 @@ RenderPDF = Callable[
     [ProfilePayload, "ValidatedReport", Evidence, float, tuple[ReportHerbSafety, ...]], bytes
 ]
 LoadReportHerbSafety = Callable[[list[str]], tuple[ReportHerbSafety, ...]]
-# The text of the level 2 dossiers of a report's conditions, for its prompt (plan 8.1); "" if none.
+# The text of the level 4 dossiers of a report's conditions, for its prompt (plan 8.1); "" if none.
 LoadReportKnowledge = Callable[[ProfilePayload], str]
-# The level 1 conflicts of a report's products (its labels) and conditions (its profile).
+# The level 3 conflicts of a report's products (its labels) and conditions (its profile).
 LoadReportConflicts = Callable[[list[str], ProfilePayload], tuple[ReportHerbSafety, ...]]
 ClassifyMessage = Callable[[str, dict[str, object]], "MessageClassification"]
 RecordReportMetrics = Callable[["ReportMetrics"], int]
@@ -481,7 +484,7 @@ class RankedHerb(TypedDict):
     latin: str
     ro_regional: list[str]
     ranking: int
-    # Only per-condition tops: L1 and L2 for the requested condition.
+    # Only per-condition tops: N1 and N2 for the requested condition.
     title_fragments: NotRequired[int]
     text_fragments: NotRequired[int]
 

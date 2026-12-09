@@ -1,4 +1,4 @@
-"""Operator-supplied arithmetic over named variables (L1/L2/L3 for the product tops, P1/P2/L/V/Q/H/K
+"""Operator-supplied arithmetic over named variables (N1/N2/N3 for the product tops, P1/P2/L/V/Q/H/K
 for the fragment score); parsed from a whitelist, never `eval`-ed."""
 
 from __future__ import annotations
@@ -11,13 +11,15 @@ from functools import lru_cache
 from itertools import product
 from typing import Any
 
-DEFAULT_FORMULA = "2*L1+L2+100*L3"
+DEFAULT_FORMULA = "2*N1+N2+100*N3"
 # L, V, Q and H are ranks (reciprocal rank fusion, see ai/search.py); K is SEARCH_RRF_K. The default
 # has no Q: the questions signal enters the score once SEARCH_SCORE_FORMULA names it, e.g.
 # 4*P1+2*P2+((K+1)/(K+L))/2.0+(K+1)/(K+V)+(K+1)/(K+Q) (61 nodes; the division is always real).
 DEFAULT_SEARCH_FORMULA = "4*P1+2*P2+(K+1)/(K+L)+2*(K+1)/(K+V)"
 DEFAULT_SEARCH_RRF_K = 10
-VARIABLES = ("L1", "L2", "L3")
+# N1: fragments with the condition in the title, N2: in the text, N3: conditions of the product
+# (renamed from L1/L2/L3 when those letters became the levels of the learning, plan 2026-11-30).
+VARIABLES = ("N1", "N2", "N3")
 MAX_LENGTH = 200
 MAX_NODES = 96
 ScoreFormula = Callable[[int, int, int], float]
@@ -69,8 +71,8 @@ def _parse(source: str, variables: tuple[str, ...]) -> ast.expr:
 def compile_formula(source: str) -> ScoreFormula:
     evaluate = _build(_parse(source, VARIABLES), VARIABLES)
 
-    def score(l1: int, l2: int, l3: int) -> float:
-        return float(evaluate((l1, l2, l3)))
+    def score(n1: int, n2: int, n3: int) -> float:
+        return float(evaluate((n1, n2, n3)))
 
     try:
         for values in product(_PROBES, repeat=3):
@@ -88,7 +90,7 @@ def compile_formula(source: str) -> ScoreFormula:
 # and every rank is 1, so the relevance percentage (score / the score of a perfect fragment)
 # stays between 0 and 100. Every number and division is real (float), so ((K+1)/(K+L))/2.0 is
 # 0.5 for the best lexical fragment, never a truncated 0.
-# H is the rank of the closest level-5 question (plan 2026-12-08, 8: the search signal E), a rank
+# H is the rank of the closest level-7 question (plan 2026-12-08, 8: the search signal E), a rank
 # like Q; the default formula does not name it.
 SEARCH_VARIABLES = ("P1", "P2", "L", "V", "Q", "H", "K")
 SEARCH_RANKS = ("L", "V", "Q", "H")

@@ -130,7 +130,7 @@ class Retriever:
         # prefix by characters.
         # The message resolved as the chat saw it: the dictionary's conditions plus
         # the ones the AI identified. Without any condition the conditions signal
-        # cannot contribute, without a published L1 run the questions signal, so the
+        # cannot contribute, without a published L3 run the questions signal, so the
         # percentages are relative to the rest: the signals rank() actually used, which
         # every result carries (without results nothing is scored, so the
         # condition rule alone is enough).
@@ -183,7 +183,7 @@ class Retriever:
                 "lexical_rank": best.get("lexical_rank"),
                 "semantic_rank": best.get("semantic_rank"),
                 "semantic_similarity": best.get("semantic_similarity"),
-                # Q: the rank of the fragment's closest L1 question, and that question's cosine.
+                # Q: the rank of the fragment's closest L3 question, and that question's cosine.
                 "question_rank": best.get("question_rank"),
                 "question_similarity": best.get("question_similarity"),
                 "lexical_percent": (

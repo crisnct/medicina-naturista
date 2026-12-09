@@ -31,7 +31,7 @@ describe("the search type checkboxes", () => {
   it("offers the four search types, all checked by default", () => {
     renderPanel(ALL_SIGNALS);
 
-    for (const label of ["Căutare afecțiuni", "Căutare lexicală", "Căutare semantică", "Căutare după întrebările nivelului L1"]) {
+    for (const label of ["Căutare afecțiuni", "Căutare lexicală", "Căutare semantică", "Căutare după întrebările nivelului L3"]) {
       const checkbox = screen.getByLabelText(label);
       expect(checkbox).toBeChecked();
       expect(checkbox).toBeEnabled();
@@ -100,7 +100,7 @@ describe("the fragments panel", () => {
 
     expect(filterLabels()).toEqual(["Scor minim", "Afecțiune", "Similaritate semantică", "Similaritate lexicală", "Document"]);
     const line = screen.getByText(/Scor relevanță: 80%/);
-    expect(line).toHaveTextContent("Rang similaritate semantică (V): 3, Rang lexical (L): 2, Rang întrebare L1 (Q): 1");
+    expect(line).toHaveTextContent("Rang similaritate semantică (V): 3, Rang lexical (L): 2, Rang întrebare L3 (Q): 1");
     expect(line).toHaveTextContent("Afecțiune în titlu");
     expect(line).not.toHaveTextContent("Găsire Lexicală");
   });
@@ -117,7 +117,7 @@ describe("the fragments panel", () => {
     expect(filterLabels()).toEqual(["Scor minim", "Afecțiune", "Similaritate lexicală", "Document"]);
     const line = screen.getByText(/Scor relevanță: 80%/);
     expect(line).not.toHaveTextContent("Rang similaritate semantică");
-    expect(line).not.toHaveTextContent("Rang întrebare L1");
+    expect(line).not.toHaveTextContent("Rang întrebare L3");
   });
 
   it("hides what the lexical signal brings when it was off", () => {

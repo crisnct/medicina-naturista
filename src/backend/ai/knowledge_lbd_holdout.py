@@ -1,4 +1,4 @@
-"""The hidden-sources evaluation of level 4's discovery (plan 6.2): "one source left out".
+"""The hidden-sources evaluation of level 6's discovery (plan 6.2): "one source left out".
 
 Pure functions; no model and no database. Each book that alone supports at least
 HOLDOUT_MIN_PAIRS uses is left out in turn (its documents leave every edge, every known link and
@@ -48,8 +48,8 @@ TOP_K = (50, 200)
 
 @dataclass(frozen=True)
 class LbdInputs:
-    """Everything the discovery reads: the usable edges, the known pairs, the level-3 themes of the
-    conditions and the level-2 dossier vectors."""
+    """Everything the discovery reads: the usable edges, the known pairs, the level-5 themes of the
+    conditions and the level-4 dossier vectors."""
 
     edges: tuple[LbdEdge, ...]
     known: Known

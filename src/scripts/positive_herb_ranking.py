@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Callable, Mapping
 from dataclasses import replace
+from typing import Any
 from uuid import uuid4
 
 from backend.ai.herb_association_classification import (
@@ -54,7 +56,16 @@ def run_positive_ranking(
     repository: PositiveRepository | None = None,
     caution_repository: CautionRepository | None = None,
     safety_repository: ProductSafetyRepository | None = None,
+    cancel: Callable[[], None] | None = None,
+    on_progress: Callable[[Mapping[str, Any]], None] | None = None,
+    herb_limit: int | None = None,
 ) -> dict:
+    # `herb_limit` (the popup's dataset size) classifies only the ambiguous pairs of the first N
+    # plants that still have some, keeps the answers in the cache and returns before the ranking is
+    # prepared: nothing is published, the next run on all the data finds those answers cached.
+    # `cancel` raises OperationCancelled when the admin stops the level (checked between two
+    # requests, the answers already cached are kept); `on_progress` sees the counters after each
+    # request (the learning window's units: requests done of the batches to send).
     # Injected repositories stay hermetic unless the caller also supplies a caution adapter.
     if repository is None:
         repository = PositiveRepository()
@@ -106,7 +117,7 @@ def run_positive_ranking(
                 + settings.herb_association_build_timeout_seconds
                 + (settings.herb_safety_build_timeout_seconds if safety is not None else 0),
                 time.monotonic,
-                lambda: None,
+                cancel or (lambda: None),
             )
         ):
             if publish:
@@ -195,6 +206,18 @@ def run_positive_ranking(
                 key = keys[relation_id(work)]
                 if key not in cached:
                     unresolved.setdefault(key, work)
+            # The plants that still need the model: the popup's "all" total, and the ones a run on
+            # part of the data takes (lowest ids first).
+            herbs_pending = sorted({work[1].herb_id for work in unresolved.values()})
+            counters["herbs_pending"] = len(herbs_pending)
+            # Nothing left for the model: the run goes on and publishes like one on all the plants.
+            if not herbs_pending:
+                herb_limit = None
+            if herb_limit is not None:
+                chosen = set(herbs_pending[:herb_limit])
+                unresolved = {
+                    key: work for key, work in unresolved.items() if work[1].herb_id in chosen
+                }
             batches = pack_batches(
                 list(unresolved.values()),
                 settings,
@@ -248,6 +271,8 @@ def run_positive_ranking(
                 counters["status"] = "ready"
                 return counters
             counters["progress_stage"] = "associations"
+            if on_progress is not None:
+                on_progress(counters)
             client = make_client(settings) if batches else None
             try:
                 for number, batch in enumerate(batches, 1):
@@ -297,9 +322,14 @@ def run_positive_ranking(
                             )
                     cached.update(entries)
                     counters["completed"] += 1
+                    if on_progress is not None:
+                        on_progress(counters)
             finally:
                 if client is not None:
                     client.http.close()
+            if herb_limit is not None:
+                counters["status"] = "warmed"
+                return counters
             counters["progress_stage"] = "ranking_preparation"
             if semantic_config(settings) != semantic or classification_prompt() != prompt:
                 raise ValueError("POSITIVE_CONFIGURATION_CHANGED")
@@ -343,10 +373,24 @@ def run_positive_ranking(
 
 
 # Keep the new generation inactive until preparation and all publication checks succeed.
-def refresh_positive_ranking(settings: Settings) -> dict:
-    run_positive_ranking(settings, analyze=True)
-    prepared = run_positive_ranking(settings)
-    published = run_positive_ranking(settings, publish=prepared["run_id"])
+def refresh_positive_ranking(
+    settings: Settings,
+    *,
+    cancel: Callable[[], None] | None = None,
+    on_progress: Callable[[Mapping[str, Any]], None] | None = None,
+    herb_limit: int | None = None,
+) -> dict:
+    hooks: dict[str, Any] = {} if cancel is None else {"cancel": cancel}
+    run_positive_ranking(settings, analyze=True, **hooks)
+    options: dict[str, Any] = dict(hooks)
+    if on_progress is not None:
+        options["on_progress"] = on_progress
+    if herb_limit is not None:
+        options["herb_limit"] = herb_limit
+    prepared = run_positive_ranking(settings, **options)
+    if prepared.get("status") == "warmed":
+        return prepared
+    published = run_positive_ranking(settings, publish=prepared["run_id"], **hooks)
     # Publication sends no classification requests; retain the preparation total in the summary.
     published.update(
         requests=prepared["requests"],

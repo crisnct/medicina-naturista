@@ -1118,84 +1118,42 @@ class ChunkingTests(unittest.TestCase):
                 ranking.refresh_positive_ranking(config)
             self.assertEqual(stages.call_args_list, [call(config, analyze=True), call(config)])
 
+        # The index build is level 0: a plain run, --rebuild-herbs and --rebuild-herbs-only; the
+        # rankings and the safety lists belong to levels 1 and 2 of scripts.build_knowledge.
         with (
-            patch("backend.config.Settings.from_env", return_value=config) as environment_settings,
-            patch("backend.config.configure_settings") as configure,
+            patch("backend.config.Settings.from_env", return_value=config),
+            patch("backend.config.configure_settings"),
             patch.object(builder, "build") as build_index,
             patch.object(builder, "rebuild_herbs_only") as rebuild_associations,
-            patch.object(ranking, "refresh_positive_ranking") as refresh_rankings,
-            patch.object(ranking, "run_positive_ranking") as explicit_stage,
-            patch.object(builder, "_rebuild_condition_scores") as condition_scores,
             redirect_stdout(output),
             redirect_stderr(output),
         ):
-            ordering = Mock()
-            ordering.attach_mock(build_index, "index")
-            ordering.attach_mock(refresh_rankings, "rankings")
-            ordering.attach_mock(condition_scores, "scores")
             with patch("sys.argv", ["build_hybrid_index"]):
                 self.assertEqual(builder.main(), 0)
-            self.assertEqual(
-                [c[0] for c in ordering.mock_calls],
-                ["index", "rankings", "scores", "rankings", "scores"],
-            )
-            refresh_rankings.reset_mock()
-            with patch("sys.argv", ["build_hybrid_index", "--skip-positive-ranking"]):
-                self.assertEqual(builder.main(), 0)
-            refresh_rankings.assert_not_called()
+            build_index.assert_called_once()
             with patch("sys.argv", ["build_hybrid_index", "--rebuild-herbs-only"]):
                 self.assertEqual(builder.main(), 0)
             rebuild_associations.assert_called_once()
-            self.assertEqual(refresh_rankings.call_count, 2)
-            refresh_rankings.reset_mock()
-            with patch("sys.argv", ["build_hybrid_index", "--prepare-positive-ranking"]):
-                self.assertEqual(builder.main(), 0)
-            explicit_stage.assert_called_once_with(
-                builder.settings, analyze=False, publish=None, resume=None
-            )
-            with patch("scripts.herb_safety_index.run_safety_index") as safety_stage:
-                with patch("sys.argv", ["build_hybrid_index", "--analyze-safety-warnings"]):
-                    self.assertEqual(builder.main(), 0)
-                safety_stage.assert_called_once_with(
-                    builder.settings, analyze=True, publish=None, resume=None
-                )
-            refresh_rankings.assert_not_called()
             build_index.side_effect = RuntimeError("synthetic index failure")
             with patch("sys.argv", ["build_hybrid_index"]):
                 self.assertEqual(builder.main(), 1)
-            refresh_rankings.assert_not_called()
-            build_index.side_effect = None
-            refresh_rankings.side_effect = RuntimeError("synthetic corpus text")
-            with patch("sys.argv", ["build_hybrid_index"]):
-                self.assertEqual(builder.main(), 1)
-            self.assertNotIn("synthetic corpus text", output.getvalue())
-            self.assertIn("POSITIVE_RANKING_FAILED", output.getvalue())
-            with patch(
-                "sys.argv",
-                ["build_hybrid_index", "--skip-positive-ranking", "--prepare-positive-ranking"],
-            ):
+            with patch("sys.argv", ["build_hybrid_index", "--skip-positive-ranking"]):
                 with self.assertRaises(SystemExit):
                     builder.parse_args()
-            refresh_rankings.side_effect = None
-            environment_settings.return_value = replace(
-                config, herb_association_ai_base="http://host.docker.internal:11434/v1"
-            )
-            with (
-                patch("sys.argv", ["build_hybrid_index", "--skip-positive-ranking"]),
-                patch("sys.platform", "win32"),
-            ):
-                self.assertEqual(builder.main(), 0)
+
+        # The host Ollama is reached through the loopback on Windows (levels 1 and 2 run there).
+        from scripts.knowledge_rankings_build import host_settings
+
+        docker_host = replace(
+            config, herb_association_ai_base="http://host.docker.internal:11434/v1"
+        )
+        with patch("sys.platform", "win32"):
             self.assertEqual(
-                configure.call_args.args[0].herb_association_ai_base,
-                "http://127.0.0.1:11434/v1",
+                host_settings(docker_host).herb_association_ai_base, "http://127.0.0.1:11434/v1"
             )
-            with (
-                patch("sys.argv", ["build_hybrid_index", "--skip-positive-ranking"]),
-                patch("sys.platform", "linux"),
-            ):
-                self.assertEqual(builder.main(), 0)
+        with patch("sys.platform", "linux"):
             self.assertEqual(
-                configure.call_args.args[0].herb_association_ai_base,
+                host_settings(docker_host).herb_association_ai_base,
                 "http://host.docker.internal:11434/v1",
             )
 

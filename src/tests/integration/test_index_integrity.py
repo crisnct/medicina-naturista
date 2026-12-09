@@ -145,6 +145,24 @@ def test_every_failure_preserves_previous_generation(corpus, stage):
                 pytest.raises(RuntimeError),
             ):
                 builder.build(source, builder.DEFAULT_MODEL)
+    if stage == "document":
+        # The publication is several transactions (plan 2026-11-30, 3.1): a document written after
+        # the marker stays, and no reader trusts the index until a later run goes on.
+        with db.get_pool().connection() as connection:
+            values = dict(connection.execute("SELECT key, value FROM sync_metadata").fetchall())
+        assert index_constants.PUBLICATION_MARKER_KEY in values
+        assert values["index_generation"] == dict(before[2])["index_generation"]
+        with pytest.raises(index_state.IndexUnavailable) as incomplete:
+            with index_state.index_reader():
+                pass
+        assert incomplete.value.code == "INDEX_PUBLICATION_INCOMPLETE"
+        sync(source)
+        with index_state.index_reader() as (_connection, metadata):
+            assert metadata.index_generation != dict(before[2])["index_generation"]
+        with db.get_pool().connection() as connection:
+            values = dict(connection.execute("SELECT key, value FROM sync_metadata").fetchall())
+        assert index_constants.PUBLICATION_MARKER_KEY not in values
+        return
     assert snapshot() == before
     with index_state.index_reader():
         pass

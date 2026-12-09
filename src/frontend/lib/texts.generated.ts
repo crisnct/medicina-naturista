@@ -716,6 +716,9 @@ export const TEXT_PARAMETERS = {
   "interface.learning_dataset_all_total": [
     "total"
   ],
+  "interface.learning_dataset_units_0": [
+    "count"
+  ],
   "interface.learning_dataset_units_1": [
     "count"
   ],
@@ -729,6 +732,12 @@ export const TEXT_PARAMETERS = {
     "count"
   ],
   "interface.learning_dataset_units_5": [
+    "count"
+  ],
+  "interface.learning_dataset_units_6": [
+    "count"
+  ],
+  "interface.learning_dataset_units_7": [
     "count"
   ],
   "interface.learning_dataset_units_formula": [
@@ -748,11 +757,14 @@ export const TEXT_PARAMETERS = {
   "interface.learning_model_tooltip": [
     "model"
   ],
+  "interface.learning_level_0": [],
   "interface.learning_level_1": [],
   "interface.learning_level_2": [],
   "interface.learning_level_3": [],
   "interface.learning_level_4": [],
   "interface.learning_level_5": [],
+  "interface.learning_level_6": [],
+  "interface.learning_level_7": [],
   "interface.learning_formula_title": [],
   "interface.learning_status_not_implemented": [],
   "interface.learning_status_running": [],
@@ -806,6 +818,10 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.learning_phase_preparing": [],
   "interface.learning_phase_writing": [],
+  "interface.learning_phase_indexing": [],
+  "interface.learning_phase_classifying": [],
+  "interface.learning_phase_scores": [],
+  "interface.learning_phase_safety": [],
   "interface.learning_preparing_facts": [],
   "interface.learning_preparing_conditions": [],
   "interface.learning_preparing_products": [],
@@ -856,6 +872,14 @@ export const TEXT_PARAMETERS = {
   "interface.learning_phase_collecting": [],
   "interface.learning_phase_evaluating": [],
   "interface.learning_units_queries": [
+    "done",
+    "total"
+  ],
+  "interface.learning_units_files": [
+    "done",
+    "total"
+  ],
+  "interface.learning_units_requests": [
     "done",
     "total"
   ],
@@ -929,6 +953,19 @@ export const TEXT_PARAMETERS = {
   "interface.learning_active_requests": [
     "requests"
   ],
+  "interface.learning_detail_pairs": [
+    "count"
+  ],
+  "interface.learning_detail_cache": [
+    "count"
+  ],
+  "interface.learning_detail_ambiguous": [
+    "count"
+  ],
+  "interface.learning_embed_requests": [
+    "running",
+    "waiting"
+  ],
   "interface.learning_generation_measuring": [],
   "interface.learning_task_line": [
     "task",
@@ -948,6 +985,35 @@ export const TEXT_PARAMETERS = {
   "interface.learning_start": [],
   "interface.learning_stop": [],
   "interface.learning_cancel": [],
+  "interface.learning_error_title": [
+    "level"
+  ],
+  "interface.learning_error_title_formula": [],
+  "interface.learning_error_title_process": [],
+  "interface.learning_error_details": [],
+  "interface.learning_error_copy": [],
+  "interface.learning_error_copied": [],
+  "interface.learning_error_close": [],
+  "interface.learning_error_level": [],
+  "interface.learning_error_language": [],
+  "interface.learning_error_run": [],
+  "interface.learning_error_step": [],
+  "interface.learning_error_progress": [],
+  "interface.learning_error_model": [],
+  "interface.learning_error_time": [],
+  "interface.learning_error_exit_code": [],
+  "interface.learning_error_environment": [],
+  "interface.learning_error_code": [],
+  "interface.learning_error_log": [],
+  "interface.learning_notice": [
+    "name"
+  ],
+  "interface.learning_notice_eta": [
+    "eta",
+    "name"
+  ],
+  "interface.learning_warnings": [],
+  "interface.learning_warnings_tooltip": [],
   "interface.learning_continue_next": [],
   "interface.learning_continue_next_unavailable": [],
   "interface.learning_confirm_yes": [],

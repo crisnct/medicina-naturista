@@ -1,16 +1,16 @@
-"""Level 4 of the multilevel knowledge: hypotheses, connections, precautions, safety conflicts and
+"""Level 6 of the multilevel knowledge: hypotheses, connections, precautions, safety conflicts and
 research gaps, deduced from the published levels (plan 6, stage E11c).
 
-Started by scripts.build_knowledge --level 4 (from the learning popup through the LLM host agent).
-It reads the graph of the level 1 that the published level 3 was built on, validates every edge
+Started by scripts.build_knowledge --level 6 (from the learning popup through the LLM host agent).
+It reads the graph of the level 3 that the published level 5 was built on, validates every edge
 against its passages (knowledge_l4_validation, plan 6.5: no model, the last word), runs the
 literature-based discovery on the edges that pass, measures it on hidden sources (the figures go
 into the counters), trains the learned link prediction that ranks the candidates (KGE on the GPU,
 knowledge_kge: the host agent stops Ollama first, and the admin is asked when the GPU memory is still
-short), and lets KNOWLEDGE_L4_MODEL write the hypotheses and connections of the best untried
+short), and lets KNOWLEDGE_L6_MODEL write the hypotheses and connections of the best untried
 candidates (several samples each, then Chain-of-Verification as a signal; knowledge_l4). The model's
 server starts only after the KGE training.
-The items of the published level 4 are carried: re-derived on the new graph, searched again in the
+The items of the published level 6 are carried: re-derived on the new graph, searched again in the
 level-0 windows (check 6: supported, contradicted or no evidence) and kept up to a cap, the oldest
 without evidence leaving first. The precautions, safety conflicts and gaps are worded by the code
 at every run. The items are embedded, near duplicates removed and the language's run published
@@ -39,7 +39,7 @@ from backend.ai.herb_repository import read_herbs
 from backend.ai.herb_safety import product_safety_messages
 from backend.ai.index_state import index_reader
 from backend.ai.knowledge_dossier_body import render_text
-from backend.ai.knowledge_l1 import CatalogLinker
+from backend.ai.knowledge_facts import CatalogLinker
 from backend.ai.knowledge_l4 import (
     ADAMIC_ADAR_TOP,
     DEDUP_COSINE,
@@ -119,8 +119,11 @@ from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewIt
 from backend.config import Settings
 from backend.core.language import Language
 from backend.core.learning import (
+    DOSSIERS_LEVEL,
+    LINKS_LEVEL,
     RECENT_UNITS,
     SPEED_SAMPLE_UNITS,
+    THEMES_LEVEL,
     KnowledgeRun,
     blended_speed,
     dataset_counters,
@@ -140,7 +143,7 @@ from scripts.knowledge_l4_tuning import Collector, Tuner, candidate_inputs, curr
 
 logger = logging.getLogger("naturist.knowledge")
 
-LEVEL = 4
+LEVEL = LINKS_LEVEL
 # The share of connections in a `--sample N` run (a real run explores every one left).
 SAMPLE_CONNECTIONS = 10
 SAMPLE_SEED = 20261202
@@ -178,7 +181,7 @@ class Plan:
 
 @dataclass
 class Carried:
-    """An item of the published level 4 re-derived on the new graph."""
+    """An item of the published level 6 re-derived on the new graph."""
 
     kind: str
     body: str
@@ -397,8 +400,11 @@ class LevelFourBuild:
             ),
             candidate.fact_ids,
             {
-                2: list(candidate.dossier_ids),
-                3: [*([candidate.theme_id] if candidate.theme_id else []), *candidate.rule_ids],
+                DOSSIERS_LEVEL: list(candidate.dossier_ids),
+                THEMES_LEVEL: [
+                    *([candidate.theme_id] if candidate.theme_id else []),
+                    *candidate.rule_ids,
+                ],
             },
             self._fragments(found),
             self.units_done,
@@ -625,7 +631,7 @@ def read_inputs(
     )
 
 
-# The items of the published level 4 the new run keeps: re-derived on the validated graph (6.5,
+# The items of the published level 6 the new run keeps: re-derived on the validated graph (6.5,
 # check 1: a mechanism edge gone or rejected drops the item), their status from the facts and the
 # windows (check 6), the decided ones first, then the robust. At most `limit` hypotheses; the
 # connections have no limit (2026-12-07).
@@ -960,17 +966,17 @@ def build_level_four(
     stop: StopSignal | None = None,
     size: int | None = None,
 ) -> dict[str, Any]:
-    choice = settings.knowledge_l4_model
+    choice = settings.knowledge_l6_model
     prompt_sha = prompt_sha256(language)
-    level_three = repository.active_run(language, 3)
+    level_three = repository.active_run(language, THEMES_LEVEL)
     if level_three is None:
         raise RuntimeError(
-            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 3 of {language} is not published"
+            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 5 of {language} is not published"
         )
     lower = [level_three.counters.get(name) for name in ("l1_run_id", "l2_run_id")]
     if not all(isinstance(value, int) or str(value).isdigit() for value in lower):
         raise RuntimeError(
-            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 3 of {language} names no level 1 or 2 run"
+            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 5 of {language} names no level 3 or 4 run"
         )
     l1_run_id, l2_run_id = (int(str(value)) for value in lower)
     snapshot = repository.index_snapshot(language)
@@ -1117,7 +1123,7 @@ def build_level_four(
             "known_any": len(set(inputs.known.linked) | set(inputs.known.mentioned)),
             "general_terms": len(evidence.general),
         }
-        # Every relation level 1 states between a product and a condition, conflicts included.
+        # Every relation level 3 states between a product and a condition, conflicts included.
         rows_by_pair: dict[tuple[str, str], set[str]] = {}
         for src, relation, dst, *_ in repository.graph_edges(l1_run_id, "herb:%"):
             if str(dst).startswith("condition:"):
@@ -1376,12 +1382,12 @@ def build_level_four(
                 ),
                 list(dict.fromkeys(edge.fact_id for edge in entry.chosen.edges())),
                 {
-                    2: [
+                    DOSSIERS_LEVEL: [
                         ids[key][0]
                         for key in (entry.chosen.product, entry.chosen.condition)
                         if key in ids
                     ],
-                    3: [
+                    THEMES_LEVEL: [
                         *([theme[0]] if theme else []),
                         *(
                             inputs.rule_ids[rule.key]
@@ -1424,7 +1430,7 @@ def build_level_four(
                     derived_input_sha(item),
                 ),
                 list(item.facts),
-                {3: list(item.rule_ids)},
+                {THEMES_LEVEL: list(item.rule_ids)},
                 (),
                 build.units_done,
                 counters,

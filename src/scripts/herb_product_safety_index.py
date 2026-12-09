@@ -198,14 +198,19 @@ def run_product_safety_index(
     analyze: bool = False,
     publish: str | None = None,
     resume: str | None = None,
+    cancel: Callable[[], None] | None = None,
+    counters: dict[str, Any] | None = None,
+    limit: int | None = None,
 ) -> dict[str, Any]:
+    # `limit` (the extension only): see ExtensionCoordinator. `cancel` raises OperationCancelled
+    # when the admin stops the level (checked between two
+    # requests, the answers already cached are kept); `counters` is the caller's own dict, which
+    # the run fills and the learning window reads while it works.
     repository = ProductSafetyRepository()
     extension = parse_safety_scope(settings.herb_safety_extension_products).mode != "off"
     started = time.monotonic()
-    counters: dict[str, Any] = {
-        "stage": "herb_product_safety",
-        "progress_stage": "product_safety_inventory",
-    }
+    counters = counters if counters is not None else {}
+    counters.update(stage="herb_product_safety", progress_stage="product_safety_inventory")
     coordinator: ProductSafetyCoordinator | ExtensionCoordinator | None = None
     stopped = threading.Event()
 
@@ -235,7 +240,7 @@ def run_product_safety_index(
             OperationBudget(
                 started + settings.herb_safety_build_timeout_seconds,
                 time.monotonic,
-                lambda: None,
+                cancel or (lambda: None),
             )
         ):
             if publish:
@@ -255,11 +260,14 @@ def run_product_safety_index(
             if extension:
                 if resume and repository.run_state(resume) != "preparing":
                     raise ValueError("HERB_PRODUCT_SAFETY_RESUME_NOT_FOUND")
-                coordinator = ExtensionCoordinator(settings, repository, counters=counters)
+                coordinator = ExtensionCoordinator(
+                    settings, repository, counters=counters, limit=limit
+                )
                 if analyze:
                     return coordinator.analyze()
                 coordinator.prepare()
-                counters.update(run_id=counters["run_id_ro"], status="ready")
+                if limit is None:
+                    counters.update(run_id=counters["run_id_ro"], status="ready")
                 return counters
             if analyze:
                 herbs = repository.read_products()

@@ -1,10 +1,10 @@
-"""Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts.
+"""Level 4 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts.
 
 Pure functions (the prompt file and the texts are the only things read). A dossier has a computed
 part, the lists the chat already shows (the conditions search, "La ce e bun X", the safety messages,
-the top of a condition), and a summary the level's model writes from the subject's L1 facts and
+the top of a condition), and a summary the level's model writes from the subject's L3 facts and
 fragments within a fixed budget (plan section 26). Every sentence of the summary must cite a given
-fact or quote a given fragment (the quote is located in the fragment, as at level 1) and may name
+fact or quote a given fragment (the quote is located in the fragment, as at level 3) and may name
 only catalog entities its citations name; anything else is dropped. The safety messages come from a
 model's own knowledge, so they are attached verbatim, labelled, and never given to the model. The
 free dossiers group the facts that name no catalog entity (knowledge_dossier_free); the model titles
@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from backend.ai.knowledge_l1 import (
+from backend.ai.knowledge_facts import (
     SAFETY_RELATIONS,
     CatalogLinker,
     locate_quote,
@@ -29,7 +29,7 @@ from backend.ai.knowledge_l1 import (
 )
 from backend.core.language import Language, read_prompt
 
-PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_l2_system.md"
+PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_dossiers_system.md"
 # Bumped when the meaning of the stored output changes, so the cache and the runs start over. The
 # cache keeps the model's raw answer (version 2), checked again at every read, so a better check
 # applies without asking the model again.
@@ -41,7 +41,7 @@ FRAGMENT_CHARS = 36_000
 FACT_CHARS = 18_000
 # The facts a condition's three-sentence introduction is written from: the best supported first.
 INTRO_FACT_CHARS = 6_000
-# A longer fragment is never given whole: it would take a third of the budget, and its L1 facts
+# A longer fragment is never given whole: it would take a third of the budget, and its L3 facts
 # (extracted from every window of it) stand for it.
 MAX_FRAGMENT_CHARS = 12_000
 MAX_OUTPUT_TOKENS = 4_096
@@ -74,7 +74,7 @@ FREE_SECTIONS = ("summary",)
 TITLED_SECTIONS = frozenset({"summary"})
 # Sentences per section in the answer's schema, at least and at most.
 SECTION_MIN_SENTENCES: Mapping[str, int] = {"intro": 3, "summary": 3}
-# Relations of the product's properties and constituents (the B terms of level 4, plan 3.5b).
+# Relations of the product's properties and constituents (the B terms of level 6, plan 3.5b).
 PROPERTY_RELATIONS = frozenset({"property", "contains"})
 POSITIVE_RELATIONS = frozenset({"helps", "treats", "prevents"})
 NEGATIVE_RELATIONS = frozenset({"contraindicated", "side_effect", "caution"})
@@ -174,7 +174,7 @@ def request_key(message: str, prompt_sha: str, model: str) -> str:
 
 @dataclass(frozen=True)
 class DossierFact:
-    """An L1 fact of the published run, as a dossier uses it."""
+    """An L3 fact of the published run, as a dossier uses it."""
 
     item_id: int
     body: str
@@ -189,7 +189,7 @@ class DossierFact:
     keys: frozenset[str]
     # Its fragments (text_sha256), to order a condition's fragments by the facts they gave.
     sources: frozenset[str] = frozenset()
-    # Its subject and object as linked at level 1 (empty when unlinked), the subject's type and
+    # Its subject and object as linked at level 3 (empty when unlinked), the subject's type and
     # its qualifiers by name (plant_part, preparation_form, dose, duration, population), for the
     # computed dossier of a condition.
     subject_key: str = ""

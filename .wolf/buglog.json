@@ -15619,6 +15619,42 @@
       "last_seen": "2026-12-08T19:45:53.552Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of learning.py",
+      "file": "src/backend/core/learning.py",
+      "root_cause": "6 lines replaced/restructured",
+      "fix": "Rewrote 12→19 lines (6 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-869",
+      "timestamp": "2026-12-09T07:52:19.683Z",
+      "last_seen": "2026-12-09T07:52:19.683Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: _level_one_work should be _facts_work",
+      "file": "src/backend/core/learning.py",
+      "root_cause": "Used \"_level_one_work\" instead of \"_facts_work\"",
+      "fix": "Changed _level_one_work → _facts_work",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-870",
+      "timestamp": "2026-12-09T07:52:32.720Z",
+      "last_seen": "2026-12-09T07:52:32.720Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -16553,7 +16589,9 @@
     "42333e2d-c99c-4d35-8884-c1cade3eba7c": true,
     "216cc5a7-ff43-4ed4-a047-59401a582580": true,
     "2b2a1915-a8ee-4b39-b37b-d53ac64254b1": true,
-    "16d21414-437c-49b3-ae5b-f678288d1cd6": true
+    "16d21414-437c-49b3-ae5b-f678288d1cd6": true,
+    "2827282a-4c6d-41d0-8cda-534c5650e37d": true,
+    "eeea165c-446d-4bb2-9633-b5272e292cb0": true
   },
-  "next_id": 869
+  "next_id": 871
 }

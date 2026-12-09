@@ -1,4 +1,4 @@
-"""Level 4 of the multilevel knowledge: hypotheses, connections, precautions and research gaps
+"""Level 6 of the multilevel knowledge: hypotheses, connections, precautions and research gaps
 (plan 6.1-6.5, stage E11c).
 
 Pure functions (the prompt files and the texts are the only things read). The candidates come from
@@ -9,15 +9,15 @@ candidate needs a path whose edge to the condition is anchored in its passage, a
 a general link term (one GENERAL_PRODUCTS products share) counts only when the sources link the term
 to the condition directly or a second term joins it. The model writes only the hypotheses and the
 connections, several samples per candidate at a high temperature (self-consistency), from the
-candidate's numbered links (the level-1 facts with their passages, and its closest products in
-the KGE space that the sources say help with the condition), the level-2 dossiers of its
-product and condition and the level-3 theme of the condition. A sample is kept only when it is in
+candidate's numbered links (the level-3 facts with their passages, and its closest products in
+the KGE space that the sources say help with the condition), the level-4 dossiers of its
+product and condition and the level-5 theme of the condition. A sample is kept only when it is in
 the run's language, its mechanism chains the given links from the product to the condition by the
 same rules and it names only the catalog entities its inputs name; a second request at temperature
 0 asks which parts of the statement the inputs state (Chain-of-Verification), a signal only. The
 precautions, the safety conflicts and the research gaps are worded by the code from the W paths, the
 products' existing warnings and the gaps; the model writes no precaution (its own were model
-knowledge, gate of E11c) and the level-3 `unsafe` rules give none (all ten judged were false).
+knowledge, gate of E11c) and the level-5 `unsafe` rules give none (all ten judged were false).
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ from backend.ai import knowledge_kge as kge
 from backend.ai import knowledge_lbd as lbd
 from backend.ai import knowledge_rules as rules
 from backend.ai.knowledge_consolidation import POSITIVE_RELATIONS
-from backend.ai.knowledge_l1 import CatalogLinker, split_windows, strip_diacritics
+from backend.ai.knowledge_facts import CatalogLinker, split_windows, strip_diacritics
 from backend.ai.knowledge_l4_validation import (
     Confirmation,
     Leg,
@@ -224,7 +224,7 @@ def generation_sha256(language: Language, strategy: str | None = None) -> str:
 
 
 # Everything that changes the run's items: the run's prompt hash (plan 6.5: the validation's phrases
-# and thresholds belong to it), so a change makes the published level 4 outdated.
+# and thresholds belong to it), so a change makes the published level 6 outdated.
 def prompt_sha256(language: Language) -> str:
     return sha256_text(
         json.dumps(
@@ -319,7 +319,7 @@ def general_terms(graph: Graph) -> frozenset[str]:
 @dataclass(frozen=True)
 class Link:
     """One numbered line the model may cite: an edge of the validated graph with its fact and
-    passage, an analogy (pattern N) or a level-3 rule. `role` says which end of the path it holds:
+    passage, an analogy (pattern N) or a level-5 rule. `role` says which end of the path it holds:
     first (from the product), second (to the condition), through_term and through_use (another
     product with the term that helps with the condition), analog, rule."""
 
@@ -444,7 +444,7 @@ def relevant(path: LinkPath, evidence: Evidence) -> bool:
 
 
 # A pair qualifies through a grounded path that is relevant, two grounded paths through distinct
-# terms, or an anchored body edge of a level-3 rule (the rule stands for the term's relevance).
+# terms, or an anchored body edge of a level-5 rule (the rule stands for the term's relevance).
 def qualifies(
     graph: Graph,
     paths: Sequence[LinkPath],
@@ -614,7 +614,7 @@ def candidate_links(
 @dataclass(frozen=True)
 class Chosen:
     """A pair the model will write about, with what found it: its paths on the validated graph,
-    the level-3 rules that predict it and the product's body edges of those rules."""
+    the level-5 rules that predict it and the product's body edges of those rules."""
 
     kind: str
     product: str
@@ -1194,7 +1194,7 @@ def item_input_sha(candidate: CandidateInput, message: str, generation_sha: str)
 
 @dataclass(frozen=True)
 class Derived:
-    """An item the code words: its kind, text, attributes and parents (level-1 facts, level-3
+    """An item the code words: its kind, text, attributes and parents (level-3 facts, level-5
     rules), and its origin."""
 
     kind: str
@@ -1421,7 +1421,7 @@ def derived_input_sha(item: Derived) -> str:
 # --- The verification loop against level 0 (check 6) -----------------------------------------
 
 
-# The windows of level 0 (those of level 1) that name a wanted pair: (fragment, start, end, text).
+# The windows of level 0 (those of level 3) that name a wanted pair: (fragment, start, end, text).
 def pair_windows(
     fragments: Iterable[tuple[str, str]],
     keys_in: Any,

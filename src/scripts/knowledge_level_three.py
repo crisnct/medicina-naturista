@@ -1,17 +1,17 @@
-"""Level 3 of the multilevel knowledge: the themes of the published level 2 dossiers, with the
-patterns and gaps counted over them, and the rules mined from the level-1 graph.
+"""Level 5 of the multilevel knowledge: the themes of the published level 4 dossiers, with the
+patterns and gaps counted over them, and the rules mined from the level-3 graph.
 
-Started by scripts.build_knowledge --level 3 (from the learning popup through the LLM host agent).
-It reads the published level 2 dossiers once, groups each kind of them (conditions, products, free
+Started by scripts.build_knowledge --level 5 (from the learning popup through the LLM host agent).
+It reads the published level 4 dossiers once, groups each kind of them (conditions, products, free
 dossiers; knowledge_themes, which needs scikit-learn on the host) and refuses a grouping that misses
-its gates, names and summarizes every theme with KNOWLEDGE_L3_MODEL (knowledge_l3: the level-1
+its gates, names and summarizes every theme with KNOWLEDGE_L5_MODEL (knowledge_l3: the level-3
 machinery of parallel requests, strict JSON, cache, lazy server start and the stop file), writes
 each theme with its members' sources and its centroid as its vector, mines the rules from the graph
-of the level 1 that level 2 was built on (knowledge_rules, plan 5.2; their hidden-pairs recall goes
+of the level 3 that level 4 was built on (knowledge_rules, plan 5.2; their hidden-pairs recall goes
 into the counters), counts the patterns and gaps (knowledge_theme_patterns, the rules of a theme
 among them), embeds them and publishes the language's run atomically. A stopped run
 continues on the next start with the themes it has not written; a run built on another published
-level 2 is not continued, and a published level 3 whose model, prompt, level 2 and index are
+level 4 is not continued, and a published level 5 whose model, prompt, level 4 and index are
 unchanged is skipped (plan 5.3). A sample run also lists RULES_REVIEWED rules at random for the
 admin's verdict (plan 5.2, the gate of E10b).
 """
@@ -33,8 +33,8 @@ from typing import Any
 import numpy as np
 
 from backend.ai.knowledge_dossier_body import render_text
-from backend.ai.knowledge_l1 import CatalogLinker
-from backend.ai.knowledge_l2 import DossierRequest, ParsedAnswer, quote_spans
+from backend.ai.knowledge_dossiers import DossierRequest, ParsedAnswer, quote_spans
+from backend.ai.knowledge_facts import CatalogLinker
 from backend.ai.knowledge_l3 import (
     FRAGMENT_CANDIDATES,
     GROUPING_OPTIONS,
@@ -75,8 +75,10 @@ from backend.ai.knowledge_themes import (
 from backend.config import Settings
 from backend.core.language import Language
 from backend.core.learning import (
+    DOSSIERS_LEVEL,
     RECENT_UNITS,
     SPEED_SAMPLE_UNITS,
+    THEMES_LEVEL,
     blended_speed,
     dataset_counters,
     dataset_size,
@@ -93,7 +95,7 @@ from scripts.build_knowledge import (
 
 logger = logging.getLogger("naturist.knowledge")
 
-LEVEL = 3
+LEVEL = THEMES_LEVEL
 SAMPLE_SEED = 20261201
 REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l3-sample"
 # The popup's step progress is written at most this often (it reads the state every 3 s).
@@ -389,7 +391,7 @@ class LevelThreeBuild:
             self.language,
             NewItem("theme", body, theme.theme_id, attributes, input_sha),
             [member.item_id for member in plan.members],
-            2,
+            DOSSIERS_LEVEL,
             plan.fragments,
             self.units_done,
             self.counters,
@@ -584,20 +586,20 @@ def build_level_three(
     stop: StopSignal | None = None,
     size: int | None = None,
 ) -> dict[str, Any]:
-    choice = settings.knowledge_l3_model
+    choice = settings.knowledge_l5_model
     prompt_sha = prompt_sha256(language)
     naming_sha = naming_sha256(language)
-    level_two = repository.active_run(language, 2)
+    level_two = repository.active_run(language, DOSSIERS_LEVEL)
     if level_two is None:
         raise RuntimeError(
-            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 2 of {language} is not published"
+            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 4 of {language} is not published"
         )
-    # The rules read the graph of the level 1 that level 2 was built on, so the chain holds even
-    # while a newer level 1 is published and level 2 is not yet rebuilt on it.
+    # The rules read the graph of the level 3 that level 4 was built on, so the chain holds even
+    # while a newer level 3 is published and level 4 is not yet rebuilt on it.
     level_one = level_two.counters.get("l1_run_id")
     if not isinstance(level_one, (int, str)) or not str(level_one).isdigit():
         raise RuntimeError(
-            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 2 of {language} names no level 1 run"
+            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 4 of {language} names no level 3 run"
         )
     snapshot = repository.index_snapshot(language)
     generations = {
@@ -613,7 +615,7 @@ def build_level_three(
         run = repository.resumable_run(language, LEVEL, choice, prompt_sha, size)
         if run is not None and run.counters.get("l2_run_id") != level_two.run_id:
             logger.info(
-                "knowledge_not_resumed language=%s run=%s (other level 2)", language, run.run_id
+                "knowledge_not_resumed language=%s run=%s (other level 4)", language, run.run_id
             )
             run = None
         if (
@@ -681,7 +683,7 @@ def build_level_three(
         links = symmetric_links(dossiers)
         members = [dossier for dossier in dossiers if dossier.grouping == THEMED]
         # The grouping vectors: each condition's name embedded with the index model (plan 5.3; the
-        # stored level 2 vectors mix summaries with the start of a template). The vector server
+        # stored level 4 vectors mix summaries with the start of a template). The vector server
         # starts first, so the step shows none done for its first minute.
         prepared("names", 0, len(members))
         vectors = embed_terms(

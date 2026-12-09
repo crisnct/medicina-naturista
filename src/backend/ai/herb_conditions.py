@@ -74,7 +74,7 @@ def lookup_herb_conditions(name: str, *, settings: Settings = default_settings) 
 
 # What the chat shows for "La ce e bun X" about one catalog product, read on the caller's
 # connection, in its transaction and under its index lock: the conditions with positive
-# recommendations, the prohibitions found in the sources and the safety counts. The level 2
+# recommendations, the prohibitions found in the sources and the safety counts. The level 4
 # dossiers of the products read the same (plan section 26); they pass the safety generation they
 # read once (`safety_run`, see safety_metadata).
 def herb_conditions_for(

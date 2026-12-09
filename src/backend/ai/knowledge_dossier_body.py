@@ -1,8 +1,8 @@
-"""The JSON body of a level 2 dossier (knowledge_items.body) and its text for reading and embedding.
+"""The JSON body of a level 4 dossier (knowledge_items.body) and its text for reading and embedding.
 
 Pure functions. A dossier's body is one JSON object (FORMAT): its kind and title, the model's
 summary with its citations, the computed sections, the counts line and, in a product's dossier, the
-root list of the fragments its facts cite. A section holds nodes; a node is an L1 fact (its id,
+root list of the fragments its facts cite. A section holds nodes; a node is an L3 fact (its id,
 statement, qualifiers and the count of its documents, or in a product's dossier the ids of its
 fragments in the root list), a recommending or mentioning sentence of a fragment (its hash and
 span), or a text, each with optional child nodes. A root fragment is its place in the index,
@@ -17,8 +17,8 @@ import json
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
-from backend.ai.knowledge_l1 import strip_diacritics
-from backend.ai.knowledge_l2 import DossierFact
+from backend.ai.knowledge_dossiers import DossierFact
+from backend.ai.knowledge_facts import strip_diacritics
 from backend.core.language import Language, current_language
 from backend.core.texts import tr
 
@@ -29,7 +29,7 @@ FORMAT = "dossier/1"
 EMBEDDING_TEXT_VERSION = 2
 Node = dict[str, Any]
 Section = dict[str, Any]
-# The L1 qualifiers a fact node keeps, with the label of each in the text.
+# The L3 qualifiers a fact node keeps, with the label of each in the text.
 QUALIFIER_LABELS = (
     ("plant_part", "part"),
     ("preparation_form", "form"),
@@ -79,7 +79,7 @@ def from_fact(fact: DossierFact, fragments: Sequence[str] = ()) -> Node:
     return fact_node(fact.item_id, fact.body, fact.document_count, fact.values, fragments)
 
 
-# A fact level 1 marked as a conflict, with the claims for and against it.
+# A fact level 3 marked as a conflict, with the claims for and against it.
 def conflict_node(fact: DossierFact) -> Node:
     return text_node(
         tr(
@@ -171,7 +171,7 @@ def _fold(text: str) -> str:
     return " ".join(text.casefold().split())
 
 
-# Nodes whose text was already shown at the same place (a statement level 1 filed twice) show once.
+# Nodes whose text was already shown at the same place (a statement level 3 filed twice) show once.
 def unique_nodes(nodes: Iterable[Node]) -> list[Node]:
     seen: set[str] = set()
     kept = []

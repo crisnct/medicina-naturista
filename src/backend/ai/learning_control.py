@@ -7,6 +7,7 @@ with the runs in the database, so it survives app restarts and shows the same in
 
 from __future__ import annotations
 
+import logging
 import re
 import threading
 import time
@@ -18,21 +19,36 @@ import httpx
 
 from backend.ai.index_state import IndexUnavailable
 from backend.ai.knowledge_consolidation import CONSOLIDATION_VERSION
-from backend.ai.knowledge_l1 import prompt_sha256
-from backend.ai.knowledge_l2 import prompt_sha256 as dossier_prompt_sha256
+from backend.ai.knowledge_dossiers import prompt_sha256 as dossier_prompt_sha256
+from backend.ai.knowledge_facts import prompt_sha256
+from backend.ai.knowledge_index_levels import (
+    index_model,
+    index_prompt_sha256,
+    positive_model,
+    positive_prompt_sha256,
+    safety_model,
+    safety_prompt_sha256,
+)
 from backend.ai.knowledge_l3 import prompt_sha256 as theme_prompt_sha256
 from backend.ai.knowledge_l4 import prompt_sha256 as discovery_prompt_sha256
 from backend.ai.knowledge_l5 import prompt_sha256 as dream_prompt_sha256
 from backend.ai.model_runtime import VllmRuntime
 from backend.config import Settings, knowledge_languages
 from backend.core.errors import ApplicationError
+from backend.core.language import language_scope, validate_language
 from backend.core.learning import (
+    FACTS_LEVEL,
     FORMULA_LEVEL,
+    INDEX_LEVEL,
     LEVELS,
+    EmbedLoadState,
     GenerationState,
+    LearningNotice,
     LearningSnapshot,
     LearningState,
     dataset_totals,
+    learning_eta,
+    learning_in_progress,
     learning_state,
     plan_start,
     published_levels,
@@ -41,6 +57,9 @@ from backend.core.learning import (
 from backend.core.report_models import REPORT_MODELS, ReportModel
 from backend.core.texts import tr
 
+logger = logging.getLogger("naturist.learning")
+# How long one reading of the learning notice serves every chat.
+_NOTICE_SECONDS = 3.0
 # One Prometheus sample line of vLLM's /metrics: name{labels} value.
 _METRIC_LINE = re.compile(r"^(vllm:[a-z_]+)\{([^}]*)\}\s+(\S+)$")
 # The rate is the growth of the generated-token counter over the samples of the last
@@ -113,13 +132,48 @@ class GenerationMeter:
             return round((generated - first_value) / (now - first_time), 1)
 
 
+# The requests the embedding server (vLLM, pooling runner) has now, from its Prometheus gauges:
+# vllm:num_requests_running and vllm:num_requests_waiting. A failed read shows nothing.
+class EmbedMeter:
+    def __init__(self, vllm_embed_base: str, *, http: httpx.Client | None = None) -> None:
+        self._url = str(httpx.URL(vllm_embed_base).copy_with(path="/metrics"))
+        self._http = http or httpx.Client()
+
+    def read(self, served_model: str) -> EmbedLoadState | None:
+        try:
+            response = self._http.get(self._url, timeout=_METRICS_TIMEOUT)
+            response.raise_for_status()
+        except httpx.HTTPError:
+            return None
+        running = waiting = None
+        label = f'model_name="{served_model}"'
+        for line in response.text.splitlines():
+            match = _METRIC_LINE.match(line)
+            if match is None or label not in match.group(2):
+                continue
+            try:
+                value = float(match.group(3))
+            except ValueError:
+                continue
+            if match.group(1) == "vllm:num_requests_running":
+                running = (running or 0.0) + value
+            elif match.group(1) == "vllm:num_requests_waiting":
+                waiting = (waiting or 0.0) + value
+        if running is None or waiting is None:
+            return None
+        return {"running": int(running), "waiting": int(waiting)}
+
+
 def knowledge_models(settings: Settings) -> dict[int, str]:
     return {
-        1: settings.knowledge_l1_model,
-        2: settings.knowledge_l2_model,
+        0: index_model(),
+        1: positive_model(settings),
+        2: safety_model(settings),
         3: settings.knowledge_l3_model,
         4: settings.knowledge_l4_model,
         5: settings.knowledge_l5_model,
+        6: settings.knowledge_l6_model,
+        7: settings.knowledge_l7_model,
     }
 
 
@@ -130,21 +184,53 @@ class LearningControl:
         snapshot: Callable[[], LearningSnapshot],
         runtime: VllmRuntime | None,
         meter: GenerationMeter | None = None,
+        embed_meter: EmbedMeter | None = None,
     ) -> None:
+        self._settings = settings
+        self._notice: tuple[float, LearningNotice] | None = None
+        self._notice_lock = threading.Lock()
         self._models = knowledge_models(settings)
         self._languages = knowledge_languages(settings)
         self._snapshot = snapshot
         self._runtime = runtime
         self._meter = meter
+        self._embed_meter = embed_meter
 
     def _prompts(self) -> dict[tuple[int, str], str]:
         return {
-            **{(1, language): prompt_sha256(language) for language in self._languages},
-            **{(2, language): dossier_prompt_sha256(language) for language in self._languages},
-            **{(3, language): theme_prompt_sha256(language) for language in self._languages},
-            **{(4, language): discovery_prompt_sha256(language) for language in self._languages},
-            **{(5, language): dream_prompt_sha256(language) for language in self._languages},
+            **{(0, language): index_prompt_sha256() for language in self._languages},
+            **{(1, language): self._positive_prompt(language) for language in self._languages},
+            **{(2, language): safety_prompt_sha256(self._settings) for language in self._languages},
+            **{(3, language): prompt_sha256(language) for language in self._languages},
+            **{(4, language): dossier_prompt_sha256(language) for language in self._languages},
+            **{(5, language): theme_prompt_sha256(language) for language in self._languages},
+            **{(6, language): discovery_prompt_sha256(language) for language in self._languages},
+            **{(7, language): dream_prompt_sha256(language) for language in self._languages},
         }
+
+    # Whether the learning has closed the chat, read by every chat on its own timer: the host
+    # agent's jobs and the database are asked at most every few seconds. A state that cannot be read
+    # leaves the chat open, since the chat itself would fail on the same database.
+    def notice(self) -> LearningNotice:
+        with self._notice_lock:
+            now = time.monotonic()
+            if self._notice is not None and now - self._notice[0] < _NOTICE_SECONDS:
+                return self._notice[1]
+            try:
+                snapshot = self._snapshot()
+                jobs = self._runtime.knowledge_jobs() if self._runtime is not None else None
+                in_progress = learning_in_progress(snapshot, jobs)
+                eta = learning_eta(self.state()) if in_progress and jobs is not None else None
+                notice: LearningNotice = {"inProgress": in_progress, "etaSeconds": eta}
+            except Exception:
+                logger.warning("learning_notice_unavailable", exc_info=True)
+                notice = {"inProgress": False, "etaSeconds": None}
+            self._notice = (now, notice)
+            return notice
+
+    def _positive_prompt(self, language: str) -> str:
+        with language_scope(validate_language(language)):
+            return positive_prompt_sha256(self._settings)
 
     def _require_runtime(self) -> VllmRuntime:
         if self._runtime is None:
@@ -165,15 +251,26 @@ class LearningControl:
         )
         if self._meter is not None:
             for level in state["levels"]:
-                # The settings accept only catalog models for the levels.
-                spec = REPORT_MODELS[cast(ReportModel, level["model"])]
-                if level["status"] in ("running", "stopping") and spec.provider == "vllm":
+                # Levels 3-7 are catalog models; the models of levels 0-2 (the embedder, the host
+                # Ollama's) are not vLLM report servers and have no generation to meter.
+                spec = REPORT_MODELS.get(cast(ReportModel, level["model"]))
+                if (
+                    spec is not None
+                    and level["status"] in ("running", "stopping")
+                    and spec.provider == "vllm"
+                ):
                     level["generation"] = self._meter.read(spec.model)
+        if self._embed_meter is not None:
+            for level in state["levels"]:
+                if level["status"] in ("running", "stopping") and (
+                    level["level"] == INDEX_LEVEL or level["phase"] == "embedding"
+                ):
+                    level["embedRequests"] = self._embed_meter.read(self._models[INDEX_LEVEL])
         return state
 
     # Refused during an index sync (the build would be refused too) and beside a build this app
     # did not start; a level whose lower level is not published needs include_lower, and a start of
-    # level 1 that would withdraw the sources of over a fifth of its fragments needs
+    # level 3 that would withdraw the sources of over a fifth of its fragments needs
     # confirm_removal (an interrupted reindex must not empty the knowledge's sources). `sizes` are
     # the dataset sizes the admin chose per level: the started levels keep theirs (a lower level
     # added by include_lower included), and one not below the level's total means all its data.
@@ -183,6 +280,7 @@ class LearningControl:
         include_lower: bool,
         confirm_removal: bool = False,
         sizes: Mapping[int, int] | None = None,
+        caution: bool = False,
     ) -> LearningState:
         runtime = self._require_runtime()
         snapshot = self._snapshot()
@@ -191,7 +289,7 @@ class LearningControl:
             raise ApplicationError(
                 "LLM_HOST_AGENT_UNAVAILABLE", tr("errors.llm_host_agent_unavailable"), 503
             )
-        if snapshot.index_maintenance:
+        if snapshot.index_maintenance and not jobs.active:
             raise IndexUnavailable()
         if snapshot.build_lock_held and not jobs.active:
             raise ApplicationError(
@@ -200,7 +298,7 @@ class LearningControl:
         levels = plan_start(
             level, include_lower, published_levels(snapshot, self._languages), jobs.scheduled
         )
-        removal = 1 in levels and 1 not in jobs.scheduled
+        removal = FACTS_LEVEL in levels and FACTS_LEVEL not in jobs.scheduled
         if removal and not confirm_removal:
             refusal = removal_confirmation(snapshot, self._languages)
             if refusal is not None:
@@ -211,10 +309,13 @@ class LearningControl:
             for started, size in (sizes or {}).items()
             if started in levels and (started not in totals or size < totals[started])
         }
-        runtime.start_knowledge(levels, confirm_removal=removal and confirm_removal, sizes=chosen)
+        runtime.start_knowledge(
+            levels, confirm_removal=removal and confirm_removal, sizes=chosen, caution=caution
+        )
+        self._notice = None
         return self.state()
 
-    # A level-4 run waiting for GPU memory before its KGE training (LevelState.kgeMemory) measures
+    # A level-6 run waiting for GPU memory before its KGE training (LevelState.kgeMemory) measures
     # again; the admin closed what held the GPU. Giving up is the level's stop.
     def retry(self) -> LearningState:
         self._require_runtime().retry_knowledge()
@@ -225,4 +326,5 @@ class LearningControl:
         self._require_runtime().stop_knowledge(
             (*LEVELS, FORMULA_LEVEL) if level is None else (level,)
         )
+        self._notice = None
         return self.state()

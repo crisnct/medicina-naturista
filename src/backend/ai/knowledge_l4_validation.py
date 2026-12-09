@@ -1,4 +1,4 @@
-"""The deterministic validation of level 4 (plan 6.5): no model, the last word on a candidate.
+"""The deterministic validation of level 6 (plan 6.5): no model, the last word on a candidate.
 
 Pure functions. The checks of 6.2-6.3 hold the model's text to the graph; these hold the graph's
 edges to their quotes, which every earlier check took for granted. An edge enters a path only when
@@ -9,7 +9,7 @@ the passage words a risk rather than a synergy. A candidate is robust when it ke
 whichever book is left out; a single-source one is labelled and ranked after the robust ones. Later
 windows of level 0 naming a hypothesis' product and condition confirm or contradict it (check 6).
 The checks are lexical: they read the usual wordings, not every sentence. Their phrases and
-thresholds are part of level 4's hash.
+thresholds are part of level 6's hash.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ from backend.ai.knowledge_consolidation import (
 # its subject is often only implied ("Planta…", a chapter on another species) or paraphrased
 # (gate of E11c: 17 of 30 such rejections were true facts); it never carries a path alone.
 STRICT_RELATIONS = frozenset({"causes", "interacts", "contraindicated", "caution", "side_effect"})
-# Bumped when a check changes meaning (it is part of level 4's hash with the phrases below).
+# Bumped when a check changes meaning (it is part of level 6's hash with the phrases below).
 VALIDATION_VERSION = 3
 # A name's word is found by its first letters in the text's words (inflection: "gutei" for "guta");
 # shorter words of a name ("de", "la") are ignored, a name of only short words must match whole.
@@ -146,7 +146,7 @@ MAX_CONTEXT_CHARS = 300
 SENTENCES_BEFORE = 1
 
 
-# The passage widened to its whole sentence in the fragment: level 1 cites sentences as its
+# The passage widened to its whole sentence in the fragment: level 3 cites sentences as its
 # splitter cut them, and on OCR pages a cited "sentence" is often one printed line ("Cu toate",
 # "Acestea pot") whose subject or object stands on the next line (gate of E11c). A passage whose
 # span does not match the fragment (another text, a fragment that left the index) stays as cited.
@@ -468,7 +468,7 @@ def confirmation(window: str, condition_names: Sequence[tuple[str, ...]]) -> str
 
 
 # A hypothesis' status from the windows found: supported by support alone, contradicted by any
-# contradiction (both lists kept, as a level-1 conflict), no evidence otherwise.
+# contradiction (both lists kept, as a level-3 conflict), no evidence otherwise.
 def verification_status(found: Iterable[Confirmation]) -> str:
     verdicts = {item.verdict for item in found}
     if "contradicts" in verdicts:
@@ -478,7 +478,7 @@ def verification_status(found: Iterable[Confirmation]) -> str:
     return "no_evidence"
 
 
-# Everything that decides a verdict, for level 4's hash.
+# Everything that decides a verdict, for level 6's hash.
 def validation_constants() -> list[object]:
     return [
         VALIDATION_VERSION,

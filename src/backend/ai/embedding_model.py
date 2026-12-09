@@ -92,8 +92,13 @@ PROFILES: dict[str, EmbeddingProfile] = {
     )
 }
 
-# The model the index is built with and queried with, unless --model says otherwise.
-DEFAULT_MODEL = "Qwen/Qwen3-Embedding-4B"
+# The model the index is built with and queried with, unless --model says otherwise
+# (KNOWLEDGE_L0_MODEL; an unknown name stops the start, see get_profile()).
+DEFAULT_MODEL = settings.knowledge_l0_model
+
+# Simultaneous requests of the index build to the vllm-embed server (also its --max-num-seqs in
+# docker-compose.yaml; measured: 24 give the top speed on the 4B model).
+EMBEDDING_THREADS = 24
 
 
 # Profile of a known model; an unknown name is an error, never a silent guess.
@@ -129,7 +134,7 @@ class VllmEmbedding:
         self._model_name = model_name
         self._dimension = get_profile(model_name).dimension
         self._url = f"{vllm_embed_url()}/embeddings"
-        self._threads = settings.embedding_threads
+        self._threads = EMBEDDING_THREADS
 
     # One request: the vectors of `texts`, in order. Any HTTP or shape error stops the build;
     # nothing is retried quietly, because a wrong vector would be written to the index.
@@ -146,7 +151,7 @@ class VllmEmbedding:
         return vectors
 
     # Embed `documents` in order, yielding one unit-length vector at a time. Up to
-    # `settings.embedding_threads` requests of `batch_size` windows are in flight; the server
+    # `EMBEDDING_THREADS` requests of `batch_size` windows are in flight; the server
     # regroups them into its own steps. `parallel` is ignored, kept for the build's protocol.
     def embed(
         self, documents: Iterable[str], batch_size: int = 16, parallel=None

@@ -113,7 +113,7 @@ def active_product_safety_run(
 
 
 # `active` is the active_product_safety_run() result when the caller already read it in the same
-# transaction (the level 2 dossiers read it once for every product instead of once per product).
+# transaction (the level 4 dossiers read it once for every product instead of once per product).
 def safety_metadata(
     connection: Connection,
     herb_id: int,

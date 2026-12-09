@@ -420,6 +420,13 @@ export interface SessionResponse {
   documentCounts?: Record<string, number>;
 }
 
+// Whether the learning has closed the chat (GET /api/learning-notice, every visitor), and for how
+// long when it is known.
+export interface LearningNotice {
+  inProgress: boolean;
+  etaSeconds: number | null;
+}
+
 export interface StartupStatus {
   status: "initializing" | "ready" | "degraded";
   message: string | null;
@@ -591,6 +598,26 @@ export interface LearningDatasetState {
   stoppedSize?: number | null;
 }
 
+// The failure of a learning run, with its whole stack trace, for the admin's error window
+// (migration 064, backend.core.error_report); only the admin receives it.
+export interface LearningError {
+  code: string | null;
+  type: string;
+  message: string;
+  trace: string;
+  level: number | null;
+  language: string | null;
+  runId: number | null;
+  step: string | null;
+  unitsDone: number | null;
+  unitsTotal: number | null;
+  model: string | null;
+  timeUtc: string;
+  python: string;
+  host: string;
+  pid: number;
+}
+
 export interface LearningLevelState {
   level: number;
   implemented: boolean;
@@ -605,6 +632,10 @@ export interface LearningLevelState {
   // What the level's vLLM server generates now: all requests' tokens per second (null until
   // measured) and the requests it generates for; null when the level does not work on vLLM.
   generation?: { tokensPerSecond: number | null; activeRequests: number } | null;
+  // The requests the embedding server computes and has queued, on a level that embeds; else null.
+  // What a running level 1 found while analysing its pairs; null otherwise.
+  details?: { pairs?: number; ambiguous?: number; cache_hits?: number; batches?: number } | null;
+  embedRequests?: { running: number; waiting: number } | null;
   // While a level-2 run prepares its dossiers: its step and the step's subjects done of how many
   // (null when the step does not count them); null otherwise.
   preparation?: { step: string; done: number | null; total: number | null } | null;
@@ -615,6 +646,8 @@ export interface LearningLevelState {
   // The loop of level 5, which never ends on its own: its newest run's figures in place of a time
   // left; null on the other levels and before its first run.
   loop?: LearningLoopState | null;
+  // The failure of the level's newest run; null when it did not fail.
+  error?: LearningError | null;
 }
 
 export interface LearningLoopState {
@@ -631,7 +664,7 @@ export interface LearningLoopState {
 // The search formula's evaluation, the fifth job of the learning window (plan 8.5); the last
 // evaluation's result is "proposed" (a better formula went to the chat) or "not_better".
 export interface LearningFormulaState {
-  status: "running" | "stopping" | "paused_for_report" | "queued" | "stopped" | "evaluated" | "not_evaluated";
+  status: "running" | "stopping" | "paused_for_report" | "queued" | "stopped" | "failed" | "evaluated" | "not_evaluated";
   phase: string | null;
   unitsDone: number | null;
   unitsTotal: number | null;
@@ -646,6 +679,7 @@ export interface LearningFormulaState {
   stoppedDone?: number | null;
   stoppedTotal?: number | null;
   dataset?: LearningDatasetState;
+  error?: LearningError | null;
 }
 
 export interface LearningState {
@@ -654,7 +688,8 @@ export interface LearningState {
   externalBuild: boolean;
   pausedForReport: boolean;
   queue: number[];
-  lastExit: { level?: number; outcome?: string; exitCode?: number | null; error?: string | null; finishedUtc?: string } | null;
+  // `log`: what a failed process wrote since it started, for a failure before its run existed.
+  lastExit: { level?: number; outcome?: string; exitCode?: number | null; error?: string | null; log?: string | null; finishedUtc?: string } | null;
   levels: LearningLevelState[];
   formula?: LearningFormulaState;
   // Per language with a published L1: the fragments new to it and gone from the index (plan 5.4c);

@@ -71,7 +71,6 @@
       MESSAGE_CLASSIFICATION_TIMEOUT_SECONDS: ${MESSAGE_CLASSIFICATION_TIMEOUT_SECONDS:-10}
       MESSAGE_CLASSIFICATION_MAX_OUTPUT_TOKENS: ${MESSAGE_CLASSIFICATION_MAX_OUTPUT_TOKENS:-300}
       HERB_ASSOCIATION_AI_BASE: ${HERB_ASSOCIATION_AI_BASE:-http://host.docker.internal:11434/v1}
-      HERB_ASSOCIATION_AI_MODEL: ${HERB_ASSOCIATION_AI_MODEL:-qwen3.5:9b}
       HERB_ASSOCIATION_AI_MAX_UNITS: ${HERB_ASSOCIATION_AI_MAX_UNITS:-6}
       HERB_ASSOCIATION_AI_MAX_PAIRS: ${HERB_ASSOCIATION_AI_MAX_PAIRS:-20}
       HERB_ASSOCIATION_AI_MAX_INPUT_CHARS: ${HERB_ASSOCIATION_AI_MAX_INPUT_CHARS:-100000}
@@ -88,14 +87,17 @@
       HERB_SAFETY_BUILD_TIMEOUT_SECONDS: ${HERB_SAFETY_BUILD_TIMEOUT_SECONDS:-86400}
       HERB_SAFETY_MINISTRAL_BATCH_SIZE: ${HERB_SAFETY_MINISTRAL_BATCH_SIZE:-10}
       HERB_SAFETY_DEDUP_MODEL: ${HERB_SAFETY_DEDUP_MODEL:-gemma4:12b}
-      HERB_SAFETY_GENERATION_MODEL: ${HERB_SAFETY_GENERATION_MODEL-ministral-3:8b}
       HERB_SAFETY_EXTENSION_PRODUCTS: ${HERB_SAFETY_EXTENSION_PRODUCTS:-}
-      KNOWLEDGE_L1_MODEL: ${KNOWLEDGE_L1_MODEL:-vllm-qwen3.5:4b}
-      KNOWLEDGE_L2_MODEL: ${KNOWLEDGE_L2_MODEL:-vllm-qwen3.5:4b}
+      KNOWLEDGE_L0_MODEL: ${KNOWLEDGE_L0_MODEL:-}
+      KNOWLEDGE_L1_MODEL: ${KNOWLEDGE_L1_MODEL:-}
+      KNOWLEDGE_L2_MODEL: ${KNOWLEDGE_L2_MODEL:-}
       KNOWLEDGE_L3_MODEL: ${KNOWLEDGE_L3_MODEL:-vllm-qwen3.5:4b}
       KNOWLEDGE_L4_MODEL: ${KNOWLEDGE_L4_MODEL:-vllm-qwen3.5:4b}
+      KNOWLEDGE_L5_MODEL: ${KNOWLEDGE_L5_MODEL:-vllm-qwen3.5:4b}
+      KNOWLEDGE_L6_MODEL: ${KNOWLEDGE_L6_MODEL:-vllm-qwen3.5:4b}
+      KNOWLEDGE_L7_MODEL: ${KNOWLEDGE_L7_MODEL:-vllm-qwen3.5:4b}
       KNOWLEDGE_ENGLISH_ENABLED: ${KNOWLEDGE_ENGLISH_ENABLED:-false}
-      HERB_CONDITION_TOP_FORMULA: ${HERB_CONDITION_TOP_FORMULA:-2*L1+L2+100*L3}
+      HERB_CONDITION_TOP_FORMULA: ${HERB_CONDITION_TOP_FORMULA:-2*N1+N2+100*N3}
       SEARCH_SCORE_FORMULA: ${SEARCH_SCORE_FORMULA:-4*P1+2*P2+(K+1)/(K+L)+2*(K+1)/(K+V)}
       SEARCH_RRF_K: ${SEARCH_RRF_K:-10}
       SEARCH_MIN_SEMANTIC_SIMILARITY: ${SEARCH_MIN_SEMANTIC_SIMILARITY:-0.5}
@@ -219,7 +221,8 @@
   # Measured on the RTX 3500 Ada at 55 W (2026-11-23/24): fp8_per_tensor weights, bf16 for the rest and
   # fp8 KV cache, 24 simultaneous requests of 16 windows: 21 windows/s (about 42 min for the whole
   # corpus), nDCG@10 the same as bf16 weights. The 0.6B model did 103 windows/s but ranks worse.
-  # EMBEDDING_THREADS from .env (the simultaneous requests of the build) is also --max-num-seqs.
+  # The simultaneous requests of the build (EMBEDDING_THREADS in ai/embedding_model.py) are also
+  # --max-num-seqs.
   # The speed is the same at 0.45, 0.6 and 0.8 (the GPU is compute-bound, not KV-cache-bound).
   # 0.8 leaves ~1.3 GB for the desktop and browser: at 0.9 the VRAM filled up, Windows moved part of it
   # to system RAM and the build ran 3 to 8 times slower at 100 % load but ~35 W (measured 2026-11-23).
@@ -246,14 +249,14 @@
               count: 1
               capabilities: [gpu]
     command:
-      - --model=Qwen/Qwen3-Embedding-4B
-      - --served-model-name=Qwen/Qwen3-Embedding-4B
+      - --model=${KNOWLEDGE_L0_MODEL:-Qwen/Qwen3-Embedding-4B}
+      - --served-model-name=${KNOWLEDGE_L0_MODEL:-Qwen/Qwen3-Embedding-4B}
       - --quantization=fp8_per_tensor
       - --runner=pooling
       - --dtype=bfloat16
       - --kv-cache-dtype=fp8
       - --max-model-len=2048
-      - --max-num-seqs=${EMBEDDING_THREADS:-24}
+      - --max-num-seqs=24
       - --gpu-memory-utilization=0.8
     networks: [internal]
   # The only container with the Docker socket, which is root-equivalent on the host. It can start and

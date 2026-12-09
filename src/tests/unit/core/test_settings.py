@@ -52,7 +52,7 @@ class SettingsTests(unittest.TestCase):
         )
         association = Settings.from_env(
             {
-                "HERB_ASSOCIATION_AI_MODEL": "local:test",
+                "KNOWLEDGE_L1_MODEL": "ollama-qwen3.5:4b",
                 "HERB_ASSOCIATION_AI_MAX_PAIRS": "3",
                 "HERB_ASSOCIATION_AI_MAX_PASSAGE_CHARS": "800",
                 "HERB_SAFETY_AI_MAX_REQUESTS": "25",
@@ -60,7 +60,7 @@ class SettingsTests(unittest.TestCase):
                 "HERB_SAFETY_AI_MAX_OUTPUT_TOKENS": "4096",
             }
         )
-        self.assertEqual(association.herb_association_ai_model, "local:test")
+        self.assertEqual(association.herb_association_ai_model, "qwen3.5:4b")
         self.assertEqual(association.herb_association_ai_max_pairs, 3)
         self.assertEqual(association.herb_association_ai_max_passage_chars, 800)
         self.assertEqual(association.herb_association_ai_max_units, 6)
@@ -117,10 +117,10 @@ class SettingsTests(unittest.TestCase):
             {"PUBLIC_ORIGIN": "https://public.example\n.evil.example"},
             {"PUBLIC_ORIGIN": "*"},
             {"HERB_CONDITION_TOP_FORMULA": "__import__('os').system('x')"},
-            {"HERB_CONDITION_TOP_FORMULA": "L1**9"},
-            {"HERB_CONDITION_TOP_FORMULA": "L4+L1"},
-            {"HERB_CONDITION_TOP_FORMULA": "1/(L1-1)"},
-            {"HERB_CONDITION_TOP_FORMULA": "2*L1+"},
+            {"HERB_CONDITION_TOP_FORMULA": "N1**9"},
+            {"HERB_CONDITION_TOP_FORMULA": "N4+N1"},
+            {"HERB_CONDITION_TOP_FORMULA": "1/(N1-1)"},
+            {"HERB_CONDITION_TOP_FORMULA": "2*N1+"},
         ):
             with self.subTest(env=env), self.assertRaises(ValueError):
                 Settings.from_env(env)

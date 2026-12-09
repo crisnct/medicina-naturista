@@ -62,7 +62,7 @@ class SearchSignalsTests(unittest.TestCase):
         self.assertEqual(_signals("dB"), search.SearchSignals(False, True, False, True, False))
 
     def test_from_code_rejects_empty_and_unknown_codes(self):
-        # E is the level-5 questions signal (plan 2026-12-08, 8); F is no signal.
+        # E is the level-7 questions signal (plan 2026-12-08, 8); F is no signal.
         for code in ("", "  ", "F", "ABF"):
             with self.subTest(code=code), self.assertRaises(ValueError):
                 search.SearchSignals.from_code(code)

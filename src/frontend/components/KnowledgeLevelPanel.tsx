@@ -124,7 +124,7 @@ function KnowledgeAncestors({ item, language }: { item: KnowledgeItem; language:
       {!terminal && <button type="button" disabled={query.isFetching} onClick={() => void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch())}>{tr("interface.herb_evidence_retry")}</button>}
     </div>}
     {page && page.levels.length === 0 && <p>{tr("interface.knowledge_ancestors_empty")}</p>}
-    {items.map((ancestor) => <KnowledgeItemCard key={ancestor.itemId} item={ancestor} level={page?.level ?? 1} language={language} />)}
+    {items.map((ancestor) => <KnowledgeItemCard key={ancestor.itemId} item={ancestor} level={page?.level ?? 3} language={language} />)}
     {!terminal && page && page.levels.length > 0 && <>
       <p className="herb-evidence-count" role="status">{tr("interface.knowledge_shown", { visible_count: number(items.length), total_count: number(page.total) })}</p>
       {query.hasNextPage && !query.isError && <button type="button" disabled={query.isFetching} onClick={() => void query.fetchNextPage()}>{query.isFetchingNextPage ? tr("interface.knowledge_loading") : tr("interface.herb_evidence_more")}</button>}
@@ -147,8 +147,8 @@ function KnowledgeItemCard({ item, level, language }: { item: KnowledgeItem; lev
     <p className="knowledge-badges">
       <span className="knowledge-badge">{tr(KIND_LABELS[item.kind])}</span>
       {item.relevance === "low" && <span className="knowledge-badge knowledge-badge-muted">{tr("interface.knowledge_low_relevance")}</span>}
-      {level === 4 && <span className="knowledge-badge knowledge-badge-deduction">{tr("interface.knowledge_deduction")}</span>}
-      {level === 5 && <span className="knowledge-badge knowledge-badge-deduction">{tr("interface.knowledge_free_hypothesis")}</span>}
+      {level === 6 && <span className="knowledge-badge knowledge-badge-deduction">{tr("interface.knowledge_deduction")}</span>}
+      {level === 7 && <span className="knowledge-badge knowledge-badge-deduction">{tr("interface.knowledge_free_hypothesis")}</span>}
       {item.verificationStatus && <span className="knowledge-badge">{tr(VERIFICATION_LABELS[item.verificationStatus])}</span>}
       {item.conflict && <span className="knowledge-badge knowledge-badge-conflict">{tr("interface.knowledge_conflict")}</span>}
       {item.methods && <span className="knowledge-badge">{tr(item.methods === "both" ? "interface.knowledge_methods_both" : "interface.knowledge_methods_kge_only")}</span>}
@@ -162,7 +162,7 @@ function KnowledgeItemCard({ item, level, language }: { item: KnowledgeItem; lev
       {item.sourceCount > 0
         ? <button type="button" className="link-button" aria-expanded={sourcesOpen} onClick={() => setSourcesOpen((open) => !open)}>{tr("interface.knowledge_sources", { count: number(item.sourceCount) })}</button>
         : <span className="knowledge-missing">{tr("interface.knowledge_no_sources")}</span>}
-      {level >= 2 && <button type="button" className="link-button" aria-expanded={ancestorsOpen} disabled={item.ancestorCount === 0} onClick={() => setAncestorsOpen((open) => !open)}>{tr("interface.knowledge_ancestors", { count: number(item.ancestorCount) })}</button>}
+      {level >= 4 && <button type="button" className="link-button" aria-expanded={ancestorsOpen} disabled={item.ancestorCount === 0} onClick={() => setAncestorsOpen((open) => !open)}>{tr("interface.knowledge_ancestors", { count: number(item.ancestorCount) })}</button>}
     </p>
     {sourcesOpen && <KnowledgeSources item={item} language={language} />}
     {ancestorsOpen && <KnowledgeAncestors item={item} language={language} />}
@@ -255,7 +255,7 @@ export function KnowledgeLevelPanel({ message }: { message: KnowledgeLevelMessag
           {dossierTypes.map((entry) => <option key={entry.type} value={entry.type}>{`${tr(DOSSIER_LABELS[entry.type])} (${number(entry.count)})`}</option>)}
         </select>
       </label>}
-      {message.level === 1 && <label htmlFor={relevanceId}>{tr("interface.knowledge_relevance_filter")}
+      {message.level === 3 && <label htmlFor={relevanceId}>{tr("interface.knowledge_relevance_filter")}
         <select id={relevanceId} value={relevance ?? "all"} onChange={(event) => setRelevance(event.target.value === "all" ? null : event.target.value as KnowledgeRelevance)}>
           <option value="all">{tr("common.all")}</option>
           <option value="normal">{tr("interface.knowledge_relevance_normal")}</option>

@@ -1,4 +1,4 @@
-"""Precompute L1, L2 and L3 per product and condition for the active positive generation.
+"""Precompute N1, N2 and N3 per product and condition for the active positive generation.
 
 Lives apart from herb_positive_repository.py because that file's source hash is part of the
 ranking's semantic fingerprint: editing it would mark every published ranking stale.
@@ -16,8 +16,8 @@ from backend.ai.herb_positive_repository import PositiveRepository, active_key, 
 from backend.core.language import current_language
 from backend.core.operation_context import checkpoint
 
-# L1 reuses the classified evidence: a fragment counts once however often it mentions the product.
-L1_SQL = (
+# N1 reuses the classified evidence: a fragment counts once however often it mentions the product.
+N1_SQL = (
     "SELECT herb_id,medical_condition_id,count(DISTINCT chunk_id)::int FROM herb_positive_evidence "
     "WHERE run_id=%s AND label='positive' GROUP BY herb_id,medical_condition_id"
 )
@@ -92,7 +92,7 @@ def rebuild_condition_scores(repository: PositiveRepository | None = None) -> di
             raise ValueError("CONDITION_SCORES_RANKING_MISMATCH")
         title = {
             (herb_id, condition_id): count
-            for herb_id, condition_id, count in connection.execute(L1_SQL, (run_id,))
+            for herb_id, condition_id, count in connection.execute(N1_SQL, (run_id,))
         }
         text = _text_fragments(connection, matcher, condition_ids, eligible)
         rows = [

@@ -1,7 +1,7 @@
-"""Inputs of the level 2 dossiers (plan section 26), read once per build in one index snapshot.
+"""Inputs of the level 4 dossiers (plan section 26), read once per build in one index snapshot.
 
 Nothing here is new retrieval. A condition's dossier is computed from the data
-(knowledge_dossier_condition): its L1 facts, the chat's top of products for it with the sentence of
+(knowledge_dossier_condition): its L3 facts, the chat's top of products for it with the sentence of
 each recommendation the positive ranking found, the prohibitions found in the sources, and the
 counts of the chat's "Căutare afecțiuni" (ai/search.py rank() with the conditions signal alone);
 the model writes only its short introduction. A product's lists and fragments are those of the
@@ -50,8 +50,7 @@ from backend.ai.knowledge_dossier_free import (
     is_free,
 )
 from backend.ai.knowledge_dossier_product import ProductProhibition, product_dossier
-from backend.ai.knowledge_l1 import CatalogLinker, model_text, strip_diacritics
-from backend.ai.knowledge_l2 import (
+from backend.ai.knowledge_dossiers import (
     CONDITION_SECTIONS,
     FREE_SECTIONS,
     INTRO_FACT_CHARS,
@@ -62,6 +61,7 @@ from backend.ai.knowledge_l2 import (
     build_request,
     worth_asking,
 )
+from backend.ai.knowledge_facts import CatalogLinker, model_text, strip_diacritics
 from backend.ai.knowledge_repository import Fragment
 from backend.ai.search import SearchSignals, rank
 from backend.config import Settings
@@ -93,7 +93,7 @@ class Subject:
     # free:<hash of the group's facts>.
     unit: str
     kind: str
-    # The knowledge items' subject key: condition:<name> or herb:<Romanian name>, as at level 1; a
+    # The knowledge items' subject key: condition:<name> or herb:<Romanian name>, as at level 3; a
     # free dossier's unit.
     key: str
     title: str
@@ -201,7 +201,7 @@ def _unique(facts: Iterable[DossierFact]) -> list[DossierFact]:
 
 
 # A product's properties and constituents: the canonical B terms of its `property` and `contains`
-# facts (term:<name>, synonyms merged at level 1), most documents first. A phrase, a dose or a
+# facts (term:<name>, synonyms merged at level 3), most documents first. A phrase, a dose or a
 # catalog entity is no term, so it stays out.
 def _terms(facts: Iterable[DossierFact]) -> list[str]:
     counts: dict[str, int] = {}
@@ -516,7 +516,7 @@ def _condition_plans(
 
 
 # The sentences of the index that name each product key, for the products the library says nothing
-# else about (no recommendation, no fact): the same name matching as level 1, the sentence around
+# else about (no recommendation, no fact): the same name matching as level 3, the sentence around
 # the first place the name is written.
 def mentions(
     keys: set[str], fragments: Iterable[DossierFragment], linker: CatalogLinker
@@ -703,7 +703,7 @@ def free_facts(fact_rows: Iterable[FactRow]) -> list[DossierFact]:
 class FreeGrouping:
     plans: list[DossierPlan]
     # How the facts were grouped, for the run's counters (plan 26.8): free facts, facts without an
-    # embedding, grouped by HDBSCAN, attached afterwards, left as level-1 facts only.
+    # embedding, grouped by HDBSCAN, attached afterwards, left as level-3 facts only.
     counters: dict[str, int]
 
 

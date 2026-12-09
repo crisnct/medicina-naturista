@@ -23,7 +23,7 @@ a chosen LLM to draft a structured report, rendered as a PDF and optionally emai
 
 **Privacy is a design constraint, not a feature.** Documents, fragmentation, indexing, retrieval,
 message classification and condition identification all run locally. Only the consultation profile,
-the fragments the user approved and the level 2 dossiers of the report's conditions (a derived
+the fragments the user approved and the level 4 dossiers of the report's conditions (a derived
 synthesis of the corpus, decided by the user on 2026-12-01) ever leave the machine, and only to the
 model picked for that one report.
 
@@ -131,8 +131,14 @@ translates it. Codes are part of the API contract (`INDEX_MAINTENANCE`, `INDEX_R
 3. **`TEXT_REPR_VERSION`** (`ai/index_constants.py`) is a shared constant, not an env var.
    Changing it makes the next index build reprocess every document and makes the running backend
    reject the old index until resynced.
-4. **Index publication is atomic.** A failed build leaves the previous generation and embedding
-   dimension intact. Search may answer `503` while a sync runs.
+4. **Index publication is several transactions, fenced by a marker** (plan 2026-11-30, level 0).
+   The first write puts `sync_metadata.index_publication`; the last transaction publishes the new
+   generation and deletes it. While it exists `read_metadata` answers
+   `INDEX_PUBLICATION_INCOMPLETE` (nobody reads a half-written index) and no level above 0 starts;
+   the next level 0 run continues from the documents already written. A build that fails before
+   its first write leaves the previous generation and embedding dimension intact. Search may
+   answer `503` while a sync runs. Keep every write of a document in its own transaction and the
+   marker check in `read_metadata`.
 5. **Migrations are append-only.** Add `NNN_description.sql`; never edit an applied file. The web
    app does not migrate at startup — `scripts/migrate_database.py` and the index build do.
 6. **Report model catalog is one source of truth:** `core/report_models.py`. The `ReportModel`
@@ -171,32 +177,48 @@ aliases for the Windows lock.
 - Message classification and unknown-condition identification use **only** the host Ollama model
   (`MEDICAL_CONDITION_AI_LOCAL_MODEL`, temperature 0, strict JSON schema), with no fallback to a
   cloud provider. A failure degrades gracefully to the existing flow; it never escalates.
-- Multilevel knowledge (migration `047`): `KNOWLEDGE_L1_MODEL` … `KNOWLEDGE_L5_MODEL`
+- Levels 0-2 (plan 2026-11-30): `scripts.build_knowledge --level 0|1|2` run the index sync
+  (`scripts/knowledge_index_build.py`, wrapping `build_hybrid_index.build`), the positive rankings
+  and condition scores (`knowledge_rankings_build.py`) and the safety lists (`knowledge_safety_build.py`,
+  `--caution` for the warnings); `scripts/build_hybrid_index.py` is only level 0's own CLI. Their
+  hashes (`ai/knowledge_index_levels.py`) are what the learning window compares. **Never edit
+  `ai/herb_association_classification.py`, `herb_association_rules.py`, `herb_positive_repository.py`
+  or `herb_association_scope.py` for comments or renames**: their source is part of the ranking's
+  semantic fingerprint (`semantic_config`), so any edit makes every published ranking stale. The
+  chat is closed (`503 LEARNING_IN_PROGRESS`, `GET /api/learning-notice`) while any level runs, and a
+  failed run keeps its error (`knowledge_runs.error`, migration `064`) for the admin's error window.
+- Level numbers (plan 2026-11-30, migration `063`): 0 index, 1 positive rankings, 2 safety lists, 3 facts,
+  4 dossiers, 5 themes and rules, 6 links (hypotheses of the discovery), 7 free hypotheses; the job 9 is the
+  search formula's evaluation. Names kept from before the renumbering because they are stored: counters
+  (`l1_run_id`, `l2_run_id`, `l3_run_id`), notice kinds (`l5_*`), text keys (`knowledge_l4_*`), the
+  `l5_questions` JSON, and the modules `knowledge_l3/l4/l5.py` (`l1` there means the facts, `l5` the dreams).
+  The product tops' variables are N1, N2, N3.
+- Multilevel knowledge (migration `047`): `KNOWLEDGE_L3_MODEL` … `KNOWLEDGE_L7_MODEL`
   must name a local Ollama or vLLM model of the report catalog (validated in `config.py`); the corpus
   never goes to an external provider. The levels are Romanian-only unless
   `KNOWLEDGE_ENGLISH_ENABLED` is on: take the languages from `config.knowledge_languages`, never
-  from `LANGUAGES`, in the build, the learning control, the chat view and the questions signal. Provenance is `chunks.text_sha256`, never `chunk_id`. Level 1
-  is built by `scripts/build_knowledge.py --level 1` on the host (logic in `ai/knowledge_l1.py`,
+  from `LANGUAGES`, in the build, the learning control, the chat view and the questions signal. Provenance is `chunks.text_sha256`, never `chunk_id`. Level 3
+  is built by `scripts/build_knowledge.py --level 3` on the host (logic in `ai/knowledge_facts.py`,
   SQL in `ai/knowledge_repository.py`): a claim is kept only when its quote is located in the
   fragment, and the stored quote is the fragment's text, never the model's. Bump
-  `knowledge_l1.OUTPUT_VERSION` when the meaning of the stored output changes: every unpublished
+  `knowledge_facts.OUTPUT_VERSION` when the meaning of the stored output changes: every unpublished
   run with the old prompt hash is then abandoned and the cache is not reused. The same build then
   consolidates the claims into `fact` items and `kg_edges` (`ai/knowledge_consolidation.py`,
   migration `048`); bump `CONSOLIDATION_VERSION` when facts or edges change meaning (the next run
   rebuilds from the cache). The graph cleanup there (relation signatures, denied uses, empty terms)
   keeps a fact without its edge and records why in `edge_rejected`. Every processed fragment is recorded in `knowledge_run_fragments`, which
-  the learning control compares with `chunks` for the new and removed fragments; a level 1 that
+  the learning control compares with `chunks` for the new and removed fragments; a level 3 that
   would withdraw the sources of over a fifth of its fragments starts only with the admin's
-  `confirm_removal`. Level 2 (`--level 2`, `scripts/knowledge_level_two.py`, logic in
-  `ai/knowledge_l2.py`) builds the dossiers of every condition and every catalog product from
+  `confirm_removal`. Level 4 (`--level 4`, `scripts/knowledge_dossiers_build.py`, logic in
+  `ai/knowledge_dossiers.py`) builds the dossiers of every condition and every catalog product from
   the inputs the chat already uses (`ai/knowledge_dossier_inputs.py`: the conditions search
   `rank()` with only signal A, `herb_conditions_for`, `evidence_chunk_ids`, the condition top);
   reuse them, never add a retrieval of its own. A condition's dossier is computed from
   the data (`ai/knowledge_dossier_condition.py`); the model writes only its introduction (3-10
   sentences). A product's dossier uses no model (`ai/knowledge_dossier_product.py`). The facts that name no catalog entity form the free dossiers (`ai/knowledge_dossier_free.py`): grouped by their embeddings with HDBSCAN (scikit-learn, imported lazily, dev lock only, never the web image), listed from the data, titled and summarized by the model; the grouping constants are part of the level's prompt hash. A dossier's body is JSON (`ai/knowledge_dossier_body.py`); the chat and the embedding read its `render_text()`. A summary sentence is kept only with a valid fact
   citation or a located quote, and the product safety messages (model knowledge) never enter the
-  dossier model's input: they are attached verbatim, labelled. Bump `knowledge_l2.OUTPUT_VERSION`
-  when the dossier output changes meaning. Level 3 (`--level 3`, `scripts/knowledge_level_three.py`;
+  dossier model's input: they are attached verbatim, labelled. Bump `knowledge_dossiers.OUTPUT_VERSION`
+  when the dossier output changes meaning. Level 5 (`--level 5`, `scripts/knowledge_level_three.py`;
   logic in `ai/knowledge_themes.py`, `ai/knowledge_theme_patterns.py`, `ai/knowledge_l3.py`) groups
   only the published condition dossiers into themes (products and free dossiers did not group; a
   theme lists its conditions' most recommended products), with the free dossiers' HDBSCAN on each
@@ -204,51 +226,51 @@ aliases for the Windows lock.
   the start of a template; they stay for the routing at answer time); a theme over a tenth of the
   conditions is a catch-all and is dissolved, and a grouping that misses its gates stops the run
   (`KNOWLEDGE_THEME_GATES_FAILED`). The model only names a theme and writes its summary, with level
-  2's citation checks (`knowledge_l2.parse_answer`, the members standing for the facts); the
+  4's citation checks (`knowledge_dossiers.parse_answer`, the members standing for the facts); the
   patterns and gaps are counted and worded from text templates, with no model. A theme's body is a
   `dossier/1` JSON of kind `theme`, its vector the centroid of its members' grouping vectors, its
-  ancestors its dossiers and their facts. Level 3 also mines the rules (`ai/knowledge_rules.py`,
+  ancestors its dossiers and their facts. Level 5 also mines the rules (`ai/knowledge_rules.py`,
   migration `055`, plan 5.2): `helps|unsafe(X, C) <= property|contains(X, B)` over the graph of the
-  level 1 that level 2 was built on (`counters.l1_run_id`, never the newest level 1), counted with
+  level 3 that level 4 was built on (`counters.l1_run_id`, never the newest level 3), counted with
   sparse matrices in products, distinct documents and lift, without a model (the code writes the
-  text); a rule's parents are the level-1 facts of its instances, and its hidden-pairs recall@200
+  text); a rule's parents are the level-3 facts of its instances, and its hidden-pairs recall@200
   ("one book left out") goes into the run's counters. The grouping, pattern and rule constants are
   part of the level's prompt hash; bump `knowledge_l3.OUTPUT_VERSION` when the output changes meaning.
-  Level 4 (`--level 4`, `scripts/knowledge_level_four.py`, plan 6, E11c) reads the graph of the
-  level 1 that level 3 was built on. Its deterministic validation (`ai/knowledge_l4_validation.py`,
+  Level 6 (`--level 6`, `scripts/knowledge_level_four.py`, plan 6, E11c) reads the graph of the
+  level 3 that level 5 was built on. Its deterministic validation (`ai/knowledge_l4_validation.py`,
   plan 6.5, no model, the last word) calls an edge anchored when its passages (one fragment's read
   together) name its object and the passage or its section path its subject; on the strict relations
   (`causes`, `interacts`, the safety relations) an unanchored edge is rejected, on the others it is
   kept, labelled, and never closes a path. Every relation rejects a denied or absent object, a
   reversed `causes` and an `interacts` worded as a synergy; the phrases are part of the level's hash.
   The literature-based discovery (`ai/knowledge_lbd.py`: the closed
-  A-B-C patterns P, K, S, N, W over the validated graph, the level-3 rules' predictions, the
+  A-B-C patterns P, K, S, N, W over the validated graph, the level-5 rules' predictions, the
   novelty filter against facts and level-0 co-mentions, sparse products; `ai/knowledge_lbd_holdout.py`:
   the hidden-books evaluation, whose figures go into the run's counters) ranks by Adamic-Adar
   (`RANKING_MEASURES["all"]`, the user's decision; the learned ranker of E11b,
   `ai/knowledge_lbd_ranker.py`, is only measured by `scripts/evaluate_lbd.py`), the robust
-  candidates first (a path survives leaving out any book). `KNOWLEDGE_L4_MODEL` writes only the
+  candidates first (a path survives leaving out any book). `KNOWLEDGE_L6_MODEL` writes only the
   hypotheses and connections (`ai/knowledge_l4.py`), no precautions: several samples per candidate
   with thinking and a high temperature (self-consistency), kept only in the run's language, when the
   mechanism reaches the condition through an anchored edge, a general term (`GENERAL_PRODUCTS`) only
   with a direct link to the condition or a second term, and names no catalog entity outside the
   inputs; Chain-of-Verification at temperature 0 is a signal, never decisive. The precautions (kind
   `precaution`, migration `056`), safety conflicts and research gaps are worded by the code from the
-  W paths and the products' existing warnings (quoted verbatim, origin `warning`); the level-3
+  W paths and the products' existing warnings (quoted verbatim, origin `warning`); the level-5
   `unsafe` rules give none. A run carries the published
   model items (re-derived on the new graph; their status from later level-0 windows, check 6),
-  explores untried candidates (the connections: every one left, round-robin across products, `NEW_CONNECTIONS` None, no limit; decided 2026-12-07) and keeps at most `MODEL_ITEMS_MAX` hypotheses plus every connection that still derives. At answer time the level-4
+  explores untried candidates (the connections: every one left, round-robin across products, `NEW_CONNECTIONS` None, no limit; decided 2026-12-07) and keeps at most `MODEL_ITEMS_MAX` hypotheses plus every connection that still derives. At answer time the level-6
   safety conflicts marked `report` about a recommended product in one of the
   report's conditions join the report's warnings (`knowledge_report.load_report_conflicts`).
-  Level 5 (`--level 5`, `scripts/knowledge_level_five.py`, logic in `ai/knowledge_l5.py`, plan
+  Level 7 (`--level 7`, `scripts/knowledge_level_five.py`, logic in `ai/knowledge_l5.py`, plan
   2026-12-08, migrations `061`, `062`) is an endless loop, never part of "start all": it dreams free
-  hypotheses with `KNOWLEDGE_L5_MODEL` (vLLM qwen3.5-4b, thinking on, 1,024 tokens) from seeds drawn
-  from L1-L4 and the population, structures them, annotates them with the tribunal (`tribunal()`:
-  cited facts, L4 anchoring, safety edges, rediscovered uses, votes of L2/L3/L4, KGE, LBD), merges
+  hypotheses with `KNOWLEDGE_L7_MODEL` (vLLM qwen3.5-4b, thinking on, 1,024 tokens) from seeds drawn
+  from L3-L6 and the population, structures them, annotates them with the tribunal (`tribunal()`:
+  cited facts, L6 anchoring, safety edges, rediscovered uses, votes of L4/L5/L6, KGE, LBD), merges
   near duplicates and ranks them by Elo. The tribunal only annotates (the user's decision D11: the
   strict validation rules come later from the user); the judge prompts exist but the loop never calls
   them. A Thompson bandit over strategy × temperature is rewarded by a new item the tribunal calls
-  `plausible` whose pair is not already in L4 (`BANDIT_REWARD`, in the level's hash). The loop yields to any other job of the host agent (stop file reason `yield`, requeued
+  `plausible` whose pair is not already in L6 (`BANDIT_REWARD`, in the level's hash). The loop yields to any other job of the host agent (stop file reason `yield`, requeued
   after them); a stop, pause or yield abandons the requests in flight (`_gather`, no retries) so it
   ends in seconds. A restarted host agent takes a running build over from its job file (`adopt`) and publishes an epoch every `EPOCH_HOURS`; the first epoch of a language waits for the
   admin's review (`aiWork/knowledge-l5-review/run-N.md`, then `python -m scripts.knowledge_level_five
@@ -266,7 +288,7 @@ aliases for the Windows lock.
   remains; the report's condition dossiers go into the report prompt as a labelled, uncitable
   synthesis, for every report model, local or in the cloud, whole or split into parts that the
   batches take in turn
-  (`report_batches.partition_with_knowledge`); the level 1 conflicts of the report's conditions and
+  (`report_batches.partition_with_knowledge`); the level 3 conflicts of the report's conditions and
   products are appended to its warnings by the application. Nothing derived is ever evidence.
 - Model output is re-validated in `ai/report_validation.py`: recommendations citing fragments that
   do not exist are dropped, and a partially valid report is labelled as partial in chat and PDF.
@@ -274,7 +296,7 @@ aliases for the Windows lock.
 - Prompts are Markdown files loaded at runtime via `core/language.py::read_prompt`: the variant for
   Romanian `ai/prompts/<name>.md`, for English `ai/prompts/<name>_en.md` next to it, with the same JSON keys
   and citation rules. Edit both variants together. Every system prompt is written in English (the
-  level-1 one is still Romanian until its re-extraction is scheduled): the Romanian variant states
+  level-3 one is still Romanian until its re-extraction is scheduled): the Romanian variant states
   the output language and diacritics explicitly and keeps its examples in Romanian. JSON field
   names sent to a model are English; the report's are mapped back to the internal section names by
   `report_validation.from_model_keys`. Changing a prompt changes the hash of the results built
@@ -330,15 +352,15 @@ aliases for the Windows lock.
 One SQL query produces one score per fragment from the signals the user enabled:
 `4·P1 + 2·P2 + (K+1)/(K+L) + 2·(K+1)/(K+V)` (condition in title › condition in text › semantic ≥ lexical), the default
 of `SEARCH_SCORE_FORMULA` (grammar in `core/score_formula.py`, used by `ai/search.py`); L, V, Q and H are
-ranks (RRF) and `K` = `SEARCH_RRF_K`. Q (signal `D`, the level L1 questions) counts only when the
-formula names it and a published L1 run of the language was embedded with the index model; H (signal
-`E`, the questions of the published level 5, ticked by default since 2026-12-09) likewise with a published L5 run; otherwise
+ranks (RRF) and `K` = `SEARCH_RRF_K`. Q (signal `D`, the level L3 questions) counts only when the
+formula names it and a published L3 run of the language was embedded with the index model; H (signal
+`E`, the questions of the published level 7, ticked by default since 2026-12-09) likewise with a published L7 run; otherwise
 `effective_signals()` leaves it out, and the results carry the signals actually used. Changing weights or `K` changes retrieval quality —
 measure before and after with `scripts/evaluate_retrieval.py --content` against a labelled
 baseline, and say plainly that synthetic rankings validate the metric mechanism, not model quality.
 
 The formula is also searched for, never changed by the application: `scripts.build_knowledge --level 9`
-(`FORMULA_LEVEL`, the job number 5 until level 5 existed)
+(`FORMULA_LEVEL`, the job number 5 until the loop of free hypotheses took it)
 (`scripts/knowledge_formula.py`, logic in `ai/search_formula_learning.py`, plan 8.5/8.6) scores the formula in
 force and a grid of candidates, plus the weights learned from the reports' citation logs, on the
 signals of the 120 labelled queries computed once (a search with a formula that names every signal), and

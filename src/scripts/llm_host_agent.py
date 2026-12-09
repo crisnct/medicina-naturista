@@ -113,25 +113,30 @@ COLIBRI_PREFILL_WORKSPACE_MIB = 64
 # The knowledge build. It watches the stop file (knowledge_stop_file) and, once it appears,
 # finishes its requests in flight, stops the model servers it started, pauses its run and exits
 # with 130.
-# Levels 1-5 build knowledge; 9 is the search formula's evaluation (same script, same queue;
-# core.learning.FORMULA_LEVEL). Level 5 is a loop that runs until stopped (plan 2026-12-08, L5): it
+# Levels 0-7 are built by the knowledge build; 9 is the search formula's
+# evaluation (same script, same queue;
+# core.learning.FORMULA_LEVEL). Level 7 is a loop that runs until stopped (plan 2026-12-08, L5): it
 # always waits last in the queue, and it gives its place to any other level started while it runs
 # (D5): the agent stops it between two iterations, runs the others, then queues it again.
-KNOWLEDGE_LEVELS = frozenset({1, 2, 3, 4, 5, 9})
-LOOP_LEVEL = 5
-# The levels a stopped level takes with it from the queue (they build on it); level 5 and the
+SAFETY_LEVEL = 2
+FACTS_LEVEL = 3
+KNOWLEDGE_LEVELS = frozenset({0, 1, 2, 3, 4, 5, 6, 7, 9})
+LOOP_LEVEL = 7
+# The levels a stopped level takes with it from the queue (they build on it); level 7 and the
 # formula take none (nothing builds on them).
-_DEPENDENTS = {level: frozenset(range(level + 1, LOOP_LEVEL + 1)) for level in (1, 2, 3, 4)}
+_DEPENDENTS = {
+    level: frozenset(range(level + 1, LOOP_LEVEL + 1)) for level in (0, 1, 2, 3, 4, 5, 6)
+}
 
 
 # The queue's order: the levels in ascending order (a level builds on the one below), the formula
-# after them, the loop of level 5 last (it never ends on its own).
+# after them, the loop of level 7 last (it never ends on its own).
 def _ordered(levels: set[int]) -> list[int]:
     return sorted(levels, key=lambda level: (level == LOOP_LEVEL, level))
 
 
 KNOWLEDGE_STOP_NAME = "medicina-knowledge-build.stop"
-# The admin's "retry" for a level-4 build waiting for GPU memory before its KGE training; the build
+# The admin's "retry" for a level-6 build waiting for GPU memory before its KGE training; the build
 # watches it like the stop file (scripts.build_knowledge.RETRY_FILE_NAME).
 KNOWLEDGE_RETRY_NAME = "medicina-knowledge-build.retry"
 KNOWLEDGE_STOPPED_EXIT = 130
@@ -140,6 +145,13 @@ KNOWLEDGE_STOPPED_EXIT = 130
 KNOWLEDGE_JOB_NAME = "medicina-knowledge-build.job"
 # Where a failed build's error code is looked for (its last lines), e.g. KNOWLEDGE_BUILD_RUNNING.
 KNOWLEDGE_LOG_TAIL_BYTES = 8192
+# What a failed process's log section keeps for the admin's error window (plan 2026-11-30, 5.2):
+# the last bytes read, the last lines of the section, and the words that make an environment
+# variable a secret (backend.core.error_report has the same rules; this script is stdlib only).
+KNOWLEDGE_LOG_SECTION_BYTES = 1_000_000
+KNOWLEDGE_LOG_SECTION_LINES = 500
+_SECRET_NAME_RE = re.compile(r"PASSWORD|SECRET|TOKEN|KEY", re.IGNORECASE)
+_URL_PASSWORD_RE = re.compile(r"(\b[a-z][a-z0-9+.-]*://[^:/\s@]+:)[^@/\s]+@", re.IGNORECASE)
 _KNOWLEDGE_ERROR_RE = re.compile(r"\b((?:KNOWLEDGE|INDEX|VLLM)_[A-Z_]{3,})\b")
 
 _GB_RE = r"([0-9]+(?:\.[0-9]+)?)\s*GB"
@@ -918,13 +930,16 @@ class KnowledgeJobs:
         self._stopping = False
         # A local report holds the GPU: nothing starts until resume.
         self._paused = False
-        # The loop of level 5 is stopping to give its place to the levels started after it (D5):
+        # The loop of level 7 is stopping to give its place to the levels started after it (D5):
         # when it exits, it goes back to the end of the queue.
         self._yielding = False
         self._last: dict[str, Any] | None = None
-        # The admin confirmed that level 1 may withdraw the sources of the fragments that left the
-        # index; passed to the next level-1 process only (the run remembers it on its resumes).
+        # The admin confirmed that level 3 may withdraw the sources of the fragments that left the
+        # index; passed to the next level-3 process only (the run remembers it on its resumes).
         self._confirm_removal = False
+        # The admin asked for level 2's warnings (`--caution`) instead of its safety lists; passed
+        # to the next level-2 process only.
+        self._caution = False
         # The dataset size (`--size N`) of the queued levels and of the running one, kept for its
         # restart after a pause; a level without one runs on all its data.
         self._sizes: dict[int, int] = {}
@@ -980,11 +995,14 @@ class KnowledgeJobs:
         paused: bool,
         confirm_removal: bool = False,
         sizes: dict[int, int] | None = None,
+        caution: bool = False,
     ) -> dict[str, Any]:
         with self._lock:
             self._paused = paused
-            if confirm_removal and 1 in levels:
+            if confirm_removal and FACTS_LEVEL in levels:
                 self._confirm_removal = True
+            if caution and SAFETY_LEVEL in levels:
+                self._caution = True
             if self._stopping and self._level in levels:
                 self._stopping = False
                 _clear_stop_file()
@@ -1041,7 +1059,7 @@ class KnowledgeJobs:
             logger.info("knowledge_stop levels=%s", ",".join(map(str, sorted(named))))
             return self._snapshot()
 
-    # The admin's answer "retry" to a level-4 build that waits for GPU memory (its KGE training):
+    # The admin's answer "retry" to a level-6 build that waits for GPU memory (its KGE training):
     # the build measures again. A build that does not wait ignores the file.
     def retry(self) -> dict[str, Any]:
         with self._lock:
@@ -1114,8 +1132,10 @@ class KnowledgeJobs:
             "--stop-file",
             str(knowledge_stop_file()),
         ]
-        if level == 1 and self._confirm_removal:
+        if level == FACTS_LEVEL and self._confirm_removal:
             command.append("--confirm-removal")
+        if level == SAFETY_LEVEL and self._caution:
+            command.append("--caution")
         if level in self._sizes:
             command += ["--size", str(self._sizes[level])]
         environment = dict(os.environ)
@@ -1142,8 +1162,10 @@ class KnowledgeJobs:
             raise AgentError(502, "KNOWLEDGE_START_FAILED") from None
         self._process, self._level, self._stopping = process, level, False
         _write_job_file(process.pid, level)
-        if level == 1:
+        if level == FACTS_LEVEL:
             self._confirm_removal = False
+        if level == SAFETY_LEVEL:
+            self._caution = False
         logger.info("knowledge_started level=%s pid=%s", level, process.pid)
         threading.Thread(
             target=self._watch, args=(process, level), name=f"knowledge-l{level}", daemon=True
@@ -1182,6 +1204,7 @@ class KnowledgeJobs:
                     "outcome": outcome,
                     "exitCode": code,
                     "error": self._error_code() if outcome == "failed" else None,
+                    "log": self._log_section(level) if outcome == "failed" else None,
                     "finishedUtc": _utc_now(),
                 }
             logger.info("knowledge_exited level=%s code=%s outcome=%s", level, code, outcome)
@@ -1197,6 +1220,25 @@ class KnowledgeJobs:
                     "finishedUtc": _utc_now(),
                 }
             self._forget_sizes()
+
+    # What this process wrote since the line that announced it (its traceback included, stderr goes
+    # to the same log), without the secrets of the environment: the admin's error window shows it
+    # for a failure that came before the build could record one in its run.
+    def _log_section(self, level: int) -> str | None:
+        try:
+            with self.log_file.open("rb") as log:
+                log.seek(0, os.SEEK_END)
+                log.seek(max(0, log.tell() - KNOWLEDGE_LOG_SECTION_BYTES))
+                text = log.read().decode("utf-8", errors="replace")
+        except OSError:
+            return None
+        start = text.rfind(f"=== knowledge level {level} started")
+        lines = (text[start:] if start >= 0 else text).splitlines()[-KNOWLEDGE_LOG_SECTION_LINES:]
+        section = _URL_PASSWORD_RE.sub(r"\1***@", "\n".join(lines))
+        for name, value in os.environ.items():
+            if _SECRET_NAME_RE.search(name) and len(value) >= 4:
+                section = section.replace(value, "***")
+        return section
 
     # The last error code the build wrote, never its text (which may quote the corpus).
     def _error_code(self) -> str | None:
@@ -1278,20 +1320,27 @@ def _clear_stop_file() -> None:
         logger.warning("knowledge_stop_file_kept type=%s", type(exc).__name__)
 
 
-# The body of POST /knowledge/start ({"levels", "paused", "confirm_removal", "sizes"}) and
-# /knowledge/stop ({"levels"}): distinct levels 1-5 and the formula 9, and the sizes of some of the levels started
+# The body of POST /knowledge/start ({"levels", "paused", "confirm_removal", "sizes", "caution"}) and
+# /knowledge/stop ({"levels"}): distinct levels 0-7 and the formula 9, and the sizes of some of the levels started
 # ({"1": 2000}, each at least 1); anything else is refused.
 def parse_knowledge(
     body: bytes, *, start: bool
-) -> tuple[tuple[int, ...], bool, bool, dict[int, int]]:
+) -> tuple[tuple[int, ...], bool, bool, dict[int, int], bool]:
     try:
         data = json.loads(body or b"{}")
     except ValueError:
         raise AgentError(400, "BAD_REQUEST") from None
-    if not isinstance(data, dict) or set(data) - {"levels", "paused", "confirm_removal", "sizes"}:
+    if not isinstance(data, dict) or set(data) - {
+        "levels",
+        "paused",
+        "confirm_removal",
+        "sizes",
+        "caution",
+    }:
         raise AgentError(400, "BAD_REQUEST")
     levels, paused = data.get("levels"), data.get("paused", False)
     confirm_removal = data.get("confirm_removal", False)
+    caution = data.get("caution", False)
     sizes = _parse_sizes(data.get("sizes", {}), levels)
     valid = (
         isinstance(levels, list)
@@ -1301,11 +1350,12 @@ def parse_knowledge(
         and len(set(levels)) == len(levels)
         and isinstance(paused, bool)
         and isinstance(confirm_removal, bool)
-        and (start or not {"paused", "confirm_removal", "sizes"} & set(data))
+        and isinstance(caution, bool)
+        and (start or not {"paused", "confirm_removal", "sizes", "caution"} & set(data))
     )
     if not valid or not isinstance(levels, list):
         raise AgentError(400, "BAD_REQUEST")
-    return tuple(sorted(levels)), paused, confirm_removal, sizes
+    return tuple(sorted(levels)), paused, confirm_removal, sizes, caution
 
 
 def _parse_sizes(raw: Any, levels: Any) -> dict[int, int]:

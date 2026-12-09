@@ -48,7 +48,7 @@ GROUP BY h.id, h.ro, h.latin, h.ranking
 ORDER BY h.ranking DESC, h.id
 """
 
-# L1, L2 and L3 are precomputed per condition, so a request reads one index range and sorts it.
+# N1, N2 and N3 are precomputed per condition, so a request reads one index range and sorts it.
 CONDITION_SCORES_SQL = """
 SELECT s.herb_id, s.title_fragments, s.text_fragments, s.conditions_count
 FROM herb_condition_scores s {category_join}
@@ -128,8 +128,8 @@ def _ranking_rows(
     return _ranked(rows)
 
 
-# Orders eligible products by the operator's formula, then by L3 and ID so ties stay stable: the
-# chat's "Top produse pentru <afectiune>"; the level 2 dossier of a condition lists the same.
+# Orders eligible products by the operator's formula, then by N3 and ID so ties stay stable: the
+# chat's "Top produse pentru <afectiune>"; the level 4 dossier of a condition lists the same.
 def condition_top_rows(
     connection: psycopg.Connection,
     run_id: str,
@@ -164,13 +164,13 @@ def condition_top_rows(
     }
     ranked = _ranked(
         [
-            (details[herb_id][1], details[herb_id][2], l3, details[herb_id][3])
-            for herb_id, _, _, l3 in top
+            (details[herb_id][1], details[herb_id][2], n3, details[herb_id][3])
+            for herb_id, _, _, n3 in top
         ]
     )
-    for herb, (_, l1, l2, _) in zip(ranked, top, strict=True):
-        herb["title_fragments"] = l1
-        herb["text_fragments"] = l2
+    for herb, (_, n1, n2, _) in zip(ranked, top, strict=True):
+        herb["title_fragments"] = n1
+        herb["text_fragments"] = n2
     return ranked
 
 

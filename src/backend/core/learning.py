@@ -14,20 +14,34 @@ from datetime import datetime
 from typing import Any, Literal, TypedDict
 
 from backend.core.errors import ApplicationError
-from backend.core.language import Language
+from backend.core.language import LANGUAGES, Language
 from backend.core.texts import tr
 
-# Level 5 ("visare si tribunal", plan 2026-12-08) is a loop that runs until the admin stops it: it is
+# The levels, numbered by what they build (plan 2026-11-30, section 6; the numbers of the knowledge
+# levels moved up by two when the index stages became levels 0-2): 0 the index, 1 the positive
+# rankings, 2 the safety lists, 3 the facts, 4 the dossiers, 5 the themes and rules, 6 the links
+# (hypotheses of the discovery), 7 the free hypotheses. Levels 0-2 keep their data in the index's
+# own tables; their runs in knowledge_runs are the control rows of the window (status, progress).
+INDEX_LEVEL = 0
+POSITIVE_LEVEL = 1
+SAFETY_LEVEL = 2
+FACTS_LEVEL = 3
+DOSSIERS_LEVEL = 4
+THEMES_LEVEL = 5
+LINKS_LEVEL = 6
+DREAMS_LEVEL = 7
+# Level 7 ("visare si tribunal", plan 2026-12-08) is a loop that runs until the admin stops it: it is
 # started on its own (never by "start all"), waits last in the queue and gives its place to any
 # other level started while it runs (D5; the host agent does it).
-LEVELS = (1, 2, 3, 4, 5)
+LEVELS = (0, 1, 2, 3, 4, 5, 6, 7)
 # The levels scripts/build_knowledge.py can build; another level is shown, but not started.
-IMPLEMENTED_LEVELS = (1, 2, 3, 4, 5)
-LOOP_LEVEL = 5
+IMPLEMENTED_LEVELS = (0, 1, 2, 3, 4, 5, 6, 7)
+LOOP_LEVEL = 7
 # The search formula's evaluation (plan 8.5, stage E13) is a job of the same queue after the levels,
 # `build_knowledge --level 9`; it builds no knowledge, so it needs no lower level and has no run in
-# knowledge_runs (migration 059 has its own table). It kept number 5 until L5 claimed it (migration
-# 061); the value is an internal job id, higher than every level so it stays last in the queue.
+# knowledge_runs (migration 059 has its own table). It kept number 5 until the loop claimed it
+# (migration 061); the value is an internal job id, higher than every level so it stays last in
+# the queue.
 FORMULA_LEVEL = 9
 JOB_LEVELS = (*LEVELS, FORMULA_LEVEL)
 # Statuses of an unfinished full run, which the next start of its level continues.
@@ -35,7 +49,7 @@ UNFINISHED_STATUSES = frozenset({"queued", "running", "paused", "stopping", "fai
 # Weight of the newest sample in the moving average of the seconds per unit: the estimate follows a
 # change of speed within a few samples and does not jump on one slow batch.
 SPEED_SMOOTHING = 0.3
-# Units per speed sample (about a minute of level 1 on vLLM); before the first one the time left is
+# Units per speed sample (about a minute of level 3 on vLLM); before the first one the time left is
 # unknown, unless an earlier run with the same model gave a speed to start from.
 SPEED_SAMPLE_UNITS = 20
 # Units the time left looks back on to tell how many of the next ones the cache (or a skip) will
@@ -43,7 +57,7 @@ SPEED_SAMPLE_UNITS = 20
 # the whole process they carried into hours of model work after them (2026-11-30, run 29: 0.43 s
 # per fragment shown for 2.6 s measured, 56 min shown for about 5 h).
 RECENT_UNITS = 200
-# Share of the published level 1's fragments that may leave the index before level 1 removes their
+# Share of the published level 3's fragments that may leave the index before level 3 removes their
 # sources only on the admin's confirmation (plan 5.4c): an interrupted or empty reindex must not
 # empty the knowledge's sources.
 REMOVAL_CONFIRM_SHARE = 0.2
@@ -53,13 +67,20 @@ REMOVAL_CONFIRM_SHARE = 0.2
 # the level's units: fragments, dossiers, themes, candidates, labelled queries. A size that is not
 # below the level's current total is not offered.
 DATASET_SIZES: Mapping[int, tuple[int, ...]] = {
-    1: (100, 500, 2_000, 6_000),
-    2: (30, 150, 600),
-    3: (5, 15),
-    4: (50, 300, 1_000, 2_500),
-    # Level 5's sizes are iterations of its loop (plan 2026-12-08, 6: "Proba"); "all" runs until
+    # Level 0's sizes are documents written: the first N of those that changed (the others stay as
+    # they were and the next run finds them again).
+    0: (10, 100),
+    # Levels 1 and 2 count plants and products: a size classifies those of that many that still
+    # have unanswered pairs or products, keeps the answers in the cache and publishes nothing.
+    1: (10, 100, 500),
+    2: (10, 100, 500),
+    3: (100, 500, 2_000, 6_000),
+    4: (30, 150, 600),
+    5: (5, 15),
+    6: (50, 300, 1_000, 2_500),
+    # Level 7's sizes are iterations of its loop (plan 2026-12-08, 6: "Proba"); "all" runs until
     # stopped.
-    5: (3, 10, 30),
+    7: (3, 10, 30),
     FORMULA_LEVEL: (20, 60),
 }
 
@@ -89,14 +110,14 @@ LevelStatus = Literal[
     "not_built",
 ]
 # Why a published level needs a new run: another model or prompt, a changed index or a newer
-# consolidation (level 1), or a lower level published after it.
+# consolidation (level 3), or a lower level published after it.
 OutdatedReason = Literal["model", "prompt", "index", "consolidation", "lower_level"]
 
 
 @dataclass(frozen=True)
 class IndexChanges:
-    """A language's distinct fragments in the index against those its published level 1 processed:
-    new ones (to extract), removed ones (whose sources level 1 withdraws) and all processed."""
+    """A language's distinct fragments in the index against those its published level 3 processed:
+    new ones (to extract), removed ones (whose sources level 3 withdraws) and all processed."""
 
     new: int
     removed: int
@@ -124,6 +145,8 @@ class KnowledgeRun:
     units_done: int
     published_utc: datetime | None
     counters: Mapping[str, Any]
+    # The failure of a run in status failed, for the admin's error window (migration 064).
+    error: Mapping[str, Any] | None = None
 
     @property
     def unfinished(self) -> bool:
@@ -144,7 +167,7 @@ class KnowledgeRun:
         return self.seconds_per_unit
 
     # The time the build worked on the run, pauses left out: the extraction, the vectors and the
-    # consolidation (level 1), the preparation and the writing of the dossiers (level 2), summed
+    # consolidation (level 3), the preparation and the writing of the dossiers (level 4), summed
     # over every resume. None for a run that recorded none of them.
     @property
     def work_seconds(self) -> int | None:
@@ -185,6 +208,8 @@ class FormulaSnapshot:
     stopped: bool = False
     stopped_size: int | None = None
     stopped_done: int | None = None
+    # The newest run's failure, when it failed (migration 064).
+    error: Mapping[str, Any] | None = None
     stopped_total: int | None = None
 
 
@@ -193,7 +218,7 @@ class LearningSnapshot:
     # The newest full run (samples excluded) and the published run of each language and level.
     latest: tuple[KnowledgeRun, ...]
     active: tuple[KnowledgeRun, ...]
-    # Distinct fragment texts per language: the units of a new level-1 run.
+    # Distinct fragment texts per language: the units of a new level-3 run.
     fragments: Mapping[str, int]
     index_generation: str | None
     # An index sync holds the index lock: a build would be refused.
@@ -202,10 +227,13 @@ class LearningSnapshot:
     build_lock_held: bool
     # Seconds per unit of the newest finished run of each level with its configured model.
     previous_speed: Mapping[int, float]
-    # Per language, the index changes since its published level 1 (none without one).
+    # Per language, the index changes since its published level 3 (none without one).
     index_changes: Mapping[str, IndexChanges] = field(default_factory=dict)
     # The search formula's evaluation; None without migration 059.
     formula: FormulaSnapshot | None = None
+    # A publication of the index did not finish (its marker exists, plan 2026-11-30, 3.1): readers
+    # refuse the index, no level above 0 can start, and level 0 goes on from where it stopped.
+    index_incomplete: bool = False
 
 
 @dataclass(frozen=True)
@@ -281,8 +309,31 @@ class GenerationState(TypedDict):
     activeRequests: int
 
 
-# The step of a run that prepares its units (level 2: facts, conditions, products, grouping;
-# level 3: dossiers, names, themes, fragments), with what it has done of the step when it counts
+# The figures a running level 1 found while analysing the plant-condition pairs (what the popup
+# lists under its progress): the pairs, those the rules left to the model, those answered by the
+# cache and the requests the rest needs.
+def learning_details(runs: Sequence[KnowledgeRun | None]) -> dict[str, int] | None:
+    for run in runs:
+        if run is None or not run.unfinished:
+            continue
+        figures = {
+            name: value
+            for name in ("pairs", "ambiguous", "cache_hits", "batches")
+            if isinstance(value := run.counters.get(name), int)
+        }
+        if figures:
+            return figures
+    return None
+
+
+# The requests the embedding server has now: those it computes and those queued behind them.
+class EmbedLoadState(TypedDict):
+    running: int
+    waiting: int
+
+
+# The step of a run that prepares its units (level 4: facts, conditions, products, grouping;
+# level 5: dossiers, names, themes, fragments), with what it has done of the step when it counts
 # (None when it does not).
 class PreparationState(TypedDict):
     step: str
@@ -290,7 +341,7 @@ class PreparationState(TypedDict):
     total: int | None
 
 
-# A level-4 run waiting for GPU memory before its KGE training (the host agent stopped Ollama and the
+# A level-6 run waiting for GPU memory before its KGE training (the host agent stopped Ollama and the
 # free VRAM is still short): the window asks the admin to free it and retry, or to give up.
 class KgeMemoryState(TypedDict):
     vramFreeGb: float
@@ -332,16 +383,22 @@ class LevelState(TypedDict):
     languages: list[LanguageState]
     # Only on a running or stopping level whose model a vLLM server serves; None otherwise.
     generation: GenerationState | None
-    # Only while a level-2 or level-3 run prepares and has written its step; None otherwise.
+    # Only on a running or stopping level 1 whose run has analysed its pairs; None otherwise.
+    details: dict[str, int] | None
+    # Only on a running or stopping level that embeds (level 0, or a facts run's embedding step).
+    embedRequests: EmbedLoadState | None
+    # Only while a level-4 or level-5 run prepares and has written its step; None otherwise.
     preparation: PreparationState | None
-    # Only while a level-4 run waits for GPU memory for its KGE training; None otherwise.
+    # Only while a level-6 run waits for GPU memory for its KGE training; None otherwise.
     kgeMemory: KgeMemoryState | None
     dataset: DatasetState
-    # Only for the loop of level 5 that has a run: its figures in place of a time left; None otherwise.
+    # Only for the loop of level 7 that has a run: its figures in place of a time left; None otherwise.
     loop: LoopState | None
+    # The failure of the level's newest run, for the admin's error window; None when it did not fail.
+    error: Mapping[str, Any] | None
 
 
-# The loop of level 5 (plan 2026-12-08, 6): no time left, its figures instead.
+# The loop of level 7 (plan 2026-12-08, 6): no time left, its figures instead.
 class LoopState(TypedDict):
     startedUtc: str | None
     # The epoch (plan 7) and its iterations.
@@ -354,7 +411,7 @@ class LoopState(TypedDict):
     bestStrategy: str | None
 
 
-# A language's index changes since its published level 1 (plan 5.4c), shown above the levels.
+# A language's index changes since its published level 3 (plan 5.4c), shown above the levels.
 class IndexChangesState(TypedDict):
     language: str
     new: int
@@ -364,7 +421,14 @@ class IndexChangesState(TypedDict):
 
 
 FormulaStatus = Literal[
-    "running", "stopping", "paused_for_report", "queued", "stopped", "evaluated", "not_evaluated"
+    "running",
+    "stopping",
+    "paused_for_report",
+    "queued",
+    "stopped",
+    "failed",
+    "evaluated",
+    "not_evaluated",
 ]
 
 
@@ -385,6 +449,7 @@ class FormulaState(TypedDict):
     stoppedDone: int | None
     stoppedTotal: int | None
     dataset: DatasetState
+    error: Mapping[str, Any] | None
 
 
 class LearningState(TypedDict):
@@ -433,7 +498,7 @@ def abandoned(run: KnowledgeRun, model: str, prompt_sha256: str | None) -> bool:
 
 
 # A published run that a new run would only repeat: same model and prompt, built from this index
-# on the same dataset size (None: all the data) and, at level 1, consolidated by this version of
+# on the same dataset size (None: all the data) and, at level 3, consolidated by this version of
 # the consolidation (None skips that check).
 def up_to_date(
     run: KnowledgeRun,
@@ -454,17 +519,26 @@ def up_to_date(
 
 def _consolidation_outdated(run: KnowledgeRun, version: int | None) -> bool:
     return (
-        run.level == 1
+        run.level == FACTS_LEVEL
         and version is not None
         and run.counters.get("consolidation_version") != version
     )
 
 
-# A level is published when every language the knowledge is built in has a published run.
+# The languages a level is built in: both index languages for levels 0-2 (the index, the rankings
+# and the safety lists are not knowledge), the knowledge languages for the others.
+def level_languages(level: int, languages: Sequence[Language]) -> Sequence[Language]:
+    return LANGUAGES if level < FACTS_LEVEL else languages
+
+
+# A level is published when every language it is built in has a published run.
 def published_levels(snapshot: LearningSnapshot, languages: Sequence[Language]) -> frozenset[int]:
     keys = {(run.level, run.language) for run in snapshot.active}
     return frozenset(
-        level for level in LEVELS if all((level, language) in keys for language in languages)
+        level
+        for level in LEVELS
+        if all((level, language) in keys for language in level_languages(level, languages))
+        and not (level == INDEX_LEVEL and snapshot.index_incomplete)
     )
 
 
@@ -477,7 +551,7 @@ def plan_start(
     scheduled: frozenset[int],
 ) -> tuple[int, ...]:
     if level is None:
-        # "Start all" builds what the others need; the loop of level 5 is started on its own.
+        # "Start all" builds what the others need; the loop of level 7 is started on its own.
         return (*(lvl for lvl in IMPLEMENTED_LEVELS if lvl != LOOP_LEVEL), FORMULA_LEVEL)
     if level == FORMULA_LEVEL:
         return (FORMULA_LEVEL,)
@@ -489,7 +563,7 @@ def plan_start(
         )
     plan = [level]
     lower = level - 1
-    while lower >= 1 and lower not in published and lower not in scheduled:
+    while lower >= LEVELS[0] and lower not in published and lower not in scheduled:
         if not include_lower:
             raise ApplicationError(
                 "KNOWLEDGE_LOWER_LEVEL_REQUIRED",
@@ -530,7 +604,7 @@ def _outdated(
         reasons.append("model")
     if prompt is not None and run.prompt_sha256 != prompt:
         reasons.append("prompt")
-    if run.level == 1 and run.counters.get("index_generation") != index_generation:
+    if run.level == FACTS_LEVEL and run.counters.get("index_generation") != index_generation:
         reasons.append("index")
     if _consolidation_outdated(run, consolidation_version):
         reasons.append("consolidation")
@@ -562,7 +636,7 @@ def _status(
     if unfinished:
         return "failed" if any(run.status == "failed" for run in unfinished) else "stopped"
     published = sum(run is not None for run in active)
-    # The loop of level 5 ends only when stopped: its ready, unpublished run is a stopped one.
+    # The loop of level 7 ends only when stopped: its ready, unpublished run is a stopped one.
     if level == LOOP_LEVEL and not published and any(run is not None for run in latest):
         return "stopped"
     if published == len(active):
@@ -570,10 +644,10 @@ def _status(
     return "partial" if published else "not_built"
 
 
-# Units done and in all of level 1 for the languages a start would process: an unfinished run
+# Units done and in all of level 3 for the languages a start would process: an unfinished run
 # continues, a published run that is up to date is skipped, any other language starts over with
 # every distinct fragment. The higher levels count their units when they are built.
-def _level_one_work(
+def _facts_work(
     latest: Mapping[str, KnowledgeRun],
     active: Mapping[str, KnowledgeRun],
     snapshot: LearningSnapshot,
@@ -638,12 +712,12 @@ def _embedding_work(
 
 
 # The phases in which a higher level reads its inputs before it counts a unit, with the step it is at
-# (level 2 preparing its dossiers, level 3 grouping them into themes, level 4 validating the graph
+# (level 4 preparing its dossiers, level 5 grouping them into themes, level 6 validating the graph
 # and choosing its candidates).
 PREPARING_PHASES = frozenset({"preparing", "grouping", "discovering"})
 
 
-# A higher level counts its units (level 2: dossiers) only once its run has read its inputs, so the
+# A higher level counts its units (level 4: dossiers) only once its run has read its inputs, so the
 # progress is that of the working run: unknown while it prepares, then the units of every
 # unfinished language, the vectors while it embeds. The time left uses the run's own speed.
 def _upper_level_work(
@@ -666,7 +740,7 @@ def _upper_level_work(
         return None, None, None, phase, _preparation(working) if phase in PREPARING_PHASES else None
     done = sum(run.units_done for run in unfinished if run.units_total)
     total = sum(run.units_total or 0 for run in unfinished)
-    # The prompt adjustment of level 4 comes after every candidate is counted: no time left can
+    # The prompt adjustment of level 6 comes after every candidate is counted: no time left can
     # be told from the units, so none is shown.
     eta = (
         round(max(0, total - done) * speed)
@@ -744,7 +818,9 @@ def _preparation(run: KnowledgeRun) -> PreparationState | None:
     return {"step": step, "done": min(done, total), "total": total}
 
 
-def _formula_status(jobs: BuildJobs | None, evaluated: bool, stopped: bool) -> FormulaStatus:
+def _formula_status(
+    jobs: BuildJobs | None, evaluated: bool, stopped: bool, failed: bool = False
+) -> FormulaStatus:
     if jobs is not None and jobs.level == FORMULA_LEVEL and jobs.active:
         return "stopping" if jobs.stopping else "running"
     if jobs is not None and jobs.level == FORMULA_LEVEL and jobs.paused:
@@ -753,6 +829,8 @@ def _formula_status(jobs: BuildJobs | None, evaluated: bool, stopped: bool) -> F
         return "queued"
     if stopped:
         return "stopped"
+    if failed:
+        return "failed"
     return "evaluated" if evaluated else "not_evaluated"
 
 
@@ -760,7 +838,12 @@ def _formula_status(jobs: BuildJobs | None, evaluated: bool, stopped: bool) -> F
 # is told only for the step that counts queries at a measured speed (the others have no unit).
 def formula_state(formula: FormulaSnapshot | None, jobs: BuildJobs | None) -> FormulaState:
     evaluated = formula is not None and formula.evaluated_utc is not None
-    status = _formula_status(jobs, evaluated, formula is not None and formula.stopped)
+    status = _formula_status(
+        jobs,
+        evaluated,
+        formula is not None and formula.stopped,
+        formula is not None and formula.error is not None,
+    )
     working = status in ("running", "stopping", "paused_for_report")
     counted = working and formula is not None and formula.units_total
     eta = None
@@ -788,6 +871,7 @@ def formula_state(formula: FormulaSnapshot | None, jobs: BuildJobs | None) -> Fo
         "stoppedDone": formula.stopped_done if formula is not None else None,
         "stoppedTotal": formula.stopped_total if formula is not None else None,
         "dataset": _formula_dataset(formula, jobs),
+        "error": formula.error if formula is not None and status == "failed" else None,
     }
 
 
@@ -817,7 +901,7 @@ def _formula_dataset(formula: FormulaSnapshot | None, jobs: BuildJobs | None) ->
     }
 
 
-# The units of a level on all its data: the distinct fragments (level 1), else what its newest run
+# The units of a level on all its data: the distinct fragments (level 3), else what its newest run
 # recorded (dataset_total, or the units of a run on all the data); None before the level ran.
 def level_total(
     level: int,
@@ -825,7 +909,7 @@ def level_total(
     snapshot: LearningSnapshot,
     languages: Sequence[Language],
 ) -> int | None:
-    if level == 1:
+    if level == FACTS_LEVEL:
         return (
             max((snapshot.fragments.get(language, 0) for language in languages), default=0) or None
         )
@@ -878,7 +962,7 @@ def dataset_options(
 
 
 # A level's dataset column; the speed is that of its newest finished run with its model, and the
-# preparation (levels 2-4) that of its newest run.
+# preparation (levels 4-6) that of its newest run.
 def _level_dataset(
     level: int,
     runs: Sequence[KnowledgeRun | None],
@@ -925,26 +1009,34 @@ def learning_state(
     consolidation_version: int | None = None,
 ) -> LearningState:
     """The popup's state for the languages the knowledge is built in (Romanian, plus English when
-    enabled); runs of another language are left out. `consolidation_version` is the level-1
-    consolidation the build applies now: a published level 1 with another one is outdated."""
+    enabled); runs of another language are left out. `consolidation_version` is the level-3
+    consolidation the build applies now: a published level 3 with another one is outdated."""
     latest = {(run.level, run.language): run for run in snapshot.latest}
     active = {(run.level, run.language): run for run in snapshot.active}
     levels: list[LevelState] = []
     for level in LEVELS:
         model = models[level]
+        built_in = level_languages(level, languages)
         level_latest = [
             run
             if run is None or not abandoned(run, model, prompts.get((level, language)))
             else None
-            for language in languages
+            for language in built_in
             for run in (latest.get((level, language)),)
         ]
-        level_active = [active.get((level, language)) for language in languages]
+        level_active = [active.get((level, language)) for language in built_in]
         status = _status(level, jobs, level_latest, level_active)
+        # An index publication that stopped half way is not published, whatever its last run says.
+        if (
+            level == INDEX_LEVEL
+            and snapshot.index_incomplete
+            and status in ("published", "partial", "not_built")
+        ):
+            status = "stopped"
         language_states: list[LanguageState] = []
         reasons: list[OutdatedReason] = []
-        for language, run, published in zip(languages, level_latest, level_active, strict=True):
-            # The loop of level 5 never finishes: another prompt or constant only starts its
+        for language, run, published in zip(built_in, level_latest, level_active, strict=True):
+            # The loop of level 7 never finishes: another prompt or constant only starts its
             # bandit over, and it keeps publishing epochs by itself, so it is never "outdated".
             outdated = (
                 _outdated(
@@ -974,20 +1066,20 @@ def learning_state(
         units_done = units_total = eta = None
         phase = None
         preparation = None
-        if level == 1 and status in ("running", "stopping", "paused_for_report"):
-            units_done, units_total = _level_one_work(
+        if level == FACTS_LEVEL and status in ("running", "stopping", "paused_for_report"):
+            units_done, units_total = _facts_work(
                 {language: run for language, run in zip(languages, level_latest) if run},
                 {language: run for language, run in zip(languages, level_active) if run},
                 snapshot,
                 model,
                 {
-                    language: prompts[(1, language)]
+                    language: prompts[(FACTS_LEVEL, language)]
                     for language in languages
-                    if (1, language) in prompts
+                    if (FACTS_LEVEL, language) in prompts
                 },
                 languages,
                 consolidation_version,
-                jobs.size_of(1) if jobs is not None else None,
+                jobs.size_of(FACTS_LEVEL) if jobs is not None else None,
             )
             running = [run for run in level_latest if run is not None and run.unfinished]
             speed = _speed(level, running, snapshot)
@@ -1009,7 +1101,7 @@ def learning_state(
             # The consolidation (facts, conflicts, graph) has no unit count; it takes minutes.
             if phase == "consolidating":
                 eta = None
-        elif level > 1 and status in ("running", "stopping", "paused_for_report"):
+        elif level != FACTS_LEVEL and status in ("running", "stopping", "paused_for_report"):
             units_done, units_total, eta, phase, preparation = _upper_level_work(
                 level, [run for run in level_latest if run is not None], snapshot, status
             )
@@ -1026,17 +1118,32 @@ def learning_state(
                 "outdated": reasons,
                 "languages": language_states,
                 "generation": None,
+                "embedRequests": None,
+                "details": learning_details(level_latest)
+                if level == POSITIVE_LEVEL and status in ("running", "stopping")
+                else None,
                 "preparation": preparation,
                 "kgeMemory": _kge_memory(level_latest) if status == "running" else None,
                 "dataset": _level_dataset(
-                    level, level_latest, level_active, snapshot, jobs, languages
+                    level, level_latest, level_active, snapshot, jobs, built_in
                 ),
                 "loop": _loop_state(level_latest) if level == LOOP_LEVEL else None,
+                "error": next(
+                    (
+                        run.error
+                        for run in level_latest
+                        if run is not None and run.status == "failed" and run.error
+                    ),
+                    None,
+                )
+                if status == "failed"
+                else None,
             }
         )
     return {
         "agentAvailable": jobs is not None,
-        "indexMaintenance": snapshot.index_maintenance,
+        # A level 0 run of the host agent holds the index lock itself: that is not maintenance.
+        "indexMaintenance": snapshot.index_maintenance and not (jobs is not None and jobs.active),
         "externalBuild": snapshot.build_lock_held and not (jobs is not None and jobs.active),
         "pausedForReport": jobs is not None and jobs.paused,
         "queue": [level for level in jobs.queue if level in LEVELS] if jobs is not None else [],
@@ -1057,7 +1164,38 @@ def learning_state(
     }
 
 
-# The confirmation a start of level 1 needs: the first language whose published level 1 would lose
+class LearningNotice(TypedDict):
+    """What every visitor may know: whether the learning has closed the chat, and for how long."""
+
+    inProgress: bool
+    etaSeconds: int | None
+
+
+# The chat is closed (plan 2026-11-30, 5.1) while any level or the formula's job runs, is stopping
+# or waits in the host agent's queue (between two levels of "start all" included), while an index
+# publication is unfinished, and while a build the app did not start holds the knowledge lock or
+# the index's exclusive lock (a level 0 started by hand).
+def learning_in_progress(snapshot: LearningSnapshot, jobs: BuildJobs | None) -> bool:
+    if jobs is not None and (jobs.active or jobs.paused or jobs.queue):
+        return True
+    return snapshot.index_incomplete or snapshot.build_lock_held or snapshot.index_maintenance
+
+
+# The time left when one level runs alone and its time is known; None otherwise (levels waiting
+# have no estimate yet).
+def learning_eta(state: LearningState) -> int | None:
+    if state["queue"]:
+        return None
+    running = [
+        level for level in state["levels"] if level["status"] in ("running", "paused_for_report")
+    ]
+    if len(running) != 1:
+        return None
+    eta = running[0]["etaSeconds"]
+    return eta if isinstance(eta, int) else None
+
+
+# The confirmation a start of level 3 needs: the first language whose published level 3 would lose
 # more than REMOVAL_CONFIRM_SHARE of its fragments' sources, as an error the popup turns into a
 # question; None when nothing needs it.
 def removal_confirmation(

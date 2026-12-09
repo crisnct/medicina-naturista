@@ -1,9 +1,9 @@
-"""The computed dossier of a condition (level 2, plan section 26): every section from the data.
+"""The computed dossier of a condition (level 4, plan section 26): every section from the data.
 
 Pure functions, no model and no database; the result is the sections of the dossier's JSON body. The inputs are what the database already holds about the
-condition: its L1 facts (with their subject, object, type and qualifiers), the chat's top of
+condition: its L3 facts (with their subject, object, type and qualifiers), the chat's top of
 products for it, the sentence of each recommendation the positive ranking found, and the
-prohibitions found in the sources. Every product of the top is listed, with its L1 facts or, when it
+prohibitions found in the sources. Every product of the top is listed, with its L3 facts or, when it
 has none, the recommending sentences of its fragments; nothing is cut to a budget.
 """
 
@@ -27,11 +27,11 @@ from backend.ai.knowledge_dossier_body import (
     text_node,
     unique_nodes,
 )
-from backend.ai.knowledge_l1 import strip_diacritics
-from backend.ai.knowledge_l2 import NEGATIVE_RELATIONS, POSITIVE_RELATIONS, DossierFact
+from backend.ai.knowledge_dossiers import NEGATIVE_RELATIONS, POSITIVE_RELATIONS, DossierFact
+from backend.ai.knowledge_facts import strip_diacritics
 from backend.core.texts import tr
 
-# What a remedy can be among the L1 subject types: every product, food and practice, never a
+# What a remedy can be among the L3 subject types: every product, food and practice, never a
 # symptom, a condition or `other`.
 REMEDY_TYPES = frozenset(
     {
@@ -49,7 +49,7 @@ REMEDY_TYPES = frozenset(
         "practice",
     }
 )
-# The relations a fact "condition -> remedy" (extracted the other way round at level 1) can have.
+# The relations a fact "condition -> remedy" (extracted the other way round at level 3) can have.
 INVERTED_REMEDY_RELATIONS = frozenset({"helps", "treats"})
 # "About the condition" groups: a fact "condition -> something" by its relation (what the
 # condition causes, its properties, its duration, its course and treatment), a fact "something ->
@@ -123,7 +123,7 @@ def sentence_span(text: str, start: int, end: int) -> tuple[int, int]:
 
 
 # A fact "condition -> X" written as a description of the condition ("sinuzita este ...",
-# "sinuzitele sunt ..."), which level 1 sometimes filed under `helps`: not a remedy.
+# "sinuzitele sunt ..."), which level 3 sometimes filed under `helps`: not a remedy.
 def describes(body: str, condition: str) -> bool:
     words = strip_diacritics(body).casefold().split()
     stem = strip_diacritics(condition).casefold()[:6]
@@ -140,7 +140,7 @@ class _Sorted:
 
 
 # Every fact of the condition in one place: a remedy (a catalog product or another remedy), a
-# warning, or something about the condition. The direction is the level-1 subject and object, never
+# warning, or something about the condition. The direction is the level-3 subject and object, never
 # the item's subject key (which falls back to the object when the subject is unlinked).
 def _sort(key: str, name: str, facts: Iterable[DossierFact]) -> _Sorted:
     result = _Sorted()
@@ -201,7 +201,7 @@ def condition_dossier(
             from_fact(fact, fragment_paths(fact.sources, locations or {})) for fact in items
         )
 
-    # A statement level 1 filed under two relations shows once, in the first group.
+    # A statement level 3 filed under two relations shows once, in the first group.
     shown: set[str] = set()
 
     def listed_once(items: Iterable[DossierFact]) -> list[Node]:

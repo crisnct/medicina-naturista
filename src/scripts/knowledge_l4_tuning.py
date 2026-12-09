@@ -1,12 +1,12 @@
-"""The automatic adjustment of the level-4 prompt inside a level-4 run (plan 6.4, D17, stage E12b).
+"""The automatic adjustment of the level-6 prompt inside a level-6 run (plan 6.4, D17, stage E12b).
 
 After the run's candidates are written, the strategy section of the prompt is tried against two
 sets of candidates with a known label: pairs a hidden book states (a book left out, as in the
 hidden-sources evaluation) and pairs no book states. Books are split into dev and test by the hash
 of their name, so the test set holds other books than dev. The current variant is scored on both;
-KNOWLEDGE_L4_MODEL proposes rewrites of the strategy section alone (the immutable section's hash is
+KNOWLEDGE_L6_MODEL proposes rewrites of the strategy section alone (the immutable section's hash is
 fixed in knowledge_l4); a proposal better on dev and not worse on test replaces the current variant,
-and the admin is told afterwards (admin notice). The next level-4 run uses it. Every model answer
+and the admin is told afterwards (admin notice). The next level-6 run uses it. Every model answer
 is cached, so a stopped run continues without asking again.
 """
 
@@ -24,7 +24,7 @@ from typing import Any
 import numpy as np
 
 from backend.ai.knowledge_dossier_body import render_text
-from backend.ai.knowledge_l1 import CatalogLinker
+from backend.ai.knowledge_facts import CatalogLinker
 from backend.ai.knowledge_l4 import (
     GENERATION,
     IMMUTABLE_SHA256,

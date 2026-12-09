@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from typing import Any
 
 from backend.config import Settings
@@ -52,7 +53,18 @@ def run_safety_index(
     analyze: bool = False,
     publish: str | None = None,
     resume: str | None = None,
+    cancel: Callable[[], None] | None = None,
+    counters: dict[str, Any] | None = None,
+    limit: int | None = None,
 ) -> dict[str, Any]:
     from scripts.herb_product_safety_index import run_product_safety_index
 
-    return run_product_safety_index(settings, analyze=analyze, publish=publish, resume=resume)
+    return run_product_safety_index(
+        settings,
+        analyze=analyze,
+        publish=publish,
+        resume=resume,
+        cancel=cancel,
+        counters=counters,
+        limit=limit,
+    )

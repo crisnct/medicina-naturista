@@ -1,9 +1,9 @@
-"""The free dossiers of level 2 (plan section 26.8): the L1 facts that name no catalog entity.
+"""The free dossiers of level 4 (plan section 26.8): the L3 facts that name no catalog entity.
 
 A fact whose subject and object are neither a catalog condition nor a catalog product belongs to no
 condition or product dossier. Those facts are grouped by their embeddings (HDBSCAN on a PCA of the
 normalized vectors, deterministic); a fact HDBSCAN leaves out joins the group with the closest
-centroid when the cosine reaches ATTACH_COSINE, otherwise it stays a level-1 fact only. A free
+centroid when the cosine reaches ATTACH_COSINE, otherwise it stays a level-3 fact only. A free
 dossier lists its facts from the data, by relation and subject; the model writes only its title and
 a short summary. scikit-learn is imported only when grouping, so the web app never needs it.
 """
@@ -26,8 +26,7 @@ from backend.ai.knowledge_dossier_body import (
     text_node,
     unique_nodes,
 )
-from backend.ai.knowledge_l1 import strip_diacritics
-from backend.ai.knowledge_l2 import (
+from backend.ai.knowledge_dossiers import (
     FREE_ATTACH_COSINE,
     FREE_MIN_CLUSTER_SIZE,
     FREE_MIN_SAMPLES,
@@ -35,6 +34,7 @@ from backend.ai.knowledge_l2 import (
     FREE_SEED,
     DossierFact,
 )
+from backend.ai.knowledge_facts import strip_diacritics
 from backend.core.texts import tr
 
 # The fallback title names the group's most frequent subjects.
@@ -72,7 +72,7 @@ def _normalized(vectors: np.ndarray) -> np.ndarray:
 # HDBSCAN on the PCA of the normalized vectors (euclidean distance there ranks like the cosine),
 # then the left-out facts attached to the closest centroid of the full vectors when close enough.
 # `selection` "leaf" takes the finest clusters of HDBSCAN's tree instead of the most persistent
-# ("eom"), which on the level 3 dossiers were a few giant ones (plan 5.3, pilot).
+# ("eom"), which on the level 5 dossiers were a few giant ones (plan 5.3, pilot).
 def group_facts(
     vectors: np.ndarray,
     *,
@@ -136,7 +136,7 @@ def _fold(text: str) -> str:
     return " ".join(strip_diacritics(text).casefold().split())
 
 
-# The group's most frequent subjects, as written by level 1 (the first spelling seen).
+# The group's most frequent subjects, as written by level 3 (the first spelling seen).
 def subjects(facts: Iterable[DossierFact]) -> list[str]:
     counts: Counter[str] = Counter()
     spelled: dict[str, str] = {}
@@ -169,7 +169,7 @@ def _relation_title(relation: str) -> str:
 
 
 # Every fact of the group, by relation (safety order first) and, within one, by subject (most facts
-# first); a statement level 1 filed twice shows once; the conflicts again at the end.
+# first); a statement level 3 filed twice shows once; the conflicts again at the end.
 def free_dossier(facts: Sequence[DossierFact]) -> FreeDossier:
     by_relation: dict[str, dict[str, list[DossierFact]]] = defaultdict(lambda: defaultdict(list))
     spelled: dict[str, str] = {}

@@ -1,4 +1,4 @@
-"""Level 1 consolidation (plan 2026-11-27, phase 3 and 3.5b): the run's claims become facts and the
+"""Level 3 consolidation (plan 2026-11-27, phase 3 and 3.5b): the run's claims become facts and the
 typed graph `kg_edges`.
 
 Pure functions. A fact is every normal-relevance claim with the same canonical subject, relation and
@@ -28,7 +28,7 @@ import numpy as np
 
 from backend.ai.herb_index_catalog import normalize_herb_name
 
-# Bumped when the meaning of the facts or edges changes: a published level 1 without this version is
+# Bumped when the meaning of the facts or edges changes: a published level 3 without this version is
 # outdated, and the next start consolidates a new run (the extraction comes from the cache).
 CONSOLIDATION_VERSION = 2
 # Relations between two concepts; `dose` and `preparation` qualify a subject and stay facts only.
@@ -70,7 +70,7 @@ FOLDER_TRUST: Mapping[str, float] = {
 DEFAULT_TRUST = 0.3
 # Distinct values of a qualifier (dose, plant part, ...) shown on a fact, most trusted claim first.
 MAX_QUALIFIER_VALUES = 5
-# Subject types that may use, contain or warn: products, foods, medicines and practices (L1 schema).
+# Subject types that may use, contain or warn: products, foods, medicines and practices (L3 schema).
 REMEDY_TYPES = frozenset(
     {
         "herb",
@@ -364,7 +364,7 @@ def fits_signature(
 
 
 # The spans an item stored before the evidence tables (migration 052) marks in its fragment: the
-# sentences it cites (`evidence`, level 1 version 3 samples) or its located quote (version 2).
+# sentences it cites (`evidence`, level 3 version 3 samples) or its located quote (version 2).
 def claim_spans(attributes: Mapping[str, Any]) -> list[tuple[int, int]]:
     evidence = attributes.get("evidence")
     pairs = (

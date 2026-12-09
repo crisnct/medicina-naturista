@@ -86,9 +86,11 @@ def dictionary_snapshot(connection=None, *, refresh=False):
 
 def read_metadata(connection, fingerprint=None) -> IndexMetadata:
     try:
-        metadata = IndexMetadata.model_validate(
-            dict(connection.execute("SELECT key, value FROM sync_metadata").fetchall())
-        )
+        values = dict(connection.execute("SELECT key, value FROM sync_metadata").fetchall())
+        # A publication that did not finish: documents of two generations may be mixed.
+        if index_constants.PUBLICATION_MARKER_KEY in values:
+            raise IndexUnavailable("INDEX_PUBLICATION_INCOMPLETE")
+        metadata = IndexMetadata.model_validate(values)
         profile = get_profile(metadata.model_name)
         if fingerprint is None:
             fingerprint, _ = dictionary_snapshot(connection)

@@ -27,12 +27,11 @@ from array import array
 from collections.abc import Iterable, Mapping
 from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
 from contextlib import contextmanager
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from queue import Empty
 from typing import Callable, Iterator, Protocol, Sequence, TypedDict
-from urllib.parse import urlsplit
 
 import numpy as np
 
@@ -59,7 +58,6 @@ from backend.ai.index_state import (
 )
 from backend.config import settings
 from backend.core.language import (
-    LANGUAGES,
     Language,
     current_language,
     language_scope,
@@ -112,7 +110,7 @@ _STAGE_MESSAGES = {
     "index_lock": "Taking the exclusive index lock; search stays unavailable until the build ends",
     "fragmentation": "Scanning the corpus: hashing the files and splitting changed ones into fragments",
     "embeddings": "Computing the embeddings of the new fragments",
-    "chunks_publication": "Writing documents, fragments and embeddings to the database (one transaction)",
+    "chunks_publication": "Writing documents, fragments and embeddings to the database (one transaction per document)",
     "conditions_cleanup": "Running the index SQL scripts (condition clean-up)",
     "herbs_worker_preparation": "Herb-condition associations: preparing the worker processes",
     "herbs_scan_and_copy": "Herb-condition associations: finding the herbs and conditions in the fragments",
@@ -125,6 +123,12 @@ _STAGE_MESSAGES = {
 # Tell the operator what is about to happen; the build can be silent for minutes in one stage.
 def _announce(message: str) -> None:
     print(f"==> {message}", flush=True)
+
+
+# The build was stopped between two documents (the admin's stop): the publication marker stays,
+# so the index is refused until a later run goes on from the documents already written.
+class BuildInterrupted(Exception):
+    pass
 
 
 def _build_stage(stage: str) -> None:
@@ -955,6 +959,8 @@ def _embedding_runtime() -> Iterator[None]:
 # Generate, validate, and normalize embeddings while reporting measured
 # progress. Progress counts windows (see _embedding_windows()): almost every
 # fragment is longer than one window, so this is the real amount of work.
+# `on_chunk(index, vector)` is called the moment the last window of a fragment has its vector, so
+# the caller can write what is ready while the rest is still being embedded (plan 2026-11-30, I12).
 def embed_chunks(
     model: EmbeddingModel,
     chunks: Sequence[Chunk],
@@ -964,6 +970,7 @@ def embed_chunks(
     progress_interval_seconds: float = PROGRESS_INTERVAL_SECONDS,
     clock: Callable[[], float] | None = None,
     gpu_usage: Callable[[], str] | None = None,
+    on_chunk: Callable[[int, np.ndarray], None] | None = None,
 ) -> np.ndarray:
     if progress_interval_seconds <= 0:
         raise ValueError("Progress interval must be greater than zero")
@@ -977,15 +984,40 @@ def embed_chunks(
         inputs += windows
         owners += [index] * len(windows)
     window_total = len(inputs)
+    remaining = [0] * total
+    for owner in owners:
+        remaining[owner] += 1
+    window_counts = list(remaining)
 
-    vectors: list[np.ndarray] = []
+    embeddings = np.zeros((total, profile.dimension), dtype=np.float32)
     started = monotonic()
     last_report = started
+    processed = 0
 
     for processed, vector in enumerate(
         model.embed(inputs, batch_size=batch_size, parallel=None), start=1
     ):
-        vectors.append(vector)
+        if processed > window_total:
+            raise RuntimeError(
+                f"Unexpected embedding matrix shape: more than {window_total} vectors"
+            )
+        window = np.asarray(vector, dtype=np.float32)
+        if window.shape != (profile.dimension,):
+            raise RuntimeError(f"Unexpected embedding matrix shape: {window.shape}")
+        norm = np.linalg.norm(window)
+        if not np.isfinite(window).all() or norm == 0:
+            raise RuntimeError("Embedding matrix contains non-finite or zero vectors")
+        owner = owners[processed - 1]
+        # A chunk's vector is the re-normalized mean of its windows' vectors.
+        embeddings[owner] += window / norm
+        remaining[owner] -= 1
+        if remaining[owner] == 0:
+            chunk_norm = np.linalg.norm(embeddings[owner])
+            if not np.isfinite(chunk_norm) or chunk_norm == 0:
+                raise RuntimeError("Windowed embedding produced a non-finite or zero vector")
+            embeddings[owner] /= chunk_norm
+            if on_chunk is not None:
+                on_chunk(owner, embeddings[owner])
         now = monotonic()
         if processed < window_total and now - last_report >= progress_interval_seconds:
             elapsed = max(now - started, 1e-9)
@@ -1000,21 +1032,11 @@ def embed_chunks(
             )
             last_report = now
 
-    window_embeddings = np.asarray(vectors, dtype=np.float32)
-    if window_total and window_embeddings.shape != (window_total, profile.dimension):
-        raise RuntimeError(f"Unexpected embedding matrix shape: {window_embeddings.shape}")
-    embeddings = np.zeros((total, profile.dimension), dtype=np.float32)
-    if window_total:
-        norms = np.linalg.norm(window_embeddings, axis=1)
-        if not np.isfinite(window_embeddings).all() or np.any(norms == 0):
-            raise RuntimeError("Embedding matrix contains non-finite or zero vectors")
-        window_embeddings /= norms[:, None]
-        # A chunk's vector is the re-normalized mean of its windows' vectors.
-        np.add.at(embeddings, np.asarray(owners), window_embeddings)
-        chunk_norms = np.linalg.norm(embeddings, axis=1)
-        if not np.isfinite(chunk_norms).all() or np.any(chunk_norms == 0):
-            raise RuntimeError("Windowed embedding produced a non-finite or zero vector")
-        embeddings /= chunk_norms[:, None]
+    if processed != window_total:
+        raise RuntimeError(f"Unexpected embedding matrix shape: ({processed}, {profile.dimension})")
+    # A fragment without a window never got a vector.
+    if window_total and 0 in window_counts:
+        raise RuntimeError("Windowed embedding produced a non-finite or zero vector")
 
     elapsed = monotonic() - started
     rate = window_total / max(elapsed, 1e-9)
@@ -1128,9 +1150,16 @@ def build(
     *,
     rebuild_herbs: bool = False,
     sources: Mapping[Language, Path] | None = None,
-) -> None:
+    stop: Callable[[], bool] | None = None,
+    on_plan: Callable[[Mapping[str, int]], None] | None = None,
+    on_document: Callable[[SourceFile, int, int], None] | None = None,
+    limit: int | None = None,
+    on_total: Callable[[int], None] | None = None,
+) -> dict:
     if batch_size <= 0:
         raise ValueError("INVALID_BATCH_SIZE")
+    if limit is not None and limit < 1:
+        raise ValueError("INVALID_LIMIT")
     if sources is not None:
         resolved_roots = [root.resolve() for root in sources.values()]
         if any(
@@ -1163,7 +1192,7 @@ def build(
                 "SELECT set_config('statement_timeout', %s, false)",
                 (str(HERBS_STATEMENT_TIMEOUT_MS),),
             )
-            _build(
+            return _build(
                 source,
                 model_name,
                 batch_size,
@@ -1171,6 +1200,11 @@ def build(
                 connection=connection,
                 rebuild_herbs=rebuild_herbs,
                 sources=sources,
+                stop=stop,
+                on_plan=on_plan,
+                on_document=on_document,
+                limit=limit,
+                on_total=on_total,
             )
 
 
@@ -1183,9 +1217,16 @@ def _build(
     connection,
     rebuild_herbs: bool = False,
     sources: Mapping[Language, Path] | None = None,
-) -> None:
+    stop: Callable[[], bool] | None = None,
+    on_plan: Callable[[Mapping[str, int]], None] | None = None,
+    on_document: Callable[[SourceFile, int, int], None] | None = None,
+    limit: int | None = None,
+    on_total: Callable[[int], None] | None = None,
+) -> dict:
     if batch_size <= 0:
         raise ValueError("INVALID_BATCH_SIZE")
+    if limit is not None and limit < 1:
+        raise ValueError("INVALID_LIMIT")
     if sources is not None:
         resolved_roots = [root.resolve() for root in sources.values()]
         if any(
@@ -1330,62 +1371,23 @@ def _build(
             )
         report_progress(index)
 
-    embeddings = np.empty((0, profile.dimension), dtype=np.float32)
-    if all_new_chunks:
-        _build_stage("embeddings")
-        # A change of the condition dictionary alone re-reads every file, but a chunk with the same
-        # path, heading and text has the same model input, so its stored vector is reused.
-        reusable = _stored_embeddings(connection, stored, expected, profile)
-        keys = [_chunk_key(chunk) for chunk in all_new_chunks]
-        to_embed = [chunk for chunk, key in zip(all_new_chunks, keys) if key not in reusable]
-        embeddings = np.empty((len(all_new_chunks), profile.dimension), dtype=np.float32)
-        if to_embed:
-            print(f"Loading local embedding model {model_name} (vLLM, GPU)", flush=True)
-            with _embedding_runtime():
-                model = create_embedding_model(model_name)
-                print(
-                    f"Embedding {len(to_embed)} chunks from {len(pending)} changed files "
-                    f"({batch_size} windows per request); "
-                    f"{len(all_new_chunks) - len(to_embed)} stored "
-                    "embeddings are reused",
-                    flush=True,
-                )
-                embedded = embed_chunks(model, to_embed, batch_size, profile, gpu_usage=gpu_usage)
-            fresh = iter(embedded)
-        else:
-            print(f"Reusing all {len(all_new_chunks)} stored embeddings", flush=True)
-            fresh = iter(())
-        for index, key in enumerate(keys):
-            embeddings[index] = reusable[key] if key in reusable else next(fresh)
+    # A run on part of the documents (the popup's dataset size) writes the first `limit` of the
+    # files to write; the others keep what the index has of them (their old version, or nothing for
+    # a new file) and are found again by the next run. What comes below reads only these.
+    if on_total is not None:
+        on_total(len(pending))
+    if limit is not None and len(pending) > limit:
+        del pending[limit:]
+        del all_new_chunks[sum(len(fragments) for _, fragments in pending) :]
 
-        changed_during_sync = []
-        for relative, (size, mtime_ns) in initial_stats.items():
-            current = physical_paths[relative].stat()
-            if (current.st_size, current.st_mtime_ns) != (size, mtime_ns):
-                changed_during_sync.append(relative)
-        if changed_during_sync:
-            raise RuntimeError(
-                "Source files changed during sync: " + ", ".join(changed_during_sync[:10])
-            )
-
-    if (
-        embeddings.shape != (len(all_new_chunks), profile.dimension)
-        or not np.isfinite(embeddings).all()
-    ):
-        raise RuntimeError("INVALID_EMBEDDINGS")
-    if all_new_chunks and np.any(np.linalg.norm(embeddings, axis=1) == 0):
-        raise RuntimeError("INVALID_EMBEDDINGS")
-    for relative, digest in source_hashes.items():
-        if sha256_file(physical_paths[relative]) != digest:
-            raise RuntimeError("CORPUS_CHANGED_DURING_BUILD")
-    current_relative_paths = set(physical_paths)
-    removed = sorted(stored_paths - current_relative_paths)
-    # Recheck the DB catalog before publication; all writers follow INDEX_LOCK.
-    if dictionary_snapshot(connection)[0] != fingerprint:
-        raise RuntimeError("DICTIONARY_CHANGED_DURING_BUILD")
-    next_generation = str(uuid.uuid4())
+    # An earlier publication that did not finish left the marker with the generation it was
+    # building: this run continues it (documents already written have their new hash and are
+    # skipped above) and derives the associations again, whatever the chunks look like now.
+    marker = stored.get(index_constants.PUBLICATION_MARKER_KEY)
+    next_generation = marker or str(uuid.uuid4())
+    removed = sorted(stored_paths - set(physical_paths))
     dimension_changed = _embedding_dimension(connection) != profile.dimension
-    # A planned complete replacement with no eligible fragments needs no CPU pool.
+    # Everything below that asks "what changed" is answered before the first write.
     retained_eligible = (
         connection.execute(
             "SELECT EXISTS (SELECT 1 FROM chunks WHERE NOT (source_relative_path=ANY(%s)) "
@@ -1398,19 +1400,145 @@ def _build(
     no_eligible_work = not retained_eligible and not any(
         item.primary_medical_conditions for item in all_new_chunks
     )
-    context = _prepare_herbs_index(
-        connection,
-        chunks_changed=bool(pending or removed or dimension_changed),
-        previous_generation=stored.get("index_generation"),
-        next_generation=next_generation,
-        force_rebuild=rebuild_herbs,
-        no_eligible_work=no_eligible_work,
-    )
-    with _prepared_herbs_workers(context) as executor:
-        # Repeat final validation after worker startup, immediately before publication.
+    chunks_changed = bool(pending or removed or dimension_changed or marker)
+    if on_plan is not None:
+        files: dict[str, int] = {}
+        for item, _ in pending:
+            files[item.language] = files.get(item.language, 0) + 1
+        on_plan(files)
+
+    # The publication is several transactions (plan 2026-11-30, 3.1). The first one writes the
+    # marker, so a build that dies half way leaves an index no reader trusts, and the next run
+    # continues from the documents already written. It comes right before the first write, so a
+    # build that fails earlier (the model, the embeddings) leaves the previous index untouched.
+    began = False
+
+    def begin_publication() -> None:
+        nonlocal began
+        if began:
+            return
+        # A file changed after it was scanned is caught by the next run (its hash differs); only
+        # what changed before this point can still be refused.
         for relative, digest in source_hashes.items():
             if sha256_file(physical_paths[relative]) != digest:
                 raise RuntimeError("CORPUS_CHANGED_DURING_BUILD")
+        if dictionary_snapshot(connection)[0] != fingerprint:
+            raise RuntimeError("DICTIONARY_CHANGED_DURING_BUILD")
+        _build_stage("chunks_publication")
+        with connection.transaction():
+            if _embedding_dimension(connection) != profile.dimension:
+                connection.execute("DELETE FROM documents")
+                connection.execute("ALTER TABLE chunks DROP COLUMN embedding")
+                connection.execute(
+                    f"ALTER TABLE chunks ADD COLUMN embedding vector({profile.dimension}) NOT NULL"
+                )
+            # What the documents written from now on are consistent with; the index generation,
+            # which makes the index current for the readers, comes with the last transaction.
+            for key, value in {
+                **expected,
+                index_constants.PUBLICATION_MARKER_KEY: next_generation,
+            }.items():
+                connection.execute(
+                    "INSERT INTO sync_metadata (key, value) VALUES (%s, %s) "
+                    "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
+                    (key, value),
+                )
+        began = True
+
+    # Each document is written, in its own transaction, as soon as all its fragments have a vector
+    # (plan 2026-11-30, I11 and I12): the vectors of a fragment come in file order, a stored vector
+    # being ready at once, so the documents are written in order too.
+    vectors = np.empty((len(all_new_chunks), profile.dimension), dtype=np.float32)
+    ready = np.zeros(len(all_new_chunks), dtype=bool)
+    starts = [0]
+    for _, document_chunks in pending:
+        starts.append(starts[-1] + len(document_chunks))
+    written = 0
+
+    def write_ready_documents() -> None:
+        nonlocal written
+        while written < len(pending):
+            source_file, document_chunks = pending[written]
+            first, last = starts[written], starts[written + 1]
+            if not ready[first:last].all():
+                return
+            block = vectors[first:last]
+            if not np.isfinite(block).all() or (
+                len(block) and np.any(np.linalg.norm(block, axis=1) == 0)
+            ):
+                raise RuntimeError("INVALID_EMBEDDINGS")
+            begin_publication()
+            with connection.transaction():
+                _write_document(connection, source_file, all_new_chunks[first:last], block)
+            written += 1
+            if on_document is not None:
+                on_document(source_file, written, len(pending))
+            # Between two documents, never inside one: the marker stays and the next run goes on.
+            if stop is not None and stop():
+                raise BuildInterrupted()
+
+    def deliver(index: int, vector: np.ndarray) -> None:
+        vectors[index] = vector
+        ready[index] = True
+        write_ready_documents()
+
+    if all_new_chunks:
+        _build_stage("embeddings")
+        # A change of the condition dictionary alone re-reads every file, but a chunk with the same
+        # path, heading and text has the same model input, so its stored vector is reused.
+        reusable = _stored_embeddings(connection, stored, expected, profile)
+        keys = [_chunk_key(chunk) for chunk in all_new_chunks]
+        to_embed = [chunk for chunk, key in zip(all_new_chunks, keys) if key not in reusable]
+        positions = [index for index, key in enumerate(keys) if key not in reusable]
+        for index, key in enumerate(keys):
+            if key in reusable:
+                vectors[index] = reusable[key]
+                ready[index] = True
+        write_ready_documents()
+        if to_embed:
+            print(f"Loading local embedding model {model_name} (vLLM, GPU)", flush=True)
+            with _embedding_runtime():
+                model = create_embedding_model(model_name)
+                print(
+                    f"Embedding {len(to_embed)} chunks from {len(pending)} changed files "
+                    f"({batch_size} windows per request); "
+                    f"{len(all_new_chunks) - len(to_embed)} stored "
+                    "embeddings are reused",
+                    flush=True,
+                )
+                embedded = embed_chunks(
+                    model,
+                    to_embed,
+                    batch_size,
+                    profile,
+                    gpu_usage=gpu_usage,
+                    on_chunk=lambda index, vector: deliver(positions[index], vector),
+                )
+            if embedded.shape != (len(to_embed), profile.dimension):
+                raise RuntimeError("INVALID_EMBEDDINGS")
+            # An embedder that returns the matrix only (it never calls back) is written here.
+            for index, position in enumerate(positions):
+                if not ready[position]:
+                    deliver(position, embedded[index])
+        else:
+            print(f"Reusing all {len(all_new_chunks)} stored embeddings", flush=True)
+    write_ready_documents()
+    begin_publication()
+
+    if removed:
+        with connection.transaction():
+            connection.execute("DELETE FROM documents WHERE relative_path = ANY(%s)", (removed,))
+    context = _prepare_herbs_index(
+        connection,
+        chunks_changed=chunks_changed,
+        previous_generation=stored.get("index_generation"),
+        next_generation=next_generation,
+        force_rebuild=rebuild_herbs or marker is not None,
+        no_eligible_work=no_eligible_work,
+    )
+    with _prepared_herbs_workers(context) as executor:
+        # The condition dictionary and the catalogs are checked once more after the workers start,
+        # before the derived tables are written.
         if dictionary_snapshot(connection)[0] != fingerprint:
             raise RuntimeError("DICTIONARY_CHANGED_DURING_BUILD")
         if _herbs_catalogs(connection)[-2:] != (
@@ -1418,47 +1546,28 @@ def _build(
             context.herbs_fingerprint,
         ):
             raise RuntimeError("HERBS_CATALOG_CHANGED_DURING_BUILD")
+        # Also covers rows of unchanged documents indexed before the script existed.
+        _build_stage("conditions_cleanup")
         with connection.transaction():
-            _build_stage("chunks_publication")
-            if _embedding_dimension(connection) != profile.dimension:
-                connection.execute("DELETE FROM documents")
-                connection.execute("ALTER TABLE chunks DROP COLUMN embedding")
-                connection.execute(
-                    f"ALTER TABLE chunks ADD COLUMN embedding vector({profile.dimension}) NOT NULL"
-                )
-            offset = 0
-            for source_file, document_chunks in pending:
-                count = len(document_chunks)
-                _write_document(
-                    connection,
-                    source_file,
-                    all_new_chunks[offset : offset + count],
-                    embeddings[offset : offset + count],
-                )
-                offset += count
-            if removed:
-                connection.execute(
-                    "DELETE FROM documents WHERE relative_path = ANY(%s)", (removed,)
-                )
-            # Also covers rows of unchanged documents indexed before the script existed.
-            _build_stage("conditions_cleanup")
             _apply_index_sql(connection)
             if dictionary_snapshot(connection)[0] != fingerprint:
                 raise RuntimeError("DICTIONARY_CHANGED_DURING_BUILD")
-            herbs_stats = dict(
-                row_count=context.row_count, inserted=0, deleted=0, reason="unchanged"
-            )
-            if context.rebuild_required:
+        herbs_stats = dict(row_count=context.row_count, inserted=0, deleted=0, reason="unchanged")
+        if context.rebuild_required:
+            with connection.transaction():
                 per_language = {}
                 for language in roots:
                     with language_scope(language):
                         per_language[language] = _rebuild_herbs_benefits(
                             connection, context=context, executor=executor
                         )
-                herbs_stats = {
-                    key: sum(item[key] for item in per_language.values())
-                    for key in ("row_count", "inserted", "deleted")
-                }
+            herbs_stats = {
+                key: sum(item[key] for item in per_language.values())
+                for key in ("row_count", "inserted", "deleted")
+            }
+        # The last transaction publishes: the new generation and the marker's end together.
+        _build_stage("commit")
+        with connection.transaction():
             metadata = {
                 **expected,
                 "last_synced_utc": utc_now(),
@@ -1471,39 +1580,33 @@ def _build(
                     "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
                     (key, value),
                 )
-            _build_stage("commit")
+            connection.execute(
+                "DELETE FROM sync_metadata WHERE key = %s",
+                (index_constants.PUBLICATION_MARKER_KEY,),
+            )
 
-    print(
-        json.dumps(
-            {
-                "status": "ok",
-                "files_scanned": len(paths),
-                "files_unchanged": skipped,
-                "files_synced": len(pending),
-                "files_removed": len(removed),
-                "chunks_written": len(all_new_chunks),
-                "warnings": len(warnings),
-                "herbs_benefits": herbs_stats,
-            },
-            ensure_ascii=False,
-        ),
-        flush=True,
-    )
+    summary = {
+        "status": "ok",
+        "files_scanned": len(paths),
+        "files_unchanged": skipped,
+        "files_synced": len(pending),
+        "files_removed": len(removed),
+        "chunks_written": len(all_new_chunks),
+        "warnings": len(warnings),
+        "herbs_benefits": herbs_stats,
+    }
+    print(json.dumps(summary, ensure_ascii=False), flush=True)
+    return summary
 
 
-# Parse command-line options for the incremental index sync.
+# Parse command-line options for the incremental index sync (level 0 of the learning; the other
+# levels are started with scripts.build_knowledge, plan 2026-11-30, I2).
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--source", "--source-ro", dest="source", type=Path, default=settings.documents_dir
     )
     parser.add_argument("--source-en", type=Path, default=settings.documents_en_dir)
-    parser.add_argument(
-        "--language",
-        choices=LANGUAGES,
-        default="ro",
-        help="Language for explicit derived-generation commands",
-    )
     parser.add_argument("--model", default=DEFAULT_MODEL)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument(
@@ -1516,277 +1619,31 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Refresh associations only; requires a compatible existing index and preserves old pairs",
     )
-    modes.add_argument(
-        "--prepare-caution-ranking",
-        action="store_true",
-        help="Prepare warnings for the active positive run from local rules and existing cache; no AI",
-    )
-    modes.add_argument(
-        "--publish-caution-ranking",
-        metavar="RUN_ID",
-        help="Activate a prepared warning projection for the current positive run; no AI",
-    )
-    modes.add_argument(
-        "--analyze-positive-ranking",
-        action="store_true",
-        help="Inventory and cache analysis without inference or publication",
-    )
-    modes.add_argument(
-        "--analyze-safety-warnings",
-        action="store_true",
-        help="Inventory all herbs and reusable model-knowledge answers without inference",
-    )
-    modes.add_argument(
-        "--prepare-safety-warnings",
-        action="store_true",
-        help="Prepare one model-knowledge safety answer per uncached catalog product",
-    )
-    modes.add_argument(
-        "--publish-safety-warnings",
-        metavar="RUN_ID",
-        help="Atomically activate prepared product safety without inference",
-    )
-    modes.add_argument(
-        "--rebuild-condition-scores",
-        action="store_true",
-        help="Recompute L1/L2/L3 for the active positive run of --language; no AI, no embeddings",
-    )
-    parser.add_argument("--resume-safety-warnings", metavar="RUN_ID")
-    modes.add_argument(
-        "--prepare-positive-ranking",
-        action="store_true",
-        help="Prepare a complete positive ranking without activation",
-    )
-    modes.add_argument(
-        "--publish-positive-ranking",
-        metavar="RUN_ID",
-        help="Atomically activate a prepared positive ranking without inference",
-    )
-    parser.add_argument(
-        "--resume-positive-ranking",
-        metavar="RUN_ID",
-        help="Resume an explicit preparation using its validated cache",
-    )
-    parser.add_argument(
-        "--skip-positive-ranking",
-        action="store_true",
-        help="Skip the default positive-ranking analysis, preparation and atomic publication",
-    )
-    arguments = parser.parse_args()
-    if arguments.resume_safety_warnings and not arguments.prepare_safety_warnings:
-        parser.error("--resume-safety-warnings requires --prepare-safety-warnings")
-    if arguments.resume_positive_ranking and not arguments.prepare_positive_ranking:
-        parser.error("--resume-positive-ranking requires --prepare-positive-ranking")
-    if arguments.skip_positive_ranking and (
-        arguments.analyze_positive_ranking
-        or arguments.prepare_positive_ranking
-        or arguments.publish_positive_ranking
-        or arguments.prepare_caution_ranking
-        or arguments.publish_caution_ranking
-        or arguments.analyze_safety_warnings
-        or arguments.prepare_safety_warnings
-        or arguments.publish_safety_warnings
-    ):
-        parser.error("--skip-positive-ranking cannot be combined with an explicit ranking mode")
-    return arguments
+    return parser.parse_args()
 
 
-# Orders per-condition tops by L1/L2/L3, which belong to one positive generation.
-def _rebuild_condition_scores() -> None:
-    from backend.ai.herb_condition_scores import rebuild_condition_scores
-    from scripts.herb_index_requests import emit_index_event
-
-    emit_index_event(rebuild_condition_scores())
-
-
-# Run ranking preparation after the index writer has released its transaction and lock.
 def main() -> int:
     from backend.config import Settings, configure_settings
 
-    configuration = Settings.from_env(dotenv=True)
-    # Compose reaches the host through this name; native Windows reaches the same Ollama
-    # through loopback. Resolve the runtime address before the single local request.
-    base = urlsplit(configuration.herb_association_ai_base)
-    if sys.platform == "win32" and base.hostname == "host.docker.internal":
-        authority = "127.0.0.1" + (f":{base.port}" if base.port is not None else "")
-        configuration = replace(
-            configuration,
-            herb_association_ai_base=base._replace(netloc=authority).geturl(),
-        )
-    configure_settings(configuration)
-    arguments = parse_args()
-    return _run_arguments(arguments)
-
-
-def _run_arguments(arguments: argparse.Namespace) -> int:
-    with language_scope(validate_language(arguments.language)):
-        return _execute_arguments(arguments)
+    configure_settings(Settings.from_env(dotenv=True))
+    return _execute_arguments(parse_args())
 
 
 def _execute_arguments(arguments: argparse.Namespace) -> int:
-    caution_stage = bool(arguments.prepare_caution_ranking or arguments.publish_caution_ranking)
-    safety_stage = bool(
-        arguments.analyze_safety_warnings
-        or arguments.prepare_safety_warnings
-        or arguments.publish_safety_warnings
-    )
-    ranking_stage = bool(
-        arguments.analyze_positive_ranking
-        or arguments.prepare_positive_ranking
-        or arguments.publish_positive_ranking
-        or arguments.prepare_caution_ranking
-        or arguments.publish_caution_ranking
-        or arguments.rebuild_condition_scores
-        or safety_stage
-    )
-    release_model = bool(
-        arguments.prepare_positive_ranking
-        or arguments.prepare_safety_warnings
-        or (not ranking_stage and not arguments.skip_positive_ranking)
-    )
     try:
-        if safety_stage:
-            from scripts.herb_safety_index import run_safety_index
-
-            _announce(
-                "Product safety lists: "
-                + (
-                    "analysing the cache, no AI"
-                    if arguments.analyze_safety_warnings
-                    else "publishing the prepared run, no AI"
-                    if arguments.publish_safety_warnings
-                    else "asking the AI model for the products' safety answers (can take hours)"
-                )
-            )
-            run_safety_index(
-                settings,
-                analyze=arguments.analyze_safety_warnings,
-                publish=arguments.publish_safety_warnings,
-                resume=arguments.resume_safety_warnings,
-            )
-        elif caution_stage:
-            from scripts.caution_herb_ranking import run_caution_ranking
-
-            _announce(
-                "Caution warnings: "
-                + (
-                    "publishing the prepared projection, no AI"
-                    if arguments.publish_caution_ranking
-                    else "preparing the warnings from local rules and cache, no AI"
-                )
-            )
-            run_caution_ranking(settings, publish=arguments.publish_caution_ranking)
-        elif arguments.rebuild_condition_scores:
-            _announce(f"Condition scores L1/L2/L3 ({arguments.language}): recomputing, no AI")
-            _rebuild_condition_scores()
-        elif ranking_stage:
-            from scripts.positive_herb_ranking import run_positive_ranking
-
-            _announce(
-                "Positive herb ranking: "
-                + (
-                    "analysing the inventory and cache, no AI"
-                    if arguments.analyze_positive_ranking
-                    else "publishing the prepared run, no AI"
-                    if arguments.publish_positive_ranking
-                    else "asking the AI model about the herb-condition pairs (can take hours)"
-                )
-            )
-            run_positive_ranking(
-                settings,
-                analyze=arguments.analyze_positive_ranking,
-                publish=arguments.publish_positive_ranking,
-                resume=arguments.resume_positive_ranking,
-            )
-            # A newly activated positive run has no scores until they are computed for it.
-            if arguments.publish_positive_ranking:
-                _announce("Condition scores L1/L2/L3: recomputing for the new positive run, no AI")
-                _rebuild_condition_scores()
+        if arguments.rebuild_herbs_only:
+            _announce("Rebuilding the herb-condition associations only (no re-embedding)")
+            rebuild_herbs_only()
         else:
-            if arguments.rebuild_herbs_only:
-                _announce("Rebuilding the herb-condition associations only (no re-embedding)")
-                rebuild_herbs_only()
-            else:
-                build(
-                    arguments.source,
-                    arguments.model,
-                    rebuild_herbs=arguments.rebuild_herbs,
-                    sources={"ro": arguments.source, "en": arguments.source_en},
-                )
-            if not arguments.skip_positive_ranking:
-                from scripts.positive_herb_ranking import refresh_positive_ranking
-
-                ranking_stage = True
-                for language in LANGUAGES:
-                    with language_scope(language):
-                        _announce(
-                            f"Positive herb ranking ({language}): reusing cached AI answers and "
-                            "asking the AI model for the rest (can take hours)"
-                        )
-                        refresh_positive_ranking(settings)
-                        _announce(f"Condition scores L1/L2/L3 ({language}): recomputing, no AI")
-                        _rebuild_condition_scores()
-                # With the bilingual extension enabled the reindex also rebuilds the safety lists
-                # of the chosen products (both languages in one pass) and publishes them.
-                if settings.herb_safety_extension_products:
-                    from scripts.herb_safety_index import run_safety_index
-
-                    _announce(
-                        "Product safety lists (both languages): asking the AI model for the "
-                        "chosen products (can take hours)"
-                    )
-                    prepared = run_safety_index(settings)
-                    _announce("Product safety lists: publishing the prepared runs, no AI")
-                    for run_id in (prepared["run_id_ro"], prepared["run_id_en"]):
-                        run_safety_index(settings, publish=run_id)
-    except Exception as exc:
-        if ranking_stage:
-            # Provider/driver exception chains can contain untrusted corpus data.
-            print(
-                json.dumps(
-                    {
-                        "status": "error",
-                        "code": "CONDITION_SCORES_FAILED"
-                        if arguments.rebuild_condition_scores
-                        else "HERB_SAFETY_FAILED"
-                        if safety_stage
-                        else "CAUTION_RANKING_FAILED"
-                        if caution_stage
-                        else "POSITIVE_RANKING_FAILED",
-                        "type": type(exc).__name__,
-                        "detail": str(exc)
-                        if re.fullmatch(
-                            r"(?:POSITIVE|CAUTION|HERB_SAFETY|CONDITION_SCORES)_[A-Z_]+(?::[0-9]+)*",
-                            str(exc),
-                        )
-                        else "See aggregate run progress",
-                    }
-                ),
-                file=sys.stderr,
-                flush=True,
+            build(
+                arguments.source,
+                arguments.model,
+                rebuild_herbs=arguments.rebuild_herbs,
+                sources={"ro": arguments.source, "en": arguments.source_en},
             )
-            return 1
-        print(
-            json.dumps(_safe_index_error(exc), ensure_ascii=False),
-            file=sys.stderr,
-            flush=True,
-        )
+    except Exception as exc:
+        print(json.dumps(_safe_index_error(exc), ensure_ascii=False), file=sys.stderr, flush=True)
         return 1
-    finally:
-        if release_model:
-            from scripts.herb_index_requests import release_index_model
-
-            release_index_model(settings)
-            # The generation and grouping models of the safety extension are loaded separately.
-            if settings.herb_safety_extension_products:
-                released = {settings.herb_association_ai_model}
-                for model in (
-                    settings.herb_safety_generation_model,
-                    settings.herb_safety_dedup_model,
-                ):
-                    if model and model not in released:
-                        released.add(model)
-                        release_index_model(replace(settings, herb_association_ai_model=model))
     return 0
 
 

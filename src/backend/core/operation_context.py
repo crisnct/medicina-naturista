@@ -202,7 +202,7 @@ def report_batch_scope(
         _report_batch_max_chars.reset(tokens[0])
 
 
-# The derived knowledge of one report (the text of its conditions' level 2 dossiers, plan 8.1),
+# The derived knowledge of one report (the text of its conditions' level 4 dossiers, plan 8.1),
 # given to the model before the fragments as a synthesis it must not cite; "" sends none.
 _report_knowledge: ContextVar[str] = ContextVar("report_knowledge", default="")
 

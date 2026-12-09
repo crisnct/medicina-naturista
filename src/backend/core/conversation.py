@@ -218,7 +218,7 @@ def report_started_message(session, retriever) -> dict:
 # None when nothing is to be named. `health_problem` is the typed text, or the
 # message already resolved (dictionary plus AI conditions, see resolved_for());
 # `by_ai` marks the conditions as identified by the AI rather than the dictionary, `by_dossier` as
-# found among the level 2 dossiers (ai/knowledge_report.py).
+# found among the level 4 dossiers (ai/knowledge_report.py).
 def condition_identified_message(
     health_problem: str | ResolvedQuery,
     signals: SearchSignals = ALL_SIGNALS,
@@ -322,12 +322,12 @@ class ConversationService:
     report_thinking_tokens: int | None = None
     # A published knowledge level for the chat (plan 9b); None answers that it is unavailable.
     knowledge_lookup: LookupKnowledgeLevel | None = None
-    # The level 2 dossiers at answer time (plan 8.1, ai/knowledge_report.py); None leaves each out:
+    # The level 4 dossiers at answer time (plan 8.1, ai/knowledge_report.py); None leaves each out:
     # the routing of a message without a dictionary condition, before the condition AI ...
     route_conditions: IdentifyCondition | None = None
     # ... the dossiers of the report's conditions in its prompt ...
     report_knowledge: LoadReportKnowledge | None = None
-    # ... and the level 1 conflicts among the report's warnings.
+    # ... and the level 3 conflicts among the report's warnings.
     report_conflicts: LoadReportConflicts | None = None
 
     # Measurements must never stop a report: without them the configured budget applies.
@@ -773,12 +773,11 @@ class ConversationService:
         with operation_budget(self.budget(operation)):
             data = self.knowledge_lookup(request.level, request.subject)
         self.store.checkpoint(operation)
-        if data["status"] in ("not_built", "language_disabled"):
-            key = (
-                "conversation.knowledge_level_not_built"
-                if data["status"] == "not_built"
-                else "conversation.knowledge_language_disabled"
-            )
+        if data["status"] in ("not_built", "language_disabled", "not_listed"):
+            key = {
+                "not_built": "conversation.knowledge_level_not_built",
+                "not_listed": "conversation.knowledge_level_not_listed",
+            }.get(data["status"], "conversation.knowledge_language_disabled")
             notices.append(text_message("assistant", tr(key, level=request.level)))
         else:
             notices.append(
@@ -950,7 +949,7 @@ class ConversationService:
                         if herb["ranking"] == 1
                         else tr("conversation.condition_plural")
                     )
-                    # L1 and L2 exist only for per-condition tops; zero counts are not shown.
+                    # N1 and N2 exist only for per-condition tops; zero counts are not shown.
                     title_fragments = herb.get("title_fragments", 0)
                     text_fragments = herb.get("text_fragments", 0)
                     fragments = (
@@ -1185,7 +1184,7 @@ class ConversationService:
         finally:
             self.store.finish_operation(operation)
 
-    # The conditions of the segments the dictionary does not know: first the closest level 2
+    # The conditions of the segments the dictionary does not know: first the closest level 4
     # condition dossiers (route_conditions), then the AI for the segments still without one, its
     # answers renumbered to the message's segments. The AI is not asked when every segment was
     # routed, and is asked exactly as before when routing is off or found nothing.

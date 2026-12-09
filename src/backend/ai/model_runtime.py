@@ -126,10 +126,11 @@ class VllmRuntime:
         self._knowledge_services = frozenset(
             service
             for model in (
-                settings.knowledge_l1_model,
-                settings.knowledge_l2_model,
                 settings.knowledge_l3_model,
                 settings.knowledge_l4_model,
+                settings.knowledge_l5_model,
+                settings.knowledge_l6_model,
+                settings.knowledge_l7_model,
             )
             if (service := REPORT_MODELS[model].vllm_service) is not None
         )
@@ -228,7 +229,7 @@ class VllmRuntime:
             return True
         # A running knowledge build uses its vLLM server, which would otherwise look idle. While the
         # agent does not answer (it restarts), a running vLLM server may be a build's: it counts as
-        # in use, so the chat waits instead of stopping it (the loop of level 5 lost its server so,
+        # in use, so the chat waits instead of stopping it (the loop of level 7 lost its server so,
         # 2026-12-08).
         jobs = self.knowledge_jobs()
         if jobs is None:
@@ -248,23 +249,27 @@ class VllmRuntime:
     # The admin's start of the knowledge levels, lowest first. During a local report they wait for
     # its end (finish() lets them go); otherwise an idle vLLM report server that is not a knowledge
     # model's is stopped first, since the orchestrator refuses a second server beside it.
-    # `confirm_removal` is the admin's confirmation that level 1 may withdraw the sources of the
+    # `confirm_removal` is the admin's confirmation that level 3 may withdraw the sources of the
     # fragments that left the index; the key is sent only when true, as older agents refuse it.
     # `sizes` are the dataset sizes of the levels started on part of their data (likewise sent
-    # only when there is one).
+    # only when there is one). `caution` asks level 2 for the product warnings instead of its safety
+    # lists (sent only when true).
     def start_knowledge(
         self,
         levels: Sequence[int],
         confirm_removal: bool = False,
         sizes: Mapping[int, int] | None = None,
+        caution: bool = False,
     ) -> None:
         with self._knowledge_lock:
             busy = self._active_report is not None or self._colibri_report_running
             if not busy:
-                self._free_gpu_for_knowledge()
+                self._free_gpu_for_knowledge(levels)
             body: dict[str, Any] = {"levels": list(levels), "paused": busy}
             if confirm_removal:
                 body["confirm_removal"] = True
+            if caution:
+                body["caution"] = True
             if sizes:
                 body["sizes"] = {str(level): size for level, size in sizes.items()}
             self._agent("POST", "/knowledge/start", body, timeout=_KNOWLEDGE_TIMEOUT)
@@ -276,18 +281,21 @@ class VllmRuntime:
         self._agent("POST", "/knowledge/stop", {"levels": list(levels)}, timeout=_KNOWLEDGE_TIMEOUT)
         logger.info("knowledge_stop levels=%s", list(levels))
 
-    # The admin's "retry" to a level-4 build waiting for GPU memory (its KGE training).
+    # The admin's "retry" to a level-6 build waiting for GPU memory (its KGE training).
     def retry_knowledge(self) -> None:
         self._agent("POST", "/knowledge/retry", timeout=_KNOWLEDGE_TIMEOUT)
         logger.info("knowledge_retry")
 
-    def _free_gpu_for_knowledge(self) -> None:
+    def _free_gpu_for_knowledge(self, levels: Sequence[int] = ()) -> None:
         try:
             status = self._status()
         except _OrchestratorUnavailable:
             return
+        # Levels 0-2 start the embedding server themselves (level 0) or load host Ollama models on
+        # the GPU (levels 1 and 2): no vLLM server of an earlier level may stay beside them.
+        kept = self._knowledge_services if all(level > 2 for level in levels) else frozenset()
         for service, item in status["managed"].items():
-            if item.get("state") in _RUNNING_STATES and service not in self._knowledge_services:
+            if item.get("state") in _RUNNING_STATES and service not in kept:
                 self._stop(service)
 
     # A local report takes the GPU from a running knowledge build: the build finishes its requests

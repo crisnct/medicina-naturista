@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-09T07:01:10.592Z",
-    "fileCount": 785,
+    "lastScanned": "2026-12-09T13:34:40.689Z",
+    "fileCount": 795,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "d1f4e4d3c9ed6a1dab1fc23abbe3a720076afbe6e25524846407aac704043200",
-    "storeUpdatedAt": "2026-12-09T07:01:10.604Z",
-    "rootHash": "d20c87cf894a402a"
+    "renderedHash": "8d1ce9b24f27115517f26e1f10a7af65c5f6c4e1cd567c21e21656e9af94bc55",
+    "storeUpdatedAt": "2026-12-09T13:34:40.703Z",
+    "rootHash": "8e64f310f557eff4"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -16056,222 +16056,222 @@
     },
     "src/backend/core/learning.py": {
       "description": "Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the",
-      "tokens": 12173,
-      "hash": "2df8a3aa6555975c",
-      "size": 42603,
-      "mtimeMs": 1796743042426.7473,
-      "updatedAt": "2026-12-08T15:17:22.582Z",
+      "tokens": 13263,
+      "hash": "c7f4c413cf1550b4",
+      "size": 46419,
+      "mtimeMs": 1796803024226.1714,
+      "updatedAt": "2026-12-09T07:57:04.994Z",
       "source": "hook",
       "symbols": [
         {
           "name": "dataset_size",
           "kind": "fn",
-          "startLine": 64,
-          "endLine": 69,
+          "startLine": 80,
+          "endLine": 85,
           "tokens": 76
         },
         {
           "name": "dataset_counters",
           "kind": "fn",
-          "startLine": 70,
-          "endLine": 91,
+          "startLine": 86,
+          "endLine": 107,
           "tokens": 166
         },
         {
           "name": "IndexChanges",
           "kind": "class",
-          "startLine": 92,
-          "endLine": 109,
+          "startLine": 108,
+          "endLine": 125,
           "tokens": 165
         },
         {
           "name": "KnowledgeRun",
           "kind": "class",
-          "startLine": 110,
-          "endLine": 158,
+          "startLine": 126,
+          "endLine": 174,
           "tokens": 504
         },
         {
           "name": "FormulaSnapshot",
           "kind": "class",
-          "startLine": 159,
-          "endLine": 186,
+          "startLine": 175,
+          "endLine": 202,
           "tokens": 315
         },
         {
           "name": "LearningSnapshot",
           "kind": "class",
-          "startLine": 187,
-          "endLine": 206,
+          "startLine": 203,
+          "endLine": 222,
           "tokens": 280
         },
         {
           "name": "BuildJobs",
           "kind": "class",
-          "startLine": 207,
-          "endLine": 258,
+          "startLine": 223,
+          "endLine": 274,
           "tokens": 566
         },
         {
           "name": "LanguageState",
           "kind": "class",
-          "startLine": 259,
-          "endLine": 273,
+          "startLine": 275,
+          "endLine": 289,
           "tokens": 160
         },
         {
           "name": "GenerationState",
           "kind": "class",
-          "startLine": 274,
-          "endLine": 281,
+          "startLine": 290,
+          "endLine": 297,
           "tokens": 89
         },
         {
           "name": "PreparationState",
           "kind": "class",
-          "startLine": 282,
-          "endLine": 289,
+          "startLine": 298,
+          "endLine": 305,
           "tokens": 82
         },
         {
           "name": "KgeMemoryState",
           "kind": "class",
-          "startLine": 290,
-          "endLine": 297,
+          "startLine": 306,
+          "endLine": 313,
           "tokens": 88
         },
         {
           "name": "DatasetOption",
           "kind": "class",
-          "startLine": 298,
-          "endLine": 305,
+          "startLine": 314,
+          "endLine": 321,
           "tokens": 96
         },
         {
           "name": "DatasetState",
           "kind": "class",
-          "startLine": 306,
-          "endLine": 316,
+          "startLine": 322,
+          "endLine": 332,
           "tokens": 93
         },
         {
           "name": "LevelState",
           "kind": "class",
-          "startLine": 317,
-          "endLine": 337,
-          "tokens": 226
+          "startLine": 333,
+          "endLine": 355,
+          "tokens": 259
+        },
+        {
+          "name": "LoopState",
+          "kind": "class",
+          "startLine": 356,
+          "endLine": 368,
+          "tokens": 103
         },
         {
           "name": "IndexChangesState",
           "kind": "class",
-          "startLine": 338,
-          "endLine": 352,
+          "startLine": 369,
+          "endLine": 383,
           "tokens": 129
         },
         {
           "name": "FormulaState",
           "kind": "class",
-          "startLine": 353,
-          "endLine": 369,
+          "startLine": 384,
+          "endLine": 400,
           "tokens": 128
         },
         {
           "name": "LearningState",
           "kind": "class",
-          "startLine": 370,
-          "endLine": 381,
+          "startLine": 401,
+          "endLine": 412,
           "tokens": 83
         },
         {
           "name": "update_speed",
           "kind": "fn",
-          "startLine": 382,
-          "endLine": 390,
+          "startLine": 413,
+          "endLine": 421,
           "tokens": 136
         },
         {
           "name": "blended_speed",
           "kind": "fn",
-          "startLine": 391,
-          "endLine": 404,
+          "startLine": 422,
+          "endLine": 435,
           "tokens": 180
         },
         {
           "name": "abandoned",
           "kind": "fn",
-          "startLine": 405,
-          "endLine": 417,
+          "startLine": 436,
+          "endLine": 448,
           "tokens": 156
         },
         {
           "name": "up_to_date",
           "kind": "fn",
-          "startLine": 418,
-          "endLine": 434,
+          "startLine": 449,
+          "endLine": 465,
           "tokens": 139
         },
         {
           "name": "_consolidation_outdated",
           "kind": "fn",
-          "startLine": 435,
-          "endLine": 443,
-          "tokens": 88
+          "startLine": 466,
+          "endLine": 474,
+          "tokens": 91
         },
         {
           "name": "published_levels",
           "kind": "fn",
-          "startLine": 444,
-          "endLine": 452,
+          "startLine": 475,
+          "endLine": 483,
           "tokens": 136
         },
         {
           "name": "plan_start",
           "kind": "fn",
-          "startLine": 453,
-          "endLine": 494,
-          "tokens": 460
+          "startLine": 484,
+          "endLine": 526,
+          "tokens": 500
         },
         {
           "name": "_iso",
           "kind": "fn",
-          "startLine": 495,
-          "endLine": 498,
+          "startLine": 527,
+          "endLine": 530,
           "tokens": 32
         },
         {
           "name": "_outdated",
           "kind": "fn",
-          "startLine": 499,
-          "endLine": 525,
-          "tokens": 246
+          "startLine": 531,
+          "endLine": 557,
+          "tokens": 249
         },
         {
           "name": "_status",
           "kind": "fn",
-          "startLine": 526,
-          "endLine": 551,
-          "tokens": 332
+          "startLine": 558,
+          "endLine": 586,
+          "tokens": 392
         },
         {
-          "name": "_level_one_work",
+          "name": "_facts_work",
           "kind": "fn",
-          "startLine": 552,
-          "endLine": 588,
-          "tokens": 351
+          "startLine": 587,
+          "endLine": 623,
+          "tokens": 350
         },
         {
           "name": "_speed",
           "kind": "fn",
-          "startLine": 589,
-          "endLine": 600,
-          "tokens": 206
-        },
-        {
-          "name": "_embedding_work",
-          "kind": "fn",
-          "startLine": 601,
-          "endLine": 1013,
-          "tokens": 5209
+          "startLine": 624,
+          "endLine": 1091,
+          "tokens": 6026
         }
       ]
     },
@@ -16295,33 +16295,33 @@
     },
     "src/backend/ai/learning_control.py": {
       "description": "The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop.",
-      "tokens": 2789,
-      "hash": "9f931d81f022d904",
-      "size": 9759,
-      "mtimeMs": 1796743055807.091,
-      "updatedAt": "2026-12-08T15:17:35.982Z",
+      "tokens": 2782,
+      "hash": "7ad95b380770b616",
+      "size": 9737,
+      "mtimeMs": 1796802847315.9773,
+      "updatedAt": "2026-12-09T07:54:07.527Z",
       "source": "hook",
       "symbols": [
         {
           "name": "GenerationMeter",
           "kind": "class",
-          "startLine": 58,
-          "endLine": 114,
+          "startLine": 60,
+          "endLine": 116,
           "tokens": 654
         },
         {
           "name": "knowledge_models",
           "kind": "fn",
-          "startLine": 115,
-          "endLine": 124,
+          "startLine": 117,
+          "endLine": 126,
           "tokens": 80
         },
         {
           "name": "LearningControl",
           "kind": "class",
-          "startLine": 125,
-          "endLine": 227,
-          "tokens": 1304
+          "startLine": 127,
+          "endLine": 230,
+          "tokens": 1336
         }
       ]
     },
@@ -19183,11 +19183,11 @@
     },
     "aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md": {
       "description": "Plan: etapele din `build_hybrid_index.py` devin nivelurile de invatare L0-L2",
-      "tokens": 6775,
-      "hash": "77183992df2e0850",
-      "size": 27135,
-      "mtimeMs": 1796074737419.503,
-      "updatedAt": "2026-11-30T21:38:57.692Z",
+      "tokens": 8037,
+      "hash": "c0084a41fd1f6a7f",
+      "size": 32185,
+      "mtimeMs": 1796802568588.24,
+      "updatedAt": "2026-12-09T07:49:28.805Z",
       "source": "hook"
     },
     "src/backend/migrations/053_restore_sulfina_sarcina_alias.sql": {
@@ -23929,6 +23929,232 @@
           "tokens": 585
         }
       ]
+    },
+    "src/backend/migrations/063_learning_levels_renumbered.sql": {
+      "description": "PostgreSQL. Applied transactionally by scripts.migrate_database.",
+      "tokens": 696,
+      "hash": "a10b13496c7d8fa5",
+      "size": 2610,
+      "mtimeMs": 1796803231069.614,
+      "updatedAt": "2026-12-09T08:00:31.894Z",
+      "source": "hook"
+    },
+    "src/scripts/knowledge_level_zero.py": {
+      "description": "Level 0 of the learning: the index itself (plan 2026-11-30, section 3).",
+      "tokens": 1716,
+      "hash": "302c90eea459dd67",
+      "size": 6004,
+      "mtimeMs": 1796805295761.945,
+      "updatedAt": "2026-12-09T08:34:55.986Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "prompt_sha256",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 51,
+          "tokens": 100
+        },
+        {
+          "name": "build_level_zero",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 133,
+          "tokens": 1050
+        },
+        {
+          "name": "_finish",
+          "kind": "fn",
+          "startLine": 134,
+          "endLine": 144,
+          "tokens": 103
+        }
+      ]
+    },
+    "src/scripts/knowledge_level_one.py": {
+      "description": "Level 1 of the learning: the positive herb rankings and the condition scores (plan 2026-11-30).",
+      "tokens": 1759,
+      "hash": "ab01f6862c61734d",
+      "size": 6154,
+      "mtimeMs": 1796805491583.0034,
+      "updatedAt": "2026-12-09T08:38:11.809Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "host_settings",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 50,
+          "tokens": 172
+        },
+        {
+          "name": "prompt_sha256",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 56,
+          "tokens": 53
+        },
+        {
+          "name": "build_level_one",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 139,
+          "tokens": 996
+        },
+        {
+          "name": "_finish",
+          "kind": "fn",
+          "startLine": 140,
+          "endLine": 149,
+          "tokens": 73
+        }
+      ]
+    },
+    "src/scripts/knowledge_safety_build.py": {
+      "description": "Level 2 of the learning: the product safety lists and, on request, the warnings (plan 2026-11-30).",
+      "tokens": 2289,
+      "hash": "319850b0e66d6b62",
+      "size": 8011,
+      "mtimeMs": 1796805593424.4922,
+      "updatedAt": "2026-12-09T08:39:53.639Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "level_model",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 45,
+          "tokens": 67
+        },
+        {
+          "name": "prompt_sha256",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 59,
+          "tokens": 135
+        },
+        {
+          "name": "build_safety",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 159,
+          "tokens": 1250
+        },
+        {
+          "name": "build_warnings",
+          "kind": "fn",
+          "startLine": 160,
+          "endLine": 170,
+          "tokens": 132
+        },
+        {
+          "name": "_with_model",
+          "kind": "fn",
+          "startLine": 171,
+          "endLine": 177,
+          "tokens": 72
+        },
+        {
+          "name": "_finish",
+          "kind": "fn",
+          "startLine": 178,
+          "endLine": 189,
+          "tokens": 118
+        }
+      ]
+    },
+    "aiplans/2026-12-09-validare-europe-pmc-produse-raport.md": {
+      "description": "Plan: validarea produselor din uz_intern / uz_extern cu studii din Europe PMC",
+      "tokens": 3906,
+      "hash": "30179ea0fc60e16a",
+      "size": 15627,
+      "mtimeMs": 1796818400118.3813,
+      "updatedAt": "2026-12-09T12:13:21.031Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md": {
+      "description": "Plan: retraducerea corpusului RO -> EN cu glosar din catalog si validare dupa traducere",
+      "tokens": 5655,
+      "hash": "ce7950eb125f7128",
+      "size": 22622,
+      "mtimeMs": 1796821643725.6404,
+      "updatedAt": "2026-12-09T13:07:23.964Z",
+      "source": "hook"
+    },
+    "aiWork/bm25_review_probe.py": {
+      "description": "Probe for the search.py ParadeDB review: timing of the lexical scan with and without the",
+      "tokens": 908,
+      "hash": "4ebd4f4a4d09fbd4",
+      "size": 3175,
+      "mtimeMs": 1796822034022.3171,
+      "updatedAt": "2026-12-09T13:13:54.276Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "lex_sql",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 25,
+          "tokens": 43
+        },
+        {
+          "name": "timed",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 36,
+          "tokens": 93
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 81,
+          "tokens": 617
+        }
+      ]
+    },
+    "aiWork/bm25_review_probe2.py": {
+      "description": "Second probe for the search.py review: typos with and without fuzzy, whether a resolved",
+      "tokens": 806,
+      "hash": "5968272938fc2f6f",
+      "size": 2818,
+      "mtimeMs": 1796822297136.522,
+      "updatedAt": "2026-12-09T13:18:17.349Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "count",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 22,
+          "tokens": 51
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 62,
+          "tokens": 578
+        }
+      ]
+    },
+    "aiplans/plan-review-search-paradedb.md": {
+      "description": "Plan: external review of the lexical search in `search.py` (ParadeDB)",
+      "tokens": 2579,
+      "hash": "7a937d884cef0b43",
+      "size": 10315,
+      "mtimeMs": 1796822380748.2517,
+      "updatedAt": "2026-12-09T13:19:40.975Z",
+      "source": "hook"
+    },
+    "aiPlans/plan-atentionari-din-sursa-migrare.md": {
+      "description": "Plan: atentionari si contraindicatii dintr-o sursa documentara, inserate printr-o migrare",
+      "tokens": 10369,
+      "hash": "dbeb59ace0d5cd52",
+      "size": 41723,
+      "mtimeMs": 1796823280468.59,
+      "updatedAt": "2026-12-09T13:34:40.689Z",
+      "source": "hook"
     }
   },
   "preamble": [

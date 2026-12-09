@@ -1,14 +1,14 @@
-"""Level 4's literature-based discovery and its ranker, measured on the published graph (plan 6.2,
+"""Level 6's literature-based discovery and its ranker, measured on the published graph (plan 6.2,
 6.3; E11a, E11b); read-only.
 
-Reads the graph of the level 1 that the published level 3 was built on (that of level 2 without a
-level 3), the level-3 themes, the level-2 dossier vectors and the level-0 fragments (the novelty
+Reads the graph of the level 3 that the published level 5 was built on (that of level 4 without a
+level 5), the level-5 themes, the level-4 dossier vectors and the level-0 fragments (the novelty
 filter's co-mentions), runs the hidden-sources evaluation and trains and evaluates the ranker on
 it (knowledge_lbd_holdout, knowledge_lbd_ranker; a few minutes), and lists the best candidates of
 every pattern and of the ranker with their paths and facts for the admin to read. With --kge it
-also trains the KGE that ranks level 4 (knowledge_kge, on the GPU: three seeds per hidden set,
+also trains the KGE that ranks level 6 (knowledge_kge, on the GPU: three seeds per hidden set,
 ~2 hours; stop the vLLM servers first) on every hidden set and compares it with Adamic-Adar, which it
-replaced (plan 6.6): over the path candidates (what level 4 ranks) and over every unknown pair:
+replaced (plan 6.6): over the path candidates (what level 6 ranks) and over every unknown pair:
 aiWork/knowledge-l4-lbd/<language>-l1run<id>.md (never overwritten: a second run writes -2, -3,
 ...), the figures also as .json next to it. Nothing is written to the database and no language
 model is called.
@@ -32,7 +32,7 @@ import numpy as np
 
 from backend.ai import knowledge_kge as kge
 from backend.ai.index_state import IndexUnavailable
-from backend.ai.knowledge_l1 import CatalogLinker
+from backend.ai.knowledge_facts import CatalogLinker
 from backend.ai.knowledge_lbd import (
     RANKING_MEASURES,
     SCOPES,
@@ -65,6 +65,7 @@ from backend.ai.knowledge_lbd_ranker import (
 from backend.ai.knowledge_repository import KnowledgeRepository
 from backend.config import Settings, configure_settings, knowledge_languages
 from backend.core.language import Language
+from backend.core.learning import DOSSIERS_LEVEL, THEMES_LEVEL
 
 logger = logging.getLogger("naturist.knowledge")
 
@@ -286,8 +287,8 @@ def _ranker_candidate_lines(
     return lines
 
 
-# The KGE ranking of level 4 on the hidden sets (plan 6.6.2): a training per set, without the cache.
-# `paths` ranks the path candidates (what level 4 chooses from) by KGE and by Adamic-Adar; `unknown`
+# The KGE ranking of level 6 on the hidden sets (plan 6.6.2): a training per set, without the cache.
+# `paths` ranks the path candidates (what level 6 chooses from) by KGE and by Adamic-Adar; `unknown`
 # ranks every unknown pair by KGE (the laboratory's figure, B.22).
 def kge_evaluation(inputs: LbdInputs) -> dict[str, Any]:
     started = time.monotonic()
@@ -460,14 +461,14 @@ def evaluate(
     holdout: bool,
     with_kge_evaluation: bool = False,
 ) -> dict[str, Any]:
-    level_three = repository.active_run(language, 3)
-    level_two = repository.active_run(language, 2)
+    level_three = repository.active_run(language, THEMES_LEVEL)
+    level_two = repository.active_run(language, DOSSIERS_LEVEL)
     upper = level_three or level_two
     level_one = upper.counters.get("l1_run_id") if upper is not None else None
     if not isinstance(level_one, (int, str)) or not str(level_one).isdigit():
         raise RuntimeError(
-            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: no published level 2 or 3 of {language} names "
-            "its level 1 run"
+            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: no published level 4 or 5 of {language} names "
+            "its level 3 run"
         )
     l1_run_id = int(level_one)
     started = time.monotonic()

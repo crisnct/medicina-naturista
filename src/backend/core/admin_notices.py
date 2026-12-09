@@ -14,7 +14,7 @@ from typing import Any
 from backend.core.text_contract import TEXT_PARAMETERS
 from backend.core.texts import tr
 
-# A level-4 run whose model candidates were rejected above this share, from this many candidates,
+# A level-6 run whose model candidates were rejected above this share, from this many candidates,
 # is unusual (the sample runs of E11c rejected 3 to 25% of 60).
 REJECTION_SHARE_ALERT = 0.4
 REJECTION_MIN_CANDIDATES = 20
@@ -59,7 +59,7 @@ KIND_PARAMETERS: Mapping[str, tuple[str, ...]] = {
         "queries",
         "total",
     ),
-    # Level 5 (plan 2026-12-08, 6-7): an epoch published, one not published (reason: no_new, no new
+    # Level 7 (plan 2026-12-08, 6-7): an epoch published, one not published (reason: no_new, no new
     # hypothesis; incomplete, an item without a vector), the first publication waiting for the
     # admin's review (the run and its review file), the saturation of the loop and the new safety
     # concerns of an epoch.
