@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-09T15:09:13.262Z
-> Files: 803 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-09T20:26:12.687Z
+> Files: 807 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -113,7 +113,7 @@
 - `2026-11-29-merging-qwen35-4b-romana.md` — Plan: un qwen3.5:4b mai bun în română prin model merging (cu Qwen3.5-4B-EU) (~4880 tok)
 - `2026-11-29-test-calitate-raport-ro-vs-en-qwen35-4b.md` — Test: calitatea raportului qwen3.5:4b (vLLM) pe fragmente RO vs EN (~3097 tok)
 - `2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md` — Plan: etapele din `build_hybrid_index.py` devin nivelurile de invatare L0-L2 (~8037 tok)
-- `2026-12-01-vllm-gemma4-e2b-inlocuieste-qwen25.md` — Plan: Gemma 4 E2B prin vLLM in locul lui Qwen2.5-7B (~3261 tok)
+- `2026-12-01-vllm-gemma4-e2b-inlocuieste-qwen25.md` — Plan: Gemma 4 E2B prin vLLM in locul lui Qwen2.5-7B (~3896 tok)
 - `2026-12-08-nivelul-l5-visare-si-tribunal.md` — Plan: nivelul L5 "Visare si tribunal" - ipoteze libere, verificate strict, in bucla (~8311 tok)
 - `2026-12-08-set-de-date-invatare-multinivel.md` — Plan: coloana "Set de date" in locul coloanei "Model" din "Invatare multinivel" (~3918 tok)
 - `2026-12-09-traducere-corpus-ro-en-glosar-validare.md` — Plan: retraducerea corpusului RO -> EN cu glosar din catalog si validare dupa traducere (~5655 tok)
@@ -493,6 +493,10 @@
 
 - `compare.py` — Compare two L1 sample review files (same fragments): `compare.py ro.md en.md`. (~849 tok)
 - `run_sample.py` — L1 sample (RO fragments) with the Romanian system prompt or the English one asking for Romanian (~320 tok)
+
+## aiWork/srcmsg/
+
+- `data.py` — Working list of the source safety messages (plan 2026-12-09): targets, type, RO text, EN text. (~12916 tok)
 
 ## aiWork/translate/out/
 
@@ -877,6 +881,7 @@
 - `060_drop_report_feedback.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~312 tok)
 - `061_knowledge_level_five.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~470 tok)
 - `063_learning_levels_renumbered.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~696 tok)
+- `065_herbs_astragal_clay_chlorophyll_wheat_germ.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~989 tok)
 
 ## src/backend/persistence/
 
@@ -899,7 +904,7 @@
 ## src/backend/web/
 
 - `dependencies.py` — Injectable boundaries; constructing these objects performs no infrastructure I/O. (~799 tok)
-- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~23259 tok)
+- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~23342 tok)
 - `texts.py` — Bootstrap public copy in the original Vite HTML; assets retain normal static serving. (~558 tok)
 
 ## src/frontend/
@@ -1003,16 +1008,18 @@
 - `knowledge_level_three.py` — Level 3 of the multilevel knowledge: the themes of the published level 2 dossiers, with the (~9462 tok)
 - `knowledge_level_two.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~8524 tok)
 - `knowledge_level_zero.py` — Level 0 of the learning: the index itself (plan 2026-11-30, section 3). (~1716 tok)
+- `knowledge_rankings_build.py` — Level 1 of the learning: the positive herb rankings and the condition scores (plan 2026-11-30). (~2347 tok)
 - `knowledge_safety_build.py` — Level 2 of the learning: the product safety lists and, on request, the warnings (plan 2026-11-30). (~2289 tok)
 - `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~705 tok)
 - `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~20143 tok)
 - `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4579 tok)
 - `manage_texts.py` — Export public copy and regenerate key/parameter metadata, never a second editable catalog. (~783 tok)
+- `merge_book_pdfs.py` — from: expected_page_count, parse_pdf_part, discover_parts, validate_ranges + 2 more (~4679 tok)
 - `pdf_chapters.py` — Recover a book's chapters from the running heads printed at the top of its pages. (~3287 tok)
 - `pdf_headings.py` — Give the headings of vision-transcribed pages the same levels across the whole book. (~2592 tok)
 - `pdf_layer_check.py` — Decide whether a scanned page's embedded text layer can stand for the page's text. (~1285 tok)
-- `pdf_paddle_worker.py` — PaddleOCR worker process for extract_pdf_markdown.py; run it with the `.venv-ocr` interpreter. (~1676 tok)
-- `pdf_paddle.py` — Recognize scanned page images with PaddleOCR (PP-OCRv6 medium, on the GPU). (~2354 tok)
+- `pdf_paddle_worker.py` — PaddleOCR worker process for extract_pdf_markdown.py and merge_book_pdfs.py; run it with the (~2319 tok)
+- `pdf_paddle.py` — Recognize scanned page images with PaddleOCR (PP-OCRv6 medium, on the GPU). (~2419 tok)
 - `pdf_vision.py` — Transcribe a scanned page image to Markdown with a local vision model served by Ollama. (~2197 tok)
 - `positive_herb_ranking.py` — Explicit, resumable positive-ranking stages used by the existing index CLI. (~4614 tok)
 - `restart_llm_host_agent.ps1` — Restarts the logon task of the LLM host agent (registered by llm_host_agent_startup.ps1), so it (~171 tok)

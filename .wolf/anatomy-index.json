@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-09T15:09:13.262Z",
-    "fileCount": 803,
+    "lastScanned": "2026-12-09T20:26:12.687Z",
+    "fileCount": 807,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "dad3f611c243380925b5ce3d8564e225776273a64afc01437d4746ff44d45311",
-    "storeUpdatedAt": "2026-12-09T15:09:13.275Z",
-    "rootHash": "ecb437cea8dd53b5"
+    "renderedHash": "142483049d3f912eba42155f72db1f2af6f8f6b249bcd1acfa7b5c35cb7d9461",
+    "storeUpdatedAt": "2026-12-09T20:26:12.740Z",
+    "rootHash": "43f97bb8999c3ec5"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -369,222 +369,222 @@
     },
     "src/backend/web/main.py": {
       "description": "FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits.",
-      "tokens": 23259,
-      "hash": "bd2188ddd22e06e0",
-      "size": 81409,
-      "mtimeMs": 1796568829787.4016,
-      "updatedAt": "2026-12-06T14:53:50.040Z",
+      "tokens": 23342,
+      "hash": "e96e70f1dc9d8a45",
+      "size": 81697,
+      "mtimeMs": 1796847971648.9695,
+      "updatedAt": "2026-12-09T20:26:12.684Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "_embed_base",
+          "kind": "fn",
+          "startLine": 144,
+          "endLine": 150,
+          "tokens": 66
+        },
+        {
           "name": "owner_only_message",
           "kind": "fn",
-          "startLine": 136,
-          "endLine": 143,
+          "startLine": 151,
+          "endLine": 158,
           "tokens": 37
         },
         {
           "name": "application_texts",
           "kind": "fn",
-          "startLine": 144,
-          "endLine": 149,
+          "startLine": 159,
+          "endLine": 164,
           "tokens": 76
         },
         {
           "name": "localized_source_label",
           "kind": "fn",
-          "startLine": 150,
-          "endLine": 162,
+          "startLine": 165,
+          "endLine": 177,
           "tokens": 125
         },
         {
           "name": "_category_node_payload",
           "kind": "fn",
-          "startLine": 163,
-          "endLine": 174,
+          "startLine": 178,
+          "endLine": 189,
           "tokens": 117
         },
         {
           "name": "SignalsPayload",
           "kind": "class",
-          "startLine": 175,
-          "endLine": 195,
-          "tokens": 180
+          "startLine": 190,
+          "endLine": 215,
+          "tokens": 237
         },
         {
           "name": "MessageRequest",
           "kind": "class",
-          "startLine": 196,
-          "endLine": 204,
+          "startLine": 216,
+          "endLine": 224,
           "tokens": 128
         },
         {
           "name": "LocalModelUnloadRequest",
           "kind": "class",
-          "startLine": 205,
-          "endLine": 213,
-          "tokens": 140
+          "startLine": 225,
+          "endLine": 236,
+          "tokens": 216
         },
         {
           "name": "LearningStartRequest",
           "kind": "class",
-          "startLine": 214,
-          "endLine": 226,
-          "tokens": 142
+          "startLine": 237,
+          "endLine": 263,
+          "tokens": 319
         },
         {
           "name": "LearningStopRequest",
           "kind": "class",
-          "startLine": 227,
-          "endLine": 239,
-          "tokens": 154
-        },
-        {
-          "name": "ReportFeedbackRequest",
-          "kind": "class",
-          "startLine": 240,
-          "endLine": 247,
-          "tokens": 101
+          "startLine": 264,
+          "endLine": 276,
+          "tokens": 149
         },
         {
           "name": "GenerateRequest",
           "kind": "class",
-          "startLine": 248,
-          "endLine": 262,
+          "startLine": 277,
+          "endLine": 291,
           "tokens": 246
         },
         {
           "name": "AIActivityResponse",
           "kind": "class",
-          "startLine": 263,
-          "endLine": 271,
+          "startLine": 292,
+          "endLine": 300,
           "tokens": 122
         },
         {
           "name": "ReportDurationEstimateResponse",
           "kind": "class",
-          "startLine": 272,
-          "endLine": 279,
+          "startLine": 301,
+          "endLine": 308,
           "tokens": 74
         },
         {
           "name": "ReportOutputRecommendationResponse",
           "kind": "class",
-          "startLine": 280,
-          "endLine": 287,
+          "startLine": 309,
+          "endLine": 316,
           "tokens": 90
         },
         {
           "name": "ReportBatchEstimateResponse",
           "kind": "class",
-          "startLine": 288,
-          "endLine": 296,
+          "startLine": 317,
+          "endLine": 325,
           "tokens": 89
         },
         {
           "name": "ReportBatchPreviewResponse",
           "kind": "class",
-          "startLine": 297,
-          "endLine": 308,
+          "startLine": 326,
+          "endLine": 337,
           "tokens": 153
         },
         {
           "name": "ResourceCheckResponse",
           "kind": "class",
-          "startLine": 309,
-          "endLine": 321,
+          "startLine": 338,
+          "endLine": 350,
           "tokens": 120
         },
         {
           "name": "ResourceDecisionPayload",
           "kind": "class",
-          "startLine": 322,
-          "endLine": 325,
+          "startLine": 351,
+          "endLine": 354,
           "tokens": 25
         },
         {
           "name": "GenerateResponse",
           "kind": "class",
-          "startLine": 326,
-          "endLine": 364,
+          "startLine": 355,
+          "endLine": 393,
           "tokens": 416
         },
         {
           "name": "_deps",
           "kind": "fn",
-          "startLine": 365,
-          "endLine": 368,
+          "startLine": 394,
+          "endLine": 397,
           "tokens": 26
         },
         {
           "name": "_identity",
           "kind": "fn",
-          "startLine": 369,
-          "endLine": 380,
+          "startLine": 398,
+          "endLine": 409,
           "tokens": 135
         },
         {
           "name": "_current",
           "kind": "fn",
-          "startLine": 381,
-          "endLine": 392,
+          "startLine": 410,
+          "endLine": 421,
           "tokens": 176
         },
         {
           "name": "_consented",
           "kind": "fn",
-          "startLine": 393,
-          "endLine": 396,
+          "startLine": 422,
+          "endLine": 425,
           "tokens": 27
         },
         {
           "name": "ConsentRequest",
           "kind": "class",
-          "startLine": 397,
-          "endLine": 404,
+          "startLine": 426,
+          "endLine": 433,
           "tokens": 88
         },
         {
           "name": "post_consent",
           "kind": "fn",
-          "startLine": 405,
-          "endLine": 414,
+          "startLine": 434,
+          "endLine": 443,
           "tokens": 140
         },
         {
           "name": "change_language",
           "kind": "fn",
-          "startLine": 415,
-          "endLine": 420,
+          "startLine": 444,
+          "endLine": 449,
           "tokens": 53
         },
         {
           "name": "_client_ip",
           "kind": "fn",
-          "startLine": 421,
-          "endLine": 426,
+          "startLine": 450,
+          "endLine": 455,
           "tokens": 74
         },
         {
           "name": "_application_error_response",
           "kind": "fn",
-          "startLine": 427,
-          "endLine": 435,
+          "startLine": 456,
+          "endLine": 464,
           "tokens": 109
         },
         {
           "name": "_revision",
           "kind": "fn",
-          "startLine": 436,
-          "endLine": 448,
+          "startLine": 465,
+          "endLine": 477,
           "tokens": 103
         },
         {
           "name": "_cancelled",
           "kind": "fn",
-          "startLine": 449,
-          "endLine": 2007,
-          "tokens": 17812
+          "startLine": 478,
+          "endLine": 2064,
+          "tokens": 18112
         }
       ]
     },
@@ -15039,65 +15039,65 @@
       "source": "hook"
     },
     "src/scripts/pdf_paddle_worker.py": {
-      "description": "PaddleOCR worker process for extract_pdf_markdown.py; run it with the `.venv-ocr` interpreter.",
-      "tokens": 1676,
-      "hash": "e20795e76c17cd4d",
-      "size": 5869,
-      "mtimeMs": 1795789937754.4421,
-      "updatedAt": "2026-11-27T14:32:17.988Z",
+      "description": "PaddleOCR worker process for extract_pdf_markdown.py and merge_book_pdfs.py; run it with the",
+      "tokens": 2319,
+      "hash": "78d07eaeb55582aa",
+      "size": 8124,
+      "mtimeMs": 1796829409619.4082,
+      "updatedAt": "2026-12-09T15:16:49.840Z",
       "source": "hook",
       "symbols": [
         {
           "name": "model_dir",
           "kind": "fn",
-          "startLine": 33,
-          "endLine": 37,
+          "startLine": 37,
+          "endLine": 41,
           "tokens": 50
         },
         {
           "name": "configure",
           "kind": "fn",
-          "startLine": 38,
-          "endLine": 44,
-          "tokens": 88
+          "startLine": 42,
+          "endLine": 57,
+          "tokens": 274
         },
         {
           "name": "download",
           "kind": "fn",
-          "startLine": 45,
-          "endLine": 62,
+          "startLine": 58,
+          "endLine": 75,
           "tokens": 170
         },
         {
           "name": "Engine",
           "kind": "class",
-          "startLine": 63,
-          "endLine": 110,
-          "tokens": 597
+          "startLine": 76,
+          "endLine": 144,
+          "tokens": 843
         },
         {
           "name": "failure",
           "kind": "fn",
-          "startLine": 111,
-          "endLine": 120,
+          "startLine": 145,
+          "endLine": 154,
           "tokens": 87
         },
         {
           "name": "serve",
           "kind": "fn",
-          "startLine": 121,
-          "endLine": 158,
-          "tokens": 350
+          "startLine": 155,
+          "endLine": 196,
+          "tokens": 446
         }
       ]
     },
     "src/scripts/pdf_paddle.py": {
       "description": "Recognize scanned page images with PaddleOCR (PP-OCRv6 medium, on the GPU).",
-      "tokens": 2354,
-      "hash": "4e73828d08b00466",
-      "size": 8274,
-      "mtimeMs": 1795796954421.3235,
-      "updatedAt": "2026-11-27T16:29:14.651Z",
+      "tokens": 2419,
+      "hash": "54ca16c8ecc7f310",
+      "size": 8502,
+      "mtimeMs": 1796829414902.969,
+      "updatedAt": "2026-12-09T15:16:55.130Z",
       "source": "hook",
       "symbols": [
         {
@@ -15139,8 +15139,8 @@
           "name": "PaddleSession",
           "kind": "class",
           "startLine": 101,
-          "endLine": 215,
-          "tokens": 1307
+          "endLine": 220,
+          "tokens": 1371
         }
       ]
     },
@@ -19278,11 +19278,11 @@
     },
     "aiPlans/2026-12-01-vllm-gemma4-e2b-inlocuieste-qwen25.md": {
       "description": "Plan: Gemma 4 E2B prin vLLM in locul lui Qwen2.5-7B",
-      "tokens": 3261,
-      "hash": "2b99bde0eee3d29e",
-      "size": 13042,
-      "mtimeMs": 1796099555812.3113,
-      "updatedAt": "2026-12-01T04:32:36.054Z",
+      "tokens": 3896,
+      "hash": "d1d7d9f7fe43351d",
+      "size": 15582,
+      "mtimeMs": 1796841947979.9465,
+      "updatedAt": "2026-12-09T18:45:48.828Z",
       "source": "hook"
     },
     "src/backend/ai/prompts/generate_report_system_en.md": {
@@ -24304,6 +24304,174 @@
           "startLine": 135,
           "endLine": 209,
           "tokens": 985
+        }
+      ]
+    },
+    "src/backend/migrations/065_herbs_astragal_clay_chlorophyll_wheat_germ.sql": {
+      "description": "PostgreSQL. Applied transactionally by scripts.migrate_database.",
+      "tokens": 989,
+      "hash": "c4629061a2ec0dca",
+      "size": 3707,
+      "mtimeMs": 1796829293604.8535,
+      "updatedAt": "2026-12-09T15:14:53.870Z",
+      "source": "hook"
+    },
+    "aiWork/srcmsg/data.py": {
+      "description": "Working list of the source safety messages (plan 2026-12-09): targets, type, RO text, EN text.",
+      "tokens": 12916,
+      "hash": "84b9444ab17096e3",
+      "size": 45206,
+      "mtimeMs": 1796829394859.8584,
+      "updatedAt": "2026-12-09T15:16:35.105Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "g",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 703,
+          "tokens": 12804
+        }
+      ]
+    },
+    "src/scripts/merge_book_pdfs.py": {
+      "description": "from: expected_page_count, parse_pdf_part, discover_parts, validate_ranges + 2 more",
+      "tokens": 4679,
+      "hash": "e5f98f90e364f125",
+      "size": 16374,
+      "mtimeMs": 1796829943267.148,
+      "updatedAt": "2026-12-09T15:25:43.542Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PdfPart",
+          "kind": "class",
+          "startLine": 72,
+          "endLine": 94,
+          "tokens": 208
+        },
+        {
+          "name": "parse_pdf_part",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 100,
+          "tokens": 51
+        },
+        {
+          "name": "discover_parts",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 121,
+          "tokens": 147
+        },
+        {
+          "name": "validate_ranges",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 149,
+          "tokens": 261
+        },
+        {
+          "name": "_skew_value",
+          "kind": "fn",
+          "startLine": 150,
+          "endLine": 157,
+          "tokens": 68
+        },
+        {
+          "name": "_open_pdf",
+          "kind": "fn",
+          "startLine": 158,
+          "endLine": 173,
+          "tokens": 157
+        },
+        {
+          "name": "_validate_inputs",
+          "kind": "fn",
+          "startLine": 174,
+          "endLine": 190,
+          "tokens": 201
+        },
+        {
+          "name": "_upright_turn",
+          "kind": "fn",
+          "startLine": 191,
+          "endLine": 206,
+          "tokens": 258
+        },
+        {
+          "name": "_straighten_page",
+          "kind": "fn",
+          "startLine": 207,
+          "endLine": 237,
+          "tokens": 260
+        },
+        {
+          "name": "_straighten",
+          "kind": "fn",
+          "startLine": 238,
+          "endLine": 271,
+          "tokens": 340
+        },
+        {
+          "name": "merge_pdfs",
+          "kind": "fn",
+          "startLine": 272,
+          "endLine": 348,
+          "tokens": 919
+        },
+        {
+          "name": "build_parser",
+          "kind": "fn",
+          "startLine": 349,
+          "endLine": 410,
+          "tokens": 498
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 411,
+          "endLine": 458,
+          "tokens": 498
+        }
+      ]
+    },
+    "src/scripts/knowledge_rankings_build.py": {
+      "description": "Level 1 of the learning: the positive herb rankings and the condition scores (plan 2026-11-30).",
+      "tokens": 2347,
+      "hash": "eee4079feb1f7af7",
+      "size": 8212,
+      "mtimeMs": 1796846958085.4453,
+      "updatedAt": "2026-12-09T20:09:18.835Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "host_settings",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 53,
+          "tokens": 199
+        },
+        {
+          "name": "ensure_ollama",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 65,
+          "tokens": 144
+        },
+        {
+          "name": "build_rankings",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 181,
+          "tokens": 1434
+        },
+        {
+          "name": "_finish",
+          "kind": "fn",
+          "startLine": 182,
+          "endLine": 191,
+          "tokens": 73
         }
       ]
     }

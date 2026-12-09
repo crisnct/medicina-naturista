@@ -1,4 +1,5 @@
-"""Read published model-knowledge messages; consultation never invokes a model."""
+"""Read published safety messages (the model's and the documentary source's); consultation never
+invokes a model."""
 
 from __future__ import annotations
 
@@ -30,12 +31,27 @@ from backend.core.contracts import (
     HerbSafetyKind,
     HerbSafetyPage,
     ReportHerbSafety,
+    ReportSafetyKind,
+    SafetyOrigin,
 )
 from backend.core.errors import ApplicationError
 from backend.core.language import current_language
 from backend.core.texts import tr
 
 PAGE_SIZE = 20
+
+# A product's messages as one list: the active generation's (the model's) and the documentary
+# source's (herb_safety_source_messages, migration 066), which no generation owns. Both are read
+# only once the caller holds the active, ready generation of the language, so the source messages
+# appear and disappear with it. The source ids are prefixed so that they never equal a model id.
+MESSAGES_SQL = (
+    "SELECT herb_id,message_id,message_type,problem,'model' AS origin FROM herb_safety_messages "
+    "WHERE run_id=%(run)s AND herb_id=ANY(%(herbs)s) "
+    "UNION ALL SELECT herb_id,'source-'||message_id,message_type,problem,'source' "
+    "FROM herb_safety_source_messages_by_language "
+    "WHERE language=%(language)s AND herb_id=ANY(%(herbs)s)"
+)
+KIND_ORDER = "CASE message_type WHEN 'warning' THEN 0 WHEN 'contraindication' THEN 1 ELSE 2 END"
 
 logger = logging.getLogger("naturist.herbs")
 
@@ -58,20 +74,18 @@ def lookup_herb_safety(
     try:
         with SafetyRepository().transaction() as connection:
             require_run(connection, run_id, settings)
+            parameters = {"run": run_id, "herbs": [herb_id], "language": current_language()}
             total = connection.execute(
-                "SELECT count(*) FROM herb_safety_messages WHERE run_id=%s AND herb_id=%s",
-                (run_id, herb_id),
+                f"SELECT count(*) FROM ({MESSAGES_SQL}) AS messages", parameters
             ).fetchone()
             analysis = connection.execute(
                 "SELECT status FROM herb_product_safety_results WHERE run_id=%s AND herb_id=%s",
                 (run_id, herb_id),
             ).fetchone()
             rows = connection.execute(
-                "SELECT message_id,problem,message_type FROM herb_safety_messages "
-                "WHERE run_id=%s AND herb_id=%s ORDER BY CASE message_type "
-                "WHEN 'warning' THEN 0 WHEN 'contraindication' THEN 1 ELSE 2 END,problem,message_id "
-                "LIMIT %s OFFSET %s",
-                (run_id, herb_id, PAGE_SIZE, offset),
+                f"SELECT message_id,problem,message_type,origin FROM ({MESSAGES_SQL}) AS messages "
+                f"ORDER BY {KIND_ORDER},problem,message_id LIMIT %(limit)s OFFSET %(offset)s",
+                {**parameters, "limit": PAGE_SIZE, "offset": offset},
             ).fetchall()
             if analysis is None:
                 raise unavailable(True)
@@ -86,10 +100,11 @@ def lookup_herb_safety(
                         "id": identifier,
                         "text": text,
                         "kind": kind,
+                        "origin": cast(SafetyOrigin, origin),
                         "partners": [],
                         "sourcesCount": 0,
                     }
-                    for identifier, text, kind in rows
+                    for identifier, text, kind, origin in rows
                 ],
                 "nextOffset": offset + len(rows)
                 if rows and offset + len(rows) < total[0]
@@ -116,21 +131,22 @@ def report_herb_title(herb: Herb) -> str:
 
 
 # The published safety messages of the products (warnings, then contraindications, then
-# interactions), as the report and the chat show them. They come from the model's own knowledge,
-# not from the sources: the level 4 dossiers attach them verbatim, labelled, and never give them to
-# the dossier's model (plan section 26).
+# interactions), as the report and the chat show them, each with its origin: the model's own
+# knowledge or a documentary source, never the corpus. The level 4 dossiers attach them verbatim,
+# labelled by origin, and never give them to the dossier's model (plan section 26).
 def product_safety_messages(
     connection: Connection, run_id: str, herb_ids: Sequence[int]
-) -> dict[int, list[tuple[HerbSafetyKind, str]]]:
+) -> dict[int, list[tuple[HerbSafetyKind, str, SafetyOrigin]]]:
     rows = connection.execute(
-        "SELECT herb_id,message_type,problem FROM herb_safety_messages "
-        "WHERE run_id=%s AND herb_id=ANY(%s) ORDER BY herb_id,CASE message_type "
-        "WHEN 'warning' THEN 0 WHEN 'contraindication' THEN 1 ELSE 2 END,problem,message_id",
-        (run_id, list(herb_ids)),
+        f"SELECT herb_id,message_type,problem,origin FROM ({MESSAGES_SQL}) AS messages "
+        f"ORDER BY herb_id,{KIND_ORDER},problem,message_id",
+        {"run": run_id, "herbs": list(herb_ids), "language": current_language()},
     ).fetchall()
-    messages: dict[int, list[tuple[HerbSafetyKind, str]]] = {}
-    for herb_id, kind, problem in rows:
-        messages.setdefault(herb_id, []).append((cast(HerbSafetyKind, kind), problem))
+    messages: dict[int, list[tuple[HerbSafetyKind, str, SafetyOrigin]]] = {}
+    for herb_id, kind, problem, origin in rows:
+        messages.setdefault(herb_id, []).append(
+            (cast(HerbSafetyKind, kind), problem, cast(SafetyOrigin, origin))
+        )
     return messages
 
 
@@ -158,7 +174,13 @@ def load_report_herb_safety(
         logger.error("report_herb_safety_unavailable error_type=%s", type(error).__name__)
         return ()
     return tuple(
-        ReportHerbSafety(report_herb_title(herbs[herb_id]), tuple(items))
+        ReportHerbSafety(
+            report_herb_title(herbs[herb_id]),
+            tuple(
+                (cast(ReportSafetyKind, f"source_{kind}" if origin == "source" else kind), text)
+                for kind, text, origin in items
+            ),
+        )
         for herb_id, items in messages.items()
     )
 

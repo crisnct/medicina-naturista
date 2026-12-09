@@ -15709,6 +15709,168 @@
       "last_seen": "2026-12-09T15:08:57.589Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/scripts/pdf_paddle_worker.py",
+      "root_cause": "Had \"width\"",
+      "fix": "Changed to \"orient\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-874",
+      "timestamp": "2026-12-09T15:16:49.879Z",
+      "last_seen": "2026-12-09T15:16:49.879Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of merge_book_pdfs.py",
+      "file": "src/scripts/merge_book_pdfs.py",
+      "root_cause": "3 lines replaced/restructured",
+      "fix": "Rewrote 3→6 lines (3 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-875",
+      "timestamp": "2026-12-09T15:17:10.854Z",
+      "last_seen": "2026-12-09T15:17:10.854Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of merge_book_pdfs.py",
+      "file": "src/scripts/merge_book_pdfs.py",
+      "root_cause": "11 lines replaced/restructured",
+      "fix": "Rewrote 31→81 lines (11 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-876",
+      "timestamp": "2026-12-09T15:17:15.055Z",
+      "last_seen": "2026-12-09T15:17:15.055Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of merge_book_pdfs.py",
+      "file": "src/scripts/merge_book_pdfs.py",
+      "root_cause": "4 lines replaced/restructured",
+      "fix": "Rewrote 15→21 lines (4 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-877",
+      "timestamp": "2026-12-09T15:17:24.514Z",
+      "last_seen": "2026-12-09T15:17:24.514Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/scripts/merge_book_pdfs.py",
+      "root_cause": "Had \"Done: %s; pages=%s, corrected=%s\"",
+      "fix": "Changed to \"Done: %s; pages=%s, corrected=%s, turned=%s\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-878",
+      "timestamp": "2026-12-09T15:17:28.892Z",
+      "last_seen": "2026-12-09T15:17:28.892Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: max_skew should be orient",
+      "file": "src/scripts/merge_book_pdfs.py",
+      "root_cause": "Used \"max_skew\" instead of \"orient\"",
+      "fix": "Changed max_skew → orient",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-879",
+      "timestamp": "2026-12-09T15:17:38.572Z",
+      "last_seen": "2026-12-09T15:17:38.572Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/scripts/merge_book_pdfs.py",
+      "root_cause": "Had \"--max-skew must be a finite number between 0 and ",
+      "fix": "Changed to \"--max-skew must be a finite number between 0 and ",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-880",
+      "timestamp": "2026-12-09T15:25:39.987Z",
+      "last_seen": "2026-12-09T15:25:39.987Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Missing error handling in ensure_ollama()",
+      "file": "src/scripts/knowledge_rankings_build.py",
+      "root_cause": "Code path had no error handling — exceptions would propagate uncaught",
+      "fix": "Added try/catch block",
+      "tags": [
+        "auto-detected",
+        "error-handling",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-881",
+      "timestamp": "2026-12-09T20:09:08.139Z",
+      "last_seen": "2026-12-09T20:09:08.139Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Significant refactor of main.py",
+      "file": "src/backend/web/main.py",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 15→23 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-882",
+      "timestamp": "2026-12-09T20:25:58.098Z",
+      "last_seen": "2026-12-09T20:25:58.098Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -16648,7 +16810,16 @@
     "eeea165c-446d-4bb2-9633-b5272e292cb0": true,
     "fa56931a-e2a9-4079-bd5f-850952af9d3c": true,
     "70caed5a-8752-4a8e-9afd-21d3a7713728": true,
-    "6b29c91c-8b4f-47bc-88d2-d9b48df543ed": true
+    "6b29c91c-8b4f-47bc-88d2-d9b48df543ed": true,
+    "2587176b-5a06-4cd1-9e13-d9dbbc1d844a": true,
+    "c8e6379c-9c72-4643-8632-adee309fde02": true,
+    "235a1816-061e-4df5-b69e-f82c3cc2ada9": true,
+    "19a938b0-ce67-411f-bb95-76aea3673b8c": true,
+    "b8a00e12-531f-4317-bc0e-c9e4aca8d7bf": true,
+    "3e75bf70-d1dc-4789-b2d5-e3ab9cdb5125": true,
+    "1a5ae87a-2596-4dc3-b234-a1b3af31baa7": true,
+    "debce722-fc48-46b9-b763-8168f4626439": true,
+    "8330e5cc-3a1e-4d0b-8a09-a88b58031ead": true
   },
-  "next_id": 874
+  "next_id": 883
 }

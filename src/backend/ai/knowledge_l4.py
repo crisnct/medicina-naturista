@@ -1303,7 +1303,7 @@ _EXCESS_WORDS = re.compile(
 
 def warning_conflicts(
     graph: Graph,
-    warnings: Mapping[str, Sequence[tuple[str, str]]],
+    warnings: Mapping[str, Sequence[tuple[str, str, str]]],
     linker: CatalogLinker,
     language: Language,
     limit: int = WARNING_CONFLICTS,
@@ -1312,7 +1312,8 @@ def warning_conflicts(
     """A use the corpus recommends (an anchored edge) against an existing contraindication or
     warning of the product that names the condition by one of its catalog names ("obstructie
     bronsica" is no "Bronsita"), unless it only warns about too much of the product (plan 6.1,
-    origin `warning`): the warning is quoted verbatim and labelled as model knowledge."""
+    origin `warning`): the warning is quoted verbatim and labelled by where it comes from, the
+    model's knowledge or a documentary source (`warnings` are (kind, text, origin))."""
     found: list[Derived] = []
     for (product, condition), edges in sorted(graph.by_pair.items()):
         if not (product.startswith("herb:") and condition.startswith("condition:")):
@@ -1325,15 +1326,15 @@ def warning_conflicts(
         if not uses:
             continue
         against = [
-            (kind, text)
-            for kind, text in warnings.get(product, ())
+            (kind, text, origin)
+            for kind, text, origin in warnings.get(product, ())
             if kind in ("contraindication", "warning")
             and condition in linker.terms_in(text)
             and not _EXCESS_WORDS.search(normalized(text))
         ]
         if not against:
             continue
-        kind, warning = against[0]
+        _kind, warning, warning_origin = against[0]
         found.append(
             Derived(
                 "safety_conflict",
@@ -1341,14 +1342,19 @@ def warning_conflicts(
                 condition,
                 _t(
                     language,
-                    "knowledge_l4_warning_conflict",
+                    "knowledge_l4_warning_conflict_source"
+                    if warning_origin == "source"
+                    else "knowledge_l4_warning_conflict",
                     product=_display(product, linker, language),
                     condition=_display(condition, linker, language),
                     warning=warning,
                 ),
                 {
                     "source": "warning",
-                    "warnings": [{"kind": kind, "text": text} for kind, text in against],
+                    "warnings": [
+                        {"kind": kind, "text": text, "origin": origin}
+                        for kind, text, origin in against
+                    ],
                     "edges": [[e.src, e.relation, e.dst, e.fact_id] for e in uses],
                     "report": True,
                 },

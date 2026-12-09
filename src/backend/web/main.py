@@ -130,6 +130,8 @@ from backend.web.texts import TextStaticFiles
 
 logger = logging.getLogger("naturist.web")
 COOKIE = "naturist_sid"
+# Pauses before each new try of the search warm-up after a failed one.
+SEARCH_WARM_UP_RETRY_SECONDS = (10, 30, 60, 120)
 COOKIE_RE = re.compile(r"^[A-Za-z0-9_-]{32,64}$")
 TAB_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
 OWNER_COOKIE = "naturist_owner"
@@ -1825,21 +1827,29 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
                         logger.warning(
                             "warm_up_failed stage=categories type=%s", type(exc).__name__
                         )
-                    try:
-                        await asyncio.to_thread(warm_up_search)
-                    except Exception as exc:
-                        logger.warning("warm_up_failed stage=search type=%s", type(exc).__name__)
-                        application.state.startup_status = {
-                            "status": "degraded",
-                            "message": tr("errors.warmup_degraded"),
-                        }
-                    else:
-                        application.state.startup_status = {"status": "ready", "message": None}
-                    finally:
-                        logger.info(
-                            "warm_up_finished stage=search duration_ms=%s",
-                            round((time.perf_counter() - started) * 1000),
-                        )
+                    # A failure (the database not ready right after a restart, for one) is retried
+                    # with growing pauses, so the notice goes away by itself once the search works.
+                    for pause in (0, *SEARCH_WARM_UP_RETRY_SECONDS):
+                        await asyncio.sleep(pause)
+                        try:
+                            await asyncio.to_thread(warm_up_search)
+                        except Exception as exc:
+                            logger.warning(
+                                "warm_up_failed stage=search type=%s code=%s",
+                                type(exc).__name__,
+                                getattr(exc, "code", None),
+                            )
+                            application.state.startup_status = {
+                                "status": "degraded",
+                                "message": tr("errors.warmup_degraded"),
+                            }
+                        else:
+                            application.state.startup_status = {"status": "ready", "message": None}
+                            break
+                    logger.info(
+                        "warm_up_finished stage=search duration_ms=%s",
+                        round((time.perf_counter() - started) * 1000),
+                    )
                     # After readiness is published: name dictionaries and ranking verification
                     # only speed up the first herb ranking, so they must not delay startup.
                     herb_started = time.perf_counter()

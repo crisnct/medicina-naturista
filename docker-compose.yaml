@@ -174,7 +174,7 @@
   # The model is gated on Hugging Face: accept its license and put HF_TOKEN in .env.
   vllm-translate:
     profiles: [vllm-translate]
-    image: vllm/vllm-openai:v0.32.0
+    image: vllm/vllm-openai:v0.34.0
     container_name: medicina-vllm-translate
     restart: "no"
     ipc: host
@@ -228,7 +228,7 @@
   # to system RAM and the build ran 3 to 8 times slower at 100 % load but ~35 W (measured 2026-11-23).
   vllm-embed:
     profiles: [vllm-embed]
-    image: vllm/vllm-openai:v0.32.0
+    image: vllm/vllm-openai:v0.34.0
     container_name: medicina-vllm-embed
     restart: "no"
     stop_grace_period: 30s
@@ -307,7 +307,7 @@
   # REPORT_GENERATION_BATCH_MAX_TOKENS_BY_MODEL equal to it.
   vllm-qwen35:
     profiles: [vllm-report]
-    image: vllm/vllm-openai:v0.32.0
+    image: vllm/vllm-openai:v0.34.0
     container_name: medicina-vllm-qwen35
     restart: "no"
     stop_grace_period: 30s
@@ -345,13 +345,16 @@
     networks:
       internal:
         aliases: [vllm-report]
-  # Qwen2.5-7B-Instruct in 4-bit AWQ for the report model vllm-qwen2.5:7b. Weights about 5.5 GB, in the
-  # shared volume. The Q4_K_M GGUF build of this model was tried first and produced garbage on vLLM 0.32
-  # with the GGUF plugin 0.0.5 (its quantized weights were loaded into unquantized parameters).
-  vllm-qwen25:
+  # Gemma 4 E2B (official QAT W4A16 checkpoint) for the report model vllm-gemma4:e2b. Measured on the RTX 3500
+  # Ada (2026-12-09, vLLM 0.34): E2B has ~5B parameters in total because of its per-layer embedding tables, which
+  # stay in 16 bits: the weights take 7.1 GiB with fp8_per_tensor on the bf16 checkpoint and also with this 4-bit
+  # one (7.75 GiB download). At --gpu-memory-utilization=0.8 no KV cache is left (-2.6 GiB), at 0.9 it holds
+  # 135,043 tokens (4.1 requests of 32k). --language-model-only is required: without it the start fails in the
+  # profile of the multimodal encoder. Thinking works through the gemma4 parser and thinking_token_budget.
+  vllm-gemma4:
     profiles: [vllm-report]
-    image: vllm/vllm-openai:v0.32.0
-    container_name: medicina-vllm-qwen25
+    image: vllm/vllm-openai:v0.34.0
+    container_name: medicina-vllm-gemma4
     restart: "no"
     stop_grace_period: 30s
     ipc: host
@@ -372,13 +375,16 @@
               capabilities: [gpu]
     # Whitespace off: the schema grammar otherwise lets a model emit whitespace up to the output limit.
     command:
-      - --model=Qwen/Qwen2.5-7B-Instruct-AWQ
-      - --served-model-name=qwen2.5-7b
+      - --model=google/gemma-4-E2B-it-qat-w4a16-ct
+      - --served-model-name=gemma4-e2b
       - --max-model-len=32768
-      - --max-num-seqs=8
+      - --max-num-seqs=24
       - --kv-cache-dtype=fp8
-      - --gpu-memory-utilization=0.8
+      - --gpu-memory-utilization=0.9
       - '--structured-outputs-config={"backend": "xgrammar", "disable_any_whitespace": true}'
+      - --reasoning-parser=gemma4
+      - '--reasoning-config={"reasoning_start_str": "<|channel>", "reasoning_end_str": "\n\nConsidering the limited time, I have to give the answer based on the thinking so far.\n<channel|>"}'
+      - --language-model-only
     networks:
       internal:
         aliases: [vllm-report]

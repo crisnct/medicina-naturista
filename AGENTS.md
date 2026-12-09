@@ -187,6 +187,7 @@ aliases for the Windows lock.
   semantic fingerprint (`semantic_config`), so any edit makes every published ranking stale. The
   chat is closed (`503 LEARNING_IN_PROGRESS`, `GET /api/learning-notice`) while any level runs, and a
   failed run keeps its error (`knowledge_runs.error`, migration `064`) for the admin's error window.
+- Safety messages from a documentary source (plan 2026-12-09, migrations `065`, `066`): `herb_safety_source_messages` (RO + EN text, `source` = the file name) belongs to no level 2 generation, so a new run keeps it and `assert_integrity` never sees it. Every reader goes through `herb_safety.MESSAGES_SQL` (the active generation's messages `UNION ALL` the table's view by language), so the source messages show only while the language's generation is `ready` and current; each message carries `origin` `model` or `source`, and the report, the level 4 dossiers and the level 6 conflicts label the source ones as such, never as model knowledge. A migration that adds source messages must find each target product exactly once or write nothing.
 - Level numbers (plan 2026-11-30, migration `063`): 0 index, 1 positive rankings, 2 safety lists, 3 facts,
   4 dossiers, 5 themes and rules, 6 links (hypotheses of the discovery), 7 free hypotheses; the job 9 is the
   search formula's evaluation. Names kept from before the renumbering because they are stored: counters

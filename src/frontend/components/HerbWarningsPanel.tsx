@@ -33,12 +33,16 @@ function WarningsList({ message }: { message: SafetyMessage }) {
       <p>{query.error instanceof ApiError ? query.error.message : tr("interface.herb_warnings_error")}</p>
       {!expired && <button type="button" disabled={query.isFetching} onClick={() => void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch())}>{tr("interface.herb_evidence_retry")}</button>}
     </div>}
+    {messages.some((message) => message.origin === "source") && <p className="herb-association-note herb-warnings-source-note">{tr("interface.herb_warnings_source_note")}</p>}
     {groups.map((group) => {
       const items = messages.filter((message) => message.kind === group.kind);
       return items.length > 0 && <div key={group.kind} className="herb-warnings-group">
         <h5>{tr(group.title)}</h5>
         <ul className="herb-warnings-list">
-          {items.map((item) => <li key={item.id}><span className="herb-warning-text">{item.text}</span></li>)}
+          {items.map((item) => <li key={item.id}>
+            <span className="herb-warning-text">{item.text}</span>
+            {item.origin === "source" && <span className="herb-warning-source"> ({tr("interface.herb_warnings_source_label")})</span>}
+          </li>)}
         </ul>
       </div>;
     })}

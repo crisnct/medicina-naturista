@@ -23,7 +23,7 @@ const MODEL_LABELS = {
   "ollama-ministral-3:8b": "interface.model_ministral3",
   "ollama-deepseek-r1:8b": "interface.model_deepseek_r1",
   "vllm-qwen3.5:4b": "interface.model_vllm_qwen35_4b",
-  "vllm-qwen2.5:7b": "interface.model_vllm_qwen25_7b",
+  "vllm-gemma4:e2b": "interface.model_vllm_gemma4_e2b",
   "colibri-qwen3.8-flash-next:125b": "interface.model_colibri_qwen38_flash_next",
   "deepseek-flash": "interface.model_deepseek_flash",
   "huggingface-deepseek-v4-flash": "interface.model_huggingface_deepseek_flash",

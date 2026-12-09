@@ -5571,3 +5571,58 @@ description: chronological action log per session, consolidated weekly
 | 17:09 | Edited CLAUDE.md | 4→4 lines | ~79 |
 | 17:09 | Edited AGENTS.md | 2→2 lines | ~35 |
 | 17:09 | Edited AGENTS.md | 2→2 lines | ~44 |
+
+## Session: 2026-12-09 17:10
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-09 17:11
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-09 17:11
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:14 | Created src/backend/migrations/065_herbs_astragal_clay_chlorophyll_wheat_germ.sql | — | ~989 |
+| 17:16 | Created aiWork/srcmsg/data.py | — | ~12916 |
+| 17:16 | Edited src/scripts/pdf_paddle_worker.py | modified orient() | ~71 |
+| 17:16 | Edited src/scripts/pdf_paddle_worker.py | inline fix | ~20 |
+| 17:16 | Edited src/scripts/pdf_paddle_worker.py | 1→2 lines | ~34 |
+| 17:16 | Edited src/scripts/pdf_paddle_worker.py | inline fix | ~14 |
+| 17:16 | Edited src/scripts/pdf_paddle.py | modified orient() | ~83 |
+| 17:17 | Edited src/scripts/merge_book_pdfs.py | 3→6 lines | ~143 |
+| 17:17 | Edited src/scripts/merge_book_pdfs.py | 16→21 lines | ~216 |
+| 17:17 | Edited src/scripts/merge_book_pdfs.py | modified _upright_turn() | ~864 |
+| 17:17 | Edited src/scripts/merge_book_pdfs.py | expanded (+6 lines) | ~246 |
+| 17:17 | Edited src/scripts/merge_book_pdfs.py | 2→5 lines | ~69 |
+| 17:17 | Edited src/scripts/merge_book_pdfs.py | 1→3 lines | ~35 |
+| 17:17 | Edited src/scripts/merge_book_pdfs.py | expanded (+9 lines) | ~108 |
+| 17:17 | Edited src/scripts/merge_book_pdfs.py | 2→3 lines | ~30 |
+
+## Session: 2026-12-09 17:18
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:18 | Session end: 2 writes across 2 files (search.py, plan-review-search-paradedb.md) | 1 reads | ~7880 tok |
+| 17:18 | Session end: 21 writes across 11 files (SKILL.md, python-development.md, handoff.md, designqc.md, reframe.md) | 2 reads | ~3469 tok |
+| 17:18 | Session end: 51 writes across 7 files (2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md, learning.py, learning_control.py, 063_learning_levels_renumbered.sql, knowledge_level_zero.py) | 33 reads | ~19981 tok |
+<!-- session:ZGQyNzJlZDktNmY1Yi00MWE3LTk4OTktYzI4YTJkM2U5YmU4 -->
+| 2026-12-09T15:22:33.493Z | merge_book_pdfs.py now turns pages upright (0/90/180/270) with the PaddleOCR orientation classifier (new worker op orient, PaddleSession.orient), in the extractor's order: deskew, classify, rotate, deskew; --orient auto off added | src/scripts/merge_book_pdfs.py,src/scripts/pdf_paddle.py,src/scripts/pdf_paddle_worker.py | ruff passes; synthetic PDFs rotated 0/90/180/270 plus tilt all came out upright with 0 residual tilt; --orient off works; not tried on real scans |
+| 17:25 | Edited src/scripts/merge_book_pdfs.py | 2→2 lines | ~40 |
+| 17:25 | Edited src/scripts/merge_book_pdfs.py | inline fix | ~8 |
+<!-- session:MzVjMDY3YTctZWUwOC00NGEyLWI2NjgtYWJkNzExZmQwMWI0 -->
+| 2026-12-09T15:52:00.331Z | Source safety messages: migrations 065 (4 products) and 066 (herb_safety_source_messages, 319 RO+EN rows) applied; readers, report, dossiers, L6 conflicts and frontend carry origin model/source; app not rebuilt | src/backend/migrations/065_herbs_astragal_clay_chlorophyll_wheat_germ.sql,src/backend/migrations/066_herb_safety_source_messages.sql,src/backend/ai/herb_safety.py | ruff, mypy, 684 unit and 58 frontend tests pass; test_herb_conditions fixture fails on 1024 vs 2560 dims (pre-existing) |
+| 18:05 | Session end: 15 writes across 3 files (pdf_paddle_worker.py, pdf_paddle.py, merge_book_pdfs.py) | 3 reads | ~3427 tok |
+| 18:05 | Session end: 2 writes across 2 files (065_herbs_astragal_clay_chlorophyll_wheat_germ.sql, data.py) | 16 reads | ~36660 tok |
+| 20:45 | Edited aiPlans/2026-12-01-vllm-gemma4-e2b-inlocuieste-qwen25.md | modified Memorie() | ~644 |
+| 20:45 | Edited aiPlans/2026-12-01-vllm-gemma4-e2b-inlocuieste-qwen25.md | inline fix | ~34 |
+| 20:56 | Session end: 2 writes across 1 files (2026-12-01-vllm-gemma4-e2b-inlocuieste-qwen25.md) | 7 reads | ~4138 tok |
+| 22:09 | Edited src/scripts/knowledge_rankings_build.py | 4→5 lines | ~49 |
+| 22:09 | Edited src/scripts/knowledge_rankings_build.py | added error handling | ~202 |
+| 22:09 | Edited src/scripts/knowledge_rankings_build.py | 2→4 lines | ~38 |
+| 22:09 | Edited src/scripts/knowledge_rankings_build.py | added 1 import(s) | ~25 |
+| 22:25 | Edited src/backend/web/main.py | modified in() | ~376 |
+| 22:26 | Edited src/backend/web/main.py | 2→4 lines | ~42 |

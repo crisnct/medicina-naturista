@@ -207,14 +207,15 @@ class Inputs:
     dossier_vectors: dict[str, Any]
     fragments: dict[str, Fragment]
     rule_ids: dict[str, int]
-    warnings: dict[str, list[tuple[str, str]]]
+    warnings: dict[str, list[tuple[str, str, str]]]
     scores: Any = None
     undecided: frozenset[int] = frozenset()
 
 
-# The published safety messages of every catalog product, by key (model knowledge, labelled; plan
-# 6.1: the only exception to the closed world, read, never generated). None when not published.
-def product_warnings(settings: Settings) -> dict[str, list[tuple[str, str]]]:
+# The published safety messages of every catalog product, by key, as (kind, text, origin): the
+# model's knowledge or a documentary source's, labelled by origin (plan 6.1: the only exception to
+# the closed world, read, never generated). None when not published.
+def product_warnings(settings: Settings) -> dict[str, list[tuple[str, str, str]]]:
     with index_reader() as (connection, _):
         run_id, _status = active_product_safety_run(connection, settings)
         if run_id is None:
@@ -222,9 +223,7 @@ def product_warnings(settings: Settings) -> dict[str, list[tuple[str, str]]]:
         herbs = read_herbs(connection)
         messages = product_safety_messages(connection, run_id, [herb.id for herb in herbs])
     return {
-        f"herb:{herb.ro}": [(kind, text) for kind, text in messages.get(herb.id, [])]
-        for herb in herbs
-        if herb.id in messages
+        f"herb:{herb.ro}": list(messages.get(herb.id, [])) for herb in herbs if herb.id in messages
     }
 
 

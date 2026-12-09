@@ -85,6 +85,11 @@ _SAFETY_PREFIX = {
     "contraindication": "report.herb_safety_contraindication_prefix",
     "interaction": "report.herb_safety_interaction_prefix",
 }
+# A product's safety messages by origin: (origin, the section's part, the note under its title).
+_SAFETY_SECTIONS = (
+    ("model", "safety_messages", "interface.herb_warnings_ai_note"),
+    ("source", "safety_source_messages", "interface.herb_warnings_source_note"),
+)
 
 
 @dataclass(frozen=True)
@@ -619,21 +624,23 @@ def _herb_plans(
             for item in lookup.get("contraindications") or []
         ]
         messages = safety.get(herb.id, [])
-        # The safety messages come from a model's own knowledge: labelled, never given to a model.
-        safety_section = (
+        # The safety messages come from a model's own knowledge or from a documentary source, each
+        # kind in its own labelled section; never given to a model.
+        safety_sections = [
             section(
                 tr("interface.herb_warnings_title"),
                 [
                     text_node(f"{tr(_SAFETY_PREFIX[kind])}: {problem}", message=kind)
-                    for kind, problem in messages
+                    for kind, problem, message_origin in messages
+                    if message_origin == origin
                 ],
-                part="safety_messages",
-                origin="model",
-                note=tr("interface.herb_warnings_ai_note"),
+                part=part,
+                origin=origin,
+                note=tr(note),
             )
-            if messages
-            else None
-        )
+            for origin, part, note in _SAFETY_SECTIONS
+            if any(message_origin == origin for _kind, _problem, message_origin in messages)
+        ]
         dossier = product_dossier(
             key,
             own,
@@ -641,7 +648,7 @@ def _herb_plans(
             recommended[herb.id],
             prohibitions,
             _terms(own),
-            safety_section,
+            safety_sections,
             mentioned.get(key, []) if key in silent else [],
             locations,
         )

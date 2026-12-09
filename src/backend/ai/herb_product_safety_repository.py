@@ -114,6 +114,7 @@ def active_product_safety_run(
 
 # `active` is the active_product_safety_run() result when the caller already read it in the same
 # transaction (the level 4 dossiers read it once for every product instead of once per product).
+# The count includes the documentary source's messages (herb_safety.MESSAGES_SQL).
 def safety_metadata(
     connection: Connection,
     herb_id: int,
@@ -133,9 +134,11 @@ def safety_metadata(
     if run_id is not None:
         row = connection.execute(
             "SELECT r.status,(SELECT count(*) FROM herb_safety_messages m "
-            "WHERE m.run_id=r.run_id AND m.herb_id=r.herb_id) "
+            "WHERE m.run_id=r.run_id AND m.herb_id=r.herb_id)"
+            "+(SELECT count(*) FROM herb_safety_source_messages_by_language s "
+            "WHERE s.herb_id=r.herb_id AND s.language=%s) "
             "FROM herb_product_safety_results r WHERE r.run_id=%s AND r.herb_id=%s",
-            (run_id, herb_id),
+            (current_language(), run_id, herb_id),
         ).fetchone()
         if row is None:
             raise unavailable(True)

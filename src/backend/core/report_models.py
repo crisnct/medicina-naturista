@@ -14,7 +14,7 @@ ReportModel = Literal[
     "ollama-ministral-3:8b",
     "ollama-deepseek-r1:8b",
     "vllm-qwen3.5:4b",
-    "vllm-qwen2.5:7b",
+    "vllm-gemma4:e2b",
     "colibri-qwen3.8-flash-next:125b",
     "deepseek-flash",
     "huggingface-deepseek-v4-flash",
@@ -149,14 +149,15 @@ REPORT_MODELS: Mapping[ReportModel, ReportModelSpec] = MappingProxyType(
             effort_control="responses_effort",
             vllm_service="vllm-qwen35",
         ),
-        # The 4-bit AWQ weights, served by the `vllm-qwen25` service. It has no thinking mode, and
-        # its window is fixed by the weights (max_position_embeddings).
-        "vllm-qwen2.5:7b": ReportModelSpec(
+        # Served by the `vllm-gemma4` Compose service. Its thinking is switched and capped like Qwen3.5's
+        # (chat template `enable_thinking`, thinking_token_budget); the context is the server's
+        # --max-model-len (the weights allow 131,072, the KV cache of the 11.5 GiB GPU does not).
+        "vllm-gemma4:e2b": ReportModelSpec(
             "vllm",
-            "qwen2.5-7b",
+            "gemma4-e2b",
             context_window=32_768,
-            thinking_tokens=0,
-            vllm_service="vllm-qwen25",
+            effort_control="responses_effort",
+            vllm_service="vllm-gemma4",
         ),
         # Served by Colibri on the Windows host (not in Docker), started and stopped through the
         # host agent. Its experts stream from disk, so with ~20 GB of RAM available it reads a

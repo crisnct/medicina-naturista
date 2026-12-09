@@ -311,10 +311,23 @@ class EmailProtocol(Protocol):
 
 
 HerbSafetyKind = Literal["warning", "contraindication", "interaction"]
-# A report's warning added by the application: a product's published safety message, a fact of
-# level 3 on which the sources disagree ("conflict", plan 8.1) or a level-6 precaution or safety
-# conflict deduced from the corpus ("precaution", plan 6.3, D18), labelled as not a source.
-ReportSafetyKind = Literal["warning", "contraindication", "interaction", "conflict", "precaution"]
+# Where a product's safety message comes from: the model's knowledge (the published level 2
+# generation) or a documentary source stored apart from the generations (migration 066).
+SafetyOrigin = Literal["model", "source"]
+# A report's warning added by the application: a product's published safety message (`source_*`
+# when it comes from a documentary source, labelled as such), a fact of level 3 on which the
+# sources disagree ("conflict", plan 8.1) or a level-6 precaution or safety conflict deduced from
+# the corpus ("precaution", plan 6.3, D18), labelled as not a source.
+ReportSafetyKind = Literal[
+    "warning",
+    "contraindication",
+    "interaction",
+    "source_warning",
+    "source_contraindication",
+    "source_interaction",
+    "conflict",
+    "precaution",
+]
 
 
 # One catalog product's (or condition's) safety messages and level 3 conflicts, read once per
@@ -446,6 +459,7 @@ class HerbWarning(TypedDict):
     id: str
     text: str
     kind: str
+    origin: SafetyOrigin
     partners: list[str]
     sourcesCount: int
 

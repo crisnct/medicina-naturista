@@ -34,7 +34,7 @@ ALLOWED_HOSTS = frozenset({"127.0.0.1", "localhost", "host.docker.internal", "ll
 BROWSER_HEADERS = ("Origin", "Referer", "Sec-Fetch-Site")
 
 # A container is named medicina-<service>; the Compose label must agree before anything changes.
-MANAGED_SERVICES = ("vllm-qwen35", "vllm-qwen25")
+MANAGED_SERVICES = ("vllm-qwen35", "vllm-gemma4")
 # Visible so the app can refuse to warm up beside it; the app stops one only when the admin unloads
 # it from the window, since it may be mid-translation (vllm-translate) or mid-build (vllm-embed).
 OBSERVED_SERVICES = ("vllm-translate", "vllm-embed")

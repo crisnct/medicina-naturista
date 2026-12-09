@@ -97,7 +97,7 @@ export interface GenerateMessage extends MessageIdentity {
 }
 
 export type ReportModel = "ollama-gemma4:12b" | "ollama-gemma3:1b" | "ollama-qwen3.5:9b" | "ollama-qwen3.5:4b"
-  | "ollama-ministral-3:8b" | "ollama-deepseek-r1:8b" | "vllm-qwen3.5:4b" | "vllm-qwen2.5:7b"
+  | "ollama-ministral-3:8b" | "ollama-deepseek-r1:8b" | "vllm-qwen3.5:4b" | "vllm-gemma4:e2b"
   | "colibri-qwen3.8-flash-next:125b" | "deepseek-flash" | "huggingface-deepseek-v4-flash" | "grok-4.3";
 
 export type ReportEffort = "low" | "medium" | "high";
@@ -243,6 +243,8 @@ export interface HerbWarning {
   id: string;
   text: string;
   kind: string;
+  // "source": from a documentary source, not from the model's knowledge.
+  origin: "model" | "source";
   partners: string[];
   sourcesCount: number;
 }

@@ -41,7 +41,7 @@ describe("plant association results", () => {
     const warningText = "Precauție sintetică: <script>alert(1)</script>.";
     const safetyLookup = vi.spyOn(api, "getHerbSafety").mockImplementation(async (_group, offset) => ({
       herbId: 1, safetyRunId: "safety-one", warningsStatus: "partial", warningsCount: 2,
-      warnings: [{ id: offset === 0 ? warningId : "b".repeat(64), text: offset === 0 ? warningText : "A doua atenționare sintetică.", kind: "warning", partners: [], sourcesCount: 0 }],
+      warnings: [{ id: offset === 0 ? warningId : "b".repeat(64), text: offset === 0 ? warningText : "A doua atenționare sintetică.", kind: "warning", origin: "model", partners: [], sourcesCount: 0 }],
       nextOffset: offset === 0 ? 1 : null,
     }));
     const safetyEvidence = vi.spyOn(api, "getHerbSafetyEvidence").mockResolvedValue({

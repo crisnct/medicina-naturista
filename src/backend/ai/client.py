@@ -1557,7 +1557,7 @@ class OllamaReportClient(ResponsesClient):
 class VllmReportClient(ResponsesClient):
     """Native vLLM transport: Chat Completions, the only vLLM API that caps the thinking.
 
-    vLLM 0.32 accepts `thinking_token_budget` in Chat Completions but not in Responses. At the
+    vLLM 0.34 accepts `thinking_token_budget` in Chat Completions but not in Responses. At the
     budget the server forces the end of the thinking (and the transition text configured with
     --reasoning-config), so the answer always gets its own room. The effort selects the budget:
     high uses the model's whole thinking budget, medium half of it, low switches thinking off.

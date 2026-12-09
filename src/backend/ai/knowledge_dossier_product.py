@@ -66,13 +66,14 @@ def product_dossier(
     recommendations: Sequence[Recommendation],
     prohibitions: Sequence[ProductProhibition],
     properties: Sequence[str],
-    safety_messages: Section | None,
+    safety_messages: Sequence[Section],
     mentions: Sequence[Recommendation] = (),
     locations: Mapping[str, Sequence[Location]] | None = None,
 ) -> ProductDossier:
     """`conditions` are the conditions of "La ce e bun X" as (key, display name);
     `recommendations` the recommending sentences keyed by condition key; `safety_messages` the
-    section of the product's safety messages (model knowledge, verbatim); `mentions` the sentences
+    sections of the product's safety messages (the model's knowledge and a documentary source's,
+    verbatim, one section each); `mentions` the sentences
     of the fragments that name a product the library says nothing else about; `locations` every
     place of each fragment (by hash) in the index, cited by each fact as path:first-last line."""
     sections: list[Section] = []
@@ -194,8 +195,7 @@ def product_dossier(
             part="safety",
         )
     )
-    if safety_messages is not None:
-        sections.append(safety_messages)
+    sections.extend(safety_messages)
 
     used.update(dict.fromkeys(fact.item_id for fact in conflicts))
     disagreements = unique_nodes(

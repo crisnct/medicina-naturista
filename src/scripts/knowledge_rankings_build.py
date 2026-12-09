@@ -17,6 +17,8 @@ from dataclasses import replace
 from typing import Any
 from urllib.parse import urlsplit
 
+import httpx
+
 from backend.ai.knowledge_index_levels import positive_prompt_sha256
 from backend.ai.knowledge_repository import KnowledgeRepository
 from backend.config import Settings
@@ -30,6 +32,8 @@ logger = logging.getLogger("naturist.knowledge")
 LEVEL = POSITIVE_LEVEL
 # Seconds between two writes of the progress counters.
 PROGRESS_SECONDS = 5.0
+# The host agent waits up to 60 s for Ollama to answer after starting it.
+OLLAMA_START_TIMEOUT_SECONDS = 90.0
 
 
 # The same Ollama through its address on the host: Compose reaches it by the name the containers
@@ -42,6 +46,17 @@ def host_settings(settings: Settings) -> Settings:
         authority = "127.0.0.1" + (f":{base.port}" if base.port is not None else "")
         return replace(settings, herb_association_ai_base=base._replace(netloc=authority).geturl())
     return settings
+
+
+# The host Ollama may be stopped (its tray app quit, or a Colibri report stopped it): the host agent
+# starts it through the orchestrator's relay and answers at once when it already runs. Without an
+# orchestrator the call is skipped and the analysis reports the refused connection itself.
+def ensure_ollama(settings: Settings) -> None:
+    url = f"http://127.0.0.1:{settings.llm_orchestrator_host_port}/host-agent/ollama/start"
+    try:
+        httpx.post(url, timeout=OLLAMA_START_TIMEOUT_SECONDS).raise_for_status()
+    except httpx.HTTPError as exc:
+        logger.warning("ollama_start_skipped type=%s", type(exc).__name__)
 
 
 # The figures of the analysis the popup shows under the progress of level 1.
@@ -107,6 +122,7 @@ def build_rankings(
         repository.progress(run_id, totals[0], counters)
 
     try:
+        ensure_ollama(settings)
         summary = refresh_positive_ranking(
             settings, cancel=cancel, on_progress=progress, herb_limit=size
         )
