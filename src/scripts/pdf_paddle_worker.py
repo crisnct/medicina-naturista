@@ -1,8 +1,9 @@
-"""PaddleOCR worker process for extract_pdf_markdown.py; run it with the `.venv-ocr` interpreter.
+"""PaddleOCR worker process for extract_pdf_markdown.py and merge_book_pdfs.py; run it with the
+`.venv-ocr` interpreter.
 
 PaddleOCR needs numpy<2.4 while the project needs numpy>=2.4, so it lives in its own virtual
 environment (requirements-ocr.txt) and serves one extraction run as a child process
-(pdf_paddle.PaddleSession). Each request is a JSON line, {"op": "read" | "recognize", "width": w,
+(pdf_paddle.PaddleSession). Each request is a JSON line, {"op": "read" | "recognize" | "orient", "width": w,
 "height": h, "size": n}, followed by the n = w * h * 3 bytes of an RGB image; each answer is one
 ASCII JSON line on stdout. The first answer is {"ready": true} or {"error": ...}.
 
@@ -114,6 +115,10 @@ class Engine:
         angle = self.orientation(image)
         return {"angle": angle} if angle else {"angle": 0, **self.recognize(image)}
 
+    def orient(self, image) -> dict:
+        """Only the orientation, for callers that turn pages and need no text (merge_book_pdfs)."""
+        return {"angle": self.orientation(image)}
+
     def orientation(self, image) -> int:
         import cv2
 
@@ -175,7 +180,7 @@ def serve() -> int:
             data = requests.read(size)
             if len(data) != size or size != width * height * 3:
                 raise ValueError("imaginea primită este incompletă")
-            if request["op"] not in {"read", "recognize"}:
+            if request["op"] not in {"read", "recognize", "orient"}:
                 raise ValueError(f"operație necunoscută: {request['op']}")
             # Paddle expects BGR channel order.
             pixels = np.frombuffer(data, dtype=np.uint8).reshape(height, width, 3)

@@ -15,9 +15,12 @@ Behavior:
 - reports missing page ranges but DOES NOT stop;
 - stops on overlapping/invalid page ranges;
 - checks actual page counts during the same read used for merging (unless skipped);
-- merges and deskews pages in memory with PyMuPDF, preserving original PDF content;
-- does not run OCR, launch external processes, or create intermediate page images;
-- uses --deskew off to disable correction (does not perform OCR or orientation detection);
+- merges, straightens and turns pages upright in memory with PyMuPDF, preserving original PDF
+  content (the same mechanism as extract_pdf_markdown.py: deskew, orientation, deskew again);
+- orientation (0/90/180/270) comes from the PaddleOCR classifier, which runs in the `.venv-ocr`
+  worker on the GPU and only classifies; no text is recognized;
+- uses --deskew off to disable tilt correction and --orient off to skip orientation
+  (without it the worker, its models and a free GPU are not needed);
 - saves the result in the project root unless `--output-dir` is provided;
 - the output filename is the source folder name + ".pdf";
 - use --debug for function-entry logs with named parameters (large objects summarized).
@@ -37,6 +40,7 @@ import math
 import re
 import sys
 import time
+from contextlib import nullcontext
 from dataclasses import dataclass
 from operator import attrgetter
 from pathlib import Path
@@ -44,15 +48,19 @@ from pathlib import Path
 import pymupdf
 
 if __package__:
+    from .pdf_paddle import Image, PaddleSession
     from .script_files import _commit_outputs, _remove_temp, _temporary_path
     from .script_logging import log_call
 else:
+    from pdf_paddle import Image, PaddleSession
     from script_files import _commit_outputs, _remove_temp, _temporary_path
     from script_logging import log_call
 
 LOGGER = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 PART_ORDER = attrgetter("first_page", "last_page", "path")
+# The classifier resizes its input to 224 pixels and was measured on ~100 DPI renders.
+ORIENTATION_SIDE = 1200
 
 FILE_PATTERN = re.compile(
     r"^pag(?P<first>\d+)-(?P<last>\d+)\.pdf$",
@@ -141,8 +149,8 @@ def validate_ranges(parts: list[PdfPart]) -> tuple[list[str], list[str]]:
 @log_call
 def _skew_value(value: str | float) -> float:
     angle = float(value)
-    if not math.isfinite(angle) or not 0 <= angle <= 45:
-        raise ValueError("--max-skew must be a finite number between 0 and 45.")
+    if not math.isfinite(angle) or not 0 <= angle <= 30:
+        raise ValueError("--max-skew must be a finite number between 0 and 30.")
     return angle
 
 
@@ -180,27 +188,75 @@ def _validate_inputs(parts: list[PdfPart], output_path: Path) -> None:
 
 
 @log_call
-def _straighten(document: pymupdf.Document, start: int, count: int, max_skew: float) -> int:
-    if not max_skew:
-        return 0
+def _upright_turn(document: pymupdf.Document, number: int, paddle: PaddleSession) -> int:
+    """The counter-clockwise turn (0/90/180/270) that makes the page upright."""
+    page = document[number]
+    scale = ORIENTATION_SIDE / max(page.rect.width, page.rect.height)
+    pixmap = page.get_pixmap(
+        matrix=pymupdf.Matrix(scale, scale), colorspace=pymupdf.csRGB, alpha=False
+    )
+    return paddle.orient(Image(pixmap.width, pixmap.height, pixmap.samples))
+
+
+# The same order as extract_pdf_markdown._straightened: the tilt is removed first, because a page
+# skewed by 20-25 degrees was classified as turned by 180 when it was classified first; a turned
+# page is straightened again, because its true tilt was invisible while its lines ran vertically.
+# Every step fetches the page anew: deskew_page reloads it, which PyMuPDF refuses while a second
+# object for the same page is alive.
+@log_call
+def _straighten_page(
+    document: pymupdf.Document, number: int, max_skew: float, paddle: PaddleSession | None
+) -> tuple[float, int]:
     if __package__:
         from .pdf_deskew import deskew_page, estimate_page_skew
     else:
         from pdf_deskew import deskew_page, estimate_page_skew
-    corrected = 0
+    tilt = 0.0
+
+    def deskew() -> None:
+        nonlocal tilt
+        if not max_skew:
+            return
+        page = document[number]
+        found = estimate_page_skew(page, max_skew)
+        if found:
+            deskew_page(page, found)
+            tilt += found
+
+    deskew()
+    turn = _upright_turn(document, number, paddle) if paddle else 0
+    if turn:
+        # PyMuPDF turns pages clockwise; the classifier names a counter-clockwise turn.
+        page = document[number]
+        page.set_rotation((page.rotation + 360 - turn) % 360)
+        del page
+        deskew()
+    return tilt, turn
+
+
+@log_call
+def _straighten(
+    document: pymupdf.Document,
+    start: int,
+    count: int,
+    max_skew: float,
+    paddle: PaddleSession | None,
+) -> tuple[int, int]:
+    """Straighten and turn `count` pages from `start`; returns (pages changed, pages turned)."""
+    if not max_skew and paddle is None:
+        return 0, 0
+    corrected = turned = 0
     started = last_log = time.monotonic()
     for index in range(count):
-        page = document[start + index]
-        angle = estimate_page_skew(page, max_skew)
-        if angle:
-            deskew_page(page, angle)
-            corrected += 1
-        LOGGER.debug("page=%s correction=%+.2f degrees", start + index + 1, angle)
+        tilt, turn = _straighten_page(document, start + index, max_skew, paddle)
+        corrected += bool(tilt or turn)
+        turned += bool(turn)
+        LOGGER.debug("page=%s correction=%+.2f degrees, turn=%s", start + index + 1, tilt, turn)
         now = time.monotonic()
         if now - last_log >= 10 or index + 1 == count:
             rate = (index + 1) / max(0.001, now - started)
             LOGGER.info(
-                "Deskew %s/%s (%.1f%%), %.2f pages/s, elapsed=%.0fs, ETA=%.0fs",
+                "Straighten %s/%s (%.1f%%), %.2f pages/s, elapsed=%.0fs, ETA=%.0fs",
                 index + 1,
                 count,
                 100 * (index + 1) / count,
@@ -209,7 +265,7 @@ def _straighten(document: pymupdf.Document, start: int, count: int, max_skew: fl
                 (count - index - 1) / rate,
             )
             last_log = now
-    return corrected
+    return corrected, turned
 
 
 @log_call
@@ -218,20 +274,26 @@ def merge_pdfs(
     output_path: Path,
     *,
     deskew: bool = True,
+    orient: bool = True,
     max_skew: float = 30.0,
     check_page_counts: bool = True,
 ) -> int:
     """Read each fragment once, verify the staged PDF, and publish it atomically."""
     max_skew = _skew_value(max_skew)
-    if not isinstance(deskew, bool) or not isinstance(check_page_counts, bool):
-        raise ValueError("deskew and check_page_counts must be booleans.")
+    if not all(isinstance(flag, bool) for flag in (deskew, orient, check_page_counts)):
+        raise ValueError("deskew, orient and check_page_counts must be booleans.")
     parts = sorted(parts, key=PART_ORDER)
     output_path = Path(output_path).expanduser().resolve()
     _validate_inputs(parts, output_path)
-    corrected, outlines = 0, []
+    corrected = turned = 0
+    outlines = []
     temporary_path = None
     try:
-        with pymupdf.open() as writer:
+        # The worker starts on the first page that needs it and stops with the session.
+        with (
+            PaddleSession() if orient else nullcontext() as paddle,
+            pymupdf.open() as writer,
+        ):
             for index, part in enumerate(parts, start=1):
                 LOGGER.info(
                     "[%s/%s] adding %s (book pages %s-%s)",
@@ -258,8 +320,11 @@ def merge_pdfs(
                         [level, title, page + first_index if page > 0 else -1]
                         for level, title, page in document.get_toc()
                     )
-                    if deskew:
-                        corrected += _straighten(writer, first_index, count, max_skew)
+                    changed, rotated = _straighten(
+                        writer, first_index, count, max_skew if deskew else 0.0, paddle
+                    )
+                    corrected += changed
+                    turned += rotated
             if outlines:
                 writer.set_toc(outlines)
             total_pages = len(writer)
@@ -274,7 +339,9 @@ def merge_pdfs(
     finally:
         if temporary_path is not None:
             _remove_temp(temporary_path)
-    LOGGER.info("Done: %s; pages=%s, corrected=%s", output_path, total_pages, corrected)
+    LOGGER.info(
+        "Done: %s; pages=%s, corrected=%s, turned=%s", output_path, total_pages, corrected, turned
+    )
     return total_pages
 
 
@@ -307,13 +374,22 @@ def build_parser() -> argparse.ArgumentParser:
         "--deskew",
         choices=("auto", "off"),
         default="auto",
-        help="Automatically straighten tilted pages (default: auto). Does not detect 90/180-degree orientation.",
+        help="Automatically straighten tilted pages (default: auto).",
+    )
+    parser.add_argument(
+        "--orient",
+        choices=("auto", "off"),
+        default="auto",
+        help=(
+            "Turn pages by 90/180/270 degrees with the PaddleOCR orientation classifier "
+            "(default: auto; needs .venv-ocr, its models and a free GPU)."
+        ),
     )
     parser.add_argument(
         "--max-skew",
         type=_skew_value,
         default=30.0,
-        help="Maximum tilt to detect in degrees, from 0 to 45 (default: 30).",
+        help="Maximum tilt to detect in degrees, from 0 to 30 (default: 30).",
     )
 
     parser.add_argument(
@@ -355,6 +431,7 @@ def main() -> int:
             parts,
             output_path,
             deskew=args.deskew == "auto",
+            orient=args.orient == "auto",
             max_skew=args.max_skew,
             check_page_counts=not args.skip_page_count_check,
         )

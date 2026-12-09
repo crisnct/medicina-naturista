@@ -185,6 +185,11 @@ class PaddleSession:
         return angle, None if angle else self._rows(reply)
 
     @log_call
+    def orient(self, image: Image) -> int:
+        """The counter-clockwise turn (0/90/180/270) that makes the page upright; no text is read."""
+        return int(self._call("orient", image)["angle"]) % 360
+
+    @log_call
     def recognize(self, image: Image) -> list[Row]:
         """Every recognized text row, with its box in image pixels and its score."""
         return self._rows(self._call("recognize", image))
