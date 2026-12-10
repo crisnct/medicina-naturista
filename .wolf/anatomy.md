@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-10T09:04:42.789Z
-> Files: 842 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-10T13:07:01.650Z
+> Files: 878 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -116,7 +116,9 @@
 - `2026-12-01-vllm-gemma4-e2b-inlocuieste-qwen25.md` — Plan: Gemma 4 E2B prin vLLM in locul lui Qwen2.5-7B (~3896 tok)
 - `2026-12-08-nivelul-l5-visare-si-tribunal.md` — Plan: nivelul L5 "Visare si tribunal" - ipoteze libere, verificate strict, in bucla (~8311 tok)
 - `2026-12-08-set-de-date-invatare-multinivel.md` — Plan: coloana "Set de date" in locul coloanei "Model" din "Invatare multinivel" (~3918 tok)
-- `2026-12-09-traducere-corpus-ro-en-glosar-validare.md` — Plan: retraducerea corpusului RO -> EN cu glosar din catalog si validare dupa traducere (~10573 tok)
+- `2026-12-09-traducere-corpus-ro-en-glosar-validare.md` — Plan: retraducerea corpusului RO -> EN cu glosar din catalog si validare dupa traducere (~12257 tok)
+- `2026-12-10-corecturi-catalog-afectiuni.md` — Corecturi propuse pentru catalogul de afectiuni (`medical_conditions`, `medical_condition_synonyms`) (~1621 tok)
+- `2026-12-10-corecturi-catalog-herbs.md` — Corecturi propuse pentru catalogul de produse (`herbs`, `herb_aliases`) (~1734 tok)
 - `2026-12-10-validare-ncbi-pubmed-produse-raport.md` — Plan: a doua sursa de studii pentru uz_intern / uz_extern - NCBI E-utilities (PubMed) (~3528 tok)
 - `plan-atentionari-din-sursa-migrare.md` — Plan: atentionari si contraindicatii dintr-o sursa documentara, inserate printr-o migrare (~10369 tok)
 - `plan-effort-generare-raport.md` — Plan: selector de effort AI la generarea raportului (~3459 tok)
@@ -279,13 +281,55 @@
 
 ## aiWork/catalog-review/
 
+- `gen_migration.py` — Throwaway: build the catalog-correction migration from the reviewed lists (high confidence only). (~4279 tok)
 - `INSTRUCTIONS.md` — Review of one batch of the herbs catalog (~1188 tok)
+
+## aiWork/catalog-review/out/
+
+- `batch_01.jsonl` (~12327 tok)
+- `batch_02.jsonl` (~9370 tok)
+- `batch_03.jsonl` (~11000 tok)
+- `batch_04.jsonl` (~11908 tok)
+- `batch_05.jsonl` (~10365 tok)
+- `batch_06.jsonl` (~12250 tok)
+- `batch_07.jsonl` (~10519 tok)
+- `batch_08.jsonl` (~8319 tok)
+- `batch_10.jsonl` (~7121 tok)
 
 ## aiWork/classifier-bench/
 
 - `bench.py` — Benchmark of the classifier model: Ollama models against vllm-gemma4:e2b, on the app's own code. (~1362 tok)
 - `cases.py` — Test messages with their expected answers. (~1890 tok)
 - `score.py` — Score the results/*.json files: python score.py <label> [<label> ...] [--errors]. (~1224 tok)
+
+## aiWork/condition-review/
+
+- `INSTRUCTIONS.md` — Review of one batch of the medical-conditions catalog (~1231 tok)
+
+## aiWork/condition-review/out/
+
+- `corpus_01.jsonl` (~3656 tok)
+- `corpus_02.jsonl` (~3990 tok)
+- `corpus_03.jsonl` (~5894 tok)
+- `corpus_04.jsonl` — Declares with (~6800 tok)
+- `corpus_05.jsonl` (~5659 tok)
+- `corpus_06.jsonl` (~5796 tok)
+- `corpus_07.jsonl` (~5065 tok)
+- `corpus_08.jsonl` (~6579 tok)
+- `corpus_09.jsonl` (~4808 tok)
+- `corpus_10.jsonl` (~3704 tok)
+- `rest_02.jsonl` — Declares III (~5400 tok)
+- `rest_03.jsonl` (~7551 tok)
+- `rest_04.jsonl` — Declares carcinomas (~7402 tok)
+- `rest_05.jsonl` (~6533 tok)
+- `rest_08.jsonl` (~5648 tok)
+- `rest_09.jsonl` (~6222 tok)
+- `rest_10.jsonl` — Declares 1 (~7322 tok)
+- `rest_11.jsonl` (~7087 tok)
+- `rest_12.jsonl` (~7571 tok)
+- `rest_13.jsonl` — Declares of (~6056 tok)
+- `rest_14.jsonl` — Declares CXCR4 (~7084 tok)
+- `rest_15.jsonl` (~6041 tok)
 
 ## aiWork/e10b-rules/
 
@@ -723,6 +767,7 @@
 - `2026-11-25-performanta-colibri.md` — Analiza: viteza raportului cu Colibri (Qwen3.8-Flash-Next UD-Q2_0) (~3381 tok)
 - `2026-11-26-fereastra-modele-locale.md` — Plan: fereastra flotanta cu modelele AI locale incarcate (~1752 tok)
 - `2026-12-09-validare-europe-pmc-produse-raport.md` — Plan: validarea produselor din uz_intern / uz_extern cu studii din Europe PMC (~3906 tok)
+- `2026-12-10-imbunatatiri-l3-extragere-si-graf.md` — Plan: imbunatatiri la nivelul L3 (extragere, consolidare, graf) (~3707 tok)
 - `plan-review-search-paradedb.md` — Plan: external review of the lexical search in `search.py` (ParadeDB) (~2581 tok)
 
 ## architecture/

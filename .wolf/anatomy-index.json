@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-10T09:04:42.789Z",
-    "fileCount": 842,
+    "lastScanned": "2026-12-10T13:07:01.650Z",
+    "fileCount": 878,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "cdefb1134c68ae7c05e2b037958856c1057e428eddf8d630cb5e74280f02d38f",
-    "storeUpdatedAt": "2026-12-10T09:04:42.843Z",
-    "rootHash": "7cf109b3e32aa390"
+    "renderedHash": "436a8a6902d21d05b863392475bc9260353116a01fea9fc2d7b70e4ff6bb0a32",
+    "storeUpdatedAt": "2026-12-10T13:07:01.663Z",
+    "rootHash": "8cbe921cbce61272"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -24088,11 +24088,11 @@
     },
     "aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md": {
       "description": "Plan: retraducerea corpusului RO -> EN cu glosar din catalog si validare dupa traducere",
-      "tokens": 10573,
-      "hash": "0fb0f8e4993b1745",
-      "size": 42294,
-      "mtimeMs": 1796890631522.313,
-      "updatedAt": "2026-12-10T08:17:11.770Z",
+      "tokens": 12257,
+      "hash": "c41d54ba012216ef",
+      "size": 49030,
+      "mtimeMs": 1796899124413.067,
+      "updatedAt": "2026-12-10T10:38:45.038Z",
       "source": "hook"
     },
     "aiWork/bm25_review_probe.py": {
@@ -25484,6 +25484,346 @@
           "startLine": 85,
           "endLine": 137,
           "tokens": 705
+        }
+      ]
+    },
+    "aiWork/catalog-review/out/batch_10.jsonl": {
+      "description": "",
+      "tokens": 7121,
+      "hash": "b1bacd0e1d93d972",
+      "size": 26702,
+      "mtimeMs": 1796893616350.202,
+      "updatedAt": "2026-12-10T09:06:56.606Z",
+      "source": "hook"
+    },
+    "aiWork/catalog-review/out/batch_08.jsonl": {
+      "description": "",
+      "tokens": 8319,
+      "hash": "6cd6f27c169ab7a8",
+      "size": 31195,
+      "mtimeMs": 1796893668442.7166,
+      "updatedAt": "2026-12-10T09:07:48.826Z",
+      "source": "hook"
+    },
+    "aiWork/catalog-review/out/batch_02.jsonl": {
+      "description": "",
+      "tokens": 9370,
+      "hash": "a6bb528e8bec62ac",
+      "size": 35137,
+      "mtimeMs": 1796893695632.3076,
+      "updatedAt": "2026-12-10T09:08:15.904Z",
+      "source": "hook"
+    },
+    "aiWork/catalog-review/out/batch_07.jsonl": {
+      "description": "",
+      "tokens": 10519,
+      "hash": "4781311821f25e73",
+      "size": 39444,
+      "mtimeMs": 1796893725651.189,
+      "updatedAt": "2026-12-10T09:08:45.919Z",
+      "source": "hook"
+    },
+    "aiWork/catalog-review/out/batch_05.jsonl": {
+      "description": "",
+      "tokens": 10365,
+      "hash": "a06f9a109b41ec7d",
+      "size": 38868,
+      "mtimeMs": 1796893715663.0945,
+      "updatedAt": "2026-12-10T09:08:35.958Z",
+      "source": "hook"
+    },
+    "aiWork/catalog-review/out/batch_03.jsonl": {
+      "description": "",
+      "tokens": 11000,
+      "hash": "da14499c1a47b898",
+      "size": 41248,
+      "mtimeMs": 1796893741393.6245,
+      "updatedAt": "2026-12-10T09:09:01.695Z",
+      "source": "hook"
+    },
+    "aiWork/catalog-review/out/batch_04.jsonl": {
+      "description": "",
+      "tokens": 11908,
+      "hash": "84a78659017c1483",
+      "size": 44653,
+      "mtimeMs": 1796893741625.484,
+      "updatedAt": "2026-12-10T09:09:01.906Z",
+      "source": "hook"
+    },
+    "aiWork/catalog-review/out/batch_06.jsonl": {
+      "description": "",
+      "tokens": 12250,
+      "hash": "49e592d5bbd5e9ff",
+      "size": 45934,
+      "mtimeMs": 1796893752978.5334,
+      "updatedAt": "2026-12-10T09:09:13.260Z",
+      "source": "hook"
+    },
+    "aiWork/catalog-review/out/batch_01.jsonl": {
+      "description": "",
+      "tokens": 12327,
+      "hash": "ce70322f2f6cd4cf",
+      "size": 46225,
+      "mtimeMs": 1796893765731.1433,
+      "updatedAt": "2026-12-10T09:09:26.012Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-10-corecturi-catalog-herbs.md": {
+      "description": "Corecturi propuse pentru catalogul de produse (`herbs`, `herb_aliases`)",
+      "tokens": 1734,
+      "hash": "63ef69e7506ae6c8",
+      "size": 6935,
+      "mtimeMs": 1796893835567.4316,
+      "updatedAt": "2026-12-10T09:10:36.499Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/INSTRUCTIONS.md": {
+      "description": "Review of one batch of the medical-conditions catalog",
+      "tokens": 1231,
+      "hash": "464418cec78785a9",
+      "size": 4922,
+      "mtimeMs": 1796894125957.5242,
+      "updatedAt": "2026-12-10T09:15:26.889Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/corpus_02.jsonl": {
+      "description": "",
+      "tokens": 3990,
+      "hash": "08746229965967fd",
+      "size": 14959,
+      "mtimeMs": 1796894272763.652,
+      "updatedAt": "2026-12-10T09:17:53.031Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/corpus_01.jsonl": {
+      "description": "",
+      "tokens": 3656,
+      "hash": "cf5bed1d0797cb80",
+      "size": 13707,
+      "mtimeMs": 1796894275266.6287,
+      "updatedAt": "2026-12-10T09:17:55.530Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/corpus_10.jsonl": {
+      "description": "",
+      "tokens": 3704,
+      "hash": "e151e4522003a93d",
+      "size": 13892,
+      "mtimeMs": 1796894279668.6477,
+      "updatedAt": "2026-12-10T09:17:59.961Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/corpus_09.jsonl": {
+      "description": "",
+      "tokens": 4808,
+      "hash": "c4d1c7cd944d0ef0",
+      "size": 18029,
+      "mtimeMs": 1796894289372.9822,
+      "updatedAt": "2026-12-10T09:18:09.616Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/corpus_07.jsonl": {
+      "description": "",
+      "tokens": 5065,
+      "hash": "30c6a2b2d2a44ad6",
+      "size": 18991,
+      "mtimeMs": 1796894292588.0576,
+      "updatedAt": "2026-12-10T09:18:12.843Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/corpus_05.jsonl": {
+      "description": "",
+      "tokens": 5659,
+      "hash": "530eee1dc5e8c4fb",
+      "size": 21219,
+      "mtimeMs": 1796894302547.129,
+      "updatedAt": "2026-12-10T09:18:22.838Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/corpus_08.jsonl": {
+      "description": "",
+      "tokens": 6579,
+      "hash": "5d4a761251705532",
+      "size": 24670,
+      "mtimeMs": 1796894306341.5486,
+      "updatedAt": "2026-12-10T09:18:26.626Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/corpus_03.jsonl": {
+      "description": "",
+      "tokens": 5894,
+      "hash": "a57340761df0a2a9",
+      "size": 22102,
+      "mtimeMs": 1796894315846.872,
+      "updatedAt": "2026-12-10T09:18:36.102Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/corpus_06.jsonl": {
+      "description": "",
+      "tokens": 5796,
+      "hash": "f47fb6d488aecc3d",
+      "size": 21733,
+      "mtimeMs": 1796894316240.0906,
+      "updatedAt": "2026-12-10T09:18:36.517Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/corpus_04.jsonl": {
+      "description": "Declares with",
+      "tokens": 6800,
+      "hash": "cc460768a340311e",
+      "size": 25499,
+      "mtimeMs": 1796894321958.2444,
+      "updatedAt": "2026-12-10T09:18:42.250Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/rest_05.jsonl": {
+      "description": "",
+      "tokens": 6533,
+      "hash": "800ca5bcc7aa1982",
+      "size": 24496,
+      "mtimeMs": 1796898830065.0479,
+      "updatedAt": "2026-12-10T10:33:50.315Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/rest_02.jsonl": {
+      "description": "Declares III",
+      "tokens": 5400,
+      "hash": "a163d11e2d219181",
+      "size": 20249,
+      "mtimeMs": 1796898831072.0466,
+      "updatedAt": "2026-12-10T10:33:51.345Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/rest_04.jsonl": {
+      "description": "Declares carcinomas",
+      "tokens": 7402,
+      "hash": "fc7c1e2b39211007",
+      "size": 27756,
+      "mtimeMs": 1796898857736.885,
+      "updatedAt": "2026-12-10T10:34:18.060Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/rest_03.jsonl": {
+      "description": "",
+      "tokens": 7551,
+      "hash": "868949449f9f91b4",
+      "size": 28313,
+      "mtimeMs": 1796898878946.413,
+      "updatedAt": "2026-12-10T10:34:39.209Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/rest_08.jsonl": {
+      "description": "",
+      "tokens": 5648,
+      "hash": "9fe84ba8b9bc7cf9",
+      "size": 21177,
+      "mtimeMs": 1796899000020.808,
+      "updatedAt": "2026-12-10T10:36:40.322Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/rest_09.jsonl": {
+      "description": "",
+      "tokens": 6222,
+      "hash": "70687348f4e5bcf2",
+      "size": 23332,
+      "mtimeMs": 1796899006033.6626,
+      "updatedAt": "2026-12-10T10:36:47.115Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/rest_10.jsonl": {
+      "description": "Declares 1",
+      "tokens": 7322,
+      "hash": "f4d1f64ac1324c33",
+      "size": 27456,
+      "mtimeMs": 1796899009872.5154,
+      "updatedAt": "2026-12-10T10:36:50.862Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/rest_15.jsonl": {
+      "description": "",
+      "tokens": 6041,
+      "hash": "66e85a33d1d97764",
+      "size": 22652,
+      "mtimeMs": 1796899034898.7605,
+      "updatedAt": "2026-12-10T10:37:15.176Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/rest_12.jsonl": {
+      "description": "",
+      "tokens": 7571,
+      "hash": "5a1e3b60cedf9832",
+      "size": 28388,
+      "mtimeMs": 1796899052031.7444,
+      "updatedAt": "2026-12-10T10:37:32.309Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/rest_14.jsonl": {
+      "description": "Declares CXCR4",
+      "tokens": 7084,
+      "hash": "863af12890d50483",
+      "size": 26565,
+      "mtimeMs": 1796899060166.4666,
+      "updatedAt": "2026-12-10T10:37:40.406Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/rest_13.jsonl": {
+      "description": "Declares of",
+      "tokens": 6056,
+      "hash": "c302dea5fb089405",
+      "size": 22709,
+      "mtimeMs": 1796899066650.654,
+      "updatedAt": "2026-12-10T10:37:46.931Z",
+      "source": "hook"
+    },
+    "aiWork/condition-review/out/rest_11.jsonl": {
+      "description": "",
+      "tokens": 7087,
+      "hash": "d08b962cd8136ba2",
+      "size": 26576,
+      "mtimeMs": 1796899067312.7932,
+      "updatedAt": "2026-12-10T10:37:47.600Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-10-corecturi-catalog-afectiuni.md": {
+      "description": "Corecturi propuse pentru catalogul de afectiuni (`medical_conditions`, `medical_condition_synonyms`)",
+      "tokens": 1621,
+      "hash": "923c14e94d85ba83",
+      "size": 6483,
+      "mtimeMs": 1796899123623.5542,
+      "updatedAt": "2026-12-10T10:38:43.883Z",
+      "source": "hook"
+    },
+    "aiplans/2026-12-10-imbunatatiri-l3-extragere-si-graf.md": {
+      "description": "Plan: imbunatatiri la nivelul L3 (extragere, consolidare, graf)",
+      "tokens": 3707,
+      "hash": "49a1124400d6cc67",
+      "size": 14828,
+      "mtimeMs": 1796908021394.49,
+      "updatedAt": "2026-12-10T13:07:01.649Z",
+      "source": "hook"
+    },
+    "aiWork/catalog-review/gen_migration.py": {
+      "description": "Throwaway: build the catalog-correction migration from the reviewed lists (high confidence only).",
+      "tokens": 4279,
+      "hash": "2e44081e8ee44f4e",
+      "size": 14974,
+      "mtimeMs": 1796899678658.744,
+      "updatedAt": "2026-12-10T10:47:59.629Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "quote",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 88,
+          "tokens": 503
+        },
+        {
+          "name": "final_state",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 298,
+          "tokens": 3289
         }
       ]
     }

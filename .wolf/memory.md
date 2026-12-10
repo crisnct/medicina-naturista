@@ -5774,3 +5774,54 @@ description: chronological action log per session, consolidated weekly
 | 2026-12-10T08:52:21.709Z | Privacy texts now name Europe PMC and NCBI PubMed: policy page, consent screen, privacy card (new row), RO+EN; app redeployed | src/frontend/lib/legalContent.ts,src/frontend/components/PrivacyNotice.tsx,src/backend/resources/texts.ro.toml,src/backend/resources/texts.en.toml,src/backend/core/text_contract.py | 453 unit + 58 frontend tests, typecheck ok; policy page read in browser |
 | 11:03 | Created aiWork/catalog-review/INSTRUCTIONS.md | — | ~1267 |
 | 11:04 | Created aiWork/translate-test/combo.py | — | ~1623 |
+| 11:06 | Created aiWork/catalog-review/out/batch_10.jsonl | — | ~7121 |
+| 11:07 | Created aiWork/catalog-review/out/batch_08.jsonl | — | ~8319 |
+| 11:08 | Created aiWork/catalog-review/out/batch_02.jsonl | — | ~9370 |
+| 11:08 | Created aiWork/catalog-review/out/batch_07.jsonl | — | ~10506 |
+| 11:08 | Edited aiWork/catalog-review/out/batch_07.jsonl | inline fix | ~34 |
+| 11:08 | Created aiWork/catalog-review/out/batch_05.jsonl | — | ~10365 |
+| 11:08 | Edited aiWork/catalog-review/out/batch_07.jsonl | inline fix | ~8 |
+| 11:09 | Created aiWork/catalog-review/out/batch_03.jsonl | — | ~11000 |
+| 11:09 | Edited aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | modified RO() | ~1207 |
+| 11:09 | Created aiWork/catalog-review/out/batch_04.jsonl | — | ~11908 |
+| 11:09 | Created aiWork/catalog-review/out/batch_06.jsonl | — | ~12250 |
+| 11:09 | Created aiWork/catalog-review/out/batch_01.jsonl | — | ~12327 |
+| 11:10 | Created aiPlans/2026-12-10-corecturi-catalog-herbs.md | — | ~1850 |
+| 11:10 | Edited aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | expanded (+21 lines) | ~415 |
+<!-- session:MmY2YWU2MDQtMGEzYy00MThiLTgyYTUtZjBjNmY0YTBmZDAy -->
+| 2026-12-10T09:11:03.499Z | Reviewed all 1589 herbs with 10 batch agents and wrote the correction list (2317 proposals, nothing applied); tested substitution with partial-mask retry (92.6 -> 98.6 -> 99.3% lines accepted); added plan sections 0.2 (conditions and synonyms, 47% of matches from 155 short terms) and 0.3 | aiPlans/2026-12-10-corecturi-catalog-herbs.md,aiPlans/2026-12-10-corecturi-catalog-herbs.tsv,aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | lists written; no migration, no DB change |
+<!-- session:MmY2YWU2MDQtMGEzYy00MThiLTgyYTUtZjBjNmY0YTBmZDAy -->
+| 2026-12-10T09:11:14.916Z | Reviewed all 1589 herbs with 10 batch agents and wrote the correction list (2317 proposals, nothing applied); tested substitution with partial-mask retry (92.6 -> 98.6 -> 99.3% lines accepted); added plan sections 0.2 (conditions and synonyms) and 0.3 | aiPlans/2026-12-10-corecturi-catalog-herbs.md,aiPlans/2026-12-10-corecturi-catalog-herbs.tsv,aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | lists written; no migration, no DB change |
+| 11:15 | Created aiWork/condition-review/INSTRUCTIONS.md | — | ~1313 |
+| 11:17 | Created aiWork/condition-review/out/corpus_02.jsonl | — | ~3990 |
+| 11:17 | Created aiWork/condition-review/out/corpus_01.jsonl | — | ~3656 |
+| 11:17 | Created aiWork/condition-review/out/corpus_10.jsonl | — | ~3704 |
+| 11:18 | Created aiWork/condition-review/out/corpus_09.jsonl | — | ~4808 |
+| 11:18 | Created aiWork/condition-review/out/corpus_07.jsonl | — | ~5065 |
+| 11:18 | Created aiWork/condition-review/out/corpus_05.jsonl | — | ~5659 |
+| 11:18 | Created aiWork/condition-review/out/corpus_08.jsonl | — | ~6579 |
+| 11:18 | Created aiWork/condition-review/out/corpus_03.jsonl | — | ~5894 |
+| 11:18 | Created aiWork/condition-review/out/corpus_06.jsonl | — | ~5796 |
+| 11:18 | Created aiWork/condition-review/out/corpus_04.jsonl | — | ~6800 |
+| 12:33 | Created aiWork/condition-review/out/rest_05.jsonl | — | ~6533 |
+| 12:33 | Created aiWork/condition-review/out/rest_02.jsonl | — | ~5400 |
+| 12:34 | Created aiWork/condition-review/out/rest_04.jsonl | — | ~7402 |
+| 12:34 | Created aiWork/condition-review/out/rest_03.jsonl | — | ~7551 |
+| 12:36 | Created aiWork/condition-review/out/rest_08.jsonl | — | ~5648 |
+| 12:36 | Created aiWork/condition-review/out/rest_09.jsonl | — | ~6222 |
+| 12:36 | Created aiWork/condition-review/out/rest_10.jsonl | — | ~7322 |
+| 12:37 | Created aiWork/condition-review/out/rest_15.jsonl | — | ~6041 |
+| 12:37 | Created aiWork/condition-review/out/rest_12.jsonl | — | ~7571 |
+| 12:37 | Created aiWork/condition-review/out/rest_14.jsonl | — | ~7084 |
+| 12:37 | Created aiWork/condition-review/out/rest_13.jsonl | — | ~6056 |
+| 12:37 | Created aiWork/condition-review/out/rest_11.jsonl | — | ~7087 |
+| 12:38 | Created aiPlans/2026-12-10-corecturi-catalog-afectiuni.md | — | ~1729 |
+| 12:38 | Edited aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | modified Stare() | ~227 |
+<!-- session:MmY2YWU2MDQtMGEzYy00MThiLTgyYTUtZjBjNmY0YTBmZDAy -->
+| 2026-12-10T10:38:49.283Z | Reviewed all 6285 medical conditions and their synonyms with 25 batch agents; wrote the correction list (2087 proposals for 1508 conditions; removed or moved synonyms cover 46% of condition matches in the RO corpus); nothing applied | aiPlans/2026-12-10-corecturi-catalog-afectiuni.md,aiPlans/2026-12-10-corecturi-catalog-afectiuni.tsv,aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | list written; no migration, no DB change |
+| 12:45 | Created aiplans/2026-12-10-imbunatatiri-l3-extragere-si-graf.md | — | ~3939 |
+| 12:47 | Created aiWork/catalog-review/gen_migration.py | — | ~4279 |
+<!-- session:MmY2YWU2MDQtMGEzYy00MThiLTgyYTUtZjBjNmY0YTBmZDAy -->
+| 2026-12-10T10:49:40.943Z | Generated migration 070_catalog_name_corrections.sql from the high-confidence catalog proposals (products and conditions); verified in a rolled-back transaction: catalogs valid, idempotent; not applied | src/backend/migrations/070_catalog_name_corrections.sql,aiWork/catalog-review/gen_migration.py,aiPlans/2026-12-10-corecturi-catalog-afectiuni.md | migration written, not applied; DB unchanged |
+| 15:07 | Edited aiplans/2026-12-10-imbunatatiri-l3-extragere-si-graf.md | inline fix | ~20 |
+| 15:07 | Edited aiplans/2026-12-10-imbunatatiri-l3-extragere-si-graf.md | inline fix | ~17 |

@@ -15871,6 +15871,42 @@
       "last_seen": "2026-12-09T20:25:58.098Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "aiWork/catalog-review/out/batch_07.jsonl",
+      "root_cause": "Had \"catusnica\"",
+      "fix": "Changed to \"catusnita\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "jsonl"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-883",
+      "timestamp": "2026-12-10T09:08:35.959Z",
+      "last_seen": "2026-12-10T09:08:35.959Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: catusnica should be catusnita",
+      "file": "aiWork/catalog-review/out/batch_07.jsonl",
+      "root_cause": "Used \"catusnica\" instead of \"catusnita\"",
+      "fix": "Changed catusnica → catusnita",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "jsonl"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-884",
+      "timestamp": "2026-12-10T09:08:45.957Z",
+      "last_seen": "2026-12-10T09:08:45.957Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -16819,7 +16855,9 @@
     "3e75bf70-d1dc-4789-b2d5-e3ab9cdb5125": true,
     "1a5ae87a-2596-4dc3-b234-a1b3af31baa7": true,
     "debce722-fc48-46b9-b763-8168f4626439": true,
-    "8330e5cc-3a1e-4d0b-8a09-a88b58031ead": true
+    "8330e5cc-3a1e-4d0b-8a09-a88b58031ead": true,
+    "3f3b2a92-974c-4e64-b858-ace47308b444": true,
+    "cfba6c9e-03a7-4f8f-801f-d2b4bb539399": true
   },
-  "next_id": 883
+  "next_id": 885
 }
