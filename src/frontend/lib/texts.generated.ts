@@ -27,6 +27,8 @@ export const TEXT_PARAMETERS = {
   "interface.app_data_usage_providers_label": [],
   "interface.app_data_usage_providers_text": [],
   "interface.app_data_usage_providers_list": [],
+  "interface.app_data_usage_studies_label": [],
+  "interface.app_data_usage_studies_text": [],
   "interface.app_data_usage_storage_label": [],
   "interface.app_data_usage_storage_text": [],
   "interface.app_data_usage_gdpr_label": [],
@@ -533,9 +535,23 @@ export const TEXT_PARAMETERS = {
     "done",
     "total"
   ],
+  "interface.generation_studies_searching_in": [
+    "done",
+    "sources",
+    "total"
+  ],
   "interface.generation_studies_analyzing": [
     "done",
     "total"
+  ],
+  "interface.generation_studies_downloading": [
+    "done",
+    "sources",
+    "total"
+  ],
+  "interface.generation_studies_sources_both": [
+    "first",
+    "second"
   ],
   "interface.generation_studies_stopping": [],
   "interface.generation_skip_studies_failed": [],

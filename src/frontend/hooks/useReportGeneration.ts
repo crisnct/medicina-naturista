@@ -20,13 +20,26 @@ const stages: Record<string, string> = {
 };
 const stageOrder = Object.keys(stages);
 
-// The study check's own progress; while its model is loaded, the job's model stage says so.
+// Source names are not translated.
+const studySources = { europe_pmc: "Europe PMC", pubmed: "PubMed" };
+
+// The study check's own progress; while its model is loaded, the job's model stage says so. It
+// names a source only while requests go to it.
 function studyLabel(job: ReportGeneration): string | undefined {
   const studies = job.studies;
   if (!studies || job.stage !== "checking_studies" || !studies.total) return undefined;
   const counts = { done: studies.done, total: studies.total };
-  return studies.phase === "searching" ? tr("interface.generation_studies_searching", counts)
-    : studies.phase === "analyzing" ? tr("interface.generation_studies_analyzing", counts) : undefined;
+  const [first, second] = (studies.sources ?? []).map((source) => studySources[source]);
+  const sources = second ? tr("interface.generation_studies_sources_both", { first, second }) : first;
+  if (studies.phase === "searching") {
+    return sources ? tr("interface.generation_studies_searching_in", { ...counts, sources })
+      : tr("interface.generation_studies_searching", counts);
+  }
+  if (studies.phase === "analyzing") {
+    return sources ? tr("interface.generation_studies_downloading", { ...counts, sources })
+      : tr("interface.generation_studies_analyzing", counts);
+  }
+  return undefined;
 }
 
 function currentGeneration(sessionJob: ReportGeneration, polledJob?: ReportGeneration): ReportGeneration {

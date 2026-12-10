@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-10T06:39:52.713Z
-> Files: 829 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-10T09:04:42.789Z
+> Files: 842 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -116,7 +116,8 @@
 - `2026-12-01-vllm-gemma4-e2b-inlocuieste-qwen25.md` — Plan: Gemma 4 E2B prin vLLM in locul lui Qwen2.5-7B (~3896 tok)
 - `2026-12-08-nivelul-l5-visare-si-tribunal.md` — Plan: nivelul L5 "Visare si tribunal" - ipoteze libere, verificate strict, in bucla (~8311 tok)
 - `2026-12-08-set-de-date-invatare-multinivel.md` — Plan: coloana "Set de date" in locul coloanei "Model" din "Invatare multinivel" (~3918 tok)
-- `2026-12-09-traducere-corpus-ro-en-glosar-validare.md` — Plan: retraducerea corpusului RO -> EN cu glosar din catalog si validare dupa traducere (~5655 tok)
+- `2026-12-09-traducere-corpus-ro-en-glosar-validare.md` — Plan: retraducerea corpusului RO -> EN cu glosar din catalog si validare dupa traducere (~10573 tok)
+- `2026-12-10-validare-ncbi-pubmed-produse-raport.md` — Plan: a doua sursa de studii pentru uz_intern / uz_extern - NCBI E-utilities (PubMed) (~3528 tok)
 - `plan-atentionari-din-sursa-migrare.md` — Plan: atentionari si contraindicatii dintr-o sursa documentara, inserate printr-o migrare (~10369 tok)
 - `plan-effort-generare-raport.md` — Plan: selector de effort AI la generarea raportului (~3459 tok)
 - `plan-extindere-atentionari-contraindicatii-interactiuni.md` — Plan: refacerea atentionarilor, contraindicatiilor si interactiunilor per produs naturist (~7102 tok)
@@ -275,6 +276,10 @@
 - `vllm_thinking_budget_check.py` — Phase 0: does vLLM's Chat Completions honor thinking_token_budget with a JSON schema? (~857 tok)
 - `why_dedup_rejected.py` — Throwaway: send the products still without a cached grouping to gemma, one by one, and show (~604 tok)
 - `xm_edit_e4a.py` — Add the E4a knowledge build control to architecture/local-ai-models.xmind (content.xml + evidence). (~2704 tok)
+
+## aiWork/catalog-review/
+
+- `INSTRUCTIONS.md` — Review of one batch of the herbs catalog (~1188 tok)
 
 ## aiWork/classifier-bench/
 
@@ -491,6 +496,11 @@
 - `spec9.txt` (~1674 tok)
 - `swap55.py` (~101 tok)
 
+## aiWork/ncbi-probe/
+
+- `fulltext.py` — F1 measurement of plan 2026-12-10 (3.4): PubMed articles with a PMCID that Europe PMC gives no (~796 tok)
+- `pipeline.py` — Plan 2026-12-10 end to end on a throwaway database: upgrade 068 -> 069 with data in it, the two (~1934 tok)
+
 ## aiWork/ocr-bench/
 
 - `results.md` — Faza 0: benchmark OCR, rezultate (2026-11-27) (~2807 tok)
@@ -517,6 +527,18 @@
 - `probe_job.py` — A real report job with a synthetic report text: real study check, GPU switch and PDF. (~1432 tok)
 - `probe_pdf2.py` — Render a synthetic report with studies, to look at the product line and the bibliography. (~572 tok)
 - `probe_sort.py` — Update the README's sorting paragraph and show the order the PDF and the chat use. (~894 tok)
+
+## aiWork/translate-baseline/
+
+- `baseline.py` — Throwaway: what the EN index sees of what the RO index sees, on the corpus as it is today. (~1777 tok)
+
+## aiWork/translate-test/
+
+- `combo.py` — Throwaway: substitution first, mask only where the model did not keep a name. (~1623 tok)
+- `deny.txt` (~138 tok)
+- `evaluate.py` — Throwaway: compare the translation variants of the test with the Romanian sources. (~1744 tok)
+- `prepare.py` — Throwaway: build the sources of the translation test. (~2711 tok)
+- `sample.txt` (~129 tok)
 
 ## aiWork/translate/out/
 
@@ -781,7 +803,7 @@
 - `search_formula_learning.py` — Learning a better search score formula (plan 2026-11-27, 8.5 and 8.6, stage E13), with no I/O. (~6281 tok)
 - `search_formula_repository.py` — SQL of the search formula evaluation (migration 059 and the citation log of 046): the host's build (~1857 tok)
 - `search.py` — Offline search over the Postgres-backed medical index. Every fragment gets (~11038 tok)
-- `study_terms.py` — The names a study search uses: only English and Latin ones go to Europe PMC. (~1478 tok)
+- `study_terms.py` — The names a study search uses: only English and Latin ones go to Europe PMC and PubMed. (~1720 tok)
 - `study_validation.py` — The report's study check (plan 2026-12-09): for each product of uz_intern and uz_extern and (~5785 tok)
 - `vllm_embed_server.py` — Life cycle of the `vllm-embed` Compose service for an index build. (~1684 tok)
 
@@ -865,6 +887,8 @@
 
 - `europe_pmc.py` — Europe PMC's REST API: paged search and the full text of open access articles. (~2435 tok)
 - `gmail.py` — Gmail API delivery for generated reports. (~2035 tok)
+- `ncbi.py` — PubMed through NCBI's E-utilities: the IDs a search finds and the records of those articles. (~1714 tok)
+- `rate_limit.py` — Rate limit and retries of the study sources' clients, one limiter per source. (~728 tok)
 
 ## src/backend/migrations/
 
@@ -910,6 +934,7 @@
 - `065_herbs_astragal_clay_chlorophyll_wheat_germ.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~989 tok)
 - `067_study_validation_cache.sql` — Cache of the report's study check against Europe PMC (plan 2026-12-09). No row holds patient (~422 tok)
 - `068_study_pair_cache.sql` — The study check's cache (user's decision 2026-12-10). Its key is the AI model that judged, the (~481 tok)
+- `069_pubmed_study_cache.sql` — PubMed as the study check's second source (plan 2026-12-10). A search is still keyed by the (~299 tok)
 
 ## src/backend/persistence/
 

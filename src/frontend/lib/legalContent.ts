@@ -2,7 +2,7 @@
 // operator's name and the contact address below; they are shown as placeholders until then.
 export const OPERATOR_NAME = "Cristian Țone";
 export const CONTACT_EMAIL = "drcuisor@gmail.com";
-export const LAST_UPDATED = "6 decembrie 2026";
+export const LAST_UPDATED = "10 decembrie 2026";
 
 export type LegalPageId = "termeni" | "confidentialitate";
 
@@ -130,6 +130,10 @@ export const LEGAL_DOCUMENTS: Record<LegalPageId, LegalDocument> = {
               lead: "Furnizori externi de Inteligență Artificială:",
               text: "În funcție de modelul AI selectat pentru generarea raportului (operațiune inițiată de administratorul platformei pentru redactarea raportului), textul întrebării/profilului (fără datele dvs. de identificare, dacă ați respectat instrucțiunea de a nu le introduce) și fragmentele din cărți sunt transmise prin API către furnizori terți de servicii AI, ale căror servere pot fi situate în afara Spațiului Economic European, inclusiv în state terțe.",
             },
+            {
+              lead: "Verificarea studiilor științifice:",
+              text: "După redactarea raportului, Aplicația caută studii publicate la Europe PMC (EMBL-EBI) și NCBI PubMed (Biblioteca Națională de Medicină a SUA). Sunt transmise doar denumirile produselor naturiste recomandate (în engleză și latină) și denumirile și sinonimele afecțiunilor din raport; nu sunt transmise mesajele, profilul de consultație, fragmentele din cărți sau textul recomandărilor. Cererile pornesc de pe serverul Aplicației, nu din browserul dvs., iar studiile sunt analizate de un model AI care rulează local.",
+            },
             { text: "Prin bifarea consimțământului la intrarea în aplicație, vă exprimați acordul explicit inclusiv pentru acest transfer internațional de date către state terțe, în conformitate cu Art. 49 alin. 1 lit. a din GDPR." },
           ),
         ],
@@ -144,6 +148,7 @@ export const LEGAL_DOCUMENTS: Record<LegalPageId, LegalDocument> = {
               text: "Nu salvăm istoricul conversațiilor sau profilurile utilizatorilor. Rapoartele generate sunt salvate în baza de date; ele nu sunt personalizate pentru fiecare utilizator în parte, ci sunt generale pentru o anumită afecțiune și nu conțin datele dvs. Pe lângă rapoarte, sunt păstrate:",
               sub: [
                 { text: "Metadate tehnice anonime (hash-uri ale fragmentelor citate, scoruri de relevanță, durata generării) pentru statistici de performanță." },
+                { text: "Studiile găsite la Europe PMC și NCBI PubMed și sintezele lor, grupate pe afecțiune și produs natural, fără nicio legătură cu utilizatorul." },
               ],
             },
           ),

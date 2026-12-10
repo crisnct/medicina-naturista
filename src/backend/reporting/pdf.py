@@ -1363,7 +1363,7 @@ def create_pdf(
     # the bibliography.
     def study_line(found: RecommendationStudies | None, anchor: str) -> str:
         for finding in found.findings if found else ():
-            study_targets.setdefault(finding.article.pmcid, anchor)
+            study_targets.setdefault(finding.article.key, anchor)
         numbers = supporting_numbers(found, study_numbers)
         if not numbers:
             return ""
@@ -1497,7 +1497,7 @@ def create_pdf(
                 )
             )
         # Every study found, after the internal sources: what it says about each product, and
-        # its link.
+        # its links.
         for number, reference in enumerate(study_references, start=len(references) + 1):
             lines = [f"<b>{number} -</b> {escape(study_label(reference.article))}"]
             for product, finding in reference.verdicts:
@@ -1505,13 +1505,16 @@ def create_pdf(
                 if summary := study_summary(finding):
                     line += f": {escape(summary)}"
                 lines.append(line)
-            url = escape(reference.article.url)
-            target = study_targets[reference.article.pmcid]
-            lines.append(
-                f'<link href="{url}" color="#0F5C5E">{url}</link> '
-                f'<link href="#{target}" color="#52636D">'
+            target = study_targets[reference.article.key]
+            links = [
+                f'<link href="{escape(url)}" color="#0F5C5E">{escape(url)}</link>'
+                for _, url in reference.article.links
+            ]
+            links[-1] += (
+                f' <link href="#{target}" color="#52636D">'
                 f'<font size="8.5">{escape(tr("report.back_reference"))}</font></link>'
             )
+            lines.extend(links)
             bibliography_content.append(
                 Paragraph(
                     f'<a name="bibliografie-{number}"/>' + "<br/>".join(lines),

@@ -202,7 +202,7 @@ export const api = {
   // not, so the chat can say why the first question after an Ollama restart waits.
   getEmbeddingModel: () => request<EmbeddingModelStatus>("/api/embedding-model"),
   loadEmbeddingModel: () => request<EmbeddingModelStatus>("/api/embedding-model/load", { method: "POST" }),
-  // The admin's Europe PMC cache: what it holds, and its invalidation (null: all of it).
+  // The admin's studies cache: what it holds, and its invalidation (null: all of it).
   getStudyCache: (language: string, signal?: AbortSignal) => request<StudyCacheState>(`/api/study-cache?language=${encodeURIComponent(language)}`, {
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
   }),

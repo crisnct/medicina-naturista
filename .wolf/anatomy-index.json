@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-10T06:39:52.713Z",
-    "fileCount": 829,
+    "lastScanned": "2026-12-10T09:04:42.789Z",
+    "fileCount": 842,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "1d220a8923d36485ad3238e2ae4b08d72b92538f24af5859eb8518817f59e2c6",
-    "storeUpdatedAt": "2026-12-10T06:39:52.771Z",
-    "rootHash": "b2ee1741074a5204"
+    "renderedHash": "cdefb1134c68ae7c05e2b037958856c1057e428eddf8d630cb5e74280f02d38f",
+    "storeUpdatedAt": "2026-12-10T09:04:42.843Z",
+    "rootHash": "7cf109b3e32aa390"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -24088,11 +24088,11 @@
     },
     "aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md": {
       "description": "Plan: retraducerea corpusului RO -> EN cu glosar din catalog si validare dupa traducere",
-      "tokens": 5655,
-      "hash": "ce7950eb125f7128",
-      "size": 22622,
-      "mtimeMs": 1796821643725.6404,
-      "updatedAt": "2026-12-09T13:07:23.964Z",
+      "tokens": 10573,
+      "hash": "0fb0f8e4993b1745",
+      "size": 42294,
+      "mtimeMs": 1796890631522.313,
+      "updatedAt": "2026-12-10T08:17:11.770Z",
       "source": "hook"
     },
     "aiWork/bm25_review_probe.py": {
@@ -24623,75 +24623,82 @@
       ]
     },
     "src/backend/ai/study_terms.py": {
-      "description": "The names a study search uses: only English and Latin ones go to Europe PMC.",
-      "tokens": 1478,
-      "hash": "c11b93b311094254",
-      "size": 5170,
-      "mtimeMs": 1796851132437.9485,
-      "updatedAt": "2026-12-09T21:18:52.684Z",
+      "description": "The names a study search uses: only English and Latin ones go to Europe PMC and PubMed.",
+      "tokens": 1720,
+      "hash": "651532098527a6ba",
+      "size": 6018,
+      "mtimeMs": 1796888631568.819,
+      "updatedAt": "2026-12-10T07:43:51.813Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_word_lists",
           "kind": "fn",
-          "startLine": 31,
-          "endLine": 45,
+          "startLine": 33,
+          "endLine": 47,
           "tokens": 182
         },
         {
           "name": "_english_forms",
           "kind": "fn",
-          "startLine": 46,
-          "endLine": 54,
+          "startLine": 48,
+          "endLine": 56,
           "tokens": 114
         },
         {
           "name": "synonym_language",
           "kind": "fn",
-          "startLine": 55,
-          "endLine": 62,
+          "startLine": 57,
+          "endLine": 64,
           "tokens": 107
         },
         {
           "name": "_unique",
           "kind": "fn",
-          "startLine": 63,
-          "endLine": 72,
+          "startLine": 65,
+          "endLine": 74,
           "tokens": 117
         },
         {
           "name": "product_search_terms",
           "kind": "fn",
-          "startLine": 73,
-          "endLine": 76,
-          "tokens": 39
+          "startLine": 75,
+          "endLine": 80,
+          "tokens": 71
         },
         {
           "name": "condition_search_terms",
           "kind": "fn",
-          "startLine": 77,
-          "endLine": 85,
+          "startLine": 81,
+          "endLine": 89,
           "tokens": 102
         },
         {
           "name": "search_query",
           "kind": "fn",
-          "startLine": 86,
-          "endLine": 92,
-          "tokens": 84
+          "startLine": 90,
+          "endLine": 97,
+          "tokens": 111
+        },
+        {
+          "name": "pubmed_query",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 104,
+          "tokens": 78
         },
         {
           "name": "catalog_conditions",
           "kind": "fn",
-          "startLine": 93,
-          "endLine": 111,
-          "tokens": 266
+          "startLine": 105,
+          "endLine": 125,
+          "tokens": 281
         },
         {
           "name": "translate_condition",
           "kind": "fn",
-          "startLine": 112,
-          "endLine": 128,
+          "startLine": 126,
+          "endLine": 142,
           "tokens": 198
         }
       ]
@@ -25157,6 +25164,326 @@
           "startLine": 40,
           "endLine": 77,
           "tokens": 418
+        }
+      ]
+    },
+    "aiPlans/2026-12-10-validare-ncbi-pubmed-produse-raport.md": {
+      "description": "Plan: a doua sursa de studii pentru uz_intern / uz_extern - NCBI E-utilities (PubMed)",
+      "tokens": 3528,
+      "hash": "d1b7ad39705e1670",
+      "size": 14109,
+      "mtimeMs": 1796888397073.2075,
+      "updatedAt": "2026-12-10T07:39:57.324Z",
+      "source": "hook"
+    },
+    "src/backend/integrations/rate_limit.py": {
+      "description": "Rate limit and retries of the study sources' clients, one limiter per source.",
+      "tokens": 728,
+      "hash": "73a9edf770b603cb",
+      "size": 2548,
+      "mtimeMs": 1796888626322.6401,
+      "updatedAt": "2026-12-10T07:43:46.629Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "RateLimiter",
+          "kind": "class",
+          "startLine": 25,
+          "endLine": 42,
+          "tokens": 168
+        },
+        {
+          "name": "request_bytes",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 81,
+          "tokens": 398
+        }
+      ]
+    },
+    "src/backend/integrations/ncbi.py": {
+      "description": "PubMed through NCBI's E-utilities: the IDs a search finds and the records of those articles.",
+      "tokens": 1714,
+      "hash": "ce65f867b9ea46f8",
+      "size": 5998,
+      "mtimeMs": 1796888629857.2144,
+      "updatedAt": "2026-12-10T07:43:50.155Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "NCBIError",
+          "kind": "class",
+          "startLine": 28,
+          "endLine": 32,
+          "tokens": 18
+        },
+        {
+          "name": "PubMedArticle",
+          "kind": "class",
+          "startLine": 33,
+          "endLine": 43,
+          "tokens": 54
+        },
+        {
+          "name": "_text",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 48,
+          "tokens": 63
+        },
+        {
+          "name": "_authors",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 63,
+          "tokens": 129
+        },
+        {
+          "name": "_year",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 73,
+          "tokens": 109
+        },
+        {
+          "name": "_abstract",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 83,
+          "tokens": 85
+        },
+        {
+          "name": "_record",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 105,
+          "tokens": 241
+        },
+        {
+          "name": "parse_articles",
+          "kind": "fn",
+          "startLine": 106,
+          "endLine": 116,
+          "tokens": 128
+        },
+        {
+          "name": "NCBIClient",
+          "kind": "class",
+          "startLine": 117,
+          "endLine": 177,
+          "tokens": 670
+        }
+      ]
+    },
+    "aiWork/translate-baseline/baseline.py": {
+      "description": "Throwaway: what the EN index sees of what the RO index sees, on the corpus as it is today.",
+      "tokens": 1777,
+      "hash": "a754a4767f3d8d75",
+      "size": 6219,
+      "mtimeMs": 1796888758247.8755,
+      "updatedAt": "2026-12-10T07:45:58.535Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "digits",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 52,
+          "tokens": 34
+        },
+        {
+          "name": "cond",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 56,
+          "tokens": 28
+        },
+        {
+          "name": "prod",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 60,
+          "tokens": 27
+        },
+        {
+          "name": "files",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 168,
+          "tokens": 1257
+        }
+      ]
+    },
+    "src/backend/migrations/069_pubmed_study_cache.sql": {
+      "description": "PubMed as the study check's second source (plan 2026-12-10). A search is still keyed by the",
+      "tokens": 299,
+      "hash": "9d33eefd593a29f8",
+      "size": 1120,
+      "mtimeMs": 1796889585346.8079,
+      "updatedAt": "2026-12-10T07:59:45.590Z",
+      "source": "hook"
+    },
+    "aiWork/translate-test/prepare.py": {
+      "description": "Throwaway: build the sources of the translation test.",
+      "tokens": 2711,
+      "hash": "8cce0e6d5a180cf2",
+      "size": 9486,
+      "mtimeMs": 1796889863118.2898,
+      "updatedAt": "2026-12-10T08:04:23.363Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "english_names",
+          "kind": "fn",
+          "startLine": 63,
+          "endLine": 70,
+          "tokens": 56
+        },
+        {
+          "name": "matches",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 92,
+          "tokens": 284
+        },
+        {
+          "name": "paired_files",
+          "kind": "fn",
+          "startLine": 93,
+          "endLine": 136,
+          "tokens": 481
+        },
+        {
+          "name": "target_of",
+          "kind": "fn",
+          "startLine": 137,
+          "endLine": 161,
+          "tokens": 322
+        },
+        {
+          "name": "rewrite",
+          "kind": "fn",
+          "startLine": 162,
+          "endLine": 229,
+          "tokens": 883
+        }
+      ]
+    },
+    "aiWork/translate-test/sample.txt": {
+      "description": "",
+      "tokens": 129,
+      "hash": "3843f80559bacd67",
+      "size": 513,
+      "mtimeMs": 1796889758517.4573,
+      "updatedAt": "2026-12-10T08:02:39.438Z",
+      "source": "hook"
+    },
+    "aiWork/translate-test/deny.txt": {
+      "description": "",
+      "tokens": 138,
+      "hash": "ffff13f0d4d08d1e",
+      "size": 552,
+      "mtimeMs": 1796889863890.949,
+      "updatedAt": "2026-12-10T08:04:24.125Z",
+      "source": "hook"
+    },
+    "aiWork/ncbi-probe/fulltext.py": {
+      "description": "F1 measurement of plan 2026-12-10 (3.4): PubMed articles with a PMCID that Europe PMC gives no",
+      "tokens": 796,
+      "hash": "1366f79a8635b980",
+      "size": 2784,
+      "mtimeMs": 1796889903748.4026,
+      "updatedAt": "2026-12-10T08:05:04.017Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "europe",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 66,
+          "tokens": 316
+        }
+      ]
+    },
+    "aiWork/translate-test/evaluate.py": {
+      "description": "Throwaway: compare the translation variants of the test with the Romanian sources.",
+      "tokens": 1744,
+      "hash": "8124b0e461ad86c4",
+      "size": 6104,
+      "mtimeMs": 1796890035110.142,
+      "updatedAt": "2026-12-10T08:07:15.352Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "digits",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 54,
+          "tokens": 34
+        },
+        {
+          "name": "read",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 149,
+          "tokens": 1218
+        }
+      ]
+    },
+    "aiWork/ncbi-probe/pipeline.py": {
+      "description": "Plan 2026-12-10 end to end on a throwaway database: upgrade 068 -> 069 with data in it, the two",
+      "tokens": 1934,
+      "hash": "b7772d81d10e6573",
+      "size": 6768,
+      "mtimeMs": 1796890236548.4224,
+      "updatedAt": "2026-12-10T08:10:36.800Z",
+      "source": "hook"
+    },
+    "aiWork/catalog-review/INSTRUCTIONS.md": {
+      "description": "Review of one batch of the herbs catalog",
+      "tokens": 1188,
+      "hash": "2faa904851092b5e",
+      "size": 4751,
+      "mtimeMs": 1796893420746.6763,
+      "updatedAt": "2026-12-10T09:03:41.750Z",
+      "source": "hook"
+    },
+    "aiWork/translate-test/combo.py": {
+      "description": "Throwaway: substitution first, mask only where the model did not keep a name.",
+      "tokens": 1623,
+      "hash": "38854c83faba59eb",
+      "size": 5680,
+      "mtimeMs": 1796893481881.048,
+      "updatedAt": "2026-12-10T09:04:42.786Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ask",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 47,
+          "tokens": 134
+        },
+        {
+          "name": "build",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 79,
+          "tokens": 400
+        },
+        {
+          "name": "missing",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 84,
+          "tokens": 53
+        },
+        {
+          "name": "translate",
+          "kind": "fn",
+          "startLine": 85,
+          "endLine": 137,
+          "tokens": 705
         }
       ]
     }

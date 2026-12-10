@@ -25,9 +25,10 @@ a chosen LLM to draft a structured report, rendered as a PDF and optionally emai
 message classification and condition identification all run locally. Only the consultation profile,
 the fragments the user approved and the level 4 dossiers of the report's conditions (a derived
 synthesis of the corpus, decided by the user on 2026-12-01) ever leave the machine, and only to the
-model picked for that one report. Besides, the report's study check (plan 2026-12-09) sends Europe
-PMC only the English and Latin names of the recommended products and of the report's conditions:
-never the message, the profile, a fragment or the recommendation.
+model picked for that one report. Besides, the report's study check (plans 2026-12-09, 2026-12-10)
+sends Europe PMC and PubMed (NCBI, with the API key) only the English and Latin names of the
+recommended products and of the report's conditions: never the message, the profile, a fragment or
+the recommendation.
 
 License: Business Source License 1.1 (non-production use free; production needs a commercial
 agreement). Do not relicense files or add code under incompatible terms.
@@ -293,13 +294,16 @@ aliases for the Windows lock.
   batches take in turn
   (`report_batches.partition_with_knowledge`); the level 3 conflicts of the report's conditions and
   products are appended to its warnings by the application. Nothing derived is ever evidence.
-- Study check (plan 2026-12-09, migration `067`, `ai/study_validation.py`, stage `checking_studies`
-  between `validating` and `rendering_pdf`): Europe PMC articles per product and condition
-  (`integrations/europe_pmc.py`, 10 requests a second at most), judged one by one by the local vLLM
-  model `STUDY_VALIDATION_MODEL`. It never fails a report; the panel's cancel button skips only the
+- Study check (plans 2026-12-09, 2026-12-10, migrations `067`-`069`, `ai/study_validation.py`, stage
+  `checking_studies` between `validating` and `rendering_pdf`): articles per product and condition
+  from Europe PMC (`integrations/europe_pmc.py`) and, when `NCBI_API_KEY` is set, from PubMed
+  (`integrations/ncbi.py`, the key only in POST bodies), each at 10 requests a second at most
+  (`integrations/rate_limit.py`), judged one by one by the local vLLM model
+  `STUDY_VALIDATION_MODEL`. One source's failure never stops the other; an article is keyed by its
+  PMCID, else `PMID…`. It never fails a report; the panel's cancel button skips only the
   check. Its cache key is the judging model, the condition ID and the product ID
   (migration `068`, user's decision 2026-12-10), plus the report language for the summaries: a known
-  key asks neither Europe PMC nor the model, so the model never sees the recommendation's wording.
+  key asks neither source nor the model, so the model never sees the recommendation's wording.
   A prompt change does not redo stored findings: delete their `study_pairs` rows. No condition name
   in its logs. It is not clinical validation.
 - Model output is re-validated in `ai/report_validation.py`: recommendations citing fragments that

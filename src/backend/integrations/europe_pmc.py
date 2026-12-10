@@ -6,11 +6,7 @@ passes the process-wide rate limit, and nothing logged names what was searched.
 
 from __future__ import annotations
 
-import logging
-import threading
-import time
 import xml.etree.ElementTree as ET
-from collections.abc import Callable
 from dataclasses import dataclass
 from html import unescape
 from re import sub
@@ -18,21 +14,16 @@ from urllib.parse import urlencode, urlsplit
 
 import httpx
 
-logger = logging.getLogger("naturist.studies")
+from backend.integrations.rate_limit import Checkpoint, RateLimiter, request_bytes
 
 # A generic client name: the API asks for nothing about who we are.
 USER_AGENT = "study-lookup/1.0"
-RETRIES = 2
-MAX_RETRY_AFTER_SECONDS = 30.0
-MAX_RESPONSE_BYTES = 20 * 1024 * 1024
 PAGE_SIZE = 1000
 # Elements whose text is not the article's prose.
 _SKIPPED = frozenset(
     "table-wrap table fig fig-group disp-formula supplementary-material xref ref-list "
     "table-wrap-foot media graphic".split()
 )
-
-Checkpoint = Callable[[], None]
 
 
 class EuropePMCError(Exception):
@@ -49,23 +40,7 @@ class SearchHit:
     abstract: str
 
 
-class _RateLimiter:
-    """Spaces the requests of every thread evenly, so that no second holds more than `rate`."""
-
-    def __init__(self) -> None:
-        self._lock = threading.Lock()
-        self._next = 0.0
-
-    def wait(self, rate: int) -> None:
-        with self._lock:
-            now = time.monotonic()
-            slot = max(now, self._next)
-            self._next = slot + 1.0 / rate
-        if slot > now:
-            time.sleep(slot - now)
-
-
-_limiter = _RateLimiter()
+_limiter = RateLimiter()
 
 
 def plain_text(value: object) -> str:
@@ -114,36 +89,16 @@ class EuropePMCClient:
     def close(self) -> None:
         self.http.close()
 
-    # 429, 5xx and network failures are retried; None answers a 404 (an article without XML).
+    # None answers a 404 (an article without XML).
     def _get(self, url: str, checkpoint: Checkpoint) -> bytes | None:
-        for attempt in range(RETRIES + 1):
-            checkpoint()
-            _limiter.wait(self.requests_per_second)
-            delay = 1.0 + 2.0 * attempt
-            try:
-                response = self.http.get(url)
-            except httpx.HTTPError as exc:
-                failure = type(exc).__name__
-            else:
-                if response.status_code == 404:
-                    return None
-                if response.status_code < 400:
-                    if len(response.content) > MAX_RESPONSE_BYTES:
-                        raise EuropePMCError("response_too_large")
-                    return response.content
-                failure = f"http_{response.status_code}"
-                if response.status_code != 429 and response.status_code < 500:
-                    raise EuropePMCError(failure)
-                retry_after = response.headers.get("Retry-After", "")
-                if retry_after.isdigit():
-                    delay = min(float(retry_after), MAX_RETRY_AFTER_SECONDS)
-            logger.warning("europe_pmc_request_failed attempt=%s reason=%s", attempt + 1, failure)
-            if attempt < RETRIES:
-                until = time.monotonic() + delay
-                while time.monotonic() < until:
-                    checkpoint()
-                    time.sleep(0.2)
-        raise EuropePMCError(failure)
+        return request_bytes(
+            lambda: self.http.get(url),
+            limiter=_limiter,
+            rate=self.requests_per_second,
+            checkpoint=checkpoint,
+            error=EuropePMCError,
+            source="europe_pmc",
+        )
 
     # The articles a query finds, in Europe PMC's relevance order, following nextPageUrl up to
     # `limit` (0: all). resultType=core brings the abstract, used for an article without the

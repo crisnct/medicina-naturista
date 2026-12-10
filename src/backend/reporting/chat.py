@@ -355,9 +355,8 @@ def recommendation_text(
             for number, source in enumerate(references, start=1)
         )
         for number, reference in enumerate(study_references, start=len(references) + 1):
-            lines.append(
-                f"{number} - {study_label(reference.article)} [Europe PMC]({reference.article.url})"
-            )
+            links = " ".join(f"[{source}]({url})" for source, url in reference.article.links)
+            lines.append(f"{number} - {study_label(reference.article)} {links}")
             for product, finding in reference.verdicts:
                 summary = study_summary(finding)
                 lines.append(

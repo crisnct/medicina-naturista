@@ -342,19 +342,36 @@ class ReportHerbSafety:
     messages: tuple[tuple[ReportSafetyKind, str], ...]
 
 
-# One article of the study check (Europe PMC).
+# Where the study check searches.
+StudySource = Literal["europe_pmc", "pubmed"]
+
+
+# One article of the study check, from Europe PMC, PubMed or both.
 @dataclass(frozen=True)
 class StudyArticle:
+    # "" for a PubMed article that PubMed Central does not hold.
     pmcid: str
     title: str
     authors: str = ""
     journal: str = ""
     year: str = ""
+    # Set when PubMed found the article.
+    pmid: str = ""
 
-    # The page for people, not the XML the check reads.
+    # What names the article in a report; one found by both sources has one key.
     @property
-    def url(self) -> str:
-        return f"https://europepmc.org/article/PMC/{self.pmcid}"
+    def key(self) -> str:
+        return self.pmcid or f"PMID{self.pmid}"
+
+    # (source name, page) of the pages for people, not the XML the check reads.
+    @property
+    def links(self) -> tuple[tuple[str, str], ...]:
+        links = []
+        if self.pmcid:
+            links.append(("Europe PMC", f"https://europepmc.org/article/PMC/{self.pmcid}"))
+        if self.pmid:
+            links.append(("PubMed", f"https://pubmed.ncbi.nlm.nih.gov/{self.pmid}/"))
+        return tuple(links)
 
 
 # What one article says about one recommendation. `support_percent` is None without a verdict (the
@@ -371,7 +388,7 @@ class StudyFinding:
 
 # The articles found for one recommendation of the report, identified by its section and text,
 # best supported first. `validated`: at least one relevant article reaches the support threshold;
-# `supporting` names those that do.
+# `supporting` holds the keys of those that do.
 @dataclass(frozen=True)
 class RecommendationStudies:
     section: str
@@ -398,12 +415,13 @@ StudyPhase = Literal["starting", "searching", "analyzing"]
 
 # The report job as the study check sees it. `checkpoint` raises StudiesSkipped when the user
 # skips the check, OperationCancelled when the job is gone; `release_report_model` and
-# `prepare_study_model` change which model holds the GPU.
+# `prepare_study_model` change which model holds the GPU. `progress` also names the sources that
+# still have requests to send or in flight.
 @dataclass(frozen=True)
 class StudyHooks:
     checkpoint: Callable[[], None]
     time_left: Callable[[], float]
-    progress: Callable[[StudyPhase, int, int], None]
+    progress: Callable[[StudyPhase, int, int, tuple[StudySource, ...]], None]
     release_report_model: Callable[[], None]
     prepare_study_model: Callable[[ReportModel, Callable[[], None]], None]
 
@@ -446,7 +464,7 @@ class StudyCacheState(TypedDict):
     articles: int
 
 
-# The admin's view of the Europe PMC cache: what it holds, and its invalidation, whole (None) or
+# The admin's view of the studies cache: what it holds, and its invalidation, whole (None) or
 # for one condition.
 class ManageStudyCache(Protocol):
     def state(self, language: Language) -> StudyCacheState: ...

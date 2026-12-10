@@ -1,11 +1,12 @@
-"""The report's study check (plan 2026-12-09): for each product of uz_intern and uz_extern and
-each condition, open access articles of Europe PMC, judged one by one by a local vLLM model.
-The verdicts are about the product and the condition, not about a report's wording, and are stored
-under the judging model, the condition and the product: a known key asks neither Europe PMC nor the
-model.
+"""The report's study check (plans 2026-12-09, 2026-12-10): for each product of uz_intern and
+uz_extern and each condition, articles of Europe PMC (open access) and of PubMed (any with an
+abstract), judged one by one by a local vLLM model. The verdicts are about the product and the
+condition, not about a report's wording, and are stored under the judging model, the condition and
+the product: a known key asks neither source nor the model.
 
 Only product and condition names leave the machine; the articles and the recommendation go to the
-local model. A failure never fails the report: it is published with what was found.
+local model. A failure never fails the report, and one source's failure never stops the other: it
+is published with what was found.
 """
 
 from __future__ import annotations
@@ -14,7 +15,8 @@ import json
 import logging
 import threading
 import time
-from collections.abc import Callable, Mapping, Sequence
+from collections import Counter
+from collections.abc import Callable, Collection, Mapping, Sequence
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -34,16 +36,14 @@ from backend.core.contracts import (
     StudyFinding,
     StudyHooks,
     StudyReport,
+    StudySource,
 )
 from backend.core.errors import ApplicationError, OperationCancelled, StudiesSkipped
 from backend.core.language import current_language, read_prompt
 from backend.core.report_models import REPORT_MODELS
-from backend.integrations.europe_pmc import (
-    Checkpoint,
-    EuropePMCClient,
-    EuropePMCError,
-    extract_sections,
-)
+from backend.integrations.europe_pmc import EuropePMCClient, EuropePMCError, extract_sections
+from backend.integrations.ncbi import NCBIClient, NCBIError, PubMedArticle
+from backend.integrations.rate_limit import Checkpoint
 from backend.persistence.study_cache import (
     CachedArticle,
     CachedVerdict,
@@ -63,11 +63,11 @@ MODEL_TIMEOUT_SECONDS = 90.0
 # The check stops this long before the job's deadline: the requests in flight (at most a model
 # timeout) and the PDF still have to fit.
 RESERVE_SECONDS = 150.0
-# This many failures in a row mean the service is down; the rest is not tried.
+# This many failures in a row mean a service is down; its other searches are not tried.
 MAX_FAILED_SEARCHES = 3
 MAX_FAILED_VERDICTS = 8
 # Europe PMC answers in anything from half a second to a minute, so searches and downloads run
-# side by side (the client keeps the rate limit); the model takes STUDY_VALIDATION_WORKERS.
+# side by side (each client keeps its rate limit); the model takes STUDY_VALIDATION_WORKERS.
 REQUEST_THREADS = 8
 VERDICT_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -115,9 +115,22 @@ class _Condition:
 class _Unit:
     herb: Herb
     condition: _Condition
-    pmcid: str
+    # CachedArticle.key
+    article_id: str
+    # The article's best place among the sources that found it.
     rank: int
     recommendations: tuple[int, ...]
+
+
+# What the searches found: per (herb ID, condition, source) the IDs in the source's order, the
+# metadata read just now (in case the cache cannot be written) and the sources found down.
+@dataclass
+class _Searches:
+    ids: dict[tuple[int, str, StudySource], list[str]]
+    europe: dict[str, CachedArticle]
+    pubmed: dict[str, PubMedArticle]
+    down: set[StudySource]
+    failed: bool = False
 
 
 # Orders two verdicts on one article: relevant first, then support; no verdict is the weakest.
@@ -165,7 +178,7 @@ def build_report(
             continue
         ordered = tuple(sorted(findings.values(), key=order))
         supporting = tuple(
-            f.article.pmcid for f in ordered if f.relevant and (f.support_percent or 0) >= threshold
+            f.article.key for f in ordered if f.relevant and (f.support_percent or 0) >= threshold
         )
         items.append(RecommendationStudies(section, text, ordered, bool(supporting), supporting))
     return StudyReport(tuple(items), incomplete)
@@ -209,6 +222,7 @@ class StudyValidator:
         settings: Settings,
         *,
         client: EuropePMCClient | None = None,
+        ncbi: NCBIClient | None = None,
         cache: PostgresStudyCache | None = None,
         http: httpx.Client | None = None,
     ) -> None:
@@ -218,11 +232,32 @@ class StudyValidator:
             timeout_seconds=settings.europe_pmc_timeout_seconds,
             requests_per_second=settings.europe_pmc_max_requests_per_second,
         )
+        # PubMed is asked only with an API key.
+        if ncbi is None and settings.ncbi_api_key:
+            ncbi = NCBIClient(
+                settings.ncbi_api_key,
+                timeout_seconds=settings.ncbi_timeout_seconds,
+                requests_per_second=settings.ncbi_max_requests_per_second,
+            )
+        elif ncbi is None:
+            logger.warning("pubmed_disabled reason=missing_api_key")
+        self.ncbi = ncbi
         self.cache = cache or PostgresStudyCache(get_pool)
         self.http = http or httpx.Client()
 
+    @property
+    def sources(self) -> tuple[StudySource, ...]:
+        sources: list[StudySource] = []
+        if self.settings.europe_pmc_enabled:
+            sources.append("europe_pmc")
+        if self.ncbi is not None:
+            sources.append("pubmed")
+        return tuple(sources)
+
     def close(self) -> None:
         self.client.close()
+        if self.ncbi is not None:
+            self.ncbi.close()
         self.http.close()
 
     def __call__(
@@ -247,9 +282,10 @@ class StudyValidator:
         try:
             check()
             conditions, incomplete = self._conditions(profile, hooks, check)
-            units, hits, searches_failed = self._search(recommendations, conditions, hooks, check)
-            incomplete = incomplete or searches_failed
-            unjudged = self._judge(recommendations, units, hits, found, hooks, check)
+            searches = self._search(recommendations, conditions, hooks, check)
+            incomplete = incomplete or searches.failed
+            units, articles = self._units(recommendations, conditions, searches)
+            unjudged = self._judge(units, articles, searches.down, found, hooks, check)
             incomplete = incomplete or unjudged
         except (StudiesSkipped, OperationCancelled):
             raise
@@ -330,67 +366,172 @@ class StudyValidator:
         conditions: Sequence[_Condition],
         hooks: StudyHooks,
         check: Checkpoint,
-    ) -> tuple[list[_Unit], dict[str, CachedArticle], bool]:
-        # The metadata of what was just found, in case the cache cannot be written.
-        found_now: dict[str, CachedArticle] = {}
+    ) -> _Searches:
+        found = _Searches({}, {}, {}, set())
         herbs = {herb.id: herb for item in recommendations for herb in item.herbs}
-        pairs = [(herb, condition) for herb in herbs.values() for condition in conditions]
         limit = self.settings.study_validation_max_articles_per_pair
-        results: dict[tuple[int, str], list[str]] = {}
-        failures = 0
-        failed = False
-        completed = 0
-        hooks.progress("searching", 0, len(pairs))
+        sources = self.sources
+        total = len(herbs) * len(conditions) * len(sources)
+        tasks: list[tuple[Herb, _Condition, StudySource]] = []
+        for herb in herbs.values():
+            for condition in conditions:
+                key = self._cache_key(herb, condition)
+                for source in sources:
+                    check()
+                    # A key a source already searched is never asked from it again.
+                    known = self.cache.pair(key, source) if key else None
+                    if known is None:
+                        tasks.append((herb, condition, source))
+                    else:
+                        ids = known[:limit] if limit else known
+                        found.ids[(herb.id, condition.english, source)] = ids
+        remaining = Counter(source for _, _, source in tasks)
+        failures: Counter[StudySource] = Counter()
+        completed = total - len(tasks)
 
-        def search(pair: tuple[Herb, _Condition], stopped: Checkpoint) -> list[str] | None:
-            herb, condition = pair
-            key = self._cache_key(herb, condition)
-            # A key already searched is never asked again.
-            known = self.cache.pair(key) if key else None
-            if known is not None:
-                return known[:limit] if limit else known
-            query = study_terms.search_query(
-                study_terms.product_search_terms(herb), condition.terms
-            )
-            try:
-                hits = self.client.search(query, limit, stopped)
-            except EuropePMCError:
+        def announce() -> None:
+            active = tuple(s for s in sources if remaining[s] and s not in found.down)
+            hooks.progress("searching", completed, total, active)
+
+        def search(
+            task: tuple[Herb, _Condition, StudySource], stopped: Checkpoint
+        ) -> list[str] | None:
+            herb, condition, source = task
+            if source in found.down:
                 return None
-            self.cache.save_articles(hits)
-            for hit in hits:
-                found_now[hit.pmcid] = CachedArticle(
-                    hit.pmcid, hit.title, hit.authors, hit.journal, hit.year, hit.abstract
-                )
-            pmcids = [hit.pmcid for hit in hits]
+            try:
+                if source == "europe_pmc":
+                    ids = self._search_europe_pmc(herb, condition, limit, found, stopped)
+                else:
+                    ids = self._search_pubmed(herb, condition, limit, found, stopped)
+            except (EuropePMCError, NCBIError):
+                return None
+            key = self._cache_key(herb, condition)
             if key:
-                self.cache.save_pair(key, pmcids)
-            return pmcids
+                self.cache.save_pair(key, source, ids)
+            return ids
 
-        def searched(pair: tuple[Herb, _Condition], pmcids: list[str] | None) -> bool:
-            nonlocal completed, failures, failed
+        def searched(task: tuple[Herb, _Condition, StudySource], ids: list[str] | None) -> bool:
+            nonlocal completed
+            herb, condition, source = task
             completed += 1
-            hooks.progress("searching", completed, len(pairs))
-            if pmcids is None:
-                failed = True
-                failures += 1
-                return failures < MAX_FAILED_SEARCHES
-            failures = 0
-            results[(pair[0].id, pair[1].english)] = pmcids
+            remaining[source] -= 1
+            if ids is None:
+                found.failed = True
+                failures[source] += 1
+                if failures[source] >= MAX_FAILED_SEARCHES:
+                    found.down.add(source)
+            else:
+                failures[source] = 0
+                found.ids[(herb.id, condition.english, source)] = ids
+            announce()
             return True
 
-        _run_pool(pairs, search, searched, check, REQUEST_THREADS)
+        announce()
+        _run_pool(tasks, search, searched, check, REQUEST_THREADS * max(1, len(sources)))
+        return found
+
+    def _search_europe_pmc(
+        self,
+        herb: Herb,
+        condition: _Condition,
+        limit: int,
+        found: _Searches,
+        stopped: Checkpoint,
+    ) -> list[str]:
+        query = study_terms.search_query(study_terms.product_search_terms(herb), condition.terms)
+        hits = self.client.search(query, limit, stopped)
+        self.cache.save_articles(hits)
+        for hit in hits:
+            found.europe[hit.pmcid] = CachedArticle(
+                hit.pmcid, hit.title, hit.authors, hit.journal, hit.year, hit.abstract
+            )
+        return [hit.pmcid for hit in hits]
+
+    # The records are asked only for the articles not stored yet.
+    def _search_pubmed(
+        self,
+        herb: Herb,
+        condition: _Condition,
+        limit: int,
+        found: _Searches,
+        stopped: Checkpoint,
+    ) -> list[str]:
+        assert self.ncbi is not None
+        query = study_terms.pubmed_query(study_terms.product_search_terms(herb), condition.terms)
+        pmids = self.ncbi.search(query, limit, stopped)
+        records = self.cache.pubmed_articles(pmids) if pmids else {}
+        missing = [pmid for pmid in pmids if pmid not in records]
+        if missing:
+            fetched = self.ncbi.fetch(missing, stopped)
+            self.cache.save_pubmed_articles(fetched)
+            records.update((record.pmid, record) for record in fetched)
+        found.pubmed.update(records)
+        return [pmid for pmid in pmids if pmid in records]
+
+    # The verdicts to give, and the articles they are about: an article both sources found is one.
+    def _units(
+        self,
+        recommendations: Sequence[_Recommendation],
+        conditions: Sequence[_Condition],
+        searches: _Searches,
+    ) -> tuple[list[_Unit], dict[str, CachedArticle]]:
+        pmcids: set[str] = set()
+        pmids: set[str] = set()
+        for (_, _, source), ids in searches.ids.items():
+            (pmcids if source == "europe_pmc" else pmids).update(ids)
+        records = dict(searches.pubmed)
+        if pmids:
+            records.update(self.cache.pubmed_articles(sorted(pmids)))
+        wanted = pmcids | {records[p].pmcid for p in pmids if p in records and records[p].pmcid}
+        europe = dict(searches.europe)
+        if wanted:
+            europe.update(self.cache.articles(sorted(wanted)))
+        articles = {pmcid: europe[pmcid] for pmcid in pmcids if pmcid in europe}
+        keys: dict[tuple[StudySource, str], str] = {("europe_pmc", p): p for p in articles}
+        for pmid in sorted(pmids):
+            record = records.get(pmid)
+            if record is None:
+                continue
+            stored = europe.get(record.pmcid) if record.pmcid else None
+            if stored is None:
+                article = CachedArticle(
+                    record.pmcid,
+                    record.title,
+                    record.authors,
+                    record.journal,
+                    record.year,
+                    record.abstract,
+                    pmid=pmid,
+                )
+            else:
+                article = replace(stored, pmid=pmid, abstract=stored.abstract or record.abstract)
+            articles[article.key] = article
+            keys[("pubmed", pmid)] = article.key
+
         units: list[_Unit] = []
-        for herb, condition in pairs:
+        herbs = {herb.id: herb for item in recommendations for herb in item.herbs}
+        for herb in herbs.values():
             named_in = tuple(
                 index
                 for index, item in enumerate(recommendations)
                 if any(other.id == herb.id for other in item.herbs)
             )
-            for rank, pmcid in enumerate(results.get((herb.id, condition.english), [])):
-                units.append(_Unit(herb, condition, pmcid, rank, named_in))
-        # The best ranked articles of every product first, in case the time runs out.
+            for condition in conditions:
+                ranks: dict[str, int] = {}
+                for source in self.sources:
+                    ids = searches.ids.get((herb.id, condition.english, source), [])
+                    for rank, found_id in enumerate(ids):
+                        article_id = keys.get((source, found_id))
+                        if article_id:
+                            ranks[article_id] = min(rank, ranks.get(article_id, rank))
+                units.extend(
+                    _Unit(herb, condition, article_id, rank, named_in)
+                    for article_id, rank in ranks.items()
+                )
+        # The best ranked articles of every source first, in case the time runs out.
         units.sort(key=lambda unit: unit.rank)
-        return units, found_now, failed
+        return units, articles
 
     def _cache_key(self, herb: Herb, condition: _Condition) -> StudyKey | None:
         if condition.id is None:
@@ -401,27 +542,30 @@ class StudyValidator:
     # judged.
     def _judge(
         self,
-        recommendations: Sequence[_Recommendation],
         units: Sequence[_Unit],
-        hits: Mapping[str, CachedArticle],
+        articles: Mapping[str, CachedArticle],
+        down: Collection[StudySource],
         found: Sequence[dict[str, StudyFinding]],
         hooks: StudyHooks,
         check: Checkpoint,
     ) -> bool:
         if not units:
             return False
-        articles = {**hits, **self.cache.articles(sorted({u.pmcid for u in units}))}
-        units = [unit for unit in units if unit.pmcid in articles]
         language = current_language()
         system = read_prompt(PROMPT_PATH, language)
         keys = {self._cache_key(unit.herb, unit.condition) for unit in units}
         stored = {key: self.cache.findings(key, language) for key in keys if key}
 
         def record(unit: _Unit, verdict: CachedVerdict | None) -> None:
-            article = articles[unit.pmcid]
+            article = articles[unit.article_id]
             finding = StudyFinding(
                 StudyArticle(
-                    article.pmcid, article.title, article.authors, article.journal, article.year
+                    article.pmcid,
+                    article.title,
+                    article.authors,
+                    article.journal,
+                    article.year,
+                    article.pmid,
                 ),
                 None if verdict is None else verdict.support_percent,
                 False if verdict is None else verdict.relevant,
@@ -429,39 +573,62 @@ class StudyValidator:
                 False if verdict is None else verdict.from_abstract,
             )
             for index in unit.recommendations:
-                best = found[index].get(unit.pmcid)
+                best = found[index].get(unit.article_id)
                 # One article found for several conditions keeps its strongest verdict.
                 if best is None or _strength(finding) > _strength(best):
-                    found[index][unit.pmcid] = finding
+                    found[index][unit.article_id] = finding
 
         pending = []
         for unit in units:
             key = self._cache_key(unit.herb, unit.condition)
-            verdict = stored.get(key, {}).get(unit.pmcid) if key else None
+            verdict = stored.get(key, {}).get(unit.article_id) if key else None
             record(unit, verdict)
             # An article already known to have no text at all can never be judged.
-            if verdict is None and articles[unit.pmcid].body != "":
+            if verdict is None and articles[unit.article_id].body != "":
                 pending.append(unit)
         total, done = len(units), len(units) - len(pending)
-        hooks.progress("analyzing", done, total)
+        # The articles whose full text is still to be asked, per source: Europe PMC first, and
+        # PubMed Central for those it gives no text for.
+        downloads: dict[StudySource, set[str]] = {
+            "europe_pmc": {
+                unit.article_id
+                for unit in pending
+                if self._downloads(articles[unit.article_id]) and "europe_pmc" not in down
+            },
+            "pubmed": set(),
+        }
+        shown: tuple[StudySource, ...] = ()
+
+        def active() -> tuple[StudySource, ...]:
+            return tuple(source for source, waiting in downloads.items() if waiting)
+
+        def announce() -> None:
+            nonlocal shown
+            shown = active()
+            hooks.progress("analyzing", done, total, shown)
+
+        announce()
         if not pending:
             return False
         check()
         hooks.release_report_model()
         hooks.prepare_study_model(self.settings.study_validation_model, check)
-        hooks.progress("analyzing", done, total)
+        announce()
 
-        locks: dict[str, threading.Lock] = {unit.pmcid: threading.Lock() for unit in pending}
+        locks: dict[str, threading.Lock] = {unit.article_id: threading.Lock() for unit in pending}
         texts: dict[str, tuple[str, str, bool]] = {}
         model = threading.Semaphore(self.settings.study_validation_workers)
 
         def judge(unit: _Unit, stopped: Checkpoint) -> tuple[CachedVerdict | None, str | None]:
             stopped()
             # An article judged for several recommendations is downloaded once.
-            with locks[unit.pmcid]:
-                if unit.pmcid not in texts:
-                    texts[unit.pmcid] = self._text(articles[unit.pmcid], stopped)
-            text, kind, durable = texts[unit.pmcid]
+            with locks[unit.article_id]:
+                if unit.article_id not in texts:
+                    texts[unit.article_id] = self._text(
+                        articles[unit.article_id], down, downloads, stopped
+                    )
+                    downloads["europe_pmc"].discard(unit.article_id)
+            text, kind, durable = texts[unit.article_id]
             if not text:
                 return None, None
             user = json.dumps(
@@ -472,7 +639,7 @@ class StudyValidator:
                         "romanian": unit.herb.ro,
                     },
                     "condition": unit.condition.english,
-                    "article_title": articles[unit.pmcid].title,
+                    "article_title": articles[unit.article_id].title,
                     "article_text": text,
                 },
                 ensure_ascii=False,
@@ -484,7 +651,7 @@ class StudyValidator:
                 # An abstract standing in for a download that failed is not kept.
                 key = self._cache_key(unit.herb, unit.condition)
                 if durable and key:
-                    self.cache.save_finding(key, language, unit.pmcid, verdict)
+                    self.cache.save_finding(key, language, unit.article_id, verdict)
             return verdict, kind
 
         failures = 0
@@ -495,7 +662,7 @@ class StudyValidator:
             verdict, kind = answer
             done += 1
             record(unit, verdict)
-            hooks.progress("analyzing", done, total)
+            announce()
             # An article without any text (a notice) is not a failure of the check.
             if kind is not None:
                 unjudged = unjudged or verdict is None
@@ -505,23 +672,57 @@ class StudyValidator:
                 return False
             return True
 
+        # The message names a source only while a download waits for it.
+        def watch() -> None:
+            check()
+            if active() != shown:
+                announce()
+
         threads = max(REQUEST_THREADS, self.settings.study_validation_workers)
-        _run_pool(pending, judge, judged, check, threads)
+        _run_pool(pending, judge, judged, watch, threads)
         return unjudged
 
+    # Whether reading an article asks Europe PMC for its full text.
+    def _downloads(self, article: CachedArticle) -> bool:
+        return article.body is None and bool(article.pmcid) and self.settings.europe_pmc_enabled
+
     # (text, kind, durable) of an article: its cached text, its Discussion and Conclusions, or the
-    # abstract. Not durable when the download failed: the next report asks for the full text again.
-    def _text(self, article: CachedArticle, stopped: Checkpoint) -> tuple[str, str, bool]:
+    # abstract. Not durable when the full text could not be asked for: the next report tries again.
+    def _text(
+        self,
+        article: CachedArticle,
+        down: Collection[StudySource],
+        downloads: Mapping[StudySource, set[str]],
+        stopped: Checkpoint,
+    ) -> tuple[str, str, bool]:
         if article.body is not None:
             return article.body, article.source_kind or "sections", True
+        abstract = article.abstract[:MAX_ARTICLE_CHARS]
+        if not self._downloads(article):
+            return abstract, "abstract", True
+        if "europe_pmc" in down:
+            return abstract, "abstract", False
+        answered = True
         try:
             xml = self.client.full_text(article.pmcid, stopped)
         except EuropePMCError:
-            return article.abstract[:MAX_ARTICLE_CHARS], "abstract", False
+            xml, answered = None, False
+        # A PubMed article that Europe PMC gives no XML for is asked from PubMed Central.
+        if xml is None and article.pmid and self.ncbi is not None:
+            downloads["pubmed"].add(article.key)
+            downloads["europe_pmc"].discard(article.key)
+            try:
+                xml = self.ncbi.full_text(article.pmcid, stopped)
+            except NCBIError:
+                answered = False
+            finally:
+                downloads["pubmed"].discard(article.key)
         text = extract_sections(xml, MAX_ARTICLE_CHARS) if xml else ""
+        if not text and not answered:
+            return abstract, "abstract", False
         kind = "sections" if text else "abstract"
-        text = text or article.abstract[:MAX_ARTICLE_CHARS]
-        self.cache.save_text(article.pmcid, text, kind)
+        text = text or abstract
+        self.cache.save_text(article, text, kind)
         return text, kind, True
 
     # One verdict, asked twice at most; None when the model gives no valid one.

@@ -1,6 +1,7 @@
-"""Postgres cache of the study check (migrations 067, 068): the articles, and per AI model, medical
-condition and natural product what the search found and what the report says about each article.
-A cache failure is a miss, never an error: the check then asks Europe PMC or the model again."""
+"""Postgres cache of the study check (migrations 067-069): the articles, and per AI model, medical
+condition and natural product what each source's search found and what the report says about each
+article. A cache failure is a miss, never an error: the check then asks the source or the model
+again."""
 
 from __future__ import annotations
 
@@ -12,17 +13,23 @@ from typing import Any
 import psycopg
 from psycopg_pool import ConnectionPool, PoolTimeout
 
-from backend.core.contracts import StudyCacheState
+from backend.core.contracts import StudyCacheState, StudySource
 from backend.core.errors import ApplicationError
 from backend.core.language import Language
 from backend.core.texts import tr
 from backend.integrations.europe_pmc import SearchHit
+from backend.integrations.ncbi import PubMedArticle
 
 logger = logging.getLogger("naturist.studies")
 
+# The column of study_pairs that keeps each source's search.
+_PAIR_COLUMNS: dict[StudySource, str] = {"europe_pmc": "pmcids", "pubmed": "pmids"}
 
+
+# An article of either source, as the check reads it.
 @dataclass(frozen=True)
 class CachedArticle:
+    # "" for a PubMed article that PubMed Central does not hold.
     pmcid: str
     title: str
     authors: str
@@ -32,6 +39,13 @@ class CachedArticle:
     # None until the full text was read.
     body: str | None = None
     source_kind: str | None = None
+    # Set when PubMed found the article.
+    pmid: str = ""
+
+    # One article found by both sources has one key.
+    @property
+    def key(self) -> str:
+        return self.pmcid or f"PMID{self.pmid}"
 
 
 @dataclass(frozen=True)
@@ -83,9 +97,11 @@ class PostgresStudyCache:
                 "ORDER BY shown, c.id",
                 (language,),
             ).fetchall()
+            # An article both sources hold counts once.
             totals = connection.execute(
-                "SELECT (SELECT count(*) FROM study_pairs), "
-                "(SELECT count(*) FROM europe_pmc_articles)"
+                "SELECT (SELECT count(*) FROM study_pairs), (SELECT count(*) FROM ("
+                "SELECT pmcid FROM europe_pmc_articles UNION "
+                "SELECT coalesce(pmcid, 'PMID' || pmid) FROM pubmed_articles) AS articles)"
             ).fetchone()
             return {
                 "conditions": [
@@ -105,16 +121,26 @@ class PostgresStudyCache:
             if condition_id is None:
                 connection.execute("DELETE FROM study_pairs")
                 connection.execute("DELETE FROM europe_pmc_articles")
+                connection.execute("DELETE FROM pubmed_articles")
                 return
             rows = connection.execute(
-                "DELETE FROM study_pairs WHERE condition_id = %s RETURNING pmcids",
+                "DELETE FROM study_pairs WHERE condition_id = %s RETURNING pmcids, pmids",
                 (condition_id,),
             ).fetchall()
-            found = sorted({pmcid for row in rows for pmcid in row[0]})
+            pmids = sorted({pmid for row in rows for pmid in row[1] or ()})
+            removed = connection.execute(
+                "DELETE FROM pubmed_articles a WHERE a.pmid = ANY(%s) AND NOT EXISTS "
+                "(SELECT 1 FROM study_pairs p WHERE a.pmid = ANY(p.pmids)) RETURNING a.pmcid",
+                (pmids,),
+            ).fetchall()
+            # A PubMed article's full text is stored under its PMCID, so it goes too.
+            pmcids = {pmcid for row in rows for pmcid in row[0] or ()}
+            pmcids.update(row[0] for row in removed if row[0])
             connection.execute(
                 "DELETE FROM europe_pmc_articles a WHERE a.pmcid = ANY(%s) AND NOT EXISTS "
-                "(SELECT 1 FROM study_pairs p WHERE a.pmcid = ANY(p.pmcids))",
-                (found,),
+                "(SELECT 1 FROM study_pairs p WHERE a.pmcid = ANY(p.pmcids)) AND NOT EXISTS "
+                "(SELECT 1 FROM pubmed_articles m WHERE m.pmcid = a.pmcid)",
+                (sorted(pmcids),),
             )
 
         self._admin(delete)
@@ -132,14 +158,15 @@ class PostgresStudyCache:
             )
             return default
 
-    # The articles found under a key, or None when it was never searched.
-    def pair(self, key: StudyKey) -> list[str] | None:
+    # The IDs a source found under a key, or None when it was never asked.
+    def pair(self, key: StudyKey, source: StudySource) -> list[str] | None:
         def read(connection: Any) -> list[str] | None:
             row = connection.execute(
-                "SELECT pmcids FROM study_pairs WHERE model=%s AND condition_id=%s AND herb_id=%s",
+                f"SELECT {_PAIR_COLUMNS[source]} FROM study_pairs "
+                "WHERE model=%s AND condition_id=%s AND herb_id=%s",
                 (key.model, key.condition_id, key.herb_id),
             ).fetchone()
-            return None if row is None else list(row[0])
+            return None if row is None or row[0] is None else list(row[0])
 
         return self._run(read, None)
 
@@ -160,16 +187,46 @@ class PostgresStudyCache:
 
         self._run(write, None)
 
-    def save_pair(self, key: StudyKey, pmcids: Sequence[str]) -> None:
+    # Writes one source's search and leaves the other's.
+    def save_pair(self, key: StudyKey, source: StudySource, ids: Sequence[str]) -> None:
+        column = _PAIR_COLUMNS[source]
         self._run(
             lambda connection: connection.execute(
-                "INSERT INTO study_pairs (model, condition_id, herb_id, pmcids) "
+                f"INSERT INTO study_pairs (model, condition_id, herb_id, {column}) "
                 "VALUES (%s, %s, %s, %s) ON CONFLICT (model, condition_id, herb_id) "
-                "DO UPDATE SET pmcids=excluded.pmcids, searched_at=now()",
-                (key.model, key.condition_id, key.herb_id, list(pmcids)),
+                f"DO UPDATE SET {column}=excluded.{column}, searched_at=now()",
+                (key.model, key.condition_id, key.herb_id, list(ids)),
             ),
             None,
         )
+
+    def save_pubmed_articles(self, articles: Sequence[PubMedArticle]) -> None:
+        def write(connection: Any) -> None:
+            with connection.cursor() as cursor:
+                cursor.executemany(
+                    "INSERT INTO pubmed_articles "
+                    "(pmid, pmcid, title, authors, journal, year, abstract) "
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT (pmid) DO UPDATE SET "
+                    "pmcid=excluded.pmcid, title=excluded.title, authors=excluded.authors, "
+                    "journal=excluded.journal, year=excluded.year, abstract=excluded.abstract",
+                    [
+                        (a.pmid, a.pmcid or None, a.title, a.authors, a.journal, a.year, a.abstract)
+                        for a in sorted(articles, key=lambda article: article.pmid)
+                    ],
+                )
+
+        self._run(write, None)
+
+    def pubmed_articles(self, pmids: Sequence[str]) -> dict[str, PubMedArticle]:
+        def read(connection: Any) -> dict[str, PubMedArticle]:
+            rows = connection.execute(
+                "SELECT pmid, coalesce(pmcid, ''), title, authors, journal, year, abstract "
+                "FROM pubmed_articles WHERE pmid = ANY(%s)",
+                (list(pmids),),
+            ).fetchall()
+            return {row[0]: PubMedArticle(*row) for row in rows}
+
+        return self._run(read, {})
 
     def articles(self, pmcids: Sequence[str]) -> dict[str, CachedArticle]:
         def read(connection: Any) -> dict[str, CachedArticle]:
@@ -182,12 +239,24 @@ class PostgresStudyCache:
 
         return self._run(read, {})
 
-    def save_text(self, pmcid: str, body: str, source_kind: str) -> None:
+    # Keeps the text read for an article; one that only PubMed found gets its row here.
+    def save_text(self, article: CachedArticle, body: str, source_kind: str) -> None:
         self._run(
             lambda connection: connection.execute(
-                "UPDATE europe_pmc_articles SET body=%s, source_kind=%s, fetched_at=now() "
-                "WHERE pmcid=%s",
-                (body, source_kind, pmcid),
+                "INSERT INTO europe_pmc_articles "
+                "(pmcid, title, authors, journal, year, abstract, body, source_kind) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT (pmcid) DO UPDATE SET "
+                "body=excluded.body, source_kind=excluded.source_kind, fetched_at=now()",
+                (
+                    article.pmcid,
+                    article.title,
+                    article.authors,
+                    article.journal,
+                    article.year,
+                    article.abstract,
+                    body,
+                    source_kind,
+                ),
             ),
             None,
         )
@@ -196,7 +265,7 @@ class PostgresStudyCache:
     def findings(self, key: StudyKey, language: str) -> dict[str, CachedVerdict]:
         def read(connection: Any) -> dict[str, CachedVerdict]:
             rows = connection.execute(
-                "SELECT pmcid, support_percent, relevant, summary, from_abstract "
+                "SELECT article_id, support_percent, relevant, summary, from_abstract "
                 "FROM study_findings "
                 "WHERE model=%s AND condition_id=%s AND herb_id=%s AND language=%s",
                 (key.model, key.condition_id, key.herb_id, language),
@@ -206,20 +275,20 @@ class PostgresStudyCache:
         return self._run(read, {})
 
     def save_finding(
-        self, key: StudyKey, language: str, pmcid: str, verdict: CachedVerdict
+        self, key: StudyKey, language: str, article_id: str, verdict: CachedVerdict
     ) -> None:
         self._run(
             lambda connection: connection.execute(
-                "INSERT INTO study_findings (model, condition_id, herb_id, language, pmcid, "
+                "INSERT INTO study_findings (model, condition_id, herb_id, language, article_id, "
                 "support_percent, relevant, summary, from_abstract) "
                 "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) "
-                "ON CONFLICT (model, condition_id, herb_id, language, pmcid) DO NOTHING",
+                "ON CONFLICT (model, condition_id, herb_id, language, article_id) DO NOTHING",
                 (
                     key.model,
                     key.condition_id,
                     key.herb_id,
                     language,
-                    pmcid,
+                    article_id,
                     verdict.support_percent,
                     verdict.relevant,
                     verdict.summary,

@@ -682,16 +682,26 @@ class SessionStore:
             job = operation.session.generations.get(operation.operation_id)
             if job:
                 job.deadline_at = time.time() + max(0, operation.deadline - self.clock())
-                job.studies = {"phase": "starting", "done": 0, "total": 0}
+                job.studies = {"phase": "starting", "done": 0, "total": 0, "sources": []}
 
     def generation_studies(
-        self, operation: SessionOperation, phase: str, done: int, total: int
+        self,
+        operation: SessionOperation,
+        phase: str,
+        done: int,
+        total: int,
+        sources: tuple[str, ...] = (),
     ) -> None:
         with self._lock, operation.session.lock:
             self.checkpoint(operation)
             job = operation.session.generations.get(operation.operation_id)
             if job and job.studies is not None:
-                job.studies = {"phase": phase, "done": done, "total": total}
+                job.studies = {
+                    "phase": phase,
+                    "done": done,
+                    "total": total,
+                    "sources": list(sources),
+                }
                 if job.stage != "checking_studies":
                     job.stage = "checking_studies"
                     logger.info(

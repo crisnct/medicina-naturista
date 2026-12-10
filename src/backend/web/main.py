@@ -360,6 +360,8 @@ class StudyProgressResponse(BaseModel):
     phase: Literal["starting", "searching", "analyzing"]
     done: int = Field(ge=0)
     total: int = Field(ge=0)
+    # The sources that still have requests to send or in flight.
+    sources: list[Literal["europe_pmc", "pubmed"]] = Field(default_factory=list)
 
 
 class StudyCacheClearRequest(BaseModel):
@@ -1849,7 +1851,9 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
                     model_runtime=model_runtime,
                     local_models=LocalModels(cfg) if cfg.llm_orchestrator_url else None,
                     admin_notices=PostgresAdminNotices(get_pool),
-                    validate_studies=StudyValidator(cfg) if cfg.europe_pmc_enabled else None,
+                    validate_studies=StudyValidator(cfg)
+                    if cfg.europe_pmc_enabled or cfg.ncbi_api_key
+                    else None,
                     report_ranking=load_report_ranking,
                     study_cache=PostgresStudyCache(get_pool),
                     learning=LearningControl(

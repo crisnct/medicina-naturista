@@ -78,7 +78,7 @@ class Dependencies:
     route_conditions: IdentifyCondition | None = None
     report_knowledge: LoadReportKnowledge | None = None
     report_conflicts: LoadReportConflicts | None = None
-    # The report's study check; None (tests, EUROPE_PMC_ENABLED=false) publishes without it.
+    # The report's study check; None (tests, no study source enabled) publishes without it.
     validate_studies: ValidateStudies | None = None
     study_cache: ManageStudyCache | None = None
     # None (tests) orders the chat by relevance alone; the PDF then reads its own ranking.

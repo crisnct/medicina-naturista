@@ -518,6 +518,8 @@ export interface StudyProgress {
   phase: "starting" | "searching" | "analyzing";
   done: number;
   total: number;
+  // The sources that still have requests to send or in flight.
+  sources?: ("europe_pmc" | "pubmed")[];
 }
 
 export interface CategoriesResponse {

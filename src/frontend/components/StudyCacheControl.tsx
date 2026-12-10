@@ -61,7 +61,7 @@ function ConditionPicker({ conditions, selected, onPick }: {
   );
 }
 
-// The admin's popup: the Europe PMC cache of the report's study check, invalidated whole or for one
+// The admin's popup: the cache of the report's study check, invalidated whole or for one
 // condition. A deletion asks once more first.
 function StudyCacheDialog({ onClose }: { onClose: () => void }) {
   const language = useLanguage();

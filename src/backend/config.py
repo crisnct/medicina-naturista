@@ -448,11 +448,15 @@ class Settings:
     report_shutdown_timeout_seconds: int = 20
     session_reconnect_grace_seconds: int = 30
     operation_reservation_bytes: int = 65536
-    # The report's study check against Europe PMC (backend.ai.study_validation).
+    # The report's study check against Europe PMC and PubMed (backend.ai.study_validation).
     europe_pmc_enabled: bool = True
     europe_pmc_base_url: str = "https://www.ebi.ac.uk/europepmc/webservices/rest"
     europe_pmc_max_requests_per_second: int = 10
     europe_pmc_timeout_seconds: int = 60
+    # PubMed is asked only when the key is set.
+    ncbi_api_key: str = field(default="", repr=False)
+    ncbi_max_requests_per_second: int = 10
+    ncbi_timeout_seconds: int = 60
     study_validation_model: ReportModel = "vllm-qwen3.5:4b"
     study_validation_workers: int = 4
     # 0 reads every article a search finds.
@@ -667,6 +671,9 @@ class Settings:
                 "EUROPE_PMC_MAX_REQUESTS_PER_SECOND", 10, env=env
             ),
             europe_pmc_timeout_seconds=_int("EUROPE_PMC_TIMEOUT_SECONDS", 60, env=env),
+            ncbi_api_key=env.get("NCBI_API_KEY", "").strip(),
+            ncbi_max_requests_per_second=_int("NCBI_MAX_REQUESTS_PER_SECOND", 10, env=env),
+            ncbi_timeout_seconds=_int("NCBI_TIMEOUT_SECONDS", 60, env=env),
             study_validation_model=cast(
                 ReportModel,
                 env.get("STUDY_VALIDATION_MODEL", "vllm-qwen3.5:4b").strip().lower(),
@@ -690,7 +697,8 @@ class Settings:
             ollama_key=env.get("OLLAMA_API_KEY", "").strip(),
         )
 
-    # The study check's own limits. Europe PMC asks clients to stay at 10 requests per second.
+    # The study check's own limits. Europe PMC asks clients to stay at 10 requests per second, and
+    # NCBI allows as many with a key.
     def _validate_study_settings(self) -> None:
         parsed = urlsplit(self.europe_pmc_base_url)
         if (
@@ -705,6 +713,8 @@ class Settings:
         for name, minimum, maximum in (
             ("europe_pmc_max_requests_per_second", 1, 10),
             ("europe_pmc_timeout_seconds", 1, None),
+            ("ncbi_max_requests_per_second", 1, 10),
+            ("ncbi_timeout_seconds", 1, None),
             ("study_validation_workers", 1, 16),
             ("study_validation_max_articles_per_pair", 0, None),
             ("study_validation_support_percent", 1, 100),

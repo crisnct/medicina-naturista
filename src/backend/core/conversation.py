@@ -1347,8 +1347,8 @@ class ConversationService:
         hooks = StudyHooks(
             checkpoint=lambda: self.store.studies_checkpoint(operation),
             time_left=lambda: operation.deadline - self.store.clock(),
-            progress=lambda phase, done, total: self.store.generation_studies(
-                operation, phase, done, total
+            progress=lambda phase, done, total, sources: self.store.generation_studies(
+                operation, phase, done, total, sources
             ),
             release_report_model=lambda: study_model.release() if study_model else None,
             prepare_study_model=lambda model, checkpoint: (
@@ -1452,7 +1452,12 @@ class ConversationService:
             catalog_names = catalog_condition_names(profile)
             payload = sections.section_payload()
             elapsed_seconds = max(0, int(self.store.clock() - generation_started_at))
+            download = download_message(
+                snapshot, report_id, profile, prefix=self.settings.public_root_path
+            )
+            # The report is long: its download section stands both above and below it.
             messages = [
+                download,
                 text_message(
                     "assistant",
                     recommendation_text(
@@ -1465,9 +1470,7 @@ class ConversationService:
                         ranking=ranking,
                     ),
                 ),
-                download_message(
-                    snapshot, report_id, profile, prefix=self.settings.public_root_path
-                ),
+                dict(download),
                 text_message("assistant", email_offer()),
             ]
             committed = self.store.commit_operation(

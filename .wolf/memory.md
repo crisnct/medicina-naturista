@@ -5704,3 +5704,73 @@ description: chronological action log per session, consolidated weekly
 <!-- session:MDQ5NTlhMDItM2FmZi00MzU4LTlkMDktZDIwOTkwZDJhMDNj -->
 | 2026-12-10T06:53:33.528Z | Cache popup: searchable alphabetical dropdown of cached conditions only; the one-condition option selectable even with an empty cache; not deployed | src/frontend/components/StudyCacheControl.tsx,src/backend/persistence/study_cache.py | checked in browser with cached and empty states; tests pass |
 | 09:08 | Session end: 19 writes across 17 files (067_study_validation_cache.sql, europe_pmc.py, study_cache.py, study_terms.py, study_condition_translation_system.md) | 13 reads | ~39116 tok |
+
+## Session: 2026-12-10 09:30
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 09:35 | Created aiPlans/2026-12-10-validare-ncbi-pubmed-produse-raport.md | — | ~3285 |
+| 09:39 | Edited aiPlans/2026-12-10-validare-ncbi-pubmed-produse-raport.md | expanded (+22 lines) | ~518 |
+| 09:39 | Edited aiPlans/2026-12-10-validare-ncbi-pubmed-produse-raport.md | modified N10() | ~58 |
+| 09:39 | Edited aiPlans/2026-12-10-validare-ncbi-pubmed-produse-raport.md | inline fix | ~14 |
+| 09:39 | Edited aiPlans/2026-12-10-validare-ncbi-pubmed-produse-raport.md | 1→2 lines | ~53 |
+
+## Session: 2026-12-10 09:41
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 09:43 | Created src/backend/integrations/rate_limit.py | — | ~728 |
+| 09:43 | Created src/backend/integrations/ncbi.py | — | ~1714 |
+| 09:43 | Edited src/backend/ai/study_terms.py | modified pubmed_query() | ~117 |
+| 09:43 | Edited src/backend/ai/study_terms.py | inline fix | ~26 |
+
+## Session: 2026-12-10 09:44
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 09:45 | Created aiWork/translate-baseline/baseline.py | — | ~1777 |
+| 09:49 | Edited aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | modified rulata() | ~1321 |
+| 09:50 | Edited aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | inline fix | ~120 |
+| 09:50 | Edited aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | expanded (+28 lines) | ~711 |
+| 09:51 | Edited aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | principal() → genitiv() | ~255 |
+| 09:51 | Edited aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | 2→3 lines | ~308 |
+| 09:51 | Edited aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | modified propusa() | ~337 |
+| 09:51 | Edited aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | modified glosarului() | ~275 |
+| 09:51 | Edited aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | 2→3 lines | ~45 |
+| 09:51 | Edited aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | expanded (+8 lines) | ~220 |
+| 09:51 | Edited aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | 2→5 lines | ~120 |
+| 09:51 | Edited aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | expanded (+6 lines) | ~347 |
+| 09:51 | Edited aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | 3→6 lines | ~140 |
+| 09:51 | Edited aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | 1→4 lines | ~271 |
+| 09:51 | Edited aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | 1→2 lines | ~55 |
+| 09:53 | Session end: 15 writes across 2 files (baseline.py, 2026-12-09-traducere-corpus-ro-en-glosar-validare.md) | 6 reads | ~10103 tok |
+| 09:53 | Session end: 5 writes across 1 files (2026-12-10-validare-ncbi-pubmed-produse-raport.md) | 8 reads | ~23610 tok |
+<!-- session:MmY2YWU2MDQtMGEzYy00MThiLTgyYTUtZjBjNmY0YTBmZDAy -->
+| 2026-12-10T07:58:56.289Z | Reviewed the RO->EN retranslation plan; measured the baseline on today's corpus (conditions 69.5%, products 65.6% found again in EN; over half of the losses are false matches of the RO dictionary such as PE/PAN/zahar); added section 0, the approved glossary list, V4b, normalized V3, substitution mode S, no-return gate and decisions D9-D11 | aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md,aiWork/translate-baseline/baseline.py | plan updated; nothing implemented; baseline script ran read-only |
+| 09:59 | Created src/backend/migrations/069_pubmed_study_cache.sql | — | ~299 |
+| 10:02 | Created aiWork/translate-test/prepare.py | — | ~2323 |
+| 10:02 | Created aiWork/translate-test/sample.txt | — | ~137 |
+| 10:04 | Created aiWork/translate-test/prepare.py | — | ~2711 |
+| 10:04 | Created aiWork/translate-test/deny.txt | — | ~148 |
+| 10:05 | Created aiWork/ncbi-probe/fulltext.py | — | ~796 |
+
+## Session: 2026-12-10 10:05
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:07 | Created aiWork/translate-test/evaluate.py | — | ~1744 |
+| 10:10 | Created aiWork/ncbi-probe/pipeline.py | — | ~1934 |
+| 10:16 | Edited aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | modified perechilor() | ~1204 |
+| 10:17 | Edited aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | inline fix | ~79 |
+| 10:17 | Edited aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | modified test() | ~277 |
+<!-- session:MmY2YWU2MDQtMGEzYy00MThiLTgyYTUtZjBjNmY0YTBmZDAy -->
+| 2026-12-10T08:17:13.535Z | Ran a translation test on 15 documents with TranslateGemma: no glossary vs catalog names substituted in the source vs masked names; products found again 64.7% / 98.9% / 99.0%; results written to section 0.1 of the plan, decisions D1, D3 updated, D12, D13 added | aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md,aiWork/translate-test/prepare.py,aiWork/translate-test/evaluate.py,aiWork/translate-test/doclevel.py | test ran; vllm-translate stopped, vllm-qwen35 restarted; nothing changed in src |
+<!-- session:MWU1ZGUyMjAtYjQ5Yy00ZWY4LWI2MDItMzc2ZWRiYmE5ZDlm -->
+| 2026-12-10T08:42:05.045Z | PubMed (NCBI) added as second source of the report study check (plan 2026-12-10), migration 069 applied and app redeployed; download-PDF section also above the report; Cache texts name NCBI PubMed | src/backend/ai/study_validation.py,src/backend/integrations/ncbi.py,src/backend/integrations/rate_limit.py,src/backend/persistence/study_cache.py,src/backend/core/conversation.py | 453+117 unit, 58 frontend, ruff/mypy ok; real-source probe on throwaway DB ok; no report generated from the UI |
+<!-- session:MWU1ZGUyMjAtYjQ5Yy00ZWY4LWI2MDItMzc2ZWRiYmE5ZDlm -->
+| 2026-12-10T08:44:22.060Z | Added Europe PMC and NCBI PubMed to architecture/chatbot-external-connections.xmind (3 sheets + SVG and JSON attachments); rest of the diagram not re-verified | architecture/chatbot-external-connections.xmind | zip/XML/JSON/SVG parse, relationships resolve, SVG seen in browser; XMind 8 rendering unconfirmed |
+| 10:48 | Session end: 7 writes across 6 files (rate_limit.py, ncbi.py, study_terms.py, 069_pubmed_study_cache.sql, fulltext.py) | 20 reads | ~36492 tok |
+<!-- session:MWU1ZGUyMjAtYjQ5Yy00ZWY4LWI2MDItMzc2ZWRiYmE5ZDlm -->
+| 2026-12-10T08:52:21.709Z | Privacy texts now name Europe PMC and NCBI PubMed: policy page, consent screen, privacy card (new row), RO+EN; app redeployed | src/frontend/lib/legalContent.ts,src/frontend/components/PrivacyNotice.tsx,src/backend/resources/texts.ro.toml,src/backend/resources/texts.en.toml,src/backend/core/text_contract.py | 453 unit + 58 frontend tests, typecheck ok; policy page read in browser |
+| 11:03 | Created aiWork/catalog-review/INSTRUCTIONS.md | — | ~1267 |
+| 11:04 | Created aiWork/translate-test/combo.py | — | ~1623 |

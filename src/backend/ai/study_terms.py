@@ -1,4 +1,4 @@
-"""The names a study search uses: only English and Latin ones go to Europe PMC.
+"""The names a study search uses: only English and Latin ones go to Europe PMC and PubMed.
 
 The catalog's condition synonyms mix Romanian and English without a language column, so each is
 classified with the shipped Hunspell word lists; only the clearly Romanian ones are left out.
@@ -92,6 +92,14 @@ def search_query(product: Collection[str], condition: Collection[str]) -> str:
         return "(" + " OR ".join(f'TITLE_ABS:"{term}"' for term in terms) + ")"
 
     return f"{group(product)} AND {group(condition)} AND OPEN_ACCESS:y AND HAS_FT:y"
+
+
+# PubMed's pair of the query above: title and abstract, and only articles the model can judge.
+def pubmed_query(product: Collection[str], condition: Collection[str]) -> str:
+    def group(terms: Collection[str]) -> str:
+        return "(" + " OR ".join(f'"{term}"[tiab]' for term in terms) + ")"
+
+    return f"{group(product)} AND {group(condition)} AND hasabstract"
 
 
 def catalog_conditions(

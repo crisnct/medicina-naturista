@@ -47,13 +47,13 @@ def study_reference_index(
             # A label the model wrote as a quotation keeps no ">" in the bibliography.
             product = split_recommendation(item["text"])[0].lstrip("> ")
             for finding in found.findings if found else ():
-                pmcid = finding.article.pmcid
-                if pmcid not in numbers:
-                    numbers[pmcid] = first_number + len(articles)
+                article_id = finding.article.key
+                if article_id not in numbers:
+                    numbers[article_id] = first_number + len(articles)
                     articles.append(finding.article)
                     verdicts.append({})
                 key = (product, finding.support_percent, finding.summary)
-                verdicts[numbers[pmcid] - first_number].setdefault(key, (product, finding))
+                verdicts[numbers[article_id] - first_number].setdefault(key, (product, finding))
     return numbers, [
         StudyReference(article, tuple(entries.values()))
         for article, entries in zip(articles, verdicts, strict=True)
@@ -64,7 +64,7 @@ def study_reference_index(
 def supporting_numbers(
     found: RecommendationStudies | None, numbers: Mapping[str, int]
 ) -> list[int]:
-    return sorted(numbers[pmcid] for pmcid in found.supporting) if found else []
+    return sorted(numbers[article_id] for article_id in found.supporting) if found else []
 
 
 def study_label(article: StudyArticle) -> str:
