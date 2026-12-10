@@ -6,6 +6,7 @@ import logging
 import threading
 import time
 from collections import deque
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import cast
@@ -43,6 +44,35 @@ class LastReportModel:
 
     def as_dict(self) -> dict[str, str | None]:
         return {"model": self.model, "effort": self.effort}
+
+
+# The model that holds the GPU for one job: the report's, then the study check's.
+class _JobModel:
+    def __init__(
+        self, service: ReportGenerationService, choice: str, operation: SessionOperation
+    ) -> None:
+        self.service = service
+        self.operation = operation
+        self.choice = choice
+        self.current = choice
+
+    def release(self) -> None:
+        runtime = self.service.model_runtime
+        if runtime is not None and self.current:
+            runtime.release(cast(ReportModel, self.current))
+        self.current = ""
+
+    def prepare(self, model: ReportModel, checkpoint: Callable[[], None]) -> None:
+        runtime = self.service.model_runtime
+        if runtime is None:
+            return
+        # Recorded first: a failed or skipped warm-up is still given back by finish().
+        self.current = model
+        runtime.prepare(
+            model,
+            lambda stage: self.service.store.generation_model_stage(self.operation, stage),
+            checkpoint,
+        )
 
 
 class ReportGenerationService:
@@ -164,6 +194,11 @@ class ReportGenerationService:
             )
             return result
 
+    # Skips only the study check of a job that is running it; the report is still published.
+    def skip_studies(self, session: SessionData, job_id: str) -> dict:
+        self.store.skip_studies(session, job_id)
+        return self.generation(session, job_id)
+
     # The user's answer to the memory test a job shows; only a job that is waiting for one takes it.
     def resource_decision(
         self, session: SessionData, job_id: str, decision: ResourceDecision
@@ -221,6 +256,7 @@ class ReportGenerationService:
         self, conversation: ConversationService, operation: SessionOperation, min_score: int
     ) -> None:
         logger.info("report_job_started job_id=%s", operation.operation_id)
+        job_model = _JobModel(self, getattr(conversation, "report_model_choice", ""), operation)
         try:
             self._prepare_model(conversation, operation)
             self.store.generation_stage(operation, "preparing")
@@ -229,6 +265,7 @@ class ReportGenerationService:
                 operation.search_id or "",
                 min_score,
                 admitted=operation,
+                study_model=job_model,
             )
             if not result.cancelled:
                 logger.info("report_job_finished job_id=%s", operation.operation_id)
@@ -283,7 +320,7 @@ class ReportGenerationService:
         finally:
             self.store.finish_operation(operation)
             logger.info("report_job_worker_finished job_id=%s", operation.operation_id)
-            self._finish_model(conversation)
+            self._finish_model(job_model)
 
     # A finished generate may also be a "no fragment above the minimum score" reply; only a
     # published report counts.
@@ -314,8 +351,8 @@ class ReportGenerationService:
 
     # After the job's slot is free, so the user sees the result while, for Colibri, Ollama starts
     # again. A failure here is the runtime's to log; it must not reach the finished job.
-    def _finish_model(self, conversation: ConversationService) -> None:
-        choice = getattr(conversation, "report_model_choice", "")
+    def _finish_model(self, job_model: _JobModel) -> None:
+        choice = job_model.current or job_model.choice
         if self.model_runtime is None or not choice:
             return
         self.model_runtime.finish(cast(ReportModel, choice))

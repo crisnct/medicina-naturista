@@ -1,5 +1,5 @@
 import { tr } from "./texts";
-import type { AIActivity, ReportBatchPreview, ResourceCheck, ResourceDecision } from "../api/types";
+import type { AIActivity, ReportBatchPreview, ResourceCheck, ResourceDecision, StudyProgress } from "../api/types";
 
 export const AI_ACTIVITY_LABELS: Record<AIActivity["phase"], string> = {
   get waiting() { return tr("common.waiting_for_model"); },
@@ -35,6 +35,8 @@ export interface GenerationFeedback {
   aiActivity?: AIActivity | null;
   activityReceivedAt?: number;
   cancel?: () => void;
+  // Set while the finished report is checked against studies: cancel then stops only the check.
+  studies?: StudyProgress;
   resourceCheck?: ResourceCheck | null;
   decideResources?: (decision: ResourceDecision) => void;
   decisionPending?: boolean;

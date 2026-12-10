@@ -5626,3 +5626,81 @@ description: chronological action log per session, consolidated weekly
 | 22:09 | Edited src/scripts/knowledge_rankings_build.py | added 1 import(s) | ~25 |
 | 22:25 | Edited src/backend/web/main.py | modified in() | ~376 |
 | 22:26 | Edited src/backend/web/main.py | 2→4 lines | ~42 |
+
+## Session: 2026-12-09 23:12
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-09 23:16
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-09 23:16
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-09 23:16
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 23:17 | Created src/backend/migrations/067_study_validation_cache.sql | — | ~422 |
+| 23:18 | Created aiWork/l1-gemma-vs-qwen/bench.py | — | ~2179 |
+| 23:18 | Edited aiWork/l1-gemma-vs-qwen/bench.py | 3→7 lines | ~73 |
+| 23:18 | Created src/backend/integrations/europe_pmc.py | — | ~2435 |
+| 23:18 | Created src/backend/persistence/study_cache.py | — | ~1415 |
+| 23:18 | Created src/backend/ai/study_terms.py | — | ~1478 |
+| 23:18 | Created src/backend/ai/prompts/study_condition_translation_system.md | — | ~98 |
+| 23:18 | Created aiWork/l2_gemma_bench.py | — | ~1713 |
+| 23:18 | Created src/backend/ai/prompts/study_validation_system.md | — | ~437 |
+| 23:18 | Created src/backend/ai/prompts/study_validation_system_en.md | — | ~425 |
+
+## Session: 2026-12-09 23:19
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 23:20 | Created src/backend/ai/study_validation.py | — | ~5785 |
+| 23:20 | Created aiWork/classifier-bench/bench.py | — | ~1362 |
+| 23:20 | Created aiWork/classifier-bench/cases.py | — | ~1890 |
+| 23:22 | Created src/backend/reporting/studies.py | — | ~942 |
+| 23:27 | Created aiWork/classifier-bench/score.py | — | ~1224 |
+| 23:28 | Session end: 1 writes across 1 files (l2_gemma_bench.py) | 11 reads | ~21114 tok |
+<!-- session:MmFlODBiNjUtODhlMy00NDYyLWE1ODQtOTRlYWY1MGJjMDFj -->
+| 2026-12-09T21:54:56.114Z | Benchmarked classifier model qwen3.5:4b vs vllm-gemma4:e2b; keep qwen. Found dictionary matching the word pe as Embolie pulmonara. No app code changed. | aiWork/classifier-bench/bench.py,aiWork/classifier-bench/cases.py,aiWork/classifier-bench/score.py | benchmarks ran; vllm-gemma4 restored running |
+<!-- session:MDQ5NTlhMDItM2FmZi00MzU4LTlkMDktZDIwOTkwZDJhMDNj -->
+| 2026-12-09T21:57:31.597Z | Implemented the Europe PMC study check (stage checking_studies, migration 067 applied, UI skip button, red Validat label, studies in bibliography) and deployed the app; real-model verdict probe still pending (GPU was busy with a classifier benchmark) | src/backend/ai/study_validation.py,src/backend/ai/study_terms.py,src/backend/integrations/europe_pmc.py,src/backend/persistence/study_cache.py,src/backend/reporting/studies.py,src/backend/migrations/067_study_validation_cache.sql | 684 unit tests, 58 frontend tests, ruff, mypy pass; app healthy after rebuild |
+| 00:03 | Created aiWork/study-check/probe_job.py | — | ~1432 |
+| 00:04 | Session end: 2 writes across 1 files (bench.py) | 7 reads | ~26771 tok |
+| 00:04 | Session end: 3 writes across 3 files (bench.py, cases.py, score.py) | 10 reads | ~28224 tok |
+<!-- session:MDQ5NTlhMDItM2FmZi00MzU4LTlkMDktZDIwOTkwZDJhMDNj -->
+| 2026-12-09T22:13:45.809Z | Real probe of the study check (gemma4 report job, qwen3.5-4b verdicts, soc+gripa, skip); fixed an article without text marking the check incomplete; redeployed | src/backend/ai/study_validation.py | job succeeded, skip works, incomplete=False after fix; lab-only study scored 65% (above Validat threshold), reported to user |
+| 00:16 | Created aiWork/study-check/list_urls.py | — | ~1099 |
+<!-- session:MDQ5NTlhMDItM2FmZi00MzU4LTlkMDktZDIwOTkwZDJhMDNj -->
+| 2026-12-10T06:03:14.288Z | Study verdicts: accept an empty summary for irrelevant articles, log a fixed reason for rejected ones; not deployed at the user's request | src/backend/ai/study_validation.py | ruff, mypy, 684 unit tests pass; cause of the real report's 18 ValueErrors not confirmed |
+| 08:06 | Created src/backend/migrations/068_study_pair_cache.sql | — | ~468 |
+| 08:07 | Created src/backend/migrations/068_study_pair_cache.sql | — | ~481 |
+| 08:08 | Created aiWork/study-check/probe_cache.py | — | ~990 |
+<!-- session:MDQ5NTlhMDItM2FmZi00MzU4LTlkMDktZDIwOTkwZDJhMDNj -->
+| 2026-12-10T06:10:58.303Z | Study cache re-keyed on judging model + condition ID + herb ID (user request); model no longer sees the recommendation; migration 068 added, not applied, not deployed | src/backend/ai/study_validation.py,src/backend/persistence/study_cache.py,src/backend/migrations/068_study_pair_cache.sql | probe on throwaway DB: known pair makes 0 Europe PMC and 0 model requests; 684 unit tests, ruff, mypy pass |
+| 08:15 | Created aiWork/study-check/probe_sort.py | — | ~894 |
+| 08:19 | Created src/backend/reporting/studies.py | — | ~1079 |
+| 08:20 | Created aiWork/study-check/probe_pdf2.py | — | ~572 |
+<!-- session:MDQ5NTlhMDItM2FmZi00MzU4LTlkMDktZDIwOTkwZDJhMDNj -->
+| 2026-12-10T06:23:01.125Z | Report items sorted by Validat, match, use count (PDF+chat share ranking); study details moved to the bibliography; validated products show only a line citing supporting studies; not deployed | src/backend/reporting/pdf.py,src/backend/reporting/chat.py,src/backend/reporting/studies.py,src/backend/core/conversation.py | 684 unit tests, 58 frontend tests, ruff, mypy pass; sample PDF checked |
+<!-- session:MDQ5NTlhMDItM2FmZi00MzU4LTlkMDktZDIwOTkwZDJhMDNj -->
+| 2026-12-10T06:28:49.750Z | UI: cancel and generate buttons both 220px (container width made definite), report panel full width like the search results, thicker study progress bar; not deployed | src/frontend/styles.css | measured in a static test page on desktop and mobile; 58 frontend tests pass |
+<!-- session:MDQ5NTlhMDItM2FmZi00MzU4LTlkMDktZDIwOTkwZDJhMDNj -->
+| 2026-12-10T06:30:37.189Z | UI: validated report preview text set like the raw AI text (font, 13px, color, weight); not deployed | src/frontend/styles.css | computed styles identical in test page; 58 frontend tests pass |
+<!-- session:MDQ5NTlhMDItM2FmZi00MzU4LTlkMDktZDIwOTkwZDJhMDNj -->
+| 2026-12-10T06:32:07.582Z | PDF: the 'Validat de studii stiintifice' line is no longer bold; not deployed | src/backend/reporting/pdf.py | sample PDF checked; ruff passes |
+| 08:38 | Created src/frontend/components/StudyCacheControl.tsx | — | ~1847 |
+| 08:39 | Created aiWork/study-check/probe_admin.py | — | ~806 |
+<!-- session:MDQ5NTlhMDItM2FmZi00MzU4LTlkMDktZDIwOTkwZDJhMDNj -->
+| 2026-12-10T06:44:05.128Z | Admin Cache button and popup to invalidate the Europe PMC cache (all or one condition); batch count line styled like the other status lines. Found: running app was rebuilt without migration 068, so verdicts are not cached | src/frontend/components/StudyCacheControl.tsx,src/backend/persistence/study_cache.py,src/backend/web/main.py,src/frontend/components/GenerationBatchEstimate.tsx | 684 unit + 58 frontend tests pass; routes probed on temp DB; popup checked in browser |
+<!-- session:MDQ5NTlhMDItM2FmZi00MzU4LTlkMDktZDIwOTkwZDJhMDNj -->
+| 2026-12-10T06:46:28.798Z | Applied migration 068 and redeployed at the user's request | src/backend/migrations/068_study_pair_cache.sql | app healthy, /api/study-cache 403 for visitors, new cache tables present |
+<!-- session:MDQ5NTlhMDItM2FmZi00MzU4LTlkMDktZDIwOTkwZDJhMDNj -->
+| 2026-12-10T06:53:33.528Z | Cache popup: searchable alphabetical dropdown of cached conditions only; the one-condition option selectable even with an empty cache; not deployed | src/frontend/components/StudyCacheControl.tsx,src/backend/persistence/study_cache.py | checked in browser with cached and empty states; tests pass |
+| 09:08 | Session end: 19 writes across 17 files (067_study_validation_cache.sql, europe_pmc.py, study_cache.py, study_terms.py, study_condition_translation_system.md) | 13 reads | ~39116 tok |

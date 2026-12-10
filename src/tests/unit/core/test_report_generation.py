@@ -59,7 +59,7 @@ class ReportQueueTests(unittest.TestCase):
             self.conversation, session, "search", 0, request_id, "synthetic-model"
         )
 
-    def generate(self, session, search_id, min_score, *, admitted):
+    def generate(self, session, search_id, min_score, *, admitted, study_model=None):
         with self.lock:
             self.active += 1
             self.maximum_active = max(self.maximum_active, self.active)

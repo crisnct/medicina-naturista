@@ -23,7 +23,7 @@ from typing import Any
 from backend.ai.search import ALL_SIGNALS
 from backend.config import Settings
 from backend.core.contracts import HerbEvidenceReference, HerbSafetyReference
-from backend.core.errors import ApplicationError, OperationCancelled
+from backend.core.errors import ApplicationError, OperationCancelled, StudiesSkipped
 from backend.core.language import Language, current_language
 from backend.core.models import (
     MAX_KEPT_REPORTS,
@@ -668,6 +668,58 @@ class SessionStore:
                 logger.info(
                     "report_job_awaiting_resources job_id=%s level=%s", job.job_id, check["level"]
                 )
+
+    # The study check has its own report timeout: the report is already written, and the check
+    # stops by itself in time for the PDF.
+    def generation_studies_start(self, operation: SessionOperation) -> None:
+        self.generation_stage(operation, "checking_studies")
+        with self._lock, operation.session.lock:
+            self.checkpoint(operation)
+            operation.deadline = min(
+                self.clock() + self.limits.report_generation_timeout_seconds,
+                operation.session.created_at + self.max_seconds,
+            )
+            job = operation.session.generations.get(operation.operation_id)
+            if job:
+                job.deadline_at = time.time() + max(0, operation.deadline - self.clock())
+                job.studies = {"phase": "starting", "done": 0, "total": 0}
+
+    def generation_studies(
+        self, operation: SessionOperation, phase: str, done: int, total: int
+    ) -> None:
+        with self._lock, operation.session.lock:
+            self.checkpoint(operation)
+            job = operation.session.generations.get(operation.operation_id)
+            if job and job.studies is not None:
+                job.studies = {"phase": phase, "done": done, "total": total}
+                if job.stage != "checking_studies":
+                    job.stage = "checking_studies"
+                    logger.info(
+                        "report_job_stage_changed job_id=%s stage=%s", job.job_id, job.stage
+                    )
+
+    # Never checkpoints, so that a cancelled job's cleanup cannot raise.
+    def generation_studies_end(self, operation: SessionOperation) -> None:
+        with self._lock, operation.session.lock:
+            job = operation.session.generations.get(operation.operation_id)
+            if job:
+                job.studies = None
+
+    def studies_checkpoint(self, operation: SessionOperation) -> None:
+        self.checkpoint(operation)
+        if operation.skip_studies.is_set():
+            raise StudiesSkipped()
+
+    def skip_studies(self, session: SessionData, job_id: str) -> None:
+        with self._lock, session.lock:
+            job = session.generations.get(job_id)
+            operation = self._workers.get(job_id)
+            if job is None or job.studies is None or operation is None:
+                raise ApplicationError(
+                    "STUDY_SKIP_NOT_EXPECTED", tr("errors.study_skip_not_expected"), 409
+                )
+            operation.skip_studies.set()
+            logger.info("report_job_studies_skipped job_id=%s", job_id)
 
     def generation_activity(
         self, operation: SessionOperation, event: ReportActivity, *, batch_index: int | None = None

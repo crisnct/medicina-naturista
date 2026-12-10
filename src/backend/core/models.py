@@ -312,6 +312,8 @@ class ReportGeneration:
     message: str | None = None
     # The memory test the user must answer before a Colibri server starts; None otherwise.
     resource_check: dict[str, Any] | None = None
+    # The study check while it runs: {"phase", "done", "total"}; None before and after it.
+    studies: dict[str, Any] | None = None
 
     stream_parts: list[str] = field(default_factory=list, repr=False)
     stream_bytes: int = 0
@@ -381,6 +383,7 @@ class ReportGeneration:
             "errorCode": self.error_code,
             "message": self.message,
             "resourceCheck": self.resource_check,
+            "studies": self.studies,
             "pollAfterMs": 3000,
             "reportPreview": self.report_preview,
             "previewVersion": self.preview_version,
@@ -511,6 +514,8 @@ class SessionOperation:
     state: str = "running"
     reserved_bytes: int = 0
     search_id: str | None = None
+    # Set when the user skips the report's study check; the job itself goes on.
+    skip_studies: threading.Event = field(default_factory=threading.Event)
 
 
 @dataclass

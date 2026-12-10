@@ -69,7 +69,7 @@ export function GenerationBatchEstimate({
   const error = ask && result?.key === key ? result.error : undefined;
   return (
     <>
-      <p className="eligible-count" aria-live="polite" title={tr("interface.generate_batches_hint")}>
+      <p className="eligible-count generate-status-detail" aria-live="polite" title={tr("interface.generate_batches_hint")}>
         {tr("interface.generate_batches_prefix")}<strong>{value}</strong>
       </p>
       {(error ?? warning) && <p className="generate-recipe-warning" role="status">{error ?? warning}</p>}

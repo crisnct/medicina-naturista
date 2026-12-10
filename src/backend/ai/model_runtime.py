@@ -663,12 +663,16 @@ class VllmRuntime:
         logger.info("ollama_stopped_for_colibri was_running=%s", reply.get("wasRunning"))
 
     def finish(self, model: ReportModel) -> None:
+        self.release(model)
+        self._resume_knowledge_build()
+
+    # Gives back a report model while its job goes on with another one (the study check).
+    def release(self, model: ReportModel) -> None:
         if self._active_report == model:
             self._active_report = None
         if REPORT_MODELS[model].provider == "colibri":
             self._colibri_report_running = False
             self._restart_ollama_after_colibri()
-        self._resume_knowledge_build()
 
     def _restart_ollama_after_colibri(self) -> None:
         if not self._restart_ollama:

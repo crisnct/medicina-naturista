@@ -332,8 +332,10 @@ body {
     max-width: 92%;
 }
 
-/* The search results with their fragments use the whole width of the conversation. */
-.message-wrap.bot.unwrapped > .search-results-panel {
+/* The search results with their fragments and the report panel under them use the whole width of
+   the conversation. */
+.message-wrap.bot.unwrapped > .search-results-panel,
+.message-wrap.bot.unwrapped > .generate-recipe-panel {
     max-width: 100%;
 }
 
@@ -374,6 +376,32 @@ body {
     margin: 0;
     height: 0.4em;
 }
+
+/* A product at least one published study supports. */
+.study-validated {
+    display: inline-block;
+    padding: 0 0.5em;
+    border-radius: 4px;
+    background: #c62828;
+    color: #fff;
+    font-size: 0.85em;
+    font-weight: 700;
+}
+
+/* The native bar is a thin line; this one is thick enough to be read at a glance. */
+.study-progress {
+    display: block;
+    width: 100%;
+    height: 22px;
+    appearance: none;
+    border: 0;
+    border-radius: 11px;
+    overflow: hidden;
+    background: #e2ebe6;
+}
+.study-progress::-webkit-progress-bar { background: #e2ebe6; }
+.study-progress::-webkit-progress-value { background: var(--nature-primary); border-radius: 11px; }
+.study-progress::-moz-progress-bar { background: var(--nature-primary); border-radius: 11px; }
 
 .welcome-message .message-line-spacer { display: none; }
 .welcome-message .message-line { margin: 0; }
@@ -664,6 +692,7 @@ body {
 .generation-batch-preview summary { cursor: pointer; color: var(--nature-primary); }
 .generation-batch-preview .generation-report-text { margin-top: 10px; }
 
+/* The validated result is set like the raw text received from the AI (.generation-stream-text). */
 .generation-report-text {
     max-height: 22em;
     overflow-y: auto;
@@ -671,11 +700,16 @@ body {
     padding: 8px;
     border: 1px solid var(--nature-border);
     border-radius: 6px;
-    font-size: 14px;
-    line-height: 1.5;
+    color: var(--nature-text);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
 }
 
 .generation-report-text p { margin: 0 0 4px; white-space: pre-wrap; }
+/* The chat's lines have their own size; here they take the box's. */
+.generation-report-text .message-line { font-size: inherit; }
 
 .startup-notice {
     display: flex;
@@ -1573,15 +1607,17 @@ button:disabled { cursor: not-allowed; }
 .generate-report-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 16px; border-top: 1px solid var(--nature-border); }
 .generate-report-status { display: flex; flex-direction: column; min-width: 0; gap: 0; }
 .generate-report-status .eligible-count { line-height: 1.5; }
-.generate-status-main { display: flex; align-items: center; gap: 8px; color: var(--nature-text); font-size: 16px; }
+.generate-status-main { display: flex; align-items: center; gap: 8px; color: var(--nature-text); font-size: 14px; }
 .generate-status-main strong { font-weight: 700; }
 .generate-status-dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: #2fb36d; }
 .generate-status-dot.is-empty { background: var(--nature-danger); }
 .generate-status-detail, .generate-report-status .report-duration-estimate { color: var(--nature-muted); font-size: 14px; }
 .generate-report-status .generate-recipe-warning { margin: 2px 0; line-height: 1.35; }
 .generate-report-row .generate-inline { flex-shrink: 0; align-self: center; }
-/* The button and, under it, the model of the last report, both on the button's left edge. */
-.generate-report-action { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex-shrink: 0; }
+/* The button and, under it, the model of the last report, both on the button's left edge. The width
+   is definite: a shrink-to-fit box made the button as narrow as its label, shorter than the cancel
+   button below, which has the same width rule. */
+.generate-report-action { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex-shrink: 0; width: min(100%, var(--report-action-width)); }
 .generate-report-action .generate-inline { align-self: flex-start; }
 /* Never wider than the button above it: it takes no width of its own and wraps inside the button's. */
 .generate-last-report { width: 0; min-width: 100%; margin: 0; line-height: 1.35; overflow-wrap: anywhere; }
@@ -1701,6 +1737,7 @@ p.source-important {
     .relevance-scale { font-size: 11px; }
     .display-filter-options { margin-left: 0; }
     .generate-report-row { flex-direction: column; align-items: stretch; gap: 12px; }
+    .generate-report-action { width: auto; }
     .category-filter-reset { white-space: normal; }
     .herb-conditions-panel, .report-ready-panel { padding: 16px; }
     .herb-conditions-list { column-count: 2; }
@@ -2489,3 +2526,31 @@ p.source-important {
 
 .learning-error-button { margin-left: 8px; padding: 2px 10px; border: 1px solid #e0a39e; border-radius: 8px; background: #fff7f6; color: #8a1f17; font-size: 12px; font-weight: 600; cursor: pointer; }
 .learning-details { margin: 4px 0 0; padding-left: 0; list-style: none; font-size: 12px; color: var(--nature-muted); }
+
+/* The admin's studies cache popup: the learning window's frame, narrower. */
+.study-cache-dialog { width: min(520px, calc(100vw - 32px)); }
+.study-cache-scope { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 16px; padding: 0; border: 0; }
+.study-cache-scope label { display: flex; align-items: center; gap: 8px; }
+.study-cache-picker { display: flex; flex-direction: column; gap: 6px; }
+.study-cache-picker input, .study-cache-picker select {
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid var(--nature-border);
+    border-radius: 8px;
+    font: inherit;
+}
+.study-cache-picker input { min-height: 40px; padding: 6px 10px; }
+.study-cache-picker select { padding: 4px; }
+.study-cache-confirm p { margin: 0 0 12px; color: var(--nature-danger); }
+.study-cache-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.study-cache-delete {
+    min-height: 44px;
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--nature-danger);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+.study-cache-delete:disabled { opacity: .5; cursor: default; }

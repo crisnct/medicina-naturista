@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal, NotRequired, Protocol, TypedDict
+from typing import TYPE_CHECKING, Any, Literal, NotRequired, Protocol, TypedDict
 
 from backend.core.herb_categories import HerbCategory
 from backend.core.language import Language
@@ -283,6 +283,10 @@ class ReportModelRuntime(Protocol):
     # After the job ends, however it ends: gives back what prepare took for this model only.
     def finish(self, model: ReportModel) -> None: ...
 
+    # Gives back what prepare took while the job goes on with another model: no paused knowledge
+    # build resumes yet.
+    def release(self, model: ReportModel) -> None: ...
+
     def close(self) -> None: ...
 
 
@@ -336,6 +340,117 @@ ReportSafetyKind = Literal[
 class ReportHerbSafety:
     title: str
     messages: tuple[tuple[ReportSafetyKind, str], ...]
+
+
+# One article of the study check (Europe PMC).
+@dataclass(frozen=True)
+class StudyArticle:
+    pmcid: str
+    title: str
+    authors: str = ""
+    journal: str = ""
+    year: str = ""
+
+    # The page for people, not the XML the check reads.
+    @property
+    def url(self) -> str:
+        return f"https://europepmc.org/article/PMC/{self.pmcid}"
+
+
+# What one article says about one recommendation. `support_percent` is None without a verdict (the
+# model failed or the check ran out of time): the article is still listed.
+@dataclass(frozen=True)
+class StudyFinding:
+    article: StudyArticle
+    support_percent: int | None = None
+    relevant: bool = False
+    summary: str = ""
+    # Judged from the abstract: the article has no Discussion or Conclusions section.
+    from_abstract: bool = False
+
+
+# The articles found for one recommendation of the report, identified by its section and text,
+# best supported first. `validated`: at least one relevant article reaches the support threshold;
+# `supporting` names those that do.
+@dataclass(frozen=True)
+class RecommendationStudies:
+    section: str
+    text: str
+    findings: tuple[StudyFinding, ...]
+    validated: bool = False
+    supporting: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class StudyReport:
+    items: tuple[RecommendationStudies, ...] = ()
+    # The check could not run or did not finish; the chat says so.
+    incomplete: bool = False
+
+    def for_item(self, section: str, text: str) -> RecommendationStudies | None:
+        return next(
+            (item for item in self.items if item.section == section and item.text == text), None
+        )
+
+
+StudyPhase = Literal["starting", "searching", "analyzing"]
+
+
+# The report job as the study check sees it. `checkpoint` raises StudiesSkipped when the user
+# skips the check, OperationCancelled when the job is gone; `release_report_model` and
+# `prepare_study_model` change which model holds the GPU.
+@dataclass(frozen=True)
+class StudyHooks:
+    checkpoint: Callable[[], None]
+    time_left: Callable[[], float]
+    progress: Callable[[StudyPhase, int, int], None]
+    release_report_model: Callable[[], None]
+    prepare_study_model: Callable[[ReportModel, Callable[[], None]], None]
+
+
+# The check of a report's uz_intern and uz_extern recommendations against published studies.
+ValidateStudies = Callable[
+    [ProfilePayload, Mapping[str, list[dict[str, Any]]], StudyHooks], StudyReport
+]
+
+
+# Changes the model that holds the GPU while a report job runs.
+class StudyModelSwitch(Protocol):
+    def release(self) -> None: ...
+    def prepare(self, model: ReportModel, checkpoint: Callable[[], None]) -> None: ...
+
+
+# What orders a report's products besides its evidence: in how many conditions each label is
+# useful, and which cited fragments name it. Read once, so that the PDF and the chat agree.
+@dataclass(frozen=True)
+class ReportRanking:
+    herb_scores: Mapping[str, int]
+    product_fragments: Mapping[str, frozenset[str]]
+
+
+LoadReportRanking = Callable[[Mapping[str, list[dict[str, Any]]], Evidence], ReportRanking]
+
+
+# One condition with cached study data: how many products were searched for it and how many
+# findings are stored.
+class StudyCacheCondition(TypedDict):
+    id: int
+    name: str
+    products: int
+    findings: int
+
+
+class StudyCacheState(TypedDict):
+    conditions: list[StudyCacheCondition]
+    searches: int
+    articles: int
+
+
+# The admin's view of the Europe PMC cache: what it holds, and its invalidation, whole (None) or
+# for one condition.
+class ManageStudyCache(Protocol):
+    def state(self, language: Language) -> StudyCacheState: ...
+    def clear(self, condition_id: int | None) -> None: ...
 
 
 IdentifyCondition = Callable[["ResolvedQuery"], "AIConditionResult"]

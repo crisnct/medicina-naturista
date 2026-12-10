@@ -19,7 +19,12 @@ from backend.ai.fragment_highlights import display_text
 from backend.ai.report_validation import ValidatedReport, partial_notice
 from backend.ai.search import ALL_SIGNALS, SearchSignals
 from backend.config import settings
-from backend.core.contracts import ProfilePayload, ReportHerbSafety
+from backend.core.contracts import (
+    ProfilePayload,
+    ReportHerbSafety,
+    ReportRanking,
+    StudyReport,
+)
 from backend.core.models import SessionData, SessionSnapshot
 from backend.core.texts import tr
 from backend.reporting.pdf import (
@@ -29,7 +34,19 @@ from backend.reporting.pdf import (
     report_title,
     sort_sections_by_relevance,
 )
-from backend.reporting.recommendations import safety_message_text, warning_entries
+from backend.reporting.recommendations import (
+    attach_herb_benefit_counts,
+    safety_message_text,
+    warning_entries,
+)
+from backend.reporting.studies import (
+    item_studies,
+    study_label,
+    study_reference_index,
+    study_summary,
+    study_verdict_label,
+    supporting_numbers,
+)
 
 
 # Build a plain text chat message.
@@ -218,6 +235,8 @@ def recommendation_text(
     ai_model: str | None = None,
     include_ready_message: bool = True,
     herb_safety: Sequence[ReportHerbSafety] = (),
+    studies: StudyReport | None = None,
+    ranking: ReportRanking | None = None,
 ) -> str:
     partial = isinstance(sections, ValidatedReport) and sections.partial
     if isinstance(sections, ValidatedReport):
@@ -229,8 +248,14 @@ def recommendation_text(
         ("alte_recomandari", tr("report.other_recommendations_chat")),
         ("atentionari", tr("report.warnings")),
     )
-    sections = sort_sections_by_relevance(sections, evidence)
+    # The same order as the PDF; a batch preview has no ranking and sorts by relevance alone.
+    fragments = None
+    if ranking is not None:
+        sections = attach_herb_benefit_counts(sections, ranking.herb_scores)
+        fragments = ranking.product_fragments
+    sections = sort_sections_by_relevance(sections, evidence, fragments, studies)
     reference_numbers, references = build_reference_index(sections, evidence)
+    study_numbers, study_references = study_reference_index(sections, studies, len(references) + 1)
     ready_message = tr("report.ready")
     if elapsed_seconds is not None:
         minutes, seconds = divmod(elapsed_seconds, 60)
@@ -250,6 +275,8 @@ def recommendation_text(
     )
     if partial:
         lines.append(partial_notice())
+    if studies is not None and studies.incomplete:
+        lines.append(tr("report.study_incomplete"))
     found = False
     # Warnings follow the bibliography, as in the PDF.
     warning_lines: list[str] = []
@@ -310,14 +337,32 @@ def recommendation_text(
             ]
             unique_numbers = list(dict.fromkeys(reference_numbers[source] for source in citations))
             markers = " ".join(f"[{number}]" for number in unique_numbers)
-            lines.append(f"• {item['text']} {markers}".rstrip())
+            line = f"• {item['text']} {markers}".rstrip()
+            checked = item_studies(studies, key, item)
+            if checked and checked.validated:
+                # `==…==` is the chat's red label (frontend lib/inlineMarkdown).
+                line += f" =={tr('report.study_validated_chip')}=="
+            lines.append(line)
+            if numbers := supporting_numbers(checked, study_numbers):
+                cited = " ".join(f"[{number}]" for number in numbers)
+                lines.append(f"    {tr('report.study_reference', numbers=cited)}")
     if not found:
         lines.append(tr("report.recommendations_empty"))
-    if references:
+    if references or study_references:
         lines.append(tr("report.bibliography_chat"))
         lines.extend(
             f"{number} - {bibliography_label(source)}"
             for number, source in enumerate(references, start=1)
         )
+        for number, reference in enumerate(study_references, start=len(references) + 1):
+            lines.append(
+                f"{number} - {study_label(reference.article)} [Europe PMC]({reference.article.url})"
+            )
+            for product, finding in reference.verdicts:
+                summary = study_summary(finding)
+                lines.append(
+                    f"    {product} — {study_verdict_label(finding)}"
+                    + (f": {summary}" if summary else "")
+                )
     lines.extend(warning_lines)
     return "\n".join(lines)

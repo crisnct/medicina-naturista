@@ -396,9 +396,12 @@ export function GeneratePanel({
                 startedAt={feedback?.generationStartedAt}
               />
               {feedback?.cancel && (
-                <button type="button" className="secondary-button" onClick={feedback.cancel}>{tr("interface.generate_cancel")}</button>
+                <button type="button" className="secondary-button" onClick={feedback.cancel}>{feedback.studies ? tr("interface.generate_skip_studies") : tr("interface.generate_cancel")}</button>
               )}
             </div>
+          )}
+          {message.busy && feedback?.studies && feedback.studies.total > 0 && (
+            <progress className="study-progress" value={feedback.studies.done} max={feedback.studies.total} />
           )}
           {batched ? <GenerationReportPreview
             text={feedback?.reportPreview}

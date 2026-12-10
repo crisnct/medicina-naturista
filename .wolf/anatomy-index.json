@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-09T20:26:12.687Z",
-    "fileCount": 807,
+    "lastScanned": "2026-12-10T06:39:52.713Z",
+    "fileCount": 829,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "142483049d3f912eba42155f72db1f2af6f8f6b249bcd1acfa7b5c35cb7d9461",
-    "storeUpdatedAt": "2026-12-09T20:26:12.740Z",
-    "rootHash": "43f97bb8999c3ec5"
+    "renderedHash": "1d220a8923d36485ad3238e2ae4b08d72b92538f24af5859eb8518817f59e2c6",
+    "storeUpdatedAt": "2026-12-10T06:39:52.771Z",
+    "rootHash": "b2ee1741074a5204"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -24472,6 +24472,691 @@
           "startLine": 182,
           "endLine": 191,
           "tokens": 73
+        }
+      ]
+    },
+    "src/backend/migrations/067_study_validation_cache.sql": {
+      "description": "Cache of the report's study check against Europe PMC (plan 2026-12-09). No row holds patient",
+      "tokens": 422,
+      "hash": "c8bca062dfcae15f",
+      "size": 1581,
+      "mtimeMs": 1796851048941.0374,
+      "updatedAt": "2026-12-09T21:17:29.936Z",
+      "source": "hook"
+    },
+    "aiWork/l1-gemma-vs-qwen/bench.py": {
+      "description": "Read-only comparison of the level-1 classifier: Ollama qwen3.5:9b vs vLLM gemma4-e2b.",
+      "tokens": 2231,
+      "hash": "f7c9fab2dcdecb43",
+      "size": 7808,
+      "mtimeMs": 1796851128574.0347,
+      "updatedAt": "2026-12-09T21:18:48.824Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "prepare",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 100,
+          "tokens": 607
+        },
+        {
+          "name": "run",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 152,
+          "tokens": 637
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 153,
+          "endLine": 211,
+          "tokens": 654
+        }
+      ]
+    },
+    "src/backend/integrations/europe_pmc.py": {
+      "description": "Europe PMC's REST API: paged search and the full text of open access articles.",
+      "tokens": 2435,
+      "hash": "a31ba11d24e1971d",
+      "size": 8522,
+      "mtimeMs": 1796851130788.3613,
+      "updatedAt": "2026-12-09T21:18:51.077Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "EuropePMCError",
+          "kind": "class",
+          "startLine": 38,
+          "endLine": 42,
+          "tokens": 20
+        },
+        {
+          "name": "SearchHit",
+          "kind": "class",
+          "startLine": 43,
+          "endLine": 51,
+          "tokens": 33
+        },
+        {
+          "name": "_RateLimiter",
+          "kind": "class",
+          "startLine": 52,
+          "endLine": 70,
+          "tokens": 138
+        },
+        {
+          "name": "plain_text",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 75,
+          "tokens": 53
+        },
+        {
+          "name": "_author_short",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 82,
+          "tokens": 61
+        },
+        {
+          "name": "_hit",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 97,
+          "tokens": 165
+        },
+        {
+          "name": "EuropePMCClient",
+          "kind": "class",
+          "startLine": 98,
+          "endLine": 186,
+          "tokens": 1168
+        },
+        {
+          "name": "_prose",
+          "kind": "fn",
+          "startLine": 187,
+          "endLine": 211,
+          "tokens": 251
+        },
+        {
+          "name": "extract_sections",
+          "kind": "fn",
+          "startLine": 212,
+          "endLine": 233,
+          "tokens": 250
+        }
+      ]
+    },
+    "src/backend/persistence/study_cache.py": {
+      "description": "Postgres cache of the study check (migration 067). A cache failure is a miss, never an error:",
+      "tokens": 1415,
+      "hash": "054965642e2266e8",
+      "size": 4952,
+      "mtimeMs": 1796851131687.4834,
+      "updatedAt": "2026-12-09T21:18:51.924Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "CachedArticle",
+          "kind": "class",
+          "startLine": 20,
+          "endLine": 32,
+          "tokens": 71
+        },
+        {
+          "name": "CachedVerdict",
+          "kind": "class",
+          "startLine": 33,
+          "endLine": 38,
+          "tokens": 24
+        },
+        {
+          "name": "PostgresStudyCache",
+          "kind": "class",
+          "startLine": 39,
+          "endLine": 131,
+          "tokens": 1176
+        }
+      ]
+    },
+    "src/backend/ai/study_terms.py": {
+      "description": "The names a study search uses: only English and Latin ones go to Europe PMC.",
+      "tokens": 1478,
+      "hash": "c11b93b311094254",
+      "size": 5170,
+      "mtimeMs": 1796851132437.9485,
+      "updatedAt": "2026-12-09T21:18:52.684Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_word_lists",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 45,
+          "tokens": 182
+        },
+        {
+          "name": "_english_forms",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 54,
+          "tokens": 114
+        },
+        {
+          "name": "synonym_language",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 62,
+          "tokens": 107
+        },
+        {
+          "name": "_unique",
+          "kind": "fn",
+          "startLine": 63,
+          "endLine": 72,
+          "tokens": 117
+        },
+        {
+          "name": "product_search_terms",
+          "kind": "fn",
+          "startLine": 73,
+          "endLine": 76,
+          "tokens": 39
+        },
+        {
+          "name": "condition_search_terms",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 85,
+          "tokens": 102
+        },
+        {
+          "name": "search_query",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 92,
+          "tokens": 84
+        },
+        {
+          "name": "catalog_conditions",
+          "kind": "fn",
+          "startLine": 93,
+          "endLine": 111,
+          "tokens": 266
+        },
+        {
+          "name": "translate_condition",
+          "kind": "fn",
+          "startLine": 112,
+          "endLine": 128,
+          "tokens": 198
+        }
+      ]
+    },
+    "src/backend/ai/prompts/study_condition_translation_system.md": {
+      "description": "",
+      "tokens": 92,
+      "hash": "1029d4ec52a0c269",
+      "size": 367,
+      "mtimeMs": 1796851133299.6196,
+      "updatedAt": "2026-12-09T21:18:53.532Z",
+      "source": "hook"
+    },
+    "aiWork/l2_gemma_bench.py": {
+      "description": "One-off: level 2 safety generation, ollama ministral-3:8b vs vLLM gemma4-e2b (read-only).",
+      "tokens": 1713,
+      "hash": "b113f72d85426177",
+      "size": 5995,
+      "mtimeMs": 1796851133923.5266,
+      "updatedAt": "2026-12-09T21:18:54.194Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Rows",
+          "kind": "class",
+          "startLine": 35,
+          "endLine": 45,
+          "tokens": 48
+        },
+        {
+          "name": "catalog",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 58,
+          "tokens": 144
+        },
+        {
+          "name": "product_sets",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 73,
+          "tokens": 126
+        },
+        {
+          "name": "request",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 127,
+          "tokens": 699
+        },
+        {
+          "name": "run",
+          "kind": "fn",
+          "startLine": 128,
+          "endLine": 165,
+          "tokens": 481
+        }
+      ]
+    },
+    "src/backend/ai/prompts/study_validation_system.md": {
+      "description": "",
+      "tokens": 410,
+      "hash": "588ce83e4fa12e91",
+      "size": 1646,
+      "mtimeMs": 1796851134053.415,
+      "updatedAt": "2026-12-09T21:18:54.298Z",
+      "source": "hook"
+    },
+    "src/backend/ai/prompts/study_validation_system_en.md": {
+      "description": "",
+      "tokens": 398,
+      "hash": "18667de39a540d71",
+      "size": 1591,
+      "mtimeMs": 1796851134842.6455,
+      "updatedAt": "2026-12-09T21:18:55.078Z",
+      "source": "hook"
+    },
+    "src/backend/ai/study_validation.py": {
+      "description": "The report's study check (plan 2026-12-09): for each product of uz_intern and uz_extern and",
+      "tokens": 5785,
+      "hash": "fc7c8bec82723916",
+      "size": 20247,
+      "mtimeMs": 1796851203001.0942,
+      "updatedAt": "2026-12-09T21:20:03.258Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_OutOfTime",
+          "kind": "class",
+          "startLine": 71,
+          "endLine": 74,
+          "tokens": 12
+        },
+        {
+          "name": "_Stopped",
+          "kind": "class",
+          "startLine": 75,
+          "endLine": 79,
+          "tokens": 18
+        },
+        {
+          "name": "_Recommendation",
+          "kind": "class",
+          "startLine": 80,
+          "endLine": 87,
+          "tokens": 45
+        },
+        {
+          "name": "_Condition",
+          "kind": "class",
+          "startLine": 88,
+          "endLine": 94,
+          "tokens": 49
+        },
+        {
+          "name": "_Unit",
+          "kind": "class",
+          "startLine": 95,
+          "endLine": 103,
+          "tokens": 35
+        },
+        {
+          "name": "verdict_key",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 109,
+          "tokens": 48
+        },
+        {
+          "name": "parse_verdict",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 125,
+          "tokens": 154
+        },
+        {
+          "name": "build_report",
+          "kind": "fn",
+          "startLine": 126,
+          "endLine": 149,
+          "tokens": 259
+        },
+        {
+          "name": "StudyValidator",
+          "kind": "class",
+          "startLine": 150,
+          "endLine": 514,
+          "tokens": 4422
+        }
+      ]
+    },
+    "aiWork/classifier-bench/bench.py": {
+      "description": "Benchmark of the classifier model: Ollama models against vllm-gemma4:e2b, on the app's own code.",
+      "tokens": 1362,
+      "hash": "bc3a53aac7312a36",
+      "size": 4766,
+      "mtimeMs": 1796851231057.6948,
+      "updatedAt": "2026-12-09T21:20:31.978Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "make_client",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 50,
+          "tokens": 168
+        },
+        {
+          "name": "Recorder",
+          "kind": "class",
+          "startLine": 51,
+          "endLine": 76,
+          "tokens": 256
+        },
+        {
+          "name": "classify",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 88,
+          "tokens": 130
+        },
+        {
+          "name": "identify",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 128,
+          "tokens": 444
+        }
+      ]
+    },
+    "aiWork/classifier-bench/cases.py": {
+      "description": "Test messages with their expected answers.",
+      "tokens": 1890,
+      "hash": "c7709062ff97cdf2",
+      "size": 6612,
+      "mtimeMs": 1796851232751.7922,
+      "updatedAt": "2026-12-09T21:20:33.021Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "c",
+          "kind": "fn",
+          "startLine": 4,
+          "endLine": 7,
+          "tokens": 49
+        },
+        {
+          "name": "top",
+          "kind": "fn",
+          "startLine": 8,
+          "endLine": 69,
+          "tokens": 1054
+        },
+        {
+          "name": "k",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 113,
+          "tokens": 772
+        }
+      ]
+    },
+    "src/backend/reporting/studies.py": {
+      "description": "The study check as the PDF and the chat show it: under a product only the label and the numbers",
+      "tokens": 1079,
+      "hash": "c23845bbf8d2dfd4",
+      "size": 3776,
+      "mtimeMs": 1796883559916.5132,
+      "updatedAt": "2026-12-10T06:19:20.140Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "StudyReference",
+          "kind": "class",
+          "startLine": 22,
+          "endLine": 26,
+          "tokens": 29
+        },
+        {
+          "name": "item_studies",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 35,
+          "tokens": 123
+        },
+        {
+          "name": "study_reference_index",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 64,
+          "tokens": 400
+        },
+        {
+          "name": "summarized",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 70,
+          "tokens": 58
+        },
+        {
+          "name": "study_label",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 77,
+          "tokens": 94
+        },
+        {
+          "name": "study_verdict_label",
+          "kind": "fn",
+          "startLine": 78,
+          "endLine": 90,
+          "tokens": 140
+        },
+        {
+          "name": "study_summary",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 93,
+          "tokens": 42
+        }
+      ]
+    },
+    "aiWork/classifier-bench/score.py": {
+      "description": "Score the results/*.json files: python score.py <label> [<label> ...] [--errors].",
+      "tokens": 1224,
+      "hash": "dab1d54ee87df675",
+      "size": 4282,
+      "mtimeMs": 1796851665766.6294,
+      "updatedAt": "2026-12-09T21:27:46.697Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "classify_errors",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 38,
+          "tokens": 304
+        },
+        {
+          "name": "matches",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 42,
+          "tokens": 30
+        },
+        {
+          "name": "condition_score",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 53,
+          "tokens": 137
+        },
+        {
+          "name": "percentile",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 107,
+          "tokens": 676
+        }
+      ]
+    },
+    "aiWork/study-check/probe_job.py": {
+      "description": "A real report job with a synthetic report text: real study check, GPU switch and PDF.",
+      "tokens": 1432,
+      "hash": "a1e624b82de939cf",
+      "size": 5022,
+      "mtimeMs": 1796853811579.6885,
+      "updatedAt": "2026-12-09T22:03:32.615Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "SyntheticAI",
+          "kind": "class",
+          "startLine": 57,
+          "endLine": 136,
+          "tokens": 857
+        }
+      ]
+    },
+    "aiWork/study-check/list_urls.py": {
+      "description": "Rebuild, without any network request, the Europe PMC URLs the probes sent.",
+      "tokens": 1099,
+      "hash": "b6b0b24c6375a379",
+      "size": 3854,
+      "mtimeMs": 1796854578798.9497,
+      "updatedAt": "2026-12-09T22:16:19.045Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "url",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 98,
+          "tokens": 925
+        }
+      ]
+    },
+    "src/backend/migrations/068_study_pair_cache.sql": {
+      "description": "The study check's cache (user's decision 2026-12-10). Its key is the AI model that judged, the",
+      "tokens": 481,
+      "hash": "6efa2abb9a702b71",
+      "size": 1801,
+      "mtimeMs": 1796882854166.6184,
+      "updatedAt": "2026-12-10T06:07:34.400Z",
+      "source": "hook"
+    },
+    "aiWork/study-check/probe_cache.py": {
+      "description": "Count what a study check asks Europe PMC and the model, over a throwaway database.",
+      "tokens": 990,
+      "hash": "52f27242f611448f",
+      "size": 3470,
+      "mtimeMs": 1796882892364.8125,
+      "updatedAt": "2026-12-10T06:08:13.123Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "FakeEuropePMC",
+          "kind": "class",
+          "startLine": 26,
+          "endLine": 38,
+          "tokens": 93
+        },
+        {
+          "name": "FakeModel",
+          "kind": "class",
+          "startLine": 39,
+          "endLine": 64,
+          "tokens": 190
+        },
+        {
+          "name": "run",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 103,
+          "tokens": 455
+        }
+      ]
+    },
+    "aiWork/study-check/probe_sort.py": {
+      "description": "Update the README's sorting paragraph and show the order the PDF and the chat use.",
+      "tokens": 894,
+      "hash": "fc4e6b729928cfc3",
+      "size": 3131,
+      "mtimeMs": 1796883344418.8347,
+      "updatedAt": "2026-12-10T06:15:45.286Z",
+      "source": "hook"
+    },
+    "aiWork/study-check/probe_pdf2.py": {
+      "description": "Render a synthetic report with studies, to look at the product line and the bibliography.",
+      "tokens": 572,
+      "hash": "a44c98be67285037",
+      "size": 2012,
+      "mtimeMs": 1796883601921.1162,
+      "updatedAt": "2026-12-10T06:20:02.674Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "article",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 55,
+          "tokens": 340
+        }
+      ]
+    },
+    "src/frontend/components/StudyCacheControl.tsx": {
+      "description": "The admin's popup: the Europe PMC cache of the report's study check, invalidated whole or for one",
+      "tokens": 1847,
+      "hash": "2e8aa79d3033da6d",
+      "size": 6470,
+      "mtimeMs": 1796884703020.335,
+      "updatedAt": "2026-12-10T06:38:23.744Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "StudyCacheDialog",
+          "kind": "fn",
+          "startLine": 10,
+          "endLine": 117,
+          "tokens": 1523
+        },
+        {
+          "name": "StudyCacheControl",
+          "kind": "fn",
+          "startLine": 118,
+          "endLine": 134,
+          "tokens": 188
+        }
+      ]
+    },
+    "aiWork/study-check/probe_admin.py": {
+      "description": "The admin cache routes over a throwaway database. Argument: its URL.",
+      "tokens": 806,
+      "hash": "6f82efea84b33f30",
+      "size": 2820,
+      "mtimeMs": 1796884791899.404,
+      "updatedAt": "2026-12-10T06:39:52.710Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "counts",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 77,
+          "tokens": 418
         }
       ]
     }

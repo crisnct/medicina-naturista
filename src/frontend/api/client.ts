@@ -17,6 +17,7 @@ import type {
   KnowledgeItemsPage,
   KnowledgeSourcesPage,
   ReportGeneration,
+  StudyCacheState,
   MessagesResponse,
   GenerationLimits,
   ReportEffort,
@@ -201,6 +202,13 @@ export const api = {
   // not, so the chat can say why the first question after an Ollama restart waits.
   getEmbeddingModel: () => request<EmbeddingModelStatus>("/api/embedding-model"),
   loadEmbeddingModel: () => request<EmbeddingModelStatus>("/api/embedding-model/load", { method: "POST" }),
+  // The admin's Europe PMC cache: what it holds, and its invalidation (null: all of it).
+  getStudyCache: (language: string, signal?: AbortSignal) => request<StudyCacheState>(`/api/study-cache?language=${encodeURIComponent(language)}`, {
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
+  }),
+  clearStudyCache: (language: string, conditionId: number | null) => request<StudyCacheState>(`/api/study-cache/clear?language=${encodeURIComponent(language)}`, {
+    method: "POST", body: JSON.stringify({ conditionId }), signal: AbortSignal.timeout(30000),
+  }),
   // The admin's unload of one model from the window; answers the window's fresh state.
   unloadLocalModel: (runtime: LocalModelRuntime, id: string) => request<LocalModelsState>("/api/local-models/unload", {
     method: "POST", body: JSON.stringify({ runtime, id }),
@@ -260,6 +268,10 @@ export const api = {
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
   }),
   cancelGeneration: (jobId: string) => request<ReportGeneration>(`/api/report-generations/${encodeURIComponent(jobId)}/cancel`, {
+    method: "POST", signal: AbortSignal.timeout(15000),
+  }),
+  // Ends only the study check; the report is still published, without the studies.
+  skipStudies: (jobId: string) => request<ReportGeneration>(`/api/report-generations/${encodeURIComponent(jobId)}/skip-studies`, {
     method: "POST", signal: AbortSignal.timeout(15000),
   }),
   // The answer to the memory test a Colibri job waits on; giving up is cancelGeneration.

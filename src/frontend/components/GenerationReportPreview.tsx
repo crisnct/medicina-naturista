@@ -1,5 +1,5 @@
 import { tr } from "../lib/texts";
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { renderRecommendationText } from "../lib/inlineMarkdown";
 import { AIActivityAge } from "./AIActivityAge";
 import { GenerationStreamPreview } from "./GenerationStreamPreview";
@@ -108,22 +108,28 @@ export function GenerationReportPreview({
     .map((batch) => batch.streamTokensPerSecond ?? batch.thinkingTokensPerSecond)
     .filter((rate): rate is number => rate != null && Number.isFinite(rate) && rate >= 0);
   const totalRate = runningRates.length ? runningRates.reduce((sum, rate) => sum + rate, 0) : null;
+  // The heading shows only figures (and that a preview is incomplete): the section's name stays for
+  // screen readers. The catalog's texts open with a dash of their own, which the join replaces.
+  const bare = (value: string) => value.replace(/^\s*[—-]\s*/, "");
+  const heading = [
+    terminal && !succeeded && <span>{title}</span>,
+    total > 0 && <span>{bare(tr("interface.preview_batch_progress", { completed, total }))}</span>,
+    totalRate != null && (
+      <span title={tr("interface.preview_total_speed_hint")}>
+        {bare(tr("interface.preview_total_speed", { tokens_per_second: Math.round(totalRate) }))}
+      </span>
+    ),
+    !batches?.length && tokensPerSecond != null && Number.isFinite(tokensPerSecond) && tokensPerSecond >= 0 && (
+      <span title={tr("interface.preview_speed_hint")}>
+        {bare(tr("common.token_rate", { tokens_per_second: Math.round(tokensPerSecond) }))}
+      </span>
+    ),
+  ].filter(Boolean);
   return (
     <section className="generation-stream-preview" aria-label={title}>
-      <h4>
-        {title}
-        {total > 0 && <span>{tr("interface.preview_batch_progress", { completed, total })}</span>}
-        {totalRate != null && (
-          <span title={tr("interface.preview_total_speed_hint")}>
-            {tr("interface.preview_total_speed", { tokens_per_second: Math.round(totalRate) })}
-          </span>
-        )}
-        {!batches?.length && tokensPerSecond != null && Number.isFinite(tokensPerSecond) && tokensPerSecond >= 0 && (
-          <span title={tr("interface.preview_speed_hint")}>
-            {tr("common.token_rate", { tokens_per_second: Math.round(tokensPerSecond) })}
-          </span>
-        )}
-      </h4>
+      {heading.length > 0 && (
+        <h4>{heading.map((part, index) => <Fragment key={index}>{index > 0 && " — "}{part}</Fragment>)}</h4>
+      )}
       {batches?.length ? <div className="generation-batch-previews">
         {batches.map((batch) => <BatchPreview key={batch.index} batch={batch} total={total}
           terminal={terminal} succeeded={succeeded} pendingLabel={pendingLabel} />)}

@@ -42,16 +42,27 @@ from backend.core.contracts import (
     LoadReportConflicts,
     LoadReportHerbSafety,
     LoadReportKnowledge,
+    LoadReportRanking,
     LookupHerb,
     LookupKnowledgeLevel,
+    ProfilePayload,
     RecommendReportOutput,
     RecordReportBatchUsage,
     RecordReportMetrics,
     RenderPDF,
     ReportEffort,
     RetrievalProtocol,
+    StudyHooks,
+    StudyModelSwitch,
+    StudyReport,
+    ValidateStudies,
 )
-from backend.core.errors import ApplicationError, ModelLoadRequired, OperationCancelled
+from backend.core.errors import (
+    ApplicationError,
+    ModelLoadRequired,
+    OperationCancelled,
+    StudiesSkipped,
+)
 from backend.core.herb_agreement import herb_agreement
 from backend.core.herb_categories import category_labels, global_top_label
 from backend.core.models import (
@@ -329,6 +340,10 @@ class ConversationService:
     report_knowledge: LoadReportKnowledge | None = None
     # ... and the level 3 conflicts among the report's warnings.
     report_conflicts: LoadReportConflicts | None = None
+    # The report's study check (backend.ai.study_validation); None publishes without it.
+    validate_studies: ValidateStudies | None = None
+    # Orders the chat's products like the PDF's; None keeps the order by relevance alone.
+    report_ranking: LoadReportRanking | None = None
 
     # Measurements must never stop a report: without them the configured budget applies.
     def _learned_thinking_tokens(self) -> int | None:
@@ -1314,6 +1329,45 @@ class ConversationService:
         finally:
             self.store.finish_operation(operation)
 
+    # Checks the written report's products against published studies. A skip or a failure
+    # never loses the report: it is published without the studies, or with the ones found.
+    def _check_studies(
+        self,
+        operation: SessionOperation,
+        profile: ProfilePayload,
+        sections: ValidatedReport,
+        study_model: StudyModelSwitch | None,
+    ) -> StudyReport | None:
+        if self.validate_studies is None:
+            return None
+        payload = sections.section_payload()
+        if not safety_labels(payload):
+            return None
+        self.store.generation_studies_start(operation)
+        hooks = StudyHooks(
+            checkpoint=lambda: self.store.studies_checkpoint(operation),
+            time_left=lambda: operation.deadline - self.store.clock(),
+            progress=lambda phase, done, total: self.store.generation_studies(
+                operation, phase, done, total
+            ),
+            release_report_model=lambda: study_model.release() if study_model else None,
+            prepare_study_model=lambda model, checkpoint: (
+                study_model.prepare(model, checkpoint) if study_model else None
+            ),
+        )
+        try:
+            with operation_budget(self.budget(operation)):
+                return self.validate_studies(profile, payload, hooks)
+        except StudiesSkipped:
+            return None
+        except OperationCancelled:
+            raise
+        except Exception as exc:
+            logger.error("report_stage_failed stage=checking_studies type=%s", type(exc).__name__)
+            return StudyReport(incomplete=True)
+        finally:
+            self.store.generation_studies_end(operation)
+
     def generate(
         self,
         session: SessionData,
@@ -1321,6 +1375,7 @@ class ConversationService:
         min_score: int = 0,
         *,
         admitted: SessionOperation | None = None,
+        study_model: StudyModelSwitch | None = None,
     ) -> OperationResult:
         validate_min_score(min_score)
         generation_started_at = self.store.clock()
@@ -1368,6 +1423,7 @@ class ConversationService:
             self.store.generation_stage(operation, "validating")
             if not isinstance(sections, ValidatedReport):
                 sections = validate_report(sections, evidence)
+            studies = self._check_studies(operation, profile, sections, study_model)
             self.store.generation_stage(operation, "rendering_pdf")
             with operation_budget(self.budget(operation)):
                 # One read shared by the PDF and the chat text, so both show the same messages.
@@ -1378,7 +1434,17 @@ class ConversationService:
                     if self.report_conflicts is not None
                     else (),
                 )
-                report = self.pdf(profile, sections, evidence, min_score, herb_safety)
+                ranking = (
+                    self.report_ranking(sections.section_payload(), evidence)
+                    if self.report_ranking is not None
+                    else None
+                )
+                extra: dict[str, Any] = {}
+                if studies is not None:
+                    extra["studies"] = studies
+                if ranking is not None:
+                    extra["ranking"] = ranking
+                report = self.pdf(profile, sections, evidence, min_score, herb_safety, **extra)
             self.store.generation_stage(operation, "publishing")
             self.store.checkpoint(operation)
             report_id = secrets.token_urlsafe(18)
@@ -1395,6 +1461,8 @@ class ConversationService:
                         elapsed_seconds=elapsed_seconds,
                         ai_model=self.report_model,
                         herb_safety=herb_safety,
+                        studies=studies,
+                        ranking=ranking,
                     ),
                 ),
                 download_message(

@@ -62,6 +62,7 @@ from backend.ai.report_validation import ValidationWarning
 from backend.ai.retrieval import Retriever
 from backend.ai.search import SearchSignals, published_query_model
 from backend.ai.search import warm_up as warm_up_search
+from backend.ai.study_validation import StudyValidator
 from backend.config import Settings, configure_settings
 from backend.core.admin_notices import render_notice
 from backend.core.consent import CONSENT_VERSION
@@ -71,6 +72,7 @@ from backend.core.contracts import (
     HerbSafetyEvidencePage,
     HerbSafetyPage,
     KnowledgeKind,
+    ManageStudyCache,
     ReportEffort,
     ReportModel,
 )
@@ -118,10 +120,11 @@ from backend.integrations.gmail import send_report
 from backend.persistence.admin_notices import PostgresAdminNotices
 from backend.persistence.learning_status import PostgresLearningSnapshot
 from backend.persistence.report_metrics import PostgresReportMetricsRepository
+from backend.persistence.study_cache import PostgresStudyCache
 from backend.reporting.chat import (
     text as _text,
 )
-from backend.reporting.service import create_ranked_pdf
+from backend.reporting.service import create_ranked_pdf, load_report_ranking
 from backend.web.access_logs import OwnerAccessLogFilter
 from backend.web.body_limit import ApiBodyLimitMiddleware
 from backend.web.dependencies import Dependencies
@@ -352,6 +355,19 @@ class ResourceDecisionPayload(BaseModel):
     decision: Literal["continue", "retry"]
 
 
+# The study check while it runs; the panel's cancel button then skips only the check.
+class StudyProgressResponse(BaseModel):
+    phase: Literal["starting", "searching", "analyzing"]
+    done: int = Field(ge=0)
+    total: int = Field(ge=0)
+
+
+class StudyCacheClearRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    conditionId: int | None = Field(default=None, ge=1, le=9223372036854775807)
+
+
 class GenerateResponse(BaseModel):
     language: Literal["ro", "en"] = "ro"
     jobId: str
@@ -389,6 +405,7 @@ class GenerateResponse(BaseModel):
     errorCode: str | None = None
     message: str | None = None
     resourceCheck: ResourceCheckResponse | None = None
+    studies: StudyProgressResponse | None = None
 
 
 def _deps(request: Request) -> Dependencies:
@@ -826,6 +843,8 @@ def _conversation(
         route_conditions=deps.route_conditions or route_condition_dossiers,
         report_knowledge=deps.report_knowledge or load_report_dossiers,
         report_conflicts=deps.report_conflicts or load_report_conflicts,
+        validate_studies=deps.validate_studies,
+        report_ranking=deps.report_ranking,
     )
 
 
@@ -930,6 +949,7 @@ def get_local_models(request: Request):
     owner = getattr(request.state, "owner_authorized", False)
     # canLearn shows the admin the multilevel learning button above the window.
     can_learn = owner and deps.learning is not None
+    can_clear_cache = owner and deps.study_cache is not None
     reader = deps.local_models
     if reader is None:
         return {
@@ -943,6 +963,7 @@ def get_local_models(request: Request):
             "vramTotalGb": None,
             "canUnload": False,
             "canLearn": can_learn,
+            "canClearCache": can_clear_cache,
         }
     state = reader()
     # The host's GPU temperature, RAM and VRAM are the admin's alone.
@@ -962,6 +983,7 @@ def get_local_models(request: Request):
         **host,
         "canUnload": owner and isinstance(deps.model_runtime, VllmRuntime),
         "canLearn": can_learn,
+        "canClearCache": can_clear_cache,
     }
 
 
@@ -1083,6 +1105,33 @@ def post_learning_stop(payload: LearningStopRequest, request: Request):
 @router.post("/api/learning/retry")
 def post_learning_retry(request: Request):
     return _learning(request).retry()
+
+
+# The Europe PMC cache of the report's study check: the admin alone sees and invalidates it.
+def _study_cache(request: Request) -> ManageStudyCache:
+    if not getattr(request.state, "owner_authorized", False):
+        raise ApplicationError("MODEL_FORBIDDEN", tr("errors.study_cache_forbidden"), 403)
+    cache = _deps(request).study_cache
+    if cache is None:
+        raise ApplicationError("STUDY_CACHE_UNAVAILABLE", tr("errors.study_cache_unavailable"), 503)
+    return cache
+
+
+@router.get("/api/study-cache")
+def get_study_cache(request: Request, language: Literal["ro", "en"] = Query()):
+    return _study_cache(request).state(language)
+
+
+# Invalidates one condition's cached studies, or everything without a conditionId.
+@router.post("/api/study-cache/clear")
+def post_study_cache_clear(
+    payload: StudyCacheClearRequest,
+    request: Request,
+    language: Literal["ro", "en"] = Query(),
+):
+    cache = _study_cache(request)
+    cache.clear(payload.conditionId)
+    return cache.state(language)
 
 
 # The application's own messages for the admin (plan 2026-11-27, 8.3), in the interface language.
@@ -1508,6 +1557,13 @@ def cancel_generation(job_id: str, request: Request):
     return _generation_status(request, job_id, cancel=True)
 
 
+# Ends only the study check of a report that is already written; the PDF is still made.
+@router.post("/api/report-generations/{job_id}/skip-studies", response_model=GenerateResponse)
+def skip_studies(job_id: str, request: Request):
+    _generation_status(request, job_id)
+    return request.app.state.report_generation.skip_studies(_current(request), job_id)
+
+
 # The answer to the memory test a Colibri job waits on; "Renunta" is the cancel route above.
 @router.post("/api/report-generations/{job_id}/resource-decision", response_model=GenerateResponse)
 def resource_decision(job_id: str, payload: ResourceDecisionPayload, request: Request):
@@ -1793,6 +1849,9 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
                     model_runtime=model_runtime,
                     local_models=LocalModels(cfg) if cfg.llm_orchestrator_url else None,
                     admin_notices=PostgresAdminNotices(get_pool),
+                    validate_studies=StudyValidator(cfg) if cfg.europe_pmc_enabled else None,
+                    report_ranking=load_report_ranking,
+                    study_cache=PostgresStudyCache(get_pool),
                     learning=LearningControl(
                         cfg,
                         PostgresLearningSnapshot(get_pool, knowledge_models(cfg)),
@@ -1916,6 +1975,8 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
                     runtime.model_runtime.close()
                 if runtime and isinstance(runtime.local_models, LocalModels):
                     runtime.local_models.close()
+                if runtime and isinstance(runtime.validate_studies, StudyValidator):
+                    runtime.validate_studies.close()
                 if classifier:
                     classifier.close()
                 if auth:

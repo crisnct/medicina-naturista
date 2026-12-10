@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-09T20:26:12.687Z
-> Files: 807 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-10T06:39:52.713Z
+> Files: 829 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -251,6 +251,7 @@
 - `gen_compare.py` — Throwaway: the same 10-product generation batch with one model; saves the raw answer, no DB writes. (~654 tok)
 - `gen_single.py` — Throwaway: HERB_SAFETY_MINISTRAL_BATCH_SIZE=1 -- ten known products, one request each; no DB writes. (~649 tok)
 - `inspect_file_format.py` — Scratch: reproduce the JSON file byte-for-byte and find its sort order. (~853 tok)
+- `l2_gemma_bench.py` — One-off: level 2 safety generation, ollama ministral-3:8b vs vLLM gemma4-e2b (read-only). (~1713 tok)
 - `merge_safety.py` — Scratch: merge the database rows missing from herb_safety_messages.json into the file. (~1967 tok)
 - `patch_deepseek.py` — One-off patch: remove the DeepSeek stage from the safety extension (run once, then delete). (~3330 tok)
 - `patch_ds_default.py` — patch (~1119 tok)
@@ -274,6 +275,12 @@
 - `vllm_thinking_budget_check.py` — Phase 0: does vLLM's Chat Completions honor thinking_token_budget with a JSON schema? (~857 tok)
 - `why_dedup_rejected.py` — Throwaway: send the products still without a cached grouping to gemma, one by one, and show (~604 tok)
 - `xm_edit_e4a.py` — Add the E4a knowledge build control to architecture/local-ai-models.xmind (content.xml + evidence). (~2704 tok)
+
+## aiWork/classifier-bench/
+
+- `bench.py` — Benchmark of the classifier model: Ollama models against vllm-gemma4:e2b, on the app's own code. (~1362 tok)
+- `cases.py` — Test messages with their expected answers. (~1890 tok)
+- `score.py` — Score the results/*.json files: python score.py <label> [<label> ...] [--errors]. (~1224 tok)
 
 ## aiWork/e10b-rules/
 
@@ -430,6 +437,10 @@
 - `pilot.py` — E10 pilot: the grouping of the published RO level 2 dossiers into themes (plan 5.3, step 0). (~3144 tok)
 - `vector_variants.py` — Which text should a condition dossier's vector (L2) be made from? Four variants, measured on the (~3106 tok)
 
+## aiWork/l1-gemma-vs-qwen/
+
+- `bench.py` — Read-only comparison of the level-1 classifier: Ollama qwen3.5:9b vs vLLM gemma4-e2b. (~2231 tok)
+
 ## aiWork/l5-pilot/
 
 - `common.py` — F0 pilot of level 5 (plan aiPlans/2026-12-08-nivelul-l5-visare-si-tribunal.md): shared helpers. (~633 tok)
@@ -497,6 +508,15 @@
 ## aiWork/srcmsg/
 
 - `data.py` — Working list of the source safety messages (plan 2026-12-09): targets, type, RO text, EN text. (~12916 tok)
+
+## aiWork/study-check/
+
+- `list_urls.py` — Rebuild, without any network request, the Europe PMC URLs the probes sent. (~1099 tok)
+- `probe_admin.py` — The admin cache routes over a throwaway database. Argument: its URL. (~806 tok)
+- `probe_cache.py` — Count what a study check asks Europe PMC and the model, over a throwaway database. (~990 tok)
+- `probe_job.py` — A real report job with a synthetic report text: real study check, GPU switch and PDF. (~1432 tok)
+- `probe_pdf2.py` — Render a synthetic report with studies, to look at the product line and the bibliography. (~572 tok)
+- `probe_sort.py` — Update the README's sorting paragraph and show the order the PDF and the chat use. (~894 tok)
 
 ## aiWork/translate/out/
 
@@ -761,6 +781,8 @@
 - `search_formula_learning.py` — Learning a better search score formula (plan 2026-11-27, 8.5 and 8.6, stage E13), with no I/O. (~6281 tok)
 - `search_formula_repository.py` — SQL of the search formula evaluation (migration 059 and the citation log of 046): the host's build (~1857 tok)
 - `search.py` — Offline search over the Postgres-backed medical index. Every fragment gets (~11038 tok)
+- `study_terms.py` — The names a study search uses: only English and Latin ones go to Europe PMC. (~1478 tok)
+- `study_validation.py` — The report's study check (plan 2026-12-09): for each product of uz_intern and uz_extern and (~5785 tok)
 - `vllm_embed_server.py` — Life cycle of the `vllm-embed` Compose service for an index build. (~1684 tok)
 
 ## src/backend/ai/prompts/
@@ -791,6 +813,9 @@
 - `knowledge_l5_tournament_system.md` (~217 tok)
 - `message_classification_system.md` — Role (~3931 tok)
 - `search_formula_comment_system.md` (~283 tok)
+- `study_condition_translation_system.md` (~92 tok)
+- `study_validation_system_en.md` (~398 tok)
+- `study_validation_system.md` (~410 tok)
 
 ## src/backend/ai/prompts/en/
 
@@ -838,6 +863,7 @@
 
 ## src/backend/integrations/
 
+- `europe_pmc.py` — Europe PMC's REST API: paged search and the full text of open access articles. (~2435 tok)
 - `gmail.py` — Gmail API delivery for generated reports. (~2035 tok)
 
 ## src/backend/migrations/
@@ -882,12 +908,15 @@
 - `061_knowledge_level_five.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~470 tok)
 - `063_learning_levels_renumbered.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~696 tok)
 - `065_herbs_astragal_clay_chlorophyll_wheat_germ.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~989 tok)
+- `067_study_validation_cache.sql` — Cache of the report's study check against Europe PMC (plan 2026-12-09). No row holds patient (~422 tok)
+- `068_study_pair_cache.sql` — The study check's cache (user's decision 2026-12-10). Its key is the AI model that judged, the (~481 tok)
 
 ## src/backend/persistence/
 
 - `admin_notices.py` — The admin's messages table (migration 057): the build scripts write, the admin's chat reads. (~837 tok)
 - `learning_status.py` — Read-only snapshot of the multilevel knowledge runs for the learning control, in one short (~1234 tok)
 - `report_metrics.py` — Short, bounded transactions for published report measurements. (~1057 tok)
+- `study_cache.py` — Postgres cache of the study check (migration 067). A cache failure is a miss, never an error: (~1415 tok)
 
 ## src/backend/reporting/
 
@@ -895,6 +924,7 @@
 - `pdf.py` — Readable Romanian PDF report with source references next to each claim. (~15791 tok)
 - `recommendations.py` — Pure label extraction and PDF-only ordering of recommendation copies. (~820 tok)
 - `service.py` — Prepare database-derived PDF scores before entering the pure renderer. (~813 tok)
+- `studies.py` — The study check as the PDF and the chat show it: under a product only the label and the numbers (~1079 tok)
 
 ## src/backend/resources/
 
@@ -956,6 +986,7 @@
 - `PrivacyNotice.tsx` — svgProps (~1260 tok)
 - `ReportFeedbackPanel.tsx` — SCORES (~1223 tok)
 - `SearchSignals.test.tsx` — tree (~1596 tok)
+- `StudyCacheControl.tsx` — The admin's popup: the Europe PMC cache of the report's study check, invalidated whole or for one (~1847 tok)
 - `TypingIndicator.tsx` — A slow status ring and elapsed time while retrieval or report generation is pending. (~466 tok)
 
 ## src/frontend/hooks/

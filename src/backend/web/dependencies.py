@@ -17,12 +17,14 @@ from backend.core.contracts import (
     LoadReportConflicts,
     LoadReportHerbSafety,
     LoadReportKnowledge,
+    LoadReportRanking,
     LookupHerb,
     LookupHerbEvidence,
     LookupHerbImage,
     LookupHerbSafety,
     LookupHerbSafetyEvidence,
     LookupKnowledgeLevel,
+    ManageStudyCache,
     ReadLocalModels,
     RecommendReportOutput,
     RecordReportBatchUsage,
@@ -31,6 +33,7 @@ from backend.core.contracts import (
     ReportModel,
     ReportModelRuntime,
     RetrievalProtocol,
+    ValidateStudies,
 )
 from backend.core.owner_auth import OwnerAuth
 from backend.core.rate_limits import RateLimiter
@@ -75,3 +78,8 @@ class Dependencies:
     route_conditions: IdentifyCondition | None = None
     report_knowledge: LoadReportKnowledge | None = None
     report_conflicts: LoadReportConflicts | None = None
+    # The report's study check; None (tests, EUROPE_PMC_ENABLED=false) publishes without it.
+    validate_studies: ValidateStudies | None = None
+    study_cache: ManageStudyCache | None = None
+    # None (tests) orders the chat by relevance alone; the PDF then reads its own ranking.
+    report_ranking: LoadReportRanking | None = None

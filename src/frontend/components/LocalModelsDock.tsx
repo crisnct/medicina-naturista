@@ -4,6 +4,7 @@ import { useLocalModels, useUnloadLocalModel } from "../hooks/useLocalModels";
 import { locale, tr } from "../lib/texts";
 import { GpuTemperature } from "./GpuTemperature";
 import { LearningControl } from "./LearningControl";
+import { StudyCacheControl } from "./StudyCacheControl";
 
 const RUNTIMES: LocalModelRuntime[] = ["ollama", "vllm", "colibri"];
 const RUNTIME_LABELS = {
@@ -118,7 +119,12 @@ export function LocalModelsDock() {
     }
   };
 
-  const learning = state?.canLearn ? <LearningControl /> : null;
+  const learning = (
+    <>
+      {state?.canLearn && <LearningControl />}
+      {state?.canClearCache && <StudyCacheControl />}
+    </>
+  );
   const temperature = <HostUsage state={state} />;
   if (!open) {
     return (

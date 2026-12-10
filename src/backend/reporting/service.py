@@ -8,7 +8,7 @@ from typing import Any
 from backend.ai.herb_repository import load_herb_benefit_scores
 from backend.ai.herbs import load_herbs
 from backend.ai.report_validation import ValidatedReport
-from backend.core.contracts import ReportHerbSafety
+from backend.core.contracts import ReportHerbSafety, ReportRanking, StudyReport
 from backend.core.language import current_language, language_scope, validate_language
 from backend.reporting.pdf import create_pdf
 from backend.reporting.recommendations import (
@@ -52,6 +52,16 @@ def product_fragments(
     return result
 
 
+def load_report_ranking(
+    payload: dict[str, list[dict[str, Any]]],
+    evidence: dict[str, dict[str, Any]],
+) -> ReportRanking:
+    return ReportRanking(
+        load_herb_benefit_scores(recommendation_labels(payload)),
+        product_fragments(payload, evidence),
+    )
+
+
 def create_ranked_pdf(
     profile: dict[str, Any],
     sections: ValidatedReport | dict[str, list[dict[str, Any]]],
@@ -60,17 +70,20 @@ def create_ranked_pdf(
     herb_safety: Sequence[ReportHerbSafety] = (),
     *,
     ai_model: str | None = None,
+    studies: StudyReport | None = None,
+    ranking: ReportRanking | None = None,
 ) -> bytes:
     with language_scope(validate_language(profile.get("language", current_language()))):
         payload = sections.section_payload() if isinstance(sections, ValidatedReport) else sections
-        scores = load_herb_benefit_scores(recommendation_labels(payload))
+        ranking = ranking or load_report_ranking(payload, evidence)
         return create_pdf(
             profile,
             sections,
             evidence,
             min_score,
             ai_model=ai_model,
-            herb_scores=scores,
-            product_fragments=product_fragments(payload, evidence),
+            herb_scores=ranking.herb_scores,
+            product_fragments=ranking.product_fragments,
             herb_safety=herb_safety,
+            studies=studies,
         )

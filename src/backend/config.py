@@ -8,7 +8,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import MappingProxyType
-from typing import Literal
+from typing import Literal, cast
 from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
@@ -448,6 +448,16 @@ class Settings:
     report_shutdown_timeout_seconds: int = 20
     session_reconnect_grace_seconds: int = 30
     operation_reservation_bytes: int = 65536
+    # The report's study check against Europe PMC (backend.ai.study_validation).
+    europe_pmc_enabled: bool = True
+    europe_pmc_base_url: str = "https://www.ebi.ac.uk/europepmc/webservices/rest"
+    europe_pmc_max_requests_per_second: int = 10
+    europe_pmc_timeout_seconds: int = 60
+    study_validation_model: ReportModel = "vllm-qwen3.5:4b"
+    study_validation_workers: int = 4
+    # 0 reads every article a search finds.
+    study_validation_max_articles_per_pair: int = 30
+    study_validation_support_percent: int = 60
     owner_key: str = field(default="", repr=False)
     cookie_secure: bool = False
     public_root_path: str = ""
@@ -647,6 +657,26 @@ class Settings:
             report_shutdown_timeout_seconds=_int("REPORT_SHUTDOWN_TIMEOUT_SECONDS", 20, env=env),
             session_reconnect_grace_seconds=_int("SESSION_RECONNECT_GRACE_SECONDS", 30, env=env),
             operation_reservation_bytes=_int("OPERATION_RESERVATION_BYTES", 65536, env=env),
+            europe_pmc_enabled=_bool("EUROPE_PMC_ENABLED", True, env=env),
+            europe_pmc_base_url=env.get(
+                "EUROPE_PMC_BASE_URL", "https://www.ebi.ac.uk/europepmc/webservices/rest"
+            )
+            .strip()
+            .rstrip("/"),
+            europe_pmc_max_requests_per_second=_int(
+                "EUROPE_PMC_MAX_REQUESTS_PER_SECOND", 10, env=env
+            ),
+            europe_pmc_timeout_seconds=_int("EUROPE_PMC_TIMEOUT_SECONDS", 60, env=env),
+            study_validation_model=cast(
+                ReportModel,
+                env.get("STUDY_VALIDATION_MODEL", "vllm-qwen3.5:4b").strip().lower(),
+            ),
+            study_validation_workers=_int("STUDY_VALIDATION_WORKERS", 4, env=env),
+            # 0 is a value here (no cap), which _int does not accept.
+            study_validation_max_articles_per_pair=int(
+                env.get("STUDY_VALIDATION_MAX_ARTICLES_PER_PAIR", "").strip() or 30
+            ),
+            study_validation_support_percent=_int("STUDY_VALIDATION_SUPPORT_PERCENT", 60, env=env),
             owner_key=env.get("OWNER_KEY", ""),
             cookie_secure=_bool("COOKIE_SECURE", False, env=env),
             public_root_path=env.get("PUBLIC_ROOT_PATH", env.get("GRADIO_ROOT_PATH", "")).rstrip(
@@ -660,8 +690,36 @@ class Settings:
             ollama_key=env.get("OLLAMA_API_KEY", "").strip(),
         )
 
+    # The study check's own limits. Europe PMC asks clients to stay at 10 requests per second.
+    def _validate_study_settings(self) -> None:
+        parsed = urlsplit(self.europe_pmc_base_url)
+        if (
+            parsed.scheme != "https"
+            or not parsed.hostname
+            or parsed.username
+            or parsed.password
+            or parsed.query
+            or parsed.fragment
+        ):
+            raise ValueError("europe_pmc_base_url must be an HTTPS URL without credentials")
+        for name, minimum, maximum in (
+            ("europe_pmc_max_requests_per_second", 1, 10),
+            ("europe_pmc_timeout_seconds", 1, None),
+            ("study_validation_workers", 1, 16),
+            ("study_validation_max_articles_per_pair", 0, None),
+            ("study_validation_support_percent", 1, 100),
+        ):
+            value = getattr(self, name)
+            if value < minimum or (maximum is not None and value > maximum):
+                limit = f"{minimum}-{maximum}" if maximum is not None else f">= {minimum}"
+                raise ValueError(f"{name.upper()} must be {limit}")
+        spec = REPORT_MODELS.get(self.study_validation_model)
+        if spec is None or spec.provider != "vllm":
+            raise ValueError("STUDY_VALIDATION_MODEL must be a vLLM model of the report catalog")
+
     # Reject an unknown provider even when Settings is built directly (tests).
     def __post_init__(self) -> None:
+        self._validate_study_settings()
         object.__setattr__(
             self,
             "report_generation_models",

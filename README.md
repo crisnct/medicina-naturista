@@ -973,6 +973,14 @@ The `.env` file is ignored by Git. The main values recognized by the application
 | `REPORT_BATCH_WORKERS` | `2` | Positive integer: the maximum number of batches processed simultaneously in the active report. `1` processes in succession. It does not change the limit of a single active report. It is passed explicitly to the application through Docker Compose. The report panel (admin only) has an editable field from `0` to `300`, starting at `0` (in succession); `0` is sent as `1`. |
 | `CONDITION_AI_LOCAL_BASE` | `http://localhost:11434/v1` (direct) / `http://host.docker.internal:11434/v1` (Compose) | The Ollama address on the host, used for message classification and condition identification. |
 | `CONDITION_AI_TIMEOUT_SECONDS` | `10` | Timeout for condition identification through local Ollama. |
+| `EUROPE_PMC_ENABLED` | `true` | The [study check](#study-check-europe-pmc) of a report. |
+| `EUROPE_PMC_BASE_URL` | `https://www.ebi.ac.uk/europepmc/webservices/rest` | HTTPS, without credentials. |
+| `EUROPE_PMC_MAX_REQUESTS_PER_SECOND` | `10` | 1-10, for all requests of the process together. |
+| `EUROPE_PMC_TIMEOUT_SECONDS` | `60` | Per request; Europe PMC takes from half a second to a minute. |
+| `STUDY_VALIDATION_MODEL` | `vllm-qwen3.5:4b` | A vLLM model of the report catalog. |
+| `STUDY_VALIDATION_WORKERS` | `4` | 1-16 model requests at once. |
+| `STUDY_VALIDATION_MAX_ARTICLES_PER_PAIR` | `30` | Per product and condition; `0` reads them all. |
+| `STUDY_VALIDATION_SUPPORT_PERCENT` | `60` | From this support a relevant study validates the product. |
 | `MESSAGE_CLASSIFICATION_TIMEOUT_SECONDS` | `10` | Timeout for classification through local Ollama, independent of condition identification. |
 | `MESSAGE_CLASSIFICATION_MAX_OUTPUT_TOKENS` | `300` | The classification JSON budget. |
 | `CONDITION_AI_MAX_OUTPUT_TOKENS` | `300` | The answer limit (a small JSON) for condition identification. |
@@ -1047,6 +1055,7 @@ If Google rejects the refresh with `invalid_grant`, first check whether the vali
 - 🧹 conversations and PDFs stay only in process memory, separated per tab; closing notified to the server, expiry or restart removes them. No medical information of the patient is written to the database;
 - 🔢 `report_evidence_log` stores only content hashes and score signals of the fragments of each report, never their text;
 - 📚 besides the profile and the approved fragments, the report model, local or in the cloud, receives the level 4 dossiers of the report's conditions: a synthesis derived from the whole local library (statements, doses, product names, without the fragments' places);
+- 🔬 the study check of a report sends Europe PMC (EBI) only the English and Latin names of the recommended products and the English name and synonyms of the conditions: no message, no profile, no fragment. The articles and the recommendations are judged by a local vLLM model. The Postgres cache of the check keeps, per AI model, condition ID and product ID, the articles found and what the report says about them, with no patient text (a condition outside the catalog is not cached). Its logs carry only counts, durations and HTTP codes. `EUROPE_PMC_ENABLED=false` switches it off;
 - 🚫 xAI requests use `store=false` (for DeepSeek, Hugging Face and Ollama the parameter is not sent; their retention policies apply);
 - 🩺 the answers are informative and must be medically verified before use.
 
@@ -1268,7 +1277,7 @@ For Ollama, `format` receives the JSON schema of the five sections (including th
 
 The code combines the batches in their initial order: only identical texts in the same section are removed, with their sources merged; different variants, doses and warnings are kept, and so are distinct recipes. This is no semantic reconciliation or clinical validation.
 
-In the PDF, the items in `uz_intern`, `uz_extern`, `alte_recomandari` and `atentionari` are sorted by the number of distinct cited fragments (two fragments from one document count twice), ties broken by the highest relevance, then the number of distinct references, then the initial position. The count **X** in `● (57) Elderberry fruit tincture: …` is the number of `herbs_benefits` rows of the plant(s) identified in the item name (the maximum if several), without filtering by the report's condition; it is omitted when zero, reflects indexed associations rather than clinical efficacy, and does not influence the sort.
+In the PDF and in the chat, the items of `uz_intern`, `uz_extern` and `alte_recomandari` are sorted by their labels, in this order: **Validat** first (a study supports it), then the match percentage (the highest relevance among the cited fragments that name the product), then the number of conditions it is useful in; ties go to the summed relevance of those fragments, then to the initial position. `atentionari` is alphabetical. The number of conditions is the count of `herbs_benefits` rows of the plant(s) identified in the item name (the maximum if several), without filtering by the report's condition; it is not shown when zero and reflects indexed associations rather than clinical efficacy.
 
 ### Failure, cancellation and previews
 
@@ -1353,6 +1362,23 @@ python -m venv .venv-kge
 - **Level 6 precautions among the warnings (plan 6.3, D10, D18, E11c).** From the published level 6, the safety conflicts marked for the report (a use the corpus recommends against a W path with a risk or against the product's existing warning) about a product the recommendations name in one of the report's catalog conditions follow that product's conflicts: “Precaution deduced from the corpus, not directly supported (level L6, not a source): <text>”. The existing safety messages are unchanged; nothing else of level 6 enters the report.
 
 The gate of this stage is a blind A/B comparison on 20 reports (`aiWork/e9-check/ab_reports.py`, the same fragments with and without the dossier and conflicts, in random order).
+
+### Study check (Europe PMC)
+
+After the report model has written the report and before the PDF, the stage `checking_studies` looks for published studies about the products of **Internal use** and **External use** (`backend/ai/study_validation.py`, plan `aiplans/2026-12-09-validare-europe-pmc-produse-raport.md`).
+
+1. **Pairs:** each catalog product named by a recommendation's label, with each condition of the report.
+2. **Search:** `TITLE_ABS` with every English and Latin name of the product (`elder` is left out, since in articles it means an old person) and the condition's English name and synonyms, restricted to `OPEN_ACCESS:y AND HAS_FT:y`. The catalog's synonyms mix Romanian and English, so each is classified with the shipped Hunspell word lists and only the clearly Romanian ones are left out. A condition the AI named outside the catalog is translated by the local identification model. The first `STUDY_VALIDATION_MAX_ARTICLES_PER_PAIR` results (30) are read, in Europe PMC's relevance order.
+3. **Text:** the Discussion and Conclusions sections of each article's `fullTextXML`; without them, the abstract (marked as such in the report).
+4. **Verdict:** `STUDY_VALIDATION_MODEL` (`vllm-qwen3.5:4b`) says whether the article is about this product and condition, how much it supports the recommendation (0-100%) and sums it up in the report's language. Another report model gives the GPU to it first, and back to the knowledge builds when the job ends.
+
+In the PDF and the chat a recommendation supported by at least one relevant study (`STUDY_VALIDATION_SUPPORT_PERCENT`, 60) carries the red label **Validat** (EN **Validated**) and, under it, the line **Validat de studii științifice [n]** with the numbers of the studies that support it. Every detail is in the bibliography, numbered after the internal sources: each study found, what it says about each product (percentage and summary) and its link.
+
+The job shows its progress (pairs searched, then studies analyzed). While the check runs, the cancel button stops **only the check** (`POST /api/report-generations/{jobId}/skip-studies`): the PDF is then made without labels and studies. The check has its own report time limit and stops by itself in time for the PDF; when Europe PMC or the model fail, the report is published with what was found and the chat says the check could not finish. Requests are limited to `EUROPE_PMC_MAX_REQUESTS_PER_SECOND` (at most 10). The study check is not clinical validation.
+
+**Cache** (migrations `067`, `068`). The key is the AI model that judged (`STUDY_VALIDATION_MODEL`), the medical condition's ID and the natural product's ID. The verdict is about the product and the condition, not about the report's wording: the model does not see the recommendation, so the same summary serves internal and external use and any dose. `study_pairs` keeps the articles each key's search found and `study_findings` the percentage and summary of each, per report language: a known key asks neither Europe PMC nor the model, and never expires. Another model is a new key: it searches once and judges the stored article texts again. A condition outside the catalog has no ID, so it is searched and judged every time. To redo a pair (for newer studies, or after the prompt changes), delete its row, and its findings go with it, for example `DELETE FROM study_pairs WHERE herb_id=(SELECT id FROM herbs WHERE latin='sambucus nigra');`. Raising the articles-per-pair limit does not widen a pair already searched. What failed (a search, a download, a verdict) is not stored and is tried again.
+
+The administrator invalidates the cache from the **Cache** button under the multilevel learning one: all of it, or one condition's (its searches and findings for every product and model, and the article texts no other condition uses). Routes `GET /api/study-cache` and `POST /api/study-cache/clear`, 403 for everyone else.
 
 ### Startup and diagnostics
 

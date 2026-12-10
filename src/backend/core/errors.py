@@ -24,3 +24,7 @@ class LocalModelBusy(Exception):
 class ModelLoadRequired(Exception):
     """A local model must be loaded before this step, and the caller asked to load it itself
     (the chat says why the message waits); nothing was changed."""
+
+
+class StudiesSkipped(Exception):
+    """The user skipped the report's study check; the report is published without it."""

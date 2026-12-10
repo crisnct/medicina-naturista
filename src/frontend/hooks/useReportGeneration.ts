@@ -15,9 +15,19 @@ const stages: Record<string, string> = {
   get checking_resources() { return tr("interface.generation_checking_resources_stage"); }, get awaiting_resources() { return tr("interface.generation_awaiting_resources_stage"); },
   get warming_model() { return tr("interface.generation_warming_model_stage"); },
   get preparing() { return tr("interface.generation_prepare_stage"); }, get generating() { return tr("interface.generation_write_stage"); }, get validating() { return tr("interface.generation_validate_stage"); },
+  get checking_studies() { return tr("interface.generation_checking_studies_stage"); },
   get rendering_pdf() { return tr("interface.generation_pdf_stage"); }, get publishing() { return tr("interface.generation_publish_stage"); },
 };
 const stageOrder = Object.keys(stages);
+
+// The study check's own progress; while its model is loaded, the job's model stage says so.
+function studyLabel(job: ReportGeneration): string | undefined {
+  const studies = job.studies;
+  if (!studies || job.stage !== "checking_studies" || !studies.total) return undefined;
+  const counts = { done: studies.done, total: studies.total };
+  return studies.phase === "searching" ? tr("interface.generation_studies_searching", counts)
+    : studies.phase === "analyzing" ? tr("interface.generation_studies_analyzing", counts) : undefined;
+}
 
 function currentGeneration(sessionJob: ReportGeneration, polledJob?: ReportGeneration): ReportGeneration {
   if (!polledJob || polledJob.jobId !== sessionJob.jobId) return sessionJob;
@@ -28,7 +38,8 @@ function currentGeneration(sessionJob: ReportGeneration, polledJob?: ReportGener
   }
   if (activeGeneration(sessionJob) && activeGeneration(polledJob)
     && (sessionJob.previewVersion ?? 0) > (polledJob.previewVersion ?? 0)) return sessionJob;
-  if (activeGeneration(sessionJob) && activeGeneration(polledJob)
+  // The study check goes back to the model stages when it loads its model.
+  if (activeGeneration(sessionJob) && activeGeneration(polledJob) && !polledJob.studies
     && stageOrder.indexOf(sessionJob.stage) > stageOrder.indexOf(polledJob.stage)) return sessionJob;
   return polledJob;
 }
@@ -68,6 +79,12 @@ export function useReportGeneration(
     mutationFn: api.cancelGeneration,
     onSuccess: (job) => { client.setQueryData(["report-generation", job.jobId], job); update(job); },
     onError: (error) => setBanner(errorMessage(error, tr("interface.generation_cancel_failed"))),
+  });
+
+  const skip = useMutation({
+    mutationFn: api.skipStudies,
+    onSuccess: (job) => { client.setQueryData(["report-generation", job.jobId], job); update(job); },
+    onError: (error) => setBanner(errorMessage(error, tr("interface.generation_skip_studies_failed"))),
   });
 
   const decide = useMutation({
@@ -170,12 +187,14 @@ export function useReportGeneration(
     const aiActivity = activeGeneration(job) && job.stage === "generating" && !queries[index]?.error
       ? job.aiActivity : undefined;
     feedback[job.searchId] = {
-      message: "", progress: !activeGeneration(job) ? tr("interface.generation_stopping") : queries[index]?.error ? tr("interface.generation_connection_lost") : job.stage === "queued" && job.queuePosition ? tr("interface.generation_queue_position", { position: job.queuePosition }) : (aiActivity ? AI_ACTIVITY_LABELS[aiActivity.phase] : undefined) ?? stages[job.stage] ?? tr("interface.generation_preparing"),
-      cancel: activeGeneration(job) ? () => cancel.mutate(job.jobId) : undefined,
+      message: "", progress: !activeGeneration(job) ? tr("interface.generation_stopping") : queries[index]?.error ? tr("interface.generation_connection_lost") : job.stage === "queued" && job.queuePosition ? tr("interface.generation_queue_position", { position: job.queuePosition }) : job.studies && skip.variables === job.jobId && !skip.isError ? tr("interface.generation_studies_stopping") : studyLabel(job) ?? (aiActivity ? AI_ACTIVITY_LABELS[aiActivity.phase] : undefined) ?? stages[job.stage] ?? tr("interface.generation_preparing"),
+      cancel: activeGeneration(job) ? () => (job.studies ? skip : cancel).mutate(job.jobId) : undefined,
+      studies: activeGeneration(job) ? job.studies ?? undefined : undefined,
       generationId: job.jobId,
       generationStartedAt: job.startedAt,
       waitingInQueue: job.state === "accepted" || job.stage === "queued",
-      modelStage: activeGeneration(job) && MODEL_STAGES.includes(job.stage) ? job.stage as ModelStage : undefined,
+      // The report is written when the study check changes models: no warm-up window then.
+      modelStage: activeGeneration(job) && !job.studies && MODEL_STAGES.includes(job.stage) ? job.stage as ModelStage : undefined,
       resourceCheck: activeGeneration(job) && job.stage === "awaiting_resources" ? job.resourceCheck : undefined,
       decideResources: activeGeneration(job) && job.stage === "awaiting_resources"
         ? (decision) => decide.mutate({ jobId: job.jobId, decision }) : undefined,

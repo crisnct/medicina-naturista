@@ -25,7 +25,11 @@ from reportlab.platypus import (
 
 from backend.ai.conditions import find_conditions, resolve_query
 from backend.ai.report_validation import ValidatedReport, partial_notice
-from backend.core.contracts import ReportHerbSafety
+from backend.core.contracts import (
+    RecommendationStudies,
+    ReportHerbSafety,
+    StudyReport,
+)
 from backend.core.language import current_language
 from backend.core.texts import tr
 from backend.reporting.recommendations import (
@@ -37,6 +41,14 @@ from backend.reporting.recommendations import (
     split_recommendation,
     warning_entries,
     warning_sort_key,
+)
+from backend.reporting.studies import (
+    item_studies,
+    study_label,
+    study_reference_index,
+    study_summary,
+    study_verdict_label,
+    supporting_numbers,
 )
 
 SECTION_KEYS = ("uz_intern", "nutritie", "uz_extern", "alte_recomandari", "atentionari")
@@ -465,25 +477,30 @@ def item_relevance_percent(
     return max(_cited_relevances(item, evidence, only).values(), default=None)
 
 
-# Sort every report section by the best relevance_percent among the fragments it cites
-# (for herb sections, only fragments naming the product) as displayed, i.e. rounded; ties
-# go to the item useful for more conditions (herb sections carry BENEFIT_COUNT), then to
-# the summed relevance of those distinct fragments, then to original position. The warnings
-# section shows no relevance and is alphabetical instead.
+# Sort every report section by the item's labels, in their order: the products a study validates
+# first; then the best relevance_percent among the fragments cited (for herb sections, only
+# fragments naming the product) as displayed, i.e. rounded; then the item useful for more
+# conditions (herb sections carry BENEFIT_COUNT). Ties go to the summed relevance of those distinct
+# fragments, then to original position. The warnings section is alphabetical instead.
 def sort_sections_by_relevance(
     sections: dict[str, list[dict[str, Any]]],
     evidence: dict[str, dict[str, Any]],
     product_fragments: Mapping[str, frozenset[str]] | None = None,
+    studies: StudyReport | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
-    """Order sections by the best cited relevance_percent; warnings alphabetically."""
+    """Order sections by validation, relevance and use count; warnings alphabetically."""
 
     def sort_key(
-        pair: tuple[int, dict[str, Any]], fragments: Mapping[str, frozenset[str]] | None
-    ) -> tuple[float, int, float, int]:
+        pair: tuple[int, dict[str, Any]],
+        section: str,
+        fragments: Mapping[str, frozenset[str]] | None,
+    ) -> tuple[bool, float, int, float, int]:
         index, item = pair
+        found = item_studies(studies, section, item)
         relevances = _cited_relevances(item, evidence, product_fragment_ids(item, fragments))
         shown_relevance = round(max(relevances.values())) if relevances else float("-inf")
         return (
+            not (found and found.validated),
             -shown_relevance,
             -(item.get(BENEFIT_COUNT) or 0),
             -sum(relevances.values()),
@@ -496,7 +513,9 @@ def sort_sections_by_relevance(
             ordered[section] = sorted(items, key=warning_sort_key)
             continue
         fragments = product_fragments if section in HERB_SECTIONS else None
-        indexed_items = sorted(enumerate(items), key=lambda pair: sort_key(pair, fragments))
+        indexed_items = sorted(
+            enumerate(items), key=lambda pair: sort_key(pair, section, fragments)
+        )
         ordered[section] = [item for _, item in indexed_items]
     return ordered
 
@@ -1041,6 +1060,7 @@ def format_recommendation(
     relevance_percent: float | None = None,
     *,
     stacked: bool = False,
+    validated: bool = False,
 ) -> str:
     """Render a bold bullet and label, then relevance and use chips above the description.
 
@@ -1050,6 +1070,9 @@ def format_recommendation(
     """
     label, description = split_recommendation(text)
     chips = []
+    # Supported by at least one published study.
+    if validated:
+        chips.append(_chip(tr("report.study_validated_chip"), "#FFFFFF", "#C62828"))
     if relevance_percent is not None:
         percent = f"{relevance_percent:.0f}"
         chips.append(_chip(tr("report.relevance_chip", percent=percent), "#0F5C5E", "#DDF1EC"))
@@ -1147,6 +1170,7 @@ def create_pdf(
     herb_scores: Mapping[str, int] | None = None,
     product_fragments: Mapping[str, frozenset[str]] | None = None,
     herb_safety: Sequence[ReportHerbSafety] = (),
+    studies: StudyReport | None = None,
 ) -> bytes:
     regular, bold = _register_fonts()
     styles = getSampleStyleSheet()
@@ -1302,8 +1326,10 @@ def create_pdf(
         "atentionari",
     )
     sections = attach_herb_benefit_counts(sections, herb_scores or {})
-    sections = sort_sections_by_relevance(sections, evidence, product_fragments)
+    sections = sort_sections_by_relevance(sections, evidence, product_fragments, studies)
     reference_numbers, references = build_reference_index(sections, evidence)
+    study_numbers, study_references = study_reference_index(sections, studies, len(references) + 1)
+    study_targets: dict[str, str] = {}
     source_targets: dict[str, str] = {}
 
     def citations_for(item: dict[str, Any]) -> list[str]:
@@ -1326,12 +1352,27 @@ def create_pdf(
         text: str,
         citations: list[str],
         anchor: str,
+        studies_line: str = "",
     ) -> None:
         for source in citations:
             source_targets.setdefault(source, anchor)
-        section_content.append(
-            Paragraph(f'<a name="{anchor}"/>{text}{source_chip(citations)}', item_styles[key])
+        tail = source_chip(citations) + studies_line
+        section_content.append(Paragraph(f'<a name="{anchor}"/>{text}{tail}', item_styles[key]))
+
+    # Under a validated product, the studies that support it, each number linked to its entry in
+    # the bibliography.
+    def study_line(found: RecommendationStudies | None, anchor: str) -> str:
+        for finding in found.findings if found else ():
+            study_targets.setdefault(finding.article.pmcid, anchor)
+        numbers = supporting_numbers(found, study_numbers)
+        if not numbers:
+            return ""
+        links = ", ".join(
+            f'<link href="#bibliografie-{number}" color="#0F5C5E">{number}</link>'
+            for number in numbers
         )
+        text = escape(tr("report.study_reference", numbers="[]")).replace("[]", f"[{links}]")
+        return f'<br/><font size="8.8">{text}</font>'
 
     # Rendered in heading order so source back-links follow it; placed later, with the
     # warnings after the bibliography.
@@ -1406,6 +1447,8 @@ def create_pdf(
                 )
         else:
             for index, item in enumerate(items, start=1):
+                found = item_studies(studies, key, item)
+                anchor = f"recommendation-{key}-{index}"
                 add_recommendation(
                     section_content,
                     key,
@@ -1415,9 +1458,11 @@ def create_pdf(
                         item_relevance_percent(
                             item, evidence, product_fragment_ids(item, product_fragments)
                         ),
+                        validated=bool(found and found.validated),
                     ),
                     citations_for(item),
-                    f"recommendation-{key}-{index}",
+                    anchor,
+                    study_line(found, anchor),
                 )
         rendered[key] = [
             RoundedSection(
@@ -1441,13 +1486,35 @@ def create_pdf(
         ),
         Spacer(1, 2.5 * mm),
     ]
-    if references:
+    if references or study_references:
         for number, source in enumerate(references, start=1):
             target = source_targets.get(source, "section-uz_intern")
             bibliography_content.append(
                 Paragraph(
                     f'<a name="bibliografie-{number}"/><b>{number} -</b> {escape(bibliography_label(source))} '
                     f'<link href="#{target}" color="#52636D"><font size="8.5">{escape(tr("report.back_reference"))}</font></link>',
+                    styles["NaturalBibliography"],
+                )
+            )
+        # Every study found, after the internal sources: what it says about each product, and
+        # its link.
+        for number, reference in enumerate(study_references, start=len(references) + 1):
+            lines = [f"<b>{number} -</b> {escape(study_label(reference.article))}"]
+            for product, finding in reference.verdicts:
+                line = f"<b>{escape(product)} — {escape(study_verdict_label(finding))}</b>"
+                if summary := study_summary(finding):
+                    line += f": {escape(summary)}"
+                lines.append(line)
+            url = escape(reference.article.url)
+            target = study_targets[reference.article.pmcid]
+            lines.append(
+                f'<link href="{url}" color="#0F5C5E">{url}</link> '
+                f'<link href="#{target}" color="#52636D">'
+                f'<font size="8.5">{escape(tr("report.back_reference"))}</font></link>'
+            )
+            bibliography_content.append(
+                Paragraph(
+                    f'<a name="bibliografie-{number}"/>' + "<br/>".join(lines),
                     styles["NaturalBibliography"],
                 )
             )

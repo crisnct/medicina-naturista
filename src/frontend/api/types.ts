@@ -504,6 +504,20 @@ export interface ReportGeneration {
   thinkingTokensPerSecond?: number | null;
   aiActivity?: AIActivity | null;
   resourceCheck?: ResourceCheck | null;
+  // The study check while it runs; absent or null before and after it.
+  studies?: StudyProgress | null;
+}
+
+export interface StudyCacheState {
+  conditions: { id: number; name: string; products: number; findings: number }[];
+  searches: number;
+  articles: number;
+}
+
+export interface StudyProgress {
+  phase: "starting" | "searching" | "analyzing";
+  done: number;
+  total: number;
 }
 
 export interface CategoriesResponse {
@@ -560,6 +574,8 @@ export interface LocalModelsState {
   canUnload?: boolean;
   // The viewer is the admin and the app reads the knowledge runs: the learning button shows.
   canLearn?: boolean;
+  // Admin: the studies cache button under the learning one.
+  canClearCache?: boolean;
 }
 
 // The multilevel learning control (GET /api/learning, admin only); backend.core.learning.

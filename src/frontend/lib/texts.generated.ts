@@ -167,6 +167,37 @@ export const TEXT_PARAMETERS = {
   "interface.generate_analysis_title": [],
   "interface.generate_analysis_label": [],
   "interface.generate_cancel": [],
+  "interface.generate_skip_studies": [],
+  "interface.cache_title": [],
+  "interface.cache_subtitle": [],
+  "interface.cache_open": [],
+  "interface.cache_dialog_title": [],
+  "interface.cache_close": [],
+  "interface.cache_summary": [
+    "articles",
+    "searches"
+  ],
+  "interface.cache_empty": [],
+  "interface.cache_scope_all": [],
+  "interface.cache_scope_condition": [],
+  "interface.cache_condition_label": [],
+  "interface.cache_condition_search": [],
+  "interface.cache_condition_no_match": [],
+  "interface.cache_condition_none": [],
+  "interface.cache_condition_option": [
+    "findings",
+    "name",
+    "products"
+  ],
+  "interface.cache_clear": [],
+  "interface.cache_confirm_all": [],
+  "interface.cache_confirm_condition": [
+    "name"
+  ],
+  "interface.cache_confirm_yes": [],
+  "interface.cache_cancel": [],
+  "interface.cache_cleared": [],
+  "interface.cache_failed": [],
   "interface.generate_open_authorization": [],
   "interface.generate_eligible_fragments_prefix": [],
   "interface.generate_submit": [],
@@ -497,6 +528,17 @@ export const TEXT_PARAMETERS = {
   "interface.generation_cancel_failed": [],
   "interface.generation_connection_lost": [],
   "interface.generation_pdf_stage": [],
+  "interface.generation_checking_studies_stage": [],
+  "interface.generation_studies_searching": [
+    "done",
+    "total"
+  ],
+  "interface.generation_studies_analyzing": [
+    "done",
+    "total"
+  ],
+  "interface.generation_studies_stopping": [],
+  "interface.generation_skip_studies_failed": [],
   "interface.generation_stopping": [],
   "interface.generation_start_failed": [],
   "interface.generation_prepare_stage": [],
