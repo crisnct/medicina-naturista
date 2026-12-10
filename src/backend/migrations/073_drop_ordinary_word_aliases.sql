@@ -1,0 +1,80 @@
+-- PostgreSQL. Applied transactionally by scripts.migrate_database.
+-- Product alternatives the review of 2026-12-10 flagged as ordinary words, phrases or first names
+-- ('grass' on cannabis, 'buna dimineata' on morning glory, 'capusa' on castor bean): they tag text that
+-- is not about the product. The product keeps its main names. Alternatives a user would type for the
+-- product stay (vanata, corn, pepper, castor, mace, narcisa, sanziana, laur, acacie, lipan,
+-- popilnic). The tomato loses 'rosie' (also the adjective red), by the user's choice.
+-- Safe to run more than once. Changes the product catalog: reindex afterwards.
+CREATE TEMP TABLE drop_aliases (latin TEXT, ro TEXT, kind TEXT NOT NULL, name TEXT NOT NULL) ON COMMIT DROP;
+INSERT INTO drop_aliases (latin, ro, kind, name) VALUES
+    ('polygala amara', NULL, 'ro_regional', 'soparlita'),
+    ('polygala vulgaris', NULL, 'ro_regional', 'soparlita'),
+    ('angelica archangelica', NULL, 'ro_regional', 'angelina'),
+    ('angelica archangelica', NULL, 'ro_regional', 'anghelina'),
+    ('angelica sylvestris', NULL, 'ro_regional', 'angelina'),
+    ('asclepias asperula', NULL, 'en_alt', 'immortal'),
+    ('trollius europaeus', NULL, 'ro_regional', 'bulbuci'),
+    ('neottia nidus-avis', NULL, 'ro_regional', 'tranji'),
+    ('cannabis sativa', NULL, 'en_alt', 'grass'),
+    ('cannabis sativa', NULL, 'en_alt', 'maryjane'),
+    ('phytolacca americana', NULL, 'en_alt', 'poke'),
+    ('geum urbanum', NULL, 'ro_regional', 'telul'),
+    ('cichorium intybus', NULL, 'ro_regional', 'floricica'),
+    ('cola acuminata', NULL, 'en_alt', 'cola'),
+    ('coriandrum sativum', NULL, 'ro_regional', 'pucioasa'),
+    ('cornus mas', NULL, 'ro_regional', 'cornel'),
+    ('phoenix dactylifera', NULL, 'en_alt', 'date'),
+    ('berberis vulgaris', NULL, 'ro_regional', 'gard viu'),
+    ('berberis vulgaris', NULL, 'ro_regional', 'lemn galben'),
+    ('cytisus scoparius', NULL, 'en_alt', 'broom'),
+    ('herniaria glabra', NULL, 'en_alt', 'green carpet'),
+    ('pteridium aquilinum', NULL, 'en_alt', 'brake'),
+    ('helianthus annuus', NULL, 'ro_regional', 'rasarita'),
+    ('fraxinus excelsior', NULL, 'en_alt', 'ash'),
+    ('silene vulgaris', NULL, 'en_alt', 'cowbell'),
+    ('humulus lupulus', NULL, 'en_alt', 'bine'),
+    ('xanthium spinosum', NULL, 'ro_regional', 'ghimpe'),
+    ('convallaria majalis', NULL, 'ro_regional', 'margaritar'),
+    ('laminaria digitata', NULL, 'en_alt', 'tangle'),
+    ('lobaria pulmonaria', NULL, 'ro_regional', 'branca'),
+    ('oenothera biennis', NULL, 'ro_regional', 'luminita'),
+    ('ilex paraguariensis', NULL, 'en_alt', 'mate'),
+    ('atropa belladonna', NULL, 'ro_regional', 'doamna mare'),
+    ('fraxinus ornus', NULL, 'en_alt', 'manna'),
+    ('althaea officinalis', NULL, 'ro_regional', 'ruja'),
+    ('agrostemma githago', NULL, 'en_alt', 'cockle'),
+    ('mirabilis jalapa', NULL, 'en_alt', 'four o''clock'),
+    ('crataegus laevigata', NULL, 'ro_regional', 'malai moale'),
+    ('crataegus laevigata', NULL, 'ro_regional', 'maracine'),
+    ('crataegus monogyna', NULL, 'ro_regional', 'malai moale'),
+    ('crataegus monogyna', NULL, 'ro_regional', 'maracine'),
+    ('geranium phaeum', NULL, 'en_alt', 'black-widow'),
+    ('solanum lycopersicum', NULL, 'ro_regional', 'rosie'),
+    ('cucumis melo', NULL, 'ro_regional', 'zemos'),
+    ('prunus spinosa', NULL, 'ro_regional', 'corcodel'),
+    ('prunus spinosa', NULL, 'ro_regional', 'spin'),
+    ('salix purpurea', NULL, 'ro_regional', 'rosioara'),
+    ('ricinus communis', NULL, 'ro_regional', 'capusa'),
+    ('euonymus europaeus', NULL, 'en_alt', 'spindle'),
+    ('robinia pseudoacacia', NULL, 'en_alt', 'locust'),
+    ('robinia pseudoacacia', NULL, 'ro_regional', 'lemn alb'),
+    ('saponaria officinalis', NULL, 'ro_regional', 'berbecei'),
+    ('saponaria officinalis', NULL, 'ro_regional', 'vacarita'),
+    ('centaurea calcitrapa', NULL, 'ro_regional', 'ghimpe'),
+    ('centaurea calcitrapa', NULL, 'ro_regional', 'maturi'),
+    ('centaurea calcitrapa', NULL, 'ro_regional', 'scaiete'),
+    ('polemonium caeruleum', NULL, 'en_alt', 'charity'),
+    ('iris germanica', NULL, 'en_alt', 'flags'),
+    ('rumex patientia', NULL, 'ro_regional', 'dragomir'),
+    ('tilia x europaea', NULL, 'en_alt', 'lime'),
+    ('helianthus tuberosus', NULL, 'ro_regional', 'pere iernatice'),
+    ('catharanthus roseus', NULL, 'en_alt', 'old-maid'),
+    ('convolvulus arvensis', NULL, 'ro_regional', 'adormitea'),
+    ('ipomoea purpurea', NULL, 'ro_regional', 'buna dimineata'),
+    (NULL, 'argila', 'ro_regional', 'lut');
+
+DELETE FROM herb_aliases a USING drop_aliases d, herbs h
+WHERE h.id = a.herb_id AND a.kind = d.kind AND a.name = d.name
+  AND ((d.latin IS NOT NULL AND h.latin = d.latin) OR (d.latin IS NULL AND h.latin IS NULL AND h.ro = d.ro));
+
+DROP TABLE drop_aliases;
