@@ -22,12 +22,12 @@ from backend.ai.herb_product_safety import (
     validate_product_response,
 )
 from backend.ai.herb_product_safety_repository import ProductSafetyRepository
-from backend.config import Settings, parse_safety_scope
+from backend.config import Settings, parse_safety_scope, safety_vllm_choice
 from backend.core.errors import ApplicationError, OperationCancelled
 from backend.core.language import language_scope, validate_language
 from backend.core.operation_context import OperationBudget, checkpoint, operation_budget
 from scripts.herb_index_requests import emit_index_event, index_batch, make_client, model_digest
-from scripts.herb_product_safety_extension import ExtensionCoordinator
+from scripts.herb_product_safety_extension import ExtensionCoordinator, vllm_digest
 from scripts.herb_safety_index import batch_progress, format_duration, workflow_progress
 
 
@@ -252,7 +252,12 @@ def run_product_safety_index(
                     if extension
                     else settings.herb_association_ai_model
                 )
-                run_digest = model_digest(replace(settings, herb_association_ai_model=model))
+                choice = safety_vllm_choice(settings) if extension else None
+                run_digest = (
+                    vllm_digest(choice)
+                    if choice
+                    else model_digest(replace(settings, herb_association_ai_model=model))
+                )
                 with language_scope(validate_language(language)) if language else nullcontext():
                     repository.publish(publish, settings, digest=run_digest)
                 counters.update(run_id=publish, status="published", progress_stage="publication")

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from difflib import get_close_matches
 
@@ -268,14 +268,24 @@ class HerbCatalog:
             matches = [herb for herb in self.lookup(message) if _normalize(herb.choice) in allowed]
         return matches[0] if len(matches) == 1 else None
 
-    def mentioned_names(self, message: str) -> list[str]:
-        words = _normalize(message).split()
-        names: dict[str, None] = {}
+    # The catalog names in `words` (already normalized), as (first word, word count, names),
+    # longest names first and without overlap.
+    def name_matches(self, words: Sequence[str]) -> Iterator[tuple[int, int, list[str]]]:
         position = 0
         while position < len(words):
-            matched, length = self._matching_names(words, position)
-            names.update(dict.fromkeys(matched))
+            matched, length = self._matching_names(list(words), position)
+            if length:
+                yield position, length, matched
             position += length or 1
+
+    # The species carrying a name that name_matches returned.
+    def carriers(self, name: str) -> list[Herb]:
+        return list(self._by_name.get(name, ()))
+
+    def mentioned_names(self, message: str) -> list[str]:
+        names: dict[str, None] = {}
+        for _position, _length, matched in self.name_matches(_normalize(message).split()):
+            names.update(dict.fromkeys(matched))
         return list(names)
 
     def mentions(self, message: str) -> list[Herb]:

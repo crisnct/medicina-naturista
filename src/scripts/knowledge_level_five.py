@@ -32,6 +32,7 @@ import numpy as np
 from backend.ai import knowledge_kge as kge
 from backend.ai import knowledge_l5 as l5
 from backend.ai.embedding_model import cached_query_model
+from backend.ai.knowledge_consolidation import body_pattern
 from backend.ai.knowledge_facts import CatalogLinker, split_windows
 from backend.ai.knowledge_l4 import Sampling, sha256_text
 from backend.ai.knowledge_l4_validation import Names, check_edges, in_sentence
@@ -128,7 +129,7 @@ def read_inputs(
             out_edges[edge.src].append(edge)
             in_edges[edge.dst].append(edge)
     terms_of = {
-        key: frozenset(e.dst for e in found if e.relation in ("property", "contains"))
+        key: frozenset(e.dst for e in found if body_pattern(e.relation, e.dst))
         for key, found in out_edges.items()
     }
     helpers_of = {

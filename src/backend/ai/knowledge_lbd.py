@@ -18,7 +18,13 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from backend.ai.knowledge_consolidation import POSITIVE_RELATIONS, document_trust
+from backend.ai.knowledge_consolidation import (
+    POSITIVE_RELATIONS,
+    UNLINKED_KINDS,
+    body_pattern,
+    document_trust,
+    is_unlinked,
+)
 from backend.ai.knowledge_facts import split_windows
 from backend.ai.knowledge_rules import UNSAFE_RELATIONS, Rule, mine_rules, rule_edges
 
@@ -106,7 +112,7 @@ def _kind(key: str) -> str:
 
 
 def _empty(key: str) -> bool:
-    return _kind(key) == "term" and key.split(":", 1)[1] in EMPTY_LINK_TERMS
+    return is_unlinked(key) and key.split(":", 1)[1] in EMPTY_LINK_TERMS
 
 
 def _level(weight: float) -> float:
@@ -279,26 +285,28 @@ class Graph:
 
 
 # Which edges each matrix holds, as (source kinds, relations, target kinds, rows, columns): rows
-# and columns name the axis ("product", "node", "condition"); `symptom` is read from C to B.
+# and columns name the axis ("product", "node", "condition"); `symptom` is read from C to B. The
+# kind of the target node says what it is (D4): `property` also takes a use of a property node
+# (body_pattern), and a symptom is never a property.
 _FAMILIES: Mapping[str, tuple[frozenset[str], frozenset[str], frozenset[str], str, str]] = {
     "property": (
         frozenset({"herb"}),
-        frozenset({"property"}),
-        frozenset({"term"}),
+        POSITIVE_RELATIONS | {"property"},
+        UNLINKED_KINDS,
         "product",
         "node",
     ),
     "contains": (
         frozenset({"herb"}),
         frozenset({"contains"}),
-        frozenset({"term", "herb"}),
+        UNLINKED_KINDS | {"herb"},
         "product",
         "node",
     ),
     "uses": (
         frozenset({"herb"}),
         POSITIVE_RELATIONS,
-        frozenset({"term", "condition"}),
+        (UNLINKED_KINDS - {"property"}) | {"condition"},
         "product",
         "node",
     ),
@@ -310,7 +318,7 @@ _FAMILIES: Mapping[str, tuple[frozenset[str], frozenset[str], frozenset[str], st
         "condition",
     ),
     "helps": (
-        frozenset({"herb", "term"}),
+        UNLINKED_KINDS | {"herb"},
         POSITIVE_RELATIONS,
         frozenset({"condition"}),
         "node",
@@ -319,21 +327,21 @@ _FAMILIES: Mapping[str, tuple[frozenset[str], frozenset[str], frozenset[str], st
     "symptom": (
         frozenset({"condition"}),
         frozenset({"causes"}),
-        frozenset({"term", "condition"}),
+        UNLINKED_KINDS | {"condition"},
         "node",
         "condition",
     ),
     "interacts": (
         frozenset({"herb"}),
         frozenset({"interacts"}),
-        frozenset({"term", "herb"}),
+        UNLINKED_KINDS | {"herb"},
         "product",
         "node",
     ),
     "warns": (
         frozenset({"herb"}),
         WARNING_RELATIONS,
-        frozenset({"term", "condition"}),
+        UNLINKED_KINDS | {"condition"},
         "product",
         "node",
     ),
@@ -372,6 +380,7 @@ def build_graph(edges: Sequence[LbdEdge]) -> Graph:
                 edge.relation not in relations
                 or _kind(edge.src) not in sources
                 or _kind(edge.dst) not in targets
+                or (name == "property" and body_pattern(edge.relation, edge.dst) != "P")
             ):
                 continue
             # A symptom row is the symptom (the edge's target), its column the condition.
@@ -780,26 +789,31 @@ def link_paths(
     limit: int = MAX_PATHS,
 ) -> list[LinkPath]:
     found: list[LinkPath] = []
+    # A property both stated and used makes one path.
+    bodies: set[tuple[str, str]] = set()
     for edge in graph.out.get(product, ()):
         term = edge.dst
-        if edge.relation in ("property", "contains"):
+        pattern = body_pattern(edge.relation, term)
+        if pattern and (pattern, term) not in bodies:
             direct = _positive(graph.by_pair.get((term, condition), ()))
             through = tuple(
                 sorted(
-                    other.src
-                    for other in graph.into.get(term, ())
-                    if other.relation == edge.relation
-                    and other.src != product
-                    and _positive(graph.by_pair.get((other.src, condition), ()))
+                    {
+                        other.src
+                        for other in graph.into.get(term, ())
+                        if body_pattern(other.relation, term) == pattern
+                        and other.src != product
+                        and _positive(graph.by_pair.get((other.src, condition), ()))
+                    }
                 )
             )
             if direct or through:
+                bodies.add((pattern, term))
                 second = max([e.weight for e in direct] + [min(len(through), MAX_WEIGHT)])
-                pattern = "P" if edge.relation == "property" else "K"
                 found.append(
                     LinkPath(pattern, term, (edge,), direct, min(edge.weight, second), through)
                 )
-        if edge.relation in POSITIVE_RELATIONS:
+        if edge.relation in POSITIVE_RELATIONS and _kind(term) != "property":
             symptom = tuple(
                 e for e in graph.by_pair.get((condition, term), ()) if e.relation == "causes"
             )
@@ -863,7 +877,7 @@ def gaps(graph: Graph) -> list[Gap]:
         documented = [
             (graph.nodes.keys[node], float(weight))
             for node, weight in zip(helps.indices[start:end], helps.data[start:end], strict=True)
-            if has_body[node] > 0 and _kind(graph.nodes.keys[node]) == "term"
+            if has_body[node] > 0 and is_unlinked(graph.nodes.keys[node])
         ]
         if len(documented) < GAP_MIN_TERMS:
             continue

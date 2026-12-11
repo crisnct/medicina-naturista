@@ -578,20 +578,20 @@ body {
 }
 
 .message-wrap.bot.unwrapped > .generate-recipe-panel,
-.message-wrap.bot.unwrapped > /* The chat is closed while the learning runs. */
+.message-wrap.bot.unwrapped > .report-ready-panel {
+    max-width: 100%;
+}
+
+/* The chat is closed while the learning runs. */
 .learning-notice-banner {
     box-sizing: border-box;
     margin: 0;
     padding: 14px 18px;
-    border: 1px solid #e6cf9a;
+    border: 1px solid #8e1b1b;
     border-radius: 16px;
-    background: #fdf3e1;
-    color: #6b4a0d;
+    background: #c62828;
+    color: #fff;
     font-weight: 600;
-}
-
-.report-ready-panel {
-    max-width: 100%;
 }
 
 .generate-recipe-panel {

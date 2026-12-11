@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import asdict, dataclass, field, replace
 from typing import Any
 from uuid import UUID
@@ -32,6 +33,8 @@ from backend.core.operation_context import checkpoint, remaining_timeout
 from backend.core.texts import tr
 
 ACTIVE_KEY = "herb_positive_active_run"
+WRITE_LOCK_ATTEMPTS = 12
+WRITE_LOCK_WAIT_SECONDS = 5
 
 
 def active_key() -> str:
@@ -233,6 +236,22 @@ class PositiveRepository:
             yield connection
             checkpoint()
 
+    # A write needs the exclusive index lock, which any reader (the web app, the learning popup)
+    # holds for a moment; a build must not fail on such a moment, so its writes wait for it.
+    @contextmanager
+    def waiting_write(self) -> Iterator[Connection]:
+        with ExitStack() as stack:
+            for attempt in range(1, WRITE_LOCK_ATTEMPTS + 1):
+                try:
+                    connection = stack.enter_context(self.transaction(write=True))
+                    break
+                except IndexUnavailable:
+                    if attempt == WRITE_LOCK_ATTEMPTS:
+                        raise
+                    time.sleep(WRITE_LOCK_WAIT_SECONDS)
+                    checkpoint()
+            yield connection
+
     def read_snapshot(self) -> Snapshot:
         with self.transaction() as connection:
             data = snapshot(connection)
@@ -323,7 +342,7 @@ class PositiveRepository:
         self, run_id: str, data: Snapshot, semantic: dict[str, Any], digest: str, resume: bool
     ) -> dict:
         UUID(run_id)
-        with self.transaction(write=True) as connection:
+        with self.waiting_write() as connection:
             if snapshot(connection).manifest != data.manifest:
                 raise unavailable(True)
             row = connection.execute(
@@ -361,7 +380,7 @@ class PositiveRepository:
     ) -> None:
         if decisions.keys() != {relation_id(w) for w in data.works}:
             raise ValueError("POSITIVE_INCOMPLETE_COVERAGE")
-        with self.transaction(write=True) as connection:
+        with self.waiting_write() as connection:
             connection.execute(
                 "LOCK TABLE documents,chunks,herbs,herb_aliases,medical_conditions,medical_condition_synonyms IN SHARE MODE"
             )
@@ -431,7 +450,7 @@ class PositiveRepository:
 
     def publish(self, run_id: str, settings: Settings, *, digest: str) -> None:
         UUID(run_id)
-        with self.transaction(write=True) as connection:
+        with self.waiting_write() as connection:
             connection.execute(
                 "LOCK TABLE documents,chunks,herbs,herb_aliases,medical_conditions,medical_condition_synonyms,sync_metadata IN SHARE MODE"
             )

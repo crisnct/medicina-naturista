@@ -284,7 +284,7 @@ class CautionRepository:
                 )
             )
         run_id = str(uuid4())
-        with positive_repository.transaction(write=True) as connection:
+        with positive_repository.waiting_write() as connection:
             connection.execute(
                 "LOCK TABLE documents,chunks,herbs,herb_aliases,medical_conditions,medical_condition_synonyms IN SHARE MODE"
             )
@@ -336,7 +336,7 @@ class CautionRepository:
         self, run_id: str, settings: Settings, *, positive_digest: str | None = None
     ) -> None:
         UUID(run_id)
-        with PositiveRepository(self.pool).transaction(write=True) as connection:
+        with PositiveRepository(self.pool).waiting_write() as connection:
             connection.execute(
                 "LOCK TABLE documents,chunks,herbs,herb_aliases,medical_conditions,medical_condition_synonyms,sync_metadata IN SHARE MODE"
             )

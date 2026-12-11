@@ -18,7 +18,7 @@ import httpx
 
 from backend.ai.ollama_loading import LoadResult, placement
 from backend.ai.providers import LOCAL_HOSTS
-from backend.config import Settings
+from backend.config import Settings, safety_vllm_choice
 from backend.core.contracts import ConfirmResources, ModelStage, ResourceCheck
 from backend.core.errors import ApplicationError
 from backend.core.learning import BuildJobs
@@ -126,6 +126,8 @@ class VllmRuntime:
         self._knowledge_services = frozenset(
             service
             for model in (
+                # Level 2 too, when it is a vLLM model.
+                *filter(None, [safety_vllm_choice(settings)]),
                 settings.knowledge_l3_model,
                 settings.knowledge_l4_model,
                 settings.knowledge_l5_model,

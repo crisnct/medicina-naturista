@@ -15,7 +15,9 @@ from typing import Any, Literal
 
 from backend.ai.client import AIUnavailable
 from backend.ai.conditions import _fold_word, _normalize
-from backend.ai.herbs import Herb
+from backend.ai.herb_repository import HerbCatalogUnavailable
+from backend.ai.herbs import Herb, HerbCatalog, load_herbs
+from backend.ai.product_name_translation import ProductNames
 
 logger = logging.getLogger("naturist.studies")
 
@@ -121,21 +123,43 @@ def catalog_conditions(
     return found
 
 
+# One matcher per catalog snapshot: building it expands every name's inflections.
+@lru_cache(maxsize=2)
+def _product_names(catalog: HerbCatalog) -> ProductNames:
+    return ProductNames(catalog.herbs, "ro")
+
+
 # A condition the AI named that the catalog lacks, translated by the local identification model;
-# None when it cannot, and the condition is then not searched.
+# None when it cannot, and the condition is then not searched. A product name inside it is written
+# in English before the model sees it (product_name_translation).
 def translate_condition(name: str) -> str | None:
     from backend.ai import condition_ai
 
+    def send(text: str, hidden: list[str]) -> str | None:
+        try:
+            answer = condition_ai._client().complete_json(
+                TRANSLATION_PROMPT.read_text(encoding="utf-8"),
+                text,
+                condition_ai.settings.condition_ai_max_output_tokens,
+            )
+        except (AIUnavailable, ValueError) as error:
+            logger.warning("study_condition_translation_failed type=%s", type(error).__name__)
+            return None
+        english = answer.get("english") if isinstance(answer, dict) else None
+        if not isinstance(english, str):
+            return None
+        for index, value in enumerate(hidden):
+            if f"[[{index}]]" not in english:
+                return None
+            english = english.replace(f"[[{index}]]", value)
+        return english
+
     try:
-        answer = condition_ai._client().complete_json(
-            TRANSLATION_PROMPT.read_text(encoding="utf-8"),
-            name,
-            condition_ai.settings.condition_ai_max_output_tokens,
-        )
-    except (AIUnavailable, ValueError) as error:
+        names = _product_names(load_herbs())
+    except HerbCatalogUnavailable as error:
         logger.warning("study_condition_translation_failed type=%s", type(error).__name__)
         return None
-    english = answer.get("english") if isinstance(answer, dict) else None
-    if not isinstance(english, str) or len(english) > condition_ai.MAX_NAME_CHARS:
+    english = names.translate(name, send).text
+    if english is None or len(english) > condition_ai.MAX_NAME_CHARS:
         return None
     return " ".join(english.split()) or None

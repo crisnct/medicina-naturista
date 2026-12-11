@@ -190,6 +190,7 @@ aliases for the Windows lock.
   semantic fingerprint (`semantic_config`), so any edit makes every published ranking stale. The
   chat is closed (`503 LEARNING_IN_PROGRESS`, `GET /api/learning-notice`) while any level runs, and a
   failed run keeps its error (`knowledge_runs.error`, migration `064`) for the admin's error window.
+- Product safety lists (level 2, plan 2026-12-11, migration `078`): the model is told only `safety_identity` (id, latin, ro, en, category, family; never a synonym), which also keys the cache. A published list is valid per product (`herb_product_safety_results.identity_hash`, `valid_products`), not per catalog: readers pass the valid ids to `herb_safety.MESSAGES_SQL`, and an outdated product shows only its source messages. There is no model deduplication (it removed different risks): exact merge, then the deterministic filters (`filter_result`, bump `FILTER_VERSION`). `KNOWLEDGE_L2_MODEL` is `vllm-qwen3.5:4b` by default (the user chose it on 2026-12-11 although it missed the plan's recall gate): a vLLM model goes through `build_knowledge.KnowledgeModel`, `THINKING_TOKENS` is part of its semantics and its cache digest is the hashed catalog name (`vllm_digest`); an `ollama-` model stays serial. Every model translation in the app goes through `ai/product_name_translation.py`: catalog product names are written in the target language before the model sees the text.
 - Safety messages from a documentary source (plan 2026-12-09, migrations `065`, `066`): `herb_safety_source_messages` (RO + EN text, `source` = the file name) belongs to no level 2 generation, so a new run keeps it and `assert_integrity` never sees it. Every reader goes through `herb_safety.MESSAGES_SQL` (the active generation's messages `UNION ALL` the table's view by language), so the source messages show only while the language's generation is `ready` and current; each message carries `origin` `model` or `source`, and the report, the level 4 dossiers and the level 6 conflicts label the source ones as such, never as model knowledge. A migration that adds source messages must find each target product exactly once or write nothing.
 - Level numbers (plan 2026-11-30, migration `063`): 0 index, 1 positive rankings, 2 safety lists, 3 facts,
   4 dossiers, 5 themes and rules, 6 links (hypotheses of the discovery), 7 free hypotheses; the job 9 is the
@@ -209,8 +210,14 @@ aliases for the Windows lock.
   run with the old prompt hash is then abandoned and the cache is not reused. The same build then
   consolidates the claims into `fact` items and `kg_edges` (`ai/knowledge_consolidation.py`,
   migration `048`); bump `CONSOLIDATION_VERSION` when facts or edges change meaning (the next run
-  rebuilds from the cache). The graph cleanup there (relation signatures, denied uses, empty terms)
-  keeps a fact without its edge and records why in `edge_rejected`. Every processed fragment is recorded in `knowledge_run_fragments`, which
+  rebuilds from the cache). The graph cleanup there (relation signatures, denied uses, empty terms,
+  properties outside the reviewed vocabulary) keeps a fact without its edge and records why in
+  `edge_rejected`. Unlinked nodes are typed by their role (`term:`, `property:`, `constituent:`,
+  `population:`, `drug:`; test with `is_unlinked`, never the `term:` prefix), `treats` is merged into
+  `helps`, a product's `causes` is `side_effect` (its lack `deficiency_causes`), and `weight` counts
+  only the supporting books (`against_weight` the others). A change of
+  `resources/knowledge_property_vocabulary.ro.txt` (`scripts.knowledge_property_vocabulary` lists the
+  candidates) needs a new `CONSOLIDATION_VERSION`. Every processed fragment is recorded in `knowledge_run_fragments`, which
   the learning control compares with `chunks` for the new and removed fragments; a level 3 that
   would withdraw the sources of over a fifth of its fragments starts only with the admin's
   `confirm_removal`. Level 4 (`--level 4`, `scripts/knowledge_dossiers_build.py`, logic in
@@ -381,8 +388,12 @@ The formula is also searched for, never changed by the application: `scripts.bui
 force and a grid of candidates, plus the weights learned from the reports' citation logs, on the
 signals of the 120 labelled queries computed once (a search with a formula that names every signal), and
 proposes a better one to the admin through the `search_formula_better` notice, after every
-evaluation that finds one. The thresholds (+0.01 nDCG@10, at most 0.01 lost on a subgroup) are
-constants of the module; the admin edits `SEARCH_SCORE_FORMULA` and `SEARCH_RRF_K` in `.env` and restarts.
+evaluation on all the queries that finds one. The thresholds (+0.01 nDCG@10, at most 0.01 lost on a
+subgroup, and the same +0.01 on the unseen fifths of a 5-fold cross-validation of the choice) are
+constants of the module; an evaluation on part of the queries (`--size`, the window's 20 and 60) is a
+probe that proposes nothing. Do not remove the cross-validation or let a probe propose: without them
+most proposals were chance (README, "Search formula evaluation"). The admin edits
+`SEARCH_SCORE_FORMULA` and `SEARCH_RRF_K` in `.env` and restarts.
 
 ## Commits
 

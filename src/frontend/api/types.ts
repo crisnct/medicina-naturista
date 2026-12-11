@@ -690,9 +690,10 @@ export interface LearningFormulaState {
   unitsTotal: number | null;
   etaSeconds: number | null;
   evaluatedUtc: string | null;
-  outcome: "proposed" | "not_better" | null;
+  // "probe": an evaluation on part of the queries, which proposes nothing.
+  outcome: "proposed" | "not_better" | "probe" | null;
   durationSeconds: number | null;
-  // The formula and K the newest evaluation that found a better one proposed.
+  // The formula and K the newest evaluation on all the queries proposed (null: it found none).
   proposedFormula?: string | null;
   proposedK?: number | null;
   // The queries the stopped evaluation kept, of how many.

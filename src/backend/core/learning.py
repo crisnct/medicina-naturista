@@ -81,6 +81,7 @@ DATASET_SIZES: Mapping[int, tuple[int, ...]] = {
     # Level 7's sizes are iterations of its loop (plan 2026-12-08, 6: "Proba"); "all" runs until
     # stopped.
     7: (3, 10, 30),
+    # The formula's sizes are probes: only an evaluation on all the queries proposes a formula.
     FORMULA_LEVEL: (20, 60),
 }
 
@@ -200,7 +201,7 @@ class FormulaSnapshot:
     queries: int | None = None
     dataset_size: int | None = None
     dataset_total: int | None = None
-    # The formula and K the newest evaluation that found a better one proposed.
+    # The formula and K the newest evaluation on all the queries proposed (None: it found none).
     proposed_formula: str | None = None
     proposed_k: int | None = None
     # The newest run, when the admin stopped it: its dataset size (None: all the queries) and the

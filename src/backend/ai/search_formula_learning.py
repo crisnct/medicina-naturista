@@ -10,8 +10,10 @@ is then scored on them in memory:
 
 A candidate is better than the formula in force only when both of these hold (the constants below):
 nDCG@10 on the labelled queries gains MIN_GAIN and no subgroup (queries with or without a condition)
-loses more than MAX_SUBGROUP_LOSS. The application only proposes it: the admin changes
-SEARCH_SCORE_FORMULA.
+loses more than MAX_SUBGROUP_LOSS. The best of thousands of candidates on the queries it was picked
+on is partly chance, so the choice is then cross-validated: picked again on four fifths of the
+queries, it must gain MIN_GAIN on the fifths it did not see (FOLDS). The application only proposes
+it: the admin changes SEARCH_SCORE_FORMULA.
 """
 
 from __future__ import annotations
@@ -42,6 +44,12 @@ NDCG_DEPTH = 10
 # subgroup.
 MIN_GAIN = 0.01
 MAX_SUBGROUP_LOSS = 0.01
+# The cross-validation of the choice. Measured on 2026-12-10 (189 labelled queries, a formula in
+# force no candidate truly beats): without it 82% of the evaluations on 20 queries, 36% on 60 and
+# 2% on 120 proposed a formula, nearly all worse on the queries they had not seen; with it 9%, 4%
+# and 0%, and a real gain (the formula of 2026-12-06 in force) was still found by 90% of the
+# evaluations on 20 queries and by all on 60 and 120.
+FOLDS = 5
 # The learned weights: the reports with pairs they need, pairs from one report, the fit and the
 # rounding.
 MIN_REPORTS = 20
@@ -134,6 +142,11 @@ class Outcome:
     # enough data).
     pairs: int
     learned: Mapping[int, Formula] = field(default_factory=dict)
+    # The cross-validation of the best candidate on all the queries: its mean gain on the queries
+    # each choice did not see (None without such a candidate or with fewer queries than FOLDS), and
+    # that candidate when the gain did not confirm it (it is then not proposed).
+    unseen_gain: float | None = None
+    unconfirmed: Formula | None = None
 
 
 def _discounts(depth: int = NDCG_DEPTH) -> np.ndarray:
@@ -226,12 +239,14 @@ def figures(per_query: np.ndarray, queries: Sequence[Query]) -> Figures:
     )
 
 
-def evaluate_source(source: str, k: int, queries: Sequence[Query]) -> Figures:
+# nDCG@10 of one formula of the grammar on each query.
+def per_query_source(source: str, k: int, queries: Sequence[Query]) -> np.ndarray:
     score = source_scorer(source, k)
-    per_query = np.array(
-        [ndcg_columns(score(query.signals)[:, None], query)[0] for query in queries]
-    )
-    return figures(per_query, queries)
+    return np.array([ndcg_columns(score(query.signals)[:, None], query)[0] for query in queries])
+
+
+def evaluate_source(source: str, k: int, queries: Sequence[Query]) -> Figures:
+    return figures(per_query_source(source, k, queries), queries)
 
 
 # --- The candidates --------------------------------------------------------------------------
@@ -328,17 +343,72 @@ def learned_formula(logs: Sequence[ReportLog], k: int) -> tuple[Formula | None, 
 # --- The search ------------------------------------------------------------------------------
 
 
-def _passes(candidate: Figures, current: Figures, queries: Sequence[Query]) -> bool:
-    if candidate.total < current.total + MIN_GAIN - 1e-12:
-        return False
-    if any(query.has_condition for query in queries) and (
-        candidate.with_condition < current.with_condition - MAX_SUBGROUP_LOSS
-    ):
-        return False
-    return not (
-        any(not query.has_condition for query in queries)
-        and candidate.without_condition < current.without_condition - MAX_SUBGROUP_LOSS
+# The best candidate on the queries `rows` that is better than the formula in force there, or None.
+# `totals` (queries, candidates) and `current` (queries) are the per-query nDCG@10. Better: the
+# mean gains MIN_GAIN and neither subgroup (with or without a condition) loses over
+# MAX_SUBGROUP_LOSS. Among the best: the fewest terms, then the text, then K.
+def _choose(
+    totals: np.ndarray,
+    current: np.ndarray,
+    with_condition: np.ndarray,
+    rows: np.ndarray,
+    candidates: Sequence[tuple[Formula, bool]],
+) -> int | None:
+    if rows.size == 0:
+        return None
+    values, base, group = totals[rows], current[rows], with_condition[rows]
+    means = values.mean(axis=0)
+    passing = means >= base.mean() + MIN_GAIN - 1e-12
+    for mask in (group, ~group):
+        if mask.any():
+            passing &= values[mask].mean(axis=0) >= base[mask].mean() - MAX_SUBGROUP_LOSS
+    found = np.flatnonzero(passing)
+    if found.size == 0:
+        return None
+    best = found[means[found] == means[found].max()]
+    return int(
+        min(
+            best,
+            key=lambda index: (
+                candidates[index][0].terms,
+                candidates[index][0].text,
+                candidates[index][0].k,
+            ),
+        )
     )
+
+
+# The folds of the cross-validation: the queries with a condition and those without are each cut,
+# in their order, into FOLDS blocks, so every fold has both kinds and the neighbouring queries
+# (often the same subject in other words) stay on one side.
+def _folds(with_condition: np.ndarray) -> list[np.ndarray]:
+    parts = [
+        np.array_split(np.flatnonzero(mask), FOLDS) for mask in (with_condition, ~with_condition)
+    ]
+    return [np.concatenate([part[fold] for part in parts]) for fold in range(FOLDS)]
+
+
+# The mean gain on queries the choice did not see: for each fold the candidate is chosen on the
+# other folds and measured on this one (no candidate better there: the formula in force stays, a
+# gain of 0). None with fewer queries than folds.
+def _unseen_gain(
+    totals: np.ndarray,
+    current: np.ndarray,
+    with_condition: np.ndarray,
+    candidates: Sequence[tuple[Formula, bool]],
+) -> float | None:
+    count = current.size
+    if count < FOLDS:
+        return None
+    everything = np.arange(count)
+    gains = np.zeros(count)
+    for fold in _folds(with_condition):
+        chosen = _choose(
+            totals, current, with_condition, np.setdiff1d(everything, fold), candidates
+        )
+        if chosen is not None:
+            gains[fold] = totals[fold, chosen] - current[fold]
+    return float(gains.mean())
 
 
 # The best formula that is better than the one in force, or none. `progress(done, total)` is told
@@ -355,7 +425,8 @@ def search_formula(
     check: Callable[[], None] | None = None,
     block: int = 256,
 ) -> Outcome:
-    current = evaluate_source(current_source, current_k, queries)
+    current_values = per_query_source(current_source, current_k, queries)
+    current = figures(current_values, queries)
     grid = grid_weights(questions, l5_questions)
     candidates: list[tuple[Formula, bool]] = []
     learned: dict[int, Formula] = {}
@@ -395,18 +466,16 @@ def search_formula(
             done += 1
             if progress is not None:
                 progress(done, steps)
-    per_candidate = [figures(totals[:, index], queries) for index in range(len(candidates))]
-    order = sorted(
-        (index for index, item in enumerate(per_candidate) if _passes(item, current, queries)),
-        key=lambda index: (
-            -per_candidate[index].total,
-            candidates[index][0].terms,
-            candidates[index][0].text,
-            candidates[index][0].k,
-        ),
-    )
+    with_condition = np.array([query.has_condition for query in queries], dtype=bool)
+    chosen = _choose(totals, current_values, with_condition, np.arange(len(queries)), candidates)
     proposal: Proposal | None = None
-    if order:
-        formula, from_logs = candidates[order[0]]
-        proposal = Proposal(formula, per_candidate[order[0]], from_logs)
-    return Outcome(current, proposal, len(candidates), pairs, learned)
+    unseen: float | None = None
+    unconfirmed: Formula | None = None
+    if chosen is not None:
+        formula, from_logs = candidates[chosen]
+        unseen = _unseen_gain(totals, current_values, with_condition, candidates)
+        if unseen is not None and unseen >= MIN_GAIN - 1e-12:
+            proposal = Proposal(formula, figures(totals[:, chosen], queries), from_logs)
+        else:
+            unconfirmed = formula
+    return Outcome(current, proposal, len(candidates), pairs, learned, unseen, unconfirmed)

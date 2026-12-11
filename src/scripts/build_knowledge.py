@@ -53,7 +53,9 @@ from backend.ai.knowledge_consolidation import (
     CONSOLIDATION_VERSION,
     carried_facts,
     consolidate,
+    is_unlinked,
     merge_terms,
+    property_vocabulary,
     term_counts,
 )
 from backend.ai.knowledge_dossier_body import embedding_text
@@ -69,6 +71,7 @@ from backend.ai.knowledge_facts import (
     halve,
     input_sha256,
     merge,
+    merge_claim,
     model_text,
     numbered_text,
     parse_response,
@@ -125,7 +128,7 @@ PROGRESS_SECONDS = 30.0
 # The review sample: distinct fragments of ordinary length (up to two windows), chosen reproducibly.
 SAMPLE_SEED = 20261128
 SAMPLE_MIN_CHARS, SAMPLE_MAX_CHARS = 150, 8_000
-REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l1-sample"
+REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l3-sample"
 # The file whose appearance stops the build, in the temp folder unless --stop-file names one; the
 # host agent writes it (same user, same temp folder), so a build started by hand stops on the app's
 # "stop all" too.
@@ -469,7 +472,7 @@ class _Slot:
 
 
 @dataclass
-class LevelOneBuild:
+class FactsBuild:
     repository: KnowledgeRepository
     model: KnowledgeModel
     language: Language
@@ -544,64 +547,47 @@ class LevelOneBuild:
         halves = halve(slot.text.text, window)
         if halves is None:
             return Extraction(failed=True)
-        parts = [
-            self._extract(
-                slot,
-                half,
-                self._message(slot.fragment, slot.text, half, part, len(slot.windows)),
-                part,
-            )
-            for half in halves
-        ]
-        merged = merge(parts)
+        merged = merge(self._extract_halves(slot, halves, part))
         return replace(merged, splits=merged.splits + 1)
 
+    # The two halves are asked at the same time when the server takes parallel requests.
+    def _extract_halves(
+        self, slot: _Slot, halves: tuple[Window, Window], part: int
+    ) -> list[Extraction]:
+        def ask(half: Window) -> Extraction:
+            message = self._message(slot.fragment, slot.text, half, part, len(slot.windows))
+            return self._extract(slot, half, message, part)
+
+        if self.model.parallel < 2:
+            return [ask(half) for half in halves]
+        with ThreadPoolExecutor(len(halves)) as pool:
+            return list(pool.map(ask, halves))
+
     # The fragment's items: every claim finished locally (cleanup, catalog keys, relevance) and kept
-    # only when its subject and object are named in the sentences it cites (unsupported), an exact
-    # duplicate of an earlier claim of the same fragment dropped; questions once each. Both keep
-    # their evidence, the raw spans of the cited sentences. The support check runs here, not in
+    # only when its subject and object are named in the sentences it cites (unsupported); a claim
+    # repeating an earlier one of the same fragment joins it (merge_claim); questions once each. Both
+    # keep their evidence, the raw spans of the cited sentences. The support check runs here, not in
     # parse_response, so a change of it or of the catalog needs no new model answer.
     def _items(self, slot: _Slot) -> list[NewItem]:
+        claims, keys = self._claims(slot)
         items: list[NewItem] = []
-        seen_claims: set[tuple[str, str, str]] = set()
+        for claim, key in zip(claims, keys, strict=True):
+            subject_key, object_key = claim["subject_key"], claim["object_key"]
+            items.append(
+                NewItem("claim", claim["statement"], subject_key or object_key, claim, key)
+            )
+            self._add(f"evidence_sentences_{min(len(claim['evidence']), 3)}")
+            self._add("evidence_antecedent", int(bool(claim.get("antecedent"))))
+            self._add(f"relevance_{claim['relevance']}")
+            self._add(f"type_{claim['subject_type']}")
+            if subject_key or object_key:
+                self._add("claims_linked")
+            self._add("claims_linked_tolerant", int(bool(claim.get("linked_tolerant"))))
+            if claim.get("plant_part") or claim.get("preparation_form"):
+                self._add("claims_part_or_form")
         seen_questions: set[str] = set()
-        whole = Window(0, len(slot.text.text))
-        sentences = [
-            slot.text.raw_span(sentence.start, sentence.end)
-            for sentence in split_sentences(slot.text.text, whole)
-        ]
         for key, result in zip(slot.keys, slot.results, strict=True):
             assert result is not None
-            for raw_claim in result.claims:
-                claim = with_antecedents(
-                    finish_claim(raw_claim, self.linker, self.language),
-                    slot.fragment.heading,
-                    self.linker,
-                    slot.fragment.text,
-                    sentences,
-                )
-                reason = unsupported(claim, slot.fragment.heading, self.linker)
-                if reason is not None:
-                    self._add(f"rejected_{reason}")
-                    slot.unsupported.append({"kind": "claim", "reason": reason, **claim})
-                    continue
-                identity = claim_identity(claim)
-                if identity in seen_claims:
-                    self._add("claims_duplicate")
-                    continue
-                seen_claims.add(identity)
-                subject_key, object_key = claim["subject_key"], claim["object_key"]
-                items.append(
-                    NewItem("claim", claim["statement"], subject_key or object_key, claim, key)
-                )
-                self._add(f"evidence_sentences_{min(len(claim['evidence']), 3)}")
-                self._add("evidence_antecedent", int(bool(claim.get("antecedent"))))
-                self._add(f"relevance_{claim['relevance']}")
-                self._add(f"type_{claim['subject_type']}")
-                if subject_key or object_key:
-                    self._add("claims_linked")
-                if claim.get("plant_part") or claim.get("preparation_form"):
-                    self._add("claims_part_or_form")
             for asked in result.questions:
                 question = str(asked["question"])
                 if self.language == "ro":
@@ -615,7 +601,43 @@ class LevelOneBuild:
             for rejected in result.rejected:
                 self._add(f"rejected_{rejected.get('reason', 'unknown')}")
             self._add("windows_failed", int(result.failed))
+            self._add("windows_at_cap", result.capped)
         return items
+
+    # The fragment's supported claims, repeats joined, with the cache key of each one's first answer.
+    def _claims(self, slot: _Slot) -> tuple[list[dict[str, Any]], list[str]]:
+        whole = Window(0, len(slot.text.text))
+        sentences = [
+            slot.text.raw_span(sentence.start, sentence.end)
+            for sentence in split_sentences(slot.text.text, whole)
+        ]
+        claims: list[dict[str, Any]] = []
+        keys: list[str] = []
+        same: dict[tuple[str, ...], list[dict[str, Any]]] = {}
+        heading, raw = slot.fragment.heading, slot.fragment.text
+        for key, result in zip(slot.keys, slot.results, strict=True):
+            assert result is not None
+            for raw_claim in result.claims:
+                claim = with_antecedents(
+                    finish_claim(raw_claim, self.linker, self.language),
+                    heading,
+                    self.linker,
+                    raw,
+                    sentences,
+                )
+                reason = unsupported(claim, heading, self.linker)
+                if reason is not None:
+                    self._add(f"rejected_{reason}")
+                    slot.unsupported.append({"kind": "claim", "reason": reason, **claim})
+                    continue
+                repeats = same.setdefault(claim_identity(claim), [])
+                if any(merge_claim(kept, claim, raw) for kept in repeats):
+                    self._add("claims_merged")
+                    continue
+                repeats.append(claim)
+                claims.append(claim)
+                keys.append(key)
+        return claims, keys
 
     # The seconds per unit as a moving average over samples of SPEED_SAMPLE_UNITS units, saved with
     # the progress, where the app's time left reads it. A sample starts once the model answers, so
@@ -929,8 +951,13 @@ def consolidate_run(
     counts = term_counts(claims)
     names = sorted(counts)
     canonical = merge_terms(names, counts, embed_terms(names, snapshot, stop))
+    vocabulary = property_vocabulary(language)
     facts = consolidate(
-        claims, canonical, lambda key: linker.display_name(key, language), linker.categories
+        claims,
+        canonical,
+        lambda key: linker.display_name(key, language),
+        linker.categories,
+        vocabulary,
     )
     carried = []
     active = repository.active_run(language, LEVEL) if carry else None
@@ -953,15 +980,23 @@ def consolidate_run(
         edges_term=sum(
             1
             for fact in facts
-            if fact.edge is not None and "term:" in (fact.edge.src_key[:5], fact.edge.dst_key[:5])
+            if fact.edge is not None
+            and (is_unlinked(fact.edge.src_key) or is_unlinked(fact.edge.dst_key))
         ),
+        property_vocabulary=None if vocabulary is None else len(vocabulary),
         # The graph cleanup (plan 3.3): the facts that make no edge, by reason, the denied claims
         # and the products' other names dropped as a condition's or a state's name.
         **{
             f"edges_rejected_{reason}": sum(
                 1 for fact in facts if fact.attributes.get("edge_rejected") == reason
             )
-            for reason in ("signature", "negation", "empty_term")
+            for reason in (
+                "signature",
+                "negation",
+                "empty_term",
+                "property_vocabulary",
+                "deficiency_wording",
+            )
         },
         claims_negated=sum(int(fact.attributes.get("negated_count", 0)) for fact in facts),
         catalog_aliases_dropped=list(linker.dropped),
@@ -1083,7 +1118,7 @@ def write_review(
 def removal_refusal(language: str, changes: IndexChanges) -> str:
     return (
         f"KNOWLEDGE_REMOVAL_CONFIRMATION_REQUIRED: {changes.removed} of the {changes.processed} "
-        f"fragments ({changes.removed_percent}%) of the published {language} level 1 left the "
+        f"fragments ({changes.removed_percent}%) of the published {language} level 3 left the "
         "index; if the reindex is complete and intended, confirm the removal in the learning "
         "window (or pass --confirm-removal)"
     )
@@ -1202,7 +1237,7 @@ def build_facts(
         len(todo),
     )
     model = KnowledgeModel(settings, choice)
-    build = LevelOneBuild(
+    build = FactsBuild(
         repository,
         model,
         language,

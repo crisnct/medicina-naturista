@@ -5825,3 +5825,139 @@ description: chronological action log per session, consolidated weekly
 | 2026-12-10T10:49:40.943Z | Generated migration 070_catalog_name_corrections.sql from the high-confidence catalog proposals (products and conditions); verified in a rolled-back transaction: catalogs valid, idempotent; not applied | src/backend/migrations/070_catalog_name_corrections.sql,aiWork/catalog-review/gen_migration.py,aiPlans/2026-12-10-corecturi-catalog-afectiuni.md | migration written, not applied; DB unchanged |
 | 15:07 | Edited aiplans/2026-12-10-imbunatatiri-l3-extragere-si-graf.md | inline fix | ~20 |
 | 15:07 | Edited aiplans/2026-12-10-imbunatatiri-l3-extragere-si-graf.md | inline fix | ~17 |
+
+## Session: 2026-12-10 16:57
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 16:59 | Edited src/backend/ai/learning_control.py | 3→7 lines | ~172 |
+| 16:59 | Edited src/backend/ai/learning_control.py | modified splitlines() | ~277 |
+| 16:59 | Edited README.md | inline fix | ~129 |
+<!-- session:MjE0M2M1ZGEtYTZiZS00MGI1LWFlMmQtYWUwZjJkZGVhOWYx -->
+| 2026-12-10T15:06:31.540Z | Fixed learning window showing always 1 active embedding request: vLLM running gauge excludes finished embeddings; EmbedMeter now uses mean requests per step. No restart or deploy. | src/backend/ai/learning_control.py,README.md | ruff ok; replayed recorded metrics; visible after next app deploy |
+
+## Session: 2026-12-10 17:08
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:09 | Session end: 3 writes across 2 files (learning_control.py, README.md) | 3 reads | ~587 tok |
+| 17:11 | Created aiWork/l3-referinta/measure.py | — | ~1583 |
+| 17:18 | Created aiWork/l3-referinta/f1_edit.py | — | ~7198 |
+| 17:18 | Created aiWork/l3-referinta/replay.py | — | ~2481 |
+| 17:23 | Created aiWork/l3-referinta/variants.py | — | ~1239 |
+| 17:30 | Edited src/frontend/styles.css | 17→17 lines | ~113 |
+<!-- session:MjE0M2M1ZGEtYTZiZS00MGI1LWFlMmQtYWUwZjJkZGVhOWYx -->
+| 2026-12-10T15:30:33.264Z | Learning notice banner now white on red; restored the broken selector that gave its style to the report panel. No restart or deploy (user's request). | src/frontend/styles.css | previewed by injecting CSS into the running page; visible after next app deploy |
+| 17:31 | Created aiWork/l3-referinta/f1_fix.py | — | ~1338 |
+| 17:38 | Created aiWork/l3-referinta/f2_edit.py | — | ~11448 |
+| 17:40 | Created aiWork/l3-referinta/graph.py | — | ~1443 |
+| 17:42 | Created aiWork/l3-work/src/scripts/knowledge_property_vocabulary.py | — | ~988 |
+| 17:42 | Created aiWork/l3-work/src/backend/resources/knowledge_property_vocabulary.ro.txt | — | ~817 |
+| 17:45 | Created aiWork/l3-referinta/f2_docs.py | — | ~2494 |
+| 17:46 | Created aiWork/l3-referinta/knowledge_facts_system.md | — | ~1913 |
+| 17:46 | Created aiWork/l3-referinta/f3_edit.py | — | ~3129 |
+| 17:50 | Created aiWork/l3-referinta/e2e_db.py | — | ~1709 |
+
+## Session: 2026-12-10 20:56
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-10 20:57
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 21:00 | Created aiWork/fx-review/overfit.py | — | ~2426 |
+| 21:20 | Session end: 1 writes across 1 files (overfit.py) | 9 reads | ~19771 tok |
+| 21:20 | Session end: 13 writes across 13 files (measure.py, f1_edit.py, replay.py, variants.py, f1_fix.py) | 17 reads | ~104743 tok |
+| 21:40 | Edited src/backend/ai/search_formula_learning.py | modified hold() | ~155 |
+| 21:41 | Edited src/backend/ai/search_formula_learning.py | modified 10() | ~125 |
+| 21:41 | Edited src/backend/ai/search_formula_learning.py | 3→8 lines | ~125 |
+| 21:41 | Edited src/backend/ai/search_formula_learning.py | modified per_query_source() | ~120 |
+| 21:41 | Edited src/backend/ai/search_formula_learning.py | modified _choose() | ~745 |
+| 21:41 | Edited src/backend/ai/search_formula_learning.py | 2→3 lines | ~49 |
+| 21:41 | Edited src/backend/ai/search_formula_learning.py | 15→15 lines | ~216 |
+| 21:41 | Edited src/scripts/knowledge_formula.py | 6→7 lines | ~162 |
+| 21:41 | Edited src/scripts/knowledge_formula.py | 5→10 lines | ~134 |
+| 21:42 | Edited src/scripts/knowledge_formula.py | modified str() | ~260 |
+| 21:42 | Edited src/scripts/knowledge_formula.py | modified _announce() | ~139 |
+| 21:42 | Edited src/backend/ai/search_formula_repository.py | modified probe() | ~143 |
+| 21:42 | Edited src/backend/ai/search_formula_repository.py | 1→3 lines | ~37 |
+| 21:42 | Edited src/backend/core/learning.py | inline fix | ~28 |
+| 21:42 | Edited src/backend/core/learning.py | 1→2 lines | ~36 |
+| 21:42 | Edited src/frontend/api/types.ts | 1→2 lines | ~38 |
+| 21:43 | Edited src/frontend/api/types.ts | inline fix | ~28 |
+| 21:43 | Edited AGENTS.md | 3→7 lines | ~171 |
+| 21:47 | Created aiWork/fx-review/verify_cv.py | — | ~1104 |
+| 21:52 | Edited src/backend/ai/search_formula_learning.py | 2→3 lines | ~70 |
+
+## Session: 2026-12-10 22:26
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+<!-- session:MGU4MTA0Y2MtNzM3ZC00YTczLTk5YzMtMDQzODZhYTVmZGFl -->
+| 2026-12-10T20:56:41.342Z | L3 plan 2026-12-10: F1+F2 applied (typed unlinked nodes, treats->helps, books weight + against_weight, tolerant linking, merged duplicates), migration 077, deploy, F2 level-3 run started; F3 (prompt v4) held in aiWork/l3-referinta/f3-snapshot | src/backend/ai/knowledge_consolidation.py,src/backend/ai/knowledge_facts.py,src/scripts/build_knowledge.py,src/backend/migrations/077_kg_edges_against_weight.sql | ruff, mypy, 453 unit tests OK; e2e on throwaway DB OK; F2 gate pending |
+<!-- session:MGU4MTA0Y2MtNzM3ZC00YTczLTk5YzMtMDQzODZhYTVmZGFl -->
+| 2026-12-10T20:56:52.729Z | L3 plan 2026-12-10: F1+F2 applied (typed unlinked nodes, treats->helps, book weight + against_weight, tolerant linking, merged duplicates), migration 077, deploy, F2 level-3 run started; F3 (prompt v4) held in aiWork/l3-referinta/f3-snapshot | src/backend/ai/knowledge_consolidation.py,src/backend/ai/knowledge_facts.py,src/scripts/build_knowledge.py,src/backend/migrations/077_kg_edges_against_weight.sql | ruff, mypy, 453 unit tests OK; e2e on throwaway DB OK; F2 gate pending |
+| 23:02 | Created aiWork/l3-referinta/probe.py | — | ~1623 |
+| 09:09 | Created aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md | — | ~5058 |
+| 09:09 | Edited aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md | 7→8 lines | ~182 |
+| 09:24 | Edited aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md | 3→5 lines | ~106 |
+| 09:24 | Edited aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md | 2→5 lines | ~108 |
+| 09:24 | Edited aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md | expanded (+32 lines) | ~895 |
+| 09:24 | Edited aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md | 2→3 lines | ~75 |
+| 09:24 | Edited aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md | expanded (+21 lines) | ~700 |
+| 09:24 | Edited aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md | 1→2 lines | ~46 |
+| 09:24 | Edited aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md | expanded (+7 lines) | ~203 |
+<!-- session:MjA1NjVjNTEtNDg3Mi00OWNkLWJiODgtYzc3NzcxOGIwNTU5 -->
+| 2026-12-11T07:24:25.402Z | L2 (safety lists) reviewed read-only; plan written and updated with the user's decisions D1-D8 (no synonyms sent to the model; product-name substitution before any translation). Nothing implemented. | aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md | plan only; no code, database or container change |
+| 09:25 | Edited aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md | 3→2 lines | ~51 |
+| 09:27 | Edited aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md | expanded (+46 lines) | ~1197 |
+| 09:27 | Edited aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md | expanded (+11 lines) | ~259 |
+| 09:27 | Edited aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md | 2→3 lines | ~68 |
+| 09:27 | Edited aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md | inline fix | ~30 |
+| 09:29 | Edited aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md | 10→7 lines | ~183 |
+| 09:29 | Edited aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md | modified produsului() | ~80 |
+| 09:29 | Edited aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md | inline fix | ~22 |
+| 09:29 | Edited aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md | 2→5 lines | ~130 |
+
+## Session: 2026-12-11 09:31
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 09:39 | Edited src/backend/ai/herb_product_safety.py | modified product_identity() | ~400 |
+| 09:39 | Edited src/backend/ai/herb_product_safety.py | removed 126 lines | ~30 |
+| 09:39 | Edited src/backend/ai/herb_product_safety.py | product_identity() → safety_identity() | ~40 |
+| 09:39 | Edited src/backend/ai/herb_product_safety.py | modified validate_bilingual_product() | ~104 |
+| 09:39 | Edited src/backend/ai/herb_product_safety.py | added error handling | ~152 |
+| 09:41 | Edited src/backend/ai/herb_product_safety_repository.py | 25→25 lines | ~208 |
+| 09:41 | Edited src/backend/ai/herb_product_safety_repository.py | modified valid_products() | ~917 |
+| 09:41 | Edited src/backend/ai/herb_product_safety_repository.py | 6→7 lines | ~128 |
+| 09:41 | Edited src/backend/ai/herb_product_safety_repository.py | modified save_results() | ~950 |
+| 09:42 | Created src/backend/ai/herb_product_safety_dedup.py | — | ~847 |
+| 09:43 | Edited src/scripts/herb_product_safety_extension.py | 6→10 lines | ~122 |
+| 09:44 | Edited src/scripts/herb_product_safety_extension.py | 1→5 lines | ~83 |
+| 09:44 | Edited src/backend/config.py | 2→3 lines | ~56 |
+| 09:45 | Created src/backend/migrations/078_herb_safety_identity_per_product.sql | — | ~410 |
+| 09:47 | Created aiWork/l2-work/backfill_identity.py | — | ~885 |
+| 09:48 | Created aiWork/l2-work/probe_f1_readers.py | — | ~1037 |
+| 09:51 | Created aiWork/l2-work/probe_f2_run.py | — | ~1668 |
+| 09:54 | Created aiWork/l2-referinta/export.py | — | ~841 |
+| 09:55 | Created aiWork/l2-referinta/keys_a.txt | — | ~2231 |
+| 09:58 | Created aiWork/l2-referinta/build_sets.py | — | ~997 |
+| 09:59 | Created aiWork/l2-referinta/measure.py | — | ~1298 |
+| 09:59 | Created aiWork/l2-referinta/sample.py | — | ~770 |
+| 10:00 | Created aiWork/l2-referinta/rate.py | — | ~340 |
+| 10:01 | Created aiWork/l2-referinta/probe.py | — | ~2077 |
+| 10:03 | Edited src/backend/ai/herbs.py | modified name_matches() | ~255 |
+| 10:03 | Created src/backend/ai/product_name_translation.py | — | ~3003 |
+| 10:06 | Created aiWork/l2-referinta/probe_vllm.py | — | ~1050 |
+| 10:06 | Created aiWork/l2-referinta/translate_probe.py | — | ~1214 |
+| 10:07 | Created aiWork/l2-referinta/verify_system.md | — | ~316 |
+| 10:07 | Created aiWork/l2-referinta/verify_probe.py | — | ~1682 |
+<!-- session:NDk2MDE2YTctYjg5ZS00MmFjLWJhYzQtNjU3ODI5NDY1YWFi -->
+| 2026-12-11T08:09:18.739Z | L2 plan 2026-12-11: F1+F2 deployed (per-product validity, migration 078 applied, no model dedup, filters, grouped writes); F0 reference built in aiWork/l2-referinta; F3.1 product-name substitution (ai/product_name_translation.py) in translate_markdown and study_terms; GPU probes F3-F5 running | src/backend/ai/herb_product_safety.py,src/backend/ai/product_name_translation.py,src/scripts/translate_markdown.py,src/backend/migrations/078_herb_safety_identity_per_product.sql | ruff, mypy, 453 unit tests OK; F1 verified in deployed app |
+<!-- session:NDk2MDE2YTctYjg5ZS00MmFjLWJhYzQtNjU3ODI5NDY1YWFi -->
+| 2026-12-11T11:26:05.201Z | L2 plan F0-F5+F7 done and deployed: per-product safety validity + migration 078, filters, no model dedup, product-name substitution for translation; F3.2, F4, F5 gates failed (ministral stays, no verifier); F6 full L2 run is the user's | aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md,src/backend/ai/herb_product_safety.py,src/backend/ai/product_name_translation.py,src/scripts/herb_product_safety_extension.py | ruff, mypy, 453 unit tests ok; integration tests not run |
+<!-- session:NDk2MDE2YTctYjg5ZS00MmFjLWJhYzQtNjU3ODI5NDY1YWFi -->
+| 2026-12-11T11:39:00.178Z | L2 switched to vllm-qwen3.5:4b (user decision): vLLM path in level 2, config default, docs, deployed; stop/resume/publish checked on a throwaway DB; full L2 run is the user's | src/backend/config.py,src/scripts/herb_product_safety_extension.py,src/backend/ai/herb_product_safety.py | ruff, mypy, 453 unit tests ok |

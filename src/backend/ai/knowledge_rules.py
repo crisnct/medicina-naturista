@@ -19,6 +19,8 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
+from backend.ai.knowledge_consolidation import is_unlinked
+
 if TYPE_CHECKING:
     from scipy import sparse
 
@@ -27,10 +29,10 @@ HELPS_RELATIONS = frozenset({"helps", "treats", "prevents"})
 UNSAFE_RELATIONS = frozenset({"contraindicated", "caution", "side_effect"})
 BODY_RELATIONS = ("property", "contains")
 # What a conclusion may name: a use names a condition; a precaution also a state of the body
-# ("timpul sarcinii" is a term, not a catalog condition).
+# ("timpul sarcinii" is a population, not a catalog condition).
 TARGET_KINDS: Mapping[str, frozenset[str]] = {
     "helps": frozenset({"condition"}),
-    "unsafe": frozenset({"condition", "term"}),
+    "unsafe": frozenset({"condition", "term", "property", "population", "drug"}),
 }
 # The thresholds of a rule (plan 5.2, from the probe of A.10.1).
 MIN_PRODUCTS = 5
@@ -103,7 +105,7 @@ def rule_edges(rows: Iterable[Sequence[Any]]) -> list[RuleEdge]:
             continue
         conclusion = conclusion_of(relation)
         if relation in BODY_RELATIONS:
-            if _kind(dst) != "term":
+            if not is_unlinked(dst):
                 continue
         elif conclusion is None or _kind(dst) not in TARGET_KINDS[conclusion]:
             continue

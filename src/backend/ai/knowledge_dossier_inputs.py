@@ -34,6 +34,7 @@ from backend.ai.herb_run_cache import active_run
 from backend.ai.herb_safety import product_safety_messages
 from backend.ai.herbs import Herb
 from backend.ai.index_state import IndexUnavailable, index_reader
+from backend.ai.knowledge_consolidation import is_unlinked
 from backend.ai.knowledge_dossier_body import Section, section, text_node
 from backend.ai.knowledge_dossier_condition import (
     Prohibition,
@@ -206,7 +207,7 @@ def _unique(facts: Iterable[DossierFact]) -> list[DossierFact]:
 
 
 # A product's properties and constituents: the canonical B terms of its `property` and `contains`
-# facts (term:<name>, synonyms merged at level 3), most documents first. A phrase, a dose or a
+# facts (unlinked nodes, synonyms merged at level 3), most documents first. A phrase, a dose or a
 # catalog entity is no term, so it stays out.
 def _terms(facts: Iterable[DossierFact]) -> list[str]:
     counts: dict[str, int] = {}
@@ -214,7 +215,7 @@ def _terms(facts: Iterable[DossierFact]) -> list[str]:
         if fact.relation not in PROPERTY_RELATIONS:
             continue
         for key in fact.keys:
-            if key.startswith("term:"):
+            if is_unlinked(key):
                 name = key.split(":", 1)[1]
                 counts[name] = counts.get(name, 0) + fact.document_count
     return [name for name, _ in sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))]

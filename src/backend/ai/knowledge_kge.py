@@ -36,7 +36,7 @@ from typing import Any
 
 import numpy as np
 
-from backend.ai.knowledge_consolidation import POSITIVE_RELATIONS
+from backend.ai.knowledge_consolidation import POSITIVE_RELATIONS, body_pattern
 from backend.ai.knowledge_lbd import Graph, LbdEdge, Pair
 
 logger = logging.getLogger("naturist.knowledge")
@@ -302,7 +302,7 @@ class Neighbour:
 
 def _terms(graph: Graph, product: str) -> set[str]:
     return {
-        edge.dst for edge in graph.out.get(product, ()) if edge.relation in ("property", "contains")
+        edge.dst for edge in graph.out.get(product, ()) if body_pattern(edge.relation, edge.dst)
     }
 
 

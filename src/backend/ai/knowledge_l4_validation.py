@@ -32,7 +32,8 @@ from backend.ai.knowledge_consolidation import (
 # worded. On the other relations an edge whose passages do not name both ends is kept, labelled:
 # its subject is often only implied ("Planta…", a chapter on another species) or paraphrased
 # (gate of E11c: 17 of 30 such rejections were true facts); it never carries a path alone.
-STRICT_RELATIONS = frozenset({"causes", "interacts", "contraindicated", "caution", "side_effect"})
+CAUSE_RELATIONS = frozenset({"causes", "deficiency_causes"})
+STRICT_RELATIONS = CAUSE_RELATIONS | {"interacts", "contraindicated", "caution", "side_effect"}
 # Bumped when a check changes meaning (it is part of level 6's hash with the phrases below).
 VALIDATION_VERSION = 3
 # A name's word is found by its first letters in the text's words (inflection: "gutei" for "guta");
@@ -356,7 +357,7 @@ def check_edge(
             obj
             and subject
             and not (
-                relation == "causes"
+                relation in CAUSE_RELATIONS
                 and heading_only
                 and _direction(text, subject, obj) != "forward"
             )
@@ -367,7 +368,7 @@ def check_edge(
     read_own = anchored_own if anchored_texts else own_texts
     negated = any(_denied(own, mentions(object_names, own)) for own in read_own)
     direction = ""
-    if relation == "causes":
+    if relation in CAUSE_RELATIONS:
         votes = [_direction(text, subject, obj) for text, subject, obj in read]
         direction = (
             "reversed"

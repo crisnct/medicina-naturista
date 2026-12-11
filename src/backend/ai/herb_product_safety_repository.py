@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-import time
-from collections.abc import Callable, Iterator
-from contextlib import ExitStack, contextmanager
+from collections.abc import Callable, Iterable, Sequence
+from contextlib import AbstractContextManager
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Any
 from uuid import UUID
 
 from psycopg import Connection
@@ -22,24 +21,20 @@ from backend.ai.herb_product_safety import (
     Stage,
     catalog_identity,
     product_cache_key,
+    safety_identity_hash,
     semantic_is_current,
     stage_cache_key,
     validate_bilingual_product,
-    validate_dedup_groups,
     validate_product_response,
 )
 from backend.ai.herb_repository import read_herbs
 from backend.ai.herbs import Herb
-from backend.ai.index_state import IndexUnavailable
 from backend.config import Settings
 from backend.core.contracts import HerbCautionStatus, HerbLookupResult
 from backend.core.errors import ApplicationError
 from backend.core.language import current_language
 from backend.core.operation_context import checkpoint
 from backend.core.texts import tr
-
-WRITE_LOCK_ATTEMPTS = 12
-WRITE_LOCK_WAIT_SECONDS = 5
 
 
 def unavailable(stale: bool = False) -> ApplicationError:
@@ -103,21 +98,42 @@ def active_product_safety_run(
     ).fetchone()
     if row is None:
         return None, "not_ready"
-    if (
-        row[1] != "ready"
-        or row[2] != catalog_identity(read_herbs(connection))
-        or not semantic_is_current(row[3], settings)
-    ):
+    # A catalog change no longer hides the whole generation: each product's list is checked on its
+    # own (valid_products), so the unchanged products and the documentary source stay visible.
+    if row[1] != "ready" or not semantic_is_current(row[3], settings):
         return None, "stale"
     return row[0], "ready"
 
 
+# The products whose published list was made for the product the catalog has now: the identity the
+# model was asked about (safety_identity) is unchanged. A product outside this set shows only its
+# documentary source messages (plan 2026-12-11, D3). Read once per transaction by each reader.
+def valid_products(
+    connection: Connection, run_id: str, herbs: Iterable[Herb] | None = None
+) -> frozenset[int]:
+    current = {
+        herb.id: safety_identity_hash(herb)
+        for herb in (read_herbs(connection) if herbs is None else herbs)
+    }
+    rows = connection.execute(
+        "SELECT herb_id,identity_hash FROM herb_product_safety_results "
+        "WHERE run_id=%s AND herb_id=ANY(%s)",
+        (run_id, list(current)),
+    ).fetchall()
+    return frozenset(
+        herb_id
+        for herb_id, identity in rows
+        if identity is not None and current[herb_id] == identity
+    )
+
+
 # `active` is the active_product_safety_run() result when the caller already read it in the same
 # transaction (the level 4 dossiers read it once for every product instead of once per product).
-# The count includes the documentary source's messages (herb_safety.MESSAGES_SQL).
+# The count includes the documentary source's messages (herb_safety.MESSAGES_SQL). A product whose
+# list is outdated counts only those: `partial` when it has some, `stale` when it has none.
 def safety_metadata(
     connection: Connection,
-    herb_id: int,
+    herb: Herb,
     settings: Settings,
     active: tuple[str | None, HerbCautionStatus] | None = None,
 ) -> HerbLookupResult:
@@ -131,23 +147,33 @@ def safety_metadata(
         "warningDocumentsCount": 0,
         "warningCandidateFragmentsCount": 0,
     }
-    if run_id is not None:
-        row = connection.execute(
-            "SELECT r.status,(SELECT count(*) FROM herb_safety_messages m "
-            "WHERE m.run_id=r.run_id AND m.herb_id=r.herb_id)"
-            "+(SELECT count(*) FROM herb_safety_source_messages_by_language s "
-            "WHERE s.herb_id=r.herb_id AND s.language=%s) "
-            "FROM herb_product_safety_results r WHERE r.run_id=%s AND r.herb_id=%s",
-            (current_language(), run_id, herb_id),
-        ).fetchone()
-        if row is None:
-            raise unavailable(True)
+    if run_id is None:
+        return result
+    source = connection.execute(
+        "SELECT count(*) FROM herb_safety_source_messages_by_language "
+        "WHERE herb_id=%s AND language=%s",
+        (herb.id, current_language()),
+    ).fetchone()
+    sources = source[0] if source else 0
+    if herb.id not in valid_products(connection, run_id, (herb,)):
         result.update(
-            {
-                "warningsStatus": "ready" if row[0] == "complete" else "partial",
-                "warningsCount": row[1],
-            }
+            {"warningsStatus": "partial" if sources else "stale", "warningsCount": sources}
         )
+        return result
+    row = connection.execute(
+        "SELECT r.status,(SELECT count(*) FROM herb_safety_messages m "
+        "WHERE m.run_id=r.run_id AND m.herb_id=r.herb_id) "
+        "FROM herb_product_safety_results r WHERE r.run_id=%s AND r.herb_id=%s",
+        (run_id, herb.id),
+    ).fetchone()
+    if row is None:
+        raise unavailable(True)
+    result.update(
+        {
+            "warningsStatus": "ready" if row[0] == "complete" else "partial",
+            "warningsCount": row[1] + sources,
+        }
+    )
     return result
 
 
@@ -155,23 +181,10 @@ def safety_metadata(
 class ProductSafetyRepository:
     pool: Callable[[], ConnectionPool] = db.get_pool
 
-    # A write needs the exclusive index lock, which any reader (the web app) holds for a moment;
-    # a build must not fail on such a moment, so only writes wait for it.
-    @contextmanager
-    def transaction(self, *, write: bool = False) -> Iterator[Connection]:
-        with ExitStack() as stack:
-            for attempt in range(1, WRITE_LOCK_ATTEMPTS + 1):
-                try:
-                    connection = stack.enter_context(
-                        PositiveRepository(self.pool).transaction(write=write)
-                    )
-                    break
-                except IndexUnavailable:
-                    if not write or attempt == WRITE_LOCK_ATTEMPTS:
-                        raise
-                    time.sleep(WRITE_LOCK_WAIT_SECONDS)
-                    checkpoint()
-            yield connection
+    # Only writes wait for the exclusive index lock.
+    def transaction(self, *, write: bool = False) -> AbstractContextManager[Connection]:
+        repository = PositiveRepository(self.pool)
+        return repository.waiting_write() if write else repository.transaction()
 
     def read_products(self) -> tuple[Herb, ...]:
         with self.transaction() as connection:
@@ -287,10 +300,11 @@ class ProductSafetyRepository:
             assert canonical is not None
             result = validate_product_response(canonical[0], herb.id)
             connection.execute(
-                "INSERT INTO herb_product_safety_results(run_id,herb_id,cache_key,status) "
-                "VALUES(%s,%s,%s,%s) ON CONFLICT (run_id,herb_id) DO UPDATE "
-                "SET cache_key=excluded.cache_key,status=excluded.status",
-                (run_id, herb.id, key, result.status),
+                "INSERT INTO herb_product_safety_results(run_id,herb_id,cache_key,status,"
+                "identity_hash) VALUES(%s,%s,%s,%s,%s) ON CONFLICT (run_id,herb_id) DO UPDATE "
+                "SET cache_key=excluded.cache_key,status=excluded.status,"
+                "identity_hash=excluded.identity_hash",
+                (run_id, herb.id, key, result.status, safety_identity_hash(herb)),
             )
             connection.execute(
                 "DELETE FROM herb_safety_messages WHERE run_id=%s AND herb_id=%s",
@@ -304,6 +318,77 @@ class ProductSafetyRepository:
                     (run_id, herb.id, message.identity, message.message_type, message.problem),
                 )
         return result
+
+    # The bilingual extension's write: one transaction for a group of products of one language,
+    # each statement sent once for the whole group (plan 2026-12-11, P4), instead of one
+    # transaction per product. Every product gets the same checks as save_result.
+    def save_results(
+        self,
+        run_id: str,
+        items: Sequence[tuple[Herb, ProductSafetyResult, str]],
+        semantic: dict[str, Any],
+        digest: str,
+    ) -> None:
+        if not items:
+            return
+        checked = [
+            (herb, validate_product_response(result.payload(), herb.id), key)
+            for herb, result, key in items
+        ]
+        with self.transaction(write=True) as connection:
+            state = connection.execute(
+                "SELECT status FROM herb_product_safety_runs WHERE run_id=%s FOR UPDATE",
+                (run_id,),
+            ).fetchone()
+            if state != ("preparing",):
+                raise ValueError("HERB_PRODUCT_SAFETY_NOT_PREPARING")
+            checkpoint()
+            with connection.cursor() as cursor:
+                cursor.executemany(
+                    "INSERT INTO herb_product_safety_cache(cache_key,herb_id,semantic,model_digest,"
+                    "response) VALUES(%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
+                    [
+                        (key, herb.id, Jsonb(semantic), digest, Jsonb(result.payload()))
+                        for herb, result, key in checked
+                    ],
+                )
+            canonical = dict(
+                connection.execute(
+                    "SELECT cache_key,response FROM herb_product_safety_cache "
+                    "WHERE cache_key=ANY(%s)",
+                    ([key for _, _, key in checked],),
+                ).fetchall()
+            )
+            stored = [
+                (herb, validate_product_response(canonical[key], herb.id), key)
+                for herb, _, key in checked
+            ]
+            herb_ids = [herb.id for herb, _, _ in stored]
+            connection.execute(
+                "DELETE FROM herb_safety_messages WHERE run_id=%s AND herb_id=ANY(%s)",
+                (run_id, herb_ids),
+            )
+            checkpoint()
+            with connection.cursor() as cursor:
+                cursor.executemany(
+                    "INSERT INTO herb_product_safety_results(run_id,herb_id,cache_key,status,"
+                    "identity_hash) VALUES(%s,%s,%s,%s,%s) ON CONFLICT (run_id,herb_id) DO UPDATE "
+                    "SET cache_key=excluded.cache_key,status=excluded.status,"
+                    "identity_hash=excluded.identity_hash",
+                    [
+                        (run_id, herb.id, key, result.status, safety_identity_hash(herb))
+                        for herb, result, key in stored
+                    ],
+                )
+                cursor.executemany(
+                    "INSERT INTO herb_safety_messages(run_id,herb_id,message_id,message_type,"
+                    "problem) VALUES(%s,%s,%s,%s,%s)",
+                    [
+                        (run_id, herb.id, message.identity, message.message_type, message.problem)
+                        for herb, result, _ in stored
+                        for message in result.messages
+                    ],
+                )
 
     def finish(
         self,
@@ -391,7 +476,7 @@ class ProductSafetyRepository:
             ).fetchone()
             return bool(row and row[0])
 
-    def stage_digest(self, stage: Stage | Literal["dedup"], semantic: dict[str, Any]) -> str | None:
+    def stage_digest(self, stage: Stage, semantic: dict[str, Any]) -> str | None:
         with self.transaction() as connection:
             row = connection.execute(
                 "SELECT model_digest FROM herb_product_safety_extension_cache "
@@ -507,9 +592,9 @@ class ProductSafetyRepository:
                 (run_id, herb_ids),
             )
             copied = connection.execute(
-                "INSERT INTO herb_product_safety_results(run_id,herb_id,cache_key,status) "
-                "SELECT %s,herb_id,cache_key,status FROM herb_product_safety_results "
-                "WHERE run_id=%s AND herb_id=ANY(%s)",
+                "INSERT INTO herb_product_safety_results(run_id,herb_id,cache_key,status,"
+                "identity_hash) SELECT %s,herb_id,cache_key,status,identity_hash "
+                "FROM herb_product_safety_results WHERE run_id=%s AND herb_id=ANY(%s)",
                 (run_id, active[0], herb_ids),
             ).rowcount
             if copied != len(herb_ids):
@@ -531,30 +616,3 @@ class ProductSafetyRepository:
                 (current_language(),),
             ).fetchone()
             return row is not None
-
-    # Model-found groups of equivalent messages, keyed per product by the exact list grouped.
-    def cached_dedup(self, keys: dict[str, int]) -> dict[int, list[list[int]]]:
-        with self.transaction() as connection:
-            rows = connection.execute(
-                "SELECT cache_key,response FROM herb_product_safety_extension_cache "
-                "WHERE stage='dedup' AND cache_key=ANY(%s)",
-                (list(keys),),
-            ).fetchall()
-        return {keys[key]: validate_dedup_groups(raw["groups"], raw["size"]) for key, raw in rows}
-
-    def save_dedup(
-        self,
-        items: list[tuple[int, str, int, list[list[int]]]],
-        semantic: dict[str, Any],
-        digest: str,
-    ) -> None:
-        with self.transaction(write=True) as connection:
-            for herb_id, key, size, groups in items:
-                checkpoint()
-                response = {"size": size, "groups": validate_dedup_groups(groups, size)}
-                connection.execute(
-                    "INSERT INTO herb_product_safety_extension_cache"
-                    "(cache_key,herb_id,stage,semantic,model_digest,response) "
-                    "VALUES(%s,%s,'dedup',%s,%s,%s) ON CONFLICT DO NOTHING",
-                    (key, herb_id, Jsonb(semantic), digest, Jsonb(response)),
-                )

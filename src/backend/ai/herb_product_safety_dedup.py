@@ -1,13 +1,11 @@
-"""Merge bilingual stage answers into one list per product, once, without duplicates."""
+"""Merge bilingual stage answers into one list per product, once, without exact duplicates."""
 
 from __future__ import annotations
 
 import re
 import unicodedata
-from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Literal
 
 from backend.ai.herb_product_safety import SEVERITY, BilingualMessage, BilingualResult
 
@@ -19,39 +17,23 @@ class Candidate:
     message: BilingualMessage
 
 
-@dataclass(frozen=True)
-class RemovedPair:
-    kept: BilingualMessage
-    removed: BilingualMessage
-    reason: Literal["exact", "model"]
-
-    def payload(self) -> dict[str, Any]:
-        def entry(message: BilingualMessage) -> dict[str, str]:
-            return {
-                "message_type": message.message_type,
-                "problem_en": message.problem_en,
-                "problem_ro": message.problem_ro,
-            }
-
-        return {"reason": self.reason, "kept": entry(self.kept), "removed": entry(self.removed)}
-
-
-@dataclass(frozen=True)
-class MergeOutcome:
-    status: Literal["complete", "uncertain"]
-    messages: tuple[BilingualMessage, ...]
-    removed: tuple[RemovedPair, ...]
-
-    def removed_by_type(self) -> dict[str, int]:
-        return dict(Counter(pair.removed.message_type for pair in self.removed))
-
-
-# The deterministic half of the merge: what is left is what the local model must still group.
+# The deterministic merge. Messages that only say the same thing in other words all stay: a local
+# model that grouped them also removed different risks (plan 2026-12-11, calitate 4).
 @dataclass(frozen=True)
 class ExactMerge:
     candidates: tuple[Candidate, ...]
-    removed: tuple[RemovedPair, ...]
+    removed: int
     complete: bool
+
+    def result(self, herb_id: int) -> BilingualResult:
+        return BilingualResult(
+            herb_id,
+            "complete" if self.complete else "uncertain",
+            tuple(
+                item.message
+                for item in sorted(self.candidates, key=lambda item: (item.rank, item.position))
+            ),
+        )
 
 
 # Lower case, no diacritics, punctuation as single spaces.
@@ -81,10 +63,11 @@ def _exact_match(kept: Sequence[Candidate], new: Candidate) -> int | None:
     return None
 
 
-# Answers arrive in source priority order, best first; the status is complete only if every stage said complete.
+# Answers arrive in source priority order, best first; the status is complete only if every stage
+# said complete.
 def exact_merge(answers: Sequence[BilingualResult]) -> ExactMerge:
     kept: list[Candidate] = []
-    removed: list[RemovedPair] = []
+    removed = 0
     for rank, answer in enumerate(answers):
         for position, message in enumerate(answer.messages):
             candidate = Candidate(rank, position, message)
@@ -92,47 +75,7 @@ def exact_merge(answers: Sequence[BilingualResult]) -> ExactMerge:
             if index is None:
                 kept.append(candidate)
                 continue
-            old = kept[index]
-            if _replaces(candidate, old):
+            removed += 1
+            if _replaces(candidate, kept[index]):
                 kept[index] = candidate
-                removed.append(RemovedPair(candidate.message, old.message, "exact"))
-            else:
-                removed.append(RemovedPair(old.message, candidate.message, "exact"))
-    return ExactMerge(
-        tuple(kept), tuple(removed), all(answer.status == "complete" for answer in answers)
-    )
-
-
-# The model's groups pick one survivor each: the best source, then the most severe type, then the
-# earliest. Other messages of a group are dropped with both of their texts.
-def finish_merge(merged: ExactMerge, groups: Sequence[Sequence[int]]) -> MergeOutcome:
-    dropped: set[int] = set()
-    removed = list(merged.removed)
-    for group in groups:
-        winner = min(
-            group,
-            key=lambda index: (
-                merged.candidates[index].rank,
-                SEVERITY[merged.candidates[index].message.message_type],
-                merged.candidates[index].position,
-            ),
-        )
-        for index in group:
-            if index != winner:
-                dropped.add(index)
-                removed.append(
-                    RemovedPair(
-                        merged.candidates[winner].message,
-                        merged.candidates[index].message,
-                        "model",
-                    )
-                )
-    survivors = sorted(
-        (item for index, item in enumerate(merged.candidates) if index not in dropped),
-        key=lambda item: (item.rank, item.position),
-    )
-    return MergeOutcome(
-        "complete" if merged.complete else "uncertain",
-        tuple(item.message for item in survivors),
-        tuple(removed),
-    )
+    return ExactMerge(tuple(kept), removed, all(answer.status == "complete" for answer in answers))

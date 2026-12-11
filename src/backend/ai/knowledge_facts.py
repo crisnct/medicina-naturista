@@ -12,6 +12,7 @@ plant part and the preparation form, and filed every claim with a relevance afte
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 import re
 import unicodedata
@@ -394,13 +395,15 @@ _FIELDS = (
 class Extraction:
     """The validated answer for one window, in fragment coordinates (raw offsets), ready for the
     cache. A claim or a question carries `evidence`, the [start, end] spans of the sentences it
-    cites; `rejected` keeps every dropped item with its reason, for the counters and the review."""
+    cites; `rejected` keeps every dropped item with its reason, for the counters and the review;
+    `capped` counts the answers that used all the MAX_CLAIMS claims."""
 
     claims: tuple[dict[str, Any], ...] = ()
     questions: tuple[dict[str, Any], ...] = ()
     rejected: tuple[dict[str, Any], ...] = ()
     failed: bool = False
     splits: int = field(default=0, compare=False)
+    capped: int = field(default=0, compare=False)
 
     def as_output(self) -> dict[str, Any]:
         return {
@@ -408,15 +411,24 @@ class Extraction:
             "questions": list(self.questions),
             "rejected": list(self.rejected),
             "failed": self.failed,
+            "capped": self.capped,
         }
 
 
+# An answer cached before the cap was counted hit it when its claims, kept and rejected, fill it.
 def extraction_from_output(output: Mapping[str, Any]) -> Extraction:
+    claims = tuple(output.get("claims") or ())
+    rejected = tuple(output.get("rejected") or ())
+    capped = output.get("capped")
+    if capped is None:
+        asked = len(claims) + sum(item.get("kind", "claim") == "claim" for item in rejected)
+        capped = int(asked >= MAX_CLAIMS)
     return Extraction(
-        tuple(output.get("claims") or ()),
+        claims,
         tuple(output.get("questions") or ()),
-        tuple(output.get("rejected") or ()),
+        rejected,
         bool(output.get("failed")),
+        capped=int(capped),
     )
 
 
@@ -428,6 +440,7 @@ def merge(parts: Iterable[Extraction]) -> Extraction:
         tuple(rejected for part in items for rejected in part.rejected),
         any(part.failed for part in items),
         sum(part.splits for part in items),
+        sum(part.capped for part in items),
     )
 
 
@@ -489,15 +502,13 @@ def parse_response(
             reason = "unknown_subject_type"
         elif not (values["subject"] and values["object"] and values["statement"]):
             reason = "missing_field"
-        elif isinstance(cited, str):
-            reason = cited
-        if reason is not None or isinstance(cited, str):
-            rejected.append(
-                {"kind": "claim", "reason": reason, **values, "evidence": item.get("evidence")}
-            )
+        if reason is None and not isinstance(cited, str):
+            spans, quote = _evidence(fragment, raw, sentences, cited)
+            claims.append({**values, "evidence": spans, "quote": quote})
             continue
-        spans, quote = _evidence(fragment, raw, sentences, cited)
-        claims.append({**values, "evidence": spans, "quote": quote})
+        rejected.append(
+            {"kind": "claim", "reason": reason or cited, **values, "evidence": item.get("evidence")}
+        )
     questions: list[dict[str, Any]] = []
     for item in data["questions"]:
         question = _text(item.get("question")) if isinstance(item, dict) else ""
@@ -516,7 +527,12 @@ def parse_response(
             continue
         spans, _ = _evidence(fragment, raw, sentences, cited)
         questions.append({"question": question, "evidence": spans})
-    return Extraction(tuple(claims), unique_questions(questions, MAX_QUESTIONS), tuple(rejected))
+    return Extraction(
+        tuple(claims),
+        unique_questions(questions, MAX_QUESTIONS),
+        tuple(rejected),
+        capped=int(len(data["claims"]) >= MAX_CLAIMS),
+    )
 
 
 # The plant part or preparation form a name may start with ("radacina de ipeca", "tinctura de
@@ -669,6 +685,46 @@ def _acronym(term: str) -> bool:
     )
 
 
+# Romanian definite-article and plural endings a name may carry and the catalog's does not
+# ("ardeiul iute" -> "ardei iute"), each with the shortest stem it may leave.
+_RO_ENDINGS: tuple[tuple[str, int], ...] = (
+    ("ile", 3),
+    ("ul", 3),
+    ("le", 3),
+    ("ua", 4),
+    ("ii", 4),
+    ("a", 4),
+)
+# Words left as written: "parul" is mostly the hair, "par" the pear.
+_KEPT_ENDINGS = frozenset({"parul"})
+# A longer name is not tried without its endings.
+MAX_INFLECTED_WORDS = 5
+# A word in the names of at least this many products ("ulei", "vitamina", "acid") does not say which
+# product a text means.
+GENERIC_WORD_PRODUCTS = 3
+# Subject types a product named in the cited sentences may stand for.
+_PRODUCT_TYPES = frozenset(SUBJECT_TYPES) - {
+    "medicine",
+    "medical_condition",
+    "symptom",
+    "practice",
+    "other",
+}
+
+
+def _ro_forms(word: str) -> set[str]:
+    forms = {word}
+    if word in _KEPT_ENDINGS:
+        return forms
+    for ending, shortest in _RO_ENDINGS:
+        if word.endswith(ending) and len(word) - len(ending) >= shortest:
+            forms.add(word[: -len(ending)])
+    # "ardeii" is "ardei" with the article, not "arde".
+    if word.endswith("ii") and len(word) > 4:
+        forms.add(word[:-1])
+    return forms
+
+
 @dataclass(frozen=True)
 class CatalogLinker:
     """Normalized catalog names (herbs with Latin names and aliases, conditions with synonyms) to
@@ -691,6 +747,8 @@ class CatalogLinker:
     dropped: tuple[str, ...] = ()
     # Key -> every normalized term that links to it (its names in all languages, aliases, synonyms).
     names: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    # Words in the names of GENERIC_WORD_PRODUCTS products or more.
+    generic: frozenset[str] = frozenset()
 
     @classmethod
     def build(
@@ -739,8 +797,12 @@ class CatalogLinker:
             if len(keys) == 1 and genus not in owners:
                 terms[genus] = next(iter(keys))
         names: dict[str, list[str]] = {}
+        holders: dict[str, set[str]] = {}
         for term, key in terms.items():
             names.setdefault(key, []).append(term)
+            if key.startswith("herb:"):
+                for word in term.split():
+                    holders.setdefault(word, set()).add(key)
         return cls(
             terms,
             display,
@@ -749,6 +811,7 @@ class CatalogLinker:
             categories,
             tuple(sorted(set(dropped))),
             {key: tuple(sorted(found)) for key, found in names.items()},
+            frozenset(word for word, keys in holders.items() if len(keys) >= GENERIC_WORD_PRODUCTS),
         )
 
     # Every catalog name of a key (none for None or an unknown key).
@@ -760,12 +823,46 @@ class CatalogLinker:
         return self.display.get(key, {}).get(language) or key.split(":", 1)[1]
 
     # The key of a name, else of the name without its plant part and preparation form.
-    def link(self, name: str, language: str = "ro") -> str | None:
+    def link_exact(self, name: str, language: str = "ro") -> str | None:
         key = self.terms.get(normalize_herb_name(name))
         if key is None:
             rest, _ = split_name(name, language)
             key = self.terms.get(rest)
         return key
+
+    # The exact key, else the single key the name gets once its words drop a Romanian article or
+    # plural ending.
+    def link(self, name: str, language: str = "ro") -> str | None:
+        return self.link_exact(name, language) or self._inflected(name, language)
+
+    def _inflected(self, name: str, language: str) -> str | None:
+        if language != "ro":
+            return None
+        keys: set[str] = set()
+        for variant in {normalize_herb_name(name), split_name(name, language)[0]}:
+            words = variant.split()
+            if not 0 < len(words) <= MAX_INFLECTED_WORDS:
+                continue
+            for forms in itertools.product(*map(_ro_forms, words)):
+                term = " ".join(forms)
+                if term in self.terms and term not in self.acronyms:
+                    keys.add(self.terms[term])
+        return keys.pop() if len(keys) == 1 else None
+
+    # The single product named in `quote` whose names hold every word of an unlinked subject, one of
+    # them telling products apart ("astragalus" where the text says "astragal").
+    def named_product(self, subject: str, quote: str, language: str = "ro") -> str | None:
+        words = _name_words(split_name(subject, language)[0])
+        if not any(word not in self.generic for word in words):
+            return None
+        found = []
+        for key in self.terms_in(quote):
+            if not key.startswith("herb:"):
+                continue
+            known = {part for term in self.names_of(key) for part in term.split()}
+            if all(any(_longer_form(word, part) for part in known) for word in words):
+                found.append(key)
+        return found[0] if len(found) == 1 else None
 
     # The catalog names in `text` (the section path and one window) in order of first appearance,
     # each as the language's display name, followed by the form found in the text when that differs
@@ -834,8 +931,8 @@ _TEXT_FIELDS = (
 # A claim as it is stored: cleaned locally (Romanian without diacritics except the quote; a `dose`
 # claim's empty dose filled with its object; a duration in a dose or preparation object copied to an
 # empty duration), with the plant part and preparation form taken off the subject when the model left
-# them empty, its catalog keys and its relevance (`low` for type `other`, or when nothing links and
-# the relation is not a safety one).
+# them empty, its catalog keys and its relevance (`low` for type `other` only; the consolidation
+# decides what to keep of the claims that link nothing).
 def finish_claim(claim: Mapping[str, Any], linker: CatalogLinker, language: str) -> dict[str, Any]:
     result = dict(claim)
     if language == "ro":
@@ -851,17 +948,19 @@ def finish_claim(claim: Mapping[str, Any], linker: CatalogLinker, language: str)
     for name, value in taken.items():
         if not result.get(name):
             result[name] = value
-    subject_key = linker.link(str(result.get("subject", "")), language)
-    object_key = linker.link(str(result.get("object", "")), language)
-    normal = result.get("subject_type") != "other" and (
-        subject_key is not None
-        or object_key is not None
-        or result.get("relation") in SAFETY_RELATIONS
-    )
+    subject, target = str(result.get("subject", "")), str(result.get("object", ""))
+    subject_key = linker.link(subject, language)
+    object_key = linker.link(target, language)
+    if subject_key is None and result.get("subject_type") in _PRODUCT_TYPES:
+        subject_key = linker.named_product(subject, str(result.get("quote", "")), language)
+    if (subject_key and linker.link_exact(subject, language) is None) or (
+        object_key and linker.link_exact(target, language) is None
+    ):
+        result["linked_tolerant"] = True
     result.update(
         subject_key=subject_key,
         object_key=object_key,
-        relevance="normal" if normal else "low",
+        relevance="low" if result.get("subject_type") == "other" else "normal",
     )
     return result
 
@@ -880,6 +979,11 @@ def _words(text: str) -> list[str]:
     return re.findall(r"[a-z0-9]+", strip_diacritics(text).casefold())
 
 
+# The words of a name that say something: 3 letters or more, not a filler word.
+def _name_words(name: str) -> list[str]:
+    return [word for word in _words(name) if len(word) >= 3 and word not in _FILLER_WORDS]
+
+
 # Whether a word of a name stands in the text in some inflection: the same first max(4, length - 3)
 # letters ("musetel" in "musetelului", "parodontala" in "parodontoza"); a word of fewer than 4
 # letters only as itself.
@@ -890,13 +994,23 @@ def _same_word(name_word: str, text_word: str) -> bool:
     return text_word[:size] == name_word[:size] and len(text_word) >= size
 
 
-# Whether any of `names` is named in `text`: one of its words (3 letters or more, not a filler word)
-# stands there. True when no name has such a word, since there is nothing to look for.
+# Whether two words are one word and its longer form ("astragal", "astragalus"): equal, or the
+# shorter one, of 5 letters or more, starts the longer one with at most 3 letters left.
+def _longer_form(first: str, second: str) -> bool:
+    short, long = sorted((first, second), key=len)
+    return short == long or (
+        len(short) >= 5 and long.startswith(short) and len(long) - len(short) <= 3
+    )
+
+
+# Whether any of `names` is named in `text`: one of its words that says something stands there. True
+# when no name has such a word, since there is nothing to look for. Asking for every word of a name,
+# or for more of its letters, rejected mostly true claims (sample of 100, plan 2026-12-10, F1.2).
 def named_in(names: Iterable[str], text: str) -> bool:
     found = set(_words(text))
     checked = False
     for name in names:
-        wanted = [word for word in _words(name) if len(word) >= 3 and word not in _FILLER_WORDS]
+        wanted = _name_words(name)
         if not wanted:
             continue
         checked = True
@@ -905,20 +1019,26 @@ def named_in(names: Iterable[str], text: str) -> bool:
     return not checked
 
 
+def _side_names(claim: Mapping[str, Any], side: str, linker: CatalogLinker) -> list[str]:
+    return [str(claim.get(side, "")), *linker.names_of(claim.get(f"{side}_key"))]
+
+
 # Why a finished claim is not supported by the sentences it cites, or None. Its subject and its object
-# must each be named in them or in the section path (a recipe in a plant's chapter leaves the plant
-# implicit, "Plante utile: ..." under a condition's heading leaves the condition implicit), by the
-# name the model wrote or by any catalog name of its key (the Latin and regional names of a plant,
-# the synonyms of a condition).
+# must each be named in them, by the name the model wrote or by any catalog name of its key (the
+# Latin and regional names of a plant, the synonyms of a condition). The section path may stand for
+# one of the two (a recipe in a plant's chapter leaves the plant implicit, "Plante utile: ..." under
+# a condition's heading leaves the condition implicit), never for both.
 def unsupported(claim: Mapping[str, Any], heading: str, linker: CatalogLinker) -> str | None:
-    context = f"{heading}\n{claim.get('quote', '')}"
-    subject = [str(claim.get("subject", "")), *linker.names_of(claim.get("subject_key"))]
-    if not named_in(subject, context):
-        return "unsupported_subject"
-    target = [str(claim.get("object", "")), *linker.names_of(claim.get("object_key"))]
-    if not named_in(target, context):
-        return "unsupported_object"
-    return None
+    quote = str(claim.get("quote", ""))
+    from_heading = 0
+    for side in ("subject", "object"):
+        names = _side_names(claim, side, linker)
+        if named_in(names, quote):
+            continue
+        if not named_in(names, f"{heading}\n{quote}"):
+            return f"unsupported_{side}"
+        from_heading += 1
+    return "unsupported_heading" if from_heading == 2 else None
 
 
 # Sentences before the cited ones that may name a subject or object the claim leaves implicit.
@@ -943,17 +1063,25 @@ def with_antecedents(
         return result
     first = min(start for start, _ in evidence)
     before = [span for span in sentences if span[1] <= first][-ANTECEDENT_SENTENCES:]
-    for side in ("subject", "object"):
-        names = [str(result.get(side, "")), *linker.names_of(result.get(f"{side}_key"))]
-        if named_in(names, f"{heading}\n{result.get('quote', '')}"):
-            continue
+    names = {side: _side_names(result, side, linker) for side in ("subject", "object")}
+
+    def complete(side: str) -> bool:
         for start, end in reversed(before):
-            if named_in(names, raw[start:end]) and [start, end] not in evidence:
-                evidence = sorted([*evidence, [start, end]])
+            if named_in(names[side], raw[start:end]) and [start, end] not in evidence:
+                evidence.append([start, end])
+                evidence.sort()
                 result["evidence"] = evidence
                 result["quote"] = "\n".join(raw[a:b] for a, b in evidence)
                 result["antecedent"] = True
-                break
+                return True
+        return False
+
+    for side in names:
+        if not named_in(names[side], f"{heading}\n{result.get('quote', '')}"):
+            complete(side)
+    # The section path stands for one side only: the cited text must name the other.
+    if not any(named_in(found, str(result.get("quote", ""))) for found in names.values()):
+        any(complete(side) for side in names)
     return result
 
 
@@ -992,11 +1120,48 @@ def written_in(text: str, language: str) -> bool:
     return not (foreign >= 3 and foreign > 2 * own)
 
 
-# The identity of a claim inside one fragment, for dropping exact duplicates: subject, relation and
-# object, normalized.
-def claim_identity(claim: Mapping[str, Any]) -> tuple[str, str, str]:
+# The identity of a claim inside one fragment: subject, relation and object, normalized. Two claims
+# of one identity are one claim unless they name another dose, preparation form or population.
+def claim_identity(claim: Mapping[str, Any]) -> tuple[str, ...]:
     return (
         normalize_herb_name(str(claim.get("subject", ""))),
         str(claim.get("relation", "")),
         normalize_herb_name(str(claim.get("object", ""))),
     )
+
+
+_DISTINCT_QUALIFIERS = ("dose", "preparation_form", "population")
+_QUALIFIER_FIELDS = (*_DISTINCT_QUALIFIERS, "plant_part", "duration")
+
+
+def _folded(value: object) -> str:
+    return " ".join(str(value or "").casefold().split())
+
+
+def merge_claim(kept: dict[str, Any], other: Mapping[str, Any], raw: str) -> bool:
+    """Whether `other`, of the same identity, repeats `kept` (no other dose, form or population);
+    if so `kept` takes its passages, the qualifiers it lacks and the catalog keys it lacks."""
+    for name in _DISTINCT_QUALIFIERS:
+        mine, theirs = _folded(kept.get(name)), _folded(other.get(name))
+        if mine and theirs and mine != theirs:
+            return False
+    for name in _QUALIFIER_FIELDS:
+        value = other.get(name)
+        if not value:
+            continue
+        if not kept.get(name):
+            kept[name] = value
+        elif _folded(value) not in _folded(kept[name]).split("; "):
+            kept[name] = f"{kept[name]}; {value}"
+    spans = sorted({(start, end) for start, end in [*kept["evidence"], *other.get("evidence", ())]})
+    kept["evidence"] = [list(span) for span in spans]
+    kept["quote"] = "\n".join(raw[start:end] for start, end in spans)
+    for side in ("subject", "object"):
+        if not kept.get(f"{side}_key") and other.get(f"{side}_key"):
+            kept[f"{side}_key"] = other[f"{side}_key"]
+    for name in ("antecedent", "linked_tolerant"):
+        if other.get(name):
+            kept[name] = True
+    if other.get("relevance") == "normal":
+        kept["relevance"] = "normal"
+    return True

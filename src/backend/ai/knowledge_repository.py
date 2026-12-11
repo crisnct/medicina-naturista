@@ -745,6 +745,19 @@ class KnowledgeRepository:
             for item_id, input_sha, body, attributes, shas, paths, starts, ends, passages, quote in rows
         ]
 
+    # The unlinked objects of a run's `property` claims, one per claim, for the vocabulary review.
+    def property_objects(self, run_id: int) -> list[str]:
+        rows = self._connection.execute(
+            """
+            SELECT attributes->>'object' FROM knowledge_items
+            WHERE run_id = %s AND kind = 'claim' AND attributes->>'relation' = 'property'
+              AND attributes->>'subject_type' IS DISTINCT FROM 'other'
+              AND attributes->>'object_key' IS NULL
+            """,
+            (run_id,),
+        ).fetchall()
+        return [str(value or "") for (value,) in rows]
+
     # The facts of a run with the fragments of their sources (none for a fact carried before).
     def run_facts(self, run_id: int) -> list[PreviousFact]:
         rows = self._connection.execute(
@@ -864,7 +877,7 @@ class KnowledgeRepository:
                         copy.write_row((item_id, passage, position))
             with cursor.copy(
                 "COPY kg_edges (run_id, src_key, relation, dst_key, support_count, "
-                "against_count, fact_item_id, document_count, weight) FROM STDIN"
+                "against_count, fact_item_id, document_count, weight, against_weight) FROM STDIN"
             ) as copy:
                 for item_id, fact in zip(fact_ids, facts, strict=True):
                     if fact.edge is not None:
@@ -880,6 +893,7 @@ class KnowledgeRepository:
                                 item_id,
                                 edge.document_count,
                                 edge.weight,
+                                edge.against_weight,
                             )
                         )
             if not carried:

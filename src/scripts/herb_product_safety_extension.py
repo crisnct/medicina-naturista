@@ -1,77 +1,89 @@
-"""Bilingual product safety in batches by the local generation model, one merge per language."""
+"""Bilingual product safety by the local generation model, one product per request, then one
+deterministic merge and filter per product and one write per language (plan 2026-12-11)."""
 
 from __future__ import annotations
 
 import json
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextvars import copy_context
 from dataclasses import replace
+from itertools import islice
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from uuid import uuid4
 
 from backend.ai.client import AIUnavailable
 from backend.ai.herb_association_rules import content_hash
 from backend.ai.herb_product_safety import (
     BILINGUAL_VERSION,
+    FILTER_VERSION,
+    THINKING_TOKENS,
     BilingualResult,
+    DropReason,
     Stage,
+    batch_response_schema,
     bilingual_prompt,
-    dedup_cache_key,
-    dedup_prompt,
-    dedup_semantic,
-    product_identity,
+    filter_result,
     project_language,
     run_semantic,
+    safety_identity,
     serialize_batch,
-    serialize_dedup_batch,
     stage_cache_key,
     stage_semantic,
     validate_batch_response,
-    validate_dedup_response,
 )
-from backend.ai.herb_product_safety_dedup import (
-    ExactMerge,
-    MergeOutcome,
-    exact_merge,
-    finish_merge,
-)
+from backend.ai.herb_product_safety_dedup import exact_merge
 from backend.ai.herb_product_safety_repository import ProductSafetyRepository
 from backend.ai.herbs import Herb
+from backend.ai.knowledge_l4 import Sampling
 from backend.config import (
-    SAFETY_MIN_MESSAGES,
     SafetyScope,
     Settings,
     normalize_latin,
     parse_safety_scope,
+    safety_vllm_choice,
 )
 from backend.core.language import LANGUAGES, language_scope
 from backend.core.operation_context import OperationBudget, checkpoint, operation_budget
+from backend.core.report_models import ReportModel
 from scripts.herb_index_requests import index_batch, make_client, model_digest
 from scripts.herb_safety_index import batch_progress
 
-DEDUP_REPORT = Path("aiWork") / "herb_safety_dedup_pairs.json"
+FILTER_REPORT = Path("aiWork") / "herb_safety_filtered.json"
 # Tokens are estimated from UTF-8 bytes, as everywhere else in the codebase.
 BYTES_PER_TOKEN = 3
 INPUT_RESERVE_TOKENS = 512
-# The grouping answer is a few index lists, so its cap stays small beside a small context.
-DEDUP_OUTPUT_TOKENS = 4096
 PRIORITY: tuple[Stage, ...] = ("ministral",)
-# Products are generated, merged, grouped and written in chunks of this size, so a failure keeps
-# every earlier chunk in the database.
-CHUNK_PRODUCTS = 100
-# A request that fails transiently is repeated; the other failures (output or context limit)
-# would repeat too.
+# Products written to one language's run in one transaction.
+WRITE_PRODUCTS = 100
+# A request that fails transiently is repeated; the other failures (an invalid answer at
+# temperature 0, the output or context limit) would repeat too.
 REQUEST_ATTEMPTS = 3
 LOCAL_RETRY_SECONDS = 5
 # A local request normally lasts seconds, so a stalled server is detected long before the
-# global cap: a worst-case product (12000 tokens) still fits at the slowest measured rate.
-LOCAL_TIMEOUT_BASE_SECONDS = 300
-LOCAL_TIMEOUT_PER_PRODUCT_SECONDS = 60
-RETRYABLE_REASONS = frozenset(
-    {"timeout", "unavailable", "rate_limited", "provider_failed", "invalid_response"}
+# global cap: one product still fits at the slowest measured rate.
+LOCAL_TIMEOUT_SECONDS = 360
+RETRYABLE_REASONS = frozenset({"timeout", "unavailable", "rate_limited", "provider_failed"})
+# An answer that breaks the envelope leaves only its own product unanswered.
+INVALID_ANSWER_CODES = frozenset(
+    {"HERB_PRODUCT_SAFETY_INVALID_RESPONSE", "HERB_PRODUCT_SAFETY_INVALID_MESSAGE"}
 )
+
+
+# A vLLM server has no weights digest; its identity is the catalog name, hashed to the length
+# the tables require.
+def vllm_digest(choice: str) -> str:
+    return content_hash(["vllm", choice])
+
+
+class _BudgetStop:
+    """What a starting vLLM server asks whether to give up: the run's own checkpoint."""
+
+    def requested(self) -> bool:
+        checkpoint()
+        return False
 
 
 # Resolve the products to rebuild; a Latin name must match exactly one catalog row.
@@ -93,11 +105,7 @@ def resolve_scope(herbs: tuple[Herb, ...], scope: SafetyScope) -> tuple[Herb, ..
     return tuple(sorted(chosen, key=lambda herb: herb.id))
 
 
-def batches_of(herbs: list[Herb], size: int) -> list[list[Herb]]:
-    return [herbs[start : start + size] for start in range(0, len(herbs), size)]
-
-
-# The batch must fit the stage's context beside its output allowance, before any request.
+# Every request must fit the stage's context beside its output allowance, before any request.
 def check_input_fits(
     prompt: str, users: list[str], context_tokens: int, output_tokens: int
 ) -> None:
@@ -139,12 +147,6 @@ class ExtensionCoordinator:
             settings, herb_association_ai_model=settings.herb_safety_generation_model
         )
         self.semantics = {stage: stage_semantic(settings, stage) for stage in self.stages}
-        self.dedup_semantics = dedup_semantic(settings)
-        # The grouping model is a different local model, so it has its own digest and client.
-        self.dedup_settings = replace(
-            settings, herb_association_ai_model=settings.herb_safety_dedup_model
-        )
-        self.sizes = {"ministral": settings.herb_safety_ministral_batch_size}
         self.started: float | None = None
         self.finished: float | None = None
         self.counters.update(
@@ -175,99 +177,57 @@ class ExtensionCoordinator:
         cached = self.repository.cached_stage(self.targets, stage, self.semantics[stage], digest)
         return cached, [herb for herb in self.targets if herb.id not in cached]
 
-    # The deterministic merge of the products whose every active stage already has an answer.
-    def _exact(
-        self, answers: dict[Stage, dict[int, BilingualResult]], herbs: Sequence[Herb]
-    ) -> dict[int, ExactMerge]:
-        return {
-            herb.id: exact_merge(
-                [answers[stage][herb.id] for stage in PRIORITY if stage in self.stages]
-            )
-            for herb in herbs
-            if all(herb.id in answers[stage] for stage in self.stages)
-        }
+    # The published answer of a product whose every active stage has answered: the stages merged
+    # without exact duplicates, then the deterministic filters.
+    def _product(
+        self, answers: dict[Stage, dict[int, BilingualResult]], herb: Herb
+    ) -> tuple[BilingualResult, int, list[tuple[DropReason, Any]]]:
+        merged = exact_merge(
+            [answers[stage][herb.id] for stage in PRIORITY if stage in self.stages]
+        )
+        result, dropped = filter_result(herb, merged.result(herb.id))
+        return result, merged.removed, dropped
 
-    # The cache key of a product's grouping covers the exact messages the model must group.
-    def _dedup_keys(self, exact: dict[int, ExactMerge], digest: str) -> dict[int, str]:
-        return {
-            herb_id: dedup_cache_key(
-                herb_id,
-                [item.message.identity for item in merged.candidates],
-                self.dedup_semantics,
-                digest,
-            )
-            for herb_id, merged in exact.items()
-            if len(merged.candidates) > 1
-        }
-
-    def _merge(
-        self, exact: dict[int, ExactMerge], groups: dict[int, list[list[int]]]
-    ) -> dict[int, MergeOutcome]:
-        return {
-            herb_id: finish_merge(merged, groups.get(herb_id, []))
-            for herb_id, merged in exact.items()
-            if len(merged.candidates) < 2 or herb_id in groups
-        }
-
-    def _report(self, outcomes: dict[int, MergeOutcome]) -> None:
+    def _report(self, dropped: dict[int, list[tuple[DropReason, Any]]]) -> None:
         by_id = {herb.id: herb for herb in self.targets}
         entries = [
             {
                 "herb_id": herb_id,
                 "latin": by_id[herb_id].latin,
-                "removed": [pair.payload() for pair in outcome.removed],
+                "ro": by_id[herb_id].ro,
+                "dropped": [
+                    {
+                        "reason": reason,
+                        "message_type": message.message_type,
+                        "problem_en": message.problem_en,
+                        "problem_ro": message.problem_ro,
+                    }
+                    for reason, message in items
+                ],
             }
-            for herb_id, outcome in outcomes.items()
-            if outcome.removed
+            for herb_id, items in dropped.items()
+            if items
         ]
-        DEDUP_REPORT.parent.mkdir(parents=True, exist_ok=True)
-        DEDUP_REPORT.write_text(json.dumps(entries, ensure_ascii=False, indent=1), encoding="utf-8")
-        removed = [pair for outcome in outcomes.values() for pair in outcome.removed]
-        by_type: dict[str, int] = {}
-        for pair in removed:
-            by_type[pair.removed.message_type] = by_type.get(pair.removed.message_type, 0) + 1
-        self.counters.update(
-            dedup_removed=len(removed),
-            dedup_removed_by_type=by_type,
-            dedup_report=str(DEDUP_REPORT),
-            safety_products_merged=len(outcomes),
-            safety_products_under_minimum=sum(
-                len(outcome.messages) < SAFETY_MIN_MESSAGES for outcome in outcomes.values()
-            ),
+        FILTER_REPORT.parent.mkdir(parents=True, exist_ok=True)
+        FILTER_REPORT.write_text(
+            json.dumps(entries, ensure_ascii=False, indent=1), encoding="utf-8"
         )
+        reasons: dict[str, int] = {}
+        for items in dropped.values():
+            for reason, _ in items:
+                reasons[reason] = reasons.get(reason, 0) + 1
+        self.counters.update(safety_filtered=reasons, safety_filter_report=str(FILTER_REPORT))
 
     # Inventory only: no request is sent and the model digest is not verified.
     def analyze(self) -> dict[str, Any]:
-        answers: dict[Stage, dict[int, BilingualResult]] = {}
         total = 0
         for stage in self.stages:
-            digest = (
-                self.repository.stage_digest(stage, self.semantics[stage])
-                if stage == "ministral"
-                else None
+            digest = self.repository.stage_digest(stage, self.semantics[stage])
+            cached, pending = self._pending(stage, digest) if digest else ({}, list(self.targets))
+            total += len(pending)
+            self.counters.update(
+                {f"{stage}_cache_hits": len(cached), f"{stage}_batches": len(pending)}
             )
-            cached, pending = (
-                self._pending(stage, digest)
-                if stage != "ministral" or digest
-                else ({}, self.targets)
-            )
-            answers[stage] = cached
-            batches = len(batches_of(list(pending), self.sizes[stage]))
-            total += batches
-            self.counters.update({f"{stage}_cache_hits": len(cached), f"{stage}_batches": batches})
-        exact = self._exact(answers, self.targets)
-        digest = self.repository.stage_digest("dedup", self.dedup_semantics)
-        keys = self._dedup_keys(exact, digest) if digest else {}
-        groups = self.repository.cached_dedup({key: herb_id for herb_id, key in keys.items()})
-        pending_dedup = [
-            herb_id
-            for herb_id, merged in exact.items()
-            if len(merged.candidates) > 1 and herb_id not in groups
-        ]
-        dedup_batches = -(-len(pending_dedup) // self.sizes["ministral"])
-        total += dedup_batches
-        self.counters.update(dedup_cache_hits=len(groups), dedup_batches=dedup_batches)
-        self._report(self._merge(exact, groups))
         self.counters.update(
             status="analyzed",
             safety_scope_products=len(self.targets),
@@ -284,6 +244,12 @@ class ExtensionCoordinator:
         digest_verifier: Callable[[Settings], str] = model_digest,
     ) -> dict[str, Any]:
         parent = copy_context()
+        choice = safety_vllm_choice(self.settings)
+        if choice is not None:
+
+            def digest_verifier(_: Settings) -> str:
+                return vllm_digest(choice)
+
         with operation_budget(
             OperationBudget(
                 self.clock() + self.settings.herb_safety_build_timeout_seconds,
@@ -293,9 +259,9 @@ class ExtensionCoordinator:
         ):
             return self._prepare(client_factory, digest_verifier)
 
-    # Products are processed in chunks of CHUNK_PRODUCTS: generation, merge, grouping and
-    # the write into both language runs finish for a chunk before the next one starts, so a failure
-    # keeps every earlier chunk in the database and the next run continues from there.
+    # One pass per stage over every product that still needs it, then one merge, filter and
+    # write. Each answer is cached as soon as it is valid, so a stop or a failure keeps every
+    # answered product and the next run continues from there.
     def _prepare(
         self,
         client_factory: Callable[[Settings], Any],
@@ -310,7 +276,6 @@ class ExtensionCoordinator:
                     if not self.repository.has_active():
                         raise ValueError("HERB_PRODUCT_SAFETY_NO_ACTIVE_RUN")
         self.counters["progress_stage"] = "product_safety_cache"
-        dedup_digest = digest_verifier(self.dedup_settings)
         digest = digest_verifier(self.generation_settings)
         digests: dict[Stage, str | None] = {"ministral": digest}
         prompt = bilingual_prompt()
@@ -328,28 +293,22 @@ class ExtensionCoordinator:
         # on all of them costs no request, so it goes on and publishes like one.
         if self.limit is not None and not todo:
             self.limit = None
-        chosen = todo[: self.limit] if self.limit is not None else self.targets
-        chunks = batches_of(list(chosen), CHUNK_PRODUCTS)
-        plan = [
-            {
-                stage: batches_of(
-                    [herb for herb in chunk if herb.id not in answers[stage]], self.sizes[stage]
-                )
-                for stage in self.stages
-            }
-            for chunk in chunks
-        ]
-        total = sum(len(batches) for step in plan for batches in step.values())
+        chosen = todo[: self.limit] if self.limit is not None else list(self.targets)
+        plan = {
+            stage: [herb for herb in chosen if herb.id not in answers[stage]]
+            for stage in self.stages
+        }
+        total = sum(len(herbs) for herbs in plan.values())
         if total > settings.herb_safety_ai_max_requests:
             raise ValueError("HERB_PRODUCT_SAFETY_REQUEST_LIMIT")
         check_input_fits(
             prompt,
-            [serialize_batch(batch) for step in plan for batch in step["ministral"]],
+            [serialize_batch([herb]) for herb in plan["ministral"]],
             settings.herb_safety_ai_context_tokens,
             settings.herb_safety_ai_max_output_tokens,
         )
         self.counters["safety_batches"] = total
-        # Both runs exist before the first request, so their rows grow as products are prepared.
+        # Both runs exist before the first request, so a stopped run is continued by the next one.
         runs = (
             {}
             if self.limit is not None
@@ -364,61 +323,31 @@ class ExtensionCoordinator:
         self.started = self.clock()
         self.counters["progress_stage"] = "product_safety"
         session = str(uuid4())
-        outcomes: dict[int, MergeOutcome] = {}
-        missing: set[int] = set()
-        for chunk, step in zip(chunks, plan, strict=True):
-            for stage in self.stages:
-                if step[stage]:
-                    self._run_stage(
-                        stage,
-                        step[stage],
-                        answers[stage],
-                        digests[stage],
-                        prompt,
-                        session,
-                        client_factory,
-                        digest_verifier,
-                    )
-            ready = [herb for herb in chunk if all(herb.id in answers[s] for s in self.stages)]
-            missing.update(herb.id for herb in chunk if herb not in ready)
-            exact = self._exact(answers, ready)
-            keys = self._dedup_keys(exact, dedup_digest)
-            groups = self.repository.cached_dedup({key: herb_id for herb_id, key in keys.items()})
-            self.counters["dedup_cache_hits"] = self.counters.get("dedup_cache_hits", 0) + len(
-                groups
-            )
-            missing.update(
-                self._run_dedup(
-                    [herb for herb in ready if herb.id in keys and herb.id not in groups],
-                    exact,
-                    keys,
-                    groups,
+        choice = safety_vllm_choice(settings)
+        for stage in self.stages:
+            if not plan[stage]:
+                continue
+            if choice is not None:
+                self._run_stage_vllm(
+                    stage, plan[stage], answers[stage], digests[stage], prompt, choice
+                )
+            else:
+                self._run_stage(
+                    stage,
+                    plan[stage],
+                    answers[stage],
+                    digests[stage],
+                    prompt,
                     session,
                     client_factory,
                     digest_verifier,
-                    dedup_digest,
                 )
-            )
-            merged = self._merge(exact, groups)
-            outcomes.update(merged)
-            stage_keys = {
-                herb.id: [
-                    stage_cache_key(herb, self.semantics[stage], digests[stage])
-                    for stage in self.stages
-                ]
-                + ([keys[herb.id]] if herb.id in keys else [])
-                for herb in ready
-            }
-            if self.limit is None:
-                self._write_products(
-                    [herb for herb in ready if herb.id in merged], merged, stage_keys, runs, digest
-                )
-            self.counters["safety_products_completed"] = len(outcomes)
         self.finished = self.clock()
         if self.limit is not None:
             self.counters.update(status="warmed", progress_stage="ready")
             return self.counters
         self.counters["progress_stage"] = "safety_finalization"
+        missing = [herb for herb in chosen if any(herb.id not in answers[s] for s in self.stages)]
         if missing:
             self.counters["safety_missing_products"] = len(missing)
             raise ValueError("HERB_PRODUCT_SAFETY_PRODUCTS_MISSING")
@@ -427,17 +356,24 @@ class ExtensionCoordinator:
         for stage in self.stages:
             if stage_semantic(settings, stage) != self.semantics[stage]:
                 raise ValueError("HERB_PRODUCT_SAFETY_CONFIGURATION_CHANGED")
-        if dedup_semantic(settings) != self.dedup_semantics:
-            raise ValueError("HERB_PRODUCT_SAFETY_CONFIGURATION_CHANGED")
-        self._report(outcomes)
+        results: dict[int, BilingualResult] = {}
+        dropped: dict[int, list[tuple[DropReason, Any]]] = {}
+        duplicates = 0
+        for herb in chosen:
+            results[herb.id], removed, dropped[herb.id] = self._product(answers, herb)
+            duplicates += removed
+        self.counters["safety_exact_duplicates"] = duplicates
+        self._report(dropped)
+        self._write_products(chosen, results, runs, digests, digest)
+        self.counters["safety_products_completed"] = len(results)
         for language, (run_id, semantic) in runs.items():
             with language_scope(language):
                 self.repository.finish(run_id, self.herbs, semantic)
         self.counters.update(
             safety_products_completed=len(self.herbs),
-            safety_complete=sum(o.status == "complete" for o in outcomes.values()),
-            safety_partial=sum(o.status != "complete" for o in outcomes.values()),
-            safety_warnings=sum(len(o.messages) for o in outcomes.values()),
+            safety_complete=sum(r.status == "complete" for r in results.values()),
+            safety_partial=sum(r.status != "complete" for r in results.values()),
+            safety_warnings=sum(len(r.messages) for r in results.values()),
             progress_stage="ready",
         )
         return self.counters
@@ -455,10 +391,12 @@ class ExtensionCoordinator:
                 checkpoint()
         raise AssertionError("unreachable")
 
+    # One product per request (D7). An invalid answer leaves its product uncached and is counted;
+    # the run then fails at the end without publishing, and the next run asks only those again.
     def _run_stage(
         self,
         stage: Stage,
-        batches: list[list[Herb]],
+        herbs: list[Herb],
         answers: dict[int, BilingualResult],
         digest: str | None,
         prompt: str,
@@ -470,34 +408,26 @@ class ExtensionCoordinator:
         request_settings = replace(
             self.generation_settings,
             herb_association_ai_context_tokens=settings.herb_safety_ai_context_tokens,
+            herb_association_ai_timeout_seconds=min(
+                LOCAL_TIMEOUT_SECONDS, self.generation_settings.herb_association_ai_timeout_seconds
+            ),
         )
         output = settings.herb_safety_ai_max_output_tokens
         client = client_factory(request_settings)
         try:
-            for number, batch in enumerate(batches, 1):
+            for number, herb in enumerate(herbs, 1):
                 checkpoint()
                 self.counters["product_safety_ai_requests"] += 1
                 self.counters[f"{stage}_requests"] = self.counters.get(f"{stage}_requests", 0) + 1
-                ids = [herb.id for herb in batch]
-                user = serialize_batch(batch)
-                # A stalled local server must not hold a one-product request for the whole cap.
-                timeout = LOCAL_TIMEOUT_BASE_SECONDS + LOCAL_TIMEOUT_PER_PRODUCT_SECONDS * len(
-                    batch
-                )
-                batch_settings = replace(
-                    request_settings,
-                    herb_association_ai_timeout_seconds=min(
-                        timeout, request_settings.herb_association_ai_timeout_seconds
-                    ),
-                )
+                user = serialize_batch([herb])
 
                 def request() -> int:
                     with index_batch(
-                        batch_settings,
+                        request_settings,
                         run_id=session,
                         kind="product_safety",
                         batch=number,
-                        batches=len(batches),
+                        batches=len(herbs),
                         system=prompt,
                         user=user,
                         max_tokens=output,
@@ -505,20 +435,29 @@ class ExtensionCoordinator:
                     ):
                         raw = client.complete_json(prompt, user, output)
                         checkpoint()
-                        valid, invalid = validate_batch_response(raw, ids)
+                        valid, invalid = validate_batch_response(raw, [herb.id])
                         # Do not cache a response under weights replaced during its request.
                         if digest_verifier(self.generation_settings) != digest:
                             raise ValueError("HERB_PRODUCT_SAFETY_MODEL_CHANGED")
                         saved = self.repository.save_stage(
                             stage,
-                            [(herb, valid[herb.id]) for herb in batch if herb.id in valid],
+                            [(herb, valid[herb.id])] if herb.id in valid else [],
                             self.semantics[stage],
                             digest,
                         )
                         answers.update(saved)
                     return len(invalid)
 
-                rejected = self._attempts(request, LOCAL_RETRY_SECONDS)
+                try:
+                    rejected = self._attempts(request, LOCAL_RETRY_SECONDS)
+                except AIUnavailable as exc:
+                    if exc.reason != "invalid_response":
+                        raise
+                    rejected = 1
+                except ValueError as exc:
+                    if str(exc) not in INVALID_ANSWER_CODES:
+                        raise
+                    rejected = 1
                 self.counters["safety_rejected_products"] = (
                     self.counters.get("safety_rejected_products", 0) + rejected
                 )
@@ -526,92 +465,79 @@ class ExtensionCoordinator:
         finally:
             client.http.close()
 
-    # Local gemma groups equivalent messages; returns the products left without a valid grouping.
-    def _run_dedup(
+    # A vLLM model answers `model.parallel` products at a time (plan 2026-12-11, P6). The worker
+    # threads only ask and validate; this thread caches every answer as it arrives, so a stop or a
+    # failure loses only the requests in flight. A transport failure is retried by the client.
+    def _run_stage_vllm(
         self,
-        pending: list[Herb],
-        exact: dict[int, ExactMerge],
-        keys: dict[int, str],
-        groups: dict[int, list[list[int]]],
-        session: str,
-        client_factory: Callable[[Settings], Any],
-        digest_verifier: Callable[[Settings], str],
-        digest: str,
-    ) -> list[int]:
-        if not pending:
-            return []
-        settings = self.settings
-        prompt = dedup_prompt()
-        batches = batches_of(pending, self.sizes["ministral"])
-        output = DEDUP_OUTPUT_TOKENS
-        users = [
-            serialize_dedup_batch(
-                [(herb.id, [item.message for item in exact[herb.id].candidates]) for herb in batch]
+        stage: Stage,
+        herbs: list[Herb],
+        answers: dict[int, BilingualResult],
+        digest: str | None,
+        prompt: str,
+        choice: ReportModel,
+    ) -> None:
+        from scripts.build_knowledge import KnowledgeModel
+
+        output = self.settings.herb_safety_ai_max_output_tokens
+        model = KnowledgeModel(self.settings, choice)
+
+        def ask(herb: Herb) -> BilingualResult | None:
+            answer = model.complete(
+                prompt,
+                serialize_batch([herb]),
+                batch_response_schema([herb.id]),
+                output,
+                Sampling(0.0, 0.0, THINKING_TOKENS),
             )
-            for batch in batches
-        ]
-        check_input_fits(prompt, users, settings.herb_safety_ai_context_tokens, output)
-        requests = self.counters["product_safety_ai_requests"] + len(batches)
-        if requests > settings.herb_safety_ai_max_requests:
-            raise ValueError("HERB_PRODUCT_SAFETY_REQUEST_LIMIT")
-        self.counters["safety_batches"] += len(batches)
-        self.counters["progress_stage"] = "product_safety"
-        request_settings = replace(
-            self.dedup_settings,
-            herb_association_ai_context_tokens=settings.herb_safety_ai_context_tokens,
-        )
-        client = client_factory(request_settings)
+            if answer.truncated:
+                return None
+            try:
+                valid, _ = validate_batch_response(json.loads(answer.content), [herb.id])
+            except json.JSONDecodeError:
+                return None
+            except ValueError as exc:
+                if str(exc) not in INVALID_ANSWER_CODES:
+                    raise
+                return None
+            return valid.get(herb.id)
+
+        waiting = iter(herbs)
+        pending: dict[Future[BilingualResult | None], Herb] = {}
+        pool = ThreadPoolExecutor(model.parallel)
         try:
-            for number, (batch, user) in enumerate(zip(batches, users, strict=True), 1):
-                checkpoint()
-                self.counters["product_safety_ai_requests"] += 1
-                self.counters["dedup_requests"] = self.counters.get("dedup_requests", 0) + 1
-                sizes = {herb.id: len(exact[herb.id].candidates) for herb in batch}
-
-                def request() -> int:
-                    with index_batch(
-                        replace(
-                            request_settings,
-                            herb_association_ai_timeout_seconds=min(
-                                LOCAL_TIMEOUT_BASE_SECONDS
-                                + LOCAL_TIMEOUT_PER_PRODUCT_SECONDS * len(batch),
-                                request_settings.herb_association_ai_timeout_seconds,
-                            ),
-                        ),
-                        run_id=session,
-                        kind="product_safety",
-                        batch=number,
-                        batches=len(batches),
-                        system=prompt,
-                        user=user,
-                        max_tokens=output,
-                        clock=self.clock,
-                    ):
-                        raw = client.complete_json(prompt, user, output)
+            with model.serving(cast(Any, _BudgetStop())):
+                try:
+                    while True:
                         checkpoint()
-                        valid, invalid = validate_dedup_response(raw, sizes)
-                        # Do not cache a grouping under weights replaced during its request.
-                        if digest_verifier(self.dedup_settings) != digest:
-                            raise ValueError("HERB_PRODUCT_SAFETY_MODEL_CHANGED")
-                        self.repository.save_dedup(
-                            [
-                                (herb_id, keys[herb_id], sizes[herb_id], found)
-                                for herb_id, found in valid.items()
-                            ],
-                            self.dedup_semantics,
-                            digest,
-                        )
-                        groups.update(valid)
-                    return len(invalid)
-
-                rejected = self._attempts(request, LOCAL_RETRY_SECONDS)
-                self.counters["dedup_rejected_products"] = (
-                    self.counters.get("dedup_rejected_products", 0) + rejected
-                )
-                self.counters["safety_batches_completed"] += 1
+                        for herb in islice(waiting, model.parallel - len(pending)):
+                            pending[pool.submit(ask, herb)] = herb
+                            self.counters["product_safety_ai_requests"] += 1
+                            name = f"{stage}_requests"
+                            self.counters[name] = self.counters.get(name, 0) + 1
+                        if not pending:
+                            break
+                        done, _ = wait(pending, timeout=1, return_when=FIRST_COMPLETED)
+                        for future in done:
+                            herb = pending.pop(future)
+                            result = future.result()
+                            if result is None:
+                                self.counters["safety_rejected_products"] = (
+                                    self.counters.get("safety_rejected_products", 0) + 1
+                                )
+                            else:
+                                answers.update(
+                                    self.repository.save_stage(
+                                        stage, [(herb, result)], self.semantics[stage], digest
+                                    )
+                                )
+                            self.counters["safety_batches_completed"] += 1
+                finally:
+                    # Before the server stops: the requests still in flight are not retried.
+                    model.abandon()
+                    pool.shutdown(wait=False, cancel_futures=True)
         finally:
-            client.http.close()
-        return [herb.id for herb in pending if herb.id not in groups]
+            model.close()
 
     # An unfinished run of the same inputs is continued; otherwise a new one is started.
     def _open_run(self, language: Any, digest: str) -> tuple[str, dict[str, Any]]:
@@ -624,33 +550,49 @@ class ExtensionCoordinator:
         self.counters[f"resumed_{language}"] = existing is not None
         return run_id, semantic
 
+    # Each language's run gets its products in groups of WRITE_PRODUCTS, one transaction each.
     def _write_products(
         self,
         herbs: list[Herb],
-        outcomes: dict[int, MergeOutcome],
-        stage_keys: dict[int, list[str]],
+        results: dict[int, BilingualResult],
         runs: dict[Any, tuple[str, dict[str, Any]]],
+        digests: dict[Stage, str | None],
         digest: str,
     ) -> None:
         for language, (run_id, semantic) in runs.items():
             with language_scope(language):
-                for herb in herbs:
+                for start in range(0, len(herbs), WRITE_PRODUCTS):
                     checkpoint()
-                    outcome = outcomes[herb.id]
-                    key = content_hash(
-                        [
-                            product_identity(herb),
-                            "merged",
-                            BILINGUAL_VERSION,
-                            language,
-                            stage_keys[herb.id],
-                        ]
-                    )
-                    self.repository.save_result(
+                    group = herbs[start : start + WRITE_PRODUCTS]
+                    self.repository.save_results(
                         run_id,
-                        herb,
-                        project_language(herb.id, outcome.status, outcome.messages, language),
+                        [
+                            (
+                                herb,
+                                project_language(
+                                    herb.id,
+                                    results[herb.id].status,
+                                    results[herb.id].messages,
+                                    language,
+                                ),
+                                content_hash(
+                                    [
+                                        safety_identity(herb),
+                                        "merged",
+                                        BILINGUAL_VERSION,
+                                        FILTER_VERSION,
+                                        language,
+                                        [
+                                            stage_cache_key(
+                                                herb, self.semantics[stage], digests[stage]
+                                            )
+                                            for stage in self.stages
+                                        ],
+                                    ]
+                                ),
+                            )
+                            for herb in group
+                        ],
                         semantic,
                         digest,
-                        key=key,
                     )

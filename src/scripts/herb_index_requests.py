@@ -20,11 +20,7 @@ from backend.ai.client import AIUnavailable, OllamaReportClient, ResponsesClient
 from backend.ai.herb_association_classification import make_client as association_client
 from backend.ai.herb_association_classification import model_digest as association_model_digest
 from backend.ai.herb_association_classification import response_schema
-from backend.ai.herb_product_safety import (
-    batch_response_schema,
-    dedup_response_schema,
-    product_response_schema,
-)
+from backend.ai.herb_product_safety import batch_response_schema, product_response_schema
 from backend.ai.index_state import IndexUnavailable
 from backend.config import Settings
 from backend.core.errors import OperationCancelled
@@ -163,12 +159,7 @@ def index_response_schema(payload: dict[str, Any]) -> dict[str, Any]:
     if "product" in payload:
         return product_response_schema(payload["product"]["id"])
     if "products" in payload:
-        products = payload["products"]
-        if products and "messages" in products[0]:
-            return dedup_response_schema(
-                {product["herb_id"]: len(product["messages"]) for product in products}
-            )
-        return batch_response_schema([product["id"] for product in products])
+        return batch_response_schema([product["id"] for product in payload["products"]])
     schema = response_schema(payload)
     if "safety_targets" not in payload:
         return schema

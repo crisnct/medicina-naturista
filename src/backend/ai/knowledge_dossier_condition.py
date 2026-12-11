@@ -57,6 +57,7 @@ INVERTED_REMEDY_RELATIONS = frozenset({"helps", "treats"})
 ABOUT_GROUPS = ("property", "cause", "effect", "duration", "course", "other")
 _INVERTED_GROUP = {
     "causes": "effect",
+    "deficiency_causes": "effect",
     "property": "property",
     "dose": "duration",
     "prevents": "course",
@@ -158,7 +159,8 @@ def _sort(key: str, name: str, facts: Iterable[DossierFact]) -> _Sorted:
             elif fact.relation in NEGATIVE_RELATIONS:
                 result.avoid.append(fact)
             else:
-                result.about["cause" if fact.relation == "causes" else "other"].append(fact)
+                cause = fact.relation in ("causes", "deficiency_causes")
+                result.about["cause" if cause else "other"].append(fact)
         elif from_condition:
             if fact.relation in INVERTED_REMEDY_RELATIONS and fact.object_key.startswith("herb:"):
                 result.herbs[fact.object_key].append(fact)

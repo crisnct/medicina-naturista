@@ -239,7 +239,7 @@ def _knowledge_model(level: int, env: Mapping[str, str]) -> ReportModel:
         raise ValueError(f"{name}: {exc}") from None
 
 
-# The Ollama model of level 1 or 2 (KNOWLEDGE_L1_MODEL, KNOWLEDGE_L2_MODEL): a name of the report
+# The Ollama model of level 1 (KNOWLEDGE_L1_MODEL): a name of the report
 # model catalog with the `ollama-` prefix, like the other levels', resolved to the tag Ollama
 # knows (`ollama-qwen3.5:9b` -> `qwen3.5:9b`). Empty keeps the default tag; an unknown name or a
 # model of another provider stops the start, never a request.
@@ -257,11 +257,35 @@ def _ollama_level_model(level: int, env: Mapping[str, str], default: str) -> str
     return spec.model
 
 
-# Conservative output estimate behind the batch-size checks: a prompt-required minimum of seven
-# bilingual messages per product at about 120 tokens each, plus a fixed envelope reserve.
-SAFETY_MIN_MESSAGES = 7
-SAFETY_TOKENS_PER_MESSAGE = 120
-SAFETY_OUTPUT_RESERVE = 512
+DEFAULT_SAFETY_MODEL: ReportModel = "vllm-qwen3.5:4b"
+
+
+# Level 2's model (KNOWLEDGE_L2_MODEL): a local model of the report catalog. An Ollama one is
+# resolved to its tag, like level 1's; a vLLM one keeps its catalog name, which is also its
+# identity in the cache (plan 2026-12-11, P6). A tag never collides with a catalog name.
+def _safety_level_model(env: Mapping[str, str]) -> str:
+    value = env.get("KNOWLEDGE_L2_MODEL", "").strip()
+    if not value:
+        return DEFAULT_SAFETY_MODEL
+    try:
+        choice = parse_report_model(value)
+    except ValueError as exc:
+        raise ValueError(f"KNOWLEDGE_L2_MODEL: {exc}") from None
+    spec = REPORT_MODELS[choice]
+    if spec.provider == "vllm":
+        return choice
+    if spec.provider != "ollama":
+        raise ValueError(
+            "KNOWLEDGE_L2_MODEL: level 2 runs locally; use an `ollama-` or `vllm-` model"
+        )
+    return spec.model
+
+
+# The catalog name of level 2's model when vLLM serves it, None for an Ollama tag.
+def safety_vllm_choice(settings: Settings) -> ReportModel | None:
+    name = settings.herb_safety_generation_model
+    spec = REPORT_MODELS.get(cast(ReportModel, name))
+    return cast(ReportModel, name) if spec is not None and spec.provider == "vllm" else None
 
 
 @dataclass(frozen=True)
@@ -292,10 +316,6 @@ def parse_safety_scope(raw: str) -> SafetyScope:
     if not all(names):
         raise ValueError("HERB_SAFETY_EXTENSION_PRODUCTS contains an empty Latin name")
     return SafetyScope("latin", latins=tuple(dict.fromkeys(names)))
-
-
-def safety_output_estimate(batch_size: int) -> int:
-    return batch_size * SAFETY_MIN_MESSAGES * SAFETY_TOKENS_PER_MESSAGE + SAFETY_OUTPUT_RESERVE
 
 
 AI_PROVIDERS = ("xai", "huggingface", "ollama", "deepseek", "vllm", "colibri")
@@ -388,14 +408,13 @@ class Settings:
     herb_association_build_timeout_seconds: int = 7200
     herb_association_ai_max_requests: int = 1000
     herb_safety_ai_max_requests: int = 10000
-    herb_safety_ai_context_tokens: int = 65536
-    herb_safety_ai_max_output_tokens: int = 40000
+    # One product per request: the largest measured answer is about 1,000 tokens (plan
+    # 2026-12-11, P3), so the output allowance is twice that and the context fits it with the input.
+    herb_safety_ai_context_tokens: int = 4096
+    herb_safety_ai_max_output_tokens: int = 2048
     herb_safety_build_timeout_seconds: int = 86400
-    herb_safety_ministral_batch_size: int = 10
-    # Local model that groups equivalent messages; chosen by comparing three local models.
-    herb_safety_dedup_model: str = "gemma4:12b"
     # Local model of the generation stage (stage id `ministral`); required by the extension.
-    herb_safety_generation_model: str = "ministral-3:8b"
+    herb_safety_generation_model: str = DEFAULT_SAFETY_MODEL
     # Local model of each knowledge level; see _knowledge_model.
     knowledge_l3_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
     knowledge_l4_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
@@ -594,17 +613,15 @@ class Settings:
                 "HERB_ASSOCIATION_AI_MAX_REQUESTS", 1000, env=env
             ),
             herb_safety_ai_max_requests=_int("HERB_SAFETY_AI_MAX_REQUESTS", 10000, env=env),
-            herb_safety_ai_context_tokens=_int("HERB_SAFETY_AI_CONTEXT_TOKENS", 65536, env=env),
+            herb_safety_ai_context_tokens=_int("HERB_SAFETY_AI_CONTEXT_TOKENS", 4096, env=env),
             herb_safety_ai_max_output_tokens=_int(
-                "HERB_SAFETY_AI_MAX_OUTPUT_TOKENS", 40000, env=env
+                "HERB_SAFETY_AI_MAX_OUTPUT_TOKENS", 2048, env=env
             ),
             herb_safety_build_timeout_seconds=_int(
                 "HERB_SAFETY_BUILD_TIMEOUT_SECONDS", 86400, env=env
             ),
-            herb_safety_ministral_batch_size=_int("HERB_SAFETY_MINISTRAL_BATCH_SIZE", 10, env=env),
-            herb_safety_dedup_model=env.get("HERB_SAFETY_DEDUP_MODEL", "gemma4:12b").strip(),
             # The model of level 2's generation stage (KNOWLEDGE_L2_MODEL).
-            herb_safety_generation_model=_ollama_level_model(2, env, "ministral-3:8b"),
+            herb_safety_generation_model=_safety_level_model(env),
             herb_safety_extension_products=env.get("HERB_SAFETY_EXTENSION_PRODUCTS", "").strip(),
             knowledge_l3_model=_knowledge_model(3, env),
             knowledge_l4_model=_knowledge_model(4, env),
@@ -872,14 +889,9 @@ class Settings:
             "herb_safety_ai_context_tokens",
             "herb_safety_ai_max_output_tokens",
             "herb_safety_build_timeout_seconds",
-            "herb_safety_ministral_batch_size",
         ):
             if type(getattr(self, name)) is not int or getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be a positive integer")
-        if not self.herb_safety_dedup_model or any(
-            c.isspace() for c in self.herb_safety_dedup_model
-        ):
-            raise ValueError("herb_safety_dedup_model must be an explicit model tag")
         if any(c.isspace() for c in self.herb_safety_generation_model):
             raise ValueError("herb_safety_generation_model must be empty or a model tag")
         for level in KNOWLEDGE_LEVELS:
@@ -895,14 +907,7 @@ class Settings:
         compile_search_formula(self.search_score_formula, self.search_rrf_k)
         if not isinstance(self.herb_safety_extension_products, str):
             raise ValueError("herb_safety_extension_products must be a string")
-        # Batch sizes matter only while the bilingual extension is active, so the single-product
-        # flow keeps working with any output limit it already accepted.
-        if parse_safety_scope(self.herb_safety_extension_products).mode != "off":
-            if (
-                safety_output_estimate(self.herb_safety_ministral_batch_size)
-                > self.herb_safety_ai_max_output_tokens
-            ):
-                raise ValueError("herb safety ministral batch does not fit the output token limit")
+        parse_safety_scope(self.herb_safety_extension_products)
         if self.herb_association_ai_max_units > 6:
             raise ValueError("herb_association_ai_max_units must not exceed 6 source passages")
         if (

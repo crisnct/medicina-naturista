@@ -1,17 +1,25 @@
-"""Level 3 consolidation (plan 2026-11-27, phase 3 and 3.5b): the run's claims become facts and the
-typed graph `kg_edges`.
+"""Level 3 consolidation (plan 2026-11-27, phase 3 and 3.5b; plan 2026-12-10, F2): the run's claims
+become facts and the typed graph `kg_edges`.
 
-Pure functions. A fact is every normal-relevance claim with the same canonical subject, relation and
-object: the catalog key where the claim links, otherwise `term:<name>`, the name normalized (lower
-case, no diacritics) with its synonyms merged by embedding under one dictionary-form name. A fact
-counts its claims, its distinct documents and the claims of the opposite polarity on the same pair
-(a conflict, like `mixed` in herb_positive). An edge weighs the distinct documents (books, not
-fragments) by the trust of their folder, minus the opposing documents. Low-relevance claims, doses
-and preparation steps never become edges.
+Pure functions (the property vocabulary is the only file read). A fact is every normal-relevance
+claim with the same canonical subject, relation and object: the catalog key where the claim links,
+otherwise `<kind>:<name>`, the name normalized (lower case, no diacritics) with its synonyms merged,
+first by word root, then by embedding, under one dictionary-form name. The kind of an unlinked node
+comes from its role: `property`, `constituent`, `population`, `drug`, else `term`. A claim that
+links nothing and warns of nothing is kept only when one of its terms already has an edge with a
+catalog entity.
+
+The relation of a fact is not always the claim's: `treats` joins `helps` (the fact says `strength`),
+a product that `causes` something has a `side_effect`, its lack `deficiency_causes`, and a
+`property` that is a catalog condition is a use. A fact counts its claims, its distinct documents
+and the claims against it (the opposite polarity on the same pair, or the same claim denied): a
+conflict, like `mixed` in herb_positive. An edge weighs the distinct books that support it by the
+trust of their folder, and keeps the opposing books apart (`against_weight`): a conflict never
+erases a warning. Low-relevance claims, doses and preparation steps never become edges.
 
 Graph cleanup (plan 3.3, E8c), without the model: a fact whose subject or object does not fit its
-relation's signature, a use whose quote denies it, and an empty or one- or two-letter term make no
-edge; the fact stays, with the reason in `edge_rejected`.
+relation's signature, a use denied by its quote, an empty or one- or two-letter term and a property
+outside the reviewed vocabulary make no edge; the fact stays, with the reason in `edge_rejected`.
 """
 
 from __future__ import annotations
@@ -22,15 +30,17 @@ import re
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 from backend.ai.herb_index_catalog import normalize_herb_name
+from backend.ai.knowledge_facts import SAFETY_RELATIONS, STATE_NAMES
 
 # Bumped when the meaning of the facts or edges changes: a published level 3 without this version is
 # outdated, and the next start consolidates a new run (the extraction comes from the cache).
-CONSOLIDATION_VERSION = 2
+CONSOLIDATION_VERSION = 3
 # Relations between two concepts; `dose` and `preparation` qualify a subject and stay facts only.
 GRAPH_RELATIONS = frozenset(
     {
@@ -41,6 +51,7 @@ GRAPH_RELATIONS = frozenset(
         "interacts",
         "side_effect",
         "causes",
+        "deficiency_causes",
         "caution",
         "contains",
         "property",
@@ -87,27 +98,73 @@ REMEDY_TYPES = frozenset(
         "practice",
     }
 )
-# Catalog categories that are constituents of other products: "gutui contains vitamina A" is an edge,
+# Subjects whose `causes` is a side effect or the harm of their lack (D3): a practice, a habit, a
+# microbe or a condition goes on causing.
+PRODUCT_TYPES = REMEDY_TYPES - {"practice"}
+# Catalog categories that are nutrients of other products: "gutui contains vitamina A" is an edge,
 # "patrunjel contains usturoi" is not. The catalog has no category for mixtures.
 CONSTITUENT_CATEGORIES = frozenset({"vitamine", "minerale", "aminoacizi"})
-# The kinds of node a relation may join (plan 3.3): whether its subject must be a remedy (a catalog
-# product, or a term whose subject type is in REMEDY_TYPES) and the kinds its object may be:
-# `condition`, `term`, `herb` (any catalog product), `constituent` (a product in
+# The node kinds of the names no catalog holds (D4); `term` is everything without a role of its own.
+UNLINKED_KINDS = frozenset({"term", "property", "constituent", "population", "drug"})
+# Who a remedy is or is not for, normalized: the states and the groups of people.
+POPULATION_NAMES = STATE_NAMES | frozenset(
+    {
+        "adolescenti",
+        "adulti",
+        "batrani",
+        "bebelusi",
+        "copii",
+        "copii mici",
+        "copil",
+        "femei",
+        "femei care alapteaza",
+        "femei gravide",
+        "femei insarcinate",
+        "barbati",
+        "gravide",
+        "mame care alapteaza",
+        "perioada alaptarii",
+        "perioada de alaptare",
+        "perioada de sarcina",
+        "perioada sarcinii",
+        "persoane in varsta",
+        "sugari",
+        "sugar",
+        "timpul alaptarii",
+        "timpul sarcinii",
+        "varstnici",
+        "adults",
+        "children",
+        "elderly",
+        "infants",
+        "pregnant women",
+        "breastfeeding women",
+    }
+)
+# The kinds of node a relation may join (plan 3.3, D4): whether its subject must be a remedy (a
+# catalog product, or an unlinked name whose subject type is in REMEDY_TYPES) and the kinds its
+# object may be: a kind of node, `herb` (any catalog product), `nutrient` (a product in
 # CONSTITUENT_CATEGORIES) or `ingredient` (a catalog product inside a product the catalog does not
 # list, usually a mixture: "ceai antigripal contains tei"). A fact outside its signature makes no
 # edge.
-_ANY_OBJECT = frozenset({"condition", "term", "herb"})
+_EFFECTS = frozenset({"condition", "term", "property"})
+_WARNED = frozenset({"condition", "term", "herb", "property", "population", "drug"})
 RELATION_SIGNATURES: Mapping[str, tuple[bool, frozenset[str]]] = {
-    "helps": (True, frozenset({"condition", "term"})),
-    "treats": (True, frozenset({"condition", "term"})),
-    "prevents": (True, frozenset({"condition", "term"})),
-    "side_effect": (True, frozenset({"condition", "term"})),
-    "contraindicated": (True, _ANY_OBJECT),
-    "caution": (True, _ANY_OBJECT),
-    "interacts": (True, frozenset({"herb", "term"})),
-    "contains": (True, frozenset({"term", "constituent", "ingredient"})),
-    "property": (True, frozenset({"term"})),
-    "causes": (False, _ANY_OBJECT),
+    "helps": (True, _EFFECTS),
+    "treats": (True, _EFFECTS),
+    "prevents": (True, _EFFECTS),
+    "side_effect": (True, _EFFECTS),
+    "deficiency_causes": (True, _EFFECTS),
+    "contraindicated": (True, _WARNED),
+    "caution": (True, _WARNED),
+    "interacts": (True, frozenset({"herb", "term", "drug"})),
+    "contains": (
+        True,
+        frozenset({"term", "constituent", "property", "drug", "nutrient", "ingredient"}),
+    ),
+    "property": (True, frozenset({"property"})),
+    # A cause is never a product of the catalog: "microbi causes usturoi" is the wrong way round.
+    "causes": (False, _WARNED - {"herb"}),
 }
 # Terms that say nothing as a node (measured on run 16, plan A.10.1), normalized; a term of at most
 # MAX_EMPTY_TERM_LETTERS letters and digits ("p", "ca", "99") is empty too.
@@ -156,6 +213,29 @@ NEGATION = re.compile(
 )
 # Characters between a denial and the object's mention in the normalized quote: about eight words.
 NEGATION_DISTANCE = 60
+# A lack worded in a quote ("carenta de vitamina A"): such a `causes` is no side effect, even when
+# the extraction did not say the subject's state.
+LACK = r"\b(?:carent\w*|lips\w*|deficit\w*|deficien\w*|insuficient\w*|lack)\b"
+# Characters between the lack and the subject it is the lack of.
+LACK_DISTANCE = 40
+RESOURCES = Path(__file__).resolve().parents[1] / "resources"
+# Romanian gender and number endings, longest first, cut from a word that keeps 4 letters without
+# them; the feminine and plural of "-or" and "-os" go back to them ("tonica" = "tonic",
+# "antiinflamatoare" = "antiinflamator").
+_ROOT_SWAPS = (
+    ("oarele", "or"),
+    ("oare", "or"),
+    ("orie", "or"),
+    ("oasele", "os"),
+    ("oase", "os"),
+    ("oasa", "os"),
+)
+_ROOT_ENDINGS = ("ilor", "elor", "ului", "ile", "ele", "lor", "ul", "ii", "ei", "le", "a", "e", "i")
+ROOT_LETTERS = 4
+# Words that only announce a property: "efect laxativ" is "laxativ".
+_ROOT_HEADS = frozenset(
+    {"actiune", "actiuni", "activitate", "efect", "efecte", "proprietate", "proprietati"}
+)
 # A denial within this many characters after one of these words is a condition, not a denial.
 CONDITIONAL = re.compile(r"\b(?:daca|cand|if|when)\b")
 CONDITIONAL_SPAN = 30
@@ -200,6 +280,7 @@ class Edge:
     against_count: int
     document_count: int
     weight: float
+    against_weight: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -231,8 +312,76 @@ class PreviousFact:
     fragments: frozenset[str]
 
 
+# The book a document belongs to: its folder in the sources the admin trusts (one book or course
+# per folder), the document itself elsewhere (the unknown sources' folders are subjects).
+def book_of(document: str) -> str:
+    path = document.replace("\\", "/")
+    if document_trust(path) > DEFAULT_TRUST and "/" in path:
+        return path.rsplit("/", 1)[0]
+    return path
+
+
+def books_weight(claims: Iterable[Claim]) -> float:
+    books: dict[str, float] = {}
+    for claim in claims:
+        for source in claim.sources:
+            book = book_of(source.document)
+            books[book] = max(books.get(book, 0.0), document_trust(source.document))
+    return round(sum(books.values()), 3)
+
+
 def term_name(value: object) -> str:
     return normalize_herb_name(value) if isinstance(value, str) else ""
+
+
+def _kind(key: str) -> str:
+    return key.split(":", 1)[0]
+
+
+def is_unlinked(key: str) -> bool:
+    return _kind(key) in UNLINKED_KINDS
+
+
+def body_pattern(relation: str, dst: str) -> str | None:
+    """What an edge gives its subject: "P" a property (the `property` relation, or a use whose
+    object is a property node), "K" a constituent, None neither."""
+    if relation == "property" or (relation in POSITIVE_RELATIONS and _kind(dst) == "property"):
+        return "P"
+    return "K" if relation == "contains" else None
+
+
+# The name's words cut to their roots and joined, so spaces, hyphens, gender and number do not
+# tell two names apart.
+def root_key(name: str) -> str:
+    words = name.replace("-", " ").split()
+    if len(words) > 1 and words[0] in _ROOT_HEADS:
+        words = words[1:]
+    roots = []
+    for word in words:
+        for ending, back in _ROOT_SWAPS:
+            if word.endswith(ending) and len(word) - len(ending) >= ROOT_LETTERS - len(back):
+                word = word[: -len(ending)] + back
+                break
+        else:
+            for ending in _ROOT_ENDINGS:
+                if word.endswith(ending) and len(word) - len(ending) >= ROOT_LETTERS:
+                    word = word[: -len(ending)]
+                    break
+        roots.append(word)
+    return "".join(roots)
+
+
+def property_vocabulary(language: str) -> frozenset[str] | None:
+    """The roots of the reviewed property names of a language (D5), or None without a list: then
+    any name used mostly as a property is one."""
+    path = RESOURCES / f"knowledge_property_vocabulary.{language}.txt"
+    if not path.is_file():
+        return None
+    return frozenset(
+        root_key(term_name(line))
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.startswith("#")
+    )
 
 
 def is_node_term(name: str) -> bool:
@@ -281,27 +430,37 @@ def merge_terms(
     vectors: np.ndarray,
     threshold: float = TERM_SYNONYM_COSINE,
 ) -> dict[str, str]:
-    """Each name's canonical name. Leader clustering: by descending use, a name joins the closest
-    earlier leader at cosine >= threshold, else it leads, so a group never chains through members.
-    A group is named by its shortest name used at least half as often as its most used one: the
-    dictionary form ("tanin" for "taninuri") without a rare clipped or foreign form ("alapt",
+    """Each name's canonical name. Names of one root (gender, number, spaces) are one group; the
+    most used name of each root then goes through leader clustering: by descending use, it joins the
+    closest earlier leader at cosine >= threshold, else it leads, so a group never chains through
+    members. A group is named by its shortest name used at least half as often as its most used one:
+    the dictionary form ("tanin" for "taninuri") without a rare clipped or foreign form ("alapt",
     "immune system") winning."""
     if not names:
         return {}
-    matrix = np.asarray(vectors, dtype=np.float32)
+    roots: dict[str, list[int]] = {}
+    for index, name in enumerate(names):
+        roots.setdefault(root_key(name) or name, []).append(index)
+    members_of: dict[int, list[str]] = {}
+    uses: dict[int, int] = {}
+    for group in roots.values():
+        head = min(group, key=lambda i: (-counts.get(names[i], 0), names[i]))
+        members_of[head] = [names[i] for i in group]
+        uses[head] = sum(counts.get(names[i], 0) for i in group)
+    heads = sorted(members_of, key=lambda i: (-uses[i], names[i]))
+    matrix = np.asarray(vectors, dtype=np.float32)[heads]
     matrix = matrix / np.maximum(np.linalg.norm(matrix, axis=1, keepdims=True), 1e-12)
     neighbours = _neighbours(matrix, threshold)
-    order = sorted(range(len(names)), key=lambda i: (-counts.get(names[i], 0), names[i]))
     leader_of: dict[int, int] = {}
-    for index in order:
+    for position in range(len(heads)):
         best: tuple[int, float] | None = None
-        for other, cosine in neighbours[index]:
+        for other, cosine in neighbours[position]:
             if leader_of.get(other) == other and (best is None or cosine > best[1]):
                 best = (other, cosine)
-        leader_of[index] = index if best is None else best[0]
+        leader_of[position] = position if best is None else best[0]
     groups: dict[int, list[str]] = {}
-    for index, leader in leader_of.items():
-        groups.setdefault(leader, []).append(names[index])
+    for position, leader in leader_of.items():
+        groups.setdefault(leader, []).extend(members_of[heads[position]])
     canonical: dict[str, str] = {}
     for members in groups.values():
         most = max(counts.get(member, 0) for member in members)
@@ -313,9 +472,55 @@ def merge_terms(
     return canonical
 
 
-# A side's node: its catalog key; else `term:<canonical name>` for a short unlinked name that may be a
-# node; else `text:<normalized name>`, which identifies the fact but never makes an edge.
-def _side_key(claim: Claim, side: str, canonical: Mapping[str, str], node: bool) -> str | None:
+# The role an unlinked name plays on one side of a claim.
+def _role(claim: Claim, side: str) -> str:
+    if side == "object":
+        return {"property": "property", "contains": "constituent", "interacts": "drug"}.get(
+            str(claim.attributes.get("relation")), "term"
+        )
+    return "drug" if claim.attributes.get("subject_type") == "medicine" else "term"
+
+
+def node_kinds(
+    claims: Iterable[Claim],
+    canonical: Mapping[str, str],
+    vocabulary: frozenset[str] | None = None,
+) -> dict[str, str]:
+    """The kind of every unlinked node name (D4): a population by its name, a property by the
+    reviewed vocabulary, else the role it has most often. With a vocabulary only its names are
+    properties."""
+    roles: dict[str, Counter[str]] = {}
+    for claim in claims:
+        if not _normal(claim):
+            continue
+        for side in ("subject", "object"):
+            name = _unlinked(claim, side)
+            if is_node_term(name):
+                roles.setdefault(canonical.get(name, name), Counter())[_role(claim, side)] += 1
+    kinds: dict[str, str] = {}
+    # A tie goes to the plainer kind (the last).
+    candidates: tuple[str, ...] = ("property", "constituent", "drug", "term")
+    if vocabulary is not None:
+        candidates = candidates[1:]
+    for name, counted in roles.items():
+        if name in POPULATION_NAMES:
+            kinds[name] = "population"
+        elif vocabulary is not None and root_key(name) in vocabulary:
+            kinds[name] = "property"
+        else:
+            kinds[name] = max(reversed(candidates), key=lambda role: counted[role])
+    return kinds
+
+
+# A side's node: its catalog key; else `<kind>:<canonical name>` for a short unlinked name that may
+# be a node; else `text:<normalized name>`, which identifies the fact but never makes an edge.
+def _side_key(
+    claim: Claim,
+    side: str,
+    canonical: Mapping[str, str],
+    kinds: Mapping[str, str],
+    node: bool,
+) -> str | None:
     key = claim.attributes.get(f"{side}_key")
     if isinstance(key, str) and key:
         return key
@@ -323,7 +528,8 @@ def _side_key(claim: Claim, side: str, canonical: Mapping[str, str], node: bool)
     if not name:
         return None
     if node and is_node_term(name):
-        return "term:" + canonical.get(name, name)
+        name = canonical.get(name, name)
+        return f"{kinds.get(name, 'term')}:{name}"
     return "text:" + name
 
 
@@ -331,12 +537,41 @@ def _graph_key(key: str) -> bool:
     return not key.startswith("text:")
 
 
-def _kind(key: str) -> str:
-    return key.split(":", 1)[0]
+# Whether the claim's passage words a lack of its subject, or names the condition of that lack.
+def _lack(claim: Claim, dst: str) -> bool:
+    if re.match(r"condition:(?:deficit|carenta)\b", dst, re.IGNORECASE):
+        return True
+    words = term_name(claim.attributes.get("subject")).split()
+    quote = term_name(claim.attributes.get("quote"))
+    return bool(
+        words and re.search(rf"{LACK}.{{0,{LACK_DISTANCE}}}?\b{re.escape(words[0][:5])}", quote)
+    )
+
+
+def _of_product(claim: Claim, src: str) -> bool:
+    return src.startswith("herb:") or (
+        is_unlinked(src) and claim.attributes.get("subject_type") in PRODUCT_TYPES
+    )
+
+
+def fact_relation(claim: Claim, src: str, dst: str) -> str:
+    """The relation the claim supports in the graph (D2, D3): `treats` is `helps`; a property that
+    is a catalog condition is a use; a product that causes has a side effect, its lack
+    `deficiency_causes` (a lack the extraction did not mark stays `causes`, without an edge)."""
+    relation = str(claim.attributes.get("relation", ""))
+    if relation == "treats" or (relation == "property" and dst.startswith("condition:")):
+        return "helps"
+    if relation == "causes" and _of_product(claim, src):
+        state = claim.attributes.get("subject_state")
+        if state == "deficiency":
+            return "deficiency_causes"
+        if state == "excess" or not _lack(claim, dst):
+            return "side_effect"
+    return relation
 
 
 def empty_term(key: str) -> bool:
-    if _kind(key) != "term":
+    if not is_unlinked(key):
         return False
     name = key.split(":", 1)[1]
     return name in EMPTY_TERMS or len(name.replace(" ", "")) <= MAX_EMPTY_TERM_LETTERS
@@ -352,13 +587,12 @@ def fits_signature(
         return False
     remedy_subject, objects = signature
     if remedy_subject:
-        kind = _kind(src)
-        if kind == "condition" or (kind == "term" and subject_type not in REMEDY_TYPES):
+        if _kind(src) == "condition" or (is_unlinked(src) and subject_type not in REMEDY_TYPES):
             return False
     kinds = {_kind(dst)}
     if categories.get(dst) in CONSTITUENT_CATEGORIES:
-        kinds.add("constituent")
-    if _kind(src) == "term" and _kind(dst) == "herb":
+        kinds.add("nutrient")
+    if is_unlinked(src) and _kind(dst) == "herb":
         kinds.add("ingredient")
     return bool(kinds & objects)
 
@@ -383,11 +617,14 @@ def claim_spans(attributes: Mapping[str, Any]) -> list[tuple[int, int]]:
     ]
 
 
-def negated(claim: Claim) -> bool:
-    """Whether a use's quote denies it: a denial within NEGATION_DISTANCE characters of the
-    object's mention in the quote, not right after a conditional word. A quote that does not name
-    the object denies nothing ("daca medicamentele nu au efect, se poate prescrie X")."""
-    if claim.attributes.get("relation") not in POSITIVE_RELATIONS:
+def negated(claim: Claim, relation: str | None = None) -> bool:
+    """Whether the claim is denied: the extraction says so, or a use's quote has a denial within
+    NEGATION_DISTANCE characters of the object's mention, not right after a conditional word. A quote
+    that does not name the object denies nothing ("daca medicamentele nu au efect, se poate
+    prescrie X")."""
+    if claim.attributes.get("negated") is True:
+        return True
+    if (relation or claim.attributes.get("relation")) not in POSITIVE_RELATIONS:
         return False
     quote = term_name(claim.attributes.get("quote"))
     denials = [
@@ -429,52 +666,67 @@ def _sha256(value: object) -> str:
     return hashlib.sha256(json.dumps(value, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
-def consolidate(
-    claims: Iterable[Claim],
-    canonical: Mapping[str, str],
+# Whether a claim stands on its own: it names a catalog entity or warns. The others stay only when
+# one of their terms already has an edge with a catalog entity (F2.1).
+def _anchored(claim: Claim) -> bool:
+    return bool(
+        claim.attributes.get("subject_key")
+        or claim.attributes.get("object_key")
+        or claim.attributes.get("relation") in SAFETY_RELATIONS
+    )
+
+
+def _catalog_key(key: str) -> bool:
+    return _kind(key) in ("herb", "condition")
+
+
+@dataclass(frozen=True)
+class _Placed:
+    """A claim with its nodes and the relation it supports."""
+
+    claim: Claim
+    src: str
+    relation: str
+    dst: str
+
+
+def _facts(
+    placed: Iterable[_Placed],
     display: Callable[[str], str],
-    categories: Mapping[str, str] | None = None,
+    categories: Mapping[str, str],
 ) -> list[Fact]:
-    """The facts of the run's normal claims, ordered by their key. `display` names a catalog key in
-    the run's language; `categories` holds the catalog category of a product key."""
-    categories = categories or {}
     groups: dict[tuple[str, str, str], list[Claim]] = {}
     opposite: dict[tuple[str, str], dict[str, list[Claim]]] = {}
-    for claim in claims:
-        if not _normal(claim):
-            continue
-        relation = str(claim.attributes.get("relation", ""))
-        src = _side_key(claim, "subject", canonical, node=True)
-        dst = _side_key(claim, "object", canonical, node=relation in GRAPH_RELATIONS)
-        if src is None or dst is None:
-            continue
-        groups.setdefault((src, relation, dst), []).append(claim)
-        polarity = _polarity(relation)
-        if polarity is not None:
-            sides = opposite.setdefault((src, dst), {"positive": [], "negative": []})
-            sides[polarity].append(claim)
+    for item in placed:
+        groups.setdefault((item.src, item.relation, item.dst), []).append(item.claim)
+        polarity = _polarity(item.relation)
+        if polarity is not None and not negated(item.claim, item.relation):
+            sides = opposite.setdefault((item.src, item.dst), {"positive": [], "negative": []})
+            sides[polarity].append(item.claim)
 
     def name(key: str, claim: Claim, side: str) -> str:
-        kind, _, value = key.partition(":")
-        if kind == "term":
-            return value
-        if kind == "text":
-            return str(claim.attributes.get(side, "")) or value
+        if is_unlinked(key):
+            return key.split(":", 1)[1]
+        if _kind(key) == "text":
+            return str(claim.attributes.get(side, "")) or key.split(":", 1)[1]
         return display(key)
 
     facts: list[Fact] = []
     for (src, relation, dst), members in sorted(groups.items()):
+        # The claims that are not denied lead and support; the denied ones count against.
+        denied = {claim.item_id for claim in members if negated(claim, relation)}
         members.sort(
-            key=lambda claim: (
-                -_claim_trust(claim),
-                claim.item_id,
-            )
+            key=lambda claim: (claim.item_id in denied, -_claim_trust(claim), claim.item_id)
         )
         lead = members[0]
+        supporting = [claim for claim in members if claim.item_id not in denied]
         polarity = _polarity(relation)
         against: list[Claim] = []
-        if polarity is not None:
-            against = opposite[(src, dst)]["negative" if polarity == "positive" else "positive"]
+        if polarity is not None and (src, dst) in opposite:
+            against = list(
+                opposite[(src, dst)]["negative" if polarity == "positive" else "positive"]
+            )
+        against += [claim for claim in members if claim.item_id in denied]
         sources: dict[tuple[str, str, int], Source] = {}
         evidence: dict[str, None] = {}
         for claim in members:
@@ -482,14 +734,10 @@ def consolidate(
                 sources.setdefault((source.text_sha256, source.document, source.line_start), source)
             evidence.update(dict.fromkeys(claim.attributes.get("evidence_ids") or ()))
         documents = {source.document for source in sources.values()}
-        against_documents = {source.document for claim in against for source in claim.sources}
-        weight = max(
-            0.0,
-            sum(map(document_trust, documents)) - sum(map(document_trust, against_documents)),
-        )
+        weight, against_weight = books_weight(supporting), books_weight(against)
         types = Counter(str(claim.attributes.get("subject_type", "")) for claim in members)
-        subject_key = src if src.split(":", 1)[0] in ("herb", "condition") else None
-        object_key = dst if dst.split(":", 1)[0] in ("herb", "condition") else None
+        subject_key = src if _catalog_key(src) else None
+        object_key = dst if _catalog_key(dst) else None
         key = json.dumps([src, relation, dst], ensure_ascii=False)
         attributes: dict[str, Any] = {
             "fact_key": key,
@@ -507,27 +755,35 @@ def consolidate(
                 )
                 for field in _QUALIFIERS
             },
-            "relevance": "normal",
-            "support_count": len(members),
+            # A fact whose every claim is denied is no statement of use or warning.
+            "relevance": "normal" if supporting else "low",
+            "support_count": len(supporting),
             "against_count": len(against),
             "document_count": len(documents),
-            "weight": round(weight, 3),
+            "weight": weight,
+            "against_weight": against_weight,
             "conflict": bool(against),
             "representative_item_id": lead.item_id,
         }
+        if relation == "helps" and any(
+            claim.attributes.get("relation") == "treats" for claim in supporting
+        ):
+            attributes["strength"] = "treats"
         if against:
             attributes["against_relations"] = sorted(
                 {str(claim.attributes.get("relation")) for claim in against}
             )
+        if denied:
+            attributes["negated_count"] = len(denied)
         edge = None
         if relation in GRAPH_RELATIONS and _graph_key(src) and _graph_key(dst) and src != dst:
-            # The edge counts only the claims whose quote does not deny them.
-            supporting = [claim for claim in members if not negated(claim)]
-            if len(supporting) < len(members):
-                attributes["negated_count"] = len(members) - len(supporting)
             rejected = None
             if empty_term(src) or empty_term(dst):
                 rejected = "empty_term"
+            elif relation == "property" and _kind(dst) != "property":
+                rejected = "property_vocabulary"
+            elif relation == "causes" and any(_of_product(claim, src) for claim in members):
+                rejected = "deficiency_wording"
             elif not fits_signature(src, relation, dst, attributes["subject_type"], categories):
                 rejected = "signature"
             elif not supporting:
@@ -535,22 +791,15 @@ def consolidate(
             if rejected is not None:
                 attributes["edge_rejected"] = rejected
             else:
-                edge_documents = {
-                    source.document for claim in supporting for source in claim.sources
-                }
-                edge_weight = max(
-                    0.0,
-                    sum(map(document_trust, edge_documents))
-                    - sum(map(document_trust, against_documents)),
-                )
                 edge = Edge(
                     src,
                     relation,
                     dst,
                     len(supporting),
                     len(against),
-                    len(edge_documents),
-                    round(edge_weight, 3),
+                    len({source.document for claim in supporting for source in claim.sources}),
+                    weight,
+                    against_weight,
                 )
         facts.append(
             Fact(
@@ -572,6 +821,45 @@ def consolidate(
             )
         )
     return facts
+
+
+def consolidate(
+    claims: Iterable[Claim],
+    canonical: Mapping[str, str],
+    display: Callable[[str], str],
+    categories: Mapping[str, str] | None = None,
+    vocabulary: frozenset[str] | None = None,
+) -> list[Fact]:
+    """The facts of the run's normal claims, ordered by their key. `display` names a catalog key in
+    the run's language; `categories` holds the catalog category of a product key; `vocabulary` the
+    roots of the reviewed property names (property_vocabulary)."""
+    categories = categories or {}
+    claims = [claim for claim in claims if _normal(claim)]
+    kinds = node_kinds(claims, canonical, vocabulary)
+    anchored: list[_Placed] = []
+    loose: list[_Placed] = []
+    for claim in claims:
+        relation = str(claim.attributes.get("relation", ""))
+        src = _side_key(claim, "subject", canonical, kinds, node=True)
+        dst = _side_key(claim, "object", canonical, kinds, node=relation in GRAPH_RELATIONS)
+        if src is None or dst is None:
+            continue
+        placed = _Placed(claim, src, fact_relation(claim, src, dst), dst)
+        (anchored if _anchored(claim) else loose).append(placed)
+    facts = _facts(anchored, display, categories)
+    # The terms that already join a catalog entity let the loose claims about them in.
+    reached = {
+        end
+        for fact in facts
+        if fact.edge is not None
+        for end, other in (
+            (fact.edge.src_key, fact.edge.dst_key),
+            (fact.edge.dst_key, fact.edge.src_key),
+        )
+        if is_unlinked(end) and _catalog_key(other)
+    }
+    joined = [item for item in loose if item.src in reached or item.dst in reached]
+    return _facts([*anchored, *joined], display, categories) if joined else facts
 
 
 def carried_facts(
@@ -596,6 +884,7 @@ def carried_attributes(fact: PreviousFact) -> dict[str, Any]:
         "against_count": 0,
         "document_count": 0,
         "weight": 0.0,
+        "against_weight": 0.0,
         "conflict": False,
         "against_relations": [],
         "representative_item_id": None,

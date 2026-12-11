@@ -35,7 +35,11 @@ from typing import Any
 from backend.ai import knowledge_kge as kge
 from backend.ai import knowledge_lbd as lbd
 from backend.ai import knowledge_rules as rules
-from backend.ai.knowledge_consolidation import POSITIVE_RELATIONS
+from backend.ai.knowledge_consolidation import (
+    POSITIVE_RELATIONS,
+    body_pattern,
+    is_unlinked,
+)
 from backend.ai.knowledge_facts import CatalogLinker, split_windows, strip_diacritics
 from backend.ai.knowledge_l4_validation import (
     Confirmation,
@@ -312,7 +316,7 @@ def general_terms(graph: Graph) -> frozenset[str]:
     return frozenset(
         key
         for key, count in zip(graph.nodes.keys, counts, strict=True)
-        if count >= GENERAL_PRODUCTS and key.startswith("term:")
+        if count >= GENERAL_PRODUCTS and is_unlinked(key)
     )
 
 
@@ -397,7 +401,7 @@ def _through_pairs(graph: Graph, path: LinkPath, condition: str) -> list[tuple[L
         terms = [
             edge
             for edge in graph.by_pair.get((other, path.term), ())
-            if edge.relation in ("property", "contains")
+            if body_pattern(edge.relation, edge.dst)
         ]
         uses = [
             edge

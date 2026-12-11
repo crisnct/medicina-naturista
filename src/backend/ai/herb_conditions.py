@@ -149,5 +149,5 @@ def herb_conditions_for(
                 "contraindicationDocumentsCount": negative_documents,
             }
         )
-    result.update(safety_metadata(connection, selected.id, settings, safety_run))
+    result.update(safety_metadata(connection, selected, settings, safety_run))
     return result

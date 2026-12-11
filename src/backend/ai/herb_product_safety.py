@@ -13,7 +13,7 @@ from typing import Any, Literal
 
 from backend.ai.herb_association_rules import content_hash
 from backend.ai.herbs import Herb
-from backend.config import Settings
+from backend.config import Settings, safety_vllm_choice
 from backend.core.language import current_language, read_prompt
 
 logger = logging.getLogger("naturist.ai")
@@ -26,13 +26,16 @@ PROMPT_PATH = Path(__file__).with_name("prompts") / "herb_product_safety_system.
 BILINGUAL_PROMPT_PATH = (
     Path(__file__).with_name("prompts") / "herb_product_safety_bilingual_system.md"
 )
-DEDUP_PROMPT_PATH = Path(__file__).with_name("prompts") / "herb_product_safety_dedup_system.md"
 Stage = Literal["ministral"]
 STAGES: tuple[Stage, ...] = ("ministral",)
 BILINGUAL_VERSION = 2
 # Bumped when the bilingual text validation changes, so earlier cached answers are asked again.
 BILINGUAL_VALIDATION_VERSION = 3
-# Most severe first; decides which of two equivalent messages of one source survives.
+# Bumped when the deterministic filters applied after the cache change (plan 2026-12-11, F2).
+FILTER_VERSION = 1
+# The thinking budget of a vLLM model, on top of the answer's tokens.
+THINKING_TOKENS = 1024
+# Most severe first; decides which of two equal messages of one source survives.
 SEVERITY = {"contraindication": 0, "interaction": 1, "warning": 2}
 
 
@@ -41,6 +44,24 @@ def product_identity(herb: Herb) -> dict[str, Any]:
     for key in ("ro_regional", "latin_synonyms", "en_alt"):
         identity[key] = sorted(set(identity[key]))
     return identity
+
+
+# What the level 2 model is told about a product, its cache key and the per-product validity of a
+# published list (plan 2026-12-11, D2): never a synonym, so a synonym correction in the catalog
+# neither re-asks the model nor hides the product's published list.
+def safety_identity(herb: Herb) -> dict[str, Any]:
+    return {
+        "id": herb.id,
+        "latin": herb.latin,
+        "ro": herb.ro,
+        "en": herb.en,
+        "category": herb.category,
+        "family": herb.family,
+    }
+
+
+def safety_identity_hash(herb: Herb) -> str:
+    return content_hash(safety_identity(herb))
 
 
 def catalog_identity(herbs: tuple[Herb, ...]) -> str:
@@ -166,129 +187,7 @@ def serialize_product(herb: Herb) -> str:
     )
 
 
-# --- Bilingual batch extension: one answer per product serves both languages. ---
-
-
-def dedup_prompt() -> str:
-    return DEDUP_PROMPT_PATH.read_text(encoding="utf-8").strip()
-
-
-# Grouping equivalent messages is a separate local-model stage with its own cache identity.
-def dedup_semantic(settings: Settings) -> dict[str, Any]:
-    return {
-        "version": BILINGUAL_VERSION,
-        "source": "model_knowledge_bilingual",
-        "stage": "dedup",
-        "prompt": content_hash(dedup_prompt()),
-        "model": settings.herb_safety_dedup_model,
-        "temperature": 0,
-    }
-
-
-# The key covers the exact message list the model grouped, so any change to it re-asks.
-def dedup_cache_key(
-    herb_id: int, identities: Sequence[str], semantic: dict[str, Any], digest: str
-) -> str:
-    return content_hash(["dedup", herb_id, list(identities), semantic, digest])
-
-
-def serialize_dedup_batch(items: Sequence[tuple[int, Sequence[BilingualMessage]]]) -> str:
-    return json.dumps(
-        {
-            "products": [
-                {
-                    "herb_id": herb_id,
-                    "messages": [
-                        {"i": index, "type": message.message_type, "text": message.problem_en}
-                        for index, message in enumerate(messages)
-                    ],
-                }
-                for herb_id, messages in items
-            ]
-        },
-        ensure_ascii=False,
-        separators=(",", ":"),
-    )
-
-
-def dedup_response_schema(sizes: dict[int, int]) -> dict[str, Any]:
-    group = {
-        "type": "array",
-        "items": {"type": "integer", "minimum": 0, "maximum": max(sizes.values()) - 1},
-        "minItems": 2,
-    }
-    product = {
-        "type": "object",
-        "additionalProperties": False,
-        "required": ["herb_id", "groups"],
-        "properties": {
-            "herb_id": {"type": "integer", "enum": list(sizes)},
-            "groups": {"type": "array", "items": group},
-        },
-    }
-    return {
-        "type": "object",
-        "additionalProperties": False,
-        "required": ["products"],
-        "properties": {
-            "products": {
-                "type": "array",
-                "items": product,
-                "minItems": len(sizes),
-                "maxItems": len(sizes),
-            }
-        },
-    }
-
-
-# Every group needs at least two valid indexes. The model often names a message in two groups
-# ([2, 9] and [11, 2]) or twice in one; that states that they are the same risk, so groups that
-# share a message are joined and the result is the disjoint sets of equivalent messages.
-def validate_dedup_groups(raw: Any, size: int) -> list[list[int]]:
-    if not isinstance(raw, list):
-        raise ValueError("HERB_PRODUCT_SAFETY_INVALID_RESPONSE")
-    joined: list[set[int]] = []
-    for group in raw:
-        if (
-            not isinstance(group, list)
-            or len(group) < 2
-            or any(type(index) is not int or not 0 <= index < size for index in group)
-        ):
-            raise ValueError("HERB_PRODUCT_SAFETY_INVALID_RESPONSE")
-        members = set(group)
-        if len(members) < 2:
-            continue
-        for other in [found for found in joined if found & members]:
-            members |= other
-            joined.remove(other)
-        joined.append(members)
-    return sorted(sorted(found) for found in joined)
-
-
-# Same envelope rule as the generation stages: only broken products are left uncached.
-def validate_dedup_response(
-    raw: Any, sizes: dict[int, int]
-) -> tuple[dict[int, list[list[int]]], list[int]]:
-    if (
-        not isinstance(raw, dict)
-        or set(raw) != {"products"}
-        or not isinstance(raw["products"], list)
-    ):
-        raise ValueError("HERB_PRODUCT_SAFETY_INVALID_RESPONSE")
-    seen: set[int] = set()
-    results: dict[int, list[list[int]]] = {}
-    for entry in raw["products"]:
-        herb_id = entry.get("herb_id") if isinstance(entry, dict) else None
-        if type(herb_id) is not int or herb_id not in sizes or herb_id in seen:
-            raise ValueError("HERB_PRODUCT_SAFETY_INVALID_RESPONSE")
-        seen.add(herb_id)
-        if set(entry) != {"herb_id", "groups"}:
-            continue
-        try:
-            results[herb_id] = validate_dedup_groups(entry["groups"], sizes[herb_id])
-        except ValueError:
-            continue
-    return results, [herb_id for herb_id in sizes if herb_id not in results]
+# --- Bilingual extension: one answer per product serves both languages. ---
 
 
 @dataclass(frozen=True)
@@ -323,7 +222,7 @@ def bilingual_prompt() -> str:
 
 def serialize_batch(herbs: Sequence[Herb]) -> str:
     return json.dumps(
-        {"products": [product_identity(herb) for herb in herbs]},
+        {"products": [safety_identity(herb) for herb in herbs]},
         ensure_ascii=False,
         separators=(",", ":"),
     )
@@ -372,7 +271,9 @@ def is_latin(text: str) -> bool:
     )
 
 
-# A malformed message rejects its whole product: there are no half-bilingual items.
+# A malformed item rejects its whole product: there are no half-bilingual items. A well-formed
+# message whose text breaks a rule (too long, a list marker, another script) is left out alone:
+# a deterministic model repeats the same glitch on a retry, so the product's other messages stay.
 def validate_bilingual_product(raw: Any, herb_id: int) -> BilingualResult:
     if (
         not isinstance(raw, dict)
@@ -393,13 +294,15 @@ def validate_bilingual_product(raw: Any, herb_id: int) -> BilingualResult:
             or not isinstance(item["problem_en"], str)
         ):
             raise ValueError("HERB_PRODUCT_SAFETY_INVALID_MESSAGE")
-        message = BilingualMessage(
-            item["message_type"],
-            clean_problem(item["problem_ro"]),
-            clean_problem(item["problem_en"]),
-        )
-        # A deterministic model repeats the same glitch on a retry, so only that one message is
-        # left out (never edited); the remaining valid messages of the product are kept.
+        try:
+            message = BilingualMessage(
+                item["message_type"],
+                clean_problem(item["problem_ro"]),
+                clean_problem(item["problem_en"]),
+            )
+        except ValueError:
+            logger.warning("herb_safety_bilingual_message_dropped herb_id=%s reason=text", herb_id)
+            continue
         if not (is_latin(message.problem_ro) and is_latin(message.problem_en)):
             logger.warning(
                 "herb_safety_bilingual_message_dropped herb_id=%s reason=script", herb_id
@@ -465,15 +368,79 @@ def stage_semantic(settings: Settings, stage: Stage) -> dict[str, Any]:
         "max_words": MAX_WORDS,
         "message_types": list(MESSAGE_TYPES),
     }
-    return {**semantic, "model": settings.herb_safety_generation_model, "temperature": 0}
+    return {**semantic, **model_semantic(settings)}
 
 
+# The model and how it is sampled. A vLLM model thinks before it answers, within a budget.
+def model_semantic(settings: Settings) -> dict[str, Any]:
+    semantic: dict[str, Any] = {"model": settings.herb_safety_generation_model, "temperature": 0}
+    if safety_vllm_choice(settings) is not None:
+        semantic["thinking_tokens"] = THINKING_TOKENS
+    return semantic
+
+
+# The model only sees the safety identity, so only that identity keys its answer.
 def stage_cache_key(herb: Herb, semantic: dict[str, Any], digest: str | None) -> str:
-    return content_hash([product_identity(herb), semantic, digest])
+    return content_hash([safety_identity(herb), semantic, digest])
 
 
-# Run semantics of a generation. Scope, batch sizes and the stage list decide how a generation was
-# made, not whether it is still valid, so they stay out of the runtime comparison below.
+# --- Deterministic filters, applied after the cache (plan 2026-12-11, F2). ---
+
+# A message that only denies or doubts a risk ("No known contraindications", "Nu exista dovezi")
+# is not a warning. It is kept when a contrast follows ("..., but people with kidney disease...")
+# because the rest of the sentence then states a real precaution.
+_DENIAL_RO = re.compile(
+    r"^nu (exista|sunt (cunoscute|raportate|documentate)|se cunosc|"
+    r"au fost (raportate|identificate|documentate)|este cunoscut)\b"
+)
+_DENIAL_EN = re.compile(
+    r"^(no (known|major|significant|specific|clear|solid|sufficient|reported|serious|"
+    r"evidence|data|natural|nutrient|vitamin)\b|there (is|are) no\b|none (are )?known\b|"
+    r"not known\b)"
+)
+_CONTRAST_RO = re.compile(r"(,|;)\s*(dar|insa|totusi)\b")
+_CONTRAST_EN = re.compile(r"(,|;)\s*(but|however|yet)\b")
+
+
+def _plain(text: str) -> str:
+    stripped = "".join(
+        char for char in unicodedata.normalize("NFKD", text) if not unicodedata.combining(char)
+    )
+    return " ".join(stripped.casefold().split())
+
+
+def is_denial(message: BilingualMessage) -> bool:
+    ro, en = _plain(message.problem_ro), _plain(message.problem_en)
+    if not (_DENIAL_RO.match(ro) or _DENIAL_EN.match(en)):
+        return False
+    return not (_CONTRAST_RO.search(ro) or _CONTRAST_EN.search(en))
+
+
+DropReason = Literal["denial", "unidentified"]
+
+
+# The list a product publishes: a product the model could not identify (status `uncertain` and no
+# Latin name, D4) publishes none, and the messages that only deny a risk are left out. Returns the
+# filtered answer and what was dropped, with the reason, for the run's report.
+def filter_result(
+    herb: Herb, result: BilingualResult
+) -> tuple[BilingualResult, list[tuple[DropReason, BilingualMessage]]]:
+    if result.status == "uncertain" and not herb.latin:
+        return BilingualResult(result.herb_id, result.status, ()), [
+            ("unidentified", message) for message in result.messages
+        ]
+    kept: list[BilingualMessage] = []
+    dropped: list[tuple[DropReason, BilingualMessage]] = []
+    for message in result.messages:
+        if is_denial(message):
+            dropped.append(("denial", message))
+        else:
+            kept.append(message)
+    return BilingualResult(result.herb_id, result.status, tuple(kept)), dropped
+
+
+# Run semantics of a generation. Scope and the stage list decide how a generation was made, not
+# whether it is still valid, so they stay out of the runtime comparison below.
 def run_semantic(settings: Settings, language: str, stages: Sequence[Stage]) -> dict[str, Any]:
     return {
         "version": BILINGUAL_VERSION,
@@ -481,31 +448,32 @@ def run_semantic(settings: Settings, language: str, stages: Sequence[Stage]) -> 
         "language": language,
         "prompt": content_hash(bilingual_prompt()),
         "validation_version": BILINGUAL_VALIDATION_VERSION,
+        "filter_version": FILTER_VERSION,
         "max_chars": MAX_CHARS,
         "max_words": MAX_WORDS,
         "message_types": list(MESSAGE_TYPES),
-        "model": settings.herb_safety_generation_model,
-        "temperature": 0,
+        **model_semantic(settings),
         "stages": list(stages),
-        "dedup_prompt": content_hash(dedup_prompt()),
         "scope": settings.herb_safety_extension_products,
     }
 
 
+# What a reader needs from a published bilingual generation: its language and the shape of its
+# messages. A newer prompt, validator, filter or model makes the level outdated in the learning
+# window (knowledge_index_levels), but the published lists stay readable until a new generation
+# replaces them (plan 2026-12-11, D1).
 RUNTIME_KEYS = (
     "version",
     "source",
     "language",
-    "prompt",
-    "validation_version",
     "max_chars",
     "max_words",
     "message_types",
 )
 
 
-# Whether a stored generation still matches this process: exact for the single-product flow,
-# and prompt/validator/model/language for the bilingual extension.
+# Whether a stored generation can still be read by this process: exact for the single-product
+# flow, and language plus message format for the bilingual extension.
 def semantic_is_current(stored: Any, settings: Settings) -> bool:
     if not isinstance(stored, dict):
         return False

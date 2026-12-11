@@ -1,0 +1,218 @@
+# The properties a level-3 `property` edge may point to (plan 2026-12-10, D5), one per line, without
+# diacritics. Reviewed by hand from the candidates of run 52 (scripts.knowledge_property_vocabulary,
+# at least 3 claims). Gender, number, spaces, hyphens and a leading "efect", "actiune",
+# "proprietati" or "activitate" do not count. A change needs a new CONSOLIDATION_VERSION.
+abortiv
+adaptogen
+afrodisiac
+afrodiziac
+alergen
+alterativ
+amar
+analgezic
+anestezic
+anorexigen
+antiaging
+antialergic
+antialgic
+antianemic
+antiastmatic
+antibacterian
+antibiotic
+antibiotic natural
+anticancer
+anticanceros
+anticancerigen
+anticarcinogen
+anticarcinogenetic
+anticoagulant
+anticonvulsiv
+antidepresiv
+antidiabetic
+antidiareic
+antidot
+antiedematos
+antiemetic
+antiestrogenic
+antifebril
+antifermentare intestinala
+antifungic
+antigutos
+antihelmintic
+antihelmitic
+antihemoragic
+antihepatotoxic
+antihistaminic
+antiimbatranire
+antiinfectios
+antiinflamator
+antiinflamator puternic
+antiiritant
+antimalaric
+antimatreata
+antimicotic
+antimicrobial
+antimicrobian
+antimutagen
+antineoplazic
+antinevralgic
+antinociceptiv
+antioxidant
+antioxidant puternic
+antiparazitar
+antipiretic
+antiproliferativ
+antipruriginos
+antireumatic
+antiscorbutic
+antiseboreic
+antisenescenta
+antiseptic
+antiseptic urinar
+antispasmodic
+antispastic
+antisudorific
+antitermic
+antitoxic
+antitrombotic
+antitumoral
+antitusiv
+antiulceros
+antiviral
+antiviral puternic
+anxiolitic
+aperitiv
+aromatic
+aromatizant
+astringent
+bacteriostatic
+bactericid
+balsamic
+bronhodilatator
+calmant
+calmant neurovegetativ
+cancerigen
+capilaroprotector
+carcinogen
+cardiotonic
+carminativ
+cheratolitic
+cicatrizant
+cicatrizant gastric
+citoprotector
+citotoxic
+colagog
+coleretic
+coleretic colagog
+colorant
+condiment
+decongestiv
+demulcent
+demulgent
+deodorant
+depurativ
+deprimant cardiac
+detergent
+detoxifiant
+dezinfectant
+dezintoxicant
+diaforetic
+digestiv
+diuretic
+diuretic depurativ
+diuretic puternic
+emenagog
+emetic
+emolient
+energizant
+epitelizant
+estrogenic
+eupeptic
+excitant
+exfoliant
+expectorant
+febrifug
+fortifiant
+fotoprotector
+fotosensibilizant
+fungicid
+galactagog
+galactogog
+genotoxic
+hematopoetic
+hemostatic
+hepatoprotector
+hepatotoxic
+hidratant
+hipnotic
+hipocolesterolemiant
+hipoglicemiant
+hipotensiv
+imunomodulator
+imunostimulant
+imunostimulator
+insecticid
+insectifug
+iritant
+laxativ
+laxativ purgativ
+laxativ usor
+lipolitic
+mineralizant
+miorelaxant
+mucilaginos
+mucolitic
+narcotic
+neuroprotector
+neurotrofic
+nutritiv
+otravitor
+paraziticid
+protector anti uv
+protector cutanat
+purgativ
+purgativ drastic
+purificator de sange
+racoritor
+regenerator
+relaxant
+remineralizant
+revigorant
+revitalizant
+revulsiv
+rubefiant
+secretolitic
+sedativ
+sedativ nervos
+sialagog
+somnifer
+spasmolitic
+stimulant
+stimulent
+stimulent digestiv
+stimulent general
+stomahic
+sudorific
+tonic
+tonic amar
+tonic aperitiv
+tonic astringent
+tonic cardiac
+tonic digestiv
+tonic nervin
+tonic nervos
+tonic stomahic
+tonic venos
+tonifiant
+toxic
+tranchilizant
+trofic
+vasculoprotector
+vasoconstrictor
+vasoconstrictor periferic
+vasodilatator
+venotonic
+vermifug
+vitaminizant
+vomitiv
+vulnerar

@@ -132,8 +132,12 @@ class GenerationMeter:
             return round((generated - first_value) / (now - first_time), 1)
 
 
-# The requests the embedding server (vLLM, pooling runner) has now, from its Prometheus gauges:
-# vllm:num_requests_running and vllm:num_requests_waiting. A failed read shows nothing.
+# The requests (one per embedded window) the embedding server (vLLM, pooling runner) has now, from
+# its Prometheus metrics. vllm:num_requests_running is read after a step's finished requests have
+# left, and an embedding finishes in the step that reads it, so the gauge counts only the one cut by
+# the step's token limit (always 1). The active requests are therefore the server's mean per step
+# (vllm:request_success_total / vllm:iteration_tokens_total_count, over the server's life, which is
+# one build), out of those it holds (running + waiting). A failed read shows nothing.
 class EmbedMeter:
     def __init__(self, vllm_embed_base: str, *, http: httpx.Client | None = None) -> None:
         self._url = str(httpx.URL(vllm_embed_base).copy_with(path="/metrics"))
@@ -145,7 +149,7 @@ class EmbedMeter:
             response.raise_for_status()
         except httpx.HTTPError:
             return None
-        running = waiting = None
+        totals: dict[str, float] = {}
         label = f'model_name="{served_model}"'
         for line in response.text.splitlines():
             match = _METRIC_LINE.match(line)
@@ -155,13 +159,16 @@ class EmbedMeter:
                 value = float(match.group(3))
             except ValueError:
                 continue
-            if match.group(1) == "vllm:num_requests_running":
-                running = (running or 0.0) + value
-            elif match.group(1) == "vllm:num_requests_waiting":
-                waiting = (waiting or 0.0) + value
+            totals[match.group(1)] = totals.get(match.group(1), 0.0) + value
+        running = totals.get("vllm:num_requests_running")
+        waiting = totals.get("vllm:num_requests_waiting")
         if running is None or waiting is None:
             return None
-        return {"running": int(running), "waiting": int(waiting)}
+        steps = totals.get("vllm:iteration_tokens_total_count", 0.0)
+        per_step = totals.get("vllm:request_success_total", 0.0) / steps if steps else 0.0
+        held = int(running + waiting)
+        active = min(held, max(int(running), round(per_step)))
+        return {"running": active, "waiting": held - active}
 
 
 def knowledge_models(settings: Settings) -> dict[int, str]:
@@ -251,8 +258,8 @@ class LearningControl:
         )
         if self._meter is not None:
             for level in state["levels"]:
-                # Levels 3-7 are catalog models; the models of levels 0-2 (the embedder, the host
-                # Ollama's) are not vLLM report servers and have no generation to meter.
+                # Levels 3-7, and level 2 on vLLM, are catalog names; the other models (the
+                # embedder, the host Ollama's tags) have no generation to meter.
                 spec = REPORT_MODELS.get(cast(ReportModel, level["model"]))
                 if (
                     spec is not None

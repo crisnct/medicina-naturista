@@ -19,13 +19,14 @@ from backend.ai.herb_product_safety_repository import (
 from backend.ai.herb_product_safety_repository import (
     active_product_safety_run as active_safety_run,
 )
-from backend.ai.herb_product_safety_repository import unavailable
+from backend.ai.herb_product_safety_repository import unavailable, valid_products
 from backend.ai.herb_repository import catalog_snapshot
 from backend.ai.herbs import Herb
 from backend.ai.index_state import IndexUnavailable
 from backend.config import Settings
 from backend.config import settings as default_settings
 from backend.core.contracts import (
+    HerbCautionStatus,
     HerbHighlight,
     HerbSafetyEvidencePage,
     HerbSafetyKind,
@@ -43,10 +44,12 @@ PAGE_SIZE = 20
 # A product's messages as one list: the active generation's (the model's) and the documentary
 # source's (herb_safety_source_messages, migration 066), which no generation owns. Both are read
 # only once the caller holds the active, ready generation of the language, so the source messages
-# appear and disappear with it. The source ids are prefixed so that they never equal a model id.
+# appear and disappear with it. The model's messages of a product count only while its list is
+# still valid (`valid`, herb_product_safety_repository.valid_products); the source ones do not depend
+# on it (plan 2026-12-11, D3). The source ids are prefixed so that they never equal a model id.
 MESSAGES_SQL = (
     "SELECT herb_id,message_id,message_type,problem,'model' AS origin FROM herb_safety_messages "
-    "WHERE run_id=%(run)s AND herb_id=ANY(%(herbs)s) "
+    "WHERE run_id=%(run)s AND herb_id=ANY(%(herbs)s) AND herb_id=ANY(%(valid)s) "
     "UNION ALL SELECT herb_id,'source-'||message_id,message_type,problem,'source' "
     "FROM herb_safety_source_messages_by_language "
     "WHERE language=%(language)s AND herb_id=ANY(%(herbs)s)"
@@ -74,7 +77,13 @@ def lookup_herb_safety(
     try:
         with SafetyRepository().transaction() as connection:
             require_run(connection, run_id, settings)
-            parameters = {"run": run_id, "herbs": [herb_id], "language": current_language()}
+            valid = valid_products(connection, run_id)
+            parameters = {
+                "run": run_id,
+                "herbs": [herb_id],
+                "valid": list(valid),
+                "language": current_language(),
+            }
             total = connection.execute(
                 f"SELECT count(*) FROM ({MESSAGES_SQL}) AS messages", parameters
             ).fetchone()
@@ -87,13 +96,20 @@ def lookup_herb_safety(
                 f"ORDER BY {KIND_ORDER},problem,message_id LIMIT %(limit)s OFFSET %(offset)s",
                 {**parameters, "limit": PAGE_SIZE, "offset": offset},
             ).fetchall()
-            if analysis is None:
-                raise unavailable(True)
             assert total is not None
+            status: HerbCautionStatus
+            if herb_id in valid:
+                if analysis is None:
+                    raise unavailable(True)
+                status = "ready" if analysis[0] == "complete" else "partial"
+            elif total[0]:
+                status = "partial"
+            else:
+                raise unavailable(True)
             return {
                 "herbId": herb_id,
                 "safetyRunId": run_id,
-                "warningsStatus": "ready" if analysis[0] == "complete" else "partial",
+                "warningsStatus": status,
                 "warningsCount": total[0],
                 "warnings": [
                     {
@@ -140,7 +156,12 @@ def product_safety_messages(
     rows = connection.execute(
         f"SELECT herb_id,message_type,problem,origin FROM ({MESSAGES_SQL}) AS messages "
         f"ORDER BY herb_id,{KIND_ORDER},problem,message_id",
-        {"run": run_id, "herbs": list(herb_ids), "language": current_language()},
+        {
+            "run": run_id,
+            "herbs": list(herb_ids),
+            "valid": list(valid_products(connection, run_id)),
+            "language": current_language(),
+        },
     ).fetchall()
     messages: dict[int, list[tuple[HerbSafetyKind, str, SafetyOrigin]]] = {}
     for herb_id, kind, problem, origin in rows:

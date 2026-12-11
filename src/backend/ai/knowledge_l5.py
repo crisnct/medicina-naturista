@@ -33,6 +33,7 @@ from typing import Any
 
 import numpy as np
 
+from backend.ai.knowledge_consolidation import body_pattern
 from backend.ai.knowledge_facts import CatalogLinker, strip_diacritics
 from backend.ai.knowledge_l4 import Sampling, in_language, sha256_text
 from backend.ai.knowledge_l4_validation import (
@@ -326,7 +327,7 @@ def draw_seeds(
         k for k, edges in inputs.out_edges.items() if k.startswith("herb:") and len(edges) >= 5
     ]
     terms_of = {
-        p: {e.dst for e in inputs.out_edges.get(p, ()) if e.relation in ("property", "contains")}
+        p: {e.dst for e in inputs.out_edges.get(p, ()) if body_pattern(e.relation, e.dst)}
         for p in products
     }
     themes = [t for t in inputs.themes if t.vector.size]

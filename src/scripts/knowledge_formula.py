@@ -5,10 +5,11 @@ Two steps, each shown in the window: (1) the signals of the 120 labelled queries
 computed once, with a formula that names every signal (the ranks do not depend on the formula);
 (2) the formula in force and the candidates (a grid, and the weights learned from the reports'
 citations) are scored on those signals in memory and compared (ai/search_formula_learning.py). A
-better formula is only proposed: one message for the admin's chat after every evaluation that finds
-one; the admin changes SEARCH_SCORE_FORMULA and restarts the app.
+better formula is only proposed: one message for the admin's chat after every evaluation on all the
+queries that finds one; the admin changes SEARCH_SCORE_FORMULA and restarts the app.
 --sample N uses N of the queries and writes nothing (no run, no message); --size N uses the same N
-queries and writes the run and the message like a run on all of them (plan 2026-12-08, D4).
+queries and writes the run, but it is a probe and proposes nothing (2026-12-10: on 20 or 60 queries
+the best of the grid is mostly chance); what it found stays in the run's counters.
 """
 
 from __future__ import annotations
@@ -219,10 +220,15 @@ def _summary(
     size: int | None = None,
     total: int | None = None,
 ) -> dict[str, Any]:
-    proposal = outcome.proposal
+    # Only an evaluation on all the queries proposes: one on part of them is a probe, whose
+    # candidate is kept under its own names so that nothing reads it as a proposal.
+    probe = len(queries) < (total or 0)
+    found = outcome.proposal
+    proposal = None if probe else found
+    result = "probe" if probe else "proposed" if proposal is not None else "not_better"
     return {
         "level": LEVEL,
-        "outcome": "proposed" if proposal is not None else "not_better",
+        "outcome": result,
         "queries": len(queries),
         "dataset_size": size,
         "dataset_total": total,
@@ -236,18 +242,29 @@ def _summary(
         "proposed_k": proposal.formula.k if proposal else None,
         "proposed_learned": proposal.learned if proposal else None,
         "ndcg_proposed": _figures(proposal.figures) if proposal else None,
+        "probe_formula": found.formula.text if probe and found else None,
+        "probe_k": found.formula.k if probe and found else None,
+        "ndcg_probe": _figures(found.figures) if probe and found else None,
+        # The cross-validation: the gain on the queries the choice did not see, and the best
+        # candidate on all the queries when that gain did not confirm it.
+        "ndcg_gain_unseen": (
+            round(outcome.unseen_gain, 4) if outcome.unseen_gain is not None else None
+        ),
+        "unconfirmed_formula": outcome.unconfirmed.text if outcome.unconfirmed else None,
+        "unconfirmed_k": outcome.unconfirmed.k if outcome.unconfirmed else None,
         "learned": {str(k): formula.text for k, formula in outcome.learned.items()},
         "seconds": round(seconds, 1),
     }
 
 
-# The admin's message for a better formula, after every evaluation that finds one, even the same
-# formula found again; the run is the key, so one run never announces twice.
+# The admin's message for a better formula, after every evaluation on all the queries that finds
+# one, even the same formula found again; the run is the key, so one run never announces twice. A
+# probe (an evaluation on part of the queries) announces nothing.
 def _announce(
     store: SearchFormulaRepository, summary: dict[str, Any], outcome: Outcome, run_id: int
 ) -> None:
     proposal = outcome.proposal
-    if proposal is None:
+    if proposal is None or summary["outcome"] != "proposed":
         return
     old, new = outcome.current, proposal.figures
     store.notify(

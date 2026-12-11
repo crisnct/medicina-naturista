@@ -242,6 +242,7 @@ class HerbDatabaseTests(unittest.TestCase):
                         "037_herb_safety_dedup_stage.sql",
                         "038_herb_safety_local_stage.sql",
                         "039_drop_legacy_herb_safety_tables.sql",
+                        "078_herb_safety_identity_per_product.sql",
                     ],
                 ),
             )
@@ -337,6 +338,7 @@ class HerbDatabaseTests(unittest.TestCase):
                 "037_herb_safety_dedup_stage.sql",
                 "038_herb_safety_local_stage.sql",
                 "039_drop_legacy_herb_safety_tables.sql",
+                "078_herb_safety_identity_per_product.sql",
             ],
         )
         with psycopg.connect(self.url) as connection:

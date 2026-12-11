@@ -31,10 +31,12 @@ _RUNNING_SQL = (
     "SELECT phase, units_done, units_total, (counters->>'seconds_per_unit')::float8 "
     "FROM search_formula_runs WHERE status = 'running' ORDER BY run_id DESC LIMIT 1"
 )
-# The formula proposed by the newest finished evaluation that found a better one, with its K.
+# What the newest finished evaluation on all the queries proposed (nothing when it found no better
+# formula), with its K. An evaluation on part of them is a probe (counters.dataset_size): it never
+# proposes, and the proposals such runs wrote before 2026-12-10 are not shown either.
 _PROPOSED_SQL = (
     "SELECT counters->>'proposed_formula', counters->'proposed_k' FROM search_formula_runs "
-    "WHERE status = 'ready' AND counters->>'proposed_formula' IS NOT NULL "
+    "WHERE status = 'ready' AND counters->>'dataset_size' IS NULL "
     "ORDER BY run_id DESC LIMIT 1"
 )
 # The newest run that is not running: when the admin stopped it, the window shows the evaluation as
@@ -80,7 +82,9 @@ def read_formula_snapshot(connection: psycopg.Connection[Any]) -> FormulaSnapsho
         queries=_count(counters.get("queries")),
         dataset_size=_count(counters.get("dataset_size")),
         dataset_total=_count(counters.get("dataset_total")),
-        proposed_formula=str(proposed[0]) if proposed is not None else None,
+        proposed_formula=(
+            str(proposed[0]) if proposed is not None and proposed[0] is not None else None
+        ),
         proposed_k=_count(proposed[1]) if proposed is not None else None,
         stopped=stopped,
         stopped_size=_count(last[1]) if stopped and last is not None else None,

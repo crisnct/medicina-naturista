@@ -26,6 +26,12 @@ counts the tokens of all workers together. A folder that
 directly contains Markdown files is renamed to its English name as soon as nothing below it
 is still queued (--keep-names skips that); names an earlier run produced are kept.
 
+Product names are never left to the model: every Romanian name of the product catalog (read once
+from the database, which must be running) is written in English with its Latin name before the text
+is sent, and the translation must still name each product (backend/ai/product_name_translation.py,
+ladder: substitution, lost names hidden, all names hidden). A run ends with how many names were
+replaced, which step the texts needed and which names were left to the model, and why.
+
 A refused answer is translated again in smaller pieces (cut at the protected spans, then in
 halves); only a piece refused at the smallest size is a rejection. Such a segment is left in
 Romanian and the run goes on (--no-keep-going stops at the first one instead, with file and line
@@ -63,6 +69,11 @@ from pathlib import Path
 from typing import TextIO
 
 import httpx
+import psycopg
+
+from backend.ai.herb_repository import HerbCatalogUnavailable, read_herbs
+from backend.ai.product_name_translation import ProductNames
+from backend.config import Settings
 
 if __package__:
     from .script_files import _commit_outputs, _remove_temp, _temporary_path
@@ -877,21 +888,24 @@ def _cells(text: str) -> list[str]:
     return _ROW_SEPARATOR.split(text)
 
 
-def chunks_of(segment: str, max_chars: int) -> list[str]:
+def chunks_of(segment: str, max_chars: int, names: ProductNames | None = None) -> list[str]:
     found: list[str] = []
     for cell in _cells(_clean(segment)):
         masked, _ = _mask(cell.strip())
+        if names is not None:
+            # The text the first step sends, so the plan and the cache keys agree.
+            masked = names.apply(masked, names.find(masked)[0])[0]
         if _LETTER.search(masked):
             found.extend(chunk for _, chunk in _split(masked, max_chars))
     return found
 
 
 # Every chunk translate_markdown would send for `text`.
-def collect_chunks(text: str, max_chars: int) -> list[str]:
+def collect_chunks(text: str, max_chars: int, names: ProductNames | None = None) -> list[str]:
     found: list[str] = []
 
     def probe(segment: str) -> str:
-        found.extend(chunks_of(segment, max_chars))
+        found.extend(chunks_of(segment, max_chars, names))
         return segment
 
     translate_markdown(text, probe)
@@ -959,6 +973,7 @@ class Translator:
         workers: int = 1,
         log_answers: bool = False,
         stop_on_rejection: bool = False,
+        names: ProductNames | None = None,
     ) -> None:
         self._backend = backend
         self._model = model
@@ -979,6 +994,7 @@ class Translator:
         self._workers = workers
         self._log_answers = log_answers
         self._stop_on_rejection = stop_on_rejection
+        self._names = names
         self._state = _WorkerState()
         self._counters = threading.Lock()
         self.requests = 0
@@ -1032,20 +1048,55 @@ class Translator:
         leading = cell[: len(cell) - len(cell.lstrip())]
         trailing = cell[len(cell.rstrip()) :]
         masked, protected = _mask(cell.strip())
-        self._state.protected = protected
         if not _LETTER.search(masked):
             return cell
+        if self._names is None:
+            text, refused = self._send(masked, protected)
+        else:
+            sent: list[tuple[str, int]] = []
+
+            def send(request: str, values: list[str]) -> str | None:
+                sent.append(self._send(request, protected + values))
+                return None if sent[-1][1] else sent[-1][0]
+
+            outcome = self._names.translate(masked, send, offset=len(protected))
+            if not outcome.replaced:
+                text, refused = sent[-1]
+            elif outcome.text is None:
+                # A name was lost at every step: the Romanian cell stays as it is.
+                LOGGER.warning(
+                    "translation rejected line=%s reason=product_names_lost names=%s",
+                    self._state.line,
+                    outcome.replaced,
+                )
+                if self._stop_on_rejection:
+                    raise TranslationRejected(self._state.line, "product_names_lost")
+                text, refused = cell.strip(), 1
+            else:
+                text, refused = outcome.text, 0
+        if refused:
+            with self._counters:
+                self.failures += refused
+            self._state.failed += refused
+        return leading + text + trailing
+
+    # The chunks of one masked text, translated, joined and unmasked, with the number refused.
+    # Untranslated Romanian is visible and fixable; a corrupted translation is not.
+    def _send(self, masked: str, protected: list[str]) -> tuple[str, int]:
+        self._state.protected = protected
         pieces = []
+        refused = 0
         for separator, chunk in _split(masked, self._max_chars):
+            # A cell that is one hidden product name has nothing left to translate.
+            if not _LETTER.search(_PLACEHOLDER.sub("", chunk)):
+                pieces.append(separator + chunk)
+                continue
             translated = self._translate_chunk(chunk)
             if translated is None:
-                # Untranslated Romanian is visible and fixable; a corrupted translation is not.
-                with self._counters:
-                    self.failures += 1
-                self._state.failed += 1
+                refused += 1
                 translated = chunk
             pieces.append(separator + translated)
-        return leading + _unmask("".join(pieces), protected) + trailing
+        return _unmask("".join(pieces), protected), refused
 
     def _translate_chunk(self, chunk: str) -> str | None:
         key = _cache_key(self._model, chunk)
@@ -1533,11 +1584,31 @@ class FolderRenamer:
 
 # Names are part of the work too: planning them keeps the ETA honest on folders of short files.
 def plan_names(
-    translator: Translator, done: PersistentMap, sources: list[Path], max_chars: int
+    translator: Translator,
+    done: PersistentMap,
+    sources: list[Path],
+    max_chars: int,
+    names: ProductNames | None = None,
 ) -> None:
     for name in sorted({source.parent.name for source in sources}):
         if done.get(_name_key(name)) is None:
-            translator.plan(chunks_of(name, max_chars))
+            translator.plan(chunks_of(name, max_chars, names))
+
+
+# The product catalog, read once per run. The script never translates without it, so product
+# names are never left to the model by accident (plan 2026-12-11, section 3.1).
+def load_product_names(database_url: str) -> ProductNames:
+    try:
+        with psycopg.connect(
+            database_url, connect_timeout=10, options="-c default_transaction_read_only=on"
+        ) as connection:
+            herbs = read_herbs(connection)
+    except (psycopg.Error, HerbCatalogUnavailable) as exc:
+        raise ValueError(
+            f"The product catalog cannot be read ({type(exc).__name__}); start the database "
+            "(docker compose up -d db) and check DATABASE_URL."
+        ) from None
+    return ProductNames(herbs, "ro")
 
 
 def _host(value: str) -> str:
@@ -1685,6 +1756,7 @@ def _run(args: argparse.Namespace, cancel: threading.Event) -> int:
         ) as client:
             backend = VllmBackend(client, args.model, args.num_ctx)
             backend.check()
+            names = load_product_names(Settings.from_env(dotenv=True).database_url)
             # Closed in reverse order: the translator's workers stop before the cache they
             # write to is closed.
             with ExitStack() as stack:
@@ -1714,6 +1786,7 @@ def _run(args: argparse.Namespace, cancel: threading.Event) -> int:
                             log_answers=args.log_rejected_answers,
                             stop_on_rejection=not args.keep_going,
                             cancel=cancel,
+                            names=names,
                         )
                     )
                 )
@@ -1724,11 +1797,15 @@ def _run(args: argparse.Namespace, cancel: threading.Event) -> int:
                     ):
                         todo.add(source)
                         translator.plan(
-                            collect_chunks(source.read_text(encoding="utf-8-sig"), args.max_chars)
+                            collect_chunks(
+                                source.read_text(encoding="utf-8-sig"), args.max_chars, names
+                            )
                         )
                 rename = in_place and not args.keep_names
                 if rename:
-                    plan_names(translator, done, [source for source, _ in jobs], args.max_chars)
+                    plan_names(
+                        translator, done, [source for source, _ in jobs], args.max_chars, names
+                    )
                     renamer = FolderRenamer(args.source.resolve(), [source for source, _ in jobs])
                 LOGGER.info(
                     "plan: %s of %s file(s) to translate, %s characters for the model",
@@ -1813,6 +1890,7 @@ def _run(args: argparse.Namespace, cancel: threading.Event) -> int:
         args.num_ctx,
         translator.dead_links_removed,
     )
+    LOGGER.info("product names %s", json.dumps(names.report(), ensure_ascii=False))
     return 1 if translator.failures or withheld else 0
 
 

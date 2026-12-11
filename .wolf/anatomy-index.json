@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-10T13:07:01.650Z",
-    "fileCount": 878,
+    "lastScanned": "2026-12-11T08:07:14.958Z",
+    "fileCount": 911,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "436a8a6902d21d05b863392475bc9260353116a01fea9fc2d7b70e4ff6bb0a32",
-    "storeUpdatedAt": "2026-12-10T13:07:01.663Z",
-    "rootHash": "8cbe921cbce61272"
+    "renderedHash": "8c4d2d4292260f3d6a7ec91c93c1cbd51aec06046dcf848e1965922148da5dfc",
+    "storeUpdatedAt": "2026-12-11T08:07:14.972Z",
+    "rootHash": "c8e04592a57be1a0"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -169,12 +169,12 @@
       ]
     },
     "src/frontend/styles.css": {
-      "description": "Styles: 89 rules, 23 vars",
-      "tokens": 22870,
-      "hash": "676edf1bf6231532",
-      "size": 80048,
-      "mtimeMs": 1796729890916.6704,
-      "updatedAt": "2026-12-08T11:38:11.717Z",
+      "description": "Styles: 90 rules, 22 vars",
+      "tokens": 25212,
+      "hash": "33ea8e96d853fbd9",
+      "size": 88243,
+      "mtimeMs": 1796916601735.0332,
+      "updatedAt": "2026-12-10T15:30:02.654Z",
       "source": "hook"
     },
     "src/backend/core/texts.py": {
@@ -884,11 +884,11 @@
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 60231,
-      "hash": "be070e9a9045a9c0",
-      "size": 242542,
-      "mtimeMs": 1796712054113.4397,
-      "updatedAt": "2026-12-08T06:40:54.833Z",
+      "tokens": 66937,
+      "hash": "8df3d1508d5e04ec",
+      "size": 269429,
+      "mtimeMs": 1796914792414.7896,
+      "updatedAt": "2026-12-10T14:59:53.576Z",
       "source": "hook"
     },
     "src/frontend/components/GeneratePanel.tsx": {
@@ -2226,11 +2226,11 @@
     },
     "src/backend/config.py": {
       "description": "Environment-backed settings. No patient data belongs in configuration or logs.",
-      "tokens": 13939,
-      "hash": "e8f67895e589e7bf",
-      "size": 48785,
-      "mtimeMs": 1796743023937.7004,
-      "updatedAt": "2026-12-08T15:17:04.104Z",
+      "tokens": 14861,
+      "hash": "357d26e0351c0568",
+      "size": 52011,
+      "mtimeMs": 1796975069139.0652,
+      "updatedAt": "2026-12-11T07:44:30.050Z",
       "source": "hook",
       "symbols": [
         {
@@ -2300,63 +2300,63 @@
           "name": "_knowledge_model",
           "kind": "fn",
           "startLine": 234,
-          "endLine": 249,
-          "tokens": 169
+          "endLine": 245,
+          "tokens": 184
+        },
+        {
+          "name": "_ollama_level_model",
+          "kind": "fn",
+          "startLine": 246,
+          "endLine": 260,
+          "tokens": 152
         },
         {
           "name": "SafetyScope",
           "kind": "class",
-          "startLine": 250,
-          "endLine": 256,
+          "startLine": 261,
+          "endLine": 267,
           "tokens": 61
         },
         {
           "name": "normalize_latin",
           "kind": "fn",
-          "startLine": 257,
-          "endLine": 261,
+          "startLine": 268,
+          "endLine": 272,
           "tokens": 52
         },
         {
           "name": "parse_safety_scope",
           "kind": "fn",
-          "startLine": 262,
-          "endLine": 278,
-          "tokens": 212
-        },
-        {
-          "name": "safety_output_estimate",
-          "kind": "fn",
-          "startLine": 279,
-          "endLine": 286,
-          "tokens": 92
+          "startLine": 273,
+          "endLine": 293,
+          "tokens": 261
         },
         {
           "name": "_ai_provider",
           "kind": "fn",
-          "startLine": 287,
-          "endLine": 294,
+          "startLine": 294,
+          "endLine": 301,
           "tokens": 72
         },
         {
           "name": "Settings",
           "kind": "class",
-          "startLine": 295,
-          "endLine": 975,
-          "tokens": 10239
+          "startLine": 302,
+          "endLine": 1035,
+          "tokens": 11017
         },
         {
           "name": "knowledge_languages",
           "kind": "fn",
-          "startLine": 976,
-          "endLine": 979,
+          "startLine": 1036,
+          "endLine": 1039,
           "tokens": 39
         },
         {
           "name": "configure_settings",
           "kind": "fn",
-          "startLine": 980,
-          "endLine": 992,
+          "startLine": 1040,
+          "endLine": 1052,
           "tokens": 137
         }
       ]
@@ -4125,11 +4125,11 @@
     },
     "src/frontend/api/types.ts": {
       "description": "Mirrors the JSON shapes produced by backend/web/main.py and",
-      "tokens": 6987,
-      "hash": "28907fc5d00ca7bd",
-      "size": 24459,
-      "mtimeMs": 1796756055934.456,
-      "updatedAt": "2026-12-08T18:54:16.826Z",
+      "tokens": 7582,
+      "hash": "d49a3cfd55f18a67",
+      "size": 26541,
+      "mtimeMs": 1796931783856.885,
+      "updatedAt": "2026-12-10T19:43:04.738Z",
       "source": "hook",
       "symbols": [
         {
@@ -4178,169 +4178,169 @@
           "name": "SearchSignals",
           "kind": "section",
           "startLine": 63,
-          "endLine": 70,
-          "tokens": 64
+          "endLine": 72,
+          "tokens": 104
         },
         {
           "name": "FragmentsMessage",
           "kind": "section",
-          "startLine": 71,
-          "endLine": 89,
+          "startLine": 73,
+          "endLine": 91,
           "tokens": 217
         },
         {
           "name": "GenerateMessage",
           "kind": "section",
-          "startLine": 90,
-          "endLine": 104,
+          "startLine": 92,
+          "endLine": 106,
           "tokens": 168
         },
         {
           "name": "ReportModelsResponse",
           "kind": "section",
-          "startLine": 105,
-          "endLine": 128,
+          "startLine": 107,
+          "endLine": 130,
           "tokens": 377
         },
         {
           "name": "TokenBounds",
           "kind": "section",
-          "startLine": 129,
-          "endLine": 142,
+          "startLine": 131,
+          "endLine": 144,
           "tokens": 144
         },
         {
           "name": "GenerationLimits",
           "kind": "section",
-          "startLine": 143,
-          "endLine": 150,
+          "startLine": 145,
+          "endLine": 152,
           "tokens": 58
         },
         {
           "name": "GenerationLimitDefaults",
           "kind": "section",
-          "startLine": 151,
-          "endLine": 158,
+          "startLine": 153,
+          "endLine": 160,
           "tokens": 93
         },
         {
           "name": "ReportModelDetails",
           "kind": "section",
-          "startLine": 159,
-          "endLine": 166,
+          "startLine": 161,
+          "endLine": 168,
           "tokens": 99
         },
         {
           "name": "LastReportModel",
           "kind": "section",
-          "startLine": 167,
-          "endLine": 171,
+          "startLine": 169,
+          "endLine": 173,
           "tokens": 25
         },
         {
           "name": "ReportDurationEstimate",
           "kind": "section",
-          "startLine": 172,
-          "endLine": 179,
+          "startLine": 174,
+          "endLine": 181,
           "tokens": 51
         },
         {
           "name": "ReportOutputRecommendation",
           "kind": "section",
-          "startLine": 180,
-          "endLine": 187,
+          "startLine": 182,
+          "endLine": 189,
           "tokens": 73
         },
         {
           "name": "ReportBatchEstimate",
           "kind": "section",
-          "startLine": 188,
-          "endLine": 196,
+          "startLine": 190,
+          "endLine": 198,
           "tokens": 78
         },
         {
           "name": "DownloadMessage",
           "kind": "section",
-          "startLine": 197,
-          "endLine": 206,
+          "startLine": 199,
+          "endLine": 208,
           "tokens": 64
         },
         {
           "name": "HerbConditionsMessage",
           "kind": "section",
-          "startLine": 207,
-          "endLine": 233,
+          "startLine": 209,
+          "endLine": 235,
           "tokens": 292
         },
         {
           "name": "HerbHighlight",
           "kind": "section",
-          "startLine": 234,
-          "endLine": 239,
+          "startLine": 236,
+          "endLine": 241,
           "tokens": 42
         },
         {
           "name": "HerbWarning",
           "kind": "section",
-          "startLine": 240,
-          "endLine": 247,
-          "tokens": 36
+          "startLine": 242,
+          "endLine": 251,
+          "tokens": 66
         },
         {
           "name": "HerbSafetyPage",
           "kind": "section",
-          "startLine": 248,
-          "endLine": 256,
+          "startLine": 252,
+          "endLine": 260,
           "tokens": 64
         },
         {
           "name": "HerbSafetyEvidencePage",
           "kind": "section",
-          "startLine": 257,
-          "endLine": 266,
+          "startLine": 261,
+          "endLine": 270,
           "tokens": 64
         },
         {
           "name": "HerbEvidenceFragment",
           "kind": "section",
-          "startLine": 267,
-          "endLine": 278,
+          "startLine": 271,
+          "endLine": 282,
           "tokens": 79
         },
         {
           "name": "HerbEvidencePage",
           "kind": "section",
-          "startLine": 279,
-          "endLine": 295,
-          "tokens": 190
+          "startLine": 283,
+          "endLine": 301,
+          "tokens": 230
         },
         {
           "name": "KnowledgeSubject",
           "kind": "section",
-          "startLine": 296,
-          "endLine": 303,
+          "startLine": 302,
+          "endLine": 309,
           "tokens": 83
         },
         {
           "name": "KnowledgeLevelMessage",
           "kind": "section",
-          "startLine": 304,
-          "endLine": 319,
+          "startLine": 310,
+          "endLine": 325,
           "tokens": 167
         },
         {
           "name": "KnowledgeItem",
           "kind": "section",
-          "startLine": 320,
-          "endLine": 343,
-          "tokens": 185
+          "startLine": 326,
+          "endLine": 352,
+          "tokens": 244
         },
         {
-          "name": "KnowledgeFragment",
+          "name": "KnowledgeFreeHypothesis",
           "kind": "section",
-          "startLine": 344,
-          "endLine": 694,
-          "tokens": 3431
+          "startLine": 353,
+          "endLine": 766,
+          "tokens": 4055
         }
       ]
     },
@@ -5951,222 +5951,194 @@
     },
     "src/backend/ai/herb_product_safety.py": {
       "description": "Strict, concise product safety from local model knowledge, independent of the corpus.",
-      "tokens": 5389,
-      "hash": "617001fa47020a60",
-      "size": 18861,
-      "mtimeMs": 1793552981715.07,
-      "updatedAt": "2026-11-01T17:09:41.986Z",
+      "tokens": 4249,
+      "hash": "f2c41a8007ead271",
+      "size": 14872,
+      "mtimeMs": 1796974782840.064,
+      "updatedAt": "2026-12-11T07:39:43.700Z",
       "source": "hook",
       "symbols": [
         {
           "name": "product_identity",
           "kind": "fn",
-          "startLine": 41,
-          "endLine": 47,
-          "tokens": 61
+          "startLine": 40,
+          "endLine": 49,
+          "tokens": 136
+        },
+        {
+          "name": "safety_identity",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 60,
+          "tokens": 68
+        },
+        {
+          "name": "safety_identity_hash",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 64,
+          "tokens": 27
         },
         {
           "name": "catalog_identity",
           "kind": "fn",
-          "startLine": 48,
-          "endLine": 51,
+          "startLine": 65,
+          "endLine": 68,
           "tokens": 44
         },
         {
           "name": "product_prompt",
           "kind": "fn",
-          "startLine": 52,
-          "endLine": 55,
+          "startLine": 69,
+          "endLine": 72,
           "tokens": 19
         },
         {
           "name": "product_semantic",
           "kind": "fn",
-          "startLine": 56,
-          "endLine": 71,
+          "startLine": 73,
+          "endLine": 88,
           "tokens": 154
         },
         {
           "name": "product_cache_key",
           "kind": "fn",
-          "startLine": 72,
-          "endLine": 75,
+          "startLine": 89,
+          "endLine": 92,
           "tokens": 43
         },
         {
           "name": "product_response_schema",
           "kind": "fn",
-          "startLine": 76,
-          "endLine": 100,
+          "startLine": 93,
+          "endLine": 117,
           "tokens": 261
         },
         {
           "name": "ProductSafetyMessage",
           "kind": "class",
-          "startLine": 101,
-          "endLine": 110,
+          "startLine": 118,
+          "endLine": 127,
           "tokens": 60
         },
         {
           "name": "ProductSafetyResult",
           "kind": "class",
-          "startLine": 111,
-          "endLine": 124,
+          "startLine": 128,
+          "endLine": 141,
           "tokens": 126
         },
         {
           "name": "clean_problem",
           "kind": "fn",
-          "startLine": 125,
-          "endLine": 140,
+          "startLine": 142,
+          "endLine": 157,
           "tokens": 149
         },
         {
           "name": "validate_product_response",
           "kind": "fn",
-          "startLine": 141,
-          "endLine": 164,
+          "startLine": 158,
+          "endLine": 181,
           "tokens": 297
         },
         {
           "name": "serialize_product",
           "kind": "fn",
-          "startLine": 165,
-          "endLine": 173,
-          "tokens": 70
-        },
-        {
-          "name": "dedup_prompt",
-          "kind": "fn",
-          "startLine": 174,
-          "endLine": 178,
-          "tokens": 53
-        },
-        {
-          "name": "dedup_semantic",
-          "kind": "fn",
-          "startLine": 179,
-          "endLine": 190,
-          "tokens": 115
-        },
-        {
-          "name": "dedup_cache_key",
-          "kind": "fn",
-          "startLine": 191,
-          "endLine": 196,
-          "tokens": 56
-        },
-        {
-          "name": "serialize_dedup_batch",
-          "kind": "fn",
-          "startLine": 197,
-          "endLine": 215,
-          "tokens": 167
-        },
-        {
-          "name": "dedup_response_schema",
-          "kind": "fn",
-          "startLine": 216,
-          "endLine": 248,
-          "tokens": 324
-        },
-        {
-          "name": "validate_dedup_groups",
-          "kind": "fn",
-          "startLine": 249,
-          "endLine": 270,
-          "tokens": 244
-        },
-        {
-          "name": "validate_dedup_response",
-          "kind": "fn",
-          "startLine": 271,
-          "endLine": 296,
-          "tokens": 284
+          "startLine": 182,
+          "endLine": 191,
+          "tokens": 75
         },
         {
           "name": "BilingualMessage",
           "kind": "class",
-          "startLine": 297,
-          "endLine": 307,
+          "startLine": 192,
+          "endLine": 202,
           "tokens": 71
         },
         {
           "name": "BilingualResult",
           "kind": "class",
-          "startLine": 308,
-          "endLine": 321,
+          "startLine": 203,
+          "endLine": 216,
           "tokens": 122
         },
         {
           "name": "bilingual_prompt",
           "kind": "fn",
-          "startLine": 322,
-          "endLine": 325,
+          "startLine": 217,
+          "endLine": 220,
           "tokens": 29
         },
         {
           "name": "serialize_batch",
           "kind": "fn",
-          "startLine": 326,
-          "endLine": 333,
+          "startLine": 221,
+          "endLine": 228,
           "tokens": 59
         },
         {
           "name": "batch_response_schema",
           "kind": "fn",
-          "startLine": 334,
-          "endLine": 370,
+          "startLine": 229,
+          "endLine": 265,
           "tokens": 382
         },
         {
           "name": "is_latin",
           "kind": "fn",
-          "startLine": 371,
-          "endLine": 377,
-          "tokens": 67
+          "startLine": 266,
+          "endLine": 274,
+          "tokens": 126
         },
         {
           "name": "validate_bilingual_product",
           "kind": "fn",
-          "startLine": 378,
-          "endLine": 415,
-          "tokens": 510
+          "startLine": 275,
+          "endLine": 316,
+          "tokens": 517
         },
         {
           "name": "validate_batch_response",
           "kind": "fn",
-          "startLine": 416,
-          "endLine": 440,
+          "startLine": 317,
+          "endLine": 341,
           "tokens": 287
         },
         {
           "name": "project_language",
           "kind": "fn",
-          "startLine": 441,
-          "endLine": 458,
+          "startLine": 342,
+          "endLine": 359,
           "tokens": 131
         },
         {
           "name": "stage_semantic",
           "kind": "fn",
-          "startLine": 459,
-          "endLine": 479,
-          "tokens": 233
+          "startLine": 360,
+          "endLine": 373,
+          "tokens": 153
         },
         {
           "name": "stage_cache_key",
           "kind": "fn",
-          "startLine": 480,
-          "endLine": 485,
+          "startLine": 374,
+          "endLine": 379,
           "tokens": 98
         },
         {
           "name": "run_semantic",
           "kind": "fn",
-          "startLine": 486,
-          "endLine": 526,
-          "tokens": 416
+          "startLine": 380,
+          "endLine": 411,
+          "tokens": 286
+        },
+        {
+          "name": "semantic_is_current",
+          "kind": "fn",
+          "startLine": 412,
+          "endLine": 419,
+          "tokens": 106
         }
       ]
     },
@@ -6190,61 +6162,68 @@
     },
     "src/backend/ai/herb_product_safety_repository.py": {
       "description": "Cache per-product knowledge and publish complete catalog generations atomically.",
-      "tokens": 6772,
-      "hash": "23b0498645656f71",
-      "size": 23700,
-      "mtimeMs": 1793651182387.1074,
-      "updatedAt": "2026-11-02T20:26:22.654Z",
+      "tokens": 8090,
+      "hash": "8b4c4fd458f161d2",
+      "size": 28314,
+      "mtimeMs": 1796974894789.2126,
+      "updatedAt": "2026-12-11T07:41:35.633Z",
       "source": "hook",
       "symbols": [
         {
           "name": "unavailable",
           "kind": "fn",
-          "startLine": 45,
-          "endLine": 52,
+          "startLine": 40,
+          "endLine": 47,
           "tokens": 80
         },
         {
           "name": "schema_available",
           "kind": "fn",
-          "startLine": 53,
-          "endLine": 57,
+          "startLine": 48,
+          "endLine": 52,
           "tokens": 50
         },
         {
           "name": "response_digest",
           "kind": "fn",
-          "startLine": 58,
-          "endLine": 71,
+          "startLine": 53,
+          "endLine": 66,
           "tokens": 146
         },
         {
           "name": "assert_integrity",
           "kind": "fn",
-          "startLine": 72,
-          "endLine": 92,
+          "startLine": 67,
+          "endLine": 87,
           "tokens": 329
         },
         {
           "name": "active_product_safety_run",
           "kind": "fn",
-          "startLine": 93,
-          "endLine": 114,
-          "tokens": 194
+          "startLine": 88,
+          "endLine": 110,
+          "tokens": 308
+        },
+        {
+          "name": "valid_products",
+          "kind": "fn",
+          "startLine": 111,
+          "endLine": 131,
+          "tokens": 279
         },
         {
           "name": "safety_metadata",
           "kind": "fn",
-          "startLine": 115,
-          "endLine": 144,
-          "tokens": 307
+          "startLine": 132,
+          "endLine": 178,
+          "tokens": 455
         },
         {
           "name": "ProductSafetyRepository",
           "kind": "class",
-          "startLine": 145,
-          "endLine": 551,
-          "tokens": 5280
+          "startLine": 179,
+          "endLine": 644,
+          "tokens": 6091
         }
       ]
     },
@@ -8075,11 +8054,11 @@
     },
     "src/backend/ai/herbs.py": {
       "description": "PostgreSQL plants/products and the strict parser for offline botanical sources.",
-      "tokens": 3667,
-      "hash": "7b6acec6c1749fd5",
-      "size": 12834,
-      "mtimeMs": 1793623439759.338,
-      "updatedAt": "2026-11-02T12:44:00.084Z",
+      "tokens": 3818,
+      "hash": "fc3b1735ea7598ea",
+      "size": 13360,
+      "mtimeMs": 1796976194463.6838,
+      "updatedAt": "2026-12-11T08:03:14.683Z",
       "source": "hook",
       "symbols": [
         {
@@ -8114,14 +8093,14 @@
           "name": "HerbCatalog",
           "kind": "class",
           "startLine": 119,
-          "endLine": 290,
-          "tokens": 2215
+          "endLine": 300,
+          "tokens": 2362
         },
         {
           "name": "load_herbs",
           "kind": "fn",
-          "startLine": 291,
-          "endLine": 308,
+          "startLine": 301,
+          "endLine": 318,
           "tokens": 178
         }
       ]
@@ -8322,11 +8301,11 @@
     },
     "AGENTS.md": {
       "description": "AGENTS.md",
-      "tokens": 7732,
-      "hash": "807af2d91c895514",
-      "size": 30974,
-      "mtimeMs": 1796828953030.0906,
-      "updatedAt": "2026-12-09T15:09:13.262Z",
+      "tokens": 8347,
+      "hash": "6b5c2a7b6bdb4daa",
+      "size": 33437,
+      "mtimeMs": 1796931807299.6904,
+      "updatedAt": "2026-12-10T19:43:27.941Z",
       "source": "hook"
     },
     ".claude/README.md": {
@@ -8898,115 +8877,87 @@
       "source": "hook"
     },
     "src/backend/ai/herb_product_safety_dedup.py": {
-      "description": "Merge bilingual stage answers into one list per product, once, without duplicates.",
-      "tokens": 1417,
-      "hash": "d054e522204bc34c",
-      "size": 4959,
-      "mtimeMs": 1793512248462.7085,
-      "updatedAt": "2026-11-01T05:50:48.714Z",
+      "description": "Merge bilingual stage answers into one list per product, once, without exact duplicates.",
+      "tokens": 847,
+      "hash": "b277bc3720ee0505",
+      "size": 2963,
+      "mtimeMs": 1796974971486.1306,
+      "updatedAt": "2026-12-11T07:42:51.732Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Candidate",
           "kind": "class",
-          "startLine": 16,
+          "startLine": 14,
           "endLine": 22,
-          "tokens": 46
-        },
-        {
-          "name": "RemovedPair",
-          "kind": "class",
-          "startLine": 23,
-          "endLine": 39,
-          "tokens": 152
-        },
-        {
-          "name": "MergeOutcome",
-          "kind": "class",
-          "startLine": 40,
-          "endLine": 50,
-          "tokens": 113
+          "tokens": 98
         },
         {
           "name": "ExactMerge",
           "kind": "class",
-          "startLine": 51,
-          "endLine": 57,
-          "tokens": 50
+          "startLine": 23,
+          "endLine": 39,
+          "tokens": 140
         },
         {
           "name": "normalize",
           "kind": "fn",
-          "startLine": 58,
-          "endLine": 66,
+          "startLine": 40,
+          "endLine": 48,
           "tokens": 104
         },
         {
           "name": "_replaces",
           "kind": "fn",
-          "startLine": 67,
-          "endLine": 75,
+          "startLine": 49,
+          "endLine": 57,
           "tokens": 95
         },
         {
           "name": "_exact_match",
           "kind": "fn",
-          "startLine": 76,
-          "endLine": 84,
-          "tokens": 122
+          "startLine": 58,
+          "endLine": 67,
+          "tokens": 128
         },
         {
           "name": "exact_merge",
           "kind": "fn",
-          "startLine": 85,
-          "endLine": 107,
-          "tokens": 297
-        },
-        {
-          "name": "finish_merge",
-          "kind": "fn",
-          "startLine": 108,
-          "endLine": 139,
-          "tokens": 323
+          "startLine": 68,
+          "endLine": 82,
+          "tokens": 182
         }
       ]
     },
     "src/scripts/herb_product_safety_extension.py": {
-      "description": "Bilingual product safety in batches: ministral and deepseek, one merge, a run per language.",
-      "tokens": 8449,
-      "hash": "46704b64cc18f3d5",
-      "size": 29570,
-      "mtimeMs": 1793542965846.8916,
-      "updatedAt": "2026-11-01T14:22:46.142Z",
+      "description": "Bilingual product safety by the local generation model, one product per request, then one",
+      "tokens": 6362,
+      "hash": "2b478cb1b615fea5",
+      "size": 22264,
+      "mtimeMs": 1796975040331.6594,
+      "updatedAt": "2026-12-11T07:44:00.583Z",
       "source": "hook",
       "symbols": [
         {
           "name": "resolve_scope",
           "kind": "fn",
-          "startLine": 84,
-          "endLine": 101,
-          "tokens": 211
-        },
-        {
-          "name": "batches_of",
-          "kind": "fn",
-          "startLine": 102,
-          "endLine": 106,
-          "tokens": 68
+          "startLine": 69,
+          "endLine": 87,
+          "tokens": 238
         },
         {
           "name": "check_input_fits",
           "kind": "fn",
-          "startLine": 107,
-          "endLine": 116,
+          "startLine": 88,
+          "endLine": 97,
           "tokens": 109
         },
         {
           "name": "ExtensionCoordinator",
           "kind": "class",
-          "startLine": 117,
-          "endLine": 673,
-          "tokens": 7266
+          "startLine": 98,
+          "endLine": 491,
+          "tokens": 5163
         }
       ]
     },
@@ -16070,222 +16021,222 @@
     },
     "src/backend/core/learning.py": {
       "description": "Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the",
-      "tokens": 13263,
-      "hash": "c7f4c413cf1550b4",
-      "size": 46419,
-      "mtimeMs": 1796803024226.1714,
-      "updatedAt": "2026-12-09T07:57:04.994Z",
+      "tokens": 14843,
+      "hash": "c429830b9c2564e6",
+      "size": 51950,
+      "mtimeMs": 1796931763205.6526,
+      "updatedAt": "2026-12-10T19:42:44.130Z",
       "source": "hook",
       "symbols": [
         {
           "name": "dataset_size",
           "kind": "fn",
-          "startLine": 80,
-          "endLine": 85,
+          "startLine": 91,
+          "endLine": 96,
           "tokens": 76
         },
         {
           "name": "dataset_counters",
           "kind": "fn",
-          "startLine": 86,
-          "endLine": 107,
+          "startLine": 97,
+          "endLine": 118,
           "tokens": 166
         },
         {
           "name": "IndexChanges",
           "kind": "class",
-          "startLine": 108,
-          "endLine": 125,
+          "startLine": 119,
+          "endLine": 136,
           "tokens": 165
         },
         {
           "name": "KnowledgeRun",
           "kind": "class",
-          "startLine": 126,
-          "endLine": 174,
-          "tokens": 504
+          "startLine": 137,
+          "endLine": 187,
+          "tokens": 542
         },
         {
           "name": "FormulaSnapshot",
           "kind": "class",
-          "startLine": 175,
-          "endLine": 202,
-          "tokens": 315
+          "startLine": 188,
+          "endLine": 217,
+          "tokens": 350
         },
         {
           "name": "LearningSnapshot",
           "kind": "class",
-          "startLine": 203,
-          "endLine": 222,
-          "tokens": 280
+          "startLine": 218,
+          "endLine": 240,
+          "tokens": 346
         },
         {
           "name": "BuildJobs",
           "kind": "class",
-          "startLine": 223,
-          "endLine": 274,
+          "startLine": 241,
+          "endLine": 292,
           "tokens": 566
         },
         {
           "name": "LanguageState",
           "kind": "class",
-          "startLine": 275,
-          "endLine": 289,
+          "startLine": 293,
+          "endLine": 307,
           "tokens": 160
         },
         {
           "name": "GenerationState",
           "kind": "class",
-          "startLine": 290,
-          "endLine": 297,
-          "tokens": 89
+          "startLine": 308,
+          "endLine": 315,
+          "tokens": 94
+        },
+        {
+          "name": "learning_details",
+          "kind": "fn",
+          "startLine": 316,
+          "endLine": 330,
+          "tokens": 149
+        },
+        {
+          "name": "EmbedLoadState",
+          "kind": "class",
+          "startLine": 331,
+          "endLine": 338,
+          "tokens": 82
         },
         {
           "name": "PreparationState",
           "kind": "class",
-          "startLine": 298,
-          "endLine": 305,
+          "startLine": 339,
+          "endLine": 346,
           "tokens": 82
         },
         {
           "name": "KgeMemoryState",
           "kind": "class",
-          "startLine": 306,
-          "endLine": 313,
+          "startLine": 347,
+          "endLine": 354,
           "tokens": 88
         },
         {
           "name": "DatasetOption",
           "kind": "class",
-          "startLine": 314,
-          "endLine": 321,
+          "startLine": 355,
+          "endLine": 362,
           "tokens": 96
         },
         {
           "name": "DatasetState",
           "kind": "class",
-          "startLine": 322,
-          "endLine": 332,
+          "startLine": 363,
+          "endLine": 373,
           "tokens": 93
         },
         {
           "name": "LevelState",
           "kind": "class",
-          "startLine": 333,
-          "endLine": 355,
-          "tokens": 259
+          "startLine": 374,
+          "endLine": 402,
+          "tokens": 375
         },
         {
           "name": "LoopState",
           "kind": "class",
-          "startLine": 356,
-          "endLine": 368,
+          "startLine": 403,
+          "endLine": 415,
           "tokens": 103
         },
         {
           "name": "IndexChangesState",
           "kind": "class",
-          "startLine": 369,
-          "endLine": 383,
-          "tokens": 129
+          "startLine": 416,
+          "endLine": 437,
+          "tokens": 140
         },
         {
           "name": "FormulaState",
           "kind": "class",
-          "startLine": 384,
-          "endLine": 400,
-          "tokens": 128
+          "startLine": 438,
+          "endLine": 455,
+          "tokens": 138
         },
         {
           "name": "LearningState",
           "kind": "class",
-          "startLine": 401,
-          "endLine": 412,
+          "startLine": 456,
+          "endLine": 467,
           "tokens": 83
         },
         {
           "name": "update_speed",
           "kind": "fn",
-          "startLine": 413,
-          "endLine": 421,
+          "startLine": 468,
+          "endLine": 476,
           "tokens": 136
         },
         {
           "name": "blended_speed",
           "kind": "fn",
-          "startLine": 422,
-          "endLine": 435,
+          "startLine": 477,
+          "endLine": 490,
           "tokens": 180
         },
         {
           "name": "abandoned",
           "kind": "fn",
-          "startLine": 436,
-          "endLine": 448,
+          "startLine": 491,
+          "endLine": 503,
           "tokens": 156
         },
         {
           "name": "up_to_date",
           "kind": "fn",
-          "startLine": 449,
-          "endLine": 465,
+          "startLine": 504,
+          "endLine": 520,
           "tokens": 139
         },
         {
           "name": "_consolidation_outdated",
           "kind": "fn",
-          "startLine": 466,
-          "endLine": 474,
-          "tokens": 91
+          "startLine": 521,
+          "endLine": 530,
+          "tokens": 117
+        },
+        {
+          "name": "level_languages",
+          "kind": "fn",
+          "startLine": 531,
+          "endLine": 535,
+          "tokens": 65
         },
         {
           "name": "published_levels",
           "kind": "fn",
-          "startLine": 475,
-          "endLine": 483,
-          "tokens": 136
+          "startLine": 536,
+          "endLine": 547,
+          "tokens": 167
         },
         {
           "name": "plan_start",
           "kind": "fn",
-          "startLine": 484,
-          "endLine": 526,
+          "startLine": 548,
+          "endLine": 590,
           "tokens": 500
         },
         {
           "name": "_iso",
           "kind": "fn",
-          "startLine": 527,
-          "endLine": 530,
+          "startLine": 591,
+          "endLine": 594,
           "tokens": 32
         },
         {
           "name": "_outdated",
           "kind": "fn",
-          "startLine": 531,
-          "endLine": 557,
-          "tokens": 249
-        },
-        {
-          "name": "_status",
-          "kind": "fn",
-          "startLine": 558,
-          "endLine": 586,
-          "tokens": 392
-        },
-        {
-          "name": "_facts_work",
-          "kind": "fn",
-          "startLine": 587,
-          "endLine": 623,
-          "tokens": 350
-        },
-        {
-          "name": "_speed",
-          "kind": "fn",
-          "startLine": 624,
-          "endLine": 1091,
-          "tokens": 6026
+          "startLine": 595,
+          "endLine": 1219,
+          "tokens": 7748
         }
       ]
     },
@@ -16309,33 +16260,40 @@
     },
     "src/backend/ai/learning_control.py": {
       "description": "The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop.",
-      "tokens": 2782,
-      "hash": "7ad95b380770b616",
-      "size": 9737,
-      "mtimeMs": 1796802847315.9773,
-      "updatedAt": "2026-12-09T07:54:07.527Z",
+      "tokens": 4267,
+      "hash": "ef6bd1a248a9347f",
+      "size": 14934,
+      "mtimeMs": 1796914773482.9668,
+      "updatedAt": "2026-12-10T14:59:33.755Z",
       "source": "hook",
       "symbols": [
         {
           "name": "GenerationMeter",
           "kind": "class",
-          "startLine": 60,
-          "endLine": 116,
-          "tokens": 654
+          "startLine": 78,
+          "endLine": 140,
+          "tokens": 820
+        },
+        {
+          "name": "EmbedMeter",
+          "kind": "class",
+          "startLine": 141,
+          "endLine": 173,
+          "tokens": 415
         },
         {
           "name": "knowledge_models",
           "kind": "fn",
-          "startLine": 117,
-          "endLine": 126,
-          "tokens": 80
+          "startLine": 174,
+          "endLine": 186,
+          "tokens": 108
         },
         {
           "name": "LearningControl",
           "kind": "class",
-          "startLine": 127,
-          "endLine": 230,
-          "tokens": 1336
+          "startLine": 187,
+          "endLine": 338,
+          "tokens": 2066
         }
       ]
     },
@@ -21930,215 +21888,187 @@
     },
     "src/backend/ai/search_formula_learning.py": {
       "description": "Learning a better search score formula (plan 2026-11-27, 8.5 and 8.6, stage E13), with no I/O.",
-      "tokens": 6281,
-      "hash": "dad28939e3cd3372",
-      "size": 21982,
-      "mtimeMs": 1796568693286.8591,
-      "updatedAt": "2026-12-06T14:51:33.534Z",
+      "tokens": 5762,
+      "hash": "7cdb76c12f80d92f",
+      "size": 20167,
+      "mtimeMs": 1796932355072.6506,
+      "updatedAt": "2026-12-10T19:52:36.385Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Formula",
           "kind": "class",
-          "startLine": 78,
-          "endLine": 113,
-          "tokens": 304
+          "startLine": 64,
+          "endLine": 99,
+          "tokens": 307
         },
         {
           "name": "Query",
           "kind": "class",
-          "startLine": 114,
-          "endLine": 124,
+          "startLine": 100,
+          "endLine": 110,
           "tokens": 94
         },
         {
           "name": "ReportLog",
           "kind": "class",
-          "startLine": 125,
-          "endLine": 136,
-          "tokens": 107
+          "startLine": 111,
+          "endLine": 120,
+          "tokens": 64
         },
         {
           "name": "Figures",
           "kind": "class",
-          "startLine": 137,
-          "endLine": 145,
+          "startLine": 121,
+          "endLine": 129,
           "tokens": 59
-        },
-        {
-          "name": "FeedbackFigures",
-          "kind": "class",
-          "startLine": 146,
-          "endLine": 159,
-          "tokens": 105
         },
         {
           "name": "Proposal",
           "kind": "class",
-          "startLine": 160,
-          "endLine": 167,
-          "tokens": 40
+          "startLine": 130,
+          "endLine": 136,
+          "tokens": 29
         },
         {
           "name": "Outcome",
           "kind": "class",
-          "startLine": 168,
-          "endLine": 180,
-          "tokens": 128
+          "startLine": 137,
+          "endLine": 151,
+          "tokens": 182
         },
         {
           "name": "_discounts",
           "kind": "fn",
-          "startLine": 181,
-          "endLine": 184,
+          "startLine": 152,
+          "endLine": 155,
           "tokens": 30
         },
         {
           "name": "_ideal",
           "kind": "fn",
-          "startLine": 185,
-          "endLine": 191,
+          "startLine": 156,
+          "endLine": 162,
           "tokens": 107
         },
         {
           "name": "signals_from_results",
           "kind": "fn",
-          "startLine": 192,
-          "endLine": 205,
-          "tokens": 180
+          "startLine": 163,
+          "endLine": 177,
+          "tokens": 194
         },
         {
           "name": "_rank",
           "kind": "fn",
-          "startLine": 206,
-          "endLine": 209,
+          "startLine": 178,
+          "endLine": 181,
           "tokens": 34
         },
         {
           "name": "contributions",
           "kind": "fn",
-          "startLine": 210,
-          "endLine": 222,
-          "tokens": 125
-        },
-        {
-          "name": "scorer",
-          "kind": "fn",
-          "startLine": 223,
-          "endLine": 228,
-          "tokens": 68
+          "startLine": 182,
+          "endLine": 195,
+          "tokens": 147
         },
         {
           "name": "source_scorer",
           "kind": "fn",
-          "startLine": 229,
-          "endLine": 240,
-          "tokens": 134
-        },
-        {
-          "name": "top_order",
-          "kind": "fn",
-          "startLine": 241,
-          "endLine": 249,
-          "tokens": 148
+          "startLine": 196,
+          "endLine": 207,
+          "tokens": 144
         },
         {
           "name": "ndcg_columns",
           "kind": "fn",
-          "startLine": 250,
-          "endLine": 270,
+          "startLine": 208,
+          "endLine": 228,
           "tokens": 232
         },
         {
           "name": "figures",
           "kind": "fn",
-          "startLine": 271,
-          "endLine": 283,
-          "tokens": 152
+          "startLine": 229,
+          "endLine": 242,
+          "tokens": 168
+        },
+        {
+          "name": "per_query_source",
+          "kind": "fn",
+          "startLine": 243,
+          "endLine": 247,
+          "tokens": 63
         },
         {
           "name": "evaluate_source",
           "kind": "fn",
-          "startLine": 284,
-          "endLine": 292,
-          "tokens": 151
-        },
-        {
-          "name": "feedback_figures",
-          "kind": "fn",
-          "startLine": 293,
-          "endLine": 327,
-          "tokens": 456
+          "startLine": 248,
+          "endLine": 257,
+          "tokens": 147
         },
         {
           "name": "grid_weights",
           "kind": "fn",
-          "startLine": 328,
-          "endLine": 341,
-          "tokens": 194
+          "startLine": 258,
+          "endLine": 273,
+          "tokens": 222
         },
         {
           "name": "_formula",
           "kind": "fn",
-          "startLine": 342,
-          "endLine": 349,
-          "tokens": 106
+          "startLine": 274,
+          "endLine": 281,
+          "tokens": 96
         },
         {
           "name": "_pairs",
           "kind": "fn",
-          "startLine": 350,
-          "endLine": 377,
-          "tokens": 386
+          "startLine": 282,
+          "endLine": 308,
+          "tokens": 333
         },
         {
           "name": "fit_pairs",
           "kind": "fn",
-          "startLine": 378,
-          "endLine": 397,
-          "tokens": 293
+          "startLine": 309,
+          "endLine": 330,
+          "tokens": 299
         },
         {
           "name": "learned_formula",
           "kind": "fn",
-          "startLine": 398,
-          "endLine": 412,
-          "tokens": 186
+          "startLine": 331,
+          "endLine": 349,
+          "tokens": 288
         },
         {
-          "name": "_passes",
+          "name": "_choose",
           "kind": "fn",
-          "startLine": 413,
-          "endLine": 427,
-          "tokens": 199
+          "startLine": 350,
+          "endLine": 383,
+          "tokens": 331
+        },
+        {
+          "name": "_folds",
+          "kind": "fn",
+          "startLine": 384,
+          "endLine": 393,
+          "tokens": 145
+        },
+        {
+          "name": "_unseen_gain",
+          "kind": "fn",
+          "startLine": 394,
+          "endLine": 415,
+          "tokens": 223
         },
         {
           "name": "search_formula",
           "kind": "fn",
-          "startLine": 428,
-          "endLine": 519,
-          "tokens": 999
-        },
-        {
-          "name": "comment_prompt",
-          "kind": "fn",
-          "startLine": 520,
-          "endLine": 523,
-          "tokens": 28
-        },
-        {
-          "name": "comment_schema",
-          "kind": "fn",
-          "startLine": 524,
-          "endLine": 540,
-          "tokens": 169
-        },
-        {
-          "name": "parse_categories",
-          "kind": "fn",
-          "startLine": 541,
-          "endLine": 551,
-          "tokens": 129
+          "startLine": 416,
+          "endLine": 482,
+          "tokens": 815
         }
       ]
     },
@@ -22162,114 +22092,114 @@
     },
     "src/backend/ai/search_formula_repository.py": {
       "description": "SQL of the search formula evaluation (migration 059 and the citation log of 046): the host's build",
-      "tokens": 1857,
-      "hash": "7cdc6fa753f6620e",
-      "size": 6499,
-      "mtimeMs": 1796729315145.5474,
-      "updatedAt": "2026-12-08T11:28:35.383Z",
+      "tokens": 2374,
+      "hash": "d94a2a5802bac7c2",
+      "size": 8308,
+      "mtimeMs": 1796931757326.8809,
+      "updatedAt": "2026-12-10T19:42:38.226Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_rank",
           "kind": "fn",
-          "startLine": 42,
-          "endLine": 47,
+          "startLine": 55,
+          "endLine": 60,
           "tokens": 82
         },
         {
           "name": "read_formula_snapshot",
           "kind": "fn",
-          "startLine": 48,
-          "endLine": 74,
-          "tokens": 404
+          "startLine": 61,
+          "endLine": 96,
+          "tokens": 556
         },
         {
           "name": "_count",
           "kind": "fn",
-          "startLine": 75,
-          "endLine": 78,
+          "startLine": 97,
+          "endLine": 100,
           "tokens": 40
         },
         {
           "name": "SearchFormulaRepository",
           "kind": "class",
-          "startLine": 79,
-          "endLine": 153,
-          "tokens": 833
+          "startLine": 101,
+          "endLine": 184,
+          "tokens": 973
         }
       ]
     },
     "src/scripts/knowledge_formula.py": {
-      "description": "Level 5 of the learning window: the search score formula's evaluation (plan 2026-11-27, 8.5 and",
-      "tokens": 3667,
-      "hash": "5af08c46ff677113",
-      "size": 12833,
-      "mtimeMs": 1796730519009.0488,
-      "updatedAt": "2026-12-08T11:48:39.228Z",
+      "description": "The learning window's job 9: the search score formula's evaluation (plan 2026-11-27, 8.5 and",
+      "tokens": 4269,
+      "hash": "8b1516e668d7066a",
+      "size": 14941,
+      "mtimeMs": 1796931728005.895,
+      "updatedAt": "2026-12-10T19:42:08.751Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_Progress",
           "kind": "class",
-          "startLine": 54,
-          "endLine": 83,
+          "startLine": 61,
+          "endLine": 90,
           "tokens": 416
         },
         {
           "name": "collect_queries",
           "kind": "fn",
-          "startLine": 84,
-          "endLine": 136,
-          "tokens": 709
+          "startLine": 91,
+          "endLine": 146,
+          "tokens": 758
         },
         {
           "name": "_collection_key",
           "kind": "fn",
-          "startLine": 137,
-          "endLine": 141,
+          "startLine": 147,
+          "endLine": 151,
           "tokens": 64
         },
         {
           "name": "Collection",
           "kind": "class",
-          "startLine": 142,
-          "endLine": 184,
-          "tokens": 498
+          "startLine": 152,
+          "endLine": 201,
+          "tokens": 588
         },
         {
           "name": "_percent",
           "kind": "fn",
-          "startLine": 185,
-          "endLine": 188,
+          "startLine": 202,
+          "endLine": 205,
           "tokens": 21
         },
         {
           "name": "_figures",
           "kind": "fn",
-          "startLine": 189,
-          "endLine": 196,
+          "startLine": 206,
+          "endLine": 213,
           "tokens": 54
         },
         {
           "name": "_summary",
           "kind": "fn",
-          "startLine": 197,
-          "endLine": 230,
-          "tokens": 391
+          "startLine": 214,
+          "endLine": 262,
+          "tokens": 672
         },
         {
           "name": "_announce",
           "kind": "fn",
-          "startLine": 231,
-          "endLine": 256,
-          "tokens": 297
+          "startLine": 263,
+          "endLine": 289,
+          "tokens": 286
         },
         {
           "name": "build_formula",
           "kind": "fn",
-          "startLine": 257,
-          "endLine": 313,
-          "tokens": 521
+          "startLine": 290,
+          "endLine": 359,
+          "tokens": 674
         }
       ]
     },
@@ -25824,6 +25754,1056 @@
           "startLine": 89,
           "endLine": 298,
           "tokens": 3289
+        }
+      ]
+    },
+    "aiWork/l3-referinta/measure.py": {
+      "description": "Read-only figures of one level-3 run (plan 2026-12-10, F0): the funnel of 1.1, the problems of",
+      "tokens": 1583,
+      "hash": "45474364d1159577",
+      "size": 5539,
+      "mtimeMs": 1796915463045.5625,
+      "updatedAt": "2026-12-10T15:11:06.628Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 141,
+          "tokens": 1383
+        }
+      ]
+    },
+    "aiWork/l3-referinta/f1_edit.py": {
+      "description": "Applies phase F1 (plan 2026-12-10) to knowledge_facts.py and build_knowledge.py of the worktree.",
+      "tokens": 7198,
+      "hash": "5adb4dbe21eabaf9",
+      "size": 25192,
+      "mtimeMs": 1796915883366.4565,
+      "updatedAt": "2026-12-10T15:18:04.270Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "edit",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 75,
+          "tokens": 500
+        },
+        {
+          "name": "extraction_from_output",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 156,
+          "tokens": 831
+        },
+        {
+          "name": "CatalogLinker",
+          "kind": "class",
+          "startLine": 157,
+          "endLine": 176,
+          "tokens": 209
+        },
+        {
+          "name": "_ro_forms",
+          "kind": "fn",
+          "startLine": 177,
+          "endLine": 188,
+          "tokens": 112
+        },
+        {
+          "name": "CatalogLinker",
+          "kind": "class",
+          "startLine": 189,
+          "endLine": 310,
+          "tokens": 1386
+        },
+        {
+          "name": "_same_word",
+          "kind": "fn",
+          "startLine": 311,
+          "endLine": 319,
+          "tokens": 121
+        },
+        {
+          "name": "named_in",
+          "kind": "fn",
+          "startLine": 320,
+          "endLine": 332,
+          "tokens": 148
+        },
+        {
+          "name": "_name_words",
+          "kind": "fn",
+          "startLine": 333,
+          "endLine": 339,
+          "tokens": 112
+        },
+        {
+          "name": "_same_word",
+          "kind": "fn",
+          "startLine": 340,
+          "endLine": 352,
+          "tokens": 162
+        },
+        {
+          "name": "named_in",
+          "kind": "fn",
+          "startLine": 353,
+          "endLine": 368,
+          "tokens": 168
+        },
+        {
+          "name": "_side_names",
+          "kind": "fn",
+          "startLine": 369,
+          "endLine": 388,
+          "tokens": 320
+        },
+        {
+          "name": "unsupported",
+          "kind": "fn",
+          "startLine": 389,
+          "endLine": 412,
+          "tokens": 313
+        },
+        {
+          "name": "with_antecedents",
+          "kind": "fn",
+          "startLine": 413,
+          "endLine": 457,
+          "tokens": 514
+        },
+        {
+          "name": "claim_identity",
+          "kind": "fn",
+          "startLine": 458,
+          "endLine": 469,
+          "tokens": 110
+        },
+        {
+          "name": "_folded",
+          "kind": "fn",
+          "startLine": 470,
+          "endLine": 473,
+          "tokens": 27
+        },
+        {
+          "name": "merge_claim",
+          "kind": "fn",
+          "startLine": 474,
+          "endLine": 649,
+          "tokens": 2109
+        }
+      ]
+    },
+    "aiWork/l3-referinta/replay.py": {
+      "description": "Offline replay of level 3 from the cache (plan 2026-12-10): the new local rules against the old",
+      "tokens": 2481,
+      "hash": "aee34b4cad24e192",
+      "size": 8681,
+      "mtimeMs": 1796915933700.9387,
+      "updatedAt": "2026-12-10T15:18:54.618Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "load_old",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 36,
+          "tokens": 84
+        },
+        {
+          "name": "fragments",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 53,
+          "tokens": 212
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 201,
+          "tokens": 1992
+        }
+      ]
+    },
+    "aiWork/l3-referinta/variants.py": {
+      "description": "F1.2: what each part of the stricter support rule rejects on its own (cache replay, read-only).",
+      "tokens": 1239,
+      "hash": "59f89053230d458b",
+      "size": 4336,
+      "mtimeMs": 1796916234470.986,
+      "updatedAt": "2026-12-10T15:23:55.309Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "use",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 36,
+          "tokens": 42
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 104,
+          "tokens": 954
+        }
+      ]
+    },
+    "aiWork/l3-referinta/f1_fix.py": {
+      "description": "F1.2 after the sample: only the heading rule stays; the word matching goes back; the second chance",
+      "tokens": 1338,
+      "hash": "c7ae0c3db90b0f71",
+      "size": 4680,
+      "mtimeMs": 1796916685720.9126,
+      "updatedAt": "2026-12-10T15:31:26.589Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "edit",
+          "kind": "fn",
+          "startLine": 14,
+          "endLine": 26,
+          "tokens": 121
+        },
+        {
+          "name": "block",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 37,
+          "tokens": 151
+        },
+        {
+          "name": "_same_word",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 46,
+          "tokens": 120
+        },
+        {
+          "name": "_longer_form",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 54,
+          "tokens": 146
+        },
+        {
+          "name": "named_in",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 67,
+          "tokens": 105
+        },
+        {
+          "name": "_side_names",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 137,
+          "tokens": 604
+        }
+      ]
+    },
+    "aiWork/l3-referinta/f2_edit.py": {
+      "description": "Applies phase F2 (plan 2026-12-10) to the worktree.",
+      "tokens": 11448,
+      "hash": "13a7a560080aa57c",
+      "size": 40068,
+      "mtimeMs": 1796917100296.6191,
+      "updatedAt": "2026-12-10T15:38:20.588Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "read",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 14,
+          "tokens": 30
+        },
+        {
+          "name": "edit",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 26,
+          "tokens": 114
+        },
+        {
+          "name": "block",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 276,
+          "tokens": 2673
+        },
+        {
+          "name": "Fact",
+          "kind": "class",
+          "startLine": 277,
+          "endLine": 285,
+          "tokens": 48
+        },
+        {
+          "name": "Fact",
+          "kind": "class",
+          "startLine": 286,
+          "endLine": 294,
+          "tokens": 100
+        },
+        {
+          "name": "book_of",
+          "kind": "fn",
+          "startLine": 295,
+          "endLine": 301,
+          "tokens": 55
+        },
+        {
+          "name": "books_weight",
+          "kind": "fn",
+          "startLine": 302,
+          "endLine": 310,
+          "tokens": 91
+        },
+        {
+          "name": "term_name",
+          "kind": "fn",
+          "startLine": 311,
+          "endLine": 314,
+          "tokens": 32
+        },
+        {
+          "name": "_kind",
+          "kind": "fn",
+          "startLine": 315,
+          "endLine": 318,
+          "tokens": 18
+        },
+        {
+          "name": "is_unlinked",
+          "kind": "fn",
+          "startLine": 319,
+          "endLine": 322,
+          "tokens": 22
+        },
+        {
+          "name": "body_pattern",
+          "kind": "fn",
+          "startLine": 323,
+          "endLine": 332,
+          "tokens": 147
+        },
+        {
+          "name": "root_key",
+          "kind": "fn",
+          "startLine": 333,
+          "endLine": 348,
+          "tokens": 164
+        },
+        {
+          "name": "property_vocabulary",
+          "kind": "fn",
+          "startLine": 349,
+          "endLine": 413,
+          "tokens": 865
+        },
+        {
+          "name": "_role",
+          "kind": "fn",
+          "startLine": 414,
+          "endLine": 421,
+          "tokens": 90
+        },
+        {
+          "name": "node_kinds",
+          "kind": "fn",
+          "startLine": 422,
+          "endLine": 453,
+          "tokens": 395
+        },
+        {
+          "name": "_side_key",
+          "kind": "fn",
+          "startLine": 454,
+          "endLine": 472,
+          "tokens": 140
+        },
+        {
+          "name": "_graph_key",
+          "kind": "fn",
+          "startLine": 473,
+          "endLine": 477,
+          "tokens": 49
+        },
+        {
+          "name": "_lack",
+          "kind": "fn",
+          "startLine": 478,
+          "endLine": 488,
+          "tokens": 110
+        },
+        {
+          "name": "_of_product",
+          "kind": "fn",
+          "startLine": 489,
+          "endLine": 494,
+          "tokens": 52
+        },
+        {
+          "name": "fact_relation",
+          "kind": "fn",
+          "startLine": 495,
+          "endLine": 566,
+          "tokens": 825
+        },
+        {
+          "name": "_anchored",
+          "kind": "fn",
+          "startLine": 567,
+          "endLine": 574,
+          "tokens": 62
+        },
+        {
+          "name": "_catalog_key",
+          "kind": "fn",
+          "startLine": 575,
+          "endLine": 579,
+          "tokens": 31
+        },
+        {
+          "name": "_Placed",
+          "kind": "class",
+          "startLine": 580,
+          "endLine": 588,
+          "tokens": 41
+        },
+        {
+          "name": "_facts",
+          "kind": "fn",
+          "startLine": 589,
+          "endLine": 717,
+          "tokens": 1649
+        },
+        {
+          "name": "consolidate",
+          "kind": "fn",
+          "startLine": 718,
+          "endLine": 1110,
+          "tokens": 3604
+        }
+      ]
+    },
+    "aiWork/l3-referinta/graph.py": {
+      "description": "F2 gate figures offline: the replayed claims consolidated by the new code, in memory.",
+      "tokens": 1443,
+      "hash": "3f29da562042132f",
+      "size": 5048,
+      "mtimeMs": 1796917201531.4004,
+      "updatedAt": "2026-12-10T15:40:01.818Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 24,
+          "endLine": 132,
+          "tokens": 1258
+        }
+      ]
+    },
+    "aiWork/l3-work/src/scripts/knowledge_property_vocabulary.py": {
+      "description": "The candidates for the reviewed property vocabulary of level 3 (plan 2026-12-10, D5); read-only.",
+      "tokens": 988,
+      "hash": "4f46830c26d61e99",
+      "size": 3457,
+      "mtimeMs": 1796917323928.5127,
+      "updatedAt": "2026-12-10T15:42:04.182Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "candidates",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 49,
+          "tokens": 170
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 86,
+          "tokens": 446
+        }
+      ]
+    },
+    "aiWork/l3-work/src/backend/resources/knowledge_property_vocabulary.ro.txt": {
+      "description": "The properties a level-3 `property` edge may point to (plan 2026-12-10, D5), one per line, without",
+      "tokens": 766,
+      "hash": "40b2c77ff4c2780a",
+      "size": 3063,
+      "mtimeMs": 1796917357313.6138,
+      "updatedAt": "2026-12-10T15:42:37.574Z",
+      "source": "hook"
+    },
+    "aiWork/l3-referinta/f2_docs.py": {
+      "description": "README and AGENTS for phases F1 and F2 (plan 2026-12-10).",
+      "tokens": 2494,
+      "hash": "e39ec9b614597692",
+      "size": 8777,
+      "mtimeMs": 1796917536746.6682,
+      "updatedAt": "2026-12-10T15:45:37.556Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "read",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 14,
+          "tokens": 30
+        },
+        {
+          "name": "edit",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 26,
+          "tokens": 108
+        },
+        {
+          "name": "between",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 92,
+          "tokens": 2309
+        }
+      ]
+    },
+    "aiWork/l3-referinta/knowledge_facts_system.md": {
+      "description": "",
+      "tokens": 1793,
+      "hash": "3da24493f9d96003",
+      "size": 7177,
+      "mtimeMs": 1796917614455.3105,
+      "updatedAt": "2026-12-10T15:46:55.303Z",
+      "source": "hook"
+    },
+    "aiWork/l3-referinta/f3_edit.py": {
+      "description": "Applies phase F3 (plan 2026-12-10): prompt version 4.",
+      "tokens": 3129,
+      "hash": "ae44ea6471888595",
+      "size": 10955,
+      "mtimeMs": 1796917617423.4192,
+      "updatedAt": "2026-12-10T15:46:58.294Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "read",
+          "kind": "fn",
+          "startLine": 17,
+          "endLine": 20,
+          "tokens": 30
+        },
+        {
+          "name": "write",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 27,
+          "tokens": 54
+        },
+        {
+          "name": "edit",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 130,
+          "tokens": 1374
+        },
+        {
+          "name": "claim_identity",
+          "kind": "fn",
+          "startLine": 131,
+          "endLine": 139,
+          "tokens": 145
+        },
+        {
+          "name": "claim_identity",
+          "kind": "fn",
+          "startLine": 140,
+          "endLine": 240,
+          "tokens": 1398
+        }
+      ]
+    },
+    "aiWork/l3-referinta/e2e_db.py": {
+      "description": "End-to-end check of F1-F3 on a throwaway database: no GPU, no model, nothing of the real one.",
+      "tokens": 1709,
+      "hash": "16249354fe60d255",
+      "size": 5980,
+      "mtimeMs": 1796917852527.7666,
+      "updatedAt": "2026-12-10T15:50:53.420Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "claim",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 48,
+          "tokens": 216
+        },
+        {
+          "name": "FakeModel",
+          "kind": "class",
+          "startLine": 49,
+          "endLine": 94,
+          "tokens": 533
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 157,
+          "tokens": 738
+        }
+      ]
+    },
+    "aiWork/fx-review/overfit.py": {
+      "description": "Read-only, offline check of the f(x) selection rule on the signals cached on 2026-12-06",
+      "tokens": 2426,
+      "hash": "81fb9bb496d67ef6",
+      "size": 8490,
+      "mtimeMs": 1796929224540.9175,
+      "updatedAt": "2026-12-10T19:00:24.913Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "load",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 62,
+          "tokens": 534
+        },
+        {
+          "name": "code_rule",
+          "kind": "fn",
+          "startLine": 63,
+          "endLine": 77,
+          "tokens": 158
+        },
+        {
+          "name": "gain",
+          "kind": "fn",
+          "startLine": 78,
+          "endLine": 81,
+          "tokens": 23
+        },
+        {
+          "name": "show",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 113,
+          "tokens": 374
+        },
+        {
+          "name": "boot_rule",
+          "kind": "fn",
+          "startLine": 114,
+          "endLine": 124,
+          "tokens": 128
+        },
+        {
+          "name": "cv_rule",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 140,
+          "tokens": 190
+        },
+        {
+          "name": "simple_rule",
+          "kind": "fn",
+          "startLine": 141,
+          "endLine": 201,
+          "tokens": 869
+        }
+      ]
+    },
+    "aiWork/fx-review/verify_cv.py": {
+      "description": "Check of the cross-validated choice as implemented (search_formula_learning._choose and",
+      "tokens": 1104,
+      "hash": "fb0782c8700fe469",
+      "size": 3863,
+      "mtimeMs": 1796932057790.3718,
+      "updatedAt": "2026-12-10T19:47:38.721Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "load",
+          "kind": "fn",
+          "startLine": 17,
+          "endLine": 40,
+          "tokens": 271
+        },
+        {
+          "name": "implemented",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 50,
+          "tokens": 137
+        },
+        {
+          "name": "monte_carlo",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 93,
+          "tokens": 544
+        }
+      ]
+    },
+    "aiWork/l3-referinta/probe.py": {
+      "description": "F3 probe (plan 2026-12-10): the level-3 extraction of the code on PYTHONPATH on a fixed sample of",
+      "tokens": 1623,
+      "hash": "eb9fbf7185e4c556",
+      "size": 5679,
+      "mtimeMs": 1796936578542.8384,
+      "updatedAt": "2026-12-10T21:02:58.845Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "DryRepository",
+          "kind": "class",
+          "startLine": 26,
+          "endLine": 39,
+          "tokens": 61
+        },
+        {
+          "name": "Timed",
+          "kind": "class",
+          "startLine": 40,
+          "endLine": 53,
+          "tokens": 147
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 152,
+          "tokens": 1185
+        }
+      ]
+    },
+    "aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md": {
+      "description": "Plan: imbunatatiri la nivelul L2 (listele de siguranta ale produselor)",
+      "tokens": 7121,
+      "hash": "40305d617ac5aad3",
+      "size": 28526,
+      "mtimeMs": 1796974197826.3257,
+      "updatedAt": "2026-12-11T07:29:58.066Z",
+      "source": "hook"
+    },
+    "src/backend/migrations/078_herb_safety_identity_per_product.sql": {
+      "description": "Level 2 lists are valid per product (plan 2026-12-11, F1): a catalog change hides only the lists",
+      "tokens": 410,
+      "hash": "4c187cda6a3378ee",
+      "size": 1534,
+      "mtimeMs": 1796975111145.5295,
+      "updatedAt": "2026-12-11T07:45:11.965Z",
+      "source": "hook"
+    },
+    "aiWork/l2-work/backfill_identity.py": {
+      "description": "One-off (plan 2026-12-11, F1): write identity_hash for the products of the active level 2",
+      "tokens": 885,
+      "hash": "a2dfe0ec7e47413b",
+      "size": 3095,
+      "mtimeMs": 1796975252498.757,
+      "updatedAt": "2026-12-11T07:47:32.741Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 72,
+          "tokens": 648
+        }
+      ]
+    },
+    "aiWork/l2-work/probe_f1_readers.py": {
+      "description": "F1 check on the throwaway database (DATABASE_URL must point to it): per-product validity.",
+      "tokens": 1037,
+      "hash": "f7e3a5ca9d6c44fc",
+      "size": 3629,
+      "mtimeMs": 1796975283856.6543,
+      "updatedAt": "2026-12-11T07:48:04.083Z",
+      "source": "hook"
+    },
+    "aiWork/l2-work/probe_f2_run.py": {
+      "description": "F2 check on the throwaway database (L2_PROBE_URL): a run from cached answers only.",
+      "tokens": 1668,
+      "hash": "fbcdf8a694105a8f",
+      "size": 5838,
+      "mtimeMs": 1796975496906.0671,
+      "updatedAt": "2026-12-11T07:51:37.193Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "no_client",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 143,
+          "tokens": 718
+        }
+      ]
+    },
+    "aiWork/l2-referinta/export.py": {
+      "description": "F0 (plan 2026-12-11): export what the evaluation set is built from, read-only.",
+      "tokens": 841,
+      "hash": "88bcdd1d89f1e164",
+      "size": 2943,
+      "mtimeMs": 1796975695976.5347,
+      "updatedAt": "2026-12-11T07:54:56.207Z",
+      "source": "hook"
+    },
+    "aiWork/l2-referinta/keys_a.txt": {
+      "description": "Set A keys (plan 2026-12-11, F0), one per source message, by row index of source_messages.tsv.",
+      "tokens": 2092,
+      "hash": "f9339b31388c5ab1",
+      "size": 8365,
+      "mtimeMs": 1796975752994.3328,
+      "updatedAt": "2026-12-11T07:55:53.247Z",
+      "source": "hook"
+    },
+    "aiWork/l2-referinta/build_sets.py": {
+      "description": "F0 (plan 2026-12-11): write the hand-curated sets B (toxic sentinels) and C (foods), read-only.",
+      "tokens": 997,
+      "hash": "920c319dfaf57570",
+      "size": 3488,
+      "mtimeMs": 1796975888334.6892,
+      "updatedAt": "2026-12-11T07:58:09.187Z",
+      "source": "hook"
+    },
+    "aiWork/l2-referinta/measure.py": {
+      "description": "F0 (plan 2026-12-11): the three deterministic measures of a file of level 2 answers.",
+      "tokens": 1298,
+      "hash": "83a42b76a086461f",
+      "size": 4541,
+      "mtimeMs": 1796975962888.066,
+      "updatedAt": "2026-12-11T07:59:23.718Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "plain",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 35,
+          "tokens": 78
+        },
+        {
+          "name": "load",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 49,
+          "tokens": 162
+        },
+        {
+          "name": "rows",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 54,
+          "tokens": 47
+        },
+        {
+          "name": "keys",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 64,
+          "tokens": 106
+        },
+        {
+          "name": "evaluation_ids",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 71,
+          "tokens": 70
+        },
+        {
+          "name": "measure",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 118,
+          "tokens": 539
+        }
+      ]
+    },
+    "aiWork/l2-referinta/sample.py": {
+      "description": "Draw 100 random messages of a file of level 2 answers (or of the cache behind the published",
+      "tokens": 770,
+      "hash": "5b6cd496a02689b4",
+      "size": 2692,
+      "mtimeMs": 1796975981238.9795,
+      "updatedAt": "2026-12-11T07:59:41.937Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "published_answers",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 37,
+          "tokens": 211
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 76,
+          "tokens": 406
+        }
+      ]
+    },
+    "aiWork/l2-referinta/rate.py": {
+      "description": "Write the hand verdicts into a sample file: rate.py <sample.tsv> <verdicts.txt>.",
+      "tokens": 340,
+      "hash": "2ab25d38476567fb",
+      "size": 1189,
+      "mtimeMs": 1796976010179.6936,
+      "updatedAt": "2026-12-11T08:00:10.434Z",
+      "source": "hook"
+    },
+    "aiWork/l2-referinta/probe.py": {
+      "description": "Level 2 probes on the evaluation set (plan 2026-12-11, F3-F5); no database writes.",
+      "tokens": 2077,
+      "hash": "3fe23b2b7cd83701",
+      "size": 7269,
+      "mtimeMs": 1796976061282.6816,
+      "updatedAt": "2026-12-11T08:01:01.528Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "english_schema",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 59,
+          "tokens": 163
+        },
+        {
+          "name": "validate_english",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 76,
+          "tokens": 196
+        },
+        {
+          "name": "published_form",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 88,
+          "tokens": 162
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 175,
+          "tokens": 1149
+        }
+      ]
+    },
+    "src/backend/ai/product_name_translation.py": {
+      "description": "Product names are written in the target language before a model translates a text (plan",
+      "tokens": 3003,
+      "hash": "e3ac44d235ddef43",
+      "size": 10509,
+      "mtimeMs": 1796976219962.382,
+      "updatedAt": "2026-12-11T08:03:40.202Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Replacement",
+          "kind": "class",
+          "startLine": 40,
+          "endLine": 53,
+          "tokens": 128
+        },
+        {
+          "name": "Outcome",
+          "kind": "class",
+          "startLine": 54,
+          "endLine": 59,
+          "tokens": 22
+        },
+        {
+          "name": "ProductNames",
+          "kind": "class",
+          "startLine": 60,
+          "endLine": 244,
+          "tokens": 2375
+        }
+      ]
+    },
+    "aiWork/l2-referinta/probe_vllm.py": {
+      "description": "F4 (plan 2026-12-11): a vLLM candidate with thinking on the evaluation set, 24 requests at a",
+      "tokens": 1050,
+      "hash": "a0cfc14801c1c438",
+      "size": 3673,
+      "mtimeMs": 1796976399657.0613,
+      "updatedAt": "2026-12-11T08:06:39.899Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 100,
+          "tokens": 742
+        }
+      ]
+    },
+    "aiWork/l2-referinta/translate_probe.py": {
+      "description": "F3.2 (plan 2026-12-11): translate English answers into Romanian with TranslateGemma, each",
+      "tokens": 1214,
+      "hash": "6a90e0208b8dd926",
+      "size": 4247,
+      "mtimeMs": 1796976416112.6467,
+      "updatedAt": "2026-12-11T08:06:56.346Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 105,
+          "tokens": 929
+        }
+      ]
+    },
+    "aiWork/l2-referinta/verify_system.md": {
+      "description": "Check the safety messages of one natural product",
+      "tokens": 296,
+      "hash": "69525bd20531384b",
+      "size": 1184,
+      "mtimeMs": 1796976433929.0532,
+      "updatedAt": "2026-12-11T08:07:14.168Z",
+      "source": "hook"
+    },
+    "aiWork/l2-referinta/verify_probe.py": {
+      "description": "F5 (plan 2026-12-11): a second local model judges every message of a file of answers.",
+      "tokens": 1682,
+      "hash": "357bc8e8a61029f7",
+      "size": 5886,
+      "mtimeMs": 1796976434724.807,
+      "updatedAt": "2026-12-11T08:07:14.957Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "schema_of",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 55,
+          "tokens": 215
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 151,
+          "tokens": 1182
         }
       ]
     }

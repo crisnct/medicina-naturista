@@ -2,8 +2,8 @@
 
 Started by scripts.build_knowledge --level 2. The safety lists are what the bilingual extension of
 the index build wrote after the rankings (HERB_SAFETY_EXTENSION_PRODUCTS): the model's own
-knowledge about the chosen products, asked once per product and language, deduplicated, validated
-and published for both languages in one pass. Without the extension there is nothing to build and
+knowledge about the chosen products, asked once per product for both languages, merged without
+exact duplicates, filtered, validated and published for both languages in one pass. Without the extension there is nothing to build and
 the level counts as published at once. With `--caution` it instead recomputes the warnings (the
 caution ranking) of the active positive ranking and publishes them, without a model: the learning
 window's "Warnings" command; they stay out of the chain because they are only built on request. The
@@ -20,7 +20,7 @@ from typing import Any
 
 from backend.ai.knowledge_index_levels import safety_model, safety_prompt_sha256
 from backend.ai.knowledge_repository import KnowledgeRepository
-from backend.config import Settings
+from backend.config import Settings, safety_vllm_choice
 from backend.core.errors import OperationCancelled
 from backend.core.language import LANGUAGES, language_scope
 from backend.core.learning import SAFETY_LEVEL, dataset_counters
@@ -116,13 +116,10 @@ def build_safety(
     finally:
         finished.set()
         thread.join(timeout=2)
-        # The generation and grouping models are the host Ollama's: free their memory.
+        # Free the host Ollama's memory. A vLLM server is stopped by the extension itself.
         released: set[str] = set()
-        for name in (
-            settings.herb_association_ai_model,
-            settings.herb_safety_generation_model,
-            settings.herb_safety_dedup_model,
-        ):
+        ollama_model = "" if safety_vllm_choice(settings) else settings.herb_safety_generation_model
+        for name in (settings.herb_association_ai_model, ollama_model):
             if name and name not in released:
                 released.add(name)
                 release_index_model(_with_model(settings, name))
