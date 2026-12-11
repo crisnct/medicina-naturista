@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-11T08:07:14.958Z
-> Files: 911 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-11T16:19:19.757Z
+> Files: 918 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -120,6 +120,8 @@
 - `2026-12-10-corecturi-catalog-afectiuni.md` — Corecturi propuse pentru catalogul de afectiuni (`medical_conditions`, `medical_condition_synonyms`) (~1621 tok)
 - `2026-12-10-corecturi-catalog-herbs.md` — Corecturi propuse pentru catalogul de produse (`herbs`, `herb_aliases`) (~1734 tok)
 - `2026-12-10-validare-ncbi-pubmed-produse-raport.md` — Plan: a doua sursa de studii pentru uz_intern / uz_extern - NCBI E-utilities (PubMed) (~3528 tok)
+- `2026-12-11-imbunatatiri-l0-index.md` — Plan: imbunatatiri la nivelul L0 (indexul) (~1967 tok)
+- `2026-12-11-imbunatatiri-l1-clasamente.md` — Plan: imbunatatiri la nivelul L1 (clasamentele produs–afectiune) (~4198 tok)
 - `2026-12-11-imbunatatiri-l2-liste-de-siguranta.md` — Plan: imbunatatiri la nivelul L2 (listele de siguranta ale produselor) (~7121 tok)
 - `plan-atentionari-din-sursa-migrare.md` — Plan: atentionari si contraindicatii dintr-o sursa documentara, inserate printr-o migrare (~10369 tok)
 - `plan-effort-generare-raport.md` — Plan: selector de effort AI la generarea raportului (~3459 tok)
@@ -492,9 +494,18 @@
 - `pilot.py` — E10 pilot: the grouping of the published RO level 2 dossiers into themes (plan 5.3, step 0). (~3144 tok)
 - `vector_variants.py` — Which text should a condition dossier's vector (L2) be made from? Four variants, measured on the (~3106 tok)
 
+## aiWork/l0/
+
+- `analyze.py` — Read-only L0 quality probes over the exported index (aiWork/l0/*.jsonl). (~1859 tok)
+- `herbs.py` — Read-only probe: inflected herb names and herb-condition pairs resting on huge R1 fragments. (~746 tok)
+
 ## aiWork/l1-gemma-vs-qwen/
 
 - `bench.py` — Read-only comparison of the level-1 classifier: Ollama qwen3.5:9b vs vLLM gemma4-e2b. (~2231 tok)
+
+## aiWork/l1-review/
+
+- `judgments.md` — L1 review 2026-12-11: my judgments of review.md (active RO run b9b20e16) (~487 tok)
 
 ## aiWork/l2-referinta/
 
@@ -528,6 +539,8 @@
 - `knowledge_facts_system.md` (~1793 tok)
 - `measure.py` — Read-only figures of one level-3 run (plan 2026-12-10, F0): the funnel of 1.1, the problems of (~1583 tok)
 - `probe.py` — F3 probe (plan 2026-12-10): the level-3 extraction of the code on PYTHONPATH on a fixed sample of (~1623 tok)
+- `rate_run102.py` — The ratings of the 450-edge sample of run 102, judged by hand on 2026-12-11 like those of run 52 (~1060 tok)
+- `rate_run52.py` — F0.2: the ratings of the 500-edge sample of run 52, read and judged by hand on 2026-12-11. (~601 tok)
 - `replay.py` — Offline replay of level 3 from the cache (plan 2026-12-10): the new local rules against the old (~2481 tok)
 - `variants.py` — F1.2: what each part of the stricter support rule rejects on its own (cache replay, read-only). (~1239 tok)
 

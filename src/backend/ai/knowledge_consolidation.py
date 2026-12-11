@@ -40,7 +40,7 @@ from backend.ai.knowledge_facts import SAFETY_RELATIONS, STATE_NAMES
 
 # Bumped when the meaning of the facts or edges changes: a published level 3 without this version is
 # outdated, and the next start consolidates a new run (the extraction comes from the cache).
-CONSOLIDATION_VERSION = 3
+CONSOLIDATION_VERSION = 4
 # Relations between two concepts; `dose` and `preparation` qualify a subject and stay facts only.
 GRAPH_RELATIONS = frozenset(
     {
@@ -215,7 +215,19 @@ NEGATION = re.compile(
 NEGATION_DISTANCE = 60
 # A lack worded in a quote ("carenta de vitamina A"): such a `causes` is no side effect, even when
 # the extraction did not say the subject's state.
-LACK = r"\b(?:carent\w*|lips\w*|deficit\w*|deficien\w*|insuficient\w*|lack)\b"
+LACK = (
+    r"\b(?:carent\w*|lips\w*|deficit\w*|deficien\w*|insuficient\w*|lack"
+    r"|nivel\w* (?:\w+ )?(?:scazut\w*|redus\w*)|aport\w* (?:scazut\w*|redus\w*)"
+    r"|scad\w* nivelul)\b"
+)
+# Subjects whose symptoms a text mostly lists for their lack: their `causes` is a side effect only
+# when the passage speaks of too much of them or of harm (EXCESS).
+NUTRIENT_TYPES = frozenset({"vitamin", "mineral", "aminoacid"})
+EXCESS = re.compile(
+    r"\b(?:exces\w*|supradoz\w*|doze (?:mari|prea mari|ridicate)|ridicat\w*|prea mult\w*"
+    r"|acumular\w*|toxic\w*|intoxic\w*|efecte (?:secundare|adverse)|reactii (?:alergice|adverse)"
+    r"|overdose|too much)\b"
+)
 # Characters between the lack and the subject it is the lack of.
 LACK_DISTANCE = 40
 RESOURCES = Path(__file__).resolve().parents[1] / "resources"
@@ -554,10 +566,21 @@ def _of_product(claim: Claim, src: str) -> bool:
     )
 
 
+# Whether a product's `causes` may be read as its side effect: not a worded lack, and for a nutrient
+# only with an excess or a harm in the passage.
+def _harm(claim: Claim, dst: str) -> bool:
+    if _lack(claim, dst):
+        return False
+    return claim.attributes.get("subject_type") not in NUTRIENT_TYPES or bool(
+        EXCESS.search(term_name(claim.attributes.get("quote")))
+    )
+
+
 def fact_relation(claim: Claim, src: str, dst: str) -> str:
     """The relation the claim supports in the graph (D2, D3): `treats` is `helps`; a property that
     is a catalog condition is a use; a product that causes has a side effect, its lack
-    `deficiency_causes` (a lack the extraction did not mark stays `causes`, without an edge)."""
+    `deficiency_causes`. A lack the extraction did not mark, and a nutrient's `causes` with no
+    excess or harm worded, stay `causes`, without an edge."""
     relation = str(claim.attributes.get("relation", ""))
     if relation == "treats" or (relation == "property" and dst.startswith("condition:")):
         return "helps"
@@ -565,7 +588,7 @@ def fact_relation(claim: Claim, src: str, dst: str) -> str:
         state = claim.attributes.get("subject_state")
         if state == "deficiency":
             return "deficiency_causes"
-        if state == "excess" or not _lack(claim, dst):
+        if state == "excess" or _harm(claim, dst):
             return "side_effect"
     return relation
 

@@ -214,7 +214,7 @@ aliases for the Windows lock.
   properties outside the reviewed vocabulary) keeps a fact without its edge and records why in
   `edge_rejected`. Unlinked nodes are typed by their role (`term:`, `property:`, `constituent:`,
   `population:`, `drug:`; test with `is_unlinked`, never the `term:` prefix), `treats` is merged into
-  `helps`, a product's `causes` is `side_effect` (its lack `deficiency_causes`), and `weight` counts
+  `helps`, a product's `causes` is `side_effect` (its lack `deficiency_causes`; a nutrient's only with an excess or harm worded), and `weight` counts
   only the supporting books (`against_weight` the others). A change of
   `resources/knowledge_property_vocabulary.ro.txt` (`scripts.knowledge_property_vocabulary` lists the
   candidates) needs a new `CONSOLIDATION_VERSION`. Every processed fragment is recorded in `knowledge_run_fragments`, which

@@ -5961,3 +5961,26 @@ description: chronological action log per session, consolidated weekly
 | 2026-12-11T11:26:05.201Z | L2 plan F0-F5+F7 done and deployed: per-product safety validity + migration 078, filters, no model dedup, product-name substitution for translation; F3.2, F4, F5 gates failed (ministral stays, no verifier); F6 full L2 run is the user's | aiPlans/2026-12-11-imbunatatiri-l2-liste-de-siguranta.md,src/backend/ai/herb_product_safety.py,src/backend/ai/product_name_translation.py,src/scripts/herb_product_safety_extension.py | ruff, mypy, 453 unit tests ok; integration tests not run |
 <!-- session:NDk2MDE2YTctYjg5ZS00MmFjLWJhYzQtNjU3ODI5NDY1YWFi -->
 | 2026-12-11T11:39:00.178Z | L2 switched to vllm-qwen3.5:4b (user decision): vLLM path in level 2, config default, docs, deployed; stop/resume/publish checked on a throwaway DB; full L2 run is the user's | src/backend/config.py,src/scripts/herb_product_safety_extension.py,src/backend/ai/herb_product_safety.py | ruff, mypy, 453 unit tests ok |
+| 13:51 | Created aiWork/l3-referinta/rate_run52.py | — | ~601 |
+| 14:02 | Session end: 30 writes across 22 files (herb_product_safety.py, herb_product_safety_repository.py, herb_product_safety_dedup.py, herb_product_safety_extension.py, config.py) | 11 reads | ~41717 tok |
+
+## Session: 2026-12-11 16:18
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-11 16:18
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 16:23 | Created aiWork/l0/analyze.py | — | ~1859 |
+| 16:26 | Created aiWork/l1-review/judgments.md | — | ~520 |
+| 16:35 | Created aiWork/l0/herbs.py | — | ~746 |
+| 16:48 | Created aiPlans/2026-12-11-imbunatatiri-l1-clasamente.md | — | ~4478 |
+| 16:49 | Created aiPlans/2026-12-11-imbunatatiri-l0-index.md | — | ~1889 |
+| 17:04 | Edited aiPlans/2026-12-11-imbunatatiri-l0-index.md | modified D2() | ~272 |
+| 17:04 | Edited aiPlans/2026-12-11-imbunatatiri-l0-index.md | 2→2 lines | ~30 |
+| 17:08 | Edited aiPlans/2026-12-11-imbunatatiri-l0-index.md | 2→6 lines | ~148 |
+| 18:16 | Session end: 2 writes across 2 files (judgments.md, 2026-12-11-imbunatatiri-l1-clasamente.md) | 8 reads | ~30412 tok |
+| 18:16 | Session end: 6 writes across 3 files (analyze.py, herbs.py, 2026-12-11-imbunatatiri-l0-index.md) | 0 reads | ~5110 tok |
+| 18:19 | Created aiWork/l3-referinta/rate_run102.py | — | ~1060 |

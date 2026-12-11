@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-11T08:07:14.958Z",
-    "fileCount": 911,
+    "lastScanned": "2026-12-11T16:19:19.757Z",
+    "fileCount": 918,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "8c4d2d4292260f3d6a7ec91c93c1cbd51aec06046dcf848e1965922148da5dfc",
-    "storeUpdatedAt": "2026-12-11T08:07:14.972Z",
-    "rootHash": "c8e04592a57be1a0"
+    "renderedHash": "ddf18681268adb225e825364bf4a8c87a16457ee32196a75bb4c477fefdd832a",
+    "storeUpdatedAt": "2026-12-11T16:19:19.772Z",
+    "rootHash": "354c3b2b8d20321f"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -26804,6 +26804,126 @@
           "startLine": 56,
           "endLine": 151,
           "tokens": 1182
+        }
+      ]
+    },
+    "aiWork/l3-referinta/rate_run52.py": {
+      "description": "F0.2: the ratings of the 500-edge sample of run 52, read and judged by hand on 2026-12-11.",
+      "tokens": 601,
+      "hash": "1fe236da455fadf7",
+      "size": 2102,
+      "mtimeMs": 1796989887819.6348,
+      "updatedAt": "2026-12-11T11:51:28.113Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 29,
+          "endLine": 54,
+          "tokens": 301
+        }
+      ]
+    },
+    "aiWork/l0/analyze.py": {
+      "description": "Read-only L0 quality probes over the exported index (aiWork/l0/*.jsonl).",
+      "tokens": 1859,
+      "hash": "fb406170a11845f7",
+      "size": 6519,
+      "mtimeMs": 1796999002834.0452,
+      "updatedAt": "2026-12-11T14:23:23.209Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "load",
+          "kind": "fn",
+          "startLine": 17,
+          "endLine": 30,
+          "tokens": 121
+        },
+        {
+          "name": "build",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 39,
+          "tokens": 87
+        },
+        {
+          "name": "matched_terms",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 155,
+          "tokens": 1545
+        }
+      ]
+    },
+    "aiWork/l1-review/judgments.md": {
+      "description": "L1 review 2026-12-11: my judgments of review.md (active RO run b9b20e16)",
+      "tokens": 487,
+      "hash": "887778467922b14d",
+      "size": 1948,
+      "mtimeMs": 1796999171299.0332,
+      "updatedAt": "2026-12-11T14:26:11.587Z",
+      "source": "hook"
+    },
+    "aiWork/l0/herbs.py": {
+      "description": "Read-only probe: inflected herb names and herb-condition pairs resting on huge R1 fragments.",
+      "tokens": 746,
+      "hash": "63b9806a1d124990",
+      "size": 2611,
+      "mtimeMs": 1796999715277.729,
+      "updatedAt": "2026-12-11T14:35:15.507Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "load",
+          "kind": "fn",
+          "startLine": 9,
+          "endLine": 74,
+          "tokens": 688
+        }
+      ]
+    },
+    "aiPlans/2026-12-11-imbunatatiri-l1-clasamente.md": {
+      "description": "Plan: imbunatatiri la nivelul L1 (clasamentele produs–afectiune)",
+      "tokens": 4198,
+      "hash": "aae624af6cc2e144",
+      "size": 16885,
+      "mtimeMs": 1797000509709.7393,
+      "updatedAt": "2026-12-11T14:48:29.921Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-11-imbunatatiri-l0-index.md": {
+      "description": "Plan: imbunatatiri la nivelul L0 (indexul)",
+      "tokens": 1967,
+      "hash": "8c07d04f59b2c00a",
+      "size": 7866,
+      "mtimeMs": 1797001693126.9941,
+      "updatedAt": "2026-12-11T15:08:13.240Z",
+      "source": "hook"
+    },
+    "aiWork/l3-referinta/rate_run102.py": {
+      "description": "The ratings of the 450-edge sample of run 102, judged by hand on 2026-12-11 like those of run 52",
+      "tokens": 1060,
+      "hash": "f2bd9ca5e997acf7",
+      "size": 3709,
+      "mtimeMs": 1797005959432.1768,
+      "updatedAt": "2026-12-11T16:19:19.756Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "name",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 33,
+          "tokens": 18
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 88,
+          "tokens": 751
         }
       ]
     }
