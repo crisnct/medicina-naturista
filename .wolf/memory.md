@@ -6024,3 +6024,90 @@ description: chronological action log per session, consolidated weekly
 | 10:27 | Edited docker-compose.yaml | 3→4 lines | ~18 |
 <!-- session:NGQ3YTBhMWMtMTI2NS00M2IwLWE3YTQtYTNmYTZjNjgwNjk0 -->
 | 2026-12-12T08:27:46.278Z | vllm_hf_cache volume declared external to silence the compose warning | docker-compose.yaml | compose valid |
+
+## Session: 2026-12-12 12:15
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 12:18 | Created aiWork/l1-referinta/sample.py | — | ~1671 |
+| 12:19 | Created aiWork/l1-referinta/lume.py | — | ~1738 |
+| 12:19 | Created aiWork/l1-referinta/sample.py | — | ~1467 |
+| 12:21 | Created src/backend/migrations/084_herb_positive_answers.sql | — | ~535 |
+
+## Session: 2026-12-12 12:24
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 12:27 | Created aiWork/l4-review/profile_prepare.py | — | ~1176 |
+| 12:28 | Created aiWork/l4-review/show_dossiers.py | — | ~715 |
+| 12:31 | Created aiWork/l4-review/sentence_checks.py | — | ~1234 |
+| 12:38 | Created aiWork/l4-review/rank_signals.py | — | ~624 |
+
+## Session: 2026-12-12 12:39
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-12 12:39
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-12 12:39
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 12:40 | Created aiWork/l1-referinta/note-2.tsv | — | ~731 |
+| 12:40 | Created aiWork/l1-referinta/note-1.tsv | — | ~708 |
+| 12:40 | Created aiWork/l1-referinta/note-4.tsv | — | ~721 |
+| 12:40 | Created aiWork/l1-referinta/note-3.tsv | — | ~686 |
+| 12:51 | Created aiPlans/2026-12-12-imbunatatiri-l4-dosare.md | — | ~5353 |
+| 12:52 | Edited aiPlans/2026-12-12-imbunatatiri-l4-dosare.md | inline fix | ~19 |
+| 12:52 | Edited aiPlans/2026-12-12-imbunatatiri-l4-dosare.md | inline fix | ~7 |
+<!-- session:YWNiZWYwNzEtMTNlNy00OWZmLWE5YjYtNTg0YzZlM2ZkYTMw -->
+| 2026-12-12T10:52:20.223Z | Read-only review of level 4 (dossiers) on run 104 and the approved improvement plan with all proposals C1-C9 and P1-P4; main finding: CONDITIONS_ONLY leaves the L7 questions signal on, so condition counts are inflated and preparation takes 29 of 47 minutes. No source file changed. | aiPlans/2026-12-12-imbunatatiri-l4-dosare.md,aiWork/l4-review/profile_prepare.py,aiWork/l4-review/sentence_checks.py,aiWork/l4-review/rank_signals.py,aiWork/l4-review/show_dossiers.py | Measurements ran read-only against the database; plan written, nothing implemented or tested |
+| 12:53 | Created aiPlans/2026-12-12-imbunatatiri-l7-ipoteze-libere.md | — | ~2794 |
+| 12:53 | Edited AGENTS.md | modified only() | ~185 |
+| 12:55 | Created src/scripts/list_reference_species.py | — | ~335 |
+| 12:55 | Created aiWork/l1-referinta/README.md | — | ~444 |
+| 12:55 | Created aiPlans/2026-12-12-imbunatatiri-l6-legaturi.md | — | ~5303 |
+| 12:55 | Edited aiPlans/2026-12-12-imbunatatiri-l6-legaturi.md | inline fix | ~14 |
+| 12:55 | Edited aiPlans/2026-12-12-imbunatatiri-l6-legaturi.md | 2→3 lines | ~63 |
+| 12:55 | Edited aiPlans/2026-12-12-imbunatatiri-l6-legaturi.md | 2→2 lines | ~48 |
+| 12:57 | Created aiPlans/2026-12-12-imbunatatiri-l5-teme-si-reguli.md | — | ~8570 |
+<!-- session:MTQ0OTFmNWUtYjI1Ni00NjRlLTllOTYtMmZmYzAwOThlODcz -->
+| 2026-12-12T11:01:28.038Z | L1 rankings plan F0-F7 implemented and deployed (raw-answer cache, reference species, paren/subtitle/mei fixes, RO-only L1 with EN alignment); sections and vLLM gates failed; F8 full RO run started on the user's yes | src/backend/ai/herb_*.py, src/scripts/positive_herb_ranking.py, src/backend/migrations/084,085, README.md | 453 unit + 18 condition tests pass; C5 recall 75->96/131 |
+| 13:01 | Edited aiPlans/2026-12-12-imbunatatiri-l7-ipoteze-libere.md | inline fix | ~27 |
+| 13:01 | Edited aiPlans/2026-12-12-imbunatatiri-l7-ipoteze-libere.md | modified H1() | ~259 |
+| 13:01 | Edited aiPlans/2026-12-12-imbunatatiri-l7-ipoteze-libere.md | modified plasare() | ~292 |
+| 13:01 | Edited aiPlans/2026-12-12-imbunatatiri-l7-ipoteze-libere.md | modified chat() | ~35 |
+| 13:01 | Edited aiPlans/2026-12-12-imbunatatiri-l7-ipoteze-libere.md | inline fix | ~16 |
+| 13:01 | Edited aiPlans/2026-12-12-imbunatatiri-l7-ipoteze-libere.md | 2→3 lines | ~65 |
+| 13:01 | Edited aiPlans/2026-12-12-imbunatatiri-l7-ipoteze-libere.md | 3→3 lines | ~61 |
+| 13:14 | Edited aiPlans/2026-12-12-imbunatatiri-l6-legaturi.md | "tried" → "fara acord" | ~71 |
+| 13:14 | Edited aiPlans/2026-12-12-imbunatatiri-l6-legaturi.md | 1→2 lines | ~32 |
+| 13:14 | Edited aiPlans/2026-12-12-imbunatatiri-l6-legaturi.md | 2→2 lines | ~18 |
+| 13:14 | Edited aiPlans/2026-12-12-imbunatatiri-l6-legaturi.md | 2→4 lines | ~82 |
+| 13:15 | Edited aiPlans/2026-12-12-imbunatatiri-l6-legaturi.md | 1→2 lines | ~31 |
+
+## Session: 2026-12-12 13:50
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 13:54 | Created src/frontend/components/ReadingDoctor.tsx | — | ~244 |
+| 14:00 | Created aiWork/reading/make_animation.py | — | ~2030 |
+| 14:04 | Created aiWork/reading/apply_text.py | — | ~766 |
+| 14:08 | Created aiWork/reading/make_turn.py | — | ~3768 |
+
+## Session: 2026-12-12 14:09
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+<!-- session:ZjMxZTY4NTMtNDdjOC00NmYxLWIxMWUtYjcyYTE2Zjk0ZTQ1 -->
+| 2026-12-12T12:11:36.956Z | Study notice: red banner replaced by green assistant message with avatar and an animated doctor turning a page (WebP rendered by aiWork/reading/make_turn.py from the user's 4 drawings). New notice wording waits in aiWork/reading/apply_text.py until L1 ends. | src/frontend/components/LearningNoticeBanner.tsx,src/frontend/components/ReadingDoctor.tsx,src/frontend/styles.css,src/frontend/assets/dr-cuisor-turning.webp | tsc ok, 58 frontend tests pass, face pixels identical across frames; not deployed |
+| 19:14 | Session end: 9 writes across 1 files (2026-12-12-imbunatatiri-l6-legaturi.md) | 12 reads | ~53133 tok |
+| 19:14 | Session end: 7 writes across 5 files (profile_prepare.py, show_dossiers.py, sentence_checks.py, rank_signals.py, 2026-12-12-imbunatatiri-l4-dosare.md) | 16 reads | ~61027 tok |
+| 19:14 | Session end: 8 writes across 1 files (2026-12-12-imbunatatiri-l7-ipoteze-libere.md) | 10 reads | ~34504 tok |
+| 19:14 | Session end: 1 writes across 1 files (2026-12-12-imbunatatiri-l5-teme-si-reguli.md) | 20 reads | ~49420 tok |
+| 19:14 | Session end: 4 writes across 4 files (ReadingDoctor.tsx, make_animation.py, apply_text.py, make_turn.py) | 13 reads | ~7574 tok |
+| 20:15 | Created aiWork/l1-referinta/publicat.py | — | ~687 |

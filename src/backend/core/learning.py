@@ -14,7 +14,7 @@ from datetime import datetime
 from typing import Any, Literal, TypedDict
 
 from backend.core.errors import ApplicationError
-from backend.core.language import LANGUAGES, Language
+from backend.core.language import LANGUAGES, RANKING_LANGUAGE, Language
 from backend.core.texts import tr
 
 # The levels, numbered by what they build (plan 2026-11-30, section 6; the numbers of the knowledge
@@ -528,9 +528,12 @@ def _consolidation_outdated(run: KnowledgeRun, version: int | None) -> bool:
     )
 
 
-# The languages a level is built in: both index languages for levels 0-2 (the index, the rankings
-# and the safety lists are not knowledge), the knowledge languages for the others.
+# The languages a level is built in: both index languages for levels 0 and 2 (the index and the
+# safety lists are not knowledge), Romanian alone for the rankings, which English reads (plan
+# 2026-12-11, P2), and the knowledge languages for the others.
 def level_languages(level: int, languages: Sequence[Language]) -> Sequence[Language]:
+    if level == POSITIVE_LEVEL:
+        return (RANKING_LANGUAGE,)
     return LANGUAGES if level < FACTS_LEVEL else languages
 
 

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-12T08:27:39.798Z
-> Files: 928 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-12T18:15:53.472Z
+> Files: 950 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -10,7 +10,7 @@
 ## ./
 
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~8347 tok)
+- `AGENTS.md` — AGENTS.md (~8914 tok)
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~6001 tok)
 - `pyproject.toml` — " = ["E402"] (~629 tok)
@@ -123,6 +123,10 @@
 - `2026-12-11-imbunatatiri-l0-index.md` — Plan: imbunatatiri la nivelul L0 (indexul) (~2612 tok)
 - `2026-12-11-imbunatatiri-l1-clasamente.md` — Plan: imbunatatiri la nivelul L1 (clasamentele produs–afectiune) (~4198 tok)
 - `2026-12-11-imbunatatiri-l2-liste-de-siguranta.md` — Plan: imbunatatiri la nivelul L2 (listele de siguranta ale produselor) (~7121 tok)
+- `2026-12-12-imbunatatiri-l4-dosare.md` — Plan: imbunatatiri la nivelul L4 (dosarele) (~5018 tok)
+- `2026-12-12-imbunatatiri-l5-teme-si-reguli.md` — Plan: imbunatatiri la nivelul L5 (temele si regulile) (~8034 tok)
+- `2026-12-12-imbunatatiri-l6-legaturi.md` — Plan: imbunatatiri la nivelul L6 (ipoteze, conexiuni, precautii, goluri) (~5067 tok)
+- `2026-12-12-imbunatatiri-l7-ipoteze-libere.md` — Plan: imbunatatiri la nivelul L7 (ipoteze libere, bucla de visare) (~2923 tok)
 - `plan-atentionari-din-sursa-migrare.md` — Plan: atentionari si contraindicatii dintr-o sursa documentara, inserate printr-o migrare (~10369 tok)
 - `plan-effort-generare-raport.md` — Plan: selector de effort AI la generarea raportului (~3459 tok)
 - `plan-extindere-atentionari-contraindicatii-interactiuni.md` — Plan: refacerea atentionarilor, contraindicatiilor si interactiunilor per produs naturist (~7102 tok)
@@ -503,6 +507,17 @@
 
 - `bench.py` — Read-only comparison of the level-1 classifier: Ollama qwen3.5:9b vs vLLM gemma4-e2b. (~2231 tok)
 
+## aiWork/l1-referinta/
+
+- `lume.py` — Shared by sample.py and evaluare.py: the current index, the current code and a local answer cache. (~1738 tok)
+- `note-1.tsv` (~708 tok)
+- `note-2.tsv` (~731 tok)
+- `note-3.tsv` (~686 tok)
+- `note-4.tsv` (~721 tok)
+- `publicat.py` — The published Romanian generation on the fixed set (plan 2026-12-11, F8). Read-only. (~687 tok)
+- `README.md` — Project documentation (~416 tok)
+- `sample.py` — Build the fixed L1 evaluation set (plan 2026-12-11, F1). (~1467 tok)
+
 ## aiWork/l1-review/
 
 - `judgments.md` — L1 review 2026-12-11: my judgments of review.md (active RO run b9b20e16) (~487 tok)
@@ -551,6 +566,13 @@
 ## aiWork/l3-work/src/scripts/
 
 - `knowledge_property_vocabulary.py` — The candidates for the reviewed property vocabulary of level 3 (plan 2026-12-10, D5); read-only. (~988 tok)
+
+## aiWork/l4-review/
+
+- `profile_prepare.py` — Read-only timing of the level 4 preparation (dossier_plans + the free grouping), step by step. (~1176 tok)
+- `rank_signals.py` — Read-only: what level 4's "conditions only" search returns with and without the level-7 questions (~624 tok)
+- `sentence_checks.py` — Read-only: how well the kept summary sentences of the active level 4 run rest on the facts they cite (~1234 tok)
+- `show_dossiers.py` — Read-only: prints the text of chosen level 4 dossiers of the active run, and summary samples. (~715 tok)
 
 ## aiWork/l5-pilot/
 
@@ -620,6 +642,12 @@
 
 - `compare.py` — Compare two L1 sample review files (same fragments): `compare.py ro.md en.md`. (~849 tok)
 - `run_sample.py` — L1 sample (RO fragments) with the Romanian system prompt or the English one asking for Romanian (~320 tok)
+
+## aiWork/reading/
+
+- `apply_text.py` — The new wording of the study notice, applied only when no learning level runs. (~766 tok)
+- `make_animation.py` — Animated WebP of the doctor turning a page: one still figure, a drawn leaf, a morphed hand. (~2030 tok)
+- `make_turn.py` — The doctor turns a page: still figure and book, the arm swinging from the elbow, a paper leaf. (~3768 tok)
 
 ## aiWork/srcmsg/
 
@@ -1055,6 +1083,7 @@
 - `069_pubmed_study_cache.sql` — PubMed as the study check's second source (plan 2026-12-10). A search is still keyed by the (~299 tok)
 - `078_herb_safety_identity_per_product.sql` — Level 2 lists are valid per product (plan 2026-12-11, F1): a catalog change hides only the lists (~410 tok)
 - `081_evidence_chunk_indexes.sql` — Deleting a chunk cascades to the evidence of the rankings. The indexes these tables already (~98 tok)
+- `084_herb_positive_answers.sql` — Level 1's cache keeps the model's raw answer (plan 2026-12-11, P1): the verification and the rules (~535 tok)
 
 ## src/backend/persistence/
 
@@ -1129,6 +1158,7 @@
 - `MessageBubble.tsx` — MessageBubble (~970 tok)
 - `ModelWarmupDialog.tsx` — gigabytes — renders modal (~1798 tok)
 - `PrivacyNotice.tsx` — svgProps (~1260 tok)
+- `ReadingDoctor.tsx` — The sprite holds 16 frames in a 4 x 4 grid, read left to right, top to bottom. (~244 tok)
 - `ReportFeedbackPanel.tsx` — SCORES (~1223 tok)
 - `SearchSignals.test.tsx` — tree (~1596 tok)
 - `StudyCacheControl.tsx` — The admin's popup: the Europe PMC cache of the report's study check, invalidated whole or for one (~1847 tok)
@@ -1186,6 +1216,7 @@
 - `knowledge_level_zero.py` — Level 0 of the learning: the index itself (plan 2026-11-30, section 3). (~1716 tok)
 - `knowledge_rankings_build.py` — Level 1 of the learning: the positive herb rankings and the condition scores (plan 2026-11-30). (~2347 tok)
 - `knowledge_safety_build.py` — Level 2 of the learning: the product safety lists and, on request, the warnings (plan 2026-11-30). (~2289 tok)
+- `list_reference_species.py` — Read only: the reference species level 1 attributes each shared Romanian product name to. (~335 tok)
 - `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~705 tok)
 - `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~20143 tok)
 - `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4579 tok)

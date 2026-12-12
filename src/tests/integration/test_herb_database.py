@@ -206,7 +206,9 @@ class HerbDatabaseTests(unittest.TestCase):
                 "DROP TABLE herb_condition_scores,herb_condition_score_runs,herb_safety_source_messages,herb_safety_messages,herb_product_safety_results,herb_product_safety_extension_cache,herb_product_safety_cache,herb_product_safety_runs,"
                 "herb_caution_evidence,herb_caution_pairs,herb_caution_rankings,"
                 "herb_caution_cache,herb_caution_runs,herb_positive_evidence,herb_positive_pairs,"
-                "herb_positive_rankings,herb_positive_cache,herb_positive_runs,herbs_benefits,herb_aliases,herbs"
+                "herb_positive_rankings,herb_positive_cache,herb_positive_answers,"
+                "herb_positive_alignment,herb_positive_runs,"
+                "herbs_benefits,herb_aliases,herbs"
             )
             versions = [
                 "006_herbs.sql",
@@ -243,6 +245,8 @@ class HerbDatabaseTests(unittest.TestCase):
                         "038_herb_safety_local_stage.sql",
                         "039_drop_legacy_herb_safety_tables.sql",
                         "078_herb_safety_identity_per_product.sql",
+                        "084_herb_positive_answers.sql",
+                        "085_herb_positive_alignment.sql",
                     ],
                 ),
             )

@@ -583,15 +583,11 @@ body {
 }
 
 /* The chat is closed while the learning runs. */
-.learning-notice-banner {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 14px 18px;
-    border: 1px solid #8e1b1b;
-    border-radius: 16px;
-    background: #c62828;
-    color: #fff;
-    font-weight: 600;
+.reading-doctor {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 10px auto 0;
 }
 
 .generate-recipe-panel {

@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from bisect import bisect_right
 from collections import OrderedDict
+from dataclasses import replace
 
 from backend.ai.conditions import ConditionDictionary, make_condition
 from backend.ai.herb_association_rules import Candidate, Unit
@@ -28,6 +29,12 @@ _INSTRUCTION = re.compile(
 _INTRODUCTION = re.compile(
     r"\b(?:[iî]n\s+)?(?:tratarea|tratamentul)\s+([^\n:;.()]{1,160})", re.IGNORECASE
 )
+_MARKDOWN = re.compile(r"^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$")
+# "Icter (hepatita)": the parenthesis gives another name of the condition.
+_PARENTHESIS = re.compile(r"\s*([^()]+?)\s*\(([^()]+)\)\s*")
+# A fragment longer than this may be sent section by section, each at most SECTION_CHARS long.
+LONG_FRAGMENT_CHARS = 8000
+SECTION_CHARS = 6000
 
 
 class LocalConditionScope:
@@ -65,6 +72,8 @@ class LocalConditionScope:
         markers: dict[int, frozenset[int]] = {0: frozenset()}
         offset = 0
         lines = unit.text.splitlines(keepends=True)
+        # The markdown level of the heading that named the disease in scope.
+        scope_level: int | None = None
         for index, line in enumerate(lines):
             stripped = line.strip()
             markdown = re.match(r"^#{1,6}\s+", stripped)
@@ -89,9 +98,19 @@ class LocalConditionScope:
                     or _OCR_HEADING.fullmatch(heading)
                 )
             )
-            if markdown or (short and (resolved or _CLINICAL_HEADING.search(plain))):
-                if resolved or not _SUBSECTION.search(plain):
+            clinical = _CLINICAL_HEADING.search(plain)
+            if markdown or (short and (resolved or clinical)):
+                level = len(markdown[0].rstrip()) if markdown else None
+                # A subtitle naming no disease stays in the disease of the title above it; only
+                # another disease, a clinical title or a higher heading closes the section.
+                subtitle = (
+                    level is not None
+                    and not clinical
+                    and (scope_level is None or level >= scope_level)
+                )
+                if resolved or not (_SUBSECTION.search(plain) or subtitle):
                     markers[offset] = resolved
+                    scope_level = level if resolved else None
             offset += len(line)
         for match in _INTRODUCTION.finditer(unit.text):
             markers[match.start()] = self.resolve(match[1])
@@ -114,31 +133,36 @@ class LocalConditionScope:
         scope_quote: tuple[int, int] | None,
         evidence_quote: tuple[int, int],
     ) -> bool:
-        resolved = self.resolve(local_condition)
-        if resolved and candidate.condition_id not in resolved:
-            return False
-        # A shared ambiguous alias is not proof that catalog identities are equivalent.
-        if len(resolved) > 1 and not re.search(r",|;|/|\b(?:si|sau)\b", local_condition):
+        parts = _PARENTHESIS.fullmatch(local_condition)
+        names = [local_condition, parts[1], parts[2]] if parts else [local_condition]
+        named = False
+        accepted: list[str] = []
+        for name in names:
+            resolved = self.resolve(name)
+            if not resolved:
+                continue
+            named = True
+            # A shared ambiguous alias is not proof that catalog identities are equivalent.
+            if candidate.condition_id in resolved and (
+                len(resolved) == 1 or re.search(r",|;|/|\b(?:si|sau)\b", name)
+            ):
+                accepted.append(name.strip())
+        if named and not accepted:
             return False
         evidence_start, evidence_end = evidence_quote
         positions: list[int] = []
-        if resolved and local_condition.strip():
+        for name in dict.fromkeys(n for n in accepted if n):
+            found: list[int] = []
             if scope_quote is not None:
                 start, end = scope_quote
-                positions = [
+                found = [
                     start + m.start()
-                    for m in re.finditer(
-                        re.escape(local_condition.strip()), unit.text[start:end], re.IGNORECASE
-                    )
+                    for m in re.finditer(re.escape(name), unit.text[start:end], re.IGNORECASE)
                 ]
             # Recover missing wire references only from the unchanged source itself.
-            if not positions:
-                positions = [
-                    m.start()
-                    for m in re.finditer(
-                        re.escape(local_condition.strip()), unit.text, re.IGNORECASE
-                    )
-                ]
+            positions += found or [
+                m.start() for m in re.finditer(re.escape(name), unit.text, re.IGNORECASE)
+            ]
         boundaries = self.boundaries(unit)
         starts = [start for start, _ in boundaries]
         for a, b in candidate.mentions or (candidate.mention,):
@@ -160,3 +184,99 @@ class LocalConditionScope:
                 if not re.search(r"[.!?;\n]", unit.text[lo:hi]):
                     return True
         return False
+
+    # What the model is shown for one relation: (the relation to verify, the view to send). With
+    # `sections`, a long fragment is sent as the sections around the mentions, each with its heading
+    # path; the mentions of one section stay one relation. The answer is always verified against the
+    # whole fragment, so evidence keeps the positions of the fragment.
+    def model_parts(
+        self, work: tuple[Unit, Candidate], *, sections: bool
+    ) -> list[tuple[tuple[Unit, Candidate], tuple[Unit, Candidate]]]:
+        unit, candidate = work
+        if not sections or len(unit.text) <= LONG_FRAGMENT_CHARS:
+            return [(work, work)]
+        text = unit.text
+        starts = [start for start, _ in self.boundaries(unit)]
+        pending = sorted(candidate.mentions or (candidate.mention,))
+        parts: list[tuple[tuple[Unit, Candidate], tuple[Unit, Candidate]]] = []
+        while pending:
+            first_start, first_end = pending[0]
+            anchor = bisect_right(starts, first_start) - 1
+            begin = starts[anchor]
+            end = starts[anchor + 1] if anchor + 1 < len(starts) else len(text)
+            low = max(begin, min(first_start - SECTION_CHARS // 2, end - SECTION_CHARS))
+            high = min(end, low + SECTION_CHARS)
+            # Whole lines, never less than the mention itself.
+            if low > begin:
+                line = text.find("\n", low, first_start)
+                low = line + 1 if line >= 0 else low
+            if high < end:
+                line = text.rfind("\n", first_end, high)
+                high = line + 1 if line >= 0 else high
+            high = max(high, first_end)
+            inside = tuple((a, b) for a, b in pending if low <= a and b <= high)
+            pending = [span for span in pending if span not in inside]
+            parts.append(
+                (
+                    (unit, replace(candidate, mention=inside[0], mentions=inside)),
+                    _section(unit, candidate, inside, begin, low, high),
+                )
+            )
+        return parts
+
+
+# The view unit of text[low:high]: its offsets are its own, its heading path and the introduction
+# that precedes it come from the fragment.
+def _section(
+    unit: Unit,
+    candidate: Candidate,
+    mentions: tuple[tuple[int, int], ...],
+    begin: int,
+    low: int,
+    high: int,
+) -> tuple[Unit, Candidate]:
+    text = unit.text
+    path: list[tuple[int, str]] = []
+    for line in text[:low].splitlines():
+        heading = _MARKDOWN.match(line)
+        if heading:
+            level = len(heading[1])
+            path = [item for item in path if item[0] < level] + [(level, heading[2])]
+    headings = [unit.passage.heading, *(title for _, title in path)]
+    governing = text[begin : text.find("\n", begin) % (len(text) + 1)].strip()
+    if begin < low and governing and not _MARKDOWN.match(governing) and len(governing) <= 120:
+        headings.append(governing)
+    before = text[:low].rstrip()
+    introduction = before[before.rfind("\n\n") + 1 :].strip()
+    scope = (
+        ((unit.start + before.rfind(introduction), unit.start + len(before)),)
+        if before.endswith(":") and len(introduction) <= 600
+        else ()
+    )
+
+    def shift(spans: tuple[tuple[int, int], ...]) -> tuple[tuple[int, int], ...]:
+        return tuple((a - low, b - low) for a, b in spans)
+
+    local = replace(candidate, mention=shift(mentions)[0], mentions=shift(mentions))
+    return (
+        replace(
+            unit,
+            start=unit.start + low,
+            end=unit.start + high,
+            headings=tuple(headings),
+            candidates=tuple(
+                replace(other, mention=shift((other.mention,))[0], mentions=shift(other.mentions))
+                for other in unit.candidates
+                if low <= other.mention[0] and other.mention[1] <= high
+            ),
+            scope=scope,
+            table_header=None,
+            condition_mentions=tuple(
+                (identifier, (a - low, b - low))
+                for identifier, (a, b) in unit.condition_mentions
+                if low <= a and b <= high
+            ),
+            section=True,
+        ),
+        local,
+    )

@@ -10,6 +10,9 @@ from typing import Literal, cast
 
 Language = Literal["ro", "en"]
 LANGUAGES: tuple[Language, ...] = ("ro", "en")
+# Level 1's rankings (tops, scores, warnings, evidence) are built from the Romanian index only and
+# read by both languages (plan 2026-12-11, P2): English shows the aligned English fragments.
+RANKING_LANGUAGE: Language = "ro"
 _language: ContextVar[Language] = ContextVar("application_language", default="ro")
 
 

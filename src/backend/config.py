@@ -405,6 +405,9 @@ class Settings:
     herb_association_ai_max_output_tokens: int = 2048
     herb_association_ai_timeout_seconds: int = 900
     herb_association_ai_keep_alive_seconds: int = -1
+    # Level 1 sends the model the sections around the mentions instead of a long fragment (plan
+    # 2026-12-11, P3).
+    herb_association_sections: bool = False
     herb_association_build_timeout_seconds: int = 7200
     herb_association_ai_max_requests: int = 1000
     herb_safety_ai_max_requests: int = 10000
@@ -606,6 +609,7 @@ class Settings:
             herb_association_ai_keep_alive_seconds=_int(
                 "HERB_ASSOCIATION_AI_KEEP_ALIVE_SECONDS", -1, minimum=-1, env=env
             ),
+            herb_association_sections=_bool("HERB_ASSOCIATION_SECTIONS", False, env=env),
             herb_association_build_timeout_seconds=_int(
                 "HERB_ASSOCIATION_BUILD_TIMEOUT_SECONDS", 7200, env=env
             ),

@@ -13,23 +13,21 @@ from backend.ai.herb_association_classification import (
     Work,
     cache_key,
     classification_prompt,
+    decide,
     group_fragment_works,
     pack_batches,
+    parse_response,
     relation_id,
     semantic_config,
     serialize_batch,
-    validate_cached,
-    validate_response,
     verified_recommendation,
 )
 from backend.ai.herb_association_rules import (
     classify_rule,
     combine_fragment_decisions,
-    content_hash,
     scoped_warning,
 )
 from backend.ai.herb_association_scope import LocalConditionScope
-from backend.ai.herb_caution_projection import model_projections
 from backend.ai.herb_caution_repository import CautionRepository
 from backend.ai.herb_positive_repository import PositiveRepository
 from backend.ai.herb_product_safety_repository import ProductSafetyRepository
@@ -59,7 +57,10 @@ def run_positive_ranking(
     cancel: Callable[[], None] | None = None,
     on_progress: Callable[[Mapping[str, Any]], None] | None = None,
     herb_limit: int | None = None,
+    known_digest: str | None = None,
 ) -> dict:
+    # `known_digest` (nothing left to ask, see refresh_positive_ranking) stands for the model's
+    # identity, so that the run is prepared and published without reaching the model.
     # `herb_limit` (the popup's dataset size) classifies only the ambiguous pairs of the first N
     # plants that still have some, keeps the answers in the cache and returns before the ranking is
     # prepared: nothing is published, the next run on all the data finds those answers cached.
@@ -78,11 +79,19 @@ def run_positive_ranking(
     if parse_safety_scope(settings.herb_safety_extension_products).mode != "off":
         safety = None
     started = time.monotonic()
+    stage_seconds: dict[str, float] = {}
+
+    def timed(stage: str, since: float) -> float:
+        now = time.monotonic()
+        stage_seconds[stage] = round(stage_seconds.get(stage, 0.0) + now - since, 1)
+        return now
+
     counters: dict = {
         "run_id": resume or str(uuid4()),
         "requests": 0,
         "completed": 0,
         "progress_stage": "analysis",
+        "stage_seconds": stage_seconds,
     }
     safety_coordinator: ProductSafetyCoordinator | None = None
     stopped = threading.Event()
@@ -122,7 +131,7 @@ def run_positive_ranking(
         ):
             if publish:
                 counters["progress_stage"] = "publication"
-                publication_digest = model_digest(settings)
+                publication_digest = known_digest or model_digest(settings)
                 if caution is None:
                     repository.publish(publish, settings, digest=publication_digest)
                 else:
@@ -134,6 +143,7 @@ def run_positive_ranking(
                 if safety is not None and safety.is_ready(publish):
                     safety.publish(publish, settings, digest=publication_digest)
                     counters["safety_run_id"] = publish
+                timed("publication", started)
                 counters.update(run_id=publish, status="published")
                 return counters
             data = repository.read_snapshot()
@@ -142,9 +152,14 @@ def run_positive_ranking(
             prompt = classification_prompt()
             if semantic_config(settings) != semantic:
                 raise ValueError("POSITIVE_CONFIGURATION_CHANGED")
-            digest = repository.analysis_digest(semantic) if analyze else model_digest(settings)
+            digest = repository.analysis_digest(semantic) if analyze else known_digest
+            digest = digest or (None if analyze else model_digest(settings))
             rules, ambiguous = {}, []
-            retained = {}
+            retained: dict[str, list] = {}
+            # An ambiguous relation asks one part, or one per section of a long fragment: the
+            # relation it verifies and the view the model is shown.
+            asked: dict[str, list[str]] = {}
+            views: dict[str, Work] = {}
             groups = group_fragment_works(data.works, data.conditions)
             members = {relation_id(group.work): group.evidence for group in groups}
             data = replace(data, works=tuple(work for group in groups for work in group.evidence))
@@ -174,38 +189,37 @@ def run_positive_ranking(
                 if recommendation is not None:
                     resolved.append(recommendation)
                 if any(decision is None for decision in local):
-                    ambiguous.append(work)
+                    parts = scope_catalog.model_parts(
+                        work, sections=settings.herb_association_sections
+                    )
+                    for part, view in parts:
+                        ambiguous.append(part)
+                        views[relation_id(part)] = view
+                    asked[relation_id(work)] = [relation_id(part) for part, _ in parts]
                     retained[relation_id(work)] = resolved
                 else:
                     decision = combine_fragment_decisions(resolved)
                     rules.update({relation_id(original): decision for original in group.evidence})
             keys = {
                 relation_id(w): cache_key(
-                    w,
+                    views[relation_id(w)],
                     {
                         **semantic,
                         "herb_name": data.names[w[1].herb_id],
                         "condition_name": data.conditions[w[1].condition_id],
                         "condition_synonyms": data.condition_synonyms.get(w[1].condition_id, ()),
-                        "scope_catalog": data.manifest.get("conditions")
-                        or content_hash([data.conditions, data.condition_synonyms]),
                     },
                     digest or "unverified",
                 )
                 for w in ambiguous
             }
             cached = repository.cached(list(keys.values())) if digest else {}
-            # Cache stores offsets rather than quotations. Reject malformed or out-of-range entries.
-            for work in ambiguous:
-                cached_decision = cached.get(keys[relation_id(work)])
-                if cached_decision is None:
-                    continue
-                validate_cached(cached_decision, work)
             unresolved: dict[str, Work] = {}
             for work in ambiguous:
                 key = keys[relation_id(work)]
                 if key not in cached:
-                    unresolved.setdefault(key, work)
+                    unresolved.setdefault(key, views[relation_id(work)])
+            key_of_view = {relation_id(view): key for key, view in unresolved.items()}
             # The plants that still need the model: the popup's "all" total, and the ones a run on
             # part of the data takes (lowest ids first).
             herbs_pending = sorted({work[1].herb_id for work in unresolved.values()})
@@ -233,11 +247,15 @@ def run_positive_ranking(
                 rules=len(rules),
                 ambiguous=len(ambiguous),
                 cache_hits=sum(
-                    len(members[identifier]) for identifier, key in keys.items() if key in cached
+                    len(members[identifier])
+                    for identifier, parts in asked.items()
+                    if all(keys[part] in cached for part in parts)
                 ),
+                reference_names=data.reference_count,
                 batches=len(batches),
                 digest_verified=not analyze,
             )
+            stage = timed("analysis", started)
             if analyze:
                 counters.update(status="analyzed", model_digest=digest)
                 return counters
@@ -304,22 +322,13 @@ def run_positive_ranking(
                     ):
                         raw = client.complete_json(system, payload, max_tokens)
                         checkpoint()
-                        results = validate_response(
-                            raw,
-                            batch,
-                            scope_catalog=scope_catalog,
-                            max_passage_chars=settings.herb_association_ai_max_passage_chars,
-                        )
                         entries = {
-                            keys[identifier]: decision for identifier, decision in results.items()
+                            key_of_view[relation_id(view)]: answer
+                            for view, answer in zip(
+                                batch, parse_response(raw, len(batch)), strict=True
+                            )
                         }
                         write_when_free(repository.save_cache, entries)
-                        if caution is not None:
-                            projected = model_projections(raw, batch, results)
-                            write_when_free(
-                                caution.save_cache,
-                                {keys[key]: value for key, value in projected.items()},
-                            )
                     cached.update(entries)
                     counters["completed"] += 1
                     if on_progress is not None:
@@ -328,30 +337,41 @@ def run_positive_ranking(
                 if client is not None:
                     client.http.close()
             if herb_limit is not None:
+                timed("requests", stage)
                 counters["status"] = "warmed"
                 return counters
+            stage = timed("requests", stage)
             counters["progress_stage"] = "ranking_preparation"
             if semantic_config(settings) != semantic or classification_prompt() != prompt:
                 raise ValueError("POSITIVE_CONFIGURATION_CHANGED")
-            if model_digest(settings) != digest:
+            if known_digest is None and model_digest(settings) != digest:
                 raise ValueError("POSITIVE_MODEL_CHANGED")
-            evidence_keys = {
-                relation_id(original): key
-                for identifier, key in keys.items()
-                for original in members[identifier]
-            }
-            decisions = {
-                **rules,
-                **{
-                    relation_id(original): combine_fragment_decisions(
-                        [cached[key], *retained[identifier]]
+            # The cached answers are judged by today's verification, then joined with the rules.
+            parts_by_id = {relation_id(work): work for work in ambiguous}
+            decisions = dict(rules)
+            evidence_keys = {}
+            for identifier, parts in asked.items():
+                judged = [
+                    decide(
+                        cached[keys[part]],
+                        parts_by_id[part],
+                        scope_catalog=scope_catalog,
+                        max_passage_chars=settings.herb_association_ai_max_passage_chars,
                     )
-                    for identifier, key in keys.items()
-                    for original in members[identifier]
-                },
-            }
+                    for part in parts
+                ]
+                decision = combine_fragment_decisions([*judged, *retained[identifier]])
+                for original in members[identifier]:
+                    decisions[relation_id(original)] = decision
+                    # The answer of the part that holds this mention.
+                    part = next(
+                        (p for p in parts if original[1].mention in parts_by_id[p][1].mentions),
+                        parts[0],
+                    )
+                    evidence_keys[relation_id(original)] = keys[part]
             counters["elapsed_seconds"] = round(time.monotonic() - started, 3)
             repository.finish(counters["run_id"], data, decisions, evidence_keys, counters)
+            stage = timed("preparation", stage)
             if caution is not None:
                 counters["progress_stage"] = "caution_preparation"
                 projected_run = caution.prepare(counters["run_id"], settings)
@@ -359,6 +379,7 @@ def run_positive_ranking(
                     caution_run_id=projected_run["run_id"],
                     caution_unknown_count=projected_run["unknown_count"],
                 )
+                timed("caution", stage)
             if safety_coordinator is not None:
                 safety_coordinator.prepare(client_factory=make_client, digest_verifier=model_digest)
             counters["status"] = "ready"
@@ -379,10 +400,17 @@ def refresh_positive_ranking(
     cancel: Callable[[], None] | None = None,
     on_progress: Callable[[Mapping[str, Any]], None] | None = None,
     herb_limit: int | None = None,
+    start_model: Callable[[], None] = lambda: None,
 ) -> dict:
+    # `start_model` runs only when the analysis finds relations to ask: with every answer cached the
+    # run is prepared and published without the model.
     hooks: dict[str, Any] = {} if cancel is None else {"cancel": cancel}
-    run_positive_ranking(settings, analyze=True, **hooks)
+    analysis = run_positive_ranking(settings, analyze=True, **hooks)
     options: dict[str, Any] = dict(hooks)
+    if analysis.get("batches") == 0 and analysis.get("model_digest"):
+        options["known_digest"] = hooks["known_digest"] = analysis["model_digest"]
+    else:
+        start_model()
     if on_progress is not None:
         options["on_progress"] = on_progress
     if herb_limit is not None:
@@ -392,6 +420,11 @@ def refresh_positive_ranking(
         return prepared
     published = run_positive_ranking(settings, publish=prepared["run_id"], **hooks)
     # Publication sends no classification requests; retain the preparation total in the summary.
+    published["stage_seconds"] = {
+        "first_analysis": analysis.get("stage_seconds", {}).get("analysis", 0.0),
+        **prepared.get("stage_seconds", {}),
+        **published.get("stage_seconds", {}),
+    }
     published.update(
         requests=prepared["requests"],
         completed=prepared["completed"],

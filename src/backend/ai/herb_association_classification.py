@@ -36,7 +36,29 @@ from backend.core.operation_context import checkpoint, remaining_timeout
 PROMPT_PATH = Path(__file__).parent / "prompts" / "herb_association_classification_system.md"
 TRANSPORT_PATH = PROMPT_PATH.with_name("herb_association_classification_transport.md")
 Work = tuple[Unit, Candidate]
-CODE_LABELS: tuple[Label, ...] = ("unclear", "positive", "caution")
+# Part of the answer cache's key: bump it when the shape of what the model is sent changes.
+ANSWER_VERSION = 1
+# The parts of the level's semantics the model itself sees; the rest (rules, verification, catalog)
+# runs again on every build over the cached answers, so changing it sends no request.
+_KEY_FIELDS = (
+    "language",
+    "prompt",
+    "transport",
+    "model",
+    "context",
+    "temperature",
+    "herb_name",
+    "condition_name",
+    "condition_synonyms",
+)
+
+
+# The model's raw answer about one relation: what herb_positive_answers keeps.
+@dataclass(frozen=True)
+class Answer:
+    local_condition: str
+    recommendation: bool
+    prohibition: bool
 
 
 def classification_prompt(*, include_warnings: bool = False) -> str:
@@ -267,13 +289,14 @@ def semantic_config(settings: Settings) -> dict[str, Any]:
         "catalog_policy": content_hash(
             Path(__file__).with_name("herb_positive_repository.py").read_text(encoding="utf-8")
         ),
-        "cache_semantics": 6,
+        "cache_semantics": 7,
         "scope_policy": content_hash(
             Path(__file__).with_name("herb_association_scope.py").read_text(encoding="utf-8")
         ),
         "model": settings.herb_association_ai_model,
         "context": settings.herb_association_ai_context_tokens,
         "temperature": 0,
+        "sections": settings.herb_association_sections,
     }
 
 
@@ -282,23 +305,37 @@ def relation_id(work: Work) -> str:
     return content_hash([unit.identity, asdict(candidate)])
 
 
+# Exactly the text and context a unit is sent with.
+def _unit_payload(unit: Unit) -> dict[str, Any]:
+    context = source_context(unit)
+    payload: dict[str, Any] = {
+        "text": unit.text,
+        "headings": context["headings"],
+        "introductions": context["introductions"],
+        "table_header": context["table_header"],
+    }
+    if unit.section:
+        payload["note"] = (
+            "This text is one section of a longer fragment: the section that governs the mentions."
+        )
+    return payload
+
+
+# Identity of one answer: what the model saw of the relation, and the model. No document, chunk or
+# catalog id, so a catalog correction asks again only where the model would see something else.
 def cache_key(work: Work, semantic: dict[str, Any], digest: str) -> str:
     unit, candidate = work
-    # Document/chunk IDs and timeouts are intentionally absent from semantic cache identity.
-    policy = {
-        key: value
-        for key, value in semantic.items()
-        if key
-        not in {
-            "rules",
-            "rules_policy",
-            "catalog_policy",
-            "schema",
-            "transport",
-            "transport_policy",
-        }
-    }
-    return content_hash([unit.text, source_context(unit), asdict(candidate), policy, digest])
+    mentions = candidate.mentions or (candidate.mention,)
+    return content_hash(
+        [
+            ANSWER_VERSION,
+            _unit_payload(unit),
+            mentions,
+            [unit.text[a:b] for a, b in mentions],
+            {key: semantic[key] for key in _KEY_FIELDS if key in semantic},
+            digest,
+        ]
+    )
 
 
 # Keep model input whole and derive concise evidence spans only for persisted provenance.
@@ -332,13 +369,7 @@ def serialize_batch(
         unit, candidate = work
         unit_key = unit_ids.setdefault(unit.identity, f"u{len(unit_ids)}")
         if unit_key not in units:
-            context = source_context(unit)
-            units[unit_key] = {
-                "text": unit.text,
-                "headings": context["headings"],
-                "introductions": context["introductions"],
-                "table_header": context["table_header"],
-            }
+            units[unit_key] = _unit_payload(unit)
         relations.append(
             {
                 "id": f"r{position}",
@@ -465,14 +496,9 @@ def pack_batches(
     return result
 
 
-def validate_response(
-    raw: Any,
-    batch: list[Work],
-    *,
-    scope_catalog: LocalConditionScope,
-    max_passage_chars: int = 1000,
-    allow_warnings: bool = False,
-) -> dict[str, Decision]:
+# The structure of the answer only; whether the source supports it is decide()'s, so that the raw
+# answers can be kept and judged again by a later verification.
+def parse_response(raw: Any, count: int, *, allow_warnings: bool = False) -> list[Answer]:
     if (
         not isinstance(raw, dict)
         or set(raw)
@@ -480,11 +506,12 @@ def validate_response(
         or not isinstance(raw["relations"], dict)
     ):
         raise ValueError("POSITIVE_INVALID_RESPONSE")
-    expected = {f"r{position}": work for position, work in enumerate(batch)}
-    if raw["relations"].keys() != expected.keys():
+    expected = [f"r{position}" for position in range(count)]
+    if raw["relations"].keys() != set(expected):
         raise ValueError("POSITIVE_INCOMPLETE_RESPONSE")
-    decisions = {}
-    for identifier, entry in raw["relations"].items():
+    answers = []
+    for identifier in expected:
+        entry = raw["relations"][identifier]
         fields = {"local_condition", "recommendation", "prohibition"}
         if (
             not isinstance(entry, dict)
@@ -495,48 +522,46 @@ def validate_response(
             or type(entry["prohibition"]) is not bool
         ):
             raise ValueError("POSITIVE_INVALID_RELATION")
-        unit, candidate = expected[identifier]
-        evidence_span = _evidence_span(unit, candidate, max_passage_chars)
-        label: Label = "unclear"
-        spans: tuple[tuple[int, int], ...] = ()
-        if scope_catalog.verifies(
-            unit,
-            candidate,
-            entry["local_condition"],
-            None,
-            evidence_span,
-        ):
-            label = (
-                "positive"
-                if entry["recommendation"]
-                else "caution"
-                if entry["prohibition"]
-                else "unclear"
-            )
-            if label != "unclear":
-                spans = (evidence_span,)
-        decisions[relation_id(expected[identifier])] = Decision(label, "model", "", spans)
-    return decisions
+        answers.append(Answer(**entry))
+    return answers
 
 
-# Cached canonical source offsets are independent of the full-text wire representation.
-def validate_cached(decision: Decision, work: Work) -> None:
-    unit, _ = work
-    if (
-        decision.origin != "model"
-        or decision.label not in CODE_LABELS
-        or len(decision.quotes) not in ((0,) if decision.label == "unclear" else (1,))
-        or len(set(decision.quotes)) != len(decision.quotes)
-    ):
-        raise ValueError("POSITIVE_INVALID_CACHE")
-    for a, b in decision.quotes:
-        if (
-            type(a) is not int
-            or type(b) is not int
-            or not 0 <= a < b <= len(unit.text)
-            or not unit.text[a:b].strip()
-        ):
-            raise ValueError("POSITIVE_INVALID_CACHE")
+# The label of an answer: the source must support the condition the model read.
+def decide(
+    answer: Answer,
+    work: Work,
+    *,
+    scope_catalog: LocalConditionScope,
+    max_passage_chars: int = 1000,
+) -> Decision:
+    unit, candidate = work
+    evidence_span = _evidence_span(unit, candidate, max_passage_chars)
+    label: Label = "unclear"
+    spans: tuple[tuple[int, int], ...] = ()
+    if scope_catalog.verifies(unit, candidate, answer.local_condition, None, evidence_span):
+        label = (
+            "positive" if answer.recommendation else "caution" if answer.prohibition else "unclear"
+        )
+        if label != "unclear":
+            spans = (evidence_span,)
+    return Decision(label, "model", "", spans)
+
+
+def validate_response(
+    raw: Any,
+    batch: list[Work],
+    *,
+    scope_catalog: LocalConditionScope,
+    max_passage_chars: int = 1000,
+    allow_warnings: bool = False,
+) -> dict[str, Decision]:
+    answers = parse_response(raw, len(batch), allow_warnings=allow_warnings)
+    return {
+        relation_id(work): decide(
+            answer, work, scope_catalog=scope_catalog, max_passage_chars=max_passage_chars
+        )
+        for answer, work in zip(answers, batch, strict=True)
+    }
 
 
 def model_digest(settings: Settings) -> str:

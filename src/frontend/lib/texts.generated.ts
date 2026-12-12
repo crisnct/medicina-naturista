@@ -1065,12 +1065,9 @@ export const TEXT_PARAMETERS = {
   "interface.learning_error_environment": [],
   "interface.learning_error_code": [],
   "interface.learning_error_log": [],
-  "interface.learning_notice": [
-    "name"
-  ],
+  "interface.learning_notice": [],
   "interface.learning_notice_eta": [
-    "eta",
-    "name"
+    "eta"
   ],
   "interface.learning_warnings": [],
   "interface.learning_warnings_tooltip": [],

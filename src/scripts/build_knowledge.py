@@ -91,7 +91,7 @@ from backend.ai.knowledge_repository import Fragment, IndexSnapshot, KnowledgeRe
 from backend.ai.vllm_embed_server import running_embedding_server
 from backend.config import Settings, configure_settings, knowledge_languages
 from backend.core.admin_notices import REJECTION_MIN_CANDIDATES, REJECTION_SHARE_ALERT
-from backend.core.language import LANGUAGES, Language, language_scope
+from backend.core.language import LANGUAGES, RANKING_LANGUAGE, Language, language_scope
 from backend.core.learning import (
     FORMULA_LEVEL,
     IMPLEMENTED_LEVELS,
@@ -1497,13 +1497,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     logging.getLogger("httpx").setLevel(logging.WARNING)
     settings = Settings.from_env(dotenv=True)
     configure_settings(settings)
-    # The levels 1 and 2 are the index's own (herb rankings, safety lists): both index languages,
-    # whatever the knowledge languages are.
+    # The levels 1 and 2 are the index's own (herb rankings, safety lists), whatever the knowledge
+    # languages are: the safety lists in both index languages, the rankings in Romanian alone.
     enabled = (
-        LANGUAGES
-        if arguments.level in (POSITIVE_LEVEL, SAFETY_LEVEL)
+        (RANKING_LANGUAGE,)
+        if arguments.level == POSITIVE_LEVEL
+        else LANGUAGES
+        if arguments.level == SAFETY_LEVEL
         else knowledge_languages(settings)
     )
+    if arguments.level == POSITIVE_LEVEL and arguments.language not in ("all", RANKING_LANGUAGE):
+        print(
+            "KNOWLEDGE_LANGUAGE_DISABLED: level 1 is built in Romanian; English reads it",
+            file=sys.stderr,
+        )
+        return 2
     if arguments.language != "all" and arguments.language not in enabled:
         print(
             f"KNOWLEDGE_LANGUAGE_DISABLED: the knowledge is built for {', '.join(enabled)} only; "

@@ -9,10 +9,11 @@ from psycopg import Connection
 from backend.ai import condition_repository
 from backend.ai.conditions import ConditionDictionary
 from backend.ai.herb_caution_repository import clear_verified_cautions
-from backend.ai.herb_positive_repository import active_key
+from backend.ai.herb_positive_repository import ACTIVE_KEY, unavailable
 from backend.ai.herb_positive_repository import active_run as verify_active_run
 from backend.config import Settings
-from backend.core.language import current_language
+from backend.core.errors import ApplicationError
+from backend.core.language import RANKING_LANGUAGE, current_language, language_scope
 
 # Full verification re-reads the whole catalog and every evidence row (seconds), so it runs once
 # per published state: startup, then again only when sync_metadata changes. Out-of-band edits
@@ -41,18 +42,24 @@ condition_repository.cache_clear_hooks.append(_condition_rows.clear)
 # One read per request: callers pass the result on instead of re-reading sync_metadata.
 def published_state(connection: Connection) -> tuple[str | None, str]:
     rows = connection.execute("SELECT key,value FROM sync_metadata ORDER BY key").fetchall()
-    return dict(rows).get(active_key()), hashlib.sha256(repr(rows).encode()).hexdigest()
+    return dict(rows).get(ACTIVE_KEY), hashlib.sha256(repr(rows).encode()).hexdigest()
 
 
 def active_run(
     connection: Connection, settings: Settings, state: tuple[str | None, str] | None = None
 ) -> str:
-    language = current_language()
     active, digest = state or published_state(connection)
-    if active is not None and _verified.get(language) == (active, digest):
+    if active is not None and _verified.get(RANKING_LANGUAGE) == (active, digest):
         return active
-    run_id = verify_active_run(connection, settings)
-    _verified[language] = (run_id, digest)
+    try:
+        with language_scope(RANKING_LANGUAGE):
+            run_id = verify_active_run(connection, settings)
+    except ApplicationError as error:
+        # The ranking's own message is the reader's, not the ranking language's.
+        if error.code not in {"POSITIVE_RANKING_STALE", "POSITIVE_RANKING_NOT_READY"}:
+            raise
+        raise unavailable(error.code == "POSITIVE_RANKING_STALE") from None
+    _verified[RANKING_LANGUAGE] = (run_id, digest)
     return run_id
 
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from typing import Any, Literal
 from uuid import UUID, uuid4
 
@@ -12,7 +12,14 @@ from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
 from backend.ai import db
-from backend.ai.herb_association_classification import group_fragment_works, semantic_config
+from backend.ai.herb_alignment import align_english
+from backend.ai.herb_association_classification import (
+    Answer,
+    decide,
+    group_fragment_works,
+    relation_id,
+    semantic_config,
+)
 from backend.ai.herb_association_rules import content_hash
 from backend.ai.herb_association_scope import LocalConditionScope
 from backend.ai.herb_caution_projection import (
@@ -20,9 +27,9 @@ from backend.ai.herb_caution_projection import (
     CautionDecision,
     combine_projections,
     corroborate_projection,
-    decode_projection,
     list_prohibition,
     local_projection,
+    project_answer,
 )
 from backend.ai.herb_positive_repository import (
     PositiveRepository,
@@ -38,7 +45,7 @@ from backend.ai.herb_positive_repository import (
 )
 from backend.config import Settings
 from backend.core.errors import ApplicationError
-from backend.core.language import current_language
+from backend.core.language import RANKING_LANGUAGE, current_language
 from backend.core.operation_context import checkpoint
 from backend.core.texts import tr
 
@@ -136,7 +143,7 @@ def active_caution_run(
     row = connection.execute(
         "SELECT run_id::text,positive_run_id::text,status,manifest,projection_version,"
         "expected_count,unknown_count,evidence_hash FROM herb_caution_runs WHERE is_active AND language=%s",
-        (current_language(),),
+        (RANKING_LANGUAGE,),
     ).fetchone()
     if row is None:
         return None, "not_ready"
@@ -153,7 +160,7 @@ def active_caution_run(
         return None, "stale"
     # Integrity re-reads every caution evidence row, so it runs once per published run; see
     # herb_run_cache for the accepted trade-off against out-of-band table edits.
-    identity = (current_language(), *row[:2], *row[5:8])
+    identity = (RANKING_LANGUAGE, *row[:2], *row[5:8])
     if identity not in _verified_cautions:
         try:
             assert_integrity(connection, row[0], positive_run_id, row[5], row[6], row[7])
@@ -167,24 +174,6 @@ def active_caution_run(
 class CautionRepository:
     pool: Callable[[], ConnectionPool] = db.get_pool
 
-    def save_cache(self, entries: dict[str, CautionDecision]) -> None:
-        if not entries:
-            return
-        with PositiveRepository(self.pool).transaction(write=True) as connection:
-            if not schema_available(connection):
-                raise unavailable()
-            with connection.cursor() as cursor:
-                cursor.executemany(
-                    "INSERT INTO herb_caution_cache(cache_key,projection_version,decision) "
-                    "VALUES(%s,%s,%s) ON CONFLICT(cache_key,projection_version) DO UPDATE "
-                    "SET decision=EXCLUDED.decision "
-                    "WHERE herb_caution_cache.decision->>'warning_kind'='unknown'",
-                    [
-                        (key, PROJECTION_VERSION, Jsonb(asdict(value)))
-                        for key, value in entries.items()
-                    ],
-                )
-
     def prepared_for_positive(self, positive_run_id: str) -> str | None:
         with PositiveRepository(self.pool).transaction() as connection:
             if not schema_available(connection):
@@ -196,32 +185,34 @@ class CautionRepository:
             ).fetchone()
             return row[0] if row else None
 
-    # Reconstruct only what the indexed text and existing caches can establish without inference.
+    # Reconstruct only what the indexed text and the stored answers can establish without inference.
     def prepare(self, positive_run_id: str, settings: Settings) -> dict[str, Any]:
         UUID(positive_run_id)
         positive_repository = PositiveRepository(self.pool)
         data = positive_repository.read_snapshot()
         scope_catalog = LocalConditionScope(data.conditions, data.condition_synonyms)
-        local = {
-            (
-                group.work[0].passage.chunk_id,
-                group.work[1].herb_id,
-                group.work[1].condition_id,
-            ): combine_projections(
+        local = {}
+        # The relation the model was asked about, by the fragment, pair and mention of a row.
+        asked = {}
+        for group in group_fragment_works(data.works, data.conditions):
+            unit, candidate = group.work
+            pair = (unit.passage.chunk_id, candidate.herb_id, candidate.condition_id)
+            local[pair] = combine_projections(
                 [
                     local_projection(group.originals),
                     list_prohibition(
                         group.work,
                         scope_catalog=scope_catalog,
-                        condition_name=data.conditions[group.work[1].condition_id],
-                        condition_synonyms=data.condition_synonyms.get(
-                            group.work[1].condition_id, ()
-                        ),
+                        condition_name=data.conditions[candidate.condition_id],
+                        condition_synonyms=data.condition_synonyms.get(candidate.condition_id, ()),
                     ),
                 ]
             )
-            for group in group_fragment_works(data.works, data.conditions)
-        }
+            for part, _ in scope_catalog.model_parts(
+                group.work, sections=settings.herb_association_sections
+            ):
+                for mention in part[1].mentions or (part[1].mention,):
+                    asked[(*pair, *mention)] = part
         with positive_repository.transaction() as connection:
             if not schema_available(connection):
                 raise unavailable()
@@ -242,26 +233,36 @@ class CautionRepository:
             records = connection.execute(
                 "SELECT e.identity,e.chunk_id,e.herb_id,e.medical_condition_id,e.unit_start,"
                 "e.unit_end,e.mention_start,e.mention_end,e.label,e.origin,e.rule_code,"
-                "e.cache_key,e.provenance,p.decision,c.decision,ch.char_count "
-                "FROM herb_positive_evidence e LEFT JOIN herb_positive_cache p USING(cache_key) "
-                "LEFT JOIN herb_caution_cache c ON c.cache_key=e.cache_key AND c.projection_version=%s "
-                "JOIN chunks ch ON ch.chunk_id=e.chunk_id WHERE e.run_id=%s ORDER BY e.identity",
-                (PROJECTION_VERSION, positive_run_id),
+                "e.cache_key,e.provenance,a.local_condition,a.recommendation,a.prohibition "
+                "FROM herb_positive_evidence e LEFT JOIN herb_positive_answers a USING(cache_key) "
+                "WHERE e.run_id=%s ORDER BY e.identity",
+                (positive_run_id,),
             ).fetchall()
         projected = []
         unknown = 0
-        for row in records:
+        # One verification per answered relation; fragment by fragment, so that the verification
+        # reads each fragment's sections once.
+        judged: dict[tuple[str, Answer], CautionDecision] = {}
+        for row in sorted(records, key=lambda record: record[1]):
             checkpoint()
             base = CautionDecision(
                 "unknown", row[8] in {"positive", "mixed"}, row[9], "historical_unknown"
             )
-            if row[14] is not None:
-                base = decode_projection(row[14])
-                if any(b > row[15] for _, b in base.quotes):
-                    raise ValueError("CAUTION_INVALID_CACHE")
-            elif row[13] is not None and row[13].get("label") == "caution":
-                # This is only a historical model claim; scoped source support is checked below.
-                base = CautionDecision("prohibition", False, "model", "existing_model_caution")
+            work = asked.get((row[1], row[2], row[3], row[6], row[7]))
+            if row[13] is not None and work is not None:
+                answer = Answer(row[13], row[14], row[15])
+                key = (relation_id(work), answer)
+                if key not in judged:
+                    judged[key] = project_answer(
+                        answer,
+                        decide(
+                            answer,
+                            work,
+                            scope_catalog=scope_catalog,
+                            max_passage_chars=settings.herb_association_ai_max_passage_chars,
+                        ),
+                    )
+                base = judged[key]
             decision = corroborate_projection(
                 base,
                 local.get(
@@ -363,6 +364,7 @@ class CautionRepository:
                 raise ValueError("POSITIVE_MODEL_CHANGED")
             assert_positive_integrity(connection, row[0], positive[4], positive[5])
             assert_integrity(connection, run_id, row[0], row[5], row[6], row[7])
+            align_english(connection, row[0])
             if data.active != row[0]:
                 if positive_digest is None:
                     raise ValueError("CAUTION_PUBLICATION_CONFLICT")

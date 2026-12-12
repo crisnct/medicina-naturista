@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import dataclass, field, replace
 from typing import Any
 from uuid import UUID
 
@@ -14,7 +15,13 @@ from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
 from backend.ai import db
-from backend.ai.herb_association_classification import Work, relation_id, semantic_config
+from backend.ai.herb_alignment import align_english
+from backend.ai.herb_association_classification import (
+    Answer,
+    Work,
+    relation_id,
+    semantic_config,
+)
 from backend.ai.herb_association_rules import (
     POSITIVE_RANKING_VERSION,
     Decision,
@@ -60,6 +67,8 @@ class Snapshot:
     categories: tuple[tuple[int, str], ...] = ()
     condition_synonyms: dict[int, tuple[str, ...]] = field(default_factory=dict)
     preferred_names: dict[str, int] = field(default_factory=dict)
+    # The common names resolved to a reference species (reference_species).
+    reference_count: int = 0
 
 
 # Only regional aliases yield to a unique primary Romanian name; other collisions stay ambiguous.
@@ -83,6 +92,51 @@ def _preferred_names(catalog: list, aliases: list) -> dict[str, int]:
                 for identifier, kinds in owners.items()
             ):
                 result[name] = preferred
+    return result
+
+
+# One species for each Romanian product name several species share (plan 2026-12-11, C1): the one
+# whose Latin name the most Romanian fragments write, then the one with most catalog names, then
+# the lowest id. The common name's mentions are attributed to it; the others keep their explicit
+# mentions only. Computed from the corpus and the catalog, never written into the catalog.
+def reference_species(connection: Connection) -> dict[str, tuple[int, str, int, int, int]]:
+    shared: dict[str, list[tuple[int, str]]] = {}
+    for identifier, romanian, latin in connection.execute(
+        "SELECT id,ro,latin FROM herbs ORDER BY id"
+    ).fetchall():
+        name = normalize_herb_name(romanian or "")
+        if name:
+            shared.setdefault(name, []).append((identifier, latin or ""))
+    shared = {name: species for name, species in shared.items() if len(species) > 1}
+    if not shared:
+        return {}
+    # Read once and matched here: the same substring count in SQL outlasts the statement timeout.
+    # Only the Latin names whose first word the fragment writes are looked for.
+    by_first: dict[str, list[tuple[int, str]]] = {}
+    for items in shared.values():
+        for identifier, latin in items:
+            words = re.findall(r"\w+", latin.lower())
+            if words:
+                by_first.setdefault(words[0], []).append((identifier, latin.lower()))
+    written: dict[int, int] = {}
+    for (text,) in connection.execute("SELECT text FROM chunks WHERE language='ro'"):
+        checkpoint()
+        lowered = text.lower()
+        for word in set(re.findall(r"\w+", lowered)) & by_first.keys():
+            for identifier, latin in by_first[word]:
+                if latin in lowered:
+                    written[identifier] = written.get(identifier, 0) + 1
+    aliases = dict(
+        connection.execute(
+            "SELECT herb_id,count(*)::int FROM herb_aliases GROUP BY herb_id"
+        ).fetchall()
+    )
+    result = {}
+    for name, items in shared.items():
+        chosen, latin = min(
+            items, key=lambda item: (-written.get(item[0], 0), -aliases.get(item[0], 0), item[0])
+        )
+        result[name] = (chosen, latin, written.get(chosen, 0), aliases.get(chosen, 0), len(items))
     return result
 
 
@@ -154,6 +208,15 @@ def snapshot(connection: Connection) -> Snapshot:
         {identifier: tuple(terms) for identifier, terms in synonyms.items()},
         _preferred_names(catalog, aliases),
     )
+
+
+def read_answers(connection: Connection, keys: list[str]) -> dict[str, Answer]:
+    rows = connection.execute(
+        "SELECT cache_key,local_condition,recommendation,prohibition FROM herb_positive_answers "
+        "WHERE cache_key=ANY(%s)",
+        (keys,),
+    ).fetchall()
+    return {key: Answer(condition, yes, no) for key, condition, yes, no in rows}
 
 
 def evidence_rows(connection: Connection, run_id: str) -> list:
@@ -255,6 +318,15 @@ class PositiveRepository:
     def read_snapshot(self) -> Snapshot:
         with self.transaction() as connection:
             data = snapshot(connection)
+            reference = reference_species(connection)
+            data = replace(
+                data,
+                preferred_names={
+                    **data.preferred_names,
+                    **{name: chosen[0] for name, chosen in reference.items()},
+                },
+                reference_count=len(reference),
+            )
             condition_ids, herb_ids, terms, names, _, _ = read_index_catalogs(connection)
             rows = connection.execute(
                 "SELECT chunk_id,source_relative_path,source_sha256,text_sha256,heading,text,"
@@ -292,37 +364,33 @@ class PositiveRepository:
                 works.extend((unit, candidate) for candidate in unit.candidates)
         return replace(data, works=tuple(works))
 
-    def cached(self, keys: list[str]) -> dict[str, Decision]:
+    # The model's raw answers: each build judges them again (plan 2026-12-11, P1).
+    def cached(self, keys: list[str]) -> dict[str, Answer]:
         if not keys:
             return {}
         with self.transaction() as connection:
-            rows = connection.execute(
-                "SELECT cache_key,decision FROM herb_positive_cache WHERE cache_key=ANY(%s)",
-                (keys,),
-            ).fetchall()
-        return {
-            key: Decision(
-                value["label"],
-                value["origin"],
-                value["rule"],
-                tuple(tuple(s) for s in value["quotes"]),
-            )
-            for key, value in rows
-        }
+            return read_answers(connection, keys)
 
-    def save_cache(self, entries: dict[str, Decision]) -> None:
+    def save_cache(self, entries: dict[str, Answer]) -> None:
         with self.transaction(write=True) as connection:
             with connection.cursor() as cursor:
                 cursor.executemany(
-                    "INSERT INTO herb_positive_cache(cache_key,decision) VALUES(%s,%s) ON CONFLICT DO NOTHING",
-                    [(key, Jsonb(asdict(value))) for key, value in entries.items()],
+                    "INSERT INTO herb_positive_answers(cache_key,local_condition,recommendation,"
+                    "prohibition) VALUES(%s,%s,%s,%s) ON CONFLICT DO NOTHING",
+                    [
+                        (key, a.local_condition, a.recommendation, a.prohibition)
+                        for key, a in entries.items()
+                    ],
                 )
 
+    # The digest the latest run of this model was answered with: what an analysis, or a run with
+    # nothing to ask, keys the answers by without reaching the model.
     def analysis_digest(self, semantic: dict[str, Any]) -> str | None:
         with self.transaction() as connection:
             row = connection.execute(
-                "SELECT model_digest FROM herb_positive_runs WHERE semantic=%s ORDER BY created_at DESC LIMIT 1",
-                (Jsonb(semantic),),
+                "SELECT model_digest FROM herb_positive_runs WHERE semantic->>'model'=%s "
+                "ORDER BY created_at DESC LIMIT 1",
+                (semantic["model"],),
             ).fetchone()
             return row[0] if row else None
 
@@ -466,6 +534,7 @@ class PositiveRepository:
             if row[1] != data.manifest or row[2] != semantic_config(settings):
                 raise unavailable(True)
             assert_integrity(connection, run_id, row[4], row[5])
+            align_english(connection, run_id)
             if data.active == run_id:
                 return
             if data.active != row[3]:

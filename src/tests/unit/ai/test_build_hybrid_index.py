@@ -77,12 +77,12 @@ class ChunkingTests(unittest.TestCase):
             group_works,
             model_digest,
             pack_batches,
+            parse_response,
             quotation_spans,
             relation_id,
             response_schema,
             semantic_config,
             serialize_batch,
-            validate_cached,
             validate_response,
         )
         from backend.ai.herb_association_rules import (
@@ -90,7 +90,6 @@ class ChunkingTests(unittest.TestCase):
             IndexedPassage,
             classify_rule,
             combine_decisions,
-            content_hash,
             extract_units,
             pair_state,
             scoped_warning,
@@ -370,13 +369,13 @@ class ChunkingTests(unittest.TestCase):
             corroborate_projection,
             list_prohibition,
             local_projection,
-            model_projections,
+            project_answer,
         )
 
         both = {"relations": {"r0": {**valid["relations"]["r0"], "prohibition": True}}}
         dual_decisions = validate_response(both, [work])
         self.assertEqual(dual_decisions[identifier].label, "positive")
-        warning = model_projections(both, [work], dual_decisions)[identifier]
+        warning = project_answer(parse_response(both, 1)[0], dual_decisions[identifier])
         self.assertEqual(warning.warning_kind, "prohibition")
         self.assertTrue(warning.has_recommendation)
         self.assertEqual(
@@ -463,9 +462,9 @@ class ChunkingTests(unittest.TestCase):
             validate_response(unclear, [work])[identifier], Decision("unclear", "model", "")
         )
         self.assertEqual(
-            model_projections(unclear, [work], validate_response(unclear, [work]))[
-                identifier
-            ].warning_kind,
+            project_answer(
+                parse_response(unclear, 1)[0], validate_response(unclear, [work])[identifier]
+            ).warning_kind,
             "none",
         )
         config = Settings()
@@ -493,7 +492,6 @@ class ChunkingTests(unittest.TestCase):
                 {
                     **semantic,
                     "schema": 99,
-                    "transport": "different",
                     "transport_policy": "different implementation",
                     "rules": 9,
                     "rules_policy": "new",
@@ -583,9 +581,6 @@ class ChunkingTests(unittest.TestCase):
             conditions,
         )[-1]
         self.assertTrue(all(classify_rule(doses_only, c) is None for c in doses_only.candidates))
-        validate_cached(Decision("positive", "model", "", ((0, 5),)), work)
-        with self.assertRaisesRegex(ValueError, "POSITIVE_INVALID_CACHE"):
-            validate_cached(Decision("positive", "model", "", ((0, len(work[0].text) + 1),)), work)
         listed = extract_units(
             replace(passage, text="# Gastrita\nAlimente recomandate:\n\n- menta, musetel\n"),
             names,
@@ -903,13 +898,10 @@ class ChunkingTests(unittest.TestCase):
                 "herb_name": "menta",
                 "condition_name": "Gastrita",
                 "condition_synonyms": (),
-                "scope_catalog": content_hash([{10: "Gastrita"}, {}]),
             },
             "a" * 64,
         )
-        repository.cached.return_value = {
-            raw_key: Decision("positive", "model", "", ((0, len(consultation.text)),))
-        }
+        repository.cached.return_value = {raw_key: parse_response(valid, 1)[0]}
         with (
             patch("scripts.positive_herb_ranking.model_digest", return_value="a" * 64),
             patch("scripts.positive_herb_ranking.make_client") as make_classifier,

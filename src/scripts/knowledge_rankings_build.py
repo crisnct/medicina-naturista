@@ -60,7 +60,14 @@ def ensure_ollama(settings: Settings) -> None:
 
 
 # The figures of the analysis the popup shows under the progress of level 1.
-DETAIL_COUNTERS = ("pairs", "ambiguous", "cache_hits", "batches", "herbs_pending")
+DETAIL_COUNTERS = (
+    "pairs",
+    "ambiguous",
+    "cache_hits",
+    "batches",
+    "herbs_pending",
+    "reference_names",
+)
 
 
 def build_rankings(
@@ -96,6 +103,11 @@ def build_rankings(
     began = time.monotonic()
     last_progress = 0.0
     totals = [0, 0]
+    started: list[bool] = []
+
+    def start_model() -> None:
+        ensure_ollama(settings)
+        started.append(True)
 
     # Between two requests of the model, never inside one: the answers already given are cached.
     def cancel() -> None:
@@ -122,9 +134,13 @@ def build_rankings(
         repository.progress(run_id, totals[0], counters)
 
     try:
-        ensure_ollama(settings)
         summary = refresh_positive_ranking(
-            settings, cancel=cancel, on_progress=progress, herb_limit=size
+            settings,
+            cancel=cancel,
+            on_progress=progress,
+            herb_limit=size,
+            # Only when there is something to ask.
+            start_model=start_model,
         )
         if summary.get("status") == "warmed":
             # A run on part of the plants only fills the cache: nothing to rank or publish, the
@@ -148,7 +164,12 @@ def build_rankings(
         counters.pop("dataset_size", None)
         counters["phase"] = "scores"
         repository.progress(run_id, totals[0], counters)
+        scored = time.monotonic()
         scores = rebuild_condition_scores()
+        counters["stage_seconds"] = {
+            **summary.get("stage_seconds", {}),
+            "scores": round(time.monotonic() - scored, 1),
+        }
     except OperationCancelled:
         _finish(repository, run_id, totals, counters, "paused")
         raise BuildStopped() from None
@@ -157,13 +178,14 @@ def build_rankings(
         raise
     finally:
         # The model is the host Ollama's: free its memory, as the index build always did.
-        release_index_model(settings)
+        if started:
+            release_index_model(settings)
     counters.update(
         phase="done",
         seconds=round(time.monotonic() - began, 1),
         requests=int(summary.get("requests", 0)),
         cache_hits=int(summary.get("cache_hits", 0)),
-        score_rows=int(scores.get("row_count", 0)) if isinstance(scores, Mapping) else 0,
+        score_rows=int(scores.get("rows", 0)),
     )
     repository.start_run(run_id, totals[1], totals[1])
     repository.progress(run_id, totals[1], counters)

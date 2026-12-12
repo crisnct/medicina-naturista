@@ -1,12 +1,12 @@
-"""Project warnings locally from existing rules and validated model responses; never infer."""
+"""Project warnings locally from existing rules and the model's stored answers; never infer."""
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass, replace
-from typing import Any, Literal
+from typing import Literal
 
-from backend.ai.herb_association_classification import Work, relation_id
+from backend.ai.herb_association_classification import Answer, Work
 from backend.ai.herb_association_rules import Decision, classify_rule, scoped_warning
 from backend.ai.herb_association_scope import LocalConditionScope
 from backend.ai.herb_index_catalog import normalize_herb_name
@@ -25,25 +25,17 @@ class CautionDecision:
     quotes: tuple[tuple[int, int], ...] = ()
 
 
-# Positive validation already checked the booleans, candidate identities and local disease scope.
-def model_projections(
-    raw: dict[str, Any], batch: list[Work], validated: dict[str, Decision]
-) -> dict[str, CautionDecision]:
-    result = {}
-    for position, work in enumerate(batch):
-        identifier = relation_id(work)
-        decision = validated[identifier]
-        entry = raw["relations"][f"r{position}"]
-        kind: WarningKind = "unknown"
-        if decision.label != "unclear":
-            kind = "prohibition" if entry["prohibition"] else "none"
-        elif not entry["prohibition"]:
-            # No warning was asserted; an unsupported positive claim is never transferred.
-            kind = "none"
-        result[identifier] = CautionDecision(
-            kind, decision.label == "positive", "model", "existing_model_response", decision.quotes
-        )
-    return result
+# The warning side of one answer, with the verification's decision about the same answer.
+def project_answer(answer: Answer, decision: Decision) -> CautionDecision:
+    kind: WarningKind = "unknown"
+    if decision.label != "unclear":
+        kind = "prohibition" if answer.prohibition else "none"
+    elif not answer.prohibition:
+        # No warning was asserted; an unsupported positive claim is never transferred.
+        kind = "none"
+    return CautionDecision(
+        kind, decision.label == "positive", "model", "existing_model_response", decision.quotes
+    )
 
 
 # This projection cannot promote a locally resolved candidate into the model request queue.
@@ -231,31 +223,3 @@ def corroborate_projection(model: CautionDecision, local: CautionDecision) -> Ca
             return combine_projections([unsupported, local])
         return unsupported
     return combine_projections([model, local])
-
-
-def decode_projection(value: dict[str, Any]) -> CautionDecision:
-    if (
-        value.get("warning_kind") not in WARNING_KINDS
-        or type(value.get("has_recommendation")) is not bool
-        or value.get("origin") not in {"rule", "model"}
-        or not isinstance(value.get("rule_code"), str)
-        or not isinstance(value.get("quotes"), list)
-    ):
-        raise ValueError("CAUTION_INVALID_CACHE")
-    quotes = []
-    for span in value["quotes"]:
-        if (
-            not isinstance(span, list)
-            or len(span) != 2
-            or any(type(n) is not int for n in span)
-            or not 0 <= span[0] < span[1]
-        ):
-            raise ValueError("CAUTION_INVALID_CACHE")
-        quotes.append(tuple(span))
-    return CautionDecision(
-        value["warning_kind"],
-        value["has_recommendation"],
-        value["origin"],
-        value["rule_code"],
-        tuple(quotes),
-    )

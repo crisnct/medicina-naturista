@@ -187,7 +187,13 @@ aliases for the Windows lock.
   hashes (`ai/knowledge_index_levels.py`) are what the learning window compares. **Never edit
   `ai/herb_association_classification.py`, `herb_association_rules.py`, `herb_positive_repository.py`
   or `herb_association_scope.py` for comments or renames**: their source is part of the ranking's
-  semantic fingerprint (`semantic_config`), so any edit makes every published ranking stale. The
+  semantic fingerprint (`semantic_config`), so any edit makes every published ranking stale. Level 1
+  (plan 2026-12-11, migrations `084`, `085`) is built for Romanian only (`RANKING_LANGUAGE`):
+  readers go through `ai/herb_run_cache.py`, and English sees the fragments aligned in
+  `herb_positive_alignment` (`ai/herb_alignment.py`). Its cache `herb_positive_answers` holds the
+  model's raw answer, keyed only by what the model sees; the verification and the rules run over it
+  on every build, so never store a judged label there. The evaluation set and its scripts are in
+  `aiWork/l1-referinta/` (git-ignored): measure a change of the level there before a full run. The
   chat is closed (`503 LEARNING_IN_PROGRESS`, `GET /api/learning-notice`) while any level runs, and a
   failed run keeps its error (`knowledge_runs.error`, migration `064`) for the admin's error window.
 - Product safety lists (level 2, plan 2026-12-11, migration `078`): the model is told only `safety_identity` (id, latin, ro, en, category, family; never a synonym), which also keys the cache. A published list is valid per product (`herb_product_safety_results.identity_hash`, `valid_products`), not per catalog: readers pass the valid ids to `herb_safety.MESSAGES_SQL`, and an outdated product shows only its source messages. There is no model deduplication (it removed different risks): exact merge, then the deterministic filters (`filter_result`, bump `FILTER_VERSION`). `KNOWLEDGE_L2_MODEL` is `vllm-qwen3.5:4b` by default (the user chose it on 2026-12-11 although it missed the plan's recall gate): a vLLM model goes through `build_knowledge.KnowledgeModel`, `THINKING_TOKENS` is part of its semantics and its cache digest is the hashed catalog name (`vllm_digest`); an `ollama-` model stays serial. Every model translation in the app goes through `ai/product_name_translation.py`: catalog product names are written in the target language before the model sees the text.

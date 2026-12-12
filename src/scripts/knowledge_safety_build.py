@@ -22,7 +22,7 @@ from backend.ai.knowledge_index_levels import safety_model, safety_prompt_sha256
 from backend.ai.knowledge_repository import KnowledgeRepository
 from backend.config import Settings, safety_vllm_choice
 from backend.core.errors import OperationCancelled
-from backend.core.language import LANGUAGES, language_scope
+from backend.core.language import LANGUAGES, RANKING_LANGUAGE, language_scope
 from backend.core.learning import SAFETY_LEVEL, dataset_counters
 from scripts.build_knowledge import BuildStopped, StopSignal
 from scripts.knowledge_rankings_build import host_settings
@@ -155,16 +155,15 @@ def build_safety(
     }
 
 
-# The warnings of the active positive ranking, prepared from the local rules and the cache and
-# published, for each language; no model, a few seconds.
+# The warnings of the active positive ranking, prepared from the local rules and the stored answers
+# and published; Romanian like the ranking, which English reads. No model, a few seconds.
 def build_warnings(settings: Settings) -> dict[str, Any]:
     from scripts.caution_herb_ranking import run_caution_ranking
 
     published: dict[str, Any] = {}
-    for language in LANGUAGES:
-        with language_scope(language):
-            prepared = run_caution_ranking(settings)
-            published[language] = run_caution_ranking(settings, publish=prepared["run_id"])
+    with language_scope(RANKING_LANGUAGE):
+        prepared = run_caution_ranking(settings)
+        published[RANKING_LANGUAGE] = run_caution_ranking(settings, publish=prepared["run_id"])
     return {"level": LEVEL, "warnings": True, "published": True, "runs": published}
 
 

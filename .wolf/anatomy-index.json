@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-12T08:27:39.798Z",
-    "fileCount": 928,
+    "lastScanned": "2026-12-12T18:15:53.472Z",
+    "fileCount": 950,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "0956d1335b74cbbb62deba4a79897db582732c241f3cb338f6944dd7b23a03bd",
-    "storeUpdatedAt": "2026-12-12T08:27:39.850Z",
-    "rootHash": "d2322232dd24c579"
+    "renderedHash": "2c9cfc59e658d20ccbfd5fe18ebe6917c35d9c96ef6d4437ba4fbb670aa62d31",
+    "storeUpdatedAt": "2026-12-12T18:15:53.485Z",
+    "rootHash": "dc04e6328b03cc0e"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -8301,11 +8301,11 @@
     },
     "AGENTS.md": {
       "description": "AGENTS.md",
-      "tokens": 8347,
-      "hash": "6b5c2a7b6bdb4daa",
-      "size": 33437,
-      "mtimeMs": 1796931807299.6904,
-      "updatedAt": "2026-12-10T19:43:27.941Z",
+      "tokens": 8914,
+      "hash": "d0291beb6a0bb0d5",
+      "size": 35705,
+      "mtimeMs": 1797072823758.8113,
+      "updatedAt": "2026-12-12T10:53:43.969Z",
       "source": "hook"
     },
     ".claude/README.md": {
@@ -27293,6 +27293,509 @@
       "size": 562,
       "mtimeMs": 1797058558746.9045,
       "updatedAt": "2026-12-12T06:55:58.912Z",
+      "source": "hook"
+    },
+    "aiWork/l1-referinta/sample.py": {
+      "description": "Build the fixed L1 evaluation set (plan 2026-12-11, F1).",
+      "tokens": 1467,
+      "hash": "8d56872630372717",
+      "size": 5137,
+      "mtimeMs": 1797070793901.0361,
+      "updatedAt": "2026-12-12T10:19:54.139Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "take",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 84,
+          "tokens": 391
+        },
+        {
+          "name": "excerpt",
+          "kind": "fn",
+          "startLine": 85,
+          "endLine": 132,
+          "tokens": 568
+        }
+      ]
+    },
+    "aiWork/l1-referinta/lume.py": {
+      "description": "Shared by sample.py and evaluare.py: the current index, the current code and a local answer cache.",
+      "tokens": 1738,
+      "hash": "256918fa19019abd",
+      "size": 6083,
+      "mtimeMs": 1797070793156.6133,
+      "updatedAt": "2026-12-12T10:19:53.409Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "settings_from_env",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 33,
+          "tokens": 44
+        },
+        {
+          "name": "World",
+          "kind": "class",
+          "startLine": 34,
+          "endLine": 134,
+          "tokens": 1350
+        },
+        {
+          "name": "ollama_ask",
+          "kind": "fn",
+          "startLine": 135,
+          "endLine": 143,
+          "tokens": 75
+        }
+      ]
+    },
+    "src/backend/migrations/084_herb_positive_answers.sql": {
+      "description": "Level 1's cache keeps the model's raw answer (plan 2026-12-11, P1): the verification and the rules",
+      "tokens": 535,
+      "hash": "18a5e838cf11fe34",
+      "size": 2006,
+      "mtimeMs": 1797070868713.347,
+      "updatedAt": "2026-12-12T10:21:08.979Z",
+      "source": "hook"
+    },
+    "aiWork/l4-review/profile_prepare.py": {
+      "description": "Read-only timing of the level 4 preparation (dossier_plans + the free grouping), step by step.",
+      "tokens": 1176,
+      "hash": "1ef1544773b5e26b",
+      "size": 4115,
+      "mtimeMs": 1797071271823.4932,
+      "updatedAt": "2026-12-12T10:27:52.499Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "timed",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 37,
+          "tokens": 91
+        },
+        {
+          "name": "patch",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 42,
+          "tokens": 39
+        },
+        {
+          "name": "step",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 46,
+          "tokens": 35
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 122,
+          "tokens": 772
+        }
+      ]
+    },
+    "aiWork/l4-review/show_dossiers.py": {
+      "description": "Read-only: prints the text of chosen level 4 dossiers of the active run, and summary samples.",
+      "tokens": 715,
+      "hash": "dad37da4db4b47b9",
+      "size": 2502,
+      "mtimeMs": 1797071288581.4028,
+      "updatedAt": "2026-12-12T10:28:09.323Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 63,
+          "tokens": 568
+        }
+      ]
+    },
+    "aiWork/l4-review/sentence_checks.py": {
+      "description": "Read-only: how well the kept summary sentences of the active level 4 run rest on the facts they cite",
+      "tokens": 1234,
+      "hash": "e91a76ccd1f4006a",
+      "size": 4317,
+      "mtimeMs": 1797071479401.6892,
+      "updatedAt": "2026-12-12T10:31:19.940Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "fold",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 28,
+          "tokens": 22
+        },
+        {
+          "name": "stems",
+          "kind": "fn",
+          "startLine": 29,
+          "endLine": 32,
+          "tokens": 27
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 102,
+          "tokens": 994
+        }
+      ]
+    },
+    "aiWork/l4-review/rank_signals.py": {
+      "description": "Read-only: what level 4's \"conditions only\" search returns with and without the level-7 questions",
+      "tokens": 624,
+      "hash": "c34fe882d170b263",
+      "size": 2183,
+      "mtimeMs": 1797071896925.129,
+      "updatedAt": "2026-12-12T10:38:17.294Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 53,
+          "tokens": 410
+        }
+      ]
+    },
+    "aiWork/l1-referinta/note-2.tsv": {
+      "description": "",
+      "tokens": 731,
+      "hash": "f1b442528e6eb379",
+      "size": 2740,
+      "mtimeMs": 1797072009771.3313,
+      "updatedAt": "2026-12-12T10:40:09.997Z",
+      "source": "hook"
+    },
+    "aiWork/l1-referinta/note-1.tsv": {
+      "description": "",
+      "tokens": 708,
+      "hash": "49ee32e24440a4cf",
+      "size": 2652,
+      "mtimeMs": 1797072010757.698,
+      "updatedAt": "2026-12-12T10:40:10.990Z",
+      "source": "hook"
+    },
+    "aiWork/l1-referinta/note-4.tsv": {
+      "description": "",
+      "tokens": 721,
+      "hash": "265ce988e5b76819",
+      "size": 2701,
+      "mtimeMs": 1797072017565.4277,
+      "updatedAt": "2026-12-12T10:40:17.802Z",
+      "source": "hook"
+    },
+    "aiWork/l1-referinta/note-3.tsv": {
+      "description": "",
+      "tokens": 686,
+      "hash": "ccb1e7e00cce8e90",
+      "size": 2572,
+      "mtimeMs": 1797072017952.4229,
+      "updatedAt": "2026-12-12T10:40:18.180Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-12-imbunatatiri-l4-dosare.md": {
+      "description": "Plan: imbunatatiri la nivelul L4 (dosarele)",
+      "tokens": 5018,
+      "hash": "e34200d970da0f95",
+      "size": 20301,
+      "mtimeMs": 1797072738243.9011,
+      "updatedAt": "2026-12-12T10:52:18.447Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-12-imbunatatiri-l7-ipoteze-libere.md": {
+      "description": "Plan: imbunatatiri la nivelul L7 (ipoteze libere, bucla de visare)",
+      "tokens": 2923,
+      "hash": "73212c950c3d0ea6",
+      "size": 11690,
+      "mtimeMs": 1797073297626.1843,
+      "updatedAt": "2026-12-12T11:01:37.788Z",
+      "source": "hook"
+    },
+    "src/scripts/list_reference_species.py": {
+      "description": "Read only: the reference species level 1 attributes each shared Romanian product name to.",
+      "tokens": 335,
+      "hash": "d0139a1b8a654844",
+      "size": 1170,
+      "mtimeMs": 1797072921841.3508,
+      "updatedAt": "2026-12-12T10:55:21.999Z",
+      "source": "hook"
+    },
+    "aiWork/l1-referinta/README.md": {
+      "description": "Project documentation",
+      "tokens": 416,
+      "hash": "cf1a748ba8b71ac3",
+      "size": 1676,
+      "mtimeMs": 1797072922330.6445,
+      "updatedAt": "2026-12-12T10:55:22.483Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-12-imbunatatiri-l6-legaturi.md": {
+      "description": "Plan: imbunatatiri la nivelul L6 (ipoteze, conexiuni, precautii, goluri)",
+      "tokens": 5067,
+      "hash": "a66201af927eeda0",
+      "size": 20293,
+      "mtimeMs": 1797074118168.4429,
+      "updatedAt": "2026-12-12T11:15:18.392Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-12-imbunatatiri-l5-teme-si-reguli.md": {
+      "description": "Plan: imbunatatiri la nivelul L5 (temele si regulile)",
+      "tokens": 8034,
+      "hash": "8dc8e5496fe3c045",
+      "size": 32356,
+      "mtimeMs": 1797073079325.286,
+      "updatedAt": "2026-12-12T10:57:59.488Z",
+      "source": "hook"
+    },
+    "src/frontend/components/ReadingDoctor.tsx": {
+      "description": "The sprite holds 16 frames in a 4 x 4 grid, read left to right, top to bottom.",
+      "tokens": 244,
+      "hash": "e0768b37e4d91457",
+      "size": 852,
+      "mtimeMs": 1797076497978.7583,
+      "updatedAt": "2026-12-12T11:54:58.765Z",
+      "source": "hook"
+    },
+    "aiWork/reading/make_animation.py": {
+      "description": "Animated WebP of the doctor turning a page: one still figure, a drawn leaf, a morphed hand.",
+      "tokens": 2030,
+      "hash": "2c66de32739485b4",
+      "size": 7104,
+      "mtimeMs": 1797076802726.769,
+      "updatedAt": "2026-12-12T12:00:03.485Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "cell",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 22,
+          "tokens": 44
+        },
+        {
+          "name": "premultiply",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 31,
+          "tokens": 68
+        },
+        {
+          "name": "gray",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 42,
+          "tokens": 129
+        },
+        {
+          "name": "warp",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 57,
+          "tokens": 106
+        },
+        {
+          "name": "with_hand",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 72,
+          "tokens": 172
+        },
+        {
+          "name": "edge_y",
+          "kind": "fn",
+          "startLine": 73,
+          "endLine": 76,
+          "tokens": 26
+        },
+        {
+          "name": "bezier",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 81,
+          "tokens": 38
+        },
+        {
+          "name": "scaled",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 85,
+          "tokens": 24
+        },
+        {
+          "name": "leaf_layer",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 137,
+          "tokens": 759
+        },
+        {
+          "name": "smooth",
+          "kind": "fn",
+          "startLine": 138,
+          "endLine": 147,
+          "tokens": 50
+        },
+        {
+          "name": "frame_at",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 181,
+          "tokens": 473
+        }
+      ]
+    },
+    "aiWork/reading/apply_text.py": {
+      "description": "The new wording of the study notice, applied only when no learning level runs.",
+      "tokens": 766,
+      "hash": "717460fe7bece5d8",
+      "size": 2701,
+      "mtimeMs": 1797077071893.8137,
+      "updatedAt": "2026-12-12T12:04:32.119Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "swap",
+          "kind": "fn",
+          "startLine": 11,
+          "endLine": 44,
+          "tokens": 670
+        }
+      ]
+    },
+    "aiWork/reading/make_turn.py": {
+      "description": "The doctor turns a page: still figure and book, the arm swinging from the elbow, a paper leaf.",
+      "tokens": 3768,
+      "hash": "b3c4e247cc5c2d00",
+      "size": 13187,
+      "mtimeMs": 1797077291682.2341,
+      "updatedAt": "2026-12-12T12:08:11.932Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "polygon",
+          "kind": "fn",
+          "startLine": 20,
+          "endLine": 26,
+          "tokens": 84
+        },
+        {
+          "name": "premultiply",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 30,
+          "tokens": 30
+        },
+        {
+          "name": "over",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 46,
+          "tokens": 247
+        },
+        {
+          "name": "cut_arm",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 74,
+          "tokens": 366
+        },
+        {
+          "name": "grown",
+          "kind": "fn",
+          "startLine": 75,
+          "endLine": 109,
+          "tokens": 412
+        },
+        {
+          "name": "swing",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 115,
+          "tokens": 79
+        },
+        {
+          "name": "flat",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 127,
+          "tokens": 137
+        },
+        {
+          "name": "warp",
+          "kind": "fn",
+          "startLine": 128,
+          "endLine": 132,
+          "tokens": 57
+        },
+        {
+          "name": "smooth",
+          "kind": "fn",
+          "startLine": 133,
+          "endLine": 137,
+          "tokens": 27
+        },
+        {
+          "name": "arm_at",
+          "kind": "fn",
+          "startLine": 138,
+          "endLine": 173,
+          "tokens": 554
+        },
+        {
+          "name": "pose",
+          "kind": "fn",
+          "startLine": 174,
+          "endLine": 182,
+          "tokens": 105
+        },
+        {
+          "name": "bezier",
+          "kind": "fn",
+          "startLine": 183,
+          "endLine": 186,
+          "tokens": 26
+        },
+        {
+          "name": "leaf",
+          "kind": "fn",
+          "startLine": 187,
+          "endLine": 239,
+          "tokens": 754
+        },
+        {
+          "name": "state",
+          "kind": "fn",
+          "startLine": 240,
+          "endLine": 256,
+          "tokens": 184
+        },
+        {
+          "name": "render",
+          "kind": "fn",
+          "startLine": 257,
+          "endLine": 294,
+          "tokens": 535
+        }
+      ]
+    },
+    "aiWork/l1-referinta/publicat.py": {
+      "description": "The published Romanian generation on the fixed set (plan 2026-12-11, F8). Read-only.",
+      "tokens": 687,
+      "hash": "22a7ba902b97a1a8",
+      "size": 2403,
+      "mtimeMs": 1797099353251.5327,
+      "updatedAt": "2026-12-12T18:15:53.472Z",
       "source": "hook"
     }
   },

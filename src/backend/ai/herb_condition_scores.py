@@ -12,7 +12,12 @@ from psycopg import Connection
 
 from backend.ai.herb_association_rules import NameMatcher
 from backend.ai.herb_index_catalog import normalize_herb_name, read_index_catalogs
-from backend.ai.herb_positive_repository import PositiveRepository, active_key, snapshot
+from backend.ai.herb_positive_repository import (
+    PositiveRepository,
+    active_key,
+    reference_species,
+    snapshot,
+)
 from backend.core.language import current_language
 from backend.core.operation_context import checkpoint
 
@@ -70,7 +75,10 @@ def rebuild_condition_scores(repository: PositiveRepository | None = None) -> di
         matcher = NameMatcher(
             tuple((name, tuple(herb_ids[p] for p in positions)) for name, positions in names),
             product_forms=True,
-            preferred_names=data.preferred_names,
+            preferred_names={
+                **data.preferred_names,
+                **{name: chosen[0] for name, chosen in reference_species(connection).items()},
+            },
         )
         condition_ids = {
             normalize_herb_name(name): ident for ident, name in data.conditions.items()

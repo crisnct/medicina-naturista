@@ -69,6 +69,8 @@ class Unit:
     condition_mentions: tuple[tuple[int, Span], ...] = ()
     heading_aliases: tuple[str, ...] = ()
     product_categories: tuple[tuple[int, str], ...] = ()
+    # A part of a long fragment sent to the model in its place (herb_association_scope.model_parts).
+    section: bool = False
 
     @property
     def text(self) -> str:
@@ -85,6 +87,14 @@ class Decision:
     origin: Literal["rule", "model"]
     rule: str
     quotes: tuple[Span, ...] = ()
+
+
+# "parintii mei", "dintilor mei", "ai mei": the pronoun, not millet.
+def _possessive(text: str, tokens: list, normalized: list[str], position: int) -> bool:
+    previous = normalized[position - 1]
+    if previous not in {"ai", "ale"} and not previous.endswith(("ii", "ilor")):
+        return False
+    return not text[tokens[position - 1].end() : tokens[position].start()].strip()
 
 
 # Compile each catalog once per snapshot, preserving original-text offsets during matching.
@@ -123,6 +133,12 @@ class NameMatcher:
         normalized = [normalize_herb_name(token.group()) for token in tokens]
         for position, word in enumerate(normalized):
             for words, identifiers in self.by_first.get(word, []):
+                if (
+                    words == ["mei"]
+                    and position
+                    and _possessive(text, tokens, normalized, position)
+                ):
+                    continue
                 if normalized[position : position + len(words)] == words:
                     span = (tokens[position].start(), tokens[position + len(words) - 1].end())
                     yield span, identifiers

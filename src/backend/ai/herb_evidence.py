@@ -56,6 +56,35 @@ WITH eligible AS (
 """
 
 
+# The fragments shown for a selection, after ELIGIBLE_SQL or CAUTION_ELIGIBLE_SQL: the Romanian ones
+# of the rankings, or in English those aligned with them (plan 2026-12-11, P2), none where the
+# translation is not aligned. `source_chunk_id` keeps the fragment the evidence was read in.
+def _shown_sql(evidence_kind: HerbEvidenceKind) -> str:
+    if current_language() != "en":
+        return ", shown AS (SELECT chunk_id AS source_chunk_id, chunk_id FROM selected) "
+    positive_run = (
+        "(SELECT positive_run_id FROM herb_caution_runs WHERE run_id=%s)"
+        if evidence_kind == "contraindication"
+        else "%s"
+    )
+    return (
+        ", shown AS (SELECT a.chunk_id AS source_chunk_id, a.english_chunk_id AS chunk_id "
+        "FROM selected s JOIN herb_positive_alignment a ON a.chunk_id=s.chunk_id "
+        f"AND a.run_id={positive_run}) "
+    )
+
+
+# The selection's query and parameters, up to the CTE `shown`.
+def _selection(
+    run_id: str, herb_id: int, condition_id: int | None, evidence_kind: HerbEvidenceKind
+) -> tuple[str, tuple[object, ...]]:
+    eligible_sql = CAUTION_ELIGIBLE_SQL if evidence_kind == "contraindication" else ELIGIBLE_SQL
+    parameters: tuple[object, ...] = (run_id, herb_id, condition_id, condition_id)
+    if current_language() == "en":
+        parameters = (*parameters, run_id)
+    return eligible_sql + _shown_sql(evidence_kind), parameters
+
+
 def evidence_counts(
     connection: Connection,
     run_id: str,
@@ -64,11 +93,11 @@ def evidence_counts(
     *,
     evidence_kind: HerbEvidenceKind = "positive",
 ) -> tuple[int, int]:
-    eligible_sql = CAUTION_ELIGIBLE_SQL if evidence_kind == "contraindication" else ELIGIBLE_SQL
+    sql, parameters = _selection(run_id, herb_id, condition_id, evidence_kind)
     row = connection.execute(
-        eligible_sql + "SELECT count(*), count(DISTINCT c.source_relative_path) "
-        "FROM selected s JOIN chunks c USING (chunk_id)",
-        (run_id, herb_id, condition_id, condition_id),
+        sql + "SELECT count(DISTINCT c.chunk_id), count(DISTINCT c.source_relative_path) "
+        "FROM shown s JOIN chunks c USING (chunk_id)",
+        parameters,
     ).fetchone()
     assert row is not None
     return row[0], row[1]
@@ -84,10 +113,9 @@ def evidence_chunk_ids(
     *,
     evidence_kind: HerbEvidenceKind = "positive",
 ) -> list[int]:
-    eligible_sql = CAUTION_ELIGIBLE_SQL if evidence_kind == "contraindication" else ELIGIBLE_SQL
+    sql, parameters = _selection(run_id, herb_id, None, evidence_kind)
     rows = connection.execute(
-        eligible_sql + "SELECT chunk_id FROM selected ORDER BY chunk_id",
-        (run_id, herb_id, None, None),
+        sql + "SELECT DISTINCT chunk_id FROM shown ORDER BY chunk_id", parameters
     ).fetchall()
     return [int(chunk_id) for (chunk_id,) in rows]
 
@@ -144,29 +172,29 @@ def lookup_herb_evidence(
                     )
             source_run_id = caution_run_id if evidence_kind == "contraindication" else run_id
             assert source_run_id is not None
-            eligible_sql = (
-                CAUTION_ELIGIBLE_SQL if evidence_kind == "contraindication" else ELIGIBLE_SQL
-            )
             herb = catalog_snapshot(connection).catalog.by_id(herb_id)
             if herb is None:
                 raise ApplicationError("HERB_EVIDENCE_STALE", tr("errors.herb_evidence_stale"), 409)
             fragments_count, documents_count = evidence_counts(
                 connection, source_run_id, herb_id, condition_id, evidence_kind=evidence_kind
             )
+            sql, parameters = _selection(source_run_id, herb_id, condition_id, evidence_kind)
             rows = connection.execute(
-                eligible_sql + "SELECT c.chunk_id,c.source_relative_path,c.line_start,c.line_end,"
-                "c.heading,c.text FROM selected s JOIN chunks c USING (chunk_id) "
+                sql + "SELECT c.chunk_id,c.source_relative_path,c.line_start,c.line_end,"
+                "c.heading,c.text FROM (SELECT DISTINCT chunk_id FROM shown) s "
+                "JOIN chunks c USING (chunk_id) "
                 "ORDER BY c.source_relative_path,c.line_start,c.chunk_id LIMIT %s OFFSET %s",
-                (source_run_id, herb_id, condition_id, condition_id, PAGE_SIZE, offset),
+                (*parameters, PAGE_SIZE, offset),
             ).fetchall()
             relations = connection.execute(
                 (
-                    eligible_sql + "SELECT e.chunk_id,mc.id,mc.name,s.synonym FROM eligible e "
+                    sql + "SELECT m.chunk_id,mc.id,mc.name,s.synonym FROM eligible e "
+                    "JOIN shown m ON m.source_chunk_id=e.chunk_id "
                     "JOIN medical_conditions mc ON mc.id=e.medical_condition_id "
                     "LEFT JOIN medical_condition_synonyms s ON s.medical_condition_id=mc.id "
-                    "WHERE e.chunk_id=ANY(%s) ORDER BY e.chunk_id,mc.name,mc.id,s.id"
+                    "WHERE m.chunk_id=ANY(%s) ORDER BY m.chunk_id,mc.name,mc.id,s.id"
                 ).replace("mc.name", "mc.en" if current_language() == "en" else "mc.name"),
-                (source_run_id, herb_id, condition_id, condition_id, [row[0] for row in rows]),
+                (*parameters, [row[0] for row in rows]),
             ).fetchall()
             by_chunk: dict[int, dict[int, HerbCondition]] = defaultdict(dict)
             terms: dict[int, set[str]] = defaultdict(set)
