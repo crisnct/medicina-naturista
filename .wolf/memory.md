@@ -6111,3 +6111,10 @@ description: chronological action log per session, consolidated weekly
 | 19:14 | Session end: 1 writes across 1 files (2026-12-12-imbunatatiri-l5-teme-si-reguli.md) | 20 reads | ~49420 tok |
 | 19:14 | Session end: 4 writes across 4 files (ReadingDoctor.tsx, make_animation.py, apply_text.py, make_turn.py) | 13 reads | ~7574 tok |
 | 20:15 | Created aiWork/l1-referinta/publicat.py | — | ~687 |
+| 20:17 | Created src/backend/migrations/086_drop_herb_positive_decision_caches.sql | — | ~136 |
+<!-- session:MTQ0OTFmNWUtYjI1Ni00NjRlLTllOTYtMmZmYzAwOThlODcz -->
+| 2026-12-12T18:24:03.275Z | L1 F8 done: run 128 published, set C5 98/109 and 98/131; migration 086 applied with backup; EN fragments only 20% of positive pairs, heading alignment proposed |  |  |
+| 20:27 | Created src/backend/ai/herb_alignment.py | — | ~1602 |
+| 20:29 | Edited README.md | 5→7 lines | ~167 |
+<!-- session:MTQ0OTFmNWUtYjI1Ni00NjRlLTllOTYtMmZmYzAwOThlODcz -->
+| 2026-12-12T18:29:58.028Z | RO-EN evidence alignment now by headings: 7034/7060 positive pairs have an English fragment (was 1414); links rebuilt for the published run |  |  |

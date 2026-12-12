@@ -616,8 +616,6 @@ def test_top_limits_species_before_alias_join_and_orders_ties(catalog):
             caution_run_id=warnings["cautionRunId"],
         )
     assert stale_warning.value.code == "HERB_EVIDENCE_STALE"
-    with db.get_pool().connection() as connection:
-        connection.execute("DELETE FROM herb_caution_cache")
     historical_replay = caution_repository.prepare(warnings["positiveRunId"], config)
     caution_repository.publish(historical_replay["run_id"], config)
     recovered = lookup_herb_conditions("mentha aquatica")

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-12T18:15:53.472Z",
-    "fileCount": 950,
+    "lastScanned": "2026-12-12T18:29:54.197Z",
+    "fileCount": 952,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "2c9cfc59e658d20ccbfd5fe18ebe6917c35d9c96ef6d4437ba4fbb670aa62d31",
-    "storeUpdatedAt": "2026-12-12T18:15:53.485Z",
-    "rootHash": "dc04e6328b03cc0e"
+    "renderedHash": "2435034e396f89a0bb756bdb2941e1adece4fcdae196a27de803c7050de8ad0b",
+    "storeUpdatedAt": "2026-12-12T18:29:54.210Z",
+    "rootHash": "33048a516a6a5347"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -884,11 +884,11 @@
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 66937,
-      "hash": "8df3d1508d5e04ec",
-      "size": 269429,
-      "mtimeMs": 1796914792414.7896,
-      "updatedAt": "2026-12-10T14:59:53.576Z",
+      "tokens": 68598,
+      "hash": "68d9f2aeaa419f66",
+      "size": 276115,
+      "mtimeMs": 1797100193822.8384,
+      "updatedAt": "2026-12-12T18:29:54.196Z",
       "source": "hook"
     },
     "src/frontend/components/GeneratePanel.tsx": {
@@ -27797,6 +27797,75 @@
       "mtimeMs": 1797099353251.5327,
       "updatedAt": "2026-12-12T18:15:53.472Z",
       "source": "hook"
+    },
+    "src/backend/migrations/086_drop_herb_positive_decision_caches.sql": {
+      "description": "The Romanian rankings are republished from herb_positive_answers (plan 2026-12-11, F8), so what",
+      "tokens": 136,
+      "hash": "c82bbd94efd470ef",
+      "size": 508,
+      "mtimeMs": 1797099479098.6082,
+      "updatedAt": "2026-12-12T18:17:59.328Z",
+      "source": "hook"
+    },
+    "src/backend/ai/herb_alignment.py": {
+      "description": "Which English fragments show a Romanian piece of evidence (plan 2026-12-11, P2).",
+      "tokens": 1602,
+      "hash": "05f126d277e294c9",
+      "size": 5605,
+      "mtimeMs": 1797100056419.308,
+      "updatedAt": "2026-12-12T18:27:36.642Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_Document",
+          "kind": "class",
+          "startLine": 28,
+          "endLine": 35,
+          "tokens": 72
+        },
+        {
+          "name": "_documents",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 53,
+          "tokens": 255
+        },
+        {
+          "name": "_headings",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 69,
+          "tokens": 158
+        },
+        {
+          "name": "_anchors",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 82,
+          "tokens": 155
+        },
+        {
+          "name": "_english_line",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 93,
+          "tokens": 146
+        },
+        {
+          "name": "_covering",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 108,
+          "tokens": 162
+        },
+        {
+          "name": "align_english",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 138,
+          "tokens": 356
+        }
+      ]
     }
   },
   "preamble": [

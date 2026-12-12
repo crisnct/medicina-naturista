@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-12T18:15:53.472Z
-> Files: 950 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-12T18:29:54.197Z
+> Files: 952 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -14,7 +14,7 @@
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~6001 tok)
 - `pyproject.toml` — " = ["E402"] (~629 tok)
-- `README.md` — Project documentation (~66937 tok)
+- `README.md` — Project documentation (~68598 tok)
 - `requirements-kge.txt` — The learned link prediction of level 4 (KGE, plan 2026-11-27 6.6), installed in its own virtual (~153 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
 
@@ -891,6 +891,7 @@
 - `effort.py` — Map the user-selected report effort to each provider's own reasoning parameter. (~264 tok)
 - `embedding_model.py` — Embedding model profiles and the two clients of the one local model, Qwen3-Embedding-4B, (~2764 tok)
 - `english_inflections.py` — Catalog-scoped British English noun forms from the bundled Hunspell dictionary. (~970 tok)
+- `herb_alignment.py` — Which English fragments show a Romanian piece of evidence (plan 2026-12-11, P2). (~1602 tok)
 - `herb_association_classification.py` — Bounded local-only polarity classification; validated quotations are source provenance. (~6314 tok)
 - `herb_association_rules.py` — Conservative source-polarity rules over unchanged indexed text and primary conditions. (~15744 tok)
 - `herb_association_scope.py` — Verify local disease identities and source boundaries without fuzzy equivalence. (~2170 tok)
@@ -1084,6 +1085,7 @@
 - `078_herb_safety_identity_per_product.sql` — Level 2 lists are valid per product (plan 2026-12-11, F1): a catalog change hides only the lists (~410 tok)
 - `081_evidence_chunk_indexes.sql` — Deleting a chunk cascades to the evidence of the rankings. The indexes these tables already (~98 tok)
 - `084_herb_positive_answers.sql` — Level 1's cache keeps the model's raw answer (plan 2026-12-11, P1): the verification and the rules (~535 tok)
+- `086_drop_herb_positive_decision_caches.sql` — The Romanian rankings are republished from herb_positive_answers (plan 2026-12-11, F8), so what (~136 tok)
 
 ## src/backend/persistence/
 

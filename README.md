@@ -462,11 +462,13 @@ The classification is **level 1** of the learning, a command of its own
 (`python -m scripts.build_knowledge --level 1`, or its row of the learning window); the index build
 (level 0) no longer starts it. It is built **from the Romanian index only** (plan 2026-12-11): the
 English chat reads the same tops, scores and warnings, and "Vezi fragmentele" shows there the English
-fragments aligned by line with the Romanian evidence (`herb_positive_alignment`, filled at
-publication). A Romanian and an English document are a pair when their file names match without
-directories and extensions, and aligned only when both end on the same indexed line; evidence from a
-document without an aligned translation shows no English fragment, while the recommendation stays in
-the tops. Level 1 prepares and publishes in one go
+fragments aligned with the Romanian evidence (`herb_positive_alignment`, filled at publication). A
+Romanian and an English document are a pair when their file names match without directories and
+extensions. With the same heading levels in the same order, a passage is matched at the same relative
+place between the same two headings (a translation does not keep the line numbers); otherwise only
+documents ending on the same line are matched, line for line. Evidence from a document without an
+aligned translation shows no English fragment, while the recommendation stays in the tops. Level 1
+prepares and publishes in one go
 (the analysis, the preparation, the publication with the warnings projection and then the scores),
 continues by itself from the cache after a stop or a failure, and a failure in preparing or
 publishing returns exit code 1, without activating partial results. It refuses to start while an
