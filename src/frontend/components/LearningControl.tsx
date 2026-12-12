@@ -578,10 +578,18 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop, onWar
             )}
             {level.embedRequests && (
               <span className="learning-phase learning-generation">
+                {level.embedRequests.tokensPerSecond === null
+                  ? tr("interface.learning_generation_measuring")
+                  : tr("interface.learning_generation", { speed: number(Math.round(level.embedRequests.tokensPerSecond)) })}
+              </span>
+            )}
+            {level.embedRequests && (
+              <span className="learning-phase learning-generation">
+                {/* The text also carries the waiting requests, which the popup does not show. */}
                 {tr("interface.learning_embed_requests", {
                   running: number(level.embedRequests.running),
                   waiting: number(level.embedRequests.waiting),
-                })}
+                }).split(", ")[0]}
               </span>
             )}
             {level.generation && (

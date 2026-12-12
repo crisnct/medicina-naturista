@@ -7,6 +7,7 @@ starting a container per test is too slow to be practical."""
 from __future__ import annotations
 
 import os
+from contextlib import nullcontext
 from dataclasses import replace
 from unittest import mock
 
@@ -39,6 +40,7 @@ class PostgresFixture:
     def __init__(self) -> None:
         self._container: PostgresContainer | ExternalTestPostgres | None = None
         self._patch: mock._patch | None = None
+        self._embeddings: mock._patch | None = None
 
     # Start a ParadeDB (pgvector + pg_search) container and point backend.ai.db at it.
     def start(self) -> None:
@@ -64,6 +66,10 @@ class PostgresFixture:
         )
         self._patch.start()
         db_module.close_pool()
+        # Every index build in these tests fakes the embeddings, so it must not start the real
+        # vllm-embed container: loading its model takes about 100 s per build.
+        self._embeddings = mock.patch("scripts.build_hybrid_index._embedding_runtime", nullcontext)
+        self._embeddings.start()
         migrate(self._container.get_connection_url())
         self.reset()
 
@@ -100,6 +106,8 @@ class PostgresFixture:
     # Stop the container and undo the settings patch.
     def stop(self) -> None:
         db_module.close_pool()
+        if self._embeddings is not None:
+            self._embeddings.stop()
         if self._patch is not None:
             self._patch.stop()
         if self._container is not None:

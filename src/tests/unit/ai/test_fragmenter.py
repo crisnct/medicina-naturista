@@ -195,8 +195,13 @@ class R2Tests(unittest.TestCase):
         self.assertEqual(fragments[0].secondary_conditions, ("Febra", "Gripa", "Constipatie"))
 
     def test_r2_never_has_primary_conditions(self):
+        filler = " Se bea ceai cald de trei ori pe zi." * 6
         fragments = of(
-            split("# Carte\n## Plante\nMenta ajută la febra.\n## Altele\nAcnee vulgară."), R2
+            split(
+                f"# Carte\n## Plante\nMenta ajută la febra.{filler}\n"
+                f"## Altele\nAcnee vulgară.{filler}"
+            ),
+            R2,
         )
 
         self.assertEqual(len(fragments), 2)

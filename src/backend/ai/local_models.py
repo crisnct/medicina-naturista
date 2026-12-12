@@ -35,7 +35,7 @@ _VLLM_HEALTH_URL = "http://{service}:8000/health"
 # The vLLM servers that are not report models, by Compose service: what they serve and why.
 _VLLM_OTHERS: dict[str, tuple[str, LocalModelRole]] = {
     "vllm-embed": (DEFAULT_MODEL, "index_embedding"),
-    "vllm-translate": ("translategemma", "translation"),
+    "vllm-translate": ("hy-mt3", "translation"),
 }
 _UNAVAILABLE: LocalModelsState = {
     "available": False,

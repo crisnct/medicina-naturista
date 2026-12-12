@@ -58,7 +58,11 @@ class Outcome:
 
 
 class ProductNames:
-    def __init__(self, herbs: Sequence[Herb], source: Language) -> None:
+    # `skip`: normalized names that are never replaced, because the same word means another thing in
+    # the text ("clove", "lime"); the model is left to translate them.
+    def __init__(
+        self, herbs: Sequence[Herb], source: Language, skip: frozenset[str] = frozenset()
+    ) -> None:
         self.source: Language = source
         self.target: Language = "en" if source == "ro" else "ro"
         items = list(herbs)
@@ -77,7 +81,7 @@ class ProductNames:
             self._latin.update(
                 _normalize(name) for name in (herb.latin, *herb.latin_synonyms) if name
             )
-        self._names = romanian - self._latin if source == "ro" else english | self._latin
+        self._names = (romanian - self._latin if source == "ro" else english | self._latin) - skip
         # What proves a product in a translation: never a name of the source language alone (an
         # untouched link or code span may still hold it).
         self._proof = (english if source == "ro" else romanian) | self._latin

@@ -22,6 +22,51 @@ def normalize_herb_name(value: str) -> str:
     return " ".join(HERB_TOKENS.findall(value.lower() if value.isascii() else plain(value)))
 
 
+# Romanian text is also scanned for the inflected forms of a product's one-word name (plan 2026-12-11,
+# point 5): "banane", "migdalelor" for "banan", "migdal". The forms are written out from the ending of
+# the name, never found by folding the text: a folded stem also matches words of its own ("violet",
+# "galben", "mare" for "mar"), which an explicit list of forms cannot. A name ends in a consonant
+# (masculine: "banan"), in "a" ("salata") or in "e" ("salvie"); any other name (a plural, a
+# definite form, a word in "i" or "u") keeps its exact form only. Only a product's own Romanian name
+# (herbs.ro) gets forms: an alias is often a word of everyday text ("hepatica", "creat") whose forms
+# ("hepatice", "creata") are other words.
+# A shorter stem makes words of its own ("menta" + "e" is "mente", the mind).
+HERB_FORMS_MIN_STEM = 5
+_CONSONANT_ENDINGS = ("ul", "ului", "i", "ilor", "a", "e", "ei", "ele", "elor")
+_A_ENDINGS = ("e", "ei", "ele", "elor", "i", "ile", "ilor")
+_E_ENDINGS = ("a", "ei", "i", "ii", "ile", "ilor", "ele", "elor")
+
+
+def read_primary_names(connection):
+    """The normalized Romanian name of every product with the product's position, as in `names`."""
+    rows = connection.execute("SELECT ro FROM herbs ORDER BY id").fetchall()
+    return tuple((normalize_herb_name(ro), (position,)) for position, (ro,) in enumerate(rows))
+
+
+def herb_inflected_names(names, primary):
+    """Extra one-word spellings (inflected forms) of the products' own names, for Romanian text."""
+    taken = {name for name, _ in names}
+    forms: dict[str, set[int]] = {}
+    for name, positions in primary:
+        if " " in name or not name.isalpha() or not name.isascii():
+            continue
+        if name[-1] == "a":
+            stem, endings = name[:-1], _A_ENDINGS
+        elif name[-1] == "e":
+            stem, endings = name[:-1], _E_ENDINGS
+        elif name[-1] not in "iou":
+            stem, endings = name, _CONSONANT_ENDINGS
+        else:
+            continue
+        if len(stem) < HERB_FORMS_MIN_STEM:
+            continue
+        for ending in endings:
+            form = stem + ending
+            if form not in taken:
+                forms.setdefault(form, set()).update(positions)
+    return tuple((form, tuple(sorted(found))) for form, found in sorted(forms.items()))
+
+
 def fingerprint_rows(rows) -> str:
     raw = json.dumps(
         [HERBS_INDEX_VERSION, sorted(rows)], ensure_ascii=False, separators=(",", ":")

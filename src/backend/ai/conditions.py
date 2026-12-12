@@ -24,6 +24,9 @@ class Condition:
     name: str
     terms: tuple[str, ...]  # canonical name + synonyms, original spelling, no duplicates
     english: str = ""
+    # Spellings (exact text of the name, the English name or a synonym) that the corpus scan
+    # ignores because the word is also an ordinary one ("pica", "coma"); see find_in_corpus().
+    corpus_ambiguous: tuple[str, ...] = ()
 
     @property
     def display_name(self) -> str:
@@ -112,6 +115,10 @@ _INFLECTION_SUFFIXES = (
 )
 # A word is folded only if it stays at least this long afterwards.
 _MIN_FOLDED_CHARS = 3
+# Corpus scan: a single-word term of at most this many letters after folding does not match the bare
+# folded stem ("sida" -> "sid", "coma" -> "com", "pica" -> "pic"): the stem alone is a word of its own
+# ("com", "pic") and mostly foreign text, while the inflected forms ("tusei", "negilor") still match.
+_CORPUS_BARE_STEM_MAX_CHARS = 4
 
 
 # Fold the common Romanian case/number endings so "gripa", "gripei" and "gripe"
@@ -130,11 +137,29 @@ def _folded_words(text: str) -> list[str]:
     return [_fold_word(word) for word in re.findall(r"[^\W_]+", plain(text), flags=re.UNICODE)]
 
 
+# A spelling written entirely in capitals (two letters or more): "HIV", "MERS".
+def _is_acronym(spelling: str) -> bool:
+    letters = [char for char in spelling if char.isalpha()]
+    return len(letters) >= 2 and all(char.isupper() for char in letters)
+
+
+# One term of the corpus scan: the folded words, the bare stem the text must not show (None when
+# the rule does not apply), and the conditions that carry it, each with whether it needs capitals
+# in the text.
+@dataclass(frozen=True)
+class _CorpusTerm:
+    words: tuple[str, ...]
+    bare_stem: str | None
+    owners: tuple[tuple[int, bool], ...]
+
+
 class ConditionDictionary:
     def __init__(self, conditions: Iterable[Condition], language: Language | None = None) -> None:
         self.language = language or current_language()
         english = self.language == "en"
         conditions = tuple(conditions)
+        self._sources = conditions
+        self._corpus_terms: dict[str, list[_CorpusTerm]] | None = None
         self.conditions = tuple(
             Condition(item.name, (item.english,), item.english)
             if english and item.english
@@ -183,6 +208,79 @@ class ConditionDictionary:
                     break
             position += matched or 1
         return [self.conditions[index] for index in dict.fromkeys(found)]
+
+    # The corpus scan's phrase index, built on first use (the web app never scans a corpus).
+    # A spelling listed in Condition.corpus_ambiguous is left out; a condition whose every
+    # spelling of a term is an acronym needs the capitals in the text.
+    def _corpus_index(self) -> dict[str, list[_CorpusTerm]]:
+        if self._corpus_terms is not None:
+            return self._corpus_terms
+        english = self.language == "en"
+        owners: dict[str, dict[int, bool]] = {}
+        for index, item in enumerate(self._sources):
+            for spelling in (item.english, *item.terms) if english and item.english else item.terms:
+                spelling = " ".join(spelling.split())
+                term = _normalize(spelling)
+                if not term or spelling in item.corpus_ambiguous:
+                    continue
+                per_condition = owners.setdefault(term, {})
+                per_condition[index] = per_condition.get(index, True) and _is_acronym(spelling)
+        index_by_word: dict[str, list[_CorpusTerm]] = {}
+        for term, per_condition in owners.items():
+            raw = tuple(term.split())
+            words = tuple(_fold_word(word) for word in raw) if self.language == "ro" else raw
+            bare_stem = (
+                words[0]
+                if self.language == "ro"
+                and len(raw) == 1
+                and raw[0] != words[0]
+                and len(words[0]) <= _CORPUS_BARE_STEM_MAX_CHARS
+                else None
+            )
+            index_by_word.setdefault(words[0], []).append(
+                _CorpusTerm(words, bare_stem, tuple(per_condition.items()))
+            )
+        for candidates in index_by_word.values():
+            candidates.sort(key=lambda item: len(item.words), reverse=True)
+        self._corpus_terms = index_by_word
+        return index_by_word
+
+    # find() for scanning the corpus (plan 2026-12-11, D3): the same whole-word, folded matching,
+    # but a term written in capitals (an acronym) matches only capitals in the text, a short term
+    # matches only its exact form, and ambiguous spellings are ignored. A candidate that fails
+    # these rules lets the next, shorter one try. The message of the user keeps using find().
+    def find_in_corpus(self, text: str) -> list[Condition]:
+        raw: list[str] = []
+        capitals: list[bool] = []
+        for token in re.findall(r"[^\W_]+", text, flags=re.UNICODE):
+            upper = len(token) >= 2 and token.isupper()
+            for piece in re.findall(r"[^\W_]+", plain(token), flags=re.UNICODE):
+                raw.append(piece)
+                capitals.append(upper)
+        words = [_fold_word(word) for word in raw] if self.language == "ro" else raw
+        index = self._corpus_index()
+        found: list[int] = []
+        position = 0
+        while position < len(words):
+            matched = 0
+            for candidate in index.get(words[position], ()):
+                size = len(candidate.words)
+                end = position + size
+                if tuple(words[position:end]) != candidate.words:
+                    continue
+                if candidate.bare_stem is not None and raw[position] == candidate.bare_stem:
+                    continue
+                hits = [
+                    owner
+                    for owner, needs_capitals in candidate.owners
+                    if not needs_capitals or all(capitals[position:end])
+                ]
+                if hits:
+                    found.extend(hits)
+                    matched = size
+                    break
+            position += matched or 1
+        return [self.conditions[item] for item in dict.fromkeys(found)]
 
     # Where the conditions called `names` (canonical names) are written in `text`: the character
     # ranges of every term of those conditions, synonyms and inflected forms included. Same

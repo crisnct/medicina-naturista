@@ -19,7 +19,8 @@ from backend.core.language import current_language
 from backend.core.texts import tr
 
 logger = logging.getLogger("naturist.conditions")
-FINGERPRINT_VERSION = 2
+# 3: the fingerprint carries the spellings the corpus scan ignores (plan 2026-12-11, D2).
+FINGERPRINT_VERSION = 3
 _cache_lock = Lock()
 _cache: OrderedDict[tuple, CatalogSnapshot] = OrderedDict()
 # Database and language -> (value of medical_conditions_version, snapshot read at that value).
@@ -45,7 +46,10 @@ class CatalogSnapshot:
 def catalog_fingerprint(conditions: Sequence[Condition]) -> str:
     payload = [
         FINGERPRINT_VERSION,
-        [[item.name, item.english, list(item.terms)] for item in conditions],
+        [
+            [item.name, item.english, list(item.terms), list(item.corpus_ambiguous)]
+            for item in conditions
+        ],
     ]
     raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()
@@ -69,16 +73,30 @@ def read_conditions(connection: Connection) -> tuple[Condition, ...]:
         "FROM medical_conditions c LEFT JOIN medical_condition_synonyms s "
         "ON s.medical_condition_id = c.id ORDER BY c.id, s.id"
     ).fetchall()
+    ambiguous: dict[int, list[str]] = {}
+    for condition_id, term in connection.execute(
+        "SELECT medical_condition_id, term FROM medical_condition_corpus_ambiguous_terms "
+        "ORDER BY medical_condition_id, term"
+    ).fetchall():
+        ambiguous.setdefault(condition_id, []).append(term)
     items: list[Condition] = []
     previous_id = None
     name = ""
     english = ""
     terms: list[str] = []
     names: set[str] = set()
+
+    def finish() -> Condition:
+        return replace(
+            make_condition(name, terms),
+            english=english,
+            corpus_ambiguous=tuple(ambiguous.get(previous_id, ())),
+        )
+
     for condition_id, current_name, current_english, synonym in rows:
         if condition_id != previous_id:
             if previous_id is not None:
-                items.append(replace(make_condition(name, terms), english=english))
+                items.append(finish())
             previous_id = condition_id
             name = current_name
             english = current_english
@@ -94,7 +112,7 @@ def read_conditions(connection: Connection) -> tuple[Condition, ...]:
                 raise CatalogUnavailable()
             terms.append(synonym)
     if previous_id is not None:
-        items.append(replace(make_condition(name, terms), english=english))
+        items.append(finish())
     if not items:
         raise CatalogUnavailable()
     return tuple(items)

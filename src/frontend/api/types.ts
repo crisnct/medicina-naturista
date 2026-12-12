@@ -655,7 +655,7 @@ export interface LearningLevelState {
   // The requests the embedding server computes and has queued, on a level that embeds; else null.
   // What a running level 1 found while analysing its pairs; null otherwise.
   details?: { pairs?: number; ambiguous?: number; cache_hits?: number; batches?: number } | null;
-  embedRequests?: { running: number; waiting: number } | null;
+  embedRequests?: { running: number; waiting: number; tokensPerSecond: number | null } | null;
   // While a level-2 run prepares its dossiers: its step and the step's subjects done of how many
   // (null when the step does not count them); null otherwise.
   preparation?: { step: string; done: number | null; total: number | null } | null;

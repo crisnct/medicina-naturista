@@ -16196,6 +16196,42 @@
       "last_seen": "2026-12-11T08:03:14.718Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "Incorrect value in code",
+      "file": "src/backend/ai/index_constants.py",
+      "root_cause": "Had \"14\"",
+      "fix": "Changed to \"15\"",
+      "tags": [
+        "auto-detected",
+        "wrong-value",
+        "py"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-901",
+      "timestamp": "2026-12-12T06:55:58.936Z",
+      "last_seen": "2026-12-12T06:55:58.936Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Wrong reference: null should be tokensPerSecond",
+      "file": "src/frontend/api/types.ts",
+      "root_cause": "Used \"null\" instead of \"tokensPerSecond\"",
+      "fix": "Changed null → tokensPerSecond",
+      "tags": [
+        "auto-detected",
+        "wrong-reference",
+        "ts"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-902",
+      "timestamp": "2026-12-12T07:43:28.384Z",
+      "last_seen": "2026-12-12T07:43:28.384Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -17163,7 +17199,9 @@
     "c7a38fec-5a10-4759-ae4d-eaa88d2cd085": true,
     "a22d3569-7dde-4530-9e6a-a70430153d45": true,
     "b32ac450-4c45-4159-8a9e-bf3b219e3108": true,
-    "e3308de8-475f-4bc3-823c-9fa35ad69d33": true
+    "e3308de8-475f-4bc3-823c-9fa35ad69d33": true,
+    "4ca498d0-fa63-463c-bfa5-f5b7a73bfa3d": true,
+    "ad9df909-60ac-4dff-afa6-896497b2c3ac": true
   },
-  "next_id": 901
+  "next_id": 903
 }

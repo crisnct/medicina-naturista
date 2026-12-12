@@ -24,7 +24,8 @@ from backend.core.texts import tr
 
 FINGERPRINT_VERSION = 2
 # Version 2 uses only primary chunk conditions and publishes ranking atomically.
-HERBS_INDEX_VERSION = 2
+# 3: Romanian text is also scanned for the inflected forms of one-word names (plan 2026-12-11).
+HERBS_INDEX_VERSION = 3
 logger = logging.getLogger("naturist.herbs")
 _cache_lock = Lock()
 _cache: OrderedDict[tuple, HerbCatalogSnapshot] = OrderedDict()

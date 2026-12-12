@@ -35,6 +35,9 @@ def migrate(database_url: str, *, lock_timeout_ms: int | None = None) -> list[st
             ).fetchone():
                 continue
             conn.execute(path.read_text(encoding="utf-8-sig"))
+            # All files share this transaction, where ON COMMIT DROP has not run yet: several
+            # create temp tables of the same names (070-074), so each file leaves none behind.
+            conn.execute("DISCARD TEMP")
             conn.execute("INSERT INTO schema_migrations (version) VALUES (%s)", (path.name,))
             applied.append(path.name)
         read_conditions(conn)

@@ -327,10 +327,12 @@ def learning_details(runs: Sequence[KnowledgeRun | None]) -> dict[str, int] | No
     return None
 
 
-# The requests the embedding server has now: those it computes and those queued behind them.
+# The requests the embedding server has now: those it computes and those queued behind them, and
+# the tokens it reads per second (None until two samples a few seconds apart exist).
 class EmbedLoadState(TypedDict):
     running: int
     waiting: int
+    tokensPerSecond: float | None
 
 
 # The step of a run that prepares its units (level 4: facts, conditions, products, grouping;
@@ -734,6 +736,7 @@ def _upper_level_work(
     phase = working.counters.get("phase")
     phase = str(phase) if isinstance(phase, str) else None
     speed = _speed(level, unfinished, snapshot)
+    index_eta = working.counters.get("eta_seconds")
     if phase == "embedding":
         done, total, eta = _embedding_work(working, 0, speed, status)
         return done, total, eta, phase, None
@@ -748,6 +751,9 @@ def _upper_level_work(
         if speed is not None and status != "stopping" and phase != "tuning"
         else None
     )
+    # While level 0 computes vectors, its run tells the time left from them, not from the files.
+    if level == INDEX_LEVEL and working.counters.get("embedding"):
+        eta = index_eta if isinstance(index_eta, int) and status != "stopping" else None
     return done, total, eta, phase, None
 
 
@@ -985,13 +991,16 @@ def _level_dataset(
     )
     speed = snapshot.previous_speed.get(level)
     sized = next((run for run in published if run is not None), None)
+    # Level 0 counts the files of both languages and measures its speed over all of them; the
+    # other levels measure it per language.
+    parts = 1 if level == INDEX_LEVEL else len(languages)
     stopped = next((run for run in runs if run is not None and run.unfinished), None)
     return {
         "options": dataset_options(
             level,
             total,
-            speed * len(languages) if speed is not None else None,
-            preparing * len(languages),
+            speed * parts if speed is not None else None,
+            preparing * parts,
         ),
         "total": total,
         "running": jobs.size_of(level) if jobs is not None else None,

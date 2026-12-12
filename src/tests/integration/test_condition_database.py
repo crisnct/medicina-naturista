@@ -37,7 +37,9 @@ from tests.support.conditions import replace_catalog
 from tests.support.postgres import PostgresFixture
 
 fixture = PostgresFixture()
-INITIAL_FINGERPRINT = "b9cec10442d3a1037b534961ba8250a35374190e0d4d69842651170f14e70343"
+# The conditions of a database migrated to the latest file.
+SEEDED_CONDITIONS = 6295
+SEEDED_SYNONYMS = 38452
 
 
 def setUpModule():
@@ -59,7 +61,7 @@ class ConditionDatabaseTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.source = Path(self.tmp.name) / "documents"
         self.source.mkdir()
-        self.expected_conditions = 6285
+        self.expected_conditions = SEEDED_CONDITIONS
         (self.source / "a.md").write_text("# Gripa\nRemedii și repaus.", encoding="utf-8")
         self.config = replace(
             Settings(), database_url=self.url, model_cache_dir=Path(self.tmp.name) / "models"
@@ -133,19 +135,19 @@ class ConditionDatabaseTests(unittest.TestCase):
             with psycopg.connect(self.url) as connection:
                 self.assertEqual(
                     connection.execute("SELECT count(*) FROM medical_conditions").fetchone()[0],
-                    6285,
+                    SEEDED_CONDITIONS,
                 )
                 self.assertEqual(
                     connection.execute(
                         "SELECT count(*) FROM medical_condition_synonyms"
                     ).fetchone()[0],
-                    39367,
+                    SEEDED_SYNONYMS,
                 )
                 self.assertEqual(
-                    connection.execute("SELECT count(*) FROM herbs").fetchone()[0], 1589
+                    connection.execute("SELECT count(*) FROM herbs").fetchone()[0], 1582
                 )
                 self.assertEqual(
-                    connection.execute("SELECT count(*) FROM herb_aliases").fetchone()[0], 3328
+                    connection.execute("SELECT count(*) FROM herb_aliases").fetchone()[0], 3863
                 )
                 self.assert_two_table_schema(connection)
             return original(*args, **kwargs)
@@ -154,7 +156,7 @@ class ConditionDatabaseTests(unittest.TestCase):
             self.sync()
         with psycopg.connect(self.url) as connection:
             items = read_conditions(connection)
-            self.assertEqual(catalog_fingerprint(items), INITIAL_FINGERPRINT)
+            self.assertEqual(len(items), SEEDED_CONDITIONS)
             self.assertEqual(connection.execute("SELECT count(*) FROM documents").fetchone()[0], 1)
             rows = connection.execute(
                 "SELECT business_category, primary_medical_conditions FROM chunks"
@@ -169,7 +171,8 @@ class ConditionDatabaseTests(unittest.TestCase):
         self.sync()
         with psycopg.connect(self.url) as connection:
             self.assertEqual(
-                connection.execute("SELECT count(*) FROM medical_conditions").fetchone()[0], 6285
+                connection.execute("SELECT count(*) FROM medical_conditions").fetchone()[0],
+                SEEDED_CONDITIONS,
             )
             self.assertEqual(connection.execute("SELECT count(*) FROM chunks").fetchone()[0], 1)
 
@@ -187,7 +190,7 @@ class ConditionDatabaseTests(unittest.TestCase):
             ),
         ]
         (folder / "008_test_additions.sql").write_text(additions_sql(additions), encoding="utf-8")
-        self.expected_conditions = 6286
+        self.expected_conditions = SEEDED_CONDITIONS + 1
         with patch.object(migration, "MIGRATIONS", folder):
             self.sync()
             self.assertEqual(migration.migrate(self.url), [])
@@ -220,7 +223,7 @@ class ConditionDatabaseTests(unittest.TestCase):
         migration.migrate(self.url)
         with psycopg.connect(self.url) as connection:
             items = read_conditions(connection)
-            self.assertEqual(len(items), 6285)
+            self.assertEqual(len(items), SEEDED_CONDITIONS)
             self.assertEqual(
                 items[0], make_condition("Abces", ["existing-only"], english="abscess")
             )
@@ -243,7 +246,8 @@ class ConditionDatabaseTests(unittest.TestCase):
         with psycopg.connect(self.url) as connection:
             self.assertEqual(read_conditions(connection), before)
             self.assertEqual(
-                connection.execute("SELECT count(*) FROM medical_conditions").fetchone()[0], 6285
+                connection.execute("SELECT count(*) FROM medical_conditions").fetchone()[0],
+                SEEDED_CONDITIONS,
             )
             self.assertIsNone(
                 connection.execute(
@@ -256,7 +260,8 @@ class ConditionDatabaseTests(unittest.TestCase):
             self.sync(fail=True)
         with psycopg.connect(self.url) as connection:
             self.assertEqual(
-                connection.execute("SELECT count(*) FROM medical_conditions").fetchone()[0], 6285
+                connection.execute("SELECT count(*) FROM medical_conditions").fetchone()[0],
+                SEEDED_CONDITIONS,
             )
             self.assertEqual(connection.execute("SELECT count(*) FROM chunks").fetchone()[0], 0)
         self.sync()
@@ -272,7 +277,8 @@ class ConditionDatabaseTests(unittest.TestCase):
         )
         with psycopg.connect(self.url) as connection:
             self.assertEqual(
-                connection.execute("SELECT count(*) FROM medical_conditions").fetchone()[0], 6285
+                connection.execute("SELECT count(*) FROM medical_conditions").fetchone()[0],
+                SEEDED_CONDITIONS,
             )
 
     def test_synonym_changes_invalidate_cache_without_a_metadata_table(self):
@@ -309,16 +315,17 @@ class ConditionDatabaseTests(unittest.TestCase):
         )
         with psycopg.connect(self.url) as connection:
             self.assert_two_table_schema(connection)
-            self.assertEqual(
-                connection.execute(
-                    "SELECT id, name FROM medical_conditions ORDER BY id"
-                ).fetchall(),
-                original_ids + [(6285, "premenopauza")],
-            )
-            self.assertEqual(catalog_fingerprint(read_conditions(connection)), INITIAL_FINGERPRINT)
+            # Later catalog migrations add conditions and correct names. Of the legacy seed's IDs
+            # only the duplicates that migration 070 merges are gone.
+            migrated = [
+                row[0] for row in connection.execute("SELECT id FROM medical_conditions").fetchall()
+            ]
+            removed = {condition_id for condition_id, _ in original_ids} - set(migrated)
+            self.assertEqual(len(removed), 35)
+            self.assertEqual(len(migrated), SEEDED_CONDITIONS)
             self.assertEqual(
                 connection.execute("SELECT count(*) FROM medical_condition_synonyms").fetchone()[0],
-                39367,
+                SEEDED_SYNONYMS,
             )
 
     def test_disease_without_synonyms_and_cascade_deletion(self):

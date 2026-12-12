@@ -85,9 +85,7 @@ class GenerationMeter:
     ) -> None:
         self._url = str(httpx.URL(vllm_api_base).copy_with(path="/metrics"))
         self._http = http or httpx.Client()
-        self._clock = clock
-        self._samples: dict[str, deque[tuple[float, float]]] = {}
-        self._lock = threading.Lock()
+        self._rate = _CounterRate(clock)
 
     def read(self, served_model: str) -> GenerationState | None:
         try:
@@ -112,24 +110,32 @@ class GenerationMeter:
         if running is None or generated is None:
             return None
         return {
-            "tokensPerSecond": self._rate(served_model, generated),
+            "tokensPerSecond": self._rate.read(served_model, generated),
             "activeRequests": int(running),
         }
 
-    def _rate(self, served_model: str, generated: float) -> float | None:
+
+# The growth per second of a server's token counter over its latest samples, per served model.
+class _CounterRate:
+    def __init__(self, clock: Callable[[], float]) -> None:
+        self._clock = clock
+        self._samples: dict[str, deque[tuple[float, float]]] = {}
+        self._lock = threading.Lock()
+
+    def read(self, served_model: str, total: float) -> float | None:
         now = self._clock()
         with self._lock:
             samples = self._samples.setdefault(served_model, deque())
             # A smaller counter means the server restarted: its earlier samples no longer count.
-            if samples and generated < samples[-1][1]:
+            if samples and total < samples[-1][1]:
                 samples.clear()
-            samples.append((now, generated))
+            samples.append((now, total))
             while len(samples) > 2 and now - samples[1][0] >= _RATE_WINDOW_SECONDS:
                 samples.popleft()
             first_time, first_value = samples[0]
             if now - first_time < _RATE_MIN_SECONDS:
                 return None
-            return round((generated - first_value) / (now - first_time), 1)
+            return round((total - first_value) / (now - first_time), 1)
 
 
 # The requests (one per embedded window) the embedding server (vLLM, pooling runner) has now, from
@@ -137,11 +143,19 @@ class GenerationMeter:
 # left, and an embedding finishes in the step that reads it, so the gauge counts only the one cut by
 # the step's token limit (always 1). The active requests are therefore the server's mean per step
 # (vllm:request_success_total / vllm:iteration_tokens_total_count, over the server's life, which is
-# one build), out of those it holds (running + waiting). A failed read shows nothing.
+# one build), out of those it holds (running + waiting). The speed is the growth of the prompt
+# tokens it has read (vllm:prompt_tokens_total). A failed read shows nothing.
 class EmbedMeter:
-    def __init__(self, vllm_embed_base: str, *, http: httpx.Client | None = None) -> None:
+    def __init__(
+        self,
+        vllm_embed_base: str,
+        *,
+        http: httpx.Client | None = None,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
         self._url = str(httpx.URL(vllm_embed_base).copy_with(path="/metrics"))
         self._http = http or httpx.Client()
+        self._rate = _CounterRate(clock)
 
     def read(self, served_model: str) -> EmbedLoadState | None:
         try:
@@ -168,7 +182,12 @@ class EmbedMeter:
         per_step = totals.get("vllm:request_success_total", 0.0) / steps if steps else 0.0
         held = int(running + waiting)
         active = min(held, max(int(running), round(per_step)))
-        return {"running": active, "waiting": held - active}
+        read = totals.get("vllm:prompt_tokens_total")
+        return {
+            "running": active,
+            "waiting": held - active,
+            "tokensPerSecond": None if read is None else self._rate.read(served_model, read),
+        }
 
 
 def knowledge_models(settings: Settings) -> dict[int, str]:

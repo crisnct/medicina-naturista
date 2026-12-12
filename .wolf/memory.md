@@ -5984,3 +5984,43 @@ description: chronological action log per session, consolidated weekly
 | 18:16 | Session end: 2 writes across 2 files (judgments.md, 2026-12-11-imbunatatiri-l1-clasamente.md) | 8 reads | ~30412 tok |
 | 18:16 | Session end: 6 writes across 3 files (analyze.py, herbs.py, 2026-12-11-imbunatatiri-l0-index.md) | 0 reads | ~5110 tok |
 | 18:19 | Created aiWork/l3-referinta/rate_run102.py | — | ~1060 |
+| 20:22 | Created aiWork/translate-en-ro/common.py | — | ~467 |
+| 20:22 | Created aiWork/translate-en-ro/prepare.py | — | ~721 |
+| 20:23 | Created aiWork/translate-en-ro/run.py | — | ~1082 |
+| 20:28 | Created aiWork/translate-en-ro/evaluate.py | — | ~953 |
+| 20:39 | Edited aiPlans/2026-12-11-imbunatatiri-l0-index.md | modified D2() | ~200 |
+| 21:11 | Edited aiPlans/2026-12-11-imbunatatiri-l0-index.md | modified 11() | ~229 |
+| 21:25 | Created aiWork/translate-en-ro/run_hy.py | — | ~1537 |
+| 21:36 | Created aiWork/translate-en-ro/compare3.py | — | ~1216 |
+| 22:21 | Edited aiPlans/2026-12-11-imbunatatiri-l0-index.md | modified terminologie() | ~309 |
+
+## Session: 2026-12-11 22:38
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 23:32 | Created src/scripts/translate_english_paragraphs.py | — | ~5504 |
+| 07:45 | Session end: 1 writes across 1 files (translate_english_paragraphs.py) | 13 reads | ~29846 tok |
+| 08:29 | Edited src/scripts/migrate_database.py | 2→5 lines | ~111 |
+<!-- session:NGQ3YTBhMWMtMTI2NS00M2IwLWE3YTQtYTNmYTZjNjgwNjk0 -->
+| 2026-12-12T06:40:05.091Z | Fix migrate on empty DB (DISCARD TEMP after each file); stub vllm-embed start in integration fixture; refresh stale catalog expectations; L0 resume fix and learning-window line break | src/scripts/migrate_database.py,src/tests/support/postgres.py,src/tests/integration/test_condition_database.py,src/scripts/build_hybrid_index.py,src/frontend/components/LearningControl.tsx | 92 integration tests of the four build files pass, 453 unit and 58 frontend tests pass, ruff clean; live index still mixed, not deployed |
+<!-- session:NGQ3YTBhMWMtMTI2NS00M2IwLWE3YTQtYTNmYTZjNjgwNjk0 -->
+| 2026-12-12T06:40:41.426Z | Marked all 754 live documents for rewrite so the next L0 rebuilds the mixed index |  | 754/754 marked, readyz ok |
+| 08:53 | Created src/backend/migrations/081_evidence_chunk_indexes.sql | — | ~98 |
+<!-- session:NGQ3YTBhMWMtMTI2NS00M2IwLWE3YTQtYTNmYTZjNjgwNjk0 -->
+| 2026-12-12T06:54:05.831Z | Indexes on evidence chunk_id: chunk deletes scanned both evidence tables whole | src/backend/migrations/081_evidence_chunk_indexes.sql | Applied to live DB; indexes present |
+| 08:55 | Edited src/backend/ai/index_constants.py | "14" → "15" | ~11 |
+<!-- session:NGQ3YTBhMWMtMTI2NS00M2IwLWE3YTQtYTNmYTZjNjgwNjk0 -->
+| 2026-12-12T06:56:39.417Z | TEXT_REPR_VERSION 14 -> 15 so the next L0 reindexes every document | src/backend/ai/index_constants.py | Unit tests run; app not rebuilt |
+| 09:25 | Edited docker-compose.yaml | 3→4 lines | ~37 |
+<!-- session:NGQ3YTBhMWMtMTI2NS00M2IwLWE3YTQtYTNmYTZjNjgwNjk0 -->
+| 2026-12-12T07:25:17.978Z | vllm-embed step budget 4096 at user request | docker-compose.yaml | compose valid; container not recreated |
+| 09:43 | Edited src/frontend/api/types.ts | inline fix | ~27 |
+<!-- session:NGQ3YTBhMWMtMTI2NS00M2IwLWE3YTQtYTNmYTZjNjgwNjk0 -->
+| 2026-12-12T07:44:51.255Z | Learning popup shows embedding tok/s under ETA | learning_control.py, learning.py, LearningControl.tsx, types.ts | checks run; not deployed |
+| 09:51 | Edited src/frontend/components/LearningControl.tsx | 7→9 lines | ~133 |
+| 09:54 | Edited src/scripts/build_hybrid_index.py | 3→6 lines | ~116 |
+<!-- session:NGQ3YTBhMWMtMTI2NS00M2IwLWE3YTQtYTNmYTZjNjgwNjk0 -->
+| 2026-12-12T08:26:32.908Z | L0 time estimates: ETA from embedding windows; dataset estimate not doubled, kept only from runs of 100+ files | build_hybrid_index.py, knowledge_index_build.py, learning.py | lint, mypy, unit and build tests pass; not deployed |
+| 10:27 | Edited docker-compose.yaml | 3→4 lines | ~18 |
+<!-- session:NGQ3YTBhMWMtMTI2NS00M2IwLWE3YTQtYTNmYTZjNjgwNjk0 -->
+| 2026-12-12T08:27:46.278Z | vllm_hf_cache volume declared external to silence the compose warning | docker-compose.yaml | compose valid |

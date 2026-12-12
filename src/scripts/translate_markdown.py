@@ -4,11 +4,12 @@ Only prose reaches the model. Front matter, fenced code, HTML comments (the PDF 
 markers), table separators, Markdown markers, inline code and URLs are copied through
 unchanged, so the output keeps the layout of the source. Nothing leaves the machine.
 
-The model is TranslateGemma 4B served locally by vLLM, an OpenAI-compatible server that batches
-many requests on the GPU: docker compose --profile vllm-translate up -d vllm-translate (see aiPlans/2026-11-03-
-integrare-vllm-translategemma.md). The server owns the prompt: its chat template, mounted from
-src/scripts/resources/translategemma_ro_en.jinja, renders the official TranslateGemma prompt
-for a plain user message, and its context size is set by --max-model-len.
+The model is Hy-MT3-7B-FP8 served locally by vLLM, an OpenAI-compatible server that batches many
+requests on the GPU: docker compose --profile vllm-translate up -d vllm-translate (it takes 10.7 of the 11.2 GiB
+of the GPU: stop Ollama's GPU models and the other vLLM containers first). The script owns the prompt: the
+model card's own, sent as the user message (plain, or the delimiters prompt for a text with [[n]]
+placeholders), and the server's context size is set by --max-model-len. The same model translates the
+English paragraphs of the Romanian corpus into Romanian (scripts/translate_english_paragraphs.py).
 
     PYTHONPATH=src python src/scripts/translate_markdown.py "<folder>" [-o OUTPUT_FOLDER]
 
@@ -18,7 +19,7 @@ atomic replacement then consumes. This destroys the Romanian text, so work on a 
 Romanian corpus under documents/ro is refused. With --output the sources are kept.
 
 Files are published one at a time, in order: translate and replace; file names are kept. The
-workers (--workers, 32) send requests at the same time, which only helps when the server
+workers (--workers, 12) send requests at the same time, which only helps when the server
 accepts as many (--max-num-seqs of vLLM). They do not wait for the file being published: the segments of
 the next files are already queued, up to four per worker, so the server stays busy across file
 boundaries. A file is assembled in order once all its segments are done. The logged throughput
@@ -84,21 +85,24 @@ else:
 
 LOGGER = logging.getLogger(__name__)
 # The name the vLLM service serves the model under (--served-model-name in docker-compose.yaml).
-DEFAULT_MODEL = "translategemma"
+DEFAULT_MODEL = "hy-mt3"
 DEFAULT_HOST = "http://127.0.0.1:8000"
-# The server renders this instruction from its own chat template (see the module docstring). The
-# text is not sent; it stays in the segment cache key so that cached segments remain valid.
+# The prompts of the Hy-MT3 model card, sent as the user message. The first is also part of the
+# segment cache key, so a cache of another prompt or model is never reused.
 SYSTEM_PROMPT = (
-    "You are a professional Romanian (ro) to English (en) translator. Your goal is to "
-    "accurately convey the meaning and nuances of the original Romanian text while adhering "
-    "to English grammar, vocabulary, and cultural sensitivities. Produce only the English "
-    "translation, without any additional explanations or commentary. Please translate the "
-    "following Romanian text into English:"
+    "Translate the following text into English. Note that you should only output the "
+    "translated result without any additional explanation:\n\n{text}"
+)
+# For a text with [[n]] placeholders: the card's prompt for text with delimiters.
+DELIMITERS_PROMPT = (
+    "Please accurately translate the following text into English.\nYou must retain the exact "
+    "same number of delimiters in the translation. Strictly do not omit, escape, or translate "
+    "these symbols, and pay close attention to their placement.\n\n{text}"
 )
 DEFAULT_PROGRESS_INTERVAL = 10
-# Requests in flight at once. vLLM batches up to its --max-num-seqs (32 in docker-compose.yaml),
-# which the workers match.
-DEFAULT_WORKERS = 32
+# Requests in flight at once. vLLM batches up to its --max-num-seqs (12 for vllm-translate in
+# docker-compose.yaml), which the workers match.
+DEFAULT_WORKERS = 12
 # Segments queued ahead of the file being published, per worker, so that the server stays busy
 # while a file is assembled and across the boundary between two files.
 PREFETCH_PER_WORKER = 4
@@ -599,8 +603,8 @@ class Completion:
 class VllmBackend:
     """vLLM's OpenAI-compatible /v1/chat/completions.
 
-    The request is only the user message: the server's chat template adds the TranslateGemma
-    instruction and the context size is fixed by the server (--max-model-len), not per request.
+    The request is only the user message, with the model card's prompt around the chunk; the context
+    size is fixed by the server (--max-model-len), not per request.
     """
 
     def __init__(self, client: httpx.Client, model: str, num_ctx: int) -> None:
@@ -640,7 +644,7 @@ class VllmBackend:
             "stream_options": {"include_usage": True},
             "temperature": 0,
             "max_tokens": max_tokens,
-            "messages": [{"role": "user", "content": chunk}],
+            "messages": [{"role": "user", "content": prompt_for(chunk)}],
         }
         with self._client.stream("POST", "/v1/chat/completions", json=payload) as response:
             if response.status_code != 200:
@@ -691,6 +695,12 @@ class VllmBackend:
             raise BackendError(
                 f"Unexpected response format from vLLM ({type(exc).__name__}: {exc})"
             ) from exc
+
+
+# The user message for a chunk: the card's delimiters prompt when it holds [[n]] placeholders.
+def prompt_for(chunk: str) -> str:
+    template = DELIMITERS_PROMPT if _PLACEHOLDER.search(chunk) else SYSTEM_PROMPT
+    return template.format(text=chunk)
 
 
 def _cache_key(model: str, chunk: str) -> str:

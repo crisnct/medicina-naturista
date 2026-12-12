@@ -24,6 +24,13 @@ conditions. Steps, in this order:
    pieces of about D1_TARGET_CHARS with at most D1_MAX_OVERLAP_CHARS shared
    between consecutive pieces. D1 fragments have no conditions.
 
+A line written as a heading is a heading only when it reads like a title: OCR debris such as
+`# 1,50 (TN.C.24.1). "` (under HEADING_MIN_LETTER_SHARE letters, or longer than
+HEADING_MAX_CHARS) stays text of the section it sits in. A section whose own text is only a cross
+reference ("5. ACNEE Vezi: PIELE", "See: SKIN") is no R1 or R2: it stays D1 text, still found by
+the lexical search. A D1 or R2 fragment under MIN_FRAGMENT_CHARS is joined with the next fragment
+of the same category in the same chapter (R1 is never joined: its title names the condition).
+
 R1 and R2 fragments have no size limit. `path` is the chain of headings down to
 the fragment's own heading ("Carte > Plante > Musetel") and is metadata only: it
 is never used to find conditions and is not part of the fragment text."""
@@ -36,6 +43,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from backend.ai.conditions import Condition, ConditionDictionary, load_dictionary
+from backend.ai.query_terms import plain
 
 # D1 pieces aim for this many characters...
 D1_TARGET_CHARS = 1800
@@ -47,6 +55,17 @@ D1_MAX_OVERLAP_CHARS = 270
 # A cut never leaves less new text than this for the next piece.
 D1_MIN_TAIL_CHARS = 300
 
+# A heading needs at least this share of letters among its non-space characters, and at most this
+# many characters (plan 2026-12-11, point 2).
+HEADING_MIN_LETTER_SHARE = 0.6
+HEADING_MAX_CHARS = 200
+# A D1 or R2 fragment shorter than this is joined with the next one of its chapter (D5).
+MIN_FRAGMENT_CHARS = 200
+# A cross-reference section is no longer than this; a longer text after a "Vezi:" is real text.
+POINTER_MAX_CHARS = 300
+
+_POINTER_RE = re.compile(r"\b(?:vezi|see)\s*:", re.IGNORECASE)
+_WORD_RE = re.compile(r"[^\W\d_]+", re.UNICODE)
 _HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$")
 _PAGE_HEADING_RE = re.compile(r"(?:pagina|page)\s+\d+(?:\s+(?:din|of)\s+\d+)?", re.IGNORECASE)
 _SENTENCE_END_RE = re.compile(r"[.!?…][\"'”’)\]]*(?=\s|$)")
@@ -91,6 +110,27 @@ def _is_page_marker(title: str) -> bool:
     return bool(_PAGE_HEADING_RE.fullmatch(title.strip()))
 
 
+# A heading title that reads like one: not too long and mostly letters.
+def _is_title(title: str) -> bool:
+    if len(title) > HEADING_MAX_CHARS:
+        return False
+    # Emphasis marks ("**Arsuri.**") are Markdown, not part of the title's characters.
+    visible = [char for char in title if not char.isspace() and char not in "*_`"]
+    letters = sum(char.isalpha() for char in visible)
+    return bool(visible) and letters >= HEADING_MIN_LETTER_SHARE * len(visible)
+
+
+# Whether a section's own text is only a cross reference to another chapter: it names the "Vezi:" /
+# "See:" pointer, is short and has before it nothing but the words of the title (and the entry's number).
+def _is_pointer(title: str, own_text: str) -> bool:
+    match = _POINTER_RE.search(own_text)
+    if match is None or len(own_text) > POINTER_MAX_CHARS:
+        return False
+    title_words = {plain(word) for word in _WORD_RE.findall(title)}
+    before = {plain(word) for word in _WORD_RE.findall(own_text[: match.start()])}
+    return before <= title_words
+
+
 def _is_page_marker_line(line: str) -> bool:
     match = _HEADING_RE.match(line)
     return bool(match and _is_page_marker(match.group(2)))
@@ -101,7 +141,7 @@ def _parse_headings(lines: list[str]) -> list[_Heading]:
     found: list[tuple[int, int, str, str]] = []
     for index, line in enumerate(lines):
         match = _HEADING_RE.match(line)
-        if match and not _is_page_marker(match.group(2)):
+        if match and not _is_page_marker(match.group(2)) and _is_title(match.group(2).strip()):
             found.append((index, len(match.group(1)), match.group(2).strip(), line.strip()))
 
     headings: list[_Heading] = []
@@ -216,6 +256,49 @@ def _d1_pieces(span: _Span) -> list[tuple[str, int, int]]:
     return pieces
 
 
+def _parent(path: str) -> str:
+    return path.rpartition(" > ")[0]
+
+
+# Joins every D1 or R2 fragment under MIN_FRAGMENT_CHARS with the fragment that follows it, while
+# that one has the same category and chapter (same parent path) and does not overlap it; a joined
+# fragment that is still small goes on. R1 never joins: its title is what names the condition.
+def _join_small(fragments: list[Fragment]) -> list[Fragment]:
+    joined: list[Fragment] = []
+    position = 0
+    while position < len(fragments):
+        current = fragments[position]
+        position += 1
+        while (
+            len(current.text) < MIN_FRAGMENT_CHARS
+            and current.business_category is not BusinessCategory.R1
+            and position < len(fragments)
+        ):
+            following = fragments[position]
+            if (
+                following.business_category is not current.business_category
+                or _parent(following.path) != _parent(current.path)
+                or following.line_start <= current.line_end
+            ):
+                break
+            current = Fragment(
+                f"{current.text}\n\n{following.text}",
+                current.line_start,
+                following.line_end,
+                current.path,
+                current.business_category,
+                primary_conditions=tuple(
+                    dict.fromkeys((*current.primary_conditions, *following.primary_conditions))
+                ),
+                secondary_conditions=tuple(
+                    dict.fromkeys((*current.secondary_conditions, *following.secondary_conditions))
+                ),
+            )
+            position += 1
+        joined.append(current)
+    return joined
+
+
 # Split one already-normalized document into R1, R2 and D1 fragments, in document order.
 def fragment_document(text: str, dictionary: ConditionDictionary | None = None) -> list[Fragment]:
     dictionary = dictionary if dictionary is not None else load_dictionary()
@@ -255,9 +338,22 @@ def fragment_document(text: str, dictionary: ConditionDictionary | None = None) 
             last,
             path_of(position),
             category,
-            primary_conditions=_names(dictionary.find(headings[position].title)),
-            secondary_conditions=_names(dictionary.find(own_text)),
+            primary_conditions=_names(dictionary.find_in_corpus(headings[position].title)),
+            secondary_conditions=_names(dictionary.find_in_corpus(own_text)),
         )
+
+    # Sections that only point to another chapter ("Vezi: PIELE"): no R1, no R2, plain D1 text.
+    pointers = {
+        position
+        for position, heading in enumerate(headings)
+        if heading.subtree_end == heading.body_end
+        and _is_pointer(
+            heading.title,
+            "\n".join(
+                line for _, line in _numbered(lines, range(heading.line + 1, heading.body_end))
+            ),
+        )
+    }
 
     fragments: list[Fragment] = []
 
@@ -267,7 +363,7 @@ def fragment_document(text: str, dictionary: ConditionDictionary | None = None) 
     )
     for position in by_depth:
         heading = headings[position]
-        if not dictionary.find(heading.title):
+        if position in pointers or not dictionary.find_in_corpus(heading.title):
             continue
         taken = [index for index in range(heading.line, heading.subtree_end) if not consumed[index]]
         for index in taken:
@@ -280,12 +376,12 @@ def fragment_document(text: str, dictionary: ConditionDictionary | None = None) 
 
     # Steps 3-5: R2, the own text of each heading that is still free.
     for position, heading in enumerate(headings):
-        if consumed[heading.line]:
+        if consumed[heading.line] or position in pointers:
             continue
         body_indexes = list(range(heading.line + 1, heading.body_end))
         body_span = _numbered(lines, body_indexes)
         own_text = "\n".join(line for _, line in body_span).strip()
-        if not own_text or not dictionary.find(own_text):
+        if not own_text or not dictionary.find_in_corpus(own_text):
             continue
         for index in (heading.line, *body_indexes):
             consumed[index] = True
@@ -320,4 +416,4 @@ def fragment_document(text: str, dictionary: ConditionDictionary | None = None) 
         run = []
 
     fragments.sort(key=lambda fragment: (fragment.line_start, fragment.line_end))
-    return fragments
+    return _join_small(fragments)

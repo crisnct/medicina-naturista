@@ -173,10 +173,13 @@
       # Host port outside the Windows-reserved 7772-7871 range; the container stays on 7860.
       - "127.0.0.1:${APP_HOST_PORT:-8760}:7860"
     networks: [internal, orchestrator]
-  # Local TranslateGemma server for src/scripts/translate_markdown.py. Not started
-  # by `docker compose up`; it needs the whole GPU, so stop host Ollama models first (ollama ps)
-  # and start it with: docker compose --profile vllm-translate up -d vllm-translate
-  # The model is gated on Hugging Face: accept its license and put HF_TOKEN in .env.
+  # Local Hy-MT3-7B-FP8 translation server, for src/scripts/translate_markdown.py (Romanian to English)
+  # and src/scripts/translate_english_paragraphs.py (English to Romanian). Not started by
+  # `docker compose up`: create it once and start it with:
+  #   docker compose --profile vllm-translate up -d vllm-translate
+  # Stop Ollama's GPU models and the other vLLM containers first: it takes 10.7 of the 11.2 GiB of the
+  # RTX 3500 Ada (measured 2026-12-11; 32 sequences at 0.9 leave no KV cache). The scripts send the
+  # model card's own prompts as the user message, 12 requests at a time (--max-num-seqs).
   vllm-translate:
     profiles: [vllm-translate]
     image: vllm/vllm-openai:v0.34.0
@@ -187,10 +190,6 @@
       HF_TOKEN: ${HF_TOKEN:-}
     volumes:
       - vllm_hf_cache:/root/.cache/huggingface
-      - type: bind
-        source: ./src/scripts/resources/translategemma_ro_en.jinja
-        target: /templates/translategemma.jinja
-        read_only: true
     ports:
       - "127.0.0.1:${VLLM_HOST_PORT:-8000}:8000"
     deploy:
@@ -200,19 +199,14 @@
             - driver: nvidia
               count: 1
               capabilities: [gpu]
-    # FP8 weights keep the 4B model near 5 GB and the FP8 KV cache holds twice the tokens of bf16; the context and 32 sequences match the script
-    # (--num-ctx 4096, --workers 32). The chat template renders the official TranslateGemma
-    # prompt for a plain user message. Lower --gpu-memory-utilization if the GPU is shared.
     command:
-      - --model=google/translategemma-4b-it
-      - --served-model-name=translategemma
-      - --quantization=fp8_per_tensor
+      - --model=tencent/Hy-MT3-7B-FP8
+      - --served-model-name=hy-mt3
       - --max-model-len=4096
-      - --max-num-seqs=32
-      - --gpu-memory-utilization=0.8
+      - --max-num-seqs=12
+      - --gpu-memory-utilization=0.89
+      - --kv-cache-memory=1150000000
       - --kv-cache-dtype=fp8
-      - --chat-template=/templates/translategemma.jinja
-      - --limit-mm-per-prompt.image=0
     networks: [internal]
   # Qwen3-Embedding-4B for the index build (src/scripts/build_hybrid_index.py). Not started by
   # `docker compose up`: the build starts it when there is something to embed and stops it
@@ -405,5 +399,6 @@ volumes:
   pg_data:
   vllm_hf_cache:
     name: vllm_hf_cache
+    external: true
   # Shared by the report servers: only one runs at a time, and the entries are keyed by model and flags.
   vllm_compile_cache:

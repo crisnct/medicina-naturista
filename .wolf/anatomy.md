@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-11T16:19:19.757Z
-> Files: 918 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-12T08:27:39.798Z
+> Files: 928 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -12,7 +12,7 @@
 - `.dockerignore` (~107 tok)
 - `AGENTS.md` — AGENTS.md (~8347 tok)
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
-- `docker-compose.yaml` — Docker Compose: 2 services (~5780 tok)
+- `docker-compose.yaml` — Docker Compose: 2 services (~6001 tok)
 - `pyproject.toml` — " = ["E402"] (~629 tok)
 - `README.md` — Project documentation (~66937 tok)
 - `requirements-kge.txt` — The learned link prediction of level 4 (KGE, plan 2026-11-27 6.6), installed in its own virtual (~153 tok)
@@ -120,7 +120,7 @@
 - `2026-12-10-corecturi-catalog-afectiuni.md` — Corecturi propuse pentru catalogul de afectiuni (`medical_conditions`, `medical_condition_synonyms`) (~1621 tok)
 - `2026-12-10-corecturi-catalog-herbs.md` — Corecturi propuse pentru catalogul de produse (`herbs`, `herb_aliases`) (~1734 tok)
 - `2026-12-10-validare-ncbi-pubmed-produse-raport.md` — Plan: a doua sursa de studii pentru uz_intern / uz_extern - NCBI E-utilities (PubMed) (~3528 tok)
-- `2026-12-11-imbunatatiri-l0-index.md` — Plan: imbunatatiri la nivelul L0 (indexul) (~1967 tok)
+- `2026-12-11-imbunatatiri-l0-index.md` — Plan: imbunatatiri la nivelul L0 (indexul) (~2612 tok)
 - `2026-12-11-imbunatatiri-l1-clasamente.md` — Plan: imbunatatiri la nivelul L1 (clasamentele produs–afectiune) (~4198 tok)
 - `2026-12-11-imbunatatiri-l2-liste-de-siguranta.md` — Plan: imbunatatiri la nivelul L2 (listele de siguranta ale produselor) (~7121 tok)
 - `plan-atentionari-din-sursa-migrare.md` — Plan: atentionari si contraindicatii dintr-o sursa documentara, inserate printr-o migrare (~10369 tok)
@@ -638,6 +638,15 @@
 
 - `baseline.py` — Throwaway: what the EN index sees of what the RO index sees, on the corpus as it is today. (~1777 tok)
 
+## aiWork/translate-en-ro/
+
+- `common.py` — Throwaway (2026-12-11): shared pieces of the EN->RO translation comparison. (~467 tok)
+- `compare3.py` — Throwaway: TranslateGemma, MiLMMT and Hy-MT3 on one lot (names, digits, shape). (~1216 tok)
+- `evaluate.py` — Throwaway: compare the EN->RO translations of the sample (digits, product names, shape). (~953 tok)
+- `prepare.py` — Throwaway: pick three stretches of the English book and cut them into translation segments. (~721 tok)
+- `run_hy.py` — Throwaway: translate the lot EN->RO with Hy-MT3 (chat endpoint), in four ways. (~1537 tok)
+- `run.py` — Throwaway: translate the sample EN->RO with one server, raw and with the product-name ladder. (~1082 tok)
+
 ## aiWork/translate-test/
 
 - `combo.py` — Throwaway: substitution first, mask only where the model did not keep a name. (~1623 tok)
@@ -875,6 +884,7 @@
 - `herb_safety_validation.py` — Prompt paths and the warnings schema still shared with the association classification. (~871 tok)
 - `herb_safety.py` — Read published model-knowledge messages; consultation never invokes a model. (~2292 tok)
 - `herbs.py` — PostgreSQL plants/products and the strict parser for offline botanical sources. (~3818 tok)
+- `index_constants.py` — Shared compatibility constants for index creation and reading. (~161 tok)
 - `index_state.py` — One PostgreSQL advisory lock and compatibility contract for the index. (~1796 tok)
 - `knowledge_consolidation.py` — Level 1 consolidation (plan 2026-11-27, phase 3 and 3.5b): the run's claims become facts and the (~6676 tok)
 - `knowledge_dossier_body.py` — The JSON body of a level 2 dossier (knowledge_items.body) and its text for reading and embedding. (~3709 tok)
@@ -1044,6 +1054,7 @@
 - `068_study_pair_cache.sql` — The study check's cache (user's decision 2026-12-10). Its key is the AI model that judged, the (~481 tok)
 - `069_pubmed_study_cache.sql` — PubMed as the study check's second source (plan 2026-12-10). A search is still keyed by the (~299 tok)
 - `078_herb_safety_identity_per_product.sql` — Level 2 lists are valid per product (plan 2026-12-11, F1): a catalog change hides only the lists (~410 tok)
+- `081_evidence_chunk_indexes.sql` — Deleting a chunk cascades to the evidence of the rankings. The indexes these tables already (~98 tok)
 
 ## src/backend/persistence/
 
@@ -1086,7 +1097,7 @@
 
 - `client.test.ts` — Declares lockRequest (~1287 tok)
 - `client.ts` — API routes: GET (1 endpoints) (~4674 tok)
-- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~7582 tok)
+- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~7591 tok)
 
 ## src/frontend/components/
 
@@ -1111,7 +1122,7 @@
 - `HeroEmblem.tsx` — Emblems for the hero kicker. Hero.tsx renders one of them; to switch back, change the import (~943 tok)
 - `KnowledgeLevelPanel.tsx` — KIND_LABELS (~4684 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)
-- `LearningControl.tsx` — STATUS_LABELS (~14288 tok)
+- `LearningControl.tsx` — STATUS_LABELS (~15952 tok)
 - `LegalLinks.tsx` — Links to the two legal pages. They open in a new tab so that the consent screen and the (~187 tok)
 - `LegalPage.tsx` — Items (~430 tok)
 - `LocalModelsDock.tsx` — RUNTIMES (~2456 tok)
@@ -1150,7 +1161,7 @@
 
 - `backup_database.bat` (~552 tok)
 - `backup_database.ps1` — Declares Invoke (~403 tok)
-- `build_hybrid_index.py` — Incrementally sync a traceable, local-only hybrid index for a Markdown (~21606 tok)
+- `build_hybrid_index.py` — Incrementally sync a traceable, local-only hybrid index for a Markdown (~20872 tok)
 - `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 1 to 4, and the (~18380 tok)
 - `caution_herb_ranking.py` — Prepare and publish warning projections using indexed data and caches only, without AI. (~284 tok)
 - `clean_documents.py` — Rewrite Markdown source files in place so that the fragments sent to the AI (~20376 tok)
@@ -1180,6 +1191,7 @@
 - `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4579 tok)
 - `manage_texts.py` — Export public copy and regenerate key/parameter metadata, never a second editable catalog. (~783 tok)
 - `merge_book_pdfs.py` — from: expected_page_count, parse_pdf_part, discover_parts, validate_ranges + 2 more (~4679 tok)
+- `migrate_database.py` — Apply versioned SQL explicitly, under an advisory lock and transactional ledger. (~850 tok)
 - `pdf_chapters.py` — Recover a book's chapters from the running heads printed at the top of its pages. (~3287 tok)
 - `pdf_headings.py` — Give the headings of vision-transcribed pages the same levels across the whole book. (~2592 tok)
 - `pdf_layer_check.py` — Decide whether a scanned page's embedded text layer can stand for the page's text. (~1285 tok)
@@ -1192,6 +1204,7 @@
 - `restore_database.ps1` — Declares Invoke (~424 tok)
 - `set_gpu_clock.bat` (~827 tok)
 - `setup_gpu_clock.bat` (~593 tok)
+- `translate_english_paragraphs.py` — Translator: digits_kept, english_paragraph, split_document, send + 1 more (~5504 tok)
 - `translate_markdown.py` — from: translate_markdown, flush (~21734 tok)
 - `vllm_supervisor.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~3277 tok)
 

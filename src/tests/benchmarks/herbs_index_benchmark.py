@@ -518,7 +518,7 @@ class ReferenceAutomaton:
                     yield end, (end - start + 1, owners)
 
 
-def initialize_reference_worker(names, readiness, gate):
+def initialize_reference_worker(names, readiness, gate, inflected=()):
     builder._HERBS_AUTOMATON = ReferenceAutomaton(names)
     builder._HERBS_GATE = gate
     readiness.put(os.getpid())

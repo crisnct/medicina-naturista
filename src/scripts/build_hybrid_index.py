@@ -25,7 +25,13 @@ import unicodedata
 import uuid
 from array import array
 from collections.abc import Iterable, Mapping
-from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
+from concurrent.futures import (
+    FIRST_COMPLETED,
+    Future,
+    ProcessPoolExecutor,
+    ThreadPoolExecutor,
+    wait,
+)
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -85,6 +91,7 @@ HERBS_LOCK_TIMEOUT_MS = 60_000
 HERBS_STATEMENT_TIMEOUT_MS = 600_000
 _HERBS_TOKENS = herb_index_catalog.HERB_TOKENS
 _HERBS_AUTOMATON = None
+_HERBS_ROMANIAN = None
 _HERBS_GATE = None
 _BUILD_STAGE = "preparation"
 INDEX_SQL = Path(__file__).resolve().parents[1] / "backend" / "index_sql"
@@ -184,6 +191,9 @@ class HerbsIndexContext:
     bitmap_bytes: int
     use_bitmaps: bool
     workers_required: bool
+    # Inflected forms of the products' own Romanian names, scanned in Romanian text (see
+    # herb_index_catalog.herb_inflected_names).
+    inflected: tuple[tuple[str, tuple[int, ...]], ...] = ()
 
 
 class HerbsIndexStats(TypedDict, total=False):
@@ -285,6 +295,9 @@ def _prepare_herbs_index(
         bitmap_bytes,
         bitmap_bytes <= budget,
         workers_required,
+        herb_index_catalog.herb_inflected_names(
+            names, herb_index_catalog.read_primary_names(connection)
+        ),
     )
 
 
@@ -321,22 +334,28 @@ def _match_herbs(automaton, normalized: str) -> set[int]:
     return found
 
 
-def _initialize_herbs_worker(names, readiness, gate) -> None:
-    global _HERBS_AUTOMATON, _HERBS_GATE
+def _initialize_herbs_worker(names, readiness, gate, inflected=()) -> None:
+    global _HERBS_AUTOMATON, _HERBS_ROMANIAN, _HERBS_GATE
     _HERBS_AUTOMATON = _make_herbs_matcher(names)
+    _HERBS_ROMANIAN = _make_herbs_matcher((*names, *inflected))
     _HERBS_GATE = gate
     readiness.put(os.getpid())
 
 
-def _scan_herbs_batch(texts):
+# `language` "ro" also looks for the inflected forms of one-word names (herb_inflected_names).
+def _scan_herbs_batch(texts, language="en"):
     offsets, positions = array("I", [0]), array("I")
     normalization_seconds = matching_seconds = 0.0
+    automaton = (
+        _HERBS_ROMANIAN if language == "ro" and _HERBS_ROMANIAN is not None else _HERBS_AUTOMATON
+    )
     for text in texts:
         started = time.monotonic()
         normalized = _herb_text(text)
         normalization_seconds += time.monotonic() - started
         started = time.monotonic()
-        positions.extend(sorted(_match_herbs(_HERBS_AUTOMATON, normalized)))
+        found = _match_herbs(automaton, normalized)
+        positions.extend(sorted(found))
         matching_seconds += time.monotonic() - started
         offsets.append(len(positions))
     return offsets, positions, normalization_seconds, matching_seconds
@@ -357,7 +376,7 @@ def _prepared_herbs_workers(context):
         max_workers=HERBS_INDEX_WORKERS,
         mp_context=spawn,
         initializer=_initialize_herbs_worker,
-        initargs=(context.names, readiness, gate),
+        initargs=(context.names, readiness, gate, context.inflected),
     )
     try:
         # Blocking startup jobs ensure every worker initializes before publication.
@@ -562,7 +581,7 @@ def _rebuild_herbs_benefits(
             len(active) >= 2 * HERBS_INDEX_WORKERS or in_flight_bytes + cost > HERBS_IN_FLIGHT_BYTES
         ):
             collect(block=True)
-        future = executor.submit(_scan_herbs_batch, texts)
+        future = executor.submit(_scan_herbs_batch, texts, current_language())
         active[future] = masks, sizes, cost
         in_flight_bytes += cost
         stats["peak_in_flight_bytes"] = max(stats["peak_in_flight_bytes"], in_flight_bytes)
@@ -956,6 +975,38 @@ def _embedding_runtime() -> Iterator[None]:
         yield
 
 
+# The embedding server of one build. It is started in the background while the documents are still
+# being read and fragmented, so that its start (under a minute) does not add to the build.
+class _EmbeddingServer:
+    def __init__(self) -> None:
+        self._runtime = None
+        self._pool: ThreadPoolExecutor | None = None
+        self._entered: Future | None = None
+
+    def start(self) -> None:
+        if self._entered is None:
+            self._runtime = _embedding_runtime()
+            self._pool = ThreadPoolExecutor(1)
+            self._entered = self._pool.submit(self._runtime.__enter__)
+
+    # Returns once the model is served; a failed start raises here.
+    def wait(self) -> None:
+        self.start()
+        self._entered.result()
+
+    def stop(self) -> None:
+        if self._entered is None:
+            return
+        entered, self._entered = self._entered, None
+        self._pool.shutdown(wait=True)
+        if entered.exception() is None:
+            self._runtime.__exit__(None, None, None)
+
+
+# What makes a stored vector reusable: the same model reading the same text.
+_VECTOR_KEYS = ("model_name", "model_dimension", "passage_profile", "text_repr_version")
+
+
 # Generate, validate, and normalize embeddings while reporting measured
 # progress. Progress counts windows (see _embedding_windows()): almost every
 # fragment is longer than one window, so this is the real amount of work.
@@ -971,6 +1022,7 @@ def embed_chunks(
     clock: Callable[[], float] | None = None,
     gpu_usage: Callable[[], str] | None = None,
     on_chunk: Callable[[int, np.ndarray], None] | None = None,
+    on_progress: Callable[[int, int], None] | None = None,
 ) -> np.ndarray:
     if progress_interval_seconds <= 0:
         raise ValueError("Progress interval must be greater than zero")
@@ -1018,6 +1070,8 @@ def embed_chunks(
             embeddings[owner] /= chunk_norm
             if on_chunk is not None:
                 on_chunk(owner, embeddings[owner])
+        if on_progress is not None:
+            on_progress(processed, window_total)
         now = monotonic()
         if processed < window_total and now - last_report >= progress_interval_seconds:
             elapsed = max(now - started, 1e-9)
@@ -1124,13 +1178,15 @@ def _chunk_key(chunk: Chunk) -> tuple[str, str, str]:
 def _stored_embeddings(
     connection, stored: Mapping[str, str], expected: Mapping[str, str], profile: EmbeddingProfile
 ) -> dict[tuple[str, str, str], np.ndarray]:
-    vector_keys = ("model_name", "model_dimension", "passage_profile", "text_repr_version")
-    if any(stored.get(key) != expected[key] for key in vector_keys):
+    if any(stored.get(key) != expected[key] for key in _VECTOR_KEYS):
         return {}
     if _embedding_dimension(connection) != profile.dimension:
         return {}
+    # A document whose hash was cleared was not rewritten since the version changed: a run that
+    # was stopped left its old chunks, whose vectors are not this version's.
     rows = connection.execute(
-        "SELECT source_relative_path, heading, text_sha256, embedding FROM chunks"
+        "SELECT c.source_relative_path, c.heading, c.text_sha256, c.embedding FROM chunks c "
+        "JOIN documents d ON d.relative_path = c.source_relative_path WHERE d.sha256 <> ''"
     ).fetchall()
     return {
         (path, heading, digest): np.asarray(
@@ -1155,6 +1211,7 @@ def build(
     on_document: Callable[[SourceFile, int, int], None] | None = None,
     limit: int | None = None,
     on_total: Callable[[int], None] | None = None,
+    on_embedding: Callable[[int, int], None] | None = None,
 ) -> dict:
     if batch_size <= 0:
         raise ValueError("INVALID_BATCH_SIZE")
@@ -1205,16 +1262,27 @@ def build(
                 on_document=on_document,
                 limit=limit,
                 on_total=on_total,
+                on_embedding=on_embedding,
             )
 
 
-def _build(
+# `_build_index` with the embedding server stopped on every way out.
+def _build(*args, **kwargs) -> dict:
+    server = _EmbeddingServer()
+    try:
+        return _build_index(*args, server=server, **kwargs)
+    finally:
+        server.stop()
+
+
+def _build_index(
     source: Path,
     model_name: str,
     batch_size: int,
     *,
     gpu_usage: Callable[[], str],
     connection,
+    server: _EmbeddingServer,
     rebuild_herbs: bool = False,
     sources: Mapping[Language, Path] | None = None,
     stop: Callable[[], bool] | None = None,
@@ -1222,6 +1290,7 @@ def _build(
     on_document: Callable[[SourceFile, int, int], None] | None = None,
     limit: int | None = None,
     on_total: Callable[[int], None] | None = None,
+    on_embedding: Callable[[int, int], None] | None = None,
 ) -> dict:
     if batch_size <= 0:
         raise ValueError("INVALID_BATCH_SIZE")
@@ -1286,10 +1355,16 @@ def _build(
         "passage_profile": passage_profile(profile),
         "text_repr_version": index_constants.TEXT_REPR_VERSION,
     }
-    if _embedding_dimension(connection) != profile.dimension or any(
+    outdated = _embedding_dimension(connection) != profile.dimension or any(
         stored.get(key) != value for key, value in expected.items()
-    ):
+    )
+    if outdated:
         existing = {}
+    # No stored vector can be reused, so the server is needed for certain.
+    if _embedding_dimension(connection) != profile.dimension or any(
+        stored.get(key) != expected[key] for key in _VECTOR_KEYS
+    ):
+        server.start()
 
     warnings: list[str] = []
     skipped = 0
@@ -1319,6 +1394,9 @@ def _build(
             skipped += 1
             report_progress(index)
             continue
+        # A new or changed file of a current index has text to embed.
+        if not outdated:
+            server.start()
 
         stat = path.stat()
         initial_stats[relative] = (stat.st_size, stat.st_mtime_ns)
@@ -1434,6 +1512,11 @@ def _build(
                 )
             # What the documents written from now on are consistent with; the index generation,
             # which makes the index current for the readers, comes with the last transaction.
+            # A new version rewrites every document. The stored hashes are cleared in the same
+            # transaction that records that version: a run stopped here would otherwise be
+            # continued as current, keeping the old fragments of every unchanged file.
+            if outdated:
+                connection.execute("UPDATE documents SET sha256=''")
             for key, value in {
                 **expected,
                 index_constants.PUBLICATION_MARKER_KEY: next_generation,
@@ -1497,23 +1580,28 @@ def _build(
         write_ready_documents()
         if to_embed:
             print(f"Loading local embedding model {model_name} (vLLM, GPU)", flush=True)
-            with _embedding_runtime():
-                model = create_embedding_model(model_name)
-                print(
-                    f"Embedding {len(to_embed)} chunks from {len(pending)} changed files "
-                    f"({batch_size} windows per request); "
-                    f"{len(all_new_chunks) - len(to_embed)} stored "
-                    "embeddings are reused",
-                    flush=True,
-                )
-                embedded = embed_chunks(
-                    model,
-                    to_embed,
-                    batch_size,
-                    profile,
-                    gpu_usage=gpu_usage,
-                    on_chunk=lambda index, vector: deliver(positions[index], vector),
-                )
+            # (0, 0): the vectors are being computed, their number is not known yet.
+            if on_embedding is not None:
+                on_embedding(0, 0)
+            server.wait()
+            model = create_embedding_model(model_name)
+            print(
+                f"Embedding {len(to_embed)} chunks from {len(pending)} changed files "
+                f"({batch_size} windows per request); "
+                f"{len(all_new_chunks) - len(to_embed)} stored "
+                "embeddings are reused",
+                flush=True,
+            )
+            embedded = embed_chunks(
+                model,
+                to_embed,
+                batch_size,
+                profile,
+                gpu_usage=gpu_usage,
+                on_chunk=lambda index, vector: deliver(positions[index], vector),
+                on_progress=on_embedding,
+            )
+            server.stop()
             if embedded.shape != (len(to_embed), profile.dimension):
                 raise RuntimeError("INVALID_EMBEDDINGS")
             # An embedder that returns the matrix only (it never calls back) is written here.

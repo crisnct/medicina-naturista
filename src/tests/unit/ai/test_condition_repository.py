@@ -59,16 +59,21 @@ class CatalogTests(TestCase):
             repository.catalog_snapshot(self.connection)
 
     def test_reading_two_tables_adds_the_canonical_name_in_python(self):
-        self.connection.execute.return_value.fetchall.return_value = [
+        conditions = [
             (7, "Gută", "Gout", "gout"),
             (7, "Gută", "Gout", "podagra"),
             (12, "Gripa", "Flu", None),
+        ]
+        # The second query lists the spellings the corpus scan ignores.
+        self.connection.execute.side_effect = [
+            Mock(fetchall=Mock(return_value=conditions)),
+            Mock(fetchall=Mock(return_value=[(12, "Gripa")])),
         ]
         self.assertEqual(
             repository.read_conditions(self.connection),
             (
                 replace(make_condition("Gută", ["gout", "podagra"]), english="Gout"),
-                replace(make_condition("Gripa"), english="Flu"),
+                replace(make_condition("Gripa"), english="Flu", corpus_ambiguous=("Gripa",)),
             ),
         )
 
