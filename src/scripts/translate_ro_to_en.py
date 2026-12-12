@@ -9,9 +9,9 @@ requests on the GPU: docker compose --profile vllm-translate up -d vllm-translat
 of the GPU: stop Ollama's GPU models and the other vLLM containers first). The script owns the prompt: the
 model card's own, sent as the user message (plain, or the delimiters prompt for a text with [[n]]
 placeholders), and the server's context size is set by --max-model-len. The same model translates the
-English paragraphs of the Romanian corpus into Romanian (scripts/translate_english_paragraphs.py).
+English paragraphs of the Romanian corpus into Romanian (scripts/translate_en_to_ro.py).
 
-    PYTHONPATH=src python src/scripts/translate_markdown.py "<folder>" [-o OUTPUT_FOLDER]
+    PYTHONPATH=src python src/scripts/translate_ro_to_en.py "<folder>" [-o OUTPUT_FOLDER]
 
 Without --output each file is replaced by its translation, and only once the whole file is
 translated: the translation is staged in a temporary file next to the original, which the
@@ -30,7 +30,9 @@ is still queued (--keep-names skips that); names an earlier run produced are kep
 Product names are never left to the model: every Romanian name of the product catalog (read once
 from the database, which must be running) is written in English with its Latin name before the text
 is sent, and the translation must still name each product (backend/ai/product_name_translation.py,
-ladder: substitution, lost names hidden, all names hidden). A run ends with how many names were
+ladder: substitution, lost names hidden, all names hidden). A name several products share, or one
+of three letters or fewer, is replaced only when the table herb_translation_chosen_products says
+which product it means; otherwise the model translates it. A run ends with how many names were
 replaced, which step the texts needed and which names were left to the model, and why.
 
 A refused answer is translated again in smaller pieces (cut at the protected spans, then in
@@ -1613,12 +1615,16 @@ def load_product_names(database_url: str) -> ProductNames:
             database_url, connect_timeout=10, options="-c default_transaction_read_only=on"
         ) as connection:
             herbs = read_herbs(connection)
+            # Which product a shared or short name means (migrations 082, 083).
+            chosen = dict(
+                connection.execute("SELECT name, product FROM herb_translation_chosen_products")
+            )
     except (psycopg.Error, HerbCatalogUnavailable) as exc:
         raise ValueError(
             f"The product catalog cannot be read ({type(exc).__name__}); start the database "
             "(docker compose up -d db) and check DATABASE_URL."
         ) from None
-    return ProductNames(herbs, "ro")
+    return ProductNames(herbs, "ro", chosen=chosen)
 
 
 def _host(value: str) -> str:

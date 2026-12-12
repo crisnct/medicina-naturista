@@ -4,9 +4,10 @@
 Each catalog name of the source language is replaced by the product's name in the target language
 and its Latin name (`sunatoare` -> `St John's wort (Hypericum perforatum)`); after the translation
 the code checks that every product written is still there. A lost name is retried on a ladder:
-substitution, then the lost names hidden as `[[n]]`, then every name hidden. Names shared by several
-products, names of three letters or fewer and single-word regional names of several products are
-left to the model. Only products are replaced, never medical conditions.
+substitution, then the lost names hidden as `[[n]]`, then every name hidden. A name shared by several
+products and a name of three letters or fewer are left to the model, unless the catalog says which
+product such a name means (`herb_translation_chosen_products`). Only products are replaced, never
+medical conditions.
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ from __future__ import annotations
 import re
 import threading
 from collections import Counter
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -60,8 +61,15 @@ class Outcome:
 class ProductNames:
     # `skip`: normalized names that are never replaced, because the same word means another thing in
     # the text ("clove", "lime"); the model is left to translate them.
+    # `chosen`: for a name several products share, or a short one, the product that is written, by
+    # its Latin name (its Romanian main name when it has none); a name that is not in it is left
+    # to the model.
     def __init__(
-        self, herbs: Sequence[Herb], source: Language, skip: frozenset[str] = frozenset()
+        self,
+        herbs: Sequence[Herb],
+        source: Language,
+        skip: frozenset[str] = frozenset(),
+        chosen: Mapping[str, str] | None = None,
     ) -> None:
         self.source: Language = source
         self.target: Language = "en" if source == "ro" else "ro"
@@ -82,6 +90,9 @@ class ProductNames:
                 _normalize(name) for name in (herb.latin, *herb.latin_synonyms) if name
             )
         self._names = (romanian - self._latin if source == "ro" else english | self._latin) - skip
+        self._chosen = {
+            _normalize(name): _normalize(product) for name, product in (chosen or {}).items()
+        }
         # What proves a product in a translation: never a name of the source language alone (an
         # untouched link or code span may still hold it).
         self._proof = (english if source == "ro" else romanian) | self._latin
@@ -130,7 +141,14 @@ class ProductNames:
             name = keys[0]
             start, end = tokens[position].start(), tokens[position + length - 1].end()
             owners = {herb.id: herb for key in keys for herb in self._source.carriers(key)}
-            if " " not in name and len(name) <= _SHORT_NAME_CHARS:
+            product = self._chosen.get(name)
+            if product is not None:
+                owners = {
+                    herb_id: herb
+                    for herb_id, herb in owners.items()
+                    if _normalize(herb.latin or herb.ro) == product
+                }
+            elif " " not in name and len(name) <= _SHORT_NAME_CHARS:
                 left.append((name, "short_name"))
                 continue
             if len(owners) != 1:

@@ -173,8 +173,8 @@
       # Host port outside the Windows-reserved 7772-7871 range; the container stays on 7860.
       - "127.0.0.1:${APP_HOST_PORT:-8760}:7860"
     networks: [internal, orchestrator]
-  # Local Hy-MT3-7B-FP8 translation server, for src/scripts/translate_markdown.py (Romanian to English)
-  # and src/scripts/translate_english_paragraphs.py (English to Romanian). Not started by
+  # Local Hy-MT3-7B-FP8 translation server, for src/scripts/translate_ro_to_en.py (Romanian to English)
+  # and src/scripts/translate_en_to_ro.py (English to Romanian). Not started by
   # `docker compose up`: create it once and start it with:
   #   docker compose --profile vllm-translate up -d vllm-translate
   # Stop Ollama's GPU models and the other vLLM containers first: it takes 10.7 of the 11.2 GiB of the

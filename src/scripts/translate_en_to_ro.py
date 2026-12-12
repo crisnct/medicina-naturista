@@ -20,7 +20,7 @@ and a segment that still fails stays English and is listed in the report. Englis
 catalog marks ambiguous (herb_translation_ambiguous_names) are left to the model. Accepted segments
 are kept in --cache, so an interrupted run continues. Nothing leaves the machine.
 
-    PYTHONPATH=src python -m scripts.translate_english_paragraphs translate --output aiWork/en-ro-out
+    PYTHONPATH=src python -m scripts.translate_en_to_ro translate --output aiWork/en-ro-out
 """
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ from backend.ai.product_name_translation import ProductNames
 from backend.ai.query_terms import plain
 from backend.config import Settings
 from scripts.build_hybrid_index import normalize_text, read_markdown
-from scripts.translate_markdown import PersistentMap, format_duration
+from scripts.translate_ro_to_en import PersistentMap, format_duration
 
 DEFAULT_MODEL = "hy-mt3"
 DEFAULT_HOST = "http://127.0.0.1:8000"
