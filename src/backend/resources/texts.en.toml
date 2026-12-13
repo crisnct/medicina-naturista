@@ -663,7 +663,6 @@ learning_preparing_grouping = "grouping the free facts"
 learning_preparing_dossiers = "reading the L4 dossiers"
 learning_preparing_names = "the vectors of the condition names"
 learning_preparing_themes = "grouping into themes and checking stability"
-learning_preparing_fragments = "the themes' representative fragments"
 # Parameters: done, total
 learning_units_conditions = "{done} / {total} conditions"
 learning_units_products = "{done} / {total} products"
@@ -818,7 +817,6 @@ learning_now_step_writing = "writing the files"
 learning_now_step_dossiers = "rereading the files"
 learning_now_step_names = "comparing the conditions"
 learning_now_step_themes = "forming the themes"
-learning_now_step_fragments = "choosing representative passages"
 learning_now_step_naming = "naming the themes"
 learning_now_step_rules = "deducing rules"
 learning_now_step_patterns = "looking for patterns and gaps"
@@ -932,10 +930,10 @@ knowledge_theme_linked = "The products recommended for most of the theme's condi
 knowledge_theme_linked_item = "{name} (for {count} conditions)"
 # Parameters: words
 knowledge_theme_keywords = "Keywords: {words}"
-# Parameters: cohesion, fragments, members
-knowledge_theme_counts = "Conditions: {members} · representative fragments: {fragments} · cohesion: {cohesion}"
+# Parameters: cohesion, members
+knowledge_theme_counts = "Conditions: {members} · cohesion: {cohesion}"
 # Parameters: first, names, second, shared
-knowledge_theme_overlap = "The themes \"{first}\" and \"{second}\" share {shared} recommended products: {names}."
+knowledge_theme_overlap = "The themes \"{first}\" and \"{second}\" share {shared} of their characteristic products: {names}."
 # Parameters: conflicts, factor, name
 knowledge_theme_contradiction = "The theme \"{name}\" has {conflicts} conflicts between sources, {factor} times the themes' average."
 # Parameters: count, members, name, names

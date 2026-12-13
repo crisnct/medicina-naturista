@@ -42,7 +42,7 @@ from backend.ai.knowledge_facts import SAFETY_RELATIONS, STATE_NAMES
 
 # Bumped when the meaning of the facts or edges changes: a published level 3 without this version is
 # outdated, and the next start consolidates a new run (the extraction comes from the cache).
-CONSOLIDATION_VERSION = 5
+CONSOLIDATION_VERSION = 6
 # Relations between two concepts; `dose` and `preparation` qualify a subject and stay facts only.
 GRAPH_RELATIONS = frozenset(
     {
@@ -404,6 +404,24 @@ def property_vocabulary(language: str) -> frozenset[str] | None:
     )
 
 
+def term_synonyms(language: str) -> dict[str, str]:
+    """The canonical name of every reviewed synonym of a language, by root (plan 2026-12-12, C7);
+    a canonical name has its own root too. Empty without a list."""
+    path = RESOURCES / f"knowledge_term_synonyms.{language}.txt"
+    if not path.is_file():
+        return {}
+    found: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        head, _, variants = line.partition(":")
+        canonical = term_name(head)
+        for name in (canonical, *(term_name(variant) for variant in variants.split(","))):
+            if name and found.setdefault(root_key(name) or name, canonical) != canonical:
+                raise ValueError(f"Term synonyms: {name!r} has two canonical names")
+    return found
+
+
 def is_node_term(name: str) -> bool:
     return 0 < len(name.split()) <= MAX_TERM_WORDS
 
@@ -490,6 +508,42 @@ def merge_terms(
         )
         canonical.update((member, name) for member in members)
     return canonical
+
+
+def merge_reviewed_terms(
+    names: Sequence[str],
+    counts: Mapping[str, int],
+    vectors: np.ndarray,
+    synonyms: Mapping[str, str],
+) -> dict[str, str]:
+    """merge_terms after the reviewed synonyms (term_synonyms): each name first becomes its
+    canonical name, which names its group whatever its frequency and is never merged with another
+    canonical name."""
+    reviewed = {name: synonyms.get(root_key(name) or name, name) for name in names}
+    uses: Counter[str] = Counter()
+    # A canonical name no book writes is compared by its most used variant.
+    written: dict[str, int] = {}
+    for index, name in enumerate(names):
+        canonical = reviewed[name]
+        uses[canonical] += counts.get(name, 0)
+        best = written.get(canonical)
+        if (
+            best is None
+            or name == canonical
+            or (names[best] != canonical and counts.get(name, 0) > counts.get(names[best], 0))
+        ):
+            written[canonical] = index
+    heads = sorted(written)
+    groups: dict[str, list[str]] = {}
+    for head, name in merge_terms(heads, uses, vectors[[written[h] for h in heads]]).items():
+        groups.setdefault(name, []).append(head)
+    fixed = set(synonyms.values())
+    merged: dict[str, str] = {}
+    for name, members in groups.items():
+        known = [member for member in members if member in fixed]
+        chosen = max(known, key=lambda member: (uses[member], member)) if known else name
+        merged.update((member, member if member in fixed else chosen) for member in members)
+    return {name: merged[canonical] for name, canonical in reviewed.items()}
 
 
 # The role an unlinked name plays on one side of a claim.

@@ -1,15 +1,16 @@
-"""Level 5 of the multilevel knowledge: the themes of the published level 4 dossiers, with the
-patterns and gaps counted over them, and the rules mined from the level-3 graph.
+"""Level 5 of the multilevel knowledge: the themes of the published level 4 condition dossiers, with
+the patterns and gaps counted over them, and the rules mined from the level-3 graph.
 
 Started by scripts.build_knowledge --level 5 (from the learning popup through the LLM host agent).
-It reads the published level 4 dossiers once, groups each kind of them (conditions, products, free
-dossiers; knowledge_themes, which needs scikit-learn on the host) and refuses a grouping that misses
-its gates, names and summarizes every theme with KNOWLEDGE_L5_MODEL (knowledge_l3: the level-3
-machinery of parallel requests, strict JSON, cache, lazy server start and the stop file), writes
-each theme with its members' sources and its centroid as its vector, mines the rules from the graph
-of the level 3 that level 4 was built on (knowledge_rules, plan 5.2; their hidden-pairs recall goes
-into the counters), counts the patterns and gaps (knowledge_theme_patterns, the rules of a theme
-among them), embeds them and publishes the language's run atomically. A stopped run
+It reads the published level 4 dossiers once, groups the condition dossiers that have sources
+(knowledge_themes, which needs scikit-learn on the host) and refuses a grouping that misses its
+gates, has KNOWLEDGE_L5_MODEL write each theme's title (knowledge_l3: the level-3 machinery of
+parallel requests, strict JSON, cache, lazy server start and the stop file) and asks once more for
+a refused or repeated one, writes each theme with its members' sources and its centroid as its
+vector, mines the rules from the graph of the level 3 that level 4 was built on (knowledge_rules,
+plan 5.2; their hidden-pairs recall goes into the counters), counts the patterns and gaps
+(knowledge_theme_patterns, the rules of a theme among them) and publishes the language's run
+atomically; only the themes have a vector, since nothing reads the others'. A stopped run
 continues on the next start with the themes it has not written; a run built on another published
 level 4 is not continued, and a published level 5 whose model, prompt, level 4 and index are
 unchanged is skipped (plan 5.3). A sample run also lists RULES_REVIEWED rules at random for the
@@ -33,10 +34,8 @@ from typing import Any
 import numpy as np
 
 from backend.ai.knowledge_dossier_body import render_text
-from backend.ai.knowledge_dossiers import DossierRequest, ParsedAnswer, quote_spans
 from backend.ai.knowledge_facts import CatalogLinker
 from backend.ai.knowledge_l3 import (
-    FRAGMENT_CANDIDATES,
     GROUPING_OPTIONS,
     KEYWORD_COUNT,
     LINKED_SHOWN,
@@ -44,19 +43,19 @@ from backend.ai.knowledge_l3 import (
     fallback_title,
     grouping_text,
     naming_sha256,
-    parse_theme,
-    pick_fragments,
+    parse_title,
     prompt_sha256,
+    repeated_titles,
     request_key,
+    retry_message,
     sha256_text,
     system_prompt,
     theme_body,
-    theme_fragment,
-    theme_request,
     theme_schema,
+    title_key,
     user_message,
 )
-from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewItem
+from backend.ai.knowledge_repository import KnowledgeRepository, NewItem
 from backend.ai.knowledge_rules import Rule, holdout_recall, mine_rules, rule_edges
 from backend.ai.knowledge_theme_patterns import Finding, ThemeView, findings, rule_text
 from backend.ai.knowledge_themes import (
@@ -85,11 +84,9 @@ from backend.core.learning import (
     update_speed,
 )
 from scripts.build_knowledge import (
-    PROGRESS_SECONDS,
     BuildStopped,
     KnowledgeModel,
     StopSignal,
-    embed_items,
     embed_terms,
 )
 
@@ -109,19 +106,26 @@ RULES_REVIEWED = 30
 @dataclass
 class ThemePlan:
     """A theme to write: its members (closest to the centre first), what its body lists and the
-    one request that names it."""
+    message that asks for its title."""
 
     theme: Theme
     members: tuple[ThemeDossier, ...]
     keywords: list[str]
     linked: list[tuple[str, int]]
-    fragments: list[Fragment]
-    request: DossierRequest
+    message: str
+    title: str = ""
+    # Where the title comes from: the model's first answer, its second ("retry") or the members'
+    # names ("fallback").
+    title_source: str = "model"
+    requests: int = 0
+    body: str = ""
+
+
+@dataclass(frozen=True)
+class NamingRequest:
+    plan: ThemePlan
     message: str
     key: str
-    cohesion: float
-    answer: ParsedAnswer | None = None
-    body: str = ""
 
 
 @dataclass
@@ -148,7 +152,11 @@ def group_all(
         grouped.failed.append("themes")
         return grouped
     groups, quality = group_dossiers(
-        vectors, [links.get(dossier.key, {}) for dossier in members], GROUPING_OPTIONS, progress
+        vectors,
+        [dossier.sources for dossier in members],
+        [links.get(dossier.key, {}) for dossier in members],
+        GROUPING_OPTIONS,
+        progress,
     )
     counters["grouping"] = quality.counters()
     grouped.failed = [name for name, passed in quality.gates().items() if not passed]
@@ -187,53 +195,16 @@ def linked_entities(members: Sequence[ThemeDossier]) -> list[tuple[str, int]]:
 
 
 def theme_plans(
-    repository: KnowledgeRepository,
-    grouped: Grouped,
-    fragments: Mapping[str, Fragment],
-    language: Language,
-    prompt_sha: str,
-    model: str,
-    progress: Callable[[int, int], None] | None = None,
+    repository: KnowledgeRepository, grouped: Grouped, language: Language
 ) -> list[ThemePlan]:
-    if progress is not None:
-        progress(0, len(grouped.themes))
     found = [theme_words(members) for _, members in grouped.themes]
     stems = repository.stems(sorted({word for words in found for word in words}), language)
-    chosen = keywords(found, stems, KEYWORD_COUNT)
     plans: list[ThemePlan] = []
-    for (theme, members), keys in zip(grouped.themes, chosen, strict=True):
-        candidates = repository.closest_fragments(
-            [member.item_id for member in members], language, theme.centroid, FRAGMENT_CANDIDATES
-        )
-        picked = [fragments[sha] for sha in pick_fragments(candidates) if sha in fragments]
-        request = theme_request(
-            members,
-            [
-                theme_fragment(
-                    fragment.text_sha256,
-                    fragment.heading,
-                    fragment.text,
-                    fragment.locations[0].source_relative_path,
-                )
-                for fragment in picked
-            ],
-        )
-        message = user_message(keys, request)
-        plans.append(
-            ThemePlan(
-                theme,
-                members,
-                keys,
-                linked_entities(members),
-                picked,
-                request,
-                message,
-                request_key(message, prompt_sha, model),
-                0.0,
-            )
-        )
-        if progress is not None:
-            progress(len(plans), len(grouped.themes))
+    for (theme, members), keys in zip(
+        grouped.themes, keywords(found, stems, KEYWORD_COUNT), strict=True
+    ):
+        linked = linked_entities(members)
+        plans.append(ThemePlan(theme, members, keys, linked, user_message(keys, members, linked)))
     return plans
 
 
@@ -261,6 +232,8 @@ class LevelThreeBuild:
     stop: StopSignal | None = None
     stopping: bool = False
     prompt: str = ""
+    # The themes with a first answer, not written yet.
+    named: int = field(init=False, default=0)
     _speed_mark: tuple[float, int] | None = field(init=False, default=None)
     _model_units: int = field(init=False, default=0)
     _cached_units: int = field(init=False, default=0)
@@ -285,21 +258,11 @@ class LevelThreeBuild:
         self.repository.set_status(self.run_id, "stopping", self.counters)
         return True
 
-    def _parse(self, output: Mapping[str, Any], plan: ThemePlan) -> ParsedAnswer:
-        if not isinstance(output.get("content"), str):
-            return ParsedAnswer(failed=True)
-        return parse_theme(
-            str(output["content"]),
-            plan.request,
-            plan.theme.theme_id,
-            self.linker,
-            self.language,
-            bool(output.get("truncated")),
-        )
-
     # Runs in a worker thread: the raw answer, cached by the main thread as it is.
-    def _ask(self, plan: ThemePlan) -> dict[str, Any]:
-        answer = self.model.complete(self.prompt, plan.message, theme_schema(), MAX_OUTPUT_TOKENS)
+    def _ask(self, request: NamingRequest) -> dict[str, Any]:
+        answer = self.model.complete(
+            self.prompt, request.message, theme_schema(), MAX_OUTPUT_TOKENS
+        )
         return {"content": answer.content, "truncated": answer.truncated}
 
     def _speeds(self, asked: bool, began: float | None) -> None:
@@ -332,67 +295,154 @@ class LevelThreeBuild:
         if blended is not None:
             self.counters["seconds_per_fragment"] = round(blended, 3)
 
-    def _finish(self, plan: ThemePlan, asked: bool, began: float | None = None) -> None:
-        answer = plan.answer or ParsedAnswer(failed=True)
-        for counter, value in answer.counters.items():
-            self._add(counter, value)
-        self._add("requests_failed", int(answer.failed))
-        sentences = [
-            {
-                "text": sentence.text,
-                "facts": list(sentence.fact_ids),
-                "quotes": [list(quote) for quote in sentence.quotes],
-            }
-            for sentence in answer.sections.get("summary", [])
+    def _named(
+        self,
+        request: NamingRequest,
+        output: Mapping[str, Any],
+        asked: bool,
+        began: float | None = None,
+    ) -> None:
+        plan = request.plan
+        plan.title = parse_title(output.get("content"), plan.members, self.linker, self.language)
+        # A first answer counts a theme done (a retry comes after all of them); the themes are
+        # written together at the end, since a title is final only beside all the others.
+        self.named += plan.requests == 0
+        plan.requests += 1
+        self._speeds(asked, began)
+        self.counters["usage"] = dict(self.model.usage)
+        self.repository.progress(self.run_id, self.units_done + self.named, self.counters)
+
+    # One answer per request, from the cache or the model (started on the first request it needs).
+    def _answer(
+        self, requests: Sequence[NamingRequest], pool: ThreadPoolExecutor, server: ExitStack
+    ) -> None:
+        cached = self.repository.cached_outputs(
+            [request.key for request in requests], self.prompt_sha, self.model.choice
+        )
+        self._add("requests", len(requests))
+        self._add("cache_hits", sum(1 for request in requests if request.key in cached))
+        pending: dict[Future[dict[str, Any]], NamingRequest] = {}
+        for request in requests:
+            if self._stop_requested():
+                break
+            if request.key in cached:
+                self._named(request, cached[request.key], False, time.monotonic())
+                continue
+            if self._speed_mark is None:
+                server.enter_context(self.model.serving(self.stop))
+                self._speed_mark = (time.monotonic(), self._model_units)
+            pending[pool.submit(self._ask, request)] = request
+            while len(pending) >= self.model.parallel:
+                self._drain(pending)
+        while pending:
+            if self._stop_requested():
+                for future in list(pending):
+                    if future.cancel():
+                        pending.pop(future)
+            if pending:
+                self._drain(pending)
+        if self.stopping:
+            raise BuildStopped()
+
+    def _request(self, plan: ThemePlan, message: str) -> NamingRequest:
+        return NamingRequest(
+            plan, message, request_key(message, self.prompt_sha, self.model.choice)
+        )
+
+    # What is asked again after the first answers: a refused title, and every title several themes
+    # have. `written` holds the titles a stopped run already wrote.
+    def _retries(self, plans: Sequence[ThemePlan], written: Sequence[str]) -> list[NamingRequest]:
+        repeated = repeated_titles([*(plan.title for plan in plans), *written])
+        again = [plan for plan in plans if not plan.title or title_key(plan.title) in repeated]
+        refused = sum(1 for plan in again if not plan.title)
+        self._add("titles_rejected", refused)
+        self._add("titles_duplicate", len(again) - refused)
+        self._add("titles_retried", len(again))
+        taken = [
+            *(plan.title for plan in plans if plan.title and title_key(plan.title) not in repeated),
+            *written,
         ]
-        if not sentences:
-            self._add("summaries_empty")
-        name = answer.title or fallback_title(plan.keywords, plan.members)
-        self._add("titles_fallback", int(not answer.title))
+        return [
+            self._request(
+                plan,
+                retry_message(
+                    plan.message,
+                    taken,
+                    plan.title,
+                    [
+                        other.members
+                        for other in again
+                        if other is not plan
+                        and plan.title
+                        and title_key(other.title) == title_key(plan.title)
+                    ],
+                ),
+            )
+            for plan in again
+        ]
+
+    # The titles of the themes, each its own: a title refused or repeated is asked again once, and
+    # one still refused or equal to another is replaced by the members' names.
+    def _name(self, plans: Sequence[ThemePlan], written: Sequence[str]) -> None:
+        pool = ThreadPoolExecutor(self.model.parallel)
+        try:
+            with ExitStack() as server:
+                self._answer([self._request(plan, plan.message) for plan in plans], pool, server)
+                retries = self._retries(plans, written)
+                if retries:
+                    self._answer(retries, pool, server)
+        finally:
+            pool.shutdown(wait=True, cancel_futures=True)
+        repeated = repeated_titles([*(plan.title for plan in plans), *written])
+        for plan in plans:
+            if plan.requests > 1:
+                plan.title_source = "retry"
+            if not plan.title or title_key(plan.title) in repeated:
+                # A title the first answers already settled stays with its theme.
+                if plan.title and plan.requests == 1:
+                    continue
+                plan.title, plan.title_source = fallback_title(plan.members), "fallback"
+                self._add("titles_fallback")
+
+    def _write(self, plan: ThemePlan) -> None:
         theme = plan.theme
         member_vectors = normalized(
             np.stack([self.vectors[member.item_id] for member in plan.members]).astype(np.float64)
         )
-        plan.cohesion = float((member_vectors @ theme.centroid).mean())
-        plan.body = body = theme_body(
-            name,
-            sentences,
-            plan.members,
-            plan.linked,
-            plan.keywords,
-            len(plan.fragments),
-            plan.cohesion,
-            self.language,
+        cohesion = float((member_vectors @ theme.centroid).mean())
+        plan.body = theme_body(
+            plan.title, plan.members, plan.linked, plan.keywords, cohesion, self.language
         )
         attributes = {
             "theme_id": theme.theme_id,
             "grouping": theme.grouping,
-            "title": name,
+            "title": plan.title,
+            "title_source": plan.title_source,
             "keys": [member.key for member in plan.members],
             "member_count": len(plan.members),
             "keywords": plan.keywords,
-            "cohesion": round(plan.cohesion, 4),
-            "quotes": quote_spans([answer]),
-            "requests": 1,
-            "requests_failed": int(answer.failed),
-            "fragments_used": len(plan.fragments),
+            "cohesion": round(cohesion, 4),
+            "requests": plan.requests,
         }
         input_sha = sha256_text(
             json.dumps(
-                [theme.theme_id, plan.key, [member.input_sha256 for member in plan.members]],
+                [
+                    theme.theme_id,
+                    plan.title,
+                    plan.message,
+                    [member.input_sha256 for member in plan.members],
+                ],
                 ensure_ascii=False,
             )
         )
         self.units_done += 1
-        self._speeds(asked, began)
-        self.counters["usage"] = dict(self.model.usage)
         self.repository.write_item(
             self.run_id,
             self.language,
-            NewItem("theme", body, theme.theme_id, attributes, input_sha),
+            NewItem("theme", plan.body, theme.theme_id, attributes, input_sha),
             [member.item_id for member in plan.members],
             DOSSIERS_LEVEL,
-            plan.fragments,
+            (),
             self.units_done,
             self.counters,
             embedding=theme.centroid,
@@ -400,69 +450,25 @@ class LevelThreeBuild:
         if self.review is not None:
             self.review.append(plan)
 
-    def write(self, plans: Sequence[ThemePlan]) -> None:
+    def write(self, plans: Sequence[ThemePlan], written: Sequence[str] = ()) -> None:
         started = time.monotonic()
-        reported = started
-        cached = self.repository.cached_outputs(
-            [plan.key for plan in plans], self.prompt_sha, self.model.choice
-        )
-        self._add("requests", len(plans))
-        self._add("cache_hits", sum(1 for plan in plans if plan.key in cached))
-        pending: dict[Future[dict[str, Any]], ThemePlan] = {}
-        pool = ThreadPoolExecutor(self.model.parallel)
-        server = ExitStack()
         try:
-            with server:
-                for plan in plans:
-                    if self._stop_requested():
-                        break
-                    if plan.key in cached:
-                        began = time.monotonic()
-                        plan.answer = self._parse(cached[plan.key], plan)
-                        self._finish(plan, False, began)
-                        continue
-                    if self._speed_mark is None:
-                        server.enter_context(self.model.serving(self.stop))
-                        self._speed_mark = (time.monotonic(), self._model_units)
-                    pending[pool.submit(self._ask, plan)] = plan
-                    while len(pending) >= self.model.parallel:
-                        reported = self._drain(pending, reported)
-                while pending:
-                    if self._stop_requested():
-                        for future in list(pending):
-                            if future.cancel():
-                                pending.pop(future)
-                    if pending:
-                        reported = self._drain(pending, reported)
+            self._name(plans, written)
         finally:
-            pool.shutdown(wait=True, cancel_futures=True)
-        self.counters["naming_seconds"] = round(
-            float(self.counters.get("naming_seconds", 0)) + time.monotonic() - started, 1
-        )
-        if self.stopping:
-            raise BuildStopped()
+            self.counters["naming_seconds"] = round(
+                float(self.counters.get("naming_seconds", 0)) + time.monotonic() - started, 1
+            )
+        for plan in plans:
+            self._write(plan)
 
-    def _drain(self, pending: dict[Future[dict[str, Any]], ThemePlan], reported: float) -> float:
+    def _drain(self, pending: dict[Future[dict[str, Any]], NamingRequest]) -> None:
         done, _ = wait(list(pending), return_when=FIRST_COMPLETED)
         for future in done:
-            plan = pending.pop(future)
+            request = pending.pop(future)
             output = future.result()
-            self.repository.store_output(plan.key, self.prompt_sha, self.model.choice, output)
-            plan.answer = self._parse(output, plan)
-            self._finish(plan, True)
+            self.repository.store_output(request.key, self.prompt_sha, self.model.choice, output)
+            self._named(request, output, True)
         self._stop_requested()
-        if time.monotonic() - reported >= PROGRESS_SECONDS:
-            logger.info(
-                "knowledge_progress language=%s level=%s run=%s themes=%s/%s requests=%s",
-                self.language,
-                LEVEL,
-                self.run_id,
-                self.units_done,
-                self.units_total,
-                self.model.usage["requests"],
-            )
-            return time.monotonic()
-        return reported
 
 
 # A rule as an item: about its condition (a state of the body is no catalog entity), listing its
@@ -479,6 +485,7 @@ def rule_item(rule: Rule, language: Language) -> NewItem:
         "body_products": rule.body_products,
         "documents": rule.documents,
         "confidence": rule.confidence,
+        "confidence_low": rule.confidence_low,
         "lift": rule.lift,
         "pca_confidence": rule.pca_confidence,
         "predicted": list(rule.predicted),
@@ -515,9 +522,9 @@ def sample_rules(rules: Sequence[Rule], size: int = RULES_REVIEWED) -> list[Rule
     return chosen[:size]
 
 
-# The review file of a sample run (git-ignored aiWork/): each theme's text, the members and
-# fragments the model was given, then the patterns and gaps, the rules to judge and the recall of
-# their predictions per book left out.
+# The review file of a sample run (git-ignored aiWork/): each theme's title, where it comes from and
+# all its members, then the patterns and gaps, the rules to judge and the recall of their
+# predictions per book left out.
 def write_review(
     language: Language,
     run_id: int,
@@ -530,7 +537,7 @@ def write_review(
     REVIEW_DIR.mkdir(parents=True, exist_ok=True)
     path = REVIEW_DIR / f"{language}-run{run_id}.md"
     lines = [
-        f"# L3 sample, {language}, run {run_id}",
+        f"# Level 5 sample, {language}, run {run_id}",
         "",
         "```json",
         json.dumps(counters, ensure_ascii=False, indent=1, sort_keys=True),
@@ -538,23 +545,17 @@ def write_review(
         "",
     ]
     for number, plan in enumerate(plans, start=1):
-        answer = plan.answer
         lines += [
-            f"## {number}. {plan.theme.theme_id} ({plan.theme.grouping}, {len(plan.members)} "
-            "members) — coherent? [ ]",
+            f"## {number}. {plan.title} ({plan.title_source}, {len(plan.members)} members, "
+            f"{plan.theme.theme_id}) — title fits? [ ] coherent? [ ]",
             "",
-            "Members: " + ", ".join(member.title for member in plan.members[:30]),
-            "",
-            f"Counters: {json.dumps(answer.counters if answer else {}, sort_keys=True)}",
+            "Members: " + ", ".join(f"{member.title} {member.sources}" for member in plan.members),
             "",
             "```text",
             render_text(plan.body, language),
             "```",
             "",
         ]
-        for fragment in plan.request.fragments:
-            lines.append(f"- fragment {fragment.text_sha256[:10]}: {fragment.heading}")
-        lines.append("")
     lines += ["## Patterns and gaps", ""]
     lines += [f"- [{finding.kind}/{finding.type}] {finding.text}" for finding in found]
     lines += ["", f"## {len(rules)} rules at random: useful, trivial or false?", ""]
@@ -562,7 +563,8 @@ def write_review(
         predicted = [key.split(":", 1)[-1] for key in rule.predicted]
         lines += [
             f"{number}. [ ] useful [ ] trivial [ ] false: {rule_text(rule, language)}",
-            f"   - confidence {rule.confidence}, PCA confidence {rule.pca_confidence}",
+            f"   - confidence {rule.confidence} (at least {rule.confidence_low}), "
+            f"PCA confidence {rule.pca_confidence}",
             f"   - products: {', '.join(key.split(':', 1)[-1] for key in rule.products)}",
             f"   - predicted ({len(predicted)}): "
             + ", ".join(predicted[:20])
@@ -681,7 +683,11 @@ def build_level_three(
         prepared("dossiers")
         dossiers = repository.theme_dossiers(level_two.run_id)
         links = symmetric_links(dossiers)
-        members = [dossier for dossier in dossiers if dossier.grouping == THEMED]
+        conditions_read = [dossier for dossier in dossiers if dossier.grouping == THEMED]
+        # A condition no source names (a catalog entry only) has nothing to say in a theme or in a
+        # gap: more than a third of them, which made the themes follow the catalog (plan 2026-12-12).
+        members = [dossier for dossier in conditions_read if dossier.sources]
+        counters["undocumented"] = len(conditions_read) - len(members)
         # The grouping vectors: each condition's name embedded with the index model (plan 5.3; the
         # stored level 4 vectors mix summaries with the start of a template). The vector server
         # starts first, so the step shows none done for its first minute.
@@ -706,10 +712,7 @@ def build_level_three(
             )
         herbs, conditions = repository.catalog_entries()
         linker = CatalogLinker.build(herbs, conditions)
-        fragments = {fragment.text_sha256: fragment for fragment in snapshot.fragments}
-        plans = theme_plans(
-            repository, grouped, fragments, language, naming_sha, choice, step("fragments")
-        )
+        plans = theme_plans(repository, grouped, language)
         if sample is not None:
             plans = sample_plans(plans, sample)
         else:
@@ -751,14 +754,16 @@ def build_level_three(
             stop,
             prompt=system_prompt(language),
         )
-        build.write(todo)
+        build.write(todo, list(written.values()))
         # Every theme's name as written (a resumed run wrote some before), for the patterns.
         names = {theme_id: title for _, theme_id, title, _ in repository.run_themes(run_id)}
         counters["phase"] = "rules"
         repository.progress(run_id, build.units_done, counters)
-        began = time.monotonic()
+        began = mark = time.monotonic()
         edges = rule_edges(repository.product_edges(int(level_one)))
         rules = mine_rules(edges)
+        counters["rules_mining_seconds"] = round(time.monotonic() - mark, 1)
+        mark = time.monotonic()
         rule_ids = repository.write_rules(
             run_id,
             language,
@@ -766,7 +771,10 @@ def build_level_three(
             build.units_done,
             counters,
         )
+        counters["rules_writing_seconds"] = round(time.monotonic() - mark, 1)
+        mark = time.monotonic()
         holdout = holdout_recall(edges)
+        counters["rules_holdout_seconds"] = round(time.monotonic() - mark, 1)
         counters["rules"] = {
             **Counter(rule.conclusion for rule in rules),
             "predictions": sum(len(rule.predicted) for rule in rules),
@@ -796,16 +804,11 @@ def build_level_three(
             build.units_done,
             counters,
         )
-        counters["phase"] = "embedding"
-        repository.progress(run_id, build.units_done, counters)
-        embed_items(
-            repository, run_id, language, snapshot, counters, build.units_done, stop, level=LEVEL
-        )
         counters["items"] = repository.item_counts(run_id)
         counters.pop("phase", None)
         repository.set_status(run_id, "ready", counters)
         if sample is None:
-            repository.publish(run_id, language, LEVEL)
+            repository.publish(run_id, language, LEVEL, vector_kinds=("theme",))
     except (KeyboardInterrupt, BuildStopped):
         repository.set_status(run_id, "paused", counters)
         raise

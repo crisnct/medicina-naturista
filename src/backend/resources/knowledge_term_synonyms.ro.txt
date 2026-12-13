@@ -1,0 +1,74 @@
+# The unlinked names the books use for one thing (plan 2026-12-12, C7), reviewed by the user on
+# 2026-12-13: "canonical: variant, variant", without diacritics. Every variant becomes the canonical
+# name before the names are merged by root and by vector, whatever their frequency; two canonical
+# names are never merged with each other, so a line without variants only keeps a name apart from
+# its neighbours ("colagog" / "coleretic"). Gender, number, spaces and hyphens do not count. A
+# property here must also be in knowledge_property_vocabulary. A change needs a new
+# CONSOLIDATION_VERSION.
+
+# Properties
+antispastic: antispasmodic, spasmolitic
+stimulent: stimulant
+tonic: tonifiant
+vermifug: antihelmintic, antihelmitic
+sudorific: diaforetic
+febrifug: antipiretic, antitermic, antifebril
+anticancerigen: anticarcinogen, anticarcinogenetic, antitumoral, anticanceros, anticancer, antineoplazic
+antioxidant: antioxidant puternic
+antiinflamator: antiinflamator puternic
+diuretic: diuretic puternic
+antiviral: antiviral puternic
+laxativ: laxativ usor
+purgativ: purgativ drastic
+antibiotic: antibiotic natural
+antifungic: antimicotic
+afrodisiac: afrodiziac
+analgezic: antialgic, antinociceptiv
+galactogog: galactagog
+emetic: vomitiv
+hipnotic: somnifer
+cardiotonic: tonic cardiac
+stomahic: tonic stomahic
+demulcent: demulgent
+remineralizant: mineralizant
+antiimbatranire: antiaging, antisenescent
+cancerigen: carcinogen
+venotonic: tonic venos
+depurativ: purificator de sange
+hemostatic: antihemoragic
+sedativ: calmant, tranchilizant
+cicatrizant: epitelizant
+hipoglicemiant: antidiabetic
+vulnerar:
+colagog:
+coleretic:
+antibacterian:
+antiseptic:
+dezinfectant:
+bactericid:
+bacteriostatic:
+fungicid:
+
+# Constituents
+ulei volatil: ulei eteric, ulei esential, uleiuri volatile, uleiuri eterice, uleiuri esentiale, uleu volatil
+flavonoizi: flavone, flavonozide, derivati flavonici
+saruri minerale: minerale, substante minerale, elemente minerale
+proteine: protide, substante proteice
+lipide: grasimi, substante grase
+rezine: rasina, rasini
+glucide: hidrati de carbon, carbohidrati
+polizaharide: poliholozide
+antociani: antocianozide, antocianine
+rutina: rutozid
+cineol: 1 8 cineol, eucaliptol
+alcaloizi: alcaloid
+substante amare: principii amare
+vitamine din grupul b: vitamina b, vitamine din complexul b, vitaminele b
+glicozide: heterozide, glucozide
+polifenoli: compusi fenolici
+
+# States and amounts
+sarcina: graviditate, timpul sarcinii, perioada sarcinii, perioada de sarcina, femei insarcinate, femeile insarcinate, femei gravide, insarcinata, gravide, gravida, gravid, persoane insarcinate, sunteti insarcinata
+alaptare: lactatie, femei care alapteaza, femeile care alapteaza, mame care alapteaza, persoanele care alapteaza, perioada alaptarii, perioada de alaptare, timpul alaptarii, alaptati
+doze mari: consum in cantitati mari, cantitati mari, supradozare, supradozaj
+reactii adverse: efecte adverse

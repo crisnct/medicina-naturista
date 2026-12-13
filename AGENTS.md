@@ -224,7 +224,9 @@ aliases for the Windows lock.
   opposite is turned around first (`ai/knowledge_cause_direction.py`), and `weight` counts
   only the supporting books (`against_weight` the others). A change of
   `resources/knowledge_property_vocabulary.ro.txt` (`scripts.knowledge_property_vocabulary` lists the
-  candidates) needs a new `CONSOLIDATION_VERSION`. Every processed fragment is recorded in `knowledge_run_fragments`, which
+  candidates) or of the reviewed synonyms `resources/knowledge_term_synonyms.ro.txt` (applied by
+  `merge_reviewed_terms` before the merge by root and vector; the user reviews its lines) needs a
+  new `CONSOLIDATION_VERSION`. Every processed fragment is recorded in `knowledge_run_fragments`, which
   the learning control compares with `chunks` for the new and removed fragments; a level 3 that
   would withdraw the sources of over a fifth of its fragments starts only with the admin's
   `confirm_removal`. Level 4 (`--level 4`, `scripts/knowledge_dossiers_build.py`, logic in
@@ -238,20 +240,22 @@ aliases for the Windows lock.
   dossier model's input: they are attached verbatim, labelled. Bump `knowledge_dossiers.OUTPUT_VERSION`
   when the dossier output changes meaning. Level 5 (`--level 5`, `scripts/knowledge_level_three.py`;
   logic in `ai/knowledge_themes.py`, `ai/knowledge_theme_patterns.py`, `ai/knowledge_l3.py`) groups
-  only the published condition dossiers into themes (products and free dossiers did not group; a
+  only the published condition dossiers that have sources into themes (products and free dossiers did not group; a
   theme lists its conditions' most recommended products), with the free dossiers' HDBSCAN on each
-  condition's name embedded again on `vllm-embed` (the stored dossier vectors mix summaries with
-  the start of a template; they stay for the routing at answer time); a theme over a tenth of the
-  conditions is a catch-all and is dissolved, and a grouping that misses its gates stops the run
-  (`KNOWLEDGE_THEME_GATES_FAILED`). The model only names a theme and writes its summary, with level
-  4's citation checks (`knowledge_dossiers.parse_answer`, the members standing for the facts); the
-  patterns and gaps are counted and worded from text templates, with no model. A theme's body is a
+  condition's name embedded again on `vllm-embed` (synonyms, products and the stored dossier vectors
+  grouped worse in the pilot of plan 2026-12-12); a group over a tenth of the conditions is a
+  catch-all and is grouped again on its own members, and a grouping that misses its gates stops the
+  run (`KNOWLEDGE_THEME_GATES_FAILED`). The model writes only a theme's title, from its members'
+  names: never ask it for medical sentences there (they passed the citation checks and were false),
+  and keep medical titles out of the prompt's examples (it copied them). A refused or repeated title
+  is asked once more, then replaced by the members' names; the patterns and gaps are counted and worded from text templates, with no model. A theme's body is a
   `dossier/1` JSON of kind `theme`, its vector the centroid of its members' grouping vectors, its
   ancestors its dossiers and their facts. Level 5 also mines the rules (`ai/knowledge_rules.py`,
   migration `055`, plan 5.2): `helps|unsafe(X, C) <= property|contains(X, B)` over the graph of the
   level 3 that level 4 was built on (`counters.l1_run_id`, never the newest level 3), counted with
   sparse matrices in products, distinct documents and lift, without a model (the code writes the
-  text); a rule's parents are the level-3 facts of its instances, and its hidden-pairs recall@200
+  text), only for bodies that are properties or constituents (`is_body`), ranked by the lower bound
+  of their confidence; a rule's parents are the level-3 facts of its instances, and its hidden-pairs recall@200
   ("one book left out") goes into the run's counters. The grouping, pattern and rule constants are
   part of the level's prompt hash; bump `knowledge_l3.OUTPUT_VERSION` when the output changes meaning.
   Level 6 (`--level 6`, `scripts/knowledge_level_four.py`, plan 6, E11c) reads the graph of the

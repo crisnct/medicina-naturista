@@ -26,7 +26,13 @@ from backend.ai.knowledge_consolidation import (
     is_unlinked,
 )
 from backend.ai.knowledge_facts import split_windows
-from backend.ai.knowledge_rules import UNSAFE_RELATIONS, Rule, mine_rules, rule_edges
+from backend.ai.knowledge_rules import (
+    PREPARATION_FORMS,
+    UNSAFE_RELATIONS,
+    Rule,
+    mine_rules,
+    rule_edges,
+)
 
 if TYPE_CHECKING:
     from scipy import sparse
@@ -71,22 +77,15 @@ RANKING_MEASURES: Mapping[str, str] = {
     "RW": "profile_cosine",
 }
 # Terms that link anything to anything (plan 6.2; the path measures weigh the rest down), and the
-# forms of preparation the L5 gate found as false bodies ("tinctura"), normalized.
-EMPTY_LINK_TERMS = frozenset(
-    {
-        "sanatate",
-        "organism",
-        "corp",
-        "boala",
-        "boli",
-        "afectiuni",
-        "tinctura",
-        "ceai",
-        "infuzie",
-        "decoct",
-        "amestec",
-    }
-)
+# forms of preparation ("tinctura"), normalized.
+EMPTY_LINK_TERMS = PREPARATION_FORMS | {
+    "sanatate",
+    "organism",
+    "corp",
+    "boala",
+    "boli",
+    "afectiuni",
+}
 # An edge's weight is the trust of its distinct documents (Surse sigure 1.0, partial 0.6, unknown
 # 0.3), rounded to halves and capped: the sum of minimum weights (AMW) is then a handful of sparse
 # products, one per level.

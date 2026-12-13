@@ -1,20 +1,20 @@
-"""Level 5 of the multilevel knowledge: the themes' names, summaries and bodies (plan 5.3).
+"""Level 5 of the multilevel knowledge: the themes' names and bodies (plans 5.3 and 2026-12-12).
 
 Pure functions (the prompt file and the texts are the only things read). Level 5 groups only the
-condition dossiers (decided 2026-12-01: no product grouping passed the pilot's gates; the products
-show inside a condition theme). The model names a theme and writes its short summary from its
-keywords, its members closest to the centre and the representative fragments, with the request,
-schema and checks of level 4: a sentence must cite a member or a quote located in a fragment, and
-may name only catalog entities its citations name. The grouping and pattern constants decide the
-run's themes and findings, so they are part of the level's hash.
+condition dossiers the library documents (decided 2026-12-01: no product grouping passed the
+pilot's gates; the products show inside a condition theme). The model writes only a theme's title,
+from its keywords, the names of all its members and the products recommended for most of them; a
+title may name only catalog entities its members are and may not repeat another theme's. Everything
+else in a theme's body is listed from the data. The grouping and pattern constants decide the run's
+themes and findings, so they are part of the level's hash.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-import re
-from collections.abc import Iterable, Mapping, Sequence
+from collections import Counter
+from collections.abc import Iterable, Sequence
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -22,24 +22,17 @@ from typing import Any
 from backend.ai import knowledge_rules as rules
 from backend.ai import knowledge_theme_patterns as patterns
 from backend.ai import knowledge_themes as themes
-from backend.ai.knowledge_dossier_body import dossier_json, section, summary_text, text_node
-from backend.ai.knowledge_dossiers import (
-    DossierFact,
-    DossierFragment,
-    DossierRequest,
-    ParsedAnswer,
-    parse_answer,
-    response_schema,
-)
-from backend.ai.knowledge_facts import CatalogLinker, model_text, strip_diacritics
+from backend.ai.knowledge_dossier_body import dossier_json, section, text_node
+from backend.ai.knowledge_dossiers import MAX_TITLE_CHARS, group_title
+from backend.ai.knowledge_facts import CatalogLinker, strip_diacritics
 from backend.ai.knowledge_themes import GroupingOptions, ThemeDossier
 from backend.core.language import Language, read_prompt
 from backend.core.texts import tr
 
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_l3_system.md"
-# Bumped when the meaning of the stored output changes, so the cache and the runs start over.
-OUTPUT_VERSION = 1
-THEME_SECTIONS = ("summary",)
+# Bumped when the meaning of the stored output changes, so the cache and the runs start over. 2: the
+# model writes only the title (plan 2026-12-12).
+OUTPUT_VERSION = 2
 # The grouping of the condition dossiers, fixed by the pilot (plan 5.3): HDBSCAN (eom) on a PCA of
 # the vectors of their names, the left-out dossiers attached to the closest theme at this cosine.
 GROUPING_OPTIONS = GroupingOptions(
@@ -50,25 +43,16 @@ GROUPING_OPTIONS = GroupingOptions(
     seed=20261201,
     selection="eom",
 )
-# What the model is given of a theme: its members closest to the centre, each by its title and
-# summary (or the start of its text), and its representative fragments, each cut at a sentence.
-MEMBERS_SHOWN = 10
-MEMBER_CHARS = 600
-FRAGMENTS_SHOWN = 10
-FRAGMENT_CHARS = 1_500
-MAX_FRAGMENTS_PER_DOCUMENT = 2
-# The fragments closest to the centre read from the database, of which FRAGMENTS_SHOWN are kept.
-FRAGMENT_CANDIDATES = 60
 KEYWORD_COUNT = 10
-# A theme without a valid title from the model is named by its first keywords.
-TITLE_KEYWORDS = 3
-# The products recommended for most of a theme's conditions, listed in its body.
+# A theme without a valid title of its own is named by its most documented members.
+TITLE_MEMBERS = 3
+# The products recommended for most of a theme's conditions, listed in its body and its message.
 LINKED_SHOWN = 10
-# As at level 4: at 2,048 the sample's answers with long quotes were cut (3 of 12, 2026-12-01).
-MAX_OUTPUT_TOKENS = 4_096
-_CATALOG_PREFIXES = ("condition:", "herb:")
-# The title at the start of an answer, as a JSON string.
-_TITLE = re.compile(r'^\s*\{\s*"title"\s*:\s*("(?:[^"\\]|\\.)*")')
+# The members shown of each theme whose title was the same, when the title is asked again.
+CONFUSED_MEMBERS = 5
+MAX_OUTPUT_TOKENS = 256
+# What a title must not start with: the body already says that it is a theme.
+_THEME_WORDS = frozenset({"tema", "teme", "temele", "theme", "themes"})
 
 
 def sha256_text(value: str) -> str:
@@ -80,12 +64,17 @@ def system_prompt(language: Language) -> str:
 
 
 def theme_schema() -> dict[str, Any]:
-    return response_schema(THEME_SECTIONS)
+    return {
+        "type": "object",
+        "properties": {"title": {"type": "string"}},
+        "required": ["title"],
+        "additionalProperties": False,
+    }
 
 
-# What changes how the model is asked and how its answer is read (the members and fragments are in
-# the message itself): the key of the model's answers in the cache, so a change to the grouping or
-# to the findings never asks the model again for an unchanged theme.
+# What changes how the model is asked and how its answer is read (the members are in the message
+# itself): the key of the model's answers in the cache, so a change to the grouping or to the
+# findings never asks the model again for an unchanged theme.
 def naming_sha256(language: Language) -> str:
     return sha256_text(
         json.dumps(
@@ -105,23 +94,20 @@ def prompt_sha256(language: Language) -> str:
             [
                 naming_sha256(language),
                 asdict(GROUPING_OPTIONS),
-                MEMBERS_SHOWN,
-                MEMBER_CHARS,
-                FRAGMENTS_SHOWN,
-                FRAGMENT_CHARS,
-                MAX_FRAGMENTS_PER_DOCUMENT,
-                FRAGMENT_CANDIDATES,
                 KEYWORD_COUNT,
-                TITLE_KEYWORDS,
+                TITLE_MEMBERS,
+                MAX_TITLE_CHARS,
                 LINKED_SHOWN,
+                CONFUSED_MEMBERS,
                 themes.MAX_UNASSIGNED,
                 themes.MAX_THEME_SHARE,
                 themes.MIN_STABILITY,
+                themes.MIN_MODULARITY,
                 themes.GRAPH_MIN_JACCARD,
                 themes.GRAPH_NEIGHBORS,
                 themes.MATCH_MIN_JACCARD,
                 patterns.FINDINGS_VERSION,
-                patterns.OVERLAP_MIN_JACCARD,
+                patterns.CHARACTERISTIC_PRODUCTS,
                 patterns.OVERLAP_MIN_SHARED,
                 patterns.CONTRADICTION_MIN_CONFLICTS,
                 patterns.CONTRADICTION_FACTOR,
@@ -131,6 +117,10 @@ def prompt_sha256(language: Language) -> str:
                 rules.MIN_PRODUCTS,
                 rules.MIN_DOCUMENTS,
                 rules.MIN_LIFT,
+                rules.WILSON_Z,
+                sorted(rules.BODY_KINDS),
+                sorted(rules.PREPARATION_FORMS),
+                sorted(rules.PLANT_PARTS),
                 sorted(rules.HELPS_RELATIONS),
                 sorted(rules.UNSAFE_RELATIONS),
                 rules.BODY_RELATIONS,
@@ -147,124 +137,94 @@ def request_key(message: str, prompt_sha: str, model: str) -> str:
     return sha256_text(json.dumps([message, prompt_sha, model], ensure_ascii=False))
 
 
-# What a condition dossier is grouped by: its name, embedded with the index model. The stored
-# dossier vectors mix a summary with the start of a template and did not group (plan 5.3, pilot);
-# they stay what the routing at answer time compares messages with.
+# What a condition dossier is grouped by: its name, embedded with the index model. In the pilot of
+# plan 2026-12-12 its synonyms, its products and the stored dossier vector each gave themes of less
+# stable and less related conditions.
 def grouping_text(dossier: ThemeDossier) -> str:
     return dossier.title
 
 
-# A member as level 4's checks read a fact: its title and excerpt, and the catalog key it is about.
-def member_fact(dossier: ThemeDossier) -> DossierFact:
-    excerpt = " ".join(summary_text(dossier.body, MEMBER_CHARS).split())[:MEMBER_CHARS]
-    return DossierFact(
-        dossier.item_id,
-        excerpt,
-        "member",
-        dossier.title,
-        "",
-        dossier.documents,
-        0.0,
-        False,
-        "",
-        frozenset({dossier.key}) if dossier.key.startswith(_CATALOG_PREFIXES) else frozenset(),
-    )
+def most_documented(members: Iterable[ThemeDossier]) -> list[ThemeDossier]:
+    return sorted(members, key=lambda member: (-member.documents, -member.sources, member.title))
 
 
-# A fragment's start, cut at the last sentence end within FRAGMENT_CHARS (or at the limit); the
-# start keeps the offsets of the whole text, so a located quote points into the stored fragment.
-def theme_fragment(text_sha256: str, heading: str, text: str, document: str) -> DossierFragment:
-    cut = text
-    if len(text) > FRAGMENT_CHARS:
-        window = text[:FRAGMENT_CHARS]
-        end = max(window.rfind(mark) for mark in (". ", "! ", "? ", ".\n", "\n\n"))
-        cut = window[: end + 1] if end > FRAGMENT_CHARS // 3 else window
-    return DossierFragment(text_sha256, heading, cut, document, len(model_text(cut).text))
-
-
-# The representative fragments among the candidates (closest to the centre first): distinct, at
-# most MAX_FRAGMENTS_PER_DOCUMENT from one document, at most FRAGMENTS_SHOWN.
-def pick_fragments(candidates: Iterable[tuple[str, str]]) -> list[str]:
-    chosen: list[str] = []
-    per_document: dict[str, int] = {}
-    for sha, document in candidates:
-        if sha in chosen or per_document.get(document, 0) >= MAX_FRAGMENTS_PER_DOCUMENT:
-            continue
-        chosen.append(sha)
-        per_document[document] = per_document.get(document, 0) + 1
-        if len(chosen) == FRAGMENTS_SHOWN:
-            break
-    return chosen
-
-
-def theme_request(
-    members: Sequence[ThemeDossier], fragments: Sequence[DossierFragment]
-) -> DossierRequest:
-    return DossierRequest(
-        THEME_SECTIONS,
-        tuple(member_fact(member) for member in members[:MEMBERS_SHOWN]),
-        tuple(fragments),
-        len(members),
-        len(fragments),
-    )
-
-
-def user_message(keywords: Sequence[str], request: DossierRequest) -> str:
-    lines = [
-        f"Theme of medical conditions: {request.facts_total} members, the "
-        f"{len(request.facts)} closest to its centre below",
-        f"Keywords: {', '.join(keywords) or '-'}",
-        "",
-        'Members (cite them by number in "facts"):',
-        *(
-            f"[{number}] {member.subject}: {member.body}"
-            for number, member in enumerate(request.facts, start=1)
-        ),
-        "",
-        'Fragments (cite them by number in "quotes", copying their exact words):',
-    ]
-    for number, fragment in enumerate(request.fragments, start=1):
-        lines += [
-            f"[{number}] Section path: {fragment.heading or '-'}",
-            "<<<",
-            model_text(fragment.text).text,
-            ">>>",
+def user_message(
+    keywords: Sequence[str],
+    members: Sequence[ThemeDossier],
+    linked: Sequence[tuple[str, int]],
+) -> str:
+    return "\n".join(
+        [
+            f"Members ({len(members)}), the most documented first: "
+            + ", ".join(member.title for member in most_documented(members)),
+            f"Keywords: {', '.join(keywords) or '-'}",
+            "Products recommended for most members: "
+            + (", ".join(f"{name} ({count})" for name, count in linked) or "-"),
         ]
-    if not request.fragments:
-        lines.append("(none)")
+    )
+
+
+# The message asked again, once, when a title was refused or given to several themes: the other
+# themes' titles and, for a repeated title, the first members of the themes it was confused with.
+def retry_message(
+    message: str,
+    titles: Sequence[str],
+    repeated: str = "",
+    confused: Sequence[Sequence[ThemeDossier]] = (),
+) -> str:
+    lines = [message, ""]
+    if repeated:
+        lines.append(
+            f'The title "{repeated}" fits several themes, so it tells none of them apart. Write '
+            "one that fits only the members above. The other themes it was given to have the members:"
+        )
+        lines += [
+            "- " + ", ".join(m.title for m in most_documented(members)[:CONFUSED_MEMBERS])
+            for members in confused
+        ]
+    else:
+        lines.append(
+            "Your last title was refused: too long, or naming a product or a condition that is not "
+            "among the members. Write another one."
+        )
+    if titles:
+        lines += ["Titles already given to other themes:", *(f"- {title}" for title in titles)]
     return "\n".join(lines)
 
 
-def parse_theme(
-    content: str,
-    request: DossierRequest,
-    theme_id: str,
+def title_key(title: str) -> str:
+    return " ".join(strip_diacritics(title).casefold().split())
+
+
+# The title of an answer, empty when it is cut, broken, too long, starts by calling itself a theme
+# or names a catalog entity the members do not.
+def parse_title(
+    content: object,
+    members: Sequence[ThemeDossier],
     linker: CatalogLinker,
     language: Language,
-    truncated: bool = False,
-) -> ParsedAnswer:
-    if not truncated:
-        parsed = parse_answer(content, request, theme_id, linker, language)
-        if not parsed.failed:
-            return parsed
-    # A cut or broken answer still names the theme: the title comes first in the schema, and it
-    # gets the same checks; the summary is lost.
-    match = _TITLE.match(content)
-    if match is None:
-        return ParsedAnswer(failed=True)
+) -> str:
     try:
-        title = json.loads(match.group(1))
+        data = json.loads(content) if isinstance(content, str) else None
     except ValueError:
-        return ParsedAnswer(failed=True)
-    salvaged = parse_answer(
-        json.dumps({"title": title, "summary": []}), request, theme_id, linker, language
+        return ""
+    if not isinstance(data, dict):
+        return ""
+    allowed = frozenset(member.key for member in members).union(
+        *(linker.terms_in(member.title) for member in members)
     )
-    salvaged.failed = True
-    return salvaged
+    title = group_title(data.get("title"), allowed, linker, language)
+    return "" if title_key(title).split(" ", 1)[0] in _THEME_WORDS else title
 
 
-def fallback_title(keywords: Sequence[str], members: Sequence[ThemeDossier]) -> str:
-    return ", ".join(keywords[:TITLE_KEYWORDS]) or (members[0].title if members else "-")
+# The titles more than one theme has, by title_key.
+def repeated_titles(titles: Iterable[str]) -> set[str]:
+    counts = Counter(title_key(title) for title in titles if title)
+    return {title for title, count in counts.items() if count > 1}
+
+
+def fallback_title(members: Sequence[ThemeDossier]) -> str:
+    return ", ".join(member.title for member in most_documented(members)[:TITLE_MEMBERS]) or "-"
 
 
 def _number(value: float, language: Language) -> str:
@@ -276,16 +236,14 @@ def _plain(text: str, language: Language) -> str:
     return strip_diacritics(text) if language == "ro" else text
 
 
-# A theme's body, a dossier/1 JSON of kind "theme" (the chat and the embedding read it like a
-# dossier): its title, the model's summary, the members closest first, the products recommended
-# for most of them and the keywords. The representative fragments are among its sources.
+# A theme's body, a dossier/1 JSON of kind "theme" without a summary (the chat reads it like a
+# dossier): its title, the members closest first, the products recommended for most of them and the
+# keywords.
 def theme_body(
     name: str,
-    sentences: Sequence[Mapping[str, Any]],
     members: Sequence[ThemeDossier],
     linked: Sequence[tuple[str, int]],
     keywords: Sequence[str],
-    fragments: int,
     cohesion: float,
     language: Language,
 ) -> str:
@@ -320,12 +278,11 @@ def theme_body(
     return dossier_json(
         "theme",
         tr("conversation.knowledge_theme_title", name=name),
-        {"summary": sentences},
+        {},
         sections,
         tr(
             "conversation.knowledge_theme_counts",
             members=len(members),
-            fragments=fragments,
             cohesion=_number(cohesion, language),
         ),
         language,

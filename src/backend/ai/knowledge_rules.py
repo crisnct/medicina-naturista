@@ -12,14 +12,13 @@ imports this module (for the level's hash) and has no scipy.
 
 from __future__ import annotations
 
+import math
 import random
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
-
-from backend.ai.knowledge_consolidation import is_unlinked
 
 if TYPE_CHECKING:
     from scipy import sparse
@@ -34,12 +33,44 @@ TARGET_KINDS: Mapping[str, frozenset[str]] = {
     "helps": frozenset({"condition"}),
     "unsafe": frozenset({"condition", "term", "property", "population", "drug"}),
 }
+# What a body may be: a property or a constituent whose name does not start with a form of
+# preparation or a part of the plant ("tinctura cardiotonica", "frunze"): those say how a product is
+# taken, not what it has, and gave rules such as "the products that contain a mixture help with
+# Bronsita". The forms link anything to anything in level 6 too (knowledge_lbd.EMPTY_LINK_TERMS).
+BODY_KINDS = frozenset({"property", "constituent"})
+PREPARATION_FORMS = frozenset(
+    {
+        "alifie",
+        "amestec",
+        "apa",
+        "ceai",
+        "ceaiul",
+        "ceaiuri",
+        "combinatie",
+        "decoct",
+        "extract",
+        "formula",
+        "infuzie",
+        "macerat",
+        "preparat",
+        "pulbere",
+        "reteta",
+        "sirop",
+        "tinctura",
+        "tonicul",
+        "unguent",
+    }
+)
+PLANT_PARTS = frozenset({"flori", "fructe", "frunze", "radacina", "scoarta", "seminte"})
 # The thresholds of a rule (plan 5.2, from the probe of A.10.1).
 MIN_PRODUCTS = 5
 MIN_DOCUMENTS = 5
 MIN_LIFT = 3.0
-# Bumped when the meaning of a rule changes, so the published level 5 shows as outdated.
-RULES_VERSION = 1
+# The z of the 95% Wilson interval the rules are ranked by.
+WILSON_Z = 1.96
+# Bumped when the meaning of a rule changes, so the published level 5 shows as outdated. 2: the
+# bodies' kinds and forms, the order by the lower bound of the confidence (plan 2026-12-12).
+RULES_VERSION = 2
 # The hidden-pairs evaluation: the top of the ranked predictions, the books left out (each alone
 # supports at least this many uses), the share of the uses with several books hidden at random.
 TOP_K = 200
@@ -71,6 +102,9 @@ class Rule:
     body_products: int
     documents: int
     confidence: float
+    # The lower bound of the confidence's 95% Wilson interval: what the rules are ranked by, since
+    # 5 of 6 products say less than 40 of 60.
+    confidence_low: float
     lift: float
     # AMIE's PCA confidence: only the products with some conclusion of this kind count against.
     pca_confidence: float
@@ -96,7 +130,21 @@ def _kind(key: str) -> str:
     return key.split(":", 1)[0]
 
 
-# The edges a rule can use: from a product, a body to a term or a conclusion to its target kinds,
+def is_body(key: str) -> bool:
+    kind, _, name = key.partition(":")
+    first = name.split(" ", 1)[0]
+    return kind in BODY_KINDS and first not in PREPARATION_FORMS and first not in PLANT_PARTS
+
+
+def wilson_low(hits: int, total: int) -> float:
+    if total <= 0:
+        return 0.0
+    share, square = hits / total, WILSON_Z**2
+    spread = WILSON_Z * math.sqrt(share * (1 - share) / total + square / (4 * total**2))
+    return max(0.0, (share + square / (2 * total) - spread) / (1 + square / total))
+
+
+# The edges a rule can use: from a product, a body (is_body) or a conclusion to its target kinds,
 # never an edge that sources contradict (both polarities on it).
 def rule_edges(rows: Iterable[Sequence[Any]]) -> list[RuleEdge]:
     found: list[RuleEdge] = []
@@ -105,7 +153,7 @@ def rule_edges(rows: Iterable[Sequence[Any]]) -> list[RuleEdge]:
             continue
         conclusion = conclusion_of(relation)
         if relation in BODY_RELATIONS:
-            if not is_unlinked(dst):
+            if not is_body(dst):
                 continue
         elif conclusion is None or _kind(dst) not in TARGET_KINDS[conclusion]:
             continue
@@ -142,7 +190,14 @@ class _Side:
         )
 
 
-# Every rule over the thresholds, the strongest first (lift, then products, then the key).
+# The rows of each column, read from the matrix's own arrays: slicing a column at a time was most of
+# the hidden-pairs evaluation, which mines the rules once per book.
+def _column_rows(matrix: sparse.csc_matrix) -> list[set[int]]:
+    return [set(rows.tolist()) for rows in np.split(matrix.indices, matrix.indptr[1:-1])]
+
+
+# Every rule over the thresholds, the surest first (the lower bound of the confidence, then
+# products, then the key).
 def mine_rules(edges: Sequence[RuleEdge]) -> list[Rule]:
     products: dict[str, int] = {}
     bodies, heads = _Side(), _Side()
@@ -179,8 +234,7 @@ def mine_rules(edges: Sequence[RuleEdge]) -> list[Rule]:
     }
     support = (body_matrix.T @ head_matrix).tocoo()
     body_columns = list(bodies.columns)
-    body_rows = {index: set(body_matrix[:, index].indices) for index in range(len(body_columns))}
-    head_rows = {index: set(head_matrix[:, index].indices) for index in range(len(head_columns))}
+    body_rows, head_rows = _column_rows(body_matrix), _column_rows(head_matrix)
     rules: list[Rule] = []
     for body_index, head_index, count in zip(support.row, support.col, support.data, strict=True):
         if count < MIN_PRODUCTS:
@@ -212,17 +266,18 @@ def mine_rules(edges: Sequence[RuleEdge]) -> list[Rule]:
                 int(body_size[body_index]),
                 len(documents),
                 round(float(confidence), 4),
+                round(wilson_low(int(count), int(body_size[body_index])), 4),
                 round(float(lift), 3),
                 round(float(count / denominator), 4) if denominator else 0.0,
                 tuple(sorted(names[row] for row in body_rows[body_index] - common)),
                 tuple(sorted(facts)),
             )
         )
-    rules.sort(key=lambda rule: (-rule.lift, -len(rule.products), rule.key))
+    rules.sort(key=lambda rule: (-rule.confidence_low, -len(rule.products), rule.key))
     return rules
 
 
-# The (product, condition) uses the `helps` rules predict, each scored by the strongest rule that
+# The (product, condition) uses the `helps` rules predict, each scored by the surest rule that
 # predicts it, best first.
 def ranked_predictions(rules: Iterable[Rule]) -> list[tuple[str, str]]:
     scores: dict[tuple[str, str], tuple[float, int]] = {}
@@ -231,7 +286,7 @@ def ranked_predictions(rules: Iterable[Rule]) -> list[tuple[str, str]]:
             continue
         for product in rule.predicted:
             pair = (product, rule.target)
-            score = (rule.lift, len(rule.products))
+            score = (rule.confidence_low, len(rule.products))
             if score > scores.get(pair, (0.0, 0)):
                 scores[pair] = score
     return sorted(scores, key=lambda pair: (-scores[pair][0], -scores[pair][1], pair))

@@ -32,7 +32,6 @@ const STEPS = {
   dossiers: "interface.learning_now_step_dossiers",
   names: "interface.learning_now_step_names",
   themes: "interface.learning_now_step_themes",
-  fragments: "interface.learning_now_step_fragments",
   naming: "interface.learning_now_step_naming",
   rules: "interface.learning_now_step_rules",
   patterns: "interface.learning_now_step_patterns",

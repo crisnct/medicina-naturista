@@ -104,7 +104,7 @@ type StepKey =
   | "interface.learning_preparing_facts" | "interface.learning_preparing_conditions"
   | "interface.learning_preparing_products" | "interface.learning_preparing_grouping"
   | "interface.learning_preparing_dossiers" | "interface.learning_preparing_names"
-  | "interface.learning_preparing_themes" | "interface.learning_preparing_fragments"
+  | "interface.learning_preparing_themes"
   | "interface.learning_preparing_graph" | "interface.learning_preparing_validation"
   | "interface.learning_preparing_evaluation" | "interface.learning_preparing_kge"
   | "interface.learning_preparing_candidates";
@@ -123,7 +123,6 @@ const PREPARATION_STEPS: Record<number, Record<string, StepKey>> = {
     dossiers: "interface.learning_preparing_dossiers",
     names: "interface.learning_preparing_names",
     themes: "interface.learning_preparing_themes",
-    fragments: "interface.learning_preparing_fragments",
   },
   6: {
     graph: "interface.learning_preparing_graph",
@@ -397,7 +396,7 @@ const LATER_PHASES: Record<number, string[]> = {
   2: ["safety"],
   3: ["extracting", "embedding", "consolidating"],
   4: ["writing", "embedding"],
-  5: ["naming", "rules", "patterns", "embedding"],
+  5: ["naming", "rules", "patterns"],
   6: ["generating", "deriving", "embedding", "tuning"],
   9: ["collecting", "evaluating"],
 };

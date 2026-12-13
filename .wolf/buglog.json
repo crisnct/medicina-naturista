@@ -16232,6 +16232,42 @@
       "last_seen": "2026-12-12T07:43:28.384Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "CSS fix: width, height",
+      "file": "src/frontend/styles.css",
+      "root_cause": "width: 100% → 20.833%; height: auto → 26.455%",
+      "fix": "Changed width: 100% → 20.833%; height: auto → 26.455%",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-903",
+      "timestamp": "2026-12-13T10:51:06.913Z",
+      "last_seen": "2026-12-13T10:51:06.913Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "CSS fix: width, height",
+      "file": "src/frontend/styles.css",
+      "root_cause": "width: 20.833% → 100%; height: 26.455% → auto",
+      "fix": "Changed width: 20.833% → 100%; height: 26.455% → auto",
+      "tags": [
+        "auto-detected",
+        "style-fix",
+        "css"
+      ],
+      "status": "candidate",
+      "observed_worktree": "D:\\Workspace\\medicina-naturista",
+      "id": "bug-904",
+      "timestamp": "2026-12-13T11:15:46.985Z",
+      "last_seen": "2026-12-13T11:15:46.985Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -17201,7 +17237,9 @@
     "b32ac450-4c45-4159-8a9e-bf3b219e3108": true,
     "e3308de8-475f-4bc3-823c-9fa35ad69d33": true,
     "4ca498d0-fa63-463c-bfa5-f5b7a73bfa3d": true,
-    "ad9df909-60ac-4dff-afa6-896497b2c3ac": true
+    "ad9df909-60ac-4dff-afa6-896497b2c3ac": true,
+    "c0f56c0b-c00d-4dda-9106-056c6bcbfa53": true,
+    "0a1d27ee-c549-4b9c-ab10-805e77c7fd5f": true
   },
-  "next_id": 903
+  "next_id": 905
 }

@@ -54,9 +54,10 @@ from backend.ai.knowledge_consolidation import (
     carried_facts,
     consolidate,
     is_unlinked,
-    merge_terms,
+    merge_reviewed_terms,
     property_vocabulary,
     term_counts,
+    term_synonyms,
 )
 from backend.ai.knowledge_dossier_body import embedding_text
 from backend.ai.knowledge_facts import (
@@ -958,7 +959,9 @@ def consolidate_run(
     claims = repository.normal_claims(run_id)
     counts = term_counts(claims)
     names = sorted(counts)
-    canonical = merge_terms(names, counts, embed_terms(names, snapshot, stop))
+    canonical = merge_reviewed_terms(
+        names, counts, embed_terms(names, snapshot, stop), term_synonyms(language)
+    )
     vocabulary = property_vocabulary(language)
     facts = consolidate(
         claims,

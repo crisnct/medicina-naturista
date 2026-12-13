@@ -534,7 +534,7 @@ def _text(value: object) -> str:
 
 # A group's title as the model wrote it: one line, without a final period, within MAX_TITLE_CHARS,
 # naming no catalog entity that the request's facts and fragments do not name; empty otherwise.
-def _title(
+def group_title(
     value: object, allowed: frozenset[str], linker: CatalogLinker, language: Language
 ) -> str:
     title = _text(value).rstrip(".").strip()
@@ -575,7 +575,7 @@ def parse_answer(
         for fragment in request.fragments
     ]
     if _titled(request.sections):
-        parsed.title = _title(
+        parsed.title = group_title(
             data.get("title"),
             frozenset({subject_key}).union(*fact_keys, *fragment_keys),
             linker,

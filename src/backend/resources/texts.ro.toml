@@ -692,7 +692,6 @@ learning_preparing_grouping = "gruparea faptelor libere"
 learning_preparing_dossiers = "citirea dosarelor L4"
 learning_preparing_names = "vectorii numelor afecțiunilor"
 learning_preparing_themes = "gruparea în teme și verificarea stabilității"
-learning_preparing_fragments = "fragmentele reprezentative ale temelor"
 # Parameters: done, total
 learning_units_conditions = "{done} / {total} afecțiuni"
 learning_units_products = "{done} / {total} produse"
@@ -847,7 +846,6 @@ learning_now_step_writing = "scriu dosarele"
 learning_now_step_dossiers = "recitesc dosarele"
 learning_now_step_names = "compar afecțiunile"
 learning_now_step_themes = "formez temele"
-learning_now_step_fragments = "aleg fragmentele reprezentative"
 learning_now_step_naming = "numesc temele"
 learning_now_step_rules = "deduc reguli"
 learning_now_step_patterns = "caut tipare și goluri"
@@ -961,10 +959,10 @@ knowledge_theme_linked = "Produsele recomandate la cele mai multe afecțiuni ale
 knowledge_theme_linked_item = "{name} (la {count} afecțiuni)"
 # Parameters: words
 knowledge_theme_keywords = "Cuvinte-cheie: {words}"
-# Parameters: cohesion, fragments, members
-knowledge_theme_counts = "Afecțiuni: {members} · fragmente reprezentative: {fragments} · coeziune: {cohesion}"
+# Parameters: cohesion, members
+knowledge_theme_counts = "Afecțiuni: {members} · coeziune: {cohesion}"
 # Parameters: first, names, second, shared
-knowledge_theme_overlap = "Temele „{first}” și „{second}” au {shared} produse recomandate comune: {names}."
+knowledge_theme_overlap = "Temele „{first}” și „{second}” au în comun {shared} dintre produsele lor caracteristice: {names}."
 # Parameters: conflicts, factor, name
 knowledge_theme_contradiction = "Tema „{name}” are {conflicts} conflicte între surse, de {factor} ori media temelor."
 # Parameters: count, members, name, names

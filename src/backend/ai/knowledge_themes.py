@@ -27,12 +27,18 @@ from backend.ai.knowledge_dossier_free import group_facts
 # conditions of a product's dossier.
 THEMED = "condition"
 LINKED = ("condition", "herb")
-# The share of the dossiers the themes may leave out, the largest theme's share (a bigger one is
-# dissolved), the stability and the silhouette a grouping must reach to be published (plan 5.3).
+# The share of the dossiers' sources the themes may leave out (the sources, not the dossiers: what a
+# theme misses is a documented condition), the largest theme's share of the dossiers (a bigger one is
+# grouped again), the stability and the silhouette a grouping must reach to be published (plan 5.3).
 MAX_UNASSIGNED = 0.30
 MAX_THEME_SHARE = 0.10
-MIN_STABILITY = 0.8
+# 0.7, not 0.8, since 2026-12-13 (the user's decision): the same names gave 0.72 to 0.76, as their
+# vectors differ slightly from run to run, and no other grouping measured was more stable.
+MIN_STABILITY = 0.7
 MIN_SILHOUETTE = 0.0
+# The modularity on the graph of shared products: half of what the pilot of plan 2026-12-12 measured
+# (0.0465), so themes whose conditions share no products are not published.
+MIN_MODULARITY = 0.023
 # The stability: the mean ARI of the grouping of STABILITY_SAMPLES subsamples of this share against
 # the whole one (HDBSCAN on a PCA is deterministic, so seeds alone would always agree).
 STABILITY_SHARE = 0.9
@@ -64,28 +70,35 @@ class ThemeDossier:
     # to a condition (R1).
     documents: int = 0
     dedicated: bool = False
+    # Its sources (source_count): how much of the library it rests on; none means that the books
+    # never name the condition.
+    sources: int = 0
 
 
 @dataclass(frozen=True)
 class GroupingQuality:
     dossiers: int
     themes: int
-    # Left out, those of the dissolved catch-all themes included.
+    # Left out, those of the catch-all groups no new grouping placed (`dissolved`) included, and
+    # the share of all the sources they hold.
     unassigned: int
+    unassigned_sources: float
     dissolved: int
+    # The catch-all groups grouped again.
+    regrouped: int
     largest: int
     silhouette: float
     stability: float
     modularity: float | None
 
-    # A theme is never over MAX_THEME_SHARE (a bigger one is dissolved), so the share left out
-    # is what keeps a grouping from dissolving too much.
+    # A theme is never over MAX_THEME_SHARE (a bigger one is split or left out), so the share left
+    # out is what keeps a grouping from leaving out too much.
     def gates(self) -> dict[str, bool]:
-        count = max(1, self.dossiers)
         return {
-            "unassigned": self.unassigned / count <= MAX_UNASSIGNED,
+            "unassigned": self.unassigned_sources <= MAX_UNASSIGNED,
             "silhouette": self.silhouette > MIN_SILHOUETTE,
             "stability": self.stability >= MIN_STABILITY,
+            "modularity": self.modularity is not None and self.modularity >= MIN_MODULARITY,
             "themes": self.themes > 1,
         }
 
@@ -94,7 +107,9 @@ class GroupingQuality:
             "dossiers": self.dossiers,
             "themes": self.themes,
             "unassigned": self.unassigned,
+            "unassigned_sources": round(self.unassigned_sources, 4),
             "dissolved": self.dissolved,
+            "regrouped": self.regrouped,
             "largest": self.largest,
             "silhouette": round(self.silhouette, 4),
             "stability": round(self.stability, 4),
@@ -244,21 +259,48 @@ class GroupingOptions:
         }
 
 
-# HDBSCAN's themes without the catch-all ones: a theme over MAX_THEME_SHARE of the grouping holds
-# what fits nowhere else (in the pilot, alopecia beside frostbite, burnout and yellow fever), so its
-# members are left out instead; returns the themes and how many dossiers were dissolved.
-def _themes(
-    vectors: np.ndarray, options: GroupingOptions
-) -> tuple[tuple[tuple[int, ...], ...], int]:
-    grouping = group_facts(vectors, **options.arguments())
+@dataclass(frozen=True)
+class _Groups:
+    """HDBSCAN's themes by size, the dossiers of the catch-all groups left out in the end and how
+    many such groups were grouped again."""
+
+    themes: tuple[tuple[int, ...], ...]
+    dissolved: int
+    regrouped: int
+
+
+# A group over MAX_THEME_SHARE of the dossiers is a catch-all (in the pilot, alopecia beside
+# frostbite, burnout and yellow fever): its members are grouped again on their own, with the same
+# options (the PCA is fitted on them), until every part is under the limit. What the new grouping
+# leaves out stays without a theme, and so does the whole group when it finds no parts.
+def _themes(vectors: np.ndarray, options: GroupingOptions) -> _Groups:
     limit = MAX_THEME_SHARE * len(vectors)
-    kept = tuple(group for group in grouping.groups if len(group) <= limit)
-    return kept, sum(len(group) for group in grouping.groups if len(group) > limit)
+    kept: list[tuple[int, ...]] = []
+    dissolved = regrouped = 0
+    waiting = list(group_facts(vectors, **options.arguments()).groups)
+    while waiting:
+        group = waiting.pop()
+        if len(group) <= limit:
+            kept.append(group)
+            continue
+        parts = [
+            tuple(group[index] for index in part)
+            for part in group_facts(vectors[list(group)], **options.arguments()).groups
+            # A part as large as its group would come back forever.
+            if len(part) < len(group)
+        ]
+        regrouped += bool(parts)
+        dissolved += len(group) - sum(len(part) for part in parts)
+        waiting += parts
+    kept.sort(key=lambda group: (-len(group), group[0]))
+    return _Groups(tuple(kept), dissolved, regrouped)
 
 
-# The themes of one grouping (indices of their dossiers, by size) and the grouping's quality.
+# The themes of one grouping (indices of their dossiers, by size) and the grouping's quality;
+# `sources` counts each dossier's sources.
 def group_dossiers(
     vectors: np.ndarray,
+    sources: Sequence[int],
     links: Sequence[Iterable[str]] | None,
     options: GroupingOptions,
     progress: Callable[[int, int], None] | None = None,
@@ -270,7 +312,8 @@ def group_dossiers(
     runs = 1 + STABILITY_SAMPLES
     if progress is not None:
         progress(0, runs)
-    groups, dissolved = _themes(vectors, options)
+    grouped = _themes(vectors, options)
+    groups = grouped.themes
     if progress is not None:
         progress(1, runs)
     labels = _labels(groups, count)
@@ -289,16 +332,19 @@ def group_dossiers(
             chosen = np.sort(
                 chooser.choice(count, size=int(count * STABILITY_SHARE), replace=False)
             )
-            sub, _ = _themes(vectors[chosen], options)
+            sub = _themes(vectors[chosen], options).themes
             scores.append(float(adjusted_rand_score(labels[chosen], _labels(sub, len(chosen)))))
             if progress is not None:
                 progress(1 + len(scores), runs)
         stability = float(np.mean(scores))
+    weights = np.asarray(sources, dtype=np.float64)
     quality = GroupingQuality(
         count,
         len(groups),
         count - int(kept.sum()),
-        dissolved,
+        float(weights[~kept].sum() / max(1.0, weights.sum())),
+        grouped.dissolved,
+        grouped.regrouped,
         max((len(group) for group in groups), default=0),
         silhouette,
         stability,

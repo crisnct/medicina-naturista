@@ -1,8 +1,8 @@
 """The patterns and gaps level 5 counts over its condition themes (plan 5.3) and the text of its
 rules (plan 5.2), worded from templates.
 
-Pure functions; no model. An overlap is two themes whose conditions share many recommended
-products; a contradiction, a theme with far more source conflicts than the themes' average; the
+Pure functions; no model. An overlap is two themes that share several of their characteristic
+products (the ones recommended far more in the theme than in the others); a contradiction, a theme with far more source conflicts than the themes' average; the
 rules of a theme, a body whose `helps` rules conclude several of its conditions. The gaps are the
 conditions of a theme without a dedicated chapter (R1) and the condition dossiers no theme took.
 Every finding names the dossiers (or, for the rules of a theme, the rules) it counts, which are its
@@ -18,14 +18,16 @@ from typing import Any
 
 from backend.ai.knowledge_facts import strip_diacritics
 from backend.ai.knowledge_rules import Rule
-from backend.ai.knowledge_themes import ThemeDossier, jaccard
+from backend.ai.knowledge_themes import ThemeDossier, keywords
 from backend.core.language import Language
 from backend.core.learning import DOSSIERS_LEVEL, THEMES_LEVEL
 from backend.core.texts import tr
 
-# An overlap: themes whose products share at least this Jaccard and this many products.
-OVERLAP_MIN_JACCARD = 0.2
-OVERLAP_MIN_SHARED = 5
+# An overlap: themes that share at least OVERLAP_MIN_SHARED of their CHARACTERISTIC_PRODUCTS. Over
+# all the products of their conditions a third of the theme pairs overlapped, by the common plants
+# found everywhere (run 105, plan 2026-12-12).
+CHARACTERISTIC_PRODUCTS = 10
+OVERLAP_MIN_SHARED = 3
 # A contradiction: at least this many conflicts, at this multiple of the conflicts per dossier of
 # all the themes.
 CONTRADICTION_MIN_CONFLICTS = 5
@@ -35,8 +37,9 @@ GAP_MIN_MEMBERS = 3
 # The rules of a theme: one body's `helps` rules conclude at least this many of its conditions.
 RULE_THEME_MIN_CONDITIONS = 3
 # Bumped when the wording of the findings or of the rules changes, so the published level 5 shows
-# as outdated. 2: every name listed, never cut after ten (2026-12-01). 3: the rules (E10b).
-FINDINGS_VERSION = 3
+# as outdated. 2: every name listed, never cut after ten (2026-12-01). 3: the rules (E10b). 4: the
+# overlaps of characteristic products, the gaps' most documented conditions first (2026-12-12).
+FINDINGS_VERSION = 4
 
 
 @dataclass(frozen=True)
@@ -78,22 +81,34 @@ def _listed(names: Sequence[str]) -> str:
     return ", ".join(names)
 
 
-def _products(theme: ThemeView, links: Mapping[str, Mapping[str, int]]) -> set[str]:
-    return {other for member in theme.members for other in links.get(member.key, {})}
+# The characteristic products of each theme, as its keywords are chosen: how many of its conditions
+# a product is recommended for, weighed down by how often it is recommended in all the themes.
+def characteristic_products(
+    themes: Sequence[ThemeView], links: Mapping[str, Mapping[str, int]]
+) -> list[list[str]]:
+    listed = [
+        [other for member in theme.members for other in links.get(member.key, {})]
+        for theme in themes
+    ]
+    same = {product: product for products in listed for product in products}
+    return keywords(listed, same, CHARACTERISTIC_PRODUCTS)
+
+
+# The conditions a gap lists: the most documented first, since a reader may see only the start.
+def _documented(members: Iterable[ThemeDossier]) -> list[ThemeDossier]:
+    return sorted(members, key=lambda member: (-member.sources, member.title))
 
 
 def overlaps(
     themes: Sequence[ThemeView], links: Mapping[str, Mapping[str, int]], language: Language
 ) -> list[Finding]:
     found: list[Finding] = []
-    products = {theme.theme_id: _products(theme, links) for theme in themes}
-    for first, second in combinations(themes, 2):
-        left, right = products[first.theme_id], products[second.theme_id]
-        shared = sorted(left & right)
-        score = jaccard(frozenset(left), frozenset(right))
-        if len(shared) < OVERLAP_MIN_SHARED or score < OVERLAP_MIN_JACCARD:
+    characteristic = [set(products) for products in characteristic_products(themes, links)]
+    for (first, left), (second, right) in combinations(zip(themes, characteristic, strict=True), 2):
+        common = left & right
+        if len(common) < OVERLAP_MIN_SHARED:
             continue
-        common = set(shared)
+        shared = sorted(common)
         parents = [
             member.item_id
             for theme in (first, second)
@@ -115,7 +130,7 @@ def overlaps(
                 (first.theme_id, second.theme_id),
                 tuple(shared),
                 tuple(parents),
-                {"shared": len(shared), "jaccard": round(score, 3)},
+                {"shared": len(shared)},
             )
         )
     return found
@@ -159,7 +174,7 @@ def gaps(
 ) -> list[Finding]:
     found: list[Finding] = []
     for theme in themes:
-        missing = [member for member in theme.members if not member.dedicated]
+        missing = _documented(member for member in theme.members if not member.dedicated)
         if len(missing) < GAP_MIN_MEMBERS:
             continue
         found.append(
@@ -181,6 +196,7 @@ def gaps(
             )
         )
     if unassigned:
+        left_out = _documented(unassigned)
         found.append(
             Finding(
                 "gap",
@@ -188,13 +204,13 @@ def gaps(
                 _text(
                     language,
                     "knowledge_theme_gap_unassigned",
-                    count=len(unassigned),
-                    names=_listed([member.title for member in unassigned]),
+                    count=len(left_out),
+                    names=_listed([member.title for member in left_out]),
                 ),
                 (),
-                tuple(member.key for member in unassigned),
-                tuple(member.item_id for member in unassigned),
-                {"count": len(unassigned)},
+                tuple(member.key for member in left_out),
+                tuple(member.item_id for member in left_out),
+                {"count": len(left_out)},
             )
         )
     return found

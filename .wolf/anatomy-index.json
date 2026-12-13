@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-13T08:57:49.829Z",
-    "fileCount": 976,
+    "lastScanned": "2026-12-13T11:43:30.636Z",
+    "fileCount": 979,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "388d7b8012c925f280cee1264acdec1f5349f757e79305daced1c9323d007344",
-    "storeUpdatedAt": "2026-12-13T08:57:49.884Z",
-    "rootHash": "5e37f4ba5cb65188"
+    "renderedHash": "46d9d7715ebc541524cec531c5260dba0192fdab7f6f72a028827c2a200f9a2f",
+    "storeUpdatedAt": "2026-12-13T11:43:30.645Z",
+    "rootHash": "717d96c16509defb"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -169,12 +169,12 @@
       ]
     },
     "src/frontend/styles.css": {
-      "description": "Styles: 90 rules, 22 vars",
-      "tokens": 25212,
-      "hash": "33ea8e96d853fbd9",
-      "size": 88243,
-      "mtimeMs": 1796916601735.0332,
-      "updatedAt": "2026-12-10T15:30:02.654Z",
+      "description": "Styles: 85 rules, 22 vars",
+      "tokens": 26042,
+      "hash": "6b1317966365000d",
+      "size": 91148,
+      "mtimeMs": 1797160546736.3901,
+      "updatedAt": "2026-12-13T11:15:46.940Z",
       "source": "hook"
     },
     "src/backend/core/texts.py": {
@@ -28634,85 +28634,193 @@
     },
     "src/frontend/lib/writingMotion.ts": {
       "description": "How the pen of the writing scene moves, in the picture's own pixels: three short lines of",
-      "tokens": 1140,
-      "hash": "d32e085aa7bacd3b",
-      "size": 3990,
-      "mtimeMs": 1797152188530.0098,
-      "updatedAt": "2026-12-13T08:56:29.322Z",
+      "tokens": 1692,
+      "hash": "12a11897412034eb",
+      "size": 5921,
+      "mtimeMs": 1797159048981.2563,
+      "updatedAt": "2026-12-13T10:50:49.230Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "Point",
+          "kind": "section",
+          "startLine": 24,
+          "endLine": 28,
+          "tokens": 14
+        },
+        {
           "name": "Sample",
           "kind": "section",
-          "startLine": 20,
-          "endLine": 26,
-          "tokens": 37
+          "startLine": 29,
+          "endLine": 33,
+          "tokens": 34
         },
         {
           "name": "baseline",
           "kind": "fn",
-          "startLine": 27,
-          "endLine": 28,
+          "startLine": 34,
+          "endLine": 35,
           "tokens": 21
         },
         {
           "name": "ease",
           "kind": "fn",
-          "startLine": 29,
-          "endLine": 31,
-          "tokens": 34
+          "startLine": 36,
+          "endLine": 46,
+          "tokens": 147
         },
         {
-          "name": "letterHeight",
+          "name": "letterShape",
           "kind": "fn",
-          "startLine": 32,
-          "endLine": 33,
-          "tokens": 30
+          "startLine": 47,
+          "endLine": 49,
+          "tokens": 58
         },
         {
           "name": "travel",
           "kind": "fn",
-          "startLine": 34,
-          "endLine": 46,
-          "tokens": 121
+          "startLine": 50,
+          "endLine": 62,
+          "tokens": 119
         },
         {
           "name": "writeWord",
           "kind": "fn",
-          "startLine": 47,
-          "endLine": 60,
-          "tokens": 157
+          "startLine": 63,
+          "endLine": 82,
+          "tokens": 270
         },
         {
-          "name": "writePage",
+          "name": "writeCycle",
           "kind": "fn",
-          "startLine": 61,
-          "endLine": 82,
-          "tokens": 216
+          "startLine": 83,
+          "endLine": 105,
+          "tokens": 273
+        },
+        {
+          "name": "smooth",
+          "kind": "fn",
+          "startLine": 106,
+          "endLine": 123,
+          "tokens": 162
         },
         {
           "name": "inkUpTo",
           "kind": "fn",
-          "startLine": 83,
-          "endLine": 92,
-          "tokens": 97
+          "startLine": 124,
+          "endLine": 132,
+          "tokens": 71
+        },
+        {
+          "name": "Offset",
+          "kind": "section",
+          "startLine": 133,
+          "endLine": 137,
+          "tokens": 16
+        },
+        {
+          "name": "Pose",
+          "kind": "section",
+          "startLine": 138,
+          "endLine": 145,
+          "tokens": 80
         },
         {
           "name": "writingPose",
           "kind": "fn",
-          "startLine": 93,
-          "endLine": 112,
-          "tokens": 218
+          "startLine": 146,
+          "endLine": 158,
+          "tokens": 140
         }
       ]
     },
     "src/frontend/components/WritingDoctor.tsx": {
-      "description": "The doctor writing at the desk: the hand moves over the still picture and the ink appears under",
-      "tokens": 434,
-      "hash": "599ae1c0856170f0",
-      "size": 1517,
-      "mtimeMs": 1797152269071.0083,
-      "updatedAt": "2026-12-13T08:57:49.825Z",
+      "description": "The doctor writing at the desk, a short silent loop made by aiWork/reading/make_clip.py.",
+      "tokens": 170,
+      "hash": "1492c568fc62f8af",
+      "size": 595,
+      "mtimeMs": 1797160546111.6016,
+      "updatedAt": "2026-12-13T11:15:46.344Z",
+      "source": "hook"
+    },
+    "src/frontend/lib/handWarp.ts": {
+      "description": "Bends the cut-out hand of the writing scene instead of sliding it as one piece: the sleeve stays",
+      "tokens": 885,
+      "hash": "206604d4bb2ad9fe",
+      "size": 3095,
+      "mtimeMs": 1797159049810.0242,
+      "updatedAt": "2026-12-13T10:50:50.058Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Box",
+          "kind": "section",
+          "startLine": 6,
+          "endLine": 22,
+          "tokens": 174
+        },
+        {
+          "name": "clamp",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 25,
+          "tokens": 46
+        },
+        {
+          "name": "warpHand",
+          "kind": "fn",
+          "startLine": 26,
+          "endLine": 74,
+          "tokens": 595
+        }
+      ]
+    },
+    "aiWork/reading/make_clip.py": {
+      "description": "The writing scene's video: the Kling clip without its camera zoom and without the player on top.",
+      "tokens": 1945,
+      "hash": "d0407473fd3152c9",
+      "size": 6806,
+      "mtimeMs": 1797160439469.1228,
+      "updatedAt": "2026-12-13T11:13:59.632Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "read",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 45,
+          "tokens": 67
+        },
+        {
+          "name": "camera",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 82,
+          "tokens": 570
+        },
+        {
+          "name": "soft",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 88,
+          "tokens": 46
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 143,
+          "tokens": 760
+        }
+      ]
+    },
+    "aiWork/l5-referinta/note_f7.py": {
+      "description": "F7: scrie notele run-ului 141 si trece rezultatele in plan si README (rulat o singura data).",
+      "tokens": 1199,
+      "hash": "968b82bbc9274e09",
+      "size": 4196,
+      "mtimeMs": 1797162210454.4448,
+      "updatedAt": "2026-12-13T11:43:30.635Z",
       "source": "hook"
     }
   },

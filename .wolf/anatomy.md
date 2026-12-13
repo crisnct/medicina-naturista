@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-13T08:57:49.829Z
-> Files: 976 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-13T11:43:30.636Z
+> Files: 979 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -620,6 +620,10 @@
 - `structure_v2.md` (~615 tok)
 - `structure.md` (~388 tok)
 
+## aiWork/l5-referinta/
+
+- `note_f7.py` — F7: scrie notele run-ului 141 si trece rezultatele in plan si README (rulat o singura data). (~1199 tok)
+
 ## aiWork/lang-quality/
 
 - `build_cases.py` — Paired RO/EN evidence sets: the RO search's best fragments whose EN translation is one aligned chunk (~1773 tok)
@@ -672,6 +676,7 @@
 
 - `apply_text.py` — The new wording of the study notice, applied only when no learning level runs. (~766 tok)
 - `make_animation.py` — Animated WebP of the doctor turning a page: one still figure, a drawn leaf, a morphed hand. (~2030 tok)
+- `make_clip.py` — The writing scene's video: the Kling clip without its camera zoom and without the player on top. (~1945 tok)
 - `make_desk.py` — The writing scene's two pictures: the desk without the writing hand, and that hand cut out. (~1094 tok)
 - `make_flip.py` — The page turn without flicker: every moving pixel comes from one picture. (~1750 tok)
 - `make_hand.py` — The doctor turning a page by hand, from three pictures on a blue screen. (~3644 tok)
@@ -1160,7 +1165,7 @@
 - `index.html` — __APP_TITLE__ (~135 tok)
 - `main.tsx` — queryClient (~373 tok)
 - `setupTests.ts` — Declares __APP_TEST_TEXTS__ (~220 tok)
-- `styles.css` — Styles: 90 rules, 22 vars (~25212 tok)
+- `styles.css` — Styles: 85 rules, 22 vars (~26042 tok)
 - `vite.config.ts` — / <reference types="vitest/config" /> (~1210 tok)
 - `zz_tmp_app.test.tsx` — node (~996 tok)
 
@@ -1205,7 +1210,7 @@
 - `SearchSignals.test.tsx` — tree (~1596 tok)
 - `StudyCacheControl.tsx` — The admin's popup: the Europe PMC cache of the report's study check, invalidated whole or for one (~1847 tok)
 - `TypingIndicator.tsx` — A slow status ring and elapsed time while retrieval or report generation is pending. (~466 tok)
-- `WritingDoctor.tsx` — The doctor writing at the desk: the hand moves over the still picture and the ink appears under (~434 tok)
+- `WritingDoctor.tsx` — The doctor writing at the desk, a short silent loop made by aiWork/reading/make_clip.py. (~170 tok)
 
 ## src/frontend/hooks/
 
@@ -1224,12 +1229,13 @@
 - `categorySelection.ts` — localStorage key of the sources the patient ticked, one list per language (the folders (~376 tok)
 - `consent.ts` — What the user accepted on the consent screen is kept in this browser for 30 days. The server (~380 tok)
 - `generationFeedback.ts` — Exports AI_ACTIVITY_LABELS, ModelStage, GenerationFeedback (~366 tok)
+- `handWarp.ts` — Bends the cut-out hand of the writing scene instead of sliding it as one piece: the sleeve stays (~885 tok)
 - `inlineMarkdown.tsx` — Renders the very small Markdown subset _recommendation_text() produces (~369 tok)
 - `legalContent.ts` — The two legal pages, in Romanian only (the law that governs them is Romanian). Fill in the (~3766 tok)
 - `scoreFilter.ts` — "Scor minim" thresholds (relevance percent), shared by the fragments panel (~361 tok)
 - `texts.generated.ts` — Exports TEXT_PARAMETERS (~7915 tok)
 - `texts.ts` — Exports Language, getLanguage, locale, useLanguage + 4 more (~1206 tok)
-- `writingMotion.ts` — How the pen of the writing scene moves, in the picture's own pixels: three short lines of (~1140 tok)
+- `writingMotion.ts` — How the pen of the writing scene moves, in the picture's own pixels: three short lines of (~1692 tok)
 
 ## src/scripts/
 

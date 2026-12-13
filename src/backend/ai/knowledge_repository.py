@@ -1126,8 +1126,8 @@ class KnowledgeRepository:
 
     # The published condition and product dossiers of a level 4 run, as the themes read them: the
     # links their body lists (a condition's products, a product's conditions), their conflicts and
-    # terms, the distinct documents of their sources and whether one of their fragments is a
-    # chapter dedicated to a condition (R1).
+    # terms, the distinct documents of their sources, whether one of their fragments is a
+    # chapter dedicated to a condition (R1) and how many sources they have.
     def theme_dossiers(self, run_id: int) -> list[ThemeDossier]:
         rows = self._connection.execute(
             """
@@ -1137,7 +1137,8 @@ class KnowledgeRepository:
                     FROM knowledge_item_sources s WHERE s.item_id = i.item_id),
                    EXISTS (SELECT 1 FROM knowledge_item_sources s
                            JOIN chunks c ON c.language = s.language AND c.text_sha256 = s.text_sha256
-                           WHERE s.item_id = i.item_id AND c.business_category = 'R1')
+                           WHERE s.item_id = i.item_id AND c.business_category = 'R1'),
+                   i.source_count
             FROM knowledge_items i
             WHERE i.run_id = %s AND i.kind = 'dossier' AND i.subject_key IS NOT NULL
               AND i.attributes->>'subject_type' = ANY(%s)
@@ -1146,7 +1147,7 @@ class KnowledgeRepository:
             (run_id, list(LINKED)),
         ).fetchall()
         found: list[ThemeDossier] = []
-        for item_id, key, grouping, title, body, input_sha, documents, dedicated in rows:
+        for item_id, key, grouping, title, body, input_sha, documents, dedicated, sources in rows:
             if grouping not in LINKED:
                 continue
             links, conflicts, terms = read_dossier(grouping, body)
@@ -1163,6 +1164,7 @@ class KnowledgeRepository:
                     terms,
                     int(documents),
                     bool(dedicated),
+                    int(sources),
                 )
             )
         return found
@@ -1193,27 +1195,6 @@ class KnowledgeRepository:
             (TEXT_SEARCH_CONFIGS[language], list(words)),
         ).fetchall()
         return {str(word): str(stem) for word, stem in rows if stem}
-
-    # The fragments of the given items' sources closest to a vector, with their document, at most
-    # `limit` (a fragment occurring in several documents once per document).
-    def closest_fragments(
-        self, item_ids: Sequence[int], language: str, vector: np.ndarray, limit: int
-    ) -> list[tuple[str, str]]:
-        rows = self._connection.execute(
-            """
-            WITH sources AS (
-                SELECT DISTINCT text_sha256 FROM knowledge_item_sources
-                WHERE item_id = ANY(%s) AND language = %s
-            )
-            SELECT c.text_sha256, c.source_relative_path
-            FROM chunks c JOIN sources s USING (text_sha256)
-            WHERE c.language = %s AND c.embedding IS NOT NULL
-            ORDER BY c.embedding <=> %s, c.text_sha256, c.source_relative_path
-            LIMIT %s
-            """,
-            (list(item_ids), language, language, vector, limit),
-        ).fetchall()
-        return [(str(sha), str(path)) for sha, path in rows]
 
     # The patterns and gaps of a level 5 run, replacing any written before, in one transaction.
     def write_findings(
@@ -1498,20 +1479,24 @@ class KnowledgeRepository:
         return {kind: int(count) for kind, count in rows}
 
     # Switch the active run of the language and level in one transaction. The run must be complete:
-    # every unit done and every item embedded.
-    def publish(self, run_id: int, language: str, level: int) -> None:
+    # every unit done and every item embedded, or every item of `vector_kinds` for a level whose
+    # other items' vectors nothing reads.
+    def publish(
+        self, run_id: int, language: str, level: int, vector_kinds: Sequence[str] | None = None
+    ) -> None:
         with self._connection.transaction():
             row = self._connection.execute(
                 """
                 SELECT r.units_done = r.units_total,
                        NOT EXISTS (SELECT 1 FROM knowledge_items i
                                    WHERE i.run_id = r.run_id AND i.embedding IS NULL
-                                     AND i.vector_item_id IS NULL)
+                                     AND i.vector_item_id IS NULL
+                                     AND (%(kinds)s::text[] IS NULL OR i.kind = ANY(%(kinds)s)))
                 FROM knowledge_runs r
-                WHERE r.run_id = %s AND r.status = 'ready' AND NOT r.counters ? 'sample'
+                WHERE r.run_id = %(run)s AND r.status = 'ready' AND NOT r.counters ? 'sample'
                 FOR UPDATE
                 """,
-                (run_id,),
+                {"run": run_id, "kinds": None if vector_kinds is None else list(vector_kinds)},
             ).fetchone()
             if row is None or not (row[0] and row[1]):
                 raise RuntimeError("KNOWLEDGE_RUN_INCOMPLETE: the run is not ready to publish")

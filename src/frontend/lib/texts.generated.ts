@@ -893,7 +893,6 @@ export const TEXT_PARAMETERS = {
   "interface.learning_preparing_dossiers": [],
   "interface.learning_preparing_names": [],
   "interface.learning_preparing_themes": [],
-  "interface.learning_preparing_fragments": [],
   "interface.learning_units_conditions": [
     "done",
     "total"
@@ -1120,7 +1119,6 @@ export const TEXT_PARAMETERS = {
   "interface.learning_now_step_dossiers": [],
   "interface.learning_now_step_names": [],
   "interface.learning_now_step_themes": [],
-  "interface.learning_now_step_fragments": [],
   "interface.learning_now_step_naming": [],
   "interface.learning_now_step_rules": [],
   "interface.learning_now_step_patterns": [],

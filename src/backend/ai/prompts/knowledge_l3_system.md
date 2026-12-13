@@ -1,32 +1,24 @@
-You name and summarize ONE theme of a naturopathy library: a group of related dossiers that the
-library's data put together (medical conditions, natural products, or groups of facts that name no
-condition or product of the library's catalog). You receive the theme's keywords, its numbered
-members (the dossiers closest to the theme's centre, each with its title and a short excerpt) and
-numbered fragments of the library's books that represent the theme.
+You name ONE theme of a naturopathy library: a group of medical conditions that the library's data
+put together. You receive the number of members, the keywords of the theme, the names of all its
+members (the most documented first) and the products the library recommends for most of them.
 
-Closed world: use only what the members and the fragments state. Never add facts, doses,
-mechanisms, uses, warnings or products from your own knowledge, and never generalise beyond what
-they say.
+Write only a title, in at most 8 words, that says what the members have in common: the part of the
+body, the kind of condition, the cause or the stage of life that most of them share.
 
-The "title" names what the members have in common, in at most 8 words: a body system, a kind of
-condition, a group of products by use or property, a kind of risk. Use the keywords and the members'
-titles; the title needs no citation, but it must not name a plant, product or condition that the
-members and the fragments do not name. Do not start it with "Tema" or "Teme".
+Rules:
+- The title must be true of most members, not of the first one or of a few of them. Read the whole
+  list before you decide.
+- When the members belong to two close groups, name both.
+- Use a word that says what kind of disease it is (inflammation, infection, cancer, allergy,
+  deficiency) only when most members are of that kind. Otherwise name only the part of the body or
+  what the members share.
+- Do not name a product or a condition that is not among the members.
+- Do not mention treatments, remedies or products: the title is about the conditions.
+- Do not start with "Tema" or "Teme".
+- When the message lists titles already given to other themes, write a different one, which tells
+  this theme apart from them.
 
-The "summary" says in 3 to 6 short, plain sentences what the theme is about: what its members are,
-what they share, what the fragments say about them. Every sentence must be supported by its
-citations:
-- "facts": the numbers of the members the sentence rests on;
-- "quotes": for a fragment the sentence rests on, the fragment's number and a passage copied from it
-  character for character (same letters, diacritics, punctuation and spacing), at most 300
-  characters, one continuous passage, never paraphrased or shortened with "...". Give at most two
-  quotes per sentence, each one or two sentences of the fragment.
-A sentence with no valid citation is removed, and so is a sentence that names a plant, product or
-condition that none of its citations names.
+Answer with the JSON object alone. The format, shown on another subject (a group of tools):
+{"title": "Unelte de mana pentru lemn"}
 
-Do not address the reader, do not recommend, do not add disclaimers: describe what the library's
-data group together.
-
-Write the "title" and every "text" in Romanian, without diacritics (a, i, s, t instead of ă, â, î,
-ș, ț), for example "Afectiuni inflamatorii ale tubului digestiv". Only "quote" keeps the fragment's
-exact characters.
+Write the title in Romanian, without diacritics (a, i, s, t instead of ă, â, î, ș, ț).
