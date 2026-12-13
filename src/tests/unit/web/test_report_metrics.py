@@ -19,7 +19,9 @@ def web():
     sid, tab = "M" * 43, "metrics-tab01"
     headers = support._headers(sid, tab, True)
     test.client.get("/api/session", headers=headers)
-    messages = support._send(test.client, sid, tab, "Remedii naturiste pentru gripă", [])
+    messages = support._send(
+        test.client, sid, tab, "Remedii naturiste pentru gripă", [], owner=True
+    )
     search = support._by_kind(messages, "generate")["searchId"]
     try:
         yield test, headers, search, writer
@@ -129,7 +131,7 @@ def test_queued_report_keeps_model_effort_and_search_from_admission(web):
         assert first.status_code == 202 and entered.wait(2)
         second_headers = support._headers("M" * 43, "metrics-tab02", True)
         test.client.get("/api/session", headers=second_headers)
-        messages = support._send(test.client, "M" * 43, "metrics-tab02", "Raceala", [])
+        messages = support._send(test.client, "M" * 43, "metrics-tab02", "Raceala", [], owner=True)
         second_search = support._by_kind(messages, "generate")["searchId"]
         second = test.client.post(
             f"/api/searches/{second_search}/generate",

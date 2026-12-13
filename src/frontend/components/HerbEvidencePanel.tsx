@@ -3,6 +3,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { api, ApiError } from "../api/client";
 import type { HerbConditionsMessage, HerbEvidenceKind, HerbHighlight } from "../api/types";
 import { tr } from "../lib/texts";
+import { ExcerptNote } from "./ExcerptNote";
 
 // Python offsets count Unicode code points; ordinary JS slice counts UTF-16 units.
 export function HighlightedSource({ text, highlights }: { text: string; highlights: HerbHighlight[] }) {
@@ -75,6 +76,7 @@ export function HerbEvidencePanel({ message, evidenceKind = "positive" }: { mess
           <p className="herb-evidence-associations">{tr(negative ? "interface.herb_evidence_prohibitions" : "interface.herb_evidence_conditions", { conditions: fragment.conditions.map((condition) => condition.name).join(" · ") })}</p>
           {fragment.heading && <h5><HighlightedSource text={fragment.heading} highlights={fragment.headingHighlights} /></h5>}
           <p className="herb-evidence-text"><HighlightedSource text={fragment.text} highlights={fragment.textHighlights} /></p>
+          <ExcerptNote excerpt={fragment.excerpt} />
           <p className="fragment-source">{tr("interface.herb_evidence_source", { document: fragment.document, line_start: fragment.lineStart, line_end: fragment.lineEnd })}</p>
         </article>)}
         {!terminal && page && <>

@@ -9,6 +9,7 @@ import { OwnerNotice } from "./components/OwnerNotice";
 import { FirstVisitNotice } from "./components/FirstVisitNotice";
 import { PrivacyNotice } from "./components/PrivacyNotice";
 import { LocalModelsDock } from "./components/LocalModelsDock";
+import { useAccess } from "./hooks/useAccess";
 import { useConversation } from "./hooks/useConversation";
 import { useCategories } from "./hooks/useCategories";
 import { useSearchSignals } from "./hooks/useSearchSignals";
@@ -18,16 +19,24 @@ import { LearningNoticeBanner } from "./components/LearningNoticeBanner";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "./api/client";
 
+// The page behind the consent screen. Every data request waits for the access; when it ends, the
+// conversation is mounted again from nothing, so no message of the closed one stays on the screen.
 export function App() {
+  const access = useAccess();
+  return <Assistant key={access.epoch} access={access} />;
+}
+
+function Assistant({ access }: { access: ReturnType<typeof useAccess> }) {
   const language = useLanguage();
   const queryClient = useQueryClient();
   const [changingLanguage, setChangingLanguage] = useState(false);
   const [languageError, setLanguageError] = useState(false);
-  const conversation = useConversation();
+  const conversation = useConversation(access.granted);
   const startup = useStartup();
   // While the learning runs the chat is closed for everyone, the administrator included.
-  const learning = useLearningNotice();
-  const categories = useCategories(startup.ready);
+  const learning = useLearningNotice(access.granted);
+  // The sources are shown only to a session that received the consent.
+  const categories = useCategories(startup.ready && access.consented && conversation.isReady);
   const searchSignals = useSearchSignals();
 
   useEffect(() => { applyDocumentLanguage(); }, []);
@@ -37,7 +46,8 @@ export function App() {
     setChangingLanguage(true);
     setLanguageError(false);
     try {
-      await api.changeLanguage(next);
+      // Without access there is no session on the server to tell.
+      if (access.granted) await api.changeLanguage(next);
       setLanguage(next);
       conversation.clearBanner();
       await queryClient.invalidateQueries({ queryKey: ["categories"] });
@@ -72,8 +82,10 @@ export function App() {
 
   return (
     <div id="app-shell">
-      <FirstVisitNotice language={language} languageDisabled={languageDisabled}
-        onLanguageChange={(next) => void changeLanguage(next)} />
+      {access.known && !(access.granted && access.consented) && (
+        <FirstVisitNotice language={language} languageDisabled={languageDisabled} needsCode={!access.granted}
+          accessLost={access.lost} onLanguageChange={(next) => void changeLanguage(next)} onAccepted={access.accept} />
+      )}
       <Hero documentCount={categories.documentCount ?? conversation.documentCounts?.[language] ?? null}
         conditionCount={categories.conditionCount} herbCount={categories.herbCount} controls={<div className="language-selector">
         <span id="application-language-label">{language === "en" ? "Limbă" : "Language"}</span>
@@ -134,7 +146,7 @@ export function App() {
         )}
         <PrivacyNotice />
       </div>
-      <LocalModelsDock />
+      {access.granted && <LocalModelsDock accessExpiresAt={access.expiresAt} />}
     </div>
   );
 }

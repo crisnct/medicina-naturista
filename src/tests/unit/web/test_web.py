@@ -157,26 +157,28 @@ def _send(
     message: str,
     categories: list[str] | None = None,
     signals: dict | None = None,
+    owner: bool = False,
 ) -> list[dict]:
+    headers = _headers(sid, tab, owner)
     body = {"message": message, "categories": categories or []}
     if signals is not None:
         body["signals"] = signals
-    response = client.post("/api/messages", json=body, headers=_headers(sid, tab))
+    response = client.post("/api/messages", json=body, headers=headers)
     body = response.json()
     messages = list(body["messages"])
     if body.get("classifyMessage"):
         body = client.post(
             "/api/classify",
-            headers={**_headers(sid, tab), "X-Context-Revision": str(body["contextRevision"])},
+            headers={**headers, "X-Context-Revision": str(body["contextRevision"])},
         ).json()
         messages += body["messages"]
     start_search = body["startSearch"]
     if start_search and body.get("identifyCondition"):
-        condition = client.post("/api/condition", headers=_headers(sid, tab)).json()
+        condition = client.post("/api/condition", headers=headers).json()
         messages += condition["messages"]
         start_search = condition["startSearch"]
     if start_search:
-        messages += client.post("/api/search", headers=_headers(sid, tab)).json()["messages"]
+        messages += client.post("/api/search", headers=headers).json()["messages"]
     return messages
 
 
@@ -1681,11 +1683,13 @@ class WebTests(unittest.TestCase):
             patch.object(self.deps, "ai", FakeAI()),
             patch.object(self.deps, "retriever", FakeRetriever()),
         ):
-            session_a = self.client.get("/api/session", headers=_headers(sid_a, tab_a)).json()
+            session_a = self.client.get(
+                "/api/session", headers=_headers(sid_a, tab_a, owner=True)
+            ).json()
             self.assertTrue(session_a["history"][-1]["content"].endswith(health_problem_question()))
             self.client.get("/api/session", headers=_headers(sid_b, tab_b))
 
-            messages = _send(self.client, sid_a, tab_a, "Gripă și răceală", [])
+            messages = _send(self.client, sid_a, tab_a, "Gripă și răceală", [], owner=True)
             self.assertTrue(any("Caut rapid în cele" in m.get("content", "") for m in messages))
             self.assertEqual(FakeAI.generate_calls, 0, "retrieval must not call the AI")
             limits = self.deps.settings.report_generation_batch_max_chars
@@ -1720,7 +1724,7 @@ class WebTests(unittest.TestCase):
                 self.client,
                 f"/api/searches/{search_id}/generate",
                 json={"model": "deepseek-flash"},
-                headers=_headers(sid_a, tab_a),
+                headers=_headers(sid_b, tab_b),
             )
             body = resp.json()
             self.assertEqual(resp.status_code, 403)
@@ -1750,7 +1754,7 @@ class WebTests(unittest.TestCase):
 
             # The report downloads for tab A's cookie only.
             pdf_response = self.client.get(
-                download["url"], headers={"Cookie": f"{main.COOKIE}={sid_a}"}
+                download["url"], headers=_headers(sid_a, tab_a, owner=True)
             )
             self.assertEqual(pdf_response.status_code, 200)
             self.assertTrue(pdf_response.content.startswith(b"%PDF-"))
@@ -1760,7 +1764,7 @@ class WebTests(unittest.TestCase):
             self.assertEqual(other_tab_response.status_code, 404)
 
             # Emailing the finished report.
-            reply = _send(self.client, sid_a, tab_a, "prieten@example.com", [])[-1]
+            reply = _send(self.client, sid_a, tab_a, "prieten@example.com", [], owner=True)[-1]
             self.assertIn("prieten@example.com", reply["content"])
             send_report_mock.assert_called_once()
             self.assertEqual(send_report_mock.call_args.args[0], "Gripă și răceală")
@@ -1793,11 +1797,11 @@ class WebTests(unittest.TestCase):
             patch.object(self.deps, "ai", FakeAI()),
             patch.object(self.deps, "retriever", FakeRetriever()),
         ):
-            self.client.get("/api/session", headers=_headers(sid, tab))
-            first_messages = _send(self.client, sid, tab, "Gripă și răceală", [])
+            self.client.get("/api/session", headers=_headers(sid, tab, owner=True))
+            first_messages = _send(self.client, sid, tab, "Gripă și răceală", [], owner=True)
             first_search_id = _by_kind(first_messages, "generate")["searchId"]
 
-            second_messages = _send(self.client, sid, tab, "Migrenă", [])
+            second_messages = _send(self.client, sid, tab, "Migrenă", [], owner=True)
             second_search_id = _by_kind(second_messages, "generate")["searchId"]
             self.assertNotEqual(first_search_id, second_search_id)
 
@@ -1871,10 +1875,12 @@ class WebTests(unittest.TestCase):
             patch.object(self.deps, "ai", RecordingAI()),
             patch.object(self.deps, "retriever", TwoFragments()),
         ):
-            self.client.get("/api/session", headers=_headers(sid, tab))
+            self.client.get("/api/session", headers=_headers(sid, tab, owner=True))
 
             def new_search():
-                return _by_kind(_send(self.client, sid, tab, "Gripă", []), "generate")["searchId"]
+                return _by_kind(_send(self.client, sid, tab, "Gripă", [], owner=True), "generate")[
+                    "searchId"
+                ]
 
             def generate(search_id, body):
                 return post_report(
@@ -1920,8 +1926,8 @@ class WebTests(unittest.TestCase):
             patch.object(self.deps, "retriever", FakeRetriever()),
             patch.object(main, "send_report", side_effect=OSError("SMTP unavailable")),
         ):
-            self.client.get("/api/session", headers=_headers(sid, tab))
-            messages = _send(self.client, sid, tab, "Gripă și răceală", [])
+            self.client.get("/api/session", headers=_headers(sid, tab, owner=True))
+            messages = _send(self.client, sid, tab, "Gripă și răceală", [], owner=True)
             search_id = _by_kind(messages, "generate")["searchId"]
             post_report(
                 self.client,
@@ -1929,7 +1935,7 @@ class WebTests(unittest.TestCase):
                 headers=_headers(sid, tab, owner=True),
             )
             with self.assertLogs("naturist.conversation", level="ERROR") as captured:
-                reply_messages = _send(self.client, sid, tab, "prieten@example.com", [])
+                reply_messages = _send(self.client, sid, tab, "prieten@example.com", [], owner=True)
 
         session = self.deps.store.get(sid, tab)
         self.assertTrue(session.report_bytes.startswith(b"%PDF-"))
@@ -1976,8 +1982,10 @@ class WebTests(unittest.TestCase):
         class RetrieverWithCategories:
             category_tree = tree
 
+        headers = _headers("K" * 43, "tab-categories1")
+        self.client.get("/api/session", headers=headers)
         with patch.object(self.deps, "retriever", RetrieverWithCategories()):
-            response = self.client.get("/api/categories")
+            response = self.client.get("/api/categories", headers=headers)
         body = response.json()
         self.assertEqual(body["defaultSelection"], ["Cancer"])
         self.assertEqual(body["tree"]["id"], "")
@@ -1988,8 +1996,10 @@ class WebTests(unittest.TestCase):
         class RetrieverWithoutCategories:
             category_tree = None
 
+        headers = _headers("K" * 43, "tab-categories1")
+        self.client.get("/api/session", headers=headers)
         with patch.object(self.deps, "retriever", RetrieverWithoutCategories()):
-            response = self.client.get("/api/categories")
+            response = self.client.get("/api/categories", headers=headers)
         self.assertEqual(
             response.json(), {"tree": None, "defaultSelection": [], "indexGeneration": None}
         )

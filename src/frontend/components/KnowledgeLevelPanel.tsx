@@ -4,6 +4,7 @@ import { api, ApiError } from "../api/client";
 import type { KnowledgeDossierType, KnowledgeFilters, KnowledgeFragment, KnowledgeItem, KnowledgeKind, KnowledgeLevelMessage, KnowledgeRelevance } from "../api/types";
 import { locale, tr, type Language } from "../lib/texts";
 import { DoctorAvatar } from "./DoctorAvatar";
+import { ExcerptNote } from "./ExcerptNote";
 import { HighlightedSource } from "./HerbEvidencePanel";
 
 const KIND_LABELS = {
@@ -63,6 +64,7 @@ function FragmentCard({ fragment }: { fragment: KnowledgeFragment }) {
     {fragment.text === null
       ? <p className="knowledge-missing">{tr("interface.knowledge_fragment_missing")}</p>
       : <p className="herb-evidence-text"><HighlightedSource text={fragment.text} highlights={fragment.textHighlights} /></p>}
+    <ExcerptNote excerpt={fragment.excerpt} />
     <p className="fragment-source">{tr("interface.herb_evidence_source", { document: fragment.document, line_start: fragment.lineStart, line_end: fragment.lineEnd })}</p>
   </article>;
 }

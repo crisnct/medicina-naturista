@@ -8,7 +8,7 @@ from psycopg_pool import PoolTimeout
 from backend.ai import db
 from backend.ai.herb_caution_repository import active_caution_run
 from backend.ai.herb_display import romanian_herb_name
-from backend.ai.herb_evidence import evidence_counts
+from backend.ai.herb_evidence import evidence_counts, visible_pair_sql
 from backend.ai.herb_product_safety_repository import safety_metadata
 from backend.ai.herb_repository import catalog_snapshot
 from backend.ai.herb_run_cache import active_run
@@ -25,7 +25,7 @@ SELECT DISTINCT mc.id, mc.name
 FROM herbs AS h
 JOIN herb_positive_pairs AS hp ON hp.herb_id = h.id
 JOIN medical_conditions AS mc ON mc.id = hp.medical_condition_id
-WHERE hp.run_id = %s AND hp.state = 'positive' AND h.ro ILIKE %s AND h.id = %s
+WHERE hp.run_id = %s AND hp.state = 'positive' AND h.ro ILIKE %s AND h.id = %s{visible_filter}
 ORDER BY mc.name, mc.id
 """
 
@@ -86,10 +86,13 @@ def herb_conditions_for(
     canonical = selected.ro
     species = [selected.latin] if selected.latin else []
     run_id = active_run(connection, settings)
+    conditions_sql = HERB_CONDITIONS_SQL.replace(
+        "{visible_filter}", visible_pair_sql("hp.run_id", "hp.herb_id", "hp.medical_condition_id")
+    )
     rows = connection.execute(
-        HERB_CONDITIONS_SQL.replace("mc.name", "mc.en")
+        conditions_sql.replace("mc.name", "mc.en")
         if current_language() == "en"
-        else HERB_CONDITIONS_SQL,
+        else conditions_sql,
         (run_id, literal_pattern(canonical), selected.id),
     ).fetchall()
     fragments_count, documents_count = evidence_counts(connection, run_id, selected.id)

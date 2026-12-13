@@ -32,6 +32,8 @@ export interface AdminNotice {
 export interface FragmentItem {
   document: string;
   text: string;
+  // The text is an excerpt cut by the server; only the administrator gets the whole fragment.
+  excerpt?: boolean;
   // Original evidence text length, before display whitespace normalization.
   charactersCount?: number;
   relevancePercent: number | null;
@@ -278,6 +280,8 @@ export interface HerbEvidenceFragment {
   conditions: { id: number; name: string }[];
   headingHighlights: HerbHighlight[];
   textHighlights: HerbHighlight[];
+  // The heading and text are an excerpt cut by the server; only the administrator gets them whole.
+  excerpt?: boolean;
 }
 
 export interface HerbEvidencePage {
@@ -369,6 +373,7 @@ export interface KnowledgeFragment {
   text: string | null;
   headingHighlights: HerbHighlight[];
   textHighlights: HerbHighlight[];
+  excerpt?: boolean;
 }
 
 export interface KnowledgeItemsPage {
@@ -413,6 +418,30 @@ export interface CategoryNode {
   totalDocuments: number;
   isReal: boolean;
   children: CategoryNode[];
+}
+
+// GET and POST /api/access: whether this browser may use the application and until when (null for
+// the administrator, who needs no code).
+export interface AccessStatus {
+  granted: boolean;
+  expiresAt: string | null;
+}
+
+// The named users and their access codes (admin only).
+export type AccessPeriod = "1h" | "1m" | "3m" | "1y";
+
+export interface AccessUser {
+  id: number;
+  name: string;
+  // null when the server can no longer show it (OWNER_KEY changed); the code still works.
+  code: string | null;
+  createdUtc: string;
+  expiresUtc: string;
+  status: "active" | "expired" | "revoked";
+}
+
+export interface AccessUsers {
+  users: AccessUser[];
 }
 
 export interface SessionResponse {
@@ -591,6 +620,8 @@ export interface LocalModelsState {
   canLearn?: boolean;
   // Admin: the studies cache button under the learning one.
   canClearCache?: boolean;
+  // Admin: the users' access button above the learning one, whether or not the learning is available.
+  canManageAccess?: boolean;
 }
 
 // The multilevel learning control (GET /api/learning, admin only); backend.core.learning.

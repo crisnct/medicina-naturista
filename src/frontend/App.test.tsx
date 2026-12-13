@@ -10,6 +10,7 @@ const capacityMessage = "Serviciul este temporar indisponibil. Încercați mai t
 
 afterEach(() => vi.restoreAllMocks());
 beforeEach(() => {
+  vi.spyOn(api, "getAccess").mockResolvedValue({ granted: true, expiresAt: null });
   vi.spyOn(api, "getStartup").mockResolvedValue({ status: "ready", message: null });
   vi.spyOn(api, "getReportModels").mockResolvedValue({ models: ["ollama-gemma4:12b"] });
 });

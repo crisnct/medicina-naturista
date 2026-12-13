@@ -14,12 +14,15 @@ index stores them.
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Mapping, Sequence
-from typing import Any
+from collections import defaultdict
+from collections.abc import Collection, Iterable, Mapping, Sequence
+from typing import Any, NamedTuple
 
 from backend.ai.knowledge_dossiers import DossierFact
 from backend.ai.knowledge_facts import strip_diacritics
+from backend.core.excerpts import ELLIPSIS
 from backend.core.language import Language, current_language
+from backend.core.source_scope import EXCERPT_CHARS, is_visible
 from backend.core.texts import tr
 
 FORMAT = "dossier/1"
@@ -126,8 +129,8 @@ def fact_text(
     language: Language | None = None,
     with_places: bool = True,
 ) -> str:
-    """`documents` is the count of the fact's documents, or the places of its fragments; without
-    `with_places` the places are only counted."""
+    """`documents` is the count of the fact's documents, or the places of its fragments (none: the
+    statement alone); without `with_places` the places are only counted."""
     shown = "; ".join(
         f"{_label(f'conversation.knowledge_dossier_qualifier_{label}', language)}: "
         f"{qualifiers[name]}"
@@ -135,6 +138,8 @@ def fact_text(
         if qualifiers.get(name)
     )
     statement = text.strip().rstrip(".") + "."
+    if not isinstance(documents, int) and not documents:
+        return f"{statement}{f' [{shown}]' if shown else ''}"
     if isinstance(documents, int):
         cited = _label("conversation.knowledge_dossier_documents", language, count=documents)
     elif with_places:
@@ -161,7 +166,7 @@ def node_text(
                 (places or {}).get(place, str(place)) if isinstance(place, int) else str(place)
                 for place in fragments
             ]
-            if isinstance(fragments, list) and fragments
+            if isinstance(fragments, list) and (fragments or "documents" not in node)
             else int(node.get("documents") or 0),
             language,
             with_places,
@@ -265,6 +270,113 @@ def parse(body: str) -> dict[str, Any] | None:
     return data if isinstance(data, dict) and data.get("format") == FORMAT else None
 
 
+# The sections whose lines stay whatever their source: hiding a warning would make the application
+# more dangerous (decision D11). Their quotes and places are limited like everywhere else.
+_SAFETY_PARTS = frozenset({"avoid", "safety", "disagreements"})
+
+
+class VisibleSources(NamedTuple):
+    """Outside the full source scope: the hashes of a dossier's fragments from visible sources and
+    the level 3 facts with at least one such source."""
+
+    fragments: Collection[str]
+    facts: Collection[int]
+
+
+def _facts(value: Any) -> Iterable[int]:
+    if isinstance(value, list):
+        for item in value:
+            yield from _facts(item)
+    elif isinstance(value, dict):
+        if isinstance(value.get("fact"), int):
+            yield value["fact"]
+        for item in value.values():
+            yield from _facts(item)
+
+
+def cited_facts(body: str) -> set[int]:
+    """Every level 3 fact a dossier lists, or cites in its summary."""
+    data = parse(body) or {}
+    cited = {
+        int(fact)
+        for part in data.get("summary") or []
+        for sentence in part.get("sentences") or []
+        for fact in sentence.get("facts") or []
+    }
+    return cited | set(_facts(data.get("sections") or []))
+
+
+class _Visible:
+    """What of a dossier leaves the server outside the full source scope (decision D9): no quote and
+    no place of another source, no fact or summary sentence resting only on such sources, no line
+    left without any of its details, and at most EXCERPT_CHARS quoted characters from one
+    fragment. The safety sections keep their lines (_SAFETY_PARTS)."""
+
+    def __init__(self, data: Mapping[str, Any], sources: VisibleSources) -> None:
+        self._data = data
+        self._fragments, self._facts = sources
+        self._places = {
+            place["id"]
+            for place in data.get("fragments") or []
+            if isinstance(place, dict) and is_visible(str(place.get("path") or ""))
+        }
+        self._quoted: dict[str, int] = defaultdict(int)
+
+    def body(self) -> dict[str, Any]:
+        sections = []
+        for item in self._data.get("sections") or []:
+            if item.get("items"):
+                item = {**item, "items": self._nodes(item["items"], item.get("part"))}
+                if not item["items"]:
+                    continue
+            sections.append(item)
+        summary = [
+            {**part, "sentences": sentences}
+            for part in self._data.get("summary") or []
+            if (sentences := [s for s in part.get("sentences") or [] if self._supported(s)])
+        ]
+        return {**self._data, "summary": summary, "sections": sections}
+
+    def _supported(self, sentence: Mapping[str, Any]) -> bool:
+        return any(fact in self._facts for fact in sentence.get("facts") or []) or any(
+            quote.get("fragment") in self._fragments
+            for quote in sentence.get("quotes") or []
+            if isinstance(quote, dict)
+        )
+
+    def _nodes(self, nodes: Iterable[Node], part: str | None) -> list[Node]:
+        safety = part in _SAFETY_PARTS
+        kept = []
+        for node in nodes:
+            if "fact" in node and not safety and node["fact"] not in self._facts:
+                continue
+            shown = self._quote(node) if "quote" in node else dict(node)
+            if shown is None:
+                continue
+            if "fact" in node and isinstance(node.get("fragments"), list):
+                shown["fragments"] = [
+                    place
+                    for place in node["fragments"]
+                    if (place in self._places if isinstance(place, int) else is_visible(str(place)))
+                ]
+            if node.get("items"):
+                shown["items"] = self._nodes(node["items"], part)
+                if not shown["items"] and not safety:
+                    continue
+            kept.append(shown)
+        return kept
+
+    def _quote(self, node: Node) -> Node | None:
+        sha, text = str(node.get("fragment") or ""), str(node["quote"])
+        room = EXCERPT_CHARS - self._quoted[sha]
+        if sha not in self._fragments or room <= len(ELLIPSIS):
+            return None
+        if len(text) > room:
+            text = text[: room - len(ELLIPSIS)].rsplit(" ", 1)[0] + ELLIPSIS
+        self._quoted[sha] += len(text)
+        return {**node, "quote": text}
+
+
 def _node_lines(
     node: Node,
     depth: int,
@@ -311,10 +423,18 @@ def _section_lines(
 # body that is not a dossier's JSON is returned as it is. Without `with_places` a fact names only
 # the count of its fragments, not their places: the report's prompt (plan 8.1) has no use for them
 # and must not take them for citable sources.
-def render_text(body: str, language: Language | None = None, with_places: bool = True) -> str:
+def render_text(
+    body: str,
+    language: Language | None = None,
+    with_places: bool = True,
+    visible: VisibleSources | None = None,
+) -> str:
+    """`visible`, outside the full source scope, leaves out what rests on other sources."""
     data = parse(body)
     if data is None:
         return body
+    if visible is not None:
+        data = _Visible(data, visible).body()
     places = {
         int(place["id"]): str(place["path"])
         for place in data.get("fragments") or []

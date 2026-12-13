@@ -21,7 +21,8 @@ class AcceptedMessageError extends Error {
   }
 }
 
-export function useConversation() {
+// `enabled` is false until the access is confirmed: nothing is asked for before that.
+export function useConversation(enabled = true) {
   const queryClient = useQueryClient();
   const [banner, setBanner] = useState<string | null>(null);
   const [needsSessionRecovery, setNeedsSessionRecovery] = useState(false);
@@ -63,12 +64,13 @@ export function useConversation() {
     }
   };
 
-  const sessionQuery = useQuery({ queryKey: SESSION_KEY, queryFn: api.getSession, retry: false });
+  const sessionQuery = useQuery({ queryKey: SESSION_KEY, queryFn: api.getSession, retry: false, enabled });
   const history = sessionQuery.data?.history ?? [];
   const reportModelsQuery = useQuery({
     queryKey: REPORT_MODELS_KEY,
     queryFn: api.getReportModels,
     retry: false,
+    enabled,
     // Authorization may change in the separate owner tab.
     refetchOnWindowFocus: "always",
   });
@@ -229,6 +231,7 @@ export function useConversation() {
     documentCounts: sessionQuery.data?.documentCounts,
     generationFeedback: visibleGenerationFeedback,
     isLoading: sessionQuery.isLoading,
+    isReady: sessionQuery.isSuccess,
     isError: sessionQuery.isError,
     sessionError: sessionErrorMessage,
     retrySession: () => { void sessionQuery.refetch(); },

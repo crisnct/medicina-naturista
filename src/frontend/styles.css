@@ -2562,3 +2562,71 @@ p.source-important {
 /* The lines of the learning notice: what the assistant does now and its step. */
 .learning-notice .chatbot-message-text p { margin: 0; }
 .learning-notice .chatbot-message-text p + p { margin-top: 8px; }
+
+/* The access code on the consent screen. */
+.consent-access { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.consent-access p { flex: 1 0 100%; margin: 0; line-height: 1.4; }
+.consent-access label { font-weight: 600; }
+/* The screen keeps the height it has without the code (measured: 1079 px at its full width); the
+   terms scroll for the rest. */
+.first-visit-with-code { max-height: min(calc(100vh - 32px), 1079px); }
+.first-visit-with-code .first-visit-confirm { margin-top: 0; }
+.consent-access input {
+    box-sizing: border-box;
+    flex: 1 1 240px;
+    min-width: 0;
+    min-height: 36px;
+    padding: 4px 12px;
+    border: 1px solid var(--nature-border);
+    border-radius: 8px;
+    font: inherit;
+    letter-spacing: .04em;
+}
+/* Still empty: the code is missing. */
+.consent-access input[aria-invalid="true"] { border-color: var(--nature-danger); }
+/* On a phone the code, the boxes and the button would leave no room for the terms: the whole
+   screen scrolls instead, with the medical warning first. */
+@media (max-width: 640px), (max-height: 480px) {
+    .first-visit-dialog[open] { display: block; overflow-y: auto; }
+    .consent-body { overflow: visible; padding-right: 0; }
+}
+
+/* Under a source's text that the server cut. */
+.excerpt-note { margin: 2px 0; font-size: 12px; font-style: italic; color: var(--nature-muted); }
+
+/* The user's card above the local models: until when the access code is valid. */
+.access-license {
+    padding: 6px 9px;
+    border: 1px solid var(--nature-border);
+    border-radius: 10px;
+    background: var(--nature-surface);
+    box-shadow: 0 3px 12px rgb(36 51 46 / .12);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--nature-text);
+}
+.access-license h2 { margin: 0 0 2px; font-size: 12px; color: var(--nature-primary); }
+.access-license p { margin: 0; }
+
+/* The admin's popup of the users' access codes. */
+.access-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 12px 0 16px; }
+.access-add h3 { flex: 1 0 100%; margin: 0; color: var(--nature-primary); font-size: 15px; }
+.access-add input { flex: 1 1 180px; min-width: 0; }
+.access-add input, .access-dialog select {
+    min-height: 40px;
+    padding: 6px 10px;
+    border: 1px solid var(--nature-border);
+    border-radius: 8px;
+    font: inherit;
+}
+.access-confirm { margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--nature-accent); border-radius: 10px; }
+.access-confirm p { margin: 0 0 10px; overflow-wrap: anywhere; }
+.access-confirm .study-cache-actions { align-items: center; }
+.access-table tbody th { font-weight: 600; overflow-wrap: anywhere; }
+.access-code { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.access-mask { font-family: monospace; letter-spacing: .06em; user-select: none; }
+.access-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.access-dialog td .secondary-button { min-height: 32px; padding: 4px 10px; }
+.access-ended { display: block; color: var(--nature-danger); }
+.access-added { background: var(--nature-soft); }

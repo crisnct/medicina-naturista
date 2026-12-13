@@ -5,6 +5,7 @@ import { useMinScore } from "../hooks/useMinScore";
 import { MIN_SCORE_OPTIONS, reachesMinScore } from "../lib/scoreFilter";
 import { ALL_SIGNALS } from "../lib/searchSignals";
 import { DoctorAvatar } from "./DoctorAvatar";
+import { ExcerptNote } from "./ExcerptNote";
 import { HighlightedSource } from "./HerbEvidencePanel";
 
 type ConditionFilter = "all" | "title" | "text" | "none";
@@ -234,6 +235,7 @@ export function FragmentsPanel({ message }: { message: FragmentsMessage }) {
               return (
                 <div className="fragments-panel-fragment" key={index}>
                   <p className="fragments-panel-fragment-text"><HighlightedSource text={fragment.text} highlights={fragment.highlights ?? []} /></p>
+                  <ExcerptNote excerpt={fragment.excerpt} />
                   <p className="fragment-source">{fragment.document}</p>
                   {scoreParts.length > 0 && (
                     <p className="fragments-panel-fragment-score">{scoreParts.join(", ")}</p>

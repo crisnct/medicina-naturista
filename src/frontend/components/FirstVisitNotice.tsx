@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { api } from "../api/client";
-import { hasValidConsent } from "../lib/consent";
+import { api, errorMessage } from "../api/client";
+import type { AccessStatus } from "../api/types";
+import { OPERATOR_NAME } from "../lib/legalContent";
 import { tr, type Language } from "../lib/texts";
 import { LanguageSelect } from "./LanguageSelect";
 import { LegalLinks } from "./LegalLinks";
@@ -9,41 +10,45 @@ import { LegalLinks } from "./LegalLinks";
 const MEDICAL_POINTS = ["consent_medical_1", "consent_medical_2", "consent_medical_3"] as const;
 const DATA_POINTS = ["consent_data_1", "consent_data_2", "consent_data_3", "consent_data_4"] as const;
 
-// The consent screen: terms, privacy and health-data consent. Nothing else in the page is usable
-// until both boxes are ticked and confirmed; the answer is kept 30 days (see lib/consent) and the
-// server refuses messages, searches and reports from a session that did not receive it.
-export function FirstVisitNotice({ language, languageDisabled, onLanguageChange }: {
+// The consent screen: terms, privacy, health-data consent and, without a valid one in this browser,
+// the access code. Nothing else in the page is usable until it is confirmed; the answer is kept as
+// long as the access (see lib/consent) and the server refuses everything that shows data to a
+// visitor without a code or a session without the consent. The parent shows it while it is needed.
+export function FirstVisitNotice({ language, languageDisabled, needsCode, accessLost, onLanguageChange, onAccepted }: {
   language: Language;
   languageDisabled?: boolean;
+  needsCode: boolean;
+  // The access ended while the page was open: the screen says why it is back.
+  accessLost: boolean;
   onLanguageChange: (language: Language) => void;
+  onAccepted: (access: AccessStatus | null) => void;
 }) {
-  const [open, setOpen] = useState(() => !hasValidConsent());
+  const [code, setCode] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [healthAccepted, setHealthAccepted] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const closing = useRef(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (!open || !dialog) return;
+    if (!dialog) return;
     if (typeof dialog.showModal === "function") dialog.showModal();
     else dialog.setAttribute("open", "");
-  }, [open]);
+  }, []);
 
-  if (!open) return null;
+  const ready = termsAccepted && healthAccepted && (!needsCode || code.trim() !== "");
 
   const confirm = async () => {
-    if (!termsAccepted || !healthAccepted || saving) return;
+    if (!ready || saving) return;
     setSaving(true);
-    setFailed(false);
+    setFailure(null);
     try {
+      const access = needsCode ? await api.enterAccess(code) : null;
       await api.acceptConsent();
-      closing.current = true;
-      setOpen(false);
-    } catch {
-      setFailed(true);
+      onAccepted(access);
+    } catch (error) {
+      setFailure(errorMessage(error, tr("interface.api_unexpected_error")));
       setSaving(false);
     }
   };
@@ -51,14 +56,14 @@ export function FirstVisitNotice({ language, languageDisabled, onLanguageChange 
   return createPortal(
     <dialog
       ref={dialogRef}
-      className="first-visit-dialog"
+      className={needsCode ? "first-visit-dialog first-visit-with-code" : "first-visit-dialog"}
       lang={language}
       aria-labelledby="first-visit-title"
-      // Escape must not skip the screen; only accepting both boxes does.
+      // Escape must not skip the screen; only completing it does.
       onCancel={(event) => event.preventDefault()}
       onClose={(event) => {
         const dialog = event.currentTarget;
-        if (!closing.current && dialog.isConnected && !dialog.open) dialog.showModal();
+        if (dialog.isConnected && !dialog.open) dialog.showModal();
       }}
     >
       <div className="first-visit-header">
@@ -69,6 +74,7 @@ export function FirstVisitNotice({ language, languageDisabled, onLanguageChange 
             disabled={languageDisabled} onChange={onLanguageChange} />
         </div>
       </div>
+      {accessLost && <p role="status" className="consent-age">{tr("interface.access_lost")}</p>}
       <div className="consent-body" tabIndex={0}>
         <p className="consent-age">{tr("interface.consent_age")}</p>
         <section className="consent-section consent-medical">
@@ -95,12 +101,21 @@ export function FirstVisitNotice({ language, languageDisabled, onLanguageChange 
           <input type="checkbox" checked={healthAccepted} onChange={(event) => setHealthAccepted(event.target.checked)} />
           <span>{tr("interface.consent_health_checkbox")}</span>
         </label>
-        {failed && <p role="alert" className="consent-error">{tr("interface.api_unexpected_error")}</p>}
-        <button type="button" className="first-visit-confirm" disabled={!termsAccepted || !healthAccepted || saving}
-          aria-describedby="consent-hint" onClick={() => void confirm()}>
+        {needsCode && (
+          <div className="consent-access">
+            <p id="access-code-request">{tr("interface.access_code_request", { name: OPERATOR_NAME })}</p>
+            <label htmlFor="access-code">{tr("interface.access_code_label")}</label>
+            <input id="access-code" type="text" maxLength={128} autoComplete="off" autoCapitalize="characters" spellCheck={false}
+              required aria-invalid={code.trim() === ""} aria-describedby="access-code-request" value={code} onChange={(event) => setCode(event.target.value)}
+              onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void confirm(); } }} />
+          </div>
+        )}
+        {failure && <p role="alert" className="consent-error">{failure}</p>}
+        <button type="button" className="first-visit-confirm" disabled={!ready || saving}
+          aria-describedby={needsCode ? "access-code-request" : "consent-hint"} onClick={() => void confirm()}>
           {tr("interface.consent_button")}
         </button>
-        <p id="consent-hint" className="consent-hint">{tr("interface.consent_hint")}</p>
+        {!needsCode && <p id="consent-hint" className="consent-hint">{tr("interface.consent_hint")}</p>}
       </div>
     </dialog>,
     document.body,

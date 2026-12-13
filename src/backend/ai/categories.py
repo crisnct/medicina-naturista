@@ -18,6 +18,7 @@ from psycopg.rows import namedtuple_row
 from backend.ai.index_state import index_reader
 from backend.core.errors import ApplicationError
 from backend.core.language import current_language
+from backend.core.source_scope import restricted, visible_sql
 from backend.core.texts import tr
 
 # Category id used for files placed directly in the source root, with no
@@ -138,15 +139,18 @@ def _tree_from_payload(payload: dict[str, object]) -> CategoryTree:
 # Load the category tree from the `documents` table, or None when no document
 # has been synced yet — callers must treat that as "no category filtering
 # available", never as an error, matching the pre-migration behaviour where an
-# index built before category support existed had no categories.json.
+# index built before category support existed had no categories.json. Outside the full source
+# scope only the safe folders are in it; without any of them it is an empty tree, so that "no safe
+# source" can never be read as "no filtering".
 def load_category_tree() -> CategoryTree | None:
     with index_reader() as (connection, _metadata):
         with connection.cursor(row_factory=namedtuple_row) as cursor:
             rows = cursor.execute(
-                "SELECT category_id FROM documents WHERE (CASE WHEN starts_with(relative_path, 'en/') THEN 'en' ELSE 'ro' END) = %s",
+                "SELECT category_id FROM documents WHERE (CASE WHEN starts_with(relative_path, 'en/') THEN 'en' ELSE 'ro' END) = %s"
+                f" AND {visible_sql('relative_path')}",
                 (current_language(),),
             ).fetchall()
-    if not rows:
+    if not rows and not restricted():
         return None
     return _tree_from_payload(build_category_tree(rows))
 

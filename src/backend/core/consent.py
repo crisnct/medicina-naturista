@@ -4,4 +4,4 @@ Bump it whenever that text changes in substance: a session whose recorded versio
 refused until the user accepts again, and the frontend asks again when its stored version differs.
 """
 
-CONSENT_VERSION = "v1.0"
+CONSENT_VERSION = "v1.1"

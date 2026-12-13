@@ -556,6 +556,8 @@ class HerbEvidenceFragment(TypedDict):
     conditions: list[HerbCondition]
     headingHighlights: list[HerbHighlight]
     textHighlights: list[HerbHighlight]
+    # The heading and text are an excerpt (core/excerpts.py), not the whole fragment.
+    excerpt: NotRequired[bool]
 
 
 class HerbEvidencePage(TypedDict):

@@ -12,6 +12,7 @@ from psycopg_pool import PoolTimeout
 from backend.ai import db
 from backend.ai.conditions import _normalize
 from backend.ai.herb_display import romanian_herb_name, warm_up_names
+from backend.ai.herb_evidence import visible_pair_sql
 from backend.ai.herb_run_cache import (
     active_run,
     condition_dictionary,
@@ -27,6 +28,7 @@ from backend.core.herb_categories import HERB_CATEGORIES, HerbCategory
 from backend.core.language import LANGUAGES, current_language, language_scope
 from backend.core.operation_context import remaining_timeout
 from backend.core.score_formula import compile_formula
+from backend.core.source_scope import restricted
 
 logger = logging.getLogger("naturist.herbs")
 
@@ -35,7 +37,7 @@ WITH top_herbs AS (
     SELECT h.id, h.ro, h.latin, r.ranking
     FROM herbs h JOIN herb_positive_rankings r ON r.herb_id=h.id
     WHERE r.run_id=%s AND r.ranking>0
-    {category_filter}
+    {category_filter}{visible_filter}
     ORDER BY ranking DESC, id
     LIMIT %s
 )
@@ -114,11 +116,26 @@ def _english(query: str) -> str:
     ).replace("a.kind = 'ro_regional'", "a.kind = 'en_alt'")
 
 
+# Outside the full source scope a product needs one condition a visible fragment recommends it for;
+# the order and the counts stay those of the whole corpus (decision D3).
+def _visible_herb_sql() -> str:
+    if not restricted():
+        return ""
+    return (
+        " AND EXISTS (SELECT 1 FROM herb_positive_pairs vp "
+        "WHERE vp.run_id=r.run_id AND vp.herb_id=h.id AND vp.state='positive'"
+        + visible_pair_sql("vp.run_id", "vp.herb_id", "vp.medical_condition_id")
+        + ")"
+    )
+
+
 def _ranking_rows(
     connection: psycopg.Connection, run_id: str, count: int, category: HerbCategory | None
 ) -> list[RankedHerb]:
     query = _english(
-        TOP_HERBS_SQL.replace("{category_filter}", "AND h.category = %s" if category else "")
+        TOP_HERBS_SQL.replace(
+            "{category_filter}", "AND h.category = %s" if category else ""
+        ).replace("{visible_filter}", _visible_herb_sql())
     )
     parameters: list[object] = [run_id]
     if category is not None:
@@ -141,7 +158,7 @@ def condition_top_rows(
     query = CONDITION_SCORES_SQL.replace(
         "{category_join}",
         "JOIN herbs h ON h.id = s.herb_id AND h.category = %s" if category else "",
-    )
+    ) + visible_pair_sql("s.positive_run_id", "s.herb_id", "s.medical_condition_id")
     parameters: list[object] = [category] if category is not None else []
     scores = connection.execute(query, [*parameters, run_id, condition_id]).fetchall()
     if not scores:

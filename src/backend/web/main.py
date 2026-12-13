@@ -10,6 +10,7 @@ import re
 import secrets
 import time
 from contextlib import asynccontextmanager, suppress
+from datetime import datetime, timezone
 from functools import partial
 from http.cookies import CookieError, SimpleCookie
 from typing import Any, Literal
@@ -64,6 +65,15 @@ from backend.ai.search import SearchSignals, published_query_model
 from backend.ai.search import warm_up as warm_up_search
 from backend.ai.study_validation import StudyValidator
 from backend.config import Settings, configure_settings
+from backend.core.access_codes import (
+    MAX_NAME_CHARS,
+    AccessCodes,
+    AccessUser,
+    Period,
+    PostgresAccessUserRepository,
+    access_required,
+    canonical,
+)
 from backend.core.admin_notices import render_notice
 from backend.core.consent import CONSENT_VERSION
 from backend.core.contracts import (
@@ -82,6 +92,7 @@ from backend.core.conversation import (
     welcome,
 )
 from backend.core.errors import ApplicationError, LocalModelBusy, OperationCancelled
+from backend.core.excerpts import limit_fragments
 from backend.core.herb_categories import category_labels
 from backend.core.language import LANGUAGES, current_language, language_scope, validate_language
 from backend.core.models import (
@@ -115,6 +126,7 @@ from backend.core.report_models import (
     request_context_tokens,
 )
 from backend.core.sessions import SessionStore
+from backend.core.source_scope import current_scope, restricted, source_scope
 from backend.core.texts import catalog, public_catalog, tr
 from backend.integrations.gmail import send_report
 from backend.persistence.admin_notices import PostgresAdminNotices
@@ -140,6 +152,23 @@ TAB_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
 OWNER_COOKIE = "naturist_owner"
 CSRF_COOKIE = "naturist_owner_csrf"
 OWNER_COOKIE_MAX_AGE = 31536000
+ACCESS_COOKIE = "naturist_access"
+# Code attempts from every address together, per minute; each address also has the owner login's
+# own limit.
+ACCESS_ATTEMPTS_PER_MINUTE = 60
+# The only API routes a visitor without an access code reaches: what the consent screen needs. They
+# tell nothing about the corpus. Every other /api/ path, also one added later, is closed by default.
+PUBLIC_API_PATHS = frozenset(
+    {
+        "/api/texts",
+        "/api/language",
+        "/api/startup",
+        "/api/access",
+        "/api/owner",
+        "/api/owner/login",
+        "/api/owner/logout",
+    }
+)
 
 
 # Where the app reads the embedding server's metrics: the compose service when the app runs in the
@@ -429,7 +458,9 @@ def _identity(request: Request) -> tuple[str, str]:
 def _current(request: Request, create: bool = False, *, consent: bool = False) -> SessionData:
     cookie, tab = _identity(request)
     deps = _deps(request)
-    session = deps.store.get(cookie, tab, create=create, client_ip=_client_ip(request))
+    session = deps.store.get(
+        cookie, tab, create=create, client_ip=_client_ip(request), scope=current_scope()
+    )
     if session is None:
         raise ApplicationError("SESSION_EXPIRED", tr("errors.session_expired"))
     if consent and session.consent_version != CONSENT_VERSION:
@@ -437,7 +468,8 @@ def _current(request: Request, create: bool = False, *, consent: bool = False) -
     return session
 
 
-# Endpoints that process what the user writes or call an AI provider need the accepted terms.
+# Endpoints that process what the user writes, call an AI provider or answer with anything from the
+# sources need the accepted terms.
 def _consented(request: Request) -> SessionData:
     return _current(request, consent=True)
 
@@ -570,7 +602,10 @@ def _require_initialized(request: Request) -> None:
 @router.get("/api/reports/{tab_id}/{report_id}")
 def download(tab_id: str, report_id: str, request: Request):
     store = _deps(request).store
-    session = store.get(request.cookies.get(COOKIE, ""), tab_id)
+    # A link carries no tab header, so the session is the one named in its path.
+    session = store.get(request.cookies.get(COOKIE, ""), tab_id, scope=current_scope())
+    if session is not None and session.consent_version != CONSENT_VERSION:
+        raise ApplicationError("CONSENT_REQUIRED", tr("errors.consent_required"), 403)
     report = store.report(session, report_id) if session else None
     if report is None:
         raise HTTPException(404, tr("errors.report_not_authorized"))
@@ -628,12 +663,14 @@ def get_session(request: Request):
 
 def _warm_categories(retriever: Retriever) -> None:
     for language in LANGUAGES:
-        with language_scope(language):
-            retriever.categories_snapshot()
+        for scope in ("full", "safe"):
+            with language_scope(language), source_scope(scope):
+                retriever.categories_snapshot()
 
 
 @router.get("/api/categories")
 def get_categories(request: Request):
+    _consented(request)
     retriever = _deps(request).retriever
     if isinstance(retriever, Retriever):
         with index_reader() as (connection, metadata):
@@ -683,7 +720,7 @@ def get_herb_evidence(
     _require_initialized(request)
     deps = _deps(request)
     deps.request_limiter.check((_client_ip(request), deps.settings.max_requests_per_minute))
-    session = _current(request)
+    session = _consented(request)
     reference = deps.store.herb_evidence_reference(session, group_id)
     if evidenceKind == "contraindication" and not reference.get("cautionRunId"):
         raise ApplicationError(
@@ -727,7 +764,7 @@ def get_herb_evidence(
                 raise ApplicationError(
                     "HERB_EVIDENCE_UNAVAILABLE", tr("errors.herb_evidence_unavailable"), 404
                 )
-        return result
+        return _excerpted(deps, session, result)
     except OperationCancelled:
         raise ApplicationError(
             "HERB_EVIDENCE_UNAVAILABLE", tr("errors.herb_evidence_unavailable"), 409
@@ -736,13 +773,21 @@ def get_herb_evidence(
         deps.store.finish_operation(operation)
 
 
+# Outside the full source scope a page's fragments leave the server only as excerpts, the same ones
+# for the whole session.
+def _excerpted(deps: Dependencies, session: SessionData, page: Any) -> Any:
+    if restricted() and page.get("fragments"):
+        limit_fragments(page["fragments"], partial(deps.store.keep_excerpts, session))
+    return page
+
+
 def _herb_safety_response(
     request: Request, group_id: str, offset: int, warning_id: str | None = None
 ) -> HerbSafetyPage | HerbSafetyEvidencePage:
     _require_initialized(request)
     deps = _deps(request)
     deps.request_limiter.check((_client_ip(request), deps.settings.max_requests_per_minute))
-    session = _current(request)
+    session = _consented(request)
     reference = deps.store.herb_safety_reference(session, group_id)
     operation = deps.store.begin_operation(session, "herb_evidence")
     try:
@@ -952,6 +997,8 @@ def get_local_models(request: Request):
     # canLearn shows the admin the multilevel learning button above the window.
     can_learn = owner and deps.learning is not None
     can_clear_cache = owner and deps.study_cache is not None
+    # The users' access popup does not depend on the learning or on the local models.
+    can_manage_access = owner and deps.access_codes is not None
     reader = deps.local_models
     if reader is None:
         return {
@@ -966,6 +1013,7 @@ def get_local_models(request: Request):
             "canUnload": False,
             "canLearn": can_learn,
             "canClearCache": can_clear_cache,
+            "canManageAccess": can_manage_access,
         }
     state = reader()
     # The host's GPU temperature, RAM and VRAM are the admin's alone.
@@ -986,6 +1034,7 @@ def get_local_models(request: Request):
         "canUnload": owner and isinstance(deps.model_runtime, VllmRuntime),
         "canLearn": can_learn,
         "canClearCache": can_clear_cache,
+        "canManageAccess": can_manage_access,
     }
 
 
@@ -1023,14 +1072,15 @@ def _learning(request: Request) -> ControlLearning:
     return learning
 
 
-# Every visitor with a chat reads every level (D11). The pages carry the language and version of
-# their chat message; a newer publication answers KNOWLEDGE_STALE.
-def _knowledge_request(request: Request, language: str):
+# Every visitor with a chat reads every level (D11), outside the full scope only the items with a
+# safe source. The pages carry the language and version of their chat message; a newer publication
+# answers KNOWLEDGE_STALE.
+def _knowledge_request(request: Request, language: str) -> SessionData:
+    validate_language(language)
     _require_initialized(request)
     deps = _deps(request)
     deps.request_limiter.check((_client_ip(request), deps.settings.max_requests_per_minute))
-    _current(request)
-    return language_scope(validate_language(language))
+    return _consented(request)
 
 
 @router.get("/api/knowledge/items/{item_id}/sources")
@@ -1040,8 +1090,10 @@ def get_knowledge_sources(
     language: Literal["ro", "en"] = Query(),
     offset: int = Query(default=0, ge=0, le=2147483647),
 ):
-    with _knowledge_request(request, language):
-        return knowledge_sources(item_id, offset=offset)
+    session = _knowledge_request(request, language)
+    with language_scope(language):
+        page = knowledge_sources(item_id, offset=offset)
+    return _excerpted(_deps(request), session, page)
 
 
 @router.get("/api/knowledge/items/{item_id}/ancestors")
@@ -1052,7 +1104,8 @@ def get_knowledge_ancestors(
     level: int | None = Query(default=None, ge=3, le=6),
     offset: int = Query(default=0, ge=0, le=2147483647),
 ):
-    with _knowledge_request(request, language):
+    _knowledge_request(request, language)
+    with language_scope(language):
         return knowledge_ancestors(item_id, level=level, offset=offset)
 
 
@@ -1069,8 +1122,9 @@ def get_knowledge_level(
     relevance: Literal["normal", "low"] | None = Query(default=None),
     dossier: Literal["condition", "herb", "free"] | None = Query(default=None),
 ):
-    with _knowledge_request(request, language):
-        return knowledge_page(
+    session = _knowledge_request(request, language)
+    with language_scope(language):
+        page = knowledge_page(
             level,
             version,
             offset=offset,
@@ -1080,6 +1134,7 @@ def get_knowledge_level(
             relevance=relevance,
             dossier_type=dossier,
         )
+    return _excerpted(_deps(request), session, page)
 
 
 @router.get("/api/learning")
@@ -1166,6 +1221,70 @@ def get_admin_notices(request: Request, language: Literal["ro", "en"] = Query())
 def post_admin_notice_read(request: Request, notice_id: int = Path(ge=1, le=9223372036854775807)):
     _admin_notices(request).mark_read(notice_id)
     return Response(status_code=204)
+
+
+# The named users and their access codes (plan 2026-12-13, D1): the admin alone. Every change also
+# needs the CSRF token of GET /api/owner and answers the fresh list.
+def _access_users(request: Request, *, change: bool = False) -> AccessCodes:
+    if not getattr(request.state, "owner_authorized", False):
+        raise ApplicationError("MODEL_FORBIDDEN", tr("errors.access_forbidden"), 403)
+    if change:
+        _require_csrf(request)
+    codes = _deps(request).access_codes
+    if codes is None:
+        raise ApplicationError("ACCESS_UNAVAILABLE", tr("errors.access_unavailable"), 503)
+    return codes
+
+
+class AccessPeriodRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    period: Period
+
+
+class AccessUserRequest(AccessPeriodRequest):
+    name: str = Field(min_length=1, max_length=MAX_NAME_CHARS)
+
+
+def _access_list(codes: AccessCodes) -> dict[str, list[AccessUser]]:
+    return {"users": codes.users()}
+
+
+@router.get("/api/admin/access-users")
+def get_access_users(request: Request):
+    return _access_list(_access_users(request))
+
+
+@router.post("/api/admin/access-users")
+def post_access_user(payload: AccessUserRequest, request: Request):
+    codes = _access_users(request, change=True)
+    codes.add(payload.name, payload.period)
+    return _access_list(codes)
+
+
+@router.post("/api/admin/access-users/{user_id}/revoke")
+def post_access_user_revoke(request: Request, user_id: int = Path(ge=1, le=9223372036854775807)):
+    codes = _access_users(request, change=True)
+    codes.revoke(user_id)
+    return _access_list(codes)
+
+
+@router.post("/api/admin/access-users/{user_id}/renew")
+def post_access_user_renew(
+    payload: AccessPeriodRequest,
+    request: Request,
+    user_id: int = Path(ge=1, le=9223372036854775807),
+):
+    codes = _access_users(request, change=True)
+    codes.renew(user_id, payload.period)
+    return _access_list(codes)
+
+
+@router.delete("/api/admin/access-users/{user_id}")
+def delete_access_user(request: Request, user_id: int = Path(ge=1, le=9223372036854775807)):
+    codes = _access_users(request, change=True)
+    codes.delete(user_id)
+    return _access_list(codes)
 
 
 @router.post("/api/search")
@@ -1445,7 +1564,7 @@ def report_batches_estimate(
     thinkingTokens: int | None = Query(default=None, ge=1, le=MAX_REPORT_TOKENS),
 ):
     deps = _deps(request)
-    session = _current(request)
+    session = _consented(request)
     if model not in deps.settings.report_generation_models:
         raise ApplicationError("MODEL_NOT_CONFIGURED", tr("errors.model_not_configured"), 422)
     _check_report_limits(
@@ -1540,7 +1659,7 @@ def generate(search_id: str, request: Request, payload: GenerateRequest | None =
 
 def _generation_status(request: Request, job_id: str, *, cancel: bool = False):
     deps = _deps(request)
-    session = _current(request)
+    session = _consented(request)
     deps.request_limiter.check(
         (f"poll:{session.lifetime_id}", 120), (f"poll-ip:{_client_ip(request)}", 240)
     )
@@ -1728,6 +1847,51 @@ def _authorize_owner(request: Request, key: str) -> str:
     return token
 
 
+# Until when the visitor's access code is valid, None without a valid one. Read from the database
+# on every request; a database that does not answer refuses (ACCESS_UNAVAILABLE).
+def _access_until(request: Request) -> datetime | None:
+    codes = _deps(request).access_codes
+    code = request.cookies.get(ACCESS_COOKIE, "")
+    return codes.valid_until(code) if codes is not None and code else None
+
+
+class AccessRequest(BaseModel):
+    code: str = Field(min_length=1, max_length=128, repr=False)
+
+
+@router.get("/api/access")
+def access_status(request: Request):
+    if getattr(request.state, "owner_authorized", False):
+        return {"granted": True, "expiresAt": None}
+    until = _access_until(request)
+    return {"granted": until is not None, "expiresAt": until.isoformat() if until else None}
+
+
+# The code of the consent screen, kept in a cookie no script can read until the code expires. The
+# same answer for every refused code, and the same one the closed routes give.
+@router.post("/api/access")
+def enter_access(payload: AccessRequest, request: Request):
+    if not _origin_allowed(request, required=True):
+        raise ApplicationError("ORIGIN_FORBIDDEN", tr("errors.origin_forbidden"), 403)
+    deps = _deps(request)
+    deps.login_limiter.check(
+        (f"access:{_client_ip(request)}", deps.settings.owner_login_per_minute),
+        ("access", ACCESS_ATTEMPTS_PER_MINUTE),
+    )
+    until = deps.access_codes.valid_until(payload.code) if deps.access_codes else None
+    if until is None:
+        raise access_required()
+    response = JSONResponse({"granted": True, "expiresAt": until.isoformat()})
+    _cookie(
+        response,
+        ACCESS_COOKIE,
+        canonical(payload.code) or "",
+        deps.settings,
+        max_age=max(int((until - datetime.now(timezone.utc)).total_seconds()), 0),
+    )
+    return response
+
+
 @router.get("/owner")
 def owner_link(request: Request, key: str = ""):
     if request.headers.get("sec-fetch-site") == "cross-site" or not _origin_allowed(request):
@@ -1856,6 +2020,9 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
                     else None,
                     report_ranking=load_report_ranking,
                     study_cache=PostgresStudyCache(get_pool),
+                    access_codes=AccessCodes(
+                        cfg.owner_key, PostgresAccessUserRepository(cfg.database_url)
+                    ),
                     learning=LearningControl(
                         cfg,
                         PostgresLearningSnapshot(get_pool, knowledge_models(cfg)),
@@ -2028,26 +2195,15 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
     @application.middleware("http")
     async def session_and_limits(request: Request, call_next):
         deps = _deps(request)
-        path = request.url.path.removeprefix(deps.settings.public_root_path)
+        # The path the router matches, not the URL built from it (they differ for an escaped "?").
+        path = request.scope["path"].removeprefix(deps.settings.public_root_path)
         sid = request.cookies.get(COOKIE, "")
         fresh = not COOKIE_RE.fullmatch(sid)
         if fresh:
             sid = secrets.token_urlsafe(32)
         request.state.session_cookie = sid
+        admitted = False
         try:
-            if request.method == "POST" and (
-                path
-                in {
-                    "/api/messages",
-                    "/api/classify",
-                    "/api/condition",
-                    "/api/search",
-                    "/api/embedding-model/load",
-                    "/api/classifier-model/load",
-                }
-                or (path.startswith("/api/searches/") and path.endswith("/generate"))
-            ):
-                _require_initialized(request)
             if (request.method == "POST" and path == "/api/owner/login") or (
                 request.method == "GET" and path == "/owner"
             ):
@@ -2073,7 +2229,30 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
                         token = candidate
                         request.state.owner_authorized = True
                         break
-            response = await call_next(request)
+            # Access first: without it no session is created, no model is loaded and no search runs.
+            if (
+                (path == "/api" or path.startswith("/api/"))
+                and path not in PUBLIC_API_PATHS
+                and not request.state.owner_authorized
+                and await asyncio.to_thread(_access_until, request) is None
+            ):
+                raise access_required()
+            admitted = True
+            if request.method == "POST" and (
+                path
+                in {
+                    "/api/messages",
+                    "/api/classify",
+                    "/api/condition",
+                    "/api/search",
+                    "/api/embedding-model/load",
+                    "/api/classifier-model/load",
+                }
+                or (path.startswith("/api/searches/") and path.endswith("/generate"))
+            ):
+                _require_initialized(request)
+            with source_scope("full" if request.state.owner_authorized else "safe"):
+                response = await call_next(request)
             if request.state.owner_authorized:
                 _delete_legacy_owner_cookie(response, deps.settings)
                 _cookie(
@@ -2085,7 +2264,7 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
                 )
         except ApplicationError as exc:
             response = _application_error_response(exc)
-        if fresh and path == "/api/session":
+        if fresh and admitted and path == "/api/session":
             _cookie(response, COOKIE, sid, deps.settings)
         response.headers.update(
             {

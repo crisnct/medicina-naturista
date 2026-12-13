@@ -301,8 +301,8 @@ def test_http_maintenance_keeps_snapshot_generation_and_download_available(corpu
     test.setUp()
     sid, tab = "J" * 43, "maintenance-tab"
     try:
-        test.client.get("/api/session", headers=support._headers(sid, tab))
-        messages = support._send(test.client, sid, tab, "Text", [])
+        test.client.get("/api/session", headers=support._headers(sid, tab, True))
+        messages = support._send(test.client, sid, tab, "Text", [], owner=True)
         search = support._by_kind(messages, "generate")["searchId"]
         with (
             patch.object(test.deps, "retriever", Retriever(source)),
@@ -310,10 +310,12 @@ def test_http_maintenance_keeps_snapshot_generation_and_download_available(corpu
         ):
             with index_state.index_writer():
                 for route in ("/api/categories", "/readyz"):
-                    response = test.client.get(route, headers=support._headers(sid, tab))
+                    response = test.client.get(route, headers=support._headers(sid, tab, True))
                     assert response.status_code == 503
                     assert response.headers["Retry-After"] == "60"
-                unavailable = test.client.post("/api/search", headers=support._headers(sid, tab))
+                unavailable = test.client.post(
+                    "/api/search", headers=support._headers(sid, tab, True)
+                )
                 assert unavailable.status_code == 503
                 assert unavailable.headers["Retry-After"] == "60"
                 response = support.post_report(
@@ -324,7 +326,9 @@ def test_http_maintenance_keeps_snapshot_generation_and_download_available(corpu
                 assert response.status_code == 202
                 assert response.json()["state"] == "succeeded"
                 download = support._by_kind(response.json()["messages"], "download")
-                response = test.client.get(download["url"], headers=support._headers(sid, tab))
+                response = test.client.get(
+                    download["url"], headers=support._headers(sid, tab, True)
+                )
                 assert response.status_code == 200 and response.content.startswith(b"%PDF")
             messages = support._send(
                 test.client,
@@ -333,6 +337,7 @@ def test_http_maintenance_keeps_snapshot_generation_and_download_available(corpu
                 "Text",
                 ["A"],
                 {"conditions": False, "lexical": True, "semantic": False},
+                owner=True,
             )
             fragments = support._by_kind(messages, "fragments")
             assert fragments["indexGeneration"]
@@ -353,7 +358,7 @@ def test_http_maintenance_keeps_snapshot_generation_and_download_available(corpu
                 )
             finally:
                 test.deps.store.finish_operation(operation)
-            stale = test.client.post("/api/search", headers=support._headers(sid, tab))
+            stale = test.client.post("/api/search", headers=support._headers(sid, tab, True))
             assert (
                 stale.status_code == 409
                 and stale.json()["detail"]["code"] == "CATEGORY_SELECTION_STALE"

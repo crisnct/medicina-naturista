@@ -10,6 +10,7 @@ import re
 import secrets
 from dataclasses import dataclass, replace
 from datetime import datetime
+from functools import partial
 from typing import Any, cast
 from zoneinfo import ZoneInfo
 
@@ -89,6 +90,7 @@ from backend.core.operation_context import (
 from backend.core.report_metrics import ReportMetrics, report_evidence_log, validate_min_score
 from backend.core.report_models import ReportModel
 from backend.core.sessions import SessionStore
+from backend.core.source_scope import restricted
 from backend.core.texts import tr
 from backend.integrations.gmail import EMAIL_SKIPPED, GmailAuthorizationError
 from backend.reporting.chat import (
@@ -1309,7 +1311,14 @@ class ConversationService:
                 }
             search_id = secrets.token_hex(6)
             search_intent = snapshot.routing.intent or "remedii"
-            messages = [fragments_message(search_id, evidence, signals)]
+            messages = [
+                fragments_message(
+                    search_id,
+                    evidence,
+                    signals,
+                    partial(self.store.keep_excerpts, session) if restricted() else None,
+                )
+            ]
             if search_intent == "remedii":
                 messages.append(generate_message(search_id))
             committed = self.store.commit_operation(

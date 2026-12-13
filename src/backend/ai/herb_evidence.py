@@ -23,6 +23,7 @@ from backend.core.contracts import HerbCondition, HerbEvidenceKind, HerbEvidence
 from backend.core.errors import ApplicationError
 from backend.core.language import current_language
 from backend.core.operation_context import checkpoint
+from backend.core.source_scope import restricted, visible_sql
 from backend.core.texts import tr
 
 PAGE_SIZE = 20
@@ -56,12 +57,30 @@ WITH eligible AS (
 """
 
 
+# Outside the full source scope: a product is listed for a condition only when a visible fragment
+# recommends it. The arguments are columns of the outer query; nothing is added in the full scope.
+def visible_pair_sql(run: str, herb: str, condition: str) -> str:
+    if not restricted():
+        return ""
+    return (
+        " AND EXISTS (SELECT 1 FROM herb_positive_evidence ve JOIN chunks vc USING (chunk_id) "
+        f"WHERE ve.run_id={run} AND ve.herb_id={herb} AND ve.medical_condition_id={condition} "
+        f"AND ve.label='positive' AND {visible_sql('vc.source_relative_path')})"
+    )
+
+
 # The fragments shown for a selection, after ELIGIBLE_SQL or CAUTION_ELIGIBLE_SQL: the Romanian ones
 # of the rankings, or in English those aligned with them (plan 2026-12-11, P2), none where the
-# translation is not aligned. `source_chunk_id` keeps the fragment the evidence was read in.
+# translation is not aligned. `source_chunk_id` keeps the fragment the evidence was read in. Only
+# the fragments of visible sources are shown and counted, prohibitions too: the warning itself stays
+# (decision D11), without the text and name of its source.
 def _shown_sql(evidence_kind: HerbEvidenceKind) -> str:
     if current_language() != "en":
-        return ", shown AS (SELECT chunk_id AS source_chunk_id, chunk_id FROM selected) "
+        return (
+            ", shown AS (SELECT chunk_id AS source_chunk_id, chunk_id FROM selected"
+            + (f" WHERE {_visible_chunk('selected.chunk_id')}" if restricted() else "")
+            + ") "
+        )
     positive_run = (
         "(SELECT positive_run_id FROM herb_caution_runs WHERE run_id=%s)"
         if evidence_kind == "contraindication"
@@ -70,7 +89,16 @@ def _shown_sql(evidence_kind: HerbEvidenceKind) -> str:
     return (
         ", shown AS (SELECT a.chunk_id AS source_chunk_id, a.english_chunk_id AS chunk_id "
         "FROM selected s JOIN herb_positive_alignment a ON a.chunk_id=s.chunk_id "
-        f"AND a.run_id={positive_run}) "
+        f"AND a.run_id={positive_run}"
+        + (f" WHERE {_visible_chunk('a.english_chunk_id')}" if restricted() else "")
+        + ") "
+    )
+
+
+def _visible_chunk(column: str) -> str:
+    return (
+        f"EXISTS (SELECT 1 FROM chunks vc WHERE vc.chunk_id={column} "
+        f"AND {visible_sql('vc.source_relative_path')})"
     )
 
 

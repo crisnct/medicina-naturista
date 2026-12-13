@@ -115,7 +115,9 @@ def test_background_publication_inserts_real_measurement_once(database):
         sid, tab = "D" * 43, "database-tab01"
         headers = support._headers(sid, tab, True)
         test.client.get("/api/session", headers=headers)
-        messages = support._send(test.client, sid, tab, "Remedii naturiste pentru gripă", [])
+        messages = support._send(
+            test.client, sid, tab, "Remedii naturiste pentru gripă", [], owner=True
+        )
         search = support._by_kind(messages, "generate")["searchId"]
         with db.get_pool().connection() as conn:
             previous_id = conn.execute("SELECT max(id) FROM report_generation_metrics").fetchone()[

@@ -17,7 +17,12 @@ from urllib.parse import quote
 
 from backend.ai.fragment_highlights import display_text
 from backend.ai.report_validation import ValidatedReport, partial_notice
-from backend.ai.search import ALL_SIGNALS, SearchSignals
+from backend.ai.search import (
+    ALL_SIGNALS,
+    EVIDENCE_HEADING_SEPARATOR,
+    SearchSignals,
+    evidence_heading_prefix,
+)
 from backend.config import settings
 from backend.core.contracts import (
     ProfilePayload,
@@ -25,6 +30,7 @@ from backend.core.contracts import (
     ReportRanking,
     StudyReport,
 )
+from backend.core.excerpts import KeepExcerpts, limit_panel
 from backend.core.models import SessionData, SessionSnapshot
 from backend.core.texts import tr
 from backend.reporting.pdf import (
@@ -118,11 +124,21 @@ def download_message(
 
 
 # Collapse a fragment's whitespace/newlines into single spaces for display.
-# The fragments panel shows the fragment's full text, untruncated — every
+# The administrator's panel shows the fragment's full text, untruncated — every
 # match (like a single incidental word deep in a long fragment) needs to be
-# visible, not hidden behind a preview cutoff.
+# visible, not hidden behind a preview cutoff. Everyone else gets an excerpt
+# (core/excerpts.py), cut here, on the server.
 def normalize_text(text: str) -> str:
     return display_text(text)
+
+
+# The length of the heading part (its label included) in a fragment's displayed evidence text,
+# 0 without a heading: Retriever._context() writes it in front of the indexed text.
+def _heading_length(text: str) -> int:
+    if not text.startswith(evidence_heading_prefix()):
+        return 0
+    heading, separator, _ = text.partition(EVIDENCE_HEADING_SEPARATOR)
+    return len(display_text(heading)) if separator else 0
 
 
 # Romanian label for a fragment's provenance, built from the found_by_<signal>
@@ -158,14 +174,20 @@ def condition_match(item: dict) -> str | None:
 # `signals` are the ones the search was scored with; they travel in the message
 # so the panel hides the score components and filters of the signals that were
 # off (and keep doing so when the patient changes the choice for a later search).
+# With `keep` (the session's kept excerpts) every fragment is cut to its excerpt.
 def fragments_message(
-    search_id: str, evidence: dict, signals: SearchSignals = ALL_SIGNALS
+    search_id: str,
+    evidence: dict,
+    signals: SearchSignals = ALL_SIGNALS,
+    keep: KeepExcerpts | None = None,
 ) -> dict[str, Any]:
     entries: list[dict[str, Any]] = []
+    heading_lengths: list[int] = []
     all_documents: set[str] = set()
     for item in evidence.values():
         document = item["source"].split(":", 1)[0].removeprefix("documents/")
         all_documents.add(document)
+        heading_lengths.append(_heading_length(item["text"]))
         entries.append(
             {
                 "document": document,
@@ -184,6 +206,8 @@ def fragments_message(
                 "highlights": item.get("highlights", []),
             }
         )
+    if keep is not None:
+        limit_panel(entries, heading_lengths, keep)
     entries.sort(key=lambda entry: entry["score"], reverse=True)
     for entry in entries:
         del entry["score"]

@@ -42,10 +42,13 @@ from backend.core.models import (
 )
 from backend.core.operation_context import ReportActivity
 from backend.core.rate_limits import RateLimiter
+from backend.core.source_scope import SourceScope, current_scope
 from backend.core.texts import tr
 
 logger = logging.getLogger("naturist.sessions")
 MARKER = ".naturist-session"
+# What one kept excerpt counts in the session's budget: its key, its span and their containers.
+EXCERPT_BYTES = 256
 STATE_FIELDS = (
     "profile",
     "history",
@@ -145,6 +148,7 @@ def retained_usage(session: SessionData) -> RetainedUsage:
         + pdf
         + metadata
         + 8192 * len(session.generations)
+        + EXCERPT_BYTES * len(session.excerpts)
         + sum(
             job.stream_bytes
             + job.thinking_bytes
@@ -214,13 +218,17 @@ class SessionStore:
         create: bool = False,
         *,
         client_ip: str = "unknown",
+        scope: SourceScope | None = None,
     ) -> SessionData | None:
         if not cookie_id or not tab_id:
             return None
         key = cookie_id, tab_id
         with self._lock:
             session = self._sessions.get(key)
-            if session and self._expired(session):
+            # `scope` is the role of the request: a conversation begun with another one ends.
+            if session and (
+                self._expired(session) or (scope is not None and session.scope != scope)
+            ):
                 self._delete_locked(key)
                 session = None
             if session is None and create:
@@ -246,6 +254,7 @@ class SessionStore:
                     tab_id,
                     directory,
                     client_ip=client_ip,
+                    scope=scope or current_scope(),
                     created_at=self.clock(),
                     last_seen=self.clock(),
                 )
@@ -1179,6 +1188,25 @@ class SessionStore:
         with self._lock, session.lock:
             session.consent_version = version
 
+    def keep_excerpts(
+        self, session: SessionData, chosen: Mapping[str, tuple[int, int]]
+    ) -> dict[str, tuple[int, int]]:
+        """Keeps the span of every fragment not shown before in this session and returns the kept
+        ones: another question never opens another part of the same fragment."""
+        with self._lock, session.lock:
+            if (
+                session.closed
+                or self._sessions.get((session.cookie_id, session.tab_id)) is not session
+            ):
+                raise ApplicationError("SESSION_CLOSED", tr("errors.session_closed"))
+            added = EXCERPT_BYTES * len(chosen.keys() - session.excerpts.keys())
+            self._check_global(added)
+            for key, span in chosen.items():
+                session.excerpts.setdefault(key, span)
+            session.retained_bytes += added
+            self._used_bytes += added
+            return {key: session.excerpts[key] for key in chosen}
+
     def set_language(self, session: SessionData, language: Language) -> None:
         with self._lock, session.lock:
             if session.language == language:
@@ -1320,6 +1348,7 @@ class SessionStore:
             session.profile = HealthProfile()
             session.routing = MessageRouting()
             session.message_receipts.clear()
+            session.excerpts.clear()
             session.generations.clear()
             session.generation_receipts.clear()
             session.detached_until = None

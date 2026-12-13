@@ -114,7 +114,7 @@ export const LEGAL_DOCUMENTS: Record<LegalPageId, LegalDocument> = {
               lead: "C. Date tehnice și de securitate:",
               text: "",
               sub: [
-                { lead: "Ce sunt:", text: "Adresa IP (procesată la nivel de server/rețea pentru limitarea ratei de cereri / prevenirea abuzurilor), identificatorul temporar al sesiunii (X-Tab-Id) și cookie-urile strict necesare pentru securitate și preferințe (limbă, opțiuni de căutare)." },
+                { lead: "Ce sunt:", text: "Adresa IP (procesată la nivel de server/rețea pentru limitarea ratei de cereri / prevenirea abuzurilor), identificatorul temporar al sesiunii (X-Tab-Id) și cookie-urile strict necesare pentru securitate, acces (codul primit de la administrator) și preferințe (limbă, opțiuni de căutare)." },
                 { lead: "Temei legal:", text: "Interesul legitim al operatorului de a asigura securitatea și stabilitatea platformei (Art. 6 alin. 1 lit. f GDPR)." },
               ],
             },
@@ -165,7 +165,7 @@ export const LEGAL_DOCUMENTS: Record<LegalPageId, LegalDocument> = {
       {
         title: "6. Politica de Cookie-uri",
         blocks: [
-          p("Aplicația utilizează exclusiv cookie-uri și mecanisme de stocare locală (localStorage / sessionStorage) strict necesare pentru funcționarea tehnică (securitate CSRF, autentificarea administratorului, reținerea limbii selectate și a opțiunilor de căutare). Nu folosim cookie-uri de analiză (Google Analytics etc.), urmărire sau publicitate, motiv pentru care nu este necesar un banner separat de acceptare a cookie-urilor de marketing."),
+          p("Aplicația utilizează exclusiv cookie-uri și mecanisme de stocare locală (localStorage / sessionStorage) strict necesare pentru funcționarea tehnică (securitate CSRF, autentificarea administratorului, păstrarea codului de acces până la expirarea lui, într-un cookie pe care scripturile paginii nu îl pot citi, reținerea limbii selectate și a opțiunilor de căutare). Nu folosim cookie-uri de analiză (Google Analytics etc.), urmărire sau publicitate, motiv pentru care nu este necesar un banner separat de acceptare a cookie-urilor de marketing."),
         ],
       },
     ],

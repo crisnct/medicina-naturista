@@ -18,8 +18,8 @@ def web():
     test = support.WebTests()
     test.setUp()
     sid, tab = "I" * 43, "integrity-tab01"
-    test.client.get("/api/session", headers=support._headers(sid, tab))
-    messages = support._send(test.client, sid, tab, "Test", [])
+    test.client.get("/api/session", headers=support._headers(sid, tab, True))
+    messages = support._send(test.client, sid, tab, "Test", [], owner=True)
     search = support._by_kind(messages, "generate")["searchId"]
     try:
         yield test, sid, tab, search
@@ -76,7 +76,7 @@ def test_partial_publication_download_and_email_use_identical_pdf(web):
     assert "SECRET_INVALID" not in str(response)
     assert partial_notice() in support._by_kind(response["messages"], "text")["content"]
     download = support._by_kind(response["messages"], "download")
-    data = test.client.get(download["url"], headers=support._headers(sid, tab)).content
+    data = test.client.get(download["url"], headers=support._headers(sid, tab, True)).content
     assert partial_notice() in "\n".join(
         p.extract_text() for p in PdfReader(io.BytesIO(data)).pages
     )
@@ -84,12 +84,12 @@ def test_partial_publication_download_and_email_use_identical_pdf(web):
         first = test.client.post(
             "/api/messages",
             json={"message": "synthetic@example.com", "categories": []},
-            headers=support._headers(sid, tab),
+            headers=support._headers(sid, tab, True),
         ).json()
         test.client.post(
             "/api/classify",
             headers={
-                **support._headers(sid, tab),
+                **support._headers(sid, tab, True),
                 "X-Context-Revision": str(first["contextRevision"]),
             },
         )
@@ -102,7 +102,7 @@ def test_partial_publication_download_and_email_use_identical_pdf(web):
 def test_controlled_index_and_stale_errors_are_http_errors(web, error):
     test, sid, tab, _search = web
     with patch.object(test.deps.retriever, "collect", side_effect=error):
-        response = test.client.post("/api/search", headers=support._headers(sid, tab))
+        response = test.client.post("/api/search", headers=support._headers(sid, tab, True))
     assert response.status_code == error.status
     assert response.json()["detail"]["code"] == error.code
     if isinstance(error, IndexUnavailable):

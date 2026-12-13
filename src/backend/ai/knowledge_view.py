@@ -23,7 +23,7 @@ from backend.ai.herb_repository import catalog_snapshot
 from backend.ai.herbs import Herb
 from backend.ai.index_state import IndexUnavailable, index_reader
 from backend.ai.knowledge_consolidation import claim_spans
-from backend.ai.knowledge_dossier_body import render_text
+from backend.ai.knowledge_dossier_body import VisibleSources, cited_facts, render_text
 from backend.ai.knowledge_facts import strip_diacritics
 from backend.config import knowledge_languages, settings
 from backend.core.contracts import (
@@ -40,6 +40,7 @@ from backend.core.errors import ApplicationError
 from backend.core.language import Language, current_language
 from backend.core.learning import POSITIVE_LEVEL, SAFETY_LEVEL
 from backend.core.operation_context import checkpoint
+from backend.core.source_scope import restricted, visible_sql
 from backend.core.texts import tr
 
 PAGE_SIZE = 20
@@ -97,6 +98,8 @@ class KnowledgeFragment(TypedDict):
     text: str | None
     headingHighlights: list[HerbHighlight]
     textHighlights: list[HerbHighlight]
+    # The heading and text are an excerpt (core/excerpts.py), not the whole fragment.
+    excerpt: NotRequired[bool]
 
 
 class KnowledgeItemsPage(TypedDict):
@@ -194,6 +197,23 @@ def _active_run(connection: Connection, language: str, level: int) -> tuple[Any,
     ).fetchone()
 
 
+# The visibility rule of levels 3-7 outside the full source scope (decision D9), for the items
+# under the alias `item`: an item is shown when one of its sources is visible; one without direct
+# sources, when an item it comes from has one; one with neither, never. Nothing is added in the
+# full scope. Measured on the published runs: 0.7 s for a whole level 3, so it stays a query filter.
+def _visible_item_sql(item: str = "i") -> str:
+    if not restricted():
+        return ""
+    source = visible_sql("vs.source_relative_path")
+    return (
+        f" AND (EXISTS (SELECT 1 FROM knowledge_item_sources vs "
+        f"WHERE vs.item_id={item}.item_id AND {source}) "
+        f"OR ({item}.source_count=0 AND EXISTS (SELECT 1 FROM knowledge_item_ancestors va "
+        f"JOIN knowledge_item_sources vs ON vs.item_id=va.ancestor_item_id "
+        f"WHERE va.item_id={item}.item_id AND {source})))"
+    )
+
+
 def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOverview:
     language = current_language()
     try:
@@ -204,7 +224,9 @@ def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOvervie
             )
             if level == 0:
                 row = connection.execute(
-                    "SELECT count(*) FROM chunks WHERE language = %s", (language,)
+                    "SELECT count(*) FROM chunks WHERE language = %s"
+                    f" AND {visible_sql('source_relative_path')}",
+                    (language,),
                 ).fetchone()
                 assert row is not None
                 return {
@@ -231,9 +253,10 @@ def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOvervie
             kinds: list[KnowledgeKindCount] = [
                 {"kind": kind, "count": int(count)}
                 for kind, count in connection.execute(
-                    """
-                    SELECT kind, count(*) FROM knowledge_items WHERE run_id = %s
-                    GROUP BY kind ORDER BY count(*) DESC, kind
+                    f"""
+                    SELECT i.kind, count(*) FROM knowledge_items i
+                    WHERE i.run_id = %s{_visible_item_sql()}
+                    GROUP BY i.kind ORDER BY count(*) DESC, i.kind
                     """,
                     (run[0],),
                 ).fetchall()
@@ -247,13 +270,14 @@ def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOvervie
             dossier_types: list[KnowledgeDossierTypeCount] = [
                 {"type": dossier_type, "count": int(count)}
                 for dossier_type, count in connection.execute(
-                    """
-                    SELECT attributes->>'subject_type', count(*) FROM knowledge_items
-                    WHERE run_id = %s AND kind = 'dossier'
-                      AND attributes->>'subject_type' IN ('condition', 'herb', 'free')
+                    f"""
+                    SELECT i.attributes->>'subject_type', count(*) FROM knowledge_items i
+                    WHERE i.run_id = %s AND i.kind = 'dossier'
+                      AND i.attributes->>'subject_type' IN ('condition', 'herb', 'free')
+                      {_visible_item_sql()}
                     GROUP BY 1
                     ORDER BY array_position(
-                        ARRAY['condition', 'herb', 'free'], attributes->>'subject_type'
+                        ARRAY['condition', 'herb', 'free'], i.attributes->>'subject_type'
                     )
                     """,
                     (run[0],),
@@ -275,7 +299,8 @@ def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOvervie
         raise IndexUnavailable("INDEX_UNAVAILABLE") from None
 
 
-def _item(row: tuple[Any, ...]) -> KnowledgeItem:
+# `visible`: see render_text(); None in the full source scope.
+def _item(row: tuple[Any, ...], visible: VisibleSources | None = None) -> KnowledgeItem:
     (
         item_id,
         kind,
@@ -296,7 +321,7 @@ def _item(row: tuple[Any, ...]) -> KnowledgeItem:
         "itemId": int(item_id),
         "kind": kind,
         # A dossier's or a theme's body is JSON (knowledge_dossier_body); the chat shows its text.
-        "body": render_text(body) if kind in ("dossier", "theme") else body,
+        "body": render_text(body, visible=visible) if kind in ("dossier", "theme") else body,
         "subjectKey": subject_key,
         "subject": field("subject"),
         "relation": field("relation"),
@@ -346,10 +371,51 @@ def methods(attributes: Mapping[str, Any]) -> str | None:
 LOOP_LEVEL = 7
 _ELO_ORDER = "ORDER BY (i.attributes->>'elo')::float8 DESC NULLS LAST, i.item_id "
 
-_ITEM_COLUMNS = (
-    "i.item_id, i.kind, i.body, i.subject_key, i.attributes, i.source_count, i.ancestor_count, "
-    "i.origin, i.verification_status"
-)
+
+# Outside the full source scope the sources and ancestors are counted as they are then listed.
+def _item_columns() -> str:
+    sources, ancestors = "i.source_count", "i.ancestor_count"
+    if restricted():
+        sources = (
+            "(SELECT count(*) FROM knowledge_item_sources cs WHERE cs.item_id=i.item_id "
+            f"AND {visible_sql('cs.source_relative_path')})"
+        )
+        ancestors = (
+            "(SELECT count(*) FROM knowledge_item_ancestors ca "
+            "JOIN knowledge_items ci ON ci.item_id=ca.ancestor_item_id "
+            f"WHERE ca.item_id=i.item_id{_visible_item_sql('ci')})"
+        )
+    return (
+        f"i.item_id, i.kind, i.body, i.subject_key, i.attributes, {sources}, {ancestors}, "
+        "i.origin, i.verification_status"
+    )
+
+
+# The rows as items; a dossier's text is limited to its visible fragments and facts.
+def _items(connection: Connection, rows: list[tuple[Any, ...]]) -> list[KnowledgeItem]:
+    if not restricted():
+        return [_item(row) for row in rows]
+    fragments: dict[int, set[str]] = {}
+    facts: set[int] = set()
+    bodies = {row[0]: row[2] for row in rows if row[1] in ("dossier", "theme")}
+    if bodies:
+        for item_id, sha in connection.execute(
+            "SELECT s.item_id, s.text_sha256 FROM knowledge_item_sources s "
+            f"WHERE s.item_id = ANY(%s) AND {visible_sql('s.source_relative_path')}",
+            (list(bodies),),
+        ).fetchall():
+            fragments.setdefault(item_id, set()).add(sha)
+        cited = set().union(*(cited_facts(body) for body in bodies.values()))
+        facts = {
+            item_id
+            for (item_id,) in connection.execute(
+                "SELECT i.item_id FROM knowledge_items i "
+                f"WHERE i.item_id = ANY(%s){_visible_item_sql()}",
+                (sorted(cited),),
+            ).fetchall()
+        }
+    return [_item(row, VisibleSources(fragments.get(row[0], set()), facts)) for row in rows]
+
 
 # Every filter is optional; a NULL parameter disables it. Questions and other items without a
 # relevance count as normal. Built once from constants: no value enters the statement text. A
@@ -411,19 +477,20 @@ def _items_page(
         # the type filter asks for them; they would bury the hypotheses.
         "hide_questions": level == LOOP_LEVEL and kind != "question",
     }
-    row = connection.execute("SELECT count(*) " + _ITEMS_FILTER, params).fetchone()
+    items_filter = _ITEMS_FILTER + _visible_item_sql() + " "
+    row = connection.execute("SELECT count(*) " + items_filter, params).fetchone()
     assert row is not None
     total = int(row[0])
     rows = connection.execute(
         "SELECT "
-        + _ITEM_COLUMNS
-        + _ITEMS_FILTER
+        + _item_columns()
+        + items_filter
         # Level 7 lists its hypotheses by Elo (plan 2026-12-08, 5.5), the others in writing order.
         + (_ELO_ORDER if level == LOOP_LEVEL else "ORDER BY i.item_id ")
         + "LIMIT %(limit)s OFFSET %(offset)s",
         params,
     ).fetchall()
-    items = [_item(row) for row in rows]
+    items = _items(connection, rows)
     return {
         "level": level,
         "version": version,
@@ -501,13 +568,14 @@ def _fragments_page(
     }
     if kind == "herb" and herb is None:
         params["names"] = []
-    row = connection.execute("SELECT count(*) " + _FRAGMENTS_FILTER, params).fetchone()
+    fragments_filter = _FRAGMENTS_FILTER + f"  AND {visible_sql('c.source_relative_path')}\n"
+    row = connection.execute("SELECT count(*) " + fragments_filter, params).fetchone()
     assert row is not None
     total = int(row[0])
     rows = connection.execute(
         "SELECT c.chunk_id, c.text_sha256, c.source_relative_path, c.line_start, c.line_end, "
         "c.heading, c.text "
-        + _FRAGMENTS_FILTER
+        + fragments_filter
         + "ORDER BY c.source_relative_path, c.line_start, c.chunk_id "
         "LIMIT %(limit)s OFFSET %(offset)s",
         params,
@@ -571,15 +639,16 @@ def knowledge_page(
         raise IndexUnavailable("INDEX_UNAVAILABLE") from None
 
 
-# The item, when its run is still published in the current language: (level, kind, attributes).
+# The item, when its run is still published in the current language: (level, kind, attributes). An
+# item the request may not see answers like one that does not exist.
 def _published_item(connection: Connection, item_id: int) -> tuple[int, str, dict[str, Any]]:
     if current_language() not in knowledge_languages(settings):
         raise stale()
     row = connection.execute(
-        """
+        f"""
         SELECT r.level, i.kind, i.attributes FROM knowledge_items i
         JOIN knowledge_runs r USING (run_id)
-        WHERE i.item_id = %s AND r.is_active AND r.language = %s
+        WHERE i.item_id = %s AND r.is_active AND r.language = %s{_visible_item_sql()}
         """,
         (item_id, current_language()),
     ).fetchone()
@@ -632,15 +701,17 @@ def knowledge_sources(item_id: int, *, offset: int = 0) -> KnowledgeSourcesPage:
                 (item_id,),
             ).fetchall():
                 linked.setdefault(str(sha), []).append([int(start), int(end)])
+            visible = visible_sql("source_relative_path")
             row = connection.execute(
-                "SELECT count(*) FROM knowledge_item_sources WHERE item_id = %s", (item_id,)
+                f"SELECT count(*) FROM knowledge_item_sources WHERE item_id = %s AND {visible}",
+                (item_id,),
             ).fetchone()
             assert row is not None
             total = int(row[0])
             sources = connection.execute(
-                """
+                f"""
                 SELECT language, text_sha256, source_relative_path, line_start, line_end
-                FROM knowledge_item_sources WHERE item_id = %s
+                FROM knowledge_item_sources WHERE item_id = %s AND {visible}
                 ORDER BY source_relative_path, line_start, text_sha256
                 LIMIT %s OFFSET %s
                 """,
@@ -651,10 +722,10 @@ def knowledge_sources(item_id: int, *, offset: int = 0) -> KnowledgeSourcesPage:
             current: dict[str, list[tuple[Any, ...]]] = {}
             if sources:
                 for chunk in connection.execute(
-                    """
+                    f"""
                     SELECT text_sha256, chunk_id, source_relative_path, line_start, line_end,
                            heading, text
-                    FROM chunks WHERE language = %s AND text_sha256 = ANY(%s)
+                    FROM chunks WHERE language = %s AND text_sha256 = ANY(%s) AND {visible}
                     ORDER BY chunk_id
                     """,
                     (sources[0][0], sorted({source[1] for source in sources})),
@@ -706,9 +777,11 @@ def knowledge_ancestors(
             levels: list[KnowledgeLevelCount] = [
                 {"level": int(found), "count": int(count)}
                 for found, count in connection.execute(
-                    """
-                    SELECT ancestor_level, count(*) FROM knowledge_item_ancestors
-                    WHERE item_id = %s GROUP BY ancestor_level ORDER BY ancestor_level DESC
+                    f"""
+                    SELECT a.ancestor_level, count(*) FROM knowledge_item_ancestors a
+                    JOIN knowledge_items i ON i.item_id = a.ancestor_item_id
+                    WHERE a.item_id = %s{_visible_item_sql()}
+                    GROUP BY a.ancestor_level ORDER BY a.ancestor_level DESC
                     """,
                     (item_id,),
                 ).fetchall()
@@ -721,11 +794,11 @@ def knowledge_ancestors(
             rows = (
                 connection.execute(
                     "SELECT "
-                    + _ITEM_COLUMNS
-                    + """
+                    + _item_columns()
+                    + f"""
                     FROM knowledge_item_ancestors a
                     JOIN knowledge_items i ON i.item_id = a.ancestor_item_id
-                    WHERE a.item_id = %s AND a.ancestor_level = %s
+                    WHERE a.item_id = %s AND a.ancestor_level = %s{_visible_item_sql()}
                     ORDER BY i.item_id LIMIT %s OFFSET %s
                     """,
                     (item_id, level, PAGE_SIZE, offset),
@@ -733,7 +806,7 @@ def knowledge_ancestors(
                 if level is not None
                 else []
             )
-            items = [_item(row) for row in rows]
+            items = _items(connection, rows)
             return {
                 "itemId": item_id,
                 "level": level,

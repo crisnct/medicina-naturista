@@ -767,9 +767,7 @@ class CategoryFilterTests(RankTestCase):
     }
 
     def test_only_the_selected_categories_are_searched(self):
-        results = search.rank(
-            "text fara nimic special aici", category_ids=frozenset({"catA"})
-        )
+        results = search.rank("text fara nimic special aici", category_ids=frozenset({"catA"}))
 
         self.assertTrue(results)
         self.assertTrue(all(path.startswith("catA/") for path in _paths(results)))

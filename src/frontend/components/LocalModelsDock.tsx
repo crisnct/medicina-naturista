@@ -2,6 +2,8 @@ import { useState } from "react";
 import type { LocalModel, LocalModelRuntime, LocalModelsState } from "../api/types";
 import { useLocalModels, useUnloadLocalModel } from "../hooks/useLocalModels";
 import { locale, tr } from "../lib/texts";
+import { AccessControl } from "./AccessControl";
+import { AccessLicense } from "./AccessLicense";
 import { GpuTemperature } from "./GpuTemperature";
 import { LearningControl } from "./LearningControl";
 import { StudyCacheControl } from "./StudyCacheControl";
@@ -102,8 +104,8 @@ function Placement({ model }: { model: LocalModel }) {
 }
 
 // The local AI models in memory right now, fixed at the lower right; collapsible into a pill. The
-// admin's multilevel learning button sits above it.
-export function LocalModelsDock() {
+// admin's buttons sit above it: the users' access, the multilevel learning, the studies cache.
+export function LocalModelsDock({ accessExpiresAt }: { accessExpiresAt: string | null }) {
   const [open, setOpen] = useState(initiallyOpen);
   const query = useLocalModels();
   const unload = useUnloadLocalModel();
@@ -121,16 +123,19 @@ export function LocalModelsDock() {
 
   const learning = (
     <>
+      {state?.canManageAccess && <AccessControl />}
       {state?.canLearn && <LearningControl />}
       {state?.canClearCache && <StudyCacheControl />}
     </>
   );
   const temperature = <HostUsage state={state} />;
+  const license = <AccessLicense expiresAt={accessExpiresAt} />;
   if (!open) {
     return (
       <div className="local-dock-stack">
         {learning}
         {temperature}
+        {license}
         <button type="button" className="local-models-pill" aria-expanded="false"
           aria-label={tr("interface.local_models_toggle_open")} title={tr("interface.local_models_title")}
           onClick={() => toggle(true)}>
@@ -146,6 +151,7 @@ export function LocalModelsDock() {
     <div className="local-dock-stack">
       {learning}
       {temperature}
+      {license}
       <aside className="local-models-dock" aria-label={tr("interface.local_models_title")}>
         <header className="local-models-header">
           <h2>{tr("interface.local_models_title")}</h2>

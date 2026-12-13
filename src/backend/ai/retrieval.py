@@ -27,6 +27,7 @@ from backend.core.contracts import (
 )
 from backend.core.language import current_language, language_scope
 from backend.core.models import SessionData, SessionSnapshot
+from backend.core.source_scope import SourceScope, current_scope, restricted
 
 __all__ = ["Retriever", "consultation_query", "GENERIC_QUERY_WORDS_PATH", "_meaningful_words"]
 
@@ -46,7 +47,10 @@ class Retriever:
     def __init__(self, documents_dir: Path) -> None:
         self.documents_dir = documents_dir.resolve()
         self._snapshot_lock = threading.Lock()
-        self._category_snapshots: dict[str, tuple[CategoryTree | None, str]] = {}
+        # One tree per language and source scope: a visitor's has only the safe folders.
+        self._category_snapshots: dict[
+            tuple[str, SourceScope], tuple[CategoryTree | None, str]
+        ] = {}
         # Categories/count are read in the same generation as each search.
 
     @property
@@ -65,17 +69,18 @@ class Retriever:
             snapshots = dict(self._category_snapshots)
         return {
             language: tree.nodes[tree.root_id].total_documents
-            for language, (tree, _generation) in snapshots.items()
-            if tree is not None
+            for (language, scope), (tree, _generation) in snapshots.items()
+            if tree is not None and scope == current_scope()
         }
 
     def categories_snapshot(self) -> tuple[CategoryTree | None, str]:
         with index_reader() as (_connection, metadata):
             with self._snapshot_lock:
-                cached = self._category_snapshots.get(current_language())
+                key = (current_language(), current_scope())
+                cached = self._category_snapshots.get(key)
                 if cached is None or cached[1] != metadata.index_generation:
                     cached = (load_category_tree(), metadata.index_generation)
-                    self._category_snapshots[current_language()] = cached
+                    self._category_snapshots[key] = cached
                 return cached
 
     # The fragment's text as indexed, prefixed with its heading path.
@@ -113,6 +118,10 @@ class Retriever:
         requested = getattr(session, "selected_categories", None)
         requested_categories = frozenset(requested) if requested is not None else None
         category_ids, removed = category_selection(requested, tree)
+        # The tree holds only the visible folders, so a selection is already limited to them; no
+        # selection means all of those, not the whole index.
+        if category_ids is None and restricted():
+            category_ids = tree.known_ids() if tree else frozenset()
         # The signals the patient switched on for this search (getattr, like
         # selected_categories above); every one is on by default.
         signals = getattr(session, "search_signals", ALL_SIGNALS)

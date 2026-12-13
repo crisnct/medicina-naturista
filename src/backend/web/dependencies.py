@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from backend.config import Settings
+from backend.core.access_codes import AccessCodes
 from backend.core.contracts import (
     AIProtocol,
     ClassifyMessage,
@@ -83,3 +84,5 @@ class Dependencies:
     study_cache: ManageStudyCache | None = None
     # None (tests) orders the chat by relevance alone; the PDF then reads its own ranking.
     report_ranking: LoadReportRanking | None = None
+    # The named users' access codes; None refuses everyone but the administrator.
+    access_codes: AccessCodes | None = None

@@ -13,6 +13,7 @@ from backend.ai.search import ALL_SIGNALS, SearchSignals
 from backend.core.contracts import Evidence, IdentifiedCondition, ProfilePayload, TranscriptEntry
 from backend.core.herb_categories import HerbCategory, TopClarification
 from backend.core.language import Language, current_language
+from backend.core.source_scope import SourceScope, current_scope
 from backend.core.texts import tr
 
 
@@ -417,6 +418,11 @@ class SessionData:
     detached_until: float | None = None
     # Version of the terms the user accepted for this session; None until accepted.
     consent_version: str | None = None
+    # The sources this conversation may show; a request with another role starts a new one, so the
+    # whole fragments of an administrator's chat never reach anyone else (source_scope.py).
+    scope: SourceScope = field(default_factory=current_scope)
+    # The excerpt kept for each fragment shown: the same one however often it is found again.
+    excerpts: dict[str, tuple[int, int]] = field(default_factory=dict)
     generations: dict[str, ReportGeneration] = field(default_factory=dict)
     generation_receipts: dict[str, str] = field(default_factory=dict)
     closed: bool = False

@@ -25,6 +25,11 @@ export function getLanguage(): Language {
   return language;
 }
 
+// A date and time as the interface language writes it, in the browser's time zone.
+export function moment(iso: string): string {
+  return new Date(iso).toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" });
+}
+
 export function locale(): string {
   return language === "en" ? "en-GB" : "ro-RO";
 }

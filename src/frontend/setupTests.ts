@@ -12,5 +12,5 @@ Object.defineProperty(globalThis, "localStorage", {
 
 // The consent screen is a modal; existing tests start as a visitor who accepted the current terms.
 beforeEach(() => {
-  jsdom.window.localStorage.setItem("naturist_consent", JSON.stringify({ version: "v1.0", acceptedAt: Date.now() }));
+  jsdom.window.localStorage.setItem("naturist_consent", JSON.stringify({ version: "v1.1" }));
 });

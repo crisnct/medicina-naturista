@@ -158,6 +158,20 @@ translates it. Codes are part of the API contract (`INDEX_MAINTENANCE`, `INDEX_R
 9. **The personal corpus is never committed** and never reaches CI. Tests use the synthetic corpus
    in `src/tests/eval/synthetic_corpus`.
 
+10. **Every `/api/` route is closed by default** (plan 2026-12-13): the middleware in `web/main.py`
+   asks for the administrator or a valid access code (`core/access_codes.py`, table `access_users`,
+   checked in the database on every request, never cached) before any session exists. Open a route
+   only by adding it to `PUBLIC_API_PATHS`, and only when it tells nothing about the corpus. A route
+   that answers with anything from the sources also goes through `_consented`.
+11. **Only the administrator sees the whole corpus.** `core/source_scope.py` is the single definition
+   of the safe folders; the scope is a `ContextVar`, `safe` for everyone else and `full` by default,
+   so scripts and level builds are unaffected. New SQL that lists fragments, sources, pairs or items
+   for the chat must use `visible_sql` / `visible_pair_sql` / `_visible_item_sql`, and every fragment
+   text sent to the browser must pass through `core/excerpts.py` (300 characters, heading included,
+   the session's kept excerpt). In the `full` scope they must change nothing. Warnings keep their
+   line without the text and name of an unsafe source (decision D11). A session keeps the scope it
+   was created with; another role ends it.
+
 ## Dependencies
 
 `pyproject.toml` is the single declaration source. Locks are pip-tools output with hashes, one

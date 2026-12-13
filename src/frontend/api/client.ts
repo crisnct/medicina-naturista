@@ -1,5 +1,8 @@
 import { getLanguage, tr, type Language } from "../lib/texts";
 import type {
+  AccessPeriod,
+  AccessStatus,
+  AccessUsers,
   CategoriesResponse,
   ClassificationResponse,
   ConditionResponse,
@@ -55,6 +58,20 @@ export class ApiError extends Error {
   }
 }
 
+// Told when the server refuses a request for lack of a valid access code (missing, expired or
+// revoked): the conversation then closes (hooks/useAccess).
+const accessListeners = new Set<() => void>();
+
+export function onAccessRequired(listener: () => void): () => void {
+  accessListeners.add(listener);
+  return () => { accessListeners.delete(listener); };
+}
+
+// The access ended: the server refuses this page's session from now on, so nothing is sent to it.
+export function forgetSession(): void {
+  sessionAdmitted = false;
+}
+
 // Vite's own base path (PUBLIC_BASE_PATH at build time — see vite.config.ts),
 // e.g. "/medicina/" behind the nginx/Caddy sub-path deployment, or "/" at the
 // domain root. Every API call must be prefixed with it too: unlike asset URLs
@@ -66,6 +83,8 @@ const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 export function herbImageUrl(herbId: number): string {
   return `${API_BASE}/api/herb-images/${herbId}`;
 }
+
+const ACCESS_PATH = "/api/access";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
@@ -87,6 +106,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const body = await response.json().catch(() => null);
     const detail = body?.detail;
     const message = typeof detail === "string" ? detail : detail?.message;
+    // A refused code on the consent screen is that screen's own error.
+    if (detail?.code === "ACCESS_REQUIRED" && path !== ACCESS_PATH) accessListeners.forEach((listener) => listener());
     throw new ApiError(response.status, message ?? tr("interface.api_unexpected_error"), detail?.code, Number(response.headers.get("Retry-After")) || undefined);
   }
   if (response.status === 204) {
@@ -95,7 +116,30 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+// The administrator's changes of the users' access carry the CSRF token of the owner's page.
+async function changeAccess(path: string, method: "POST" | "DELETE", body: object = {}): Promise<AccessUsers> {
+  const { csrfToken } = await request<{ csrfToken: string }>("/api/owner");
+  return request<AccessUsers>(`/api/admin/access-users${path}`, {
+    method,
+    headers: { "X-CSRF-Token": csrfToken },
+    ...(method === "POST" ? { body: JSON.stringify(body) } : {}),
+    signal: AbortSignal.timeout(15000),
+  });
+}
+
 export const api = {
+  getAccess: () => request<AccessStatus>(ACCESS_PATH, { signal: AbortSignal.timeout(10000) }),
+  // The server keeps a valid code in a cookie no script can read, until the code expires.
+  enterAccess: (code: string) => request<AccessStatus>(ACCESS_PATH, {
+    method: "POST", body: JSON.stringify({ code }), signal: AbortSignal.timeout(15000),
+  }),
+  getAccessUsers: (signal?: AbortSignal) => request<AccessUsers>("/api/admin/access-users", {
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
+  }),
+  addAccessUser: (name: string, period: AccessPeriod) => changeAccess("", "POST", { name, period }),
+  renewAccessUser: (id: number, period: AccessPeriod) => changeAccess(`/${id}/renew`, "POST", { period }),
+  revokeAccessUser: (id: number) => changeAccess(`/${id}/revoke`, "POST"),
+  deleteAccessUser: (id: number) => changeAccess(`/${id}`, "DELETE"),
   changeLanguage: (language: Language) => request<{ language: Language }>("/api/language", { method: "POST", headers: { "X-App-Language": language } }),
   getStartup: () => request<StartupStatus>("/api/startup", { signal: AbortSignal.timeout(10000) }),
   getLearningNotice: () => request<LearningNotice>("/api/learning-notice", { signal: AbortSignal.timeout(10000) }),
@@ -119,8 +163,8 @@ export const api = {
     method: "POST",
     body: JSON.stringify({ termsAccepted: true, healthDataAccepted: true, version: CONSENT_VERSION }),
   }),
-  // The user accepted on the screen: keep it 30 days and tell the session, if it already exists
-  // (otherwise getSession sends it as soon as the session does).
+  // The user accepted on the screen: keep it and tell the session, if it already exists (otherwise
+  // getSession sends it as soon as the session does).
   acceptConsent: async () => {
     storeConsent();
     if (sessionAdmitted) await api.sendConsent();

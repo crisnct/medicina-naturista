@@ -200,6 +200,58 @@ export const TEXT_PARAMETERS = {
   "interface.cache_cancel": [],
   "interface.cache_cleared": [],
   "interface.cache_failed": [],
+  "interface.access_code_label": [],
+  "interface.access_code_request": [
+    "name"
+  ],
+  "interface.access_lost": [],
+  "interface.access_title": [],
+  "interface.access_subtitle": [],
+  "interface.access_open": [],
+  "interface.access_close": [],
+  "interface.access_add_title": [],
+  "interface.access_name_label": [],
+  "interface.access_period_label": [],
+  "interface.access_period_1h": [],
+  "interface.access_period_1m": [],
+  "interface.access_period_3m": [],
+  "interface.access_period_1y": [],
+  "interface.access_add_button": [],
+  "interface.access_column_user": [],
+  "interface.access_column_code": [],
+  "interface.access_column_expires": [],
+  "interface.access_column_actions": [],
+  "interface.access_status_expired": [],
+  "interface.access_status_revoked": [],
+  "interface.access_code_hidden": [],
+  "interface.access_copy": [
+    "name"
+  ],
+  "interface.access_copied": [],
+  "interface.access_copy_failed": [],
+  "interface.access_revoke": [],
+  "interface.access_renew": [],
+  "interface.access_delete": [],
+  "interface.access_confirm_revoke": [
+    "name"
+  ],
+  "interface.access_confirm_renew": [
+    "name"
+  ],
+  "interface.access_confirm_delete": [
+    "name"
+  ],
+  "interface.access_confirm_yes": [],
+  "interface.access_cancel": [],
+  "interface.access_empty": [],
+  "interface.access_failed": [],
+  "interface.access_license_title": [],
+  "interface.access_license_until": [
+    "moment"
+  ],
+  "interface.excerpt_note": [
+    "count"
+  ],
   "interface.generate_open_authorization": [],
   "interface.generate_eligible_fragments_prefix": [],
   "interface.generate_submit": [],
