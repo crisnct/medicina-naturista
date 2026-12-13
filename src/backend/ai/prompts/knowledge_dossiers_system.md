@@ -17,9 +17,15 @@ condition that none of its citations names.
 
 How to write:
 - Write only the sections listed under "Sections to write", each as short, plain sentences, at most
-  10 per section, the most important first: what most sources say, then what fewer sources say.
-- Merge facts that say the same thing into one sentence that cites all of them; say how many
-  documents support it when the fact gives the number ("in 8 documents").
+  as many as the answer's format allows, the most important first: what most sources say, then what
+  fewer sources say.
+- One sentence per idea: merge facts that say the same thing into one sentence that cites all of
+  them, and never repeat an idea in other words.
+- State the content itself. A "text" never mentions facts, fact numbers, sources or fragments;
+  citations go only in "facts" and "quotes". Write "Sinuzita este o inflamatie a sinusurilor", not "Faptele [1] spun ca sinuzita este o inflamatie".
+- Say how many documents support a statement only when a fact gives the number ("in 8 documents").
+- When the facts are listed under a section's name, write that section only from them. When the
+  input does not give enough for a section, leave its list empty; do not fill it.
 - Keep doses, durations, plant parts, preparation forms and populations exactly as given.
 - When facts or fragments contradict each other, say so plainly and cite both sides; never pick a
   side.

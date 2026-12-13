@@ -41,6 +41,7 @@ from backend.core.learning import (
     FORMULA_LEVEL,
     INDEX_LEVEL,
     LEVELS,
+    BuildJobs,
     EmbedLoadState,
     GenerationState,
     LearningNotice,
@@ -50,6 +51,7 @@ from backend.core.learning import (
     learning_eta,
     learning_in_progress,
     learning_state,
+    notice_activity,
     plan_start,
     published_levels,
     removal_confirmation,
@@ -246,11 +248,21 @@ class LearningControl:
                 snapshot = self._snapshot()
                 jobs = self._runtime.knowledge_jobs() if self._runtime is not None else None
                 in_progress = learning_in_progress(snapshot, jobs)
-                eta = learning_eta(self.state()) if in_progress and jobs is not None else None
-                notice: LearningNotice = {"inProgress": in_progress, "etaSeconds": eta}
+                notice: LearningNotice = {
+                    "inProgress": in_progress,
+                    "etaSeconds": None,
+                    "activity": None,
+                    "queue": [],
+                }
+                # Without the agent's jobs nothing tells which level is at work.
+                if in_progress and jobs is not None:
+                    state = self._state(snapshot, jobs)
+                    notice["etaSeconds"] = learning_eta(state)
+                    notice["activity"] = notice_activity(snapshot, state)
+                    notice["queue"] = state["queue"]
             except Exception:
                 logger.warning("learning_notice_unavailable", exc_info=True)
-                notice = {"inProgress": False, "etaSeconds": None}
+                notice = {"inProgress": False, "etaSeconds": None, "activity": None, "queue": []}
             self._notice = (now, notice)
             return notice
 
@@ -265,16 +277,19 @@ class LearningControl:
             )
         return self._runtime
 
-    def state(self) -> LearningState:
-        jobs = self._runtime.knowledge_jobs() if self._runtime is not None else None
-        state = learning_state(
-            self._snapshot(),
+    def _state(self, snapshot: LearningSnapshot, jobs: BuildJobs | None) -> LearningState:
+        return learning_state(
+            snapshot,
             jobs,
             self._models,
             self._prompts(),
             self._languages,
             CONSOLIDATION_VERSION,
         )
+
+    def state(self) -> LearningState:
+        jobs = self._runtime.knowledge_jobs() if self._runtime is not None else None
+        state = self._state(self._snapshot(), jobs)
         if self._meter is not None:
             for level in state["levels"]:
                 # Levels 3-7, and level 2 on vLLM, are catalog names; the other models (the

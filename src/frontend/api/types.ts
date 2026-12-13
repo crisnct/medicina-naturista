@@ -97,7 +97,7 @@ export interface GenerateMessage extends MessageIdentity {
 }
 
 export type ReportModel = "ollama-gemma4:12b" | "ollama-gemma3:1b" | "ollama-qwen3.5:9b" | "ollama-qwen3.5:4b"
-  | "ollama-ministral-3:8b" | "ollama-deepseek-r1:8b" | "vllm-qwen3.5:4b" | "vllm-gemma4:e2b"
+  | "ollama-ministral-3:8b" | "ollama-deepseek-r1:8b" | "vllm-qwen3.5:4b" | "vllm-qwen3.5:9b" | "vllm-gemma4:e2b"
   | "colibri-qwen3.8-flash-next:125b" | "deepseek-flash" | "huggingface-deepseek-v4-flash" | "grok-4.3";
 
 export type ReportEffort = "low" | "medium" | "high";
@@ -427,6 +427,19 @@ export interface SessionResponse {
 export interface LearningNotice {
   inProgress: boolean;
   etaSeconds: number | null;
+  activity: LearningActivity | null;
+  queue: number[];
+}
+
+// The level (9: the search formula's job) at work, its step and how far it got.
+export interface LearningActivity {
+  level: number;
+  status: "running" | "stopping" | "paused_for_report";
+  phase: string | null;
+  preparation: LearningLevelState["preparation"];
+  unitsDone: number | null;
+  unitsTotal: number | null;
+  loop: { epoch: number; written: number; population: number } | null;
 }
 
 export interface StartupStatus {
@@ -596,10 +609,12 @@ export interface LearningLanguageState {
   outdated: LearningOutdatedReason[];
   // How long the build of the published run worked, pauses left out; null when not published.
   durationSeconds: number | null;
+  // The data the published run was built on, in the level's units; null when not known.
+  datasetUnits: number | null;
 }
 
 // The dataset column of a level or of the formula (plan 2026-12-08): the sizes offered with the
-// estimated seconds of a run on each (no cache; null before a measured run), the last option being
+// estimated seconds of a run on each (null before a measured run), the last option being
 // all the data (size null); the level's total units, and the size of its scheduled job and of its
 // published run (null: all the data, or nothing scheduled or published).
 export interface LearningDatasetOption {

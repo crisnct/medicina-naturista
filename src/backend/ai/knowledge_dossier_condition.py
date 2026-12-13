@@ -13,6 +13,7 @@ import re
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 from backend.ai.knowledge_dossier_body import (
     Location,
@@ -49,6 +50,8 @@ REMEDY_TYPES = frozenset(
         "practice",
     }
 )
+# How to prepare or dose something for the condition: a remedy, never a trait of the condition.
+USAGE_RELATIONS = frozenset({"preparation", "dose"})
 # The relations a fact "condition -> remedy" (extracted the other way round at level 3) can have.
 INVERTED_REMEDY_RELATIONS = frozenset({"helps", "treats"})
 # "About the condition" groups: a fact "condition -> something" by its relation (what the
@@ -62,9 +65,13 @@ _INVERTED_GROUP = {
     "dose": "duration",
     "prevents": "course",
 }
-# A recommending sentence ends at . ! ? ; followed by space, or at a line break; at most
-# SENTENCE_CHARS around the mention when the text has no break (OCR tables, long paragraphs).
-_SENTENCE_END = re.compile(r"(?<=[.!?;])\s+|\n+")
+# A recommending sentence ends at . ! ? ; followed by space, at a blank line, before a line that
+# starts a list item, a heading or a table row, and after a heading, title or table row; a single
+# line break inside a paragraph (a wrapped or OCR line) does not end it. At most SENTENCE_CHARS
+# around the mention when the text has no break (OCR tables, long paragraphs), cut between words.
+_PUNCTUATION_END = re.compile(r"(?<=[.!?;])\s+")
+_LINE_START = re.compile(r"[ \t]*(?:[-*+\u2022\u25cf\u25aa]\s|\d{1,3}[.)]\s|#|\|)")
+_BOLD_LINE = re.compile(r"(?:\*\*|__)(?:(?!\*\*|__).)+(?:\*\*|__)[\s:.]*$")
 SENTENCE_CHARS = 400
 
 
@@ -92,6 +99,9 @@ class Recommendation:
     start: int
     end: int
     text: str
+    # The second passage of one recommendation (the condition's, after the product's), which does
+    # not count as another recommendation.
+    extra: bool = False
 
 
 @dataclass(frozen=True)
@@ -110,17 +120,80 @@ class ConditionDossier:
     fact_ids: tuple[int, ...]
     fragments: tuple[str, ...]
     quotes: Mapping[str, list[list[int]]] = field(default_factory=dict)
-    # The facts about the condition itself, for the model's short introduction.
-    about_facts: tuple[DossierFact, ...] = ()
+    # The facts about the condition itself per slot of the model's short introduction
+    # (knowledge_dossiers.INTRO_SLOTS): what it is, what causes it, what it causes.
+    intro_facts: tuple[tuple[str, tuple[DossierFact, ...]], ...] = ()
+
+
+# A line that only names what follows: a heading, all bold, all capitals, or ending in "\\".
+def is_title(line: str) -> bool:
+    stripped = line.strip()
+    if not stripped:
+        return False
+    if stripped.startswith("#") or stripped.endswith("\\") or _BOLD_LINE.fullmatch(stripped):
+        return True
+    letters = [char for char in stripped if char.isalpha()]
+    return len(letters) >= 3 and all(char.isupper() for char in letters)
+
+
+# The breaks between sentences as (end of one, start of the next), in order.
+@lru_cache(maxsize=4_096)
+def _breaks(text: str) -> tuple[tuple[int, int], ...]:
+    found = {(match.start(), match.end()) for match in _PUNCTUATION_END.finditer(text)}
+    lines = text.split("\n")
+    offset = 0
+    for index, line in enumerate(lines[:-1]):
+        offset += len(line)
+        following = lines[index + 1]
+        if (
+            not line.strip()
+            or not following.strip()
+            or _LINE_START.match(following)
+            or is_title(line)
+            or line.lstrip().startswith("|")
+        ):
+            found.add((offset, offset + 1))
+        offset += 1
+    return tuple(sorted(found))
+
+
+# The sentence around a mention [start, end) of `text`, without the breaks around it.
+def _sentence(text: str, start: int, end: int) -> tuple[int, int]:
+    breaks = _breaks(text)
+    left = max((after for _before, after in breaks if after <= start), default=0)
+    right = min((before for before, _after in breaks if before >= end), default=len(text))
+    while left < start and text[left].isspace():
+        left += 1
+    while right > end and text[right - 1].isspace():
+        right -= 1
+    return left, right
 
 
 # The sentence around a mention [start, end) of `text`: from the previous sentence end to the next,
-# within SENTENCE_CHARS around the mention.
+# within SENTENCE_CHARS around the mention, cut between words. A sentence that is only a title says
+# nothing by itself, so it takes the sentence after it too.
 def sentence_span(text: str, start: int, end: int) -> tuple[int, int]:
-    before = max((match.end() for match in _SENTENCE_END.finditer(text, 0, start)), default=0)
-    after_match = _SENTENCE_END.search(text, end)
-    after = after_match.start() if after_match else len(text)
-    return max(before, start - SENTENCE_CHARS // 2), min(after, end + SENTENCE_CHARS // 2)
+    left, right = _sentence(text, start, end)
+    if "\n" not in text[left:right] and is_title(text[left:right]):
+        following = right
+        while following < len(text) and text[following].isspace():
+            following += 1
+        if following < len(text):
+            right = _sentence(text, following, following + 1)[1]
+    low, high = start - SENTENCE_CHARS // 2, end + SENTENCE_CHARS // 2
+    if left < low:
+        cut = low
+        while cut < start and not text[cut - 1].isspace():
+            cut += 1
+        left = cut
+    if right > high:
+        cut = high
+        while cut > end and not text[cut].isspace():
+            cut -= 1
+        while cut > end and text[cut - 1].isspace():
+            cut -= 1
+        right = cut
+    return left, right
 
 
 # A fact "condition -> X" written as a description of the condition ("sinuzita este ...",
@@ -151,7 +224,12 @@ def _sort(key: str, name: str, facts: Iterable[DossierFact]) -> _Sorted:
         towards = fact.object_key == key and fact.subject_key != key
         from_condition = fact.subject_key == key and fact.object_key != key
         if towards:
-            if fact.relation in POSITIVE_RELATIONS and fact.subject_key.startswith("herb:"):
+            if fact.relation in USAGE_RELATIONS and fact.subject_key.startswith("herb:"):
+                result.herbs[fact.subject_key].append(fact)
+            elif fact.relation in USAGE_RELATIONS:
+                remedy = "" if fact.subject_key.startswith("condition:") else fact.subject
+                result.remedies[remedy].append(fact)
+            elif fact.relation in POSITIVE_RELATIONS and fact.subject_key.startswith("herb:"):
                 result.herbs[fact.subject_key].append(fact)
             elif fact.relation in POSITIVE_RELATIONS and fact.subject_type in REMEDY_TYPES:
                 remedy = "" if fact.subject_key.startswith("condition:") else fact.subject
@@ -172,8 +250,13 @@ def _sort(key: str, name: str, facts: Iterable[DossierFact]) -> _Sorted:
                 result.remedies[fact.object].append(fact)
             elif fact.relation in NEGATIVE_RELATIONS:
                 result.avoid.append(fact)
+            elif fact.relation == "preparation":
+                result.remedies[""].append(fact)
             else:
                 result.about[_INVERTED_GROUP.get(fact.relation, "property")].append(fact)
+        # Both ends are the condition: how to treat it, without a remedy's name.
+        elif fact.relation in USAGE_RELATIONS:
+            result.remedies[""].append(fact)
         else:
             result.about["other"].append(fact)
     return result
@@ -354,13 +437,18 @@ def condition_dossier(
             )
         )
 
-    about_facts = tuple(
-        fact for group in ABOUT_GROUPS for fact in sorted_facts.about.get(group, [])
+    # The introduction is written from what the condition is, what causes it and what it causes;
+    # its course, duration and prevention stay listed only.
+    by_group = sorted_facts.about
+    intro_facts = (
+        ("definition", tuple(f for f in by_group.get("property", []) if f.relation == "property")),
+        ("causes", tuple(by_group.get("cause", []))),
+        ("effects", tuple(by_group.get("effect", []))),
     )
     return ConditionDossier(
         tuple(sections),
         tuple(used),
         tuple(quotes),
         {sha: sorted(spans) for sha, spans in quotes.items()},
-        about_facts,
+        intro_facts,
     )

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-12T18:29:54.197Z",
-    "fileCount": 952,
+    "lastScanned": "2026-12-13T08:57:49.829Z",
+    "fileCount": 976,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "2435034e396f89a0bb756bdb2941e1adece4fcdae196a27de803c7050de8ad0b",
-    "storeUpdatedAt": "2026-12-12T18:29:54.210Z",
-    "rootHash": "33048a516a6a5347"
+    "renderedHash": "388d7b8012c925f280cee1264acdec1f5349f757e79305daced1c9323d007344",
+    "storeUpdatedAt": "2026-12-13T08:57:49.884Z",
+    "rootHash": "5e37f4ba5cb65188"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -27866,6 +27866,854 @@
           "tokens": 356
         }
       ]
+    },
+    "aiWork/l4-referinta/masura.py": {
+      "description": "Read-only: the numbers of plan L4's table 1.1, for a stored level 4 run or for the plans the code",
+      "tokens": 3009,
+      "hash": "e6ac863fdf1ce49f",
+      "size": 10530,
+      "mtimeMs": 1797101372070.2615,
+      "updatedAt": "2026-12-12T18:49:32.389Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "fold",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 39,
+          "tokens": 22
+        },
+        {
+          "name": "walk",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 45,
+          "tokens": 30
+        },
+        {
+          "name": "nodes",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 52,
+          "tokens": 54
+        },
+        {
+          "name": "computed_metrics",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 76,
+          "tokens": 307
+        },
+        {
+          "name": "sentence_metrics",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 101,
+          "tokens": 293
+        },
+        {
+          "name": "counted_fragments",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 119,
+          "tokens": 239
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 120,
+          "endLine": 137,
+          "tokens": 190
+        },
+        {
+          "name": "herb_names_by_key",
+          "kind": "fn",
+          "startLine": 138,
+          "endLine": 146,
+          "tokens": 84
+        },
+        {
+          "name": "fact_relations",
+          "kind": "fn",
+          "startLine": 147,
+          "endLine": 157,
+          "tokens": 86
+        },
+        {
+          "name": "report_run",
+          "kind": "fn",
+          "startLine": 158,
+          "endLine": 199,
+          "tokens": 448
+        },
+        {
+          "name": "report_plans",
+          "kind": "fn",
+          "startLine": 200,
+          "endLine": 279,
+          "tokens": 900
+        }
+      ]
+    },
+    "aiWork/reading/make_page.py": {
+      "description": "The doctor's page turn from one picture on a blue screen.",
+      "tokens": 3100,
+      "hash": "997d6774abe94ec7",
+      "size": 10850,
+      "mtimeMs": 1797101717035.4211,
+      "updatedAt": "2026-12-12T18:55:17.411Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "key_picture",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 61,
+          "tokens": 289
+        },
+        {
+          "name": "catmull",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 75,
+          "tokens": 144
+        },
+        {
+          "name": "mesh",
+          "kind": "fn",
+          "startLine": 76,
+          "endLine": 90,
+          "tokens": 216
+        },
+        {
+          "name": "inside_above_contour",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 96,
+          "tokens": 56
+        },
+        {
+          "name": "paper_textures",
+          "kind": "fn",
+          "startLine": 97,
+          "endLine": 127,
+          "tokens": 455
+        },
+        {
+          "name": "draw_leaf",
+          "kind": "fn",
+          "startLine": 128,
+          "endLine": 156,
+          "tokens": 440
+        },
+        {
+          "name": "compose",
+          "kind": "fn",
+          "startLine": 157,
+          "endLine": 194,
+          "tokens": 546
+        },
+        {
+          "name": "small",
+          "kind": "fn",
+          "startLine": 195,
+          "endLine": 205,
+          "tokens": 135
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 206,
+          "endLine": 230,
+          "tokens": 308
+        }
+      ]
+    },
+    "aiWork/l4-referinta/grupare.py": {
+      "description": "F6 of plan L4: the free facts' grouping constants, on the published RO level 3 (read-only, CPU).",
+      "tokens": 1161,
+      "hash": "f96aab8f636746b3",
+      "size": 4061,
+      "mtimeMs": 1797102153962.682,
+      "updatedAt": "2026-12-12T19:02:34.207Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "labels_of",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 46,
+          "tokens": 47
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 93,
+          "tokens": 738
+        }
+      ]
+    },
+    "aiWork/l4-referinta/rutare.tsv": {
+      "description": "",
+      "tokens": 1199,
+      "hash": "5f380695300b3508",
+      "size": 4495,
+      "mtimeMs": 1797102241251.0688,
+      "updatedAt": "2026-12-12T19:04:01.652Z",
+      "source": "hook"
+    },
+    "aiWork/l4-referinta/rutare.py": {
+      "description": "F7 of plan L4: which text a condition dossier's vector is made of, measured on rutare.tsv.",
+      "tokens": 1500,
+      "hash": "753c61565ecb899e",
+      "size": 5249,
+      "mtimeMs": 1797102242602.6875,
+      "updatedAt": "2026-12-12T19:04:03.036Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "new_text",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 49,
+          "tokens": 197
+        },
+        {
+          "name": "best",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 54,
+          "tokens": 60
+        },
+        {
+          "name": "report",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 72,
+          "tokens": 284
+        },
+        {
+          "name": "unit",
+          "kind": "fn",
+          "startLine": 73,
+          "endLine": 77,
+          "tokens": 45
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 78,
+          "endLine": 117,
+          "tokens": 551
+        }
+      ]
+    },
+    "aiWork/l4-referinta/esantion.py": {
+      "description": "F0 of plan L4: a fixed sample of run 104 (30 conditions with an introduction, 30 products, 30",
+      "tokens": 439,
+      "hash": "5e54669ba41ce8d0",
+      "size": 1534,
+      "mtimeMs": 1797102243895.0056,
+      "updatedAt": "2026-12-12T19:04:04.284Z",
+      "source": "hook"
+    },
+    "aiWork/l4-referinta/README.md": {
+      "description": "Project documentation",
+      "tokens": 377,
+      "hash": "df7a69944debcce7",
+      "size": 1507,
+      "mtimeMs": 1797102301939.6528,
+      "updatedAt": "2026-12-12T19:05:02.377Z",
+      "source": "hook"
+    },
+    "aiWork/reading/make_hand.py": {
+      "description": "The doctor turning a page by hand, from three pictures on a blue screen.",
+      "tokens": 3644,
+      "hash": "3475a95737cc5ef3",
+      "size": 12753,
+      "mtimeMs": 1797102545073.0505,
+      "updatedAt": "2026-12-12T19:09:05.410Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ease",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 52,
+          "tokens": 13
+        },
+        {
+          "name": "keyed",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 58,
+          "tokens": 57
+        },
+        {
+          "name": "polygon",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 64,
+          "tokens": 62
+        },
+        {
+          "name": "over",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 68,
+          "tokens": 28
+        },
+        {
+          "name": "changed",
+          "kind": "fn",
+          "startLine": 69,
+          "endLine": 80,
+          "tokens": 194
+        },
+        {
+          "name": "spline_maps",
+          "kind": "fn",
+          "startLine": 81,
+          "endLine": 110,
+          "tokens": 332
+        },
+        {
+          "name": "warp",
+          "kind": "fn",
+          "startLine": 111,
+          "endLine": 114,
+          "tokens": 36
+        },
+        {
+          "name": "Scene",
+          "kind": "class",
+          "startLine": 115,
+          "endLine": 220,
+          "tokens": 1625
+        },
+        {
+          "name": "finish",
+          "kind": "fn",
+          "startLine": 221,
+          "endLine": 228,
+          "tokens": 103
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 229,
+          "endLine": 272,
+          "tokens": 510
+        }
+      ]
+    },
+    "aiWork/reading/make_flip.py": {
+      "description": "The page turn without flicker: every moving pixel comes from one picture.",
+      "tokens": 1750,
+      "hash": "df6495f4143235fe",
+      "size": 6122,
+      "mtimeMs": 1797104219860.0486,
+      "updatedAt": "2026-12-12T19:37:00.128Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ease",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 43,
+          "tokens": 22
+        },
+        {
+          "name": "Scene",
+          "kind": "class",
+          "startLine": 44,
+          "endLine": 108,
+          "tokens": 972
+        },
+        {
+          "name": "timeline",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 121,
+          "tokens": 130
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 136,
+          "tokens": 155
+        }
+      ]
+    },
+    "aiWork/xmind-l0/data.py": {
+      "description": "One source for the workbook's texts and the attached notes. Markdown; notes strip ` and **.",
+      "tokens": 9444,
+      "hash": "10833b952272c460",
+      "size": 33067,
+      "mtimeMs": 1797136644201.291,
+      "updatedAt": "2026-12-13T04:37:24.493Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "review",
+          "kind": "fn",
+          "startLine": 5,
+          "endLine": 13,
+          "tokens": 211
+        },
+        {
+          "name": "stage",
+          "kind": "fn",
+          "startLine": 14,
+          "endLine": 134,
+          "tokens": 9200
+        }
+      ]
+    },
+    "aiWork/xmind-l0/build.py": {
+      "description": "else: plain, title, note, newtopic + 2 more",
+      "tokens": 2048,
+      "hash": "021b88b5f91550bb",
+      "size": 7179,
+      "mtimeMs": 1797136645628.254,
+      "updatedAt": "2026-12-13T04:37:26.299Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "plain",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 33,
+          "tokens": 18
+        },
+        {
+          "name": "title",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 37,
+          "tokens": 15
+        },
+        {
+          "name": "note",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 41,
+          "tokens": 21
+        },
+        {
+          "name": "newtopic",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 49,
+          "tokens": 95
+        },
+        {
+          "name": "box",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 116,
+          "tokens": 1036
+        },
+        {
+          "name": "walk",
+          "kind": "fn",
+          "startLine": 117,
+          "endLine": 161,
+          "tokens": 634
+        }
+      ]
+    },
+    "aiWork/xmind-l0/check.py": {
+      "description": "/*.py\"), *R.glob(\"src/scripts/*.py\"), *R.glob(\"src/backend/index_sql/*.sql\"), R / \"docker-compose.ya",
+      "tokens": 833,
+      "hash": "ce1f1c1a58203919",
+      "size": 2914,
+      "mtimeMs": 1797136666644.0562,
+      "updatedAt": "2026-12-13T04:37:47.410Z",
+      "source": "hook"
+    },
+    "aiWork/l1-diagram/gen.py": {
+      "description": "v, e, side, step",
+      "tokens": 3198,
+      "hash": "1ead20ed8709c4ac",
+      "size": 11190,
+      "mtimeMs": 1797137088357.9897,
+      "updatedAt": "2026-12-13T04:44:48.597Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "v",
+          "kind": "fn",
+          "startLine": 10,
+          "endLine": 17,
+          "tokens": 109
+        },
+        {
+          "name": "e",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 40,
+          "tokens": 450
+        },
+        {
+          "name": "side",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 65,
+          "tokens": 384
+        },
+        {
+          "name": "step",
+          "kind": "fn",
+          "startLine": 66,
+          "endLine": 69,
+          "tokens": 18
+        },
+        {
+          "name": "dec",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 175,
+          "tokens": 2202
+        }
+      ]
+    },
+    "aiWork/xmind-convert/convert.py": {
+      "description": "One-off conversion of architecture/*.xmind into .drawio: one page per sheet, every title, note,",
+      "tokens": 5650,
+      "hash": "6293cf02c2c1a1a5",
+      "size": 19776,
+      "mtimeMs": 1797137552904.4922,
+      "updatedAt": "2026-12-13T04:52:33.133Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "fix",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 51,
+          "tokens": 22
+        },
+        {
+          "name": "lines_of",
+          "kind": "fn",
+          "startLine": 52,
+          "endLine": 67,
+          "tokens": 172
+        },
+        {
+          "name": "height",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 77,
+          "tokens": 84
+        },
+        {
+          "name": "rich",
+          "kind": "fn",
+          "startLine": 78,
+          "endLine": 81,
+          "tokens": 24
+        },
+        {
+          "name": "norm",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 85,
+          "tokens": 28
+        },
+        {
+          "name": "Topic",
+          "kind": "class",
+          "startLine": 86,
+          "endLine": 104,
+          "tokens": 204
+        },
+        {
+          "name": "Page",
+          "kind": "class",
+          "startLine": 105,
+          "endLine": 130,
+          "tokens": 406
+        },
+        {
+          "name": "style_of",
+          "kind": "fn",
+          "startLine": 131,
+          "endLine": 139,
+          "tokens": 154
+        },
+        {
+          "name": "outline",
+          "kind": "fn",
+          "startLine": 140,
+          "endLine": 148,
+          "tokens": 88
+        },
+        {
+          "name": "Workbook",
+          "kind": "class",
+          "startLine": 149,
+          "endLine": 415,
+          "tokens": 3977
+        }
+      ]
+    },
+    "aiWork/xmind-convert/docs.py": {
+      "description": "edit",
+      "tokens": 2399,
+      "hash": "8c073ac5ba5f6a96",
+      "size": 8418,
+      "mtimeMs": 1797137771136.4963,
+      "updatedAt": "2026-12-13T04:56:11.861Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "edit",
+          "kind": "fn",
+          "startLine": 4,
+          "endLine": 100,
+          "tokens": 2395
+        }
+      ]
+    },
+    "aiWork/l2-diagram/gen.py": {
+      "description": "v, e, side, step",
+      "tokens": 3179,
+      "hash": "523683bac6de2eda",
+      "size": 11130,
+      "mtimeMs": 1797138084978.9895,
+      "updatedAt": "2026-12-13T05:01:25.221Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "v",
+          "kind": "fn",
+          "startLine": 10,
+          "endLine": 17,
+          "tokens": 109
+        },
+        {
+          "name": "e",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 42,
+          "tokens": 486
+        },
+        {
+          "name": "side",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 67,
+          "tokens": 387
+        },
+        {
+          "name": "step",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 71,
+          "tokens": 18
+        },
+        {
+          "name": "dec",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 174,
+          "tokens": 2145
+        }
+      ]
+    },
+    "aiWork/l2-diagram/docs.py": {
+      "description": "edit",
+      "tokens": 471,
+      "hash": "d4af2111f9db5698",
+      "size": 1661,
+      "mtimeMs": 1797138109231.9233,
+      "updatedAt": "2026-12-13T05:01:49.464Z",
+      "source": "hook"
+    },
+    "aiWork/l3-diagram/gen.py": {
+      "description": "v, e, side, step",
+      "tokens": 3300,
+      "hash": "ad188e37ee3559c1",
+      "size": 11556,
+      "mtimeMs": 1797138221266.8235,
+      "updatedAt": "2026-12-13T05:03:42.065Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "v",
+          "kind": "fn",
+          "startLine": 10,
+          "endLine": 17,
+          "tokens": 109
+        },
+        {
+          "name": "e",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 42,
+          "tokens": 476
+        },
+        {
+          "name": "side",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 67,
+          "tokens": 397
+        },
+        {
+          "name": "step",
+          "kind": "fn",
+          "startLine": 68,
+          "endLine": 71,
+          "tokens": 18
+        },
+        {
+          "name": "dec",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 179,
+          "tokens": 2265
+        }
+      ]
+    },
+    "aiWork/l3-diagram/docs.py": {
+      "description": "edit",
+      "tokens": 491,
+      "hash": "4a12f4b2d208522d",
+      "size": 1732,
+      "mtimeMs": 1797138272166.2214,
+      "updatedAt": "2026-12-13T05:04:32.903Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-13-reducere-risc-juridic.md": {
+      "description": "Plan: reducerea riscului juridic al aplicatiei NaturaMind",
+      "tokens": 9195,
+      "hash": "c82975d97e1d1fee",
+      "size": 36783,
+      "mtimeMs": 1797142913623.4084,
+      "updatedAt": "2026-12-13T06:21:53.984Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-13-integrare-qwen35-9b-awq-vllm.md": {
+      "description": "Plan: `cyankiwi/Qwen3.5-9B-AWQ-4bit` prin vLLM, ca model pentru rapoarte",
+      "tokens": 2327,
+      "hash": "fd10f165d1e51ed6",
+      "size": 9306,
+      "mtimeMs": 1797149854695.7368,
+      "updatedAt": "2026-12-13T08:17:34.980Z",
+      "source": "hook"
+    },
+    "aiWork/reading/make_desk.py": {
+      "description": "The writing scene's two pictures: the desk without the writing hand, and that hand cut out.",
+      "tokens": 1094,
+      "hash": "0bc07b60630247b2",
+      "size": 3827,
+      "mtimeMs": 1797152081617.159,
+      "updatedAt": "2026-12-13T08:54:41.872Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "traced",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 36,
+          "tokens": 318
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 79,
+          "tokens": 623
+        }
+      ]
+    },
+    "src/frontend/lib/writingMotion.ts": {
+      "description": "How the pen of the writing scene moves, in the picture's own pixels: three short lines of",
+      "tokens": 1140,
+      "hash": "d32e085aa7bacd3b",
+      "size": 3990,
+      "mtimeMs": 1797152188530.0098,
+      "updatedAt": "2026-12-13T08:56:29.322Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Sample",
+          "kind": "section",
+          "startLine": 20,
+          "endLine": 26,
+          "tokens": 37
+        },
+        {
+          "name": "baseline",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 28,
+          "tokens": 21
+        },
+        {
+          "name": "ease",
+          "kind": "fn",
+          "startLine": 29,
+          "endLine": 31,
+          "tokens": 34
+        },
+        {
+          "name": "letterHeight",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 33,
+          "tokens": 30
+        },
+        {
+          "name": "travel",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 46,
+          "tokens": 121
+        },
+        {
+          "name": "writeWord",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 60,
+          "tokens": 157
+        },
+        {
+          "name": "writePage",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 82,
+          "tokens": 216
+        },
+        {
+          "name": "inkUpTo",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 92,
+          "tokens": 97
+        },
+        {
+          "name": "writingPose",
+          "kind": "fn",
+          "startLine": 93,
+          "endLine": 112,
+          "tokens": 218
+        }
+      ]
+    },
+    "src/frontend/components/WritingDoctor.tsx": {
+      "description": "The doctor writing at the desk: the hand moves over the still picture and the ink appears under",
+      "tokens": 434,
+      "hash": "599ae1c0856170f0",
+      "size": 1517,
+      "mtimeMs": 1797152269071.0083,
+      "updatedAt": "2026-12-13T08:57:49.825Z",
+      "source": "hook"
     }
   },
   "preamble": [

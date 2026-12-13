@@ -19,7 +19,7 @@ import logging
 import random
 import time
 from collections import deque
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextlib import ExitStack
 from dataclasses import dataclass, field
@@ -32,16 +32,24 @@ from backend.ai.herb_product_safety_repository import active_product_safety_run
 from backend.ai.herb_run_cache import active_run
 from backend.ai.index_state import index_reader
 from backend.ai.knowledge_dossier_body import EMBEDDING_TEXT_VERSION, dossier_json, render_text
+from backend.ai.knowledge_dossier_free import grouping_keys
 from backend.ai.knowledge_dossier_inputs import (
     DossierPlan,
+    FreeGrouping,
     dossier_plans,
     free_facts,
     free_plans,
+    group_free,
 )
 from backend.ai.knowledge_dossiers import (
+    BODY_SECTION,
     MAX_OUTPUT_TOKENS,
+    RETRY_NOTE,
+    DossierFact,
     DossierRequest,
     ParsedAnswer,
+    better_answer,
+    needs_retry,
     parse_answer,
     prompt_sha256,
     quote_spans,
@@ -53,7 +61,6 @@ from backend.ai.knowledge_dossiers import (
 )
 from backend.ai.knowledge_facts import CatalogLinker
 from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewItem
-from backend.ai.vllm_embed_server import running_embedding_server
 from backend.config import Settings
 from backend.core.errors import ApplicationError
 from backend.core.language import Language
@@ -81,6 +88,11 @@ logger = logging.getLogger("naturist.knowledge")
 LEVEL = DOSSIERS_LEVEL
 SAMPLE_SEED = 20261129
 REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l2-sample"
+# The unlinked product names of a run (plan L4 C7): the first of them in the counters, all in a file.
+UNLINKED_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l4-unlinked"
+UNLINKED_COUNTED = 50
+# The model name under which the free facts' grouping is cached (plan L4 P2).
+GROUPING_CACHE = "grouping"
 # The model's kind of subject, in the message.
 _SUBJECT_KINDS = {
     "condition": "medical condition",
@@ -111,11 +123,10 @@ class _Slot:
     messages: list[str]
     keys: list[str]
     answers: list[ParsedAnswer | None]
-    cached: frozenset[str] = frozenset()
-
-    @property
-    def asked(self) -> bool:
-        return any(key not in self.cached for key in self.keys)
+    # Whether any of its requests went to the model (else the cache answered them all).
+    asked: bool = False
+    # The first answer of a request asked once more, by the request's index.
+    first: dict[int, ParsedAnswer] = field(default_factory=dict)
 
     @property
     def complete(self) -> bool:
@@ -213,13 +224,32 @@ class LevelTwoBuild:
         messages = [user_message(plan.subject.title, kind, request) for request in plan.requests]
         keys = [request_key(message, self.prompt_sha, self.model.choice) for message in messages]
         cached = self.repository.cached_outputs(keys, self.prompt_sha, self.model.choice)
-        answers: list[ParsedAnswer | None] = [
-            self._parse(cached[key], plan, request) if key in cached else None
-            for key, request in zip(keys, plan.requests, strict=True)
-        ]
+        slot = _Slot(plan, messages, keys, [None] * len(keys))
         self._add("requests", len(keys))
         self._add("cache_hits", len(cached))
-        return _Slot(plan, messages, keys, answers, frozenset(cached))
+        for index, key in enumerate(keys):
+            if key in cached:
+                self._accept(slot, index, self._parse(cached[key], plan, plan.requests[index]))
+        return slot
+
+    # Takes the answer to one request. A cut off one, or one with fewer valid sentences than asked
+    # for, is asked once more (plan L4 D4), with its own message and so its own cache key; the
+    # better of the two answers is kept. An unanswered retry leaves the answer empty, with the
+    # request's message and key replaced by the retry's, for the model.
+    def _accept(self, slot: _Slot, index: int, parsed: ParsedAnswer) -> None:
+        request = slot.plan.requests[index]
+        first = slot.first.get(index)
+        if first is None and needs_retry(parsed, request):
+            slot.first[index] = parsed
+            slot.messages[index] = f"{slot.messages[index]}\n\n{RETRY_NOTE}"
+            slot.keys[index] = request_key(slot.messages[index], self.prompt_sha, self.model.choice)
+            self._add("requests_retried")
+            key = slot.keys[index]
+            cached = self.repository.cached_outputs([key], self.prompt_sha, self.model.choice)
+            if key in cached:
+                self._accept(slot, index, self._parse(cached[key], slot.plan, request))
+            return
+        slot.answers[index] = parsed if first is None else better_answer(first, parsed)
 
     # The model's raw answer as cached, checked sentence by sentence: a truncated answer or one that
     # is not the promised JSON gives no sentences; the dossier keeps its computed part.
@@ -229,7 +259,7 @@ class LevelTwoBuild:
         if output.get("truncated") or not isinstance(output.get("content"), str):
             return ParsedAnswer(failed=True)
         return parse_answer(
-            output["content"], request, plan.subject.key, self.linker, self.language
+            output["content"], request, plan.subject.key, self.linker, self.language, plain=True
         )
 
     # Runs in a worker thread: the raw answer, cached by the main thread as it is.
@@ -293,7 +323,7 @@ class LevelTwoBuild:
         sections: dict[str, list[dict[str, Any]]] = {section: [] for section in plan.sections}
         for answer in answers:
             for section, sentences in answer.sections.items():
-                sections.setdefault(section, []).extend(
+                sections.setdefault(BODY_SECTION.get(section, section), []).extend(
                     {
                         "text": sentence.text,
                         "facts": list(sentence.fact_ids),
@@ -304,7 +334,13 @@ class LevelTwoBuild:
             for counter, value in answer.counters.items():
                 self._add(counter, value)
         body = dossier_json(
-            plan.subject.kind, title, sections, plan.computed, plan.footer or "", self.language
+            plan.subject.kind,
+            title,
+            sections,
+            plan.computed,
+            plan.footer or "",
+            self.language,
+            plan.names,
         )
         failed = sum(1 for answer in answers if answer.failed)
         self._add("requests_failed", failed)
@@ -327,7 +363,13 @@ class LevelTwoBuild:
         }
         input_sha = sha256_text(
             json.dumps(
-                [plan.subject.unit, slot.keys, list(plan.computed), self.prompt_sha],
+                [
+                    plan.subject.unit,
+                    slot.keys,
+                    list(plan.computed),
+                    list(plan.names),
+                    self.prompt_sha,
+                ],
                 ensure_ascii=False,
             )
         )
@@ -361,9 +403,23 @@ class LevelTwoBuild:
     def _collect(self, future: Future[dict[str, Any]], slot: _Slot, index: int) -> None:
         output = future.result()
         self.repository.store_output(slot.keys[index], self.prompt_sha, self.model.choice, output)
-        slot.answers[index] = self._parse(output, slot.plan, slot.plan.requests[index])
+        self._accept(slot, index, self._parse(output, slot.plan, slot.plan.requests[index]))
         if slot.complete:
             self._finish(slot)
+
+    # Whether any request of the plans still has to be asked, so the server is worth starting.
+    def _needs_model(self, plans: Sequence[DossierPlan]) -> bool:
+        keys = [
+            request_key(
+                user_message(plan.subject.title, _SUBJECT_KINDS[plan.subject.kind], request),
+                self.prompt_sha,
+                self.model.choice,
+            )
+            for plan in plans
+            for request in plan.requests
+        ]
+        cached = self.repository.cached_outputs(keys, self.prompt_sha, self.model.choice)
+        return any(key not in cached for key in keys)
 
     def write(self, plans: Sequence[DossierPlan]) -> None:
         started = time.monotonic()
@@ -373,10 +429,40 @@ class LevelTwoBuild:
         waiting: deque[tuple[_Slot, int, int]] = deque()
         in_flight = 0
         pool = ThreadPoolExecutor(self.model.parallel)
+        # The server starts in a thread of its own, so the computed dossiers are written meanwhile.
+        starter = ThreadPoolExecutor(1)
         server = ExitStack()
+        starting: Future[float] | None = None
+        ready = False
+        waited = 0.0
+
+        def start() -> float:
+            began = time.monotonic()
+            server.enter_context(self.model.serving(self.stop))
+            return time.monotonic() - began
+
+        def need_server() -> None:
+            nonlocal starting
+            if starting is None:
+                starting = starter.submit(start)
+
+        def queue(slot: _Slot) -> None:
+            for index, answer in enumerate(slot.answers):
+                if answer is None:
+                    need_server()
+                    slot.asked = True
+                    tokens = request_tokens(self.prompt, slot.messages[index])
+                    waiting.append((slot, index, tokens))
 
         def send() -> None:
-            nonlocal in_flight
+            nonlocal in_flight, ready, waited
+            if waiting and not ready:
+                assert starting is not None
+                began = time.monotonic()
+                self.counters["server_start_seconds"] = round(starting.result(), 1)
+                waited += time.monotonic() - began
+                ready = True
+                self._speed_mark = (time.monotonic(), self._model_units)
             while waiting and len(pending) < self.model.parallel:
                 slot, index, tokens = waiting[0]
                 if pending and in_flight + tokens > INFLIGHT_TOKENS:
@@ -392,6 +478,10 @@ class LevelTwoBuild:
                 slot, index, tokens = pending.pop(future)
                 in_flight -= tokens
                 self._collect(future, slot, index)
+                # A retry of this request goes to the front, so its dossier is finished first.
+                if slot.answers[index] is None:
+                    retry = request_tokens(self.prompt, slot.messages[index])
+                    waiting.appendleft((slot, index, retry))
             if not self._stop_requested():
                 send()
             if time.monotonic() - reported >= PROGRESS_SECONDS:
@@ -399,35 +489,37 @@ class LevelTwoBuild:
                 self._log_progress()
 
         try:
-            with server:
-                for plan in plans:
-                    if self._stop_requested():
-                        break
-                    began = time.monotonic()
-                    slot = self._prepare(plan)
-                    for index, answer in enumerate(slot.answers):
-                        if answer is None:
-                            if self._speed_mark is None:
-                                server.enter_context(self.model.serving(self.stop))
-                                self._speed_mark = (time.monotonic(), self._model_units)
-                            tokens = request_tokens(self.prompt, slot.messages[index])
-                            waiting.append((slot, index, tokens))
-                    if slot.complete:
-                        self._finish(slot, began)
-                    send()
-                    # The next dossier is prepared only once every request so far is sent.
-                    while waiting and not self._stop_requested():
-                        drain(block=True)
-                    drain(block=False)
-                # On a stop the requests not sent are dropped; the answers received are cached.
+            if self._needs_model(plans):
+                need_server()
+            # The computed dossiers (no request) first: they need no server.
+            for plan in sorted(plans, key=lambda plan: bool(plan.requests)):
+                if self._stop_requested():
+                    break
+                began = time.monotonic()
+                slot = self._prepare(plan)
+                queue(slot)
+                if slot.complete:
+                    self._finish(slot, began)
+                send()
+                # The next dossier is prepared only once every request so far is sent.
+                while waiting and not self._stop_requested():
+                    drain(block=True)
+                drain(block=False)
+            # On a stop the requests not sent are dropped; the answers received are cached.
+            while True:
                 if self._stop_requested():
                     waiting.clear()
-                while pending:
-                    drain(block=True)
+                if not pending:
+                    if not waiting:
+                        break
+                    send()
+                drain(block=True)
         finally:
             pool.shutdown(wait=True, cancel_futures=True)
+            starter.shutdown(wait=True)
+            server.close()
         self.counters["writing_seconds"] = round(
-            float(self.counters.get("writing_seconds", 0)) + time.monotonic() - started, 1
+            float(self.counters.get("writing_seconds", 0)) + time.monotonic() - started - waited, 1
         )
         self._log_progress()
         if self.stopping:
@@ -516,6 +608,46 @@ def write_review(
     return path
 
 
+# The seconds of each preparation step from the marks of their starts; the last mark only ends
+# the step before it, and a step marked twice adds up.
+def step_seconds(marks: Sequence[tuple[str, float]]) -> dict[str, float]:
+    seconds: dict[str, float] = {}
+    for (name, began), (_next, ended) in zip(marks, marks[1:], strict=False):
+        seconds[name] = round(seconds.get(name, 0.0) + ended - began, 1)
+    return seconds
+
+
+# The free dossiers of the facts, their grouping taken from the cache when the facts and the
+# grouping constants are unchanged (plan L4 P2).
+def grouped_free(
+    repository: KnowledgeRepository,
+    free: Sequence[DossierFact],
+    fragments: Sequence[Fragment],
+    counters: dict[str, Any],
+    mark: Callable[[str], None],
+) -> FreeGrouping:
+    ids = [fact.item_id for fact in free]
+    key, constants = grouping_keys(ids)
+    cached = repository.cached_outputs([key], constants, GROUPING_CACHE).get(key)
+    counters["grouping_cached"] = cached is not None
+    if cached is None:
+        mark("vectors")
+        vectors = repository.fact_vectors(ids)
+        mark("grouping")
+        cached = group_free(free, vectors)
+        repository.store_output(key, constants, GROUPING_CACHE, cached)
+    return free_plans(free, cached, fragments)
+
+
+# Every unlinked product name of the run, one per line: name, facts, documents.
+def write_unlinked(language: Language, run_id: int, grouping: FreeGrouping) -> None:
+    UNLINKED_DIR.mkdir(parents=True, exist_ok=True)
+    lines = ["name\tfacts\tdocuments"]
+    lines += [f"{item.name}\t{item.facts}\t{item.documents}" for item in grouping.unlinked]
+    path = UNLINKED_DIR / f"{language}-run{run_id}.tsv"
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def build_dossiers(
     repository: KnowledgeRepository,
     settings: Settings,
@@ -584,6 +716,8 @@ def build_dossiers(
     model = KnowledgeModel(settings, choice)
     build: LevelTwoBuild | None = None
     reported = 0.0
+    # When each step of the preparation began, for its seconds in the counters.
+    marks: list[tuple[str, float]] = []
 
     # The preparation takes minutes with no dossier counted yet: its step and the subjects done of
     # it are written (a new step and a finished one at once, the progress every few seconds) for
@@ -591,6 +725,8 @@ def build_dossiers(
     def prepared(step: str, done: int = 0, total: int = 0) -> None:
         nonlocal reported
         now = time.monotonic()
+        if not marks or marks[-1][0] != step:
+            marks.append((step, now))
         if (
             step == counters.get("preparing_step")
             and done < total
@@ -613,13 +749,25 @@ def build_dossiers(
         # The free dossiers (plan 26.8): the facts no condition or product dossier lists, grouped
         # by their level-3 embeddings.
         prepared("grouping")
-        grouped_at = time.monotonic()
         free = free_facts(fact_rows)
-        grouping = free_plans(
-            free, repository.fact_vectors([fact.item_id for fact in free]), snapshot.fragments
+        grouping = grouped_free(
+            repository,
+            free,
+            snapshot.fragments,
+            counters,
+            lambda step: marks.append((step, time.monotonic())),
         )
+        marks.append(("end", time.monotonic()))
         plans += grouping.plans
-        counters.update(grouping.counters, grouping_seconds=round(time.monotonic() - grouped_at, 1))
+        counters.update(
+            grouping.counters,
+            preparing_seconds_by_step=step_seconds(marks),
+            unlinked_subjects=[
+                {"name": item.name, "facts": item.facts, "documents": item.documents}
+                for item in grouping.unlinked[:UNLINKED_COUNTED]
+            ],
+        )
+        write_unlinked(language, run_id, grouping)
         if sample is not None:
             plans = sample_plans(plans, sample)
         else:
@@ -667,19 +815,19 @@ def build_dossiers(
         build.write(todo)
         counters["phase"] = "embedding"
         repository.progress(run_id, build.units_done, counters)
-        with running_embedding_server():
-            embed_items(
-                repository,
-                run_id,
-                language,
-                snapshot,
-                counters,
-                build.units_done,
-                stop,
-                level=LEVEL,
-                max_chars=get_profile(snapshot.model_name).max_chars,
-                embedding_version=EMBEDDING_TEXT_VERSION,
-            )
+        # embed_items starts vllm-embed only when some dossier's vector is not reused.
+        embed_items(
+            repository,
+            run_id,
+            language,
+            snapshot,
+            counters,
+            build.units_done,
+            stop,
+            level=LEVEL,
+            max_chars=get_profile(snapshot.model_name).max_chars,
+            embedding_version=EMBEDDING_TEXT_VERSION,
+        )
         counters["items"] = repository.item_counts(run_id)
         counters.pop("phase", None)
         repository.set_status(run_id, "ready", counters)

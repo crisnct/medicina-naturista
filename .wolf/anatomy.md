@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-12T18:29:54.197Z
-> Files: 952 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-13T08:57:49.829Z
+> Files: 976 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -127,6 +127,8 @@
 - `2026-12-12-imbunatatiri-l5-teme-si-reguli.md` — Plan: imbunatatiri la nivelul L5 (temele si regulile) (~8034 tok)
 - `2026-12-12-imbunatatiri-l6-legaturi.md` — Plan: imbunatatiri la nivelul L6 (ipoteze, conexiuni, precautii, goluri) (~5067 tok)
 - `2026-12-12-imbunatatiri-l7-ipoteze-libere.md` — Plan: imbunatatiri la nivelul L7 (ipoteze libere, bucla de visare) (~2923 tok)
+- `2026-12-13-integrare-qwen35-9b-awq-vllm.md` — Plan: `cyankiwi/Qwen3.5-9B-AWQ-4bit` prin vLLM, ca model pentru rapoarte (~2327 tok)
+- `2026-12-13-reducere-risc-juridic.md` — Plan: reducerea riscului juridic al aplicatiei NaturaMind (~9195 tok)
 - `plan-atentionari-din-sursa-migrare.md` — Plan: atentionari si contraindicatii dintr-o sursa documentara, inserate printr-o migrare (~10369 tok)
 - `plan-effort-generare-raport.md` — Plan: selector de effort AI la generarea raportului (~3459 tok)
 - `plan-extindere-atentionari-contraindicatii-interactiuni.md` — Plan: refacerea atentionarilor, contraindicatiilor si interactiunilor per produs naturist (~7102 tok)
@@ -503,6 +505,10 @@
 - `analyze.py` — Read-only L0 quality probes over the exported index (aiWork/l0/*.jsonl). (~1859 tok)
 - `herbs.py` — Read-only probe: inflected herb names and herb-condition pairs resting on huge R1 fragments. (~746 tok)
 
+## aiWork/l1-diagram/
+
+- `gen.py` — v, e, side, step (~3198 tok)
+
 ## aiWork/l1-gemma-vs-qwen/
 
 - `bench.py` — Read-only comparison of the level-1 classifier: Ollama qwen3.5:9b vs vLLM gemma4-e2b. (~2231 tok)
@@ -521,6 +527,11 @@
 ## aiWork/l1-review/
 
 - `judgments.md` — L1 review 2026-12-11: my judgments of review.md (active RO run b9b20e16) (~487 tok)
+
+## aiWork/l2-diagram/
+
+- `docs.py` — edit (~471 tok)
+- `gen.py` — v, e, side, step (~3179 tok)
 
 ## aiWork/l2-referinta/
 
@@ -541,6 +552,11 @@
 - `backfill_identity.py` — One-off (plan 2026-12-11, F1): write identity_hash for the products of the active level 2 (~885 tok)
 - `probe_f1_readers.py` — F1 check on the throwaway database (DATABASE_URL must point to it): per-product validity. (~1037 tok)
 - `probe_f2_run.py` — F2 check on the throwaway database (L2_PROBE_URL): a run from cached answers only. (~1668 tok)
+
+## aiWork/l3-diagram/
+
+- `docs.py` — edit (~491 tok)
+- `gen.py` — v, e, side, step (~3300 tok)
 
 ## aiWork/l3-referinta/
 
@@ -566,6 +582,15 @@
 ## aiWork/l3-work/src/scripts/
 
 - `knowledge_property_vocabulary.py` — The candidates for the reviewed property vocabulary of level 3 (plan 2026-12-10, D5); read-only. (~988 tok)
+
+## aiWork/l4-referinta/
+
+- `esantion.py` — F0 of plan L4: a fixed sample of run 104 (30 conditions with an introduction, 30 products, 30 (~439 tok)
+- `grupare.py` — F6 of plan L4: the free facts' grouping constants, on the published RO level 3 (read-only, CPU). (~1161 tok)
+- `masura.py` — Read-only: the numbers of plan L4's table 1.1, for a stored level 4 run or for the plans the code (~3009 tok)
+- `README.md` — Project documentation (~377 tok)
+- `rutare.py` — F7 of plan L4: which text a condition dossier's vector is made of, measured on rutare.tsv. (~1500 tok)
+- `rutare.tsv` (~1199 tok)
 
 ## aiWork/l4-review/
 
@@ -647,6 +672,10 @@
 
 - `apply_text.py` — The new wording of the study notice, applied only when no learning level runs. (~766 tok)
 - `make_animation.py` — Animated WebP of the doctor turning a page: one still figure, a drawn leaf, a morphed hand. (~2030 tok)
+- `make_desk.py` — The writing scene's two pictures: the desk without the writing hand, and that hand cut out. (~1094 tok)
+- `make_flip.py` — The page turn without flicker: every moving pixel comes from one picture. (~1750 tok)
+- `make_hand.py` — The doctor turning a page by hand, from three pictures on a blue screen. (~3644 tok)
+- `make_page.py` — The doctor's page turn from one picture on a blue screen. (~3100 tok)
 - `make_turn.py` — The doctor turns a page: still figure and book, the arm swinging from the elbow, a paper leaf. (~3768 tok)
 
 ## aiWork/srcmsg/
@@ -859,6 +888,17 @@
 ## aiWork/vlm/rezultate/
 
 - `analiza.md` — Analiza extragerilor, paginile PDF 3 și 9 din „Antivirale din plante" (~1435 tok)
+
+## aiWork/xmind-convert/
+
+- `convert.py` — One-off conversion of architecture/*.xmind into .drawio: one page per sheet, every title, note, (~5650 tok)
+- `docs.py` — edit (~2399 tok)
+
+## aiWork/xmind-l0/
+
+- `build.py` — else: plain, title, note, newtopic + 2 more (~2048 tok)
+- `check.py` — /*.py"), *R.glob("src/scripts/*.py"), *R.glob("src/backend/index_sql/*.sql"), R / "docker-compose.ya (~833 tok)
+- `data.py` — One source for the workbook's texts and the attached notes. Markdown; notes strip ` and **. (~9444 tok)
 
 ## aiplans/
 
@@ -1165,6 +1205,7 @@
 - `SearchSignals.test.tsx` — tree (~1596 tok)
 - `StudyCacheControl.tsx` — The admin's popup: the Europe PMC cache of the report's study check, invalidated whole or for one (~1847 tok)
 - `TypingIndicator.tsx` — A slow status ring and elapsed time while retrieval or report generation is pending. (~466 tok)
+- `WritingDoctor.tsx` — The doctor writing at the desk: the hand moves over the still picture and the ink appears under (~434 tok)
 
 ## src/frontend/hooks/
 
@@ -1188,6 +1229,7 @@
 - `scoreFilter.ts` — "Scor minim" thresholds (relevance percent), shared by the fragments panel (~361 tok)
 - `texts.generated.ts` — Exports TEXT_PARAMETERS (~7915 tok)
 - `texts.ts` — Exports Language, getLanguage, locale, useLanguage + 4 more (~1206 tok)
+- `writingMotion.ts` — How the pen of the writing scene moves, in the picture's own pixels: three short lines of (~1140 tok)
 
 ## src/scripts/
 

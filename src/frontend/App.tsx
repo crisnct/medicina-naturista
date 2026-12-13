@@ -117,7 +117,9 @@ export function App() {
             {conversation.isReconnecting ? tr("interface.app_reconnecting_session") : tr("interface.app_reconnect_session")}
           </button>
         )}
-        {learning.inProgress && <LearningNoticeBanner etaSeconds={learning.etaSeconds} />}
+        {learning.inProgress && (
+          <LearningNoticeBanner etaSeconds={learning.etaSeconds} activity={learning.activity} queue={learning.queue} />
+        )}
         {!conversation.isError && (
           <Composer disabled={learning.inProgress || changingLanguage || !startup.ready || categories.isLoading || conversation.isLoading || conversation.isSending || conversation.isGenerating || conversation.needsSessionRecovery || conversation.isReconnecting} processing={conversation.isSending} onSend={handleSend}
             options={

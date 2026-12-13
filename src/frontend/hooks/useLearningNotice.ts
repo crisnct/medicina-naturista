@@ -12,5 +12,10 @@ export function useLearningNotice() {
     refetchInterval: 5000,
     refetchOnWindowFocus: "always",
   });
-  return { inProgress: query.data?.inProgress === true, etaSeconds: query.data?.etaSeconds ?? null };
+  return {
+    inProgress: query.data?.inProgress === true,
+    etaSeconds: query.data?.etaSeconds ?? null,
+    activity: query.data?.activity ?? null,
+    queue: query.data?.queue ?? [],
+  };
 }

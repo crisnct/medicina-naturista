@@ -1,18 +1,24 @@
 # Architecture Diagrams
 
-Use **XMind 8** to view the architecture diagrams in this folder.
+The architecture diagrams in this folder are **draw.io** files.
 
-Download the application from the [official XMind 8 download page](https://xmind.com/download/xmind8/), then open the `.xmind` files in XMind 8.
+Open the `.drawio` files in [diagrams.net](https://app.diagrams.net) (File > Open from > Device) or in the draw.io desktop app. The tabs at the bottom are the pages of a diagram: the flow first, then its details. The text of every box is also its tooltip, and the **Attachments** page, where there is one, lists the files and hashes of the review.
+
+All but the `l0`, `l1`, `l2` and `l3` diagrams were converted on 2026-12-13 from the former XMind 8 workbooks, text unchanged; their review dates are the ones written in them.
 
 ## Available Diagrams
 
-- [chatbot-external-connections.xmind](chatbot-external-connections.xmind) — the chatbot's connections to external services.
-- [final-report-generation.xmind](final-report-generation.xmind) — the final report generation flow.
-- [fragment-search-and-scoring.xmind](fragment-search-and-scoring.xmind) — fragment search and scoring.
-- [hybrid-index-generation.xmind](hybrid-index-generation.xmind) — the hybrid index generation flow.
-- [local-ai-models.xmind](local-ai-models.xmind) — every local AI model the app uses (Ollama, vLLM, Colibri) and who loads and unloads it today: `llm-orchestrator` (the Docker side), `VllmRuntime` in the app and `llm_host_agent` on Windows. Three sheets: models and orchestration, model lifecycle, contracts and rules (with the window that shows every visitor the loaded models and their RAM/VRAM split, `GET /api/local-models`, and the admin's multilevel learning control, `/api/learning`, whose knowledge build the host agent runs and pauses for local reports). Reviewed against the working tree on 2026-11-26, the knowledge build control on 2026-11-28; the files and their hashes are in `attachments/code-evidence.json`.
-- [message-classification-plan.xmind](message-classification-plan.xmind) — message classification and routing.
-- [natural-product-condition-classification.xmind](natural-product-condition-classification.xmind) — product–condition source classification, local rules and Ollama, semantic cache, positive-only scoring and atomic ranking publication. Three sheets cover the execution overview, classification details, and contracts/edge cases; notes and attached source hashes document the local implementation reviewed on 2026-10-22.
+- [chatbot-external-connections.drawio](chatbot-external-connections.drawio) — the chatbot's connections to external services.
+- [final-report-generation.drawio](final-report-generation.drawio) — the final report generation flow.
+- [fragment-search-and-scoring.drawio](fragment-search-and-scoring.drawio) — fragment search and scoring.
+- [hybrid-index-generation.drawio](hybrid-index-generation.drawio) — the hybrid index generation flow (learning level L0), step by step. Checked against the code on 2026-12-13.
+- [l0-index-learning.drawio](l0-index-learning.drawio) — learning level L0, the search index: from the admin's start to the published generation, with what a stop or a failure leaves behind. Checked against the code on 2026-12-13.
+- [l1-product-rankings.drawio](l1-product-rankings.drawio) — learning level L1, which products the sources recommend for which condition: local rules, the local model for the rest, verification, publication and the scores of the tops. Checked against the code on 2026-12-13.
+- [l2-product-safety.drawio](l2-product-safety.drawio) — learning level L2, the safety list of every product: the local model's answers in both languages, their check, the filters and the publication. Checked against the code on 2026-12-13.
+- [l3-facts-and-graph.drawio](l3-facts-and-graph.drawio) — learning level L3, facts and questions from the fragments: the local model's claims with their sentences, the checks, the vectors, the facts and their graph. Checked against the code on 2026-12-13.
+- [local-ai-models.drawio](local-ai-models.drawio) — every local AI model the app uses (Ollama, vLLM, Colibri) and who loads and unloads it today: `llm-orchestrator` (the Docker side), `VllmRuntime` in the app and `llm_host_agent` on Windows. Three pages: models and orchestration, model lifecycle, contracts and rules (with the window that shows every visitor the loaded models and their RAM/VRAM split, `GET /api/local-models`, and the admin's multilevel learning control, `/api/learning`, whose knowledge build the host agent runs and pauses for local reports). Reviewed against the working tree on 2026-11-26, the knowledge build control on 2026-11-28; the files and their hashes are on its Attachments page.
+- [message-classification-plan.drawio](message-classification-plan.drawio) — message classification and routing.
+- [natural-product-condition-classification.drawio](natural-product-condition-classification.drawio) — product–condition source classification, local rules and Ollama, semantic cache, positive-only scoring and atomic ranking publication. Three pages cover the execution overview, classification details, and contracts/edge cases; notes and source hashes document the local implementation reviewed on 2026-10-22.
 
 
-The current asynchronous report flow is documented in [report-generation-background.xmind](report-generation-background.xmind), an XMind 8 workbook with separate sheets for HTTP admission/polling, job lifecycle and provider configuration. It supersedes the synchronous request lifetime in the earlier report diagram. Architecture diagrams for this project are maintained only in XMind 8 format.
+The current asynchronous report flow is documented in [report-generation-background.drawio](report-generation-background.drawio), with separate pages for HTTP admission/polling, job lifecycle and provider configuration. It supersedes the synchronous request lifetime in the earlier report diagram. Architecture diagrams for this project are maintained only in draw.io format.

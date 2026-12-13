@@ -6118,3 +6118,70 @@ description: chronological action log per session, consolidated weekly
 | 20:29 | Edited README.md | 5→7 lines | ~167 |
 <!-- session:MTQ0OTFmNWUtYjI1Ni00NjRlLTllOTYtMmZmYzAwOThlODcz -->
 | 2026-12-12T18:29:58.028Z | RO-EN evidence alignment now by headings: 7034/7060 positive pairs have an English fragment (was 1414); links rebuilt for the published run |  |  |
+
+## Session: 2026-12-12 20:40
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 20:49 | Created aiWork/l4-referinta/masura.py | — | ~3009 |
+| 20:53 | Session end: 15 writes across 13 files (sample.py, lume.py, 084_herb_positive_answers.sql, note-2.tsv, note-1.tsv) | 25 reads | ~102983 tok |
+| 20:55 | Created aiWork/reading/make_page.py | — | ~3100 |
+| 21:02 | Created aiWork/l4-referinta/grupare.py | — | ~1161 |
+| 21:04 | Created aiWork/l4-referinta/rutare.tsv | — | ~1199 |
+| 21:04 | Created aiWork/l4-referinta/rutare.py | — | ~1500 |
+| 21:04 | Created aiWork/l4-referinta/esantion.py | — | ~439 |
+| 21:05 | Created aiWork/l4-referinta/README.md | — | ~402 |
+| 21:09 | Created aiWork/reading/make_hand.py | — | ~3644 |
+<!-- session:ZTc1ZjczOWUtNTYzZS00ZWMxLWJlY2EtNDJkMzE2N2MxZmRi -->
+| 2026-12-12T19:12:56.729Z | Implemented L4 dossier plan 2026-12-12 (F1-F4, F5 code, F6 threshold 0.70, F8 P2/P4) without deploy; text keys left as aiWork/l4-referinta/texte-l4.patch (tomls are mounted in the running app container) | src/backend/ai/knowledge_dossier*.py,src/scripts/knowledge_dossiers_build.py,src/backend/ai/prompts/knowledge_dossiers_system*.md,README.md,AGENTS.md | ruff, mypy, 453 unit tests pass; CPU-only read-only measurements; F5/F7/P3 gates and full run not done |
+| 21:27 | Session end: 6 writes across 6 files (masura.py, grupare.py, rutare.tsv, rutare.py, esantion.py) | 17 reads | ~63527 tok |
+| 21:37 | Created aiWork/reading/make_flip.py | — | ~1750 |
+
+## Session: 2026-12-12 22:57
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-13 06:17
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 06:37 | Created aiWork/xmind-l0/data.py | — | ~9444 |
+| 06:37 | Created aiWork/xmind-l0/build.py | — | ~2048 |
+| 06:37 | Created aiWork/xmind-l0/check.py | — | ~833 |
+
+## Session: 2026-12-13 06:39
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 06:44 | Created aiWork/l1-diagram/gen.py | — | ~3198 |
+<!-- session:NDBkMWRmOTItMmRjNy00ZmJmLWI1OTYtMDFkMDJkNjZjZDY3 -->
+| 2026-12-13T04:45:37.113Z | Added draw.io diagrams for learning levels L0 and L1 at the user's request (exception to the XMind-only rule) and brought hybrid-index-generation.xmind up to the current multi-transaction L0 build; READMEs and the architecture guide updated | architecture/l0-index-learning.drawio,architecture/l1-product-rankings.drawio,architecture/hybrid-index-generation.xmind,architecture/README.md,README.md,.claude/skills/medicina-engineering/architecture.md | draw.io files rendered in the viewer; xmind validated structurally only, not opened in XMind 8 |
+| 06:52 | Created aiWork/xmind-convert/convert.py | — | ~5650 |
+| 06:56 | Created aiWork/xmind-convert/docs.py | — | ~2399 |
+<!-- session:NDBkMWRmOTItMmRjNy00ZmJmLWI1OTYtMDFkMDJkNjZjZDY3 -->
+| 2026-12-13T04:56:43.839Z | Converted the 8 architecture XMind workbooks to multi-page draw.io files with all notes visible, deleted the .xmind files at the user's request, made draw.io the diagram format in the guides | architecture/*.drawio,architecture/README.md,README.md,AGENTS.md,.claude/skills/medicina-engineering/*.md | every title, note line and arrow checked against the originals; 29 pages rendered without overflow |
+| 07:01 | Created aiWork/l2-diagram/gen.py | — | ~3179 |
+| 07:01 | Created aiWork/l2-diagram/docs.py | — | ~471 |
+<!-- session:NDBkMWRmOTItMmRjNy00ZmJmLWI1OTYtMDFkMDJkNjZjZDY3 -->
+| 2026-12-13T05:01:50.798Z | Added the draw.io diagram of learning level L2 (product safety lists) and listed it in the READMEs and the architecture guide | architecture/l2-product-safety.drawio,architecture/README.md,README.md,.claude/skills/medicina-engineering/architecture.md | rendered in the draw.io viewer, no overlaps; content checked against code, no L2 run |
+| 07:03 | Created aiWork/l3-diagram/gen.py | — | ~3300 |
+| 07:04 | Created aiWork/l3-diagram/docs.py | — | ~491 |
+<!-- session:NDBkMWRmOTItMmRjNy00ZmJmLWI1OTYtMDFkMDJkNjZjZDY3 -->
+| 2026-12-13T05:04:39.143Z | Added the draw.io diagram of learning level L3 (facts and graph) and listed it in the READMEs and the architecture guide | architecture/l3-facts-and-graph.drawio,architecture/README.md,README.md,.claude/skills/medicina-engineering/architecture.md | rendered in the draw.io viewer, no overlaps; content checked against code, no L3 run |
+
+## Session: 2026-12-13 07:16
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 07:32 | Created aiPlans/2026-12-13-reducere-risc-juridic.md | — | ~8180 |
+| 08:21 | Edited aiPlans/2026-12-13-reducere-risc-juridic.md | inline fix | ~10 |
+<!-- session:OGZlZmVlMDMtMjQwZC00Yzc4LThjMjgtZTM1OGU3YzRmYjRm -->
+| 2026-12-13T06:26:08.112Z | Legal risk plan written and updated with the user's decisions D1-D10 and the rename to Mos Cuisor; no application code changed | aiPlans/2026-12-13-reducere-risc-juridic.md | plan only, nothing implemented |
+| 10:17 | Created aiPlans/2026-12-13-integrare-qwen35-9b-awq-vllm.md | — | ~2482 |
+| 10:45 | Session end: 2 writes across 1 files (2026-12-13-reducere-risc-juridic.md) | 6 reads | ~21576 tok |
+| 10:45 | Session end: 10 writes across 6 files (data.py, build.py, check.py, gen.py, convert.py) | 3 reads | ~31013 tok |
+| 10:54 | Created aiWork/reading/make_desk.py | — | ~1094 |
+| 10:56 | Created src/frontend/lib/writingMotion.ts | — | ~1140 |
+| 10:56 | Created src/frontend/components/WritingDoctor.tsx | — | ~423 |
+| 10:57 | Edited src/frontend/components/WritingDoctor.tsx | CSS: motion | ~54 |

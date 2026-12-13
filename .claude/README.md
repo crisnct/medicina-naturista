@@ -27,7 +27,7 @@ Do not claim instructions were loaded without reading them.
 |---|---|
 | `agents/app-tester.md` | Testing role (Claude subagent) |
 | `commands/` | Slash commands: `handoff`, `designqc`, `reframe`, `security-audit` |
-| `skills/medicina-engineering/` | Role guides: Python development/review, architecture, XMind, draw.io, database, embeddings, Docker/CI |
+| `skills/medicina-engineering/` | Role guides: Python development/review, architecture, draw.io, database, embeddings, Docker/CI |
 | `skills/openwolf/`, `rules/openwolf.md` | OpenWolf protocol and always-on rules |
 | `hooks/` | Repository-owned hooks: no-commit guard, Ruff check, OpenWolf adapter (see `hooks/README.md`) |
 | `settings.json` | Claude hook registrations and the OpenWolf status line |

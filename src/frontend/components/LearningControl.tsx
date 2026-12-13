@@ -366,20 +366,26 @@ function LanguageLine({ item, level }: { item: LearningLanguageState; level: num
       ? tr("interface.learning_language_published", { language, date: formatDate(item.published) })
       : tr("interface.learning_language_not_published", { language }),
   ];
+  // How long it learned and on how much data, each on its own line.
+  const built: string[] = [];
   if (item.published && item.durationSeconds !== null) {
-    parts.push(tr("interface.learning_language_duration", { duration: formatDuration(item.durationSeconds) }));
+    built.push(tr("interface.learning_language_duration", { duration: formatDuration(item.durationSeconds) }));
+  }
+  if (item.published && item.datasetUnits != null) {
+    built.push(tr("interface.learning_language_dataset", { dataset: datasetText(level, item.datasetUnits, null) }));
   }
   // A level-2 or level-3 run counts its units only after reading its plans (0 of 0 until then).
   if (item.runStatus && UNFINISHED_RUNS.has(item.runStatus) && item.unitsTotal && item.unitsDone !== null) {
     parts.push(tr(LEVEL_UNITS[level] ?? "interface.learning_units", { done: number(item.unitsDone), total: number(item.unitsTotal) }));
   }
   if (item.outdated.length > 0) parts.push(outdatedText(item.outdated));
-  // The publication on the first line; the build time, the units and the outdated reasons on the next.
+  // The publication on the first line; the units and the outdated reasons after the build's lines.
   const [published, ...details] = parts;
+  const lines = [...built, ...(details.length > 0 ? [details.join(" · ")] : [])];
   return (
     <li>
       {published}
-      {details.length > 0 && <span className="learning-language-details">{capitalize(details.join(" · "))}</span>}
+      {lines.map((line) => <span key={line} className="learning-language-details">{capitalize(line)}</span>)}
     </li>
   );
 }
@@ -393,19 +399,19 @@ const LATER_PHASES: Record<number, string[]> = {
   4: ["writing", "embedding"],
   5: ["naming", "rules", "patterns", "embedding"],
   6: ["generating", "deriving", "embedding", "tuning"],
-  7: ["collecting", "evaluating"],
+  9: ["collecting", "evaluating"],
 };
 // The phases in which a level reads its inputs step by step (the steps are reported separately).
 const PREPARING = new Set(["preparing", "grouping", "discovering"]);
 
 // A level's tasks in order: its preparation steps ("step:<name>"), then its phases. The vectors'
 // final computation is a task of its own, with its own bar.
-function levelTasks(level: number): string[] {
+export function levelTasks(level: number): string[] {
   return [...Object.keys(PREPARATION_STEPS[level] ?? {}).map((step) => `step:${step}`), ...(LATER_PHASES[level] ?? [])];
 }
 
 // The task a working level is at, or null when its build has not reported one yet.
-function currentTask(level: LearningLevelState): string | null {
+export function currentTask(level: Pick<LearningLevelState, "level" | "phase" | "preparation">): string | null {
   if (level.preparation) return `step:${level.preparation.step}`;
   if (level.phase && PREPARING.has(level.phase)) {
     const first = Object.keys(PREPARATION_STEPS[level.level] ?? {})[0];

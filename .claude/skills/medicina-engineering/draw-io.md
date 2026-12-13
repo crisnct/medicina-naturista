@@ -2,13 +2,9 @@
 
 Read repository-root `AGENTS.md` and `.claude/README.md` first.
 
-For a diagram requested **outside** `architecture/` — an ad-hoc visual for a PR or an
-explanation, or a `.drawio` file the user explicitly asks for.
-
-Not for the canonical architecture workbooks: those are XMind 8 only. See
-[architecture.md](architecture.md) for the format rules and [xmind.md](xmind.md) for the
-`.xmind` format itself. Adding a `.drawio` copy of an `architecture/*.xmind` flow creates
-a second source of truth and needs explicit approval.
+The format of every diagram in this repository, in `architecture/` or ad hoc. For what an
+architecture diagram may claim and how it is verified, read [architecture.md](architecture.md)
+too.
 
 ## When a diagram is the right answer
 
@@ -55,27 +51,28 @@ Rules that keep a generated file openable and readable:
   as="geometry"/>`.
 - Ids are unique and stable; an edge pointing at a missing id makes the file unopenable.
 - Escape `&`, `<`, `>` in labels (`&amp;`, `&lt;`, `&gt;`).
-- One page per diagram unless the user asks for more.
+- One page for an ad-hoc diagram. The `architecture/` diagrams use a page per former sheet:
+  the flow, its details, its contracts, the attachments.
+- In `architecture/`, text is visible, not only a tooltip: titles in the flow's boxes, the full
+  explanations in cards. A box with a tooltip or a link is a `UserObject` around its `mxCell`.
+- A link to another page is `data:page/id,<diagram id>`; keep diagram and cell ids stable.
 
 ## Tooling — read this before claiming anything is rendered
 
-**There is no draw.io tooling in this checkout.** No bundled generator, no `drawio-cli`
-on PATH, no drawio-desktop install. You cannot render, auto-layout, validate visually, or
-export PNG/SVG from here.
+No draw.io program is installed in this checkout, but a file can be rendered in the built-in
+browser: a local HTML page with a `<div class="mxgraph" data-mxgraph='{"xml": "..."}'>` and the
+script `https://viewer.diagrams.net/js/viewer-static.min.js`, served by a preview server (a
+`file://` page has no network access). The diagram stays in the page. Take a screenshot of every
+page and check that no text is taller than its box. If you did not render it, say so.
 
-So: write the `.drawio` file, say where it is, and ask the user to open it in
-diagrams.net or the desktop app. Never report a layout check, a visual fix pass or an
-image export you did not run. If the user wants an image rather than an editable file,
-tell them it has to be exported on their side.
-
-What you *can* check: the XML parses, cell ids are unique, and every edge's `source` and
+What to check in any case: the XML parses, cell ids are unique, and every edge's `source` and
 `target` resolve to a cell that exists.
 
 ```bash
 python -c "
 import xml.etree.ElementTree as ET
 t = ET.parse('diagram.drawio'); r = t.getroot()
-ids = {c.get('id') for c in r.iter('mxCell')}
+ids = {c.get('id') for c in r.iter()}
 bad = [(c.get('id'), e) for c in r.iter('mxCell')
        for e in (c.get('source'), c.get('target')) if e and e not in ids]
 print('cells:', len(ids), '| dangling refs:', bad or 'none')
@@ -84,6 +81,6 @@ print('cells:', len(ids), '| dangling refs:', bad or 'none')
 
 ## Placement
 
-Ask where it should live, or put it next to what it documents. Do not add `.drawio` files
-to `architecture/`. A throwaway diagram for a PR comment does not need committing at all
-— the XML in the reply is enough.
+Architecture diagrams go in `architecture/` and are listed in `architecture/README.md`. An
+ad-hoc diagram goes next to what it documents, or where the user asks. A throwaway diagram for a
+PR comment does not need committing at all — the XML in the reply is enough.

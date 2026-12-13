@@ -11,8 +11,9 @@ a short summary. scikit-learn is imported only when grouping, so the web app nev
 from __future__ import annotations
 
 import hashlib
+import json
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -39,8 +40,21 @@ from backend.core.texts import tr
 
 # The fallback title names the group's most frequent subjects.
 TITLE_SUBJECTS = 3
-# The relations of a free dossier in the order they are listed; any other goes under "Altele".
-RELATION_ORDER = ("contraindicated", "side_effect", "caution", "interacts")
+# The sections of a free dossier in the order they are listed, each with its relations; any other
+# relation goes under "Altele".
+RELATION_SECTIONS: Mapping[str, tuple[str, ...]] = {
+    "uses": ("helps", "treats", "prevents"),
+    "properties": ("property", "contains"),
+    "usage": ("preparation", "dose"),
+    "causes": ("causes", "deficiency_causes"),
+    "contraindicated": ("contraindicated",),
+    "side_effect": ("side_effect",),
+    "caution": ("caution",),
+    "interacts": ("interacts",),
+}
+_SECTION_OF = {
+    relation: name for name, relations in RELATION_SECTIONS.items() for relation in relations
+}
 _CATALOG_PREFIXES = ("condition:", "herb:")
 
 
@@ -126,6 +140,27 @@ def group_facts(
     return Grouping(tuple(groups), clustered, attached, count - clustered - attached)
 
 
+# The key of a grouping in knowledge_cache: the free facts (an L3 run's ids never change their
+# vectors) and the grouping constants, as (input hash, constants hash). The same key means the same
+# groups, so the vectors are not read and PCA and HDBSCAN not run again (plan L4 P2).
+def grouping_keys(item_ids: Iterable[int]) -> tuple[str, str]:
+    constants = json.dumps(
+        [
+            "free-grouping-1",
+            FREE_PCA_DIMENSIONS,
+            FREE_MIN_CLUSTER_SIZE,
+            FREE_MIN_SAMPLES,
+            FREE_ATTACH_COSINE,
+            FREE_SEED,
+        ]
+    )
+    ids = json.dumps(sorted(item_ids))
+    return (
+        hashlib.sha256(ids.encode("ascii")).hexdigest(),
+        hashlib.sha256(constants.encode("ascii")).hexdigest(),
+    )
+
+
 # The run's unit of a group: stable while its facts are the same, whatever the group's position.
 def group_unit(facts: Iterable[DossierFact]) -> str:
     ids = ",".join(str(item_id) for item_id in sorted(fact.item_id for fact in facts))
@@ -155,6 +190,53 @@ def fallback_title(facts: Sequence[DossierFact]) -> str:
     )
 
 
+# The L3 subject types that are products (plant, supplement, vitamin, mineral, oil, food).
+PRODUCT_TYPES = frozenset(
+    {
+        "herb",
+        "supplement",
+        "aminoacid",
+        "vitamin",
+        "mineral",
+        "oil",
+        "essential_oil",
+        "fruit",
+        "veggie",
+        "cereal",
+    }
+)
+
+
+@dataclass(frozen=True)
+class UnlinkedSubject:
+    name: str
+    facts: int
+    documents: int
+
+
+# The product names of the free facts, which the catalog does not link, most facts first: a report
+# for the catalog's curation (aliases, new products), which changes nothing by itself. `documents`
+# maps each fragment hash to its document.
+def unlinked_subjects(
+    facts: Iterable[DossierFact], documents: Mapping[str, str]
+) -> list[UnlinkedSubject]:
+    spelled: dict[str, str] = {}
+    counts: Counter[str] = Counter()
+    found: dict[str, set[str]] = defaultdict(set)
+    for fact in facts:
+        name = " ".join(fact.subject.split())
+        if not name or fact.subject_type not in PRODUCT_TYPES:
+            continue
+        folded = _fold(name)
+        spelled.setdefault(folded, name)
+        counts[folded] += 1
+        found[folded].update(documents[sha] for sha in fact.sources if sha in documents)
+    return [
+        UnlinkedSubject(spelled[folded], count, len(found[folded]))
+        for folded, count in sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))
+    ]
+
+
 @dataclass(frozen=True)
 class FreeDossier:
     # The computed sections of the dossier's JSON body (knowledge_dossier_body).
@@ -162,13 +244,13 @@ class FreeDossier:
     fact_ids: tuple[int, ...]
 
 
-def _relation_title(relation: str) -> str:
-    if relation in RELATION_ORDER:
-        return tr(f"conversation.knowledge_dossier_free_{relation}")
+def _section_title(name: str) -> str:
+    if name in RELATION_SECTIONS:
+        return tr(f"conversation.knowledge_dossier_free_{name}")
     return tr("conversation.knowledge_dossier_about_other")
 
 
-# Every fact of the group, by relation (safety order first) and, within one, by subject (most facts
+# Every fact of the group, by section (RELATION_SECTIONS) and, within one, by subject (most facts
 # first); a statement level 3 filed twice shows once; the conflicts again at the end.
 def free_dossier(facts: Sequence[DossierFact]) -> FreeDossier:
     by_relation: dict[str, dict[str, list[DossierFact]]] = defaultdict(lambda: defaultdict(list))
@@ -176,14 +258,13 @@ def free_dossier(facts: Sequence[DossierFact]) -> FreeDossier:
     for fact in facts:
         folded = _fold(fact.subject)
         spelled.setdefault(folded, " ".join(fact.subject.split()))
-        relation = fact.relation if fact.relation in RELATION_ORDER else ""
-        by_relation[relation][folded].append(fact)
-    order = [relation for relation in RELATION_ORDER if relation in by_relation]
+        by_relation[_SECTION_OF.get(fact.relation, "")][folded].append(fact)
+    order = [name for name in RELATION_SECTIONS if name in by_relation]
     order += [""] if "" in by_relation else []
     sections: list[Section] = []
     shown: set[str] = set()
-    for relation in order:
-        groups = by_relation[relation]
+    for name in order:
+        groups = by_relation[name]
         subjects_nodes = []
         for subject, items in sorted(groups.items(), key=lambda pair: (-len(pair[1]), pair[0])):
             listed = []
@@ -197,9 +278,9 @@ def free_dossier(facts: Sequence[DossierFact]) -> FreeDossier:
                 subjects_nodes.append(text_node(spelled[subject] or "-", listed, subject=True))
         sections.append(
             section(
-                f"{_relation_title(relation)} ({sum(len(g) for g in groups.values())})",
+                f"{_section_title(name)} ({sum(len(g) for g in groups.values())})",
                 subjects_nodes,
-                relation=relation or "other",
+                relation=name or "other",
             )
         )
     conflicts = unique_nodes(conflict_node(fact) for fact in facts if fact.conflict)

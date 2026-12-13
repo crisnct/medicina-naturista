@@ -9,7 +9,9 @@ import logging
 import re
 import secrets
 from dataclasses import dataclass, replace
+from datetime import datetime
 from typing import Any, cast
+from zoneinfo import ZoneInfo
 
 from backend.ai.categories import category_selection
 from backend.ai.client import AIUnavailable
@@ -100,14 +102,21 @@ from backend.reporting.chat import text as text_message
 from backend.reporting.recommendations import safety_labels
 
 logger = logging.getLogger("naturist.conversation")
+_ROMANIA = ZoneInfo("Europe/Bucharest")
 
 
 def no_fragment_above_min_score() -> str:
     return tr("conversation.no_fragment_above_min_score")
 
 
-def welcome() -> str:
-    return tr("conversation.welcome")
+# The greeting follows the hour in Romania: morning until 10:00, day until 18:00, then evening.
+def welcome(now: datetime | None = None) -> str:
+    hour = (now or datetime.now(_ROMANIA)).astimezone(_ROMANIA).hour
+    if hour < 10:
+        return tr("conversation.welcome_morning")
+    if hour < 18:
+        return tr("conversation.welcome_day")
+    return tr("conversation.welcome_evening")
 
 
 def no_category_selected_message() -> str:

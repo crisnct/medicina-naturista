@@ -118,7 +118,11 @@ def product_dossier(
         by_condition[recommendation.key].append(recommendation)
     if conditions:
         ordered = sorted(
-            conditions, key=lambda pair: (-len(by_condition.get(pair[0], [])), pair[1])
+            conditions,
+            key=lambda pair: (
+                -sum(not item.extra for item in by_condition.get(pair[0], [])),
+                pair[1],
+            ),
         )
         nodes = []
         for condition_key, name in ordered:

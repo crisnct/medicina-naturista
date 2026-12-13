@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from typing import Any
 
 import numpy as np
@@ -37,18 +37,22 @@ from backend.ai.index_state import IndexUnavailable, index_reader
 from backend.ai.knowledge_consolidation import is_unlinked
 from backend.ai.knowledge_dossier_body import Section, section, text_node
 from backend.ai.knowledge_dossier_condition import (
+    SENTENCE_CHARS,
     Prohibition,
     Recommendation,
     TopHerb,
     condition_dossier,
+    is_title,
     sentence_span,
 )
 from backend.ai.knowledge_dossier_free import (
+    UnlinkedSubject,
     fallback_title,
     free_dossier,
     group_facts,
     group_unit,
     is_free,
+    unlinked_subjects,
 )
 from backend.ai.knowledge_dossier_product import ProductProhibition, product_dossier
 from backend.ai.knowledge_dossiers import (
@@ -60,6 +64,8 @@ from backend.ai.knowledge_dossiers import (
     DossierFragment,
     DossierRequest,
     build_request,
+    build_slot_request,
+    select_proportional,
     worth_asking,
 )
 from backend.ai.knowledge_facts import CatalogLinker, model_text, strip_diacritics
@@ -70,8 +76,11 @@ from backend.core.contracts import HerbCautionStatus
 from backend.core.language import Language
 from backend.core.texts import tr
 
-# "Căutare afecțiuni": only the conditions signal of the search.
-CONDITIONS_ONLY = SearchSignals(conditions=True, lexical=False, semantic=False, questions=False)
+# "Căutare afecțiuni": only the conditions signal of the search. Built from the signals' fields, so
+# a signal added later (or on by default, like the level-7 questions) stays off here.
+CONDITIONS_ONLY = SearchSignals(
+    **{signal.name: signal.name == "conditions" for signal in fields(SearchSignals)}
+)
 # Every product of a condition's top (the chat asks for at most 10,000).
 TOP_ALL = 10_000
 _QUALIFIERS = (
@@ -124,6 +133,8 @@ class DossierPlan:
     # line; None gives the product's line of what the model was given.
     quotes: dict[str, list[list[int]]] = field(default_factory=dict)
     footer: str | None = None
+    # A condition's display name and synonyms, for its vector.
+    names: tuple[str, ...] = ()
 
 
 # Told while the plans are read, so the popup shows the preparation moving: the step
@@ -152,15 +163,24 @@ class _Facts:
     by_object: dict[str, list[DossierFact]] = field(default_factory=lambda: defaultdict(list))
 
 
-def _qualifiers(attributes: Mapping[str, Any]) -> str:
-    return "; ".join(
-        f"{label}: {attributes[name]}" for name, label in _QUALIFIERS if attributes.get(name)
-    )
+# A qualifier's values (level 3 joins those of merged claims by "; "), each once, compared without
+# case and diacritics.
+def _once(value: str) -> str:
+    kept: dict[str, str] = {}
+    for part in value.split(";"):
+        part = part.strip()
+        if part:
+            kept.setdefault(strip_diacritics(part).casefold(), part)
+    return "; ".join(kept.values())
 
 
 def dossier_fact(
     item_id: int, body: str, attributes: Mapping[str, Any], sources: Iterable[str]
 ) -> DossierFact:
+    values = tuple(
+        (name, _once(str(attributes[name]))) for name, _label in _QUALIFIERS if attributes.get(name)
+    )
+    labels = dict(_QUALIFIERS)
     keys = {
         str(attributes[name])
         for name in ("subject_key", "object_key", "src_key", "dst_key")
@@ -175,17 +195,16 @@ def dossier_fact(
         int(attributes.get("document_count") or 0),
         float(attributes.get("weight") or 0.0),
         bool(attributes.get("conflict")),
-        _qualifiers(attributes),
+        "; ".join(f"{labels[name]}: {value}" for name, value in values if value),
         frozenset(keys),
         frozenset(sources),
         str(attributes.get("subject_key") or ""),
         str(attributes.get("object_key") or ""),
         str(attributes.get("subject_type") or ""),
-        tuple(
-            (name, str(attributes[name])) for name, _label in _QUALIFIERS if attributes.get(name)
-        ),
+        values,
         int(attributes.get("support_count") or 0),
         int(attributes.get("against_count") or 0),
+        attributes.get("edge_rejected") == "deficiency_wording",
     )
 
 
@@ -233,6 +252,7 @@ def _plan(
     listed_fragments: Iterable[str] = (),
     quotes: dict[str, list[list[int]]] | None = None,
     footer: str | None = None,
+    names: Sequence[str] = (),
 ) -> DossierPlan:
     asked = [request for request in requests if worth_asking(request)]
     fact_ids = dict.fromkeys(fact.item_id for request in asked for fact in request.facts)
@@ -253,6 +273,7 @@ def _plan(
         attributes,
         quotes or {},
         footer,
+        tuple(names),
     )
 
 
@@ -329,16 +350,34 @@ def _recommendations(
         if fragment is None or other not in keys:
             continue
         start, end = int(start), int(end)
-        left, right = sentence_span(fragment.text, start, end)
         terms = condition_terms.get(found_condition, ()) if condition_terms is not None else ()
-        if terms and not names_any(fragment.text[left:right], terms):
-            left, right = sentence_span(
-                fragment.text, *closest_mention(fragment.text, terms, start, end)
-            )
-        text = " ".join(fragment.text[left:right].split())
-        if text:
-            found.append(Recommendation(keys[other], fragment.text_sha256, left, right, text))
+        for index, (left, right) in enumerate(quote_passages(fragment.text, start, end, terms)):
+            text = " ".join(fragment.text[left:right].split())
+            if text:
+                found.append(
+                    Recommendation(
+                        keys[other], fragment.text_sha256, left, right, text, extra=index > 0
+                    )
+                )
     return found
+
+
+# The passages a recommendation quotes: the sentence around the product's mention [start, end).
+# When it does not name the condition (`terms`), the one passage from it to the sentence of the
+# condition's closest mention when that fits in SENTENCE_CHARS, else both sentences, the product's
+# first; without a mention of the condition, the product's sentence alone.
+def quote_passages(text: str, start: int, end: int, terms: Sequence[str]) -> list[tuple[int, int]]:
+    product = sentence_span(text, start, end)
+    if not terms or names_any(text[product[0] : product[1]], terms):
+        return [product]
+    mention = closest_mention(text, terms, start, end)
+    if mention == (start, end):
+        return [product]
+    condition = sentence_span(text, *mention)
+    left, right = min(product[0], condition[0]), max(product[1], condition[1])
+    if right - left <= SENTENCE_CHARS:
+        return [(left, right)]
+    return [product, condition]
 
 
 _RECOMMENDATIONS_SQL = """
@@ -366,8 +405,8 @@ def names_any(text: str, terms: Sequence[str]) -> bool:
 
 # The mention of one of `terms` (a condition's name and synonyms) in `text` closest to [start,
 # end), compared without case and diacritics (Romanian letters keep the text's length when
-# stripped), outside the Markdown headings (a section title says nothing about the product); the
-# given span when the text names none of them there.
+# stripped), outside the title lines (a section title says nothing about the product); the given
+# span when the text names none of them there.
 def closest_mention(text: str, terms: Sequence[str], start: int, end: int) -> tuple[int, int]:
     folded = strip_diacritics(text).casefold()
     if len(folded) != len(text):
@@ -378,8 +417,9 @@ def closest_mention(text: str, terms: Sequence[str], start: int, end: int) -> tu
         if len(needle) < 3:
             continue
         for match in re.finditer(r"\b" + re.escape(needle), folded):
-            line_start = folded.rfind("\n", 0, match.start()) + 1
-            if folded[line_start : match.start()].lstrip().startswith("#"):
+            line_start = text.rfind("\n", 0, match.start()) + 1
+            line_end = text.find("\n", match.end())
+            if is_title(text[line_start : line_end if line_end >= 0 else len(text)]):
                 continue
             if best is None or abs(match.start() - start) < abs(best[0] - start):
                 best = (match.start(), match.end())
@@ -479,6 +519,8 @@ def _condition_plans(
         shas = {str(row["text_sha256"]) for row in found}
         title_shas = {str(row["text_sha256"]) for row in found if row["condition_in_title"]}
         documents = {str(row["source_relative_path"]) for row in found}
+        # A product's quotes that name the condition come first.
+        recommendations.sort(key=lambda item: not names_any(item.text, condition.terms))
         dossier = condition_dossier(
             key,
             condition.name,
@@ -496,7 +538,7 @@ def _condition_plans(
             title=len(title_shas),
             facts=len(subject_facts),
         )
-        intro = build_request(CONDITION_SECTIONS, dossier.about_facts, [], INTRO_FACT_CHARS)
+        intro = build_slot_request(dossier.intro_facts)
         plans.append(
             _plan(
                 Subject(key, "condition", key, condition.display_name),
@@ -516,6 +558,7 @@ def _condition_plans(
                 dossier.fragments,
                 dict(dossier.quotes),
                 footer,
+                (condition.display_name, *condition.terms),
             )
         )
     return plans
@@ -713,27 +756,45 @@ class FreeGrouping:
     # How the facts were grouped, for the run's counters (plan 26.8): free facts, facts without an
     # embedding, grouped by HDBSCAN, attached afterwards, left as level-3 facts only.
     counters: dict[str, int]
+    # The product names no catalog entry links, most facts first (plan L4 C7).
+    unlinked: list[UnlinkedSubject]
 
 
-# One free dossier per group: its facts listed from the data, and one request for its title and
-# summary from its best supported facts (the budget of a condition's introduction).
-def free_plans(
-    facts: Sequence[DossierFact],
-    vectors: Mapping[int, np.ndarray],
-    fragments: Iterable[Fragment],
-) -> FreeGrouping:
+# The groups of the free facts by their embeddings, as item ids, with their counters; JSON, so it
+# is kept in knowledge_cache.
+def group_free(facts: Sequence[DossierFact], vectors: Mapping[int, np.ndarray]) -> dict[str, Any]:
     embedded = [fact for fact in facts if fact.item_id in vectors]
     grouping = group_facts(
         np.stack([vectors[fact.item_id] for fact in embedded])
         if embedded
         else np.zeros((0, 0), dtype=np.float32)
     )
+    return {
+        "groups": [[embedded[index].item_id for index in group] for group in grouping.groups],
+        "counters": {
+            "free_without_embedding": len(facts) - len(embedded),
+            "free_clustered": grouping.clustered,
+            "free_attached": grouping.attached,
+            "free_unassigned": grouping.unassigned,
+        },
+    }
+
+
+# One free dossier per group: its facts listed from the data, and one request for its title and
+# summary from its facts in proportion to their relations (the budget of a condition's
+# introduction).
+def free_plans(
+    facts: Sequence[DossierFact],
+    grouping: Mapping[str, Any],
+    fragments: Iterable[Fragment],
+) -> FreeGrouping:
+    by_id = {fact.item_id: fact for fact in facts}
     documents = {
         fragment.text_sha256: fragment.locations[0].source_relative_path for fragment in fragments
     }
     plans = []
-    for indices in grouping.groups:
-        members = [embedded[index] for index in indices]
+    for ids in grouping["groups"]:
+        members = [by_id[item_id] for item_id in ids]
         unit = group_unit(members)
         dossier = free_dossier(members)
         shas = {sha for fact in members for sha in fact.sources}
@@ -743,7 +804,7 @@ def free_plans(
             documents=len({documents[sha] for sha in shas if sha in documents}),
             fragments=len(shas),
         )
-        request = build_request(FREE_SECTIONS, members, [], INTRO_FACT_CHARS)
+        request = build_request(FREE_SECTIONS, members, [], INTRO_FACT_CHARS, select_proportional)
         plans.append(
             _plan(
                 Subject(unit, "free", unit, fallback_title(members)),
@@ -759,13 +820,8 @@ def free_plans(
         )
     return FreeGrouping(
         plans,
-        {
-            "free_facts": len(facts),
-            "free_without_embedding": len(facts) - len(embedded),
-            "free_clustered": grouping.clustered,
-            "free_attached": grouping.attached,
-            "free_unassigned": grouping.unassigned,
-        },
+        {"free_facts": len(facts), **grouping["counters"]},
+        unlinked_subjects(facts, documents),
     )
 
 

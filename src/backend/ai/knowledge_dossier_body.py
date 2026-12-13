@@ -25,8 +25,12 @@ from backend.core.texts import tr
 FORMAT = "dossier/1"
 # What a dossier's vector is made of (embedding_text()); a run stores it in its counters, and the
 # vectors of a run with another version are never reused. 1: the first window of the text; 2: the
-# title and the summary's sentences, the first window only without a summary (2026-12-01).
-EMBEDDING_TEXT_VERSION = 2
+# title and the summary's sentences, the first window only without a summary (2026-12-01); 3: a
+# condition's names and the facts of what it causes and is, whatever its summary (plan L4 F7).
+EMBEDDING_TEXT_VERSION = 3
+# The "about the condition" groups in a condition's vector, in order: its symptoms describe it the
+# way a message without its name does.
+_ROUTING_GROUPS = ("effect", "property")
 Node = dict[str, Any]
 Section = dict[str, Any]
 # The L3 qualifiers a fact node keeps, with the label of each in the text.
@@ -215,9 +219,11 @@ def dossier_json(
     sections: Sequence[Section],
     counts: str,
     language: Language,
+    names: Sequence[str] = (),
 ) -> str:
     """`summary` maps the model's sections ("intro", "summary") to their kept sentences, each
-    {"text", "facts", "quotes"}; empty ones are left out."""
+    {"text", "facts", "quotes"}; empty ones are left out. `names` are a condition's display name
+    and synonyms, kept for its vector and never shown."""
     places: dict[str, int] = {}
     body: dict[str, Any] = {
         "format": FORMAT,
@@ -234,6 +240,8 @@ def dossier_json(
         "sections": [_cite(item, places) for item in sections if _shown(item)],
         "counts": counts,
     }
+    if names:
+        body["names"] = list(dict.fromkeys(names))
     # Every place a fact cites, once, with the id the facts cite it by.
     if places:
         body["fragments"] = [{"id": number, "path": path} for path, number in places.items()]
@@ -323,12 +331,9 @@ def render_text(body: str, language: Language | None = None, with_places: bool =
     return "\n".join(lines)
 
 
-# The text a knowledge item is embedded by. A dossier with a summary: its title, then every sentence
-# of its summary (the model's "In short"), one per line, whole (at most ~1,500 characters, well under
-# the embedding server's 2,048 tokens). A dossier without one (most conditions without facts about
-# themselves, every product): the first `max_chars` characters of its text, as before. Any other
-# item: its text, cut the same way.
-def embedding_text(body: str, max_chars: int | None = None) -> str:
+# A dossier's title, then every sentence of its summary (the model's "In short"), one per line,
+# whole; a dossier without one, or any other item: the first `max_chars` characters of its text.
+def summary_text(body: str, max_chars: int | None = None) -> str:
     data = parse(body)
     sentences = [
         str(sentence.get("text") or "").strip()
@@ -339,3 +344,28 @@ def embedding_text(body: str, max_chars: int | None = None) -> str:
     if data is not None and sentences:
         return "\n".join([str(data.get("title") or ""), *sentences]).strip()
     return render_text(body)[:max_chars]
+
+
+# The text a knowledge item is embedded by. A condition's dossier, which the messages without a
+# condition are routed to (knowledge_report): its names, then the facts of what it causes and what
+# it is. On 60 messages that name no condition this found 27 at the routing threshold, the summary
+# 20. Any other item: summary_text().
+def embedding_text(body: str, max_chars: int | None = None) -> str:
+    data = parse(body)
+    names = [str(name) for name in (data or {}).get("names") or []]
+    if data is None or not names:
+        return summary_text(body, max_chars)
+    groups = [
+        node
+        for item in data.get("sections") or []
+        if item.get("part") == "about"
+        for node in item.get("items") or []
+    ]
+    facts = [
+        str(fact.get("text") or "")
+        for group in _ROUTING_GROUPS
+        for node in groups
+        if node.get("group") == group
+        for fact in node.get("items") or []
+    ]
+    return "\n".join([names[0], ", ".join(names[1:]), *facts])[:max_chars]

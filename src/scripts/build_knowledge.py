@@ -491,6 +491,7 @@ class FactsBuild:
     _speed_mark: tuple[float, int] | None = field(init=False, default=None)
     # Fragments that needed the model; only they enter the speed, since a resumed run first goes
     # through the fragments that gave nothing, answered from the cache in milliseconds.
+    _speed_start: float | None = field(init=False, default=None)
     _model_units: int = field(init=False, default=0)
     # Fragments the cache answered alone in this process, and the seconds they took.
     _cached_units: int = field(init=False, default=0)
@@ -773,6 +774,7 @@ class FactsBuild:
                             if self._speed_mark is None:
                                 server.enter_context(self.model.serving(self.stop))
                                 self._speed_mark = (time.monotonic(), self._model_units)
+                                self._speed_start = self._speed_mark[0]
                             future = pool.submit(
                                 self._extract,
                                 slot,
@@ -794,6 +796,12 @@ class FactsBuild:
                     drain(block=True)
         finally:
             pool.shutdown(wait=True, cancel_futures=True)
+        # The last samples come while the queue drains, with few requests in flight: the speed kept
+        # for the next run is this process's average.
+        if self._speed_start is not None and self._model_units >= SPEED_SAMPLE_UNITS:
+            self.counters["seconds_per_unit"] = round(
+                (time.monotonic() - self._speed_start) / self._model_units, 3
+            )
         self.counters["extraction_seconds"] = round(
             float(self.counters.get("extraction_seconds", 0)) + time.monotonic() - started, 1
         )
@@ -999,6 +1007,9 @@ def consolidate_run(
             )
         },
         claims_negated=sum(int(fact.attributes.get("negated_count", 0)) for fact in facts),
+        claims_cause_turned=sum(
+            int(fact.attributes.get("cause_turned_count", 0)) for fact in facts
+        ),
         catalog_aliases_dropped=list(linker.dropped),
         consolidation_seconds=round(
             float(counters.get("consolidation_seconds", 0)) + time.monotonic() - started, 1

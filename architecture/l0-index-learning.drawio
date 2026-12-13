@@ -1,0 +1,279 @@
+<mxfile host="drawio-plugin" modified="2026-12-13T04:43:39.344Z" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36" version="22.1.22" etag="QHTLs1Kv29RLbCbh1GjT" type="embed" pages="2">
+  <diagram id="l0-index" name="L0 - index">
+    <mxGraphModel dx="1141" dy="629" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1540" pageHeight="2600" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;Learning level L0: how the search index is built&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;fontColor=#1F2933;fontSize=22;align=left;verticalAlign=middle;" parent="1" vertex="1">
+          <mxGeometry x="40" y="20" width="1100" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" value="Incremental: only new or changed documents are fragmented, embedded and written. Everything runs locally." style="text;html=1;whiteSpace=wrap;fontColor=#1F2933;fontSize=14;align=left;verticalAlign=middle;" parent="1" vertex="1">
+          <mxGeometry x="40" y="56" width="1100" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" value="&lt;b&gt;Admin&#39;s learning window&lt;/b&gt;&lt;br&gt;Start L0, on all documents&lt;br&gt;or only the first 10 or 100" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" parent="1" vertex="1">
+          <mxGeometry x="40" y="105" width="256" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" value="&lt;b&gt;Web app&lt;/b&gt;&lt;br&gt;POST /api/learning/start;&lt;br&gt;stops idle vLLM servers" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" parent="1" vertex="1">
+          <mxGeometry x="336" y="105" width="256" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value="&lt;b&gt;llm-orchestrator&lt;/b&gt;&lt;br&gt;Relays the request&lt;br&gt;from Docker to Windows" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" parent="1" vertex="1">
+          <mxGeometry x="632" y="105" width="256" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="s4" value="&lt;b&gt;LLM host agent&lt;/b&gt;&lt;br&gt;Queues the levels,&lt;br&gt;launches the build" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" parent="1" vertex="1">
+          <mxGeometry x="928" y="105" width="256" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="s5" value="&lt;b&gt;Build process on the host&lt;/b&gt;&lt;br&gt;python -m scripts.build_knowledge&lt;br&gt;--level 0" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" parent="1" vertex="1">
+          <mxGeometry x="1224" y="105" width="256" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="es1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="s1" target="s2" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="es2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="s2" target="s3" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="es3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="s3" target="s4" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="es4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="s4" target="s5" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1" value="&lt;b&gt;1. Prepare and lock&lt;/b&gt;&lt;br&gt;Create the database if missing, apply migrations,&lt;br&gt;take the exclusive index lock" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#DCEBFA;strokeColor=#2F6FAB;strokeWidth=1.5;" parent="1" vertex="1">
+          <mxGeometry x="500" y="260" width="460" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="s5" target="p1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1352" y="225" />
+              <mxPoint x="730" y="225" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="closed" value="&lt;b&gt;While L0 runs&lt;/b&gt;&lt;br&gt;The chat answers 503 LEARNING_IN_PROGRESS,&lt;br&gt;the search 503 INDEX_MAINTENANCE" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#FBE0DD;strokeColor=#B8433A;align=left;spacingLeft=10;" parent="1" vertex="1">
+          <mxGeometry x="1120" y="260" width="360" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="e1c" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;endArrow=none;strokeColor=#B8433A;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="p1" target="closed" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" value="&lt;b&gt;2. Scan the corpus&lt;/b&gt;&lt;br&gt;SHA-256 of every Markdown file, compared&lt;br&gt;with the one stored at the last build" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#DCEBFA;strokeColor=#2F6FAB;strokeWidth=1.5;" parent="1" vertex="1">
+          <mxGeometry x="500" y="400" width="460" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="corpus" value="&lt;b&gt;Corpus on disk&lt;/b&gt;&lt;br&gt;documents/ro and documents/en (.md)" style="shape=document;boundedLbl=1;size=0.12;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" parent="1" vertex="1">
+          <mxGeometry x="60" y="400" width="300" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="db2" value="&lt;b&gt;PostgreSQL: documents, sync_metadata&lt;/b&gt;&lt;br&gt;Stored file hashes; versions of the model, the&lt;br&gt;text format and the condition dictionary" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#DDF2E3;strokeColor=#3C8A57;" parent="1" vertex="1">
+          <mxGeometry x="1120" y="395" width="360" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="p1" target="p2" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="corpus" target="p2" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ed2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;strokeColor=#3C8A57;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="db2" target="p2" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" value="File new or changed,&lt;br&gt;or a version changed?" style="rhombus;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#FFF1CC;strokeColor=#B7860B;spacing=2;" parent="1" vertex="1">
+          <mxGeometry x="550" y="540" width="360" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="e2d" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="p2" target="d1" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="skip" value="&lt;b&gt;Skip the file&lt;/b&gt;&lt;br&gt;Its fragments and vectors stay as they are" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#FFFFFF;strokeColor=#6B7785;dashed=1;" parent="1" vertex="1">
+          <mxGeometry x="60" y="555" width="300" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ed1n" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="d1" target="skip" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3" value="&lt;b&gt;3. Split into fragments&lt;/b&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#DCEBFA;strokeColor=#2F6FAB;strokeWidth=1.5;verticalAlign=top;spacingTop=6;" parent="1" vertex="1">
+          <mxGeometry x="500" y="700" width="460" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="r1" value="&lt;b&gt;R1&lt;/b&gt;&lt;br&gt;Chapter whose title names a condition" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fontColor=#1F2933;spacing=5;fillColor=#FFFFFF;strokeColor=#2F6FAB;" parent="1" vertex="1">
+          <mxGeometry x="514" y="738" width="140" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" value="&lt;b&gt;R2&lt;/b&gt;&lt;br&gt;Section whose text mentions a condition" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fontColor=#1F2933;spacing=5;fillColor=#FFFFFF;strokeColor=#2F6FAB;" parent="1" vertex="1">
+          <mxGeometry x="660" y="738" width="140" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="r3" value="&lt;b&gt;D1&lt;/b&gt;&lt;br&gt;The remaining text, in pieces of about 1,800 characters" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fontColor=#1F2933;spacing=5;fillColor=#FFFFFF;strokeColor=#2F6FAB;" parent="1" vertex="1">
+          <mxGeometry x="806" y="738" width="140" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="ed1y" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="d1" target="p3" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cat" value="&lt;b&gt;PostgreSQL: medical conditions&lt;/b&gt;&lt;br&gt;Names and synonyms, per language" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#DDF2E3;strokeColor=#3C8A57;" parent="1" vertex="1">
+          <mxGeometry x="60" y="720" width="300" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="ecat" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;strokeColor=#3C8A57;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="cat" target="p3" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="runs" value="&lt;b&gt;PostgreSQL: knowledge_runs&lt;/b&gt;&lt;br&gt;One row per language (ro, en): files to write,&lt;br&gt;files written, time left, status" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#DDF2E3;strokeColor=#3C8A57;" parent="1" vertex="1">
+          <mxGeometry x="1120" y="745" width="360" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="eruns" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;strokeColor=#3C8A57;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="p3" target="runs" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" value="Stored vector still valid&lt;br&gt;for this fragment?" style="rhombus;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#FFF1CC;strokeColor=#B7860B;spacing=2;" parent="1" vertex="1">
+          <mxGeometry x="550" y="930" width="360" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="e3d" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="p3" target="d2" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="reuse" value="&lt;b&gt;Reuse the stored vector&lt;/b&gt;&lt;br&gt;Same file, heading and text,&lt;br&gt;same model and text format" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#FFFFFF;strokeColor=#6B7785;dashed=1;" parent="1" vertex="1">
+          <mxGeometry x="60" y="945" width="300" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ed2y" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="d2" target="reuse" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p4" value="&lt;b&gt;4. Compute the embeddings&lt;/b&gt;&lt;br&gt;Windows of 1,400 characters with 240 shared;&lt;br&gt;a fragment&#39;s vector is the normalized mean&lt;br&gt;of its windows (2,560 dimensions)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#DCEBFA;strokeColor=#2F6FAB;strokeWidth=1.5;" parent="1" vertex="1">
+          <mxGeometry x="500" y="1090" width="460" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="ed2n" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="d2" target="p4" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="gpu" value="&lt;b&gt;vllm-embed on the GPU&lt;/b&gt;&lt;br&gt;Qwen3-Embedding-4B, 24 requests at a time.&lt;br&gt;Started in the background during the scan,&lt;br&gt;stopped after the last vector" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#E9E0F7;strokeColor=#7551B0;" parent="1" vertex="1">
+          <mxGeometry x="1120" y="1090" width="360" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="egpu" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;startArrow=block;startFill=1;strokeColor=#7551B0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="p4" target="gpu" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p5" value="&lt;b&gt;5. Open the publication (once)&lt;/b&gt;&lt;br&gt;Check that corpus and dictionary did not change,&lt;br&gt;then write the marker before the first document" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#DCEBFA;strokeColor=#2F6FAB;strokeWidth=1.5;" parent="1" vertex="1">
+          <mxGeometry x="500" y="1250" width="460" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="e45" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="p4" target="p5" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ereuse" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="reuse" target="p5" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="210" y="1295" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mark" value="&lt;b&gt;PostgreSQL: sync_metadata&lt;/b&gt;&lt;br&gt;Marker index_publication = new generation" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#DDF2E3;strokeColor=#3C8A57;" parent="1" vertex="1">
+          <mxGeometry x="1120" y="1250" width="360" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="emark" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;strokeColor=#3C8A57;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="p5" target="mark" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p6" value="&lt;b&gt;6. Write one document&lt;/b&gt;&lt;br&gt;One transaction per document, as soon as all&lt;br&gt;its vectors are ready; the rest are still computed" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#DCEBFA;strokeColor=#2F6FAB;strokeWidth=1.5;" parent="1" vertex="1">
+          <mxGeometry x="500" y="1390" width="460" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="e56" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="p5" target="p6" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="chunks" value="&lt;b&gt;PostgreSQL: documents, chunks&lt;/b&gt;&lt;br&gt;Text, heading, conditions, category R1/R2/D1,&lt;br&gt;vector; the BM25 index follows the rows" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#DDF2E3;strokeColor=#3C8A57;" parent="1" vertex="1">
+          <mxGeometry x="1120" y="1385" width="360" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="echunks" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;strokeColor=#3C8A57;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="p6" target="chunks" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d3" value="After each document:&lt;br&gt;what comes next?" style="rhombus;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#FFF1CC;strokeColor=#B7860B;spacing=2;" parent="1" vertex="1">
+          <mxGeometry x="550" y="1530" width="360" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="e6d" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="p6" target="d3" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eloop" value="Next document" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="d3" target="p6" edge="1">
+          <mxGeometry x="-0.1" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="430" y="1585" />
+              <mxPoint x="430" y="1435" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="halt" value="&lt;b&gt;Stopped or failed&lt;/b&gt;&lt;br&gt;&lt;b&gt;After step 5:&lt;/b&gt; the marker stays. The search answers 503 and L1-L7 cannot start until the next L0 run, which skips the documents already written.&lt;br&gt;&lt;b&gt;Before step 5:&lt;/b&gt; the previous index is untouched." style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#FBE0DD;strokeColor=#B8433A;align=left;spacingLeft=10;" parent="1" vertex="1">
+          <mxGeometry x="1120" y="1515" width="360" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="ehalt" value="Stop requested" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;strokeColor=#B8433A;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.4375;entryDx=0;entryDy=0;" parent="1" source="d3" target="halt" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p7" value="&lt;b&gt;7. Clean up&lt;/b&gt;&lt;br&gt;Delete the documents gone from disk; a condition&lt;br&gt;in a fragment&#39;s title no longer counts in its text" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#DCEBFA;strokeColor=#2F6FAB;strokeWidth=1.5;" parent="1" vertex="1">
+          <mxGeometry x="500" y="1700" width="460" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="ed3" value="All written" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="d3" target="p7" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d4" value="Fragments or&lt;br&gt;catalogs changed?" style="rhombus;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#FFF1CC;strokeColor=#B7860B;spacing=2;" parent="1" vertex="1">
+          <mxGeometry x="550" y="1840" width="360" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="e7d" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="p7" target="d4" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="keep" value="&lt;b&gt;Keep the associations&lt;/b&gt;&lt;br&gt;The herb-condition pairs stay as they are" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#FFFFFF;strokeColor=#6B7785;dashed=1;" parent="1" vertex="1">
+          <mxGeometry x="60" y="1855" width="300" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ed4n" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="d4" target="keep" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p8" value="&lt;b&gt;8. Rebuild the herb-condition pairs&lt;/b&gt;&lt;br&gt;2 worker processes look for catalog product names&lt;br&gt;in the fragments whose title names a condition" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#DCEBFA;strokeColor=#2F6FAB;strokeWidth=1.5;" parent="1" vertex="1">
+          <mxGeometry x="500" y="2000" width="460" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="ed4y" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="d4" target="p8" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="herbs" value="&lt;b&gt;PostgreSQL: herbs_benefits, herbs&lt;/b&gt;&lt;br&gt;Pairs per language; herbs.ranking = number of&lt;br&gt;conditions per product (Romanian corpus)" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#DDF2E3;strokeColor=#3C8A57;" parent="1" vertex="1">
+          <mxGeometry x="1120" y="2000" width="360" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="eherbs" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;strokeColor=#3C8A57;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="p8" target="herbs" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p9" value="&lt;b&gt;9. Publish the new generation&lt;/b&gt;&lt;br&gt;Last transaction: the new index generation is written&lt;br&gt;and the marker is deleted, together" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#DCEBFA;strokeColor=#2F6FAB;strokeWidth=1.5;" parent="1" vertex="1">
+          <mxGeometry x="500" y="2150" width="460" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="e89" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="p8" target="p9" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ekeep" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="keep" target="p9" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="210" y="2195" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="gen" value="&lt;b&gt;PostgreSQL: sync_metadata&lt;/b&gt;&lt;br&gt;index_generation, versions, last_synced_utc" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#DDF2E3;strokeColor=#3C8A57;" parent="1" vertex="1">
+          <mxGeometry x="1120" y="2150" width="360" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="egen" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;strokeColor=#3C8A57;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="p9" target="gen" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="done" value="&lt;b&gt;L0 is published for ro and en&lt;/b&gt;&lt;br&gt;The search reads the new index and L1 can start;&lt;br&gt;the chat reopens once no other level runs" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#BFE6CB;strokeColor=#2E7A48;strokeWidth=2;" parent="1" vertex="1">
+          <mxGeometry x="500" y="2290" width="460" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="e9d" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="p9" target="done" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lg" value="&lt;b&gt;Legend&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;fontColor=#1F2933;fontSize=14;align=left;verticalAlign=middle;" parent="1" vertex="1">
+          <mxGeometry x="40" y="2420" width="1440" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="l1" value="Build step" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#DCEBFA;strokeColor=#2F6FAB;strokeWidth=1.5;" parent="1" vertex="1">
+          <mxGeometry x="40" y="2452" width="220" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="l2" value="Decision" style="rhombus;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#FFF1CC;strokeColor=#B7860B;spacing=2;" parent="1" vertex="1">
+          <mxGeometry x="284" y="2452" width="220" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="l3" value="Data in PostgreSQL" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#DDF2E3;strokeColor=#3C8A57;" parent="1" vertex="1">
+          <mxGeometry x="528" y="2452" width="220" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="l4" value="Model server" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#E9E0F7;strokeColor=#7551B0;" parent="1" vertex="1">
+          <mxGeometry x="772" y="2452" width="220" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="l5" value="Nothing to redo" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#FFFFFF;strokeColor=#6B7785;dashed=1;" parent="1" vertex="1">
+          <mxGeometry x="1016" y="2452" width="220" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="l6" value="Blocked or stopped" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#FBE0DD;strokeColor=#B8433A;" parent="1" vertex="1">
+          <mxGeometry x="1260" y="2452" width="220" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="src" value="Checked on 2026-12-13 against src/scripts/knowledge_index_build.py, src/scripts/build_hybrid_index.py, src/scripts/llm_host_agent.py, src/backend/ai/fragmenter.py, embedding_model.py, vllm_embed_server.py and index_state.py. Solid arrows: order of the steps. Dashed green arrows: data read or written." style="text;html=1;whiteSpace=wrap;fontColor=#1F2933;fontSize=12;align=left;verticalAlign=top;" parent="1" vertex="1">
+          <mxGeometry x="40" y="2520" width="1440" height="44" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="G7HeXqBr5K7bENyl4wxw" name="Page-2">
+    <mxGraphModel dx="1141" dy="629" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

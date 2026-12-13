@@ -760,6 +760,7 @@ def _close_epoch(
 ) -> None:
     epoch.counters.pop("phase", None)
     epoch.counters["closed_utc"] = datetime.now(UTC).isoformat()
+    epoch.counters["seconds"] = round(time.monotonic() - epoch.started, 1)
     repository.finish_open_run(epoch.run_id, epoch.units_done, epoch.counters)
     if epoch.sample:
         return

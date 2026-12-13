@@ -675,6 +675,7 @@ export const TEXT_PARAMETERS = {
   "interface.model_ministral3": [],
   "interface.model_deepseek_r1": [],
   "interface.model_vllm_qwen35_4b": [],
+  "interface.model_vllm_qwen35_9b": [],
   "interface.model_vllm_gemma4_e2b": [],
   "interface.model_colibri_qwen38_flash_next": [],
   "interface.model_deepseek_flash": [],
@@ -853,6 +854,9 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.learning_language_duration": [
     "duration"
+  ],
+  "interface.learning_language_dataset": [
+    "dataset"
   ],
   "interface.learning_duration_minutes": [
     "minutes"
@@ -1066,9 +1070,70 @@ export const TEXT_PARAMETERS = {
   "interface.learning_error_code": [],
   "interface.learning_error_log": [],
   "interface.learning_notice": [],
+  "interface.learning_return_later": [],
   "interface.learning_notice_eta": [
     "eta"
   ],
+  "interface.learning_notice_dreaming": [],
+  "interface.learning_return_dreaming": [],
+  "interface.learning_now_label": [],
+  "interface.learning_now_level_0": [],
+  "interface.learning_now_level_1": [],
+  "interface.learning_now_level_2": [],
+  "interface.learning_now_level_3": [],
+  "interface.learning_now_level_4": [],
+  "interface.learning_now_level_5": [],
+  "interface.learning_now_level_6": [],
+  "interface.learning_now_level_7": [],
+  "interface.learning_now_formula": [],
+  "interface.learning_now_stopping": [],
+  "interface.learning_now_paused": [],
+  "interface.learning_now_step": [
+    "step",
+    "steps",
+    "task"
+  ],
+  "interface.learning_now_progress": [
+    "done",
+    "total"
+  ],
+  "interface.learning_now_loop": [
+    "epoch",
+    "population",
+    "written"
+  ],
+  "interface.learning_now_next": [
+    "levels"
+  ],
+  "interface.learning_now_step_indexing": [],
+  "interface.learning_now_step_embedding": [],
+  "interface.learning_now_step_classifying": [],
+  "interface.learning_now_step_scores": [],
+  "interface.learning_now_step_safety": [],
+  "interface.learning_now_step_extracting": [],
+  "interface.learning_now_step_consolidating": [],
+  "interface.learning_now_step_facts": [],
+  "interface.learning_now_step_conditions": [],
+  "interface.learning_now_step_products": [],
+  "interface.learning_now_step_grouping": [],
+  "interface.learning_now_step_writing": [],
+  "interface.learning_now_step_dossiers": [],
+  "interface.learning_now_step_names": [],
+  "interface.learning_now_step_themes": [],
+  "interface.learning_now_step_fragments": [],
+  "interface.learning_now_step_naming": [],
+  "interface.learning_now_step_rules": [],
+  "interface.learning_now_step_patterns": [],
+  "interface.learning_now_step_graph": [],
+  "interface.learning_now_step_validation": [],
+  "interface.learning_now_step_evaluation": [],
+  "interface.learning_now_step_kge": [],
+  "interface.learning_now_step_candidates": [],
+  "interface.learning_now_step_generating": [],
+  "interface.learning_now_step_deriving": [],
+  "interface.learning_now_step_tuning": [],
+  "interface.learning_now_step_collecting": [],
+  "interface.learning_now_step_evaluating": [],
   "interface.learning_warnings": [],
   "interface.learning_warnings_tooltip": [],
   "interface.learning_continue_next": [],

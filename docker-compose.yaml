@@ -295,11 +295,11 @@
     ports:
       - "127.0.0.1:${LLM_ORCHESTRATOR_HOST_PORT:-8081}:8080"
     networks: [orchestrator, orchestrator_host]
-  # The vLLM report servers. Neither starts with `docker compose up`: a report starts its model, and
+  # The vLLM report servers. None starts with `docker compose up`: a report starts its model, and
   # the model stays up until a report needs the GPU for another model. The containers must exist first,
   # once and after every change to these services:
   # docker compose --profile vllm-report create
-  # Only one runs at a time, so both use one address: http://vllm-report:8000/v1 (VLLM_API_BASE) and
+  # Only one runs at a time, so all use one address: http://vllm-report:8000/v1 (VLLM_API_BASE) and
   # the host port 8001 for the scripts and native runs. The orchestrator enforces that rule, because a
   # start that fails on the shared port breaks that container until it is recreated.
   # --max-model-len is the limit of ONE request (its input plus its output), not a budget shared by
@@ -342,6 +342,49 @@
       - '--reasoning-config={"reasoning_end_str": "\n\nConsidering the limited time, I have to give the answer based on the thinking so far.\n</think>\n\n"}'
       - --language-model-only
     # The shared address the app uses (VLLM_API_BASE); the service name no longer provides it.
+    networks:
+      internal:
+        aliases: [vllm-report]
+  # Qwen3.5-9B in 4 bits (AWQ, compressed-tensors, read from the checkpoint, so no --quantization) for the
+  # report model vllm-qwen3.5:9b. Measured on the RTX 3500 Ada (2026-12-13, vLLM 0.34): the weights take
+  # 7.49 GiB and 10,208 MiB are used once it is up. vLLM's own KV cache sizing leaves no room for 32k tokens
+  # and the start fails, so the cache has a fixed size (81,477 tokens), the batches are small and no graph is
+  # compiled (--enforce-eager, hence no compile cache volume). A start takes about 2 minutes.
+  vllm-qwen35-9b:
+    profiles: [vllm-report]
+    image: vllm/vllm-openai:v0.34.0
+    container_name: medicina-vllm-qwen35-9b
+    restart: "no"
+    stop_grace_period: 30s
+    ipc: host
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - vllm_hf_cache:/root/.cache/huggingface
+    ports:
+      - "127.0.0.1:${VLLM_REPORT_HOST_PORT:-8001}:8000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    # The revision is the one measured: a third party publishes this checkpoint. Thinking as in vllm-qwen35.
+    command:
+      - --model=cyankiwi/Qwen3.5-9B-AWQ-4bit
+      - --revision=e4d2d39cede8c5d1716d824cd843e2889c648083
+      - --served-model-name=qwen3.5-9b
+      - --max-model-len=32768
+      - --max-num-seqs=16
+      - --max-num-batched-tokens=1024
+      - --gpu-memory-utilization=0.895
+      - --kv-cache-memory=1650000000
+      - --kv-cache-dtype=fp8
+      - --enforce-eager
+      - --reasoning-parser=qwen3
+      - '--reasoning-config={"reasoning_end_str": "\n\nConsidering the limited time, I have to give the answer based on the thinking so far.\n</think>\n\n"}'
+      - --language-model-only
     networks:
       internal:
         aliases: [vllm-report]

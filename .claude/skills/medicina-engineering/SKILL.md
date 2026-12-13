@@ -1,6 +1,6 @@
 ---
 name: medicina-engineering
-description: Senior-engineer role guides for this repository — Python development, Python code review, architecture diagrams, XMind 8 diagrams, draw.io diagrams, PostgreSQL/pgvector work, embeddings work, and Docker/GitHub Actions. Load the matching reference file before writing or reviewing code in that area.
+description: Senior-engineer role guides for this repository — Python development, Python code review, architecture diagrams, draw.io diagrams, PostgreSQL/pgvector work, embeddings work, and Docker/GitHub Actions. Load the matching reference file before writing or reviewing code in that area.
 ---
 
 # Engineering roles for medicina-naturista
@@ -14,9 +14,9 @@ routes you to the right role guide; each one encodes how *this* codebase does th
 |---|---|
 | Writing or changing Python application code | [python-development.md](python-development.md) |
 | Reviewing a diff, PR or branch of Python code | [python-code-review.md](python-code-review.md) |
-| Any diagram, unless draw.io is named — **the default** | [xmind.md](xmind.md) |
+| Any diagram — **draw.io is the format** | [draw-io.md](draw-io.md) |
 | A diagram in `architecture/`: scope, content, verification | [architecture.md](architecture.md) |
-| A diagram the user explicitly asked for in draw.io | [draw-io.md](draw-io.md) |
+| An `.xmind` file, only if the user names XMind | [xmind.md](xmind.md) |
 | Schema, migrations, SQL, psycopg, transactions, locks | [database-engineering.md](database-engineering.md) |
 | Embedding model, vectors, chunking, retrieval quality | [embeddings-engineering.md](embeddings-engineering.md) |
 | Dockerfile, Compose, CI workflow, dependency locks | [devops-docker-ci.md](devops-docker-ci.md) |
@@ -25,16 +25,14 @@ Tasks cross roles. A change to fragment windowing is embeddings **and** database
 index must be rebuilt atomically) **and** DevOps (the CI integration job must still
 pass). Open each relevant file rather than guessing from the nearest one.
 
-## Diagrams: XMind 8 by default
+## Diagrams: draw.io
 
-**XMind 8 is the default format.** Asked for a diagram with no format named, or asked for
-XMind → [xmind.md](xmind.md). If it belongs in `architecture/`, read
-[architecture.md](architecture.md) with it: that file says what the six workbooks cover,
-what a diagram may claim, and how claims are verified.
+**draw.io is the format of every diagram** (the user's decision, 2026-12-13, when the XMind 8
+workbooks were converted and deleted) → [draw-io.md](draw-io.md). If it belongs in
+`architecture/`, read [architecture.md](architecture.md) with it: that file says what the
+diagrams cover, what a diagram may claim, and how claims are verified.
 
-**Only when the user names draw.io** → [draw-io.md](draw-io.md). Never produce a
-`.drawio` copy of an `architecture/*.xmind` flow; two sources of truth is worse than one
-in an awkward format.
+One file per flow: never keep a second copy of a diagram in another format.
 
 ## Testing is a separate role
 

@@ -408,18 +408,24 @@ body {
 
 .doctor-avatar {
     display: block;
-    flex: 0 0 32px;
+    flex: 0 0 40px;
     align-self: flex-start;
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
     transform: translateX(-6px);
 }
 
 .doctor-avatar img {
+    box-sizing: border-box;
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    border: 2px solid #5b8f62;
+    border-radius: 50%;
+    background: #f1ede1;
+    object-fit: cover;
+    object-position: center 18%;
+    box-shadow: 0 0 0 2px #fff;
 }
 
 .chatbot-message-content,
@@ -583,11 +589,20 @@ body {
 }
 
 /* The chat is closed while the learning runs. */
-.reading-doctor {
+.writing-doctor {
     display: block;
-    max-width: 100%;
+    width: 100%;
     height: auto;
-    margin: 10px auto 0;
+    margin-top: 10px;
+    border-radius: 12px;
+}
+
+.writing-ink {
+    fill: none;
+    stroke: #25233f;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .generate-recipe-panel {
@@ -1491,7 +1506,7 @@ button:disabled { cursor: not-allowed; }
 .selection-status { color: var(--nature-muted); font-weight: 400; }
 .search-results-panel {
     display: grid;
-    grid-template-columns: 32px minmax(0, 1fr);
+    grid-template-columns: 40px minmax(0, 1fr);
     column-gap: 10px;
     width: 100%;
     min-width: 0;
@@ -1505,7 +1520,7 @@ button:disabled { cursor: not-allowed; }
 .search-results-summary > .doctor-avatar { grid-column: 1; grid-row: 1 / span 2; }
 .search-results-summary > p { margin: 0; font-size: 14px; font-weight: 400; }
 .search-results-panel > details { grid-column: 1 / -1; grid-row: 2; margin: 0; border: 0; border-radius: 0; }
-.search-results-panel .fragments-panel-banner { margin-left: 42px; padding: 0; }
+.search-results-panel .fragments-panel-banner { margin-left: 50px; padding: 0; }
 .search-results-panel .fragments-panel-list { padding: 12px 0 0; }
 .display-filter-options {
     margin: 8px 0 12px;
@@ -2403,7 +2418,8 @@ p.source-important {
 /* The dataset column: the size the next start runs on, with its estimated time. */
 .learning-dataset select,
 .learning-dataset-inline select {
-    max-width: 210px;
+    /* One width for every level, whatever its longest option. */
+    width: 210px;
     min-height: 32px;
     padding: 4px 6px;
     border: 1px solid #899f94;
@@ -2427,7 +2443,7 @@ p.source-important {
     .learning-table th, .learning-table td { padding: 6px 3px; }
     .learning-table .learning-dataset { display: none; }
     .learning-dataset-inline { display: block; margin-bottom: 6px; }
-    .learning-dataset-inline select { max-width: 110px; }
+    .learning-dataset-inline select { width: 110px; }
     .learning-progress-column { width: auto; }
     .learning-command { padding: 4px 8px; }
 }
@@ -2550,3 +2566,7 @@ p.source-important {
     cursor: pointer;
 }
 .study-cache-delete:disabled { opacity: .5; cursor: default; }
+
+/* The lines of the learning notice: what the assistant does now and its step. */
+.learning-notice .chatbot-message-text p { margin: 0; }
+.learning-notice .chatbot-message-text p + p { margin-top: 8px; }

@@ -46,6 +46,9 @@ FORMULA_LEVEL = 9
 JOB_LEVELS = (*LEVELS, FORMULA_LEVEL)
 # Statuses of an unfinished full run, which the next start of its level continues.
 UNFINISHED_STATUSES = frozenset({"queued", "running", "paused", "stopping", "failed"})
+# How long an epoch of level 7 lasts (ai.knowledge_l5.EPOCH_HOURS), to tell the time of an epoch
+# published before its run counted it.
+_EPOCH_SECONDS = 4 * 3600
 # Weight of the newest sample in the moving average of the seconds per unit: the estimate follows a
 # change of speed within a few samples and does not jump on one slow batch.
 SPEED_SMOOTHING = 0.3
@@ -167,9 +170,10 @@ class KnowledgeRun:
             return float(value)
         return self.seconds_per_unit
 
-    # The time the build worked on the run, pauses left out: the extraction, the vectors and the
-    # consolidation (level 3), the preparation and the writing of the dossiers (level 4), summed
-    # over every resume. None for a run that recorded none of them.
+    # The time the build worked on the run, pauses left out, summed over every resume: the phases a
+    # level counts (3: extraction, vectors, consolidation; 4: preparation and writing; 5: preparation,
+    # names, rules; 6: preparation and generation) or the one figure of levels 0-2 and 7. None for a
+    # run that recorded none of them.
     @property
     def work_seconds(self) -> int | None:
         keys = (
@@ -178,10 +182,41 @@ class KnowledgeRun:
             "consolidation_seconds",
             "preparing_seconds",
             "writing_seconds",
+            "naming_seconds",
+            "rules_seconds",
+            "generation_seconds",
+            "seconds",
         )
         parts = [self.counters.get(key) for key in keys]
         values = [float(part) for part in parts if isinstance(part, (int, float))]
-        return round(sum(values)) if values else None
+        if values:
+            return round(sum(values))
+        return self._epoch_seconds() if self.level == LOOP_LEVEL else None
+
+    # The loop's earlier epochs ran their whole time, so what is left since it started is this one.
+    def _epoch_seconds(self) -> int | None:
+        started, closed = self.counters.get("started_utc"), self.counters.get("closed_utc")
+        epoch = self.counters.get("epoch")
+        if not (isinstance(started, str) and isinstance(closed, str) and isinstance(epoch, int)):
+            return None
+        elapsed = datetime.fromisoformat(closed) - datetime.fromisoformat(started)
+        seconds = elapsed.total_seconds() - (epoch - 1) * _EPOCH_SECONDS
+        return round(seconds) if seconds > 0 else None
+
+    # The data the run was built on, in its level's units (those of the dataset column): the size
+    # of a run on part of them, else all it counted.
+    @property
+    def data_units(self) -> int | None:
+        if self.level == LOOP_LEVEL:
+            value = self.counters.get("iterations")
+        elif self.level == INDEX_LEVEL:
+            value = self.units_total
+        else:
+            value = dataset_size(self.counters) or self.counters.get("dataset_total")
+            # Levels 1 and 2 count requests in their units, not plants or products.
+            if value is None and self.level >= FACTS_LEVEL:
+                value = self.units_total
+        return value if isinstance(value, int) and value > 0 else None
 
 
 @dataclass(frozen=True)
@@ -300,6 +335,8 @@ class LanguageState(TypedDict):
     outdated: list[OutdatedReason]
     # How long the build of the published run worked, pauses left out; None when not published.
     durationSeconds: int | None
+    # The data the published run was built on, in the level's units; None when not known.
+    datasetUnits: int | None
 
 
 # What the vLLM server of a working level is generating now: the generated tokens per second of
@@ -980,6 +1017,7 @@ def _level_dataset(
     snapshot: LearningSnapshot,
     jobs: BuildJobs | None,
     languages: Sequence[Language],
+    changed: bool,
 ) -> DatasetState:
     ordered = [*published, *runs]
     total = level_total(level, ordered, snapshot, languages)
@@ -994,9 +1032,18 @@ def _level_dataset(
     )
     speed = snapshot.previous_speed.get(level)
     sized = next((run for run in published if run is not None), None)
-    # Level 0 counts the files of both languages and measures its speed over all of them; the
+    # What the published run took for each unit, the cache's and the code's answers included, is
+    # the best figure for a start with the same model and prompt; the model's speed alone would
+    # count a model answer for every unit.
+    if not changed and sized is not None and POSITIVE_LEVEL <= level <= LINKS_LEVEL:
+        work, units = sized.work_seconds, sized.data_units
+        own = sized.counters.get("preparing_seconds")
+        counted = float(own) if isinstance(own, (int, float)) else 0.0
+        if work is not None and units is not None and work > counted:
+            speed = (work - counted) / units
+    # Levels 0 and 2 do both languages in one pass and measure their speed over all of it; the
     # other levels measure it per language.
-    parts = 1 if level == INDEX_LEVEL else len(languages)
+    parts = 1 if level in (INDEX_LEVEL, SAFETY_LEVEL) else len(languages)
     stopped = next((run for run in runs if run is not None and run.unfinished), None)
     return {
         "options": dataset_options(
@@ -1074,6 +1121,7 @@ def learning_state(
                     "unitsTotal": run.units_total if run is not None else None,
                     "outdated": outdated,
                     "durationSeconds": published.work_seconds if published is not None else None,
+                    "datasetUnits": published.data_units if published is not None else None,
                 }
             )
         units_done = units_total = eta = None
@@ -1138,7 +1186,13 @@ def learning_state(
                 "preparation": preparation,
                 "kgeMemory": _kge_memory(level_latest) if status == "running" else None,
                 "dataset": _level_dataset(
-                    level, level_latest, level_active, snapshot, jobs, built_in
+                    level,
+                    level_latest,
+                    level_active,
+                    snapshot,
+                    jobs,
+                    built_in,
+                    "model" in reasons or "prompt" in reasons,
                 ),
                 "loop": _loop_state(level_latest) if level == LOOP_LEVEL else None,
                 "error": next(
@@ -1177,11 +1231,80 @@ def learning_state(
     }
 
 
+# The statuses under which a level or the formula's job is at work, as the public notice shows it.
+NoticeStatus = Literal["running", "stopping", "paused_for_report"]
+_WORKING_STATUSES: tuple[NoticeStatus, ...] = ("running", "stopping", "paused_for_report")
+
+
+class NoticeLoop(TypedDict):
+    epoch: int
+    written: int
+    population: int
+
+
+class NoticeActivity(TypedDict):
+    """The level (or the formula's job) at work, its step and how far it got."""
+
+    level: int
+    status: NoticeStatus
+    phase: str | None
+    preparation: PreparationState | None
+    unitsDone: int | None
+    unitsTotal: int | None
+    loop: NoticeLoop | None
+
+
 class LearningNotice(TypedDict):
-    """What every visitor may know: whether the learning has closed the chat, and for how long."""
+    """What every visitor may know: whether the learning has closed the chat, for how long, what it
+    does and which levels follow. No model, speed or error: those are the admin's."""
 
     inProgress: bool
     etaSeconds: int | None
+    activity: NoticeActivity | None
+    queue: list[int]
+
+
+def notice_activity(snapshot: LearningSnapshot, state: LearningState) -> NoticeActivity | None:
+    for level in state["levels"]:
+        status = level["status"]
+        if status not in _WORKING_STATUSES:
+            continue
+        phase, done, total = level["phase"], level["unitsDone"], level["unitsTotal"]
+        # Level 0 keeps the files' phase while it computes vectors; only its counters tell.
+        if level["level"] == INDEX_LEVEL and any(
+            run.level == INDEX_LEVEL and run.unfinished and run.counters.get("embedding")
+            for run in snapshot.latest
+        ):
+            phase, done, total = "embedding", None, None
+        loop = level["loop"]
+        return {
+            "level": level["level"],
+            "status": status,
+            "phase": phase,
+            "preparation": level["preparation"],
+            "unitsDone": done,
+            "unitsTotal": total,
+            "loop": {
+                "epoch": loop["epoch"],
+                "written": loop["written"],
+                "population": loop["population"],
+            }
+            if loop is not None
+            else None,
+        }
+    formula = state["formula"]
+    formula_status = formula["status"]
+    if formula_status not in _WORKING_STATUSES:
+        return None
+    return {
+        "level": FORMULA_LEVEL,
+        "status": formula_status,
+        "phase": formula["phase"],
+        "preparation": None,
+        "unitsDone": formula["unitsDone"],
+        "unitsTotal": formula["unitsTotal"],
+        "loop": None,
+    }
 
 
 # The chat is closed (plan 2026-11-30, 5.1) while any level or the formula's job runs, is stopping

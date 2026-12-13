@@ -14,6 +14,7 @@ ReportModel = Literal[
     "ollama-ministral-3:8b",
     "ollama-deepseek-r1:8b",
     "vllm-qwen3.5:4b",
+    "vllm-qwen3.5:9b",
     "vllm-gemma4:e2b",
     "colibri-qwen3.8-flash-next:125b",
     "deepseek-flash",
@@ -122,8 +123,14 @@ REPORT_MODELS: Mapping[ReportModel, ReportModelSpec] = MappingProxyType(
             repeat_penalty=1.1,
             repeat_last_n=256,
         ),
+        # At the server's 262,144 tokens 56% of the model ran on the CPU (9.4 tok/s); at 65,536 it
+        # fits the 11.5 GiB GPU whole (~34 tok/s), measured 2026-12-13.
         "ollama-qwen3.5:9b": ReportModelSpec(
-            "ollama", "qwen3.5:9b", context_window=262_144, effort_control="ollama_think"
+            "ollama",
+            "qwen3.5:9b",
+            context_tokens=65_536,
+            context_window=65_536,
+            effort_control="ollama_think",
         ),
         "ollama-qwen3.5:4b": ReportModelSpec(
             "ollama", "qwen3.5:4b", context_window=262_144, effort_control="ollama_think"
@@ -148,6 +155,15 @@ REPORT_MODELS: Mapping[ReportModel, ReportModelSpec] = MappingProxyType(
             context_window=131_072,
             effort_control="responses_effort",
             vllm_service="vllm-qwen35",
+        ),
+        # Served by the `vllm-qwen35-9b` Compose service (cyankiwi/Qwen3.5-9B-AWQ-4bit), with the
+        # thinking of the 4B. It takes at most 16 requests at once and queues the rest.
+        "vllm-qwen3.5:9b": ReportModelSpec(
+            "vllm",
+            "qwen3.5-9b",
+            context_window=32_768,
+            effort_control="responses_effort",
+            vllm_service="vllm-qwen35-9b",
         ),
         # Served by the `vllm-gemma4` Compose service. Its thinking is switched and capped like Qwen3.5's
         # (chat template `enable_thinking`, thinking_token_budget); the context is the server's

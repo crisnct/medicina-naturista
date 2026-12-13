@@ -2,6 +2,10 @@
 
 Read repository-root `AGENTS.md` and `.claude/README.md` first.
 
+**The repository has no `.xmind` files since 2026-12-13**: its diagrams are draw.io
+([draw-io.md](draw-io.md)). Use this guide only when the user names XMind, or to read an old
+workbook from git history.
+
 How to read and write `.xmind` files in this repository. For *what* a diagram in
 `architecture/` must say and how it is verified, see
 [architecture.md](architecture.md).

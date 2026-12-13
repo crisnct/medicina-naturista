@@ -20,6 +20,7 @@ erases a warning. Low-relevance claims, doses and preparation steps never become
 Graph cleanup (plan 3.3, E8c), without the model: a fact whose subject or object does not fit its
 relation's signature, a use denied by its quote, an empty or one- or two-letter term and a property
 outside the reviewed vocabulary make no edge; the fact stays, with the reason in `edge_rejected`.
+A `causes` claim whose own statement says the opposite is turned around first (`with_stated_cause`).
 """
 
 from __future__ import annotations
@@ -29,18 +30,19 @@ import json
 import re
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 from backend.ai.herb_index_catalog import normalize_herb_name
+from backend.ai.knowledge_cause_direction import states_opposite, words_cause
 from backend.ai.knowledge_facts import SAFETY_RELATIONS, STATE_NAMES
 
 # Bumped when the meaning of the facts or edges changes: a published level 3 without this version is
 # outdated, and the next start consolidates a new run (the extraction comes from the cache).
-CONSOLIDATION_VERSION = 4
+CONSOLIDATION_VERSION = 5
 # Relations between two concepts; `dose` and `preparation` qualify a subject and stay facts only.
 GRAPH_RELATIONS = frozenset(
     {
@@ -104,6 +106,12 @@ PRODUCT_TYPES = REMEDY_TYPES - {"practice"}
 # Catalog categories that are nutrients of other products: "gutui contains vitamina A" is an edge,
 # "patrunjel contains usturoi" is not. The catalog has no category for mixtures.
 CONSTITUENT_CATEGORIES = frozenset({"vitamine", "minerale", "aminoacizi"})
+# The subject type of a catalog product by its category, for the subject a turned claim gets.
+CATEGORY_TYPES: Mapping[str, str] = {
+    "vitamine": "vitamin",
+    "minerale": "mineral",
+    "aminoacizi": "aminoacid",
+}
 # The node kinds of the names no catalog holds (D4); `term` is everything without a role of its own.
 UNLINKED_KINDS = frozenset({"term", "property", "constituent", "population", "drug"})
 # Who a remedy is or is not for, normalized: the states and the groups of people.
@@ -593,6 +601,46 @@ def fact_relation(claim: Claim, src: str, dst: str) -> str:
     return relation
 
 
+def with_stated_cause(
+    claim: Claim, display: Callable[[str], str], categories: Mapping[str, str]
+) -> Claim:
+    """The claim, or a `causes` claim turned around when its statement says that its object causes
+    its subject: the extraction writes the statement right more often than the two names. A product
+    becomes the cause only when the passage words a cause too: "cataplasma pentru entorse" was
+    extracted as "Maghiran cauzeaza entorse", and turning it would invent a side effect. The claim
+    keeps its own attributes in the database; `cause_turned` marks the turned one here."""
+    found = claim.attributes
+    if found.get("relation") != "causes":
+        return claim
+    subject, obj = str(found.get("subject") or ""), str(found.get("object") or "")
+    subject_key, key = str(found.get("subject_key") or ""), str(found.get("object_key") or "")
+    if not states_opposite(
+        claim.body,
+        (subject, display(subject_key)) if subject_key else (subject,),
+        (obj, display(key)) if key else (obj,),
+    ):
+        return claim
+    subject_type = "medical_condition" if _kind(key) == "condition" else "other"
+    if _kind(key) == "herb":
+        if not words_cause(str(found.get("quote") or "")):
+            return claim
+        subject_type = CATEGORY_TYPES.get(categories.get(key, ""), "herb")
+    # The state (lack, excess) was the old subject's.
+    kept = {name: value for name, value in found.items() if name != "subject_state"}
+    return replace(
+        claim,
+        attributes={
+            **kept,
+            "subject": obj,
+            "object": subject,
+            "subject_key": found.get("object_key"),
+            "object_key": found.get("subject_key"),
+            "subject_type": subject_type,
+            "cause_turned": True,
+        },
+    )
+
+
 def empty_term(key: str) -> bool:
     if not is_unlinked(key):
         return False
@@ -798,6 +846,9 @@ def _facts(
             )
         if denied:
             attributes["negated_count"] = len(denied)
+        turned = sum(claim.attributes.get("cause_turned") is True for claim in members)
+        if turned:
+            attributes["cause_turned_count"] = turned
         edge = None
         if relation in GRAPH_RELATIONS and _graph_key(src) and _graph_key(dst) and src != dst:
             rejected = None
@@ -857,7 +908,7 @@ def consolidate(
     the run's language; `categories` holds the catalog category of a product key; `vocabulary` the
     roots of the reviewed property names (property_vocabulary)."""
     categories = categories or {}
-    claims = [claim for claim in claims if _normal(claim)]
+    claims = [with_stated_cause(claim, display, categories) for claim in claims if _normal(claim)]
     kinds = node_kinds(claims, canonical, vocabulary)
     anchored: list[_Placed] = []
     loose: list[_Placed] = []

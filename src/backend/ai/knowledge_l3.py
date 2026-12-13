@@ -22,7 +22,7 @@ from typing import Any
 from backend.ai import knowledge_rules as rules
 from backend.ai import knowledge_theme_patterns as patterns
 from backend.ai import knowledge_themes as themes
-from backend.ai.knowledge_dossier_body import dossier_json, embedding_text, section, text_node
+from backend.ai.knowledge_dossier_body import dossier_json, section, summary_text, text_node
 from backend.ai.knowledge_dossiers import (
     DossierFact,
     DossierFragment,
@@ -156,7 +156,7 @@ def grouping_text(dossier: ThemeDossier) -> str:
 
 # A member as level 4's checks read a fact: its title and excerpt, and the catalog key it is about.
 def member_fact(dossier: ThemeDossier) -> DossierFact:
-    excerpt = " ".join(embedding_text(dossier.body, MEMBER_CHARS).split())[:MEMBER_CHARS]
+    excerpt = " ".join(summary_text(dossier.body, MEMBER_CHARS).split())[:MEMBER_CHARS]
     return DossierFact(
         dossier.item_id,
         excerpt,

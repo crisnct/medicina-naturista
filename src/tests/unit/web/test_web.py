@@ -24,6 +24,7 @@ from backend.ai.search import ALL_SIGNALS, SearchSignals, max_score
 from backend.config import Settings
 from backend.core import conversation
 from backend.core.errors import ApplicationError
+from backend.core.language import language_scope
 from backend.reporting import pdf as reports_module
 from backend.web import handlers, main
 
@@ -840,7 +841,9 @@ class WebTests(unittest.TestCase):
             "/api/session", headers={**_headers(sid, new_tab), "X-App-Language": "en"}
         )
         self.assertEqual(english_session.status_code, 200)
-        self.assertTrue(english_session.json()["history"][0]["content"].startswith("Hello"))
+        with language_scope("en"):
+            greeting = conversation.welcome()
+        self.assertTrue(english_session.json()["history"][0]["content"].startswith(greeting))
         self.assertEqual(english_session.json()["history"][0]["language"], "en")
         self.deps.store.delete(sid, new_tab)
         self.deps.store.delete(sid, tab)

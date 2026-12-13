@@ -53,7 +53,7 @@ src/backend/
 src/frontend/          React 19 + TypeScript + Vite + TanStack Query (Vitest)
 src/scripts/           Operator CLIs: index build, migrations, audits, PDF→Markdown, texts, locks
 src/tests/             unit/ (no I/O), integration/ (ephemeral pgvector), eval/, support/, benchmarks/
-architecture/          XMind 8 diagrams (the canonical architecture docs)
+architecture/          draw.io diagrams (the canonical architecture docs)
 ```
 
 `README.md` is the long-form spec, in Romanian, and it is kept current — read the relevant
@@ -220,7 +220,8 @@ aliases for the Windows lock.
   properties outside the reviewed vocabulary) keeps a fact without its edge and records why in
   `edge_rejected`. Unlinked nodes are typed by their role (`term:`, `property:`, `constituent:`,
   `population:`, `drug:`; test with `is_unlinked`, never the `term:` prefix), `treats` is merged into
-  `helps`, a product's `causes` is `side_effect` (its lack `deficiency_causes`; a nutrient's only with an excess or harm worded), and `weight` counts
+  `helps`, a product's `causes` is `side_effect` (its lack `deficiency_causes`; a nutrient's only with an excess or harm worded), a `causes` claim whose statement says the
+  opposite is turned around first (`ai/knowledge_cause_direction.py`), and `weight` counts
   only the supporting books (`against_weight` the others). A change of
   `resources/knowledge_property_vocabulary.ro.txt` (`scripts.knowledge_property_vocabulary` lists the
   candidates) needs a new `CONSOLIDATION_VERSION`. Every processed fragment is recorded in `knowledge_run_fragments`, which
@@ -229,11 +230,11 @@ aliases for the Windows lock.
   `confirm_removal`. Level 4 (`--level 4`, `scripts/knowledge_dossiers_build.py`, logic in
   `ai/knowledge_dossiers.py`) builds the dossiers of every condition and every catalog product from
   the inputs the chat already uses (`ai/knowledge_dossier_inputs.py`: the conditions search
-  `rank()` with only signal A, `herb_conditions_for`, `evidence_chunk_ids`, the condition top);
+  `rank()` with only signal A, every other signal off by construction, `herb_conditions_for`, `evidence_chunk_ids`, the condition top);
   reuse them, never add a retrieval of its own. A condition's dossier is computed from
-  the data (`ai/knowledge_dossier_condition.py`); the model writes only its introduction (3-10
-  sentences). A product's dossier uses no model (`ai/knowledge_dossier_product.py`). The facts that name no catalog entity form the free dossiers (`ai/knowledge_dossier_free.py`): grouped by their embeddings with HDBSCAN (scikit-learn, imported lazily, dev lock only, never the web image), listed from the data, titled and summarized by the model; the grouping constants are part of the level's prompt hash. A dossier's body is JSON (`ai/knowledge_dossier_body.py`); the chat and the embedding read its `render_text()`. A summary sentence is kept only with a valid fact
-  citation or a located quote, and the product safety messages (model knowledge) never enter the
+  the data (`ai/knowledge_dossier_condition.py`); the model writes only its introduction (three
+  slots, definition, causes and effects, of 0-3 sentences each, from the facts of each). A product's dossier uses no model (`ai/knowledge_dossier_product.py`). The facts that name no catalog entity form the free dossiers (`ai/knowledge_dossier_free.py`): grouped by their embeddings with HDBSCAN (scikit-learn, imported lazily, dev lock only, never the web image), listed from the data, titled and summarized by the model; the grouping constants are part of the level's prompt hash. A dossier's body is JSON (`ai/knowledge_dossier_body.py`); the chat and the embedding read its `render_text()`. A summary sentence is kept only with a valid fact
+  citation or a located quote (at level 4 also no talk about facts or sources and no near duplicate; a short or cut answer is asked once more), and the product safety messages (model knowledge) never enter the
   dossier model's input: they are attached verbatim, labelled. Bump `knowledge_dossiers.OUTPUT_VERSION`
   when the dossier output changes meaning. Level 5 (`--level 5`, `scripts/knowledge_level_three.py`;
   logic in `ai/knowledge_themes.py`, `ai/knowledge_theme_patterns.py`, `ai/knowledge_l3.py`) groups
