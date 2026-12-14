@@ -2,6 +2,9 @@
   "version": 1,
   "openwolf": {
     "enabled": true,
+    "buglog": {
+      "auto_detect": false
+    },
     "reads": {
       "duplicate_mode": "warn",
       "skeleton_hints": true
