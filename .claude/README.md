@@ -29,6 +29,8 @@ Do not claim instructions were loaded without reading them.
 | `commands/` | Slash commands: `handoff`, `designqc`, `reframe`, `security-audit` |
 | `skills/medicina-engineering/` | Role guides: Python development/review, architecture, draw.io, database, embeddings, Docker/CI |
 | `skills/openwolf/`, `rules/openwolf.md` | OpenWolf protocol and always-on rules |
+| Other files in `rules/` | Technical traps, loaded when a file matching their `paths` is read or edited; public, so nothing private |
+| `settings.json`: `autoMemoryDirectory` | Agent memory in `.wolf/agent-memory/` (git-ignored, the repository is public) |
 | `hooks/` | Repository-owned hooks: no-commit guard, Ruff check, OpenWolf adapter (see `hooks/README.md`) |
 | `settings.json` | Claude hook registrations and the OpenWolf status line |
 | `launch.json` | Preview servers: `naturist-app` (Uvicorn, port 7861) and `naturist-frontend` (Vite, port 5173) |

@@ -6248,3 +6248,43 @@ description: chronological action log per session, consolidated weekly
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
 | 11:40 | Session end: 1 writes across 1 files (2026-12-14-graf-l3-noduri-si-muchii-noi.md) | 0 reads | ~4220 tok |
+
+## Session: 2026-12-14 14:39
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:51 | Created src/backend/core/ingestion.py | — | ~6043 |
+| 14:53 | Created src/scripts/ingest_sources.py | — | ~12180 |
+
+## Session: 2026-12-14 15:20
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:24 | Created src/frontend/components/SourcesControl.tsx | — | ~2672 |
+| 15:24 | Created src/frontend/components/SourcesForm.tsx | — | ~4042 |
+| 15:24 | Created src/frontend/components/SourcesProgress.tsx | — | ~3529 |
+| 15:24 | Created aiWork/ingest/sources.css | — | ~1268 |
+| 15:24 | Created aiWork/ingest/serve.py | — | ~720 |
+| 15:29 | Created aiWork/ingest/api_probe.py | — | ~1363 |
+| 15:31 | Created aiPlans/2026-12-14-memorie-agenti-openwolf.md | — | ~571 |
+| 15:34 | Created aiWork/ingest/docs.py | — | ~3056 |
+| 15:35 | Created aiWork/memory-eval/questions.md | — | ~469 |
+| 15:35 | Created aiWork/memory-eval/expected.md | — | ~559 |
+| 15:37 | Created aiWork/ingest/diagram.py | — | ~2815 |
+| 15:39 | Created .claude/rules/texts-and-prompts.md | — | ~228 |
+| 15:39 | Created .claude/rules/learning-levels.md | — | ~312 |
+| 15:39 | Created .claude/rules/database-and-tests.md | — | ~193 |
+| 15:39 | Created .claude/rules/compose-models.md | — | ~191 |
+| 15:39 | Edited .claude/settings.json | 2→3 lines | ~26 |
+
+## Session: 2026-12-14 15:39
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+<!-- session:YTcxZmZjMjgtMTY5ZC00ODdmLWExMjYtMDM4YThkMWRhYTEx -->
+| 2026-12-14T13:41:06.111Z | Agent memory moved to a git-ignored folder and consolidated by subject; path-scoped technical rules added | .wolf/.gitignore,.wolf/STATUS.md,.claude/settings.json,.claude/rules,.claude/README.md,AGENTS.md | 20-question check 19/20 before, 20/20 after; loading in a new session not yet seen |
+
+## Session: 2026-12-14 15:43
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|

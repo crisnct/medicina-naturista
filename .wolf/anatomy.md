@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-14T08:54:20.693Z
-> Files: 982 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-14T13:39:29.291Z
+> Files: 999 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -26,7 +26,7 @@
 
 - `launch.json` (~339 tok)
 - `README.md` — Project documentation (~1335 tok)
-- `settings.json` (~1168 tok)
+- `settings.json` (~1191 tok)
 
 ## .claude/agents/
 
@@ -46,6 +46,13 @@
 - `README.md` — Project documentation (~855 tok)
 - `ruff-format-check.js` — PostToolUse(Write|Edit|MultiEdit) advisory: after a .py file under src/ is (~1154 tok)
 - `setup-openwolf-hooks.js` — Reapply repository-owned adapters after OpenWolf regenerates harness registrations. (~847 tok)
+
+## .claude/rules/
+
+- `compose-models.md` — Model servers (~179 tok)
+- `database-and-tests.md` — Migrations and tests (~181 tok)
+- `learning-levels.md` — Learning levels (~292 tok)
+- `texts-and-prompts.md` — Texts and prompts (~213 tok)
 
 ## .claude/skills/medicina-engineering/
 
@@ -131,6 +138,7 @@
 - `2026-12-13-reducere-risc-juridic.md` — Plan: reducerea riscului juridic al aplicatiei NaturaMind (~9195 tok)
 - `2026-12-14-graf-l3-noduri-si-muchii-noi.md` — Plan: graful L3 - noduri si muchii noi (~3693 tok)
 - `2026-12-14-ingerare-surse-din-ui.md` — Plan: sectiunea "Surse" - ingerarea PDF-urilor din interfata (~4069 tok)
+- `2026-12-14-memorie-agenti-openwolf.md` — Memorie pe termen lung pentru agentii de dezvoltare (~535 tok)
 - `plan-atentionari-din-sursa-migrare.md` — Plan: atentionari si contraindicatii dintr-o sursa documentara, inserate printr-o migrare (~10369 tok)
 - `plan-effort-generare-raport.md` — Plan: selector de effort AI la generarea raportului (~3459 tok)
 - `plan-extindere-atentionari-contraindicatii-interactiuni.md` — Plan: refacerea atentionarilor, contraindicatiilor si interactiunilor per produs naturist (~7102 tok)
@@ -476,6 +484,14 @@
 - `overfit.py` — Read-only, offline check of the f(x) selection rule on the signals cached on 2026-12-06 (~2426 tok)
 - `verify_cv.py` — Check of the cross-validated choice as implemented (search_formula_learning._choose and (~1104 tok)
 
+## aiWork/ingest/
+
+- `api_probe.py` — Route checks on the sandbox app: access, admission refusals, chunks, a 380 MB upload and memory. (~1363 tok)
+- `diagram.py` — architecture/source-ingestion.drawio, and the vllm-translate facts of local-ai-models.drawio. (~2815 tok)
+- `docs.py` — Documentation edits for plan 2026-12-14, applied once. (~3056 tok)
+- `serve.py` — The app with the real ingestion and a read-only learning state, everything else faked; port 18760. (~720 tok)
+- `sources.css` — Styles: 42 rules (~1268 tok)
+
 ## aiWork/knowledge-l1-e3-check/
 
 - `check_e3.py` — E3 offline check: pure L1 functions + every repository write, on the real schema, rolled back. (~3257 tok)
@@ -634,6 +650,11 @@
 - `metrics.py` — Language-quality and synthesis metrics of the RO/EN reports, paired per case (EN - RO). (~4594 tok)
 - `run_reports.py` — Generate the app's report for every case in RO and in EN with vllm-qwen3.5:4b. (~1101 tok)
 - `translate_reports.py` — Translate EN reports into Romanian with the local TranslateGemma server (vllm-translate). (~994 tok)
+
+## aiWork/memory-eval/
+
+- `expected.md` (~524 tok)
+- `questions.md` (~440 tok)
 
 ## aiWork/methods-probe/
 
@@ -1059,6 +1080,7 @@
 - `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~19643 tok)
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
 - `herb_categories.py` — Catalog groups and ranking scopes, independent of taxonomy and matching names. (~992 tok)
+- `ingestion.py` — Rules of the source ingestion (plan 2026-12-14): names and places, a batch's state, the time left. (~6043 tok)
 - `language.py` — Validated languages and isolated execution scopes; no process-wide mutable locale. (~380 tok)
 - `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~14843 tok)
 - `models.py` — Minimal medical context collected before report generation. (~6336 tok)
@@ -1210,6 +1232,9 @@
 - `ReadingDoctor.tsx` — The sprite holds 16 frames in a 4 x 4 grid, read left to right, top to bottom. (~244 tok)
 - `ReportFeedbackPanel.tsx` — SCORES (~1223 tok)
 - `SearchSignals.test.tsx` — tree (~1596 tok)
+- `SourcesControl.tsx` — REFRESH_OPEN_MS — renders modal (~2672 tok)
+- `SourcesForm.tsx` — SOURCES_KEY (~4042 tok)
+- `SourcesProgress.tsx` — STEPS (~3529 tok)
 - `StudyCacheControl.tsx` — The admin's popup: the Europe PMC cache of the report's study check, invalidated whole or for one (~1847 tok)
 - `TypingIndicator.tsx` — A slow status ring and elapsed time while retrieval or report generation is pending. (~466 tok)
 - `WritingDoctor.tsx` — The doctor writing at the desk, a short silent loop made by aiWork/reading/make_clip.py. (~170 tok)
@@ -1257,6 +1282,7 @@
 - `herb_product_safety_extension.py` — Bilingual product safety by the local generation model, one product per request, then one (~6362 tok)
 - `herb_product_safety_index.py` — One local-model request per uncached catalog product; no corpus or association inference. (~3632 tok)
 - `herb_safety_index.py` — Shared progress helpers and the public safety command, which uses product knowledge. (~647 tok)
+- `ingest_sources.py` — IngestionStopped: write_atomic, read_json, stop, free_gpu + 1 more (~12180 tok)
 - `kge_worker.py` — The KGE trainer of level 4 (plan 2026-11-27 6.6, E15); run it with the `.venv-kge` interpreter. (~2514 tok)
 - `knowledge_formula.py` — The learning window's job 9: the search score formula's evaluation (plan 2026-11-27, 8.5 and (~4269 tok)
 - `knowledge_l4_tuning.py` — The automatic adjustment of the level-4 prompt inside a level-4 run (plan 6.4, D17, stage E12b). (~4827 tok)

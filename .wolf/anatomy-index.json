@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-14T08:54:20.693Z",
-    "fileCount": 982,
+    "lastScanned": "2026-12-14T13:39:29.291Z",
+    "fileCount": 999,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "2f4fee7185bae54784eefe678ef92b02e6a2d5bdf042c2c1c10cceb34441f536",
-    "storeUpdatedAt": "2026-12-14T08:54:20.707Z",
-    "rootHash": "ca26cc9a0ad1b2d6"
+    "renderedHash": "6688496f137072bbbb680deb27d7d0c6e90d89f1b1016a285a4d3165143dfa2c",
+    "storeUpdatedAt": "2026-12-14T13:39:29.305Z",
+    "rootHash": "a84c26ce3a5b1151"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -22312,11 +22312,11 @@
     },
     ".claude/settings.json": {
       "description": "",
-      "tokens": 1168,
-      "hash": "46ac40c182d0db1e",
-      "size": 4087,
-      "mtimeMs": 1796635499170.18,
-      "updatedAt": "2026-12-07T09:24:59.574Z",
+      "tokens": 1191,
+      "hash": "9f7f89f53d4933d2",
+      "size": 4166,
+      "mtimeMs": 1797255569068.846,
+      "updatedAt": "2026-12-14T13:39:29.291Z",
       "source": "hook"
     },
     "aiWork/e15-kge/kge_train2.py": {
@@ -28941,6 +28941,702 @@
       "size": 14770,
       "mtimeMs": 1797238460402.2947,
       "updatedAt": "2026-12-14T08:54:20.691Z",
+      "source": "hook"
+    },
+    "src/backend/core/ingestion.py": {
+      "description": "Rules of the source ingestion (plan 2026-12-14): names and places, a batch's state, the time left.",
+      "tokens": 6043,
+      "hash": "e7f23f1f84d48c10",
+      "size": 21150,
+      "mtimeMs": 1797252659830.006,
+      "updatedAt": "2026-12-14T12:51:00.719Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "safe_name",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 60,
+          "tokens": 81
+        },
+        {
+          "name": "source_name",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 66,
+          "tokens": 51
+        },
+        {
+          "name": "valid_folder",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 72,
+          "tokens": 87
+        },
+        {
+          "name": "target_path",
+          "kind": "fn",
+          "startLine": 73,
+          "endLine": 76,
+          "tokens": 43
+        },
+        {
+          "name": "find_existing",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 83,
+          "tokens": 87
+        },
+        {
+          "name": "FolderParts",
+          "kind": "class",
+          "startLine": 84,
+          "endLine": 92,
+          "tokens": 109
+        },
+        {
+          "name": "folder_parts",
+          "kind": "fn",
+          "startLine": 93,
+          "endLine": 111,
+          "tokens": 192
+        },
+        {
+          "name": "BatchFile",
+          "kind": "class",
+          "startLine": 112,
+          "endLine": 116,
+          "tokens": 17
+        },
+        {
+          "name": "BatchSource",
+          "kind": "class",
+          "startLine": 117,
+          "endLine": 131,
+          "tokens": 106
+        },
+        {
+          "name": "Batch",
+          "kind": "class",
+          "startLine": 132,
+          "endLine": 146,
+          "tokens": 134
+        },
+        {
+          "name": "SourceError",
+          "kind": "class",
+          "startLine": 147,
+          "endLine": 156,
+          "tokens": 60
+        },
+        {
+          "name": "WorkState",
+          "kind": "class",
+          "startLine": 157,
+          "endLine": 175,
+          "tokens": 176
+        },
+        {
+          "name": "BatchState",
+          "kind": "class",
+          "startLine": 176,
+          "endLine": 187,
+          "tokens": 90
+        },
+        {
+          "name": "new_work_state",
+          "kind": "fn",
+          "startLine": 188,
+          "endLine": 209,
+          "tokens": 127
+        },
+        {
+          "name": "IngestJobs",
+          "kind": "class",
+          "startLine": 210,
+          "endLine": 257,
+          "tokens": 541
+        },
+        {
+          "name": "merged_speeds",
+          "kind": "fn",
+          "startLine": 258,
+          "endLine": 273,
+          "tokens": 178
+        },
+        {
+          "name": "source_steps",
+          "kind": "fn",
+          "startLine": 274,
+          "endLine": 281,
+          "tokens": 88
+        },
+        {
+          "name": "translation_open",
+          "kind": "fn",
+          "startLine": 282,
+          "endLine": 285,
+          "tokens": 39
+        },
+        {
+          "name": "step_seconds",
+          "kind": "fn",
+          "startLine": 286,
+          "endLine": 303,
+          "tokens": 257
+        },
+        {
+          "name": "running_seconds",
+          "kind": "fn",
+          "startLine": 304,
+          "endLine": 322,
+          "tokens": 182
+        },
+        {
+          "name": "StepView",
+          "kind": "class",
+          "startLine": 323,
+          "endLine": 327,
+          "tokens": 19
+        },
+        {
+          "name": "SourceView",
+          "kind": "class",
+          "startLine": 328,
+          "endLine": 349,
+          "tokens": 130
+        },
+        {
+          "name": "BatchView",
+          "kind": "class",
+          "startLine": 350,
+          "endLine": 358,
+          "tokens": 63
+        },
+        {
+          "name": "IngestionState",
+          "kind": "class",
+          "startLine": 359,
+          "endLine": 368,
+          "tokens": 82
+        },
+        {
+          "name": "BatchSnapshot",
+          "kind": "class",
+          "startLine": 369,
+          "endLine": 380,
+          "tokens": 94
+        },
+        {
+          "name": "is_working",
+          "kind": "fn",
+          "startLine": 381,
+          "endLine": 396,
+          "tokens": 197
+        },
+        {
+          "name": "process_died",
+          "kind": "fn",
+          "startLine": 397,
+          "endLine": 404,
+          "tokens": 106
+        },
+        {
+          "name": "left_unfinished",
+          "kind": "fn",
+          "startLine": 405,
+          "endLine": 422,
+          "tokens": 203
+        },
+        {
+          "name": "death_error",
+          "kind": "fn",
+          "startLine": 423,
+          "endLine": 440,
+          "tokens": 232
+        },
+        {
+          "name": "_seconds",
+          "kind": "fn",
+          "startLine": 441,
+          "endLine": 586,
+          "tokens": 1602
+        }
+      ]
+    },
+    "src/scripts/ingest_sources.py": {
+      "description": "IngestionStopped: write_atomic, read_json, stop, free_gpu + 1 more",
+      "tokens": 12180,
+      "hash": "8a8604ebca0c44cc",
+      "size": 42628,
+      "mtimeMs": 1797252833436.5112,
+      "updatedAt": "2026-12-14T12:53:54.290Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "IngestionStopped",
+          "kind": "class",
+          "startLine": 112,
+          "endLine": 115,
+          "tokens": 29
+        },
+        {
+          "name": "IngestionError",
+          "kind": "class",
+          "startLine": 116,
+          "endLine": 123,
+          "tokens": 83
+        },
+        {
+          "name": "write_atomic",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 129,
+          "tokens": 56
+        },
+        {
+          "name": "_replace",
+          "kind": "fn",
+          "startLine": 130,
+          "endLine": 141,
+          "tokens": 91
+        },
+        {
+          "name": "read_json",
+          "kind": "fn",
+          "startLine": 142,
+          "endLine": 149,
+          "tokens": 66
+        },
+        {
+          "name": "Orchestrator",
+          "kind": "class",
+          "startLine": 150,
+          "endLine": 275,
+          "tokens": 1650
+        },
+        {
+          "name": "Ingestion",
+          "kind": "class",
+          "startLine": 276,
+          "endLine": 905,
+          "tokens": 7956
+        },
+        {
+          "name": "_tail",
+          "kind": "fn",
+          "startLine": 906,
+          "endLine": 913,
+          "tokens": 68
+        },
+        {
+          "name": "_command_output",
+          "kind": "fn",
+          "startLine": 914,
+          "endLine": 930,
+          "tokens": 146
+        },
+        {
+          "name": "_server_log",
+          "kind": "fn",
+          "startLine": 931,
+          "endLine": 934,
+          "tokens": 38
+        },
+        {
+          "name": "_environment",
+          "kind": "fn",
+          "startLine": 935,
+          "endLine": 973,
+          "tokens": 436
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 974,
+          "endLine": 1011,
+          "tokens": 507
+        }
+      ]
+    },
+    "src/frontend/components/SourcesControl.tsx": {
+      "description": "REFRESH_OPEN_MS — renders modal",
+      "tokens": 2672,
+      "hash": "0db4562f4f927099",
+      "size": 9353,
+      "mtimeMs": 1797254653404.1016,
+      "updatedAt": "2026-12-14T13:24:13.654Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "SourcesDialog",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 94,
+          "tokens": 1036
+        },
+        {
+          "name": "summary",
+          "kind": "fn",
+          "startLine": 95,
+          "endLine": 108,
+          "tokens": 214
+        },
+        {
+          "name": "seenErrors",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 117,
+          "tokens": 69
+        },
+        {
+          "name": "rememberErrors",
+          "kind": "fn",
+          "startLine": 118,
+          "endLine": 127,
+          "tokens": 124
+        },
+        {
+          "name": "SourcesControl",
+          "kind": "fn",
+          "startLine": 128,
+          "endLine": 199,
+          "tokens": 993
+        }
+      ]
+    },
+    "src/frontend/components/SourcesForm.tsx": {
+      "description": "SOURCES_KEY",
+      "tokens": 4042,
+      "hash": "6af1a75ce793d85d",
+      "size": 14151,
+      "mtimeMs": 1797254654267.557,
+      "updatedAt": "2026-12-14T13:24:14.517Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Draft",
+          "kind": "section",
+          "startLine": 21,
+          "endLine": 29,
+          "tokens": 45
+        },
+        {
+          "name": "Note",
+          "kind": "section",
+          "startLine": 30,
+          "endLine": 34,
+          "tokens": 16
+        },
+        {
+          "name": "isSafe",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 35,
+          "tokens": 28
+        },
+        {
+          "name": "rangeText",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 37,
+          "tokens": 32
+        },
+        {
+          "name": "megabytes",
+          "kind": "fn",
+          "startLine": 38,
+          "endLine": 41,
+          "tokens": 40
+        },
+        {
+          "name": "draftTarget",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 47,
+          "tokens": 80
+        },
+        {
+          "name": "draftNotes",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 82,
+          "tokens": 564
+        },
+        {
+          "name": "isReady",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 88,
+          "tokens": 96
+        },
+        {
+          "name": "PlaceOptions",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 100,
+          "tokens": 114
+        },
+        {
+          "name": "DraftRow",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 175,
+          "tokens": 1101
+        },
+        {
+          "name": "SourcesForm",
+          "kind": "fn",
+          "startLine": 176,
+          "endLine": 307,
+          "tokens": 1688
+        }
+      ]
+    },
+    "src/frontend/components/SourcesProgress.tsx": {
+      "description": "STEPS",
+      "tokens": 3529,
+      "hash": "4148d936ddf093fb",
+      "size": 12359,
+      "mtimeMs": 1797254655053.7222,
+      "updatedAt": "2026-12-14T13:24:15.290Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "number",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 30,
+          "tokens": 28
+        },
+        {
+          "name": "pageList",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 32,
+          "tokens": 16
+        },
+        {
+          "name": "warningText",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 49,
+          "tokens": 314
+        },
+        {
+          "name": "Bar",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 64,
+          "tokens": 169
+        },
+        {
+          "name": "StepList",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 80,
+          "tokens": 206
+        },
+        {
+          "name": "Row",
+          "kind": "fn",
+          "startLine": 81,
+          "endLine": 160,
+          "tokens": 1067
+        },
+        {
+          "name": "totalTime",
+          "kind": "fn",
+          "startLine": 161,
+          "endLine": 173,
+          "tokens": 210
+        },
+        {
+          "name": "SourcesProgress",
+          "kind": "fn",
+          "startLine": 174,
+          "endLine": 252,
+          "tokens": 1181
+        }
+      ]
+    },
+    "aiWork/ingest/sources.css": {
+      "description": "Styles: 42 rules",
+      "tokens": 1268,
+      "hash": "48eb2b15e6d3b81c",
+      "size": 4437,
+      "mtimeMs": 1797254655871.832,
+      "updatedAt": "2026-12-14T13:24:16.094Z",
+      "source": "hook"
+    },
+    "aiWork/ingest/serve.py": {
+      "description": "The app with the real ingestion and a read-only learning state, everything else faked; port 18760.",
+      "tokens": 720,
+      "hash": "d05d78ed588d174a",
+      "size": 2519,
+      "mtimeMs": 1797254674891.4807,
+      "updatedAt": "2026-12-14T13:24:35.126Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Fake",
+          "kind": "class",
+          "startLine": 41,
+          "endLine": 80,
+          "tokens": 296
+        }
+      ]
+    },
+    "aiWork/ingest/api_probe.py": {
+      "description": "Route checks on the sandbox app: access, admission refusals, chunks, a 380 MB upload and memory.",
+      "tokens": 1363,
+      "hash": "79ea481173b3c12d",
+      "size": 4770,
+      "mtimeMs": 1797254965722.869,
+      "updatedAt": "2026-12-14T13:29:25.974Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "memory",
+          "kind": "fn",
+          "startLine": 17,
+          "endLine": 21,
+          "tokens": 59
+        },
+        {
+          "name": "pid",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 26,
+          "tokens": 67
+        },
+        {
+          "name": "show",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 45,
+          "tokens": 278
+        },
+        {
+          "name": "row",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 49,
+          "tokens": 62
+        },
+        {
+          "name": "create",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 99,
+          "tokens": 790
+        }
+      ]
+    },
+    "aiPlans/2026-12-14-memorie-agenti-openwolf.md": {
+      "description": "Memorie pe termen lung pentru agentii de dezvoltare",
+      "tokens": 535,
+      "hash": "1b2f2a3b911d57e6",
+      "size": 2140,
+      "mtimeMs": 1797255063575.2239,
+      "updatedAt": "2026-12-14T13:31:04.415Z",
+      "source": "hook"
+    },
+    "aiWork/ingest/docs.py": {
+      "description": "Documentation edits for plan 2026-12-14, applied once.",
+      "tokens": 3056,
+      "hash": "97b5ed20308f96d1",
+      "size": 10738,
+      "mtimeMs": 1797255242976.7783,
+      "updatedAt": "2026-12-14T13:34:03.729Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "sub",
+          "kind": "fn",
+          "startLine": 6,
+          "endLine": 107,
+          "tokens": 3030
+        }
+      ]
+    },
+    "aiWork/memory-eval/questions.md": {
+      "description": "",
+      "tokens": 440,
+      "hash": "220eb634d41998be",
+      "size": 1757,
+      "mtimeMs": 1797255323969.0393,
+      "updatedAt": "2026-12-14T13:35:24.768Z",
+      "source": "hook"
+    },
+    "aiWork/memory-eval/expected.md": {
+      "description": "",
+      "tokens": 524,
+      "hash": "2fcf5053dbbafdf7",
+      "size": 2094,
+      "mtimeMs": 1797255326950.6387,
+      "updatedAt": "2026-12-14T13:35:27.716Z",
+      "source": "hook"
+    },
+    "aiWork/ingest/diagram.py": {
+      "description": "architecture/source-ingestion.drawio, and the vllm-translate facts of local-ai-models.drawio.",
+      "tokens": 2815,
+      "hash": "00b326fb40f61edc",
+      "size": 9867,
+      "mtimeMs": 1797255424697.3926,
+      "updatedAt": "2026-12-14T13:37:05.500Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "vertex",
+          "kind": "fn",
+          "startLine": 17,
+          "endLine": 20,
+          "tokens": 77
+        },
+        {
+          "name": "edge",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 114,
+          "tokens": 2527
+        }
+      ]
+    },
+    ".claude/rules/texts-and-prompts.md": {
+      "description": "Texts and prompts",
+      "tokens": 213,
+      "hash": "d5a632eb331895d9",
+      "size": 852,
+      "mtimeMs": 1797255552521.6165,
+      "updatedAt": "2026-12-14T13:39:12.738Z",
+      "source": "hook"
+    },
+    ".claude/rules/learning-levels.md": {
+      "description": "Learning levels",
+      "tokens": 292,
+      "hash": "e852e1fb77632131",
+      "size": 1168,
+      "mtimeMs": 1797255553274.7996,
+      "updatedAt": "2026-12-14T13:39:13.483Z",
+      "source": "hook"
+    },
+    ".claude/rules/database-and-tests.md": {
+      "description": "Migrations and tests",
+      "tokens": 181,
+      "hash": "d48d63991a3aaeb7",
+      "size": 724,
+      "mtimeMs": 1797255554017.9995,
+      "updatedAt": "2026-12-14T13:39:14.240Z",
+      "source": "hook"
+    },
+    ".claude/rules/compose-models.md": {
+      "description": "Model servers",
+      "tokens": 179,
+      "hash": "bfc8378c9ebfefe1",
+      "size": 716,
+      "mtimeMs": 1797255554762.6665,
+      "updatedAt": "2026-12-14T13:39:14.983Z",
       "source": "hook"
     }
   },
