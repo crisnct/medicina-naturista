@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-13T11:43:30.636Z
-> Files: 979 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-14T08:54:20.693Z
+> Files: 982 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -129,6 +129,8 @@
 - `2026-12-12-imbunatatiri-l7-ipoteze-libere.md` — Plan: imbunatatiri la nivelul L7 (ipoteze libere, bucla de visare) (~2923 tok)
 - `2026-12-13-integrare-qwen35-9b-awq-vllm.md` — Plan: `cyankiwi/Qwen3.5-9B-AWQ-4bit` prin vLLM, ca model pentru rapoarte (~2327 tok)
 - `2026-12-13-reducere-risc-juridic.md` — Plan: reducerea riscului juridic al aplicatiei NaturaMind (~9195 tok)
+- `2026-12-14-graf-l3-noduri-si-muchii-noi.md` — Plan: graful L3 - noduri si muchii noi (~3693 tok)
+- `2026-12-14-ingerare-surse-din-ui.md` — Plan: sectiunea "Surse" - ingerarea PDF-urilor din interfata (~4069 tok)
 - `plan-atentionari-din-sursa-migrare.md` — Plan: atentionari si contraindicatii dintr-o sursa documentara, inserate printr-o migrare (~10369 tok)
 - `plan-effort-generare-raport.md` — Plan: selector de effort AI la generarea raportului (~3459 tok)
 - `plan-extindere-atentionari-contraindicatii-interactiuni.md` — Plan: refacerea atentionarilor, contraindicatiilor si interactiunilor per produs naturist (~7102 tok)
@@ -676,7 +678,7 @@
 
 - `apply_text.py` — The new wording of the study notice, applied only when no learning level runs. (~766 tok)
 - `make_animation.py` — Animated WebP of the doctor turning a page: one still figure, a drawn leaf, a morphed hand. (~2030 tok)
-- `make_clip.py` — The writing scene's video: the Kling clip without its camera zoom and without the player on top. (~1945 tok)
+- `make_clip.py` — The writing scene's video, from the screen recording of the Kling clip (kling.mp4). (~4526 tok)
 - `make_desk.py` — The writing scene's two pictures: the desk without the writing hand, and that hand cut out. (~1094 tok)
 - `make_flip.py` — The page turn without flicker: every moving pixel comes from one picture. (~1750 tok)
 - `make_hand.py` — The doctor turning a page by hand, from three pictures on a blue screen. (~3644 tok)
@@ -1278,6 +1280,7 @@
 - `pdf_layer_check.py` — Decide whether a scanned page's embedded text layer can stand for the page's text. (~1285 tok)
 - `pdf_paddle_worker.py` — PaddleOCR worker process for extract_pdf_markdown.py and merge_book_pdfs.py; run it with the (~2319 tok)
 - `pdf_paddle.py` — Recognize scanned page images with PaddleOCR (PP-OCRv6 medium, on the GPU). (~2419 tok)
+- `pdf_split.py` — Cut a scanned two-page spread at its gutter, without rasterizing the PDF content. (~1286 tok)
 - `pdf_vision.py` — Transcribe a scanned page image to Markdown with a local vision model served by Ollama. (~2197 tok)
 - `positive_herb_ranking.py` — Explicit, resumable positive-ranking stages used by the existing index CLI. (~4614 tok)
 - `restart_llm_host_agent.ps1` — Restarts the logon task of the LLM host agent (registered by llm_host_agent_startup.ps1), so it (~171 tok)

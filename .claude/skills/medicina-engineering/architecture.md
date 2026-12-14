@@ -15,7 +15,8 @@ XMind, Mermaid, PlantUML or PNG substitutes there, nor a second copy of a flow.
 reference. This file tells you *what* to draw, that one tells you *how* to write it.
 
 `l0-index-learning.drawio`, `l1-product-rankings.drawio`, `l2-product-safety.drawio` and
-`l3-facts-and-graph.drawio` are the one-page flows of the learning levels L0 to L3. `hybrid-index-generation.drawio` is L0 step by step;
+`l3-facts-and-graph.drawio` are the one-page flows of the learning levels L0 to L3. `l3-knowledge-graph.drawio` is the graph L3
+builds (`kg_edges`), not a flow: its structure, then a real piece of it. `hybrid-index-generation.drawio` is L0 step by step;
 `natural-product-condition-classification.drawio` is an older view of L1 (2026-10-22).
 
 ## The diagrams

@@ -14,6 +14,9 @@ aiWork/knowledge-l4-lbd/<language>-l1run<id>.md (never overwritten: a second run
 model is called.
 
     python -m scripts.evaluate_lbd [--language ro] [--per-pattern 5] [--no-holdout] [--kge]
+
+With --general-terms it only measures, on the validated graph, the rule for the general link terms
+against the one before it (plan 2026-12-12, C3; general_terms_evaluation) and prints its figures.
 """
 
 from __future__ import annotations
@@ -21,10 +24,12 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import random
 import sys
 import time
 from collections import Counter
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -32,7 +37,16 @@ import numpy as np
 
 from backend.ai import knowledge_kge as kge
 from backend.ai.index_state import IndexUnavailable
+from backend.ai.knowledge_consolidation import is_unlinked
 from backend.ai.knowledge_facts import CatalogLinker
+from backend.ai.knowledge_l4 import (
+    Chain,
+    Evidence,
+    candidate_paths,
+    general_terms,
+    grounded_chains,
+    holds,
+)
 from backend.ai.knowledge_lbd import (
     RANKING_MEASURES,
     SCOPES,
@@ -48,6 +62,7 @@ from backend.ai.knowledge_lbd import (
     known_pairs,
     lbd_edges,
     link_paths,
+    named_windows,
     ranking,
     rules_for,
     score,
@@ -83,6 +98,8 @@ PATTERN_NAMES = {
     "all": "P, K, S and N together",
 }
 EDGES_SHOWN = 2
+# The attempts at a random pair no source states, per hidden pair (general_terms_evaluation).
+UNSTATED_TRIES = 60
 # The ranker's best candidates listed for the admin (plan 6.3; E11b).
 LEARNED_SHOWN = 15
 THROUGH_SHOWN = 8
@@ -485,13 +502,7 @@ def evaluate(
     snapshot = repository.index_snapshot(language)
     linker = CatalogLinker.build(*repository.catalog_entries())
     loaded = time.monotonic()
-    mentioned = co_mentions(
-        (
-            (fragment.text, {location.source_relative_path for location in fragment.locations})
-            for fragment in snapshot.fragments
-        ),
-        lambda text: linker.terms_in(text).keys(),
-    )
+    mentioned = co_mentions(named_windows(snapshot.fragments, linker))
     mentions_seconds = time.monotonic() - loaded
     inputs = LbdInputs(
         tuple(lbd_edges(rows)), known_pairs(rows, facts, mentioned), themes, dossiers
@@ -548,6 +559,96 @@ def evaluate(
     return {"review_file": str(review), **figures}
 
 
+def _is_candidate(scores: Scores, pair: tuple[str, str]) -> bool:
+    row = scores.graph.products.at.get(pair[0])
+    column = scores.graph.conditions.at.get(pair[1])
+    return row is not None and column is not None and bool(scores.candidates["all"][row, column])
+
+
+# Every grounded chain of a pair (the KGE ones aside).
+def _chains(scores: Scores, pair: tuple[str, str], evidence: Evidence) -> list[Chain]:
+    graph = scores.graph
+    paths = candidate_paths(graph, *pair)
+    found = grounded_chains(graph, *pair, paths, rules_for(scores, *pair, "helps"), evidence)
+    return [chain for chains in found for chain in chains]
+
+
+# The rule before 2026-12-13: a chain that may stand alone, or any two link terms.
+def _held_before(chains: Sequence[Chain]) -> bool:
+    return any(chain.specific for chain in chains) or len({chain.term for chain in chains}) >= 2
+
+
+def general_terms_evaluation(
+    repository: KnowledgeRepository, settings: Settings, language: Language
+) -> dict[str, Any]:
+    """What the rule for the general link terms removes (plan 2026-12-12, C3, its gate: the catalog's
+    products counted as terms, two general terms only through the same other product; `holds`): of the
+    pairs that the rule before it kept, the share it rejects among those only a hidden book states,
+    against as many pairs no source states, over the books left out in turn."""
+    from scripts.knowledge_level_four import read_inputs
+
+    themes = repository.active_run(language, THEMES_LEVEL)
+    if themes is None:
+        raise SystemExit(f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 5 of {language} is not published")
+    inputs = read_inputs(
+        repository,
+        settings,
+        language,
+        int(str(themes.counters["l1_run_id"])),
+        int(str(themes.counters["l2_run_id"])),
+        themes.run_id,
+        repository.index_snapshot(language).fragments,
+        {},
+        lambda name: lambda done, total: None,
+    )
+    valid = tuple(edge for edge in inputs.edges if inputs.verdicts[edge.fact_id].usable)
+    graph = build_graph(valid)
+    now = Evidence(
+        frozenset(edge.fact_id for edge in valid if not inputs.verdicts[edge.fact_id].anchored),
+        general_terms(graph),
+    )
+    before = replace(now, general=frozenset(key for key in now.general if is_unlinked(key)))
+    known = set(inputs.known.linked) | set(inputs.known.mentioned)
+    counted: Counter[str] = Counter()
+    for holdout in holdouts(LbdInputs(valid, inputs.known, inputs.themes, inputs.dossier_vectors)):
+        scores = holdout.scores(LbdInputs((), inputs.known, inputs.themes, inputs.dossier_vectors))
+        chooser = random.Random(f"general-terms:{holdout.name}")
+        stated = [
+            pair
+            for pair in sorted(holdout.hidden)
+            if _is_candidate(scores, pair) and _held_before(_chains(scores, pair, before))
+        ]
+        rows, columns = np.nonzero(scores.candidates["all"])
+        unstated: set[tuple[str, str]] = set()
+        for _ in range(UNSTATED_TRIES * len(stated)):
+            if len(unstated) >= len(stated):
+                break
+            at = chooser.randrange(rows.size)
+            pair = (
+                scores.graph.products.keys[rows[at]],
+                scores.graph.conditions.keys[columns[at]],
+            )
+            if pair in known or pair in holdout.hidden:
+                continue
+            if _held_before(_chains(scores, pair, before)):
+                unstated.add(pair)
+        for label, group in (("stated", stated), ("unstated", sorted(unstated))):
+            counted[label] += len(group)
+            counted[f"{label}_rejected"] += sum(
+                1 for pair in group if not holds(_chains(scores, pair, now))
+            )
+        counted["hidden_sets"] += 1
+    return {
+        "general_terms": len(now.general),
+        "general_terms_before": len(before.general),
+        **dict(counted),
+        "stated_rejected_share": round(counted["stated_rejected"] / max(1, counted["stated"]), 4),
+        "unstated_rejected_share": round(
+            counted["unstated_rejected"] / max(1, counted["unstated"]), 4
+        ),
+    }
+
+
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Evaluate level 4's discovery (read-only).")
     parser.add_argument("--language", default="ro", choices=("ro", "en"))
@@ -559,6 +660,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--kge",
         action="store_true",
         help="train the KGE on every hidden set (GPU, ~2 hours) and compare it with Adamic-Adar",
+    )
+    parser.add_argument(
+        "--general-terms",
+        action="store_true",
+        help="only measure the rule for the general link terms",
     )
     return parser.parse_args(argv)
 
@@ -577,6 +683,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
     repository = KnowledgeRepository(settings.database_url)
     try:
+        if arguments.general_terms:
+            figures = general_terms_evaluation(repository, settings, arguments.language)
+            print(json.dumps(figures, ensure_ascii=False, sort_keys=True, indent=1), flush=True)
+            return 0
         summary = evaluate(
             repository,
             arguments.language,

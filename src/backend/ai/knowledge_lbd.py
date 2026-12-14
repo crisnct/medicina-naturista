@@ -12,7 +12,7 @@ used, as in knowledge_rules.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -25,7 +25,7 @@ from backend.ai.knowledge_consolidation import (
     document_trust,
     is_unlinked,
 )
-from backend.ai.knowledge_facts import split_windows
+from backend.ai.knowledge_facts import CatalogLinker, split_windows
 from backend.ai.knowledge_rules import (
     PREPARATION_FORMS,
     UNSAFE_RELATIONS,
@@ -36,6 +36,8 @@ from backend.ai.knowledge_rules import (
 
 if TYPE_CHECKING:
     from scipy import sparse
+
+    from backend.ai.knowledge_repository import Fragment
 
 Pair = tuple[str, str]
 
@@ -102,6 +104,9 @@ ANALOG_STEP = 0.1
 # strongest are its main ones.
 GAP_MIN_TERMS = 3
 GAP_TERMS = 5
+# Only a property or a constituent is a documented term of a gap: the unlinked `term:` nodes are
+# foods and fragments of phrases ("galben", "carne de pui"; plan 2026-12-12, L).
+GAP_KINDS = frozenset({"property", "constituent"})
 # The paths shown for one candidate, strongest first.
 MAX_PATHS = 8
 
@@ -152,22 +157,47 @@ def product_condition_pair(keys: Iterable[str | None]) -> Pair | None:
     return (product, condition) if product and condition else None
 
 
-# The (product, condition) pairs named together in one window of level 0 (the windows of level 3,
-# so a pair is "mentioned" where level 3 could have read it), with the documents of each window.
-def co_mentions(
-    fragments: Iterable[tuple[str, Iterable[str]]],
-    keys_in: Callable[[str], Iterable[str]],
-) -> dict[Pair, frozenset[str]]:
-    found: dict[Pair, set[str]] = {}
-    for text, documents in fragments:
-        shared = set(documents)
+@dataclass(frozen=True)
+class NamedWindow:
+    """A window of level 0 that names a product and a condition: its fragment, its span and text, the
+    catalog products and conditions it names and the fragment's documents."""
+
+    fragment: str
+    start: int
+    end: int
+    text: str
+    products: frozenset[str]
+    conditions: frozenset[str]
+    documents: frozenset[str]
+
+
+# The windows of level 0 (those of level 3, so a pair is named where level 3 could have read it) that
+# name a product and a condition. Linking the catalog names is the slow part, so a run reads the
+# windows once.
+def named_windows(fragments: Iterable[Fragment], linker: CatalogLinker) -> list[NamedWindow]:
+    found: list[NamedWindow] = []
+    for fragment in fragments:
+        sha, text = fragment.text_sha256, fragment.text
+        shared = frozenset(location.source_relative_path for location in fragment.locations)
         for window in split_windows(text):
-            keys = list(keys_in(text[window.start : window.end]))
-            products = [key for key in keys if _kind(key) == "herb"]
-            conditions = [key for key in keys if _kind(key) == "condition"]
-            for product in products:
-                for condition in conditions:
-                    found.setdefault((product, condition), set()).update(shared)
+            part = text[window.start : window.end]
+            keys = linker.terms_in(part)
+            products = frozenset(key for key in keys if _kind(key) == "herb")
+            conditions = frozenset(key for key in keys if _kind(key) == "condition")
+            if products and conditions:
+                found.append(
+                    NamedWindow(sha, window.start, window.end, part, products, conditions, shared)
+                )
+    return found
+
+
+# The (product, condition) pairs named together in one window, with the documents of each window.
+def co_mentions(windows: Iterable[NamedWindow]) -> dict[Pair, frozenset[str]]:
+    found: dict[Pair, set[str]] = {}
+    for window in windows:
+        for product in window.products:
+            for condition in window.conditions:
+                found.setdefault((product, condition), set()).update(window.documents)
     return {pair: frozenset(documents) for pair, documents in found.items()}
 
 
@@ -876,7 +906,7 @@ def gaps(graph: Graph) -> list[Gap]:
         documented = [
             (graph.nodes.keys[node], float(weight))
             for node, weight in zip(helps.indices[start:end], helps.data[start:end], strict=True)
-            if has_body[node] > 0 and is_unlinked(graph.nodes.keys[node])
+            if has_body[node] > 0 and _kind(graph.nodes.keys[node]) in GAP_KINDS
         ]
         if len(documented) < GAP_MIN_TERMS:
             continue

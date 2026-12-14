@@ -8,13 +8,14 @@ literature-based discovery on the edges that pass, measures it on hidden sources
 into the counters), trains the learned link prediction that ranks the candidates (KGE on the GPU,
 knowledge_kge: the host agent stops Ollama first, and the admin is asked when the GPU memory is still
 short), and lets KNOWLEDGE_L6_MODEL write the hypotheses and connections of the best untried
-candidates (several samples each, then Chain-of-Verification as a signal; knowledge_l4). The model's
-server starts only after the KGE training.
-The items of the published level 6 are carried: re-derived on the new graph, searched again in the
-level-0 windows (check 6: supported, contradicted or no evidence) and kept up to a cap, the oldest
-without evidence leaving first. The precautions, safety conflicts and gaps are worded by the code
+candidates (two samples each, two more when the first do not agree, then Chain-of-Verification for the
+hypotheses as a signal; knowledge_l4). The model's server starts only after the KGE training.
+The items of the published level 6 are carried: their chains checked again on the new graph by the
+rules of a new sample, searched again in the level-0 windows (check 6: supported, contradicted or no
+evidence) and kept up to a cap, the weakest without evidence leaving first. The precautions, safety conflicts and gaps are worded by the code
 at every run. The items are embedded, near duplicates removed and the language's run published
-atomically. A stopped run continues on the next start with the units it has not written. A sample
+atomically. A stopped run continues on the next start with the units it has not written and the
+hidden-sources figures it already has. A sample
 run (--sample N: N candidates for the model) writes an unpublished run and a review file with the
 edges the validation rejected, the statements and the precautions to judge (the gates of E11c).
 """
@@ -28,7 +29,7 @@ from collections import Counter, deque
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextlib import ExitStack
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from itertools import zip_longest
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -43,6 +44,7 @@ from backend.ai.knowledge_facts import CatalogLinker
 from backend.ai.knowledge_l4 import (
     ADAMIC_ADAR_TOP,
     DEDUP_COSINE,
+    FIRST_SAMPLES,
     GENERATION,
     MAX_OUTPUT_TOKENS,
     MODEL_ITEMS_MAX,
@@ -53,9 +55,11 @@ from backend.ai.knowledge_l4 import (
     SAFETY_KINDS,
     SAMPLES,
     VERIFICATION,
+    VERIFIED_KINDS,
     VERIFY_MAX_OUTPUT_TOKENS,
     Agreement,
     CandidateInput,
+    Chain,
     Chosen,
     Derived,
     Evidence,
@@ -73,15 +77,19 @@ from backend.ai.knowledge_l4 import (
     general_terms,
     generation_sha256,
     item_input_sha,
+    mechanism_attributes,
     model_item_attributes,
     pair_windows,
     parse_sample,
     parse_verification,
     path_precautions,
+    picked_chains,
     plain,
     prompt_sha256,
+    rechecked,
     request_key,
     sample_of,
+    settled,
     system_prompt,
     unit_key,
     user_message,
@@ -90,8 +98,8 @@ from backend.ai.knowledge_l4 import (
     verify_schema,
     warning_conflicts,
     weak_pairs,
+    words_of,
 )
-from backend.ai.knowledge_l4_tuning import Arm, Bandit, arms_for
 from backend.ai.knowledge_l4_validation import (
     Confirmation,
     EdgeVerdict,
@@ -106,10 +114,12 @@ from backend.ai.knowledge_lbd import (
     SCOPES,
     Known,
     LbdEdge,
+    NamedWindow,
     build_graph,
     co_mentions,
     known_pairs,
     lbd_edges,
+    named_windows,
     places,
     score,
     with_kge,
@@ -139,7 +149,6 @@ from scripts.build_knowledge import (
     StopSignal,
     embed_items,
 )
-from scripts.knowledge_l4_tuning import Collector, Tuner, candidate_inputs, current_variant, tune
 
 logger = logging.getLogger("naturist.knowledge")
 
@@ -158,7 +167,8 @@ STEPS = ("graph", "validation", "evaluation", "kge", "candidates")
 # (the learning window asks: retry or give up); then it stops with KNOWLEDGE_KGE_MEMORY_INSUFFICIENT.
 KGE_MEMORY_WAIT_SECONDS = 30 * 60
 KGE_MEMORY_POLL_SECONDS = 1.0
-# The rejected candidates a run remembers as tried, at most (the oldest leave first).
+# The rejected candidates a run remembers as tried, in the order they were rejected, at most (the
+# oldest leave first); they hold only while the model is asked the same way.
 MAX_TRIED = 5_000
 
 
@@ -173,7 +183,6 @@ class Plan:
     candidate: CandidateInput
     message: str
     keys: tuple[str, ...]
-    arm: Arm = Arm("free", 1.0)
     samples: list[Sample] = field(default_factory=list)
     agreed: Agreement | None = None
     verification: dict[str, Any] = field(default_factory=dict)
@@ -181,12 +190,13 @@ class Plan:
 
 @dataclass
 class Carried:
-    """An item of the published level 6 re-derived on the new graph."""
+    """An item of the published level 6 whose chains hold on the new graph."""
 
     kind: str
     body: str
     attributes: dict[str, Any]
     chosen: Chosen
+    chains: list[Chain]
     status: str
     previous_status: str | None
 
@@ -194,7 +204,8 @@ class Carried:
 @dataclass
 class Inputs:
     """What the run reads once: the validated graph and its scores, the facts' passages and texts,
-    the themes, dossiers, rules and warnings, the level-0 fragments."""
+    the themes, dossiers, rules and warnings, the level-0 fragments and their windows that name a
+    product and a condition."""
 
     linker: CatalogLinker
     names: Names
@@ -208,6 +219,9 @@ class Inputs:
     fragments: dict[str, Fragment]
     rule_ids: dict[str, int]
     warnings: dict[str, list[tuple[str, str, str]]]
+    windows: list[NamedWindow]
+    # The words of the corpus (knowledge_l4.words_of).
+    vocabulary: frozenset[str]
     scores: Any = None
     undecided: frozenset[int] = frozenset()
 
@@ -238,10 +252,6 @@ class LevelFourBuild:
     units_done: int
     units_total: int
     generation_sha: str
-    # The strategy section of the prompt this run asks with (None: the default one) and the
-    # bandit that learns which hint and temperature give valid answers (plan 6.4).
-    strategy: str | None = None
-    bandit: Bandit = field(default_factory=Bandit)
     review: list[tuple[Plan, int | None]] | None = None
     stop: StopSignal | None = None
     stopping: bool = False
@@ -251,11 +261,22 @@ class LevelFourBuild:
     _cached_seconds: float = field(init=False, default=0.0)
     _recent: deque[bool] = field(init=False, default_factory=lambda: deque(maxlen=RECENT_UNITS))
     rejected: list[str] = field(init=False, default_factory=list)
+    # What the run's earlier sessions used (a resumed run counts on).
+    _used_before: dict[str, int] = field(init=False)
     # Check 6: the windows of level 0 that confirm or contradict each pair (set by the run).
     confirmations: dict[tuple[str, str], list[Confirmation]] = field(default_factory=dict)
 
+    def __post_init__(self) -> None:
+        self._used_before = dict(self.counters.get("usage") or {})
+
     def _add(self, name: str, value: int = 1) -> None:
         self.counters[name] = int(self.counters.get(name, 0)) + value
+
+    def _usage(self) -> dict[str, int]:
+        return {
+            name: int(self._used_before.get(name, 0)) + value
+            for name, value in self.model.usage.items()
+        }
 
     def _stop_requested(self) -> bool:
         if self.stopping or self.stop is None or not self.stop.requested():
@@ -272,30 +293,53 @@ class LevelFourBuild:
         self.repository.set_status(self.run_id, "stopping", self.counters)
         return True
 
-    # Every sample (a cached one as it is), then the verification of the chosen one; returns the
-    # raw answers by key, which the main thread caches. Runs in a worker thread when it asks the
-    # model; it never touches the database.
+    # The plan's samples as far as the answers go, and the keys still to ask: the first
+    # FIRST_SAMPLES, then the rest unless the first settle it (plan 2026-12-12, P1).
+    def _samples(
+        self, plan: Plan, answers: Mapping[str, dict[str, Any]]
+    ) -> tuple[list[Sample], list[str]]:
+        for keys in (plan.keys[:FIRST_SAMPLES], plan.keys):
+            missing = [key for key in keys if key not in answers]
+            if missing:
+                return [], missing
+            samples = [self._parse(answers[key], plan.candidate) for key in keys]
+            if settled(samples):
+                break
+        return samples, []
+
+    # The message and the key of the representative sample's verification; None when there is none
+    # to ask (no valid sample, or a kind that is not verified).
+    def _verification(self, plan: Plan, samples: Sequence[Sample]) -> tuple[str, str] | None:
+        chosen = agreement(samples).chosen
+        if chosen is None or plan.candidate.kind not in VERIFIED_KINDS:
+            return None
+        message = verify_message(plan.candidate, chosen)
+        return message, request_key(message, -1, self.generation_sha, self.model.choice)
+
+    # The samples (a cached one as it is), then the verification of the chosen one; returns the raw
+    # answers by key, which the main thread caches. Runs in a worker thread when it asks the model;
+    # it never touches the database.
     def _ask(self, plan: Plan, cached: Mapping[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
         language = self.language
         answers = {key: cached[key] for key in plan.keys if key in cached}
-        missing = [key for key in plan.keys if key not in cached]
-        if missing:
+        samples, missing = self._samples(plan, answers)
+        while missing:
             fresh = self.model.complete_many(
-                system_prompt(language, self.strategy),
+                system_prompt(language),
                 plan.message,
-                answer_schema(),
+                answer_schema(len(plan.candidate.chains)),
                 MAX_OUTPUT_TOKENS,
-                replace(GENERATION, temperature=plan.arm.temperature),
+                GENERATION,
                 len(missing),
             )
             for key, answer in zip(missing, fresh, strict=True):
                 answers[key] = {"content": answer.content, "truncated": answer.truncated}
-        plan.samples = [self._parse(answers[key], plan.candidate) for key in plan.keys]
-        plan.agreed = agreement(plan.samples)
-        chosen = plan.agreed.chosen
-        if chosen is not None:
-            message = verify_message(plan.candidate, chosen)
-            key = request_key(message, -1, self.generation_sha, self.model.choice)
+            samples, missing = self._samples(plan, answers)
+        plan.samples = samples
+        plan.agreed = agreement(samples)
+        verification = self._verification(plan, samples)
+        if verification is not None:
+            message, key = verification
             output = cached.get(key)
             if output is None:
                 answer = self.model.complete(
@@ -321,6 +365,7 @@ class LevelFourBuild:
             self.inputs.linker,
             self.inputs.names,
             self.language,
+            self.inputs.vocabulary,
             bool(output.get("truncated")),
         )
 
@@ -357,17 +402,20 @@ class LevelFourBuild:
         candidate = plan.candidate
         self.units_done += 1
         self._speeds(asked, began)
-        for sample in plan.samples:
-            self._add("samples")
-            self._add("samples_valid" if sample.valid else f"samples_failed_{sample.failure}")
         agreed = plan.agreed or agreement(plan.samples)
-        self.bandit.update(
-            plan.arm, sum(1 for sample in plan.samples if sample.valid), len(plan.samples)
-        )
-        self.counters["bandit"] = self.bandit.state
-        self.counters["usage"] = dict(self.model.usage)
+        # A rejected candidate leaves no item, so a resumed run meets it again in the cache: it was
+        # counted when the model answered.
+        counted = not asked and agreed.chosen is None and bool(self.counters.get("resumed"))
+        if not counted:
+            for sample in plan.samples:
+                self._add("samples")
+                self._add("samples_valid" if sample.valid else f"samples_failed_{sample.failure}")
+            if len(plan.samples) < SAMPLES:
+                self._add("candidates_settled_first")
+        self.counters["usage"] = self._usage()
         if agreed.chosen is None:
-            self._add("candidates_rejected")
+            if not counted:
+                self._add("candidates_rejected")
             self.rejected.append(candidate.unit)
             self.repository.progress(self.run_id, self.units_done, self.counters)
             if self.review is not None:
@@ -428,24 +476,14 @@ class LevelFourBuild:
         cached = self.repository.cached_outputs(
             [key for plan in plans for key in plan.keys], self.generation_sha, self.model.choice
         )
-        # A plan whose samples are all cached needs the model only for its verification, whose
-        # key depends on the chosen sample: read once here (None when no sample passed).
+        # A plan whose samples are cached needs the model only for its verification, whose key
+        # depends on the chosen sample: read once here (None when nothing is verified).
         verify_keys: dict[int, str | None] = {}
         for plan in plans:
-            if all(key in cached for key in plan.keys):
-                chosen = agreement(
-                    [self._parse(cached[key], plan.candidate) for key in plan.keys]
-                ).chosen
-                verify_keys[id(plan)] = (
-                    None
-                    if chosen is None
-                    else request_key(
-                        verify_message(plan.candidate, chosen),
-                        -1,
-                        self.generation_sha,
-                        self.model.choice,
-                    )
-                )
+            samples, missing = self._samples(plan, cached)
+            if not missing:
+                verification = self._verification(plan, samples)
+                verify_keys[id(plan)] = verification[1] if verification is not None else None
         cached.update(
             self.repository.cached_outputs(
                 [key for key in verify_keys.values() if key],
@@ -453,7 +491,6 @@ class LevelFourBuild:
                 self.model.choice,
             )
         )
-        self._add("requests", len(plans) * SAMPLES)
         self._add("cache_hits", sum(1 for plan in plans for key in plan.keys if key in cached))
         pending: dict[Future[dict[str, dict[str, Any]]], Plan] = {}
         pool = ThreadPoolExecutor(self.model.parallel)
@@ -571,14 +608,8 @@ def read_inputs(
     herbs, conditions = repository.catalog_entries()
     linker = CatalogLinker.build(herbs, conditions)
     names = Names(linker.terms)
-    mentioned = co_mentions(
-        (
-            (fragment.text, {location.source_relative_path for location in fragment.locations})
-            for fragment in fragments
-        ),
-        lambda text: linker.terms_in(text).keys(),
-    )
-    known = known_pairs(rows, facts, mentioned)
+    windows = named_windows(fragments, linker)
+    known = known_pairs(rows, facts, co_mentions(windows))
     themes: dict[str, str] = {}
     theme_items: dict[str, tuple[int, str]] = {}
     for item_id, title, keys in repository.theme_items(l3_run_id):
@@ -597,7 +628,10 @@ def read_inputs(
         ).items()
     }
     verdicts = check_edges(
-        ((edge.src, edge.relation, edge.dst, edge.fact_id) for edge in edges), passages, names
+        ((edge.src, edge.relation, edge.dst, edge.fact_id) for edge in edges),
+        passages,
+        names,
+        linker.categories,
     )
     reasons = Counter(reason for verdict in verdicts.values() for reason in verdict.reasons())
     usable = sum(1 for verdict in verdicts.values() if verdict.usable)
@@ -627,18 +661,27 @@ def read_inputs(
         {fragment.text_sha256: fragment for fragment in fragments},
         repository.rule_items(l3_run_id),
         product_warnings(settings),
+        windows,
+        frozenset(word for text in texts.values() for word in words_of(text)),
     )
 
 
-# The items of the published level 6 the new run keeps: re-derived on the validated graph (6.5,
-# check 1: a mechanism edge gone or rejected drops the item), their status from the facts and the
-# windows (check 6), the decided ones first, then the robust. At most `limit` hypotheses; the
-# connections have no limit (2026-12-07).
+# The share of the model's answers that agree on an item's mechanism, as the chat orders them.
+def _agreed_share(attributes: Mapping[str, Any]) -> float:
+    found = attributes.get("agreement") or {}
+    return int(found.get("agreeing") or 0) / max(1, int(found.get("samples") or 0))
+
+
+# The items of the published level 6 the new run keeps: their chains and statement checked again on
+# the validated graph as a new sample's (knowledge_l4.rechecked; plan 2026-12-12, C4), their status
+# from the facts and the windows (check 6), the decided ones first, then in the chat's order
+# (knowledge_view). At most `limit` hypotheses; the connections have no limit (2026-12-07).
 def carry(
     repository: KnowledgeRepository,
     active_run_id: int | None,
-    scores: Any,
-    known: Known,
+    inputs: Inputs,
+    product_cosine: Any,
+    language: Language,
     rows_by_pair: Mapping[tuple[str, str], set[str]],
     limit: int,
     counters: dict[str, Any],
@@ -646,8 +689,9 @@ def carry(
 ) -> list[Carried]:
     if active_run_id is None or limit <= 0:
         return []
-    graph = scores.graph
-    edge_keys = {(edge.src, edge.relation, edge.dst): edge for edge in graph.edges}
+    scores, graph = inputs.scores, inputs.scores.graph
+    # A resumed run carries again: the count is this pass's, not a sum.
+    counters["carried_dropped"] = 0
     found: list[Carried] = []
     for _item_id, kind, body, attributes, status in repository.run_items(
         active_run_id, MODEL_KINDS
@@ -656,25 +700,27 @@ def carry(
         if not isinstance(product, str) or not isinstance(condition, str):
             continue
         chosen = chosen_pair(scores, kind, product, condition, "all", evidence)
-        mechanism = attributes.get("mechanism") or []
-        # The analogy and rule links of a mechanism are no edges; every edge must still be valid.
-        current = [
-            edge_keys.get((src, relation, dst))
-            for src, relation, dst, fact_id, *_ in mechanism
-            if fact_id is not None
-        ]
-        if chosen is None or any(edge is None for edge in current):
-            counters["carried_dropped"] = int(counters.get("carried_dropped", 0)) + 1
+        chains = (
+            rechecked(
+                body,
+                attributes.get("chains"),
+                chosen,
+                graph,
+                kge.neighbours(graph, product_cosine, product, condition, evidence.anchored),
+                evidence,
+                inputs.linker,
+                inputs.names,
+                language,
+            )
+            if chosen is not None
+            else None
+        )
+        if chosen is None or chains is None:
+            counters["carried_dropped"] += 1
             continue
-        attributes = dict(attributes)
-        remapped = iter(current)
-        attributes["mechanism"] = [
-            [src, relation, dst, None] if fact_id is None else _edge_row(next(remapped))
-            for src, relation, dst, fact_id, *_ in mechanism
-        ]
         relations = rows_by_pair.get((product, condition), set())
         decided = None
-        if kind == "hypothesis" and (product, condition) in known.linked:
+        if kind == "hypothesis" and (product, condition) in inputs.known.linked:
             decided = (
                 "supported"
                 if relations & {"helps", "treats", "prevents"}
@@ -682,12 +728,16 @@ def carry(
                 if relations & {"contraindicated", "caution", "side_effect"}
                 else None
             )
-        found.append(Carried(kind, body, attributes, chosen, decided or "no_evidence", status))
+        found.append(
+            Carried(kind, body, dict(attributes), chosen, chains, decided or "no_evidence", status)
+        )
     found.sort(
         key=lambda item: (
             item.status == "no_evidence",
             not item.chosen.robust,
-            -int(item.attributes.get("plausibility") or 0),
+            not any(chain.specific for chain in item.chains),
+            -_agreed_share(item.attributes),
+            -len(item.attributes.get("convergence") or []),
         )
     )
     kept: list[Carried] = []
@@ -698,11 +748,6 @@ def carry(
             hypotheses += item.kind != "connection"
     counters["carried_over_cap"] = len(found) - len(kept)
     return kept
-
-
-def _edge_row(edge: LbdEdge | None) -> list[Any]:
-    assert edge is not None
-    return [edge.src, edge.relation, edge.dst, edge.fact_id]
 
 
 def _edge_lines(
@@ -784,7 +829,6 @@ def write_review(
         agreed = plan.agreed
         chosen = agreed.chosen if agreed else None
         assert chosen is not None and agreed is not None
-        links = {link.number: link for link in candidate.links}
         lines += [
             f"### H{number}. [{candidate.kind}] {candidate.product.split(':', 1)[-1]} → "
             f"{candidate.condition.split(':', 1)[-1]}",
@@ -799,15 +843,10 @@ def write_review(
             f"Chain-of-Verification {json.dumps(plan.verification, ensure_ascii=False)}",
             f"- falsifier: {chosen.falsifier or '-'}",
         ]
-        lines.append("- mechanism:")
-        lines += _edge_lines(
-            [
-                [links[n].src, links[n].relation, links[n].dst, links[n].fact_id]
-                for n in chosen.mechanism
-            ],
-            inputs.passages,
-            bodies,
-        )
+        for chain in picked_chains(candidate, chosen):
+            alone = "" if chain.specific else ", common term"
+            lines.append(f"- chain {chain.pattern} ({chain.term.split(':', 1)[-1]}{alone}):")
+            lines += _edge_lines([link.edge() for link in chain.links], inputs.passages, bodies)
         failures = Counter(sample.failure for sample in plan.samples if not sample.valid)
         if failures:
             lines.append(f"- samples rejected: {dict(failures)}")
@@ -1012,22 +1051,7 @@ def build_level_four(
         counters["resumed"] = int(counters.get("resumed", 0)) + 1
         logger.info("knowledge_resume language=%s run=%s status=%s", language, run_id, run.status)
     counters.update(generations, embedding_model=snapshot.model_name, phase="discovering")
-    # The strategy section of the prompt (plan 6.4): the active variant, or the one a resumed run
-    # started with, so its answers in the cache stay the ones it asks for.
-    variant = current_variant(repository, language)
-    if run is not None and isinstance(counters.get("prompt_variant"), int):
-        variant = repository.variant(int(counters["prompt_variant"])) or variant
-    counters["prompt_variant"] = variant.variant_id
-    strategy = variant.strategy
-    generation_sha = generation_sha256(language, strategy)
-    # The bandit starts from the published run's state and keeps the same start when resumed, so
-    # a candidate gets the same arm.
-    if "bandit_start" not in counters:
-        counters["bandit_start"] = (
-            dict(active.counters.get("bandit") or {}) if active is not None else {}
-        )
-    bandit_start = Bandit.from_counters(counters["bandit_start"])
-    bandit = Bandit.from_counters(counters.get("bandit") or counters["bandit_start"])
+    generation_sha = generation_sha256(language)
     repository.set_status(run_id, "running", counters)
     model = KnowledgeModel(settings, choice)
     reported = 0.0
@@ -1078,25 +1102,11 @@ def build_level_four(
             frozenset(edge.fact_id for edge in valid if not inputs.verdicts[edge.fact_id].anchored),
             general_terms(graph),
         )
-        prepared("evaluation")
-        # The books left out in turn also give the labeled candidates the prompt tuning scores
-        # variants on (plan 6.4); a sample run does not tune.
-        collector = (
-            Collector(
-                inputs.known,
-                evidence,
-                lambda chosen, held: candidate_inputs(
-                    repository, inputs, l2_run_id, language, evidence, chosen, held
-                ),
-            )
-            if sample is None
-            else None
-        )
-        evaluation = holdout_evaluation(
-            lbd_inputs, collector.observe if collector is not None else None
-        )
-        counters["evaluation"] = evaluation_counters(evaluation)
-        stopped()
+        # A resumed run has the figures of the same graph already.
+        if "evaluation" not in counters:
+            prepared("evaluation")
+            counters["evaluation"] = evaluation_counters(holdout_evaluation(lbd_inputs))
+            stopped()
         prepared("kge")
         learned = kge_scores(
             graph,
@@ -1129,16 +1139,20 @@ def build_level_four(
                 rows_by_pair.setdefault((str(src), str(dst)), set()).add(str(relation))
         previous_tried = (
             [str(unit) for unit in active.counters.get("tried", [])]
-            if active is not None and sample is None
+            if active is not None
+            and sample is None
+            and active.counters.get("tried_generation") == generation_sha
             else []
         )
         new_total = sample if sample is not None else NEW_HYPOTHESES + NEW_RULE_HYPOTHESES
+        cosine = learned.product_cosine()
         carried = (
             carry(
                 repository,
                 active.run_id if active is not None else None,
-                scores,
-                inputs.known,
+                inputs,
+                cosine,
+                language,
                 rows_by_pair,
                 MODEL_ITEMS_MAX - new_total,
                 counters,
@@ -1172,7 +1186,7 @@ def build_level_four(
             )
         chosen = choose(scores, "all", "hypothesis", exclude, hypotheses, evidence)
         exclude |= {item.unit for item in chosen}
-        chosen += choose(scores, "R", "hypothesis", exclude, rule_hypotheses, evidence)
+        chosen += choose(scores, "R", "hypothesis", exclude, rule_hypotheses, evidence, chosen)
         if sample is None and size is not None:
             connections = max(0, size - len(chosen))
         chosen += weak_pairs(scores, exclude, connections, evidence)
@@ -1183,7 +1197,6 @@ def build_level_four(
         counters["chosen"] = dict(Counter(item.kind for item in chosen))
         counters["chosen_robust"] = sum(1 for item in chosen if item.robust)
         # Each pair's place in the KGE ranking and its neighbours in the KGE space (knowledge_kge).
-        cosine = learned.product_cosine()
         kge_ranks = kge.ranks(scores.measures["all"]["kge"], scores.candidates["all"])
         adamic_adar_ranks = places(scores, "all", "adamic_adar")
         explained: dict[str, KgeExplanation] = {}
@@ -1209,22 +1222,10 @@ def build_level_four(
             and 0 < found.adamic_adar_rank <= ADAMIC_ADAR_TOP
         )
         # The texts of the facts and the dossiers the model is given.
-        fact_ids = {
-            edge.fact_id
-            for item in [*chosen, *(entry.chosen for entry in carried)]
-            for edge in item.edges()
-        } | {near.edge.fact_id for found in explained.values() for near in found.neighbours}
-        through = {
-            edge.fact_id
-            for item in chosen
-            for path in item.paths
-            for other in path.through
-            for edge in [
-                *graph.by_pair.get((other, path.term), ()),
-                *graph.by_pair.get((other, item.condition), ()),
-            ]
+        fact_ids = {fact_id for item in chosen for fact_id in item.shown_facts()} | {
+            near.edge.fact_id for found in explained.values() for near in found.neighbours
         }
-        bodies = repository.item_bodies(sorted(fact_ids | through))
+        bodies = repository.item_bodies(sorted(fact_ids))
         keys = sorted({key for item in chosen for key in (item.product, item.condition)})
         dossiers = {
             key: (item_id, render_text(body, language, with_places=False)[:600])
@@ -1239,7 +1240,6 @@ def build_level_four(
         inputs_of = [
             candidate_input(
                 item,
-                graph,
                 inputs.passages,
                 bodies,
                 inputs.undecided,
@@ -1248,20 +1248,17 @@ def build_level_four(
                 inputs.rule_ids,
                 inputs.linker,
                 language,
-                evidence,
                 explained.get(item.unit),
             )
             for item in chosen
         ]
+        # A candidate with one chain leaves the model no choice, so its samples always agree.
+        counters["chosen_single_chain"] = sum(1 for item in inputs_of if len(item.chains) == 1)
         # Check 6: the windows of level 0 naming each pair (a connection's own book does not count).
         wanted = {(item.product, item.condition) for item in chosen} | {
             (entry.chosen.product, entry.chosen.condition) for entry in carried
         }
-        windows = pair_windows(
-            ((fragment.text_sha256, fragment.text) for fragment in snapshot.fragments),
-            lambda text: inputs.linker.terms_in(text).keys(),
-            wanted,
-        )
+        windows = pair_windows(inputs.windows, wanted)
         own_books = {
             (item.product, item.condition): {doc for edge in item.direct for doc in edge.documents}
             for item in [*chosen, *(entry.chosen for entry in carried)]
@@ -1269,33 +1266,20 @@ def build_level_four(
         confirmed: dict[tuple[str, str], list[Confirmation]] = {}
         for pair, named in windows.items():
             books = own_books.get(pair, set())
-            kept = [
-                window
-                for window in named
-                if not books
-                or {
-                    location.source_relative_path
-                    for location in inputs.fragments[window[0]].locations
-                }
-                - books
-            ]
+            kept = [window for window in named if not books or window.documents - books]
             confirmed[pair] = confirmations(kept, pair[1], inputs.names)
         written = repository.run_units(run_id)
         plans = []
         for candidate in inputs_of:
-            arm = bandit_start.draw(arms_for(candidate), f"{run_id}:{candidate.unit}")
-            message = user_message(candidate, arm.text)
-            # The temperature is not in the message, so the arm is in the key of its answers.
-            keyed = f"{message}\n#arm={arm.label}"
+            message = user_message(candidate)
             plans.append(
                 Plan(
                     candidate,
                     message,
                     tuple(
-                        request_key(keyed, number, generation_sha, choice)
+                        request_key(message, number, generation_sha, choice)
                         for number in range(SAMPLES)
                     ),
-                    arm,
                 )
             )
         todo = [plan for plan in plans if plan.candidate.unit not in written]
@@ -1326,8 +1310,6 @@ def build_level_four(
             units_done,
             len(plans),
             generation_sha,
-            strategy,
-            bandit,
             [] if sample is not None else None,
             stop,
         )
@@ -1345,7 +1327,7 @@ def build_level_four(
             status = entry.status if entry.status != "no_evidence" else verification_status(found)
             if entry.previous_status != status:
                 changes[f"{entry.previous_status}->{status}"] += 1
-            attributes = dict(entry.attributes)
+            attributes = {**entry.attributes, **mechanism_attributes(entry.chains)}
             attributes["confirmation"] = [
                 {
                     "verdict": item.verdict,
@@ -1357,6 +1339,7 @@ def build_level_four(
             attributes["validation"] = {
                 **dict(attributes.get("validation") or {}),
                 "robust": entry.chosen.robust,
+                "specific": any(chain.specific for chain in entry.chains),
             }
             ids = carried_dossiers
             theme = inputs.theme_items.get(entry.chosen.condition)
@@ -1438,7 +1421,8 @@ def build_level_four(
             )
             counters[f"derived_{item.kind}"] = int(counters.get(f"derived_{item.kind}", 0)) + 1
         if sample is None:
-            counters["tried"] = sorted(set(previous_tried) | set(build.rejected))[-MAX_TRIED:]
+            counters["tried"] = list(dict.fromkeys([*previous_tried, *build.rejected]))[-MAX_TRIED:]
+            counters["tried_generation"] = generation_sha
         counters["phase"] = "embedding"
         repository.progress(run_id, build.units_done, counters)
         embed_items(
@@ -1447,34 +1431,6 @@ def build_level_four(
         duplicates = repository.near_duplicates(run_id, MODEL_KINDS, DEDUP_COSINE)
         counters["duplicates_removed"] = repository.delete_items(duplicates)
         counters["items"] = repository.item_counts(run_id)
-        if collector is not None:
-            counters["phase"] = "tuning"
-            repository.progress(run_id, build.units_done, counters)
-
-            def tuning_step(name: str) -> None:
-                counters["tuning_step"] = name
-                repository.progress(run_id, build.units_done, counters)
-
-            try:
-                counters["tuning"] = tune(
-                    Tuner(
-                        repository,
-                        model,
-                        language,
-                        inputs.linker,
-                        inputs.names,
-                        stop,
-                        tuning_step,
-                    ),
-                    collector.items,
-                )
-            except (KeyboardInterrupt, BuildStopped):
-                raise
-            except Exception as exc:
-                # The run is complete without the adjustment; the log has the reason.
-                logger.warning("knowledge_tuning_failed type=%s", type(exc).__name__, exc_info=True)
-                counters["tuning_error"] = type(exc).__name__
-            counters.pop("tuning_step", None)
         counters.pop("phase", None)
         repository.set_status(run_id, "ready", counters)
         if sample is None:

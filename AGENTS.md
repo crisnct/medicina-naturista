@@ -278,23 +278,36 @@ aliases for the Windows lock.
   together) name its object and the passage or its section path its subject; on the strict relations
   (`causes`, `interacts`, the safety relations) an unanchored edge is rejected, on the others it is
   kept, labelled, and never closes a path. Every relation rejects a denied or absent object, a
-  reversed `causes` and an `interacts` worded as a synergy; the phrases are part of the level's hash.
+  reversed `causes`, an `interacts` worded as a synergy and a `contains` read backwards (a nutrient
+  that "contains" a food, a product that "contains" a preparation); the phrases are part of the level's hash. Level 7 must pass the same
+  arguments to `check_edges`: it looks the KGE scores up by the same validated graph.
   The literature-based discovery (`ai/knowledge_lbd.py`: the closed
   A-B-C patterns P, K, S, N, W over the validated graph, the level-5 rules' predictions, the
   novelty filter against facts and level-0 co-mentions, sparse products; `ai/knowledge_lbd_holdout.py`:
-  the hidden-books evaluation, whose figures go into the run's counters) ranks by Adamic-Adar
-  (`RANKING_MEASURES["all"]`, the user's decision; the learned ranker of E11b,
+  the hidden-books evaluation, whose figures go into the run's counters) ranks by the learned
+  link prediction (KGE, `ai/knowledge_kge.py`; `RANKING_MEASURES["all"]`, the user's decision of
+  2026-12-07, Adamic-Adar before it; the learned ranker of E11b,
   `ai/knowledge_lbd_ranker.py`, is only measured by `scripts/evaluate_lbd.py`), the robust
-  candidates first (a path survives leaving out any book). `KNOWLEDGE_L6_MODEL` writes only the
-  hypotheses and connections (`ai/knowledge_l4.py`), no precautions: several samples per candidate
-  with thinking and a high temperature (self-consistency), kept only in the run's language, when the
-  mechanism reaches the condition through an anchored edge, a general term (`GENERAL_PRODUCTS`) only
-  with a direct link to the condition or a second term, and names no catalog entity outside the
-  inputs; Chain-of-Verification at temperature 0 is a signal, never decisive. The precautions (kind
+  candidates first (a path survives leaving out any book). The code builds the candidate's chains
+  (plan 2026-12-12, `ai/knowledge_l4.py`): whole paths from the product to the condition, every edge
+  anchored; never let the model assemble a mechanism from loose links (47% of the hypotheses did not join
+  their ends). A general term (`GENERAL_PRODUCTS`, catalog products included) that only another product
+  carries counts only with a second chain (`holds`); a harmful property (`HARMFUL_TERMS`) never links. `KNOWLEDGE_L6_MODEL` writes only the hypotheses and
+  connections: it picks one to three numbered chains and words them, two samples per candidate and two
+  more when they are not both valid and in agreement, at a fixed temperature and 512 thinking tokens
+  (without thinking the rates hold but the statements read false: read a sample, do not trust the rates), kept only in the run's
+  language and naming no catalog entity besides its chains'. Every pair with a valid sample is published;
+  the chat labels how many samples agree (the user's decision D1: never filter by agreement) and lists by
+  robustness, specific chain, agreement and methods (`knowledge_view._LINKS_ORDER`), never by the model's
+  plausibility. Chain-of-Verification at temperature 0, for the hypotheses only, is a signal, never
+  decisive. The prompt is fixed: the bandit and the automatic rewriting of its strategy section (D17)
+  were removed on 2026-12-13, `knowledge_l4_prompts` stays only as history. The precautions (kind
   `precaution`, migration `056`), safety conflicts and research gaps are worded by the code from the
-  W paths and the products' existing warnings (quoted verbatim, origin `warning`); the level-5
-  `unsafe` rules give none. A run carries the published
-  model items (re-derived on the new graph; their status from later level-0 windows, check 6),
+  interactions of W (not from its warnings) and the products' existing warnings (quoted verbatim, origin
+  `warning`, unless they only say the product may cause the condition); a gap's terms are properties
+  and constituents; the level-5 `unsafe` rules give none. A run carries the published
+  model items whose saved chains and statement pass a new sample's checks on the new graph (`rechecked`;
+  their status from later level-0 windows, check 6),
   explores untried candidates (the connections: every one left, round-robin across products, `NEW_CONNECTIONS` None, no limit; decided 2026-12-07) and keeps at most `MODEL_ITEMS_MAX` hypotheses plus every connection that still derives. At answer time the level-6
   safety conflicts marked `report` about a recommended product in one of the
   report's conditions join the report's warnings (`knowledge_report.load_report_conflicts`).

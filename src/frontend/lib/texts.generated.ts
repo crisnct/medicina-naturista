@@ -515,6 +515,11 @@ export const TEXT_PARAMETERS = {
   "interface.knowledge_conflict": [],
   "interface.knowledge_methods_both": [],
   "interface.knowledge_methods_kge_only": [],
+  "interface.knowledge_agreement_none": [],
+  "interface.knowledge_agreement": [
+    "agreeing",
+    "samples"
+  ],
   "interface.knowledge_verification_unverified": [],
   "interface.knowledge_verification_supported": [],
   "interface.knowledge_verification_contradicted": [],
@@ -983,7 +988,6 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.learning_phase_generating": [],
   "interface.learning_phase_deriving": [],
-  "interface.learning_phase_tuning": [],
   "interface.learning_phase_collecting": [],
   "interface.learning_phase_evaluating": [],
   "interface.learning_units_queries": [
@@ -1181,7 +1185,6 @@ export const TEXT_PARAMETERS = {
   "interface.learning_now_step_candidates": [],
   "interface.learning_now_step_generating": [],
   "interface.learning_now_step_deriving": [],
-  "interface.learning_now_step_tuning": [],
   "interface.learning_now_step_collecting": [],
   "interface.learning_now_step_evaluating": [],
   "interface.learning_warnings": [],

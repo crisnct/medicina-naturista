@@ -349,6 +349,8 @@ export interface KnowledgeItem {
   conflict: boolean;
   // KGE top-200 hypotheses: "both" when also in the Adamic-Adar top 1,000; a label only.
   methods: "both" | "kge_only" | null;
+  // A level 6 hypothesis or connection: how many of the model's answers asked support its mechanism.
+  agreement: { agreeing: number; samples: number } | null;
   // Level 5's free hypotheses: the tribunal's label, the Elo, how often the loop reached it and the
   // dream it started from; null on the other levels.
   freeHypothesis?: KnowledgeFreeHypothesis | null;

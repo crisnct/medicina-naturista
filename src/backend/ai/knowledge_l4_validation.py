@@ -5,7 +5,8 @@ edges to their quotes, which every earlier check took for granted. An edge enter
 one of its passages names its object and the passage or its fragment's section path names its
 subject (anchoring), when a `causes` edge is not stated the other way round (direction), when no
 passage denies it near its object (negation, for every relation) and, for an `interacts` edge, when
-the passage words a risk rather than a synergy. A candidate is robust when it keeps a valid path
+the passage words a risk rather than a synergy; a `contains` edge from a nutrient to a food or from a
+product to a preparation is read backwards ("bor contine nuci"). A candidate is robust when it keeps a valid path
 whichever book is left out; a single-source one is labelled and ranked after the robust ones. Later
 windows of level 0 naming a hypothesis' product and condition confirm or contradict it (check 6).
 The checks are lexical: they read the usual wordings, not every sentence. Their phrases and
@@ -22,6 +23,7 @@ from backend.ai.herb_index_catalog import normalize_herb_name
 from backend.ai.knowledge_consolidation import (
     CONDITIONAL,
     CONDITIONAL_SPAN,
+    CONSTITUENT_CATEGORIES,
     NEGATION,
     NEGATION_DISTANCE,
     POSITIVE_RELATIONS,
@@ -35,7 +37,21 @@ from backend.ai.knowledge_consolidation import (
 CAUSE_RELATIONS = frozenset({"causes", "deficiency_causes"})
 STRICT_RELATIONS = CAUSE_RELATIONS | {"interacts", "contraindicated", "caution", "side_effect"}
 # Bumped when a check changes meaning (it is part of level 6's hash with the phrases below).
-VALIDATION_VERSION = 3
+VALIDATION_VERSION = 4
+# The catalog categories a nutrient cannot contain (plan 2026-12-12, N): "manganul contine seminte"
+# is a list of the foods that contain manganese, read backwards.
+FOOD_CATEGORIES = frozenset({"plante medicinale", "fructe", "legume", "cereale", "seminte"})
+# The unlinked nodes a nutrient cannot contain either: foods, supplements and enzymes that hold it
+# ("magneziu contine Ultra Nails", "vitamina B3 contine pui"), whichever of these kinds level 3 gave.
+NUTRIENT_REVERSED_KINDS = frozenset({"term", "constituent", "drug"})
+# A preparation that a product "contains" is one the product goes into ("sulfina contine ceai
+# ierburile vietii"), read by the first word of its name.
+PREPARATION_NAMES = re.compile(
+    r"^(?:ceai\w*|comprimat\w*|capsul\w*|tinctur\w*|sirop\w*|alifi\w*|unguent\w*|crem\w*|pilul\w*"
+    r"|tablet\w*|formul\w*|amestec\w*|supliment\w*|extract\w*|infuzi\w*|decoct\w*|macerat\w*|tonicul\w*"
+    r"|pulber\w*|retet\w*|preparat\w*|teas?|tinctures?|syrups?|ointments?|creams?|capsules?"
+    r"|infusions?|decoctions?|mixtures?|supplements?|powders?)\b"
+)
 # A name's word is found by its first letters in the text's words (inflection: "gutei" for "guta");
 # shorter words of a name ("de", "la") are ignored, a name of only short words must match whole.
 PREFIX_LETTERS = 5
@@ -300,11 +316,14 @@ class EdgeVerdict:
     risk: str = ""
     # One of STRICT_RELATIONS: not anchored means rejected, not only labelled.
     strict: bool = False
+    # Only for `contains`: read backwards (reversed_contains).
+    contains_reversed: bool = False
 
     @property
     def usable(self) -> bool:
         return (
             (self.anchored or not self.strict)
+            and not self.contains_reversed
             and not self.negated
             and self.direction != "reversed"
             and self.risk in ("", "risk")
@@ -320,11 +339,32 @@ class EdgeVerdict:
             found.append("reversed")
         if self.risk in ("synergy", "none"):
             found.append(f"interacts_{self.risk}")
+        if self.contains_reversed:
+            found.append("contains_reversed")
         return tuple(found)
 
 
+# A `contains` edge read backwards: from a vitamin, a mineral or an amino acid to an unlinked node or
+# to a food of the catalog (the other nutrients stay: "beta-caroten contine vitamina A"), or from any
+# product to a preparation.
+def reversed_contains(src: str, relation: str, dst: str, categories: Mapping[str, str]) -> bool:
+    if relation != "contains":
+        return False
+    kind, _, name = dst.partition(":")
+    if kind != "herb" and PREPARATION_NAMES.match(normalized(name)):
+        return True
+    return categories.get(src) in CONSTITUENT_CATEGORIES and (
+        kind in NUTRIENT_REVERSED_KINDS or categories.get(dst) in FOOD_CATEGORIES
+    )
+
+
 def check_edge(
-    src: str, relation: str, dst: str, passages: Iterable[Passage], names: Names
+    src: str,
+    relation: str,
+    dst: str,
+    passages: Iterable[Passage],
+    names: Names,
+    categories: Mapping[str, str],
 ) -> EdgeVerdict:
     """Checks 2, 3 and 5 on the passages of one edge: anchored when one passage names the object
     and itself or its section path the subject; the direction and the risk are read from the
@@ -387,17 +427,26 @@ def check_edge(
             if SYNERGY_WORDS.search(joined)
             else "none"
         )
-    return EdgeVerdict(bool(anchored_texts), negated, direction, risk, relation in STRICT_RELATIONS)
+    return EdgeVerdict(
+        bool(anchored_texts),
+        negated,
+        direction,
+        risk,
+        relation in STRICT_RELATIONS,
+        reversed_contains(src, relation, dst, categories),
+    )
 
 
 # The verdict of every edge by its fact id; an edge whose fact cites no passage is not anchored.
+# `categories` are the catalog products' (CatalogLinker.categories).
 def check_edges(
     edges: Iterable[tuple[str, str, str, int]],
     passages: Mapping[int, Sequence[Passage]],
     names: Names,
+    categories: Mapping[str, str],
 ) -> dict[int, EdgeVerdict]:
     return {
-        fact_id: check_edge(src, relation, dst, passages.get(fact_id, ()), names)
+        fact_id: check_edge(src, relation, dst, passages.get(fact_id, ()), names, categories)
         for src, relation, dst, fact_id in edges
     }
 
@@ -491,6 +540,10 @@ def validation_constants() -> list[object]:
         ABSENCE.pattern,
         ABSENCE_DISTANCE,
         sorted(STRICT_RELATIONS),
+        sorted(CONSTITUENT_CATEGORIES),
+        sorted(FOOD_CATEGORIES),
+        sorted(NUTRIENT_REVERSED_KINDS),
+        PREPARATION_NAMES.pattern,
         MIN_SHORT_FORM,
         SHORT_FORM_LETTERS,
         SENTENCE_END.pattern,

@@ -42,6 +42,7 @@ from backend.ai.knowledge_lbd import (
     co_mentions,
     known_pairs,
     lbd_edges,
+    named_windows,
 )
 from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewItem
 from backend.config import Settings, configure_settings
@@ -120,7 +121,9 @@ def read_inputs(
         fact_id: [in_sentence(p, texts.get(p.fragment)) for p in found]
         for fact_id, found in repository.fact_passages([e.fact_id for e in edges], language).items()
     }
-    verdicts = check_edges(((e.src, e.relation, e.dst, e.fact_id) for e in edges), passages, names)
+    verdicts = check_edges(
+        ((e.src, e.relation, e.dst, e.fact_id) for e in edges), passages, names, linker.categories
+    )
     usable = frozenset(fact_id for fact_id, verdict in verdicts.items() if verdict.usable)
     out_edges: dict[str, list[LbdEdge]] = defaultdict(list)
     in_edges: dict[str, list[LbdEdge]] = defaultdict(list)
@@ -279,13 +282,7 @@ def _kge_lookup(
     fragments: Sequence[Fragment],
     linker: CatalogLinker,
 ) -> l5.KgeLookup | None:
-    mentioned = co_mentions(
-        (
-            (fragment.text, {location.source_relative_path for location in fragment.locations})
-            for fragment in fragments
-        ),
-        lambda text: linker.terms_in(text).keys(),
-    )
+    mentioned = co_mentions(named_windows(fragments, linker))
     known = known_pairs(rows, repository.condition_facts(l1_run_id), mentioned)
     graph = build_graph([edge for edge in edges if edge.fact_id in usable])
     found = kge.cached(kge.kge_input(graph, known.mentioned).key())

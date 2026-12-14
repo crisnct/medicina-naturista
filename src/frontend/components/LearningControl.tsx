@@ -74,7 +74,6 @@ const PHASE_LABELS = {
   dreaming: "interface.learning_phase_dreaming",
   generating: "interface.learning_phase_generating",
   deriving: "interface.learning_phase_deriving",
-  tuning: "interface.learning_phase_tuning",
   collecting: "interface.learning_phase_collecting",
   evaluating: "interface.learning_phase_evaluating",
   indexing: "interface.learning_phase_indexing",
@@ -397,7 +396,7 @@ const LATER_PHASES: Record<number, string[]> = {
   3: ["extracting", "embedding", "consolidating"],
   4: ["writing", "embedding"],
   5: ["naming", "rules", "patterns"],
-  6: ["generating", "deriving", "embedding", "tuning"],
+  6: ["generating", "deriving", "embedding"],
   9: ["collecting", "evaluating"],
 };
 // The phases in which a level reads its inputs step by step (the steps are reported separately).

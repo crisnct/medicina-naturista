@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-13T11:43:30.636Z",
-    "fileCount": 979,
+    "lastScanned": "2026-12-14T08:54:20.693Z",
+    "fileCount": 982,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "46d9d7715ebc541524cec531c5260dba0192fdab7f6f72a028827c2a200f9a2f",
-    "storeUpdatedAt": "2026-12-13T11:43:30.645Z",
-    "rootHash": "717d96c16509defb"
+    "renderedHash": "2f4fee7185bae54784eefe678ef92b02e6a2d5bdf042c2c1c10cceb34441f536",
+    "storeUpdatedAt": "2026-12-14T08:54:20.707Z",
+    "rootHash": "ca26cc9a0ad1b2d6"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -28776,41 +28776,97 @@
       ]
     },
     "aiWork/reading/make_clip.py": {
-      "description": "The writing scene's video: the Kling clip without its camera zoom and without the player on top.",
-      "tokens": 1945,
-      "hash": "d0407473fd3152c9",
-      "size": 6806,
-      "mtimeMs": 1797160439469.1228,
-      "updatedAt": "2026-12-13T11:13:59.632Z",
+      "description": "The writing scene's video, from the screen recording of the Kling clip (kling.mp4).",
+      "tokens": 4526,
+      "hash": "48e3a88ca91bcb8e",
+      "size": 15841,
+      "mtimeMs": 1797179287297.2666,
+      "updatedAt": "2026-12-13T16:28:08.147Z",
       "source": "hook",
       "symbols": [
         {
           "name": "read",
           "kind": "fn",
-          "startLine": 36,
-          "endLine": 45,
+          "startLine": 48,
+          "endLine": 57,
           "tokens": 67
         },
         {
           "name": "camera",
           "kind": "fn",
-          "startLine": 46,
-          "endLine": 82,
-          "tokens": 570
+          "startLine": 58,
+          "endLine": 94,
+          "tokens": 528
         },
         {
-          "name": "soft",
+          "name": "filled",
           "kind": "fn",
-          "startLine": 83,
-          "endLine": 88,
-          "tokens": 46
+          "startLine": 95,
+          "endLine": 102,
+          "tokens": 84
+        },
+        {
+          "name": "blurred",
+          "kind": "fn",
+          "startLine": 103,
+          "endLine": 106,
+          "tokens": 28
+        },
+        {
+          "name": "lined_up",
+          "kind": "fn",
+          "startLine": 107,
+          "endLine": 126,
+          "tokens": 306
+        },
+        {
+          "name": "followed",
+          "kind": "fn",
+          "startLine": 127,
+          "endLine": 141,
+          "tokens": 195
+        },
+        {
+          "name": "cut_out",
+          "kind": "fn",
+          "startLine": 142,
+          "endLine": 163,
+          "tokens": 344
+        },
+        {
+          "name": "steady",
+          "kind": "fn",
+          "startLine": 164,
+          "endLine": 168,
+          "tokens": 55
+        },
+        {
+          "name": "uncovered",
+          "kind": "fn",
+          "startLine": 169,
+          "endLine": 192,
+          "tokens": 357
+        },
+        {
+          "name": "mover",
+          "kind": "fn",
+          "startLine": 193,
+          "endLine": 207,
+          "tokens": 204
+        },
+        {
+          "name": "only_inside",
+          "kind": "fn",
+          "startLine": 208,
+          "endLine": 215,
+          "tokens": 106
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 89,
-          "endLine": 143,
-          "tokens": 760
+          "startLine": 216,
+          "endLine": 324,
+          "tokens": 1522
         }
       ]
     },
@@ -28821,6 +28877,70 @@
       "size": 4196,
       "mtimeMs": 1797162210454.4448,
       "updatedAt": "2026-12-13T11:43:30.635Z",
+      "source": "hook"
+    },
+    "src/scripts/pdf_split.py": {
+      "description": "Cut a scanned two-page spread at its gutter, without rasterizing the PDF content.",
+      "tokens": 1286,
+      "hash": "2cc5a7e31df05451",
+      "size": 4498,
+      "mtimeMs": 1797198902458.3809,
+      "updatedAt": "2026-12-13T21:55:02.764Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Gutter",
+          "kind": "class",
+          "startLine": 27,
+          "endLine": 33,
+          "tokens": 59
+        },
+        {
+          "name": "find_gutter",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 63,
+          "tokens": 448
+        },
+        {
+          "name": "_page_gutter",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 70,
+          "tokens": 98
+        },
+        {
+          "name": "_keep",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 86,
+          "tokens": 210
+        },
+        {
+          "name": "split_spread",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 104,
+          "tokens": 251
+        }
+      ]
+    },
+    "aiPlans/2026-12-14-ingerare-surse-din-ui.md": {
+      "description": "Plan: sectiunea \"Surse\" - ingerarea PDF-urilor din interfata",
+      "tokens": 4069,
+      "hash": "a099c1617f18cccf",
+      "size": 16276,
+      "mtimeMs": 1797201325414.419,
+      "updatedAt": "2026-12-13T22:35:25.708Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-14-graf-l3-noduri-si-muchii-noi.md": {
+      "description": "Plan: graful L3 - noduri si muchii noi",
+      "tokens": 3693,
+      "hash": "fb3b3da1088635cb",
+      "size": 14770,
+      "mtimeMs": 1797238460402.2947,
+      "updatedAt": "2026-12-14T08:54:20.691Z",
       "source": "hook"
     }
   },

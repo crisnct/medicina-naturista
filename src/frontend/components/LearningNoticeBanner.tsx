@@ -42,7 +42,6 @@ const STEPS = {
   candidates: "interface.learning_now_step_candidates",
   generating: "interface.learning_now_step_generating",
   deriving: "interface.learning_now_step_deriving",
-  tuning: "interface.learning_now_step_tuning",
   collecting: "interface.learning_now_step_collecting",
   evaluating: "interface.learning_now_step_evaluating",
 } as const;

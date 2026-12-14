@@ -19,6 +19,8 @@ Behavior:
   content (the same mechanism as extract_pdf_markdown.py: deskew, orientation, deskew again);
 - orientation (0/90/180/270) comes from the PaddleOCR classifier, which runs in the `.venv-ocr`
   worker on the GPU and only classifies; no text is recognized;
+- cuts scanned two-page spreads at the gutter, one book page per PDF page: pag68-171.pdf with
+  52 pages holds two book pages on each (--split-spreads on cuts every wide page, off none);
 - uses --deskew off to disable tilt correction and --orient off to skip orientation
   (without it the worker, its models and a free GPU are not needed);
 - saves the result in the project root unless `--output-dir` is provided;
@@ -40,10 +42,12 @@ import math
 import re
 import sys
 import time
+from collections import deque
 from contextlib import nullcontext
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from operator import attrgetter
 from pathlib import Path
+from statistics import median
 
 import pymupdf
 
@@ -61,6 +65,10 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 PART_ORDER = attrgetter("first_page", "last_page", "path")
 # The classifier resizes its input to 224 pixels and was measured on ~100 DPI renders.
 ORIENTATION_SIDE = 1200
+# The halves of 456 straightened spreads were at most 2.3 degrees off; anything larger was a blank
+# page or a drawing without lines of text, "straightened" by up to 30 degrees.
+HALF_MAX_SKEW = 3.0
+SPLIT_MODES = ("auto", "on", "off")
 
 FILE_PATTERN = re.compile(
     r"^pag(?P<first>\d+)-(?P<last>\d+)\.pdf$",
@@ -89,6 +97,17 @@ class PdfPart:
     @log_call
     def expected_page_count(self) -> int:
         return self.last_page - self.first_page + 1
+
+
+@dataclass(slots=True)
+class PageChanges:
+    corrected: int = 0
+    turned: int = 0
+    split: int = 0
+    # Wide pages (1-based, in the fragment) left whole because no gutter was found.
+    whole: list[int] = field(default_factory=list)
+    # For each source page, the index in the output of the first page made from it.
+    starts: list[int] = field(default_factory=list)
 
 
 @log_call
@@ -235,28 +254,78 @@ def _straighten_page(
 
 
 @log_call
-def _straighten(
+def _holds_spreads(part: PdfPart, count: int, split: str) -> bool:
+    """Whether the wide pages of the fragment are cut; `auto` trusts the range in its filename."""
+    return split == "on" or split == "auto" and 2 * part.expected_page_count >= 3 * count
+
+
+@log_call
+def _split_page(
+    document: pymupdf.Document, number: int, max_skew: float, near: float | None
+) -> float | None:
+    """Cut one spread in two; returns the position of the cut, None for a page left whole."""
+    if __package__:
+        from .pdf_deskew import deskew_page, estimate_page_skew
+        from .pdf_split import split_spread
+    else:
+        from pdf_deskew import deskew_page, estimate_page_skew
+        from pdf_split import split_spread
+    position = split_spread(document, number, straighten=bool(max_skew), near=near)
+    if position is None or not max_skew:
+        return position
+    # The two pages of an open book rarely lie at the same angle.
+    limit = min(max_skew, HALF_MAX_SKEW)
+    for half in (number, number + 1):
+        page = document[half]
+        tilt = estimate_page_skew(page, limit)
+        # An answer at the edge of the search is not a peak: the page has no lines to follow.
+        if tilt and abs(tilt) < limit - 0.1:
+            deskew_page(page, tilt)
+        del page
+    return position
+
+
+@log_call
+def _prepare_pages(
     document: pymupdf.Document,
     start: int,
     count: int,
     max_skew: float,
     paddle: PaddleSession | None,
-) -> tuple[int, int]:
-    """Straighten and turn `count` pages from `start`; returns (pages changed, pages turned)."""
-    if not max_skew and paddle is None:
-        return 0, 0
-    corrected = turned = 0
+    spreads: bool,
+) -> PageChanges:
+    """Straighten, turn and, for `spreads`, cut `count` pages from `start`."""
+    changes = PageChanges()
+    if not max_skew and paddle is None and not spreads:
+        changes.starts = list(range(start, start + count))
+        return changes
+    number = start
+    # Where the gutter lay on the last spreads; the fold moves slowly as the pages are turned.
+    recent: deque[float] = deque(maxlen=9)
     started = last_log = time.monotonic()
     for index in range(count):
-        tilt, turn = _straighten_page(document, start + index, max_skew, paddle)
-        corrected += bool(tilt or turn)
-        turned += bool(turn)
-        LOGGER.debug("page=%s correction=%+.2f degrees, turn=%s", start + index + 1, tilt, turn)
+        changes.starts.append(number)
+        tilt, turn = _straighten_page(document, number, max_skew, paddle)
+        changes.corrected += bool(tilt or turn)
+        changes.turned += bool(turn)
+        LOGGER.debug("page=%s correction=%+.2f degrees, turn=%s", number + 1, tilt, turn)
+        size = document[number].rect
+        if spreads and size.width > size.height:
+            # A cover or a title page alone is no guide to the pages that follow it.
+            near = median(recent) if len(recent) >= 5 else None
+            position = _split_page(document, number, max_skew, near)
+            if position is None:
+                changes.whole.append(index + 1)
+            else:
+                recent.append(position)
+                changes.split += 1
+                number += 1
+        number += 1
         now = time.monotonic()
         if now - last_log >= 10 or index + 1 == count:
             rate = (index + 1) / max(0.001, now - started)
             LOGGER.info(
-                "Straighten %s/%s (%.1f%%), %.2f pages/s, elapsed=%.0fs, ETA=%.0fs",
+                "Prepare %s/%s (%.1f%%), %.2f pages/s, elapsed=%.0fs, ETA=%.0fs",
                 index + 1,
                 count,
                 100 * (index + 1) / count,
@@ -265,7 +334,7 @@ def _straighten(
                 (count - index - 1) / rate,
             )
             last_log = now
-    return corrected, turned
+    return changes
 
 
 @log_call
@@ -276,16 +345,19 @@ def merge_pdfs(
     deskew: bool = True,
     orient: bool = True,
     max_skew: float = 30.0,
+    split: str = "auto",
     check_page_counts: bool = True,
 ) -> int:
     """Read each fragment once, verify the staged PDF, and publish it atomically."""
     max_skew = _skew_value(max_skew)
     if not all(isinstance(flag, bool) for flag in (deskew, orient, check_page_counts)):
         raise ValueError("deskew, orient and check_page_counts must be booleans.")
+    if split not in SPLIT_MODES:
+        raise ValueError(f"split must be one of {', '.join(SPLIT_MODES)}.")
     parts = sorted(parts, key=PART_ORDER)
     output_path = Path(output_path).expanduser().resolve()
     _validate_inputs(parts, output_path)
-    corrected = turned = 0
+    corrected = turned = cut = 0
     outlines = []
     temporary_path = None
     try:
@@ -306,25 +378,43 @@ def merge_pdfs(
                 first_index = len(writer)
                 with _open_pdf(part.path) as document:
                     count = len(document)
-                    if check_page_counts and count != part.expected_page_count:
-                        LOGGER.warning(
-                            "%s: range %s-%s implies %s pages, but PDF contains %s; continuing.",
-                            part.path.name,
-                            part.first_page,
-                            part.last_page,
-                            part.expected_page_count,
-                            count,
-                        )
                     writer.insert_pdf(document)
-                    outlines.extend(
-                        [level, title, page + first_index if page > 0 else -1]
-                        for level, title, page in document.get_toc()
+                    outline = document.get_toc()
+                changes = _prepare_pages(
+                    writer,
+                    first_index,
+                    count,
+                    max_skew if deskew else 0.0,
+                    paddle,
+                    _holds_spreads(part, count, split),
+                )
+                outlines.extend(
+                    [level, title, changes.starts[page - 1] + 1 if page > 0 else -1]
+                    for level, title, page in outline
+                )
+                corrected += changes.corrected
+                turned += changes.turned
+                cut += changes.split
+                if changes.split:
+                    LOGGER.info(
+                        "%s: %s of %s pages cut in two", part.path.name, changes.split, count
                     )
-                    changed, rotated = _straighten(
-                        writer, first_index, count, max_skew if deskew else 0.0, paddle
+                if changes.whole:
+                    LOGGER.warning(
+                        "%s: no gutter found, left whole: PDF pages %s",
+                        part.path.name,
+                        ", ".join(map(str, changes.whole)),
                     )
-                    corrected += changed
-                    turned += rotated
+                made = count + changes.split
+                if check_page_counts and made != part.expected_page_count:
+                    LOGGER.warning(
+                        "%s: range %s-%s implies %s pages, but PDF contains %s; continuing.",
+                        part.path.name,
+                        part.first_page,
+                        part.last_page,
+                        part.expected_page_count,
+                        made,
+                    )
             if outlines:
                 writer.set_toc(outlines)
             total_pages = len(writer)
@@ -340,7 +430,12 @@ def merge_pdfs(
         if temporary_path is not None:
             _remove_temp(temporary_path)
     LOGGER.info(
-        "Done: %s; pages=%s, corrected=%s, turned=%s", output_path, total_pages, corrected, turned
+        "Done: %s; pages=%s, corrected=%s, turned=%s, split=%s",
+        output_path,
+        total_pages,
+        corrected,
+        turned,
+        cut,
     )
     return total_pages
 
@@ -393,6 +488,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     parser.add_argument(
+        "--split-spreads",
+        choices=SPLIT_MODES,
+        default="auto",
+        help=(
+            "Cut two-page spreads at the gutter. auto (default): the wide pages of fragments whose "
+            "filename range holds about twice as many pages as the PDF; on: every wide page."
+        ),
+    )
+
+    parser.add_argument(
         "--output-dir",
         type=Path,
         default=PROJECT_ROOT,
@@ -433,6 +538,7 @@ def main() -> int:
             deskew=args.deskew == "auto",
             orient=args.orient == "auto",
             max_skew=args.max_skew,
+            split=args.split_spreads,
             check_page_counts=not args.skip_page_count_check,
         )
     except KeyboardInterrupt:

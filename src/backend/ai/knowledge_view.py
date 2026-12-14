@@ -74,9 +74,17 @@ class KnowledgeItem(TypedDict):
     # A level 6 pair on top of KGE: "both" when also on top of Adamic-Adar, "kge_only" otherwise
     # (knowledge_l4.convergence); None for the other items and the runs before the mark.
     methods: str | None
+    # A level 6 hypothesis or connection: how many of the model's answers asked support its mechanism
+    # (plan 2026-12-12, D1: every one is shown, labelled); None for the other items.
+    agreement: ModelAgreement | None
     # Level 7's free hypotheses (plan 2026-12-08, 10): never backed directly by a source; the
     # tribunal's label, the Elo, how often the loop reached it and the dream it started from.
     freeHypothesis: FreeHypothesis | None
+
+
+class ModelAgreement(TypedDict):
+    agreeing: int
+    samples: int
 
 
 class FreeHypothesis(TypedDict):
@@ -339,6 +347,7 @@ def _item(row: tuple[Any, ...], visible: VisibleSources | None = None) -> Knowle
         "verificationStatus": verification,
         "conflict": kind == "safety_conflict" or bool(attributes.get("conflict")),
         "methods": methods(attributes),
+        "agreement": model_agreement(attributes),
         "freeHypothesis": free_hypothesis(attributes),
     }
 
@@ -367,6 +376,29 @@ def methods(attributes: Mapping[str, Any]) -> str | None:
     return "both" if "adamic_adar" in found else "kge_only"
 
 
+def model_agreement(attributes: Mapping[str, Any]) -> ModelAgreement | None:
+    found = attributes.get("agreement")
+    if not isinstance(found, dict):
+        return None
+    agreeing, samples = found.get("agreeing"), found.get("samples")
+    if not isinstance(agreeing, int) or not isinstance(samples, int):
+        return None
+    return {"agreeing": agreeing, "samples": samples}
+
+
+# Level 6's hypotheses and connections by what the data says of them (plan 2026-12-12, C6): robust
+# without any one book, a chain that may stand alone, the share of the model's answers that agree (2
+# of 2 stands above 3 of 4: the first two answers settle a pair only when they agree), the methods
+# that found the pair. The items the code words have none of these and come last. The model's
+# plausibility orders nothing: it did not tell true pairs from others (AUC 0.44 and 0.64).
+LINKS_LEVEL = 6
+_LINKS_ORDER = (
+    "ORDER BY (i.attributes->'validation'->>'robust')::boolean DESC NULLS LAST, "
+    "(i.attributes->'validation'->>'specific')::boolean DESC NULLS LAST, "
+    "(i.attributes->'agreement'->>'agreeing')::float8 "
+    "/ NULLIF((i.attributes->'agreement'->>'samples')::int, 0) DESC NULLS LAST, "
+    "jsonb_array_length(i.attributes->'convergence') DESC NULLS LAST, i.item_id "
+)
 # Level 7: its questions support the search signal H and are not listed; its hypotheses come by Elo.
 LOOP_LEVEL = 7
 _ELO_ORDER = "ORDER BY (i.attributes->>'elo')::float8 DESC NULLS LAST, i.item_id "
@@ -485,8 +517,8 @@ def _items_page(
         "SELECT "
         + _item_columns()
         + items_filter
-        # Level 7 lists its hypotheses by Elo (plan 2026-12-08, 5.5), the others in writing order.
-        + (_ELO_ORDER if level == LOOP_LEVEL else "ORDER BY i.item_id ")
+        # The levels without an order of their own list their items as they were written.
+        + {LINKS_LEVEL: _LINKS_ORDER, LOOP_LEVEL: _ELO_ORDER}.get(level, "ORDER BY i.item_id ")
         + "LIMIT %(limit)s OFFSET %(offset)s",
         params,
     ).fetchall()

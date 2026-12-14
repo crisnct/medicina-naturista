@@ -153,6 +153,7 @@ function KnowledgeItemCard({ item, level, language }: { item: KnowledgeItem; lev
       {level === 7 && <span className="knowledge-badge knowledge-badge-deduction">{tr("interface.knowledge_free_hypothesis")}</span>}
       {item.verificationStatus && <span className="knowledge-badge">{tr(VERIFICATION_LABELS[item.verificationStatus])}</span>}
       {item.conflict && <span className="knowledge-badge knowledge-badge-conflict">{tr("interface.knowledge_conflict")}</span>}
+      {item.agreement && <span className="knowledge-badge">{item.agreement.agreeing >= 2 ? tr("interface.knowledge_agreement", { agreeing: number(item.agreement.agreeing), samples: number(item.agreement.samples) }) : tr("interface.knowledge_agreement_none")}</span>}
       {item.methods && <span className="knowledge-badge">{tr(item.methods === "both" ? "interface.knowledge_methods_both" : "interface.knowledge_methods_kge_only")}</span>}
     </p>
     <p className="knowledge-body">{item.body}</p>
