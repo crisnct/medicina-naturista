@@ -228,18 +228,30 @@ aliases for the Windows lock.
   fragment, and the stored quote is the fragment's text, never the model's. Bump
   `knowledge_facts.OUTPUT_VERSION` when the meaning of the stored output changes: every unpublished
   run with the old prompt hash is then abandoned and the cache is not reused. The same build then
-  consolidates the claims into `fact` items and `kg_edges` (`ai/knowledge_consolidation.py`,
-  migration `048`); bump `CONSOLIDATION_VERSION` when facts or edges change meaning (the next run
+  consolidates the claims into `fact` items (`ai/knowledge_consolidation.py`, migration `048`) and the
+  facts into `kg_edges` (`ai/knowledge_edges.py`, migration `088`); bump `CONSOLIDATION_VERSION` when facts or edges change meaning (the next run
   rebuilds from the cache). The graph cleanup there (relation signatures, denied uses, empty terms,
   properties outside the reviewed vocabulary) keeps a fact without its edge and records why in
   `edge_rejected`. Unlinked nodes are typed by their role (`term:`, `property:`, `constituent:`,
-  `population:`, `drug:`; test with `is_unlinked`, never the `term:` prefix), `treats` is merged into
+  `population:`, `drug:`) or by what they are in the body (`symptom:`, `process:`, `organ:`,
+  `microbe:`; `ai/knowledge_node_kinds.py`: the catalog, the reviewed `resources/knowledge_node_kinds.ro.txt`,
+  safe rules, then the local model once per name); test with `is_unlinked`, never the `term:` prefix.
+  An edge's relation (`edge_relation`: also `stimulates`, `inhibits`, `acts_on`, `acts_against`,
+  `symptom_of`, `affects`, `form_of`) is not the fact's. The warnings, the interactions and the causes
+  (but a microbe's of a condition) are never edges (the user's decision, plan 2026-12-14): read them
+  with `KnowledgeRepository.safety_facts`, validate them like edges, and keep them, like `form_of`, out
+  of the degrees and paths (`knowledge_lbd.build_graph(edges, safety, forms)`). `form_of` has no fact
+  and is never evidence; `acts_on` and `form_of` never make a mechanism alone (`SUPPORTING`). Level 3
+  never asks its model for contraindications, cautions or interactions (`UNASKED_RELATIONS`, the
+  user's decision of 2026-12-14): levels 1 and 2 hold them. An earlier prompt whose answers still hold
+  goes into `REUSED_PROMPTS` instead of starting a new extraction. `treats` is merged into
   `helps`, a product's `causes` is `side_effect` (its lack `deficiency_causes`; a nutrient's only with an excess or harm worded), a `causes` claim whose statement says the
   opposite is turned around first (`ai/knowledge_cause_direction.py`), and `weight` counts
   only the supporting books (`against_weight` the others). A change of
   `resources/knowledge_property_vocabulary.ro.txt` (`scripts.knowledge_property_vocabulary` lists the
   candidates) or of the reviewed synonyms `resources/knowledge_term_synonyms.ro.txt` (applied by
-  `merge_reviewed_terms` before the merge by root and vector; the user reviews its lines) needs a
+  `merge_reviewed_terms` before the merge by root and vector; the user reviews its lines), of the node
+  kinds' list, rules or prompts, needs a
   new `CONSOLIDATION_VERSION`. Every processed fragment is recorded in `knowledge_run_fragments`, which
   the learning control compares with `chunks` for the new and removed fragments; a level 3 that
   would withdraw the sources of over a fifth of its fragments starts only with the admin's
@@ -276,13 +288,13 @@ aliases for the Windows lock.
   level 3 that level 5 was built on. Its deterministic validation (`ai/knowledge_l4_validation.py`,
   plan 6.5, no model, the last word) calls an edge anchored when its passages (one fragment's read
   together) name its object and the passage or its section path its subject; on the strict relations
-  (`causes`, `interacts`, the safety relations) an unanchored edge is rejected, on the others it is
+  (`causes`, `symptom_of`, `affects`, `interacts`, the safety relations) an unanchored edge is rejected, on the others it is
   kept, labelled, and never closes a path. Every relation rejects a denied or absent object, a
   reversed `causes`, an `interacts` worded as a synergy and a `contains` read backwards (a nutrient
   that "contains" a food, a product that "contains" a preparation); the phrases are part of the level's hash. Level 7 must pass the same
   arguments to `check_edges`: it looks the KGE scores up by the same validated graph.
   The literature-based discovery (`ai/knowledge_lbd.py`: the closed
-  A-B-C patterns P, K, S, N, W over the validated graph, the level-5 rules' predictions, the
+  A-B-C patterns P, K, S, N, M, W over the validated graph, the level-5 rules' predictions, the
   novelty filter against facts and level-0 co-mentions, sparse products; `ai/knowledge_lbd_holdout.py`:
   the hidden-books evaluation, whose figures go into the run's counters) ranks by the learned
   link prediction (KGE, `ai/knowledge_kge.py`; `RANKING_MEASURES["all"]`, the user's decision of

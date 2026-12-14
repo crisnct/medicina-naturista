@@ -70,6 +70,12 @@ RELATIONS = (
     "prevents",
     "property",
     "contains",
+    "stimulates",
+    "inhibits",
+    "acts_on",
+    "acts_against",
+    "symptom_of",
+    "affects",
     "causes",
     "contraindicated",
     "caution",
@@ -82,6 +88,12 @@ RELATION_RO = {
     "prevents": "previne",
     "property": "are proprietatea",
     "contains": "contine",
+    "stimulates": "stimuleaza",
+    "inhibits": "inhiba",
+    "acts_on": "actioneaza asupra",
+    "acts_against": "actioneaza impotriva",
+    "symptom_of": "este simptom al",
+    "affects": "afecteaza",
     "causes": "provoaca",
     "contraindicated": "este contraindicat in",
     "caution": "cere prudenta la",
@@ -265,7 +277,7 @@ class SeedInputs:
     """Everything the seed drawing and the tribunal read, as values (no I/O)."""
 
     edges: tuple[LbdEdge, ...]
-    usable: frozenset[int]  # fact ids whose edge passed the level-6 validation
+    usable: frozenset[int]  # fact ids whose edge or warning passed the level-6 validation
     out_edges: Mapping[str, Sequence[LbdEdge]]
     in_edges: Mapping[str, Sequence[LbdEdge]]
     fact_body: Mapping[int, str]
@@ -275,6 +287,8 @@ class SeedInputs:
     l3_gaps: Sequence[Mapping[str, Any]]
     l4_items: Sequence[Mapping[str, Any]]  # hypotheses and connections
     l4_gaps: Sequence[Mapping[str, Any]]  # research gaps
+    # The level-3 warnings, facts without an edge (plan 2026-12-14, 4.5): read by the tribunal only.
+    warnings: tuple[LbdEdge, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -719,7 +733,7 @@ class Anchoring:
 
 
 class Graph:
-    """The validated level-3 edges indexed for the tribunal: by node, and the usable verdict per
+    """The validated level-3 edges and warnings indexed for the tribunal: by node, and the usable verdict per
     fact id (from knowledge_l4_validation.check_edges)."""
 
     def __init__(self, inputs: SeedInputs, verdicts: Mapping[int, Any], names: Names) -> None:
@@ -727,9 +741,14 @@ class Graph:
         self.verdicts = verdicts
         self.names = names
         self.by_node: dict[str, list[LbdEdge]] = defaultdict(list)
-        for edge in inputs.edges:
+        for edge in (*inputs.edges, *inputs.warnings):
             self.by_node[edge.src].append(edge)
             self.by_node[edge.dst].append(edge)
+        self.warned = frozenset(
+            (edge.src, edge.dst)
+            for edge in inputs.warnings
+            if edge.relation in SAFETY_RELATIONS and edge.fact_id in inputs.usable
+        )
         self._node_cache: dict[str, frozenset[str]] = {}
         self._by_prefix: dict[str, set[str]] = defaultdict(set)
         for key in self.by_node:
@@ -767,7 +786,7 @@ def anchor(structured: Structured, graph: Graph, cited: Mapping[int, Sequence[in
     cosine of a searched fact is not used (a fact's vector is its whole source sentence)."""
     anchored: list[bool] = []
     fact_ids: list[int | None] = []
-    edge_of = {edge.fact_id: edge for edge in graph.inputs.edges}
+    edge_of = {edge.fact_id: edge for edge in (*graph.inputs.edges, *graph.inputs.warnings)}
     for link in structured.links:
         subjects = graph.matching(link["subject"])
         objects = graph.matching(link["object"])
@@ -829,16 +848,14 @@ def tribunal(
 ) -> Verdict:
     """The tribunal's signals (plan 5.4), recorded on every hypothesis and never used to refuse one
     (validation relaxed, D11): the links anchored on their cited level-3 facts (T1), a level-3
-    safety edge against the use (T2), a use a source already states (T3) and the votes of L4, L5
+    warning against the use (T2), a use a source already states (T3) and the votes of L4, L5
     and L6 (T4-T6). `state` sums them up for the counters and the stricter rules to come."""
     anchoring = anchor(structured, graph, cited)
     products = tuple(k for k in structured.product_keys if k)
     conditions = tuple(k for k in structured.condition_keys if k and k.startswith("condition:"))
     pairs = tuple((p, c) for p in products for c in conditions)
     contradicted = structured.kind != "safety_concern" and any(
-        edge.dst == c and edge.relation in SAFETY_RELATIONS
-        for p, c in pairs
-        for edge in inputs.out_edges.get(p, ())
+        pair in graph.warned for pair in pairs
     )
     plain_use = structured.kind in ("hypothesis", "transfer") and not (
         structured.population or structured.form

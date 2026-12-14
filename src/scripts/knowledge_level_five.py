@@ -36,10 +36,12 @@ from backend.ai.knowledge_consolidation import body_pattern
 from backend.ai.knowledge_facts import CatalogLinker, split_windows
 from backend.ai.knowledge_l4 import Sampling, sha256_text
 from backend.ai.knowledge_l4_validation import Names, check_edges, in_sentence
+from backend.ai.knowledge_lbd import Graph as LbdGraph
 from backend.ai.knowledge_lbd import (
     LbdEdge,
     build_graph,
     co_mentions,
+    form_edges,
     known_pairs,
     lbd_edges,
     named_windows,
@@ -112,6 +114,10 @@ def read_inputs(
     connection = repository._connection
     rows = repository.graph_edges(l1_run_id)
     edges = tuple(lbd_edges(rows))
+    # The warnings are facts without an edge (plan 2026-12-14, 4.5): the tribunal reads them.
+    warned = repository.safety_facts(l1_run_id)
+    warnings = tuple(lbd_edges(warned))
+    read = (*edges, *warnings)
     herbs, conditions = repository.catalog_entries()
     linker = CatalogLinker.build(herbs, conditions)
     names = Names(linker.terms)
@@ -119,10 +125,10 @@ def read_inputs(
     fragments_by_sha = {fragment.text_sha256: fragment for fragment in fragments}
     passages = {
         fact_id: [in_sentence(p, texts.get(p.fragment)) for p in found]
-        for fact_id, found in repository.fact_passages([e.fact_id for e in edges], language).items()
+        for fact_id, found in repository.fact_passages([e.fact_id for e in read], language).items()
     }
     verdicts = check_edges(
-        ((e.src, e.relation, e.dst, e.fact_id) for e in edges), passages, names, linker.categories
+        ((e.src, e.relation, e.dst, e.fact_id) for e in read), passages, names, linker.categories
     )
     usable = frozenset(fact_id for fact_id, verdict in verdicts.items() if verdict.usable)
     out_edges: dict[str, list[LbdEdge]] = defaultdict(list)
@@ -234,6 +240,7 @@ def read_inputs(
         l3_gaps=l3_gaps,
         l4_items=l4_items,
         l4_gaps=l4_gaps,
+        warnings=warnings,
     )
     edges_by_line: dict[str, list[int]] = defaultdict(list)
     for edge in edges:
@@ -250,7 +257,13 @@ def read_inputs(
     )
     graph = l5.Graph(seed_inputs, verdicts, names)
     resolver = l5.Resolver(linker, list(graph.by_node))
-    kge_lookup = _kge_lookup(repository, l1_run_id, rows, edges, usable, fragments, linker)
+    known = [*rows, *warned]
+    usable_graph = build_graph(
+        [edge for edge in edges if edge.fact_id in usable],
+        [edge for edge in warnings if edge.fact_id in usable],
+        form_edges(rows),
+    )
+    kge_lookup = _kge_lookup(repository, l1_run_id, known, usable_graph, fragments, linker)
     windows, windows_of = _window_index(fragments, linker)
     return Inputs(
         seed_inputs=seed_inputs,
@@ -277,14 +290,12 @@ def _kge_lookup(
     repository: KnowledgeRepository,
     l1_run_id: int,
     rows: Sequence[Any],
-    edges: Sequence[LbdEdge],
-    usable: frozenset[int],
+    graph: LbdGraph,
     fragments: Sequence[Fragment],
     linker: CatalogLinker,
 ) -> l5.KgeLookup | None:
     mentioned = co_mentions(named_windows(fragments, linker))
     known = known_pairs(rows, repository.condition_facts(l1_run_id), mentioned)
-    graph = build_graph([edge for edge in edges if edge.fact_id in usable])
     found = kge.cached(kge.kge_input(graph, known.mentioned).key())
     if found is None:
         logger.info("knowledge_l5_kge_unavailable l1_run=%s", l1_run_id)

@@ -1,0 +1,82 @@
+# What the names the catalog does not hold are in the graph of level 3 (plan 2026-12-14, 4.1):
+# "kind: name, name", without diacritics; a name counts by its root, so gender, number and article do
+# not matter. The kinds are symptom, process, organ, microbe, person and other; a name listed here is
+# never asked of the model, and "other" keeps a name out of the first five. A change needs a new
+# CONSOLIDATION_VERSION (backend/ai/knowledge_consolidation.py).
+#
+# not_catalog: names whose form only looks like a catalog entry's ("mersul" is not MERS); every other
+#   name that differs from one entry only by its form is linked to it.
+# whole: names whose first word looks like a direction but belongs to the process.
+
+not_catalog: mersul, hepatic, galben, violet, spini, columbina, silice, castane, acacia
+not_catalog: tenia, limbricilor, viermilor intestinali, citomegalovirusului, virusului hepatitei c
+
+whole: cresterea parului, cresterea unghiilor, cresterea oaselor, cresterea muschilor
+whole: cresterea copiilor, crestere, crestere normala, cresterea normala a osului
+
+# Corrections of the model's answers on L3 run 139 (read name by name on 2026-12-14).
+
+symptom: accese de tuse, atonii gastrice, atonii digestive, bolboroseli in intestine, gaze, gaze stomacale
+symptom: gaze balonare, caderea prematura a parului, cojirea pielii, culoare rosie a ochilor, curgerea nasului
+symptom: defect de auz, vedere incetosata, vederea proasta, vedere slaba, hemoroizi sangeranzi, imobilitate articulatie
+symptom: menstruatie dificila, menstruatie intarziate, menstruatie suprimata, menstre dereglate, menstre blocate
+symptom: mirosul transpiratiei, mirosurile neplacute, ochi proeminenti, pierdere de memorie, exces de greutate
+symptom: supragreutate, retentia urinei, stomac deranjat, stomac lenes, colon lenes, ficat lenes, scaun cu sange
+symptom: usturimi la urinat, putere insuficienta, intepeneala, bronhii iritate, raporturi sexuale dureroase
+symptom: tensiune psihica, indigestii frecvente, sentimente negative, stari febrile, vantoasele
+
+process: apetit, energie, memorie, somn, greutate, vedere, vedere nocturna, menstruatia, echilibrul glicemiei
+process: circulatia si vindecarea, zaharului din sange, presiunea in ureche, greutatea corporala, energia vitala
+process: rezistenta la bacterii, reactia imunitara, elasticitate piele, ph ul din organism, insulina
+
+organ: gat, muschi, muschiul inimii, nas, organe digestive, organe interne, articulatii, picioare, degete de la picioare
+organ: splina si pancreasul, uterine, urina, sistemului reproducator, par, parul, tenul, inima, umeri, sanii, cocix
+
+microbe: microorganisme daunatoare, germeni patogeni, dezvoltarea bacteriilor patogene, tenia, limbricilor
+microbe: viermilor intestinali, citomegalovirusului, virusului hepatitei c, endoparazitilor, ouale paraziti
+
+other: albierea mainilor, anemici, aur slab, dispozitie, lactatiei, matur, usurare, pozitie fixa si rigida
+other: scrantire a membrelor, vibratii accentuate, impulsiv al mancarii, caderi fizice, comotie, fiduri, nervos, uscare
+other: podoaba capilara, perceptia durerii, abdominale, slabe, matitate, teme, temperatura crescuta, uscata, crapaturi
+other: rosie interioara, vene deficitare, vasculatura rosie in sclera, coree, tetanie, tricofitii, dermite
+other: zgarieturi dureroase, vigoare erectiei, vedere sanatoasa, violenta, ardere, contractiile
+
+other: celulare, cv, marirea, nivel, niveluri, normala a celulei, limfatica, pancreatica, circulator, fluide, vems
+other: codificarea formarii peroxizomilor, testele cognitive, stocarea energiei, hemoglobina a1c, hemoglobina alc
+other: aportul de calciu, aportul de magneziu, resurse de fier, calciul din sange, depozite de colesterol
+other: detectarea sensibilitatii alimentare, detectarea stagnarii limfaticii, verificarea functiei imunologice
+other: verificarea productiei de anticorpi, depozitarea in afara structurilor, comedogeneza, glicare, glicozilarea
+other: insarcinarea, pubertate, obtinerea uleiurilor polinesaturate, obtinerea vitaminei d, oferi aminoacizi organismului
+other: frecventa de sarcina, productivitate, spalarea ranilor, strangerea tesuturilor, superoxid dismutaza, electroliti
+other: translocatia bacteriana, transportarea microbiana, traseul respirator, rata de supravietuire, rancezirea grasimilor
+other: peroxidarea lipidica, oxidarea macromoleculelor, presiune, rezistenta, deplasarea unor minerale, receptorii neurologici
+other: substante care afecteaza absorbtia, reaparea toxinelor acumulate, retin mucusul, procesul de moarte celulara
+other: lipsoza celulara, lymph drainage, enzima neprilisin, celule secretoare de insulina, hipofunctia, marirea prostatei
+other: formarea pigmentului, infiltrare a macrofagelor, inhibare maturare celule dendritice, scazand hdl ul, masa grase
+other: disponibilitatea generala, diminarea transportului de oxigen, dificultati in absorbtia nutrientilor, variatiile glicemiei
+other: proasta absorbtie a nutrientilor, stari de malabsorbtie, poliurie, odigestie, reprogramarea genelor
+other: pierderea enzimelor, pierderile de azot, pierderii de apa transepidermala, subtiazare a intestinului, fermentatia necontrolata
+other: slabesc eficienta sistemului imunitar, rezorbtia focarelor de infectie, slabirea capacitatii de germinare, tensiune utila
+
+other: cele hepatice, celule fumatorilor, celulele materne, celulele materne cardiace, hepa, stomat, organismul uman
+other: sanatate tiroida, ganglionii limfatici afectati, centri medulari, bariera gingivala
+
+other: abundentei l reuteri, l reuteri, acidophilus bifidus, cresterii genului bifidus, microbiotei subgingivale si salivare
+other: bacillus subtilis, drojdie, lipitori, dermice, graul, ripa, inocybe, deplasarea particulelor virale, veruci vulgare
+other: micoze inghinale, micoze axilare, micoze interdigitale, tricomonaza vaginala, encefalita cabaline vestica
+other: dezvoltarea candida, inmultirea candida albicans, invazia de candida, infestare cu viermi, microbiota
+other: penetrare virus celule dendritice, sport, medic, toata lumea, omul
+other: functia celulelor imune compromise, rezistenta organismului la insulina, translocatia moleculelor pro inflamatorii
+other: inlocuirea bacteriilor deficitare, crescand calciuria, creste depunerea de grasimi, oxidarea colesterolului
+other: oxidarea lipoproteinelor ldl, regeneratoare a oxireductazelor, sfaramicioase exfoliate, migrarea fungi candida
+other: productia hiv, producerea heroina, producerea tumorilor, absorbtia plumbului, absorbtia toxinelor, absorbtia gazelor
+other: absorbtia strontiu 90, functia cerebrala diminuata, functionarea terapiilor, functionarea normala a fierului
+other: functionarea apararea creierului, recuperarea postgusa, imunoglobulina a secretorie, celule progenitoare cardiace
+other: agresivitatea activitatii celulelor, concentratia intracerebrala a corticosteroizilor, bile, fortata a sangelui
+organ: sangelui, leucocitele, celule noi, fibra musculara, bariera intestinala
+symptom: retentie de lichide, retinerea lichidelor, greutate in stomac, secretie bron sica groasa
+
+# Names whose first word is no direction of a process.
+symptom: marire a splinei, marirea nodulilor limfatici, marire a muschiului inimii
+other: ridicarea greutatilor, cresterea uterului, cresterea tesuturilor prostatei, marirea sanilor, micsorarea creierului
+other: cresterea tuberculozei, cresterea tumorii, cresterea fibroamelor uterine, crestere organismului

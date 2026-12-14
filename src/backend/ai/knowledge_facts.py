@@ -30,11 +30,8 @@ RELATIONS: tuple[str, ...] = (
     "helps",
     "treats",
     "prevents",
-    "contraindicated",
-    "interacts",
     "side_effect",
     "causes",
-    "caution",
     "dose",
     "preparation",
     "contains",
@@ -59,6 +56,15 @@ SUBJECT_TYPES: tuple[str, ...] = (
     "practice",
     "other",
 )
+# What level 3 does not ask of its model (the user's decision of 2026-12-14): who must not use a
+# product, where it needs care and what it must not be combined with. Levels 1 and 2 read those. The
+# facts extracted before that still have them (a published run, KnowledgeRepository.safety_facts).
+UNASKED_RELATIONS = frozenset({"contraindicated", "caution", "interacts"})
+# The prompts whose stored answers still hold, by language: they asked for the same and for the
+# UNASKED_RELATIONS, which `extraction_from_output` drops. A fragment they answered is not asked again.
+REUSED_PROMPTS: Mapping[str, tuple[str, ...]] = {
+    "ro": ("54ee83c001cf862a88daf364d78b2933a653d6171778e087c5f36db0e3252b27",),
+}
 # A claim with one of these relations is kept at normal relevance even when nothing links.
 SAFETY_RELATIONS = frozenset({"contraindicated", "interacts", "side_effect", "caution"})
 MAX_CLAIMS = 25
@@ -417,7 +423,11 @@ class Extraction:
 
 # An answer cached before the cap was counted hit it when its claims, kept and rejected, fill it.
 def extraction_from_output(output: Mapping[str, Any]) -> Extraction:
-    claims = tuple(output.get("claims") or ())
+    claims = tuple(
+        claim
+        for claim in output.get("claims") or ()
+        if claim.get("relation") not in UNASKED_RELATIONS
+    )
     rejected = tuple(output.get("rejected") or ())
     capped = output.get("capped")
     if capped is None:

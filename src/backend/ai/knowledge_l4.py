@@ -7,7 +7,9 @@ validation kept (knowledge_l4_validation), ranked by the learned link prediction
 knowledge_kge; Adamic-Adar until 2026-12-07), the robust ones first. The code builds the candidate's
 chains (plan 2026-12-12): whole paths from the product to the condition whose every edge is anchored
 in its passage, through a link term, another product that has it, a level-5 rule or a product close
-in the KGE space. A chain through a general term (one GENERAL_PRODUCTS products share) that only
+in the KGE space, or an effect on a process or a microbe that another product shares (pattern M).
+What only acts on an organ, or is a form of the condition's name, gives a chain that accompanies the
+others and never makes a mechanism (SUPPORTING). A chain through a general term (one GENERAL_PRODUCTS products share) that only
 another product carries to the condition counts only together with a chain that goes through a second
 term and the same other product. The
 model writes only the hypotheses and the connections, two to four samples per candidate
@@ -36,12 +38,13 @@ from itertools import zip_longest
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from backend.ai import knowledge_kge as kge
 from backend.ai import knowledge_lbd as lbd
 from backend.ai import knowledge_rules as rules
 from backend.ai.knowledge_consolidation import (
     POSITIVE_RELATIONS,
-    body_pattern,
     is_unlinked,
 )
 from backend.ai.knowledge_facts import CatalogLinker, strip_diacritics
@@ -288,6 +291,8 @@ def prompt_sha256(language: Language) -> str:
                 lbd.GAP_TERMS,
                 sorted(lbd.GAP_KINDS),
                 lbd.MAX_PATHS,
+                sorted(lbd.EFFECT_RELATIONS),
+                SUPPORTING_SHOWN,
                 rules.RULES_VERSION,
                 rules.MIN_PRODUCTS,
                 rules.MIN_DOCUMENTS,
@@ -360,10 +365,18 @@ class Evidence:
 
 
 # The terms that at least GENERAL_PRODUCTS products have as a property or a constituent, the catalog's
-# own products included: vitamin C or calcium links as many products as any property.
+# own products included (vitamin C or calcium links as many products as any property), or act on in
+# the same way ("digestie", stimulated by most carminatives).
 def general_terms(graph: Graph) -> frozenset[str]:
-    held = (graph.matrices["property"].maximum(graph.matrices["contains"]) > 0).sum(axis=0)
-    counts = [int(value) for value in held.A1] if hasattr(held, "A1") else list(held)
+    matrices = graph.matrices
+    counts = np.zeros(len(graph.nodes), dtype=np.int64)
+    for family in (
+        matrices["property"].maximum(matrices["contains"]),
+        matrices["stimulates"],
+        matrices["inhibits"],
+        matrices["against"],
+    ):
+        counts = np.maximum(counts, np.asarray((family > 0).sum(axis=0)).ravel())
     return frozenset(
         key
         for key, count in zip(graph.nodes.keys, counts, strict=True)
@@ -373,6 +386,10 @@ def general_terms(graph: Graph) -> frozenset[str]:
 
 # The relation of a link that is no edge of the graph: the product's resemblance to another one.
 ANALOG = "analog"
+# The pattern of the chains that only accompany a mechanism (plan 2026-12-14, A7): through `acts_on`,
+# which says no direction, or `form_of`, which no book states. At most this many are shown.
+SUPPORTING = "A"
+SUPPORTING_SHOWN = 2
 
 
 @dataclass(frozen=True)
@@ -436,6 +453,8 @@ class Chain:
 def holds(chains: Iterable[Chain]) -> bool:
     terms_of: dict[str, set[str]] = {}
     for chain in chains:
+        if chain.pattern == SUPPORTING:
+            continue
         if chain.specific:
             return True
         terms_of.setdefault(chain.via, set()).add(chain.term)
@@ -489,19 +508,21 @@ def _pattern_name(pattern: str) -> str:
         "K": "constituent",
         "S": "symptom (symptomatic only)",
         "N": "analog",
+        "M": "same effect on the body",
+        SUPPORTING: "context only",
         "KGE": "learned analog (graph embedding)",
         "R": "level-3 rule",
     }.get(pattern, pattern)
 
 
-# The other products' term and use edges that carry a path of pattern P or K to the condition.
+# The other products' term and use edges that carry a path of pattern P, K or M to the condition.
 def _through_pairs(graph: Graph, path: LinkPath, condition: str) -> list[tuple[LbdEdge, LbdEdge]]:
     pairs: list[tuple[LbdEdge, LbdEdge]] = []
     for other in path.through:
         terms = [
             edge
             for edge in graph.by_pair.get((other, path.term), ())
-            if body_pattern(edge.relation, edge.dst)
+            if any(lbd.same_body(first, edge) for first in path.first)
         ]
         uses = [
             edge
@@ -540,8 +561,7 @@ def _analog_link(product: str, other: str, text: str) -> Link:
 
 
 # Every grounded chain of a path (all its edges anchored): directly from the term to the condition,
-# then through each other product that has the term and helps with the condition. A symptom's last
-# edge runs from the condition ("C causes B"). A general term carried only by another product makes
+# then through each other product that has the term and helps with the condition. A general term carried only by another product makes
 # the chain not specific.
 def path_chains(
     graph: Graph, path: LinkPath, product: str, condition: str, evidence: Evidence
@@ -603,8 +623,32 @@ def neighbour_chains(product: str, neighbours: Iterable[kge.Neighbour]) -> list[
     return found
 
 
+def supporting_chains(
+    graph: Graph, product: str, condition: str, evidence: Evidence
+) -> list[Chain]:
+    """The chains that only accompany a mechanism (SUPPORTING): the product acts on an organ or a
+    process that the condition affects, or helps with a form of the condition."""
+    found: list[Chain] = []
+    forms = {edge.src for edge in graph.forms if edge.dst == condition}
+    for edge in graph.out.get(product, ()):
+        if not evidence.anchored(edge):
+            continue
+        if edge.relation == "acts_on":
+            found += [
+                Chain(SUPPORTING, edge.dst, (_edge_link(edge), _edge_link(end)), False)
+                for end in graph.by_pair.get((condition, edge.dst), ())
+                if end.relation == "affects" and evidence.anchored(end)
+            ]
+        elif edge.relation in POSITIVE_RELATIONS and edge.dst in forms:
+            form = Link(
+                edge.dst, lbd.FORM_OF, condition, text="the name is a form of the condition's"
+            )
+            found.append(Chain(SUPPORTING, edge.dst, (_edge_link(edge), form), False))
+    return found[:SUPPORTING_SHOWN]
+
+
 def candidate_paths(graph: Graph, product: str, condition: str) -> list[LinkPath]:
-    found = lbd.link_paths(graph, product, condition, ("P", "K", "S", "N"), limit=10_000)
+    found = lbd.link_paths(graph, product, condition, lbd.LINK_PATTERNS, limit=10_000)
     return [path for path in found if path.term not in HARMFUL_TERMS]
 
 
@@ -744,15 +788,14 @@ def chosen_pair(
     chains = _shown(by_path, by_rules)
     if not holds(chains):
         return None
+    chains += supporting_chains(graph, product, condition, evidence)
     direct = tuple(
         edge
         for edge in graph.by_pair.get((product, condition), ())
         if edge.relation in POSITIVE_RELATIONS
     )
     scopes = tuple(
-        pattern
-        for pattern in ("P", "K", "S", "N")
-        if scores.measures[pattern]["ltc"][row, column] > 0
+        pattern for pattern in lbd.LINK_PATTERNS if scores.measures[pattern]["ltc"][row, column] > 0
     ) + (("R",) if applied else ())
     return Chosen(
         kind,
@@ -979,7 +1022,13 @@ def _chain_lines(chains: Sequence[Chain]) -> list[str]:
     given: set[Link] = set()
     for number, chain in enumerate(chains, start=1):
         through = f", through {name_of(chain.via)}" if chain.via else ""
-        alone = "" if chain.specific else "; common term, not enough alone"
+        alone = (
+            ""
+            if chain.specific
+            else "; only context, never enough"
+            if chain.pattern == SUPPORTING
+            else "; common term, not enough alone"
+        )
         lines.append(
             f"Chain {number} ({_pattern_name(chain.pattern)}: {name_of(chain.term)}{through}{alone}):"
         )
@@ -1257,7 +1306,7 @@ def lbd_attributes(candidate: CandidateInput, mode: str) -> dict[str, Any]:
                 entry["edges"].append(link.edge())
     return {
         "mode": mode,
-        "patterns": [scope for scope in candidate.scopes if scope in ("P", "K", "S", "N")],
+        "patterns": [scope for scope in candidate.scopes if scope in lbd.LINK_PATTERNS],
         "a_key": candidate.product,
         "c_key": candidate.condition,
         "terms": list(terms.values()),
@@ -1338,6 +1387,7 @@ def rechecked(
                 for chain in found
             ),
             *neighbour_chains(chosen.product, neighbours),
+            *supporting_chains(graph, chosen.product, chosen.condition, evidence),
         ]
     }
     found: list[Chain] = []

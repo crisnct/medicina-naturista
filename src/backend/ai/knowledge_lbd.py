@@ -2,8 +2,8 @@
 
 Pure functions; no model and no database. A candidate is a product A and a condition C that no
 level-3 fact joins and no level-0 window names together (the novelty filter), reached through
-link terms B by one of the closed patterns (P property, K constituent, S symptom, N analog, W
-safety) or predicted by the level-5 rules (R, RW); a gap (G) is a condition whose documented terms
+link terms B by one of the closed patterns (P property, K constituent, S symptom, M mechanism: the
+same effect on a process or a microbe, N analog, W safety) or predicted by the level-5 rules (R, RW); a gap (G) is a condition whose documented terms
 no product linked to it has. Every measure is counted at once over the products x conditions
 matrix with sparse products, so a whole graph scores in seconds. scipy is imported where it is
 used, as in knowledge_rules.
@@ -46,8 +46,9 @@ WARNING_RELATIONS = frozenset({"contraindicated", "caution"})
 # A precaution is known when the sources already warn about the pair in one of these relations.
 KNOWN_UNSAFE_RELATIONS = UNSAFE_RELATIONS | {"interacts"}
 # The scopes ranked for hypotheses (`helps`) and for precautions (`unsafe`); `all` is P, K, S
-# and N together, R and RW the predictions of the level-5 rules.
-HYPOTHESIS_SCOPES = ("P", "K", "S", "N", "R", "all")
+# N and M together, R and RW the predictions of the level-5 rules.
+LINK_PATTERNS = ("P", "K", "S", "N", "M")
+HYPOTHESIS_SCOPES = (*LINK_PATTERNS, "R", "all")
 SAFETY_SCOPES = ("W", "RW")
 SCOPES = HYPOTHESIS_SCOPES + SAFETY_SCOPES
 PATH_MEASURES = ("ltc", "amw", "adamic_adar", "profile_cosine", "dossier_cosine", "context")
@@ -73,6 +74,8 @@ RANKING_MEASURES: Mapping[str, str] = {
     "K": "ltc",
     "S": "profile_cosine",
     "N": "profile_cosine",
+    # Not measured yet: the links counted, as the other two patterns through a shared term.
+    "M": "ltc",
     "R": "context",
     "all": KGE_MEASURE,
     "W": "amw",
@@ -107,6 +110,10 @@ GAP_TERMS = 5
 # Only a property or a constituent is a documented term of a gap: the unlinked `term:` nodes are
 # foods and fragments of phrases ("galben", "carne de pui"; plan 2026-12-12, L).
 GAP_KINDS = frozenset({"property", "constituent"})
+# The relations of pattern M: what a product does to a process or to a microbe. `acts_on` says no
+# direction and links every product of an organ to every condition of it, so it is never one (A7).
+EFFECT_RELATIONS = frozenset({"stimulates", "inhibits", "acts_against"})
+SYMPTOM_OF, FORM_OF = "symptom_of", "form_of"
 # The paths shown for one candidate, strongest first.
 MAX_PATHS = 8
 
@@ -148,6 +155,16 @@ def lbd_edges(rows: Iterable[Sequence[Any]]) -> list[LbdEdge]:
             continue
         found.append(LbdEdge(str(src), str(relation), str(dst), frozenset(documents), int(fact_id)))
     return found
+
+
+# The `form_of` edges: from the names alone, with no fact or document (fact id 0), so they are never
+# a link of a path nor evidence; the learned link prediction reads them.
+def form_edges(rows: Iterable[Sequence[Any]]) -> list[LbdEdge]:
+    return [
+        LbdEdge(str(src), FORM_OF, str(dst), frozenset(), 0)
+        for src, relation, dst, *_ in rows
+        if relation == FORM_OF
+    ]
 
 
 def product_condition_pair(keys: Iterable[str | None]) -> Pair | None:
@@ -298,7 +315,9 @@ def _boolean(matrix: sparse.spmatrix) -> sparse.csr_matrix:
 @dataclass
 class Graph:
     """The usable edges as sparse matrices: products (rows of A) x nodes (B) x conditions (C),
-    weights levelled. `matrices` names each edge family (see build_graph)."""
+    weights levelled. `matrices` names each edge family (see build_graph). `safety` (the warnings,
+    facts without an edge) feeds only pattern W and the unsafe rules, `forms` only the KGE: neither
+    counts in the degrees, the pairs or the neighbours."""
 
     edges: tuple[LbdEdge, ...]
     products: _Axis
@@ -311,11 +330,13 @@ class Graph:
     by_pair: dict[Pair, list[LbdEdge]] = field(default_factory=dict)
     into: dict[str, list[LbdEdge]] = field(default_factory=dict)
     out: dict[str, list[LbdEdge]] = field(default_factory=dict)
+    safety: tuple[LbdEdge, ...] = ()
+    forms: tuple[LbdEdge, ...] = ()
+    warnings_of: dict[str, list[LbdEdge]] = field(default_factory=dict)
 
 
 # Which edges each matrix holds, as (source kinds, relations, target kinds, rows, columns): rows
-# and columns name the axis ("product", "node", "condition"); `symptom` is read from C to B. The
-# kind of the target node says what it is (D4): `property` also takes a use of a property node
+# and columns name the axis ("product", "node", "condition"). The kind of the target node says what it is (D4): `property` also takes a use of a property node
 # (body_pattern), and a symptom is never a property.
 _FAMILIES: Mapping[str, tuple[frozenset[str], frozenset[str], frozenset[str], str, str]] = {
     "property": (
@@ -354,9 +375,37 @@ _FAMILIES: Mapping[str, tuple[frozenset[str], frozenset[str], frozenset[str], st
         "condition",
     ),
     "symptom": (
+        frozenset({"symptom", "condition"}),
+        frozenset({SYMPTOM_OF}),
         frozenset({"condition"}),
+        "node",
+        "condition",
+    ),
+    "stimulates": (
+        frozenset({"herb"}),
+        frozenset({"stimulates"}),
+        frozenset({"process"}),
+        "product",
+        "node",
+    ),
+    "inhibits": (
+        frozenset({"herb"}),
+        frozenset({"inhibits"}),
+        frozenset({"process"}),
+        "product",
+        "node",
+    ),
+    "against": (
+        frozenset({"herb"}),
+        frozenset({"acts_against"}),
+        frozenset({"microbe"}),
+        "product",
+        "node",
+    ),
+    "infects": (
+        frozenset({"microbe"}),
         frozenset({"causes"}),
-        UNLINKED_KINDS | {"condition"},
+        frozenset({"condition"}),
         "node",
         "condition",
     ),
@@ -384,9 +433,15 @@ _FAMILIES: Mapping[str, tuple[frozenset[str], frozenset[str], frozenset[str], st
 }
 
 
-def build_graph(edges: Sequence[LbdEdge]) -> Graph:
+# The families read from the warnings (`safety`), never from the edges.
+SAFETY_FAMILIES = frozenset({"interacts", "warns", "unsafe"})
+
+
+def build_graph(
+    edges: Sequence[LbdEdge], safety: Sequence[LbdEdge] = (), forms: Sequence[LbdEdge] = ()
+) -> Graph:
     products, conditions, nodes = _Axis(), _Axis(), _Axis()
-    for edge in edges:
+    for edge in (*edges, *safety):
         for key in (edge.src, edge.dst):
             nodes.add(key)
             if _kind(key) == "herb":
@@ -397,6 +452,24 @@ def build_graph(edges: Sequence[LbdEdge]) -> Graph:
     entries: dict[str, dict[tuple[int, int], float]] = {name: {} for name in _FAMILIES}
     neighbours: dict[int, set[int]] = {}
     graph = Graph(tuple(edges), products, conditions, nodes, {}, np.zeros(0), {})
+    graph.safety, graph.forms = tuple(safety), tuple(forms)
+
+    def enter(edge: LbdEdge, warning: bool) -> None:
+        for name, (sources, relations, targets, rows, columns) in _FAMILIES.items():
+            if (
+                (name in SAFETY_FAMILIES) != warning
+                or edge.relation not in relations
+                or _kind(edge.src) not in sources
+                or _kind(edge.dst) not in targets
+                or (name == "property" and body_pattern(edge.relation, edge.dst) != "P")
+            ):
+                continue
+            cell = (axes[rows].at[edge.src], axes[columns].at[edge.dst])
+            entries[name][cell] = max(entries[name].get(cell, 0.0), edge.weight)
+
+    for edge in safety:
+        graph.warnings_of.setdefault(edge.src, []).append(edge)
+        enter(edge, True)
     for edge in edges:
         source, target = nodes.at[edge.src], nodes.at[edge.dst]
         neighbours.setdefault(source, set()).add(target)
@@ -404,18 +477,7 @@ def build_graph(edges: Sequence[LbdEdge]) -> Graph:
         graph.by_pair.setdefault((edge.src, edge.dst), []).append(edge)
         graph.out.setdefault(edge.src, []).append(edge)
         graph.into.setdefault(edge.dst, []).append(edge)
-        for name, (sources, relations, targets, rows, columns) in _FAMILIES.items():
-            if (
-                edge.relation not in relations
-                or _kind(edge.src) not in sources
-                or _kind(edge.dst) not in targets
-                or (name == "property" and body_pattern(edge.relation, edge.dst) != "P")
-            ):
-                continue
-            # A symptom row is the symptom (the edge's target), its column the condition.
-            first, second = (edge.dst, edge.src) if name == "symptom" else (edge.src, edge.dst)
-            cell = (axes[rows].at[first], axes[columns].at[second])
-            entries[name][cell] = max(entries[name].get(cell, 0.0), edge.weight)
+        enter(edge, False)
     for name, (_, _, _, rows, columns) in _FAMILIES.items():
         graph.matrices[name] = _sparse(entries[name], (len(axes[rows]), len(axes[columns])))
     graph.degree = np.array([len(neighbours.get(index, ())) for index in range(len(nodes))])
@@ -531,7 +593,8 @@ def _paths(
 
 
 # The link matrices of each pattern: (A x B, B x C) parts, B a node. P and K reach C directly from
-# B or through the other products with B that help with C (how many, capped like a weight).
+# B or through the other products with B that help with C (how many, capped like a weight); M through
+# the other products with the same effect, or from the microbe that gives C.
 def pattern_parts(graph: Graph) -> dict[str, list[tuple[Any, Any]]]:
     matrices = graph.matrices
     treats = _boolean(matrices["treats"])
@@ -548,6 +611,14 @@ def pattern_parts(graph: Graph) -> dict[str, list[tuple[Any, Any]]]:
         "K": [(matrices["contains"], helps.maximum(through_products(matrices["contains"])))],
         "S": [(matrices["uses"], matrices["symptom"])],
         "N": [(_analog_matrix(graph), helps)],
+        "M": [
+            (matrices["stimulates"], through_products(matrices["stimulates"])),
+            (matrices["inhibits"], through_products(matrices["inhibits"])),
+            (
+                matrices["against"],
+                matrices["infects"].maximum(through_products(matrices["against"])),
+            ),
+        ],
         "W": [(matrices["interacts"], helps), (matrices["warns"], matrices["symptom"])],
     }
 
@@ -639,9 +710,12 @@ def score(
         pattern: _sum_paths([_paths(ab, bc, inverse_log_degree, themed) for ab, bc in parts], graph)
         for pattern, parts in pattern_parts(graph).items()
     }
-    paths["all"] = paths["P"] + paths["K"] + paths["S"] + paths["N"]
+    paths["all"] = _sum_paths([paths[pattern] for pattern in LINK_PATTERNS], graph)
     rules = mine_rules(
-        rule_edges((e.src, e.relation, e.dst, e.documents, e.fact_id, 1, 0) for e in graph.edges)
+        rule_edges(
+            (e.src, e.relation, e.dst, e.documents, e.fact_id, 1, 0)
+            for e in (*graph.edges, *graph.safety)
+        )
     )
     helps_lift, helps_count = _rule_matrices(graph, rules, "helps")
     unsafe_lift, unsafe_count = _rule_matrices(graph, rules, "unsafe")
@@ -749,7 +823,7 @@ class Candidate:
     product: str
     condition: str
     measures: dict[str, float]
-    # The patterns with a path for the pair (for `all`, which of P, K, S, N).
+    # The patterns with a path for the pair (for `all`, which of LINK_PATTERNS).
     patterns: tuple[str, ...]
     # A precaution about a use the corpus recommends (a `safety_conflict`, plan 6.1).
     conflict: bool
@@ -768,7 +842,7 @@ def candidates(
         if scope == "all":
             patterns = tuple(
                 pattern
-                for pattern in ("P", "K", "S", "N")
+                for pattern in LINK_PATTERNS
                 if scores.measures[pattern]["ltc"][row, column] > 0
             )
         else:
@@ -793,7 +867,8 @@ def candidates(
 @dataclass(frozen=True)
 class LinkPath:
     """One A-B-C path of a candidate (closed discovery): the edges from A to B and from B to C,
-    or the other products with B that help with C, or the analog for pattern N."""
+    or the other products with B (for M, with the same effect on B) that help with C, or the analog
+    for pattern N."""
 
     pattern: str
     term: str
@@ -808,13 +883,28 @@ def _positive(edges: Iterable[LbdEdge]) -> tuple[LbdEdge, ...]:
     return tuple(edge for edge in edges if edge.relation in POSITIVE_RELATIONS)
 
 
+def _symptom(graph: Graph, term: str, condition: str) -> tuple[LbdEdge, ...]:
+    return tuple(
+        edge for edge in graph.by_pair.get((term, condition), ()) if edge.relation == SYMPTOM_OF
+    )
+
+
+# Whether an edge into B says of its product what `first` says of A: the same property or
+# constituent, or the same effect.
+def same_body(first: LbdEdge, other: LbdEdge) -> bool:
+    if first.relation in EFFECT_RELATIONS:
+        return other.relation == first.relation
+    pattern = body_pattern(first.relation, first.dst)
+    return pattern is not None and body_pattern(other.relation, other.dst) == pattern
+
+
 # The paths between a product and a condition (of the given patterns), strongest first: the minimum
 # of their two legs.
 def link_paths(
     graph: Graph,
     product: str,
     condition: str,
-    patterns: Iterable[str] = ("P", "K", "S", "N", "W"),
+    patterns: Iterable[str] = (*LINK_PATTERNS, "W"),
     limit: int = MAX_PATHS,
 ) -> list[LinkPath]:
     found: list[LinkPath] = []
@@ -823,41 +913,49 @@ def link_paths(
     for edge in graph.out.get(product, ()):
         term = edge.dst
         pattern = body_pattern(edge.relation, term)
-        if pattern and (pattern, term) not in bodies:
-            direct = _positive(graph.by_pair.get((term, condition), ()))
+        effect = edge.relation in EFFECT_RELATIONS
+        if effect:
+            pattern = "M"
+        body = (edge.relation if effect else pattern or "", term)
+        if pattern and body not in bodies:
+            second_leg = graph.by_pair.get((term, condition), ())
+            # The only edge from an effect's end to a condition is a microbe's cause of it.
+            direct = (
+                tuple(e for e in second_leg if e.relation == "causes")
+                if effect
+                else _positive(second_leg)
+            )
             through = tuple(
                 sorted(
                     {
                         other.src
                         for other in graph.into.get(term, ())
-                        if body_pattern(other.relation, term) == pattern
+                        if same_body(edge, other)
                         and other.src != product
                         and _positive(graph.by_pair.get((other.src, condition), ()))
                     }
                 )
             )
             if direct or through:
-                bodies.add((pattern, term))
+                bodies.add(body)
                 second = max([e.weight for e in direct] + [min(len(through), MAX_WEIGHT)])
                 found.append(
                     LinkPath(pattern, term, (edge,), direct, min(edge.weight, second), through)
                 )
         if edge.relation in POSITIVE_RELATIONS and _kind(term) != "property":
-            symptom = tuple(
-                e for e in graph.by_pair.get((condition, term), ()) if e.relation == "causes"
-            )
+            symptom = _symptom(graph, term, condition)
             if symptom:
                 weight = min(edge.weight, max(e.weight for e in symptom))
                 found.append(LinkPath("S", term, (edge,), symptom, weight))
+    for edge in graph.warnings_of.get(product, ()):
+        term = edge.dst
         if edge.relation == "interacts":
             direct = _positive(graph.by_pair.get((term, condition), ()))
             if direct:
                 weight = min(edge.weight, max(e.weight for e in direct))
                 found.append(LinkPath("W", term, (edge,), direct, weight))
         if edge.relation in WARNING_RELATIONS:
-            symptom = tuple(
-                e for e in graph.by_pair.get((condition, term), ()) if e.relation == "causes"
-            )
+            symptom = _symptom(graph, term, condition)
             if symptom:
                 weight = min(edge.weight, max(e.weight for e in symptom))
                 found.append(LinkPath("W", term, (edge,), symptom, weight))

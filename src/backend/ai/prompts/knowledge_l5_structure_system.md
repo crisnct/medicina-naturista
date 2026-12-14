@@ -20,8 +20,9 @@ Answer fields:
     "the combination", "the mixture", "the synergy": write one link per product instead.
   - "object" is exactly ONE thing: never two joined by "and", "or", "/" or a comma. Split such a
     link into two links.
-  - "relation" is one of: helps, treats, prevents, property, contains, causes, contraindicated,
-    caution, side_effect, interacts.
+  - "relation" is one of: helps, treats, prevents, property, contains, stimulates, inhibits,
+    acts_on (a process or an organ), acts_against (a microbe), symptom_of, affects, causes,
+    contraindicated, caution, side_effect, interacts.
   - "source": "fact" when one of the numbered facts states this link, with its number in "fact";
     "new" when the idea adds the link itself, with "fact" = 0. Write a link as "fact" only when the
     numbered fact states the same subject and the same object (not a broader or narrower one:

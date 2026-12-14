@@ -48,6 +48,7 @@ from backend.ai.knowledge_l4 import (
     holds,
 )
 from backend.ai.knowledge_lbd import (
+    LINK_PATTERNS,
     RANKING_MEASURES,
     SCOPES,
     Candidate,
@@ -58,6 +59,7 @@ from backend.ai.knowledge_lbd import (
     build_graph,
     candidates,
     co_mentions,
+    form_edges,
     gaps,
     known_pairs,
     lbd_edges,
@@ -86,13 +88,14 @@ logger = logging.getLogger("naturist.knowledge")
 
 REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l4-lbd"
 # The groups the admin reads (plan 6.2: P, K, S, N and W, the rules' hypotheses R, the gaps G).
-REVIEW_SCOPES = ("P", "K", "S", "N", "R", "W")
+REVIEW_SCOPES = (*LINK_PATTERNS, "R", "W")
 PATTERN_NAMES = {
     "P": "property",
     "K": "constituent",
     "S": "symptom (symptomatic only)",
     "N": "analog",
     "R": "level-3 rules",
+    "M": "same effect on a process or a microbe",
     "W": "safety (precaution)",
     "RW": "level-3 unsafe rules",
     "all": "P, K, S and N together",
@@ -141,7 +144,7 @@ def _path_patterns(scope: str) -> tuple[str, ...]:
     if scope in ("W", "RW"):
         return ("W",)
     if scope in ("R", "all"):
-        return ("P", "K", "S", "N")
+        return LINK_PATTERNS
     return (scope,)
 
 
@@ -415,7 +418,7 @@ def write_review(
     }
     for product, condition, _, _ in learned:
         paths[("L", product, condition)] = link_paths(
-            scores.graph, product, condition, ("P", "K", "S", "N")
+            scores.graph, product, condition, LINK_PATTERNS
         )
     fact_ids = {
         edge.fact_id
@@ -498,6 +501,7 @@ def evaluate(
     }
     dossiers = repository.dossier_vectors(level_two.run_id) if level_two is not None else {}
     rows = repository.graph_edges(l1_run_id)
+    warned = repository.safety_facts(l1_run_id)
     facts = repository.condition_facts(l1_run_id)
     snapshot = repository.index_snapshot(language)
     linker = CatalogLinker.build(*repository.catalog_entries())
@@ -505,7 +509,12 @@ def evaluate(
     mentioned = co_mentions(named_windows(snapshot.fragments, linker))
     mentions_seconds = time.monotonic() - loaded
     inputs = LbdInputs(
-        tuple(lbd_edges(rows)), known_pairs(rows, facts, mentioned), themes, dossiers
+        tuple(lbd_edges(rows)),
+        known_pairs([*rows, *warned], facts, mentioned),
+        themes,
+        dossiers,
+        tuple(lbd_edges(warned)),
+        tuple(form_edges(rows)),
     )
     result = ranker_evaluation(inputs) if holdout else None
     evaluation = result.evaluation if result is not None else None
@@ -513,7 +522,7 @@ def evaluate(
     model = result.model if result is not None else None
     kge_summary = kge_evaluation(inputs) if with_kge_evaluation else None
     began = time.monotonic()
-    graph = build_graph(inputs.edges)
+    graph = build_graph(inputs.edges, inputs.safety, inputs.forms)
     scores = score(graph, inputs.known, themes, dossiers)
     counters: dict[str, Any] = {
         "l1_run_id": l1_run_id,
@@ -602,7 +611,8 @@ def general_terms_evaluation(
         lambda name: lambda done, total: None,
     )
     valid = tuple(edge for edge in inputs.edges if inputs.verdicts[edge.fact_id].usable)
-    graph = build_graph(valid)
+    safety = tuple(edge for edge in inputs.safety if inputs.verdicts[edge.fact_id].usable)
+    graph = build_graph(valid, safety, inputs.forms)
     now = Evidence(
         frozenset(edge.fact_id for edge in valid if not inputs.verdicts[edge.fact_id].anchored),
         general_terms(graph),
@@ -610,8 +620,11 @@ def general_terms_evaluation(
     before = replace(now, general=frozenset(key for key in now.general if is_unlinked(key)))
     known = set(inputs.known.linked) | set(inputs.known.mentioned)
     counted: Counter[str] = Counter()
-    for holdout in holdouts(LbdInputs(valid, inputs.known, inputs.themes, inputs.dossier_vectors)):
-        scores = holdout.scores(LbdInputs((), inputs.known, inputs.themes, inputs.dossier_vectors))
+    lbd_inputs = LbdInputs(
+        valid, inputs.known, inputs.themes, inputs.dossier_vectors, safety, inputs.forms
+    )
+    for holdout in holdouts(lbd_inputs):
+        scores = holdout.scores(lbd_inputs)
         chooser = random.Random(f"general-terms:{holdout.name}")
         stated = [
             pair

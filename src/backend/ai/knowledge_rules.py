@@ -20,6 +20,8 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
+from backend.ai.knowledge_node_kinds import TYPED_KINDS
+
 if TYPE_CHECKING:
     from scipy import sparse
 
@@ -31,7 +33,7 @@ BODY_RELATIONS = ("property", "contains")
 # ("timpul sarcinii" is a population, not a catalog condition).
 TARGET_KINDS: Mapping[str, frozenset[str]] = {
     "helps": frozenset({"condition"}),
-    "unsafe": frozenset({"condition", "term", "property", "population", "drug"}),
+    "unsafe": frozenset({"condition", "term", "property", "population", "drug"}) | TYPED_KINDS,
 }
 # What a body may be: a property or a constituent whose name does not start with a form of
 # preparation or a part of the plant ("tinctura cardiotonica", "frunze"): those say how a product is
@@ -69,8 +71,9 @@ MIN_LIFT = 3.0
 # The z of the 95% Wilson interval the rules are ranked by.
 WILSON_Z = 1.96
 # Bumped when the meaning of a rule changes, so the published level 5 shows as outdated. 2: the
-# bodies' kinds and forms, the order by the lower bound of the confidence (plan 2026-12-12).
-RULES_VERSION = 2
+# bodies' kinds and forms, the order by the lower bound of the confidence (plan 2026-12-12). 3: the
+# warnings come from the facts, about typed names too (plan 2026-12-14).
+RULES_VERSION = 3
 # The hidden-pairs evaluation: the top of the ranked predictions, the books left out (each alone
 # supports at least this many uses), the share of the uses with several books hidden at random.
 TOP_K = 200
@@ -81,7 +84,8 @@ HOLDOUT_SEED = 20261201
 
 @dataclass(frozen=True)
 class RuleEdge:
-    """An edge of the level-3 graph as the rules read it: from a product, without conflict."""
+    """An edge of the level-3 graph, or a warning of its facts, as the rules read it
+    (KnowledgeRepository.product_edges): from a product, without conflict."""
 
     product: str
     relation: str

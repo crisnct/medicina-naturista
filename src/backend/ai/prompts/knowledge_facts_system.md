@@ -20,7 +20,10 @@ nu vorbeste.
 
 Extragi doar cunostinte de sanatate: la ce se foloseste o planta, un produs, un aliment, o substanta
 sau o practica, proprietatile terapeutice si constituentii activi, cum se prepara si cum se ia
-pentru un scop de sanatate, doze, contraindicatii, interactiuni, efecte adverse si avertismente.
+pentru un scop de sanatate, doze si efecte adverse.
+Nu extragi interdictii, contraindicatii, precautii sau interactiuni: propozitiile care spun cine nu
+trebuie sa foloseasca ceva, cand este nevoie de prudenta sau cu ce nu se combina nu dau nicio
+afirmatie, nici macar cu alta relatie ("nu se foloseste in sarcina" nu inseamna ca ajuta in sarcina).
 Sari peste descrierea botanica, habitat, recoltare, uscare, depozitare, istorie, citate si anecdote.
 
 Fiecare afirmatie si fiecare intrebare isi citeaza dovezile: id-urile propozitiilor din acest
@@ -46,18 +49,16 @@ Pentru fiecare afirmatie:
   supliment; oil: un ulei gras; medicine: un medicament farmaceutic; practice: o terapie sau o
   practica fara produs (post, frectie, baie, acupresura, exercitiu); other: orice nu este niciuna
   dintre acestea (fizica, chimie generala, istorie).
-- "relation": una dintre helps, treats, prevents, contraindicated, interacts, side_effect, causes,
-  caution, dose, preparation, contains, property.
+- "relation": una dintre helps, treats, prevents, side_effect, causes, dose, preparation, contains,
+  property.
   helps/treats/prevents: subiectul este util pentru obiect (o afectiune sau un simptom);
-  contraindicated: subiectul nu trebuie folosit in obiect (o afectiune, o populatie sau o situatie);
-  interacts: subiectul interactioneaza cu obiectul (un medicament, o substanta sau o planta);
   side_effect: un remediu sau un tratament (subiectul) poate provoca obiectul ca efect nedorit;
   causes: subiectul (un microb, un aliment, un obicei, o carenta sau alt factor) provoaca sau
-  agraveaza obiectul (o afectiune sau un simptom); caution: un avertisment despre subiect;
+  agraveaza obiectul (o afectiune sau un simptom);
   dose: obiectul este o cantitate sau un program; preparation: obiectul este modul in care se
   prepara sau se foloseste; contains: obiectul este un constituent; property: obiectul este o
   actiune sau o proprietate (de exemplu antiinflamator, diuretic).
-- "object": afectiunea, populatia, medicamentul, constituentul, proprietatea, doza sau metoda.
+- "object": afectiunea, constituentul, proprietatea, doza sau metoda.
 - "plant_part": pentru un subiect planta sau produs, partea folosita cand fragmentul sau calea
   sectiunii o spune (de exemplu radacina, rizom, frunze, flori, muguri, germeni, seminte, fructe,
   scoarta, planta intreaga, ulei din seminte), altfel "".

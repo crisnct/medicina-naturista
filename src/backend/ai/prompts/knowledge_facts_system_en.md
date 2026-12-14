@@ -19,8 +19,11 @@ their own fields). Never use a listed name for something the fragment does not t
 
 Extract only health knowledge: what a plant, product, food, substance or practice is used for, its
 therapeutic properties and active constituents, how it is prepared and taken for a health purpose,
-doses, contraindications, interactions, side effects and warnings. Skip botanical description,
-habitat, harvesting, drying, storage, history, quotations and anecdotes.
+doses and side effects. Never extract prohibitions, contraindications, cautions or interactions: the
+sentences that say who must not use something, where it needs care or what it must not be combined
+with give no claim, not even with another relation ("not to be used in pregnancy" does not mean that
+it helps in pregnancy). Skip botanical description, habitat, harvesting, drying, storage, history,
+quotations and anecdotes.
 
 Every claim and every question must cite its evidence: the ids of the sentences of this fragment
 that state it. A claim or question that no sentence supports must not be written. A claim's subject
@@ -43,14 +46,12 @@ use, put it in that claim's qualifiers instead of a separate "dose" claim. For e
   oil: a fatty oil; medicine: a pharmaceutical drug; practice: a therapy or practice without a
   product (fasting, rubbing, bath, acupressure, exercise); other: anything that is none of these
   (physics, general chemistry, history).
-- "relation": one of helps, treats, prevents, contraindicated, interacts, side_effect, causes, caution,
-  dose, preparation, contains, property.
+- "relation": one of helps, treats, prevents, side_effect, causes, dose, preparation, contains,
+  property.
   helps/treats/prevents: the subject is useful for the object (a condition or symptom);
-  contraindicated: the subject must not be used in the object (a condition, population or situation);
-  interacts: the subject interacts with the object (a drug, substance or plant);
   side_effect: a remedy or treatment (the subject) can cause the object as an unwanted effect;
   causes: the subject (a germ, food, habit, deficiency or other factor) causes or worsens the object
-  (a condition or symptom); caution: a warning about the subject;
+  (a condition or symptom);
   dose: the object is an amount or schedule; preparation: the object is how it is prepared or used;
   contains: the object is a constituent; property: the object is an action or property (for example
   anti-inflammatory, diuretic).

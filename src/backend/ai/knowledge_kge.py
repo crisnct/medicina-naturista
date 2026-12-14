@@ -50,7 +50,8 @@ CACHE_DIR = PROJECT_ROOT / "var" / "kge"
 # The newest trainings kept in the cache (one per level-3 graph a run read).
 CACHE_KEEP = 3
 # Bumped when the triples or the scores change meaning (the worker's own constants are hashed too).
-KGE_VERSION = 1
+# 2: the graph of consolidation 7, with its `form_of` edges and without the warnings.
+KGE_VERSION = 2
 HELPS = "helps"
 CO_MENTIONED = "co_mentioned"
 # What one training needs on the GPU: on L3 run 52 (16,600 nodes, 91,000 triples, 2026-12-07)
@@ -87,8 +88,8 @@ def _clean(label: str) -> str:
     return label.replace("\t", " ").replace("\n", " ").replace("\r", " ")
 
 
-# The training's triples: the graph's edges, the positive relations merged into `helps`, and the
-# co-mentions of level 0 (pairs named together in a window, which level 3 may not have read).
+# The training's triples: the graph's edges, the positive relations merged into `helps` and every
+# other relation by itself (plan 2026-12-14, 4.6), the `form_of` edges, and the co-mentions of level 0 (pairs named together in a window, which level 3 may not have read).
 def triples(edges: Iterable[LbdEdge], mentioned: Iterable[Pair]) -> list[tuple[str, str, str]]:
     found = {
         (
@@ -130,7 +131,7 @@ class KgeInput:
 
 def kge_input(graph: Graph, mentioned: Iterable[Pair]) -> KgeInput:
     return KgeInput(
-        tuple(triples(graph.edges, mentioned)),
+        tuple(triples((*graph.edges, *graph.forms), mentioned)),
         tuple(graph.products.keys),
         tuple(graph.conditions.keys),
     )

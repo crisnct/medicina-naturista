@@ -36,7 +36,7 @@ import sys
 import tempfile
 import threading
 import time
-from collections import deque
+from collections import Counter, deque
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextlib import ExitStack, contextmanager
@@ -47,21 +47,31 @@ from typing import Any
 import httpx
 import numpy as np
 
+from backend.ai import knowledge_edges, knowledge_node_kinds
 from backend.ai.embedding_model import create_embedding_model, get_profile
 from backend.ai.index_state import IndexUnavailable
 from backend.ai.knowledge_consolidation import (
     CONSOLIDATION_VERSION,
+    Claim,
+    Fact,
     carried_facts,
+    catalog_roots,
     consolidate,
     is_unlinked,
+    linked_forms,
     merge_reviewed_terms,
+    named_uses,
+    node_kinds,
     property_vocabulary,
+    root_key,
     term_counts,
     term_synonyms,
+    with_stated_cause,
 )
 from backend.ai.knowledge_dossier_body import embedding_text
 from backend.ai.knowledge_facts import (
     MAX_OUTPUT_TOKENS,
+    REUSED_PROMPTS,
     CatalogLinker,
     Extraction,
     ModelText,
@@ -126,6 +136,8 @@ _POLL_SECONDS = 3.0
 # Items embedded per database round trip.
 EMBED_PAGE = 1_024
 PROGRESS_SECONDS = 30.0
+# The consolidation's closed questions sent to the model between two looks at the stop file.
+QUESTIONS_PAGE = 240
 # The review sample: distinct fragments of ordinary length (up to two windows), chosen reproducibly.
 SAMPLE_SEED = 20261128
 SAMPLE_MIN_CHARS, SAMPLE_MAX_CHARS = 150, 8_000
@@ -529,11 +541,30 @@ class FactsBuild:
             input_sha256(fragment.text_sha256, message, self.prompt_sha, self.model.choice)
             for message in messages
         ]
-        cached = self.repository.cached_outputs(keys, self.prompt_sha, self.model.choice)
+        cached = self._stored(fragment, messages, keys)
         results = [extraction_from_output(cached[key]) if key in cached else None for key in keys]
         self._add("windows", len(windows))
         self._add("cache_hits", len(cached))
         return _Slot(fragment, text, windows, messages, keys, results, frozenset(cached))
+
+    # The stored answers of the windows, by key: those of the prompt, then those of the earlier ones
+    # that still hold (REUSED_PROMPTS).
+    def _stored(
+        self, fragment: Fragment, messages: Sequence[str], keys: Sequence[str]
+    ) -> dict[str, dict[str, Any]]:
+        choice = self.model.choice
+        found = self.repository.cached_outputs(list(keys), self.prompt_sha, choice)
+        for prompt_sha in REUSED_PROMPTS.get(self.language, ()):
+            missing = {
+                input_sha256(fragment.text_sha256, message, prompt_sha, choice): key
+                for message, key in zip(messages, keys, strict=True)
+                if key not in found
+            }
+            if not missing:
+                break
+            earlier = self.repository.cached_outputs(list(missing), prompt_sha, choice)
+            found |= {missing[key]: output for key, output in earlier.items()}
+        return found
 
     # Runs in a worker thread. An answer that is truncated or not the promised JSON is asked again
     # on the two halves of the window; at the smallest size the window is given up (and cached so).
@@ -938,10 +969,146 @@ def embed_terms(
     return np.asarray(vectors, dtype=np.float32)
 
 
+@dataclass(frozen=True)
+class RunTerms:
+    """The run's normal claims and the canonical name of every unlinked one, merged by root and by
+    vector: the part of the consolidation that needs vllm-embed."""
+
+    claims: list[Claim]
+    canonical: dict[str, str]
+
+
+def run_terms(
+    repository: KnowledgeRepository,
+    run_id: int,
+    language: Language,
+    snapshot: IndexSnapshot,
+    stop: StopSignal | None = None,
+) -> RunTerms:
+    claims = repository.normal_claims(run_id)
+    counts = term_counts(claims)
+    names = sorted(counts)
+    vectors = embed_terms(names, snapshot, stop)
+    return RunTerms(claims, merge_reviewed_terms(names, counts, vectors, term_synonyms(language)))
+
+
+@dataclass
+class ClosedQuestions:
+    """The short closed questions of the consolidation (a name's kind, an edge's direction, a
+    symptom or a complication), each answer kept in knowledge_cache. The model's server starts at
+    the first question the cache does not answer and stays up until `server` is closed."""
+
+    repository: KnowledgeRepository
+    model: KnowledgeModel
+    server: ExitStack
+    stop: StopSignal | None = None
+    asked: int = 0
+    cached: int = 0
+
+    def answers(
+        self,
+        system: str,
+        schema: dict[str, Any],
+        prompt_sha: str,
+        messages: Mapping[str, str],
+        max_tokens: int,
+    ) -> dict[str, str]:
+        """The answer's text of every message, by its cache key."""
+        choice = self.model.choice
+        found = {
+            key: str(output.get("answer") or "")
+            for key, output in self.repository.cached_outputs(
+                list(messages), prompt_sha, choice
+            ).items()
+        }
+        self.cached += len(found)
+        missing = [key for key in messages if key not in found]
+        if not missing:
+            return found
+        if self.asked == 0:
+            self.server.enter_context(self.model.serving(self.stop))
+        self.asked += len(missing)
+
+        def ask(key: str) -> str:
+            return self.model.complete(system, messages[key], schema, max_tokens).content
+
+        with ThreadPoolExecutor(self.model.parallel) as pool:
+            # A page at a time, so a stop waits for few requests and keeps the answers before it.
+            for start in range(0, len(missing), QUESTIONS_PAGE):
+                if self.stop is not None and self.stop.requested():
+                    raise BuildStopped()
+                page = missing[start : start + QUESTIONS_PAGE]
+                for key, answer in zip(page, pool.map(ask, page), strict=True):
+                    self.repository.store_output(key, prompt_sha, choice, {"answer": answer})
+                    found[key] = answer
+                logger.info("knowledge_questions asked=%s of %s", start + len(page), len(missing))
+        return found
+
+
+# The kinds of the names that decide an edge (plan 2026-12-14, 4.1): the reviewed list and the safe
+# rules first, then the model, once per name. Nothing without a reviewed list (English).
+def typed_names(
+    claims: Sequence[Claim],
+    terms: RunTerms,
+    vocabulary: frozenset[str] | None,
+    catalog: Mapping[str, str],
+    listed: knowledge_node_kinds.KindList,
+    language: Language,
+    questions: ClosedQuestions,
+) -> knowledge_node_kinds.Typing:
+    uses = named_uses(claims, terms.canonical)
+    roles = node_kinds(claims, terms.canonical, vocabulary)
+    found = knowledge_node_kinds.type_names(uses, roles, catalog, listed, root_key, {})
+    if not found.open:
+        return found
+    keys = {name: knowledge_node_kinds.name_sha256(name) for name in found.open}
+    raw = questions.answers(
+        knowledge_node_kinds.system_prompt(language),
+        knowledge_node_kinds.answer_schema(),
+        knowledge_node_kinds.prompt_sha256(language),
+        {
+            keys[name]: knowledge_node_kinds.user_message(name, uses[shown])
+            for name, shown in found.open.items()
+        },
+        knowledge_node_kinds.MAX_OUTPUT_TOKENS,
+    )
+    answers = {name: knowledge_node_kinds.parse_answer(raw[key]) for name, key in keys.items()}
+    return knowledge_node_kinds.type_names(uses, roles, catalog, listed, root_key, answers)
+
+
+# The edges of the facts (plan 2026-12-14, 4.2): built once to find what the words do not settle,
+# then again with the model's answers (None: a language whose names are not typed asks nothing).
+def run_edges(
+    facts: Sequence[Fact],
+    directed: Mapping[str, knowledge_node_kinds.DirectedName],
+    general: Mapping[str, str] | None,
+    language: Language,
+    questions: ClosedQuestions | None,
+) -> knowledge_edges.EdgeBuild:
+    built = knowledge_edges.build_edges(facts, directed, {}, general)
+    if questions is None:
+        return built
+    answers: dict[str, str] = {}
+    for kind in knowledge_edges.QUESTION_KINDS:
+        messages = {item.key: item.message for item in built.questions if item.kind == kind}
+        if not messages:
+            continue
+        raw = questions.answers(
+            knowledge_edges.question_prompt(kind, language),
+            knowledge_edges.question_schema(kind),
+            knowledge_edges.question_sha256(kind, language),
+            messages,
+            knowledge_edges.MAX_OUTPUT_TOKENS,
+        )
+        answers |= {key: knowledge_edges.parse_answer(kind, text) for key, text in raw.items()}
+    return knowledge_edges.build_edges(facts, directed, answers, general) if answers else built
+
+
 # Level 3 consolidation (plan 5.4 step 5, 5.4c): the run's normal claims become facts and kg_edges,
-# the unlinked names merged by embedding; the facts of the published run whose fragments all left
-# the index stay without sources. Replaces any earlier consolidation of the run, so a stopped
-# consolidation simply runs again on the next start.
+# the unlinked names merged by embedding (`terms`) and typed; the facts of the published run whose
+# fragments all left the index stay without sources. Replaces any earlier consolidation of the run,
+# so a stopped consolidation simply runs again on the next start. It may start the model's server:
+# vllm-embed must have left the GPU.
 def consolidate_run(
     repository: KnowledgeRepository,
     run_id: int,
@@ -951,25 +1118,41 @@ def consolidate_run(
     counters: dict[str, Any],
     units_done: int,
     carry: bool,
+    terms: RunTerms,
+    model: KnowledgeModel,
     stop: StopSignal | None = None,
 ) -> None:
     started = time.monotonic()
-    counters["phase"] = "consolidating"
-    repository.progress(run_id, units_done, counters)
-    claims = repository.normal_claims(run_id)
-    counts = term_counts(claims)
-    names = sorted(counts)
-    canonical = merge_reviewed_terms(
-        names, counts, embed_terms(names, snapshot, stop), term_synonyms(language)
-    )
+
+    def display(key: str) -> str:
+        return linker.display_name(key, language)
+
     vocabulary = property_vocabulary(language)
-    facts = consolidate(
-        claims,
-        canonical,
-        lambda key: linker.display_name(key, language),
-        linker.categories,
-        vocabulary,
-    )
+    listed = knowledge_node_kinds.kind_list(language, root_key)
+    claims: Sequence[Claim] = terms.claims
+    catalog: dict[str, str] = {}
+    if listed is not None:
+        claims = linked_forms(claims, terms.canonical, linker.terms, listed.not_catalog)
+        claims = [with_stated_cause(claim, display, linker.categories) for claim in claims]
+        catalog = catalog_roots(linker.terms, listed.not_catalog)
+    typed = knowledge_node_kinds.Typing()
+    with ExitStack() as server:
+        questions = ClosedQuestions(repository, model, server, stop)
+        if listed is not None:
+            typed = typed_names(claims, terms, vocabulary, catalog, listed, language, questions)
+        facts = consolidate(
+            claims, terms.canonical, display, linker.categories, vocabulary, typed.kinds
+        )
+        built = run_edges(
+            facts,
+            typed.directed,
+            {root: key for root, key in catalog.items() if key.startswith("condition:")}
+            if listed is not None
+            else None,
+            language,
+            questions if listed is not None else None,
+        )
+    facts, edges = built.facts, built.edges
     carried = []
     active = repository.active_run(language, LEVEL) if carry else None
     if active is not None and active.run_id != run_id:
@@ -979,20 +1162,21 @@ def consolidate_run(
         )
     if stop is not None and stop.requested():
         raise BuildStopped()
-    repository.write_facts(run_id, language, facts, carried)
+    repository.write_facts(run_id, language, facts, edges, carried)
     counters.update(
         consolidation_version=CONSOLIDATION_VERSION,
-        terms=len(names),
-        term_groups=len(set(canonical.values())),
+        terms=len(terms.canonical),
+        term_groups=len(set(terms.canonical.values())),
+        node_kinds=dict(Counter(typed.kinds.values())),
+        questions_asked=questions.asked,
+        questions_cached=questions.cached,
         facts=len(facts) + len(carried),
         facts_conflict=sum(1 for fact in facts if fact.attributes["conflict"]),
         facts_without_sources=len(carried),
-        edges=sum(1 for fact in facts if fact.edge is not None),
+        edges=len(edges),
+        edges_by_relation=dict(Counter(edge.relation for edge in edges)),
         edges_term=sum(
-            1
-            for fact in facts
-            if fact.edge is not None
-            and (is_unlinked(fact.edge.src_key) or is_unlinked(fact.edge.dst_key))
+            1 for edge in edges if is_unlinked(edge.src_key) or is_unlinked(edge.dst_key)
         ),
         property_vocabulary=None if vocabulary is None else len(vocabulary),
         # The graph cleanup (plan 3.3): the facts that make no edge, by reason, the denied claims
@@ -1007,6 +1191,8 @@ def consolidate_run(
                 "empty_term",
                 "property_vocabulary",
                 "deficiency_wording",
+                knowledge_edges.RELATION_REMOVED,
+                knowledge_edges.PERSON_REJECTED,
             )
         },
         claims_negated=sum(int(fact.attributes.get("negated_count", 0)) for fact in facts),
@@ -1270,17 +1456,22 @@ def build_facts(
         # One vllm-embed start for the items' vectors and the consolidation's terms.
         with running_embedding_server():
             embed_items(repository, run_id, language, snapshot, counters, build.units_done, stop)
-            consolidate_run(
-                repository,
-                run_id,
-                language,
-                snapshot,
-                linker,
-                counters,
-                build.units_done,
-                carry=sample is None,
-                stop=stop,
-            )
+            counters["phase"] = "consolidating"
+            repository.progress(run_id, build.units_done, counters)
+            terms = run_terms(repository, run_id, language, snapshot, stop)
+        consolidate_run(
+            repository,
+            run_id,
+            language,
+            snapshot,
+            linker,
+            counters,
+            build.units_done,
+            carry=sample is None,
+            terms=terms,
+            model=model,
+            stop=stop,
+        )
         counters["items"] = repository.item_counts(run_id)
         counters.pop("phase", None)
         repository.set_status(run_id, "ready", counters)

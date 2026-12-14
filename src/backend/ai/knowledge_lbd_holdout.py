@@ -26,6 +26,7 @@ from backend.ai.knowledge_lbd import (
     LEAKY_MEASURES,
     SAFETY_SCOPES,
     SCOPES,
+    Graph,
     Known,
     LbdEdge,
     Pair,
@@ -49,12 +50,15 @@ TOP_K = (50, 200)
 @dataclass(frozen=True)
 class LbdInputs:
     """Everything the discovery reads: the usable edges, the known pairs, the level-5 themes of the
-    conditions and the level-4 dossier vectors."""
+    conditions and the level-4 dossier vectors; the usable warnings (`safety`) and the `form_of`
+    edges (`forms`) as knowledge_lbd.build_graph takes them."""
 
     edges: tuple[LbdEdge, ...]
     known: Known
     themes: Mapping[str, str]
     dossiers: Mapping[str, np.ndarray]
+    safety: tuple[LbdEdge, ...] = ()
+    forms: tuple[LbdEdge, ...] = ()
 
 
 @dataclass
@@ -214,35 +218,45 @@ class Holdout:
     known: Known
     hidden: set[Pair]
     hidden_unsafe: set[Pair]
+    safety: tuple[LbdEdge, ...] = ()
 
     @property
     def shared(self) -> bool:
         return self.name == SHARED
 
+    def graph(self, inputs: LbdInputs) -> Graph:
+        return build_graph(self.edges, self.safety, inputs.forms)
+
     def scores(self, inputs: LbdInputs) -> Scores:
-        return score(build_graph(self.edges), self.known, inputs.themes, inputs.dossiers)
+        return score(self.graph(inputs), self.known, inputs.themes, inputs.dossiers)
 
 
 SHARED = "shared"
+
+
+# The edges without one book: an edge it alone supports leaves the graph.
+def _without(edges: Sequence[LbdEdge], book: str) -> tuple[LbdEdge, ...]:
+    return tuple(
+        LbdEdge(edge.src, edge.relation, edge.dst, edge.documents - {book}, edge.fact_id)
+        for edge in edges
+        if edge.documents - {book}
+    )
 
 
 # Every book that alone states at least HOLDOUT_MIN_PAIRS uses, left out in turn, then the shared
 # pairs hidden at random (the last one, named SHARED).
 def holdouts(inputs: LbdInputs) -> Iterator[Holdout]:
     helps = _uses(inputs.edges, POSITIVE_RELATIONS)
-    unsafe = _uses(inputs.edges, UNSAFE_RELATIONS)
+    unsafe = _uses(inputs.safety, UNSAFE_RELATIONS)
     alone, alone_unsafe = _alone(helps), _alone(unsafe)
     for book in sorted(book for book, pairs in alone.items() if len(pairs) >= HOLDOUT_MIN_PAIRS):
         yield Holdout(
             book,
-            tuple(
-                LbdEdge(edge.src, edge.relation, edge.dst, edge.documents - {book}, edge.fact_id)
-                for edge in inputs.edges
-                if edge.documents - {book}
-            ),
+            _without(inputs.edges, book),
             inputs.known.without(document=book),
             alone[book],
             alone_unsafe.get(book, set()),
+            _without(inputs.safety, book),
         )
     chooser = random.Random(HOLDOUT_SEED)
     shared = sorted(pair for pair, documents in helps.items() if len(documents) > 1)
@@ -255,16 +269,16 @@ def holdouts(inputs: LbdInputs) -> Iterator[Holdout]:
             tuple(
                 edge
                 for edge in inputs.edges
-                if not (
-                    (edge.src, edge.dst) in chosen
-                    and edge.relation in POSITIVE_RELATIONS
-                    or (edge.src, edge.dst) in chosen_unsafe
-                    and edge.relation in UNSAFE_RELATIONS
-                )
+                if not ((edge.src, edge.dst) in chosen and edge.relation in POSITIVE_RELATIONS)
             ),
             inputs.known.without(pairs=frozenset(chosen | chosen_unsafe)),
             chosen,
             chosen_unsafe,
+            tuple(
+                edge
+                for edge in inputs.safety
+                if not ((edge.src, edge.dst) in chosen_unsafe and edge.relation in UNSAFE_RELATIONS)
+            ),
         )
 
 

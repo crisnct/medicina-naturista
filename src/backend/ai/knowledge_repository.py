@@ -21,11 +21,13 @@ from backend.ai import index_constants
 from backend.ai.index_state import INDEX_LOCK, IndexUnavailable, read_metadata
 from backend.ai.knowledge_consolidation import (
     Claim,
+    Edge,
     Fact,
     PreviousFact,
     Source,
     carried_attributes,
 )
+from backend.ai.knowledge_edges import RELATION_REMOVED, WARNED_RELATIONS
 from backend.ai.knowledge_facts import CatalogEntry
 from backend.ai.knowledge_l4_validation import Passage
 from backend.ai.knowledge_themes import LINKED, ThemeDossier, read_dossier
@@ -685,14 +687,14 @@ class KnowledgeRepository:
         ]
 
     # The run's facts and graph, replacing any earlier consolidation of the run, in one transaction:
-    # each fact with the union of its claims' sources, a link to each claim, its edge, and its
-    # representative claim (same text), whose vector it reads (vector_item_id, not a copy); a
+    # each fact with the union of its claims' sources, a link to each claim, and its representative claim (same text), whose vector it reads (vector_item_id, not a copy); a
     # carried fact keeps a copy of its old vector, with no source, link or edge. Bulk COPY: a full run has tens of thousands of facts.
     def write_facts(
         self,
         run_id: int,
         language: str,
         facts: Sequence[Fact],
+        edges: Sequence[Edge],
         carried: Sequence[PreviousFact],
     ) -> None:
         connection = self._connection
@@ -777,27 +779,29 @@ class KnowledgeRepository:
                 for item_id, fact in zip(fact_ids, facts, strict=True):
                     for position, passage in enumerate(fact.evidence):
                         copy.write_row((item_id, passage, position))
+            id_of = {fact.key: item_id for item_id, fact in zip(fact_ids, facts, strict=True)}
             with cursor.copy(
                 "COPY kg_edges (run_id, src_key, relation, dst_key, support_count, "
-                "against_count, fact_item_id, document_count, weight, against_weight) FROM STDIN"
+                "against_count, fact_item_id, other_fact_ids, document_count, weight, "
+                "against_weight) FROM STDIN"
             ) as copy:
-                for item_id, fact in zip(fact_ids, facts, strict=True):
-                    if fact.edge is not None:
-                        edge = fact.edge
-                        copy.write_row(
-                            (
-                                run_id,
-                                edge.src_key,
-                                edge.relation,
-                                edge.dst_key,
-                                edge.support_count,
-                                edge.against_count,
-                                item_id,
-                                edge.document_count,
-                                edge.weight,
-                                edge.against_weight,
-                            )
+                for edge in edges:
+                    edge_facts = [id_of[key] for key in edge.fact_keys]
+                    copy.write_row(
+                        (
+                            run_id,
+                            edge.src_key,
+                            edge.relation,
+                            edge.dst_key,
+                            edge.support_count,
+                            edge.against_count,
+                            edge_facts[0] if edge_facts else None,
+                            edge_facts[1:],
+                            edge.document_count,
+                            edge.weight,
+                            edge.against_weight,
                         )
+                    )
             if not carried:
                 return
             cursor.execute(
@@ -1117,14 +1121,16 @@ class KnowledgeRepository:
                 self._insert_item(cursor, run_id, language, item, parents, parent_level, ())
             self.progress(run_id, units_done, counters)
 
-    # The edges of a level-3 graph that leave a product, each with the distinct documents of its
-    # fact's sources, as the rules read them (knowledge_rules.rule_edges).
+    # What level 3 says about the products as the rules read it (knowledge_rules.rule_edges): the
+    # edges that leave a product, each with the distinct documents of its facts' sources, and the
+    # warnings, which are facts without an edge.
     def product_edges(self, run_id: int) -> list[tuple[Any, ...]]:
-        return self.graph_edges(run_id, "herb:%")
+        return [*self.graph_edges(run_id, "herb:%"), *self.safety_facts(run_id, "herb:%")]
 
     # Every edge of a level-3 graph (or those whose source matches `source`), conflicts included,
     # as (src, relation, dst, documents, fact id, support, against): the discovery of level 6
-    # (knowledge_lbd) reads the whole graph.
+    # (knowledge_lbd) reads the whole graph. A `form_of` edge has no fact (None) and no document. The
+    # warnings a graph built before consolidation 7 held as edges come from safety_facts.
     def graph_edges(self, run_id: int, source: str = "%") -> list[tuple[Any, ...]]:
         return [
             tuple(row)
@@ -1132,13 +1138,38 @@ class KnowledgeRepository:
                 """
                 SELECT e.src_key, e.relation, e.dst_key,
                        ARRAY(SELECT DISTINCT s.source_relative_path FROM knowledge_item_sources s
-                             WHERE s.item_id = e.fact_item_id),
+                             WHERE s.item_id = ANY(e.fact_item_id || e.other_fact_ids)),
                        e.fact_item_id, e.support_count, e.against_count
                 FROM kg_edges e
-                WHERE e.run_id = %s AND e.src_key LIKE %s
+                WHERE e.run_id = %s AND e.src_key LIKE %s AND e.relation <> ALL(%s)
                 ORDER BY e.src_key, e.relation, e.dst_key
                 """,
-                (run_id, source),
+                (run_id, source, sorted(WARNED_RELATIONS)),
+            ).fetchall()
+        ]
+
+    # The warnings and interactions of a level-3 run between two nodes that passed the signature of
+    # their relation, in the format of graph_edges (plan 2026-12-14, 4.5): no edge of the graph says
+    # them, and the levels above must not lose them. A fact carried without sources is left out.
+    def safety_facts(self, run_id: int, source: str = "%") -> list[tuple[Any, ...]]:
+        return [
+            tuple(row)
+            for row in self._connection.execute(
+                """
+                SELECT i.attributes->>'src_key', i.attributes->>'relation',
+                       i.attributes->>'dst_key',
+                       ARRAY(SELECT DISTINCT s.source_relative_path FROM knowledge_item_sources s
+                             WHERE s.item_id = i.item_id),
+                       i.item_id, (i.attributes->>'support_count')::integer,
+                       (i.attributes->>'against_count')::integer
+                FROM knowledge_items i
+                WHERE i.run_id = %s AND i.kind = 'fact' AND i.source_count > 0
+                  AND i.attributes->>'relation' = ANY(%s) AND i.attributes->>'src_key' LIKE %s
+                  AND (i.attributes->>'edge_rejected' = %s
+                       OR EXISTS (SELECT 1 FROM kg_edges e WHERE e.fact_item_id = i.item_id))
+                ORDER BY 1, 2, 3
+                """,
+                (run_id, sorted(WARNED_RELATIONS), source, RELATION_REMOVED),
             ).fetchall()
         ]
 

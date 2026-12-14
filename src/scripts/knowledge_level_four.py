@@ -101,6 +101,7 @@ from backend.ai.knowledge_l4 import (
     words_of,
 )
 from backend.ai.knowledge_l4_validation import (
+    CAUSE_RELATIONS,
     Confirmation,
     EdgeVerdict,
     Names,
@@ -117,6 +118,7 @@ from backend.ai.knowledge_lbd import (
     NamedWindow,
     build_graph,
     co_mentions,
+    form_edges,
     known_pairs,
     lbd_edges,
     named_windows,
@@ -222,6 +224,9 @@ class Inputs:
     windows: list[NamedWindow]
     # The words of the corpus (knowledge_l4.words_of).
     vocabulary: frozenset[str]
+    # The warnings and the `form_of` edges, apart from the edges (knowledge_lbd.build_graph).
+    safety: tuple[LbdEdge, ...] = ()
+    forms: tuple[LbdEdge, ...] = ()
     scores: Any = None
     undecided: frozenset[int] = frozenset()
 
@@ -604,12 +609,14 @@ def read_inputs(
     started = time.monotonic()
     step("graph")(0, 0)
     rows = repository.graph_edges(l1_run_id)
+    # The warnings are facts without an edge (plan 2026-12-14, 4.5), validated like the edges.
+    warned = repository.safety_facts(l1_run_id)
     facts = repository.condition_facts(l1_run_id)
     herbs, conditions = repository.catalog_entries()
     linker = CatalogLinker.build(herbs, conditions)
     names = Names(linker.terms)
     windows = named_windows(fragments, linker)
-    known = known_pairs(rows, facts, co_mentions(windows))
+    known = known_pairs([*rows, *warned], facts, co_mentions(windows))
     themes: dict[str, str] = {}
     theme_items: dict[str, tuple[int, str]] = {}
     for item_id, title, keys in repository.theme_items(l3_run_id):
@@ -619,16 +626,17 @@ def read_inputs(
     counters["seconds_graph"] = round(time.monotonic() - started, 1)
     step("validation")(0, 0)
     began = time.monotonic()
-    edges = tuple(lbd_edges(rows))
+    edges, safety = tuple(lbd_edges(rows)), tuple(lbd_edges(warned))
+    read = (*edges, *safety)
     texts = {fragment.text_sha256: fragment.text for fragment in fragments}
     passages = {
         fact_id: [in_sentence(passage, texts.get(passage.fragment)) for passage in found]
         for fact_id, found in repository.fact_passages(
-            [edge.fact_id for edge in edges], language
+            [edge.fact_id for edge in read], language
         ).items()
     }
     verdicts = check_edges(
-        ((edge.src, edge.relation, edge.dst, edge.fact_id) for edge in edges),
+        ((edge.src, edge.relation, edge.dst, edge.fact_id) for edge in read),
         passages,
         names,
         linker.categories,
@@ -637,14 +645,19 @@ def read_inputs(
     usable = sum(1 for verdict in verdicts.values() if verdict.usable)
     counters["validation"] = {
         "edges": len(edges),
+        "warnings": len(safety),
         "usable": usable,
         "usable_unanchored": sum(
             1 for verdict in verdicts.values() if verdict.usable and not verdict.anchored
         ),
-        "rejected_share": round(1 - usable / len(edges), 4) if edges else 0.0,
+        "rejected_share": round(1 - usable / len(read), 4) if read else 0.0,
         "reasons": dict(reasons),
         "causes_direction": dict(
-            Counter(verdicts[edge.fact_id].direction for edge in edges if edge.relation == "causes")
+            Counter(
+                verdicts[edge.fact_id].direction
+                for edge in edges
+                if edge.relation in CAUSE_RELATIONS
+            )
         ),
     }
     counters["seconds_validation"] = round(time.monotonic() - began, 1)
@@ -663,6 +676,8 @@ def read_inputs(
         product_warnings(settings),
         windows,
         frozenset(word for text in texts.values() for word in words_of(text)),
+        safety,
+        tuple(form_edges(rows)),
     )
 
 
@@ -782,7 +797,7 @@ def write_review(
     path = REVIEW_DIR / f"{language}-run{run_id}.md"
     rejected = [
         edge
-        for edge in inputs.edges
+        for edge in (*inputs.edges, *inputs.safety)
         if not inputs.verdicts[edge.fact_id].usable
         and {"not_anchored", "reversed"} & set(inputs.verdicts[edge.fact_id].reasons())
     ]
@@ -1093,13 +1108,20 @@ def build_level_four(
         )
         stopped()
         valid = tuple(edge for edge in inputs.edges if inputs.verdicts[edge.fact_id].usable)
-        lbd_inputs = LbdInputs(valid, inputs.known, inputs.themes, inputs.dossier_vectors)
-        graph = build_graph(valid)
+        safety = tuple(edge for edge in inputs.safety if inputs.verdicts[edge.fact_id].usable)
+        lbd_inputs = LbdInputs(
+            valid, inputs.known, inputs.themes, inputs.dossier_vectors, safety, inputs.forms
+        )
+        graph = build_graph(valid, safety, inputs.forms)
         inputs.undecided = frozenset(
             edge.fact_id for edge in valid if inputs.verdicts[edge.fact_id].direction == "undecided"
         )
         evidence = Evidence(
-            frozenset(edge.fact_id for edge in valid if not inputs.verdicts[edge.fact_id].anchored),
+            frozenset(
+                edge.fact_id
+                for edge in (*valid, *safety)
+                if not inputs.verdicts[edge.fact_id].anchored
+            ),
             general_terms(graph),
         )
         # A resumed run has the figures of the same graph already.
@@ -1134,7 +1156,7 @@ def build_level_four(
         }
         # Every relation level 3 states between a product and a condition, conflicts included.
         rows_by_pair: dict[tuple[str, str], set[str]] = {}
-        for src, relation, dst, *_ in repository.graph_edges(l1_run_id, "herb:%"):
+        for src, relation, dst, *_ in repository.product_edges(l1_run_id):
             if str(dst).startswith("condition:"):
                 rows_by_pair.setdefault((str(src), str(dst)), set()).add(str(relation))
         previous_tried = (

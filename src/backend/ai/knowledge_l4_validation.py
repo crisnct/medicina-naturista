@@ -3,7 +3,8 @@
 Pure functions. The checks of 6.2-6.3 hold the model's text to the graph; these hold the graph's
 edges to their quotes, which every earlier check took for granted. An edge enters a path only when
 one of its passages names its object and the passage or its fragment's section path names its
-subject (anchoring), when a `causes` edge is not stated the other way round (direction), when no
+subject (anchoring), when a cause, or the direction of a process, is not stated the other way round
+(direction), when no
 passage denies it near its object (negation, for every relation) and, for an `interacts` edge, when
 the passage words a risk rather than a synergy; a `contains` edge from a nutrient to a food or from a
 product to a preparation is read backwards ("bor contine nuci"). A candidate is robust when it keeps a valid path
@@ -28,16 +29,22 @@ from backend.ai.knowledge_consolidation import (
     NEGATION_DISTANCE,
     POSITIVE_RELATIONS,
 )
+from backend.ai.knowledge_edges import direction_constants, worded_direction
 
 # The relations whose edges must be anchored in a passage (6.5, check 2): a cause, an interaction
 # and the safety relations, where the E11a gate found its false paths and where a precaution is
 # worded. On the other relations an edge whose passages do not name both ends is kept, labelled:
 # its subject is often only implied ("Planta…", a chapter on another species) or paraphrased
 # (gate of E11c: 17 of 30 such rejections were true facts); it never carries a path alone.
-CAUSE_RELATIONS = frozenset({"causes", "deficiency_causes"})
+# `symptom_of` is a cause read from its effect: the condition causes the symptom.
+SYMPTOM_OF = "symptom_of"
+CAUSE_RELATIONS = frozenset({"causes", "deficiency_causes", "affects", SYMPTOM_OF})
+# The relations that say which way a process goes (plan 2026-12-14): a passage that words the other
+# way rejects the edge.
+MOVE_RELATIONS: Mapping[str, str] = {"stimulates": "up", "inhibits": "down"}
 STRICT_RELATIONS = CAUSE_RELATIONS | {"interacts", "contraindicated", "caution", "side_effect"}
 # Bumped when a check changes meaning (it is part of level 6's hash with the phrases below).
-VALIDATION_VERSION = 4
+VALIDATION_VERSION = 5
 # The catalog categories a nutrient cannot contain (plan 2026-12-12, N): "manganul contine seminte"
 # is a list of the foods that contain manganese, read backwards.
 FOOD_CATEGORIES = frozenset({"plante medicinale", "fructe", "legume", "cereale", "seminte"})
@@ -310,7 +317,8 @@ class EdgeVerdict:
 
     anchored: bool
     negated: bool
-    # Only for `causes`: forward, reversed or undecided; "" otherwise.
+    # For a cause: forward, reversed or undecided; for a process' direction: forward or reversed
+    # when its passages word one; "" otherwise.
     direction: str = ""
     # Only for `interacts`: risk, synergy or none; "" otherwise.
     risk: str = ""
@@ -368,8 +376,11 @@ def check_edge(
 ) -> EdgeVerdict:
     """Checks 2, 3 and 5 on the passages of one edge: anchored when one passage names the object
     and itself or its section path the subject; the direction and the risk are read from the
-    anchored passages (all of them when none is)."""
+    anchored passages (all of them when none is). A `symptom_of` edge is checked as what its
+    passages say: the condition causes the symptom."""
     subject_names, object_names = names.of(src), names.of(dst)
+    if relation == SYMPTOM_OF:
+        subject_names, object_names = object_names, subject_names
     anchored_texts: list[tuple[str, list[int], list[int]]] = []
     texts: list[tuple[str, list[int], list[int]]] = []
     # What the passages themselves cite, read for denials, risks and synergies.
@@ -417,6 +428,10 @@ def check_edge(
             if "forward" in votes
             else "undecided"
         )
+    elif relation in MOVE_RELATIONS:
+        worded = worded_direction(dst.partition(":")[2], read_own)
+        if worded in MOVE_RELATIONS.values():
+            direction = "forward" if worded == MOVE_RELATIONS[relation] else "reversed"
     risk = ""
     if relation == "interacts":
         joined = " ".join(read_own)
@@ -532,6 +547,7 @@ def verification_status(found: Iterable[Confirmation]) -> str:
 def validation_constants() -> list[object]:
     return [
         VALIDATION_VERSION,
+        direction_constants(),
         PREFIX_LETTERS,
         MIN_NAME_LETTERS,
         NEGATION.pattern,
