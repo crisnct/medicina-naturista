@@ -14,6 +14,7 @@ from backend.ai.herb_association_rules import NameMatcher
 from backend.ai.herb_index_catalog import normalize_herb_name, read_index_catalogs
 from backend.ai.herb_positive_repository import (
     PositiveRepository,
+    Snapshot,
     active_key,
     product_names,
     reference_species,
@@ -63,7 +64,9 @@ def _text_fragments(
 
 
 def rebuild_condition_scores(
-    run_id: str | None = None, repository: PositiveRepository | None = None
+    run_id: str | None = None,
+    repository: PositiveRepository | None = None,
+    source: Snapshot | None = None,
 ) -> dict:
     """Replace the scores of a positive run, by default the active one of the current language; no
     inference. The level 1 build scores its prepared run before publishing it (plan 2026-12-15, P4),
@@ -78,13 +81,20 @@ def rebuild_condition_scores(
             run_id = row[0]
         data = snapshot(connection)
         _, herb_ids, terms, names, _, _ = read_index_catalogs(connection)
+        # The level 1 build's snapshot already holds the reference species, read from the whole
+        # Romanian text (review 2026-12-15, X12); it is used while the manifest is the same.
+        preferred = (
+            source.preferred_names
+            if source is not None and source.manifest == data.manifest
+            else {
+                **data.preferred_names,
+                **{name: chosen[0] for name, chosen in reference_species(connection).items()},
+            }
+        )
         matcher = NameMatcher(
             product_names(connection, herb_ids, terms, names),
             product_forms=True,
-            preferred_names={
-                **data.preferred_names,
-                **{name: chosen[0] for name, chosen in reference_species(connection).items()},
-            },
+            preferred_names=preferred,
         )
         condition_ids = {
             normalize_herb_name(name): ident for ident, name in data.conditions.items()

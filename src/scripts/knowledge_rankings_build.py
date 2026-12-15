@@ -137,11 +137,11 @@ def build_rankings(
 
     # The scores of the prepared run, before it replaces the published one (P4): a failure leaves
     # the published ranking and its condition tops as they were.
-    def score(prepared_run: str) -> None:
+    def score(prepared_run: str, source: Any) -> None:
         counters["phase"] = "scores"
         repository.progress(run_id, totals[0], counters)
         scored = time.monotonic()
-        scores.update(rebuild_condition_scores(prepared_run))
+        scores.update(rebuild_condition_scores(prepared_run, source=source))
         counters["scores_seconds"] = round(time.monotonic() - scored, 1)
 
     try:

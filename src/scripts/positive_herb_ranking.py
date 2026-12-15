@@ -31,7 +31,7 @@ from backend.ai.herb_association_rules import (
 )
 from backend.ai.herb_association_scope import LocalConditionScope
 from backend.ai.herb_caution_repository import CautionRepository
-from backend.ai.herb_positive_repository import PositiveRepository
+from backend.ai.herb_positive_repository import PositiveRepository, Snapshot
 from backend.ai.herb_product_safety_repository import ProductSafetyRepository
 from backend.config import Settings, parse_safety_scope
 from backend.core.operation_context import OperationBudget, checkpoint, operation_budget
@@ -63,7 +63,10 @@ def run_positive_ranking(
     on_progress: Callable[[Mapping[str, Any]], None] | None = None,
     herb_limit: int | None = None,
     known_digest: str | None = None,
+    source: Snapshot | None = None,
 ) -> dict:
+    # `source` is the snapshot the caller already read (refresh_positive_ranking reads it once for
+    # all its stages, review 2026-12-15, X12); the manifest checks under lock still guard it.
     # `known_digest` (nothing left to ask, see refresh_positive_ranking) stands for the model's
     # identity, so that the run is prepared and published without reaching the model.
     # `herb_limit` (the popup's dataset size) classifies only the ambiguous pairs of the first N
@@ -142,7 +145,7 @@ def run_positive_ranking(
                 else:
                     caution_run = caution.prepared_for_positive(publish)
                     if caution_run is None:
-                        caution_run = caution.prepare(publish, settings)["run_id"]
+                        caution_run = caution.prepare(publish, settings, source)["run_id"]
                     caution.publish(caution_run, settings, positive_digest=publication_digest)
                     counters["caution_run_id"] = caution_run
                 if safety is not None and safety.is_ready(publish):
@@ -153,7 +156,9 @@ def run_positive_ranking(
                 timed("publication", started)
                 counters.update(run_id=publish, status="published")
                 return counters
-            data = repository.read_snapshot()
+            if source is None:
+                source = repository.read_snapshot()
+            data = source
             scope_catalog = LocalConditionScope(data.conditions, data.condition_synonyms)
             semantic = semantic_config(settings)
             prompt = classification_prompt()
@@ -195,7 +200,11 @@ def run_positive_ranking(
                 )
                 if recommendation is not None:
                     resolved.append(recommendation)
-                if any(decision is None for decision in local):
+                # A relation that a rule already finds positive is not asked: the positive wins
+                # whatever the model says (combine_fragment_decisions; review 2026-12-15, X12).
+                if any(decision is None for decision in local) and not any(
+                    decision.label == "positive" for decision in resolved
+                ):
                     parts = scope_catalog.model_parts(
                         work, sections=settings.herb_association_sections
                     )
@@ -283,7 +292,9 @@ def run_positive_ranking(
             stage = timed("analysis", started)
             if analyze:
                 counters.update(status="analyzed", model_digest=digest)
-                return counters
+                # The snapshot goes back to refresh_positive_ranking for the next stages (X12),
+                # outside the counters, which are written as JSON.
+                return {**counters, "source": source}
             if len(batches) > settings.herb_association_ai_max_requests:
                 raise ValueError("POSITIVE_REQUEST_LIMIT")
             assert digest is not None
@@ -305,7 +316,9 @@ def run_positive_ranking(
                     counters["progress_stage"] = "caution_preparation"
                     caution_run = caution.prepared_for_positive(counters["run_id"])
                     if caution_run is None:
-                        caution_run = caution.prepare(counters["run_id"], settings)["run_id"]
+                        caution_run = caution.prepare(counters["run_id"], settings, source)[
+                            "run_id"
+                        ]
                     counters["caution_run_id"] = caution_run
                 if safety_coordinator is not None:
                     safety_coordinator.prepare(
@@ -420,7 +433,7 @@ def run_positive_ranking(
             stage = timed("preparation", stage)
             if caution is not None:
                 counters["progress_stage"] = "caution_preparation"
-                projected_run = caution.prepare(counters["run_id"], settings)
+                projected_run = caution.prepare(counters["run_id"], settings, source)
                 counters.update(
                     caution_run_id=projected_run["run_id"],
                     caution_unknown_count=projected_run["unknown_count"],
@@ -447,13 +460,17 @@ def refresh_positive_ranking(
     on_progress: Callable[[Mapping[str, Any]], None] | None = None,
     herb_limit: int | None = None,
     start_model: Callable[[], None] = lambda: None,
-    before_publish: Callable[[str], None] = lambda _run_id: None,
+    before_publish: Callable[[str, Snapshot | None], None] = lambda _run_id, _source: None,
 ) -> dict:
     # `start_model` runs only when the analysis finds relations to ask: with every answer cached the
     # run is prepared and published without the model. `before_publish` gets the prepared run while
     # the published ranking still stands (the condition scores, plan 2026-12-15, P4).
     hooks: dict[str, Any] = {} if cancel is None else {"cancel": cancel}
     analysis = run_positive_ranking(settings, analyze=True, **hooks)
+    # The snapshot the analysis read serves the preparation, the publication and the scores (X12).
+    source = analysis.pop("source", None)
+    if source is not None:
+        hooks["source"] = source
     options: dict[str, Any] = dict(hooks)
     if analysis.get("batches") == 0 and analysis.get("model_digest"):
         options["known_digest"] = hooks["known_digest"] = analysis["model_digest"]
@@ -466,7 +483,7 @@ def refresh_positive_ranking(
     prepared = run_positive_ranking(settings, **options)
     if prepared.get("status") == "warmed":
         return prepared
-    before_publish(prepared["run_id"])
+    before_publish(prepared["run_id"], source)
     published = run_positive_ranking(settings, publish=prepared["run_id"], **hooks)
     # Publication sends no classification requests; retain the preparation total in the summary.
     published["stage_seconds"] = {

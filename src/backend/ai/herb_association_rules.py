@@ -18,7 +18,7 @@ POSITIVE_RANKING_VERSION = 1
 # published result, in this file, herb_association_classification.py, herb_association_scope.py,
 # herb_positive_repository.py or the helpers they call (normalize_herb_name, make_condition). A
 # bump makes the published rankings outdated; comments and refactors need none.
-RULES_VERSION = 9
+RULES_VERSION = 10
 SCHEMA_VERSION = 8
 Label = Literal["positive", "caution", "mixed", "unclear"]
 LABELS = ("positive", "caution", "mixed", "unclear")

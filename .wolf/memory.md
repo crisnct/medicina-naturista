@@ -6474,3 +6474,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-12-15T14:57:04.969Z | P35: outdated state follows the real dependencies of each level (DEPENDENCIES in core/learning.py), not the n-1 chain | src/backend/core/learning.py | ruff and mypy pass; tests not run |
 <!-- session:N2UzNzFmMWItZWY4MC00OTk3LTk1NjEtMGJhZTQ5YWEwMjM0 -->
 | 2026-12-15T15:04:16.484Z | P6: L1 skips oversized or context-refused relations (unclear, skipped_too_large, counted); L2 stays blocked but names rejected products | src/backend/ai/herb_association_classification.py,src/scripts/positive_herb_ranking.py,src/scripts/herb_product_safety_extension.py | ruff and mypy pass; tests not run |
+<!-- session:N2UzNzFmMWItZWY4MC00OTk3LTk1NjEtMGJhZTQ5YWEwMjM0 -->
+| 2026-12-15T15:09:41.478Z | X12: one L1 snapshot per run passed through stages; rule-positive relations not sent to the model; RULES_VERSION 10 | src/scripts/positive_herb_ranking.py,src/backend/ai/herb_caution_repository.py,src/backend/ai/herb_condition_scores.py,src/scripts/knowledge_rankings_build.py,src/backend/ai/herb_association_rules.py | ruff and mypy pass; tests not run |

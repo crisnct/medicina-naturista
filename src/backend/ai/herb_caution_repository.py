@@ -33,6 +33,7 @@ from backend.ai.herb_caution_projection import (
 )
 from backend.ai.herb_positive_repository import (
     PositiveRepository,
+    Snapshot,
     active_key,
     active_run,
     snapshot,
@@ -186,10 +187,16 @@ class CautionRepository:
             return row[0] if row else None
 
     # Reconstruct only what the indexed text and the stored answers can establish without inference.
-    def prepare(self, positive_run_id: str, settings: Settings) -> dict[str, Any]:
+    # `positive_source`: the positive build's snapshot (review 2026-12-15, X12); the manifest is checked
+    # again under lock before writing.
+    def prepare(
+        self, positive_run_id: str, settings: Settings, positive_source: Snapshot | None = None
+    ) -> dict[str, Any]:
         UUID(positive_run_id)
         positive_repository = PositiveRepository(self.pool)
-        data = positive_repository.read_snapshot()
+        data = (
+            positive_source if positive_source is not None else positive_repository.read_snapshot()
+        )
         scope_catalog = LocalConditionScope(data.conditions, data.condition_synonyms)
         local = {}
         # The relation the model was asked about, by the fragment, pair and mention of a row.
