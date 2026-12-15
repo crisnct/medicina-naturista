@@ -20,7 +20,6 @@ from backend.ai.herb_product_safety import (
     ProductSafetyResult,
     Stage,
     catalog_identity,
-    product_cache_key,
     safety_identity_hash,
     semantic_is_current,
     stage_cache_key,
@@ -192,29 +191,6 @@ class ProductSafetyRepository:
                 raise unavailable()
             return tuple(sorted(read_herbs(connection), key=lambda herb: herb.id))
 
-    def analysis_digest(self, semantic: dict[str, Any]) -> str | None:
-        with self.transaction() as connection:
-            row = connection.execute(
-                "SELECT model_digest FROM herb_product_safety_runs WHERE semantic=%s "
-                "ORDER BY created_at DESC LIMIT 1",
-                (Jsonb(semantic),),
-            ).fetchone()
-            return row[0] if row else None
-
-    def cached(
-        self,
-        herbs: tuple[Herb, ...],
-        semantic: dict[str, Any],
-        digest: str,
-    ) -> dict[int, ProductSafetyResult]:
-        keys = {product_cache_key(herb, semantic, digest): herb.id for herb in herbs}
-        with self.transaction() as connection:
-            rows = connection.execute(
-                "SELECT cache_key,response FROM herb_product_safety_cache WHERE cache_key=ANY(%s)",
-                (list(keys),),
-            ).fetchall()
-        return {keys[key]: validate_product_response(raw, keys[key]) for key, raw in rows}
-
     def create_run(
         self,
         run_id: str,
@@ -259,69 +235,9 @@ class ProductSafetyRepository:
             )
         return "preparing"
 
-    def admit_request(self, run_id: str, limit: int) -> None:
-        with self.transaction(write=True) as connection:
-            row = connection.execute(
-                "UPDATE herb_product_safety_runs SET request_count=request_count+1 "
-                "WHERE run_id=%s AND status='preparing' AND request_count<%s RETURNING request_count",
-                (run_id, limit),
-            ).fetchone()
-            if row is None:
-                raise ValueError("HERB_PRODUCT_SAFETY_REQUEST_LIMIT")
-
-    def save_result(
-        self,
-        run_id: str,
-        herb: Herb,
-        result: ProductSafetyResult,
-        semantic: dict[str, Any],
-        digest: str,
-        *,
-        key: str | None = None,
-    ) -> ProductSafetyResult:
-        result = validate_product_response(result.payload(), herb.id)
-        key = key or product_cache_key(herb, semantic, digest)
-        with self.transaction(write=True) as connection:
-            state = connection.execute(
-                "SELECT status FROM herb_product_safety_runs WHERE run_id=%s FOR UPDATE",
-                (run_id,),
-            ).fetchone()
-            if state != ("preparing",):
-                raise ValueError("HERB_PRODUCT_SAFETY_NOT_PREPARING")
-            connection.execute(
-                "INSERT INTO herb_product_safety_cache(cache_key,herb_id,semantic,model_digest,response) "
-                "VALUES(%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
-                (key, herb.id, Jsonb(semantic), digest, Jsonb(result.payload())),
-            )
-            canonical = connection.execute(
-                "SELECT response FROM herb_product_safety_cache WHERE cache_key=%s",
-                (key,),
-            ).fetchone()
-            assert canonical is not None
-            result = validate_product_response(canonical[0], herb.id)
-            connection.execute(
-                "INSERT INTO herb_product_safety_results(run_id,herb_id,cache_key,status,"
-                "identity_hash) VALUES(%s,%s,%s,%s,%s) ON CONFLICT (run_id,herb_id) DO UPDATE "
-                "SET cache_key=excluded.cache_key,status=excluded.status,"
-                "identity_hash=excluded.identity_hash",
-                (run_id, herb.id, key, result.status, safety_identity_hash(herb)),
-            )
-            connection.execute(
-                "DELETE FROM herb_safety_messages WHERE run_id=%s AND herb_id=%s",
-                (run_id, herb.id),
-            )
-            for message in result.messages:
-                checkpoint()
-                connection.execute(
-                    "INSERT INTO herb_safety_messages(run_id,herb_id,message_id,message_type,problem) "
-                    "VALUES(%s,%s,%s,%s,%s)",
-                    (run_id, herb.id, message.identity, message.message_type, message.problem),
-                )
-        return result
-
     # The bilingual extension's write: one transaction for a group of products of one language,
     # each statement sent once for the whole group (plan 2026-12-11, P4), instead of one
-    # transaction per product. Every product gets the same checks as save_result.
+    # transaction per product. Every product is checked as one written alone.
     def save_results(
         self,
         run_id: str,
@@ -411,16 +327,6 @@ class ProductSafetyRepository:
                 "UPDATE herb_product_safety_runs SET status='ready',response_hash=%s WHERE run_id=%s",
                 (digest, run_id),
             )
-
-    def is_ready(self, run_id: str) -> bool:
-        with self.transaction() as connection:
-            if not schema_available(connection):
-                return False
-            row = connection.execute(
-                "SELECT status FROM herb_product_safety_runs WHERE run_id=%s",
-                (run_id,),
-            ).fetchone()
-            return row == ("ready",)
 
     def publish(self, run_id: str, settings: Settings, *, digest: str) -> None:
         UUID(run_id)

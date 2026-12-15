@@ -1179,7 +1179,6 @@ class ChunkingTests(unittest.TestCase):
         )
 
         from backend.ai.herb_caution_repository import CautionRepository
-        from backend.ai.herb_product_safety_repository import ProductSafetyRepository
 
         empty_repository = Mock(spec=PositiveRepository)
         empty_repository.read_snapshot.return_value = Snapshot(
@@ -1188,13 +1187,9 @@ class ChunkingTests(unittest.TestCase):
         empty_repository.cached.return_value = {}
         empty_repository.create_run.return_value = {"status": "preparing"}
         projection = Mock(spec=CautionRepository)
-        product_repository = Mock(spec=ProductSafetyRepository)
-        product_repository.read_products.return_value = ()
-        product_repository.cached.return_value = {}
-        product_repository.create_run.return_value = "preparing"
         projection_progress = []
 
-        def capture_projection(_run_id, _settings):
+        def capture_projection(_run_id, _settings, _source=None):
             current = empty_repository.finish.call_args.args[-1]
             projection_progress.append(workflow_progress(current, 60))
             return {"run_id": "projection-run", "unknown_count": 0}
@@ -1213,7 +1208,6 @@ class ChunkingTests(unittest.TestCase):
                 config,
                 repository=empty_repository,
                 caution_repository=projection,
-                safety_repository=product_repository,
             )
         self.assertEqual(projection_progress[0]["progress_stage"], "caution_preparation")
         self.assertIsNone(projection_progress[0]["ETA(hh:mm:ss)"])

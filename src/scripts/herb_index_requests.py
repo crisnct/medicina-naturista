@@ -20,7 +20,7 @@ from backend.ai.client import AIUnavailable, OllamaReportClient, ResponsesClient
 from backend.ai.herb_association_classification import make_client as association_client
 from backend.ai.herb_association_classification import model_digest as association_model_digest
 from backend.ai.herb_association_classification import response_schema
-from backend.ai.herb_product_safety import batch_response_schema, product_response_schema
+from backend.ai.herb_product_safety import batch_response_schema
 from backend.ai.index_state import IndexUnavailable
 from backend.config import Settings
 from backend.core.errors import OperationCancelled
@@ -149,35 +149,11 @@ def release_index_model(settings: Settings) -> None:
         emit_index_event({**metadata, "status": "released"})
 
 
-# Compound statements can support several warnings, so a focus is not a one-message quota.
-def warning_item_limit(statement_count: int, kind_count: int, source_words: int) -> int:
-    return max(kind_count * statement_count, source_words)
-
-
-# Native grammars may ignore uniqueItems, so every generated list also needs a source-derived bound.
+# The bilingual safety batch has its own schema; every other request is an association batch.
 def index_response_schema(payload: dict[str, Any]) -> dict[str, Any]:
-    if "product" in payload:
-        return product_response_schema(payload["product"]["id"])
     if "products" in payload:
         return batch_response_schema([product["id"] for product in payload["products"]])
-    schema = response_schema(payload)
-    if "safety_targets" not in payload:
-        return schema
-    warnings = schema["properties"]["warnings"]["properties"]
-    for target in payload["safety_targets"]:
-        items = warnings[target["id"]]["properties"]["items"]
-        if items.get("maxItems") == 0:
-            continue
-        # A raw regex character class can admit unescaped JSON quotes and backslashes.
-        # minLength/maxLength retain bounded strings through the native JSON character rule.
-        items["items"]["properties"]["summary"].pop("pattern", None)
-        unit = payload["units"][target["unit"]]
-        count = len(target["warning_statement_ids"])
-        kinds = len(items["items"]["properties"]["kind"]["enum"])
-        items["maxItems"] = warning_item_limit(count, kinds, target["warning_source_words"])
-        # Each explicit interaction partner needs at least one word in the source.
-        items["items"]["properties"]["partners"]["maxItems"] = len(unit["text"].split())
-    return schema
+    return response_schema(payload)
 
 
 # A repeated key or a non-finite number is rejected instead of silently resolved.
@@ -202,7 +178,7 @@ class IndexClient(OllamaReportClient):
 
     def complete_json(self, system: str, user: str, max_tokens: int) -> dict[str, Any]:
         payload = json.loads(user)
-        self._product_request = "product" in payload or "products" in payload
+        self._product_request = "products" in payload
         self.provider = replace(self.provider, response_schema=index_response_schema(payload))
         return super().complete_json(system, user, max_tokens)
 
@@ -357,11 +333,6 @@ def index_batch(
     timeout = remaining_timeout(float(settings.herb_association_ai_timeout_seconds))
     payload = json.loads(user)
     units = payload.get("units", {})
-    warning_limits = (
-        index_response_schema(payload)["properties"]["warnings"]["properties"]
-        if "safety_targets" in payload
-        else {}
-    )
     metadata = {
         "stage": "herb_ai_batch",
         "run_id": run_id,
@@ -381,20 +352,8 @@ def index_batch(
         "user_payload_chars": len(user),
         "system_prompt_chars": len(system),
         "association_targets": len(payload.get("candidates", [])),
-        "safety_targets": 1
-        if "product" in payload
-        else len(payload["products"])
-        if "products" in payload
-        else len(payload.get("safety_targets", [])),
-        "herb_id": payload["product"]["id"] if "product" in payload else None,
-        "safety_source": "model_knowledge_bilingual"
-        if "products" in payload
-        else "model_knowledge"
-        if "product" in payload
-        else None,
-        "warning_items_max_total": sum(
-            value["properties"]["items"]["maxItems"] for value in warning_limits.values()
-        ),
+        "safety_targets": len(payload.get("products", [])),
+        "safety_source": "model_knowledge_bilingual" if "products" in payload else None,
     }
     telemetry = BatchTelemetry(metadata, clock)
     completed = False

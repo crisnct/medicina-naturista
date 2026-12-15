@@ -44,10 +44,6 @@ describe("plant association results", () => {
       warnings: [{ id: offset === 0 ? warningId : "b".repeat(64), text: offset === 0 ? warningText : "A doua atenționare sintetică.", kind: "warning", origin: "model", partners: [], sourcesCount: 0 }],
       nextOffset: offset === 0 ? 1 : null,
     }));
-    const safetyEvidence = vi.spyOn(api, "getHerbSafetyEvidence").mockResolvedValue({
-      herbId: 1, safetyRunId: "safety-one", warningId, fragmentsCount: 1, documentsCount: 1,
-      fragments: [{ ...page.fragments[0], text: "Sursă pentru precauția sintetică.", textHighlights: [{ start: 0, end: 5, kind: "warning" }] }], nextOffset: null,
-    });
     render(<QueryClientProvider client={client}><HerbConditionsPanel message={{
       ...message, groupId: "group-one", herbId: 1, positiveRunId: "run-one", fragmentsCount: 2, documentsCount: 1,
       cautionRunId: "caution-one", contraindicationsStatus: "partial", contraindicationsCount: 1,
@@ -76,11 +72,9 @@ describe("plant association results", () => {
     expect(document.querySelector("script")).toBeNull();
     expect(safetyRegion.getByText(/Date parțiale/)).toBeInTheDocument();
     expect(safetyLookup).toHaveBeenCalledWith("group-one", 0, expect.any(AbortSignal));
-    expect(safetyEvidence).not.toHaveBeenCalled();
     fireEvent.click(safetyRegion.getByRole("button", { name: "Încarcă mai multe" }));
     expect(await safetyRegion.findByText("A doua atenționare sintetică.")).toBeInTheDocument();
     expect(safetyRegion.queryByText(/Vezi sursa/)).not.toBeInTheDocument();
-    expect(safetyEvidence).not.toHaveBeenCalled();
     fireEvent.click(negative.getByText(/Vezi fragmente sursă/));
     expect(await negative.findByText("Interdicție sintetică pentru Zorbita.")).toBeInTheDocument();
     expect(lookup).toHaveBeenCalledWith("group-one", null, 0, expect.any(AbortSignal), "contraindication");

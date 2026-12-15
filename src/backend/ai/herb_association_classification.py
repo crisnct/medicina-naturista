@@ -26,8 +26,6 @@ from backend.ai.herb_association_rules import (
 )
 from backend.ai.herb_association_scope import LocalConditionScope
 from backend.ai.herb_index_catalog import normalize_herb_name
-from backend.ai.herb_safety_validation import COMBINED_PATH, warning_schema
-from backend.ai.herb_safety_validation import PROMPT_PATH as SAFETY_PROMPT_PATH
 from backend.ai.providers import ProviderConfig
 from backend.config import Settings
 from backend.core.language import current_language, read_prompt
@@ -61,16 +59,8 @@ class Answer:
     prohibition: bool
 
 
-def classification_prompt(*, include_warnings: bool = False) -> str:
-    paths = (
-        (PROMPT_PATH, SAFETY_PROMPT_PATH, COMBINED_PATH)
-        if include_warnings
-        else (
-            PROMPT_PATH,
-            TRANSPORT_PATH,
-        )
-    )
-    return "\n\n".join(read_prompt(path) for path in paths)
+def classification_prompt() -> str:
+    return "\n\n".join(read_prompt(path) for path in (PROMPT_PATH, TRANSPORT_PATH))
 
 
 # Every mention remains available for final coverage, although inference owns one relation.
@@ -259,12 +249,6 @@ def response_schema(payload: dict[str, Any]) -> dict[str, Any]:
             }
         },
     }
-    if "safety_targets" in payload:
-        schema["properties"]["warnings"] = warning_schema(payload)
-        schema["required"].append("warnings")
-        if "candidates" not in payload:
-            del schema["properties"]["relations"]
-            schema["required"].remove("relations")
     return schema
 
 
@@ -496,11 +480,10 @@ def pack_batches(
 
 # The structure of the answer only; whether the source supports it is decide()'s, so that the raw
 # answers can be kept and judged again by a later verification.
-def parse_response(raw: Any, count: int, *, allow_warnings: bool = False) -> list[Answer]:
+def parse_response(raw: Any, count: int) -> list[Answer]:
     if (
         not isinstance(raw, dict)
-        or set(raw)
-        not in (({"relations"}, {"relations", "warnings"}) if allow_warnings else ({"relations"},))
+        or set(raw) != {"relations"}
         or not isinstance(raw["relations"], dict)
     ):
         raise ValueError("POSITIVE_INVALID_RESPONSE")
@@ -556,9 +539,8 @@ def validate_response(
     *,
     scope_catalog: LocalConditionScope,
     max_passage_chars: int = 1000,
-    allow_warnings: bool = False,
 ) -> dict[str, Decision]:
-    answers = parse_response(raw, len(batch), allow_warnings=allow_warnings)
+    answers = parse_response(raw, len(batch))
     return {
         relation_id(work): decide(
             answer, work, scope_catalog=scope_catalog, max_passage_chars=max_passage_chars

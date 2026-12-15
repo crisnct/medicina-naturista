@@ -34,7 +34,6 @@ from backend.ai.herb_ranking import warm_up as warm_up_herbs
 from backend.ai.herb_safety import (
     load_report_herb_safety,
     lookup_herb_safety,
-    lookup_herb_safety_evidence,
 )
 from backend.ai.herbs import load_herbs
 from backend.ai.index_state import IndexUnavailable, index_reader
@@ -86,7 +85,6 @@ from backend.core.consent import CONSENT_VERSION
 from backend.core.contracts import (
     AIProtocol,
     ControlLearning,
-    HerbSafetyEvidencePage,
     HerbSafetyPage,
     KnowledgeKind,
     ManageStudyCache,
@@ -826,9 +824,7 @@ def _excerpted(deps: Dependencies, session: SessionData, page: Any) -> Any:
     return page
 
 
-def _herb_safety_response(
-    request: Request, group_id: str, offset: int, warning_id: str | None = None
-) -> HerbSafetyPage | HerbSafetyEvidencePage:
+def _herb_safety_response(request: Request, group_id: str, offset: int) -> HerbSafetyPage:
     _require_initialized(request)
     deps = _deps(request)
     deps.request_limiter.check((_client_ip(request), deps.settings.max_requests_per_minute))
@@ -844,20 +840,8 @@ def _herb_safety_response(
                 language=reference.get("language", "ro"),
             )
         ):
-            result: HerbSafetyPage | HerbSafetyEvidencePage
-            if warning_id is None:
-                lookup = deps.herb_safety or partial(lookup_herb_safety, settings=deps.settings)
-                result = lookup(reference["herbId"], reference["safetyRunId"], offset=offset)
-            else:
-                evidence = deps.herb_safety_evidence or partial(
-                    lookup_herb_safety_evidence, settings=deps.settings
-                )
-                result = evidence(
-                    reference["herbId"],
-                    reference["safetyRunId"],
-                    warning_id=warning_id,
-                    offset=offset,
-                )
+            lookup = deps.herb_safety or partial(lookup_herb_safety, settings=deps.settings)
+            result = lookup(reference["herbId"], reference["safetyRunId"], offset=offset)
             if deps.store.herb_safety_reference(session, group_id) != reference:
                 raise ApplicationError(
                     "HERB_SAFETY_UNAVAILABLE", tr("errors.herb_safety_unavailable"), 404
@@ -876,18 +860,8 @@ def get_herb_safety(
     request: Request,
     group_id: str = Path(pattern=r"^[A-Za-z0-9_-]{8,64}$"),
     offset: int = Query(default=0, ge=0, le=2147483647),
-) -> HerbSafetyPage | HerbSafetyEvidencePage:
+) -> HerbSafetyPage:
     return _herb_safety_response(request, group_id, offset)
-
-
-@router.get("/api/herb-safety/{group_id}/evidence", response_model=None)
-def get_herb_safety_evidence(
-    request: Request,
-    group_id: str = Path(pattern=r"^[A-Za-z0-9_-]{8,64}$"),
-    warningId: str = Query(pattern=r"^[0-9a-f]{64}$"),
-    offset: int = Query(default=0, ge=0, le=2147483647),
-) -> HerbSafetyPage | HerbSafetyEvidencePage:
-    return _herb_safety_response(request, group_id, offset, warningId)
 
 
 def _conversation(

@@ -445,20 +445,6 @@ def test_top_limits_species_before_alias_join_and_orders_ties(catalog):
         import json
 
         payload = json.loads(user)
-        if "product" in payload:
-            identifier = payload["product"]["id"]
-            return {
-                "herb_id": identifier,
-                "status": "uncertain" if identifier == 1 else "complete",
-                "messages": (
-                    [
-                        {"message_type": "warning", "problem": "Mesaj sintetic unu."},
-                        {"message_type": "interaction", "problem": "Mesaj sintetic doi."},
-                    ]
-                    if identifier == 1
-                    else []
-                ),
-            }
         if any(c["herb_id"] == 1 for c in payload.get("candidates", [])):
             assert len(next(c["mentions"] for c in payload["candidates"] if c["herb_id"] == 1)) == 2
         result = {
@@ -471,28 +457,6 @@ def test_top_limits_species_before_alias_join_and_orders_ties(catalog):
                 for c in payload.get("candidates", [])
             }
         }
-        if "candidates" not in payload:
-            del result["relations"]
-        if "safety_targets" in payload:
-            result["warnings"] = {
-                target["id"]: {
-                    "status": "complete" if target["certain"] else "unclear",
-                    "items": (
-                        [
-                            {
-                                "kind": "adverse_effect",
-                                "passage_ids": ["unknown"],
-                                "focus_id": "unknown",
-                                "summary": "Afirmatie nesustinuta.",
-                                "partners": [],
-                            }
-                        ]
-                        if target["herb_id"] == 3 and target["certain"]
-                        else []
-                    ),
-                }
-                for target in payload["safety_targets"]
-            }
         return result
 
     client.complete_json.side_effect = classify_source
@@ -505,37 +469,12 @@ def test_top_limits_species_before_alias_join_and_orders_ties(catalog):
         assert analyzed["batches"] == 1 and analyzed["requests"] == 0
         client.complete_json.assert_not_called()
         first = run_positive_ranking(config)
+        # Product safety is level 2's alone (review 2026-12-15, C5): level 1 asks nothing else.
         assert first["status"] == "ready" and first["requests"] == 1
-        assert first["warnings_only_ai_requests"] > 0
-        assert first["product_safety_ai_requests"] == first["safety_products_total"]
-        with db.get_pool().connection() as connection:
-            assert (
-                connection.execute(
-                    "SELECT count(*) FROM herb_product_safety_results "
-                    "WHERE run_id=%s AND herb_id=1 AND status='uncertain'",
-                    (first["run_id"],),
-                ).fetchone()[0]
-                > 0
-            )
-            assert (
-                connection.execute(
-                    "SELECT count(*) FROM herb_safety_messages WHERE problem=%s",
-                    ("Afirmatie inexistenta",),
-                ).fetchone()[0]
-                == 0
-            )
         with pytest.raises(ApplicationError):
             list_top_herbs(300)
         second = run_positive_ranking(config)
         assert second["requests"] == 0 and second["cache_hits"] == 3
-        assert second["warnings_only_ai_requests"] == 0
-        with patch(
-            "backend.ai.herb_product_safety_repository.ProductSafetyRepository.cached",
-            return_value={},
-        ):
-            only_warnings = run_positive_ranking(config)
-        assert only_warnings["requests"] == 0
-        assert only_warnings["warnings_only_ai_requests"] > 0
         assert run_positive_ranking(config, resume=first["run_id"])["status"] == "ready"
         # The repository alone publishes without deleting the superseded runs (P3), so the
         # conflict stays observable; the full publication below then deletes them.
@@ -550,46 +489,8 @@ def test_top_limits_species_before_alias_join_and_orders_ties(catalog):
                 (first["run_id"],)
             ]
         assert run_positive_ranking(config, analyze=True)["batches"] == 0
-    expected_calls = (
-        1 + first["warnings_only_ai_requests"] + only_warnings["warnings_only_ai_requests"]
-    )
+    expected_calls = 1
     assert client.complete_json.call_count == expected_calls
-    from backend.ai.herb_safety import lookup_herb_safety, lookup_herb_safety_evidence
-    from scripts.herb_safety_index import run_safety_index
-
-    with (
-        patch(
-            "scripts.herb_product_safety_index.model_digest",
-            side_effect=AssertionError("model lookup"),
-        ),
-        redirect_stdout(io.StringIO()),
-    ):
-        safety_analysis = run_safety_index(config, analyze=True)
-        assert safety_analysis["ai_requests_sent_total"] == 0
-        assert safety_analysis["estimated_warning_requests"] == 0
-        assert safety_analysis["safety_cache_hits"] > 0
-        with patch("scripts.herb_product_safety_index.model_digest", return_value="a" * 64):
-            assert run_safety_index(config, publish=first["safety_run_id"])["status"] == "published"
-
-    safety_details = lookup_herb_conditions("matricaria chamomilla")
-    assert safety_details["warningsStatus"] == "partial"
-    assert safety_details["warningsCount"] == 2
-    safety_page = lookup_herb_safety(safety_details["herbId"], safety_details["safetyRunId"])
-    assert len(safety_page["warnings"]) == 2
-    assert safety_page["warningsCount"] == 2 and safety_page["nextOffset"] is None
-    assert all(warning["sourcesCount"] == 0 for warning in safety_page["warnings"])
-    with pytest.raises(ApplicationError) as knowledge_source:
-        lookup_herb_safety_evidence(
-            safety_details["herbId"],
-            safety_details["safetyRunId"],
-            warning_id=safety_page["warnings"][0]["id"],
-        )
-    assert knowledge_source.value.code == "HERB_SAFETY_UNAVAILABLE"
-    with pytest.raises(ApplicationError) as foreign_warning:
-        lookup_herb_safety_evidence(
-            3, safety_details["safetyRunId"], warning_id=safety_page["warnings"][0]["id"]
-        )
-    assert foreign_warning.value.code == "HERB_SAFETY_UNAVAILABLE"
     from backend.ai.herb_caution_repository import CautionRepository
 
     warnings = lookup_herb_conditions("mentha aquatica")
@@ -673,7 +574,7 @@ def test_top_limits_species_before_alias_join_and_orders_ties(catalog):
             replace(bounded, herb_association_ai_max_requests=3), resume=failed_run
         )
         assert resumed["requests"] == 1 and resumed["cache_hits"] == 2
-        assert failing_client.complete_json.call_count == 3 + resumed["warnings_only_ai_requests"]
+        assert failing_client.complete_json.call_count == 3
     assert len(list_top_herbs(300)) == 6
     assert [row["latin"] for row in list_top_herbs(2)] == [
         "matricaria chamomilla",

@@ -28,7 +28,6 @@ from backend.config import settings as default_settings
 from backend.core.contracts import (
     HerbCautionStatus,
     HerbHighlight,
-    HerbSafetyEvidencePage,
     HerbSafetyKind,
     HerbSafetyPage,
     ReportHerbSafety,
@@ -65,10 +64,6 @@ def require_run(connection: Connection, run_id: str, settings: Settings) -> None
         raise unavailable(status == "stale")
     if active != run_id:
         raise unavailable(True)
-
-
-def source_unavailable() -> ApplicationError:
-    return ApplicationError("HERB_SAFETY_UNAVAILABLE", tr("errors.herb_safety_unavailable"), 404)
 
 
 def lookup_herb_safety(
@@ -229,15 +224,3 @@ def warning_highlights(
         counts = [count + change for count, change in zip(counts, delta, strict=True)]
         previous = position
     return result
-
-
-def lookup_herb_safety_evidence(
-    herb_id: int,
-    run_id: str,
-    *,
-    warning_id: str,
-    offset: int = 0,
-    settings: Settings = default_settings,
-) -> HerbSafetyEvidencePage:
-    # Model knowledge has no local evidence; the legacy authenticated route must not invent it.
-    raise source_unavailable()

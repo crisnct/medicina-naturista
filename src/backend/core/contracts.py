@@ -608,24 +608,8 @@ class HerbSafetyPage(TypedDict):
     nextOffset: int | None
 
 
-class HerbSafetyEvidencePage(TypedDict):
-    herbId: int
-    safetyRunId: str
-    warningId: str
-    fragmentsCount: int
-    documentsCount: int
-    fragments: list[HerbEvidenceFragment]
-    nextOffset: int | None
-
-
 class LookupHerbSafety(Protocol):
     def __call__(self, herb_id: int, run_id: str, *, offset: int = 0) -> HerbSafetyPage: ...
-
-
-class LookupHerbSafetyEvidence(Protocol):
-    def __call__(
-        self, herb_id: int, run_id: str, *, warning_id: str, offset: int = 0
-    ) -> HerbSafetyEvidencePage: ...
 
 
 class RankedHerb(TypedDict):

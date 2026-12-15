@@ -25,7 +25,6 @@ from backend.core.contracts import (
     LookupHerbEvidence,
     LookupHerbImage,
     LookupHerbSafety,
-    LookupHerbSafetyEvidence,
     LookupKnowledgeLevel,
     ManageStudyCache,
     ReadLocalModels,
@@ -70,7 +69,6 @@ class Dependencies:
     herb_evidence: LookupHerbEvidence | None = None
     top_herbs_for_condition: ListTopHerbsForCondition | None = None
     herb_safety: LookupHerbSafety | None = None
-    herb_safety_evidence: LookupHerbSafetyEvidence | None = None
     model_runtime: ReportModelRuntime | None = None
     report_herb_safety: LoadReportHerbSafety | None = None
     local_models: ReadLocalModels | None = None

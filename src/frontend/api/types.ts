@@ -260,16 +260,6 @@ export interface HerbSafetyPage {
   nextOffset: number | null;
 }
 
-export interface HerbSafetyEvidencePage {
-  herbId: number;
-  safetyRunId: string;
-  warningId: string;
-  fragmentsCount: number;
-  documentsCount: number;
-  fragments: HerbEvidenceFragment[];
-  nextOffset: number | null;
-}
-
 export interface HerbEvidenceFragment {
   chunkId: number;
   document: string;

@@ -14,14 +14,13 @@ from typing import Any, Literal
 from backend.ai.herb_association_rules import content_hash
 from backend.ai.herbs import Herb
 from backend.config import Settings, safety_vllm_choice
-from backend.core.language import current_language, read_prompt
+from backend.core.language import current_language
 
 logger = logging.getLogger("naturist.ai")
 MessageType = Literal["warning", "contraindication", "interaction"]
 MESSAGE_TYPES = ("warning", "contraindication", "interaction")
 MAX_CHARS = 240
 MAX_WORDS = 40
-PROMPT_PATH = Path(__file__).with_name("prompts") / "herb_product_safety_system.md"
 # One prompt for both languages and both model stages; it never follows the application language.
 BILINGUAL_PROMPT_PATH = (
     Path(__file__).with_name("prompts") / "herb_product_safety_bilingual_system.md"
@@ -66,54 +65,6 @@ def safety_identity_hash(herb: Herb) -> str:
 
 def catalog_identity(herbs: tuple[Herb, ...]) -> str:
     return content_hash([product_identity(herb) for herb in sorted(herbs, key=lambda h: h.id)])
-
-
-def product_prompt() -> str:
-    return read_prompt(PROMPT_PATH)
-
-
-def product_semantic(settings: Settings) -> dict[str, Any]:
-    return {
-        "version": 1,
-        "source": "model_knowledge",
-        "language": current_language(),
-        "prompt": content_hash(product_prompt()),
-        "validation_version": 1,
-        "max_chars": MAX_CHARS,
-        "max_words": MAX_WORDS,
-        "message_types": list(MESSAGE_TYPES),
-        "model": settings.herb_association_ai_model,
-        "temperature": 0,
-    }
-
-
-# Other products and corpus edits must not invalidate an unchanged product's answer.
-def product_cache_key(herb: Herb, semantic: dict[str, Any], digest: str) -> str:
-    return content_hash([product_identity(herb), semantic, digest])
-
-
-def product_response_schema(herb_id: int) -> dict[str, Any]:
-    return {
-        "type": "object",
-        "additionalProperties": False,
-        "required": ["herb_id", "status", "messages"],
-        "properties": {
-            "herb_id": {"type": "integer", "const": herb_id},
-            "status": {"type": "string", "enum": ["complete", "uncertain"]},
-            "messages": {
-                "type": "array",
-                "items": {
-                    "type": "object",
-                    "additionalProperties": False,
-                    "required": ["message_type", "problem"],
-                    "properties": {
-                        "message_type": {"type": "string", "enum": list(MESSAGE_TYPES)},
-                        "problem": {"type": "string", "minLength": 1, "maxLength": MAX_CHARS},
-                    },
-                },
-            },
-        },
-    }
 
 
 @dataclass(frozen=True)
@@ -179,12 +130,6 @@ def validate_product_response(raw: Any, herb_id: int) -> ProductSafetyResult:
         message = ProductSafetyMessage(item["message_type"], clean_problem(item["problem"]))
         messages[message.identity] = message
     return ProductSafetyResult(herb_id, raw["status"], tuple(messages.values()))
-
-
-def serialize_product(herb: Herb) -> str:
-    return json.dumps(
-        {"product": product_identity(herb)}, ensure_ascii=False, separators=(",", ":")
-    )
 
 
 # --- Bilingual extension: one answer per product serves both languages. ---
@@ -472,12 +417,11 @@ RUNTIME_KEYS = (
 )
 
 
-# Whether a stored generation can still be read by this process: exact for the single-product
-# flow, and language plus message format for the bilingual extension.
+# Whether a stored generation can still be read by this process: language plus message format of
+# the bilingual extension. A generation of the old single-product flow is no longer read (review
+# 2026-12-15, C5).
 def semantic_is_current(stored: Any, settings: Settings) -> bool:
-    if not isinstance(stored, dict):
+    if not isinstance(stored, dict) or stored.get("version") != BILINGUAL_VERSION:
         return False
-    if stored.get("version") != BILINGUAL_VERSION:
-        return bool(stored == product_semantic(settings))
     expected = run_semantic(settings, current_language(), ())
     return all(stored.get(key) == expected[key] for key in RUNTIME_KEYS)

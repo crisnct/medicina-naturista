@@ -14,7 +14,7 @@ from typing import Any
 from backend.ai import index_constants
 from backend.ai.embedding_model import DEFAULT_MODEL, get_profile
 from backend.ai.herb_association_classification import semantic_config
-from backend.ai.herb_product_safety import STAGES, product_semantic, run_semantic
+from backend.ai.herb_product_safety import STAGES, run_semantic
 from backend.ai.index_state import passage_profile
 from backend.config import Settings
 from backend.core.language import LANGUAGES, language_scope
@@ -59,18 +59,14 @@ def safety_model(settings: Settings) -> str:
     return settings.herb_safety_generation_model or settings.herb_association_ai_model
 
 
-# With the bilingual extension, what its runs are made with (run_semantic: the prompt, the
-# validation and filter versions, the model and the products); without it, the single-product
-# flow's semantics, as before (plan 2026-12-11, F1).
+# What the bilingual extension's runs are made with (run_semantic: the prompt, the validation and
+# filter versions, the model and the products; plan 2026-12-11, F1). The single-product flow is
+# gone (review 2026-12-15, C5): without the extension level 2 builds nothing.
 def safety_prompt_sha256(settings: Settings) -> str:
     semantic = {}
     for language in LANGUAGES:
         with language_scope(language):
-            semantic[language] = (
-                run_semantic(settings, language, STAGES)
-                if settings.herb_safety_extension_products
-                else product_semantic(settings)
-            )
+            semantic[language] = run_semantic(settings, language, STAGES)
     return _sha256(
         [
             settings.herb_safety_extension_products,

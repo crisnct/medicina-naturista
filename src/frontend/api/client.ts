@@ -14,7 +14,6 @@ import type {
   AdminNotice,
   HerbEvidenceKind,
   HerbSafetyPage,
-  HerbSafetyEvidencePage,
   KnowledgeAncestorsPage,
   KnowledgeFilters,
   KnowledgeItemsPage,
@@ -262,8 +261,6 @@ export const api = {
   getReportModels: () => request<ReportModelsResponse>("/api/report-models"),
   getHerbSafety: (groupId: string, offset: number, signal: AbortSignal) =>
     request<HerbSafetyPage>(`/api/herb-safety/${encodeURIComponent(groupId)}?${new URLSearchParams({ offset: String(offset) })}`, { signal }),
-  getHerbSafetyEvidence: (groupId: string, warningId: string, offset: number, signal: AbortSignal) =>
-    request<HerbSafetyEvidencePage>(`/api/herb-safety/${encodeURIComponent(groupId)}/evidence?${new URLSearchParams({ warningId, offset: String(offset) })}`, { signal }),
   getReportDurationEstimate: (model: ReportModel, characters: number, signal: AbortSignal, effort?: ReportEffort) =>
     request<ReportDurationEstimate>(`/api/report-duration-estimate?${new URLSearchParams({ model, characters: String(characters), ...(effort ? { effort } : {}) })}`, {
       signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),

@@ -32,8 +32,7 @@ from backend.ai.herb_association_rules import (
 from backend.ai.herb_association_scope import LocalConditionScope
 from backend.ai.herb_caution_repository import CautionRepository
 from backend.ai.herb_positive_repository import PositiveRepository, Snapshot
-from backend.ai.herb_product_safety_repository import ProductSafetyRepository
-from backend.config import Settings, parse_safety_scope
+from backend.config import Settings
 from backend.core.operation_context import OperationBudget, checkpoint, operation_budget
 from scripts.herb_index_requests import (
     emit_index_event,
@@ -42,7 +41,6 @@ from scripts.herb_index_requests import (
     model_digest,
     write_when_free,
 )
-from scripts.herb_product_safety_index import ProductSafetyCoordinator
 from scripts.herb_safety_index import format_duration, workflow_progress
 
 # The decision of a part the model never answered: too large for a request (review 2026-12-15, P6).
@@ -58,7 +56,6 @@ def run_positive_ranking(
     resume: str | None = None,
     repository: PositiveRepository | None = None,
     caution_repository: CautionRepository | None = None,
-    safety_repository: ProductSafetyRepository | None = None,
     cancel: Callable[[], None] | None = None,
     on_progress: Callable[[Mapping[str, Any]], None] | None = None,
     herb_limit: int | None = None,
@@ -79,13 +76,10 @@ def run_positive_ranking(
     if repository is None:
         repository = PositiveRepository()
         caution_repository = caution_repository or CautionRepository(repository.pool)
-        safety_repository = safety_repository or ProductSafetyRepository(repository.pool)
     caution = caution_repository
-    safety = safety_repository
-    # The bilingual extension owns safety generations through its explicit commands, so the
-    # ranking must neither prepare nor publish a single-product generation beside it.
-    if parse_safety_scope(settings.herb_safety_extension_products).mode != "off":
-        safety = None
+    # Product safety is level 2's alone (the bilingual extension, HERB_SAFETY_EXTENSION_PRODUCTS):
+    # the old single-product flow that ran inside this level when it was empty is gone (review
+    # 2026-12-15, C5).
     started = time.monotonic()
     stage_seconds: dict[str, float] = {}
 
@@ -101,21 +95,16 @@ def run_positive_ranking(
         "progress_stage": "analysis",
         "stage_seconds": stage_seconds,
     }
-    safety_coordinator: ProductSafetyCoordinator | None = None
     stopped = threading.Event()
 
     def progress() -> None:
         elapsed = time.monotonic() - started
-        warning_metrics = (
-            safety_coordinator.progress_metrics() if safety_coordinator is not None else None
-        )
-        metrics = workflow_progress(counters, elapsed, warning_metrics)
+        metrics = workflow_progress(counters, elapsed, None)
         emit_index_event(
             {
                 **{key: value for key, value in counters.items() if key != "elapsed_seconds"},
                 "association_ai_requests": counters["requests"],
-                "ai_requests_sent_total": counters["requests"]
-                + counters.get("warnings_only_ai_requests", 0),
+                "ai_requests_sent_total": counters["requests"],
                 "elapsed(hh:mm:ss)": format_duration(elapsed),
                 **metrics,
             }
@@ -130,9 +119,7 @@ def run_positive_ranking(
     try:
         with operation_budget(
             OperationBudget(
-                started
-                + settings.herb_association_build_timeout_seconds
-                + (settings.herb_safety_build_timeout_seconds if safety is not None else 0),
+                started + settings.herb_association_build_timeout_seconds,
                 time.monotonic,
                 cancel or (lambda: None),
             )
@@ -148,10 +135,7 @@ def run_positive_ranking(
                         caution_run = caution.prepare(publish, settings, source)["run_id"]
                     caution.publish(caution_run, settings, positive_digest=publication_digest)
                     counters["caution_run_id"] = caution_run
-                if safety is not None and safety.is_ready(publish):
-                    safety.publish(publish, settings, digest=publication_digest)
-                    counters["safety_run_id"] = publish
-                # After the caution and safety generations, so none is left pointing at a deleted run.
+                # After the caution generation, so none is left pointing at a deleted run.
                 counters["superseded_runs_deleted"] = repository.delete_superseded(publish)
                 timed("publication", started)
                 counters.update(run_id=publish, status="published")
@@ -299,18 +283,6 @@ def run_positive_ranking(
                 raise ValueError("POSITIVE_REQUEST_LIMIT")
             assert digest is not None
             state = repository.create_run(counters["run_id"], data, semantic, digest, bool(resume))
-            safety_coordinator = (
-                ProductSafetyCoordinator(
-                    settings,
-                    safety,
-                    counters["run_id"],
-                    digest,
-                    resume=bool(resume) or state["status"] == "ready",
-                    counters=counters,
-                )
-                if safety is not None
-                else None
-            )
             if state["status"] == "ready":
                 if caution is not None:
                     counters["progress_stage"] = "caution_preparation"
@@ -320,10 +292,6 @@ def run_positive_ranking(
                             "run_id"
                         ]
                     counters["caution_run_id"] = caution_run
-                if safety_coordinator is not None:
-                    safety_coordinator.prepare(
-                        client_factory=make_client, digest_verifier=model_digest
-                    )
                 counters["status"] = "ready"
                 return counters
             counters["progress_stage"] = "associations"
@@ -439,8 +407,6 @@ def run_positive_ranking(
                     caution_unknown_count=projected_run["unknown_count"],
                 )
                 timed("caution", stage)
-            if safety_coordinator is not None:
-                safety_coordinator.prepare(client_factory=make_client, digest_verifier=model_digest)
             counters["status"] = "ready"
             return counters
     except Exception as error:
@@ -496,8 +462,5 @@ def refresh_positive_ranking(
         completed=prepared["completed"],
         ai_requests_sent_total=prepared["requests"],
     )
-    published["warnings_only_ai_requests"] = prepared.get("warnings_only_ai_requests", 0)
-    published["product_safety_ai_requests"] = prepared.get("product_safety_ai_requests", 0)
-    published["ai_requests_sent_total"] += published["warnings_only_ai_requests"]
     emit_index_event({"stage": "positive_ranking_summary", **published})
     return published
