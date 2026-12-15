@@ -629,7 +629,7 @@ learning_paused_for_report = "Learning is paused: a report with a local model is
 learning_last_failed = "The last L{level} run failed ({error}). Details in logs/knowledge-build.log."
 learning_last_failed_unknown = "unknown code"
 # Parameters: level
-learning_failed_herb_rankings = "The last L{level} run failed: the positive ranking, the prohibitions or the product safety messages do not match the current catalog or index. Details in logs/knowledge-build.log."
+learning_failed_herb_rankings = "The last L{level} run failed: the positive ranking does not match the current catalog or index. Details in logs/knowledge-build.log."
 learning_column_level = "Level"
 learning_column_status = "State"
 learning_column_progress = "Progress"

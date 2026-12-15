@@ -403,7 +403,7 @@ class Settings:
     herb_association_ai_model: str = "qwen3.5:9b"
     herb_association_ai_max_units: int = 6
     herb_association_ai_max_pairs: int = 20
-    herb_association_ai_max_input_chars: int = 200000
+    herb_association_ai_max_input_chars: int = 100000
     herb_association_ai_max_passage_chars: int = 1000
     herb_association_ai_context_tokens: int = 32768
     herb_association_ai_max_output_tokens: int = 2048

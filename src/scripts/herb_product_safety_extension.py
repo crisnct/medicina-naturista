@@ -51,7 +51,7 @@ from backend.core.report_models import ReportModel
 from scripts.herb_index_requests import index_batch, make_client, model_digest
 from scripts.herb_safety_index import batch_progress
 
-FILTER_REPORT = Path("aiWork") / "herb_safety_filtered.json"
+FILTER_REPORT = Path(__file__).resolve().parents[2] / "aiWork" / "herb_safety_filtered.json"
 # Tokens are estimated from UTF-8 bytes, as everywhere else in the codebase.
 BYTES_PER_TOKEN = 3
 INPUT_RESERVE_TOKENS = 512

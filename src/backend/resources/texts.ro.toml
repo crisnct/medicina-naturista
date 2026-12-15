@@ -658,7 +658,7 @@ learning_paused_for_report = "Învățarea e în pauză: un raport cu model loca
 learning_last_failed = "Ultima rulare L{level} a eșuat ({error}). Detalii în logs/knowledge-build.log."
 learning_last_failed_unknown = "cod necunoscut"
 # Parameters: level
-learning_failed_herb_rankings = "Ultima rulare L{level} a eșuat: clasamentul mențiunilor favorabile, interdicțiile sau atenționările produselor nu corespund catalogului sau indexului actual. Detalii în logs/knowledge-build.log."
+learning_failed_herb_rankings = "Ultima rulare L{level} a eșuat: clasamentul mențiunilor favorabile nu corespunde catalogului sau indexului actual. Detalii în logs/knowledge-build.log."
 learning_column_level = "Nivel"
 learning_column_status = "Stare"
 learning_column_progress = "Progres"

@@ -710,6 +710,8 @@ def build_themes(
                 + ", ".join(grouped.failed)
                 + ")"
             )
+        # A resumed run whose grouping now passes no longer reports the earlier failure.
+        counters.pop("gates_failed", None)
         herbs, conditions = repository.catalog_entries()
         linker = CatalogLinker.build(herbs, conditions)
         plans = theme_plans(repository, grouped, language)

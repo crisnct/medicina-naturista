@@ -144,8 +144,9 @@ def merge_quotes(*parts: dict[str, list[list[int]]]) -> dict[str, list[list[int]
 
 
 # The generations the dossiers are read from: when all are unchanged (with the same model and
-# prompt), a published level 4 is up to date. A ranking that is missing or stale (after a catalog or
-# index change) stops the build with a code the learning window shows.
+# prompt), a published level 4 is up to date. A positive ranking that is missing or stale (after a
+# catalog or index change) stops the build with a code the learning window shows; missing
+# prohibitions or safety messages are only recorded as absent.
 def source_generations(settings: Settings, l1_run_id: int, index_generation: str) -> dict[str, Any]:
     with index_reader() as (connection, _):
         try:
@@ -154,8 +155,8 @@ def source_generations(settings: Settings, l1_run_id: int, index_generation: str
             safety, _safety_status = active_product_safety_run(connection, settings)
         except ApplicationError as exc:
             raise RuntimeError(
-                "KNOWLEDGE_HERB_RANKINGS_UNAVAILABLE: the positive ranking, the prohibitions or the "
-                "safety messages are missing or outdated for the current catalog and index"
+                "KNOWLEDGE_HERB_RANKINGS_UNAVAILABLE: the positive ranking is missing or outdated "
+                "for the current catalog and index"
             ) from exc
     return {
         "l1_run_id": l1_run_id,
