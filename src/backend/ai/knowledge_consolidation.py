@@ -12,8 +12,9 @@ links nothing and warns of nothing is kept only when one of its terms already ha
 catalog entity.
 
 The relation of a fact is not always the claim's: `treats` joins `helps` (the fact says `strength`),
-a product that `causes` something has a `side_effect`, its lack `deficiency_causes`, and a
-`property` that is a catalog condition is a use. A fact counts its claims, its distinct documents
+a product's lack that `causes` something is `deficiency_causes`, and a `property` that is a catalog
+condition is a use. A product's side effects and its other `causes` are left out (plan N1): level 3
+looks for what remedies do for a condition, levels 1 and 2 hold the warnings. A fact counts its claims, its distinct documents
 and the claims against it (the opposite polarity on the same pair, or the same claim denied): a
 conflict, like `mixed` in herb_positive. It weighs the distinct books that support it by the
 trust of their folder, and keeps the opposing books apart (`against_weight`): a conflict never
@@ -46,7 +47,7 @@ from backend.ai.knowledge_node_kinds import PERSON, TYPED_KINDS
 
 # Bumped when the meaning of the facts or edges changes: a published level 3 without this version is
 # outdated, and the next start consolidates a new run (the extraction comes from the cache).
-CONSOLIDATION_VERSION = 9
+CONSOLIDATION_VERSION = 10
 # Relations between two concepts; `dose` and `preparation` qualify a subject and stay facts only. The
 # warnings, the interactions and most causes are told by the fact alone (knowledge_edges).
 GRAPH_RELATIONS = frozenset(
@@ -777,6 +778,14 @@ def fact_relation(claim: Claim, src: str, dst: str) -> str:
     return relation
 
 
+# A product's side effect, or a `causes` of a product that is no lack (plan N1): no fact. The causes
+# between conditions and from a microbe stay; `symptom_of` and the microbe chains rest on them.
+def _product_harm(claim: Claim, placed: _Placed) -> bool:
+    return placed.relation == "side_effect" or (
+        placed.relation == "causes" and _of_product(claim, placed.src)
+    )
+
+
 def with_stated_cause(
     claim: Claim, display: Callable[[str], str], categories: Mapping[str, str]
 ) -> Claim:
@@ -1116,6 +1125,8 @@ def consolidate(
         if src is None or dst is None:
             continue
         placed = _Placed(claim, src, fact_relation(claim, src, dst), dst)
+        if _product_harm(claim, placed):
+            continue
         (anchored if _anchored(claim) else loose).append(placed)
     facts = _facts(anchored, display, categories)
     # The terms that an accepted fact joins to a catalog entity let the loose claims about them in,
