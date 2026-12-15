@@ -35,7 +35,8 @@ from backend.core.score_formula import (
 #   B lexical   : L = the rank (1 = best) of the fragment's BM25 for the user's comma-separated
 #                 expressions among the fragments the BM25 index finds; infinity when it is
 #                 not found (see lexical_query()); BM25 scores within +/- SEARCH_LEXICAL_TIE_TOLERANCE share a rank
-#   C semantic  : V = the rank (1 = best) of the fragment's cosine similarity to the message
+#   C semantic  : V = the rank (1 = best) of the fragment's cosine similarity to the message,
+#                 the best of its vector's and its windows' (see _COSINE_COLUMN)
 #                 (cosines within +/- 0.01 share a rank, see _SEMANTIC_VALUE)
 #                 among the fragments of the search; infinity below SEARCH_MIN_SEMANTIC_SIMILARITY
 #   D questions : Q = the same rank for the closest synthetic question of the fragment (the
@@ -321,7 +322,8 @@ def lexical_query(resolved: ResolvedQuery) -> tuple[str, dict[str, object]] | No
 
 # The whole search as ONE query, so Postgres does every step next to the data:
 #   pool      every fragment of the selected categories: P1/P2 from the indexed
-#             condition arrays and the exact cosine similarity to the query
+#             condition arrays and the exact cosine similarity to the query (the best of the
+#             fragment's vector and its windows')
 #   lex       the fragments the BM25 index finds for the lexical query (see
 #             lexical_query()) with their BM25 score and its rank (lex_rank)
 #   questions the closest L3 question of every fragment that has questions: the highest
@@ -397,7 +399,14 @@ _CONDITION_COLUMNS = """(primary_medical_conditions && %(conditions)s::text[])::
            (secondary_medical_conditions && %(conditions)s::text[])::int AS p2"""
 _NO_CONDITION_COLUMNS = "0 AS p1, 0 AS p2"
 
-_COSINE_COLUMN = "-(embedding <#> %(vector)s) AS cosine"
+# The fragment's cosine is the best of its own vector's and those of its windows (D21): a long
+# fragment's vector is the mean of its windows, so a paragraph inside it is found by its window.
+# GREATEST ignores the NULL of a fragment of one window (no rows in chunk_windows); the windows are
+# halfvec, so the message's vector is cast to match, as for the questions.
+_COSINE_COLUMN = (
+    "GREATEST(-(embedding <#> %(vector)s), (SELECT max(-(w.embedding <#> %(vector)s::halfvec)) "
+    "FROM chunk_windows w WHERE w.chunk_id = chunks.chunk_id)) AS cosine"
+)
 _NO_COSINE_COLUMN = "NULL::double precision AS cosine"
 # The dense rank of the fragment's cosine band in the pool; a cosine below the minimum
 # (SEARCH_MIN_SEMANTIC_SIMILARITY) gets no rank, otherwise every fragment would get a finite

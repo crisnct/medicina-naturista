@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-15T12:23:39.841Z",
-    "fileCount": 1006,
+    "lastScanned": "2026-12-15T14:32:36.509Z",
+    "fileCount": 1007,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "0b94d03d4edb819de254764f8f42261df7f3d70ba40db9fe7ddd9289a0bb132e",
-    "storeUpdatedAt": "2026-12-15T12:23:39.854Z",
-    "rootHash": "9a7dfc2c646accff"
+    "renderedHash": "b44871e91dcf9207e1637999a9b1cb1e89014ee744917db3a916595a4414ecb4",
+    "storeUpdatedAt": "2026-12-15T14:32:36.564Z",
+    "rootHash": "e063049db21b9e25"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -2520,11 +2520,11 @@
     },
     "src/scripts/build_hybrid_index.py": {
       "description": "Incrementally sync a traceable, local-only hybrid index for a Markdown",
-      "tokens": 21205,
-      "hash": "7e0b232c605f15b9",
-      "size": 74225,
-      "mtimeMs": 1797337410280.5234,
-      "updatedAt": "2026-12-15T12:23:30.521Z",
+      "tokens": 21322,
+      "hash": "e9030726c74bacd7",
+      "size": 74634,
+      "mtimeMs": 1797345155641.7163,
+      "updatedAt": "2026-12-15T14:32:36.506Z",
       "source": "hook",
       "symbols": [
         {
@@ -2734,8 +2734,8 @@
           "name": "sha256_file",
           "kind": "fn",
           "startLine": 898,
-          "endLine": 1750,
-          "tokens": 10538
+          "endLine": 1755,
+          "tokens": 10653
         }
       ]
     },
@@ -30029,6 +30029,15 @@
           "tokens": 936
         }
       ]
+    },
+    "src/backend/migrations/091_chunk_windows.sql": {
+      "description": "The vectors of the windows of a long fragment (review 2026-12-15, D21). A fragment longer than one",
+      "tokens": 379,
+      "hash": "ca9b6066536d0cb6",
+      "size": 1421,
+      "mtimeMs": 1797345137598.9421,
+      "updatedAt": "2026-12-15T14:32:18.445Z",
+      "source": "hook"
     }
   },
   "preamble": [

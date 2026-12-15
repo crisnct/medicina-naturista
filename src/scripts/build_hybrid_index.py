@@ -935,7 +935,8 @@ def _embedding_context(chunk: Chunk) -> str:
 # Model inputs for one chunk: its context line plus the passage text, written as
 # the model's profile wants a passage. A passage longer than profile.max_chars is
 # cut into overlapping windows, so the model does not silently truncate it and
-# drop the tail; the windows' vectors are averaged back into one by embed_chunks().
+# drop the tail; the windows' vectors are averaged back into one by embed_chunks(), and kept in
+# chunk_windows when there are several (D21).
 def _embedding_windows(chunk: Chunk, profile: EmbeddingProfile) -> list[str]:
     context = _embedding_context(chunk)
     text = chunk.text
@@ -1021,7 +1022,7 @@ def embed_chunks(
     progress_interval_seconds: float = PROGRESS_INTERVAL_SECONDS,
     clock: Callable[[], float] | None = None,
     gpu_usage: Callable[[], str] | None = None,
-    on_chunk: Callable[[int, np.ndarray], None] | None = None,
+    on_chunk: Callable[[int, np.ndarray, tuple[np.ndarray, ...]], None] | None = None,
     on_progress: Callable[[int, int], None] | None = None,
 ) -> np.ndarray:
     if progress_interval_seconds <= 0:
@@ -1040,6 +1041,9 @@ def embed_chunks(
     for owner in owners:
         remaining[owner] += 1
     window_counts = list(remaining)
+    # The normalized windows of a fragment of several windows, held until its last one comes
+    # (they come in order) and handed to on_chunk with the fragment's vector (D21).
+    windows: dict[int, list[np.ndarray]] = {}
 
     embeddings = np.zeros((total, profile.dimension), dtype=np.float32)
     started = monotonic()
@@ -1062,6 +1066,8 @@ def embed_chunks(
         owner = owners[processed - 1]
         # A chunk's vector is the re-normalized mean of its windows' vectors.
         embeddings[owner] += window / norm
+        if on_chunk is not None and window_counts[owner] > 1:
+            windows.setdefault(owner, []).append(window / norm)
         remaining[owner] -= 1
         if remaining[owner] == 0:
             chunk_norm = np.linalg.norm(embeddings[owner])
@@ -1069,7 +1075,7 @@ def embed_chunks(
                 raise RuntimeError("Windowed embedding produced a non-finite or zero vector")
             embeddings[owner] /= chunk_norm
             if on_chunk is not None:
-                on_chunk(owner, embeddings[owner])
+                on_chunk(owner, embeddings[owner], tuple(windows.pop(owner, ())))
         if on_progress is not None:
             on_progress(processed, window_total)
         now = monotonic()
@@ -1104,7 +1110,11 @@ def embed_chunks(
 
 # Replace one document inside the caller-owned publication transaction.
 def _write_document(
-    connection, source: SourceFile, chunks: Sequence[Chunk], embeddings: np.ndarray
+    connection,
+    source: SourceFile,
+    chunks: Sequence[Chunk],
+    embeddings: np.ndarray,
+    windows: Sequence[tuple[np.ndarray, ...]] = (),
 ) -> None:
     # category_id is not written here: it's a GENERATED column in Postgres,
     # always derived from relative_path/source_relative_path (see db.py's
@@ -1139,14 +1149,15 @@ def _write_document(
             source.char_count,
         ),
     )
-    for chunk, embedding in zip(chunks, embeddings):
-        connection.execute(
+    for position, (chunk, embedding) in enumerate(zip(chunks, embeddings)):
+        chunk_id = connection.execute(
             """
             INSERT INTO chunks
                 (source_relative_path, source_absolute_path, source_sha256, line_start, line_end,
                  heading, text, text_sha256, char_count, embedding,
                  business_category, primary_medical_conditions, secondary_medical_conditions, language)
             VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, %s,%s,%s,%s)
+            RETURNING chunk_id
             """,
             (
                 chunk.source_relative_path,
@@ -1164,7 +1175,15 @@ def _write_document(
                 list(chunk.secondary_medical_conditions),
                 chunk.language,
             ),
-        )
+        ).fetchone()[0]
+        chunk_windows = windows[position] if position < len(windows) else ()
+        if chunk_windows:
+            with connection.cursor() as cursor:
+                cursor.executemany(
+                    "INSERT INTO chunk_windows (chunk_id, position, embedding) "
+                    "VALUES (%s,%s,%s::vector::halfvec)",
+                    [(chunk_id, index, vector) for index, vector in enumerate(chunk_windows)],
+                )
 
 
 # The embedding input of a chunk is its category and file name (both from the path), its heading
@@ -1173,11 +1192,24 @@ def _chunk_key(chunk: Chunk) -> tuple[str, str, str]:
     return chunk.source_relative_path, chunk.heading, chunk.text_sha256
 
 
+def _as_array(vector) -> np.ndarray:
+    return np.asarray(
+        vector.to_numpy() if hasattr(vector, "to_numpy") else vector, dtype=np.float32
+    )
+
+
 # Stored vectors that are still valid, when only the dictionary differs from the last sync. A new
 # model, dimension, passage profile or text representation changes the vectors, so none is reused.
+# Each comes with its windows' vectors (D21); a fragment longer than one window whose windows are
+# not stored is not reused, so it is embedded again and its windows are kept. Only the keys asked
+# for are returned, so the windows of the other fragments are never read.
 def _stored_embeddings(
-    connection, stored: Mapping[str, str], expected: Mapping[str, str], profile: EmbeddingProfile
-) -> dict[tuple[str, str, str], np.ndarray]:
+    connection,
+    stored: Mapping[str, str],
+    expected: Mapping[str, str],
+    profile: EmbeddingProfile,
+    wanted: Mapping[tuple[str, str, str], bool],
+) -> dict[tuple[str, str, str], tuple[np.ndarray, tuple[np.ndarray, ...]]]:
     if any(stored.get(key) != expected[key] for key in _VECTOR_KEYS):
         return {}
     if _embedding_dimension(connection) != profile.dimension:
@@ -1185,14 +1217,28 @@ def _stored_embeddings(
     # A document whose hash was cleared was not rewritten since the version changed: a run that
     # was stopped left its old chunks, whose vectors are not this version's.
     rows = connection.execute(
-        "SELECT c.source_relative_path, c.heading, c.text_sha256, c.embedding FROM chunks c "
-        "JOIN documents d ON d.relative_path = c.source_relative_path WHERE d.sha256 <> ''"
+        "SELECT c.chunk_id, c.source_relative_path, c.heading, c.text_sha256, c.embedding "
+        "FROM chunks c JOIN documents d ON d.relative_path = c.source_relative_path "
+        "WHERE d.sha256 <> ''"
     ).fetchall()
+    found = {
+        (path, heading, digest): (chunk_id, vector)
+        for chunk_id, path, heading, digest, vector in rows
+        if (path, heading, digest) in wanted
+    }
+    windows: dict[int, list[np.ndarray]] = {}
+    long_ids = [chunk_id for key, (chunk_id, _) in found.items() if wanted[key]]
+    if long_ids:
+        for chunk_id, vector in connection.execute(
+            "SELECT chunk_id, embedding::vector FROM chunk_windows WHERE chunk_id = ANY(%s) "
+            "ORDER BY chunk_id, position",
+            (long_ids,),
+        ):
+            windows.setdefault(chunk_id, []).append(_as_array(vector))
     return {
-        (path, heading, digest): np.asarray(
-            vector.to_numpy() if hasattr(vector, "to_numpy") else vector, dtype=np.float32
-        )
-        for path, heading, digest, vector in rows
+        key: (_as_array(vector), tuple(windows.get(chunk_id, ())))
+        for key, (chunk_id, vector) in found.items()
+        if not wanted[key] or chunk_id in windows
     }
 
 
@@ -1540,6 +1586,7 @@ def _build_index(
     # being ready at once, so the documents are written in order too.
     vectors = np.empty((len(all_new_chunks), profile.dimension), dtype=np.float32)
     ready = np.zeros(len(all_new_chunks), dtype=bool)
+    windows: list[tuple[np.ndarray, ...]] = [()] * len(all_new_chunks)
     starts = [0]
     for _, document_chunks in pending:
         starts.append(starts[-1] + len(document_chunks))
@@ -1559,7 +1606,14 @@ def _build_index(
                 raise RuntimeError("INVALID_EMBEDDINGS")
             begin_publication()
             with connection.transaction():
-                _write_document(connection, source_file, all_new_chunks[first:last], block)
+                _write_document(
+                    connection,
+                    source_file,
+                    all_new_chunks[first:last],
+                    block,
+                    windows[first:last],
+                )
+                windows[first:last] = [()] * (last - first)
             written += 1
             if on_document is not None:
                 on_document(source_file, written, len(pending))
@@ -1567,8 +1621,9 @@ def _build_index(
             if stop is not None and stop():
                 raise BuildInterrupted()
 
-    def deliver(index: int, vector: np.ndarray) -> None:
+    def deliver(index: int, vector: np.ndarray, parts: tuple[np.ndarray, ...] = ()) -> None:
         vectors[index] = vector
+        windows[index] = parts
         ready[index] = True
         write_ready_documents()
 
@@ -1576,13 +1631,19 @@ def _build_index(
         _build_stage("embeddings")
         # A change of the condition dictionary alone re-reads every file, but a chunk with the same
         # path, heading and text has the same model input, so its stored vector is reused.
-        reusable = _stored_embeddings(connection, stored, expected, profile)
         keys = [_chunk_key(chunk) for chunk in all_new_chunks]
+        reusable = _stored_embeddings(
+            connection,
+            stored,
+            expected,
+            profile,
+            {key: len(chunk.text) > profile.max_chars for chunk, key in zip(all_new_chunks, keys)},
+        )
         to_embed = [chunk for chunk, key in zip(all_new_chunks, keys) if key not in reusable]
         positions = [index for index, key in enumerate(keys) if key not in reusable]
         for index, key in enumerate(keys):
             if key in reusable:
-                vectors[index] = reusable[key]
+                vectors[index], windows[index] = reusable[key]
                 ready[index] = True
         write_ready_documents()
         if to_embed:
@@ -1605,7 +1666,7 @@ def _build_index(
                 batch_size,
                 profile,
                 gpu_usage=gpu_usage,
-                on_chunk=lambda index, vector: deliver(positions[index], vector),
+                on_chunk=lambda index, vector, parts: deliver(positions[index], vector, parts),
                 on_progress=on_embedding,
             )
             server.stop()

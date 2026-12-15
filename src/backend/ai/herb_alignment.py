@@ -4,8 +4,11 @@ A Romanian and an English document are a pair when their file names match withou
 extensions (a name used twice in one language pairs with nothing). A translation keeps the headings
 but not the line numbers, so a pair with the same heading levels in the same order is aligned section
 by section: a Romanian line maps to the English line at the same relative place between the same two
-headings. Without matching headings, only documents ending on the same line are aligned, line for
-line. The headings are read from the files, as the fragments do not carry the empty sections.
+headings. When the levels differ somewhere (a heading added or dropped in one language), the headings
+are paired as a sequence (review 2026-12-15, D21): same level, in order, at nearly the same relative
+place in the document; the unpaired ones are skipped and the sections between two pairs are mapped
+the same way. Without any pair, only documents ending on the same line are aligned, line for line.
+The headings are read from the files, as the fragments do not carry the empty sections.
 """
 
 from __future__ import annotations
@@ -16,12 +19,15 @@ from bisect import bisect_right
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import numpy as np
 from psycopg import Connection
 
 from backend.config import settings
 
 _HEADING = re.compile(r"^(#{1,6})[ \t]")
 _EXTENSIONS = re.compile(r"(\.(md|pdf|docx?|gdoc|txt|rtf|epub|odt|html?))+$")
+# How far apart, as a share of each document's length, two headings may be and still be paired.
+_PLACE_TOLERANCE = 0.1
 
 
 @dataclass
@@ -66,6 +72,40 @@ def _headings(root: Path, document: _Document) -> list[tuple[int, int]]:
     ]
 
 
+# The heading pairs (Romanian line, English line) of the best sequence alignment: same level, in
+# order, each pair worth more the closer the two relative places are, none farther apart than
+# _PLACE_TOLERANCE. A weighted longest common subsequence, one numpy row at a time.
+def _paired_headings(
+    ro: list[tuple[int, int]], ro_last: int, en: list[tuple[int, int]], en_last: int
+) -> list[tuple[int, int]]:
+    if not ro or not en:
+        return []
+    ro_place = np.array([line for line, _ in ro], dtype=np.float64) / max(ro_last, 1)
+    en_place = np.array([line for line, _ in en], dtype=np.float64) / max(en_last, 1)
+    en_level = np.array([level for _, level in en])
+    best = np.zeros((len(ro) + 1, len(en) + 1))
+    for i, (_, level) in enumerate(ro, 1):
+        distance = np.abs(en_place - ro_place[i - 1])
+        worth = np.where(
+            (en_level == level) & (distance < _PLACE_TOLERANCE),
+            1 - distance / _PLACE_TOLERANCE,
+            0.0,
+        )
+        row = np.maximum(best[i - 1, 1:], best[i - 1, :-1] + worth)
+        best[i, 1:] = np.maximum.accumulate(row)
+    pairs = []
+    i, j = len(ro), len(en)
+    while i and j:
+        if best[i, j] == best[i - 1, j]:
+            i -= 1
+        elif best[i, j] == best[i, j - 1]:
+            j -= 1
+        else:
+            pairs.append((ro[i - 1][0], en[j - 1][0]))
+            i, j = i - 1, j - 1
+    return pairs[::-1]
+
+
 # The lines that correspond in the two documents, or None when nothing tells which do.
 def _anchors(romanian: _Document, english: _Document) -> tuple[list[int], list[int]] | None:
     ro = _headings(settings.documents_dir, romanian)
@@ -74,6 +114,12 @@ def _anchors(romanian: _Document, english: _Document) -> tuple[list[int], list[i
         return (
             [1, *(line for line, _ in ro), romanian.last + 1],
             [1, *(line for line, _ in en), english.last + 1],
+        )
+    pairs = _paired_headings(ro, romanian.last, en, english.last)
+    if pairs:
+        return (
+            [1, *(line for line, _ in pairs), romanian.last + 1],
+            [1, *(line for _, line in pairs), english.last + 1],
         )
     if romanian.last == english.last:
         return [1, romanian.last + 1], [1, english.last + 1]

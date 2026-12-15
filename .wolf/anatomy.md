@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-15T12:23:39.841Z
-> Files: 1006 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-15T14:32:36.509Z
+> Files: 1007 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -1163,6 +1163,7 @@
 - `086_drop_herb_positive_decision_caches.sql` — The Romanian rankings are republished from herb_positive_answers (plan 2026-12-11, F8), so what (~136 tok)
 - `089_consent_records.sql` — Proof of each consent given on the consent screen (plan 2026-12-13, G3; GDPR art. 7(1)). A row (~295 tok)
 - `090_herb_positive_pair_state.sql` — A product-condition pair is positive when at least one fragment recommends the product for the (~385 tok)
+- `091_chunk_windows.sql` — The vectors of the windows of a long fragment (review 2026-12-15, D21). A fragment longer than one (~379 tok)
 
 ## src/backend/persistence/
 
@@ -1278,7 +1279,7 @@
 
 - `backup_database.bat` (~552 tok)
 - `backup_database.ps1` — Declares Invoke (~403 tok)
-- `build_hybrid_index.py` — Incrementally sync a traceable, local-only hybrid index for a Markdown (~21205 tok)
+- `build_hybrid_index.py` — Incrementally sync a traceable, local-only hybrid index for a Markdown (~21322 tok)
 - `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 3 to 7, and the (~22470 tok)
 - `caution_herb_ranking.py` — Prepare and publish warning projections using indexed data and caches only, without AI. (~284 tok)
 - `clean_documents.py` — Rewrite Markdown source files in place so that the fragments sent to the AI (~20376 tok)

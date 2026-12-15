@@ -6462,3 +6462,9 @@ description: chronological action log per session, consolidated weekly
 | 14:23 | Edited src/backend/ai/herb_positive_repository.py | vector_send() → them() | ~123 |
 <!-- session:N2UzNzFmMWItZWY4MC00OTk3LTk1NjEtMGJhZTQ5YWEwMjM0 -->
 | 2026-12-15T12:24:32.589Z | P1: L0 keeps the index generation when no chunk is written; L1 manifest drops last_synced_utc and the vector hash | src/scripts/build_hybrid_index.py,src/backend/ai/herb_positive_repository.py,aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | ruff and mypy pass; tests not run |
+| 16:32 | Created src/backend/migrations/091_chunk_windows.sql | — | ~379 |
+| 16:32 | Edited src/scripts/build_hybrid_index.py | 3→3 lines | ~47 |
+| 16:32 | Edited src/scripts/build_hybrid_index.py | 3→6 lines | ~95 |
+| 16:32 | Edited src/scripts/build_hybrid_index.py | 9→11 lines | ~175 |
+<!-- session:N2UzNzFmMWItZWY4MC00OTk3LTk1NjEtMGJhZTQ5YWEwMjM0 -->
+| 2026-12-15T14:36:22.367Z | D21: window vectors kept in chunk_windows (migration 091), V = max of fragment and window cosines; RO-EN alignment pairs headings as a sequence | src/backend/migrations/091_chunk_windows.sql,src/scripts/build_hybrid_index.py,src/backend/ai/search.py,src/backend/ai/herb_alignment.py,README.md | ruff and mypy pass; tests not run |

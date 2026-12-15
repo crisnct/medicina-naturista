@@ -70,7 +70,8 @@ needs that check again. nDCG@10 (C only) 0.652 against 0.542 for the former 0.6B
 (condition in the chapter text) and D1 (everything else), using the PostgreSQL condition
 catalog. A fragment longer than `max_chars` is cut into **overlapping windows**
 (`step = max_chars - overlap_chars`) so the model cannot silently truncate the tail; the
-window vectors are averaged back into one vector per chunk. Each window is prefixed with
+window vectors are averaged back into one vector per chunk, and kept in `chunk_windows` when there
+are several: search takes the best cosine of the chunk and its windows. Each window is prefixed with
 the fragment's context line.
 
 If you change windowing, averaging, the context line, or the passage template, you have
