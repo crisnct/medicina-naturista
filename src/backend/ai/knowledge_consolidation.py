@@ -46,7 +46,7 @@ from backend.ai.knowledge_node_kinds import PERSON, TYPED_KINDS
 
 # Bumped when the meaning of the facts or edges changes: a published level 3 without this version is
 # outdated, and the next start consolidates a new run (the extraction comes from the cache).
-CONSOLIDATION_VERSION = 8
+CONSOLIDATION_VERSION = 9
 # Relations between two concepts; `dose` and `preparation` qualify a subject and stay facts only. The
 # warnings, the interactions and most causes are told by the fact alone (knowledge_edges).
 GRAPH_RELATIONS = frozenset(
@@ -275,7 +275,28 @@ _ROOT_SWAPS = (
     ("oase", "os"),
     ("oasa", "os"),
 )
-_ROOT_ENDINGS = ("ilor", "elor", "ului", "ile", "ele", "lor", "ul", "ii", "ei", "le", "a", "e", "i")
+# The "-ie" nouns lose the whole ending in every form, so "infectie", "infectia", "infectiei",
+# "infectii", "infectiile" and "infectiilor" share "infect" (plan P11).
+_ROOT_ENDINGS = (
+    "iilor",
+    "ilor",
+    "elor",
+    "ului",
+    "iile",
+    "ile",
+    "ele",
+    "lor",
+    "iei",
+    "ul",
+    "ii",
+    "ie",
+    "ia",
+    "ei",
+    "le",
+    "a",
+    "e",
+    "i",
+)
 ROOT_LETTERS = 4
 # Words that only announce a property: "efect laxativ" is "laxativ".
 _ROOT_HEADS = frozenset(
