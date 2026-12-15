@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Sequence
-from contextlib import AbstractContextManager
+from collections.abc import Callable, Iterable, Iterator, Sequence
+from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
@@ -32,7 +32,7 @@ from backend.config import Settings
 from backend.core.contracts import HerbCautionStatus, HerbLookupResult
 from backend.core.errors import ApplicationError
 from backend.core.language import current_language
-from backend.core.operation_context import checkpoint
+from backend.core.operation_context import checkpoint, remaining_timeout
 from backend.core.texts import tr
 
 
@@ -407,6 +407,20 @@ class ProductSafetyRepository:
             ).fetchall()
         return {keys[key]: validate_bilingual_product(raw, keys[key]) for key, raw in rows}
 
+    # The model's answers go only to the level 2 cache table, which no index reader or writer
+    # touches: an ordinary transaction, without the exclusive index lock (plan X13).
+    @contextmanager
+    def cache_transaction(self) -> Iterator[Connection]:
+        with (
+            self.pool().connection(timeout=remaining_timeout(5.0)) as connection,
+            connection.transaction(),
+        ):
+            connection.execute(
+                "SELECT set_config('statement_timeout',%s,true)",
+                (str(max(1, int(remaining_timeout(30) * 1000))),),
+            )
+            yield connection
+
     # Valid products of a batch are kept even when the rest of the batch is rejected.
     def save_stage(
         self,
@@ -416,7 +430,7 @@ class ProductSafetyRepository:
         digest: str | None,
     ) -> dict[int, BilingualResult]:
         saved: dict[int, BilingualResult] = {}
-        with self.transaction(write=True) as connection:
+        with self.cache_transaction() as connection:
             for herb, answer in answers:
                 checkpoint()
                 answer = validate_bilingual_product(answer.payload(), herb.id)

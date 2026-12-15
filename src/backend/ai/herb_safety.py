@@ -20,7 +20,7 @@ from backend.ai.herb_product_safety_repository import (
     active_product_safety_run as active_safety_run,
 )
 from backend.ai.herb_product_safety_repository import unavailable, valid_products
-from backend.ai.herb_repository import catalog_snapshot
+from backend.ai.herb_repository import catalog_snapshot, read_herbs
 from backend.ai.herbs import Herb
 from backend.ai.index_state import IndexUnavailable
 from backend.config import Settings
@@ -72,7 +72,7 @@ def lookup_herb_safety(
     try:
         with SafetyRepository().transaction() as connection:
             require_run(connection, run_id, settings)
-            valid = valid_products(connection, run_id)
+            valid = valid_products(connection, run_id, read_herbs(connection, [herb_id]))
             parameters = {
                 "run": run_id,
                 "herbs": [herb_id],

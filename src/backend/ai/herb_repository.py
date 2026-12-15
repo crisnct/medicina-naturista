@@ -62,10 +62,16 @@ def clear_herb_catalog_cache() -> None:
         _cache.clear()
 
 
-def read_herbs(connection: Connection) -> tuple[Herb, ...]:
-    rows = connection.execute(
+# `ids` reads only those products (none when no id is in the catalog), for a reader of one product.
+def read_herbs(connection: Connection, ids: Sequence[int] | None = None) -> tuple[Herb, ...]:
+    query = (
         "SELECT h.id, h.category, h.family, h.latin, h.ro, h.en, a.name, a.kind "
-        "FROM herbs h LEFT JOIN herb_aliases a ON a.herb_id = h.id ORDER BY h.id, a.id"
+        "FROM herbs h LEFT JOIN herb_aliases a ON a.herb_id = h.id"
+    )
+    rows = (
+        connection.execute(query + " ORDER BY h.id, a.id")
+        if ids is None
+        else connection.execute(query + " WHERE h.id = ANY(%s) ORDER BY h.id, a.id", (list(ids),))
     ).fetchall()
     records: dict[int, dict] = {}
     for herb_id, category, family, latin, ro, en, name, kind in rows:
@@ -110,6 +116,8 @@ def read_herbs(connection: Connection) -> tuple[Herb, ...]:
             key=lambda herb: (_normalize(herb.ro), _normalize(herb.latin), herb.id),
         )
     )
+    if ids is not None and not items:
+        return items
     problems = catalog_problems(items, source=False)
     if problems:
         logger.error("herb_catalog_unavailable stage=validate problems=%s", problems[:20])
