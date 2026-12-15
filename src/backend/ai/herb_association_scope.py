@@ -29,6 +29,25 @@ _INSTRUCTION = re.compile(
 _INTRODUCTION = re.compile(
     r"\b(?:[iî]n\s+)?(?:tratarea|tratamentul)\s+([^\n:;.()]{1,160})", re.IGNORECASE
 )
+# Diacritics folded one character for one, so offsets in the folded text are the source's.
+_FOLD = str.maketrans("ăâîșşțţĂÂÎȘŞȚŢ", "aaissttAAISSTT")
+
+
+# The model's name of a condition, found without diacritics and on the root of each word
+# (plan 2026-12-15, D20): "gastrita" also finds "gastritei"; a word of up to 4 letters stays exact.
+def _name_pattern(name: str) -> re.Pattern[str] | None:
+    words = re.findall(r"\w+", name.translate(_FOLD).lower())
+    if not words:
+        return None
+    parts = [
+        re.escape(word) + r"\b"
+        if len(word) <= 4
+        else re.escape(word[: max(4, len(word) - 2)]) + r"\w*"
+        for word in words
+    ]
+    return re.compile(r"\b" + r"\W+".join(parts), re.IGNORECASE)
+
+
 _MARKDOWN = re.compile(r"^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$")
 # "Icter (hepatita)": the parenthesis gives another name of the condition.
 _PARENTHESIS = re.compile(r"\s*([^()]+?)\s*\(([^()]+)\)\s*")
@@ -113,7 +132,10 @@ class LocalConditionScope:
                     scope_level = level if resolved else None
             offset += len(line)
         for match in _INTRODUCTION.finditer(unit.text):
-            markers[match.start()] = self.resolve(match[1])
+            # Only a named condition opens a scope; "tratamentul cu ceai" names none (D20).
+            resolved = self.resolve(match[1])
+            if resolved:
+                markers[match.start()] = resolved
         merged: list[tuple[int, frozenset[int]]] = []
         for position, diseases in sorted(markers.items()):
             if diseases and merged and diseases == merged[-1][1]:
@@ -151,18 +173,17 @@ class LocalConditionScope:
             return False
         evidence_start, evidence_end = evidence_quote
         positions: list[int] = []
+        folded = unit.text.translate(_FOLD)
         for name in dict.fromkeys(n for n in accepted if n):
+            pattern = _name_pattern(name)
+            if pattern is None:
+                continue
             found: list[int] = []
             if scope_quote is not None:
                 start, end = scope_quote
-                found = [
-                    start + m.start()
-                    for m in re.finditer(re.escape(name), unit.text[start:end], re.IGNORECASE)
-                ]
+                found = [start + m.start() for m in pattern.finditer(folded[start:end])]
             # Recover missing wire references only from the unchanged source itself.
-            positions += found or [
-                m.start() for m in re.finditer(re.escape(name), unit.text, re.IGNORECASE)
-            ]
+            positions += found or [m.start() for m in pattern.finditer(folded)]
         boundaries = self.boundaries(unit)
         starts = [start for start, _ in boundaries]
         for a, b in candidate.mentions or (candidate.mention,):

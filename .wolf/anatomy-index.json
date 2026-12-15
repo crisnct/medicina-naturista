@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-15T12:02:13.847Z",
-    "fileCount": 1005,
+    "lastScanned": "2026-12-15T12:17:18.017Z",
+    "fileCount": 1006,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "ed5df4496ac160a2a68a094c205d1e825924a86be9f828274abfd077aa783e42",
-    "storeUpdatedAt": "2026-12-15T12:02:13.860Z",
-    "rootHash": "c5d32be349ead274"
+    "renderedHash": "b2f2da6fb30d1c509f2ad04070f858b0af510a9b40df265ee94cbd433e990200",
+    "storeUpdatedAt": "2026-12-15T12:17:18.030Z",
+    "rootHash": "609bc8da69e86142"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -29969,6 +29969,59 @@
       "mtimeMs": 1797332200112.0122,
       "updatedAt": "2026-12-15T10:56:40.341Z",
       "source": "hook"
+    },
+    "src/backend/ai/herb_index_catalog.py": {
+      "description": "Catalog matching and fingerprints shared by association indexing and reading.",
+      "tokens": 2323,
+      "hash": "c80280459a2d3fba",
+      "size": 8129,
+      "mtimeMs": 1797337037765.345,
+      "updatedAt": "2026-12-15T12:17:18.016Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "normalize_herb_name",
+          "kind": "fn",
+          "startLine": 20,
+          "endLine": 39,
+          "tokens": 362
+        },
+        {
+          "name": "read_primary_names",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 45,
+          "tokens": 89
+        },
+        {
+          "name": "herb_inflected_names",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 69,
+          "tokens": 269
+        },
+        {
+          "name": "product_form_names",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 100,
+          "tokens": 398
+        },
+        {
+          "name": "fingerprint_rows",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 107,
+          "tokens": 60
+        },
+        {
+          "name": "read_index_catalogs",
+          "kind": "fn",
+          "startLine": 108,
+          "endLine": 183,
+          "tokens": 936
+        }
+      ]
     }
   },
   "preamble": [

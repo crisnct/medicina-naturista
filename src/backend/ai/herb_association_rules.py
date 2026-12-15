@@ -18,7 +18,7 @@ POSITIVE_RANKING_VERSION = 1
 # published result, in this file, herb_association_classification.py, herb_association_scope.py,
 # herb_positive_repository.py or the helpers they call (normalize_herb_name, make_condition). A
 # bump makes the published rankings outdated; comments and refactors need none.
-RULES_VERSION = 8
+RULES_VERSION = 9
 SCHEMA_VERSION = 8
 Label = Literal["positive", "caution", "mixed", "unclear"]
 LABELS = ("positive", "caution", "mixed", "unclear")
@@ -674,7 +674,8 @@ def _administered_recipe(unit: Unit) -> bool:
 
 
 # These complete source constructions describe composition, not a separate therapeutic use.
-def _descriptive_mention(unit: Unit, candidate: Candidate) -> bool:
+# "composition" or "deficiency" (a lack of the product named as a cause), else None.
+def _descriptive_mention(unit: Unit, candidate: Candidate) -> str | None:
     a, b = candidate.mention
     before_mention = normalize_herb_name(unit.text[max(0, a - 65) : a])
     after_mention = normalize_herb_name(unit.text[b : b + 80])
@@ -682,11 +683,11 @@ def _descriptive_mention(unit: Unit, candidate: Candidate) -> bool:
         re.search(r"\b(?:adauga|adaugati|indulceste|indulciti)\b", before_mention)
         and re.match(r"^(?:dupa gust|pentru (?:gust|indulcire))\b", after_mention)
     ):
-        return True
+        return "composition"
     if re.search(r"\bcu \d[\d ]* (?:mg|mcg)(?: de)?$", before_mention) and re.search(
         r"\bpentru (?:o ?)?absorbtie mai buna\b", after_mention
     ):
-        return True
+        return "composition"
     if (
         re.match(r"^\s*[-*+]?\s*legume\s*\(", unit.text, re.IGNORECASE)
         and re.search(r"\)\s*fierte\b", unit.text, re.IGNORECASE)
@@ -696,7 +697,7 @@ def _descriptive_mention(unit: Unit, candidate: Candidate) -> bool:
             normalize_herb_name(unit.text),
         )
     ):
-        return True
+        return "composition"
     for sentence in re.finditer(r"[^.!?]+(?:[.!?]|$)", unit.text):
         if not sentence.start() <= a < b <= sentence.end():
             continue
@@ -714,7 +715,7 @@ def _descriptive_mention(unit: Unit, candidate: Candidate) -> bool:
                 r"\b(?:consumati|luati|mancati|beti|folositi|administrati|recomand\w*)\b",
                 normalize_herb_name(parenthetical.group()),
             ):
-                return False
+                return None
         if active:
             continue
         before = normalize_herb_name(unit.text[sentence.start() : a])
@@ -727,19 +728,19 @@ def _descriptive_mention(unit: Unit, candidate: Candidate) -> bool:
                 normalize_herb_name(text),
             )
         ):
-            return True
+            return "composition"
         if re.search(
             r"\b(?:carenta|deficitul|deficit|deficienta|nivel(?:ul|uri|urile)? scazut\w*) "
             r"(?:de|in)$",
             before,
         ):
-            return True
+            return "deficiency"
         if re.match(
             r"^(?:[qoui] )?(?:urmatoarele alimente au\b.*?\bcontinut\b|"
             r"alimente cu continut\b)",
             outside_parentheses,
         ):
-            return True
+            return "composition"
         contains = re.search(r"\bcontin(?:e)?\b", text, re.IGNORECASE)
         if contains and sentence.start() + contains.end() <= a:
             objects = text[contains.end() :].strip().rstrip(".,!?")
@@ -751,7 +752,7 @@ def _descriptive_mention(unit: Unit, candidate: Candidate) -> bool:
                     normalize_herb_name(objects),
                 )
             ):
-                return True
+                return "composition"
     # An unfinished observation cannot supply a missing therapeutic assertion.
     if not any(c.herb_id != candidate.herb_id and c.mention[0] > a for c in unit.candidates):
         tail = normalize_herb_name(unit.text[b:])
@@ -766,7 +767,7 @@ def _descriptive_mention(unit: Unit, candidate: Candidate) -> bool:
             "pentru tratarea",
             "necesar pentru",
         }:
-            return True
+            return "composition"
         ending = re.search(r"\b(?:pentru (?:refacerea|vindecarea|tratarea)|necesar pentru)$", tail)
         if ending:
             dosage = tail[: ending.start()].split()
@@ -776,15 +777,15 @@ def _descriptive_mention(unit: Unit, candidate: Candidate) -> bool:
                 in {"mg", "mcg", "ui", "zilnic", "de", "ori", "pe", "zi", "in", "doze", "impartite"}
                 for word in dosage
             ):
-                return True
+                return "composition"
     near = normalize_herb_name(unit.text[max(0, a - 55) : min(len(unit.text), b + 70)])
     if (
         re.search(r"\bnecesar(?:a)? echilibrului cu\b", near)
         and re.search(r"\b(?:mg|mcg|zilnic)\b", near)
         and not re.search(r"\b(?:luati|consumati|recomand\w*|trat\w*)\b", near)
     ):
-        return True
-    return False
+        return "composition"
+    return None
 
 
 # A dictionary alias in an unrelated title cannot establish the primary disease's scope.
@@ -1019,7 +1020,11 @@ def classify_rule(unit: Unit, candidate: Candidate) -> Decision | None:
     dose_row = _explicit_dose_row(unit, candidate)
     if dose_row is not None:
         return Decision("positive", "rule", "indexed_recommended_dose_v3", (dose_row,))
-    if _descriptive_mention(unit, candidate):
+    descriptive = _descriptive_mention(unit, candidate)
+    # "Carenta de X" names a cause, not a use: the model reads it (plan 2026-12-15, D20).
+    if descriptive == "deficiency":
+        return None
+    if descriptive:
         return Decision("unclear", "rule", "explicit_composition_v3")
     instruction = _atomic_instruction(unit)
     if instruction is not None:

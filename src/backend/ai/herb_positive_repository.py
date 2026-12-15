@@ -31,7 +31,12 @@ from backend.ai.herb_association_rules import (
     extract_units,
     source_context,
 )
-from backend.ai.herb_index_catalog import normalize_herb_name, read_index_catalogs
+from backend.ai.herb_index_catalog import (
+    normalize_herb_name,
+    product_form_names,
+    read_index_catalogs,
+    read_primary_names,
+)
 from backend.ai.index_state import INDEX_LOCK, IndexUnavailable, read_metadata
 from backend.config import Settings
 from backend.core.errors import ApplicationError
@@ -328,6 +333,7 @@ class PositiveRepository:
                 reference_count=len(reference),
             )
             condition_ids, herb_ids, terms, names, _, _ = read_index_catalogs(connection)
+            herb_names = product_names(connection, herb_ids, terms, names)
             rows = connection.execute(
                 "SELECT chunk_id,source_relative_path,source_sha256,text_sha256,heading,text,"
                 "primary_medical_conditions FROM chunks "
@@ -335,9 +341,6 @@ class PositiveRepository:
                 (current_language(),),
             ).fetchall()
         # Segmentation and matching own no database connection or advisory lock.
-        herb_names = tuple(
-            (name, tuple(herb_ids[p] for p in positions)) for name, positions in names
-        )
         condition_names = tuple(
             (normalize_herb_name(name), tuple(condition_ids[p] for p in positions))
             for name, positions in terms.items()
@@ -562,6 +565,18 @@ class PositiveRepository:
                 "FROM herb_positive_runs WHERE run_id=%s))",
                 (current_language(), run_id, run_id),
             ).rowcount
+
+
+# The products' names with their herb ids; on Romanian text also the inflected forms of the
+# one-word names (plan 2026-12-15, D20), so "musetelului" or "urzici" is a mention.
+def product_names(
+    connection: Connection, herb_ids: Any, terms: Any, names: Any
+) -> tuple[tuple[str, tuple[int, ...]], ...]:
+    found = tuple(names)
+    if current_language() == "ro":
+        blocked = frozenset(normalize_herb_name(term) for term in terms)
+        found += product_form_names(names, read_primary_names(connection), blocked)
+    return tuple((name, tuple(herb_ids[p] for p in positions)) for name, positions in found)
 
 
 def active_run(connection: Connection, settings: Settings) -> str:

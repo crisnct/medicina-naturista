@@ -328,20 +328,20 @@ def cache_key(work: Work, semantic: dict[str, Any], digest: str) -> str:
 
 
 # Keep model input whole and derive concise evidence spans only for persisted provenance.
-def _evidence_span(unit: Unit, candidate: Candidate, max_chars: int) -> tuple[int, int]:
+# Every window holding a mention of the product, in order, not only the first (plan 2026-12-15, D20).
+def _evidence_spans(
+    unit: Unit, candidate: Candidate, max_chars: int
+) -> tuple[tuple[int, int], ...]:
     # Keep persisted provenance concise without dividing the text sent to the model.
     mentions = candidate.mentions or (candidate.mention,)
-    return next(
-        (
-            (start, end)
-            for start, end in quotation_spans(unit.text, max_chars=max_chars).values()
-            if any(
-                start < mention_end and end > mention_start
-                for mention_start, mention_end in mentions
-            )
-        ),
-        candidate.mention,
+    spans = tuple(
+        (start, end)
+        for start, end in quotation_spans(unit.text, max_chars=max_chars).values()
+        if any(
+            start < mention_end and end > mention_start for mention_start, mention_end in mentions
+        )
     )
+    return spans or (candidate.mention,)
 
 
 def serialize_batch(
@@ -524,15 +524,20 @@ def decide(
     max_passage_chars: int = 1000,
 ) -> Decision:
     unit, candidate = work
-    evidence_span = _evidence_span(unit, candidate, max_passage_chars)
     label: Label = "unclear"
     spans: tuple[tuple[int, int], ...] = ()
-    if scope_catalog.verifies(unit, candidate, answer.local_condition, None, evidence_span):
-        label = (
-            "positive" if answer.recommendation else "caution" if answer.prohibition else "unclear"
-        )
-        if label != "unclear":
-            spans = (evidence_span,)
+    for evidence_span in _evidence_spans(unit, candidate, max_passage_chars):
+        if scope_catalog.verifies(unit, candidate, answer.local_condition, None, evidence_span):
+            label = (
+                "positive"
+                if answer.recommendation
+                else "caution"
+                if answer.prohibition
+                else "unclear"
+            )
+            if label != "unclear":
+                spans = (evidence_span,)
+            break
     return Decision(label, "model", "", spans)
 
 

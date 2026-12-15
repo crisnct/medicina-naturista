@@ -67,6 +67,42 @@ def herb_inflected_names(names, primary):
     return tuple((form, tuple(sorted(found))) for form, found in sorted(forms.items()))
 
 
+def product_form_names(names, primary, blocked=frozenset()):
+    """Level 1's extra spellings of the products' own one-word names (plan 2026-12-15, D20): the
+    forms above plus the paradigm the bundled Romanian dictionary gives for the same names. A form
+    that is already a name, a condition (`blocked`, normalized) or the form of two different names
+    is left out, as is any form shorter than HERB_FORMS_MIN_STEM. Species sharing one name share its
+    forms, as they share the name."""
+    from backend.ai.romanian_inflections import word_variants
+
+    taken = {name for name, _ in names}
+    eligible = tuple(
+        (name, positions)
+        for name, positions in primary
+        if " " not in name
+        and name.isalpha()
+        and name.isascii()
+        and len(name) >= HERB_FORMS_MIN_STEM
+    )
+    owners: dict[str, set[int]] = {}
+    sources: dict[str, set[str]] = {}
+    name_of = {position: name for name, positions in eligible for position in positions}
+    for form, positions in herb_inflected_names(names, eligible):
+        owners.setdefault(form, set()).update(positions)
+        sources.setdefault(form, set()).update(name_of[position] for position in positions)
+    paradigms = word_variants(frozenset(name for name, _ in eligible))
+    for name, positions in eligible:
+        for form in paradigms.get(name, ()):
+            if form.isalpha() and form.isascii() and len(form) >= HERB_FORMS_MIN_STEM:
+                owners.setdefault(form, set()).update(positions)
+                sources.setdefault(form, set()).add(name)
+    return tuple(
+        (form, tuple(sorted(found)))
+        for form, found in sorted(owners.items())
+        if len(sources[form]) == 1 and form not in taken and form not in blocked
+    )
+
+
 def fingerprint_rows(rows) -> str:
     raw = json.dumps(
         [HERBS_INDEX_VERSION, sorted(rows)], ensure_ascii=False, separators=(",", ":")

@@ -15,6 +15,7 @@ from backend.ai.herb_index_catalog import normalize_herb_name, read_index_catalo
 from backend.ai.herb_positive_repository import (
     PositiveRepository,
     active_key,
+    product_names,
     reference_species,
     snapshot,
 )
@@ -76,9 +77,9 @@ def rebuild_condition_scores(
                 raise ValueError("CONDITION_SCORES_NO_ACTIVE_RUN")
             run_id = row[0]
         data = snapshot(connection)
-        _, herb_ids, _, names, _, _ = read_index_catalogs(connection)
+        _, herb_ids, terms, names, _, _ = read_index_catalogs(connection)
         matcher = NameMatcher(
-            tuple((name, tuple(herb_ids[p] for p in positions)) for name, positions in names),
+            product_names(connection, herb_ids, terms, names),
             product_forms=True,
             preferred_names={
                 **data.preferred_names,
