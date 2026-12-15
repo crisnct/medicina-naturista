@@ -152,18 +152,24 @@ def snapshot(connection: Connection) -> Snapshot:
         connection.execute("SELECT key,value FROM sync_metadata").fetchall()
     )
     active = base.get(active_key())
-    base = {key: value for key, value in base.items() if not key.startswith(ACTIVE_KEY)}
+    # The time of the last sync says nothing about the content (review 2026-12-15, P1).
+    base = {
+        key: value
+        for key, value in base.items()
+        if not key.startswith(ACTIVE_KEY) and key != "last_synced_utc"
+    }
     catalog = connection.execute(
         "SELECT id,category,family,latin,ro,en FROM herbs ORDER BY id"
     ).fetchall()
     aliases = connection.execute(
         "SELECT herb_id,name,kind FROM herb_aliases ORDER BY herb_id,kind,name"
     ).fetchall()
-    # Content hashes of the stored text and embedding protect against edits that bypass normal
-    # generation publication. Unlike xmin they survive pg_dump/pg_restore, which rewrites every row.
+    # Content hashes of the stored text protect against edits that bypass normal generation
+    # publication. Unlike xmin they survive pg_dump/pg_restore, which rewrites every row. The
+    # vectors are left out: the rankings never read them (review 2026-12-15, P1).
     chunks = connection.execute(
         "SELECT chunk_id,source_relative_path,source_sha256,text_sha256,heading,"
-        "primary_medical_conditions,md5(text),md5(vector_send(embedding)) "
+        "primary_medical_conditions,md5(text) "
         "FROM chunks WHERE language=%s ORDER BY chunk_id",
         (current_language(),),
     ).fetchall()

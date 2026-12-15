@@ -6448,3 +6448,17 @@ description: chronological action log per session, consolidated weekly
 | 14:17 | Edited src/backend/ai/herb_index_catalog.py | modified product_form_names() | ~408 |
 <!-- session:MTc4ZmZiMDEtYmUxYy00ZjdkLWIwMDYtMjFiZjBhMGI0YmE5 -->
 | 2026-12-15T12:20:09.370Z | D20: L1 recall fixes (inflected product forms from L0 rule + Hunspell, scope boundary only on named condition, all mention windows verified, diacritic/root local_condition search, deficiency mentions to the model), RULES_VERSION 9; C5 found 96->103/131 | src/backend/ai/herb_index_catalog.py,src/backend/ai/herb_positive_repository.py,src/backend/ai/herb_condition_scores.py,src/backend/ai/herb_association_scope.py,src/backend/ai/herb_association_classification.py,src/backend/ai/herb_association_rules.py | ruff and mypy pass; C5 evaluation and no-model analysis run; tests not run |
+
+## Session: 2026-12-15 14:21
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:23 | Edited src/scripts/build_hybrid_index.py | 4→3 lines | ~57 |
+| 14:23 | Edited src/scripts/build_hybrid_index.py | modified generation() | ~156 |
+| 14:23 | Edited src/scripts/build_hybrid_index.py | 4→5 lines | ~28 |
+| 14:23 | Edited src/scripts/build_hybrid_index.py | transaction() → _publish_metadata() | ~109 |
+| 14:23 | Edited src/scripts/build_hybrid_index.py | _publish_metadata() → transaction() | ~249 |
+| 14:23 | Edited src/backend/ai/herb_positive_repository.py | 2→7 lines | ~78 |
+| 14:23 | Edited src/backend/ai/herb_positive_repository.py | vector_send() → them() | ~123 |
+<!-- session:N2UzNzFmMWItZWY4MC00OTk3LTk1NjEtMGJhZTQ5YWEwMjM0 -->
+| 2026-12-15T12:24:32.589Z | P1: L0 keeps the index generation when no chunk is written; L1 manifest drops last_synced_utc and the vector hash | src/scripts/build_hybrid_index.py,src/backend/ai/herb_positive_repository.py,aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | ruff and mypy pass; tests not run |

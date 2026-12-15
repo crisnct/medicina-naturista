@@ -1462,7 +1462,6 @@ def _build_index(
     # building: this run continues it (documents already written have their new hash and are
     # skipped above) and derives the associations again, whatever the chunks look like now.
     marker = stored.get(index_constants.PUBLICATION_MARKER_KEY)
-    next_generation = marker or str(uuid.uuid4())
     removed = sorted(stored_paths - set(physical_paths))
     dimension_changed = _embedding_dimension(connection) != profile.dimension
     # Everything below that asks "what changed" is answered before the first write.
@@ -1479,6 +1478,14 @@ def _build_index(
         item.primary_medical_conditions for item in all_new_chunks
     )
     chunks_changed = bool(pending or removed or dimension_changed or marker)
+    # A run that writes no chunk keeps the published generation (review 2026-12-15, P1): a new one
+    # would show L3 as outdated and make the published L1 rankings stale for nothing. A rebuild of
+    # herbs_benefits alone keeps it too, as in rebuild_herbs_only.
+    next_generation = (
+        stored.get("index_generation")
+        if not chunks_changed and stored.get("index_generation")
+        else marker or str(uuid.uuid4())
+    )
     if on_plan is not None:
         files: dict[str, int] = {}
         for item, _ in pending:
@@ -1611,7 +1618,8 @@ def _build_index(
         else:
             print(f"Reusing all {len(all_new_chunks)} stored embeddings", flush=True)
     write_ready_documents()
-    begin_publication()
+    if chunks_changed:
+        begin_publication()
 
     if removed:
         with connection.transaction():
@@ -1653,25 +1661,27 @@ def _build_index(
                 key: sum(item[key] for item in per_language.values())
                 for key in ("row_count", "inserted", "deleted")
             }
-        # The last transaction publishes: the new generation and the marker's end together.
+        # The last transaction publishes: the new generation and the marker's end together. A run
+        # that wrote nothing leaves sync_metadata as it was, its time of sync included.
         _build_stage("commit")
-        with connection.transaction():
-            metadata = {
-                **expected,
-                "last_synced_utc": utc_now(),
-                "index_generation": next_generation,
-                **_herbs_metadata(context, herbs_stats["row_count"]),
-            }
-            for key, value in metadata.items():
+        if chunks_changed or context.rebuild_required:
+            with connection.transaction():
+                metadata = {
+                    **expected,
+                    "last_synced_utc": utc_now(),
+                    "index_generation": next_generation,
+                    **_herbs_metadata(context, herbs_stats["row_count"]),
+                }
+                for key, value in metadata.items():
+                    connection.execute(
+                        "INSERT INTO sync_metadata (key, value) VALUES (%s, %s) "
+                        "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
+                        (key, value),
+                    )
                 connection.execute(
-                    "INSERT INTO sync_metadata (key, value) VALUES (%s, %s) "
-                    "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
-                    (key, value),
+                    "DELETE FROM sync_metadata WHERE key = %s",
+                    (index_constants.PUBLICATION_MARKER_KEY,),
                 )
-            connection.execute(
-                "DELETE FROM sync_metadata WHERE key = %s",
-                (index_constants.PUBLICATION_MARKER_KEY,),
-            )
 
     summary = {
         "status": "ok",

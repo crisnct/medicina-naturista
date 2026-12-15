@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-15T12:17:18.017Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-15T12:23:39.841Z
 > Files: 1006 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -976,7 +976,7 @@
 - `herb_evidence.py` — Read complete source fragments from one published positive-association generation. (~2852 tok)
 - `herb_images.py` — Resolve catalog product images locally without exposing the source directory. (~710 tok)
 - `herb_index_catalog.py` — Catalog matching and fingerprints shared by association indexing and reading. (~2323 tok)
-- `herb_positive_repository.py` — Short snapshot/cache transactions and atomic publication of source-polarity generations. (~7597 tok)
+- `herb_positive_repository.py` — Short snapshot/cache transactions and atomic publication of source-polarity generations. (~8043 tok)
 - `herb_product_safety_dedup.py` — Merge bilingual stage answers into one list per product, once, without exact duplicates. (~847 tok)
 - `herb_product_safety_repository.py` — Cache per-product knowledge and publish complete catalog generations atomically. (~8090 tok)
 - `herb_product_safety.py` — Strict, concise product safety from local model knowledge, independent of the corpus. (~4249 tok)
@@ -1278,7 +1278,7 @@
 
 - `backup_database.bat` (~552 tok)
 - `backup_database.ps1` — Declares Invoke (~403 tok)
-- `build_hybrid_index.py` — Incrementally sync a traceable, local-only hybrid index for a Markdown (~20872 tok)
+- `build_hybrid_index.py` — Incrementally sync a traceable, local-only hybrid index for a Markdown (~21205 tok)
 - `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 3 to 7, and the (~22470 tok)
 - `caution_herb_ranking.py` — Prepare and publish warning projections using indexed data and caches only, without AI. (~284 tok)
 - `clean_documents.py` — Rewrite Markdown source files in place so that the fragments sent to the AI (~20376 tok)

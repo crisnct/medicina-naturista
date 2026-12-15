@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-15T12:17:18.017Z",
+    "lastScanned": "2026-12-15T12:23:39.841Z",
     "fileCount": 1006,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "b2f2da6fb30d1c509f2ad04070f858b0af510a9b40df265ee94cbd433e990200",
-    "storeUpdatedAt": "2026-12-15T12:17:18.030Z",
-    "rootHash": "609bc8da69e86142"
+    "renderedHash": "0b94d03d4edb819de254764f8f42261df7f3d70ba40db9fe7ddd9289a0bb132e",
+    "storeUpdatedAt": "2026-12-15T12:23:39.854Z",
+    "rootHash": "9a7dfc2c646accff"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -2400,88 +2400,95 @@
     },
     "src/backend/ai/herb_positive_repository.py": {
       "description": "Short snapshot/cache transactions and atomic publication of source-polarity generations.",
-      "tokens": 7597,
-      "hash": "b6d1f2ac581fdbee",
-      "size": 26589,
-      "mtimeMs": 1797335747806.5332,
-      "updatedAt": "2026-12-15T11:55:48.718Z",
+      "tokens": 8043,
+      "hash": "89369a44beeab7b0",
+      "size": 28148,
+      "mtimeMs": 1797337419602.6653,
+      "updatedAt": "2026-12-15T12:23:39.840Z",
       "source": "hook",
       "symbols": [
         {
           "name": "active_key",
           "kind": "fn",
-          "startLine": 47,
-          "endLine": 50,
+          "startLine": 52,
+          "endLine": 55,
           "tokens": 30
         },
         {
           "name": "unavailable",
           "kind": "fn",
-          "startLine": 51,
-          "endLine": 59,
+          "startLine": 56,
+          "endLine": 64,
           "tokens": 87
         },
         {
           "name": "Snapshot",
           "kind": "class",
-          "startLine": 60,
-          "endLine": 74,
+          "startLine": 65,
+          "endLine": 79,
           "tokens": 167
         },
         {
           "name": "_preferred_names",
           "kind": "fn",
-          "startLine": 75,
-          "endLine": 101,
+          "startLine": 80,
+          "endLine": 106,
           "tokens": 398
         },
         {
           "name": "reference_species",
           "kind": "fn",
-          "startLine": 102,
-          "endLine": 142,
+          "startLine": 107,
+          "endLine": 147,
           "tokens": 535
         },
         {
           "name": "snapshot",
           "kind": "fn",
-          "startLine": 143,
-          "endLine": 212,
-          "tokens": 871
+          "startLine": 148,
+          "endLine": 223,
+          "tokens": 926
         },
         {
           "name": "read_answers",
           "kind": "fn",
-          "startLine": 213,
-          "endLine": 221,
+          "startLine": 224,
+          "endLine": 232,
           "tokens": 103
         },
         {
           "name": "evidence_rows",
           "kind": "fn",
-          "startLine": 222,
-          "endLine": 230,
+          "startLine": 233,
+          "endLine": 241,
           "tokens": 106
         },
         {
           "name": "assert_integrity",
           "kind": "fn",
-          "startLine": 231,
-          "endLine": 267,
+          "startLine": 242,
+          "endLine": 278,
           "tokens": 604
         },
         {
           "name": "PositiveRepository",
           "kind": "class",
-          "startLine": 268,
-          "endLine": 564,
-          "tokens": 4051
+          "startLine": 279,
+          "endLine": 577,
+          "tokens": 4123
+        },
+        {
+          "name": "product_names",
+          "kind": "fn",
+          "startLine": 578,
+          "endLine": 587,
+          "tokens": 127
         },
         {
           "name": "active_run",
           "kind": "fn",
-          "startLine": 565,
-          "endLine": 589,
+          "startLine": 588,
+          "endLine": 612,
           "tokens": 263
         }
       ]
@@ -2513,11 +2520,11 @@
     },
     "src/scripts/build_hybrid_index.py": {
       "description": "Incrementally sync a traceable, local-only hybrid index for a Markdown",
-      "tokens": 20872,
-      "hash": "94be188bea528856",
-      "size": 73061,
-      "mtimeMs": 1797062077429.822,
-      "updatedAt": "2026-12-12T07:54:37.683Z",
+      "tokens": 21205,
+      "hash": "7e0b232c605f15b9",
+      "size": 74225,
+      "mtimeMs": 1797337410280.5234,
+      "updatedAt": "2026-12-15T12:23:30.521Z",
       "source": "hook",
       "symbols": [
         {
@@ -2727,8 +2734,8 @@
           "name": "sha256_file",
           "kind": "fn",
           "startLine": 898,
-          "endLine": 1730,
-          "tokens": 10211
+          "endLine": 1750,
+          "tokens": 10538
         }
       ]
     },
