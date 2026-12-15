@@ -611,8 +611,9 @@ class KnowledgeRepository:
                 [(vector, item_id) for item_id, vector in rows],
             )
 
-    # The run's normal-relevance claims with their sources, for the consolidation.
-    def normal_claims(self, run_id: int) -> list[Claim]:
+    # The run's normal-relevance claims with their sources, for the consolidation; `relevance` "low"
+    # reads the others (constituent_subjects).
+    def normal_claims(self, run_id: int, relevance: str = "normal") -> list[Claim]:
         rows = self._connection.execute(
             """
             SELECT i.item_id, i.input_sha256, i.body, i.attributes,
@@ -626,10 +627,10 @@ class KnowledgeRepository:
                     FROM knowledge_item_evidence l JOIN knowledge_evidence e USING (evidence_id)
                     WHERE l.item_id = i.item_id)
             FROM knowledge_items i JOIN knowledge_item_sources s USING (item_id)
-            WHERE i.run_id = %s AND i.kind = 'claim' AND i.attributes->>'relevance' = 'normal'
+            WHERE i.run_id = %s AND i.kind = 'claim' AND i.attributes->>'relevance' = %s
             GROUP BY i.item_id ORDER BY i.item_id
             """,
-            (run_id,),
+            (run_id, relevance),
         ).fetchall()
         return [
             Claim(

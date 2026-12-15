@@ -57,6 +57,7 @@ from backend.ai.knowledge_consolidation import (
     carried_facts,
     catalog_roots,
     consolidate,
+    constituent_subjects,
     is_unlinked,
     linked_forms,
     merge_reviewed_terms,
@@ -992,6 +993,7 @@ def run_terms(
     stop: StopSignal | None = None,
 ) -> RunTerms:
     claims = repository.normal_claims(run_id)
+    claims += constituent_subjects(claims, repository.normal_claims(run_id, "low"))
     counts = term_counts(claims)
     names = sorted(counts)
     vectors = embed_terms(names, snapshot, stop)
@@ -1202,6 +1204,9 @@ def consolidate_run(
             )
         },
         claims_negated=sum(int(fact.attributes.get("negated_count", 0)) for fact in facts),
+        claims_constituent_subject=sum(
+            claim.attributes.get("constituent_subject") is True for claim in terms.claims
+        ),
         claims_cause_turned=sum(
             int(fact.attributes.get("cause_turned_count", 0)) for fact in facts
         ),

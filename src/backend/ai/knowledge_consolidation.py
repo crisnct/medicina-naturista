@@ -47,7 +47,7 @@ from backend.ai.knowledge_node_kinds import PERSON, TYPED_KINDS
 
 # Bumped when the meaning of the facts or edges changes: a published level 3 without this version is
 # outdated, and the next start consolidates a new run (the extraction comes from the cache).
-CONSOLIDATION_VERSION = 11
+CONSOLIDATION_VERSION = 12
 # Relations between two concepts; `dose` and `preparation` qualify a subject and stay facts only. The
 # warnings, the interactions and most causes are told by the fact alone (knowledge_edges).
 GRAPH_RELATIONS = frozenset(
@@ -608,7 +608,33 @@ def _role(claim: Claim, side: str) -> str:
         return {"property": "property", "contains": "constituent", "interacts": "drug"}.get(
             str(claim.attributes.get("relation")), "term"
         )
+    if claim.attributes.get("constituent_subject") is True:
+        return "constituent"
     return "drug" if claim.attributes.get("subject_type") == "medicine" else "term"
+
+
+def constituent_subjects(claims: Iterable[Claim], low: Iterable[Claim]) -> list[Claim]:
+    """The low-relevance claims (subject type `other`) about a constituent that a normal claim says a
+    product contains ("alicina este antibacteriana", plan D15), kept as normal: the constituents are
+    the link terms of the discovery. `constituent_subject` makes their subject a constituent node,
+    which may stand for a remedy (fits_signature)."""
+    contained = {
+        root_key(name)
+        for claim in claims
+        if _normal(claim) and claim.attributes.get("relation") == "contains"
+        for name in (_unlinked(claim, "object"),)
+        if is_node_term(name)
+    }
+    return [
+        replace(
+            claim,
+            attributes={**claim.attributes, "relevance": "normal", "constituent_subject": True},
+        )
+        for claim in low
+        if claim.attributes.get("subject_type") == "other"
+        for name in (_unlinked(claim, "subject"),)
+        if is_node_term(name) and root_key(name) in contained
+    ]
 
 
 def catalog_roots(
@@ -843,7 +869,9 @@ def fits_signature(
         return False
     remedy_subject, objects = signature
     if remedy_subject:
-        if _kind(src) == "condition" or (is_unlinked(src) and subject_type not in REMEDY_TYPES):
+        if _kind(src) == "condition" or (
+            is_unlinked(src) and subject_type not in REMEDY_TYPES and _kind(src) != "constituent"
+        ):
             return False
     kinds = {_kind(dst)}
     if categories.get(dst) in CONSTITUENT_CATEGORIES:
