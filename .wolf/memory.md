@@ -6497,3 +6497,6 @@ description: chronological action log per session, consolidated weekly
 | 18:22 | Created aiPlans/2026-12-15-nivel-l8-substante-bioactive.md | — | ~4660 |
 | 18:22 | Edited aiPlans/2026-12-15-nivel-l8-substante-bioactive.md | inline fix | ~25 |
 | 18:31 | Session end: 11 writes across 3 files (build_hybrid_index.py, herb_positive_repository.py, 091_chunk_windows.sql) | 11 reads | ~1523 tok |
+| 18:59 | Session end: 2 writes across 1 files (2026-12-15-nivel-l8-substante-bioactive.md) | 10 reads | ~35893 tok |
+<!-- session:MTc4ZmZiMDEtYmUxYy00ZjdkLWIwMDYtMjFiZjBhMGI0YmE5 -->
+| 2026-12-15T18:30:30.485Z | L0 run 153 failed with VLLM_EMBED_REQUEST_FAILED RemoteProtocolError: server healthy, stopped by the build's own finally; probable stale keep-alive race. Client now drops idle connections after 2 s and retries once on a dropped connection | src/backend/ai/embedding_model.py | ruff and mypy pass; not deployed; L0 resumes from the popup |

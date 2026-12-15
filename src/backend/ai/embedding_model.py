@@ -32,6 +32,10 @@ QWEN_QUERY_TEMPLATE = (
 
 # Seconds one embeddings request may take; a request holds at most a few dozen windows.
 VLLM_REQUEST_TIMEOUT_SECONDS = 600
+# vLLM's uvicorn closes a keep-alive connection after 5 idle seconds. The client drops its own idle
+# connections sooner, so it never sends on one the server is closing (L0 run 153 stopped on a
+# RemoteProtocolError, 2026-12-15).
+VLLM_KEEPALIVE_SECONDS = 2.0
 
 # Ollama loads the model on the first question (about 3 s); one question takes under 2 s after.
 OLLAMA_QUERY_TIMEOUT_SECONDS = 60
@@ -136,11 +140,16 @@ class VllmEmbedding:
         self._url = f"{vllm_embed_url()}/embeddings"
         self._threads = EMBEDDING_THREADS
 
-    # One request: the vectors of `texts`, in order. Any HTTP or shape error stops the build;
-    # nothing is retried quietly, because a wrong vector would be written to the index.
+    # One request: the vectors of `texts`, in order. A connection the server dropped before
+    # answering is asked once more: nothing was computed for it. Any other HTTP or shape error
+    # stops the build, because a wrong vector would be written to the index.
     def _request(self, client, texts: list[str]) -> list[np.ndarray]:
+        payload = {"model": self._model_name, "input": texts}
         try:
-            response = client.post(self._url, json={"model": self._model_name, "input": texts})
+            try:
+                response = client.post(self._url, json=payload)
+            except (self._httpx.RemoteProtocolError, self._httpx.ConnectError):
+                response = client.post(self._url, json=payload)
             response.raise_for_status()
             rows = sorted(response.json()["data"], key=lambda row: row["index"])
         except (self._httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
@@ -165,7 +174,9 @@ class VllmEmbedding:
         try:
             with self._httpx.Client(
                 timeout=timeout,
-                limits=self._httpx.Limits(max_connections=self._threads),
+                limits=self._httpx.Limits(
+                    max_connections=self._threads, keepalive_expiry=VLLM_KEEPALIVE_SECONDS
+                ),
             ) as client:
                 for batch in batches:
                     pending.append(pool.submit(self._request, client, batch))
