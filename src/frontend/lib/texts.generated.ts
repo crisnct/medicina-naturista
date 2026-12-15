@@ -1377,6 +1377,16 @@ export const TEXT_PARAMETERS = {
   "interface.sources_warning_merged_pdf_kept": [
     "path"
   ],
+  "interface.sources_warning_merged_pdf_failed": [
+    "folder",
+    "path",
+    "reason"
+  ],
+  "interface.sources_merged_reason_unset": [],
+  "interface.sources_merged_reason_missing": [],
+  "interface.sources_merged_reason_denied": [],
+  "interface.sources_merged_reason_blocked": [],
+  "interface.sources_merged_reason_other": [],
   "interface.sources_report_title": [
     "name"
   ],

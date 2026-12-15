@@ -27,6 +27,7 @@ import json
 import logging
 import os
 import re
+import shutil
 import socket
 import subprocess
 import tempfile
@@ -1387,6 +1388,8 @@ class IngestJobs:
         process = _AdoptedBuild.open(pid) if _runs_module(pid, module) else None
         if process is None:
             _clear_ingest_job()
+            # It ended while no agent watched it.
+            save_merged_pdfs(self.repo_dir, self._folder(batch))
             return
         with self._lock:
             self._follow(process, batch, stop_file)
@@ -1407,6 +1410,9 @@ class IngestJobs:
 
     def _watch(self, process: subprocess.Popen[bytes] | _AdoptedBuild) -> None:
         code = process.wait()
+        # Before the agent tells anyone the process ended: no new attempt writes the state meanwhile.
+        if self._process is process and self._batch:
+            save_merged_pdfs(self.repo_dir, self._folder(self._batch))
         with self._lock:
             if self._process is not process:
                 return
@@ -1438,6 +1444,140 @@ class IngestJobs:
             logger.info("ingest_exited batch=%s code=%s outcome=%s", batch, code, outcome)
             if outcome == "completed" and _shutdown_requested(self._folder(batch)):
                 _shut_down_windows()
+
+
+# The merged PDF of a scanned folder goes into the folder of INGEST_MERGED_PDF_DIR, named after the book;
+# an existing PDF is never overwritten: the next free "Name (2).pdf" is taken (decision M4). The ingestion
+# cannot write there itself (the low integrity label of the project folder, as for the shutdown below), so
+# this agent copies every published source's merged.pdf when the process has ended. A copy that fails
+# leaves the file and a warning, and is tried again at the next end.
+MERGED_DIR_VARIABLE = "INGEST_MERGED_PDF_DIR"
+_STATE_WRITE_ATTEMPTS = 40
+
+
+def merged_pdf_dir(repo_dir: Path) -> str:
+    """INGEST_MERGED_PDF_DIR as the ingestion reads it: the environment first, then the project's .env."""
+    value = os.environ.get(MERGED_DIR_VARIABLE)
+    if value is None:
+        try:
+            lines = (repo_dir / ".env").read_text(encoding="utf-8-sig").splitlines()
+        except OSError:
+            lines = []
+        for line in lines:
+            key, separator, rest = line.strip().removeprefix("export ").partition("=")
+            if separator and key.strip() == MERGED_DIR_VARIABLE:
+                value = _dotenv_value(rest)
+    return (value or "").strip()
+
+
+# A value as python-dotenv reads it: quoted, or up to a comment that follows a space.
+def _dotenv_value(raw: str) -> str:
+    raw = raw.strip()
+    if raw[:1] in ("'", '"') and raw[0] in raw[1:]:
+        return raw[1 : raw.index(raw[0], 1)]
+    return re.split(r"\s+#", raw, maxsplit=1)[0].strip()
+
+
+def _failure_reason(exc: BaseException, folder: Path) -> str:
+    if isinstance(exc, PermissionError):
+        return "denied"
+    # Windows Defender's Controlled Folder Access answers "not found" for a folder that exists.
+    if isinstance(exc, FileNotFoundError) and folder.is_dir():
+        return "blocked"
+    return "other"
+
+
+def _copy_without_overwrite(source: Path, folder: Path, name: str, temporary_name: str) -> Path:
+    temporary = folder / temporary_name
+    try:
+        shutil.copyfile(source, temporary)
+        number = 1
+        while True:
+            target = folder / (f"{name} ({number}).pdf" if number > 1 else f"{name}.pdf")
+            number += 1
+            if target.exists():
+                continue
+            try:
+                # Unlike os.replace, refused on Windows when the name was taken meanwhile.
+                os.rename(temporary, target)
+            except FileExistsError:
+                continue
+            return target
+    finally:
+        try:
+            temporary.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
+def _write_json(path: Path, data: Any) -> None:
+    temporary = path.with_name(f".{path.name}.agent.tmp")
+    temporary.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    for attempt in range(_STATE_WRITE_ATTEMPTS):
+        try:
+            os.replace(temporary, path)
+            return
+        except PermissionError:
+            # The app reads the file at this moment.
+            if attempt + 1 == _STATE_WRITE_ATTEMPTS:
+                raise
+            time.sleep(0.05)
+
+
+def save_merged_pdfs(repo_dir: Path, folder: Path) -> None:
+    """Copy the merged PDFs the batch in `folder` still holds; the process of the batch has ended."""
+    try:
+        batch = json.loads((folder / "batch.json").read_text(encoding="utf-8"))
+        state = json.loads((folder / "state.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    configured = merged_pdf_dir(repo_dir)
+    changed = False
+    for source in batch.get("sources", []):
+        index = source.get("index")
+        work = state.get("sources", {}).get(str(index))
+        merged = folder / str(index) / "merged.pdf"
+        if (
+            source.get("kind") != "folder"
+            or source.get("gone")
+            or not isinstance(work, dict)
+            or work.get("status") != "published"
+            or not merged.is_file()
+        ):
+            continue
+        target_dir = Path(configured)
+        try:
+            if not configured:
+                reason = "unset"
+            elif not target_dir.is_dir():
+                reason = "missing"
+            else:
+                saved = _copy_without_overwrite(
+                    merged, target_dir, str(source["name"]), f".ingest-{folder.name}-{index}.tmp"
+                )
+                merged.unlink()
+                logger.info("merged_pdf_saved batch=%s index=%s path=%s", folder.name, index, saved)
+                work.setdefault("warnings", {})["publish"] = []
+                changed = True
+                continue
+            detail = ""
+        except OSError as exc:
+            reason, detail = _failure_reason(exc, target_dir), f"{type(exc).__name__}: {exc}"
+        logger.error("merged_pdf_not_saved index=%s reason=%s %s", index, reason, detail)
+        work.setdefault("warnings", {})["publish"] = [
+            {
+                "code": "merged_pdf_failed",
+                "folder": configured,
+                "reason": reason,
+                "path": str(merged),
+            }
+        ]
+        changed = True
+    if changed:
+        try:
+            _write_json(folder / "state.json", state)
+        except OSError as exc:
+            logger.error("merged_pdf_state_not_written type=%s", type(exc).__name__)
 
 
 # The ingestion asks for the shutdown in its state, when everything is finished and the admin's last two

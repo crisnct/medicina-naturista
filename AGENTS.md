@@ -365,7 +365,9 @@ aliases for the Windows lock.
   added at the last moment is lost. `shutdownAsked` (batch) and `shutdownDone` (state) make a
   request to shut the computer down good for one time only. The ingestion only records it: the host
   agent shuts Windows down after the process ended, because everything started from `.venv` runs at low
-  integrity (the project folder carries that label) and Windows refuses its shutdown. Ingestion and learning exclude each other under one lock in the agent, and the chat is
+  integrity (the project folder carries that label) and Windows refuses its shutdown. For the same reason
+  the process cannot write outside the project: the agent copies the merged PDFs into
+  `INGEST_MERGED_PDF_DIR` (`save_merged_pdfs`), and nothing else may assume such a write. Ingestion and learning exclude each other under one lock in the agent, and the chat is
   closed meanwhile (`503 INGESTION_IN_PROGRESS`; `GET /api/learning-notice` carries `kind`, never a
   book's name). Names from the browser never become paths in the container, and the place is checked
   again on the host. The name of a source is never shortened and no path is refused for its length

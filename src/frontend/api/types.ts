@@ -484,7 +484,8 @@ export type SourceWarning =
   | { code: "spreads_whole"; file: string; pages: number[] }
   | { code: "page_count"; file: string; expected: number; found: number }
   | { code: "english_left"; count: number }
-  | { code: "merged_pdf_kept"; path: string };
+  | { code: "merged_pdf_kept"; path: string }
+  | { code: "merged_pdf_failed"; folder: string; reason: "unset" | "missing" | "denied" | "blocked" | "other"; path: string };
 
 export interface SourceView {
   index: number;

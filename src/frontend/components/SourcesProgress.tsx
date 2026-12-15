@@ -50,6 +50,13 @@ const CAUSES = {
 } as const;
 const causeText = (code: string | null) => tr(code !== null && code in CAUSES
   ? CAUSES[code as keyof typeof CAUSES] : "interface.sources_cause_other");
+const MERGED_REASONS = {
+  unset: "interface.sources_merged_reason_unset",
+  missing: "interface.sources_merged_reason_missing",
+  denied: "interface.sources_merged_reason_denied",
+  blocked: "interface.sources_merged_reason_blocked",
+  other: "interface.sources_merged_reason_other",
+} as const;
 const PUBLISHED = new Set(["published", "warnings"]);
 const MEGABYTE = 1024 ** 2;
 
@@ -69,6 +76,9 @@ function warningText(warning: SourceWarning): string {
     });
     case "english_left": return tr("interface.sources_warning_english_left", { count: warning.count });
     case "merged_pdf_kept": return tr("interface.sources_warning_merged_pdf_kept", { path: warning.path });
+    case "merged_pdf_failed": return tr("interface.sources_warning_merged_pdf_failed", {
+      folder: warning.folder, path: warning.path, reason: tr(MERGED_REASONS[warning.reason] ?? MERGED_REASONS.other),
+    });
   }
 }
 

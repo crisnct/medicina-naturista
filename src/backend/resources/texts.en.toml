@@ -1025,6 +1025,13 @@ sources_warning_page_count = "{file}: pages by its name {expected}, pages in the
 sources_warning_english_left = "Paragraphs left in English: {count}"
 # Parameters: path
 sources_warning_merged_pdf_kept = "The merged PDF could not be saved in the books folder; it stayed in {path}"
+# Parameters: folder, reason, path
+sources_warning_merged_pdf_failed = "The merged PDF could not be copied to {folder}: {reason}. It stayed in {path}; the next processing tries again."
+sources_merged_reason_unset = "INGEST_MERGED_PDF_DIR is not set in .env"
+sources_merged_reason_missing = "the folder does not exist"
+sources_merged_reason_denied = "Windows refused the write"
+sources_merged_reason_blocked = "the write was blocked, most likely by ransomware protection (controlled folder access) in Windows Security"
+sources_merged_reason_other = "copy error"
 # Parameters: name
 sources_report_title = "Adding the source \"{name}\" failed"
 sources_error_window_title = "Adding the sources failed"

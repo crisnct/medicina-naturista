@@ -797,7 +797,8 @@ class Ingestion:
     # ---- Publication ----
 
     def publish(self, source: BatchSource) -> None:
-        """Move the finished text into the corpus, then save the merged PDF and drop the uploads."""
+        """Move the finished text into the corpus and drop the uploads; the merged PDF stays for the
+        host agent, which copies it into INGEST_MERGED_PDF_DIR once this process has ended."""
         work = self._work(source)
         last = source_steps(source, work["language"])[-1]
         existing = self._existing(source)
@@ -820,41 +821,9 @@ class Ingestion:
         work["status"] = "published"
         work["error"] = None
         work["warnings"]["publish"] = []
-        merged_kept = False
-        if source["kind"] == "folder":
-            try:
-                self._save_merged(source)
-            except (OSError, IngestionError) as exc:
-                # The book is already published: the PDF stays in the batch folder (plan 5.1).
-                logger.error("merged_pdf_not_saved index=%s reason=%s", source["index"], exc)
-                merged_kept = True
-                work["warnings"]["publish"] = [
-                    {"code": "merged_pdf_kept", "path": str(self._output(source, "merge"))}
-                ]
-        self._drop_files(source, keep_merged=merged_kept)
-
-    # An existing PDF is never overwritten: the next free "Name (2).pdf" is taken (decision M4).
-    def _save_merged(self, source: BatchSource) -> None:
-        folder = self._merged_dir()
-        temporary = folder / f".ingest-{self.folder.name}-{source['index']}.tmp"
-        try:
-            shutil.copyfile(self._output(source, "merge"), temporary)
-            number = 1
-            while True:
-                suffix = f" ({number})" if number > 1 else ""
-                target = folder / f"{source['name']}{suffix}.pdf"
-                number += 1
-                if target.exists():
-                    continue
-                try:
-                    # Unlike os.replace, refused on Windows when the name was taken meanwhile.
-                    os.rename(temporary, target)
-                except FileExistsError:
-                    continue
-                logger.info("merged_pdf_saved index=%s name=%s", source["index"], target.name)
-                return
-        finally:
-            temporary.unlink(missing_ok=True)
+        # This process cannot write outside the project: .venv's python.exe inherits the project
+        # folder's low integrity label (2026-12-15). The agent copies the PDF.
+        self._drop_files(source, keep_merged=source["kind"] == "folder")
 
     # The corrections stay for a reading until the batch is closed; everything large goes.
     def _drop_files(self, source: BatchSource, *, keep_merged: bool) -> None:

@@ -85,6 +85,24 @@
       "last_seen": "2026-12-15T05:26:46.000Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "merged_pdf_not_saved: Permission denied (D:\\Books) / No such file (C:\\GoogleDrive)",
+      "file": "src/scripts/ingest_sources.py",
+      "root_cause": "The ingestion runs from .venv at low integrity (project folder label) and cannot write outside the project; C:\\GoogleDrive is also guarded by Defender Controlled Folder Access",
+      "fix": "The host agent (medium integrity) copies merged.pdf into INGEST_MERGED_PDF_DIR after the process ends (save_merged_pdfs), with a warning naming the cause and a retry at the next end",
+      "tags": [
+        "windows",
+        "integrity-level",
+        "ingestion",
+        "defender"
+      ],
+      "status": "confirmed",
+      "id": "bug-907",
+      "timestamp": "2026-12-15T06:20:58.000Z",
+      "last_seen": "2026-12-15T06:20:58.000Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -1058,5 +1076,5 @@
     "c0f56c0b-c00d-4dda-9106-056c6bcbfa53": true,
     "0a1d27ee-c549-4b9c-ab10-805e77c7fd5f": true
   },
-  "next_id": 907
+  "next_id": 908
 }

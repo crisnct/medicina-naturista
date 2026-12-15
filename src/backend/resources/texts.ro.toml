@@ -1054,6 +1054,13 @@ sources_warning_page_count = "{file}: pagini după nume {expected}, pagini în f
 sources_warning_english_left = "Paragrafe rămase în engleză: {count}"
 # Parameters: path
 sources_warning_merged_pdf_kept = "PDF-ul combinat nu a putut fi salvat în folderul cărților; a rămas în {path}"
+# Parameters: folder, reason, path
+sources_warning_merged_pdf_failed = "PDF-ul combinat nu a putut fi copiat în {folder}: {reason}. A rămas în {path}; se încearcă din nou la următoarea procesare."
+sources_merged_reason_unset = "INGEST_MERGED_PDF_DIR nu este setată în .env"
+sources_merged_reason_missing = "folderul nu există"
+sources_merged_reason_denied = "Windows a refuzat scrierea"
+sources_merged_reason_blocked = "scrierea a fost blocată, cel mai probabil de protecția ransomware (acces controlat la foldere) din Windows Security"
+sources_merged_reason_other = "eroare la copiere"
 # Parameters: name
 sources_report_title = "Eroare la adăugarea sursei „{name}”"
 sources_error_window_title = "Adăugarea surselor a eșuat"
