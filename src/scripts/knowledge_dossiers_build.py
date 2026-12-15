@@ -87,7 +87,7 @@ logger = logging.getLogger("naturist.knowledge")
 
 LEVEL = DOSSIERS_LEVEL
 SAMPLE_SEED = 20261129
-REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l2-sample"
+REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-dossiers-sample"
 # The unlinked product names of a run (plan L4 C7): the first of them in the counters, all in a file.
 UNLINKED_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l4-unlinked"
 UNLINKED_COUNTED = 50
@@ -190,7 +190,7 @@ def sample_plans(plans: Sequence[DossierPlan], size: int) -> list[DossierPlan]:
 
 
 @dataclass
-class LevelTwoBuild:
+class DossierBuild:
     repository: KnowledgeRepository
     model: KnowledgeModel
     language: Language
@@ -555,7 +555,7 @@ def write_review(
     REVIEW_DIR.mkdir(parents=True, exist_ok=True)
     path = REVIEW_DIR / f"{language}-run{run_id}.md"
     lines = [
-        f"# L2 sample, {language}, run {run_id}",
+        f"# Level 4 sample, {language}, run {run_id}",
         "",
         "```json",
         json.dumps(counters, ensure_ascii=False, indent=1, sort_keys=True),
@@ -714,7 +714,7 @@ def build_dossiers(
     else:
         repository.set_status(run_id, "running", counters)
     model = KnowledgeModel(settings, choice)
-    build: LevelTwoBuild | None = None
+    build: DossierBuild | None = None
     reported = 0.0
     # When each step of the preparation began, for its seconds in the counters.
     marks: list[tuple[str, float]] = []
@@ -799,7 +799,7 @@ def build_dossiers(
             len(plans),
             len(todo),
         )
-        build = LevelTwoBuild(
+        build = DossierBuild(
             repository,
             model,
             language,

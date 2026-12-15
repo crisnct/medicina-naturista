@@ -25,6 +25,8 @@ MAX_WORDS = 40
 BILINGUAL_PROMPT_PATH = (
     Path(__file__).with_name("prompts") / "herb_product_safety_bilingual_system.md"
 )
+# The stage id is stored in the cache table (migration 078) and kept from an earlier model; the
+# stage runs HERB_SAFETY_GENERATION_MODEL, whatever model that is.
 Stage = Literal["ministral"]
 STAGES: tuple[Stage, ...] = ("ministral",)
 BILINGUAL_VERSION = 2

@@ -94,7 +94,7 @@ logger = logging.getLogger("naturist.knowledge")
 
 LEVEL = THEMES_LEVEL
 SAMPLE_SEED = 20261201
-REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l3-sample"
+REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-themes-sample"
 # The popup's step progress is written at most this often (it reads the state every 3 s).
 PREPARING_SECONDS = 3.0
 # The condition names embedded per request, small enough for the step to move.
@@ -216,7 +216,7 @@ def sample_plans(plans: Sequence[ThemePlan], size: int) -> list[ThemePlan]:
 
 
 @dataclass
-class LevelThreeBuild:
+class ThemeBuild:
     repository: KnowledgeRepository
     model: KnowledgeModel
     language: Language
@@ -580,7 +580,7 @@ def write_review(
     return path
 
 
-def build_level_three(
+def build_themes(
     repository: KnowledgeRepository,
     settings: Settings,
     language: Language,
@@ -654,7 +654,7 @@ def build_level_three(
     counters.update(generations, embedding_model=snapshot.model_name, phase="grouping")
     repository.set_status(run_id, "running", counters)
     model = KnowledgeModel(settings, choice)
-    build: LevelThreeBuild | None = None
+    build: ThemeBuild | None = None
     found: list[Finding] = []
     rules: list[Rule] = []
     holdout: dict[str, Any] = {}
@@ -739,7 +739,7 @@ def build_level_three(
             len(plans),
             len(todo),
         )
-        build = LevelThreeBuild(
+        build = ThemeBuild(
             repository,
             model,
             language,

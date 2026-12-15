@@ -397,6 +397,8 @@ class Settings:
     condition_ai_local_base: str = "http://localhost:11434/v1"
     condition_ai_timeout_seconds: int = 10
     condition_ai_max_output_tokens: int = 300
+    # The local Ollama model of level 1 and its limits. The names keep the old herb association
+    # wording because they are environment variables; level 2 and the index model use them too.
     herb_association_ai_base: str = "http://localhost:11434/v1"
     herb_association_ai_model: str = "qwen3.5:9b"
     herb_association_ai_max_units: int = 6

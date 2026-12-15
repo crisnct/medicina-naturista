@@ -1239,7 +1239,7 @@ def write_review(
     REVIEW_DIR.mkdir(parents=True, exist_ok=True)
     path = REVIEW_DIR / f"{language}-run{run_id}.md"
     lines = [
-        f"# L1 sample, {language}, run {run_id}",
+        f"# Level 3 sample, {language}, run {run_id}",
         "",
         "```json",
         json.dumps(counters, ensure_ascii=False, indent=1, sort_keys=True),
@@ -1800,9 +1800,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                         repository, settings, language, arguments.sample, stop, arguments.size
                     )
                 elif arguments.level == 5:
-                    from scripts.knowledge_level_three import build_level_three
+                    from scripts.knowledge_level_three import build_themes
 
-                    summary = build_level_three(
+                    summary = build_themes(
                         repository, settings, language, arguments.sample, stop, arguments.size
                     )
                 elif arguments.level == 6:
