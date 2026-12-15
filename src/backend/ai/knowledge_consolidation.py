@@ -46,7 +46,7 @@ from backend.ai.knowledge_node_kinds import PERSON, TYPED_KINDS
 
 # Bumped when the meaning of the facts or edges changes: a published level 3 without this version is
 # outdated, and the next start consolidates a new run (the extraction comes from the cache).
-CONSOLIDATION_VERSION = 7
+CONSOLIDATION_VERSION = 8
 # Relations between two concepts; `dose` and `preparation` qualify a subject and stay facts only. The
 # warnings, the interactions and most causes are told by the fact alone (knowledge_edges).
 GRAPH_RELATIONS = frozenset(
@@ -154,6 +154,20 @@ POPULATION_NAMES = STATE_NAMES | frozenset(
         "breastfeeding women",
     }
 )
+# The people or the state named right after a RECOMMENDATION denial ("nu este indicat in timpul
+# sarcinii"): the first word of a POPULATION_NAMES entry, by its stem, so inflected forms match.
+FOR_PEOPLE = re.compile(
+    r"\s*(?:(?:in|la|pentru|de|for|during|to)\s+)*(?:"
+    + "|".join(
+        sorted(
+            {
+                re.escape(word[:-1] if len(word) > 5 else word)
+                for word in {name.split()[0] for name in POPULATION_NAMES} | {"persoane"}
+            }
+        )
+    )
+    + r")\w*"
+)
 # The kinds of node a relation may join (plan 3.3, D4): whether its subject must be a remedy (a
 # catalog product, or an unlinked name whose subject type is in REMEDY_TYPES) and the kinds its
 # object may be: a kind of node, `herb` (any catalog product), `nutrient` (a product in
@@ -225,8 +239,13 @@ NEGATION = re.compile(
     r"|(?:does|do|did) not (?:help|treat|prevent|cure|work)"
     r")\b"
 )
-# Characters between a denial and the object's mention in the normalized quote: about eight words.
+# Characters from a denial to the object's mention after it, in one normalized sentence: about eight
+# words.
 NEGATION_DISTANCE = 60
+# The end of a sentence or clause in the raw quote; the normalized quote has no punctuation left.
+SENTENCE_END = re.compile(r"(?<=[.!?;])\s+")
+# A denial that only says who should not take the remedy ("nu se recomanda copiilor").
+RECOMMENDATION = re.compile(r"recomand|indicat|recommended")
 # A lack worded in a quote ("carenta de vitamina A"): such a `causes` is no side effect, even when
 # the extraction did not say the subject's state.
 LACK = (
@@ -829,27 +848,40 @@ def claim_spans(attributes: Mapping[str, Any]) -> list[tuple[int, int]]:
 
 
 def negated(claim: Claim, relation: str | None = None) -> bool:
-    """Whether the claim is denied: the extraction says so, or a use's quote has a denial within
-    NEGATION_DISTANCE characters of the object's mention, not right after a conditional word. A quote
-    that does not name the object denies nothing ("daca medicamentele nu au efect, se poate
-    prescrie X")."""
+    """Whether the claim is denied: the extraction says so, or a use's quote has a denial at most
+    NEGATION_DISTANCE characters before the object's mention, in the same sentence of the raw quote
+    and not right after a conditional word (plan P10). "Ajuta la tuse, dar nu are efect asupra
+    insomniei" does not deny the cough. A denial that only says who should not take the remedy
+    ("nu se recomanda copiilor") denies nothing, unless those people are the object. A quote that
+    does not name the object denies nothing ("daca medicamentele nu au efect, se poate prescrie
+    X")."""
     if claim.attributes.get("negated") is True:
         return True
     if (relation or claim.attributes.get("relation")) not in POSITIVE_RELATIONS:
         return False
-    quote = term_name(claim.attributes.get("quote"))
-    denials = [
-        match.start()
-        for match in NEGATION.finditer(quote)
-        if not CONDITIONAL.search(quote, max(0, match.start() - CONDITIONAL_SPAN), match.start())
-    ]
+    raw = claim.attributes.get("quote")
     target = term_name(claim.attributes.get("object"))
-    if not denials or not target:
+    if not isinstance(raw, str) or not target:
         return False
-    mentions = [match.start() for match in re.finditer(re.escape(target), quote)]
-    return any(
-        abs(denial - mention) <= NEGATION_DISTANCE for denial in denials for mention in mentions
-    )
+    for sentence in SENTENCE_END.split(raw):
+        quote = term_name(sentence)
+        mentions = [match.start() for match in re.finditer(re.escape(target), quote)]
+        for match in NEGATION.finditer(quote) if mentions else ():
+            denial = match.start()
+            if CONDITIONAL.search(quote, max(0, denial - CONDITIONAL_SPAN), denial):
+                continue
+            people = (
+                FOR_PEOPLE.match(quote, match.end())
+                if RECOMMENDATION.search(match.group(0))
+                else None
+            )
+            if people is not None and not any(
+                people.start() <= mention < people.end() for mention in mentions
+            ):
+                continue
+            if any(0 <= mention - denial <= NEGATION_DISTANCE for mention in mentions):
+                return True
+    return False
 
 
 def _polarity(relation: str) -> str | None:
