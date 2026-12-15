@@ -349,8 +349,12 @@ class ExtensionCoordinator:
         self.counters["progress_stage"] = "safety_finalization"
         missing = [herb for herb in chosen if any(herb.id not in answers[s] for s in self.stages)]
         if missing:
+            # Never published without its warnings (user's choice, review 2026-12-15, P6): the
+            # products whose answer was cut or invalid are named, so the one that blocks is known.
+            names = [f"{herb.id}:{herb.ro}" for herb in missing]
             self.counters["safety_missing_products"] = len(missing)
-            raise ValueError("HERB_PRODUCT_SAFETY_PRODUCTS_MISSING")
+            self.counters["safety_missing_names"] = names
+            raise ValueError(f"HERB_PRODUCT_SAFETY_PRODUCTS_MISSING:{','.join(names[:20])}")
         if total and digest_verifier(self.generation_settings) != digest:
             raise ValueError("HERB_PRODUCT_SAFETY_MODEL_CHANGED")
         for stage in self.stages:

@@ -391,7 +391,10 @@ def pack_batches(
     *,
     condition_synonyms: dict[int, tuple[str, ...]] | None = None,
     prompt: str | None = None,
+    skipped: list[Work] | None = None,
 ) -> list[list[Work]]:
+    # A relation that does not fit a request on its own raises, or, given `skipped`, is put there
+    # and left out, so one oversized fragment does not stop the level (review 2026-12-15, P6).
     prompt = classification_prompt() if prompt is None else prompt
 
     def fits(batch: list[Work]) -> bool:
@@ -479,7 +482,13 @@ def pack_batches(
                     stop = middle
             if end == start:
                 unit, _ = bucket[start]
-                raise ValueError(f"POSITIVE_UNIT_TOO_LARGE:{unit.passage.chunk_id}:{unit.start}")
+                if skipped is None:
+                    raise ValueError(
+                        f"POSITIVE_UNIT_TOO_LARGE:{unit.passage.chunk_id}:{unit.start}"
+                    )
+                skipped.append(bucket[start])
+                start += 1
+                continue
             result.append(bucket[start:end])
             start = end
     return result

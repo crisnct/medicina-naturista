@@ -6472,3 +6472,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-12-15T14:50:43.397Z | X14: L0 reads stored vectors of pending documents only, batches chunk and window inserts, re-hashes only files whose stat changed | src/scripts/build_hybrid_index.py | ruff passes; tests not run |
 <!-- session:N2UzNzFmMWItZWY4MC00OTk3LTk1NjEtMGJhZTQ5YWEwMjM0 -->
 | 2026-12-15T14:57:04.969Z | P35: outdated state follows the real dependencies of each level (DEPENDENCIES in core/learning.py), not the n-1 chain | src/backend/core/learning.py | ruff and mypy pass; tests not run |
+<!-- session:N2UzNzFmMWItZWY4MC00OTk3LTk1NjEtMGJhZTQ5YWEwMjM0 -->
+| 2026-12-15T15:04:16.484Z | P6: L1 skips oversized or context-refused relations (unclear, skipped_too_large, counted); L2 stays blocked but names rejected products | src/backend/ai/herb_association_classification.py,src/scripts/positive_herb_ranking.py,src/scripts/herb_product_safety_extension.py | ruff and mypy pass; tests not run |

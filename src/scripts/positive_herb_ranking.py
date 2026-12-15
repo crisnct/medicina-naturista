@@ -9,6 +9,7 @@ from dataclasses import replace
 from typing import Any
 from uuid import uuid4
 
+from backend.ai.client import AIUnavailable
 from backend.ai.herb_association_classification import (
     Work,
     cache_key,
@@ -23,6 +24,7 @@ from backend.ai.herb_association_classification import (
     verified_recommendation,
 )
 from backend.ai.herb_association_rules import (
+    Decision,
     classify_rule,
     combine_fragment_decisions,
     scoped_warning,
@@ -42,6 +44,9 @@ from scripts.herb_index_requests import (
 )
 from scripts.herb_product_safety_index import ProductSafetyCoordinator
 from scripts.herb_safety_index import format_duration, workflow_progress
+
+# The decision of a part the model never answered: too large for a request (review 2026-12-15, P6).
+SKIPPED = Decision("unclear", "rule", "skipped_too_large")
 
 
 # Only technical identifiers and aggregate counters reach the operator log.
@@ -234,6 +239,11 @@ def run_positive_ranking(
                 unresolved = {
                     key: work for key, work in unresolved.items() if work[1].herb_id in chosen
                 }
+            # A relation too large for one request, or one the model refuses for its context, is
+            # skipped and named in the counters instead of stopping the level at every start
+            # (review 2026-12-15, P6). It stays unclear, without an answer, and is asked again by
+            # the next run.
+            oversized: list[Work] = []
             batches = pack_batches(
                 list(unresolved.values()),
                 settings,
@@ -241,7 +251,20 @@ def run_positive_ranking(
                 data.conditions,
                 condition_synonyms=data.condition_synonyms,
                 prompt=prompt,
+                skipped=oversized,
             )
+
+            def skip(works: list[Work]) -> None:
+                counters["skipped_relations"] = counters.get("skipped_relations", 0) + len(works)
+                counters["skipped_fragments"] = sorted(
+                    {
+                        *counters.get("skipped_fragments", ()),
+                        *(u.passage.chunk_id for u, _ in works),
+                    }
+                )
+
+            if oversized:
+                skip(oversized)
             counters.update(
                 units=len({u.identity for u, _ in data.works}),
                 pairs=len(data.works),
@@ -322,15 +345,27 @@ def run_positive_ranking(
                         user=payload,
                         max_tokens=max_tokens,
                     ):
-                        raw = client.complete_json(system, payload, max_tokens)
+                        try:
+                            raw = client.complete_json(system, payload, max_tokens)
+                        except AIUnavailable as error:
+                            if error.reason != "context_limit":
+                                raise
+                            raw = None
                         checkpoint()
-                        entries = {
-                            key_of_view[relation_id(view)]: answer
-                            for view, answer in zip(
-                                batch, parse_response(raw, len(batch)), strict=True
-                            )
-                        }
-                        write_when_free(repository.save_cache, entries)
+                        entries = (
+                            {
+                                key_of_view[relation_id(view)]: answer
+                                for view, answer in zip(
+                                    batch, parse_response(raw, len(batch)), strict=True
+                                )
+                            }
+                            if raw is not None
+                            else {}
+                        )
+                        if entries:
+                            write_when_free(repository.save_cache, entries)
+                        else:
+                            skip(batch)
                     cached.update(entries)
                     counters["completed"] += 1
                     if on_progress is not None:
@@ -352,25 +387,34 @@ def run_positive_ranking(
             parts_by_id = {relation_id(work): work for work in ambiguous}
             decisions = dict(rules)
             evidence_keys = {}
-            for identifier, parts in asked.items():
+            for identifier, part_ids in asked.items():
+                # A skipped part has no answer: it counts as unclear, by a rule of its own (the
+                # evidence of a model decision must name an answer).
+                answered = [part_id for part_id in part_ids if keys[part_id] in cached]
                 judged = [
                     decide(
-                        cached[keys[part]],
-                        parts_by_id[part],
+                        cached[keys[part_id]],
+                        parts_by_id[part_id],
                         scope_catalog=scope_catalog,
                         max_passage_chars=settings.herb_association_ai_max_passage_chars,
                     )
-                    for part in parts
-                ]
+                    for part_id in answered
+                ] + [SKIPPED for part_id in part_ids if keys[part_id] not in cached]
                 decision = combine_fragment_decisions([*judged, *retained[identifier]])
                 for original in members[identifier]:
                     decisions[relation_id(original)] = decision
+                    if not answered:
+                        continue
                     # The answer of the part that holds this mention.
-                    part = next(
-                        (p for p in parts if original[1].mention in parts_by_id[p][1].mentions),
-                        parts[0],
+                    holder = next(
+                        (
+                            part_id
+                            for part_id in answered
+                            if original[1].mention in parts_by_id[part_id][1].mentions
+                        ),
+                        answered[0],
                     )
-                    evidence_keys[relation_id(original)] = keys[part]
+                    evidence_keys[relation_id(original)] = keys[holder]
             counters["elapsed_seconds"] = round(time.monotonic() - started, 3)
             repository.finish(counters["run_id"], data, decisions, evidence_keys, counters)
             stage = timed("preparation", stage)
