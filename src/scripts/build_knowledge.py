@@ -464,13 +464,17 @@ class KnowledgeModel:
 
 @dataclass
 class _Slot:
-    """A fragment in flight: its windows, their cache keys and messages, and the answers so far."""
+    """A fragment in flight: its windows, their cache keys and messages, and the answers so far.
+    `bare_keys` are the keys of the same messages without the catalog names, `names` the names each
+    message lists (plan X7)."""
 
     fragment: Fragment
     text: ModelText
     windows: list[Window]
     messages: list[str]
     keys: list[str]
+    bare_keys: list[str]
+    names: list[list[str]]
     results: list[Extraction | None]
     # The keys answered from the cache when the fragment was prepared.
     cached: frozenset[str] = frozenset()
@@ -525,27 +529,41 @@ class FactsBuild:
         self.counters[name] = int(self.counters.get(name, 0)) + value
 
     # The message of one window: the section path, the catalog names found there and in the
-    # window, and the window's text as numbered sentences (the ids its claims and questions cite).
-    def _message(
+    # window, and the window's text as numbered sentences (the ids its claims and questions cite);
+    # with the names it lists and the same message without them.
+    def _messages(
         self, fragment: Fragment, text: ModelText, window: Window, part: int, parts: int
-    ) -> str:
+    ) -> tuple[str, list[str], str]:
         excerpt = text.text[window.start : window.end]
         names = self.linker.names_in(f"{fragment.heading}\n{excerpt}", self.language)
         numbered = numbered_text(text.text, window, split_sentences(text.text, window))
-        return user_message(fragment.heading, numbered, part, parts, names)
+        return (
+            user_message(fragment.heading, numbered, part, parts, names),
+            names,
+            user_message(fragment.heading, numbered, part, parts),
+        )
+
+    def _message(
+        self, fragment: Fragment, text: ModelText, window: Window, part: int, parts: int
+    ) -> str:
+        return self._messages(fragment, text, window, part, parts)[0]
+
+    def _key(self, fragment: Fragment, message: str) -> str:
+        return input_sha256(fragment.text_sha256, message, self.prompt_sha, self.model.choice)
 
     def _prepare(self, fragment: Fragment) -> _Slot:
         text = model_text(fragment.text)
         windows = split_windows(text.text)
-        messages = [
-            self._message(fragment, text, window, part, len(windows))
+        built = [
+            self._messages(fragment, text, window, part, len(windows))
             for part, window in enumerate(windows, start=1)
         ]
-        keys = [
-            input_sha256(fragment.text_sha256, message, self.prompt_sha, self.model.choice)
-            for message in messages
-        ]
+        messages = [message for message, _, _ in built]
+        names = [shown for _, shown, _ in built]
+        keys = [self._key(fragment, message) for message in messages]
+        bare_keys = [self._key(fragment, bare) for _, _, bare in built]
         cached = self._stored(fragment, messages, keys)
+        cached |= self._renamed(keys, bare_keys, names, cached)
         results: list[Extraction | None] = []
         for key, window in zip(keys, windows, strict=True):
             if key not in cached:
@@ -558,7 +576,9 @@ class FactsBuild:
             results.append(result)
         self._add("windows", len(windows))
         self._add("cache_hits", len(cached))
-        return _Slot(fragment, text, windows, messages, keys, results, frozenset(cached))
+        return _Slot(
+            fragment, text, windows, messages, keys, bare_keys, names, results, frozenset(cached)
+        )
 
     # The stored answers of the windows, by key: those of the prompt, then those of the earlier ones
     # that still hold (REUSED_PROMPTS), except those that lost claims to the unasked relations.
@@ -581,6 +601,36 @@ class FactsBuild:
             }
             self._add("cache_reasked_capped", len(earlier) - len(kept))
             found |= kept
+        return found
+
+    # Plan X7: every answer of the prompt is kept a second time under the key of its message without
+    # the catalog names, with the names it listed. A window the catalog changed is then answered
+    # again, linked locally (_items), unless it now lists a name the answer was not given; the
+    # answers cached before that copy existed get it here, when found.
+    def _renamed(
+        self,
+        keys: Sequence[str],
+        bare_keys: Sequence[str],
+        names: Sequence[list[str]],
+        cached: Mapping[str, dict[str, Any]],
+    ) -> dict[str, dict[str, Any]]:
+        choice = self.model.choice
+        bare = self.repository.cached_outputs(list(bare_keys), self.prompt_sha, choice)
+        found: dict[str, dict[str, Any]] = {}
+        for key, bare_key, shown in zip(keys, bare_keys, names, strict=True):
+            earlier = bare.get(bare_key)
+            if key in cached:
+                if earlier is None:
+                    self.repository.store_output(
+                        bare_key, self.prompt_sha, choice, {**cached[key], "names": shown}
+                    )
+                continue
+            if earlier is None or not set(shown) <= set(earlier.get("names") or ()):
+                continue
+            output = {name: value for name, value in earlier.items() if name != "names"}
+            self.repository.store_output(key, self.prompt_sha, choice, output)
+            found[key] = output
+        self._add("cache_hits_renamed", len(found))
         return found
 
     # Runs in a worker thread. An answer that is truncated or not the promised JSON is asked again
@@ -765,8 +815,15 @@ class FactsBuild:
 
     def _collect(self, future: Future[Extraction], slot: _Slot, index: int) -> None:
         result = future.result()
+        output = result.as_output()
+        choice = self.model.choice
+        self.repository.store_output(slot.keys[index], self.prompt_sha, choice, output)
         self.repository.store_output(
-            slot.keys[index], self.prompt_sha, self.model.choice, result.as_output()
+            slot.bare_keys[index],
+            self.prompt_sha,
+            choice,
+            {**output, "names": slot.names[index]},
+            replace=True,
         )
         self._add("windows_split", result.splits)
         slot.results[index] = replace(result, splits=0)

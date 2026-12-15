@@ -6500,3 +6500,8 @@ description: chronological action log per session, consolidated weekly
 | 18:59 | Session end: 2 writes across 1 files (2026-12-15-nivel-l8-substante-bioactive.md) | 10 reads | ~35893 tok |
 <!-- session:MTc4ZmZiMDEtYmUxYy00ZjdkLWIwMDYtMjFiZjBhMGI0YmE5 -->
 | 2026-12-15T18:30:30.485Z | L0 run 153 failed with VLLM_EMBED_REQUEST_FAILED RemoteProtocolError: server healthy, stopped by the build's own finally; probable stale keep-alive race. Client now drops idle connections after 2 s and retries once on a dropped connection | src/backend/ai/embedding_model.py | ruff and mypy pass; not deployed; L0 resumes from the popup |
+
+## Session: 2026-12-15 20:51
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|

@@ -334,7 +334,8 @@ def cited_sentences(value: object, count: int) -> tuple[int, ...] | str:
 
 
 # `names` are the catalog names found in the section path and the text (CatalogLinker.names_in); they
-# are part of the message, so of the cache key: a catalog change redoes only the fragments it touches.
+# are part of the message, so of the cache key. The build also keys each answer without them (plan
+# X7): a catalog change asks again only the windows that now list a name their answer was not given.
 def user_message(heading: str, text: str, part: int, parts: int, names: Sequence[str] = ()) -> str:
     position = f" (part {part} of {parts} of a longer text)" if parts > 1 else ""
     known = (

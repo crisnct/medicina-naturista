@@ -427,11 +427,24 @@ class KnowledgeRepository:
         ).fetchall()
         return {key: dict(output) for key, output in rows}
 
-    def store_output(self, key: str, prompt_sha: str, model: str, output: dict[str, Any]) -> None:
+    # `replace` overwrites a stored answer (the latest one of a level 3 window without its names).
+    def store_output(
+        self,
+        key: str,
+        prompt_sha: str,
+        model: str,
+        output: dict[str, Any],
+        replace: bool = False,
+    ) -> None:
+        conflict = (
+            "DO UPDATE SET output = EXCLUDED.output, created_utc = now()"
+            if replace
+            else "DO NOTHING"
+        )
         self._connection.execute(
-            """
+            f"""
             INSERT INTO knowledge_cache (input_sha256, prompt_sha256, model, output)
-            VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING
+            VALUES (%s, %s, %s, %s) ON CONFLICT (input_sha256, prompt_sha256, model) {conflict}
             """,
             (key, prompt_sha, model, Jsonb(output)),
         )
