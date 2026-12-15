@@ -81,6 +81,7 @@ from backend.ai.knowledge_facts import (
     finish_claim,
     halve,
     input_sha256,
+    lost_claims,
     merge,
     merge_claim,
     model_text,
@@ -549,7 +550,7 @@ class FactsBuild:
         return _Slot(fragment, text, windows, messages, keys, results, frozenset(cached))
 
     # The stored answers of the windows, by key: those of the prompt, then those of the earlier ones
-    # that still hold (REUSED_PROMPTS).
+    # that still hold (REUSED_PROMPTS), except those that lost claims to the unasked relations.
     def _stored(
         self, fragment: Fragment, messages: Sequence[str], keys: Sequence[str]
     ) -> dict[str, dict[str, Any]]:
@@ -564,7 +565,11 @@ class FactsBuild:
             if not missing:
                 break
             earlier = self.repository.cached_outputs(list(missing), prompt_sha, choice)
-            found |= {missing[key]: output for key, output in earlier.items()}
+            kept = {
+                missing[key]: output for key, output in earlier.items() if not lost_claims(output)
+            }
+            self._add("cache_reasked_capped", len(earlier) - len(kept))
+            found |= kept
         return found
 
     # Runs in a worker thread. An answer that is truncated or not the promised JSON is asked again

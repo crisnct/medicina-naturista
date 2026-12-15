@@ -61,7 +61,8 @@ SUBJECT_TYPES: tuple[str, ...] = (
 # facts extracted before that still have them (a published run, KnowledgeRepository.safety_facts).
 UNASKED_RELATIONS = frozenset({"contraindicated", "caution", "interacts"})
 # The prompts whose stored answers still hold, by language: they asked for the same and for the
-# UNASKED_RELATIONS, which `extraction_from_output` drops. A fragment they answered is not asked again.
+# UNASKED_RELATIONS, which `extraction_from_output` drops. A fragment they answered is not asked again,
+# except a window whose answer `lost_claims` (plan P8).
 REUSED_PROMPTS: Mapping[str, tuple[str, ...]] = {
     "ro": ("54ee83c001cf862a88daf364d78b2933a653d6171778e087c5f36db0e3252b27",),
 }
@@ -440,6 +441,15 @@ def extraction_from_output(output: Mapping[str, Any]) -> Extraction:
         bool(output.get("failed")),
         capped=int(capped),
     )
+
+
+# An answer of an earlier prompt that used all the MAX_CLAIMS claims and had some of them taken by the
+# UNASKED_RELATIONS: the slots they freed would have held other claims, so the window is asked again.
+def lost_claims(output: Mapping[str, Any]) -> bool:
+    dropped = any(
+        claim.get("relation") in UNASKED_RELATIONS for claim in output.get("claims") or ()
+    )
+    return dropped and extraction_from_output(output).capped > 0
 
 
 def merge(parts: Iterable[Extraction]) -> Extraction:
