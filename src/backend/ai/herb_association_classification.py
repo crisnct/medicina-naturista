@@ -452,6 +452,19 @@ def pack_batches(
         buckets[key].append(work)
     result: list[list[Work]] = []
     for bucket in buckets.values():
+        # A stable order inside a group (review 2026-12-15, P7): by the fragment's text, then the
+        # unit and the relation, never by chunk id or corpus order, so the same pending relations
+        # form the same requests after a reindex. A unit's relations stay next to each other.
+        bucket.sort(
+            key=lambda work: (
+                work[0].passage.text_hash,
+                work[0].start,
+                work[0].end,
+                work[1].herb_id,
+                work[1].condition_id,
+                work[1].mention,
+            )
+        )
         start = 0
         while start < len(bucket):
             # Prefix size only grows; find the largest admissible batch without serializing

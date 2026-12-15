@@ -6482,3 +6482,5 @@ description: chronological action log per session, consolidated weekly
 | 17:13 | Session end: 3 writes across 1 files (2026-12-15-revizuire-l0-l7-constatari.md) | 83 reads | ~355394 tok |
 <!-- session:N2UzNzFmMWItZWY4MC00OTk3LTk1NjEtMGJhZTQ5YWEwMjM0 -->
 | 2026-12-15T15:21:49.187Z | C5: deleted L1 warnings flow, old single-product safety coordinator, safety evidence stub route; empty extension setting = no L2 | src/backend/ai/herb_association_classification.py,src/scripts/herb_index_requests.py,src/scripts/positive_herb_ranking.py,src/scripts/herb_product_safety_index.py,src/backend/ai/herb_product_safety.py,src/backend/ai/herb_product_safety_repository.py,src/backend/ai/herb_safety.py,src/backend/web/main.py | ruff, mypy, tsc pass; tests not run |
+<!-- session:N2UzNzFmMWItZWY4MC00OTk3LTk1NjEtMGJhZTQ5YWEwMjM0 -->
+| 2026-12-15T15:33:50.094Z | P7: L1 batching groups sorted by content (text hash, unit, relation) for stable requests | src/backend/ai/herb_association_classification.py | ruff and mypy pass; tests not run |
