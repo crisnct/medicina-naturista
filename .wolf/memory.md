@@ -6494,3 +6494,6 @@ description: chronological action log per session, consolidated weekly
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
+| 18:22 | Created aiPlans/2026-12-15-nivel-l8-substante-bioactive.md | — | ~4660 |
+| 18:22 | Edited aiPlans/2026-12-15-nivel-l8-substante-bioactive.md | inline fix | ~25 |
+| 18:31 | Session end: 11 writes across 3 files (build_hybrid_index.py, herb_positive_repository.py, 091_chunk_windows.sql) | 11 reads | ~1523 tok |

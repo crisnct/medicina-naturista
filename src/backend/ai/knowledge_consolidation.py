@@ -47,7 +47,7 @@ from backend.ai.knowledge_node_kinds import PERSON, TYPED_KINDS
 
 # Bumped when the meaning of the facts or edges changes: a published level 3 without this version is
 # outdated, and the next start consolidates a new run (the extraction comes from the cache).
-CONSOLIDATION_VERSION = 12
+CONSOLIDATION_VERSION = 13
 # Relations between two concepts; `dose` and `preparation` qualify a subject and stay facts only. The
 # warnings, the interactions and most causes are told by the fact alone (knowledge_edges).
 GRAPH_RELATIONS = frozenset(
@@ -72,6 +72,8 @@ POSITIVE_RELATIONS = frozenset({"helps", "treats", "prevents"})
 NEGATIVE_RELATIONS = frozenset({"contraindicated", "side_effect", "caution"})
 # An unlinked name of more words is a phrase, not a concept: its fact stays, without an edge.
 MAX_TERM_WORDS = 4
+# The rounds in which the loose claims join the terms the accepted facts reach (consolidate).
+JOIN_ROUNDS = 3
 # Two unlinked names at least this close (index model, unit vectors) are one term. Measured at E7 on
 # the 24,818 short terms of run 14 (plan section 25): above it almost only inflections and true
 # synonyms ("antiinflamator" = "anti inflammatory" 0.944); at 0.90-0.92 opposites and other
@@ -112,6 +114,10 @@ PRODUCT_TYPES = REMEDY_TYPES - {"practice"}
 # Catalog categories that are nutrients of other products: "gutui contains vitamina A" is an edge,
 # "patrunjel contains usturoi" is not. The catalog has no category for mixtures.
 CONSTITUENT_CATEGORIES = frozenset({"vitamine", "minerale", "aminoacizi"})
+# The catalog categories a product may contain (`nutrient` in the `contains` signature): the
+# supplements too, mostly constituents ("cicoarea contine inulina"; plan D16, 167 of the 457
+# `contains` facts run 139 rejected on the signature).
+CONTAINED_CATEGORIES = CONSTITUENT_CATEGORIES | {"suplimente"}
 # The subject type of a catalog product by its category, for the subject a turned claim gets.
 CATEGORY_TYPES: Mapping[str, str] = {
     "vitamine": "vitamin",
@@ -789,11 +795,15 @@ def _harm(claim: Claim, dst: str) -> bool:
 
 def fact_relation(claim: Claim, src: str, dst: str) -> str:
     """The relation the claim supports in the graph (D2, D3): `treats` is `helps`; a property that
-    is a catalog condition is a use; a product that causes has a side effect, its lack
+    is a catalog condition, a process, an organ or a microbe is a use (plan D16; knowledge_edges
+    moves it as one); a product that causes has a side effect, its lack
     `deficiency_causes`. A lack the extraction did not mark, and a nutrient's `causes` with no
     excess or harm worded, stay `causes`, without an edge."""
     relation = str(claim.attributes.get("relation", ""))
-    if relation == "treats" or (relation == "property" and dst.startswith("condition:")):
+    if relation == "treats" or (
+        relation == "property"
+        and (dst.startswith("condition:") or _kind(dst) in ("process", "organ", "microbe"))
+    ):
         return "helps"
     if relation == "causes" and _of_product(claim, src):
         state = claim.attributes.get("subject_state")
@@ -874,7 +884,7 @@ def fits_signature(
         ):
             return False
     kinds = {_kind(dst)}
-    if categories.get(dst) in CONSTITUENT_CATEGORIES:
+    if categories.get(dst) in CONTAINED_CATEGORIES:
         kinds.add("nutrient")
     if is_unlinked(src) and _kind(dst) == "herb":
         kinds.add("ingredient")
@@ -1158,19 +1168,28 @@ def consolidate(
         (anchored if _anchored(claim) else loose).append(placed)
     facts = _facts(anchored, display, categories)
     # The terms that an accepted fact joins to a catalog entity let the loose claims about them in,
-    # whatever its relation: a warning makes no edge, but its term is known.
-    reached = {
-        end
-        for fact in facts
-        if fact.accepted
-        for end, other in (
-            (fact.attributes["src_key"], fact.attributes["dst_key"]),
-            (fact.attributes["dst_key"], fact.attributes["src_key"]),
-        )
-        if is_unlinked(end) and _catalog_key(other)
-    }
-    joined = [item for item in loose if item.src in reached or item.dst in reached]
-    return _facts([*anchored, *joined], display, categories) if joined else facts
+    # whatever its relation: a warning makes no edge, but its term is known. A joined claim reaches
+    # the terms it joins in turn, so this repeats until nothing joins, at most JOIN_ROUNDS times
+    # (plan D16).
+    reached: set[str] = set()
+    joined: list[_Placed] = []
+    for _ in range(JOIN_ROUNDS):
+        reached |= {
+            end
+            for fact in facts
+            if fact.accepted
+            for end, other in (
+                (fact.attributes["src_key"], fact.attributes["dst_key"]),
+                (fact.attributes["dst_key"], fact.attributes["src_key"]),
+            )
+            if is_unlinked(end) and (_catalog_key(other) or other in reached)
+        }
+        more = [item for item in loose if item.src in reached or item.dst in reached]
+        if len(more) == len(joined):
+            break
+        joined = more
+        facts = _facts([*anchored, *joined], display, categories)
+    return facts
 
 
 def carried_facts(

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-15T14:32:36.509Z",
-    "fileCount": 1007,
+    "lastScanned": "2026-12-15T16:22:34.716Z",
+    "fileCount": 1008,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "b44871e91dcf9207e1637999a9b1cb1e89014ee744917db3a916595a4414ecb4",
-    "storeUpdatedAt": "2026-12-15T14:32:36.564Z",
-    "rootHash": "e063049db21b9e25"
+    "renderedHash": "4e58038a744322f4d705b2988cb30d4113644bbe8f460316dc3b7ef89f9088ad",
+    "storeUpdatedAt": "2026-12-15T16:22:34.775Z",
+    "rootHash": "2fb8f593a7a7250d"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -30037,6 +30037,15 @@
       "size": 1421,
       "mtimeMs": 1797345137598.9421,
       "updatedAt": "2026-12-15T14:32:18.445Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-15-nivel-l8-substante-bioactive.md": {
+      "description": "Plan: nivelul L8 - substante bioactive si cantitatile lor",
+      "tokens": 4380,
+      "hash": "557f315612abd5b6",
+      "size": 17520,
+      "mtimeMs": 1797351753915.6863,
+      "updatedAt": "2026-12-15T16:22:34.714Z",
       "source": "hook"
     }
   },

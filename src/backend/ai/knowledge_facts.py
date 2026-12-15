@@ -17,7 +17,7 @@ import json
 import re
 import unicodedata
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -319,7 +319,8 @@ _EVIDENCE_ID = re.compile(r"\[?\s*S?\s*(\d+)\s*\]?", re.IGNORECASE)
 
 
 # The sentence numbers an item cites, in order and once each, or the reason it has no valid evidence:
-# "evidence_missing" (none) or "evidence_invalid" (an id that is not a sentence of the window).
+# "evidence_missing" (none) or "evidence_invalid" (no id is a sentence of the window). An id that is
+# not one is dropped and the others kept (plan D16).
 def cited_sentences(value: object, count: int) -> tuple[int, ...] | str:
     if not isinstance(value, list) or not value:
         return "evidence_missing"
@@ -327,11 +328,9 @@ def cited_sentences(value: object, count: int) -> tuple[int, ...] | str:
     for item in value:
         match = _EVIDENCE_ID.fullmatch(str(item).strip()) if isinstance(item, (str, int)) else None
         number = int(match.group(1)) if match else 0
-        if not 1 <= number <= count:
-            return "evidence_invalid"
-        if number not in numbers:
+        if 1 <= number <= count and number not in numbers:
             numbers.append(number)
-    return tuple(sorted(numbers))
+    return tuple(sorted(numbers)) if numbers else "evidence_invalid"
 
 
 # `names` are the catalog names found in the section path and the text (CatalogLinker.names_in); they
@@ -450,6 +449,34 @@ def lost_claims(output: Mapping[str, Any]) -> bool:
         claim.get("relation") in UNASKED_RELATIONS for claim in output.get("claims") or ()
     )
     return dropped and extraction_from_output(output).capped > 0
+
+
+def recover_evidence(
+    result: Extraction, fragment: ModelText, raw: str, window: Window
+) -> tuple[Extraction, int]:
+    """A cached answer whose claims were rejected for one evidence id outside the window, with those
+    claims kept on their valid ids (cited_sentences, plan D16), and how many came back. The support
+    check (unsupported) still reads them. A window answered in halves cited the halves' sentences:
+    a claim whose ids land elsewhere is then mostly rejected by that check."""
+    sentences = split_sentences(fragment.text, window)
+    claims, rejected = list(result.claims), []
+    for item in result.rejected:
+        cited = (
+            cited_sentences(item.get("evidence"), len(sentences))
+            if item.get("kind") == "claim" and item.get("reason") == "evidence_invalid"
+            else "evidence_invalid"
+        )
+        if isinstance(cited, str) or item.get("relation") in UNASKED_RELATIONS:
+            rejected.append(item)
+            continue
+        spans, quote = _evidence(fragment, raw, sentences, cited)
+        claims.append(
+            {**{name: item.get(name, "") for name in _FIELDS}, "evidence": spans, "quote": quote}
+        )
+    found = len(result.rejected) - len(rejected)
+    if not found:
+        return result, 0
+    return replace(result, claims=tuple(claims), rejected=tuple(rejected)), found
 
 
 def merge(parts: Iterable[Extraction]) -> Extraction:
@@ -1047,18 +1074,32 @@ def _side_names(claim: Mapping[str, Any], side: str, linker: CatalogLinker) -> l
 # must each be named in them, by the name the model wrote or by any catalog name of its key (the
 # Latin and regional names of a plant, the synonyms of a condition). The section path may stand for
 # one of the two (a recipe in a plant's chapter leaves the plant implicit, "Plante utile: ..." under
-# a condition's heading leaves the condition implicit), never for both.
+# a condition's heading leaves the condition implicit), and both only from different levels of it (a
+# condition's subsection in a plant's chapter, plan D16).
 def unsupported(claim: Mapping[str, Any], heading: str, linker: CatalogLinker) -> str | None:
     quote = str(claim.get("quote", ""))
-    from_heading = 0
+    levels = heading.split(" > ")
+    from_heading: list[set[int]] = []
     for side in ("subject", "object"):
         names = _side_names(claim, side, linker)
         if named_in(names, quote):
             continue
         if not named_in(names, f"{heading}\n{quote}"):
             return f"unsupported_{side}"
-        from_heading += 1
-    return "unsupported_heading" if from_heading == 2 else None
+        from_heading.append(
+            {index for index, level in enumerate(levels) if _names_level(names, level)}
+        )
+    if len(from_heading) == 2:
+        subject_levels, object_levels = from_heading
+        if not any(a != b for a in subject_levels for b in object_levels):
+            return "unsupported_heading"
+    return None
+
+
+# Whether a level of the section path names one of the names (named_in, without its default for a
+# side with no word to check).
+def _names_level(names: Iterable[str], level: str) -> bool:
+    return any(_name_words(name) for name in names) and named_in(names, level)
 
 
 # Sentences before the cited ones that may name a subject or object the claim leaves implicit.

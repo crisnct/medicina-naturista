@@ -89,6 +89,7 @@ from backend.ai.knowledge_facts import (
     numbered_text,
     parse_response,
     prompt_sha256,
+    recover_evidence,
     response_schema,
     split_sentences,
     split_windows,
@@ -545,7 +546,16 @@ class FactsBuild:
             for message in messages
         ]
         cached = self._stored(fragment, messages, keys)
-        results = [extraction_from_output(cached[key]) if key in cached else None for key in keys]
+        results: list[Extraction | None] = []
+        for key, window in zip(keys, windows, strict=True):
+            if key not in cached:
+                results.append(None)
+                continue
+            result, recovered = recover_evidence(
+                extraction_from_output(cached[key]), text, fragment.text, window
+            )
+            self._add("claims_evidence_recovered", recovered)
+            results.append(result)
         self._add("windows", len(windows))
         self._add("cache_hits", len(cached))
         return _Slot(fragment, text, windows, messages, keys, results, frozenset(cached))
