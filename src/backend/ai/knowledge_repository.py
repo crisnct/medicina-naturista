@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import logging
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import numpy as np
@@ -66,6 +66,24 @@ SELECT (SELECT count(*) FROM (SELECT text_sha256 FROM current
 """
 
 
+# The section path of a text found under several (plan P13): the levels they all start with and
+# those they all end with. A short text repeated under two plants ("Bojor > Afinul > Contraindicatii",
+# "Bojor > Coada racului > Contraindicatii") then names neither plant, so the model takes no subject
+# from one for the other's occurrence; one listed under two seasons keeps its plant.
+def shared_heading(headings: Sequence[str]) -> str:
+    if len(set(headings)) == 1:
+        return headings[0]
+    paths = [heading.split(" > ") for heading in headings]
+    shortest = min(len(path) for path in paths)
+    start = 0
+    while start < shortest and len({path[start] for path in paths}) == 1:
+        start += 1
+    end = 0
+    while end < shortest - start and len({path[-1 - end] for path in paths}) == 1:
+        end += 1
+    return " > ".join([*paths[0][:start], *paths[0][len(paths[0]) - end :]])
+
+
 def run_from_row(row: Sequence[Any]) -> KnowledgeRun:
     return KnowledgeRun(
         int(row[0]),
@@ -93,7 +111,8 @@ class Location:
 @dataclass(frozen=True)
 class Fragment:
     """One distinct fragment text of a language (L0), with every place it occurs in the index. The
-    first occurrence's section path is the context the model sees."""
+    first occurrence's section path is the context the model sees, or only the levels all its
+    occurrences share when they end in different sections (shared_heading)."""
 
     text_sha256: str
     text: str
@@ -224,6 +243,7 @@ class KnowledgeRepository:
                 (language,),
             ).fetchall()
         fragments: list[Fragment] = []
+        headings: list[list[str]] = []
         for text_sha256, text, heading, path, line_start, line_end in rows:
             location = Location(path, line_start, line_end)
             if fragments and fragments[-1].text_sha256 == text_sha256:
@@ -231,13 +251,18 @@ class KnowledgeRepository:
                 fragments[-1] = Fragment(
                     last.text_sha256, last.text, last.heading, (*last.locations, location)
                 )
+                headings[-1].append(heading)
             else:
                 fragments.append(Fragment(text_sha256, text, heading, (location,)))
+                headings.append([heading])
         return IndexSnapshot(
             metadata.model_name,
             metadata.model_dimension,
             metadata.index_generation,
-            tuple(fragments),
+            tuple(
+                replace(fragment, heading=shared_heading(found))
+                for fragment, found in zip(fragments, headings, strict=True)
+            ),
         )
 
     # Herbs (Romanian name, English and Latin names, aliases) and conditions (canonical name, English
