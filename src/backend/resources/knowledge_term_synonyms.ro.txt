@@ -25,14 +25,12 @@ antifungic: antimicotic
 afrodisiac: afrodiziac
 analgezic: antialgic, antinociceptiv
 galactogog: galactagog
-emetic: vomitiv
 hipnotic: somnifer
 cardiotonic: tonic cardiac
 stomahic: tonic stomahic
 demulcent: demulgent
 remineralizant: mineralizant
 antiimbatranire: antiaging, antisenescent
-cancerigen: carcinogen
 venotonic: tonic venos
 depurativ: purificator de sange
 hemostatic: antihemoragic

@@ -108,8 +108,8 @@ GENERAL_PRODUCTS = 30
 # The properties that harm: never the link term of a chain, of a rule or of an analogy's wording.
 # Shared with a product that helps, they read as a reason to use a dangerous plant ("Cucuta ar
 # putea ajuta la Amigdalita deoarece plantele toxice ...", run 148; the user's decision of
-# 2026-12-14). `citotoxica` (tumours, warts), `narcotic` and `emetic` stay: they are how such a
-# product acts.
+# 2026-12-14). Level 3 no longer makes these, nor `citotoxic`, `narcotic` and `emetic`, property
+# edges (plan 2026-12-15, N2); the list still guards a level 3 published before that.
 HARMFUL_TERMS = frozenset(
     f"property:{name}"
     for name in (

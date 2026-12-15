@@ -47,7 +47,7 @@ from backend.ai.knowledge_node_kinds import PERSON, TYPED_KINDS
 
 # Bumped when the meaning of the facts or edges changes: a published level 3 without this version is
 # outdated, and the next start consolidates a new run (the extraction comes from the cache).
-CONSOLIDATION_VERSION = 10
+CONSOLIDATION_VERSION = 11
 # Relations between two concepts; `dose` and `preparation` qualify a subject and stay facts only. The
 # warnings, the interactions and most causes are told by the fact alone (knowledge_edges).
 GRAPH_RELATIONS = frozenset(

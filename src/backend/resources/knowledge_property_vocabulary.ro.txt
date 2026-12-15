@@ -2,11 +2,12 @@
 # diacritics. Reviewed by hand from the candidates of run 52 (scripts.knowledge_property_vocabulary,
 # at least 3 claims). Gender, number, spaces, hyphens and a leading "efect", "actiune",
 # "proprietati" or "activitate" do not count. A change needs a new CONSOLIDATION_VERSION.
-abortiv
+# Left out on purpose, so they make no `property` edge (plan 2026-12-15, N2): abortiv, alergen,
+# cancerigen, carcinogen, citotoxic, emetic, fotosensibilizant, genotoxic, hepatotoxic, iritant,
+# narcotic, otravitor, toxic.
 adaptogen
 afrodisiac
 afrodiziac
-alergen
 alterativ
 amar
 analgezic
@@ -91,16 +92,13 @@ balsamic
 bronhodilatator
 calmant
 calmant neurovegetativ
-cancerigen
 capilaroprotector
-carcinogen
 cardiotonic
 carminativ
 cheratolitic
 cicatrizant
 cicatrizant gastric
 citoprotector
-citotoxic
 colagog
 coleretic
 coleretic colagog
@@ -122,7 +120,6 @@ diuretic
 diuretic depurativ
 diuretic puternic
 emenagog
-emetic
 emolient
 energizant
 epitelizant
@@ -134,15 +131,12 @@ expectorant
 febrifug
 fortifiant
 fotoprotector
-fotosensibilizant
 fungicid
 galactagog
 galactogog
-genotoxic
 hematopoetic
 hemostatic
 hepatoprotector
-hepatotoxic
 hidratant
 hipnotic
 hipocolesterolemiant
@@ -153,7 +147,6 @@ imunostimulant
 imunostimulator
 insecticid
 insectifug
-iritant
 laxativ
 laxativ purgativ
 laxativ usor
@@ -162,11 +155,9 @@ mineralizant
 miorelaxant
 mucilaginos
 mucolitic
-narcotic
 neuroprotector
 neurotrofic
 nutritiv
-otravitor
 paraziticid
 protector anti uv
 protector cutanat
@@ -204,7 +195,6 @@ tonic nervos
 tonic stomahic
 tonic venos
 tonifiant
-toxic
 tranchilizant
 trofic
 vasculoprotector
