@@ -43,6 +43,7 @@ import re
 import sys
 import time
 from collections import deque
+from collections.abc import Callable
 from contextlib import nullcontext
 from dataclasses import dataclass, field
 from operator import attrgetter
@@ -108,6 +109,16 @@ class PageChanges:
     whole: list[int] = field(default_factory=list)
     # For each source page, the index in the output of the first page made from it.
     starts: list[int] = field(default_factory=list)
+
+
+@dataclass(slots=True)
+class MergeReport:
+    """What the merge only warns about, for a caller that shows it (scripts.ingest_sources)."""
+
+    # Per fragment file name: the wide pages left whole, 1-based in the fragment.
+    whole: dict[str, list[int]] = field(default_factory=dict)
+    # Per fragment file name: the pages its range implies and the pages it holds.
+    mismatched: dict[str, tuple[int, int]] = field(default_factory=dict)
 
 
 @log_call
@@ -293,8 +304,10 @@ def _prepare_pages(
     max_skew: float,
     paddle: PaddleSession | None,
     spreads: bool,
+    on_page: Callable[[int], None] | None = None,
 ) -> PageChanges:
-    """Straighten, turn and, for `spreads`, cut `count` pages from `start`."""
+    """Straighten, turn and, for `spreads`, cut `count` pages from `start`; `on_page` hears how many
+    are done and may raise to stop the merge."""
     changes = PageChanges()
     if not max_skew and paddle is None and not spreads:
         changes.starts = list(range(start, start + count))
@@ -321,6 +334,8 @@ def _prepare_pages(
                 changes.split += 1
                 number += 1
         number += 1
+        if on_page is not None:
+            on_page(index + 1)
         now = time.monotonic()
         if now - last_log >= 10 or index + 1 == count:
             rate = (index + 1) / max(0.001, now - started)
@@ -347,8 +362,14 @@ def merge_pdfs(
     max_skew: float = 30.0,
     split: str = "auto",
     check_page_counts: bool = True,
+    progress: Callable[[int, int], None] | None = None,
+    report: MergeReport | None = None,
 ) -> int:
-    """Read each fragment once, verify the staged PDF, and publish it atomically."""
+    """Read each fragment once, verify the staged PDF, and publish it atomically.
+
+    `progress(done, total)` counts the source PDF pages; an exception it raises stops the merge
+    without publishing anything.
+    """
     max_skew = _skew_value(max_skew)
     if not all(isinstance(flag, bool) for flag in (deskew, orient, check_page_counts)):
         raise ValueError("deskew, orient and check_page_counts must be booleans.")
@@ -358,6 +379,12 @@ def merge_pdfs(
     output_path = Path(output_path).expanduser().resolve()
     _validate_inputs(parts, output_path)
     corrected = turned = cut = 0
+    read = total_source = 0
+    if progress is not None:
+        for part in parts:
+            with _open_pdf(part.path) as document:
+                total_source += len(document)
+        progress(0, total_source)
     outlines = []
     temporary_path = None
     try:
@@ -387,7 +414,11 @@ def merge_pdfs(
                     max_skew if deskew else 0.0,
                     paddle,
                     _holds_spreads(part, count, split),
+                    None
+                    if progress is None
+                    else lambda done, before=read: progress(before + done, total_source),
                 )
+                read += count
                 outlines.extend(
                     [level, title, changes.starts[page - 1] + 1 if page > 0 else -1]
                     for level, title, page in outline
@@ -399,6 +430,8 @@ def merge_pdfs(
                     LOGGER.info(
                         "%s: %s of %s pages cut in two", part.path.name, changes.split, count
                     )
+                if changes.whole and report is not None:
+                    report.whole[part.path.name] = list(changes.whole)
                 if changes.whole:
                     LOGGER.warning(
                         "%s: no gutter found, left whole: PDF pages %s",
@@ -407,6 +440,8 @@ def merge_pdfs(
                     )
                 made = count + changes.split
                 if check_page_counts and made != part.expected_page_count:
+                    if report is not None:
+                        report.mismatched[part.path.name] = (part.expected_page_count, made)
                     LOGGER.warning(
                         "%s: range %s-%s implies %s pages, but PDF contains %s; continuing.",
                         part.path.name,

@@ -15,6 +15,7 @@ when started by hand to fetch them once:
 
 from __future__ import annotations
 
+import ctypes
 import json
 import os
 import sys
@@ -31,7 +32,26 @@ DOWNLOAD = ".venv-ocr/Scripts/python.exe src/scripts/pdf_paddle_worker.py --down
 DEVICE = "gpu:0"
 # The orientation classifier resizes its input to 224 pixels; it was measured on ~100 DPI renders.
 ORIENTATION_SIDE = 1200
-GPU_MEMORY_MB = 6000
+# Two readers at once get less each (scripts/ingest_sources.py), through this variable.
+GPU_MEMORY_MB = int(os.environ.get("PADDLE_GPU_MEMORY_MB") or 6000)
+
+
+def run_at_full_speed() -> None:
+    """Keep Windows from running this process in its efficiency mode.
+
+    Windows 11 slows down a process without a window, which is what the host agent starts: a page
+    then took 3.2 s instead of 1.2 (2026-12-14). The choice is not inherited, so each process makes
+    it for itself. This module imports nothing outside the standard library, so both environments
+    can use it.
+    """
+    if sys.platform != "win32":
+        return
+    # ProcessPowerThrottling: version 1, the execution speed is ours to decide, and is not throttled.
+    state = (ctypes.c_ulong * 3)(1, 1, 0)
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    current = ctypes.c_void_p(-1)
+    if not kernel.SetProcessInformation(current, 4, ctypes.byref(state), ctypes.sizeof(state)):
+        print(f"full speed refused by Windows: {ctypes.get_last_error()}", file=sys.stderr)
 
 
 def model_dir(name: str) -> Path:
@@ -165,6 +185,7 @@ def serve() -> int:
         answers.flush()
 
     configure()
+    run_at_full_speed()
     try:
         import numpy as np
 

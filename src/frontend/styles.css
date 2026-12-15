@@ -2630,3 +2630,126 @@ p.source-important {
 .access-dialog td .secondary-button { min-height: 32px; padding: 4px 10px; }
 .access-ended { display: block; color: var(--nature-danger); }
 .access-added { background: var(--nature-soft); }
+
+/* The administrator's new sources (SourcesForm, SourcesProgress). */
+.sources-dialog { width: min(860px, calc(100vw - 32px)); }
+/* Room between the content and the scroll bar, kept also when there is nothing to scroll. */
+.sources-dialog > .learning-scroll { padding-right: 16px; scrollbar-gutter: stable; }
+.sources-bar { position: sticky; top: 0; z-index: 2; padding: 10px 0; border-bottom: 1px solid var(--nature-border); background: var(--nature-surface); }
+.sources-overall { display: flex; align-items: center; gap: 12px; margin-top: 10px; color: var(--nature-primary); }
+.sources-overall > .learning-progress { flex: 1; height: 10px; margin: 0; }
+.sources-overall > strong { min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+.sources-bar > .learning-alert { margin: 8px 0 0; }
+.sources-command { justify-content: center; min-width: 124px; min-height: 40px; font-weight: 600; }
+.sources-command-play { border-color: var(--nature-primary); color: #fff; background: var(--nature-primary); }
+.sources-command-play:hover:not(:disabled) { background: var(--nature-primary-hover); }
+.sources-command-stop { border-color: var(--nature-danger); color: var(--nature-danger); }
+.sources-command-stop:hover:not(:disabled) { color: #fff; background: var(--nature-danger); }
+.sources-dialog-over { outline: 3px dashed var(--nature-primary); outline-offset: -8px; }
+.sources-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 10px; }
+.sources-shutdown { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.sources-shutdown input { width: 18px; height: 18px; margin: 0; accent-color: var(--nature-primary); }
+/* The documents being prepared beside a batch: white, unlike the batch's own cards. */
+.sources-new { margin: 14px 0; padding: 14px 16px; border: 2px solid var(--nature-primary); border-radius: 14px; }
+.sources-new > .source-list { margin-bottom: 0; }
+.sources-new > .source-drop { margin: 12px 0 0; padding: 14px 16px; }
+.sources-new-commands { display: flex; align-items: center; gap: 8px; }
+.source-drop {
+    margin: 10px 0 14px;
+    padding: 22px 16px;
+    border: 2px dashed var(--nature-border);
+    border-radius: 12px;
+    text-align: center;
+}
+.source-drop p { margin: 0 0 12px; font-weight: 600; color: var(--nature-primary); }
+.source-drop-over { border-color: var(--nature-primary); background: var(--nature-soft); }
+.source-pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.source-list { display: grid; gap: 18px; margin: 16px 0; padding: 0; list-style: none; }
+.source-row {
+    display: grid;
+    gap: 8px;
+    padding: 14px 16px;
+    border: 1px solid #9dbfab;
+    border-radius: 12px;
+    background: #e6f1ea;
+    box-shadow: 0 2px 6px rgb(36 51 46 / .12);
+}
+.source-row .learning-progress { background: #fff; }
+.source-row p { margin: 0; }
+.source-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.source-head > :last-child { margin-left: auto; }
+.source-name { font-weight: 700; color: var(--nature-primary); overflow-wrap: anywhere; }
+.source-fields { display: grid; grid-template-columns: 2fr 1.4fr 1.2fr; gap: 10px; }
+.source-fields label { display: grid; gap: 4px; min-width: 0; font-size: 12px; color: var(--nature-muted); }
+.source-fields select, .source-fields input {
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 6px 8px;
+    border: 1px solid var(--nature-border);
+    border-radius: 8px;
+    color: var(--nature-text);
+    background: var(--nature-surface);
+    font: inherit;
+    font-size: 14px;
+}
+.source-target { font-size: 12px; color: var(--nature-muted); overflow-wrap: anywhere; }
+.source-safe { font-size: 12px; font-weight: 600; color: var(--nature-warning); }
+.source-notes { margin: 0; padding-left: 18px; font-size: 13px; }
+.source-note-error { color: var(--nature-danger); overflow-wrap: anywhere; }
+.source-replace { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--nature-text); cursor: pointer; }
+.source-total { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.source-step { font-size: 13px; font-weight: 700; color: var(--nature-primary); }
+.source-status { font-size: 13px; font-weight: 700; color: var(--nature-primary); }
+.source-status-error { color: var(--nature-danger); }
+.source-status-warnings { color: var(--nature-warning); }
+.source-status-stopped, .source-status-waiting { color: var(--nature-muted); }
+.source-warnings { font-size: 13px; color: var(--nature-warning); }
+.source-warnings summary { cursor: pointer; font-weight: 600; }
+.source-warnings ul { margin: 4px 0 0; padding-left: 18px; overflow-wrap: anywhere; }
+.source-commands { display: flex; flex-wrap: wrap; gap: 8px; }
+.learning-error-copy-failed { margin: 0 auto 0 0; align-self: center; color: var(--nature-danger); font-size: 13px; }
+
+/* The documents that wait for a reindexing, under level 0's status. */
+.learning-pending { position: relative; margin-top: 4px; }
+.learning-pending-button {
+    padding: 3px 8px;
+    border: 1px solid var(--nature-accent);
+    border-radius: 8px;
+    color: var(--nature-warning);
+    background: #fff1e3;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+.learning-pending-list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 5;
+    display: none;
+    width: max-content;
+    max-width: min(560px, 80vw);
+    max-height: 260px;
+    padding: 10px 12px;
+    overflow: auto;
+    border: 1px solid var(--nature-border);
+    border-radius: 10px;
+    color: var(--nature-text);
+    background: var(--nature-surface);
+    box-shadow: 0 6px 20px rgb(36 51 46 / .2);
+    font-size: 12px;
+}
+.learning-pending-list ul { margin: 6px 0 0; padding: 0; list-style: none; }
+.learning-pending-list li { padding: 2px 0; overflow-wrap: anywhere; }
+.learning-pending:hover .learning-pending-list,
+.learning-pending-button:focus-visible + .learning-pending-list,
+.learning-pending-open .learning-pending-list { display: block; }
+
+@media (max-width: 640px) {
+    .sources-dialog { width: calc(100vw - 16px); }
+    .source-fields { grid-template-columns: 1fr; }
+    /* From the first column on, or the list would leave the screen at the right. */
+    .learning-pending-list { left: -82px; width: calc(100vw - 60px); max-width: none; }
+}

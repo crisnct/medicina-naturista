@@ -18,5 +18,6 @@ export function useLearningNotice(enabled = true) {
     etaSeconds: query.data?.etaSeconds ?? null,
     activity: query.data?.activity ?? null,
     queue: query.data?.queue ?? [],
+    ingesting: query.data?.kind === "ingestion",
   };
 }

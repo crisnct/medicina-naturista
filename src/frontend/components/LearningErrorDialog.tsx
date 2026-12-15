@@ -11,6 +11,9 @@ export interface ErrorView {
   exitCode: number | null;
   finishedUtc: string | null;
   log: string | null;
+  // A failure already written as one text (the sources' window): shown and copied as it is; null
+  // while it is being read.
+  text?: string | null;
 }
 
 function fields(view: ErrorView): [string, string][] {
@@ -33,6 +36,7 @@ function fields(view: ErrorView): [string, string][] {
 
 // The whole text, for "Copy all".
 function plainText(view: ErrorView): string {
+  if (view.text !== undefined) return view.text ?? "";
   const error = view.error;
   const parts = [view.title, ...fields(view).map(([label, value]) => `${label}: ${value}`)];
   const code = error?.code ?? view.code;
@@ -45,7 +49,7 @@ function plainText(view: ErrorView): string {
 // A modal with the failure's details: the header and the buttons stay, only the details scroll.
 export function LearningErrorDialog({ view, onClose }: { view: ErrorView; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"copied" | "failed" | null>(null);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -59,9 +63,9 @@ export function LearningErrorDialog({ view, onClose }: { view: ErrorView; onClos
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(plainText(view));
-      setCopied(true);
+      setCopied("copied");
     } catch {
-      setCopied(false);
+      setCopied("failed");
     }
   };
   const error = view.error;
@@ -78,6 +82,8 @@ export function LearningErrorDialog({ view, onClose }: { view: ErrorView; onClos
         </dl>
       </header>
       <div className="learning-error-body" tabIndex={0}>
+        {view.text === null && <p role="status">{tr("interface.sources_error_loading")}</p>}
+        {view.text && <pre className="learning-error-trace">{view.text}</pre>}
         {code && <p className="learning-error-code"><strong>{tr("interface.learning_error_code")}:</strong> {code}</p>}
         {error && <p className="learning-error-message">{error.type}: {error.message}</p>}
         {error && <pre className="learning-error-trace">{error.trace}</pre>}
@@ -89,8 +95,9 @@ export function LearningErrorDialog({ view, onClose }: { view: ErrorView; onClos
         )}
       </div>
       <footer className="learning-error-footer">
-        <button type="button" className="secondary-button" onClick={() => void copy()}>
-          {copied ? tr("interface.learning_error_copied") : tr("interface.learning_error_copy")}
+        {copied === "failed" && <p className="learning-error-copy-failed" role="alert">{tr("interface.sources_error_copy_failed")}</p>}
+        <button type="button" className="secondary-button" disabled={view.text === null} onClick={() => void copy()}>
+          {copied === "copied" ? tr("interface.learning_error_copied") : tr("interface.learning_error_copy")}
         </button>
         <button type="button" className="secondary-button" onClick={onClose}>{tr("interface.learning_error_close")}</button>
       </footer>

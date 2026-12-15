@@ -50,6 +50,41 @@
       "last_seen": "2026-12-10T15:01:21.000Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "PaddleOCR GpuMemoryError on a straight scanned page with a free GPU",
+      "file": "src/scripts/pdf_deskew.py",
+      "root_cause": "estimate_skew took the end of its search range (30 degrees) as the skew when shadows made the score grow up to it; the turned page was twice as large and did not fit in 6 GB",
+      "fix": "Only a local peak of the score is a skew; PaddleSession restarts the worker once after a memory failure",
+      "tags": [
+        "ocr",
+        "deskew",
+        "gpu-memory"
+      ],
+      "status": "confirmed",
+      "id": "bug-905",
+      "timestamp": "2026-12-14T21:22:13.000Z",
+      "last_seen": "2026-12-14T21:22:13.000Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "computer_shutdown_failed: shutdown /s /t 0 returned 5 (Access is denied) after the ingestion",
+      "file": "src/scripts/ingest_sources.py",
+      "root_cause": "The project folder has an inherited Low Mandatory Level label; .venv's python.exe runs at low integrity and Windows refuses a shutdown from such a process",
+      "fix": "The ingestion records shutdownDone in state.json; the host agent (system Python, medium integrity) calls InitiateShutdownW with a 30 s grace period after the process ended",
+      "tags": [
+        "windows",
+        "shutdown",
+        "integrity-level",
+        "ingestion"
+      ],
+      "status": "confirmed",
+      "id": "bug-906",
+      "timestamp": "2026-12-15T05:26:46.000Z",
+      "last_seen": "2026-12-15T05:26:46.000Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -1023,5 +1058,5 @@
     "c0f56c0b-c00d-4dda-9106-056c6bcbfa53": true,
     "0a1d27ee-c549-4b9c-ab10-805e77c7fd5f": true
   },
-  "next_id": 905
+  "next_id": 907
 }

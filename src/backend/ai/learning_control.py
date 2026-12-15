@@ -35,6 +35,7 @@ from backend.ai.knowledge_l5 import prompt_sha256 as dream_prompt_sha256
 from backend.ai.model_runtime import VllmRuntime
 from backend.config import Settings, knowledge_languages
 from backend.core.errors import ApplicationError
+from backend.core.ingestion import PendingSource
 from backend.core.language import language_scope, validate_language
 from backend.core.learning import (
     FACTS_LEVEL,
@@ -213,8 +214,11 @@ class LearningControl:
         runtime: VllmRuntime | None,
         meter: GenerationMeter | None = None,
         embed_meter: EmbedMeter | None = None,
+        pending: Callable[[str | None], list[PendingSource] | None] | None = None,
     ) -> None:
         self._settings = settings
+        # The sources that wait for level 0, by the index's generation (ai.ingestion_control).
+        self._pending = pending
         self._notice: tuple[float, LearningNotice] | None = None
         self._notice_lock = threading.Lock()
         self._models = knowledge_models(settings)
@@ -253,6 +257,7 @@ class LearningControl:
                     "etaSeconds": None,
                     "activity": None,
                     "queue": [],
+                    "kind": "learning",
                 }
                 # Without the agent's jobs nothing tells which level is at work.
                 if in_progress and jobs is not None:
@@ -262,7 +267,13 @@ class LearningControl:
                     notice["queue"] = state["queue"]
             except Exception:
                 logger.warning("learning_notice_unavailable", exc_info=True)
-                notice = {"inProgress": False, "etaSeconds": None, "activity": None, "queue": []}
+                notice = {
+                    "inProgress": False,
+                    "etaSeconds": None,
+                    "activity": None,
+                    "queue": [],
+                    "kind": "learning",
+                }
             self._notice = (now, notice)
             return notice
 
@@ -289,7 +300,10 @@ class LearningControl:
 
     def state(self) -> LearningState:
         jobs = self._runtime.knowledge_jobs() if self._runtime is not None else None
-        state = self._state(self._snapshot(), jobs)
+        snapshot = self._snapshot()
+        state = self._state(snapshot, jobs)
+        if self._pending is not None:
+            state["pendingSources"] = self._pending(snapshot.index_generation)
         if self._meter is not None:
             for level in state["levels"]:
                 # Levels 3-7, and level 2 on vLLM, are catalog names; the other models (the

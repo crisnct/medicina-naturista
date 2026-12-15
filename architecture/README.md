@@ -4,7 +4,7 @@ The architecture diagrams in this folder are **draw.io** files.
 
 Open the `.drawio` files in [diagrams.net](https://app.diagrams.net) (File > Open from > Device) or in the draw.io desktop app. The tabs at the bottom are the pages of a diagram: the flow first, then its details. The text of every box is also its tooltip, and the **Attachments** page, where there is one, lists the files and hashes of the review.
 
-All but the `l0`, `l1`, `l2`, `l3` and `l6` diagrams were converted on 2026-12-13 from the former XMind 8 workbooks, text unchanged; their review dates are the ones written in them.
+All but the `l0`, `l1`, `l2`, `l3`, `l6` and `source-ingestion` diagrams were converted on 2026-12-13 from the former XMind 8 workbooks, text unchanged; their review dates are the ones written in them.
 
 ## Available Diagrams
 
@@ -21,6 +21,7 @@ All but the `l0`, `l1`, `l2`, `l3` and `l6` diagrams were converted on 2026-12-1
 - [local-ai-models.drawio](local-ai-models.drawio) — every local AI model the app uses (Ollama, vLLM, Colibri) and who loads and unloads it today: `llm-orchestrator` (the Docker side), `VllmRuntime` in the app and `llm_host_agent` on Windows. Three pages: models and orchestration, model lifecycle, contracts and rules (with the window that shows every visitor the loaded models and their RAM/VRAM split, `GET /api/local-models`, and the admin's multilevel learning control, `/api/learning`, whose knowledge build the host agent runs and pauses for local reports). Reviewed against the working tree on 2026-11-26, the knowledge build control on 2026-11-28; the files and their hashes are on its Attachments page.
 - [message-classification-plan.drawio](message-classification-plan.drawio) — message classification and routing.
 - [natural-product-condition-classification.drawio](natural-product-condition-classification.drawio) — product–condition source classification, local rules and Ollama, semantic cache, positive-only scoring and atomic ranking publication. Three pages cover the execution overview, classification details, and contracts/edge cases; notes and source hashes document the local implementation reviewed on 2026-10-22.
+- [source-ingestion.drawio](source-ingestion.drawio) — the administrator's new sources (plan 2026-12-14): from the "Surse" window through the upload, the host process, PaddleOCR, the cleaning and the translation to the published text, with what a stop, a retry or a crash does. One page. Checked against the code on 2026-12-14.
 
 
 The current asynchronous report flow is documented in [report-generation-background.drawio](report-generation-background.drawio), with separate pages for HTTP admission/polling, job lifecycle and provider configuration. It supersedes the synchronous request lifetime in the earlier report diagram. Architecture diagrams for this project are maintained only in draw.io format.

@@ -460,6 +460,75 @@ export interface LearningNotice {
   etaSeconds: number | null;
   activity: LearningActivity | null;
   queue: number[];
+  // What closed the chat: the learning, or the ingestion of new sources.
+  kind?: "learning" | "ingestion";
+}
+
+// The administrator's new sources (backend/core/ingestion.py).
+export type SourceLanguage = "auto" | "ro" | "en";
+export type SourceStep = "upload" | "verify" | "merge" | "extract" | "clean" | "translate" | "final_clean";
+
+export interface NewSource {
+  kind: "pdf" | "folder";
+  name: string;
+  location: string;
+  subfolder: string;
+  language: SourceLanguage;
+  replace: boolean;
+  files: { name: string; size: number }[];
+}
+
+export type SourceWarning =
+  | { code: "pages_uncertain" | "pages_empty"; pages: number[] }
+  | { code: "pages_missing"; ranges: [number, number][] }
+  | { code: "spreads_whole"; file: string; pages: number[] }
+  | { code: "page_count"; file: string; expected: number; found: number }
+  | { code: "english_left"; count: number }
+  | { code: "merged_pdf_kept"; path: string };
+
+export interface SourceView {
+  index: number;
+  kind: "pdf" | "folder";
+  name: string;
+  size: number;
+  received: number;
+  files: number;
+  target: string;
+  language: SourceLanguage;
+  detectedLanguage: string | null;
+  status: "uploading" | "uploaded" | "waiting" | "running" | "published" | "warnings" | "error" | "stopped";
+  steps: { step: SourceStep; status: "done" | "running" | "pending" | "maybe" }[];
+  step: SourceStep | null;
+  done: number;
+  total: number;
+  stepEtaSeconds: number | null;
+  etaSeconds: number | null;
+  pages: number | null;
+  warnings: SourceWarning[];
+  error: { id: string; code: string | null; type: string; message: string; step: SourceStep; timeUtc: string } | null;
+}
+
+export interface SourceBatch {
+  id: string;
+  status: "uploading" | "running" | "stopping" | "finished" | "failed" | "stopped";
+  sources: SourceView[];
+  // The part of the whole batch's work that is done, 0 to 1; null until its pages are counted.
+  progress: number | null;
+  etaSeconds: number | null;
+  translationOpen: boolean;
+  startingTranslation: boolean;
+  // The computer is shut down once everything is finished; the seconds count the last moments.
+  shutdown: boolean;
+  shutdownSeconds: number | null;
+}
+
+export interface SourcesState {
+  agentAvailable: boolean;
+  repoDir: string | null;
+  batch: SourceBatch | null;
+  // Only when asked for: the folders and the files of documents/ro.
+  folders?: string[];
+  files?: string[];
 }
 
 // The level (9: the search formula's job) at work, its step and how far it got.
@@ -624,6 +693,7 @@ export interface LocalModelsState {
   canClearCache?: boolean;
   // Admin: the users' access button above the learning one, whether or not the learning is available.
   canManageAccess?: boolean;
+  canAddSources?: boolean;
 }
 
 // The multilevel learning control (GET /api/learning, admin only); backend.core.learning.
@@ -752,6 +822,8 @@ export interface LearningFormulaState {
 }
 
 export interface LearningState {
+  // The documents on disk the index does not hold as they are; null when they cannot be compared.
+  pendingSources?: { path: string; change: "new" | "modified" }[] | null;
   agentAvailable: boolean;
   indexMaintenance: boolean;
   externalBuild: boolean;

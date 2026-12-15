@@ -13,6 +13,7 @@ medicina-naturista-documente/data/herbs.jsonl
 model_cache
 tests
 var/output
+var/ingest
 src/frontend/node_modules
 src/frontend/dist
 

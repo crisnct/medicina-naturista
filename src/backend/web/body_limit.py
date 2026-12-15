@@ -1,4 +1,8 @@
-"""Bound API bodies before JSON/form parsing, including chunked transfers."""
+"""Bound API bodies before JSON/form parsing, including chunked transfers.
+
+A route that stores its body as it arrives (`streamed` names its path) has its own limit and is not
+read into memory here; it counts the bytes it receives itself.
+"""
 
 from __future__ import annotations
 
@@ -8,9 +12,11 @@ from backend.core.texts import tr
 
 
 class ApiBodyLimitMiddleware:
-    def __init__(self, app, limit) -> None:
+    def __init__(self, app, limit, streamed=None, streamed_limit=0) -> None:
         self.app = app
         self.limit = limit
+        self.streamed = streamed
+        self.streamed_limit = streamed_limit
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or "/api/" not in scope.get("path", ""):
@@ -30,6 +36,10 @@ class ApiBodyLimitMiddleware:
                 },
                 400,
             )(scope, receive, send)
+        if self.streamed is not None and self.streamed(scope):
+            if declared > self.streamed_limit:
+                return await self.reject(scope, receive, send)
+            return await self.app(scope, receive, send)
         if declared > limit:
             return await self.reject(scope, receive, send)
         while True:

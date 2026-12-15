@@ -332,6 +332,8 @@ def _ai_provider(value: str = "xai") -> str:
 @dataclass(frozen=True)
 class Settings:
     documents_dir: Path = CORPUS_DATA_DIR / "documents" / "ro"
+    # The batches of new sources (core/ingestion.py), shared with the host process that reads them.
+    ingest_dir: Path = ROOT / "var" / "ingest"
     documents_en_dir: Path = CORPUS_DATA_DIR / "documents" / "en"
     herb_images_dir: Path = CORPUS_DATA_DIR / "images"
     model_cache_dir: Path = ROOT / "model_cache"
@@ -527,6 +529,7 @@ class Settings:
             documents_en_dir=Path(
                 env.get("DOCUMENTS_EN_DIR", str(CORPUS_DATA_DIR / "documents" / "en"))
             ),
+            ingest_dir=Path(env.get("INGEST_DIR", str(ROOT / "var" / "ingest"))),
             herb_images_dir=Path(env.get("HERB_IMAGES_DIR", str(CORPUS_DATA_DIR / "images"))),
             model_cache_dir=Path(env.get("MODEL_CACHE_DIR", str(ROOT / "model_cache"))),
             knowledge_l0_model=env.get("KNOWLEDGE_L0_MODEL", "").strip()
@@ -946,6 +949,7 @@ class Settings:
         for name in (
             "documents_dir",
             "documents_en_dir",
+            "ingest_dir",
             "herb_images_dir",
             "model_cache_dir",
             "frontend_dist_dir",

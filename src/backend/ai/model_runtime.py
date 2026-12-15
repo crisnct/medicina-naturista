@@ -16,11 +16,13 @@ from typing import Any, cast
 
 import httpx
 
+from backend.ai.ingestion_control import CorpusFiles
 from backend.ai.ollama_loading import LoadResult, placement
 from backend.ai.providers import LOCAL_HOSTS
 from backend.config import Settings, safety_vllm_choice
 from backend.core.contracts import ConfirmResources, ModelStage, ResourceCheck
 from backend.core.errors import ApplicationError
+from backend.core.ingestion import IngestJobs
 from backend.core.learning import BuildJobs
 from backend.core.report_models import (
     COLIBRI_RECOMMENDED_RAM_GB,
@@ -47,6 +49,16 @@ _COLIBRI_WARMUP_SECONDS = 600.0
 # The knowledge calls answer at once (the agent never waits for the build) and skip the
 # orchestrator's change lock.
 _KNOWLEDGE_TIMEOUT = httpx.Timeout(30.0, connect=5.0)
+# What the host agent answers when a start would put the ingestion and the learning on the GPU
+# together (decision D10 of plan 2026-12-14), by the path that was refused.
+_EXCLUDED = {
+    ("/knowledge/start", "INGEST_RUNNING"): ("INGESTION_RUNNING", "errors.ingestion_running"),
+    ("/ingest/start", "INGEST_RUNNING"): ("INGESTION_BATCH_BUSY", "errors.ingestion_batch_busy"),
+    ("/ingest/start", "KNOWLEDGE_RUNNING"): (
+        "INGESTION_LEARNING_RUNNING",
+        "errors.ingestion_learning_running",
+    ),
+}
 # A paused knowledge build finishes its requests in flight (on vLLM about a minute each) and stops
 # the model servers it started; one that is still running after this is ended by force.
 _KNOWLEDGE_PAUSE_SECONDS = 300.0
@@ -282,6 +294,42 @@ class VllmRuntime:
     def stop_knowledge(self, levels: Sequence[int]) -> None:
         self._agent("POST", "/knowledge/stop", {"levels": list(levels)}, timeout=_KNOWLEDGE_TIMEOUT)
         logger.info("knowledge_stop levels=%s", list(levels))
+
+    # The LLM host agent's ingestion process; None when the agent cannot be asked.
+    def ingest_jobs(self) -> IngestJobs | None:
+        try:
+            return IngestJobs.from_agent(self._agent("GET", "/ingest", timeout=_KNOWLEDGE_TIMEOUT))
+        except ApplicationError as exc:
+            logger.warning("ingest_jobs_unavailable code=%s", exc.code)
+            return None
+
+    # The process frees the GPU itself, before its first page.
+    def start_ingestion(self, batch: str) -> None:
+        self._agent("POST", "/ingest/start", {"batch": batch}, timeout=_KNOWLEDGE_TIMEOUT)
+
+    def stop_ingestion(self) -> None:
+        self._agent("POST", "/ingest/stop", timeout=_KNOWLEDGE_TIMEOUT)
+
+    # What a process that died in the middle of a translation left on the GPU.
+    def stop_translation_server(self) -> None:
+        self._stop_if_running("vllm-translate")
+
+    # The corpus as it is on the host's disk, which the agent reads far faster than this container.
+    def corpus(self) -> CorpusFiles:
+        reply = self._agent("GET", "/corpus", timeout=_KNOWLEDGE_TIMEOUT)
+        folders, files = reply.get("folders"), reply.get("files")
+        return CorpusFiles(
+            tuple(item for item in folders if isinstance(item, str))
+            if isinstance(folders, list)
+            else (),
+            {
+                path: digest
+                for path, digest in files.items()
+                if isinstance(path, str) and isinstance(digest, str)
+            }
+            if isinstance(files, dict)
+            else {},
+        )
 
     # The admin's "retry" to a level-6 build waiting for GPU memory (its KGE training).
     def retry_knowledge(self) -> None:
@@ -746,6 +794,13 @@ class VllmRuntime:
             if path == "/start":
                 raise ApplicationError(
                     "COLIBRI_START_FAILED", tr("errors.colibri_start_failed"), 503
+                )
+            if (path, code or "") in _EXCLUDED:
+                refusal, message = _EXCLUDED[path, code or ""]
+                raise ApplicationError(refusal, tr(message), 409)
+            if path == "/ingest/start":
+                raise ApplicationError(
+                    "INGESTION_START_FAILED", tr("errors.ingestion_start_failed"), 503
                 )
             # The agent could not launch the build (its interpreter is missing, or the process
             # did not start); the agent's code stays in the log above.

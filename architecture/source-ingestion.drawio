@@ -1,0 +1,123 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="source-ingestion" name="New sources">
+    <mxGraphModel dx="1141" dy="629" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1540" pageHeight="1390" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;New sources: from a dropped PDF to the library&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;fontColor=#1F2933;align=left;verticalAlign=middle;fontSize=22;" parent="1" vertex="1">
+          <mxGeometry x="40" y="20" width="1100" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" value="One batch at a time, which takes new sources also while it runs. The app fills var/ingest; only the host process writes into documents/ro, and only finished texts. Everything runs locally." style="text;html=1;whiteSpace=wrap;fontColor=#1F2933;align=left;verticalAlign=middle;fontSize=14;" parent="1" vertex="1">
+          <mxGeometry x="40" y="56" width="1300" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" value="&lt;b&gt;Admin&#x27;s &quot;Surse&quot; window&lt;/b&gt;&lt;br&gt;PDFs or folders of pagX-Y.pdf;&lt;br&gt;place, language, &quot;replace&quot;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" parent="1" vertex="1">
+          <mxGeometry x="40" y="105" width="256" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" value="&lt;b&gt;Web app&lt;/b&gt;&lt;br&gt;/api/admin/sources…: checks names,&lt;br&gt;places, disk; takes pieces of 8 MB" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" parent="1" vertex="1">
+          <mxGeometry x="336" y="105" width="256" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="ea1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="a1" target="a2" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" value="&lt;b&gt;llm-orchestrator&lt;/b&gt;&lt;br&gt;Relays /ingest and /corpus;&lt;br&gt;starts and stops vllm-translate" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" parent="1" vertex="1">
+          <mxGeometry x="632" y="105" width="256" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="ea2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="a2" target="a3" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" value="&lt;b&gt;LLM host agent&lt;/b&gt;&lt;br&gt;One lock for ingestion and learning;&lt;br&gt;hashes the corpus files" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" parent="1" vertex="1">
+          <mxGeometry x="928" y="105" width="256" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="ea3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="a3" target="a4" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a5" value="&lt;b&gt;Process on the host&lt;/b&gt;&lt;br&gt;python -m scripts.ingest_sources&lt;br&gt;--batch &amp;lt;id&amp;gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" parent="1" vertex="1">
+          <mxGeometry x="1224" y="105" width="256" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="ea4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="a4" target="a5" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="folder" value="&lt;b&gt;var/ingest/&amp;lt;batch&amp;gt;/&lt;/b&gt;&lt;br&gt;batch.json (the app) · state.json (the process)&lt;br&gt;uploads, one file per finished step, process.log, error.md" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#FDF3E1;strokeColor=#D49A2A;" parent="1" vertex="1">
+          <mxGeometry x="336" y="235" width="552" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="ef1" value="uploads" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.232;entryY=0;entryDx=0;entryDy=0;" parent="1" source="a2" target="folder" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ef2" value="state, every 2 s" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="a5" target="folder" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1" value="&lt;b&gt;1. Check&lt;/b&gt;&lt;br&gt;Every PDF opens and has no password; page ranges do not overlap; the place exists in documents/ro; a scanned folder needs INGEST_MERGED_PDF_DIR" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" parent="1" vertex="1">
+          <mxGeometry x="336" y="350" width="552" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" value="&lt;b&gt;2. Free the GPU&lt;/b&gt;&lt;br&gt;Report servers stopped, Colibri stopped, Ollama&#x27;s VRAM models unloaded. A running vllm-embed, or a translation started by hand, refuses the batch" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" parent="1" vertex="1">
+          <mxGeometry x="336" y="468" width="552" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="ep1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="p1" target="p2" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3" value="&lt;b&gt;3. Merge (folders only) and extract: one scanned source, and one with a text layer beside it&lt;/b&gt;&lt;br&gt;One process per source. merge_book_pdfs: turned upright, straightened, spreads cut. extract_pdf_markdown: the PDF&#x27;s text, or PaddleOCR for scanned pages" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#E8F1FB;strokeColor=#3B7DC4;" parent="1" vertex="1">
+          <mxGeometry x="336" y="586" width="552" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="ep2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="p2" target="p3" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p4" value="&lt;b&gt;4. Clean, each source once it is read&lt;/b&gt;&lt;br&gt;One file at a time, with the word counts of the whole corpus of its language (an English book with the English ones)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#E6F4EA;strokeColor=#3F9A5C;" parent="1" vertex="1">
+          <mxGeometry x="336" y="704" width="552" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="ep3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="p3" target="p4" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p5" value="&lt;b&gt;5. Translate, the English books only&lt;/b&gt;&lt;br&gt;Once nothing is left to read: vllm-translate (Hy-MT3) started, then stopped; catalog names written in Romanian first" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#E8F1FB;strokeColor=#3B7DC4;" parent="1" vertex="1">
+          <mxGeometry x="336" y="822" width="552" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="ep4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="p4" target="p5" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p6" value="&lt;b&gt;6. Final cleaning, the translated books only&lt;/b&gt;&lt;br&gt;The Romanian dictionary and word counts; the diacritics go" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#E6F4EA;strokeColor=#3F9A5C;" parent="1" vertex="1">
+          <mxGeometry x="336" y="940" width="552" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="ep5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="p5" target="p6" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p7" value="&lt;b&gt;7. Publish&lt;/b&gt;&lt;br&gt;&amp;lt;place&amp;gt;/&amp;lt;name&amp;gt;/&amp;lt;name&amp;gt;.pdf.md in one move; the replaced file first copied to var/ingest/backup; the merged PDF to INGEST_MERGED_PDF_DIR; the uploads deleted" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#FDF3E1;strokeColor=#D49A2A;" parent="1" vertex="1">
+          <mxGeometry x="336" y="1058" width="552" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="ep6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="p6" target="p7" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="estart" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="folder" target="p1" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ero" value="Romanian book: published right after its cleaning" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="p4" target="p7" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="250" y="746" />
+              <mxPoint x="250" y="1100" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n1" value="&lt;b&gt;Language&lt;/b&gt;&lt;br&gt;Detected after the extraction: English when over half of the letters of the paragraphs are in English paragraphs; the admin may choose it. Only the translation enters the corpus." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;align=left;verticalAlign=top;fillColor=#FFFFFF;strokeColor=#B8C0CA;" parent="1" vertex="1">
+          <mxGeometry x="950" y="586" width="530" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" value="&lt;b&gt;Errors and warnings&lt;/b&gt;&lt;br&gt;A failed source never stops the others. Uncertain or empty pages, missing pages and paragraphs left in English are warnings. A number the cleaning would lose is an error: the source is not published. Each error opens a window with a text for an AI agent, without secrets." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;align=left;verticalAlign=top;fillColor=#FBECE6;strokeColor=#CC6A4A;" parent="1" vertex="1">
+          <mxGeometry x="950" y="704" width="530" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" value="&lt;b&gt;Stop, retry, crash&lt;/b&gt;&lt;br&gt;The stop takes effect between two pages or segments. Every finished step keeps its file, so a retry goes on from there; the translation also has a cache per segment. A restarted agent takes the running process over. A process that died is reported with its exit code and log, and its translation server is stopped." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;align=left;verticalAlign=top;fillColor=#FFFFFF;strokeColor=#B8C0CA;" parent="1" vertex="1">
+          <mxGeometry x="950" y="844" width="530" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" value="&lt;b&gt;Meanwhile&lt;/b&gt;&lt;br&gt;The chat is closed for everyone (503 INGESTION_IN_PROGRESS) with the time left, without the books&#x27; names. Learning and ingestion refuse each other; a running report refuses the start." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;align=left;verticalAlign=top;fillColor=#FFFFFF;strokeColor=#B8C0CA;" parent="1" vertex="1">
+          <mxGeometry x="950" y="992" width="530" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="l0" value="&lt;b&gt;After: level 0 stays manual&lt;/b&gt;&lt;br&gt;The learning window compares the files&#x27; hashes (GET /corpus) with the table documents and lists under L0 what is new or changed. A source in &quot;Surse sigure&quot; is visible to every user after the reindexing." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" parent="1" vertex="1">
+          <mxGeometry x="336" y="1200" width="552" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="el0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;" parent="1" source="p7" target="l0" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="foot" value="Checked against the code on 2026-12-14: core/ingestion.py, ai/ingestion_control.py, scripts/ingest_sources.py, scripts/llm_host_agent.py, scripts/llm_orchestrator.py. README section &quot;Adding sources from the interface&quot;." style="text;html=1;whiteSpace=wrap;fontColor=#1F2933;align=left;verticalAlign=middle;fontSize=12;" parent="1" vertex="1">
+          <mxGeometry x="40" y="1330" width="1440" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

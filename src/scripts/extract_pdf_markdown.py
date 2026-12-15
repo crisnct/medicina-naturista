@@ -15,7 +15,7 @@ Apel pentru un PDF:
     python src/scripts/extract_pdf_markdown.py "C:\GoogleDrive\Medicina\Books\Antivirale din plante.pdf"
 
 Implicit, pentru carte.pdf creează folderul și salvează fișierul în:
-    <rădăcina proiectului>/medicina-naturista-documente/data/documents/Surse sigure/carte/carte.pdf.md
+    <rădăcina proiectului>/medicina-naturista-documente/data/documents/ro/Surse sigure/carte/carte.pdf.md
 Calea este independentă de directorul de lansare. Îndreaptă separat fiecare pagină.
 Opțiuni: -o "C:/Documente/carte.md" pentru altă destinație;
          --report "C:/Documente/carte.json" pentru raportul pe pagini;
@@ -41,7 +41,7 @@ import time
 import unicodedata
 from bisect import bisect_right
 from collections import Counter, deque
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field, fields, replace
@@ -1008,9 +1008,18 @@ def extract_markdown(
     output_path: Path,
     options: Options | None = None,
     report_path: Path | None = None,
+    *,
+    title: str | None = None,
+    progress: Callable[[int, int], None] | None = None,
 ) -> tuple[int, int]:
+    """Extract the PDF to Markdown; returns its pages and characters.
+
+    `title` replaces the PDF's file name as the document title. `progress(done, total)` counts the
+    pages; an exception it raises stops the run and leaves an earlier output untouched.
+    """
     options = options or Options()
     pdf_path, output_path, report_path = _validate_paths(pdf_path, output_path, report_path)
+    document_title = _strip_diacritics(title or pdf_path.stem)
     started = last_log = time.monotonic()
     profile = Profile()
     report = {
@@ -1066,6 +1075,8 @@ def extract_markdown(
                 options.ocr,
                 options.deskew,
             )
+            if progress is not None:
+                progress(0, count)
 
             def finish(
                 number: int, prepared: PageText | VisionJob | OcrJob, future: Future
@@ -1139,6 +1150,8 @@ def extract_markdown(
                     report["warnings"].append(
                         f"Pagina {number}: fără text detectabil ({page_text.method})."
                     )
+                if progress is not None:
+                    progress(number - options.start_page + 1, count)
                 now = time.monotonic()
                 if now - last_log >= 10 or number == end:
                     done = number - options.start_page + 1
@@ -1192,7 +1205,7 @@ def extract_markdown(
             spool.open(encoding="utf-8") as records,
         ):
             output.write(
-                f"# {_strip_diacritics(pdf_path.stem)}\n\n"
+                f"# {document_title}\n\n"
                 "<!-- Text extras local, fara diacritice. Titlurile sunt deduse din aspect "
                 "si numerotare. -->\n"
             )

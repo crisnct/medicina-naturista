@@ -20,6 +20,7 @@ from fastapi import APIRouter, FastAPI, HTTPException, Path, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field, StrictInt, field_validator, model_validator
+from starlette.requests import ClientDisconnect
 
 from backend.ai import classifier_model
 from backend.ai.client import create_report_clients
@@ -37,6 +38,12 @@ from backend.ai.herb_safety import (
 )
 from backend.ai.herbs import load_herbs
 from backend.ai.index_state import IndexUnavailable, index_reader
+from backend.ai.ingestion_control import (
+    IngestionControl,
+    NewFile,
+    NewSource,
+    PendingSources,
+)
 from backend.ai.knowledge_report import (
     load_report_conflicts,
     load_report_dossiers,
@@ -94,6 +101,8 @@ from backend.core.conversation import (
 from backend.core.errors import ApplicationError, LocalModelBusy, OperationCancelled
 from backend.core.excerpts import limit_fragments
 from backend.core.herb_categories import category_labels
+from backend.core.ingestion import CHUNK_BYTES, MAX_FILES, MAX_SOURCE_INDEX, MAX_SOURCES
+from backend.core.ingestion import MAX_NAME_CHARS as MAX_SOURCE_NAME_CHARS
 from backend.core.language import LANGUAGES, current_language, language_scope, validate_language
 from backend.core.models import (
     CommitChange,
@@ -130,7 +139,10 @@ from backend.core.source_scope import current_scope, restricted, source_scope
 from backend.core.texts import catalog, public_catalog, tr
 from backend.integrations.gmail import send_report
 from backend.persistence.admin_notices import PostgresAdminNotices
-from backend.persistence.learning_status import PostgresLearningSnapshot
+from backend.persistence.learning_status import (
+    PostgresIndexedSources,
+    PostgresLearningSnapshot,
+)
 from backend.persistence.report_metrics import PostgresReportMetricsRepository
 from backend.persistence.study_cache import PostgresStudyCache
 from backend.reporting.chat import (
@@ -168,6 +180,13 @@ PUBLIC_API_PATHS = frozenset(
         "/api/owner/login",
         "/api/owner/logout",
     }
+)
+
+
+# The upload of one piece of a source: its body goes to the disk as it arrives (plan 2026-12-14, 5.4),
+# under a limit of its own, and it is not counted by the general request limit for the admin.
+UPLOAD_PATH = re.compile(
+    r"/api/admin/sources/batches/[0-9a-f-]{1,64}/sources/\d{1,4}/files/\d{1,4}"
 )
 
 
@@ -570,8 +589,17 @@ def startup_status(request: Request):
 
 
 # The chat is closed while the learning runs (plan 2026-11-30, 5.1): the models and the GPU are the
-# learning's, and during level 0 the index is locked. The administrator's own routes stay open.
+# learning's, and during level 0 the index is locked; and while new sources are ingested (plan
+# 2026-12-14, D4), for the GPU. The administrator's own routes stay open.
 def _require_chat_open(request: Request) -> None:
+    ingestion = _deps(request).ingestion
+    if ingestion is not None and ingestion.in_progress():
+        raise ApplicationError(
+            "INGESTION_IN_PROGRESS",
+            tr("errors.ingestion_in_progress", name=tr("interface.hero_doctor_name")),
+            503,
+            retry_after=30,
+        )
     learning = _deps(request).learning
     if learning is not None and learning.notice()["inProgress"]:
         raise ApplicationError(
@@ -585,7 +613,9 @@ def _require_chat_open(request: Request) -> None:
 # What every visitor reads on its own timer: whether the chat is closed, and for how long.
 @router.get("/api/learning-notice")
 def get_learning_notice(request: Request):
-    learning = _deps(request).learning
+    learning, ingestion = _deps(request).learning, _deps(request).ingestion
+    if ingestion is not None and ingestion.in_progress():
+        return ingestion.notice()
     return learning.notice() if learning is not None else {"inProgress": False, "etaSeconds": None}
 
 
@@ -999,6 +1029,7 @@ def get_local_models(request: Request):
     can_clear_cache = owner and deps.study_cache is not None
     # The users' access popup does not depend on the learning or on the local models.
     can_manage_access = owner and deps.access_codes is not None
+    can_add_sources = owner and deps.ingestion is not None
     reader = deps.local_models
     if reader is None:
         return {
@@ -1014,6 +1045,7 @@ def get_local_models(request: Request):
             "canLearn": can_learn,
             "canClearCache": can_clear_cache,
             "canManageAccess": can_manage_access,
+            "canAddSources": can_add_sources,
         }
     state = reader()
     # The host's GPU temperature, RAM and VRAM are the admin's alone.
@@ -1035,6 +1067,7 @@ def get_local_models(request: Request):
         "canLearn": can_learn,
         "canClearCache": can_clear_cache,
         "canManageAccess": can_manage_access,
+        "canAddSources": can_add_sources,
     }
 
 
@@ -1144,7 +1177,11 @@ def get_learning(request: Request):
 
 @router.post("/api/learning/start")
 def post_learning_start(payload: LearningStartRequest, request: Request):
-    return _learning(request).start(
+    learning = _learning(request)
+    ingestion = _deps(request).ingestion
+    if ingestion is not None and ingestion.in_progress():
+        raise ApplicationError("INGESTION_RUNNING", tr("errors.ingestion_running"), 409)
+    return learning.start(
         payload.level,
         payload.include_lower,
         payload.confirm_removal,
@@ -1221,6 +1258,167 @@ def get_admin_notices(request: Request, language: Literal["ro", "en"] = Query())
 def post_admin_notice_read(request: Request, notice_id: int = Path(ge=1, le=9223372036854775807)):
     _admin_notices(request).mark_read(notice_id)
     return Response(status_code=204)
+
+
+# The new sources (plan 2026-12-14): the admin alone, who sees the corpus folders and the batch. A
+# change also needs the CSRF token of GET /api/owner.
+def _ingestion(request: Request, *, change: bool = False) -> IngestionControl:
+    if not getattr(request.state, "owner_authorized", False):
+        raise ApplicationError("MODEL_FORBIDDEN", tr("errors.sources_forbidden"), 403)
+    if change:
+        _require_csrf(request)
+    ingestion = _deps(request).ingestion
+    if ingestion is None:
+        raise ApplicationError("SOURCES_UNAVAILABLE", tr("errors.sources_unavailable"), 503)
+    return ingestion
+
+
+# The GPU is the learning's or a report's model's: the process is refused (decisions D10, M5). The
+# host agent refuses it once more beside a learning, for two tabs that start at the same moment.
+def _require_gpu_free(request: Request) -> None:
+    learning = _deps(request).learning
+    if learning is not None and learning.notice()["inProgress"]:
+        raise ApplicationError(
+            "INGESTION_LEARNING_RUNNING", tr("errors.ingestion_learning_running"), 409
+        )
+    if request.app.state.report_generation.busy:
+        raise ApplicationError(
+            "INGESTION_REPORT_RUNNING", tr("errors.ingestion_report_running"), 409
+        )
+
+
+class SourceFileRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    name: str = Field(min_length=1, max_length=MAX_SOURCE_NAME_CHARS)
+    size: StrictInt = Field(ge=0)
+
+
+class SourceRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    kind: Literal["pdf", "folder"]
+    name: str = Field(min_length=1, max_length=MAX_SOURCE_NAME_CHARS)
+    location: str = Field(min_length=1, max_length=4000)
+    subfolder: str = Field(default="", max_length=MAX_SOURCE_NAME_CHARS)
+    language: Literal["auto", "ro", "en"] = "auto"
+    replace: bool = Field(default=False, strict=True)
+    files: list[SourceFileRequest] = Field(min_length=1, max_length=MAX_FILES)
+
+
+class SourceBatchRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    sources: list[SourceRequest] = Field(min_length=1, max_length=MAX_SOURCES)
+
+
+# None takes the whole batch: every source not published yet.
+class SourceRetryRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    source: StrictInt | None = Field(default=None, ge=0, le=MAX_SOURCE_INDEX)
+
+
+# The sources whose upload the browser has finished.
+class SourceStartRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    sources: list[StrictInt] = Field(min_length=1, max_length=MAX_SOURCES)
+
+
+# `places` adds the folders and files of documents/ro, which the window reads once, when it opens.
+@router.get("/api/admin/sources")
+def get_sources(request: Request, places: bool = Query(default=False)):
+    return _ingestion(request).state(places=places)
+
+
+def _new_sources(payload: SourceBatchRequest) -> list[NewSource]:
+    return [
+        NewSource(
+            item.kind,
+            item.name,
+            item.location,
+            item.subfolder,
+            item.language,
+            item.replace,
+            tuple(NewFile(file.name, file.size) for file in item.files),
+        )
+        for item in payload.sources
+    ]
+
+
+@router.post("/api/admin/sources/batches")
+def post_source_batch(payload: SourceBatchRequest, request: Request):
+    return _ingestion(request, change=True).create(_new_sources(payload))
+
+
+# More sources for a batch that exists, also while it is processed.
+@router.post("/api/admin/sources/batches/{batch_id}/sources")
+def post_batch_sources(batch_id: str, payload: SourceBatchRequest, request: Request):
+    return _ingestion(request, change=True).add(batch_id, _new_sources(payload))
+
+
+@router.put("/api/admin/sources/batches/{batch_id}/sources/{source}/files/{number}")
+async def put_source_piece(
+    request: Request,
+    batch_id: str,
+    source: int = Path(ge=0, le=MAX_SOURCE_INDEX),
+    number: int = Path(ge=0, lt=MAX_FILES),
+    offset: int = Query(ge=0),
+):
+    control = _ingestion(request, change=True)
+    try:
+        received = await control.receive(batch_id, source, number, offset, request.stream())
+    except ClientDisconnect:
+        # The browser sends the piece again from the same offset.
+        return Response(status_code=400)
+    return {"received": received}
+
+
+@router.post("/api/admin/sources/batches/{batch_id}/start")
+def post_source_start(batch_id: str, payload: SourceStartRequest, request: Request):
+    control = _ingestion(request, change=True)
+    _require_gpu_free(request)
+    return control.process(batch_id, payload.sources)
+
+
+@router.post("/api/admin/sources/batches/{batch_id}/retry")
+def post_source_retry(batch_id: str, payload: SourceRetryRequest, request: Request):
+    control = _ingestion(request, change=True)
+    _require_gpu_free(request)
+    return control.start(batch_id, payload.source)
+
+
+@router.post("/api/admin/sources/batches/{batch_id}/stop")
+def post_source_stop(batch_id: str, request: Request):
+    return _ingestion(request, change=True).stop(batch_id)
+
+
+class SourceShutdownRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    shutdown: bool = Field(strict=True)
+
+
+# The computer itself is shut down by the host process, when everything is finished.
+@router.post("/api/admin/sources/batches/{batch_id}/shutdown")
+def post_source_shutdown(batch_id: str, payload: SourceShutdownRequest, request: Request):
+    return _ingestion(request, change=True).set_shutdown(batch_id, payload.shutdown)
+
+
+@router.delete("/api/admin/sources/batches/{batch_id}")
+def delete_source_batch(
+    batch_id: str,
+    request: Request,
+    source: int | None = Query(default=None, ge=0, le=MAX_SOURCE_INDEX),
+):
+    return _ingestion(request, change=True).discard(batch_id, source)
+
+
+# The text the admin copies for an AI agent (plan 5.6): long, so it is read only when asked for.
+@router.get("/api/admin/sources/batches/{batch_id}/errors")
+def get_source_errors(batch_id: str, request: Request):
+    return {"text": _ingestion(request).errors(batch_id)}
 
 
 # The named users and their access codes (plan 2026-12-13, D1): the admin alone. Every change also
@@ -1996,6 +2194,9 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
                 # Empty for native runs, where the operator starts any vLLM server by hand;
                 # the Colibri model also needs the orchestrator, which relays to the host agent.
                 model_runtime = VllmRuntime(cfg) if cfg.llm_orchestrator_url else None
+                ingestion = (
+                    IngestionControl(cfg.ingest_dir, model_runtime) if model_runtime else None
+                )
                 runtime = Dependencies(
                     cfg,
                     session_store,
@@ -2029,7 +2230,15 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
                         model_runtime,
                         GenerationMeter(cfg.vllm_api_base),
                         EmbedMeter(_embed_base(cfg)),
+                        PendingSources(
+                            model_runtime.corpus,
+                            PostgresIndexedSources(get_pool),
+                            ingestion.in_progress,
+                        )
+                        if model_runtime and ingestion
+                        else None,
                     ),
+                    ingestion=ingestion,
                 )
                 application.state.dependencies = runtime
                 # Every local Ollama model the app uses is then loaded by the host agent.
@@ -2203,6 +2412,7 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
             sid = secrets.token_urlsafe(32)
         request.state.session_cookie = sid
         admitted = False
+        upload = request.method == "PUT" and UPLOAD_PATH.fullmatch(path) is not None
         try:
             if (request.method == "POST" and path == "/api/owner/login") or (
                 request.method == "GET" and path == "/owner"
@@ -2213,7 +2423,7 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
             if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
                 if not _origin_allowed(request):
                     raise ApplicationError("ORIGIN_FORBIDDEN", tr("errors.origin_forbidden"), 403)
-                if path.startswith("/api/") and path != "/api/owner/login":
+                if path.startswith("/api/") and path != "/api/owner/login" and not upload:
                     deps.request_limiter.check(
                         (_client_ip(request), deps.settings.max_requests_per_minute)
                     )
@@ -2229,6 +2439,11 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
                         token = candidate
                         request.state.owner_authorized = True
                         break
+            # A book is dozens of pieces: only the admin's go beyond the limit of every request.
+            if upload and not request.state.owner_authorized:
+                deps.request_limiter.check(
+                    (_client_ip(request), deps.settings.max_requests_per_minute)
+                )
             # Access first: without it no session is created, no model is loaded and no search runs.
             if (
                 (path == "/api" or path.startswith("/api/"))
@@ -2278,6 +2493,14 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
     application.add_middleware(
         ApiBodyLimitMiddleware,
         limit=lambda: application.state.dependencies.settings.max_api_body_bytes,
+        streamed=lambda scope: (
+            scope["method"] == "PUT"
+            and UPLOAD_PATH.fullmatch(
+                scope["path"].removeprefix(application.state.dependencies.settings.public_root_path)
+            )
+            is not None
+        ),
+        streamed_limit=CHUNK_BYTES,
     )
 
     @application.middleware("http")

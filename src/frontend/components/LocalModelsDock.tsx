@@ -6,6 +6,7 @@ import { AccessControl } from "./AccessControl";
 import { AccessLicense } from "./AccessLicense";
 import { GpuTemperature } from "./GpuTemperature";
 import { LearningControl } from "./LearningControl";
+import { SourcesControl } from "./SourcesControl";
 import { StudyCacheControl } from "./StudyCacheControl";
 
 const RUNTIMES: LocalModelRuntime[] = ["ollama", "vllm", "colibri"];
@@ -104,7 +105,8 @@ function Placement({ model }: { model: LocalModel }) {
 }
 
 // The local AI models in memory right now, fixed at the lower right; collapsible into a pill. The
-// admin's buttons sit above it: the users' access, the multilevel learning, the studies cache.
+// admin's buttons sit above it: the new sources, the users' access, the multilevel learning, the
+// studies cache.
 export function LocalModelsDock({ accessExpiresAt }: { accessExpiresAt: string | null }) {
   const [open, setOpen] = useState(initiallyOpen);
   const query = useLocalModels();
@@ -123,6 +125,7 @@ export function LocalModelsDock({ accessExpiresAt }: { accessExpiresAt: string |
 
   const learning = (
     <>
+      {state?.canAddSources && <SourcesControl />}
       {state?.canManageAccess && <AccessControl />}
       {state?.canLearn && <LearningControl />}
       {state?.canClearCache && <StudyCacheControl />}

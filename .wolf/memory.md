@@ -6288,3 +6288,7 @@ description: chronological action log per session, consolidated weekly
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
+<!-- session:ODE1ZmI3ODktYjA3Yi00MzUxLTlkOWItZDg2YzA5ZmI2NjBh -->
+| 2026-12-14T13:53:16.287Z | Implemented the admin's Surse window (plan 2026-12-14): chunked upload, host process ingest_sources.py, agent /ingest and /corpus, level 0 pending-sources message; deleted 211 old aiWork items (14.3 GB) confirmed by the user | src/scripts/ingest_sources.py,src/backend/ai/ingestion_control.py,src/backend/core/ingestion.py,src/backend/core/ingestion_report.py,src/scripts/llm_host_agent.py,src/scripts/llm_orchestrator.py,src/scripts/clean_documents.py,src/backend/web/main.py,src/frontend/components/SourcesControl.tsx,src/frontend/components/SourcesForm.tsx | 453 unit tests, 58 frontend tests, ruff and mypy pass; real batches checked on a sandbox corpus; not deployed, not committed |
+| 18:00 | Session end: 8 writes across 8 files (2026-12-14-memorie-agenti-openwolf.md, questions.md, expected.md, texts-and-prompts.md, learning-levels.md) | 6 reads | ~47432 tok |
+| 18:08 | Session end: 10 writes across 10 files (ingestion.py, ingest_sources.py, SourcesControl.tsx, SourcesForm.tsx, SourcesProgress.tsx) | 15 reads | ~98945 tok |

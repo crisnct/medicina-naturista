@@ -119,6 +119,7 @@
       DOCUMENTS_DIR: /app/medicina-naturista-documente/data/documents/ro
       DOCUMENTS_EN_DIR: /app/medicina-naturista-documente/data/documents/en
       HERB_IMAGES_DIR: /app/medicina-naturista-documente/data/images
+      INGEST_DIR: /app/var/ingest
       DATABASE_URL: postgresql://${POSTGRES_USER:-medicina}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-medicina}
       MODEL_CACHE_DIR: /app/model_cache
       SESSION_TEMP_DIR: /tmp/naturist-sessions
@@ -152,6 +153,13 @@
         source: ./medicina-naturista-documente/data/documents
         target: /app/medicina-naturista-documente/data/documents
         read_only: true
+      # The uploads of the admin's new sources, outside the corpus: the host process
+      # (src/scripts/ingest_sources.py) reads them and is the only one that writes into documents.
+      - type: bind
+        source: ./var/ingest
+        target: /app/var/ingest
+        bind:
+          create_host_path: true
       - type: bind
         source: ./model_cache
         target: /app/model_cache
@@ -175,7 +183,8 @@
       - "127.0.0.1:${APP_HOST_PORT:-8760}:7860"
     networks: [internal, orchestrator]
   # Local Hy-MT3-7B-FP8 translation server, for src/scripts/translate_ro_to_en.py (Romanian to English)
-  # and src/scripts/translate_en_to_ro.py (English to Romanian). Not started by
+  # and src/scripts/translate_en_to_ro.py (English to Romanian), and for the English books added in the
+  # app (src/scripts/ingest_sources.py starts and stops it through llm-orchestrator). Not started by
   # `docker compose up`: create it once and start it with:
   #   docker compose --profile vllm-translate up -d vllm-translate
   # Stop Ollama's GPU models and the other vLLM containers first: it takes 10.7 of the 11.2 GiB of the
@@ -260,7 +269,7 @@
       - --gpu-memory-utilization=0.8
     networks: [internal]
   # The only container with the Docker socket, which is root-equivalent on the host. It can start and
-  # stop only the vLLM report servers and vllm-embed (src/scripts/llm_orchestrator.py). Only the app and, on
+  # stop only the vLLM report servers, vllm-embed and vllm-translate (src/scripts/llm_orchestrator.py). Only the app and, on
   # the loopback port below, the index build on the host can reach it, so the app itself stays without
   # any Docker access. Set LLM_ORCHESTRATOR_URL empty to manage the
   # servers by hand. Before every start it asks the LLM host agent (LLM_HOST_AGENT_URL; empty skips it)

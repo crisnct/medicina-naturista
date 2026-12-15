@@ -51,6 +51,10 @@ GPU_FULL = (
 )
 
 
+class GpuMemoryError(RuntimeError):
+    """PaddleOCR found no room on the GPU, or needed more than its share of it."""
+
+
 class Image(NamedTuple):
     width: int
     height: int
@@ -75,13 +79,31 @@ class Confidence:
         return self.mean < MIN_MEAN_SCORE or self.low_share > MAX_LOW_SHARE
 
 
-# Measured on every recognized row, before clean_rows, as in the calibration.
+# Fewer letters than this say nothing about how well a page was read: a cover, a title page, the ISBN
+# page. Two such pages of a book were marked uncertain for a word or a digit (2026-12-15); a page of
+# prose has 1,500-2,700.
+MIN_JUDGED_LETTERS = 200
+# The mark a phone scanning app prints on every page ("Scanned with OKEN Scanner", "Scanned with
+# CamScanner"), read horizontally when the page was turned.
+SCANNER_MARK = re.compile(r"scanned\s+with\s+\w+(\s+scanner)?", re.IGNORECASE)
+
+
+# A row much taller than wide on a page already turned upright: text printed along the margin, such as
+# a scanner app's "Scanned with OKEN Scanner" (2026-12-15), or a column of dots read as letters. It is
+# not the book's text, and its low scores made an upright page of prose look uncertain.
+def is_vertical(row: Row) -> bool:
+    x0, y0, x1, y1 = row.box
+    return y1 - y0 > 1.5 * (x1 - x0) and len(row.text.replace(" ", "")) >= 3
+
+
+# Measured on every recognized row but the vertical ones, before clean_rows, as in the calibration.
 @log_call
 def measure(rows: list[Row]) -> Confidence:
+    rows = [row for row in rows if not is_vertical(row) and not SCANNER_MARK.fullmatch(row.text)]
     weights = [sum(c.isalnum() for c in row.text) for row in rows]
     total = sum(weights)
-    if not total:
-        # A blank page is reported as having no text, not as an uncertain one.
+    if total < MIN_JUDGED_LETTERS:
+        # A blank or nearly blank page is reported as having no text, not as an uncertain one.
         return Confidence(1.0, 0.0)
     mean = sum(row.score * weight for row, weight in zip(rows, weights)) / total
     low = sum(weight for row, weight in zip(rows, weights) if row.score < LOW_ROW_SCORE)
@@ -93,7 +115,12 @@ def clean_rows(rows: list[Row]) -> list[Row]:
     kept = []
     for row in rows:
         text = " ".join(CJK.sub("", row.text).split())
-        if text and row.score >= MIN_ROW_SCORE:
+        if (
+            text
+            and row.score >= MIN_ROW_SCORE
+            and not is_vertical(row)
+            and not SCANNER_MARK.fullmatch(text)
+        ):
             kept.append(row._replace(text=text))
     return kept
 
@@ -150,27 +177,56 @@ class PaddleSession:
         reply = json.loads(line)
         if "error" in reply:
             if reply.get("memory"):
-                raise RuntimeError(GPU_FULL)
+                raise GpuMemoryError(GPU_FULL)
             raise RuntimeError(f"PaddleOCR: {reply['error']}")
         return reply
 
     def _call(self, operation: str, image: Image) -> dict:
         with self._lock:
-            process = self._process or self._start()
-            assert process.stdin is not None
-            header = {
-                "op": operation,
-                "width": image.width,
-                "height": image.height,
-                "size": len(image.rgb),
-            }
+            fresh = self._process is None
             try:
-                process.stdin.write(json.dumps(header).encode("ascii") + b"\n")
-                process.stdin.write(image.rgb)
-                process.stdin.flush()
-            except OSError as exc:
-                raise RuntimeError(f"PaddleOCR nu mai răspunde ({exc}): {self._tail()}") from exc
-            return self._receive()
+                return self._ask(operation, image)
+            except GpuMemoryError:
+                if fresh:
+                    raise
+            # Pages of many sizes leave the worker's memory in pieces, none large enough for this one,
+            # and after a failure it stays taken: a new worker starts with all of it.
+            LOGGER.warning("PaddleOCR a rămas fără memorie video; îl repornesc și reiau pagina.")
+            self._discard()
+            return self._ask(operation, image)
+
+    def _ask(self, operation: str, image: Image) -> dict:
+        process = self._process or self._start()
+        assert process.stdin is not None
+        header = {
+            "op": operation,
+            "width": image.width,
+            "height": image.height,
+            "size": len(image.rgb),
+        }
+        try:
+            process.stdin.write(json.dumps(header).encode("ascii") + b"\n")
+            process.stdin.write(image.rgb)
+            process.stdin.flush()
+        except OSError as exc:
+            raise RuntimeError(f"PaddleOCR nu mai răspunde ({exc}): {self._tail()}") from exc
+        return self._receive()
+
+    # Nothing of a worker that failed is worth waiting for.
+    def _discard(self) -> None:
+        process, self._process = self._process, None
+        if process is not None:
+            process.kill()
+            process.wait()
+            for pipe in (process.stdin, process.stdout):
+                if pipe is not None:
+                    try:
+                        pipe.close()
+                    except OSError:
+                        pass
+        if self._log is not None:
+            self._log.close()
+            self._log = None
 
     @staticmethod
     def _rows(reply: dict) -> list[Row]:

@@ -119,3 +119,25 @@ class PostgresLearningSnapshot:
             read_formula_snapshot(connection),
             bool(incomplete and incomplete[0]),
         )
+
+
+@dataclass(frozen=True)
+class PostgresIndexedSources:
+    """The path and SHA-256 of every indexed document (ro/…, en/…), as level 0 stored them."""
+
+    pool: Callable[[], ConnectionPool]
+
+    def __call__(self) -> dict[str, str]:
+        try:
+            with self.pool().connection(timeout=1.0) as connection, connection.transaction():
+                connection.execute("SELECT set_config('statement_timeout', '3000', true)")
+                return {
+                    str(path): str(digest)
+                    for path, digest in connection.execute(
+                        "SELECT relative_path, sha256 FROM documents"
+                    )
+                }
+        except psycopg.Error as exc:
+            raise ApplicationError(
+                "KNOWLEDGE_STATE_UNAVAILABLE", tr("errors.knowledge_state_unavailable"), 503
+            ) from exc

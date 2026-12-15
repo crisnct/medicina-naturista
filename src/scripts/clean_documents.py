@@ -11,6 +11,10 @@ Parametri acceptati:
                           Destinatia raportului TSV al corecturilor.
                           Implicit: var/spelling_changes.tsv din proiect.
                           Raportul se scrie inclusiv la --dry-run.
+    --file FISIER         Curata doar acest fisier; restul fisierelor din --source (limba
+                          data de --language) sunt doar numarate, pentru corectorul
+                          ortografic, si nu se modifica.
+    --language ro|en      Limba fisierului dat de --file (obligatorie cu el).
     --dry-run             Previzualizeaza fara sa modifice documentele.
                           Fara acest flag, modificarile se aplica direct.
     --no-fold-diacritics  Pastreaza diacriticele romanesti.
@@ -113,7 +117,7 @@ import sys
 from contextlib import ExitStack
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Mapping, Sequence
+from typing import Callable, Mapping, Sequence
 
 _FALLBACK_ENCODINGS = ("utf-8", "cp1250", "cp1252")
 HUNSPELL_DIR = Path(__file__).resolve().parent / "dictionaires" / "ro"
@@ -1081,6 +1085,7 @@ class Fixer:
         *,
         spellings: dict[str, str] | None = None,
         language: str = "ro",
+        keep_latin_names: bool = False,
     ) -> None:
         self.dict = dictionary
         self.common = common
@@ -1088,6 +1093,9 @@ class Fixer:
         self.bigrams = bigrams
         self.spellings = spellings
         self.language = language
+        # An English word glued to a short one looks like a Latin species name ("infantis" became
+        # "infant is", "animalis" "animal is"); a name lost is worse than a word left glued.
+        self.keep_latin_names = keep_latin_names and language == "en"
         self.function_words = ENGLISH_FUNCTION_WORDS if language == "en" else FUNCTION_WORDS
         self.prefixes = ENGLISH_PREFIXES if language == "en" else PREFIXES
         self.keep = set() if language == "en" else KEEP
@@ -1186,6 +1194,8 @@ class Fixer:
                     options.append([mid, tail])
             for opt in options:
                 pieces = [left] + opt
+                if self.keep_latin_names and len(pieces[-1]) <= 2:
+                    continue
                 if all(p in self.function_words for p in pieces):
                     continue
                 score = min(
@@ -1432,13 +1442,41 @@ def _corpus_state(documents: Sequence[_SourceDocument]) -> tuple[tuple[bytes, bo
     )
 
 
+@dataclass
+class _WordCounts:
+    """How often each word and each pair of neighbours appears in a set of texts."""
+
+    words: collections.Counter[str] = field(default_factory=collections.Counter)
+    bigrams: collections.Counter[tuple[str, str]] = field(default_factory=collections.Counter)
+
+    def add(self, text: str) -> None:
+        for line in text.splitlines():
+            words = [fold(word) for word in WORD.findall(line)]
+            self.words.update(words)
+            self.bigrams.update(zip(words, words[1:]))
+
+    def copy(self) -> _WordCounts:
+        return _WordCounts(self.words.copy(), self.bigrams.copy())
+
+    def without(self, other: _WordCounts) -> _WordCounts:
+        left = self.copy()
+        left.words.subtract(other.words)
+        left.bigrams.subtract(other.bigrams)
+        return left
+
+
 # Recompute statistics from the planned output until another complete run is a
 # no-op. Planning must finish before writing even the first source document.
+# `background` holds, per language, the counts of texts that are not in `documents`
+# and never change. `checkpoint` is called often and may raise to stop the run.
 def _stabilize_corpus(
     documents: Sequence[_SourceDocument],
     dictionaries: dict[str, _SpellingDictionary],
     *,
     fold_diacritics_to_ascii: bool,
+    background: Mapping[str, _WordCounts] | None = None,
+    keep_latin_names: bool = False,
+    checkpoint: Callable[[], None] = lambda: None,
 ) -> None:
     state = _corpus_state(documents)
     seen: set[tuple[tuple[bytes, bool], ...]] = set()
@@ -1450,6 +1488,7 @@ def _stabilize_corpus(
         for doc in documents:
             if doc.missing:
                 continue
+            checkpoint()
             cleaned, removals = compact_document(
                 doc.cleaned,
                 stem=doc.path.stem,
@@ -1468,13 +1507,10 @@ def _stabilize_corpus(
                 grouped[language].append(doc)
         for language, selected in grouped.items():
             dictionary = dictionaries[language]
-            counts: collections.Counter[str] = collections.Counter()
-            bigrams: collections.Counter[tuple[str, str]] = collections.Counter()
+            fixed_counts = (background or {}).get(language)
+            counts = fixed_counts.copy() if fixed_counts is not None else _WordCounts()
             for doc in selected:
-                for line in doc.cleaned.splitlines():
-                    words = [fold(word) for word in WORD.findall(line)]
-                    counts.update(words)
-                    bigrams.update(zip(words, words[1:]))
+                counts.add(doc.cleaned)
             if iteration == 1:
                 print(
                     f"Spelling dictionary ({language}): {len(dictionary.words):,} forms; "
@@ -1484,14 +1520,17 @@ def _stabilize_corpus(
             fixer = Fixer(
                 dictionary.words,
                 dictionary.common,
-                counts,
-                bigrams,
+                counts.words,
+                counts.bigrams,
                 spellings=None if fold_diacritics_to_ascii else dictionary.spellings,
                 language=language,
+                keep_latin_names=keep_latin_names,
             )
             for doc in selected:
                 fixed_lines: list[str] = []
                 for number, line in enumerate(doc.cleaned.split("\n"), 1):
+                    if number % 200 == 0:
+                        checkpoint()
                     fixed, changes = fixer.fix_line(line)
                     fixed_lines.append(fixed)
                     doc.corrections.extend(
@@ -1511,6 +1550,132 @@ def _stabilize_corpus(
         f"Cleaning did not stabilize after {_MAX_CLEANING_PASSES} passes; "
         "no source documents were written"
     )
+
+
+def _load_dictionaries() -> dict[str, _SpellingDictionary]:
+    dictionaries: dict[str, _SpellingDictionary] = {}
+    for language, directory, name in (
+        ("ro", HUNSPELL_DIR, "ro_RO"),
+        ("en", ENGLISH_HUNSPELL_DIR, "en_GB"),
+    ):
+        spellings: dict[str, str] = {}
+        dictionary, common = build_dictionary(
+            directory.resolve(), dictionary_name=name, spellings=spellings
+        )
+        dictionaries[language] = _SpellingDictionary(dictionary, common, spellings)
+    return dictionaries
+
+
+@dataclass(frozen=True)
+class CleanedFile:
+    """One cleaned text: what it became and every spelling correction (rule, before, after)."""
+
+    text: str
+    corrections: list[tuple[int, int, str, str, str]]
+
+
+class SingleFileCleaner:
+    """Cleans one file at a time with the spelling statistics of the whole corpus of its language.
+
+    The corrector accepts a word only when it is frequent (100 times), which a single book rarely
+    reaches: alone, it would correct almost nothing. The corpus under `root` is only counted, never
+    written, and it is expected to be clean already; each language is counted once per instance.
+    """
+
+    def __init__(self, root: Path) -> None:
+        self._root = root.resolve()
+        self._dictionaries: dict[str, _SpellingDictionary] | None = None
+        self._counts: dict[str, _WordCounts] = {}
+
+    def _loaded(self) -> dict[str, _SpellingDictionary]:
+        if self._dictionaries is None:
+            self._dictionaries = _load_dictionaries()
+        return self._dictionaries
+
+    # The corpus texts the corrector would treat as `language`, as a full run groups them: the
+    # English documents under ro/ count as English.
+    def _background(self, language: str, checkpoint: Callable[[], None]) -> _WordCounts:
+        if language not in self._counts:
+            counts = _WordCounts()
+            for path in sorted(self._root.rglob("*.md")):
+                # An English document may sit under ro/, never a Romanian one under en/.
+                if not path.is_file() or (
+                    language == "ro" and _path_language(path, self._root) == "en"
+                ):
+                    continue
+                checkpoint()
+                text, _encoding = _read(path)
+                if _spelling_language(path, self._root, text, self._loaded()) == language:
+                    counts.add(text)
+            self._counts[language] = counts
+        return self._counts[language]
+
+    def prepare(self, language: str, checkpoint: Callable[[], None] = lambda: None) -> None:
+        """Load the dictionaries and count the corpus of `language`, which `clean` then reuses."""
+        self._background(language, checkpoint)
+
+    def clean(
+        self,
+        text: str,
+        *,
+        language: str,
+        stem: str,
+        exclude: Path | None = None,
+        checkpoint: Callable[[], None] = lambda: None,
+    ) -> CleanedFile:
+        """Clean `text` as a document of `language` named `stem`; raises DigitInvariantError when a
+        number would be lost. `exclude` is the corpus file it replaces, which must not vote for its
+        own spelling errors. `checkpoint` may raise to stop."""
+        dictionaries = self._loaded()
+        background = self._background(language, checkpoint)
+        if exclude is not None and exclude.is_file():
+            old, _encoding = _read(exclude)
+            if _spelling_language(exclude.resolve(), self._root, old, dictionaries) == language:
+                counted = _WordCounts()
+                counted.add(old)
+                background = background.without(counted)
+        document = _SourceDocument(Path(f"{stem}.md"), text, "utf-8", text, language)
+        _stabilize_corpus(
+            [document],
+            dictionaries,
+            fold_diacritics_to_ascii=FOLD_DIACRITICS_BY_DEFAULT,
+            background={language: background},
+            keep_latin_names=True,
+            checkpoint=checkpoint,
+        )
+        if document.missing:
+            raise DigitInvariantError([(stem, document.missing)])
+        return CleanedFile(document.cleaned, document.corrections)
+
+
+def clean_single_file(
+    file: Path, root: Path, *, language: str, dry_run: bool, spelling_report: Path | None = None
+) -> bool:
+    """Clean only `file`, in place, as a full run over `root` would; True when it changed."""
+    file = file.resolve()
+    original, encoding = _read(file)
+    cleaned = SingleFileCleaner(root).clean(
+        original, language=language, stem=file.stem, exclude=file
+    )
+    report = (spelling_report or DEFAULT_SPELLING_REPORT).resolve()
+    if report == file:
+        raise ValueError("The spelling report must not overwrite the source document")
+    report.parent.mkdir(parents=True, exist_ok=True)
+    with report.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
+        writer.writerow(("file", "line", "rule", "before", "after", "pass"))
+        for iteration, number, rule, before, after in cleaned.corrections:
+            writer.writerow((file.name, number, rule, before, after, iteration))
+    changed = cleaned.text != original
+    if changed and not dry_run:
+        _write(file, cleaned.text, encoding)
+    print(
+        f"{'Would clean' if dry_run else 'Cleaned'}: {file.name}; characters "
+        f"{_format_int(len(original))} -> {_format_int(len(cleaned.text))}; "
+        f"spelling corrections: {len(cleaned.corrections)} ({report})",
+        flush=True,
+    )
+    return changed
 
 
 def clean_documents(
@@ -1544,15 +1709,7 @@ def clean_documents(
     for path in paths:
         decoded, encoding = _read(path)
         documents.append(_SourceDocument(path, decoded, encoding, decoded))
-    dictionary_sources: dict[str, tuple[Path, str]] = {}
-    if documents:
-        dictionary_sources["ro"] = (HUNSPELL_DIR.resolve(), "ro_RO")
-        dictionary_sources["en"] = (ENGLISH_HUNSPELL_DIR.resolve(), "en_GB")
-    dictionaries: dict[str, _SpellingDictionary] = {}
-    for language, (directory, name) in dictionary_sources.items():
-        spellings: dict[str, str] = {}
-        dictionary, common = build_dictionary(directory, dictionary_name=name, spellings=spellings)
-        dictionaries[language] = _SpellingDictionary(dictionary, common, spellings)
+    dictionaries = _load_dictionaries() if documents else {}
     for doc in documents:
         doc.language = _spelling_language(doc.path, source, doc.original, dictionaries)
         if doc.language == "en" and _path_language(doc.path, source) == "ro":
@@ -1671,7 +1828,19 @@ def parse_args() -> argparse.Namespace:
         help="Keep Romanian diacritics; by default they are replaced with ASCII "
         "letters (ă/â -> a, î -> i, ș -> s, ț -> t)",
     )
-    return parser.parse_args()
+    parser.add_argument(
+        "--file",
+        type=Path,
+        help="Clean only this file; the files under --source are counted for the spelling "
+        "corrector and never written",
+    )
+    parser.add_argument("--language", choices=("ro", "en"), help="The language of --file")
+    arguments = parser.parse_args()
+    if (arguments.file is None) != (arguments.language is None):
+        parser.error("--file and --language go together")
+    if arguments.file is not None and not arguments.fold_diacritics:
+        parser.error("--no-fold-diacritics does not apply to --file")
+    return arguments
 
 
 def main() -> int:
@@ -1685,6 +1854,15 @@ def main() -> int:
             reconfigure(encoding="utf-8")
     arguments = parse_args()
     try:
+        if arguments.file is not None:
+            clean_single_file(
+                arguments.file,
+                arguments.source,
+                language=arguments.language,
+                dry_run=arguments.dry_run,
+                spelling_report=arguments.spelling_report,
+            )
+            return 0
         clean_documents(
             arguments.source,
             dry_run=arguments.dry_run,

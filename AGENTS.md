@@ -7,7 +7,7 @@ Read `.claude/README.md` for tools, shell syntax and skill entry points.
 
 - Engineering: `.claude/skills/medicina-engineering/SKILL.md`; read only the relevant role guides.
 - Testing: `.claude/agents/app-tester.md` is a shared role; delegation is optional and must be authorized.
-- OpenWolf: `.claude/rules/openwolf.md` and `.claude/skills/openwolf/SKILL.md`. Hooks are automatic only where installed; use `rg` if its CLI is unavailable. Do not fabricate bookkeeping.
+- OpenWolf: `.claude/rules/openwolf.md` and `.claude/skills/openwolf/SKILL.md`. Hooks are automatic only where installed; use `rg` if its CLI is unavailable. Do not fabricate bookkeeping. Durable agent knowledge lives in the git-ignored `.wolf/agent-memory/` (index `MEMORY.md`), never in tracked files; `cerebrum.md` and `buglog.json` are not sources for it.
 - Handoff, design review, reframing and security audit: `.claude/commands/`; skill adapters live in `.agents/skills/`. Read a workflow only when it applies.
 - Enforce the no-commit policy and run Ruff even without hooks.
 - Preserve current user restrictions: modify or run existing tests; do not add test files or test cases. Memory writes require authorization under the current session rules.
@@ -351,6 +351,33 @@ aliases for the Windows lock.
   batches take in turn
   (`report_batches.partition_with_knowledge`); the level 3 conflicts of the report's conditions and
   products are appended to its warnings by the application. Nothing derived is ever evidence.
+- Source ingestion (plan 2026-12-14): the admin's "Surse" window. The web app
+  (`ai/ingestion_control.py`, rules in `core/ingestion.py`, routes `/api/admin/sources…`) only fills
+  `var/ingest/<batch>/` and reads its state; `scripts/ingest_sources.py`, run on the host by the LLM
+  host agent (`/ingest…`), is the only writer into `documents/ro`, and only of finished texts. One
+  batch at a time; `batch.json` belongs to the app and `state.json` to the process, never write the
+  other's. One scanned source and one with a text layer are read at the same time, each in a
+  child process (`--read`), because PyMuPDF is not thread-safe (two scanned ones do not fit on the
+  GPU); every process calls `run_at_full_speed`, or Windows halves its speed: a child reports through its pipe and never writes
+  `state.json` or `speeds.json`. Sources added while the process runs are marked `uploading` in
+  `batch.json` and enter `run` only once complete; the process reads `batch.json` again after it
+  wrote `finished`, and the app queues before it looks at that flag: keep this order, or a source
+  added at the last moment is lost. `shutdownAsked` (batch) and `shutdownDone` (state) make a
+  request to shut the computer down good for one time only. The ingestion only records it: the host
+  agent shuts Windows down after the process ended, because everything started from `.venv` runs at low
+  integrity (the project folder carries that label) and Windows refuses its shutdown. Ingestion and learning exclude each other under one lock in the agent, and the chat is
+  closed meanwhile (`503 INGESTION_IN_PROGRESS`; `GET /api/learning-notice` carries `kind`, never a
+  book's name). Names from the browser never become paths in the container, and the place is checked
+  again on the host. The name of a source is never shortened and no path is refused for its length
+  (the user's firm rule, 2026-12-14): the only limit is Windows' 255 characters per name. The process
+  calls the functions of `merge_book_pdfs`, `extract_pdf_markdown`,
+  `clean_documents.SingleFileCleaner` and `translate_en_to_ro`, whose `progress`/`checkpoint`
+  callbacks may raise to stop them: keep them called between pages and segments. Cleaning one file
+  needs the corpus's word counts (a book alone corrects almost nothing), and a lost number is an
+  error, never a warning. `INGEST_MERGED_PDF_DIR` is read only on the host and has no default: never
+  write the path in the code. The agent's `GET /corpus` hashes the sources on the host (seconds
+  through Docker's mount); level 0's "to reindex" message compares it with `documents`. Nothing here
+  starts level 0. README section "Adding sources from the interface".
 - Study check (plans 2026-12-09, 2026-12-10, migrations `067`-`069`, `ai/study_validation.py`, stage
   `checking_studies` between `validating` and `rendering_pdf`): articles per product and condition
   from Europe PMC (`integrations/europe_pmc.py`) and, when `NCBI_API_KEY` is set, from PubMed
@@ -417,7 +444,8 @@ aliases for the Windows lock.
   memory and their RAM/VRAM split, read only through the orchestrator (`/status` and the agent's
   `GET /models`) and cached 3 s for everyone; Colibri's split is an estimate. The admin alone
   (`canUnload`; 403 `MODEL_FORBIDDEN` for others) unloads one with `POST /api/local-models/unload`,
-  whatever uses it; it is the only path that stops `vllm-translate`. README section
+  whatever uses it; besides the source ingestion, which starts and
+  stops it for the books in English, it is the only path that stops `vllm-translate`. README section
   "Local models window".
 
 ## Scoring

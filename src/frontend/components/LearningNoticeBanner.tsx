@@ -97,14 +97,17 @@ function doingText(activity: LearningActivity | null): string | null {
 
 // Shown above the closed chat: the assistant is studying and cannot be interrupted. The notice and
 // what it does now, then the step and the levels that follow, and last when to come back.
-export function LearningNoticeBanner({ etaSeconds, activity, queue }: {
+export function LearningNoticeBanner({ etaSeconds, activity, queue, ingesting = false }: {
   etaSeconds: number | null;
   activity: LearningActivity | null;
   queue: number[];
+  // New sources are being added, not learned; the visitors are not told which.
+  ingesting?: boolean;
 }) {
   const dreaming = activity !== null && activity.level !== FORMULA_LEVEL && activity.loop !== null
     && activity.status === "running";
-  const notice = tr(dreaming ? "interface.learning_notice_dreaming" : "interface.learning_notice");
+  const notice = tr(ingesting ? "interface.ingestion_notice"
+    : dreaming ? "interface.learning_notice_dreaming" : "interface.learning_notice");
   const back = dreaming
     ? tr("interface.learning_return_dreaming")
     : etaSeconds !== null && etaSeconds >= 60

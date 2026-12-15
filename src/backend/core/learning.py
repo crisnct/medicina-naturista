@@ -11,9 +11,10 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, Literal, TypedDict
+from typing import Any, Literal, NotRequired, TypedDict
 
 from backend.core.errors import ApplicationError
+from backend.core.ingestion import PendingSource
 from backend.core.language import LANGUAGES, RANKING_LANGUAGE, Language
 from backend.core.texts import tr
 
@@ -502,6 +503,8 @@ class LearningState(TypedDict):
     levels: list[LevelState]
     indexChanges: list[IndexChangesState]
     formula: FormulaState
+    # The documents on disk the index does not hold as they are; None when they cannot be compared.
+    pendingSources: NotRequired[list[PendingSource] | None]
 
 
 def update_speed(previous: float | None, sample: float) -> float:
@@ -1258,6 +1261,8 @@ class LearningNotice(TypedDict):
     etaSeconds: int | None
     activity: NoticeActivity | None
     queue: list[int]
+    # What closed the chat: the learning, or the ingestion of new sources (plan 2026-12-14, D4).
+    kind: Literal["learning", "ingestion"]
 
 
 def notice_activity(snapshot: LearningSnapshot, state: LearningState) -> NoticeActivity | None:

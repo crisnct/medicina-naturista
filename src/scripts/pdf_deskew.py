@@ -36,7 +36,19 @@ def estimate_skew(
         return float(np.dot(counts.astype(float), counts))
 
     coarse = np.linspace(-max_angle, max_angle, max(3, int(max_angle * 4) + 1))
-    best = max(coarse, key=score)
+    # Only a peak is a skew. Shadows and page edges can make the score grow up to an end of the range
+    # and beyond: two straight pages were turned by 30 degrees that way (2026-12-14). One step more at
+    # each end tells such a slope from a page that is really turned that much.
+    step = coarse[1] - coarse[0]
+    scores = [score(angle) for angle in (coarse[0] - step, *coarse, coarse[-1] + step)]
+    peaks = [
+        index
+        for index in range(len(coarse))
+        if scores[index] <= scores[index + 1] >= scores[index + 2]
+    ]
+    if not peaks:
+        return 0.0
+    best = coarse[max(peaks, key=lambda index: scores[index + 1])]
     fine = np.linspace(max(-max_angle, best - 0.5), min(max_angle, best + 0.5), 21)
     best = float(max(fine, key=score))
     # Prefer no transformation when there is no convincing improvement.

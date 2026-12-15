@@ -41,10 +41,11 @@ OBSERVED_SERVICES = ("vllm-translate", "vllm-embed")
 # The index build starts and stops this one itself, from the host; the app's
 # report models never do, so it is listed above as observed and a report refuses to start beside it.
 BUILD_SERVICE = "vllm-embed"
-STARTABLE_SERVICES = (*MANAGED_SERVICES, BUILD_SERVICE)
-# The admin may unload any local model from the app's window, so every server can be stopped;
-# vllm-translate is still never started here.
-STOPPABLE_SERVICES = (*STARTABLE_SERVICES, "vllm-translate")
+# The source ingestion (src/scripts/ingest_sources.py) starts and stops this one from the host, for
+# the books in English; the app itself only unloads it, at the admin's request.
+TRANSLATION_SERVICE = "vllm-translate"
+STARTABLE_SERVICES = (*MANAGED_SERVICES, BUILD_SERVICE, TRANSLATION_SERVICE)
+STOPPABLE_SERVICES = STARTABLE_SERVICES
 DOCKER_SOCKET = "/var/run/docker.sock"
 LISTEN_PORT = 8080
 STOP_GRACE_SECONDS = 30
@@ -59,13 +60,14 @@ COLIBRI_STOP_TIMEOUT_SECONDS = 120.0
 OLLAMA_UNLOAD_TIMEOUT_SECONDS = 60.0
 # The host agent's endpoints the app may call, as /host-agent<path> here: Colibri's status, memory
 # check, start and stop, the stop, start, unload and load of the host Ollama, the release of one
-# Ollama model, the loaded models, and the knowledge build's state, start, stop, pause, resume and
-# retry (a level-6 build waiting for GPU memory measures again).
+# Ollama model, the loaded models, the knowledge build's state, start, stop, pause, resume and
+# retry (a level-6 build waiting for GPU memory measures again), the source ingestion's state, start
+# and stop, and the source files of the corpus with their hashes.
 HOST_AGENT_PREFIX = "/host-agent"
 # The knowledge calls change no GPU state themselves (the build asks for its servers here, like any
 # client) and never wait for the build, so they skip the change lock: a build stopping its server
-# must not wait behind them, nor they behind a server start.
-KNOWLEDGE_PREFIX = "/knowledge"
+# must not wait behind them, nor they behind a server start. The ingestion's calls likewise.
+UNLOCKED_PREFIXES = ("/knowledge", "/ingest")
 HOST_AGENT_RELAY = frozenset(
     {
         ("GET", "/status"),
@@ -86,6 +88,10 @@ HOST_AGENT_RELAY = frozenset(
         ("POST", "/knowledge/pause?force=1"),
         ("POST", "/knowledge/resume"),
         ("POST", "/knowledge/retry"),
+        ("GET", "/ingest"),
+        ("POST", "/ingest/start"),
+        ("POST", "/ingest/stop"),
+        ("GET", "/corpus"),
     }
 )
 # The agent's /check runs `coli plan` (up to 180 s); /ollama/load first stops Colibri (up to 75 s),
@@ -310,7 +316,7 @@ class _Handler(BaseHTTPRequestHandler):
         try:
             if method == "GET":
                 self._send(*relay_host_agent(method, path))
-            elif path.startswith(KNOWLEDGE_PREFIX):
+            elif path.startswith(UNLOCKED_PREFIXES):
                 self._send(*relay_host_agent(method, path, body))
             else:
                 with self.change_lock:

@@ -35,7 +35,8 @@ import sys
 import threading
 import time
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from collections.abc import Callable
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
 import httpx
@@ -221,6 +222,10 @@ def _ambiguous_names(connection: psycopg.Connection) -> frozenset[str]:
     )
 
 
+class TranslationCancelled(Exception):
+    """The run was stopped: the segments in flight send no further request."""
+
+
 class Translator:
     def __init__(
         self, client: httpx.Client, model: str, names: ProductNames, cache: PersistentMap
@@ -234,8 +239,18 @@ class Translator:
         self.completion_tokens = 0
         self.failed: list[dict[str, object]] = []
         self.accepted = 0
+        # Segments answered from the cache, without a request.
+        self.cached = 0
+        self._cancelled = threading.Event()
+
+    # A segment may take a dozen requests (the name ladder, the halves), so a stop that waited for
+    # the segments in flight took over a minute.
+    def cancel(self) -> None:
+        self._cancelled.set()
 
     def _ask(self, prompt: str) -> str | None:
+        if self._cancelled.is_set():
+            raise TranslationCancelled()
         response = self._client.post(
             "/v1/chat/completions",
             json={
@@ -303,6 +318,8 @@ class Translator:
         key = hashlib.sha256(f"{self._model}\n{text}".encode()).hexdigest()
         cached = self._cache.get(key)
         if cached is not None:
+            with self._lock:
+                self.cached += 1
             return cached
         result = self._segment(text)
         if result is None and depth < MAX_SPLIT_DEPTH and (halves := _halves(text)):
@@ -318,6 +335,72 @@ class Translator:
         with self._lock:
             self.accepted += 1
         return result
+
+
+# The catalog's names for this direction; reads the database, so a run loads them once.
+def load_names(settings: Settings) -> ProductNames:
+    with psycopg.connect(settings.database_url) as connection:
+        return ProductNames(read_herbs(connection), "en", skip=_ambiguous_names(connection))
+
+
+def english_letters(text: str) -> tuple[int, int]:
+    """Letters in the English paragraphs, and in all the paragraphs long enough to be judged."""
+    english = judged = 0
+    for index, piece in enumerate(_SEPARATOR.split(text)):
+        letters = len(_LETTERS.findall(piece)) if index % 2 == 0 else 0
+        if letters >= MIN_LETTERS and not piece.lstrip().startswith("```"):
+            judged += letters
+            english += letters if english_paragraph(piece) else 0
+    return english, judged
+
+
+# `on_characters` hears the length of every finished segment, and 0 about once a second while none
+# finishes; an exception it raises gives up the segments not sent yet.
+def translate_document(
+    text: str,
+    source: str,
+    translator: Translator,
+    *,
+    limit_paragraphs: int = 0,
+    on_characters: Callable[[int], None] | None = None,
+) -> tuple[str, int]:
+    """The text with its English paragraphs translated, and how many paragraphs were sent.
+
+    A segment no answer was accepted for stays English and is listed in `translator.failed`.
+    """
+    pieces = split_document(text)
+    english = [index for index, (is_english, _) in enumerate(pieces) if is_english]
+    if limit_paragraphs:
+        english = english[:limit_paragraphs]
+    segments = {index: _cut(pieces[index][1], MAX_SEGMENT_CHARS) for index in english}
+    with ThreadPoolExecutor(WORKERS) as pool:
+        futures = {
+            pool.submit(translator.translate, segment, source): (index, number)
+            for index, parts in segments.items()
+            for number, segment in enumerate(parts)
+        }
+        pending = set(futures)
+        try:
+            while pending:
+                done, pending = wait(pending, timeout=1.0, return_when=FIRST_COMPLETED)
+                characters = 0
+                for future in done:
+                    index, number = futures[future]
+                    characters += len(segments[index][number])
+                    result = future.result()
+                    if result is not None:
+                        segments[index][number] = result
+                if on_characters is not None:
+                    on_characters(characters)
+        except BaseException:
+            translator.cancel()
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
+    output = [
+        "\n".join(segments[index]) if index in segments else piece
+        for index, (_, piece) in enumerate(pieces)
+    ]
+    return "".join(output), len(english)
 
 
 def _files(root: Path) -> list[Path]:
@@ -360,11 +443,7 @@ def command_list(settings: Settings, args: argparse.Namespace) -> int:
 
 
 def command_translate(settings: Settings, args: argparse.Namespace) -> int:
-    herbs_url = settings.database_url
-    with psycopg.connect(herbs_url) as connection:
-        herbs = read_herbs(connection)
-        ambiguous = _ambiguous_names(connection)
-    names = ProductNames(herbs, "en", skip=ambiguous)
+    names = load_names(settings)
     client = httpx.Client(base_url=args.host, timeout=900)
     cache = PersistentMap(args.cache)
     translator = Translator(client, args.model, names, cache)
@@ -374,35 +453,27 @@ def command_translate(settings: Settings, args: argparse.Namespace) -> int:
     started = time.monotonic()
     total_chars = sum(row[2] for row in rows)
     done_chars = 0
+
+    def count(characters: int) -> None:
+        nonlocal done_chars
+        done_chars += characters
+
     for path, _count, _chars, _total in rows:
         relative = path.relative_to(settings.documents_dir).as_posix()
-        pieces = split_document(normalize_text(read_markdown(path)[0]))
-        english = [index for index, (is_english, _) in enumerate(pieces) if is_english]
-        if args.limit_paragraphs:
-            english = english[: args.limit_paragraphs]
-        segments = {index: _cut(pieces[index][1], MAX_SEGMENT_CHARS) for index in english}
-        with ThreadPoolExecutor(WORKERS) as pool:
-            futures = {
-                (index, number): pool.submit(translator.translate, segment, relative)
-                for index, parts in segments.items()
-                for number, segment in enumerate(parts)
-            }
-            for (index, number), future in futures.items():
-                done_chars += len(segments[index][number])
-                result = future.result()
-                if result is not None:
-                    segments[index][number] = result
-        output = [
-            "\n".join(segments[index]) if index in segments else piece
-            for index, (_, piece) in enumerate(pieces)
-        ]
+        output, english = translate_document(
+            normalize_text(read_markdown(path)[0]),
+            relative,
+            translator,
+            limit_paragraphs=args.limit_paragraphs,
+            on_characters=count,
+        )
         target = args.output / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text("".join(output), encoding="utf-8", newline="")
+        target.write_text(output, encoding="utf-8", newline="")
         elapsed = time.monotonic() - started
         eta = elapsed * (total_chars - done_chars) / max(done_chars, 1)
         print(
-            f"{relative}: {len(english)} paragraphs, {translator.accepted} segments accepted, "
+            f"{relative}: {english} paragraphs, {translator.accepted} segments accepted, "
             f"{len(translator.failed)} left English, ETA {format_duration(eta)}",
             flush=True,
         )

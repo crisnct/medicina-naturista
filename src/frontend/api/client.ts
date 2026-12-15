@@ -35,6 +35,8 @@ import type {
   LearningNotice,
   StartupStatus,
   ResourceDecision,
+  NewSource,
+  SourcesState,
 } from "./types";
 import { claimTab, releaseTab } from "../lib/tabLease";
 import { CONSENT_VERSION, hasValidConsent, storeConsent } from "../lib/consent";
@@ -127,7 +129,46 @@ async function changeAccess(path: string, method: "POST" | "DELETE", body: objec
   });
 }
 
+// A change of the administrator's new sources, with the CSRF token of the owner's page.
+async function changeSources(path: string, method: "POST" | "DELETE", body?: object): Promise<SourcesState> {
+  const { csrfToken } = await request<{ csrfToken: string }>("/api/owner");
+  return request<SourcesState>(`/api/admin/sources/batches${path}`, {
+    method,
+    headers: { "X-CSRF-Token": csrfToken },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+    signal: AbortSignal.timeout(60000),
+  });
+}
+
 export const api = {
+  ownerCsrfToken: async () => (await request<{ csrfToken: string }>("/api/owner", { signal: AbortSignal.timeout(15000) })).csrfToken,
+  // `places` also asks for the corpus folders and files, which the window reads when it opens.
+  getSources: (places: boolean, signal?: AbortSignal) => request<SourcesState>(`/api/admin/sources${places ? "?places=true" : ""}`, {
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(30000)]) : AbortSignal.timeout(30000),
+  }),
+  createSourceBatch: (sources: NewSource[]) => changeSources("", "POST", { sources }),
+  // More sources for a batch that exists, also while it is processed.
+  addSources: (batchId: string, sources: NewSource[]) => changeSources(`/${batchId}/sources`, "POST", { sources }),
+  // One piece of one file; a piece that takes longer than five minutes is sent again.
+  sendSourcePiece: (batchId: string, source: number, file: number, offset: number, piece: Blob, csrfToken: string, signal: AbortSignal) =>
+    request<{ received: number }>(`/api/admin/sources/batches/${batchId}/sources/${source}/files/${file}?offset=${offset}`, {
+      method: "PUT",
+      body: piece,
+      headers: { "Content-Type": "application/octet-stream", "X-CSRF-Token": csrfToken },
+      signal: AbortSignal.any([signal, AbortSignal.timeout(300000)]),
+    }),
+  // The sources whose upload is complete: they join the process at work, or start one.
+  startSources: (batchId: string, sources: number[]) => changeSources(`/${batchId}/start`, "POST", { sources }),
+  setSourcesShutdown: (batchId: string, shutdown: boolean) => changeSources(`/${batchId}/shutdown`, "POST", { shutdown }),
+  stopSources: (batchId: string) => changeSources(`/${batchId}/stop`, "POST"),
+  // null: every source not published yet.
+  retrySource: (batchId: string, source: number | null) => changeSources(`/${batchId}/retry`, "POST", { source }),
+  // null: the whole batch with its files; what is published stays in the library.
+  discardSource: (batchId: string, source: number | null) =>
+    changeSources(`/${batchId}${source === null ? "" : `?source=${source}`}`, "DELETE"),
+  getSourceErrors: (batchId: string, signal?: AbortSignal) => request<{ text: string }>(`/api/admin/sources/batches/${batchId}/errors`, {
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(30000)]) : AbortSignal.timeout(30000),
+  }),
   getAccess: () => request<AccessStatus>(ACCESS_PATH, { signal: AbortSignal.timeout(10000) }),
   // The server keeps a valid code in a cookie no script can read, until the code expires.
   enterAccess: (code: string) => request<AccessStatus>(ACCESS_PATH, {

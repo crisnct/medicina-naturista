@@ -101,6 +101,12 @@ class ReportGenerationService:
         with self._lock:
             return self._last_report
 
+    # A report is admitted, waits or runs: the GPU may be its model's.
+    @property
+    def busy(self) -> bool:
+        with self._lock:
+            return self._draining
+
     def start(
         self,
         conversation: ConversationService,

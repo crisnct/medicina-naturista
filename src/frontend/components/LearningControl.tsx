@@ -170,7 +170,7 @@ const UNFINISHED_RUNS = new Set(["queued", "running", "paused", "stopping", "fai
 
 const number = (value: number) => value.toLocaleString(locale());
 
-function formatEta(seconds: number): string {
+export function formatEta(seconds: number): string {
   if (seconds < 60) return tr("interface.learning_eta_less_than_minute");
   const minutes = Math.round(seconds / 60);
   if (minutes < 60) return tr("interface.learning_eta_minutes", { minutes });
@@ -560,6 +560,7 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop, onWar
           <button type="button" className="learning-error-button"
             onClick={() => onShowError(levelErrorView(level))}>{tr("interface.learning_error_details")}</button>
         )}
+        {level.level === 0 && <PendingSources sources={state.pendingSources} />}
         {level.implemented && (
           <ul className="learning-languages">
             {level.languages.map((item) => <LanguageLine key={item.language} item={item} level={level.level} />)}
@@ -623,6 +624,43 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop, onWar
         )}
       </CommandCell>
     </tr>
+  );
+}
+
+// The documents that wait for a reindexing (plan 2026-12-14, D5), under level 0's status whatever it
+// is. The list opens on hover, on focus and on a click or a tap, one document a line.
+function PendingSources({ sources }: { sources: LearningState["pendingSources"] }) {
+  const [open, setOpen] = useState(false);
+  if (!sources || sources.length === 0) return null;
+  const added = sources.filter((source) => source.change === "new").length;
+  const modified = sources.length - added;
+  const parts = [
+    added === 1 ? tr("interface.learning_pending_new_one") : added > 1 ? tr("interface.learning_pending_new_many", { count: number(added) }) : null,
+    modified === 1 ? tr("interface.learning_pending_modified_one") : modified > 1 ? tr("interface.learning_pending_modified_many", { count: number(modified) }) : null,
+  ].filter(Boolean).join(", ");
+  return (
+    <div className={`learning-pending${open ? " learning-pending-open" : ""}`}
+      onKeyDown={(event) => {
+        // Escape closes the list first, not the window around it.
+        if (event.key === "Escape" && open) { event.preventDefault(); event.stopPropagation(); setOpen(false); }
+      }}
+      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
+      <button type="button" className="learning-pending-button" aria-expanded={open} aria-controls="learning-pending-list"
+        onClick={() => setOpen((value) => !value)}>
+        {tr("interface.learning_pending_sources", { sources: parts })}
+      </button>
+      <div id="learning-pending-list" className="learning-pending-list" tabIndex={0} role="group"
+        aria-label={tr("interface.learning_pending_title")}>
+        <strong>{tr("interface.learning_pending_title")}</strong>
+        <ul>
+          {sources.map((source) => (
+            <li key={source.path}>
+              {source.path} ({tr(source.change === "new" ? "interface.learning_pending_new" : "interface.learning_pending_modified")})
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }
 
@@ -1064,7 +1102,7 @@ function ResumeNote({ level, dataset, choice }: {
 
 // The command buttons' icon: play on a stopped level, pause on one that learns now, and a red
 // square on the button that stops everything.
-function CommandIcon({ kind }: { kind: "play" | "pause" | "stop" }) {
+export function CommandIcon({ kind }: { kind: "play" | "pause" | "stop" }) {
   return (
     <svg className={`learning-command-icon learning-command-icon-${kind}`} viewBox="0 0 12 12" width="12" height="12"
       aria-hidden="true" focusable="false">

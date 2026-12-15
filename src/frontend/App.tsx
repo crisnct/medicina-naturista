@@ -130,7 +130,8 @@ function Assistant({ access }: { access: ReturnType<typeof useAccess> }) {
           </button>
         )}
         {learning.inProgress && (
-          <LearningNoticeBanner etaSeconds={learning.etaSeconds} activity={learning.activity} queue={learning.queue} />
+          <LearningNoticeBanner etaSeconds={learning.etaSeconds} activity={learning.activity} queue={learning.queue}
+            ingesting={learning.ingesting} />
         )}
         {!conversation.isError && (
           <Composer disabled={learning.inProgress || changingLanguage || !startup.ready || categories.isLoading || conversation.isLoading || conversation.isSending || conversation.isGenerating || conversation.needsSessionRecovery || conversation.isReconnecting} processing={conversation.isSending} onSend={handleSend}

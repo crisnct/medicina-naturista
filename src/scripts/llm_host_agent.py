@@ -7,6 +7,8 @@ for before every vLLM start, and the release of one model (the app's classifier)
 the loaded models and their RAM/VRAM split (GET /models). For the multilevel knowledge: the
 levels' build (scripts/build_knowledge.py in the repository's virtual environment), one level at a
 time with the others queued, its graceful stop, and its pause during a local report (/knowledge).
+For the app's sources: the ingestion of one uploaded batch (scripts/ingest_sources.py, /ingest),
+never beside a knowledge build, and the corpus files with their hashes (/corpus).
 
 Standard library only, run by the system Python at logon (llm_host_agent_startup.ps1), because
 the app runs in Docker and can neither read the host's memory nor start a Windows process. It
@@ -20,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import ctypes
+import hashlib
 import json
 import logging
 import os
@@ -31,6 +34,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -143,6 +147,15 @@ KNOWLEDGE_STOPPED_EXIT = 130
 # The running build's process id and level, written at its start and removed at its exit, so an agent
 # restarted meanwhile takes the build over instead of losing it (KnowledgeJobs.adopt).
 KNOWLEDGE_JOB_NAME = "medicina-knowledge-build.job"
+# The source ingestion (plan 2026-12-14): the batches' folder and the corpus, relative to the
+# repository, as the app's docker-compose.yaml mounts them; the batch's own log; and the job file of
+# the running process, which a restarted agent takes over.
+INGEST_DIR = Path("var") / "ingest"
+DOCUMENTS_DIR = Path("medicina-naturista-documente") / "data" / "documents"
+INGEST_LOG_NAME = "process.log"
+INGEST_JOB_NAME = "medicina-ingest.job"
+INGEST_STOPPED_EXIT = 130
+_BATCH_ID_RE = re.compile(r"\d{8}-\d{6}-[0-9a-f]{6}")
 # Where a failed build's error code is looked for (its last lines), e.g. KNOWLEDGE_BUILD_RUNNING.
 KNOWLEDGE_LOG_TAIL_BYTES = 8192
 # What a failed process's log section keeps for the admin's error window (plan 2026-11-30, 5.2):
@@ -884,12 +897,12 @@ class _AdoptedBuild:
         self.returncode = int(code.value)
 
 
-# Whether the process is a knowledge build (a process id the job file names may have been reused
-# after the build ended).
-def _is_build_process(pid: int) -> bool:
+# Whether the process runs this module of the repository (a process id the job file names may have
+# been reused after the build ended).
+def _runs_module(pid: int, module: str) -> bool:
     script = (
         f"(Get-CimInstance Win32_Process -Filter 'ProcessId={int(pid)}').CommandLine "
-        "-match 'scripts\\.build_knowledge'"
+        f"-match '{re.escape(module)}'"
     )
     try:
         completed = subprocess.run(
@@ -922,6 +935,8 @@ class KnowledgeJobs:
         self.python = python
         self.log_file = log_file
         self._lock = threading.Lock()
+        # The source ingestion, which shares this lock: the two exclude each other (decision D10).
+        self.ingest = IngestJobs(repo_dir, python, self._lock, lambda: self._busy())
         self._process: subprocess.Popen[bytes] | _AdoptedBuild | None = None
         # The level of the running process, or the one a pause keeps for resume.
         self._level: int | None = None
@@ -948,6 +963,10 @@ class KnowledgeJobs:
         with self._lock:
             return self._snapshot()
 
+    # Under the lock: a level runs, stops, waits in the queue or is kept by a pause.
+    def _busy(self) -> bool:
+        return self._process is not None or self._level is not None or bool(self._queue)
+
     # An agent restarted while a build runs (its logon task restarts it after a crash, or the admin
     # restarted it) takes that build over from the job file its predecessor wrote: the app shows
     # the level running or stopping instead of a build started from a terminal, a stop or a pause
@@ -958,7 +977,8 @@ class KnowledgeJobs:
         if job is None:
             return
         pid, level = job
-        build = _AdoptedBuild.open(pid) if _is_build_process(pid) else None
+        module = "scripts.build_knowledge"
+        build = _AdoptedBuild.open(pid) if _runs_module(pid, module) else None
         if build is None:
             _clear_job_file()
             return
@@ -998,6 +1018,8 @@ class KnowledgeJobs:
         caution: bool = False,
     ) -> dict[str, Any]:
         with self._lock:
+            if self.ingest.running():
+                raise AgentError(409, "INGEST_RUNNING")
             self._paused = paused
             if confirm_removal and FACTS_LEVEL in levels:
                 self._confirm_removal = True
@@ -1225,20 +1247,7 @@ class KnowledgeJobs:
     # to the same log), without the secrets of the environment: the admin's error window shows it
     # for a failure that came before the build could record one in its run.
     def _log_section(self, level: int) -> str | None:
-        try:
-            with self.log_file.open("rb") as log:
-                log.seek(0, os.SEEK_END)
-                log.seek(max(0, log.tell() - KNOWLEDGE_LOG_SECTION_BYTES))
-                text = log.read().decode("utf-8", errors="replace")
-        except OSError:
-            return None
-        start = text.rfind(f"=== knowledge level {level} started")
-        lines = (text[start:] if start >= 0 else text).splitlines()[-KNOWLEDGE_LOG_SECTION_LINES:]
-        section = _URL_PASSWORD_RE.sub(r"\1***@", "\n".join(lines))
-        for name, value in os.environ.items():
-            if _SECRET_NAME_RE.search(name) and len(value) >= 4:
-                section = section.replace(value, "***")
-        return section
+        return _log_section(self.log_file, f"=== knowledge level {level} started")
 
     # The last error code the build wrote, never its text (which may quote the corpus).
     def _error_code(self) -> str | None:
@@ -1251,6 +1260,354 @@ class KnowledgeJobs:
             return None
         codes = _KNOWLEDGE_ERROR_RE.findall(tail)
         return codes[-1] if codes else None
+
+
+# What a process wrote to its log since the last line that starts with `marker`, without the secrets
+# of the environment.
+def _log_section(path: Path, marker: str) -> str | None:
+    try:
+        with path.open("rb") as log:
+            log.seek(0, os.SEEK_END)
+            log.seek(max(0, log.tell() - KNOWLEDGE_LOG_SECTION_BYTES))
+            text = log.read().decode("utf-8", errors="replace")
+    except OSError:
+        return None
+    start = text.rfind(marker)
+    lines = (text[start:] if start >= 0 else text).splitlines()[-KNOWLEDGE_LOG_SECTION_LINES:]
+    section = _URL_PASSWORD_RE.sub(r"\1***@", "\n".join(lines))
+    for name, value in os.environ.items():
+        if _SECRET_NAME_RE.search(name) and len(value) >= 4:
+            section = section.replace(value, "***")
+    return section
+
+
+class IngestJobs:
+    """The app's source ingestion on this host: the process of one batch at a time. Its progress and
+    its errors are in the batch's state file; here are only the process, its stop and, for one that
+    died, its exit code and the end of its log."""
+
+    def __init__(
+        self, repo_dir: Path, python: Path, lock: threading.Lock, knowledge_busy: Callable[[], bool]
+    ) -> None:
+        self.repo_dir = repo_dir
+        self.python = python
+        self._lock = lock
+        self._knowledge_busy = knowledge_busy
+        self._process: subprocess.Popen[bytes] | _AdoptedBuild | None = None
+        self._batch: str | None = None
+        # A new name for every start, so a stop meant for an earlier process reaches no other.
+        self._stop_file: Path | None = None
+        self._stopping = False
+        self._last: dict[str, Any] | None = None
+
+    # Under the lock shared with the knowledge jobs.
+    def running(self) -> bool:
+        return self._process is not None
+
+    def status(self) -> dict[str, Any]:
+        with self._lock:
+            return self._snapshot()
+
+    def _snapshot(self) -> dict[str, Any]:
+        return {
+            "batch": self._batch,
+            "active": self._process is not None,
+            "stopping": self._stopping,
+            "last": dict(self._last) if self._last is not None else None,
+            "repoDir": str(self.repo_dir),
+        }
+
+    def _folder(self, batch: str) -> Path:
+        return self.repo_dir / INGEST_DIR / batch
+
+    def start(self, batch: str) -> dict[str, Any]:
+        with self._lock:
+            if self._process is not None:
+                raise AgentError(409, "INGEST_RUNNING")
+            if self._knowledge_busy():
+                raise AgentError(409, "KNOWLEDGE_RUNNING")
+            folder = self._folder(batch)
+            if not (folder / "batch.json").is_file():
+                raise AgentError(404, "INGEST_BATCH_MISSING")
+            if not self.python.is_file():
+                logger.error("ingest_python_missing path=%s", self.python)
+                raise AgentError(502, "INGEST_PYTHON_MISSING")
+            stop_file = folder / f"stop-{time.time_ns()}"
+            environment = dict(os.environ)
+            environment["PYTHONPATH"] = str(self.repo_dir / "src")
+            environment["PYTHONUNBUFFERED"] = "1"
+            environment["PYTHONIOENCODING"] = "utf-8"
+            try:
+                with (folder / INGEST_LOG_NAME).open("ab") as log:
+                    log.write(f"\n=== ingestion {batch} started {_utc_now()} ===\n".encode())
+                    log.flush()
+                    process = subprocess.Popen(
+                        [
+                            str(self.python),
+                            "-m",
+                            "scripts.ingest_sources",
+                            "--batch",
+                            batch,
+                            "--root",
+                            str(self.repo_dir / INGEST_DIR),
+                            "--stop-file",
+                            str(stop_file),
+                        ],
+                        stdout=log,
+                        stderr=subprocess.STDOUT,
+                        stdin=subprocess.DEVNULL,
+                        cwd=self.repo_dir,
+                        env=environment,
+                        creationflags=CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP,
+                    )
+            except OSError as exc:
+                logger.error("ingest_start_failed batch=%s type=%s", batch, type(exc).__name__)
+                raise AgentError(502, "INGEST_START_FAILED") from None
+            self._follow(process, batch, stop_file)
+            _write_ingest_job(process.pid, batch, stop_file)
+            logger.info("ingest_started batch=%s pid=%s", batch, process.pid)
+            return self._snapshot()
+
+    # Under the lock (or before the agent serves): the process is the one this agent answers for.
+    def _follow(
+        self, process: subprocess.Popen[bytes] | _AdoptedBuild, batch: str, stop_file: Path
+    ) -> None:
+        self._process, self._batch, self._stop_file = process, batch, stop_file
+        self._stopping = stop_file.exists()
+        self._last = None
+        threading.Thread(target=self._watch, args=(process,), name="ingest", daemon=True).start()
+
+    # A process an earlier agent started (the logon task restarts the agent after a crash).
+    def adopt(self) -> None:
+        job = _read_ingest_job()
+        if job is None:
+            return
+        pid, batch, stop_file = job
+        module = "scripts.ingest_sources"
+        process = _AdoptedBuild.open(pid) if _runs_module(pid, module) else None
+        if process is None:
+            _clear_ingest_job()
+            return
+        with self._lock:
+            self._follow(process, batch, stop_file)
+        logger.info("ingest_adopted batch=%s pid=%s", batch, pid)
+
+    # The process sees the file between two pages or segments, writes its state and exits.
+    def stop(self) -> dict[str, Any]:
+        with self._lock:
+            if self._process is not None and self._stop_file is not None:
+                try:
+                    self._stop_file.write_text(f"stop\n{os.getpid()}\n", encoding="ascii")
+                except OSError as exc:
+                    logger.error("ingest_stop_file_failed type=%s", type(exc).__name__)
+                    raise AgentError(500, "INGEST_STOP_FAILED") from None
+                self._stopping = True
+                logger.info("ingest_stop batch=%s", self._batch)
+            return self._snapshot()
+
+    def _watch(self, process: subprocess.Popen[bytes] | _AdoptedBuild) -> None:
+        code = process.wait()
+        with self._lock:
+            if self._process is not process:
+                return
+            batch = self._batch or ""
+            outcome = (
+                "completed"
+                if code == 0
+                else "stopped"
+                if code == INGEST_STOPPED_EXIT and self._stopping
+                else "failed"
+            )
+            self._last = {
+                "batch": batch,
+                "outcome": outcome,
+                "exitCode": code,
+                "log": _log_section(self._folder(batch) / INGEST_LOG_NAME, "=== ingestion ")
+                if outcome == "failed"
+                else None,
+                "finishedUtc": _utc_now(),
+            }
+            if self._stop_file is not None:
+                try:
+                    self._stop_file.unlink(missing_ok=True)
+                except OSError as exc:
+                    logger.warning("ingest_stop_file_kept type=%s", type(exc).__name__)
+            self._process = self._batch = self._stop_file = None
+            self._stopping = False
+            _clear_ingest_job()
+            logger.info("ingest_exited batch=%s code=%s outcome=%s", batch, code, outcome)
+            if outcome == "completed" and _shutdown_requested(self._folder(batch)):
+                _shut_down_windows()
+
+
+# The ingestion asks for the shutdown in its state, when everything is finished and the admin's last two
+# minutes to prevent it are over. Its own process cannot do it: the project folder carries a low
+# integrity label, which .venv's python.exe inherits, and Windows refuses a shutdown from a low integrity
+# process ("Access is denied", 2026-12-15). This agent runs the system Python, at medium integrity.
+SHUTDOWN_RECENT_SECONDS = 600.0
+SHUTDOWN_GRACE_SECONDS = 30
+
+
+def _shutdown_requested(folder: Path) -> bool:
+    try:
+        state = json.loads((folder / "state.json").read_text(encoding="utf-8"))
+        done = state.get("shutdownDone")
+        return (
+            bool(state.get("finished"))
+            and isinstance(done, (int, float))
+            and 0 <= time.time() - done < SHUTDOWN_RECENT_SECONDS
+        )
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def _request_shutdown(grace: int, message: str) -> int:
+    """Ask Windows to power off after `grace` seconds without forcing programs closed: one with
+    unsaved work may hold the shutdown instead of losing it. Returns 0 or the Windows error."""
+    from ctypes import wintypes
+
+    class Privileges(ctypes.Structure):
+        # TOKEN_PRIVILEGES with one entry: a LUID is two 32-bit halves, without a gap before it.
+        _fields_ = [
+            ("count", wintypes.DWORD),
+            ("low", wintypes.DWORD),
+            ("high", wintypes.LONG),
+            ("attributes", wintypes.DWORD),
+        ]
+
+    advapi = ctypes.WinDLL("advapi32", use_last_error=True)
+    advapi.OpenProcessToken.argtypes = [
+        wintypes.HANDLE,
+        wintypes.DWORD,
+        ctypes.POINTER(wintypes.HANDLE),
+    ]
+    advapi.AdjustTokenPrivileges.argtypes = [
+        wintypes.HANDLE,
+        wintypes.BOOL,
+        ctypes.c_void_p,
+        wintypes.DWORD,
+        ctypes.c_void_p,
+        ctypes.c_void_p,
+    ]
+    advapi.InitiateShutdownW.argtypes = [
+        wintypes.LPCWSTR,
+        wintypes.LPCWSTR,
+        wintypes.DWORD,
+        wintypes.DWORD,
+        wintypes.DWORD,
+    ]
+    advapi.InitiateShutdownW.restype = wintypes.DWORD
+    token = wintypes.HANDLE()
+    wanted = Privileges(1, 0, 0, 2)  # SE_PRIVILEGE_ENABLED
+    # TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY of this process.
+    if not advapi.OpenProcessToken(wintypes.HANDLE(-1), 0x28, ctypes.byref(token)):
+        return ctypes.get_last_error()
+    if not advapi.LookupPrivilegeValueW(
+        None, "SeShutdownPrivilege", ctypes.byref(wanted, Privileges.low.offset)
+    ):
+        return ctypes.get_last_error()
+    ctypes.set_last_error(0)
+    advapi.AdjustTokenPrivileges(token, False, ctypes.byref(wanted), 0, None, None)
+    if ctypes.get_last_error():
+        return ctypes.get_last_error()
+    # SHUTDOWN_POWEROFF; a planned shutdown for "other" reasons.
+    return int(advapi.InitiateShutdownW(None, message, grace, 0x8, 0x80000000))
+
+
+def _shut_down_windows() -> None:
+    code = _request_shutdown(SHUTDOWN_GRACE_SECONDS, "medicina-naturista: sursele sunt gata")
+    if code:
+        logger.error("computer_shutdown_failed code=%s", code)
+    else:
+        logger.info("computer_shutdown_requested grace_seconds=%s", SHUTDOWN_GRACE_SECONDS)
+
+
+def ingest_job_file() -> Path:
+    return Path(tempfile.gettempdir()) / INGEST_JOB_NAME
+
+
+# Best effort: without the file a restarted agent only loses the process from sight.
+def _write_ingest_job(pid: int, batch: str, stop_file: Path) -> None:
+    job = {"pid": pid, "batch": batch, "stopFile": str(stop_file)}
+    try:
+        ingest_job_file().write_text(json.dumps(job), encoding="utf-8")
+    except OSError as exc:
+        logger.warning("ingest_job_file_failed type=%s", type(exc).__name__)
+
+
+def _read_ingest_job() -> tuple[int, str, Path] | None:
+    try:
+        job = json.loads(ingest_job_file().read_text(encoding="utf-8"))
+        pid, batch, stop_file = int(job["pid"]), str(job["batch"]), Path(str(job["stopFile"]))
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return (pid, batch, stop_file) if pid > 0 and _BATCH_ID_RE.fullmatch(batch) else None
+
+
+def _clear_ingest_job() -> None:
+    try:
+        ingest_job_file().unlink(missing_ok=True)
+    except OSError as exc:
+        logger.warning("ingest_job_file_kept type=%s", type(exc).__name__)
+
+
+# The body of POST /ingest/start: {"batch": "<id>"} and nothing else. The id names a folder, so only
+# the app's own form of it passes.
+def parse_ingest(body: bytes) -> str:
+    try:
+        data = json.loads(body or b"{}")
+    except ValueError:
+        raise AgentError(400, "BAD_REQUEST") from None
+    batch = data.get("batch") if isinstance(data, dict) and set(data) == {"batch"} else None
+    if not isinstance(batch, str) or not _BATCH_ID_RE.fullmatch(batch):
+        raise AgentError(400, "BAD_REQUEST")
+    return batch
+
+
+class Corpus:
+    """The corpus as it is on disk now: its folders, and the SHA-256 of every Markdown file. The app
+    cannot read it fast enough itself: hashing the 755 files took it 7 to 28 s through Docker's
+    mount (2026-12-14), and 0.2 s here. An unchanged file (size and time) is not read again."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self._lock = threading.Lock()
+        self._known: dict[str, tuple[int, int, str]] = {}
+
+    def read(self) -> dict[str, Any]:
+        with self._lock:
+            folders: list[str] = []
+            known: dict[str, tuple[int, int, str]] = {}
+            for language in ("ro", "en"):
+                base = self.root / language
+                for directory, names, files in os.walk(base):
+                    names.sort(key=str.casefold)
+                    folder = Path(directory)
+                    if language == "ro" and folder != base:
+                        folders.append(folder.relative_to(base).as_posix())
+                    for name in files:
+                        if not name.casefold().endswith(".md"):
+                            continue
+                        path = folder / name
+                        relative = path.relative_to(self.root).as_posix()
+                        try:
+                            known[relative] = self._digest(path, relative)
+                        except OSError as exc:
+                            # Moved or locked right now; the next reading finds it.
+                            logger.warning("corpus_file_skipped type=%s", type(exc).__name__)
+            self._known = known
+            return {
+                "folders": folders,
+                "files": {path: digest for path, (_, _, digest) in known.items()},
+            }
+
+    def _digest(self, path: Path, relative: str) -> tuple[int, int, str]:
+        stat = path.stat()
+        known = self._known.get(relative)
+        if known is not None and known[:2] == (stat.st_size, stat.st_mtime_ns):
+            return known
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        return stat.st_size, stat.st_mtime_ns, digest
 
 
 # The build's own default (same user, same temp folder), so a build started by hand stops on the
@@ -1498,7 +1855,9 @@ def _ollama_models(every_model: bool) -> list[str]:
     ]
 
 
-def _handler(agent: Agent, knowledge: KnowledgeJobs) -> type[BaseHTTPRequestHandler]:
+def _handler(
+    agent: Agent, knowledge: KnowledgeJobs, corpus: Corpus
+) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         def _reply(self, status: int, payload: dict[str, Any]) -> None:
             body = json.dumps(payload).encode()
@@ -1530,6 +1889,8 @@ def _handler(agent: Agent, knowledge: KnowledgeJobs) -> type[BaseHTTPRequestHand
                 "/status": agent.status,
                 "/models": agent.models,
                 "/knowledge": knowledge.status,
+                "/ingest": knowledge.ingest.status,
+                "/corpus": corpus.read,
             }
             action = actions.get(self.path)
             if action is None:
@@ -1551,8 +1912,15 @@ def _handler(agent: Agent, knowledge: KnowledgeJobs) -> type[BaseHTTPRequestHand
                 "/knowledge/pause?force=1": lambda: knowledge.pause(force=True),
                 "/knowledge/resume": knowledge.resume,
                 "/knowledge/retry": knowledge.retry,
+                "/ingest/stop": knowledge.ingest.stop,
             }
-            with_body = {"/ollama/load", "/ollama/release", "/knowledge/start", "/knowledge/stop"}
+            with_body = {
+                "/ollama/load",
+                "/ollama/release",
+                "/knowledge/start",
+                "/knowledge/stop",
+                "/ingest/start",
+            }
             if self.path in with_body:
                 length = int(self.headers.get("Content-Length") or 0)
                 if not 0 < length <= MAX_BODY_BYTES:
@@ -1564,6 +1932,8 @@ def _handler(agent: Agent, knowledge: KnowledgeJobs) -> type[BaseHTTPRequestHand
                     return self._dispatch(
                         lambda: knowledge.start(*parse_knowledge(body, start=True))
                     )
+                if self.path == "/ingest/start":
+                    return self._dispatch(lambda: knowledge.ingest.start(parse_ingest(body)))
                 if self.path == "/knowledge/stop":
                     return self._dispatch(
                         lambda: knowledge.stop(parse_knowledge(body, start=False)[0])
@@ -1676,7 +2046,11 @@ def main() -> None:
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
     )
     knowledge.adopt()
-    server = ThreadingHTTPServer((LISTEN_HOST, config.port), _handler(Agent(config), knowledge))
+    knowledge.ingest.adopt()
+    corpus = Corpus(knowledge.repo_dir / DOCUMENTS_DIR)
+    server = ThreadingHTTPServer(
+        (LISTEN_HOST, config.port), _handler(Agent(config), knowledge, corpus)
+    )
     logger.info(
         "agent_listening port=%s serve_port=%s model_id=%s threads=%s cap=%s prefill_rows=%s",
         config.port,
