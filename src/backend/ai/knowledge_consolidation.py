@@ -42,12 +42,14 @@ import numpy as np
 
 from backend.ai.herb_index_catalog import normalize_herb_name
 from backend.ai.knowledge_cause_direction import states_opposite, words_cause
-from backend.ai.knowledge_facts import SAFETY_RELATIONS, STATE_NAMES
+from backend.ai.knowledge_facts import SAFETY_RELATIONS, STATE_NAMES, UNASKED_RELATIONS
 from backend.ai.knowledge_node_kinds import PERSON, TYPED_KINDS
 
 # Bumped when the meaning of the facts or edges changes: a published level 3 without this version is
 # outdated, and the next start consolidates a new run (the extraction comes from the cache).
-CONSOLIDATION_VERSION = 13
+CONSOLIDATION_VERSION = 14
+# How many runs in a row a fact whose fragments all left the index stays published (plan P9).
+MAX_CARRIED_RUNS = 5
 # Relations between two concepts; `dose` and `preparation` qualify a subject and stay facts only. The
 # warnings, the interactions and most causes are told by the fact alone (knowledge_edges).
 GRAPH_RELATIONS = frozenset(
@@ -1196,20 +1198,27 @@ def carried_facts(
     previous: Iterable[PreviousFact], kept: set[str], current_fragments: set[str]
 ) -> list[PreviousFact]:
     """Facts of the published run that the new run no longer has only because every fragment they
-    came from left the index: they stay published without sources (plan 5.4c). A fact whose
-    fragments remain but whose claims changed is not carried."""
+    came from left the index: they stay published without sources (plan 5.4c), for at most
+    MAX_CARRIED_RUNS runs (a carried fact has no fragment, so nothing else ends it), and never for a
+    relation level 3 no longer asks (UNASKED_RELATIONS, plan P9). A fact whose fragments remain but
+    whose claims changed is not carried."""
     return [
         fact
         for fact in previous
-        if fact.attributes.get("fact_key") not in kept and not fact.fragments & current_fragments
+        if fact.attributes.get("fact_key") not in kept
+        and not fact.fragments & current_fragments
+        and fact.attributes.get("relation") not in UNASKED_RELATIONS
+        and int(fact.attributes.get("carried_runs", 0)) < MAX_CARRIED_RUNS
     ]
 
 
 # The attributes of a carried fact: nothing supports it in the index any more. Its passages stay
 # linked (knowledge_item_evidence); the spans an earlier version kept in "quotes" are dropped.
+# `carried_runs` counts the runs it has been carried in.
 def carried_attributes(fact: PreviousFact) -> dict[str, Any]:
     return {
         **{name: value for name, value in fact.attributes.items() if name != "quotes"},
+        "carried_runs": int(fact.attributes.get("carried_runs", 0)) + 1,
         "support_count": 0,
         "against_count": 0,
         "document_count": 0,
