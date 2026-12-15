@@ -1043,7 +1043,7 @@ def embed_chunks(
     window_counts = list(remaining)
     # The normalized windows of a fragment of several windows, held until its last one comes
     # (they come in order) and handed to on_chunk with the fragment's vector (D21).
-    windows: dict[int, list[np.ndarray]] = {}
+    held: dict[int, list[np.ndarray]] = {}
 
     embeddings = np.zeros((total, profile.dimension), dtype=np.float32)
     started = monotonic()
@@ -1067,7 +1067,7 @@ def embed_chunks(
         # A chunk's vector is the re-normalized mean of its windows' vectors.
         embeddings[owner] += window / norm
         if on_chunk is not None and window_counts[owner] > 1:
-            windows.setdefault(owner, []).append(window / norm)
+            held.setdefault(owner, []).append(window / norm)
         remaining[owner] -= 1
         if remaining[owner] == 0:
             chunk_norm = np.linalg.norm(embeddings[owner])
@@ -1075,7 +1075,7 @@ def embed_chunks(
                 raise RuntimeError("Windowed embedding produced a non-finite or zero vector")
             embeddings[owner] /= chunk_norm
             if on_chunk is not None:
-                on_chunk(owner, embeddings[owner], tuple(windows.pop(owner, ())))
+                on_chunk(owner, embeddings[owner], tuple(held.pop(owner, ())))
         if on_progress is not None:
             on_progress(processed, window_total)
         now = monotonic()
@@ -1149,8 +1149,12 @@ def _write_document(
             source.char_count,
         ),
     )
-    for position, (chunk, embedding) in enumerate(zip(chunks, embeddings)):
-        chunk_id = connection.execute(
+    if not len(chunks):
+        return
+    # One batch for the fragments and one for their windows (review 2026-12-15, X14): psycopg sends
+    # a batch in pipeline mode, without a round trip per row.
+    with connection.cursor() as cursor:
+        cursor.executemany(
             """
             INSERT INTO chunks
                 (source_relative_path, source_absolute_path, source_sha256, line_start, line_end,
@@ -1159,31 +1163,43 @@ def _write_document(
             VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, %s,%s,%s,%s)
             RETURNING chunk_id
             """,
-            (
-                chunk.source_relative_path,
-                chunk.source_absolute_path,
-                chunk.source_sha256,
-                chunk.line_start,
-                chunk.line_end,
-                chunk.heading,
-                chunk.text,
-                chunk.text_sha256,
-                chunk.char_count,
-                embedding,
-                chunk.business_category,
-                list(chunk.primary_medical_conditions),
-                list(chunk.secondary_medical_conditions),
-                chunk.language,
-            ),
-        ).fetchone()[0]
-        chunk_windows = windows[position] if position < len(windows) else ()
-        if chunk_windows:
-            with connection.cursor() as cursor:
-                cursor.executemany(
-                    "INSERT INTO chunk_windows (chunk_id, position, embedding) "
-                    "VALUES (%s,%s,%s::vector::halfvec)",
-                    [(chunk_id, index, vector) for index, vector in enumerate(chunk_windows)],
+            [
+                (
+                    chunk.source_relative_path,
+                    chunk.source_absolute_path,
+                    chunk.source_sha256,
+                    chunk.line_start,
+                    chunk.line_end,
+                    chunk.heading,
+                    chunk.text,
+                    chunk.text_sha256,
+                    chunk.char_count,
+                    embedding,
+                    chunk.business_category,
+                    list(chunk.primary_medical_conditions),
+                    list(chunk.secondary_medical_conditions),
+                    chunk.language,
                 )
+                for chunk, embedding in zip(chunks, embeddings)
+            ],
+            returning=True,
+        )
+        chunk_ids = []
+        while True:
+            chunk_ids.append(cursor.fetchone()[0])
+            if not cursor.nextset():
+                break
+        rows = [
+            (chunk_id, index, vector)
+            for chunk_id, parts in zip(chunk_ids, windows)
+            for index, vector in enumerate(parts)
+        ]
+        if rows:
+            cursor.executemany(
+                "INSERT INTO chunk_windows (chunk_id, position, embedding) "
+                "VALUES (%s,%s,%s::vector::halfvec)",
+                rows,
+            )
 
 
 # The embedding input of a chunk is its category and file name (both from the path), its heading
@@ -1201,8 +1217,9 @@ def _as_array(vector) -> np.ndarray:
 # Stored vectors that are still valid, when only the dictionary differs from the last sync. A new
 # model, dimension, passage profile or text representation changes the vectors, so none is reused.
 # Each comes with its windows' vectors (D21); a fragment longer than one window whose windows are
-# not stored is not reused, so it is embedded again and its windows are kept. Only the keys asked
-# for are returned, so the windows of the other fragments are never read.
+# not stored is not reused, so it is embedded again and its windows are kept. Only the documents
+# of the keys asked for are read (a key holds its path), so the vectors of the other documents and
+# their windows never leave the database (review 2026-12-15, X14).
 def _stored_embeddings(
     connection,
     stored: Mapping[str, str],
@@ -1219,7 +1236,8 @@ def _stored_embeddings(
     rows = connection.execute(
         "SELECT c.chunk_id, c.source_relative_path, c.heading, c.text_sha256, c.embedding "
         "FROM chunks c JOIN documents d ON d.relative_path = c.source_relative_path "
-        "WHERE d.sha256 <> ''"
+        "WHERE d.sha256 <> '' AND c.source_relative_path = ANY(%s)",
+        (sorted({path for path, _, _ in wanted}),),
     ).fetchall()
     found = {
         (path, heading, digest): (chunk_id, vector)
@@ -1416,7 +1434,9 @@ def _build_index(
     skipped = 0
     pending: list[tuple[SourceFile, list[Fragment]]] = []
     all_new_chunks: list[Chunk] = []
-    initial_stats: dict[str, tuple[int, int]] = {}
+    # Size and modification time of every file when it was hashed: the publication hashes again
+    # only a file whose stat changed since (review 2026-12-15, X14).
+    file_stats: dict[str, tuple[int, int]] = {}
     source_hashes: dict[str, str] = {}
 
     def report_progress(index: int) -> None:
@@ -1434,6 +1454,8 @@ def _build_index(
         category_id = path.parent.relative_to(root).as_posix()
         if category_id == ".":
             category_id = ROOT_CATEGORY_ID
+        stat = path.stat()
+        file_stats[relative] = (stat.st_size, stat.st_mtime_ns)
         file_hash = sha256_file(path)
         source_hashes[relative] = file_hash
         if existing.get(relative) == file_hash:
@@ -1444,8 +1466,6 @@ def _build_index(
         if not outdated:
             server.start()
 
-        stat = path.stat()
-        initial_stats[relative] = (stat.st_size, stat.st_mtime_ns)
         decoded, encoding, raw = read_markdown(path)
         # Sources are expected to already be clean (see scripts/clean_documents.py,
         # which strips external links and "Vezi și" references from files on
@@ -1549,9 +1569,14 @@ def _build_index(
         if began:
             return
         # A file changed after it was scanned is caught by the next run (its hash differs); only
-        # what changed before this point can still be refused.
+        # what changed before this point can still be refused. The stat was taken before the hash,
+        # so a write during the scan changes it too.
         for relative, digest in source_hashes.items():
-            if sha256_file(physical_paths[relative]) != digest:
+            path = physical_paths[relative]
+            current = path.stat()
+            if (current.st_size, current.st_mtime_ns) != file_stats[relative] and (
+                sha256_file(path) != digest
+            ):
                 raise RuntimeError("CORPUS_CHANGED_DURING_BUILD")
         if dictionary_snapshot(connection)[0] != fingerprint:
             raise RuntimeError("DICTIONARY_CHANGED_DURING_BUILD")

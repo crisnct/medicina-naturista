@@ -6468,3 +6468,5 @@ description: chronological action log per session, consolidated weekly
 | 16:32 | Edited src/scripts/build_hybrid_index.py | 9→11 lines | ~175 |
 <!-- session:N2UzNzFmMWItZWY4MC00OTk3LTk1NjEtMGJhZTQ5YWEwMjM0 -->
 | 2026-12-15T14:36:22.367Z | D21: window vectors kept in chunk_windows (migration 091), V = max of fragment and window cosines; RO-EN alignment pairs headings as a sequence | src/backend/migrations/091_chunk_windows.sql,src/scripts/build_hybrid_index.py,src/backend/ai/search.py,src/backend/ai/herb_alignment.py,README.md | ruff and mypy pass; tests not run |
+<!-- session:N2UzNzFmMWItZWY4MC00OTk3LTk1NjEtMGJhZTQ5YWEwMjM0 -->
+| 2026-12-15T14:50:43.397Z | X14: L0 reads stored vectors of pending documents only, batches chunk and window inserts, re-hashes only files whose stat changed | src/scripts/build_hybrid_index.py | ruff passes; tests not run |
