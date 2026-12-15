@@ -544,6 +544,25 @@ class PositiveRepository:
                 (active_key(), run_id),
             )
 
+    # Only the active run of a language is read (plan 2026-12-15, P3, as at level 2): once `run_id`
+    # is published, the ready runs it superseded and the unfinished ones older than it go, with their
+    # pairs, rankings, alignment, condition scores and caution runs (ON DELETE CASCADE). A newer
+    # unfinished run stays resumable.
+    def delete_superseded(self, run_id: str) -> int:
+        UUID(run_id)
+        with self.waiting_write() as connection:
+            active = connection.execute(
+                "SELECT value FROM sync_metadata WHERE key=%s", (active_key(),)
+            ).fetchone()
+            if active != (run_id,):
+                return 0
+            return connection.execute(
+                "DELETE FROM herb_positive_runs WHERE language=%s AND run_id<>%s "
+                "AND (status='ready' OR created_at < (SELECT created_at "
+                "FROM herb_positive_runs WHERE run_id=%s))",
+                (current_language(), run_id, run_id),
+            ).rowcount
+
 
 def active_run(connection: Connection, settings: Settings) -> str:
     schema = connection.execute("SELECT to_regclass('herb_positive_runs')").fetchone()

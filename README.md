@@ -438,7 +438,9 @@ does not publish a new positive ranking.
 positive recommendation. A caution about the same pair, in the same fragment or elsewhere, does
 not hide the recommendation: it stays counted in `caution_count` and its evidence rows stay.
 A pair with cautions only is `caution` and scores zero. `unclear` adds no points and does not
-cancel an explicit positive evidence item. Repetitions do not multiply the score.
+cancel an explicit positive evidence item. Repetitions do not multiply the score. Only the active
+run is read: a publication deletes the ready runs it superseded and the unfinished ones older than
+it, with their pairs, rankings and caution runs; a newer unfinished run stays resumable.
 
 When the ranking is prepared, a unique main Romanian name takes priority over
 the exclusively regional aliases of other products. For example, `par` by default identifies

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-15T11:51:05.378Z",
+    "lastScanned": "2026-12-15T11:57:56.188Z",
     "fileCount": 1005,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "b30ab6e13149a164d45ce049341eea4bfde58000f78ed7444d8848a376e32b6e",
-    "storeUpdatedAt": "2026-12-15T11:51:05.439Z",
-    "rootHash": "933550a59548d2a0"
+    "renderedHash": "6a0db41dff9032a23198f797d22668a9f0178f7b10c02bdc65d85391f79c157f",
+    "storeUpdatedAt": "2026-12-15T11:57:56.201Z",
+    "rootHash": "c90e771bb75b5bb7"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -884,11 +884,11 @@
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 77032,
-      "hash": "8e565b657b35e5bd",
-      "size": 310114,
-      "mtimeMs": 1797332524577.8872,
-      "updatedAt": "2026-12-15T11:02:05.667Z",
+      "tokens": 77438,
+      "hash": "52c8b39dcf1bb5c4",
+      "size": 311737,
+      "mtimeMs": 1797335875609.3823,
+      "updatedAt": "2026-12-15T11:57:56.187Z",
       "source": "hook"
     },
     "src/frontend/components/GeneratePanel.tsx": {
@@ -2400,11 +2400,11 @@
     },
     "src/backend/ai/herb_positive_repository.py": {
       "description": "Short snapshot/cache transactions and atomic publication of source-polarity generations.",
-      "tokens": 7347,
-      "hash": "c54354be3539c295",
-      "size": 25714,
-      "mtimeMs": 1797332161435.8872,
-      "updatedAt": "2026-12-15T10:56:01.713Z",
+      "tokens": 7597,
+      "hash": "b6d1f2ac581fdbee",
+      "size": 26589,
+      "mtimeMs": 1797335747806.5332,
+      "updatedAt": "2026-12-15T11:55:48.718Z",
       "source": "hook",
       "symbols": [
         {
@@ -2474,40 +2474,40 @@
           "name": "PositiveRepository",
           "kind": "class",
           "startLine": 268,
-          "endLine": 547,
-          "tokens": 3801
+          "endLine": 564,
+          "tokens": 4051
         },
         {
           "name": "active_run",
           "kind": "fn",
-          "startLine": 548,
-          "endLine": 572,
+          "startLine": 565,
+          "endLine": 589,
           "tokens": 263
         }
       ]
     },
     "src/scripts/positive_herb_ranking.py": {
       "description": "Explicit, resumable positive-ranking stages used by the existing index CLI.",
-      "tokens": 4614,
-      "hash": "48878a427213bc86",
-      "size": 16146,
-      "mtimeMs": 1793804775563.032,
-      "updatedAt": "2026-11-04T15:06:15.904Z",
+      "tokens": 5867,
+      "hash": "744c75ff6d3bcfaf",
+      "size": 20532,
+      "mtimeMs": 1797335782626.2124,
+      "updatedAt": "2026-12-15T11:56:23.464Z",
       "source": "hook",
       "symbols": [
         {
           "name": "run_positive_ranking",
           "kind": "fn",
           "startLine": 48,
-          "endLine": 345,
-          "tokens": 3950
+          "endLine": 398,
+          "tokens": 4884
         },
         {
           "name": "refresh_positive_ranking",
           "kind": "fn",
-          "startLine": 346,
-          "endLine": 361,
-          "tokens": 242
+          "startLine": 399,
+          "endLine": 440,
+          "tokens": 568
         }
       ]
     },
@@ -2872,96 +2872,96 @@
     },
     "src/tests/integration/test_herb_conditions.py": {
       "description": "Actual PostgreSQL DISTINCT, aliases and literal ILIKE matching in an isolated DB.",
-      "tokens": 10090,
-      "hash": "61dc231fe6015f79",
-      "size": 35334,
-      "mtimeMs": 1793285413731.8506,
-      "updatedAt": "2026-10-29T14:50:14.916Z",
+      "tokens": 10112,
+      "hash": "cdf51908a94dfbec",
+      "size": 35410,
+      "mtimeMs": 1797335851168.6396,
+      "updatedAt": "2026-12-15T11:57:31.424Z",
       "source": "hook",
       "symbols": [
         {
           "name": "postgres",
           "kind": "fn",
-          "startLine": 25,
-          "endLine": 38,
+          "startLine": 26,
+          "endLine": 39,
           "tokens": 72
         },
         {
           "name": "catalog",
           "kind": "fn",
-          "startLine": 39,
-          "endLine": 123,
-          "tokens": 1128
+          "startLine": 40,
+          "endLine": 124,
+          "tokens": 1121
         },
         {
           "name": "test_specific_species_with_name_and_alias_resolution",
           "kind": "fn",
-          "startLine": 124,
-          "endLine": 217,
-          "tokens": 1467
+          "startLine": 125,
+          "endLine": 218,
+          "tokens": 1460
         },
         {
           "name": "test_common_name_shared_by_species_requires_selection",
           "kind": "fn",
-          "startLine": 218,
-          "endLine": 225,
+          "startLine": 219,
+          "endLine": 226,
           "tokens": 76
         },
         {
           "name": "test_zero_unknown_and_unpublished_index_are_distinct",
           "kind": "fn",
-          "startLine": 226,
-          "endLine": 234,
+          "startLine": 227,
+          "endLine": 235,
           "tokens": 120
         },
         {
           "name": "test_like_metacharacters_are_literal_and_query_is_parameterized",
           "kind": "fn",
-          "startLine": 235,
-          "endLine": 251,
+          "startLine": 236,
+          "endLine": 252,
           "tokens": 190
         },
         {
           "name": "test_stale_association_metadata_never_becomes_zero_results",
           "kind": "fn",
-          "startLine": 252,
-          "endLine": 259,
+          "startLine": 253,
+          "endLine": 260,
           "tokens": 112
         },
         {
           "name": "test_alias_ambiguity_requires_choice",
           "kind": "fn",
-          "startLine": 260,
-          "endLine": 270,
+          "startLine": 261,
+          "endLine": 271,
           "tokens": 118
         },
         {
           "name": "test_exact_romanian_name_does_not_hide_other_plants_sharing_the_alias",
           "kind": "fn",
-          "startLine": 271,
-          "endLine": 284,
+          "startLine": 272,
+          "endLine": 285,
           "tokens": 184
         },
         {
           "name": "test_selected_species_does_not_include_another_species_associations",
           "kind": "fn",
-          "startLine": 285,
-          "endLine": 330,
+          "startLine": 286,
+          "endLine": 331,
           "tokens": 537
         },
         {
           "name": "test_missing_table_is_index_unavailable",
           "kind": "fn",
-          "startLine": 331,
-          "endLine": 343,
+          "startLine": 332,
+          "endLine": 344,
           "tokens": 149
         },
         {
           "name": "test_top_limits_species_before_alias_join_and_orders_ties",
           "kind": "fn",
-          "startLine": 344,
-          "endLine": 744,
-          "tokens": 5422
+          "startLine": 345,
+          "endLine": 761,
+          "tokens": 5654
         }
       ]
     },

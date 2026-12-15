@@ -537,10 +537,18 @@ def test_top_limits_species_before_alias_join_and_orders_ties(catalog):
         assert only_warnings["requests"] == 0
         assert only_warnings["warnings_only_ai_requests"] > 0
         assert run_positive_ranking(config, resume=first["run_id"])["status"] == "ready"
-        run_positive_ranking(config, publish=first["run_id"])
+        # The repository alone publishes without deleting the superseded runs (P3), so the
+        # conflict stays observable; the full publication below then deletes them.
+        repository.publish(first["run_id"], config, digest="a" * 64)
         with pytest.raises(ValueError, match="POSITIVE_PUBLICATION_CONFLICT"):
             run_positive_ranking(config, publish=second["run_id"])
-        assert run_positive_ranking(config, publish=first["run_id"])["status"] == "published"
+        published = run_positive_ranking(config, publish=first["run_id"])
+        assert published["status"] == "published"
+        assert published["superseded_runs_deleted"] >= 2
+        with db.get_pool().connection() as connection:
+            assert connection.execute("SELECT run_id::text FROM herb_positive_runs").fetchall() == [
+                (first["run_id"],)
+            ]
         assert run_positive_ranking(config, analyze=True)["batches"] == 0
     expected_calls = (
         1 + first["warnings_only_ai_requests"] + only_warnings["warnings_only_ai_requests"]
@@ -737,7 +745,8 @@ def test_top_limits_species_before_alias_join_and_orders_ties(catalog):
         )
     clear_verified_runs()
     with pytest.raises(ApplicationError) as stale:
-        repository.publish(second["run_id"], config, digest="a" * 64)
+        # `second` was deleted when `first` was published (P3); the resumed run is still ready.
+        repository.publish(resumed["run_id"], config, digest="b" * 64)
     assert stale.value.code == "POSITIVE_RANKING_STALE"
     with pytest.raises(ApplicationError) as stale_top:
         list_top_herbs(20)

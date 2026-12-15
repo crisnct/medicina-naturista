@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-15T11:51:05.378Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-15T11:57:56.188Z
 > Files: 1005 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -14,7 +14,7 @@
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~6001 tok)
 - `pyproject.toml` — " = ["E402"] (~629 tok)
-- `README.md` — Project documentation (~77032 tok)
+- `README.md` — Project documentation (~77438 tok)
 - `requirements-kge.txt` — The learned link prediction of level 4 (KGE, plan 2026-11-27 6.6), installed in its own virtual (~153 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
 
@@ -975,7 +975,7 @@
 - `herb_display.py` — Restore unambiguous product spellings using the operation's bundled dictionary. (~528 tok)
 - `herb_evidence.py` — Read complete source fragments from one published positive-association generation. (~2852 tok)
 - `herb_images.py` — Resolve catalog product images locally without exposing the source directory. (~710 tok)
-- `herb_positive_repository.py` — Short snapshot/cache transactions and atomic publication of source-polarity generations. (~7347 tok)
+- `herb_positive_repository.py` — Short snapshot/cache transactions and atomic publication of source-polarity generations. (~7597 tok)
 - `herb_product_safety_dedup.py` — Merge bilingual stage answers into one list per product, once, without exact duplicates. (~847 tok)
 - `herb_product_safety_repository.py` — Cache per-product knowledge and publish complete catalog generations atomically. (~8090 tok)
 - `herb_product_safety.py` — Strict, concise product safety from local model knowledge, independent of the corpus. (~4249 tok)
@@ -1317,7 +1317,7 @@
 - `pdf_paddle.py` — Recognize scanned page images with PaddleOCR (PP-OCRv6 medium, on the GPU). (~2419 tok)
 - `pdf_split.py` — Cut a scanned two-page spread at its gutter, without rasterizing the PDF content. (~1286 tok)
 - `pdf_vision.py` — Transcribe a scanned page image to Markdown with a local vision model served by Ollama. (~2197 tok)
-- `positive_herb_ranking.py` — Explicit, resumable positive-ranking stages used by the existing index CLI. (~4614 tok)
+- `positive_herb_ranking.py` — Explicit, resumable positive-ranking stages used by the existing index CLI. (~5867 tok)
 - `restart_llm_host_agent.ps1` — Restarts the logon task of the LLM host agent (registered by llm_host_agent_startup.ps1), so it (~171 tok)
 - `restore_database.bat` (~748 tok)
 - `restore_database.ps1` — Declares Invoke (~424 tok)
@@ -1331,7 +1331,7 @@
 
 - `test_build_hybrid_index.py` — FakeClock: setUpModule, tearDownModule, make_chunk, embed + 10 more (~4612 tok)
 - `test_condition_database.py` — Reconstruct disposable databases from SQL, never from the removed JSONL. (~4307 tok)
-- `test_herb_conditions.py` — Actual PostgreSQL DISTINCT, aliases and literal ILIKE matching in an isolated DB. (~10090 tok)
+- `test_herb_conditions.py` — Actual PostgreSQL DISTINCT, aliases and literal ILIKE matching in an isolated DB. (~10112 tok)
 - `test_herb_database.py` — Rebuild and upgrade isolated PostgreSQL databases using only packaged SQL. (~6787 tok)
 - `test_herbs_index.py` — Atomic derived associations on an isolated PostgreSQL fixture. (~8606 tok)
 - `test_index_integrity.py` — Failure injection and actual PostgreSQL advisory-lock semantics. (~3935 tok)

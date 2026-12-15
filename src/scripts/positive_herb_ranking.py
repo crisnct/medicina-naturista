@@ -143,6 +143,8 @@ def run_positive_ranking(
                 if safety is not None and safety.is_ready(publish):
                     safety.publish(publish, settings, digest=publication_digest)
                     counters["safety_run_id"] = publish
+                # After the caution and safety generations, so none is left pointing at a deleted run.
+                counters["superseded_runs_deleted"] = repository.delete_superseded(publish)
                 timed("publication", started)
                 counters.update(run_id=publish, status="published")
                 return counters
