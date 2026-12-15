@@ -133,6 +133,9 @@ OLLAMA_CONTEXT = 16_384
 REQUEST_TIMEOUT_SECONDS = 900.0
 REQUEST_ATTEMPTS = 3
 RETRY_SECONDS = 5.0
+# The answers the server gives to the request itself (too long, invalid): the same request gets the
+# same answer, so it is not retried (plan P12).
+REJECTED_STATUSES = frozenset({400, 413, 422})
 _ORCHESTRATOR_TIMEOUT = httpx.Timeout(240.0, connect=5.0)
 _PROBE_TIMEOUT = httpx.Timeout(3.0, connect=2.0)
 _RUNNING_STATES = frozenset({"running", "restarting"})
@@ -154,6 +157,11 @@ STOP_FILE_NAME = "medicina-knowledge-build.stop"
 # for GPU memory before its KGE training), next to the stop file.
 RETRY_FILE_NAME = "medicina-knowledge-build.retry"
 STOPPED_EXIT = 130
+
+
+class RequestRejected(RuntimeError):
+    """The model's server refused the request itself (REJECTED_STATUSES): asking again would not
+    help, a smaller one might."""
 
 
 class BuildStopped(Exception):
@@ -252,7 +260,7 @@ class KnowledgeModel:
 
     # `count` independent answers to one message: one vLLM request (the prompt is read once), or
     # one Ollama request each. Transport errors are retried a few times; then the run stops
-    # (resumable), nothing is cached.
+    # (resumable), nothing is cached. A request the server refuses raises RequestRejected at once.
     def complete_many(
         self,
         system: str,
@@ -271,10 +279,18 @@ class KnowledgeModel:
                     self._ollama(system, message, schema, max_tokens, chosen) for _ in range(count)
                 ]
             except (httpx.HTTPError, KeyError, IndexError, ValueError, TypeError) as exc:
+                if (
+                    isinstance(exc, httpx.HTTPStatusError)
+                    and exc.response.status_code in REJECTED_STATUSES
+                ):
+                    raise RequestRejected(
+                        f"KNOWLEDGE_MODEL_REQUEST_REJECTED: {exc.response.status_code} from "
+                        f"{self.choice}: {exc.response.text[:500]}"
+                    ) from exc
                 if attempt == REQUEST_ATTEMPTS or self._abandoned:
                     raise RuntimeError(
                         f"KNOWLEDGE_MODEL_REQUEST_FAILED: {type(exc).__name__} from {self.choice}"
-                    ) from None
+                    ) from exc
                 time.sleep(RETRY_SECONDS * attempt)
         raise AssertionError("unreachable")
 
@@ -633,13 +649,24 @@ class FactsBuild:
         self._add("cache_hits_renamed", len(found))
         return found
 
-    # Runs in a worker thread. An answer that is truncated or not the promised JSON is asked again
-    # on the two halves of the window; at the smallest size the window is given up (and cached so).
+    # Runs in a worker thread. An answer that is truncated or not the promised JSON, or a request the
+    # server refuses (plan P12), is asked again on the two halves of the window; at the smallest
+    # size the window is given up (and cached so).
     def _extract(self, slot: _Slot, window: Window, message: str, part: int) -> Extraction:
-        answer = self.model.complete(self.prompt, message, self.schema)
+        try:
+            answer: Answer | None = self.model.complete(self.prompt, message, self.schema)
+        except RequestRejected as exc:
+            logger.warning(
+                "knowledge_window_rejected fragment=%s part=%s chars=%s error=%s",
+                slot.fragment.text_sha256[:12],
+                part,
+                window.end - window.start,
+                exc,
+            )
+            answer = None
         parsed = (
             None
-            if answer.truncated
+            if answer is None or answer.truncated
             else parse_response(answer.content, slot.text, slot.fragment.text, window)
         )
         if parsed is not None:
