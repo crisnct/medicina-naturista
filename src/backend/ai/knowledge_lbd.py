@@ -30,6 +30,7 @@ from backend.ai.knowledge_rules import (
     PREPARATION_FORMS,
     UNSAFE_RELATIONS,
     Rule,
+    contradicted,
     mine_rules,
     rule_edges,
 )
@@ -145,11 +146,13 @@ class LbdEdge:
         return _level(sum(document_trust(document) for document in self.documents))
 
 
-# The edges a path may use: supported, without conflict, between two nodes, no empty link term.
+# The edges a path may use: supported, not `contradicted`, between two nodes, no empty link term.
 def lbd_edges(rows: Iterable[Sequence[Any]]) -> list[LbdEdge]:
     found: list[LbdEdge] = []
-    for src, relation, dst, documents, fact_id, support, against in rows:
-        if against or not support or fact_id is None or not documents or src == dst:
+    for src, relation, dst, documents, fact_id, support, against, weight, against_weight in rows:
+        if not support or fact_id is None or not documents or src == dst:
+            continue
+        if contradicted(against, weight, against_weight):
             continue
         if _empty(str(src)) or _empty(str(dst)):
             continue

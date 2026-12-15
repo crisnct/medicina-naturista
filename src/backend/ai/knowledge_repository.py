@@ -1128,7 +1128,8 @@ class KnowledgeRepository:
         return [*self.graph_edges(run_id, "herb:%"), *self.safety_facts(run_id, "herb:%")]
 
     # Every edge of a level-3 graph (or those whose source matches `source`), conflicts included,
-    # as (src, relation, dst, documents, fact id, support, against): the discovery of level 6
+    # as (src, relation, dst, documents, fact id, support, against, weight, against weight): the
+    # weights are those of the books for and against (plan N3). The discovery of level 6
     # (knowledge_lbd) reads the whole graph. A `form_of` edge has no fact (None) and no document. The
     # warnings a graph built before consolidation 7 held as edges come from safety_facts.
     def graph_edges(self, run_id: int, source: str = "%") -> list[tuple[Any, ...]]:
@@ -1139,7 +1140,8 @@ class KnowledgeRepository:
                 SELECT e.src_key, e.relation, e.dst_key,
                        ARRAY(SELECT DISTINCT s.source_relative_path FROM knowledge_item_sources s
                              WHERE s.item_id = ANY(e.fact_item_id || e.other_fact_ids)),
-                       e.fact_item_id, e.support_count, e.against_count
+                       e.fact_item_id, e.support_count, e.against_count, e.weight,
+                       e.against_weight
                 FROM kg_edges e
                 WHERE e.run_id = %s AND e.src_key LIKE %s AND e.relation <> ALL(%s)
                 ORDER BY e.src_key, e.relation, e.dst_key
@@ -1161,7 +1163,9 @@ class KnowledgeRepository:
                        ARRAY(SELECT DISTINCT s.source_relative_path FROM knowledge_item_sources s
                              WHERE s.item_id = i.item_id),
                        i.item_id, (i.attributes->>'support_count')::integer,
-                       (i.attributes->>'against_count')::integer
+                       (i.attributes->>'against_count')::integer,
+                       COALESCE((i.attributes->>'weight')::double precision, 0),
+                       COALESCE((i.attributes->>'against_weight')::double precision, 0)
                 FROM knowledge_items i
                 WHERE i.run_id = %s AND i.kind = 'fact' AND i.source_count > 0
                   AND i.attributes->>'relation' = ANY(%s) AND i.attributes->>'src_key' LIKE %s

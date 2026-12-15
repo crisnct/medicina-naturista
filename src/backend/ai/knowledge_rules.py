@@ -148,12 +148,20 @@ def wilson_low(hits: int, total: int) -> float:
     return max(0.0, (share + square / (2 * total) - spread) / (1 + square / total))
 
 
+# Whether the books against an edge weigh at least as much as those for it (plan N3): one denied
+# claim no longer takes out an edge that better sources support.
+def contradicted(against: Any, weight: Any, against_weight: Any) -> bool:
+    return bool(against) and float(against_weight or 0) >= float(weight or 0)
+
+
 # The edges a rule can use: from a product, a body (is_body) or a conclusion to its target kinds,
-# never an edge that sources contradict (both polarities on it).
+# never an edge that its sources contradict (`contradicted`).
 def rule_edges(rows: Iterable[Sequence[Any]]) -> list[RuleEdge]:
     found: list[RuleEdge] = []
-    for src, relation, dst, documents, fact_id, support, against in rows:
-        if _kind(src) != "herb" or not support or against or fact_id is None or not documents:
+    for src, relation, dst, documents, fact_id, support, against, weight, against_weight in rows:
+        if _kind(src) != "herb" or not support or fact_id is None or not documents:
+            continue
+        if contradicted(against, weight, against_weight):
             continue
         conclusion = conclusion_of(relation)
         if relation in BODY_RELATIONS:

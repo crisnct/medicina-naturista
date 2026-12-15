@@ -52,7 +52,8 @@ CACHE_KEEP = 3
 # Bump it whenever a change alters the scores: in scripts/kge_worker.py (its constants included),
 # the triples or the explanation (plan 2026-12-15, C1). Comments and refactors need none.
 # 2: the graph of consolidation 7, with its `form_of` edges and without the warnings.
-KGE_VERSION = 2
+# 3: an edge with claims against it stays unless they weigh as much as those for it (plan N3).
+KGE_VERSION = 3
 HELPS = "helps"
 CO_MENTIONED = "co_mentioned"
 # What one training needs on the GPU: on L3 run 52 (16,600 nodes, 91,000 triples, 2026-12-07)
