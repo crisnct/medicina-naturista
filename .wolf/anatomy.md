@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-14T13:39:29.291Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-15T08:22:21.042Z
 > Files: 999 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -10,7 +10,7 @@
 ## ./
 
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~8914 tok)
+- `AGENTS.md` — AGENTS.md (~11068 tok)
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~6001 tok)
 - `pyproject.toml` — " = ["E402"] (~629 tok)
@@ -133,7 +133,7 @@
 - `2026-12-12-imbunatatiri-l4-dosare.md` — Plan: imbunatatiri la nivelul L4 (dosarele) (~5018 tok)
 - `2026-12-12-imbunatatiri-l5-teme-si-reguli.md` — Plan: imbunatatiri la nivelul L5 (temele si regulile) (~8034 tok)
 - `2026-12-12-imbunatatiri-l6-legaturi.md` — Plan: imbunatatiri la nivelul L6 (ipoteze, conexiuni, precautii, goluri) (~5067 tok)
-- `2026-12-12-imbunatatiri-l7-ipoteze-libere.md` — Plan: imbunatatiri la nivelul L7 (ipoteze libere, bucla de visare) (~2923 tok)
+- `2026-12-12-imbunatatiri-l7-ipoteze-libere.md` — Plan: imbunatatiri la nivelul L7 (ipoteze libere, bucla de visare) (~2965 tok)
 - `2026-12-13-integrare-qwen35-9b-awq-vllm.md` — Plan: `cyankiwi/Qwen3.5-9B-AWQ-4bit` prin vLLM, ca model pentru rapoarte (~2327 tok)
 - `2026-12-13-reducere-risc-juridic.md` — Plan: reducerea riscului juridic al aplicatiei NaturaMind (~9195 tok)
 - `2026-12-14-graf-l3-noduri-si-muchii-noi.md` — Plan: graful L3 - noduri si muchii noi (~3693 tok)
@@ -996,7 +996,7 @@
 - `knowledge_l4_tuning.py` — Level 4's automatic prompt adjustment (plan 6.4, D17), the parts that need no model or database. (~3200 tok)
 - `knowledge_l4_validation.py` — The deterministic validation of level 4 (plan 6.5): no model, the last word on a candidate. (~6240 tok)
 - `knowledge_l4.py` — Level 4 of the multilevel knowledge: hypotheses, connections, precautions and research gaps (~16132 tok)
-- `knowledge_l5.py` — Level 5 of the multilevel knowledge: free hypotheses, dreamed in a loop (~13050 tok)
+- `knowledge_l5.py` — Level 7 of the multilevel knowledge: free hypotheses, dreamed in a loop (~19336 tok)
 - `knowledge_lbd_holdout.py` — The hidden-sources evaluation of level 4's discovery (plan 6.2): "one source left out". (~2475 tok)
 - `knowledge_lbd_ranker.py` — The learned ranker of level 4 (plan 6.3, E11b): a logistic regression over explicit measures. (~2975 tok)
 - `knowledge_lbd.py` — Literature-based discovery for level 4 (plan 6.2, D14): the A-B-C paths of the level-1 graph. (~10470 tok)
@@ -1005,7 +1005,7 @@
 - `knowledge_rules.py` — The rules of level 3, mined from the level-1 graph (plan 5.2, D16): `helps(X, C) <= property(X, B)`. (~3784 tok)
 - `knowledge_theme_patterns.py` — The patterns and gaps level 3 counts over its condition themes (plan 5.3), worded from templates. (~2086 tok)
 - `knowledge_themes.py` — Level 3 of the multilevel knowledge: the themes, groups of related level 2 dossiers (plan 5.3). (~3940 tok)
-- `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~7641 tok)
+- `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~10158 tok)
 - `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~4267 tok)
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2953 tok)
 - `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~10357 tok)
@@ -1046,7 +1046,7 @@
 - `knowledge_l5_dream_system.md` (~406 tok)
 - `knowledge_l5_judge_sanity_system.md` (~453 tok)
 - `knowledge_l5_judge_strict_system.md` (~461 tok)
-- `knowledge_l5_structure_system.md` (~580 tok)
+- `knowledge_l5_structure_system.md` (~696 tok)
 - `knowledge_l5_tournament_system.md` (~217 tok)
 - `message_classification_system.md` — Role (~3931 tok)
 - `search_formula_comment_system.md` (~283 tok)
@@ -1082,7 +1082,7 @@
 - `herb_categories.py` — Catalog groups and ranking scopes, independent of taxonomy and matching names. (~992 tok)
 - `ingestion.py` — Rules of the source ingestion (plan 2026-12-14): names and places, a batch's state, the time left. (~6043 tok)
 - `language.py` — Validated languages and isolated execution scopes; no process-wide mutable locale. (~380 tok)
-- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~14843 tok)
+- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~16910 tok)
 - `models.py` — Minimal medical context collected before report generation. (~6336 tok)
 - `operation_context.py` — Propagate a worker's deadline to synchronous I/O without changing public ports. (~2715 tok)
 - `report_batches.py` — Whole-fragment batches and lossless exact deduplication for one report worker. (~1591 tok)
@@ -1092,7 +1092,7 @@
 - `report_models.py` — Supported report choices and their immutable provider routing. (~3488 tok)
 - `score_formula.py` — Operator-supplied arithmetic over named variables (L1/L2/L3 for the product tops, P1/P2/L/V/Q/H/K (~2259 tok)
 - `sessions.py` — Atomic tab lifetimes, operation commits and bounded ephemeral retention. (~17406 tok)
-- `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~13492 tok)
+- `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~18812 tok)
 - `texts.py` — Validated bilingual copy with immutable catalogs selected by execution context. (~1002 tok)
 
 ## src/backend/index_sql/
@@ -1173,8 +1173,8 @@
 
 ## src/backend/resources/
 
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~19130 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~19910 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~26131 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~26934 tok)
 
 ## src/backend/web/
 
@@ -1189,7 +1189,7 @@
 - `index.html` — __APP_TITLE__ (~135 tok)
 - `main.tsx` — queryClient (~373 tok)
 - `setupTests.ts` — Declares __APP_TEST_TEXTS__ (~220 tok)
-- `styles.css` — Styles: 85 rules, 22 vars (~26042 tok)
+- `styles.css` — Styles: 85 rules, 22 vars (~28823 tok)
 - `vite.config.ts` — / <reference types="vitest/config" /> (~1210 tok)
 - `zz_tmp_app.test.tsx` — node (~996 tok)
 
@@ -1197,7 +1197,7 @@
 
 - `client.test.ts` — Declares lockRequest (~1287 tok)
 - `client.ts` — API routes: GET (1 endpoints) (~4674 tok)
-- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~7591 tok)
+- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~9190 tok)
 
 ## src/frontend/components/
 
@@ -1220,7 +1220,7 @@
 - `HerbWarningsPanel.tsx` — groups (~1081 tok)
 - `Hero.tsx` — statsText (~783 tok)
 - `HeroEmblem.tsx` — Emblems for the hero kicker. Hero.tsx renders one of them; to switch back, change the import (~943 tok)
-- `KnowledgeLevelPanel.tsx` — KIND_LABELS (~4684 tok)
+- `KnowledgeLevelPanel.tsx` — KIND_LABELS (~5338 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)
 - `LearningControl.tsx` — STATUS_LABELS (~15952 tok)
 - `LegalLinks.tsx` — Links to the two legal pages. They open in a new tab so that the consent screen and the (~187 tok)
@@ -1269,7 +1269,7 @@
 - `backup_database.bat` (~552 tok)
 - `backup_database.ps1` — Declares Invoke (~403 tok)
 - `build_hybrid_index.py` — Incrementally sync a traceable, local-only hybrid index for a Markdown (~20872 tok)
-- `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 1 to 4, and the (~18380 tok)
+- `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 3 to 7, and the (~22562 tok)
 - `caution_herb_ranking.py` — Prepare and publish warning projections using indexed data and caches only, without AI. (~284 tok)
 - `clean_documents.py` — Rewrite Markdown source files in place so that the fragments sent to the AI (~20376 tok)
 - `colibri_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the Colibri host agent. (~622 tok)
@@ -1286,7 +1286,7 @@
 - `kge_worker.py` — The KGE trainer of level 4 (plan 2026-11-27 6.6, E15); run it with the `.venv-kge` interpreter. (~2514 tok)
 - `knowledge_formula.py` — The learning window's job 9: the search score formula's evaluation (plan 2026-11-27, 8.5 and (~4269 tok)
 - `knowledge_l4_tuning.py` — The automatic adjustment of the level-4 prompt inside a level-4 run (plan 6.4, D17, stage E12b). (~4827 tok)
-- `knowledge_level_five.py` — Level 5 of the multilevel knowledge: the dream loop (plan (~8296 tok)
+- `knowledge_level_five.py` — Level 7 of the multilevel knowledge: the dream loop (plans (~19823 tok)
 - `knowledge_level_four.py` — Level 4 of the multilevel knowledge: hypotheses, connections, precautions, safety conflicts and (~17479 tok)
 - `knowledge_level_one.py` — Level 1 of the learning: the positive herb rankings and the condition scores (plan 2026-11-30). (~1759 tok)
 - `knowledge_level_three.py` — Level 3 of the multilevel knowledge: the themes of the published level 2 dossiers, with the (~9462 tok)

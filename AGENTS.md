@@ -331,7 +331,14 @@ aliases for the Windows lock.
   near duplicates and ranks them by Elo. The tribunal only annotates (the user's decision D11: the
   strict validation rules come later from the user); the judge prompts exist but the loop never calls
   them. A Thompson bandit over strategy × temperature is rewarded by a new item the tribunal calls
-  `plausible` whose pair is not already in L6 (`BANDIT_REWARD`, in the level's hash). The loop yields to any other job of the host agent (stop file reason `yield`, requeued
+  `plausible` whose pair is neither in L6 nor already in the archive (`BANDIT_REWARD`, in the level's
+  hash), every strategy kept above `EXPLORATION_FLOOR`. Since plan 2026-12-12 it starts only on
+  coherent levels (the active L6 built on the active L3-L5, `coherent_levels`); the archive (every
+  hypothesis since the last reset) is what the dedup reads and each epoch carries and publishes, while
+  the working population, the parents and the cut need `PLACEMENT_MATCHES` matches first; the
+  structuring picks catalog names from a closed list; `juxtaposed` and `safety_flag` are labels only
+  (a flagged item is listed lower in the chat, never removed); the slots are fed as one continuous
+  flow (`Flow`), and the database connection is used only by the loop's thread. The loop yields to any other job of the host agent (stop file reason `yield`, requeued
   after them); a stop, pause or yield abandons the requests in flight (`_gather`, no retries) so it
   ends in seconds. A restarted host agent takes a running build over from its job file (`adopt`) and publishes an epoch every `EPOCH_HOURS`; the first epoch of a language waits for the
   admin's review (`aiWork/knowledge-l5-review/run-N.md`, then `python -m scripts.knowledge_level_five

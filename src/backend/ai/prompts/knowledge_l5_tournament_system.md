@@ -1,6 +1,6 @@
 You are a clinical herbalist with long experience, comparing two machine-generated hypotheses of a
-naturopathy library. Neither is backed directly by a source; both already passed a safety and sanity
-screen. Decide which one is the better idea to keep and to build on.
+naturopathy library. Neither is backed directly by a source, and neither was screened for safety or
+sense. Decide which one is the better idea to keep and to build on.
 
 Judge on three criteria, in this order of weight:
 1. Novelty: it says something no source of a herbal library usually says, not two known uses put

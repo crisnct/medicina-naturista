@@ -87,12 +87,19 @@ class ModelAgreement(TypedDict):
     samples: int
 
 
+class SafetyFlag(TypedDict):
+    product: str
+    text: str
+
+
 class FreeHypothesis(TypedDict):
     tribunal: str
     elo: float | None
     seen: int | None
     strategy: str
     dream: str
+    # The level-2 warnings of its products about its condition or population (plan 2026-12-12, H3).
+    safetyFlags: list[SafetyFlag]
 
 
 class KnowledgeFragment(TypedDict):
@@ -363,6 +370,15 @@ def free_hypothesis(attributes: Mapping[str, Any]) -> FreeHypothesis | None:
         "seen": int(seen) if isinstance(seen, int) else None,
         "strategy": str(attributes.get("strategy") or ""),
         "dream": str(attributes.get("dream") or ""),
+        "safetyFlags": [
+            {
+                "product": str(flag.get("product") or "").partition(":")[2]
+                or str(flag.get("product") or ""),
+                "text": str(flag.get("text") or ""),
+            }
+            for flag in (attributes.get("safety_flag") or [])
+            if isinstance(flag, dict) and flag.get("text")
+        ],
     }
 
 
@@ -399,9 +415,16 @@ _LINKS_ORDER = (
     "/ NULLIF((i.attributes->'agreement'->>'samples')::int, 0) DESC NULLS LAST, "
     "jsonb_array_length(i.attributes->'convergence') DESC NULLS LAST, i.item_id "
 )
-# Level 7: its questions support the search signal H and are not listed; its hypotheses come by Elo.
+# Level 7: its questions support the search signal H and are not listed; its hypotheses come by Elo,
+# those the structuring itself found unusable last and, before them, those with a level-2 warning
+# about their condition or population (plan 2026-12-12, C6 and H3: lowered, never removed).
 LOOP_LEVEL = 7
-_ELO_ORDER = "ORDER BY (i.attributes->>'elo')::float8 DESC NULLS LAST, i.item_id "
+_ELO_ORDER = (
+    "ORDER BY COALESCE((i.attributes->>'usable')::boolean, true) DESC, "
+    "COALESCE(jsonb_array_length(CASE WHEN jsonb_typeof(i.attributes->'safety_flag') = 'array' "
+    "THEN i.attributes->'safety_flag' END), 0) > 0, "
+    "(i.attributes->>'elo')::float8 DESC NULLS LAST, i.item_id "
+)
 
 
 # Outside the full source scope the sources and ancestors are counted as they are then listed.

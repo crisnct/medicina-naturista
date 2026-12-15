@@ -419,6 +419,7 @@ knowledge_free_hypothesis = "ipoteză liberă, nesusținută direct"
 # Parameters: tribunal, elo, seen
 knowledge_l5_meta = "Tribunal: {tribunal} · Elo {elo} · atinsă de {seen} ori"
 knowledge_l5_dream = "Visul de la care a pornit"
+knowledge_l5_safety_flag = "Atenționare (L2) pentru {product}: {text}"
 knowledge_tribunal_plausible = "plauzibilă"
 knowledge_tribunal_weak = "slabă"
 knowledge_tribunal_unanchored = "neancorată"

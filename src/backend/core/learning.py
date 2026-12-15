@@ -664,6 +664,30 @@ def _outdated(
     return reasons
 
 
+# The counters a level-7 epoch names its lower levels by (their stored names keep the old numbers)
+# and the levels they stand for.
+LOOP_LOWER_RUNS = (
+    ("l1_run_id", FACTS_LEVEL),
+    ("l2_run_id", DOSSIERS_LEVEL),
+    ("l3_run_id", THEMES_LEVEL),
+    ("l4_run_id", LINKS_LEVEL),
+)
+
+
+# A published level-7 epoch built on other runs of levels 3-6 than the active ones (plan
+# 2026-12-12, C7): its facts, KGE scores and sources belong to levels nobody reads any more.
+def _loop_outdated(
+    run: KnowledgeRun,
+    active: Mapping[tuple[int, str], KnowledgeRun],
+    language: str,
+) -> list[OutdatedReason]:
+    for name, level in LOOP_LOWER_RUNS:
+        lower = active.get((level, language))
+        if lower is None or str(run.counters.get(name)) != str(lower.run_id):
+            return ["lower_level"]
+    return []
+
+
 def _status(
     level: int,
     jobs: BuildJobs | None,
@@ -1096,9 +1120,15 @@ def learning_state(
         reasons: list[OutdatedReason] = []
         for language, run, published in zip(built_in, level_latest, level_active, strict=True):
             # The loop of level 7 never finishes: another prompt or constant only starts its
-            # bandit over, and it keeps publishing epochs by itself, so it is never "outdated".
-            outdated = (
-                _outdated(
+            # bandit over, and it keeps publishing epochs by itself, so only the lower levels it
+            # was built on can make it outdated.
+            outdated: list[OutdatedReason]
+            if published is None:
+                outdated = []
+            elif level == LOOP_LEVEL:
+                outdated = _loop_outdated(published, active, language)
+            else:
+                outdated = _outdated(
                     published,
                     model,
                     prompts.get((level, language)),
@@ -1106,9 +1136,6 @@ def learning_state(
                     active.get((level - 1, language)),
                     consolidation_version,
                 )
-                if published is not None and level != LOOP_LEVEL
-                else []
-            )
             reasons.extend(reason for reason in outdated if reason not in reasons)
             language_states.append(
                 {

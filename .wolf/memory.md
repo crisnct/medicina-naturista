@@ -6292,3 +6292,99 @@ description: chronological action log per session, consolidated weekly
 | 2026-12-14T13:53:16.287Z | Implemented the admin's Surse window (plan 2026-12-14): chunked upload, host process ingest_sources.py, agent /ingest and /corpus, level 0 pending-sources message; deleted 211 old aiWork items (14.3 GB) confirmed by the user | src/scripts/ingest_sources.py,src/backend/ai/ingestion_control.py,src/backend/core/ingestion.py,src/backend/core/ingestion_report.py,src/scripts/llm_host_agent.py,src/scripts/llm_orchestrator.py,src/scripts/clean_documents.py,src/backend/web/main.py,src/frontend/components/SourcesControl.tsx,src/frontend/components/SourcesForm.tsx | 453 unit tests, 58 frontend tests, ruff and mypy pass; real batches checked on a sandbox corpus; not deployed, not committed |
 | 18:00 | Session end: 8 writes across 8 files (2026-12-14-memorie-agenti-openwolf.md, questions.md, expected.md, texts-and-prompts.md, learning-levels.md) | 6 reads | ~47432 tok |
 | 18:08 | Session end: 10 writes across 10 files (ingestion.py, ingest_sources.py, SourcesControl.tsx, SourcesForm.tsx, SourcesProgress.tsx) | 15 reads | ~98945 tok |
+
+## Session: 2026-12-15 08:27
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 08:32 | Edited src/backend/core/learning.py | 14→16 lines | ~212 |
+| 08:32 | Edited src/backend/core/learning.py | modified _loop_outdated() | ~244 |
+| 08:32 | Edited src/backend/core/learning.py | 2→3 lines | ~31 |
+| 08:33 | Edited src/scripts/knowledge_level_five.py | removed 12 lines | ~26 |
+| 08:33 | Edited src/scripts/knowledge_level_five.py | modified coherent_levels() | ~479 |
+| 08:33 | Edited src/scripts/knowledge_level_five.py | expanded (+6 lines) | ~37 |
+| 08:33 | Edited src/backend/ai/knowledge_l5.py | 2→4 lines | ~68 |
+| 08:33 | Edited src/backend/ai/knowledge_l5.py | 2→6 lines | ~97 |
+| 08:33 | Edited src/backend/ai/knowledge_l5.py | expanded (+11 lines) | ~205 |
+| 08:34 | Edited src/backend/ai/knowledge_l5.py | modified _one_word_matches() | ~302 |
+| 08:34 | Edited src/backend/ai/knowledge_l5.py | 8→8 lines | ~88 |
+| 08:34 | Edited src/backend/ai/knowledge_l5.py | modified _names_in() | ~233 |
+| 08:34 | Edited src/backend/ai/knowledge_l5.py | 8→10 lines | ~71 |
+| 08:34 | Edited src/backend/ai/knowledge_l5.py | modified derived() | ~425 |
+| 08:34 | Edited src/backend/ai/knowledge_l5.py | 12→9 lines | ~133 |
+| 08:34 | Edited src/backend/ai/knowledge_l5.py | modified s() | ~264 |
+| 08:34 | Edited src/backend/ai/knowledge_l5.py | 6→4 lines | ~43 |
+| 08:34 | Edited src/backend/ai/knowledge_l5.py | modified _key_blocks() | ~147 |
+| 08:34 | Edited src/backend/ai/knowledge_l5.py | 2→2 lines | ~19 |
+| 08:35 | Edited src/backend/ai/knowledge_l5.py | modified catalog_choices() | ~376 |
+| 08:35 | Edited src/backend/ai/knowledge_l5.py | modified validation_sampling() | ~213 |
+| 08:35 | Edited src/backend/ai/knowledge_l5.py | 14→17 lines | ~205 |
+| 08:35 | Edited src/backend/ai/knowledge_l5.py | 9→11 lines | ~76 |
+| 08:35 | Edited src/backend/ai/knowledge_l5.py | modified uncited() | ~200 |
+| 08:35 | Edited src/backend/ai/knowledge_l5.py | modified catalog_choices() | ~132 |
+| 08:35 | Edited src/backend/ai/knowledge_l5.py | modified _keys() | ~578 |
+| 08:35 | Edited src/backend/ai/knowledge_l5.py | modified in() | ~104 |
+| 08:35 | Edited src/backend/ai/knowledge_l5.py | 4→4 lines | ~37 |
+| 08:36 | Edited src/backend/ai/knowledge_l5.py | modified juxtaposed() | ~794 |
+| 08:36 | Edited src/backend/ai/knowledge_l5.py | expanded (+11 lines) | ~89 |
+| 08:36 | Edited src/backend/ai/knowledge_l5.py | expanded (+10 lines) | ~56 |
+| 08:36 | Edited src/backend/ai/knowledge_l5.py | expanded (+13 lines) | ~293 |
+| 08:36 | Edited src/backend/ai/knowledge_l5.py | 6→4 lines | ~32 |
+| 08:36 | Edited src/backend/ai/knowledge_l5.py | modified placed() | ~1755 |
+| 08:37 | Edited src/backend/ai/knowledge_l5.py | modified tournament_pairs() | ~571 |
+| 08:37 | Edited src/backend/ai/knowledge_l5.py | 4→6 lines | ~142 |
+| 08:37 | Edited src/backend/ai/knowledge_l5.py | modified population() | ~212 |
+| 08:37 | Edited src/backend/ai/prompts/knowledge_l5_tournament_system.md | 2→2 lines | ~45 |
+| 08:37 | Edited src/backend/ai/prompts/knowledge_l5_structure_system.md | 2→6 lines | ~138 |
+| 08:41 | Created src/scripts/knowledge_level_five.py | — | ~19680 |
+| 08:41 | Edited src/scripts/knowledge_level_five.py | 9→10 lines | ~120 |
+| 08:41 | Edited src/scripts/knowledge_level_five.py | inline fix | ~22 |
+| 08:41 | Edited src/scripts/knowledge_level_five.py | inline fix | ~14 |
+| 08:42 | Edited src/scripts/knowledge_level_five.py | 5→6 lines | ~84 |
+| 08:42 | Edited src/scripts/knowledge_level_five.py | modified _fill() | ~36 |
+| 08:42 | Edited src/backend/ai/knowledge_view.py | modified COALESCE() | ~175 |
+| 08:42 | Edited src/backend/ai/knowledge_view.py | modified SafetyFlag() | ~92 |
+| 08:42 | Edited src/backend/ai/knowledge_view.py | expanded (+9 lines) | ~138 |
+| 08:43 | Edited src/frontend/api/types.ts | 3→6 lines | ~74 |
+| 08:43 | Edited src/frontend/components/KnowledgeLevelPanel.tsx | added nullish coalescing | ~82 |
+| 08:43 | Edited src/backend/core/text_contract.py | 1→2 lines | ~30 |
+| 08:43 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~30 |
+| 08:43 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~32 |
+| 08:43 | Edited src/frontend/styles.css | 1→2 lines | ~51 |
+| 08:49 | Edited src/backend/ai/knowledge_l5.py | modified names_word() | ~245 |
+| 08:49 | Edited src/backend/ai/knowledge_l5.py | inline fix | ~22 |
+| 08:51 | Edited src/scripts/knowledge_level_five.py | 3→7 lines | ~111 |
+| 08:52 | Edited AGENTS.md | expanded (+7 lines) | ~256 |
+| 08:52 | Edited aiPlans/2026-12-12-imbunatatiri-l7-ipoteze-libere.md | 1→3 lines | ~72 |
+| 09:33 | Session end: 59 writes across 14 files (learning.py, knowledge_level_five.py, knowledge_l5.py, knowledge_l5_tournament_system.md, knowledge_l5_structure_system.md) | 5 reads | ~30578 tok |
+
+## Session: 2026-12-15 09:35
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-15 10:11
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:13 | Edited src/backend/ai/knowledge_l5.py | 4→6 lines | ~113 |
+| 10:13 | Edited src/backend/ai/knowledge_l5.py | modified validation_sampling() | ~69 |
+| 10:17 | Edited src/scripts/build_knowledge.py | modified add_argument() | ~109 |
+| 10:17 | Edited src/scripts/build_knowledge.py | modified and() | ~98 |
+| 10:17 | Edited src/scripts/build_knowledge.py | expanded (+6 lines) | ~96 |
+| 10:18 | Edited src/scripts/build_knowledge.py | reduced (-6 lines) | ~47 |
+<!-- session:ZmYzZjBlYWYtYzNmNi00OTAyLThhYjgtZGJlZGU0OGU5ODZh -->
+| 2026-12-15T08:18:38.203Z | P3 (H4) L7 thinking probe started, stopped halfway: knowledge_l5 validation_sampling takes a budget and PROBE_THINKING_TOKENS=256; build_knowledge has --thinking-probe (level 7 + --sample only) but it is not passed on; the loop part in knowledge_level_five.py is not written | src/backend/ai/knowledge_l5.py,src/scripts/build_knowledge.py | ruff check and format pass; build_level_five call restored; no run |
+
+## Session: 2026-12-15 10:19
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:21 | Edited src/backend/ai/knowledge_l5.py | modified structure_agreement() | ~314 |
+| 10:21 | Edited src/backend/ai/knowledge_l5.py | 3→4 lines | ~99 |
+| 10:22 | Edited src/backend/ai/knowledge_l5.py | 13→16 lines | ~209 |
+<!-- session:NzRlODlkYWUtMzU5NS00ODViLThhNWYtNzI2MTFiMGIwNjhl -->
+| 2026-12-15T08:25:14.853Z | P3 (H4) L7 thinking probe finished in code: Flow structures and judges with PROBE_THINKING_TOKENS and repeats each request with today's budget, counters.thinking_probe holds agreement and seconds; --thinking-probe now reaches build_level_five; question embedding seconds now recorded in phase_seconds (P0) | src/scripts/knowledge_level_five.py,src/backend/ai/knowledge_l5.py,src/scripts/build_knowledge.py,README.md | ruff check, ruff format and mypy pass; no tests and no run yet |
+| 10:30 | Session end: 6 writes across 2 files (knowledge_l5.py, build_knowledge.py) | 1 reads | ~532 tok |
+<!-- session:NzRlODlkYWUtMzU5NS00ODViLThhNWYtNzI2MTFiMGIwNjhl -->
+| 2026-12-15T08:54:07.206Z | L7 thinking probe (H4) ran as sample 152 and failed on verdicts (same match result 99 of 188); probe code removed on the user's decision: no --thinking-probe, PROBE_THINKING_TOKENS or VALIDATION_THINKING_TOKENS, both calls use THINKING_TOKENS 1024; question_embedding seconds kept in phase_seconds | src/scripts/knowledge_level_five.py,src/backend/ai/knowledge_l5.py,src/scripts/build_knowledge.py,README.md | ruff check, ruff format and mypy pass; build_knowledge.py equals HEAD again |

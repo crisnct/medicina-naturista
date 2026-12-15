@@ -14,10 +14,14 @@ unusable structuring (no statement, no product, another language) and a near dup
 written. The model judge of D10 (two passes, keep / safety_concern / drop) is kept here, unused by
 the loop, for those rules.
 
-The written hypotheses form the run's population (stage F3): a new one close to a member merges
-into it (`seen` grows), pairs of close Elo are judged in both orders, the `mutate` and `crossover`
-seeds come from the best by Elo, a bandit over strategy x temperature learns which seeds give new
-hypotheses, and the new ones per hour measure saturation.
+The written hypotheses form the run's archive and its working population (stage F3, plan
+2026-12-12): a new one close to any hypothesis since the last reset merges into it (`seen` grows),
+every new one plays PLACEMENT_MATCHES matches (judged in both orders) before it can be cut from the
+working population or be a parent, the `mutate` and `crossover` seeds come from the placed best by
+Elo, a bandit over strategy x temperature learns which seeds give new hypotheses, and the new ones
+per hour measure saturation. The structuring names catalog entries from a closed list (C4), and
+the tribunal also labels known uses put side by side (`juxtaposed`) and level-2 warnings about the
+hypothesis' condition or population (`safety_flag`, C3).
 """
 
 from __future__ import annotations
@@ -27,7 +31,7 @@ import random
 import re
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -54,7 +58,9 @@ JUDGE_STRICT_PROMPT = PROMPTS / "knowledge_l5_judge_strict_system.md"
 JUDGE_SANITY_PROMPT = PROMPTS / "knowledge_l5_judge_sanity_system.md"
 
 # Bumped when the meaning of a stored level-7 item changes, so the cache and the runs start over.
-OUTPUT_VERSION = 1
+# 2: placement matches, the catalog names chosen from a closed list, `juxtaposed` and
+# `safety_flag` (plan 2026-12-12).
+OUTPUT_VERSION = 2
 # The kinds the structuring may produce (migration 061). `hypothesis` and `research_gap` existed.
 MODEL_KINDS = (
     "hypothesis",
@@ -121,6 +127,9 @@ FACTS_PER_NODE = 8
 # How a dream is sampled (plan 5.2): high temperature with min_p, thinking on (D9).
 DREAM_TEMPERATURE = 1.3
 DREAM_MIN_P = 0.1
+# The structuring and the tournament's judge think with the same budget: 256 was measured for
+# them and rejected (plan 2026-12-12, P3, sample run 152: every dream stayed structurable, but
+# the result changed in 89 of 188 matches and the catalog keys in 35 of 72 structurings).
 THINKING_TOKENS = 1024
 DREAM_TOKENS = 700
 STRUCTURE_TOKENS = 1400
@@ -172,7 +181,12 @@ def prompt_sha256(language: Language) -> str:
                 list(RELATIONS),
                 BANDIT_REWARD,
                 sorted(STRATEGY_INSTRUCTION),
-                [DREAM_TEMPERATURE, DREAM_MIN_P, THINKING_TOKENS, MAX_STATEMENT],
+                [
+                    DREAM_TEMPERATURE,
+                    DREAM_MIN_P,
+                    THINKING_TOKENS,
+                    MAX_STATEMENT,
+                ],
                 [
                     ELO_START,
                     ELO_K,
@@ -180,7 +194,12 @@ def prompt_sha256(language: Language) -> str:
                     DEDUP_COSINE,
                     DEDUP_SAME_PRODUCTS,
                     list(ARM_TEMPERATURES),
+                    PLACEMENT_MATCHES,
+                    PARENT_MAX_CHILDREN,
+                    EXPLORATION_FLOOR,
+                    SHORT_FORM_LETTERS,
                 ],
+                {group: list(stems) for group, stems in POPULATION_STEMS.items()},
                 validation_constants(),
             ],
             ensure_ascii=False,
@@ -197,9 +216,22 @@ def name(key: str) -> str:
     return key.split(":", 1)[1] if ":" in key else key
 
 
-# --- The catalog resolver (plan 5.3): a product/condition name the model wrote, to a catalog key. A
-# catalog name is found inside the written name by the first five letters of its words ("sunatoarea"
-# is sunatoare); the longest, closest match wins. -----------------------------------------------
+# A one-word catalog name matches a written word only as that word with a Romanian ending of at most
+# this many letters ("sunatoarea" is sunatoare); by its first five letters alone, "irita" took
+# "iritabilitatea gastrica" and "cauzalgie" took "cauzata de stres" (plan 2026-12-12, C4).
+SHORT_FORM_LETTERS = 4
+
+
+def _one_word_matches(term: str, token: str) -> bool:
+    return token.startswith(term) and len(token) - len(term) <= SHORT_FORM_LETTERS
+
+
+# --- The catalog resolver (plan 5.3): a product/condition name the model wrote, to a catalog key,
+# kept as the fallback of the closed list the structuring chooses from (C4). A catalog name of
+# several words is found inside the written name by the first five letters of its words; a one-word
+# name only as a whole word (_one_word_matches), and not when the written name goes on with another
+# species of the same genus ("polygonum cuspidatum" is not troscot's "polygonum aviculare"). The
+# longest, closest match wins. -------------------------------------------------------------------
 class Resolver:
     def __init__(self, linker: CatalogLinker, graph_keys: Sequence[str]) -> None:
         self._names: dict[str, list[str]] = defaultdict(list)
@@ -233,7 +265,7 @@ class Resolver:
                     (
                         (len(common_prefix(term, text)), len(term))
                         for term in self._names[key]
-                        if mentions([tuple(term.split())], text)
+                        if self._names_in(key, term, text)
                     ),
                     default=None,
                 )
@@ -244,6 +276,23 @@ class Resolver:
                 elif scored == best and key not in winners:
                     winners.append(key)
         return winners[0] if len(winners) == 1 else None
+
+    def _names_in(self, key: str, term: str, text: str) -> bool:
+        words = term.split()
+        if len(words) > 1:
+            return bool(mentions([tuple(words)], text))
+        tokens = text.split()
+        for index, token in enumerate(tokens):
+            if not _one_word_matches(term, token):
+                continue
+            following = tokens[index + 1] if index + 1 < len(tokens) else None
+            other_species = following is not None and any(
+                len(longer) > 1 and longer[0] == term and not following.startswith(longer[1][:5])
+                for longer in (name.split() for name in self._names[key])
+            )
+            if not other_species:
+                return True
+        return False
 
 
 def common_prefix(first: str, second: str) -> str:
@@ -270,6 +319,8 @@ class Seed:
     strategy: str
     blocks: tuple[Block, ...]
     keys: tuple[str, ...]
+    # The population members a `mutate` or `crossover` seed was drawn from (their item ids).
+    parents: tuple[int, ...] = ()
 
 
 @dataclass
@@ -289,6 +340,37 @@ class SeedInputs:
     l4_gaps: Sequence[Mapping[str, Any]]  # research gaps
     # The level-3 warnings, facts without an edge (plan 2026-12-14, 4.5): read by the tribunal only.
     warnings: tuple[LbdEdge, ...] = ()
+    # What draw_seeds derives from the inputs, computed once (plan 2026-12-12, P4: it was redone
+    # for every slot of every batch).
+    _derived: dict[str, Any] = field(default_factory=dict, init=False, repr=False)
+
+    def derived(self) -> dict[str, Any]:
+        if not self._derived:
+            products = [
+                k
+                for k, edges in self.out_edges.items()
+                if k.startswith("herb:") and len(edges) >= 5
+            ]
+            terms_of = {
+                p: frozenset(
+                    e.dst for e in self.out_edges.get(p, ()) if body_pattern(e.relation, e.dst)
+                )
+                for p in products
+            }
+            model_items = [i for i in self.l4_items if i["kind"] in ("hypothesis", "connection")]
+            self._derived.update(
+                products=products,
+                terms_of=terms_of,
+                partners={
+                    p: [q for q in products if q != p and len(terms_of[q] & terms_of[p]) >= 2]
+                    for p in products
+                },
+                themes=[t for t in self.themes if t.vector.size],
+                helps_rules=[r for r in self.rules if r.get("conclusion") == "helps"],
+                model_items=model_items,
+                hypotheses=[i for i in model_items if i["kind"] == "hypothesis"],
+            )
+        return self._derived
 
 
 @dataclass(frozen=True)
@@ -337,17 +419,14 @@ def draw_seeds(
 ) -> list[Seed]:
     """A batch of seeds, drawn across the strategies in `counts` (STRATEGY_COUNTS by default)
     until `batch` is reached; a strategy whose inputs are missing gives fewer seeds."""
-    products = [
-        k for k, edges in inputs.out_edges.items() if k.startswith("herb:") and len(edges) >= 5
-    ]
-    terms_of = {
-        p: {e.dst for e in inputs.out_edges.get(p, ()) if body_pattern(e.relation, e.dst)}
-        for p in products
-    }
-    themes = [t for t in inputs.themes if t.vector.size]
-    helps_rules = [r for r in inputs.rules if r.get("conclusion") == "helps"]
-    model_items = [i for i in inputs.l4_items if i["kind"] in ("hypothesis", "connection")]
-    hypotheses = [i for i in model_items if i["kind"] == "hypothesis"]
+    derived = inputs.derived()
+    products: list[str] = derived["products"]
+    terms_of: dict[str, frozenset[str]] = derived["terms_of"]
+    partners_of: dict[str, list[str]] = derived["partners"]
+    themes: list[Theme] = derived["themes"]
+    helps_rules: list[Mapping[str, Any]] = derived["helps_rules"]
+    model_items: list[Mapping[str, Any]] = derived["model_items"]
+    hypotheses: list[Mapping[str, Any]] = derived["hypotheses"]
     seeds: list[Seed] = []
     wanted = {strategy: 0 for strategy in STRATEGY_COUNTS}
     wanted.update(counts if counts is not None else STRATEGY_COUNTS)
@@ -441,11 +520,24 @@ def draw_seeds(
             )
         if want("crossover") and len(hypotheses) >= 2:
             first_h, second_h = rng.sample(hypotheses, 2)
+            # The parents' facts, numbered like mutate's (plan 2026-12-12, C5): with two bare
+            # statements crossover gave nothing anchored (0 successes of 13 draws in run 77).
             add(
                 "crossover",
                 [
                     Block("Ipoteza L4 (A)", (str(first_h["body"]),)),
                     Block("Ipoteza L4 (B)", (str(second_h["body"]),)),
+                    *_key_blocks(
+                        inputs,
+                        [
+                            first_h.get("a_key"),
+                            first_h.get("c_key"),
+                            second_h.get("a_key"),
+                            second_h.get("c_key"),
+                        ],
+                        rng,
+                        3,
+                    ),
                 ],
                 [
                     first_h.get("a_key"),
@@ -493,9 +585,7 @@ def draw_seeds(
                 add("gap", [Block("Gol L3", (str(gap["body"])[:900],))], [])
         if want("combo") and products:
             first_p = rng.choice(products)
-            partners = [
-                p for p in products if p != first_p and len(terms_of[p] & terms_of[first_p]) >= 2
-            ]
+            partners = partners_of[first_p]
             if partners:
                 second_p = rng.choice(partners)
                 shared = terms_of[first_p] & terms_of[second_p]
@@ -518,6 +608,18 @@ def draw_seeds(
                     [first_p, second_p],
                 )
     return seeds[:batch]
+
+
+# The facts of each distinct key, a block per key.
+def _key_blocks(
+    inputs: SeedInputs, keys: Sequence[str | None], rng: random.Random, limit: int
+) -> list[Block]:
+    blocks: list[Block] = []
+    for key in dict.fromkeys(str(k) for k in keys if k):
+        blocks.append(
+            Block(f"Fapte L1 despre {name(key)}", tuple(_facts_of(inputs, key, rng, limit)))
+        )
+    return blocks
 
 
 def _l4_blocks(
@@ -570,9 +672,38 @@ def dream_user_message(seed: Seed, facts: Sequence[Mapping[str, Any]]) -> str:
     return f"{STRATEGY_INSTRUCTION[seed.strategy]}\n\nStarting point:\n\n" + "\n\n".join(parts)
 
 
-def structure_user_message(dream: str, facts: Sequence[Mapping[str, Any]]) -> str:
+@dataclass(frozen=True)
+class Choices:
+    """The catalog products and conditions the structuring may name (plan 2026-12-12, C4): those the
+    linker finds in the dream and the seed's keys, each by its name as the model reads it."""
+
+    products: Mapping[str, str]  # shown name -> key
+    conditions: Mapping[str, str]
+
+
+def catalog_choices(dream: str, seed: Seed, linker: CatalogLinker, language: Language) -> Choices:
+    keys = [*linker.terms_in(dream), *seed.keys]
+    found: dict[str, dict[str, str]] = {"herb:": {}, "condition:": {}}
+    for key in dict.fromkeys(keys):
+        for kind, names in found.items():
+            if key.startswith(kind):
+                names.setdefault(plain(name(key), language), key)
+    return Choices(found["herb:"], found["condition:"])
+
+
+def structure_user_message(
+    dream: str, facts: Sequence[Mapping[str, Any]], choices: Choices | None = None
+) -> str:
     listing = "\n".join(f"[{f['number']}] {f['line']}" for f in facts) or "(none)"
-    return f"Numbered facts of the starting point:\n{listing}\n\nThe idea:\n\n{dream}"
+    lists = ""
+    if choices is not None:
+        lists = (
+            "\n\nCatalog products: "
+            + (", ".join(choices.products) or "(none)")
+            + "\nCatalog conditions: "
+            + (", ".join(choices.conditions) or "(none)")
+        )
+    return f"Numbered facts of the starting point:\n{listing}{lists}\n\nThe idea:\n\n{dream}"
 
 
 def dream_sampling(temperature: float = DREAM_TEMPERATURE) -> Sampling:
@@ -587,7 +718,18 @@ def validation_sampling() -> Sampling:
 # --- Structuring (plan 5.3) ---------------------------------------------------------------------
 
 
-def structure_schema() -> dict[str, Any]:
+def _choice_list(names: Sequence[str]) -> dict[str, Any]:
+    # An empty enum is not a valid schema: with nothing to choose the list stays empty.
+    if not names:
+        return {"type": "array", "items": {"type": "string"}, "maxItems": 0}
+    return {
+        "type": "array",
+        "items": {"type": "string", "enum": list(names)},
+        "maxItems": 2,
+    }
+
+
+def structure_schema(choices: Choices | None = None) -> dict[str, Any]:
     link = {
         "type": "object",
         "properties": {
@@ -600,6 +742,7 @@ def structure_schema() -> dict[str, Any]:
         "required": ["subject", "relation", "object", "source", "fact"],
         "additionalProperties": False,
     }
+    chosen = choices or Choices({}, {})
     return {
         "type": "object",
         "properties": {
@@ -613,6 +756,8 @@ def structure_schema() -> dict[str, Any]:
                 "maxItems": 2,
             },
             "conditions": {"type": "array", "items": {"type": "string"}, "maxItems": 2},
+            "catalog_products": _choice_list(list(chosen.products)),
+            "catalog_conditions": _choice_list(list(chosen.conditions)),
             "population": {"type": "string"},
             "form": {"type": "string"},
             "links": {"type": "array", "items": link, "minItems": 2, "maxItems": 6},
@@ -629,6 +774,8 @@ def structure_schema() -> dict[str, Any]:
             "statement",
             "products",
             "conditions",
+            "catalog_products",
+            "catalog_conditions",
             "population",
             "form",
             "links",
@@ -646,6 +793,22 @@ CITATION = re.compile(r"\s*\[(?:\d+(?:\s*,\s*\d+)*|new)\]", re.IGNORECASE)
 
 def uncited(text: str) -> str:
     return re.sub(r"\s{2,}", " ", CITATION.sub("", text)).strip()
+
+
+SENTENCE_END = re.compile(r"[.!?](?=\s|$)")
+
+
+# A statement over `limit` characters ends at its last whole sentence within the limit, else at its
+# last whole word (plan 2026-12-12, C6: 101 statements of run 77 were cut mid-sentence).
+def cut_statement(text: str, limit: int = MAX_STATEMENT) -> str:
+    if len(text) <= limit:
+        return text
+    head = text[:limit]
+    ends = list(SENTENCE_END.finditer(head))
+    if ends and ends[-1].end() >= limit // 3:
+        return head[: ends[-1].end()].strip()
+    space = head.rfind(" ")
+    return (head[:space] if space > 0 else head).rstrip(" ,;:")
 
 
 @dataclass
@@ -669,8 +832,25 @@ class Structured:
         return not self.failures
 
 
+# The catalog keys of one kind: those the structuring chose from its closed list (C4), else the
+# resolver's reading of the names it wrote (the fallback of plan 5.3).
+def _keys(
+    chosen: object, names: Mapping[str, str], written: Sequence[str], resolve: Any
+) -> tuple[str | None, ...]:
+    picked = [
+        names[str(item)] for item in (chosen if isinstance(chosen, list) else []) if item in names
+    ]
+    if picked:
+        return tuple(dict.fromkeys(picked))[:2]
+    return tuple(resolve(str(free)) for free in written)
+
+
 def parse_structured(
-    content: str, facts: Sequence[Mapping[str, Any]], resolver: Resolver, language: Language
+    content: str,
+    facts: Sequence[Mapping[str, Any]],
+    resolver: Resolver,
+    language: Language,
+    choices: Choices | None = None,
 ) -> Structured | None:
     try:
         parsed = json.loads(content)
@@ -681,14 +861,25 @@ def parse_structured(
     for link in links:
         if link.get("source") == "fact" and not 1 <= int(link.get("fact", 0)) <= fact_count:
             link["source"], link["fact"] = "new", 0
-    products = tuple(resolver.resolve(p, "herb:") for p in parsed.get("products") or [])
-    conditions = tuple(resolver.resolve(c, "condition:") for c in parsed.get("conditions") or [])
+    chosen = choices or Choices({}, {})
+    products = _keys(
+        parsed.get("catalog_products"),
+        chosen.products,
+        parsed.get("products") or [],
+        lambda free: resolver.resolve(free, "herb:"),
+    )
+    conditions = _keys(
+        parsed.get("catalog_conditions"),
+        chosen.conditions,
+        parsed.get("conditions") or [],
+        lambda free: resolver.resolve(free, "condition:"),
+    )
     new_links = sum(1 for link in links if link.get("source") == "new")
     # Validation relaxed (D11, 2026-12-08): only what makes an item unusable as data is refused (no
     # statement, no product named, another language). The catalog, the number of new links and the
     # model's own `usable` are recorded, not enforced; a long statement is cut, not refused.
     product_names = tuple(plain(str(p), language) for p in parsed.get("products") or [] if p)
-    statement = uncited(plain(str(parsed.get("statement") or ""), language))[:MAX_STATEMENT]
+    statement = cut_statement(uncited(plain(str(parsed.get("statement") or ""), language)))
     failures: list[str] = []
     if not statement:
         failures.append("no_statement")
@@ -741,9 +932,12 @@ class Graph:
         self.verdicts = verdicts
         self.names = names
         self.by_node: dict[str, list[LbdEdge]] = defaultdict(list)
+        # Built once, not for every hypothesis (P4).
+        self.edge_of: dict[int, LbdEdge] = {}
         for edge in (*inputs.edges, *inputs.warnings):
             self.by_node[edge.src].append(edge)
             self.by_node[edge.dst].append(edge)
+            self.edge_of[edge.fact_id] = edge
         self.warned = frozenset(
             (edge.src, edge.dst)
             for edge in inputs.warnings
@@ -786,7 +980,7 @@ def anchor(structured: Structured, graph: Graph, cited: Mapping[int, Sequence[in
     cosine of a searched fact is not used (a fact's vector is its whole source sentence)."""
     anchored: list[bool] = []
     fact_ids: list[int | None] = []
-    edge_of = {edge.fact_id: edge for edge in (*graph.inputs.edges, *graph.inputs.warnings)}
+    edge_of = graph.edge_of
     for link in structured.links:
         subjects = graph.matching(link["subject"])
         objects = graph.matching(link["object"])
@@ -831,6 +1025,99 @@ class Verdict:
     in_l4: bool = False
     kge_top: bool = False
     lbd: bool = False
+    # Two or more products that each already help with one of the conditions in level 3: known uses
+    # put side by side (plan 2026-12-12, C3). A label only (H3).
+    juxtaposed: bool = False
+
+
+# C3: a hypothesis whose products each have a positive level-3 edge to the same condition of it.
+def juxtaposed(
+    products: Sequence[str], conditions: Sequence[str], out_edges: Mapping[str, Sequence[LbdEdge]]
+) -> bool:
+    if len(set(products)) < 2:
+        return False
+    return any(
+        all(
+            any(e.dst == c and e.relation in POSITIVE for e in out_edges.get(p, ()))
+            for p in products
+        )
+        for c in conditions
+    )
+
+
+# The populations a level-2 warning and a hypothesis are compared on (C3), each by the stems of its
+# words in a normalized text (Romanian; the English stems for an English knowledge).
+POPULATION_STEMS: dict[str, tuple[str, ...]] = {
+    "pregnancy": ("sarcin", "gravid", "insarcinat", "pregnan"),
+    "breastfeeding": ("alapt", "lactati", "breastfeed", "nursing"),
+    "children": (
+        "copil",
+        "copii",
+        "sugari",
+        "nou nascut",
+        "nounascut",
+        "bebelus",
+        "pediatr",
+        "children",
+        "infant",
+    ),
+    "elderly": ("varstnic", "batran", "elderly"),
+}
+# The warnings recorded on one hypothesis, at most.
+SAFETY_FLAGS_MAX = 3
+
+
+# A condition named in a warning: every significant word of one of its names as a whole word of the
+# text, with at most its last letter changed and SHORT_FORM_LETTERS added ("hepatica" in "afectiuni
+# hepatice"). By the first five letters (mentions), "pot cauza" named cauzalgie and "pielii" pielita.
+def names_word(names: Sequence[tuple[str, ...]], text: str) -> bool:
+    tokens = text.split()
+    for words in names:
+        significant = [w for w in words if len(w) >= 3] or list(words)
+        if significant and all(
+            any(
+                token.startswith(word[: max(4, len(word) - 1)])
+                and len(token) - len(word) <= SHORT_FORM_LETTERS
+                for token in tokens
+            )
+            for word in significant
+        ):
+            return True
+    return False
+
+
+def populations(text: str) -> frozenset[str]:
+    words = normalized(text)
+    padded = f" {words}"
+    return frozenset(
+        group
+        for group, stems in POPULATION_STEMS.items()
+        if any(f" {stem}" in padded for stem in stems)
+    )
+
+
+def safety_flags(
+    structured: Structured,
+    messages: Mapping[str, Sequence[tuple[str, str, str]]],
+    names: Names,
+) -> list[dict[str, str]]:
+    """C3 (plan 2026-12-12): the level-2 safety messages of the hypothesis' products that name one
+    of its conditions or one of the populations it speaks of, each as {product, kind, text,
+    origin}. The chat lists such a hypothesis below the others with the warning next to it (H3);
+    nothing is removed (D11)."""
+    conditions = [k for k in structured.condition_keys if k and k.startswith("condition:")]
+    spoken = populations(f"{structured.population} {structured.statement}")
+    found: list[dict[str, str]] = []
+    for product in dict.fromkeys(k for k in structured.product_keys if k):
+        for kind, text, origin in messages.get(product, ()):
+            words = normalized(text)
+            if any(names_word(names.of(c), words) for c in conditions) or (
+                spoken & populations(text)
+            ):
+                found.append({"product": product, "kind": kind, "text": text, "origin": origin})
+                if len(found) >= SAFETY_FLAGS_MAX:
+                    return found
+    return found
 
 
 def tribunal(
@@ -907,7 +1194,18 @@ def tribunal(
         state = "unanchored"
     else:
         state = "plausible" if votes.count() >= 2 else "weak"
-    return Verdict(state, anchoring, votes, pairs, contradicted, rediscovered, in_l4, kge_top, lbd)
+    return Verdict(
+        state,
+        anchoring,
+        votes,
+        pairs,
+        contradicted,
+        rediscovered,
+        in_l4,
+        kge_top,
+        lbd,
+        juxtaposed(products, conditions, inputs.out_edges),
+    )
 
 
 def _confirmations(
@@ -989,8 +1287,6 @@ def combine_judges(strict: Mapping[str, Any], sanity: Mapping[str, Any]) -> str:
 TOURNAMENT_PROMPT = PROMPTS / "knowledge_l5_tournament_system.md"
 ELO_START = 1000.0
 ELO_K = 32.0
-# Pairs the tournament judges per iteration (each in both orders).
-TOURNAMENT_PAIRS = 8
 # The seeds of `mutate` and `crossover` come from this top share of the population by Elo.
 TOP_SHARE = 0.2
 # A new hypothesis this close to a member (cosine of their statements) merges into it (plan 5.5:
@@ -1001,10 +1297,23 @@ DEDUP_COSINE = 0.92
 # caprifoi + leustean for acne three times); ideas on different products never merge (a pair at
 # 0.946 swapped magnesium for parsley). DEDUP_COSINE stays for an idea without a linked product.
 DEDUP_SAME_PRODUCTS = 0.80
-# What the bandit rewards, part of the level's hash so that a change starts it over.
-BANDIT_REWARD = "plausible_not_in_l4"
-# The working population is capped by Elo (plan 5.5, POPULATION_MAX); a published cap comes in F5.
+# What the bandit rewards, part of the level's hash so that a change starts it over: since plan
+# 2026-12-12 (C5) the pair must also be new to the hypotheses gathered since the last reset.
+BANDIT_REWARD = "plausible_not_in_l4_new_pair"
+# The working population (what the tournament and the parents draw from) is capped by Elo; every
+# hypothesis since the last reset stays in the archive, which the dedup and the publication read
+# (plan 2026-12-12, C1-C2, H2).
 POPULATION_MAX = 300
+# The matches a new hypothesis plays before it can leave the working population or be a parent
+# (H1): before them its Elo says nothing.
+PLACEMENT_MATCHES = 3
+# The seeds one member may give as a parent (C1: run 77 mutated ulei de in + calumba 35 times).
+PARENT_MAX_CHILDREN = 8
+# Every strategy gets at least this share of an epoch's seeds, whatever the bandit thinks (C5).
+EXPLORATION_FLOOR = 0.05
+# The pairs a batch of seeds adds to the tournament for the placed members' evolution, besides
+# the placement matches.
+TOURNAMENT_PAIRS = 8
 # The bandit's arms: the strategies x the dream temperatures that passed F0's 70% (D4, D9).
 ARM_TEMPERATURES = (1.0, 1.3)
 # Saturation (plan 5.6): new plausible hypotheses per hour over this window, against the first
@@ -1034,12 +1343,29 @@ class Member:
     vector: np.ndarray
     elo: float = ELO_START
     seen: int = 1
+    # The tournament matches it played (H1) and the seeds it gave as a parent (C1).
+    matches: int = 0
+    children: int = 0
+    # The structuring's own `usable` (C6: an unusable one is never a parent).
+    usable: bool = True
+    # In the working population; False once cut from it (it stays in the archive, H2).
+    working: bool = True
+
+    @property
+    def placed(self) -> bool:
+        return self.matches >= PLACEMENT_MATCHES
 
 
 def top_members(members: Sequence[Member], share: float = TOP_SHARE) -> list[Member]:
-    """The best `share` of the plausible ideas by Elo (at least one, when any); the others evolve
-    only when the run has no plausible one yet."""
-    ideas = [m for m in members if m.verdict == "plausible"] or list(members)
+    """The best `share` of the placed, usable plausible ideas of the working population by Elo (at
+    least one, when any), among those that may still be parents; the other placed ones evolve only
+    when the run has no plausible one yet. Before its placement a member's Elo says nothing."""
+    eligible = [
+        m
+        for m in members
+        if m.working and m.placed and m.usable and m.children < PARENT_MAX_CHILDREN
+    ]
+    ideas = [m for m in eligible if m.verdict == "plausible"] or eligible
     ranked = sorted(ideas, key=lambda m: -m.elo)
     return ranked[: max(1, int(len(ranked) * share))] if ranked else []
 
@@ -1047,61 +1373,125 @@ def top_members(members: Sequence[Member], share: float = TOP_SHARE) -> list[Mem
 def population_seed(
     strategy: str, members: Sequence[Member], inputs: SeedInputs, rng: random.Random
 ) -> Seed | None:
-    """A `mutate` or `crossover` seed from the population's best (plan 5.5); None when the
-    population is too small, so the caller falls back to the level-6 items."""
+    """A `mutate` or `crossover` seed from the population's best (plan 5.5), with the facts of the
+    parents' keys numbered; None when the population is too small, so the caller falls back to the
+    level-6 items."""
     top = top_members(members)
     if strategy == "mutate" and top:
         member = rng.choice(top)
-        blocks = [Block("Ipoteza L5 de modificat", (member.statement,))]
-        for key in (*member.products, *member.conditions):
-            blocks.append(
-                Block(f"Fapte L1 despre {name(key)}", tuple(_facts_of(inputs, key, rng, 5)))
-            )
+        blocks = [
+            Block("Ipoteza L5 de modificat", (member.statement,)),
+            *_key_blocks(inputs, [*member.products, *member.conditions], rng, 5),
+        ]
         return Seed(
             "mutate-pop",
             "mutate",
             tuple(b for b in blocks if b.lines),
             tuple(sorted({*member.products, *member.conditions})),
+            (member.item_id,),
         )
     if strategy == "crossover" and len(top) >= 2:
         first, second = rng.sample(top, 2)
         blocks = [
             Block("Ipoteza L5 (A)", (first.statement,)),
             Block("Ipoteza L5 (B)", (second.statement,)),
+            *_key_blocks(
+                inputs,
+                [*first.products, *first.conditions, *second.products, *second.conditions],
+                rng,
+                3,
+            ),
         ]
         return Seed(
             "crossover-pop",
             "crossover",
-            tuple(blocks),
+            tuple(b for b in blocks if b.lines),
             tuple(
                 sorted({*first.products, *first.conditions, *second.products, *second.conditions})
             ),
+            (first.item_id, second.item_id),
         )
     return None
+
+
+class DedupIndex:
+    """Every statement vector written since the last reset, as one matrix (plan 2026-12-12, C2: the
+    dedup compared only with the 300 of the working population, so the loop forgot what it wrote and
+    225 pairs of run 77 on the same products were above DEDUP_SAME_PRODUCTS). Ideas on the same
+    catalog products merge from DEDUP_SAME_PRODUCTS, ideas without a linked product from
+    DEDUP_COSINE, ideas on different products never."""
+
+    def __init__(self) -> None:
+        self._matrix = np.zeros((0, 0), dtype=np.float32)
+        self._size = 0
+        self._members: list[Member] = []
+        self._product_ids: list[int] = []
+        self._ids: dict[frozenset[str], int] = {}
+
+    def __len__(self) -> int:
+        return self._size
+
+    def add(self, member: Member) -> None:
+        vector = member.vector
+        if not vector.size:
+            return
+        if self._size == 0 or self._matrix.shape[1] != vector.size:
+            if self._size:
+                return  # another embedding width: not comparable
+            self._matrix = np.zeros((256, vector.size), dtype=np.float32)
+        if self._size == self._matrix.shape[0]:
+            grown = np.zeros((self._size * 2, vector.size), dtype=np.float32)
+            grown[: self._size] = self._matrix
+            self._matrix = grown
+        self._matrix[self._size] = vector
+        self._size += 1
+        self._members.append(member)
+        self._product_ids.append(self._product_id(member.products))
+
+    def _product_id(self, products: Sequence[str]) -> int:
+        own = frozenset(products)
+        if not own:
+            return -1
+        return self._ids.setdefault(own, len(self._ids))
+
+    def find(self, vector: np.ndarray, products: Sequence[str] = ()) -> Member | None:
+        if not vector.size or not self._size or self._matrix.shape[1] != vector.size:
+            return None
+        values = self._matrix[: self._size] @ vector
+        ids = np.asarray(self._product_ids)
+        own = frozenset(products)
+        if own:
+            own_id = self._ids.get(own, -2)
+            thresholds = np.where(
+                ids == -1, DEDUP_COSINE, np.where(ids == own_id, DEDUP_SAME_PRODUCTS, np.inf)
+            )
+        else:
+            thresholds = np.full(self._size, DEDUP_COSINE)
+        hits = np.flatnonzero(values >= thresholds)
+        if not hits.size:
+            return None
+        return self._members[int(hits[np.argmax(values[hits])])]
 
 
 def duplicate_of(
     vector: np.ndarray, members: Sequence[Member], products: Sequence[str] = ()
 ) -> Member | None:
-    if not vector.size:
-        return None
-    own = frozenset(products)
-    best: Member | None = None
-    best_value = -1.0
+    index = DedupIndex()
     for member in members:
-        if member.vector.size != vector.size:
-            continue
-        theirs = frozenset(member.products)
-        if own and theirs:
-            if own != theirs:
-                continue
-            threshold = DEDUP_SAME_PRODUCTS
-        else:
-            threshold = DEDUP_COSINE
-        value = float(member.vector @ vector)
-        if value >= threshold and value > best_value:
-            best, best_value = member, value
-    return best
+        index.add(member)
+    return index.find(vector, products)
+
+
+def prune_population(members: Sequence[Member], limit: int = POPULATION_MAX) -> int:
+    """The working population after a cut (C1): the placed members by Elo, then by matches played,
+    up to `limit` with the unplaced ones, which are never cut. Returns how many left it."""
+    working = [m for m in members if m.working]
+    unplaced = [m for m in working if not m.placed]
+    placed = sorted((m for m in working if m.placed), key=lambda m: (-m.elo, -m.matches))
+    keep = max(0, limit - len(unplaced))
+    for member in placed[keep:]:
+        member.working = False
+    return len(placed[keep:])
 
 
 @dataclass
@@ -1121,10 +1511,12 @@ def arms() -> list[Arm]:
 @dataclass
 class Bandit:
     """Thompson sampling over strategy x temperature (the mechanism of L6's bandit, E12b): a seed
-    that ends as a new written hypothesis the tribunal labels `plausible` and whose product-condition
-    pair is not already a level-6 item is a success, any other a failure (D11: the label steers the
-    effort, it refuses nothing; the level-6 condition is the admin's, 2026-12-09). The state lives in
-    the run's counters (plan 9.1) and starts the next run."""
+    that ends as a new written hypothesis the tribunal labels `plausible`, whose product-condition
+    pair is not already a level-6 item nor one of the hypotheses gathered since the last reset
+    (plan 2026-12-12, C5), is a success, any other a failure (D11: the label steers the effort, it
+    refuses nothing; the level-6 condition is the admin's, 2026-12-09). EXPLORATION_FLOOR keeps
+    every strategy drawn. The state lives in the run's counters (plan 9.1) and starts the next
+    run."""
 
     state: dict[str, list[int]]
 
@@ -1162,24 +1554,49 @@ def elo_update(winner_elo: float, loser_elo: float, score: float) -> tuple[float
     return winner_elo + change, loser_elo - change
 
 
+# The partners a member's opponent is chosen from: the closest by Elo, the same condition preferred.
+PARTNER_WINDOW = 5
+
+
 def tournament_pairs(
-    members: Sequence[Member], rng: random.Random, limit: int = TOURNAMENT_PAIRS
+    members: Sequence[Member],
+    rng: random.Random,
+    limit: int = TOURNAMENT_PAIRS,
+    unplaced_only: bool = False,
 ) -> list[tuple[Member, Member]]:
-    """Pairs of close Elo, the same condition preferred (plan 5.5)."""
-    pool = sorted(members, key=lambda m: (m.elo, rng.random()))
+    """Disjoint pairs of the working population (plan 2026-12-12, C1): the members with the fewest
+    matches first (it played the tail of the ranking only, so 299 of the 300 carried into run 77
+    never played), each against one of the PARTNER_WINDOW closest by Elo, the same condition
+    preferred. `unplaced_only` pairs only members still in placement (H1)."""
+    working = [m for m in members if m.working]
+    pool = sorted(working, key=lambda m: (m.matches, rng.random()))
     used: set[int] = set()
     pairs: list[tuple[Member, Member]] = []
-    for index, first in enumerate(pool):
-        if first.item_id in used or len(pairs) >= limit:
+    for first in pool:
+        if len(pairs) >= limit:
+            break
+        if first.item_id in used or (unplaced_only and first.placed):
             continue
-        window = [m for m in pool[index + 1 : index + 6] if m.item_id not in used]
-        if not window:
-            continue
+        others = [m for m in working if m.item_id != first.item_id and m.item_id not in used]
+        if not others:
+            break
+        window = sorted(others, key=lambda m: (abs(m.elo - first.elo), m.matches))[:PARTNER_WINDOW]
         same = [m for m in window if set(m.conditions) & set(first.conditions)]
         second = (same or window)[0]
         used.update({first.item_id, second.item_id})
         pairs.append((first, second))
     return pairs
+
+
+def floor_strategies(drawn: Mapping[str, int], batch: int) -> list[str]:
+    """The strategies a batch must draw first so that each holds EXPLORATION_FLOOR of the epoch's
+    seeds once the batch is drawn (C5), one entry per seed owed."""
+    total = sum(drawn.values()) + batch
+    owed: list[str] = []
+    for strategy in STRATEGY_COUNTS:
+        needed = int(np.ceil(EXPLORATION_FLOOR * total)) - int(drawn.get(strategy, 0))
+        owed += [strategy] * max(0, needed)
+    return owed[:batch]
 
 
 def tournament_schema() -> dict[str, Any]:

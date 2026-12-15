@@ -2383,6 +2383,7 @@ p.source-important {
 .learning-generation { display: block; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .learning-loop { display: block; font-variant-numeric: tabular-nums; }
 .knowledge-free-meta { margin: 4px 0 0; font-size: 13px; color: var(--nature-muted); }
+.knowledge-free-warning { margin: 4px 0 0; font-size: 13px; color: var(--nature-warning); }
 .knowledge-free-dream { margin-top: 4px; font-size: 13px; color: var(--nature-muted); }
 .knowledge-free-dream summary { cursor: pointer; }
 /* The level's task and total time ("Task 2/6 - ETA ~25 min"), over the bar of the task at hand. */

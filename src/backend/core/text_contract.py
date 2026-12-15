@@ -387,6 +387,7 @@ TEXT_PARAMETERS: dict[str, tuple[str, ...]] = {
     "interface.knowledge_free_hypothesis": (),
     "interface.knowledge_l5_meta": ("elo", "seen", "tribunal"),
     "interface.knowledge_l5_dream": (),
+    "interface.knowledge_l5_safety_flag": ("product", "text"),
     "interface.knowledge_tribunal_plausible": (),
     "interface.knowledge_tribunal_weak": (),
     "interface.knowledge_tribunal_unanchored": (),

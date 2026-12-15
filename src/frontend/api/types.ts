@@ -362,6 +362,9 @@ export interface KnowledgeFreeHypothesis {
   seen: number | null;
   strategy: string;
   dream: string;
+  // The level 2 warnings of its products about its condition or population: such a hypothesis is
+  // listed below the others and shows them (plan 2026-12-12, H3).
+  safetyFlags?: { product: string; text: string }[];
 }
 
 export interface KnowledgeFragment {

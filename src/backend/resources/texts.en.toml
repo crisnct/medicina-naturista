@@ -404,6 +404,7 @@ knowledge_free_hypothesis = "free hypothesis, not directly supported"
 # Parameters: tribunal, elo, seen
 knowledge_l5_meta = "Tribunal: {tribunal} · Elo {elo} · reached {seen} times"
 knowledge_l5_dream = "The dream it started from"
+knowledge_l5_safety_flag = "Warning (L2) for {product}: {text}"
 knowledge_tribunal_plausible = "plausible"
 knowledge_tribunal_weak = "weak"
 knowledge_tribunal_unanchored = "unanchored"

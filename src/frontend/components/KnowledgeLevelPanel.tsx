@@ -182,6 +182,9 @@ function FreeHypothesisDetails({ free }: { free: NonNullable<KnowledgeItem["free
         seen: free.seen === null ? "—" : number(free.seen),
       })}
     </p>
+    {(free.safetyFlags ?? []).map((flag, index) => <p key={index} className="knowledge-free-warning">
+      {tr("interface.knowledge_l5_safety_flag", { product: flag.product, text: flag.text })}
+    </p>)}
     {free.dream && <details className="knowledge-free-dream">
       <summary>{tr("interface.knowledge_l5_dream")}</summary>
       <p>{free.dream}</p>

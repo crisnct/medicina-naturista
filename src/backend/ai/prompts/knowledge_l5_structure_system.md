@@ -12,6 +12,10 @@ Answer fields:
 - "statement": one sentence, at most 400 characters, stating the idea.
 - "products": the one or two products the idea is about, as named in the idea.
 - "conditions": zero to two conditions the idea is about, as named in the idea.
+- "catalog_products": the entries of the "Catalog products" list that are the products of
+  "products", copied exactly from the list; an empty list when none of them is there. Never pick an
+  entry that is only similar (another species, a broader or narrower condition).
+- "catalog_conditions": the same for "conditions", from the "Catalog conditions" list.
 - "population": the population, or "" when none.
 - "form": the form or preparation, or "" when none.
 - "links": the chain of the idea, 2 to 6 links, in order from the product to the condition (or the
