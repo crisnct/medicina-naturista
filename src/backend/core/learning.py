@@ -115,7 +115,7 @@ LevelStatus = Literal[
     "not_built",
 ]
 # Why a published level needs a new run: another model or prompt, a changed index or a newer
-# consolidation (level 3), or a lower level published after it.
+# consolidation (level 3), or a level it reads that changed after it (DEPENDENCIES).
 OutdatedReason = Literal["model", "prompt", "index", "consolidation", "lower_level"]
 
 
@@ -637,33 +637,6 @@ def _iso(value: datetime | None) -> str | None:
     return value.isoformat() if value is not None else None
 
 
-def _outdated(
-    run: KnowledgeRun,
-    model: str,
-    prompt: str | None,
-    index_generation: str | None,
-    lower: KnowledgeRun | None,
-    consolidation_version: int | None = None,
-) -> list[OutdatedReason]:
-    reasons: list[OutdatedReason] = []
-    if run.model != model:
-        reasons.append("model")
-    if prompt is not None and run.prompt_sha256 != prompt:
-        reasons.append("prompt")
-    if run.level == FACTS_LEVEL and run.counters.get("index_generation") != index_generation:
-        reasons.append("index")
-    if _consolidation_outdated(run, consolidation_version):
-        reasons.append("consolidation")
-    if (
-        lower is not None
-        and lower.published_utc is not None
-        and run.published_utc is not None
-        and run.published_utc < lower.published_utc
-    ):
-        reasons.append("lower_level")
-    return reasons
-
-
 # The counters a level-7 epoch names its lower levels by (their stored names keep the old numbers)
 # and the levels they stand for.
 LOOP_LOWER_RUNS = (
@@ -674,18 +647,89 @@ LOOP_LOWER_RUNS = (
 )
 
 
-# A published level-7 epoch built on other runs of levels 3-6 than the active ones (plan
-# 2026-12-12, C7): its facts, KGE scores and sources belong to levels nobody reads any more.
-def _loop_outdated(
+@dataclass(frozen=True)
+class Dependencies:
+    # The run's counters name the index generation it was built from.
+    index: bool = False
+    # (counter, level): the levels whose run the counters name, compared by id. A run built on
+    # another run than the active one is outdated, as is one whose run is no longer published.
+    runs: tuple[tuple[str, int], ...] = ()
+    # The levels read without their run in the counters, compared by publication time.
+    published: tuple[int, ...] = ()
+
+
+# What each level reads, in one place (review 2026-12-15, P35). Not a chain: level 2 reads only the
+# catalog, level 3 only the index, level 4 reads levels 1, 2 and 3. A level read through another
+# one is not listed (level 4 reads the index through level 3): that one shows as outdated first.
+DEPENDENCIES: dict[int, Dependencies] = {
+    POSITIVE_LEVEL: Dependencies(index=True),
+    FACTS_LEVEL: Dependencies(index=True),
+    # The rankings, the prohibitions and the safety messages (knowledge_dossiers_build).
+    DOSSIERS_LEVEL: Dependencies(
+        runs=(("l1_run_id", FACTS_LEVEL),), published=(POSITIVE_LEVEL, SAFETY_LEVEL)
+    ),
+    # The graph of the level 3 that level 4 was built on, and that level 4.
+    THEMES_LEVEL: Dependencies(runs=(("l1_run_id", FACTS_LEVEL), ("l2_run_id", DOSSIERS_LEVEL))),
+    # The safety messages are read by knowledge_level_four.product_warnings.
+    LINKS_LEVEL: Dependencies(
+        runs=(
+            ("l1_run_id", FACTS_LEVEL),
+            ("l2_run_id", DOSSIERS_LEVEL),
+            ("l3_run_id", THEMES_LEVEL),
+        ),
+        published=(SAFETY_LEVEL,),
+    ),
+    LOOP_LEVEL: Dependencies(runs=LOOP_LOWER_RUNS, published=(SAFETY_LEVEL,)),
+}
+
+
+# The reasons a published run is outdated by what it reads (DEPENDENCIES).
+def _dependencies_outdated(
     run: KnowledgeRun,
+    index_generation: str | None,
     active: Mapping[tuple[int, str], KnowledgeRun],
     language: str,
 ) -> list[OutdatedReason]:
-    for name, level in LOOP_LOWER_RUNS:
-        lower = active.get((level, language))
-        if lower is None or str(run.counters.get(name)) != str(lower.run_id):
-            return ["lower_level"]
-    return []
+    needs = DEPENDENCIES.get(run.level, Dependencies())
+    reasons: list[OutdatedReason] = []
+    if needs.index and run.counters.get("index_generation") != index_generation:
+        reasons.append("index")
+    other_run = any(
+        lower is None or str(run.counters.get(name)) != str(lower.run_id)
+        for name, level in needs.runs
+        for lower in (active.get((level, language)),)
+    )
+    newer = any(
+        lower is not None
+        and lower.published_utc is not None
+        and run.published_utc is not None
+        and run.published_utc < lower.published_utc
+        for level in needs.published
+        for lower in (active.get((level, language)),)
+    )
+    if other_run or newer:
+        reasons.append("lower_level")
+    return reasons
+
+
+def _outdated(
+    run: KnowledgeRun,
+    model: str,
+    prompt: str | None,
+    index_generation: str | None,
+    active: Mapping[tuple[int, str], KnowledgeRun],
+    language: str,
+    consolidation_version: int | None = None,
+) -> list[OutdatedReason]:
+    reasons: list[OutdatedReason] = []
+    if run.model != model:
+        reasons.append("model")
+    if prompt is not None and run.prompt_sha256 != prompt:
+        reasons.append("prompt")
+    if _consolidation_outdated(run, consolidation_version):
+        reasons.append("consolidation")
+    reasons.extend(_dependencies_outdated(run, index_generation, active, language))
+    return reasons
 
 
 def _status(
@@ -1120,20 +1164,23 @@ def learning_state(
         reasons: list[OutdatedReason] = []
         for language, run, published in zip(built_in, level_latest, level_active, strict=True):
             # The loop of level 7 never finishes: another prompt or constant only starts its
-            # bandit over, and it keeps publishing epochs by itself, so only the lower levels it
-            # was built on can make it outdated.
+            # bandit over, and it keeps publishing epochs by itself, so only what it reads can make
+            # it outdated (plan 2026-12-12, C7).
             outdated: list[OutdatedReason]
             if published is None:
                 outdated = []
             elif level == LOOP_LEVEL:
-                outdated = _loop_outdated(published, active, language)
+                outdated = _dependencies_outdated(
+                    published, snapshot.index_generation, active, language
+                )
             else:
                 outdated = _outdated(
                     published,
                     model,
                     prompts.get((level, language)),
                     snapshot.index_generation,
-                    active.get((level - 1, language)),
+                    active,
+                    language,
                     consolidation_version,
                 )
             reasons.extend(reason for reason in outdated if reason not in reasons)
