@@ -484,7 +484,9 @@ class ReportTitleTests(unittest.TestCase):
             ],
         }
 
-        self.assertEqual(report_title(profile), "Remedii naturiste pentru hipertensiune arterială")
+        self.assertEqual(
+            report_title(profile), "Sinteză bibliografică despre hipertensiune arterială"
+        )
 
     def test_two_ai_conditions_are_joined_in_romanian(self):
         profile = {
@@ -492,21 +494,21 @@ class ReportTitleTests(unittest.TestCase):
             "ai_conditions": [{"index": 1, "name": "Cefalee"}, {"index": 2, "name": "Vertij"}],
         }
 
-        self.assertEqual(report_title(profile), "Remedii naturiste pentru cefalee și vertij")
+        self.assertEqual(report_title(profile), "Sinteză bibliografică despre cefalee și vertij")
 
     def test_a_condition_from_the_dictionary_comes_first(self):
         profile = {"health_problem": "gripa", "ai_conditions": [{"index": 1, "name": "Altceva"}]}
 
-        self.assertEqual(report_title(profile), "Remedii naturiste pentru gripă")
+        self.assertEqual(report_title(profile), "Sinteză bibliografică despre gripă")
 
     def test_without_any_condition_the_title_is_the_typed_text(self):
         self.assertEqual(
             report_title({"health_problem": "durere de cap", "ai_conditions": []}),
-            "Remedii naturiste pentru durere de cap",
+            "Sinteză bibliografică despre durere de cap",
         )
         self.assertEqual(
             report_title({"health_problem": "durere de cap"}),
-            "Remedii naturiste pentru durere de cap",
+            "Sinteză bibliografică despre durere de cap",
         )
 
 

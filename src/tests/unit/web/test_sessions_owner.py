@@ -22,7 +22,7 @@ from backend.core.errors import ApplicationError
 from backend.core.owner_auth import OwnerAuth
 from backend.core.rate_limits import RateLimiter
 from backend.core.sessions import SessionStore
-from backend.web.access_logs import OwnerAccessLogFilter
+from backend.web.access_logs import AccessLogFilter
 from backend.web.dependencies import Dependencies
 from backend.web.main import COOKIE, OWNER_COOKIE, create_app
 from tests.support.conditions import conditions_from_rows
@@ -565,11 +565,12 @@ class HTTPPlanTests(unittest.TestCase):
             "",
             0,
             '%s "%s %s HTTP/%s" %d',
-            ("peer", "GET", "/medicina/owner?key=private-key", "1.1", 200),
+            ("100.64.0.7:51234", "GET", "/medicina/owner?key=private-key", "1.1", 200),
             None,
         )
-        OwnerAccessLogFilter().filter(record)
+        AccessLogFilter().filter(record)
         self.assertNotIn("private-key", record.getMessage())
+        self.assertNotIn("100.64.0.7", record.getMessage())
 
     def test_body_limit_checks_actual_stream_with_no_or_false_length(self):
         self.deps.settings = replace(self.config, max_api_body_bytes=100)

@@ -54,6 +54,7 @@ class TestClient(_TestClient):
                 json={
                     "termsAccepted": True,
                     "healthDataAccepted": True,
+                    "adultConfirmed": True,
                     "version": CONSENT_VERSION,
                 },
                 headers=kwargs.get("headers"),

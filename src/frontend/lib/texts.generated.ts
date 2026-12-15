@@ -38,6 +38,9 @@ export const TEXT_PARAMETERS = {
   "interface.app_data_usage_delete_button": [],
   "interface.app_data_usage_delete_confirm": [],
   "interface.app_data_usage_delete_failed": [],
+  "interface.app_data_usage_consent_id": [
+    "id"
+  ],
   "interface.consent_title": [],
   "interface.consent_age": [],
   "interface.consent_medical_title": [],
@@ -54,6 +57,7 @@ export const TEXT_PARAMETERS = {
   "interface.consent_cookies_text": [],
   "interface.consent_terms_checkbox": [],
   "interface.consent_health_checkbox": [],
+  "interface.consent_age_checkbox": [],
   "interface.consent_button": [],
   "interface.legal_terms_link": [],
   "interface.legal_privacy_link": [],
@@ -114,7 +118,7 @@ export const TEXT_PARAMETERS = {
   "interface.example_mushrooms_query": [],
   "interface.example_author_query": [],
   "interface.composer_send": [],
-  "interface.doctor_avatar_alt": [],
+  "interface.assistant_avatar_alt": [],
   "interface.download_pdf": [],
   "interface.download_pdf_label": [],
   "interface.download_hint": [],
@@ -554,7 +558,7 @@ export const TEXT_PARAMETERS = {
   "interface.hero_document_count": [
     "count"
   ],
-  "interface.hero_doctor_name": [],
+  "interface.hero_assistant_name": [],
   "interface.hero_description": [],
   "interface.hero_medical_notice": [],
   "interface.hero_verify_notice": [],

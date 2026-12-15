@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-15T08:22:21.042Z
-> Files: 999 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-15T09:59:33.620Z
+> Files: 1003 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -473,6 +473,10 @@
 - `phase0.sh` — Phase 0 of aiPlans/2026-11-24-qwen3-embedding-4b.md: for each --gpu-memory-utilization, the (~509 tok)
 - `run_rest.sh` — Sequential: (1) 4B with bf16 weights + fp8 KV cache over all windows -> *_bf16.npy, (~544 tok)
 - `scan_sql.py` — Time the exact cosine scan of ai/search.py at 1024 and 2560 dimensions, on TEMP tables with the (~831 tok)
+
+## aiWork/etapa2/
+
+- `edit_texts.py` — Stage 2 of the legal plan: text keys in both catalogs (one-off, run once). (~4098 tok)
 
 ## aiWork/f6-gate/
 
@@ -1075,7 +1079,7 @@
 ## src/backend/core/
 
 - `admin_notices.py` — Messages the application writes for the admin on its own initiative (plan 2026-11-27, 8.3). (~735 tok)
-- `consent.py` — Version of the terms and privacy text the consent screen shows. (~83 tok)
+- `consent.py` — Version of the terms and privacy text the consent screen shows, and the proof of each consent. (~185 tok)
 - `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~4634 tok)
 - `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~19643 tok)
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
@@ -1155,10 +1159,12 @@
 - `081_evidence_chunk_indexes.sql` — Deleting a chunk cascades to the evidence of the rankings. The indexes these tables already (~98 tok)
 - `084_herb_positive_answers.sql` — Level 1's cache keeps the model's raw answer (plan 2026-12-11, P1): the verification and the rules (~535 tok)
 - `086_drop_herb_positive_decision_caches.sql` — The Romanian rankings are republished from herb_positive_answers (plan 2026-12-11, F8), so what (~136 tok)
+- `089_consent_records.sql` — Proof of each consent given on the consent screen (plan 2026-12-13, G3; GDPR art. 7(1)). A row (~295 tok)
 
 ## src/backend/persistence/
 
 - `admin_notices.py` — The admin's messages table (migration 057): the build scripts write, the admin's chat reads. (~837 tok)
+- `consent_records.py` — The proof of the consents given on the consent screen (migration 089, plan 2026-12-13 G3). (~650 tok)
 - `learning_status.py` — Read-only snapshot of the multilevel knowledge runs for the learning control, in one short (~1234 tok)
 - `report_metrics.py` — Short, bounded transactions for published report measurements. (~1057 tok)
 - `study_cache.py` — Postgres cache of the study check (migration 067). A cache failure is a miss, never an error: (~1415 tok)
@@ -1178,8 +1184,9 @@
 
 ## src/backend/web/
 
+- `access_logs.py` — Keep personal data out of the access log: no client address and no owner query string. (~238 tok)
 - `dependencies.py` — Injectable boundaries; constructing these objects performs no infrastructure I/O. (~799 tok)
-- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~23342 tok)
+- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~29114 tok)
 - `texts.py` — Bootstrap public copy in the original Vite HTML; assets retain normal static serving. (~558 tok)
 
 ## src/frontend/
@@ -1254,11 +1261,11 @@
 ## src/frontend/lib/
 
 - `categorySelection.ts` — localStorage key of the sources the patient ticked, one list per language (the folders (~376 tok)
-- `consent.ts` — What the user accepted on the consent screen is kept in this browser for 30 days. The server (~380 tok)
+- `consent.ts` — What the user accepted on the consent screen is kept in this browser for as long as the access (~444 tok)
 - `generationFeedback.ts` — Exports AI_ACTIVITY_LABELS, ModelStage, GenerationFeedback (~366 tok)
 - `handWarp.ts` — Bends the cut-out hand of the writing scene instead of sliding it as one piece: the sleeve stays (~885 tok)
 - `inlineMarkdown.tsx` — Renders the very small Markdown subset _recommendation_text() produces (~369 tok)
-- `legalContent.ts` — The two legal pages, in Romanian only (the law that governs them is Romanian). Fill in the (~3766 tok)
+- `legalContent.ts` — The two legal pages, in Romanian and English (plan 2026-12-13, G7); the Romanian text governs. (~7973 tok)
 - `scoreFilter.ts` — "Scor minim" thresholds (relevance percent), shared by the fragments panel (~361 tok)
 - `texts.generated.ts` — Exports TEXT_PARAMETERS (~7915 tok)
 - `texts.ts` — Exports Language, getLanguage, locale, useLanguage + 4 more (~1206 tok)

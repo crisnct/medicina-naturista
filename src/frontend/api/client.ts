@@ -39,7 +39,7 @@ import type {
   SourcesState,
 } from "./types";
 import { claimTab, releaseTab } from "../lib/tabLease";
-import { CONSENT_VERSION, hasValidConsent, storeConsent } from "../lib/consent";
+import { CONSENT_VERSION, clearConsent, consentId, hasValidConsent, storeConsent } from "../lib/consent";
 
 // Each loaded document owns a new conversation, including after a hard reload.
 // Keep the identity in memory so retries within this page use the same session.
@@ -67,6 +67,15 @@ const accessListeners = new Set<() => void>();
 export function onAccessRequired(listener: () => void): () => void {
   accessListeners.add(listener);
   return () => { accessListeners.delete(listener); };
+}
+
+// Told when the server finds no valid consent for this browser: the stored one is dropped and the
+// consent screen shows again (hooks/useAccess).
+const consentListeners = new Set<() => void>();
+
+export function onConsentRequired(listener: () => void): () => void {
+  consentListeners.add(listener);
+  return () => { consentListeners.delete(listener); };
 }
 
 // The access ended: the server refuses this page's session from now on, so nothing is sent to it.
@@ -110,6 +119,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const message = typeof detail === "string" ? detail : detail?.message;
     // A refused code on the consent screen is that screen's own error.
     if (detail?.code === "ACCESS_REQUIRED" && path !== ACCESS_PATH) accessListeners.forEach((listener) => listener());
+    if (detail?.code === "CONSENT_REQUIRED") {
+      clearConsent();
+      consentListeners.forEach((listener) => listener());
+    }
     throw new ApiError(response.status, message ?? tr("interface.api_unexpected_error"), detail?.code, Number(response.headers.get("Retry-After")) || undefined);
   }
   if (response.status === 204) {
@@ -174,6 +187,8 @@ export const api = {
   enterAccess: (code: string) => request<AccessStatus>(ACCESS_PATH, {
     method: "POST", body: JSON.stringify({ code }), signal: AbortSignal.timeout(15000),
   }),
+  // "Delete my data": the server removes the code's cookie from this browser.
+  leaveAccess: () => request<void>(ACCESS_PATH, { method: "DELETE", signal: AbortSignal.timeout(15000) }),
   getAccessUsers: (signal?: AbortSignal) => request<AccessUsers>("/api/admin/access-users", {
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
   }),
@@ -199,11 +214,19 @@ export const api = {
       throw error;
     }
   },
-  // Both boxes of the consent screen were ticked: the server's session records the accepted version.
-  sendConsent: () => request<void>("/api/session/consent", {
-    method: "POST",
-    body: JSON.stringify({ termsAccepted: true, healthDataAccepted: true, version: CONSENT_VERSION }),
-  }),
+  // The three boxes of the consent screen were ticked: the server's session records the accepted
+  // version. Without an identifier the server records the consent as proof and returns its own,
+  // which this browser keeps; with one, the server checks it is on record.
+  sendConsent: async () => {
+    const answer = await request<{ consentId: string | null }>("/api/session/consent", {
+      method: "POST",
+      body: JSON.stringify({
+        termsAccepted: true, healthDataAccepted: true, adultConfirmed: true, version: CONSENT_VERSION,
+        consentId: consentId(),
+      }),
+    });
+    if (answer.consentId && answer.consentId !== consentId()) storeConsent(answer.consentId);
+  },
   // The user accepted on the screen: keep it and tell the session, if it already exists (otherwise
   // getSession sends it as soon as the session does).
   acceptConsent: async () => {

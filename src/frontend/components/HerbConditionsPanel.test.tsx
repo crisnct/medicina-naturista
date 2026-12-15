@@ -69,7 +69,7 @@ describe("plant association results", () => {
     expect(negative.queryByText(/Există și recomandări/)).not.toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
     expect(screen.getByText("(Matricaria Chamomilla)")).toBeInTheDocument();
-    expect(screen.queryByText(/aceleași recomandări pozitive ca topurile/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/aceleași mențiuni favorabile ca topurile/)).not.toBeInTheDocument();
     expect(lookup).not.toHaveBeenCalled();
     const safetyRegion = within(screen.getByRole("region", { name: "Atenționări, contraindicații și interacțiuni" }));
     expect(await safetyRegion.findByText(warningText)).toBeInTheDocument();

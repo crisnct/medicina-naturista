@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from backend.ai.ingestion_control import IngestionControl
 from backend.config import Settings
 from backend.core.access_codes import AccessCodes
+from backend.core.consent import ConsentRecords
 from backend.core.contracts import (
     AIProtocol,
     ClassifyMessage,
@@ -87,5 +88,7 @@ class Dependencies:
     report_ranking: LoadReportRanking | None = None
     # The named users' access codes; None refuses everyone but the administrator.
     access_codes: AccessCodes | None = None
+    # The proof of the consents given; None (tests) keeps no proof and returns no identifier.
+    consent_records: ConsentRecords | None = None
     # The admin's new sources; None (tests, native runs without an orchestrator) has none to add.
     ingestion: IngestionControl | None = None

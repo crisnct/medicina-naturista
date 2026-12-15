@@ -10,8 +10,8 @@ import { LegalLinks } from "./LegalLinks";
 const MEDICAL_POINTS = ["consent_medical_1", "consent_medical_2", "consent_medical_3"] as const;
 const DATA_POINTS = ["consent_data_1", "consent_data_2", "consent_data_3", "consent_data_4"] as const;
 
-// The consent screen: terms, privacy, health-data consent and, without a valid one in this browser,
-// the access code. Nothing else in the page is usable until it is confirmed; the answer is kept as
+// The consent screen: terms, privacy, health-data consent, the age of 18 (each its own box) and,
+// without a valid one in this browser, the access code. Nothing else in the page is usable until it is confirmed; the answer is kept as
 // long as the access (see lib/consent) and the server refuses everything that shows data to a
 // visitor without a code or a session without the consent. The parent shows it while it is needed.
 export function FirstVisitNotice({ language, languageDisabled, needsCode, accessLost, onLanguageChange, onAccepted }: {
@@ -26,6 +26,7 @@ export function FirstVisitNotice({ language, languageDisabled, needsCode, access
   const [code, setCode] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [healthAccepted, setHealthAccepted] = useState(false);
+  const [adultConfirmed, setAdultConfirmed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -37,7 +38,7 @@ export function FirstVisitNotice({ language, languageDisabled, needsCode, access
     else dialog.setAttribute("open", "");
   }, []);
 
-  const ready = termsAccepted && healthAccepted && (!needsCode || code.trim() !== "");
+  const ready = termsAccepted && healthAccepted && adultConfirmed && (!needsCode || code.trim() !== "");
 
   const confirm = async () => {
     if (!ready || saving) return;
@@ -100,6 +101,10 @@ export function FirstVisitNotice({ language, languageDisabled, needsCode, access
         <label className="consent-check">
           <input type="checkbox" checked={healthAccepted} onChange={(event) => setHealthAccepted(event.target.checked)} />
           <span>{tr("interface.consent_health_checkbox")}</span>
+        </label>
+        <label className="consent-check">
+          <input type="checkbox" checked={adultConfirmed} onChange={(event) => setAdultConfirmed(event.target.checked)} />
+          <span>{tr("interface.consent_age_checkbox")}</span>
         </label>
         {needsCode && (
           <div className="consent-access">

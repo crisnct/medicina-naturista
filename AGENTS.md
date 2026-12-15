@@ -150,8 +150,8 @@ translates it. Codes are part of the API contract (`INDEX_MAINTENANCE`, `INDEX_R
    job admission (403 `MODEL_FORBIDDEN`), independently of what the UI shows.
 7. **No patient data in configuration, logs or metrics.** `report_generation_metrics` stores
    aggregates only and `report_evidence_log` only content hashes and score signals.
-   `LOG_FRAGMENT_TEXT` / `LOG_AI_RESPONSE_TEXT` must be off for public profiles. No report text
-   is stored in the database.
+   `LOG_FRAGMENT_TEXT` / `LOG_AI_RESPONSE_TEXT` must be off for public profiles, and the public
+   deployment runs with `DEPLOYMENT_PROFILE=public`. No report text is stored in the database.
 8. **Long operations run under `OperationBudget`** (`core/operation_context.py`), which bounds
    synchronous I/O and discards late results. It cannot kill threads — capacity stays owned by
    `SessionStore` until the worker actually exits.
@@ -171,6 +171,14 @@ translates it. Codes are part of the API contract (`INDEX_MAINTENANCE`, `INDEX_R
    the session's kept excerpt). In the `full` scope they must change nothing. Warnings keep their
    line without the text and name of an unsafe source (decision D11). A session keeps the scope it
    was created with; another role ends it.
+12. **The legal texts and the consent go together.** The consent screen's texts
+   (`texts.*.toml`, `consent_*`) and the legal pages (`frontend/lib/legalContent.ts`, Romanian and
+   English) must say what the code does: visitors' messages stay on local models, the access log
+   has no client address (`web/access_logs.py`), and each consent is proven in `consent_records`
+   without identifying data. A change of substance bumps `CONSENT_VERSION` in
+   `core/consent.py`, `frontend/lib/consent.ts` and `frontend/setupTests.ts`. User-facing copy
+   says what the sources mention, never what the application recommends, and the assistant is
+   never presented as a doctor.
 
 ## Dependencies
 

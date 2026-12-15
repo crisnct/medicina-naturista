@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { api } from "../api/client";
-import { clearConsent } from "../lib/consent";
+import { clearConsent, consentId } from "../lib/consent";
 import { tr } from "../lib/texts";
 import { LegalLinks } from "./LegalLinks";
 
@@ -65,7 +65,8 @@ export function PrivacyNotice() {
   const [deleting, setDeleting] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  // Ends the session on the server (messages and reports leave its memory), then starts a clean page.
+  // Ends the session on the server (messages and reports leave its memory), removes the access code
+  // from this browser, then starts a clean page, which asks for the code again.
   const deleteData = async () => {
     if (!window.confirm(tr("interface.app_data_usage_delete_confirm"))) return;
     setDeleting(true);
@@ -75,6 +76,7 @@ export function PrivacyNotice() {
     clearConsent();
     try {
       await api.endSession();
+      await api.leaveAccess();
     } catch {
       setFailed(true);
       setDeleting(false);
@@ -109,6 +111,7 @@ export function PrivacyNotice() {
               </li>
             ))}
           </ul>
+          {consentId() && <p className="privacy-extra">{tr("interface.app_data_usage_consent_id", { id: consentId() ?? "" })}</p>}
           <div className="privacy-actions">
             <button type="button" className="privacy-delete" disabled={deleting} onClick={() => void deleteData()}>
               <TrashIcon />{tr("interface.app_data_usage_delete_button")}

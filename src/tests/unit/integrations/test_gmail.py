@@ -61,7 +61,7 @@ class MailerTests(unittest.TestCase):
 
         self.assertEqual(message["To"], "dest@example.com")
         self.assertEqual(message["From"], "reports@gmail.com")
-        self.assertEqual(message["Subject"], "Raport recomandări naturiste pentru Gripă și răceală")
+        self.assertEqual(message["Subject"], "Sinteză bibliografică despre Gripă și răceală")
         attachment = next(message.iter_attachments())
         self.assertEqual(attachment.get_content_type(), "application/pdf")
         self.assertEqual(attachment.get_filename(), "Raport gripă.pdf")

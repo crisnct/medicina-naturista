@@ -380,11 +380,11 @@ class WebTests(unittest.TestCase):
     def test_report_title_restores_common_romanian_diacritics(self):
         self.assertEqual(
             report_title({"health_problem": "gripa si raceala"}),
-            "Remedii naturiste pentru gripă și răceală",
+            "Sinteză bibliografică despre gripă și răceală",
         )
         self.assertEqual(
             report_title({"health_problem": "răceală, gripă"}),
-            "Remedii naturiste pentru răceală și gripă",
+            "Sinteză bibliografică despre răceală și gripă",
         )
         self.assertEqual(
             report_title(
@@ -392,7 +392,7 @@ class WebTests(unittest.TestCase):
                     "health_problem": "caut remedii pentru raceala si gripa. Si mai vreau un remediu pentru guta"
                 }
             ),
-            "Remedii naturiste pentru răceală, gripă și gută",
+            "Sinteză bibliografică despre răceală, gripă și gută",
         )
 
     # Verify that report generation sends all evidence in one AI request.
@@ -572,8 +572,8 @@ class WebTests(unittest.TestCase):
             " ".join(page.extract_text() for page in PdfReader(io.BytesIO(data)).pages).split()
         )
         for chips in (
-            "● Tinctura de soc 30% potrivire util(ă) în 99 afecțiuni descriere.",
-            "● Infuzie de romaniță 20% potrivire util(ă) în 57 afecțiuni descriere.",
+            "● Tinctura de soc 30% potrivire menționat(ă) la 99 afecțiuni descriere.",
+            "● Infuzie de romaniță 20% potrivire menționat(ă) la 57 afecțiuni descriere.",
             "● Vitamina B6 90% potrivire cu mușețel în descriere.",
             "● Îngrijire generală 35% potrivire",
         ):
@@ -589,7 +589,7 @@ class WebTests(unittest.TestCase):
         titles = ("Infuzie de romaniță", "Îngrijire generală", "Tinctura de soc", "Vitamina B6")
         positions = [warnings.index(f"● {title}") for title in titles]
         self.assertEqual(positions, sorted(positions))
-        self.assertNotIn("util(ă) în 0 afecțiuni", pdf_text)
+        self.assertNotIn("menționat(ă) la 0 afecțiuni", pdf_text)
         self.assertLess(pdf_text.index("Vitamina B6 90%"), pdf_text.index("Îngrijire generală"))
         self.assertLess(pdf_text.index("Îngrijire generală"), pdf_text.index("Tinctura de soc 30%"))
         self.assertLess(
@@ -709,10 +709,10 @@ class WebTests(unittest.TestCase):
 
         labels = [
             "**• Rețete culinare:**",
-            "**• Alimente recomandate:**",
-            "**• Alimente nerecomandate:**",
-            "**• Alimente total interzise:**",
-            "**• Alte recomandări:**",
+            "**• Alimente recomandate în surse:**",
+            "**• Alimente nerecomandate în surse:**",
+            "**• Alimente interzise în surse:**",
+            "**• Alte mențiuni din surse:**",
         ]
         self.assertEqual(labels, sorted(labels, key=report.index))
         self.assertLess(
@@ -1776,7 +1776,7 @@ class WebTests(unittest.TestCase):
             content = "\n".join(
                 page.extract_text() for page in PdfReader(io.BytesIO(pdf_response.content)).pages
             )
-            self.assertIn("Remedii naturiste", content)
+            self.assertIn("Sinteză bibliografică", content)
             self.assertIn("gripă și răceală", " ".join(content.split()))
 
             end_resp = self.client.post("/api/session/end", headers=_headers(sid_a, tab_a))

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, forgetSession, onAccessRequired } from "../api/client";
+import { api, forgetSession, onAccessRequired, onConsentRequired } from "../api/client";
 import type { AccessStatus } from "../api/types";
 import { clearConsent, hasValidConsent } from "../lib/consent";
 
@@ -29,6 +29,8 @@ export function useAccess() {
   const granted = query.data?.granted === true;
 
   useEffect(() => onAccessRequired(() => client.setQueryData(ACCESS_KEY, CLOSED)), [client]);
+  // The server has no record of the consent this browser kept: the screen asks for it again.
+  useEffect(() => onConsentRequired(() => setConsented(false)), []);
 
   useEffect(() => {
     if (!query.data) return;

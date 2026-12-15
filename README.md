@@ -1,10 +1,10 @@
 <div align="center">
 
-# 🌿 NaturaMind: AI Assistant for Naturopathic Medicine
+# 🌿 Moș Cuișor: AI Search Assistant for a Naturopathy Library
 
 ### AI naturopathy assistant based on local sources
 
-🌱 **Verifiable sources · local retrieval · adjuvant recommendations**
+🌱 **Cited sources · local retrieval · bibliographic summaries**
 
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -19,8 +19,8 @@
 </div>
 
 > [!IMPORTANT]
-> The application provides guidance and adjuvant recommendations. It does not replace diagnosis, consultation, prescribed treatment or emergency medical care.
-> Conversations and reports are kept temporarily in process memory. The description of the problem and the selected fragments may be sent to the configured AI provider; identifying the condition may separately use an external service. Do not enter names, personal numeric IDs, addresses or other identifying data in the chat.
+> **Intended purpose.** Moș Cuișor is a search engine over a library of naturopathy works and a tool for bibliographic summaries: it shows what the sources say and cites them. It is not intended for the diagnosis, prevention, monitoring, treatment or alleviation of diseases, it is not a medical device and it is not a doctor. It does not replace consultation, prescribed treatment or emergency care.
+> Conversations are kept temporarily in process memory and are processed only by local models. Only the reports, which the administrator alone generates, send the description of the problem and the selected fragments to the AI provider chosen for them. Do not enter names, personal numeric IDs, addresses or other identifying data in the chat.
 
 ## ✨ About the project
 
@@ -28,9 +28,9 @@ The project turns a local collection of Markdown documents about naturopathy and
 
 > ### 🩺 6,285 &nbsp;medical conditions &nbsp;·&nbsp; 🌱 1,585 &nbsp;plants & natural products &nbsp;·&nbsp; 🗂️ 11 &nbsp;categories
 >
-> **Name a problem, get the plants.** NaturaMind knows **6,285 medical conditions**, each with its own synonyms, so "flu", "influenza" and "gripa" all lead to the same answer. 🔎
-> It also knows **1,585 herbs, fruits, vegetables, seeds, oils, vitamins, minerals and supplements**, and for every one it tells you what it is useful for ✅, what it is forbidden for ⛔ and which warnings, contraindications and interactions to keep in mind ⚠️.
-> Ask about a condition and see the best natural products for it 🏆, or ask about a plant and see everything it can do 🌿. All of it comes from your own local library of sources, with the exact passage one click away 📚.
+> **Name a problem, see what the sources say.** Moș Cuișor knows **6,285 medical conditions**, each with its own synonyms, so "flu", "influenza" and "gripa" all lead to the same answer. 🔎
+> It also knows **1,585 herbs, fruits, vegetables, seeds, oils, vitamins, minerals and supplements**, and for every one it shows the conditions the sources mention it for ✅, those they forbid it for ⛔ and the warnings, contraindications and interactions they name ⚠️.
+> Ask about a condition and see the natural products the sources mention most for it 🏆, or ask about a plant and see everything the sources say about it 🌿. All of it comes from your own local library of sources, with the exact passage one click away 📚. Being cited is not proof: some sources make unproven or dangerous claims.
 
 | 🧩 Component | Role |
 |---|---|
@@ -40,8 +40,8 @@ The project turns a local collection of Markdown documents about naturopathy and
 | **Condition-based fragmentation** | Splits documents into R1 fragments (condition in the chapter title), R2 (condition in the chapter text) and D1 (the rest of the text), using the catalog of conditions and synonyms in PostgreSQL. A line written as a heading is a title only when it is mostly letters and at most 200 characters (OCR debris stays text); a section that only says “Vezi: X” / “See: X” is D1; a D1 or R2 fragment under 200 characters joins the next one of its chapter. While scanning the corpus (never for the user's message) an acronym of the catalog matches only capitals, a short term never matches its bare stem (`com` is not `coma`), and the spellings listed in `medical_condition_corpus_ambiguous_terms` (migration `079`) are ignored. |
 | **Source filtering** | In the same “Sources and search options” panel, the search can be restricted to certain folders under `medicina-naturista-documente/data/documents/` (a document's category is its folder). |
 | **Medical retriever** | Orders the fragments by the combined score and keeps whole those that fit within the AI provider's context budget. In “Generation options”, “Minimum score” (relevance percentage) limits the fragments sent to the AI. |
-| **Web chat** | Provides sessions isolated per tab and displays the structured recommendations. |
-| **PDF report** | Includes recommendations, warnings, citations and a navigable bibliography. |
+| **Web chat** | Provides sessions isolated per tab and displays what the sources say, with citations. |
+| **PDF report** | A bibliographic summary about a condition (“Sinteză bibliografică despre …”): products mentioned in the sources, warnings, citations and a navigable bibliography. |
 | **Email delivery** | After generation, it can send the report through the Gmail API with OAuth2 to the address the user writes in the chat, if configured. |
 
 The interface uses a fluid column of at most 640 px, a cream header with a legible title,
@@ -88,7 +88,7 @@ Diagrams: [chatbot-external-connections.drawio](architecture/chatbot-external-co
         ↓
 🤖 chosen model: Ollama for all users / DeepSeek for admin only
         ↓
-💬 recommendations in chat  +  📄 PDF report  +  ✉️ optional email
+💬 source excerpts in chat  +  📄 bibliographic summary (PDF)  +  ✉️ optional email
 ```
 
 > **Local vs. external:** documents, fragmentation, indexing and retrieval run locally. Generation sends the consultation profile and the selected fragments to the model chosen in the UI: local models through `OLLAMA_API_BASE`, `deepseek-flash` through the DeepSeek API, `DeepSeek-V4-Flash` through the Hugging Face/DeepInfra router, or `grok-4.3` through the xAI API. Every model requires admin authorization, applies only to the current report and never falls back to another provider. Identifying an unknown condition sends only the message to Ollama on the host; on timeout, error or invalid answer the condition stays unidentified and no other provider is called. Delivery through Gmail is optional.
@@ -323,7 +323,7 @@ The JSON API (`src/backend/web/main.py`) is used by the React interface; the Ope
 | `GET /healthz` | Application status and AI key configuration; independent of index maintenance or compatibility. Used by the Docker healthcheck. |
 | `GET /readyz` | Also checks the index; 503 with `INDEX_MAINTENANCE`, `INDEX_RESYNC_REQUIRED` or `INDEX_UNAVAILABLE` and `Retry-After: 60`. |
 | `GET /owner` | The owner login/logout form. The old variant with `?key=...` is still accepted but not recommended: it exposes the key in the URL. |
-| `GET /api/access`, `POST /api/access` | `{granted, expiresAt}`: whether this browser has a valid access code (or is the administrator); the `POST` takes the code in its body, keeps it in a cookie until it expires, and answers `403 ACCESS_REQUIRED` for any refused one. See [Access codes and visible sources](#access-codes-and-visible-sources). |
+| `GET /api/access`, `POST /api/access`, `DELETE /api/access` | `{granted, expiresAt}`: whether this browser has a valid access code (or is the administrator); the `POST` takes the code in its body, keeps it in a cookie until it expires, and answers `403 ACCESS_REQUIRED` for any refused one. See [Access codes and visible sources](#access-codes-and-visible-sources). The `DELETE` (“Delete my data”) removes the cookie from this browser and answers 204. |
 | `GET`, `POST /api/admin/access-users`, `POST …/{id}/revoke`, `POST …/{id}/renew`, `DELETE …/{id}` | Admin only: the named users with their codes (`{users: [{id, name, code, createdUtc, expiresUtc, status}]}`); a new user or a new code is for a `period`: `1h`, `1m`, `3m` or `1y`. Every change needs the CSRF token of `GET /api/owner`. |
 | `GET /api/owner` | Authorization status and the CSRF token for the browser. |
 | `POST /api/owner/login`, `POST /api/owner/logout` | Issue, respectively revoke, the individual authorization; require a valid origin and a CSRF token. |
@@ -359,6 +359,9 @@ The JSON API (`src/backend/web/main.py`) is used by the React interface; the Ope
 - Every `/api/` route is closed by default (`403 ACCESS_REQUIRED`) except `/api/texts`, `/api/language`, `/api/startup`, `/api/access` and `/api/owner…` (`PUBLIC_API_PATHS` in `web/main.py`); a route added later is closed without doing anything. The code is checked in the database on every request, so an expiry or a revocation also closes an open session at once, and a database that does not answer refuses. Without access no session is created, no model is loaded and no search runs.
 - The code sits in the `naturist_access` cookie (`HttpOnly`, `SameSite=Strict`, `Secure` with `COOKIE_SECURE`) until it expires. Attempts are limited per IP (`OWNER_LOGIN_PER_MINUTE`) and to 60 a minute in total. The code never reaches a URL, a log or an error.
 - The consent lasts as long as the access: when the access ends the conversation closes and the whole consent screen comes back. Every route that answers with anything from the sources also needs the session's consent (`403 CONSENT_REQUIRED`).
+- “Delete my data” ends the session, withdraws the stored consent and removes the access code's cookie from this browser (`DELETE /api/access`, open like the rest of `/api/access`); the code stays valid elsewhere until it expires or is revoked.
+- The consent screen has three separate boxes: the terms (with the privacy policy), the processing of health data and the age of 18. Visitors' messages reach no cloud provider, so there is no box for a transfer outside the EU. The legal pages (`#/termeni`, `#/confidentialitate`, `frontend/lib/legalContent.ts`) exist in Romanian and English; the Romanian text governs, and no contact address is published.
+- Each consent given is recorded as proof (GDPR art. 7(1)) in `consent_records` (migration `089`): a random 16-character identifier, the terms version, the language, the ticked boxes and the time; no IP, access user or message. `POST /api/session/consent` without `consentId` writes a row and returns its identifier, which the browser keeps with the consent and shows in the privacy panel; with `consentId`, a new session is accepted only if that row exists for the current version, otherwise `403 CONSENT_REQUIRED` brings the screen back. Rows older than 3 years are deleted when a new one is written. Changing the legal texts in substance requires a new `CONSENT_VERSION` (`core/consent.py`, `lib/consent.ts`, `setupTests.ts`).
 
 **Visible sources.** The administrator sees the whole corpus. Everyone else sees only `ro/Surse sigure` and `en/Safe` (`SAFE_FOLDERS` in `core/source_scope.py`, the only definition); nothing is moved or reindexed, and the scripts and level builds always read everything.
 
@@ -836,6 +839,7 @@ The index lives in Postgres (`pgvector` and `unaccent` extensions). The tables b
 | `search_formula_runs` | The evaluations of the search score formula (migration 059): progress while running; once ready, the outcome, the formulas, K, the nDCG@10 figures and the pairs the learned weights were fitted on. Numbers and formula text only. |
 | `owner_sessions` | Owner authorizations: token hash and dates, no conversations or reports. |
 | `access_users` | The named users with an access code: name, nonce, SHA-256 of the code, creation, expiry and revocation dates. Deleting a user deletes the row. |
+| `consent_records` | The proof of each consent given: random identifier, terms version, language, the three boxes, time. No identifying data; kept 3 years. |
 | `schema_migrations` | The ledger of the SQL migrations applied once. |
 
 If the index profile and the catalog fingerprint are unchanged, a document with the same SHA-256 is skipped at synchronization; a new or modified document replaces its fragments in a single transaction.
@@ -1064,11 +1068,11 @@ The `.env` file is ignored by Git. The main values recognized by the application
 | `MAX_CONCURRENT_SEARCHES` / `MAX_CONCURRENT_GENERATIONS` | `2` / `1` | Two simultaneous searches; report generation is serial (the value 1 is mandatory). |
 | `MAX_QUEUED_GENERATIONS` | `20` | The maximum number of waiting reports, in addition to the running report. |
 | `OPERATION_TIMEOUT_SECONDS` | `600` | The total duration accepted for an operation. |
-| `DEPLOYMENT_PROFILE` | `local` | `public` validates HTTPS, secure cookies and disabling content logging; it must be passed explicitly in Compose. |
+| `DEPLOYMENT_PROFILE` | `local` | `public` validates HTTPS, secure cookies and disabling content logging. Compose passes it to `app`; the public deployment sets `public` in `.env`. |
 | `COOKIE_SECURE` | `false` (direct) / `true` (Compose) | Enforces sending the cookie only over HTTPS. |
 | `OWNER_KEY` | _(empty)_ | A long secret key, entered in the `/owner` form and sent through `POST /api/owner/login`. Individual authorizations persist in PostgreSQL until logout; rotating the key invalidates them. The access codes are computed from it too: after a rotation the given ones still work but can no longer be copied. The cookie is renewed with a Max-Age of 365 days on authorized activity. |
 | `LOG_LEVEL` | `INFO` | The minimum log level. |
-| `LOG_FRAGMENT_TEXT` | `false` (direct) / `true` (Compose) | Compatibility option; the current AI client logs only technical metadata, without the fragment text. The `public` profile requires `false`. |
+| `LOG_FRAGMENT_TEXT` | `false` | Compatibility option; the current AI client logs only technical metadata, without the fragment text. The `public` profile requires `false`. |
 | `LOG_FRAGMENT_TEXT_MAX_CHARS` | `4000` | Compatibility option; the current AI client does not log the fragment text. |
 | `LOG_AI_RESPONSE_TEXT` | `false` | Compatibility option; the current AI client does not log the answer body even if it is enabled. The `public` profile requires `false`. |
 | `APP_HOST_PORT` | `8760` (Docker Compose) | The host port on which Compose publishes the application. |
@@ -1110,6 +1114,8 @@ If Google rejects the refresh with `invalid_grant`, first check whether the vali
 - 🧭 each fragment stays tied to the source file and lines;
 - 🧹 conversations and PDFs stay only in process memory, separated per tab; closing notified to the server, expiry or restart removes them. No medical information of the patient is written to the database;
 - 🔑 the names of the users with an access code are personal data kept in `access_users`; a first name or a pseudonym is enough, and a deleted user leaves no row;
+- 🧾 `consent_records` proves each consent without identifying anyone, and is emptied of rows older than 3 years;
+- 🕵️ the access log never holds the client address: `web/access_logs.py` writes `-` in its place (the address is used only in memory, for the rate limits) and redacts owner query strings;
 - 🔢 `report_evidence_log` stores only content hashes and score signals of the fragments of each report, never their text;
 - 📚 besides the profile and the approved fragments, the report model, local or in the cloud, receives the level 4 dossiers of the report's conditions: a synthesis derived from the whole local library (statements, doses, product names, without the fragments' places);
 - 🔬 the study check of a report sends Europe PMC (EBI) and, with `NCBI_API_KEY`, PubMed (NCBI, USA) only the English and Latin names of the recommended products and the English name and synonyms of the conditions: no message, no profile, no fragment. NCBI also gets the API key, which ties the requests to its account; no e-mail address is sent. The articles and the recommendations are judged by a local vLLM model. The Postgres cache of the check keeps, per AI model, condition ID and product ID, the articles found and what the report says about them, with no patient text (a condition outside the catalog is not cached). Its logs carry only counts, durations and HTTP codes. `EUROPE_PMC_ENABLED=false` together with an empty `NCBI_API_KEY` switches it off;

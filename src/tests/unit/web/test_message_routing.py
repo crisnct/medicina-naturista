@@ -138,7 +138,7 @@ def test_top_returns_names_and_aliases_without_search_or_report(web):
         "### Top 2 produse naturiste — toate categoriile după numărul de afecțiuni din bibliotecă\n"
         "Trimiteți în chat numărul unui produs pentru a vedea lista afecțiunilor la care este util. "
         "De exemplu, trimiteți **1** pentru primul produs din listă.\n\n"
-        "Numărul reprezintă afecțiuni distincte cu recomandări pozitive identificate în surse.\n"
+        "Numărul reprezintă afecțiuni distincte cu mențiuni favorabile identificate în surse.\n"
         "Sunt disponibile 2 produse cu scor pozitiv din cele 20 solicitate.\n"
         "1. **Mușețel** (Matricaria Chamomilla) (denumiri regionale: romaniță, matricea) · "
         "util în 1156 afecțiuni\n"
@@ -205,7 +205,7 @@ def test_top_without_count_asks_then_accepts_count_only(web):
     second = accept(web, "20")
     result = classify(web, second["contextRevision"]).json()
     test.deps.top_herbs.assert_called_once_with(20, "uleiuri esentiale")
-    assert "Nu există produse cu recomandări pozitive" in result["messages"][0]["content"]
+    assert "Nu există produse cu mențiuni favorabile" in result["messages"][0]["content"]
 
     assert "uleiuri esențiale" in result["messages"][0]["content"]
     test.deps.top_herbs.reset_mock()

@@ -139,6 +139,7 @@ from backend.core.source_scope import current_scope, restricted, source_scope
 from backend.core.texts import catalog, public_catalog, tr
 from backend.integrations.gmail import send_report
 from backend.persistence.admin_notices import PostgresAdminNotices
+from backend.persistence.consent_records import PostgresConsentRecords
 from backend.persistence.learning_status import (
     PostgresIndexedSources,
     PostgresLearningSnapshot,
@@ -149,7 +150,7 @@ from backend.reporting.chat import (
     text as _text,
 )
 from backend.reporting.service import create_ranked_pdf, load_report_ranking
-from backend.web.access_logs import OwnerAccessLogFilter
+from backend.web.access_logs import AccessLogFilter
 from backend.web.body_limit import ApiBodyLimitMiddleware
 from backend.web.dependencies import Dependencies
 from backend.web.owner_page import owner_page
@@ -496,18 +497,32 @@ def _consented(request: Request) -> SessionData:
 class ConsentRequest(BaseModel):
     termsAccepted: bool = Field(strict=True)
     healthDataAccepted: bool = Field(strict=True)
+    adultConfirmed: bool = Field(strict=True)
     version: str = Field(max_length=32)
+    # The proof this browser kept from an earlier session; absent when the boxes were just ticked.
+    consentId: str | None = Field(default=None, pattern=r"^[0-9a-f]{16}$")
 
 
-# Both boxes of the consent screen, ticked, for the terms version this build serves.
-@router.post("/api/session/consent", status_code=204)
+# The three boxes of the consent screen, ticked, for the terms version this build serves. A consent
+# just given is recorded as proof (plan G3) and its identifier returned; one kept by the browser must
+# be on record, otherwise the screen has to be shown again.
+@router.post("/api/session/consent")
 def post_consent(payload: ConsentRequest, request: Request):
-    if not (payload.termsAccepted and payload.healthDataAccepted):
+    if not (payload.termsAccepted and payload.healthDataAccepted and payload.adultConfirmed):
         raise ApplicationError("CONSENT_REQUIRED", tr("errors.consent_required"), 403)
     if payload.version != CONSENT_VERSION:
         raise ApplicationError("CONSENT_VERSION", tr("errors.consent_version"), 409)
-    _deps(request).store.record_consent(_current(request), CONSENT_VERSION)
-    return Response(status_code=204)
+    deps = _deps(request)
+    session = _current(request)
+    consent_id = payload.consentId
+    records = deps.consent_records
+    if records is not None:
+        if consent_id is None:
+            consent_id = records.add(CONSENT_VERSION, current_language())
+        elif not records.exists(consent_id, CONSENT_VERSION):
+            raise ApplicationError("CONSENT_REQUIRED", tr("errors.consent_required"), 403)
+    deps.store.record_consent(session, CONSENT_VERSION)
+    return {"consentId": consent_id}
 
 
 @router.post("/api/language")
@@ -596,7 +611,7 @@ def _require_chat_open(request: Request) -> None:
     if ingestion is not None and ingestion.in_progress():
         raise ApplicationError(
             "INGESTION_IN_PROGRESS",
-            tr("errors.ingestion_in_progress", name=tr("interface.hero_doctor_name")),
+            tr("errors.ingestion_in_progress", name=tr("interface.hero_assistant_name")),
             503,
             retry_after=30,
         )
@@ -604,7 +619,7 @@ def _require_chat_open(request: Request) -> None:
     if learning is not None and learning.notice()["inProgress"]:
         raise ApplicationError(
             "LEARNING_IN_PROGRESS",
-            tr("errors.learning_in_progress", name=tr("interface.hero_doctor_name")),
+            tr("errors.learning_in_progress", name=tr("interface.hero_assistant_name")),
             503,
             retry_after=30,
         )
@@ -2090,6 +2105,24 @@ def enter_access(payload: AccessRequest, request: Request):
     return response
 
 
+# "Delete my data" also removes the code from this browser; it stays valid elsewhere until it
+# expires or is revoked. Only the server can remove a cookie no script can read.
+@router.delete("/api/access", status_code=204)
+def leave_access(request: Request):
+    if not _origin_allowed(request, required=True):
+        raise ApplicationError("ORIGIN_FORBIDDEN", tr("errors.origin_forbidden"), 403)
+    settings = _deps(request).settings
+    response = Response(status_code=204)
+    response.delete_cookie(
+        ACCESS_COOKIE,
+        path=settings.public_root_path or "/",
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite="strict",
+    )
+    return response
+
+
 @router.get("/owner")
 def owner_link(request: Request, key: str = ""):
     if request.headers.get("sec-fetch-site") == "cross-site" or not _origin_allowed(request):
@@ -2180,8 +2213,8 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
                     format="%(asctime)s %(levelname)s %(name)s %(message)s",
                 )
                 access_logger = logging.getLogger("uvicorn.access")
-                if not any(isinstance(f, OwnerAccessLogFilter) for f in access_logger.filters):
-                    access_logger.addFilter(OwnerAccessLogFilter())
+                if not any(isinstance(f, AccessLogFilter) for f in access_logger.filters):
+                    access_logger.addFilter(AccessLogFilter())
                 session_store = SessionStore(
                     cfg.temp_dir, cfg.session_idle_seconds, cfg.session_max_seconds, cfg
                 )
@@ -2216,6 +2249,7 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
                     model_runtime=model_runtime,
                     local_models=LocalModels(cfg) if cfg.llm_orchestrator_url else None,
                     admin_notices=PostgresAdminNotices(get_pool),
+                    consent_records=PostgresConsentRecords(get_pool),
                     validate_studies=StudyValidator(cfg)
                     if cfg.europe_pmc_enabled or cfg.ncbi_api_key
                     else None,

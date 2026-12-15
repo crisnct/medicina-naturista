@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-15T08:22:21.042Z",
-    "fileCount": 999,
+    "lastScanned": "2026-12-15T09:59:33.620Z",
+    "fileCount": 1003,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "a352395caec85f4ddc47691bec9f41f354d2055799ff6082a1f160c348a6fd55",
-    "storeUpdatedAt": "2026-12-15T08:22:21.056Z",
-    "rootHash": "ba24a0195a4a61ad"
+    "renderedHash": "f4aebf576c06b970f095c02426ea33f9d80cd72f0787610027b0de9262cd667c",
+    "storeUpdatedAt": "2026-12-15T09:59:33.677Z",
+    "rootHash": "b3f409339814ee68"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -369,222 +369,222 @@
     },
     "src/backend/web/main.py": {
       "description": "FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits.",
-      "tokens": 23342,
-      "hash": "e96e70f1dc9d8a45",
-      "size": 81697,
-      "mtimeMs": 1796847971648.9695,
-      "updatedAt": "2026-12-09T20:26:12.684Z",
+      "tokens": 29114,
+      "hash": "ffae0f4aeadc29d0",
+      "size": 101902,
+      "mtimeMs": 1797328772751.2844,
+      "updatedAt": "2026-12-15T09:59:33.617Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_embed_base",
           "kind": "fn",
-          "startLine": 144,
-          "endLine": 150,
+          "startLine": 196,
+          "endLine": 202,
           "tokens": 66
         },
         {
           "name": "owner_only_message",
           "kind": "fn",
-          "startLine": 151,
-          "endLine": 158,
+          "startLine": 203,
+          "endLine": 210,
           "tokens": 37
         },
         {
           "name": "application_texts",
           "kind": "fn",
-          "startLine": 159,
-          "endLine": 164,
+          "startLine": 211,
+          "endLine": 216,
           "tokens": 76
         },
         {
           "name": "localized_source_label",
           "kind": "fn",
-          "startLine": 165,
-          "endLine": 177,
+          "startLine": 217,
+          "endLine": 229,
           "tokens": 125
         },
         {
           "name": "_category_node_payload",
           "kind": "fn",
-          "startLine": 178,
-          "endLine": 189,
+          "startLine": 230,
+          "endLine": 241,
           "tokens": 117
         },
         {
           "name": "SignalsPayload",
           "kind": "class",
-          "startLine": 190,
-          "endLine": 215,
+          "startLine": 242,
+          "endLine": 267,
           "tokens": 237
         },
         {
           "name": "MessageRequest",
           "kind": "class",
-          "startLine": 216,
-          "endLine": 224,
+          "startLine": 268,
+          "endLine": 276,
           "tokens": 128
         },
         {
           "name": "LocalModelUnloadRequest",
           "kind": "class",
-          "startLine": 225,
-          "endLine": 236,
+          "startLine": 277,
+          "endLine": 288,
           "tokens": 216
         },
         {
           "name": "LearningStartRequest",
           "kind": "class",
-          "startLine": 237,
-          "endLine": 263,
+          "startLine": 289,
+          "endLine": 315,
           "tokens": 319
         },
         {
           "name": "LearningStopRequest",
           "kind": "class",
-          "startLine": 264,
-          "endLine": 276,
+          "startLine": 316,
+          "endLine": 328,
           "tokens": 149
         },
         {
           "name": "GenerateRequest",
           "kind": "class",
-          "startLine": 277,
-          "endLine": 291,
+          "startLine": 329,
+          "endLine": 343,
           "tokens": 246
         },
         {
           "name": "AIActivityResponse",
           "kind": "class",
-          "startLine": 292,
-          "endLine": 300,
+          "startLine": 344,
+          "endLine": 352,
           "tokens": 122
         },
         {
           "name": "ReportDurationEstimateResponse",
           "kind": "class",
-          "startLine": 301,
-          "endLine": 308,
+          "startLine": 353,
+          "endLine": 360,
           "tokens": 74
         },
         {
           "name": "ReportOutputRecommendationResponse",
           "kind": "class",
-          "startLine": 309,
-          "endLine": 316,
+          "startLine": 361,
+          "endLine": 368,
           "tokens": 90
         },
         {
           "name": "ReportBatchEstimateResponse",
           "kind": "class",
-          "startLine": 317,
-          "endLine": 325,
+          "startLine": 369,
+          "endLine": 377,
           "tokens": 89
         },
         {
           "name": "ReportBatchPreviewResponse",
           "kind": "class",
-          "startLine": 326,
-          "endLine": 337,
+          "startLine": 378,
+          "endLine": 389,
           "tokens": 153
         },
         {
           "name": "ResourceCheckResponse",
           "kind": "class",
-          "startLine": 338,
-          "endLine": 350,
+          "startLine": 390,
+          "endLine": 402,
           "tokens": 120
         },
         {
           "name": "ResourceDecisionPayload",
           "kind": "class",
-          "startLine": 351,
-          "endLine": 354,
-          "tokens": 25
+          "startLine": 403,
+          "endLine": 407,
+          "tokens": 50
+        },
+        {
+          "name": "StudyProgressResponse",
+          "kind": "class",
+          "startLine": 408,
+          "endLine": 415,
+          "tokens": 86
+        },
+        {
+          "name": "StudyCacheClearRequest",
+          "kind": "class",
+          "startLine": 416,
+          "endLine": 421,
+          "tokens": 47
         },
         {
           "name": "GenerateResponse",
           "kind": "class",
-          "startLine": 355,
-          "endLine": 393,
-          "tokens": 416
+          "startLine": 422,
+          "endLine": 461,
+          "tokens": 430
         },
         {
           "name": "_deps",
           "kind": "fn",
-          "startLine": 394,
-          "endLine": 397,
+          "startLine": 462,
+          "endLine": 465,
           "tokens": 26
         },
         {
           "name": "_identity",
           "kind": "fn",
-          "startLine": 398,
-          "endLine": 409,
+          "startLine": 466,
+          "endLine": 477,
           "tokens": 135
         },
         {
           "name": "_current",
           "kind": "fn",
-          "startLine": 410,
-          "endLine": 421,
-          "tokens": 176
+          "startLine": 478,
+          "endLine": 492,
+          "tokens": 198
         },
         {
           "name": "_consented",
           "kind": "fn",
-          "startLine": 422,
-          "endLine": 425,
+          "startLine": 493,
+          "endLine": 496,
           "tokens": 27
         },
         {
           "name": "ConsentRequest",
           "kind": "class",
-          "startLine": 426,
-          "endLine": 433,
-          "tokens": 88
+          "startLine": 497,
+          "endLine": 509,
+          "tokens": 197
         },
         {
           "name": "post_consent",
           "kind": "fn",
-          "startLine": 434,
-          "endLine": 443,
-          "tokens": 140
+          "startLine": 510,
+          "endLine": 528,
+          "tokens": 260
         },
         {
           "name": "change_language",
           "kind": "fn",
-          "startLine": 444,
-          "endLine": 449,
+          "startLine": 529,
+          "endLine": 534,
           "tokens": 53
         },
         {
           "name": "_client_ip",
           "kind": "fn",
-          "startLine": 450,
-          "endLine": 455,
+          "startLine": 535,
+          "endLine": 540,
           "tokens": 74
         },
         {
           "name": "_application_error_response",
           "kind": "fn",
-          "startLine": 456,
-          "endLine": 464,
-          "tokens": 109
-        },
-        {
-          "name": "_revision",
-          "kind": "fn",
-          "startLine": 465,
-          "endLine": 477,
-          "tokens": 103
-        },
-        {
-          "name": "_cancelled",
-          "kind": "fn",
-          "startLine": 478,
-          "endLine": 2064,
-          "tokens": 18112
+          "startLine": 541,
+          "endLine": 2565,
+          "tokens": 23149
         }
       ]
     },
@@ -21585,21 +21585,21 @@
       ]
     },
     "src/backend/core/consent.py": {
-      "description": "Version of the terms and privacy text the consent screen shows.",
-      "tokens": 83,
-      "hash": "b4ade2ae642d568c",
-      "size": 290,
-      "mtimeMs": 1796552885575.1472,
-      "updatedAt": "2026-12-06T10:28:05.813Z",
+      "description": "Version of the terms and privacy text the consent screen shows, and the proof of each consent.",
+      "tokens": 185,
+      "hash": "52bc8b6476184415",
+      "size": 645,
+      "mtimeMs": 1797326731667.7927,
+      "updatedAt": "2026-12-15T09:25:31.916Z",
       "source": "hook"
     },
     "src/frontend/lib/consent.ts": {
-      "description": "What the user accepted on the consent screen is kept in this browser for 30 days. The server",
-      "tokens": 380,
-      "hash": "1c2cb0c39d7b34df",
-      "size": 1330,
-      "mtimeMs": 1796553464371.9404,
-      "updatedAt": "2026-12-06T10:37:44.613Z",
+      "description": "What the user accepted on the consent screen is kept in this browser for as long as the access",
+      "tokens": 444,
+      "hash": "bd3ad4bb4b353869",
+      "size": 1551,
+      "mtimeMs": 1797326763544.4307,
+      "updatedAt": "2026-12-15T09:26:04.398Z",
       "source": "hook"
     },
     "src/tests/support/consent.py": {
@@ -21612,40 +21612,47 @@
       "source": "hook"
     },
     "src/frontend/lib/legalContent.ts": {
-      "description": "The two legal pages, in Romanian only (the law that governs them is Romanian). Fill in the",
-      "tokens": 3766,
-      "hash": "f06d793d35a93eef",
-      "size": 13619,
-      "mtimeMs": 1796553650250.291,
-      "updatedAt": "2026-12-06T10:40:50.516Z",
+      "description": "The two legal pages, in Romanian and English (plan 2026-12-13, G7); the Romanian text governs.",
+      "tokens": 7973,
+      "hash": "4179ae5869682995",
+      "size": 28436,
+      "mtimeMs": 1797327077983.802,
+      "updatedAt": "2026-12-15T09:31:18.215Z",
       "source": "hook",
       "symbols": [
         {
           "name": "LegalItem",
           "kind": "section",
-          "startLine": 10,
-          "endLine": 11,
+          "startLine": 12,
+          "endLine": 13,
           "tokens": 48
         },
         {
           "name": "LegalSection",
           "kind": "section",
-          "startLine": 12,
-          "endLine": 12,
+          "startLine": 14,
+          "endLine": 14,
           "tokens": 20
         },
         {
           "name": "LegalDocument",
           "kind": "section",
-          "startLine": 13,
-          "endLine": 181,
-          "tokens": 3461
+          "startLine": 15,
+          "endLine": 15,
+          "tokens": 22
+        },
+        {
+          "name": "LegalTexts",
+          "kind": "section",
+          "startLine": 16,
+          "endLine": 373,
+          "tokens": 7685
         },
         {
           "name": "legalPageFromHash",
           "kind": "fn",
-          "startLine": 182,
-          "endLine": 186,
+          "startLine": 374,
+          "endLine": 378,
           "tokens": 52
         }
       ]
@@ -29834,6 +29841,74 @@
       "mtimeMs": 1797255554762.6665,
       "updatedAt": "2026-12-14T13:39:14.983Z",
       "source": "hook"
+    },
+    "src/backend/web/access_logs.py": {
+      "description": "Keep personal data out of the access log: no client address and no owner query string.",
+      "tokens": 238,
+      "hash": "3113dc74a3ba383f",
+      "size": 831,
+      "mtimeMs": 1797326655037.5164,
+      "updatedAt": "2026-12-15T09:24:15.306Z",
+      "source": "hook"
+    },
+    "src/backend/migrations/089_consent_records.sql": {
+      "description": "Proof of each consent given on the consent screen (plan 2026-12-13, G3; GDPR art. 7(1)). A row",
+      "tokens": 295,
+      "hash": "6a6ad2daa455a159",
+      "size": 1106,
+      "mtimeMs": 1797326715725.3604,
+      "updatedAt": "2026-12-15T09:25:15.983Z",
+      "source": "hook"
+    },
+    "src/backend/persistence/consent_records.py": {
+      "description": "The proof of the consents given on the consent screen (migration 089, plan 2026-12-13 G3).",
+      "tokens": 650,
+      "hash": "e3f7039b30783676",
+      "size": 2275,
+      "mtimeMs": 1797326726931.9324,
+      "updatedAt": "2026-12-15T09:25:27.170Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_unavailable",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 23,
+          "tokens": 45
+        },
+        {
+          "name": "PostgresConsentRecords",
+          "kind": "class",
+          "startLine": 24,
+          "endLine": 58,
+          "tokens": 471
+        }
+      ]
+    },
+    "aiWork/etapa2/edit_texts.py": {
+      "description": "Stage 2 of the legal plan: text keys in both catalogs (one-off, run once).",
+      "tokens": 4098,
+      "hash": "e8287d12ab6dc8a9",
+      "size": 14557,
+      "mtimeMs": 1797326923462.3125,
+      "updatedAt": "2026-12-15T09:28:43.717Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "quote",
+          "kind": "fn",
+          "startLine": 165,
+          "endLine": 169,
+          "tokens": 32
+        },
+        {
+          "name": "edit",
+          "kind": "fn",
+          "startLine": 170,
+          "endLine": 230,
+          "tokens": 700
+        }
+      ]
     }
   },
   "preamble": [
