@@ -16,6 +16,11 @@ class OperationCancelled(Exception):
     """A closed, superseded or timed-out operation must discard its result."""
 
 
+class OperationTimedOut(OperationCancelled):
+    """The operation's time budget ran out: a cancellation everywhere, except where a stop and a
+    timeout must read differently (levels 1 and 2 record it as a failure, plan 2026-12-15, P5)."""
+
+
 class LocalModelBusy(Exception):
     """The memory a local model needs is held by a model in use (a running report, vllm-embed,
     vllm-translate); the chat waits and asks again."""

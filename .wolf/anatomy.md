@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-15T11:57:56.188Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-15T12:02:13.847Z
 > Files: 1005 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -139,7 +139,7 @@
 - `2026-12-14-graf-l3-noduri-si-muchii-noi.md` — Plan: graful L3 - noduri si muchii noi (~3693 tok)
 - `2026-12-14-ingerare-surse-din-ui.md` — Plan: sectiunea "Surse" - ingerarea PDF-urilor din interfata (~4069 tok)
 - `2026-12-14-memorie-agenti-openwolf.md` — Memorie pe termen lung pentru agentii de dezvoltare (~535 tok)
-- `2026-12-15-revizuire-l0-l7-constatari.md` — Revizuire L0-L7: constatari si propuneri (~14966 tok)
+- `2026-12-15-revizuire-l0-l7-constatari.md` — Revizuire L0-L7: constatari si propuneri (~15082 tok)
 - `plan-atentionari-din-sursa-migrare.md` — Plan: atentionari si contraindicatii dintr-o sursa documentara, inserate printr-o migrare (~10369 tok)
 - `plan-effort-generare-raport.md` — Plan: selector de effort AI la generarea raportului (~3459 tok)
 - `plan-extindere-atentionari-contraindicatii-interactiuni.md` — Plan: refacerea atentionarilor, contraindicatiilor si interactiunilor per produs naturist (~7102 tok)
@@ -970,7 +970,7 @@
 - `herb_association_scope.py` — Verify local disease identities and source boundaries without fuzzy equivalence. (~2170 tok)
 - `herb_caution_projection.py` — Project warnings locally from existing rules and validated model responses; never infer. (~2968 tok)
 - `herb_caution_repository.py` — Persist local warning projections and publish compatible positive/caution generations atomically. (~4798 tok)
-- `herb_condition_scores.py` — Precompute L1, L2 and L3 per product and condition for the active positive generation. (~1572 tok)
+- `herb_condition_scores.py` — Precompute N1, N2 and N3 per product and condition for the active positive generation. (~1707 tok)
 - `herb_conditions.py` — Read a product's positive conditions from the same published generation as its ranking. (~1926 tok)
 - `herb_display.py` — Restore unambiguous product spellings using the operation's bundled dictionary. (~528 tok)
 - `herb_evidence.py` — Read complete source fragments from one published positive-association generation. (~2852 tok)
@@ -1278,7 +1278,7 @@
 - `backup_database.bat` (~552 tok)
 - `backup_database.ps1` — Declares Invoke (~403 tok)
 - `build_hybrid_index.py` — Incrementally sync a traceable, local-only hybrid index for a Markdown (~20872 tok)
-- `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 3 to 7, and the (~22562 tok)
+- `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 3 to 7, and the (~22470 tok)
 - `caution_herb_ranking.py` — Prepare and publish warning projections using indexed data and caches only, without AI. (~284 tok)
 - `clean_documents.py` — Rewrite Markdown source files in place so that the fragments sent to the AI (~20376 tok)
 - `colibri_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the Colibri host agent. (~622 tok)

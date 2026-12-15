@@ -403,9 +403,11 @@ def refresh_positive_ranking(
     on_progress: Callable[[Mapping[str, Any]], None] | None = None,
     herb_limit: int | None = None,
     start_model: Callable[[], None] = lambda: None,
+    before_publish: Callable[[str], None] = lambda _run_id: None,
 ) -> dict:
     # `start_model` runs only when the analysis finds relations to ask: with every answer cached the
-    # run is prepared and published without the model.
+    # run is prepared and published without the model. `before_publish` gets the prepared run while
+    # the published ranking still stands (the condition scores, plan 2026-12-15, P4).
     hooks: dict[str, Any] = {} if cancel is None else {"cancel": cancel}
     analysis = run_positive_ranking(settings, analyze=True, **hooks)
     options: dict[str, Any] = dict(hooks)
@@ -420,6 +422,7 @@ def refresh_positive_ranking(
     prepared = run_positive_ranking(settings, **options)
     if prepared.get("status") == "warmed":
         return prepared
+    before_publish(prepared["run_id"])
     published = run_positive_ranking(settings, publish=prepared["run_id"], **hooks)
     # Publication sends no classification requests; retain the preparation total in the summary.
     published["stage_seconds"] = {

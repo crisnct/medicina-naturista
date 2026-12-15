@@ -21,7 +21,7 @@ from typing import Any
 from backend.ai.knowledge_index_levels import safety_model, safety_prompt_sha256
 from backend.ai.knowledge_repository import KnowledgeRepository
 from backend.config import Settings, safety_vllm_choice
-from backend.core.errors import OperationCancelled
+from backend.core.errors import ApplicationError, OperationCancelled, OperationTimedOut
 from backend.core.language import LANGUAGES, RANKING_LANGUAGE, language_scope
 from backend.core.learning import SAFETY_LEVEL, dataset_counters
 from scripts.build_knowledge import BuildStopped, StopSignal
@@ -105,6 +105,14 @@ def build_safety(
             if prepared.get("status") != "warmed":
                 for run_id in (prepared["run_id_ro"], prepared["run_id_en"]):
                     run_safety_index(settings, publish=run_id)
+    except OperationTimedOut as exc:
+        # The time budget, not the admin, stopped it (P5): a failure, resumed from the cache.
+        finished.set()
+        _finish(repository, runs, counters, figures, "failed")
+        raise ApplicationError(
+            "KNOWLEDGE_TIME_BUDGET_EXPIRED",
+            f"HERB_SAFETY_BUILD_TIMEOUT_SECONDS={settings.herb_safety_build_timeout_seconds} ran out",
+        ) from exc
     except OperationCancelled:
         finished.set()
         _finish(repository, runs, counters, figures, "paused")

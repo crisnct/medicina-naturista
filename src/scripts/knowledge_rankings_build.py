@@ -22,7 +22,7 @@ import httpx
 from backend.ai.knowledge_index_levels import positive_prompt_sha256
 from backend.ai.knowledge_repository import KnowledgeRepository
 from backend.config import Settings
-from backend.core.errors import OperationCancelled
+from backend.core.errors import ApplicationError, OperationCancelled, OperationTimedOut
 from backend.core.language import Language
 from backend.core.learning import POSITIVE_LEVEL, dataset_counters
 from scripts.build_knowledge import BuildStopped, StopSignal
@@ -133,6 +133,17 @@ def build_rankings(
         repository.start_run(run_id, totals[1], totals[0])
         repository.progress(run_id, totals[0], counters)
 
+    scores: dict[str, Any] = {}
+
+    # The scores of the prepared run, before it replaces the published one (P4): a failure leaves
+    # the published ranking and its condition tops as they were.
+    def score(prepared_run: str) -> None:
+        counters["phase"] = "scores"
+        repository.progress(run_id, totals[0], counters)
+        scored = time.monotonic()
+        scores.update(rebuild_condition_scores(prepared_run))
+        counters["scores_seconds"] = round(time.monotonic() - scored, 1)
+
     try:
         summary = refresh_positive_ranking(
             settings,
@@ -141,6 +152,7 @@ def build_rankings(
             herb_limit=size,
             # Only when there is something to ask.
             start_model=start_model,
+            before_publish=score,
         )
         if summary.get("status") == "warmed":
             # A run on part of the plants only fills the cache: nothing to rank or publish, the
@@ -162,14 +174,18 @@ def build_rankings(
             }
         # A run that went on as one on all the plants is not "on N plants".
         counters.pop("dataset_size", None)
-        counters["phase"] = "scores"
-        repository.progress(run_id, totals[0], counters)
-        scored = time.monotonic()
-        scores = rebuild_condition_scores()
         counters["stage_seconds"] = {
             **summary.get("stage_seconds", {}),
-            "scores": round(time.monotonic() - scored, 1),
+            "scores": counters.pop("scores_seconds", 0.0),
         }
+    except OperationTimedOut as exc:
+        # The time budget, not the admin, stopped it (P5): a failure, resumed from the cache.
+        _finish(repository, run_id, totals, counters, "failed")
+        raise ApplicationError(
+            "KNOWLEDGE_TIME_BUDGET_EXPIRED",
+            "HERB_ASSOCIATION_BUILD_TIMEOUT_SECONDS="
+            f"{settings.herb_association_build_timeout_seconds} ran out",
+        ) from exc
     except OperationCancelled:
         _finish(repository, run_id, totals, counters, "paused")
         raise BuildStopped() from None

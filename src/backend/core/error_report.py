@@ -14,6 +14,8 @@ from collections.abc import Mapping
 from datetime import UTC, datetime
 from typing import Any
 
+from backend.core.errors import ApplicationError
+
 # Environment variables whose values are secrets, by the words in their names.
 SECRET_NAME = re.compile(r"PASSWORD|SECRET|TOKEN|KEY", re.IGNORECASE)
 # The password of a connection URL: scheme://user:password@host.
@@ -49,6 +51,9 @@ def error_report(
 ) -> dict[str, Any]:
     code, _, detail = str(error).partition(":")
     has_code = bool(re.fullmatch(r"[A-Z][A-Z0-9_]+", code)) and bool(detail)
+    # An application error carries its code apart from its (translated) message.
+    if isinstance(error, ApplicationError):
+        code, has_code = error.code, True
     trace = "".join(traceback.format_exception(error))
     if len(trace) > MAX_TRACE_CHARS:
         trace = "...\n" + trace[-MAX_TRACE_CHARS:]

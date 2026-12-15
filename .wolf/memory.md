@@ -6440,3 +6440,8 @@ description: chronological action log per session, consolidated weekly
 | 13:57 | Edited README.md | 1→3 lines | ~76 |
 <!-- session:MTc4ZmZiMDEtYmUxYy00ZjdkLWIwMDYtMjFiZjBhMGI0YmE5 -->
 | 2026-12-15T11:57:57.264Z | P3: L1 publication now deletes superseded runs like L2 (ready inactive + unfinished older than the published one) via PositiveRepository.delete_superseded, called from positive_herb_ranking.py after caution and safety publication; integration test adjusted (conflict via repository.publish, stale check on the resumed run) | src/backend/ai/herb_positive_repository.py,src/scripts/positive_herb_ranking.py,src/tests/integration/test_herb_conditions.py,README.md | ruff and mypy pass; tests not run; existing 30 old runs go at the next publication |
+| 14:00 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | 1→3 lines | ~67 |
+| 14:01 | Edited src/backend/ai/herb_condition_scores.py | transaction() → waiting_write() | ~219 |
+| 14:02 | Edited src/scripts/build_knowledge.py | 3→7 lines | ~117 |
+<!-- session:MTc4ZmZiMDEtYmUxYy00ZjdkLWIwMDYtMjFiZjBhMGI0YmE5 -->
+| 2026-12-15T12:04:18.384Z | P4: level 1 condition scores computed for the prepared run before publication with waiting_write; IndexUnavailable now notified and recorded for every level with its code. P5: OperationTimedOut subclass raised on budget expiry; levels 1 and 2 record it as failed with KNOWLEDGE_TIME_BUDGET_EXPIRED | src/backend/ai/herb_condition_scores.py,src/scripts/positive_herb_ranking.py,src/scripts/knowledge_rankings_build.py,src/scripts/knowledge_safety_build.py,src/scripts/build_knowledge.py,src/backend/core/errors.py,src/backend/core/operation_context.py,src/backend/core/error_report.py | ruff and mypy pass; tests not run |

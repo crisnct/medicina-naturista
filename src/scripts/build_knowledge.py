@@ -102,6 +102,7 @@ from backend.ai.knowledge_repository import Fragment, IndexSnapshot, KnowledgeRe
 from backend.ai.vllm_embed_server import running_embedding_server
 from backend.config import Settings, configure_settings, knowledge_languages
 from backend.core.admin_notices import REJECTION_MIN_CANDIDATES, REJECTION_SHARE_ALERT
+from backend.core.errors import ApplicationError
 from backend.core.language import LANGUAGES, RANKING_LANGUAGE, Language, language_scope
 from backend.core.learning import (
     FORMULA_LEVEL,
@@ -1645,6 +1646,8 @@ def notify_interrupted(
             },
         )
         return
+    if isinstance(error, ApplicationError):
+        code, detail = error.code, error.message
     repository.notify(
         "learning_failed",
         {"level": level, "language": language, "error": code if detail else type(error).__name__},
@@ -1834,6 +1837,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return STOPPED_EXIT
     except IndexUnavailable as exc:
         print(f"{exc.code}: the index is being rebuilt or needs a resync", file=sys.stderr)
+        # The admin sees it like any other failure (plan 2026-12-15, P4).
+        if arguments.sample is None:
+            notify_interrupted(repository, arguments.level, language, exc, stop)
+            record_failure(repository, arguments.level, language, exc)
         return 1
     except Exception as exc:
         if arguments.sample is None:

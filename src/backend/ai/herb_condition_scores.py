@@ -61,15 +61,20 @@ def _text_fragments(
     return counts
 
 
-def rebuild_condition_scores(repository: PositiveRepository | None = None) -> dict:
-    """Replace the scores of the active positive run of the current language; no inference."""
-    with (repository or PositiveRepository()).transaction(write=True) as connection:
-        row = connection.execute(
-            "SELECT value FROM sync_metadata WHERE key=%s", (active_key(),)
-        ).fetchone()
-        if row is None:
-            raise ValueError("CONDITION_SCORES_NO_ACTIVE_RUN")
-        run_id = row[0]
+def rebuild_condition_scores(
+    run_id: str | None = None, repository: PositiveRepository | None = None
+) -> dict:
+    """Replace the scores of a positive run, by default the active one of the current language; no
+    inference. The level 1 build scores its prepared run before publishing it (plan 2026-12-15, P4),
+    so a failure leaves the published ranking and its scores as they were."""
+    with (repository or PositiveRepository()).waiting_write() as connection:
+        if run_id is None:
+            row = connection.execute(
+                "SELECT value FROM sync_metadata WHERE key=%s", (active_key(),)
+            ).fetchone()
+            if row is None:
+                raise ValueError("CONDITION_SCORES_NO_ACTIVE_RUN")
+            run_id = row[0]
         data = snapshot(connection)
         _, herb_ids, _, names, _, _ = read_index_catalogs(connection)
         matcher = NameMatcher(

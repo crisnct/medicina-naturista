@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
 from backend.core.contracts import ReportBatchCallback
-from backend.core.errors import OperationCancelled
+from backend.core.errors import OperationCancelled, OperationTimedOut
 from backend.core.language import Language, current_language, language_scope
 from backend.core.report_metrics import ReportBatchUsage
 from backend.core.report_models import ReportEffort
@@ -57,7 +57,7 @@ class OperationBudget:
         self.checkpoint()
         remaining = self.deadline - self.clock()
         if remaining <= 0:
-            raise OperationCancelled()
+            raise OperationTimedOut()
         return remaining
 
 

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-15T11:57:56.188Z",
+    "lastScanned": "2026-12-15T12:02:13.847Z",
     "fileCount": 1005,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "6a0db41dff9032a23198f797d22668a9f0178f7b10c02bdc65d85391f79c157f",
-    "storeUpdatedAt": "2026-12-15T11:57:56.201Z",
-    "rootHash": "c90e771bb75b5bb7"
+    "renderedHash": "ed5df4496ac160a2a68a094c205d1e825924a86be9f828274abfd077aa783e42",
+    "storeUpdatedAt": "2026-12-15T12:02:13.860Z",
+    "rootHash": "c5d32be349ead274"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -9413,27 +9413,27 @@
       "source": "hook"
     },
     "src/backend/ai/herb_condition_scores.py": {
-      "description": "Precompute L1, L2 and L3 per product and condition for the active positive generation.",
-      "tokens": 1572,
-      "hash": "52f9a3fef3be0b06",
-      "size": 5499,
-      "mtimeMs": 1793556123221.8313,
-      "updatedAt": "2026-11-01T18:02:03.419Z",
+      "description": "Precompute N1, N2 and N3 per product and condition for the active positive generation.",
+      "tokens": 1707,
+      "hash": "3a95b76849644696",
+      "size": 5972,
+      "mtimeMs": 1797336112925.7966,
+      "updatedAt": "2026-12-15T12:01:53.387Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_text_fragments",
           "kind": "fn",
-          "startLine": 27,
-          "endLine": 58,
+          "startLine": 32,
+          "endLine": 63,
           "tokens": 318
         },
         {
           "name": "rebuild_condition_scores",
           "kind": "fn",
-          "startLine": 59,
-          "endLine": 129,
-          "tokens": 938
+          "startLine": 64,
+          "endLine": 146,
+          "tokens": 1061
         }
       ]
     },
@@ -15887,11 +15887,11 @@
     },
     "src/scripts/build_knowledge.py": {
       "description": "Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 3 to 7, and the",
-      "tokens": 22562,
-      "hash": "31aa22e879cd0f4d",
-      "size": 78974,
-      "mtimeMs": 1797322708142.0166,
-      "updatedAt": "2026-12-15T08:18:28.410Z",
+      "tokens": 22470,
+      "hash": "7feb39c7942b46c3",
+      "size": 78652,
+      "mtimeMs": 1797336133557.7014,
+      "updatedAt": "2026-12-15T12:02:13.847Z",
       "source": "hook",
       "symbols": [
         {
@@ -16045,43 +16045,43 @@
           "name": "parse_args",
           "kind": "fn",
           "startLine": 1500,
-          "endLine": 1561,
-          "tokens": 723
+          "endLine": 1554,
+          "tokens": 628
         },
         {
           "name": "notify_finished",
           "kind": "fn",
-          "startLine": 1562,
-          "endLine": 1606,
+          "startLine": 1555,
+          "endLine": 1599,
           "tokens": 482
         },
         {
           "name": "record_failure",
           "kind": "fn",
-          "startLine": 1607,
-          "endLine": 1625,
+          "startLine": 1600,
+          "endLine": 1618,
           "tokens": 259
         },
         {
           "name": "notify_interrupted",
           "kind": "fn",
-          "startLine": 1626,
-          "endLine": 1661,
+          "startLine": 1619,
+          "endLine": 1654,
           "tokens": 354
         },
         {
           "name": "analyze_index_level",
           "kind": "fn",
-          "startLine": 1662,
-          "endLine": 1677,
+          "startLine": 1655,
+          "endLine": 1670,
           "tokens": 162
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 1678,
-          "endLine": 1867,
-          "tokens": 2446
+          "startLine": 1671,
+          "endLine": 1858,
+          "tokens": 2450
         }
       ]
     },
@@ -29954,11 +29954,11 @@
     },
     "aiPlans/2026-12-15-revizuire-l0-l7-constatari.md": {
       "description": "Revizuire L0-L7: constatari si propuneri",
-      "tokens": 14966,
-      "hash": "07d79d6ef5eae5e0",
-      "size": 60089,
-      "mtimeMs": 1797331668890.733,
-      "updatedAt": "2026-12-15T10:47:49.122Z",
+      "tokens": 15082,
+      "hash": "0133526ccf4bfa1a",
+      "size": 60552,
+      "mtimeMs": 1797336050293.468,
+      "updatedAt": "2026-12-15T12:00:50.551Z",
       "source": "hook"
     },
     "src/backend/migrations/090_herb_positive_pair_state.sql": {
