@@ -28,7 +28,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-# The method measured in aiWork/e15-kge (plan 6.6.1); its hash is part of the level-4 prompt hash.
+# The method measured in aiWork/e15-kge (plan 6.6.1). A change that alters the scores bumps
+# KGE_VERSION in backend/ai/knowledge_kge.py, which makes the published level 6 outdated.
 DIM = 200
 EPOCHS = 60
 BATCH = 1000

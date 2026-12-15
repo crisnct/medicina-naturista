@@ -6408,3 +6408,28 @@ description: chronological action log per session, consolidated weekly
 <!-- session:NmM3MDE4YTAtNmM4OC00MDQ2LWIwMWUtMDE4ZThlMjVhYWE5 -->
 | 2026-12-15T09:58:44.192Z | Legal stage 2: rename to Mos Cuisor, three consent boxes, consent_records proof (migration 089), RO/EN legal pages, public profile, no IP in access log, cautious wording | src/frontend/lib/legalContent.ts,src/backend/persistence/consent_records.py,src/backend/web/main.py,src/backend/web/access_logs.py,src/backend/resources/texts.ro.toml,src/backend/resources/texts.en.toml,docker-compose.yaml | ruff, mypy, tsc, manage_texts pass; tests not run |
 | 11:59 | Edited src/backend/web/main.py | modified leave_access() | ~210 |
+
+## Session: 2026-12-15 12:28
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 12:41 | Created aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | — | ~15202 |
+| 12:47 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | 1→5 lines | ~87 |
+
+## Session: 2026-12-15 12:48
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 12:56 | Edited src/backend/ai/herb_positive_repository.py | "CASE WHEN bool_or(label=" → "CASE WHEN bool_or(label I" | ~42 |
+| 12:56 | Created src/backend/migrations/090_herb_positive_pair_state.sql | — | ~385 |
+| 13:02 | Edited README.md | 3→4 lines | ~87 |
+<!-- session:MTc4ZmZiMDEtYmUxYy00ZjdkLWIwMDYtMjFiZjBhMGI0YmE5 -->
+| 2026-12-15T11:02:18.324Z | P2: L1 pair is positive when any evidence is positive or mixed (caution no longer hides it); migration 090 recomputed state and rankings for all runs and replaced the state CHECKs; README and test_herb_conditions assertions updated | src/backend/ai/herb_positive_repository.py,src/backend/migrations/090_herb_positive_pair_state.sql,src/tests/integration/test_herb_conditions.py,README.md | ruff and mypy pass; migration applied on the real database (7060 positive pairs in the active run); tests not run |
+| 13:50 | Edited src/backend/ai/herb_association_classification.py | removed 14 lines | ~40 |
+| 13:50 | Edited src/backend/ai/herb_association_rules.py | modified version() | ~118 |
+| 13:50 | Edited src/backend/ai/herb_association_rules.py | 2→2 lines | ~50 |
+| 13:50 | Edited src/backend/ai/knowledge_kge.py | meaning() → explanation() | ~58 |
+| 13:50 | Edited src/backend/ai/knowledge_kge.py | modified method_sha256() | ~95 |
+| 13:51 | Edited src/scripts/kge_worker.py | 1→2 lines | ~52 |
+<!-- session:MTc4ZmZiMDEtYmUxYy00ZjdkLWIwMDYtMjFiZjBhMGI0YmE5 -->
+| 2026-12-15T11:51:41.602Z | C1: replaced code-file hashes with explicit versions: L1 semantic_config keeps RULES_VERSION and prompt hashes only (cache_semantics removed); KGE method hash drops kge_worker.py bytes, KGE_VERSION only; rules and docs updated | src/backend/ai/herb_association_classification.py,src/backend/ai/herb_association_rules.py,src/backend/ai/knowledge_kge.py,src/scripts/kge_worker.py,.claude/rules/learning-levels.md,README.md | ruff and mypy pass; tests not run |

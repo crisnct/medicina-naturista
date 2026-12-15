@@ -282,17 +282,6 @@ def semantic_config(settings: Settings) -> dict[str, Any]:
         "schema": SCHEMA_VERSION,
         "prompt": content_hash(read_prompt(PROMPT_PATH)),
         "transport": content_hash(read_prompt(TRANSPORT_PATH)),
-        "transport_policy": content_hash(Path(__file__).read_text(encoding="utf-8")),
-        "rules_policy": content_hash(
-            Path(__file__).with_name("herb_association_rules.py").read_text(encoding="utf-8")
-        ),
-        "catalog_policy": content_hash(
-            Path(__file__).with_name("herb_positive_repository.py").read_text(encoding="utf-8")
-        ),
-        "cache_semantics": 7,
-        "scope_policy": content_hash(
-            Path(__file__).with_name("herb_association_scope.py").read_text(encoding="utf-8")
-        ),
         "model": settings.herb_association_ai_model,
         "context": settings.herb_association_ai_context_tokens,
         "temperature": 0,

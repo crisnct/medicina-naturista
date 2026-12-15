@@ -49,7 +49,8 @@ INTERPRETER = (
 CACHE_DIR = PROJECT_ROOT / "var" / "kge"
 # The newest trainings kept in the cache (one per level-3 graph a run read).
 CACHE_KEEP = 3
-# Bumped when the triples or the scores change meaning (the worker's own constants are hashed too).
+# Bump it whenever a change alters the scores: in scripts/kge_worker.py (its constants included),
+# the triples or the explanation (plan 2026-12-15, C1). Comments and refactors need none.
 # 2: the graph of consolidation 7, with its `form_of` edges and without the warnings.
 KGE_VERSION = 2
 HELPS = "helps"
@@ -75,13 +76,12 @@ class KgeUnavailable(RuntimeError):
         super().__init__(f"KNOWLEDGE_KGE_UNAVAILABLE: {detail}")
 
 
-# The method's hash, part of the level-6 prompt hash: a change to the worker, the triples or the
-# explanation makes the published level 6 outdated. Line endings do not count (a Windows checkout).
+# The method's hash, part of the level-6 prompt hash: a new KGE_VERSION or constant makes the
+# published level 6 outdated.
 @functools.cache
 def method_sha256() -> str:
-    worker = WORKER.read_bytes().replace(b"\r\n", b"\n") if WORKER.is_file() else b""
     constants = [KGE_VERSION, HELPS, CO_MENTIONED, CONVERGENCE_TOP, NEIGHBOURS, SHARED_SHOWN]
-    return hashlib.sha256(worker + json.dumps(constants).encode()).hexdigest()
+    return hashlib.sha256(json.dumps(constants).encode()).hexdigest()
 
 
 def _clean(label: str) -> str:

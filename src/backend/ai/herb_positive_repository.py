@@ -501,7 +501,7 @@ class PositiveRepository:
                 "INSERT INTO herb_positive_pairs SELECT run_id,herb_id,medical_condition_id,"
                 "count(*) FILTER(WHERE label='positive'),count(*) FILTER(WHERE label='caution'),"
                 "count(*) FILTER(WHERE label='mixed'),count(*) FILTER(WHERE label='unclear'),"
-                "CASE WHEN bool_or(label='mixed') OR (bool_or(label='positive') AND bool_or(label='caution')) THEN 'mixed' WHEN bool_or(label='positive') THEN 'positive' WHEN bool_or(label='caution') THEN 'caution' ELSE 'unclear' END "
+                "CASE WHEN bool_or(label IN ('positive','mixed')) THEN 'positive' WHEN bool_or(label='caution') THEN 'caution' ELSE 'unclear' END "
                 "FROM herb_positive_evidence WHERE run_id=%s GROUP BY run_id,herb_id,medical_condition_id",
                 (run_id,),
             )

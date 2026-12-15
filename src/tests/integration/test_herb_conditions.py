@@ -656,7 +656,7 @@ def test_top_limits_species_before_alias_join_and_orders_ties(catalog):
                 ).fetchone()[0]
                 == "preparing"
             )
-        assert len(list_top_herbs(300)) == 4
+        assert len(list_top_herbs(300)) == 6
         failing_client.complete_json.side_effect = classify_source
         with pytest.raises(ValueError, match="POSITIVE_REQUEST_LIMIT"):
             run_positive_ranking(bounded, resume=failed_run)
@@ -666,24 +666,30 @@ def test_top_limits_species_before_alias_join_and_orders_ties(catalog):
         )
         assert resumed["requests"] == 1 and resumed["cache_hits"] == 2
         assert failing_client.complete_json.call_count == 3 + resumed["warnings_only_ai_requests"]
-    assert len(list_top_herbs(300)) == 4
+    assert len(list_top_herbs(300)) == 6
     assert [row["latin"] for row in list_top_herbs(2)] == [
         "matricaria chamomilla",
         "chamaemelum nobile",
     ]
     assert all(row["ranking"] == 1 for row in list_top_herbs(300))
     assert len(list_top_herbs(100, "fructe")) == 2
-    assert list_top_herbs(100, "cereale") == []
+    assert [row["latin"] for row in list_top_herbs(100, "cereale")] == ["cerealis fictiva"]
     assert list_top_herbs(100, "seminte") == []
     assert lookup_herb_conditions("matricaria chamomilla")["entriesCount"] == 1
-    assert lookup_herb_conditions("mentha aquatica")["entriesCount"] == 0
-    assert lookup_herb_conditions("cereala sintetica")["conditions"] == []
+    # A caution in negative.md no longer hides the recommendation in positive.md (P2).
+    assert lookup_herb_conditions("mentha aquatica")["entriesCount"] == 1
+    assert [c["name"] for c in lookup_herb_conditions("cereala sintetica")["conditions"]] == [
+        "Zorbita"
+    ]
     positive = lookup_herb_conditions("matricaria chamomilla")
     page = lookup_herb_evidence(positive["herbId"], positive["positiveRunId"])
     assert page["fragmentsCount"] == 1
     assert [item["document"] for item in page["fragments"]] == ["positive.md"]
     mixed = lookup_herb_conditions("mentha aquatica")
-    assert lookup_herb_evidence(mixed["herbId"], mixed["positiveRunId"])["fragments"] == []
+    assert "positive.md" in {
+        item["document"]
+        for item in lookup_herb_evidence(mixed["herbId"], mixed["positiveRunId"])["fragments"]
+    }
     fruit = lookup_herb_conditions("fruct sintetic unu")
     assert lookup_herb_evidence(fruit["herbId"], fruit["positiveRunId"])["fragmentsCount"] == 1
     assert repository.read_snapshot().manifest == before
@@ -698,7 +704,7 @@ def test_top_limits_species_before_alias_join_and_orders_ties(catalog):
                 "SELECT state FROM herb_positive_pairs WHERE run_id=%s AND herb_id=3",
                 (first["run_id"],),
             ).fetchone()[0]
-            == "mixed"
+            == "positive"
         )
         assert (
             connection.execute(

@@ -435,8 +435,9 @@ does not publish a new positive ranking.
 
 `herbs_benefits` and `herbs.ranking` keep the historical co-occurrences. The tops separately read
 `herb_positive_rankings.ranking`: the number of distinct **primary** conditions with at least one
-positive recommendation and no negative mention. Positive + negative, including in different
-documents, means `mixed` and a score of zero for the pair. `unclear` adds no points and does not
+positive recommendation. A caution about the same pair, in the same fragment or elsewhere, does
+not hide the recommendation: it stays counted in `caution_count` and its evidence rows stay.
+A pair with cautions only is `caution` and scores zero. `unclear` adds no points and does not
 cancel an explicit positive evidence item. Repetitions do not multiply the score.
 
 When the ranking is prepared, a unique main Romanian name takes priority over
@@ -612,8 +613,7 @@ headings, short clinical titles and explicit wordings like “În tratarea X” 
 context; clinical titles in capitals preceded by one or two residual OCR
 words are also recognized. A foreign context produces `unclear`. The recommendation takes priority over the prohibition
 for the same relationship in the same fragment. The final labels remain `unclear`, `positive`,
-`caution`; `mixed` is kept only internally for contradictions between distinct fragments.
-`cache_semantics=6` separates the decisions validated under this protocol from the earlier ones.
+`caution`. The published rankings carry `RULES_VERSION`, bumped whenever a code change alters them.
 The prompt allows recommending a plant as an ingredient indicated in a therapeutic recipe.
 A botanical enumeration of the species in a natural material does not automatically transfer the material's
 indications to each species.
