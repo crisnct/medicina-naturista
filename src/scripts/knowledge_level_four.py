@@ -26,10 +26,10 @@ import json
 import logging
 import time
 from collections import Counter
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextlib import ExitStack
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import zip_longest
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -102,6 +102,7 @@ from backend.ai.knowledge_l4_derived import (
     path_precautions,
     warning_conflicts,
 )
+from backend.ai.knowledge_l4_research import picked, research
 from backend.ai.knowledge_l4_validation import (
     CAUSE_RELATIONS,
     Confirmation,
@@ -435,7 +436,7 @@ class LevelFourBuild(StoppableBuild):
                     *candidate.rule_ids,
                 ],
             },
-            self._fragments(found),
+            self._fragments([*(item.text_sha256 for item in found), *candidate.research_fragments]),
             self.units_done,
             self.counters,
             verification=status,
@@ -444,13 +445,9 @@ class LevelFourBuild(StoppableBuild):
         if self.review is not None:
             self.review.append((plan, item_id))
 
-    def _fragments(self, found: Sequence[Confirmation]) -> list[Fragment]:
+    def _fragments(self, shas: Iterable[str]) -> list[Fragment]:
         fragments = self.inputs.fragments
-        return [
-            fragments[sha]
-            for sha in dict.fromkeys(item.text_sha256 for item in found)
-            if sha in fragments
-        ]
+        return [fragments[sha] for sha in dict.fromkeys(shas) if sha in fragments]
 
     def write(self, plans: Sequence[Plan]) -> None:
         started = time.monotonic()
@@ -879,6 +876,55 @@ def refreshed_attributes(
     }
 
 
+# The research in the sources for the new hypotheses (plan 2026-12-15, D6): the passages of level 0
+# naming the product and a link term, or a link term and the condition, of one of its chains.
+def with_research(
+    candidates: Sequence[CandidateInput], inputs: Inputs, counters: dict[str, Any]
+) -> list[CandidateInput]:
+    started = time.monotonic()
+    pairs_of: dict[str, list[tuple[str, str]]] = {}
+    cited: dict[tuple[str, str], set[str]] = {}
+    for candidate in candidates:
+        if candidate.kind != "hypothesis":
+            continue
+        pairs: list[tuple[str, str]] = []
+        for chain in candidate.chains:
+            term = chain.term
+            if not term or term in (candidate.product, candidate.condition):
+                continue
+            shas = {
+                passage.fragment
+                for link in chain.links
+                if link.fact_id is not None
+                for passage in inputs.passages.get(link.fact_id, ())
+            }
+            for pair in ((candidate.product, term), (term, candidate.condition)):
+                pairs.append(pair)
+                cited.setdefault(pair, set()).update(shas)
+        pairs_of[candidate.unit] = pairs
+    wanted = {pair for pairs in pairs_of.values() for pair in pairs}
+    found = research(
+        inputs.fragments.values(),
+        wanted,
+        inputs.names,
+        {pair: frozenset(shas) for pair, shas in cited.items()},
+    )
+    done = [
+        replace(candidate, research=picked(pairs_of[candidate.unit], found))
+        if candidate.unit in pairs_of
+        else candidate
+        for candidate in candidates
+    ]
+    counters["research"] = {
+        "pairs": len(wanted),
+        "pairs_found": sum(1 for items in found.values() if items),
+        "hypotheses_with_passages": sum(1 for candidate in done if candidate.research),
+        "passages": sum(len(candidate.research) for candidate in done),
+        "seconds": round(time.monotonic() - started, 1),
+    }
+    return done
+
+
 # The cache key of a level-6 run's KGE training (None for a run before 2026-12-16).
 def published_kge_key(run: KnowledgeRun | None) -> str | None:
     found = (run.counters.get("kge") or {}).get("key") if run is not None else None
@@ -1213,6 +1259,7 @@ def build_level_four(
             )
             for item in chosen
         ]
+        inputs_of = with_research(inputs_of, inputs, counters)
         # A candidate with one chain leaves the model no choice, so its samples always agree.
         counters["chosen_single_chain"] = sum(1 for item in inputs_of if len(item.chains) == 1)
         # Check 6: the windows of level 0 naming each pair (a connection's own book does not count).
@@ -1349,7 +1396,7 @@ def build_level_four(
                         ),
                     ],
                 },
-                build._fragments(found),
+                build._fragments(item.text_sha256 for item in found),
                 build.units_done,
                 counters,
                 verification=status,

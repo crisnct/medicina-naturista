@@ -64,6 +64,7 @@ from backend.ai.knowledge_l4_chains import (
     shown_chains,
     supporting_chains,
 )
+from backend.ai.knowledge_l4_research import Found
 from backend.ai.knowledge_l4_validation import (
     Confirmation,
     Names,
@@ -356,6 +357,8 @@ class CandidateInput:
     rule_ids: tuple[int, ...] = ()
     # The pair's KGE score, its place in the KGE ranking and its neighbours (knowledge_kge).
     kge: Mapping[str, Any] | None = None
+    # A new hypothesis's passages of level 0 naming two ends of its chains (knowledge_l4_research).
+    research: tuple[Found, ...] = ()
 
     @property
     def unit(self) -> str:
@@ -364,6 +367,11 @@ class CandidateInput:
     @property
     def links(self) -> list[Link]:
         return list(dict.fromkeys([*self.direct, *chain_links(self.chains)]))
+
+    # The fragments its research passages come from: they become sources of its item.
+    @property
+    def research_fragments(self) -> list[str]:
+        return list(dict.fromkeys(item.fragment for item in self.research))
 
     @property
     def fact_ids(self) -> list[int]:
@@ -721,6 +729,17 @@ def user_message(candidate: CandidateInput) -> str:
     if candidate.direct:
         lines += ["", "The direct link one source makes (what to explain, never the explanation):"]
         lines += [f"  - {_link_line(link)}" for link in candidate.direct]
+    if candidate.research:
+        lines += [
+            "",
+            "Passages of the library naming two ends of a chain (found by a search, context for "
+            "the mechanism, never a source linking A to C):",
+        ]
+        lines += [
+            f'  - {name_of(item.first)} and {name_of(item.second)}: "{item.text}"'
+            + (f" | section: {item.heading}" if item.heading else "")
+            for item in candidate.research
+        ]
     for label, text in candidate.dossiers:
         lines += ["", f"Dossier of {label} (a synthesis of the library, not a source):", text]
     return "\n".join(lines)
@@ -1011,6 +1030,11 @@ def model_item_attributes(
         "cove": dict(verification),
         "theme": candidate.theme,
         **({"kge": dict(candidate.kge)} if candidate.kge is not None else {}),
+        **(
+            {"research": [item.attributes() for item in candidate.research]}
+            if candidate.research
+            else {}
+        ),
     }
 
 

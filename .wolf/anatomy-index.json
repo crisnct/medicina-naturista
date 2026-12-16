@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T13:20:19.109Z",
-    "fileCount": 1020,
+    "lastScanned": "2026-12-16T13:55:33.758Z",
+    "fileCount": 1021,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "1e0ba66d82a4ba263aa01317e5a841d3e412f8efd83fb572f83bf9c87bf48253",
-    "storeUpdatedAt": "2026-12-16T13:20:19.164Z",
-    "rootHash": "46b92b22502e6fb1"
+    "renderedHash": "42ab072058a415522adc861926601f1f7ba9d2c2f8fd6d17d92b12143f3d7253",
+    "storeUpdatedAt": "2026-12-16T13:55:33.772Z",
+    "rootHash": "5b1a1c894817845b"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -30752,6 +30752,52 @@
       "mtimeMs": 1797426811817.2605,
       "updatedAt": "2026-12-16T13:13:32.053Z",
       "source": "hook"
+    },
+    "src/backend/ai/knowledge_l4_research.py": {
+      "description": "Level 6's research in the sources (plan 2026-12-15-revizuire-l0-l7-constatari.md, D6).",
+      "tokens": 2365,
+      "hash": "c9f2b030a8a07b59",
+      "size": 8276,
+      "mtimeMs": 1797429333492.6904,
+      "updatedAt": "2026-12-16T13:55:33.757Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Found",
+          "kind": "class",
+          "startLine": 40,
+          "endLine": 62,
+          "tokens": 171
+        },
+        {
+          "name": "_Finder",
+          "kind": "class",
+          "startLine": 63,
+          "endLine": 98,
+          "tokens": 441
+        },
+        {
+          "name": "_sentences",
+          "kind": "fn",
+          "startLine": 99,
+          "endLine": 110,
+          "tokens": 108
+        },
+        {
+          "name": "research",
+          "kind": "fn",
+          "startLine": 111,
+          "endLine": 195,
+          "tokens": 994
+        },
+        {
+          "name": "picked",
+          "kind": "fn",
+          "startLine": 196,
+          "endLine": 210,
+          "tokens": 179
+        }
+      ]
     }
   },
   "preamble": [
