@@ -658,6 +658,14 @@ def build_themes(
             counters["dataset_total"] = len(plans)
             if size is not None:
                 plans = sample_plans(plans, size)
+        # A resumed run keeps only the themes it wrote whose id and members the new grouping has.
+        counters["themes_removed"] = repository.delete_other_themes(
+            run_id,
+            {
+                plan.theme.theme_id: frozenset(member.key for member in plan.members)
+                for plan in plans
+            },
+        )
         written = {theme_id: title for _, theme_id, title, _ in repository.run_themes(run_id)}
         todo = [plan for plan in plans if plan.theme.theme_id not in written]
         units_done = len(plans) - len(todo)

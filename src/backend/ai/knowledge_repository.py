@@ -1179,6 +1179,23 @@ class KnowledgeRepository:
             for grouping, theme_id, title, keys in rows
         ]
 
+    # Removes the run's themes whose id or members are not those of `kept` (theme id -> member
+    # keys): a resumed run groups again from fresh name vectors (review P18).
+    def delete_other_themes(self, run_id: int, kept: Mapping[str, frozenset[str]]) -> int:
+        rows = self._connection.execute(
+            """
+            SELECT item_id, attributes->>'theme_id', attributes->'keys'
+            FROM knowledge_items WHERE run_id = %s AND kind = 'theme'
+            """,
+            (run_id,),
+        ).fetchall()
+        stale = [
+            int(item_id)
+            for item_id, theme_id, keys in rows
+            if kept.get(str(theme_id)) != frozenset(str(key) for key in keys or ())
+        ]
+        return self.delete_items(stale) if stale else 0
+
     # The words' stems in the language's text search configuration (snowball); a stop word has none.
     def stems(self, words: Sequence[str], language: str) -> dict[str, str]:
         rows = self._connection.execute(

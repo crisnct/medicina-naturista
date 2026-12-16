@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T09:45:02.324Z",
+    "lastScanned": "2026-12-16T12:18:31.792Z",
     "fileCount": 1018,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "3244e22841a612093fc2cc1fc81e0fcd395385329f30e01c758b69058be0eaaa",
-    "storeUpdatedAt": "2026-12-16T09:45:02.337Z",
-    "rootHash": "72c4be4a68a89cf8"
+    "renderedHash": "4c20945e98d770043300efa7402d74714c821e715fa2fd6b9466b026bb602c61",
+    "storeUpdatedAt": "2026-12-16T12:18:31.850Z",
+    "rootHash": "dc420e6d9c11d01f"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -15813,11 +15813,11 @@
     },
     "src/backend/ai/knowledge_repository.py": {
       "description": "Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047).",
-      "tokens": 20645,
-      "hash": "ec86a44b28827bc7",
-      "size": 72255,
-      "mtimeMs": 1797409514993.3486,
-      "updatedAt": "2026-12-16T08:25:15.937Z",
+      "tokens": 20940,
+      "hash": "6889e4be779d08a1",
+      "size": 73287,
+      "mtimeMs": 1797423473171.3652,
+      "updatedAt": "2026-12-16T12:17:54.085Z",
       "source": "hook",
       "symbols": [
         {
@@ -15887,8 +15887,8 @@
           "name": "KnowledgeRepository",
           "kind": "class",
           "startLine": 177,
-          "endLine": 1572,
-          "tokens": 18403
+          "endLine": 1591,
+          "tokens": 18692
         }
       ]
     },
@@ -20039,104 +20039,111 @@
       ]
     },
     "src/scripts/knowledge_level_three.py": {
-      "description": "Level 3 of the multilevel knowledge: the themes of the published level 2 dossiers, with the",
-      "tokens": 9462,
-      "hash": "6905038b1a8de424",
-      "size": 33117,
-      "mtimeMs": 1796138260668.8257,
-      "updatedAt": "2026-12-01T15:17:41.575Z",
+      "description": "Level 5 of the multilevel knowledge: the themes of the published level 4 condition dossiers, with",
+      "tokens": 9280,
+      "hash": "29b3e6ae8dee1781",
+      "size": 32481,
+      "mtimeMs": 1797423480114.2122,
+      "updatedAt": "2026-12-16T12:18:01.005Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ThemePlan",
           "kind": "class",
-          "startLine": 101,
-          "endLine": 118,
-          "tokens": 126
+          "startLine": 100,
+          "endLine": 117,
+          "tokens": 150
+        },
+        {
+          "name": "NamingRequest",
+          "kind": "class",
+          "startLine": 118,
+          "endLine": 124,
+          "tokens": 24
         },
         {
           "name": "Grouped",
           "kind": "class",
-          "startLine": 119,
-          "endLine": 128,
+          "startLine": 125,
+          "endLine": 134,
           "tokens": 128
         },
         {
           "name": "group_all",
           "kind": "fn",
-          "startLine": 129,
-          "endLine": 163,
-          "tokens": 438
+          "startLine": 135,
+          "endLine": 173,
+          "tokens": 459
         },
         {
           "name": "theme_words",
           "kind": "fn",
-          "startLine": 164,
-          "endLine": 174,
+          "startLine": 174,
+          "endLine": 184,
           "tokens": 93
         },
         {
           "name": "linked_entities",
           "kind": "fn",
-          "startLine": 175,
-          "endLine": 179,
+          "startLine": 185,
+          "endLine": 189,
           "tokens": 76
         },
         {
           "name": "theme_plans",
           "kind": "fn",
-          "startLine": 180,
-          "endLine": 231,
-          "tokens": 516
+          "startLine": 190,
+          "endLine": 204,
+          "tokens": 186
         },
         {
           "name": "sample_plans",
           "kind": "fn",
-          "startLine": 232,
-          "endLine": 238,
+          "startLine": 205,
+          "endLine": 211,
           "tokens": 53
         },
         {
-          "name": "LevelThreeBuild",
+          "name": "ThemeBuild",
           "kind": "class",
-          "startLine": 239,
-          "endLine": 460,
-          "tokens": 2632
+          "startLine": 212,
+          "endLine": 426,
+          "tokens": 2545
         },
         {
           "name": "rule_item",
           "kind": "fn",
-          "startLine": 461,
-          "endLine": 485,
-          "tokens": 248
+          "startLine": 427,
+          "endLine": 452,
+          "tokens": 261
         },
         {
           "name": "finding_item",
           "kind": "fn",
-          "startLine": 486,
-          "endLine": 502,
+          "startLine": 453,
+          "endLine": 469,
           "tokens": 168
         },
         {
           "name": "sample_rules",
           "kind": "fn",
-          "startLine": 503,
-          "endLine": 511,
-          "tokens": 118
+          "startLine": 470,
+          "endLine": 478,
+          "tokens": 116
         },
         {
           "name": "write_review",
           "kind": "fn",
-          "startLine": 512,
-          "endLine": 571,
-          "tokens": 684
+          "startLine": 479,
+          "endLine": 533,
+          "tokens": 628
         },
         {
-          "name": "build_level_three",
+          "name": "build_themes",
           "kind": "fn",
-          "startLine": 572,
-          "endLine": 812,
-          "tokens": 2901
+          "startLine": 534,
+          "endLine": 779,
+          "tokens": 3083
         }
       ]
     },
@@ -29954,11 +29961,11 @@
     },
     "aiPlans/2026-12-15-revizuire-l0-l7-constatari.md": {
       "description": "Revizuire L0-L7: constatari si propuneri",
-      "tokens": 20044,
-      "hash": "4edc5c7d5f701cb7",
-      "size": 80466,
-      "mtimeMs": 1797411501460.0469,
-      "updatedAt": "2026-12-16T08:58:22.328Z",
+      "tokens": 20903,
+      "hash": "17616583a5268f3a",
+      "size": 83911,
+      "mtimeMs": 1797423510906.9949,
+      "updatedAt": "2026-12-16T12:18:31.789Z",
       "source": "hook"
     },
     "src/backend/migrations/090_herb_positive_pair_state.sql": {
