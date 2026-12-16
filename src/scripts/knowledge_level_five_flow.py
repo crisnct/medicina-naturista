@@ -201,7 +201,7 @@ class Flow:
     def _produce(self, item: tuple[l5.Seed, l5_population.Arm, bool, int]) -> SeedResult:
         seed, arm, from_population, batch = item
         started = time.monotonic()
-        facts = l5.numbered_facts(seed, self.inputs.edges_by_line)
+        facts = l5.numbered_facts(seed, self.inputs.edges_by_line, self.inputs.fact_sentences)
         text = self.dreamer.dream(
             self.dream_system,
             l5.dream_user_message(seed, facts),

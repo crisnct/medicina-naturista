@@ -6,7 +6,8 @@ Started by scripts.build_knowledge --level 7, only on levels 3-6 that agree (the
 on the active levels 3-5). It reads them, then runs a continuous flow over DREAM_PARALLEL slots:
 seeds (a bandit arm, strategy x temperature, per slot, every strategy kept above
 EXPLORATION_FLOOR; `mutate` and `crossover` from the placed population's best) are dreamt freely
-with thinking (a plain chat call, no schema), structured by a second call that names catalog entries
+with thinking, each fact under its own source sentence (D2), as a plain chat call with no schema,
+then structured by a second call that names catalog entries
 from a closed list, and recorded with the tribunal's signals (knowledge_l5). Validation is relaxed
 (D11): every usable structured hypothesis that is not a near duplicate of anything written since the
 last reset is written, with the signals as attributes. Tournament matches (the two orders of a pair
@@ -106,6 +107,8 @@ class Inputs:
     l4_pairs: frozenset[tuple[str, str]]
     edges_by_line: dict[str, list[int]]
     passages: dict[int, list[Any]]
+    # D2: the source sentence of each fact, printed under the fact in the dream's starting point.
+    fact_sentences: dict[int, str]
     fragments_by_sha: dict[str, Fragment]
     # T6: the KGE scores of the published level 6's training (its cache), None without it.
     kge: l5_tribunal.KgeLookup | None
@@ -311,6 +314,7 @@ def read_inputs(
         l4_pairs=l4_pairs,
         edges_by_line=edges_by_line,
         passages=passages,
+        fact_sentences=l5.fact_sentences(passages),
         fragments_by_sha=fragments_by_sha,
         kge=kge_lookup,
         windows=windows,

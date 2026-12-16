@@ -41,6 +41,7 @@ from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_consolidation import body_pattern
 from backend.ai.knowledge_l4 import Sampling, in_language
 from backend.ai.knowledge_l4_validation import (
+    Passage,
     mentions,
     normalized,
     validation_constants,
@@ -108,6 +109,7 @@ SEED_BATCH = 24
 STRATEGY_COUNTS = {
     "walk": 2,
     "bridge": 2,
+    "bridge_term": 2,
     "transfer": 2,
     "mutate": 2,
     "crossover": 2,
@@ -115,6 +117,12 @@ STRATEGY_COUNTS = {
     "combo": 1,
 }
 FACTS_PER_NODE = 8
+# D2 (plan 2026-12-15): under a numbered fact the dream also reads the sentence of the book the
+# fact was read from (the triple says less than the sentence), cut to this many characters.
+FACT_SENTENCE_CHARS = 240
+# The shared term of a `bridge_term` seed is named by at most this many facts: a rare term, so
+# nobody has yet read its two books together (the Swanson leap).
+BRIDGE_TERM_FACTS = 6
 # How a dream is sampled (plan 5.2): high temperature with min_p, thinking on (D9).
 DREAM_TEMPERATURE = 1.3
 DREAM_MIN_P = 0.1
@@ -139,6 +147,9 @@ STRATEGY_INSTRUCTION = {
     "population, another form or another preparation, and say why the new version could hold.",
     "crossover": "Leap: combine the two hypotheses into one new hypothesis (two products together, "
     "or one product's mechanism for the other's condition).",
+    "bridge_term": "Leap: two books that do not cite each other, each with a fact about the same "
+    "rare term. Read both source sentences: what does the term mean taken together, and which "
+    "product could then help with which condition?",
     "gap": "Leap: an open question of the library. What question has nobody asked, and which product "
     "could answer it, through which chain?",
     "combo": "Leap: two products with shared properties or constituents. Would they work together? "
@@ -247,6 +258,8 @@ def prompt_sha256(language: Language) -> str:
                     EVIDENCE_WINDOWS,
                     EVIDENCE_WINDOW_CHARS,
                     MAX_QUOTE,
+                    FACT_SENTENCE_CHARS,
+                    BRIDGE_TERM_FACTS,
                 ],
                 [POPULATION_MAX, TOURNAMENT_PAIRS],
                 [
@@ -420,7 +433,16 @@ class SeedInputs:
                 for p in products
             }
             model_items = [i for i in self.l4_items if i["kind"] in ("hypothesis", "connection")]
+            # D2: the rare terms two books share, each with the pairs of facts to put side by side.
+            bridges: list[tuple[str, list[tuple[LbdEdge, LbdEdge]]]] = []
+            for key, incident in self.in_edges.items():
+                if key.startswith("condition:") or not 2 <= len(incident) <= BRIDGE_TERM_FACTS:
+                    continue
+                pairs = _bridge_pairs(incident)
+                if pairs:
+                    bridges.append((key, pairs))
             self._derived.update(
+                bridges=bridges,
                 products=products,
                 terms_of=terms_of,
                 partners={
@@ -433,6 +455,17 @@ class SeedInputs:
                 hypotheses=[i for i in model_items if i["kind"] == "hypothesis"],
             )
         return self._derived
+
+
+# The pairs of facts a shared term is a bridge between (D2): two facts of different products whose
+# documents do not overlap, so the term was read in two books that do not cite each other.
+def _bridge_pairs(edges: Sequence[LbdEdge]) -> list[tuple[LbdEdge, LbdEdge]]:
+    return [
+        (first, second)
+        for index, first in enumerate(edges)
+        for second in edges[index + 1 :]
+        if first.src != second.src and first.documents and not first.documents & second.documents
+    ]
 
 
 @dataclass(frozen=True)
@@ -492,6 +525,7 @@ def draw_seeds(
     partners_of: dict[str, list[str]] = derived["partners"]
     themes: list[Theme] = derived["themes"]
     helps_rules: list[Mapping[str, Any]] = derived["helps_rules"]
+    bridges: list[tuple[str, list[tuple[LbdEdge, LbdEdge]]]] = derived["bridges"]
     model_items: list[Mapping[str, Any]] = derived["model_items"]
     hypotheses: list[Mapping[str, Any]] = derived["hypotheses"]
     seeds: list[Seed] = []
@@ -560,6 +594,21 @@ def draw_seeds(
                     ],
                     [*first.keys[:5], *second.keys[:5]],
                 )
+        if want("bridge_term") and bridges:
+            shared, pairs = rng.choice(bridges)
+            first_e, second_e = rng.choice(pairs)
+            add(
+                "bridge_term",
+                [
+                    Block("Termenul rar comun (L1)", (name(shared),)),
+                    Block(f"Faptul unei carti despre {name(first_e.src)}", (fact_line(first_e),)),
+                    Block(
+                        f"Faptul altei carti despre {name(second_e.src)}", (fact_line(second_e),)
+                    ),
+                    *key_blocks(inputs, [first_e.src, second_e.src], rng, 4),
+                ],
+                [shared, first_e.src, second_e.src],
+            )
         if want("transfer") and helps_rules and themes:
             rule = rng.choice(helps_rules)
             foreign = [t for t in themes if rule.get("target_key") not in t.keys]
@@ -692,18 +741,37 @@ def _l4_blocks(
 FACT_LINE = re.compile(r"^(.+?) \| (\w+) \| (.+?) \| surse: \d+$")
 
 
-def numbered_facts(seed: Seed, edges_by_line: Mapping[str, Sequence[int]]) -> list[dict[str, Any]]:
+# D2: the sentence each fact was read from, located in its fragment by the level-6 validation
+# (knowledge_l4_validation.in_sentence, as the level-3 citation is widened to whole sentences),
+# cut to FACT_SENTENCE_CHARS. The first passage of the fact: level 3 cites them in its own order.
+def fact_sentences(passages: Mapping[int, Sequence[Passage]]) -> dict[int, str]:
+    found: dict[int, str] = {}
+    for fact_id, cited in passages.items():
+        text = next((" ".join(p.text.split()) for p in cited if p.text.strip()), "")
+        if text:
+            found[int(fact_id)] = cut_statement(text, FACT_SENTENCE_CHARS)
+    return found
+
+
+def numbered_facts(
+    seed: Seed,
+    edges_by_line: Mapping[str, Sequence[int]],
+    sentences: Mapping[int, str] | None = None,
+) -> list[dict[str, Any]]:
     found: list[dict[str, Any]] = []
     seen: set[str] = set()
     for block in seed.blocks:
         for line in block.lines:
             if FACT_LINE.match(line) and line not in seen:
                 seen.add(line)
+                fact_ids = list(edges_by_line.get(line, ()))
+                said = [(sentences or {}).get(fact_id, "") for fact_id in fact_ids]
                 found.append(
                     {
                         "number": len(found) + 1,
                         "line": line,
-                        "fact_ids": list(edges_by_line.get(line, ())),
+                        "fact_ids": fact_ids,
+                        "passage": next((text for text in said if text), ""),
                     }
                 )
     return found
@@ -711,11 +779,18 @@ def numbered_facts(seed: Seed, edges_by_line: Mapping[str, Sequence[int]]) -> li
 
 def dream_user_message(seed: Seed, facts: Sequence[Mapping[str, Any]]) -> str:
     parts = []
+    numbered = {f["line"]: f for f in facts}
     for block in seed.blocks:
         lines = []
-        numbers = {f["line"]: f["number"] for f in facts}
         for line in block.lines:
-            lines.append(f"[{numbers[line]}] {line}" if line in numbers else f"- {line}")
+            fact = numbered.get(line)
+            if fact is None:
+                lines.append(f"- {line}")
+                continue
+            lines.append(f"[{fact['number']}] {line}")
+            # D2: what the book itself says, under the triple.
+            if fact.get("passage"):
+                lines.append(f'    sursa: "{fact["passage"]}"')
         parts.append(f"## {block.title}\n" + "\n".join(lines))
     return f"{STRATEGY_INSTRUCTION[seed.strategy]}\n\nStarting point:\n\n" + "\n\n".join(parts)
 

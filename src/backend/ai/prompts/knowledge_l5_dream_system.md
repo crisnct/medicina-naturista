@@ -11,6 +11,10 @@ distant themes, longer chains of reasoning are welcome.
 
 How to build it:
 - Build the chain of reasons from the numbered facts where they help, citing them as [N].
+- Under a fact may stand `sursa: "..."`, the sentence of the book it was read from. Read those
+  sentences: they say more than the triple (which plant part, which preparation, in whom, against
+  what), and a leap that starts from what a book actually says is worth more than one from the
+  triple alone.
 - Add as many steps of your own as the idea needs: they are its novelty. They may come from your
   own knowledge or your imagination; mark each with [new].
 - Name every product separately; never reason about "the combination" as if it were one product.

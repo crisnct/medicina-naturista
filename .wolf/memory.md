@@ -68,5564 +68,703 @@ description: chronological action log per session, consolidated weekly
 
 ## Session: 2026-10-20 11:16
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: 9b8e2eb3a6a09354678202020044c935f6f6b2ce50142e56699e6d0fa18a60eb
 
 ## Session: 2026-10-20 15:04
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: 3a31d02cb0700cbead2e015988c4787c4db8f4f78f49652089892e2ade8cea89
 
 ## Session: 2026-10-20 15:12
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: 2e9d6a44d2481bcf426e18ee724514e21d49861829c2679788f7baf2b6cea614
 
 ## Session: 2026-10-20 16:22
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: 7f89787129d2395a7eb6844c398192f285b25ee44e99553316f50a71b80cbb63
 
 ## Session: 2026-10-21 05:36
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: 145d7e22c01291668550297fbe2a1ee9aacbc631fa233dc1bd14aef19c6e54b8
 
 ## Session: 2026-10-21 05:51
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 05:56 | Edited src/frontend/styles.css | inline fix | ~22 |
-| 06:00 | Created src/backend/core/texts.py | — | ~866 |
-| 06:04 | Created src/scripts/manage_texts.py | — | ~587 |
-| 06:04 | Created src/frontend/lib/texts.ts | — | ~544 |
-| 06:06 | Created src/backend/web/texts.py | — | ~436 |
-| 06:06 | Edited src/frontend/index.html | 3→4 lines | ~52 |
-| 06:06 | Edited pyproject.toml | 1→2 lines | ~10 |
-| 06:06 | Edited docker-compose.yaml | expanded (+6 lines) | ~85 |
-| 06:06 | Edited src/backend/web/main.py | modified application_texts() | ~214 |
-| 06:06 | Edited src/frontend/vite.config.ts | added nullish coalescing | ~547 |
-| 06:06 | Edited src/frontend/setupTests.ts | 1→3 lines | ~42 |
-| 06:13 | Edited src/backend/integrations/gmail.py | inline fix | ~18 |
-| 06:13 | Edited src/backend/web/texts.py | modified get_response() | ~155 |
-| 06:14 | Edited src/backend/web/main.py | inline fix | ~7 |
-| 06:15 | Edited src/frontend/lib/texts.ts | added 1 condition(s) | ~152 |
-| 06:15 | Edited src/scripts/manage_texts.py | 3→6 lines | ~32 |
-| 06:15 | Edited src/backend/reporting/pdf.py | "<b>• {recipe_label}</b><b" → "<b>• {escape(recipe_label" | ~23 |
-| 06:20 | Edited src/scripts/manage_texts.py | modified items() | ~234 |
-| 06:20 | Edited README.md | expanded (+58 lines) | ~779 |
-| 06:23 | Edited src/backend/reporting/pdf.py | 2→2 lines | ~32 |
-| 06:25 | Edited src/frontend/components/GeneratePanel.tsx | expanded (+13 lines) | ~245 |
-| 06:36 | Edited src/frontend/styles.css | CSS: grid-row, margin-left | ~55 |
-<!-- session:MDFhMTVjNWUtMjY5Zi03NGQwLWEwNjYtOTQ0NmRiYTdmMzlk -->
-| 2026-10-21T03:38:54.017Z | Centralized application copy in validated TOML with English keys, runtime HTML bootstrap and typed frontend access. Expanded fragment content now spans both grid columns while the toggle retains its alignment. | src/backend/core/texts.py,src/backend/resources/texts.ro.toml,src/backend/web/texts.py,src/frontend/lib/texts.ts,src/frontend/styles.css,README.md | Copy migration: 454 unit, 22 pytest and 58 frontend tests passed; static checks and build passed. Fragment alignment: existing targeted test and build passed; rendered screenshot confirms content is 42px farther left. No deployment or restart of existing services. |
-| 06:39 | Edited src/frontend/styles.css | CSS: font-size | ~24 |
-| 06:46 | Edited src/frontend/styles.css | 3→3 lines | ~18 |
-| 06:46 | Edited src/frontend/main.tsx | added 1 import(s) | ~27 |
-| 06:47 | Edited src/frontend/styles.css | CSS: margin-bottom | ~47 |
-| 06:53 | Edited src/frontend/components/FragmentsPanel.tsx | modified FragmentsPanel() | ~183 |
-| 06:53 | Edited src/frontend/styles.css | 3→6 lines | ~116 |
-| 06:53 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~27 |
-| 07:00 | Edited src/frontend/components/GeneratePanel.tsx | 2→1 lines | ~17 |
-| 07:00 | Edited src/frontend/styles.css | inline fix | ~26 |
-| 07:00 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
-| 07:08 | Edited src/frontend/components/Composer.tsx | 1→4 lines | ~141 |
-| 07:08 | Edited src/backend/resources/texts.ro.toml | expanded (+6 lines) | ~105 |
-| 07:08 | Edited src/frontend/styles.css | 3→3 lines | ~18 |
-| 07:12 | Edited src/backend/resources/texts.ro.toml | 3→3 lines | ~87 |
-| 07:17 | Edited src/backend/core/herb_categories.py | expanded (+6 lines) | ~168 |
-| 07:17 | Edited src/backend/ai/message_classification.py | modified _top_categories() | ~189 |
-| 07:17 | Edited src/backend/ai/prompts/message_classification_system.md | 3→6 lines | ~146 |
-| 07:17 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~29 |
-| 07:17 | Created src/backend/migrations/018_reclassify_oils_medicines_and_beta_carotene.sql | — | ~853 |
-| 07:28 | Created src/backend/migrations/019_reclassify_additional_oils.sql | — | ~470 |
-| 07:28 | Edited src/tests/integration/test_herb_database.py | 6→8 lines | ~174 |
-| 07:28 | Edited README.md | 1→3 lines | ~193 |
-| 07:31 | Edited src/tests/integration/test_herb_database.py | 5→7 lines | ~145 |
-| 07:31 | Edited README.md | 1→3 lines | ~272 |
-| 10:15 | Session end: 1 writes across 1 files (styles.css) | 0 reads | ~22 tok |
-| 10:34 | Created src/backend/migrations/022_add_sunflower_and_pumpkin_oils.sql | — | ~444 |
-| 10:34 | Edited src/frontend/components/Composer.tsx | removed 7 lines | ~34 |
-| 10:34 | Edited src/backend/resources/texts.ro.toml | 3→5 lines | ~60 |
-| 10:34 | Edited src/backend/core/conversation.py | expanded (+6 lines) | ~83 |
-| 10:34 | Edited src/backend/ai/message_classification.py | expanded (+17 lines) | ~311 |
-| 10:35 | Edited src/backend/ai/message_classification.py | 2→7 lines | ~142 |
-| 10:35 | Edited src/tests/unit/ai/test_message_classification.py | modified enumerate() | ~240 |
-| 10:35 | Edited src/tests/unit/web/test_message_routing.py | expanded (+15 lines) | ~265 |
-| 10:35 | Edited src/frontend/App.test.tsx | added optional chaining | ~121 |
-| 10:36 | Edited src/backend/ai/prompts/message_classification_system.md | 1→4 lines | ~83 |
-| 10:38 | Edited src/tests/integration/test_herb_database.py | modified in() | ~408 |
-| 10:38 | Edited README.md | 2→6 lines | ~727 |
+> Archived session: 4634b6373a5d5034c010eb88bbf08d2758923ce6f8ea80416b7261dfd2b4c020
 
 ## Session: 2026-10-21 11:50
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 12:22 | Created aiPlans/2026-10-21-topuri-recomandari-pozitive-fara-contraindicatii.md | — | ~7454 |
-| 12:23 | Edited aiPlans/2026-10-21-topuri-recomandari-pozitive-fara-contraindicatii.md | 2→2 lines | ~43 |
+> Archived session: a72e70aac808e18ea9dbbd55bb5bdea53c962d28b8077d0339c822f348cfa9e0
 
 ## Session: 2026-10-21 12:51
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 12:54 | Created src/backend/ai/herb_association_rules.py | — | ~2227 |
-| 12:55 | Created src/backend/ai/herb_association_classification.py | — | ~2227 |
-| 12:55 | Created src/backend/ai/prompts/herb_association_classification_system.md | — | ~368 |
-| 12:55 | Edited src/backend/ai/client.py | inline fix | ~18 |
-| 12:56 | Edited src/backend/config.py | modified in() | ~945 |
-| 12:56 | Edited docker-compose.yaml | expanded (+10 lines) | ~271 |
-| 12:56 | Created src/backend/migrations/023_positive_herb_rankings.sql | — | ~1123 |
-| 12:58 | Created src/backend/ai/herb_positive_repository.py | — | ~4232 |
-| 12:59 | Created src/scripts/positive_herb_ranking.py | — | ~1788 |
-| 12:59 | Edited src/backend/ai/herb_positive_repository.py | modified analysis_digest() | ~256 |
-| 12:59 | Edited src/scripts/build_hybrid_index.py | expanded (+13 lines) | ~411 |
-| 12:59 | Edited src/backend/ai/herb_ranking.py | modified list_top_herbs() | ~285 |
-| 12:59 | Edited src/backend/resources/texts.ro.toml | 2→3 lines | ~119 |
-| 12:59 | Edited src/backend/core/conversation.py | 2→4 lines | ~73 |
-| 13:00 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~78 |
-| 13:00 | Edited src/backend/web/main.py | inline fix | ~22 |
-| 13:01 | Edited src/backend/ai/herb_association_classification.py | 3→4 lines | ~41 |
-| 13:01 | Edited src/backend/ai/herb_positive_repository.py | 10→13 lines | ~219 |
-| 13:01 | Edited src/scripts/positive_herb_ranking.py | modified relation_id() | ~166 |
-| 13:02 | Edited src/backend/ai/herb_association_rules.py | added 1 condition(s) | ~517 |
-| 13:03 | Edited src/tests/unit/ai/test_build_hybrid_index.py | modified test_normalize_text_preserves_composed_romanian_diacritics() | ~1629 |
-| 13:03 | Edited src/tests/unit/core/test_settings.py | modified assertRaises() | ~293 |
-| 13:03 | Edited src/tests/unit/web/test_message_routing.py | 1→2 lines | ~88 |
-| 13:04 | Edited src/tests/integration/test_herb_conditions.py | modified test_top_limits_species_before_alias_join_and_orders_ties() | ~1983 |
-| 13:05 | Edited src/backend/ai/herb_positive_repository.py | 3→3 lines | ~39 |
-| 13:05 | Edited src/tests/unit/web/test_message_routing.py | "Catalogul nu conține intr" → "Nu există produse cu reco" | ~26 |
-| 13:05 | Edited src/tests/integration/test_herb_conditions.py | 4→4 lines | ~56 |
-| 13:06 | Edited src/tests/integration/test_herb_conditions.py | "INSERT INTO chunks(source" → "INSERT INTO chunks(source" | ~74 |
-| 13:07 | Edited src/tests/integration/test_herb_conditions.py | 5→4 lines | ~158 |
-| 13:07 | Edited src/tests/integration/test_herb_conditions.py | 2→2 lines | ~134 |
-| 13:10 | Edited src/backend/ai/herb_association_classification.py | modified fits() | ~242 |
-| 13:10 | Edited src/backend/ai/herb_positive_repository.py | 4→6 lines | ~128 |
-| 13:10 | Edited src/scripts/build_hybrid_index.py | 2→6 lines | ~151 |
-| 13:12 | Edited src/backend/ai/herb_association_rules.py | added 1 condition(s) | ~69 |
-| 13:12 | Edited src/backend/ai/herb_association_classification.py | added 1 import(s) | ~33 |
-| 13:12 | Edited src/tests/unit/ai/test_build_hybrid_index.py | modified redirect_stdout() | ~625 |
-| 13:13 | Edited src/backend/ai/herb_association_rules.py | modified search() | ~416 |
-| 13:13 | Edited src/backend/ai/herb_association_rules.py | 1→2 lines | ~46 |
-| 13:14 | Edited src/tests/integration/test_herb_database.py | 5→7 lines | ~171 |
-| 13:14 | Edited src/tests/integration/test_condition_database.py | inline fix | ~26 |
-| 13:17 | Edited src/frontend/api/client.ts | added 2 condition(s) | ~87 |
-| 13:17 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~101 |
-| 13:17 | Edited src/frontend/api/client.test.ts | 2→4 lines | ~169 |
-| 13:18 | Edited src/backend/ai/herb_association_classification.py | — | ~0 |
-| 13:18 | Edited src/backend/ai/herb_association_rules.py | modified reversed() | ~174 |
-| 13:19 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 2→4 lines | ~114 |
-| 13:21 | Edited src/backend/ai/herb_positive_repository.py | added error handling | ~82 |
-| 13:21 | Edited src/tests/integration/test_herb_conditions.py | modified raises() | ~78 |
-| 13:22 | Edited src/tests/integration/test_herb_conditions.py | modified fail_second() | ~557 |
-| 13:23 | Edited src/backend/ai/herb_association_rules.py | modified extract_units() | ~96 |
-| 13:23 | Edited src/backend/ai/herb_positive_repository.py | modified extract_units() | ~67 |
-| 13:23 | Edited src/backend/ai/prompts/herb_association_classification_system.md | 1→4 lines | ~84 |
-| 13:23 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 1→3 lines | ~88 |
-| 13:24 | Edited pyproject.toml | inline fix | ~115 |
-| 13:24 | Edited pyproject.toml | inline fix | ~67 |
-| 13:25 | Edited .github/workflows/ci.yml | inline fix | ~92 |
-| 13:26 | Edited src/scripts/positive_herb_ranking.py | 2→3 lines | ~75 |
-| 13:28 | Edited src/tests/support/postgres.py | 1→2 lines | ~43 |
-| 13:33 | Edited src/backend/core/herb_categories.py | 10→12 lines | ~134 |
-| 13:33 | Edited src/backend/ai/message_classification.py | — | ~0 |
-| 13:33 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
-| 13:33 | Edited src/backend/ai/prompts/message_classification_system.md | 2→4 lines | ~95 |
-| 13:33 | Created src/backend/migrations/024_merge_fibre_probiotics_into_supplements.sql | — | ~628 |
-| 13:34 | Edited src/tests/unit/ai/test_message_classification.py | expanded (+7 lines) | ~206 |
-| 13:34 | Edited src/tests/unit/web/test_message_routing.py | 1→3 lines | ~32 |
-| 13:34 | Edited src/tests/integration/test_herb_database.py | 5→7 lines | ~144 |
-| 13:36 | Edited src/tests/integration/test_herb_database.py | modified test_upgrade_preserves_conditions_owner_and_index_metadata() | ~286 |
-| 13:37 | Edited src/backend/ai/message_classification.py | modified sorted() | ~158 |
-| 13:39 | Edited src/tests/integration/test_herb_database.py | inline fix | ~26 |
-| 13:39 | Edited README.md | inline fix | ~25 |
-<!-- session:MDFhMTVkZGYtNGE2MS03MWIwLWIwODgtZjA0NTA2MjUyZjhm -->
-| 2026-10-21T10:40:58.453Z | Implemented persisted positive-source herb rankings with conservative local rules, bounded Ollama classification, resumable cache and atomic publication; then merged the removed fibre/probiotic/prebiotic category into supplements through additive migration 024 and updated routing, copy and docs while preserving existing user changes. | src/backend/ai/herb_association_rules.py,src/backend/ai/herb_association_classification.py,src/backend/ai/herb_positive_repository.py,src/scripts/positive_herb_ranking.py,src/backend/migrations/023_positive_herb_rankings.sql,src/backend/migrations/024_merge_fibre_probiotics_into_supplements.sql,src/backend/core/herb_categories.py,src/backend/ai/message_classification.py,README.md | Static checks passed; 454 unit, 80 category/routing pytest and 58 frontend passed; positive-ranking integration and Docker build validated earlier; migration 024 audited in disposable Postgres: 11 moved, 61 supplements, 1586 entries, 13 categories; corrected upgrade expectation retested successfully. Active database unchanged; no real inference, deploy, restart or commit. |
-| 13:42 | Created src/backend/migrations/025_rename_linum_usitatissimum_ro.sql | — | ~111 |
-| 13:42 | Edited src/tests/integration/test_herb_database.py | expanded (+9 lines) | ~319 |
-<!-- session:MDFhMTVkZGYtNGE2MS03MWIwLWIwODgtZjA0NTA2MjUyZjhm -->
-| 2026-10-21T10:44:12.091Z | Added append-only migration 025 to rename only Linum usitatissimum Romanian canonical name from in to seminte de in; guarded exact previous identity and preserved the separate seed product. Adapted existing seed and upgrade assertions. | src/backend/migrations/025_rename_linum_usitatissimum_ro.sql,src/tests/integration/test_herb_database.py | Disposable PostgreSQL: only herb 514 renamed, 1586 rows preserved, seed product 1583 unchanged, metadata/aliases/co-occurrences preserved; unexpected-name and missing-species guards passed; two existing integration tests, Ruff, formatting and mypy passed. Active database not migrated; no restart or commit. |
-<!-- session:MDFhMTVkZGYtNGE2MS03MWIwLWIwODgtZjA0NTA2MjUyZjhm -->
-| 2026-10-21T12:46:30.675Z | Applied exactly user-authorized active database migrations 024 and 025 in one transaction after full pg_dump backup, successful disposable restore, rehearsal and matching source fingerprints. Preserved source data, embeddings, co-occurrences, aliases and metadata, including xmin. Migration 023 was explicitly left unapplied. | src/backend/migrations/024_merge_fibre_probiotics_into_supplements.sql,src/backend/migrations/025_rename_linum_usitatissimum_ro.sql,aiPlans/tmp/migrations-024-025-backup/applied-active.json | Committed 11 category moves into supplements and renamed herb 514 to seminte de in; 1586 entries, 61 supplements, 13 categories. Read-only post-commit verification passed. Association matching fingerprint is stale after canonical-name change and requires separate resync; no reindex, service restart, deployment or inference performed. |
-| 16:11 | Edited src/backend/ai/herb_association_rules.py | modified classify_rule() | ~125 |
-| 16:11 | Edited src/backend/ai/herb_association_classification.py | modified enumerate() | ~244 |
-| 16:11 | Edited src/scripts/positive_herb_ranking.py | inline fix | ~12 |
-| 16:11 | Edited src/backend/ai/prompts/herb_association_classification_system.md | expanded (+6 lines) | ~155 |
-| 16:12 | Edited src/backend/ai/herb_association_classification.py | values() → setdefault() | ~71 |
-| 16:12 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+11 lines) | ~260 |
-| 16:13 | Edited src/backend/ai/herb_association_classification.py | modified quotation_spans() | ~390 |
-| 16:13 | Edited src/scripts/positive_herb_ranking.py | 3→5 lines | ~79 |
-| 16:13 | Edited src/backend/ai/prompts/herb_association_classification_system.md | 4→9 lines | ~187 |
-| 16:14 | Edited src/backend/ai/herb_association_classification.py | 3→3 lines | ~40 |
-| 16:14 | Edited src/backend/ai/prompts/herb_association_classification_system.md | 2→2 lines | ~38 |
-| 16:14 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 5→10 lines | ~164 |
-| 16:14 | Edited src/backend/ai/herb_association_classification.py | modified len() | ~90 |
-| 16:18 | Edited src/backend/ai/herb_association_classification.py | 1→2 lines | ~17 |
-| 16:19 | Edited src/backend/ai/herb_association_rules.py | modified classify_rule() | ~96 |
-| 16:19 | Edited src/backend/ai/prompts/herb_association_classification_system.md | modified examples() | ~272 |
-| 16:24 | Edited src/backend/ai/herb_association_rules.py | 2 → 3 | ~6 |
-| 16:24 | Edited src/backend/ai/herb_association_classification.py | "[.!?;](?=\s)|\n" → "[.!?;](?=\s)|\n|\b(?:dar|" | ~29 |
-| 16:24 | Edited README.md | expanded (+8 lines) | ~184 |
-| 16:31 | Session end: 59 writes across 30 files (texts.py, manage_texts.py, texts.ts, index.html, pyproject.toml) | 0 reads | ~19846 tok |
-| 16:32 | Created aiPlans/2026-10-21-topuri-recomandari-pozitive-activare.md | — | ~1028 |
-| 16:32 | Edited aiPlans/2026-10-21-topuri-recomandari-pozitive-fara-contraindicatii.md | inline fix | ~50 |
-| 16:39 | Edited src/backend/ai/herb_association_rules.py | 3 → 4 | ~6 |
-| 16:39 | Edited src/backend/ai/herb_association_classification.py | added 1 condition(s) | ~255 |
-| 16:39 | Edited src/backend/ai/prompts/herb_association_classification_system.md | 1→2 lines | ~48 |
-| 16:39 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 2→7 lines | ~118 |
-| 16:40 | Edited aiPlans/2026-10-21-topuri-recomandari-pozitive-fara-contraindicatii.md | 1→2 lines | ~36 |
-| 16:54 | Created aiPlans/2026-10-21-optimizare-procesare-topuri.md | — | ~1330 |
-| 16:54 | Edited aiPlans/2026-10-21-topuri-recomandari-pozitive-activare.md | expanded (+10 lines) | ~399 |
-| 16:54 | Edited aiPlans/2026-10-21-topuri-recomandari-pozitive-fara-contraindicatii.md | inline fix | ~75 |
-| 16:55 | Edited aiPlans/2026-10-21-topuri-recomandari-pozitive-activare.md | 2→4 lines | ~79 |
+> Archived session: 3b5ee2716996b1a78ff7b9d72dbcf7b74ae481bcccfa00e087b7e40fc45c52b3
 
 ## Session: 2026-10-22 07:21
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 07:25 | Edited aiPlans/tmp/positive-ranking-baseline.py | added 2 condition(s) | ~525 |
-| 07:28 | Created aiPlans/tmp/positive-ranking-review-gold.py | — | ~1999 |
-| 07:32 | Edited src/backend/ai/herb_association_rules.py | added 1 condition(s) | ~2072 |
-| 07:33 | Edited src/backend/ai/herb_association_classification.py | added 3 condition(s) | ~1499 |
-| 07:33 | Edited src/backend/ai/prompts/herb_association_classification_system.md | 12→8 lines | ~168 |
-| 07:33 | Created src/backend/ai/prompts/herb_association_classification_transport.md | — | ~216 |
-| 07:34 | Edited src/scripts/positive_herb_ranking.py | modified relation_id() | ~771 |
-| 07:34 | Edited src/backend/ai/herb_positive_repository.py | 1→4 lines | ~70 |
-| 07:34 | Edited src/backend/ai/herb_positive_repository.py | 1→2 lines | ~11 |
-| 07:34 | Edited src/backend/config.py | 6→6 lines | ~106 |
-| 07:34 | Edited docker-compose.yaml | 3→3 lines | ~77 |
-| 07:34 | Edited src/backend/ai/herb_association_classification.py | 2→2 lines | ~20 |
-| 07:34 | Edited src/scripts/positive_herb_ranking.py | 4→4 lines | ~57 |
-| 07:36 | Edited src/tests/unit/ai/test_build_hybrid_index.py | modified assertRaisesRegex() | ~831 |
-| 07:36 | Edited src/tests/integration/test_herb_conditions.py | inline fix | ~17 |
-| 07:37 | Edited src/tests/unit/core/test_settings.py | 4096 → 2048 | ~21 |
-| 07:37 | Edited src/backend/ai/herb_association_rules.py | modified search() | ~75 |
-| 07:38 | Edited src/tests/integration/test_herb_conditions.py | modified any() | ~147 |
-| 07:39 | Created aiPlans/tmp/positive-ranking-optimized-benchmark.py | — | ~1435 |
-| 07:41 | Edited src/backend/ai/herb_association_classification.py | 9→8 lines | ~135 |
-| 07:41 | Created aiPlans/tmp/positive-ranking-compact-probe.py | — | ~257 |
-| 07:44 | Edited README.md | expanded (+20 lines) | ~648 |
+> Archived session: 1670bd026a8b50aa9677749bc9f2075e0756525b9edef94f54252ca8b8f5cdb0
 
 ## Session: 2026-10-22 07:44
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 07:45 | Edited src/backend/ai/herb_association_rules.py | modified sorted() | ~150 |
-| 07:45 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+13 lines) | ~268 |
-| 07:45 | Created src/scripts/set_gpu_clock.ps1 | — | ~488 |
-| 07:45 | Edited src/scripts/set_gpu_clock.ps1 | 2→2 lines | ~2 |
-| 07:46 | Edited src/scripts/positive_herb_ranking.py | inline fix | ~24 |
-| 07:46 | Edited src/backend/ai/herb_positive_repository.py | modified publish() | ~119 |
-| 07:46 | Edited src/tests/integration/test_herb_conditions.py | 2→2 lines | ~40 |
-| 07:48 | Created aiPlans/tmp/positive-ranking-benchmark-report.py | — | ~995 |
-| 07:50 | Edited src/backend/ai/herb_association_rules.py | modified strip() | ~180 |
-| 07:50 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+10 lines) | ~197 |
-| 07:50 | Edited src/scripts/set_gpu_clock.ps1 | added 1 condition(s) | ~121 |
-| 07:51 | Created src/scripts/set_gpu_clock.bat | — | ~196 |
-| 07:52 | Edited aiPlans/tmp/positive-ranking-optimized-benchmark.py | modified source_fingerprints() | ~360 |
-| 07:52 | Edited aiPlans/tmp/positive-ranking-benchmark-report.py | 1→3 lines | ~74 |
-| 07:52 | Edited src/scripts/set_gpu_clock.bat | modified 1() | ~451 |
-| 07:52 | Deleted src/scripts/set_gpu_clock.ps1 | — | ~0 |
-| 07:52 | Edited src/scripts/set_gpu_clock.bat | Frecventa() → Clock() | ~218 |
-| 07:54 | Edited src/backend/ai/herb_association_classification.py | added 1 import(s) | ~52 |
-| 07:54 | Edited src/backend/ai/herb_association_rules.py | added 1 condition(s) | ~96 |
-| 07:54 | Edited src/scripts/set_gpu_clock.bat | 1→2 lines | ~30 |
-| 07:55 | Edited aiPlans/2026-10-21-optimizare-procesare-topuri.md | expanded (+30 lines) | ~827 |
-| 07:55 | Edited README.md | inline fix | ~31 |
-| 07:55 | Edited src/scripts/set_gpu_clock.bat | 2→4 lines | ~72 |
-| 07:56 | Edited src/scripts/set_gpu_clock.bat | modified used() | ~264 |
-| 07:57 | Edited src/scripts/set_gpu_clock.bat | 10→6 lines | ~109 |
-| 07:59 | Edited aiPlans/2026-10-21-topuri-recomandari-pozitive-activare.md | expanded (+8 lines) | ~225 |
-| 08:00 | Edited src/scripts/set_gpu_clock.bat | expanded (+7 lines) | ~198 |
-| 08:02 | Edited src/scripts/set_gpu_clock.bat | 2→4 lines | ~57 |
-| 08:02 | Created src/scripts/setup_gpu_clock.bat | — | ~593 |
-| 08:08 | Edited src/backend/config.py | 2→2 lines | ~35 |
-| 08:08 | Edited src/backend/ai/herb_association_classification.py | 25000 → 10000 | ~23 |
-| 08:08 | Edited docker-compose.yaml | 25000 → 10000 | ~26 |
-| 08:09 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 1→4 lines | ~43 |
-| 08:11 | Edited src/backend/config.py | 4→9 lines | ~125 |
-| 08:11 | Edited src/backend/ai/herb_association_classification.py | 1→3 lines | ~70 |
-| 08:11 | Edited docker-compose.yaml | 1→2 lines | ~52 |
-| 08:11 | Edited src/tests/unit/core/test_settings.py | modified assertRaises() | ~154 |
-| 08:11 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+11 lines) | ~222 |
-| 08:16 | Created aiPlans/tmp/positive-ranking-parallel-pilot.py | — | ~1099 |
-| 08:20 | Edited README.md | 4→7 lines | ~204 |
-| 08:20 | Edited aiPlans/2026-10-21-optimizare-procesare-topuri.md | expanded (+10 lines) | ~359 |
-| 08:20 | Edited aiPlans/2026-10-21-topuri-recomandari-pozitive-activare.md | 4→8 lines | ~186 |
-| 08:29 | Edited src/backend/ai/herb_association_classification.py | modified quotation_spans() | ~332 |
-| 08:29 | Edited src/backend/ai/prompts/herb_association_classification_transport.md | 1→2 lines | ~45 |
-| 08:30 | Edited src/backend/ai/herb_association_rules.py | modified scoped_warning() | ~1062 |
-| 08:30 | Edited src/scripts/positive_herb_ranking.py | modified any() | ~308 |
-| 08:31 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+58 lines) | ~841 |
-| 08:31 | Edited src/backend/ai/herb_association_classification.py | inline fix | ~12 |
-| 08:32 | Edited src/backend/ai/herb_association_rules.py | 3→5 lines | ~70 |
-| 08:33 | Edited src/backend/ai/herb_association_rules.py | 1→3 lines | ~44 |
-| 08:35 | Created aiPlans/tmp/positive-ranking-serial-validation.py | — | ~1888 |
-| 08:35 | Edited aiPlans/tmp/positive-ranking-serial-validation.py | 1→4 lines | ~59 |
-| 08:38 | Edited README.md | expanded (+11 lines) | ~327 |
-| 08:38 | Edited aiPlans/2026-10-21-optimizare-procesare-topuri.md | expanded (+22 lines) | ~411 |
-| 08:41 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+18 lines) | ~291 |
-| 08:50 | Created aiPlans/tmp/positive-ranking-optimization/semantic-policy-candidate.md | — | ~694 |
-| 08:50 | Edited aiPlans/tmp/positive-ranking-serial-validation.py | added 1 condition(s) | ~103 |
-| 08:51 | Created aiPlans/tmp/positive-ranking-serial-report.py | — | ~876 |
-| 08:51 | Edited src/backend/ai/herb_association_classification.py | modified strip() | ~82 |
-| 08:51 | Edited src/backend/ai/herb_association_rules.py | 3→4 lines | ~66 |
-| 08:51 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 2→4 lines | ~53 |
-| 08:52 | Created aiPlans/tmp/positive-ranking-calibration-check.py | — | ~530 |
-| 08:54 | Created aiPlans/tmp/positive-ranking-template-probe.py | — | ~417 |
-| 08:56 | Edited aiPlans/tmp/positive-ranking-calibration-check.py | expanded (+7 lines) | ~322 |
-| 09:02 | Created aiPlans/tmp/positive-ranking-optimization/semantic-policy-restored.md | — | ~793 |
-| 09:04 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+19 lines) | ~258 |
-| 09:14 | Edited src/backend/ai/prompts/herb_association_classification_transport.md | inline fix | ~26 |
-| 09:14 | Created aiPlans/2026-10-22-calibrare-prompturi-topuri.md | — | ~1202 |
-| 09:16 | Edited README.md | 3→7 lines | ~166 |
-| 09:16 | Edited aiPlans/2026-10-21-optimizare-procesare-topuri.md | expanded (+13 lines) | ~318 |
-| 09:16 | Edited aiPlans/tmp/positive-ranking-optimization/validation-report.md | expanded (+13 lines) | ~257 |
-| 09:20 | Edited aiPlans/tmp/positive-ranking-calibration-check.py | expanded (+14 lines) | ~417 |
-| 09:32 | Edited src/backend/ai/herb_association_classification.py | modified quotation_spans() | ~440 |
-| 09:32 | Edited src/scripts/positive_herb_ranking.py | expanded (+7 lines) | ~130 |
-| 09:32 | Edited src/backend/config.py | 4→4 lines | ~75 |
-| 09:32 | Edited docker-compose.yaml | 2→2 lines | ~47 |
-| 09:33 | Edited src/backend/config.py | 2→6 lines | ~129 |
-| 09:33 | Edited src/tests/unit/core/test_settings.py | modified assertRaises() | ~162 |
-| 09:33 | Edited src/tests/unit/ai/test_build_hybrid_index.py | modified assertRaisesRegex() | ~486 |
-| 09:33 | Edited src/backend/ai/prompts/herb_association_classification_transport.md | 2→6 lines | ~101 |
-| 11:46 | Session end: 14 writes across 3 files (set_gpu_clock.ps1, set_gpu_clock.bat, setup_gpu_clock.bat) | 0 reads | ~2997 tok |
-| 13:28 | Edited aiPlans/tmp/positive-ranking-serial-validation.py | 3→7 lines | ~128 |
-| 13:32 | Edited README.md | 12→16 lines | ~421 |
-| 13:32 | Edited aiPlans/2026-10-21-topuri-recomandari-pozitive-fara-contraindicatii.md | 6→9 lines | ~233 |
-| 13:32 | Edited aiPlans/2026-10-22-calibrare-prompturi-topuri.md | 1→2 lines | ~40 |
-| 13:34 | Edited aiPlans/tmp/positive-ranking-optimization/validation-report.md | 19→24 lines | ~525 |
-| 13:35 | Created aiPlans/tmp/positive-ranking-six-passages-audit.py | — | ~906 |
-| 13:39 | Edited aiPlans/tmp/positive-ranking-serial-validation.py | modified guarded_complete() | ~175 |
-| 13:39 | Edited aiPlans/tmp/positive-ranking-calibration-check.py | removed 6 lines | ~11 |
-| 13:40 | Edited aiPlans/tmp/positive-ranking-serial-validation.py | — | ~0 |
-| 13:40 | Edited README.md | 3→6 lines | ~140 |
-| 13:40 | Edited aiPlans/tmp/positive-ranking-optimization/validation-report.md | 1→6 lines | ~108 |
-| 13:43 | Edited src/backend/ai/herb_association_classification.py | 2→6 lines | ~90 |
-| 13:43 | Edited src/tests/unit/ai/test_build_hybrid_index.py | modified assertRaisesRegex() | ~312 |
-| 13:43 | Edited src/backend/ai/prompts/herb_association_classification_transport.md | 2→3 lines | ~63 |
-| 13:43 | Edited aiPlans/tmp/positive-ranking-serial-validation.py | 5→4 lines | ~82 |
-| 13:44 | Edited aiPlans/tmp/positive-ranking-six-passages-audit.py | expanded (+9 lines) | ~132 |
-| 13:44 | Edited README.md | 6→7 lines | ~214 |
-| 13:44 | Edited aiPlans/2026-10-22-calibrare-prompturi-topuri.md | 2→3 lines | ~60 |
-| 13:44 | Edited aiPlans/2026-10-21-topuri-recomandari-pozitive-fara-contraindicatii.md | 2→6 lines | ~116 |
-| 13:44 | Edited aiPlans/tmp/positive-ranking-six-passages-audit.py | 2→6 lines | ~86 |
-| 13:44 | Edited aiPlans/tmp/positive-ranking-serial-validation.py | 3→5 lines | ~78 |
-| 13:46 | Edited aiPlans/tmp/positive-ranking-serial-validation.py | 2→3 lines | ~70 |
-| 13:47 | Edited aiPlans/tmp/positive-ranking-optimization/validation-report.md | expanded (+10 lines) | ~319 |
-| 13:50 | Edited aiPlans/tmp/positive-ranking-optimization/validation-report.md | expanded (+8 lines) | ~275 |
-| 13:54 | Edited aiPlans/tmp/positive-ranking-optimization/validation-report.md | expanded (+28 lines) | ~496 |
-| 13:54 | Edited README.md | 3→4 lines | ~79 |
-| 13:54 | Edited aiPlans/tmp/positive-ranking-six-passages-audit.py | inline fix | ~41 |
-| 13:58 | Edited aiPlans/tmp/positive-ranking-serial-validation.py | modified temperature() | ~211 |
-| 13:58 | Edited aiPlans/tmp/positive-ranking-calibration-check.py | 2→7 lines | ~108 |
-| 14:02 | Edited src/backend/ai/herb_association_rules.py | modified _ingredient_only() | ~352 |
-| 14:02 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+9 lines) | ~162 |
-| 14:03 | Created aiPlans/tmp/positive-ranking-independent-sample.py | — | ~1129 |
-| 14:07 | Edited src/backend/ai/herb_association_classification.py | modified batch_quotation_spans() | ~500 |
-| 14:08 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 12→13 lines | ~186 |
-| 14:08 | Edited src/tests/integration/test_herb_conditions.py | inline fix | ~19 |
-| 14:08 | Edited src/backend/ai/prompts/herb_association_classification_transport.md | 4→6 lines | ~135 |
-| 14:16 | Edited aiPlans/tmp/positive-ranking-serial-report.py | 8→12 lines | ~334 |
-| 14:28 | Edited src/backend/ai/herb_association_rules.py | modified source_context() | ~546 |
-| 14:28 | Edited src/backend/ai/prompts/herb_association_classification_system.md | expanded (+9 lines) | ~264 |
-| 14:28 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+14 lines) | ~246 |
-| 14:29 | Edited aiPlans/tmp/positive-ranking-serial-report.py | expanded (+9 lines) | ~217 |
-| 14:35 | Created aiPlans/tmp/positive-ranking-optimization/positive-audit-prototype.md | — | ~579 |
-| 14:35 | Created aiPlans/tmp/positive-ranking-audit-prototype.py | — | ~912 |
-| 14:38 | Edited src/backend/ai/prompts/herb_association_classification_system.md | expanded (+6 lines) | ~176 |
-| 14:39 | Edited aiPlans/tmp/positive-ranking-calibration-check.py | 3→5 lines | ~90 |
-| 14:45 | Edited src/backend/ai/herb_association_rules.py | modified _descriptive_mention() | ~989 |
-| 14:45 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+10 lines) | ~222 |
-| 14:47 | Edited aiPlans/tmp/positive-ranking-audit-prototype.py | expanded (+10 lines) | ~192 |
-| 14:52 | Edited src/backend/ai/herb_association_rules.py | modified _condition_homonym() | ~621 |
-| 14:52 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+15 lines) | ~277 |
-| 14:54 | Edited aiPlans/tmp/positive-ranking-independent-sample.py | modified exists() | ~436 |
-| 14:56 | Edited aiPlans/tmp/positive-ranking-calibration-check.py | 2→4 lines | ~81 |
-| 14:59 | Edited src/backend/ai/herb_association_classification.py | expanded (+10 lines) | ~287 |
-| 14:59 | Edited src/backend/ai/prompts/herb_association_classification_system.md | 3→6 lines | ~96 |
-| 14:59 | Edited src/tests/unit/ai/test_build_hybrid_index.py | modified assertRaisesRegex() | ~191 |
-| 15:06 | Edited aiPlans/tmp/positive-ranking-serial-report.py | 1→2 lines | ~106 |
-| 15:06 | Edited README.md | 95 → 94 | ~24 |
-| 15:06 | Edited aiPlans/2026-10-22-calibrare-prompturi-topuri.md | 95 → 94 | ~23 |
-| 15:06 | Edited aiPlans/2026-10-21-topuri-recomandari-pozitive-fara-contraindicatii.md | 95 → 94 | ~24 |
-| 15:06 | Edited aiPlans/tmp/positive-ranking-serial-validation.py | 2→2 lines | ~36 |
-| 15:08 | Edited aiPlans/tmp/positive-ranking-serial-report.py | 2→3 lines | ~130 |
-| 15:10 | Edited aiPlans/tmp/positive-ranking-independent2-gold.py | inline fix | ~35 |
-| 15:10 | Edited README.md | 4→6 lines | ~131 |
-| 15:10 | Edited aiPlans/2026-10-22-calibrare-prompturi-topuri.md | inline fix | ~23 |
-| 15:10 | Edited aiPlans/2026-10-21-topuri-recomandari-pozitive-fara-contraindicatii.md | 3→5 lines | ~107 |
-| 15:11 | Edited aiPlans/tmp/positive-ranking-serial-report.py | 3 → 4 | ~12 |
-| 15:11 | Edited README.md | inline fix | ~23 |
-| 15:11 | Edited aiPlans/2026-10-22-calibrare-prompturi-topuri.md | inline fix | ~23 |
-| 15:11 | Edited aiPlans/2026-10-21-topuri-recomandari-pozitive-fara-contraindicatii.md | 3 → 4 | ~23 |
-| 15:30 | Edited src/backend/ai/herb_association_rules.py | modified _ingredient_only() | ~424 |
-| 15:30 | Edited src/backend/ai/herb_association_classification.py | modified max() | ~329 |
-| 15:30 | Edited src/backend/ai/prompts/herb_association_classification_system.md | 4→8 lines | ~176 |
-| 15:30 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+25 lines) | ~393 |
-| 15:38 | Edited src/backend/ai/herb_association_rules.py | added 1 condition(s) | ~1098 |
-| 15:38 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+16 lines) | ~339 |
-| 15:40 | Edited src/backend/ai/herb_association_rules.py | added 1 import(s) | ~67 |
-| 15:40 | Edited src/backend/ai/herb_association_classification.py | modified cache_key() | ~400 |
-| 15:40 | Edited src/backend/ai/prompts/herb_association_classification_transport.md | inline fix | ~23 |
-| 15:49 | Edited src/backend/ai/herb_association_rules.py | added 2 condition(s) | ~878 |
-| 15:51 | Edited src/backend/ai/herb_association_rules.py | expanded (+6 lines) | ~118 |
-| 15:51 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 2→4 lines | ~84 |
+> Archived session: 5bd63c8231a3d4f12380880f342b78acd21d47917748eb7c1a13d93c4f422fdc
 
 ## Session: 2026-10-22 20:49
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 20:52 | Edited aiPlans/tmp/positive-ranking-serial-report.py | modified items() | ~232 |
-| 20:55 | Edited src/backend/ai/herb_association_rules.py | added 1 condition(s) | ~298 |
-| 20:55 | Edited src/tests/unit/ai/test_build_hybrid_index.py | modified in() | ~182 |
-| 20:56 | Edited src/backend/ai/herb_association_classification.py | modified values() | ~275 |
-| 20:56 | Edited src/backend/ai/herb_association_classification.py | 1→4 lines | ~47 |
-| 20:56 | Edited src/backend/ai/prompts/herb_association_classification_transport.md | 4→6 lines | ~147 |
-| 20:56 | Edited src/backend/ai/prompts/herb_association_classification_system.md | 1→3 lines | ~77 |
-| 21:03 | Edited src/backend/ai/herb_association_rules.py | 4→8 lines | ~97 |
-| 21:03 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 2→7 lines | ~122 |
-| 21:03 | Edited aiPlans/tmp/positive-ranking-independent-sample.py | modified glob() | ~306 |
-| 21:10 | Created aiPlans/tmp/positive-ranking-independent3-gold.py | — | ~3372 |
-| 21:12 | Edited README.md | expanded (+9 lines) | ~383 |
-| 21:12 | Edited aiPlans/2026-10-22-calibrare-prompturi-topuri.md | expanded (+17 lines) | ~371 |
-| 21:15 | Edited aiPlans/tmp/positive-ranking-serial-report.py | modified replace() | ~102 |
-| 21:19 | Edited README.md | inline fix | ~23 |
-| 21:19 | Edited aiPlans/2026-10-21-topuri-recomandari-pozitive-fara-contraindicatii.md | 4 → 2 | ~23 |
-| 21:19 | Edited aiPlans/2026-10-22-calibrare-prompturi-topuri.md | inline fix | ~23 |
-| 21:19 | Edited aiPlans/tmp/positive-ranking-serial-report.py | 4 → 2 | ~12 |
-| 21:19 | Edited aiPlans/tmp/positive-ranking-optimization/precision-current-state.json | 2→2 lines | ~83 |
-| 21:20 | Edited aiPlans/tmp/positive-ranking-optimization/validation-report.md | expanded (+46 lines) | ~727 |
-| 21:23 | Edited README.md | 2→5 lines | ~115 |
-| 21:23 | Edited aiPlans/2026-10-21-topuri-recomandari-pozitive-fara-contraindicatii.md | 1→4 lines | ~93 |
-| 21:23 | Edited aiPlans/2026-10-22-calibrare-prompturi-topuri.md | 1→3 lines | ~62 |
-| 21:23 | Edited aiPlans/tmp/positive-ranking-optimization/validation-report.md | 1→3 lines | ~66 |
-| 21:23 | Edited README.md | 2→2 lines | ~36 |
-| 21:30 | Edited src/backend/ai/herb_association_rules.py | modified _list_instruction() | ~603 |
-| 21:31 | Edited src/backend/ai/herb_association_rules.py | modified search() | ~54 |
-| 21:31 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+24 lines) | ~344 |
-| 21:31 | Edited src/backend/ai/prompts/herb_association_classification_system.md | expanded (+12 lines) | ~465 |
-| 21:37 | Edited src/backend/ai/herb_association_rules.py | 2→2 lines | ~37 |
-| 21:37 | Edited src/backend/ai/herb_association_classification.py | modified complete_json() | ~742 |
-| 21:38 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+7 lines) | ~284 |
-| 21:38 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 2→2 lines | ~15 |
-| 21:38 | Edited src/backend/ai/herb_association_classification.py | "<citat id=\" → "<citat id=" | ~22 |
-| 21:38 | Edited src/backend/ai/prompts/herb_association_classification_system.md | removed 14 lines | ~48 |
-| 21:38 | Edited src/backend/ai/prompts/herb_association_classification_transport.md | 4→6 lines | ~95 |
-| 21:43 | Edited src/backend/ai/herb_association_rules.py | modified _dose_row_bounds() | ~713 |
-| 21:49 | Edited src/backend/ai/herb_association_rules.py | modified _list_instruction() | ~734 |
-| 21:53 | Edited src/backend/ai/herb_association_rules.py | modified _administered_recipe() | ~771 |
-| 21:55 | Edited src/backend/ai/herb_association_rules.py | modified __init__() | ~182 |
-| 21:57 | Edited src/backend/ai/herb_positive_repository.py | 5→8 lines | ~93 |
-| 21:57 | Edited src/backend/ai/herb_association_rules.py | modified _explicit_dose_row() | ~789 |
-| 21:57 | Edited src/backend/ai/herb_association_classification.py | 3→6 lines | ~87 |
-| 21:59 | Edited src/backend/ai/herb_positive_repository.py | 5→6 lines | ~76 |
-| 21:59 | Edited src/backend/ai/herb_association_rules.py | 1→6 lines | ~83 |
-| 21:59 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+43 lines) | ~535 |
-| 21:59 | Created aiPlans/tmp/positive-ranking-structural-inventory.py | — | ~1006 |
-| 22:01 | Edited src/backend/ai/herb_association_rules.py | 1→2 lines | ~56 |
-| 22:02 | Edited src/backend/ai/herb_association_classification.py | 8→12 lines | ~144 |
-| 22:02 | Edited src/backend/ai/prompts/herb_association_classification_system.md | 2→3 lines | ~66 |
-| 22:02 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 5→3 lines | ~95 |
-| 22:02 | Edited aiPlans/tmp/positive-ranking-serial-validation.py | 1→2 lines | ~31 |
-| 22:03 | Edited src/backend/ai/herb_association_rules.py | 3→7 lines | ~91 |
-| 22:10 | Created aiPlans/tmp/positive-ranking-workload-plan.py | — | ~571 |
-| 22:10 | Edited aiPlans/tmp/positive-ranking-workload-plan.py | added 1 import(s) | ~50 |
-| 22:12 | Edited src/backend/ai/herb_association_rules.py | modified search() | ~138 |
-| 22:15 | Edited src/backend/ai/herb_association_rules.py | 1→3 lines | ~60 |
-| 22:15 | Edited src/backend/ai/herb_association_classification.py | modified values() | ~437 |
-| 22:15 | Edited aiPlans/tmp/positive-ranking-serial-validation.py | 1→2 lines | ~42 |
-| 22:19 | Created aiPlans/2026-10-22-algoritm-structural-topuri.md | — | ~1415 |
-| 22:19 | Edited README.md | expanded (+9 lines) | ~243 |
-| 22:20 | Edited aiPlans/2026-10-22-algoritm-structural-topuri.md | 2→2 lines | ~42 |
-| 23:15 | Created aiPlans/tmp/build_product_condition_xmind.py | — | ~9547 |
-| 23:15 | Edited architecture/README.md | 1→2 lines | ~142 |
-| 23:15 | Edited aiPlans/tmp/build_product_condition_xmind.py | 3→4 lines | ~76 |
-| 23:15 | Created aiPlans/tmp/product-condition-diagram/InspectXmind.java | — | ~120 |
-| 23:16 | Created aiPlans/tmp/product-condition-diagram/ValidateXmind.java | — | ~430 |
-| 23:35 | Edited src/backend/ai/herb_association_rules.py | inline fix | ~23 |
-| 23:37 | Edited src/backend/ai/herb_association_rules.py | added 3 condition(s) | ~1532 |
-| 23:37 | Edited src/backend/ai/herb_positive_repository.py | 1→2 lines | ~36 |
-| 23:37 | Edited README.md | 3→3 lines | ~74 |
-| 23:38 | Edited src/backend/ai/herb_association_rules.py | 1→3 lines | ~33 |
-| 23:38 | Edited src/tests/unit/ai/test_build_hybrid_index.py | modified in() | ~1316 |
-| 23:38 | Edited README.md | expanded (+10 lines) | ~272 |
-| 23:40 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+15 lines) | ~304 |
-| 23:41 | Edited aiPlans/tmp/build_product_condition_xmind.py | 3→3 lines | ~606 |
-| 23:42 | Edited src/backend/ai/herb_association_rules.py | added 1 condition(s) | ~38 |
-| 23:42 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 1→2 lines | ~31 |
-| 23:51 | Created aiPlans/tmp/positive-ranking-full-corpus.py | — | ~2676 |
-| 23:51 | Created aiPlans/tmp/positive-ranking-full-supervisor.ps1 | — | ~1082 |
+> Archived session: 41dfd6537bbb38253341763f0e613117c325d323f37e66f657c4b5c4e9c9ce0b
 
 ## Session: 2026-10-23 07:59
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 08:00 | Edited aiPlans/tmp/positive-ranking-full-supervisor.ps1 | added 1 condition(s) | ~74 |
-| 08:00 | Edited aiPlans/tmp/positive-ranking-full-corpus.py | modified save_cache() | ~106 |
-| 08:06 | Edited aiPlans/tmp/positive-ranking-full-corpus.py | 6→11 lines | ~174 |
-| 08:06 | Edited aiPlans/tmp/positive-ranking-full-supervisor.ps1 | added 2 condition(s) | ~99 |
-| 08:22 | Edited aiPlans/tmp/positive-ranking-full-corpus.py | modified save_cache() | ~44 |
-| 08:22 | Created aiPlans/tmp/positive-ranking-continuous-supervisor.py | — | ~2692 |
-| 08:22 | Edited aiPlans/tmp/positive-ranking-continuous-supervisor.py | 2→5 lines | ~64 |
-| 08:27 | Edited aiPlans/tmp/positive-ranking-continuous-supervisor.py | modified write() | ~251 |
-| 08:27 | Edited aiPlans/tmp/positive-ranking-full-corpus.py | added error handling | ~110 |
-| 08:28 | Edited aiPlans/tmp/positive-ranking-full-corpus.py | modified cached() | ~266 |
-| 08:42 | Edited aiPlans/tmp/positive-ranking-full-corpus.py | 4→7 lines | ~117 |
-| 08:43 | Edited aiPlans/tmp/positive-ranking-continuous-supervisor.py | expanded (+33 lines) | ~856 |
-| 08:43 | Edited aiPlans/tmp/positive-ranking-continuous-supervisor.py | inline fix | ~14 |
-| 08:48 | Edited aiPlans/tmp/positive-ranking-continuous-supervisor.py | 3→5 lines | ~79 |
-| 08:48 | Edited aiPlans/tmp/positive-ranking-full-corpus.py | 10 → 60 | ~10 |
-| 08:59 | Edited aiPlans/tmp/positive-ranking-continuous-supervisor.py | 6→8 lines | ~130 |
-| 13:11 | Created aiPlans/tmp/positive-ranking-ready-audit.py | — | ~1890 |
-| 13:12 | Edited aiPlans/tmp/positive-ranking-ready-audit.py | expanded (+14 lines) | ~216 |
-| 13:23 | Created aiPlans/tmp/positive-ranking-activate.py | — | ~706 |
-| 13:24 | Edited aiPlans/tmp/positive-ranking-activate.py | 2→5 lines | ~43 |
+> Archived session: 80edba312a44eb1e788db876eed7b332984416fc1aa67c185b62338a15546d97
 
 ## Session: 2026-10-23 15:55
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 16:01 | Edited src/scripts/positive_herb_ranking.py | modified refresh_positive_ranking() | ~114 |
-| 16:01 | Edited src/scripts/build_hybrid_index.py | modified main() | ~547 |
-| 16:02 | Edited aiPlans/tmp/positive-ranking-full-corpus.py | modified operator_checkpoint() | ~144 |
-| 16:03 | Edited aiPlans/tmp/positive-ranking-continuous-supervisor.py | modified stop_worker() | ~354 |
-| 16:04 | Edited src/tests/unit/ai/test_build_hybrid_index.py | modified assertRaises() | ~1112 |
-| 16:05 | Edited src/scripts/positive_herb_ranking.py | 10 → 60 | ~10 |
-| 16:05 | Edited README.md | expanded (+24 lines) | ~758 |
-| 16:14 | Edited src/scripts/build_hybrid_index.py | expanded (+11 lines) | ~223 |
-| 16:14 | Edited src/tests/unit/ai/test_build_hybrid_index.py | modified patch() | ~401 |
-| 16:14 | Edited README.md | 1→6 lines | ~111 |
-| 16:25 | Edited src/backend/ai/herb_conditions.py | modified lookup_herb_conditions() | ~398 |
-| 16:25 | Edited src/backend/web/main.py | inline fix | ~24 |
-| 16:25 | Edited src/backend/resources/texts.ro.toml | 2→2 lines | ~88 |
-| 16:25 | Edited README.md | inline fix | ~141 |
-| 16:26 | Edited src/tests/integration/test_herb_conditions.py | modified test_selected_species_does_not_include_another_species_associations() | ~1535 |
-| 16:27 | Edited src/tests/integration/test_herb_conditions.py | modified test_stale_association_metadata_never_becomes_zero_results() | ~130 |
-| 16:27 | Edited src/tests/integration/test_herbs_index.py | modified finish() | ~374 |
-| 16:27 | Edited src/frontend/components/HerbConditionsPanel.test.tsx | 1→2 lines | ~49 |
-| 16:34 | Edited src/frontend/components/HerbConditionsPanel.tsx | — | ~0 |
-| 16:34 | Edited src/frontend/components/HerbConditionsPanel.test.tsx | inline fix | ~29 |
-| 16:36 | Edited src/backend/resources/texts.ro.toml | "Numărul reprezintă afecți" → "Numărul reprezintă afecți" | ~30 |
-| 16:36 | Edited src/tests/unit/web/test_message_routing.py | "Numărul reprezintă afecți" → "Numărul reprezintă afecți" | ~28 |
-| 16:41 | Edited src/frontend/components/Composer.tsx | 17→17 lines | ~339 |
+> Archived session: cffee6663304bf20b4da673e1ce635d131377899217737e6c012efbe1ee16b1e
 
 ## Session: 2026-10-23 17:28
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: c548aa4f98605c3c123d1731634505ddcdd8722d46cab50706efeaab791a5906
 
 ## Session: 2026-10-23 17:28
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 17:30 | Edited src/backend/core/herb_categories.py | 8→4 lines | ~53 |
-| 17:30 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
-| 17:30 | Edited src/backend/ai/prompts/message_classification_system.md | 3→6 lines | ~131 |
-| 17:30 | Created src/backend/migrations/026_remove_medicines_and_merge_bee_products.sql | — | ~740 |
-| 17:31 | Edited src/tests/unit/ai/test_message_classification.py | 3→6 lines | ~129 |
-| 17:31 | Edited src/tests/unit/web/test_message_routing.py | 2→4 lines | ~40 |
-| 17:31 | Edited src/tests/integration/test_herb_database.py | modified in() | ~455 |
-| 17:31 | Edited src/tests/integration/test_condition_database.py | inline fix | ~26 |
-| 17:31 | Edited README.md | expanded (+20 lines) | ~618 |
-| 17:32 | Edited src/backend/core/text_contract.py | — | ~0 |
-| 17:34 | Edited src/tests/integration/test_herb_database.py | "4564ac7032a9e31dfb640626e" → "b098f2177caf91dbf2ed7a1a4" | ~26 |
-| 17:34 | Edited src/tests/unit/web/test_message_routing.py | "11" → "10" | ~9 |
-| 17:39 | Created src/backend/migrations/027_essential_oil_source_aliases.sql | — | ~279 |
-| 17:39 | Edited src/backend/ai/herb_association_rules.py | 3→7 lines | ~108 |
-| 17:40 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+35 lines) | ~443 |
-| 17:41 | Edited src/tests/integration/test_herb_database.py | expanded (+18 lines) | ~418 |
-| 17:44 | Edited src/tests/integration/test_herb_database.py | 2→3 lines | ~69 |
-| 17:44 | Edited README.md | expanded (+16 lines) | ~315 |
-| 21:20 | Session end: 12 writes across 10 files (herb_categories.py, texts.ro.toml, message_classification_system.md, 026_remove_medicines_and_merge_bee_products.sql, test_message_classification.py) | 0 reads | ~2333 tok |
+> Archived session: 935f87b5fdcf361ddc716f442d75f98925b2a1296ea2c91118ac69e25ee2eba8
 
 ## Session: 2026-10-24 07:50
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: abd856937ecd32b180a8cc44cfaf66dbad2fc324c34f4cca24fe6b2aa9130877
 
 ## Session: 2026-10-24 07:50
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: abd856937ecd32b180a8cc44cfaf66dbad2fc324c34f4cca24fe6b2aa9130877
 
 ## Session: 2026-10-24 07:50
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: abd856937ecd32b180a8cc44cfaf66dbad2fc324c34f4cca24fe6b2aa9130877
 
 ## Session: 2026-10-24 08:19
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 08:28 | Edited src/backend/core/contracts.py | modified __call__() | ~343 |
-| 08:28 | Created src/backend/ai/herb_evidence.py | — | ~2038 |
-| 08:28 | Edited src/backend/ai/herb_conditions.py | expanded (+6 lines) | ~136 |
-| 08:29 | Edited src/backend/core/sessions.py | added 1 condition(s) | ~461 |
-| 08:29 | Edited src/backend/web/dependencies.py | 2→4 lines | ~46 |
-| 08:29 | Edited src/backend/web/main.py | modified _categories_payload() | ~564 |
-| 08:29 | Edited src/backend/resources/texts.ro.toml | expanded (+16 lines) | ~354 |
-| 08:30 | Edited src/frontend/api/types.ts | expanded (+32 lines) | ~249 |
-| 08:30 | Edited src/frontend/api/client.ts | added 1 condition(s) | ~137 |
-| 08:30 | Created src/frontend/components/HerbEvidencePanel.tsx | — | ~1545 |
-| 08:30 | Edited src/frontend/components/HerbConditionsPanel.tsx | CSS: groupId | ~86 |
-| 08:30 | Edited src/frontend/styles.css | expanded (+15 lines) | ~406 |
-| 08:32 | Edited src/backend/ai/herb_evidence.py | added 1 import(s) | ~43 |
-| 08:32 | Edited src/backend/web/main.py | 4→8 lines | ~91 |
-| 08:32 | Edited src/tests/unit/web/test_message_routing.py | expanded (+34 lines) | ~622 |
-| 08:32 | Edited src/tests/integration/test_herb_conditions.py | expanded (+29 lines) | ~679 |
-| 08:32 | Edited src/frontend/components/HerbConditionsPanel.test.tsx | added optional chaining | ~1319 |
-| 08:36 | Edited src/tests/integration/test_herb_conditions.py | modified range() | ~944 |
-| 08:36 | Edited README.md | expanded (+13 lines) | ~439 |
-| 08:37 | Created aiPlans/tmp/herb-evidence-20261024/preview.py | — | ~789 |
-| 08:38 | Edited src/tests/integration/test_herb_conditions.py | modified range() | ~392 |
-| 08:43 | Created aiPlans/tmp/compare-ranking-context.py | — | ~3572 |
-| 08:47 | Created aiPlans/tmp/report-ranking-context.py | — | ~2366 |
-| 08:49 | Edited aiPlans/tmp/report-ranking-context.py | expanded (+16 lines) | ~638 |
-| 08:54 | Edited aiPlans/tmp/compare-ranking-context.py | 2→4 lines | ~52 |
-| 08:56 | Created aiPlans/tmp/summarize-simple-prompts.py | — | ~2846 |
-| 08:58 | Edited README.md | 3→7 lines | ~166 |
-| 08:58 | Edited aiPlans/tmp/summarize-simple-prompts.py | expanded (+16 lines) | ~272 |
-| 09:01 | Edited src/backend/ai/prompts/herb_association_classification_system.md | inline fix | ~15 |
-| 09:02 | Edited aiPlans/tmp/summarize-simple-prompts.py | added 1 condition(s) | ~194 |
-| 09:02 | Edited aiPlans/tmp/summarize-simple-prompts.py | expanded (+8 lines) | ~358 |
-| 09:06 | Edited aiPlans/tmp/compare-ranking-context.py | modified enumerate() | ~101 |
-| 09:10 | Edited README.md | 3→3 lines | ~68 |
-| 09:25 | Edited src/backend/ai/herb_association_classification.py | added 1 condition(s) | ~921 |
-| 09:25 | Edited src/scripts/positive_herb_ranking.py | modified relation_id() | ~348 |
-| 09:25 | Edited src/backend/config.py | 2→2 lines | ~36 |
-| 09:25 | Edited docker-compose.yaml | 25000 → 100000 | ~26 |
-| 09:26 | Edited src/scripts/positive_herb_ranking.py | inline fix | ~28 |
-| 09:27 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+15 lines) | ~250 |
-| 09:29 | Edited src/tests/integration/test_herbs_index.py | expanded (+7 lines) | ~130 |
-| 09:31 | Created aiPlans/tmp/benchmark-full-fragment-pipeline.py | — | ~2386 |
-| 09:32 | Edited aiPlans/tmp/benchmark-full-fragment-pipeline.py | modified in() | ~115 |
-| 09:34 | Edited README.md | 15→16 lines | ~408 |
-| 09:34 | Edited README.md | 3→4 lines | ~93 |
-| 09:53 | Edited src/backend/ai/prompts/herb_association_classification_system.md | expanded (+8 lines) | ~253 |
-| 09:53 | Edited src/backend/ai/prompts/herb_association_classification_transport.md | 1→3 lines | ~32 |
-| 09:53 | Edited src/backend/ai/herb_association_classification.py | reduced (-7 lines) | ~114 |
-| 09:53 | Edited src/backend/ai/herb_association_rules.py | 5 → 6 | ~6 |
-| 09:53 | Edited aiPlans/tmp/benchmark-full-fragment-pipeline.py | 2→6 lines | ~65 |
-| 09:53 | Edited src/tests/unit/ai/test_build_hybrid_index.py | modified assertRaisesRegex() | ~38 |
-| 09:53 | Edited README.md | expanded (+9 lines) | ~261 |
-| 12:24 | Session end: 21 writes across 17 files (contracts.py, herb_evidence.py, herb_conditions.py, sessions.py, dependencies.py) | 0 reads | ~11739 tok |
-| 13:31 | Edited src/backend/ai/prompts/herb_association_classification_system.md | 3→7 lines | ~154 |
-| 13:31 | Edited src/backend/ai/herb_association_rules.py | modified combine_fragment_decisions() | ~176 |
-| 13:31 | Edited src/scripts/positive_herb_ranking.py | combine_decisions() → combine_fragment_decisions() | ~73 |
-| 13:31 | Edited README.md | 3→5 lines | ~112 |
-| 13:34 | Edited aiPlans/tmp/benchmark-full-fragment-pipeline.py | expanded (+8 lines) | ~147 |
-| 13:37 | Created aiPlans/tmp/report-scoped-positive-priority.py | — | ~2176 |
-| 13:39 | Edited src/frontend/components/HerbEvidencePanel.tsx | added optional chaining | ~460 |
-| 13:39 | Edited src/frontend/components/HerbConditionsPanel.test.tsx | CSS: start, end, kind | ~240 |
-| 13:40 | Edited src/frontend/components/HerbConditionsPanel.test.tsx | inline fix | ~33 |
-| 13:40 | Edited aiPlans/tmp/herb-evidence-20261024/preview.py | 3→5 lines | ~92 |
-| 13:42 | Edited src/frontend/components/HerbEvidencePanel.tsx | modified HighlightedSource() | ~101 |
-| 13:42 | Edited src/frontend/components/HerbConditionsPanel.test.tsx | removed 5 lines | ~29 |
-| 13:42 | Edited aiPlans/tmp/herb-evidence-20261024/preview.py | 5→3 lines | ~57 |
-| 13:49 | Created aiPlans/tmp/investigate-ollama-classification.py | — | ~2581 |
-| 13:59 | Edited src/backend/ai/herb_positive_repository.py | modified fetchall() | ~220 |
-| 13:59 | Edited src/backend/ai/herb_association_classification.py | modified serialize_batch() | ~172 |
-| 13:59 | Edited src/scripts/positive_herb_ranking.py | expanded (+7 lines) | ~184 |
-| 13:59 | Edited src/backend/ai/prompts/herb_association_classification_system.md | 1→4 lines | ~63 |
-| 13:59 | Edited README.md | 1→6 lines | ~133 |
-| 14:00 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+15 lines) | ~212 |
-| 14:01 | Edited src/tests/integration/test_herbs_index.py | 2→4 lines | ~81 |
+> Archived session: aac6a7fd50fa6f65444474c87122614641b9524367fe9b53f30a5ebf5afe0a72
 
 ## Session: 2026-10-24 14:06
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 14:07 | Edited aiPlans/tmp/benchmark-condition-synonyms.py | 1→2 lines | ~24 |
-| 14:10 | Edited aiPlans/tmp/report-condition-synonyms.py | added 1 import(s) | ~44 |
-| 14:19 | Created src/backend/ai/herb_association_scope.py | — | ~1406 |
-| 14:20 | Edited src/backend/ai/herb_association_classification.py | 1→4 lines | ~50 |
-| 14:20 | Edited src/scripts/positive_herb_ranking.py | 1→3 lines | ~73 |
-| 14:23 | Edited src/backend/ai/herb_association_classification.py | inline fix | ~10 |
-| 14:23 | Edited src/backend/ai/herb_association_scope.py | 4→8 lines | ~116 |
-| 14:23 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 5→4 lines | ~64 |
-| 14:25 | Edited src/backend/ai/herb_association_scope.py | expanded (+9 lines) | ~221 |
-| 14:27 | Edited src/backend/ai/herb_association_scope.py | modified enumerate() | ~136 |
-| 14:35 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+13 lines) | ~206 |
-| 15:49 | Edited src/scripts/positive_herb_ranking.py | expanded (+6 lines) | ~114 |
-| 15:49 | Edited README.md | 1→3 lines | ~52 |
-| 15:50 | Edited src/scripts/positive_herb_ranking.py | 2→2 lines | ~30 |
-| 15:50 | Edited README.md | 2→2 lines | ~46 |
-| 23:51 | Session end: 59 writes across 20 files (compare-ranking-context.py, report-ranking-context.py, summarize-simple-prompts.py, README.md, herb_association_classification_system.md) | 0 reads | ~25366 tok |
-| 00:08 | Edited src/backend/ai/prompts/herb_association_classification_system.md | 3→5 lines | ~166 |
-| 00:08 | Edited aiPlans/tmp/probe-whole-fragment-v8.py | "aiPlans/tmp/whole-fragmen" → "aiPlans/tmp/whole-fragmen" | ~18 |
-| 00:10 | Edited README.md | 10→8 lines | ~177 |
-| 00:10 | Edited src/backend/ai/prompts/herb_association_classification_system.md | 1→4 lines | ~84 |
-| 00:10 | Edited src/backend/ai/prompts/herb_association_classification_system.md | 4→1 lines | ~82 |
-| 00:16 | Edited aiPlans/tmp/benchmark-local-condition-scope.py | modified verify_payload() | ~722 |
-| 00:31 | Edited src/backend/ai/herb_association_scope.py | modified __init__() | ~366 |
-| 00:31 | Edited src/backend/ai/prompts/herb_association_classification_system.md | 1→2 lines | ~97 |
-| 00:31 | Edited README.md | expanded (+6 lines) | ~194 |
-| 00:36 | Edited src/backend/ai/prompts/herb_association_classification_system.md | 2→2 lines | ~181 |
-| 00:38 | Edited README.md | 3→6 lines | ~124 |
-| 00:42 | Edited src/backend/ai/herb_association_scope.py | modified compile() | ~137 |
-| 00:42 | Edited src/backend/ai/herb_association_rules.py | modified normalize_herb_name() | ~129 |
-| 00:42 | Edited README.md | 5→9 lines | ~190 |
-| 00:48 | Edited src/backend/ai/herb_association_rules.py | added 1 condition(s) | ~107 |
-| 00:49 | Edited aiPlans/tmp/probe-whole-fragment-v8.py | 2→7 lines | ~63 |
-| 00:51 | Edited src/backend/ai/herb_association_rules.py | 3→3 lines | ~47 |
-| 01:00 | Edited src/backend/ai/herb_association_classification.py | modified verified_recommendation() | ~435 |
-| 01:00 | Edited src/scripts/positive_herb_ranking.py | modified any() | ~126 |
-| 01:01 | Edited aiPlans/tmp/probe-whole-fragment-v8.py | expanded (+9 lines) | ~155 |
-| 01:01 | Edited README.md | 3→6 lines | ~134 |
-| 01:06 | Created aiPlans/tmp/association-optimization-20261025/make-report.py | — | ~3935 |
+> Archived session: 034509610a171dc0e9555018b809576dd560c6e6b4aebef98f9c6af95ac75800
 
 ## Session: 2026-10-25 06:32
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 06:40 | Created aiPlans/tmp/benchmark-herb-associations.py | — | ~4573 |
+> Archived session: af0b5186c7b75d1e18632487690e939f2f24bd7f2e48067ce33b900a8b90a3c4
 
 ## Session: 2026-10-25 06:42
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: d95de12645d6f5ebda343129ccaa075aee2bca5bf89de28dc166c991a87231e8
 
 ## Session: 2026-10-25 06:42
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 06:50 | Edited aiPlans/tmp/benchmark-herb-associations.py | modified request_hook() | ~725 |
-| 07:08 | Edited src/backend/config.py | 2→2 lines | ~40 |
-| 07:08 | Edited docker-compose.yaml | inline fix | ~21 |
-| 07:08 | Edited README.md | inline fix | ~31 |
-| 07:49 | Edited src/scripts/positive_herb_ranking.py | modified _format_duration() | ~207 |
-| 07:49 | Edited README.md | 2→3 lines | ~60 |
-| 07:53 | Edited src/scripts/positive_herb_ranking.py | modified refresh_positive_ranking() | ~377 |
-| 07:53 | Edited README.md | expanded (+7 lines) | ~185 |
-| 07:53 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+14 lines) | ~352 |
-| 08:12 | Edited aiPlans/tmp/benchmark-frozen-concurrency.py | modified save() | ~1828 |
-| 08:14 | Edited aiPlans/tmp/benchmark-frozen-concurrency.py | — | ~0 |
-| 08:15 | Created aiPlans/tmp/gemma3-vs-qwen1-20261025/README.md | — | ~767 |
+> Archived session: ae678bb9233d0dbc70972a2a3289961830687b68fd25d574d3ec9d5a5dbc3567
 
 ## Session: 2026-10-25 20:08
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 20:25 | Created aiPlans/tmp/gemma3-vs-qwen1-20261025/write-report.py | — | ~3995 |
+> Archived session: 15cf4f94bf55097adb480f8d07d4ada5b7ec216ed11d5be43037f79ecec37867
 
 ## Session: 2026-10-25 20:40
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: e17850610fdc7cff702f2682ba782b5c19a6ff14c14f8684a832bf7c52417fe6
 
 ## Session: 2026-10-25 20:40
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 20:53 | Created aiPlans/2026-10-25-clean-documents-stable.md | — | ~240 |
-| 20:53 | Edited src/scripts/clean_documents.py | modified _is_nonword() | ~486 |
-| 20:54 | Edited src/scripts/clean_documents.py | modified _write() | ~1578 |
-| 20:55 | Edited src/scripts/clean_documents.py | modified _is_nonword() | ~67 |
-| 20:55 | Edited src/tests/unit/ai/test_document_spelling.py | modified test_frequent_unknown_words_are_not_replaced() | ~576 |
-| 20:55 | Edited README.md | 1→3 lines | ~454 |
-| 20:57 | Edited src/tests/unit/ai/test_document_spelling.py | 4→3 lines | ~31 |
-| 21:01 | Edited src/scripts/clean_documents.py | modified in() | ~73 |
-| 21:01 | Edited src/scripts/clean_documents.py | inline fix | ~30 |
-| 21:02 | Edited src/scripts/clean_documents.py | 12→12 lines | ~131 |
-| 21:09 | Edited aiPlans/2026-10-25-clean-documents-stable.md | expanded (+10 lines) | ~357 |
+> Archived session: 34e68b9e28052b4e8e8c6436a2d074350f42e8d5a8239d735a04bd615e413cd0
 
 ## Session: 2026-10-26 05:42
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: bbc706ac6e67df079993268ce4de8d7a3152e8ef080b8625d641a54e09236e80
 
 ## Session: 2026-10-26 05:42
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 05:48 | Created aiPlans/2026-10-26-top-produse-naturiste-pentru-afectiune.md | — | ~4113 |
-| 05:48 | Edited aiPlans/2026-10-26-top-produse-naturiste-pentru-afectiune.md | 2→2 lines | ~37 |
+> Archived session: 7d253e75d42709f74d0bc98fdbb5ba74c6f95565f2637ba2829b96c719a59428
 
 ## Session: 2026-10-26 05:51
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 05:57 | Edited src/backend/core/contracts.py | modified ConditionTopResult() | ~117 |
-| 05:57 | Edited src/backend/core/herb_categories.py | inline fix | ~18 |
-| 05:57 | Edited src/backend/core/models.py | 1→3 lines | ~40 |
-| 05:57 | Edited src/backend/ai/conditions.py | modified exact() | ~147 |
-| 05:57 | Edited src/backend/ai/herb_ranking.py | modified _validate_scope() | ~1097 |
-| 05:57 | Edited src/backend/ai/message_classification.py | added 1 condition(s) | ~1701 |
-| 05:57 | Created aiPlans/2026-10-26-plante-afectiuni-utile-si-interzise.md | — | ~5016 |
-| 05:58 | Edited src/backend/ai/message_classification.py | modified explicit_herb_request() | ~555 |
-| 05:59 | Edited src/backend/core/conversation.py | added 1 condition(s) | ~1282 |
-| 05:59 | Edited src/backend/web/dependencies.py | 2→4 lines | ~48 |
-| 05:59 | Edited src/backend/web/main.py | 2→4 lines | ~78 |
-| 05:59 | Edited src/backend/resources/texts.ro.toml | expanded (+8 lines) | ~332 |
-| 05:59 | Edited src/frontend/components/Composer.tsx | 1→2 lines | ~64 |
-| 05:59 | Edited src/backend/ai/prompts/message_classification_system.md | expanded (+15 lines) | ~589 |
-| 05:59 | Edited src/tests/unit/ai/test_message_classification.py | inline fix | ~26 |
-| 05:59 | Edited src/frontend/App.test.tsx | 3→3 lines | ~49 |
-| 05:59 | Edited src/frontend/styles.css | CSS: max-width, overflow-wrap | ~20 |
-| 06:00 | Edited src/tests/unit/ai/test_message_classification.py | 4→5 lines | ~47 |
-| 06:00 | Edited README.md | 2→5 lines | ~951 |
-| 06:01 | Edited src/backend/ai/message_classification.py | 4→4 lines | ~68 |
-| 06:01 | Edited src/backend/ai/message_classification.py | 4→4 lines | ~67 |
-| 06:04 | Edited aiPlans/2026-10-26-plante-afectiuni-utile-si-interzise.md | expanded (+88 lines) | ~3798 |
-| 06:05 | Edited aiPlans/2026-10-26-plante-afectiuni-utile-si-interzise.md | 7→5 lines | ~142 |
-| 06:06 | Created aiPlans/tmp/condition-top-20261026/verify.py | — | ~2612 |
-| 06:07 | Edited aiPlans/tmp/condition-top-20261026/verify.py | 2→3 lines | ~85 |
-| 06:07 | Edited aiPlans/tmp/condition-top-20261026/verify.py | 2→2 lines | ~66 |
-| 06:08 | Created aiPlans/tmp/condition-top-20261026/preview.cjs | — | ~356 |
-| 06:08 | Created aiPlans/tmp/condition-top-20261026/preview_server.py | — | ~522 |
-| 06:09 | Edited aiPlans/tmp/condition-top-20261026/verify.py | 1→2 lines | ~37 |
-| 06:11 | Edited src/backend/core/conversation.py | 29→30 lines | ~481 |
-| 06:14 | Edited src/backend/ai/message_classification.py | modified _semantic_condition_top() | ~449 |
-| 06:14 | Edited aiPlans/tmp/condition-top-20261026/verify.py | — | ~0 |
-| 06:15 | Edited src/backend/core/conversation.py | 4→6 lines | ~81 |
-| 06:15 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~36 |
-| 06:19 | Edited src/backend/ai/message_classification.py | added 1 condition(s) | ~314 |
-| 06:19 | Edited src/backend/core/models.py | 1→2 lines | ~26 |
-| 06:19 | Edited src/backend/core/conversation.py | expanded (+16 lines) | ~449 |
-| 06:19 | Edited src/backend/ai/prompts/message_classification_system.md | 1→2 lines | ~52 |
-| 06:21 | Edited aiPlans/2026-10-26-top-produse-naturiste-pentru-afectiune.md | expanded (+53 lines) | ~1093 |
+> Archived session: e730d3aa6a641b6d7d2f429cfbb0e9c84717713824655c2d2e465e6e1f148a6d
 
 ## Session: 2026-10-26 06:25
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 06:27 | Edited src/backend/core/models.py | 1→2 lines | ~24 |
-| 06:27 | Edited src/backend/core/conversation.py | modified fullmatch() | ~813 |
-| 06:27 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~70 |
-| 06:27 | Edited README.md | 1→3 lines | ~159 |
-| 06:28 | Edited src/tests/unit/web/test_message_routing.py | expanded (+37 lines) | ~516 |
-| 06:35 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~78 |
-| 06:35 | Edited src/backend/core/conversation.py | 3→5 lines | ~88 |
-| 06:35 | Edited src/tests/unit/web/test_message_routing.py | 2→4 lines | ~107 |
-| 06:35 | Edited README.md | 2→4 lines | ~57 |
-| 06:43 | Created src/backend/migrations/028_herb_caution_rankings.sql | — | ~2496 |
-| 06:43 | Created src/backend/ai/herb_caution_projection.py | — | ~1574 |
-| 06:44 | Created src/backend/ai/herb_caution_repository.py | — | ~4404 |
-| 06:45 | Edited src/scripts/positive_herb_ranking.py | expanded (+25 lines) | ~570 |
-| 06:45 | Created src/scripts/caution_herb_ranking.py | — | ~283 |
-| 06:45 | Edited src/scripts/build_hybrid_index.py | expanded (+18 lines) | ~318 |
-| 06:46 | Edited src/backend/core/contracts.py | modified __call__() | ~338 |
-| 06:46 | Edited src/backend/ai/herb_conditions.py | expanded (+35 lines) | ~694 |
-| 06:46 | Edited src/backend/ai/herb_evidence.py | expanded (+32 lines) | ~825 |
-| 06:46 | Edited src/backend/core/sessions.py | modified get() | ~157 |
-| 06:46 | Edited src/backend/web/main.py | modified get() | ~237 |
-| 06:47 | Edited src/backend/resources/texts.ro.toml | expanded (+13 lines) | ~391 |
-| 06:47 | Edited src/frontend/api/types.ts | expanded (+10 lines) | ~171 |
-| 06:47 | Edited src/frontend/api/client.ts | added 1 condition(s) | ~96 |
-| 06:47 | Edited src/frontend/components/HerbEvidencePanel.tsx | CSS: contraindicationFragmentsCount, contraindicationDocumentsCount | ~542 |
-| 06:47 | Edited src/frontend/components/HerbConditionsPanel.tsx | added nullish coalescing | ~863 |
-| 06:47 | Edited src/frontend/styles.css | 2→7 lines | ~144 |
-| 06:49 | Edited src/scripts/positive_herb_ranking.py | 10→12 lines | ~193 |
-| 06:49 | Edited src/backend/ai/herb_conditions.py | 15→15 lines | ~215 |
-| 06:50 | Edited src/frontend/components/HerbConditionsPanel.test.tsx | added 1 condition(s) | ~850 |
-| 06:51 | Edited src/frontend/components/HerbConditionsPanel.test.tsx | inline fix | ~22 |
-| 06:51 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+11 lines) | ~206 |
-| 06:51 | Edited src/tests/integration/test_herb_conditions.py | expanded (+25 lines) | ~354 |
-| 06:53 | Edited src/tests/unit/web/test_message_routing.py | expanded (+20 lines) | ~424 |
-| 06:53 | Edited src/tests/integration/test_herb_database.py | modified test_seed_schema_counts_and_fingerprint_without_jsonl() | ~181 |
-| 06:53 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~50 |
-| 06:53 | Edited src/frontend/components/HerbConditionsPanel.tsx | inline fix | ~46 |
-| 06:56 | Edited README.md | expanded (+36 lines) | ~957 |
-| 06:56 | Edited aiPlans/2026-10-26-plante-afectiuni-utile-si-interzise.md | expanded (+15 lines) | ~564 |
-| 06:57 | Edited src/backend/web/main.py | 13→11 lines | ~147 |
-| 06:57 | Edited src/tests/integration/test_herb_database.py | 5→8 lines | ~152 |
-| 06:57 | Edited src/tests/integration/test_herb_conditions.py | expanded (+15 lines) | ~295 |
-| 06:59 | Created aiPlans/tmp/caution-preview.mjs | — | ~1285 |
-| 07:02 | Edited aiPlans/tmp/caution-preview.mjs | added 1 condition(s) | ~408 |
-| 07:06 | Edited src/tests/integration/test_herb_database.py | 3→4 lines | ~54 |
-| 07:06 | Edited src/backend/ai/herb_caution_projection.py | 2→5 lines | ~76 |
-| 07:06 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 3→7 lines | ~84 |
-| 07:06 | Edited src/scripts/build_hybrid_index.py | 6→7 lines | ~140 |
-| 07:07 | Edited pyproject.toml | expanded (+15 lines) | ~154 |
-| 07:08 | Edited pyproject.toml | reduced (-15 lines) | ~67 |
-| 07:08 | Edited .github/workflows/ci.yml | expanded (+7 lines) | ~172 |
-| 07:14 | Edited src/backend/resources/texts.ro.toml | "Date istorice parțiale; s" → "Date parțiale; sunt afișa" | ~26 |
-| 07:14 | Edited src/frontend/components/HerbConditionsPanel.test.tsx | inline fix | ~20 |
-| 07:14 | Edited aiPlans/2026-10-26-plante-afectiuni-utile-si-interzise.md | 3→4 lines | ~123 |
-<!-- session:MDFhMTc2NTUtODEwMS03YTEwLWE5YWYtMThjMzU4ODkxYThi -->
-| 2026-10-26T05:15:20.681Z | Implemented separate herb_caution tables and local warning projections, preserving existing positive cache semantics and AI request selection; added independent useful/prohibited chat lists and source panels. | src/backend/migrations/028_herb_caution_rankings.sql,src/backend/ai/herb_caution_projection.py,src/backend/ai/herb_caution_repository.py,src/scripts/caution_herb_ranking.py,src/scripts/positive_herb_ranking.py,src/backend/ai/herb_conditions.py,src/backend/ai/herb_evidence.py,src/frontend/components/HerbConditionsPanel.tsx,README.md | 454 unit tests, 26 isolated PostgreSQL integration tests and 58 frontend tests passed; Ruff, formatting, mypy and frontend build passed; synthetic desktop/mobile preview verified. No active DB migration, real AI call, service restart or commit. |
-| 07:17 | Edited aiPlans/2026-10-26-plante-afectiuni-utile-si-interzise.md | expanded (+32 lines) | ~730 |
-<!-- session:MDFhMTc2NTUtODEwMS03YTEwLWE5YWYtMThjMzU4ODkxYThi -->
-| 2026-10-26T05:17:57.759Z | Completed local herb caution implementation and activation documentation; validated independent source panels and cleaned up the disposable test container and synthetic preview server. | aiPlans/2026-10-26-plante-afectiuni-utile-si-interzise.md,.github/workflows/ci.yml,README.md | 454 unittest, 117 pytest, 26 PostgreSQL integration plus 4 subtests, 58 frontend tests passed. Ruff/format, CI mypy list, dependency/text checks and Vite build passed. No real AI call or active-service/database deployment. |
-| 07:59 | Edited src/backend/ai/herb_caution_projection.py | modified combine_projections() | ~291 |
-| 07:59 | Edited src/backend/ai/herb_caution_repository.py | combine_projections() → corroborate_projection() | ~135 |
-| 07:59 | Edited src/frontend/components/HerbConditionsPanel.tsx | 3→2 lines | ~64 |
-| 07:59 | Edited src/frontend/styles.css | 4→6 lines | ~145 |
-| 07:59 | Edited src/frontend/components/HerbConditionsPanel.test.tsx | CSS: name, name | ~87 |
-| 08:02 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+20 lines) | ~281 |
-| 08:02 | Edited src/tests/integration/test_herb_conditions.py | 4→9 lines | ~131 |
-| 08:09 | Edited src/backend/ai/herb_caution_projection.py | modified local_projection() | ~816 |
-| 08:09 | Edited src/backend/ai/herb_caution_repository.py | expanded (+11 lines) | ~231 |
-| 08:12 | Edited src/backend/ai/herb_caution_projection.py | modified normalize_herb_name() | ~172 |
-| 08:12 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+15 lines) | ~240 |
-| 08:13 | Edited src/backend/ai/herb_caution_projection.py | 6→9 lines | ~125 |
-| 08:16 | Edited README.md | expanded (+11 lines) | ~336 |
-| 08:16 | Edited aiPlans/2026-10-26-plante-afectiuni-utile-si-interzise.md | 8→12 lines | ~305 |
-| 08:18 | Edited src/backend/ai/herb_caution_projection.py | expanded (+14 lines) | ~249 |
-| 08:18 | Edited README.md | 4→4 lines | ~81 |
-| 08:21 | Edited aiPlans/2026-10-26-plante-afectiuni-utile-si-interzise.md | expanded (+46 lines) | ~772 |
-| 08:21 | Edited aiPlans/2026-10-26-plante-afectiuni-utile-si-interzise.md | 2→2 lines | ~47 |
-| 09:18 | Session end: 11 writes across 4 files (2026-10-25-clean-documents-stable.md, clean_documents.py, test_document_spelling.py, README.md) | 0 reads | ~4098 tok |
-| 10:14 | Session end: 38 writes across 20 files (2026-10-26-top-produse-naturiste-pentru-afectiune.md, contracts.py, herb_categories.py, models.py, conditions.py) | 0 reads | ~18646 tok |
-| 10:17 | Session end: 9 writes across 5 files (models.py, conversation.py, texts.ro.toml, README.md, test_message_routing.py) | 0 reads | ~1939 tok |
+> Archived session: 7ebef0c72b6d3aeec110add0447410fa64bb77c647375ed9363e9525e84d570d
 
 ## Session: 2026-10-26 10:44
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 10:51 | Created aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | — | ~6542 |
-| 10:52 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+8 lines) | ~379 |
-| 11:01 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+75 lines) | ~3742 |
-| 11:07 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+72 lines) | ~3611 |
-| 11:15 | Created src/backend/ai/herb_safety_extraction.py | — | ~1374 |
-| 11:15 | Created src/backend/ai/herb_safety_validation.py | — | ~1767 |
-| 11:15 | Created src/backend/ai/prompts/herb_safety_system.md | — | ~464 |
-| 11:15 | Created src/backend/ai/prompts/herb_safety_transport.md | — | ~100 |
-| 11:15 | Created src/backend/ai/prompts/herb_association_with_warnings_transport.md | — | ~237 |
-| 11:16 | Created src/backend/migrations/029_herb_safety_warnings.sql | — | ~2290 |
-| 11:16 | Edited src/backend/ai/herb_safety_extraction.py | modified product_matcher() | ~246 |
-| 11:17 | Edited src/backend/core/contracts.py | modified __call__() | ~387 |
-| 11:17 | Created src/backend/ai/herb_safety_repository.py | — | ~4864 |
-| 11:19 | Edited src/backend/config.py | expanded (+17 lines) | ~404 |
-| 11:19 | Edited docker-compose.yaml | 1→4 lines | ~92 |
-| 11:19 | Edited src/backend/ai/herb_association_classification.py | modified classification_prompt() | ~313 |
-| 11:19 | Edited src/backend/ai/herb_safety_validation.py | 4→2 lines | ~50 |
-| 11:19 | Edited src/backend/ai/herb_safety_repository.py | added 1 import(s) | ~49 |
-| 11:21 | Created src/scripts/herb_safety_index.py | — | ~3440 |
-| 11:22 | Edited src/backend/ai/herb_safety_repository.py | modified transaction() | ~153 |
-| 11:22 | Edited src/backend/ai/herb_association_classification.py | 1→3 lines | ~38 |
-| 11:22 | Edited src/scripts/positive_herb_ranking.py | modified is_ready() | ~1009 |
-| 11:22 | Edited src/scripts/build_hybrid_index.py | expanded (+31 lines) | ~545 |
-| 11:23 | Created src/backend/ai/herb_safety.py | — | ~2290 |
-| 11:23 | Edited src/backend/ai/herb_conditions.py | added 1 import(s) | ~80 |
-| 11:23 | Edited src/backend/web/dependencies.py | 2→6 lines | ~74 |
-| 11:23 | Edited src/backend/core/sessions.py | added 1 condition(s) | ~353 |
-| 11:23 | Edited src/backend/web/main.py | added error handling | ~646 |
-| 11:25 | Edited src/frontend/api/types.ts | expanded (+33 lines) | ~257 |
-| 11:25 | Edited src/frontend/api/client.ts | expanded (+6 lines) | ~181 |
-| 11:25 | Edited src/frontend/components/HerbConditionsPanel.tsx | added 1 import(s) | ~62 |
-| 11:25 | Created src/frontend/components/HerbWarningsPanel.tsx | — | ~1680 |
-| 11:25 | Edited src/frontend/styles.css | 1→6 lines | ~112 |
-| 11:25 | Edited src/backend/resources/texts.ro.toml | expanded (+15 lines) | ~409 |
-| 11:26 | Edited src/backend/ai/herb_safety_repository.py | 7→9 lines | ~99 |
-| 11:26 | Edited src/scripts/positive_herb_ranking.py | added 1 import(s) | ~52 |
-| 11:26 | Edited src/backend/web/main.py | modified _herb_safety_response() | ~140 |
-| 11:26 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~64 |
-| 11:26 | Edited src/frontend/components/HerbWarningsPanel.tsx | inline fix | ~40 |
-| 11:26 | Edited .github/workflows/ci.yml | 1→3 lines | ~88 |
-| 11:28 | Edited src/tests/unit/ai/test_build_hybrid_index.py | modified assertRaisesRegex() | ~1236 |
-| 11:28 | Edited src/tests/unit/core/test_settings.py | 2→6 lines | ~113 |
-| 11:28 | Edited src/tests/integration/test_herb_database.py | 3→6 lines | ~120 |
-| 11:28 | Edited src/tests/support/postgres.py | 2→2 lines | ~53 |
-| 11:29 | Edited src/backend/ai/herb_safety_validation.py | modified encode_result() | ~59 |
-| 11:29 | Edited src/backend/web/main.py | 2→2 lines | ~39 |
-| 11:30 | Edited src/tests/integration/test_herb_conditions.py | expanded (+10 lines) | ~332 |
-| 11:30 | Edited src/tests/unit/web/test_message_routing.py | expanded (+21 lines) | ~427 |
-| 11:31 | Edited src/tests/integration/test_herb_conditions.py | expanded (+24 lines) | ~505 |
-| 11:31 | Edited src/frontend/components/HerbConditionsPanel.test.tsx | expanded (+24 lines) | ~685 |
-| 11:33 | Edited src/backend/ai/herb_safety_validation.py | 1→2 lines | ~48 |
-| 11:33 | Edited src/backend/ai/herb_safety_repository.py | modified create_run() | ~85 |
-| 11:33 | Edited src/scripts/herb_safety_index.py | expanded (+7 lines) | ~194 |
-| 11:33 | Edited src/scripts/positive_herb_ranking.py | 2→6 lines | ~91 |
-| 11:33 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 2→3 lines | ~57 |
-| 11:34 | Edited src/frontend/components/HerbConditionsPanel.test.tsx | 3→3 lines | ~114 |
-| 11:34 | Edited src/backend/resources/texts.ro.toml | "Vezi sursa — {sources_cou" → "Vezi sursa — fragmente: {" | ~18 |
-| 11:36 | Edited src/scripts/positive_herb_ranking.py | local_target_ids() → add() | ~202 |
-| 11:40 | Edited src/backend/ai/herb_safety_extraction.py | modified or() | ~273 |
-| 11:40 | Edited src/backend/ai/herb_safety_validation.py | 4→6 lines | ~90 |
-| 11:40 | Edited src/scripts/herb_safety_index.py | 1→2 lines | ~32 |
-| 11:40 | Edited src/tests/integration/test_herb_conditions.py | modified patch() | ~193 |
-| 11:40 | Edited README.md | 2→3 lines | ~70 |
-| 11:41 | Edited src/backend/ai/herb_safety_repository.py | modified is_ready() | ~131 |
-| 11:41 | Edited src/scripts/herb_safety_index.py | modified pack_safety_batches() | ~714 |
-| 11:41 | Edited README.md | expanded (+50 lines) | ~963 |
-| 11:43 | Edited src/backend/ai/herb_safety_validation.py | 3→4 lines | ~65 |
-| 11:43 | Edited src/backend/ai/herb_safety_extraction.py | added 1 import(s) | ~61 |
-| 11:43 | Edited src/tests/unit/ai/test_build_hybrid_index.py | modified patch() | ~150 |
-| 11:44 | Edited src/backend/ai/herb_conditions.py | reduced (-6 lines) | ~22 |
-| 11:46 | Created aiPlans/tmp/herb-safety-preview/preview.tsx | — | ~740 |
-| 11:46 | Created aiPlans/tmp/herb-safety-preview/bundle.cjs | — | ~106 |
-| 11:47 | Edited aiPlans/tmp/herb-safety-preview/bundle.cjs | 1→2 lines | ~54 |
-| 11:47 | Created aiPlans/tmp/herb-safety-preview/public/mobile.html | — | ~76 |
-| 11:50 | Edited src/backend/ai/prompts/herb_safety_system.md | 1→3 lines | ~71 |
-| 11:50 | Edited src/tests/integration/test_herb_conditions.py | expanded (+11 lines) | ~204 |
-| 11:53 | Edited src/backend/ai/prompts/herb_safety_system.md | inline fix | ~24 |
-| 11:53 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+44 lines) | ~959 |
+> Archived session: 2adb292ba5abe04d36b9de3fc4eab0c4b4249faee2b02b30c3cc125b856bbd32
 
 ## Session: 2026-10-26 13:41
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 13:46 | Edited src/backend/ai/herb_safety_validation.py | modified and() | ~320 |
-| 13:46 | Edited src/backend/ai/prompts/herb_safety_system.md | 1→5 lines | ~97 |
-| 13:46 | Edited src/tests/unit/ai/test_build_hybrid_index.py | modified in() | ~646 |
-| 13:47 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+7 lines) | ~91 |
-| 13:47 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 8→4 lines | ~89 |
-| 13:50 | Edited README.md | expanded (+18 lines) | ~340 |
-| 13:52 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+39 lines) | ~699 |
-| 14:19 | Session end: 66 writes across 27 files (2026-10-26-plante-afectiuni-utile-si-interzise.md, 028_herb_caution_rankings.sql, herb_caution_projection.py, herb_caution_repository.py, positive_herb_ranking.py) | 1 reads | ~42388 tok |
-| 14:35 | Edited src/scripts/herb_safety_index.py | added error handling | ~844 |
-| 14:37 | Edited src/tests/unit/ai/test_build_hybrid_index.py | modified assertRaisesRegex() | ~1246 |
-| 14:37 | Edited src/tests/integration/test_herb_conditions.py | expanded (+25 lines) | ~406 |
-| 14:39 | Edited README.md | expanded (+14 lines) | ~326 |
-| 14:39 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | 1→2 lines | ~111 |
-| 14:41 | Edited README.md | 2→2 lines | ~50 |
-| 14:41 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+62 lines) | ~1003 |
-| 14:52 | Edited src/scripts/herb_safety_index.py | modified format_duration() | ~970 |
-| 14:52 | Edited src/scripts/positive_herb_ranking.py | reduced (-9 lines) | ~168 |
-| 14:55 | Edited src/scripts/herb_safety_index.py | 6→7 lines | ~99 |
-| 14:55 | Edited src/tests/unit/ai/test_build_hybrid_index.py | modified timed_response() | ~1117 |
-| 14:57 | Edited src/scripts/positive_herb_ranking.py | 3→5 lines | ~90 |
-| 14:57 | Edited src/scripts/herb_safety_index.py | 2→5 lines | ~92 |
-| 14:57 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 5→9 lines | ~176 |
-| 14:58 | Edited README.md | expanded (+8 lines) | ~181 |
-| 15:01 | Edited README.md | 1→6 lines | ~112 |
-| 15:01 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+36 lines) | ~632 |
-| 15:07 | Edited src/scripts/herb_safety_index.py | modified workflow_progress() | ~738 |
-| 15:07 | Edited src/scripts/positive_herb_ranking.py | expanded (+8 lines) | ~338 |
-| 15:08 | Edited src/tests/unit/ai/test_build_hybrid_index.py | modified capture_projection() | ~984 |
-| 15:11 | Edited README.md | expanded (+7 lines) | ~194 |
-| 15:12 | Edited README.md | inline fix | ~25 |
-| 15:12 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+31 lines) | ~542 |
-| 15:29 | Edited src/backend/config.py | 2→2 lines | ~34 |
-| 15:29 | Edited docker-compose.yaml | 120 → 200 | ~25 |
-| 15:29 | Edited README.md | 120 → 200 | ~45 |
-| 15:29 | Edited src/tests/unit/core/test_settings.py | expanded (+8 lines) | ~127 |
-| 15:32 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+16 lines) | ~270 |
-| 15:45 | Edited src/backend/config.py | 6→11 lines | ~221 |
-| 15:45 | Edited docker-compose.yaml | 1→2 lines | ~43 |
-| 15:45 | Edited src/scripts/herb_safety_index.py | expanded (+9 lines) | ~197 |
-| 15:45 | Edited src/tests/unit/core/test_settings.py | modified assertRaises() | ~286 |
-| 15:45 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 1→4 lines | ~93 |
-| 15:50 | Edited README.md | 2→4 lines | ~145 |
-| 15:56 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+38 lines) | ~715 |
-| 16:05 | Edited src/backend/config.py | 4→4 lines | ~75 |
-| 16:05 | Edited docker-compose.yaml | 2→2 lines | ~47 |
-| 16:05 | Edited src/backend/ai/client.py | 2→3 lines | ~25 |
-| 16:05 | Created src/scripts/herb_index_requests.py | — | ~1922 |
-| 16:06 | Edited src/scripts/herb_safety_index.py | modified enumerate() | ~361 |
-| 16:06 | Edited src/scripts/positive_herb_ranking.py | modified enumerate() | ~634 |
-| 16:08 | Edited src/tests/unit/core/test_settings.py | 4→4 lines | ~93 |
-| 16:08 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 2→2 lines | ~46 |
-| 16:08 | Edited .github/workflows/ci.yml | 1→2 lines | ~46 |
-| 16:10 | Edited src/tests/unit/ai/test_build_hybrid_index.py | modified __iter__() | ~1953 |
-| 16:11 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 6→6 lines | ~78 |
-| 16:12 | Edited src/scripts/herb_index_requests.py | modified emit_index_event() | ~123 |
-| 16:12 | Edited src/scripts/herb_safety_index.py | 2→2 lines | ~38 |
-| 16:12 | Edited src/scripts/positive_herb_ranking.py | 8→5 lines | ~60 |
-| 16:13 | Edited src/scripts/positive_herb_ranking.py | — | ~0 |
-| 16:18 | Edited src/scripts/herb_index_requests.py | 7→9 lines | ~130 |
-| 16:19 | Edited README.md | expanded (+24 lines) | ~640 |
-| 16:22 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+54 lines) | ~1055 |
-| 16:33 | Edited src/backend/config.py | 2→2 lines | ~34 |
-| 16:33 | Edited docker-compose.yaml | 8192 → 25000 | ~24 |
-| 16:33 | Edited README.md | 2→3 lines | ~156 |
-| 16:33 | Edited src/tests/unit/core/test_settings.py | 1→3 lines | ~72 |
-| 16:33 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 8192 → 25000 | ~20 |
-| 16:35 | Edited src/backend/config.py | 2→2 lines | ~41 |
-| 16:35 | Edited docker-compose.yaml | 32768 → 65536 | ~22 |
-| 16:35 | Edited README.md | 2→2 lines | ~87 |
-| 16:35 | Edited src/tests/unit/core/test_settings.py | 2→2 lines | ~46 |
-| 16:35 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 3→3 lines | ~64 |
-| 16:35 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+16 lines) | ~309 |
-| 16:46 | Edited src/backend/config.py | 2→2 lines | ~34 |
-| 16:46 | Edited docker-compose.yaml | 300 → 900 | ~25 |
-| 16:46 | Edited README.md | 3→3 lines | ~143 |
-| 16:46 | Edited src/tests/unit/core/test_settings.py | 2→2 lines | ~48 |
-| 16:46 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+14 lines) | ~268 |
-| 16:47 | Edited src/backend/config.py | 2→2 lines | ~34 |
-| 16:47 | Edited docker-compose.yaml | 25000 → 12000 | ~24 |
-| 16:47 | Edited README.md | 2→2 lines | ~80 |
-| 16:47 | Edited src/tests/unit/core/test_settings.py | 2→2 lines | ~47 |
-| 16:47 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 25000 → 12000 | ~20 |
-| 16:47 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+8 lines) | ~146 |
-| 16:47 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 1→5 lines | ~67 |
-| 16:55 | Edited src/backend/config.py | 2→2 lines | ~34 |
-| 16:55 | Edited docker-compose.yaml | 12000 → 25000 | ~24 |
-| 16:55 | Edited README.md | 2→2 lines | ~80 |
-| 16:55 | Edited src/tests/unit/core/test_settings.py | 2→2 lines | ~47 |
-| 16:55 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 12000 → 25000 | ~20 |
-| 16:55 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+7 lines) | ~131 |
-| 17:03 | Edited src/backend/ai/prompts/herb_safety_system.md | expanded (+14 lines) | ~293 |
-| 17:03 | Edited src/backend/ai/prompts/herb_safety_transport.md | 2→3 lines | ~67 |
-| 17:03 | Edited src/backend/ai/prompts/herb_association_with_warnings_transport.md | 1→2 lines | ~42 |
-| 17:03 | Edited README.md | 3→7 lines | ~156 |
-| 17:03 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+23 lines) | ~428 |
-| 18:11 | Edited src/backend/ai/herb_safety_extraction.py | modified cache_key() | ~238 |
-| 18:11 | Edited src/backend/ai/herb_safety_validation.py | added error handling | ~2044 |
-| 18:12 | Edited src/scripts/herb_safety_index.py | modified bind_targets() | ~287 |
-| 18:13 | Edited src/backend/ai/prompts/herb_safety_system.md | expanded (+8 lines) | ~532 |
-| 18:13 | Edited src/backend/ai/prompts/herb_safety_transport.md | 1→2 lines | ~45 |
-| 18:13 | Edited src/backend/ai/prompts/herb_association_with_warnings_transport.md | 1→2 lines | ~54 |
-| 18:17 | Edited src/backend/ai/herb_safety_extraction.py | modified source_passages() | ~389 |
-| 18:17 | Edited src/backend/ai/herb_safety_validation.py | 6→8 lines | ~171 |
-| 18:17 | Edited src/scripts/herb_safety_index.py | 8→5 lines | ~86 |
-| 18:17 | Edited src/backend/ai/prompts/herb_safety_system.md | 2→4 lines | ~97 |
-| 18:18 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+19 lines) | ~421 |
-| 18:18 | Edited src/tests/integration/test_herb_conditions.py | "quote" → "passage_ids" | ~17 |
-| 18:20 | Edited src/backend/ai/herb_safety_extraction.py | modified finditer() | ~76 |
-| 18:20 | Edited src/backend/ai/herb_safety_validation.py | 3→3 lines | ~52 |
-| 18:21 | Edited src/scripts/herb_safety_index.py | 4→6 lines | ~88 |
-| 18:24 | Edited README.md | expanded (+19 lines) | ~655 |
-| 18:24 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+49 lines) | ~883 |
+> Archived session: 2f21222205095a40f3860c8225dd99614603c200724e7189251faddecb029172
 
 ## Session: 2026-10-26 21:47
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 21:57 | Edited src/scripts/herb_index_requests.py | modified index_response_schema() | ~599 |
-| 21:57 | Edited src/scripts/herb_safety_index.py | 3→7 lines | ~51 |
-| 22:01 | Edited src/scripts/herb_index_requests.py | modified warning_item_limit() | ~134 |
-| 22:01 | Edited src/scripts/herb_safety_index.py | modified enumerate() | ~417 |
-| 22:03 | Edited src/scripts/herb_index_requests.py | expanded (+8 lines) | ~125 |
-| 22:03 | Edited README.md | expanded (+13 lines) | ~361 |
-| 22:03 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+42 lines) | ~834 |
-| 23:11 | Edited src/backend/ai/herb_safety_extraction.py | modified citation_index() | ~1296 |
-| 23:12 | Edited src/backend/ai/herb_safety_validation.py | added 1 condition(s) | ~1278 |
-| 23:14 | Edited src/backend/ai/herb_safety_extraction.py | modified warning_statement_index() | ~192 |
-| 23:14 | Edited src/backend/ai/herb_safety_validation.py | added error handling | ~768 |
-| 23:18 | Edited src/backend/ai/herb_safety_extraction.py | modified search() | ~164 |
-| 23:18 | Edited src/backend/ai/herb_safety_validation.py | modified quantities() | ~126 |
-| 23:18 | Edited src/scripts/herb_safety_index.py | modified bind_targets() | ~220 |
-| 23:18 | Edited src/scripts/herb_index_requests.py | modified warning_item_limit() | ~74 |
-| 23:20 | Created src/backend/migrations/030_herb_safety_concise_messages.sql | — | ~405 |
-| 23:20 | Edited src/backend/ai/herb_safety_repository.py | added 1 condition(s) | ~451 |
-| 23:20 | Edited src/backend/ai/herb_safety.py | 2→2 lines | ~41 |
-| 23:22 | Edited src/backend/ai/herb_safety_validation.py | 4→2 lines | ~45 |
-| 23:22 | Edited src/backend/ai/prompts/herb_safety_system.md | expanded (+20 lines) | ~566 |
-| 23:22 | Edited src/backend/ai/prompts/herb_safety_transport.md | 1→2 lines | ~54 |
-| 23:22 | Edited src/backend/ai/prompts/herb_association_with_warnings_transport.md | 1→2 lines | ~54 |
-| 23:24 | Edited src/backend/ai/herb_safety_extraction.py | modified search() | ~187 |
-| 23:24 | Edited src/backend/ai/herb_safety_validation.py | modified quantities() | ~167 |
-| 23:28 | Edited src/backend/ai/herb_safety_extraction.py | added 1 condition(s) | ~160 |
-| 23:28 | Edited src/backend/ai/herb_safety_validation.py | inline fix | ~20 |
-| 23:28 | Edited src/tests/unit/ai/test_build_hybrid_index.py | expanded (+10 lines) | ~241 |
-| 23:28 | Edited src/tests/integration/test_herb_conditions.py | 1→3 lines | ~53 |
-| 23:33 | Edited src/backend/ai/herb_safety_extraction.py | modified values() | ~132 |
-| 23:33 | Edited src/backend/ai/herb_safety_validation.py | modified any() | ~106 |
-| 23:33 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 2→2 lines | ~28 |
-| 23:38 | Edited src/backend/ai/herb_safety_extraction.py | modified items() | ~60 |
-| 23:38 | Edited src/scripts/herb_safety_index.py | 4→1 lines | ~23 |
-| 23:38 | Edited src/backend/ai/prompts/herb_safety_system.md | 2→5 lines | ~117 |
-| 23:38 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 4→4 lines | ~53 |
-| 23:41 | Edited src/backend/ai/herb_safety_validation.py | modified isinstance() | ~363 |
-| 23:43 | Edited src/backend/ai/herb_safety_extraction.py | modified eligible_warning_statements() | ~114 |
-| 23:43 | Edited src/scripts/herb_index_requests.py | modified warning_item_limit() | ~95 |
-| 23:43 | Edited src/scripts/herb_safety_index.py | expanded (+6 lines) | ~136 |
-| 23:43 | Edited src/backend/ai/prompts/herb_safety_system.md | 3→4 lines | ~92 |
-| 23:45 | Edited src/backend/ai/herb_safety_repository.py | modified schema_available() | ~104 |
-| 23:45 | Edited README.md | expanded (+21 lines) | ~826 |
-| 23:47 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+52 lines) | ~1047 |
-| 23:49 | Edited src/backend/ai/herb_safety_extraction.py | modified isspace() | ~217 |
+> Archived session: dcd181d12e13943f193fd99dafa8ef30b0fda626443dde6d17bda2047fa4c7ae
 
 ## Session: 2026-10-27 06:56
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 07:00 | Edited src/scripts/herb_index_requests.py | 4→8 lines | ~148 |
-| 07:00 | Edited src/backend/ai/client.py | modified json_error_details() | ~360 |
-| 07:00 | Edited src/scripts/herb_index_requests.py | inline fix | ~29 |
-| 07:02 | Edited README.md | expanded (+9 lines) | ~226 |
-| 07:02 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+40 lines) | ~735 |
-| 07:03 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+6 lines) | ~137 |
-| 08:59 | Created src/backend/ai/herb_product_safety.py | — | ~1376 |
-| 08:59 | Created src/backend/ai/prompts/herb_product_safety_system.md | — | ~719 |
-| 08:59 | Created src/backend/migrations/031_herb_product_safety_knowledge.sql | — | ~1492 |
-| 09:00 | Created src/backend/ai/herb_product_safety_repository.py | — | ~3253 |
-| 09:02 | Edited src/backend/ai/herb_product_safety_repository.py | 2→2 lines | ~26 |
-| 09:02 | Created src/scripts/herb_product_safety_index.py | — | ~2659 |
-| 09:03 | Edited src/scripts/herb_index_requests.py | modified index_response_schema() | ~174 |
-| 09:03 | Edited src/scripts/herb_safety_index.py | modified run_safety_index() | ~157 |
-| 09:03 | Edited src/scripts/positive_herb_ranking.py | reduced (-23 lines) | ~328 |
-| 09:03 | Edited src/scripts/build_hybrid_index.py | 2→2 lines | ~51 |
-| 09:03 | Edited src/backend/ai/herb_conditions.py | inline fix | ~20 |
-| 09:04 | Edited src/backend/ai/herb_safety.py | USING() → import() | ~297 |
-| 09:04 | Edited src/backend/ai/prompts/herb_product_safety_system.md | 1→3 lines | ~64 |
-| 09:04 | Edited src/backend/ai/herb_safety.py | removed 68 lines | ~45 |
-| 09:04 | Deleted src/frontend/components/HerbWarningsPanel.tsx | — | ~0 |
-| 09:05 | Created src/frontend/components/HerbWarningsPanel.tsx | — | ~1096 |
-| 09:05 | Edited src/backend/resources/texts.ro.toml | 4→8 lines | ~197 |
-| 09:06 | Edited src/backend/config.py | 4→4 lines | ~74 |
-| 09:06 | Edited docker-compose.yaml | 2→2 lines | ~45 |
-| 09:06 | Edited src/backend/ai/client.py | modified _parse_content() | ~66 |
-| 09:06 | Edited src/scripts/herb_index_requests.py | modified complete_json() | ~343 |
-| 09:09 | Edited src/backend/ai/herb_product_safety.py | 1→4 lines | ~41 |
-| 09:09 | Edited src/backend/ai/herb_product_safety_repository.py | modified publish() | ~317 |
-| 09:09 | Edited src/scripts/positive_herb_ranking.py | inline fix | ~23 |
-| 09:09 | Edited src/scripts/herb_product_safety_index.py | 2→2 lines | ~42 |
-| 09:12 | Edited src/backend/migrations/031_herb_product_safety_knowledge.sql | 3→5 lines | ~67 |
-| 09:12 | Edited src/scripts/herb_index_requests.py | inline fix | ~28 |
-| 09:12 | Edited src/scripts/herb_safety_index.py | "Coordinate combined and w" → "Legacy corpus helpers and" | ~27 |
-| 09:14 | Edited src/backend/config.py | — | ~0 |
-| 09:14 | Edited README.md | 6→8 lines | ~232 |
-| 09:17 | Edited src/backend/ai/herb_safety.py | EXISTS() → unavailable() | ~96 |
-| 09:17 | Edited src/backend/ai/herb_product_safety_repository.py | expanded (+12 lines) | ~238 |
-| 09:20 | Edited README.md | 1→3 lines | ~63 |
-| 09:20 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+99 lines) | ~1613 |
-| 09:25 | Edited src/backend/ai/herb_product_safety_repository.py | 4→4 lines | ~77 |
-| 09:25 | Edited src/scripts/herb_product_safety_index.py | modified enumerate() | ~252 |
-| 09:25 | Edited README.md | 1→3 lines | ~67 |
-| 09:25 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | 2→7 lines | ~117 |
-| 09:28 | Edited src/scripts/herb_product_safety_index.py | added 2 import(s) | ~91 |
-| 10:20 | Created aiPlans/tmp/2026-10-27-sunatoare-qwen/test_qwen_sunatoare.py | — | ~1503 |
-| 10:24 | Edited aiPlans/tmp/2026-10-27-sunatoare-qwen/test_qwen_sunatoare.py | modified capture_request() | ~487 |
-| 10:27 | Created aiPlans/tmp/2026-10-27-sunatoare-qwen/rezultat.md | — | ~961 |
-| 10:27 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+26 lines) | ~490 |
-| 10:47 | Edited src/backend/ai/providers.py | 1→2 lines | ~22 |
-| 10:47 | Edited src/backend/config.py | added 1 condition(s) | ~226 |
-| 10:47 | Edited src/backend/ai/client.py | 2→4 lines | ~64 |
-| 10:47 | Edited src/scripts/herb_index_requests.py | expanded (+8 lines) | ~102 |
-| 10:47 | Edited docker-compose.yaml | 1→2 lines | ~51 |
-| 10:50 | Edited README.md | 2→3 lines | ~152 |
-| 10:50 | Edited aiPlans/2026-10-26-atentionari-si-interactiuni-produse-naturiste.md | expanded (+20 lines) | ~396 |
-| 11:33 | Edited src/backend/config.py | 3→3 lines | ~44 |
-| 11:56 | Edited src/frontend/components/HerbWarningsPanel.tsx | — | ~0 |
-| 11:56 | Edited src/frontend/styles.css | CSS: --nature-warning, margin, line-height | ~295 |
-| 12:00 | Edited README.md | 4→8 lines | ~183 |
-| 12:00 | Created aiPlans/tmp/herb-ui-20261027/preview.mjs | — | ~1801 |
-| 12:01 | Created aiPlans/tmp/herb-ui-20261027/capture.mjs | — | ~470 |
-| 12:03 | Edited aiPlans/tmp/herb-ui-20261027/preview.mjs | added optional chaining | ~177 |
-| 12:04 | Edited aiPlans/tmp/herb-ui-20261027/preview.mjs | added optional chaining | ~260 |
-| 12:04 | Edited aiPlans/tmp/herb-ui-20261027/capture.mjs | 3→3 lines | ~50 |
-| 12:24 | Edited src/frontend/styles.css | modified media() | ~78 |
-| 12:24 | Edited README.md | 1→2 lines | ~43 |
-| 12:24 | Edited aiPlans/tmp/herb-ui-20261027/preview.mjs | expanded (+6 lines) | ~318 |
+> Archived session: b10c1882765ce03ac637c6e3c72a06155db9ec036bb8094f90d8b4dc0708e278
 
 ## Session: 2026-10-27 14:20
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 14:22 | Edited src/frontend/components/HerbWarningsPanel.tsx | inline fix | ~25 |
-| 14:22 | Edited src/frontend/styles.css | 8→6 lines | ~100 |
-| 14:22 | Edited README.md | 2→3 lines | ~67 |
-| 14:22 | Edited aiPlans/tmp/herb-ui-20261027/preview.mjs | 2→7 lines | ~135 |
+> Archived session: 69163c1629379309c899857de6a2990101f7c55e133c2a357657142c8ee8cb7e
 
 ## Session: 2026-10-27 14:24
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: b24529fe5b51234ea9d20912ded4c91ea665c99f24104ca7dd3c26c39dd0ef38
 
 ## Session: 2026-10-27 14:41
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 14:42 | Created aiPlans/tmp/herb_images_batch.py | — | ~2419 |
-| 14:43 | Edited aiPlans/tmp/herb_images_batch.py | removed 32 lines | ~13 |
-| 14:44 | Created aiPlans/2026-10-27-imagini-produse-naturiste.md | — | ~563 |
-| 14:47 | Edited aiPlans/tmp/herb_images_batch.py | added 1 condition(s) | ~154 |
-| 14:47 | Edited aiPlans/2026-10-27-imagini-produse-naturiste.md | expanded (+7 lines) | ~197 |
+> Archived session: 7a801fc6f48d1c720dd76da1acf2a052c7bd8f335677f6571355141cbb3a3c7e
 
 ## Session: 2026-10-27 15:02
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 15:26 | Created src/backend/ai/herb_images.py | — | ~676 |
-| 15:26 | Edited src/backend/config.py | 5→8 lines | ~114 |
-| 15:26 | Edited src/backend/core/contracts.py | added 1 import(s) | ~45 |
-| 15:26 | Edited src/backend/web/dependencies.py | 2→4 lines | ~38 |
-| 15:26 | Edited src/backend/web/main.py | modified get_herb_image() | ~218 |
-| 15:27 | Edited docker-compose.yaml | 3→4 lines | ~54 |
-| 15:27 | Edited docker-compose.yaml | 3→7 lines | ~70 |
-| 15:27 | Edited .dockerignore | 1→2 lines | ~23 |
-| 15:27 | Edited src/backend/ai/herb_images.py | added 1 condition(s) | ~53 |
-| 15:27 | Edited src/frontend/api/client.ts | modified herbImageUrl() | ~49 |
-| 15:27 | Edited src/frontend/components/HerbConditionsPanel.tsx | added nullish coalescing | ~389 |
-| 15:27 | Edited src/frontend/styles.css | modified media() | ~229 |
-| 15:28 | Edited src/frontend/components/HerbConditionsPanel.tsx | 4→4 lines | ~34 |
-| 15:28 | Edited README.md | expanded (+14 lines) | ~392 |
-| 15:28 | Created aiPlans/2026-10-27-afisare-imagini-produse-in-chat.md | — | ~572 |
-| 15:37 | Edited aiPlans/2026-10-27-afisare-imagini-produse-in-chat.md | expanded (+31 lines) | ~611 |
-| 17:04 | Edited src/frontend/styles.css | 2→2 lines | ~50 |
-| 17:04 | Edited README.md | inline fix | ~32 |
-| 17:04 | Edited aiPlans/2026-10-27-afisare-imagini-produse-in-chat.md | 2→5 lines | ~63 |
-| 17:05 | Edited src/frontend/components/HerbConditionsPanel.tsx | removed 3 lines | ~5 |
-| 17:05 | Edited README.md | 1→2 lines | ~45 |
-| 17:05 | Edited src/frontend/components/HerbConditionsPanel.test.tsx | "interzisă în 1 afecțiuni" → "interzisă în" | ~17 |
-| 17:05 | Edited aiPlans/2026-10-27-afisare-imagini-produse-in-chat.md | 1→3 lines | ~57 |
-| 17:06 | Edited aiPlans/2026-10-27-afisare-imagini-produse-in-chat.md | expanded (+7 lines) | ~226 |
-<!-- session:MDFhMTdkNzQtNjIyMy03ZWQxLThhMjMtZDFlMjk1ZWI3MmE2 -->
-| 2026-10-27T15:06:47.913Z | Added local catalog product PNG lookup by Latin then Romanian name, ID-based image endpoint, read-only Docker mount and responsive image/list layout with fallback. Adjusted product name to 24px and section headings to 20px; removed prohibition count from main heading while retaining its section. Updated README, implementation plan and existing heading assertion. | .dockerignore,docker-compose.yaml,README.md,src/backend/ai/herb_images.py,src/backend/config.py,src/backend/core/contracts.py,src/backend/web/dependencies.py,src/backend/web/main.py,src/frontend/api/client.ts,src/frontend/components/HerbConditionsPanel.tsx,src/frontend/components/HerbConditionsPanel.test.tsx,src/frontend/styles.css,aiPlans/2026-10-27-afisare-imagini-produse-in-chat.md | Frontend build and TypeScript passed; isolated browser preview verified desktop/mobile and image fallback. Ruff check and mypy passed; 54 pytest passed. Existing discrepancies remain: unittest 453/454, component Vitest 2/3, unrelated PDF-script formatting. No deployment, restart, DB mutation, AI requests or commit. |
-| 17:32 | Edited aiPlans/2026-10-27-imagini-produse-naturiste.md | expanded (+15 lines) | ~309 |
-| 17:41 | Edited src/frontend/styles.css | CSS: column-gap, margin, break-inside | ~131 |
-| 17:41 | Edited README.md | 1→4 lines | ~87 |
-| 17:41 | Edited aiPlans/2026-10-27-afisare-imagini-produse-in-chat.md | 2→5 lines | ~100 |
-| 17:43 | Edited src/frontend/components/HerbConditionsPanel.tsx | added optional chaining | ~455 |
-| 17:43 | Edited src/frontend/styles.css | expanded (+14 lines) | ~199 |
-| 17:43 | Edited README.md | 2→3 lines | ~69 |
-| 17:43 | Edited aiPlans/2026-10-27-afisare-imagini-produse-in-chat.md | 3→7 lines | ~135 |
-| 17:47 | Edited aiPlans/2026-10-27-afisare-imagini-produse-in-chat.md | expanded (+11 lines) | ~260 |
-<!-- session:MDFhMTdkNzQtNjIyMy03ZWQxLThhMjMtZDFlMjk1ZWI3MmE2 -->
-| 2026-10-27T15:47:38.935Z | Filled the space beneath product images for long condition lists using one three-column flow; retained two columns beside the image for short lists. ResizeObserver selects the layout from actual image/text heights, with equal column widths preserving alignment. Kept the existing single semantic list, source panel, no-image fallback and mobile layout. | src/frontend/components/HerbConditionsPanel.tsx,src/frontend/styles.css,README.md,aiPlans/2026-10-27-afisare-imagini-produse-in-chat.md | Build and TypeScript passed. Isolated browser verified 64 entries across three aligned columns, short/empty lists, missing image, tablet and 390px mobile without horizontal overflow. Existing component Vitest result remains 2/3 due to the previously documented warning-kind fixture. No new tests, deployment, service restart or commit. |
-| 18:02 | Created src/frontend/components/HerbImageViewer.tsx | — | ~432 |
-| 18:02 | Edited src/frontend/components/HerbConditionsPanel.tsx | CSS: herb_name | ~278 |
-| 18:02 | Edited src/frontend/styles.css | expanded (+60 lines) | ~534 |
-| 18:02 | Edited src/backend/resources/texts.ro.toml | 1→4 lines | ~50 |
-| 18:02 | Edited README.md | 1→5 lines | ~112 |
-| 18:02 | Edited aiPlans/2026-10-27-afisare-imagini-produse-in-chat.md | 2→6 lines | ~97 |
-| 18:05 | Edited aiPlans/2026-10-27-afisare-imagini-produse-in-chat.md | expanded (+11 lines) | ~254 |
-<!-- session:MDFhMTdkNzQtNjIyMy03ZWQxLThhMjMtZDFlMjk1ZWI3MmE2 -->
-| 2026-10-27T16:05:52.137Z | Added a full-page native dialog for product images, opened by an accessible thumbnail button and closed by Escape or the top-right X. The dialog renders in a body portal, contains the image without cropping, blocks background scrolling and restores focus on close. Preserved the measured condition-column layout by observing the thumbnail button. Added Romanian catalog strings and regenerated metadata. | src/frontend/components/HerbImageViewer.tsx,src/frontend/components/HerbConditionsPanel.tsx,src/frontend/styles.css,src/backend/resources/texts.ro.toml,src/backend/core/text_contract.py,src/frontend/lib/texts.generated.ts,README.md,aiPlans/2026-10-27-afisare-imagini-produse-in-chat.md | Build/TypeScript, text-catalog validation and generated Python Ruff checks passed. Isolated browser verified desktop/mobile viewport sizing, click/keyboard opening, Escape/X closing, restored overflow and focus. Existing Vitest warning-kind fixture failure remains, 2/3 passed. No new tests, restart, deployment or commit. |
-| 18:06 | Edited src/frontend/styles.css | inline fix | ~26 |
-| 18:06 | Edited README.md | inline fix | ~33 |
-| 18:06 | Edited aiPlans/2026-10-27-afisare-imagini-produse-in-chat.md | 2→4 lines | ~45 |
-<!-- session:MDFhMTdkNzQtNjIyMy03ZWQxLThhMjMtZDFlMjk1ZWI3MmE2 -->
-| 2026-10-27T16:07:03.683Z | Reduced only the warning-category h5 subheadings (warnings, contraindications, interactions) from 20px to 16px; retained the 20px section heading. Updated README and the implementation plan. | src/frontend/styles.css,README.md,aiPlans/2026-10-27-afisare-imagini-produse-in-chat.md | Frontend build including TypeScript passed; diff whitespace check passed. CSS-only behavior change, no new tests, deployment, restart or commit. |
-| 18:07 | Session end: 305 writes across 51 files (2026-10-26-atentionari-si-interactiuni-produse-naturiste.md, herb_safety_extraction.py, herb_safety_validation.py, herb_safety_system.md, herb_safety_transport.md) | 0 reads | ~121625 tok |
-| 21:20 | Session end: 6 writes across 2 files (herb_images_batch.py, 2026-10-27-imagini-produse-naturiste.md) | 0 reads | ~3732 tok |
+> Archived session: be44c2ce1080bc39479f5c6ec5f23da965fa41bcee8507ebf82fdf8084fd03e4
 
 ## Session: 2026-10-27 22:42
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 22:56 | Edited src/frontend/components/HerbWarningsPanel.tsx | 9→5 lines | ~91 |
-| 22:56 | Edited src/frontend/styles.css | — | ~0 |
-| 22:56 | Edited README.md | 3→4 lines | ~95 |
-| 22:56 | Edited aiPlans/tmp/herb-ui-20261027/preview.mjs | 1→5 lines | ~103 |
-| 22:57 | Edited aiPlans/tmp/herb-ui-20261027/preview.mjs | 4→2 lines | ~73 |
+> Archived session: 5675045e8200e138557c24918106bac32db9c3f45081b59be60faf2adc10bf5f
 
 ## Session: 2026-10-28 05:54
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 05:59 | Edited src/frontend/components/HerbWarningsPanel.tsx | "herb-association-note" → "herb-association-note her" | ~31 |
-| 05:59 | Edited src/frontend/styles.css | 1→2 lines | ~36 |
-| 05:59 | Edited README.md | 1→2 lines | ~32 |
-| 05:59 | Edited aiPlans/tmp/herb-ui-20261027/preview.mjs | 1→2 lines | ~60 |
-| 06:02 | Edited src/frontend/styles.css | 1→4 lines | ~45 |
-| 06:02 | Edited aiPlans/tmp/herb-ui-20261027/preview.mjs | 1→2 lines | ~84 |
-| 06:16 | Edited aiPlans/2026-10-27-imagini-produse-naturiste.md | expanded (+9 lines) | ~178 |
-| 06:20 | Created src/backend/core/herb_agreement.py | — | ~995 |
-| 06:20 | Edited src/backend/core/conversation.py | 3→7 lines | ~108 |
-| 06:20 | Edited src/frontend/api/types.ts | 1→2 lines | ~34 |
-| 06:20 | Edited src/frontend/components/HerbConditionsPanel.tsx | added nullish coalescing | ~461 |
-| 06:20 | Edited src/backend/resources/texts.ro.toml | expanded (+9 lines) | ~190 |
-| 06:22 | Edited src/backend/core/herb_agreement.py | inline fix | ~21 |
-| 06:25 | Edited src/backend/core/herb_agreement.py | modified in() | ~368 |
-| 06:25 | Edited src/backend/core/conversation.py | 7→10 lines | ~172 |
-| 06:27 | Edited README.md | expanded (+8 lines) | ~237 |
-| 06:27 | Edited aiPlans/tmp/herb-ui-20261027/preview.mjs | added nullish coalescing | ~202 |
-| 06:27 | Edited aiPlans/tmp/herb-ui-20261027/capture.mjs | 1→3 lines | ~56 |
-| 06:28 | Edited src/backend/core/herb_agreement.py | 2→2 lines | ~33 |
-| 06:28 | Edited README.md | 2→2 lines | ~42 |
-| 06:31 | Edited README.md | inline fix | ~205 |
-| 08:34 | Edited src/frontend/styles.css | inline fix | ~13 |
-| 08:34 | Edited README.md | 2→3 lines | ~53 |
-| 08:34 | Edited aiPlans/tmp/herb-ui-20261027/preview.mjs | 2→6 lines | ~181 |
-| 08:56 | Edited src/frontend/components/HerbConditionsPanel.tsx | — | ~0 |
-| 08:56 | Edited README.md | 2→3 lines | ~63 |
-| 08:58 | Edited src/frontend/styles.css | inline fix | ~18 |
-| 08:58 | Edited aiPlans/tmp/herb-ui-20261027/preview.mjs | 1→5 lines | ~87 |
-| 09:03 | Edited src/frontend/styles.css | inline fix | ~20 |
-| 09:24 | Edited src/backend/ai/herb_positive_repository.py | modified _preferred_names() | ~443 |
-| 09:24 | Edited src/backend/ai/herb_association_rules.py | modified product_spans() | ~788 |
-| 09:28 | Edited src/backend/ai/herb_display.py | modified romanian_herb_name() | ~115 |
-| 09:28 | Edited src/backend/ai/herb_ranking.py | inline fix | ~26 |
-| 09:28 | Edited src/backend/ai/herb_conditions.py | added 1 import(s) | ~58 |
-| 09:28 | Edited README.md | expanded (+13 lines) | ~294 |
-| 09:30 | Edited src/backend/ai/herb_association_rules.py | 2→2 lines | ~51 |
-| 09:30 | Edited src/backend/ai/herb_conditions.py | expanded (+7 lines) | ~104 |
+> Archived session: a7f92a08730057e607f01700af5dd8a393368d11f6c24b5a990fa68a2a8fd0b9
 
 ## Session: 2026-10-28 13:53
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 13:53 | Edited src/backend/config.py | 2→2 lines | ~40 |
-| 13:53 | Edited docker-compose.yaml | inline fix | ~27 |
-| 13:53 | Edited src/scripts/herb_index_requests.py | added error handling | ~426 |
-| 13:53 | Edited src/scripts/build_hybrid_index.py | expanded (+10 lines) | ~118 |
-| 13:53 | Edited README.md | inline fix | ~88 |
-| 13:55 | Edited src/backend/config.py | 4→8 lines | ~149 |
-| 13:55 | Edited docker-compose.yaml | 1→2 lines | ~42 |
-| 13:55 | Edited src/backend/ai/providers.py | 1→2 lines | ~30 |
-| 13:55 | Edited src/backend/ai/message_classification.py | ResponsesClient() → OllamaReportClient() | ~100 |
-| 13:55 | Edited src/backend/ai/condition_ai.py | ResponsesClient() → OllamaReportClient() | ~88 |
-| 13:55 | Edited src/backend/ai/client.py | inline fix | ~18 |
-| 13:56 | Edited src/backend/ai/client.py | modified create_ai_client() | ~89 |
-| 13:56 | Edited src/scripts/herb_index_requests.py | 3→4 lines | ~55 |
-| 13:56 | Edited README.md | expanded (+11 lines) | ~557 |
-| 13:57 | Edited src/backend/ai/condition_ai.py | modified _validate() | ~86 |
-| 14:29 | Edited src/frontend/components/GeneratePanel.tsx | "generate-inline" → "generate-inline${message." | ~23 |
-| 14:29 | Edited src/frontend/styles.css | CSS: font-size, white-space | ~35 |
+> Archived session: 521827fe6810d28d92c55a6a5d056dcb9cf9cc08ec035f9f2624fac40e0a2112
 
 ## Session: 2026-10-28 14:33
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 14:39 | Created aiPlans/2026-10-28-diagnostic-ollama-si-validare-raport.md | — | ~481 |
-| 14:41 | Edited src/backend/ai/report_validation.py | modified __init__() | ~588 |
-| 14:41 | Edited src/backend/ai/client.py | modified __init__() | ~1996 |
-| 14:42 | Edited src/backend/ai/report_validation.py | 2→2 lines | ~34 |
-| 14:42 | Edited src/backend/ai/herb_association_classification.py | added error handling | ~563 |
-| 14:42 | Edited src/backend/ai/condition_ai.py | expanded (+10 lines) | ~154 |
-| 14:42 | Edited src/backend/ai/message_classification.py | 5→8 lines | ~140 |
-| 14:42 | Edited src/scripts/herb_index_requests.py | modified complete_json() | ~63 |
-| 14:43 | Edited src/backend/ai/client.py | modified _ollama_error_reason() | ~1199 |
-| 14:45 | Edited src/scripts/herb_index_requests.py | modified isinstance() | ~670 |
-| 14:45 | Edited README.md | expanded (+18 lines) | ~486 |
-| 14:46 | Edited src/backend/ai/report_validation.py | inline fix | ~24 |
-| 14:46 | Edited src/scripts/herb_index_requests.py | 3→3 lines | ~44 |
-| 14:46 | Edited src/backend/ai/condition_ai.py | modified len() | ~111 |
-| 14:49 | Edited src/backend/ai/client.py | modified complete_json() | ~152 |
-| 14:49 | Edited src/backend/ai/herb_association_classification.py | modified complete_json() | ~281 |
-| 14:49 | Edited src/scripts/herb_index_requests.py | added error handling | ~338 |
-| 14:49 | Edited src/scripts/positive_herb_ranking.py | 2→1 lines | ~28 |
-| 14:49 | Edited src/scripts/herb_product_safety_index.py | 2→1 lines | ~28 |
-| 14:49 | Edited src/scripts/herb_safety_index.py | 2→2 lines | ~10 |
-| 14:55 | Edited src/backend/ai/client.py | 2→6 lines | ~62 |
-| 14:55 | Edited aiPlans/2026-10-28-diagnostic-ollama-si-validare-raport.md | expanded (+32 lines) | ~616 |
-| 15:12 | Created aiPlans/2026-10-28-detalii-ai-in-timpul-generarii.md | — | ~187 |
-| 15:12 | Edited src/frontend/components/GenerationReportPreview.tsx | added nullish coalescing | ~400 |
-| 15:12 | Edited src/frontend/components/GeneratePanel.tsx | CSS: undefined, undefined | ~125 |
-| 15:12 | Edited src/frontend/components/GenerationStreamPreview.tsx | added nullish coalescing | ~8 |
-| 15:12 | Edited src/frontend/styles.css | CSS: display, gap, margin-top | ~44 |
-| 15:12 | Edited README.md | "reportPreview" → "thinkingPreview" | ~242 |
-| 15:14 | Edited src/frontend/components/GenerationReportPreview.tsx | "common.ai_answer_title" → "interface.generate_answer" | ~16 |
-| 15:15 | Edited aiPlans/2026-10-28-detalii-ai-in-timpul-generarii.md | expanded (+13 lines) | ~243 |
+> Archived session: 5c507129a5c6e31d5862b35cc25a3c5d9ab1df93eaa1d52a31a329e15d5cfdfc
 
 ## Session: 2026-10-28 20:11
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 20:13 | Created aiPlans/2026-10-28-previzualizare-separata-pe-lot.md | — | ~204 |
-| 20:14 | Edited src/backend/core/models.py | modified as_dict() | ~397 |
-| 20:14 | Edited src/backend/core/sessions.py | modified _store_batch_previews() | ~831 |
-| 20:14 | Edited src/backend/ai/client.py | inline fix | ~18 |
-| 20:14 | Edited src/backend/core/operation_context.py | inline fix | ~27 |
-| 20:14 | Edited src/backend/web/main.py | modified ReportBatchPreviewResponse() | ~127 |
-| 20:14 | Edited src/frontend/api/types.ts | expanded (+9 lines) | ~99 |
-| 20:14 | Edited src/frontend/lib/generationFeedback.ts | 2→3 lines | ~38 |
-| 20:14 | Edited src/frontend/hooks/useReportGeneration.ts | 2→4 lines | ~46 |
-| 20:14 | Edited src/frontend/components/GeneratePanel.tsx | 1→2 lines | ~26 |
-| 20:15 | Edited src/frontend/components/GenerationReportPreview.tsx | added optional chaining | ~821 |
-| 20:15 | Edited src/frontend/styles.css | 2→7 lines | ~97 |
-| 20:15 | Edited src/backend/resources/texts.ro.toml | expanded (+10 lines) | ~153 |
-| 20:16 | Edited src/frontend/components/GenerationReportPreview.tsx | 3→3 lines | ~26 |
-| 20:16 | Edited README.md | expanded (+18 lines) | ~370 |
-| 20:24 | Edited aiPlans/2026-10-28-previzualizare-separata-pe-lot.md | expanded (+32 lines) | ~544 |
+> Archived session: f5c718695a47b8e09296c4761804e132b57d1013009af1ce5717415feb1c8400
 
 ## Session: 2026-10-29 06:24
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 06:31 | Created aiPlans/2026-10-29-doua-loturi-paralele.md | — | ~290 |
-| 06:31 | Edited src/backend/core/report_batches.py | 1→2 lines | ~20 |
-| 06:32 | Edited src/backend/core/operation_context.py | modified report_batch_index() | ~350 |
-| 06:32 | Edited src/backend/ai/client.py | added error handling | ~1174 |
-| 06:33 | Edited src/backend/core/models.py | modified metadata() | ~676 |
-| 06:33 | Edited src/backend/core/conversation.py | operation_budget() → report_batch_index() | ~130 |
-| 06:33 | Edited src/backend/core/sessions.py | modified generation_activity() | ~962 |
-| 06:33 | Edited src/backend/web/main.py | modified ReportBatchPreviewResponse() | ~38 |
-| 06:33 | Edited src/frontend/api/types.ts | 2→3 lines | ~31 |
-| 06:33 | Edited src/frontend/components/GenerationReportPreview.tsx | added 1 import(s) | ~71 |
+> Archived session: 234d726be0161424867b3dec1be623f8a8329e52135c3d69f33b209ffd06b6ce
 
 ## Session: 2026-10-29 06:35
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: b3640849883cf0adc5d608cd29b22e78e74b6cd8f27473f87e5a67d0a3f98f09
 
 ## Session: 2026-10-29 06:35
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 06:36 | Edited README.md | expanded (+20 lines) | ~760 |
-| 06:38 | Created aiPlans/tmp/parallel-report-probe.py | — | ~3594 |
-| 06:38 | Edited aiPlans/tmp/parallel-report-probe.py | modified run() | ~140 |
-| 06:38 | Edited src/backend/ai/client.py | 10→9 lines | ~131 |
-| 06:40 | Edited README.md | inline fix | ~105 |
-| 06:41 | Edited src/backend/core/sessions.py | 3→4 lines | ~49 |
-| 06:41 | Edited aiPlans/tmp/parallel-report-probe.py | modified release() | ~227 |
-| 06:43 | Edited aiPlans/2026-10-29-doua-loturi-paralele.md | expanded (+44 lines) | ~732 |
-| 06:58 | Created aiPlans/2026-10-29-report-batch-workers-env.md | — | ~160 |
-| 06:58 | Edited src/backend/config.py | 4→8 lines | ~167 |
-| 06:58 | Edited src/backend/ai/client.py | 10→12 lines | ~202 |
-| 06:58 | Edited src/backend/core/report_batches.py | — | ~0 |
-| 06:58 | Edited docker-compose.yaml | 1→2 lines | ~44 |
-| 06:59 | Edited README.md | 6→11 lines | ~343 |
-| 06:59 | Edited docker-compose.yaml | 1→2 lines | ~49 |
-| 07:00 | Edited src/backend/ai/client.py | inline fix | ~26 |
-| 07:00 | Edited README.md | 2→2 lines | ~135 |
-| 07:01 | Edited README.md | 4→4 lines | ~262 |
-| 07:01 | Edited aiPlans/2026-10-29-report-batch-workers-env.md | expanded (+13 lines) | ~218 |
-| 07:02 | Created aiPlans/2026-10-29-eliminare-estimare-fixa.md | — | ~129 |
-| 07:02 | Edited src/backend/config.py | — | ~0 |
-| 07:02 | Edited src/backend/core/models.py | — | ~0 |
-| 07:02 | Edited src/backend/core/sessions.py | — | ~0 |
-| 07:02 | Edited src/backend/web/main.py | — | ~0 |
-| 07:02 | Edited src/frontend/api/types.ts | — | ~0 |
-| 07:02 | Edited docker-compose.yaml | — | ~0 |
-| 07:02 | Edited README.md | — | ~0 |
-| 07:05 | Edited aiPlans/2026-10-29-eliminare-estimare-fixa.md | expanded (+15 lines) | ~255 |
-| 08:30 | Created aiPlans/2026-10-29-loturi-raport-buget-tokeni.md | — | ~396 |
-| 08:31 | Edited src/backend/core/report_batches.py | modified partition_evidence() | ~287 |
-| 08:31 | Edited src/backend/ai/client.py | added error handling | ~835 |
-| 08:32 | Edited src/backend/config.py | modified strip() | ~99 |
-| 08:32 | Edited src/backend/core/report_models.py | 2→2 lines | ~21 |
-| 08:32 | Edited src/backend/ai/client.py | modified _generate_batch() | ~138 |
-| 08:32 | Edited README.md | expanded (+6 lines) | ~980 |
-| 08:35 | Edited src/backend/core/contracts.py | modified context_budget() | ~140 |
-| 08:35 | Edited src/backend/ai/providers.py | 2→4 lines | ~50 |
-| 08:35 | Edited src/backend/ai/client.py | modified context_budget() | ~133 |
-| 08:35 | Edited src/backend/ai/retrieval.py | modified collect() | ~569 |
-| 08:35 | Edited src/backend/config.py | modified strip() | ~85 |
-| 08:35 | Edited src/tests/unit/ai/test_client_providers.py | modified budget() | ~115 |
-| 08:35 | Edited README.md | 3→7 lines | ~517 |
-| 08:35 | Edited aiPlans/2026-10-29-loturi-raport-buget-tokeni.md | expanded (+6 lines) | ~190 |
-| 08:37 | Edited src/backend/ai/retrieval.py | inline fix | ~14 |
-| 08:37 | Edited src/backend/ai/client.py | 2→2 lines | ~48 |
-| 08:37 | Edited src/tests/unit/ai/test_client_providers.py | modified capture_post() | ~231 |
-| 08:37 | Edited src/tests/unit/ai/test_condition_ai.py | modified fake_post() | ~337 |
-| 08:39 | Edited src/tests/unit/ai/test_condition_ai.py | 2→5 lines | ~80 |
-| 08:39 | Edited README.md | "*_MAX_CONTEXT_CHARS" → "OLLAMA_MAX_CONTENT_TOKENS" | ~100 |
-| 08:44 | Edited README.md | inline fix | ~245 |
-| 08:44 | Edited aiPlans/2026-10-29-loturi-raport-buget-tokeni.md | expanded (+30 lines) | ~572 |
-| 08:46 | Edited src/backend/ai/providers.py | 2→4 lines | ~57 |
-| 08:46 | Edited src/backend/config.py | modified strip() | ~167 |
-| 08:46 | Edited src/backend/ai/client.py | inline fix | ~26 |
-| 08:46 | Edited src/tests/unit/ai/test_client_providers.py | 4→8 lines | ~122 |
-| 08:46 | Edited README.md | 5→5 lines | ~550 |
-| 08:46 | Edited aiPlans/2026-10-29-loturi-raport-buget-tokeni.md | 3→6 lines | ~135 |
-| 08:47 | Edited aiPlans/2026-10-29-loturi-raport-buget-tokeni.md | expanded (+15 lines) | ~297 |
-<!-- session:MDFhMTg1ZjAtZmFjOC03OGUzLWFkNDEtZGFmNjU5ODUzZjA3 -->
-| 2026-10-29T06:47:55.901Z | Migrated report batching and Ollama/xAI/DeepSeek evidence limits to conservative local UTF-8 token budgets; renamed env settings throughout Settings, providers, Compose and local env; introduced typed retrieval budgets, full-request batch accounting, legacy-name rejection and preflight oversized-fragment rejection; increased authorized R1 context to 32768 and preserved 8192 output; adapted existing native Ollama HTTP test fixtures without adding cases. | src/backend/config.py,src/backend/ai/client.py,src/backend/ai/providers.py,src/backend/ai/retrieval.py,src/backend/core/contracts.py,src/backend/core/report_batches.py,src/backend/core/report_models.py,src/tests/unit/ai/test_client_providers.py,src/tests/unit/ai/test_condition_ai.py,README.md,docker-compose.yaml,.env,aiPlans/2026-10-29-loturi-raport-buget-tokeni.md | Ruff and mypy passed; 71 targeted unit and 22 pytest checks passed; full suite 453/454 with existing indexing context mismatch; unchanged PDF script fails global formatting; synthetic token-boundary checks and Compose validation passed; no commit, deploy or service restart. |
-| 08:49 | Edited src/backend/config.py | 1→2 lines | ~40 |
-| 08:49 | Edited src/backend/ai/providers.py | 1→2 lines | ~28 |
-| 08:49 | Edited src/backend/ai/client.py | inline fix | ~18 |
-| 08:49 | Edited src/tests/unit/ai/test_client_providers.py | 2→4 lines | ~63 |
-| 08:49 | Edited README.md | 4→4 lines | ~454 |
-| 08:49 | Edited aiPlans/2026-10-29-loturi-raport-buget-tokeni.md | 2→4 lines | ~91 |
-| 08:50 | Edited aiPlans/2026-10-29-loturi-raport-buget-tokeni.md | expanded (+13 lines) | ~249 |
-| 09:17 | Edited src/backend/core/report_batches.py | BatchTokenLimitExceeded() → len() | ~111 |
-| 09:17 | Edited src/backend/ai/client.py | modified _generate_batch() | ~301 |
-| 09:17 | Edited README.md | 2→2 lines | ~416 |
-| 09:17 | Edited aiPlans/2026-10-29-loturi-raport-buget-tokeni.md | 2→3 lines | ~67 |
-| 09:19 | Edited aiPlans/2026-10-29-loturi-raport-buget-tokeni.md | expanded (+20 lines) | ~431 |
-| 10:01 | Session end: 42 writes across 15 files (herb_images.py, config.py, contracts.py, dependencies.py, main.py) | 0 reads | ~7590 tok |
-| 10:58 | Created aiPlans/2026-10-29-nutritie-campuri-fara-continut.md | — | ~316 |
-| 10:58 | Edited src/backend/ai/report_validation.py | modified normalize_nutrition() | ~54 |
-| 10:58 | Edited src/tests/unit/ai/test_report_validation.py | modified test_compatible_nutrition_does_not_mark_partial() | ~122 |
-| 10:58 | Edited README.md | 1→3 lines | ~250 |
-| 11:00 | Edited src/backend/ai/report_validation.py | modified strip() | ~39 |
-| 11:00 | Edited src/tests/unit/ai/test_report_validation.py | inline fix | ~12 |
-| 11:01 | Edited aiPlans/2026-10-29-nutritie-campuri-fara-continut.md | expanded (+17 lines) | ~343 |
-| 11:14 | Session end: 84 writes across 33 files (2026-10-28-diagnostic-ollama-si-validare-raport.md, report_validation.py, client.py, herb_association_classification.py, condition_ai.py) | 0 reads | ~25118 tok |
-| 11:34 | Created aiPlans/2026-10-29-gemma3-provider-error.md | — | ~418 |
-| 11:38 | Edited aiPlans/2026-10-29-gemma3-provider-error.md | expanded (+9 lines) | ~160 |
-| 11:40 | Edited src/backend/core/report_models.py | 3→8 lines | ~96 |
-| 11:40 | Edited src/backend/ai/providers.py | expanded (+11 lines) | ~180 |
-| 11:40 | Edited src/backend/ai/client.py | expanded (+9 lines) | ~250 |
-| 11:40 | Edited src/backend/core/report_generation.py | 2→4 lines | ~88 |
-| 11:40 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~80 |
-| 11:40 | Edited src/tests/unit/ai/test_client_providers.py | modified test_local_ollama_sends_no_authorization_and_no_store() | ~178 |
-| 11:42 | Edited src/backend/core/report_models.py | 2→3 lines | ~59 |
-| 11:42 | Edited README.md | 1→5 lines | ~360 |
-| 11:43 | Edited aiPlans/2026-10-29-gemma3-provider-error.md | expanded (+19 lines) | ~345 |
-| 11:46 | Edited aiPlans/2026-10-29-gemma3-provider-error.md | expanded (+28 lines) | ~539 |
+> Archived session: 559b41713b528635beaaaa2aea5fff46db3be7e84ee506f793b753251558b5aa
 
 ## Session: 2026-10-29 11:58
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 12:06 | Created aiPlans/2026-10-29-rapoarte-ai-engleza-traducere-locala-romana.md | — | ~6193 |
+> Archived session: 14daa560b6f28e95beadda4ea8ca938698c9eec6f79fa7a1cf490a2550787559
 
 ## Session: 2026-10-29 13:28
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: 0d38586cf14c2f2b16d7b1987a1c9bf2fde54c3cdd485c3475c09d49786d86b9
 
 ## Session: 2026-10-29 13:28
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 13:44 | Created aiPlans/2026-10-29-suport-romana-engleza.md | — | ~7222 |
-| 13:46 | Edited aiPlans/2026-10-29-suport-romana-engleza.md | 13→16 lines | ~679 |
-| 13:58 | Created src/backend/core/language.py | — | ~353 |
-| 13:58 | Edited src/backend/core/texts.py | modified catalog() | ~204 |
-| 14:01 | Created src/backend/resources/texts.en.toml | — | ~8519 |
-| 14:04 | Created src/backend/migrations/032_bilingual_chunks.sql | — | ~480 |
-| 14:04 | Created src/backend/migrations/034_bilingual_derived_generations.sql | — | ~276 |
-| 14:09 | Created src/backend/ai/prompts/en/generate_report_system.md | — | ~1592 |
-| 14:09 | Created src/backend/ai/prompts/en/condition_identification_system.md | — | ~647 |
-| 14:09 | Created src/backend/ai/prompts/en/message_classification_system.md | — | ~1114 |
-| 14:09 | Created src/backend/ai/prompts/en/herb_product_safety_system.md | — | ~665 |
-| 14:09 | Created src/backend/ai/prompts/en/herb_association_classification_system.md | — | ~531 |
-| 14:09 | Created src/backend/ai/prompts/en/herb_association_classification_transport.md | — | ~227 |
-| 14:09 | Created src/backend/ai/prompts/en/herb_safety_system.md | — | ~985 |
-| 14:09 | Created src/backend/ai/prompts/en/herb_safety_transport.md | — | ~158 |
-| 14:09 | Created src/backend/ai/prompts/en/herb_association_with_warnings_transport.md | — | ~261 |
-| 15:35 | Session end: 61 writes across 17 files (2026-10-29-loturi-raport-buget-tokeni.md, report_batches.py, client.py, config.py, report_models.py) | 0 reads | ~14298 tok |
-| 16:43 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 6→6 lines | ~64 |
-| 16:43 | Edited src/scripts/build_hybrid_index.py | modified items() | ~340 |
-| 16:44 | Created aiPlans/tmp/bilingual_final_probe.py | — | ~1663 |
-| 16:44 | Edited aiPlans/tmp/bilingual_final_probe.py | "\n" → " " | ~24 |
-| 16:45 | Edited src/tests/unit/ai/test_build_hybrid_index.py | 6→11 lines | ~170 |
-| 16:47 | Edited src/frontend/hooks/useStartup.ts | modified useStartup() | ~51 |
-| 16:47 | Edited src/frontend/hooks/useCategories.ts | modified useCategories() | ~203 |
-| 16:47 | Edited src/frontend/App.tsx | 1→3 lines | ~16 |
-| 16:48 | Edited src/frontend/lib/texts.ts | modified getLanguage() | ~567 |
-| 16:50 | Edited src/scripts/build_hybrid_index.py | modified current_language() | ~78 |
-| 16:50 | Edited src/tests/integration/test_index_integrity.py | modified object() | ~102 |
-| 16:50 | Edited src/tests/integration/test_herb_conditions.py | modified patch() | ~566 |
-| 16:51 | Edited src/backend/ai/conditions.py | modified _remainder() | ~64 |
-| 16:51 | Edited src/backend/ai/retrieval.py | 3→6 lines | ~82 |
-| 16:53 | Edited aiPlans/2026-10-29-suport-romana-engleza.md | expanded (+58 lines) | ~1611 |
-| 16:54 | Edited aiPlans/tmp/bilingual_final_probe.py | modified check_saved_safety() | ~1130 |
-| 16:54 | Edited src/backend/core/texts.py | "Validated Romanian copy; " → "Validated bilingual copy " | ~25 |
-| 16:54 | Edited src/backend/ai/herb_ranking.py | "Read a bounded catalog ra" → "Read a bounded ranking fr" | ~23 |
-| 16:54 | Edited src/backend/reporting/pdf.py | inline fix | ~22 |
-| 16:56 | Edited aiPlans/tmp/bilingual_final_probe.py | 2→3 lines | ~55 |
-| 16:56 | Edited aiPlans/2026-10-29-suport-romana-engleza.md | 1→2 lines | ~101 |
-| 16:57 | Edited aiPlans/2026-10-29-suport-romana-engleza.md | 1→2 lines | ~129 |
-| 17:05 | Edited src/frontend/components/Hero.tsx | modified Hero() | ~74 |
-| 17:05 | Edited src/frontend/App.tsx | 4→3 lines | ~46 |
-| 17:05 | Edited src/frontend/styles.css | expanded (+23 lines) | ~159 |
-| 17:06 | Edited src/frontend/components/Hero.tsx | 5→5 lines | ~114 |
-| 17:08 | Session end: 1 writes across 1 files (2026-10-29-rapoarte-ai-engleza-traducere-locala-romana.md) | 0 reads | ~6635 tok |
+> Archived session: 38c4e0b667ee644dd27537eba1dfe43d7b70f499629d4b749fcdd7a7fad4ccbd
 
 ## Session: 2026-10-29 17:13
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 20:52 | Session end: 42 writes across 30 files (2026-10-29-suport-romana-engleza.md, language.py, texts.py, texts.en.toml, 032_bilingual_chunks.sql) | 0 reads | ~33193 tok |
+> Archived session: 7a1235313dd96032ca679d2a1b82970d79220439feac5f9f9dcf0780b05019dd
 
 ## Session: 2026-10-30 07:29
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 07:30 | Deleted medicina-naturista-documente/data/documents/en/Partial Safe/Cristians Reports/Tratament naturist pentru gripă.docx.md | — | ~0 |
-| 07:30 | Created medicina-naturista-documente/data/documents/en/Partial Safe/Cristians Reports/Natural treatment for influenza.docx.md | — | ~1786 |
-| 07:38 | Created aiPlans/2026-10-30-clean-documents-english.md | — | ~239 |
-| 07:38 | Edited src/scripts/clean_documents.py | modified build_dictionary() | ~2113 |
-| 07:39 | Edited src/scripts/clean_documents.py | inline fix | ~12 |
-| 07:39 | Edited src/tests/unit/ai/test_document_spelling.py | modified test_english_directory_uses_english_dictionary_and_unscoped_files_keep_detection() | ~477 |
-| 07:39 | Edited README.md | modified indexare() | ~646 |
-| 07:41 | Created src/backend/ai/english_inflections.py | — | ~737 |
-| 07:41 | Edited src/backend/ai/herbs.py | modified __init__() | ~454 |
-| 07:41 | Edited src/backend/ai/herb_repository.py | inline fix | ~26 |
-| 07:41 | Edited src/backend/ai/herb_display.py | modified _dictionary() | ~241 |
-| 07:41 | Edited src/backend/core/herb_agreement.py | modified herb_agreement() | ~80 |
-| 07:42 | Edited src/scripts/clean_documents.py | modified any() | ~119 |
-| 07:42 | Edited src/backend/core/herb_agreement.py | modified _romanian_agreement() | ~105 |
-| 07:42 | Edited src/backend/ai/herbs.py | modified choice() | ~167 |
-| 07:42 | Edited README.md | expanded (+9 lines) | ~224 |
-| 07:43 | Edited src/tests/unit/ai/test_herb_inflections.py | modified test_longest_phrase_wins_and_foreign_names_stay_exact() | ~494 |
-| 07:43 | Edited src/tests/unit/ai/test_herb_ranking.py | modified test_bundled_dictionary_restores_inflected_words_and_keeps_ambiguity() | ~202 |
-| 07:46 | Edited src/backend/ai/english_inflections.py | modified _read_data() | ~605 |
-| 07:46 | Edited src/backend/ai/herb_display.py | 12→8 lines | ~77 |
-| 07:47 | Edited src/backend/ai/herbs.py | modified choice() | ~132 |
-| 07:59 | Edited src/scripts/clean_documents.py | modified _spelling_language() | ~336 |
-| 07:59 | Edited src/tests/unit/ai/test_document_spelling.py | expanded (+18 lines) | ~314 |
-| 07:59 | Edited README.md | expanded (+8 lines) | ~368 |
-| 08:00 | Edited README.md | inline fix | ~219 |
-| 08:00 | Edited src/tests/unit/ai/test_document_spelling.py | expanded (+12 lines) | ~146 |
-| 08:10 | Edited src/scripts/clean_documents.py | added 4 condition(s) | ~1027 |
-| 08:11 | Edited src/tests/unit/ai/test_document_spelling.py | expanded (+25 lines) | ~568 |
-| 08:14 | Edited src/scripts/clean_documents.py | modified sorted() | ~136 |
+> Archived session: 6c9450b34732a2bc82683adad1e3f6e4f600862f800a02caa87bd7762d2ec671
 
 ## Session: 2026-10-30 12:06
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 12:07 | Edited AGENTS.md | 2→3 lines | ~70 |
-| 12:07 | Edited AGENTS.md | 12→15 lines | ~329 |
-| 12:07 | Edited AGENTS.md | 3→4 lines | ~97 |
-| 12:07 | Edited AGENTS.md | 3→7 lines | ~167 |
-| 12:07 | Edited AGENTS.md | 2→2 lines | ~41 |
-| 12:07 | Edited AGENTS.md | 1→3 lines | ~61 |
-| 12:07 | Edited .claude/agents/app-tester.md | 2→2 lines | ~36 |
-| 12:07 | Edited .claude/agents/app-tester.md | 9→12 lines | ~218 |
-| 12:07 | Edited .claude/agents/app-tester.md | 8→10 lines | ~223 |
-| 12:07 | Edited .claude/agents/app-tester.md | 3→5 lines | ~104 |
-| 12:07 | Edited .claude/agents/app-tester.md | 1→2 lines | ~46 |
-| 12:07 | Edited .claude/skills/medicina-engineering/python-code-review.md | 1→3 lines | ~76 |
-| 12:07 | Edited .claude/skills/medicina-engineering/python-development.md | 2→3 lines | ~70 |
-| 12:07 | Edited .claude/skills/medicina-engineering/python-development.md | inline fix | ~24 |
-| 12:07 | Edited .claude/skills/medicina-engineering/architecture.md | 2→2 lines | ~18 |
-| 12:07 | Edited .claude/skills/medicina-engineering/embeddings-engineering.md | inline fix | ~18 |
-| 12:08 | Edited .claude/README.md | modified bilingual() | ~283 |
-| 12:08 | Created CLAUDE.md | — | ~410 |
-| 12:29 | Edited src/backend/ai/herb_positive_repository.py | modified clear_verified_runs() | ~360 |
-| 12:29 | Edited src/backend/ai/herb_positive_repository.py | added 1 import(s) | ~28 |
+> Archived session: db9c28d34d7ca504ed3f14b3c3e663bb52fd6b7b3b1f4684cbee3c11d942565f
 
 ## Session: 2026-10-30 13:27
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 13:29 | Edited src/backend/reporting/recommendations.py | modified attach_herb_benefit_counts() | ~144 |
-| 13:29 | Edited src/backend/reporting/pdf.py | inline fix | ~20 |
-| 13:29 | Edited src/backend/reporting/pdf.py | 3→3 lines | ~22 |
-| 13:29 | Edited src/tests/unit/web/test_web.py | rank_pdf_recommendations() → attach_herb_benefit_counts() | ~78 |
-| 13:30 | Edited src/tests/unit/web/test_web.py | inline fix | ~28 |
-| 13:30 | Edited src/tests/unit/web/test_web.py | 4→3 lines | ~73 |
-| 13:31 | Edited src/tests/unit/web/test_web.py | 1→2 lines | ~50 |
-| 13:34 | Edited src/backend/reporting/pdf.py | max() → item_relevance_percent() | ~124 |
-| 13:34 | Edited src/backend/reporting/pdf.py | modified item_relevance_percent() | ~178 |
-| 13:35 | Edited src/backend/reporting/pdf.py | modified format_recommendation() | ~141 |
-| 13:35 | Edited src/backend/reporting/pdf.py | 1→5 lines | ~62 |
-| 13:35 | Edited src/tests/unit/web/test_web.py | expanded (+9 lines) | ~137 |
-| 13:35 | Edited src/tests/unit/web/test_web.py | 8→8 lines | ~187 |
-| 13:35 | Edited src/backend/reporting/pdf.py | 9→9 lines | ~104 |
-| 14:02 | Edited src/backend/reporting/recommendations.py | modified product_fragment_ids() | ~111 |
-| 14:02 | Edited src/backend/reporting/pdf.py | modified _cited_relevances() | ~640 |
-| 14:03 | Edited src/backend/reporting/pdf.py | 2→3 lines | ~37 |
-| 14:03 | Edited src/backend/reporting/pdf.py | inline fix | ~23 |
-| 14:03 | Edited src/backend/reporting/pdf.py | 1→3 lines | ~47 |
-| 14:03 | Edited src/backend/reporting/pdf.py | 3→5 lines | ~35 |
-| 14:03 | Created src/backend/reporting/service.py | — | ~762 |
-| 14:03 | Edited src/tests/unit/web/test_web.py | expanded (+13 lines) | ~202 |
-| 14:03 | Edited src/tests/unit/web/test_web.py | 3→4 lines | ~76 |
-| 14:03 | Edited src/tests/unit/web/test_web.py | 11→12 lines | ~284 |
-| 14:03 | Edited src/tests/unit/web/test_web.py | expanded (+32 lines) | ~464 |
-| 14:03 | Edited src/tests/unit/web/test_web.py | inline fix | ~26 |
-| 14:39 | Edited src/backend/core/text_contract.py | 2→4 lines | ~44 |
-| 14:39 | Edited src/backend/resources/texts.ro.toml | 2→6 lines | ~44 |
-| 14:39 | Edited src/backend/resources/texts.en.toml | 2→6 lines | ~44 |
-| 14:39 | Edited src/backend/reporting/pdf.py | modified _chip() | ~338 |
-| 14:39 | Edited src/tests/unit/web/test_web.py | modified in() | ~290 |
-| 14:39 | Edited src/tests/unit/web/test_web.py | 10→11 lines | ~214 |
-| 14:50 | Edited src/backend/reporting/pdf.py | removed 9 lines | ~23 |
-| 14:50 | Edited src/backend/reporting/pdf.py | — | ~0 |
-| 14:50 | Edited src/backend/reporting/pdf.py | — | ~0 |
-| 15:21 | Edited src/backend/reporting/pdf.py | modified sort_sections_by_relevance() | ~339 |
-| 15:21 | Edited src/backend/reporting/pdf.py | 2→2 lines | ~44 |
-| 15:21 | Edited src/tests/unit/web/test_web.py | expanded (+23 lines) | ~341 |
-| 15:41 | Session end: 38 writes across 7 files (recommendations.py, pdf.py, test_web.py, service.py, text_contract.py) | 10 reads | ~8625 tok |
-| 15:41 | Session end: 20 writes across 9 files (AGENTS.md, app-tester.md, python-code-review.md, python-development.md, architecture.md) | 5 reads | ~5609 tok |
+> Archived session: 525eef540e7e74fc2ff9f0936c13315df0624695c6fb471bb7c6a39fd7dc6d3e
 
 ## Session: 2026-10-30 16:05
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: 77c76c18c4dae25dfed6ec96567f64a271a63b29316963ee6b2a3548cf8603e2
 
 ## Session: 2026-10-30 16:34
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 16:44 | Created aiPlans/plan-effort-generare-raport.md | — | ~3596 |
-| 17:29 | Edited src/backend/config.py | — | ~0 |
-| 17:29 | Edited src/backend/config.py | — | ~0 |
-| 17:29 | Edited src/backend/config.py | modified items() | ~96 |
-| 17:29 | Edited src/backend/ai/providers.py | 3→3 lines | ~38 |
-| 17:29 | Edited docker-compose.yaml | — | ~0 |
-| 17:29 | Edited src/backend/config.py | — | ~0 |
-| 17:29 | Edited src/backend/config.py | — | ~0 |
-| 17:29 | Edited src/backend/config.py | — | ~0 |
-| 17:29 | Edited src/backend/config.py | — | ~0 |
-| 17:29 | Edited src/backend/ai/providers.py | inline fix | ~18 |
-| 17:29 | Edited docker-compose.yaml | — | ~0 |
-| 17:29 | Edited README.md | — | ~0 |
-| 17:34 | Edited src/backend/core/report_models.py | 3→2 lines | ~10 |
-| 17:34 | Edited src/backend/core/report_models.py | 3→2 lines | ~11 |
-| 17:34 | Edited src/backend/ai/providers.py | — | ~0 |
-<!-- session:M2FjNDZkNTktYmE2Ny00ZWIxLThkYTktM2Q4OGVjYjAyMDg5 -->
-| 2026-10-30T15:35:11.478Z | Removed OLLAMA_NUM_CTX_BY_MODEL and OLLAMA_MAX_OUTPUT_TOKENS_BY_MODEL; R1 now uses catalog context 32768 and global REPORT_GENERATION_MAX_OUTPUT_TOKENS | src/backend/config.py,src/backend/ai/providers.py,src/backend/core/report_models.py,docker-compose.yaml,README.md,.env | ruff clean; test_client_providers and test_settings pass (34) |
-| 17:41 | Edited src/backend/config.py | added error handling | ~517 |
-| 17:41 | Edited src/backend/config.py | 2→5 lines | ~54 |
-| 17:41 | Edited src/backend/config.py | 2→5 lines | ~68 |
-| 17:41 | Edited src/backend/config.py | added 1 condition(s) | ~162 |
-| 17:41 | Edited src/backend/core/report_models.py | 2→3 lines | ~23 |
-| 17:41 | Edited src/backend/core/report_models.py | 2→3 lines | ~21 |
-| 17:41 | Edited src/backend/ai/providers.py | 2→5 lines | ~59 |
-| 17:41 | Edited docker-compose.yaml | 2→3 lines | ~44 |
-| 17:41 | Edited README.md | 1→2 lines | ~140 |
-| 23:27 | Edited src/backend/core/report_models.py | modified parse_report_effort() | ~812 |
-| 23:27 | Created src/backend/ai/effort.py | — | ~264 |
-| 23:27 | Edited src/backend/core/operation_context.py | modified report_batch_index() | ~152 |
-| 23:28 | Edited src/backend/core/operation_context.py | added 1 import(s) | ~37 |
-| 23:28 | Edited src/backend/ai/providers.py | 4→6 lines | ~51 |
-| 23:28 | Edited src/backend/ai/providers.py | inline fix | ~20 |
-| 23:28 | Edited src/backend/ai/providers.py | 9→10 lines | ~108 |
-| 23:28 | Edited src/backend/ai/providers.py | 9→10 lines | ~115 |
-| 23:28 | Edited src/backend/ai/providers.py | 9→10 lines | ~106 |
-| 23:28 | Edited src/backend/ai/providers.py | 6→6 lines | ~49 |
-| 23:28 | Edited src/backend/ai/providers.py | 10→5 lines | ~76 |
-| 23:28 | Edited src/backend/ai/providers.py | 2→2 lines | ~21 |
-| 23:28 | Edited src/backend/ai/providers.py | 2→2 lines | ~21 |
-| 23:28 | Edited src/backend/ai/client.py | added 1 import(s) | ~36 |
-| 23:28 | Edited src/backend/ai/client.py | 10→12 lines | ~103 |
-| 23:28 | Edited src/backend/ai/client.py | 3→6 lines | ~96 |
-| 23:28 | Edited src/backend/ai/client.py | modified generate() | ~150 |
-| 23:28 | Edited src/backend/ai/client.py | 2→5 lines | ~79 |
-| 23:28 | Edited src/backend/core/contracts.py | modified generate() | ~41 |
-| 23:28 | Edited src/backend/core/contracts.py | removed 2 lines | ~6 |
-| 23:28 | Edited src/backend/core/contracts.py | modified __call__() | ~62 |
-| 23:28 | Edited src/backend/core/contracts.py | added 1 import(s) | ~39 |
-| 23:28 | Edited src/backend/core/models.py | 3→5 lines | ~57 |
-| 23:28 | Edited src/backend/core/models.py | 2→3 lines | ~30 |
-| 23:29 | Edited src/backend/core/sessions.py | 13→15 lines | ~192 |
-| 23:29 | Edited src/backend/core/sessions.py | 1→5 lines | ~58 |
-| 23:29 | Edited src/backend/core/sessions.py | 3→4 lines | ~43 |
-| 23:29 | Edited src/backend/core/report_generation.py | 3→4 lines | ~29 |
-| 23:29 | Edited src/backend/core/report_generation.py | 2→3 lines | ~28 |
-| 23:29 | Edited src/backend/core/conversation.py | 4→5 lines | ~24 |
-| 23:29 | Edited src/backend/core/conversation.py | inline fix | ~14 |
-| 23:29 | Edited src/backend/core/conversation.py | inline fix | ~25 |
-| 23:29 | Edited src/backend/web/main.py | expanded (+6 lines) | ~40 |
-| 23:29 | Edited src/backend/web/main.py | 1→5 lines | ~33 |
-| 23:29 | Edited src/backend/web/main.py | 2→3 lines | ~43 |
-| 23:29 | Edited src/backend/web/main.py | 2→3 lines | ~23 |
-| 23:29 | Edited src/backend/web/main.py | 2→4 lines | ~54 |
-| 23:29 | Edited src/backend/web/main.py | modified _conversation() | ~56 |
-| 23:29 | Edited src/backend/web/main.py | inline fix | ~10 |
-| 23:29 | Edited src/backend/web/main.py | modified _effective_effort() | ~212 |
-| 23:30 | Edited src/backend/web/main.py | 3→4 lines | ~46 |
-| 23:30 | Edited src/backend/web/main.py | 3→4 lines | ~35 |
-| 23:30 | Edited src/backend/web/main.py | 1→3 lines | ~41 |
-| 23:30 | Edited src/backend/web/main.py | 3→4 lines | ~47 |
-| 23:30 | Edited src/backend/web/main.py | 10→12 lines | ~124 |
-| 23:30 | Edited src/backend/persistence/report_metrics.py | modified estimate_duration() | ~330 |
-| 23:30 | Edited src/backend/persistence/report_metrics.py | inline fix | ~19 |
-| 23:30 | Edited src/backend/config.py | — | ~0 |
-| 23:30 | Edited src/backend/config.py | — | ~0 |
-| 23:30 | Edited src/backend/config.py | — | ~0 |
-| 23:30 | Edited src/backend/config.py | — | ~0 |
-| 23:30 | Edited src/backend/config.py | — | ~0 |
-| 23:30 | Edited src/backend/config.py | — | ~0 |
-| 23:30 | Edited src/backend/config.py | — | ~0 |
-| 23:30 | Edited src/backend/config.py | — | ~0 |
-| 23:30 | Edited docker-compose.yaml | — | ~0 |
-| 23:30 | Edited docker-compose.yaml | — | ~0 |
-| 23:30 | Edited docker-compose.yaml | — | ~0 |
-| 23:30 | Edited docker-compose.yaml | — | ~0 |
-| 23:30 | Edited README.md | — | ~0 |
-| 23:30 | Edited README.md | — | ~0 |
-| 23:30 | Edited README.md | — | ~0 |
-| 23:30 | Edited README.md | — | ~0 |
-| 23:30 | Edited README.md | expanded (+16 lines) | ~494 |
-| 23:31 | Edited src/frontend/api/types.ts | expanded (+7 lines) | ~142 |
-| 23:31 | Edited src/frontend/api/client.ts | 4→4 lines | ~103 |
-| 23:31 | Edited src/frontend/api/client.ts | 4→4 lines | ~100 |
-| 23:31 | Edited src/frontend/api/client.ts | 2→3 lines | ~16 |
-| 23:31 | Edited src/frontend/hooks/useReportGeneration.ts | 2→2 lines | ~77 |
-| 23:31 | Edited src/frontend/hooks/useReportGeneration.ts | 2→2 lines | ~51 |
-| 23:31 | Edited src/frontend/hooks/useReportGeneration.ts | inline fix | ~20 |
-| 23:31 | Edited src/frontend/hooks/useReportGeneration.ts | inline fix | ~28 |
-| 23:31 | Edited src/frontend/hooks/useConversation.ts | 8→10 lines | ~116 |
-| 23:31 | Edited src/frontend/hooks/useConversation.ts | 2→2 lines | ~74 |
-| 23:31 | Edited src/frontend/hooks/useConversation.ts | inline fix | ~20 |
-| 23:31 | Edited src/frontend/App.tsx | 2→3 lines | ~38 |
-| 23:31 | Edited src/frontend/components/ChatHistory.tsx | CSS: effort | ~117 |
-| 23:31 | Edited src/frontend/components/ChatHistory.tsx | 2→3 lines | ~37 |
-| 23:31 | Edited src/frontend/components/ChatHistory.tsx | inline fix | ~26 |
-| 23:31 | Edited src/frontend/components/MessageBubble.tsx | CSS: effort | ~138 |
-| 23:31 | Edited src/frontend/components/MessageBubble.tsx | inline fix | ~28 |
-| 23:31 | Edited src/frontend/components/MessageBubble.tsx | inline fix | ~26 |
-| 23:31 | Edited src/backend/resources/texts.ro.toml | 2→7 lines | ~56 |
-| 23:31 | Edited src/backend/resources/texts.en.toml | 2→7 lines | ~56 |
-| 23:31 | Edited src/backend/core/text_contract.py | 2→7 lines | ~66 |
-| 23:31 | Edited src/frontend/components/GeneratePanel.tsx | CSS: effort | ~270 |
-| 23:31 | Edited src/frontend/components/GeneratePanel.tsx | 2→3 lines | ~45 |
-| 23:32 | Edited src/frontend/components/GeneratePanel.tsx | CSS: undefined | ~263 |
-| 23:32 | Edited src/frontend/components/GeneratePanel.tsx | CSS: effort | ~41 |
-| 23:32 | Edited src/frontend/components/GeneratePanel.tsx | inline fix | ~22 |
-| 23:32 | Edited src/frontend/components/GeneratePanel.tsx | CSS: low, medium, high | ~65 |
-| 23:32 | Edited src/frontend/components/GeneratePanel.tsx | inline fix | ~36 |
-| 23:32 | Edited src/frontend/components/GenerationDurationEstimate.tsx | modified GenerationDurationEstimate() | ~91 |
-| 23:32 | Edited src/frontend/components/GenerationDurationEstimate.tsx | 2→2 lines | ~51 |
-| 23:32 | Edited src/frontend/components/GenerationDurationEstimate.tsx | inline fix | ~14 |
-| 23:32 | Edited src/frontend/components/GenerationDurationEstimate.tsx | inline fix | ~25 |
-| 23:32 | Edited src/frontend/components/GeneratePanel.tsx | "generate-recipe-hint" → "eligible-count" | ~25 |
-| 23:35 | Edited src/tests/unit/ai/test_client_providers.py | 3→2 lines | ~12 |
-| 23:35 | Edited src/tests/unit/ai/test_client_providers.py | removed 2 lines | ~3 |
-| 23:35 | Edited src/tests/unit/ai/test_client_providers.py | 2→1 lines | ~5 |
-| 23:35 | Edited src/tests/unit/ai/test_client_providers.py | 2→1 lines | ~4 |
-| 23:35 | Edited src/tests/unit/ai/test_client_providers.py | modified report_effort_scope() | ~84 |
-| 23:35 | Edited src/tests/unit/ai/test_client_providers.py | 2→2 lines | ~24 |
-| 23:35 | Edited src/tests/unit/ai/test_client_providers.py | modified test_huggingface_sends_reasoning_only_for_a_selected_effort() | ~149 |
-| 23:35 | Edited src/tests/unit/ai/test_client_providers.py | modified test_reasoning_effort_is_sent_only_for_a_selected_effort() | ~138 |
-| 23:35 | Edited src/tests/unit/ai/test_client_providers.py | added 1 import(s) | ~34 |
-| 23:35 | Edited src/tests/unit/web/test_web.py | modified generate() | ~52 |
-| 23:35 | Edited src/tests/unit/web/test_web.py | modified generate() | ~54 |
-| 23:35 | Edited src/tests/unit/web/test_sessions_owner.py | modified generate() | ~23 |
-| 23:35 | Edited src/tests/unit/web/test_web.py | 4→5 lines | ~26 |
-| 23:36 | Edited src/tests/unit/web/test_web.py | 3→5 lines | ~91 |
-| 23:37 | Edited src/tests/unit/web/test_report_metrics.py | 4→9 lines | ~92 |
-| 23:37 | Edited src/tests/unit/web/test_report_metrics.py | modified test_sync_helper_binds_catalog_choice_and_selected_client() | ~149 |
-| 23:37 | Edited src/tests/unit/web/test_report_metrics.py | inline fix | ~18 |
-| 23:37 | Edited src/tests/unit/web/test_report_metrics.py | 6→6 lines | ~78 |
-| 23:37 | Edited src/tests/integration/test_report_metrics_database.py | inline fix | ~20 |
-| 23:37 | Edited src/tests/integration/test_report_metrics_database.py | 1→6 lines | ~51 |
-| 23:37 | Edited src/frontend/components/GeneratePanel.test.tsx | inline fix | ~19 |
-| 23:37 | Edited src/frontend/components/GeneratePanel.test.tsx | inline fix | ~19 |
-| 23:37 | Edited src/frontend/components/GeneratePanel.test.tsx | inline fix | ~19 |
-| 23:40 | Edited aiPlans/plan-effort-generare-raport.md | modified 0() | ~120 |
-| 23:47 | Session end: 122 writes across 34 files (plan-effort-generare-raport.md, report_models.py, effort.py, operation_context.py, providers.py) | 3 reads | ~15554 tok |
-| 03:11 | Edited src/backend/reporting/recommendations.py | modified end() | ~160 |
+> Archived session: 3f1dab46ac912a30adb0ab2d621ed03c6124f06638a027e0c7c5538067074eee
 
 ## Session: 2026-10-31 03:15
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 03:18 | Created aiPlans/plan-setari-lot-raport-ui.md | — | ~3155 |
-| 03:23 | Created aiPlans/plan-setari-lot-raport-ui.md | — | ~4255 |
-| 03:26 | Edited aiPlans/plan-setari-lot-raport-ui.md | 3→5 lines | ~168 |
-| 03:26 | Edited aiPlans/plan-setari-lot-raport-ui.md | 5→5 lines | ~271 |
-| 03:26 | Edited aiPlans/plan-setari-lot-raport-ui.md | 3→2 lines | ~65 |
-| 03:26 | Edited aiPlans/plan-setari-lot-raport-ui.md | inline fix | ~29 |
-| 03:26 | Edited aiPlans/plan-setari-lot-raport-ui.md | inline fix | ~92 |
-| 03:26 | Edited aiPlans/plan-setari-lot-raport-ui.md | 13→9 lines | ~370 |
-| 03:26 | Edited aiPlans/plan-setari-lot-raport-ui.md | 2→2 lines | ~33 |
-| 03:26 | Edited aiPlans/plan-setari-lot-raport-ui.md | — | ~0 |
-| 03:26 | Edited aiPlans/plan-setari-lot-raport-ui.md | inline fix | ~65 |
-| 03:26 | Edited aiPlans/plan-setari-lot-raport-ui.md | inline fix | ~11 |
-| 03:26 | Edited aiPlans/plan-setari-lot-raport-ui.md | inline fix | ~30 |
-| 03:28 | Edited src/backend/core/operation_context.py | expanded (+7 lines) | ~117 |
-| 03:28 | Edited src/backend/core/operation_context.py | modified current_report_batch_max_tokens() | ~263 |
-| 03:28 | Edited src/backend/core/report_models.py | 2→4 lines | ~46 |
-| 03:28 | Edited src/backend/ai/client.py | 2→5 lines | ~46 |
-| 03:28 | Edited src/backend/ai/client.py | 3→4 lines | ~22 |
-| 03:28 | Edited src/backend/ai/client.py | modified _report_max_output_tokens() | ~546 |
-| 03:28 | Edited src/backend/ai/client.py | 4→3 lines | ~58 |
-| 03:28 | Edited src/backend/ai/client.py | inline fix | ~15 |
-| 03:28 | Edited src/backend/ai/client.py | 3→3 lines | ~25 |
-| 03:28 | Edited src/backend/ai/client.py | 8→8 lines | ~83 |
-| 03:28 | Edited src/backend/ai/client.py | "hint=increase REPORT_GENE" → "hint=increase REPORT_GENE" | ~28 |
-| 03:28 | Edited src/backend/core/contracts.py | modified generate() | ~92 |
-| 03:28 | Edited src/backend/core/conversation.py | 2→6 lines | ~75 |
-| 03:28 | Edited src/backend/core/conversation.py | expanded (+7 lines) | ~90 |
-| 03:28 | Edited src/backend/core/models.py | 2→6 lines | ~71 |
-| 03:28 | Edited src/backend/core/models.py | 2→5 lines | ~62 |
-| 03:29 | Edited src/backend/core/conversation.py | 7→7 lines | ~98 |
-| 03:29 | Edited src/backend/core/sessions.py | 13→17 lines | ~245 |
-| 03:29 | Edited src/backend/core/sessions.py | 5→5 lines | ~63 |
-| 03:29 | Edited src/backend/core/sessions.py | 3→6 lines | ~70 |
-| 03:29 | Edited src/backend/core/sessions.py | modified _generation_options() | ~79 |
-| 03:29 | Edited src/backend/core/report_generation.py | 2→5 lines | ~52 |
-| 03:29 | Edited src/backend/core/report_generation.py | 3→6 lines | ~49 |
-| 03:29 | Edited src/backend/ai/providers.py | get() → default_max_output_tokens() | ~30 |
-| 03:29 | Edited src/backend/ai/providers.py | modified default_max_output_tokens() | ~160 |
-| 03:29 | Edited src/backend/ai/providers.py | inline fix | ~23 |
-| 03:29 | Edited src/backend/core/report_models.py | 2→3 lines | ~49 |
-| 03:29 | Edited src/backend/core/report_models.py | inline fix | ~17 |
-| 03:29 | Edited src/backend/web/main.py | added 1 import(s) | ~45 |
-| 03:29 | Edited src/backend/web/main.py | 5→8 lines | ~55 |
-| 03:29 | Edited src/backend/web/main.py | 2→6 lines | ~114 |
-| 03:29 | Edited src/backend/web/main.py | 2→5 lines | ~50 |
-| 03:29 | Edited src/backend/web/main.py | 2→5 lines | ~54 |
-| 03:29 | Edited src/backend/web/main.py | 5→8 lines | ~108 |
-| 03:29 | Edited src/backend/web/main.py | expanded (+10 lines) | ~228 |
-| 03:29 | Edited src/backend/web/main.py | modified _check_output_tokens() | ~147 |
-| 03:29 | Edited src/backend/web/main.py | expanded (+12 lines) | ~278 |
-| 03:29 | Edited src/backend/web/main.py | expanded (+12 lines) | ~229 |
-| 03:29 | Edited src/backend/web/main.py | inline fix | ~9 |
-| 03:30 | Edited src/backend/core/text_contract.py | 2→6 lines | ~69 |
-| 03:30 | Edited src/backend/core/text_contract.py | 2→3 lines | ~26 |
-| 03:30 | Edited src/backend/resources/texts.ro.toml | 2→6 lines | ~77 |
-| 03:30 | Edited src/backend/resources/texts.ro.toml | 2→3 lines | ~52 |
-| 03:30 | Edited src/backend/resources/texts.en.toml | 2→6 lines | ~77 |
-| 03:30 | Edited src/backend/resources/texts.en.toml | 2→3 lines | ~49 |
-| 03:30 | Edited src/frontend/api/types.ts | expanded (+17 lines) | ~189 |
-| 03:30 | Edited src/frontend/api/types.ts | 5→8 lines | ~60 |
-| 03:30 | Edited src/frontend/api/client.ts | 4→4 lines | ~84 |
-| 03:30 | Edited src/frontend/api/client.ts | 1→2 lines | ~10 |
-| 03:30 | Edited src/frontend/hooks/useReportGeneration.ts | inline fix | ~33 |
-| 03:30 | Edited src/frontend/hooks/useReportGeneration.ts | 2→2 lines | ~89 |
-| 03:30 | Edited src/frontend/hooks/useReportGeneration.ts | 2→2 lines | ~61 |
-| 03:30 | Edited src/frontend/hooks/useReportGeneration.ts | inline fix | ~22 |
-| 03:30 | Edited src/frontend/hooks/useConversation.ts | 3→7 lines | ~125 |
-| 03:30 | Edited src/frontend/hooks/useConversation.ts | 2→3 lines | ~21 |
-| 03:30 | Edited src/frontend/hooks/useConversation.ts | 2→2 lines | ~52 |
-| 03:30 | Edited src/frontend/hooks/useConversation.ts | inline fix | ~32 |
-| 03:31 | Edited src/frontend/App.tsx | 1→2 lines | ~40 |
-| 03:31 | Edited src/frontend/components/ChatHistory.tsx | inline fix | ~38 |
-| 03:31 | Edited src/frontend/components/ChatHistory.tsx | 4→5 lines | ~27 |
-| 03:31 | Edited src/frontend/components/ChatHistory.tsx | 5→6 lines | ~94 |
-| 03:31 | Edited src/frontend/components/ChatHistory.tsx | 2→3 lines | ~39 |
-| 03:31 | Edited src/frontend/components/MessageBubble.tsx | inline fix | ~38 |
-| 03:31 | Edited src/frontend/components/MessageBubble.tsx | 4→5 lines | ~27 |
-| 03:31 | Edited src/frontend/components/MessageBubble.tsx | 5→6 lines | ~94 |
-| 03:31 | Edited src/frontend/components/MessageBubble.tsx | inline fix | ~30 |
-| 03:31 | Edited src/frontend/styles.css | 2→3 lines | ~25 |
-| 03:31 | Edited src/frontend/styles.css | CSS: width, border-color | ~101 |
-| 03:31 | Edited src/frontend/components/GeneratePanel.tsx | inline fix | ~51 |
-| 03:31 | Edited src/frontend/components/GeneratePanel.tsx | added optional chaining | ~773 |
-| 03:31 | Edited src/frontend/components/GeneratePanel.tsx | CSS: only | ~89 |
-| 03:31 | Edited src/frontend/components/GeneratePanel.tsx | CSS: model, value | ~406 |
-| 03:31 | Edited src/frontend/components/GeneratePanel.tsx | CSS: batchMaxTokens, batchWorkers, maxOutputTokens | ~88 |
-| 03:31 | Edited README.md | inline fix | ~79 |
-| 03:31 | Edited README.md | "REPORT_BATCH_WORKERS" → "batchWorkers" | ~155 |
-| 03:31 | Edited README.md | inline fix | ~46 |
-| 03:31 | Edited README.md | inline fix | ~45 |
-| 03:31 | Edited README.md | inline fix | ~58 |
-| 03:31 | Edited README.md | inline fix | ~43 |
-| 03:31 | Edited README.md | inline fix | ~112 |
-| 03:32 | Edited src/tests/unit/web/test_web.py | modified generate() | ~78 |
-| 03:32 | Edited src/tests/unit/web/test_web.py | modified generate() | ~59 |
-| 03:32 | Edited src/tests/unit/web/test_sessions_owner.py | modified generate() | ~42 |
-| 03:32 | Edited src/tests/unit/web/test_web.py | 3→4 lines | ~19 |
-| 03:33 | Edited src/frontend/components/GeneratePanel.tsx | added 1 condition(s) | ~121 |
-| 03:40 | Session end: 98 writes across 26 files (plan-setari-lot-raport-ui.md, operation_context.py, report_models.py, client.py, contracts.py) | 4 reads | ~26820 tok |
-| 11:41 | Edited src/frontend/components/GenerationReportPreview.tsx | CSS: line | ~406 |
-| 11:41 | Edited src/frontend/styles.css | CSS: display, margin-top | ~92 |
-| 11:41 | Edited src/frontend/styles.css | 2→2 lines | ~19 |
-| 11:41 | Edited src/frontend/styles.css | 5→5 lines | ~24 |
-| 11:41 | Edited src/backend/core/text_contract.py | — | ~0 |
-| 11:41 | Edited src/backend/resources/texts.en.toml | — | ~0 |
-| 11:41 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
-| 11:41 | Edited src/backend/resources/texts.ro.toml | "Effort AI" → "Efort AI" | ~10 |
-| 11:41 | Edited src/frontend/components/GeneratePanel.tsx | removed 13 lines | ~10 |
-| 11:42 | Edited src/frontend/components/GeneratePanel.tsx | expanded (+11 lines) | ~180 |
-| 11:51 | Edited src/backend/core/conversation.py | 2→3 lines | ~18 |
-| 11:51 | Edited src/backend/core/conversation.py | inline fix | ~24 |
-| 11:51 | Edited src/backend/core/conversation.py | modified content_budget() | ~132 |
-| 11:51 | Edited src/backend/core/contracts.py | — | ~0 |
-| 11:51 | Edited src/backend/ai/client.py | — | ~0 |
-| 12:02 | Edited src/frontend/components/TypingIndicator.tsx | 2→4 lines | ~57 |
-| 12:02 | Edited src/frontend/styles.css | expanded (+10 lines) | ~74 |
-| 12:17 | Edited src/backend/core/contracts.py | modified estimate_tokens() | ~130 |
-| 12:17 | Edited src/backend/ai/client.py | 2→2 lines | ~39 |
-| 12:17 | Edited src/backend/ai/client.py | 4→4 lines | ~46 |
-| 12:17 | Edited src/backend/ai/client.py | inline fix | ~26 |
-| 12:17 | Edited src/backend/ai/client.py | 5→6 lines | ~36 |
-| 12:17 | Edited src/backend/ai/retrieval.py | 4→4 lines | ~83 |
-| 12:17 | Edited src/backend/ai/retrieval.py | 4→4 lines | ~66 |
-| 12:17 | Edited src/backend/ai/retrieval.py | 2→2 lines | ~26 |
-| 12:17 | Edited src/backend/ai/retrieval.py | 2→2 lines | ~17 |
-| 12:17 | Edited src/backend/ai/retrieval.py | expanded (+6 lines) | ~40 |
-| 12:34 | Edited src/backend/core/models.py | 3→6 lines | ~100 |
-| 12:35 | Edited src/backend/core/models.py | 6→8 lines | ~82 |
-| 12:35 | Edited src/backend/core/sessions.py | 2→4 lines | ~54 |
-| 12:35 | Edited src/backend/core/sessions.py | 2→4 lines | ~54 |
-| 12:35 | Edited src/backend/web/main.py | 4→6 lines | ~61 |
-| 12:35 | Edited src/frontend/api/types.ts | 5→7 lines | ~55 |
-| 12:35 | Edited src/frontend/components/GenerationReportPreview.tsx | added nullish coalescing | ~130 |
-| 12:35 | Edited src/frontend/components/GenerationReportPreview.tsx | added optional chaining | ~34 |
-| 16:49 | Edited src/backend/ai/client.py | 7→2 lines | ~28 |
-| 16:49 | Edited src/backend/ai/client.py | modified _partition() | ~339 |
-| 16:49 | Edited src/backend/core/contracts.py | modified count_report_batches() | ~94 |
-| 16:50 | Edited src/backend/web/main.py | modified ReportBatchEstimateResponse() | ~41 |
-| 16:50 | Edited src/backend/web/main.py | modified report_batches_estimate() | ~449 |
-| 16:50 | Edited src/backend/web/main.py | 4→5 lines | ~29 |
-| 16:50 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~58 |
-| 16:50 | Edited src/backend/resources/texts.en.toml | 1→3 lines | ~59 |
-| 16:50 | Edited src/backend/core/text_contract.py | 1→3 lines | ~39 |
-| 16:50 | Edited src/frontend/api/client.ts | added optional chaining | ~231 |
-| 16:50 | Edited src/frontend/api/client.ts | 2→3 lines | ~19 |
-| 16:50 | Edited src/frontend/api/types.ts | 1→6 lines | ~40 |
-| 16:50 | Created src/frontend/components/GenerationBatchEstimate.tsx | — | ~724 |
-| 16:50 | Edited src/frontend/components/GeneratePanel.tsx | CSS: effort, batchMaxTokens, maxOutputTokens | ~184 |
-| 16:50 | Edited src/frontend/components/GeneratePanel.tsx | added 1 import(s) | ~41 |
-| 16:50 | Edited src/frontend/components/GenerationBatchEstimate.tsx | 3→2 lines | ~33 |
-| 16:50 | Edited src/frontend/components/GeneratePanel.test.tsx | 2→3 lines | ~54 |
-| 16:51 | Edited src/frontend/components/GeneratePanel.tsx | modified tr() | ~308 |
-| 16:54 | Edited src/frontend/components/GeneratePanel.tsx | inline fix | ~51 |
-| 17:05 | Created aiWork/apply_limits.py | — | ~2797 |
-| 17:27 | Created aiWork/apply_model_limits.py | — | ~2794 |
+> Archived session: 4d72c200d3370a7818ef561380ed4ccaf41efe6a3284e449d0c6b75764852ba4
 
 ## Session: 2026-10-31 23:06
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 23:34 | Created aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | — | ~4179 |
-| 23:53 | Session end: 1 writes across 1 files (plan-extindere-atentionari-contraindicatii-interactiuni.md) | 6 reads | ~8316 tok |
-| 06:10 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | modified baza() | ~264 |
-| 06:10 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | inline fix | ~21 |
-| 06:10 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | 1→2 lines | ~86 |
-| 06:10 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | 1→2 lines | ~42 |
-| 06:10 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | 2→3 lines | ~46 |
-| 06:11 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | 3→4 lines | ~91 |
-| 06:11 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | inline fix | ~38 |
-| 06:11 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | 2→2 lines | ~53 |
-| 06:11 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | 5→7 lines | ~157 |
-| 06:11 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | 3→4 lines | ~95 |
-| 06:11 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | 2→2 lines | ~25 |
-| 06:11 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | 2→2 lines | ~37 |
-| 06:11 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | 24.000 → 28.000 | ~12 |
-| 06:11 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | inline fix | ~23 |
-| 06:11 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | inline fix | ~18 |
-| 06:11 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | inline fix | ~15 |
-| 06:32 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | expanded (+15 lines) | ~256 |
-| 06:32 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | 1→4 lines | ~94 |
-| 06:32 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | expanded (+31 lines) | ~571 |
-| 06:32 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | inline fix | ~39 |
-| 06:32 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | modified domeniu() | ~65 |
-| 06:32 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | 3→5 lines | ~118 |
-| 06:32 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | expanded (+14 lines) | ~366 |
-| 06:32 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | 2→3 lines | ~59 |
-| 06:33 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | 2→5 lines | ~99 |
-| 06:46 | Created aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | — | ~5998 |
-| 06:59 | Created aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | — | ~6866 |
-| 07:04 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | 1→6 lines | ~122 |
-| 07:04 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | 1→6 lines | ~130 |
-| 07:04 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | expanded (+8 lines) | ~223 |
-| 07:04 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | 1→2 lines | ~75 |
-| 07:04 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | expanded (+9 lines) | ~299 |
-| 07:04 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | 3→8 lines | ~178 |
-| 07:04 | Edited aiPlans/plan-extindere-atentionari-contraindicatii-interactiuni.md | inline fix | ~58 |
+> Archived session: c70484db83a1aee5ce4d3f2bdacebee01c6cb54407adcfa319e03ab7027a22e9
 
 ## Session: 2026-11-01 07:14
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 07:18 | Created src/backend/migrations/036_herb_safety_extension_cache.sql | — | ~488 |
-| 07:19 | Created src/backend/ai/prompts/herb_product_safety_bilingual_system.md | — | ~965 |
-| 07:19 | Edited src/backend/config.py | modified normalize_latin() | ~464 |
-| 07:19 | Edited src/backend/config.py | added 1 import(s) | ~35 |
-| 07:19 | Edited src/backend/config.py | expanded (+7 lines) | ~160 |
-| 07:19 | Edited src/backend/config.py | expanded (+7 lines) | ~228 |
-| 07:19 | Edited src/backend/config.py | added 2 condition(s) | ~446 |
-| 07:20 | Created src/backend/ai/herb_product_safety.py | — | ~3887 |
-| 07:21 | Created src/backend/ai/herb_product_safety_dedup.py | — | ~1644 |
-| 07:21 | Edited src/backend/ai/herb_product_safety_repository.py | 7→11 lines | ~74 |
-| 07:21 | Edited src/backend/ai/herb_product_safety_repository.py | product_semantic() → semantic_is_current() | ~53 |
-| 07:21 | Edited src/backend/ai/herb_product_safety_repository.py | product_semantic() → semantic_is_current() | ~52 |
-| 07:21 | Edited src/backend/ai/herb_product_safety_repository.py | 5→7 lines | ~75 |
-| 07:22 | Edited src/backend/ai/herb_product_safety_repository.py | modified extension_schema_available() | ~1751 |
-| 07:24 | Created src/scripts/herb_product_safety_extension.py | — | ~5246 |
-| 07:28 | Created aiWork/e2e_extension.py | — | ~2251 |
+> Archived session: a1b43826cb2da08dc85095b51dcc40256d9b4fd6832554a91faeeb02e9e3e654
 
 ## Session: 2026-11-01 07:41
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-<!-- session:ZTkyZDQ3YjUtYTI3ZS00ZGU0LTg2MzgtNjdmZjVkN2YzYjJj -->
-| 2026-11-01T05:41:39.595Z | Implemented bilingual safety extension (migration 036, bilingual prompt/schema, qwen+deepseek batch stages, dedup, two-language runs, scoped generation, CLI flag --safety-deepseek); off by default | src/backend/config.py,src/backend/ai/herb_product_safety.py,src/backend/ai/herb_product_safety_dedup.py,src/backend/ai/herb_product_safety_repository.py,src/scripts/herb_product_safety_extension.py,src/scripts/herb_index_requests.py,src/scripts/herb_product_safety_index.py,src/scripts/build_hybrid_index.py | unit 452 OK, integration 138 passed, ruff/mypy OK, e2e smoke with fake clients OK; real models and pilot not run |
-| 07:43 | Created aiPlans/2026-11-01-top-produse-pe-afectiune-formula-l1-l2-l3.md | — | ~3429 |
-| 07:46 | Edited aiPlans/2026-11-01-top-produse-pe-afectiune-formula-l1-l2-l3.md | 2→2 lines | ~126 |
-| 07:46 | Edited aiPlans/2026-11-01-top-produse-pe-afectiune-formula-l1-l2-l3.md | pereche() → count() | ~265 |
-| 07:46 | Edited aiPlans/2026-11-01-top-produse-pe-afectiune-formula-l1-l2-l3.md | inline fix | ~207 |
-| 07:46 | Edited aiPlans/2026-11-01-top-produse-pe-afectiune-formula-l1-l2-l3.md | inline fix | ~63 |
-| 07:50 | Created src/backend/ai/prompts/herb_product_safety_dedup_system.md | — | ~407 |
-| 07:50 | Created src/backend/migrations/037_herb_safety_dedup_stage.sql | — | ~154 |
-| 07:50 | Created aiWork/patch_p3.py | — | ~2155 |
-| 07:50 | Created src/backend/ai/herb_product_safety_dedup.py | — | ~1417 |
-| 07:51 | Created aiWork/patch_orch.py | — | ~3118 |
-| 07:55 | Created src/backend/ai/prompts/herb_product_safety_bilingual_system.md | — | ~948 |
-| 07:55 | Created src/backend/ai/prompts/herb_product_safety_dedup_system.md | — | ~472 |
-| 07:57 | Edited src/backend/ai/herb_product_safety.py | 5→5 lines | ~57 |
-| 07:57 | Edited src/backend/ai/herb_product_safety.py | modified latin_only() | ~108 |
-| 08:10 | Created aiWork/try_dedup_model.py | — | ~507 |
-| 08:13 | Created aiWork/patch_gemma.py | — | ~1822 |
-| 08:18 | Session end: 5 writes across 1 files (2026-11-01-top-produse-pe-afectiune-formula-l1-l2-l3.md) | 6 reads | ~7299 tok |
-| 08:18 | Session end: 27 writes across 14 files (036_herb_safety_extension_cache.sql, herb_product_safety_bilingual_system.md, config.py, herb_product_safety.py, herb_product_safety_dedup.py) | 10 reads | ~44330 tok |
-| 08:22 | Created aiWork/patch_reindex.py | — | ~676 |
-| 08:22 | Created aiWork/smoke_reindex.py | — | ~276 |
-| 08:25 | Created aiWork/patch_ds_default.py | — | ~1119 |
-| 08:43 | Created aiWork/tail_new.py | — | ~4472 |
-| 08:43 | Created aiWork/apply_tail.py | — | ~951 |
-| 08:43 | Created aiWork/e2e_resume.py | — | ~1203 |
-| 08:44 | Created aiWork/time_batches.py | — | ~558 |
-| 09:00 | Created aiWork/gen_compare.py | — | ~654 |
-| 09:27 | Created aiWork/patch_local_model.py | — | ~2073 |
-| 09:33 | Created src/backend/migrations/038_herb_safety_local_stage.sql | — | ~204 |
-| 09:45 | Created aiWork/gen_single.py | — | ~649 |
-| 11:32 | Edited src/scripts/herb_product_safety_extension.py | expanded (+7 lines) | ~116 |
-| 11:32 | Edited src/scripts/herb_product_safety_extension.py | added error handling | ~679 |
-| 11:32 | Edited src/scripts/herb_product_safety_extension.py | added 1 import(s) | ~30 |
-| 11:44 | Edited src/scripts/herb_product_safety_extension.py | inline fix | ~19 |
-| 11:44 | Created aiWork/check_run_stage.py | — | ~579 |
+> Archived session: b1a111cd79ac69b09b666c0e374545451dd47a020e4746ddb03624dc9a44e9c5
 
 ## Session: 2026-11-01 13:44
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 13:55 | Edited src/backend/ai/herb_product_safety_repository.py | added error handling | ~235 |
-| 13:55 | Edited src/backend/ai/herb_product_safety_repository.py | added 1 import(s) | ~41 |
-| 13:55 | Edited src/backend/ai/herb_product_safety_repository.py | added 1 import(s) | ~35 |
-| 13:55 | Edited src/backend/ai/herb_product_safety_repository.py | modified schema_available() | ~31 |
-| 13:55 | Created aiWork/check_write_retry.py | — | ~382 |
-| 16:22 | Edited src/scripts/herb_product_safety_extension.py | modified request() | ~736 |
-| 16:22 | Edited src/scripts/herb_product_safety_extension.py | modified request() | ~568 |
-| 16:22 | Edited src/scripts/herb_product_safety_extension.py | added error handling | ~203 |
-| 16:22 | Edited src/scripts/herb_product_safety_extension.py | 2→7 lines | ~93 |
-| 19:08 | Created aiWork/why_dedup_rejected.py | — | ~604 |
-| 19:09 | Edited src/backend/ai/herb_product_safety.py | update() → remove() | ~298 |
-| 19:30 | Edited src/scripts/herb_product_safety_index.py | modified nullcontext() | ~194 |
-| 19:31 | Edited src/scripts/herb_product_safety_index.py | modified nullcontext() | ~77 |
-| 19:38 | Edited src/backend/ai/herb_product_safety_repository.py | expanded (+9 lines) | ~343 |
-| 20:01 | Created src/backend/core/score_formula.py | — | ~736 |
-| 20:01 | Edited src/backend/config.py | 2→4 lines | ~55 |
-| 20:01 | Edited src/backend/config.py | 2→5 lines | ~66 |
-| 20:01 | Edited src/backend/config.py | modified isinstance() | ~59 |
-| 20:01 | Edited src/backend/config.py | added 1 import(s) | ~31 |
-| 20:01 | Edited docker-compose.yaml | 2→3 lines | ~44 |
-| 20:01 | Created src/backend/migrations/037_herb_condition_scores.sql | — | ~613 |
-| 20:02 | Created src/backend/ai/herb_condition_scores.py | — | ~1572 |
-<!-- session:MTlmMmE1ZjEtOTA3Yi00YTYzLThhNjEtZjMwM2UwZDE3ZGY2 -->
-| 2026-11-01T18:23:49.349Z | Implemented L1/L2/L3 formula ordering for per-condition herb tops: formula parser + HERB_CONDITION_TOP_FORMULA, migration 037 score tables, build step + CLI mode, ranking query, RO/EN notice, README; adapted existing tests. | src/backend/core/score_formula.py,src/backend/ai/herb_condition_scores.py,src/backend/ai/herb_ranking.py,src/backend/ai/herb_run_cache.py,src/backend/migrations/037_herb_condition_scores.sql,src/scripts/build_hybrid_index.py | 452 unit + 41 integration/ranking tests, ruff, mypy passed; real DB not touched |
-| 22:17 | Edited src/tests/unit/web/test_message_routing.py | 3→3 lines | ~54 |
+> Archived session: cf479b18746cda6cc809606373c57de350d11bba01332a60938a5e1a4b053468
 
 ## Session: 2026-11-02 06:57
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 06:59 | Created aiPlans/2026-11-02-eliminare-primary-din-secondary-conditions.md | — | ~1820 |
-| 06:59 | Edited aiPlans/2026-11-02-eliminare-primary-din-secondary-conditions.md | inline fix | ~4 |
-| 07:11 | Edited aiPlans/2026-11-02-eliminare-primary-din-secondary-conditions.md | modified activ() | ~1524 |
-| 07:14 | Edited aiPlans/2026-11-02-eliminare-primary-din-secondary-conditions.md | 2→4 lines | ~100 |
-| 07:15 | Edited aiPlans/2026-11-02-eliminare-primary-din-secondary-conditions.md | 2→2 lines | ~37 |
+> Archived session: 147e401f478ccee81fd32a8f5911a127bebd3f4250c182203256230df26515f7
 
 ## Session: 2026-11-02 07:36
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 07:46 | Created src/scripts/backup_database.ps1 | — | ~403 |
-| 07:46 | Created src/scripts/restore_database.ps1 | — | ~453 |
-| 07:46 | Edited src/scripts/restore_database.ps1 | — | ~0 |
-<!-- session:NmMyYjQ5MmUtZDA5Zi00M2FjLWI4YWUtNjQ2NjI1OThmZjgx -->
-| 2026-11-02T05:51:56.254Z | Exported herb_safety_messages to JSON; added backup_database.ps1 and restore_database.ps1 (tested backup + verify restore) | src/scripts/backup_database.ps1,src/scripts/restore_database.ps1,medicina-naturista-documente/data/herb_safety_messages.json | Backup 176.8 MB and verify-restore OK |
-| 08:01 | Created src/scripts/backup_database.bat | — | ~282 |
-| 08:01 | Created src/scripts/restore_database.bat | — | ~427 |
-| 08:01 | Edited src/scripts/restore_database.bat | 14→16 lines | ~108 |
-| 08:01 | Edited src/scripts/restore_database.bat | inline fix | ~13 |
-| 08:06 | Created src/scripts/backup_database.bat | — | ~475 |
-| 08:17 | Created src/scripts/restore_database.bat | — | ~744 |
-| 08:18 | Edited src/scripts/restore_database.bat | 21→25 lines | ~273 |
-| 08:35 | Edited src/backend/ai/herb_positive_repository.py | 8→10 lines | ~200 |
-| 08:40 | Edited README.md | 1→4 lines | ~104 |
-| 09:28 | Session end: 12 writes across 6 files (backup_database.ps1, restore_database.ps1, backup_database.bat, restore_database.bat, herb_positive_repository.py) | 13 reads | ~9747 tok |
-| 09:28 | Session end: 5 writes across 1 files (2026-11-02-eliminare-primary-din-secondary-conditions.md) | 16 reads | ~8982 tok |
+> Archived session: dd4c39309e4c804568d17243c06fe7c46999d1cdae7cf58e3c3cc9acb7a2ed7d
 
 ## Session: 2026-11-02 13:15
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 13:15 | Edited src/frontend/components/HerbWarningsPanel.tsx | 5→9 lines | ~121 |
-| 13:15 | Edited src/frontend/styles.css | 4→3 lines | ~78 |
-| 13:15 | Edited src/frontend/styles.css | inline fix | ~14 |
-| 13:15 | Edited src/frontend/styles.css | removed 2 lines | ~4 |
-| 13:15 | Edited src/backend/resources/texts.ro.toml | "Atenționări și interacțiu" → "Atenționări, contraindica" | ~19 |
-| 13:15 | Edited src/backend/resources/texts.en.toml | "Warnings and interactions" → "Warnings, contraindicatio" | ~19 |
-| 13:15 | Edited src/frontend/components/HerbConditionsPanel.test.tsx | "Atenționări și interacțiu" → "Atenționări, contraindica" | ~16 |
-| 13:15 | Edited README.md | inline fix | ~17 |
-| 13:17 | Edited src/backend/resources/texts.ro.toml | "Se încarcă atenționările " → "Se încarcă atenționările," | ~24 |
-| 13:17 | Edited src/backend/resources/texts.en.toml | "Loading warnings and inte" → "Loading warnings, contrai" | ~22 |
-| 13:29 | Edited src/frontend/styles.css | 3→3 lines | ~77 |
-| 13:31 | Edited src/frontend/styles.css | inline fix | ~27 |
-| 13:32 | Edited src/frontend/styles.css | inline fix | ~23 |
-| 13:33 | Edited src/frontend/styles.css | inline fix | ~16 |
-| 13:35 | Edited src/frontend/styles.css | 1→3 lines | ~68 |
-| 13:36 | Edited src/frontend/styles.css | inline fix | ~20 |
-| 13:38 | Edited src/frontend/styles.css | inline fix | ~16 |
-| 13:39 | Edited src/frontend/styles.css | CSS: font-size | ~34 |
-| 13:44 | Edited src/frontend/styles.css | inline fix | ~16 |
-| 13:46 | Edited src/frontend/styles.css | inline fix | ~22 |
-| 13:47 | Edited src/frontend/styles.css | 1→4 lines | ~94 |
-| 14:06 | Edited src/frontend/styles.css | 1→3 lines | ~87 |
-| 14:18 | Edited src/backend/core/conversation.py | 2→2 lines | ~45 |
-| 14:18 | Edited src/tests/unit/web/test_message_routing.py | "1. plante medicinale\n2. " → "1. Plante medicinale\n2. " | ~12 |
-| 14:19 | Edited src/tests/unit/web/test_message_routing.py | "11. minerale" → "11. Minerale" | ~7 |
-| 14:19 | Edited src/frontend/styles.css | inline fix | ~12 |
-| 14:20 | Edited src/frontend/styles.css | CSS: font-style | ~25 |
-| 14:20 | Edited src/frontend/styles.css | inline fix | ~13 |
-| 14:20 | Edited src/frontend/styles.css | CSS: margin-right, transform | ~30 |
-| 14:20 | Edited src/frontend/styles.css | CSS: margin-right | ~24 |
-| 14:21 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~28 |
-| 14:21 | Edited src/backend/resources/texts.en.toml | 1→3 lines | ~30 |
-| 14:21 | Edited src/frontend/hooks/useCategories.ts | 1→2 lines | ~28 |
-| 14:21 | Edited src/frontend/components/Hero.tsx | inline fix | ~31 |
-| 14:21 | Edited src/frontend/components/Hero.tsx | inline fix | ~48 |
-| 14:21 | Edited src/frontend/App.tsx | inline fix | ~18 |
-| 14:22 | Edited src/frontend/styles.css | inline fix | ~18 |
-| 14:22 | Edited src/frontend/styles.css | 4→4 lines | ~23 |
-| 14:23 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~34 |
-| 14:23 | Edited src/backend/resources/texts.en.toml | 1→3 lines | ~34 |
-| 14:23 | Edited src/frontend/components/FragmentsPanel.tsx | 1→2 lines | ~46 |
-| 14:23 | Edited src/frontend/components/FragmentsPanel.tsx | inline fix | ~51 |
-| 14:25 | Edited src/frontend/lib/inlineMarkdown.tsx | added 1 condition(s) | ~169 |
-| 14:25 | Edited src/frontend/styles.css | CSS: font-size, line-height | ~34 |
-| 14:26 | Edited src/backend/ai/herbs.py | modified _matching_names() | ~156 |
-| 14:26 | Edited src/backend/ai/herbs.py | modified _one_typo_apart() | ~242 |
-| 14:26 | Edited src/backend/ai/herbs.py | inline fix | ~28 |
-| 14:27 | Edited src/frontend/styles.css | CSS: line-height | ~73 |
-| 14:27 | Edited src/frontend/styles.css | 9→9 lines | ~66 |
-| 14:28 | Edited src/backend/ai/herbs.py | — | ~0 |
-| 14:28 | Edited src/backend/ai/herbs.py | added 1 import(s) | ~55 |
-| 14:28 | Edited src/backend/ai/herbs.py | 8→6 lines | ~96 |
-| 14:32 | Edited src/backend/ai/herbs.py | 6→9 lines | ~133 |
-| 14:32 | Edited src/backend/ai/herbs.py | 3→4 lines | ~40 |
-| 14:36 | Edited src/backend/ai/herbs.py | inline fix | ~20 |
-| 14:43 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~38 |
-| 14:43 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~36 |
-| 14:43 | Edited src/backend/core/conversation.py | expanded (+6 lines) | ~102 |
-| 14:44 | Edited src/backend/ai/herbs.py | modified isdigit() | ~163 |
-| 16:24 | Edited src/frontend/styles.css | 2→2 lines | ~12 |
-| 16:27 | Edited src/backend/ai/conditions.py | added 1 import(s) | ~32 |
-| 16:27 | Edited src/backend/ai/conditions.py | modified _normalize() | ~62 |
-| 16:27 | Edited src/frontend/hooks/useCategories.ts | added error handling | ~188 |
-| 16:27 | Edited src/frontend/hooks/useCategories.ts | added optional chaining | ~72 |
-| 16:27 | Edited src/frontend/hooks/useCategories.ts | inline fix | ~18 |
-| 16:34 | Edited src/backend/web/main.py | added error handling | ~141 |
-| 16:34 | Edited src/backend/web/main.py | modified _warm_categories() | ~68 |
-| 16:34 | Edited src/backend/web/main.py | modified isinstance() | ~106 |
-| 16:34 | Edited src/backend/ai/retrieval.py | modified cached_document_count() | ~148 |
-| 16:34 | Edited src/frontend/api/types.ts | 4→5 lines | ~28 |
-| 16:35 | Edited src/backend/ai/retrieval.py | modified cached_document_counts() | ~142 |
-| 16:35 | Edited src/backend/web/main.py | cached_document_count() → cached_document_counts() | ~59 |
-| 16:35 | Edited src/frontend/api/types.ts | 4→4 lines | ~26 |
-| 16:35 | Edited src/frontend/api/types.ts | inline fix | ~12 |
-| 16:35 | Edited src/frontend/hooks/useConversation.ts | 2→3 lines | ~38 |
-| 16:35 | Edited src/frontend/App.tsx | added optional chaining | ~31 |
-| 16:35 | Edited src/frontend/hooks/useCategories.ts | removed 21 lines | ~5 |
-| 16:35 | Edited src/frontend/hooks/useCategories.ts | removed 5 lines | ~6 |
-| 16:35 | Edited src/frontend/hooks/useCategories.ts | added optional chaining | ~18 |
-| 16:49 | Created src/backend/migrations/039_medical_conditions_version.sql | — | ~463 |
-| 16:49 | Edited src/backend/ai/condition_repository.py | modified __init__() | ~71 |
-| 16:49 | Edited src/backend/ai/condition_repository.py | 2→4 lines | ~66 |
-| 16:49 | Edited src/backend/ai/condition_repository.py | 3→4 lines | ~31 |
-| 16:49 | Edited src/backend/ai/condition_repository.py | added error handling | ~600 |
-| 16:49 | Edited src/backend/ai/condition_repository.py | added 1 import(s) | ~22 |
-| 16:49 | Edited src/backend/ai/condition_repository.py | added 1 import(s) | ~29 |
-| 16:49 | Edited src/backend/ai/condition_repository.py | 2→3 lines | ~22 |
-| 16:49 | Edited src/backend/ai/index_state.py | modified dictionary_snapshot() | ~61 |
-| 16:49 | Edited src/backend/ai/index_state.py | modified except() | ~257 |
-| 16:55 | Edited src/tests/unit/ai/test_condition_repository.py | 2→4 lines | ~60 |
-| 16:55 | Edited src/tests/unit/ai/test_condition_repository.py | 2→3 lines | ~68 |
-| 17:24 | Edited src/frontend/lib/scoreFilter.ts | 5→9 lines | ~85 |
-| 17:25 | Created src/frontend/hooks/useMinScore.ts | — | ~222 |
-| 17:25 | Edited src/frontend/components/FragmentsPanel.tsx | useState() → useMinScore() | ~25 |
-| 17:25 | Edited src/frontend/components/GeneratePanel.tsx | inline fix | ~19 |
-| 17:25 | Edited src/frontend/components/FragmentsPanel.tsx | added 1 import(s) | ~36 |
-| 17:25 | Edited src/frontend/components/GeneratePanel.tsx | added 1 import(s) | ~36 |
-| 17:28 | Edited src/frontend/styles.css | inline fix | ~20 |
-| 17:30 | Edited src/frontend/components/GeneratePanel.tsx | inline fix | ~17 |
-| 17:30 | Edited src/frontend/components/GeneratePanel.tsx | CSS: top, behavior | ~195 |
-| 17:30 | Edited src/frontend/components/GeneratePanel.tsx | 5→9 lines | ~116 |
-| 17:31 | Edited src/frontend/styles.css | inline fix | ~19 |
-| 17:40 | Created src/frontend/components/LanguageSelect.tsx | — | ~1393 |
-| 17:40 | Edited src/frontend/App.tsx | 7→5 lines | ~120 |
-| 17:40 | Edited src/frontend/App.tsx | added 1 import(s) | ~38 |
-| 17:40 | Edited src/frontend/styles.css | expanded (+62 lines) | ~380 |
-| 17:40 | Edited src/frontend/App.test.tsx | change() → click() | ~40 |
-| 17:40 | Edited src/frontend/App.test.tsx | change() → click() | ~41 |
-| 17:41 | Edited src/frontend/components/LanguageSelect.tsx | 3→3 lines | ~25 |
-| 17:43 | Edited src/frontend/styles.css | CSS: position, z-index | ~23 |
-| 17:50 | Edited src/frontend/styles.css | 16→16 lines | ~154 |
-| 22:23 | Edited aiPlans/2026-11-02-eliminare-primary-din-secondary-conditions.md | modified Siguranta() | ~1294 |
-| 22:24 | Edited src/frontend/styles.css | 3→2 lines | ~13 |
-| 22:25 | Created src/backend/index_sql/001_remove_primary_from_secondary_conditions.sql | — | ~143 |
-| 22:25 | Created src/backend/migrations/040_remove_primary_from_secondary_conditions.sql | — | ~159 |
-| 22:25 | Created src/backend/migrations/039_drop_legacy_herb_safety_tables.sql | — | ~109 |
-| 22:25 | Edited src/scripts/build_hybrid_index.py | 5→8 lines | ~128 |
-| 22:25 | Edited src/scripts/build_hybrid_index.py | modified _build_stage() | ~96 |
-| 22:25 | Edited src/scripts/build_hybrid_index.py | 2→3 lines | ~37 |
-| 22:26 | Created src/scripts/herb_safety_index.py | — | ~647 |
-| 22:26 | Edited src/backend/ai/herb_product_safety_repository.py | modified unavailable() | ~204 |
-| 22:26 | Edited src/backend/ai/herb_safety.py | 5→5 lines | ~51 |
-| 22:26 | Created src/backend/ai/herb_safety_validation.py | — | ~871 |
-| 22:28 | Edited src/tests/support/postgres.py | "herb_positive_cache,herb_" → "herb_positive_cache RESTA" | ~18 |
-| 22:28 | Edited src/tests/integration/test_herb_database.py | 2→2 lines | ~19 |
-| 22:28 | Edited src/tests/integration/test_herb_database.py | 2→3 lines | ~42 |
-| 22:28 | Edited src/tests/integration/test_herb_database.py | 3→4 lines | ~38 |
-| 22:29 | Edited src/tests/integration/test_build_hybrid_index.py | "# Carte\n## Gripa\nCeai d" → "# Carte\n## Gripa\nCeai d" | ~37 |
-| 22:29 | Edited src/tests/integration/test_build_hybrid_index.py | 1→2 lines | ~47 |
-| 22:29 | Edited README.md | 4→7 lines | ~147 |
-| 22:29 | Edited README.md | inline fix | ~141 |
-| 22:36 | Edited src/tests/integration/test_search.py | test_the_score_has_three_values_title_and_text_then_title_then_text() → test_the_score_has_two_values_title_then_text() | ~136 |
-| 23:26 | Edited src/scripts/clean_documents.py | inline fix | ~16 |
-| 23:36 | Session end: 113 writes across 29 files (HerbWarningsPanel.tsx, styles.css, texts.ro.toml, texts.en.toml, HerbConditionsPanel.test.tsx) | 17 reads | ~32317 tok |
-| 23:46 | Edited src/scripts/backup_database.bat | "KEEP=2" → "KEEP=10" | ~4 |
+> Archived session: b868c4366c7f9a434a7dd21757abac9faa6cea7f5e647a5d8b7546fbb2a90302
 
 ## Session: 2026-11-03 07:54
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: e905aeee9c5b93678e579c70456da9e77f8c9ca1f051900fa7dd1f358af8d8d9
 
 ## Session: 2026-11-03 08:15
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 08:23 | Created aiWork/vlm/out/claude_p51.md | — | ~538 |
-| 08:23 | Created aiWork/vlm/out/claude_p169.md | — | ~511 |
-| 08:25 | Edited aiWork/vlm/vlm_test.py | added 1 import(s) | ~48 |
-| 08:27 | Created aiWork/vlm/out/claude_p3.md | — | ~613 |
-| 08:27 | Created aiWork/vlm/out/claude_p5.md | — | ~567 |
-| 08:27 | Created aiWork/vlm/out/claude_p9.md | — | ~640 |
-| 08:27 | Created aiWork/vlm/out/claude_p17.md | — | ~588 |
-| 08:31 | Edited aiWork/vlm/cmp.py | "(\w)- (?=[a-zăâîșț])" → "(\w)-\s+(?=[a-zăâîșț])" | ~25 |
-<!-- session:N2VjMTI4YTgtNWIxNy00MTIzLTk5NjMtOTUwNTRjOGY5NWRk -->
-| 2026-11-03T06:32:01.328Z | Compared local vision models (qwen3.5:9b, ministral-3:8b, gemma4:12b, medgemma:4b) and Tesseract against a Claude reading on pages 51,169,3,9 of Antivirale din plante.pdf; qwen3.5:9b best. Scratch only in aiWork/vlm, no repo code changed. | aiWork/vlm/vlm_test.py,aiWork/vlm/cmp.py | experiment only; no tests run, no source changed |
-| 08:35 | Created aiWork/vlm/build_md.py | — | ~253 |
-| 08:40 | Created aiWork/vlm/build_all.py | — | ~388 |
-| 08:42 | Created aiWork/vlm/analyze.py | — | ~961 |
-| 08:43 | Created aiWork/vlm/crops.py | — | ~540 |
-| 08:43 | Created aiWork/vlm/rezultate/analiza.md | — | ~454 |
-| 08:50 | Edited aiWork/vlm/analyze.py | modified by_page() | ~91 |
-| 08:50 | Edited aiWork/vlm/analyze.py | inline fix | ~33 |
-| 08:51 | Edited aiWork/vlm/analyze.py | 2→3 lines | ~46 |
-| 08:51 | Edited aiWork/vlm/analyze.py | modified kind() | ~37 |
-| 08:51 | Edited aiWork/vlm/analyze.py | 2→4 lines | ~62 |
-| 08:51 | Created aiWork/vlm/rezultate/analiza.md | — | ~634 |
-| 08:57 | Edited aiWork/vlm/rezultate/analiza.md | 4→4 lines | ~162 |
-| 08:57 | Edited aiWork/vlm/rezultate/analiza.md | "⁸" → "2006" | ~35 |
-| 08:57 | Edited aiWork/vlm/rezultate/analiza.md | inline fix | ~85 |
-| 09:04 | Created aiWork/vlm/gate_probe.py | — | ~550 |
-| 09:04 | Edited src/frontend/components/FragmentsPanel.tsx | 2→3 lines | ~70 |
-| 09:07 | Created src/scripts/pdf_layer_check.py | — | ~1260 |
-| 09:07 | Created src/scripts/pdf_vision.py | — | ~1607 |
-| 09:07 | Edited src/scripts/pdf_vision.py | added 1 import(s) | ~21 |
-| 09:07 | Edited src/scripts/pdf_vision.py | inline fix | ~19 |
-| 09:07 | Edited src/scripts/extract_pdf_markdown.py | 5→8 lines | ~186 |
-| 09:07 | Edited src/scripts/extract_pdf_markdown.py | 2→4 lines | ~86 |
-| 09:07 | Edited src/scripts/extract_pdf_markdown.py | added 4 import(s) | ~175 |
-| 09:07 | Edited src/scripts/extract_pdf_markdown.py | modified __post_init__() | ~101 |
-| 09:08 | Edited src/scripts/extract_pdf_markdown.py | modified _page_text() | ~597 |
-| 09:08 | Edited src/scripts/extract_pdf_markdown.py | modified _strip_diacritics() | ~107 |
-| 09:08 | Edited src/scripts/extract_pdf_markdown.py | 2→6 lines | ~91 |
-| 09:08 | Edited src/scripts/extract_pdf_markdown.py | expanded (+9 lines) | ~514 |
-| 09:08 | Edited src/scripts/extract_pdf_markdown.py | expanded (+7 lines) | ~210 |
-| 09:08 | Edited src/scripts/extract_pdf_markdown.py | "characters" → "pages" | ~16 |
-| 09:08 | Edited src/scripts/extract_pdf_markdown.py | 1→6 lines | ~78 |
-| 09:11 | Edited src/scripts/pdf_layer_check.py | 4→4 lines | ~65 |
-| 09:12 | Edited src/scripts/pdf_layer_check.py | 4→5 lines | ~90 |
-| 09:13 | Edited README.md | 6→9 lines | ~553 |
-| 09:13 | Edited README.md | inline fix | ~46 |
-<!-- session:N2VjMTI4YTgtNWIxNy00MTIzLTk5NjMtOTUwNTRjOGY5NWRk -->
-| 2026-11-03T07:16:09.077Z | extract_pdf_markdown.py: hybrid per-page source (PDF text layer checked against page image via new pdf_layer_check.py, else local Ollama vision model qwen3.5:9b via new pdf_vision.py, Tesseract as fallback); output now has no diacritics; new --ocr vision and --vision-model; README section updated. | src/scripts/extract_pdf_markdown.py,src/scripts/pdf_layer_check.py,src/scripts/pdf_vision.py,README.md | ruff, format, mypy OK; 452 unit tests OK; 4-page check 10/1361 words off; no new tests added |
-| 09:17 | Edited aiWork/vlm/build_all.py | 2→3 lines | ~16 |
-| 09:17 | Edited aiWork/vlm/build_all.py | 1→3 lines | ~79 |
-| 09:17 | Edited aiWork/vlm/build_all.py | added 1 import(s) | ~16 |
-| 09:17 | Edited aiWork/vlm/analyze.py | 1→3 lines | ~50 |
-| 09:17 | Edited aiWork/vlm/analyze.py | expanded (+9 lines) | ~47 |
-| 09:17 | Edited aiWork/vlm/analyze.py | 2→4 lines | ~44 |
-| 09:18 | Edited aiWork/vlm/rezultate/analiza.md | expanded (+17 lines) | ~302 |
-| 09:21 | Edited aiWork/vlm/build_all.py | 2→3 lines | ~66 |
-| 09:21 | Edited aiWork/vlm/rezultate/analiza.md | 2→3 lines | ~64 |
-| 09:28 | Created aiWork/vlm/heads_eval.py | — | ~1966 |
-| 09:41 | Edited aiWork/vlm/rezultate/analiza.md | expanded (+15 lines) | ~375 |
-<!-- session:N2VjMTI4YTgtNWIxNy00MTIzLTk5NjMtOTUwNTRjOGY5NWRk -->
-| 2026-11-03T07:41:44.429Z | Measured heading/chapter structure of extract_pdf_markdown.py modes (always, never, vision, auto) on 16 pages of Antivirale din plante.pdf against headings read from page images; vision/auto best on titles (26/32 exact, 0-2 spurious) but miss 3 of 9 chapter titles and flatten levels; geometry modes split titles. Scratch only in aiWork/vlm. | aiWork/vlm/heads_eval.py,aiWork/vlm/run_modes.sh,aiWork/vlm/rezultate/analiza.md | analysis only; no source changed |
-| 09:46 | Created src/scripts/pdf_chapters.py | — | ~2235 |
-| 09:46 | Created src/scripts/pdf_chapters.py | — | ~2056 |
-| 09:46 | Edited src/scripts/pdf_layer_check.py | _known_words() → known_words() | ~48 |
-| 09:46 | Edited src/scripts/pdf_layer_check.py | _known_words() → known_words() | ~17 |
-| 09:48 | Created src/scripts/pdf_chapters.py | — | ~2438 |
-| 09:48 | Edited src/scripts/pdf_chapters.py | 4→4 lines | ~52 |
-| 09:49 | Edited src/scripts/pdf_chapters.py | modified _top_lines() | ~272 |
-| 09:49 | Edited src/scripts/pdf_chapters.py | 2→3 lines | ~44 |
-| 09:49 | Edited src/scripts/pdf_chapters.py | 4→6 lines | ~61 |
-| 09:49 | Edited src/scripts/pdf_chapters.py | inline fix | ~28 |
-| 09:49 | Edited src/scripts/pdf_chapters.py | inline fix | ~22 |
-| 09:49 | Edited src/scripts/pdf_chapters.py | modified _reads_as_words() | ~78 |
-| 09:49 | Edited src/scripts/pdf_chapters.py | 2→1 lines | ~9 |
-| 09:49 | Edited src/scripts/pdf_chapters.py | modified _reads_as_words() | ~95 |
-| 09:50 | Edited src/scripts/pdf_chapters.py | 6→7 lines | ~124 |
-| 09:50 | Edited src/scripts/pdf_chapters.py | modified _top_lines() | ~73 |
-| 09:50 | Edited src/scripts/pdf_chapters.py | 3→2 lines | ~27 |
-| 09:51 | Edited src/scripts/pdf_chapters.py | modified _same() | ~203 |
-| 09:52 | Edited src/scripts/pdf_chapters.py | — | ~0 |
-| 09:52 | Edited src/scripts/pdf_chapters.py | modified zip() | ~185 |
-| 09:52 | Edited src/scripts/pdf_chapters.py | inline fix | ~20 |
-| 09:52 | Edited src/scripts/pdf_chapters.py | 6→4 lines | ~30 |
-| 09:53 | Edited src/scripts/extract_pdf_markdown.py | added 1 import(s) | ~29 |
-| 09:53 | Edited src/scripts/extract_pdf_markdown.py | added 1 import(s) | ~29 |
-| 09:53 | Edited src/scripts/extract_pdf_markdown.py | expanded (+8 lines) | ~188 |
-| 09:53 | Edited src/scripts/extract_pdf_markdown.py | 2→5 lines | ~98 |
-| 09:53 | Edited README.md | 1→3 lines | ~276 |
-| 10:00 | Session end: 1 writes across 1 files (FragmentsPanel.tsx) | 3 reads | ~607 tok |
-| 10:02 | Edited src/scripts/pdf_chapters.py | "##" → "#" | ~28 |
-| 10:05 | Edited src/scripts/pdf_chapters.py | "### " → "## " | ~22 |
-| 10:09 | Edited aiWork/vlm/rezultate/analiza.md | 1→5 lines | ~206 |
-<!-- session:N2VjMTI4YTgtNWIxNy00MTIzLTk5NjMtOTUwNTRjOGY5NWRk -->
-| 2026-11-03T08:09:18.194Z | extract_pdf_markdown.py: chapters reconstructed from running heads via new src/scripts/pdf_chapters.py (detects 9/9 chapters and opener pages of Antivirale din plante.pdf; one ## per chapter, other headings nested one level, running-head/title lines removed on opener pages); report gets chapters list; README updated. Verified with --ocr vision on 16 pages. | src/scripts/pdf_chapters.py,src/scripts/extract_pdf_markdown.py,src/scripts/pdf_layer_check.py,README.md | ruff, format, mypy OK; 452 unit tests OK; no new tests added; whole-book run not performed |
-| 10:18 | Edited src/scripts/extract_pdf_markdown.py | 1→3 lines | ~72 |
-| 10:18 | Edited src/scripts/extract_pdf_markdown.py | vision() → never() | ~59 |
-| 10:18 | Edited README.md | "--ocr auto|always|never|v" → "--ocr vision|auto|always|" | ~134 |
-| 10:26 | Edited src/scripts/extract_pdf_markdown.py | modified _clock() | ~86 |
-| 10:26 | Edited src/scripts/extract_pdf_markdown.py | 7→7 lines | ~89 |
-| 10:31 | Edited src/scripts/pdf_vision.py | modified available() | ~234 |
-| 10:32 | Edited src/scripts/extract_pdf_markdown.py | modified _straightened() | ~723 |
-| 10:32 | Edited src/scripts/extract_pdf_markdown.py | added 2 import(s) | ~69 |
-| 10:32 | Edited src/scripts/extract_pdf_markdown.py | 2→4 lines | ~62 |
-| 10:32 | Edited src/scripts/extract_pdf_markdown.py | 1→3 lines | ~69 |
-| 10:32 | Edited src/scripts/extract_pdf_markdown.py | expanded (+6 lines) | ~81 |
-| 10:32 | Edited src/scripts/extract_pdf_markdown.py | modified finish() | ~1270 |
-| 10:33 | Edited README.md | 1→2 lines | ~136 |
-| 10:55 | Edited src/scripts/pdf_vision.py | added 1 import(s) | ~14 |
-| 10:55 | Edited src/scripts/pdf_vision.py | expanded (+7 lines) | ~86 |
-| 10:56 | Edited src/scripts/pdf_vision.py | modified render() | ~83 |
-| 10:56 | Edited src/scripts/pdf_vision.py | modified _printed_area() | ~328 |
-| 10:56 | Edited src/scripts/extract_pdf_markdown.py | 2→3 lines | ~51 |
-| 10:56 | Edited README.md | 1→2 lines | ~225 |
-| 11:34 | Session end: 102 writes across 20 files (claude_p51.md, claude_p169.md, vlm_test.py, claude_p3.md, claude_p5.md) | 38 reads | ~42711 tok |
-| 13:43 | Created src/scripts/pdf_headings.py | — | ~1370 |
-| 13:43 | Edited src/scripts/pdf_chapters.py | modified opens() | ~54 |
-| 13:43 | Edited src/scripts/extract_pdf_markdown.py | added 1 import(s) | ~32 |
-| 13:43 | Edited src/scripts/extract_pdf_markdown.py | added 1 import(s) | ~31 |
-| 13:43 | Edited src/scripts/extract_pdf_markdown.py | expanded (+9 lines) | ~205 |
-| 13:43 | Edited src/scripts/extract_pdf_markdown.py | expanded (+11 lines) | ~193 |
-| 13:43 | Edited src/scripts/extract_pdf_markdown.py | 3→3 lines | ~63 |
-| 13:47 | Created src/scripts/pdf_headings.py | — | ~1274 |
-| 13:47 | Edited src/scripts/extract_pdf_markdown.py | heading_sizes() → measure_headings() | ~115 |
-| 13:47 | Edited src/scripts/extract_pdf_markdown.py | split_point() → section_size() | ~126 |
-| 13:47 | Edited src/scripts/extract_pdf_markdown.py | inline fix | ~26 |
-| 13:47 | Edited src/scripts/extract_pdf_markdown.py | inline fix | ~20 |
-| 13:47 | Edited src/scripts/extract_pdf_markdown.py | inline fix | ~20 |
-| 13:53 | Created src/scripts/pdf_headings.py | — | ~2136 |
-| 13:53 | Edited src/scripts/extract_pdf_markdown.py | 6→3 lines | ~74 |
-| 13:53 | Edited src/scripts/extract_pdf_markdown.py | 6→4 lines | ~94 |
-| 13:53 | Edited src/scripts/extract_pdf_markdown.py | modified len() | ~196 |
-| 13:53 | Edited src/scripts/extract_pdf_markdown.py | inline fix | ~28 |
-| 13:53 | Edited src/scripts/extract_pdf_markdown.py | inline fix | ~28 |
-| 13:53 | Edited src/scripts/pdf_vision.py | modified tidy_markdown() | ~118 |
-| 13:53 | Edited src/scripts/pdf_vision.py | added 2 import(s) | ~61 |
-| 13:54 | Created src/scripts/fix_markdown_headings.py | — | ~1489 |
-| 14:04 | Edited README.md | 1→5 lines | ~449 |
-| 14:15 | Edited src/scripts/pdf_chapters.py | modified sorted() | ~580 |
-| 14:15 | Edited src/scripts/pdf_chapters.py | modified core() | ~181 |
-| 14:15 | Edited src/scripts/pdf_chapters.py | 2→4 lines | ~56 |
+> Archived session: e961e741a87f219f8d246ce460d1a054d5e51de79a09f68cd1ee39b9b9d1f960
 
 ## Session: 2026-11-03 14:16
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 14:16 | Edited src/scripts/pdf_chapters.py | modified encloses() | ~125 |
-| 14:16 | Edited src/scripts/pdf_chapters.py | inline fix | ~26 |
-| 14:16 | Edited src/scripts/pdf_chapters.py | modified _reads_as_text() | ~90 |
-| 14:18 | Edited src/scripts/pdf_chapters.py | modified outweighs() | ~128 |
-| 14:18 | Edited src/scripts/pdf_chapters.py | encloses() → outweighs() | ~85 |
-| 14:19 | Edited src/scripts/pdf_chapters.py | modified sorted() | ~242 |
-| 14:19 | Edited src/scripts/pdf_chapters.py | 3 → 5 | ~6 |
-| 14:21 | Edited README.md | inline fix | ~162 |
+> Archived session: cf01046d527fc17c9635e1f981643460fdae0042c8dff37c5d67476db8c8d8de
 
 ## Session: 2026-11-03 14:21
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 14:26 | Created aiWork/translate/out/f001_001.txt | — | ~4136 |
-| 14:26 | Created aiWork/translate/out/f079_008.txt | — | ~4435 |
-| 14:26 | Created aiWork/translate/out/f050_002.txt | — | ~4383 |
-| 14:27 | Created aiWork/translate/out/f001_002.txt | — | ~4213 |
-| 14:27 | Created aiWork/translate/out/f079_009.txt | — | ~4261 |
-| 14:27 | Created aiWork/translate/out/f050_003.txt | — | ~4300 |
-| 14:27 | Created aiWork/translate/out/f001_003.txt | — | ~4100 |
-| 14:27 | Created aiWork/translate/out/f050_004.txt | — | ~2269 |
-| 14:27 | Created aiWork/translate/out/f079_010.txt | — | ~4323 |
-| 14:28 | Created aiWork/translate/out/f001_004.txt | — | ~4052 |
-| 14:28 | Created aiWork/translate/out/f051_001.txt | — | ~4012 |
-| 14:28 | Edited aiWork/translate/out/f051_001.txt | inline fix | ~6 |
-| 14:28 | Created aiWork/translate/out/f079_011.txt | — | ~4503 |
-| 14:28 | Created aiWork/translate/out/f001_005.txt | — | ~4220 |
-| 14:29 | Created aiWork/translate/out/f051_002.txt | — | ~3565 |
-| 14:29 | Created aiWork/translate/out/f079_012.txt | — | ~4394 |
-| 14:29 | Created aiWork/translate/out/f001_006.txt | — | ~4187 |
-| 14:30 | Created aiWork/translate/out/f079_013.txt | — | ~4286 |
-| 14:30 | Created aiWork/translate/out/f052_001.txt | — | ~4242 |
-| 14:30 | Edited aiWork/translate/out/f052_001.txt | inline fix | ~5 |
-| 14:30 | Created aiWork/translate/out/f004_004.txt | — | ~1383 |
-| 14:30 | Created aiWork/translate/out/f011_001.txt | — | ~2246 |
-| 14:30 | Created aiWork/translate/out/f001_013.txt | — | ~4093 |
-| 14:30 | Created aiWork/translate/out/f001_037.txt | — | ~4045 |
-| 14:30 | Created aiWork/translate/out/f032_001.txt | — | ~784 |
-| 14:30 | Created aiWork/translate/out/f001_007.txt | — | ~4115 |
-| 14:30 | Created aiWork/translate/out/f006_003.txt | — | ~4696 |
-| 14:30 | Created aiWork/translate/out/f052_002.txt | — | ~4256 |
-| 14:30 | Created aiWork/translate/out/f012_001.txt | — | ~2056 |
-| 14:30 | Created aiWork/translate/out/f001_025.txt | — | ~4085 |
-| 14:30 | Created aiWork/translate/out/f018_001.txt | — | ~2374 |
-| 14:30 | Created aiWork/translate/out/f001_043.txt | — | ~3960 |
-| 14:30 | Created aiWork/translate/out/f033_001.txt | — | ~724 |
-| 14:30 | Created aiWork/translate/out/f001_019.txt | — | ~4165 |
-| 14:30 | Created aiWork/translate/out/f013_001.txt | — | ~1068 |
-| 14:30 | Created aiWork/translate/out/f002_010.txt | — | ~4460 |
-| 14:31 | Created aiWork/translate/out/f026_001.txt | — | ~2101 |
-| 14:31 | Created aiWork/translate/out/f022_001.txt | — | ~4021 |
-| 14:31 | Created aiWork/translate/out/f034_001.txt | — | ~635 |
-| 14:31 | Created aiWork/translate/out/f005_001.txt | — | ~4507 |
-| 14:31 | Created aiWork/translate/out/f039_001.txt | — | ~3970 |
-| 14:31 | Created aiWork/translate/out/f001_031.txt | — | ~4107 |
-| 14:31 | Created aiWork/translate/out/f022_002.txt | — | ~587 |
-| 14:31 | Created aiWork/translate/out/f014_001.txt | — | ~1902 |
-| 14:31 | Created aiWork/translate/out/f002_004.txt | — | ~4464 |
-| 14:31 | Created aiWork/translate/out/f035_001.txt | — | ~664 |
-| 14:31 | Created aiWork/translate/out/f001_038.txt | — | ~4214 |
-| 14:31 | Created aiWork/translate/out/f043_001.txt | — | ~4135 |
-| 14:31 | Created aiWork/translate/out/f001_014.txt | — | ~4101 |
-| 14:31 | Created aiWork/translate/out/f001_008.txt | — | ~4074 |
-| 14:31 | Created aiWork/translate/out/f006_004.txt | — | ~4433 |
-| 14:31 | Created aiWork/translate/out/f019_001.txt | — | ~4085 |
-| 14:31 | Edited aiWork/translate/out/f002_004.txt | inline fix | ~12 |
-| 14:31 | Created aiWork/translate/out/f036_001.txt | — | ~493 |
-| 14:31 | Created aiWork/translate/out/f001_026.txt | — | ~4150 |
-| 14:31 | Created aiWork/translate/out/f019_002.txt | — | ~688 |
-| 14:31 | Created aiWork/translate/out/f001_044.txt | — | ~3916 |
-| 14:31 | Created aiWork/translate/out/f001_020.txt | — | ~3991 |
-| 14:31 | Edited src/scripts/pdf_chapters.py | 1→4 lines | ~59 |
-| 14:31 | Edited src/scripts/pdf_chapters.py | 2→2 lines | ~35 |
-| 14:31 | Created aiWork/translate/out/f015_001.txt | — | ~3504 |
-| 14:31 | Created aiWork/translate/out/f037_001.txt | — | ~541 |
-| 14:31 | Created aiWork/translate/out/f043_002.txt | — | ~2261 |
-| 14:31 | Created aiWork/translate/out/f023_001.txt | — | ~3213 |
-| 14:31 | Created aiWork/translate/out/f001_032.txt | — | ~4031 |
-| 14:31 | Created aiWork/translate/out/f005_002.txt | — | ~4750 |
-| 14:31 | Created aiWork/translate/out/f002_011.txt | — | ~3339 |
-| 14:31 | Created aiWork/translate/out/f039_002.txt | — | ~3072 |
-| 14:31 | Created aiWork/translate/out/f001_039.txt | — | ~4081 |
-| 14:31 | Created aiWork/translate/out/f001_009.txt | — | ~4164 |
-| 14:31 | Created aiWork/translate/out/f016_001.txt | — | ~2485 |
-| 14:31 | Created aiWork/translate/out/f006_005.txt | — | ~4385 |
-| 14:31 | Created aiWork/translate/out/f001_027.txt | — | ~4063 |
-| 14:31 | Created aiWork/translate/out/f001_021.txt | — | ~4074 |
-| 14:32 | Created aiWork/translate/out/f052_003.txt | — | ~4184 |
-| 14:32 | Created aiWork/translate/out/f001_045.txt | — | ~4027 |
-| 14:32 | Created aiWork/translate/out/f001_015.txt | — | ~4234 |
-| 14:32 | Created aiWork/translate/out/f027_001.txt | — | ~3914 |
-| 14:32 | Created aiWork/translate/out/f002_005.txt | — | ~4683 |
-| 14:32 | Created aiWork/translate/out/f001_046.txt | — | ~419 |
-| 14:32 | Created aiWork/translate/out/f024_001.txt | — | ~3895 |
-| 14:32 | Edited src/scripts/pdf_headings.py | expanded (+8 lines) | ~148 |
-| 14:32 | Created aiWork/translate/out/f017_001.txt | — | ~3039 |
-| 14:32 | Created aiWork/translate/out/f044_001.txt | — | ~4046 |
-| 14:32 | Edited src/scripts/pdf_headings.py | modified numbering_depth() | ~298 |
-| 14:32 | Created aiWork/translate/out/f001_033.txt | — | ~4120 |
-| 14:32 | Edited src/scripts/pdf_headings.py | 3→3 lines | ~68 |
-| 14:32 | Created aiWork/translate/out/f020_001.txt | — | ~4091 |
-| 14:32 | Created aiWork/translate/out/f005_003.txt | — | ~4368 |
-| 14:32 | Created aiWork/translate/out/f027_002.txt | — | ~405 |
-| 14:32 | Edited src/scripts/pdf_headings.py | modified ranks() | ~162 |
-| 14:32 | Created aiWork/translate/out/f028_001.txt | — | ~676 |
-| 14:32 | Created aiWork/translate/out/f020_002.txt | — | ~533 |
-| 14:32 | Created aiWork/translate/out/f021_002.txt | — | ~128 |
-| 14:32 | Created aiWork/translate/out/f001_040.txt | — | ~4128 |
-| 14:32 | Created aiWork/translate/out/f007_001.txt | — | ~3399 |
-| 14:32 | Created aiWork/translate/out/f040_001.txt | — | ~4207 |
-| 14:32 | Edited aiWork/translate/out/f028_001.txt | inline fix | ~21 |
-| 14:32 | Edited src/scripts/extract_pdf_markdown.py | 3→7 lines | ~123 |
-| 14:32 | Created aiWork/translate/out/f003_001.txt | — | ~4154 |
-| 14:32 | Edited src/scripts/extract_pdf_markdown.py | inline fix | ~29 |
-| 14:32 | Edited src/scripts/extract_pdf_markdown.py | expanded (+7 lines) | ~49 |
-| 14:32 | Created aiWork/translate/out/f001_022.txt | — | ~4070 |
-| 14:32 | Edited src/scripts/extract_pdf_markdown.py | expanded (+7 lines) | ~48 |
-| 14:32 | Created aiWork/translate/out/f001_010.txt | — | ~4216 |
-| 14:32 | Created aiWork/translate/out/f001_028.txt | — | ~4081 |
-| 14:32 | Created aiWork/translate/out/f029_001.txt | — | ~1284 |
-| 14:32 | Created aiWork/translate/out/f052_004.txt | — | ~4155 |
-| 14:32 | Created aiWork/translate/out/f024_002.txt | — | ~1793 |
-| 14:32 | Created aiWork/translate/out/f030_001.txt | — | ~658 |
-| 14:32 | Created aiWork/translate/out/f044_002.txt | — | ~3034 |
-| 14:32 | Created aiWork/translate/out/f031_001.txt | — | ~626 |
-| 14:32 | Created aiWork/translate/out/f001_034.txt | — | ~4074 |
-| 14:32 | Created aiWork/translate/out/f046_002.txt | — | ~717 |
-| 14:32 | Created aiWork/translate/out/f008_001.txt | — | ~3057 |
-| 14:32 | Created aiWork/translate/out/f001_016.txt | — | ~4077 |
-| 14:32 | Created aiWork/translate/out/f002_006.txt | — | ~4927 |
-| 14:32 | Created aiWork/translate/out/f001_041.txt | — | ~4008 |
-| 14:32 | Created aiWork/translate/out/f005_004.txt | — | ~4191 |
-| 14:32 | Created aiWork/translate/out/f021_001.txt | — | ~3914 |
-| 14:32 | Created aiWork/translate/out/f003_002.txt | — | ~3987 |
-| 14:32 | Created aiWork/translate/out/f002_001.txt | — | ~4676 |
-| 14:33 | Created aiWork/translate/out/f040_002.txt | — | ~3151 |
-| 14:33 | Created aiWork/translate/out/f052_005.txt | — | ~2308 |
-| 14:33 | Created aiWork/translate/out/f001_023.txt | — | ~4096 |
-| 14:33 | Created aiWork/translate/out/f001_011.txt | — | ~4110 |
-| 14:33 | Created aiWork/translate/out/f001_029.txt | — | ~4023 |
-| 14:33 | Created aiWork/translate/out/f025_001.txt | — | ~3907 |
-| 14:33 | Created aiWork/translate/out/f009_001.txt | — | ~2301 |
-| 14:33 | Created aiWork/translate/out/f059_003.txt | — | ~487 |
-| 14:33 | Created aiWork/translate/out/f056_002.txt | — | ~702 |
-| 14:33 | Created aiWork/translate/out/f047_001.txt | — | ~4240 |
-| 14:33 | Created aiWork/translate/out/f045_001.txt | — | ~4129 |
-| 14:33 | Created aiWork/translate/out/f001_035.txt | — | ~4054 |
-| 14:33 | Created aiWork/translate/out/f001_042.txt | — | ~4019 |
-| 14:33 | Created aiWork/translate/out/f038_001.txt | — | ~6269 |
-| 14:33 | Created aiWork/translate/out/f047_002.txt | — | ~964 |
-| 14:33 | Created aiWork/translate/out/f006_001.txt | — | ~4646 |
-| 14:33 | Created aiWork/translate/out/f004_001.txt | — | ~4516 |
-| 14:33 | Created aiWork/translate/out/f001_017.txt | — | ~4049 |
-| 14:33 | Created aiWork/translate/out/f002_002.txt | — | ~4390 |
-| 14:33 | Created aiWork/translate/out/f001_024.txt | — | ~3961 |
-| 14:33 | Created aiWork/translate/out/f041_001.txt | — | ~4065 |
-| 14:33 | Created aiWork/translate/out/f048_001.txt | — | ~3281 |
-| 14:34 | Created aiWork/translate/out/f053_001.txt | — | ~5244 |
+> Archived session: 75fcfc485f583d6bbcc2426ab097fd59b2d5efd71c626ddd94f05f2ec414d19d
 
 ## Session: 2026-11-03 22:39
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 22:41 | Edited src/scripts/translate_markdown.py | 3→3 lines | ~50 |
-| 22:41 | Edited src/scripts/translate_markdown.py | inline fix | ~11 |
-| 22:41 | Edited src/scripts/translate_markdown.py | "--:--" → "--:--:--" | ~6 |
-| 22:44 | Session end: 3 writes across 1 files (translate_markdown.py) | 0 reads | ~67 tok |
-| 22:48 | Edited src/scripts/translate_markdown.py | modified __init__() | ~106 |
-| 22:48 | Edited src/scripts/translate_markdown.py | modified put() | ~156 |
-| 22:48 | Edited src/scripts/translate_markdown.py | modified __init__() | ~652 |
-| 22:48 | Edited src/scripts/translate_markdown.py | modified advance() | ~46 |
-| 22:48 | Edited src/scripts/translate_markdown.py | 4→6 lines | ~105 |
-| 22:48 | Edited src/scripts/translate_markdown.py | modified __init__() | ~542 |
-| 22:49 | Edited src/scripts/translate_markdown.py | added error handling | ~853 |
-| 22:49 | Edited src/scripts/translate_markdown.py | 18→19 lines | ~230 |
-| 22:49 | Edited src/scripts/translate_markdown.py | added 1 import(s) | ~34 |
-| 22:49 | Edited src/scripts/translate_markdown.py | 4→5 lines | ~50 |
-| 22:49 | Edited src/scripts/translate_markdown.py | inline fix | ~20 |
-| 22:49 | Edited src/scripts/translate_markdown.py | modified int() | ~210 |
-| 22:49 | Edited src/scripts/translate_markdown.py | 2→2 lines | ~26 |
-| 22:49 | Edited src/scripts/translate_markdown.py | 2→2 lines | ~20 |
-| 22:49 | Edited src/scripts/translate_markdown.py | modified _refuse() | ~333 |
-| 22:49 | Edited src/scripts/translate_markdown.py | modified _check_cancelled() | ~176 |
-| 22:49 | Edited src/scripts/translate_markdown.py | 4→5 lines | ~59 |
-| 22:49 | Edited src/scripts/translate_markdown.py | inline fix | ~28 |
-| 22:49 | Edited src/scripts/translate_markdown.py | 2→2 lines | ~24 |
-| 22:49 | Edited src/scripts/translate_markdown.py | 2→3 lines | ~45 |
-| 22:49 | Edited src/scripts/translate_markdown.py | 6→6 lines | ~96 |
-| 22:50 | Edited src/scripts/translate_markdown.py | 6→6 lines | ~101 |
-| 22:50 | Edited src/scripts/translate_markdown.py | modified collect_segments() | ~164 |
-| 22:50 | Edited src/scripts/translate_markdown.py | expanded (+7 lines) | ~130 |
-| 22:50 | Edited src/scripts/translate_markdown.py | 2→3 lines | ~41 |
-| 22:50 | Edited src/scripts/translate_markdown.py | 1→3 lines | ~43 |
-| 22:50 | Edited src/scripts/translate_markdown.py | 1→5 lines | ~116 |
+> Archived session: 648dcfa8be2fba0b423722790652c0d252a8bff56103dd2a424e0044b58a2e9d
 
 ## Session: 2026-11-03 22:52
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 22:55 | Created aiPlans/2026-11-03-integrare-vllm-translategemma.md | — | ~5656 |
-| 22:55 | Edited aiPlans/2026-11-03-integrare-vllm-translategemma.md | inline fix | ~12 |
+> Archived session: 1f3f3db0dc20c297ff526a63d6de61ebaa5375b9fe437e188050fa45448f7f66
 
 ## Session: 2026-11-03 23:08
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 23:25 | Edited aiPlans/2026-11-03-integrare-vllm-translategemma.md | modified Calitate() | ~702 |
-| 23:28 | Edited src/scripts/translate_markdown.py | modified backends() | ~305 |
-| 23:28 | Edited src/scripts/translate_markdown.py | 5→7 lines | ~176 |
-| 23:28 | Edited src/scripts/translate_markdown.py | 7→7 lines | ~78 |
-| 23:28 | Edited src/scripts/translate_markdown.py | 3→8 lines | ~130 |
-| 23:28 | Edited src/scripts/translate_markdown.py | 2→6 lines | ~122 |
-| 23:29 | Edited src/scripts/translate_markdown.py | OllamaError() → BackendError() | ~33 |
-| 23:29 | Edited src/scripts/translate_markdown.py | modified _error_text() | ~2383 |
-| 23:29 | Edited src/scripts/translate_markdown.py | translate_segments() → submit_segments() | ~305 |
-| 23:29 | Edited src/scripts/translate_markdown.py | 8→12 lines | ~144 |
-| 23:29 | Edited src/scripts/translate_markdown.py | 3→4 lines | ~38 |
-| 23:29 | Edited src/scripts/translate_markdown.py | modified submit_segments() | ~362 |
-| 23:29 | Edited src/scripts/translate_markdown.py | added error handling | ~392 |
-| 23:30 | Edited src/scripts/translate_markdown.py | modified __init__() | ~691 |
-| 23:31 | Edited src/scripts/translate_markdown.py | 13→15 lines | ~190 |
-| 23:31 | Edited src/scripts/translate_markdown.py | modified enumerate() | ~109 |
-| 23:31 | Edited src/scripts/translate_markdown.py | 3→3 lines | ~50 |
-| 23:31 | Edited src/scripts/translate_markdown.py | inline fix | ~16 |
-| 23:40 | Edited src/scripts/translate_markdown.py | modified model() | ~103 |
-| 23:45 | Session end: 21 writes across 2 files (2026-11-03-integrare-vllm-translategemma.md, translate_markdown.py) | 4 reads | ~15966 tok |
-| 00:02 | Edited src/backend/config.py | modified isinstance() | ~122 |
+> Archived session: e2fd510d6717e5cb8b479be14c6c220f33401e307c6206d3d3011f89be32d325
 
 ## Session: 2026-11-03 00:19
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 00:20 | Edited src/backend/core/report_models.py | 3→2 lines | ~38 |
-| 00:20 | Edited src/backend/core/report_models.py | inline fix | ~14 |
-| 00:20 | Edited src/backend/web/main.py | 3→2 lines | ~9 |
-| 00:20 | Edited src/backend/web/main.py | inline fix | ~28 |
-| 00:20 | Edited src/backend/web/main.py | 2→2 lines | ~37 |
-| 00:20 | Edited src/backend/web/main.py | 10→12 lines | ~151 |
-| 00:20 | Edited src/backend/web/main.py | 4→4 lines | ~27 |
-| 00:21 | Edited src/frontend/lib/texts.generated.ts | 1→3 lines | ~19 |
-| 00:21 | Edited src/backend/core/text_contract.py | "interface.generate_batch_" → "interface.generate_batch_" | ~18 |
-| 00:21 | Edited src/backend/resources/texts.en.toml | "No" → "Enter a whole number from" | ~31 |
-| 00:21 | Edited src/backend/resources/texts.ro.toml | "Nu" → "Introdu un număr întreg d" | ~30 |
-| 00:21 | Edited src/frontend/api/types.ts | inline fix | ~15 |
-| 00:21 | Edited src/frontend/api/types.ts | inline fix | ~14 |
-| 00:21 | Edited src/frontend/components/GeneratePanel.tsx | inline fix | ~21 |
-| 00:21 | Edited src/frontend/components/GeneratePanel.tsx | modified Number() | ~88 |
-| 00:21 | Edited src/frontend/components/GeneratePanel.tsx | inline fix | ~21 |
-| 00:21 | Edited src/frontend/components/GeneratePanel.tsx | 8→9 lines | ~111 |
-| 00:21 | Edited src/frontend/components/GeneratePanel.tsx | CSS: maximum | ~80 |
-| 00:21 | Edited src/frontend/components/GeneratePanel.tsx | inline fix | ~34 |
-| 00:21 | Edited src/frontend/components/GeneratePanel.tsx | inline fix | ~6 |
-| 00:21 | Edited src/frontend/api/types.ts | inline fix | ~10 |
-| 00:21 | Edited src/frontend/api/types.ts | inline fix | ~10 |
-| 00:22 | Edited src/backend/web/main.py | 4→1 lines | ~20 |
-| 00:39 | Edited src/scripts/translate_markdown.py | 4→5 lines | ~80 |
-| 00:40 | Session end: 23 writes across 8 files (report_models.py, main.py, texts.generated.ts, text_contract.py, texts.en.toml) | 2 reads | ~1735 tok |
-| 06:13 | Edited src/scripts/translate_markdown.py | 6→5 lines | ~127 |
-| 06:13 | Edited src/scripts/translate_markdown.py | 4→6 lines | ~70 |
-| 06:13 | Edited src/scripts/translate_markdown.py | "for this file; fix the te" → "for this file; fix the te" | ~25 |
-| 06:13 | Edited src/scripts/translate_markdown.py | "A segment failed validati" → "A segment failed validati" | ~26 |
-| 09:34 | Edited src/backend/ai/client.py | modified _parse_json_object() | ~146 |
-| 10:45 | Edited docker-compose.yaml | 8→8 lines | ~152 |
-| 11:02 | Edited src/backend/ai/client.py | 6→8 lines | ~129 |
-| 11:02 | Edited src/backend/resources/texts.ro.toml | "Loturi cu un singur fragm" → "Loturi cu un singur fragm" | ~35 |
-| 11:02 | Edited src/backend/resources/texts.en.toml | "Batches with a single exc" → "Batches with a single exc" | ~35 |
-| 11:02 | Edited src/frontend/api/types.ts | inline fix | ~27 |
-| 11:34 | Edited src/frontend/components/GenerationBatchEstimate.tsx | modified tr() | ~45 |
-| 11:34 | Edited src/frontend/lib/texts.generated.ts | — | ~0 |
-| 11:34 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
-| 11:34 | Edited src/backend/resources/texts.en.toml | — | ~0 |
-| 11:34 | Edited src/backend/core/text_contract.py | — | ~0 |
-| 11:46 | Edited src/backend/resources/texts.ro.toml | inline fix | ~50 |
-| 11:46 | Edited src/backend/resources/texts.en.toml | inline fix | ~45 |
-| 11:51 | Edited src/backend/core/report_models.py | 2→4 lines | ~52 |
-| 11:51 | Edited src/backend/core/report_models.py | 2→3 lines | ~40 |
-| 11:51 | Edited src/backend/config.py | 2→1 lines | ~11 |
-| 11:51 | Edited src/backend/config.py | — | ~0 |
-| 11:51 | Edited src/backend/config.py | 3→2 lines | ~24 |
-| 11:51 | Edited src/backend/config.py | 4→4 lines | ~37 |
-| 11:51 | Edited src/backend/config.py | inline fix | ~25 |
-| 11:51 | Edited src/backend/config.py | 5→1 lines | ~23 |
-| 11:52 | Edited src/backend/ai/providers.py | modified default_max_output_tokens() | ~399 |
-| 11:52 | Edited src/backend/ai/providers.py | 1→6 lines | ~38 |
-| 11:52 | Edited src/backend/ai/providers.py | removed 9 lines | ~8 |
-| 11:52 | Edited src/backend/ai/providers.py | — | ~0 |
-| 11:55 | Edited src/backend/resources/texts.en.toml | "Max output tokens" → "Max output tokens per bat" | ~16 |
-| 11:55 | Edited src/backend/resources/texts.ro.toml | "Tokeni max. de ieșire" → "Tokeni max. de ieșire per" | ~17 |
-| 12:11 | Edited src/backend/ai/client.py | 2→4 lines | ~47 |
-| 12:11 | Edited src/backend/ai/client.py | 2→4 lines | ~51 |
-| 12:11 | Edited src/backend/ai/client.py | added error handling | ~650 |
-| 12:12 | Edited src/backend/ai/client.py | 8→6 lines | ~66 |
-| 12:17 | Created src/backend/migrations/041_report_metrics_batch_output_tokens.sql | — | ~172 |
-| 12:17 | Edited src/backend/core/operation_context.py | modified __init__() | ~318 |
-| 12:17 | Edited src/backend/core/operation_context.py | added 1 import(s) | ~18 |
-| 12:17 | Edited src/backend/ai/client.py | modified isinstance() | ~53 |
-| 12:17 | Edited src/backend/ai/client.py | 1→2 lines | ~19 |
-| 12:17 | Edited src/backend/core/report_metrics.py | modified recommend_output_tokens() | ~250 |
-| 12:17 | Edited src/backend/core/report_metrics.py | modified __post_init__() | ~219 |
-| 12:18 | Edited src/backend/persistence/report_metrics.py | modified recommend_output_tokens() | ~545 |
-| 12:18 | Edited src/backend/persistence/report_metrics.py | 5→7 lines | ~54 |
-| 12:18 | Edited src/backend/core/contracts.py | modified __call__() | ~58 |
-| 12:18 | Edited src/backend/core/contracts.py | 1→5 lines | ~41 |
-| 12:18 | Edited src/backend/web/dependencies.py | 2→3 lines | ~19 |
-| 12:18 | Edited src/backend/web/dependencies.py | 2→3 lines | ~38 |
-| 12:18 | Edited src/backend/web/main.py | 1→2 lines | ~49 |
-| 12:18 | Edited src/backend/web/main.py | modified ReportOutputRecommendationResponse() | ~103 |
-| 12:18 | Edited src/backend/web/main.py | added error handling | ~426 |
-| 12:18 | Edited src/backend/core/conversation.py | expanded (+6 lines) | ~44 |
-| 12:18 | Edited src/backend/core/conversation.py | 3→4 lines | ~70 |
-| 12:18 | Edited src/backend/core/conversation.py | 2→3 lines | ~47 |
-| 12:19 | Edited src/backend/core/text_contract.py | 2→4 lines | ~52 |
-| 12:19 | Edited src/backend/resources/texts.en.toml | 2→4 lines | ~103 |
-| 12:19 | Edited src/backend/resources/texts.ro.toml | 2→4 lines | ~104 |
-| 12:19 | Edited src/frontend/lib/texts.generated.ts | expanded (+7 lines) | ~56 |
-| 12:19 | Edited src/frontend/api/types.ts | expanded (+8 lines) | ~84 |
-| 12:19 | Edited src/frontend/api/client.ts | 1→5 lines | ~103 |
-| 12:19 | Edited src/frontend/api/client.ts | 2→3 lines | ~21 |
-| 12:19 | Edited docker-compose.yaml | 2→3 lines | ~82 |
-| 12:19 | Edited docker-compose.yaml | 3→3 lines | ~31 |
-| 12:19 | Created src/frontend/hooks/useOutputRecommendation.ts | — | ~444 |
-| 12:19 | Edited src/frontend/components/GeneratePanel.tsx | CSS: effort, generationId | ~294 |
-| 12:20 | Edited src/frontend/components/GeneratePanel.tsx | 1→4 lines | ~94 |
-| 12:20 | Edited src/frontend/components/GeneratePanel.tsx | 2→1 lines | ~13 |
-| 12:20 | Edited src/frontend/components/GeneratePanel.tsx | inline fix | ~17 |
-| 12:20 | Edited src/frontend/components/GeneratePanel.tsx | CSS: tokens, tokens, count | ~168 |
-| 12:20 | Edited src/frontend/components/GeneratePanel.tsx | added 1 import(s) | ~37 |
-| 12:22 | Edited src/backend/core/report_models.py | 2→3 lines | ~56 |
-| 13:30 | Edited docker-compose.yaml | 3→3 lines | ~58 |
-| 13:30 | Edited docker-compose.yaml | 2→3 lines | ~23 |
-| 13:49 | Edited src/backend/core/report_models.py | 2→5 lines | ~85 |
-| 13:49 | Edited src/backend/core/report_models.py | 2→6 lines | ~52 |
-| 13:50 | Edited src/backend/core/report_models.py | modified request_context_tokens() | ~117 |
-| 13:50 | Edited src/backend/ai/providers.py | 1→4 lines | ~48 |
-| 13:50 | Edited src/backend/ai/providers.py | 2→4 lines | ~75 |
-| 13:50 | Edited src/backend/core/contracts.py | 3→4 lines | ~47 |
+> Archived session: be29cfa4fdd60d772819a0aca1b4a7013863fb43869caca0fe5081b7b12f73c0
 
 ## Session: 2026-11-04 14:34
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: c996011a78f1896736fd25adb7fbfe81892d5acfdf48e316737f4281de44ed13
 
 ## Session: 2026-11-04 14:52
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 15:01 | Edited src/backend/ai/client.py | 2→5 lines | ~75 |
-| 15:01 | Edited src/backend/ai/client.py | modified _report_max_output_tokens() | ~228 |
-| 15:01 | Edited src/backend/ai/client.py | modified _reasoning_enabled() | ~259 |
-<!-- session:Nzc4Mjg0ZTctZTQxYy00YjVmLTg0MmYtMmU3MDkzM2JjMDE3 -->
-| 2026-11-04T13:04:32.042Z | Report output limit: reasoning gets its own 8000-token room on top of the chosen answer budget (capped at context/4); a batch at its growth ceiling retries once with reasoning off before splitting | src/backend/ai/client.py | ruff ok; 647 existing unit tests pass; no live vLLM run |
-| 15:10 | Created aiWork/vllm_thinking_budget_check.py | — | ~857 |
-| 15:10 | Edited src/backend/ai/client.py | modified _configured_thinking_tokens() | ~1762 |
-| 15:10 | Edited src/backend/ai/client.py | 2→4 lines | ~70 |
-| 15:10 | Edited src/backend/ai/providers.py | report() → client() | ~52 |
-| 15:11 | Edited docker-compose.yaml | 3→4 lines | ~88 |
-| 15:11 | Edited docker-compose.yaml | 2→3 lines | ~63 |
-| 15:12 | Created src/backend/migrations/042_report_batch_usage.sql | — | ~383 |
-| 15:13 | Edited src/backend/core/report_metrics.py | inline fix | ~21 |
+> Archived session: 616c05ebcdc55776f0b4b030e098b4381f5b3b790845391b5fd686628eff8fb1
 
 ## Session: 2026-11-04 15:13
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-<!-- session:Nzc4Mjg0ZTctZTQxYy00YjVmLTg0MmYtMmU3MDkzM2JjMDE3 -->
-| 2026-11-04T13:20:09.870Z | Levels 3-4: thinking key in REPORT_GENERATION_BATCH_MAX_TOKENS_BY_MODEL; VllmReportClient on chat completions with thinking_token_budget; reasoning-config in compose; report_batch_usage table (042) with p95 answer/thinking recommendations, recorded for failed reports too | src/backend/ai/client.py,src/backend/config.py,src/backend/core/report_models.py,src/backend/core/report_metrics.py,src/backend/core/operation_context.py,src/backend/core/conversation.py,src/backend/persistence/report_metrics.py,src/backend/migrations/042_report_batch_usage.sql,docker-compose.yaml,README.md | 683 unit tests pass, ruff ok; live vLLM: budget honored, JSON valid; thinking-off not verified (Docker Desktop stopped) |
-| 15:21 | Session end: 11 writes across 6 files (client.py, vllm_thinking_budget_check.py, providers.py, docker-compose.yaml, 042_report_batch_usage.sql) | 7 reads | ~8770 tok |
-<!-- session:Nzc4Mjg0ZTctZTQxYy00YjVmLTg0MmYtMmU3MDkzM2JjMDE3 -->
-| 2026-11-04T13:35:09.739Z | Report panel gets an admin thinkingTokens field (medium/high only) end to end: API, job, conversation, client override, validation <= context/4, RO/EN texts, README | src/backend/web/main.py,src/backend/ai/client.py,src/frontend/components/GeneratePanel.tsx,src/frontend/lib/generationLimits.ts | 683 backend + 58 frontend tests pass, typecheck ok; browser not verified |
+> Archived session: 1aa112dfbead682738e2b3350f2f186275384272d47d24ebb72a8f96244260fe
 
 ## Session: 2026-11-04 15:37
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 15:53 | Created aiPlans/2026-11-04-vllm-qwen35-9b-indexare.md | — | ~3308 |
-| 16:00 | Session end: 1 writes across 1 files (2026-11-04-vllm-qwen35-9b-indexare.md) | 10 reads | ~5487 tok |
-| 16:29 | Created aiWork/bench_parallel_ollama.py | — | ~2690 |
-| 16:30 | Edited aiWork/bench_parallel_ollama.py | 3→3 lines | ~52 |
-| 16:33 | Edited aiPlans/2026-11-04-vllm-qwen35-9b-indexare.md | expanded (+10 lines) | ~215 |
-<!-- session:MjJmYWNhZWYtN2NmZi00NDdkLWJiZDAtMTcyZDJiNjc3ODE4 -->
-| 2026-11-04T14:33:46.805Z | Benchmarked sequential vs 2-thread association batches to Ollama qwen3.5:9b; no real speedup (requests serialized). Wrote vLLM qwen3.5:9b indexing plan. | aiWork/bench_parallel_ollama.py,aiPlans/2026-11-04-vllm-qwen35-9b-indexare.md | benchmark ran, 0 invalid responses; no src changes |
-| 16:39 | Created aiWork/vllm_phase0_payload.py | — | ~1835 |
-| 16:58 | Edited aiPlans/2026-11-04-vllm-qwen35-9b-indexare.md | 3→4 lines | ~64 |
-| 16:58 | Edited aiPlans/2026-11-04-vllm-qwen35-9b-indexare.md | modified Neverificate() | ~497 |
-<!-- session:MjJmYWNhZWYtN2NmZi00NDdkLWJiZDAtMTcyZDJiNjc3ODE4 -->
-| 2026-11-04T14:58:35.833Z | vLLM qwen3.5:9b phase 0 run and abandoned by user; removed temp container, alpine image, downloaded checkpoint (9.08 GB) from vllm_hf_cache and vLLM scratch files; plan marked abandoned with results | aiPlans/2026-11-04-vllm-qwen35-9b-indexare.md | cleanup complete; no src changes |
+> Archived session: 7478863a1819f97c9c85722fdcdc584c7bd6d5f72e576bbb387c69bb8268cf1b
 
 ## Session: 2026-11-04 17:04
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 17:05 | Edited src/backend/ai/herb_positive_repository.py | expanded (+8 lines) | ~237 |
-| 17:05 | Edited src/backend/ai/herb_positive_repository.py | 2→4 lines | ~30 |
-| 17:05 | Edited src/backend/ai/herb_positive_repository.py | added 1 import(s) | ~20 |
-| 17:06 | Edited src/scripts/herb_index_requests.py | added error handling | ~208 |
-| 17:06 | Edited src/scripts/herb_index_requests.py | added 1 import(s) | ~52 |
-| 17:06 | Edited src/scripts/positive_herb_ranking.py | admit_request() → write_when_free() | ~63 |
-| 17:06 | Edited src/scripts/positive_herb_ranking.py | save_cache() → write_when_free() | ~118 |
-| 17:06 | Edited src/scripts/positive_herb_ranking.py | expanded (+6 lines) | ~40 |
-| 17:18 | Session end: 8 writes across 3 files (herb_positive_repository.py, herb_index_requests.py, positive_herb_ranking.py) | 3 reads | ~768 tok |
-| 21:02 | Edited src/backend/ai/report_validation.py | modified __init__() | ~106 |
-| 21:02 | Edited src/backend/ai/client.py | added error handling | ~155 |
-| 21:02 | Edited src/backend/ai/client.py | modified _log_validation_failure() | ~687 |
-| 21:02 | Edited src/backend/ai/client.py | 2→7 lines | ~148 |
-| 21:02 | Edited src/backend/ai/client.py | added 1 import(s) | ~27 |
-| 21:04 | Edited README.md | inline fix | ~105 |
-| 21:08 | Edited src/backend/ai/report_validation.py | modified ReportValidationError() | ~139 |
-| 21:08 | Edited src/backend/ai/client.py | modified all() | ~122 |
-| 21:08 | Edited src/backend/ai/client.py | 2→3 lines | ~28 |
-| 21:08 | Edited README.md | "AI_RESPONSE_INVALID" → "INVALID_ITEM" | ~84 |
-| 21:16 | Edited src/backend/ai/conditions.py | modified find() | ~320 |
-| 21:16 | Edited src/backend/ai/conditions.py | 2→3 lines | ~32 |
+> Archived session: 339a7a1b0d3868e520ab1ba4a8cf65a8b9f0908b0c3c96ffd051e17d753d8534
 
 ## Session: 2026-11-04 21:28
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 21:29 | Edited src/backend/ai/client.py | added 3 import(s) | ~90 |
-| 21:30 | Edited src/backend/ai/client.py | added error handling | ~1062 |
-| 21:30 | Edited src/backend/ai/client.py | inline fix | ~14 |
-| 21:30 | Edited src/backend/ai/client.py | 2→4 lines | ~50 |
-| 21:30 | Edited src/backend/ai/client.py | 11→12 lines | ~122 |
-| 21:30 | Edited src/backend/ai/client.py | stream() → _open_stream() | ~38 |
-| 21:30 | Edited src/backend/ai/client.py | stream() → _open_stream() | ~65 |
-| 21:30 | Edited src/backend/ai/client.py | iter_lines() → _cancellable_lines() | ~49 |
-| 21:30 | Edited src/backend/ai/client.py | iter_lines() → _cancellable_lines() | ~55 |
-| 21:32 | Session end: 9 writes across 1 files (client.py) | 3 reads | ~3988 tok |
-| 21:36 | Created src/backend/migrations/043_gripa_flu_synonyms.sql | — | ~94 |
-| 21:57 | Created aiWork/bench_gpu_slice.py | — | ~472 |
-| 21:57 | Edited aiWork/bench_gpu_slice.py | 3→3 lines | ~32 |
-| 21:57 | Edited aiWork/bench_gpu_slice.py | removed 3 lines | ~1 |
-| 22:13 | Edited aiWork/bench_gpu_slice.py | 1→4 lines | ~69 |
-| 22:22 | Created aiWork/patch_deepseek.py | — | ~3330 |
-| 22:22 | Edited src/scripts/herb_index_requests.py | added error handling | ~208 |
-| 22:25 | Edited aiWork/bench_gpu_slice.py | 1→5 lines | ~73 |
-| 22:33 | Edited src/scripts/build_hybrid_index.py | modified enumerate() | ~449 |
-| 22:33 | Edited src/scripts/build_hybrid_index.py | modified _chunk_key() | ~374 |
-| 22:34 | Edited src/scripts/build_hybrid_index.py | 2→4 lines | ~56 |
-| 22:35 | Created aiWork/test_reuse_embeddings.py | — | ~1118 |
+> Archived session: 77b99871df22dede20ad30a4deddef995b21877cd7969962a1580d7452b9c68c
 
 ## Session: 2026-11-04 22:42
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 22:50 | Created aiWork/vllm/assoc_bench.py | — | ~3746 |
-| 22:50 | Edited aiWork/vllm/assoc_bench.py | modified relation_id() | ~246 |
-| 22:55 | Created aiWork/vllm/assoc_sample.py | — | ~2334 |
-<!-- session:ZTI2ZDgyZmYtMmRkYS00YTVlLWJjMWEtNGVhOTliYWJmODM2 -->
-| 2026-11-04T21:15:11.201Z | Benchmarked real association batches on vLLM Qwen3.5-4B (1-24 workers) and compared with cached qwen3.5:9b decisions, including a St. John's wort sample; no src changes | aiWork/vllm/assoc_bench.py,aiWork/vllm/assoc_sample.py,aiWork/vllm/assoc_determinism.py | about 7x faster at 24 workers; ro agreement 87.6%, en 69.6%, caution often lost; concurrency alone changes 11/225 answers |
-| 23:33 | Session end: 3 writes across 2 files (assoc_bench.py, assoc_sample.py) | 8 reads | ~22289 tok |
+> Archived session: 7f1fbee16d52bb981ab8b0d44888786413d7f608edeefcdc45c1734b76e88516
 
 ## Session: 2026-11-05 22:08
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: 868b087abbd10c510f9f0de904642965d8c81bfaff237369af691abe71694f68
 
 ## Session: 2026-11-06 07:50
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 08:11 | Edited aiPlans/2026-10-27-imagini-produse-naturiste.md | expanded (+17 lines) | ~390 |
-| 14:24 | Edited src/backend/ai/client.py | 3→4 lines | ~28 |
-| 14:24 | Edited src/backend/ai/client.py | modified _vllm_error_reason() | ~222 |
-| 14:24 | Edited src/backend/ai/client.py | added error handling | ~112 |
-| 14:24 | Edited src/backend/ai/client.py | 4→6 lines | ~94 |
-| 14:24 | Edited src/backend/ai/client.py | modified _fit_evidence() | ~194 |
-| 14:24 | Edited src/backend/ai/client.py | 10→7 lines | ~139 |
-| 14:24 | Edited src/backend/ai/client.py | expanded (+10 lines) | ~152 |
-| 14:24 | Edited src/backend/ai/client.py | 2→4 lines | ~65 |
-| 14:25 | Edited src/backend/resources/texts.ro.toml | "Raportul este parțial: un" → "Raportul este parțial: un" | ~32 |
-| 14:25 | Edited src/backend/resources/texts.ro.toml | "Loturi cu un singur fragm" → "Fragmente peste contextul" | ~29 |
-| 14:25 | Edited src/backend/resources/texts.en.toml | "This report is partial: s" → "This report is partial: s" | ~31 |
-| 14:25 | Edited src/backend/resources/texts.en.toml | "Batches with a single exc" → "Excerpts over the model c" | ~30 |
-| 14:46 | Edited src/backend/core/report_models.py | 3→2 lines | ~24 |
-| 14:46 | Edited src/backend/core/report_models.py | modified parallel_context_divisor() | ~156 |
-| 14:46 | Edited src/backend/core/report_models.py | 2→3 lines | ~72 |
-| 14:46 | Edited src/backend/ai/providers.py | 5→6 lines | ~25 |
-| 14:46 | Edited src/backend/ai/providers.py | 2→2 lines | ~28 |
-| 15:29 | Edited src/frontend/components/GenerationReportPreview.tsx | added 1 condition(s) | ~182 |
-| 15:29 | Edited src/frontend/components/GenerationReportPreview.tsx | inline fix | ~23 |
-| 15:33 | Edited src/frontend/components/GenerationReportPreview.tsx | 3→3 lines | ~44 |
-| 15:33 | Edited src/frontend/components/GenerationReportPreview.tsx | 1→4 lines | ~81 |
-| 15:33 | Edited src/frontend/components/GenerationReportPreview.tsx | modified renderRecommendationText() | ~363 |
-| 15:33 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~27 |
-| 15:33 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~29 |
-| 15:33 | Edited src/backend/core/text_contract.py | 1→2 lines | ~27 |
-| 15:37 | Edited src/backend/resources/texts.ro.toml | " — total: {tokens_per_sec" → " — debit curent (toate lo" | ~24 |
-| 15:37 | Edited src/backend/resources/texts.en.toml | " — total: {tokens_per_sec" → " — current throughput (al" | ~25 |
-| 15:53 | Edited src/backend/core/models.py | modified combined_tokens_per_second() | ~256 |
-| 15:53 | Edited src/backend/core/models.py | expanded (+6 lines) | ~140 |
-| 15:53 | Edited src/backend/web/main.py | modified GenerateResponse() | ~84 |
-| 15:53 | Edited src/frontend/api/types.ts | 6→8 lines | ~75 |
-| 16:34 | Edited src/frontend/components/GenerationReportPreview.tsx | inline fix | ~27 |
-| 16:39 | Edited src/backend/core/report_models.py | 1→3 lines | ~46 |
-| 16:39 | Edited src/backend/core/report_models.py | modified catalog_output_tokens() | ~116 |
-| 16:39 | Edited src/backend/ai/providers.py | 2→2 lines | ~38 |
-| 16:39 | Edited src/backend/ai/providers.py | 3→4 lines | ~22 |
-| 16:39 | Edited src/backend/config.py | inline fix | ~20 |
-| 16:39 | Edited src/backend/config.py | 4→5 lines | ~28 |
-| 16:43 | Edited src/backend/core/report_models.py | 2→5 lines | ~95 |
-| 16:43 | Edited src/backend/core/report_models.py | modified default_batch_workers() | ~123 |
-| 16:43 | Edited src/backend/ai/client.py | modified _report_prompt() | ~46 |
-| 16:43 | Edited src/backend/ai/client.py | 4→5 lines | ~34 |
-| 16:43 | Edited src/backend/web/main.py | 3→5 lines | ~59 |
-| 16:43 | Edited src/backend/web/main.py | 3→5 lines | ~40 |
-| 16:43 | Edited src/backend/web/main.py | expanded (+8 lines) | ~111 |
-| 16:43 | Edited src/backend/config.py | 1→3 lines | ~45 |
-| 16:43 | Edited src/backend/config.py | 2→3 lines | ~23 |
+> Archived session: 85f26cf203f5a0c96234a0295a7f46117079a2998e9bace7f7f9c5ce575b6ae4
 
 ## Session: 2026-11-06 17:11
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 17:24 | Created aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md | — | ~4387 |
-| 17:29 | Session end: 1 writes across 1 files (2026-11-06-vllm-phi4-mini-on-demand-containers.md) | 10 reads | ~24412 tok |
-| 07:11 | Created aiWork/vllm/phi4_report.py | — | ~1118 |
+> Archived session: f028077f2fb10578ffda65ed0e1f89a9e1884758a718288455e2709adc5a7e12
 
 ## Session: 2026-11-07 07:20
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 07:22 | Created aiWork/vllm/phi4_raw.py | — | ~1190 |
-| 07:41 | Created aiWork/vllm/phi4_mechanics.sh | — | ~572 |
-| 07:44 | Created aiWork/vllm/phi4_gpu_mix.sh | — | ~766 |
-| 07:48 | Edited aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md | review() → done() | ~54 |
-| 07:48 | Edited aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md | inline fix | ~66 |
-| 07:48 | Edited aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md | 2→2 lines | ~43 |
-| 07:48 | Edited aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md | 2→2 lines | ~93 |
-| 07:48 | Edited aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md | 4→6 lines | ~76 |
-| 07:48 | Edited aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md | 2→5 lines | ~122 |
-| 07:48 | Edited aiPlans/2026-10-27-imagini-produse-naturiste.md | expanded (+19 lines) | ~387 |
-| 07:48 | Edited aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md | 2→2 lines | ~102 |
-| 07:48 | Edited aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md | expanded (+52 lines) | ~1182 |
-| 07:49 | Edited aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md | 12→13 lines | ~328 |
-| 07:49 | Edited aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md | 1→3 lines | ~84 |
-<!-- session:YjFjOThmMDktYTFhMy00ZGM5LWJiNzctMjQ0NjYyNTA5MjFh -->
-| 2026-11-07T05:49:08.206Z | Planned on-demand vLLM containers and ran Phase 0 for Phi-4-mini: loads on the stock image; valid report JSON needs disable_any_whitespace and temperature 0; Romanian quality gate not met; compose, socket and GPU mechanics measured | aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md,aiWork/vllm/phi4_report.py,aiWork/vllm/phi4_raw.py,aiWork/vllm/phi4_mechanics.sh,aiWork/vllm/phi4_gpu_mix.sh,aiWork/vllm/phi4_check_claims.py | Live measurements only; nothing in src or docker-compose changed; no implementation started |
-| 07:59 | Created aiWork/vllm/qwen25_up.sh | — | ~350 |
-| 08:00 | Created src/scripts/vllm_supervisor.py | — | ~1968 |
-| 08:01 | Created src/backend/ai/model_runtime.py | — | ~2682 |
-| 08:01 | Edited src/backend/core/contracts.py | modified prepare() | ~121 |
-| 08:01 | Edited src/backend/core/sessions.py | modified generation_model_stage() | ~208 |
-| 08:01 | Edited src/backend/core/report_generation.py | modified __init__() | ~49 |
-| 08:01 | Edited src/backend/core/report_generation.py | 3→4 lines | ~60 |
-| 08:01 | Edited src/backend/core/report_generation.py | modified _prepare_model() | ~188 |
-| 08:01 | Edited src/backend/core/report_generation.py | added 2 import(s) | ~96 |
-| 08:01 | Edited src/backend/web/dependencies.py | 3→4 lines | ~23 |
-| 08:01 | Edited src/backend/web/dependencies.py | 2→3 lines | ~34 |
-| 08:01 | Edited src/backend/web/main.py | 3→5 lines | ~101 |
-| 08:01 | Edited src/backend/web/main.py | modified hasattr() | ~64 |
-| 08:01 | Edited src/backend/web/main.py | modified values() | ~64 |
-| 08:01 | Edited src/backend/web/main.py | 1→3 lines | ~40 |
-| 08:01 | Edited src/backend/web/main.py | added 1 import(s) | ~29 |
-| 08:01 | Edited src/backend/config.py | modified know() | ~116 |
-| 08:01 | Edited src/backend/config.py | 2→6 lines | ~103 |
-| 08:01 | Edited src/backend/config.py | modified in() | ~120 |
-| 08:01 | Edited src/backend/config.py | 4→5 lines | ~55 |
-| 08:02 | Edited src/backend/core/report_models.py | 7→8 lines | ~88 |
-| 08:02 | Edited src/backend/core/report_models.py | 5→7 lines | ~79 |
-| 08:02 | Edited src/backend/core/report_models.py | expanded (+10 lines) | ~232 |
-| 08:02 | Edited src/backend/ai/providers.py | 4→5 lines | ~94 |
-| 08:02 | Edited src/backend/ai/providers.py | 8→9 lines | ~103 |
-| 08:02 | Edited src/frontend/api/types.ts | inline fix | ~32 |
-| 08:02 | Edited src/frontend/components/GeneratePanel.tsx | 2→3 lines | ~32 |
-| 08:02 | Edited src/frontend/components/GeneratePanel.tsx | added 1 import(s) | ~55 |
-| 08:02 | Edited src/frontend/components/GeneratePanel.tsx | added optional chaining | ~94 |
-| 08:03 | Edited src/frontend/lib/generationFeedback.ts | 2→7 lines | ~71 |
-| 08:03 | Edited src/frontend/hooks/useReportGeneration.ts | modified queued() | ~72 |
-| 08:03 | Edited src/frontend/hooks/useReportGeneration.ts | 2→4 lines | ~79 |
-| 08:03 | Created src/frontend/components/ModelWarmupDialog.tsx | — | ~632 |
-| 08:03 | Edited docker-compose.yaml | 2→4 lines | ~62 |
-| 08:03 | Edited docker-compose.yaml | 4→4 lines | ~54 |
-| 08:03 | Edited docker-compose.yaml | holds() → servers() | ~556 |
-| 08:03 | Edited docker-compose.yaml | expanded (+39 lines) | ~472 |
-| 06:23 | Edited README.md | modified else() | ~382 |
-| 06:23 | Edited README.md | 1→3 lines | ~184 |
+> Archived session: be9e72effb97d3105e39942f2071101b1d7976776b80434c0417f57cd9451ddf
 
 ## Session: 2026-11-08 06:40
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 07:06 | Created aiWork/vllm/qwen25_plain.py | — | ~365 |
-| 07:25 | Edited docker-compose.yaml | 7→7 lines | ~122 |
-| 07:25 | Edited docker-compose.yaml | 4→2 lines | ~24 |
-| 07:25 | Edited src/backend/core/report_models.py | 2→2 lines | ~49 |
-| 07:34 | Created aiWork/vllm/runtime_check.py | — | ~769 |
-| 07:34 | Edited README.md | 1→2 lines | ~43 |
-| 07:39 | Created aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md | — | ~3770 |
-| 07:43 | Edited src/frontend/components/ModelWarmupDialog.tsx | 9→12 lines | ~114 |
-| 07:43 | Edited src/frontend/components/ModelWarmupDialog.tsx | added 1 condition(s) | ~147 |
-| 07:45 | Edited src/frontend/components/ModelWarmupDialog.tsx | inline fix | ~27 |
-<!-- session:YjFjOThmMDktYTFhMy00ZGM5LWJiNzctMjQ0NjYyNTA5MjFh -->
-| 2026-11-08T05:46:08.507Z | Built on-demand vLLM lifecycle: supervisor sidecar, VllmRuntime, model stages, warm-up dialog, compose profiles; Qwen2.5-7B served as AWQ (Q4_K_M GGUF garbage on vLLM 0.32, 0.33 image unpullable); app container rebuilt after text-key crash loop | src/scripts/vllm_supervisor.py,src/backend/ai/model_runtime.py,src/frontend/components/ModelWarmupDialog.tsx,docker-compose.yaml,README.md,aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md | 452 unit tests, 58 frontend tests, ruff, mypy pass; live lifecycle scenarios pass on real Docker; dialog checked in browser preview; not committed |
-| 07:46 | Edited aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md | browser() → edits() | ~54 |
-| 07:46 | Edited aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md | expanded (+10 lines) | ~282 |
-| 07:46 | Edited aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md | 3→5 lines | ~130 |
-| 07:58 | Edited aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md | 2→3 lines | ~83 |
-| 07:58 | Edited aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md | expanded (+8 lines) | ~142 |
-| 08:14 | Edited docker-compose.yaml | 3→6 lines | ~64 |
-| 08:14 | Edited src/scripts/vllm_supervisor.py | "vllm-report" → "vllm-qwen35" | ~14 |
-| 08:14 | Edited src/backend/core/report_models.py | "vllm-report" → "vllm-qwen35" | ~27 |
-| 08:14 | Edited src/backend/core/report_models.py | "vllm-report" → "vllm-qwen35" | ~12 |
-| 08:24 | Created aiWork/vllm/flag_bench.py | — | ~1112 |
-| 08:24 | Created aiWork/vllm/flag_bench.sh | — | ~538 |
-| 08:29 | Edited aiWork/vllm/flag_bench.sh | "GPU KV cache size|Free me" → "GPU KV cache size|Free me" | ~63 |
-| 08:37 | Edited aiWork/vllm/flag_bench.sh | 3→7 lines | ~226 |
+> Archived session: 69472b8619ee40d49461b2ad8a40dd78a677b37906b794c526cbc3fb36e27d5a
 
 ## Session: 2026-11-08 08:50
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 08:53 | Edited aiWork/vllm/flag_bench.sh | added 3 condition(s) | ~321 |
-| 08:57 | Edited README.md | 1→5 lines | ~212 |
-| 08:57 | Edited README.md | 1→3 lines | ~44 |
-| 09:00 | Edited README.md | reduced (-9 lines) | ~9 |
-| 09:00 | Edited README.md | 2→4 lines | ~34 |
-| 09:10 | Edited aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md | expanded (+32 lines) | ~713 |
-| 09:19 | Edited aiPlans/2026-11-06-vllm-phi4-mini-on-demand-containers.md | modified containers() | ~364 |
-| 09:24 | Session end: 4 writes across 1 files (README.md) | 1 reads | ~320 tok |
+> Archived session: 6e02e49fa1a2a1822974456cdb793a3a726484e5cb1a0cdac40cbb742ce54976
 
 ## Session: 2026-11-08 09:29
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 09:31 | Edited src/backend/ai/model_runtime.py | 3→3 lines | ~30 |
-| 09:31 | Edited src/backend/ai/model_runtime.py | modified _prepare_ollama() | ~211 |
-| 09:31 | Edited src/backend/ai/model_runtime.py | modified _serves() | ~89 |
-| 09:31 | Edited src/backend/ai/model_runtime.py | modified _unload_ollama() | ~450 |
-| 09:32 | Edited README.md | inline fix | ~110 |
-| 09:32 | Edited src/backend/ai/model_runtime.py | modified in() | ~140 |
-| 09:32 | Edited src/backend/ai/model_runtime.py | modified _prepare_ollama() | ~140 |
-| 09:32 | Edited src/backend/ai/model_runtime.py | 3→2 lines | ~20 |
-| 09:32 | Edited src/backend/ai/model_runtime.py | modified _unload_ollama() | ~91 |
-| 09:32 | Edited src/backend/ai/model_runtime.py | inline fix | ~12 |
-| 09:32 | Edited src/backend/ai/model_runtime.py | modified _ollama_loaded() | ~70 |
-| 09:32 | Edited README.md | inline fix | ~50 |
-| 09:34 | Edited src/backend/ai/model_runtime.py | 11→15 lines | ~258 |
-| 09:34 | Edited src/backend/ai/model_runtime.py | modified close() | ~65 |
-| 09:34 | Edited README.md | inline fix | ~99 |
-| 09:36 | Session end: 15 writes across 2 files (model_runtime.py, README.md) | 2 reads | ~1853 tok |
-| 09:50 | Edited src/backend/resources/texts.ro.toml | "adjuvante" → "NaturaMIND" | ~10 |
-| 09:50 | Edited src/backend/resources/texts.ro.toml | inline fix | ~6 |
-| 09:50 | Edited src/backend/resources/texts.ro.toml | "Remedii Naturiste Adjuvan" → "NaturaMIND — Dr. Cuișor" | ~11 |
-| 09:50 | Edited src/backend/resources/texts.en.toml | "supportive" → "NaturaMIND" | ~10 |
-| 09:50 | Edited src/backend/resources/texts.en.toml | inline fix | ~6 |
-| 09:50 | Edited src/backend/resources/texts.en.toml | "Supportive Natural Remedi" → "NaturaMIND — Dr. Cuișor" | ~11 |
-| 09:54 | Edited src/backend/resources/texts.ro.toml | "Dr. Cuișor, asistent virt" → "Moș Cuișor, asistent virt" | ~15 |
-| 09:54 | Edited src/backend/resources/texts.ro.toml | "Dr. Cuișor" → "Moș Cuișor" | ~9 |
-| 09:54 | Edited src/backend/resources/texts.ro.toml | "Personajul virtual Dr. Cu" → "Personajul virtual Moș Cu" | ~14 |
-| 09:54 | Edited src/backend/resources/texts.ro.toml | "NaturaMIND — Dr. Cuișor" → "NaturaMIND — Moș Cuișor" | ~11 |
-| 09:54 | Edited src/backend/resources/texts.ro.toml | "de la dr. Cuișor" → "de la Moș Cuișor" | ~9 |
-| 09:54 | Edited src/backend/resources/texts.ro.toml | "Remedii naturiste de la D" → "Remedii naturiste de la M" | ~12 |
-| 09:54 | Edited src/backend/resources/texts.en.toml | "Dr. Cuișor, virtual AI as" → "Grandpa Cuișor, virtual A" | ~16 |
-| 09:54 | Edited src/backend/resources/texts.en.toml | "Dr. Cuișor" → "Grandpa Cuișor" | ~10 |
-| 09:54 | Edited src/backend/resources/texts.en.toml | "The virtual character Dr." → "The virtual character Gra" | ~16 |
-| 09:54 | Edited src/backend/resources/texts.en.toml | "NaturaMIND — Dr. Cuișor" → "NaturaMIND — Grandpa Cuiș" | ~12 |
-| 09:54 | Edited src/backend/resources/texts.en.toml | "by Dr. Cuișor" → "by Grandpa Cuișor" | ~10 |
-| 09:55 | Edited src/backend/resources/texts.en.toml | "Natural remedies from Dr." → "Natural remedies from Gra" | ~13 |
-| 09:55 | Edited src/tests/unit/web/test_web.py | "de la dr. Cuișor" → "de la Moș Cuișor" | ~12 |
-| 09:55 | Edited README.md | inline fix | ~7 |
-| 09:55 | Edited src/backend/resources/texts.ro.toml | inline fix | ~89 |
-| 09:55 | Edited src/backend/resources/texts.en.toml | inline fix | ~89 |
-| 09:56 | Edited src/backend/resources/texts.ro.toml | inline fix | ~50 |
-| 09:56 | Edited src/backend/resources/texts.en.toml | inline fix | ~50 |
-| 09:59 | Edited src/frontend/components/LanguageSelect.tsx | 5→7 lines | ~98 |
-| 10:00 | Edited src/frontend/components/LanguageSelect.tsx | 2→6 lines | ~54 |
-| 10:00 | Edited src/frontend/App.tsx | inline fix | ~12 |
-| 10:00 | Edited src/frontend/App.test.tsx | 3→3 lines | ~58 |
-| 10:00 | Edited src/frontend/App.test.tsx | 3→3 lines | ~58 |
-| 10:00 | Edited src/frontend/styles.css | 3→3 lines | ~19 |
-| 10:00 | Edited src/frontend/styles.css | inline fix | ~24 |
-| 10:09 | Edited src/backend/resources/texts.ro.toml | inline fix | ~107 |
-| 10:12 | Edited src/frontend/components/Hero.tsx | expanded (+14 lines) | ~411 |
-| 10:14 | Edited src/frontend/styles.css | 4→3 lines | ~20 |
-| 10:14 | Edited src/backend/resources/texts.ro.toml | inline fix | ~11 |
-| 10:14 | Edited src/backend/resources/texts.ro.toml | inline fix | ~8 |
-| 10:14 | Edited src/backend/resources/texts.ro.toml | inline fix | ~9 |
-| 10:14 | Edited src/backend/resources/texts.ro.toml | inline fix | ~11 |
-| 10:14 | Edited src/backend/resources/texts.en.toml | inline fix | ~11 |
-| 10:14 | Edited src/backend/resources/texts.en.toml | inline fix | ~9 |
-| 10:14 | Edited src/backend/resources/texts.en.toml | inline fix | ~12 |
-| 10:14 | Edited src/backend/resources/texts.en.toml | inline fix | ~12 |
-| 10:14 | Edited src/frontend/App.tsx | 1→3 lines | ~41 |
-| 10:14 | Edited src/frontend/styles.css | CSS: padding-left, li, margin-bottom | ~56 |
-| 10:17 | Edited src/frontend/App.tsx | expanded (+18 lines) | ~364 |
-| 10:18 | Edited src/frontend/styles.css | expanded (+13 lines) | ~229 |
-| 10:19 | Created src/frontend/components/HeroEmblem.tsx | — | ~943 |
-| 10:25 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~37 |
-| 10:25 | Edited src/backend/resources/texts.en.toml | 1→3 lines | ~33 |
-| 10:25 | Created src/frontend/components/FirstVisitNotice.tsx | — | ~789 |
-| 10:25 | Edited src/frontend/styles.css | inline fix | ~6 |
-| 10:25 | Edited src/frontend/styles.css | expanded (+28 lines) | ~291 |
-| 10:25 | Edited src/frontend/App.tsx | added 1 import(s) | ~35 |
-| 10:25 | Edited src/frontend/App.tsx | 2→3 lines | ~22 |
-| 10:25 | Edited src/frontend/setupTests.ts | 4→7 lines | ~85 |
-| 10:27 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~91 |
-| 10:27 | Edited src/backend/resources/texts.en.toml | 1→3 lines | ~87 |
-| 10:27 | Edited src/frontend/components/FirstVisitNotice.tsx | 2→6 lines | ~104 |
-| 10:28 | Edited src/frontend/styles.css | CSS: position, bottom, box-shadow | ~36 |
-| 10:36 | Edited src/frontend/lib/texts.ts | modified tr() | ~136 |
-| 10:36 | Created src/frontend/components/FirstVisitNotice.tsx | — | ~1004 |
-| 10:36 | Edited src/frontend/styles.css | 2→2 lines | ~23 |
-| 10:36 | Edited src/frontend/styles.css | modified media() | ~146 |
+> Archived session: d4a2f5c3f6fdf7493bec83b0f77e734fa3239fb6762790acf09ce6908fb92c7d
 
 ## Session: 2026-11-13 12:02
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: b27d562e352895d25554f13936861b582622ead3027532704acd91845a09f570
 
 ## Session: 2026-11-13 12:15
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: c07af9b59a23e5edb6f63e14cddc5867eadf3c0df9f47963f55223ea56262585
 
 ## Session: 2026-11-13 14:25
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 15:19 | Created aiPlans/2026-11-13-cautare-lexicala-bm25.md | — | ~3304 |
-| 15:20 | Edited aiPlans/2026-11-13-cautare-lexicala-bm25.md | inline fix | ~47 |
-| 15:43 | Edited aiPlans/2026-11-13-cautare-lexicala-bm25.md | inline fix | ~52 |
-| 15:43 | Edited aiPlans/2026-11-13-cautare-lexicala-bm25.md | 2→2 lines | ~22 |
-<!-- session:ODM0ZmYwNGQtMDczYi00NTI2LTg3YzItYTFhNGZhZTM5YjRh -->
-| 2026-11-13T13:43:43.843Z | Wrote BM25 lexical search plan (ParadeDB pg_search); user approved decisions D1-D5 as proposed. No code changed. | aiPlans/2026-11-13-cautare-lexicala-bm25.md | plan only, nothing implemented or run |
-| 15:47 | Edited aiPlans/2026-11-13-cautare-lexicala-bm25.md | modified surare() | ~266 |
-| 15:47 | Edited aiPlans/2026-11-13-cautare-lexicala-bm25.md | inline fix | ~44 |
-| 15:51 | Edited aiPlans/2026-11-13-cautare-lexicala-bm25.md | — | ~0 |
-| 15:52 | Edited aiPlans/2026-11-13-cautare-lexicala-bm25.md | 3→1 lines | ~69 |
-| 15:52 | Edited aiPlans/2026-11-13-cautare-lexicala-bm25.md | removed 1 lines | ~3 |
-| 17:05 | Session end: 9 writes across 1 files (2026-11-13-cautare-lexicala-bm25.md) | 9 reads | ~5665 tok |
+> Archived session: 1a708f3ea1d12ee1018705999ec412fc20474504c952fc7f8a1de05cf9641ca9
 
 ## Session: 2026-11-14 11:45
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 13:52 | Created aiWork/rrf_k_sweep.py | — | ~1550 |
-| 13:56 | Edited aiWork/rrf_k_sweep.py | 3→8 lines | ~62 |
-| 13:57 | Edited aiWork/rrf_k_sweep.py | 5→5 lines | ~45 |
-| 14:01 | Created aiPlans/2026-11-14-rrf-semnale-lexical-semantic.md | — | ~2132 |
-| 14:06 | Edited aiPlans/2026-11-14-rrf-semnale-lexical-semantic.md | 2→2 lines | ~11 |
-| 14:06 | Edited aiPlans/2026-11-14-rrf-semnale-lexical-semantic.md | modified settings() | ~452 |
-| 14:06 | Edited aiPlans/2026-11-14-rrf-semnale-lexical-semantic.md | inline fix | ~26 |
-| 14:06 | Edited aiPlans/2026-11-14-rrf-semnale-lexical-semantic.md | 4.2 → 4.3 | ~5 |
-| 14:06 | Edited aiPlans/2026-11-14-rrf-semnale-lexical-semantic.md | modified 783() | ~197 |
-| 14:06 | Edited aiPlans/2026-11-14-rrf-semnale-lexical-semantic.md | 1→3 lines | ~50 |
-| 14:06 | Edited aiPlans/2026-11-14-rrf-semnale-lexical-semantic.md | 1→2 lines | ~32 |
-<!-- session:ZWRhNWY0MzEtYWNhMC00NDllLTkwMTAtMDdmNWY1YmEwZDQw -->
-| 2026-11-14T12:06:13.431Z | RRF k sweep on eval set (k=10 best, k=60 worse); plan for RRF L/V with SEARCH_RRF_K env setting written | aiWork/rrf_k_sweep.py,aiPlans/2026-11-14-rrf-semnale-lexical-semantic.md | sweep ran read-only; plan only, no production code changed |
-| 14:09 | Edited aiPlans/2026-11-14-rrf-semnale-lexical-semantic.md | 2→2 lines | ~46 |
-| 14:09 | Edited aiPlans/2026-11-14-rrf-semnale-lexical-semantic.md | expanded (+22 lines) | ~525 |
-| 14:09 | Edited aiPlans/2026-11-14-rrf-semnale-lexical-semantic.md | 11→11 lines | ~207 |
+> Archived session: 374b3eae96fe27ccea0ebb22d9f5fafd975405070c38d0ddaf5f1e749d800567
 
 ## Session: 2026-11-14 14:11
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 14:12 | Edited src/backend/ai/search.py | 6→8 lines | ~186 |
-| 14:12 | Edited src/backend/ai/search.py | search() → rank() | ~182 |
-| 14:12 | Edited src/backend/ai/search.py | 3→3 lines | ~75 |
-| 14:12 | Edited src/backend/ai/search.py | 3→2 lines | ~12 |
-| 14:12 | Edited src/backend/ai/search.py | expanded (+7 lines) | ~476 |
-| 14:12 | Edited src/backend/ai/search.py | — | ~0 |
-| 14:12 | Edited src/backend/ai/search.py | 2→3 lines | ~29 |
-| 14:12 | Edited src/backend/ai/search.py | 2→2 lines | ~33 |
-| 14:12 | Edited src/backend/core/score_formula.py | 1→3 lines | ~45 |
-| 14:12 | Edited src/backend/config.py | 2→3 lines | ~22 |
-| 14:12 | Edited src/backend/config.py | 2→4 lines | ~51 |
-| 14:12 | Edited src/backend/config.py | 2→5 lines | ~66 |
-| 14:12 | Edited docker-compose.yaml | 2→3 lines | ~31 |
-| 14:13 | Edited AGENTS.md | 1→2 lines | ~59 |
-| 14:13 | Edited src/backend/reporting/chat.py | "semanticScore" → "semanticSimilarity" | ~20 |
-| 14:13 | Edited src/backend/ai/retrieval.py | 5→5 lines | ~114 |
-| 14:13 | Edited src/frontend/api/types.ts | 1→2 lines | ~39 |
-| 14:13 | Edited src/frontend/components/FragmentsPanel.tsx | 2→2 lines | ~56 |
-| 14:13 | Edited src/frontend/components/FragmentsPanel.tsx | 2→2 lines | ~58 |
-| 14:16 | Edited src/frontend/components/FragmentsPanel.tsx | CSS: 05 | ~88 |
-| 14:56 | Session end: 20 writes across 9 files (search.py, score_formula.py, config.py, docker-compose.yaml, AGENTS.md) | 6 reads | ~6200 tok |
+> Archived session: 705ea159c6e66808fe1ed5217eea2599d630d05f0e8e4390e00299255c2eb3f4
 
 ## Session: 2026-11-14 15:10
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 15:12 | Edited src/backend/ai/resources/generic_query_words.txt | inline fix | ~8 |
-| 15:18 | Created src/backend/ai/resources/generic_query_words.txt | — | ~2122 |
-| 15:19 | Edited src/backend/ai/resources/generic_query_words.txt | 2→3 lines | ~18 |
-| 15:19 | Edited src/backend/ai/resources/generic_query_words.txt | inline fix | ~12 |
-| 15:19 | Edited src/backend/ai/resources/generic_query_words.txt | inline fix | ~12 |
-| 15:19 | Edited src/backend/ai/resources/generic_query_words.txt | 2→2 lines | ~24 |
-| 15:19 | Edited src/backend/ai/resources/generic_query_words.txt | inline fix | ~10 |
-| 15:19 | Edited src/backend/ai/resources/generic_query_words.txt | inline fix | ~8 |
-| 15:19 | Edited src/backend/ai/resources/generic_query_words.txt | inline fix | ~11 |
-| 15:19 | Edited src/backend/ai/resources/generic_query_words.txt | inline fix | ~10 |
-| 15:19 | Edited src/backend/ai/resources/generic_query_words.txt | 7→6 lines | ~72 |
-| 15:33 | Edited src/backend/ai/search.py | inline fix | ~18 |
-| 15:33 | Edited src/backend/ai/search.py | modified _query_words() | ~138 |
-| 15:33 | Edited src/backend/ai/search.py | 1→2 lines | ~40 |
-| 15:33 | Edited src/backend/ai/search.py | _words() → _query_words() | ~38 |
-| 15:33 | Edited src/backend/ai/search.py | inline fix | ~15 |
-| 15:33 | Edited src/backend/ai/search.py | inline fix | ~22 |
-| 15:34 | Edited src/backend/ai/resources/generic_query_words.txt | 1→2 lines | ~23 |
-| 15:38 | Edited src/tests/unit/ai/test_search.py | modified test_generic_words_are_left_out() | ~282 |
-| 15:38 | Edited src/tests/unit/ai/test_search.py | "tratament" → "zorbita" | ~17 |
-| 15:38 | Edited src/tests/unit/ai/test_search.py | inline fix | ~20 |
-| 15:38 | Edited src/tests/unit/ai/test_search.py | 16 → 12 | ~25 |
-| 16:08 | Session end: 22 writes across 3 files (generic_query_words.txt, search.py, test_search.py) | 5 reads | ~5163 tok |
+> Archived session: 14b5e0211d77fcc561e7e13632e3c82e5fd1c245b64832d6ca64ec9120057ac3
 
 ## Session: 2026-11-15 09:11
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 09:15 | Edited AGENTS.md | inline fix | ~14 |
-| 09:23 | Created src/frontend/lib/categorySelection.ts | — | ~376 |
-| 09:23 | Created src/frontend/hooks/useCategories.ts | — | ~548 |
-| 09:30 | Created src/frontend/hooks/useCategories.ts | — | ~642 |
-| 09:30 | Edited src/frontend/hooks/useCategories.ts | inline fix | ~20 |
-| 09:30 | Edited src/frontend/hooks/useCategories.test.tsx | inline fix | ~26 |
-| 09:31 | Edited src/frontend/api/client.ts | 1→4 lines | ~93 |
-| 09:31 | Edited src/frontend/hooks/useCategories.ts | 8→6 lines | ~58 |
-| 09:31 | Edited src/frontend/hooks/useCategories.ts | — | ~0 |
-| 09:31 | Edited src/frontend/hooks/useCategories.ts | inline fix | ~9 |
-| 09:31 | Edited src/frontend/hooks/useCategories.test.tsx | inline fix | ~9 |
-| 09:31 | Edited src/frontend/zz_tmp_app.test.tsx | added nullish coalescing | ~26 |
-| 09:31 | Edited src/frontend/zz_tmp_app.test.tsx | 2→2 lines | ~8 |
+> Archived session: 81dabd00ad6a68f9d429afcf16ee7c9b02a88f6958bb4c62d7110fd4bb9ab02a
 
 ## Session: 2026-11-15 23:24
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: b125957d5cdfb234ef4e32e38083a8cc170752ffe23c74887cb63d96febe9474
 
 ## Session: 2026-11-15 23:44
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 23:45 | Edited src/backend/resources/texts.ro.toml | lexical() → BM25() | ~18 |
-| 23:45 | Edited src/backend/resources/texts.ro.toml | modified cosinus() | ~19 |
-| 23:45 | Edited src/backend/resources/texts.en.toml | "Lexical score (BM25): {sc" → "BM25 rank (L): {rank}" | ~13 |
-| 23:45 | Edited src/backend/resources/texts.en.toml | "Semantic similarity: {sco" → "Cosine rank (V): {rank}" | ~14 |
-| 23:45 | Edited src/backend/ai/retrieval.py | 7→7 lines | ~140 |
-| 23:45 | Edited src/backend/core/contracts.py | inline fix | ~12 |
-| 23:45 | Edited src/backend/reporting/chat.py | 1→2 lines | ~33 |
-| 23:45 | Edited src/frontend/api/types.ts | 4→5 lines | ~87 |
-| 23:45 | Edited src/frontend/components/FragmentsPanel.tsx | CSS: rank, rank | ~100 |
-| 23:45 | Edited src/tests/unit/web/test_web.py | "lexical_bm25" → "lexical_rank" | ~10 |
-| 23:45 | Edited src/tests/unit/web/test_web.py | "lexical_bm25" → "lexical_rank" | ~13 |
-| 23:45 | Edited src/frontend/components/SearchSignals.test.tsx | CSS: semanticRank, lexicalRank | ~13 |
-| 23:45 | Edited src/frontend/components/SearchSignals.test.tsx | modified toHaveTextContent() | ~33 |
-| 23:45 | Edited src/frontend/components/SearchSignals.test.tsx | "Similaritate semantică" → "Rang cosinus" | ~26 |
-| 23:45 | Edited src/frontend/components/SearchSignals.test.tsx | "Scor lexical" → "Rang BM25" | ~15 |
-| 23:45 | Edited src/frontend/components/GeneratePanel.test.tsx | inline fix | ~7 |
-| 23:45 | Edited src/frontend/components/FragmentsPanel.test.tsx | inline fix | ~6 |
-<!-- session:Njg0ZGJjNjYtNTQ5OC00N2Y0LWIzNzAtYzQyM2VhYWEwYjI3 -->
-| 2026-11-15T21:51:25.137Z | Fragments panel shows rank L (BM25) and rank V (cosine) used by the score formula instead of raw BM25 and cosine; lexical_rank/semanticRank passed through retrieval, chat message and UI; text keys renamed | src/backend/ai/retrieval.py,src/backend/reporting/chat.py,src/backend/core/contracts.py,src/backend/resources/texts.ro.toml,src/backend/resources/texts.en.toml,src/frontend/components/FragmentsPanel.tsx,src/frontend/api/types.ts | ruff, tsc, test_web.py and 3 vitest files pass; not checked in browser |
-| 23:57 | Edited src/frontend/components/FragmentsPanel.tsx | 7→6 lines | ~142 |
-| 23:57 | Edited src/frontend/components/SearchSignals.test.tsx | 2→2 lines | ~19 |
-| 23:57 | Edited src/frontend/components/SearchSignals.test.tsx | 2→1 lines | ~15 |
-| 00:14 | Edited src/backend/ai/search.py | modified fragment_ceiling() | ~267 |
-| 00:14 | Edited src/backend/ai/retrieval.py | 3→3 lines | ~18 |
-| 00:14 | Edited src/backend/ai/retrieval.py | modified FRAGMENT() | ~174 |
-| 00:14 | Edited src/backend/ai/retrieval.py | 3→3 lines | ~17 |
-| 00:14 | Edited src/backend/ai/retrieval.py | inline fix | ~11 |
-| 00:14 | Edited src/backend/ai/retrieval.py | 1→4 lines | ~52 |
-| 00:14 | Edited src/tests/unit/web/test_web.py | 2→3 lines | ~67 |
-| 00:15 | Edited src/tests/unit/web/test_web.py | inline fix | ~26 |
-| 00:15 | Edited src/tests/unit/web/test_web.py | 2→2 lines | ~21 |
-| 00:15 | Edited src/tests/unit/web/test_web.py | 6→8 lines | ~148 |
-| 00:15 | Edited src/tests/unit/web/test_web.py | 3→3 lines | ~75 |
-| 00:15 | Edited src/tests/unit/web/test_web.py | 8→8 lines | ~49 |
-| 00:15 | Edited src/tests/unit/web/test_web.py | 9→10 lines | ~138 |
-| 00:15 | Edited src/tests/unit/web/test_web.py | 2→2 lines | ~48 |
-| 00:25 | Session end: 34 writes across 12 files (texts.ro.toml, texts.en.toml, retrieval.py, contracts.py, chat.py) | 3 reads | ~3546 tok |
+> Archived session: 2c0084b4597e1a977676c973b92c30605e4bb8cf76bdc010decabbb8936d709c
 
 ## Session: 2026-11-16 08:49
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: 38eaf579ce848b427d7986675b98ea1b06c84d973243737dc3f1c6fe08fa8d98
 
 ## Session: 2026-11-17 08:52
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 08:54 | Created aiWork/export_safety_current.py | — | ~504 |
-| 08:54 | Created aiWork/export_safety_current.sql | — | ~143 |
-| 08:54 | Created aiWork/safety_counts.sql | — | ~90 |
-| 08:55 | Created aiWork/compare_safety.py | — | ~410 |
-| 08:56 | Created aiWork/inspect_file_format.py | — | ~853 |
-| 08:57 | Created aiWork/sort_check.sql | — | ~80 |
-| 09:01 | Created aiWork/merge_safety.py | — | ~1817 |
-| 09:01 | Created aiWork/rank.sql | — | ~59 |
-| 09:02 | Created aiWork/verify_merge.py | — | ~1068 |
-| 09:02 | Edited aiWork/merge_safety.py | 3→4 lines | ~74 |
-| 09:02 | Edited aiWork/merge_safety.py | modified range() | ~354 |
-| 09:02 | Edited aiWork/merge_safety.py | modified as_file_row() | ~75 |
-| 09:02 | Edited aiWork/merge_safety.py | 2→1 lines | ~4 |
-| 10:23 | Created aiWork/extract_old_rows.py | — | ~455 |
-| 23:09 | Session end: 14 writes across 10 files (export_safety_current.py, export_safety_current.sql, safety_counts.sql, compare_safety.py, inspect_file_format.py) | 7 reads | ~19344 tok |
-| 07:14 | Created aiWork/remove_old_rows.py | — | ~705 |
+> Archived session: 0bc511350fd0994391e087fa515b18abe249cd564f972a333036737e5f32444c
 
 ## Session: 2026-11-23 10:37
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 11:10 | Created aiPlans/2026-11-23-vllm-embeddings-indexare.md | — | ~3378 |
-| 11:10 | Edited aiPlans/2026-11-23-vllm-embeddings-indexare.md | inline fix | ~54 |
-| 11:44 | Created aiPlans/2026-11-23-vllm-embeddings-indexare.md | — | ~4678 |
-<!-- session:YzFkMWRmZjAtYTI2MC00MGE4LTgwZjItNDQ5MWM0NTY0NWQx -->
-| 2026-11-23T09:44:44.848Z | Wrote plan for vLLM embeddings at indexing (rev 2): gate 10x total build time on 10 RO docs (~6.2 MB) with server warm, real DB, TEXT_REPR_VERSION bump at end of phase 0; C1-C5,C7,C8 confirmed, C9-C11 pending | aiPlans/2026-11-23-vllm-embeddings-indexare.md | plan only, no code, nothing run |
-| 11:52 | Edited aiPlans/2026-11-23-vllm-embeddings-indexare.md | 2→3 lines | ~64 |
-| 11:52 | Edited aiPlans/2026-11-23-vllm-embeddings-indexare.md | 9→9 lines | ~138 |
-| 11:52 | Edited aiPlans/2026-11-23-vllm-embeddings-indexare.md | 2→2 lines | ~31 |
-| 11:52 | Edited aiPlans/2026-11-23-vllm-embeddings-indexare.md | inline fix | ~46 |
-| 11:52 | Edited aiPlans/2026-11-23-vllm-embeddings-indexare.md | inline fix | ~38 |
-| 11:52 | Edited aiPlans/2026-11-23-vllm-embeddings-indexare.md | 3→2 lines | ~8 |
-| 11:54 | Edited aiPlans/2026-11-23-vllm-embeddings-indexare.md | modified complete() | ~435 |
-| 12:00 | Edited aiPlans/2026-11-23-vllm-embeddings-indexare.md | modified Durate() | ~392 |
-| 14:04 | Created aiWork/vllm-embed/prep.py | — | ~920 |
-| 14:04 | Edited aiWork/vllm-embed/prep.py | 3→7 lines | ~42 |
-| 14:04 | Edited aiWork/vllm-embed/prep.py | removed 3 lines | ~5 |
-| 15:15 | Created aiWork/vllm-embed/rezultate-benchmark.md | — | ~980 |
-| 15:20 | Edited aiPlans/2026-11-23-vllm-embeddings-indexare.md | modified Status() | ~104 |
-| 15:20 | Edited aiPlans/2026-11-23-vllm-embeddings-indexare.md | inline fix | ~111 |
-| 15:20 | Edited aiPlans/2026-11-23-vllm-embeddings-indexare.md | 4→5 lines | ~290 |
-| 15:20 | Edited aiPlans/2026-11-23-vllm-embeddings-indexare.md | expanded (+17 lines) | ~363 |
-| 15:20 | Edited aiPlans/2026-11-23-vllm-embeddings-indexare.md | modified 0() | ~50 |
-| 15:20 | Edited src/backend/config.py | inline fix | ~10 |
-| 15:21 | Edited src/backend/config.py | 3→8 lines | ~141 |
-| 15:21 | Edited src/backend/config.py | 2→4 lines | ~72 |
-| 15:21 | Edited src/backend/config.py | 1→5 lines | ~104 |
-| 15:21 | Edited src/backend/ai/embedding_model.py | added 2 import(s) | ~188 |
-| 15:21 | Edited src/backend/ai/embedding_model.py | modified vllm_embed_url() | ~90 |
-| 15:22 | Edited src/backend/ai/embedding_model.py | modified __init__() | ~1030 |
-| 15:22 | Created src/backend/ai/vllm_embed_server.py | — | ~1331 |
-| 15:22 | Edited src/scripts/build_hybrid_index.py | modified _embedding_runtime() | ~273 |
-| 15:23 | Edited src/scripts/build_hybrid_index.py | modified _embedding_runtime() | ~194 |
-| 15:23 | Edited src/scripts/build_hybrid_index.py | 1→2 lines | ~53 |
-| 15:23 | Edited src/scripts/build_hybrid_index.py | 3→3 lines | ~61 |
-| 15:23 | Edited docker-compose.yaml | modified Ada() | ~637 |
-| 15:23 | Edited docker-compose.yaml | 1→3 lines | ~62 |
-| 15:23 | Edited src/scripts/vllm_supervisor.py | inline fix | ~15 |
-| 15:24 | Edited README.md | 15→13 lines | ~401 |
-| 15:24 | Edited README.md | expanded (+6 lines) | ~441 |
-| 15:24 | Edited README.md | inline fix | ~23 |
-| 15:24 | Edited README.md | inline fix | ~15 |
-| 15:31 | Edited aiPlans/2026-11-23-vllm-embeddings-indexare.md | 1→4 lines | ~108 |
-| 15:41 | Created src/backend/ai/vllm_embed_server.py | — | ~1626 |
-| 16:17 | Edited src/scripts/build_hybrid_index.py | 1→2 lines | ~48 |
+> Archived session: 8e5521e0f16bd48e21e524960cd79904bdda883c1816b10aeef07563e66d8cca
 
 ## Session: 2026-11-23 17:16
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 17:26 | Created aiWork/emb4b/dump.py | — | ~599 |
-| 17:27 | Created aiWork/emb4b/embed4b.py | — | ~701 |
-| 17:28 | Created aiWork/emb4b/compare.py | — | ~1893 |
-| 17:43 | Edited docker-compose.yaml | 2→2 lines | ~16 |
-| 17:43 | Edited docker-compose.yaml | 1→3 lines | ~86 |
-| 17:44 | Edited .claude/skills/medicina-engineering/embeddings-engineering.md | inline fix | ~31 |
-| 17:46 | Edited aiWork/emb4b/compare.py | modified exists() | ~203 |
-| 17:54 | Created aiWork/emb4b/bench_tokens.py | — | ~590 |
-| 17:59 | Edited docker-compose.yaml | 3→5 lines | ~70 |
-| 18:17 | Created aiWork/emb4b/run_rest.sh | — | ~544 |
-| 20:41 | Created aiWork/emb4b/bootstrap.py | — | ~392 |
-| 23:31 | Edited docker-compose.yaml | 1→2 lines | ~59 |
-| 23:31 | Edited docker-compose.yaml | 2→2 lines | ~22 |
-| 00:33 | Session end: 13 writes across 8 files (dump.py, embed4b.py, compare.py, docker-compose.yaml, embeddings-engineering.md) | 6 reads | ~5581 tok |
-| 00:33 | Session end: 42 writes across 10 files (2026-11-23-vllm-embeddings-indexare.md, prep.py, rezultate-benchmark.md, config.py, embedding_model.py) | 10 reads | ~28832 tok |
-| 11:45 | Created aiPlans/2026-11-24-qwen3-embedding-4b.md | — | ~2223 |
-| 11:47 | Edited aiPlans/2026-11-24-qwen3-embedding-4b.md | modified Status() | ~67 |
-| 11:47 | Edited aiPlans/2026-11-24-qwen3-embedding-4b.md | 1→3 lines | ~77 |
-| 11:47 | Edited aiPlans/2026-11-24-qwen3-embedding-4b.md | expanded (+22 lines) | ~418 |
-| 11:51 | Created aiPlans/2026-11-24-qwen3-embedding-4b.md | — | ~2801 |
-| 11:54 | Created aiWork/emb4b/latency.py | — | ~588 |
-| 11:54 | Created aiWork/emb4b/phase0.sh | — | ~509 |
-| 11:54 | Created aiWork/emb4b/scan_sql.py | — | ~831 |
-| 14:07 | Created aiWork/emb4b/ollama_queries.py | — | ~756 |
+> Archived session: f292e4f83c99430a55bfdd1943506a478fc6606c33b3c3c86ea530aba573ca6b
 
 ## Session: 2026-11-24 14:50
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 14:52 | Created src/backend/ai/embedding_model.py | — | ~2668 |
-| 14:53 | Edited src/backend/ai/search.py | inline fix | ~15 |
-| 14:53 | Edited src/backend/config.py | 4→2 lines | ~45 |
-| 14:53 | Edited src/backend/config.py | modified in() | ~56 |
-| 14:53 | Edited src/backend/config.py | reduced (-6 lines) | ~97 |
-| 14:53 | Edited src/backend/config.py | — | ~0 |
-| 14:54 | Edited src/scripts/build_hybrid_index.py | modified _embedding_runtime() | ~184 |
-| 14:54 | Edited src/scripts/build_hybrid_index.py | modified _embedding_runtime() | ~70 |
-| 14:54 | Edited src/scripts/build_hybrid_index.py | instead() → server() | ~38 |
-| 14:54 | Edited src/scripts/build_hybrid_index.py | inline fix | ~17 |
-| 14:54 | Edited src/backend/ai/embedding_model.py | modified is_query_model() | ~116 |
-| 14:54 | Edited src/backend/ai/vllm_embed_server.py | modified except() | ~105 |
-| 14:54 | Edited src/backend/ai/vllm_embed_server.py | inline fix | ~24 |
-| 14:55 | Edited src/backend/ai/vllm_embed_server.py | 1→2 lines | ~32 |
-| 14:55 | Edited src/backend/ai/model_runtime.py | 1→6 lines | ~74 |
-| 14:55 | Edited src/backend/ai/model_runtime.py | added 1 import(s) | ~28 |
-| 14:55 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~67 |
-| 14:55 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~69 |
-| 14:56 | Edited src/backend/core/score_formula.py | "4*P1+2*P2+(K+1)/(K+L)+(K+" → "4*P1+2*P2+(K+1)/(K+L)+2*(" | ~18 |
-| 14:56 | Edited docker-compose.yaml | inline fix | ~18 |
-| 14:56 | Edited src/backend/ai/search.py | 7→6 lines | ~150 |
-| 14:58 | Edited docker-compose.yaml | — | ~0 |
-| 14:58 | Edited docker-compose.yaml | 2→3 lines | ~73 |
-| 14:58 | Edited docker-compose.yaml | modified W() | ~348 |
-| 14:58 | Edited docker-compose.yaml | 2→2 lines | ~26 |
-| 14:58 | Edited docker-compose.yaml | 32 → 24 | ~14 |
-| 15:04 | Edited src/tests/unit/ai/test_search.py | 2→2 lines | ~48 |
-| 15:07 | Edited aiPlans/2026-11-24-qwen3-embedding-4b.md | modified Status() | ~73 |
-<!-- session:NjcxODE1MzItNWVkZC00ZGQ2LThiMzgtMDQzNzM1ODFiN2Jl -->
-| 2026-11-24T13:11:38.777Z | Qwen3-Embedding-4B phase 1: 4B profile (2560), OllamaQueryEmbedding CPU for questions, FastEmbed/EMBEDDING_DEVICE/VLLM_EMBED_BATCH_SIZE removed, formula 2*V, compose/.env/docs/tests adapted, Windows locks regenerated | src/backend/ai/embedding_model.py,src/backend/config.py,src/scripts/build_hybrid_index.py,docker-compose.yaml,pyproject.toml,README.md | ruff, mypy and 453 unit tests pass; integration not run (Docker denied); Linux locks stale |
-| 16:25 | Session end: 28 writes across 12 files (embedding_model.py, search.py, config.py, build_hybrid_index.py, vllm_embed_server.py) | 8 reads | ~9937 tok |
-| 16:50 | Edited src/scripts/evaluate_retrieval.py | 2→5 lines | ~121 |
-| 16:50 | Edited src/scripts/evaluate_retrieval.py | inline fix | ~23 |
-| 16:50 | Edited src/scripts/evaluate_retrieval.py | score() → terms() | ~72 |
+> Archived session: 94acccb1e18f8a0cf46deea8c2389d2cc1593b7f1a0f080ac2a343cff62e85a1
 
 ## Session: 2026-11-24 16:54
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 16:58 | Edited src/scripts/vllm_supervisor.py | expanded (+6 lines) | ~211 |
-| 16:58 | Edited src/scripts/vllm_supervisor.py | 3→8 lines | ~116 |
-| 16:59 | Edited src/scripts/vllm_supervisor.py | 2→4 lines | ~70 |
-| 16:59 | Edited src/scripts/vllm_supervisor.py | added error handling | ~611 |
-| 16:59 | Edited docker-compose.yaml | 2→3 lines | ~63 |
-| 16:59 | Edited docker-compose.yaml | 3→4 lines | ~79 |
-| 16:59 | Edited docker-compose.yaml | 4→8 lines | ~82 |
-| 16:59 | Edited docker-compose.yaml | 1→2 lines | ~36 |
-| 16:59 | Edited src/backend/ai/model_runtime.py | 6→7 lines | ~150 |
-| 16:59 | Edited src/backend/ai/model_runtime.py | 4→8 lines | ~162 |
-| 16:59 | Edited src/backend/ai/model_runtime.py | added error handling | ~74 |
-| 17:03 | Created aiPlans/2026-11-24-ollama-gpu-si-model-embeddings-chat.md | — | ~2255 |
-<!-- session:ODg0YzMwNzItZTIzNi00YzA2LTk2MWUtMjUzYWY2ZWQ1NThm -->
-| 2026-11-24T15:21:43.043Z | vllm-supervisor unloads host Ollama GPU models (size_vram>0) before every vLLM start, 409 OLLAMA_GPU_BUSY after 30 s; index build no longer refuses on Ollama. Chat: before semantic search the UI checks /api/embedding-model and loads the Ollama query model with a temporary indicator. Plan in aiPlans/2026-11-24-ollama-gpu-si-model-embeddings-chat.md | src/scripts/vllm_supervisor.py,docker-compose.yaml,src/backend/ai/model_runtime.py,src/backend/ai/vllm_embed_server.py,src/backend/ai/embedding_model.py,src/backend/ai/search.py,src/backend/web/main.py,src/frontend/hooks/useConversation.ts,src/frontend/App.tsx | ruff clean, vitest 58 passed, npm build ok, pytest unit running; not verified live |
-| 17:46 | Session end: 12 writes across 4 files (vllm_supervisor.py, docker-compose.yaml, model_runtime.py, 2026-11-24-ollama-gpu-si-model-embeddings-chat.md) | 4 reads | ~5196 tok |
+> Archived session: 34239f50a27e6c9bcc37a6589973d616b6094e97ab9d0797ac7e7afa47b41902
 
 ## Session: 2026-11-24 18:13
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 18:17 | Edited src/backend/config.py | 2→4 lines | ~66 |
-| 18:17 | Edited src/backend/config.py | 3→6 lines | ~79 |
-| 18:17 | Edited src/backend/config.py | modified _unit_float() | ~113 |
-| 18:17 | Edited src/backend/ai/search.py | 3→3 lines | ~25 |
-| 18:17 | Edited src/backend/ai/search.py | 1→2 lines | ~38 |
-| 18:17 | Edited src/backend/ai/search.py | 2→4 lines | ~87 |
-| 18:17 | Edited docker-compose.yaml | 2→3 lines | ~34 |
-| 18:17 | Edited src/frontend/components/FragmentsPanel.tsx | CSS: 90 | ~96 |
-| 18:17 | Edited README.md | 1→2 lines | ~103 |
-| 18:18 | Edited src/backend/ai/search.py | expanded (+6 lines) | ~186 |
-| 18:18 | Edited src/backend/ai/search.py | 1→2 lines | ~49 |
-| 18:18 | Edited src/tests/integration/test_search.py | expanded (+9 lines) | ~141 |
-| 18:18 | Edited src/tests/integration/test_search.py | added 1 import(s) | ~24 |
-| 18:21 | Edited src/frontend/components/FragmentsPanel.tsx | "> ${value.toFixed(2)}" → "≥ ${Math.round(value * 10" | ~17 |
-| 18:22 | Edited src/frontend/components/FragmentsPanel.tsx | inline fix | ~30 |
-| 18:22 | Edited README.md | inline fix | ~34 |
-| 18:24 | Edited src/frontend/components/FragmentsPanel.tsx | inline fix | ~12 |
-| 22:14 | Session end: 17 writes across 6 files (config.py, search.py, docker-compose.yaml, FragmentsPanel.tsx, README.md) | 2 reads | ~1143 tok |
+> Archived session: ef6f02afc768fe8651da034bd5e0eaaa437233cf79e00deb5d11c12afee0f0a1
 
 ## Session: 2026-11-24 23:10
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 23:11 | Edited src/frontend/App.tsx | 3→3 lines | ~50 |
-| 23:11 | Edited src/frontend/App.tsx | 3→3 lines | ~16 |
-| 23:11 | Edited src/frontend/styles.css | CSS: cursor, margin-bottom, display | ~66 |
-| 23:14 | Edited src/frontend/components/FragmentsPanel.tsx | modified applyFilters() | ~499 |
-| 23:14 | Edited src/frontend/components/FragmentsPanel.tsx | added nullish coalescing | ~629 |
-| 23:14 | Edited src/frontend/components/FragmentsPanel.tsx | inline fix | ~18 |
-| 23:14 | Edited src/frontend/components/FragmentsPanel.tsx | inline fix | ~20 |
-| 23:14 | Edited src/frontend/components/FragmentsPanel.tsx | inline fix | ~16 |
-| 23:14 | Edited src/frontend/components/FragmentsPanel.tsx | inline fix | ~16 |
-| 23:14 | Edited src/frontend/components/FragmentsPanel.tsx | inline fix | ~16 |
-| 23:15 | Edited src/frontend/components/FragmentsPanel.tsx | 8→8 lines | ~202 |
-| 23:30 | Edited src/frontend/styles.css | CSS: font-weight | ~13 |
+> Archived session: 47582c014aae73e1639f5f542c88a45cdf35ffffcb796a23836d82f6969fb776
 
 ## Session: 2026-11-24 23:56
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 00:03 | Session end: 12 writes across 3 files (App.tsx, styles.css, FragmentsPanel.tsx) | 1 reads | ~1914 tok |
-| 08:17 | Edited src/backend/web/main.py | modified _catalog_counts() | ~195 |
-| 08:18 | Edited src/frontend/api/types.ts | 3→6 lines | ~57 |
-| 08:18 | Edited src/frontend/hooks/useCategories.ts | 1→3 lines | ~42 |
-| 08:18 | Edited src/frontend/App.tsx | inline fix | ~25 |
-| 08:18 | Edited src/frontend/App.tsx | CSS: documents, conditions, herbs | ~138 |
-<!-- session:MGM1NmI1OGMtMzM1Zi00ZDc3LWJiNTctZjU4MzYzZTZmNzU0 -->
-| 2026-11-25T06:21:03.305Z | Hero greens deepened to forest tones; Sources note shows document/condition/product counts from /api/categories (conditionCount, herbCount via COUNT(*)); new text key app_data_usage_sources_counts_text; data usage title renamed; category summary title uses nature-primary. Local Vite reads texts from the deployed backend, so a new text key blanks the page until the container is rebuilt. | src/frontend/styles.css,src/backend/web/main.py,src/backend/resources/texts.ro.toml,src/backend/resources/texts.en.toml,src/backend/core/text_contract.py,src/frontend/lib/texts.generated.ts,src/frontend/App.tsx,src/frontend/hooks/useCategories.ts,src/frontend/api/types.ts | ruff, tsc, selected backend tests and 58 frontend tests pass; counts not seen in browser; container rebuild pending (user) |
+> Archived session: 9d4c272abd3ace6c54ffac2a13d45528d8c5b00a34199744d70c522677f019f9
 
 ## Session: 2026-11-25 08:36
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 08:48 | Created aiPlans/plan-siguranta-herbs-in-raport.md | — | ~2911 |
-| 08:52 | Edited aiPlans/plan-siguranta-herbs-in-raport.md | chat() → toare() | ~201 |
-| 08:52 | Edited aiPlans/plan-siguranta-herbs-in-raport.md | 1→5 lines | ~138 |
-| 08:52 | Edited aiPlans/plan-siguranta-herbs-in-raport.md | 15→12 lines | ~106 |
-| 08:52 | Edited aiPlans/plan-siguranta-herbs-in-raport.md | 10→12 lines | ~231 |
-| 08:52 | Edited aiPlans/plan-siguranta-herbs-in-raport.md | 3→5 lines | ~97 |
-| 08:52 | Edited aiPlans/plan-siguranta-herbs-in-raport.md | 2→3 lines | ~65 |
-| 09:09 | Edited src/backend/core/contracts.py | expanded (+14 lines) | ~167 |
-| 09:12 | Edited src/backend/reporting/chat.py | 2→3 lines | ~29 |
-| 09:12 | Edited src/backend/reporting/chat.py | modified not() | ~313 |
-| 09:12 | Edited src/backend/reporting/chat.py | added 1 import(s) | ~29 |
-| 09:12 | Edited src/backend/reporting/chat.py | 2→2 lines | ~20 |
-| 09:12 | Edited src/backend/reporting/chat.py | added 1 import(s) | ~34 |
-| 09:13 | Edited src/backend/core/conversation.py | 3→4 lines | ~28 |
-| 09:13 | Edited src/backend/core/conversation.py | added 1 import(s) | ~34 |
-| 09:13 | Edited src/backend/core/conversation.py | 2→4 lines | ~81 |
-| 09:13 | Edited src/backend/core/conversation.py | expanded (+6 lines) | ~153 |
-| 09:13 | Edited src/backend/core/conversation.py | 5→6 lines | ~67 |
-| 09:13 | Edited src/backend/web/main.py | 2→4 lines | ~70 |
-| 09:13 | Edited src/backend/web/main.py | 1→5 lines | ~36 |
-| 09:13 | Edited src/backend/web/dependencies.py | 1→2 lines | ~32 |
-| 09:13 | Edited src/backend/web/dependencies.py | 2→3 lines | ~21 |
-| 09:19 | Edited src/tests/unit/reporting/test_assets.py | modified B6() | ~125 |
-| 09:25 | Edited src/backend/reporting/service.py | 4→5 lines | ~37 |
-| 09:25 | Edited src/backend/reporting/service.py | 2→3 lines | ~33 |
-| 09:25 | Edited src/backend/reporting/service.py | added 1 import(s) | ~18 |
-| 09:25 | Edited src/backend/reporting/service.py | added 1 import(s) | ~32 |
-| 09:25 | Edited src/tests/unit/web/test_web.py | modified index() | ~194 |
-<!-- session:NWZmOTYyM2ItNzZmYS00MjFiLWI4YjYtZmEyY2JkMjNkZDIy -->
-| 2026-11-25T07:33:59.272Z | Report section 5 now lists DB herb safety messages (one bullet per product from uz_intern/uz_extern labels, type prefix), no chips, alphabetical, same snapshot in chat and PDF | src/backend/ai/herb_safety.py,src/backend/reporting/*.py,src/backend/core/conversation.py,src/backend/core/contracts.py,src/backend/web/main.py,src/backend/web/dependencies.py | ruff, mypy, 684 unit tests pass; not run against real DB |
-| 11:05 | Edited src/backend/reporting/chat.py | modified not() | ~170 |
-| 11:05 | Edited src/backend/reporting/chat.py | 4→5 lines | ~68 |
-| 11:05 | Edited src/backend/reporting/chat.py | 3→4 lines | ~39 |
-| 11:05 | Edited src/tests/unit/web/test_web.py | modified index() | ~93 |
+> Archived session: aea8aa69252fdfe6216ac281dd0fb2a8b247533959876eff797cb2c06991ec24
 
 ## Session: 2026-11-25 11:18
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 11:21 | Created aiPlans/2026-11-25-ultimul-model-raport-in-panou.md | — | ~1636 |
-| 11:21 | Edited aiPlans/2026-11-25-ultimul-model-raport-in-panou.md | 3→3 lines | ~70 |
-| 11:21 | Edited aiPlans/2026-11-25-ultimul-model-raport-in-panou.md | 5→6 lines | ~70 |
-| 11:21 | Edited aiPlans/2026-11-25-ultimul-model-raport-in-panou.md | 5→7 lines | ~125 |
-| 11:21 | Edited aiPlans/2026-11-25-ultimul-model-raport-in-panou.md | panou() → selector() | ~71 |
-<!-- session:MTYwNTI4OTEtYTUwNS00NjI3LTkxYzctMTk0ZjAyZDQzM2Iy -->
-| 2026-11-25T09:27:13.524Z | Last published report model kept in ReportGenerationService memory, sent as lastReportModel in /api/report-models (admin), shown in GeneratePanel under characters | src/backend/core/report_generation.py,src/backend/web/main.py,src/frontend/components/GeneratePanel.tsx,src/frontend/api/types.ts,src/frontend/hooks/useConversation.ts,src/frontend/hooks/useReportGeneration.ts | frontend typecheck and vitest pass; python checks running |
-| 11:30 | Edited aiPlans/2026-11-25-ultimul-model-raport-in-panou.md | 1→2 lines | ~51 |
+> Archived session: 9ca79e6b4d2debad551f0aa9f3321fe8e7b831c7684183eb7699e168747842b0
 
 ## Session: 2026-11-25 11:42
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 12:10 | Created aiplans/2026-11-25-integrare-colibri-qwen38-flash-next.md | — | ~2038 |
-| 12:10 | Created aiWork/colibri_bench.py | — | ~1648 |
-| 12:57 | Edited aiplans/2026-11-25-integrare-colibri-qwen38-flash-next.md | 1→3 lines | ~68 |
-| 12:57 | Edited aiplans/2026-11-25-integrare-colibri-qwen38-flash-next.md | modified decis() | ~960 |
-<!-- session:YWI3NjFlMWItMzg3My00MDY4LTkzMjItNTc1MTM5MTViNDk5 -->
-| 2026-11-25T10:58:05.559Z | Colibri research + install: Qwen3.8-Flash-Next UD-Q2_0 chosen, Colibri v2.2.0 CUDA in C:\Colibri, integration plan written, speed measured (~4 tok/s decode, ~10 tok/s prompt, Romanian very good) | aiplans/2026-11-25-integrare-colibri-qwen38-flash-next.md,aiWork/colibri_bench.py | benchmark ran 5 times; no app code changed; vLLM restarted, Ollama left for user |
-| 13:08 | Created aiplans/2026-11-25-integrare-colibri-qwen38-flash-next.md | — | ~4540 |
-| 13:25 | Edited aiplans/2026-11-25-integrare-colibri-qwen38-flash-next.md | 1→2 lines | ~37 |
-| 13:25 | Edited aiplans/2026-11-25-integrare-colibri-qwen38-flash-next.md | inline fix | ~22 |
-| 13:25 | Edited aiplans/2026-11-25-integrare-colibri-qwen38-flash-next.md | modified Colibri() | ~138 |
-| 13:25 | Edited aiplans/2026-11-25-integrare-colibri-qwen38-flash-next.md | expanded (+6 lines) | ~158 |
-| 13:25 | Edited aiplans/2026-11-25-integrare-colibri-qwen38-flash-next.md | modified automata() | ~125 |
-| 13:25 | Edited aiplans/2026-11-25-integrare-colibri-qwen38-flash-next.md | cloud() → azi() | ~87 |
-| 13:25 | Edited aiplans/2026-11-25-integrare-colibri-qwen38-flash-next.md | 1→2 lines | ~46 |
-| 13:25 | Edited aiplans/2026-11-25-integrare-colibri-qwen38-flash-next.md | 4→4 lines | ~82 |
-| 13:25 | Edited aiplans/2026-11-25-integrare-colibri-qwen38-flash-next.md | modified model() | ~38 |
-| 13:25 | Edited aiplans/2026-11-25-integrare-colibri-qwen38-flash-next.md | 2→2 lines | ~35 |
-| 13:25 | Edited aiplans/2026-11-25-integrare-colibri-qwen38-flash-next.md | expanded (+6 lines) | ~146 |
-| 13:25 | Edited aiplans/2026-11-25-integrare-colibri-qwen38-flash-next.md | 2→2 lines | ~45 |
-| 13:25 | Edited aiplans/2026-11-25-integrare-colibri-qwen38-flash-next.md | 13→9 lines | ~165 |
-| 13:25 | Edited aiplans/2026-11-25-integrare-colibri-qwen38-flash-next.md | modified Q3() | ~57 |
-| 13:29 | Created src/scripts/colibri_host_agent.py | — | ~4334 |
-| 13:30 | Edited src/scripts/colibri_host_agent.py | modified _arguments() | ~78 |
-| 13:30 | Edited src/scripts/colibri_host_agent.py | modified main() | ~147 |
-| 13:30 | Created src/scripts/colibri_agent_startup.ps1 | — | ~622 |
-| 13:34 | Edited src/backend/core/contracts.py | modified __call__() | ~373 |
-| 13:34 | Edited src/backend/core/models.py | 4→6 lines | ~79 |
-| 13:34 | Edited src/backend/core/models.py | 3→4 lines | ~46 |
-| 13:34 | Edited src/backend/core/sessions.py | modified generation_resource_check() | ~297 |
-| 13:40 | Created src/frontend/components/ModelWarmupDialog.tsx | — | ~1798 |
-| 13:40 | Edited src/frontend/styles.css | expanded (+6 lines) | ~170 |
-| 13:40 | Edited docker-compose.yaml | 2→6 lines | ~132 |
-| 13:42 | Edited AGENTS.md | expanded (+6 lines) | ~205 |
-<!-- session:YWI3NjFlMWItMzg3My00MDY4LTkzMjItNTc1MTM5MTViNDk5 -->
-| 2026-11-25T11:47:38.849Z | Implemented Colibri report model colibri-qwen3.8-flash-next:125b: host agent + logon task, provider/client, runtime unload + RAM/VRAM check + user decision (awaiting_resources), decision route, dialog, texts, .env/compose/README/AGENTS | src/scripts/colibri_host_agent.py,src/scripts/colibri_agent_startup.ps1,src/backend/ai/model_runtime.py,src/backend/core/report_generation.py,src/backend/ai/client.py,src/backend/ai/providers.py,src/backend/config.py,src/backend/core/report_models.py,src/frontend/components/ModelWarmupDialog.tsx | ruff/mypy/453 unit/58 frontend tests pass; agent reachable from container; full UI report not run (container not rebuilt) |
-| 14:01 | Edited src/scripts/colibri_host_agent.py | 4→8 lines | ~118 |
-| 14:58 | Edited src/scripts/colibri_host_agent.py | modified _server_environment() | ~182 |
-| 15:02 | Edited src/scripts/colibri_host_agent.py | 1→4 lines | ~75 |
-| 15:30 | Session end: 32 writes across 9 files (plan-siguranta-herbs-in-raport.md, contracts.py, chat.py, conversation.py, main.py) | 7 reads | ~10103 tok |
-| 15:30 | Session end: 6 writes across 1 files (2026-11-25-ultimul-model-raport-in-panou.md) | 1 reads | ~2166 tok |
+> Archived session: a78e639469a619b469fd45de3615c4edbd1234e2eedba38f11b52346eaa023f4
 
 ## Session: 2026-11-25 15:35
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 15:56 | Edited src/scripts/colibri_host_agent.py | expanded (+11 lines) | ~217 |
-| 15:56 | Edited src/scripts/colibri_host_agent.py | 2→4 lines | ~79 |
-| 15:56 | Edited src/scripts/colibri_host_agent.py | expanded (+8 lines) | ~146 |
-| 15:56 | Edited src/scripts/colibri_host_agent.py | 1→2 lines | ~50 |
-| 15:56 | Edited src/scripts/colibri_host_agent.py | 2→4 lines | ~73 |
-| 15:56 | Edited src/scripts/colibri_host_agent.py | 4→5 lines | ~34 |
-| 15:56 | Edited src/scripts/colibri_host_agent.py | 7→8 lines | ~81 |
-| 15:58 | Edited src/scripts/colibri_host_agent.py | 5→7 lines | ~119 |
-| 15:58 | Edited src/scripts/colibri_host_agent.py | modified prefill_extra_gb() | ~125 |
-| 15:58 | Edited src/scripts/colibri_host_agent.py | inline fix | ~24 |
-| 15:58 | Edited src/scripts/colibri_host_agent.py | 1→3 lines | ~39 |
-| 16:19 | Session end: 34 writes across 11 files (2026-11-25-integrare-colibri-qwen38-flash-next.md, colibri_bench.py, colibri_host_agent.py, colibri_agent_startup.ps1, contracts.py) | 12 reads | ~28749 tok |
-| 18:42 | Edited README.md | inline fix | ~107 |
-| 18:42 | Edited README.md | inline fix | ~188 |
-| 18:43 | Created aiplans/2026-11-25-performanta-colibri.md | — | ~1997 |
-<!-- session:YzY1NTg5ZDYtNmI0MS00MDAwLTk2MjUtNjIyM2Y0Nzg3ODA2 -->
-| 2026-11-25T16:45:04.319Z | Colibri prefill analysis: Q38_PREFILL_BATCH_ROWS=32 default made the CPU recompute routed experts per 32 rows; agent --prefill-rows (default 2048, workspace 0.5 MiB/row, RAM minimum +0.46 GB); measured 8.5 -> 28.7 tok/s prompt on 3k tokens; analysis doc and README updated | src/scripts/colibri_host_agent.py,README.md,aiplans/2026-11-25-performanta-colibri.md | ruff clean; benchmarks measured on host; agent restart and UI report not verified |
-| 18:46 | Edited aiplans/2026-11-25-performanta-colibri.md | modified GGUF() | ~96 |
-| 18:48 | Edited aiplans/2026-11-25-performanta-colibri.md | modified 1() | ~223 |
-| 18:48 | Edited aiplans/2026-11-25-performanta-colibri.md | 1→5 lines | ~105 |
-| 18:48 | Edited src/backend/core/report_models.py | 4→5 lines | ~128 |
-| 21:06 | Edited src/backend/core/report_models.py | 3→5 lines | ~116 |
-| 21:07 | Edited aiplans/2026-11-25-performanta-colibri.md | 1→2 lines | ~31 |
-| 21:07 | Edited aiplans/2026-11-25-performanta-colibri.md | 1→3 lines | ~70 |
-| 21:07 | Edited aiplans/2026-11-25-performanta-colibri.md | 4→4 lines | ~87 |
-| 21:29 | Session end: 22 writes across 4 files (colibri_host_agent.py, README.md, 2026-11-25-performanta-colibri.md, report_models.py) | 10 reads | ~14473 tok |
-| 22:06 | Edited src/scripts/colibri_host_agent.py | added 1 import(s) | ~15 |
-| 22:06 | Edited src/scripts/colibri_host_agent.py | expanded (+6 lines) | ~135 |
-| 22:06 | Edited src/scripts/colibri_host_agent.py | modified stop() | ~63 |
-| 22:06 | Edited src/scripts/colibri_host_agent.py | added error handling | ~256 |
-| 22:25 | Edited src/scripts/colibri_host_agent.py | added error handling | ~368 |
-| 22:25 | Edited src/scripts/colibri_host_agent.py | modified check() | ~56 |
-| 22:25 | Edited src/scripts/colibri_host_agent.py | 2→7 lines | ~84 |
-| 23:00 | Edited src/scripts/colibri_host_agent.py | expanded (+9 lines) | ~242 |
-| 23:00 | Edited src/scripts/colibri_host_agent.py | 1→2 lines | ~16 |
-| 23:00 | Edited src/scripts/colibri_host_agent.py | 2→6 lines | ~87 |
-| 23:11 | Edited src/scripts/colibri_host_agent.py | much() → 501() | ~106 |
-| 23:12 | Edited src/scripts/colibri_host_agent.py | 5→5 lines | ~139 |
-| 23:12 | Edited README.md | inline fix | ~101 |
-| 23:12 | Edited README.md | 2→4 lines | ~310 |
-| 23:12 | Edited README.md | "coli plan" → "s WSL VM and compacts its" | ~100 |
-| 23:13 | Edited src/backend/core/report_models.py | 3→3 lines | ~77 |
-| 23:13 | Edited aiplans/2026-11-25-performanta-colibri.md | expanded (+68 lines) | ~1172 |
+> Archived session: a68615f4ec2cdb127ec98f7e9f4f2bbc8b419c3244a831a20e8f33639c3ff193
 
 ## Session: 2026-11-26 07:18
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 08:02 | Edited src/scripts/colibri_host_agent.py | expanded (+7 lines) | ~124 |
-| 08:02 | Edited src/scripts/colibri_host_agent.py | modified adaptive_cap() | ~114 |
-| 08:02 | Edited src/scripts/colibri_host_agent.py | 3→4 lines | ~80 |
-| 08:02 | Edited src/scripts/colibri_host_agent.py | inline fix | ~28 |
-| 08:02 | Edited src/scripts/colibri_host_agent.py | modified head() | ~143 |
-| 08:23 | Edited src/scripts/colibri_host_agent.py | 1→3 lines | ~56 |
-| 08:26 | Edited src/scripts/colibri_host_agent.py | added error handling | ~148 |
-| 08:27 | Edited src/scripts/colibri_host_agent.py | running() → poll() | ~113 |
-| 08:27 | Edited src/scripts/colibri_host_agent.py | 1→2 lines | ~16 |
-| 08:27 | Edited src/scripts/colibri_host_agent.py | added 1 import(s) | ~12 |
-| 08:27 | Edited README.md | "coli.cmd import" → "coli import" | ~135 |
-| 08:27 | Edited README.md | modified short() | ~275 |
-| 10:21 | Edited src/scripts/vllm_supervisor.py | 4→4 lines | ~83 |
-| 10:21 | Edited src/scripts/vllm_supervisor.py | 2→7 lines | ~105 |
-| 10:21 | Edited src/scripts/vllm_supervisor.py | added error handling | ~353 |
-| 10:21 | Edited src/scripts/vllm_supervisor.py | 2→3 lines | ~34 |
-| 10:22 | Edited src/backend/ai/vllm_embed_server.py | 2→3 lines | ~65 |
-| 10:22 | Edited src/backend/ai/vllm_embed_server.py | 3→6 lines | ~82 |
-| 10:22 | Edited src/backend/ai/model_runtime.py | 1→2 lines | ~45 |
-| 10:22 | Edited src/scripts/colibri_host_agent.py | modified start_ollama() | ~88 |
-| 10:23 | Edited README.md | inline fix | ~169 |
+> Archived session: 156b98fad0b5a2fb49900ac93ddb6dcd784f5c8bfd9a8549645be32ba8193a69
 
 ## Session: 2026-11-26 10:25
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: 0b7c0747c384e1d9ba7db1fc2236d2a263bc3bcb14f9b916a801a867e502f1de
 
 ## Session: 2026-11-26 10:35
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 10:49 | Edited src/backend/ai/providers.py | modified 4b() | ~151 |
-| 10:49 | Edited src/backend/ai/condition_ai.py | inline fix | ~23 |
-| 10:49 | Edited src/backend/ai/condition_ai.py | 2→3 lines | ~55 |
-| 10:49 | Edited src/backend/ai/message_classification.py | inline fix | ~23 |
-| 10:49 | Edited src/backend/ai/message_classification.py | 2→3 lines | ~67 |
-<!-- session:NGE5NTYxMWMtMDU3OC00Y2M4LTgzNjYtNTFlNmFiOTBjZjIw -->
-| 2026-11-26T08:54:16.376Z | Set Ollama num_ctx 32768 for message classification and condition identification (shared constant LOCAL_CLASSIFIER_CONTEXT_TOKENS in providers.py): qwen3.5:4b went from 17 GB (8 GB RAM, 18 tok/s) at the server 262144 to 4.49 GB all in VRAM (60 tok/s); largest prompt 18,712 tokens at MAX_CHAT_CHARS 50000 | src/backend/ai/providers.py,src/backend/ai/condition_ai.py,src/backend/ai/message_classification.py | ruff ok, 684 unit tests pass, live check: ctx 32768 all VRAM, no reload between the two calls; container not rebuilt |
-| 11:14 | Edited architecture/README.md | 2→3 lines | ~142 |
-| 11:36 | Edited architecture/README.md | "llm-orchestrator" → "vllm-supervisor" | ~118 |
+> Archived session: 2f17ce15af62c890e20a85c8bd7060000dec698988ed9b678ff941a19f946265
 
 ## Session: 2026-11-26 11:48
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 11:54 | Edited src/scripts/llm_host_agent.py | 8→12 lines | ~221 |
-| 11:54 | Edited src/scripts/llm_host_agent.py | "naturist.colibri_agent" → "naturist.llm_host_agent" | ~16 |
-| 11:54 | Edited src/scripts/llm_host_agent.py | 2→7 lines | ~90 |
-| 11:54 | Edited src/scripts/llm_host_agent.py | modified ollama_running() | ~503 |
-| 11:54 | Edited src/scripts/llm_host_agent.py | modified __init__() | ~244 |
-| 11:54 | Edited src/scripts/llm_host_agent.py | 2→3 lines | ~35 |
-| 11:55 | Edited src/scripts/llm_host_agent_startup.ps1 | modified if() | ~105 |
-| 11:55 | Edited src/scripts/llm_orchestrator.py | host() → agent() | ~253 |
-| 11:55 | Edited src/scripts/llm_orchestrator.py | modified OrchestratorError() | ~135 |
-| 11:56 | Edited src/scripts/llm_orchestrator.py | modified _host_agent() | ~407 |
-<!-- session:NjBiMDUwMjQtNWFlMS00ZTM3LWIxNWUtMTI4OTRhNzUzMzQx -->
-| 2026-11-26T10:56:52.915Z | Renamed colibri_host_agent to llm_host_agent and vllm-supervisor to llm-orchestrator (files, Compose service, env vars, error codes, docs); orchestrator now unloads Ollama VRAM models through the agent's new POST /ollama/unload instead of calling Ollama; local-ai-models.xmind and its code evidence updated | src/scripts/llm_host_agent.py,src/scripts/llm_orchestrator.py,src/scripts/llm_host_agent_startup.ps1,docker-compose.yaml,src/backend/config.py,src/backend/ai/model_runtime.py,src/backend/ai/vllm_embed_server.py,README.md,AGENTS.md,architecture/local-ai-models.xmind | ruff, mypy and 453 unit tests pass; agent and orchestrator not run live |
-| 12:58 | Edited src/scripts/llm_host_agent.py | _ollama_gpu_models() → _ollama_models() | ~486 |
-| 12:58 | Edited src/scripts/llm_host_agent.py | _ollama_gpu_models() → _ollama_models() | ~91 |
-| 12:59 | Edited src/scripts/llm_host_agent.py | modified _allowed() | ~144 |
-| 12:59 | Edited src/backend/ai/model_runtime.py | modified _unload_ollama() | ~276 |
-| 13:01 | Edited src/scripts/llm_orchestrator.py | added 1 condition(s) | ~879 |
-| 13:01 | Edited src/scripts/llm_orchestrator.py | expanded (+18 lines) | ~238 |
-| 13:01 | Edited src/scripts/llm_orchestrator.py | modified _reply() | ~413 |
-| 13:01 | Edited src/scripts/llm_orchestrator.py | 2→5 lines | ~72 |
-| 13:22 | Edited src/backend/ai/search.py | modified published_query_model() | ~289 |
-| 13:23 | Edited src/backend/web/main.py | added error handling | ~357 |
-| 13:30 | Edited src/backend/ai/model_runtime.py | added error handling | ~397 |
-| 13:30 | Edited src/backend/ai/model_runtime.py | 2→3 lines | ~47 |
-| 13:30 | Edited src/backend/ai/model_runtime.py | modified finish() | ~64 |
-| 13:30 | Edited src/backend/core/contracts.py | modified finish() | ~98 |
-| 13:30 | Edited src/backend/web/main.py | added error handling | ~398 |
-| 13:36 | Session end: 2 writes across 1 files (README.md) | 5 reads | ~18212 tok |
-| 13:36 | Session end: 5 writes across 3 files (providers.py, condition_ai.py, message_classification.py) | 3 reads | ~3581 tok |
-| 13:36 | Session end: 25 writes across 7 files (llm_host_agent.py, llm_host_agent_startup.ps1, llm_orchestrator.py, model_runtime.py, search.py) | 7 reads | ~15603 tok |
-| 13:51 | Edited src/scripts/llm_host_agent.py | added error handling | ~591 |
-| 13:51 | Edited src/scripts/llm_host_agent.py | added error handling | ~588 |
-| 13:51 | Edited src/scripts/llm_host_agent.py | expanded (+6 lines) | ~146 |
-| 13:51 | Edited src/scripts/llm_host_agent.py | 3→7 lines | ~93 |
-| 13:52 | Created src/backend/ai/ollama_loading.py | — | ~652 |
-| 13:52 | Edited src/backend/ai/ollama_loading.py | inline fix | ~20 |
-| 13:53 | Edited src/backend/core/contracts.py | removed 5 lines | ~10 |
-| 13:53 | Edited src/backend/web/main.py | modified post_embedding_model_load() | ~108 |
+> Archived session: a0b705d24890aed454923bf0b2647b0827285ae1e43ae9da6737a0426a5537ce
 
 ## Session: 2026-11-26 14:13
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 14:18 | Created aiplans/2026-11-26-fereastra-modele-locale.md | — | ~1514 |
-| 14:50 | Edited aiplans/2026-11-26-fereastra-modele-locale.md | 2→2 lines | ~39 |
-| 14:50 | Edited aiplans/2026-11-26-fereastra-modele-locale.md | 1→5 lines | ~91 |
-| 14:50 | Edited aiplans/2026-11-26-fereastra-modele-locale.md | inline fix | ~65 |
-| 14:50 | Edited aiplans/2026-11-26-fereastra-modele-locale.md | 4→9 lines | ~185 |
-| 14:51 | Edited aiplans/2026-11-26-fereastra-modele-locale.md | 1→3 lines | ~58 |
-| 14:51 | Edited aiplans/2026-11-26-fereastra-modele-locale.md | 2→4 lines | ~82 |
-| 14:51 | Edited aiplans/2026-11-26-fereastra-modele-locale.md | 8→6 lines | ~66 |
-| 15:04 | Edited src/scripts/llm_host_agent.py | 5→7 lines | ~136 |
-| 15:04 | Edited src/scripts/llm_host_agent.py | 3→5 lines | ~97 |
-| 15:04 | Edited src/scripts/llm_host_agent.py | added error handling | ~313 |
-| 15:04 | Edited src/scripts/llm_host_agent.py | 1→3 lines | ~45 |
-| 15:04 | Edited src/scripts/llm_host_agent.py | 3→5 lines | ~71 |
-| 15:05 | Edited src/scripts/llm_host_agent.py | 4→4 lines | ~111 |
-| 15:05 | Edited src/scripts/llm_host_agent.py | added error handling | ~423 |
-| 15:05 | Edited src/scripts/llm_host_agent.py | modified except() | ~66 |
-| 15:06 | Edited src/scripts/llm_orchestrator.py | 6→7 lines | ~92 |
-| 15:07 | Edited src/backend/core/contracts.py | modified __call__() | ~324 |
-| 15:07 | Created src/backend/ai/local_models.py | — | ~2358 |
-| 15:08 | Edited src/backend/ai/local_models.py | 3→5 lines | ~54 |
-| 15:10 | Created src/frontend/hooks/useLocalModels.ts | — | ~146 |
-| 15:10 | Created src/frontend/components/LocalModelsDock.tsx | — | ~1518 |
-| 15:21 | Edited aiplans/2026-11-26-fereastra-modele-locale.md | expanded (+6 lines) | ~163 |
-<!-- session:YzgwZmJlNjgtNjIxZS00ZTYzLTg2ZWItYjI3NWMwYmRlOThm -->
-| 2026-11-26T13:21:56.476Z | Floating window of loaded local AI models (RAM/VRAM split, role sentences): agent GET /models, orchestrator relay, GET /api/local-models with 5 s shared cache, LocalModelsDock, RO/EN texts, README/AGENTS/XMind | src/scripts/llm_host_agent.py,src/scripts/llm_orchestrator.py,src/backend/ai/local_models.py,src/backend/web/main.py,src/frontend/components/LocalModelsDock.tsx | ruff, mypy, 453 unit, 117 pytest, 58 frontend tests, build pass; not verified in browser (running container has old code) |
-| 15:31 | Edited src/scripts/llm_host_agent.py | added error handling | ~290 |
-| 15:32 | Edited src/backend/ai/ollama_loading.py | modified use_loader() | ~151 |
-| 15:32 | Edited src/backend/ai/ollama_loading.py | modified is_loaded() | ~305 |
-| 15:32 | Created src/backend/ai/classifier_model.py | — | ~890 |
-| 16:10 | Edited src/scripts/llm_host_agent.py | 2→3 lines | ~83 |
+> Archived session: 770421f3161f3a9479266de0ec6c8c89b3bc1df24a3c6b3fb7d29ba6a017c94a
 
 ## Session: 2026-11-27 12:02
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 12:12 | Created aiPlans/2026-11-27-verificare-reocr-viziune-extract-pdf.md | — | ~5012 |
+> Archived session: c9830866417bd3857cd0431bb9e29e068238c1f11348a394f71eb86ff098dd16
 
 ## Session: 2026-11-27 13:12
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 15:24 | Created aiWork/ocr-bench/results.md | — | ~2995 |
-| 16:03 | Created aiPlans/2026-11-27-verificare-reocr-viziune-extract-pdf.md | — | ~2699 |
-<!-- session:YTc4MDgyMzEtMDcyYy00MGMyLTk3YWQtYWY1YzBmZWEyNzgy -->
-| 2026-11-27T14:03:37.284Z | OCR plan for extract_pdf_markdown: phase 0 benchmark in aiWork/ocr-bench (PaddleOCR PP-OCRv6 GPU 30 err/1k vs vision 72, OCRmyPDF 159, Tesseract 259+); plan rewritten: scanned pages go to PaddleOCR with orientation classifier, layer check and default vision step removed, low-confidence pages marked; column-mixing bug in OCR layout rebuild found | aiPlans/2026-11-27-verificare-reocr-viziune-extract-pdf.md,aiWork/ocr-bench/results.md | benchmark complete with 12 gold pages and 30-line audit (0 errors); no src changes |
-| 16:24 | Edited aiPlans/2026-11-27-verificare-reocr-viziune-extract-pdf.md | expanded (+14 lines) | ~262 |
-| 16:24 | Edited aiPlans/2026-11-27-verificare-reocr-viziune-extract-pdf.md | expanded (+6 lines) | ~719 |
-| 16:24 | Edited aiPlans/2026-11-27-verificare-reocr-viziune-extract-pdf.md | 1→4 lines | ~271 |
-| 16:24 | Edited aiPlans/2026-11-27-verificare-reocr-viziune-extract-pdf.md | 1→2 lines | ~74 |
-| 16:24 | Edited aiPlans/2026-11-27-verificare-reocr-viziune-extract-pdf.md | 3→6 lines | ~239 |
+> Archived session: 29ce3ed94f91543f60aafa47634af9dbd34ae4a3d82ceefcd39e0cc4162e7932
 
 ## Session: 2026-11-27 16:25
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 16:27 | Created requirements-ocr.txt | — | ~207 |
-| 16:32 | Created src/scripts/pdf_paddle_worker.py | — | ~1676 |
-| 16:32 | Created src/scripts/pdf_paddle.py | — | ~2044 |
-| 16:35 | Edited src/scripts/extract_pdf_markdown.py | modified as() | ~199 |
+> Archived session: 49d697cddd80f560dbe13265418630cd097dd020ddd27b543c2f8e95a62f658c
 
 ## Session: 2026-11-27 17:09
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 17:18 | Edited src/backend/core/report_models.py | 1→2 lines | ~40 |
-<!-- session:MjEyOGI5NTctOWExNi00NjAzLWE1MmEtNjQyOGQzZTgxN2M0 -->
-| 2026-11-27T15:19:32.849Z | PaddleOCR plan phases 1-4: .venv-ocr worker (pdf_paddle_worker.py) + PaddleSession (pdf_paddle.py), Tesseract/layer check removed, auto default, deskew->orientation->deskew, OCR rows kept per column, relaxed gutter crossings only for OCR pages, vision errors raise, 6 GB Paddle GPU cap | src/scripts/extract_pdf_markdown.py,src/scripts/pdf_paddle.py,src/scripts/pdf_paddle_worker.py,src/scripts/pdf_vision.py,src/scripts/pdf_layer_check.py,requirements-ocr.txt,README.md,.gitignore | ruff ok; 30 script unit tests pass; sample gold 34.0 err/1000; offline 0 sockets; digital 0/4646 cut changes; structure worse on tables/diagrams/spreads, uncertain flag 3 mismatches |
-| 17:20 | Created aiWork/edit_client.py | — | ~2174 |
-| 17:20 | Created aiWork/edit_retrieval.py | — | ~1805 |
-| 17:21 | Created aiWork/edit_main.py | — | ~1655 |
-| 17:22 | Created aiWork/edit_texts.py | — | ~705 |
-| 17:22 | Created aiWork/edit_frontend.py | — | ~1069 |
-| 17:23 | Created aiWork/edit_readme.py | — | ~1876 |
-| 17:25 | Created aiWork/check_chars_batches.py | — | ~310 |
-<!-- session:ZDYwMGM3MmMtYmU5Ni00M2EyLWEyMzctNjI4YWEzZTQ5MWM5 -->
-| 2026-11-27T15:26:03.031Z | Report batch input limit switched from tokens to fragment characters (sum of item text, as the panel's Total characters). Context still enforced in tokens; .env key tokens->chars converted with (tokens-3600)*2.66; panel label 'Caractere max. din fragmente per lot'; search content budget now plain chars, EvidenceTokenBudget removed. | src/backend/core/report_models.py,src/backend/config.py,src/backend/ai/client.py,src/backend/core/report_batches.py,src/backend/ai/retrieval.py,src/backend/web/main.py,src/frontend/lib/generationLimits.ts,.env,README.md | 453 unit tests OK, ruff/mypy clean, frontend typecheck and 58 tests pass; not deployed |
-<!-- session:MjEyOGI5NTctOWExNi00NjAzLWE1MmEtNjQyOGQzZTgxN2M0 -->
-| 2026-11-27T15:46:40.492Z | OCR structure pass in extract_pdf_markdown: Line.ocr, width-weighted size estimate, OCR heading noise/exclusions, author-abbreviation headings, indentation paragraph breaks, 40-char prose threshold on OCR pages; fixed backspace char in OCR_AUTHOR regex | src/scripts/extract_pdf_markdown.py,README.md | false headings 183->60 vs vision; gold 33.6/1000; digital Markdown identical to HEAD; 30 tests pass |
-<!-- session:MjEyOGI5NTctOWExNi00NjAzLWE1MmEtNjQyOGQzZTgxN2M0 -->
-| 2026-11-27T15:47:06.237Z | OCR structure pass in extract_pdf_markdown: Line.ocr, width-weighted size estimate, OCR heading noise/exclusions, author-abbreviation headings, indentation paragraph breaks, 40-char prose threshold on OCR pages; fixed backspace char in OCR_AUTHOR regex | src/scripts/extract_pdf_markdown.py,README.md | false headings 183->60 vs vision; gold 33.6/1000; digital Markdown identical to HEAD; 30 tests pass |
-<!-- session:MjEyOGI5NTctOWExNi00NjAzLWE1MmEtNjQyOGQzZTgxN2M0 -->
-| 2026-11-27T16:02:39.157Z | Image-based bold for OCR pages: per-word stroke width / size vs page median (1.3x), _render pixmap reused for Paddle PNG and gray | src/scripts/extract_pdf_markdown.py,README.md | headings matched vs vision 47->54, false 60->72 (bold table headers); gold 33.4/1000; digital Markdown identical on 1550 pages; 30 tests pass |
-| 18:29 | Edited src/scripts/pdf_paddle.py | modified _call() | ~427 |
-| 18:29 | Edited src/scripts/pdf_paddle.py | 3→6 lines | ~83 |
-| 18:29 | Edited src/scripts/pdf_paddle.py | modified Image() | ~50 |
-| 18:29 | Edited src/scripts/pdf_paddle.py | added 1 import(s) | ~14 |
-| 18:31 | Edited src/tests/unit/scripts/test_extract_pdf_markdown.py | 1→3 lines | ~36 |
-| 18:31 | Created aiWork/ocr-impl/pipeline_ab.py | — | ~364 |
-| 18:44 | Created aiWork/ocr-impl/pipeline_overhead.py | — | ~519 |
-| 18:45 | Edited aiWork/ocr-impl/pipeline_overhead.py | added error handling | ~123 |
-<!-- session:MjEyOGI5NTctOWExNi00NjAzLWE1MmEtNjQyOGQzZTgxN2M0 -->
-| 2026-11-27T17:13:51.576Z | Pipelined PaddleOCR: OcrJob read on a background thread while next page is prepared; raw RGB pixels instead of PNG; combined orientation+read worker op; pipe lock; test patches PaddleSession.recognize | src/scripts/extract_pdf_markdown.py,src/scripts/pdf_paddle.py,src/scripts/pdf_paddle_worker.py,src/tests/unit/scripts/test_extract_pdf_markdown.py,README.md | A/B 40 pages: 264-268 s sequential vs 193-195 s pipelined (-27%), identical Markdown; digital 1550 pages unchanged; 30 tests pass |
+> Archived session: 05e9b2e5cea1f8dbb5c105139cfd35c8796e73466a3ffa4191b8fc14c2021bca
 
 ## Session: 2026-11-27 20:09
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 20:18 | Created aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | — | ~8401 |
-| 20:18 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 65 → 62 | ~11 |
-| 20:24 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified Decizie() | ~113 |
-| 20:24 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified L1() | ~956 |
-| 20:25 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 2→3 lines | ~75 |
-| 20:25 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 2→4 lines | ~95 |
-| 20:25 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 1→2 lines | ~72 |
-| 20:25 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 2→3 lines | ~62 |
-| 20:25 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~19 |
-| 20:25 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 6→10 lines | ~225 |
-| 20:25 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 2→3 lines | ~63 |
-| 20:25 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 2→2 lines | ~52 |
-| 20:25 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 2→2 lines | ~56 |
-| 20:25 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~19 |
-| 20:25 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~14 |
-| 20:25 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~16 |
-| 20:25 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified UI() | ~166 |
-| 20:25 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 1→3 lines | ~150 |
-| 20:25 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 1→4 lines | ~168 |
-| 20:25 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~27 |
-| 20:26 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 6→8 lines | ~170 |
-| 20:26 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 3→4 lines | ~100 |
-| 20:26 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~48 |
-| 20:26 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 2→2 lines | ~37 |
-| 20:26 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modelului() → noi() | ~54 |
-| 20:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~97 |
-| 20:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified LLM() | ~1126 |
-| 20:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 2→2 lines | ~54 |
-| 20:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 2→2 lines | ~41 |
-| 20:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~23 |
-| 20:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified L6() | ~114 |
-| 20:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~74 |
-| 20:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 4→3 lines | ~148 |
-| 20:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~40 |
-| 20:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 1→3 lines | ~120 |
-| 20:40 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | expanded (+35 lines) | ~684 |
-| 20:40 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 1→2 lines | ~132 |
-| 20:40 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~42 |
-| 23:53 | Session end: 8 writes across 8 files (report_models.py, edit_client.py, edit_retrieval.py, edit_main.py, edit_texts.py) | 15 reads | ~17958 tok |
-| 23:53 | Session end: 12 writes across 7 files (requirements-ocr.txt, pdf_paddle_worker.py, pdf_paddle.py, extract_pdf_markdown.py, test_extract_pdf_markdown.py) | 4 reads | ~13171 tok |
-| 23:53 | Session end: 8 writes across 2 files (2026-11-27-verificare-reocr-viziune-extract-pdf.md, results.md) | 25 reads | ~27015 tok |
-| 06:31 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified L1() | ~1462 |
+> Archived session: 998fcd90b9bd374f1132b0a71fb22660262b7b41b0dbc9b0d7a9a50e52645478
 
 ## Session: 2026-11-28 10:23
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 10:27 | Created aiWork/knowledge-l1-pilot/l1_pilot.py | — | ~7577 |
-| 10:27 | Edited aiWork/knowledge-l1-pilot/l1_pilot.py | expanded (+10 lines) | ~340 |
-| 10:27 | Edited aiWork/knowledge-l1-pilot/l1_pilot.py | modified sum() | ~69 |
-| 10:27 | Edited aiWork/knowledge-l1-pilot/l1_pilot.py | 3→2 lines | ~8 |
-| 10:31 | Edited aiWork/knowledge-l1-pilot/l1_pilot.py | expanded (+6 lines) | ~217 |
-| 10:31 | Edited aiWork/knowledge-l1-pilot/l1_pilot.py | 3→5 lines | ~98 |
-| 10:31 | Edited aiWork/knowledge-l1-pilot/l1_pilot.py | modified user_message() | ~107 |
-| 10:36 | Edited aiWork/knowledge-l1-pilot/l1_pilot.py | modified user_message() | ~56 |
-| 10:46 | Edited aiWork/knowledge-l1-pilot/l1_pilot.py | 3→5 lines | ~60 |
-| 10:47 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified antion() | ~1162 |
-<!-- session:OGUwNmU1ZDItZmU1Mi00ODBlLWE1NmUtZDA3YWQ5ZTAyNTc5 -->
-| 2026-11-28T08:58:59.436Z | E0 L1 pilot: wrote aiWork/knowledge-l1-pilot/l1_pilot.py (200 RO Bojor fragments, vLLM qwen3.5-4b / ollama qwen3.5:9b / gemma4:12b, quote and catalog checks, VRAM, tok/s, review files); prompt fixes from smoke (strip markdown emphasis, section path context, health-only, compact JSON); plan section 15 added. Finding: ~1000-2500 output tokens per fragment, serial Ollama full L1 ~300 h. | aiWork/knowledge-l1-pilot/l1_pilot.py,aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | smoke 5 fragments x 3 models passed; ruff clean; full 200-fragment run left to the user |
+> Archived session: b1db2629f4af4b0b58a8834cfb772dd526d078e333042ff42adb5195a04e8966
 
 ## Session: 2026-11-28 13:41
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 13:45 | Created src/backend/migrations/046_report_feedback.sql | — | ~1329 |
-| 13:45 | Edited src/backend/core/report_metrics.py | modified __post_init__() | ~1049 |
-| 13:45 | Edited src/backend/core/report_metrics.py | added 3 import(s) | ~82 |
-| 13:46 | Created src/backend/core/report_feedback.py | — | ~1514 |
-| 13:48 | Created src/frontend/components/ReportFeedbackPanel.tsx | — | ~1223 |
-| 13:48 | Edited src/backend/core/report_feedback.py | 5→6 lines | ~94 |
-| 16:02 | Session end: 10 writes across 2 files (l1_pilot.py, 2026-11-27-invatare-multinivel-din-embeddinguri.md) | 0 reads | ~9777 tok |
-| 16:02 | Session end: 39 writes across 1 files (2026-11-27-invatare-multinivel-din-embeddinguri.md) | 5 reads | ~16419 tok |
-| 16:03 | Edited src/backend/core/sessions.py | modified mark_report_rated() | ~194 |
-| 16:03 | Edited src/backend/core/conversation.py | 3→4 lines | ~49 |
-| 16:03 | Edited src/backend/core/conversation.py | 1→2 lines | ~43 |
-| 16:03 | Edited src/backend/reporting/chat.py | 2→4 lines | ~45 |
-| 16:03 | Edited src/frontend/api/types.ts | 2→4 lines | ~40 |
-| 16:03 | Edited src/frontend/components/MessageBubble.tsx | inline fix | ~23 |
-| 16:11 | Session end: 12 writes across 9 files (046_report_feedback.sql, report_metrics.py, report_feedback.py, ReportFeedbackPanel.tsx, sessions.py) | 16 reads | ~34743 tok |
+> Archived session: 79911297e0880e8e029e95e53eaec6b6a1360788aac3f44abd4764faeae9b356
 
 ## Session: 2026-11-28 16:14
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 16:19 | Created src/backend/migrations/047_knowledge_levels.sql | — | ~3124 |
-| 16:19 | Edited src/backend/migrations/047_knowledge_levels.sql | 2→4 lines | ~65 |
-| 16:19 | Edited src/backend/config.py | modified level() | ~72 |
-| 16:20 | Edited docker-compose.yaml | 2→6 lines | ~96 |
-| 16:20 | Edited AGENTS.md | modified knowledge() | ~95 |
-<!-- session:Y2FmNWNiYmItNzg4OS00OTBiLTk2ZjgtODI2ODFmYzBmNmMy -->
-| 2026-11-28T14:25:34.609Z | E2: migration 047 knowledge schema (7 tables) and KNOWLEDGE_L1..L4_MODEL settings (local ollama/vllm only); compose, README, AGENTS, plan section 17 | src/backend/migrations/047_knowledge_levels.sql,src/backend/config.py,docker-compose.yaml,README.md,AGENTS.md | ruff/format/mypy pass; 453 unit tests OK; 047 verified on throwaway DB |
+> Archived session: 9468cc38111c652816be46c565f4e4e3ed097c1ffe7f644f3ea4928a4e43b977
 
 ## Session: 2026-11-28 16:43
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 16:49 | Created src/backend/ai/prompts/knowledge_l1_system.md | — | ~870 |
-| 16:49 | Created src/backend/ai/prompts/en/knowledge_l1_system.md | — | ~866 |
-| 16:50 | Created src/backend/ai/knowledge_l1.py | — | ~3884 |
-| 16:51 | Created src/backend/ai/knowledge_repository.py | — | ~4332 |
-| 16:51 | Edited src/backend/ai/knowledge_repository.py | 1→2 lines | ~42 |
-| 16:53 | Created src/scripts/build_knowledge.py | — | ~8388 |
-| 16:53 | Edited src/backend/ai/knowledge_repository.py | modified delete_fragment_items() | ~153 |
-| 16:54 | Edited src/backend/ai/knowledge_l1.py | 1→2 lines | ~29 |
-| 16:54 | Created aiWork/knowledge-l1-e3-check/check_e3.py | — | ~3257 |
-| 16:55 | Edited src/backend/ai/knowledge_l1.py | modified build() | ~348 |
-| 16:57 | Edited AGENTS.md | modified knowledge() | ~160 |
-<!-- session:MmM4ZWEwODMtNzExOS00ZDk4LTg5YWQtOGZmMGM5Yzg5MDM2 -->
-| 2026-11-28T16:07:56.010Z | E3 multilevel learning: build_knowledge --level 1 (L1 claims/questions), tolerant quote match, windows 4000 with halving, cache + resume, per-language atomic publish, sample review file | src/scripts/build_knowledge.py,src/backend/ai/knowledge_l1.py,src/backend/ai/knowledge_repository.py,src/backend/ai/prompts/knowledge_l1_system.md,src/backend/ai/prompts/en/knowledge_l1_system.md,README.md,AGENTS.md,pyproject.toml | ruff, mypy, 453 unit tests pass; offline stub check rolled back; real vLLM sample run pending (user) |
-| 18:45 | Edited src/backend/ai/knowledge_l1.py | modified _markup_spans() | ~210 |
-| 18:45 | Edited src/backend/ai/knowledge_l1.py | modified _markup_spans() | ~43 |
-| 18:45 | Edited src/backend/ai/knowledge_l1.py | 2→3 lines | ~14 |
-| 18:45 | Edited src/scripts/build_knowledge.py | 2→4 lines | ~75 |
+> Archived session: e25a58a41e81ae7cb23932583aa6763bbe08ae518ed77ba26bb01d57a0f79219
 
 ## Session: 2026-11-28 18:53
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 19:04 | Created src/backend/core/learning.py | — | ~4053 |
-| 19:05 | Edited src/scripts/build_knowledge.py | 3→8 lines | ~145 |
-| 19:05 | Edited src/scripts/build_knowledge.py | added 1 import(s) | ~17 |
-| 19:05 | Edited src/scripts/build_knowledge.py | added 1 import(s) | ~52 |
-| 19:05 | Edited src/scripts/build_knowledge.py | modified requested() | ~214 |
-| 19:05 | Edited src/scripts/build_knowledge.py | 5→9 lines | ~110 |
-| 19:05 | Edited src/scripts/build_knowledge.py | modified _sample_speed() | ~467 |
-| 19:05 | Edited src/scripts/build_knowledge.py | modified serving() | ~80 |
-| 19:05 | Edited src/scripts/build_knowledge.py | modified _stop_requested() | ~245 |
-| 19:06 | Edited src/scripts/build_knowledge.py | 4→5 lines | ~39 |
-| 19:06 | Edited src/scripts/build_knowledge.py | modified running_embedding_server() | ~48 |
-| 19:06 | Edited src/scripts/build_knowledge.py | 3→4 lines | ~30 |
-| 19:06 | Edited src/scripts/build_knowledge.py | modified up_to_date() | ~290 |
-| 19:06 | Edited src/scripts/build_knowledge.py | 1→5 lines | ~44 |
-| 19:06 | Edited src/scripts/build_knowledge.py | modified except() | ~161 |
-| 19:06 | Edited src/scripts/build_knowledge.py | expanded (+6 lines) | ~95 |
-| 19:06 | Edited src/scripts/build_knowledge.py | modified try_lock() | ~207 |
-| 19:06 | Edited src/scripts/llm_host_agent.py | 8→10 lines | ~219 |
-| 19:06 | Edited src/scripts/llm_host_agent.py | expanded (+8 lines) | ~173 |
-| 19:07 | Edited src/scripts/llm_host_agent.py | "\b((?:KNOWLEDGE|INDEX|VLL" → "\b((?:KNOWLEDGE|INDEX|VLL" | ~23 |
-| 19:07 | Edited src/scripts/llm_host_agent.py | added error handling | ~3429 |
-| 19:07 | Edited src/scripts/llm_host_agent.py | inline fix | ~25 |
-| 19:07 | Edited src/scripts/llm_host_agent.py | 1→5 lines | ~48 |
-| 19:07 | Edited src/scripts/llm_host_agent.py | expanded (+12 lines) | ~371 |
-| 19:07 | Edited src/scripts/llm_host_agent.py | modified _arguments() | ~181 |
-| 19:07 | Edited src/scripts/llm_host_agent.py | modified main() | ~116 |
-| 19:07 | Edited src/scripts/llm_host_agent.py | inline fix | ~28 |
-| 19:08 | Edited src/scripts/llm_host_agent.py | removed 3 lines | ~4 |
-| 19:08 | Edited src/scripts/llm_host_agent_startup.ps1 | 2→3 lines | ~71 |
-| 19:08 | Edited src/scripts/llm_orchestrator.py | 3→7 lines | ~149 |
-| 19:08 | Edited src/scripts/llm_orchestrator.py | expanded (+6 lines) | ~78 |
-| 19:08 | Edited src/scripts/llm_orchestrator.py | modified startswith() | ~60 |
-| 19:08 | Edited src/backend/ai/model_runtime.py | added 1 import(s) | ~34 |
-| 19:08 | Edited src/backend/ai/model_runtime.py | added 1 import(s) | ~38 |
-| 19:08 | Edited src/backend/ai/model_runtime.py | expanded (+6 lines) | ~146 |
-| 19:08 | Edited src/backend/ai/model_runtime.py | added 1 condition(s) | ~240 |
-| 19:08 | Edited src/backend/ai/model_runtime.py | modified knowledge_jobs() | ~1498 |
-| 19:08 | Edited src/backend/ai/model_runtime.py | modified in() | ~140 |
-| 19:08 | Edited src/backend/ai/model_runtime.py | modified finish() | ~204 |
-| 19:09 | Edited src/backend/ai/model_runtime.py | modified _agent() | ~116 |
-| 19:09 | Edited src/backend/ai/model_runtime.py | expanded (+6 lines) | ~151 |
-| 19:09 | Edited src/scripts/llm_host_agent.py | modified isinstance() | ~39 |
-| 19:09 | Created src/backend/persistence/learning_status.py | — | ~1068 |
-| 19:09 | Created src/backend/ai/learning_control.py | — | ~938 |
-| 19:10 | Edited src/backend/core/contracts.py | added 1 import(s) | ~51 |
-| 19:10 | Edited src/backend/core/contracts.py | modified __call__() | ~113 |
-| 19:10 | Edited src/backend/web/dependencies.py | 2→3 lines | ~18 |
-| 19:10 | Edited src/backend/web/dependencies.py | 1→2 lines | ~26 |
-| 19:10 | Edited src/backend/web/main.py | added 2 condition(s) | ~316 |
-| 19:10 | Edited src/backend/web/main.py | modified _learning() | ~321 |
-| 19:10 | Edited src/backend/web/main.py | 3→4 lines | ~29 |
-| 19:10 | Edited src/backend/web/main.py | added 1 import(s) | ~54 |
-| 19:10 | Edited src/backend/web/main.py | added 1 import(s) | ~44 |
-| 19:10 | Edited src/backend/web/main.py | 2→5 lines | ~113 |
-| 19:10 | Edited src/backend/web/main.py | 5→8 lines | ~108 |
-| 19:11 | Edited src/backend/resources/texts.ro.toml | expanded (+6 lines) | ~225 |
-| 19:11 | Edited src/backend/resources/texts.en.toml | expanded (+6 lines) | ~210 |
-| 19:14 | Edited src/scripts/llm_host_agent.py | 3→3 lines | ~36 |
-| 19:14 | Edited src/scripts/llm_host_agent.py | 2→2 lines | ~26 |
-| 19:14 | Edited src/scripts/llm_host_agent.py | modified knowledge_stop_file() | ~194 |
-| 19:14 | Edited src/scripts/llm_host_agent.py | 2→3 lines | ~57 |
-| 19:14 | Edited src/scripts/build_knowledge.py | 4→5 lines | ~81 |
-| 19:14 | Edited src/scripts/build_knowledge.py | 3→2 lines | ~10 |
-| 19:14 | Edited src/scripts/build_knowledge.py | inline fix | ~26 |
-| 19:15 | Edited src/scripts/llm_host_agent.py | 6→7 lines | ~89 |
-| 19:16 | Created aiWork/e4a-check/check_web.py | — | ~2891 |
-| 19:17 | Created aiWork/e4a-check/check_build_stop.py | — | ~900 |
-| 19:17 | Edited README.md | inline fix | ~41 |
-| 19:17 | Edited README.md | inline fix | ~74 |
-| 19:17 | Edited README.md | 2→4 lines | ~779 |
-| 19:17 | Edited AGENTS.md | 2→5 lines | ~124 |
-| 19:19 | Created aiWork/xm_edit_e4a.py | — | ~2743 |
-| 19:19 | Edited aiWork/xm_edit_e4a.py | 9→7 lines | ~135 |
-| 19:20 | Edited architecture/README.md | inline fix | ~114 |
-<!-- session:ZWY2NTNkMGItN2VmNy00ZDVhLWJhYTgtMWJmOWFjZDhhMjMz -->
-| 2026-11-28T17:55:09.271Z | E4a learning control backend: /api/learning (admin), host agent KnowledgeJobs (/knowledge start/stop/pause/resume, stop file), orchestrator relay outside change lock (deadlock avoided), VllmRuntime pauses the build for local reports, EMA speed + up-to-date skip in build_knowledge, xmind + docs | src/backend/core/learning.py,src/backend/persistence/learning_status.py,src/backend/ai/learning_control.py,src/scripts/llm_host_agent.py,src/scripts/llm_orchestrator.py,src/backend/ai/model_runtime.py,src/scripts/build_knowledge.py,src/backend/web/main.py | ruff, mypy, 453 unit + 117 pytest pass; simulated checks in aiWork/e4a-check; agent restarted by user, /knowledge answers; orchestrator restart pending |
-| 20:03 | Edited src/scripts/build_knowledge.py | added error handling | ~192 |
-| 20:04 | Edited src/scripts/build_knowledge.py | 3→2 lines | ~16 |
-| 20:04 | Edited src/scripts/build_knowledge.py | modified except() | ~35 |
-| 20:04 | Edited src/scripts/llm_host_agent.py | modified _clear_stop_file() | ~140 |
-| 20:10 | Edited src/scripts/build_knowledge.py | modified _wait_until_served() | ~126 |
-| 20:10 | Edited src/scripts/build_knowledge.py | modified serving() | ~75 |
-| 20:10 | Edited src/scripts/build_knowledge.py | 8→8 lines | ~91 |
-| 20:10 | Edited src/scripts/build_knowledge.py | inline fix | ~14 |
-| 20:10 | Edited src/scripts/build_knowledge.py | 4→8 lines | ~101 |
+> Archived session: 817cbbd1b5e95fec67d9f62b8f2a2510fb6192182367f1d2262feeee4fa99296
 
 ## Session: 2026-11-28 20:48
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 20:53 | Edited src/backend/web/main.py | expanded (+12 lines) | ~165 |
-| 20:54 | Edited src/frontend/api/types.ts | expanded (+41 lines) | ~413 |
-| 20:54 | Edited src/frontend/api/client.ts | 2→3 lines | ~16 |
-| 20:54 | Edited src/frontend/api/client.ts | expanded (+14 lines) | ~249 |
-| 20:54 | Edited src/frontend/api/client.ts | 2→3 lines | ~61 |
-| 20:54 | Created src/frontend/hooks/useLearning.ts | — | ~396 |
-| 20:56 | Created src/frontend/components/LearningControl.tsx | — | ~4316 |
-| 20:56 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~24 |
-| 20:56 | Edited src/frontend/components/LearningControl.tsx | CSS: error | ~76 |
-| 20:56 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~10 |
-| 20:56 | Edited src/frontend/hooks/useLearning.ts | modified useLearning() | ~58 |
-| 20:56 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~6 |
-| 21:00 | Created aiWork/e4b-preview/main.tsx | — | ~1351 |
-| 21:00 | Created aiWork/e4b-preview/index.html | — | ~67 |
-| 21:00 | Created aiWork/e4b-preview/vite.config.ts | — | ~257 |
-| 21:00 | Edited .claude/launch.json | expanded (+6 lines) | ~68 |
-| 21:01 | Edited aiWork/e4b-preview/index.html | inline fix | ~26 |
-| 21:01 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~30 |
-| 21:01 | Edited src/frontend/styles.css | CSS: max-width, padding, display | ~74 |
-| 21:01 | Edited src/frontend/styles.css | CSS: width, max-width, font-size | ~83 |
-| 21:02 | Edited .claude/launch.json | removed 8 lines | ~3 |
-| 21:17 | Session end: 83 writes across 18 files (learning.py, build_knowledge.py, llm_host_agent.py, llm_host_agent_startup.ps1, llm_orchestrator.py) | 8 reads | ~38107 tok |
-| 21:17 | Session end: 5 writes across 4 files (047_knowledge_levels.sql, config.py, docker-compose.yaml, AGENTS.md) | 3 reads | ~3687 tok |
-| 21:17 | Session end: 15 writes across 6 files (knowledge_l1_system.md, knowledge_l1.py, knowledge_repository.py, build_knowledge.py, check_e3.py) | 5 reads | ~26760 tok |
-| 21:20 | Edited src/scripts/build_knowledge.py | server() → qwen35() | ~47 |
-| 21:32 | Session end: 22 writes across 11 files (main.py, types.ts, client.ts, useLearning.ts, LearningControl.tsx) | 7 reads | ~17250 tok |
+> Archived session: 56e9db56e73720ba945816b3ec1bdf6c6069f1fcc37098485d9208ea1763fdb0
 
 ## Session: 2026-11-28 23:47
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 23:52 | Edited src/backend/ai/knowledge_l1.py | modified user_message() | ~178 |
-| 23:54 | Edited src/backend/ai/knowledge_repository.py | modified catalog_entries() | ~365 |
-| 23:54 | Edited src/backend/ai/knowledge_repository.py | added 1 import(s) | ~37 |
-| 23:55 | Edited src/scripts/build_knowledge.py | modified _message() | ~75 |
-| 23:57 | Edited src/backend/ai/knowledge_l1.py | modified names_in() | ~221 |
-| 23:57 | Edited src/backend/ai/knowledge_l1.py | 5→6 lines | ~68 |
-| 23:58 | Edited src/backend/ai/knowledge_l1.py | 2→3 lines | ~42 |
-| 23:58 | Edited src/backend/ai/knowledge_l1.py | 2→4 lines | ~47 |
-| 00:01 | Edited AGENTS.md | 1→3 lines | ~75 |
-<!-- session:ZGY4ZmY3MzUtMTU4Ni00NTBkLThlMmYtMDY0YjZhMDAxZGMw -->
-| 2026-11-28T22:05:46.770Z | E4c L1 v2: catalog names in the L1 message, subject_type/plant_part/preparation_form, local cleanup and relevance; OUTPUT_VERSION 2 invalidates run 10 and the cache; abandoned runs hidden from the learning state | src/backend/ai/knowledge_l1.py,src/backend/ai/knowledge_repository.py,src/scripts/build_knowledge.py,src/backend/core/learning.py,src/backend/ai/prompts/knowledge_l1_system.md,src/backend/ai/prompts/en/knowledge_l1_system.md,README.md,AGENTS.md | ruff, mypy, 453 unit tests pass; run-10 local measurement 34.6% -> 39.1% linked; sample 200 running |
-| 00:06 | Created aiWork/e4c-measure/compare_samples.py | — | ~1175 |
-| 00:06 | Edited aiWork/e4c-measure/compare_samples.py | modified splitlines() | ~72 |
-| 00:26 | Created aiWork/e4c-measure/probe_failed.py | — | ~631 |
-| 08:02 | Created aiWork/e4c-measure/export_l1.py | — | ~1373 |
+> Archived session: bb6cebdea6d0552130e3b6bccb221bdc6b6532eea68582248584f76b90df6b3c
 
 ## Session: 2026-11-29 08:09
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 08:12 | Session end: 13 writes across 7 files (knowledge_l1.py, knowledge_repository.py, build_knowledge.py, AGENTS.md, compare_samples.py) | 6 reads | ~6074 tok |
-| 08:15 | Edited src/backend/core/contracts.py | modified KnowledgeSubject() | ~369 |
-| 08:15 | Edited src/backend/core/contracts.py | modified HerbEvidenceFragment() | ~29 |
-| 08:16 | Edited src/backend/ai/message_classification.py | modified explicit_knowledge_request() | ~555 |
-| 08:16 | Edited src/backend/ai/message_classification.py | added 1 import(s) | ~28 |
-| 08:16 | Edited src/backend/ai/message_classification.py | modified explicit_knowledge_request() | ~75 |
-| 08:17 | Created src/backend/ai/knowledge_view.py | — | ~6306 |
-| 08:20 | Created src/frontend/components/KnowledgeLevelPanel.tsx | — | ~4311 |
-| 08:28 | Edited src/backend/ai/knowledge_view.py | 2→6 lines | ~105 |
-| 08:30 | Created aiWork/e5-preview/main.tsx | — | ~1026 |
-| 08:49 | Edited src/scripts/build_knowledge.py | modified asked() | ~113 |
+> Archived session: 49e76e967bbb95f719cc6b3f51674c3b8d34d20b4a75b34cf6836fb09be6fe81
 
 ## Session: 2026-11-29 09:04
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 09:09 | Edited src/backend/ai/search.py | 3→3 lines | ~51 |
-| 09:09 | Edited src/backend/ai/search.py | 2→6 lines | ~35 |
-| 09:09 | Edited src/backend/ai/search.py | 2→5 lines | ~109 |
-| 09:09 | Edited src/backend/ai/search.py | modified __post_init__() | ~432 |
-| 09:09 | Edited src/backend/ai/search.py | 6→7 lines | ~190 |
-| 09:09 | Edited src/backend/ai/search.py | not() → question_run() | ~218 |
-| 09:09 | Edited src/backend/ai/search.py | 2→3 lines | ~29 |
-| 09:09 | Edited src/backend/ai/search.py | modified signals() | ~53 |
-| 09:10 | Edited src/backend/ai/search.py | rank() → cosine() | ~230 |
-| 09:10 | Edited src/backend/ai/search.py | 22→25 lines | ~264 |
-| 09:10 | Edited src/backend/ai/search.py | 1→2 lines | ~34 |
-| 09:10 | Edited src/backend/ai/search.py | modified question_run() | ~704 |
-| 09:10 | Edited src/backend/ai/search.py | 2→2 lines | ~51 |
-| 09:10 | Edited src/backend/ai/search.py | 2→3 lines | ~63 |
-| 09:10 | Edited src/backend/ai/search.py | inline fix | ~22 |
-| 09:10 | Edited src/backend/ai/search.py | modified for() | ~214 |
-| 09:10 | Edited src/backend/ai/search.py | 5→8 lines | ~82 |
-| 09:10 | Edited src/backend/ai/search.py | 2→2 lines | ~36 |
-| 09:10 | Edited src/backend/ai/search.py | expanded (+6 lines) | ~116 |
-| 09:10 | Edited src/backend/ai/search.py | 1→2 lines | ~40 |
-| 09:10 | Edited src/backend/ai/search.py | 1→2 lines | ~48 |
-| 09:11 | Edited src/backend/ai/retrieval.py | expanded (+7 lines) | ~246 |
-| 09:11 | Edited src/backend/ai/retrieval.py | 2→5 lines | ~97 |
-| 09:11 | Edited src/backend/core/contracts.py | 2→5 lines | ~83 |
-| 09:11 | Edited src/backend/core/report_metrics.py | 4→5 lines | ~43 |
-| 09:11 | Edited src/backend/core/report_metrics.py | 2→3 lines | ~53 |
-| 09:22 | Edited src/tests/integration/test_search.py | 2→3 lines | ~38 |
-<!-- session:ODc0N2U0MGYtYTcyOS00N2FhLTliMGMtOWNhZGM1ZTI0OWEz -->
-| 2026-11-29T07:37:19.050Z | E6: questions signal Q (code D) in score grammar, search SQL, UI checkbox, evaluate_retrieval --formula and condition split, q_rank in citation log; Q formula set in .env at user's request | src/backend/core/score_formula.py,src/backend/ai/search.py,src/backend/ai/retrieval.py,src/scripts/evaluate_retrieval.py,src/frontend/components/CategoryFilterPanel.tsx,README.md,architecture/fragment-search-and-scoring.xmind,.env | 453 unit + 117 pytest + 58 frontend pass; eval without Q nDCG 0.7128->0.7136; Q gate pending L1 publish |
-| 10:02 | Edited src/tests/integration/test_search.py | 2→5 lines | ~84 |
+> Archived session: a4fee186e3f2f3bcbbcbd19d3190df809f62491bf8a775a848da3e0d7ed6f516
 
 ## Session: 2026-11-29 10:09
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 10:28 | Edited src/backend/core/learning.py | modified GenerationState() | ~205 |
-| 10:28 | Edited src/backend/core/learning.py | 4→5 lines | ~39 |
-| 10:29 | Edited src/backend/ai/learning_control.py | added error handling | ~1110 |
-| 10:29 | Edited src/backend/ai/learning_control.py | 5→7 lines | ~69 |
-| 10:29 | Edited src/backend/ai/learning_control.py | expanded (+6 lines) | ~142 |
-| 10:29 | Edited src/backend/web/main.py | 3→4 lines | ~59 |
-| 10:29 | Edited src/backend/ai/learning_control.py | get() → cast() | ~110 |
-| 10:29 | Edited src/backend/ai/learning_control.py | inline fix | ~19 |
-| 10:29 | Edited src/backend/ai/learning_control.py | added 1 import(s) | ~18 |
-| 10:30 | Created aiWork/e6-check/edit_generation_ui.py | — | ~775 |
-| 10:30 | Edited src/frontend/styles.css | CSS: display, font-variant-numeric | ~61 |
-| 12:50 | Created aiWork/lang-quality/build_cases.py | — | ~1773 |
-| 12:51 | Created aiWork/lang-quality/run_reports.py | — | ~1101 |
-| 12:54 | Created aiWork/lang-quality/metrics.py | — | ~3694 |
-| 12:54 | Session end: 39 writes across 10 files (search.py, retrieval.py, contracts.py, report_metrics.py, test_search.py) | 11 reads | ~10038 tok |
-| 12:54 | Session end: 10 writes across 6 files (contracts.py, message_classification.py, knowledge_view.py, KnowledgeLevelPanel.tsx, main.tsx) | 7 reads | ~16055 tok |
-| 12:55 | Edited aiWork/lang-quality/metrics.py | modified items_of() | ~113 |
-| 12:55 | Edited aiWork/lang-quality/metrics.py | modified herbs_by() | ~132 |
-| 12:55 | Edited aiWork/lang-quality/metrics.py | modified in() | ~189 |
-| 12:55 | Edited aiWork/lang-quality/metrics.py | modified max() | ~101 |
-| 12:57 | Edited aiWork/lang-quality/metrics.py | modified findall() | ~638 |
-| 12:57 | Edited aiWork/lang-quality/metrics.py | modified strings() | ~407 |
-| 12:57 | Edited aiWork/lang-quality/metrics.py | modified print() | ~98 |
-| 12:57 | Edited aiWork/lang-quality/metrics.py | pair() → names() | ~114 |
-| 12:59 | Created aiWork/lang-quality/grammar_manual.md | — | ~378 |
-| 13:12 | Created aiPlans/2026-11-29-test-calitate-raport-ro-vs-en-qwen35-4b.md | — | ~2092 |
-| 13:26 | Created aiWork/lang-quality/translate_reports.py | — | ~994 |
-| 13:26 | Edited aiWork/lang-quality/metrics.py | modified synthesis_metrics() | ~60 |
-| 13:26 | Created aiWork/lang-quality/compare.py | — | ~1331 |
-| 13:26 | Edited aiWork/lang-quality/compare.py | inline fix | ~17 |
-| 13:27 | Edited aiWork/lang-quality/metrics.py | 2→2 lines | ~29 |
-| 13:27 | Edited aiWork/lang-quality/metrics.py | 2→5 lines | ~41 |
-| 13:27 | Edited aiWork/lang-quality/metrics.py | 2→4 lines | ~64 |
-| 13:46 | Edited aiPlans/2026-11-29-test-calitate-raport-ro-vs-en-qwen35-4b.md | modified pereche() | ~1292 |
+> Archived session: 0d6d5f80cc5edded67b0f1773742249a7e8ad72145da80e2733f35c7cbb98ea5
 
 ## Session: 2026-11-29 15:06
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: 334f4cc957d7fa44449e68d8aedc835ed65518e7a48f7b842ab8b1af83ecb207
 
 ## Session: 2026-11-29 15:07
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 15:17 | Created aiPlans/2026-11-29-merging-qwen35-4b-romana.md | — | ~4049 |
-| 15:17 | Edited aiPlans/2026-11-29-merging-qwen35-4b-romana.md | inline fix | ~11 |
-<!-- session:MzEwOWRhYjMtYmZmNC00MjVlLTkzZWItYjc1MTg5OTQ4M2Jj -->
-| 2026-11-29T13:21:13.923Z | Wrote merging plan for qwen3.5:4b + Qwen3.5-4B-EU (user excluded full FT, CPT, LoRA); Gemma 4 recommended as alternative | aiPlans/2026-11-29-merging-qwen35-4b-romana.md | plan only, nothing run |
-| 15:25 | Edited aiPlans/2026-11-29-merging-qwen35-4b-romana.md | 1→3 lines | ~74 |
-| 15:25 | Edited aiPlans/2026-11-29-merging-qwen35-4b-romana.md | expanded (+19 lines) | ~518 |
-| 15:25 | Edited aiPlans/2026-11-29-merging-qwen35-4b-romana.md | 1→2 lines | ~126 |
-| 15:25 | Edited aiPlans/2026-11-29-merging-qwen35-4b-romana.md | expanded (+18 lines) | ~379 |
-| 15:25 | Edited aiPlans/2026-11-29-merging-qwen35-4b-romana.md | Base() → text() | ~164 |
-| 15:25 | Edited aiPlans/2026-11-29-merging-qwen35-4b-romana.md | 1→2 lines | ~71 |
-| 15:25 | Edited aiPlans/2026-11-29-merging-qwen35-4b-romana.md | 1→2 lines | ~37 |
-| 15:51 | Edited src/backend/ai/knowledge_repository.py | modified embedding_counts() | ~126 |
-| 15:51 | Edited src/scripts/build_knowledge.py | modified embed_items() | ~598 |
-| 15:51 | Edited src/scripts/build_knowledge.py | 2→1 lines | ~27 |
-| 15:51 | Edited src/scripts/build_knowledge.py | 1→2 lines | ~45 |
-| 15:52 | Edited src/backend/core/learning.py | 12→17 lines | ~237 |
-| 15:52 | Edited src/backend/core/learning.py | modified _embedding_work() | ~308 |
-| 16:09 | Session end: 9 writes across 1 files (2026-11-29-merging-qwen35-4b-romana.md) | 0 reads | ~5814 tok |
-| 16:09 | Session end: 21 writes across 7 files (build_cases.py, run_reports.py, metrics.py, grammar_manual.md, 2026-11-29-test-calitate-raport-ro-vs-en-qwen35-4b.md) | 3 reads | ~14926 tok |
+> Archived session: e7edfce9fdfbdcba8f3b60b00f0451c385c9ba11b1f5c89cd321f6f2b7bdb87d
 
 ## Session: 2026-11-29 16:11
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 16:28 | Created src/backend/ai/knowledge_consolidation.py | — | ~4274 |
-| 16:29 | Created src/backend/migrations/048_knowledge_consolidation.sql | — | ~730 |
-| 16:31 | Edited src/backend/ai/knowledge_consolidation.py | modified 14() | ~116 |
-| 16:31 | Edited src/backend/ai/knowledge_consolidation.py | 2→3 lines | ~64 |
-| 16:31 | Edited src/backend/ai/knowledge_consolidation.py | modified values() | ~101 |
-| 16:31 | Edited src/backend/ai/knowledge_repository.py | expanded (+8 lines) | ~154 |
-| 16:32 | Edited src/backend/ai/knowledge_repository.py | expanded (+12 lines) | ~278 |
-| 16:32 | Edited src/backend/ai/knowledge_repository.py | modified processed_fragments() | ~414 |
-| 16:32 | Edited src/backend/ai/knowledge_repository.py | 2→3 lines | ~71 |
-| 16:32 | Edited src/backend/ai/knowledge_repository.py | expanded (+7 lines) | ~108 |
-| 16:32 | Edited src/backend/ai/knowledge_repository.py | modified normal_claims() | ~2250 |
-| 16:33 | Edited src/backend/core/learning.py | modified confirmation() | ~132 |
-| 16:33 | Edited src/backend/core/learning.py | modified removed_percent() | ~234 |
-| 16:33 | Edited src/backend/core/learning.py | 2→4 lines | ~84 |
-| 16:33 | Edited src/backend/core/learning.py | 2→2 lines | ~20 |
-| 16:34 | Edited src/backend/core/learning.py | modified up_to_date() | ~222 |
-| 16:34 | Edited src/backend/core/learning.py | modified _consolidation_outdated() | ~156 |
-| 16:34 | Edited src/backend/core/learning.py | 13→18 lines | ~181 |
-| 16:35 | Edited src/backend/core/learning.py | 1→5 lines | ~40 |
-| 16:35 | Edited src/backend/core/learning.py | modified IndexChangesState() | ~141 |
-| 16:35 | Edited src/backend/core/learning.py | 5→7 lines | ~123 |
-| 16:35 | Edited src/backend/core/learning.py | 6→7 lines | ~69 |
-| 16:35 | Edited src/backend/core/learning.py | 8→9 lines | ~120 |
-| 16:35 | Edited src/backend/core/learning.py | 4→7 lines | ~110 |
-| 16:35 | Edited src/backend/core/learning.py | added 1 condition(s) | ~414 |
-| 16:35 | Edited src/backend/persistence/learning_status.py | 4→9 lines | ~88 |
-| 16:35 | Edited src/backend/persistence/learning_status.py | expanded (+10 lines) | ~304 |
-| 16:36 | Edited src/backend/ai/learning_control.py | added 1 import(s) | ~49 |
-| 16:36 | Edited src/backend/ai/learning_control.py | 4→5 lines | ~25 |
-| 16:36 | Edited src/backend/ai/learning_control.py | 3→8 lines | ~60 |
-| 16:36 | Edited src/backend/ai/learning_control.py | modified start() | ~140 |
-| 16:36 | Edited src/backend/ai/learning_control.py | 5→10 lines | ~138 |
-| 16:36 | Edited src/backend/ai/model_runtime.py | modified start_knowledge() | ~205 |
-| 16:36 | Edited src/scripts/llm_host_agent.py | 3→6 lines | ~109 |
-| 16:36 | Edited src/scripts/llm_host_agent.py | modified start() | ~79 |
-| 16:37 | Edited src/scripts/llm_host_agent.py | expanded (+11 lines) | ~113 |
-| 16:37 | Edited src/scripts/llm_host_agent.py | reduced (-8 lines) | ~30 |
-| 16:37 | Edited src/scripts/llm_host_agent.py | 2→4 lines | ~62 |
-| 16:37 | Edited src/scripts/llm_host_agent.py | inline fix | ~28 |
-| 16:38 | Edited src/scripts/llm_host_agent.py | inline fix | ~24 |
-| 16:38 | Edited src/backend/core/learning.py | modified work_seconds() | ~110 |
-| 16:39 | Edited src/backend/ai/knowledge_l1.py | modified display_name() | ~112 |
-| 16:39 | Edited src/backend/ai/knowledge_l1.py | modified items() | ~27 |
-| 16:39 | Edited src/backend/ai/knowledge_view.py | modified _quote_spans() | ~268 |
-| 16:39 | Edited src/backend/ai/knowledge_view.py | _quote_span() → _quote_spans() | ~45 |
-| 16:45 | Edited src/backend/ai/knowledge_consolidation.py | 3→5 lines | ~125 |
-| 16:56 | Edited .claude/launch.json | expanded (+6 lines) | ~66 |
-| 16:56 | Edited .claude/launch.json | removed 9 lines | ~8 |
-| 16:58 | Edited AGENTS.md | expanded (+6 lines) | ~164 |
-<!-- session:ZDYxMTNhNWMtMzg5OS00OTEwLTk2ZjctMzk1ZWVkNGZiOWY4 -->
-| 2026-11-29T16:53:45.395Z | E7: L1 consolidation into facts/kg_edges (term synonyms 0.94, causes not a conflict), knowledge_run_fragments + index changes in the popup, mass-removal confirmation via agent --confirm-removal, lazy model server; migration 048 applied; app rebuilt, agent restarted, L1 run 16 started from cache | src/backend/ai/knowledge_consolidation.py,src/backend/migrations/048_knowledge_consolidation.sql,src/scripts/build_knowledge.py,src/backend/core/learning.py,src/frontend/components/LearningControl.tsx | ruff/mypy/453 unit+117 pytest/58 frontend pass; run 16 in progress |
-| 19:30 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified min() | ~336 |
-| 19:30 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 3→3 lines | ~68 |
-| 19:47 | Edited src/scripts/build_knowledge.py | modified __post_init__() | ~83 |
-| 19:47 | Edited src/scripts/build_knowledge.py | modified _fragment_speed() | ~389 |
-| 19:47 | Edited src/scripts/build_knowledge.py | 5→8 lines | ~88 |
-| 19:47 | Edited src/scripts/build_knowledge.py | modified _stop_requested() | ~50 |
-| 19:47 | Edited src/scripts/build_knowledge.py | 3→3 lines | ~36 |
-| 19:47 | Edited src/scripts/build_knowledge.py | 2→2 lines | ~56 |
-| 19:48 | Edited src/backend/core/learning.py | modified seconds_per_fragment() | ~168 |
-| 19:48 | Edited src/backend/core/learning.py | 4→4 lines | ~70 |
-| 19:50 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified fals() | ~174 |
+> Archived session: 207a54b0ef2b9478d354949034018511edd7a665b640f6c650c4e64fc3a37944
 
 ## Session: 2026-11-29 19:56
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 19:57 | Session end: 60 writes across 14 files (knowledge_consolidation.py, 048_knowledge_consolidation.sql, knowledge_repository.py, learning.py, learning_status.py) | 6 reads | ~22261 tok |
-| 20:08 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~115 |
-| 20:08 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~70 |
-<!-- session:ZGMzYTBmMTAtZmRmMy00NzIyLWFkMGUtNjg3Zjk2YzBiMWQw -->
-| 2026-11-29T18:26:52.483Z | E8 plan revised: L2 dossiers reuse Cautare afectiuni (search.rank signal A) and the La ce e bun X flow; all 1,585 products; safety-message rule left open | aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | plan only, no code; numbers measured in the DB |
-| 20:28 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~19 |
-| 20:33 | Edited src/backend/ai/herb_conditions.py | modified herb_conditions_for() | ~250 |
-| 20:34 | Created src/backend/ai/herb_conditions.py | — | ~1926 |
-| 20:34 | Edited src/backend/ai/herb_evidence.py | modified evidence_chunk_ids() | ~230 |
-| 20:34 | Edited src/backend/ai/herb_safety.py | reduced (-8 lines) | ~94 |
-| 20:34 | Edited src/backend/ai/herb_safety.py | modified product_safety_messages() | ~315 |
-| 20:37 | Edited src/backend/ai/knowledge_l1.py | modified names_in() | ~184 |
-| 20:37 | Edited src/backend/ai/knowledge_l1.py | removed 8 lines | ~16 |
-| 20:39 | Created src/backend/ai/prompts/knowledge_l2_system.md | — | ~491 |
-| 20:39 | Created src/backend/ai/prompts/en/knowledge_l2_system.md | — | ~472 |
-| 20:40 | Created src/backend/ai/knowledge_l2.py | — | ~5109 |
-| 20:42 | Edited src/backend/ai/knowledge_repository.py | modified dossier_facts() | ~1493 |
-| 20:44 | Created src/backend/ai/knowledge_dossier_inputs.py | — | ~5172 |
-| 21:06 | Created src/scripts/knowledge_level_two.py | — | ~6621 |
-| 21:22 | Edited src/backend/ai/knowledge_l2.py | 3→1 lines | ~27 |
-<!-- session:ZGMzYTBmMTAtZmRmMy00NzIyLWFkMGUtNjg3Zjk2YzBiMWQw -->
-| 2026-11-29T19:37:51.705Z | E8a: level 2 dossiers (conditions via rank signal A, all products via herb_conditions_for) built; pilot 20 dossiers 92% sentences kept | src/backend/ai/knowledge_l2.py,src/backend/ai/knowledge_dossier_inputs.py,src/scripts/knowledge_level_two.py | ruff, mypy, 453 unit + 117 pytest, frontend 58 ok; integration not runnable (docker pipe) |
-| 09:56 | Created src/backend/ai/knowledge_dossier_condition.py | — | ~3660 |
-| 09:58 | Created aiWork/e8-check/edit_inputs.py | — | ~2075 |
-| 09:58 | Created aiWork/e8-check/condition_plans.py.txt | — | ~1940 |
-| 09:59 | Created aiWork/e8-check/edit_texts.py | — | ~1475 |
-| 10:01 | Created aiWork/e8-check/render_condition.py | — | ~603 |
-| 10:04 | Created aiWork/e8-check/edit_intro.py | — | ~901 |
-| 10:04 | Created aiWork/e8-check/intro_live.py | — | ~660 |
-| 10:05 | Created aiWork/e8-check/edit_docs.py | — | ~1217 |
-| 10:05 | Created aiWork/e8-check/plan_26_6.md | — | ~1327 |
-| 10:42 | Created aiWork/e8-check/edit_l2_intro.py | — | ~405 |
-| 10:43 | Created src/backend/ai/knowledge_dossier_product.py | — | ~2324 |
-| 10:44 | Created aiWork/e8-check/herb_plans.py.txt | — | ~830 |
-| 10:44 | Created aiWork/e8-check/herb_plans2.py.txt | — | ~1646 |
-| 10:44 | Created aiWork/e8-check/edit_inputs2.py | — | ~522 |
-| 10:45 | Created aiWork/e8-check/remove_dead.py | — | ~284 |
-| 10:45 | Created aiWork/e8-check/edit_texts2.py | — | ~906 |
-| 10:54 | Created aiWork/e8-check/edit_mention.py | — | ~666 |
-| 10:58 | Created aiWork/e8-check/plan_26_7.md | — | ~983 |
-| 10:58 | Created aiWork/e8-check/edit_docs2.py | — | ~940 |
+> Archived session: 48060cee6243b0c117fc0dd92ae72d4ebfb65f6faa0404db62d9ff5d88899c8b
 
 ## Session: 2026-11-30 11:07
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 11:14 | Created src/backend/ai/knowledge_dossier_free.py | — | ~2385 |
-| 11:15 | Edited src/backend/ai/knowledge_l2.py | 2→2 lines | ~30 |
-| 11:15 | Edited src/backend/ai/knowledge_l2.py | 2→4 lines | ~70 |
-| 11:15 | Edited src/backend/ai/knowledge_l2.py | 2 → 3 | ~6 |
-| 11:15 | Edited src/backend/ai/knowledge_l2.py | modified pilot() | ~158 |
-| 11:15 | Edited src/backend/ai/knowledge_l2.py | 6→11 lines | ~179 |
-| 11:15 | Edited src/backend/ai/knowledge_l2.py | modified _titled() | ~218 |
-| 11:15 | Edited src/backend/ai/knowledge_l2.py | expanded (+7 lines) | ~94 |
-| 11:15 | Edited src/backend/ai/knowledge_l2.py | 3→5 lines | ~57 |
-| 11:15 | Edited src/backend/ai/knowledge_l2.py | modified _titled() | ~106 |
-| 11:15 | Edited src/backend/ai/knowledge_l2.py | modified _title() | ~164 |
-| 11:15 | Edited src/backend/ai/knowledge_dossier_free.py | 15→11 lines | ~65 |
-| 11:15 | Edited src/backend/ai/knowledge_dossier_free.py | 6→6 lines | ~60 |
-| 11:15 | Edited src/backend/ai/knowledge_dossier_free.py | inline fix | ~27 |
-| 11:16 | Edited src/backend/ai/knowledge_repository.py | modified fact_vectors() | ~182 |
-| 11:16 | Edited src/backend/ai/knowledge_dossier_inputs.py | expanded (+8 lines) | ~115 |
-| 11:16 | Edited src/backend/ai/knowledge_dossier_inputs.py | 7→9 lines | ~97 |
-| 11:16 | Edited src/backend/ai/knowledge_dossier_inputs.py | modified free_facts() | ~860 |
-| 11:16 | Edited src/backend/ai/knowledge_dossier_inputs.py | added 1 import(s) | ~20 |
-| 11:16 | Edited src/backend/ai/knowledge_dossier_inputs.py | modified dossier_plans() | ~15 |
-| 11:17 | Edited src/backend/ai/knowledge_dossier_inputs.py | 3→5 lines | ~93 |
-| 11:17 | Edited src/scripts/knowledge_level_two.py | 1→6 lines | ~34 |
-| 11:17 | Edited src/scripts/knowledge_level_two.py | 1→5 lines | ~51 |
-| 11:17 | Edited src/scripts/knowledge_level_two.py | modified sample_plans() | ~120 |
-| 11:17 | Edited src/scripts/knowledge_level_two.py | 2→4 lines | ~100 |
-| 11:17 | Edited src/scripts/knowledge_level_two.py | 2→2 lines | ~21 |
-| 11:17 | Edited src/scripts/knowledge_level_two.py | modified dossiers() | ~340 |
-| 11:17 | Edited src/scripts/knowledge_level_two.py | 6→7 lines | ~159 |
-| 11:17 | Edited src/backend/ai/knowledge_dossier_free.py | added error handling | ~90 |
-| 11:18 | Edited src/backend/ai/knowledge_dossier_free.py | modified tolist() | ~84 |
-| 11:19 | Created aiWork/knowledge-l2-free/pilot.py | — | ~1308 |
-| 11:45 | Created src/backend/ai/knowledge_dossier_body.py | — | ~1876 |
-| 11:45 | Edited src/backend/ai/knowledge_dossier_body.py | added 1 condition(s) | ~222 |
-| 11:46 | Edited src/backend/ai/knowledge_dossier_body.py | 2→2 lines | ~18 |
-| 11:46 | Edited src/backend/ai/knowledge_dossier_body.py | modified from_fact() | ~163 |
-| 11:46 | Edited src/backend/ai/knowledge_dossier_body.py | added 1 import(s) | ~29 |
-| 11:47 | Edited src/backend/ai/knowledge_dossier_inputs.py | modified get() | ~354 |
-| 12:29 | Edited src/backend/ai/knowledge_dossier_body.py | 4→6 lines | ~151 |
-| 12:29 | Edited src/backend/ai/knowledge_dossier_body.py | 2→6 lines | ~76 |
-| 12:29 | Edited src/backend/ai/knowledge_dossier_body.py | 4→8 lines | ~74 |
-| 12:29 | Edited src/backend/ai/knowledge_dossier_body.py | modified from_fact() | ~73 |
-| 12:30 | Edited src/backend/ai/knowledge_dossier_body.py | added 1 condition(s) | ~574 |
-| 12:30 | Edited src/backend/ai/knowledge_dossier_body.py | modified isinstance() | ~49 |
-| 12:30 | Edited src/backend/ai/knowledge_dossier_body.py | 1→2 lines | ~32 |
-| 12:30 | Edited src/backend/ai/knowledge_dossier_body.py | modified _node_lines() | ~34 |
-| 12:30 | Edited src/backend/ai/knowledge_dossier_body.py | modified _section_lines() | ~43 |
-| 12:30 | Edited src/backend/ai/knowledge_dossier_body.py | 3→4 lines | ~40 |
-| 12:30 | Edited src/backend/ai/knowledge_dossier_body.py | 2→2 lines | ~19 |
-| 12:30 | Edited src/backend/ai/knowledge_dossier_body.py | 2→2 lines | ~44 |
-| 12:30 | Edited src/backend/ai/knowledge_dossier_body.py | modified get() | ~44 |
-| 12:30 | Edited src/backend/ai/knowledge_dossier_product.py | modified listed() | ~314 |
-| 12:30 | Edited src/backend/ai/knowledge_dossier_product.py | len() → fragment_paths() | ~147 |
-| 12:30 | Edited src/backend/ai/knowledge_dossier_product.py | modified document_paths() | ~201 |
-| 12:30 | Edited src/backend/ai/knowledge_dossier_inputs.py | modified as() | ~134 |
-| 12:30 | Edited src/backend/ai/knowledge_dossier_inputs.py | 3→3 lines | ~40 |
-| 12:30 | Edited src/backend/ai/knowledge_dossier_inputs.py | 5→6 lines | ~61 |
-| 12:30 | Edited src/backend/ai/knowledge_dossier_inputs.py | 2→3 lines | ~27 |
-| 12:31 | Edited src/backend/ai/knowledge_dossier_free.py | 2→4 lines | ~52 |
-| 13:52 | Edited src/backend/ai/knowledge_dossier_product.py | 6→1 lines | ~25 |
-| 13:52 | Edited src/backend/ai/knowledge_dossier_product.py | inline fix | ~28 |
-| 13:52 | Edited src/backend/ai/knowledge_dossier_product.py | inline fix | ~29 |
-| 13:52 | Edited src/backend/ai/knowledge_dossier_product.py | fragment_paths() → split() | ~110 |
-| 13:53 | Edited src/backend/ai/knowledge_dossier_body.py | removed 8 lines | ~11 |
-| 13:53 | Edited src/backend/ai/knowledge_dossier_body.py | 2→2 lines | ~39 |
-| 13:53 | Edited src/backend/ai/knowledge_dossier_body.py | 2→2 lines | ~37 |
-| 13:53 | Edited src/backend/ai/knowledge_dossier_body.py | 1→2 lines | ~37 |
-| 13:56 | Created src/backend/ai/knowledge_dossier_body.py | — | ~3064 |
-| 14:00 | Created aiWork/knowledge-l2-sample/condition_dossier.py | — | ~1410 |
-| 14:01 | Edited aiWork/knowledge-l2-sample/condition_dossier.py | 9→5 lines | ~78 |
-| 14:05 | Edited src/backend/ai/knowledge_dossier_body.py | modified fragment_paths() | ~126 |
-| 14:11 | Edited src/backend/ai/search.py | modified warm_up() | ~67 |
-| 14:11 | Edited src/backend/ai/search.py | modified warm_up() | ~73 |
-| 14:14 | Created aiWork/knowledge-l2-sample/free_dossier.py | — | ~953 |
+> Archived session: e80482d52173f23c944743f59c2536364749216b9e83ad5237e5e50ede5ac50a
 
 ## Session: 2026-11-30 14:18
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 14:35 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 1→2 lines | ~29 |
-| 14:35 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 2→5 lines | ~205 |
-| 14:35 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~21 |
-| 14:35 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified ie() | ~52 |
-| 14:35 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified 30() | ~88 |
-| 14:35 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 2→3 lines | ~42 |
-| 15:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified standard() | ~456 |
-| 15:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified avansate() | ~162 |
-| 15:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 3→3 lines | ~227 |
-| 15:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified atunci() | ~257 |
-| 15:27 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 1→5 lines | ~92 |
-| 15:28 | Created aiWork/methods-probe/replace_region.py | — | ~254 |
-| 15:28 | Created aiWork/methods-probe/spec1.txt | — | ~3646 |
-| 15:29 | Created aiWork/methods-probe/move_l2.py | — | ~533 |
-| 15:29 | Created aiWork/methods-probe/multi_replace.py | — | ~190 |
-| 15:29 | Created aiWork/methods-probe/spec2.txt | — | ~1108 |
-| 15:30 | Created aiWork/methods-probe/spec3.txt | — | ~2785 |
-| 15:32 | Created aiWork/methods-probe/spec4.txt | — | ~2391 |
-| 15:33 | Created aiWork/methods-probe/spec5.txt | — | ~3611 |
-| 15:34 | Created aiWork/methods-probe/spec6.txt | — | ~4139 |
-| 15:35 | Created aiWork/methods-probe/spec7.txt | — | ~1342 |
-| 15:35 | Created aiWork/methods-probe/check_plan.py | — | ~432 |
-| 15:36 | Created aiWork/methods-probe/spec8.txt | — | ~147 |
-| 15:36 | Created aiWork/methods-probe/swap55.py | — | ~101 |
-<!-- session:YWJlYmE1MGMtMWM1ZC00ZWMyLWI5YjgtMjM5ODg1ZmNkNDgz -->
-| 2026-11-30T13:37:00.636Z | Analyzed GNN/neuro-symbolic/RL/SSL/ILP for L1-L4 on the published L1 graph; consolidated the multilevel plan: level specs in 3.6-3.9, methods in 7.7, phases with status, single reference list, implementation stages (with new E8c, E10b, E11a-c, E12b, E15, E16) at the end | aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md,aiWork/methods-probe/ | plan only; references checked by script, no dangling section refs, all table rows well-formed; no code changed |
+> Archived session: 943adb4b2634e5c426d63e16c1104303f0a5575b2c321940fb3cd048cb6e0f4f
 
 ## Session: 2026-11-30 15:45
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 15:46 | Created aiWork/methods-probe/simplify.py | — | ~2342 |
-| 15:47 | Created aiWork/methods-probe/spec9.txt | — | ~1786 |
-| 15:47 | Created aiWork/methods-probe/spec10.txt | — | ~922 |
-| 15:52 | Created aiWork/methods-probe/drop_a7.py | — | ~296 |
+> Archived session: 8ff428b09d2d05880dc62952f1a292216b66204d17f92bd2c3641f72e8abc4fa
 
 ## Session: 2026-11-30 15:56
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 15:58 | Created src/backend/migrations/049_kg_edges_fact_index.sql | — | ~113 |
-| 15:58 | Edited src/backend/ai/knowledge_repository.py | modified _delete_superseded() | ~535 |
-| 16:01 | Created src/backend/migrations/049_kg_edges_fact_index.sql | — | ~178 |
-<!-- session:MTE5ZTAyYjUtYTQ4ZS00YjkyLWE3NTItYjU4OWYyMTJmMzNl -->
-| 2026-11-30T14:03:18.935Z | Deleted inactive L1 runs 10/14/15 (DB 7.1 GB -> 4.5 GB after VACUUM FULL); publish() now deletes superseded runs not referenced by other levels; migration 049 adds FK indexes kg_edges.fact_item_id and knowledge_links.child_item_id (delete went from >10 min to 18 s) | src/backend/ai/knowledge_repository.py,src/backend/migrations/049_kg_edges_fact_index.sql,README.md | ruff ok; cleanup query dry-run selects L2 19/20/22 only; migration 049 applied; no tests exist for the repository |
-| 16:03 | Created aiWork/e8c-check/edit_consolidation.py | — | ~2478 |
-| 16:05 | Created src/backend/migrations/050_drop_sulfina_sarcina_alias.sql | — | ~214 |
-| 16:05 | Created aiWork/e8c-check/dry_run.py | — | ~1596 |
-| 16:07 | Edited src/backend/ai/knowledge_consolidation.py | 2→4 lines | ~82 |
-| 16:07 | Edited src/backend/ai/knowledge_consolidation.py | inline fix | ~21 |
-| 16:07 | Edited src/backend/ai/knowledge_consolidation.py | 4→6 lines | ~96 |
-| 16:07 | Edited src/backend/ai/knowledge_consolidation.py | 2→5 lines | ~56 |
-| 16:07 | Edited src/backend/ai/knowledge_consolidation.py | modified negated() | ~303 |
-| 16:08 | Created aiWork/e8c-check/probe_cache.py | — | ~396 |
-| 16:11 | Created aiWork/e8c-check/edit_plan.py | — | ~3079 |
-<!-- session:NTAwMzE5MGItMGU2Yy00M2U3LTkwZTctYjJmMGUzYWYwYTlh -->
-| 2026-11-30T14:13:26.143Z | E8c L1 graph cleanup: CatalogLinker drops product aliases that name a condition or a state; relation signatures, denied uses and empty terms keep facts but drop edges (edge_rejected, CONSOLIDATION_VERSION 2); migration 050 removes sulfina alias sarcina; plan 3.3/9.3/9.4/B.13, README, AGENTS updated | src/backend/ai/knowledge_l1.py,src/backend/ai/knowledge_consolidation.py,src/backend/ai/knowledge_repository.py,src/scripts/build_knowledge.py,src/backend/migrations/050_drop_sulfina_sarcina_alias.sql,README.md,AGENTS.md,aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | ruff, mypy, 453 unit tests ok; dry run on run 16: 56810 -> 50786 edges; L1/L2 rerun and migration 050 not run; user verifying 30 removed edges |
-| 16:16 | Created src/backend/migrations/050_knowledge_vectors_halfvec.sql | — | ~453 |
-| 16:42 | Created aiWork/edit_l1_evidence.py | — | ~3995 |
-| 16:42 | Edited src/backend/ai/knowledge_l1.py | 3→5 lines | ~64 |
-| 16:42 | Edited src/backend/ai/knowledge_l1.py | modified names_of() | ~240 |
-| 16:42 | Edited src/backend/ai/knowledge_l1.py | modified _words() | ~723 |
-| 16:43 | Created aiWork/edit_build_evidence.py | — | ~2318 |
-| 17:12 | Edited src/backend/ai/knowledge_l1.py | modified unsupported() | ~777 |
-| 17:12 | Edited src/backend/ai/knowledge_l1.py | modified written_in() | ~52 |
-| 17:12 | Edited src/scripts/build_knowledge.py | modified _stop_requested() | ~250 |
-| 17:13 | Created src/backend/ai/prompts/knowledge_l1_system.md | — | ~1743 |
-| 17:24 | Edited src/backend/ai/knowledge_l1.py | modified with_antecedents() | ~482 |
-| 19:54 | Created src/backend/migrations/052_knowledge_evidence.sql | — | ~467 |
-| 19:56 | Created aiWork/edit_repo_evidence.py | — | ~3091 |
-| 19:57 | Created aiWork/export_l1_product.py | — | ~1168 |
-| 20:37 | Created aiWork/edit_eta.py | — | ~1628 |
-| 22:44 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~36 |
-| 22:44 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 3→4 lines | ~82 |
+> Archived session: 40132244ee158d6e55c47f25c8ff85e479677463f3a004330bb2ddbf8d7cf71a
 
 ## Session: 2026-11-30 22:58
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 22:58 | Session end: 30 writes across 18 files (2026-11-27-invatare-multinivel-din-embeddinguri.md, replace_region.py, spec1.txt, move_l2.py, multi_replace.py) | 0 reads | ~29456 tok |
-| 22:58 | Session end: 73 writes across 11 files (knowledge_dossier_free.py, knowledge_l2.py, knowledge_repository.py, knowledge_dossier_inputs.py, knowledge_level_two.py) | 13 reads | ~28850 tok |
-| 22:58 | Session end: 18 writes across 12 files (049_kg_edges_fact_index.sql, knowledge_repository.py, 050_knowledge_vectors_halfvec.sql, edit_l1_evidence.py, knowledge_l1.py) | 9 reads | ~22540 tok |
-| 22:58 | Session end: 10 writes across 6 files (edit_consolidation.py, 050_drop_sulfina_sarcina_alias.sql, dry_run.py, knowledge_consolidation.py, probe_cache.py) | 5 reads | ~8336 tok |
-| 23:18 | Created aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | — | ~3994 |
-| 23:21 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified document() | ~785 |
-| 23:21 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | inline fix | ~91 |
-| 23:21 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | expanded (+6 lines) | ~148 |
-| 23:21 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 1→3 lines | ~62 |
-| 23:21 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→2 lines | ~55 |
-| 23:22 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 6→5 lines | ~97 |
-| 23:22 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | buna() → embeddings() | ~70 |
-<!-- session:OTJhYWZmODUtMzMyZS00ZDllLWIzYzctNTk2MGI5YzliOTRh -->
-| 2026-11-30T21:22:27.938Z | Wrote plan moving build_hybrid_index stages X1-X8 into learning levels L0-L2 and renumbering knowledge L1-L4 to L3-L6; L0 publication split into several transactions with a start marker (I11 one document per transaction, I12 write while embedding, both accepted); durations from DB history | aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md,aiWork/time_condition_scores.py | plan only, no code; X2 timed at 13 ms via rolled-back EXPLAIN ANALYZE; I1-I10 open |
-| 23:26 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 5→6 lines | ~150 |
-| 23:26 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | expanded (+41 lines) | ~655 |
-| 23:26 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified invatarii() | ~125 |
-| 23:26 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 1→2 lines | ~46 |
-| 23:26 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→2 lines | ~50 |
-| 23:26 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | expanded (+11 lines) | ~275 |
-| 23:26 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | removed 3 lines | ~3 |
-| 23:26 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→3 lines | ~56 |
-| 23:35 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | inline fix | ~52 |
-| 23:35 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→2 lines | ~51 |
-| 23:35 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified cod() | ~385 |
-| 23:35 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified adminul() | ~126 |
-| 23:36 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified N3() | ~332 |
-| 23:36 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified invatarii() | ~474 |
-| 23:36 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified da() | ~492 |
-| 23:37 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 7→6 lines | ~96 |
-| 23:37 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 1→2 lines | ~40 |
-| 23:38 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | expanded (+52 lines) | ~851 |
-| 23:38 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified eroare() | ~166 |
-| 23:38 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 1→4 lines | ~89 |
-| 23:40 | Session end: 28 writes across 1 files (2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md) | 6 reads | ~10516 tok |
-| 05:08 | Created src/backend/migrations/053_restore_sulfina_sarcina_alias.sql | — | ~193 |
-| 05:08 | Edited src/scripts/knowledge_level_two.py | added error handling | ~238 |
-| 05:09 | Edited src/frontend/components/LearningControl.tsx | modified tr() | ~112 |
-| 05:12 | Created aiWork/e8c-check/edit_plan2.py | — | ~590 |
-| 05:18 | Created aiWork/prompt-lang/run_sample.py | — | ~216 |
-| 05:20 | Created aiWork/prompt-lang/run_sample.py | — | ~320 |
-| 05:24 | Created aiWork/prompt-lang/compare.py | — | ~849 |
-| 05:27 | Edited docker-compose.yaml | model_cache() → vllm_hf_cache() | ~79 |
-| 05:27 | Edited docker-compose.yaml | 6→3 lines | ~45 |
-| 05:40 | Created src/backend/ai/prompts/condition_identification_system.md | — | ~2722 |
-| 05:40 | Created src/backend/ai/prompts/herb_association_classification_system.md | — | ~658 |
-| 05:40 | Created src/backend/ai/prompts/herb_association_classification_transport.md | — | ~254 |
-| 05:40 | Created src/backend/ai/prompts/herb_association_with_warnings_transport.md | — | ~344 |
-| 05:40 | Created src/backend/ai/prompts/herb_product_safety_system.md | — | ~807 |
-| 05:41 | Created src/backend/ai/prompts/herb_safety_system.md | — | ~1691 |
-| 05:41 | Created src/backend/ai/prompts/generate_report_system.md | — | ~2481 |
-| 05:42 | Edited src/backend/ai/report_validation.py | modified from_model_keys() | ~496 |
-| 05:42 | Edited src/backend/ai/report_validation.py | 28→32 lines | ~314 |
-| 05:43 | Created src/backend/ai/prompts/message_classification_system.md | — | ~4194 |
-| 05:48 | Edited AGENTS.md | modified English() | ~209 |
-| 05:51 | Edited src/backend/core/language.py | modified prompt_path() | ~87 |
+> Archived session: 3db941ecd76e58ba955a72f3be5e31a6c11d05f7ea484cd5be69fe7679bb6907
 
 ## Session: 2026-12-01 06:00
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: e650fefff8745fc41a298cb9db29db6b1746faad51bde45125f2c776411e5486
 
 ## Session: 2026-12-01 06:12
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 06:24 | Created aiPlans/2026-12-01-vllm-gemma4-e2b-inlocuieste-qwen25.md | — | ~2735 |
-| 06:32 | Edited aiPlans/2026-12-01-vllm-gemma4-e2b-inlocuieste-qwen25.md | modified V1() | ~758 |
-| 06:48 | Session end: 2 writes across 1 files (2026-12-01-vllm-gemma4-e2b-inlocuieste-qwen25.md) | 0 reads | ~3742 tok |
+> Archived session: 8003f325641eab81f87f92c710cb7beae99bf5e066f302e647065d91ff114a7c
 
 ## Session: 2026-12-01 08:24
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: 6b2a009eb7159cbcafc62f306151bd05870c81b16b95564ed9c3fbc8eb556983
 
 ## Session: 2026-12-01 08:38
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 08:45 | Edited src/frontend/components/LearningControl.tsx | 1→2 lines | ~49 |
-| 08:46 | Edited src/frontend/styles.css | expanded (+10 lines) | ~200 |
-| 08:46 | Edited src/frontend/styles.css | 1→3 lines | ~38 |
-| 08:49 | Edited src/backend/ai/knowledge_dossier_inputs.py | modified _no_progress() | ~94 |
-| 08:50 | Edited src/backend/core/learning.py | 7→4 lines | ~84 |
-| 08:53 | Edited src/frontend/styles.css | 1→3 lines | ~62 |
-<!-- session:ZmQ2NTQ1NTktZTUwOC00MmJjLThmZjctMGFiYjdiMTYzNmYz -->
-| 2026-12-01T07:06:22.103Z | Learning row pulses while running; L2 preparation writes step/done/total counters shown in the Progress column; public GPU temperature badge (host agent nvidia-smi -> /models -> /api/local-models) with green/yellow/red/pulsing bands; host agent restarted and app rebuilt | src/backend/core/learning.py,src/backend/ai/knowledge_dossier_inputs.py,src/scripts/knowledge_level_two.py,src/scripts/llm_host_agent.py,src/backend/ai/local_models.py,src/frontend/components/LearningControl.tsx,src/frontend/components/LocalModelsDock.tsx,src/frontend/styles.css | ruff/mypy/typecheck ok; 684 unit + 58 frontend tests pass; live app shows GPU 38 C |
-| 09:19 | Edited src/backend/ai/knowledge_view.py | 1→2 lines | ~33 |
-| 09:19 | Edited src/backend/ai/knowledge_view.py | 1→3 lines | ~44 |
-| 09:26 | Edited src/frontend/styles.css | expanded (+12 lines) | ~114 |
-| 09:27 | Edited src/frontend/styles.css | 3→3 lines | ~26 |
-| 09:28 | Edited src/frontend/styles.css | 3→3 lines | ~26 |
+> Archived session: 2e7774fd7c49ba0f2c9e89e7b768c2536574cf99502c71418877234b1c45f1ff
 
 ## Session: 2026-12-01 09:30
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 09:34 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified 1() | ~4198 |
-| 09:42 | Edited src/backend/ai/knowledge_dossier_body.py | 4→6 lines | ~75 |
-| 09:42 | Edited src/backend/ai/knowledge_dossier_body.py | modified isinstance() | ~101 |
-| 09:42 | Edited src/backend/ai/knowledge_dossier_body.py | modified node_text() | ~44 |
-| 09:42 | Edited src/backend/ai/knowledge_dossier_body.py | 3→4 lines | ~31 |
-| 09:42 | Edited src/backend/ai/knowledge_dossier_body.py | modified _node_lines() | ~60 |
-| 09:42 | Edited src/backend/ai/knowledge_dossier_body.py | inline fix | ~22 |
-| 09:42 | Edited src/backend/ai/knowledge_dossier_body.py | modified _section_lines() | ~36 |
-| 09:42 | Edited src/backend/ai/knowledge_dossier_body.py | inline fix | ~20 |
-| 09:42 | Edited src/backend/ai/knowledge_dossier_body.py | modified render_text() | ~97 |
-| 09:42 | Edited src/backend/ai/knowledge_dossier_body.py | inline fix | ~22 |
-| 09:42 | Edited src/backend/core/operation_context.py | modified current_report_knowledge() | ~210 |
-| 09:42 | Edited src/backend/core/report_batches.py | modified split_text() | ~676 |
-| 09:43 | Edited src/backend/core/report_batches.py | modified splitlines() | ~162 |
-| 09:43 | Edited src/backend/ai/providers.py | modified _is_local() | ~164 |
-| 09:43 | Edited src/backend/ai/client.py | inline fix | ~23 |
-| 09:43 | Edited src/backend/ai/client.py | 2→3 lines | ~27 |
-| 09:43 | Edited src/backend/ai/client.py | 1→6 lines | ~38 |
-| 09:43 | Edited src/backend/ai/client.py | modified _report_user_message() | ~636 |
-| 09:43 | Edited src/backend/ai/client.py | 15→16 lines | ~204 |
-| 09:43 | Edited src/backend/ai/client.py | modified _knowledge_parts() | ~514 |
-| 09:44 | Edited src/backend/ai/client.py | 2→4 lines | ~47 |
-| 09:44 | Edited src/backend/ai/client.py | modified current_report_knowledge() | ~203 |
-| 09:44 | Edited src/backend/ai/client.py | modified generate_batch() | ~92 |
-| 09:44 | Edited src/backend/ai/client.py | 2→2 lines | ~32 |
-| 09:44 | Edited src/backend/ai/client.py | modified _run_report_batch() | ~283 |
-| 09:44 | Edited src/backend/ai/client.py | 5→5 lines | ~67 |
-| 09:44 | Edited src/backend/ai/client.py | 11→15 lines | ~159 |
-| 09:44 | Edited src/backend/ai/client.py | 1→3 lines | ~43 |
-| 09:44 | Edited src/backend/ai/client.py | 3→3 lines | ~53 |
-| 09:44 | Edited src/backend/ai/client.py | 2→4 lines | ~61 |
-| 09:44 | Edited src/backend/ai/client.py | modified _generate_batch() | ~108 |
-| 09:44 | Edited src/backend/ai/client.py | inline fix | ~20 |
-| 09:44 | Edited src/backend/ai/prompts/generate_report_system.md | expanded (+8 lines) | ~236 |
-| 09:44 | Edited src/backend/ai/prompts/generate_report_system_en.md | expanded (+8 lines) | ~212 |
-| 09:45 | Edited src/backend/core/contracts.py | expanded (+7 lines) | ~350 |
-| 09:45 | Created src/backend/ai/knowledge_report.py | — | ~3168 |
-| 09:46 | Edited src/backend/ai/knowledge_report.py | expanded (+13 lines) | ~407 |
-| 09:47 | Edited src/backend/core/conversation.py | expanded (+6 lines) | ~77 |
-| 09:47 | Edited src/backend/core/conversation.py | 2→4 lines | ~26 |
-| 09:47 | Edited src/backend/core/conversation.py | 2→3 lines | ~23 |
-| 09:47 | Edited src/backend/core/conversation.py | modified condition_identified_message() | ~100 |
-| 09:47 | Edited src/backend/core/conversation.py | 5→7 lines | ~74 |
-| 09:47 | Edited src/backend/core/conversation.py | expanded (+7 lines) | ~157 |
-| 09:47 | Edited src/backend/core/conversation.py | expanded (+11 lines) | ~360 |
-| 09:47 | Edited src/backend/core/conversation.py | modified _identify_conditions() | ~465 |
-| 09:47 | Edited src/backend/core/conversation.py | 2→3 lines | ~18 |
-| 09:47 | Edited src/backend/core/conversation.py | 4→7 lines | ~107 |
-| 09:47 | Edited src/backend/core/conversation.py | 5→7 lines | ~109 |
-| 09:47 | Edited src/backend/web/dependencies.py | 2→4 lines | ~26 |
-| 09:48 | Edited src/backend/web/dependencies.py | 1→5 lines | ~92 |
-| 09:48 | Edited src/backend/web/main.py | 1→6 lines | ~52 |
-| 09:48 | Edited src/backend/web/main.py | 1→5 lines | ~34 |
-| 09:48 | Edited src/backend/web/main.py | 2→5 lines | ~85 |
-| 09:48 | Edited src/backend/web/main.py | modified report_knowledge_scope() | ~161 |
-| 09:48 | Edited src/tests/unit/web/test_web.py | 4→8 lines | ~134 |
-| 09:48 | Edited src/tests/unit/web/test_sessions_owner.py | 3→7 lines | ~115 |
-| 09:48 | Edited src/tests/unit/web/test_sessions_owner.py | added 1 import(s) | ~31 |
-| 09:50 | Edited src/backend/ai/client.py | modified _knowledge_parts() | ~565 |
-| 09:50 | Edited src/backend/core/report_batches.py | modified partition_with_knowledge() | ~200 |
-| 09:50 | Edited src/backend/core/report_batches.py | modified fits() | ~48 |
-| 09:50 | Edited src/backend/ai/client.py | modified fits_context() | ~137 |
-| 09:52 | Created aiWork/e9-check/ab_reports.py | — | ~1949 |
-| 09:52 | Edited aiWork/e9-check/ab_reports.py | 2→5 lines | ~63 |
-| 09:53 | Edited AGENTS.md | expanded (+7 lines) | ~226 |
-| 09:54 | Created aiWork/e9-check/xmind/add_topics.py | — | ~1387 |
-| 10:17 | Edited src/backend/ai/client.py | runs_locally() → cloud() | ~90 |
-| 10:17 | Edited src/backend/ai/client.py | 5→4 lines | ~63 |
-| 10:17 | Edited src/backend/ai/client.py | inline fix | ~19 |
-| 10:17 | Edited src/backend/ai/providers.py | — | ~0 |
-| 10:19 | Created aiWork/e9-check/ab_reports.py | — | ~2787 |
-| 10:21 | Edited aiWork/e9-check/ab_reports.py | 2→6 lines | ~84 |
-| 10:21 | Edited aiWork/e9-check/ab_reports.py | inline fix | ~18 |
-| 10:22 | Edited aiWork/e9-check/ab_reports.py | 1→3 lines | ~59 |
-| 10:22 | Edited aiWork/e9-check/ab_reports.py | 1→4 lines | ~71 |
-| 10:22 | Edited aiWork/e9-check/ab_reports.py | 2→5 lines | ~65 |
-| 10:23 | Session end: 1 writes across 1 files (2026-11-27-invatare-multinivel-din-embeddinguri.md) | 2 reads | ~4498 tok |
-| 10:23 | Session end: 11 writes across 5 files (LearningControl.tsx, styles.css, knowledge_dossier_inputs.py, learning.py, knowledge_view.py) | 0 reads | ~770 tok |
-| 10:29 | Edited aiWork/e9-check/ab_reports.py | added error handling | ~280 |
-| 10:29 | Edited aiWork/e9-check/ab_reports.py | 3→4 lines | ~35 |
-| 10:29 | Edited aiWork/e9-check/ab_reports.py | 1→5 lines | ~37 |
-| 10:30 | Edited aiWork/e9-check/ab_reports.py | 3→5 lines | ~97 |
-| 10:59 | Edited src/backend/ai/knowledge_view.py | expanded (+6 lines) | ~208 |
-| 11:00 | Edited src/backend/ai/knowledge_view.py | removed 4 lines | ~6 |
-| 11:00 | Edited src/backend/ai/knowledge_view.py | 2→5 lines | ~111 |
-| 11:00 | Edited src/frontend/components/KnowledgeLevelPanel.tsx | "interface.knowledge_searc" → "condition" | ~48 |
-| 11:11 | Edited src/backend/ai/knowledge_dossier_body.py | 1→5 lines | ~96 |
-| 11:11 | Edited src/backend/ai/knowledge_dossier_body.py | modified embedding_text() | ~293 |
-| 11:12 | Edited src/scripts/build_knowledge.py | modified embed_items() | ~233 |
-| 11:12 | Edited src/scripts/build_knowledge.py | inline fix | ~28 |
-| 11:12 | Edited src/backend/ai/knowledge_repository.py | modified reuse_embeddings() | ~355 |
-| 11:12 | Edited src/scripts/knowledge_level_two.py | inline fix | ~28 |
-| 11:12 | Edited src/scripts/knowledge_level_two.py | 7→10 lines | ~128 |
-| 11:12 | Edited src/scripts/knowledge_level_two.py | 3→4 lines | ~49 |
+> Archived session: 3ccf46a5ed35a44dd907699050c301b365f152e7d69f6121388d8335d71d46bd
 
 ## Session: 2026-12-01 11:21
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 11:22 | Created aiWork/knowledge-l3-pilot/pilot.py | — | ~3144 |
-| 11:25 | Created src/backend/ai/knowledge_themes.py | — | ~3940 |
-| 11:26 | Created src/backend/ai/knowledge_theme_patterns.py | — | ~3260 |
-| 11:26 | Edited src/backend/ai/knowledge_dossier_free.py | 2→3 lines | ~26 |
-| 11:26 | Edited src/backend/ai/knowledge_dossier_free.py | inline fix | ~13 |
-| 11:26 | Edited src/backend/ai/knowledge_dossier_free.py | 2→4 lines | ~107 |
-| 11:27 | Created src/backend/ai/prompts/knowledge_l3_system.md | — | ~545 |
-| 11:27 | Created src/backend/ai/prompts/knowledge_l3_system_en.md | — | ~528 |
-| 11:28 | Created src/backend/ai/knowledge_l3.py | — | ~3052 |
-| 11:28 | Created aiWork/knowledge-l3-pilot/pilot_alt.py | — | ~1462 |
-| 11:31 | Created aiWork/knowledge-l3-pilot/pilot_links.py | — | ~2018 |
-| 11:33 | Created aiWork/knowledge-l3-pilot/pilot_reembed.py | — | ~2161 |
-| 11:34 | Session end: 91 writes across 22 files (knowledge_dossier_body.py, operation_context.py, report_batches.py, providers.py, client.py) | 10 reads | ~32000 tok |
-| 11:35 | Created src/scripts/knowledge_level_three.py | — | ~7602 |
-| 11:41 | Created aiWork/knowledge-l3-pilot/pilot_final.py | — | ~1709 |
-| 11:44 | Edited AGENTS.md | expanded (+11 lines) | ~334 |
-| 12:02 | Created aiWork/knowledge-l3-pilot/vector_variants.py | — | ~3106 |
-| 12:30 | Created src/backend/ai/knowledge_l3.py | — | ~2986 |
-| 12:31 | Created src/backend/ai/knowledge_theme_patterns.py | — | ~2086 |
-| 12:37 | Edited src/frontend/vite.config.ts | modified localTextCatalog() | ~202 |
-| 12:49 | Edited src/backend/ai/knowledge_l3.py | inline fix | ~19 |
-<!-- session:YWMyOGIwMjYtOTgzZS00ZmUzLTg2NzAtMTcxYmViYmNjZmRk -->
-| 2026-12-01T10:57:22.193Z | E10: level 3 condition themes (grouping by name vectors, catch-all dissolved, gates), naming with level-2 checks, patterns and gaps from templates; popup and chat wiring; plan 5.3 results and D20 | src/scripts/knowledge_level_three.py,src/backend/ai/knowledge_themes.py,src/backend/ai/knowledge_theme_patterns.py,src/backend/ai/knowledge_l3.py,src/backend/ai/knowledge_repository.py | ruff, mypy, 453 unit tests, frontend tests pass; sample run 36 clean |
+> Archived session: 0f57a717ebbd6b2ff15d554771827b55b081927393f2be870b1554d292c00fdc
 
 ## Session: 2026-12-01 16:45
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: 9d8a3c61ae806782eb53df21feb9d29af8f3353498f5a97f6a32c0d1ff8eaa6f
 
 ## Session: 2026-12-01 17:04
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 17:11 | Created src/backend/ai/knowledge_rules.py | — | ~3784 |
-| 17:14 | Created src/backend/migrations/055_knowledge_rules.sql | — | ~253 |
-| 17:14 | Edited src/backend/ai/knowledge_repository.py | modified product_edges() | ~522 |
-| 17:14 | Edited src/backend/ai/knowledge_repository.py | 11→12 lines | ~180 |
-| 17:16 | Created aiWork/e10b-rules/edit_level_three.py | — | ~2864 |
-| 17:17 | Edited src/scripts/knowledge_level_three.py | 5→2 lines | ~15 |
-| 18:08 | Edited src/frontend/components/LearningControl.tsx | 1→4 lines | ~70 |
-| 18:08 | Edited src/frontend/styles.css | CSS: background, box-shadow | ~82 |
-| 18:09 | Edited .claude/launch.json | expanded (+11 lines) | ~84 |
+> Archived session: fc21dcf81c82e0c93258fcb61e6126dfef3e1f409d059e2bc66c200bcab53775
 
 ## Session: 2026-12-01 19:15
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 19:37 | Created src/backend/ai/knowledge_lbd.py | — | ~9487 |
-| 19:37 | Edited src/backend/ai/knowledge_lbd.py | modified through_products() | ~84 |
-| 19:38 | Edited src/backend/ai/knowledge_lbd.py | — | ~0 |
-| 19:38 | Created src/backend/ai/knowledge_lbd_holdout.py | — | ~2475 |
-| 19:39 | Edited src/backend/ai/knowledge_repository.py | modified product_edges() | ~940 |
-| 19:40 | Created src/scripts/evaluate_lbd.py | — | ~3862 |
-<!-- session:NzBlMmI4YWQtZGZkOC00YTU5LWJlYzUtYTQ3MTFmODRlMWMy -->
-| 2026-12-01T18:15:55.692Z | E11a: L4 literature-based discovery (patterns P/K/S/N/W, rules, novelty filter, measures) and hidden-books evaluation, read-only CLI evaluate_lbd; user verdict 33/35 useful | src/backend/ai/knowledge_lbd.py,src/backend/ai/knowledge_lbd_holdout.py,src/scripts/evaluate_lbd.py,src/backend/ai/knowledge_repository.py,README.md,AGENTS.md,pyproject.toml,aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | ruff, mypy, 453 unit tests pass; recall above random except W/RW |
-| 20:44 | Created aiWork/e11-validate/edit_plan.py | — | ~2489 |
-| 20:45 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified corecte() | ~121 |
-| 20:50 | Created aiWork/e11-validate/edit_plan_e9.py | — | ~616 |
-| 20:54 | Created src/backend/ai/knowledge_lbd_ranker.py | — | ~2616 |
-| 20:55 | Created aiWork/e11-validate/wire_ranker.py | — | ~2549 |
-| 21:03 | Created aiWork/e11-validate/ranker_iter2.py | — | ~1124 |
-| 21:06 | Created aiWork/e11-validate/ranker_iter3.py | — | ~519 |
-| 21:09 | Created aiWork/e11-validate/docs_e11b.py | — | ~2332 |
-| 21:10 | Edited src/backend/ai/knowledge_lbd_ranker.py | 1→2 lines | ~48 |
-| 21:25 | Created aiWork/e11-validate/decide_aa.py | — | ~1491 |
-| 21:25 | Edited src/backend/ai/knowledge_lbd.py | inline fix | ~11 |
-| 21:36 | Created aiWork/e8c-check/record_verdict.py | — | ~755 |
-| 21:48 | Created aiWork/e8c-check/record_passed.py | — | ~317 |
+> Archived session: ed43f03580f9666fa51eea311a6ccbfe42e5979427e7899bb6858d18c0c30885
 
 ## Session: 2026-12-01 21:51
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 22:04 | Created src/backend/ai/knowledge_l4_validation.py | — | ~4268 |
-| 22:05 | Edited src/backend/ai/knowledge_l4_validation.py | inline fix | ~13 |
-| 22:05 | Edited src/backend/ai/knowledge_repository.py | modified fact_passages() | ~354 |
-| 22:05 | Edited src/backend/ai/knowledge_repository.py | added 1 import(s) | ~30 |
-| 22:05 | Created aiWork/e11-validate/gate_validation.py | — | ~1083 |
-| 22:07 | Edited src/backend/ai/knowledge_l4_validation.py | modified absent() | ~111 |
-| 22:07 | Edited src/backend/ai/knowledge_l4_validation.py | expanded (+6 lines) | ~75 |
-| 22:07 | Edited src/backend/ai/knowledge_l4_validation.py | added 1 condition(s) | ~160 |
-| 22:10 | Created src/backend/migrations/056_knowledge_precautions.sql | — | ~386 |
-| 22:12 | Created src/backend/ai/knowledge_l4.py | — | ~11172 |
-| 22:13 | Edited src/backend/ai/knowledge_l4.py | removed 15 lines | ~8 |
-| 22:13 | Edited src/backend/ai/knowledge_l4.py | inline fix | ~22 |
-| 22:13 | Created src/backend/ai/prompts/knowledge_l4_system.md | — | ~596 |
-| 22:13 | Created src/backend/ai/prompts/knowledge_l4_system_en.md | — | ~580 |
-| 22:13 | Created src/backend/ai/prompts/knowledge_l4_verify_system.md | — | ~240 |
-| 22:13 | Created src/backend/ai/prompts/knowledge_l4_verify_system_en.md | — | ~239 |
-| 22:14 | Edited src/backend/ai/knowledge_repository.py | modified _insert_item() | ~744 |
-| 22:14 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~16 |
-| 22:15 | Edited src/backend/ai/knowledge_repository.py | modified write_derived() | ~1419 |
-| 22:19 | Created src/scripts/knowledge_level_four.py | — | ~13570 |
-| 22:31 | Session end: 19 writes across 15 files (knowledge_lbd.py, knowledge_lbd_holdout.py, knowledge_repository.py, evaluate_lbd.py, edit_plan.py) | 5 reads | ~53450 tok |
-| 22:31 | Session end: 9 writes across 8 files (knowledge_rules.py, 055_knowledge_rules.sql, knowledge_repository.py, edit_level_three.py, knowledge_level_three.py) | 7 reads | ~13444 tok |
-| 23:15 | Created aiWork/e11-validate/bench_l4.py | — | ~929 |
-| 23:15 | Edited src/backend/ai/knowledge_l4_validation.py | added 1 condition(s) | ~193 |
-<!-- session:NWVlZWJhZTgtNGVlZi00ZWYxLWIwZDQtZWY5ZTJlNjc4OWQ4 -->
-| 2026-12-01T21:40:16.589Z | E11c L4 generation and verification: 6.5 validation, L4 build with n=4 sampling, precautions (migration 056), report warnings, docs; deviations confirmed by user | src/backend/ai/knowledge_l4.py,src/backend/ai/knowledge_l4_validation.py,src/scripts/knowledge_level_four.py,src/backend/migrations/056_knowledge_precautions.sql | ruff, mypy, 453 unit tests, frontend tests pass; sample run 44 ok |
-| 09:43 | Edited src/backend/ai/knowledge_l4_validation.py | modified own() | ~154 |
-| 09:43 | Edited src/backend/ai/knowledge_l4_validation.py | 1→3 lines | ~34 |
-| 09:43 | Edited src/backend/ai/knowledge_l4_validation.py | 3→8 lines | ~74 |
-| 09:43 | Edited src/backend/ai/knowledge_l4_validation.py | modified by_fragment() | ~100 |
-| 09:43 | Edited src/backend/ai/knowledge_l4_validation.py | 3→5 lines | ~77 |
-| 09:43 | Edited src/backend/ai/knowledge_l4_validation.py | inline fix | ~10 |
+> Archived session: 980d0a59f077fb2d8b2bb9203b47e1df261f7d9ef3f7949cfdd5e7028af6541d
 
 ## Session: 2026-12-02 10:49
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 10:50 | Edited src/frontend/styles.css | 2→2 lines | ~42 |
-| 11:17 | Session end: 1 writes across 1 files (styles.css) | 0 reads | ~42 tok |
-| 11:17 | Session end: 28 writes across 11 files (knowledge_l4_validation.py, knowledge_repository.py, gate_validation.py, 056_knowledge_precautions.sql, knowledge_l4.py) | 16 reads | ~73518 tok |
+> Archived session: 022e1fd5656175cf6042550d43b6dc8a66c2f80a20abd05c1c100f84be993aea
 
 ## Session: 2026-12-06 10:03
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 10:11 | Created src/frontend/components/Hero.tsx | — | ~783 |
-| 10:11 | Edited src/frontend/App.tsx | 1→2 lines | ~67 |
-| 10:12 | Created src/frontend/components/Composer.tsx | — | ~1034 |
+> Archived session: cd04b9f1f5e0580922ac319373133520be5925512f064b5673bd640142998b0c
 
 ## Session: 2026-12-06 11:32
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 11:33 | Edited src/backend/core/text_contract.py | 1→6 lines | ~80 |
-| 11:33 | Edited src/backend/resources/texts.ro.toml | 1→6 lines | ~75 |
-| 11:33 | Edited src/backend/resources/texts.en.toml | 1→6 lines | ~76 |
-| 11:33 | Edited src/backend/resources/texts.ro.toml | "Informațiile selectate vo" → "Informațiile selectate vo" | ~40 |
-| 11:33 | Edited src/backend/resources/texts.en.toml | "The selected information " → "The selected information " | ~39 |
-| 11:34 | Edited src/frontend/components/GeneratePanel.tsx | expanded (+33 lines) | ~1986 |
-| 11:34 | Edited src/frontend/components/GeneratePanel.tsx | 6→9 lines | ~124 |
-| 11:34 | Edited src/frontend/components/GeneratePanel.tsx | inline fix | ~25 |
-| 11:34 | Edited src/frontend/components/GeneratePanel.tsx | inline fix | ~16 |
-| 11:34 | Edited src/frontend/components/GeneratePanel.tsx | modified tr() | ~184 |
-| 11:34 | Edited src/frontend/styles.css | expanded (+67 lines) | ~1259 |
-| 11:34 | Edited src/frontend/styles.css | 3→8 lines | ~225 |
-| 11:34 | Edited src/frontend/styles.css | 18→23 lines | ~254 |
-| 11:34 | Edited src/frontend/styles.css | CSS: padding, grid-template-columns, font-size | ~56 |
-| 11:34 | Edited src/frontend/components/GeneratePanel.test.tsx | "Scor minim" → "Prag minim de relevanță" | ~14 |
-| 11:57 | Edited src/frontend/components/FragmentsPanel.tsx | CSS: preset, value, label | ~119 |
-| 11:58 | Edited src/frontend/styles.css | CSS: flex, align-items, line-height | ~80 |
-| 12:07 | Edited src/frontend/styles.css | inline fix | ~30 |
-| 12:08 | Edited src/frontend/styles.css | inline fix | ~24 |
-| 12:10 | Edited src/frontend/components/GeneratePanel.tsx | inline fix | ~12 |
-| 12:11 | Edited src/frontend/styles.css | inline fix | ~22 |
-| 12:13 | Edited src/frontend/styles.css | 4→3 lines | ~30 |
-| 12:16 | Edited src/frontend/styles.css | CSS: box-shadow | ~45 |
-| 12:17 | Edited src/frontend/styles.css | 3→3 lines | ~23 |
-| 12:18 | Edited src/frontend/styles.css | inline fix | ~22 |
+> Archived session: 4d4e711dcb530a07fd917db74bd6b5cb75cf14008e47b1109ced399531892b1b
 
 ## Session: 2026-12-06 12:20
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 12:20 | Edited src/backend/resources/texts.ro.toml | 4→4 lines | ~98 |
-| 12:20 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~34 |
-| 12:20 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~28 |
-| 12:20 | Edited src/backend/resources/texts.en.toml | 3→3 lines | ~94 |
-| 12:21 | Edited src/backend/core/text_contract.py | 1→2 lines | ~24 |
-| 12:21 | Edited src/frontend/lib/texts.generated.ts | 1→2 lines | ~23 |
-| 12:21 | Created src/frontend/components/PrivacyNotice.tsx | — | ~834 |
-| 12:21 | Edited src/frontend/App.tsx | removed 26 lines | ~8 |
-| 12:21 | Edited src/frontend/App.tsx | — | ~0 |
-| 12:21 | Edited src/frontend/App.tsx | added 1 import(s) | ~36 |
-| 12:21 | Edited src/frontend/styles.css | expanded (+27 lines) | ~462 |
-| 12:25 | Edited src/backend/resources/texts.ro.toml | 1→4 lines | ~81 |
-| 12:25 | Edited src/backend/resources/texts.en.toml | 1→4 lines | ~76 |
-| 12:25 | Edited src/backend/core/text_contract.py | 1→4 lines | ~56 |
-| 12:25 | Edited src/frontend/lib/texts.generated.ts | 1→4 lines | ~53 |
-| 12:25 | Edited src/frontend/components/PrivacyNotice.tsx | expanded (+6 lines) | ~125 |
-| 12:25 | Edited src/frontend/components/PrivacyNotice.tsx | added error handling | ~158 |
-| 12:25 | Edited src/frontend/components/PrivacyNotice.tsx | added 1 import(s) | ~35 |
-| 12:25 | Edited src/frontend/components/PrivacyNotice.tsx | expanded (+6 lines) | ~62 |
-| 12:25 | Edited src/frontend/styles.css | modified not() | ~184 |
-| 12:27 | Edited src/backend/core/models.py | 3→5 lines | ~70 |
-| 12:27 | Edited src/backend/core/sessions.py | modified record_consent() | ~68 |
-| 12:27 | Edited src/backend/web/main.py | modified _current() | ~421 |
-| 12:27 | Edited src/backend/web/main.py | _current() → _consented() | ~23 |
-| 12:27 | Edited src/backend/web/main.py | inline fix | ~28 |
-| 12:27 | Edited src/backend/web/main.py | inline fix | ~25 |
-| 12:27 | Edited src/backend/web/main.py | _current() → _consented() | ~79 |
-| 12:28 | Edited src/backend/web/main.py | _current() → _consented() | ~42 |
-| 12:28 | Edited src/backend/web/main.py | added 1 import(s) | ~38 |
-| 12:28 | Created src/backend/core/consent.py | — | ~83 |
-| 12:28 | Edited src/backend/resources/texts.ro.toml | expanded (+14 lines) | ~843 |
-| 12:28 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
-| 12:28 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~65 |
-| 12:28 | Edited src/backend/resources/texts.en.toml | expanded (+14 lines) | ~795 |
-| 12:28 | Edited src/backend/resources/texts.en.toml | — | ~0 |
-| 12:29 | Edited src/backend/resources/texts.en.toml | 1→3 lines | ~66 |
-| 12:29 | Created src/frontend/lib/consent.ts | — | ~313 |
-| 12:29 | Edited src/frontend/api/client.ts | added error handling | ~79 |
-| 12:29 | Edited src/frontend/api/client.ts | added 1 condition(s) | ~183 |
-| 12:29 | Edited src/frontend/api/client.ts | added 1 import(s) | ~39 |
-| 12:30 | Created src/frontend/components/FirstVisitNotice.tsx | — | ~1327 |
-| 12:30 | Edited src/frontend/styles.css | expanded (+15 lines) | ~460 |
-| 12:33 | Created src/tests/support/consent.py | — | ~222 |
-| 12:33 | Edited src/tests/unit/web/test_web.py | — | ~0 |
-| 12:33 | Edited src/tests/unit/web/test_web.py | added 1 import(s) | ~30 |
-| 12:33 | Edited src/tests/unit/web/test_sessions_owner.py | — | ~0 |
-| 12:33 | Edited src/tests/unit/web/test_sessions_owner.py | added 1 import(s) | ~30 |
-| 12:35 | Edited src/frontend/setupTests.ts | String() → stringify() | ~69 |
-| 12:36 | Created src/frontend/lib/legalContent.ts | — | ~3706 |
-| 12:36 | Created src/frontend/components/LegalPage.tsx | — | ~430 |
-| 12:36 | Created src/frontend/main.tsx | — | ~373 |
-| 12:37 | Edited src/backend/resources/texts.ro.toml | 1→4 lines | ~39 |
-| 12:37 | Edited src/backend/resources/texts.en.toml | 1→4 lines | ~36 |
-| 12:37 | Edited src/frontend/components/PrivacyNotice.tsx | 2→3 lines | ~22 |
-| 12:37 | Edited src/frontend/components/PrivacyNotice.tsx | added 1 import(s) | ~22 |
-| 12:37 | Created src/frontend/components/LegalLinks.tsx | — | ~187 |
-| 12:37 | Edited src/frontend/components/FirstVisitNotice.tsx | 2→3 lines | ~33 |
-| 12:37 | Edited src/frontend/components/FirstVisitNotice.tsx | added 1 import(s) | ~27 |
-| 12:37 | Edited src/frontend/styles.css | expanded (+14 lines) | ~317 |
-| 12:37 | Edited src/frontend/lib/consent.ts | added error handling | ~76 |
-| 12:37 | Edited src/frontend/components/PrivacyNotice.tsx | 7→11 lines | ~96 |
-| 12:37 | Edited src/frontend/components/PrivacyNotice.tsx | added 1 import(s) | ~24 |
-| 12:40 | Edited src/frontend/lib/legalContent.ts | "[Numele și Prenumele tău " → "Cristian Țone" | ~13 |
+> Archived session: 212e53f31d72ddf3e2e4ce8b538c1dedca35c63d3dd4266d0934b1341019a20c
 
 ## Session: 2026-12-06 12:56
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 12:57 | Created .github/dependabot.yml | — | ~431 |
+> Archived session: 01abdf5f0d5b0578bb5a6c17d58c9246a0b8d690a3cb8cf9549eca8a215852eb
 
 ## Session: 2026-12-06 12:58
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 13:00 | Created src/backend/migrations/057_admin_notices.sql | — | ~568 |
-| 13:00 | Created src/backend/core/admin_notices.py | — | ~735 |
-| 13:00 | Created src/backend/persistence/admin_notices.py | — | ~837 |
-| 13:01 | Edited src/scripts/llm_host_agent.py | modified _write_stop_file() | ~77 |
-<!-- session:NjFhMTFkMTItYzUzNS00YjVjLTk4YzctMmVmMjRiOGMzZjlj -->
-| 2026-12-06T11:46:13.296Z | E12 admin notices: migration 057, core/persistence admin_notices, GET/POST /api/admin/notices, build_knowledge notify_finished/interrupted, pause reason in stop file, chat app_notice message, texts RO/EN, README+plan | src/backend/migrations/057_admin_notices.sql,src/backend/core/admin_notices.py,src/backend/persistence/admin_notices.py,src/scripts/build_knowledge.py,src/scripts/llm_host_agent.py,src/backend/web/main.py,src/frontend/hooks/useAdminNotices.ts | 684 py tests + 58 vitest pass, ruff/tsc clean; 057 not applied |
-| 13:57 | Created src/backend/ai/knowledge_l4_tuning.py | — | ~2961 |
-| 13:58 | Created src/scripts/knowledge_l4_tuning.py | — | ~4827 |
-<!-- session:NjFhMTFkMTItYzUzNS00YjVjLTk4YzctMmVmMjRiOGMzZjlj -->
-| 2026-12-06T12:05:16.219Z | E12b: L4 prompt split immutable(hash fixed)/strategy, migration 058 knowledge_l4_prompts, bandit arms, tuning phase with dev/test sets from holdout evaluation, auto-apply + prompt_variant_applied notice, README/plan | src/backend/ai/knowledge_l4.py,src/backend/ai/knowledge_l4_tuning.py,src/scripts/knowledge_l4_tuning.py,src/scripts/knowledge_level_four.py,src/backend/migrations/058_knowledge_l4_prompts.sql | 684 py tests pass, ruff/tsc clean, collector checked on real data (30+30 per split); 058 not applied, no L4 run with tuning yet |
-| 14:23 | Session end: 1 writes across 1 files (dependabot.yml) | 0 reads | ~431 tok |
-| 14:23 | Session end: 6 writes across 4 files (057_admin_notices.sql, admin_notices.py, llm_host_agent.py, knowledge_l4_tuning.py) | 4 reads | ~10045 tok |
-| 14:23 | Session end: 25 writes across 7 files (text_contract.py, texts.ro.toml, texts.en.toml, GeneratePanel.tsx, styles.css) | 4 reads | ~7064 tok |
-| 14:23 | Session end: 63 writes across 21 files (texts.ro.toml, texts.en.toml, text_contract.py, texts.generated.ts, PrivacyNotice.tsx) | 2 reads | ~13427 tok |
-| 14:23 | Session end: 3 writes across 3 files (Hero.tsx, App.tsx, Composer.tsx) | 8 reads | ~6311 tok |
-| 15:20 | Edited src/backend/ai/knowledge_l4_tuning.py | 2→1 lines | ~6 |
-<!-- session:NjFhMTFkMTItYzUzNS00YjVjLTk4YzctMmVmMjRiOGMzZjlj -->
-| 2026-12-06T13:43:54.561Z | E12b closed as code ready, full cycle unseen: fixed serving scope, bullet-shape refusal, identical proposals, ETA in tuning phase; baseline dev .44/test .64 | src/scripts/knowledge_l4_tuning.py,src/backend/ai/knowledge_l4_tuning.py,src/backend/core/learning.py | proposals pass validation on real data; scoring/apply pending first L4 run |
+> Archived session: 0fe20235b39e7d3eba8098e9f73f868dfa813a22f2e56a591f21861b0355c477
 
 ## Session: 2026-12-06 16:05
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 16:07 | Edited src/backend/resources/texts.ro.toml | expanded (+6 lines) | ~61 |
-| 16:07 | Edited src/backend/resources/texts.en.toml | expanded (+6 lines) | ~60 |
-| 16:07 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
-| 16:07 | Edited src/backend/resources/texts.en.toml | — | ~0 |
-| 16:07 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
-| 16:07 | Edited src/backend/resources/texts.en.toml | — | ~0 |
-| 16:07 | Created src/frontend/components/GpuTemperature.tsx | — | ~269 |
-| 16:07 | Edited src/frontend/components/LocalModelsDock.tsx | — | ~0 |
-| 16:07 | Edited src/frontend/components/LocalModelsDock.tsx | removed 8 lines | ~17 |
-| 16:07 | Edited src/frontend/components/LocalModelsDock.tsx | added 1 import(s) | ~30 |
-| 16:08 | Edited src/frontend/components/LearningControl.tsx | added 6 condition(s) | ~1616 |
-| 16:08 | Edited src/frontend/components/LearningControl.tsx | removed 7 lines | ~6 |
-| 16:09 | Edited src/frontend/components/LearningControl.tsx | modified tr() | ~229 |
-| 16:09 | Edited src/frontend/components/LearningControl.tsx | — | ~0 |
-| 16:09 | Edited src/frontend/components/LearningControl.tsx | — | ~0 |
-| 16:09 | Edited src/frontend/components/LearningControl.tsx | added optional chaining | ~99 |
-| 16:09 | Edited src/frontend/components/LearningControl.tsx | 3→5 lines | ~62 |
-| 16:09 | Edited src/frontend/components/LearningControl.tsx | added 2 import(s) | ~68 |
-| 16:09 | Edited src/frontend/components/LearningControl.tsx | expanded (+7 lines) | ~110 |
-| 16:09 | Edited src/frontend/styles.css | modified media() | ~296 |
-| 16:10 | Edited src/frontend/styles.css | 2→1 lines | ~14 |
-| 16:15 | Edited src/frontend/components/LearningControl.tsx | CSS: yet | ~113 |
-| 16:15 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
-| 16:15 | Edited src/backend/resources/texts.en.toml | — | ~0 |
-| 16:32 | Session end: 24 writes across 6 files (texts.ro.toml, texts.en.toml, GpuTemperature.tsx, LocalModelsDock.tsx, LearningControl.tsx) | 4 reads | ~3339 tok |
+> Archived session: 67d1e965cca46f916ffbeac3a62668659db956b10c7b5484eed2de93845f2696
 
 ## Session: 2026-12-06 16:44
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 16:49 | Edited src/backend/core/score_formula.py | modified compile_search_formula_arrays() | ~206 |
-| 16:49 | Edited src/backend/core/score_formula.py | added 1 import(s) | ~20 |
-| 16:51 | Created src/backend/ai/search_formula_learning.py | — | ~6281 |
-| 16:51 | Created src/backend/ai/prompts/search_formula_comment_system.md | — | ~302 |
-| 16:52 | Created src/backend/migrations/059_search_formula_runs.sql | — | ~565 |
-| 16:53 | Created src/backend/ai/search_formula_repository.py | — | ~2022 |
-| 16:53 | Edited src/backend/web/main.py | 5→4 lines | ~99 |
-| 16:55 | Created src/scripts/knowledge_formula.py | — | ~3210 |
-| 16:55 | Edited src/scripts/llm_host_agent.py | 1→2 lines | ~40 |
-| 16:55 | Edited src/scripts/llm_host_agent.py | inline fix | ~18 |
-| 16:56 | Edited src/frontend/components/LearningControl.tsx | 1→4 lines | ~48 |
-| 16:56 | Edited src/frontend/components/LearningControl.tsx | expanded (+9 lines) | ~138 |
-| 16:56 | Edited src/frontend/components/LearningControl.tsx | 2→3 lines | ~76 |
-| 16:56 | Edited src/frontend/components/LearningControl.tsx | CSS: 5 | ~30 |
-| 16:56 | Edited src/frontend/components/LearningControl.tsx | added optional chaining | ~159 |
-| 16:56 | Edited src/frontend/components/LearningControl.tsx | added nullish coalescing | ~1198 |
-| 16:57 | Edited src/frontend/components/LearningControl.tsx | 2→6 lines | ~91 |
-| 16:57 | Edited src/frontend/components/LearningControl.tsx | added optional chaining | ~70 |
-| 16:57 | Edited src/frontend/components/LearningControl.tsx | CSS: error | ~128 |
-| 16:57 | Edited src/frontend/api/types.ts | expanded (+16 lines) | ~196 |
-| 16:57 | Edited src/frontend/api/types.ts | 2→3 lines | ~30 |
-| 16:57 | Edited src/frontend/styles.css | 1→5 lines | ~99 |
-| 22:32 | Created aiWork/e13-check/make_heldout.py | — | ~1544 |
-| 22:33 | Created aiWork/e13-check/heldout_eval.py | — | ~1401 |
-| 00:32 | Created aiWork/e13-check/count_pairs.py | — | ~774 |
-| 08:35 | Session end: 25 writes across 14 files (score_formula.py, search_formula_learning.py, search_formula_comment_system.md, 059_search_formula_runs.sql, search_formula_repository.py) | 17 reads | ~47896 tok |
+> Archived session: 5e41c25b24f907f8f533728f31105d7d32d7b67351e0fe1887802cb232d855fa
 
 ## Session: 2026-12-07 08:42
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 09:34 | Edited src/scripts/llm_orchestrator.py | expanded (+6 lines) | ~141 |
-| 09:34 | Edited src/scripts/llm_orchestrator.py | modified _allowed() | ~172 |
-| 09:34 | Edited src/scripts/llm_orchestrator.py | modified do_GET() | ~51 |
-| 09:35 | Edited src/scripts/llm_orchestrator.py | modified do_POST() | ~53 |
-| 09:35 | Edited src/scripts/llm_orchestrator.py | 1→2 lines | ~55 |
-| 09:35 | Edited src/scripts/llm_host_agent.py | 2→4 lines | ~67 |
-| 09:35 | Edited src/scripts/llm_host_agent.py | modified _allowed_post() | ~119 |
-| 09:35 | Edited src/scripts/llm_host_agent.py | _allowed() → _allowed_post() | ~28 |
-| 09:35 | Edited src/scripts/llm_host_agent.py | 1→2 lines | ~54 |
-<!-- session:ZmVlZDY3ZjEtZGYyZS00ODYyLThlYjctOTI0ZjBiZmVmNzNm -->
-| 2026-12-07T07:35:44.941Z | PR 36 reimplemented on main: orchestrator allows llm-orchestrator Host, checks Host on GET; orchestrator and host agent refuse POSTs with Origin/Referer/Sec-Fetch-Site | src/scripts/llm_orchestrator.py,src/scripts/llm_host_agent.py | ruff clean; ad-hoc HTTP guard check 19/19 |
-| 09:48 | Edited src/backend/core/operation_context.py | 2→5 lines | ~47 |
-| 09:48 | Edited src/backend/ai/ollama_loading.py | modified is_loaded() | ~126 |
-| 09:48 | Edited src/backend/ai/ollama_loading.py | added 1 import(s) | ~36 |
-| 09:48 | Edited src/backend/core/sessions.py | expanded (+10 lines) | ~238 |
-<!-- session:ZmVlZDY3ZjEtZGYyZS00ODYyLThlYjctOTI0ZjBiZmVmNzNm -->
-| 2026-12-07T07:52:56.551Z | Ollama report model loaded by the agent inside the request now sets the job stage warming_model (warm-up popup) and back to generating: ReportActivity model_loading/model_loaded from ensure_loaded, handled in SessionStore.generation_activity | src/backend/ai/ollama_loading.py,src/backend/core/sessions.py,src/backend/core/operation_context.py | ruff clean; 684 unit tests pass; ad-hoc SessionStore check ok; app rebuilt, real UI report not run |
+> Archived session: b8a52c05475933b2752186ae8870120c9067c827eafd411db78f9270fd5e0cef
 
 ## Session: 2026-12-07 10:39
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 10:48 | Created src/backend/migrations/060_drop_report_feedback.sql | — | ~312 |
-| 10:55 | Created aiWork/e15-kge/kge_train.py | — | ~908 |
-| 10:56 | Edited aiWork/e15-kge/kge_train.py | inline fix | ~14 |
-| 10:56 | Created aiWork/e15-kge/kge_eval.py | — | ~1984 |
-| 11:04 | Session end: 1 writes across 1 files (060_drop_report_feedback.sql) | 0 reads | ~334 tok |
+> Archived session: 0328173655fe161c480c4c1770c4d9a176d1e9e1b97cb17cbe50338ed08179b4
 
 ## Session: 2026-12-07 11:22
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 11:24 | Edited .claude/settings.json | expanded (+6 lines) | ~84 |
-| 11:25 | Edited src/backend/reporting/pdf.py | modified enumerate() | ~45 |
-| 11:25 | Edited src/backend/reporting/pdf.py | 3→4 lines | ~43 |
-| 11:25 | Edited src/backend/reporting/pdf.py | 2→6 lines | ~115 |
-| 11:32 | Session end: 3 writes across 1 files (pdf.py) | 1 reads | ~203 tok |
-| 11:45 | Edited src/backend/ai/local_models.py | 1→3 lines | ~62 |
-| 11:45 | Edited src/backend/ai/local_models.py | 15.0 → 10.0 | ~14 |
-<!-- session:Yjk1MDdkM2MtYzM4OC00YzcwLWJiZmEtM2VmNzBlZjQzMmUx -->
-| 2026-12-07T10:32:54.753Z | E15 KGE offline test in aiWork/e15-kge (RotatE via PyKEEN in separate venv) vs Adamic-Adar on hidden sources; added env (PIP_CACHE_DIR, PYSTOW_HOME, TEMP/TMP -> aiWork) to .claude/settings.json because the sandbox blocks Python writes outside the project | aiWork/e15-kge/kge_eval.py,aiWork/e15-kge/kge_train.py,.claude/settings.json | books 23 vs 16 found@200, shared 14 vs 16, MRR shared 0.010 vs 0.034 |
-| 12:42 | Created aiWork/e15-kge/kge_train2.py | — | ~1430 |
-| 12:55 | Created aiWork/e15-kge/kge_fast.py | — | ~1870 |
-| 12:55 | Edited aiWork/e15-kge/kge_fast.py | 2→5 lines | ~85 |
-| 12:55 | Created aiWork/e15-kge/prepare_lab.py | — | ~1224 |
-| 12:56 | Created aiWork/e15-kge/lab_eval.py | — | ~1622 |
-| 14:16 | Created aiWork/e15-kge/kge_review.py | — | ~1934 |
-| 14:16 | Edited aiWork/e15-kge/kge_fast.py | 6→3 lines | ~60 |
-| 14:49 | Created aiWork/e15-kge/plan-6.6.md | — | ~2338 |
-| 16:29 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 2→4 lines | ~85 |
-| 16:29 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified Colibri() | ~484 |
-| 16:29 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 3→4 lines | ~86 |
-| 16:30 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~97 |
-| 16:34 | Created aiWork/e15-kge/mark_review.py | — | ~390 |
-| 16:34 | Created aiWork/e15-kge/marks-kge.tsv | — | ~1123 |
-| 16:34 | Created aiWork/e15-kge/aa_review.py | — | ~874 |
-| 16:39 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified ta() | ~178 |
-| 16:39 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | modified criteriu() | ~487 |
-| 17:16 | Created aiWork/e15-kge/prompt-implementare-kge.md | — | ~2268 |
-| 17:16 | Edited aiWork/e15-kge/prompt-implementare-kge.md | inline fix | ~12 |
-| 17:20 | Created requirements-kge.txt | — | ~163 |
-| 17:20 | Created src/scripts/kge_worker.py | — | ~2514 |
+> Archived session: 6a50ac67f1ae640b78ac82731f2dcd89426bb0488f296ccf265a0b33b44c0ac6
 
 ## Session: 2026-12-07 17:21
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 17:22 | Created src/backend/ai/knowledge_kge.py | — | ~3776 |
-| 17:23 | Edited src/backend/ai/knowledge_lbd.py | 3→7 lines | ~115 |
-| 17:25 | Edited src/scripts/knowledge_level_four.py | added error handling | ~1282 |
-| 17:26 | Edited src/scripts/knowledge_level_four.py | modified compact() | ~158 |
-| 17:30 | Created aiWork/e15-kge/app_smoke.py | — | ~882 |
-| 17:37 | Edited src/backend/ai/knowledge_kge.py | 2→3 lines | ~70 |
-| 17:37 | Created aiWork/e15-kge/app_checks.py | — | ~1517 |
-| 17:45 | Edited README.md | 2→3 lines | ~67 |
-| 17:45 | Edited README.md | 2→3 lines | ~67 |
-| 17:45 | Edited README.md | inline fix | ~79 |
-| 17:45 | Edited README.md | inline fix | ~48 |
-| 17:45 | Edited README.md | inline fix | ~45 |
-| 17:45 | Edited README.md | inline fix | ~26 |
-| 17:45 | Edited README.md | modified graph() | ~788 |
-| 08:19 | Created aiWork/e15-kge/agreement.py | — | ~669 |
-| 08:35 | Edited src/backend/ai/knowledge_lbd.py | modified places() | ~133 |
-| 08:35 | Edited src/backend/ai/knowledge_l4.py | modified attributes() | ~181 |
-| 08:35 | Edited src/backend/ai/knowledge_l4.py | modified convergence() | ~208 |
-| 08:36 | Edited src/scripts/knowledge_level_four.py | 2→3 lines | ~58 |
-| 08:36 | Edited src/scripts/knowledge_level_four.py | 4→5 lines | ~57 |
-| 08:36 | Edited src/scripts/knowledge_level_four.py | 4→5 lines | ~16 |
-| 08:36 | Edited src/scripts/knowledge_level_four.py | expanded (+6 lines) | ~99 |
-| 08:40 | Edited README.md | inline fix | ~170 |
-| 08:54 | Edited src/backend/ai/knowledge_l4.py | modified convergence() | ~112 |
-| 08:54 | Edited src/backend/ai/knowledge_l4.py | them() → rest() | ~131 |
-| 10:29 | Edited src/frontend/components/LearningControl.tsx | reduced (-10 lines) | ~58 |
+> Archived session: 34b48ea533c44695c6e4e830925fcba9229ac2edf0e6cbe3d83c3a72413670f2
 
 ## Session: 2026-12-08 10:48
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 10:49 | Created aiWork/e16-probe/probe.py | — | ~1637 |
-| 10:55 | Edited aiWork/e16-probe/probe.py | 1→4 lines | ~52 |
-| 11:04 | Created aiWork/e17-gnn/gnn_fast.py | — | ~2534 |
+> Archived session: 1bf5173e3363078285c06e177e90355bdb27199fa08f525db0fab02b68389302
 
 ## Session: 2026-12-08 11:16
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 11:26 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~69 |
-| 11:26 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~59 |
-| 11:26 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | 1→2 lines | ~44 |
-| 11:26 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | inline fix | ~22 |
-| 11:26 | Edited aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md | expanded (+49 lines) | ~966 |
-<!-- session:ZDg5OGE2ZTQtY2JmMy00YTJmLTlmNTEtZWRjYjJhN2ZlNzJj -->
-| 2026-12-08T09:26:48.992Z | E16 (signal G) simulated read-only on 120 eval queries: lowers nDCG@10 at every weight; E17 CompGCN lab probe on E15 validation: 49-50 vs KGE 61 found@200. Both recorded in plan (9.2, 9.3, B.24, B.25) as measured, not implemented | aiPlans/2026-11-27-invatare-multinivel-din-embeddinguri.md,aiWork/e16-probe/probe.py,aiWork/e17-gnn/gnn_fast.py | probes ran; no app code changed |
+> Archived session: feca62a5fd90d835b214c68620f9dbd86e9c7a82d48fda66da3177aec1f4b935
 
 ## Session: 2026-12-08 11:28
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: b5f914a7477995b9e5314d548ffe12f91d85cc2cd275e0fbfc041665115be083
 
 ## Session: 2026-12-08 11:29
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 11:34 | Created aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | — | ~3471 |
-| 11:34 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | 2→1 lines | ~12 |
-| 11:34 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | inline fix | ~20 |
-| 11:42 | Created aiPlans/2026-12-08-nivelul-l5-visare-si-tribunal.md | — | ~8049 |
-| 11:49 | Created aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | — | ~3356 |
-| 11:53 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | 2→1 lines | ~28 |
-| 11:53 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | 1→2 lines | ~34 |
-| 11:53 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | inline fix | ~12 |
-| 11:53 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | 1→2 lines | ~108 |
-| 11:53 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | modified Formula() | ~165 |
-| 11:53 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | 1→3 lines | ~49 |
-| 11:53 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | modified f() | ~65 |
-| 11:56 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | modified vectori() | ~328 |
-| 11:56 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | modified buna() | ~236 |
-| 11:56 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | modified Locurile() | ~205 |
-| 11:56 | Edited aiPlans/2026-12-08-set-de-date-invatare-multinivel.md | 6→9 lines | ~158 |
-| 11:58 | Edited src/backend/ai/knowledge_repository.py | modified resumable_run() | ~291 |
-| 11:58 | Edited src/backend/core/learning.py | modified dataset_size() | ~118 |
-| 11:58 | Edited src/backend/core/learning.py | modified up_to_date() | ~206 |
-| 11:58 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~22 |
-| 11:59 | Edited src/scripts/build_knowledge.py | modified len() | ~469 |
-| 11:59 | Edited src/scripts/build_knowledge.py | 15→19 lines | ~238 |
-| 11:59 | Edited src/backend/core/learning.py | modified dataset_counters() | ~81 |
-| 11:59 | Edited src/scripts/build_knowledge.py | 3→4 lines | ~22 |
-| 11:59 | Edited src/scripts/build_knowledge.py | expanded (+8 lines) | ~119 |
-| 11:59 | Edited src/scripts/build_knowledge.py | 1→2 lines | ~57 |
-| 13:19 | Created src/scripts/restart_llm_host_agent.ps1 | — | ~171 |
+> Archived session: 05a25b3433e0b3fd3b3089c2a167c05a25e26db217c3a4bdde3faf2df9d91a78
 
 ## Session: 2026-12-08 13:24
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 13:27 | Created aiWork/fix3.py | — | ~171 |
-| 13:28 | Edited src/backend/ai/search_formula_repository.py | expanded (+6 lines) | ~116 |
-| 13:28 | Edited src/backend/ai/search_formula_repository.py | 2→3 lines | ~39 |
-| 13:28 | Edited src/backend/ai/search_formula_repository.py | 2→4 lines | ~62 |
-| 13:28 | Edited src/backend/core/learning.py | 6→9 lines | ~79 |
-| 13:28 | Edited src/backend/core/learning.py | 2→4 lines | ~33 |
-| 13:28 | Edited src/backend/core/learning.py | 2→4 lines | ~85 |
-| 13:28 | Edited src/backend/core/text_contract.py | 1→2 lines | ~30 |
-| 13:28 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~34 |
-| 13:28 | Edited src/backend/resources/texts.en.toml | 1→3 lines | ~34 |
-| 13:28 | Edited src/frontend/api/types.ts | 3→6 lines | ~61 |
-| 13:28 | Edited src/frontend/components/LearningControl.tsx | CSS: formula, k | ~126 |
-| 13:29 | Edited src/frontend/components/LearningControl.tsx | 2→3 lines | ~44 |
-| 13:29 | Edited src/frontend/components/LearningControl.tsx | 4→5 lines | ~35 |
-| 13:29 | Edited src/frontend/styles.css | expanded (+7 lines) | ~182 |
-| 13:29 | Edited src/frontend/styles.css | inline fix | ~26 |
-| 13:29 | Edited src/frontend/styles.css | 7→7 lines | ~47 |
-| 13:30 | Edited src/backend/core/learning.py | expanded (+6 lines) | ~146 |
-| 13:33 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~24 |
-| 13:33 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~24 |
-| 13:33 | Edited src/frontend/components/LearningControl.tsx | 1→5 lines | ~50 |
-| 13:33 | Edited src/frontend/components/LearningControl.tsx | CSS: icon, kind | ~161 |
-| 13:34 | Edited src/frontend/styles.css | modified not() | ~65 |
-<!-- session:M2Y0NmUzNzAtOWQwNS00MDJhLThhNzktY2MyZjEzZTMxY2Qy -->
-| 2026-12-08T11:36:02.498Z | Admin notices one sentence per line (formula notice bulleted); f(x) row: removed chat-proposal texts, shows last proposed formula (search_formula_runs counters); learning dialog: fixed header/thead/footer, bigger GPU pill and close, play/pause icons; plan_start with include_lower now fills levels between a scheduled lower level and the target (continue checkbox skipped published levels). App container rebuilt. | src/backend/core/learning.py,src/backend/ai/search_formula_repository.py,src/backend/resources/texts.ro.toml,src/backend/resources/texts.en.toml,src/frontend/components/LearningControl.tsx,src/frontend/styles.css | unit 684 pass, mypy ok, frontend 58 pass; container serves new code; visual check blocked by owner login |
-| 13:38 | Edited src/frontend/styles.css | inline fix | ~26 |
-| 13:38 | Edited src/frontend/styles.css | 6→6 lines | ~40 |
-| 13:39 | Edited src/frontend/components/LearningControl.tsx | — | ~0 |
-| 13:42 | Edited src/scripts/build_knowledge.py | 2→6 lines | ~124 |
-| 13:48 | Edited src/scripts/knowledge_formula.py | modified step() | ~198 |
-| 13:48 | Edited src/scripts/knowledge_formula.py | 3→4 lines | ~32 |
-| 13:48 | Edited src/scripts/knowledge_formula.py | modified collect_queries() | ~1270 |
-| 13:48 | Edited src/scripts/knowledge_formula.py | added 2 import(s) | ~29 |
-| 13:48 | Edited src/scripts/knowledge_formula.py | 2→3 lines | ~13 |
+> Archived session: d2d98b5431a17871d2e2567eca92db933ed33e4d187fe63d065302831a40859d
 
 ## Session: 2026-12-08 14:08
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 14:14 | Edited aiPlans/2026-12-08-nivelul-l5-visare-si-tribunal.md | 1→2 lines | ~36 |
-| 14:14 | Edited aiPlans/2026-12-08-nivelul-l5-visare-si-tribunal.md | deschise() → Decizii() | ~87 |
-| 14:14 | Created aiWork/l5-pilot/common.py | — | ~608 |
-| 14:15 | Edited aiWork/l5-pilot/common.py | modified save() | ~37 |
-| 14:15 | Created aiWork/l5-pilot/prepare.py | — | ~3948 |
-| 14:17 | Created aiWork/l5-pilot/prompts/dream.md | — | ~314 |
-| 14:17 | Created aiWork/l5-pilot/prompts/structure.md | — | ~414 |
-| 14:18 | Created aiWork/l5-pilot/generate.py | — | ~4234 |
-| 14:20 | Session end: 32 writes across 11 files (fix3.py, search_formula_repository.py, learning.py, text_contract.py, texts.ro.toml) | 2 reads | ~3770 tok |
-| 14:20 | Session end: 26 writes across 5 files (2026-12-08-set-de-date-invatare-multinivel.md, knowledge_repository.py, learning.py, build_knowledge.py, restart_llm_host_agent.ps1) | 10 reads | ~24139 tok |
-| 14:20 | Session end: 1 writes across 1 files (2026-12-08-nivelul-l5-visare-si-tribunal.md) | 0 reads | ~8624 tok |
-| 14:20 | Session end: 8 writes across 3 files (probe.py, gnn_fast.py, 2026-11-27-invatare-multinivel-din-embeddinguri.md) | 2 reads | ~9280 tok |
-| 14:22 | Created aiWork/l5-pilot/tribunal.py | — | ~5991 |
-| 14:23 | Edited aiWork/l5-pilot/tribunal.py | 2→2 lines | ~35 |
-| 14:23 | Edited aiWork/l5-pilot/tribunal.py | 4→8 lines | ~102 |
-| 14:23 | Edited aiWork/l5-pilot/tribunal.py | modified verdict() | ~145 |
-| 14:23 | Edited aiWork/l5-pilot/tribunal.py | added 1 condition(s) | ~245 |
-| 14:50 | Created aiWork/l5-pilot/recheck.py | — | ~1293 |
-| 14:50 | Edited aiWork/l5-pilot/recheck.py | 7→11 lines | ~146 |
-| 15:00 | Created aiWork/l5-pilot/RAPORT-F0.md | — | ~1554 |
-| 15:00 | Edited aiPlans/2026-12-08-nivelul-l5-visare-si-tribunal.md | modified 08() | ~95 |
-<!-- session:NGZlNTdhNGEtYTdiZS00NDhmLWEzNGUtZDFlM2M3Yjk1YTFk -->
-| 2026-12-08T13:00:46.790Z | L5 F0 pilot: seeds, dreams on vLLM qwen3.5-4b over a temperature grid, structuring, tribunal T1-T3 + sketched T4-T6; report aiWork/l5-pilot/RAPORT-F0.md; plan decisions D1-D7 recorded | aiPlans/2026-12-08-nivelul-l5-visare-si-tribunal.md,aiWork/l5-pilot/ | temperature gate passes at 1.3+thinking (72%); tribunal gate fails (0 plausible of 279); no app code changed |
-| 15:14 | Created aiWork/l5-pilot/prompts/structure_v2.md | — | ~656 |
-| 15:14 | Created aiWork/l5-pilot/structure_v2.py | — | ~2240 |
-| 15:15 | Created aiWork/l5-pilot/tribunal_v2.py | — | ~4663 |
-| 15:21 | Edited aiWork/l5-pilot/tribunal_v2.py | 8→9 lines | ~182 |
-| 15:22 | Created aiWork/l5-pilot/prompts/dream_v2.md | — | ~347 |
-| 15:22 | Created aiWork/l5-pilot/dream_v2.py | — | ~1225 |
-| 16:40 | Created aiWork/l5-pilot/prompts/judge.md | — | ~492 |
-| 16:40 | Created aiWork/l5-pilot/judge_model.py | — | ~1440 |
-| 16:50 | Edited aiPlans/2026-12-08-nivelul-l5-visare-si-tribunal.md | modified D9() | ~224 |
-| 16:50 | Edited aiPlans/2026-12-08-nivelul-l5-visare-si-tribunal.md | 1→5 lines | ~121 |
-| 17:17 | Edited src/backend/config.py | inline fix | ~10 |
-| 17:17 | Edited src/backend/config.py | 1→2 lines | ~36 |
-| 17:17 | Edited src/backend/config.py | 1→2 lines | ~33 |
-| 17:17 | Edited src/backend/core/learning.py | 7→10 lines | ~218 |
-| 17:17 | Edited src/backend/ai/learning_control.py | 3→4 lines | ~36 |
-| 17:17 | Created src/backend/migrations/061_knowledge_level_five.sql | — | ~470 |
-| 17:19 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~22 |
-| 17:19 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~21 |
-| 17:20 | Edited src/frontend/components/LearningControl.tsx | CSS: 5 | ~30 |
-| 17:20 | Edited src/frontend/components/LearningControl.tsx | CSS: 9 | ~197 |
-| 17:20 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~28 |
-| 17:20 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~15 |
-| 17:20 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~30 |
-| 17:20 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~34 |
-| 17:20 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~34 |
-| 17:20 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~31 |
-| 17:21 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~42 |
-| 17:21 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~43 |
-| 17:21 | Edited src/frontend/components/LearningControl.tsx | modified formulaAsLevel() | ~33 |
-| 17:24 | Edited src/backend/core/text_contract.py | 1→2 lines | ~25 |
-| 18:01 | Created src/backend/ai/prompts/knowledge_l5_dream_system.md | — | ~422 |
-| 18:02 | Created src/backend/ai/prompts/knowledge_l5_structure_system.md | — | ~650 |
-| 18:02 | Created src/backend/ai/prompts/knowledge_l5_judge_strict_system.md | — | ~492 |
-| 18:02 | Created src/backend/ai/prompts/knowledge_l5_judge_sanity_system.md | — | ~484 |
-| 18:05 | Created src/backend/ai/knowledge_l5.py | — | ~9464 |
-| 18:05 | Edited src/backend/ai/knowledge_l5.py | 2→2 lines | ~17 |
-| 18:05 | Edited src/backend/ai/knowledge_l5.py | inline fix | ~20 |
-| 18:05 | Edited src/backend/ai/knowledge_l5.py | 2→1 lines | ~16 |
-| 18:09 | Created src/scripts/knowledge_level_five.py | — | ~5535 |
-| 18:09 | Edited src/scripts/build_knowledge.py | expanded (+6 lines) | ~184 |
-| 18:10 | Edited src/scripts/build_knowledge.py | 3→5 lines | ~90 |
-| 18:10 | Edited src/scripts/build_knowledge.py | inline fix | ~20 |
-| 18:10 | Edited src/backend/ai/knowledge_l5.py | set() → str() | ~108 |
-| 18:16 | Edited src/scripts/knowledge_level_five.py | start_run() → NULL() | ~95 |
-| 19:05 | Edited src/backend/ai/knowledge_l5.py | modified draw_seeds() | ~96 |
-| 19:05 | Edited src/backend/ai/knowledge_l5.py | dict() → update() | ~48 |
-| 19:05 | Edited src/backend/ai/knowledge_l5.py | inline fix | ~24 |
-| 19:05 | Edited src/backend/ai/knowledge_l5.py | modified dream_sampling() | ~48 |
-| 19:06 | Edited src/backend/ai/knowledge_l5.py | shuffle() → random() | ~26 |
-| 19:06 | Edited src/backend/ai/knowledge_l5.py | 5→7 lines | ~105 |
-| 19:06 | Edited src/backend/ai/knowledge_l5.py | modified population() | ~110 |
-| 19:06 | Created src/backend/ai/prompts/knowledge_l5_tournament_system.md | — | ~232 |
-| 19:06 | Edited src/backend/ai/knowledge_repository.py | modified update_item_attributes() | ~198 |
-| 20:09 | Edited src/backend/ai/prompts/knowledge_l5_dream_system.md | 3→3 lines | ~66 |
-| 20:09 | Edited src/backend/ai/prompts/knowledge_l5_structure_system.md | 3→2 lines | ~49 |
-| 20:09 | Edited src/backend/ai/prompts/knowledge_l5_structure_system.md | 3→2 lines | ~33 |
-| 20:33 | Edited src/backend/ai/knowledge_l5.py | modified temperature() | ~99 |
-| 20:33 | Edited src/scripts/knowledge_level_five.py | 1→3 lines | ~66 |
-| 20:50 | Edited src/scripts/llm_host_agent.py | inline fix | ~33 |
-| 20:52 | Edited src/scripts/build_knowledge.py | split() → splitlines() | ~23 |
-| 20:53 | Edited src/scripts/build_knowledge.py | 1→2 lines | ~36 |
-| 20:54 | Edited src/frontend/api/types.ts | expanded (+13 lines) | ~159 |
-| 20:54 | Edited src/frontend/components/LearningControl.tsx | CSS: dreaming | ~30 |
-| 20:54 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~55 |
-| 20:54 | Edited src/frontend/components/LearningControl.tsx | CSS: null | ~64 |
-| 20:54 | Edited src/frontend/components/LearningControl.tsx | added nullish coalescing | ~315 |
-| 21:31 | Edited src/backend/core/score_formula.py | 5→5 lines | ~32 |
-| 21:45 | Edited src/backend/ai/model_runtime.py | expanded (+7 lines) | ~189 |
-| 23:07 | Created aiWork/agent_adopt_edit.py | — | ~2254 |
-| 23:52 | Created aiWork/f6-gate/measure.py | — | ~774 |
-| 00:01 | Created aiWork/f6-gate/read20.py | — | ~863 |
-| 09:01 | Edited src/frontend/components/LearningControl.tsx | — | ~0 |
+> Archived session: 6be0ee11ccc52ea69a552b627177c73e950cbbdfd2724323792b87350ee09a23
 
 ## Session: 2026-12-09 09:31
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 09:37 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | expanded (+10 lines) | ~324 |
-| 09:38 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 4→6 lines | ~195 |
-| 09:38 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→2 lines | ~40 |
-| 09:38 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 3→4 lines | ~102 |
-| 09:38 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 3→6 lines | ~108 |
-| 09:38 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→3 lines | ~70 |
-| 09:39 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified adminul() | ~206 |
-| 09:39 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→2 lines | ~43 |
-| 09:39 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→2 lines | ~50 |
-| 09:39 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→2 lines | ~37 |
-| 09:39 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified implementare() | ~169 |
-| 09:40 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified date() | ~358 |
-| 09:40 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 4→8 lines | ~167 |
-| 09:40 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified fisierelor() | ~433 |
-| 09:40 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 1→2 lines | ~47 |
-| 09:41 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | inline fix | ~26 |
-| 09:41 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | ".env" → "LEVELS" | ~140 |
-| 09:41 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | inline fix | ~101 |
-| 09:41 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | inline fix | ~60 |
-| 09:41 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 054() → 064() | ~182 |
-| 09:41 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→2 lines | ~44 |
-| 09:42 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | inline fix | ~28 |
-| 09:42 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 1→2 lines | ~39 |
-| 09:42 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 3→4 lines | ~93 |
-| 09:42 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 3→6 lines | ~154 |
-| 09:42 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | expanded (+16 lines) | ~355 |
-| 09:43 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→2 lines | ~45 |
-| 09:43 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | inline fix | ~31 |
-| 09:49 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | modified erorii() | ~134 |
-| 09:49 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 2→2 lines | ~51 |
-| 09:49 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | "knowledge_runs.error" → "error JSONB" | ~32 |
-| 09:49 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 4→5 lines | ~131 |
-| 09:49 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | expanded (+8 lines) | ~148 |
-| 09:49 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | — | ~0 |
-| 09:49 | Edited aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | 1→2 lines | ~32 |
-<!-- session:NDYwYjhiNjQtMWQ4MS00M2RjLTlhOWUtNzllZjg3NDc4Njhl -->
-| 2026-12-09T07:49:34.169Z | Revised aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md: knowledge levels L1-L5 -> L3-L7 (range L0-L7, formula job stays 9), migrations 053/054 -> 063/064, decisions I15-I17 (l3/l4/l5 files keep numbers, error column on knowledge_runs + search_formula_runs, formula job treated as a level). Plan-only, no code. | aiPlans/2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md | plan edited, no open questions left |
-| 09:52 | Edited src/backend/core/learning.py | modified build() | ~377 |
-| 09:52 | Edited src/backend/core/learning.py | 8→8 lines | ~82 |
-| 09:52 | Edited src/backend/core/learning.py | 3→3 lines | ~22 |
-| 09:52 | Edited src/backend/core/learning.py | inline fix | ~24 |
-| 09:52 | Edited src/backend/core/learning.py | inline fix | ~27 |
-| 09:52 | Edited src/backend/core/learning.py | 3→3 lines | ~42 |
-| 09:52 | Edited src/backend/core/learning.py | _level_one_work() → _facts_work() | ~208 |
-| 09:52 | Edited src/backend/core/learning.py | inline fix | ~27 |
-| 09:52 | Edited src/backend/core/learning.py | inline fix | ~5 |
-| 09:54 | Edited src/backend/ai/learning_control.py | 5→5 lines | ~57 |
-| 09:54 | Edited src/backend/ai/learning_control.py | 5→5 lines | ~134 |
-| 09:57 | Edited src/backend/core/learning.py | 2→6 lines | ~34 |
-| 10:00 | Created src/backend/migrations/063_learning_levels_renumbered.sql | — | ~696 |
-| 10:25 | Session end: 88 writes across 40 files (2026-12-08-nivelul-l5-visare-si-tribunal.md, common.py, prepare.py, dream.md, structure.md) | 38 reads | ~94079 tok |
-| 10:34 | Created src/scripts/knowledge_level_zero.py | — | ~1716 |
-| 10:38 | Created src/scripts/knowledge_level_one.py | — | ~1759 |
-| 10:39 | Created src/scripts/knowledge_safety_build.py | — | ~2289 |
+> Archived session: 90b83a45e464e3707d93261371a038ebefe7f70c975c03fafc356e71115f9280
 
 ## Session: 2026-12-09 14:03
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 14:13 | Created aiplans/2026-12-09-validare-europe-pmc-produse-raport.md | — | ~4167 |
-| 14:42 | Session end: 1 writes across 1 files (2026-12-09-validare-europe-pmc-produse-raport.md) | 4 reads | ~4464 tok |
+> Archived session: 5e67ce2fce3de9b2c0e81706e01cc78b7fb1f544f0c9425b5b6467e52972cb9c
 
 ## Session: 2026-12-09 15:02
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 15:07 | Created aiPlans/2026-12-09-traducere-corpus-ro-en-glosar-validare.md | — | ~6032 |
+> Archived session: 0ff5c4251d21ddfb4a37e5b02491589f8b10545e4819a75682811fbe92f12cdc
 
 ## Session: 2026-12-09 15:12
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 15:13 | Created aiWork/bm25_review_probe.py | — | ~908 |
+> Archived session: d314a8fa81c46f30dbb6d0400dbca4b69ca791ef4c11b56f203f999c5f0b0455
 
 ## Session: 2026-12-09 15:14
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 15:18 | Created aiWork/bm25_review_probe2.py | — | ~806 |
-| 15:19 | Created aiplans/plan-review-search-paradedb.md | — | ~2751 |
-| 15:30 | Created aiPlans/plan-atentionari-din-sursa-migrare.md | — | ~10362 |
-| 15:33 | Edited aiPlans/plan-atentionari-din-sursa-migrare.md | 20→15 lines | ~224 |
-| 15:33 | Edited aiPlans/plan-atentionari-din-sursa-migrare.md | expanded (+13 lines) | ~263 |
-| 15:34 | Edited aiPlans/plan-atentionari-din-sursa-migrare.md | expanded (+39 lines) | ~914 |
-| 15:34 | Edited aiPlans/plan-atentionari-din-sursa-migrare.md | 2→2 lines | ~45 |
-| 15:34 | Edited aiPlans/plan-atentionari-din-sursa-migrare.md | 1→2 lines | ~28 |
-| 15:34 | Edited aiPlans/plan-atentionari-din-sursa-migrare.md | 2→3 lines | ~39 |
-| 15:34 | Edited aiPlans/plan-atentionari-din-sursa-migrare.md | 13→16 lines | ~307 |
-| 15:34 | Edited aiPlans/plan-atentionari-din-sursa-migrare.md | inline fix | ~22 |
-<!-- session:OTc0NzNkZDctNWFlMy00M2UzLTkwNTQtMzgzNTU4NDJjZmM4 -->
-| 2026-12-09T13:56:58.423Z | Compared ATENTIONARI source file with active RO herb_safety_messages; wrote approved plan for a separate herb_safety_source_messages table, catalog migration for 4 missing products, decisions D1-D7 confirmed | aiPlans/plan-atentionari-din-sursa-migrare.md | plan approved by user, no code or DB changes |
-| 16:18 | Session end: 9 writes across 1 files (plan-atentionari-din-sursa-migrare.md) | 3 reads | ~34002 tok |
-| 16:18 | Session end: 3 writes across 3 files (bm25_review_probe.py, bm25_review_probe2.py, plan-review-search-paradedb.md) | 2 reads | ~4889 tok |
-| 16:18 | Session end: 1 writes across 1 files (2026-12-09-traducere-corpus-ro-en-glosar-validare.md) | 0 reads | ~6463 tok |
+> Archived session: eed441637d8ea5e5b97204e3242eaf1600abd20d32c51544b89a4050a6627030
 
 ## Session: 2026-12-09 17:06
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 17:06 | Edited src/backend/ai/search.py | 5→7 lines | ~154 |
-| 17:06 | Edited aiplans/plan-review-search-paradedb.md | 2→2 lines | ~50 |
+> Archived session: a740ec6f879c9a21094a389b0f1aab2f2a048a838158a89d90951fb4b4cb11dc
 
 ## Session: 2026-12-09 17:06
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-<!-- session:MDVjOWVkOGItMmNmMi00MWI0LTg0ZTQtNjhlOWI2Y2JlNzQ0 -->
-| 2026-12-09T15:07:53.272Z | Plan review search ParadeDB: step 1 only, corrected the lexical query comment in search.py (terms + PHRASE_BOOST * phrase); step 2 (fuzzy fallback) skipped by the user | src/backend/ai/search.py,aiplans/plan-review-search-paradedb.md | ruff check and format passed; comment only, no tests run |
-| 17:08 | Edited .claude/skills/medicina-engineering/SKILL.md | inline fix | ~15 |
-| 17:08 | Edited .claude/skills/medicina-engineering/SKILL.md | 4→3 lines | ~24 |
-| 17:08 | Edited .claude/skills/medicina-engineering/python-development.md | removed 4 lines | ~2 |
-| 17:08 | Edited .claude/commands/handoff.md | removed 2 lines | ~3 |
-| 17:08 | Edited .claude/commands/handoff.md | removed 3 lines | ~4 |
-| 17:08 | Edited .claude/commands/designqc.md | inline fix | ~6 |
-| 17:08 | Edited .claude/commands/reframe.md | inline fix | ~6 |
-| 17:08 | Edited .claude/commands/security-audit.md | Codex() → ARGUMENTS() | ~11 |
-| 17:08 | Edited .claude/agents/app-tester.md | 5→2 lines | ~50 |
-| 17:08 | Edited .claude/skills/openwolf/SKILL.md | 5→4 lines | ~77 |
-| 17:08 | Edited .claude/skills/openwolf/SKILL.md | 3→2 lines | ~28 |
-| 17:08 | Edited .agents/skills/handoff/SKILL.md | inline fix | ~19 |
-| 17:08 | Edited .claude/hooks/setup-openwolf-hooks.js | inline fix | ~20 |
-| 17:08 | Edited .claude/hooks/setup-openwolf-hooks.js | inline fix | ~3 |
-| 17:08 | Edited .claude/hooks/setup-openwolf-hooks.js | inline fix | ~7 |
-| 17:08 | Edited .claude/hooks/openwolf-compat.js | 2→2 lines | ~34 |
-| 17:09 | Edited .claude/hooks/openwolf-compat.js | 5→4 lines | ~81 |
-| 17:09 | Edited CLAUDE.md | inline fix | ~15 |
-| 17:09 | Edited CLAUDE.md | 4→4 lines | ~79 |
-| 17:09 | Edited AGENTS.md | 2→2 lines | ~35 |
-| 17:09 | Edited AGENTS.md | 2→2 lines | ~44 |
+> Archived session: 96ed5eaf178b108d885117227f7477bae8b081b151bcaf0b1c96012ae8c7bde6
 
 ## Session: 2026-12-09 17:10
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: 4aff9da019121744d9816974d60fcc5e0540bfec209718e1693ff7523ea52d7a
 
 ## Session: 2026-12-09 17:11
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
+> Archived session: f292cec6ba68cfd374ebec3e077eb7d0a6b63ae4e570d300cc3d00550bc896c1
 
 ## Session: 2026-12-09 17:11
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 17:14 | Created src/backend/migrations/065_herbs_astragal_clay_chlorophyll_wheat_germ.sql | — | ~989 |
-| 17:16 | Created aiWork/srcmsg/data.py | — | ~12916 |
-| 17:16 | Edited src/scripts/pdf_paddle_worker.py | modified orient() | ~71 |
-| 17:16 | Edited src/scripts/pdf_paddle_worker.py | inline fix | ~20 |
-| 17:16 | Edited src/scripts/pdf_paddle_worker.py | 1→2 lines | ~34 |
-| 17:16 | Edited src/scripts/pdf_paddle_worker.py | inline fix | ~14 |
-| 17:16 | Edited src/scripts/pdf_paddle.py | modified orient() | ~83 |
-| 17:17 | Edited src/scripts/merge_book_pdfs.py | 3→6 lines | ~143 |
-| 17:17 | Edited src/scripts/merge_book_pdfs.py | 16→21 lines | ~216 |
-| 17:17 | Edited src/scripts/merge_book_pdfs.py | modified _upright_turn() | ~864 |
-| 17:17 | Edited src/scripts/merge_book_pdfs.py | expanded (+6 lines) | ~246 |
-| 17:17 | Edited src/scripts/merge_book_pdfs.py | 2→5 lines | ~69 |
-| 17:17 | Edited src/scripts/merge_book_pdfs.py | 1→3 lines | ~35 |
-| 17:17 | Edited src/scripts/merge_book_pdfs.py | expanded (+9 lines) | ~108 |
-| 17:17 | Edited src/scripts/merge_book_pdfs.py | 2→3 lines | ~30 |
+> Archived session: c8d54ae9b89fe760c084eca5de8954d52f98e99e3e1dd13b860fbf0e25183e61
 
 ## Session: 2026-12-09 17:18
 
-| Time | Action | File(s) | Outcome | ~Tokens |
-|------|--------|---------|---------|--------|
-| 17:18 | Session end: 2 writes across 2 files (search.py, plan-review-search-paradedb.md) | 1 reads | ~7880 tok |
-| 17:18 | Session end: 21 writes across 11 files (SKILL.md, python-development.md, handoff.md, designqc.md, reframe.md) | 2 reads | ~3469 tok |
-| 17:18 | Session end: 51 writes across 7 files (2026-11-30-niveluri-l0-l2-din-build-hybrid-index.md, learning.py, learning_control.py, 063_learning_levels_renumbered.sql, knowledge_level_zero.py) | 33 reads | ~19981 tok |
-<!-- session:ZGQyNzJlZDktNmY1Yi00MWE3LTk4OTktYzI4YTJkM2U5YmU4 -->
-| 2026-12-09T15:22:33.493Z | merge_book_pdfs.py now turns pages upright (0/90/180/270) with the PaddleOCR orientation classifier (new worker op orient, PaddleSession.orient), in the extractor's order: deskew, classify, rotate, deskew; --orient auto off added | src/scripts/merge_book_pdfs.py,src/scripts/pdf_paddle.py,src/scripts/pdf_paddle_worker.py | ruff passes; synthetic PDFs rotated 0/90/180/270 plus tilt all came out upright with 0 residual tilt; --orient off works; not tried on real scans |
-| 17:25 | Edited src/scripts/merge_book_pdfs.py | 2→2 lines | ~40 |
-| 17:25 | Edited src/scripts/merge_book_pdfs.py | inline fix | ~8 |
-<!-- session:MzVjMDY3YTctZWUwOC00NGEyLWI2NjgtYWJkNzExZmQwMWI0 -->
-| 2026-12-09T15:52:00.331Z | Source safety messages: migrations 065 (4 products) and 066 (herb_safety_source_messages, 319 RO+EN rows) applied; readers, report, dossiers, L6 conflicts and frontend carry origin model/source; app not rebuilt | src/backend/migrations/065_herbs_astragal_clay_chlorophyll_wheat_germ.sql,src/backend/migrations/066_herb_safety_source_messages.sql,src/backend/ai/herb_safety.py | ruff, mypy, 684 unit and 58 frontend tests pass; test_herb_conditions fixture fails on 1024 vs 2560 dims (pre-existing) |
-| 18:05 | Session end: 15 writes across 3 files (pdf_paddle_worker.py, pdf_paddle.py, merge_book_pdfs.py) | 3 reads | ~3427 tok |
-| 18:05 | Session end: 2 writes across 2 files (065_herbs_astragal_clay_chlorophyll_wheat_germ.sql, data.py) | 16 reads | ~36660 tok |
-| 20:45 | Edited aiPlans/2026-12-01-vllm-gemma4-e2b-inlocuieste-qwen25.md | modified Memorie() | ~644 |
-| 20:45 | Edited aiPlans/2026-12-01-vllm-gemma4-e2b-inlocuieste-qwen25.md | inline fix | ~34 |
-| 20:56 | Session end: 2 writes across 1 files (2026-12-01-vllm-gemma4-e2b-inlocuieste-qwen25.md) | 7 reads | ~4138 tok |
-| 22:09 | Edited src/scripts/knowledge_rankings_build.py | 4→5 lines | ~49 |
-| 22:09 | Edited src/scripts/knowledge_rankings_build.py | added error handling | ~202 |
-| 22:09 | Edited src/scripts/knowledge_rankings_build.py | 2→4 lines | ~38 |
-| 22:09 | Edited src/scripts/knowledge_rankings_build.py | added 1 import(s) | ~25 |
-| 22:25 | Edited src/backend/web/main.py | modified in() | ~376 |
-| 22:26 | Edited src/backend/web/main.py | 2→4 lines | ~42 |
+> Archived session: 61d16f9dc37056da7a4eca20bbeef6012ab5f5ea2ae1f97133be08c1250e1a8d
 
 ## Session: 2026-12-09 23:12
 
@@ -6844,3 +1983,31 @@ description: chronological action log per session, consolidated weekly
 | 20:57 | Created aiWork/proba_d1_evidence.py | — | ~652 |
 <!-- session:NDVjNjQzZDMtOWU0ZS00OGFmLTg4NjEtZGEzMDkwZWE4ZTE3 -->
 | 2026-12-16T18:58:01.973Z | D1: each written L7 hypothesis with new links is taken back to the sources: evidence_windows (co-mention windows + cosine on chunks with the statement vector), one temperature-0 call labels each link supports/contradicts/silent with a quote located by locate_quote, stored as evidence/support_share/corpus_contradicted/bridge; chat orders quoted ones before Elo. Search runs in the loop thread (single connection), the call in a slot. Plan row struck out. | src/backend/ai/knowledge_l5.py,src/backend/ai/knowledge_view.py,src/backend/ai/prompts/knowledge_l5_evidence_system.md,src/scripts/knowledge_level_five.py,src/scripts/knowledge_level_five_flow.py,aiWork/proba_d1_evidence.py | ruff and mypy pass; nothing run against the database or a model |
+
+## Session: 2026-12-16 21:02
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 21:05 | Session end: 3 writes across 3 files (knowledge_relations.py, knowledge_level_run.py, knowledge_lbd.py) | 7 reads | ~2107 tok |
+| 21:05 | Session end: 32 writes across 5 files (knowledge_consolidation.py, knowledge_dossiers.py, build_knowledge.py, 092_knowledge_term_vectors.sql, knowledge_repository.py) | 1 reads | ~11905 tok |
+| 21:05 | Session end: 61 writes across 12 files (knowledge_level_five.py, 2026-12-15-revizuire-l0-l7-constatari.md, knowledge_l5_tribunal.py, knowledge_level_five_flow.py, knowledge_l5.py) | 12 reads | ~10116 tok |
+| 21:05 | Session end: 6 writes across 3 files (FirstVisitNotice.tsx, styles.css, main.tsx) | 3 reads | ~3617 tok |
+| 21:05 | Session end: 7 writes across 5 files (knowledge_dossiers_build.py, 2026-12-15-revizuire-l0-l7-constatari.md, knowledge_dossier_warnings.py, suprapunere.py, marja.py) | 0 reads | ~4650 tok |
+| 21:05 | Session end: 10 writes across 4 files (knowledge_lbd.py, knowledge_kge.py, knowledge_l4_chains.py, 2026-12-16-p21-numaratoare.sql) | 0 reads | ~2184 tok |
+| 21:05 | Session end: 19 writes across 6 files (knowledge_repository.py, knowledge_level_three.py, 2026-12-15-revizuire-l0-l7-constatari.md, knowledge_rules.py, knowledge_theme_patterns.py) | 7 reads | ~4566 tok |
+| 21:05 | Session end: 1 writes across 1 files (2026-12-16-pagina-administrare.md) | 2 reads | ~6572 tok |
+| 21:08 | Edited src/backend/ai/knowledge_l5.py | 5→6 lines | ~34 |
+| 21:08 | Edited src/backend/ai/knowledge_l5.py | modified D2() | ~165 |
+| 21:08 | Edited src/backend/ai/knowledge_l5.py | 2→5 lines | ~118 |
+| 21:08 | Edited src/backend/ai/knowledge_l5.py | modified items() | ~184 |
+| 21:08 | Edited src/backend/ai/knowledge_l5.py | modified _bridge_pairs() | ~153 |
+| 21:08 | Edited src/backend/ai/knowledge_l5.py | 1→2 lines | ~42 |
+| 21:09 | Edited src/backend/ai/knowledge_l5.py | expanded (+15 lines) | ~213 |
+| 21:09 | Edited src/backend/ai/knowledge_l5.py | modified fact_sentences() | ~634 |
+| 21:09 | Edited src/backend/ai/knowledge_l5.py | 4→6 lines | ~60 |
+| 21:09 | Edited src/backend/ai/prompts/knowledge_l5_dream_system.md | 4→8 lines | ~151 |
+| 21:09 | Edited src/scripts/knowledge_level_five.py | 2→4 lines | ~60 |
+| 21:09 | Edited src/scripts/knowledge_level_five.py | 2→3 lines | ~33 |
+| 21:10 | Edited src/scripts/knowledge_level_five_flow.py | 1→3 lines | ~34 |
+| 21:10 | Edited src/scripts/knowledge_level_five.py | thinking() → sentence() | ~73 |
+| 21:12 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~335 |
