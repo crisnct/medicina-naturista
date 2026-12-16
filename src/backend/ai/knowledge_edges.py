@@ -4,8 +4,9 @@ Pure functions (the prompts are the only files read). A fact keeps its relation;
 its own, after the kinds of its two nodes (knowledge_node_kinds). A use of a process is
 `stimulates`, `inhibits` or, when its sentences do not say which way, `acts_on`; a use of an organ is
 `acts_on`, of a microbe `acts_against`. A condition's `causes` is `symptom_of`, turned around, when
-the other end is its symptom, and `affects` when it is an organ or a process; a microbe's cause of a
-condition stays `causes`. The warnings, the interactions, the other causes and everything about
+the other end is its symptom, `raises` or `lowers` when the words say which way it moves a process,
+and `affects` when they do not or the other end is an organ; a microbe's cause of a condition stays
+`causes`. The warnings, the interactions, the other causes and everything about
 people make no edge: their facts stay, with the reason in `edge_rejected`, and the levels read the
 warnings from the facts (KnowledgeRepository.safety_facts). `form_of` comes from the names alone.
 
@@ -42,10 +43,13 @@ from backend.core.language import Language, read_prompt
 _PROMPTS = Path(__file__).resolve().parent / "prompts"
 STIMULATES, INHIBITS, ACTS_ON = "stimulates", "inhibits", "acts_on"
 ACTS_AGAINST, SYMPTOM_OF, AFFECTS, FORM_OF = "acts_against", "symptom_of", "affects", "form_of"
+# A condition's move of a process, when the words say which way (plan 2026-12-15, D8): a product
+# that moves the same process the other way is a mechanism for that condition (level 6, pattern M).
+RAISES, LOWERS = "raises", "lowers"
 # The relations that make no edge of their own (a microbe's `causes` excepted, B1).
 REMOVED_RELATIONS = SAFETY_RELATIONS | {"causes"}
 RELATION_REMOVED, PERSON_REJECTED = "relation_removed", "person"
-_OPPOSITE = {STIMULATES: INHIBITS, INHIBITS: STIMULATES}
+_OPPOSITE = {STIMULATES: INHIBITS, INHIBITS: STIMULATES, RAISES: LOWERS, LOWERS: RAISES}
 
 # --- Which way a use moves a process (4.3) ---------------------------------------------------
 
@@ -333,15 +337,32 @@ class _Builder:
             return src, ACTS_AGAINST, dst
         return src, relation, dst
 
+    # Which way a condition moves a process: the direction a name made of one holds ("cresterea
+    # colesterolului"), or the one its sentences word ("artrita creste inflamatia"); `affects`, as
+    # before, when the words do not say it (plan 2026-12-15, D8). An organ has no direction.
+    def _moves(self, fact: Fact, process: str, way: str | None) -> str:
+        if way not in (UP, DOWN):
+            way = worded_direction(process, fact.statements)
+        return {UP: RAISES, DOWN: LOWERS}.get(way or "", AFFECTS)
+
     def _cause(self, fact: Fact, src: str, dst: str) -> tuple[str, str, str] | str:
         source, target = _kind(src), _kind(dst)
         if source == "microbe" and target == "condition":
             return src, "causes", dst
+        way: str | None = None
+        named = (
+            self.directed.get(_name(dst)) if source == "condition" and is_unlinked(dst) else None
+        )
+        if named is not None and _kind(named.key) in ("organ", "process"):
+            dst, target, way = named.key, _kind(named.key), named.direction
         if source == "condition" and target in ("organ", "process"):
             question = _question(
                 AFFECT, str(fact.attributes["subject"]), _name(dst), fact.statements
             )
-            return (src, AFFECTS, dst) if self._ask(question) == "affects" else RELATION_REMOVED
+            if self._ask(question) != "affects":
+                return RELATION_REMOVED
+            relation = AFFECTS if target == "organ" else self._moves(fact, _name(dst), way)
+            return src, relation, dst
         if source == "condition" and target in ("symptom", "condition"):
             subject, obj = str(fact.attributes["subject"]), str(fact.attributes["object"])
             if worded_symptom(subject, obj, fact.statements):

@@ -56,7 +56,8 @@ CACHE_KEEP = 3
 # 3: an edge with claims against it stays unless they weigh as much as those for it (plan N3).
 # 4: the harmful properties are left out of the triples (plan 2026-12-15, P21).
 # 5: the co-mentions find inflected names and read the section path (plan 2026-12-15, P22).
-KGE_VERSION = 5
+# 6: a condition's move of a process is `raises` or `lowers` (plan 2026-12-15, D8).
+KGE_VERSION = 6
 HELPS = "helps"
 CO_MENTIONED = "co_mentioned"
 # What one training needs on the GPU: on L3 run 52 (16,600 nodes, 91,000 triples, 2026-12-07)

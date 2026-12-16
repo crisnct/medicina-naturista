@@ -3,8 +3,8 @@
 Pure functions; no model and no database. A candidate is a product A and a condition C that no
 level-3 fact joins and no level-0 window names together (the novelty filter), reached through
 link terms B by one of the closed patterns (P property, K constituent, S symptom, M mechanism: the
-same effect on a process or a microbe, N analog, W safety) or predicted by the level-5 rules (R, RW); a gap (G) is a condition whose documented terms
-no product linked to it has. Every measure is counted at once over the products x conditions
+same effect on a process or a microbe, N analog, W safety) or predicted by the level-5 rules (R, RW); a gap (G) is a condition whose
+documented terms no product linked to it has. Every measure is counted at once over the products x conditions
 matrix with sparse products, so a whole graph scores in seconds. scipy is imported where it is
 used, as in knowledge_rules.
 """
@@ -140,6 +140,10 @@ GAP_KINDS = frozenset({"property", "constituent"})
 # direction and links every product of an organ to every condition of it, so it is never one (A7).
 EFFECT_RELATIONS = frozenset({"stimulates", "inhibits", "acts_against"})
 SYMPTOM_OF, FORM_OF = "symptom_of", "form_of"
+RAISES, LOWERS = "raises", "lowers"
+# The use that moves a process the other way than the condition does (plan 2026-12-15, D8): a chain
+# of a candidate the other patterns find, with the direction `acts_on` never had (see pattern_parts).
+OPPOSITE_MOVES: Mapping[str, str] = {"inhibits": RAISES, "stimulates": LOWERS}
 # The paths shown for one candidate, strongest first.
 MAX_PATHS = 8
 
@@ -728,6 +732,11 @@ def _counted(
 # from B or through the other products with B that help with C (how many, capped like a weight); M
 # through the other products with the same effect, or from the microbe that gives C. `own` (B x C, or
 # None) marks the links made only by one product with B that helps with C (see _paths).
+# The condition's own move of the process, turned back by the product (D8), makes no candidate here:
+# measured on run 159, its 20 signed edges reached 421 pairs, 230 of them through a process most
+# products act on ("greutate", "apetit", "energie"), which reads as the condition's symptom, not as
+# its mechanism. It is a chain of a candidate found by the other patterns (link_paths), where the
+# sign replaces the direction `acts_on` never had (A7).
 def pattern_parts(graph: Graph) -> dict[str, list[tuple[Any, Any, Any]]]:
     matrices = graph.matrices
     treats = _boolean(matrices["treats"])
@@ -1069,9 +1078,16 @@ def link_paths(
         body = (edge.relation if effect else pattern or "", term)
         if pattern and body not in bodies:
             second_leg = graph.by_pair.get((term, condition), ())
-            # The only edge from an effect's end to a condition is a microbe's cause of it.
+            # From an effect's end a condition is reached by a microbe's cause of it, or by the
+            # condition's own move of the process, the other way than the product's (D8).
+            moved = OPPOSITE_MOVES.get(edge.relation, "")
             direct = (
                 tuple(e for e in second_leg if e.relation == "causes")
+                + tuple(
+                    e
+                    for e in graph.by_pair.get((condition, term), ())
+                    if moved and e.relation == moved
+                )
                 if effect
                 else _positive(second_leg)
             )

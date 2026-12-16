@@ -74,6 +74,8 @@ ANALOG = "analog"
 # which says no direction, or `form_of`, which no book states. At most this many are shown.
 SUPPORTING = "A"
 SUPPORTING_SHOWN = 2
+# How a condition reaches a process of its own: whichever way it moves it, or none worded.
+CONDITION_MOVES = frozenset({"affects", lbd.RAISES, lbd.LOWERS})
 
 
 @dataclass(frozen=True)
@@ -156,7 +158,7 @@ def pattern_name(pattern: str) -> str:
         "K": "constituent",
         "S": "symptom (symptomatic only)",
         "N": "analog",
-        "M": "same effect on the body",
+        "M": "same effect on the body, or the move the condition makes turned back",
         SUPPORTING: "context only",
         "KGE": "learned analog (graph embedding)",
         "R": "level-3 rule",
@@ -285,7 +287,7 @@ def supporting_chains(
             found += [
                 Chain(SUPPORTING, edge.dst, (edge_link(edge), edge_link(end)), False)
                 for end in graph.by_pair.get((condition, edge.dst), ())
-                if end.relation == "affects" and evidence.anchored(end)
+                if end.relation in CONDITION_MOVES and evidence.anchored(end)
             ]
         elif edge.relation in POSITIVE_RELATIONS and edge.dst in forms:
             form = Link(

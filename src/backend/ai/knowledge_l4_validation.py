@@ -39,7 +39,7 @@ from backend.ai.knowledge_text import MIN_WORD_LETTERS, PREFIX_LETTERS
 # (gate of E11c: 17 of 30 such rejections were true facts); it never carries a path alone.
 # `symptom_of` is a cause read from its effect: the condition causes the symptom.
 SYMPTOM_OF = "symptom_of"
-CAUSE_RELATIONS = frozenset({"causes", "affects", SYMPTOM_OF})
+CAUSE_RELATIONS = frozenset({"causes", "affects", "raises", "lowers", SYMPTOM_OF})
 # The relations that say which way a process goes (plan 2026-12-14): a passage that words the other
 # way rejects the edge.
 MOVE_RELATIONS: Mapping[str, str] = {"stimulates": "up", "inhibits": "down"}

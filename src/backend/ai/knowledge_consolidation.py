@@ -53,7 +53,7 @@ from backend.core.language import Language
 # Bumped when the code changes the meaning of the facts or edges: a published level 3 without this
 # version is outdated, and the next start consolidates a new run (the extraction comes from the
 # cache). The reviewed lists and the consolidation's questions need no bump (consolidation_version).
-CONSOLIDATION_VERSION = 15
+CONSOLIDATION_VERSION = 16
 # The reviewed lists the consolidation reads, as resources/<name>.<language>.txt.
 CONSOLIDATION_LISTS = (
     "knowledge_property_vocabulary",

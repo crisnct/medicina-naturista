@@ -6649,3 +6649,33 @@ description: chronological action log per session, consolidated weekly
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
+
+## Session: 2026-12-16 16:32
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 16:42 | Edited src/backend/ai/knowledge_edges.py | 3→4 lines | ~89 |
+| 16:43 | Edited src/backend/ai/knowledge_edges.py | modified way() | ~176 |
+| 16:43 | Edited src/backend/ai/knowledge_edges.py | modified _moves() | ~416 |
+| 16:43 | Edited src/backend/ai/knowledge_lbd.py | modified does() | ~119 |
+| 16:43 | Edited src/backend/ai/knowledge_lbd.py | expanded (+15 lines) | ~161 |
+| 16:43 | Edited src/backend/ai/knowledge_lbd.py | 4→6 lines | ~150 |
+| 16:44 | Edited src/backend/ai/knowledge_lbd.py | 6→8 lines | ~94 |
+| 16:44 | Edited src/backend/ai/knowledge_lbd.py | expanded (+7 lines) | ~193 |
+| 16:44 | Edited src/backend/ai/knowledge_lbd.py | 2→3 lines | ~62 |
+| 16:44 | Edited src/backend/ai/knowledge_l4_validation.py | inline fix | ~24 |
+| 16:44 | Edited src/backend/ai/knowledge_consolidation.py | 15 → 16 | ~8 |
+| 16:44 | Edited src/backend/ai/knowledge_kge.py | 2→3 lines | ~55 |
+| 16:45 | Created src/backend/migrations/094_kg_edges_condition_moves.sql | — | ~204 |
+| 16:45 | Edited src/backend/ai/knowledge_l4_chains.py | 2→2 lines | ~43 |
+| 16:45 | Edited src/backend/ai/knowledge_l4_chains.py | 2→4 lines | ~56 |
+| 16:45 | Edited src/backend/ai/knowledge_l4_chains.py | inline fix | ~24 |
+<!-- session:ZDY0NmNkYjAtN2YyZi00NWJkLWE0NjgtNmMwZDkyMjhhNDU4 -->
+| 2026-12-16T14:56:32.613Z | D8: a condition's move of a process now carries a sign (raises/lowers) at L3, and level 6 pattern M pairs it with the product's opposite move, with no other product in the middle | src/backend/ai/knowledge_edges.py,src/backend/ai/knowledge_lbd.py,src/backend/ai/knowledge_l4_chains.py,src/backend/ai/knowledge_l4_validation.py,src/backend/ai/knowledge_consolidation.py,src/backend/ai/knowledge_kge.py,src/backend/migrations/094_kg_edges_condition_moves.sql | ruff and mypy clean on the changed files; smoke-checked on a toy graph (opposite sign links, same sign does not); not measured on a real run |
+| 17:01 | Created aiWork/d8-check/measure.py | — | ~1329 |
+| 17:06 | Edited src/backend/ai/knowledge_lbd.py | 4→2 lines | ~21 |
+| 17:07 | Edited src/backend/ai/knowledge_lbd.py | 6→9 lines | ~240 |
+| 17:07 | Edited src/backend/ai/knowledge_lbd.py | removed 16 lines | ~1 |
+| 17:07 | Edited src/backend/ai/knowledge_lbd.py | modified does() | ~58 |
+<!-- session:ZDY0NmNkYjAtN2YyZi00NWJkLWE0NjgtNmMwZDkyMjhhNDU4 -->
+| 2026-12-16T15:08:48.525Z | D8 final: the signed condition-process chain is evidence for candidates the other patterns find, not a generating pattern; measured offline on run 159 | src/backend/ai/knowledge_lbd.py,aiWork/d8-check/measure.py | 20 signed edges would have made 421 pairs, 230 of 433 chains through hub processes (greutate, apetit, energie); 272 pairs are candidates anyway and gain the chain; general-terms guard rejected |
