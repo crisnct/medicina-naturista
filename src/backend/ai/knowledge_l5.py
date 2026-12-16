@@ -219,8 +219,13 @@ def tournament_prompt(language: Language) -> str:
     return read_prompt(TOURNAMENT_PROMPT, language)
 
 
-# The level's prompt hash: a change abandons the unpublished runs and starts the cache over.
+# The level's prompt hash: a change abandons the unpublished runs and starts the bandit over. It
+# holds every text and setting the model sees (plan 2026-12-15, P30): the strategies' instructions,
+# the token limits, the structuring's schema and kinds, the population's size and pairs.
 def prompt_sha256(language: Language) -> str:
+    # knowledge_l5_population imports this module.
+    from backend.ai.knowledge_l5_population import POPULATION_MAX, TOURNAMENT_PAIRS
+
     return sha256_text(
         json.dumps(
             [
@@ -230,13 +235,19 @@ def prompt_sha256(language: Language) -> str:
                 tournament_prompt(language),
                 list(RELATIONS),
                 BANDIT_REWARD,
-                sorted(STRATEGY_INSTRUCTION),
+                sorted(STRATEGY_INSTRUCTION.items()),
+                list(MODEL_KINDS),
+                structure_schema(),
                 [
                     DREAM_TEMPERATURE,
                     DREAM_MIN_P,
                     THINKING_TOKENS,
+                    DREAM_TOKENS,
+                    STRUCTURE_TOKENS,
+                    JUDGE_TOKENS,
                     MAX_STATEMENT,
                 ],
+                [POPULATION_MAX, TOURNAMENT_PAIRS],
                 [
                     ELO_START,
                     ELO_K,

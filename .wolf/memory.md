@@ -6790,3 +6790,9 @@ description: chronological action log per session, consolidated weekly
 | 20:19 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~228 |
 <!-- session:NDVjNjQzZDMtOWU0ZS00OGFmLTg4NjEtZGEzMDkwZWE4ZTE3 -->
 | 2026-12-16T18:19:45.452Z | P29: L7 flow drops a failed seed or match and counts it (seed_failed/judge_failed); stops only after FAILURES_IN_ROW=10 failures in a row. Plan row struck out. | src/scripts/knowledge_level_five_flow.py,aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | ruff and mypy pass; tests not run |
+| 20:29 | Edited src/backend/ai/knowledge_l5.py | modified prompt_sha256() | ~347 |
+| 20:29 | Edited src/scripts/knowledge_level_five.py | 3→4 lines | ~44 |
+| 20:29 | Edited src/scripts/knowledge_level_five.py | modified too() | ~179 |
+| 20:30 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~279 |
+<!-- session:NDVjNjQzZDMtOWU0ZS00OGFmLTg4NjEtZGEzMDkwZWE4ZTE3 -->
+| 2026-12-16T18:30:27.850Z | P30: L7 hash now holds strategy texts, token limits, MODEL_KINDS, structure schema, POPULATION_MAX, TOURNAMENT_PAIRS; epochs store output_version and a changed one starts an empty archive (user chose this over admin review). Plan row struck out. | src/backend/ai/knowledge_l5.py,src/scripts/knowledge_level_five.py,aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | ruff and mypy pass; tests not run |

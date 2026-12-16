@@ -492,6 +492,7 @@ def build_level_five(
         "l4_run_id": level_four.run_id,
         "embedding_model": snapshot.model_name,
         "index_generation": snapshot.index_generation,
+        "output_version": l5.OUTPUT_VERSION,
     }
     inputs = read_inputs(
         repository,
@@ -656,6 +657,11 @@ def _previous_epoch(
     counters = dict(row[1])
     if any(counters.get(name) != value for name, value in base.items() if name.endswith("run_id")):
         logger.info("knowledge_l5_population_reset previous=%s (lower levels changed)", row[0])
+        return None
+    # A changed meaning of the items (OUTPUT_VERSION) starts the archive over too (P30): the old
+    # ones would be carried and published as they are. The epochs before this key were version 2.
+    if counters.get("output_version", 2) != base["output_version"]:
+        logger.info("knowledge_l5_population_reset previous=%s (output version changed)", row[0])
         return None
     return _PreviousRun(int(row[0]), counters, str(row[2]))
 
