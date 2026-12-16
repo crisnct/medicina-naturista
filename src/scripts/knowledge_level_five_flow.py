@@ -48,6 +48,11 @@ from scripts.knowledge_signals import BuildStopped, StopSignal
 
 logger = logging.getLogger("scripts.knowledge_level_five")
 
+# A seed or a match whose request still fails after the model's retries is dropped and counted;
+# this many failures in a row (no request succeeding between them) stop the loop (plan 2026-12-15,
+# P29): the model's server is gone, not one request.
+FAILURES_IN_ROW = 10
+
 
 @dataclass
 class SeedResult:
@@ -109,6 +114,7 @@ class Flow:
         self.batches_drawn = 0
         self.match_ids = 0
         self.draining = False
+        self.failures_in_row = 0
         self.dream_system = l5.dream_prompt(language)
         self.structure_system = l5.structure_prompt(language)
         self.judge_system = l5.tournament_prompt(language)
@@ -244,7 +250,12 @@ class Flow:
             if error is not None:
                 if self.stop is not None and self.stop.requested():
                     return
-                raise error
+                # The match is dropped: its members keep their match counts and play again; the
+                # other order, if still running, finds no match.
+                self._failed("judge_failed", error)
+                self._release(match_id)
+                return
+            self.failures_in_row = 0
             winner, seconds = future.result()
             add_seconds(self.epoch.counters, "judge", seconds)
             match.winners[order] = winner
@@ -254,8 +265,24 @@ class Flow:
         if error is not None:
             if self.stop is not None and self.stop.requested():
                 return
-            raise error
+            # The seed is dropped (no bandit outcome); its batch still completes.
+            self._failed("seed_failed", error)
+            self._batch_step(payload[3])
+            return
+        self.failures_in_row = 0
         self._seed_done(future.result())
+
+    def _failed(self, counter: str, error: BaseException) -> None:
+        self.epoch.counters[counter] = int(self.epoch.counters.get(counter) or 0) + 1
+        self.failures_in_row += 1
+        logger.warning(
+            "knowledge_l5_request_failed kind=%s in_row=%s error=%r",
+            counter,
+            self.failures_in_row,
+            error,
+        )
+        if self.failures_in_row >= FAILURES_IN_ROW:
+            raise error
 
     def _played(self, match_id: int, match: Match) -> None:
         score = l5_population.tournament_score(str(match.winners[0]), str(match.winners[1]))
@@ -322,10 +349,13 @@ class Flow:
         counters["bandit"] = self.state.bandit.state
         add_seconds(counters, "record", time.monotonic() - started)
         self._schedule(unplaced_only=True)
-        left = self.batch_left.get(result.batch, 0) - 1
-        self.batch_left[result.batch] = left
+        self._batch_step(result.batch)
+
+    def _batch_step(self, batch: int) -> None:
+        left = self.batch_left.get(batch, 0) - 1
+        self.batch_left[batch] = left
         if left <= 0:
-            self.batch_left.pop(result.batch, None)
+            self.batch_left.pop(batch, None)
             self._iteration_done()
 
     def _iteration_done(self) -> None:

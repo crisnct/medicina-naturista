@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T18:17:37.824Z",
-    "fileCount": 1027,
+    "lastScanned": "2026-12-16T18:19:36.940Z",
+    "fileCount": 1028,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "3b6aac1b0019bf78bcdba0607cbc9d98fb32ad9993049cae4e287cb4f11af22d",
-    "storeUpdatedAt": "2026-12-16T18:17:37.838Z",
-    "rootHash": "121397b214133171"
+    "renderedHash": "1780c7a8acb23f699920808c3b2dd5b2891c0bc940df1347d8d1b54e4a6f5ffe",
+    "storeUpdatedAt": "2026-12-16T18:19:37.025Z",
+    "rootHash": "0cf8171155767a13"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -30234,11 +30234,11 @@
     },
     "aiPlans/2026-12-15-revizuire-l0-l7-constatari.md": {
       "description": "Revizuire L0-L7: constatari si propuneri",
-      "tokens": 24352,
-      "hash": "362ec37f51c94b56",
-      "size": 97739,
-      "mtimeMs": 1797445057583.1987,
-      "updatedAt": "2026-12-16T18:17:37.824Z",
+      "tokens": 24465,
+      "hash": "7ed99d2db2202bce",
+      "size": 98193,
+      "mtimeMs": 1797445176044.668,
+      "updatedAt": "2026-12-16T18:19:36.937Z",
       "source": "hook"
     },
     "src/backend/migrations/090_herb_positive_pair_state.sql": {
@@ -31348,6 +31348,66 @@
           "startLine": 401,
           "endLine": 412,
           "tokens": 165
+        }
+      ]
+    },
+    "src/scripts/knowledge_level_five_flow.py": {
+      "description": "The loop of level 7 (Flow): seeds drawn in batches, dreamed and structured in parallel slots, the",
+      "tokens": 7836,
+      "hash": "3659d5eed8cc7a95",
+      "size": 27426,
+      "mtimeMs": 1797445153726.006,
+      "updatedAt": "2026-12-16T18:19:14.244Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "SeedResult",
+          "kind": "class",
+          "startLine": 58,
+          "endLine": 70,
+          "tokens": 73
+        },
+        {
+          "name": "Match",
+          "kind": "class",
+          "startLine": 71,
+          "endLine": 79,
+          "tokens": 78
+        },
+        {
+          "name": "Flow",
+          "kind": "class",
+          "startLine": 80,
+          "endLine": 525,
+          "tokens": 5548
+        },
+        {
+          "name": "_count",
+          "kind": "fn",
+          "startLine": 526,
+          "endLine": 531,
+          "tokens": 48
+        },
+        {
+          "name": "_draw",
+          "kind": "fn",
+          "startLine": 532,
+          "endLine": 592,
+          "tokens": 759
+        },
+        {
+          "name": "_item_parts",
+          "kind": "fn",
+          "startLine": 593,
+          "endLine": 641,
+          "tokens": 575
+        },
+        {
+          "name": "_json",
+          "kind": "fn",
+          "startLine": 642,
+          "endLine": 648,
+          "tokens": 54
         }
       ]
     }
