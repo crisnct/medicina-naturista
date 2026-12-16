@@ -797,6 +797,19 @@ class Scores:
     candidates: dict[str, np.ndarray]
     known: np.ndarray
     rules: list[Rule]
+    # The rules by conclusion and target, in their order, built at the first lookup (plan
+    # 2026-12-15, X3: rules_for no longer walks every rule for every pair).
+    _by_target: dict[tuple[str, str], list[Rule]] | None = field(
+        default=None, init=False, repr=False
+    )
+
+    def rules_to(self, conclusion: str, target: str) -> list[Rule]:
+        if self._by_target is None:
+            found: dict[tuple[str, str], list[Rule]] = {}
+            for rule in self.rules:
+                found.setdefault((rule.conclusion, rule.target), []).append(rule)
+            self._by_target = found
+        return self._by_target.get((conclusion, target), [])
 
 
 def _pair_matrix(graph: Graph, pairs: Iterable[Pair]) -> np.ndarray:
@@ -1127,11 +1140,7 @@ def link_paths(
 
 
 def rules_for(scores: Scores, product: str, condition: str, conclusion: str) -> list[Rule]:
-    return [
-        rule
-        for rule in scores.rules
-        if rule.conclusion == conclusion and rule.target == condition and product in rule.predicted
-    ]
+    return [rule for rule in scores.rules_to(conclusion, condition) if product in rule.predicted]
 
 
 @dataclass(frozen=True)

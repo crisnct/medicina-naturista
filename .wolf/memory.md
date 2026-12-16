@@ -6713,3 +6713,11 @@ description: chronological action log per session, consolidated weekly
 | 17:33 | Edited src/scripts/evaluate_lbd.py | removed 4 lines | ~13 |
 | 17:33 | Edited src/scripts/evaluate_lbd.py | modified holdouts() | ~37 |
 | 17:33 | Edited src/scripts/evaluate_lbd.py | 3→4 lines | ~23 |
+| 17:43 | Edited src/backend/ai/knowledge_lbd.py | modified rules_to() | ~231 |
+| 17:43 | Edited src/backend/ai/knowledge_lbd.py | 5→1 lines | ~28 |
+| 17:43 | Edited src/backend/ai/knowledge_lbd_holdout.py | added 2 import(s) | ~37 |
+| 17:43 | Edited src/backend/ai/knowledge_lbd_holdout.py | modified key() | ~77 |
+| 17:43 | Edited src/backend/ai/knowledge_lbd_holdout.py | modified key() | ~447 |
+| 17:43 | Edited src/scripts/knowledge_level_four.py | expanded (+11 lines) | ~290 |
+| 17:43 | Edited src/scripts/knowledge_level_four.py | added 1 import(s) | ~15 |
+| 17:44 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~268 |

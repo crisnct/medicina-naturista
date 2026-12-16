@@ -23,6 +23,7 @@ edges the validation rejected, the statements and the gaps to judge (the gates o
 
 from __future__ import annotations
 
+import copy
 import json
 import logging
 import time
@@ -1124,10 +1125,21 @@ def build_level_four(
             frozenset(edge.fact_id for edge in valid if not inputs.verdicts[edge.fact_id].anchored),
             general_terms(graph),
         )
-        # A resumed run has the figures of the same graph already.
+        # A resumed run has the figures of the same graph already; a new run takes those of the
+        # published run when it read the same inputs with the same code (plan 2026-12-15, X3).
+        evaluation_key = lbd_inputs.key(prompt_sha)
+        if counters.get("evaluation_key") != evaluation_key:
+            counters.pop("evaluation", None)
         if "evaluation" not in counters:
-            prepared("evaluation")
-            counters["evaluation"] = evaluation_counters(holdout_evaluation(lbd_inputs))
+            published = active.counters if active is not None else {}
+            if published.get("evaluation_key") == evaluation_key and "evaluation" in published:
+                counters["evaluation"] = copy.deepcopy(published["evaluation"])
+                counters["evaluation_reused"] = active.run_id if active is not None else None
+            else:
+                prepared("evaluation")
+                counters["evaluation"] = evaluation_counters(holdout_evaluation(lbd_inputs))
+                counters.pop("evaluation_reused", None)
+            counters["evaluation_key"] = evaluation_key
             stopped()
         prepared("kge")
         # The KGE of `all` on the shared pairs hidden (D9), once per run: a resumed run has it.

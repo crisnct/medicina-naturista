@@ -11,9 +11,11 @@ measure on both sets together (pairs found at 200, then MRR), never a leaky one.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import random
 import time
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -45,6 +47,9 @@ TOP_K = (50, 200)
 # The bootstrap over the hidden pairs (plan 2026-12-15, D9): resamples, and its fixed seed.
 BOOTSTRAP_SAMPLES = 1_000
 BOOTSTRAP_SEED = 20261215
+# The evaluation's code version, part of its key (plan 2026-12-15, X3): bump it when the hidden sets
+# or how they are counted change, so a run does not reuse figures the code no longer makes.
+EVALUATION_VERSION = 1
 
 
 @dataclass(frozen=True)
@@ -58,6 +63,42 @@ class LbdInputs:
     themes: Mapping[str, str]
     dossiers: Mapping[str, np.ndarray]
     forms: tuple[LbdEdge, ...] = ()
+
+    def key(self, method: str) -> str:
+        """The hash of everything the hidden-sources evaluation reads, with `method` (the level's
+        prompt hash: its scoring constants) and EVALUATION_VERSION: the same key, the same figures
+        (plan 2026-12-15, X3)."""
+
+        def edges(found: Iterable[LbdEdge]) -> list[list[Any]]:
+            return sorted(
+                [edge.src, edge.relation, edge.dst, sorted(edge.documents), edge.fact_id]
+                for edge in found
+            )
+
+        def pairs(found: Mapping[Pair, frozenset[str]]) -> list[list[Any]]:
+            return sorted([*pair, sorted(documents)] for pair, documents in found.items())
+
+        digest = hashlib.sha256()
+        digest.update(
+            json.dumps(
+                [
+                    EVALUATION_VERSION,
+                    method,
+                    edges(self.edges),
+                    edges(self.forms),
+                    pairs(self.known.linked),
+                    pairs(self.known.mentioned),
+                    pairs(self.known.warned),
+                    sorted(self.known.forms.items()),
+                    sorted(self.themes.items()),
+                ],
+                ensure_ascii=False,
+            ).encode("utf-8")
+        )
+        for name in sorted(self.dossiers):
+            digest.update(name.encode("utf-8"))
+            digest.update(np.ascontiguousarray(self.dossiers[name]).tobytes())
+        return digest.hexdigest()
 
 
 @dataclass
