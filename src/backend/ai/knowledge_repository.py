@@ -1361,14 +1361,87 @@ class KnowledgeRepository:
         units_done: int,
         counters: dict[str, Any],
     ) -> dict[str, int]:
+        # What _insert_item does for one item, for all the rules at once: the items in one batch,
+        # their facts copied in, then one statement each for the sources, the links, the ancestors
+        # and the counts (review X11).
         written: dict[str, int] = {}
         with self._connection.transaction(), self._connection.cursor() as cursor:
             cursor.execute(
                 "DELETE FROM knowledge_items WHERE run_id = %s AND kind = 'rule'", (run_id,)
             )
-            for key, item, facts in rules:
-                written[key] = self._insert_item(
-                    cursor, run_id, language, item, facts, FACTS_LEVEL, ()
+            if rules:
+                cursor.executemany(
+                    """
+                    INSERT INTO knowledge_items (run_id, kind, subject_key, body, attributes,
+                                                 input_sha256, source_count, ancestor_count,
+                                                 origin)
+                    VALUES (%s, %s, %s, %s, %s, %s, 0, 0, 'corpus') RETURNING item_id
+                    """,
+                    [
+                        (
+                            run_id,
+                            item.kind,
+                            item.subject_key,
+                            item.body,
+                            Jsonb(item.attributes),
+                            item.input_sha256,
+                        )
+                        for _, item, _ in rules
+                    ],
+                    returning=True,
+                )
+                ids: list[int] = []
+                while True:
+                    row = cursor.fetchone()
+                    assert row is not None
+                    ids.append(int(row[0]))
+                    if not cursor.nextset():
+                        break
+                written = {key: item_id for (key, _, _), item_id in zip(rules, ids, strict=True)}
+                cursor.execute(
+                    "CREATE TEMP TABLE rule_facts (item_id BIGINT, fact_id BIGINT) ON COMMIT DROP"
+                )
+                with cursor.copy("COPY rule_facts (item_id, fact_id) FROM STDIN") as copy:
+                    for item_id, (_, _, facts) in zip(ids, rules, strict=True):
+                        for fact_id in dict.fromkeys(facts):
+                            copy.write_row((item_id, fact_id))
+                cursor.execute(
+                    """
+                    INSERT INTO knowledge_item_sources (item_id, language, text_sha256,
+                        source_relative_path, line_start, line_end)
+                    SELECT DISTINCT f.item_id, s.language, s.text_sha256, s.source_relative_path,
+                           s.line_start, s.line_end
+                    FROM rule_facts f JOIN knowledge_item_sources s ON s.item_id = f.fact_id
+                    ON CONFLICT DO NOTHING
+                    """
+                )
+                cursor.execute(
+                    """
+                    INSERT INTO knowledge_links (child_item_id, parent_item_id)
+                    SELECT item_id, fact_id FROM rule_facts
+                    """
+                )
+                cursor.execute(
+                    """
+                    INSERT INTO knowledge_item_ancestors (item_id, ancestor_item_id, ancestor_level)
+                    SELECT item_id, fact_id, %s FROM rule_facts
+                    UNION
+                    SELECT f.item_id, a.ancestor_item_id, a.ancestor_level
+                    FROM rule_facts f JOIN knowledge_item_ancestors a ON a.item_id = f.fact_id
+                    ON CONFLICT DO NOTHING
+                    """,
+                    (FACTS_LEVEL,),
+                )
+                cursor.execute(
+                    """
+                    UPDATE knowledge_items i SET
+                        source_count = (SELECT count(*) FROM knowledge_item_sources s
+                                        WHERE s.item_id = i.item_id),
+                        ancestor_count = (SELECT count(*) FROM knowledge_item_ancestors a
+                                          WHERE a.item_id = i.item_id)
+                    WHERE i.item_id = ANY(%s)
+                    """,
+                    (ids,),
                 )
             self.progress(run_id, units_done, counters)
         return written

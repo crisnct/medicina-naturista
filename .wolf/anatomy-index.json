@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T12:52:11.415Z",
+    "lastScanned": "2026-12-16T12:55:51.902Z",
     "fileCount": 1018,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "389fdad352da3445b11ff923ef955e79d68c9fe8af30bacd739aaca3c460b3f1",
-    "storeUpdatedAt": "2026-12-16T12:52:11.429Z",
-    "rootHash": "07f25591811b5dd9"
+    "renderedHash": "3d9971b7ba9213f38c658b57532428d12d8cc0b469df3ecd0dd3dcaa7eae446e",
+    "storeUpdatedAt": "2026-12-16T12:55:51.916Z",
+    "rootHash": "552a4b1b61bffbc4"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -15813,11 +15813,11 @@
     },
     "src/backend/ai/knowledge_repository.py": {
       "description": "Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047).",
-      "tokens": 20923,
-      "hash": "f53dc26b518db107",
-      "size": 73230,
-      "mtimeMs": 1797424064380.2512,
-      "updatedAt": "2026-12-16T12:27:45.297Z",
+      "tokens": 21976,
+      "hash": "d9bfd784071ec63e",
+      "size": 76916,
+      "mtimeMs": 1797425650656.3623,
+      "updatedAt": "2026-12-16T12:54:10.914Z",
       "source": "hook",
       "symbols": [
         {
@@ -15887,8 +15887,8 @@
           "name": "KnowledgeRepository",
           "kind": "class",
           "startLine": 177,
-          "endLine": 1590,
-          "tokens": 18676
+          "endLine": 1663,
+          "tokens": 19709
         }
       ]
     },
@@ -20213,11 +20213,11 @@
     },
     "src/backend/ai/knowledge_rules.py": {
       "description": "The rules of level 5, mined from the level-3 graph (plan 5.2, D16): `helps(X, C) <= property(X, B)`.",
-      "tokens": 5414,
-      "hash": "f401a51e039ccb8a",
-      "size": 18947,
-      "mtimeMs": 1797424765179.5217,
-      "updatedAt": "2026-12-16T12:39:25.429Z",
+      "tokens": 6247,
+      "hash": "d13352574d93f88e",
+      "size": 21864,
+      "mtimeMs": 1797425636502.3547,
+      "updatedAt": "2026-12-16T12:53:56.733Z",
       "source": "hook",
       "symbols": [
         {
@@ -20294,57 +20294,64 @@
           "name": "mine_rules",
           "kind": "fn",
           "startLine": 212,
-          "endLine": 301,
-          "tokens": 1179
+          "endLine": 308,
+          "tokens": 1275
         },
         {
           "name": "significant",
           "kind": "fn",
-          "startLine": 302,
-          "endLine": 327,
-          "tokens": 255
+          "startLine": 309,
+          "endLine": 337,
+          "tokens": 264
         },
         {
           "name": "stated_uses",
           "kind": "fn",
-          "startLine": 328,
-          "endLine": 340,
+          "startLine": 338,
+          "endLine": 350,
           "tokens": 138
         },
         {
           "name": "ranked_predictions",
           "kind": "fn",
-          "startLine": 341,
-          "endLine": 354,
+          "startLine": 351,
+          "endLine": 364,
           "tokens": 159
         },
         {
           "name": "Holdout",
           "kind": "class",
-          "startLine": 355,
-          "endLine": 363,
-          "tokens": 50
+          "startLine": 365,
+          "endLine": 380,
+          "tokens": 162
+        },
+        {
+          "name": "_popular",
+          "kind": "fn",
+          "startLine": 381,
+          "endLine": 403,
+          "tokens": 279
         },
         {
           "name": "_evaluate",
           "kind": "fn",
-          "startLine": 364,
-          "endLine": 373,
-          "tokens": 170
+          "startLine": 404,
+          "endLine": 419,
+          "tokens": 205
         },
         {
           "name": "_uses",
           "kind": "fn",
-          "startLine": 374,
-          "endLine": 386,
-          "tokens": 221
+          "startLine": 420,
+          "endLine": 434,
+          "tokens": 277
         },
         {
           "name": "holdout_recall",
           "kind": "fn",
-          "startLine": 387,
-          "endLine": 453,
-          "tokens": 701
+          "startLine": 435,
+          "endLine": 515,
+          "tokens": 929
         }
       ]
     },
@@ -30024,11 +30031,11 @@
     },
     "aiPlans/2026-12-15-revizuire-l0-l7-constatari.md": {
       "description": "Revizuire L0-L7: constatari si propuneri",
-      "tokens": 21587,
-      "hash": "f646d1c0ec4915f2",
-      "size": 86652,
-      "mtimeMs": 1797425531169.9834,
-      "updatedAt": "2026-12-16T12:52:11.415Z",
+      "tokens": 21721,
+      "hash": "23d8dab7c94f03e9",
+      "size": 87188,
+      "mtimeMs": 1797425751640.477,
+      "updatedAt": "2026-12-16T12:55:51.901Z",
       "source": "hook"
     },
     "src/backend/migrations/090_herb_positive_pair_state.sql": {

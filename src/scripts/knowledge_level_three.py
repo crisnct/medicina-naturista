@@ -742,19 +742,22 @@ def build_themes(
             counters,
         )
         counters["rules_writing_seconds"] = round(time.monotonic() - mark, 1)
-        mark = time.monotonic()
-        holdout = holdout_recall(edges)
-        counters["rules_holdout_seconds"] = round(time.monotonic() - mark, 1)
         counters["rules"] = {
             **Counter(rule.conclusion for rule in rules),
             "predictions": sum(len(rule.predicted) for rule in rules),
             "trivial": sum((rule.body, rule.target) in stated for rule in rules),
             "edges": len(edges),
         }
-        # The per-book figures name documents: only the aggregates go into the counters.
-        counters["rules_holdout"] = {
-            name: value for name, value in holdout.items() if name != "per_book"
-        }
+        # The hidden-books evaluation gates nothing and takes most of the rules' time: only a probe
+        # (--sample) runs it, for its review (review X11). The per-book figures name documents:
+        # only the aggregates go into the counters.
+        if sample is not None:
+            mark = time.monotonic()
+            holdout = holdout_recall(edges)
+            counters["rules_holdout_seconds"] = round(time.monotonic() - mark, 1)
+            counters["rules_holdout"] = {
+                name: value for name, value in holdout.items() if name != "per_book"
+            }
         counters["rules_seconds"] = round(time.monotonic() - began, 1)
         counters["phase"] = "patterns"
         repository.progress(run_id, build.units_done, counters)

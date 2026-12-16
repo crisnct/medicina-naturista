@@ -250,13 +250,20 @@ def mine_rules(edges: Sequence[RuleEdge]) -> list[Rule]:
     rules: list[Rule] = []
     # Per rule, the products with its conclusion among those with a body: its p-value's draws.
     head_counts: list[int] = []
-    for body_index, head_index, count in zip(support.row, support.col, support.data, strict=True):
-        if count < MIN_PRODUCTS:
-            continue
-        confidence = count / body_size[body_index]
-        lift = confidence / head_base[head_index] if head_base[head_index] else 0.0
-        if lift < MIN_LIFT:
-            continue
+    # The products and lift thresholds over the whole matrix at once: the loop below then sees only
+    # the pairs that pass them, not every pair with a product in common (review X11).
+    confidences = support.data / body_size[support.row]
+    bases = head_base[support.col]
+    lifts = np.divide(confidences, bases, out=np.zeros_like(confidences), where=bases > 0)
+    passing = (support.data >= MIN_PRODUCTS) & (lifts >= MIN_LIFT)
+    for body_index, head_index, count, confidence, lift in zip(
+        support.row[passing],
+        support.col[passing],
+        support.data[passing],
+        confidences[passing],
+        lifts[passing],
+        strict=True,
+    ):
         common = body_rows[body_index] & head_rows[head_index]
         # Counted on the conclusion's side only: five products one book says help with C are a
         # single book's list, whatever documents name their property (review P19).
