@@ -28,7 +28,7 @@ How to write:
 - Do not address the reader, do not recommend, do not add disclaimers: report what the library says.
 
 When the answer has a "title" (a group of related facts): name what the group's facts have in
-common, in at most 8 words, for example the medicines, practices or risks they concern. Use only
+common, in at most 8 words, for example the medicines, practices or properties they concern. Use only
 what the facts say; the title needs no citation, but it must not name a plant, product or condition
 that the facts do not name.
 

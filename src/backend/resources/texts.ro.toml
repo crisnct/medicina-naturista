@@ -1146,7 +1146,6 @@ knowledge_dossier_avoid = "Ce trebuie evitat"
 # Parameters: count, name
 knowledge_dossier_prohibited = "Interzis în surse: {name} (fragmente: {count})"
 knowledge_dossier_prohibited_recommended = " · are și mențiuni favorabile"
-knowledge_dossier_disagreements = "Unde nu sunt de acord sursele"
 # Parameters: against, support, text
 knowledge_dossier_conflict = "{text} (afirmații pentru: {support}, împotrivă: {against})"
 # Parameters: name
@@ -1187,10 +1186,6 @@ knowledge_dossier_free_uses = "Utilizări"
 knowledge_dossier_free_properties = "Proprietăți și compoziție"
 knowledge_dossier_free_usage = "Preparare și doze"
 knowledge_dossier_free_causes = "Cauze și efecte"
-knowledge_dossier_free_contraindicated = "Contraindicații"
-knowledge_dossier_free_side_effect = "Efecte adverse"
-knowledge_dossier_free_caution = "Precauții"
-knowledge_dossier_free_interacts = "Interacțiuni"
 # Parameters: documents, facts, fragments
 knowledge_dossier_free_counts = "Fapte L3: {facts} · documente: {documents} · fragmente: {fragments}"
 # Parameters: name

@@ -1117,7 +1117,6 @@ knowledge_dossier_avoid = "What to avoid"
 # Parameters: count, name
 knowledge_dossier_prohibited = "Prohibited in the sources: {name} (fragments: {count})"
 knowledge_dossier_prohibited_recommended = " · also has favorable mentions"
-knowledge_dossier_disagreements = "Where the sources disagree"
 # Parameters: against, support, text
 knowledge_dossier_conflict = "{text} (claims for: {support}, against: {against})"
 # Parameters: name
@@ -1158,10 +1157,6 @@ knowledge_dossier_free_uses = "Uses"
 knowledge_dossier_free_properties = "Properties and composition"
 knowledge_dossier_free_usage = "Preparation and doses"
 knowledge_dossier_free_causes = "Causes and effects"
-knowledge_dossier_free_contraindicated = "Contraindications"
-knowledge_dossier_free_side_effect = "Side effects"
-knowledge_dossier_free_caution = "Cautions"
-knowledge_dossier_free_interacts = "Interactions"
 # Parameters: documents, facts, fragments
 knowledge_dossier_free_counts = "L3 facts: {facts} · documents: {documents} · fragments: {fragments}"
 # Parameters: name

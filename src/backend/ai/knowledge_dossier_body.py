@@ -93,19 +93,6 @@ def from_fact(fact: DossierFact, fragments: Sequence[str] = ()) -> Node:
     return fact_node(fact.item_id, fact.body, fact.document_count, fact.values, fragments)
 
 
-# A fact level 3 marked as a conflict, with the claims for and against it.
-def conflict_node(fact: DossierFact) -> Node:
-    return text_node(
-        tr(
-            "conversation.knowledge_dossier_conflict",
-            text=fact.body.strip().rstrip("."),
-            support=fact.support,
-            against=fact.against,
-        ),
-        conflict=fact.item_id,
-    )
-
-
 def sentence_node(text: str, sha: str, start: int, end: int) -> Node:
     return {"quote": text, "fragment": sha, "span": [start, end]}
 

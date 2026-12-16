@@ -1,12 +1,11 @@
 """Level 4 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts.
 
 Pure functions (the prompt file and the texts are the only things read). A dossier has a computed
-part, the lists the chat already shows (the conditions search, "La ce e bun X", the safety messages,
-the top of a condition), and a summary the level's model writes from the subject's L3 facts within a
-fixed budget (plan section 26). Every sentence of the summary must cite a given fact and may name
-only catalog entities its cited facts name; anything else is dropped. The safety messages come from a
-model's own knowledge, so they are attached verbatim, labelled, and never given to the model. The
-free dossiers group the facts that name no catalog entity (knowledge_dossier_free); the model titles
+part, the lists the chat already shows (the conditions search, "La ce e bun X", the top of a
+condition), and a summary the level's model writes from the subject's L3 facts within a fixed budget
+(plan section 26). Every sentence of the summary must cite a given fact and may name only catalog
+entities its cited facts name; anything else is dropped. A dossier holds no warning (plans N5, N6):
+the chat attaches them when it is read, and no model is given one. The free dossiers group the facts that name no catalog entity (knowledge_dossier_free); the model titles
 each group and writes its short summary.
 """
 
@@ -20,7 +19,6 @@ from pathlib import Path
 from typing import Any
 
 from backend.ai.knowledge_catalog_linker import CatalogLinker
-from backend.ai.knowledge_relations import SAFETY_RELATIONS
 from backend.ai.knowledge_text import sha256_text, strip_diacritics
 from backend.core.language import Language, read_prompt
 
@@ -59,7 +57,7 @@ SECTION_GUIDE: Mapping[str, str] = {
     "effects": "what the condition causes (symptoms and complications), only from the facts listed "
     "under it",
     "summary": "what these facts say together: which products or practices they concern, what "
-    "they are used for, which properties, which risks",
+    "they are used for, which properties",
 }
 # The slots of a condition's introduction, one "Pe scurt" section of the body (BODY_SECTION).
 INTRO_SLOTS = ("definition", "causes", "effects")
@@ -247,13 +245,11 @@ def fact_line(number: int, fact: DossierFact) -> str:
     return " | ".join(parts)
 
 
-# The facts within the budget: safety relations first (the rare cases a summary must not lose),
-# then by documents, weight and id, so the choice is stable.
+# The facts within the budget, by documents, weight and id, so the choice is stable.
 def select_facts(facts: Iterable[DossierFact], budget: int = FACT_CHARS) -> list[DossierFact]:
     ordered = sorted(
         facts,
         key=lambda fact: (
-            fact.relation not in SAFETY_RELATIONS,
             -fact.document_count,
             -fact.weight,
             fact.item_id,

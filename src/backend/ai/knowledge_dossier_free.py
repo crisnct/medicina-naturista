@@ -20,12 +20,10 @@ import numpy as np
 
 from backend.ai.knowledge_dossier_body import (
     Section,
-    conflict_node,
     from_fact,
     node_text,
     section,
     text_node,
-    unique_nodes,
 )
 from backend.ai.knowledge_dossiers import (
     FREE_ATTACH_COSINE,
@@ -47,10 +45,6 @@ RELATION_SECTIONS: Mapping[str, tuple[str, ...]] = {
     "properties": ("property", "contains"),
     "usage": ("preparation", "dose"),
     "causes": ("causes",),
-    "contraindicated": ("contraindicated",),
-    "side_effect": ("side_effect",),
-    "caution": ("caution",),
-    "interacts": ("interacts",),
 }
 _SECTION_OF = {
     relation: name for name, relations in RELATION_SECTIONS.items() for relation in relations
@@ -277,15 +271,6 @@ def free_dossier(facts: Sequence[DossierFact]) -> FreeDossier:
                 f"{_section_title(name)} ({sum(len(g) for g in groups.values())})",
                 subjects_nodes,
                 relation=name or "other",
-            )
-        )
-    conflicts = unique_nodes(conflict_node(fact) for fact in facts if fact.conflict)
-    if conflicts:
-        sections.append(
-            section(
-                tr("conversation.knowledge_dossier_disagreements"),
-                conflicts,
-                part="disagreements",
             )
         )
     return FreeDossier(tuple(sections), tuple(dict.fromkeys(fact.item_id for fact in facts)))

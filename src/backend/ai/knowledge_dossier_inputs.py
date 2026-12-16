@@ -63,7 +63,7 @@ from backend.ai.knowledge_dossiers import (
     select_proportional,
     worth_asking,
 )
-from backend.ai.knowledge_relations import BODY_RELATIONS
+from backend.ai.knowledge_relations import BODY_RELATIONS, SAFETY_RELATIONS
 from backend.ai.knowledge_repository import Fragment
 from backend.ai.knowledge_text import strip_diacritics
 from backend.ai.search import SearchSignals, rank
@@ -655,6 +655,9 @@ def free_facts(fact_rows: Iterable[FactRow]) -> list[DossierFact]:
     facts = []
     for item_id, body, subject_key, attributes, sources in fact_rows:
         fact = dossier_fact(item_id, body, attributes, sources)
+        # No warning is grouped (plan N6): a dossier stores none (N5).
+        if fact.relation in SAFETY_RELATIONS:
+            continue
         if is_free(fact) and not (subject_key or "").startswith(("condition:", "herb:")):
             facts.append(fact)
     return sorted(facts, key=lambda fact: fact.item_id)
