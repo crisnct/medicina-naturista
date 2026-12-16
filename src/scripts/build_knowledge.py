@@ -227,8 +227,12 @@ class FactsBuild(StoppableBuild):
         names = [shown for _, shown, _ in built]
         keys = [self._key(fragment, message) for message in messages]
         bare_keys = [self._key(fragment, bare) for _, _, bare in built]
-        cached = self._stored(fragment, messages, keys)
-        cached |= self._renamed(keys, bare_keys, names, cached)
+        # One query for the answers of the windows and their copies without the names (plan X9).
+        stored = self.repository.cached_outputs(
+            [*keys, *bare_keys], self.prompt_sha, self.model.choice
+        )
+        cached = self._stored(fragment, messages, keys, stored)
+        cached |= self._renamed(keys, bare_keys, names, cached, stored)
         results: list[Extraction | None] = []
         for key, window in zip(keys, windows, strict=True):
             if key not in cached:
@@ -247,11 +251,16 @@ class FactsBuild(StoppableBuild):
 
     # The stored answers of the windows, by key: those of the prompt, then those of the earlier ones
     # that still hold (REUSED_PROMPTS), except those that lost claims to the unasked relations.
+    # `stored` holds the prompt's answers read for the fragment.
     def _stored(
-        self, fragment: Fragment, messages: Sequence[str], keys: Sequence[str]
+        self,
+        fragment: Fragment,
+        messages: Sequence[str],
+        keys: Sequence[str],
+        stored: Mapping[str, dict[str, Any]],
     ) -> dict[str, dict[str, Any]]:
         choice = self.model.choice
-        found = self.repository.cached_outputs(list(keys), self.prompt_sha, choice)
+        found = {key: stored[key] for key in keys if key in stored}
         for prompt_sha in reused_prompts(self.language):
             missing = {
                 input_sha256(fragment.text_sha256, message, prompt_sha, choice): key
@@ -278,12 +287,12 @@ class FactsBuild(StoppableBuild):
         bare_keys: Sequence[str],
         names: Sequence[list[str]],
         cached: Mapping[str, dict[str, Any]],
+        stored: Mapping[str, dict[str, Any]],
     ) -> dict[str, dict[str, Any]]:
         choice = self.model.choice
-        bare = self.repository.cached_outputs(list(bare_keys), self.prompt_sha, choice)
         found: dict[str, dict[str, Any]] = {}
         for key, bare_key, shown in zip(keys, bare_keys, names, strict=True):
-            earlier = bare.get(bare_key)
+            earlier = stored.get(bare_key)
             if key in cached:
                 if earlier is None:
                     self.repository.store_output(
@@ -639,28 +648,45 @@ def embed_items(
 
 
 # The unlinked names of the run's claims on vllm-embed, with the index model and the passage
-# template on both sides, so their cosine compares like with like; unit rows in `names` order.
+# template on both sides, so their cosine compares like with like; unit rows in `names` order. With
+# a repository, the vectors an earlier run stored are read back and only the new names are embedded
+# (plan X9); the server is not started when every name is known.
 def embed_terms(
     names: Sequence[str],
     snapshot: IndexSnapshot,
     stop: StopSignal | None = None,
     progress: Callable[[int, int], None] | None = None,
     page_size: int = EMBED_PAGE,
+    repository: KnowledgeRepository | None = None,
 ) -> np.ndarray:
     if not names:
         return np.zeros((0, snapshot.model_dimension), dtype=np.float32)
     profile = get_profile(snapshot.model_name)
-    embedder = create_embedding_model(snapshot.model_name)
-    vectors: list[np.ndarray] = []
-    with running_embedding_server():
-        for start in range(0, len(names), page_size):
-            if stop is not None and stop.requested():
-                raise BuildStopped()
-            page = names[start : start + page_size]
-            vectors.extend(embedder.embed([profile.passage_text(name) for name in page]))
-            if progress is not None:
-                progress(len(vectors), len(names))
-    return np.asarray(vectors, dtype=np.float32)
+    texts = [profile.passage_text(name) for name in names]
+    known: dict[str, np.ndarray] = {}
+    if repository is not None:
+        known = {
+            text: vector
+            for text, vector in repository.term_vectors(snapshot.model_name, texts).items()
+            if vector.shape == (snapshot.model_dimension,)
+        }
+    missing = list(dict.fromkeys(text for text in texts if text not in known))
+    if missing:
+        embedder = create_embedding_model(snapshot.model_name)
+        with running_embedding_server():
+            for start in range(0, len(missing), page_size):
+                if stop is not None and stop.requested():
+                    raise BuildStopped()
+                page = missing[start : start + page_size]
+                found = [np.asarray(vector, dtype=np.float32) for vector in embedder.embed(page)]
+                known.update(zip(page, found, strict=True))
+                if repository is not None:
+                    repository.store_term_vectors(
+                        snapshot.model_name, list(zip(page, found, strict=True))
+                    )
+                if progress is not None:
+                    progress(len(names) - len(missing) + start + len(page), len(names))
+    return np.asarray([known[text] for text in texts], dtype=np.float32)
 
 
 @dataclass(frozen=True)
@@ -683,7 +709,7 @@ def run_terms(
     claims += constituent_subjects(claims, repository.normal_claims(run_id, "low"))
     counts = term_counts(claims)
     names = sorted(counts)
-    vectors = embed_terms(names, snapshot, stop)
+    vectors = embed_terms(names, snapshot, stop, repository=repository)
     return RunTerms(claims, merge_reviewed_terms(names, counts, vectors, term_synonyms(language)))
 
 
@@ -830,8 +856,8 @@ def consolidate_run(
         claims = linked_forms(
             claims, terms.canonical, linker.terms, listed.not_catalog, term_catalog(language)
         )
-        claims = [with_stated_cause(claim, display, linker.categories) for claim in claims]
         catalog = catalog_roots(linker.terms, listed.not_catalog)
+    claims = [with_stated_cause(claim, display, linker.categories) for claim in claims]
     typed = knowledge_node_kinds.Typing()
     with ExitStack() as server:
         questions = ClosedQuestions(repository, model, server, stop)

@@ -475,9 +475,11 @@ class KnowledgeRepository:
             (key, prompt_sha, model, Jsonb(output)),
         )
 
-    # The items of one L3 fragment (maybe none) with their sources (every occurrence of the text)
-    # and their L0 parent, the fragment recorded as processed and the run's progress, in one
-    # transaction: a crash never leaves half a fragment.
+    # The items of one L3 fragment (maybe none) with their sources (every occurrence of the text),
+    # their passages and their L0 parent, the fragment recorded as processed and the run's progress,
+    # in one transaction: a crash never leaves half a fragment. The rows go in by COPY (plan X9); a
+    # passage is stored once in knowledge_evidence (an existing id is kept: its fragment and span, so
+    # its text, are the same) and linked to the item in citation order.
     def write_fragment(
         self,
         run_id: int,
@@ -487,59 +489,91 @@ class KnowledgeRepository:
         units_done: int,
         counters: dict[str, Any],
     ) -> int:
-        written = 0
-        with self._connection.transaction():
-            for item in items:
-                attributes = {
-                    name: value
-                    for name, value in item.attributes.items()
-                    if name not in EVIDENCE_ATTRIBUTES
-                }
-                spans = evidence_spans(item)
-                row = self._connection.execute(
-                    """
-                    INSERT INTO knowledge_items (run_id, kind, subject_key, body, attributes,
-                                                 input_sha256, source_count, ancestor_count)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, 0) RETURNING item_id
-                    """,
-                    (
-                        run_id,
-                        item.kind,
-                        item.subject_key,
-                        item.body,
-                        Jsonb(attributes),
-                        item.input_sha256,
-                        len(fragment.locations),
-                    ),
-                ).fetchone()
-                assert row is not None
-                item_id = row[0]
-                self._link_evidence(item_id, fragment, spans)
-                with self._connection.cursor() as cursor:
-                    cursor.executemany(
+        items = list(items)
+        connection = self._connection
+        with connection.transaction(), connection.cursor() as cursor:
+            if items:
+                ids = [
+                    int(row[0])
+                    for row in cursor.execute(
                         """
-                        INSERT INTO knowledge_item_sources (item_id, language, text_sha256,
-                            source_relative_path, line_start, line_end)
-                        VALUES (%s, %s, %s, %s, %s, %s)
+                        SELECT nextval(pg_get_serial_sequence('knowledge_items', 'item_id'))
+                        FROM generate_series(1, %s)
                         """,
-                        [
+                        (len(items),),
+                    ).fetchall()
+                ]
+                cited = [
+                    [
+                        (evidence_id(fragment.text_sha256, start, end), start, end)
+                        for start, end in evidence_spans(item)
+                    ]
+                    for item in items
+                ]
+                with cursor.copy(
+                    "COPY knowledge_items (item_id, run_id, kind, subject_key, body, attributes, "
+                    "input_sha256, source_count, ancestor_count) FROM STDIN"
+                ) as copy:
+                    for item_id, item in zip(ids, items, strict=True):
+                        attributes = {
+                            name: value
+                            for name, value in item.attributes.items()
+                            if name not in EVIDENCE_ATTRIBUTES
+                        }
+                        copy.write_row(
                             (
                                 item_id,
-                                language,
-                                fragment.text_sha256,
-                                location.source_relative_path,
-                                location.line_start,
-                                location.line_end,
+                                run_id,
+                                item.kind,
+                                item.subject_key,
+                                item.body,
+                                json.dumps(attributes, ensure_ascii=False),
+                                item.input_sha256,
+                                len(fragment.locations),
+                                0,
                             )
-                            for location in fragment.locations
+                        )
+                passages = {passage: (start, end) for rows in cited for passage, start, end in rows}
+                if passages:
+                    cursor.executemany(
+                        """
+                        INSERT INTO knowledge_evidence (evidence_id, text_sha256, span_start,
+                                                        span_end, text)
+                        VALUES (%s, %s, %s, %s, %s) ON CONFLICT (evidence_id) DO NOTHING
+                        """,
+                        [
+                            (passage, fragment.text_sha256, start, end, fragment.text[start:end])
+                            for passage, (start, end) in passages.items()
                         ],
                     )
-                self._connection.execute(
-                    "INSERT INTO knowledge_links (child_item_id, parent_text_sha256) VALUES (%s, %s)",
-                    (item_id, fragment.text_sha256),
-                )
-                written += 1
-            self._connection.execute(
+                with cursor.copy(
+                    "COPY knowledge_item_evidence (item_id, evidence_id, position) FROM STDIN"
+                ) as copy:
+                    for item_id, rows in zip(ids, cited, strict=True):
+                        for position, (passage, _, _) in enumerate(rows):
+                            copy.write_row((item_id, passage, position))
+                with cursor.copy(
+                    "COPY knowledge_item_sources (item_id, language, text_sha256, "
+                    "source_relative_path, line_start, line_end) FROM STDIN"
+                ) as copy:
+                    for item_id in ids:
+                        for location in fragment.locations:
+                            copy.write_row(
+                                (
+                                    item_id,
+                                    language,
+                                    fragment.text_sha256,
+                                    location.source_relative_path,
+                                    location.line_start,
+                                    location.line_end,
+                                )
+                            )
+                with cursor.copy(
+                    "COPY knowledge_links (child_item_id, parent_text_sha256) FROM STDIN"
+                ) as copy:
+                    for item_id in ids:
+                        copy.write_row((item_id, fragment.text_sha256))
+            cursor.execute(
                 """
                 INSERT INTO knowledge_run_fragments (run_id, text_sha256) VALUES (%s, %s)
                 ON CONFLICT DO NOTHING
@@ -547,34 +581,7 @@ class KnowledgeRepository:
                 (run_id, fragment.text_sha256),
             )
             self.progress(run_id, units_done, counters)
-        return written
-
-    # The passages an item cites, stored once in knowledge_evidence (an existing id is kept: its
-    # fragment and span, so its text, are the same) and linked to the item in citation order.
-    def _link_evidence(
-        self, item_id: int, fragment: Fragment, spans: Sequence[tuple[int, int]]
-    ) -> None:
-        if not spans:
-            return
-        rows = [(evidence_id(fragment.text_sha256, start, end), start, end) for start, end in spans]
-        with self._connection.cursor() as cursor:
-            cursor.executemany(
-                """
-                INSERT INTO knowledge_evidence (evidence_id, text_sha256, span_start, span_end, text)
-                VALUES (%s, %s, %s, %s, %s) ON CONFLICT (evidence_id) DO NOTHING
-                """,
-                [
-                    (passage, fragment.text_sha256, start, end, fragment.text[start:end])
-                    for passage, start, end in rows
-                ],
-            )
-            cursor.executemany(
-                """
-                INSERT INTO knowledge_item_evidence (item_id, evidence_id, position)
-                VALUES (%s, %s, %s)
-                """,
-                [(item_id, passage, position) for position, (passage, _, _) in enumerate(rows)],
-            )
+        return len(items)
 
     # The passages no item cites any more (their runs were deleted).
     def _delete_orphan_evidence(self) -> int:
@@ -642,6 +649,24 @@ class KnowledgeRepository:
             (run_id,),
         ).fetchone()
         return (int(row[0]), int(row[1])) if row is not None else (0, 0)
+
+    # The stored vectors of the names level 3 embedded (migration 092), by passage text.
+    def term_vectors(self, model: str, texts: Sequence[str]) -> dict[str, np.ndarray]:
+        rows = self._connection.execute(
+            "SELECT text, embedding FROM knowledge_term_vectors WHERE model = %s AND text = ANY(%s)",
+            (model, list(texts)),
+        ).fetchall()
+        return {text: np.asarray(vector, dtype=np.float32) for text, vector in rows}
+
+    def store_term_vectors(self, model: str, rows: Sequence[tuple[str, np.ndarray]]) -> None:
+        with self._connection.transaction(), self._connection.cursor() as cursor:
+            cursor.executemany(
+                """
+                INSERT INTO knowledge_term_vectors (model, text, embedding) VALUES (%s, %s, %s)
+                ON CONFLICT (model, text) DO NOTHING
+                """,
+                [(model, text, vector) for text, vector in rows],
+            )
 
     def store_embeddings(self, rows: Sequence[tuple[int, np.ndarray]]) -> None:
         with self._connection.transaction(), self._connection.cursor() as cursor:

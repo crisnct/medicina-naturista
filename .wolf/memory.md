@@ -6552,3 +6552,18 @@ description: chronological action log per session, consolidated weekly
 | 10:14 | Edited src/backend/ai/knowledge_dossiers.py | — | ~0 |
 | 10:14 | Edited src/backend/ai/knowledge_dossiers.py | expanded (+6 lines) | ~126 |
 | 10:14 | Edited src/scripts/build_knowledge.py | 3→2 lines | ~12 |
+| 10:23 | Edited src/backend/ai/knowledge_consolidation.py | modified _groups() | ~839 |
+| 10:23 | Edited src/backend/ai/knowledge_consolidation.py | 7→4 lines | ~70 |
+| 10:23 | Edited src/backend/ai/knowledge_consolidation.py | 3→2 lines | ~26 |
+| 10:23 | Edited src/backend/ai/knowledge_consolidation.py | inline fix | ~12 |
+| 10:23 | Edited src/backend/ai/knowledge_consolidation.py | modified _graph_fact() | ~68 |
+| 10:24 | Edited src/backend/ai/knowledge_consolidation.py | 4→5 lines | ~81 |
+| 10:24 | Edited src/backend/ai/knowledge_consolidation.py | modified _product_harm() | ~346 |
+| 10:24 | Edited src/scripts/build_knowledge.py | 5→5 lines | ~83 |
+| 10:24 | Edited src/scripts/build_knowledge.py | 3→7 lines | ~124 |
+| 10:24 | Edited src/scripts/build_knowledge.py | modified _stored() | ~134 |
+| 10:24 | Edited src/scripts/build_knowledge.py | modified zip() | ~94 |
+| 10:25 | Created src/backend/migrations/092_knowledge_term_vectors.sql | — | ~208 |
+| 10:25 | Edited src/backend/ai/knowledge_repository.py | modified term_vectors() | ~291 |
+| 10:25 | Edited src/scripts/build_knowledge.py | modified embed_terms() | ~564 |
+| 10:25 | Edited src/scripts/build_knowledge.py | inline fix | ~21 |

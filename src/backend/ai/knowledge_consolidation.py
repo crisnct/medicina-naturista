@@ -948,25 +948,83 @@ def _catalog_key(key: str) -> bool:
 
 @dataclass(frozen=True)
 class _Placed:
-    """A claim with its nodes and the relation it supports."""
+    """A claim with its nodes, the relation it supports and whether it is denied (negated)."""
 
     claim: Claim
     src: str
     relation: str
     dst: str
+    denied: bool
+
+
+def _groups(placed: Iterable[_Placed]) -> dict[tuple[str, str, str], list[_Placed]]:
+    groups: dict[tuple[str, str, str], list[_Placed]] = {}
+    for item in placed:
+        groups.setdefault((item.src, item.relation, item.dst), []).append(item)
+    return groups
+
+
+# A fact's claims, those not denied first (they lead and support), then by trust; its subject type is
+# the most common one of its claims, in that order.
+def _members(items: Sequence[_Placed]) -> tuple[list[Claim], set[int], str]:
+    ordered = sorted(
+        items, key=lambda item: (item.denied, -_claim_trust(item.claim), item.claim.item_id)
+    )
+    members = [item.claim for item in ordered]
+    denied = {item.claim.item_id for item in ordered if item.denied}
+    types = Counter(str(claim.attributes.get("subject_type", "")) for claim in members)
+    return members, denied, types.most_common(1)[0][0]
+
+
+def _graph_fact(src: str, relation: str, dst: str) -> bool:
+    return relation in GRAPH_RELATIONS and _graph_key(src) and _graph_key(dst) and src != dst
+
+
+# Why a graph fact makes no edge (plan 3.3), or None when it is accepted.
+def _edge_rejected(
+    src: str,
+    relation: str,
+    dst: str,
+    subject_type: str,
+    supported: bool,
+    categories: Mapping[str, str],
+) -> str | None:
+    if empty_term(src) or empty_term(dst):
+        return "empty_term"
+    if relation == "property" and _kind(dst) != "property":
+        return "property_vocabulary"
+    if not fits_signature(src, relation, dst, subject_type, categories):
+        return "signature"
+    if not supported:
+        return "negation"
+    return None
+
+
+# The nodes of the facts the claims would make that are accepted, without building the facts: what
+# the join rounds of `consolidate` need.
+def _accepted_ends(
+    placed: Iterable[_Placed], categories: Mapping[str, str]
+) -> list[tuple[str, str]]:
+    ends: list[tuple[str, str]] = []
+    for (src, relation, dst), items in _groups(placed).items():
+        if not _graph_fact(src, relation, dst):
+            continue
+        members, denied, subject_type = _members(items)
+        supported = len(denied) < len(members)
+        if _edge_rejected(src, relation, dst, subject_type, supported, categories) is None:
+            ends.append((src, dst))
+    return ends
 
 
 def _facts(
-    placed: Iterable[_Placed],
+    placed: Sequence[_Placed],
     display: Callable[[str], str],
     categories: Mapping[str, str],
 ) -> list[Fact]:
-    groups: dict[tuple[str, str, str], list[Claim]] = {}
     opposite: dict[tuple[str, str], dict[str, list[Claim]]] = {}
     for item in placed:
-        groups.setdefault((item.src, item.relation, item.dst), []).append(item.claim)
         polarity = _polarity(item.relation)
-        if polarity is not None and not negated(item.claim, item.relation):
+        if polarity is not None and not item.denied:
             sides = opposite.setdefault((item.src, item.dst), {"positive": [], "negative": []})
             sides[polarity].append(item.claim)
 
@@ -978,12 +1036,9 @@ def _facts(
         return display(key)
 
     facts: list[Fact] = []
-    for (src, relation, dst), members in sorted(groups.items()):
+    for (src, relation, dst), items in sorted(_groups(placed).items()):
         # The claims that are not denied lead and support; the denied ones count against.
-        denied = {claim.item_id for claim in members if negated(claim, relation)}
-        members.sort(
-            key=lambda claim: (claim.item_id in denied, -_claim_trust(claim), claim.item_id)
-        )
+        members, denied, subject_type = _members(items)
         lead = members[0]
         supporting = [claim for claim in members if claim.item_id not in denied]
         polarity = _polarity(relation)
@@ -1001,14 +1056,13 @@ def _facts(
             evidence.update(dict.fromkeys(claim.attributes.get("evidence_ids") or ()))
         documents = {source.document for source in sources.values()}
         books, against_books = books_of(supporting), books_of(against)
-        types = Counter(str(claim.attributes.get("subject_type", "")) for claim in members)
         subject_key = src if _catalog_key(src) else None
         object_key = dst if _catalog_key(dst) else None
         key = json.dumps([src, relation, dst], ensure_ascii=False)
         attributes: dict[str, Any] = {
             "fact_key": key,
             "subject": name(src, lead, "subject"),
-            "subject_type": types.most_common(1)[0][0],
+            "subject_type": subject_type,
             "relation": relation,
             "object": name(dst, lead, "object"),
             "subject_key": subject_key,
@@ -1045,16 +1099,10 @@ def _facts(
         if turned:
             attributes["cause_turned_count"] = turned
         accepted = False
-        if relation in GRAPH_RELATIONS and _graph_key(src) and _graph_key(dst) and src != dst:
-            rejected = None
-            if empty_term(src) or empty_term(dst):
-                rejected = "empty_term"
-            elif relation == "property" and _kind(dst) != "property":
-                rejected = "property_vocabulary"
-            elif not fits_signature(src, relation, dst, attributes["subject_type"], categories):
-                rejected = "signature"
-            elif not supporting:
-                rejected = "negation"
+        if _graph_fact(src, relation, dst):
+            rejected = _edge_rejected(
+                src, relation, dst, subject_type, bool(supporting), categories
+            )
             if rejected is not None:
                 attributes["edge_rejected"] = rejected
             else:
@@ -1103,9 +1151,10 @@ def consolidate(
     """The facts of the run's normal claims, ordered by their key. `display` names a catalog key in
     the run's language; `categories` holds the catalog category of a product key; `vocabulary` the
     roots of the reviewed property names (property_vocabulary); `typed` the kinds found for the
-    other names (node_kinds)."""
+    other names (node_kinds). The `causes` claims come already turned where their statement says so
+    (with_stated_cause)."""
     categories = categories or {}
-    claims = [with_stated_cause(claim, display, categories) for claim in claims if _normal(claim)]
+    claims = [claim for claim in claims if _normal(claim)]
     kinds = node_kinds(claims, canonical, vocabulary, typed)
     anchored: list[_Placed] = []
     loose: list[_Placed] = []
@@ -1115,34 +1164,30 @@ def consolidate(
         dst = _side_key(claim, "object", canonical, kinds, node=relation in GRAPH_RELATIONS)
         if src is None or dst is None:
             continue
-        placed = _Placed(claim, src, fact_relation(claim, src, dst), dst)
+        relation = fact_relation(claim, src, dst)
+        placed = _Placed(claim, src, relation, dst, negated(claim, relation))
         if _product_harm(claim, placed):
             continue
         (anchored if _anchored(claim) else loose).append(placed)
-    facts = _facts(anchored, display, categories)
     # The terms that an accepted fact joins to a catalog entity let the loose claims about them in,
-    # whatever its relation: a warning makes no edge, but its term is known. A joined claim reaches
-    # the terms it joins in turn, so this repeats until nothing joins, at most JOIN_ROUNDS times
-    # (plan D16).
+    # whatever its relation. A joined claim reaches the terms it joins in turn, so this repeats until
+    # nothing joins, at most JOIN_ROUNDS times (plan D16). The facts are built once, at the end.
+    accepted = _accepted_ends(anchored, categories)
     reached: set[str] = set()
     joined: list[_Placed] = []
     for _ in range(JOIN_ROUNDS):
         reached |= {
             end
-            for fact in facts
-            if fact.accepted
-            for end, other in (
-                (fact.attributes["src_key"], fact.attributes["dst_key"]),
-                (fact.attributes["dst_key"], fact.attributes["src_key"]),
-            )
+            for src, dst in accepted
+            for end, other in ((src, dst), (dst, src))
             if is_unlinked(end) and (_catalog_key(other) or other in reached)
         }
         more = [item for item in loose if item.src in reached or item.dst in reached]
         if len(more) == len(joined):
             break
         joined = more
-        facts = _facts([*anchored, *joined], display, categories)
-    return facts
+        accepted = _accepted_ends([*anchored, *joined], categories)
+    return _facts([*anchored, *joined], display, categories)
 
 
 def carried_facts(

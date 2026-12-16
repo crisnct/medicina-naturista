@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T08:14:22.207Z",
-    "fileCount": 1012,
+    "lastScanned": "2026-12-16T08:25:31.707Z",
+    "fileCount": 1013,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "3fa216ee76012538e9c4887f8d2072a4c915b55b17eb8250a7d9d0003733c363",
-    "storeUpdatedAt": "2026-12-16T08:14:22.220Z",
-    "rootHash": "b5125bf3c6e2492d"
+    "renderedHash": "2d8b96b491b557759f326901956612cf1da98bf84bca77cee7e1052f7b7c59c5",
+    "storeUpdatedAt": "2026-12-16T08:25:31.780Z",
+    "rootHash": "fa9e0642f4c54497"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -15813,92 +15813,92 @@
     },
     "src/backend/ai/knowledge_repository.py": {
       "description": "Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047).",
-      "tokens": 18895,
-      "hash": "084c43b23590f734",
-      "size": 66132,
-      "mtimeMs": 1796749603716.0144,
-      "updatedAt": "2026-12-08T17:06:43.936Z",
+      "tokens": 20645,
+      "hash": "ec86a44b28827bc7",
+      "size": 72255,
+      "mtimeMs": 1797409514993.3486,
+      "updatedAt": "2026-12-16T08:25:15.937Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "shared_heading",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 87,
+          "tokens": 148
+        },
+        {
           "name": "run_from_row",
           "kind": "fn",
-          "startLine": 66,
-          "endLine": 82,
-          "tokens": 105
+          "startLine": 88,
+          "endLine": 105,
+          "tokens": 123
         },
         {
           "name": "Location",
           "kind": "class",
-          "startLine": 83,
-          "endLine": 89,
+          "startLine": 106,
+          "endLine": 112,
           "tokens": 32
         },
         {
           "name": "Fragment",
           "kind": "class",
-          "startLine": 90,
-          "endLine": 100,
-          "tokens": 86
+          "startLine": 113,
+          "endLine": 124,
+          "tokens": 115
         },
         {
           "name": "IndexSnapshot",
           "kind": "class",
-          "startLine": 101,
-          "endLine": 116,
+          "startLine": 125,
+          "endLine": 140,
           "tokens": 164
         },
         {
           "name": "evidence_id",
           "kind": "fn",
-          "startLine": 117,
-          "endLine": 122,
+          "startLine": 141,
+          "endLine": 146,
           "tokens": 81
         },
         {
           "name": "evidence_spans",
           "kind": "fn",
-          "startLine": 123,
-          "endLine": 134,
+          "startLine": 147,
+          "endLine": 158,
           "tokens": 113
         },
         {
           "name": "NewItem",
           "kind": "class",
-          "startLine": 135,
-          "endLine": 146,
+          "startLine": 159,
+          "endLine": 170,
           "tokens": 54
         },
         {
           "name": "Run",
           "kind": "class",
-          "startLine": 147,
-          "endLine": 153,
-          "tokens": 28
-        },
-        {
-          "name": "PromptVariant",
-          "kind": "class",
-          "startLine": 154,
-          "endLine": 165,
-          "tokens": 70
+          "startLine": 171,
+          "endLine": 176,
+          "tokens": 21
         },
         {
           "name": "KnowledgeRepository",
           "kind": "class",
-          "startLine": 166,
-          "endLine": 1490,
-          "tokens": 16963
+          "startLine": 177,
+          "endLine": 1572,
+          "tokens": 18403
         }
       ]
     },
     "src/scripts/build_knowledge.py": {
       "description": "Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 3 to 7, and the",
-      "tokens": 19401,
-      "hash": "1e0f7719c53ff269",
-      "size": 67912,
-      "mtimeMs": 1797408861950.966,
-      "updatedAt": "2026-12-16T08:14:22.206Z",
+      "tokens": 19783,
+      "hash": "cace5ce0ce8d9310",
+      "size": 69248,
+      "mtimeMs": 1797409530799.0166,
+      "updatedAt": "2026-12-16T08:25:31.703Z",
       "source": "hook",
       "symbols": [
         {
@@ -15912,147 +15912,147 @@
           "name": "FactsBuild",
           "kind": "class",
           "startLine": 166,
-          "endLine": 560,
-          "tokens": 5245
+          "endLine": 569,
+          "tokens": 5336
         },
         {
           "name": "_review_entry",
           "kind": "fn",
-          "startLine": 561,
-          "endLine": 581,
+          "startLine": 570,
+          "endLine": 590,
           "tokens": 368
         },
         {
           "name": "embed_items",
           "kind": "fn",
-          "startLine": 582,
-          "endLine": 642,
-          "tokens": 742
+          "startLine": 591,
+          "endLine": 653,
+          "tokens": 791
         },
         {
           "name": "embed_terms",
           "kind": "fn",
-          "startLine": 643,
-          "endLine": 666,
-          "tokens": 267
+          "startLine": 654,
+          "endLine": 692,
+          "tokens": 496
         },
         {
           "name": "RunTerms",
           "kind": "class",
-          "startLine": 667,
-          "endLine": 674,
+          "startLine": 693,
+          "endLine": 700,
           "tokens": 69
         },
         {
           "name": "run_terms",
           "kind": "fn",
-          "startLine": 675,
-          "endLine": 690,
-          "tokens": 150
+          "startLine": 701,
+          "endLine": 716,
+          "tokens": 156
         },
         {
           "name": "ClosedQuestions",
           "kind": "class",
-          "startLine": 691,
-          "endLine": 744,
+          "startLine": 717,
+          "endLine": 770,
           "tokens": 659
         },
         {
           "name": "typed_names",
           "kind": "fn",
-          "startLine": 745,
-          "endLine": 775,
+          "startLine": 771,
+          "endLine": 801,
           "tokens": 389
         },
         {
           "name": "run_edges",
           "kind": "fn",
-          "startLine": 776,
-          "endLine": 806,
+          "startLine": 802,
+          "endLine": 832,
           "tokens": 426
         },
         {
           "name": "consolidate_run",
           "kind": "fn",
-          "startLine": 807,
-          "endLine": 917,
-          "tokens": 1275
+          "startLine": 833,
+          "endLine": 943,
+          "tokens": 1274
         },
         {
           "name": "sample_fragments",
           "kind": "fn",
-          "startLine": 918,
-          "endLine": 927,
+          "startLine": 944,
+          "endLine": 953,
           "tokens": 84
         },
         {
           "name": "_lines",
           "kind": "fn",
-          "startLine": 928,
-          "endLine": 933,
+          "startLine": 954,
+          "endLine": 959,
           "tokens": 86
         },
         {
           "name": "write_review",
           "kind": "fn",
-          "startLine": 934,
-          "endLine": 1016,
+          "startLine": 960,
+          "endLine": 1042,
           "tokens": 985
         },
         {
           "name": "removal_refusal",
           "kind": "fn",
-          "startLine": 1017,
-          "endLine": 1025,
+          "startLine": 1043,
+          "endLine": 1051,
           "tokens": 120
         },
         {
           "name": "build_facts",
           "kind": "fn",
-          "startLine": 1026,
-          "endLine": 1198,
+          "startLine": 1052,
+          "endLine": 1224,
           "tokens": 1939
         },
         {
           "name": "parse_args",
           "kind": "fn",
-          "startLine": 1199,
-          "endLine": 1253,
+          "startLine": 1225,
+          "endLine": 1279,
           "tokens": 628
         },
         {
           "name": "notify_finished",
           "kind": "fn",
-          "startLine": 1254,
-          "endLine": 1298,
+          "startLine": 1280,
+          "endLine": 1324,
           "tokens": 482
         },
         {
           "name": "record_failure",
           "kind": "fn",
-          "startLine": 1299,
-          "endLine": 1317,
+          "startLine": 1325,
+          "endLine": 1343,
           "tokens": 259
         },
         {
           "name": "notify_interrupted",
           "kind": "fn",
-          "startLine": 1318,
-          "endLine": 1355,
+          "startLine": 1344,
+          "endLine": 1381,
           "tokens": 380
         },
         {
           "name": "analyze_index_level",
           "kind": "fn",
-          "startLine": 1356,
-          "endLine": 1371,
+          "startLine": 1382,
+          "endLine": 1397,
           "tokens": 162
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 1372,
-          "endLine": 1559,
+          "startLine": 1398,
+          "endLine": 1585,
           "tokens": 2447
         }
       ]
@@ -17403,11 +17403,11 @@
     },
     "src/backend/ai/knowledge_consolidation.py": {
       "description": "Level 3 consolidation (plan 2026-11-27, phase 3 and 3.5b; plan 2026-12-10, F2): the run's claims",
-      "tokens": 14622,
-      "hash": "f537dc6b875ac7cd",
-      "size": 51176,
-      "mtimeMs": 1797408842555.3765,
-      "updatedAt": "2026-12-16T08:14:03.233Z",
+      "tokens": 15066,
+      "hash": "dd4cc4f54e3386d4",
+      "size": 52730,
+      "mtimeMs": 1797409450066.1897,
+      "updatedAt": "2026-12-16T08:24:10.319Z",
       "source": "hook",
       "symbols": [
         {
@@ -17617,8 +17617,8 @@
           "name": "_side_key",
           "kind": "fn",
           "startLine": 703,
-          "endLine": 1182,
-          "tokens": 5738
+          "endLine": 1225,
+          "tokens": 6170
         }
       ]
     },
@@ -30327,6 +30327,15 @@
           "tokens": 1621
         }
       ]
+    },
+    "src/backend/migrations/092_knowledge_term_vectors.sql": {
+      "description": "PostgreSQL. Applied transactionally by scripts.migrate_database.",
+      "tokens": 208,
+      "hash": "56474a3b3e791d6a",
+      "size": 779,
+      "mtimeMs": 1797409512022.4194,
+      "updatedAt": "2026-12-16T08:25:12.862Z",
+      "source": "hook"
     }
   },
   "preamble": [
