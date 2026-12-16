@@ -526,6 +526,8 @@ def build_level_five(
         started_utc=datetime.now(UTC).isoformat(),
         questions=QuestionVectors(embedder),
     )
+    if sample is None:
+        _close_dead_epochs(repository, language)
     previous = None if sample is not None else _previous_epoch(repository, language, base)
     if previous is not None:
         _load_population(repository, previous, state)
@@ -608,6 +610,31 @@ class Carried:
     attributes: dict[str, Any]
     fact_ids: list[int]
     questions: list[tuple[str, np.ndarray]]
+
+
+# An epoch whose process was killed stays running (plan 2026-12-15, P28); a build holds
+# KNOWLEDGE_LOCK, so at a start every such non-sample epoch of the language is dead. It closes as
+# ready with the items it wrote, unpublished, so _previous_epoch takes its population over (or the
+# next publication deletes it, when the lower levels changed).
+def _close_dead_epochs(repository: KnowledgeRepository, language: Language) -> None:
+    rows = repository._connection.execute(
+        """
+        SELECT r.run_id, r.counters,
+               (SELECT count(*) FROM knowledge_items i WHERE i.run_id = r.run_id)
+        FROM knowledge_runs r
+        WHERE r.language = %s AND r.level = %s AND r.status IN ('running', 'stopping')
+          AND NOT r.counters ? 'sample'
+        ORDER BY r.run_id
+        """,
+        (language, LEVEL),
+    ).fetchall()
+    for run_id, counters, items in rows:
+        counters = dict(counters or {})
+        counters.pop("phase", None)
+        counters["closed_utc"] = datetime.now(UTC).isoformat()
+        counters["closed_after_kill"] = True
+        repository.finish_open_run(int(run_id), int(items), counters)
+        logger.info("knowledge_l5_dead_epoch_closed run=%s items=%s", run_id, items)
 
 
 # The newest finished, non-sample epoch of the language built on the same levels 3-6: its

@@ -6778,3 +6778,8 @@ description: chronological action log per session, consolidated weekly
 | 18:06 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~235 |
 <!-- session:NDVjNjQzZDMtOWU0ZS00OGFmLTg4NjEtZGEzMDkwZWE4ZTE3 -->
 | 2026-12-16T16:06:06.052Z | P27: L7 --publish refuses an epoch with a newer ready one. P31: T1 anchoring requires the cited fact's relation and direction (interacts both ways). Plan rows struck out. | src/scripts/knowledge_level_five.py,src/backend/ai/knowledge_l5_tribunal.py,aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | ruff and mypy pass; tests not run |
+| 20:17 | Edited src/scripts/knowledge_level_five.py | 1→3 lines | ~47 |
+| 20:17 | Edited src/scripts/knowledge_level_five.py | modified _close_dead_epochs() | ~377 |
+| 20:17 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~204 |
+<!-- session:NDVjNjQzZDMtOWU0ZS00OGFmLTg4NjEtZGEzMDkwZWE4ZTE3 -->
+| 2026-12-16T18:17:41.797Z | P28: L7 start closes killed (running/stopping) non-sample epochs as ready, unpublished, so the population carries over. Plan row struck out. | src/scripts/knowledge_level_five.py,aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | ruff and mypy pass; tests not run |

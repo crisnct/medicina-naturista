@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T16:06:01.779Z",
+    "lastScanned": "2026-12-16T18:17:37.824Z",
     "fileCount": 1027,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "729f38f0769005fa21d41f3d9405beee34be6f13042dce42d3feebd2917c6996",
-    "storeUpdatedAt": "2026-12-16T16:06:01.793Z",
-    "rootHash": "a6afecbaeaa4c7ff"
+    "renderedHash": "3b6aac1b0019bf78bcdba0607cbc9d98fb32ad9993049cae4e287cb4f11af22d",
+    "storeUpdatedAt": "2026-12-16T18:17:37.838Z",
+    "rootHash": "121397b214133171"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -24061,11 +24061,11 @@
     },
     "src/scripts/knowledge_level_five.py": {
       "description": "Level 7 of the multilevel knowledge: the dream loop (plans",
-      "tokens": 14124,
-      "hash": "67cd07446112153d",
-      "size": 49433,
-      "mtimeMs": 1797437032242.1382,
-      "updatedAt": "2026-12-16T16:03:53.146Z",
+      "tokens": 14504,
+      "hash": "c913d133dc8901e4",
+      "size": 50761,
+      "mtimeMs": 1797445044010.1914,
+      "updatedAt": "2026-12-16T18:17:24.255Z",
       "source": "hook",
       "symbols": [
         {
@@ -24128,155 +24128,155 @@
           "name": "build_level_five",
           "kind": "fn",
           "startLine": 470,
-          "endLine": 572,
-          "tokens": 1270
+          "endLine": 574,
+          "tokens": 1291
         },
         {
           "name": "_rotate",
           "kind": "fn",
-          "startLine": 573,
-          "endLine": 588,
+          "startLine": 575,
+          "endLine": 590,
           "tokens": 106
         },
         {
           "name": "Epoch",
           "kind": "class",
-          "startLine": 589,
-          "endLine": 601,
+          "startLine": 591,
+          "endLine": 603,
           "tokens": 88
         },
         {
           "name": "Carried",
           "kind": "class",
-          "startLine": 602,
-          "endLine": 615,
-          "tokens": 146
+          "startLine": 604,
+          "endLine": 618,
+          "tokens": 175
+        },
+        {
+          "name": "_close_dead_epochs",
+          "kind": "fn",
+          "startLine": 619,
+          "endLine": 642,
+          "tokens": 322
         },
         {
           "name": "_previous_epoch",
           "kind": "fn",
-          "startLine": 616,
-          "endLine": 636,
+          "startLine": 643,
+          "endLine": 663,
           "tokens": 223
         },
         {
           "name": "_PreviousRun",
           "kind": "class",
-          "startLine": 637,
-          "endLine": 642,
+          "startLine": 664,
+          "endLine": 669,
           "tokens": 25
         },
         {
           "name": "_load_population",
           "kind": "fn",
-          "startLine": 643,
-          "endLine": 687,
+          "startLine": 670,
+          "endLine": 714,
           "tokens": 571
         },
         {
           "name": "_new_epoch",
           "kind": "fn",
-          "startLine": 688,
-          "endLine": 751,
+          "startLine": 715,
+          "endLine": 778,
           "tokens": 643
         },
         {
           "name": "_carry",
           "kind": "fn",
-          "startLine": 752,
-          "endLine": 804,
+          "startLine": 779,
+          "endLine": 831,
           "tokens": 566
         },
         {
           "name": "member_patch",
           "kind": "fn",
-          "startLine": 805,
-          "endLine": 812,
+          "startLine": 832,
+          "endLine": 839,
           "tokens": 56
         },
         {
           "name": "population_counters",
           "kind": "fn",
-          "startLine": 813,
-          "endLine": 826,
+          "startLine": 840,
+          "endLine": 853,
           "tokens": 237
         },
         {
           "name": "write_questions",
           "kind": "fn",
-          "startLine": 827,
-          "endLine": 870,
+          "startLine": 854,
+          "endLine": 897,
           "tokens": 415
         },
         {
           "name": "close_epoch",
           "kind": "fn",
-          "startLine": 871,
-          "endLine": 929,
+          "startLine": 898,
+          "endLine": 956,
           "tokens": 648
         },
         {
           "name": "notify_saturation",
           "kind": "fn",
-          "startLine": 930,
-          "endLine": 954,
+          "startLine": 957,
+          "endLine": 981,
           "tokens": 260
         },
         {
           "name": "write_review",
           "kind": "fn",
-          "startLine": 955,
-          "endLine": 1003,
+          "startLine": 982,
+          "endLine": 1030,
           "tokens": 705
         },
         {
           "name": "_fill_vectors",
           "kind": "fn",
-          "startLine": 1004,
-          "endLine": 1030,
+          "startLine": 1031,
+          "endLine": 1057,
           "tokens": 299
         },
         {
           "name": "publish_run",
           "kind": "fn",
-          "startLine": 1031,
-          "endLine": 1062,
+          "startLine": 1058,
+          "endLine": 1089,
           "tokens": 457
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 1063,
-          "endLine": 1070,
+          "startLine": 1090,
+          "endLine": 1097,
           "tokens": 92
         },
         {
           "name": "QuestionVectors",
           "kind": "class",
-          "startLine": 1071,
-          "endLine": 1126,
+          "startLine": 1098,
+          "endLine": 1153,
           "tokens": 732
         },
         {
           "name": "LoopState",
           "kind": "class",
-          "startLine": 1127,
-          "endLine": 1155,
+          "startLine": 1154,
+          "endLine": 1182,
           "tokens": 381
         },
         {
           "name": "_embedder",
           "kind": "fn",
-          "startLine": 1156,
-          "endLine": 1167,
-          "tokens": 132
-        },
-        {
-          "name": "vectors_of",
-          "kind": "fn",
-          "startLine": 1168,
-          "endLine": 1199,
-          "tokens": 375
+          "startLine": 1183,
+          "endLine": 1226,
+          "tokens": 507
         }
       ]
     },
@@ -30234,11 +30234,11 @@
     },
     "aiPlans/2026-12-15-revizuire-l0-l7-constatari.md": {
       "description": "Revizuire L0-L7: constatari si propuneri",
-      "tokens": 24265,
-      "hash": "5c38027963d23a79",
-      "size": 97392,
-      "mtimeMs": 1797437161542.2607,
-      "updatedAt": "2026-12-16T16:06:01.778Z",
+      "tokens": 24352,
+      "hash": "362ec37f51c94b56",
+      "size": 97739,
+      "mtimeMs": 1797445057583.1987,
+      "updatedAt": "2026-12-16T18:17:37.824Z",
       "source": "hook"
     },
     "src/backend/migrations/090_herb_positive_pair_state.sql": {
