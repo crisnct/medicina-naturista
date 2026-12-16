@@ -35,7 +35,7 @@ from backend.ai.knowledge_dossiers import (
     FREE_SEED,
     DossierFact,
 )
-from backend.ai.knowledge_facts import strip_diacritics
+from backend.ai.knowledge_text import fold_name
 from backend.core.texts import tr
 
 # The fallback title names the group's most frequent subjects.
@@ -167,10 +167,6 @@ def group_unit(facts: Iterable[DossierFact]) -> str:
     return "free:" + hashlib.sha256(ids.encode("ascii")).hexdigest()[:16]
 
 
-def _fold(text: str) -> str:
-    return " ".join(strip_diacritics(text).casefold().split())
-
-
 # The group's most frequent subjects, as written by level 3 (the first spelling seen).
 def subjects(facts: Iterable[DossierFact]) -> list[str]:
     counts: Counter[str] = Counter()
@@ -178,7 +174,7 @@ def subjects(facts: Iterable[DossierFact]) -> list[str]:
     for fact in facts:
         name = " ".join(fact.subject.split())
         if name:
-            folded = _fold(name)
+            folded = fold_name(name)
             counts[folded] += 1
             spelled.setdefault(folded, name)
     return [spelled[name] for name, _ in sorted(counts.items(), key=lambda p: (-p[1], p[0]))]
@@ -227,7 +223,7 @@ def unlinked_subjects(
         name = " ".join(fact.subject.split())
         if not name or fact.subject_type not in PRODUCT_TYPES:
             continue
-        folded = _fold(name)
+        folded = fold_name(name)
         spelled.setdefault(folded, name)
         counts[folded] += 1
         found[folded].update(documents[sha] for sha in fact.sources if sha in documents)
@@ -256,7 +252,7 @@ def free_dossier(facts: Sequence[DossierFact]) -> FreeDossier:
     by_relation: dict[str, dict[str, list[DossierFact]]] = defaultdict(lambda: defaultdict(list))
     spelled: dict[str, str] = {}
     for fact in facts:
-        folded = _fold(fact.subject)
+        folded = fold_name(fact.subject)
         spelled.setdefault(folded, " ".join(fact.subject.split()))
         by_relation[_SECTION_OF.get(fact.relation, "")][folded].append(fact)
     order = [name for name in RELATION_SECTIONS if name in by_relation]
@@ -270,7 +266,7 @@ def free_dossier(facts: Sequence[DossierFact]) -> FreeDossier:
             listed = []
             for fact in sorted(items, key=lambda fact: (-fact.document_count, fact.item_id)):
                 node = from_fact(fact)
-                folded = _fold(node_text(node))
+                folded = fold_name(node_text(node))
                 if folded not in shown:
                     shown.add(folded)
                     listed.append(node)

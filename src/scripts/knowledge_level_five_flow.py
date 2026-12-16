@@ -20,8 +20,8 @@ import numpy as np
 from backend.ai import knowledge_l5 as l5
 from backend.ai import knowledge_l5_population as l5_population
 from backend.ai import knowledge_l5_tribunal as l5_tribunal
-from backend.ai.knowledge_l4 import sha256_text
 from backend.ai.knowledge_repository import KnowledgeRepository, NewItem
+from backend.ai.knowledge_text import sha256_text
 from backend.core.language import Language
 from scripts.knowledge_level_five import (
     DREAM_PARALLEL,

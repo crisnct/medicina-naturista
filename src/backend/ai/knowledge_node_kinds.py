@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from backend.ai.herb_index_catalog import normalize_herb_name
+from backend.ai.knowledge_text import word_starts
 from backend.core.language import Language, read_prompt
 
 RESOURCES = Path(__file__).resolve().parents[1] / "resources"
@@ -33,7 +34,6 @@ ANSWERS = (*sorted(TYPED_KINDS), PERSON, OTHER)
 # the processes whose first word is a direction that belongs to them ("cresterea parului").
 NOT_CATALOG, WHOLE = "not_catalog", "whole"
 EXAMPLES = 3
-_START_LETTERS = 6
 EXAMPLE_CHARS = 220
 MAX_OUTPUT_TOKENS = 24
 
@@ -295,12 +295,6 @@ class Typing:
     open: dict[str, str] = field(default_factory=dict)
 
 
-# The first letters of a name's words: what is left of a name after its direction stands in the genitive
-# ("tensiunii arteriale"), whose ending the word roots do not always cut.
-def _start(name: str) -> tuple[str, ...]:
-    return tuple(word[:_START_LETTERS] for word in name.split())
-
-
 def type_names(
     names: Iterable[str],
     roles: Mapping[str, str],
@@ -316,7 +310,7 @@ def type_names(
     by_start: dict[tuple[str, ...], str] = {}
     for name in sorted(roles):
         by_root.setdefault(root(name), name)
-        by_start.setdefault(_start(name), name)
+        by_start.setdefault(word_starts(name), name)
 
     def kind_of(name: str, shown: str) -> str | None:
         known = listed.kinds.get(root(name)) or rule_kind(name) or answers.get(name)
@@ -336,7 +330,7 @@ def type_names(
         rest, direction = split
         key = catalog.get(root(rest))
         if key is None:
-            rest = by_root.get(root(rest)) or by_start.get(_start(rest), rest)
+            rest = by_root.get(root(rest)) or by_start.get(word_starts(rest), rest)
             role = roles.get(rest, "term")
             kind = kind_of(rest, name) if role == "term" else None
             if kind not in TYPED_KINDS:

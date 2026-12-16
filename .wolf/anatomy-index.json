@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-15T21:34:48.167Z",
-    "fileCount": 1009,
+    "lastScanned": "2026-12-16T07:25:29.892Z",
+    "fileCount": 1010,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "34c7edbd108821c9fed6a8f27911a7a0329dbdb77e4ac34d2e6f54dda9057605",
-    "storeUpdatedAt": "2026-12-15T21:34:48.232Z",
-    "rootHash": "d36094b0ca87a16a"
+    "renderedHash": "cd1829490f0c9c4c704074bb77239d44395e93ebed2c136777dfb9fa46aa1f65",
+    "storeUpdatedAt": "2026-12-16T07:25:29.905Z",
+    "rootHash": "f3a99a46598dc722"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -30100,6 +30100,15 @@
           "tokens": 787
         }
       ]
+    },
+    "src/backend/ai/knowledge_relations.py": {
+      "description": "The groups of level 3 fact relations that levels 3-7 read, defined once (plan C8).",
+      "tokens": 304,
+      "hash": "d87d379c110ce6ba",
+      "size": 1064,
+      "mtimeMs": 1797405929619.4275,
+      "updatedAt": "2026-12-16T07:25:29.891Z",
+      "source": "hook"
     }
   },
   "preamble": [

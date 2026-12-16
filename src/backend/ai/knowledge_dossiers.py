@@ -13,7 +13,6 @@ each group and writes its short summary.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -23,8 +22,10 @@ from typing import Any
 
 from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_consolidation import EXCESS, LACK
-from backend.ai.knowledge_facts import SAFETY_RELATIONS, model_text, strip_diacritics
+from backend.ai.knowledge_facts import model_text
 from backend.ai.knowledge_quotes import locate_quote
+from backend.ai.knowledge_relations import SAFETY_RELATIONS
+from backend.ai.knowledge_text import sha256_text, strip_diacritics
 from backend.core.language import Language, read_prompt
 
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_dossiers_system.md"
@@ -110,14 +111,6 @@ AMOUNT_NOTE = "maybe a lack or an excess: say only what the statement says cause
 # common (Jaccard of the first five letters of the words of four letters or more) say the same.
 NEAR_DUPLICATE_SHARE = 0.6
 _WORD = re.compile(r"[a-z]{4,}")
-# Relations of the product's properties and constituents (the B terms of level 6, plan 3.5b).
-PROPERTY_RELATIONS = frozenset({"property", "contains"})
-POSITIVE_RELATIONS = frozenset({"helps", "treats", "prevents"})
-NEGATIVE_RELATIONS = frozenset({"contraindicated", "side_effect", "caution"})
-
-
-def sha256_text(value: str) -> str:
-    return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
 def system_prompt(language: Language) -> str:
@@ -203,12 +196,6 @@ def prompt_sha256(language: Language) -> str:
             sort_keys=True,
         )
     )
-
-
-# The Merkle key of one request: the exact message (facts and fragments included), the prompt and
-# the model. An unchanged input is answered from the cache.
-def request_key(message: str, prompt_sha: str, model: str) -> str:
-    return sha256_text(json.dumps([message, prompt_sha, model], ensure_ascii=False))
 
 
 @dataclass(frozen=True)

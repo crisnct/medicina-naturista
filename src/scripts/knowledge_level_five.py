@@ -42,7 +42,7 @@ from backend.ai import knowledge_l5_tribunal as l5_tribunal
 from backend.ai.embedding_model import cached_query_model
 from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_consolidation import body_pattern
-from backend.ai.knowledge_l4 import Sampling, sha256_text
+from backend.ai.knowledge_l4 import Sampling
 from backend.ai.knowledge_l4_validation import Names, check_edges, in_sentence
 from backend.ai.knowledge_lbd import Graph as LbdGraph
 from backend.ai.knowledge_lbd import (
@@ -55,7 +55,9 @@ from backend.ai.knowledge_lbd import (
     lbd_edges,
     named_windows,
 )
+from backend.ai.knowledge_relations import POSITIVE_RELATIONS
 from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewItem
+from backend.ai.knowledge_text import sha256_text
 from backend.config import Settings, configure_settings
 from backend.core.errors import ApplicationError
 from backend.core.language import Language
@@ -166,7 +168,7 @@ def read_inputs(
     }
     helpers_of = {
         key: frozenset(
-            e.src for e in found if e.relation in l5.POSITIVE and e.src.startswith("herb:")
+            e.src for e in found if e.relation in POSITIVE_RELATIONS and e.src.startswith("herb:")
         )
         for key, found in in_edges.items()
     }

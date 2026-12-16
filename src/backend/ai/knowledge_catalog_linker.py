@@ -10,7 +10,8 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 
 from backend.ai.herb_index_catalog import HERB_TOKENS, normalize_herb_name
-from backend.ai.knowledge_facts import longer_form, name_words, split_name
+from backend.ai.knowledge_facts import name_words, split_name
+from backend.ai.knowledge_text import longer_form, ro_forms
 
 
 @dataclass(frozen=True)
@@ -42,38 +43,11 @@ def _acronym(term: str) -> bool:
     )
 
 
-# Romanian definite-article and plural endings a name may carry and the catalog's does not
-# ("ardeiul iute" -> "ardei iute"), each with the shortest stem it may leave.
-_RO_ENDINGS: tuple[tuple[str, int], ...] = (
-    ("ile", 3),
-    ("ul", 3),
-    ("le", 3),
-    ("ua", 4),
-    ("ii", 4),
-    ("a", 4),
-)
-
-
-# Words left as written: "parul" is mostly the hair, "par" the pear.
-_KEPT_ENDINGS = frozenset({"parul"})
 # A longer name is not tried without its endings.
 MAX_INFLECTED_WORDS = 5
 # A word in the names of at least this many products ("ulei", "vitamina", "acid") does not say which
 # product a text means.
 GENERIC_WORD_PRODUCTS = 3
-
-
-def _ro_forms(word: str) -> set[str]:
-    forms = {word}
-    if word in _KEPT_ENDINGS:
-        return forms
-    for ending, shortest in _RO_ENDINGS:
-        if word.endswith(ending) and len(word) - len(ending) >= shortest:
-            forms.add(word[: -len(ending)])
-    # "ardeii" is "ardei" with the article, not "arde".
-    if word.endswith("ii") and len(word) > 4:
-        forms.add(word[:-1])
-    return forms
 
 
 @dataclass(frozen=True)
@@ -194,7 +168,7 @@ class CatalogLinker:
             words = variant.split()
             if not 0 < len(words) <= MAX_INFLECTED_WORDS:
                 continue
-            for forms in itertools.product(*map(_ro_forms, words)):
+            for forms in itertools.product(*map(ro_forms, words)):
                 term = " ".join(forms)
                 if term in self.terms and term not in self.acronyms:
                     keys.add(self.terms[term])

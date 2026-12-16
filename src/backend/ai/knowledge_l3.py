@@ -11,7 +11,6 @@ themes and findings, so they are part of the level's hash.
 
 from __future__ import annotations
 
-import hashlib
 import json
 from collections import Counter
 from collections.abc import Iterable, Sequence
@@ -19,13 +18,14 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+from backend.ai import knowledge_relations as relations
 from backend.ai import knowledge_rules as rules
 from backend.ai import knowledge_theme_patterns as patterns
 from backend.ai import knowledge_themes as themes
 from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_dossier_body import dossier_json, section, text_node
 from backend.ai.knowledge_dossiers import MAX_TITLE_CHARS, group_title
-from backend.ai.knowledge_facts import strip_diacritics
+from backend.ai.knowledge_text import sha256_text, strip_diacritics
 from backend.ai.knowledge_themes import GroupingOptions, ThemeDossier
 from backend.core.language import Language, read_prompt
 from backend.core.texts import tr
@@ -54,10 +54,6 @@ CONFUSED_MEMBERS = 5
 MAX_OUTPUT_TOKENS = 256
 # What a title must not start with: the body already says that it is a theme.
 _THEME_WORDS = frozenset({"tema", "teme", "temele", "theme", "themes"})
-
-
-def sha256_text(value: str) -> str:
-    return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
 def system_prompt(language: Language) -> str:
@@ -122,20 +118,15 @@ def prompt_sha256(language: Language) -> str:
                 sorted(rules.BODY_KINDS),
                 sorted(rules.PREPARATION_FORMS),
                 sorted(rules.PLANT_PARTS),
-                sorted(rules.HELPS_RELATIONS),
-                sorted(rules.UNSAFE_RELATIONS),
-                rules.BODY_RELATIONS,
+                sorted(relations.POSITIVE_RELATIONS),
+                sorted(relations.UNSAFE_RELATIONS),
+                relations.BODY_RELATIONS,
                 {kind: sorted(kinds) for kind, kinds in rules.TARGET_KINDS.items()},
             ],
             ensure_ascii=False,
             sort_keys=True,
         )
     )
-
-
-# The Merkle key of one request: the exact message, the naming hash and the model.
-def request_key(message: str, prompt_sha: str, model: str) -> str:
-    return sha256_text(json.dumps([message, prompt_sha, model], ensure_ascii=False))
 
 
 # What a condition dossier is grouped by: its name, embedded with the index model. In the pilot of

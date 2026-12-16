@@ -20,7 +20,6 @@ from typing import Any
 
 import numpy as np
 
-from backend.ai.knowledge_consolidation import POSITIVE_RELATIONS
 from backend.ai.knowledge_lbd import (
     HYPOTHESIS_SCOPES,
     LEAKY_MEASURES,
@@ -37,11 +36,11 @@ from backend.ai.knowledge_lbd import (
     scope_measures,
     score,
 )
+from backend.ai.knowledge_relations import POSITIVE_RELATIONS, UNSAFE_RELATIONS
 from backend.ai.knowledge_rules import (
     HOLDOUT_MIN_PAIRS,
     HOLDOUT_SEED,
     HOLDOUT_SHARE,
-    UNSAFE_RELATIONS,
 )
 
 TOP_K = (50, 200)

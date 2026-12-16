@@ -24,14 +24,13 @@ from backend.ai.knowledge_l4_validation import (
 )
 from backend.ai.knowledge_l5 import (
     POPULATION_STEMS,
-    POSITIVE,
-    SAFETY_RELATIONS,
     SHORT_FORM_LETTERS,
     SeedInputs,
     Structured,
     name,
 )
 from backend.ai.knowledge_lbd import LbdEdge
+from backend.ai.knowledge_relations import POSITIVE_RELATIONS, UNSAFE_RELATIONS
 
 
 @dataclass
@@ -58,7 +57,7 @@ class Graph:
         self.warned = frozenset(
             (edge.src, edge.dst)
             for edge in inputs.warnings
-            if edge.relation in SAFETY_RELATIONS and edge.fact_id in inputs.usable
+            if edge.relation in UNSAFE_RELATIONS and edge.fact_id in inputs.usable
         )
         self._node_cache: dict[str, frozenset[str]] = {}
         self._by_prefix: dict[str, set[str]] = defaultdict(set)
@@ -155,7 +154,7 @@ def juxtaposed(
         return False
     return any(
         all(
-            any(e.dst == c and e.relation in POSITIVE for e in out_edges.get(p, ()))
+            any(e.dst == c and e.relation in POSITIVE_RELATIONS for e in out_edges.get(p, ()))
             for p in products
         )
         for c in conditions
@@ -248,7 +247,7 @@ def tribunal(
     )
     rediscovered = plain_use and (
         any(
-            edge.dst == c and edge.relation in POSITIVE
+            edge.dst == c and edge.relation in POSITIVE_RELATIONS
             for p, c in pairs
             for edge in inputs.out_edges.get(p, ())
         )
@@ -277,7 +276,7 @@ def tribunal(
         for rule in rules_by_target.get(c, ())
     )
     lbd = any(
-        edge.dst == c and edge.relation in POSITIVE
+        edge.dst == c and edge.relation in POSITIVE_RELATIONS
         for p, c in pairs
         for term in terms_of.get(p, frozenset())
         for edge in inputs.out_edges.get(term, ())

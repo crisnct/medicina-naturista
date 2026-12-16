@@ -54,13 +54,12 @@ from backend.ai.knowledge_dossiers import (
     parse_answer,
     prompt_sha256,
     quote_spans,
-    request_key,
     response_schema,
-    sha256_text,
     system_prompt,
     user_message,
 )
 from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewItem
+from backend.ai.knowledge_text import request_key, sha256_text
 from backend.config import Settings
 from backend.core.errors import ApplicationError
 from backend.core.language import Language

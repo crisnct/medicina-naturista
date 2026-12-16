@@ -15,6 +15,7 @@ import re
 from collections.abc import Iterable
 
 from backend.ai.herb_index_catalog import normalize_herb_name
+from backend.ai.knowledge_text import MIN_WORD_LETTERS, mentions
 
 _PARTICIPLE = r"(?:cauzat|provocat|produs|determinat|declansat|generat|agravat|favorizat)"
 _VERB = (
@@ -43,22 +44,13 @@ _RELATIVE = re.compile(r"\bcare (?:\w+ ){0,3}$")
 _DENIED = re.compile(r"\bnu (?:\w+ ){0,2}$")
 # "durerile la un copil cu hemofilie": the pain is what the verb speaks of, not the haemophilia.
 _HAS_CONDITION = re.compile(r"\b(?:cu|\w*purtator\w*(?: \w+)? (?:de|ai|al))\s$")
-# A name's word is found by its first letters in the text's words ("gutei" for "guta").
-_PREFIX_LETTERS = 5
-_MIN_WORD_LETTERS = 3
 
 
-def _same_word(word: str, token: str) -> bool:
-    return token.startswith(word[:_PREFIX_LETTERS])
-
-
-# Where the name's first word stands in the normalized text, when all its words are there.
+# Where the name's first word stands in the normalized text, when all its words of 3 letters or more
+# are there.
 def _positions(name: str, text: str) -> list[int]:
-    words = [word for word in normalize_herb_name(name).split() if len(word) >= _MIN_WORD_LETTERS]
-    tokens = [(match.start(), match.group()) for match in re.finditer(r"\S+", text)]
-    if not words or not all(any(_same_word(word, token) for _, token in tokens) for word in words):
-        return []
-    return [start for start, token in tokens if _same_word(words[0], token)]
+    words = [word for word in normalize_herb_name(name).split() if len(word) >= MIN_WORD_LETTERS]
+    return mentions(words, text) if words else []
 
 
 def words_cause(text: str) -> bool:

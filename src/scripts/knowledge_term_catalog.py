@@ -23,8 +23,9 @@ import numpy as np
 
 from backend.ai import knowledge_node_kinds
 from backend.ai.knowledge_catalog_linker import CatalogLinker
-from backend.ai.knowledge_consolidation import root_key, term_catalog
+from backend.ai.knowledge_consolidation import term_catalog
 from backend.ai.knowledge_repository import KnowledgeRepository
+from backend.ai.knowledge_text import root_key
 from backend.config import Settings, configure_settings
 from backend.core.learning import FACTS_LEVEL
 from scripts.build_knowledge import embed_terms

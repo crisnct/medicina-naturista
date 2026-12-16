@@ -15,9 +15,9 @@ import numpy as np
 
 from backend.ai import knowledge_kge as kge
 from backend.ai import knowledge_lbd as lbd
-from backend.ai.knowledge_consolidation import POSITIVE_RELATIONS
 from backend.ai.knowledge_l4_validation import Leg, robust
 from backend.ai.knowledge_lbd import Graph, LbdEdge, LinkPath
+from backend.ai.knowledge_relations import POSITIVE_RELATIONS
 from backend.ai.knowledge_rules import Rule
 
 # A link term that this many products have (property or constituent) is general: "diuretic",

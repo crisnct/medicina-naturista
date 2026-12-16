@@ -36,8 +36,9 @@ from typing import Any
 
 import numpy as np
 
-from backend.ai.knowledge_consolidation import POSITIVE_RELATIONS, body_pattern
+from backend.ai.knowledge_consolidation import body_pattern
 from backend.ai.knowledge_lbd import Graph, LbdEdge, Pair
+from backend.ai.knowledge_relations import POSITIVE_RELATIONS
 
 logger = logging.getLogger("naturist.knowledge")
 

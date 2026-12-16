@@ -14,7 +14,6 @@ from typing import Any
 
 from backend.ai import knowledge_lbd as lbd
 from backend.ai.knowledge_catalog_linker import CatalogLinker
-from backend.ai.knowledge_consolidation import POSITIVE_RELATIONS
 from backend.ai.knowledge_l4 import (
     ADVICE_WORDS,
     EXCESS_WORDS,
@@ -25,12 +24,13 @@ from backend.ai.knowledge_l4 import (
     WARNING_CONFLICTS,
     display_key,
     plain,
-    sha256_text,
     unit_key,
 )
 from backend.ai.knowledge_l4_chains import Evidence, name_of
 from backend.ai.knowledge_l4_validation import normalized
 from backend.ai.knowledge_lbd import Graph, Scores
+from backend.ai.knowledge_relations import POSITIVE_RELATIONS
+from backend.ai.knowledge_text import sha256_text
 from backend.core.language import Language
 from backend.core.texts import tr
 

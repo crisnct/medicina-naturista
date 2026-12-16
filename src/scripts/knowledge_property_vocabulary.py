@@ -17,13 +17,9 @@ from collections import Counter
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 
-from backend.ai.knowledge_consolidation import (
-    is_node_term,
-    property_vocabulary,
-    root_key,
-    term_name,
-)
+from backend.ai.knowledge_consolidation import is_node_term, property_vocabulary, term_name
 from backend.ai.knowledge_repository import KnowledgeRepository
+from backend.ai.knowledge_text import root_key
 from backend.config import Settings
 from backend.core.learning import FACTS_LEVEL
 

@@ -20,16 +20,15 @@ import numpy as np
 
 from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_consolidation import (
-    POSITIVE_RELATIONS,
     UNLINKED_KINDS,
     body_pattern,
     document_trust,
     is_unlinked,
 )
 from backend.ai.knowledge_facts import split_windows
+from backend.ai.knowledge_relations import POSITIVE_RELATIONS, SAFETY_RELATIONS, UNSAFE_RELATIONS
 from backend.ai.knowledge_rules import (
     PREPARATION_FORMS,
-    UNSAFE_RELATIONS,
     Rule,
     contradicted,
     mine_rules,
@@ -45,8 +44,6 @@ Pair = tuple[str, str]
 
 # What a warning of pattern W stands on: the product is contraindicated or cautioned in B.
 WARNING_RELATIONS = frozenset({"contraindicated", "caution"})
-# A precaution is known when the sources already warn about the pair in one of these relations.
-KNOWN_UNSAFE_RELATIONS = UNSAFE_RELATIONS | {"interacts"}
 # The scopes ranked for hypotheses (`helps`) and for precautions (`unsafe`); `all` is P, K, S
 # N and M together, R and RW the predictions of the level-5 rules.
 LINK_PATTERNS = ("P", "K", "S", "N", "M")
@@ -267,7 +264,7 @@ def known_pairs(
             return
         found = set(documents) or {_ANY_DOCUMENT}
         linked.setdefault(pair, set()).update(found)
-        if relation in KNOWN_UNSAFE_RELATIONS:
+        if relation in SAFETY_RELATIONS:
             warned.setdefault(pair, set()).update(found)
 
     for src, relation, dst, documents, *_ in edge_rows:

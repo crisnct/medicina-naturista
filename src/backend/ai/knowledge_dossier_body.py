@@ -19,7 +19,7 @@ from collections.abc import Collection, Iterable, Mapping, Sequence
 from typing import Any, NamedTuple
 
 from backend.ai.knowledge_dossiers import DossierFact
-from backend.ai.knowledge_facts import strip_diacritics
+from backend.ai.knowledge_text import fold_spaces, strip_diacritics
 from backend.core.excerpts import ELLIPSIS
 from backend.core.language import Language, current_language
 from backend.core.source_scope import EXCERPT_CHARS, is_visible
@@ -176,16 +176,12 @@ def node_text(
     return str(node.get("text") or "")
 
 
-def _fold(text: str) -> str:
-    return " ".join(text.casefold().split())
-
-
 # Nodes whose text was already shown at the same place (a statement level 3 filed twice) show once.
 def unique_nodes(nodes: Iterable[Node]) -> list[Node]:
     seen: set[str] = set()
     kept = []
     for node in nodes:
-        folded = _fold(node_text(node))
+        folded = fold_spaces(node_text(node))
         if folded not in seen:
             seen.add(folded)
             kept.append(node)

@@ -27,9 +27,10 @@ from backend.ai.knowledge_consolidation import (
     CONSTITUENT_CATEGORIES,
     NEGATION,
     NEGATION_DISTANCE,
-    POSITIVE_RELATIONS,
 )
 from backend.ai.knowledge_edges import direction_constants, worded_direction
+from backend.ai.knowledge_relations import POSITIVE_RELATIONS, SAFETY_RELATIONS
+from backend.ai.knowledge_text import MIN_WORD_LETTERS, PREFIX_LETTERS
 
 # The relations whose edges must be anchored in a passage (6.5, check 2): a cause, an interaction
 # and the safety relations, where the E11a gate found its false paths and where a precaution is
@@ -42,7 +43,7 @@ CAUSE_RELATIONS = frozenset({"causes", "deficiency_causes", "affects", SYMPTOM_O
 # The relations that say which way a process goes (plan 2026-12-14): a passage that words the other
 # way rejects the edge.
 MOVE_RELATIONS: Mapping[str, str] = {"stimulates": "up", "inhibits": "down"}
-STRICT_RELATIONS = CAUSE_RELATIONS | {"interacts", "contraindicated", "caution", "side_effect"}
+STRICT_RELATIONS = CAUSE_RELATIONS | SAFETY_RELATIONS
 # Bumped when a check changes meaning (it is part of level 6's hash with the phrases below).
 VALIDATION_VERSION = 5
 # The catalog categories a nutrient cannot contain (plan 2026-12-12, N): "manganul contine seminte"
@@ -59,10 +60,9 @@ PREPARATION_NAMES = re.compile(
     r"|pulber\w*|retet\w*|preparat\w*|teas?|tinctures?|syrups?|ointments?|creams?|capsules?"
     r"|infusions?|decoctions?|mixtures?|supplements?|powders?)\b"
 )
-# A name's word is found by its first letters in the text's words (inflection: "gutei" for "guta");
-# shorter words of a name ("de", "la") are ignored, a name of only short words must match whole.
-PREFIX_LETTERS = 5
-MIN_NAME_LETTERS = 3
+# A name's word is found by its first letters in the text's words (PREFIX_LETTERS, inflection:
+# "gutei" for "guta"); words shorter than MIN_WORD_LETTERS ("de", "la") are ignored, a name of only
+# short words must match whole. A word in the text may also be a shorter form of the name's.
 MIN_SHORT_FORM = 4
 SHORT_FORM_LETTERS = 3
 # The denials of 3.3 extended to every relation (6.5, check 5): a property, a constituent, a cause or
@@ -253,7 +253,7 @@ def mentions(names: Sequence[tuple[str, ...]], text: str) -> list[int]:
     tokens = [(match.start(), match.group()) for match in re.finditer(r"\S+", text)]
     found: list[int] = []
     for name in names:
-        significant = [word for word in name if len(word) >= MIN_NAME_LETTERS] or list(name)
+        significant = [word for word in name if len(word) >= MIN_WORD_LETTERS] or list(name)
         if not significant:
             continue
         first = [start for start, token in tokens if _word_matches(significant[0], token)]
@@ -549,7 +549,7 @@ def validation_constants() -> list[object]:
         VALIDATION_VERSION,
         direction_constants(),
         PREFIX_LETTERS,
-        MIN_NAME_LETTERS,
+        MIN_WORD_LETTERS,
         NEGATION.pattern,
         EXTENDED_NEGATION.pattern,
         NEGATION_DISTANCE,

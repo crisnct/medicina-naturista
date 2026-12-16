@@ -28,8 +28,9 @@ from backend.ai.knowledge_consolidation import (
     Source,
     carried_attributes,
 )
-from backend.ai.knowledge_edges import RELATION_REMOVED, WARNED_RELATIONS
+from backend.ai.knowledge_edges import RELATION_REMOVED
 from backend.ai.knowledge_l4_validation import Passage
+from backend.ai.knowledge_relations import SAFETY_RELATIONS
 from backend.ai.knowledge_themes import LINKED, ThemeDossier, read_dossier
 from backend.core.learning import FACTS_LEVEL, IndexChanges, KnowledgeRun, dataset_size
 from backend.persistence.admin_notices import add_notice
@@ -1204,7 +1205,7 @@ class KnowledgeRepository:
                 WHERE e.run_id = %s AND e.src_key LIKE %s AND e.relation <> ALL(%s)
                 ORDER BY e.src_key, e.relation, e.dst_key
                 """,
-                (run_id, source, sorted(WARNED_RELATIONS)),
+                (run_id, source, sorted(SAFETY_RELATIONS)),
             ).fetchall()
         ]
 
@@ -1231,7 +1232,7 @@ class KnowledgeRepository:
                        OR EXISTS (SELECT 1 FROM kg_edges e WHERE e.fact_item_id = i.item_id))
                 ORDER BY 1, 2, 3
                 """,
-                (run_id, sorted(WARNED_RELATIONS), source, RELATION_REMOVED),
+                (run_id, sorted(SAFETY_RELATIONS), source, RELATION_REMOVED),
             ).fetchall()
         ]
 

@@ -60,7 +60,6 @@ from backend.ai.knowledge_dossiers import (
     CONDITION_SECTIONS,
     FREE_SECTIONS,
     INTRO_FACT_CHARS,
-    PROPERTY_RELATIONS,
     DossierFact,
     DossierFragment,
     DossierRequest,
@@ -69,8 +68,10 @@ from backend.ai.knowledge_dossiers import (
     select_proportional,
     worth_asking,
 )
-from backend.ai.knowledge_facts import model_text, strip_diacritics
+from backend.ai.knowledge_facts import model_text
+from backend.ai.knowledge_relations import BODY_RELATIONS
 from backend.ai.knowledge_repository import Fragment
+from backend.ai.knowledge_text import strip_diacritics
 from backend.ai.search import SearchSignals, rank
 from backend.config import Settings
 from backend.core.contracts import HerbCautionStatus
@@ -232,7 +233,7 @@ def _unique(facts: Iterable[DossierFact]) -> list[DossierFact]:
 def _terms(facts: Iterable[DossierFact]) -> list[str]:
     counts: dict[str, int] = {}
     for fact in facts:
-        if fact.relation not in PROPERTY_RELATIONS:
+        if fact.relation not in BODY_RELATIONS:
             continue
         for key in fact.keys:
             if is_unlinked(key):
@@ -391,14 +392,15 @@ ORDER BY e.herb_id, e.medical_condition_id, e.chunk_id, e.mention_start
 """
 
 
-def _fold(text: str) -> str:
+# Without diacritics and case; the spacing stays as written.
+def _unaccented(text: str) -> str:
     return strip_diacritics(text).casefold()
 
 
 def names_any(text: str, terms: Sequence[str]) -> bool:
-    folded = _fold(text)
+    folded = _unaccented(text)
     return any(
-        re.search(r"\b" + re.escape(_fold(term).strip()), folded)
+        re.search(r"\b" + re.escape(_unaccented(term).strip()), folded)
         for term in terms
         if len(term.strip()) >= 3
     )

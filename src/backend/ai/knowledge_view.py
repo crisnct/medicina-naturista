@@ -24,7 +24,7 @@ from backend.ai.herbs import Herb
 from backend.ai.index_state import IndexUnavailable, index_reader
 from backend.ai.knowledge_consolidation import claim_spans
 from backend.ai.knowledge_dossier_body import VisibleSources, cited_facts, render_text
-from backend.ai.knowledge_facts import strip_diacritics
+from backend.ai.knowledge_text import strip_diacritics
 from backend.config import knowledge_languages, settings
 from backend.core.contracts import (
     HerbHighlight,

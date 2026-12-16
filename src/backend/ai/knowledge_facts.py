@@ -11,16 +11,15 @@ plant part and the preparation form, and filed every claim with a relevance afte
 
 from __future__ import annotations
 
-import hashlib
 import json
 import re
-import unicodedata
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from backend.ai.herb_index_catalog import normalize_herb_name
+from backend.ai.knowledge_text import inflected_word, sha256_text, strip_diacritics
 from backend.core.language import Language, read_prompt
 
 if TYPE_CHECKING:
@@ -77,8 +76,6 @@ REUSED_PROMPTS: Mapping[int, Mapping[str, tuple[str, ...]]] = {
         "en": ("0d97ed602a03dc03e52ab1b9ab95bae820f27e51a4cc06653be26004edf6c6e1",),
     },
 }
-# A claim with one of these relations is kept at normal relevance even when nothing links.
-SAFETY_RELATIONS = frozenset({"contraindicated", "interacts", "side_effect", "caution"})
 MAX_CLAIMS = 25
 MAX_QUESTIONS = 5
 # A fragment longer than this is sent in windows: the E0 pilot truncated the answer (4096 tokens)
@@ -178,10 +175,6 @@ def reused_prompts(language: str) -> tuple[str, ...]:
 
 def system_prompt(language: Language) -> str:
     return read_prompt(PROMPT_PATH, language)
-
-
-def sha256_text(value: str) -> str:
-    return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
 # Everything that changes what the model is asked or how its answer is read; part of every cache key.
@@ -689,13 +682,6 @@ _PRODUCT_TYPES = frozenset(SUBJECT_TYPES) - {
 }
 
 
-def strip_diacritics(value: str) -> str:
-    decomposed = unicodedata.normalize("NFKD", value)
-    return unicodedata.normalize(
-        "NFC", "".join(char for char in decomposed if not unicodedata.combining(char))
-    )
-
-
 # A duration written in a dose or preparation object ("20 de zile", "10-14 days"), copied to an
 # empty "duration"; a frequency ("de 3 ori pe zi") has no number right before its unit.
 _DURATION = re.compile(
@@ -772,25 +758,6 @@ def name_words(name: str) -> list[str]:
     return [word for word in _words(name) if len(word) >= 3 and word not in _FILLER_WORDS]
 
 
-# Whether a word of a name stands in the text in some inflection: the same first max(4, length - 3)
-# letters ("musetel" in "musetelului", "parodontala" in "parodontoza"); a word of fewer than 4
-# letters only as itself.
-def _same_word(name_word: str, text_word: str) -> bool:
-    if len(name_word) < 4:
-        return name_word == text_word
-    size = max(4, len(name_word) - 3)
-    return text_word[:size] == name_word[:size] and len(text_word) >= size
-
-
-# Whether two words are one word and its longer form ("astragal", "astragalus"): equal, or the
-# shorter one, of 5 letters or more, starts the longer one with at most 3 letters left.
-def longer_form(first: str, second: str) -> bool:
-    short, long = sorted((first, second), key=len)
-    return short == long or (
-        len(short) >= 5 and long.startswith(short) and len(long) - len(short) <= 3
-    )
-
-
 # Whether any of `names` is named in `text`: one of its words that says something stands there. True
 # when no name has such a word, since there is nothing to look for. Asking for every word of a name,
 # or for more of its letters, rejected mostly true claims (sample of 100, plan 2026-12-10, F1.2).
@@ -802,7 +769,7 @@ def named_in(names: Iterable[str], text: str) -> bool:
         if not wanted:
             continue
         checked = True
-        if any(_same_word(word, text_word) for word in wanted for text_word in found):
+        if any(inflected_word(word, text_word) for word in wanted for text_word in found):
             return True
     return not checked
 

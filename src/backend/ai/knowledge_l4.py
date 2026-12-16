@@ -27,7 +27,6 @@ and the level-5 `unsafe` rules give none (all ten judged were false).
 
 from __future__ import annotations
 
-import hashlib
 import json
 import random
 import re
@@ -42,11 +41,7 @@ from backend.ai import knowledge_kge as kge
 from backend.ai import knowledge_lbd as lbd
 from backend.ai import knowledge_rules as rules
 from backend.ai.knowledge_catalog_linker import CatalogLinker
-from backend.ai.knowledge_consolidation import (
-    POSITIVE_RELATIONS,
-    is_unlinked,
-)
-from backend.ai.knowledge_facts import strip_diacritics
+from backend.ai.knowledge_consolidation import is_unlinked
 from backend.ai.knowledge_l4_chains import (
     ANALOG,
     GENERAL_PRODUCTS,
@@ -80,7 +75,9 @@ from backend.ai.knowledge_l4_validation import (
     validation_constants,
 )
 from backend.ai.knowledge_lbd import Graph, LbdEdge, LinkPath, NamedWindow, Pair, Scores
+from backend.ai.knowledge_relations import POSITIVE_RELATIONS
 from backend.ai.knowledge_rules import Rule
+from backend.ai.knowledge_text import sha256_text, strip_diacritics
 from backend.ai.knowledge_theme_patterns import rule_text
 from backend.core.language import Language, read_prompt
 
@@ -158,10 +155,6 @@ _FUNCTION_WORDS: Mapping[str, frozenset[str]] = {
     ),
     "en": frozenset("the and of to with through which could can because is are by or from".split()),
 }
-
-
-def sha256_text(value: str) -> str:
-    return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
 # The immutable section with the strategy marker still in it; refused when it is not the one whose

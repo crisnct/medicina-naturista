@@ -39,14 +39,15 @@ import numpy as np
 
 from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_consolidation import body_pattern
-from backend.ai.knowledge_facts import strip_diacritics
-from backend.ai.knowledge_l4 import Sampling, in_language, sha256_text
+from backend.ai.knowledge_l4 import Sampling, in_language
 from backend.ai.knowledge_l4_validation import (
     mentions,
     normalized,
     validation_constants,
 )
 from backend.ai.knowledge_lbd import LbdEdge
+from backend.ai.knowledge_relations import POSITIVE_RELATIONS
+from backend.ai.knowledge_text import sha256_text, strip_diacritics
 from backend.core.language import Language, read_prompt
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
@@ -104,8 +105,6 @@ RELATION_RO = {
     "side_effect": "are ca efect advers",
     "interacts": "interactioneaza cu",
 }
-POSITIVE = frozenset({"helps", "treats", "prevents"})
-SAFETY_RELATIONS = frozenset({"contraindicated", "caution", "side_effect"})
 
 # One iteration works on a batch of this many seeds: vllm-qwen35's --max-num-seqs (24, the
 # VLLM_PARALLEL of the other levels), so the server is full while the batch dreams.
@@ -457,7 +456,12 @@ def _theme_lines(inputs: SeedInputs, theme: Theme, rng: random.Random) -> list[s
         "cuvinte cheie: " + ", ".join(theme.keywords[:10]),
         "afectiuni: " + ", ".join(members),
     ]
-    helping = [e for k in theme.keys for e in inputs.in_edges.get(k, ()) if e.relation in POSITIVE]
+    helping = [
+        e
+        for k in theme.keys
+        for e in inputs.in_edges.get(k, ())
+        if e.relation in POSITIVE_RELATIONS
+    ]
     rng.shuffle(helping)
     return lines + [fact_line(e) for e in helping[:5]]
 

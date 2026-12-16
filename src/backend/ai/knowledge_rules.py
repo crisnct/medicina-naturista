@@ -21,14 +21,12 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 
 from backend.ai.knowledge_node_kinds import TYPED_KINDS
+from backend.ai.knowledge_relations import BODY_RELATIONS, POSITIVE_RELATIONS, UNSAFE_RELATIONS
 
 if TYPE_CHECKING:
     from scipy import sparse
 
 # The relations an edge of the graph stands for in a rule.
-HELPS_RELATIONS = frozenset({"helps", "treats", "prevents"})
-UNSAFE_RELATIONS = frozenset({"contraindicated", "caution", "side_effect"})
-BODY_RELATIONS = ("property", "contains")
 # What a conclusion may name: a use names a condition; a precaution also a state of the body
 # ("timpul sarcinii" is a population, not a catalog condition).
 TARGET_KINDS: Mapping[str, frozenset[str]] = {
@@ -123,7 +121,7 @@ class Rule:
 
 
 def conclusion_of(relation: str) -> str | None:
-    if relation in HELPS_RELATIONS:
+    if relation in POSITIVE_RELATIONS:
         return "helps"
     if relation in UNSAFE_RELATIONS:
         return "unsafe"
@@ -317,7 +315,7 @@ class Holdout:
 def _evaluate(name: str, edges: Sequence[RuleEdge], hidden: set[tuple[str, str]]) -> Holdout:
     rules = mine_rules(edges)
     top = set(ranked_predictions(rules)[:TOP_K])
-    known = {(edge.product, edge.target) for edge in edges if edge.relation in HELPS_RELATIONS}
+    known = {(edge.product, edge.target) for edge in edges if edge.relation in POSITIVE_RELATIONS}
     products = {edge.product for edge in edges if edge.relation in BODY_RELATIONS}
     conditions = {target for _, target in known} | {target for _, target in hidden}
     pool = len(products) * len(conditions) - len(known)
@@ -327,7 +325,7 @@ def _evaluate(name: str, edges: Sequence[RuleEdge], hidden: set[tuple[str, str]]
 def _uses(edges: Iterable[RuleEdge]) -> dict[tuple[str, str], set[str]]:
     uses: dict[tuple[str, str], set[str]] = {}
     for edge in edges:
-        if edge.relation in HELPS_RELATIONS:
+        if edge.relation in POSITIVE_RELATIONS:
             uses.setdefault((edge.product, edge.target), set()).update(edge.documents)
     return uses
 
@@ -362,7 +360,9 @@ def holdout_recall(edges: Sequence[RuleEdge]) -> dict[str, Any]:
             [
                 edge
                 for edge in edges
-                if not (edge.relation in HELPS_RELATIONS and (edge.product, edge.target) in chosen)
+                if not (
+                    edge.relation in POSITIVE_RELATIONS and (edge.product, edge.target) in chosen
+                )
             ],
             chosen,
         )

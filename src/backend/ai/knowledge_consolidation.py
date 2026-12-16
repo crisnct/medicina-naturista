@@ -43,9 +43,11 @@ import numpy as np
 from backend.ai.herb_index_catalog import normalize_herb_name
 from backend.ai.knowledge_catalog_linker import STATE_NAMES
 from backend.ai.knowledge_cause_direction import states_opposite, words_cause
-from backend.ai.knowledge_facts import SAFETY_RELATIONS, UNASKED_RELATIONS
+from backend.ai.knowledge_facts import UNASKED_RELATIONS
 from backend.ai.knowledge_node_kinds import PERSON, TYPED_KINDS
 from backend.ai.knowledge_node_kinds import prompt_sha256 as node_kinds_prompt_sha256
+from backend.ai.knowledge_relations import POSITIVE_RELATIONS, SAFETY_RELATIONS, UNSAFE_RELATIONS
+from backend.ai.knowledge_text import root_key
 from backend.core.language import Language
 
 # Bumped when the code changes the meaning of the facts or edges: a published level 3 without this
@@ -78,11 +80,6 @@ GRAPH_RELATIONS = frozenset(
         "property",
     }
 )
-# Two claims of opposite polarity on the same subject and object are a conflict, like a use against
-# a warning in herb_positive (`mixed`). `causes` is no warning: on run 14 most of its "conflicts"
-# were a deficiency ("lack of vitamin A causes night blindness" against "vitamin A treats it").
-POSITIVE_RELATIONS = frozenset({"helps", "treats", "prevents"})
-NEGATIVE_RELATIONS = frozenset({"contraindicated", "side_effect", "caution"})
 # An unlinked name of more words is a phrase, not a concept: its fact stays, without an edge.
 MAX_TERM_WORDS = 4
 # The rounds in which the loose claims join the terms the accepted facts reach (consolidate).
@@ -284,44 +281,6 @@ EXCESS = re.compile(
 # Characters between the lack and the subject it is the lack of.
 LACK_DISTANCE = 40
 RESOURCES = Path(__file__).resolve().parents[1] / "resources"
-# Romanian gender and number endings, longest first, cut from a word that keeps 4 letters without
-# them; the feminine and plural of "-or" and "-os" go back to them ("tonica" = "tonic",
-# "antiinflamatoare" = "antiinflamator").
-_ROOT_SWAPS = (
-    ("oarele", "or"),
-    ("oare", "or"),
-    ("orie", "or"),
-    ("oasele", "os"),
-    ("oase", "os"),
-    ("oasa", "os"),
-)
-# The "-ie" nouns lose the whole ending in every form, so "infectie", "infectia", "infectiei",
-# "infectii", "infectiile" and "infectiilor" share "infect" (plan P11).
-_ROOT_ENDINGS = (
-    "iilor",
-    "ilor",
-    "elor",
-    "ului",
-    "iile",
-    "ile",
-    "ele",
-    "lor",
-    "iei",
-    "ul",
-    "ii",
-    "ie",
-    "ia",
-    "ei",
-    "le",
-    "a",
-    "e",
-    "i",
-)
-ROOT_LETTERS = 4
-# Words that only announce a property: "efect laxativ" is "laxativ".
-_ROOT_HEADS = frozenset(
-    {"actiune", "actiuni", "activitate", "efect", "efecte", "proprietate", "proprietati"}
-)
 # A denial within this many characters after one of these words is a condition, not a denial.
 CONDITIONAL = re.compile(r"\b(?:daca|cand|if|when)\b")
 CONDITIONAL_SPAN = 30
@@ -443,27 +402,6 @@ def body_pattern(relation: str, dst: str) -> str | None:
     if relation == "property" or (relation in POSITIVE_RELATIONS and _kind(dst) == "property"):
         return "P"
     return "K" if relation == "contains" else None
-
-
-# The name's words cut to their roots and joined, so spaces, hyphens, gender and number do not
-# tell two names apart.
-def root_key(name: str) -> str:
-    words = name.replace("-", " ").split()
-    if len(words) > 1 and words[0] in _ROOT_HEADS:
-        words = words[1:]
-    roots = []
-    for word in words:
-        for ending, back in _ROOT_SWAPS:
-            if word.endswith(ending) and len(word) - len(ending) >= ROOT_LETTERS - len(back):
-                word = word[: -len(ending)] + back
-                break
-        else:
-            for ending in _ROOT_ENDINGS:
-                if word.endswith(ending) and len(word) - len(ending) >= ROOT_LETTERS:
-                    word = word[: -len(ending)]
-                    break
-        roots.append(word)
-    return "".join(roots)
 
 
 def property_vocabulary(language: str) -> frozenset[str] | None:
@@ -993,7 +931,7 @@ def negated(claim: Claim, relation: str | None = None) -> bool:
 def _polarity(relation: str) -> str | None:
     if relation in POSITIVE_RELATIONS:
         return "positive"
-    if relation in NEGATIVE_RELATIONS:
+    if relation in UNSAFE_RELATIONS:
         return "negative"
     return None
 

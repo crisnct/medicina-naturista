@@ -63,7 +63,6 @@ from backend.ai.knowledge_consolidation import (
     named_uses,
     node_kinds,
     property_vocabulary,
-    root_key,
     term_catalog,
     term_counts,
     term_synonyms,
@@ -91,7 +90,6 @@ from backend.ai.knowledge_facts import (
     reused_prompts,
     split_sentences,
     split_windows,
-    strip_diacritics,
     system_prompt,
     unsupported,
     user_message,
@@ -99,6 +97,7 @@ from backend.ai.knowledge_facts import (
     written_in,
 )
 from backend.ai.knowledge_repository import Fragment, IndexSnapshot, KnowledgeRepository, NewItem
+from backend.ai.knowledge_text import root_key, strip_diacritics
 from backend.ai.vllm_embed_server import running_embedding_server
 from backend.config import Settings, configure_settings, knowledge_languages
 from backend.core.admin_notices import REJECTION_MIN_CANDIDATES, REJECTION_SHARE_ALERT

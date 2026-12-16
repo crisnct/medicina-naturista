@@ -46,9 +46,7 @@ from backend.ai.knowledge_l3 import (
     parse_title,
     prompt_sha256,
     repeated_titles,
-    request_key,
     retry_message,
-    sha256_text,
     system_prompt,
     theme_body,
     theme_schema,
@@ -57,6 +55,7 @@ from backend.ai.knowledge_l3 import (
 )
 from backend.ai.knowledge_repository import KnowledgeRepository, NewItem
 from backend.ai.knowledge_rules import Rule, holdout_recall, mine_rules, rule_edges
+from backend.ai.knowledge_text import request_key, sha256_text
 from backend.ai.knowledge_theme_patterns import Finding, ThemeView, findings, rule_text
 from backend.ai.knowledge_themes import (
     THEMED,

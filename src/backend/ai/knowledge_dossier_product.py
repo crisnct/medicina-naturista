@@ -27,11 +27,9 @@ from backend.ai.knowledge_dossier_body import (
     unique_nodes,
 )
 from backend.ai.knowledge_dossier_condition import Recommendation
-from backend.ai.knowledge_dossiers import POSITIVE_RELATIONS, DossierFact
-from backend.ai.knowledge_facts import SAFETY_RELATIONS
+from backend.ai.knowledge_dossiers import DossierFact
+from backend.ai.knowledge_relations import POSITIVE_RELATIONS, SAFETY_RELATIONS, USAGE_RELATIONS
 from backend.core.texts import tr
-
-USAGE_RELATIONS = frozenset({"preparation", "dose"})
 
 
 @dataclass(frozen=True)

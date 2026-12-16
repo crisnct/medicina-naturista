@@ -26,14 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from backend.ai.herb_index_catalog import normalize_herb_name
-from backend.ai.knowledge_consolidation import (
-    EMPTY_TERMS,
-    POSITIVE_RELATIONS,
-    Edge,
-    Fact,
-    is_unlinked,
-    root_key,
-)
+from backend.ai.knowledge_consolidation import EMPTY_TERMS, Edge, Fact, is_unlinked
 from backend.ai.knowledge_node_kinds import (
     BETTER,
     DOWN,
@@ -42,14 +35,15 @@ from backend.ai.knowledge_node_kinds import (
     UP,
     DirectedName,
 )
+from backend.ai.knowledge_relations import POSITIVE_RELATIONS, SAFETY_RELATIONS
+from backend.ai.knowledge_text import mentions, root_key
 from backend.core.language import Language, read_prompt
 
 _PROMPTS = Path(__file__).resolve().parent / "prompts"
 STIMULATES, INHIBITS, ACTS_ON = "stimulates", "inhibits", "acts_on"
 ACTS_AGAINST, SYMPTOM_OF, AFFECTS, FORM_OF = "acts_against", "symptom_of", "affects", "form_of"
 # The relations that make no edge of their own (a microbe's `causes` excepted, B1).
-WARNED_RELATIONS = frozenset({"side_effect", "contraindicated", "caution", "interacts"})
-REMOVED_RELATIONS = WARNED_RELATIONS | {"causes"}
+REMOVED_RELATIONS = SAFETY_RELATIONS | {"causes"}
 RELATION_REMOVED, PERSON_REJECTED = "relation_removed", "person"
 _OPPOSITE = {STIMULATES: INHIBITS, INHIBITS: STIMULATES}
 
@@ -97,21 +91,6 @@ _HELPFUL = re.compile(
     r"|cicatriz|oxigen|hidrat|memor|functi|eficien|cheal|chel|indepart|inlatur|crestere|crescand|cresterand"
     r"|acuit|imunit|proces|vedere|coagul|peristalt|diurez|tranzit)"
 )
-_PREFIX_LETTERS = 5
-_MIN_WORD_LETTERS = 3
-
-
-def _mentions(words: Sequence[str], text: str) -> list[int]:
-    """Where the name's first word stands in the normalized text, when all its words are there."""
-    wanted = [word for word in words if len(word) >= _MIN_WORD_LETTERS] or list(words)
-    tokens = [(match.start(), match.group()) for match in re.finditer(r"\S+", text)]
-
-    def same(word: str, token: str) -> bool:
-        return token.startswith(word[:_PREFIX_LETTERS])
-
-    if not wanted or not all(any(same(word, token) for _, token in tokens) for word in wanted):
-        return []
-    return [start for start, token in tokens if same(wanted[0], token)]
 
 
 def _move_before(text: str, at: int, lowered: bool) -> str | None:
@@ -150,7 +129,7 @@ def worded_direction(name: str, sentences: Iterable[str]) -> str | None:
     votes: Counter[str] = Counter()
     for sentence in dict.fromkeys(sentences):
         text = normalize_herb_name(sentence)
-        found = {_move_before(text, at, lowered) for at in _mentions(words, text)} - {None}
+        found = {_move_before(text, at, lowered) for at in mentions(words, text)} - {None}
         if len(found) == 1:
             votes[str(found.pop())] += 1
     ranked = votes.most_common(2)
@@ -180,8 +159,8 @@ def worded_symptom(subject: str, obj: str, sentences: Iterable[str]) -> bool:
     """Whether a sentence names the condition, then a symptom phrase, then the other end."""
     for sentence in sentences:
         text = normalize_herb_name(sentence)
-        subjects = _mentions(normalize_herb_name(subject).split(), text)
-        objects = _mentions(normalize_herb_name(obj).split(), text)
+        subjects = mentions(normalize_herb_name(subject).split(), text)
+        objects = mentions(normalize_herb_name(obj).split(), text)
         for phrase in _SYMPTOM_PHRASE.finditer(text):
             if min(subjects, default=len(text)) <= phrase.end() + MOVE_DISTANCE and any(
                 at >= phrase.end() for at in objects

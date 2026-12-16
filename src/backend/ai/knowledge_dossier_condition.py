@@ -28,8 +28,9 @@ from backend.ai.knowledge_dossier_body import (
     text_node,
     unique_nodes,
 )
-from backend.ai.knowledge_dossiers import NEGATIVE_RELATIONS, POSITIVE_RELATIONS, DossierFact
-from backend.ai.knowledge_facts import strip_diacritics
+from backend.ai.knowledge_dossiers import DossierFact
+from backend.ai.knowledge_relations import POSITIVE_RELATIONS, UNSAFE_RELATIONS, USAGE_RELATIONS
+from backend.ai.knowledge_text import strip_diacritics
 from backend.core.texts import tr
 
 # What a remedy can be among the L3 subject types: every product, food and practice, never a
@@ -50,8 +51,6 @@ REMEDY_TYPES = frozenset(
         "practice",
     }
 )
-# How to prepare or dose something for the condition: a remedy, never a trait of the condition.
-USAGE_RELATIONS = frozenset({"preparation", "dose"})
 # The relations a fact "condition -> remedy" (extracted the other way round at level 3) can have.
 INVERTED_REMEDY_RELATIONS = frozenset({"helps", "treats"})
 # "About the condition" groups: a fact "condition -> something" by its relation (what the
@@ -234,7 +233,7 @@ def _sort(key: str, name: str, facts: Iterable[DossierFact]) -> _Sorted:
             elif fact.relation in POSITIVE_RELATIONS and fact.subject_type in REMEDY_TYPES:
                 remedy = "" if fact.subject_key.startswith("condition:") else fact.subject
                 result.remedies[remedy].append(fact)
-            elif fact.relation in NEGATIVE_RELATIONS:
+            elif fact.relation in UNSAFE_RELATIONS:
                 result.avoid.append(fact)
             else:
                 cause = fact.relation in ("causes", "deficiency_causes")
@@ -248,7 +247,7 @@ def _sort(key: str, name: str, facts: Iterable[DossierFact]) -> _Sorted:
                 and not describes(fact.body, name)
             ):
                 result.remedies[fact.object].append(fact)
-            elif fact.relation in NEGATIVE_RELATIONS:
+            elif fact.relation in UNSAFE_RELATIONS:
                 result.avoid.append(fact)
             elif fact.relation == "preparation":
                 result.remedies[""].append(fact)

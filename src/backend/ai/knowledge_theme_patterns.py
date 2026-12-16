@@ -16,8 +16,8 @@ from dataclasses import dataclass, field
 from itertools import combinations
 from typing import Any
 
-from backend.ai.knowledge_facts import strip_diacritics
 from backend.ai.knowledge_rules import Rule
+from backend.ai.knowledge_text import strip_diacritics
 from backend.ai.knowledge_themes import ThemeDossier, keywords
 from backend.core.language import Language
 from backend.core.learning import DOSSIERS_LEVEL, THEMES_LEVEL
