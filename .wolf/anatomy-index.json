@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T09:08:59.979Z",
-    "fileCount": 1015,
+    "lastScanned": "2026-12-16T09:32:06.414Z",
+    "fileCount": 1016,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "4248d043249259d272b81848a580a88460049fc9c53a046700ea624077c98f6f",
-    "storeUpdatedAt": "2026-12-16T09:09:00.040Z",
-    "rootHash": "5a18b3fb37108c41"
+    "renderedHash": "7e1284dd93dc138947a54634ccc0332251b8d03f10aa0253e2a5af445192ef4e",
+    "storeUpdatedAt": "2026-12-16T09:32:06.477Z",
+    "rootHash": "6dd44c2867d1f4d9"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -30477,6 +30477,15 @@
           "tokens": 166
         }
       ]
+    },
+    "aiPlans/2026-12-16-pagina-administrare.md": {
+      "description": "Plan: pagina \"Administrare\" (panou de administrare intr-un tab separat)",
+      "tokens": 3451,
+      "hash": "99a55a34f15b1ce7",
+      "size": 13809,
+      "mtimeMs": 1797413525526.709,
+      "updatedAt": "2026-12-16T09:32:06.410Z",
+      "source": "hook"
     }
   },
   "preamble": [

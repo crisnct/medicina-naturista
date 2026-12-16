@@ -11,8 +11,9 @@ out, and the chat attaches the products prohibited in the sources when the dossi
 
 from __future__ import annotations
 
+import math
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -72,6 +73,15 @@ _PUNCTUATION_END = re.compile(r"(?<=[.!?;])\s+")
 _LINE_START = re.compile(r"[ \t]*(?:[-*+\u2022\u25cf\u25aa]\s|\d{1,3}[.)]\s|#|\|)")
 _BOLD_LINE = re.compile(r"(?:\*\*|__)(?:(?!\*\*|__).)+(?:\*\*|__)[\s:.]*$")
 SENTENCE_CHARS = 400
+# What a condition's dossier shows beyond the top (plan D13, the user's thresholds of 2026-12-16):
+# a product many books link to the condition but ranked low ("many books, low rank"), one only a
+# single book links to it, and the properties and constituents its recommended products share
+# far more than the catalog does (a hypergeometric test).
+MANY_BOOKS = 3
+LOW_RANK = 10
+MECHANISM_P = 0.01
+MECHANISM_MIN_PRODUCTS = 3
+MECHANISMS_SHOWN = 5
 
 
 @dataclass(frozen=True)
@@ -101,6 +111,85 @@ class Recommendation:
     # The second passage of one recommendation (the condition's, after the product's), which does
     # not count as another recommendation.
     extra: bool = False
+
+
+@dataclass(frozen=True)
+class ProductTerms:
+    """The properties and constituents of every catalog product (by key) that has any, and how
+    many of these products have each term: the catalog the recommended products are tested
+    against."""
+
+    terms: Mapping[str, frozenset[str]]
+    catalog: Mapping[str, int]
+
+    @classmethod
+    def build(cls, terms: Mapping[str, Iterable[str]]) -> ProductTerms:
+        kept = {key: frozenset(items) for key, items in terms.items() if items}
+        return cls(kept, Counter(term for items in kept.values() for term in items))
+
+
+@dataclass(frozen=True)
+class Mechanism:
+    name: str
+    shared: int
+    recommended: int
+    catalog_shared: int
+    catalog: int
+    p_value: float
+
+
+def _log_comb(total: int, chosen: int) -> float:
+    return math.lgamma(total + 1) - math.lgamma(chosen + 1) - math.lgamma(total - chosen + 1)
+
+
+# P(X >= shared) for X hypergeometric: `recommended` products drawn from `catalog`, of which
+# `catalog_shared` have the term.
+def _over_represented(shared: int, recommended: int, catalog_shared: int, catalog: int) -> float:
+    whole = _log_comb(catalog, recommended)
+    return min(
+        1.0,
+        sum(
+            math.exp(
+                _log_comb(catalog_shared, count)
+                + _log_comb(catalog - catalog_shared, recommended - count)
+                - whole
+            )
+            for count in range(shared, min(catalog_shared, recommended) + 1)
+            if recommended - count <= catalog - catalog_shared
+        ),
+    )
+
+
+# The terms the recommended products share far more than the catalog: in at least
+# MECHANISM_MIN_PRODUCTS of them and below MECHANISM_P, the most significant first.
+def mechanisms(recommended: Iterable[str], products: ProductTerms) -> list[Mechanism]:
+    members = [key for key in dict.fromkeys(recommended) if key in products.terms]
+    counts = Counter(term for key in members for term in products.terms[key])
+    catalog = len(products.terms)
+    found = []
+    for term, shared in counts.items():
+        if shared < MECHANISM_MIN_PRODUCTS:
+            continue
+        catalog_shared = products.catalog[term]
+        p_value = _over_represented(shared, len(members), catalog_shared, catalog)
+        if p_value < MECHANISM_P:
+            found.append(Mechanism(term, shared, len(members), catalog_shared, catalog, p_value))
+    found.sort(key=lambda item: (item.p_value, -item.shared, item.name))
+    return found[:MECHANISMS_SHOWN]
+
+
+# How many books (distinct documents) the fragments name.
+def _books(shas: Iterable[str], locations: Mapping[str, Sequence[Location]]) -> int:
+    return len({path for sha in shas for path, _start, _end in locations.get(sha, ())})
+
+
+# A product's mark by its books: a single one, or many while it ranks low or not at all.
+def _books_note(books: int, low_rank: bool) -> str:
+    if books == 1:
+        return tr("conversation.knowledge_dossier_single_book")
+    if books >= MANY_BOOKS and low_rank:
+        return tr("conversation.knowledge_dossier_many_books_low_rank", count=books, rank=LOW_RANK)
+    return ""
 
 
 @dataclass(frozen=True)
@@ -256,10 +345,13 @@ def condition_dossier(
     recommendations: Sequence[Recommendation],
     herb_names: Mapping[str, str],
     locations: Mapping[str, Sequence[Location]] | None = None,
+    products: ProductTerms | None = None,
 ) -> ConditionDossier:
     """`locations` holds every place of each fragment (by hash) in the index: each fact cites its
-    fragments as path:first-last line."""
+    fragments as path:first-last line, and a product counts its books by them. `products` are
+    the catalog's properties and constituents, for those its recommended products share."""
     sorted_facts = _sort(key, name, facts)
+    places = locations or {}
     sections: list[Section] = []
     used: dict[int, None] = {}
     quotes: dict[str, list[list[int]]] = defaultdict(list)
@@ -304,6 +396,7 @@ def condition_dossier(
     for recommendation in recommendations:
         by_herb[recommendation.key].append(recommendation)
     herbs = dict(sorted_facts.herbs)
+    recommended = [herb.key for herb in top] + list(herbs)
     if top:
         nodes = []
         for position, herb in enumerate(top, start=1):
@@ -311,6 +404,11 @@ def condition_dossier(
                 f" ({herb.latin})" if herb.latin and herb.latin != herb.name else ""
             )
             herb_facts = herbs.pop(herb.key, [])
+            books = _books(
+                [sha for fact in herb_facts for sha in fact.sources]
+                + [item.text_sha256 for item in by_herb.get(herb.key, [])],
+                places,
+            )
             if herb_facts:
                 children = listed(herb_facts)
             else:
@@ -330,13 +428,15 @@ def condition_dossier(
                         title=herb.title_fragments,
                         text=herb.text_fragments,
                         conditions=herb.conditions,
-                    ).split(". ", 1)[-1],
+                    ).split(". ", 1)[-1]
+                    + _books_note(books, position > LOW_RANK),
                     children,
                     position=position,
                     herb=herb.key.split(":", 1)[-1],
                     title_fragments=herb.title_fragments,
                     text_fragments=herb.text_fragments,
                     conditions=herb.conditions,
+                    books=books,
                 )
             )
         sections.append(
@@ -347,15 +447,24 @@ def condition_dossier(
             )
         )
     if herbs:
-        ranked = sorted(herbs.items(), key=lambda pair: (-len(pair[1]), pair[0]))
+        # The products outside the top, the most books first (plan D13).
+        books_of = {
+            herb_key: _books((sha for fact in herb_facts for sha in fact.sources), places)
+            for herb_key, herb_facts in herbs.items()
+        }
+        ranked = sorted(
+            herbs.items(), key=lambda pair: (-books_of[pair[0]], -len(pair[1]), pair[0])
+        )
         sections.append(
             section(
                 tr("conversation.knowledge_dossier_remedies_facts", count=len(ranked)),
                 [
                     text_node(
-                        herb_names.get(herb_key, herb_key.split(":", 1)[1]),
+                        herb_names.get(herb_key, herb_key.split(":", 1)[1])
+                        + _books_note(books_of[herb_key], True),
                         listed(herb_facts),
                         herb=herb_key.split(":", 1)[-1],
+                        books=books_of[herb_key],
                     )
                     for herb_key, herb_facts in ranked
                 ],
@@ -377,6 +486,30 @@ def condition_dossier(
                 ),
                 [text_node(remedy, listed(items)) for remedy, items in named] + listed(unnamed),
                 part="remedies_other",
+            )
+        )
+
+    shared = mechanisms(recommended, products) if products is not None else []
+    if shared:
+        sections.append(
+            section(
+                tr("conversation.knowledge_dossier_mechanisms", count=len(shared)),
+                [
+                    text_node(
+                        tr(
+                            "conversation.knowledge_dossier_mechanism",
+                            name=item.name,
+                            shared=item.shared,
+                            recommended=item.recommended,
+                            catalog_shared=item.catalog_shared,
+                            catalog=item.catalog,
+                        ),
+                        term=item.name,
+                        p_value=round(item.p_value, 6),
+                    )
+                    for item in shared
+                ],
+                part="mechanisms",
             )
         )
 

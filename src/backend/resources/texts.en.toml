@@ -1111,6 +1111,10 @@ knowledge_dossier_remedy_top = "{position}. {name} · fragments dedicated to the
 knowledge_dossier_recommendation = "From the source: \"{text}\""
 # Parameters: count
 knowledge_dossier_remedies_facts = "Other products, from the L3 facts only ({count})"
+knowledge_dossier_single_book = " · a single book"
+knowledge_dossier_many_books_low_rank = " · {count} books, outside the top {rank}"
+knowledge_dossier_mechanisms = "Properties and constituents common to the recommended products ({count})"
+knowledge_dossier_mechanism = "{name}: {shared} of {recommended} recommended products (catalog: {catalog_shared} of {catalog})"
 # Parameters: count
 knowledge_dossier_remedies_other = "Other products and methods described ({count})"
 knowledge_dossier_avoid = "What to avoid"

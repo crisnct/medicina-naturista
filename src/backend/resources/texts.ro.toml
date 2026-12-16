@@ -1140,6 +1140,10 @@ knowledge_dossier_remedy_top = "{position}. {name} · fragmente dedicate afecți
 knowledge_dossier_recommendation = "Din sursă: „{text}”"
 # Parameters: count
 knowledge_dossier_remedies_facts = "Alte produse, doar din faptele L3 ({count})"
+knowledge_dossier_single_book = " · o singură carte"
+knowledge_dossier_many_books_low_rank = " · {count} cărți, în afara primelor {rank} din top"
+knowledge_dossier_mechanisms = "Proprietăți și constituenți comuni produselor recomandate ({count})"
+knowledge_dossier_mechanism = "{name}: {shared} din {recommended} produse recomandate (în catalog: {catalog_shared} din {catalog})"
 # Parameters: count
 knowledge_dossier_remedies_other = "Alte produse și metode descrise ({count})"
 knowledge_dossier_avoid = "Ce trebuie evitat"

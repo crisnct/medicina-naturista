@@ -35,6 +35,7 @@ from backend.ai.knowledge_consolidation import is_unlinked
 from backend.ai.knowledge_dossier_body import Section
 from backend.ai.knowledge_dossier_condition import (
     SENTENCE_CHARS,
+    ProductTerms,
     Recommendation,
     TopHerb,
     condition_dossier,
@@ -442,6 +443,13 @@ def _condition_plans(
     herbs = catalog_snapshot(connection).catalog.herbs
     herb_keys = {herb.id: f"herb:{herb.ro}" for herb in herbs}
     key_names = {f"herb:{herb.ro}": herb.ro for herb in herbs}
+    # The properties and constituents of every product, for those a condition's products share.
+    products = ProductTerms.build(
+        {
+            key: _terms([*facts.by_subject.get(key, []), *facts.by_object.get(key, [])])
+            for key in key_names
+        }
+    )
     plans = []
     conditions = [
         condition
@@ -484,6 +492,7 @@ def _condition_plans(
             recommendations,
             key_names,
             locations,
+            products,
         )
         footer = tr(
             "conversation.knowledge_dossier_condition_counts",
