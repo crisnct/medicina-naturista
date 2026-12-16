@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T08:25:31.707Z",
+    "lastScanned": "2026-12-16T08:40:30.506Z",
     "fileCount": 1013,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "2d8b96b491b557759f326901956612cf1da98bf84bca77cee7e1052f7b7c59c5",
-    "storeUpdatedAt": "2026-12-16T08:25:31.780Z",
-    "rootHash": "fa9e0642f4c54497"
+    "renderedHash": "73b1469bac6dba0baba90bbf3aa90225cd5adb814f94e98134c8282382d67c1a",
+    "storeUpdatedAt": "2026-12-16T08:40:30.520Z",
+    "rootHash": "da24619b094626af"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -17403,222 +17403,222 @@
     },
     "src/backend/ai/knowledge_consolidation.py": {
       "description": "Level 3 consolidation (plan 2026-11-27, phase 3 and 3.5b; plan 2026-12-10, F2): the run's claims",
-      "tokens": 15066,
-      "hash": "dd4cc4f54e3386d4",
-      "size": 52730,
-      "mtimeMs": 1797409450066.1897,
-      "updatedAt": "2026-12-16T08:24:10.319Z",
+      "tokens": 14832,
+      "hash": "33fc5f5136b017cd",
+      "size": 51911,
+      "mtimeMs": 1797410430220.2131,
+      "updatedAt": "2026-12-16T08:40:30.505Z",
       "source": "hook",
       "symbols": [
         {
           "name": "document_trust",
           "kind": "fn",
-          "startLine": 259,
-          "endLine": 267,
+          "startLine": 258,
+          "endLine": 266,
           "tokens": 77
         },
         {
           "name": "Source",
           "kind": "class",
-          "startLine": 268,
-          "endLine": 275,
+          "startLine": 267,
+          "endLine": 274,
           "tokens": 34
         },
         {
           "name": "Claim",
           "kind": "class",
-          "startLine": 276,
-          "endLine": 286,
+          "startLine": 275,
+          "endLine": 285,
           "tokens": 71
         },
         {
           "name": "Edge",
           "kind": "class",
-          "startLine": 287,
-          "endLine": 300,
+          "startLine": 286,
+          "endLine": 299,
           "tokens": 95
         },
         {
           "name": "Fact",
           "kind": "class",
-          "startLine": 301,
-          "endLine": 323,
+          "startLine": 300,
+          "endLine": 322,
           "tokens": 263
         },
         {
           "name": "PreviousFact",
           "kind": "class",
-          "startLine": 324,
-          "endLine": 336,
+          "startLine": 323,
+          "endLine": 335,
           "tokens": 123
         },
         {
           "name": "book_of",
           "kind": "fn",
-          "startLine": 337,
-          "endLine": 343,
+          "startLine": 336,
+          "endLine": 342,
           "tokens": 55
         },
         {
           "name": "books_of",
           "kind": "fn",
-          "startLine": 344,
-          "endLine": 353,
+          "startLine": 343,
+          "endLine": 352,
           "tokens": 109
         },
         {
           "name": "term_name",
           "kind": "fn",
-          "startLine": 354,
-          "endLine": 357,
+          "startLine": 353,
+          "endLine": 356,
           "tokens": 32
         },
         {
           "name": "_kind",
           "kind": "fn",
-          "startLine": 358,
-          "endLine": 361,
+          "startLine": 357,
+          "endLine": 360,
           "tokens": 18
         },
         {
           "name": "is_unlinked",
           "kind": "fn",
-          "startLine": 362,
-          "endLine": 365,
+          "startLine": 361,
+          "endLine": 364,
           "tokens": 22
         },
         {
           "name": "body_pattern",
           "kind": "fn",
-          "startLine": 366,
-          "endLine": 373,
+          "startLine": 365,
+          "endLine": 372,
           "tokens": 111
         },
         {
           "name": "property_vocabulary",
           "kind": "fn",
-          "startLine": 374,
-          "endLine": 386,
+          "startLine": 373,
+          "endLine": 385,
           "tokens": 147
         },
         {
           "name": "term_synonyms",
           "kind": "fn",
-          "startLine": 387,
-          "endLine": 404,
+          "startLine": 386,
+          "endLine": 403,
           "tokens": 247
         },
         {
           "name": "term_catalog",
           "kind": "fn",
-          "startLine": 405,
-          "endLine": 424,
+          "startLine": 404,
+          "endLine": 423,
           "tokens": 279
         },
         {
           "name": "is_node_term",
           "kind": "fn",
-          "startLine": 425,
-          "endLine": 428,
+          "startLine": 424,
+          "endLine": 427,
           "tokens": 26
         },
         {
           "name": "_normal",
           "kind": "fn",
-          "startLine": 429,
-          "endLine": 432,
+          "startLine": 428,
+          "endLine": 431,
           "tokens": 27
         },
         {
           "name": "_unlinked",
           "kind": "fn",
-          "startLine": 433,
-          "endLine": 439,
+          "startLine": 432,
+          "endLine": 438,
           "tokens": 96
         },
         {
           "name": "term_counts",
           "kind": "fn",
-          "startLine": 440,
-          "endLine": 453,
+          "startLine": 439,
+          "endLine": 452,
           "tokens": 151
         },
         {
           "name": "_neighbours",
           "kind": "fn",
-          "startLine": 454,
-          "endLine": 464,
+          "startLine": 453,
+          "endLine": 463,
           "tokens": 162
         },
         {
           "name": "merge_terms",
           "kind": "fn",
-          "startLine": 465,
-          "endLine": 512,
+          "startLine": 464,
+          "endLine": 511,
           "tokens": 676
         },
         {
           "name": "merge_reviewed_terms",
           "kind": "fn",
-          "startLine": 513,
-          "endLine": 549,
+          "startLine": 512,
+          "endLine": 548,
           "tokens": 481
         },
         {
           "name": "_role",
           "kind": "fn",
-          "startLine": 550,
-          "endLine": 559,
+          "startLine": 549,
+          "endLine": 558,
           "tokens": 110
         },
         {
           "name": "constituent_subjects",
           "kind": "fn",
-          "startLine": 560,
-          "endLine": 583,
+          "startLine": 559,
+          "endLine": 582,
           "tokens": 296
         },
         {
           "name": "catalog_roots",
           "kind": "fn",
-          "startLine": 584,
-          "endLine": 597,
+          "startLine": 583,
+          "endLine": 596,
           "tokens": 140
         },
         {
           "name": "linked_forms",
           "kind": "fn",
-          "startLine": 598,
-          "endLine": 627,
-          "tokens": 416
+          "startLine": 597,
+          "endLine": 626,
+          "tokens": 411
         },
         {
           "name": "_product_cause",
           "kind": "fn",
-          "startLine": 628,
-          "endLine": 637,
-          "tokens": 112
+          "startLine": 627,
+          "endLine": 636,
+          "tokens": 99
         },
         {
           "name": "named_uses",
           "kind": "fn",
-          "startLine": 638,
-          "endLine": 662,
-          "tokens": 334
+          "startLine": 637,
+          "endLine": 661,
+          "tokens": 330
         },
         {
           "name": "node_kinds",
           "kind": "fn",
-          "startLine": 663,
-          "endLine": 702,
+          "startLine": 662,
+          "endLine": 701,
           "tokens": 522
         },
         {
           "name": "_side_key",
           "kind": "fn",
-          "startLine": 703,
-          "endLine": 1225,
-          "tokens": 6170
+          "startLine": 702,
+          "endLine": 1215,
+          "tokens": 6007
         }
       ]
     },

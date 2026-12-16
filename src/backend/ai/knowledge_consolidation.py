@@ -11,10 +11,10 @@ caller may type further (`symptom`, `process`, `organ`, `microbe`; knowledge_nod
 links nothing and warns of nothing is kept only when one of its terms already has an edge with a
 catalog entity.
 
-The relation of a fact is not always the claim's: `treats` joins `helps` (the fact says `strength`),
-a product's lack that `causes` something is `deficiency_causes`, and a `property` that is a catalog
-condition is a use. A product's side effects and its other `causes` are left out (plan N1): level 3
-looks for what remedies do for a condition, levels 1 and 2 hold the warnings. A fact counts its claims, its distinct documents
+The relation of a fact is not always the claim's: `treats` joins `helps` (the fact says `strength`)
+and a `property` that is a catalog condition is a use. A product's side effects and its `causes` are
+left out (plan N1): level 3 looks for what remedies do for a condition, levels 1 and 2 hold the
+warnings. A fact counts its claims, its distinct documents
 and the claims against it (the opposite polarity on the same pair, or the same claim denied): a
 conflict, like `mixed` in herb_positive. It weighs the distinct books that support it by the
 trust of their folder, and keeps the opposing books apart (`against_weight`): a conflict never
@@ -66,9 +66,7 @@ MAX_CARRIED_RUNS = 5
 # Relations between two concepts; `dose` and `preparation` qualify a subject and stay facts only.
 # Level 3 keeps no warnings, interactions or side effects (UNASKED_RELATIONS, _product_harm); most
 # causes are told by the fact alone (knowledge_edges).
-GRAPH_RELATIONS = frozenset(
-    {"helps", "treats", "prevents", "causes", "deficiency_causes", "contains", "property"}
-)
+GRAPH_RELATIONS = frozenset({"helps", "treats", "prevents", "causes", "contains", "property"})
 # An unlinked name of more words is a phrase, not a concept: its fact stays, without an edge.
 MAX_TERM_WORDS = 4
 # The rounds in which the loose claims join the terms the accepted facts reach (consolidate).
@@ -107,8 +105,8 @@ REMEDY_TYPES = frozenset(
         "practice",
     }
 )
-# Subjects whose `causes` is a side effect or the harm of their lack (D3): a practice, a habit, a
-# microbe or a condition goes on causing.
+# Subjects whose `causes` makes no fact (plan N1): a practice, a habit, a microbe or a condition goes
+# on causing.
 PRODUCT_TYPES = REMEDY_TYPES - {"practice"}
 # Catalog categories that are nutrients of other products: "gutui contains vitamina A" is an edge,
 # "patrunjel contains usturoi" is not. The catalog has no category for mixtures.
@@ -185,7 +183,6 @@ RELATION_SIGNATURES: Mapping[str, tuple[bool, frozenset[str]]] = {
     "helps": (True, _EFFECTS),
     "treats": (True, _EFFECTS),
     "prevents": (True, _EFFECTS),
-    "deficiency_causes": (True, _EFFECTS),
     "contains": (
         True,
         frozenset({"term", "constituent", "property", "drug", "nutrient", "ingredient"})
@@ -624,10 +621,10 @@ def linked_forms(
     return linked
 
 
-# A product's `causes` that is no lack, told before its nodes are placed (_of_product, _product_harm).
+# A product's `causes`, told before its nodes are placed (_of_product, _product_harm).
 def _product_cause(claim: Claim) -> bool:
     found = claim.attributes
-    if found.get("relation") != "causes" or found.get("subject_state") == "deficiency":
+    if found.get("relation") != "causes":
         return False
     key = found.get("subject_key")
     if isinstance(key, str) and key:
@@ -638,7 +635,7 @@ def _product_cause(claim: Claim) -> bool:
 def named_uses(claims: Iterable[Claim], canonical: Mapping[str, str]) -> dict[str, tuple[str, ...]]:
     """The unlinked names a use or a cause speaks of, by canonical name, each with the statements of
     its claims, most trusted first: the names whose kind decides an edge (knowledge_node_kinds). A
-    product's `causes` that is no lack makes no fact (_product_harm): its names are not asked."""
+    product's `causes` makes no fact (_product_harm): its names are not asked."""
     found: dict[str, list[Claim]] = {}
     for claim in claims:
         relation = claim.attributes.get("relation")
@@ -730,26 +727,19 @@ def _of_product(claim: Claim, src: str) -> bool:
 
 
 def fact_relation(claim: Claim, src: str, dst: str) -> str:
-    """The relation the claim supports in the graph (D2, D3): `treats` is `helps`; a property that
-    is a catalog condition, a process, an organ or a microbe is a use (plan D16; knowledge_edges
-    moves it as one); a product's lack that causes is `deficiency_causes`. A product's other
-    `causes` stays `causes` and makes no fact (_product_harm)."""
+    """The relation the claim supports in the graph (D2): `treats` is `helps`; a property that is
+    a catalog condition, a process, an organ or a microbe is a use (plan D16; knowledge_edges moves
+    it as one)."""
     relation = str(claim.attributes.get("relation", ""))
     if relation == "treats" or (
         relation == "property"
         and (dst.startswith("condition:") or _kind(dst) in ("process", "organ", "microbe"))
     ):
         return "helps"
-    if (
-        relation == "causes"
-        and claim.attributes.get("subject_state") == "deficiency"
-        and _of_product(claim, src)
-    ):
-        return "deficiency_causes"
     return relation
 
 
-# A product's side effect, or a `causes` of a product that is no lack (plan N1): no fact. The causes
+# A product's side effect or `causes` (plan N1): no fact. The causes
 # between conditions and from a microbe stay; `symptom_of` and the microbe chains rest on them.
 def _product_harm(claim: Claim, placed: _Placed) -> bool:
     return placed.relation == "side_effect" or (
@@ -781,12 +771,10 @@ def with_stated_cause(
         if not words_cause(str(found.get("quote") or "")):
             return claim
         subject_type = CATEGORY_TYPES.get(categories.get(key, ""), "herb")
-    # The state (lack, excess) was the old subject's.
-    kept = {name: value for name, value in found.items() if name != "subject_state"}
     return replace(
         claim,
         attributes={
-            **kept,
+            **found,
             "subject": obj,
             "object": subject,
             "subject_key": found.get("object_key"),
@@ -851,15 +839,13 @@ def claim_spans(attributes: Mapping[str, Any]) -> list[tuple[int, int]]:
 
 
 def negated(claim: Claim, relation: str | None = None) -> bool:
-    """Whether the claim is denied: the extraction says so, or a use's quote has a denial at most
+    """Whether the claim is denied: a use's quote has a denial at most
     NEGATION_DISTANCE characters before the object's mention, in the same sentence of the raw quote
     and not right after a conditional word (plan P10). "Ajuta la tuse, dar nu are efect asupra
     insomniei" does not deny the cough. A denial that only says who should not take the remedy
     ("nu se recomanda copiilor") denies nothing, unless those people are the object. A quote that
     does not name the object denies nothing ("daca medicamentele nu au efect, se poate prescrie
     X")."""
-    if claim.attributes.get("negated") is True:
-        return True
     if (relation or claim.attributes.get("relation")) not in POSITIVE_RELATIONS:
         return False
     raw = claim.attributes.get("quote")

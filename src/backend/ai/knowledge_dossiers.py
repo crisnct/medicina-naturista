@@ -2,10 +2,9 @@
 
 Pure functions (the prompt file and the texts are the only things read). A dossier has a computed
 part, the lists the chat already shows (the conditions search, "La ce e bun X", the safety messages,
-the top of a condition), and a summary the level's model writes from the subject's L3 facts and
-fragments within a fixed budget (plan section 26). Every sentence of the summary must cite a given
-fact or quote a given fragment (the quote is located in the fragment, as at level 3) and may name
-only catalog entities its citations name; anything else is dropped. The safety messages come from a
+the top of a condition), and a summary the level's model writes from the subject's L3 facts within a
+fixed budget (plan section 26). Every sentence of the summary must cite a given fact and may name
+only catalog entities its cited facts name; anything else is dropped. The safety messages come from a
 model's own knowledge, so they are attached verbatim, labelled, and never given to the model. The
 free dossiers group the facts that name no catalog entity (knowledge_dossier_free); the model titles
 each group and writes its short summary.
@@ -21,8 +20,6 @@ from pathlib import Path
 from typing import Any
 
 from backend.ai.knowledge_catalog_linker import CatalogLinker
-from backend.ai.knowledge_facts import model_text
-from backend.ai.knowledge_quotes import locate_quote
 from backend.ai.knowledge_relations import SAFETY_RELATIONS
 from backend.ai.knowledge_text import sha256_text, strip_diacritics
 from backend.core.language import Language, read_prompt
@@ -31,20 +28,14 @@ PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_dossiers_
 # Bumped when the meaning of the stored output changes, so the cache and the runs start over. The
 # cache keeps the model's raw answer (version 2), checked again at every read, so a better check
 # applies without asking the model again.
-OUTPUT_VERSION = 4
-# The budget of one request to a 32,768-token model: the fragments and the facts it is given, in
-# characters. At 2.5 characters per token (Romanian with diacritics, the worst case) the input stays
-# under ~22,000 tokens, leaving room for the system prompt and MAX_OUTPUT_TOKENS.
-FRAGMENT_CHARS = 36_000
+OUTPUT_VERSION = 5
+# The budget of one request: the facts it is given, in characters (C7: the model is given facts
+# only, never fragments).
 FACT_CHARS = 18_000
 # The facts a condition's introduction is written from, shared by its slots: the best supported first.
 INTRO_FACT_CHARS = 6_000
-# A longer fragment is never given whole: it would take a third of the budget, and its L3 facts
-# (extracted from every window of it) stand for it.
-MAX_FRAGMENT_CHARS = 12_000
 MAX_OUTPUT_TOKENS = 4_096
 MAX_SENTENCES = 10
-MAX_QUOTE_CHARS = 300
 # A free dossier's title, written by the model: at most this long, else the fallback title.
 MAX_TITLE_CHARS = 100
 # The grouping of the free dossiers (knowledge_dossier_free), fixed by the pilot (plan 26.8): HDBSCAN
@@ -97,21 +88,6 @@ _META = re.compile(
     r"descriu|precizeaza|sustin|sustine|say|says|state|states|mention|mentions)\b"
     r"|^(?:facts?\b|conform (?:surselor|faptelor))"
 )
-# A lack, an excess or a poisoning worded in a statement, on the text without diacritics, lower case.
-_AMOUNT = re.compile(
-    r"\b(?:carent\w*|lips\w*|deficit\w*|deficien\w*|insuficient\w*|lack"
-    r"|nivel\w* (?:\w+ )?(?:scazut\w*|redus\w*)|aport\w* (?:scazut\w*|redus\w*)"
-    r"|scad\w* nivelul)\b"
-    r"|\b(?:exces\w*|supradoz\w*|doze (?:mari|prea mari|ridicate)|ridicat\w*|prea mult\w*"
-    r"|acumular\w*|toxic\w*|intoxic\w*|efecte (?:secundare|adverse)|reactii (?:alergice|adverse)"
-    r"|overdose|too much)\b"
-    r"|\b(?:scaz\w*|scad\w*|sarac\w*|otrav\w*|depas\w*|crescut\w*"
-    r"|cantit\w* (?:\w+ )?mar\w*|doz\w* (?:\w+ )?mar\w*|consum\w* (?:\w+ )?mult\w*"
-    r"|deficien\w*|low|high|excess\w*|poison\w*)\b"
-)
-# What the model reads instead of such a fact's subject and object, which alone would say the
-# opposite ("causes | vitamin E -> Parkinson" for a lack of vitamin E).
-AMOUNT_NOTE = "maybe a lack or an excess: say only what the statement says causes it"
 # Two sentences of one answer with the same citations and at least this share of their words in
 # common (Jaccard of the first five letters of the words of four letters or more) say the same.
 NEAR_DUPLICATE_SHARE = 0.6
@@ -129,17 +105,8 @@ def _sentence_schema() -> dict[str, Any]:
         "properties": {
             "text": text,
             "facts": {"type": "array", "items": {"type": "integer"}},
-            "quotes": {
-                "type": "array",
-                "items": {
-                    "type": "object",
-                    "properties": {"fragment": {"type": "integer"}, "quote": text},
-                    "required": ["fragment", "quote"],
-                    "additionalProperties": False,
-                },
-            },
         },
-        "required": ["text", "facts", "quotes"],
+        "required": ["text", "facts"],
         "additionalProperties": False,
     }
 
@@ -182,11 +149,8 @@ def prompt_sha256(language: Language) -> str:
                 dict(SECTION_MIN_SENTENCES),
                 dict(SECTION_MAX_SENTENCES),
                 RETRY_NOTE,
-                AMOUNT_NOTE,
-                FRAGMENT_CHARS,
                 FACT_CHARS,
                 INTRO_FACT_CHARS,
-                MAX_FRAGMENT_CHARS,
                 MAX_OUTPUT_TOKENS,
                 MAX_SENTENCES,
                 sorted(TITLED_SECTIONS),
@@ -230,9 +194,6 @@ class DossierFact:
     # The claims for and against the fact (a conflict has both).
     support: int = 0
     against: int = 0
-    # Level 3 kept it out of the graph because its subject's lack, excess or poisoning causes the
-    # object, not the subject (edge_rejected "deficiency_wording").
-    amount: bool = False
 
 
 @dataclass(frozen=True)
@@ -241,20 +202,16 @@ class DossierFragment:
     heading: str
     text: str
     document: str
-    # Characters of the text the model sees (model_text), measured once per fragment.
-    model_chars: int
 
 
 @dataclass(frozen=True)
 class DossierRequest:
-    """One request to the model: its sections, the facts and fragments within the budget, and how
-    many there were in all."""
+    """One request to the model: its sections, the facts within the budget, and how many there
+    were in all."""
 
     sections: tuple[str, ...]
     facts: tuple[DossierFact, ...]
-    fragments: tuple[DossierFragment, ...]
     facts_total: int
-    fragments_total: int
     # When the facts are given per section: how many of `facts`, in order, each section has.
     groups: tuple[int, ...] = ()
 
@@ -263,8 +220,6 @@ class DossierRequest:
 class Sentence:
     text: str
     fact_ids: tuple[int, ...]
-    # (fragment hash, start, end) in the stored fragment text.
-    quotes: tuple[tuple[str, int, int], ...]
 
 
 @dataclass
@@ -280,10 +235,7 @@ class ParsedAnswer:
 
 
 def fact_line(number: int, fact: DossierFact) -> str:
-    parts = [
-        f"[{number}] {fact.relation} | "
-        + (AMOUNT_NOTE if fact.amount else f"{fact.subject} -> {fact.object}")
-    ]
+    parts = [f"[{number}] {fact.relation} | {fact.subject} -> {fact.object}"]
     # One document is every fact's least; the model would only repeat it.
     if fact.document_count >= 2:
         parts.append(f"{fact.document_count} documents")
@@ -295,32 +247,11 @@ def fact_line(number: int, fact: DossierFact) -> str:
     return " | ".join(parts)
 
 
-def words_amount(text: str) -> bool:
-    return _AMOUNT.search(strip_diacritics(text).casefold()) is not None
-
-
-# Whether the statement itself names the fact's subject (without its last letter, an ending).
-def _names_subject(fact: DossierFact) -> bool:
-    name = strip_diacritics(fact.subject).casefold().strip()
-    short = len(name.rsplit(" ", 1)[-1]) <= 3
-    pattern = re.escape(name) + r"\b" if short else re.escape(name[:-1])
-    return (
-        bool(name)
-        and re.search(r"\b" + pattern, strip_diacritics(fact.body).casefold()) is not None
-    )
-
-
-# Whether the model may be given the fact: one about a lack or an excess only when its statement
-# says so or names what it blames, else the model would blame the subject level 3 filed it under.
-def tellable(fact: DossierFact) -> bool:
-    return not fact.amount or words_amount(fact.body) or _names_subject(fact)
-
-
 # The facts within the budget: safety relations first (the rare cases a summary must not lose),
 # then by documents, weight and id, so the choice is stable.
 def select_facts(facts: Iterable[DossierFact], budget: int = FACT_CHARS) -> list[DossierFact]:
     ordered = sorted(
-        filter(tellable, facts),
+        facts,
         key=lambda fact: (
             fact.relation not in SAFETY_RELATIONS,
             -fact.document_count,
@@ -345,9 +276,7 @@ def select_proportional(
     facts: Iterable[DossierFact], budget: int = FACT_CHARS
 ) -> list[DossierFact]:
     groups: dict[str, list[DossierFact]] = {}
-    ordered = sorted(
-        filter(tellable, facts), key=lambda f: (-f.document_count, -f.weight, f.item_id)
-    )
+    ordered = sorted(facts, key=lambda f: (-f.document_count, -f.weight, f.item_id))
     for fact in ordered:
         groups.setdefault(fact.relation, []).append(fact)
     totals = {relation: len(items) for relation, items in groups.items()}
@@ -369,39 +298,16 @@ def select_proportional(
     return chosen
 
 
-# The fragments within the budget, in the order given (the caller's priority); a fragment over
-# MAX_FRAGMENT_CHARS is skipped, a smaller one that still fits is taken after a bigger one that did not.
-def select_fragments(
-    fragments: Iterable[DossierFragment], budget: int = FRAGMENT_CHARS
-) -> list[DossierFragment]:
-    chosen: list[DossierFragment] = []
-    used = 0
-    seen: set[str] = set()
-    for fragment in fragments:
-        if fragment.text_sha256 in seen:
-            continue
-        seen.add(fragment.text_sha256)
-        size = fragment.model_chars + len(fragment.heading)
-        if size > MAX_FRAGMENT_CHARS or used + size > budget:
-            continue
-        chosen.append(fragment)
-        used += size
-    return chosen
-
-
 def build_request(
     sections: Sequence[str],
     facts: Sequence[DossierFact],
-    fragments: Sequence[DossierFragment],
     fact_budget: int = FACT_CHARS,
     select: Callable[[Iterable[DossierFact], int], list[DossierFact]] = select_facts,
 ) -> DossierRequest:
     return DossierRequest(
         tuple(sections),
         tuple(select(facts, fact_budget)),
-        tuple(select_fragments(fragments)),
         len(facts),
-        len({fragment.text_sha256 for fragment in fragments}),
     )
 
 
@@ -422,9 +328,7 @@ def build_slot_request(
     return DossierRequest(
         tuple(kept),
         tuple(fact for name in kept for fact in chosen[name]),
-        (),
         sum(len(facts) for _name, facts in present),
-        0,
         tuple(len(chosen[name]) for name in kept),
     )
 
@@ -447,16 +351,6 @@ def user_message(subject: str, subject_kind: str, request: DossierRequest) -> st
     else:
         lines += numbered
     if not request.facts:
-        lines.append("(none)")
-    lines += ["", 'Fragments (cite them by number in "quotes", copying their exact words):']
-    for number, fragment in enumerate(request.fragments, start=1):
-        lines += [
-            f"[{number}] Section path: {fragment.heading or '-'}",
-            "<<<",
-            model_text(fragment.text).text,
-            ">>>",
-        ]
-    if not request.fragments:
         lines.append("(none)")
     return "\n".join(lines)
 
@@ -499,9 +393,7 @@ def near_duplicate(sentence: Sentence, kept: Iterable[Sentence], single: bool = 
     for other in kept:
         if words and words == _stems(other.text):
             return True
-        if set(other.fact_ids) != set(sentence.fact_ids) or set(other.quotes) != set(
-            sentence.quotes
-        ):
+        if set(other.fact_ids) != set(sentence.fact_ids):
             continue
         if single and len(sentence.fact_ids) == 1:
             return True
@@ -511,9 +403,9 @@ def near_duplicate(sentence: Sentence, kept: Iterable[Sentence], single: bool = 
     return False
 
 
-# A request worth sending: at least one fact or two fragments (a single fragment is its own dossier).
+# A request worth sending: at least one fact.
 def worth_asking(request: DossierRequest) -> bool:
-    return bool(request.facts) or len(request.fragments) >= 2
+    return bool(request.facts)
 
 
 def _text(value: object) -> str:
@@ -521,7 +413,7 @@ def _text(value: object) -> str:
 
 
 # A group's title as the model wrote it: one line, without a final period, within MAX_TITLE_CHARS,
-# naming no catalog entity that the request's facts and fragments do not name; empty otherwise.
+# naming no catalog entity that the request's facts do not name; empty otherwise.
 def group_title(
     value: object, allowed: frozenset[str], linker: CatalogLinker, language: Language
 ) -> str:
@@ -532,8 +424,7 @@ def group_title(
 
 
 # The answer to one request, kept sentence by sentence: a sentence needs a valid citation (a given
-# fact's number, or a given fragment's number with a quote found in it) and may name only catalog
-# entities that the subject, its cited facts or its cited fragments name. With `plain` (level 4) a
+# fact's number) and may name only catalog entities that the subject or its cited facts name. With `plain` (level 4) a
 # sentence about the facts or sources, or one nearly the same as a kept one, is dropped too.
 def parse_answer(
     content: str,
@@ -552,20 +443,15 @@ def parse_answer(
     if not isinstance(data, dict):
         parsed.failed = True
         return parsed
-    texts = [model_text(fragment.text) for fragment in request.fragments]
     # What a cited fact names: its keys and the catalog names in its statement.
     fact_keys = [
         fact.keys | frozenset(linker.terms_in(f"{fact.subject}\n{fact.object}\n{fact.body}"))
         for fact in request.facts
     ]
-    fragment_keys = [
-        frozenset(linker.terms_in(f"{fragment.heading}\n{fragment.text}"))
-        for fragment in request.fragments
-    ]
     if _titled(request.sections):
         parsed.title = group_title(
             data.get("title"),
-            frozenset({subject_key}).union(*fact_keys, *fragment_keys),
+            frozenset({subject_key}).union(*fact_keys),
             linker,
             language,
         )
@@ -592,24 +478,7 @@ def parse_answer(
                     if number not in numbers:
                         numbers.append(number)
                         allowed |= fact_keys[number - 1]
-            quotes: list[tuple[str, int, int]] = []
-            for quote in item.get("quotes") or []:
-                if not isinstance(quote, dict):
-                    continue
-                number, words = quote.get("fragment"), _text(quote.get("quote"))
-                if not (isinstance(number, int) and 1 <= number <= len(request.fragments)):
-                    continue
-                if not words or len(words) > MAX_QUOTE_CHARS:
-                    continue
-                found = locate_quote(texts[number - 1].text, words)
-                if found is None:
-                    parsed.count("quotes_not_found")
-                    continue
-                start, end = texts[number - 1].raw_span(found[0], found[1])
-                fragment = request.fragments[number - 1]
-                quotes.append((fragment.text_sha256, start, end))
-                allowed |= fragment_keys[number - 1]
-            if not numbers and not quotes:
+            if not numbers:
                 parsed.count("sentences_uncited")
                 continue
             if set(linker.terms_in(text)) - allowed:
@@ -623,14 +492,7 @@ def parse_answer(
             sentence = Sentence(
                 text,
                 tuple(request.facts[number - 1].item_id for number in numbers),
-                tuple(dict.fromkeys(quotes)),
             )
-            # A fact about a lack or an excess must be told as one.
-            cited = [request.facts[number - 1] for number in numbers]
-            if plain and any(fact.amount and words_amount(fact.body) for fact in cited):
-                if not words_amount(text):
-                    parsed.count("sentences_amount_lost")
-                    continue
             if plain and near_duplicate(sentence, accepted, section in INTRO_SLOTS):
                 parsed.count("sentences_near_duplicate")
                 continue
@@ -640,15 +502,3 @@ def parse_answer(
             parsed.count("sentences_kept")
         parsed.sections[section] = kept
     return parsed
-
-
-# Quote positions per fragment, in the format the chat highlights for facts (attributes.quotes).
-def quote_spans(answers: Iterable[ParsedAnswer]) -> dict[str, list[list[int]]]:
-    spans: dict[str, list[list[int]]] = {}
-    for answer in answers:
-        for sentences in answer.sections.values():
-            for sentence in sentences:
-                for sha, start, end in sentence.quotes:
-                    if [start, end] not in spans.setdefault(sha, []):
-                        spans[sha].append([start, end])
-    return {sha: sorted(values) for sha, values in spans.items()}

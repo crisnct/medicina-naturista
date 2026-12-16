@@ -46,7 +46,7 @@ RELATION_SECTIONS: Mapping[str, tuple[str, ...]] = {
     "uses": ("helps", "treats", "prevents"),
     "properties": ("property", "contains"),
     "usage": ("preparation", "dose"),
-    "causes": ("causes", "deficiency_causes"),
+    "causes": ("causes",),
     "contraindicated": ("contraindicated",),
     "side_effect": ("side_effect",),
     "caution": ("caution",),

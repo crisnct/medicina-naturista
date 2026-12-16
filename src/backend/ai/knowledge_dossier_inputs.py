@@ -68,7 +68,6 @@ from backend.ai.knowledge_dossiers import (
     select_proportional,
     worth_asking,
 )
-from backend.ai.knowledge_facts import model_text
 from backend.ai.knowledge_relations import BODY_RELATIONS
 from backend.ai.knowledge_repository import Fragment
 from backend.ai.knowledge_text import strip_diacritics
@@ -206,7 +205,6 @@ def dossier_fact(
         values,
         int(attributes.get("support_count") or 0),
         int(attributes.get("against_count") or 0),
-        attributes.get("edge_rejected") == "deficiency_wording",
     )
 
 
@@ -259,10 +257,7 @@ def _plan(
     asked = [request for request in requests if worth_asking(request)]
     fact_ids = dict.fromkeys(fact.item_id for request in asked for fact in request.facts)
     fact_ids.update(dict.fromkeys(listed_facts))
-    fragment_shas = dict.fromkeys(
-        fragment.text_sha256 for request in asked for fragment in request.fragments
-    )
-    fragment_shas.update(dict.fromkeys(listed_fragments))
+    fragment_shas = dict.fromkeys(listed_fragments)
     return DossierPlan(
         subject,
         tuple(sections),
@@ -807,7 +802,7 @@ def free_plans(
             documents=len({documents[sha] for sha in shas if sha in documents}),
             fragments=len(shas),
         )
-        request = build_request(FREE_SECTIONS, members, [], INTRO_FACT_CHARS, select_proportional)
+        request = build_request(FREE_SECTIONS, members, INTRO_FACT_CHARS, select_proportional)
         plans.append(
             _plan(
                 Subject(unit, "free", unit, fallback_title(members)),
@@ -835,7 +830,6 @@ def dossier_fragments(fragments: Iterable[Fragment]) -> dict[str, DossierFragmen
             fragment.heading,
             fragment.text,
             fragment.locations[0].source_relative_path,
-            len(model_text(fragment.text).text),
         )
         for fragment in fragments
     }

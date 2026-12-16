@@ -53,7 +53,6 @@ from backend.ai.knowledge_dossiers import (
     needs_retry,
     parse_answer,
     prompt_sha256,
-    quote_spans,
     response_schema,
     system_prompt,
     user_message,
@@ -274,7 +273,6 @@ class DossierBuild(StoppableBuild):
                     {
                         "text": sentence.text,
                         "facts": list(sentence.fact_ids),
-                        "quotes": [list(quote) for quote in sentence.quotes],
                     }
                     for sentence in sentences
                 )
@@ -299,7 +297,7 @@ class DossierBuild(StoppableBuild):
             "subject_type": plan.subject.kind,
             "title": name,
             "sections": sections,
-            "quotes": merge_quotes(quote_spans(answers), plan.quotes),
+            "quotes": merge_quotes(plan.quotes),
             "requests": len(plan.requests),
             "requests_failed": failed,
             "facts_total": plan.facts_total,
@@ -519,8 +517,7 @@ def write_review(
         for request, answer in zip(plan.requests, entry["answers"], strict=True):
             lines.append(
                 f"### Request {', '.join(request.sections)}: facts {len(request.facts)} of "
-                f"{request.facts_total}, fragments {len(request.fragments)} of "
-                f"{request.fragments_total}"
+                f"{request.facts_total}"
                 + (" — **failed**" if answer is not None and answer.failed else "")
             )
             lines.append("")
@@ -537,14 +534,6 @@ def write_review(
                                 f"  - fact {fact_id}: {fact.relation} {fact.subject} -> "
                                 f"{fact.object} ({fact.document_count} docs): {fact.body}"
                             )
-                    for sha, start, end in sentence.quotes:
-                        fragment = next(
-                            (f for f in request.fragments if f.text_sha256 == sha), None
-                        )
-                        quote = fragment.text[start:end] if fragment is not None else "?"
-                        lines.append(
-                            f"  - quote {sha[:10]}: {json.dumps(quote, ensure_ascii=False)}"
-                        )
             lines.append("")
     path.write_text("\n".join(lines), encoding="utf-8")
     return path
