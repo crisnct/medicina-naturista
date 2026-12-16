@@ -1150,8 +1150,6 @@ knowledge_dossier_avoid = "Ce trebuie evitat"
 # Parameters: count, name
 knowledge_dossier_prohibited = "Interzis în surse: {name} (fragmente: {count})"
 knowledge_dossier_prohibited_recommended = " · are și mențiuni favorabile"
-# Parameters: against, support, text
-knowledge_dossier_conflict = "{text} (afirmații pentru: {support}, împotrivă: {against})"
 # Parameters: name
 # Parameters: count
 knowledge_dossier_documents = "documente: {count}"
@@ -1215,15 +1213,6 @@ knowledge_theme_related = "„{name}” nu se potrivește în nicio temă, dar a
 knowledge_rule_helps_property = "Produsele cu proprietatea „{body}” ajută la {target}: {products} din {body_products} produse, {documents} documente, lift {lift}."
 # Parameters: body, body_products, documents, lift, products, target
 knowledge_rule_helps_contains = "Produsele care conțin „{body}” ajută la {target}: {products} din {body_products} produse, {documents} documente, lift {lift}."
-# Parameters: condition, product, reason
-knowledge_l4_precaution = "Precauție pentru {product} la {condition}: {reason}"
-# Parameters: condition, product, reason
-knowledge_l4_conflict = "Corpusul menționează favorabil {product} la {condition}, dar {reason}"
-# Parameters: condition, product, term
-knowledge_l4_reason_risk = "sursele spun că {product} interacționează cu {term} cu un risc (scade sau potențează efectul), iar {term} se folosește la {condition}."
-# Parameters: condition, product, warning
-knowledge_l4_warning_conflict = "Corpusul menționează favorabil {product} la {condition}, dar avertismentul existent al produsului (cunoștințe ale modelului, nu din surse) spune: „{warning}”."
-knowledge_l4_warning_conflict_source = "Corpusul menționează favorabil {product} la {condition}, dar avertismentul existent al produsului (dintr-o sursă documentară, nu din corpus) spune: „{warning}”."
 # Parameters: condition, product, reasons
 knowledge_l6_connection = "{product} ar putea ajuta la {condition}: {reasons}."
 # Parameters: condition, term, via

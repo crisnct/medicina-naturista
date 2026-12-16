@@ -23,7 +23,6 @@ from backend.ai.condition_ai import (
     with_ai_conditions,
 )
 from backend.ai.conditions import ResolvedQuery, _normalize, resolve_query
-from backend.ai.knowledge_report import merge_report_safety
 from backend.ai.message_classification import (
     KnowledgeRequest,
     MessageClassification,
@@ -42,7 +41,6 @@ from backend.core.contracts import (
     IdentifyCondition,
     ListTopHerbs,
     ListTopHerbsForCondition,
-    LoadReportConflicts,
     LoadReportHerbSafety,
     LoadReportKnowledge,
     LoadReportRanking,
@@ -350,7 +348,6 @@ class ConversationService:
     # ... the dossiers of the report's conditions in its prompt ...
     report_knowledge: LoadReportKnowledge | None = None
     # ... and the level 3 conflicts among the report's warnings.
-    report_conflicts: LoadReportConflicts | None = None
     # The report's study check (backend.ai.study_validation); None publishes without it.
     validate_studies: ValidateStudies | None = None
     # Orders the chat's products like the PDF's; None keeps the order by relevance alone.
@@ -1446,11 +1443,8 @@ class ConversationService:
             with operation_budget(self.budget(operation)):
                 # One read shared by the PDF and the chat text, so both show the same messages.
                 labels = safety_labels(sections.section_payload())
-                herb_safety = merge_report_safety(
-                    self.report_herb_safety(labels) if self.report_herb_safety is not None else (),
-                    self.report_conflicts(labels, profile)
-                    if self.report_conflicts is not None
-                    else (),
+                herb_safety = (
+                    self.report_herb_safety(labels) if self.report_herb_safety is not None else ()
                 )
                 ranking = (
                     self.report_ranking(sections.section_payload(), evidence)

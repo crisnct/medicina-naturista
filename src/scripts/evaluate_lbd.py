@@ -87,8 +87,9 @@ from backend.core.learning import DOSSIERS_LEVEL, THEMES_LEVEL
 logger = logging.getLogger("naturist.knowledge")
 
 REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l4-lbd"
-# The groups the admin reads (plan 6.2: P, K, S, N and W, the rules' hypotheses R, the gaps G).
-REVIEW_SCOPES = (*LINK_PATTERNS, "R", "W")
+# The groups the admin reads (plan 6.2: P, K, S and N, the rules' hypotheses R, the gaps G; the
+# precautions W left with N8).
+REVIEW_SCOPES = (*LINK_PATTERNS, "R")
 PATTERN_NAMES = {
     "P": "property",
     "K": "constituent",
@@ -96,8 +97,6 @@ PATTERN_NAMES = {
     "N": "analog",
     "R": "level-3 rules",
     "M": "same effect on a process or a microbe",
-    "W": "safety (precaution)",
-    "RW": "level-3 unsafe rules",
     "all": "P, K, S and N together",
 }
 EDGES_SHOWN = 2
@@ -141,8 +140,6 @@ def _path_lines(path: LinkPath, bodies: Mapping[int, str]) -> list[str]:
 
 # The patterns whose paths explain a candidate of the scope (a rule's body is a P or K path).
 def _path_patterns(scope: str) -> tuple[str, ...]:
-    if scope in ("W", "RW"):
-        return ("W",)
     if scope in ("R", "all"):
         return LINK_PATTERNS
     return (scope,)
@@ -155,17 +152,16 @@ def _candidate_lines(
     paths: Sequence[LinkPath],
     bodies: Mapping[int, str],
 ) -> list[str]:
-    conflict = " — the corpus recommends it for C (safety_conflict)" if candidate.conflict else ""
     lines = [
-        f"### {number}. {_name(candidate.product)} → {_name(candidate.condition)}{conflict}",
+        f"### {number}. {_name(candidate.product)} → {_name(candidate.condition)}",
         "",
         "[ ] useful [ ] trivial [ ] false",
         "",
         "Measures: " + ", ".join(f"{name} {value:g}" for name, value in candidate.measures.items()),
         "",
     ]
-    if candidate.scope in ("R", "RW"):
-        conclusion = "unsafe" if candidate.scope == "RW" else "helps"
+    if candidate.scope == "R":
+        conclusion = "helps"
         for rule in rules_for(scores, candidate.product, candidate.condition, conclusion)[:3]:
             lines.append(
                 f"- rule: {rule.body_relation} „{_name(rule.body)}” → {conclusion} "
@@ -513,7 +509,6 @@ def evaluate(
         known_pairs([*rows, *warned], facts, mentioned),
         themes,
         dossiers,
-        tuple(lbd_edges(warned)),
         tuple(form_edges(rows)),
     )
     result = ranker_evaluation(inputs) if holdout else None
@@ -522,7 +517,7 @@ def evaluate(
     model = result.model if result is not None else None
     kge_summary = kge_evaluation(inputs) if with_kge_evaluation else None
     began = time.monotonic()
-    graph = build_graph(inputs.edges, inputs.safety, inputs.forms)
+    graph = build_graph(inputs.edges, inputs.forms)
     scores = score(graph, inputs.known, themes, dossiers)
     counters: dict[str, Any] = {
         "l1_run_id": l1_run_id,
@@ -611,8 +606,7 @@ def general_terms_evaluation(
         lambda name: lambda done, total: None,
     )
     valid = tuple(edge for edge in inputs.edges if inputs.verdicts[edge.fact_id].usable)
-    safety = tuple(edge for edge in inputs.safety if inputs.verdicts[edge.fact_id].usable)
-    graph = build_graph(valid, safety, inputs.forms)
+    graph = build_graph(valid, inputs.forms)
     now = Evidence(
         frozenset(edge.fact_id for edge in valid if not inputs.verdicts[edge.fact_id].anchored),
         general_terms(graph),
@@ -620,9 +614,7 @@ def general_terms_evaluation(
     before = replace(now, general=frozenset(key for key in now.general if is_unlinked(key)))
     known = inputs.known.pairs()
     counted: Counter[str] = Counter()
-    lbd_inputs = LbdInputs(
-        valid, inputs.known, inputs.themes, inputs.dossier_vectors, safety, inputs.forms
-    )
+    lbd_inputs = LbdInputs(valid, inputs.known, inputs.themes, inputs.dossier_vectors, inputs.forms)
     for holdout in holdouts(lbd_inputs):
         scores = holdout.scores(lbd_inputs)
         chooser = random.Random(f"general-terms:{holdout.name}")

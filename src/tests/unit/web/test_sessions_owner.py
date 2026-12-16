@@ -117,7 +117,6 @@ class HTTPPlanTests(unittest.TestCase):
             # No published knowledge level: no routing, no dossier, no conflicts.
             route_conditions=lambda resolved: AIConditionResult(),
             report_knowledge=lambda profile: "",
-            report_conflicts=lambda labels, profile: (),
         )
 
     def login(self, client=None):

@@ -293,11 +293,8 @@ def read_inputs(
     )
     resolver = l5.Resolver(linker, list(graph.by_node))
     known = [*rows, *warned]
-    usable_graph = build_graph(
-        [edge for edge in edges if edge.fact_id in usable],
-        [edge for edge in warnings if edge.fact_id in usable],
-        form_edges(rows),
-    )
+    # The graph of level 6 (its axes key the KGE scores), without the warnings since N8.
+    usable_graph = build_graph([edge for edge in edges if edge.fact_id in usable], form_edges(rows))
     # The corpus is linked once (P4): the KGE's co-mentions and T3's windows are the same windows.
     named = named_windows(fragments, linker)
     kge_lookup = _kge_lookup(repository, l1_run_id, known, usable_graph, named, kge_key)

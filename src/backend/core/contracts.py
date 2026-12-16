@@ -478,8 +478,6 @@ RenderPDF = Callable[
 LoadReportHerbSafety = Callable[[list[str]], tuple[ReportHerbSafety, ...]]
 # The text of the level 4 dossiers of a report's conditions, for its prompt (plan 8.1); "" if none.
 LoadReportKnowledge = Callable[[ProfilePayload], str]
-# The level 3 conflicts of a report's products (its labels) and conditions (its profile).
-LoadReportConflicts = Callable[[list[str], ProfilePayload], tuple[ReportHerbSafety, ...]]
 ClassifyMessage = Callable[[str, dict[str, object]], "MessageClassification"]
 RecordReportMetrics = Callable[["ReportMetrics"], int]
 RecordReportBatchUsage = Callable[

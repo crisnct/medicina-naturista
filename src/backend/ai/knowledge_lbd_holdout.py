@@ -2,9 +2,8 @@
 
 Pure functions; no model and no database. Each book that alone supports at least
 HOLDOUT_MIN_PAIRS uses is left out in turn (its documents leave every edge, every known link and
-every co-mention), the discovery scores the rest, and the uses only that book states (and, for the
-safety scopes, the warnings only it states) are looked for in every scope's ranking by every
-measure: recall@50, recall@200 and the mean reciprocal rank, against what a random ranking of the
+every co-mention), the discovery scores the rest, and the uses only that book states are looked for
+in every scope's ranking by every measure: recall@50, recall@200 and the mean reciprocal rank, against what a random ranking of the
 unknown pairs would find. Then HOLDOUT_SHARE of the pairs with several books are hidden at random
 (their co-mentions too, or nothing hidden could be found). The winner of each scope is its best
 measure on both sets together (pairs found at 200, then MRR), never a leaky one.
@@ -23,7 +22,6 @@ import numpy as np
 from backend.ai.knowledge_lbd import (
     HYPOTHESIS_SCOPES,
     LEAKY_MEASURES,
-    SAFETY_SCOPES,
     SCOPES,
     Graph,
     Known,
@@ -36,7 +34,7 @@ from backend.ai.knowledge_lbd import (
     scope_measures,
     score,
 )
-from backend.ai.knowledge_relations import POSITIVE_RELATIONS, UNSAFE_RELATIONS
+from backend.ai.knowledge_relations import POSITIVE_RELATIONS
 from backend.ai.knowledge_rules import (
     HOLDOUT_MIN_PAIRS,
     HOLDOUT_SEED,
@@ -49,14 +47,13 @@ TOP_K = (50, 200)
 @dataclass(frozen=True)
 class LbdInputs:
     """Everything the discovery reads: the usable edges, the known pairs, the level-5 themes of the
-    conditions and the level-4 dossier vectors; the usable warnings (`safety`) and the `form_of`
-    edges (`forms`) as knowledge_lbd.build_graph takes them."""
+    conditions and the level-4 dossier vectors; the `form_of` edges (`forms`) as
+    knowledge_lbd.build_graph takes them."""
 
     edges: tuple[LbdEdge, ...]
     known: Known
     themes: Mapping[str, str]
     dossiers: Mapping[str, np.ndarray]
-    safety: tuple[LbdEdge, ...] = ()
     forms: tuple[LbdEdge, ...] = ()
 
 
@@ -174,14 +171,12 @@ def hidden_flats(
 
 def _tally(tallies: dict[str, Tally], scores: Scores, holdout: Holdout) -> None:
     for scope in SCOPES:
-        safety = scope in SAFETY_SCOPES
-        wanted = holdout.hidden_unsafe if safety else holdout.hidden
-        if wanted:
+        if holdout.hidden:
             record(
                 tallies[scope],
                 scores,
-                wanted,
-                scores.warned if safety else scores.known,
+                holdout.hidden,
+                scores.known,
                 scores.candidates[scope],
                 {measure: ranking(scores, scope, measure) for measure in scope_measures(scope)},
             )
@@ -216,15 +211,13 @@ class Holdout:
     edges: tuple[LbdEdge, ...]
     known: Known
     hidden: set[Pair]
-    hidden_unsafe: set[Pair]
-    safety: tuple[LbdEdge, ...] = ()
 
     @property
     def shared(self) -> bool:
         return self.name == SHARED
 
     def graph(self, inputs: LbdInputs) -> Graph:
-        return build_graph(self.edges, self.safety, inputs.forms)
+        return build_graph(self.edges, inputs.forms)
 
     def scores(self, inputs: LbdInputs) -> Scores:
         return score(self.graph(inputs), self.known, inputs.themes, inputs.dossiers)
@@ -246,23 +239,18 @@ def _without(edges: Sequence[LbdEdge], book: str) -> tuple[LbdEdge, ...]:
 # pairs hidden at random (the last one, named SHARED).
 def holdouts(inputs: LbdInputs) -> Iterator[Holdout]:
     helps = _uses(inputs.edges, POSITIVE_RELATIONS)
-    unsafe = _uses(inputs.safety, UNSAFE_RELATIONS)
-    alone, alone_unsafe = _alone(helps), _alone(unsafe)
+    alone = _alone(helps)
     for book in sorted(book for book, pairs in alone.items() if len(pairs) >= HOLDOUT_MIN_PAIRS):
         yield Holdout(
             book,
             _without(inputs.edges, book),
             inputs.known.without(document=book),
             alone[book],
-            alone_unsafe.get(book, set()),
-            _without(inputs.safety, book),
         )
     chooser = random.Random(HOLDOUT_SEED)
     shared = sorted(pair for pair, documents in helps.items() if len(documents) > 1)
-    shared_unsafe = sorted(pair for pair, documents in unsafe.items() if len(documents) > 1)
     chosen = set(chooser.sample(shared, int(len(shared) * HOLDOUT_SHARE)))
-    chosen_unsafe = set(chooser.sample(shared_unsafe, int(len(shared_unsafe) * HOLDOUT_SHARE)))
-    if chosen or chosen_unsafe:
+    if chosen:
         yield Holdout(
             SHARED,
             tuple(
@@ -270,14 +258,8 @@ def holdouts(inputs: LbdInputs) -> Iterator[Holdout]:
                 for edge in inputs.edges
                 if not ((edge.src, edge.dst) in chosen and edge.relation in POSITIVE_RELATIONS)
             ),
-            inputs.known.without(pairs=frozenset(chosen | chosen_unsafe)),
+            inputs.known.without(pairs=frozenset(chosen)),
             chosen,
-            chosen_unsafe,
-            tuple(
-                edge
-                for edge in inputs.safety
-                if not ((edge.src, edge.dst) in chosen_unsafe and edge.relation in UNSAFE_RELATIONS)
-            ),
         )
 
 
@@ -305,6 +287,5 @@ def holdout_evaluation(
         "by_shared_pairs": pairs_summary,
         "winners": _winners(books_summary, pairs_summary),
         "hypothesis_scopes": list(HYPOTHESIS_SCOPES),
-        "safety_scopes": list(SAFETY_SCOPES),
         "seconds": round(time.monotonic() - started, 1),
     }

@@ -17,7 +17,6 @@ from backend.core.contracts import (
     IdentifyCondition,
     ListTopHerbs,
     ListTopHerbsForCondition,
-    LoadReportConflicts,
     LoadReportHerbSafety,
     LoadReportKnowledge,
     LoadReportRanking,
@@ -78,7 +77,6 @@ class Dependencies:
     # The knowledge levels at answer time (ai/knowledge_report.py); None uses the published ones.
     route_conditions: IdentifyCondition | None = None
     report_knowledge: LoadReportKnowledge | None = None
-    report_conflicts: LoadReportConflicts | None = None
     # The report's study check; None (tests, no study source enabled) publishes without it.
     validate_studies: ValidateStudies | None = None
     study_cache: ManageStudyCache | None = None

@@ -1293,15 +1293,7 @@ def notify_finished(repository: KnowledgeRepository, summary: Mapping[str, Any])
     )
     if level != 6:
         return
-    conflicts = int(summary.get("derived_safety_conflict", 0)) + int(
-        summary.get("written_safety_conflict", 0)
-    )
-    if conflicts:
-        repository.notify(
-            "safety_conflicts_new",
-            {"language": language, "count": conflicts},
-            f"conflicts:{run_id}",
-        )
+    # Level 6 writes no safety conflicts since N8 (plan 2026-12-15): no `safety_conflicts_new`.
     rejected = int(summary.get("candidates_rejected", 0))
     total = rejected + sum(
         int(count) for name, count in summary.items() if name.startswith("written_")

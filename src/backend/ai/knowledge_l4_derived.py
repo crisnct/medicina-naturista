@@ -1,6 +1,6 @@
-"""Level 6's items worded by the code, never by the model (plan 6.1, gate of E11c): the precautions of
-a path through an interaction, the conflicts between a product's published warnings and a condition
-it would help, and the research gaps.
+"""Level 6's items worded by the code, never by the model (plan 6.1, gate of E11c): the research gaps
+and the connections (X1). The precautions and the warning conflicts were removed with the negative
+output of levels 3-7 (plan 2026-12-15, N8); the warnings remain filters only (against_pairs).
 
 Pure functions (the texts are the only thing read)."""
 
@@ -21,17 +21,15 @@ from backend.ai.knowledge_l4 import (
     MAX_CHAINS_PICKED,
     MAY_CAUSE_WORDS,
     OUTPUT_VERSION,
-    PATH_PRECAUTIONS,
-    WARNING_CONFLICTS,
     CandidateInput,
     Sample,
     display_key,
     plain,
     unit_key,
 )
-from backend.ai.knowledge_l4_chains import Chain, Evidence, name_of
+from backend.ai.knowledge_l4_chains import Chain, name_of
 from backend.ai.knowledge_l4_validation import normalized
-from backend.ai.knowledge_lbd import Graph, Scores
+from backend.ai.knowledge_lbd import Graph
 from backend.ai.knowledge_relations import POSITIVE_RELATIONS
 from backend.ai.knowledge_text import sha256_text
 from backend.core.language import Language
@@ -59,74 +57,6 @@ class Derived:
 
 def _t(language: Language, key: str, **params: Any) -> str:
     return plain(tr(f"conversation.{key}", **params), language)
-
-
-# A precaution's text, or a safety conflict's when the corpus recommends the product for the
-# condition: the same reason after either opening.
-def _caution_text(
-    language: Language, conflict: bool, product: str, condition: str, reason: str
-) -> str:
-    key = "knowledge_l4_conflict" if conflict else "knowledge_l4_precaution"
-    return _t(language, key, product=product, condition=condition, reason=reason)
-
-
-def _recommended(graph: Graph, product: str, condition: str) -> bool:
-    return any(
-        edge.relation in POSITIVE_RELATIONS for edge in graph.by_pair.get((product, condition), ())
-    )
-
-
-def path_precautions(
-    scores: Scores,
-    linker: CatalogLinker,
-    language: Language,
-    limit: int = PATH_PRECAUTIONS,
-    evidence: Evidence = Evidence(),
-) -> list[Derived]:
-    """The interactions of pattern W on the validated graph (an `interacts` edge worded as a risk and
-    anchored by the strict relations, with a term that an anchored edge says helps with the
-    condition): a precaution, or a safety conflict when the corpus recommends the product for the
-    condition. The warnings about a term the condition causes give none: they read as false ("cere
-    prudenta in operatii, iar operatii apare la Boala celiaca"; plan 2026-12-12, D3)."""
-    graph = scores.graph
-    found: list[Derived] = []
-    for candidate in lbd.candidates(scores, "W", int(scores.candidates["W"].sum())):
-        paths = [
-            path
-            for path in lbd.link_paths(graph, candidate.product, candidate.condition, ("W",))
-            if path.first[0].relation == "interacts"
-            and any(evidence.anchored(edge) for edge in path.second)
-        ]
-        if not paths:
-            continue
-        path = paths[0]
-        product = display_key(candidate.product, linker, language)
-        condition = display_key(candidate.condition, linker, language)
-        term = display_key(path.term, linker, language)
-        reason = _t(
-            language, "knowledge_l4_reason_risk", product=product, condition=condition, term=term
-        )
-        conflict = _recommended(graph, candidate.product, candidate.condition)
-        text = _caution_text(language, conflict, product, condition, reason)
-        edges = [*path.first, *[edge for edge in path.second if evidence.anchored(edge)][:2]]
-        found.append(
-            Derived(
-                "safety_conflict" if conflict else "precaution",
-                candidate.product,
-                candidate.condition,
-                text,
-                {
-                    "source": "path",
-                    "term": path.term,
-                    "edges": [[e.src, e.relation, e.dst, e.fact_id] for e in edges],
-                    "report": conflict,
-                },
-                tuple(dict.fromkeys(edge.fact_id for edge in edges)),
-            )
-        )
-        if len(found) >= limit:
-            break
-    return found
 
 
 _SENTENCES = re.compile(r"(?<=[.!?;])\s+|\n+")
@@ -220,74 +150,6 @@ def against_pairs(
                 (product, condition) for condition in named if _against(text, condition, linker)
             }
     return found
-
-
-def warning_conflicts(
-    graph: Graph,
-    warnings: Mapping[str, Sequence[tuple[str, str, str]]],
-    linker: CatalogLinker,
-    language: Language,
-    limit: int = WARNING_CONFLICTS,
-    evidence: Evidence = Evidence(),
-) -> list[Derived]:
-    """A use the corpus recommends (an anchored edge) against an existing contraindication or
-    warning of the product that names the condition by one of its catalog names ("obstructie
-    bronsica" is no "Bronsita"), unless it only warns about too much of the product or only says
-    that it may cause the condition (_against; plan 6.1, origin `warning`): the warning is quoted verbatim and labelled by where it comes from, the
-    model's knowledge or a documentary source (`warnings` are (kind, text, origin))."""
-    found: list[Derived] = []
-    for (product, condition), edges in sorted(graph.by_pair.items()):
-        if not (product.startswith("herb:") and condition.startswith("condition:")):
-            continue
-        uses = [
-            edge
-            for edge in edges
-            if edge.relation in POSITIVE_RELATIONS and evidence.anchored(edge)
-        ]
-        if not uses:
-            continue
-        against = [
-            (kind, text, origin)
-            for kind, text, origin in warnings.get(product, ())
-            if kind in ("contraindication", "warning") and _against(text, condition, linker)
-        ]
-        if not against:
-            continue
-        _kind, warning, warning_origin = against[0]
-        found.append(
-            Derived(
-                "safety_conflict",
-                product,
-                condition,
-                _t(
-                    language,
-                    "knowledge_l4_warning_conflict_source"
-                    if warning_origin == "source"
-                    else "knowledge_l4_warning_conflict",
-                    product=display_key(product, linker, language),
-                    condition=display_key(condition, linker, language),
-                    warning=warning,
-                ),
-                {
-                    "source": "warning",
-                    "warnings": [
-                        {"kind": kind, "text": text, "origin": origin}
-                        for kind, text, origin in against
-                    ],
-                    "edges": [[e.src, e.relation, e.dst, e.fact_id] for e in uses],
-                    "report": True,
-                },
-                tuple(dict.fromkeys(edge.fact_id for edge in uses)),
-                origin="warning",
-            )
-        )
-    found.sort(
-        key=lambda item: (
-            -sum(len(e.documents) for e in graph.by_pair[(item.product or "", item.condition)]),
-            item.unit,
-        )
-    )
-    return found[:limit]
 
 
 def gap_items(

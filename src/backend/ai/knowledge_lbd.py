@@ -27,7 +27,7 @@ from backend.ai.knowledge_consolidation import (
 )
 from backend.ai.knowledge_facts import split_windows
 from backend.ai.knowledge_l4_validation import MIN_SHORT_FORM, mentions, normalized
-from backend.ai.knowledge_relations import POSITIVE_RELATIONS, SAFETY_RELATIONS, UNSAFE_RELATIONS
+from backend.ai.knowledge_relations import POSITIVE_RELATIONS, SAFETY_RELATIONS
 from backend.ai.knowledge_rules import (
     PREPARATION_FORMS,
     Rule,
@@ -44,8 +44,6 @@ if TYPE_CHECKING:
 
 Pair = tuple[str, str]
 
-# What a warning of pattern W stands on: the product is contraindicated or cautioned in B.
-WARNING_RELATIONS = frozenset({"contraindicated", "caution"})
 # The properties that harm: never the link term of a chain, of a rule or of an analogy's wording,
 # and never a term an analogy or the KGE space may learn from. Shared with a product that helps,
 # they read as a reason to use a dangerous plant ("Cucuta ar putea ajuta la Amigdalita deoarece
@@ -76,12 +74,12 @@ def harmful(key: str) -> bool:
     return root_key(key.split(":", 1)[-1]) in HARMFUL_ROOTS
 
 
-# The scopes ranked for hypotheses (`helps`) and for precautions (`unsafe`); `all` is P, K, S
-# N and M together, R and RW the predictions of the level-5 rules.
+# The scopes ranked for hypotheses (`helps`); `all` is P, K, S, N and M together, R the predictions
+# of the level-5 rules. The precaution scopes W and RW were removed with the negative output of
+# levels 3-7 (plan 2026-12-15, N8).
 LINK_PATTERNS = ("P", "K", "S", "N", "M")
 HYPOTHESIS_SCOPES = (*LINK_PATTERNS, "R", "all")
-SAFETY_SCOPES = ("W", "RW")
-SCOPES = HYPOTHESIS_SCOPES + SAFETY_SCOPES
+SCOPES = HYPOTHESIS_SCOPES
 PATH_MEASURES = ("ltc", "amw", "adamic_adar", "profile_cosine", "dossier_cosine", "context")
 MEASURES = PATH_MEASURES + ("rule_lift",)
 # The rules' scopes have no link terms of their own: their `ltc` counts the rules.
@@ -90,8 +88,7 @@ RULE_MEASURES = ("rule_lift", "ltc", "profile_cosine", "dossier_cosine", "contex
 # figures on hidden pairs are optimistic and they never win the evaluation.
 LEAKY_MEASURES = frozenset({"dossier_cosine"})
 # The measure each scope is ranked by: the winner of the hidden-sources evaluation on Romanian
-# (plan 6.2; scripts.evaluate_lbd on L3 run 29, 2026-12-01, both hidden sets together). W and RW
-# found next to nothing hidden (268 warnings, 11 reachable), so theirs is not a measured choice.
+# (plan 6.2; scripts.evaluate_lbd on L3 run 29, 2026-12-01, both hidden sets together).
 # `all`, the ranking of level 6, is the learned link prediction (KGE, knowledge_kge) by the
 # admin's choice (2026-12-07, D21), in place of Adamic-Adar: on L3 run 52 it found 64 hidden pairs
 # at 200 on validation against 45, 17 against 16 on the books and 21 against 16 on the shared pairs,
@@ -109,8 +106,6 @@ RANKING_MEASURES: Mapping[str, str] = {
     "M": "ltc",
     "R": "context",
     "all": KGE_MEASURE,
-    "W": "amw",
-    "RW": "profile_cosine",
 }
 # Terms that link anything to anything (plan 6.2; the path measures weigh the rest down), and the
 # forms of preparation ("tinctura"), normalized.
@@ -440,9 +435,9 @@ def _boolean(matrix: sparse.spmatrix) -> sparse.csr_matrix:
 @dataclass
 class Graph:
     """The usable edges as sparse matrices: products (rows of A) x nodes (B) x conditions (C),
-    weights levelled. `matrices` names each edge family (see build_graph). `safety` (the warnings,
-    facts without an edge) feeds only pattern W and the unsafe rules, `forms` only the KGE: neither
-    counts in the degrees, the pairs or the neighbours."""
+    weights levelled. `matrices` names each edge family (see build_graph). `forms` feeds only the
+    KGE: it counts in neither the degrees, the pairs nor the neighbours. The warnings are no part of
+    it since N8 (plan 2026-12-15): they are filters only (Known)."""
 
     edges: tuple[LbdEdge, ...]
     products: _Axis
@@ -455,9 +450,7 @@ class Graph:
     by_pair: dict[Pair, list[LbdEdge]] = field(default_factory=dict)
     into: dict[str, list[LbdEdge]] = field(default_factory=dict)
     out: dict[str, list[LbdEdge]] = field(default_factory=dict)
-    safety: tuple[LbdEdge, ...] = ()
     forms: tuple[LbdEdge, ...] = ()
-    warnings_of: dict[str, list[LbdEdge]] = field(default_factory=dict)
 
 
 # Which edges each matrix holds, as (source kinds, relations, target kinds, rows, columns): rows
@@ -534,39 +527,12 @@ _FAMILIES: Mapping[str, tuple[frozenset[str], frozenset[str], frozenset[str], st
         "node",
         "condition",
     ),
-    "interacts": (
-        frozenset({"herb"}),
-        frozenset({"interacts"}),
-        UNLINKED_KINDS | {"herb"},
-        "product",
-        "node",
-    ),
-    "warns": (
-        frozenset({"herb"}),
-        WARNING_RELATIONS,
-        UNLINKED_KINDS | {"condition"},
-        "product",
-        "node",
-    ),
-    "unsafe": (
-        frozenset({"herb"}),
-        UNSAFE_RELATIONS,
-        frozenset({"condition"}),
-        "product",
-        "condition",
-    ),
 }
 
 
-# The families read from the warnings (`safety`), never from the edges.
-SAFETY_FAMILIES = frozenset({"interacts", "warns", "unsafe"})
-
-
-def build_graph(
-    edges: Sequence[LbdEdge], safety: Sequence[LbdEdge] = (), forms: Sequence[LbdEdge] = ()
-) -> Graph:
+def build_graph(edges: Sequence[LbdEdge], forms: Sequence[LbdEdge] = ()) -> Graph:
     products, conditions, nodes = _Axis(), _Axis(), _Axis()
-    for edge in (*edges, *safety):
+    for edge in edges:
         for key in (edge.src, edge.dst):
             nodes.add(key)
             if _kind(key) == "herb":
@@ -577,13 +543,12 @@ def build_graph(
     entries: dict[str, dict[tuple[int, int], float]] = {name: {} for name in _FAMILIES}
     neighbours: dict[int, set[int]] = {}
     graph = Graph(tuple(edges), products, conditions, nodes, {}, np.zeros(0), {})
-    graph.safety, graph.forms = tuple(safety), tuple(forms)
+    graph.forms = tuple(forms)
 
-    def enter(edge: LbdEdge, warning: bool) -> None:
+    def enter(edge: LbdEdge) -> None:
         for name, (sources, relations, targets, rows, columns) in _FAMILIES.items():
             if (
-                (name in SAFETY_FAMILIES) != warning
-                or edge.relation not in relations
+                edge.relation not in relations
                 or _kind(edge.src) not in sources
                 or _kind(edge.dst) not in targets
                 or (name == "property" and body_pattern(edge.relation, edge.dst) != "P")
@@ -592,9 +557,6 @@ def build_graph(
             cell = (axes[rows].at[edge.src], axes[columns].at[edge.dst])
             entries[name][cell] = max(entries[name].get(cell, 0.0), edge.weight)
 
-    for edge in safety:
-        graph.warnings_of.setdefault(edge.src, []).append(edge)
-        enter(edge, True)
     for edge in edges:
         source, target = nodes.at[edge.src], nodes.at[edge.dst]
         neighbours.setdefault(source, set()).add(target)
@@ -602,7 +564,7 @@ def build_graph(
         graph.by_pair.setdefault((edge.src, edge.dst), []).append(edge)
         graph.out.setdefault(edge.src, []).append(edge)
         graph.into.setdefault(edge.dst, []).append(edge)
-        enter(edge, False)
+        enter(edge)
     for name, (_, _, _, rows, columns) in _FAMILIES.items():
         graph.matrices[name] = _sparse(entries[name], (len(axes[rows]), len(axes[columns])))
     graph.degree = np.array([len(neighbours.get(index, ())) for index in range(len(nodes))])
@@ -803,10 +765,6 @@ def pattern_parts(graph: Graph) -> dict[str, list[tuple[Any, Any, Any]]]:
             through(matrices["inhibits"]),
             through(matrices["against"], matrices["infects"]),
         ],
-        "W": [
-            (matrices["interacts"], helps, None),
-            (matrices["warns"], matrices["symptom"], None),
-        ],
     }
 
 
@@ -829,7 +787,6 @@ class Scores:
     measures: dict[str, dict[str, np.ndarray]]
     candidates: dict[str, np.ndarray]
     known: np.ndarray
-    warned: np.ndarray
     rules: list[Rule]
 
 
@@ -905,15 +862,12 @@ def score(
     # The graph's edges are already without conflict: one source for, none against, no weights.
     rules = mine_rules(
         rule_edges(
-            (e.src, e.relation, e.dst, e.documents, e.fact_id, 1, 0, 0.0, 0.0)
-            for e in (*graph.edges, *graph.safety)
+            (e.src, e.relation, e.dst, e.documents, e.fact_id, 1, 0, 0.0, 0.0) for e in graph.edges
         )
     )
     helps_lift, helps_count = _rule_matrices(graph, rules, "helps")
-    unsafe_lift, unsafe_count = _rule_matrices(graph, rules, "unsafe")
     empty = np.zeros_like(helps_lift)
     paths["R"] = _Paths(helps_count, empty, empty, empty)
-    paths["RW"] = _Paths(unsafe_count, empty, empty, empty)
     profile = _profile_cosine(graph)
     dossier = _dossier_cosine(graph, dossiers)
     in_theme = np.zeros_like(helps_lift, dtype=bool)
@@ -922,7 +876,6 @@ def score(
         reach = (_boolean(graph.matrices["treats"]) @ themed.membership).toarray() > 0
         in_theme[:, has_theme] = reach[:, themed.of[has_theme]]
     known_pairs = _pair_matrix(graph, known.pairs())
-    warned = _pair_matrix(graph, known.warned_pairs())
     measures: dict[str, dict[str, np.ndarray]] = {}
     candidates: dict[str, np.ndarray] = {}
     for scope, counted in paths.items():
@@ -931,7 +884,6 @@ def score(
             amw = np.where(ltc > 0, counted.min_weight / np.where(ltc > 0, ltc, 1), 0.0)
             themed_share = np.where(ltc > 0, counted.themed / np.where(ltc > 0, ltc, 1), 0.0)
         context = np.where(has_theme[None, :], (in_theme + themed_share) / 2, 0.0)
-        safety = scope in SAFETY_SCOPES
         measures[scope] = {
             "ltc": ltc,
             "amw": amw,
@@ -939,10 +891,10 @@ def score(
             "profile_cosine": profile,
             "dossier_cosine": dossier,
             "context": context,
-            "rule_lift": unsafe_lift if safety else helps_lift,
+            "rule_lift": helps_lift,
         }
-        candidates[scope] = (ltc > 0) & ~(warned if safety else known_pairs)
-    return Scores(graph, measures, candidates, known_pairs, warned, rules)
+        candidates[scope] = (ltc > 0) & ~known_pairs
+    return Scores(graph, measures, candidates, known_pairs, rules)
 
 
 def _sum_paths(found: Sequence[_Paths], graph: Graph) -> _Paths:
@@ -953,7 +905,7 @@ def _sum_paths(found: Sequence[_Paths], graph: Graph) -> _Paths:
 
 
 def scope_measures(scope: str) -> tuple[str, ...]:
-    return RULE_MEASURES if scope in ("R", "RW") else MEASURES
+    return RULE_MEASURES if scope == "R" else MEASURES
 
 
 # The measures a pair of the scope shows: the scope's, and the KGE score when the run added it.
@@ -1017,8 +969,6 @@ class Candidate:
     measures: dict[str, float]
     # The patterns with a path for the pair (for `all`, which of LINK_PATTERNS).
     patterns: tuple[str, ...]
-    # A precaution about a use the corpus recommends (a `safety_conflict`, plan 6.1).
-    conflict: bool
 
 
 # The scope's first `limit` candidates by its ranking measure; those `skip` names (product,
@@ -1033,7 +983,6 @@ def candidates(
     graph = scores.graph
     order = ranking(scores, scope, measure or RANKING_MEASURES[scope])
     columns = len(graph.conditions)
-    treats = graph.matrices["treats"]
     found: list[Candidate] = []
     for rank, flat in enumerate(order if skip is not None else order[:limit], start=1):
         if len(found) >= limit:
@@ -1060,7 +1009,6 @@ def candidates(
                     for name in pair_measure_names(scores, scope)
                 },
                 patterns,
-                scope in SAFETY_SCOPES and treats[row, column] > 0,
             )
         )
     return found
@@ -1106,7 +1054,7 @@ def link_paths(
     graph: Graph,
     product: str,
     condition: str,
-    patterns: Iterable[str] = (*LINK_PATTERNS, "W"),
+    patterns: Iterable[str] = LINK_PATTERNS,
     limit: int = MAX_PATHS,
 ) -> list[LinkPath]:
     found: list[LinkPath] = []
@@ -1149,18 +1097,6 @@ def link_paths(
             if symptom:
                 weight = min(edge.weight, max(e.weight for e in symptom))
                 found.append(LinkPath("S", term, (edge,), symptom, weight))
-    for edge in graph.warnings_of.get(product, ()):
-        term = edge.dst
-        if edge.relation == "interacts":
-            direct = _positive(graph.by_pair.get((term, condition), ()))
-            if direct:
-                weight = min(edge.weight, max(e.weight for e in direct))
-                found.append(LinkPath("W", term, (edge,), direct, weight))
-        if edge.relation in WARNING_RELATIONS:
-            symptom = _symptom(graph, term, condition)
-            if symptom:
-                weight = min(edge.weight, max(e.weight for e in symptom))
-                found.append(LinkPath("W", term, (edge,), symptom, weight))
     row = graph.products.at.get(product)
     for other, similarity, _ in graph.analogs.get(row, []) if row is not None else []:
         analog = graph.products.keys[other]

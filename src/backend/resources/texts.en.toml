@@ -1121,8 +1121,6 @@ knowledge_dossier_avoid = "What to avoid"
 # Parameters: count, name
 knowledge_dossier_prohibited = "Prohibited in the sources: {name} (fragments: {count})"
 knowledge_dossier_prohibited_recommended = " · also has favorable mentions"
-# Parameters: against, support, text
-knowledge_dossier_conflict = "{text} (claims for: {support}, against: {against})"
 # Parameters: name
 # Parameters: count
 knowledge_dossier_documents = "documents: {count}"
@@ -1186,15 +1184,6 @@ knowledge_theme_related = "\"{name}\" fits no theme, but shares characteristic p
 knowledge_rule_helps_property = "The products with the property \"{body}\" help with {target}: {products} of {body_products} products, {documents} documents, lift {lift}."
 # Parameters: body, body_products, documents, lift, products, target
 knowledge_rule_helps_contains = "The products that contain \"{body}\" help with {target}: {products} of {body_products} products, {documents} documents, lift {lift}."
-# Parameters: condition, product, reason
-knowledge_l4_precaution = "Precaution for {product} in {condition}: {reason}"
-# Parameters: condition, product, reason
-knowledge_l4_conflict = "The corpus mentions {product} favorably for {condition}, but {reason}"
-# Parameters: condition, product, term
-knowledge_l4_reason_risk = "the sources say that {product} interacts with {term} with a risk (it lowers or strengthens the effect), and {term} is used for {condition}."
-# Parameters: condition, product, warning
-knowledge_l4_warning_conflict = "The corpus mentions {product} favorably for {condition}, but the product's existing warning (model knowledge, not from the sources) says: \"{warning}\"."
-knowledge_l4_warning_conflict_source = "The corpus mentions {product} favorably for {condition}, but the product's existing warning (from a documentary source, not from the corpus) says: \"{warning}\"."
 # Parameters: condition, product, reasons
 knowledge_l6_connection = "{product} could help with {condition}: {reasons}."
 # Parameters: condition, term, via

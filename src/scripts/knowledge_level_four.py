@@ -1,5 +1,6 @@
-"""Level 6 of the multilevel knowledge: hypotheses, connections, precautions, safety conflicts and
-research gaps, deduced from the published levels (plan 6, stage E11c).
+"""Level 6 of the multilevel knowledge: hypotheses, connections and research gaps, deduced from the
+published levels (plan 6, stage E11c). Its precautions and safety conflicts were removed with the
+negative output of levels 3-7 (plan 2026-12-15, N8): the warnings are filters only.
 
 Started by scripts.build_knowledge --level 6 (from the learning popup through the LLM host agent).
 It reads the graph of the level 3 that the published level 5 was built on, validates every edge
@@ -12,12 +13,12 @@ candidates (two samples each, two more when the first do not agree, then Chain-o
 hypotheses as a signal; knowledge_l4). The model's server starts only after the KGE training.
 The items of the published level 6 are carried: their chains checked again on the new graph by the
 rules of a new sample, searched again in the level-0 windows (check 6: supported, contradicted or no
-evidence) and kept up to a cap, the weakest without evidence leaving first. The precautions, safety conflicts and gaps are worded by the code
-at every run. The items are embedded, near duplicates removed and the language's run published
+evidence) and kept up to a cap, the weakest without evidence leaving first. The gaps are worded by
+the code at every run. The items are embedded, near duplicates removed and the language's run published
 atomically. A stopped run continues on the next start with the units it has not written and the
 hidden-sources figures it already has. A sample
 run (--sample N: N candidates for the model) writes an unpublished run and a review file with the
-edges the validation rejected, the statements and the precautions to judge (the gates of E11c).
+edges the validation rejected, the statements and the gaps to judge (the gates of E11c).
 """
 
 from __future__ import annotations
@@ -30,7 +31,6 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextlib import ExitStack
 from dataclasses import dataclass, field, replace
-from itertools import zip_longest
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -54,7 +54,6 @@ from backend.ai.knowledge_l4 import (
     NEW_CONNECTIONS,
     NEW_HYPOTHESES,
     NEW_RULE_HYPOTHESES,
-    SAFETY_KINDS,
     SAMPLES,
     VERIFICATION,
     VERIFIED_KINDS,
@@ -100,8 +99,6 @@ from backend.ai.knowledge_l4_derived import (
     derived_attributes,
     derived_input_sha,
     gap_items,
-    path_precautions,
-    warning_conflicts,
 )
 from backend.ai.knowledge_l4_research import picked, research
 from backend.ai.knowledge_l4_validation import (
@@ -160,7 +157,6 @@ REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l4-samp
 PREPARING_SECONDS = 3.0
 # What a sample run lists for the admin's verdict (plan 9.3, the gates of E11c).
 EDGES_REVIEWED = 30
-PRECAUTIONS_REVIEWED = 30
 # The steps of the discovery, in order (the popup shows them while no candidate is counted).
 STEPS = ("graph", "validation", "evaluation", "kge", "candidates")
 # How long a run waits for the admin's answer when the GPU memory is short for the KGE training
@@ -205,12 +201,10 @@ class Inputs:
     dossier_vectors: dict[str, Any]
     fragments: dict[str, Fragment]
     rule_ids: dict[str, int]
-    warnings: dict[str, list[tuple[str, str, str]]]
     windows: list[NamedWindow]
     # The words of the corpus (knowledge_l4.words_of).
     vocabulary: frozenset[str]
-    # The warnings and the `form_of` edges, apart from the edges (knowledge_lbd.build_graph).
-    safety: tuple[LbdEdge, ...] = ()
+    # The `form_of` edges, apart from the edges (knowledge_lbd.build_graph).
     forms: tuple[LbdEdge, ...] = ()
     scores: Any = None
     undecided: frozenset[int] = frozenset()
@@ -630,8 +624,9 @@ def read_inputs(
     counters["seconds_graph"] = round(time.monotonic() - started, 1)
     step("validation")(0, 0)
     began = time.monotonic()
-    edges, safety = tuple(lbd_edges(rows)), tuple(lbd_edges(warned))
-    read = (*edges, *safety)
+    # The level-3 warnings are filters only (the known pairs, N10): no part of the graph (N8).
+    edges = tuple(lbd_edges(rows))
+    read = edges
     texts = {fragment.text_sha256: fragment.text for fragment in fragments}
     passages = {
         fact_id: [in_sentence(passage, texts.get(passage.fragment)) for passage in found]
@@ -649,7 +644,6 @@ def read_inputs(
     usable = sum(1 for verdict in verdicts.values() if verdict.usable)
     counters["validation"] = {
         "edges": len(edges),
-        "warnings": len(safety),
         "usable": usable,
         "usable_unanchored": sum(
             1 for verdict in verdicts.values() if verdict.usable and not verdict.anchored
@@ -677,10 +671,8 @@ def read_inputs(
         repository.dossier_vectors(l2_run_id),
         {fragment.text_sha256: fragment for fragment in fragments},
         repository.rule_items(l3_run_id),
-        warnings,
         windows,
         frozenset(word for text in texts.values() for word in words_of(text)),
-        safety,
         tuple(form_edges(rows)),
     )
 
@@ -717,7 +709,7 @@ def write_review(
     path = REVIEW_DIR / f"{language}-run{run_id}.md"
     rejected = [
         edge
-        for edge in (*inputs.edges, *inputs.safety)
+        for edge in inputs.edges
         if not inputs.verdicts[edge.fact_id].usable
         and {"not_anchored", "reversed"} & set(inputs.verdicts[edge.fact_id].reasons())
     ]
@@ -785,24 +777,6 @@ def write_review(
         failures = Counter(sample.failure for sample in plan.samples if not sample.valid)
         if failures:
             lines.append(f"- samples rejected: {dict(failures)}")
-        lines.append("")
-    by_source: dict[str, list[Derived]] = {}
-    for item in derived:
-        if item.kind in SAFETY_KINDS:
-            by_source.setdefault(str(item.attributes.get("source")), []).append(item)
-    precautions = [
-        item for group in zip_longest(*by_source.values()) for item in group if item is not None
-    ][:PRECAUTIONS_REVIEWED]
-    lines += [f"## {len(precautions)} precautions: useful, trivial or false?", ""]
-    for number, item in enumerate(precautions, start=1):
-        lines += [
-            f"### W{number}. [{item.kind}, {item.attributes.get('source')}"
-            f"{', report' if item.attributes.get('report') else ''}] {item.body}",
-            "",
-            "[ ] useful [ ] trivial [ ] false",
-            "",
-        ]
-        lines += _edge_lines(item.attributes.get("edges") or [], inputs.passages, bodies)
         lines.append("")
     gaps = [item for item in derived if item.kind == "research_gap"]
     lines += [f"## {len(gaps)} research gaps", ""]
@@ -1102,20 +1076,15 @@ def build_level_four(
         )
         stopped()
         valid = tuple(edge for edge in inputs.edges if inputs.verdicts[edge.fact_id].usable)
-        safety = tuple(edge for edge in inputs.safety if inputs.verdicts[edge.fact_id].usable)
         lbd_inputs = LbdInputs(
-            valid, inputs.known, inputs.themes, inputs.dossier_vectors, safety, inputs.forms
+            valid, inputs.known, inputs.themes, inputs.dossier_vectors, inputs.forms
         )
-        graph = build_graph(valid, safety, inputs.forms)
+        graph = build_graph(valid, inputs.forms)
         inputs.undecided = frozenset(
             edge.fact_id for edge in valid if inputs.verdicts[edge.fact_id].direction == "undecided"
         )
         evidence = Evidence(
-            frozenset(
-                edge.fact_id
-                for edge in (*valid, *safety)
-                if not inputs.verdicts[edge.fact_id].anchored
-            ),
+            frozenset(edge.fact_id for edge in valid if not inputs.verdicts[edge.fact_id].anchored),
             general_terms(graph),
         )
         # A resumed run has the figures of the same graph already.
@@ -1433,11 +1402,7 @@ def build_level_four(
         counters["confirmed_later"] = sum(
             count for change, count in changes.items() if change.endswith("->supported")
         )
-        derived = [
-            *path_precautions(scores, inputs.linker, language, evidence=evidence),
-            *warning_conflicts(graph, inputs.warnings, inputs.linker, language, evidence=evidence),
-            *gap_items(graph, inputs.linker, language),
-        ]
+        derived = gap_items(graph, inputs.linker, language)
         seen: set[str] = set()
         for item in derived:
             if item.unit in seen or item.unit in written:

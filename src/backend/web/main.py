@@ -44,7 +44,6 @@ from backend.ai.ingestion_control import (
     PendingSources,
 )
 from backend.ai.knowledge_report import (
-    load_report_conflicts,
     load_report_dossiers,
     route_condition_dossiers,
 )
@@ -908,7 +907,6 @@ def _conversation(
         knowledge_lookup=deps.knowledge_lookup or knowledge_overview,
         route_conditions=deps.route_conditions or route_condition_dossiers,
         report_knowledge=deps.report_knowledge or load_report_dossiers,
-        report_conflicts=deps.report_conflicts or load_report_conflicts,
         validate_studies=deps.validate_studies,
         report_ranking=deps.report_ranking,
     )

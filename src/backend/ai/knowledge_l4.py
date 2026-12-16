@@ -96,9 +96,8 @@ IMMUTABLE_SHA256: Mapping[Language, str] = {
 }
 # Bumped when the meaning of the stored output changes, so the cache and the runs start over.
 OUTPUT_VERSION = 3
-# The kinds the model writes, and those the code words from the data.
+# The kinds the model writes (the connections are worded by the code since X1).
 MODEL_KINDS = ("hypothesis", "connection")
-SAFETY_KINDS = ("precaution", "safety_conflict")
 # What one run explores anew (untried candidates; plan 6.1: new explorations at every run), and how
 # many hypotheses the level keeps: the oldest without evidence leave first. The connections have no
 # limit (decided 2026-12-07): a run explores every untried one (None), and the published ones that
@@ -111,9 +110,7 @@ MODEL_ITEMS_MAX = 1_000
 # The best candidates by the ranking measure whose robustness is computed (the robust go first):
 # enough for the hypotheses of a run once the caps per product and per condition pass some over.
 POOL = 2_000
-# The items the code words at every run, at most.
-PATH_PRECAUTIONS = 15
-WARNING_CONFLICTS = 15
+# The research gaps the code words at every run, at most.
 GAPS = 15
 # The hub products (many terms) lead every ranking, and the best documented conditions gather the
 # hypotheses (Guta had 15 of 146): at most this many new hypotheses per product and per condition.
@@ -295,8 +292,6 @@ def prompt_sha256(language: Language) -> str:
                 MAX_PER_CONDITION,
                 GENERAL_PRODUCTS,
                 sorted(lbd.HARMFUL_TERMS),
-                PATH_PRECAUTIONS,
-                WARNING_CONFLICTS,
                 GAPS,
                 EXCESS_WORDS.pattern,
                 MAY_CAUSE_WORDS.pattern,

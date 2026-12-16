@@ -1,16 +1,15 @@
 """The published knowledge levels at answer time (plan section 8.1, stage E9).
 
-Three uses, all read-only and all local:
+Two uses, both read-only and local:
 
 - routing: a message (segment) the condition dictionary does not know is compared with the vectors
   of the published level 4 condition dossiers; the closest one, when close enough, becomes the
   segment's condition (P1/P2), before the condition AI is asked;
 - the report's prompt: the text of the dossiers of the report's conditions, which the report model
-  reads as a derived synthesis it must not cite (every report model, local or in the cloud);
-- the report's warnings: the level 3 facts on which the sources disagree (against_count > 0) about
-  the report's conditions and the products it recommends, and the level 6 precautions and safety
-  conflicts about a recommended product in one of the report's conditions (plan 6.3, D10, D18),
-  added by the application and labelled.
+  reads as a derived synthesis it must not cite (every report model, local or in the cloud).
+
+The report's warnings are those of the published levels 1 and 2 only: the level 3 disagreements and
+the level 6 precautions and safety conflicts were removed (plan 2026-12-15, N8).
 
 Nothing here is evidence: the report still cites only fragments (level 0). Every failure means
 "nothing from the knowledge levels", so a report or a search never fails because of them.
@@ -20,7 +19,6 @@ from __future__ import annotations
 
 import logging
 import time
-from collections.abc import Sequence
 from typing import Any
 
 import numpy as np
@@ -32,22 +30,17 @@ from backend.ai.condition_ai import (
     AIConditionResult,
     catalog_condition_names,
 )
-from backend.ai.conditions import ResolvedQuery, load_dictionary
+from backend.ai.conditions import ResolvedQuery
 from backend.ai.embedding_model import cached_query_model, get_profile
-from backend.ai.herb_repository import catalog_snapshot
-from backend.ai.herb_safety import report_herb_title
 from backend.ai.index_state import index_reader
 from backend.ai.knowledge_dossier_body import SAFETY_PARTS, render_text
 from backend.config import knowledge_languages, settings
 from backend.core.contracts import (
     IdentifiedCondition,
     ProfilePayload,
-    ReportHerbSafety,
-    ReportSafetyKind,
 )
 from backend.core.language import Language, current_language, language_scope, validate_language
-from backend.core.learning import DOSSIERS_LEVEL, FACTS_LEVEL, LINKS_LEVEL
-from backend.core.texts import tr
+from backend.core.learning import DOSSIERS_LEVEL
 
 logger = logging.getLogger("naturist.knowledge_report")
 
@@ -84,26 +77,6 @@ LIMIT 2
 _DOSSIERS_SQL = """
 SELECT subject_key, body FROM knowledge_items
 WHERE run_id = %s AND kind = 'dossier' AND subject_key = ANY(%s)
-"""
-_CONFLICTS_SQL = """
-SELECT subject_key, attributes->>'object_key', body,
-       COALESCE((attributes->>'support_count')::int, 0),
-       COALESCE((attributes->>'against_count')::int, 0)
-FROM knowledge_items
-WHERE run_id = %(run)s AND kind = 'fact'
-  AND COALESCE((attributes->>'against_count')::int, 0) > 0
-  AND (subject_key = ANY(%(keys)s) OR attributes->>'object_key' = ANY(%(keys)s))
-ORDER BY item_id
-"""
-# The level-6 precautions and safety conflicts marked for the report (a rule above the report's
-# lift, or a conflict with a use the corpus recommends) about a recommended product in one of the
-# report's conditions.
-_PRECAUTIONS_SQL = """
-SELECT attributes->>'a_key', body FROM knowledge_items
-WHERE run_id = %(run)s AND kind IN ('precaution', 'safety_conflict')
-  AND COALESCE((attributes->>'report')::boolean, false)
-  AND attributes->>'a_key' = ANY(%(products)s) AND attributes->>'c_key' = ANY(%(conditions)s)
-ORDER BY item_id
 """
 
 
@@ -212,106 +185,3 @@ def load_report_dossiers(profile: ProfilePayload) -> str:
         len(text),
     )
     return text
-
-
-# The level 3 facts the sources disagree on (against_count > 0) about the report's catalog
-# conditions or a catalog product its recommendations name (`labels`, see safety_labels()), as
-# warning entries: one per product (titled like its safety messages, so both merge) or condition,
-# each fact under its subject when that is one of them, else under its object. They come from the
-# published level 3 run; none when it cannot be read. The level-6 precautions of a recommended
-# product in one of the report's conditions follow its conflicts, from the published level 6.
-def load_report_conflicts(
-    labels: Sequence[str], profile: ProfilePayload
-) -> tuple[ReportHerbSafety, ...]:
-    names = catalog_condition_names(profile)
-    if not labels and not names:
-        return ()
-    language = _language(profile)
-    try:
-        with language_scope(language), index_reader() as (connection, _metadata):
-            run = _active_run(connection, language, FACTS_LEVEL)
-            if run is None:
-                return ()
-            catalog = catalog_snapshot(connection).catalog
-            herbs = {
-                herb.id: herb for label in dict.fromkeys(labels) for herb in catalog.mentions(label)
-            }
-            display = {
-                condition.name: condition.display_name for condition in load_dictionary().conditions
-            }
-            titles = {f"{CONDITION_PREFIX}{name}": display.get(name, name) for name in names} | {
-                f"{HERB_PREFIX}{herb.ro}": report_herb_title(herb) for herb in herbs.values()
-            }
-            rows = connection.execute(_CONFLICTS_SQL, {"run": run, "keys": list(titles)}).fetchall()
-            deduced = _active_run(connection, language, LINKS_LEVEL)
-            products = [key for key in titles if key.startswith(HERB_PREFIX)]
-            precautions = (
-                connection.execute(
-                    _PRECAUTIONS_SQL,
-                    {
-                        "run": deduced,
-                        "products": products,
-                        "conditions": [key for key in titles if key.startswith(CONDITION_PREFIX)],
-                    },
-                ).fetchall()
-                if deduced is not None and products
-                else []
-            )
-    except Exception as exc:
-        logger.warning("report_conflicts_unavailable type=%s", type(exc).__name__)
-        return ()
-    # A statement level 3 filed under several relations is several facts: it shows once, with the
-    # counts of the fact that has the most claims.
-    grouped: dict[str, dict[str, tuple[str, int, int]]] = {}
-    for subject_key, object_key, body, support, against in rows:
-        key = subject_key if subject_key in titles else object_key
-        if key not in titles:
-            continue
-        statement = str(body).strip().rstrip(".")
-        folded = " ".join(statement.casefold().split())
-        kept = grouped.setdefault(key, {}).get(folded)
-        if kept is None or support + against > kept[1] + kept[2]:
-            grouped[key][folded] = (statement, int(support), int(against))
-    deduced_by: dict[str, list[str]] = {}
-    for product, body in precautions:
-        if str(body) not in deduced_by.setdefault(str(product), []):
-            deduced_by[str(product)].append(str(body))
-    logger.info(
-        "report_conflicts_loaded subjects=%s with_conflicts=%s conflicts=%s precautions=%s",
-        len(titles),
-        len(grouped),
-        sum(len(facts) for facts in grouped.values()),
-        sum(len(bodies) for bodies in deduced_by.values()),
-    )
-    entries: dict[str, list[tuple[ReportSafetyKind, str]]] = {}
-    for key, facts in grouped.items():
-        entries.setdefault(key, []).extend(
-            (
-                "conflict",
-                tr(
-                    "conversation.knowledge_dossier_conflict",
-                    text=statement,
-                    support=support,
-                    against=against,
-                ),
-            )
-            for statement, support, against in facts.values()
-        )
-    for key, bodies in deduced_by.items():
-        entries.setdefault(key, []).extend(("precaution", body) for body in bodies)
-    return tuple(
-        ReportHerbSafety(titles[key], tuple(messages))
-        for key, messages in entries.items()
-        if key in titles
-    )
-
-
-# The report's warnings added by the application: every title once, its safety messages first,
-# then its conflicts.
-def merge_report_safety(
-    first: Sequence[ReportHerbSafety], second: Sequence[ReportHerbSafety]
-) -> tuple[ReportHerbSafety, ...]:
-    merged: dict[str, list[Any]] = {}
-    for entry in (*first, *second):
-        merged.setdefault(entry.title, []).extend(entry.messages)
-    return tuple(ReportHerbSafety(title, tuple(messages)) for title, messages in merged.items())
