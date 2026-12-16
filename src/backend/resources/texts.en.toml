@@ -1117,12 +1117,10 @@ knowledge_dossier_avoid = "What to avoid"
 # Parameters: count, name
 knowledge_dossier_prohibited = "Prohibited in the sources: {name} (fragments: {count})"
 knowledge_dossier_prohibited_recommended = " · also has favorable mentions"
-knowledge_dossier_avoid_none = "The sources say nothing."
 knowledge_dossier_disagreements = "Where the sources disagree"
 # Parameters: against, support, text
 knowledge_dossier_conflict = "{text} (claims for: {support}, against: {against})"
 # Parameters: name
-knowledge_dossier_recommended_and_prohibited = "{name}: mentioned favorably and prohibited in the sources"
 # Parameters: count
 knowledge_dossier_documents = "documents: {count}"
 # Parameters: paths
@@ -1147,7 +1145,7 @@ knowledge_dossier_product_safety = "Safety, from the sources"
 knowledge_dossier_product_prohibited = "Prohibited in the sources in: {name}"
 knowledge_dossier_product_mentions = "What the library says"
 # Parameters: caution, facts, positive
-knowledge_dossier_product_counts = "Fragments with recommendations: {positive} · with prohibitions: {caution} · L3 facts: {facts}"
+knowledge_dossier_product_counts = "Fragments with recommendations: {positive} · L3 facts: {facts}"
 # Parameters: count, names
 knowledge_dossier_properties = "Properties and constituents ({count}): {names}"
 # Parameters: name

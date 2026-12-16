@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T08:58:22.331Z
-> Files: 1014 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T09:08:59.979Z
+> Files: 1015 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -996,6 +996,7 @@
 - `knowledge_dossier_free.py` — The free dossiers of level 2 (plan section 26.8): the L1 facts that name no catalog entity. (~2429 tok)
 - `knowledge_dossier_inputs.py` — Inputs of the level 2 dossiers (plan section 26), read once per build in one index snapshot. (~9050 tok)
 - `knowledge_dossier_product.py` — The computed dossier of a product (level 2, plan section 26): every section from the data. (~2720 tok)
+- `knowledge_dossier_warnings.py` — The warnings the chat attaches to a level 4 dossier when it is read (plan N5). (~1745 tok)
 - `knowledge_dossiers.py` — Level 4 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~7901 tok)
 - `knowledge_kge.py` — The learned link prediction of level 6 (plan 2026-11-27 6.6, E15): KGE ranks the hypotheses. (~4067 tok)
 - `knowledge_l1.py` — Level 1 of the multilevel knowledge: prompt, output schema, windows, evidence, linking. (~12089 tok)

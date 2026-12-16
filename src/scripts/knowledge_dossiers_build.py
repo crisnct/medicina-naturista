@@ -27,8 +27,6 @@ from pathlib import Path
 from typing import Any
 
 from backend.ai.embedding_model import get_profile
-from backend.ai.herb_caution_repository import active_caution_run
-from backend.ai.herb_product_safety_repository import active_product_safety_run
 from backend.ai.herb_run_cache import active_run
 from backend.ai.index_state import index_reader
 from backend.ai.knowledge_catalog_linker import CatalogLinker
@@ -136,14 +134,12 @@ def merge_quotes(*parts: dict[str, list[list[int]]]) -> dict[str, list[list[int]
 
 # The generations the dossiers are read from: when all are unchanged (with the same model and
 # prompt), a published level 4 is up to date. A positive ranking that is missing or stale (after a
-# catalog or index change) stops the build with a code the learning window shows; missing
-# prohibitions or safety messages are only recorded as absent.
+# catalog or index change) stops the build with a code the learning window shows. The prohibitions
+# and safety messages are not among them: a dossier stores no warning (plan N5).
 def source_generations(settings: Settings, l1_run_id: int, index_generation: str) -> dict[str, Any]:
     with index_reader() as (connection, _):
         try:
             positive = active_run(connection, settings)
-            caution, _status = active_caution_run(connection, positive)
-            safety, _safety_status = active_product_safety_run(connection, settings)
         except ApplicationError as exc:
             raise RuntimeError(
                 "KNOWLEDGE_HERB_RANKINGS_UNAVAILABLE: the positive ranking is missing or outdated "
@@ -152,8 +148,6 @@ def source_generations(settings: Settings, l1_run_id: int, index_generation: str
     return {
         "l1_run_id": l1_run_id,
         "positive_run": positive,
-        "caution_run": caution,
-        "safety_run": safety,
         "index_generation": index_generation,
         # What the vectors are made of: a published run embedded another way is outdated, and its
         # vectors are not reused (the dossiers' text comes again from the cache, no model request).
@@ -695,8 +689,6 @@ def build_dossiers(
         # The generations the plans were actually read from (an index snapshot of their own).
         counters.update(
             positive_run=sources.positive_run,
-            caution_run=sources.caution_run,
-            safety_run=sources.safety_run,
             preparing_seconds=round(time.monotonic() - started, 1),
         )
         done = repository.dossier_units(run_id)

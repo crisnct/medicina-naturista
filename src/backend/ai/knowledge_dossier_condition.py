@@ -2,9 +2,11 @@
 
 Pure functions, no model and no database; the result is the sections of the dossier's JSON body. The inputs are what the database already holds about the
 condition: its L3 facts (with their subject, object, type and qualifiers), the chat's top of
-products for it, the sentence of each recommendation the positive ranking found, and the
-prohibitions found in the sources. Every product of the top is listed, with its L3 facts or, when it
-has none, the recommending sentences of its fragments; nothing is cut to a budget.
+products for it and the sentence of each recommendation the positive ranking found. Every product of
+the top is listed, with its L3 facts or, when it has none, the recommending sentences of its
+fragments; nothing is cut to a budget. No warning is stored (plan N5): the safety facts are left
+out, and the chat attaches the products prohibited in the sources when the dossier is read
+(knowledge_dossier_warnings).
 """
 
 from __future__ import annotations
@@ -19,7 +21,6 @@ from backend.ai.knowledge_dossier_body import (
     Location,
     Node,
     Section,
-    disagreements_section,
     fragment_paths,
     from_fact,
     node_text,
@@ -29,7 +30,7 @@ from backend.ai.knowledge_dossier_body import (
     unique_nodes,
 )
 from backend.ai.knowledge_dossiers import DossierFact
-from backend.ai.knowledge_relations import POSITIVE_RELATIONS, UNSAFE_RELATIONS, USAGE_RELATIONS
+from backend.ai.knowledge_relations import POSITIVE_RELATIONS, SAFETY_RELATIONS, USAGE_RELATIONS
 from backend.ai.knowledge_text import strip_diacritics
 from backend.core.texts import tr
 
@@ -100,13 +101,6 @@ class Recommendation:
     # The second passage of one recommendation (the condition's, after the product's), which does
     # not count as another recommendation.
     extra: bool = False
-
-
-@dataclass(frozen=True)
-class Prohibition:
-    name: str
-    fragments: int
-    recommended: bool
 
 
 @dataclass(frozen=True)
@@ -207,18 +201,16 @@ class _Sorted:
     about: dict[str, list[DossierFact]] = field(default_factory=lambda: defaultdict(list))
     herbs: dict[str, list[DossierFact]] = field(default_factory=lambda: defaultdict(list))
     remedies: dict[str, list[DossierFact]] = field(default_factory=lambda: defaultdict(list))
-    avoid: list[DossierFact] = field(default_factory=list)
-    conflicts: list[DossierFact] = field(default_factory=list)
 
 
-# Every fact of the condition in one place: a remedy (a catalog product or another remedy), a
-# warning, or something about the condition. The direction is the level-3 subject and object, never
+# Every fact of the condition in one place: a remedy (a catalog product or another remedy) or
+# something about the condition; a warning is left out. The direction is the level-3 subject and object, never
 # the item's subject key (which falls back to the object when the subject is unlinked).
 def _sort(key: str, name: str, facts: Iterable[DossierFact]) -> _Sorted:
     result = _Sorted()
     for fact in facts:
-        if fact.conflict:
-            result.conflicts.append(fact)
+        if fact.relation in SAFETY_RELATIONS:
+            continue
         towards = fact.object_key == key and fact.subject_key != key
         from_condition = fact.subject_key == key and fact.object_key != key
         if towards:
@@ -232,8 +224,6 @@ def _sort(key: str, name: str, facts: Iterable[DossierFact]) -> _Sorted:
             elif fact.relation in POSITIVE_RELATIONS and fact.subject_type in REMEDY_TYPES:
                 remedy = "" if fact.subject_key.startswith("condition:") else fact.subject
                 result.remedies[remedy].append(fact)
-            elif fact.relation in UNSAFE_RELATIONS:
-                result.avoid.append(fact)
             else:
                 cause = fact.relation == "causes"
                 result.about["cause" if cause else "other"].append(fact)
@@ -246,8 +236,6 @@ def _sort(key: str, name: str, facts: Iterable[DossierFact]) -> _Sorted:
                 and not describes(fact.body, name)
             ):
                 result.remedies[fact.object].append(fact)
-            elif fact.relation in UNSAFE_RELATIONS:
-                result.avoid.append(fact)
             elif fact.relation == "preparation":
                 result.remedies[""].append(fact)
             else:
@@ -266,7 +254,6 @@ def condition_dossier(
     facts: Sequence[DossierFact],
     top: Sequence[TopHerb],
     recommendations: Sequence[Recommendation],
-    prohibitions: Sequence[Prohibition],
     herb_names: Mapping[str, str],
     locations: Mapping[str, Sequence[Location]] | None = None,
 ) -> ConditionDossier:
@@ -392,35 +379,6 @@ def condition_dossier(
                 part="remedies_other",
             )
         )
-
-    avoid = [
-        text_node(
-            tr("conversation.knowledge_dossier_prohibited", name=item.name, count=item.fragments)
-            + (
-                tr("conversation.knowledge_dossier_prohibited_recommended")
-                if item.recommended
-                else ""
-            ),
-            prohibited=item.name,
-            fragments=item.fragments,
-            recommended=item.recommended,
-        )
-        for item in prohibitions
-    ] + listed(sorted_facts.avoid)
-    sections.append(
-        section(
-            tr("conversation.knowledge_dossier_avoid"),
-            avoid or [text_node(tr("conversation.knowledge_dossier_avoid_none"))],
-            part="avoid",
-        )
-    )
-
-    used.update(dict.fromkeys(fact.item_id for fact in sorted_facts.conflicts))
-    disagreements = disagreements_section(
-        sorted_facts.conflicts, [item.name for item in prohibitions if item.recommended]
-    )
-    if disagreements:
-        sections.append(disagreements)
 
     # The introduction is written from what the condition is, what causes it and what it causes;
     # its course, duration and prevention stay listed only.

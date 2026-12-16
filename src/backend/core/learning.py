@@ -659,15 +659,13 @@ class Dependencies:
 
 
 # What each level reads, in one place (review 2026-12-15, P35). Not a chain: level 2 reads only the
-# catalog, level 3 only the index, level 4 reads levels 1, 2 and 3. A level read through another
+# catalog, level 3 only the index, level 4 reads levels 1 and 3. A level read through another
 # one is not listed (level 4 reads the index through level 3): that one shows as outdated first.
 DEPENDENCIES: dict[int, Dependencies] = {
     POSITIVE_LEVEL: Dependencies(index=True),
     FACTS_LEVEL: Dependencies(index=True),
-    # The rankings, the prohibitions and the safety messages (knowledge_dossiers_build).
-    DOSSIERS_LEVEL: Dependencies(
-        runs=(("l1_run_id", FACTS_LEVEL),), published=(POSITIVE_LEVEL, SAFETY_LEVEL)
-    ),
+    # The rankings (knowledge_dossiers_build); no warning since plan N5.
+    DOSSIERS_LEVEL: Dependencies(runs=(("l1_run_id", FACTS_LEVEL),), published=(POSITIVE_LEVEL,)),
     # The graph of the level 3 that level 4 was built on, and that level 4.
     THEMES_LEVEL: Dependencies(runs=(("l1_run_id", FACTS_LEVEL), ("l2_run_id", DOSSIERS_LEVEL))),
     # The safety messages are read by knowledge_level_four.product_warnings.

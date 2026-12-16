@@ -34,8 +34,10 @@ EMBEDDING_TEXT_VERSION = 3
 # The "about the condition" groups in a condition's vector, in order: its symptoms describe it the
 # way a message without its name does.
 _ROUTING_GROUPS = ("effect", "property")
-# The sections of warnings: what to avoid in a condition, a product's safety, its safety messages
-# (a model's own knowledge or a documentary source, never given to a model) and the disagreements.
+# The sections of warnings, which a dossier no longer stores (plan N5): what to avoid in a condition,
+# a product's safety, its safety messages (a model's own knowledge or a documentary source, never
+# given to a model) and the disagreements. A run built before N5 still holds them: they are left
+# out of its text, and the chat attaches the current ones (knowledge_dossier_warnings).
 SAFETY_PARTS = frozenset(
     {"avoid", "safety", "safety_messages", "safety_source_messages", "disagreements"}
 )
@@ -102,21 +104,6 @@ def conflict_node(fact: DossierFact) -> Node:
         ),
         conflict=fact.item_id,
     )
-
-
-# What the sources disagree on: the facts in conflict, then the remedies both recommended and
-# prohibited (`both`, by name). None when there is nothing.
-def disagreements_section(conflicts: Iterable[DossierFact], both: Iterable[str]) -> Section | None:
-    nodes = unique_nodes(
-        [conflict_node(fact) for fact in conflicts]
-        + [
-            text_node(tr("conversation.knowledge_dossier_recommended_and_prohibited", name=name))
-            for name in both
-        ]
-    )
-    if not nodes:
-        return None
-    return section(tr("conversation.knowledge_dossier_disagreements"), nodes, part="disagreements")
 
 
 def sentence_node(text: str, sha: str, start: int, end: int) -> Node:
@@ -445,9 +432,11 @@ def render_text(
     with_places: bool = True,
     visible: VisibleSources | None = None,
     exclude: Collection[str] = (),
+    extra: Sequence[Section] = (),
 ) -> str:
     """`visible`, outside the full source scope, leaves out what rests on other sources;
-    `exclude` the sections of these parts."""
+    `exclude` the sections of these parts; `extra` are sections added after the stored ones (the
+    warnings the chat attaches), in the stored text's spelling."""
     data = parse(body)
     if data is None:
         return body
@@ -465,6 +454,10 @@ def render_text(
     for item in data.get("sections") or []:
         if item.get("part") not in exclude:
             lines += ["", *_section_lines(item, language, places, with_places)]
+    if extra and (language or current_language()) == "ro":
+        extra = _strip(list(extra))
+    for item in extra:
+        lines += ["", *_section_lines(item, language, places, with_places)]
     if data.get("counts"):
         lines += ["", str(data["counts"])]
     return "\n".join(lines)

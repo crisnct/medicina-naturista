@@ -1146,12 +1146,10 @@ knowledge_dossier_avoid = "Ce trebuie evitat"
 # Parameters: count, name
 knowledge_dossier_prohibited = "Interzis în surse: {name} (fragmente: {count})"
 knowledge_dossier_prohibited_recommended = " · are și mențiuni favorabile"
-knowledge_dossier_avoid_none = "Sursele nu spun nimic."
 knowledge_dossier_disagreements = "Unde nu sunt de acord sursele"
 # Parameters: against, support, text
 knowledge_dossier_conflict = "{text} (afirmații pentru: {support}, împotrivă: {against})"
 # Parameters: name
-knowledge_dossier_recommended_and_prohibited = "{name}: menționat favorabil și interzis în surse"
 # Parameters: count
 knowledge_dossier_documents = "documente: {count}"
 # Parameters: paths
@@ -1176,7 +1174,7 @@ knowledge_dossier_product_safety = "Siguranță, din surse"
 knowledge_dossier_product_prohibited = "Interzis în surse în: {name}"
 knowledge_dossier_product_mentions = "Ce spune biblioteca"
 # Parameters: caution, facts, positive
-knowledge_dossier_product_counts = "Fragmente cu mențiuni favorabile: {positive} · cu interdicții: {caution} · fapte L3: {facts}"
+knowledge_dossier_product_counts = "Fragmente cu mențiuni favorabile: {positive} · fapte L3: {facts}"
 # Parameters: count, names
 knowledge_dossier_properties = "Proprietăți și constituenți ({count}): {names}"
 # Parameters: name

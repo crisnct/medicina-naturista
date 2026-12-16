@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T08:58:22.331Z",
-    "fileCount": 1014,
+    "lastScanned": "2026-12-16T09:08:59.979Z",
+    "fileCount": 1015,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "615e6f4025f53f0ce12c5d48eccd1145a95609b4c38d9cf6dd7511ec43922bd2",
-    "storeUpdatedAt": "2026-12-16T08:58:22.389Z",
-    "rootHash": "753d0db64326659d"
+    "renderedHash": "4248d043249259d272b81848a580a88460049fc9c53a046700ea624077c98f6f",
+    "storeUpdatedAt": "2026-12-16T09:09:00.040Z",
+    "rootHash": "5a18b3fb37108c41"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -30422,6 +30422,59 @@
           "startLine": 582,
           "endLine": 771,
           "tokens": 2158
+        }
+      ]
+    },
+    "src/backend/ai/knowledge_dossier_warnings.py": {
+      "description": "The warnings the chat attaches to a level 4 dossier when it is read (plan N5).",
+      "tokens": 1745,
+      "hash": "2ddc8a3dc19554cd",
+      "size": 6106,
+      "mtimeMs": 1797412139123.464,
+      "updatedAt": "2026-12-16T09:08:59.976Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_condition_column",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 43,
+          "tokens": 28
+        },
+        {
+          "name": "_recommended",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 47,
+          "tokens": 40
+        },
+        {
+          "name": "_caution_run",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 56,
+          "tokens": 82
+        },
+        {
+          "name": "_condition_warnings",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 86,
+          "tokens": 330
+        },
+        {
+          "name": "_product_warnings",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 136,
+          "tokens": 616
+        },
+        {
+          "name": "dossier_warnings",
+          "kind": "fn",
+          "startLine": 137,
+          "endLine": 148,
+          "tokens": 166
         }
       ]
     }

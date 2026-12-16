@@ -9,7 +9,7 @@ again. Nothing here calls a model or searches: a level is listed, filtered and p
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any, NotRequired, TypedDict
 
 from psycopg import Connection
@@ -23,7 +23,14 @@ from backend.ai.herb_repository import catalog_snapshot
 from backend.ai.herbs import Herb
 from backend.ai.index_state import IndexUnavailable, index_reader
 from backend.ai.knowledge_consolidation import claim_spans
-from backend.ai.knowledge_dossier_body import VisibleSources, cited_facts, render_text
+from backend.ai.knowledge_dossier_body import (
+    SAFETY_PARTS,
+    Section,
+    VisibleSources,
+    cited_facts,
+    render_text,
+)
+from backend.ai.knowledge_dossier_warnings import dossier_warnings
 from backend.ai.knowledge_text import strip_diacritics
 from backend.config import knowledge_languages, settings
 from backend.core.contracts import (
@@ -314,8 +321,13 @@ def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOvervie
         raise IndexUnavailable("INDEX_UNAVAILABLE") from None
 
 
-# `visible`: see render_text(); None in the full source scope.
-def _item(row: tuple[Any, ...], visible: VisibleSources | None = None) -> KnowledgeItem:
+# `visible`: see render_text(); None in the full source scope. `warnings` are the sections the
+# chat attaches to a dossier (knowledge_dossier_warnings).
+def _item(
+    row: tuple[Any, ...],
+    visible: VisibleSources | None = None,
+    warnings: Sequence[Section] = (),
+) -> KnowledgeItem:
     (
         item_id,
         kind,
@@ -335,8 +347,11 @@ def _item(row: tuple[Any, ...], visible: VisibleSources | None = None) -> Knowle
     return {
         "itemId": int(item_id),
         "kind": kind,
-        # A dossier's or a theme's body is JSON (knowledge_dossier_body); the chat shows its text.
-        "body": render_text(body, visible=visible) if kind in ("dossier", "theme") else body,
+        # A dossier's or a theme's body is JSON (knowledge_dossier_body); the chat shows its text,
+        # with the current warnings in place of those a run before plan N5 stored.
+        "body": render_text(body, visible=visible, exclude=SAFETY_PARTS, extra=warnings)
+        if kind in ("dossier", "theme")
+        else body,
         "subjectKey": subject_key,
         "subject": field("subject"),
         "relation": field("relation"),
@@ -446,10 +461,16 @@ def _item_columns() -> str:
     )
 
 
-# The rows as items; a dossier's text is limited to its visible fragments and facts.
+# The rows as items; a dossier's text is limited to its visible fragments and facts, and gets its
+# warnings attached.
 def _items(connection: Connection, rows: list[tuple[Any, ...]]) -> list[KnowledgeItem]:
+    warnings = {
+        row[0]: dossier_warnings(connection, str(row[3] or ""), row[4] or {})
+        for row in rows
+        if row[1] == "dossier"
+    }
     if not restricted():
-        return [_item(row) for row in rows]
+        return [_item(row, None, warnings.get(row[0], ())) for row in rows]
     fragments: dict[int, set[str]] = {}
     facts: set[int] = set()
     bodies = {row[0]: row[2] for row in rows if row[1] in ("dossier", "theme")}
@@ -469,7 +490,10 @@ def _items(connection: Connection, rows: list[tuple[Any, ...]]) -> list[Knowledg
                 (sorted(cited),),
             ).fetchall()
         }
-    return [_item(row, VisibleSources(fragments.get(row[0], set()), facts)) for row in rows]
+    return [
+        _item(row, VisibleSources(fragments.get(row[0], set()), facts), warnings.get(row[0], ()))
+        for row in rows
+    ]
 
 
 # Every filter is optional; a NULL parameter disables it. Questions and other items without a

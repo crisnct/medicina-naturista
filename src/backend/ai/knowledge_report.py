@@ -37,7 +37,7 @@ from backend.ai.embedding_model import cached_query_model, get_profile
 from backend.ai.herb_repository import catalog_snapshot
 from backend.ai.herb_safety import report_herb_title
 from backend.ai.index_state import index_reader
-from backend.ai.knowledge_dossier_body import render_text
+from backend.ai.knowledge_dossier_body import SAFETY_PARTS, render_text
 from backend.config import knowledge_languages, settings
 from backend.core.contracts import (
     IdentifiedCondition,
@@ -181,7 +181,8 @@ def load_report_dossiers(profile: ProfilePayload) -> str:
             keys = [f"{CONDITION_PREFIX}{name}" for name in names]
             bodies = dict(connection.execute(_DOSSIERS_SQL, (run, keys)).fetchall())
             texts = [
-                render_text(str(bodies[key]), language, with_places=False)
+                # A run before plan N5 still stores warnings: they are left out of the prompt.
+                render_text(str(bodies[key]), language, with_places=False, exclude=SAFETY_PARTS)
                 for key in keys
                 if key in bodies
             ]

@@ -2,11 +2,11 @@
 
 Nothing here is new retrieval. A condition's dossier is computed from the data
 (knowledge_dossier_condition): its L3 facts, the chat's top of products for it with the sentence of
-each recommendation the positive ranking found, the prohibitions found in the sources, and the
-counts of the chat's "Căutare afecțiuni" (ai/search.py rank() with the conditions signal alone);
-the model writes only its short introduction. A product's lists and fragments are those of the
-chat's answer to "La ce e bun X" (herb_conditions_for, the evidence of its recommendations and
-prohibitions) and its safety messages those the chat shows. Every catalog product gets a dossier,
+each recommendation the positive ranking found, and the counts of the chat's "Căutare afecțiuni"
+(ai/search.py rank() with the conditions signal alone); the model writes only its short
+introduction. A product's lists and fragments are those of the chat's answer to "La ce e bun X"
+(herb_conditions_for, the evidence of its recommendations). No warning is read (plan N5): the chat
+attaches them when a dossier is shown (knowledge_dossier_warnings). Every catalog product gets a dossier,
 and every condition with a fragment or a fact. The facts that name no catalog entity are grouped by
 their embeddings into free dossiers (knowledge_dossier_free), listed from the data and titled and
 summarized by the model.
@@ -23,23 +23,18 @@ from typing import Any
 import numpy as np
 
 from backend.ai.conditions import QuerySegment, ResolvedQuery, load_dictionary
-from backend.ai.herb_caution_repository import active_caution_run
 from backend.ai.herb_conditions import herb_conditions_for
-from backend.ai.herb_evidence import evidence_chunk_ids
 from backend.ai.herb_index_catalog import normalize_herb_name
-from backend.ai.herb_product_safety_repository import active_product_safety_run
 from backend.ai.herb_ranking import condition_top_rows
 from backend.ai.herb_repository import catalog_snapshot
 from backend.ai.herb_run_cache import active_run
-from backend.ai.herb_safety import product_safety_messages
 from backend.ai.herbs import Herb
 from backend.ai.index_state import IndexUnavailable, index_reader
 from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_consolidation import is_unlinked
-from backend.ai.knowledge_dossier_body import Section, section, text_node
+from backend.ai.knowledge_dossier_body import Section
 from backend.ai.knowledge_dossier_condition import (
     SENTENCE_CHARS,
-    Prohibition,
     Recommendation,
     TopHerb,
     condition_dossier,
@@ -55,7 +50,7 @@ from backend.ai.knowledge_dossier_free import (
     is_free,
     unlinked_subjects,
 )
-from backend.ai.knowledge_dossier_product import ProductProhibition, product_dossier
+from backend.ai.knowledge_dossier_product import product_dossier
 from backend.ai.knowledge_dossiers import (
     CONDITION_SECTIONS,
     FREE_SECTIONS,
@@ -73,7 +68,6 @@ from backend.ai.knowledge_repository import Fragment
 from backend.ai.knowledge_text import strip_diacritics
 from backend.ai.search import SearchSignals, rank
 from backend.config import Settings
-from backend.core.contracts import HerbCautionStatus
 from backend.core.language import Language
 from backend.core.texts import tr
 
@@ -90,16 +84,6 @@ _QUALIFIERS = (
     ("dose", "dose"),
     ("duration", "duration"),
     ("population", "population"),
-)
-_SAFETY_PREFIX = {
-    "warning": "report.herb_safety_warning_prefix",
-    "contraindication": "report.herb_safety_contraindication_prefix",
-    "interaction": "report.herb_safety_interaction_prefix",
-}
-# A product's safety messages by origin: (origin, the section's part, the note under its title).
-_SAFETY_SECTIONS = (
-    ("model", "safety_messages", "interface.herb_warnings_ai_note"),
-    ("source", "safety_source_messages", "interface.herb_warnings_source_note"),
 )
 
 
@@ -152,10 +136,6 @@ class PlanSources:
     """The published generations the dossiers were read from; a change in any makes them old."""
 
     positive_run: str | None
-    caution_run: str | None
-    safety_run: str | None
-    # The safety generation's status as active_product_safety_run() gave it, read once.
-    safety_status: HerbCautionStatus = "not_ready"
 
 
 @dataclass
@@ -424,26 +404,6 @@ def closest_mention(text: str, terms: Sequence[str], start: int, end: int) -> tu
     return best or (start, end)
 
 
-def _prohibitions(
-    connection: Any, caution_run: str | None, condition_id: int, herb_names: Mapping[int, str]
-) -> list[Prohibition]:
-    if caution_run is None:
-        return []
-    rows = connection.execute(
-        """
-        SELECT herb_id, prohibition_count, has_recommendation FROM herb_caution_pairs
-        WHERE run_id = %s AND medical_condition_id = %s AND prohibition_count > 0
-        ORDER BY prohibition_count DESC, herb_id
-        """,
-        (caution_run, condition_id),
-    ).fetchall()
-    return [
-        Prohibition(herb_names[herb_id], int(count), bool(recommended))
-        for herb_id, count, recommended in rows
-        if herb_id in herb_names
-    ]
-
-
 def _condition_plans(
     connection: Any,
     language: Language,
@@ -478,7 +438,6 @@ def _condition_plans(
     }
     herbs = catalog_snapshot(connection).catalog.herbs
     herb_keys = {herb.id: f"herb:{herb.ro}" for herb in herbs}
-    herb_names = {herb.id: herb.ro for herb in herbs}
     key_names = {f"herb:{herb.ro}": herb.ro for herb in herbs}
     plans = []
     conditions = [
@@ -509,11 +468,6 @@ def _condition_plans(
                 condition_id=condition_id,
                 keys=herb_keys,
             )
-        prohibitions = (
-            _prohibitions(connection, sources.caution_run, condition_id, herb_names)
-            if condition_id is not None
-            else []
-        )
         shas = {str(row["text_sha256"]) for row in found}
         title_shas = {str(row["text_sha256"]) for row in found if row["condition_in_title"]}
         documents = {str(row["source_relative_path"]) for row in found}
@@ -525,7 +479,6 @@ def _condition_plans(
             subject_facts,
             top,
             recommendations,
-            prohibitions,
             key_names,
             locations,
         )
@@ -550,7 +503,6 @@ def _condition_plans(
                     "text_fragments": len(shas - title_shas),
                     "top_herbs": len(top),
                     "recommendations": len(recommendations),
-                    "prohibitions": len(prohibitions),
                 },
                 dossier.fact_ids,
                 dossier.fragments,
@@ -598,11 +550,6 @@ def _herb_plans(
     progress: PlanProgress = _no_progress,
 ) -> list[DossierPlan]:
     herbs = catalog_snapshot(connection).catalog.herbs
-    safety = (
-        product_safety_messages(connection, sources.safety_run, [herb.id for herb in herbs])
-        if sources.safety_run is not None
-        else {}
-    )
     names = Counter(herb.ro for herb in herbs)
     conditions_by_id = {condition.name: condition for condition in load_dictionary().conditions}
     condition_rows = connection.execute("SELECT id, name FROM medical_conditions").fetchall()
@@ -613,12 +560,10 @@ def _herb_plans(
     }
     lookups = {}
     recommended: dict[int, list[Recommendation]] = {}
-    caution_shas: dict[int, list[str]] = {}
     for done, herb in enumerate(herbs):
         progress("products", done, len(herbs))
-        lookups[herb.id] = herb_conditions_for(
-            connection, herb, settings, (sources.safety_run, sources.safety_status)
-        )
+        # The dossier reads no safety message: no safety generation is looked up.
+        lookups[herb.id] = herb_conditions_for(connection, herb, settings, (None, "not_ready"))
         recommended[herb.id] = (
             _recommendations(
                 connection,
@@ -632,19 +577,10 @@ def _herb_plans(
             if sources.positive_run is not None
             else []
         )
-        caution = (
-            evidence_chunk_ids(
-                connection, sources.caution_run, herb.id, evidence_kind="contraindication"
-            )
-            if sources.caution_run is not None
-            else []
-        )
-        caution_shas[herb.id] = [chunk_shas[chunk] for chunk in caution if chunk in chunk_shas]
     silent = {
         f"herb:{herb.ro}"
         for herb in herbs
         if not recommended[herb.id]
-        and not caution_shas[herb.id]
         and not facts.by_subject.get(f"herb:{herb.ro}")
         and not facts.by_object.get(f"herb:{herb.ro}")
     }
@@ -661,36 +597,12 @@ def _herb_plans(
             (f"condition:{item['name']}", str(item["name"]))
             for item in lookup.get("conditions") or []
         ]
-        prohibitions = [
-            ProductProhibition(str(item["name"]), bool(item.get("hasRecommendation")))
-            for item in lookup.get("contraindications") or []
-        ]
-        messages = safety.get(herb.id, [])
-        # The safety messages come from a model's own knowledge or from a documentary source, each
-        # kind in its own labelled section; never given to a model.
-        safety_sections = [
-            section(
-                tr("interface.herb_warnings_title"),
-                [
-                    text_node(f"{tr(_SAFETY_PREFIX[kind])}: {problem}", message=kind)
-                    for kind, problem, message_origin in messages
-                    if message_origin == origin
-                ],
-                part=part,
-                origin=origin,
-                note=tr(note),
-            )
-            for origin, part, note in _SAFETY_SECTIONS
-            if any(message_origin == origin for _kind, _problem, message_origin in messages)
-        ]
         dossier = product_dossier(
             key,
             own,
             conditions,
             recommended[herb.id],
-            prohibitions,
             _terms(own),
-            safety_sections,
             mentioned.get(key, []) if key in silent else [],
             locations,
         )
@@ -699,15 +611,14 @@ def _herb_plans(
             computed.append(
                 {"text": tr("conversation.knowledge_dossier_shared_name", name=herb.ro)}
             )
-        if not own and not conditions and not prohibitions and not mentioned.get(key):
+        if not own and not conditions and not mentioned.get(key):
             computed.insert(0, {"text": tr("conversation.knowledge_dossier_nothing")})
         recommendation_shas = {item.text_sha256 for item in recommended[herb.id]}
-        all_shas = {*recommendation_shas, *caution_shas[herb.id], *dossier.fragments}
+        all_shas = {*recommendation_shas, *dossier.fragments}
         all_shas |= {sha for fact in own for sha in fact.sources}
         footer = tr(
             "conversation.knowledge_dossier_product_counts",
             positive=len(recommendation_shas),
-            caution=len(set(caution_shas[herb.id])),
             facts=len(own),
         )
         plans.append(
@@ -722,11 +633,9 @@ def _herb_plans(
                     "herb_id": herb.id,
                     "latin": herb.latin,
                     "conditions": len(conditions),
-                    "prohibitions": len(prohibitions),
-                    "safety_messages": len(messages),
                 },
                 dossier.fact_ids,
-                [*dossier.fragments, *caution_shas[herb.id]],
+                dossier.fragments,
                 dict(dossier.quotes),
                 footer,
             )
@@ -857,10 +766,7 @@ def dossier_plans(
         for fragment in fragments
     }
     with index_reader() as (connection, _):
-        positive_run = active_run(connection, settings)
-        caution_run, _status = active_caution_run(connection, positive_run)
-        safety_run, safety_status = active_product_safety_run(connection, settings)
-        sources = PlanSources(positive_run, caution_run, safety_run, safety_status)
+        sources = PlanSources(active_run(connection, settings))
         chunk_shas = {
             int(chunk_id): str(sha)
             for chunk_id, sha in connection.execute(
