@@ -986,7 +986,7 @@ def build_level_four(
             "conditions": len(graph.conditions),
             "nodes": len(graph.nodes),
             "candidates": {scope: int(scores.candidates[scope].sum()) for scope in SCOPES},
-            "known_any": len(set(inputs.known.linked) | set(inputs.known.mentioned)),
+            "known_any": len(inputs.known.pairs()),
             "general_terms": len(evidence.general),
         }
         # Every relation level 3 states between a product and a condition, conflicts included.

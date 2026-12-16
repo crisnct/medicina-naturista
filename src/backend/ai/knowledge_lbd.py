@@ -26,6 +26,7 @@ from backend.ai.knowledge_consolidation import (
     is_unlinked,
 )
 from backend.ai.knowledge_facts import split_windows
+from backend.ai.knowledge_l4_validation import MIN_SHORT_FORM, mentions, normalized
 from backend.ai.knowledge_relations import POSITIVE_RELATIONS, SAFETY_RELATIONS, UNSAFE_RELATIONS
 from backend.ai.knowledge_rules import (
     PREPARATION_FORMS,
@@ -34,7 +35,7 @@ from backend.ai.knowledge_rules import (
     mine_rules,
     rule_edges,
 )
-from backend.ai.knowledge_text import root_key
+from backend.ai.knowledge_text import MIN_WORD_LETTERS, PREFIX_LETTERS, root_key
 
 if TYPE_CHECKING:
     from scipy import sparse
@@ -208,8 +209,9 @@ def product_condition_pair(keys: Iterable[str | None]) -> Pair | None:
 
 @dataclass(frozen=True)
 class NamedWindow:
-    """A window of level 0 that names a product and a condition: its fragment, its span and text, the
-    catalog products and conditions it names and the fragment's documents."""
+    """A window of level 0 that names a product and a condition, itself or with its fragment's
+    section path: its fragment, its span and text, the catalog products and conditions its text
+    names, the fragment's documents and the catalog keys its section path names."""
 
     fragment: str
     start: int
@@ -218,34 +220,82 @@ class NamedWindow:
     products: frozenset[str]
     conditions: frozenset[str]
     documents: frozenset[str]
+    titled: frozenset[str] = frozenset()
+
+
+# The first letters a name's word is looked up by: every word the validation's prefix match takes
+# for it ("gutei" for "guta", "boli" for "bolile") starts with them.
+def _start(word: str) -> str:
+    return word[:MIN_SHORT_FORM]
+
+
+class _PrefixNames:
+    """The catalog names found in a text by their words' first letters, as the validation finds them
+    (knowledge_l4_validation.mentions: "gutei", "bronsitei"). The acronyms, and the names of only
+    short words ("mar" would be found in "mare"), are left to the linker's exact match."""
+
+    def __init__(self, linker: CatalogLinker) -> None:
+        self._by_start: dict[str, list[tuple[str, tuple[str, ...], tuple[str, ...]]]] = {}
+        for term, key in linker.terms.items():
+            if term in linker.acronyms:
+                continue
+            words = tuple(term.split())
+            significant = [word for word in words if len(word) >= MIN_WORD_LETTERS]
+            if all(len(word) < PREFIX_LETTERS for word in significant):
+                continue
+            starts = tuple(_start(word) for word in significant)
+            self._by_start.setdefault(starts[0], []).append((key, words, starts))
+
+    def keys_in(self, text: str) -> set[str]:
+        tokens = text.split()
+        starts = {token[:size] for token in tokens for size in (MIN_WORD_LETTERS, MIN_SHORT_FORM)}
+        found: set[str] = set()
+        for start in starts:
+            for key, words, wanted in self._by_start.get(start, ()):
+                if key not in found and starts.issuperset(wanted) and mentions([words], text):
+                    found.add(key)
+        return found
 
 
 # The windows of level 0 (those of level 3, so a pair is named where level 3 could have read it) that
-# name a product and a condition. Linking the catalog names is the slow part, so a run reads the
-# windows once.
+# name a product and a condition, themselves or with the section path. A name is found as the linker
+# writes it or in an inflection (_PrefixNames). Linking the catalog names is the slow part, so a run
+# reads the windows once.
 def named_windows(fragments: Iterable[Fragment], linker: CatalogLinker) -> list[NamedWindow]:
+    prefixed = _PrefixNames(linker)
+
+    def keys_in(text: str) -> set[str]:
+        return set(linker.terms_in(text)) | prefixed.keys_in(normalized(text))
+
     found: list[NamedWindow] = []
     for fragment in fragments:
         sha, text = fragment.text_sha256, fragment.text
         shared = frozenset(location.source_relative_path for location in fragment.locations)
+        titled = frozenset(keys_in(fragment.heading)) if fragment.heading else frozenset()
+        titled_kinds = {_kind(key) for key in titled}
         for window in split_windows(text):
             part = text[window.start : window.end]
-            keys = linker.terms_in(part)
+            keys = keys_in(part)
             products = frozenset(key for key in keys if _kind(key) == "herb")
             conditions = frozenset(key for key in keys if _kind(key) == "condition")
-            if products and conditions:
+            if (products or "herb" in titled_kinds) and (conditions or "condition" in titled_kinds):
                 found.append(
-                    NamedWindow(sha, window.start, window.end, part, products, conditions, shared)
+                    NamedWindow(
+                        sha, window.start, window.end, part, products, conditions, shared, titled
+                    )
                 )
     return found
 
 
-# The (product, condition) pairs named together in one window, with the documents of each window.
+# The (product, condition) pairs named together in one window or its section path, with the
+# documents of each window.
 def co_mentions(windows: Iterable[NamedWindow]) -> dict[Pair, frozenset[str]]:
     found: dict[Pair, set[str]] = {}
     for window in windows:
-        for product in window.products:
-            for condition in window.conditions:
+        products = window.products | {key for key in window.titled if _kind(key) == "herb"}
+        conditions = window.conditions | {key for key in window.titled if _kind(key) == "condition"}
+        for product in products:
+            for condition in conditions:
                 found.setdefault((product, condition), set()).update(window.documents)
     return {pair: frozenset(documents) for pair, documents in found.items()}
 
@@ -259,11 +309,26 @@ _ANY_DOCUMENT = ""
 class Known:
     """The pairs the sources already join, each with the documents that do: `linked` by a fact in
     any relation (an edge, a conflict, a fact without an edge), `mentioned` by a level-0 window,
-    `warned` by an unsafe fact (what makes a precaution known)."""
+    `warned` by an unsafe fact (what makes a precaution known). `forms` holds each condition's
+    `form_of` target ("guta cronica" -> "guta")."""
 
     linked: Mapping[Pair, frozenset[str]]
     mentioned: Mapping[Pair, frozenset[str]]
     warned: Mapping[Pair, frozenset[str]]
+    forms: Mapping[str, str] = field(default_factory=dict)
+
+    # The pairs the sources join, linked or mentioned, closed over `form_of`: a product known for a
+    # form of a condition ("guta cronica") is known for the condition ("guta") too.
+    def pairs(self) -> set[Pair]:
+        found: set[Pair] = set()
+        for product, condition in (*self.linked, *self.mentioned):
+            seen: set[str] = set()
+            current: str | None = condition
+            while current is not None and current not in seen:
+                seen.add(current)
+                found.add((product, current))
+                current = self.forms.get(current)
+        return found
 
     # The pairs known without one document, or with some pairs hidden altogether.
     def without(self, document: str | None = None, pairs: frozenset[Pair] = frozenset()) -> Known:
@@ -277,7 +342,7 @@ class Known:
                     kept[pair] = rest
             return kept
 
-        return Known(keep(self.linked), keep(self.mentioned), keep(self.warned))
+        return Known(keep(self.linked), keep(self.mentioned), keep(self.warned), self.forms)
 
 
 # What the sources join, from every edge of the graph (conflicts included), every fact naming a
@@ -289,6 +354,7 @@ def known_pairs(
 ) -> Known:
     linked: dict[Pair, set[str]] = {}
     warned: dict[Pair, set[str]] = {}
+    forms: dict[str, str] = {}
 
     def add(relation: str, pair: Pair | None, documents: Iterable[str]) -> None:
         if pair is None:
@@ -299,6 +365,8 @@ def known_pairs(
             warned.setdefault(pair, set()).update(found)
 
     for src, relation, dst, documents, *_ in edge_rows:
+        if relation == FORM_OF and _kind(str(src)) == _kind(str(dst)) == "condition":
+            forms[str(src)] = str(dst)
         add(str(relation), product_condition_pair((src, dst)), documents or ())
     for relation, keys, documents in fact_rows:
         add(relation, product_condition_pair(keys), documents)
@@ -306,6 +374,7 @@ def known_pairs(
         {pair: frozenset(found) for pair, found in linked.items()},
         dict(mentioned),
         {pair: frozenset(found) for pair, found in warned.items()},
+        forms,
     )
 
 
@@ -773,7 +842,7 @@ def score(
     if themed.members:
         reach = (_boolean(graph.matrices["treats"]) @ themed.membership).toarray() > 0
         in_theme[:, has_theme] = reach[:, themed.of[has_theme]]
-    known_pairs = _pair_matrix(graph, set(known.linked) | set(known.mentioned))
+    known_pairs = _pair_matrix(graph, known.pairs())
     warned = _pair_matrix(graph, known.warned)
     measures: dict[str, dict[str, np.ndarray]] = {}
     candidates: dict[str, np.ndarray] = {}

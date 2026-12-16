@@ -539,7 +539,7 @@ def evaluate(
         "dossier_vectors": len(dossiers),
         "known_linked": len(inputs.known.linked),
         "known_mentioned": len(inputs.known.mentioned),
-        "known_any": len(set(inputs.known.linked) | set(inputs.known.mentioned)),
+        "known_any": len(inputs.known.pairs()),
         "known_warned": len(inputs.known.warned),
         "rules": dict(Counter(rule.conclusion for rule in scores.rules)),
         "candidates": {scope: int(scores.candidates[scope].sum()) for scope in SCOPES},
@@ -618,7 +618,7 @@ def general_terms_evaluation(
         general_terms(graph),
     )
     before = replace(now, general=frozenset(key for key in now.general if is_unlinked(key)))
-    known = set(inputs.known.linked) | set(inputs.known.mentioned)
+    known = inputs.known.pairs()
     counted: Counter[str] = Counter()
     lbd_inputs = LbdInputs(
         valid, inputs.known, inputs.themes, inputs.dossier_vectors, safety, inputs.forms

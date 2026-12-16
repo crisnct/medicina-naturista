@@ -57,6 +57,10 @@ def carry(
     scores, graph = inputs.scores, inputs.scores.graph
     # A resumed run carries again: the count is this pass's, not a sum.
     counters["carried_dropped"] = 0
+    # The published hypotheses the novelty filter would no longer let through: their pair is now
+    # named together or through a form of the condition, with no fact linking it (plan P22).
+    known = inputs.known.pairs()
+    counters["carried_not_new"] = 0
     found: list[Carried] = []
     for _item_id, kind, body, attributes, status in repository.run_items(
         active_run_id, MODEL_KINDS
@@ -84,6 +88,12 @@ def carry(
             counters["carried_dropped"] += 1
             continue
         relations = rows_by_pair.get((product, condition), set())
+        if (
+            kind == "hypothesis"
+            and (product, condition) in known
+            and (product, condition) not in inputs.known.linked
+        ):
+            counters["carried_not_new"] += 1
         decided = None
         if kind == "hypothesis" and (product, condition) in inputs.known.linked:
             decided = (
