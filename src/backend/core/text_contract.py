@@ -1038,7 +1038,6 @@ TEXT_PARAMETERS: dict[str, tuple[str, ...]] = {
     "conversation.knowledge_theme_keywords": ("words",),
     "conversation.knowledge_theme_counts": ("cohesion", "members"),
     "conversation.knowledge_theme_overlap": ("first", "names", "second", "shared"),
-    "conversation.knowledge_theme_contradiction": ("conflicts", "factor", "name"),
     "conversation.knowledge_theme_gap_no_dedicated_chapter": ("count", "members", "name", "names"),
     "conversation.knowledge_theme_gap_unassigned": ("count", "names"),
     "conversation.knowledge_rule_helps_property": (
@@ -1050,22 +1049,6 @@ TEXT_PARAMETERS: dict[str, tuple[str, ...]] = {
         "target",
     ),
     "conversation.knowledge_rule_helps_contains": (
-        "body",
-        "body_products",
-        "documents",
-        "lift",
-        "products",
-        "target",
-    ),
-    "conversation.knowledge_rule_unsafe_property": (
-        "body",
-        "body_products",
-        "documents",
-        "lift",
-        "products",
-        "target",
-    ),
-    "conversation.knowledge_rule_unsafe_contains": (
         "body",
         "body_products",
         "documents",

@@ -1115,10 +1115,10 @@ class KnowledgeRepository:
         return item_id
 
     # The published condition and product dossiers of a level 4 run, as the themes read them: the
-    # links their body lists (a condition's products, a product's conditions), their conflicts and
-    # terms, the distinct documents of their sources, whether one of their fragments is a
-    # chapter dedicated to a condition (R1; for a condition's dossier, to that condition: plan
-    # P16) and how many sources they have.
+    # links their body lists (a condition's products, a product's conditions), their terms, the
+    # distinct documents of their sources, whether one of their fragments is a chapter dedicated to
+    # a condition (R1; for a condition's dossier, to that condition: plan P16) and how many sources
+    # they have.
     def theme_dossiers(self, run_id: int) -> list[ThemeDossier]:
         rows = self._connection.execute(
             """
@@ -1144,7 +1144,7 @@ class KnowledgeRepository:
         for item_id, key, grouping, title, body, input_sha, documents, dedicated, sources in rows:
             if grouping not in LINKED:
                 continue
-            links, conflicts, terms = read_dossier(grouping, body)
+            links, terms = read_dossier(grouping, body)
             found.append(
                 ThemeDossier(
                     int(item_id),
@@ -1154,7 +1154,6 @@ class KnowledgeRepository:
                     str(body),
                     str(input_sha),
                     links,
-                    conflicts,
                     terms,
                     int(documents),
                     bool(dedicated),

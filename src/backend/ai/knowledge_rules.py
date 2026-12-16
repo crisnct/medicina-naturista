@@ -2,12 +2,13 @@
 
 Pure functions; no model and no database. A rule says that the products with a property or a
 constituent B are, far more often than the products in general, said to help with a condition C
-(`helps`) or to be unsafe in C (`unsafe`). It is counted, never guessed: in products, in distinct
-documents (a single book's list is not a rule) and by its lift over the base rate of C (a
-condition every book names is not a rule either). The text of a rule is written by the code. The
-hidden-pairs evaluation ("one source left out", plan 6.2) measures whether the rules mined without
-a book find the uses only that book states. scipy is imported where it is used: the web process
-imports this module (for the level's hash) and has no scipy.
+(`helps`); no rule says that products are unsafe (all ten judged were false, review N7). It is
+counted, never guessed: in products, in distinct documents (a single book's list is not a rule) and
+by its lift over the base rate of C (a condition every book names is not a rule either). The text
+of a rule is written by the code. The hidden-pairs evaluation ("one source left out", plan 6.2)
+measures whether the rules mined without a book find the uses only that book states. scipy is
+imported where it is used: the web process imports this module (for the level's hash) and has no
+scipy.
 """
 
 from __future__ import annotations
@@ -20,19 +21,14 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from backend.ai.knowledge_node_kinds import TYPED_KINDS
-from backend.ai.knowledge_relations import BODY_RELATIONS, POSITIVE_RELATIONS, UNSAFE_RELATIONS
+from backend.ai.knowledge_relations import BODY_RELATIONS, POSITIVE_RELATIONS
 
 if TYPE_CHECKING:
     from scipy import sparse
 
 # The relations an edge of the graph stands for in a rule.
-# What a conclusion may name: a use names a condition; a precaution also a state of the body
-# ("timpul sarcinii" is a population, not a catalog condition).
-TARGET_KINDS: Mapping[str, frozenset[str]] = {
-    "helps": frozenset({"condition"}),
-    "unsafe": frozenset({"condition", "term", "property", "population", "drug"}) | TYPED_KINDS,
-}
+# What a conclusion may name: a use names a condition.
+TARGET_KINDS: Mapping[str, frozenset[str]] = {"helps": frozenset({"condition"})}
 # What a body may be: a property or a constituent whose name does not start with a form of
 # preparation or a part of the plant ("tinctura cardiotonica", "frunze"): those say how a product is
 # taken, not what it has, and gave rules such as "the products that contain a mixture help with
@@ -71,8 +67,8 @@ WILSON_Z = 1.96
 # Bumped when the meaning of a rule changes, so the published level 5 shows as outdated. 2: the
 # bodies' kinds and forms, the order by the lower bound of the confidence (plan 2026-12-12). 3: the
 # warnings come from the facts, about typed names too (plan 2026-12-14). 4: the distinct documents
-# are counted on the conclusion's side only (review P19).
-RULES_VERSION = 4
+# are counted on the conclusion's side only (review P19). 5: no `unsafe` rules (review N7).
+RULES_VERSION = 5
 # The hidden-pairs evaluation: the top of the ranked predictions, the books left out (each alone
 # supports at least this many uses), the share of the uses with several books hidden at random.
 TOP_K = 200
@@ -122,11 +118,7 @@ class Rule:
 
 
 def conclusion_of(relation: str) -> str | None:
-    if relation in POSITIVE_RELATIONS:
-        return "helps"
-    if relation in UNSAFE_RELATIONS:
-        return "unsafe"
-    return None
+    return "helps" if relation in POSITIVE_RELATIONS else None
 
 
 def _kind(key: str) -> str:

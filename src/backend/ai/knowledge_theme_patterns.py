@@ -2,9 +2,8 @@
 rules (plan 5.2), worded from templates.
 
 Pure functions; no model. An overlap is two themes that share several of their characteristic
-products (the ones recommended far more in the theme than in the others); a contradiction, a theme with far more source conflicts than the themes' average; the
-rules of a theme, a body whose `helps` rules conclude several of its conditions. The gaps are the
-conditions of a theme without a dedicated chapter (R1) and the condition dossiers no theme took.
+products (the ones recommended far more in the theme than in the others); the rules of a theme, a
+body whose `helps` rules conclude several of its conditions. The gaps are the conditions of a theme without a dedicated chapter (R1) and the condition dossiers no theme took.
 Every finding names the dossiers (or, for the rules of a theme, the rules) it counts, which are its
 parents and so carry its sources back to level 0.
 """
@@ -28,18 +27,15 @@ from backend.core.texts import tr
 # found everywhere (run 105, plan 2026-12-12).
 CHARACTERISTIC_PRODUCTS = 10
 OVERLAP_MIN_SHARED = 3
-# A contradiction: at least this many conflicts, at this multiple of the conflicts per dossier of
-# all the themes.
-CONTRADICTION_MIN_CONFLICTS = 5
-CONTRADICTION_FACTOR = 2.0
 # A gap of a theme names at least this many of its members.
 GAP_MIN_MEMBERS = 3
 # The rules of a theme: one body's `helps` rules conclude at least this many of its conditions.
 RULE_THEME_MIN_CONDITIONS = 3
 # Bumped when the wording of the findings or of the rules changes, so the published level 5 shows
 # as outdated. 2: every name listed, never cut after ten (2026-12-01). 3: the rules (E10b). 4: the
-# overlaps of characteristic products, the gaps' most documented conditions first (2026-12-12).
-FINDINGS_VERSION = 4
+# overlaps of characteristic products, the gaps' most documented conditions first (2026-12-12). 5: no
+# contradictions (review N7).
+FINDINGS_VERSION = 5
 
 
 @dataclass(frozen=True)
@@ -131,39 +127,6 @@ def overlaps(
                 tuple(shared),
                 tuple(parents),
                 {"shared": len(shared)},
-            )
-        )
-    return found
-
-
-def contradictions(themes: Sequence[ThemeView], language: Language) -> list[Finding]:
-    members = sum(len(theme.members) for theme in themes)
-    conflicts = sum(member.conflicts for theme in themes for member in theme.members)
-    if not members or not conflicts:
-        return []
-    average = conflicts / members
-    found: list[Finding] = []
-    for theme in themes:
-        count = sum(member.conflicts for member in theme.members)
-        factor = count / len(theme.members) / average
-        if count < CONTRADICTION_MIN_CONFLICTS or factor < CONTRADICTION_FACTOR:
-            continue
-        involved = [member for member in theme.members if member.conflicts]
-        found.append(
-            Finding(
-                "pattern",
-                "contradiction",
-                _text(
-                    language,
-                    "knowledge_theme_contradiction",
-                    name=theme.name,
-                    conflicts=count,
-                    factor=_number(factor, language),
-                ),
-                (theme.theme_id,),
-                tuple(member.key for member in involved),
-                tuple(member.item_id for member in involved),
-                {"conflicts": count, "factor": round(factor, 3)},
             )
         )
     return found
@@ -281,8 +244,8 @@ def theme_rules(
     return found
 
 
-# Every pattern and gap of the themes, in a stable order: overlaps, contradictions, the rules of
-# the themes, then the gaps.
+# Every pattern and gap of the themes, in a stable order: overlaps, the rules of the themes, then
+# the gaps.
 def findings(
     themes: Iterable[ThemeView],
     unassigned: Sequence[ThemeDossier],
@@ -294,7 +257,6 @@ def findings(
     listed = list(themes)
     return [
         *overlaps(listed, links, language),
-        *contradictions(listed, language),
         *theme_rules(listed, rules, rule_ids or {}, language),
         *gaps(listed, unassigned, language),
     ]

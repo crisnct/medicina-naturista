@@ -64,7 +64,6 @@ class ThemeDossier:
     input_sha256: str
     # The keys of the dossiers of the other kind it lists, each with the cited items under it.
     links: Mapping[str, int] = field(default_factory=dict)
-    conflicts: int = 0
     terms: tuple[str, ...] = ()
     # Distinct documents of its sources, and whether one of its fragments is a chapter dedicated
     # to a condition (R1), for a condition's dossier to that condition.
@@ -152,24 +151,21 @@ def _data(body: str) -> dict[str, Any]:
 
 # What a dossier's body lists: the products of a condition (its top and the products of its facts),
 # the conditions of a product ("La ce e bun"), each with the cited items under it (at least 1), or
-# for a product of the top the fragments that recommend it; its conflicts; a product's terms.
-def read_dossier(grouping: str, body: str) -> tuple[dict[str, int], int, tuple[str, ...]]:
+# for a product of the top the fragments that recommend it; a product's terms.
+def read_dossier(grouping: str, body: str) -> tuple[dict[str, int], tuple[str, ...]]:
     data = _data(body)
     name = {"condition": "herb", "herb": "condition"}.get(grouping)
     links: dict[str, int] = {}
-    conflicts = 0
     terms: list[str] = []
     for section in _nodes(data.get("sections")):
         terms += [str(term) for term in section.get("terms") or [] if str(term).strip()]
         for item in _nodes(section.get("items")):
-            if "conflict" in item:
-                conflicts += 1
             if name is None or not item.get(name):
                 continue
             key = f"{name}:{item[name]}"
             fragments = int(item.get("title_fragments") or 0) + int(item.get("text_fragments") or 0)
             links[key] = max(links.get(key, 0), fragments, _cited(item), 1)
-    return links, conflicts, tuple(dict.fromkeys(terms))
+    return links, tuple(dict.fromkeys(terms))
 
 
 # A pair of a condition and a product seen from both dossiers keeps the larger weight, on both sides.

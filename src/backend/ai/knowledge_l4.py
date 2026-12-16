@@ -22,7 +22,7 @@ the statement the inputs state (Chain-of-Verification), a signal only. A publish
 the next run only while its chains pass the same checks on the new graph. The precautions, the safety
 conflicts and the research gaps are worded by the code from the interactions, the products' existing
 warnings and the gaps; the model writes no precaution (its own were model knowledge, gate of E11c)
-and the level-5 `unsafe` rules give none (all ten judged were false).
+and level 5 mines no `unsafe` rules (all ten judged were false).
 """
 
 from __future__ import annotations

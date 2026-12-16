@@ -1176,8 +1176,6 @@ knowledge_theme_keywords = "Keywords: {words}"
 knowledge_theme_counts = "Conditions: {members} · cohesion: {cohesion}"
 # Parameters: first, names, second, shared
 knowledge_theme_overlap = "The themes \"{first}\" and \"{second}\" share {shared} of their characteristic products: {names}."
-# Parameters: conflicts, factor, name
-knowledge_theme_contradiction = "The theme \"{name}\" has {conflicts} conflicts between sources, {factor} times the themes' average."
 # Parameters: count, members, name, names
 knowledge_theme_gap_no_dedicated_chapter = "In the theme \"{name}\", {count} of {members} conditions have no dedicated chapter: {names}."
 # Parameters: count, names
@@ -1186,10 +1184,6 @@ knowledge_theme_gap_unassigned = "{count} conditions fit no theme: {names}."
 knowledge_rule_helps_property = "The products with the property \"{body}\" help with {target}: {products} of {body_products} products, {documents} documents, lift {lift}."
 # Parameters: body, body_products, documents, lift, products, target
 knowledge_rule_helps_contains = "The products that contain \"{body}\" help with {target}: {products} of {body_products} products, {documents} documents, lift {lift}."
-# Parameters: body, body_products, documents, lift, products, target
-knowledge_rule_unsafe_property = "The products with the property \"{body}\" call for caution or are contraindicated in {target}: {products} of {body_products} products, {documents} documents, lift {lift}."
-# Parameters: body, body_products, documents, lift, products, target
-knowledge_rule_unsafe_contains = "The products that contain \"{body}\" call for caution or are contraindicated in {target}: {products} of {body_products} products, {documents} documents, lift {lift}."
 # Parameters: condition, product, reason
 knowledge_l4_precaution = "Precaution for {product} in {condition}: {reason}"
 # Parameters: condition, product, reason

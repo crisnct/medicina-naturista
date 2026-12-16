@@ -1205,8 +1205,6 @@ knowledge_theme_keywords = "Cuvinte-cheie: {words}"
 knowledge_theme_counts = "Afecțiuni: {members} · coeziune: {cohesion}"
 # Parameters: first, names, second, shared
 knowledge_theme_overlap = "Temele „{first}” și „{second}” au în comun {shared} dintre produsele lor caracteristice: {names}."
-# Parameters: conflicts, factor, name
-knowledge_theme_contradiction = "Tema „{name}” are {conflicts} conflicte între surse, de {factor} ori media temelor."
 # Parameters: count, members, name, names
 knowledge_theme_gap_no_dedicated_chapter = "În tema „{name}”, {count} din {members} afecțiuni nu au niciun capitol dedicat: {names}."
 # Parameters: count, names
@@ -1215,10 +1213,6 @@ knowledge_theme_gap_unassigned = "{count} afecțiuni nu se potrivesc în nicio t
 knowledge_rule_helps_property = "Produsele cu proprietatea „{body}” ajută la {target}: {products} din {body_products} produse, {documents} documente, lift {lift}."
 # Parameters: body, body_products, documents, lift, products, target
 knowledge_rule_helps_contains = "Produsele care conțin „{body}” ajută la {target}: {products} din {body_products} produse, {documents} documente, lift {lift}."
-# Parameters: body, body_products, documents, lift, products, target
-knowledge_rule_unsafe_property = "Produsele cu proprietatea „{body}” cer prudență sau sunt contraindicate la {target}: {products} din {body_products} produse, {documents} documente, lift {lift}."
-# Parameters: body, body_products, documents, lift, products, target
-knowledge_rule_unsafe_contains = "Produsele care conțin „{body}” cer prudență sau sunt contraindicate la {target}: {products} din {body_products} produse, {documents} documente, lift {lift}."
 # Parameters: condition, product, reason
 knowledge_l4_precaution = "Precauție pentru {product} la {condition}: {reason}"
 # Parameters: condition, product, reason
