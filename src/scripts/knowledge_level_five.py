@@ -1040,6 +1040,18 @@ def publish_run(run_id: int) -> None:
         ).fetchone()
         if row is None or int(row[1]) != LEVEL or row[2] != "ready" or row[3]:
             raise SystemExit(f"KNOWLEDGE_RUN_NOT_PUBLISHABLE: run {run_id} is no ready L7 epoch")
+        # Publishing deletes every other ready epoch of the language (_delete_superseded), so an
+        # older epoch would take with it the newer ones that closed while it waited for review.
+        newer = repository._connection.execute(
+            "SELECT max(run_id) FROM knowledge_runs WHERE language = %s AND level = %s "
+            "AND status = 'ready' AND NOT counters ? 'sample' AND run_id > %s",
+            (row[0], LEVEL, run_id),
+        ).fetchone()
+        if newer is not None and newer[0] is not None:
+            raise SystemExit(
+                f"KNOWLEDGE_RUN_SUPERSEDED: run {run_id} has a newer ready L7 epoch, run "
+                f"{newer[0]}; publish that one (its review: {REVIEW_DIR / f'run-{newer[0]}.md'})"
+            )
         if row[4]:
             _fill_vectors(repository, run_id, _embedder(str(row[4])))
         repository.publish(run_id, str(row[0]), LEVEL)
