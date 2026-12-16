@@ -1,14 +1,16 @@
 """Level 6's literature-based discovery and its ranker, measured on the published graph (plan 6.2,
 6.3; E11a, E11b); read-only.
 
-Reads the graph of the level 3 that the published level 5 was built on (that of level 4 without a
-level 5), the level-5 themes, the level-4 dossier vectors and the level-0 fragments (the novelty
-filter's co-mentions), runs the hidden-sources evaluation and trains and evaluates the ranker on
+Reads the graph of the level 3 that the published level 5 was built on as a level-6 run reads it
+(the edges its validation keeps; plan 2026-12-15, D9), the level-5 themes, the level-4 dossier
+vectors and the level-0 fragments (the novelty filter's co-mentions), runs the hidden-sources evaluation and trains and evaluates the ranker on
 it (knowledge_lbd_holdout, knowledge_lbd_ranker; a few minutes), and lists the best candidates of
 every pattern and of the ranker with their paths and facts for the admin to read. With --kge it
 also trains the KGE that ranks level 6 (knowledge_kge, on the GPU: three seeds per hidden set,
 ~2 hours; stop the vLLM servers first) on every hidden set and compares it with Adamic-Adar, which it
-replaced (plan 6.6): over the path candidates (what level 6 ranks) and over every unknown pair:
+replaced (plan 6.6): over the path candidates (what level 6 ranks) and over every unknown pair;
+it also counts the hidden pairs a run would choose (knowledge_l4.choose), with bootstrap intervals
+over the hidden pairs (D9):
 aiWork/knowledge-l4-lbd/<language>-l1run<id>.md (never overwritten: a second run writes -2, -3,
 ...), the figures also as .json next to it. Nothing is written to the database and no language
 model is called.
@@ -37,8 +39,8 @@ import numpy as np
 
 from backend.ai import knowledge_kge as kge
 from backend.ai.index_state import IndexUnavailable
-from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_consolidation import is_unlinked
+from backend.ai.knowledge_l4 import NEW_HYPOTHESES, NEW_RULE_HYPOTHESES, choose
 from backend.ai.knowledge_l4_chains import (
     Chain,
     Evidence,
@@ -58,19 +60,21 @@ from backend.ai.knowledge_lbd import (
     Scores,
     build_graph,
     candidates,
-    co_mentions,
-    form_edges,
     gaps,
-    known_pairs,
-    lbd_edges,
     link_paths,
-    named_windows,
     ranking,
     rules_for,
     score,
     with_kge,
 )
-from backend.ai.knowledge_lbd_holdout import LbdInputs, Tally, holdouts, record
+from backend.ai.knowledge_lbd_holdout import (
+    LbdInputs,
+    Tally,
+    bootstrap_interval,
+    hidden_ranks,
+    holdouts,
+    record,
+)
 from backend.ai.knowledge_lbd_ranker import (
     RANKER,
     Ranker,
@@ -82,7 +86,7 @@ from backend.ai.knowledge_lbd_ranker import (
 from backend.ai.knowledge_repository import KnowledgeRepository
 from backend.config import Settings, configure_settings, knowledge_languages
 from backend.core.language import Language
-from backend.core.learning import DOSSIERS_LEVEL, THEMES_LEVEL
+from backend.core.learning import THEMES_LEVEL
 
 logger = logging.getLogger("naturist.knowledge")
 
@@ -303,14 +307,45 @@ def _ranker_candidate_lines(
     return lines
 
 
+# The hidden pairs among the new hypotheses a run would choose: the best by KGE (`all`), then the
+# rules' own (`R`), as knowledge_level_four takes them on a run without carried items.
+def _chosen_hits(scores: Scores, hidden: set[tuple[str, str]], evidence: Evidence) -> np.ndarray:
+    chosen = choose(scores, "all", "hypothesis", (), NEW_HYPOTHESES, evidence)
+    exclude = {found.unit for found in chosen}
+    chosen += choose(scores, "R", "hypothesis", exclude, NEW_RULE_HYPOTHESES, evidence, chosen)
+    taken = {(found.product, found.condition) for found in chosen}
+    return np.array([pair in taken for pair in sorted(hidden)], dtype=np.float64)
+
+
+# Per hidden-set group: each figure's hidden pairs found, their share and its bootstrap interval,
+# and the margin of KGE over Adamic-Adar at 200 on the same pairs.
+def _production(found: Mapping[str, list[np.ndarray]]) -> dict[str, Any]:
+    joined = {name: np.concatenate(arrays) for name, arrays in found.items()}
+    joined["kge_minus_adamic_adar@200"] = joined["kge@200"] - joined["adamic_adar@200"]
+    return {
+        "hidden": int(joined["chosen"].size),
+        "figures": {
+            name: {
+                "found": int(values.sum()),
+                "rate": round(float(values.mean()), 5) if values.size else None,
+                "interval": bootstrap_interval(values),
+            }
+            for name, values in joined.items()
+        },
+    }
+
+
 # The KGE ranking of level 6 on the hidden sets (plan 6.6.2): a training per set, without the cache.
 # `paths` ranks the path candidates (what level 6 chooses from) by KGE and by Adamic-Adar; `unknown`
-# ranks every unknown pair by KGE (the laboratory's figure, B.22).
-def kge_evaluation(inputs: LbdInputs) -> dict[str, Any]:
+# ranks every unknown pair by KGE (the laboratory's figure, B.22); `production` counts what a run
+# would choose (_chosen_hits) and found at 200, with bootstrap intervals (plan 2026-12-15, D9).
+def kge_evaluation(inputs: LbdInputs, evidence: Evidence) -> dict[str, Any]:
     started = time.monotonic()
+    groups = ("by_books", "by_shared_pairs")
     tallies: dict[str, dict[str, Tally]] = {
-        group: {"paths": Tally(), "unknown": Tally()} for group in ("by_books", "by_shared_pairs")
+        group: {"paths": Tally(), "unknown": Tally()} for group in groups
     }
+    hits: dict[str, dict[str, list[np.ndarray]]] = {group: {} for group in groups}
     count = 0
     for holdout in holdouts(inputs):
         if not holdout.hidden:
@@ -327,17 +362,14 @@ def kge_evaluation(inputs: LbdInputs) -> dict[str, Any]:
 
         trained = kge.train(data, progress, lambda: None, cache_dir=None)
         with_kge(scores, trained.scores)
-        group = tallies["by_shared_pairs" if holdout.shared else "by_books"]
+        name = "by_shared_pairs" if holdout.shared else "by_books"
+        group = tallies[name]
+        orders = {
+            "kge": ranking(scores, "all", "kge"),
+            "adamic_adar": ranking(scores, "all", "adamic_adar"),
+        }
         record(
-            group["paths"],
-            scores,
-            holdout.hidden,
-            scores.known,
-            scores.candidates["all"],
-            {
-                "kge": ranking(scores, "all", "kge"),
-                "adamic_adar": ranking(scores, "all", "adamic_adar"),
-            },
+            group["paths"], scores, holdout.hidden, scores.known, scores.candidates["all"], orders
         )
         unknown = ~scores.known
         flat = np.flatnonzero(unknown.ravel())
@@ -350,6 +382,19 @@ def kge_evaluation(inputs: LbdInputs) -> dict[str, Any]:
             unknown,
             {"kge": flat[np.lexsort((flat, -values))]},
         )
+        found = hits[name]
+        for measure, order in orders.items():
+            ranks = hidden_ranks(
+                scores, holdout.hidden, scores.known, scores.candidates["all"], order
+            )
+            found.setdefault(f"{measure}@200", []).append(
+                ((ranks > 0) & (ranks <= 200)).astype(np.float64)
+            )
+        found.setdefault("chosen", []).append(
+            _chosen_hits(
+                scores, holdout.hidden, replace(evidence, general=general_terms(scores.graph))
+            )
+        )
         count += 1
     return {
         "sets": count,
@@ -357,6 +402,7 @@ def kge_evaluation(inputs: LbdInputs) -> dict[str, Any]:
             group: {name: tally.summary() for name, tally in found.items() if tally.hidden}
             for group, found in tallies.items()
         },
+        "production": {group: _production(found) for group, found in hits.items() if found},
         "seconds": round(time.monotonic() - started, 1),
     }
 
@@ -375,6 +421,22 @@ def _kge_lines(summary: Mapping[str, Any]) -> list[str]:
                 lines.append(
                     f"| {group} | {name} | {measure} | {rates.get('recall@50')} | "
                     f"{rates.get('recall@200')} | {rates.get('mrr')} |"
+                )
+    production = summary.get("production", {})
+    if production:
+        lines += [
+            "",
+            "What a run would choose (`chosen`: the new hypotheses, by KGE then the rules) and found "
+            "at 200 over the path candidates, with 95% bootstrap intervals over the hidden pairs.",
+            "",
+            "| hidden set | hidden | figure | found | rate | interval |",
+            "|---|---|---|---|---|---|",
+        ]
+        for group, found in production.items():
+            for name, figures in found["figures"].items():
+                lines.append(
+                    f"| {group} | {found['hidden']} | {name} | {figures['found']} | "
+                    f"{figures['rate']} | {figures['interval']} |"
                 )
     return [*lines, ""]
 
@@ -470,80 +532,84 @@ def write_review(
     return path
 
 
+# The graph level 6 ranks, read as its run reads it (knowledge_level_four.read_inputs; plan
+# 2026-12-15, D9): the edges the validation keeps, and the facts kept although their passages do not
+# name both ends (Evidence). The published level 5 names the level 3 and 4 runs.
+def _level_six_inputs(
+    repository: KnowledgeRepository, settings: Settings, language: Language
+) -> tuple[Any, LbdInputs, Evidence, dict[str, Any]]:
+    from scripts.knowledge_level_four import read_inputs
+
+    themes = repository.active_run(language, THEMES_LEVEL)
+    if themes is None:
+        raise SystemExit(f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 5 of {language} is not published")
+    counters: dict[str, Any] = {
+        "l1_run_id": int(str(themes.counters["l1_run_id"])),
+        "l2_run_id": int(str(themes.counters["l2_run_id"])),
+        "l3_run_id": themes.run_id,
+    }
+    inputs = read_inputs(
+        repository,
+        settings,
+        language,
+        counters["l1_run_id"],
+        counters["l2_run_id"],
+        themes.run_id,
+        repository.index_snapshot(language).fragments,
+        counters,
+        lambda name: lambda done, total: None,
+    )
+    valid = tuple(edge for edge in inputs.edges if inputs.verdicts[edge.fact_id].usable)
+    unanchored = frozenset(
+        edge.fact_id for edge in valid if not inputs.verdicts[edge.fact_id].anchored
+    )
+    lbd_inputs = LbdInputs(valid, inputs.known, inputs.themes, inputs.dossier_vectors, inputs.forms)
+    return inputs, lbd_inputs, Evidence(unanchored), counters
+
+
 def evaluate(
     repository: KnowledgeRepository,
+    settings: Settings,
     language: Language,
     per_pattern: int,
     holdout: bool,
     with_kge_evaluation: bool = False,
 ) -> dict[str, Any]:
-    level_three = repository.active_run(language, THEMES_LEVEL)
-    level_two = repository.active_run(language, DOSSIERS_LEVEL)
-    upper = level_three or level_two
-    level_one = upper.counters.get("l1_run_id") if upper is not None else None
-    if not isinstance(level_one, (int, str)) or not str(level_one).isdigit():
-        raise RuntimeError(
-            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: no published level 4 or 5 of {language} names "
-            "its level 3 run"
-        )
-    l1_run_id = int(level_one)
     started = time.monotonic()
-    themes = {
-        key: theme_id
-        for _, theme_id, _, keys in (
-            repository.run_themes(level_three.run_id) if level_three is not None else []
-        )
-        for key in keys
-    }
-    dossiers = repository.dossier_vectors(level_two.run_id) if level_two is not None else {}
-    rows = repository.graph_edges(l1_run_id)
-    warned = repository.safety_facts(l1_run_id)
-    facts = repository.condition_facts(l1_run_id)
-    snapshot = repository.index_snapshot(language)
-    linker = CatalogLinker.build(*repository.catalog_entries())
+    level_six, inputs, evidence, counters = _level_six_inputs(repository, settings, language)
+    l1_run_id = int(counters["l1_run_id"])
     loaded = time.monotonic()
-    mentioned = co_mentions(named_windows(snapshot.fragments, linker))
-    mentions_seconds = time.monotonic() - loaded
-    inputs = LbdInputs(
-        tuple(lbd_edges(rows)),
-        known_pairs([*rows, *warned], facts, mentioned),
-        themes,
-        dossiers,
-        tuple(form_edges(rows)),
-    )
     result = ranker_evaluation(inputs) if holdout else None
     evaluation = result.evaluation if result is not None else None
     ranker = result.ranker if result is not None else None
     model = result.model if result is not None else None
-    kge_summary = kge_evaluation(inputs) if with_kge_evaluation else None
+    kge_summary = kge_evaluation(inputs, evidence) if with_kge_evaluation else None
     began = time.monotonic()
     graph = build_graph(inputs.edges, inputs.forms)
-    scores = score(graph, inputs.known, themes, dossiers)
-    counters: dict[str, Any] = {
-        "l1_run_id": l1_run_id,
-        "l2_run_id": level_two.run_id if level_two is not None else None,
-        "l3_run_id": level_three.run_id if level_three is not None else None,
-        "edges": len(rows),
-        "edges_usable": len(inputs.edges),
-        "relations": dict(Counter(edge.relation for edge in inputs.edges)),
-        "products": len(graph.products),
-        "conditions": len(graph.conditions),
-        "nodes": len(graph.nodes),
-        "analogs": sum(len(found) for found in graph.analogs.values()),
-        "themed_conditions": len(themes),
-        "dossier_vectors": len(dossiers),
-        "known_linked": len(inputs.known.linked),
-        "known_mentioned": len(inputs.known.mentioned),
-        "known_any": len(inputs.known.pairs()),
-        "known_warned": len(inputs.known.warned),
-        "rules": dict(Counter(rule.conclusion for rule in scores.rules)),
-        "candidates": {scope: int(scores.candidates[scope].sum()) for scope in SCOPES},
-        "candidates_ranked": int(candidate_mask(scores).sum()),
-        "gaps": len(gaps(graph)),
-        "seconds_loading": round(loaded - started, 1),
-        "seconds_mentions": round(mentions_seconds, 1),
-        "seconds_scoring": round(time.monotonic() - began, 1),
-    }
+    scores = score(graph, inputs.known, inputs.themes, inputs.dossiers)
+    counters.update(
+        {
+            "edges": len(level_six.edges),
+            "edges_usable": len(inputs.edges),
+            "relations": dict(Counter(edge.relation for edge in inputs.edges)),
+            "products": len(graph.products),
+            "conditions": len(graph.conditions),
+            "nodes": len(graph.nodes),
+            "analogs": sum(len(found) for found in graph.analogs.values()),
+            "themed_conditions": len(inputs.themes),
+            "dossier_vectors": len(inputs.dossiers),
+            "known_linked": len(inputs.known.linked),
+            "known_mentioned": len(inputs.known.mentioned),
+            "known_any": len(inputs.known.pairs()),
+            "known_warned": len(inputs.known.warned),
+            "rules": dict(Counter(rule.conclusion for rule in scores.rules)),
+            "candidates": {scope: int(scores.candidates[scope].sum()) for scope in SCOPES},
+            "candidates_ranked": int(candidate_mask(scores).sum()),
+            "gaps": len(gaps(graph)),
+            "seconds_loading": round(loaded - started, 1),
+            "seconds_scoring": round(time.monotonic() - began, 1),
+        }
+    )
     review = write_review(
         language,
         l1_run_id,
@@ -589,32 +655,11 @@ def general_terms_evaluation(
     products counted as terms, two general terms only through the same other product; `holds`): of the
     pairs that the rule before it kept, the share it rejects among those only a hidden book states,
     against as many pairs no source states, over the books left out in turn."""
-    from scripts.knowledge_level_four import read_inputs
-
-    themes = repository.active_run(language, THEMES_LEVEL)
-    if themes is None:
-        raise SystemExit(f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 5 of {language} is not published")
-    inputs = read_inputs(
-        repository,
-        settings,
-        language,
-        int(str(themes.counters["l1_run_id"])),
-        int(str(themes.counters["l2_run_id"])),
-        themes.run_id,
-        repository.index_snapshot(language).fragments,
-        {},
-        lambda name: lambda done, total: None,
-    )
-    valid = tuple(edge for edge in inputs.edges if inputs.verdicts[edge.fact_id].usable)
-    graph = build_graph(valid, inputs.forms)
-    now = Evidence(
-        frozenset(edge.fact_id for edge in valid if not inputs.verdicts[edge.fact_id].anchored),
-        general_terms(graph),
-    )
+    _, lbd_inputs, anchors, _ = _level_six_inputs(repository, settings, language)
+    now = replace(anchors, general=general_terms(build_graph(lbd_inputs.edges, lbd_inputs.forms)))
     before = replace(now, general=frozenset(key for key in now.general if is_unlinked(key)))
-    known = inputs.known.pairs()
+    known = lbd_inputs.known.pairs()
     counted: Counter[str] = Counter()
-    lbd_inputs = LbdInputs(valid, inputs.known, inputs.themes, inputs.dossier_vectors, inputs.forms)
     for holdout in holdouts(lbd_inputs):
         scores = holdout.scores(lbd_inputs)
         chooser = random.Random(f"general-terms:{holdout.name}")
@@ -694,6 +739,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         summary = evaluate(
             repository,
+            settings,
             arguments.language,
             max(1, arguments.per_pattern),
             not arguments.no_holdout,

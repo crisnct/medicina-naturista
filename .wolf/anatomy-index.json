@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T15:07:24.825Z",
+    "lastScanned": "2026-12-16T15:18:29.217Z",
     "fileCount": 1024,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "02f99d76bdcd21feb1fefcf212708011630898689e58bf7007adc8e21c21fbdd",
-    "storeUpdatedAt": "2026-12-16T15:07:24.840Z",
-    "rootHash": "5c690990cb78dec4"
+    "renderedHash": "57bbd8291613d1c871cb952cf78329250895e861271f7b2f182207d7a7f4514e",
+    "storeUpdatedAt": "2026-12-16T15:18:29.274Z",
+    "rootHash": "0453ee978d49672d"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -20639,69 +20639,118 @@
       ]
     },
     "src/backend/ai/knowledge_lbd_holdout.py": {
-      "description": "The hidden-sources evaluation of level 4's discovery (plan 6.2): \"one source left out\".",
-      "tokens": 2475,
-      "hash": "b584b939b33207ad",
-      "size": 8660,
-      "mtimeMs": 1796146725256.2607,
-      "updatedAt": "2026-12-01T17:38:46.108Z",
+      "description": "The hidden-sources evaluation of level 6's discovery (plan 6.2): \"one source left out\".",
+      "tokens": 3673,
+      "hash": "85b03b7c09e15237",
+      "size": 12855,
+      "mtimeMs": 1797434267643.4468,
+      "updatedAt": "2026-12-16T15:17:48.490Z",
       "source": "hook",
       "symbols": [
         {
           "name": "LbdInputs",
           "kind": "class",
-          "startLine": 45,
-          "endLine": 55,
-          "tokens": 86
+          "startLine": 51,
+          "endLine": 63,
+          "tokens": 117
         },
         {
-          "name": "_Tally",
+          "name": "Tally",
           "kind": "class",
-          "startLine": 56,
-          "endLine": 88,
-          "tokens": 347
+          "startLine": 64,
+          "endLine": 98,
+          "tokens": 370
         },
         {
           "name": "_uses",
           "kind": "fn",
-          "startLine": 89,
-          "endLine": 100,
+          "startLine": 99,
+          "endLine": 110,
           "tokens": 116
         },
         {
           "name": "_alone",
           "kind": "fn",
-          "startLine": 101,
-          "endLine": 108,
-          "tokens": 76
+          "startLine": 111,
+          "endLine": 120,
+          "tokens": 129
+        },
+        {
+          "name": "record",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 149,
+          "tokens": 331
+        },
+        {
+          "name": "hidden_flats",
+          "kind": "fn",
+          "startLine": 150,
+          "endLine": 176,
+          "tokens": 268
+        },
+        {
+          "name": "hidden_ranks",
+          "kind": "fn",
+          "startLine": 177,
+          "endLine": 199,
+          "tokens": 265
+        },
+        {
+          "name": "bootstrap_interval",
+          "kind": "fn",
+          "startLine": 200,
+          "endLine": 208,
+          "tokens": 108
         },
         {
           "name": "_tally",
           "kind": "fn",
-          "startLine": 109,
-          "endLine": 153,
-          "tokens": 518
-        },
-        {
-          "name": "_run",
-          "kind": "fn",
-          "startLine": 154,
-          "endLine": 166,
-          "tokens": 93
+          "startLine": 209,
+          "endLine": 223,
+          "tokens": 177
         },
         {
           "name": "_winners",
           "kind": "fn",
-          "startLine": 167,
-          "endLine": 179,
-          "tokens": 144
+          "startLine": 224,
+          "endLine": 243,
+          "tokens": 234
+        },
+        {
+          "name": "Holdout",
+          "kind": "class",
+          "startLine": 244,
+          "endLine": 266,
+          "tokens": 176
+        },
+        {
+          "name": "_without",
+          "kind": "fn",
+          "startLine": 267,
+          "endLine": 276,
+          "tokens": 116
+        },
+        {
+          "name": "holdouts",
+          "kind": "fn",
+          "startLine": 277,
+          "endLine": 292,
+          "tokens": 166
+        },
+        {
+          "name": "shared_holdout",
+          "kind": "fn",
+          "startLine": 293,
+          "endLine": 315,
+          "tokens": 256
         },
         {
           "name": "holdout_evaluation",
           "kind": "fn",
-          "startLine": 180,
-          "endLine": 239,
-          "tokens": 678
+          "startLine": 316,
+          "endLine": 340,
+          "tokens": 299
         }
       ]
     },
@@ -21526,111 +21575,153 @@
       "source": "hook"
     },
     "src/scripts/knowledge_level_four.py": {
-      "description": "Level 6 of the multilevel knowledge: hypotheses, connections, precautions, safety conflicts and",
-      "tokens": 16226,
-      "hash": "926374cadf2d98ec",
-      "size": 56807,
-      "mtimeMs": 1797427218207.2483,
-      "updatedAt": "2026-12-16T13:20:19.106Z",
+      "description": "Level 6 of the multilevel knowledge: hypotheses, connections and research gaps, deduced from the",
+      "tokens": 18412,
+      "hash": "99ab3a18913234e7",
+      "size": 64457,
+      "mtimeMs": 1797434308311.8464,
+      "updatedAt": "2026-12-16T15:18:29.213Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_document",
           "kind": "fn",
-          "startLine": 166,
-          "endLine": 170,
+          "startLine": 181,
+          "endLine": 185,
           "tokens": 29
         },
         {
           "name": "Plan",
           "kind": "class",
-          "startLine": 171,
-          "endLine": 182,
+          "startLine": 186,
+          "endLine": 197,
           "tokens": 98
         },
         {
           "name": "Inputs",
           "kind": "class",
-          "startLine": 183,
-          "endLine": 212,
-          "tokens": 357
+          "startLine": 198,
+          "endLine": 225,
+          "tokens": 327
         },
         {
           "name": "product_warnings",
           "kind": "fn",
-          "startLine": 213,
-          "endLine": 225,
-          "tokens": 147
+          "startLine": 226,
+          "endLine": 240,
+          "tokens": 217
+        },
+        {
+          "name": "prohibited_pairs",
+          "kind": "fn",
+          "startLine": 241,
+          "endLine": 267,
+          "tokens": 332
+        },
+        {
+          "name": "warned_by_levels",
+          "kind": "fn",
+          "startLine": 268,
+          "endLine": 276,
+          "tokens": 70
         },
         {
           "name": "LevelFourBuild",
           "kind": "class",
-          "startLine": 226,
-          "endLine": 501,
-          "tokens": 3386
+          "startLine": 277,
+          "endLine": 573,
+          "tokens": 3703
         },
         {
           "name": "evaluation_counters",
           "kind": "fn",
-          "startLine": 502,
-          "endLine": 530,
-          "tokens": 383
+          "startLine": 574,
+          "endLine": 602,
+          "tokens": 394
+        },
+        {
+          "name": "kge_check",
+          "kind": "fn",
+          "startLine": 603,
+          "endLine": 617,
+          "tokens": 190
         },
         {
           "name": "read_inputs",
           "kind": "fn",
-          "startLine": 531,
-          "endLine": 616,
-          "tokens": 897
+          "startLine": 618,
+          "endLine": 704,
+          "tokens": 934
         },
         {
           "name": "_edge_lines",
           "kind": "fn",
-          "startLine": 617,
-          "endLine": 635,
+          "startLine": 705,
+          "endLine": 723,
           "tokens": 255
         },
         {
           "name": "write_review",
           "kind": "fn",
-          "startLine": 636,
-          "endLine": 747,
-          "tokens": 1470
+          "startLine": 724,
+          "endLine": 817,
+          "tokens": 1218
         },
         {
           "name": "_number",
           "kind": "fn",
-          "startLine": 748,
-          "endLine": 757,
+          "startLine": 818,
+          "endLine": 827,
           "tokens": 198
         },
         {
           "name": "free_gpu_for_kge",
           "kind": "fn",
-          "startLine": 758,
-          "endLine": 807,
-          "tokens": 644
+          "startLine": 828,
+          "endLine": 877,
+          "tokens": 640
+        },
+        {
+          "name": "refreshed_attributes",
+          "kind": "fn",
+          "startLine": 878,
+          "endLine": 906,
+          "tokens": 271
+        },
+        {
+          "name": "with_research",
+          "kind": "fn",
+          "startLine": 907,
+          "endLine": 954,
+          "tokens": 540
+        },
+        {
+          "name": "published_kge_key",
+          "kind": "fn",
+          "startLine": 955,
+          "endLine": 961,
+          "tokens": 111
         },
         {
           "name": "kge_scores",
           "kind": "fn",
-          "startLine": 808,
-          "endLine": 851,
-          "tokens": 471
+          "startLine": 962,
+          "endLine": 1017,
+          "tokens": 686
         },
         {
           "name": "full_total",
           "kind": "fn",
-          "startLine": 852,
-          "endLine": 862,
+          "startLine": 1018,
+          "endLine": 1028,
           "tokens": 103
         },
         {
           "name": "build_level_four",
           "kind": "fn",
-          "startLine": 863,
-          "endLine": 1331,
-          "tokens": 5695
+          "startLine": 1029,
+          "endLine": 1502,
+          "tokens": 5819
         }
       ]
     },

@@ -117,6 +117,7 @@ from backend.ai.knowledge_lbd import (
     Known,
     LbdEdge,
     NamedWindow,
+    Scores,
     build_graph,
     co_mentions,
     form_edges,
@@ -124,10 +125,20 @@ from backend.ai.knowledge_lbd import (
     lbd_edges,
     named_windows,
     places,
+    ranking,
     score,
     with_kge,
 )
-from backend.ai.knowledge_lbd_holdout import LbdInputs, holdout_evaluation
+from backend.ai.knowledge_lbd_holdout import (
+    Holdout,
+    LbdInputs,
+    Tally,
+    bootstrap_interval,
+    hidden_ranks,
+    holdout_evaluation,
+    record,
+    shared_holdout,
+)
 from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewItem
 from backend.config import Settings
 from backend.core.errors import ApplicationError
@@ -562,14 +573,12 @@ class LevelFourBuild(StoppableBuild):
 # The figures of the hidden-sources evaluation on the validated graph (plan 6.2: they belong to the
 # run's report): per scope, its ranking measure against a random ranking.
 def evaluation_counters(evaluation: Mapping[str, Any]) -> dict[str, Any]:
-    # The KGE ranking of `all` is measured by scripts.evaluate_lbd --kge (a training per hidden set,
-    # ~2 hours); a run shows Adamic-Adar there, the path measure it replaced, for reference.
+    # The KGE ranking of `all` has no figures here: the run measures it on the shared pairs hidden
+    # (kge_check, a training of its own), every hidden set needs scripts.evaluate_lbd --kge (~2 hours).
     def compact(summary: Mapping[str, Any]) -> dict[str, Any]:
         found: dict[str, Any] = {}
         for scope, figures in summary.items():
             measure = RANKING_MEASURES.get(scope)
-            if measure is not None and measure not in figures["measures"]:
-                measure = "adamic_adar" if "adamic_adar" in figures["measures"] else None
             rates = figures["measures"].get(measure, {}) if measure else {}
             found[scope] = {
                 "hidden": figures["hidden"],
@@ -587,6 +596,23 @@ def evaluation_counters(evaluation: Mapping[str, Any]) -> dict[str, Any]:
         "by_shared_pairs": compact(evaluation["by_shared_pairs"]),
         "winners": evaluation["winners"],
         "seconds": evaluation["seconds"],
+    }
+
+
+# The KGE ranking of `all` on the shared pairs hidden, from its own training (plan 2026-12-15, D9):
+# found at 200 with its bootstrap interval over the hidden pairs, and the reciprocal ranks.
+def kge_check(holdout: Holdout, scores: Scores, trained: kge.KgeScores) -> dict[str, Any]:
+    with_kge(scores, trained.scores)
+    order = ranking(scores, "all", "kge")
+    tally = Tally()
+    record(tally, scores, holdout.hidden, scores.known, scores.candidates["all"], {"kge": order})
+    rates = tally.summary()["measures"]["kge"]
+    ranks = hidden_ranks(scores, holdout.hidden, scores.known, scores.candidates["all"], order)
+    return {
+        "recall@200": rates.get("recall@200"),
+        "recall@200_interval": bootstrap_interval(((ranks > 0) & (ranks <= 200)).astype(float)),
+        "mrr": rates.get("mrr"),
+        "cached": trained.cached,
     }
 
 
@@ -944,7 +970,10 @@ def kge_scores(
     stopped: Callable[[], None],
     stop: StopSignal | None,
     pinned: str | None = None,
-) -> kge.KgeScores:
+    check: kge.KgeInput | None = None,
+) -> tuple[kge.KgeScores, kge.KgeScores | None]:
+    """The run's KGE scores, and those of `check` (the shared pairs hidden, kge_check) trained in
+    the same window of free GPU memory, both from the cache when they were trained already."""
     started = time.monotonic()
     data = kge.kge_input(graph, known.mentioned)
     key = data.key()
@@ -952,11 +981,16 @@ def kge_scores(
     if problem is not None:
         raise kge.KgeUnavailable(problem)
     found = kge.cached(key)
+    checked = kge.cached(check.key()) if check is not None else None
     vram: float | None = None
-    if found is None:
+    kept = [pinned] if pinned else []
+    if found is None or (check is not None and checked is None):
         was_running, vram = free_gpu_for_kge(model, counters, publish, stop)
         try:
-            found = kge.train(data, progress, stopped, pinned=[pinned] if pinned else ())
+            if found is None:
+                found = kge.train(data, progress, stopped, pinned=kept)
+            if check is not None and checked is None:
+                checked = kge.train(check, progress, stopped, pinned=[key, *kept])
         finally:
             if was_running:
                 try:
@@ -977,7 +1011,7 @@ def kge_scores(
         "vram_free_gb": vram if vram is not None else start.get("vram_free_gb"),
         "vram_peak_gb": done.get("vram_peak_gb"),
     }
-    return found
+    return found, checked
 
 
 # The candidates of a run on all the data, for a run on part of it (whose own choice stops at N):
@@ -1093,7 +1127,10 @@ def build_level_four(
             counters["evaluation"] = evaluation_counters(holdout_evaluation(lbd_inputs))
             stopped()
         prepared("kge")
-        learned = kge_scores(
+        # The KGE of `all` on the shared pairs hidden (D9), once per run: a resumed run has it.
+        shared = None if "kge_shared" in counters["evaluation"] else shared_holdout(lbd_inputs)
+        check = (shared, shared.scores(lbd_inputs)) if shared is not None else None
+        learned, checked = kge_scores(
             graph,
             inputs.known,
             model,
@@ -1103,7 +1140,10 @@ def build_level_four(
             stopped,
             stop,
             published_kge_key(active),
+            kge.kge_input(check[1].graph, check[0].known.mentioned) if check else None,
         )
+        if check is not None and checked is not None:
+            counters["evaluation"]["kge_shared"] = kge_check(*check, checked)
         stopped()
         prepared("candidates")
         scores = with_kge(

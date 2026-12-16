@@ -6679,3 +6679,19 @@ description: chronological action log per session, consolidated weekly
 | 17:07 | Edited src/backend/ai/knowledge_lbd.py | modified does() | ~58 |
 <!-- session:ZDY0NmNkYjAtN2YyZi00NWJkLWE0NjgtNmMwZDkyMjhhNDU4 -->
 | 2026-12-16T15:08:48.525Z | D8 final: the signed condition-process chain is evidence for candidates the other patterns find, not a generating pattern; measured offline on run 159 | src/backend/ai/knowledge_lbd.py,aiWork/d8-check/measure.py | 20 signed edges would have made 421 pairs, 230 of 433 chains through hub processes (greutate, apetit, energie); 272 pairs are candidates anyway and gain the chain; general-terms guard rejected |
+| 17:13 | Session end: 21 writes across 8 files (knowledge_edges.py, knowledge_lbd.py, knowledge_l4_validation.py, knowledge_consolidation.py, knowledge_kge.py) | 3 reads | ~3537 tok |
+
+## Session: 2026-12-16 17:13
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-16 17:14
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:17 | Edited src/backend/ai/knowledge_lbd_holdout.py | modified pairs() | ~47 |
+| 17:17 | Edited src/backend/ai/knowledge_lbd_holdout.py | modified hidden_ranks() | ~442 |
+| 17:17 | Edited src/backend/ai/knowledge_lbd_holdout.py | modified shared_holdout() | ~266 |
+| 17:18 | Edited src/scripts/knowledge_level_four.py | modified kge_check() | ~270 |
+| 17:18 | Edited src/scripts/knowledge_level_four.py | modified or() | ~322 |

@@ -42,6 +42,9 @@ from backend.ai.knowledge_rules import (
 )
 
 TOP_K = (50, 200)
+# The bootstrap over the hidden pairs (plan 2026-12-15, D9): resamples, and its fixed seed.
+BOOTSTRAP_SAMPLES = 1_000
+BOOTSTRAP_SEED = 20261215
 
 
 @dataclass(frozen=True)
@@ -169,6 +172,40 @@ def hidden_flats(
     return np.array(flats, dtype=np.int64)
 
 
+# The rank of every hidden pair (sorted) in `order`, from 1; 0 for one it never reaches (known, not
+# a candidate or not in the graph): the hits per pair that the bootstrap resamples.
+def hidden_ranks(
+    scores: Scores,
+    wanted: set[Pair],
+    known: np.ndarray,
+    candidates: np.ndarray,
+    order: np.ndarray,
+) -> np.ndarray:
+    graph = scores.graph
+    position = np.zeros(len(graph.products) * len(graph.conditions), dtype=np.int64)
+    position[order] = np.arange(1, order.size + 1)
+    found: list[int] = []
+    for product, condition in sorted(wanted):
+        row = graph.products.at.get(product)
+        column = graph.conditions.at.get(condition)
+        if row is None or column is None or known[row, column] or not candidates[row, column]:
+            found.append(0)
+        else:
+            found.append(int(position[row * len(graph.conditions) + column]))
+    return np.array(found, dtype=np.int64)
+
+
+# The 95% bootstrap interval of the mean of `values`, one per hidden pair (its hit, 0 or 1; the
+# difference of two rankings' hits on the same pairs gives the interval of their margin).
+def bootstrap_interval(values: np.ndarray) -> list[float] | None:
+    if values.size == 0:
+        return None
+    chooser = np.random.default_rng(BOOTSTRAP_SEED)
+    drawn = chooser.integers(0, values.size, size=(BOOTSTRAP_SAMPLES, values.size))
+    low, high = np.percentile(values[drawn].mean(axis=1), [2.5, 97.5])
+    return [round(float(low), 5), round(float(high), 5)]
+
+
 def _tally(tallies: dict[str, Tally], scores: Scores, holdout: Holdout) -> None:
     for scope in SCOPES:
         if holdout.hidden:
@@ -247,20 +284,31 @@ def holdouts(inputs: LbdInputs) -> Iterator[Holdout]:
             inputs.known.without(document=book),
             alone[book],
         )
+    found = shared_holdout(inputs, helps)
+    if found is not None:
+        yield found
+
+
+# HOLDOUT_SHARE of the pairs several books state, hidden at random; None when there are none.
+def shared_holdout(
+    inputs: LbdInputs, helps: Mapping[Pair, set[str]] | None = None
+) -> Holdout | None:
+    uses = _uses(inputs.edges, POSITIVE_RELATIONS) if helps is None else helps
     chooser = random.Random(HOLDOUT_SEED)
-    shared = sorted(pair for pair, documents in helps.items() if len(documents) > 1)
+    shared = sorted(pair for pair, documents in uses.items() if len(documents) > 1)
     chosen = set(chooser.sample(shared, int(len(shared) * HOLDOUT_SHARE)))
-    if chosen:
-        yield Holdout(
-            SHARED,
-            tuple(
-                edge
-                for edge in inputs.edges
-                if not ((edge.src, edge.dst) in chosen and edge.relation in POSITIVE_RELATIONS)
-            ),
-            inputs.known.without(pairs=frozenset(chosen)),
-            chosen,
-        )
+    if not chosen:
+        return None
+    return Holdout(
+        SHARED,
+        tuple(
+            edge
+            for edge in inputs.edges
+            if not ((edge.src, edge.dst) in chosen and edge.relation in POSITIVE_RELATIONS)
+        ),
+        inputs.known.without(pairs=frozenset(chosen)),
+        chosen,
+    )
 
 
 # Every scope and measure on every hidden set; `observe` sees each hidden set's scores as they are
