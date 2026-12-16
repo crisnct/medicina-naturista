@@ -516,10 +516,21 @@ def draw_seeds(
     rng: random.Random,
     batch: int = SEED_BATCH,
     counts: Mapping[str, int] | None = None,
+    archive: Mapping[str, int] | None = None,
 ) -> list[Seed]:
     """A batch of seeds, drawn across the strategies in `counts` (STRATEGY_COUNTS by default)
-    until `batch` is reached; a strategy whose inputs are missing gives fewer seeds."""
+    until `batch` is reached; a strategy whose inputs are missing gives fewer seeds. `archive`
+    counts the hypotheses of each product since the last reset: a walk or a combination starts
+    from a product with weight 1 / (1 + its count) (plan 2026-12-15, D4: drawn uniformly, the
+    same products came back while others never started one)."""
     derived = inputs.derived()
+
+    def pick(options: Sequence[str]) -> str:
+        if not archive:
+            return rng.choice(options)
+        weights = [1.0 / (1 + archive.get(option, 0)) for option in options]
+        return rng.choices(options, weights=weights)[0]
+
     products: list[str] = derived["products"]
     terms_of: dict[str, frozenset[str]] = derived["terms_of"]
     partners_of: dict[str, list[str]] = derived["partners"]
@@ -553,7 +564,7 @@ def draw_seeds(
     while len(seeds) < batch and guard < batch * 20:
         guard += 1
         if want("walk") and products:
-            start = rng.choice(products)
+            start = pick(products)
             node, path, seen = start, [], {start}
             for _ in range(rng.randint(2, 4)):
                 options = [
@@ -681,10 +692,10 @@ def draw_seeds(
                 gap = rng.choice(list(inputs.l3_gaps))
                 add("gap", [Block("Gol L3", (str(gap["body"])[:900],))], [])
         if want("combo") and products:
-            first_p = rng.choice(products)
+            first_p = pick(products)
             partners = partners_of[first_p]
             if partners:
-                second_p = rng.choice(partners)
+                second_p = pick(partners)
                 shared = terms_of[first_p] & terms_of[second_p]
                 add(
                     "combo",

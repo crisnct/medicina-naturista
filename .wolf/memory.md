@@ -2072,3 +2072,11 @@ description: chronological action log per session, consolidated weekly
 | 22:07 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~289 |
 <!-- session:NzEyNjYxODEtYzk4ZC00YmFmLWJhNTYtMjcwNTk3NjZmZmEz -->
 | 2026-12-16T20:07:42.695Z | P33: L7 match log on each member item (attribute tournament: opponent by input_sha256, a_first, winners, reasons, score); Member.key/games; tournament_pairs skips met opponents across epochs (replaces X4 played set); judge_invalid counter | src/backend/ai/knowledge_l5_population.py,src/scripts/knowledge_level_five_flow.py,src/scripts/knowledge_level_five.py | ruff ok, mypy ok; nothing run |
+| 22:20 | Edited src/backend/ai/knowledge_l5.py | modified pick() | ~236 |
+| 22:20 | Edited src/backend/ai/knowledge_l5.py | inline fix | ~10 |
+| 22:20 | Edited src/backend/ai/knowledge_l5.py | choice() → pick() | ~42 |
+| 22:21 | Edited src/scripts/knowledge_level_five.py | modified add() | ~223 |
+| 22:21 | Edited src/scripts/knowledge_level_five.py | expanded (+8 lines) | ~156 |
+| 22:21 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~314 |
+<!-- session:NzEyNjYxODEtYzk4ZC00YmFmLWJhNTYtMjcwNTk3NjZmZmEz -->
+| 2026-12-16T20:22:01.521Z | D4: draw_seeds weights walk/combo start products by 1/(1+archive count) (LoopState.product_counts); coverage counter per epoch; DedupIndex merges at 0.80 only with same products and same conditions | src/backend/ai/knowledge_l5.py,src/backend/ai/knowledge_l5_population.py,src/scripts/knowledge_level_five.py,src/scripts/knowledge_level_five_flow.py | ruff ok, mypy ok except pre-existing knowledge_l5.py:699; nothing run |

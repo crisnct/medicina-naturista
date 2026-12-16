@@ -553,7 +553,8 @@ class Flow:
             if result.from_population:
                 counters["population_plausible"] = int(counters["population_plausible"]) + 1
         products = tuple(k for k in structured.product_keys if k)
-        twin = self.state.dedup.find(result.vector, products)
+        conditions = tuple(k for k in structured.condition_keys if k)
+        twin = self.state.dedup.find(result.vector, products, conditions)
         if twin is not None:
             twin.seen += 1
             self.repository.update_item_attributes({twin.item_id: {"seen": twin.seen}})
@@ -568,7 +569,7 @@ class Flow:
             kind=structured.kind,
             statement=structured.statement,
             products=products,
-            conditions=tuple(k for k in structured.condition_keys if k),
+            conditions=conditions,
             verdict=verdict.state,
             strategy=seed.strategy,
             vector=result.vector,
@@ -705,7 +706,9 @@ def _draw(
             )
             from_population = seed is not None
         if seed is None:
-            drawn = l5.draw_seeds(inputs.seed_inputs, rng, 1, {arm.strategy: 1})
+            drawn = l5.draw_seeds(
+                inputs.seed_inputs, rng, 1, {arm.strategy: 1}, state.product_counts
+            )
             seed = drawn[0] if drawn else None
         if seed is None:
             excluded.add(arm.strategy)

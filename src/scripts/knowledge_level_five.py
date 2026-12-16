@@ -25,7 +25,7 @@ import json
 import logging
 import random
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -854,6 +854,14 @@ def population_counters(counters: dict[str, Any], state: LoopState) -> None:
     counters["population"] = sum(1 for m in state.members if m.working)
     counters["archive"] = len(state.members)
     counters["unplaced"] = sum(1 for m in state.members if m.working and not m.placed)
+    # D4: how much of the catalog the archive reaches, and how much its most frequent product and
+    # condition take of it.
+    counters["coverage"] = {
+        "products": len(state.product_counts),
+        "conditions": len(state.condition_counts),
+        "top_product": max(state.product_counts.values(), default=0),
+        "top_condition": max(state.condition_counts.values(), default=0),
+    }
     elos = [m.elo for m in state.members if m.placed]
     if elos:
         counters["elo_range"] = [round(min(elos), 1), round(max(elos), 1)]
@@ -1167,6 +1175,10 @@ class LoopState:
     questions: QuestionVectors
     dedup: l5_population.DedupIndex = field(default_factory=l5_population.DedupIndex)
     pairs: set[tuple[str, str]] = field(default_factory=set)
+    # The hypotheses of each product and condition since the last reset (D4): the seed drawing
+    # favours the rare products, and the counters show the coverage.
+    product_counts: Counter[str] = field(default_factory=Counter)
+    condition_counts: Counter[str] = field(default_factory=Counter)
     epochs: int = 0
     last_run_id: int | None = None
     saturation_notified: bool = False
@@ -1175,6 +1187,8 @@ class LoopState:
         self.members.append(member)
         self.dedup.add(member)
         self.pairs.update((p, c) for p in member.products for c in member.conditions)
+        self.product_counts.update(set(member.products))
+        self.condition_counts.update(set(member.conditions))
 
 
 # The host Ollama's question model on the CPU (the chat's), so the dedup never competes with

@@ -155,15 +155,16 @@ class DedupIndex:
     """Every statement vector written since the last reset, as one matrix (plan 2026-12-12, C2: the
     dedup compared only with the 300 of the working population, so the loop forgot what it wrote and
     225 pairs of run 77 on the same products were above DEDUP_SAME_PRODUCTS). Ideas on the same
-    catalog products merge from DEDUP_SAME_PRODUCTS, ideas without a linked product from
-    DEDUP_COSINE, ideas on different products never."""
+    catalog products and the same conditions merge from DEDUP_SAME_PRODUCTS, ideas without a linked
+    product from DEDUP_COSINE, ideas on different products or conditions never (plan 2026-12-15,
+    D4: the same products for another condition is another idea)."""
 
     def __init__(self) -> None:
         self._matrix = np.zeros((0, 0), dtype=np.float32)
         self._size = 0
         self._members: list[Member] = []
-        self._product_ids: list[int] = []
-        self._ids: dict[frozenset[str], int] = {}
+        self._group_ids: list[int] = []
+        self._ids: dict[tuple[frozenset[str], frozenset[str]], int] = {}
 
     def __len__(self) -> int:
         return self._size
@@ -183,22 +184,23 @@ class DedupIndex:
         self._matrix[self._size] = vector
         self._size += 1
         self._members.append(member)
-        self._product_ids.append(self._product_id(member.products))
+        self._group_ids.append(self._group_id(member.products, member.conditions))
 
-    def _product_id(self, products: Sequence[str]) -> int:
-        own = frozenset(products)
-        if not own:
+    # The idea's group: its products and conditions; -1 without a linked product.
+    def _group_id(self, products: Sequence[str], conditions: Sequence[str]) -> int:
+        if not products:
             return -1
-        return self._ids.setdefault(own, len(self._ids))
+        return self._ids.setdefault((frozenset(products), frozenset(conditions)), len(self._ids))
 
-    def find(self, vector: np.ndarray, products: Sequence[str] = ()) -> Member | None:
+    def find(
+        self, vector: np.ndarray, products: Sequence[str] = (), conditions: Sequence[str] = ()
+    ) -> Member | None:
         if not vector.size or not self._size or self._matrix.shape[1] != vector.size:
             return None
         values = self._matrix[: self._size] @ vector
-        ids = np.asarray(self._product_ids)
-        own = frozenset(products)
-        if own:
-            own_id = self._ids.get(own, -2)
+        ids = np.asarray(self._group_ids)
+        if products:
+            own_id = self._ids.get((frozenset(products), frozenset(conditions)), -2)
             thresholds = np.where(
                 ids == -1, DEDUP_COSINE, np.where(ids == own_id, DEDUP_SAME_PRODUCTS, np.inf)
             )
@@ -211,12 +213,15 @@ class DedupIndex:
 
 
 def duplicate_of(
-    vector: np.ndarray, members: Sequence[Member], products: Sequence[str] = ()
+    vector: np.ndarray,
+    members: Sequence[Member],
+    products: Sequence[str] = (),
+    conditions: Sequence[str] = (),
 ) -> Member | None:
     index = DedupIndex()
     for member in members:
         index.add(member)
-    return index.find(vector, products)
+    return index.find(vector, products, conditions)
 
 
 def prune_population(members: Sequence[Member], limit: int = POPULATION_MAX) -> int:
