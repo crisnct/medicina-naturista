@@ -266,13 +266,18 @@ aliases for the Windows lock.
   would withdraw the sources of over a fifth of its fragments starts only with the admin's
   `confirm_removal`. Level 4 (`--level 4`, `scripts/knowledge_dossiers_build.py`, logic in
   `ai/knowledge_dossiers.py`) builds the dossiers of every condition and every catalog product from
-  the inputs the chat already uses (`ai/knowledge_dossier_inputs.py`: the conditions search
-  `rank()` with only signal A, every other signal off by construction, `herb_conditions_for`, `evidence_chunk_ids`, the condition top);
+  the inputs the chat already uses (`ai/knowledge_dossier_inputs.py`: the counts of the conditions
+  search with only signal A, as one aggregate over `chunks` (user's choice, review X10; the same as
+  `rank()` on 40 conditions), `herb_conditions_for`, the condition top);
   reuse them, never add a retrieval of its own. A condition's dossier is computed from
   the data (`ai/knowledge_dossier_condition.py`); the model writes only its introduction (three
   slots, definition, causes and effects, of 0-3 sentences each, from the facts of each). A product's dossier uses no model (`ai/knowledge_dossier_product.py`). The facts that name no catalog entity form the free dossiers (`ai/knowledge_dossier_free.py`): grouped by their embeddings with HDBSCAN (scikit-learn, imported lazily, dev lock only, never the web image), listed from the data, titled and summarized by the model; the grouping constants are part of the level's prompt hash. A dossier's body is JSON (`ai/knowledge_dossier_body.py`); the chat and the embedding read its `render_text()`. A summary sentence is kept only with a valid fact
-  citation or a located quote (at level 4 also no talk about facts or sources and no near duplicate; a short or cut answer is asked once more), and the product safety messages (model knowledge) never enter the
-  dossier model's input: they are attached verbatim, labelled. Bump `knowledge_dossiers.OUTPUT_VERSION`
+  citation or a located quote (at level 4 also no talk about facts or sources, no sentence saying only
+  what is missing, at least `MIN_COVERAGE` of its words from its cited facts and no near duplicate; a
+  short or cut answer is asked once more). A dossier stores no warning (review N5, N6): the chat
+  attaches the level 1 prohibitions and level 2 safety messages when it is read
+  (`ai/knowledge_dossier_warnings.py`), so no model is given them. The model's answers are cached by
+  `asking_sha256`, the run by `prompt_sha256` (review C2). Bump `knowledge_dossiers.OUTPUT_VERSION`
   when the dossier output changes meaning. Level 5 (`--level 5`, `scripts/knowledge_level_three.py`;
   logic in `ai/knowledge_themes.py`, `ai/knowledge_theme_patterns.py`, `ai/knowledge_l3.py`) groups
   only the published condition dossiers that have sources into themes (products and free dossiers did not group; a

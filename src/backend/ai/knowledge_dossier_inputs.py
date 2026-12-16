@@ -3,7 +3,7 @@
 Nothing here is new retrieval. A condition's dossier is computed from the data
 (knowledge_dossier_condition): its L3 facts, the chat's top of products for it with the sentence of
 each recommendation the positive ranking found, and the counts of the chat's "Căutare afecțiuni"
-(ai/search.py rank() with the conditions signal alone); the model writes only its short
+(the conditions signal alone, as one aggregate over the index); the model writes only its short
 introduction. A product's lists and fragments are those of the chat's answer to "La ce e bun X"
 (herb_conditions_for, the evidence of its recommendations). No warning is read (plan N5): the chat
 attaches them when a dossier is shown (knowledge_dossier_warnings). Every catalog product gets a dossier,
@@ -17,12 +17,12 @@ from __future__ import annotations
 import re
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
 
-from backend.ai.conditions import QuerySegment, ResolvedQuery, load_dictionary
+from backend.ai.conditions import load_dictionary
 from backend.ai.herb_conditions import herb_conditions_for
 from backend.ai.herb_index_catalog import normalize_herb_name
 from backend.ai.herb_ranking import condition_top_rows
@@ -68,16 +68,29 @@ from backend.ai.knowledge_dossiers import (
 from backend.ai.knowledge_relations import BODY_RELATIONS, SAFETY_RELATIONS
 from backend.ai.knowledge_repository import Fragment
 from backend.ai.knowledge_text import strip_diacritics
-from backend.ai.search import SearchSignals, rank
 from backend.config import Settings
 from backend.core.language import Language
 from backend.core.texts import tr
 
-# "Căutare afecțiuni": only the conditions signal of the search. Built from the signals' fields, so
-# a signal added later (or on by default, like the level-7 questions) stays off here.
-CONDITIONS_ONLY = SearchSignals(
-    **{signal.name: signal.name == "conditions" for signal in fields(SearchSignals)}
-)
+# The counts of the chat's "Căutare afecțiuni" (only the conditions signal of the search: a fragment
+# that names the condition among its primary or secondary conditions, in its title when primary),
+# for every condition in one aggregate (plan X10, the user's choice of 2026-12-16; on 40 conditions
+# the same as rank()): distinct fragments, those in the title, distinct documents.
+_CONDITION_COUNTS_SQL = """
+SELECT n.name, count(DISTINCT c.text_sha256),
+       count(DISTINCT c.text_sha256) FILTER (WHERE n.title),
+       count(DISTINCT c.source_relative_path)
+FROM chunks c
+CROSS JOIN LATERAL (
+    SELECT name, bool_or(title) AS title FROM (
+        SELECT unnest(c.primary_medical_conditions) AS name, true AS title
+        UNION ALL
+        SELECT unnest(c.secondary_medical_conditions), false
+    ) named GROUP BY name
+) n
+WHERE c.language = %s
+GROUP BY n.name
+"""
 # Every product of a condition's top (the chat asks for at most 10,000).
 TOP_ALL = 10_000
 _QUALIFIERS = (
@@ -420,14 +433,11 @@ def _condition_plans(
     locations: Mapping[str, Sequence[tuple[str, int, int]]],
     progress: PlanProgress = _no_progress,
 ) -> list[DossierPlan]:
+    # Fragments, those in the title and documents per condition named in the index.
     in_chunks = {
-        str(name)
-        for (name,) in connection.execute(
-            """
-            SELECT DISTINCT unnest(primary_medical_conditions || secondary_medical_conditions)
-            FROM chunks WHERE language = %s
-            """,
-            (language,),
+        str(name): (int(fragments), int(title), int(documents))
+        for name, fragments, title, documents in connection.execute(
+            _CONDITION_COUNTS_SQL, (language,)
         ).fetchall()
     }
     ids = {
@@ -460,12 +470,7 @@ def _condition_plans(
     for done, condition in enumerate(conditions):
         progress("conditions", done, len(conditions))
         key = f"condition:{condition.name}"
-        resolved = ResolvedQuery((QuerySegment(condition.name, (condition,), "", True),))
-        found = (
-            rank(condition.name, signals=CONDITIONS_ONLY, resolved=resolved, language=language)
-            if condition.name in in_chunks
-            else []
-        )
+        fragment_count, title_count, document_count = in_chunks.get(condition.name, (0, 0, 0))
         subject_facts = _unique([*facts.by_subject.get(key, []), *facts.by_object.get(key, [])])
         condition_id = ids.get(condition.name)
         top: list[TopHerb] = []
@@ -480,9 +485,6 @@ def _condition_plans(
                 condition_id=condition_id,
                 keys=herb_keys,
             )
-        shas = {str(row["text_sha256"]) for row in found}
-        title_shas = {str(row["text_sha256"]) for row in found if row["condition_in_title"]}
-        documents = {str(row["source_relative_path"]) for row in found}
         # A product's quotes that name the condition come first.
         recommendations.sort(key=lambda item: not names_any(item.text, condition.terms))
         dossier = condition_dossier(
@@ -497,9 +499,9 @@ def _condition_plans(
         )
         footer = tr(
             "conversation.knowledge_dossier_condition_counts",
-            fragments=len(shas),
-            documents=len(documents),
-            title=len(title_shas),
+            fragments=fragment_count,
+            documents=document_count,
+            title=title_count,
             facts=len(subject_facts),
         )
         intro = build_slot_request(dossier.intro_facts)
@@ -510,10 +512,10 @@ def _condition_plans(
                 [intro],
                 dossier.sections,
                 subject_facts,
-                len(shas),
+                fragment_count,
                 {
-                    "title_fragments": len(title_shas),
-                    "text_fragments": len(shas - title_shas),
+                    "title_fragments": title_count,
+                    "text_fragments": fragment_count - title_count,
                     "top_herbs": len(top),
                     "recommendations": len(recommendations),
                 },

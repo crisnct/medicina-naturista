@@ -197,6 +197,8 @@ class DossierBuild(StoppableBuild):
     # The model's answers are cached by what the model is given (plan C2), not by the run's hash.
     asking_sha: str = field(init=False)
     _speed: UnitSpeed = field(init=False)
+    # The cached answers of every first request, read once in one batch by _needs_model (plan X10).
+    _cached: dict[str, Any] | None = field(init=False, default=None)
 
     def __post_init__(self) -> None:
         self.prompt = system_prompt(self.language)
@@ -211,10 +213,14 @@ class DossierBuild(StoppableBuild):
         kind = _SUBJECT_KINDS[plan.subject.kind]
         messages = [user_message(plan.subject.title, kind, request) for request in plan.requests]
         keys = [request_key(message, self.asking_sha, self.model.choice) for message in messages]
-        cached = self.repository.cached_outputs(keys, self.asking_sha, self.model.choice)
+        cached = (
+            self._cached
+            if self._cached is not None
+            else self.repository.cached_outputs(keys, self.asking_sha, self.model.choice)
+        )
         slot = _Slot(plan, messages, keys, [None] * len(keys))
         self._add("requests", len(keys))
-        self._add("cache_hits", len(cached))
+        self._add("cache_hits", sum(1 for key in keys if key in cached))
         for index, key in enumerate(keys):
             if key in cached:
                 self._accept(slot, index, self._parse(cached[key], plan, plan.requests[index]))
@@ -238,6 +244,9 @@ class DossierBuild(StoppableBuild):
                 self._accept(slot, index, self._parse(cached[key], slot.plan, request))
             return
         slot.answers[index] = parsed if first is None else better_answer(first, parsed)
+        # How often a retry gives more than the first answer (plan X10).
+        if first is not None and slot.answers[index] is parsed and parsed is not first:
+            self._add("retries_better")
 
     # The model's raw answer as cached, checked sentence by sentence: a truncated answer or one that
     # is not the promised JSON gives no sentences; the dossier keeps its computed part.
@@ -356,8 +365,8 @@ class DossierBuild(StoppableBuild):
             for plan in plans
             for request in plan.requests
         ]
-        cached = self.repository.cached_outputs(keys, self.asking_sha, self.model.choice)
-        return any(key not in cached for key in keys)
+        self._cached = self.repository.cached_outputs(keys, self.asking_sha, self.model.choice)
+        return any(key not in self._cached for key in keys)
 
     def write(self, plans: Sequence[DossierPlan]) -> None:
         started = time.monotonic()
