@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T19:12:27.768Z",
-    "fileCount": 1031,
+    "lastScanned": "2026-12-16T19:17:40.477Z",
+    "fileCount": 1033,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "5cc75d246fd4e8c29036e94a0df95c401c8127e0e6d0a924cc1061838b8022cc",
-    "storeUpdatedAt": "2026-12-16T19:12:27.782Z",
-    "rootHash": "0da3c57056382ee1"
+    "renderedHash": "e650b59138e6225bd1fc60661f59fc788fee22f8636374b53497af994e3006f0",
+    "storeUpdatedAt": "2026-12-16T19:17:40.491Z",
+    "rootHash": "38324f5b90de8734"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -30234,11 +30234,11 @@
     },
     "aiPlans/2026-12-15-revizuire-l0-l7-constatari.md": {
       "description": "Revizuire L0-L7: constatari si propuneri",
-      "tokens": 25170,
-      "hash": "ea2007551f674236",
-      "size": 101014,
-      "mtimeMs": 1797448347535.0935,
-      "updatedAt": "2026-12-16T19:12:27.767Z",
+      "tokens": 25330,
+      "hash": "6cfe85d7fda7eb38",
+      "size": 101656,
+      "mtimeMs": 1797448660214.7048,
+      "updatedAt": "2026-12-16T19:17:40.477Z",
       "source": "hook"
     },
     "src/backend/migrations/090_herb_positive_pair_state.sql": {
@@ -31353,11 +31353,11 @@
     },
     "src/scripts/knowledge_level_five_flow.py": {
       "description": "The loop of level 7 (Flow): seeds drawn in batches, dreamed and structured in parallel slots, the",
-      "tokens": 8963,
-      "hash": "078815ceb56fbaa8",
-      "size": 31368,
-      "mtimeMs": 1797448204966.8025,
-      "updatedAt": "2026-12-16T19:10:05.700Z",
+      "tokens": 9058,
+      "hash": "ad603e3dbb430c97",
+      "size": 31701,
+      "mtimeMs": 1797448580629.6477,
+      "updatedAt": "2026-12-16T19:16:20.878Z",
       "source": "hook",
       "symbols": [
         {
@@ -31378,46 +31378,46 @@
           "name": "Flow",
           "kind": "class",
           "startLine": 81,
-          "endLine": 600,
-          "tokens": 6646
+          "endLine": 606,
+          "tokens": 6740
         },
         {
           "name": "_count",
           "kind": "fn",
-          "startLine": 601,
-          "endLine": 606,
+          "startLine": 607,
+          "endLine": 612,
           "tokens": 48
         },
         {
           "name": "_draw",
           "kind": "fn",
-          "startLine": 607,
-          "endLine": 667,
+          "startLine": 613,
+          "endLine": 673,
           "tokens": 759
         },
         {
           "name": "_item_parts",
           "kind": "fn",
-          "startLine": 668,
-          "endLine": 716,
+          "startLine": 674,
+          "endLine": 722,
           "tokens": 575
         },
         {
           "name": "_json",
           "kind": "fn",
-          "startLine": 717,
-          "endLine": 723,
+          "startLine": 723,
+          "endLine": 729,
           "tokens": 54
         }
       ]
     },
     "src/backend/ai/knowledge_l5_population.py": {
       "description": "Level 7's population, tournament and evolution (plan 5.5, stage F3, plan 2026-12-12): the members",
-      "tokens": 4151,
-      "hash": "2a17096919819bbb",
-      "size": 14526,
-      "mtimeMs": 1797446299765.418,
-      "updatedAt": "2026-12-16T18:38:20.591Z",
+      "tokens": 4301,
+      "hash": "042157fa6cfde540",
+      "size": 15052,
+      "mtimeMs": 1797448576184.817,
+      "updatedAt": "2026-12-16T19:16:16.458Z",
       "source": "hook",
       "symbols": [
         {
@@ -31526,10 +31526,17 @@
           "tokens": 112
         },
         {
-          "name": "saturation",
+          "name": "match_result",
           "kind": "fn",
           "startLine": 360,
-          "endLine": 380,
+          "endLine": 370,
+          "tokens": 147
+        },
+        {
+          "name": "saturation",
+          "kind": "fn",
+          "startLine": 371,
+          "endLine": 391,
           "tokens": 242
         }
       ]
@@ -31558,6 +31565,91 @@
           "startLine": 27,
           "endLine": 64,
           "tokens": 440
+        }
+      ]
+    },
+    "aiWork/d3-check/judge_control.py": {
+      "description": "D3 (L7): the judge's control, 1024 against 1024 thinking tokens on the same pairs.",
+      "tokens": 2169,
+      "hash": "4dfae549895f7070",
+      "size": 7591,
+      "mtimeMs": 1797448610009.4973,
+      "updatedAt": "2026-12-16T19:16:50.260Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "newest_run",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 53,
+          "tokens": 117
+        },
+        {
+          "name": "members_of",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 79,
+          "tokens": 308
+        },
+        {
+          "name": "draw_pairs",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 91,
+          "tokens": 125
+        },
+        {
+          "name": "as_member",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 104,
+          "tokens": 98
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 105,
+          "endLine": 193,
+          "tokens": 1038
+        }
+      ]
+    },
+    "aiWork/d3-check/elo_auc.py": {
+      "description": "D3 (L7): does the Elo, or the tribunal's state, rank the useful hypotheses first?",
+      "tokens": 1525,
+      "hash": "aeac83148474b54b",
+      "size": 5335,
+      "mtimeMs": 1797448629610.493,
+      "updatedAt": "2026-12-16T19:17:09.852Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "judged",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 57,
+          "tokens": 244
+        },
+        {
+          "name": "attributes_of",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 73,
+          "tokens": 196
+        },
+        {
+          "name": "auc",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 83,
+          "tokens": 128
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 84,
+          "endLine": 127,
+          "tokens": 524
         }
       ]
     }

@@ -357,6 +357,17 @@ def tournament_score(forward: str, backward: str) -> float:
     return 0.5
 
 
+def match_result(forward: str, backward: str) -> str:
+    """What the two orders of one match gave (plan 2026-12-15, D3): `decisive` when both name the
+    same member, `split` when both name the same position (the order decided, not the members),
+    `tie` when either answered a tie. Only `decisive` moves the Elo away from a draw."""
+    if (forward, backward) in (("A", "B"), ("B", "A")):
+        return "decisive"
+    if forward == backward and forward in ("A", "B"):
+        return "split"
+    return "tie"
+
+
 def saturation(new_times: Sequence[float], started: float, now: float) -> dict[str, Any]:
     """New hypotheses per hour over the last window, and against the first hour (plan 5.6)."""
     elapsed = max(1.0, now - started)

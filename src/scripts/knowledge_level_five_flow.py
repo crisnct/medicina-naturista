@@ -342,7 +342,15 @@ class Flow:
             counters["evidence_bridges"] = int(counters.get("evidence_bridges") or 0) + 1
 
     def _played(self, match_id: int, match: Match) -> None:
-        score = l5_population.tournament_score(str(match.winners[0]), str(match.winners[1]))
+        forward, backward = str(match.winners[0]), str(match.winners[1])
+        score = l5_population.tournament_score(forward, backward)
+        # D3: whether the judge carries a signal; a match whose orders agree only on the position
+        # is a draw by the score, and counted apart.
+        _count(
+            self.epoch.counters,
+            "tournament_results",
+            l5_population.match_result(forward, backward),
+        )
         first, second = match.first, match.second
         first.elo, second.elo = l5_population.elo_update(first.elo, second.elo, score)
         first.matches += 1
