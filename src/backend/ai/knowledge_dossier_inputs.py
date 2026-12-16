@@ -263,6 +263,7 @@ def _top(
     herbs: Sequence[Herb],
     settings: Settings,
 ) -> list[TopHerb]:
+    # Missing scores stop the level (plan P15): every condition would be published without its top.
     try:
         rows = condition_top_rows(
             connection,
@@ -272,8 +273,10 @@ def _top(
             condition_id,
             settings.herb_condition_top_formula,
         )
-    except IndexUnavailable:
-        return []
+    except IndexUnavailable as exc:
+        raise RuntimeError(
+            "KNOWLEDGE_HERB_RANKINGS_UNAVAILABLE: the scores of the positive ranking are missing"
+        ) from exc
     by_name: dict[tuple[str, str], str] = {}
     for herb in herbs:
         by_name.setdefault((normalize_herb_name(herb.ro), herb.latin or ""), f"herb:{herb.ro}")
