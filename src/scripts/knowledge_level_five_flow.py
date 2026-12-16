@@ -116,6 +116,12 @@ class Flow:
         self.played: set[frozenset[int]] = set()
         self.batch_left: dict[int, int] = {}
         self.batches_drawn = 0
+        # The batch whose seeds are still being drawn, one per free slot (P32): how many it drew,
+        # the strategies that gave no seed in it and the ones its exploration floor still owes.
+        self.batch_open = False
+        self.batch_count = 0
+        self.batch_excluded: set[str] = set()
+        self.batch_owed: deque[str] = deque()
         self.match_ids = 0
         self.draining = False
         self.failures_in_row = 0
@@ -154,13 +160,16 @@ class Flow:
                     self._release(match_id)
                 self.judges.clear()
                 self.seeds.clear()
-            may_draw = not self.draining and (batches is None or self.batches_drawn < batches)
+            may_draw = not self.draining and (
+                self.batch_open or batches is None or self.batches_drawn < batches
+            )
             self._fill(may_draw)
             if not self.inflight:
                 if self.draining:
                     rotate()
                     self.draining = False
                     self.batch_left.clear()
+                    self.batch_open = False
                     continue
                 break
             done, _ = wait(
@@ -191,8 +200,7 @@ class Flow:
                 future = self.pool.submit(self._produce, item)
                 self.inflight[future] = ("seed", item)
             elif may_draw:
-                self._draw_batch()
-                if not self.seeds:
+                if not self._draw_seed():
                     break
             else:
                 break
@@ -384,25 +392,51 @@ class Flow:
             self.busy.update({first.item_id, second.item_id})
             self.judges.extend([(self.match_ids, 0), (self.match_ids, 1)])
 
-    def _draw_batch(self) -> None:
-        self.batches_drawn += 1
+    # One seed, drawn when a slot is free (plan 2026-12-15, P32): a whole batch drawn at once bound
+    # its parents before anything was placed, so `mutate` and `crossover` found no population in a
+    # sample run. A batch (SEED_BATCH seeds) stays the unit of the iterations. Returns whether a
+    # seed was queued.
+    def _draw_seed(self) -> bool:
+        counters = self.epoch.counters
+        if not self.batch_open:
+            self.batches_drawn += 1
+            self.batch_open = True
+            self.batch_count = 0
+            self.batch_excluded = set()
+            self.batch_owed = deque(
+                l5_population.floor_strategies(
+                    counters.get("drawn_by_strategy") or {}, l5.SEED_BATCH
+                )
+            )
+            self.batch_left[self.batches_drawn] = 0
         batch = self.batches_drawn
-        drawn = _draw(self.inputs, self.state, self.rng, self.epoch.counters, batch)
-        # _draw counted the parents' children; they are kept on the items for the next epoch.
-        by_id = {m.item_id: m for m in self.state.members}
-        self.repository.update_item_attributes(
-            {
-                parent: {"children": by_id[parent].children}
-                for seed, _, _ in drawn
-                for parent in seed.parents
-                if parent in by_id
-            }
+        drawn = _draw(
+            self.inputs,
+            self.state,
+            self.rng,
+            counters,
+            f"{batch}-{self.batch_count + 1}",
+            self.batch_excluded,
+            self.batch_owed,
         )
-        self.seeds.extend(
-            (seed, arm, from_population, batch) for seed, arm, from_population in drawn
-        )
-        self.batch_left[batch] = len(drawn)
-        self._schedule()
+        if drawn is not None:
+            seed, arm, from_population = drawn
+            # _draw counted the parents' children; they are kept on the items for the next epoch.
+            by_id = {m.item_id: m for m in self.state.members}
+            self.repository.update_item_attributes(
+                {p: {"children": by_id[p].children} for p in seed.parents if p in by_id}
+            )
+            self.seeds.append((seed, arm, from_population, batch))
+            self.batch_count += 1
+            self.batch_left[batch] += 1
+        if drawn is None or self.batch_count >= l5.SEED_BATCH:
+            self.batch_open = False
+            if self.batch_left.get(batch, 0) <= 0:
+                # Nothing of the batch is still running: it is done (or it drew nothing).
+                self.batch_left.pop(batch, None)
+                if self.batch_count:
+                    self._iteration_done()
+        return drawn is not None
 
     def _seed_done(self, result: SeedResult) -> None:
         counters = self.epoch.counters
@@ -420,7 +454,8 @@ class Flow:
     def _batch_step(self, batch: int) -> None:
         left = self.batch_left.get(batch, 0) - 1
         self.batch_left[batch] = left
-        if left <= 0:
+        # A batch still drawing its seeds is not done when its running ones are (P32).
+        if left <= 0 and not (self.batch_open and batch == self.batches_drawn):
             self.batch_left.pop(batch, None)
             self._iteration_done()
 
@@ -608,20 +643,17 @@ def _draw(
     state: LoopState,
     rng: random.Random,
     counters: dict[str, Any],
-    iteration: int,
-) -> list[tuple[l5.Seed, l5_population.Arm, bool]]:
-    """The batch's seeds: one bandit arm per slot (strategy x temperature), after the seeds the
-    exploration floor owes (C5); `mutate` and `crossover` take the placed population's best when
-    it has them (plan 5.5), else the level-6 items. A strategy that gives no seed this batch is not
-    drawn again in it."""
-    chosen: list[tuple[l5.Seed, l5_population.Arm, bool]] = []
-    excluded: set[str] = set()
-    owed = deque(
-        l5_population.floor_strategies(counters.get("drawn_by_strategy") or {}, l5.SEED_BATCH)
-    )
-    attempts = 0
-    while len(chosen) < l5.SEED_BATCH and attempts < l5.SEED_BATCH * 4:
-        attempts += 1
+    seed_id: str,
+    excluded: set[str],
+    owed: deque[str],
+) -> tuple[l5.Seed, l5_population.Arm, bool] | None:
+    """One seed of the batch (P32): a bandit arm (strategy x temperature), after the seeds the
+    batch's exploration floor still owes (C5, `owed`, consumed here); `mutate` and `crossover` take
+    the placed population's best when it has them (plan 5.5), else the level-6 items. A strategy
+    that gives no seed joins `excluded` and is not drawn again in the batch. None when no strategy
+    gives one."""
+    # Each failure excludes one more strategy, so the loop ends.
+    while True:
         forced = None
         while owed and forced is None:
             strategy = owed.popleft()
@@ -632,7 +664,7 @@ def _draw(
             if arm.strategy not in excluded and (forced is None or arm.strategy == forced)
         ]
         if not candidates:
-            break
+            return None
         arm = state.bandit.draw(candidates, rng)
         seed: l5.Seed | None = None
         from_population = False
@@ -647,19 +679,15 @@ def _draw(
         if seed is None:
             excluded.add(arm.strategy)
             continue
-        seed = replace(seed, seed_id=f"{arm.strategy}-{iteration}-{len(chosen) + 1}")
-        chosen.append((seed, arm, from_population))
+        seed = replace(seed, seed_id=f"{arm.strategy}-{seed_id}")
         # A parent counts its children as they are drawn, so one batch does not take it 24 times.
         for parent in seed.parents:
             for member in state.members:
                 if member.item_id == parent:
                     member.children += 1
-    for seed, _, _ in chosen:
         _count(counters, "drawn_by_strategy", seed.strategy)
-    counters["population_seeds"] = int(counters["population_seeds"]) + sum(
-        1 for _, _, from_population in chosen if from_population
-    )
-    return chosen
+        counters["population_seeds"] = int(counters["population_seeds"]) + int(from_population)
+        return seed, arm, from_population
 
 
 # What a new hypothesis is written with: its attributes (the tribunal's signals, recorded for the

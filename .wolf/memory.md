@@ -2042,3 +2042,14 @@ description: chronological action log per session, consolidated weekly
 | 21:59 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | " nu mai tine pe masura ce" → " nu mai tine pe masura ce" | ~365 |
 <!-- session:NzEyNjYxODEtYzk4ZC00YmFmLWJhNTYtMjcwNTk3NjZmZmEz -->
 | 2026-12-16T19:59:11.360Z | X6: L7 archive carried by KnowledgeRepository.copy_items (server-side INSERT...SELECT, one transaction, one progress); Carried and LoopState.carry removed; an epoch with no new hypotheses runs on instead of rotating (counter extended) | src/backend/ai/knowledge_repository.py,src/scripts/knowledge_level_five.py,src/scripts/knowledge_level_five_flow.py | ruff ok, mypy ok; nothing run |
+| 22:00 | Edited src/scripts/knowledge_level_five_flow.py | 8→11 lines | ~124 |
+| 22:00 | Edited src/scripts/knowledge_level_five_flow.py | _draw_batch() → _draw_seed() | ~32 |
+| 22:00 | Edited src/scripts/knowledge_level_five_flow.py | modified slot() | ~121 |
+| 22:01 | Edited src/scripts/knowledge_level_five_flow.py | modified _draw_seed() | ~577 |
+| 22:01 | Edited src/scripts/knowledge_level_five_flow.py | modified not() | ~73 |
+| 22:01 | Edited src/scripts/knowledge_level_five_flow.py | modified batch() | ~172 |
+| 22:01 | Edited src/scripts/knowledge_level_five_flow.py | 3→3 lines | ~29 |
+| 22:01 | Edited src/scripts/knowledge_level_five_flow.py | 13→10 lines | ~155 |
+| 22:02 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~246 |
+<!-- session:NzEyNjYxODEtYzk4ZC00YmFmLWJhNTYtMjcwNTk3NjZmZmEz -->
+| 2026-12-16T20:02:15.927Z | P32: L7 seeds drawn one per free slot (Flow._draw_seed, _draw returns one seed; batch exclusions and exploration floor kept per batch); a batch stays the iteration unit | src/scripts/knowledge_level_five_flow.py | ruff ok, mypy ok; nothing run |
