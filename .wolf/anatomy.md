@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T15:29:27.436Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T15:33:23.457Z
 > Files: 1025 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -1306,7 +1306,7 @@
 - `clean_documents.py` — Rewrite Markdown source files in place so that the fragments sent to the AI (~20376 tok)
 - `colibri_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the Colibri host agent. (~622 tok)
 - `colibri_host_agent.py` — Windows host agent for Colibri: memory status, `coli plan` checks, start and stop of the server. (~8916 tok)
-- `evaluate_lbd.py` — Level 6's literature-based discovery and its ranker, measured on the published graph (plan 6.2, (~10105 tok)
+- `evaluate_lbd.py` — Level 6's literature-based discovery and its ranker, measured on the published graph (plan 6.2, (~10242 tok)
 - `evaluate_retrieval.py` — Measure retrieval quality and latency of ai/search.rank() against the (~3856 tok)
 - `extract_pdf_markdown.py` — Options: observe, body_size (~13990 tok)
 - `fix_markdown_headings.py` — fix_headings, main (~1489 tok)

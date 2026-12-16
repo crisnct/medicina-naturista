@@ -6706,3 +6706,10 @@ description: chronological action log per session, consolidated weekly
 | 17:29 | Edited src/scripts/evaluate_lbd.py | 2→4 lines | ~106 |
 | 17:29 | Edited src/scripts/evaluate_lbd.py | modified 200() | ~82 |
 | 17:29 | Created aiWork/d10-check/check_variants.py | — | ~694 |
+| 17:33 | Edited src/scripts/evaluate_lbd.py | modified sets() | ~117 |
+| 17:33 | Edited src/scripts/evaluate_lbd.py | modified kge_evaluation() | ~93 |
+| 17:33 | Edited src/scripts/evaluate_lbd.py | 4→4 lines | ~34 |
+| 17:33 | Edited src/scripts/evaluate_lbd.py | 2→3 lines | ~50 |
+| 17:33 | Edited src/scripts/evaluate_lbd.py | removed 4 lines | ~13 |
+| 17:33 | Edited src/scripts/evaluate_lbd.py | modified holdouts() | ~37 |
+| 17:33 | Edited src/scripts/evaluate_lbd.py | 3→4 lines | ~23 |

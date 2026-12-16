@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T15:29:27.436Z",
+    "lastScanned": "2026-12-16T15:33:23.457Z",
     "fileCount": 1025,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "30dd20aeaf342cc9ea1db5799780c73a8008396a6c91fa5ea3bbdcf6970ebf3d",
-    "storeUpdatedAt": "2026-12-16T15:29:27.449Z",
-    "rootHash": "b9fc2bae51cef4ac"
+    "renderedHash": "de49b067920b68a351707ee9b1b1136d6d7276331a26ff370e911176d0946278",
+    "storeUpdatedAt": "2026-12-16T15:33:23.471Z",
+    "rootHash": "8b3147b72afaba5f"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -20756,11 +20756,11 @@
     },
     "src/scripts/evaluate_lbd.py": {
       "description": "Level 6's literature-based discovery and its ranker, measured on the published graph (plan 6.2,",
-      "tokens": 10105,
-      "hash": "c387ec4c0642f380",
-      "size": 35395,
-      "mtimeMs": 1797434944369.5686,
-      "updatedAt": "2026-12-16T15:29:04.627Z",
+      "tokens": 10242,
+      "hash": "6be38c1b1051e377",
+      "size": 35872,
+      "mtimeMs": 1797435203207.2212,
+      "updatedAt": "2026-12-16T15:33:23.457Z",
       "source": "hook",
       "symbols": [
         {
@@ -20872,91 +20872,91 @@
           "name": "_production",
           "kind": "fn",
           "startLine": 365,
-          "endLine": 389,
-          "tokens": 375
+          "endLine": 391,
+          "tokens": 459
         },
         {
           "name": "kge_evaluation",
           "kind": "fn",
-          "startLine": 390,
-          "endLine": 474,
-          "tokens": 1002
+          "startLine": 392,
+          "endLine": 481,
+          "tokens": 1053
         },
         {
           "name": "_kge_lines",
           "kind": "fn",
-          "startLine": 475,
-          "endLine": 524,
+          "startLine": 482,
+          "endLine": 531,
           "tokens": 657
         },
         {
           "name": "_free_path",
           "kind": "fn",
-          "startLine": 525,
-          "endLine": 533,
+          "startLine": 532,
+          "endLine": 540,
           "tokens": 75
         },
         {
           "name": "write_review",
           "kind": "fn",
-          "startLine": 534,
-          "endLine": 617,
+          "startLine": 541,
+          "endLine": 624,
           "tokens": 940
         },
         {
           "name": "_level_six_inputs",
           "kind": "fn",
-          "startLine": 618,
-          "endLine": 649,
+          "startLine": 625,
+          "endLine": 656,
           "tokens": 359
         },
         {
           "name": "evaluate",
           "kind": "fn",
-          "startLine": 650,
-          "endLine": 711,
+          "startLine": 657,
+          "endLine": 718,
           "tokens": 730
         },
         {
           "name": "_is_candidate",
           "kind": "fn",
-          "startLine": 712,
-          "endLine": 718,
+          "startLine": 719,
+          "endLine": 725,
           "tokens": 92
         },
         {
           "name": "_chains",
           "kind": "fn",
-          "startLine": 719,
-          "endLine": 726,
+          "startLine": 726,
+          "endLine": 733,
           "tokens": 112
         },
         {
           "name": "_held_before",
           "kind": "fn",
-          "startLine": 727,
-          "endLine": 730,
+          "startLine": 734,
+          "endLine": 737,
           "tokens": 43
         },
         {
           "name": "general_terms_evaluation",
           "kind": "fn",
-          "startLine": 731,
-          "endLine": 781,
+          "startLine": 738,
+          "endLine": 788,
           "tokens": 703
         },
         {
           "name": "parse_args",
           "kind": "fn",
-          "startLine": 782,
-          "endLine": 801,
+          "startLine": 789,
+          "endLine": 808,
           "tokens": 235
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 802,
-          "endLine": 839,
+          "startLine": 809,
+          "endLine": 846,
           "tokens": 403
         }
       ]

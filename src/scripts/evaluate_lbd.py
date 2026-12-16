@@ -16,7 +16,10 @@ aiWork/knowledge-l4-lbd/<language>-l1run<id>.md (never overwritten: a second run
 ...), the figures also as .json next to it. Nothing is written to the database and no language
 model is called.
 
-    python -m scripts.evaluate_lbd [--language ro] [--per-pattern 5] [--no-holdout] [--kge]
+    python -m scripts.evaluate_lbd [--language ro] [--per-pattern 5] [--no-holdout] [--kge [shared]]
+
+`--kge shared` measures the shared pairs hidden alone: the KGE cache holds that training after every
+level-6 run (it is read, never written here), so it takes seconds, else one training (~6 minutes).
 
 With --general-terms it only measures, on the validated graph, the rule for the general link terms
 against the one before it (plan 2026-12-12, C3; general_terms_evaluation) and prints its figures.
@@ -381,14 +384,19 @@ def _production(found: Mapping[str, list[np.ndarray]]) -> dict[str, Any]:
     }
 
 
-# The KGE ranking of level 6 on the hidden sets (plan 6.6.2): a training per set, without the cache.
-# `paths` ranks the path candidates (what level 6 chooses from) by KGE and by Adamic-Adar; `unknown`
+# The KGE ranking of level 6 on the hidden sets (plan 6.6.2): a training per set, unless the KGE cache
+# holds it (read only: a training here is never stored, so the cache's pruning never removes the
+# published level 6's, which level 7 reads). `shared_only` takes the shared pairs hidden alone, the
+# set every level-6 run trains and caches (kge_check): seconds after a run, else one training. `paths` ranks the path candidates (what level 6 chooses from) by KGE and by Adamic-Adar; `unknown`
 # ranks every unknown pair by KGE (the laboratory's figure, B.22); `production` counts what a run
 # would choose (_chosen_hits) and found at 200, with bootstrap intervals (plan 2026-12-15, D9). The
 # path candidates are also ranked by the KGE variants against the hubs, and `spread@200` counts the
 # distinct conditions and products of every ranking's first 200 (D10).
-def kge_evaluation(inputs: LbdInputs, evidence: Evidence) -> dict[str, Any]:
+def kge_evaluation(
+    inputs: LbdInputs, evidence: Evidence, shared_only: bool = False
+) -> dict[str, Any]:
     started = time.monotonic()
+    cached = 0
     groups = ("by_books", "by_shared_pairs")
     tallies: dict[str, dict[str, Tally]] = {
         group: {"paths": Tally(), "unknown": Tally()} for group in groups
@@ -397,7 +405,7 @@ def kge_evaluation(inputs: LbdInputs, evidence: Evidence) -> dict[str, Any]:
     spreads: dict[str, dict[str, dict[str, list[int]]]] = {group: {} for group in groups}
     count = 0
     for holdout in holdouts(inputs):
-        if not holdout.hidden:
+        if not holdout.hidden or (shared_only and not holdout.shared):
             continue
         scores = holdout.scores(inputs)
         data = kge.kge_input(scores.graph, holdout.known.mentioned)
@@ -409,7 +417,8 @@ def kge_evaluation(inputs: LbdInputs, evidence: Evidence) -> dict[str, Any]:
                 last[0] = now
                 logger.info("kge_evaluation set=%s epochs=%s/%s", name, done, total)
 
-        trained = kge.train(data, progress, lambda: None, cache_dir=None)
+        trained = kge.cached(data.key()) or kge.train(data, progress, lambda: None, cache_dir=None)
+        cached += trained.cached
         with_kge(scores, trained.scores)
         name = "by_shared_pairs" if holdout.shared else "by_books"
         group = tallies[name]
@@ -454,6 +463,7 @@ def kge_evaluation(inputs: LbdInputs, evidence: Evidence) -> dict[str, Any]:
         count += 1
     return {
         "sets": count,
+        "sets_cached": cached,
         **{
             group: {name: tally.summary() for name, tally in found.items() if tally.hidden}
             for group, found in tallies.items()
@@ -474,7 +484,8 @@ def kge_evaluation(inputs: LbdInputs, evidence: Evidence) -> dict[str, Any]:
 
 def _kge_lines(summary: Mapping[str, Any]) -> list[str]:
     lines = [
-        f"{summary['sets']} hidden sets, a training each; {summary['seconds']} s. Each cell: "
+        f"{summary['sets']} hidden sets, a training each ({summary.get('sets_cached', 0)} from the "
+        f"cache); {summary['seconds']} s. Each cell: "
         "found at 50 / found at 200 / MRR (rates of the hidden pairs).",
         "",
         "| hidden set | candidates | ranking | r@50 | r@200 | MRR |",
@@ -653,7 +664,7 @@ def evaluate(
     language: Language,
     per_pattern: int,
     holdout: bool,
-    with_kge_evaluation: bool = False,
+    kge_sets: str | None = None,
 ) -> dict[str, Any]:
     started = time.monotonic()
     level_six, inputs, evidence, counters = _level_six_inputs(repository, settings, language)
@@ -663,7 +674,9 @@ def evaluate(
     evaluation = result.evaluation if result is not None else None
     ranker = result.ranker if result is not None else None
     model = result.model if result is not None else None
-    kge_summary = kge_evaluation(inputs, evidence) if with_kge_evaluation else None
+    kge_summary = (
+        kge_evaluation(inputs, evidence, kge_sets == "shared") if kge_sets is not None else None
+    )
     began = time.monotonic()
     graph = build_graph(inputs.edges, inputs.forms)
     scores = score(graph, inputs.known, inputs.themes, inputs.dossiers)
@@ -788,8 +801,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--kge",
-        action="store_true",
-        help="train the KGE on every hidden set (GPU, ~2 hours) and compare it with Adamic-Adar",
+        nargs="?",
+        const="all",
+        choices=("all", "shared"),
+        help="train the KGE on every hidden set (GPU, ~2 hours) and compare it with Adamic-Adar; "
+        "`--kge shared`: the shared pairs hidden only (from the KGE cache after a level-6 run, "
+        "else ~6 minutes)",
     )
     parser.add_argument(
         "--general-terms",
