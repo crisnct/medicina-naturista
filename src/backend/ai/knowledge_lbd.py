@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
+from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_consolidation import (
     POSITIVE_RELATIONS,
     UNLINKED_KINDS,
@@ -25,7 +26,7 @@ from backend.ai.knowledge_consolidation import (
     document_trust,
     is_unlinked,
 )
-from backend.ai.knowledge_facts import CatalogLinker, split_windows
+from backend.ai.knowledge_facts import split_windows
 from backend.ai.knowledge_rules import (
     PREPARATION_FORMS,
     UNSAFE_RELATIONS,

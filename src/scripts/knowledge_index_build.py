@@ -22,7 +22,7 @@ from backend.ai.knowledge_repository import KnowledgeRepository
 from backend.config import Settings
 from backend.core.language import LANGUAGES
 from backend.core.learning import INDEX_LEVEL, dataset_counters
-from scripts.build_knowledge import BuildStopped, StopSignal
+from scripts.knowledge_signals import BuildStopped, StopSignal
 
 logger = logging.getLogger("naturist.knowledge")
 

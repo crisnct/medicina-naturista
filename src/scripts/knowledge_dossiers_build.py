@@ -31,6 +31,7 @@ from backend.ai.herb_caution_repository import active_caution_run
 from backend.ai.herb_product_safety_repository import active_product_safety_run
 from backend.ai.herb_run_cache import active_run
 from backend.ai.index_state import index_reader
+from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_dossier_body import EMBEDDING_TEXT_VERSION, dossier_json, render_text
 from backend.ai.knowledge_dossier_free import grouping_keys
 from backend.ai.knowledge_dossier_inputs import (
@@ -59,7 +60,6 @@ from backend.ai.knowledge_dossiers import (
     system_prompt,
     user_message,
 )
-from backend.ai.knowledge_facts import CatalogLinker
 from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewItem
 from backend.config import Settings
 from backend.core.errors import ApplicationError
@@ -75,13 +75,9 @@ from backend.core.learning import (
     update_speed,
 )
 from backend.core.texts import tr
-from scripts.build_knowledge import (
-    PROGRESS_SECONDS,
-    BuildStopped,
-    KnowledgeModel,
-    StopSignal,
-    embed_items,
-)
+from scripts.build_knowledge import PROGRESS_SECONDS, embed_items
+from scripts.knowledge_model import KnowledgeModel
+from scripts.knowledge_signals import BuildStopped, StopSignal
 
 logger = logging.getLogger("naturist.knowledge")
 

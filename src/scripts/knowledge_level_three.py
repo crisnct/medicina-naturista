@@ -33,8 +33,8 @@ from typing import Any
 
 import numpy as np
 
+from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_dossier_body import render_text
-from backend.ai.knowledge_facts import CatalogLinker
 from backend.ai.knowledge_l3 import (
     GROUPING_OPTIONS,
     KEYWORD_COUNT,
@@ -83,12 +83,9 @@ from backend.core.learning import (
     dataset_size,
     update_speed,
 )
-from scripts.build_knowledge import (
-    BuildStopped,
-    KnowledgeModel,
-    StopSignal,
-    embed_terms,
-)
+from scripts.build_knowledge import embed_terms
+from scripts.knowledge_model import KnowledgeModel
+from scripts.knowledge_signals import BuildStopped, StopSignal
 
 logger = logging.getLogger("naturist.knowledge")
 

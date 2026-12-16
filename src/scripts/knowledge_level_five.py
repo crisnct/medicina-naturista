@@ -24,22 +24,24 @@ import json
 import logging
 import random
 import time
-from collections import Counter, defaultdict, deque
-from collections.abc import Callable, Sequence
-from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
-from dataclasses import dataclass, field, replace
+from collections import defaultdict
+from collections.abc import Sequence
+from concurrent.futures import Future, ThreadPoolExecutor
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import httpx
 import numpy as np
 
 from backend.ai import knowledge_kge as kge
 from backend.ai import knowledge_l5 as l5
+from backend.ai import knowledge_l5_population as l5_population
+from backend.ai import knowledge_l5_tribunal as l5_tribunal
 from backend.ai.embedding_model import cached_query_model
+from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_consolidation import body_pattern
-from backend.ai.knowledge_facts import CatalogLinker
 from backend.ai.knowledge_l4 import Sampling, sha256_text
 from backend.ai.knowledge_l4_validation import Names, check_edges, in_sentence
 from backend.ai.knowledge_lbd import Graph as LbdGraph
@@ -64,8 +66,12 @@ from backend.core.learning import (
     LINKS_LEVEL,
     THEMES_LEVEL,
 )
-from scripts.build_knowledge import VLLM_PARALLEL, BuildStopped, KnowledgeModel, StopSignal
 from scripts.knowledge_level_four import product_warnings
+from scripts.knowledge_model import VLLM_PARALLEL, KnowledgeModel
+from scripts.knowledge_signals import BuildStopped, StopSignal
+
+if TYPE_CHECKING:
+    from scripts.knowledge_level_five_flow import Flow
 
 logger = logging.getLogger(__name__)
 
@@ -87,7 +93,7 @@ EMPTY = np.zeros(0, dtype=np.float32)
 @dataclass
 class Inputs:
     seed_inputs: l5.SeedInputs
-    graph: l5.Graph
+    graph: l5_tribunal.Graph
     resolver: l5.Resolver
     linker: CatalogLinker
     names: Names
@@ -99,7 +105,7 @@ class Inputs:
     passages: dict[int, list[Any]]
     fragments_by_sha: dict[str, Fragment]
     # T6: the KGE scores of the published level 6's training (its cache), None without it.
-    kge: l5.KgeLookup | None
+    kge: l5_tribunal.KgeLookup | None
     # T3: the level-0 windows naming a catalog product and a condition, and per key the windows
     # that name it (built once, so a hypothesis' pairs are looked up without reading the corpus).
     windows: list[tuple[str, int, int, str]]
@@ -272,7 +278,7 @@ def read_inputs(
         for item in l4_items
         if item.get("a_key") and item.get("c_key")
     )
-    graph = l5.Graph(seed_inputs, verdicts, names)
+    graph = l5_tribunal.Graph(seed_inputs, verdicts, names)
     resolver = l5.Resolver(linker, list(graph.by_node))
     known = [*rows, *warned]
     usable_graph = build_graph(
@@ -313,7 +319,7 @@ def _kge_lookup(
     rows: Sequence[Any],
     graph: LbdGraph,
     windows: Sequence[NamedWindow],
-) -> l5.KgeLookup | None:
+) -> l5_tribunal.KgeLookup | None:
     mentioned = co_mentions(windows)
     known = known_pairs(rows, repository.condition_facts(l1_run_id), mentioned)
     found = kge.cached(kge.kge_input(graph, known.mentioned).key())
@@ -323,7 +329,7 @@ def _kge_lookup(
     products, conditions = list(graph.products.keys), list(graph.conditions.keys)
     if found.scores.shape != (len(products), len(conditions)):
         return None
-    return l5.KgeLookup(
+    return l5_tribunal.KgeLookup(
         found.scores,
         {key: index for index, key in enumerate(products)},
         {key: index for index, key in enumerate(conditions)},
@@ -343,7 +349,7 @@ def _window_index(
     return windows, windows_of
 
 
-def _pair_windows(
+def pair_windows(
     inputs: Inputs, pairs: Sequence[tuple[str, str]]
 ) -> dict[tuple[str, str], list[tuple[str, int, int, str]]]:
     return {
@@ -491,7 +497,7 @@ def build_level_five(
     embedder = _embedder(snapshot.model_name)
     state = LoopState(
         members=[],
-        bandit=l5.Bandit.from_counters({}),
+        bandit=l5_population.Bandit.from_counters({}),
         new_times=[],
         started=time.time(),
         embedder=embedder,
@@ -505,7 +511,7 @@ def build_level_five(
         # The bandit's rewards hold only under the same prompts and constants (the level's hash):
         # after a change it starts over, while the population carries on.
         if previous.prompt_sha == prompt_sha:
-            state.bandit = l5.Bandit.from_counters(previous.counters.get("bandit") or {})
+            state.bandit = l5_population.Bandit.from_counters(previous.counters.get("bandit") or {})
         else:
             logger.info("knowledge_l5_bandit_reset previous=%s", previous.run_id)
     epoch = _new_epoch(
@@ -515,11 +521,14 @@ def build_level_five(
     # A sample run (--sample N) or a run on part of the data (--size N, the popup's "Set de date"):
     # N batches; otherwise the loop runs until stopped.
     batches = sample if sample is not None else size
+    # The loop's module reads this one's inputs and epochs, so it is imported here.
+    from scripts.knowledge_level_five_flow import Flow
+
     flow = Flow(repository, model, dreamer, inputs, language, rng, state, epoch, stop)
     try:
         with model.serving(stop):
             flow.run(batches, lambda: _rotate(flow, choice, prompt_sha, base))
-        _close_epoch(repository, language, flow.epoch, state)
+        close_epoch(repository, language, flow.epoch, state)
     except BuildStopped:
         logger.info("knowledge_l5_stopped run=%s", flow.epoch.run_id)
         raise
@@ -527,7 +536,7 @@ def build_level_five(
         # An unexpected failure (the model's server gone, the database) closes the epoch with what
         # it wrote, so it is not left running and the next start takes its population over.
         try:
-            _close_epoch(repository, language, flow.epoch, state)
+            close_epoch(repository, language, flow.epoch, state)
         except Exception:
             logger.warning("knowledge_l5_close_failed run=%s", flow.epoch.run_id, exc_info=True)
         raise
@@ -541,7 +550,7 @@ def build_level_five(
 
 # An epoch's time is up: it closes (and publishes), and the next one carries the archive over.
 def _rotate(flow: Flow, choice: str, prompt_sha: str, base: dict[str, Any]) -> None:
-    _close_epoch(flow.repository, flow.language, flow.epoch, flow.state)
+    close_epoch(flow.repository, flow.language, flow.epoch, flow.state)
     flow.epoch = _new_epoch(
         flow.repository,
         flow.inputs,
@@ -628,7 +637,7 @@ def _load_population(repository: KnowledgeRepository, previous: Any, state: Loop
         if kind == "question":
             continue
         attributes = dict(attributes or {})
-        member = l5.Member(
+        member = l5_population.Member(
             item_id=int(item_id),
             kind=str(kind),
             statement=str(body),
@@ -652,7 +661,7 @@ def _load_population(repository: KnowledgeRepository, previous: Any, state: Loop
             fact_ids=[int(f) for f in attributes.get("fact_ids") or []],
             questions=questions.get(int(item_id), []),
         )
-    l5.prune_population(state.members)
+    l5_population.prune_population(state.members)
 
 
 def _new_epoch(
@@ -732,7 +741,7 @@ def _carry(
     # the new run can be published and the dedup sees it.
     missing = [member for member in state.members if not member.vector.size]
     for member, vector in zip(
-        missing, _vectors_of(state.embedder, [m.statement for m in missing]), strict=True
+        missing, vectors_of(state.embedder, [m.statement for m in missing]), strict=True
     ):
         member.vector = vector
         state.dedup.add(member)
@@ -743,7 +752,7 @@ def _carry(
             continue
         attributes = {
             **data.attributes,
-            **_member_patch(member),
+            **member_patch(member),
             "seen": member.seen,
             "carried_from": member.item_id,
         }
@@ -755,24 +764,24 @@ def _carry(
                 NewItem(data.kind, member.statement, data.subject, attributes, data.input_sha),
                 data.fact_ids,
                 {},
-                _sources(inputs, data.fact_ids),
+                sources(inputs, data.fact_ids),
                 epoch.units_done,
                 epoch.counters,
             )
             if member.vector.size:
                 repository.store_embeddings([(item_id, member.vector)])
-            _write_questions(
+            write_questions(
                 repository, inputs, language, epoch, item_id, data.fact_ids, data.questions
             )
         member.item_id = item_id
         carry[item_id] = Carried(**{**data.__dict__, "attributes": attributes})
         epoch.counters["carried"] = int(epoch.counters["carried"]) + 1
     state.carry = carry
-    _population_counters(epoch.counters, state)
+    population_counters(epoch.counters, state)
     repository.progress(epoch.run_id, epoch.units_done, epoch.counters)
 
 
-def _member_patch(member: l5.Member) -> dict[str, Any]:
+def member_patch(member: l5_population.Member) -> dict[str, Any]:
     return {
         "elo": round(member.elo, 1),
         "matches": member.matches,
@@ -780,7 +789,7 @@ def _member_patch(member: l5.Member) -> dict[str, Any]:
     }
 
 
-def _population_counters(counters: dict[str, Any], state: LoopState) -> None:
+def population_counters(counters: dict[str, Any], state: LoopState) -> None:
     counters["population"] = sum(1 for m in state.members if m.working)
     counters["archive"] = len(state.members)
     counters["unplaced"] = sum(1 for m in state.members if m.working and not m.placed)
@@ -794,7 +803,7 @@ def _population_counters(counters: dict[str, Any], state: LoopState) -> None:
 # the search reaches its fragments through them. Their vectors are those of the CPU embedder: the
 # carried ones are stored here, the new ones come later from QuestionVectors (P1). Returns the
 # question item ids, in the questions' order.
-def _write_questions(
+def write_questions(
     repository: KnowledgeRepository,
     inputs: Inputs,
     language: Language,
@@ -803,7 +812,7 @@ def _write_questions(
     fact_ids: Sequence[int],
     questions: Sequence[tuple[str, np.ndarray]],
 ) -> list[int | None]:
-    fragments = _sources(inputs, fact_ids)
+    fragments = sources(inputs, fact_ids)
     stored: list[tuple[int, np.ndarray]] = []
     ids: list[int | None] = []
     for text, vector in questions:
@@ -838,17 +847,17 @@ def _write_questions(
 # wrote at least one new hypothesis and every item has a vector. The first publication of a
 # language waits for the admin's review of 30 hypotheses (7.3; publish_run below); a sample run is
 # never published.
-def _close_epoch(
+def close_epoch(
     repository: KnowledgeRepository, language: Language, epoch: Epoch, state: LoopState
 ) -> None:
     started = time.monotonic()
     embedded = state.questions.drain(repository, state, block=True)
-    _add_seconds(epoch.counters, "question_embedding", embedded)
-    _add_seconds(epoch.counters, "question_embedding_wait", time.monotonic() - started)
+    add_seconds(epoch.counters, "question_embedding", embedded)
+    add_seconds(epoch.counters, "question_embedding_wait", time.monotonic() - started)
     epoch.counters.pop("phase", None)
     epoch.counters["closed_utc"] = datetime.now(UTC).isoformat()
     epoch.counters["seconds"] = round(time.monotonic() - epoch.started, 1)
-    _population_counters(epoch.counters, state)
+    population_counters(epoch.counters, state)
     repository.finish_open_run(epoch.run_id, epoch.units_done, epoch.counters)
     if epoch.sample:
         return
@@ -897,7 +906,7 @@ def _close_epoch(
     )
 
 
-def _notify_saturation(
+def notify_saturation(
     repository: KnowledgeRepository, language: Language, epoch: Epoch, state: LoopState
 ) -> None:
     saturation = epoch.counters.get("saturation") or {}
@@ -980,7 +989,7 @@ def _fill_vectors(repository: KnowledgeRepository, run_id: int, embedder: Any | 
     left = 0
     for start in range(0, len(rows), FILL_BATCH):
         batch = rows[start : start + FILL_BATCH]
-        vectors = _vectors_of(embedder, [str(body) for _, body in batch])
+        vectors = vectors_of(embedder, [str(body) for _, body in batch])
         stored = [
             (int(item_id), vector)
             for (item_id, _), vector in zip(batch, vectors, strict=True)
@@ -1044,7 +1053,7 @@ class QuestionVectors:
 
         def embed() -> tuple[list[np.ndarray], float]:
             started = time.monotonic()
-            return _vectors_of(self._embedder, texts), time.monotonic() - started
+            return vectors_of(self._embedder, texts), time.monotonic() - started
 
         self._pending.append((self._pool.submit(embed), [hypothesis_id, list(rows)]))
 
@@ -1088,8 +1097,8 @@ class LoopState:
     the dedup, their product-condition pairs (the bandit's reward), the bandit, the times of the
     new hypotheses (saturation) and the statement embedder (dedup; None when unavailable)."""
 
-    members: list[l5.Member]
-    bandit: l5.Bandit
+    members: list[l5_population.Member]
+    bandit: l5_population.Bandit
     new_times: list[float]
     started: float
     embedder: Any | None
@@ -1097,13 +1106,13 @@ class LoopState:
     carry: dict[int, Carried]
     started_utc: str
     questions: QuestionVectors
-    dedup: l5.DedupIndex = field(default_factory=l5.DedupIndex)
+    dedup: l5_population.DedupIndex = field(default_factory=l5_population.DedupIndex)
     pairs: set[tuple[str, str]] = field(default_factory=set)
     epochs: int = 0
     last_run_id: int | None = None
     saturation_notified: bool = False
 
-    def add(self, member: l5.Member) -> None:
+    def add(self, member: l5_population.Member) -> None:
         self.members.append(member)
         self.dedup.add(member)
         self.pairs.update((p, c) for p in member.products for c in member.conditions)
@@ -1123,7 +1132,7 @@ def _embedder(model_name: str) -> Any | None:
 
 # The statements' vectors in one request to the CPU embedder (empty vectors when it is missing or
 # fails: the dedup then lets those through).
-def _vectors_of(embedder: Any | None, texts: Sequence[str]) -> list[np.ndarray]:
+def vectors_of(embedder: Any | None, texts: Sequence[str]) -> list[np.ndarray]:
     empty = [np.zeros(0, dtype=np.float32) for _ in texts]
     if embedder is None or not texts:
         return empty
@@ -1134,7 +1143,7 @@ def _vectors_of(embedder: Any | None, texts: Sequence[str]) -> list[np.ndarray]:
     return found if len(found) == len(texts) else empty
 
 
-def _add_seconds(counters: dict[str, Any], phase: str, seconds: float) -> None:
+def add_seconds(counters: dict[str, Any], phase: str, seconds: float) -> None:
     """P0: the seconds spent per phase, in the run's counters. The model's phases (dream, structure,
     judge) add up their requests, which run in parallel; the others are the loop's own time."""
     spent = dict(counters.get("phase_seconds") or {})
@@ -1142,562 +1151,7 @@ def _add_seconds(counters: dict[str, Any], phase: str, seconds: float) -> None:
     counters["phase_seconds"] = spent
 
 
-@dataclass
-class SeedResult:
-    seed: l5.Seed
-    arm: l5.Arm
-    from_population: bool
-    batch: int
-    facts: list[dict[str, Any]]
-    dream: str
-    structured: l5.Structured | None
-    vector: np.ndarray
-    seconds: dict[str, float]
-
-
-@dataclass
-class Match:
-    """A pair of the tournament: its two orders run as two requests in parallel (P2)."""
-
-    first: l5.Member
-    second: l5.Member
-    winners: list[str | None] = field(default_factory=lambda: [None, None])
-    failed: bool = False
-
-
-class Flow:
-    """The loop's continuous flow (plan 2026-12-12, P2): DREAM_PARALLEL slots always busy with
-    seeds (dream then structuring) and the tournament's requests, the tournament first. Results
-    are recorded by this thread as they come: the tribunal, the dedup against the archive, the
-    writing, the bandit and the matches' Elo. A batch of SEED_BATCH seeds is one iteration."""
-
-    def __init__(
-        self,
-        repository: KnowledgeRepository,
-        model: KnowledgeModel,
-        dreamer: DreamClient,
-        inputs: Inputs,
-        language: Language,
-        rng: random.Random,
-        state: LoopState,
-        epoch: Epoch,
-        stop: StopSignal | None,
-    ) -> None:
-        self.repository = repository
-        self.model = model
-        self.dreamer = dreamer
-        self.inputs = inputs
-        self.language = language
-        self.rng = rng
-        self.state = state
-        self.epoch = epoch
-        self.stop = stop
-        self.pool = ThreadPoolExecutor(DREAM_PARALLEL)
-        self.inflight: dict[Future[Any], tuple[str, Any]] = {}
-        self.seeds: deque[tuple[l5.Seed, l5.Arm, bool, int]] = deque()
-        self.judges: deque[tuple[int, int]] = deque()
-        self.matches: dict[int, Match] = {}
-        self.busy: set[int] = set()
-        self.batch_left: dict[int, int] = {}
-        self.batches_drawn = 0
-        self.match_ids = 0
-        self.draining = False
-        self.dream_system = l5.dream_prompt(language)
-        self.structure_system = l5.structure_prompt(language)
-        self.judge_system = l5.tournament_prompt(language)
-        self.judge_schema = l5.tournament_schema()
-
-    def shutdown(self) -> None:
-        self.pool.shutdown(wait=False, cancel_futures=True)
-
-    def abandon(self) -> None:
-        self.model.abandon()
-        self.dreamer.abandon()
-
-    def run(self, batches: int | None, rotate: Callable[[], None]) -> None:
-        while True:
-            # A stop, a pause (local report) or a yield (D5) closes the epoch at once: the
-            # requests in flight are abandoned (not retried) and fail when the build stops the
-            # model's server, so the loop ends in seconds; the process exits as stopped (130).
-            if self.stop is not None and self.stop.requested():
-                self.abandon()
-                logger.info("knowledge_l5_flow_abandoned in_flight=%s", len(self.inflight))
-                _close_epoch(self.repository, self.language, self.epoch, self.state)
-                raise BuildStopped()
-            epoch_over = (
-                not self.epoch.sample and time.monotonic() - self.epoch.started >= l5.EPOCH_SECONDS
-            )
-            if epoch_over and not self.draining:
-                # The epoch's last requests finish; the matches not started yet are dropped (the
-                # members keep their match counts and play on in the next epoch).
-                self.draining = True
-                for match_id, _ in self.judges:
-                    self._release(match_id)
-                self.judges.clear()
-                self.seeds.clear()
-            may_draw = not self.draining and (batches is None or self.batches_drawn < batches)
-            self._fill(may_draw)
-            if not self.inflight:
-                if self.draining:
-                    rotate()
-                    self.draining = False
-                    self.batch_left.clear()
-                    continue
-                break
-            done, _ = wait(
-                list(self.inflight), timeout=STOP_POLL_SECONDS, return_when=FIRST_COMPLETED
-            )
-            for future in done:
-                self._finished(future)
-            embedded = self.state.questions.drain(self.repository, self.state, block=False)
-            if embedded:
-                # The background thread's own time on the CPU (P0), not a wait of the loop.
-                _add_seconds(self.epoch.counters, "question_embedding", embedded)
-
-    def _fill(self, may_draw: bool) -> None:
-        future: Future[Any]
-        while len(self.inflight) < DREAM_PARALLEL:
-            if self.judges:
-                match_id, order = self.judges.popleft()
-                if match_id not in self.matches:
-                    continue
-                future = self.pool.submit(self._judge, self.matches[match_id], order)
-                self.inflight[future] = ("judge", (match_id, order))
-            elif self.seeds:
-                item = self.seeds.popleft()
-                future = self.pool.submit(self._produce, item)
-                self.inflight[future] = ("seed", item)
-            elif may_draw:
-                self._draw_batch()
-                if not self.seeds:
-                    break
-            else:
-                break
-
-    # --- the requests, in the pool's threads -------------------------------------------------
-
-    def _produce(self, item: tuple[l5.Seed, l5.Arm, bool, int]) -> SeedResult:
-        seed, arm, from_population, batch = item
-        started = time.monotonic()
-        facts = l5.numbered_facts(seed, self.inputs.edges_by_line)
-        text = self.dreamer.dream(
-            self.dream_system,
-            l5.dream_user_message(seed, facts),
-            l5.dream_sampling(arm.temperature),
-        )
-        dreamt = time.monotonic()
-        seconds = {"dream": dreamt - started}
-        if not text.strip():
-            return SeedResult(seed, arm, from_population, batch, facts, text, None, EMPTY, seconds)
-        choices = l5.catalog_choices(text, seed, self.inputs.linker, self.language)
-        answer = self.model.complete(
-            self.structure_system,
-            l5.structure_user_message(text, facts, choices),
-            l5.structure_schema(choices),
-            l5.STRUCTURE_TOKENS,
-            l5.validation_sampling(),
-        )
-        structured_at = time.monotonic()
-        seconds["structure"] = structured_at - dreamt
-        structured = l5.parse_structured(
-            answer.content, facts, self.inputs.resolver, self.language, choices
-        )
-        vector = EMPTY
-        if structured is not None and structured.structurable:
-            # The statement's vector here, in the slot, so the dedup reads it at once.
-            vector = _vectors_of(self.state.embedder, [structured.statement])[0]
-            seconds["statement_embedding"] = time.monotonic() - structured_at
-        return SeedResult(
-            seed, arm, from_population, batch, facts, text, structured, vector, seconds
-        )
-
-    def _judge(self, match: Match, order: int) -> tuple[str, float]:
-        started = time.monotonic()
-        first, second = (match.first, match.second) if order == 0 else (match.second, match.first)
-        answer = self.model.complete(
-            self.judge_system,
-            l5.tournament_message(first, second),
-            self.judge_schema,
-            l5.JUDGE_TOKENS,
-            l5.validation_sampling(),
-        )
-        return str(_json(answer.content).get("winner") or "tie"), time.monotonic() - started
-
-    # --- the results, in the loop's thread --------------------------------------------------
-
-    def _finished(self, future: Future[Any]) -> None:
-        kind, payload = self.inflight.pop(future)
-        error = future.exception()
-        if kind == "judge":
-            match_id, order = payload
-            match = self.matches.get(match_id)
-            if match is None:
-                return
-            if error is not None:
-                if self.stop is not None and self.stop.requested():
-                    return
-                raise error
-            winner, seconds = future.result()
-            _add_seconds(self.epoch.counters, "judge", seconds)
-            match.winners[order] = winner
-            if all(w is not None for w in match.winners):
-                self._played(match_id, match)
-            return
-        if error is not None:
-            if self.stop is not None and self.stop.requested():
-                return
-            raise error
-        self._seed_done(future.result())
-
-    def _played(self, match_id: int, match: Match) -> None:
-        score = l5.tournament_score(str(match.winners[0]), str(match.winners[1]))
-        first, second = match.first, match.second
-        first.elo, second.elo = l5.elo_update(first.elo, second.elo, score)
-        first.matches += 1
-        second.matches += 1
-        self.repository.update_item_attributes(
-            {first.item_id: _member_patch(first), second.item_id: _member_patch(second)}
-        )
-        self.epoch.counters["tournament_matches"] = (
-            int(self.epoch.counters["tournament_matches"]) + 1
-        )
-        self._release(match_id)
-        self._schedule(unplaced_only=True)
-
-    def _release(self, match_id: int) -> None:
-        match = self.matches.pop(match_id, None)
-        if match is not None:
-            self.busy.discard(match.first.item_id)
-            self.busy.discard(match.second.item_id)
-
-    # New pairs of the members not playing now: the placement matches of the new members (H1), or
-    # with a new batch the evolution of the placed ones (TOURNAMENT_PAIRS).
-    def _schedule(self, unplaced_only: bool) -> None:
-        if self.draining:
-            return
-        free = [m for m in self.state.members if m.working and m.item_id not in self.busy]
-        limit = len(free) if unplaced_only else l5.TOURNAMENT_PAIRS
-        for first, second in l5.tournament_pairs(free, self.rng, limit, unplaced_only):
-            self.match_ids += 1
-            self.matches[self.match_ids] = Match(first, second)
-            self.busy.update({first.item_id, second.item_id})
-            self.judges.extend([(self.match_ids, 0), (self.match_ids, 1)])
-
-    def _draw_batch(self) -> None:
-        self.batches_drawn += 1
-        batch = self.batches_drawn
-        drawn = _draw(self.inputs, self.state, self.rng, self.epoch.counters, batch)
-        # _draw counted the parents' children; they are kept on the items for the next epoch.
-        by_id = {m.item_id: m for m in self.state.members}
-        self.repository.update_item_attributes(
-            {
-                parent: {"children": by_id[parent].children}
-                for seed, _, _ in drawn
-                for parent in seed.parents
-                if parent in by_id
-            }
-        )
-        self.seeds.extend(
-            (seed, arm, from_population, batch) for seed, arm, from_population in drawn
-        )
-        self.batch_left[batch] = len(drawn)
-        self._schedule(unplaced_only=False)
-
-    def _seed_done(self, result: SeedResult) -> None:
-        counters = self.epoch.counters
-        for phase, seconds in result.seconds.items():
-            _add_seconds(counters, phase, seconds)
-        counters["seeds"] = int(counters["seeds"]) + 1
-        started = time.monotonic()
-        success = self._record(result)
-        self.state.bandit.update(result.arm, success)
-        counters["bandit"] = self.state.bandit.state
-        _add_seconds(counters, "record", time.monotonic() - started)
-        self._schedule(unplaced_only=True)
-        left = self.batch_left.get(result.batch, 0) - 1
-        self.batch_left[result.batch] = left
-        if left <= 0:
-            self.batch_left.pop(result.batch, None)
-            self._iteration_done()
-
-    def _iteration_done(self) -> None:
-        counters = self.epoch.counters
-        counters["iterations"] = int(counters["iterations"]) + 1
-        counters["pruned"] = int(counters["pruned"]) + l5.prune_population(
-            [m for m in self.state.members if m.item_id not in self.busy]
-        )
-        _population_counters(counters, self.state)
-        counters["saturation"] = l5.saturation(
-            self.state.new_times, self.state.started, time.time()
-        )
-        self.repository.progress(self.epoch.run_id, self.epoch.units_done, counters)
-        _notify_saturation(self.repository, self.language, self.epoch, self.state)
-
-    # Validation relaxed (D11): every structured hypothesis is written, with the tribunal's signals
-    # as attributes; only an unusable structuring (no statement, no product, another language) and
-    # a near duplicate of a hypothesis since the last reset are not. Returns the bandit's outcome.
-    def _record(self, result: SeedResult) -> bool:
-        counters = self.epoch.counters
-        inputs = self.inputs
-        structured, seed = result.structured, result.seed
-        rejected: Counter[str] = Counter(counters.get("rejected") or {})
-        try:
-            if structured is None:
-                rejected["no_structure"] += 1
-                return False
-            if not structured.structurable:
-                for failure in structured.failures:
-                    rejected[failure] += 1
-                return False
-        finally:
-            counters["dropped"] = (
-                int(counters["dropped"])
-                + sum(rejected.values())
-                - sum((counters.get("rejected") or {}).values())
-            )
-            counters["rejected"] = dict(rejected)
-        cited = {f["number"]: f["fact_ids"] for f in result.facts}
-        pairs = [
-            (p, c)
-            for p in structured.product_keys
-            if p
-            for c in structured.condition_keys
-            if c and c.startswith("condition:")
-        ]
-        verdict = l5.tribunal(
-            structured,
-            inputs.graph,
-            cited,
-            inputs.seed_inputs,
-            inputs.terms_of,
-            inputs.helpers_of,
-            inputs.rules_by_target,
-            inputs.l4_pairs,
-            inputs.kge,
-            _pair_windows(inputs, pairs),
-            inputs.names,
-        )
-        flags = l5.safety_flags(structured, inputs.warnings_of, inputs.names)
-        _count(counters, "tribunal_states", verdict.state)
-        if verdict.state == "plausible":
-            _count(counters, "plausible_by_strategy", seed.strategy)
-            if result.from_population:
-                counters["population_plausible"] = int(counters["population_plausible"]) + 1
-        products = tuple(k for k in structured.product_keys if k)
-        twin = self.state.dedup.find(result.vector, products)
-        if twin is not None:
-            twin.seen += 1
-            self.repository.update_item_attributes({twin.item_id: {"seen": twin.seen}})
-            counters["duplicates_merged"] = int(counters["duplicates_merged"]) + 1
-            return False
-        # The bandit's reward (C5): a new plausible hypothesis whose product-condition pair is
-        # neither a level-6 item nor one the archive already holds.
-        new_pair = any(pair not in self.state.pairs for pair in verdict.pairs)
-        success = verdict.state == "plausible" and not verdict.in_l4 and new_pair
-        member = l5.Member(
-            item_id=0,
-            kind=structured.kind,
-            statement=structured.statement,
-            products=products,
-            conditions=tuple(k for k in structured.condition_keys if k),
-            verdict=verdict.state,
-            strategy=seed.strategy,
-            vector=result.vector,
-            usable=structured.usable,
-        )
-        started = time.monotonic()
-        self._write(result, structured, verdict, flags, member)
-        _add_seconds(counters, "write", time.monotonic() - started)
-        _count(counters, "new_by_strategy", seed.strategy)
-        _count(counters, "written_by_kind", structured.kind)
-        if verdict.juxtaposed:
-            counters["juxtaposed_new"] = int(counters["juxtaposed_new"]) + 1
-        if flags:
-            counters["safety_flagged_new"] = int(counters["safety_flagged_new"]) + 1
-        return success
-
-    # A new hypothesis with its vector and its questions, in one transaction (P4); the questions'
-    # vectors follow from the background embedder (P1).
-    def _write(
-        self,
-        result: SeedResult,
-        structured: l5.Structured,
-        verdict: l5.Verdict,
-        flags: list[dict[str, str]],
-        member: l5.Member,
-    ) -> None:
-        epoch, inputs, repository = self.epoch, self.inputs, self.repository
-        attributes, input_sha, subject, fact_ids = _item_parts(
-            result.seed,
-            structured,
-            verdict,
-            {
-                "temperature": result.arm.temperature,
-                "seen": 1,
-                "safety_flag": flags,
-                "dream": l5.uncited(result.dream).strip()[:MAX_DREAM_CHARS],
-                **_member_patch(member),
-            },
-        )
-        questions = [(q, EMPTY) for q in structured.questions if q.strip()]
-        with repository._connection.transaction():
-            epoch.units_done += 1
-            item_id = repository.write_derived(
-                epoch.run_id,
-                self.language,
-                NewItem(structured.kind, structured.statement, subject, attributes, input_sha),
-                fact_ids,
-                {},
-                _sources(inputs, fact_ids),
-                epoch.units_done,
-                epoch.counters,
-            )
-            if member.vector.size:
-                repository.store_embeddings([(item_id, member.vector)])
-            question_ids = _write_questions(
-                repository, inputs, self.language, epoch, item_id, fact_ids, questions
-            )
-        member.item_id = item_id
-        self.state.add(member)
-        self.state.carry[item_id] = Carried(
-            kind=structured.kind,
-            subject=subject,
-            input_sha=input_sha,
-            attributes=attributes,
-            fact_ids=list(fact_ids),
-            questions=questions,
-        )
-        self.state.questions.submit(
-            item_id,
-            [
-                (question_id, position, text)
-                for position, ((text, _), question_id) in enumerate(
-                    zip(questions, question_ids, strict=True)
-                )
-                if question_id is not None
-            ],
-        )
-        self.state.new_times.append(time.time())
-        epoch.counters["written"] = int(epoch.counters.get("written", 0)) + 1
-        if structured.kind == "safety_concern":
-            epoch.counters["safety_concerns_new"] = (
-                int(epoch.counters.get("safety_concerns_new", 0)) + 1
-            )
-
-
-def _count(counters: dict[str, Any], name: str, key: str) -> None:
-    found = Counter(counters.get(name) or {})
-    found[key] += 1
-    counters[name] = dict(found)
-
-
-def _draw(
-    inputs: Inputs,
-    state: LoopState,
-    rng: random.Random,
-    counters: dict[str, Any],
-    iteration: int,
-) -> list[tuple[l5.Seed, l5.Arm, bool]]:
-    """The batch's seeds: one bandit arm per slot (strategy x temperature), after the seeds the
-    exploration floor owes (C5); `mutate` and `crossover` take the placed population's best when
-    it has them (plan 5.5), else the level-6 items. A strategy that gives no seed this batch is not
-    drawn again in it."""
-    chosen: list[tuple[l5.Seed, l5.Arm, bool]] = []
-    excluded: set[str] = set()
-    owed = deque(l5.floor_strategies(counters.get("drawn_by_strategy") or {}, l5.SEED_BATCH))
-    attempts = 0
-    while len(chosen) < l5.SEED_BATCH and attempts < l5.SEED_BATCH * 4:
-        attempts += 1
-        forced = None
-        while owed and forced is None:
-            strategy = owed.popleft()
-            forced = strategy if strategy not in excluded else None
-        candidates = [
-            arm
-            for arm in l5.arms()
-            if arm.strategy not in excluded and (forced is None or arm.strategy == forced)
-        ]
-        if not candidates:
-            break
-        arm = state.bandit.draw(candidates, rng)
-        seed: l5.Seed | None = None
-        from_population = False
-        if arm.strategy in ("mutate", "crossover"):
-            seed = l5.population_seed(arm.strategy, state.members, inputs.seed_inputs, rng)
-            from_population = seed is not None
-        if seed is None:
-            drawn = l5.draw_seeds(inputs.seed_inputs, rng, 1, {arm.strategy: 1})
-            seed = drawn[0] if drawn else None
-        if seed is None:
-            excluded.add(arm.strategy)
-            continue
-        seed = replace(seed, seed_id=f"{arm.strategy}-{iteration}-{len(chosen) + 1}")
-        chosen.append((seed, arm, from_population))
-        # A parent counts its children as they are drawn, so one batch does not take it 24 times.
-        for parent in seed.parents:
-            for member in state.members:
-                if member.item_id == parent:
-                    member.children += 1
-    for seed, _, _ in chosen:
-        _count(counters, "drawn_by_strategy", seed.strategy)
-    counters["population_seeds"] = int(counters["population_seeds"]) + sum(
-        1 for _, _, from_population in chosen if from_population
-    )
-    return chosen
-
-
-# What a new hypothesis is written with: its attributes (the tribunal's signals, recorded for the
-# stricter validation to come, D11: none refused it), its input hash, subject and level-3 facts.
-def _item_parts(
-    seed: l5.Seed,
-    structured: l5.Structured,
-    verdict: l5.Verdict,
-    extra: dict[str, Any] | None = None,
-) -> tuple[dict[str, Any], str, str | None, list[int]]:
-    fact_ids = sorted({fid for fid in verdict.anchoring.fact_ids if fid is not None})
-    conditions = [k for k in structured.condition_keys if k]
-    products = [k for k in structured.product_keys if k]
-    subject = conditions[0] if conditions else (products[0] if products else None)
-    attributes: dict[str, Any] = {
-        "tribunal": verdict.state,
-        "contradicted": verdict.contradicted,
-        "rediscovered": verdict.rediscovered,
-        "in_l4": verdict.in_l4,
-        "kge_top": verdict.kge_top,
-        "lbd": verdict.lbd,
-        "juxtaposed": verdict.juxtaposed,
-        "fact_ids": fact_ids,
-        "usable": structured.usable,
-        "product_names": list(structured.product_names),
-        "condition_names": list(structured.condition_names),
-        "new_links": structured.new_links,
-        "strategy": seed.strategy,
-        "seed": seed.seed_id,
-        "parents": list(seed.parents),
-        "products": products,
-        "conditions": conditions,
-        "population": structured.population,
-        "form": structured.form,
-        "links": list(structured.links),
-        "anchored": list(verdict.anchoring.anchored),
-        "questions": list(structured.questions),
-        "votes": {"l2": verdict.votes.l2, "l3": verdict.votes.l3, "l4": verdict.votes.l4},
-        "a_key": products[0] if products else None,
-        "c_key": conditions[0] if conditions else None,
-        # The catalog keys the chat filters a level by (knowledge_view: attributes.keys).
-        "keys": [*products, *conditions],
-        **(extra or {}),
-    }
-    input_sha = sha256_text(
-        json.dumps(
-            [structured.statement, attributes["links"], sorted(products), sorted(conditions)],
-            ensure_ascii=False,
-        )
-    )
-    return attributes, input_sha, subject, fact_ids
-
-
-def _sources(inputs: Inputs, fact_ids: Sequence[int]) -> list[Fragment]:
+def sources(inputs: Inputs, fact_ids: Sequence[int]) -> list[Fragment]:
     shas: list[str] = []
     for fact_id in fact_ids:
         for passage in inputs.passages.get(fact_id, ()):
@@ -1705,14 +1159,6 @@ def _sources(inputs: Inputs, fact_ids: Sequence[int]) -> list[Fragment]:
                 shas.append(passage.fragment)
     found = [inputs.fragments_by_sha[sha] for sha in shas if sha in inputs.fragments_by_sha]
     return found
-
-
-def _json(content: str) -> dict[str, Any]:
-    try:
-        parsed = json.loads(content)
-        return parsed if isinstance(parsed, dict) else {}
-    except ValueError:
-        return {}
 
 
 if __name__ == "__main__":

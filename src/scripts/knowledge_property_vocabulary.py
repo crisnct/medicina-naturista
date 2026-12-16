@@ -4,7 +4,7 @@ Reads the `property` claims of a level-3 run (the published one by default), gro
 objects by word root and lists the groups with at least --min claims, most used first, each with
 its most used spelling and its other forms. The admin keeps the true properties of the list in
 backend/resources/knowledge_property_vocabulary.<language>.txt, one name per line, which the
-consolidation reads; a change of that file needs a new CONSOLIDATION_VERSION.
+consolidation reads; a change of that file outdates the published level 3 by itself.
 
     python -m scripts.knowledge_property_vocabulary [--language ro] [--run N] [--min 3]
 """

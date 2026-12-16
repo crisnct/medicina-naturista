@@ -21,14 +21,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_consolidation import EXCESS, LACK
-from backend.ai.knowledge_facts import (
-    SAFETY_RELATIONS,
-    CatalogLinker,
-    locate_quote,
-    model_text,
-    strip_diacritics,
-)
+from backend.ai.knowledge_facts import SAFETY_RELATIONS, model_text, strip_diacritics
+from backend.ai.knowledge_quotes import locate_quote
 from backend.core.language import Language, read_prompt
 
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_dossiers_system.md"

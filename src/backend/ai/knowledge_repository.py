@@ -19,6 +19,7 @@ from psycopg.types.json import Jsonb
 
 from backend.ai import index_constants
 from backend.ai.index_state import INDEX_LOCK, IndexUnavailable, read_metadata
+from backend.ai.knowledge_catalog_linker import CatalogEntry
 from backend.ai.knowledge_consolidation import (
     Claim,
     Edge,
@@ -28,7 +29,6 @@ from backend.ai.knowledge_consolidation import (
     carried_attributes,
 )
 from backend.ai.knowledge_edges import RELATION_REMOVED, WARNED_RELATIONS
-from backend.ai.knowledge_facts import CatalogEntry
 from backend.ai.knowledge_l4_validation import Passage
 from backend.ai.knowledge_themes import LINKED, ThemeDossier, read_dossier
 from backend.core.learning import FACTS_LEVEL, IndexChanges, KnowledgeRun, dataset_size
@@ -700,6 +700,25 @@ class KnowledgeRepository:
             (run_id,),
         ).fetchall()
         return [str(value or "") for (value,) in rows]
+
+    # The node keys of the given kinds ("term", "symptom") on the run's facts, with how many facts
+    # use each (plan D18).
+    def node_uses(self, run_id: int, kinds: Sequence[str]) -> dict[str, int]:
+        rows = self._connection.execute(
+            """
+            SELECT key, count(*) FROM (
+                SELECT attributes->>'src_key' AS key FROM knowledge_items
+                WHERE run_id = %(run)s AND kind = 'fact'
+                UNION ALL
+                SELECT attributes->>'dst_key' FROM knowledge_items
+                WHERE run_id = %(run)s AND kind = 'fact'
+            ) keys
+            WHERE split_part(key, ':', 1) = ANY(%(kinds)s)
+            GROUP BY key
+            """,
+            {"run": run_id, "kinds": list(kinds)},
+        ).fetchall()
+        return {str(key): int(count) for key, count in rows}
 
     # The facts of a run with the fragments of their sources (none for a fact carried before).
     def run_facts(self, run_id: int) -> list[PreviousFact]:

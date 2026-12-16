@@ -41,13 +41,24 @@ from typing import Any
 import numpy as np
 
 from backend.ai.herb_index_catalog import normalize_herb_name
+from backend.ai.knowledge_catalog_linker import STATE_NAMES
 from backend.ai.knowledge_cause_direction import states_opposite, words_cause
-from backend.ai.knowledge_facts import SAFETY_RELATIONS, STATE_NAMES, UNASKED_RELATIONS
+from backend.ai.knowledge_facts import SAFETY_RELATIONS, UNASKED_RELATIONS
 from backend.ai.knowledge_node_kinds import PERSON, TYPED_KINDS
+from backend.ai.knowledge_node_kinds import prompt_sha256 as node_kinds_prompt_sha256
+from backend.core.language import Language
 
-# Bumped when the meaning of the facts or edges changes: a published level 3 without this version is
-# outdated, and the next start consolidates a new run (the extraction comes from the cache).
+# Bumped when the code changes the meaning of the facts or edges: a published level 3 without this
+# version is outdated, and the next start consolidates a new run (the extraction comes from the
+# cache). The reviewed lists and the consolidation's questions need no bump (consolidation_version).
 CONSOLIDATION_VERSION = 14
+# The reviewed lists the consolidation reads, as resources/<name>.<language>.txt.
+CONSOLIDATION_LISTS = (
+    "knowledge_property_vocabulary",
+    "knowledge_term_synonyms",
+    "knowledge_term_catalog",
+    "knowledge_node_kinds",
+)
 # How many runs in a row a fact whose fragments all left the index stays published (plan P9).
 MAX_CARRIED_RUNS = 5
 # Relations between two concepts; `dose` and `preparation` qualify a subject and stay facts only. The
@@ -486,6 +497,26 @@ def term_synonyms(language: str) -> dict[str, str]:
     return found
 
 
+def term_catalog(language: str) -> dict[str, str]:
+    """The catalog key of every reviewed unlinked name of a language that names a catalog entry
+    (plan 2026-12-15, D18), by root: lines "<name> => <catalog key>" chosen from the candidates of
+    scripts.knowledge_term_catalog. Empty without a list."""
+    path = RESOURCES / f"knowledge_term_catalog.{language}.txt"
+    if not path.is_file():
+        return {}
+    found: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        head, separator, tail = line.partition("=>")
+        name, key = term_name(head), tail.strip()
+        if not separator or not name or ":" not in key:
+            raise ValueError(f"Term catalog: malformed line {line!r}")
+        if found.setdefault(root_key(name) or name, key) != key:
+            raise ValueError(f"Term catalog: {name!r} has two catalog keys")
+    return found
+
+
 def is_node_term(name: str) -> bool:
     return 0 < len(name.split()) <= MAX_TERM_WORDS
 
@@ -664,12 +695,17 @@ def linked_forms(
     canonical: Mapping[str, str],
     terms: Mapping[str, str],
     excluded: frozenset[str] = frozenset(),
+    reviewed: Mapping[str, str] | None = None,
 ) -> list[Claim]:
     """The claims with the unlinked names that are another form of one catalog entry linked to it
     ("hepatite", "cresterii tensiunii"; plan 2026-12-14, 4.1). `terms` are the catalog's names
     (CatalogLinker.terms); `excluded` the roots whose likeness is an accident ("mersul" is not MERS).
-    A root that two entries share links nothing."""
-    forms = catalog_roots(terms, excluded)
+    A root that two entries share links nothing. `reviewed` (term_catalog, plan D18) links the
+    names the admin matched to an entry; a key the catalog no longer has links nothing."""
+    known = set(terms.values())
+    forms = catalog_roots(terms, excluded) | {
+        root: key for root, key in (reviewed or {}).items() if key in known
+    }
     linked: list[Claim] = []
     for claim in claims:
         found: dict[str, Any] = {}
@@ -977,6 +1013,30 @@ def _distinct(values: Iterable[object], limit: int) -> str:
 
 def _sha256(value: object) -> str:
     return hashlib.sha256(json.dumps(value, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def consolidation_version(language: Language) -> str:
+    """The consolidation a published level 3 of a language must carry (plan C3): CONSOLIDATION_VERSION
+    with a hash of the reviewed lists and of the questions put to the model, so a changed list or
+    prompt outdates the facts without a hand-bumped version. A language without a list of node kinds
+    asks nothing (and has no prompts)."""
+    from backend.ai import knowledge_edges  # it imports this module
+
+    lists = []
+    for name in CONSOLIDATION_LISTS:
+        path = RESOURCES / f"{name}.{language}.txt"
+        lists.append(path.read_text(encoding="utf-8") if path.is_file() else None)
+    questions = None
+    if (RESOURCES / f"knowledge_node_kinds.{language}.txt").is_file():
+        questions = [
+            node_kinds_prompt_sha256(language),
+            *(
+                knowledge_edges.question_sha256(kind, language)
+                for kind in knowledge_edges.QUESTION_KINDS
+            ),
+        ]
+    inputs = _sha256([lists, questions])
+    return f"{CONSOLIDATION_VERSION}-{inputs[:16]}"
 
 
 # Whether a claim stands on its own: it names a catalog entity or warns. The others stay only when

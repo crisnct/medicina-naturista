@@ -12,17 +12,19 @@ plant part and the preparation form, and filed every claim with a relevance afte
 from __future__ import annotations
 
 import hashlib
-import itertools
 import json
 import re
 import unicodedata
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from backend.ai.herb_index_catalog import HERB_TOKENS, normalize_herb_name
+from backend.ai.herb_index_catalog import normalize_herb_name
 from backend.core.language import Language, read_prompt
+
+if TYPE_CHECKING:
+    from backend.ai.knowledge_catalog_linker import CatalogLinker
 
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_facts_system.md"
 
@@ -60,11 +62,20 @@ SUBJECT_TYPES: tuple[str, ...] = (
 # product, where it needs care and what it must not be combined with. Levels 1 and 2 read those. The
 # facts extracted before that still have them (a published run, KnowledgeRepository.safety_facts).
 UNASKED_RELATIONS = frozenset({"contraindicated", "caution", "interacts"})
-# The prompts whose stored answers still hold, by language: they asked for the same and for the
-# UNASKED_RELATIONS, which `extraction_from_output` drops. A fragment they answered is not asked again,
-# except a window whose answer `lost_claims` (plan P8).
-REUSED_PROMPTS: Mapping[str, tuple[str, ...]] = {
-    "ro": ("54ee83c001cf862a88daf364d78b2933a653d6171778e087c5f36db0e3252b27",),
+# The prompts whose stored answers still hold, by the OUTPUT_VERSION they were checked against
+# (plan C3: a new version reuses none of them), then by language: they asked for the same and for
+# the UNASKED_RELATIONS, which `extraction_from_output` drops, or (plan X8) wrote every qualifier
+# even when empty, with an 8,192-token cap and no word against repeated claims, which the
+# consolidation merges. A fragment they answered is not asked again, except a window whose answer
+# `lost_claims` (plan P8).
+REUSED_PROMPTS: Mapping[int, Mapping[str, tuple[str, ...]]] = {
+    3: {
+        "ro": (
+            "69bbccc0df6f6f3eb1afb212a70a78a892c86a6be14fc6a02cfa215545882958",
+            "54ee83c001cf862a88daf364d78b2933a653d6171778e087c5f36db0e3252b27",
+        ),
+        "en": ("0d97ed602a03dc03e52ab1b9ab95bae820f27e51a4cc06653be26004edf6c6e1",),
+    },
 }
 # A claim with one of these relations is kept at normal relevance even when nothing links.
 SAFETY_RELATIONS = frozenset({"contraindicated", "interacts", "side_effect", "caution"})
@@ -75,9 +86,6 @@ MAX_QUESTIONS = 5
 WINDOW_CHARS = 4_000
 # A window whose answer is still truncated or not JSON is halved down to this size, then given up.
 MIN_WINDOW_CHARS = 1_000
-# A tolerant quote match needs this many letters and digits, so a short common word never matches
-# (level 4 locates its quotes so; level 3 cites numbered sentences instead).
-MIN_QUOTE_KEY_CHARS = 8
 # A sentence longer than this (a list or a table without punctuation) is cut at a line break or a
 # space, so a cited sentence stays a precise piece of evidence.
 MAX_SENTENCE_CHARS = 500
@@ -85,10 +93,12 @@ MAX_SENTENCE_CHARS = 500
 MIN_SENTENCE_CHARS = 12
 # Sentences one claim or question may cite.
 MAX_EVIDENCE = 6
-# The answer's token limit. Version 2 writes 11 fields per claim, often the same long quote for every
-# claim of a sentence, and the 4B model indents its JSON: at 4,096 the E4c sample lost 8 of 211
-# windows (fragments of 600-1,900 characters cannot be halved). vLLM serves 32,768 per request.
-MAX_OUTPUT_TOKENS = 8_192
+# The answer's token limit. Version 2 wrote 11 fields per claim, often the same long quote for every
+# claim of a sentence, and the 4B model indented its JSON: at 4,096 the E4c sample lost 8 of 211
+# windows (fragments of 600-1,900 characters cannot be halved). Version 3 cites sentence ids, writes
+# compact JSON and leaves out empty qualifiers, so 25 claims and 5 questions take about 3,000 tokens;
+# a larger cap only lets a runaway answer hold a model slot for long minutes (plan X8).
+MAX_OUTPUT_TOKENS = 4_096
 # Bumped when the meaning of the stored output changes, so the cache and the runs start over.
 OUTPUT_VERSION = 3
 
@@ -110,6 +120,7 @@ def _markup_spans(raw: str) -> list[tuple[int, int]]:
     return spans
 
 
+# The qualifiers are optional (plan X8): written only when the fragment states them.
 def response_schema() -> dict[str, Any]:
     text = {"type": "string"}
     evidence = {"type": "array", "minItems": 1, "maxItems": MAX_EVIDENCE, "items": text}
@@ -139,11 +150,6 @@ def response_schema() -> dict[str, Any]:
                         "subject_type",
                         "relation",
                         "object",
-                        "plant_part",
-                        "preparation_form",
-                        "dose",
-                        "duration",
-                        "population",
                         "statement",
                         "evidence",
                     ],
@@ -164,6 +170,10 @@ def response_schema() -> dict[str, Any]:
         "required": ["claims", "questions"],
         "additionalProperties": False,
     }
+
+
+def reused_prompts(language: str) -> tuple[str, ...]:
+    return REUSED_PROMPTS.get(OUTPUT_VERSION, {}).get(language, ())
 
 
 def system_prompt(language: Language) -> str:
@@ -347,41 +357,6 @@ def user_message(heading: str, text: str, part: int, parts: int, names: Sequence
         f"Section path: {heading or '-'}\n\n{known}Fragment{position}, numbered sentences:\n"
         f"<<<\n{text}\n>>>"
     )
-
-
-# Letters and digits only, lower case, without diacritics, each with its position in `text`: OCR line
-# breaks, broken words ("galac-tagoge") and spacing then no longer decide whether a quote is found.
-def _match_key(text: str) -> tuple[str, list[int]]:
-    letters: list[str] = []
-    positions: list[int] = []
-    for index, character in enumerate(text):
-        for part in unicodedata.normalize("NFKD", character):
-            if unicodedata.combining(part):
-                continue
-            for folded in part.casefold():
-                if folded.isalnum():
-                    letters.append(folded)
-                    positions.append(index)
-    return "".join(letters), positions
-
-
-# Where the model's quote is in `text`: (start, end, "exact" | "tolerant"), or None when it is not
-# there even after ignoring case, diacritics, spacing and punctuation.
-def locate_quote(text: str, quote: str) -> tuple[int, int, str] | None:
-    stripped = quote.strip()
-    if not stripped:
-        return None
-    position = text.find(stripped)
-    if position >= 0:
-        return position, position + len(stripped), "exact"
-    wanted, _ = _match_key(stripped)
-    if len(wanted) < MIN_QUOTE_KEY_CHARS:
-        return None
-    haystack, positions = _match_key(text)
-    found = haystack.find(wanted)
-    if found < 0:
-        return None
-    return positions[found], positions[found + len(wanted) - 1] + 1, "tolerant"
 
 
 _FIELDS = (
@@ -704,52 +679,6 @@ def split_name(name: str, language: str) -> tuple[str, dict[str, str]]:
     return " ".join(words), taken
 
 
-@dataclass(frozen=True)
-class CatalogEntry:
-    """One catalog row: the name its key uses, the English name, the Latin name (herbs) and every
-    other name it is known by (Latin synonyms, regional and English aliases, condition synonyms)."""
-
-    name: str
-    en: str | None = None
-    latin: str | None = None
-    aliases: tuple[str, ...] = ()
-    # The herb's catalog category ("vitamine", "plante medicinale", ...); None for a condition.
-    category: str | None = None
-
-
-# States of a person, not products: a product alias spelled so names the state in a text ("sarcina"
-# was a regional alias of sulfina, which made sulfina the most contraindicated product, plan 3.3).
-STATE_NAMES = frozenset(
-    {"sarcina", "graviditate", "alaptare", "lactatie", "pregnancy", "breastfeeding", "lactation"}
-)
-
-
-# A one-word catalog name in capitals, or of at most 4 characters with a capital ("PE", "Hpv",
-# "MSM"), is an acronym: a text holds it only written so, never as the common word ("pe" = "on").
-def _acronym(term: str) -> bool:
-    stripped = term.strip()
-    return " " not in stripped and (
-        stripped.isupper() or (len(stripped) <= 4 and any(char.isupper() for char in stripped))
-    )
-
-
-# Romanian definite-article and plural endings a name may carry and the catalog's does not
-# ("ardeiul iute" -> "ardei iute"), each with the shortest stem it may leave.
-_RO_ENDINGS: tuple[tuple[str, int], ...] = (
-    ("ile", 3),
-    ("ul", 3),
-    ("le", 3),
-    ("ua", 4),
-    ("ii", 4),
-    ("a", 4),
-)
-# Words left as written: "parul" is mostly the hair, "par" the pear.
-_KEPT_ENDINGS = frozenset({"parul"})
-# A longer name is not tried without its endings.
-MAX_INFLECTED_WORDS = 5
-# A word in the names of at least this many products ("ulei", "vitamina", "acid") does not say which
-# product a text means.
-GENERIC_WORD_PRODUCTS = 3
 # Subject types a product named in the cited sentences may stand for.
 _PRODUCT_TYPES = frozenset(SUBJECT_TYPES) - {
     "medicine",
@@ -758,195 +687,6 @@ _PRODUCT_TYPES = frozenset(SUBJECT_TYPES) - {
     "practice",
     "other",
 }
-
-
-def _ro_forms(word: str) -> set[str]:
-    forms = {word}
-    if word in _KEPT_ENDINGS:
-        return forms
-    for ending, shortest in _RO_ENDINGS:
-        if word.endswith(ending) and len(word) - len(ending) >= shortest:
-            forms.add(word[: -len(ending)])
-    # "ardeii" is "ardei" with the article, not "arde".
-    if word.endswith("ii") and len(word) > 4:
-        forms.add(word[:-1])
-    return forms
-
-
-@dataclass(frozen=True)
-class CatalogLinker:
-    """Normalized catalog names (herbs with Latin names and aliases, conditions with synonyms) to
-    entity keys (`herb:<name>`, `condition:<canonical name>`). A canonical name wins over other
-    entities' aliases ("musetel" is one herb's name and another's regional alias); any other shared
-    name links to none. A Latin genus links only when a single herb has it. A herb's other name that
-    is a condition's name or synonym, or a state (STATE_NAMES), is dropped: it names the condition or
-    the state in a text, not the product. `display` holds the name the model is asked to use, per
-    language."""
-
-    terms: Mapping[str, str]
-    display: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
-    # Normalized one-word term -> the acronyms spelling it, found in a text only as written.
-    acronyms: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
-    # Words in the longest term: the widest window names_in tries.
-    longest: int = 1
-    # Herb key -> catalog category.
-    categories: Mapping[str, str] = field(default_factory=dict)
-    # The herbs' other names dropped as a condition's or a state's name: "herb:<name>: <alias>".
-    dropped: tuple[str, ...] = ()
-    # Key -> every normalized term that links to it (its names in all languages, aliases, synonyms).
-    names: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
-    # Words in the names of GENERIC_WORD_PRODUCTS products or more.
-    generic: frozenset[str] = frozenset()
-
-    @classmethod
-    def build(
-        cls, herbs: Iterable[CatalogEntry], conditions: Iterable[CatalogEntry]
-    ) -> CatalogLinker:
-        # owners[term] = (keys owning it as canonical name, keys owning it as an alias)
-        owners: dict[str, tuple[set[str], set[str]]] = {}
-        display: dict[str, dict[str, str]] = {}
-        acronyms: dict[str, set[str]] = {}
-        genera: dict[str, set[str]] = {}
-        categories: dict[str, str] = {}
-        dropped: list[str] = []
-        conditions = list(conditions)
-        reserved = {normalize_herb_name(name) for name in STATE_NAMES} | {
-            normalize_herb_name(name)
-            for entry in conditions
-            for name in (entry.name, entry.en, entry.latin, *entry.aliases)
-            if name
-        }
-        for prefix, entries in (("herb", herbs), ("condition", conditions)):
-            for entry in entries:
-                key = f"{prefix}:{entry.name}"
-                display[key] = {"ro": entry.name, "en": entry.en or entry.latin or entry.name}
-                if entry.category:
-                    categories[key] = entry.category
-                others = [name for name in (entry.en, entry.latin, *entry.aliases) if name]
-                for tier, term in [(0, entry.name), *((1, name) for name in others)]:
-                    normalized = normalize_herb_name(term)
-                    if not normalized:
-                        continue
-                    if prefix == "herb" and tier == 1 and normalized in reserved:
-                        dropped.append(f"{key}: {term}")
-                        continue
-                    owners.setdefault(normalized, (set(), set()))[tier].add(key)
-                    if _acronym(term):
-                        acronyms.setdefault(normalized, set()).add(term.strip())
-                latin_words = normalize_herb_name(entry.latin or "").split()
-                if len(latin_words) > 1:
-                    genera.setdefault(latin_words[0], set()).add(key)
-        terms = {}
-        for term, (canonical, aliases) in owners.items():
-            keys = canonical or aliases
-            if len(keys) == 1:
-                terms[term] = next(iter(keys))
-        for genus, keys in genera.items():
-            if len(keys) == 1 and genus not in owners:
-                terms[genus] = next(iter(keys))
-        names: dict[str, list[str]] = {}
-        holders: dict[str, set[str]] = {}
-        for term, key in terms.items():
-            names.setdefault(key, []).append(term)
-            if key.startswith("herb:"):
-                for word in term.split():
-                    holders.setdefault(word, set()).add(key)
-        return cls(
-            terms,
-            display,
-            {term: tuple(sorted(spelled)) for term, spelled in acronyms.items() if term in terms},
-            max((term.count(" ") + 1 for term in terms), default=1),
-            categories,
-            tuple(sorted(set(dropped))),
-            {key: tuple(sorted(found)) for key, found in names.items()},
-            frozenset(word for word, keys in holders.items() if len(keys) >= GENERIC_WORD_PRODUCTS),
-        )
-
-    # Every catalog name of a key (none for None or an unknown key).
-    def names_of(self, key: str | None) -> tuple[str, ...]:
-        return self.names.get(key, ()) if key else ()
-
-    # The name the model is asked to use for a key in this language (its catalog name otherwise).
-    def display_name(self, key: str, language: str) -> str:
-        return self.display.get(key, {}).get(language) or key.split(":", 1)[1]
-
-    # The key of a name, else of the name without its plant part and preparation form.
-    def link_exact(self, name: str, language: str = "ro") -> str | None:
-        key = self.terms.get(normalize_herb_name(name))
-        if key is None:
-            rest, _ = split_name(name, language)
-            key = self.terms.get(rest)
-        return key
-
-    # The exact key, else the single key the name gets once its words drop a Romanian article or
-    # plural ending.
-    def link(self, name: str, language: str = "ro") -> str | None:
-        return self.link_exact(name, language) or self._inflected(name, language)
-
-    def _inflected(self, name: str, language: str) -> str | None:
-        if language != "ro":
-            return None
-        keys: set[str] = set()
-        for variant in {normalize_herb_name(name), split_name(name, language)[0]}:
-            words = variant.split()
-            if not 0 < len(words) <= MAX_INFLECTED_WORDS:
-                continue
-            for forms in itertools.product(*map(_ro_forms, words)):
-                term = " ".join(forms)
-                if term in self.terms and term not in self.acronyms:
-                    keys.add(self.terms[term])
-        return keys.pop() if len(keys) == 1 else None
-
-    # The single product named in `quote` whose names hold every word of an unlinked subject, one of
-    # them telling products apart ("astragalus" where the text says "astragal").
-    def named_product(self, subject: str, quote: str, language: str = "ro") -> str | None:
-        words = _name_words(split_name(subject, language)[0])
-        if not any(word not in self.generic for word in words):
-            return None
-        found = []
-        for key in self.terms_in(quote):
-            if not key.startswith("herb:"):
-                continue
-            known = {part for term in self.names_of(key) for part in term.split()}
-            if all(any(_longer_form(word, part) for part in known) for word in words):
-                found.append(key)
-        return found[0] if len(found) == 1 else None
-
-    # The catalog names in `text` (the section path and one window) in order of first appearance,
-    # each as the language's display name, followed by the form found in the text when that differs
-    # ("levantica (in the text: lavandula)"). Longest match first; acronyms only as written.
-    def names_in(self, text: str, language: str) -> list[str]:
-        names = []
-        for key, term in self.terms_in(text).items():
-            shown = self.display_name(key, language)
-            names.append(
-                shown if normalize_herb_name(shown) == term else f"{shown} (in the text: {term})"
-            )
-        return names
-
-    # The keys of the catalog names in `text`, in order of first appearance, each with the
-    # normalized form found; same matching as names_in.
-    def terms_in(self, text: str) -> dict[str, str]:
-        pairs = [(token, normalize_herb_name(token)) for token in HERB_TOKENS.findall(text)]
-        written = [token for token, word in pairs if word]
-        words = [word for _, word in pairs if word]
-        found: dict[str, str] = {}
-        index = 0
-        while index < len(words):
-            size = min(self.longest, len(words) - index)
-            while size > 0:
-                term = " ".join(words[index : index + size])
-                key = self.terms.get(term)
-                spelled = self.acronyms.get(term) if size == 1 else None
-                if key is not None and (
-                    not spelled
-                    or any(written[index] in (acronym, acronym.upper()) for acronym in spelled)
-                ):
-                    found.setdefault(key, term)
-                    break
-                size -= 1
-            index += max(size, 1)
-        return found
 
 
 def strip_diacritics(value: str) -> str:
@@ -1028,7 +768,7 @@ def _words(text: str) -> list[str]:
 
 
 # The words of a name that say something: 3 letters or more, not a filler word.
-def _name_words(name: str) -> list[str]:
+def name_words(name: str) -> list[str]:
     return [word for word in _words(name) if len(word) >= 3 and word not in _FILLER_WORDS]
 
 
@@ -1044,7 +784,7 @@ def _same_word(name_word: str, text_word: str) -> bool:
 
 # Whether two words are one word and its longer form ("astragal", "astragalus"): equal, or the
 # shorter one, of 5 letters or more, starts the longer one with at most 3 letters left.
-def _longer_form(first: str, second: str) -> bool:
+def longer_form(first: str, second: str) -> bool:
     short, long = sorted((first, second), key=len)
     return short == long or (
         len(short) >= 5 and long.startswith(short) and len(long) - len(short) <= 3
@@ -1058,7 +798,7 @@ def named_in(names: Iterable[str], text: str) -> bool:
     found = set(_words(text))
     checked = False
     for name in names:
-        wanted = _name_words(name)
+        wanted = name_words(name)
         if not wanted:
             continue
         checked = True
@@ -1100,7 +840,7 @@ def unsupported(claim: Mapping[str, Any], heading: str, linker: CatalogLinker) -
 # Whether a level of the section path names one of the names (named_in, without its default for a
 # side with no word to check).
 def _names_level(names: Iterable[str], level: str) -> bool:
-    return any(_name_words(name) for name in names) and named_in(names, level)
+    return any(name_words(name) for name in names) and named_in(names, level)
 
 
 # Sentences before the cited ones that may name a subject or object the claim leaves implicit.

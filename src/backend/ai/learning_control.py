@@ -18,7 +18,7 @@ from typing import cast
 import httpx
 
 from backend.ai.index_state import IndexUnavailable
-from backend.ai.knowledge_consolidation import CONSOLIDATION_VERSION
+from backend.ai.knowledge_consolidation import consolidation_version
 from backend.ai.knowledge_dossiers import prompt_sha256 as dossier_prompt_sha256
 from backend.ai.knowledge_facts import prompt_sha256
 from backend.ai.knowledge_index_levels import (
@@ -295,7 +295,7 @@ class LearningControl:
             self._models,
             self._prompts(),
             self._languages,
-            CONSOLIDATION_VERSION,
+            {language: consolidation_version(language) for language in self._languages},
         )
 
     def state(self) -> LearningState:

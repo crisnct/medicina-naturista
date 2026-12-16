@@ -35,7 +35,10 @@ sentence too.
 Return JSON with two lists.
 
 "claims": atomic claims, one fact each, at most 25. When a dose, duration or population belongs to a
-use, put it in that claim's qualifiers instead of a separate "dose" claim. For each claim:
+use, put it in that claim's qualifiers instead of a separate "dose" claim. Each fact once: do not
+repeat a claim with the same subject, relation and object (in other words, from another sentence)
+unless it states another dose, form or population; put every sentence that states it in its
+"evidence". For each claim:
 - "subject": the plant, product, food, substance or practice the claim is about, by its own name. A
   preparation form (tincture, tea, juice, powder) or a plant part is never the subject: name what it
   is made of and put the part and the form in "plant_part" and "preparation_form". Never a generic
@@ -58,12 +61,13 @@ use, put it in that claim's qualifiers instead of a separate "dose" claim. For e
 - "object": the condition, population, drug, constituent, property, dose or method.
 - "plant_part": for a plant or product subject, the part used when the fragment or the section path
   states it (for example root, rhizome, leaves, flowers, buds, sprouts, seeds, fruits, bark, whole
-  plant, oil from the seeds), else "".
+  plant, oil from the seeds), else left out.
 - "preparation_form": for a plant or product subject, the form it is prepared or used in when stated
   (for example tea (infusion), decoction, macerate, tincture, powder, extract, syrup, juice,
-  essential oil, oil, ointment, poultice, compress, bath, gargle, inhalation), else "". A
+  essential oil, oil, ointment, poultice, compress, bath, gargle, inhalation), else left out. A
   "preparation" claim keeps its steps in "object" and its form here.
-- "dose", "duration", "population": qualifiers stated in the fragment for this claim, else "". The
+- "dose", "duration", "population": qualifiers stated in the fragment for this claim, else left
+  out. The
   object of a "dose" claim is the amount itself; a duration goes in "duration".
 - "statement": the claim as one short complete sentence.
 - "evidence": the ids of the sentences that state the claim, for example ["S3"] or ["S3", "S4"]

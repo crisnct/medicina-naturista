@@ -22,9 +22,10 @@ from typing import Any
 from backend.ai import knowledge_rules as rules
 from backend.ai import knowledge_theme_patterns as patterns
 from backend.ai import knowledge_themes as themes
+from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_dossier_body import dossier_json, section, text_node
 from backend.ai.knowledge_dossiers import MAX_TITLE_CHARS, group_title
-from backend.ai.knowledge_facts import CatalogLinker, strip_diacritics
+from backend.ai.knowledge_facts import strip_diacritics
 from backend.ai.knowledge_themes import GroupingOptions, ThemeDossier
 from backend.core.language import Language, read_prompt
 from backend.core.texts import tr

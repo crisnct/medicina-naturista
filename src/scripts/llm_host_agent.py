@@ -142,7 +142,7 @@ def _ordered(levels: set[int]) -> list[int]:
 
 KNOWLEDGE_STOP_NAME = "medicina-knowledge-build.stop"
 # The admin's "retry" for a level-6 build waiting for GPU memory before its KGE training; the build
-# watches it like the stop file (scripts.build_knowledge.RETRY_FILE_NAME).
+# watches it like the stop file (scripts.knowledge_signals.RETRY_FILE_NAME).
 KNOWLEDGE_RETRY_NAME = "medicina-knowledge-build.retry"
 KNOWLEDGE_STOPPED_EXIT = 130
 # The running build's process id and level, written at its start and removed at its exit, so an agent

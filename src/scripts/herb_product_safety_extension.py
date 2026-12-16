@@ -481,7 +481,7 @@ class ExtensionCoordinator:
         prompt: str,
         choice: ReportModel,
     ) -> None:
-        from scripts.build_knowledge import KnowledgeModel
+        from scripts.knowledge_model import KnowledgeModel
 
         output = self.settings.herb_safety_ai_max_output_tokens
         model = KnowledgeModel(self.settings, choice)

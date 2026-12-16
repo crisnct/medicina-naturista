@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-15T16:22:34.716Z
-> Files: 1008 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-15T21:34:48.167Z
+> Files: 1009 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -990,7 +990,7 @@
 - `herbs.py` — PostgreSQL plants/products and the strict parser for offline botanical sources. (~3818 tok)
 - `index_constants.py` — Shared compatibility constants for index creation and reading. (~161 tok)
 - `index_state.py` — One PostgreSQL advisory lock and compatibility contract for the index. (~1796 tok)
-- `knowledge_consolidation.py` — Level 1 consolidation (plan 2026-11-27, phase 3 and 3.5b): the run's claims become facts and the (~6676 tok)
+- `knowledge_consolidation.py` — Level 3 consolidation (plan 2026-11-27, phase 3 and 3.5b; plan 2026-12-10, F2): the run's claims (~15769 tok)
 - `knowledge_dossier_body.py` — The JSON body of a level 2 dossier (knowledge_items.body) and its text for reading and embedding. (~3709 tok)
 - `knowledge_dossier_condition.py` — The computed dossier of a condition (level 2, plan section 26): every section from the data. (~3660 tok)
 - `knowledge_dossier_free.py` — The free dossiers of level 2 (plan section 26.8): the L1 facts that name no catalog entity. (~2429 tok)
@@ -1306,6 +1306,7 @@
 - `knowledge_level_zero.py` — Level 0 of the learning: the index itself (plan 2026-11-30, section 3). (~1716 tok)
 - `knowledge_rankings_build.py` — Level 1 of the learning: the positive herb rankings and the condition scores (plan 2026-11-30). (~2347 tok)
 - `knowledge_safety_build.py` — Level 2 of the learning: the product safety lists and, on request, the warnings (plan 2026-11-30). (~2289 tok)
+- `knowledge_term_catalog.py` — The candidates for the reviewed catalog names of level 3's unlinked terms (plan 2026-12-15, D18). (~1410 tok)
 - `list_reference_species.py` — Read only: the reference species level 1 attributes each shared Romanian product name to. (~335 tok)
 - `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~705 tok)
 - `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~20143 tok)

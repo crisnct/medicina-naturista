@@ -1,8 +1,8 @@
 # What the names the catalog does not hold are in the graph of level 3 (plan 2026-12-14, 4.1):
 # "kind: name, name", without diacritics; a name counts by its root, so gender, number and article do
 # not matter. The kinds are symptom, process, organ, microbe, person and other; a name listed here is
-# never asked of the model, and "other" keeps a name out of the first five. A change needs a new
-# CONSOLIDATION_VERSION (backend/ai/knowledge_consolidation.py).
+# never asked of the model, and "other" keeps a name out of the first five. A change outdates the
+# published level 3 by itself (consolidation_version in backend/ai/knowledge_consolidation.py).
 #
 # not_catalog: names whose form only looks like a catalog entry's ("mersul" is not MERS); every other
 #   name that differs from one entry only by its form is linked to it.

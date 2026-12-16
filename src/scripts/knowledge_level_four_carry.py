@@ -1,0 +1,114 @@
+"""What a level-6 run keeps of the published level 6 (plan 2026-12-12, C4): the items whose chains
+and statement still pass the checks on the new validated graph."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
+
+from backend.ai import knowledge_kge as kge
+from backend.ai.knowledge_l4 import MODEL_KINDS, Chosen, chosen_pair, rechecked
+from backend.ai.knowledge_l4_chains import Chain, Evidence
+from backend.ai.knowledge_repository import KnowledgeRepository
+from backend.core.language import Language
+
+if TYPE_CHECKING:
+    from scripts.knowledge_level_four import Inputs
+
+
+@dataclass
+class Carried:
+    """An item of the published level 6 whose chains hold on the new graph."""
+
+    kind: str
+    body: str
+    attributes: dict[str, Any]
+    chosen: Chosen
+    chains: list[Chain]
+    status: str
+    previous_status: str | None
+
+
+# The share of the model's answers that agree on an item's mechanism, as the chat orders them.
+def _agreed_share(attributes: Mapping[str, Any]) -> float:
+    found = attributes.get("agreement") or {}
+    return int(found.get("agreeing") or 0) / max(1, int(found.get("samples") or 0))
+
+
+# The items of the published level 6 the new run keeps: their chains and statement checked again on
+# the validated graph as a new sample's (knowledge_l4.rechecked; plan 2026-12-12, C4), their status
+# from the facts and the windows (check 6), the decided ones first, then in the chat's order
+# (knowledge_view). At most `limit` hypotheses; the connections have no limit (2026-12-07).
+def carry(
+    repository: KnowledgeRepository,
+    active_run_id: int | None,
+    inputs: Inputs,
+    product_cosine: Any,
+    language: Language,
+    rows_by_pair: Mapping[tuple[str, str], set[str]],
+    limit: int,
+    counters: dict[str, Any],
+    evidence: Evidence,
+) -> list[Carried]:
+    if active_run_id is None or limit <= 0:
+        return []
+    scores, graph = inputs.scores, inputs.scores.graph
+    # A resumed run carries again: the count is this pass's, not a sum.
+    counters["carried_dropped"] = 0
+    found: list[Carried] = []
+    for _item_id, kind, body, attributes, status in repository.run_items(
+        active_run_id, MODEL_KINDS
+    ):
+        product, condition = attributes.get("a_key"), attributes.get("c_key")
+        if not isinstance(product, str) or not isinstance(condition, str):
+            continue
+        chosen = chosen_pair(scores, kind, product, condition, "all", evidence)
+        chains = (
+            rechecked(
+                body,
+                attributes.get("chains"),
+                chosen,
+                graph,
+                kge.neighbours(graph, product_cosine, product, condition, evidence.anchored),
+                evidence,
+                inputs.linker,
+                inputs.names,
+                language,
+            )
+            if chosen is not None
+            else None
+        )
+        if chosen is None or chains is None:
+            counters["carried_dropped"] += 1
+            continue
+        relations = rows_by_pair.get((product, condition), set())
+        decided = None
+        if kind == "hypothesis" and (product, condition) in inputs.known.linked:
+            decided = (
+                "supported"
+                if relations & {"helps", "treats", "prevents"}
+                else "contradicted"
+                if relations & {"contraindicated", "caution", "side_effect"}
+                else None
+            )
+        found.append(
+            Carried(kind, body, dict(attributes), chosen, chains, decided or "no_evidence", status)
+        )
+    found.sort(
+        key=lambda item: (
+            item.status == "no_evidence",
+            not item.chosen.robust,
+            not any(chain.specific for chain in item.chains),
+            -_agreed_share(item.attributes),
+            -len(item.attributes.get("convergence") or []),
+        )
+    )
+    kept: list[Carried] = []
+    hypotheses = 0
+    for item in found:
+        if item.kind == "connection" or hypotheses < limit:
+            kept.append(item)
+            hypotheses += item.kind != "connection"
+    counters["carried_over_cap"] = len(found) - len(kept)
+    return kept

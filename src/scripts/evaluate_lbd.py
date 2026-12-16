@@ -37,9 +37,9 @@ import numpy as np
 
 from backend.ai import knowledge_kge as kge
 from backend.ai.index_state import IndexUnavailable
+from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_consolidation import is_unlinked
-from backend.ai.knowledge_facts import CatalogLinker
-from backend.ai.knowledge_l4 import (
+from backend.ai.knowledge_l4_chains import (
     Chain,
     Evidence,
     candidate_paths,

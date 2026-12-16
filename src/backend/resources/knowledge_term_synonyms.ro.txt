@@ -3,8 +3,8 @@
 # name before the names are merged by root and by vector, whatever their frequency; two canonical
 # names are never merged with each other, so a line without variants only keeps a name apart from
 # its neighbours ("colagog" / "coleretic"). Gender, number, spaces and hyphens do not count. A
-# property here must also be in knowledge_property_vocabulary. A change needs a new
-# CONSOLIDATION_VERSION.
+# property here must also be in knowledge_property_vocabulary. A change outdates the
+# published level 3 by itself.
 
 # Properties
 antispastic: antispasmodic, spasmolitic

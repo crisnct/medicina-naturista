@@ -37,6 +37,9 @@ Intorci JSON cu doua liste.
 
 "claims": afirmatii atomice, cate un fapt fiecare, cel mult 25. Cand o doza, o durata sau o populatie
 tine de o utilizare, o pui in calificativele acelei afirmatii, nu intr-o afirmatie "dose" separata.
+Fiecare fapt o singura data: nu repeti o afirmatie cu acelasi subiect, aceeasi relatie si acelasi
+obiect (alta formulare, alta propozitie) decat daca spune alta doza, alta forma sau alta populatie;
+pui toate propozitiile care o spun in "evidence"-ul ei.
 Pentru fiecare afirmatie:
 - "subject": planta, produsul, alimentul, substanta sau practica despre care este afirmatia, cu
   numele ei propriu. O forma de preparare (tinctura, ceai, suc, pulbere) sau o parte de planta nu
@@ -61,13 +64,13 @@ Pentru fiecare afirmatie:
 - "object": afectiunea, constituentul, proprietatea, doza sau metoda.
 - "plant_part": pentru un subiect planta sau produs, partea folosita cand fragmentul sau calea
   sectiunii o spune (de exemplu radacina, rizom, frunze, flori, muguri, germeni, seminte, fructe,
-  scoarta, planta intreaga, ulei din seminte), altfel "".
+  scoarta, planta intreaga, ulei din seminte), altfel lipseste.
 - "preparation_form": pentru un subiect planta sau produs, forma in care se prepara sau se foloseste,
   cand este spusa (de exemplu ceai (infuzie), decoct, macerat, tinctura, pulbere, extract, sirop,
-  suc, ulei esential, ulei, unguent, cataplasma, compresa, baie, gargara, inhalatie), altfel "". O
-  afirmatie "preparation" isi pastreaza pasii in "object" si forma aici.
+  suc, ulei esential, ulei, unguent, cataplasma, compresa, baie, gargara, inhalatie), altfel
+  lipseste. O afirmatie "preparation" isi pastreaza pasii in "object" si forma aici.
 - "dose", "duration", "population": calificative spuse in fragment pentru aceasta afirmatie, altfel
-  "". Obiectul unei afirmatii "dose" este cantitatea insasi; o durata merge in "duration".
+  lipsesc. Obiectul unei afirmatii "dose" este cantitatea insasi; o durata merge in "duration".
 - "statement": afirmatia ca o propozitie scurta si completa.
 - "evidence": id-urile propozitiilor care spun afirmatia, de exemplu ["S3"] sau ["S3", "S4"] cand se
   intinde pe doua propozitii ori cand subiectul sau obiectul este numit in propozitia anterioara;

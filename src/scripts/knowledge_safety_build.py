@@ -24,8 +24,8 @@ from backend.config import Settings, safety_vllm_choice
 from backend.core.errors import ApplicationError, OperationCancelled, OperationTimedOut
 from backend.core.language import LANGUAGES, RANKING_LANGUAGE, language_scope
 from backend.core.learning import SAFETY_LEVEL, dataset_counters
-from scripts.build_knowledge import BuildStopped, StopSignal
 from scripts.knowledge_rankings_build import host_settings
+from scripts.knowledge_signals import BuildStopped, StopSignal
 
 logger = logging.getLogger("naturist.knowledge")
 

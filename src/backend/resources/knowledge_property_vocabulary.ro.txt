@@ -1,7 +1,7 @@
 # The properties a level-3 `property` edge may point to (plan 2026-12-10, D5), one per line, without
 # diacritics. Reviewed by hand from the candidates of run 52 (scripts.knowledge_property_vocabulary,
 # at least 3 claims). Gender, number, spaces, hyphens and a leading "efect", "actiune",
-# "proprietati" or "activitate" do not count. A change needs a new CONSOLIDATION_VERSION.
+# "proprietati" or "activitate" do not count. A change outdates the published level 3 by itself.
 # Left out on purpose, so they make no `property` edge (plan 2026-12-15, N2): abortiv, alergen,
 # cancerigen, carcinogen, citotoxic, emetic, fotosensibilizant, genotoxic, hepatotoxic, iritant,
 # narcotic, otravitor, toxic.

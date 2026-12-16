@@ -259,8 +259,9 @@ aliases for the Windows lock.
   `resources/knowledge_property_vocabulary.ro.txt` (`scripts.knowledge_property_vocabulary` lists the
   candidates) or of the reviewed synonyms `resources/knowledge_term_synonyms.ro.txt` (applied by
   `merge_reviewed_terms` before the merge by root and vector; the user reviews its lines), of the node
-  kinds' list, rules or prompts, needs a
-  new `CONSOLIDATION_VERSION`. Every processed fragment is recorded in `knowledge_run_fragments`, which
+  kinds' list or of the consolidation's prompts outdates the published level 3 by itself
+  (`consolidation_version`: `CONSOLIDATION_VERSION` plus a hash of those lists and prompts); a change
+  of the rules (code) needs a new `CONSOLIDATION_VERSION`. Every processed fragment is recorded in `knowledge_run_fragments`, which
   the learning control compares with `chunks` for the new and removed fragments; a level 3 that
   would withdraw the sources of over a fifth of its fragments starts only with the admin's
   `confirm_removal`. Level 4 (`--level 4`, `scripts/knowledge_dossiers_build.py`, logic in
@@ -309,7 +310,7 @@ aliases for the Windows lock.
   2026-12-07, Adamic-Adar before it; the learned ranker of E11b,
   `ai/knowledge_lbd_ranker.py`, is only measured by `scripts/evaluate_lbd.py`), the robust
   candidates first (a path survives leaving out any book). The code builds the candidate's chains
-  (plan 2026-12-12, `ai/knowledge_l4.py`): whole paths from the product to the condition, every edge
+  (plan 2026-12-12, `ai/knowledge_l4_chains.py`): whole paths from the product to the condition, every edge
   anchored; never let the model assemble a mechanism from loose links (47% of the hypotheses did not join
   their ends). A general term (`GENERAL_PRODUCTS`, catalog products included) that only another product
   carries counts only with a second chain (`holds`); a harmful property (`HARMFUL_TERMS`) never links. `KNOWLEDGE_L6_MODEL` writes only the hypotheses and
@@ -331,7 +332,7 @@ aliases for the Windows lock.
   explores untried candidates (the connections: every one left, round-robin across products, `NEW_CONNECTIONS` None, no limit; decided 2026-12-07) and keeps at most `MODEL_ITEMS_MAX` hypotheses plus every connection that still derives. At answer time the level-6
   safety conflicts marked `report` about a recommended product in one of the
   report's conditions join the report's warnings (`knowledge_report.load_report_conflicts`).
-  Level 7 (`--level 7`, `scripts/knowledge_level_five.py`, logic in `ai/knowledge_l5.py`, plan
+  Level 7 (`--level 7`, `scripts/knowledge_level_five.py`, loop in `scripts/knowledge_level_five_flow.py`, logic in `ai/knowledge_l5.py`, `ai/knowledge_l5_tribunal.py` and `ai/knowledge_l5_population.py`, plan
   2026-12-08, migrations `061`, `062`) is an endless loop, never part of "start all": it dreams free
   hypotheses with `KNOWLEDGE_L7_MODEL` (vLLM qwen3.5-4b, thinking on, 1,024 tokens) from seeds drawn
   from L3-L6 and the population, structures them, annotates them with the tribunal (`tribunal()`:

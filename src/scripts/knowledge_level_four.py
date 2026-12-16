@@ -39,8 +39,8 @@ from backend.ai.herb_product_safety_repository import active_product_safety_run
 from backend.ai.herb_repository import read_herbs
 from backend.ai.herb_safety import product_safety_messages
 from backend.ai.index_state import index_reader
+from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_dossier_body import render_text
-from backend.ai.knowledge_facts import CatalogLinker
 from backend.ai.knowledge_l4 import (
     ADAMIC_ADAR_TOP,
     DEDUP_COSINE,
@@ -59,22 +59,13 @@ from backend.ai.knowledge_l4 import (
     VERIFY_MAX_OUTPUT_TOKENS,
     Agreement,
     CandidateInput,
-    Chain,
-    Chosen,
-    Derived,
-    Evidence,
     KgeExplanation,
     Sample,
     agreement,
     answer_schema,
     candidate_input,
     choose,
-    chosen_pair,
     confirmations,
-    derived_attributes,
-    derived_input_sha,
-    gap_items,
-    general_terms,
     generation_sha256,
     item_input_sha,
     mechanism_attributes,
@@ -82,11 +73,9 @@ from backend.ai.knowledge_l4 import (
     pair_windows,
     parse_sample,
     parse_verification,
-    path_precautions,
     picked_chains,
     plain,
     prompt_sha256,
-    rechecked,
     request_key,
     sample_of,
     settled,
@@ -96,9 +85,17 @@ from backend.ai.knowledge_l4 import (
     verify_message,
     verify_prompt,
     verify_schema,
-    warning_conflicts,
     weak_pairs,
     words_of,
+)
+from backend.ai.knowledge_l4_chains import Evidence, general_terms
+from backend.ai.knowledge_l4_derived import (
+    Derived,
+    derived_attributes,
+    derived_input_sha,
+    gap_items,
+    path_precautions,
+    warning_conflicts,
 )
 from backend.ai.knowledge_l4_validation import (
     CAUSE_RELATIONS,
@@ -142,15 +139,10 @@ from backend.core.learning import (
     dataset_size,
     update_speed,
 )
-from scripts.build_knowledge import (
-    PROGRESS_SECONDS,
-    RETRY_FILE_NAME,
-    BuildStopped,
-    KnowledgeModel,
-    RetrySignal,
-    StopSignal,
-    embed_items,
-)
+from scripts.build_knowledge import PROGRESS_SECONDS, embed_items
+from scripts.knowledge_level_four_carry import carry
+from scripts.knowledge_model import KnowledgeModel
+from scripts.knowledge_signals import RETRY_FILE_NAME, BuildStopped, RetrySignal, StopSignal
 
 logger = logging.getLogger("naturist.knowledge")
 
@@ -188,19 +180,6 @@ class Plan:
     samples: list[Sample] = field(default_factory=list)
     agreed: Agreement | None = None
     verification: dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass
-class Carried:
-    """An item of the published level 6 whose chains hold on the new graph."""
-
-    kind: str
-    body: str
-    attributes: dict[str, Any]
-    chosen: Chosen
-    chains: list[Chain]
-    status: str
-    previous_status: str | None
 
 
 @dataclass
@@ -679,90 +658,6 @@ def read_inputs(
         safety,
         tuple(form_edges(rows)),
     )
-
-
-# The share of the model's answers that agree on an item's mechanism, as the chat orders them.
-def _agreed_share(attributes: Mapping[str, Any]) -> float:
-    found = attributes.get("agreement") or {}
-    return int(found.get("agreeing") or 0) / max(1, int(found.get("samples") or 0))
-
-
-# The items of the published level 6 the new run keeps: their chains and statement checked again on
-# the validated graph as a new sample's (knowledge_l4.rechecked; plan 2026-12-12, C4), their status
-# from the facts and the windows (check 6), the decided ones first, then in the chat's order
-# (knowledge_view). At most `limit` hypotheses; the connections have no limit (2026-12-07).
-def carry(
-    repository: KnowledgeRepository,
-    active_run_id: int | None,
-    inputs: Inputs,
-    product_cosine: Any,
-    language: Language,
-    rows_by_pair: Mapping[tuple[str, str], set[str]],
-    limit: int,
-    counters: dict[str, Any],
-    evidence: Evidence,
-) -> list[Carried]:
-    if active_run_id is None or limit <= 0:
-        return []
-    scores, graph = inputs.scores, inputs.scores.graph
-    # A resumed run carries again: the count is this pass's, not a sum.
-    counters["carried_dropped"] = 0
-    found: list[Carried] = []
-    for _item_id, kind, body, attributes, status in repository.run_items(
-        active_run_id, MODEL_KINDS
-    ):
-        product, condition = attributes.get("a_key"), attributes.get("c_key")
-        if not isinstance(product, str) or not isinstance(condition, str):
-            continue
-        chosen = chosen_pair(scores, kind, product, condition, "all", evidence)
-        chains = (
-            rechecked(
-                body,
-                attributes.get("chains"),
-                chosen,
-                graph,
-                kge.neighbours(graph, product_cosine, product, condition, evidence.anchored),
-                evidence,
-                inputs.linker,
-                inputs.names,
-                language,
-            )
-            if chosen is not None
-            else None
-        )
-        if chosen is None or chains is None:
-            counters["carried_dropped"] += 1
-            continue
-        relations = rows_by_pair.get((product, condition), set())
-        decided = None
-        if kind == "hypothesis" and (product, condition) in inputs.known.linked:
-            decided = (
-                "supported"
-                if relations & {"helps", "treats", "prevents"}
-                else "contradicted"
-                if relations & {"contraindicated", "caution", "side_effect"}
-                else None
-            )
-        found.append(
-            Carried(kind, body, dict(attributes), chosen, chains, decided or "no_evidence", status)
-        )
-    found.sort(
-        key=lambda item: (
-            item.status == "no_evidence",
-            not item.chosen.robust,
-            not any(chain.specific for chain in item.chains),
-            -_agreed_share(item.attributes),
-            -len(item.attributes.get("convergence") or []),
-        )
-    )
-    kept: list[Carried] = []
-    hypotheses = 0
-    for item in found:
-        if item.kind == "connection" or hypotheses < limit:
-            kept.append(item)
-            hypotheses += item.kind != "connection"
-    counters["carried_over_cap"] = len(found) - len(kept)
-    return kept
 
 
 def _edge_lines(

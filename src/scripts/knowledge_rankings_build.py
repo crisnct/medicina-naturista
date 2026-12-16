@@ -25,7 +25,7 @@ from backend.config import Settings
 from backend.core.errors import ApplicationError, OperationCancelled, OperationTimedOut
 from backend.core.language import Language
 from backend.core.learning import POSITIVE_LEVEL, dataset_counters
-from scripts.build_knowledge import BuildStopped, StopSignal
+from scripts.knowledge_signals import BuildStopped, StopSignal
 
 logger = logging.getLogger("naturist.knowledge")
 

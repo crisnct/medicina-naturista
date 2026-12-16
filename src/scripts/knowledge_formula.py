@@ -40,8 +40,8 @@ from backend.ai.search_formula_repository import SearchFormulaRepository
 from backend.config import Settings, configure_settings
 from backend.core.language import Language, language_scope
 from backend.core.learning import FORMULA_LEVEL
-from scripts.build_knowledge import BuildStopped, StopSignal
 from scripts.evaluate_retrieval import CASES_PATH, load_cases, load_chunk_index, relevant_ids
+from scripts.knowledge_signals import BuildStopped, StopSignal
 
 # Every signal the formula can weigh, the level-7 questions (E) too.
 FORMULA_SIGNALS = replace(ALL_SIGNALS, l5_questions=True)

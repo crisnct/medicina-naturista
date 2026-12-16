@@ -47,7 +47,7 @@ FORMULA_LEVEL = 9
 JOB_LEVELS = (*LEVELS, FORMULA_LEVEL)
 # Statuses of an unfinished full run, which the next start of its level continues.
 UNFINISHED_STATUSES = frozenset({"queued", "running", "paused", "stopping", "failed"})
-# How long an epoch of level 7 lasts (ai.knowledge_l5.EPOCH_HOURS), to tell the time of an epoch
+# How long an epoch of level 7 lasts (ai.knowledge_l5_population.EPOCH_HOURS), to tell the time of an epoch
 # published before its run counted it.
 _EPOCH_SECONDS = 4 * 3600
 # Weight of the newest sample in the moving average of the seconds per unit: the estimate follows a
@@ -541,14 +541,14 @@ def abandoned(run: KnowledgeRun, model: str, prompt_sha256: str | None) -> bool:
 
 
 # A published run that a new run would only repeat: same model and prompt, built from this index
-# on the same dataset size (None: all the data) and, at level 3, consolidated by this version of
-# the consolidation (None skips that check).
+# on the same dataset size (None: all the data) and, at level 3, consolidated by the consolidation
+# of its language (`consolidation_versions`, by language; None skips that check).
 def up_to_date(
     run: KnowledgeRun,
     model: str,
     prompt_sha256: str | None,
     index_generation: str | None,
-    consolidation_version: int | None = None,
+    consolidation_versions: Mapping[str, str] | None = None,
     size: int | None = None,
 ) -> bool:
     return (
@@ -556,15 +556,15 @@ def up_to_date(
         and run.prompt_sha256 == prompt_sha256
         and run.counters.get("index_generation") == index_generation
         and dataset_size(run.counters) == size
-        and not _consolidation_outdated(run, consolidation_version)
+        and not _consolidation_outdated(run, consolidation_versions)
     )
 
 
-def _consolidation_outdated(run: KnowledgeRun, version: int | None) -> bool:
+def _consolidation_outdated(run: KnowledgeRun, versions: Mapping[str, str] | None) -> bool:
     return (
         run.level == FACTS_LEVEL
-        and version is not None
-        and run.counters.get("consolidation_version") != version
+        and versions is not None
+        and run.counters.get("consolidation_version") != versions.get(run.language)
     )
 
 
@@ -719,14 +719,14 @@ def _outdated(
     index_generation: str | None,
     active: Mapping[tuple[int, str], KnowledgeRun],
     language: str,
-    consolidation_version: int | None = None,
+    consolidation_versions: Mapping[str, str] | None = None,
 ) -> list[OutdatedReason]:
     reasons: list[OutdatedReason] = []
     if run.model != model:
         reasons.append("model")
     if prompt is not None and run.prompt_sha256 != prompt:
         reasons.append("prompt")
-    if _consolidation_outdated(run, consolidation_version):
+    if _consolidation_outdated(run, consolidation_versions):
         reasons.append("consolidation")
     reasons.extend(_dependencies_outdated(run, index_generation, active, language))
     return reasons
@@ -768,7 +768,7 @@ def _facts_work(
     model: str,
     prompts: Mapping[str, str],
     languages: Sequence[Language],
-    consolidation_version: int | None = None,
+    consolidation_versions: Mapping[str, str] | None = None,
     size: int | None = None,
 ) -> tuple[int, int]:
     done = total = 0
@@ -789,7 +789,7 @@ def _facts_work(
             model,
             prompts.get(language),
             snapshot.index_generation,
-            consolidation_version,
+            consolidation_versions,
             partial,
         ):
             continue
@@ -1133,11 +1133,12 @@ def learning_state(
     models: Mapping[int, str],
     prompts: Mapping[tuple[int, str], str],
     languages: Sequence[Language],
-    consolidation_version: int | None = None,
+    consolidation_versions: Mapping[str, str] | None = None,
 ) -> LearningState:
     """The popup's state for the languages the knowledge is built in (Romanian, plus English when
-    enabled); runs of another language are left out. `consolidation_version` is the level-3
-    consolidation the build applies now: a published level 3 with another one is outdated."""
+    enabled); runs of another language are left out. `consolidation_versions` is the level-3
+    consolidation the build applies now, by language: a published level 3 with another one is
+    outdated."""
     latest = {(run.level, run.language): run for run in snapshot.latest}
     active = {(run.level, run.language): run for run in snapshot.active}
     levels: list[LevelState] = []
@@ -1181,7 +1182,7 @@ def learning_state(
                     snapshot.index_generation,
                     active,
                     language,
-                    consolidation_version,
+                    consolidation_versions,
                 )
             reasons.extend(reason for reason in outdated if reason not in reasons)
             language_states.append(
@@ -1212,7 +1213,7 @@ def learning_state(
                     if (FACTS_LEVEL, language) in prompts
                 },
                 languages,
-                consolidation_version,
+                consolidation_versions,
                 jobs.size_of(FACTS_LEVEL) if jobs is not None else None,
             )
             running = [run for run in level_latest if run is not None and run.unfinished]

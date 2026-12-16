@@ -38,32 +38,51 @@ from itertools import zip_longest
 from pathlib import Path
 from typing import Any
 
-import numpy as np
-
 from backend.ai import knowledge_kge as kge
 from backend.ai import knowledge_lbd as lbd
 from backend.ai import knowledge_rules as rules
+from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_consolidation import (
     POSITIVE_RELATIONS,
     is_unlinked,
 )
-from backend.ai.knowledge_facts import CatalogLinker, strip_diacritics
+from backend.ai.knowledge_facts import strip_diacritics
+from backend.ai.knowledge_l4_chains import (
+    ANALOG,
+    GENERAL_PRODUCTS,
+    HARMFUL_TERMS,
+    RULES_SHOWN,
+    SUPPORTING,
+    SUPPORTING_SHOWN,
+    THROUGH_SHOWN,
+    Chain,
+    Evidence,
+    Link,
+    candidate_paths,
+    chain_links,
+    edge_link,
+    grounded_chains,
+    holds,
+    is_robust,
+    name_of,
+    neighbour_chains,
+    pattern_name,
+    shown_chains,
+    supporting_chains,
+)
 from backend.ai.knowledge_l4_validation import (
     Confirmation,
-    Leg,
     Names,
     Passage,
     confirmation,
     mentions,
     normalized,
-    robust,
     validation_constants,
 )
 from backend.ai.knowledge_lbd import Graph, LbdEdge, LinkPath, NamedWindow, Pair, Scores
 from backend.ai.knowledge_rules import Rule
 from backend.ai.knowledge_theme_patterns import rule_text
 from backend.core.language import Language, read_prompt
-from backend.core.texts import tr
 
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_l4_system.md"
 VERIFY_PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_l4_verify_system.md"
@@ -101,29 +120,6 @@ GAPS = 15
 # hypotheses (Guta had 15 of 146): at most this many new hypotheses per product and per condition.
 MAX_PER_PRODUCT = 3
 MAX_PER_CONDITION = 3
-# A link term that this many products have (property or constituent) is general: "diuretic",
-# "carminativ", "antiinflamatoare". Through another product alone it links unrelated conditions
-# (gate of E11c: "papadie -> Nevralgie prin diuretic", "busuioc -> Guta prin carminativ").
-GENERAL_PRODUCTS = 30
-# The properties that harm: never the link term of a chain, of a rule or of an analogy's wording.
-# Shared with a product that helps, they read as a reason to use a dangerous plant ("Cucuta ar
-# putea ajuta la Amigdalita deoarece plantele toxice ...", run 148; the user's decision of
-# 2026-12-14). Level 3 no longer makes these, nor `citotoxic`, `narcotic` and `emetic`, property
-# edges (plan 2026-12-15, N2); the list still guards a level 3 published before that.
-HARMFUL_TERMS = frozenset(
-    f"property:{name}"
-    for name in (
-        "abortiv",
-        "alergeni",
-        "cancerigen",
-        "deprimant cardiaca",
-        "genotoxica",
-        "hepatotoxica",
-        "iritant",
-        "otravitoare",
-        "toxic",
-    )
-)
 # Self-consistency (plan 6.3): independent samples per candidate, with thinking; the first
 # FIRST_SAMPLES are enough when they are all valid and agree (`settled`). The temperature is the
 # lowest one tried, which gave the most valid answers (plan 2026-12-12, C8), min_p keeping the text
@@ -143,8 +139,6 @@ AGREEMENT_JACCARD = 0.5
 # What the model is given of a candidate: the distinct links of its chains, the other products
 # shown per term, the rules and a connection's own edges.
 MAX_LINKS = 24
-THROUGH_SHOWN = 2
-RULES_SHOWN = 3
 DIRECT_SHOWN = 2
 # The chains one statement may stand on: it is one or two sentences.
 MAX_CHAINS_PICKED = 3
@@ -309,9 +303,9 @@ def prompt_sha256(language: Language) -> str:
                 PATH_PRECAUTIONS,
                 WARNING_CONFLICTS,
                 GAPS,
-                _EXCESS_WORDS.pattern,
-                _MAY_CAUSE_WORDS.pattern,
-                _ADVICE_WORDS.pattern,
+                EXCESS_WORDS.pattern,
+                MAY_CAUSE_WORDS.pattern,
+                ADVICE_WORDS.pattern,
                 SAMPLES,
                 FIRST_SAMPLES,
                 VERIFIED_KINDS,
@@ -345,120 +339,7 @@ def plain(text: str, language: Language) -> str:
     return strip_diacritics(text) if language == "ro" else text
 
 
-def name_of(key: str) -> str:
-    return key.split(":", 1)[-1]
-
-
 # --- The inputs of one candidate ------------------------------------------------------------
-
-
-@dataclass(frozen=True)
-class Evidence:
-    """What the validation adds to the graph: the facts kept although their passages do not name
-    both ends (they never carry a path alone) and the general link terms."""
-
-    unanchored: frozenset[int] = frozenset()
-    general: frozenset[str] = frozenset()
-
-    def anchored(self, edge: LbdEdge) -> bool:
-        return edge.fact_id not in self.unanchored
-
-
-# The terms that at least GENERAL_PRODUCTS products have as a property or a constituent, the catalog's
-# own products included (vitamin C or calcium links as many products as any property), or act on in
-# the same way ("digestie", stimulated by most carminatives).
-def general_terms(graph: Graph) -> frozenset[str]:
-    matrices = graph.matrices
-    counts = np.zeros(len(graph.nodes), dtype=np.int64)
-    for family in (
-        matrices["property"].maximum(matrices["contains"]),
-        matrices["stimulates"],
-        matrices["inhibits"],
-        matrices["against"],
-    ):
-        counts = np.maximum(counts, np.asarray((family > 0).sum(axis=0)).ravel())
-    return frozenset(
-        key
-        for key, count in zip(graph.nodes.keys, counts, strict=True)
-        if count >= GENERAL_PRODUCTS
-    )
-
-
-# The relation of a link that is no edge of the graph: the product's resemblance to another one.
-ANALOG = "analog"
-# The pattern of the chains that only accompany a mechanism (plan 2026-12-14, A7): through `acts_on`,
-# which says no direction, or `form_of`, which no book states. At most this many are shown.
-SUPPORTING = "A"
-SUPPORTING_SHOWN = 2
-
-
-@dataclass(frozen=True)
-class Link:
-    """One link of a chain: an edge of the validated graph with its fact and passage, an analogy
-    (patterns N and KGE) or a level-5 rule (`rule_key`), worded in `text`."""
-
-    src: str
-    relation: str
-    dst: str
-    fact_id: int | None = None
-    documents: frozenset[str] = frozenset()
-    text: str = ""
-    passage: str = ""
-    heading: str = ""
-    rule_key: str = ""
-
-    def edge(self) -> list[Any]:
-        return [self.src, self.relation, self.dst, self.fact_id]
-
-
-def _edge_link(edge: LbdEdge) -> Link:
-    return Link(edge.src, edge.relation, edge.dst, edge.fact_id, edge.documents)
-
-
-@dataclass(frozen=True)
-class Chain:
-    """A whole grounded path from the product to the condition, its links in order (plan 2026-12-12,
-    C1): the code builds the chains, the model only picks some of them, so a mechanism always joins
-    its two ends. `term` is the link term or the analog; `specific` says whether the chain may stand
-    alone: one through a general term carried by another product may not."""
-
-    pattern: str
-    term: str
-    links: tuple[Link, ...]
-    specific: bool = True
-    # The other product that carries the chain to the condition ("" when the term or a rule does).
-    via: str = ""
-
-    @property
-    def key(self) -> tuple[str, tuple[tuple[str, str, str], ...]]:
-        return self.pattern, tuple((link.src, link.relation, link.dst) for link in self.links)
-
-    def nodes(self) -> set[str]:
-        return {key for link in self.links for key in (link.src, link.dst)}
-
-    def row(self) -> dict[str, Any]:
-        return {
-            "pattern": self.pattern,
-            "term": self.term,
-            "specific": self.specific,
-            "links": [link.edge() for link in self.links],
-        }
-
-
-# A set of chains is a mechanism when one of them may stand alone, or when two go through different
-# general terms that the same other product has both (plan 2026-12-12, C3: any two general terms
-# were enough before, "antiinflamatoare + carminativ"; scripts.evaluate_lbd --general-terms measures
-# the difference). Requiring a specific term instead halved the hypotheses without making them more
-# useful (E11c, run 49).
-def holds(chains: Iterable[Chain]) -> bool:
-    terms_of: dict[str, set[str]] = {}
-    for chain in chains:
-        if chain.pattern == SUPPORTING:
-            continue
-        if chain.specific:
-            return True
-        terms_of.setdefault(chain.via, set()).add(chain.term)
-    return any(len(terms) >= 2 for terms in terms_of.values())
 
 
 @dataclass(frozen=True)
@@ -497,228 +378,11 @@ class CandidateInput:
         return list(dict.fromkeys(link.fact_id for link in self.links if link.fact_id is not None))
 
 
-# The distinct links of some chains, in their order.
-def chain_links(chains: Iterable[Chain]) -> list[Link]:
-    return list(dict.fromkeys(link for chain in chains for link in chain.links))
-
-
-def _pattern_name(pattern: str) -> str:
-    return {
-        "P": "property",
-        "K": "constituent",
-        "S": "symptom (symptomatic only)",
-        "N": "analog",
-        "M": "same effect on the body",
-        SUPPORTING: "context only",
-        "KGE": "learned analog (graph embedding)",
-        "R": "level-3 rule",
-    }.get(pattern, pattern)
-
-
-# The other products' term and use edges that carry a path of pattern P, K or M to the condition.
-def _through_pairs(graph: Graph, path: LinkPath, condition: str) -> list[tuple[LbdEdge, LbdEdge]]:
-    pairs: list[tuple[LbdEdge, LbdEdge]] = []
-    for other in path.through:
-        terms = [
-            edge
-            for edge in graph.by_pair.get((other, path.term), ())
-            if any(lbd.same_body(first, edge) for first in path.first)
-        ]
-        uses = [
-            edge
-            for edge in graph.by_pair.get((other, condition), ())
-            if edge.relation in POSITIVE_RELATIONS
-        ]
-        pairs += [(term, use) for term in terms for use in uses]
-    return pairs
-
-
-# The legs of a path for the robustness check (6.5, check 4), on its anchored edges only: the
-# product's edge, then the direct edges to the condition or the other products that have the term
-# and help with the condition.
-def path_legs(
-    graph: Graph, path: LinkPath, condition: str, evidence: Evidence = Evidence()
-) -> list[Leg]:
-    first = [edge for edge in path.first if evidence.anchored(edge)]
-    if path.first and not first:
-        return []
-    legs: list[Leg] = [Leg(tuple((edge.documents,) for edge in first))] if first else []
-    alternatives: list[tuple[frozenset[str], ...]] = [
-        (edge.documents,) for edge in path.second if evidence.anchored(edge)
-    ]
-    alternatives += [
-        (term.documents, use.documents)
-        for term, use in _through_pairs(graph, path, condition)
-        if evidence.anchored(term) and evidence.anchored(use)
-    ]
-    if not alternatives:
-        return []
-    return [*legs, Leg(tuple(alternatives))]
-
-
-def _analog_link(product: str, other: str, text: str) -> Link:
-    return Link(product, ANALOG, other, text=text)
-
-
-# Every grounded chain of a path (all its edges anchored): directly from the term to the condition,
-# then through each other product that has the term and helps with the condition. A general term carried only by another product makes
-# the chain not specific.
-def path_chains(
-    graph: Graph, path: LinkPath, product: str, condition: str, evidence: Evidence
-) -> list[Chain]:
-    ends = [edge for edge in path.second if evidence.anchored(edge)]
-    if path.pattern == "N":
-        text = f"similar property and constituent profile (cosine {path.similarity or 0:.2f})"
-        analog = _analog_link(product, path.term, text)
-        return [Chain("N", path.term, (analog, _edge_link(edge))) for edge in ends]
-    starts = [_edge_link(edge) for edge in path.first if evidence.anchored(edge)]
-    found = [
-        Chain(path.pattern, path.term, (start, _edge_link(edge)))
-        for start in starts
-        for edge in ends
-    ]
-    specific = path.term not in evidence.general
-    found += [
-        Chain(
-            path.pattern,
-            path.term,
-            (start, _edge_link(term), _edge_link(use)),
-            specific,
-            use.src,
-        )
-        for start in starts
-        for term, use in _through_pairs(graph, path, condition)
-        if evidence.anchored(term) and evidence.anchored(use)
-    ]
-    return found
-
-
-# The chains of the level-5 rules that predict the pair: the product's anchored edge to a rule's
-# body, then the rule, which stands for the term's relevance whatever the term.
-def rule_chains(
-    graph: Graph, product: str, applied: Iterable[Rule], evidence: Evidence
-) -> list[Chain]:
-    return [
-        Chain(
-            "R",
-            rule.body,
-            (_edge_link(edge), Link(rule.body, rule.conclusion, rule.target, rule_key=rule.key)),
-        )
-        for rule in applied
-        for edge in graph.by_pair.get((product, rule.body), ())
-        if edge.relation == rule.body_relation and evidence.anchored(edge)
-    ]
-
-
-# The KGE neighbours as analogs: a product close in the learned space whose use for the condition
-# the sources state.
-def neighbour_chains(product: str, neighbours: Iterable[kge.Neighbour]) -> list[Chain]:
-    found: list[Chain] = []
-    for near in neighbours:
-        shared = [name_of(term) for term in near.shared if term not in HARMFUL_TERMS]
-        shares = f"; shares: {', '.join(shared)}" if shared else ""
-        text = f"close in the learned embedding of the graph (cosine {near.cosine:.2f}{shares})"
-        analog = _analog_link(product, near.product, text)
-        found.append(Chain("KGE", near.product, (analog, _edge_link(near.edge))))
-    return found
-
-
-def supporting_chains(
-    graph: Graph, product: str, condition: str, evidence: Evidence
-) -> list[Chain]:
-    """The chains that only accompany a mechanism (SUPPORTING): the product acts on an organ or a
-    process that the condition affects, or helps with a form of the condition."""
-    found: list[Chain] = []
-    forms = {edge.src for edge in graph.forms if edge.dst == condition}
-    for edge in graph.out.get(product, ()):
-        if not evidence.anchored(edge):
-            continue
-        if edge.relation == "acts_on":
-            found += [
-                Chain(SUPPORTING, edge.dst, (_edge_link(edge), _edge_link(end)), False)
-                for end in graph.by_pair.get((condition, edge.dst), ())
-                if end.relation == "affects" and evidence.anchored(end)
-            ]
-        elif edge.relation in POSITIVE_RELATIONS and edge.dst in forms:
-            form = Link(
-                edge.dst, lbd.FORM_OF, condition, text="the name is a form of the condition's"
-            )
-            found.append(Chain(SUPPORTING, edge.dst, (_edge_link(edge), form), False))
-    return found[:SUPPORTING_SHOWN]
-
-
-def candidate_paths(graph: Graph, product: str, condition: str) -> list[LinkPath]:
-    found = lbd.link_paths(graph, product, condition, lbd.LINK_PATTERNS, limit=10_000)
-    return [path for path in found if path.term not in HARMFUL_TERMS]
-
-
-# Every grounded chain of a pair but the KGE ones, by path (strongest first), then those of its rules.
-def grounded_chains(
-    graph: Graph,
-    product: str,
-    condition: str,
-    paths: Iterable[LinkPath],
-    applied: Iterable[Rule],
-    evidence: Evidence,
-) -> list[list[Chain]]:
-    by_path = [path_chains(graph, path, product, condition, evidence) for path in paths]
-    return [found for found in by_path if found] + [rule_chains(graph, product, applied, evidence)]
-
-
-# The chains a candidate may be given: those that may stand alone first, by path, at most MAX_PATHS
-# paths and RULES_SHOWN rules; for each path its first direct chain and one through each of
-# THROUGH_SHOWN other products. The products that carry most of the pair's general terms come
-# first, since only together do two such chains make a mechanism.
-def _shown(by_path: Sequence[Sequence[Chain]], by_rules: Sequence[Chain]) -> list[Chain]:
-    carried: dict[str, set[str]] = {}
-    for found in by_path:
-        for chain in found:
-            if not chain.specific:
-                carried.setdefault(chain.via, set()).add(chain.term)
-
-    def weight(chain: Chain) -> int:
-        return 0 if chain.specific else -len(carried[chain.via])
-
-    alone: list[list[Chain]] = []
-    joined: list[Chain] = []
-    for found in by_path:
-        by_via: dict[str, Chain] = {}
-        for chain in sorted(found, key=weight):
-            by_via.setdefault(chain.via, chain)
-        first = [by_via.pop("")] if "" in by_via else []
-        shown = [*first, *list(by_via.values())[:THROUGH_SHOWN]]
-        specific = [chain for chain in shown if chain.specific]
-        if specific:
-            alone.append(specific)
-        joined += [chain for chain in shown if not chain.specific]
-    joined.sort(key=weight)
-    return [
-        *(chain for found in alone[: lbd.MAX_PATHS] for chain in found),
-        *by_rules[:RULES_SHOWN],
-        *joined[: lbd.MAX_PATHS],
-    ]
-
-
-# Robust (6.5, check 4) when some anchored path survives leaving out any one book; a rule-only
-# candidate is robust when the product's anchored body edge has two books.
-def is_robust(
-    graph: Graph,
-    paths: Sequence[LinkPath],
-    condition: str,
-    body: Sequence[LbdEdge],
-    evidence: Evidence = Evidence(),
-) -> bool:
-    legs = [path_legs(graph, path, condition, evidence) for path in paths]
-    legs = [found for found in legs if found]
-    legs += [[Leg(((edge.documents,),))] for edge in body if evidence.anchored(edge)]
-    return robust(legs)
-
-
 @dataclass(frozen=True)
 class Chosen:
     """A pair the model will write about, with what found it: its paths on the validated graph,
     the level-5 rules that predict it, the product's body edges of those rules and the chains it
-    may be given (_shown)."""
+    may be given (shown_chains)."""
 
     kind: str
     product: str
@@ -785,7 +449,7 @@ def chosen_pair(
         )
     )
     *by_path, by_rules = grounded_chains(graph, product, condition, paths, applied, evidence)
-    chains = _shown(by_path, by_rules)
+    chains = shown_chains(by_path, by_rules)
     if not holds(chains):
         return None
     chains += supporting_chains(graph, product, condition, evidence)
@@ -976,10 +640,10 @@ def candidate_input(
         replace(chain, links=tuple(worded(link) for link in chain.links))
         for chain in candidate_chains(chosen, explained.neighbours if explained is not None else ())
     )
-    direct = tuple(worded(_edge_link(edge)) for edge in chosen.direct[:DIRECT_SHOWN])
+    direct = tuple(worded(edge_link(edge)) for edge in chosen.direct[:DIRECT_SHOWN])
     labels = (
-        (_display(chosen.product, linker, language), chosen.product),
-        (_display(chosen.condition, linker, language), chosen.condition),
+        (display_key(chosen.product, linker, language), chosen.product),
+        (display_key(chosen.condition, linker, language), chosen.condition),
     )
     return CandidateInput(
         chosen.kind,
@@ -1030,7 +694,7 @@ def _chain_lines(chains: Sequence[Chain]) -> list[str]:
             else "; common term, not enough alone"
         )
         lines.append(
-            f"Chain {number} ({_pattern_name(chain.pattern)}: {name_of(chain.term)}{through}{alone}):"
+            f"Chain {number} ({pattern_name(chain.pattern)}: {name_of(chain.term)}{through}{alone}):"
         )
         for link in chain.links:
             if link in given and link.fact_id is not None:
@@ -1428,42 +1092,10 @@ def item_input_sha(candidate: CandidateInput, message: str, generation_sha: str)
     return sha256_text(json.dumps([candidate.unit, message, generation_sha], ensure_ascii=False))
 
 
-# --- Precautions, safety conflicts and gaps, worded by the code -------------------------------
+# --- Shared with the items the code words (knowledge_l4_derived) ----------------------------
 
 
-@dataclass(frozen=True)
-class Derived:
-    """An item the code words: its kind, text, attributes and parents (level-3 facts, level-5
-    rules), and its origin."""
-
-    kind: str
-    product: str | None
-    condition: str
-    body: str
-    attributes: dict[str, Any]
-    facts: tuple[int, ...]
-    rule_ids: tuple[int, ...] = ()
-    origin: str = "corpus"
-
-    @property
-    def unit(self) -> str:
-        return unit_key(self.kind, self.product or "", self.condition)
-
-
-def _t(language: Language, key: str, **params: Any) -> str:
-    return plain(tr(f"conversation.{key}", **params), language)
-
-
-# A precaution's text, or a safety conflict's when the corpus recommends the product for the
-# condition: the same reason after either opening.
-def _caution_text(
-    language: Language, conflict: bool, product: str, condition: str, reason: str
-) -> str:
-    key = "knowledge_l4_conflict" if conflict else "knowledge_l4_precaution"
-    return _t(language, key, product=product, condition=condition, reason=reason)
-
-
-def _display(key: str, linker: CatalogLinker, language: Language) -> str:
+def display_key(key: str, linker: CatalogLinker, language: Language) -> str:
     return (
         linker.display_name(key, language)
         if key.split(":", 1)[0] in ("herb", "condition")
@@ -1471,221 +1103,32 @@ def _display(key: str, linker: CatalogLinker, language: Language) -> str:
     )
 
 
-def _recommended(graph: Graph, product: str, condition: str) -> bool:
-    return any(
-        edge.relation in POSITIVE_RELATIONS for edge in graph.by_pair.get((product, condition), ())
-    )
-
-
-def path_precautions(
-    scores: Scores,
-    linker: CatalogLinker,
-    language: Language,
-    limit: int = PATH_PRECAUTIONS,
-    evidence: Evidence = Evidence(),
-) -> list[Derived]:
-    """The interactions of pattern W on the validated graph (an `interacts` edge worded as a risk and
-    anchored by the strict relations, with a term that an anchored edge says helps with the
-    condition): a precaution, or a safety conflict when the corpus recommends the product for the
-    condition. The warnings about a term the condition causes give none: they read as false ("cere
-    prudenta in operatii, iar operatii apare la Boala celiaca"; plan 2026-12-12, D3)."""
-    graph = scores.graph
-    found: list[Derived] = []
-    for candidate in lbd.candidates(scores, "W", int(scores.candidates["W"].sum())):
-        paths = [
-            path
-            for path in lbd.link_paths(graph, candidate.product, candidate.condition, ("W",))
-            if path.first[0].relation == "interacts"
-            and any(evidence.anchored(edge) for edge in path.second)
-        ]
-        if not paths:
-            continue
-        path = paths[0]
-        product = _display(candidate.product, linker, language)
-        condition = _display(candidate.condition, linker, language)
-        term = _display(path.term, linker, language)
-        reason = _t(
-            language, "knowledge_l4_reason_risk", product=product, condition=condition, term=term
-        )
-        conflict = _recommended(graph, candidate.product, candidate.condition)
-        text = _caution_text(language, conflict, product, condition, reason)
-        edges = [*path.first, *[edge for edge in path.second if evidence.anchored(edge)][:2]]
-        found.append(
-            Derived(
-                "safety_conflict" if conflict else "precaution",
-                candidate.product,
-                candidate.condition,
-                text,
-                {
-                    "source": "path",
-                    "term": path.term,
-                    "edges": [[e.src, e.relation, e.dst, e.fact_id] for e in edges],
-                    "report": conflict,
-                },
-                tuple(dict.fromkeys(edge.fact_id for edge in edges)),
-            )
-        )
-        if len(found) >= limit:
-            break
-    return found
-
-
 # A warning about too much of the product ("consumul excesiv ... poate provoca diaree") is no
 # conflict with its use for the condition it causes in excess.
-_EXCESS_WORDS = re.compile(
+EXCESS_WORDS = re.compile(
     r"\b(?:excesiv\w*|in exces|exces de|excesul|doze mari|doza mare|supradoz\w*|cantitati mari"
     r"|excessive\w*|overdose|high doses?|large amounts?)\b"
 )
+
+
 # A sentence that only says the product may bring the condition on ("poate provoca alergii") is a
 # side effect, no conflict with its use for the condition (plan 2026-12-12, O), unless it also
 # advises against the product or speaks of its use with a medicine ("poate cauza hipoglicemie
 # impreuna cu medicamente pentru diabet").
-_MAY_CAUSE_WORDS = re.compile(
+MAY_CAUSE_WORDS = re.compile(
     r"\b(?:(?:poate|pot|poti) (?:sa )?(?:provoca|provoace|cauza|cauzeze|declansa|produce|produca"
     r"|duce la|induce|determina|genera|da|aparea|apara)|provocand|cauzand"
     r"|(?:may|might|can|could) (?:cause|trigger|produce|lead to|induce|provoke))\b"
 )
-_ADVICE_WORDS = re.compile(
+
+
+ADVICE_WORDS = re.compile(
     r"\b(?:contraindicat\w*|nu se (?:recomanda|administreaza|foloseste|utilizeaza|consuma|ia|asociaza)"
     r"|nu (?:este|e|sunt) (?:recomandat\w*|indicat\w*)|nu trebuie|evit\w*|interzis\w*|in caz de"
     r"|prudent\w*|precauti\w*|persoanele cu|pacientii cu|agrav\w*|inraut\w*|medicament\w*"
     r"|contraindicated|not recommended|avoid\w*|must not|should not|caution\w*|in case of"
     r"|people with|patients with|worsen\w*|aggravat\w*|medications?|medicines?|drugs?)\b"
 )
-_SENTENCES = re.compile(r"(?<=[.!?;])\s+|\n+")
-
-
-# Whether a warning speaks against using the product for the condition: it names the condition, not
-# only for too much of the product, in a sentence that does more than list it among the effects.
-def _against(text: str, condition: str, linker: CatalogLinker) -> bool:
-    if _EXCESS_WORDS.search(normalized(text)):
-        return False
-    naming = [part for part in _SENTENCES.split(text) if condition in linker.terms_in(part)]
-    return any(
-        not _MAY_CAUSE_WORDS.search(sentence) or _ADVICE_WORDS.search(sentence)
-        for sentence in map(normalized, naming)
-    )
-
-
-def warning_conflicts(
-    graph: Graph,
-    warnings: Mapping[str, Sequence[tuple[str, str, str]]],
-    linker: CatalogLinker,
-    language: Language,
-    limit: int = WARNING_CONFLICTS,
-    evidence: Evidence = Evidence(),
-) -> list[Derived]:
-    """A use the corpus recommends (an anchored edge) against an existing contraindication or
-    warning of the product that names the condition by one of its catalog names ("obstructie
-    bronsica" is no "Bronsita"), unless it only warns about too much of the product or only says
-    that it may cause the condition (_against; plan 6.1, origin `warning`): the warning is quoted verbatim and labelled by where it comes from, the
-    model's knowledge or a documentary source (`warnings` are (kind, text, origin))."""
-    found: list[Derived] = []
-    for (product, condition), edges in sorted(graph.by_pair.items()):
-        if not (product.startswith("herb:") and condition.startswith("condition:")):
-            continue
-        uses = [
-            edge
-            for edge in edges
-            if edge.relation in POSITIVE_RELATIONS and evidence.anchored(edge)
-        ]
-        if not uses:
-            continue
-        against = [
-            (kind, text, origin)
-            for kind, text, origin in warnings.get(product, ())
-            if kind in ("contraindication", "warning") and _against(text, condition, linker)
-        ]
-        if not against:
-            continue
-        _kind, warning, warning_origin = against[0]
-        found.append(
-            Derived(
-                "safety_conflict",
-                product,
-                condition,
-                _t(
-                    language,
-                    "knowledge_l4_warning_conflict_source"
-                    if warning_origin == "source"
-                    else "knowledge_l4_warning_conflict",
-                    product=_display(product, linker, language),
-                    condition=_display(condition, linker, language),
-                    warning=warning,
-                ),
-                {
-                    "source": "warning",
-                    "warnings": [
-                        {"kind": kind, "text": text, "origin": origin}
-                        for kind, text, origin in against
-                    ],
-                    "edges": [[e.src, e.relation, e.dst, e.fact_id] for e in uses],
-                    "report": True,
-                },
-                tuple(dict.fromkeys(edge.fact_id for edge in uses)),
-                origin="warning",
-            )
-        )
-    found.sort(
-        key=lambda item: (
-            -sum(len(e.documents) for e in graph.by_pair[(item.product or "", item.condition)]),
-            item.unit,
-        )
-    )
-    return found[:limit]
-
-
-def gap_items(
-    graph: Graph, linker: CatalogLinker, language: Language, limit: int = GAPS
-) -> list[Derived]:
-    """Pattern G: a condition whose main documented terms no product linked to it has."""
-    found: list[Derived] = []
-    for gap in lbd.gaps(graph)[:limit]:
-        edges = [
-            edge
-            for term, _, _ in gap.terms
-            for edge in graph.by_pair.get((term, gap.condition), ())
-            if edge.relation in POSITIVE_RELATIONS
-        ]
-        found.append(
-            Derived(
-                "research_gap",
-                None,
-                gap.condition,
-                _t(
-                    language,
-                    "knowledge_l4_gap",
-                    condition=_display(gap.condition, linker, language),
-                    terms=", ".join(f"„{name_of(term)}”" for term, _, _ in gap.terms),
-                    products=gap.products,
-                ),
-                {
-                    "terms": [term for term, _, _ in gap.terms],
-                    "documented": gap.documented,
-                    "products": gap.products,
-                    "edges": [[e.src, e.relation, e.dst, e.fact_id] for e in edges],
-                },
-                tuple(dict.fromkeys(edge.fact_id for edge in edges)),
-            )
-        )
-    return found
-
-
-def derived_attributes(item: Derived) -> dict[str, Any]:
-    keys = [key for key in (item.product, item.condition) if key]
-    return {
-        "unit": item.unit,
-        "a_key": item.product,
-        "c_key": item.condition,
-        "keys": keys,
-        **item.attributes,
-    }
-
-
-def derived_input_sha(item: Derived) -> str:
-    return sha256_text(
-        json.dumps([OUTPUT_VERSION, item.unit, item.body, sorted(item.facts)], ensure_ascii=False)
-    )
 
 
 # --- The verification loop against level 0 (check 6) -----------------------------------------

@@ -34,6 +34,7 @@ from backend.ai.herb_run_cache import active_run
 from backend.ai.herb_safety import product_safety_messages
 from backend.ai.herbs import Herb
 from backend.ai.index_state import IndexUnavailable, index_reader
+from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_consolidation import is_unlinked
 from backend.ai.knowledge_dossier_body import Section, section, text_node
 from backend.ai.knowledge_dossier_condition import (
@@ -68,7 +69,7 @@ from backend.ai.knowledge_dossiers import (
     select_proportional,
     worth_asking,
 )
-from backend.ai.knowledge_facts import CatalogLinker, model_text, strip_diacritics
+from backend.ai.knowledge_facts import model_text, strip_diacritics
 from backend.ai.knowledge_repository import Fragment
 from backend.ai.search import SearchSignals, rank
 from backend.config import Settings

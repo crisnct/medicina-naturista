@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-15T16:22:34.716Z",
-    "fileCount": 1008,
+    "lastScanned": "2026-12-15T21:34:48.167Z",
+    "fileCount": 1009,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "4e58038a744322f4d705b2988cb30d4113644bbe8f460316dc3b7ef89f9088ad",
-    "storeUpdatedAt": "2026-12-15T16:22:34.775Z",
-    "rootHash": "2fb8f593a7a7250d"
+    "renderedHash": "34c7edbd108821c9fed6a8f27911a7a0329dbdb77e4ac34d2e6f54dda9057605",
+    "storeUpdatedAt": "2026-12-15T21:34:48.232Z",
+    "rootHash": "d36094b0ca87a16a"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -17437,195 +17437,223 @@
       "source": "hook"
     },
     "src/backend/ai/knowledge_consolidation.py": {
-      "description": "Level 1 consolidation (plan 2026-11-27, phase 3 and 3.5b): the run's claims become facts and the",
-      "tokens": 6676,
-      "hash": "27952a4d2780aecd",
-      "size": 23366,
-      "mtimeMs": 1796047675333.4524,
-      "updatedAt": "2026-11-30T14:07:55.566Z",
+      "description": "Level 3 consolidation (plan 2026-11-27, phase 3 and 3.5b; plan 2026-12-10, F2): the run's claims",
+      "tokens": 15769,
+      "hash": "9c31bcb96aef0e01",
+      "size": 55189,
+      "mtimeMs": 1797370487196.6506,
+      "updatedAt": "2026-12-15T21:34:48.164Z",
       "source": "hook",
       "symbols": [
         {
           "name": "document_trust",
           "kind": "fn",
-          "startLine": 167,
-          "endLine": 175,
+          "startLine": 333,
+          "endLine": 341,
           "tokens": 77
         },
         {
           "name": "Source",
           "kind": "class",
-          "startLine": 176,
-          "endLine": 183,
+          "startLine": 342,
+          "endLine": 349,
           "tokens": 34
         },
         {
           "name": "Claim",
           "kind": "class",
-          "startLine": 184,
-          "endLine": 194,
+          "startLine": 350,
+          "endLine": 360,
           "tokens": 71
         },
         {
           "name": "Edge",
           "kind": "class",
-          "startLine": 195,
-          "endLine": 205,
-          "tokens": 51
+          "startLine": 361,
+          "endLine": 374,
+          "tokens": 95
         },
         {
           "name": "Fact",
           "kind": "class",
-          "startLine": 206,
-          "endLine": 220,
-          "tokens": 109
+          "startLine": 375,
+          "endLine": 397,
+          "tokens": 263
         },
         {
           "name": "PreviousFact",
           "kind": "class",
-          "startLine": 221,
-          "endLine": 231,
-          "tokens": 70
+          "startLine": 398,
+          "endLine": 410,
+          "tokens": 123
+        },
+        {
+          "name": "book_of",
+          "kind": "fn",
+          "startLine": 411,
+          "endLine": 417,
+          "tokens": 55
+        },
+        {
+          "name": "books_of",
+          "kind": "fn",
+          "startLine": 418,
+          "endLine": 427,
+          "tokens": 109
         },
         {
           "name": "term_name",
           "kind": "fn",
-          "startLine": 232,
-          "endLine": 235,
+          "startLine": 428,
+          "endLine": 431,
           "tokens": 32
+        },
+        {
+          "name": "_kind",
+          "kind": "fn",
+          "startLine": 432,
+          "endLine": 435,
+          "tokens": 18
+        },
+        {
+          "name": "is_unlinked",
+          "kind": "fn",
+          "startLine": 436,
+          "endLine": 439,
+          "tokens": 22
+        },
+        {
+          "name": "body_pattern",
+          "kind": "fn",
+          "startLine": 440,
+          "endLine": 449,
+          "tokens": 145
+        },
+        {
+          "name": "root_key",
+          "kind": "fn",
+          "startLine": 450,
+          "endLine": 468,
+          "tokens": 191
+        },
+        {
+          "name": "property_vocabulary",
+          "kind": "fn",
+          "startLine": 469,
+          "endLine": 481,
+          "tokens": 147
+        },
+        {
+          "name": "term_synonyms",
+          "kind": "fn",
+          "startLine": 482,
+          "endLine": 499,
+          "tokens": 247
+        },
+        {
+          "name": "term_catalog",
+          "kind": "fn",
+          "startLine": 500,
+          "endLine": 519,
+          "tokens": 279
         },
         {
           "name": "is_node_term",
           "kind": "fn",
-          "startLine": 236,
-          "endLine": 239,
+          "startLine": 520,
+          "endLine": 523,
           "tokens": 26
         },
         {
           "name": "_normal",
           "kind": "fn",
-          "startLine": 240,
-          "endLine": 243,
+          "startLine": 524,
+          "endLine": 527,
           "tokens": 27
         },
         {
           "name": "_unlinked",
           "kind": "fn",
-          "startLine": 244,
-          "endLine": 250,
+          "startLine": 528,
+          "endLine": 534,
           "tokens": 96
         },
         {
           "name": "term_counts",
           "kind": "fn",
-          "startLine": 251,
-          "endLine": 264,
+          "startLine": 535,
+          "endLine": 548,
           "tokens": 151
         },
         {
           "name": "_neighbours",
           "kind": "fn",
-          "startLine": 265,
-          "endLine": 275,
+          "startLine": 549,
+          "endLine": 559,
           "tokens": 162
         },
         {
           "name": "merge_terms",
           "kind": "fn",
-          "startLine": 276,
-          "endLine": 315,
-          "tokens": 566
+          "startLine": 560,
+          "endLine": 607,
+          "tokens": 676
+        },
+        {
+          "name": "merge_reviewed_terms",
+          "kind": "fn",
+          "startLine": 608,
+          "endLine": 644,
+          "tokens": 481
+        },
+        {
+          "name": "_role",
+          "kind": "fn",
+          "startLine": 645,
+          "endLine": 654,
+          "tokens": 116
+        },
+        {
+          "name": "constituent_subjects",
+          "kind": "fn",
+          "startLine": 655,
+          "endLine": 678,
+          "tokens": 296
+        },
+        {
+          "name": "catalog_roots",
+          "kind": "fn",
+          "startLine": 679,
+          "endLine": 692,
+          "tokens": 140
+        },
+        {
+          "name": "linked_forms",
+          "kind": "fn",
+          "startLine": 693,
+          "endLine": 721,
+          "tokens": 386
+        },
+        {
+          "name": "named_uses",
+          "kind": "fn",
+          "startLine": 722,
+          "endLine": 743,
+          "tokens": 291
+        },
+        {
+          "name": "node_kinds",
+          "kind": "fn",
+          "startLine": 744,
+          "endLine": 783,
+          "tokens": 522
         },
         {
           "name": "_side_key",
           "kind": "fn",
-          "startLine": 316,
-          "endLine": 327,
-          "tokens": 114
-        },
-        {
-          "name": "_graph_key",
-          "kind": "fn",
-          "startLine": 328,
-          "endLine": 331,
-          "tokens": 22
-        },
-        {
-          "name": "_kind",
-          "kind": "fn",
-          "startLine": 332,
-          "endLine": 335,
-          "tokens": 18
-        },
-        {
-          "name": "empty_term",
-          "kind": "fn",
-          "startLine": 336,
-          "endLine": 342,
-          "tokens": 59
-        },
-        {
-          "name": "fits_signature",
-          "kind": "fn",
-          "startLine": 343,
-          "endLine": 363,
-          "tokens": 226
-        },
-        {
-          "name": "negated",
-          "kind": "fn",
-          "startLine": 364,
-          "endLine": 384,
-          "tokens": 274
-        },
-        {
-          "name": "_polarity",
-          "kind": "fn",
-          "startLine": 385,
-          "endLine": 392,
-          "tokens": 55
-        },
-        {
-          "name": "_claim_trust",
-          "kind": "fn",
-          "startLine": 393,
-          "endLine": 396,
-          "tokens": 38
-        },
-        {
-          "name": "_distinct",
-          "kind": "fn",
-          "startLine": 397,
-          "endLine": 405,
-          "tokens": 88
-        },
-        {
-          "name": "_sha256",
-          "kind": "fn",
-          "startLine": 406,
-          "endLine": 409,
-          "tokens": 37
-        },
-        {
-          "name": "consolidate",
-          "kind": "fn",
-          "startLine": 410,
-          "endLine": 559,
-          "tokens": 1830
-        },
-        {
-          "name": "carried_facts",
-          "kind": "fn",
-          "startLine": 560,
-          "endLine": 573,
-          "tokens": 178
-        },
-        {
-          "name": "carried_attributes",
-          "kind": "fn",
-          "startLine": 574,
-          "endLine": 586,
-          "tokens": 97
+          "startLine": 784,
+          "endLine": 1291,
+          "tokens": 6097
         }
       ]
     },
@@ -30047,6 +30075,31 @@
       "mtimeMs": 1797351753915.6863,
       "updatedAt": "2026-12-15T16:22:34.714Z",
       "source": "hook"
+    },
+    "src/scripts/knowledge_term_catalog.py": {
+      "description": "The candidates for the reviewed catalog names of level 3's unlinked terms (plan 2026-12-15, D18).",
+      "tokens": 1410,
+      "hash": "8195137319937d47",
+      "size": 4935,
+      "mtimeMs": 1797362208722.945,
+      "updatedAt": "2026-12-15T19:16:49.013Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "closest",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 50,
+          "tokens": 134
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 51,
+          "endLine": 110,
+          "tokens": 787
+        }
+      ]
     }
   },
   "preamble": [
