@@ -1117,7 +1117,8 @@ class KnowledgeRepository:
     # The published condition and product dossiers of a level 4 run, as the themes read them: the
     # links their body lists (a condition's products, a product's conditions), their conflicts and
     # terms, the distinct documents of their sources, whether one of their fragments is a
-    # chapter dedicated to a condition (R1) and how many sources they have.
+    # chapter dedicated to a condition (R1; for a condition's dossier, to that condition: plan
+    # P16) and how many sources they have.
     def theme_dossiers(self, run_id: int) -> list[ThemeDossier]:
         rows = self._connection.execute(
             """
@@ -1127,7 +1128,10 @@ class KnowledgeRepository:
                     FROM knowledge_item_sources s WHERE s.item_id = i.item_id),
                    EXISTS (SELECT 1 FROM knowledge_item_sources s
                            JOIN chunks c ON c.language = s.language AND c.text_sha256 = s.text_sha256
-                           WHERE s.item_id = i.item_id AND c.business_category = 'R1'),
+                           WHERE s.item_id = i.item_id AND c.business_category = 'R1'
+                             AND (i.attributes->>'subject_type' <> 'condition'
+                                  OR substring(i.subject_key FROM 11)
+                                     = ANY(c.primary_medical_conditions))),
                    i.source_count
             FROM knowledge_items i
             WHERE i.run_id = %s AND i.kind = 'dossier' AND i.subject_key IS NOT NULL

@@ -67,7 +67,7 @@ class ThemeDossier:
     conflicts: int = 0
     terms: tuple[str, ...] = ()
     # Distinct documents of its sources, and whether one of its fragments is a chapter dedicated
-    # to a condition (R1).
+    # to a condition (R1), for a condition's dossier to that condition.
     documents: int = 0
     dedicated: bool = False
     # Its sources (source_count): how much of the library it rests on; none means that the books
