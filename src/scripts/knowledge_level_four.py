@@ -151,8 +151,9 @@ from scripts.knowledge_signals import RETRY_FILE_NAME, BuildStopped, RetrySignal
 logger = logging.getLogger("naturist.knowledge")
 
 LEVEL = LINKS_LEVEL
-# The share of connections in a `--sample N` run (a real run explores every one left).
-SAMPLE_CONNECTIONS = 10
+# The share of connections in a `--sample N` run (a real run explores every one left), against
+# NEW_HYPOTHESES and NEW_RULE_HYPOTHESES: one in six, as before D7.
+SAMPLE_CONNECTIONS = 80
 SAMPLE_SEED = 20261202
 REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l4-sample"
 PREPARING_SECONDS = 3.0

@@ -102,13 +102,15 @@ SAFETY_KINDS = ("precaution", "safety_conflict")
 # What one run explores anew (untried candidates; plan 6.1: new explorations at every run), and how
 # many hypotheses the level keeps: the oldest without evidence leave first. The connections have no
 # limit (decided 2026-12-07): a run explores every untried one (None), and the published ones that
-# still derive are all carried.
-NEW_HYPOTHESES = 40
-NEW_RULE_HYPOTHESES = 10
+# still derive are all carried. The budget was 40 + 10 of 150 kept until 2026-12-16, when 50 new
+# hypotheses stood against 3,754 connections (plan 2026-12-15, D7: the user chose 400 new).
+NEW_HYPOTHESES = 320
+NEW_RULE_HYPOTHESES = 80
 NEW_CONNECTIONS: int | None = None
-MODEL_ITEMS_MAX = 150
-# The best candidates by the ranking measure whose robustness is computed (the robust go first).
-POOL = 400
+MODEL_ITEMS_MAX = 1_000
+# The best candidates by the ranking measure whose robustness is computed (the robust go first):
+# enough for the hypotheses of a run once the caps per product and per condition pass some over.
+POOL = 2_000
 # The items the code words at every run, at most.
 PATH_PRECAUTIONS = 15
 WARNING_CONFLICTS = 15
