@@ -228,10 +228,10 @@ def evidence_prompt(language: Language) -> str:
 
 # The level's prompt hash: a change abandons the unpublished runs and starts the bandit over. It
 # holds every text and setting the model sees (plan 2026-12-15, P30): the strategies' instructions,
-# the token limits, the structuring's schema and kinds, the population's size and pairs.
+# the token limits, the structuring's schema and kinds, the population's size.
 def prompt_sha256(language: Language) -> str:
     # knowledge_l5_population imports this module.
-    from backend.ai.knowledge_l5_population import POPULATION_MAX, TOURNAMENT_PAIRS
+    from backend.ai.knowledge_l5_population import POPULATION_MAX
 
     return sha256_text(
         json.dumps(
@@ -261,7 +261,7 @@ def prompt_sha256(language: Language) -> str:
                     FACT_SENTENCE_CHARS,
                     BRIDGE_TERM_FACTS,
                 ],
-                [POPULATION_MAX, TOURNAMENT_PAIRS],
+                [POPULATION_MAX],
                 [
                     ELO_START,
                     ELO_K,

@@ -2022,3 +2022,10 @@ description: chronological action log per session, consolidated weekly
 | 21:16 | Edited aiWork/d3-check/judge_control.py | 3→3 lines | ~56 |
 | 21:17 | Created aiWork/d3-check/elo_auc.py | — | ~1525 |
 | 21:17 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | " prima, pe care un model " → " prima, pe care un model " | ~391 |
+| 21:43 | Edited src/backend/ai/knowledge_l5_population.py | — | ~0 |
+| 21:43 | Edited src/backend/ai/knowledge_l5_population.py | modified population() | ~386 |
+| 21:43 | Edited src/scripts/knowledge_level_five_flow.py | modified _schedule() | ~204 |
+| 21:43 | Edited src/scripts/knowledge_level_five_flow.py | modified formed() | ~52 |
+| 21:44 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~267 |
+<!-- session:NzEyNjYxODEtYzk4ZC00YmFmLWJhNTYtMjcwNTk3NjZmZmEz -->
+| 2026-12-16T19:44:40.537Z | D3: tournament_results counter (decisive/split/tie) + aiWork/d3-check probes (judge control 1024v1024, Elo/tribunal AUC). X4: TOURNAMENT_PAIRS removed (level hash changes), placement pairs unplaced-with-unplaced only, no repeated pair per start | src/backend/ai/knowledge_l5_population.py,src/scripts/knowledge_level_five_flow.py,src/backend/ai/knowledge_l5.py,src/scripts/knowledge_level_five.py,aiWork/d3-check/judge_control.py,aiWork/d3-check/elo_auc.py | ruff ok, mypy ok on changed code; nothing run |

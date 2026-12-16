@@ -113,6 +113,8 @@ class Flow:
         self.checks: deque[tuple[int, str, list[dict[str, Any]], list[l5.Window]]] = deque()
         self.matches: dict[int, Match] = {}
         self.busy: set[int] = set()
+        # The pairs already formed (X4): two unplaced members left alone would otherwise replay.
+        self.played: set[frozenset[int]] = set()
         self.batch_left: dict[int, int] = {}
         self.batches_drawn = 0
         self.match_ids = 0
@@ -362,7 +364,7 @@ class Flow:
             int(self.epoch.counters["tournament_matches"]) + 1
         )
         self._release(match_id)
-        self._schedule(unplaced_only=True)
+        self._schedule()
 
     def _release(self, match_id: int) -> None:
         match = self.matches.pop(match_id, None)
@@ -370,14 +372,17 @@ class Flow:
             self.busy.discard(match.first.item_id)
             self.busy.discard(match.second.item_id)
 
-    # New pairs of the members not playing now: the placement matches of the new members (H1), or
-    # with a new batch the evolution of the placed ones (TOURNAMENT_PAIRS).
-    def _schedule(self, unplaced_only: bool) -> None:
+    # New pairs of the members not playing now: the placement matches of the new members (H1), an
+    # unplaced member against an unplaced one only; a placed member plays no more (plan 2026-12-15,
+    # X4: the placed ones' extra pairs and partners took 188 matches for about 70 members).
+    def _schedule(self) -> None:
         if self.draining:
             return
         free = [m for m in self.state.members if m.working and m.item_id not in self.busy]
-        limit = len(free) if unplaced_only else l5_population.TOURNAMENT_PAIRS
-        for first, second in l5_population.tournament_pairs(free, self.rng, limit, unplaced_only):
+        for first, second in l5_population.tournament_pairs(
+            free, self.rng, len(free), unplaced_only=True, played=self.played
+        ):
+            self.played.add(frozenset((first.item_id, second.item_id)))
             self.match_ids += 1
             self.matches[self.match_ids] = Match(first, second)
             self.busy.update({first.item_id, second.item_id})
@@ -401,7 +406,7 @@ class Flow:
             (seed, arm, from_population, batch) for seed, arm, from_population in drawn
         )
         self.batch_left[batch] = len(drawn)
-        self._schedule(unplaced_only=False)
+        self._schedule()
 
     def _seed_done(self, result: SeedResult) -> None:
         counters = self.epoch.counters
@@ -413,7 +418,7 @@ class Flow:
         self.state.bandit.update(result.arm, success)
         counters["bandit"] = self.state.bandit.state
         add_seconds(counters, "record", time.monotonic() - started)
-        self._schedule(unplaced_only=True)
+        self._schedule()
         self._batch_step(result.batch)
 
     def _batch_step(self, batch: int) -> None:

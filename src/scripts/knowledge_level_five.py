@@ -12,7 +12,7 @@ from a closed list, and recorded with the tribunal's signals (knowledge_l5). Val
 (D11): every usable structured hypothesis that is not a near duplicate of anything written since the
 last reset is written, with the signals as attributes. Tournament matches (the two orders of a pair
 in parallel) share the slots: every new hypothesis plays PLACEMENT_MATCHES before it can be cut
-from the working population, and each batch of seeds adds TOURNAMENT_PAIRS for the placed ones. The
+from the working population, against unplaced ones only, and a placed one plays no more (X4). The
 questions' vectors are computed in the background on the CPU. An epoch is a level-7 run; it closes
 after EPOCH_HOURS and carries everything since the last reset into the next (H2). A --sample N run
 does N batches of SEED_BATCH seeds; without it the loop runs until stop.

@@ -7,7 +7,7 @@ Pure functions; the settings that are part of the level's hash stay in knowledge
 from __future__ import annotations
 
 import random
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -34,11 +34,6 @@ from backend.ai.knowledge_l5 import (
 # hypothesis since the last reset stays in the archive, which the dedup and the publication read
 # (plan 2026-12-12, C1-C2, H2).
 POPULATION_MAX = 300
-
-
-# The pairs a batch of seeds adds to the tournament for the placed members' evolution, besides
-# the placement matches.
-TOURNAMENT_PAIRS = 8
 
 
 # Saturation (plan 5.6): new plausible hypotheses per hour over this window, against the first
@@ -293,13 +288,16 @@ PARTNER_WINDOW = 5
 def tournament_pairs(
     members: Sequence[Member],
     rng: random.Random,
-    limit: int = TOURNAMENT_PAIRS,
+    limit: int,
     unplaced_only: bool = False,
+    played: Collection[frozenset[int]] = (),
 ) -> list[tuple[Member, Member]]:
     """Disjoint pairs of the working population (plan 2026-12-12, C1): the members with the fewest
     matches first (it played the tail of the ranking only, so 299 of the 300 carried into run 77
     never played), each against one of the PARTNER_WINDOW closest by Elo, the same condition
-    preferred. `unplaced_only` pairs only members still in placement (H1)."""
+    preferred. `unplaced_only` pairs members still in placement (H1) with each other only (plan
+    2026-12-15, X4: a placed partner played a match it did not need, 188 matches for about 70
+    members instead of about 100). A pair in `played` is not formed again."""
     working = [m for m in members if m.working]
     pool = sorted(working, key=lambda m: (m.matches, rng.random()))
     used: set[int] = set()
@@ -309,9 +307,16 @@ def tournament_pairs(
             break
         if first.item_id in used or (unplaced_only and first.placed):
             continue
-        others = [m for m in working if m.item_id != first.item_id and m.item_id not in used]
+        others = [
+            m
+            for m in working
+            if m.item_id != first.item_id
+            and m.item_id not in used
+            and not (unplaced_only and m.placed)
+            and frozenset((first.item_id, m.item_id)) not in played
+        ]
         if not others:
-            break
+            continue
         window = sorted(others, key=lambda m: (abs(m.elo - first.elo), m.matches))[:PARTNER_WINDOW]
         same = [m for m in window if set(m.conditions) & set(first.conditions)]
         second = (same or window)[0]
