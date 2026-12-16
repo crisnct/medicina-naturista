@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T08:49:04.768Z",
+    "lastScanned": "2026-12-16T08:52:24.655Z",
     "fileCount": 1014,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "ec59d6711c40b73c405cff7dee890d9da93f51e87b55cfadf528f1c0767fd946",
-    "storeUpdatedAt": "2026-12-16T08:49:04.835Z",
-    "rootHash": "03a91c46188c4794"
+    "renderedHash": "d162ef8102954e63060cf3fe7c4ec26b7b238814456d3491ec37a8bfa8f05019",
+    "storeUpdatedAt": "2026-12-16T08:52:24.721Z",
+    "rootHash": "23347ec6fc324798"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -29954,11 +29954,11 @@
     },
     "aiPlans/2026-12-15-revizuire-l0-l7-constatari.md": {
       "description": "Revizuire L0-L7: constatari si propuneri",
-      "tokens": 19910,
-      "hash": "4ed6663534e3d05b",
-      "size": 79926,
-      "mtimeMs": 1797410943885.1377,
-      "updatedAt": "2026-12-16T08:49:04.765Z",
+      "tokens": 19988,
+      "hash": "8fcd2933fe1cc8e0",
+      "size": 80242,
+      "mtimeMs": 1797411143757.8835,
+      "updatedAt": "2026-12-16T08:52:24.653Z",
       "source": "hook"
     },
     "src/backend/migrations/090_herb_positive_pair_state.sql": {

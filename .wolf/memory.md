@@ -6575,3 +6575,6 @@ description: chronological action log per session, consolidated weekly
 |------|--------|---------|---------|--------|
 | 10:48 | Edited src/scripts/knowledge_dossiers_build.py | 4→8 lines | ~119 |
 | 10:49 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~174 |
+| 10:52 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~212 |
+<!-- session:MWNjOTUyNzgtMTZhYy00NDg2LTlhODQtZDE2ZWJlNjBkZmRm -->
+| 2026-12-16T08:52:33.854Z | P14: L4 resumes only on same input generations; P17: product dossier lists property/contains facts and an Other section, so no fact is lost | src/scripts/knowledge_dossiers_build.py,src/backend/ai/knowledge_dossier_product.py,aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | ruff and mypy pass; tests not run |

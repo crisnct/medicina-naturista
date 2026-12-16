@@ -28,7 +28,12 @@ from backend.ai.knowledge_dossier_body import (
 )
 from backend.ai.knowledge_dossier_condition import Recommendation
 from backend.ai.knowledge_dossiers import DossierFact
-from backend.ai.knowledge_relations import POSITIVE_RELATIONS, SAFETY_RELATIONS, USAGE_RELATIONS
+from backend.ai.knowledge_relations import (
+    BODY_RELATIONS,
+    POSITIVE_RELATIONS,
+    SAFETY_RELATIONS,
+    USAGE_RELATIONS,
+)
 from backend.core.texts import tr
 
 
@@ -98,6 +103,10 @@ def product_dossier(
     uses: dict[str, list[DossierFact]] = defaultdict(list)
     usage: dict[tuple[str, str], list[DossierFact]] = defaultdict(list)
     safety: list[DossierFact] = []
+    body: list[DossierFact] = []
+    # Every other fact of the product (a cause, a use or dose of which it is the object): listed
+    # under "Other", so no fact of the product is lost from the dossier and its ancestors.
+    other: list[DossierFact] = []
     conflicts: list[DossierFact] = []
     for fact in facts:
         if fact.conflict:
@@ -110,6 +119,10 @@ def product_dossier(
             usage[(values.get("plant_part", ""), values.get("preparation_form", ""))].append(fact)
         elif fact.relation in SAFETY_RELATIONS:
             safety.append(fact)
+        elif fact.relation in BODY_RELATIONS:
+            body.append(fact)
+        else:
+            other.append(fact)
 
     by_condition: dict[str, list[Recommendation]] = defaultdict(list)
     for recommendation in recommendations:
@@ -176,6 +189,14 @@ def product_dossier(
 
     if properties:
         sections.append({"part": "properties", "terms": list(properties)})
+    if body:
+        sections.append(
+            section(
+                tr("conversation.knowledge_dossier_free_properties"),
+                listed(body),
+                part="property_facts",
+            )
+        )
 
     corpus = [
         text_node(
@@ -198,6 +219,10 @@ def product_dossier(
         )
     )
     sections.extend(safety_messages)
+    if other:
+        sections.append(
+            section(tr("conversation.knowledge_dossier_about_other"), listed(other), part="other")
+        )
 
     used.update(dict.fromkeys(fact.item_id for fact in conflicts))
     disagreements = disagreements_section(
