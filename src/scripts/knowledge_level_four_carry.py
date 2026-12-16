@@ -39,8 +39,9 @@ def _agreed_share(attributes: Mapping[str, Any]) -> float:
 # The items of the published level 6 the new run keeps: their chains and statement checked again on
 # the validated graph as a new sample's (knowledge_l4.rechecked; plan 2026-12-12, C4), their status
 # from the facts and the windows (check 6), the decided ones first, then in the chat's order
-# (knowledge_view). At most `limit` hypotheses; the connections have no limit (2026-12-07). Also
-# the hypotheses left over the cap, which the run counts as tried.
+# (knowledge_view). At most `limit` hypotheses; the connections have no limit (2026-12-07). The
+# hypotheses the corpus now contradicts are not carried (plan 2026-12-15, P25). Also the hypotheses
+# left out, contradicted or over the cap, which the run counts as tried.
 def carry(
     repository: KnowledgeRepository,
     active_run_id: int | None,
@@ -57,6 +58,8 @@ def carry(
     scores, graph = inputs.scores, inputs.scores.graph
     # A resumed run carries again: the count is this pass's, not a sum.
     counters["carried_dropped"] = 0
+    counters["carried_contradicted"] = 0
+    contradicted: list[Carried] = []
     # The published hypotheses the novelty filter would no longer let through: their pair is now
     # named together or through a form of the condition, with no fact linking it (plan P22).
     known = inputs.known.pairs()
@@ -103,9 +106,14 @@ def carry(
                 if relations & {"contraindicated", "caution", "side_effect"}
                 else None
             )
-        found.append(
-            Carried(kind, body, dict(attributes), chosen, chains, decided or "no_evidence", status)
+        entry = Carried(
+            kind, body, dict(attributes), chosen, chains, decided or "no_evidence", status
         )
+        if decided == "contradicted":
+            counters["carried_contradicted"] += 1
+            contradicted.append(entry)
+            continue
+        found.append(entry)
     found.sort(
         key=lambda item: (
             item.status == "no_evidence",
@@ -125,4 +133,4 @@ def carry(
         else:
             over_cap.append(item)
     counters["carried_over_cap"] = len(over_cap)
-    return kept, over_cap
+    return kept, [*contradicted, *over_cap]

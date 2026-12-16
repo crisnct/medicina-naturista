@@ -66,8 +66,10 @@ from backend.ai.knowledge_l4 import (
     candidate_input,
     choose,
     confirmations,
+    convergence,
     generation_sha256,
     item_input_sha,
+    lbd_attributes,
     mechanism_attributes,
     model_item_attributes,
     pair_windows,
@@ -136,7 +138,7 @@ from backend.core.learning import (
     dataset_size,
 )
 from scripts.build_knowledge import PROGRESS_SECONDS, embed_items
-from scripts.knowledge_level_four_carry import carry
+from scripts.knowledge_level_four_carry import Carried, carry
 from scripts.knowledge_level_run import Preparing, StoppableBuild, UnitSpeed
 from scripts.knowledge_model import KnowledgeModel
 from scripts.knowledge_signals import RETRY_FILE_NAME, BuildStopped, RetrySignal, StopSignal
@@ -803,6 +805,35 @@ def free_gpu_for_kge(
             sleep(KGE_MEMORY_POLL_SECONDS)
 
 
+# What a carried item's figures are on the new graph (plan 2026-12-15, P25): its LBD scope, measures
+# and terms, its KGE place and what found it, and whether its pair is still new.
+def refreshed_attributes(
+    entry: Carried, explanation: KgeExplanation, known: set[tuple[str, str]]
+) -> dict[str, Any]:
+    chosen = entry.chosen
+    found = CandidateInput(
+        entry.kind,
+        chosen.product,
+        chosen.condition,
+        chosen.scopes,
+        chosen.measures,
+        tuple(entry.chains),
+        (),
+        chosen.robust,
+        0,
+        kge=explanation.attributes(),
+    )
+    mode = "open" if entry.kind == "hypothesis" else "closed"
+    return {
+        "lbd": {
+            **lbd_attributes(found, mode),
+            "novel": entry.kind == "hypothesis" and (chosen.product, chosen.condition) not in known,
+        },
+        "convergence": convergence(found),
+        "kge": explanation.attributes(),
+    }
+
+
 # The cache key of a level-6 run's KGE training (None for a run before 2026-12-16).
 def published_kge_key(run: KnowledgeRun | None) -> str | None:
     found = (run.counters.get("kge") or {}).get("key") if run is not None else None
@@ -1014,7 +1045,7 @@ def build_level_four(
         )
         new_total = sample if sample is not None else NEW_HYPOTHESES + NEW_RULE_HYPOTHESES
         cosine = learned.product_cosine()
-        carried, over_cap = (
+        carried, left_out = (
             carry(
                 repository,
                 active.run_id if active is not None else None,
@@ -1029,10 +1060,10 @@ def build_level_four(
             if sample is None
             else ([], [])
         )
-        # The published hypotheses over the cap count as tried: they would come back from the cache
-        # as new ones.
+        # The published hypotheses left out (contradicted or over the cap) count as tried: they
+        # would come back from the cache as new ones.
         capped = [
-            unit_key(item.kind, item.chosen.product, item.chosen.condition) for item in over_cap
+            unit_key(item.kind, item.chosen.product, item.chosen.condition) for item in left_out
         ]
         exclude = (
             set(previous_tried)
@@ -1079,7 +1110,8 @@ def build_level_four(
         kge_ranks = kge.ranks(scores.measures["all"]["kge"], scores.candidates["all"])
         adamic_adar_ranks = places(scores, "all", "adamic_adar")
         explained: dict[str, KgeExplanation] = {}
-        for picked in chosen:
+        # The carried items get theirs again too: their saved figures are of an older graph (P25).
+        for picked in [*chosen, *(entry.chosen for entry in carried)]:
             row, column = graph.products.at[picked.product], graph.conditions.at[picked.condition]
             explained[picked.unit] = KgeExplanation(
                 float(scores.measures["all"]["kge"][row, column]),
@@ -1091,19 +1123,20 @@ def build_level_four(
                 ),
                 int(adamic_adar_ranks[row, column]),
             )
+        picked_explained = [explained[item.unit] for item in chosen]
         counters["chosen_kge_top"] = sum(
-            1 for found in explained.values() if 0 < found.rank <= kge.CONVERGENCE_TOP
+            1 for found in picked_explained if 0 < found.rank <= kge.CONVERGENCE_TOP
         )
         counters["chosen_both_top"] = sum(
             1
-            for found in explained.values()
+            for found in picked_explained
             if 0 < found.rank <= kge.CONVERGENCE_TOP
             and 0 < found.adamic_adar_rank <= ADAMIC_ADAR_TOP
         )
         # The texts of the facts and the dossiers the model is given, the dossiers without their
         # warnings (plan P36: the safety messages are never given to a model).
         fact_ids = {fact_id for item in chosen for fact_id in item.shown_facts()} | {
-            near.edge.fact_id for found in explained.values() for near in found.neighbours
+            near.edge.fact_id for found in picked_explained for near in found.neighbours
         }
         bodies = repository.item_bodies(sorted(fact_ids))
         keys = sorted({key for item in chosen for key in (item.product, item.condition)})
@@ -1201,6 +1234,7 @@ def build_level_four(
         counters["phase"] = "deriving"
         repository.progress(run_id, build.units_done, counters)
         changes: Counter[str] = Counter()
+        known_now = inputs.known.pairs() if carried else set()
         for entry in carried:
             unit = unit_key(entry.kind, entry.chosen.product, entry.chosen.condition)
             if unit in written:
@@ -1208,9 +1242,18 @@ def build_level_four(
             pair = (entry.chosen.product, entry.chosen.condition)
             found = confirmed.get(pair, [])
             status = entry.status if entry.status != "no_evidence" else verification_status(found)
+            # A hypothesis the windows now contradict is not carried either (P25).
+            if entry.kind == "hypothesis" and status == "contradicted":
+                counters["carried_contradicted"] = int(counters.get("carried_contradicted", 0)) + 1
+                capped.append(unit)
+                continue
             if entry.previous_status != status:
                 changes[f"{entry.previous_status}->{status}"] += 1
-            attributes = {**entry.attributes, **mechanism_attributes(entry.chains)}
+            attributes = {
+                **entry.attributes,
+                **mechanism_attributes(entry.chains),
+                **refreshed_attributes(entry, explained[unit], known_now),
+            }
             attributes["confirmation"] = [
                 {
                     "verdict": item.verdict,
