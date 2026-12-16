@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T20:42:36.361Z",
-    "fileCount": 1033,
+    "lastScanned": "2026-12-16T22:22:37.325Z",
+    "fileCount": 1034,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "cc6050567c81815f1f3d3545373dc6a21e6d29fb5ccd470a91519c4a282d213d",
-    "storeUpdatedAt": "2026-12-16T20:42:36.419Z",
-    "rootHash": "a606a4b30c634d9f"
+    "renderedHash": "da6b2a2c33adc394069033191db9d06d0dbfe9842a7353b2462077d904867164",
+    "storeUpdatedAt": "2026-12-16T22:22:37.338Z",
+    "rootHash": "cabc7b5a0456a48f"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -884,11 +884,11 @@
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 77556,
-      "hash": "44325109e891a502",
-      "size": 312207,
-      "mtimeMs": 1797436120423.7568,
-      "updatedAt": "2026-12-16T15:48:40.910Z",
+      "tokens": 77568,
+      "hash": "f55450e7cec9a57f",
+      "size": 312255,
+      "mtimeMs": 1797459742293.068,
+      "updatedAt": "2026-12-16T22:22:22.829Z",
       "source": "hook"
     },
     "src/frontend/components/GeneratePanel.tsx": {
@@ -19577,159 +19577,173 @@
       ]
     },
     "src/backend/ai/knowledge_themes.py": {
-      "description": "Level 3 of the multilevel knowledge: the themes, groups of related level 2 dossiers (plan 5.3).",
-      "tokens": 3940,
-      "hash": "278e6fc9eb4fdab7",
-      "size": 13790,
-      "mtimeMs": 1796117119359.995,
-      "updatedAt": "2026-12-01T09:25:19.608Z",
+      "description": "Level 5 of the multilevel knowledge: the themes, groups of related level 4 dossiers (plan 5.3).",
+      "tokens": 5227,
+      "hash": "edd9b82df465cb8d",
+      "size": 18292,
+      "mtimeMs": 1797459731477.6936,
+      "updatedAt": "2026-12-16T22:22:11.718Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ThemeDossier",
           "kind": "class",
-          "startLine": 48,
-          "endLine": 67,
-          "tokens": 169
+          "startLine": 59,
+          "endLine": 80,
+          "tokens": 218
         },
         {
           "name": "GroupingQuality",
           "kind": "class",
-          "startLine": 68,
-          "endLine": 100,
-          "tokens": 311
+          "startLine": 81,
+          "endLine": 128,
+          "tokens": 531
         },
         {
           "name": "Theme",
           "kind": "class",
-          "startLine": 101,
-          "endLine": 110,
+          "startLine": 129,
+          "endLine": 138,
           "tokens": 80
         },
         {
           "name": "_nodes",
           "kind": "fn",
-          "startLine": 111,
-          "endLine": 116,
+          "startLine": 139,
+          "endLine": 144,
           "tokens": 49
         },
         {
           "name": "_cited",
           "kind": "fn",
-          "startLine": 117,
-          "endLine": 123,
+          "startLine": 145,
+          "endLine": 151,
           "tokens": 54
         },
         {
           "name": "_data",
           "kind": "fn",
-          "startLine": 124,
-          "endLine": 134,
-          "tokens": 134
+          "startLine": 152,
+          "endLine": 162,
+          "tokens": 129
         },
         {
           "name": "read_dossier",
           "kind": "fn",
-          "startLine": 135,
-          "endLine": 154,
-          "tokens": 276
+          "startLine": 163,
+          "endLine": 179,
+          "tokens": 248
         },
         {
           "name": "symmetric_links",
           "kind": "fn",
-          "startLine": 155,
-          "endLine": 164,
+          "startLine": 180,
+          "endLine": 189,
           "tokens": 118
         },
         {
           "name": "normalized",
           "kind": "fn",
-          "startLine": 165,
-          "endLine": 169,
+          "startLine": 190,
+          "endLine": 194,
           "tokens": 48
         },
         {
           "name": "_labels",
           "kind": "fn",
-          "startLine": 170,
-          "endLine": 177,
+          "startLine": 195,
+          "endLine": 202,
           "tokens": 87
         },
         {
           "name": "link_graph",
           "kind": "fn",
-          "startLine": 178,
-          "endLine": 208,
+          "startLine": 203,
+          "endLine": 233,
           "tokens": 370
         },
         {
           "name": "modularity",
           "kind": "fn",
-          "startLine": 209,
-          "endLine": 222,
+          "startLine": 234,
+          "endLine": 247,
           "tokens": 136
         },
         {
           "name": "GroupingOptions",
           "kind": "class",
-          "startLine": 223,
-          "endLine": 239,
-          "tokens": 143
+          "startLine": 248,
+          "endLine": 266,
+          "tokens": 142
+        },
+        {
+          "name": "_Groups",
+          "kind": "class",
+          "startLine": 267,
+          "endLine": 279,
+          "tokens": 176
+        },
+        {
+          "name": "_themes",
+          "kind": "fn",
+          "startLine": 280,
+          "endLine": 304,
+          "tokens": 295
         },
         {
           "name": "group_dossiers",
           "kind": "fn",
-          "startLine": 240,
-          "endLine": 279,
-          "tokens": 422
+          "startLine": 305,
+          "endLine": 366,
+          "tokens": 639
         },
         {
           "name": "centroid",
           "kind": "fn",
-          "startLine": 280,
-          "endLine": 286,
+          "startLine": 367,
+          "endLine": 373,
           "tokens": 90
         },
         {
           "name": "by_closeness",
           "kind": "fn",
-          "startLine": 287,
-          "endLine": 292,
-          "tokens": 98
+          "startLine": 374,
+          "endLine": 381,
+          "tokens": 100
         },
         {
           "name": "new_theme_id",
           "kind": "fn",
-          "startLine": 293,
-          "endLine": 297,
+          "startLine": 382,
+          "endLine": 386,
           "tokens": 54
         },
         {
           "name": "jaccard",
           "kind": "fn",
-          "startLine": 298,
-          "endLine": 304,
+          "startLine": 387,
+          "endLine": 393,
           "tokens": 100
         },
         {
           "name": "theme_ids",
           "kind": "fn",
-          "startLine": 305,
-          "endLine": 327,
+          "startLine": 394,
+          "endLine": 416,
           "tokens": 255
         },
         {
           "name": "words",
           "kind": "fn",
-          "startLine": 328,
-          "endLine": 334,
+          "startLine": 417,
+          "endLine": 423,
           "tokens": 98
         },
         {
           "name": "keywords",
           "kind": "fn",
-          "startLine": 335,
-          "endLine": 356,
+          "startLine": 424,
+          "endLine": 445,
           "tokens": 255
         }
       ]
@@ -30234,11 +30248,11 @@
     },
     "aiPlans/2026-12-15-revizuire-l0-l7-constatari.md": {
       "description": "Revizuire L0-L7: constatari si propuneri",
-      "tokens": 26580,
-      "hash": "77366a66fc7d529f",
-      "size": 106658,
-      "mtimeMs": 1797453755536.0303,
-      "updatedAt": "2026-12-16T20:42:36.358Z",
+      "tokens": 26608,
+      "hash": "fe638ae5c9d482e1",
+      "size": 106769,
+      "mtimeMs": 1797459757057.4697,
+      "updatedAt": "2026-12-16T22:22:37.324Z",
       "source": "hook"
     },
     "src/backend/migrations/090_herb_positive_pair_state.sql": {
@@ -31650,6 +31664,94 @@
           "startLine": 84,
           "endLine": 127,
           "tokens": 524
+        }
+      ]
+    },
+    "aiWork/l3-mtp/mtp_bench.py": {
+      "description": "Test MTP (decodare speculativa) pe vllm-qwen35, cu ferestre reale ale nivelului 3.",
+      "tokens": 3716,
+      "hash": "f8b14e8997b6b83a",
+      "size": 13006,
+      "mtimeMs": 1797454838566.6477,
+      "updatedAt": "2026-12-16T21:00:39.352Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Item",
+          "kind": "class",
+          "startLine": 87,
+          "endLine": 92,
+          "tokens": 21
+        },
+        {
+          "name": "docker",
+          "kind": "fn",
+          "startLine": 93,
+          "endLine": 101,
+          "tokens": 94
+        },
+        {
+          "name": "refuse_if_busy",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 111,
+          "tokens": 117
+        },
+        {
+          "name": "pick_windows",
+          "kind": "fn",
+          "startLine": 112,
+          "endLine": 138,
+          "tokens": 394
+        },
+        {
+          "name": "start_server",
+          "kind": "fn",
+          "startLine": 139,
+          "endLine": 181,
+          "tokens": 433
+        },
+        {
+          "name": "save_logs",
+          "kind": "fn",
+          "startLine": 182,
+          "endLine": 195,
+          "tokens": 112
+        },
+        {
+          "name": "read_metrics",
+          "kind": "fn",
+          "startLine": 196,
+          "endLine": 205,
+          "tokens": 110
+        },
+        {
+          "name": "claim_counts",
+          "kind": "fn",
+          "startLine": 206,
+          "endLine": 216,
+          "tokens": 136
+        },
+        {
+          "name": "run_variant",
+          "kind": "fn",
+          "startLine": 217,
+          "endLine": 273,
+          "tokens": 785
+        },
+        {
+          "name": "compare",
+          "kind": "fn",
+          "startLine": 274,
+          "endLine": 281,
+          "tokens": 90
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 282,
+          "endLine": 327,
+          "tokens": 547
         }
       ]
     }

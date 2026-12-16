@@ -32,10 +32,10 @@ LINKED = ("condition", "herb")
 # grouped again), the stability and the silhouette a grouping must reach to be published (plan 5.3).
 MAX_UNASSIGNED = 0.30
 MAX_THEME_SHARE = 0.10
-# 0.7, not 0.8, since 2026-12-13 (the user's decision): the same names gave 0.72 to 0.76, as their
-# vectors differed slightly from run to run (they are cached since review D12), and no other
-# grouping measured was more stable. Kept for the measure of D12 (the user, 2026-12-16).
-MIN_STABILITY = 0.7
+# 0.65 since 2026-12-17 (the user's decision): the measure of review D12 (the left-out dossiers not
+# counted) gave 0.675 on its first full run (163, lowest sample 0.624), under the 0.7 set when the
+# old measure gave 0.72 to 0.76.
+MIN_STABILITY = 0.65
 MIN_SILHOUETTE = 0.0
 # The modularity on the graph of shared products: half of what the pilot of plan 2026-12-12 measured
 # (0.0465), so themes whose conditions share no products are not published.
