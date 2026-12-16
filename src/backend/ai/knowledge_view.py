@@ -432,14 +432,19 @@ _LINKS_ORDER = (
     "/ NULLIF((i.attributes->'agreement'->>'samples')::int, 0) DESC NULLS LAST, "
     "jsonb_array_length(i.attributes->'convergence') DESC NULLS LAST, i.item_id "
 )
-# Level 7: its questions support the search signal H and are not listed; its hypotheses come by Elo,
-# those the structuring itself found unusable last and, before them, those with a level-2 warning
-# about their condition or population (plan 2026-12-12, C6 and H3: lowered, never removed).
+# Level 7: its questions support the search signal H and are not listed; its hypotheses come by
+# their evidence first and their Elo last (plan 2026-12-15, D1: the ones a source quote supports
+# come before the rest), those the structuring itself found unusable last and, before them, those
+# with a level-2 warning about their condition or population (plan 2026-12-12, C6 and H3: lowered,
+# never removed). An item written before the check has no `support_share` and ranks by Elo among
+# the unquoted ones.
 LOOP_LEVEL = 7
 _ELO_ORDER = (
     "ORDER BY COALESCE((i.attributes->>'usable')::boolean, true) DESC, "
     "COALESCE(jsonb_array_length(CASE WHEN jsonb_typeof(i.attributes->'safety_flag') = 'array' "
     "THEN i.attributes->'safety_flag' END), 0) > 0, "
+    "COALESCE((i.attributes->>'support_share')::float8, 0) > 0 DESC, "
+    "COALESCE((i.attributes->>'support_share')::float8, 0) DESC, "
     "(i.attributes->>'elo')::float8 DESC NULLS LAST, i.item_id "
 )
 

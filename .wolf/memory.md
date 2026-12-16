@@ -6814,3 +6814,33 @@ description: chronological action log per session, consolidated weekly
 | 20:38 | Edited src/scripts/knowledge_level_five.py | 3→2 lines | ~10 |
 <!-- session:NDVjNjQzZDMtOWU0ZS00OGFmLTg4NjEtZGEzMDkwZWE4ZTE3 -->
 | 2026-12-16T18:39:13.886Z | N9: L7 no longer asks for negative output: invert strategy, safety_concern kind, four warning relations and risk phrasings removed from prompts and code; carried safety_concern members are never parents; safety_concerns_new counter and notice dropped. Plan row struck out. | src/backend/ai/knowledge_l5.py,src/backend/ai/knowledge_l5_population.py,src/scripts/knowledge_level_five.py,src/scripts/knowledge_level_five_flow.py,src/backend/ai/prompts/knowledge_l5_dream_system.md,src/backend/ai/prompts/knowledge_l5_structure_system.md,src/backend/ai/prompts/knowledge_l5_tournament_system.md | ruff and mypy pass; tests not run |
+| 20:50 | Created src/backend/ai/prompts/knowledge_l5_evidence_system.md | — | ~535 |
+| 20:50 | Edited src/backend/ai/knowledge_l5.py | 1→2 lines | ~38 |
+| 20:50 | Edited src/backend/ai/knowledge_l5.py | modified tournament_prompt() | ~58 |
+| 20:51 | Edited src/backend/ai/knowledge_l5.py | added error handling | ~1419 |
+| 20:51 | Edited src/backend/ai/knowledge_l5.py | expanded (+10 lines) | ~84 |
+| 20:51 | Edited src/backend/ai/knowledge_l5.py | added 1 import(s) | ~35 |
+| 20:51 | Edited src/backend/ai/knowledge_l5.py | 1→2 lines | ~25 |
+| 20:52 | Edited src/backend/ai/knowledge_l5.py | 4→8 lines | ~79 |
+| 20:52 | Edited src/scripts/knowledge_level_five.py | modified _nearest_fragments() | ~676 |
+| 20:53 | Edited src/scripts/knowledge_level_five.py | inline fix | ~13 |
+| 20:53 | Edited src/scripts/knowledge_level_five_flow.py | 1→3 lines | ~68 |
+| 20:53 | Edited src/scripts/knowledge_level_five_flow.py | 1→2 lines | ~35 |
+| 20:53 | Edited src/scripts/knowledge_level_five_flow.py | 7→11 lines | ~160 |
+| 20:53 | Edited src/scripts/knowledge_level_five_flow.py | modified _verify() | ~241 |
+| 20:53 | Edited src/backend/ai/knowledge_l5.py | modified evidence_user_message() | ~33 |
+| 20:54 | Edited src/backend/ai/knowledge_l5.py | "Ipoteza: {structured.stat" → "Ipoteza: {statement}\n\n" | ~10 |
+| 20:54 | Edited src/scripts/knowledge_level_five_flow.py | modified _verify() | ~96 |
+| 20:54 | Edited src/scripts/knowledge_level_five_flow.py | inline fix | ~27 |
+| 20:54 | Edited src/scripts/knowledge_level_five_flow.py | inline fix | ~25 |
+| 20:54 | Edited src/scripts/knowledge_level_five_flow.py | modified requested() | ~267 |
+| 20:54 | Edited src/scripts/knowledge_level_five_flow.py | modified _checked() | ~351 |
+| 20:54 | Edited src/scripts/knowledge_level_five_flow.py | 3→4 lines | ~65 |
+| 20:54 | Edited src/scripts/knowledge_level_five_flow.py | modified _queue_check() | ~322 |
+| 20:55 | Edited src/scripts/knowledge_level_five_flow.py | 2→3 lines | ~16 |
+| 20:55 | Edited src/scripts/knowledge_level_five.py | expanded (+7 lines) | ~87 |
+| 20:55 | Edited src/scripts/knowledge_level_five.py | 2→3 lines | ~24 |
+| 20:55 | Edited src/backend/ai/knowledge_view.py | modified COALESCE() | ~276 |
+| 20:57 | Created aiWork/proba_d1_evidence.py | — | ~652 |
+<!-- session:NDVjNjQzZDMtOWU0ZS00OGFmLTg4NjEtZGEzMDkwZWE4ZTE3 -->
+| 2026-12-16T18:58:01.973Z | D1: each written L7 hypothesis with new links is taken back to the sources: evidence_windows (co-mention windows + cosine on chunks with the statement vector), one temperature-0 call labels each link supports/contradicts/silent with a quote located by locate_quote, stored as evidence/support_share/corpus_contradicted/bridge; chat orders quoted ones before Elo. Search runs in the loop thread (single connection), the call in a slot. Plan row struck out. | src/backend/ai/knowledge_l5.py,src/backend/ai/knowledge_view.py,src/backend/ai/prompts/knowledge_l5_evidence_system.md,src/scripts/knowledge_level_five.py,src/scripts/knowledge_level_five_flow.py,aiWork/proba_d1_evidence.py | ruff and mypy pass; nothing run against the database or a model |

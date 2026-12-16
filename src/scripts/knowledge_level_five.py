@@ -25,7 +25,7 @@ import logging
 import random
 import time
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -362,6 +362,60 @@ def _window_index(
         for key in (*window.products, *window.conditions):
             windows_of[key].add(index)
     return windows, windows_of
+
+
+# The fragments of the language closest to a hypothesis' statement (plan 2026-12-15, D1). The
+# statement's vector is the one the dedup already computed, so the check costs no embedding; the
+# questions' vectors arrive later, from the background embedder, and are not waited for here.
+_NEAREST_SQL = """
+SELECT text_sha256, text
+FROM chunks
+WHERE language = %(language)s AND embedding IS NOT NULL
+ORDER BY embedding <#> %(vector)s::halfvec, text_sha256
+LIMIT %(limit)s
+"""
+
+
+def _nearest_fragments(
+    repository: KnowledgeRepository, language: Language, vector: np.ndarray, limit: int
+) -> list[l5.Window]:
+    if not vector.size or limit <= 0:
+        return []
+    rows = repository._connection.execute(
+        _NEAREST_SQL, {"language": language, "vector": vector, "limit": limit}
+    ).fetchall()
+    return [l5.Window(str(sha), 0, len(str(text)), str(text)) for sha, text in rows]
+
+
+# The passages one hypothesis is checked against (D1): first the level-0 windows that name both
+# ends of one of its added links (the windows built once in read_inputs, through the graph nodes
+# the ends resolve to), then the fragments closest to the statement, up to EVIDENCE_WINDOWS. The
+# windows naming both ends come first: they are the ones that can settle a link.
+def evidence_windows(
+    repository: KnowledgeRepository,
+    inputs: Inputs,
+    language: Language,
+    links: Sequence[Mapping[str, Any]],
+    vector: np.ndarray,
+) -> list[l5.Window]:
+    found: dict[tuple[str, int], l5.Window] = {}
+    for link in links:
+        subjects = inputs.graph.matching(str(link.get("subject") or ""))
+        objects = inputs.graph.matching(str(link.get("object") or ""))
+        shared: set[int] = set()
+        for subject in subjects:
+            for obj in objects:
+                shared |= inputs.windows_of.get(subject, set()) & inputs.windows_of.get(obj, set())
+        for index in sorted(shared):
+            sha, start, end, text = inputs.windows[index]
+            found.setdefault((sha, start), l5.Window(sha, start, end, text))
+            if len(found) >= l5.EVIDENCE_WINDOWS:
+                return list(found.values())
+    for window in _nearest_fragments(
+        repository, language, vector, l5.EVIDENCE_WINDOWS - len(found)
+    ):
+        found.setdefault((window.fragment, window.start), window)
+    return list(found.values())
 
 
 def pair_windows(
@@ -752,6 +806,13 @@ def _new_epoch(
         "juxtaposed_new",
         "safety_flagged_new",
         "pruned",
+        # D1: the checks against the sources, per epoch.
+        "evidence_checked",
+        "evidence_contradicted",
+        "evidence_bridges",
+        "evidence_unsourced",
+        "evidence_unread",
+        "evidence_failed",
     ):
         counters[key] = 0
     for key in (
@@ -760,6 +821,7 @@ def _new_epoch(
         "new_by_strategy",
         "drawn_by_strategy",
         "tribunal_states",
+        "evidence_verdicts",
         "written_by_kind",
         "phase_seconds",
     ):

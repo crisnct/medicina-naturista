@@ -46,6 +46,7 @@ from backend.ai.knowledge_l4_validation import (
     validation_constants,
 )
 from backend.ai.knowledge_lbd import LbdEdge
+from backend.ai.knowledge_quotes import locate_quote
 from backend.ai.knowledge_relations import POSITIVE_RELATIONS
 from backend.ai.knowledge_text import sha256_text, strip_diacritics
 from backend.core.language import Language, read_prompt
@@ -55,6 +56,7 @@ DREAM_PROMPT = PROMPTS / "knowledge_l5_dream_system.md"
 STRUCTURE_PROMPT = PROMPTS / "knowledge_l5_structure_system.md"
 JUDGE_STRICT_PROMPT = PROMPTS / "knowledge_l5_judge_strict_system.md"
 JUDGE_SANITY_PROMPT = PROMPTS / "knowledge_l5_judge_sanity_system.md"
+EVIDENCE_PROMPT = PROMPTS / "knowledge_l5_evidence_system.md"
 
 # Bumped when the meaning of a stored level-7 item changes, so the cache and the runs start over.
 # 2: placement matches, the catalog names chosen from a closed list, `juxtaposed` and
@@ -209,6 +211,10 @@ def tournament_prompt(language: Language) -> str:
     return read_prompt(TOURNAMENT_PROMPT, language)
 
 
+def evidence_prompt(language: Language) -> str:
+    return read_prompt(EVIDENCE_PROMPT, language)
+
+
 # The level's prompt hash: a change abandons the unpublished runs and starts the bandit over. It
 # holds every text and setting the model sees (plan 2026-12-15, P30): the strategies' instructions,
 # the token limits, the structuring's schema and kinds, the population's size and pairs.
@@ -223,6 +229,7 @@ def prompt_sha256(language: Language) -> str:
                 dream_prompt(language),
                 structure_prompt(language),
                 tournament_prompt(language),
+                evidence_prompt(language),
                 list(RELATIONS),
                 BANDIT_REWARD,
                 sorted(STRATEGY_INSTRUCTION.items()),
@@ -235,7 +242,11 @@ def prompt_sha256(language: Language) -> str:
                     DREAM_TOKENS,
                     STRUCTURE_TOKENS,
                     JUDGE_TOKENS,
+                    EVIDENCE_TOKENS,
                     MAX_STATEMENT,
+                    EVIDENCE_WINDOWS,
+                    EVIDENCE_WINDOW_CHARS,
+                    MAX_QUOTE,
                 ],
                 [POPULATION_MAX, TOURNAMENT_PAIRS],
                 [
@@ -750,6 +761,134 @@ def dream_sampling(temperature: float = DREAM_TEMPERATURE) -> Sampling:
 def validation_sampling() -> Sampling:
     # Structuring and judging run at temperature 0, with thinking (D9).
     return Sampling(temperature=0.0, min_p=0.0, thinking_tokens=THINKING_TOKENS)
+
+
+# --- Taking a hypothesis back to the sources (plan 2026-12-15, D1) ------------------------------
+
+
+@dataclass(frozen=True)
+class Window:
+    """A piece of a level-0 fragment shown to the check, and where it sits in that fragment."""
+
+    fragment: str
+    start: int
+    end: int
+    text: str
+
+
+# The passages one check shows the model, and the longest piece of each: eight windows of 1,200
+# characters sit next to the statement and the links well inside STRUCTURE_TOKENS' context.
+EVIDENCE_WINDOWS = 8
+EVIDENCE_WINDOW_CHARS = 1200
+EVIDENCE_TOKENS = 900
+# The longest quote kept (the prompt asks for the shortest run of words that settles the link).
+MAX_QUOTE = 300
+
+
+def _link_line(link: Mapping[str, Any]) -> str:
+    relation = RELATION_RO.get(str(link.get("relation")), str(link.get("relation")))
+    return f"{link.get('subject')} | {relation} | {link.get('object')}"
+
+
+# The links the hypothesis added itself: only these are checked (a `fact` link is already the
+# library's, anchored by T1).
+def new_links(structured: Structured) -> list[dict[str, Any]]:
+    return [link for link in structured.links if link.get("source") != "fact"]
+
+
+def evidence_user_message(
+    statement: str, links: Sequence[Mapping[str, Any]], windows: Sequence[str]
+) -> str:
+    numbered = "\n\n".join(
+        f"[{number}] {text.strip()[:EVIDENCE_WINDOW_CHARS]}"
+        for number, text in enumerate(windows, 1)
+    )
+    listed = "\n".join(f"{number}. {_link_line(link)}" for number, link in enumerate(links, 1))
+    return (
+        f"Ipoteza: {statement}\n\n"
+        f"Legaturile de verificat, in ordine:\n{listed}\n\n"
+        f"Pasaje din documentele bibliotecii:\n\n{numbered}"
+    )
+
+
+def evidence_schema(count: int) -> dict[str, Any]:
+    return {
+        "type": "object",
+        "properties": {
+            "links": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "verdict": {
+                            "type": "string",
+                            "enum": ["supports", "contradicts", "silent"],
+                        },
+                        "passage": {"type": "integer"},
+                        "quote": {"type": "string"},
+                    },
+                    "required": ["verdict", "passage", "quote"],
+                    "additionalProperties": False,
+                },
+                "minItems": count,
+                "maxItems": count,
+            }
+        },
+        "required": ["links"],
+        "additionalProperties": False,
+    }
+
+
+# The model's answer read against the passages it was shown: a verdict counts only with a quote the
+# code finds in the passage it names (knowledge_quotes, as level 6 locates its own quotes), so a
+# quote the model composed itself labels nothing. One entry per checked link, in its order.
+def parse_evidence(
+    content: str, links: Sequence[Mapping[str, Any]], windows: Sequence[Window]
+) -> list[dict[str, Any]]:
+    try:
+        parsed = json.loads(content)
+    except ValueError:
+        return []
+    answers = parsed.get("links") if isinstance(parsed, dict) else None
+    if not isinstance(answers, list) or len(answers) != len(links):
+        return []
+    found: list[dict[str, Any]] = []
+    for link, answer in zip(links, answers, strict=True):
+        verdict = str((answer or {}).get("verdict") or "silent")
+        number = int((answer or {}).get("passage") or 0)
+        quote = str((answer or {}).get("quote") or "").strip()[:MAX_QUOTE]
+        entry: dict[str, Any] = {"link": _link_line(link), "verdict": "silent"}
+        if verdict in ("supports", "contradicts") and 1 <= number <= len(windows) and quote:
+            window = windows[number - 1]
+            placed = locate_quote(window.text, quote)
+            if placed is not None:
+                start, end, how = placed
+                entry = {
+                    "link": _link_line(link),
+                    "verdict": verdict,
+                    "quote": window.text[start:end],
+                    "match": how,
+                    "fragment": window.fragment,
+                    "start": window.start + start,
+                    "end": window.start + end,
+                }
+        found.append(entry)
+    return found
+
+
+# What the check says about the whole hypothesis, as attributes (D11: labels, never filters).
+# `bridge` is the discovery the level looks for: every settled link is supported and at least one
+# is silent, so the idea's own leap stands on documented ground.
+def evidence_summary(entries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    verdicts = [str(entry.get("verdict")) for entry in entries]
+    supports = verdicts.count("supports")
+    contradicts = verdicts.count("contradicts")
+    return {
+        "evidence": list(entries),
+        "support_share": round(supports / len(verdicts), 3) if verdicts else 0.0,
+        "corpus_contradicted": contradicts > 0,
+        "bridge": bool(supports and not contradicts and verdicts.count("silent")),
+    }
 
 
 # --- Structuring (plan 5.3) ---------------------------------------------------------------------

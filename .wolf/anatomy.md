@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T18:38:45.896Z
-> Files: 1029 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T18:57:24.539Z
+> Files: 1031 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -286,6 +286,7 @@
 - `patch_orch.py` — sub, check_input_fits, check_input_fits (~3118 tok)
 - `patch_p3.py` — patch, dedup_prompt, dedup_semantic, dedup_cache_key (~2155 tok)
 - `patch_reindex.py` — patch (~676 tok)
+- `proba_d1_evidence.py` — Proba pentru D1 (L7, verificarea in surse): parsarea raspunsului si etichetele. (~652 tok)
 - `rank.sql` — Read-only: ids of the strings in the order the database collation sorts (type, problem). (~59 tok)
 - `remove_old_rows.py` — Scratch: remove from herb_safety_messages.json the rows listed in herb_safety_messages.not_in_databa (~705 tok)
 - `rrf_k_sweep.py` — Read-only sweep: RRF (rank-based L and V) vs the current score, for several k. (~1592 tok)
@@ -1026,7 +1027,7 @@
 - `knowledge_l4.py` — Level 6 of the multilevel knowledge: hypotheses, connections, precautions and research gaps (~13900 tok)
 - `knowledge_l5_population.py` — Level 7's population, tournament and evolution (plan 5.5, stage F3, plan 2026-12-12): the members (~4151 tok)
 - `knowledge_l5_tribunal.py` — Level 7's tribunal (plan 5.4): T1 anchors every `fact` link of a structured hypothesis on its cited (~4526 tok)
-- `knowledge_l5.py` — Level 7 of the multilevel knowledge: free hypotheses, dreamed in a loop (~11017 tok)
+- `knowledge_l5.py` — Level 7 of the multilevel knowledge: free hypotheses, dreamed in a loop (~12614 tok)
 - `knowledge_lbd_holdout.py` — The hidden-sources evaluation of level 6's discovery (plan 6.2): "one source left out". (~4174 tok)
 - `knowledge_lbd_ranker.py` — The learned ranker of level 6 (plan 6.3, E11b): a logistic regression over explicit measures, (~3022 tok)
 - `knowledge_lbd.py` — Literature-based discovery for level 6 (plan 6.2, D14): the A-B-C paths of the level-3 graph. (~14052 tok)
@@ -1036,7 +1037,7 @@
 - `knowledge_rules.py` — The rules of level 5, mined from the level-3 graph (plan 5.2, D16): `helps(X, C) <= property(X, B)`. (~6247 tok)
 - `knowledge_theme_patterns.py` — The patterns and gaps level 5 counts over its condition themes (plan 5.3) and the text of its (~2905 tok)
 - `knowledge_themes.py` — Level 3 of the multilevel knowledge: the themes, groups of related level 2 dossiers (plan 5.3). (~3940 tok)
-- `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~10663 tok)
+- `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~10766 tok)
 - `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~4267 tok)
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2953 tok)
 - `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~10357 tok)
@@ -1075,6 +1076,7 @@
 - `knowledge_l4_verify_system_en.md` (~224 tok)
 - `knowledge_l4_verify_system.md` (~225 tok)
 - `knowledge_l5_dream_system.md` (~399 tok)
+- `knowledge_l5_evidence_system.md` (~501 tok)
 - `knowledge_l5_judge_sanity_system.md` (~453 tok)
 - `knowledge_l5_judge_strict_system.md` (~461 tok)
 - `knowledge_l5_structure_system.md` (~671 tok)
@@ -1325,8 +1327,8 @@
 - `knowledge_dossiers_build.py` — Level 4 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~9501 tok)
 - `knowledge_formula.py` — The learning window's job 9: the search score formula's evaluation (plan 2026-11-27, 8.5 and (~4269 tok)
 - `knowledge_l4_tuning.py` — The automatic adjustment of the level-4 prompt inside a level-4 run (plan 6.4, D17, stage E12b). (~4827 tok)
-- `knowledge_level_five_flow.py` — The loop of level 7 (Flow): seeds drawn in batches, dreamed and structured in parallel slots, the (~7782 tok)
-- `knowledge_level_five.py` — Level 7 of the multilevel knowledge: the dream loop (plans (~14534 tok)
+- `knowledge_level_five_flow.py` — The loop of level 7 (Flow): seeds drawn in batches, dreamed and structured in parallel slots, the (~8948 tok)
+- `knowledge_level_five.py` — Level 7 of the multilevel knowledge: the dream loop (plans (~15299 tok)
 - `knowledge_level_four.py` — Level 6 of the multilevel knowledge: hypotheses, connections and research gaps, deduced from the (~18808 tok)
 - `knowledge_level_one.py` — Level 1 of the learning: the positive herb rankings and the condition scores (plan 2026-11-30). (~1759 tok)
 - `knowledge_level_run.py` — What the builds of levels 3-6 share while they run (plan C13): the stop, the speed the popup's (~1726 tok)

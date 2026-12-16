@@ -35,6 +35,7 @@ from scripts.knowledge_level_five import (
     LoopState,
     add_seconds,
     close_epoch,
+    evidence_windows,
     member_patch,
     notify_saturation,
     pair_windows,
@@ -108,6 +109,8 @@ class Flow:
         self.inflight: dict[Future[Any], tuple[str, Any]] = {}
         self.seeds: deque[tuple[l5.Seed, l5_population.Arm, bool, int]] = deque()
         self.judges: deque[tuple[int, int]] = deque()
+        # D1: one check per written hypothesis, its passages already searched in this thread.
+        self.checks: deque[tuple[int, str, list[dict[str, Any]], list[l5.Window]]] = deque()
         self.matches: dict[int, Match] = {}
         self.busy: set[int] = set()
         self.batch_left: dict[int, int] = {}
@@ -119,6 +122,7 @@ class Flow:
         self.structure_system = l5.structure_prompt(language)
         self.judge_system = l5.tournament_prompt(language)
         self.judge_schema = l5_population.tournament_schema()
+        self.evidence_system = l5.evidence_prompt(language)
 
     def shutdown(self) -> None:
         self.pool.shutdown(wait=False, cancel_futures=True)
@@ -177,6 +181,10 @@ class Flow:
                     continue
                 future = self.pool.submit(self._judge, self.matches[match_id], order)
                 self.inflight[future] = ("judge", (match_id, order))
+            elif self.checks:
+                check = self.checks.popleft()
+                future = self.pool.submit(self._verify, check[1], check[2], check[3])
+                self.inflight[future] = ("evidence", check)
             elif self.seeds:
                 item = self.seeds.popleft()
                 future = self.pool.submit(self._produce, item)
@@ -237,6 +245,21 @@ class Flow:
         )
         return str(_json(answer.content).get("winner") or "tie"), time.monotonic() - started
 
+    # D1: the added links of one written hypothesis labelled against its passages, at temperature 0.
+    # The passages were searched in the loop's thread (one connection); here only the model is asked.
+    def _verify(
+        self, statement: str, links: list[dict[str, Any]], windows: list[l5.Window]
+    ) -> tuple[list[dict[str, Any]], float]:
+        started = time.monotonic()
+        answer = self.model.complete(
+            self.evidence_system,
+            l5.evidence_user_message(statement, links, [w.text for w in windows]),
+            l5.evidence_schema(len(links)),
+            l5.EVIDENCE_TOKENS,
+            l5.validation_sampling(),
+        )
+        return l5.parse_evidence(answer.content, links, windows), time.monotonic() - started
+
     # --- the results, in the loop's thread --------------------------------------------------
 
     def _finished(self, future: Future[Any]) -> None:
@@ -262,6 +285,18 @@ class Flow:
             if all(w is not None for w in match.winners):
                 self._played(match_id, match)
             return
+        if kind == "evidence":
+            if error is not None:
+                if self.stop is not None and self.stop.requested():
+                    return
+                # The hypothesis stays written, without the labels (D11: they label, never filter).
+                self._failed("evidence_failed", error)
+                return
+            self.failures_in_row = 0
+            entries, seconds = future.result()
+            add_seconds(self.epoch.counters, "evidence", seconds)
+            self._checked(payload[0], entries)
+            return
         if error is not None:
             if self.stop is not None and self.stop.requested():
                 return
@@ -283,6 +318,28 @@ class Flow:
         )
         if self.failures_in_row >= FAILURES_IN_ROW:
             raise error
+
+    # The check's labels on the written item and in the epoch's counters (D1). The population keeps
+    # them too, so the next epoch carries them with the hypothesis.
+    def _checked(self, item_id: int, entries: list[dict[str, Any]]) -> None:
+        if not entries:
+            self.epoch.counters["evidence_unread"] = (
+                int(self.epoch.counters.get("evidence_unread") or 0) + 1
+            )
+            return
+        summary = l5.evidence_summary(entries)
+        self.repository.update_item_attributes({item_id: summary})
+        carried = self.state.carry.get(item_id)
+        if carried is not None:
+            carried.attributes.update(summary)
+        counters = self.epoch.counters
+        counters["evidence_checked"] = int(counters.get("evidence_checked") or 0) + 1
+        for entry in entries:
+            _count(counters, "evidence_verdicts", str(entry.get("verdict")))
+        if summary["corpus_contradicted"]:
+            counters["evidence_contradicted"] = int(counters.get("evidence_contradicted") or 0) + 1
+        if summary["bridge"]:
+            counters["evidence_bridges"] = int(counters.get("evidence_bridges") or 0) + 1
 
     def _played(self, match_id: int, match: Match) -> None:
         score = l5_population.tournament_score(str(match.winners[0]), str(match.winners[1]))
@@ -446,6 +503,7 @@ class Flow:
         started = time.monotonic()
         self._write(result, structured, verdict, flags, member)
         add_seconds(counters, "write", time.monotonic() - started)
+        self._queue_check(member, structured, result.vector)
         _count(counters, "new_by_strategy", seed.strategy)
         _count(counters, "written_by_kind", structured.kind)
         if verdict.juxtaposed:
@@ -453,6 +511,25 @@ class Flow:
         if flags:
             counters["safety_flagged_new"] = int(counters["safety_flagged_new"]) + 1
         return success
+
+    # D1: the passages for the check, searched here because the repository has one connection, then
+    # queued for a slot. A hypothesis that added no link, or one no passage comes near, is not
+    # checked: there would be nothing to label it against.
+    def _queue_check(
+        self, member: l5_population.Member, structured: l5.Structured, vector: np.ndarray
+    ) -> None:
+        links = l5.new_links(structured)
+        if not links or self.draining:
+            return
+        started = time.monotonic()
+        windows = evidence_windows(self.repository, self.inputs, self.language, links, vector)
+        add_seconds(self.epoch.counters, "evidence_search", time.monotonic() - started)
+        if not windows:
+            self.epoch.counters["evidence_unsourced"] = (
+                int(self.epoch.counters.get("evidence_unsourced") or 0) + 1
+            )
+            return
+        self.checks.append((member.item_id, structured.statement, links, windows))
 
     # A new hypothesis with its vector and its questions, in one transaction (P4); the questions'
     # vectors follow from the background embedder (P1).
