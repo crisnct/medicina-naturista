@@ -47,6 +47,7 @@ from backend.ai.knowledge_dossiers import (
     DossierFact,
     DossierRequest,
     ParsedAnswer,
+    asking_sha256,
     better_answer,
     needs_retry,
     parse_answer,
@@ -193,11 +194,14 @@ class DossierBuild(StoppableBuild):
     stopping: bool = False
     prompt: str = field(init=False)
     prompt_sha: str = field(init=False)
+    # The model's answers are cached by what the model is given (plan C2), not by the run's hash.
+    asking_sha: str = field(init=False)
     _speed: UnitSpeed = field(init=False)
 
     def __post_init__(self) -> None:
         self.prompt = system_prompt(self.language)
         self.prompt_sha = prompt_sha256(self.language)
+        self.asking_sha = asking_sha256(self.language)
         self._speed = UnitSpeed(self.counters)
 
     def _add(self, name: str, value: int = 1) -> None:
@@ -206,8 +210,8 @@ class DossierBuild(StoppableBuild):
     def _prepare(self, plan: DossierPlan) -> _Slot:
         kind = _SUBJECT_KINDS[plan.subject.kind]
         messages = [user_message(plan.subject.title, kind, request) for request in plan.requests]
-        keys = [request_key(message, self.prompt_sha, self.model.choice) for message in messages]
-        cached = self.repository.cached_outputs(keys, self.prompt_sha, self.model.choice)
+        keys = [request_key(message, self.asking_sha, self.model.choice) for message in messages]
+        cached = self.repository.cached_outputs(keys, self.asking_sha, self.model.choice)
         slot = _Slot(plan, messages, keys, [None] * len(keys))
         self._add("requests", len(keys))
         self._add("cache_hits", len(cached))
@@ -226,10 +230,10 @@ class DossierBuild(StoppableBuild):
         if first is None and needs_retry(parsed, request):
             slot.first[index] = parsed
             slot.messages[index] = f"{slot.messages[index]}\n\n{RETRY_NOTE}"
-            slot.keys[index] = request_key(slot.messages[index], self.prompt_sha, self.model.choice)
+            slot.keys[index] = request_key(slot.messages[index], self.asking_sha, self.model.choice)
             self._add("requests_retried")
             key = slot.keys[index]
-            cached = self.repository.cached_outputs([key], self.prompt_sha, self.model.choice)
+            cached = self.repository.cached_outputs([key], self.asking_sha, self.model.choice)
             if key in cached:
                 self._accept(slot, index, self._parse(cached[key], slot.plan, request))
             return
@@ -336,7 +340,7 @@ class DossierBuild(StoppableBuild):
 
     def _collect(self, future: Future[dict[str, Any]], slot: _Slot, index: int) -> None:
         output = future.result()
-        self.repository.store_output(slot.keys[index], self.prompt_sha, self.model.choice, output)
+        self.repository.store_output(slot.keys[index], self.asking_sha, self.model.choice, output)
         self._accept(slot, index, self._parse(output, slot.plan, slot.plan.requests[index]))
         if slot.complete:
             self._finish(slot)
@@ -346,13 +350,13 @@ class DossierBuild(StoppableBuild):
         keys = [
             request_key(
                 user_message(plan.subject.title, _SUBJECT_KINDS[plan.subject.kind], request),
-                self.prompt_sha,
+                self.asking_sha,
                 self.model.choice,
             )
             for plan in plans
             for request in plan.requests
         ]
-        cached = self.repository.cached_outputs(keys, self.prompt_sha, self.model.choice)
+        cached = self.repository.cached_outputs(keys, self.asking_sha, self.model.choice)
         return any(key not in cached for key in keys)
 
     def write(self, plans: Sequence[DossierPlan]) -> None:

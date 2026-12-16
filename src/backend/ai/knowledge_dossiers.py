@@ -24,8 +24,8 @@ from backend.core.language import Language, read_prompt
 
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_dossiers_system.md"
 # Bumped when the meaning of the stored output changes, so the cache and the runs start over. The
-# cache keeps the model's raw answer (version 2), checked again at every read, so a better check
-# applies without asking the model again.
+# cache keeps the model's raw answer (version 2), checked again at every read: a better check makes
+# the run outdated (prompt_sha256) without asking the model again (asking_sha256, plan C2).
 OUTPUT_VERSION = 5
 # The budget of one request: the facts it is given, in characters (C7: the model is given facts
 # only, never fragments).
@@ -50,6 +50,15 @@ FREE_SEED = 20261130
 # the user's thresholds of 2026-12-16): at least this many facts from this many documents.
 RESIDUAL_MIN_FACTS = 5
 RESIDUAL_MIN_DOCUMENTS = 2
+# What a condition's dossier shows beyond the top (plan D13, the user's thresholds of 2026-12-16,
+# knowledge_dossier_condition): a product many books link to the condition but ranked low ("many
+# books, low rank"), one only a single book links to it, and the properties and constituents its
+# recommended products share far more than the catalog does (a hypergeometric test).
+MANY_BOOKS = 3
+LOW_RANK = 10
+MECHANISM_P = 0.01
+MECHANISM_MIN_PRODUCTS = 3
+MECHANISMS_SHOWN = 5
 
 # The sections the model writes, with what each holds; the guide is part of the model's message (and
 # so of the cache key). Every dossier is computed from the data (knowledge_dossier_condition,
@@ -162,24 +171,46 @@ def response_schema(sections: Sequence[str]) -> dict[str, Any]:
     }
 
 
-# Everything that changes what the model is asked or how its answer is read; part of every key.
-def prompt_sha256(language: Language) -> str:
+# What the model is given besides each request's message (which is part of the request's key): the
+# cache's partition (plan C2), so a change to the checks, the grouping or the computed sections
+# never asks the model again for an unchanged request.
+def asking_sha256(language: Language) -> str:
     return sha256_text(
         json.dumps(
             [
                 OUTPUT_VERSION,
                 system_prompt(language),
                 _sentence_schema(),
-                dict(SECTION_GUIDE),
                 dict(SECTION_MIN_SENTENCES),
                 dict(SECTION_MAX_SENTENCES),
+                MAX_SENTENCES,
+                sorted(TITLED_SECTIONS),
+                MAX_OUTPUT_TOKENS,
+            ],
+            ensure_ascii=False,
+            sort_keys=True,
+        )
+    )
+
+
+# Everything that changes the run's dossiers: what the model is asked, how its answers are checked,
+# how the facts are chosen and grouped and what the computed sections show. The run's prompt hash,
+# so a change makes the published level 4 outdated.
+def prompt_sha256(language: Language) -> str:
+    return sha256_text(
+        json.dumps(
+            [
+                asking_sha256(language),
+                dict(SECTION_GUIDE),
                 RETRY_NOTE,
                 FACT_CHARS,
                 INTRO_FACT_CHARS,
-                MAX_OUTPUT_TOKENS,
-                MAX_SENTENCES,
-                sorted(TITLED_SECTIONS),
                 MAX_TITLE_CHARS,
+                NEAR_DUPLICATE_SHARE,
+                MIN_COVERAGE,
+                sorted(_FILLER),
+                _META.pattern,
+                _ABSENT.pattern,
                 FREE_PCA_DIMENSIONS,
                 FREE_MIN_CLUSTER_SIZE,
                 FREE_MIN_SAMPLES,
@@ -187,6 +218,11 @@ def prompt_sha256(language: Language) -> str:
                 FREE_SEED,
                 RESIDUAL_MIN_FACTS,
                 RESIDUAL_MIN_DOCUMENTS,
+                MANY_BOOKS,
+                LOW_RANK,
+                MECHANISM_P,
+                MECHANISM_MIN_PRODUCTS,
+                MECHANISMS_SHOWN,
             ],
             ensure_ascii=False,
             sort_keys=True,

@@ -30,7 +30,14 @@ from backend.ai.knowledge_dossier_body import (
     text_node,
     unique_nodes,
 )
-from backend.ai.knowledge_dossiers import DossierFact
+from backend.ai.knowledge_dossiers import (
+    LOW_RANK,
+    MANY_BOOKS,
+    MECHANISM_MIN_PRODUCTS,
+    MECHANISM_P,
+    MECHANISMS_SHOWN,
+    DossierFact,
+)
 from backend.ai.knowledge_relations import POSITIVE_RELATIONS, SAFETY_RELATIONS, USAGE_RELATIONS
 from backend.ai.knowledge_text import strip_diacritics
 from backend.core.texts import tr
@@ -73,15 +80,6 @@ _PUNCTUATION_END = re.compile(r"(?<=[.!?;])\s+")
 _LINE_START = re.compile(r"[ \t]*(?:[-*+\u2022\u25cf\u25aa]\s|\d{1,3}[.)]\s|#|\|)")
 _BOLD_LINE = re.compile(r"(?:\*\*|__)(?:(?!\*\*|__).)+(?:\*\*|__)[\s:.]*$")
 SENTENCE_CHARS = 400
-# What a condition's dossier shows beyond the top (plan D13, the user's thresholds of 2026-12-16):
-# a product many books link to the condition but ranked low ("many books, low rank"), one only a
-# single book links to it, and the properties and constituents its recommended products share
-# far more than the catalog does (a hypergeometric test).
-MANY_BOOKS = 3
-LOW_RANK = 10
-MECHANISM_P = 0.01
-MECHANISM_MIN_PRODUCTS = 3
-MECHANISMS_SHOWN = 5
 
 
 @dataclass(frozen=True)
