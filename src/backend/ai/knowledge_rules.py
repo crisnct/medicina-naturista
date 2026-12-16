@@ -15,8 +15,9 @@ from __future__ import annotations
 
 import math
 import random
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -62,13 +63,17 @@ PLANT_PARTS = frozenset({"flori", "fructe", "frunze", "radacina", "scoarta", "se
 MIN_PRODUCTS = 5
 MIN_DOCUMENTS = 5
 MIN_LIFT = 3.0
+# The false discovery rate of the rules (Benjamini-Hochberg over every body and conclusion with a
+# product in common, review D11): "5 of 300" with a rare conclusion passes the lift by chance.
+FDR_Q = 0.05
 # The z of the 95% Wilson interval the rules are ranked by.
 WILSON_Z = 1.96
 # Bumped when the meaning of a rule changes, so the published level 5 shows as outdated. 2: the
 # bodies' kinds and forms, the order by the lower bound of the confidence (plan 2026-12-12). 3: the
 # warnings come from the facts, about typed names too (plan 2026-12-14). 4: the distinct documents
-# are counted on the conclusion's side only (review P19). 5: no `unsafe` rules (review N7).
-RULES_VERSION = 5
+# are counted on the conclusion's side only (review P19). 5: no `unsafe` rules (review N7). 6: the
+# false discovery rate (FDR_Q, review D11).
+RULES_VERSION = 6
 # The hidden-pairs evaluation: the top of the ranked predictions, the books left out (each alone
 # supports at least this many uses), the share of the uses with several books hidden at random.
 TOP_K = 200
@@ -111,6 +116,9 @@ class Rule:
     predicted: tuple[str, ...]
     # The level-3 facts of the instances (their body and conclusion edges).
     facts: tuple[int, ...] = field(default=(), compare=False)
+    # The hypergeometric p-value of the instances: drawing the body's products at random from the
+    # products with a body, the chance of at least as many with the conclusion.
+    p_value: float = field(default=1.0, compare=False)
 
     @property
     def key(self) -> str:
@@ -219,7 +227,8 @@ def mine_rules(edges: Sequence[RuleEdge]) -> list[Rule]:
     # The base rate of a conclusion is counted over the products that have some body at all.
     universe = np.asarray(body_matrix.sum(axis=1)).ravel() > 0
     universe_size = int(universe.sum())
-    head_base = np.asarray(head_matrix[universe].sum(axis=0)).ravel() / max(universe_size, 1)
+    head_size = np.asarray(head_matrix[universe].sum(axis=0)).ravel()
+    head_base = head_size / max(universe_size, 1)
     body_size = np.asarray(body_matrix.sum(axis=0)).ravel()
     head_columns = list(heads.columns)
     kind_rows = {
@@ -239,6 +248,8 @@ def mine_rules(edges: Sequence[RuleEdge]) -> list[Rule]:
     body_columns = list(bodies.columns)
     body_rows, head_rows = _column_rows(body_matrix), _column_rows(head_matrix)
     rules: list[Rule] = []
+    # Per rule, the products with its conclusion among those with a body: its p-value's draws.
+    head_counts: list[int] = []
     for body_index, head_index, count in zip(support.row, support.col, support.data, strict=True):
         if count < MIN_PRODUCTS:
             continue
@@ -279,8 +290,53 @@ def mine_rules(edges: Sequence[RuleEdge]) -> list[Rule]:
                 tuple(sorted(facts)),
             )
         )
+        head_counts.append(int(head_size[head_index]))
+    rules = significant(rules, head_counts, universe_size, int(support.nnz))
     rules.sort(key=lambda rule: (-rule.confidence_low, -len(rule.products), rule.key))
     return rules
+
+
+# The rules that stay under the false discovery rate (Benjamini-Hochberg), each with its p-value:
+# `tests` counts every body and conclusion with a product in common. A pair under the other
+# thresholds is a test never kept, which only makes the cut stricter.
+def significant(
+    rules: Sequence[Rule], head_counts: Sequence[int], universe: int, tests: int
+) -> list[Rule]:
+    if not rules:
+        return []
+    from scipy.stats import hypergeom
+
+    p_values = hypergeom.sf(
+        [len(rule.products) - 1 for rule in rules],
+        universe,
+        head_counts,
+        [rule.body_products for rule in rules],
+    )
+    ranked = sorted(
+        (
+            replace(rule, p_value=float(p_value))
+            for rule, p_value in zip(rules, p_values, strict=True)
+        ),
+        key=lambda rule: (rule.p_value, rule.key),
+    )
+    kept = max(
+        (rank for rank, rule in enumerate(ranked, start=1) if rule.p_value <= FDR_Q * rank / tests),
+        default=0,
+    )
+    return ranked[:kept]
+
+
+# The (body, condition) uses the graph itself states, from a property or a constituent and without
+# conflict: a rule that concludes one only repeats it (trivial, review D11).
+def stated_uses(rows: Iterable[Sequence[Any]]) -> set[tuple[str, str]]:
+    return {
+        (src, dst)
+        for src, relation, dst, _, _, support, against, weight, against_weight in rows
+        if relation in POSITIVE_RELATIONS
+        and _kind(src) in BODY_KINDS
+        and support
+        and not contradicted(against, weight, against_weight)
+    }
 
 
 # The (product, condition) uses the `helps` rules predict, each scored by the surest rule that
@@ -300,22 +356,58 @@ def ranked_predictions(rules: Iterable[Rule]) -> list[tuple[str, str]]:
 
 @dataclass(frozen=True)
 class Holdout:
-    """One hidden set: the uses hidden and the rate a random ranking would find at TOP_K."""
+    """One hidden set: the uses hidden, those in the TOP_K predictions, those any rule predicts
+    (touched), those the popularity baseline puts in its TOP_K and the rate a random ranking would
+    find at TOP_K."""
 
     name: str
     hidden: int
     found: int
     random: float
+    touched: int = 0
+    popular: int = 0
+
+
+# The popularity baseline (preferential attachment, review D11): the unknown pairs of a product with
+# a body and a condition, by the product's known uses times the condition's known products, the
+# first TOP_K (ties by name).
+def _popular(
+    products: Iterable[str], conditions: Iterable[str], known: set[tuple[str, str]]
+) -> set[tuple[str, str]]:
+    rows, columns = sorted(products), sorted(conditions)
+    uses = Counter(product for product, _ in known)
+    named = Counter(condition for _, condition in known)
+    scores = np.outer(
+        np.array([uses[row] for row in rows], dtype=np.float64),
+        np.array([named[column] for column in columns], dtype=np.float64),
+    )
+    row_at = {row: index for index, row in enumerate(rows)}
+    column_at = {column: index for index, column in enumerate(columns)}
+    for product, condition in known:
+        if product in row_at and condition in column_at:
+            scores[row_at[product], column_at[condition]] = -1.0
+    best = np.argsort(-scores, axis=None, kind="stable")[:TOP_K]
+    return {
+        (rows[index // len(columns)], columns[index % len(columns)])
+        for index in best.tolist()
+        if scores.flat[index] >= 0
+    }
 
 
 def _evaluate(name: str, edges: Sequence[RuleEdge], hidden: set[tuple[str, str]]) -> Holdout:
-    rules = mine_rules(edges)
-    top = set(ranked_predictions(rules)[:TOP_K])
+    ranked = ranked_predictions(mine_rules(edges))
     known = {(edge.product, edge.target) for edge in edges if edge.relation in POSITIVE_RELATIONS}
     products = {edge.product for edge in edges if edge.relation in BODY_RELATIONS}
     conditions = {target for _, target in known} | {target for _, target in hidden}
     pool = len(products) * len(conditions) - len(known)
-    return Holdout(name, len(hidden), len(hidden & top), min(1.0, TOP_K / pool) if pool else 0.0)
+    return Holdout(
+        name,
+        len(hidden),
+        len(hidden & set(ranked[:TOP_K])),
+        min(1.0, TOP_K / pool) if pool else 0.0,
+        len(hidden & set(ranked)),
+        len(hidden & _popular(products, conditions, known)),
+    )
 
 
 def _uses(edges: Iterable[RuleEdge]) -> dict[tuple[str, str], set[str]]:
@@ -330,7 +422,9 @@ def _uses(edges: Iterable[RuleEdge]) -> dict[tuple[str, str], set[str]]:
 # at least HOLDOUT_MIN_PAIRS uses is left out in turn (its documents leave every edge; an edge left
 # without documents leaves the graph) and its own uses are looked for in the rules mined from the
 # rest; then HOLDOUT_SHARE of the uses with several books are removed at random. The random rate
-# is what a random ranking of the unknown (product, condition) pairs would find.
+# is what a random ranking of the unknown (product, condition) pairs would find; the popularity
+# baseline, a harder one, ranks them by how known their product and condition are. The macro recall
+# weighs every book alike: the pooled recall follows the large books (review D11).
 def holdout_recall(edges: Sequence[RuleEdge]) -> dict[str, Any]:
     uses = _uses(edges)
     alone: dict[str, set[tuple[str, str]]] = {}
@@ -367,12 +461,21 @@ def holdout_recall(edges: Sequence[RuleEdge]) -> dict[str, Any]:
     )
     hidden_total = sum(result.hidden for result in results)
     found_total = sum(result.found for result in results)
+    popular_total = sum(result.popular for result in results)
     summary: dict[str, Any] = {
         "top_k": TOP_K,
         "books": len(results),
         "books_hidden": hidden_total,
         "books_found": found_total,
         "books_recall": round(found_total / hidden_total, 4) if hidden_total else None,
+        "books_recall_macro": (
+            round(sum(result.found / result.hidden for result in results) / len(results), 4)
+            if results
+            else None
+        ),
+        "books_touched": sum(result.touched for result in results),
+        "books_popular": round(popular_total / hidden_total, 4) if hidden_total else None,
+        "books_precision": (round(found_total / (TOP_K * len(results)), 4) if results else None),
         # The books weighted by their hidden uses, like the recall.
         "books_random": (
             round(sum(result.random * result.hidden for result in results) / hidden_total, 4)
@@ -384,6 +487,8 @@ def holdout_recall(edges: Sequence[RuleEdge]) -> dict[str, Any]:
                 "document": result.name,
                 "hidden": result.hidden,
                 "found": result.found,
+                "touched": result.touched,
+                "popular": result.popular,
                 "random": round(result.random, 4),
             }
             for result in results
@@ -395,5 +500,8 @@ def holdout_recall(edges: Sequence[RuleEdge]) -> dict[str, Any]:
             "shared_found": shared_result.found,
             "shared_recall": round(shared_result.found / shared_result.hidden, 4),
             "shared_random": round(shared_result.random, 4),
+            "shared_touched": shared_result.touched,
+            "shared_popular": round(shared_result.popular / shared_result.hidden, 4),
+            "shared_precision": round(shared_result.found / TOP_K, 4),
         }
     return summary

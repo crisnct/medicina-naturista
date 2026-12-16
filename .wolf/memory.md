@@ -6604,3 +6604,5 @@ description: chronological action log per session, consolidated weekly
 | 14:28 | Edited src/backend/ai/knowledge_rules.py | 4→5 lines | ~112 |
 | 14:28 | Edited src/backend/ai/knowledge_l4.py | inline fix | ~19 |
 | 14:29 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~303 |
+| 14:39 | Edited src/backend/ai/knowledge_rules.py | modified stated_uses() | ~161 |
+| 14:42 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | " cu o concluzie rara trec" → " cu o concluzie rara trec" | ~429 |

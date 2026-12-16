@@ -54,7 +54,13 @@ from backend.ai.knowledge_l3 import (
     user_message,
 )
 from backend.ai.knowledge_repository import KnowledgeRepository, NewItem
-from backend.ai.knowledge_rules import Rule, holdout_recall, mine_rules, rule_edges
+from backend.ai.knowledge_rules import (
+    Rule,
+    holdout_recall,
+    mine_rules,
+    rule_edges,
+    stated_uses,
+)
 from backend.ai.knowledge_text import request_key, sha256_text
 from backend.ai.knowledge_theme_patterns import Finding, ThemeView, findings, rule_text
 from backend.ai.knowledge_themes import (
@@ -423,8 +429,9 @@ class ThemeBuild(StoppableBuild):
 
 
 # A rule as an item: about its condition (a state of the body is no catalog entity), listing its
-# instances' products and the condition in `keys`, so the chat finds it by either.
-def rule_item(rule: Rule, language: Language) -> NewItem:
+# instances' products and the condition in `keys`, so the chat finds it by either. A trivial rule
+# concludes a use its body states itself in the graph (review D11).
+def rule_item(rule: Rule, language: Language, trivial: bool = False) -> NewItem:
     condition = rule.target if rule.target.startswith("condition:") else None
     attributes = {
         "conclusion": rule.conclusion,
@@ -439,6 +446,8 @@ def rule_item(rule: Rule, language: Language) -> NewItem:
         "confidence_low": rule.confidence_low,
         "lift": rule.lift,
         "pca_confidence": rule.pca_confidence,
+        "p_value": rule.p_value,
+        "trivial": trivial,
         "predicted": list(rule.predicted),
     }
     return NewItem(
@@ -515,7 +524,7 @@ def write_review(
         lines += [
             f"{number}. [ ] useful [ ] trivial [ ] false: {rule_text(rule, language)}",
             f"   - confidence {rule.confidence} (at least {rule.confidence_low}), "
-            f"PCA confidence {rule.pca_confidence}",
+            f"PCA confidence {rule.pca_confidence}, p {rule.p_value:.1e}",
             f"   - products: {', '.join(key.split(':', 1)[-1] for key in rule.products)}",
             f"   - predicted ({len(predicted)}): "
             + ", ".join(predicted[:20])
@@ -524,7 +533,8 @@ def write_review(
     if holdout:
         lines += ["", "## Hidden pairs, per book left out", ""]
         lines += [
-            f"- {book['document']}: {book['found']} / {book['hidden']} (random {book['random']})"
+            f"- {book['document']}: {book['found']} / {book['hidden']} (touched {book['touched']}, "
+            f"popularity {book['popular']}, random {book['random']})"
             for book in holdout.get("per_book", ())
         ]
     path.write_text("\n".join(lines), encoding="utf-8")
@@ -707,12 +717,25 @@ def build_themes(
         began = mark = time.monotonic()
         edges = rule_edges(repository.product_edges(int(level_one)))
         rules = mine_rules(edges)
+        stated = stated_uses(
+            [
+                *repository.graph_edges(int(level_one), "property:%"),
+                *repository.graph_edges(int(level_one), "constituent:%"),
+            ]
+        )
         counters["rules_mining_seconds"] = round(time.monotonic() - mark, 1)
         mark = time.monotonic()
         rule_ids = repository.write_rules(
             run_id,
             language,
-            [(rule.key, rule_item(rule, language), rule.facts) for rule in rules],
+            [
+                (
+                    rule.key,
+                    rule_item(rule, language, (rule.body, rule.target) in stated),
+                    rule.facts,
+                )
+                for rule in rules
+            ],
             build.units_done,
             counters,
         )
@@ -723,6 +746,7 @@ def build_themes(
         counters["rules"] = {
             **Counter(rule.conclusion for rule in rules),
             "predictions": sum(len(rule.predicted) for rule in rules),
+            "trivial": sum((rule.body, rule.target) in stated for rule in rules),
             "edges": len(edges),
         }
         # The per-book figures name documents: only the aggregates go into the counters.

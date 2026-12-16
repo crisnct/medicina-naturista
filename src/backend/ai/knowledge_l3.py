@@ -112,6 +112,7 @@ def prompt_sha256(language: Language) -> str:
                 rules.MIN_PRODUCTS,
                 rules.MIN_DOCUMENTS,
                 rules.MIN_LIFT,
+                rules.FDR_Q,
                 rules.WILSON_Z,
                 sorted(rules.BODY_KINDS),
                 sorted(rules.PREPARATION_FORMS),
