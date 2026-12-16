@@ -31,6 +31,8 @@ from backend.ai.knowledge_dossiers import (
     FREE_MIN_SAMPLES,
     FREE_PCA_DIMENSIONS,
     FREE_SEED,
+    RESIDUAL_MIN_DOCUMENTS,
+    RESIDUAL_MIN_FACTS,
     DossierFact,
 )
 from backend.ai.knowledge_text import fold_name
@@ -225,6 +227,31 @@ def unlinked_subjects(
         UnlinkedSubject(spelled[folded], count, len(found[folded]))
         for folded, count in sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))
     ]
+
+
+# The facts no group took, by their unlinked product (plan D14): one group per product with at
+# least RESIDUAL_MIN_FACTS facts from RESIDUAL_MIN_DOCUMENTS documents, as (its name as level 3
+# wrote it first, its facts), most facts first. `documents` maps each fragment hash to its document.
+def residual_groups(
+    facts: Iterable[DossierFact], documents: Mapping[str, str]
+) -> list[tuple[str, list[DossierFact]]]:
+    spelled: dict[str, str] = {}
+    members: dict[str, list[DossierFact]] = defaultdict(list)
+    for fact in facts:
+        name = " ".join(fact.subject.split())
+        if not name or fact.subject_type not in PRODUCT_TYPES:
+            continue
+        folded = fold_name(name)
+        spelled.setdefault(folded, name)
+        members[folded].append(fact)
+    found = [
+        (spelled[folded], items)
+        for folded, items in members.items()
+        if len(items) >= RESIDUAL_MIN_FACTS
+        and len({documents[sha] for fact in items for sha in fact.sources if sha in documents})
+        >= RESIDUAL_MIN_DOCUMENTS
+    ]
+    return sorted(found, key=lambda pair: (-len(pair[1]), fold_name(pair[0])))
 
 
 @dataclass(frozen=True)

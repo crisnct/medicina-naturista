@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T09:32:06.414Z
-> Files: 1016 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T09:45:02.324Z
+> Files: 1018 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -612,10 +612,12 @@
 
 - `esantion.py` — F0 of plan L4: a fixed sample of run 104 (30 conditions with an introduction, 30 products, 30 (~439 tok)
 - `grupare.py` — F6 of plan L4: the free facts' grouping constants, on the published RO level 3 (read-only, CPU). (~1161 tok)
+- `marja.py` — D14 of the review 2026-12-15: the margin between the first and the second routed condition. (~991 tok)
 - `masura.py` — Read-only: the numbers of plan L4's table 1.1, for a stored level 4 run or for the plans the code (~3009 tok)
 - `README.md` — Project documentation (~377 tok)
 - `rutare.py` — F7 of plan L4: which text a condition dossier's vector is made of, measured on rutare.tsv. (~1500 tok)
 - `rutare.tsv` (~1199 tok)
+- `suprapunere.py` — D14 of the review 2026-12-15: how much of a dossier sentence its cited facts cover. (~1152 tok)
 
 ## aiWork/l4-review/
 

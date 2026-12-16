@@ -49,6 +49,7 @@ from backend.ai.knowledge_dossier_free import (
     group_facts,
     group_unit,
     is_free,
+    residual_groups,
     unlinked_subjects,
 )
 from backend.ai.knowledge_dossier_product import product_dossier
@@ -740,9 +741,44 @@ def free_plans(
                 footer=footer,
             )
         )
+    # The facts no group took, one computed dossier per unlinked product (plan D14), no model.
+    grouped = {item_id for ids in grouping["groups"] for item_id in ids}
+    left = [fact for fact in facts if fact.item_id not in grouped]
+    residual = residual_groups(left, documents)
+    for name, members in residual:
+        unit = group_unit(members)
+        dossier = free_dossier(members)
+        shas = {sha for fact in members for sha in fact.sources}
+        footer = tr(
+            "conversation.knowledge_dossier_free_counts",
+            facts=len(members),
+            documents=len({documents[sha] for sha in shas if sha in documents}),
+            fragments=len(shas),
+        )
+        plans.append(
+            _plan(
+                Subject(unit, "free", unit, name),
+                (),
+                [],
+                dossier.sections,
+                members,
+                len(shas),
+                {
+                    "relations": dict(Counter(fact.relation for fact in members)),
+                    "residual": True,
+                },
+                dossier.fact_ids,
+                footer=footer,
+            )
+        )
     return FreeGrouping(
         plans,
-        {"free_facts": len(facts), **grouping["counters"]},
+        {
+            "free_facts": len(facts),
+            **grouping["counters"],
+            "residual_dossiers": len(residual),
+            "residual_facts": sum(len(members) for _name, members in residual),
+        },
         unlinked_subjects(facts, documents),
     )
 

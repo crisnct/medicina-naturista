@@ -46,6 +46,10 @@ FREE_MIN_CLUSTER_SIZE = 5
 FREE_MIN_SAMPLES = 3
 FREE_ATTACH_COSINE = 0.65
 FREE_SEED = 20261130
+# The facts left out of every group still make a dossier of their own unlinked product (plan D14,
+# the user's thresholds of 2026-12-16): at least this many facts from this many documents.
+RESIDUAL_MIN_FACTS = 5
+RESIDUAL_MIN_DOCUMENTS = 2
 
 # The sections the model writes, with what each holds; the guide is part of the model's message (and
 # so of the cache key). Every dossier is computed from the data (knowledge_dossier_condition,
@@ -90,6 +94,29 @@ _META = re.compile(
 # common (Jaccard of the first five letters of the words of four letters or more) say the same.
 NEAR_DUPLICATE_SHARE = 0.6
 _WORD = re.compile(r"[a-z]{4,}")
+# A level 4 sentence must take at least this share of its words (as near_duplicate, without
+# _FILLER) from the facts it cites, their qualifiers included (plan D14). Measured on run 160: of
+# 9,454 sentences 16 fall below, about half of them false ("these facts are in 2 documents", a
+# sentence in English); the rest of the false ones say only what is missing (_ABSENT).
+MIN_COVERAGE = 0.2
+_FILLER = frozenset(
+    word[:5]
+    for word in (
+        "acest acesta aceasta aceea aceia aceste acestea astfel care este sunt poate pentru despre "
+        "dintr printr dupa intre fiind precum folosit utilizat mentionat continut inclus asociat "
+        "fapte surse putea avea fost foarte multe mult unor unei unui catre doua trei"
+    ).split()
+)
+# A sentence that says only what the facts do not give (on the text without diacritics, lower
+# case): run 160 kept "Nu sunt specificate doze...", "X nu contine parti sau forme".
+_ABSENT = re.compile(
+    r"\bnu (?:sunt|este|se|au fost) (?:specificat|mentionat|indicat|precizat|mentioneaza|"
+    r"precizeaza|indica|specifica)\w*"
+    r"|\bnu (?:contine|are|au) (?:parti|forme|doze|informatii)\b"
+    r"|\blipsit\w* de (?:parti|forme|doze|informatii)\b"
+    r"|\bnu exista informatii\b"
+    r"|\b(?:not|never) (?:specified|mentioned|given|stated)\b|\bno information\b"
+)
 
 
 def system_prompt(language: Language) -> str:
@@ -158,6 +185,8 @@ def prompt_sha256(language: Language) -> str:
                 FREE_MIN_SAMPLES,
                 FREE_ATTACH_COSINE,
                 FREE_SEED,
+                RESIDUAL_MIN_FACTS,
+                RESIDUAL_MIN_DOCUMENTS,
             ],
             ensure_ascii=False,
             sort_keys=True,
@@ -382,6 +411,25 @@ def _stems(text: str) -> set[str]:
     return {word[:5] for word in _WORD.findall(strip_diacritics(text).casefold())}
 
 
+# The share of a sentence's words its cited facts hold (their statement, ends and qualifiers);
+# 1.0 for a sentence of filler words only.
+def coverage(text: str, facts: Iterable[DossierFact]) -> float:
+    own = _stems(text) - _FILLER
+    if not own:
+        return 1.0
+    held = set().union(
+        *(
+            _stems(" ".join([fact.subject, fact.object, fact.body, *(v for _k, v in fact.values)]))
+            for fact in facts
+        )
+    )
+    return len(own & held) / len(own)
+
+
+def says_absence(text: str) -> bool:
+    return _ABSENT.search(strip_diacritics(text).casefold()) is not None
+
+
 # The same words say the same whatever they cite; with `single` (an introduction) so do two
 # sentences on the same one fact.
 def near_duplicate(sentence: Sentence, kept: Iterable[Sentence], single: bool = False) -> bool:
@@ -421,7 +469,8 @@ def group_title(
 
 # The answer to one request, kept sentence by sentence: a sentence needs a valid citation (a given
 # fact's number) and may name only catalog entities that the subject or its cited facts name. With `plain` (level 4) a
-# sentence about the facts or sources, or one nearly the same as a kept one, is dropped too.
+# sentence about the facts or sources, one saying only what is missing, one its cited facts cover
+# below MIN_COVERAGE, or one nearly the same as a kept one, is dropped too.
 def parse_answer(
     content: str,
     request: DossierRequest,
@@ -467,6 +516,9 @@ def parse_answer(
             if plain and talks_about_sources(text):
                 parsed.count("sentences_meta")
                 continue
+            if plain and says_absence(text):
+                parsed.count("sentences_absent")
+                continue
             numbers: list[int] = []
             allowed = {subject_key}
             for number in item.get("facts") or []:
@@ -479,6 +531,11 @@ def parse_answer(
                 continue
             if set(linker.terms_in(text)) - allowed:
                 parsed.count("sentences_unsupported_name")
+                continue
+            if plain and (
+                coverage(text, (request.facts[number - 1] for number in numbers)) < MIN_COVERAGE
+            ):
+                parsed.count("sentences_uncovered")
                 continue
             if language == "ro":
                 text = strip_diacritics(text)

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T09:32:06.414Z",
-    "fileCount": 1016,
+    "lastScanned": "2026-12-16T09:45:02.324Z",
+    "fileCount": 1018,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "7e1284dd93dc138947a54634ccc0332251b8d03f10aa0253e2a5af445192ef4e",
-    "storeUpdatedAt": "2026-12-16T09:32:06.477Z",
-    "rootHash": "6dd44c2867d1f4d9"
+    "renderedHash": "3244e22841a612093fc2cc1fc81e0fcd395385329f30e01c758b69058be0eaaa",
+    "storeUpdatedAt": "2026-12-16T09:45:02.337Z",
+    "rootHash": "72c4be4a68a89cf8"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -30486,6 +30486,49 @@
       "mtimeMs": 1797413525526.709,
       "updatedAt": "2026-12-16T09:32:06.410Z",
       "source": "hook"
+    },
+    "aiWork/l4-referinta/suprapunere.py": {
+      "description": "D14 of the review 2026-12-15: how much of a dossier sentence its cited facts cover.",
+      "tokens": 1152,
+      "hash": "a66a5462842f404e",
+      "size": 4032,
+      "mtimeMs": 1797414247930.3552,
+      "updatedAt": "2026-12-16T09:44:08.756Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "stems",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 38,
+          "tokens": 48
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 93,
+          "tokens": 758
+        }
+      ]
+    },
+    "aiWork/l4-referinta/marja.py": {
+      "description": "D14 of the review 2026-12-15: the margin between the first and the second routed condition.",
+      "tokens": 991,
+      "hash": "b83dc65fafb5060c",
+      "size": 3468,
+      "mtimeMs": 1797414302093.6653,
+      "updatedAt": "2026-12-16T09:45:02.323Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 79,
+          "tokens": 631
+        }
+      ]
     }
   },
   "preamble": [

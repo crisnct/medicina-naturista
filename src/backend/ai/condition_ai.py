@@ -245,32 +245,41 @@ def identify_conditions(resolved: ResolvedQuery) -> AIConditionResult:
 # entry's canonical name (what the index carries for P1/P2) and keeps the AI's
 # terms next to the entry's own; otherwise the AI's name stands as it is.
 # Segments the AI did not name (or that already name a condition) stay as they are.
+def _answer_condition(answer: Mapping[str, Any]) -> Condition:
+    terms = [str(term) for term in answer["terms"]]
+    known = _dictionary_condition(terms)
+    if known is not None:
+        name, merged = known.name, [*known.terms, *terms]
+    else:
+        name, merged = str(answer["name"]), terms
+    unique: dict[str, str] = {}
+    for term in merged:
+        unique.setdefault(_normalize(term), term)
+    return Condition(name, tuple(unique.values()))
+
+
+# A segment may get several answers (the dossier routing's two closest conditions, plan D14).
 def with_ai_conditions(resolved: ResolvedQuery, answers: Any) -> ResolvedQuery:
-    by_index = {
-        answer["index"]: answer
-        for answer in answers or ()
-        if isinstance(answer, Mapping) and isinstance(answer.get("index"), int)
-    }
+    by_index: dict[int, list[Mapping[str, Any]]] = {}
+    for answer in answers or ():
+        if isinstance(answer, Mapping) and isinstance(answer.get("index"), int):
+            by_index.setdefault(answer["index"], []).append(answer)
     if not by_index:
         return resolved
     segments: list[QuerySegment] = []
     for position, segment in enumerate(resolved.segments, start=1):
-        answer = by_index.get(position)
-        if answer is None or segment.conditions:
+        found = by_index.get(position)
+        if not found or segment.conditions:
             segments.append(segment)
             continue
-        terms = [str(term) for term in answer["terms"]]
-        known = _dictionary_condition(terms)
-        if known is not None:
-            name, merged = known.name, [*known.terms, *terms]
-        else:
-            name, merged = str(answer["name"]), terms
-        unique: dict[str, str] = {}
-        for term in merged:
-            unique.setdefault(_normalize(term), term)
-        condition = Condition(name, tuple(unique.values()))
+        conditions: dict[str, Condition] = {}
+        for answer in found:
+            condition = _answer_condition(answer)
+            conditions.setdefault(condition.name, condition)
         segments.append(
-            QuerySegment(segment.text, (condition,), remainder="", whole_condition=True)
+            QuerySegment(
+                segment.text, tuple(conditions.values()), remainder="", whole_condition=True
+            )
         )
     return ResolvedQuery(tuple(segments))
 

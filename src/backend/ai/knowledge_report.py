@@ -56,6 +56,12 @@ logger = logging.getLogger("naturist.knowledge_report")
 # cand urinez" -> Cistita 0.64, "am nasul infundat si ma doare fruntea" -> Sinuzita 0.544);
 # messages without a condition peak at 0.51 ("cum se prepara o tinctura", "buna ziua").
 ROUTE_MIN_COSINE = 0.53
+# The second closest dossier is routed too when it also reaches ROUTE_MIN_COSINE within this
+# margin of the first (plan D14, the user's choice of 2026-12-16). On the 60 labelled messages of
+# aiWork/l4-referinta (run 160) the right condition is then among the routed ones in 32 instead of
+# 25 ("tusesc de doua saptamani": Tuse convulsiva 0.566, Tuse 0.555), with a second, unrelated
+# one in 15; none of the 20 messages without a condition is routed.
+ROUTE_BOTH_MARGIN = 0.02
 CONDITION_PREFIX = "condition:"
 HERB_PREFIX = "herb:"
 # The routing backend named in the result and the logs.
@@ -66,14 +72,14 @@ SELECT run_id FROM knowledge_runs WHERE language = %s AND level = %s AND is_acti
 """
 # Only a run embedded with the index's model has vectors comparable with the message's.
 _EMBEDDED_RUN_SQL = _ACTIVE_RUN_SQL + " AND counters->>'embedding_model' = %s"
-# The closest condition dossier, exactly (a run has ~1,300 of them).
+# The two closest condition dossiers, exactly (a run has ~1,300 of them).
 _ROUTE_SQL = """
 SELECT subject_key, -(embedding <#> %(vector)s::halfvec) AS cosine
 FROM knowledge_items
 WHERE run_id = %(run)s AND kind = 'dossier' AND subject_key LIKE 'condition:%%'
   AND embedding IS NOT NULL
 ORDER BY embedding <#> %(vector)s::halfvec, item_id
-LIMIT 1
+LIMIT 2
 """
 _DOSSIERS_SQL = """
 SELECT subject_key, body FROM knowledge_items
@@ -117,7 +123,7 @@ def _language(profile: ProfilePayload) -> Language:
 
 # The segments of `resolved` without a condition, each compared with the condition dossiers of the
 # published level 4 run; a segment whose closest dossier reaches ROUTE_MIN_COSINE gets that
-# condition, as an answer shaped like the condition AI's ({"index", "name", "terms"}), so search,
+# condition (and the second closest within ROUTE_BOTH_MARGIN), as an answer shaped like the condition AI's ({"index", "name", "terms"}), so search,
 # chat and PDF treat it like any identified condition (condition_ai.with_ai_conditions()).
 def route_condition_dossiers(resolved: ResolvedQuery) -> AIConditionResult:
     pending = [
@@ -143,12 +149,21 @@ def route_condition_dossiers(resolved: ResolvedQuery) -> AIConditionResult:
             for (index, _text), raw in zip(pending, vectors, strict=True):
                 vector = np.asarray(raw, dtype=np.float32)
                 vector /= np.linalg.norm(vector)
-                row = connection.execute(_ROUTE_SQL, {"vector": vector, "run": run}).fetchone()
-                if row is None:
+                rows = connection.execute(_ROUTE_SQL, {"vector": vector, "run": run}).fetchall()
+                if not rows:
                     continue
-                cosines.append(f"{float(row[1]):.3f}")
-                if float(row[1]) >= ROUTE_MIN_COSINE:
-                    name = str(row[0])[len(CONDITION_PREFIX) :]
+                first = float(rows[0][1])
+                cosines.append(f"{first:.3f}")
+                if first < ROUTE_MIN_COSINE:
+                    continue
+                routed = [rows[0][0]]
+                if len(rows) > 1 and (
+                    float(rows[1][1]) >= ROUTE_MIN_COSINE
+                    and first - float(rows[1][1]) < ROUTE_BOTH_MARGIN
+                ):
+                    routed.append(rows[1][0])
+                for key in routed:
+                    name = str(key)[len(CONDITION_PREFIX) :]
                     answers.append({"index": index, "name": name, "terms": [name]})
     except Exception as exc:
         logger.warning("condition_routing_failed type=%s", type(exc).__name__)
