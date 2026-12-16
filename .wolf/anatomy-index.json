@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T08:40:30.506Z",
-    "fileCount": 1013,
+    "lastScanned": "2026-12-16T08:49:04.768Z",
+    "fileCount": 1014,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "73b1469bac6dba0baba90bbf3aa90225cd5adb814f94e98134c8282382d67c1a",
-    "storeUpdatedAt": "2026-12-16T08:40:30.520Z",
-    "rootHash": "da24619b094626af"
+    "renderedHash": "ec59d6711c40b73c405cff7dee890d9da93f51e87b55cfadf528f1c0767fd946",
+    "storeUpdatedAt": "2026-12-16T08:49:04.835Z",
+    "rootHash": "03a91c46188c4794"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -29954,11 +29954,11 @@
     },
     "aiPlans/2026-12-15-revizuire-l0-l7-constatari.md": {
       "description": "Revizuire L0-L7: constatari si propuneri",
-      "tokens": 15082,
-      "hash": "0133526ccf4bfa1a",
-      "size": 60552,
-      "mtimeMs": 1797336050293.468,
-      "updatedAt": "2026-12-15T12:00:50.551Z",
+      "tokens": 19910,
+      "hash": "4ed6663534e3d05b",
+      "size": 79926,
+      "mtimeMs": 1797410943885.1377,
+      "updatedAt": "2026-12-16T08:49:04.765Z",
       "source": "hook"
     },
     "src/backend/migrations/090_herb_positive_pair_state.sql": {
@@ -30336,6 +30336,94 @@
       "mtimeMs": 1797409512022.4194,
       "updatedAt": "2026-12-16T08:25:12.862Z",
       "source": "hook"
+    },
+    "src/scripts/knowledge_dossiers_build.py": {
+      "description": "Level 4 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts.",
+      "tokens": 9501,
+      "hash": "06f1748a41d7580d",
+      "size": 33254,
+      "mtimeMs": 1797410914460.4941,
+      "updatedAt": "2026-12-16T08:48:35.310Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "request_tokens",
+          "kind": "fn",
+          "startLine": 105,
+          "endLine": 109,
+          "tokens": 42
+        },
+        {
+          "name": "_Slot",
+          "kind": "class",
+          "startLine": 110,
+          "endLine": 127,
+          "tokens": 196
+        },
+        {
+          "name": "merge_quotes",
+          "kind": "fn",
+          "startLine": 128,
+          "endLine": 140,
+          "tokens": 206
+        },
+        {
+          "name": "source_generations",
+          "kind": "fn",
+          "startLine": 141,
+          "endLine": 165,
+          "tokens": 342
+        },
+        {
+          "name": "sample_plans",
+          "kind": "fn",
+          "startLine": 166,
+          "endLine": 184,
+          "tokens": 154
+        },
+        {
+          "name": "DossierBuild",
+          "kind": "class",
+          "startLine": 185,
+          "endLine": 491,
+          "tokens": 3798
+        },
+        {
+          "name": "write_review",
+          "kind": "fn",
+          "startLine": 492,
+          "endLine": 543,
+          "tokens": 640
+        },
+        {
+          "name": "step_seconds",
+          "kind": "fn",
+          "startLine": 544,
+          "endLine": 552,
+          "tokens": 121
+        },
+        {
+          "name": "grouped_free",
+          "kind": "fn",
+          "startLine": 553,
+          "endLine": 573,
+          "tokens": 224
+        },
+        {
+          "name": "write_unlinked",
+          "kind": "fn",
+          "startLine": 574,
+          "endLine": 581,
+          "tokens": 111
+        },
+        {
+          "name": "build_dossiers",
+          "kind": "fn",
+          "startLine": 582,
+          "endLine": 771,
+          "tokens": 2158
+        }
+      ]
     }
   },
   "preamble": [

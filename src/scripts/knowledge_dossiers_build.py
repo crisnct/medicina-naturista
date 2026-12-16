@@ -601,9 +601,13 @@ def build_dossiers(
         repository.delete_sample_runs(language, LEVEL)
     else:
         run = repository.resumable_run(language, LEVEL, choice, prompt_sha, size)
-        if run is not None and run.counters.get("l1_run_id") != level_one.run_id:
+        # A paused run resumes only on the same inputs: its dossiers already written keep the
+        # rankings, safety and index they were read from.
+        if run is not None and any(
+            run.counters.get(name) != value for name, value in generations.items()
+        ):
             logger.info(
-                "knowledge_not_resumed language=%s run=%s (other level 3)", language, run.run_id
+                "knowledge_not_resumed language=%s run=%s (other inputs)", language, run.run_id
             )
             run = None
         active = repository.active_run(language, LEVEL)
