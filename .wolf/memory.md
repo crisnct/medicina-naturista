@@ -2163,3 +2163,6 @@ description: chronological action log per session, consolidated weekly
 | 00:22 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~57 |
 <!-- session:MWU4NjE4MzAtNGU3OC00Mzg1LTgwYzktM2QyZTUzZTFmNDg5 -->
 | 2026-12-16T22:23:42.492Z | L5 run 163 failed the stability gate at 0.675 (first full run of the D12 measure); user lowered MIN_STABILITY to 0.65, README gate text updated | src/backend/ai/knowledge_themes.py,README.md | ruff and mypy pass; L5 not rerun |
+| 00:26 | Edited src/backend/ai/knowledge_repository.py | 1→2 lines | ~36 |
+<!-- session:MWU4NjE4MzAtNGU3OC00Mzg1LTgwYzktM2QyZTUzZTFmNDg5 -->
+| 2026-12-16T22:26:33.463Z | L5 run 164 crashed reading cached name vectors: pgvector returns Vector objects, np.asarray(dtype=float32) fails; term_vectors now selects embedding::real[] like the other repository reads. Same path serves L3 consolidation (42,709 cached vectors) | src/backend/ai/knowledge_repository.py | ruff, format and mypy pass; not rerun |

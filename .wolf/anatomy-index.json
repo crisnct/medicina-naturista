@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T22:22:37.325Z",
+    "lastScanned": "2026-12-16T22:26:10.487Z",
     "fileCount": 1034,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "da6b2a2c33adc394069033191db9d06d0dbfe9842a7353b2462077d904867164",
-    "storeUpdatedAt": "2026-12-16T22:22:37.338Z",
-    "rootHash": "cabc7b5a0456a48f"
+    "renderedHash": "e97766e9503b7d4e19acac1d6b4374b241a8bcb306d921322f833818336a27a2",
+    "storeUpdatedAt": "2026-12-16T22:26:10.500Z",
+    "rootHash": "828270f92dac435e"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -15813,11 +15813,11 @@
     },
     "src/backend/ai/knowledge_repository.py": {
       "description": "Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047).",
-      "tokens": 23266,
-      "hash": "71babfbf6d817a8f",
-      "size": 81428,
-      "mtimeMs": 1797451048761.6714,
-      "updatedAt": "2026-12-16T19:57:29.022Z",
+      "tokens": 23272,
+      "hash": "a3f30606cbb96f94",
+      "size": 81452,
+      "mtimeMs": 1797459970221.357,
+      "updatedAt": "2026-12-16T22:26:10.486Z",
       "source": "hook",
       "symbols": [
         {
@@ -15887,8 +15887,8 @@
           "name": "KnowledgeRepository",
           "kind": "class",
           "startLine": 177,
-          "endLine": 1741,
-          "tokens": 20976
+          "endLine": 1742,
+          "tokens": 20982
         }
       ]
     },

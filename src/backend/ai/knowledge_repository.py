@@ -653,7 +653,8 @@ class KnowledgeRepository:
     # The stored vectors of the names level 3 embedded (migration 092), by passage text.
     def term_vectors(self, model: str, texts: Sequence[str]) -> dict[str, np.ndarray]:
         rows = self._connection.execute(
-            "SELECT text, embedding FROM knowledge_term_vectors WHERE model = %s AND text = ANY(%s)",
+            "SELECT text, embedding::real[] FROM knowledge_term_vectors"
+            " WHERE model = %s AND text = ANY(%s)",
             (model, list(texts)),
         ).fetchall()
         return {text: np.asarray(vector, dtype=np.float32) for text, vector in rows}
