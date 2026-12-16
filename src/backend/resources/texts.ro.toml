@@ -1224,6 +1224,28 @@ knowledge_l4_reason_risk = "sursele spun că {product} interacționează cu {ter
 # Parameters: condition, product, warning
 knowledge_l4_warning_conflict = "Corpusul menționează favorabil {product} la {condition}, dar avertismentul existent al produsului (cunoștințe ale modelului, nu din surse) spune: „{warning}”."
 knowledge_l4_warning_conflict_source = "Corpusul menționează favorabil {product} la {condition}, dar avertismentul existent al produsului (dintr-o sursă documentară, nu din corpus) spune: „{warning}”."
+# Parameters: condition, product, reasons
+knowledge_l6_connection = "{product} ar putea ajuta la {condition}: {reasons}."
+# Parameters: condition, term, via
+knowledge_l6_reason_property_via = "are proprietatea {term}, ca și {via}, iar {via} se folosește la {condition}"
+# Parameters: condition, term
+knowledge_l6_reason_property = "are proprietatea {term}, care ajută la {condition}"
+# Parameters: condition, term, via
+knowledge_l6_reason_constituent_via = "conține {term}, ca și {via}, iar {via} se folosește la {condition}"
+# Parameters: condition, term
+knowledge_l6_reason_constituent = "conține {term}, care se folosește la {condition}"
+# Parameters: condition, term, via
+knowledge_l6_reason_effect_via = "acționează asupra {term} la fel ca {via}, iar {via} se folosește la {condition}"
+# Parameters: condition, term
+knowledge_l6_reason_effect = "acționează asupra {term}, legat de {condition}"
+# Parameters: condition, term
+knowledge_l6_reason_analog = "seamănă cu {term}, care se folosește la {condition}"
+# Parameters: condition, term
+knowledge_l6_reason_symptom = "ajută la {term}, legat de {condition}"
+# Parameters: condition, term
+knowledge_l6_reason_rule = "o regulă a surselor leagă {term} de {condition}"
+# Parameters: condition, term
+knowledge_l6_reason_other = "este legat de {condition} prin {term}"
 # Parameters: condition, products, terms
 knowledge_l4_gap = "Întrebare deschisă: sursele spun că {terms} ajută la {condition}, dar niciunul dintre cele {products} produse legate de {condition} nu are aceste proprietăți sau constituenți."
 # Parameters: body, count, name, names

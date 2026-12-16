@@ -1195,6 +1195,28 @@ knowledge_l4_reason_risk = "the sources say that {product} interacts with {term}
 # Parameters: condition, product, warning
 knowledge_l4_warning_conflict = "The corpus mentions {product} favorably for {condition}, but the product's existing warning (model knowledge, not from the sources) says: \"{warning}\"."
 knowledge_l4_warning_conflict_source = "The corpus mentions {product} favorably for {condition}, but the product's existing warning (from a documentary source, not from the corpus) says: \"{warning}\"."
+# Parameters: condition, product, reasons
+knowledge_l6_connection = "{product} could help with {condition}: {reasons}."
+# Parameters: condition, term, via
+knowledge_l6_reason_property_via = "it has the property {term}, as {via} does, and {via} is used for {condition}"
+# Parameters: condition, term
+knowledge_l6_reason_property = "it has the property {term}, which helps with {condition}"
+# Parameters: condition, term, via
+knowledge_l6_reason_constituent_via = "it contains {term}, as {via} does, and {via} is used for {condition}"
+# Parameters: condition, term
+knowledge_l6_reason_constituent = "it contains {term}, which is used for {condition}"
+# Parameters: condition, term, via
+knowledge_l6_reason_effect_via = "it acts on {term} as {via} does, and {via} is used for {condition}"
+# Parameters: condition, term
+knowledge_l6_reason_effect = "it acts on {term}, linked to {condition}"
+# Parameters: condition, term
+knowledge_l6_reason_analog = "it resembles {term}, which is used for {condition}"
+# Parameters: condition, term
+knowledge_l6_reason_symptom = "it helps with {term}, linked to {condition}"
+# Parameters: condition, term
+knowledge_l6_reason_rule = "a rule of the sources links {term} to {condition}"
+# Parameters: condition, term
+knowledge_l6_reason_other = "it is linked to {condition} through {term}"
 # Parameters: condition, products, terms
 knowledge_l4_gap = "Open question: the sources say that {terms} help with {condition}, but none of the {products} products linked to {condition} has these properties or constituents."
 # Parameters: body, count, name, names

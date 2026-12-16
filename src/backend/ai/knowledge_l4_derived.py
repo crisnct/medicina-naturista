@@ -18,15 +18,18 @@ from backend.ai.knowledge_l4 import (
     ADVICE_WORDS,
     EXCESS_WORDS,
     GAPS,
+    MAX_CHAINS_PICKED,
     MAY_CAUSE_WORDS,
     OUTPUT_VERSION,
     PATH_PRECAUTIONS,
     WARNING_CONFLICTS,
+    CandidateInput,
+    Sample,
     display_key,
     plain,
     unit_key,
 )
-from backend.ai.knowledge_l4_chains import Evidence, name_of
+from backend.ai.knowledge_l4_chains import Chain, Evidence, name_of
 from backend.ai.knowledge_l4_validation import normalized
 from backend.ai.knowledge_lbd import Graph, Scores
 from backend.ai.knowledge_relations import POSITIVE_RELATIONS
@@ -138,6 +141,61 @@ def _against(text: str, condition: str, linker: CatalogLinker) -> bool:
     return any(
         not MAY_CAUSE_WORDS.search(sentence) or ADVICE_WORDS.search(sentence)
         for sentence in map(normalized, naming)
+    )
+
+
+# The patterns a connection's reason is worded by, and those worded with the other product that
+# carries the chain to the condition.
+_REASONS = {"P": "property", "K": "constituent", "M": "effect", "N": "analog", "KGE": "analog"}
+_REASONS.update({"S": "symptom", "R": "rule"})
+_THROUGH = frozenset({"P", "K", "M"})
+
+
+def _reason(
+    chain: Chain, product: str, condition: str, linker: CatalogLinker, language: Language
+) -> str:
+    name = _REASONS.get(chain.pattern, "other")
+    last = chain.links[-1] if chain.links else None
+    via = chain.via or (
+        last.src
+        if last is not None and last.src.startswith("herb:") and last.src != product
+        else ""
+    )
+    params = {
+        "term": display_key(chain.term, linker, language),
+        "condition": display_key(condition, linker, language),
+    }
+    carrier = display_key(via, linker, language) if via else ""
+    # A constituent that is a product itself ("vitamina A") is no other product carrying it.
+    if chain.pattern in _THROUGH and carrier and carrier != params["term"]:
+        return _t(language, f"knowledge_l6_reason_{name}_via", via=carrier, **params)
+    return _t(language, f"knowledge_l6_reason_{name}", **params)
+
+
+# A connection worded by the code from its chains (plan 2026-12-15, X1): the model only picked up to
+# three of the chains the code had built and ordered, and worded them. The first chains that may
+# stand alone are taken (the first chain when none may), each one reason, in the run's language.
+def connection_sample(
+    candidate: CandidateInput, linker: CatalogLinker, language: Language
+) -> Sample:
+    numbered = list(enumerate(candidate.chains, start=1))
+    picked = [(number, chain) for number, chain in numbered if chain.specific]
+    picked = picked[:MAX_CHAINS_PICKED] or numbered[:1]
+    reasons = dict.fromkeys(
+        _reason(chain, candidate.product, candidate.condition, linker, language)
+        for _, chain in picked
+    )
+    statement = _t(
+        language,
+        "knowledge_l6_connection",
+        product=display_key(candidate.product, linker, language),
+        condition=display_key(candidate.condition, linker, language),
+        reasons="; ".join(reasons),
+    )
+    return Sample(
+        statement=statement[:1].upper() + statement[1:],
+        chains=tuple(number for number, _ in picked),
+        terms=frozenset(chain.term for _, chain in picked),
     )
 
 

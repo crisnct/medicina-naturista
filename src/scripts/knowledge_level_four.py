@@ -96,6 +96,7 @@ from backend.ai.knowledge_l4_chains import Evidence, general_terms
 from backend.ai.knowledge_l4_derived import (
     Derived,
     against_pairs,
+    connection_sample,
     derived_attributes,
     derived_input_sha,
     gap_items,
@@ -407,7 +408,25 @@ class LevelFourBuild(StoppableBuild):
             return
         if plan.verification.get("unsupported"):
             self._add("cove_unsupported")
+        self._write_item(plan, agreed)
+
+    # A connection worded by the code, no model asked (plan 2026-12-15, X1).
+    def _worded(self, plan: Plan) -> None:
+        sample = connection_sample(plan.candidate, self.inputs.linker, self.language)
+        plan.agreed = Agreement(sample, 0, 0, 0)
+        self.units_done += 1
+        self._speed.unit(False)
+        self._add("connections_worded")
+        self._write_item(plan, plan.agreed)
+
+    def _write_item(self, plan: Plan, agreed: Agreement) -> None:
+        candidate = plan.candidate
+        assert agreed.chosen is not None
         attributes = model_item_attributes(candidate, agreed.chosen, agreed, plan.verification)
+        if not agreed.samples:
+            # No model answered: no agreement to show, the code worded it.
+            attributes.pop("agreement", None)
+            attributes["worded"] = "code"
         found = self.confirmations.get((candidate.product, candidate.condition), [])
         status = verification_status(found)
         attributes["confirmation"] = [
@@ -453,6 +472,13 @@ class LevelFourBuild(StoppableBuild):
     def write(self, plans: Sequence[Plan]) -> None:
         started = time.monotonic()
         reported = started
+        # The connections are worded by the code; only the hypotheses go to the model (X1).
+        for plan in plans:
+            if plan.candidate.kind == "connection":
+                if self._stop_requested():
+                    break
+                self._worded(plan)
+        plans = [plan for plan in plans if plan.candidate.kind != "connection"]
         cached = self.repository.cached_outputs(
             [key for plan in plans for key in plan.keys], self.generation_sha, self.model.choice
         )
