@@ -109,6 +109,8 @@ UNSTATED_TRIES = 60
 # The ranker's best candidates listed for the admin (plan 6.3; E11b).
 LEARNED_SHOWN = 15
 THROUGH_SHOWN = 8
+# The KGE variants measured against the raw scores (_kge_variants; plan 2026-12-15, D10).
+VARIANTS = ("kge_centred", "kge_percentile")
 
 
 def _name(key: str) -> str:
@@ -317,11 +319,53 @@ def _chosen_hits(scores: Scores, hidden: set[tuple[str, str]], evidence: Evidenc
     return np.array([pair in taken for pair in sorted(hidden)], dtype=np.float64)
 
 
+# The KGE scores against the hub products and conditions (plan 2026-12-15, D10), still KGE only:
+# double-centred (each product's and each condition's mean taken out) and as a percentile within
+# each condition's column (what level 7 reads per condition).
+def _kge_variants(values: np.ndarray) -> dict[str, np.ndarray]:
+    centred = (
+        values
+        - values.mean(axis=1, keepdims=True)
+        - values.mean(axis=0, keepdims=True)
+        + values.mean()
+    )
+    rows = values.shape[0]
+    steps = np.arange(rows, dtype=np.float64)[:, None] / max(1, rows - 1)
+    percentile = np.empty_like(values)
+    np.put_along_axis(
+        percentile,
+        values.argsort(axis=0, kind="stable"),
+        np.broadcast_to(steps, values.shape),
+        axis=0,
+    )
+    return {"kge_centred": centred, "kge_percentile": percentile}
+
+
+# The candidates of `all` by `values`, ties by the raw KGE score, then the index.
+def _variant_order(scores: Scores, values: np.ndarray) -> np.ndarray:
+    flat = np.flatnonzero(scores.candidates["all"])
+    raw = scores.measures["all"]["kge"].ravel()[flat]
+    return flat[np.lexsort((flat, -raw, -values.ravel()[flat]))]
+
+
+# How many distinct conditions and products the first 200 of an order hold.
+def _spread(order: np.ndarray, columns: int) -> dict[str, int]:
+    top = order[:200]
+    return {
+        "conditions": int(np.unique(top % columns).size),
+        "products": int(np.unique(top // columns).size),
+    }
+
+
 # Per hidden-set group: each figure's hidden pairs found, their share and its bootstrap interval,
-# and the margin of KGE over Adamic-Adar at 200 on the same pairs.
+# the margin of KGE over Adamic-Adar at 200 on the same pairs, and that of each KGE variant over
+# the raw KGE (D10).
 def _production(found: Mapping[str, list[np.ndarray]]) -> dict[str, Any]:
     joined = {name: np.concatenate(arrays) for name, arrays in found.items()}
-    joined["kge_minus_adamic_adar@200"] = joined["kge@200"] - joined["adamic_adar@200"]
+    margins = {"kge_minus_adamic_adar@200": joined["kge@200"] - joined["adamic_adar@200"]}
+    for name in VARIANTS:
+        margins[f"{name}_minus_kge@200"] = joined[f"{name}@200"] - joined["kge@200"]
+    joined.update(margins)
     return {
         "hidden": int(joined["chosen"].size),
         "figures": {
@@ -346,6 +390,7 @@ def kge_evaluation(inputs: LbdInputs, evidence: Evidence) -> dict[str, Any]:
         group: {"paths": Tally(), "unknown": Tally()} for group in groups
     }
     hits: dict[str, dict[str, list[np.ndarray]]] = {group: {} for group in groups}
+    spreads: dict[str, dict[str, dict[str, list[int]]]] = {group: {} for group in groups}
     count = 0
     for holdout in holdouts(inputs):
         if not holdout.hidden:
@@ -368,6 +413,13 @@ def kge_evaluation(inputs: LbdInputs, evidence: Evidence) -> dict[str, Any]:
             "kge": ranking(scores, "all", "kge"),
             "adamic_adar": ranking(scores, "all", "adamic_adar"),
         }
+        for variant, values in _kge_variants(scores.measures["all"]["kge"]).items():
+            orders[variant] = _variant_order(scores, values)
+        columns = len(scores.graph.conditions)
+        spread = spreads[name]
+        for measure, order in orders.items():
+            for axis, distinct in _spread(order, columns).items():
+                spread.setdefault(measure, {}).setdefault(axis, []).append(distinct)
         record(
             group["paths"], scores, holdout.hidden, scores.known, scores.candidates["all"], orders
         )
@@ -403,6 +455,15 @@ def kge_evaluation(inputs: LbdInputs, evidence: Evidence) -> dict[str, Any]:
             for group, found in tallies.items()
         },
         "production": {group: _production(found) for group, found in hits.items() if found},
+        # The distinct conditions and products in each ranking's first 200, the mean over the sets.
+        "spread@200": {
+            group: {
+                measure: {axis: round(float(np.mean(values)), 1) for axis, values in axes.items()}
+                for measure, axes in found.items()
+            }
+            for group, found in spreads.items()
+            if found
+        },
         "seconds": round(time.monotonic() - started, 1),
     }
 
@@ -437,6 +498,21 @@ def _kge_lines(summary: Mapping[str, Any]) -> list[str]:
                 lines.append(
                     f"| {group} | {found['hidden']} | {name} | {figures['found']} | "
                     f"{figures['rate']} | {figures['interval']} |"
+                )
+    spread = summary.get("spread@200", {})
+    if spread:
+        lines += [
+            "",
+            "Distinct conditions and products in each ranking's first 200 path candidates, the mean "
+            "over the hidden sets (D10: `kge_centred`, `kge_percentile` against the hubs).",
+            "",
+            "| hidden set | ranking | conditions | products |",
+            "|---|---|---|---|",
+        ]
+        for group, found in spread.items():
+            for measure, axes in found.items():
+                lines.append(
+                    f"| {group} | {measure} | {axes.get('conditions')} | {axes.get('products')} |"
                 )
     return [*lines, ""]
 

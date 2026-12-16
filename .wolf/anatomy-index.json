@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T15:18:29.217Z",
+    "lastScanned": "2026-12-16T15:24:11.103Z",
     "fileCount": 1024,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "57bbd8291613d1c871cb952cf78329250895e861271f7b2f182207d7a7f4514e",
-    "storeUpdatedAt": "2026-12-16T15:18:29.274Z",
-    "rootHash": "0453ee978d49672d"
+    "renderedHash": "19fcf40e196636cc324ae09b3c6aeb264ecfdf515aabbe1d7b2fbec60fa78828",
+    "storeUpdatedAt": "2026-12-16T15:24:11.118Z",
+    "rootHash": "5810092b9d32eff3"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -20755,90 +20755,209 @@
       ]
     },
     "src/scripts/evaluate_lbd.py": {
-      "description": "Level 4's literature-based discovery measured on the published graph (plan 6.2, E11a); read-only.",
-      "tokens": 3862,
-      "hash": "cd76a3d5497ca88d",
-      "size": 13538,
-      "mtimeMs": 1796146807140.3882,
-      "updatedAt": "2026-12-01T17:40:08.017Z",
+      "description": "Level 6's literature-based discovery and its ranker, measured on the published graph (plan 6.2,",
+      "tokens": 9898,
+      "hash": "bdfb7030fc223b88",
+      "size": 34668,
+      "mtimeMs": 1797434650864.7424,
+      "updatedAt": "2026-12-16T15:24:11.103Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_name",
           "kind": "fn",
-          "startLine": 69,
-          "endLine": 72,
+          "startLine": 116,
+          "endLine": 119,
           "tokens": 18
         },
         {
           "name": "_document",
           "kind": "fn",
-          "startLine": 73,
-          "endLine": 76,
+          "startLine": 120,
+          "endLine": 123,
           "tokens": 26
         },
         {
           "name": "_edge_text",
           "kind": "fn",
-          "startLine": 77,
-          "endLine": 84,
+          "startLine": 124,
+          "endLine": 131,
           "tokens": 87
         },
         {
           "name": "_path_lines",
           "kind": "fn",
-          "startLine": 85,
-          "endLine": 99,
-          "tokens": 217
+          "startLine": 132,
+          "endLine": 147,
+          "tokens": 244
+        },
+        {
+          "name": "_path_patterns",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 153,
+          "tokens": 38
         },
         {
           "name": "_candidate_lines",
           "kind": "fn",
-          "startLine": 100,
-          "endLine": 133,
-          "tokens": 387
+          "startLine": 154,
+          "endLine": 182,
+          "tokens": 284
         },
         {
           "name": "_gap_lines",
           "kind": "fn",
-          "startLine": 134,
-          "endLine": 149,
+          "startLine": 183,
+          "endLine": 198,
           "tokens": 151
         },
         {
           "name": "_figures_lines",
           "kind": "fn",
-          "startLine": 150,
-          "endLine": 174,
+          "startLine": 199,
+          "endLine": 223,
           "tokens": 356
+        },
+        {
+          "name": "_ranker_lines",
+          "kind": "fn",
+          "startLine": 224,
+          "endLine": 261,
+          "tokens": 489
+        },
+        {
+          "name": "_ranked_candidates",
+          "kind": "fn",
+          "startLine": 262,
+          "endLine": 281,
+          "tokens": 189
+        },
+        {
+          "name": "_ranker_candidate_lines",
+          "kind": "fn",
+          "startLine": 282,
+          "endLine": 313,
+          "tokens": 353
+        },
+        {
+          "name": "_chosen_hits",
+          "kind": "fn",
+          "startLine": 314,
+          "endLine": 324,
+          "tokens": 208
+        },
+        {
+          "name": "_kge_variants",
+          "kind": "fn",
+          "startLine": 325,
+          "endLine": 344,
+          "tokens": 190
+        },
+        {
+          "name": "_variant_order",
+          "kind": "fn",
+          "startLine": 345,
+          "endLine": 351,
+          "tokens": 91
+        },
+        {
+          "name": "_spread",
+          "kind": "fn",
+          "startLine": 352,
+          "endLine": 362,
+          "tokens": 125
+        },
+        {
+          "name": "_production",
+          "kind": "fn",
+          "startLine": 363,
+          "endLine": 385,
+          "tokens": 325
+        },
+        {
+          "name": "kge_evaluation",
+          "kind": "fn",
+          "startLine": 386,
+          "endLine": 470,
+          "tokens": 1006
+        },
+        {
+          "name": "_kge_lines",
+          "kind": "fn",
+          "startLine": 471,
+          "endLine": 520,
+          "tokens": 657
+        },
+        {
+          "name": "_free_path",
+          "kind": "fn",
+          "startLine": 521,
+          "endLine": 529,
+          "tokens": 75
         },
         {
           "name": "write_review",
           "kind": "fn",
-          "startLine": 175,
-          "endLine": 234,
-          "tokens": 572
+          "startLine": 530,
+          "endLine": 613,
+          "tokens": 940
+        },
+        {
+          "name": "_level_six_inputs",
+          "kind": "fn",
+          "startLine": 614,
+          "endLine": 645,
+          "tokens": 359
         },
         {
           "name": "evaluate",
           "kind": "fn",
-          "startLine": 235,
-          "endLine": 310,
-          "tokens": 980
+          "startLine": 646,
+          "endLine": 707,
+          "tokens": 730
+        },
+        {
+          "name": "_is_candidate",
+          "kind": "fn",
+          "startLine": 708,
+          "endLine": 714,
+          "tokens": 92
+        },
+        {
+          "name": "_chains",
+          "kind": "fn",
+          "startLine": 715,
+          "endLine": 722,
+          "tokens": 112
+        },
+        {
+          "name": "_held_before",
+          "kind": "fn",
+          "startLine": 723,
+          "endLine": 726,
+          "tokens": 43
+        },
+        {
+          "name": "general_terms_evaluation",
+          "kind": "fn",
+          "startLine": 727,
+          "endLine": 777,
+          "tokens": 703
         },
         {
           "name": "parse_args",
           "kind": "fn",
-          "startLine": 311,
-          "endLine": 320,
-          "tokens": 141
+          "startLine": 778,
+          "endLine": 797,
+          "tokens": 235
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 321,
-          "endLine": 349,
-          "tokens": 309
+          "startLine": 798,
+          "endLine": 835,
+          "tokens": 403
         }
       ]
     },
