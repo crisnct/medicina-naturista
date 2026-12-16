@@ -89,8 +89,6 @@ MAX_DREAM_CHARS = 3000
 FILL_BATCH = 32
 # How often the flow looks at the stop file while its requests run.
 STOP_POLL_SECONDS = 1.0
-DEFAULT_SAMPLE_ITERATIONS = 3
-PROGRESS_SECONDS = 3.0
 EMPTY = np.zeros(0, dtype=np.float32)
 
 
@@ -177,13 +175,6 @@ def read_inputs(
         )
         for key, found in in_edges.items()
     }
-    fact_body = {
-        int(item_id): str(body)
-        for item_id, body in connection.execute(
-            "SELECT item_id, body FROM knowledge_items WHERE run_id = %s AND kind = 'fact'",
-            (l1_run_id,),
-        ).fetchall()
-    }
     dossiers: dict[str, str] = {}
     for key, body in connection.execute(
         "SELECT subject_key, body FROM knowledge_items WHERE run_id = %s AND kind = 'dossier' "
@@ -263,7 +254,6 @@ def read_inputs(
         usable=usable,
         out_edges=out_edges,
         in_edges=in_edges,
-        fact_body=fact_body,
         dossiers=dossiers,
         themes=themes,
         rules=rules,
@@ -742,6 +732,7 @@ def _load_population(repository: KnowledgeRepository, previous: Any, state: Loop
             usable=attributes.get("usable") is not False,
             key=str(key),
             games=list(attributes.get("tournament") or []),
+            settled=attributes.get("settled") is True,
         )
         state.add(member)
     l5_population.prune_population(state.members)
@@ -797,9 +788,13 @@ def _new_epoch(
         "tribunal_states",
         "evidence_verdicts",
         "written_by_kind",
+        # D5: where the new hypotheses' questions take their sources ("windows", "facts", "none").
+        "question_sources",
         "phase_seconds",
     ):
         counters[key] = {}
+    # P34: the earlier epochs' rewards weigh less as the archive fills.
+    state.bandit.decay(l5.BANDIT_DECAY)
     counters["bandit"] = state.bandit.state
     if state.embedder is None:
         counters["dedup_unavailable"] = True
@@ -844,9 +839,12 @@ def _carry(repository: KnowledgeRepository, epoch: Epoch, state: LoopState) -> N
 
 def member_patch(member: l5_population.Member) -> dict[str, Any]:
     return {
-        "elo": round(member.elo, 1),
+        # X5: an unranked hypothesis (no anchored link) has no Elo; the chat lists it after the
+        # ranked ones.
+        "elo": round(member.elo, 1) if member.ranked else None,
         "matches": member.matches,
         "children": member.children,
+        "settled": member.settled,
     }
 
 
@@ -854,6 +852,7 @@ def population_counters(counters: dict[str, Any], state: LoopState) -> None:
     counters["population"] = sum(1 for m in state.members if m.working)
     counters["archive"] = len(state.members)
     counters["unplaced"] = sum(1 for m in state.members if m.working and not m.placed)
+    counters["unranked"] = sum(1 for m in state.members if not m.ranked)
     # D4: how much of the catalog the archive reaches, and how much its most frequent product and
     # condition take of it.
     counters["coverage"] = {
@@ -862,26 +861,25 @@ def population_counters(counters: dict[str, Any], state: LoopState) -> None:
         "top_product": max(state.product_counts.values(), default=0),
         "top_condition": max(state.condition_counts.values(), default=0),
     }
-    elos = [m.elo for m in state.members if m.placed]
+    elos = [m.elo for m in state.members if m.placed and m.ranked]
     if elos:
         counters["elo_range"] = [round(min(elos), 1), round(max(elos), 1)]
         counters["elo_distinct"] = len({round(e, 1) for e in elos})
 
 
-# A hypothesis' questions (plan 8.1, signal H): items of the run with the hypothesis' sources, so
-# the search reaches its fragments through them. Their vectors are those of the CPU embedder: the
-# carried ones are stored here, the new ones come later from QuestionVectors (P1). Returns the
-# question item ids, in the questions' order.
+# A hypothesis' questions (plan 8.1, signal H): items of the run with the given fragments as
+# sources (question_sources), so the search reaches those fragments through them. Their vectors
+# are those of the CPU embedder: the carried ones are stored here, the new ones come later from
+# QuestionVectors (P1). Returns the question item ids, in the questions' order.
 def write_questions(
     repository: KnowledgeRepository,
-    inputs: Inputs,
     language: Language,
     epoch: Epoch,
     hypothesis_id: int,
     fact_ids: Sequence[int],
+    fragments: Sequence[Fragment],
     questions: Sequence[tuple[str, np.ndarray]],
 ) -> list[int | None]:
-    fragments = sources(inputs, fact_ids)
     stored: list[tuple[int, np.ndarray]] = []
     ids: list[int | None] = []
     for text, vector in questions:
@@ -1232,6 +1230,21 @@ def sources(inputs: Inputs, fact_ids: Sequence[int]) -> list[Fragment]:
                 shas.append(passage.fragment)
     found = [inputs.fragments_by_sha[sha] for sha in shas if sha in inputs.fragments_by_sha]
     return found
+
+
+# The sources of a hypothesis' questions (plan 2026-12-15, D5): the fragments of its D1 windows,
+# the passages about the new statement, so the signal H leads to them; without windows, the
+# fragments of its cited facts (the link already known). No fragment: the questions are not
+# written. Returns the fragments and where they come from ("windows", "facts" or "none").
+def question_sources(
+    inputs: Inputs, windows: Sequence[l5.Window], fact_ids: Sequence[int]
+) -> tuple[list[Fragment], str]:
+    shas = list(dict.fromkeys(w.fragment for w in windows))
+    found = [inputs.fragments_by_sha[sha] for sha in shas if sha in inputs.fragments_by_sha]
+    if found:
+        return found, "windows"
+    found = sources(inputs, fact_ids)
+    return found, "facts" if found else "none"
 
 
 if __name__ == "__main__":

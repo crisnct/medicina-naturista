@@ -39,6 +39,7 @@ from scripts.knowledge_level_five import (
     notify_saturation,
     pair_windows,
     population_counters,
+    question_sources,
     sources,
     vectors_of,
     write_questions,
@@ -409,11 +410,18 @@ class Flow:
 
     # New pairs of the members not playing now: the placement matches of the new members (H1), an
     # unplaced member against an unplaced one only; a placed member plays no more (plan 2026-12-15,
-    # X4: the placed ones' extra pairs and partners took 188 matches for about 70 members).
+    # X4: the placed ones' extra pairs and partners took 188 matches for about 70 members). A
+    # member whose rank is already clear ends its placement first (X5).
     def _schedule(self) -> None:
         if self.draining:
             return
         free = [m for m in self.state.members if m.working and m.item_id not in self.busy]
+        settled = l5_population.settle_members(self.state.members, free)
+        if settled:
+            self.repository.update_item_attributes({m.item_id: member_patch(m) for m in settled})
+            self.epoch.counters["tournament_settled"] = int(
+                self.epoch.counters.get("tournament_settled") or 0
+            ) + len(settled)
         for first, second in l5_population.tournament_pairs(
             free, self.rng, len(free), unplaced_only=True
         ):
@@ -452,9 +460,13 @@ class Flow:
         if drawn is not None:
             seed, arm, from_population = drawn
             # _draw counted the parents' children; they are kept on the items for the next epoch.
-            by_id = {m.item_id: m for m in self.state.members}
+            by_key = {m.key: m for m in self.state.members}
             self.repository.update_item_attributes(
-                {p: {"children": by_id[p].children} for p in seed.parents if p in by_id}
+                {
+                    by_key[p].item_id: {"children": by_key[p].children}
+                    for p in seed.parents
+                    if p in by_key
+                }
             )
             self.seeds.append((seed, arm, from_population, batch))
             self.batch_count += 1
@@ -575,10 +587,12 @@ class Flow:
             vector=result.vector,
             usable=structured.usable,
         )
+        links = l5.new_links(structured)
+        windows = self._evidence(links, result.vector)
         started = time.monotonic()
-        self._write(result, structured, verdict, flags, member)
+        self._write(result, structured, verdict, flags, member, windows)
         add_seconds(counters, "write", time.monotonic() - started)
-        self._queue_check(member, structured, result.vector)
+        self._queue_check(member, structured, links, windows)
         _count(counters, "new_by_strategy", seed.strategy)
         _count(counters, "written_by_kind", structured.kind)
         if verdict.juxtaposed:
@@ -587,15 +601,12 @@ class Flow:
             counters["safety_flagged_new"] = int(counters["safety_flagged_new"]) + 1
         return success
 
-    # D1: the passages for the check, searched here because the repository has one connection, then
-    # queued for a slot. A hypothesis that added no link, or one no passage comes near, is not
-    # checked: there would be nothing to label it against.
-    def _queue_check(
-        self, member: l5_population.Member, structured: l5.Structured, vector: np.ndarray
-    ) -> None:
-        links = l5.new_links(structured)
-        if not links or self.draining:
-            return
+    # D1: the passages for the check, searched here because the repository has one connection,
+    # before the hypothesis is written: its questions take them as sources (D5). A hypothesis that
+    # added no link has none.
+    def _evidence(self, links: list[dict[str, Any]], vector: np.ndarray) -> list[l5.Window]:
+        if not links:
+            return []
         started = time.monotonic()
         windows = evidence_windows(self.repository, self.inputs, self.language, links, vector)
         add_seconds(self.epoch.counters, "evidence_search", time.monotonic() - started)
@@ -603,6 +614,18 @@ class Flow:
             self.epoch.counters["evidence_unsourced"] = (
                 int(self.epoch.counters.get("evidence_unsourced") or 0) + 1
             )
+        return windows
+
+    # D1: the written hypothesis queued for a check slot with its passages. One that added no link,
+    # or one no passage comes near, is not checked: there would be nothing to label it against.
+    def _queue_check(
+        self,
+        member: l5_population.Member,
+        structured: l5.Structured,
+        links: list[dict[str, Any]],
+        windows: list[l5.Window],
+    ) -> None:
+        if not links or not windows or self.draining:
             return
         self.checks.append((member.item_id, structured.statement, links, windows))
 
@@ -615,6 +638,7 @@ class Flow:
         verdict: l5_tribunal.Verdict,
         flags: list[dict[str, str]],
         member: l5_population.Member,
+        windows: list[l5.Window],
     ) -> None:
         epoch, inputs, repository = self.epoch, self.inputs, self.repository
         attributes, input_sha, subject, fact_ids = _item_parts(
@@ -631,6 +655,13 @@ class Flow:
         )
         member.key = input_sha
         questions = [(q, EMPTY) for q in structured.questions if q.strip()]
+        # D5: the questions lead to the D1 passages, else to the cited facts' fragments; a
+        # hypothesis with neither gets no questions (they would add nothing to the signal H).
+        fragments, origin = question_sources(inputs, windows, fact_ids)
+        if questions:
+            _count(epoch.counters, "question_sources", origin)
+            if not fragments:
+                questions = []
         with repository._connection.transaction():
             epoch.units_done += 1
             item_id = repository.write_derived(
@@ -646,7 +677,7 @@ class Flow:
             if member.vector.size:
                 repository.store_embeddings([(item_id, member.vector)])
             question_ids = write_questions(
-                repository, inputs, self.language, epoch, item_id, fact_ids, questions
+                repository, self.language, epoch, item_id, fact_ids, fragments, questions
             )
         member.item_id = item_id
         self.state.add(member)
@@ -706,10 +737,7 @@ def _draw(
             )
             from_population = seed is not None
         if seed is None:
-            drawn = l5.draw_seeds(
-                inputs.seed_inputs, rng, 1, {arm.strategy: 1}, state.product_counts
-            )
-            seed = drawn[0] if drawn else None
+            seed = l5.draw_seed(inputs.seed_inputs, rng, arm.strategy, state.product_counts)
         if seed is None:
             excluded.add(arm.strategy)
             continue
@@ -717,7 +745,7 @@ def _draw(
         # A parent counts its children as they are drawn, so one batch does not take it 24 times.
         for parent in seed.parents:
             for member in state.members:
-                if member.item_id == parent:
+                if member.key == parent:
                     member.children += 1
         _count(counters, "drawn_by_strategy", seed.strategy)
         counters["population_seeds"] = int(counters["population_seeds"]) + int(from_population)

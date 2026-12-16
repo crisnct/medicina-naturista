@@ -22,7 +22,7 @@ from backend.ai.knowledge_l5 import (
     EXPLORATION_FLOOR,
     PARENT_MAX_CHILDREN,
     PLACEMENT_MATCHES,
-    STRATEGY_COUNTS,
+    STRATEGIES,
     TOP_SHARE,
     Block,
     Seed,
@@ -78,10 +78,22 @@ class Member:
     # The matches it played, kept on its item as `tournament`: the opponent's key, whether it was
     # A in the first order, both orders' winners and reasons, and its score (P33).
     games: list[dict[str, Any]] = field(default_factory=list)
+    # Its placement ended before PLACEMENT_MATCHES, its rank already clear (X5, settle_members).
+    settled: bool = False
+
+    def __post_init__(self) -> None:
+        # X5 (plan 2026-12-15): a hypothesis no cited fact anchors has no evidence to rank it on.
+        # It stays in the archive, published unranked, and never plays nor becomes a parent.
+        if not self.ranked:
+            self.working = False
+
+    @property
+    def ranked(self) -> bool:
+        return self.verdict != "unanchored"
 
     @property
     def placed(self) -> bool:
-        return self.matches >= PLACEMENT_MATCHES
+        return self.settled or self.matches >= PLACEMENT_MATCHES
 
     @property
     def opponents(self) -> set[str]:
@@ -125,7 +137,7 @@ def population_seed(
             "mutate",
             tuple(b for b in blocks if b.lines),
             tuple(sorted({*member.products, *member.conditions})),
-            (member.item_id,),
+            (member.key,),
         )
     if strategy == "crossover" and len(top) >= 2:
         first, second = rng.sample(top, 2)
@@ -146,7 +158,7 @@ def population_seed(
             tuple(
                 sorted({*first.products, *first.conditions, *second.products, *second.conditions})
             ),
-            (first.item_id, second.item_id),
+            (first.key, second.key),
         )
     return None
 
@@ -157,7 +169,8 @@ class DedupIndex:
     225 pairs of run 77 on the same products were above DEDUP_SAME_PRODUCTS). Ideas on the same
     catalog products and the same conditions merge from DEDUP_SAME_PRODUCTS, ideas without a linked
     product from DEDUP_COSINE, ideas on different products or conditions never (plan 2026-12-15,
-    D4: the same products for another condition is another idea)."""
+    D4: the same products for another condition is another idea). A member's `vector` becomes a
+    view of its row, so each vector is held once (plan 2026-12-15, P34)."""
 
     def __init__(self) -> None:
         self._matrix = np.zeros((0, 0), dtype=np.float32)
@@ -181,7 +194,11 @@ class DedupIndex:
             grown = np.zeros((self._size * 2, vector.size), dtype=np.float32)
             grown[: self._size] = self._matrix
             self._matrix = grown
+            # The members' views move to the new matrix, so the old one is freed.
+            for row, held in enumerate(self._members):
+                held.vector = grown[row]
         self._matrix[self._size] = vector
+        member.vector = self._matrix[self._size]
         self._size += 1
         self._members.append(member)
         self._group_ids.append(self._group_id(member.products, member.conditions))
@@ -212,18 +229,6 @@ class DedupIndex:
         return self._members[int(hits[np.argmax(values[hits])])]
 
 
-def duplicate_of(
-    vector: np.ndarray,
-    members: Sequence[Member],
-    products: Sequence[str] = (),
-    conditions: Sequence[str] = (),
-) -> Member | None:
-    index = DedupIndex()
-    for member in members:
-        index.add(member)
-    return index.find(vector, products, conditions)
-
-
 def prune_population(members: Sequence[Member], limit: int = POPULATION_MAX) -> int:
     """The working population after a cut (C1): the placed members by Elo, then by matches played,
     up to `limit` with the unplaced ones, which are never cut. Returns how many left it."""
@@ -234,6 +239,35 @@ def prune_population(members: Sequence[Member], limit: int = POPULATION_MAX) -> 
     for member in placed[keep:]:
         member.working = False
     return len(placed[keep:])
+
+
+def settle_members(
+    members: Sequence[Member], candidates: Sequence[Member], limit: int = POPULATION_MAX
+) -> list[Member]:
+    """The `candidates` in placement whose remaining placement matches can no longer carry them
+    across a line as it stands (plan 2026-12-15, X5): above the parent line (the lowest Elo of
+    top_members) or below the cut line (the Elo prune_population would keep the last placed member
+    at). A match moves an Elo by less than ELO_K. Only after one match: before it the Elo says
+    nothing. They are marked settled, placed from now on, and returned."""
+    working = [m for m in members if m.working]
+    top = top_members(working)
+    parent_line = min(m.elo for m in top) if top else None
+    placed = sorted((m.elo for m in working if m.placed), reverse=True)
+    unplaced = sum(1 for m in working if not m.placed)
+    # Once placed, a member keeps its place while fewer than `keep` placed ones stand above it.
+    keep = limit - (unplaced - 1)
+    cut_line = placed[keep - 1] if 1 <= keep <= len(placed) else None
+    settled: list[Member] = []
+    for member in candidates:
+        if not member.working or member.placed or member.matches < 1:
+            continue
+        swing = (PLACEMENT_MATCHES - member.matches) * ELO_K
+        above = parent_line is not None and member.elo - swing > parent_line
+        below = cut_line is not None and member.elo + swing < cut_line
+        if above or below:
+            member.settled = True
+            settled.append(member)
+    return settled
 
 
 @dataclass
@@ -247,7 +281,7 @@ class Arm:
 
 
 def arms() -> list[Arm]:
-    return [Arm(s, t) for s in STRATEGY_COUNTS for t in ARM_TEMPERATURES]
+    return [Arm(s, t) for s in STRATEGIES for t in ARM_TEMPERATURES]
 
 
 @dataclass
@@ -258,22 +292,26 @@ class Bandit:
     (plan 2026-12-12, C5), is a success, any other a failure (D11: the label steers the effort, it
     refuses nothing; the level-6 condition is the admin's, 2026-12-09). EXPLORATION_FLOOR keeps
     every strategy drawn. The state lives in the run's counters (plan 9.1) and starts the next
-    run."""
+    run; each new epoch keeps BANDIT_DECAY of the counts (P34)."""
 
-    state: dict[str, list[int]]
+    state: dict[str, list[float]]
 
     @classmethod
     def from_counters(cls, value: object) -> Bandit:
-        state: dict[str, list[int]] = {}
+        state: dict[str, list[float]] = {}
         if isinstance(value, dict):
             for label, pair in value.items():
                 if (
                     isinstance(pair, list)
                     and len(pair) == 2
-                    and all(isinstance(n, int) for n in pair)
+                    and all(isinstance(n, int | float) for n in pair)
                 ):
-                    state[str(label)] = [max(0, pair[0]), max(0, pair[1])]
+                    state[str(label)] = [max(0.0, float(pair[0])), max(0.0, float(pair[1]))]
         return cls(state)
+
+    def decay(self, factor: float) -> None:
+        for label, (successes, failures) in self.state.items():
+            self.state[label] = [round(successes * factor, 3), round(failures * factor, 3)]
 
     def draw(self, candidates: Sequence[Arm], rng: random.Random) -> Arm:
         best, best_value = candidates[0], -1.0
@@ -285,7 +323,7 @@ class Bandit:
         return best
 
     def update(self, arm: Arm, success: bool) -> None:
-        successes, failures = self.state.setdefault(arm.label, [0, 0])
+        successes, failures = self.state.setdefault(arm.label, [0.0, 0.0])
         self.state[arm.label] = [successes + int(success), failures + int(not success)]
 
 
@@ -346,7 +384,7 @@ def floor_strategies(drawn: Mapping[str, int], batch: int) -> list[str]:
     seeds once the batch is drawn (C5), one entry per seed owed."""
     total = sum(drawn.values()) + batch
     owed: list[str] = []
-    for strategy in STRATEGY_COUNTS:
+    for strategy in STRATEGIES:
         needed = int(np.ceil(EXPLORATION_FLOOR * total)) - int(drawn.get(strategy, 0))
         owed += [strategy] * max(0, needed)
     return owed[:batch]

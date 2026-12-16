@@ -2080,3 +2080,61 @@ description: chronological action log per session, consolidated weekly
 | 22:21 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~314 |
 <!-- session:NzEyNjYxODEtYzk4ZC00YmFmLWJhNTYtMjcwNTk3NjZmZmEz -->
 | 2026-12-16T20:22:01.521Z | D4: draw_seeds weights walk/combo start products by 1/(1+archive count) (LoopState.product_counts); coverage counter per epoch; DedupIndex merges at 0.80 only with same products and same conditions | src/backend/ai/knowledge_l5.py,src/backend/ai/knowledge_l5_population.py,src/scripts/knowledge_level_five.py,src/scripts/knowledge_level_five_flow.py | ruff ok, mypy ok except pre-existing knowledge_l5.py:699; nothing run |
+
+## Session: 2026-12-16 22:30
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-16 22:33
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 22:33 | Edited src/scripts/knowledge_level_five.py | modified write_questions() | ~182 |
+| 22:33 | Edited src/scripts/knowledge_level_five.py | modified question_sources() | ~204 |
+| 22:33 | Edited src/scripts/knowledge_level_five.py | modified question_sources() | ~170 |
+| 22:33 | Edited src/scripts/knowledge_level_five_flow.py | 4→6 lines | ~95 |
+| 22:33 | Edited src/scripts/knowledge_level_five_flow.py | modified _evidence() | ~378 |
+| 22:33 | Edited src/scripts/knowledge_level_five_flow.py | 3→4 lines | ~36 |
+| 22:34 | Edited src/scripts/knowledge_level_five_flow.py | expanded (+7 lines) | ~141 |
+| 22:34 | Edited src/scripts/knowledge_level_five_flow.py | 3→3 lines | ~42 |
+| 22:34 | Edited src/scripts/knowledge_level_five_flow.py | 2→3 lines | ~17 |
+| 22:34 | Edited src/backend/ai/search.py | 2→2 lines | ~57 |
+
+## Session: 2026-12-16 22:34
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-16 22:34
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 22:34 | Edited src/scripts/knowledge_level_five.py | 3→5 lines | ~53 |
+| 22:34 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~278 |
+| 22:36 | Edited src/backend/ai/knowledge_l5.py | reduced (-6 lines) | ~93 |
+| 22:36 | Edited src/backend/ai/knowledge_l5.py | — | ~0 |
+| 22:36 | Edited src/backend/ai/knowledge_l5.py | draw_seeds() → draw_seed() | ~103 |
+| 22:36 | Edited src/backend/ai/knowledge_l5.py | modified add() | ~147 |
+| 22:36 | Edited src/backend/ai/knowledge_l5.py | modified epoch() | ~90 |
+| 22:36 | Edited src/backend/ai/knowledge_l5.py | from() → carry() | ~63 |
+| 22:37 | Edited src/backend/ai/knowledge_l5_population.py | 2→2 lines | ~11 |
+| 22:37 | Edited src/backend/ai/knowledge_l5_population.py | 3→3 lines | ~18 |
+| 22:37 | Edited src/backend/ai/knowledge_l5_population.py | 1→2 lines | ~49 |
+| 22:37 | Edited src/backend/ai/knowledge_l5_population.py | modified enumerate() | ~107 |
+| 22:37 | Edited src/backend/ai/knowledge_l5_population.py | modified from_counters() | ~259 |
+| 22:37 | Edited src/backend/ai/knowledge_l5_population.py | inline fix | ~22 |
+| 22:37 | Edited src/scripts/knowledge_level_five_flow.py | 3→7 lines | ~85 |
+| 22:37 | Edited src/scripts/knowledge_level_five.py | 2→4 lines | ~54 |
+| 22:37 | Edited src/scripts/knowledge_level_five_flow.py | draw_seeds() → draw_seed() | ~27 |
+| 22:37 | Edited src/scripts/knowledge_level_five_flow.py | 2→2 lines | ~24 |
+| 22:38 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~372 |
+| 22:38 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~254 |
+| 22:41 | Edited src/backend/ai/knowledge_l5_population.py | modified __post_init__() | ~193 |
+| 22:41 | Edited src/backend/ai/knowledge_l5_population.py | modified settle_members() | ~453 |
+| 22:41 | Edited src/scripts/knowledge_level_five_flow.py | modified _schedule() | ~259 |
+| 22:41 | Edited src/scripts/knowledge_level_five.py | 5→8 lines | ~88 |
+| 22:41 | Edited src/scripts/knowledge_level_five.py | 2→3 lines | ~36 |
+| 22:41 | Edited src/scripts/knowledge_level_five.py | 1→2 lines | ~46 |
+| 22:41 | Edited src/scripts/knowledge_level_five.py | inline fix | ~19 |
+| 22:42 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~279 |

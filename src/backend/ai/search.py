@@ -457,8 +457,8 @@ _QUESTION_VALUE = (
 _NO_QUESTION_VALUE = _INFINITE_RANK
 
 # The level-7 questions signal (E, plan 2026-12-08, 8): the questions of the published L7 epoch's
-# hypotheses, each a source of the fragments the hypothesis rests on (the quotes of its level-3
-# facts), compared with the message like the L3 questions; a fragment keeps its closest one. H is
+# hypotheses, each a source of the fragments found for the hypothesis (its D1 passages, else the
+# quotes of its level-3 facts; plan 2026-12-15, D5), compared with the message like the L3 questions; a fragment keeps its closest one. H is
 # ranked like Q. The hypothesis itself is never scored or shown as evidence.
 _L5_QUESTIONS_CTE = """l5_questions AS MATERIALIZED (
     SELECT s.text_sha256, max(-(i.embedding <#> %(vector)s::halfvec)) AS l5_question_cosine

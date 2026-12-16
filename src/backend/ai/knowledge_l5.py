@@ -55,8 +55,6 @@ from backend.core.language import Language, read_prompt
 PROMPTS = Path(__file__).resolve().parent / "prompts"
 DREAM_PROMPT = PROMPTS / "knowledge_l5_dream_system.md"
 STRUCTURE_PROMPT = PROMPTS / "knowledge_l5_structure_system.md"
-JUDGE_STRICT_PROMPT = PROMPTS / "knowledge_l5_judge_strict_system.md"
-JUDGE_SANITY_PROMPT = PROMPTS / "knowledge_l5_judge_sanity_system.md"
 EVIDENCE_PROMPT = PROMPTS / "knowledge_l5_evidence_system.md"
 
 # Bumped when the meaning of a stored level-7 item changes, so the cache and the runs start over.
@@ -105,17 +103,11 @@ RELATION_RO = {
 # One iteration works on a batch of this many seeds: vllm-qwen35's --max-num-seqs (24, the
 # VLLM_PARALLEL of the other levels), so the server is full while the batch dreams.
 SEED_BATCH = 24
-# The strategies and how many seeds of each a full batch draws (plan 5.1).
-STRATEGY_COUNTS = {
-    "walk": 2,
-    "bridge": 2,
-    "bridge_term": 2,
-    "transfer": 2,
-    "mutate": 2,
-    "crossover": 2,
-    "gap": 1,
-    "combo": 1,
-}
+# The strategies a seed is drawn with (plan 5.1); the bandit picks one per seed.
+STRATEGIES = ("walk", "bridge", "bridge_term", "transfer", "mutate", "crossover", "gap", "combo")
+# A seed whose random draw gives nothing (a walk without a path, a bridge to itself) is drawn
+# again, at most this many times.
+SEED_ATTEMPTS = 20
 FACTS_PER_NODE = 8
 # D2 (plan 2026-12-15): under a numbered fact the dream also reads the sentence of the book the
 # fact was read from (the triple says less than the sentence), cut to this many characters.
@@ -182,6 +174,10 @@ PLACEMENT_MATCHES = 3
 PARENT_MAX_CHILDREN = 8
 # Every strategy gets at least this share of an epoch's seeds, whatever the bandit thinks (C5).
 EXPLORATION_FLOOR = 0.05
+# What the bandit keeps of its counts at each new epoch (plan 2026-12-15, P34): its reward thins
+# out as the archive fills, so older epochs weigh less. Outside the level's hash: a change only
+# reweighs the counts, it does not start the bandit over.
+BANDIT_DECAY = 0.5
 # The bandit's arms: the strategies x the dream temperatures that passed F0's 70% (D4, D9).
 ARM_TEMPERATURES = (1.0, 1.3)
 
@@ -212,10 +208,6 @@ def dream_prompt(language: Language) -> str:
 
 def structure_prompt(language: Language) -> str:
     return read_prompt(STRUCTURE_PROMPT, language)
-
-
-def judge_prompts(language: Language) -> tuple[str, str]:
-    return read_prompt(JUDGE_STRICT_PROMPT, language), read_prompt(JUDGE_SANITY_PROMPT, language)
 
 
 def tournament_prompt(language: Language) -> str:
@@ -394,8 +386,9 @@ class Seed:
     strategy: str
     blocks: tuple[Block, ...]
     keys: tuple[str, ...]
-    # The population members a `mutate` or `crossover` seed was drawn from (their item ids).
-    parents: tuple[int, ...] = ()
+    # The population members a `mutate` or `crossover` seed was drawn from, by their stable keys
+    # (input hashes): an item id changes at every epoch's carry (plan 2026-12-15, P34).
+    parents: tuple[str, ...] = ()
 
 
 @dataclass
@@ -406,7 +399,6 @@ class SeedInputs:
     usable: frozenset[int]  # fact ids whose edge or warning passed the level-6 validation
     out_edges: Mapping[str, Sequence[LbdEdge]]
     in_edges: Mapping[str, Sequence[LbdEdge]]
-    fact_body: Mapping[int, str]
     dossiers: Mapping[str, str]  # condition key -> level-4 summary text
     themes: Sequence[Theme]
     rules: Sequence[Mapping[str, Any]]
@@ -415,7 +407,7 @@ class SeedInputs:
     l4_gaps: Sequence[Mapping[str, Any]]  # research gaps
     # The level-3 warnings, facts without an edge (plan 2026-12-14, 4.5): read by the tribunal only.
     warnings: tuple[LbdEdge, ...] = ()
-    # What draw_seeds derives from the inputs, computed once (plan 2026-12-12, P4: it was redone
+    # What draw_seed derives from the inputs, computed once (plan 2026-12-12, P4: it was redone
     # for every slot of every batch).
     _derived: dict[str, Any] = field(default_factory=dict, init=False, repr=False)
 
@@ -511,16 +503,15 @@ def _theme_lines(inputs: SeedInputs, theme: Theme, rng: random.Random) -> list[s
     return lines + [fact_line(e) for e in helping[:5]]
 
 
-def draw_seeds(
+def draw_seed(
     inputs: SeedInputs,
     rng: random.Random,
-    batch: int = SEED_BATCH,
-    counts: Mapping[str, int] | None = None,
+    strategy: str,
     archive: Mapping[str, int] | None = None,
-) -> list[Seed]:
-    """A batch of seeds, drawn across the strategies in `counts` (STRATEGY_COUNTS by default)
-    until `batch` is reached; a strategy whose inputs are missing gives fewer seeds. `archive`
-    counts the hypotheses of each product since the last reset: a walk or a combination starts
+) -> Seed | None:
+    """One seed of `strategy`, or None when its inputs are missing or SEED_ATTEMPTS draws gave
+    nothing. `archive` counts the hypotheses of each product since the last reset: a walk or a
+    combination starts
     from a product with weight 1 / (1 + its count) (plan 2026-12-15, D4: drawn uniformly, the
     same products came back while others never started one)."""
     derived = inputs.derived()
@@ -540,29 +531,23 @@ def draw_seeds(
     model_items: list[Mapping[str, Any]] = derived["model_items"]
     hypotheses: list[Mapping[str, Any]] = derived["hypotheses"]
     seeds: list[Seed] = []
-    wanted = {strategy: 0 for strategy in STRATEGY_COUNTS}
-    wanted.update(counts if counts is not None else STRATEGY_COUNTS)
 
-    def add(strategy: str, blocks: list[Block], keys: Sequence[str | None]) -> None:
-        index = sum(1 for s in seeds if s.strategy == strategy) + 1
+    def add(kind: str, blocks: list[Block], keys: Sequence[str | None]) -> None:
         seeds.append(
             Seed(
-                f"{strategy}-{index}",
-                strategy,
+                f"{kind}-1",
+                kind,
                 tuple(b for b in blocks if b.lines),
                 tuple(sorted({str(key) for key in keys if key})),
             )
         )
 
-    def want(strategy: str) -> bool:
-        return (
-            len(seeds) < batch
-            and sum(1 for s in seeds if s.strategy == strategy) < wanted[strategy]
-        )
+    def want(kind: str) -> bool:
+        return kind == strategy and not seeds
 
-    guard = 0
-    while len(seeds) < batch and guard < batch * 20:
-        guard += 1
+    attempts = 0
+    while not seeds and attempts < SEED_ATTEMPTS:
+        attempts += 1
         if want("walk") and products:
             start = pick(products)
             node, path, seen = start, [], {start}
@@ -715,7 +700,7 @@ def draw_seeds(
                     ],
                     [first_p, second_p],
                 )
-    return seeds[:batch]
+    return seeds[0] if seeds else None
 
 
 # The facts of each distinct key, a block per key.
@@ -1047,7 +1032,6 @@ def structure_schema(choices: Choices | None = None) -> dict[str, Any]:
     }
 
 
-COMPOUND = re.compile(r"\s(?:si|sau|and|or)\s|/|,")
 # The dream's citations of its numbered facts and of its own steps ("[3]", "[2, 5]", "[new]"), which
 # the structuring sometimes copies into the statement.
 CITATION = re.compile(r"\s*\[(?:\d+(?:\s*,\s*\d+)*|new)\]", re.IGNORECASE)
