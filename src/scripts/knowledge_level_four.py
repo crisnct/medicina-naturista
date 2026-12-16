@@ -46,7 +46,6 @@ from backend.ai.knowledge_dossier_body import SAFETY_PARTS, render_text
 from backend.ai.knowledge_l4 import (
     ADAMIC_ADAR_TOP,
     DEDUP_COSINE,
-    FIRST_SAMPLES,
     GENERATION,
     MAX_OUTPUT_TOKENS,
     MODEL_ITEMS_MAX,
@@ -81,6 +80,7 @@ from backend.ai.knowledge_l4 import (
     prompt_sha256,
     request_key,
     sample_of,
+    sample_steps,
     settled,
     system_prompt,
     unit_key,
@@ -311,16 +311,19 @@ class LevelFourBuild(StoppableBuild):
         }
 
     # The plan's samples as far as the answers go, and the keys still to ask: the first
-    # FIRST_SAMPLES, then the rest unless the first settle it (plan 2026-12-12, P1).
+    # FIRST_SAMPLES (one with a single chain, X2), then the rest unless the first settle it (plan
+    # 2026-12-12, P1).
     def _samples(
         self, plan: Plan, answers: Mapping[str, dict[str, Any]]
     ) -> tuple[list[Sample], list[str]]:
-        for keys in (plan.keys[:FIRST_SAMPLES], plan.keys):
+        chains = len(plan.candidate.chains)
+        for size in sample_steps(chains):
+            keys = plan.keys[:size]
             missing = [key for key in keys if key not in answers]
             if missing:
                 return [], missing
             samples = [self._parse(answers[key], plan.candidate) for key in keys]
-            if settled(samples):
+            if settled(samples, chains):
                 break
         return samples, []
 

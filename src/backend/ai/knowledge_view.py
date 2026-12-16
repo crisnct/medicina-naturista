@@ -407,9 +407,11 @@ def methods(attributes: Mapping[str, Any]) -> str | None:
     return "both" if "adamic_adar" in found else "kge_only"
 
 
+# None for an item without the model's answers, or with one chain, whose answers agree by
+# construction (plan 2026-12-15, X2); the order still reads its share.
 def model_agreement(attributes: Mapping[str, Any]) -> ModelAgreement | None:
     found = attributes.get("agreement")
-    if not isinstance(found, dict):
+    if not isinstance(found, dict) or found.get("single_chain"):
         return None
     agreeing, samples = found.get("agreeing"), found.get("samples")
     if not isinstance(agreeing, int) or not isinstance(samples, int):

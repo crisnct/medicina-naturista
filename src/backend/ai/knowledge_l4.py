@@ -122,6 +122,9 @@ MAX_PER_CONDITION = 3
 # coherent.
 SAMPLES = 4
 FIRST_SAMPLES = 2
+# A candidate with one chain: every valid answer picks it, so its answers agree by construction (plan
+# 2026-12-15, X2). One answer first, the second only when the first is invalid, then the rest.
+SINGLE_CHAIN_FIRST = 1
 TEMPERATURE = 0.8
 MIN_P = 0.1
 # 512 gave the valid answers, the agreement and the errors of 1,024 for 43% fewer tokens; without
@@ -298,6 +301,7 @@ def prompt_sha256(language: Language) -> str:
                 ADVICE_WORDS.pattern,
                 SAMPLES,
                 FIRST_SAMPLES,
+                SINGLE_CHAIN_FIRST,
                 VERIFIED_KINDS,
                 AGREEMENT_JACCARD,
                 MAX_LINKS,
@@ -923,9 +927,18 @@ def agreement(samples: Sequence[Sample]) -> Agreement:
     return Agreement(chosen, agreeing, len(valid), len(samples))
 
 
+# How many answers a candidate with `chains` chains is asked at each step, until they settle it.
+def sample_steps(chains: int) -> tuple[int, ...]:
+    if chains == 1:
+        return (SINGLE_CHAIN_FIRST, FIRST_SAMPLES, SAMPLES)
+    return (FIRST_SAMPLES, SAMPLES)
+
+
 # The first samples settle a candidate when all of them are valid and agree; otherwise the rest are
-# asked (plan 2026-12-12, P1).
-def settled(samples: Sequence[Sample]) -> bool:
+# asked (plan 2026-12-12, P1). With one chain any valid answer settles it (X2).
+def settled(samples: Sequence[Sample], chains: int = 0) -> bool:
+    if chains == 1:
+        return any(sample.valid for sample in samples)
     return bool(samples) and agreement(samples).agreeing == len(samples)
 
 
@@ -1022,7 +1035,11 @@ def model_item_attributes(
         **mechanism_attributes(chains),
         "falsifier": chosen.falsifier,
         "plausibility": chosen.plausibility,
-        "agreement": agreed.attributes(),
+        # One chain: the answers agree by construction, so the chat shows no agreement (X2).
+        "agreement": {
+            **agreed.attributes(),
+            **({"single_chain": True} if len(candidate.chains) == 1 else {}),
+        },
         "convergence": convergence(candidate),
         "cove": dict(verification),
         "theme": candidate.theme,
