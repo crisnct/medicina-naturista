@@ -40,7 +40,7 @@ from backend.ai.herb_repository import read_herbs
 from backend.ai.herb_safety import product_safety_messages
 from backend.ai.index_state import index_reader
 from backend.ai.knowledge_catalog_linker import CatalogLinker
-from backend.ai.knowledge_dossier_body import render_text
+from backend.ai.knowledge_dossier_body import SAFETY_PARTS, render_text
 from backend.ai.knowledge_l4 import (
     ADAMIC_ADAR_TOP,
     DEDUP_COSINE,
@@ -1078,14 +1078,18 @@ def build_level_four(
             if 0 < found.rank <= kge.CONVERGENCE_TOP
             and 0 < found.adamic_adar_rank <= ADAMIC_ADAR_TOP
         )
-        # The texts of the facts and the dossiers the model is given.
+        # The texts of the facts and the dossiers the model is given, the dossiers without their
+        # warnings (plan P36: the safety messages are never given to a model).
         fact_ids = {fact_id for item in chosen for fact_id in item.shown_facts()} | {
             near.edge.fact_id for found in explained.values() for near in found.neighbours
         }
         bodies = repository.item_bodies(sorted(fact_ids))
         keys = sorted({key for item in chosen for key in (item.product, item.condition)})
         dossiers = {
-            key: (item_id, render_text(body, language, with_places=False)[:600])
+            key: (
+                item_id,
+                render_text(body, language, with_places=False, exclude=SAFETY_PARTS)[:600],
+            )
             for key, (item_id, body) in repository.dossier_items(l2_run_id, keys).items()
         }
         carried_dossiers = repository.dossier_items(

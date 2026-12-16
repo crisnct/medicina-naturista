@@ -34,6 +34,11 @@ EMBEDDING_TEXT_VERSION = 3
 # The "about the condition" groups in a condition's vector, in order: its symptoms describe it the
 # way a message without its name does.
 _ROUTING_GROUPS = ("effect", "property")
+# The sections of warnings: what to avoid in a condition, a product's safety, its safety messages
+# (a model's own knowledge or a documentary source, never given to a model) and the disagreements.
+SAFETY_PARTS = frozenset(
+    {"avoid", "safety", "safety_messages", "safety_source_messages", "disagreements"}
+)
 Node = dict[str, Any]
 Section = dict[str, Any]
 # The L3 qualifiers a fact node keeps, with the label of each in the text.
@@ -439,8 +444,10 @@ def render_text(
     language: Language | None = None,
     with_places: bool = True,
     visible: VisibleSources | None = None,
+    exclude: Collection[str] = (),
 ) -> str:
-    """`visible`, outside the full source scope, leaves out what rests on other sources."""
+    """`visible`, outside the full source scope, leaves out what rests on other sources;
+    `exclude` the sections of these parts."""
     data = parse(body)
     if data is None:
         return body
@@ -456,7 +463,8 @@ def render_text(
         lines += ["", str(part.get("title") or "")]
         lines += [f"- {sentence.get('text', '')}" for sentence in part.get("sentences") or []]
     for item in data.get("sections") or []:
-        lines += ["", *_section_lines(item, language, places, with_places)]
+        if item.get("part") not in exclude:
+            lines += ["", *_section_lines(item, language, places, with_places)]
     if data.get("counts"):
         lines += ["", str(data["counts"])]
     return "\n".join(lines)
