@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T16:04:22.210Z",
-    "fileCount": 1026,
+    "lastScanned": "2026-12-16T16:06:01.779Z",
+    "fileCount": 1027,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "83a5adee5531439e51ba89ee8619acd04db0bf0930286b7a4c9518ab122ad404",
-    "storeUpdatedAt": "2026-12-16T16:04:22.274Z",
-    "rootHash": "bac5885fd5a40448"
+    "renderedHash": "729f38f0769005fa21d41f3d9405beee34be6f13042dce42d3feebd2917c6996",
+    "storeUpdatedAt": "2026-12-16T16:06:01.793Z",
+    "rootHash": "a6afecbaeaa4c7ff"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -30234,11 +30234,11 @@
     },
     "aiPlans/2026-12-15-revizuire-l0-l7-constatari.md": {
       "description": "Revizuire L0-L7: constatari si propuneri",
-      "tokens": 24179,
-      "hash": "095ea13da661e7b3",
-      "size": 97050,
-      "mtimeMs": 1797437061285.9639,
-      "updatedAt": "2026-12-16T16:04:22.206Z",
+      "tokens": 24265,
+      "hash": "5c38027963d23a79",
+      "size": 97392,
+      "mtimeMs": 1797437161542.2607,
+      "updatedAt": "2026-12-16T16:06:01.778Z",
       "source": "hook"
     },
     "src/backend/migrations/090_herb_positive_pair_state.sql": {
@@ -31225,6 +31225,129 @@
           "startLine": 26,
           "endLine": 49,
           "tokens": 509
+        }
+      ]
+    },
+    "src/backend/ai/knowledge_l5_tribunal.py": {
+      "description": "Level 7's tribunal (plan 5.4): T1 anchors every `fact` link of a structured hypothesis on its cited",
+      "tokens": 4526,
+      "hash": "081e2bcd673aeae5",
+      "size": 15841,
+      "mtimeMs": 1797437144639.0647,
+      "updatedAt": "2026-12-16T16:05:44.887Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Anchoring",
+          "kind": "class",
+          "startLine": 37,
+          "endLine": 41,
+          "tokens": 25
+        },
+        {
+          "name": "Graph",
+          "kind": "class",
+          "startLine": 42,
+          "endLine": 111,
+          "tokens": 810
+        },
+        {
+          "name": "_oriented",
+          "kind": "fn",
+          "startLine": 112,
+          "endLine": 117,
+          "tokens": 72
+        },
+        {
+          "name": "anchor",
+          "kind": "fn",
+          "startLine": 118,
+          "endLine": 150,
+          "tokens": 429
+        },
+        {
+          "name": "Votes",
+          "kind": "class",
+          "startLine": 151,
+          "endLine": 160,
+          "tokens": 44
+        },
+        {
+          "name": "Verdict",
+          "kind": "class",
+          "startLine": 161,
+          "endLine": 180,
+          "tokens": 229
+        },
+        {
+          "name": "juxtaposed",
+          "kind": "fn",
+          "startLine": 181,
+          "endLine": 201,
+          "tokens": 216
+        },
+        {
+          "name": "names_word",
+          "kind": "fn",
+          "startLine": 202,
+          "endLine": 217,
+          "tokens": 145
+        },
+        {
+          "name": "populations",
+          "kind": "fn",
+          "startLine": 218,
+          "endLine": 227,
+          "tokens": 72
+        },
+        {
+          "name": "safety_flags",
+          "kind": "fn",
+          "startLine": 228,
+          "endLine": 251,
+          "tokens": 338
+        },
+        {
+          "name": "tribunal",
+          "kind": "fn",
+          "startLine": 252,
+          "endLine": 339,
+          "tokens": 909
+        },
+        {
+          "name": "_confirmations",
+          "kind": "fn",
+          "startLine": 340,
+          "endLine": 351,
+          "tokens": 105
+        },
+        {
+          "name": "KgeLookup",
+          "kind": "class",
+          "startLine": 352,
+          "endLine": 371,
+          "tokens": 195
+        },
+        {
+          "name": "judge_schema",
+          "kind": "fn",
+          "startLine": 372,
+          "endLine": 386,
+          "tokens": 138
+        },
+        {
+          "name": "judge_user_message",
+          "kind": "fn",
+          "startLine": 387,
+          "endLine": 400,
+          "tokens": 189
+        },
+        {
+          "name": "combine_judges",
+          "kind": "fn",
+          "startLine": 401,
+          "endLine": 412,
+          "tokens": 165
         }
       ]
     }

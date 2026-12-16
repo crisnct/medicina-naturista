@@ -107,10 +107,20 @@ class Graph:
         return self._node_cache[free]
 
 
+# The link's subject on the fact's source and its object on the fact's target; either way for the
+# one symmetric relation, `interacts`.
+def _oriented(edge: LbdEdge, subjects: frozenset[str], objects: frozenset[str]) -> bool:
+    if edge.src in subjects and edge.dst in objects:
+        return True
+    return edge.relation == "interacts" and edge.dst in subjects and edge.src in objects
+
+
 def anchor(structured: Structured, graph: Graph, cited: Mapping[int, Sequence[int]]) -> Anchoring:
-    """T1 (plan 5.4): a `fact` link is anchored when its cited level-3 fact names its subject and
-    object (catalog + synonyms) and the edge is usable and anchored by the level-6 validation. The
-    cosine of a searched fact is not used (a fact's vector is its whole source sentence)."""
+    """T1 (plan 5.4): a `fact` link is anchored when its cited level-3 fact has the same relation and
+    names its subject and object (catalog + synonyms) in the same direction (plan 2026-12-15, P31:
+    "A inhibits B" citing "A stimulates B" is not anchored), and the edge is usable and anchored by
+    the level-6 validation. The cosine of a searched fact is not used (a fact's vector is its whole
+    source sentence)."""
     anchored: list[bool] = []
     fact_ids: list[int | None] = []
     edge_of = graph.edge_of
@@ -124,8 +134,12 @@ def anchor(structured: Structured, graph: Graph, cited: Mapping[int, Sequence[in
                 verdict = graph.verdicts.get(fact_id)
                 if edge is None or verdict is None:
                     continue
-                ends = {edge.src, edge.dst}
-                if (subjects & ends) and (objects & ends) and verdict.usable and verdict.anchored:
+                if (
+                    edge.relation == link["relation"]
+                    and _oriented(edge, subjects, objects)
+                    and verdict.usable
+                    and verdict.anchored
+                ):
                     found = fact_id
                     break
         anchored.append(found is not None)

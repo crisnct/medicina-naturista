@@ -6773,3 +6773,8 @@ description: chronological action log per session, consolidated weekly
 |------|--------|---------|---------|--------|
 | 18:03 | Edited src/scripts/knowledge_level_five.py | expanded (+12 lines) | ~267 |
 | 18:04 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~206 |
+| 18:05 | Edited src/backend/ai/knowledge_l5_tribunal.py | and() → _oriented() | ~67 |
+| 18:05 | Edited src/backend/ai/knowledge_l5_tribunal.py | modified _oriented() | ~262 |
+| 18:06 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~235 |
+<!-- session:NDVjNjQzZDMtOWU0ZS00OGFmLTg4NjEtZGEzMDkwZWE4ZTE3 -->
+| 2026-12-16T16:06:06.052Z | P27: L7 --publish refuses an epoch with a newer ready one. P31: T1 anchoring requires the cited fact's relation and direction (interacts both ways). Plan rows struck out. | src/scripts/knowledge_level_five.py,src/backend/ai/knowledge_l5_tribunal.py,aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | ruff and mypy pass; tests not run |
