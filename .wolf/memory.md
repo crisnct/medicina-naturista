@@ -6796,3 +6796,21 @@ description: chronological action log per session, consolidated weekly
 | 20:30 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~279 |
 <!-- session:NDVjNjQzZDMtOWU0ZS00OGFmLTg4NjEtZGEzMDkwZWE4ZTE3 -->
 | 2026-12-16T18:30:27.850Z | P30: L7 hash now holds strategy texts, token limits, MODEL_KINDS, structure schema, POPULATION_MAX, TOURNAMENT_PAIRS; epochs store output_version and a changed one starts an empty archive (user chose this over admin review). Plan row struck out. | src/backend/ai/knowledge_l5.py,src/scripts/knowledge_level_five.py,aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | ruff and mypy pass; tests not run |
+| 20:31 | Edited src/backend/ai/prompts/knowledge_l5_dream_system.md | inline fix | ~5 |
+| 20:31 | Edited src/backend/ai/prompts/knowledge_l5_structure_system.md | 2→1 lines | ~23 |
+| 20:31 | Edited src/backend/ai/prompts/knowledge_l5_structure_system.md | 2→1 lines | ~12 |
+| 20:31 | Edited src/backend/ai/prompts/knowledge_l5_structure_system.md | 2→1 lines | ~8 |
+| 20:31 | Edited src/backend/ai/prompts/knowledge_l5_tournament_system.md | inline fix | ~12 |
+| 20:37 | Edited src/backend/ai/knowledge_l5.py | 9→10 lines | ~102 |
+| 20:37 | Edited src/backend/ai/knowledge_l5.py | 7→3 lines | ~9 |
+| 20:37 | Edited src/backend/ai/knowledge_l5.py | removed 6 lines | ~8 |
+| 20:37 | Edited src/backend/ai/knowledge_l5.py | 3→2 lines | ~10 |
+| 20:38 | Edited src/backend/ai/knowledge_l5.py | — | ~0 |
+| 20:38 | Edited src/backend/ai/knowledge_l5.py | "For which condition? With" → "For which condition?" | ~7 |
+| 20:38 | Edited src/backend/ai/knowledge_l5.py | removed 20 lines | ~7 |
+| 20:38 | Edited src/backend/ai/knowledge_l5_population.py | 6→11 lines | ~110 |
+| 20:38 | Edited src/scripts/knowledge_level_five_flow.py | 5→1 lines | ~22 |
+| 20:38 | Edited src/scripts/knowledge_level_five.py | removed 9 lines | ~19 |
+| 20:38 | Edited src/scripts/knowledge_level_five.py | 3→2 lines | ~10 |
+<!-- session:NDVjNjQzZDMtOWU0ZS00OGFmLTg4NjEtZGEzMDkwZWE4ZTE3 -->
+| 2026-12-16T18:39:13.886Z | N9: L7 no longer asks for negative output: invert strategy, safety_concern kind, four warning relations and risk phrasings removed from prompts and code; carried safety_concern members are never parents; safety_concerns_new counter and notice dropped. Plan row struck out. | src/backend/ai/knowledge_l5.py,src/backend/ai/knowledge_l5_population.py,src/scripts/knowledge_level_five.py,src/scripts/knowledge_level_five_flow.py,src/backend/ai/prompts/knowledge_l5_dream_system.md,src/backend/ai/prompts/knowledge_l5_structure_system.md,src/backend/ai/prompts/knowledge_l5_tournament_system.md | ruff and mypy pass; tests not run |

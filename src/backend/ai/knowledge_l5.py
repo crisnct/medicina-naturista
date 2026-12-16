@@ -61,12 +61,13 @@ JUDGE_SANITY_PROMPT = PROMPTS / "knowledge_l5_judge_sanity_system.md"
 # `safety_flag` (plan 2026-12-12).
 OUTPUT_VERSION = 2
 # The kinds the structuring may produce (migration 061). `hypothesis` and `research_gap` existed.
+# `safety_concern` is no longer asked for (plan 2026-12-15, N9: levels L3-L7 look for what helps);
+# items of that kind written before stay readable.
 MODEL_KINDS = (
     "hypothesis",
     "combination",
     "transfer",
     "population",
-    "safety_concern",
     "research_gap",
 )
 RELATIONS = (
@@ -82,10 +83,6 @@ RELATIONS = (
     "symptom_of",
     "affects",
     "causes",
-    "contraindicated",
-    "caution",
-    "side_effect",
-    "interacts",
 )
 RELATION_RO = {
     "helps": "ajuta la",
@@ -100,10 +97,6 @@ RELATION_RO = {
     "symptom_of": "este simptom al",
     "affects": "afecteaza",
     "causes": "provoaca",
-    "contraindicated": "este contraindicat in",
-    "caution": "cere prudenta la",
-    "side_effect": "are ca efect advers",
-    "interacts": "interactioneaza cu",
 }
 
 # One iteration works on a batch of this many seeds: vllm-qwen35's --max-num-seqs (24, the
@@ -116,7 +109,6 @@ STRATEGY_COUNTS = {
     "transfer": 2,
     "mutate": 2,
     "crossover": 2,
-    "invert": 2,
     "gap": 1,
     "combo": 1,
 }
@@ -145,12 +137,10 @@ STRATEGY_INSTRUCTION = {
     "population, another form or another preparation, and say why the new version could hold.",
     "crossover": "Leap: combine the two hypotheses into one new hypothesis (two products together, "
     "or one product's mechanism for the other's condition).",
-    "invert": "Leap: what would contradict this theme or rule, or make it dangerous? Write a risk: "
-    "a product that could harm in one of these conditions, or a population for which it should not hold.",
     "gap": "Leap: an open question of the library. What question has nobody asked, and which product "
     "could answer it, through which chain?",
     "combo": "Leap: two products with shared properties or constituents. Would they work together? "
-    "For which condition? With what risk?",
+    "For which condition?",
 }
 
 
@@ -612,25 +602,6 @@ def draw_seeds(
                     second_h.get("c_key"),
                 ],
             )
-        if want("invert") and (themes or inputs.rules):
-            if rng.random() < 0.5 and themes:
-                theme = rng.choice(themes)
-                add(
-                    "invert",
-                    [Block("Tema L3", tuple(_theme_lines(inputs, theme, rng)))],
-                    theme.keys[:5],
-                )
-            elif inputs.rules:
-                rule = rng.choice(list(inputs.rules))
-                body = [fact_line(e) for e in inputs.in_edges.get(rule.get("body_key", ""), ())[:6]]
-                add(
-                    "invert",
-                    [
-                        Block("Regula L3", (str(rule["body"]),)),
-                        Block("Produse cu termenul regulii", tuple(body)),
-                    ],
-                    [rule.get("target_key", "")],
-                )
         if want("gap") and (inputs.l4_gaps or inputs.l3_gaps):
             if inputs.l4_gaps and rng.random() < 0.5:
                 gap = rng.choice(list(inputs.l4_gaps))

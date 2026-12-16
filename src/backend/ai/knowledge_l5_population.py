@@ -86,11 +86,16 @@ class Member:
 def top_members(members: Sequence[Member], share: float = TOP_SHARE) -> list[Member]:
     """The best `share` of the placed, usable plausible ideas of the working population by Elo (at
     least one, when any), among those that may still be parents; the other placed ones evolve only
-    when the run has no plausible one yet. Before its placement a member's Elo says nothing."""
+    when the run has no plausible one yet. Before its placement a member's Elo says nothing. A
+    `safety_concern` carried from before N9 (plan 2026-12-15) is never a parent."""
     eligible = [
         m
         for m in members
-        if m.working and m.placed and m.usable and m.children < PARENT_MAX_CHILDREN
+        if m.working
+        and m.placed
+        and m.usable
+        and m.kind != "safety_concern"
+        and m.children < PARENT_MAX_CHILDREN
     ]
     ideas = [m for m in eligible if m.verdict == "plausible"] or eligible
     ranked = sorted(ideas, key=lambda m: -m.elo)

@@ -749,7 +749,6 @@ def _new_epoch(
         "tournament_matches",
         "population_seeds",
         "population_plausible",
-        "safety_concerns_new",
         "juxtaposed_new",
         "safety_flagged_new",
         "pruned",
@@ -917,13 +916,6 @@ def close_epoch(
         return
     _fill_vectors(repository, epoch.run_id, state.embedder)
     new = int(epoch.counters.get("written") or 0)
-    safety = int(epoch.counters.get("safety_concerns_new") or 0)
-    if safety:
-        repository.notify(
-            "l5_safety_concern",
-            {"language": language, "epoch": epoch.number, "count": safety},
-            dedup_key=f"l5_safety_concern:{epoch.run_id}",
-        )
     if new == 0:
         repository.notify(
             "l5_epoch_rejected",

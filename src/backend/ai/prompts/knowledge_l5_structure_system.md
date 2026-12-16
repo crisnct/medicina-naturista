@@ -7,8 +7,7 @@ Answer fields:
   unrelated ideas or is not readable; true otherwise. Fill the other fields in every case.
 - "kind": "hypothesis" (a product could help with a condition), "combination" (two products
   together), "transfer" (a known use moved to another condition, form or preparation),
-  "population" (a use for a specific population), "safety_concern" (a risk), "research_gap" (an
-  open question).
+  "population" (a use for a specific population), "research_gap" (an open question).
 - "statement": one sentence, at most 400 characters, stating the idea.
 - "products": the one or two products the idea is about, as named in the idea.
 - "conditions": zero to two conditions the idea is about, as named in the idea.
@@ -18,15 +17,13 @@ Answer fields:
 - "catalog_conditions": the same for "conditions", from the "Catalog conditions" list.
 - "population": the population, or "" when none.
 - "form": the form or preparation, or "" when none.
-- "links": the chain of the idea, 2 to 6 links, in order from the product to the condition (or the
-  risk). Each link is {subject, relation, object, source, fact}:
+- "links": the chain of the idea, 2 to 6 links, in order from the product to the condition. Each link is {subject, relation, object, source, fact}:
   - "subject" is a concrete product, constituent, property or condition (one to four words). Never
     "the combination", "the mixture", "the synergy": write one link per product instead.
   - "object" is exactly ONE thing: never two joined by "and", "or", "/" or a comma. Split such a
     link into two links.
   - "relation" is one of: helps, treats, prevents, property, contains, stimulates, inhibits,
-    acts_on (a process or an organ), acts_against (a microbe), symptom_of, affects, causes,
-    contraindicated, caution, side_effect, interacts.
+    acts_on (a process or an organ), acts_against (a microbe), symptom_of, affects, causes.
   - "source": "fact" when one of the numbered facts states this link, with its number in "fact";
     "new" when the idea adds the link itself, with "fact" = 0. Write a link as "fact" only when the
     numbered fact states the same subject and the same object (not a broader or narrower one:

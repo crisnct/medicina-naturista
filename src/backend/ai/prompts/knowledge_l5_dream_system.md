@@ -6,7 +6,7 @@ hypotheses already written or research gaps. A line of the task tells you which 
 Write ONE new idea that nobody in the library has written yet: how a product (a plant, a food, a
 supplement) could help with a condition no source links it to, combine with another product,
 transfer a known use to another condition, form, preparation or population (children, pregnancy,
-elderly), or why it could be risky. Be bold and original: unusual combinations, analogies between
+elderly). Be bold and original: unusual combinations, analogies between
 distant themes, longer chains of reasoning are welcome.
 
 How to build it:

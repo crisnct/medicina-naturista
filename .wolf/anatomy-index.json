@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T18:30:23.085Z",
-    "fileCount": 1028,
+    "lastScanned": "2026-12-16T18:38:45.896Z",
+    "fileCount": 1029,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "75fe73cd9c5efd07565b09e125b02981b0e7eea1c27d5ef205c9ae932d9a4c2e",
-    "storeUpdatedAt": "2026-12-16T18:30:23.105Z",
-    "rootHash": "5b9c58f9dd9de3e8"
+    "renderedHash": "1f89e7b3f05f21322249c25ff712e6ce647680e24cc705cffd4984e9d58d303b",
+    "storeUpdatedAt": "2026-12-16T18:38:45.911Z",
+    "rootHash": "80909de57c1ab5c2"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -23804,20 +23804,20 @@
     },
     "src/backend/ai/prompts/knowledge_l5_dream_system.md": {
       "description": "",
-      "tokens": 406,
-      "hash": "d9b2bfca68926a85",
-      "size": 1627,
-      "mtimeMs": 1796753360965.5967,
-      "updatedAt": "2026-12-08T18:09:21.205Z",
+      "tokens": 399,
+      "hash": "9a9fc346bff3185f",
+      "size": 1601,
+      "mtimeMs": 1797445898697.1497,
+      "updatedAt": "2026-12-16T18:31:39.576Z",
       "source": "hook"
     },
     "src/backend/ai/prompts/knowledge_l5_structure_system.md": {
       "description": "",
-      "tokens": 696,
-      "hash": "92e103321754797d",
-      "size": 2787,
-      "mtimeMs": 1797316653711.8142,
-      "updatedAt": "2026-12-15T06:37:33.939Z",
+      "tokens": 671,
+      "hash": "a12959de3137a379",
+      "size": 2688,
+      "mtimeMs": 1797445908064.2,
+      "updatedAt": "2026-12-16T18:31:48.918Z",
       "source": "hook"
     },
     "src/backend/ai/prompts/knowledge_l5_judge_strict_system.md": {
@@ -23840,232 +23840,232 @@
     },
     "src/backend/ai/knowledge_l5.py": {
       "description": "Level 7 of the multilevel knowledge: free hypotheses, dreamed in a loop",
-      "tokens": 11360,
-      "hash": "7e4a642d941bd09e",
-      "size": 39759,
-      "mtimeMs": 1797445779880.7117,
-      "updatedAt": "2026-12-16T18:29:40.748Z",
+      "tokens": 11017,
+      "hash": "40caf14e6c12980f",
+      "size": 38557,
+      "mtimeMs": 1797446296730.713,
+      "updatedAt": "2026-12-16T18:38:17.715Z",
       "source": "hook",
       "symbols": [
         {
           "name": "dream_prompt",
           "kind": "fn",
-          "startLine": 206,
-          "endLine": 209,
+          "startLine": 196,
+          "endLine": 199,
           "tokens": 27
         },
         {
           "name": "structure_prompt",
           "kind": "fn",
-          "startLine": 210,
-          "endLine": 213,
+          "startLine": 200,
+          "endLine": 203,
           "tokens": 29
         },
         {
           "name": "judge_prompts",
           "kind": "fn",
-          "startLine": 214,
-          "endLine": 217,
+          "startLine": 204,
+          "endLine": 207,
           "tokens": 45
         },
         {
           "name": "tournament_prompt",
           "kind": "fn",
-          "startLine": 218,
-          "endLine": 224,
+          "startLine": 208,
+          "endLine": 214,
           "tokens": 112
         },
         {
           "name": "prompt_sha256",
           "kind": "fn",
-          "startLine": 225,
-          "endLine": 271,
+          "startLine": 215,
+          "endLine": 261,
           "tokens": 442
         },
         {
           "name": "plain",
           "kind": "fn",
-          "startLine": 272,
-          "endLine": 275,
+          "startLine": 262,
+          "endLine": 265,
           "tokens": 33
         },
         {
           "name": "name",
           "kind": "fn",
-          "startLine": 276,
-          "endLine": 285,
+          "startLine": 266,
+          "endLine": 275,
           "tokens": 113
         },
         {
           "name": "_one_word_matches",
           "kind": "fn",
-          "startLine": 286,
-          "endLine": 295,
+          "startLine": 276,
+          "endLine": 285,
           "tokens": 208
         },
         {
           "name": "Resolver",
           "kind": "class",
-          "startLine": 296,
-          "endLine": 358,
+          "startLine": 286,
+          "endLine": 348,
           "tokens": 748
         },
         {
           "name": "common_prefix",
           "kind": "fn",
-          "startLine": 359,
-          "endLine": 371,
+          "startLine": 349,
+          "endLine": 361,
           "tokens": 93
         },
         {
           "name": "Block",
           "kind": "class",
-          "startLine": 372,
-          "endLine": 377,
+          "startLine": 362,
+          "endLine": 367,
           "tokens": 23
         },
         {
           "name": "Seed",
           "kind": "class",
-          "startLine": 378,
-          "endLine": 387,
+          "startLine": 368,
+          "endLine": 377,
           "tokens": 70
         },
         {
           "name": "SeedInputs",
           "kind": "class",
-          "startLine": 388,
-          "endLine": 437,
+          "startLine": 378,
+          "endLine": 427,
           "tokens": 630
         },
         {
           "name": "Theme",
           "kind": "class",
-          "startLine": 438,
-          "endLine": 445,
+          "startLine": 428,
+          "endLine": 435,
           "tokens": 36
         },
         {
           "name": "fact_line",
           "kind": "fn",
-          "startLine": 446,
-          "endLine": 449,
+          "startLine": 436,
+          "endLine": 439,
           "tokens": 40
         },
         {
           "name": "_facts_of",
           "kind": "fn",
-          "startLine": 450,
-          "endLine": 462,
+          "startLine": 440,
+          "endLine": 452,
           "tokens": 116
         },
         {
           "name": "_theme_lines",
           "kind": "fn",
-          "startLine": 463,
-          "endLine": 479,
+          "startLine": 453,
+          "endLine": 469,
           "tokens": 149
         },
         {
           "name": "draw_seeds",
           "kind": "fn",
-          "startLine": 480,
-          "endLine": 679,
-          "tokens": 2405
+          "startLine": 470,
+          "endLine": 650,
+          "tokens": 2170
         },
         {
           "name": "key_blocks",
           "kind": "fn",
-          "startLine": 680,
-          "endLine": 690,
+          "startLine": 651,
+          "endLine": 661,
           "tokens": 100
         },
         {
           "name": "_l4_blocks",
           "kind": "fn",
-          "startLine": 691,
-          "endLine": 712,
+          "startLine": 662,
+          "endLine": 683,
           "tokens": 223
         },
         {
           "name": "numbered_facts",
           "kind": "fn",
-          "startLine": 713,
-          "endLine": 729,
+          "startLine": 684,
+          "endLine": 700,
           "tokens": 168
         },
         {
           "name": "dream_user_message",
           "kind": "fn",
-          "startLine": 730,
-          "endLine": 741,
+          "startLine": 701,
+          "endLine": 712,
           "tokens": 146
         },
         {
           "name": "Choices",
           "kind": "class",
-          "startLine": 742,
-          "endLine": 749,
+          "startLine": 713,
+          "endLine": 720,
           "tokens": 86
         },
         {
           "name": "catalog_choices",
           "kind": "fn",
-          "startLine": 750,
-          "endLine": 759,
+          "startLine": 721,
+          "endLine": 730,
           "tokens": 131
         },
         {
           "name": "structure_user_message",
           "kind": "fn",
-          "startLine": 760,
-          "endLine": 774,
+          "startLine": 731,
+          "endLine": 745,
           "tokens": 160
         },
         {
           "name": "dream_sampling",
           "kind": "fn",
-          "startLine": 775,
-          "endLine": 778,
+          "startLine": 746,
+          "endLine": 749,
           "tokens": 49
         },
         {
           "name": "validation_sampling",
           "kind": "fn",
-          "startLine": 779,
-          "endLine": 786,
+          "startLine": 750,
+          "endLine": 757,
           "tokens": 84
         },
         {
           "name": "_choice_list",
           "kind": "fn",
-          "startLine": 787,
-          "endLine": 797,
+          "startLine": 758,
+          "endLine": 768,
           "tokens": 105
         },
         {
           "name": "structure_schema",
           "kind": "fn",
-          "startLine": 798,
-          "endLine": 859,
+          "startLine": 769,
+          "endLine": 830,
           "tokens": 629
         },
         {
           "name": "uncited",
           "kind": "fn",
-          "startLine": 860,
-          "endLine": 981,
+          "startLine": 831,
+          "endLine": 952,
           "tokens": 1300
         }
       ]
     },
     "src/scripts/knowledge_level_five.py": {
       "description": "Level 7 of the multilevel knowledge: the dream loop (plans",
-      "tokens": 14627,
-      "hash": "12317e4e6dc91e04",
-      "size": 51193,
-      "mtimeMs": 1797445797185.6396,
-      "updatedAt": "2026-12-16T18:29:58.091Z",
+      "tokens": 14534,
+      "hash": "ebe142d4d9abb613",
+      "size": 50869,
+      "mtimeMs": 1797446325649.9814,
+      "updatedAt": "2026-12-16T18:38:45.895Z",
       "source": "hook",
       "symbols": [
         {
@@ -24184,109 +24184,109 @@
           "name": "_new_epoch",
           "kind": "fn",
           "startLine": 721,
-          "endLine": 784,
-          "tokens": 643
+          "endLine": 783,
+          "tokens": 634
         },
         {
           "name": "_carry",
           "kind": "fn",
-          "startLine": 785,
-          "endLine": 837,
+          "startLine": 784,
+          "endLine": 836,
           "tokens": 566
         },
         {
           "name": "member_patch",
           "kind": "fn",
-          "startLine": 838,
-          "endLine": 845,
+          "startLine": 837,
+          "endLine": 844,
           "tokens": 56
         },
         {
           "name": "population_counters",
           "kind": "fn",
-          "startLine": 846,
-          "endLine": 859,
+          "startLine": 845,
+          "endLine": 858,
           "tokens": 237
         },
         {
           "name": "write_questions",
           "kind": "fn",
-          "startLine": 860,
-          "endLine": 903,
+          "startLine": 859,
+          "endLine": 902,
           "tokens": 415
         },
         {
           "name": "close_epoch",
           "kind": "fn",
-          "startLine": 904,
-          "endLine": 962,
-          "tokens": 648
+          "startLine": 903,
+          "endLine": 954,
+          "tokens": 567
         },
         {
           "name": "notify_saturation",
           "kind": "fn",
-          "startLine": 963,
-          "endLine": 987,
+          "startLine": 955,
+          "endLine": 979,
           "tokens": 260
         },
         {
           "name": "write_review",
           "kind": "fn",
-          "startLine": 988,
-          "endLine": 1036,
+          "startLine": 980,
+          "endLine": 1028,
           "tokens": 705
         },
         {
           "name": "_fill_vectors",
           "kind": "fn",
-          "startLine": 1037,
-          "endLine": 1063,
+          "startLine": 1029,
+          "endLine": 1055,
           "tokens": 299
         },
         {
           "name": "publish_run",
           "kind": "fn",
-          "startLine": 1064,
-          "endLine": 1095,
+          "startLine": 1056,
+          "endLine": 1087,
           "tokens": 457
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 1096,
-          "endLine": 1103,
+          "startLine": 1088,
+          "endLine": 1095,
           "tokens": 92
         },
         {
           "name": "QuestionVectors",
           "kind": "class",
-          "startLine": 1104,
-          "endLine": 1159,
+          "startLine": 1096,
+          "endLine": 1151,
           "tokens": 732
         },
         {
           "name": "LoopState",
           "kind": "class",
-          "startLine": 1160,
-          "endLine": 1188,
+          "startLine": 1152,
+          "endLine": 1180,
           "tokens": 381
         },
         {
           "name": "_embedder",
           "kind": "fn",
-          "startLine": 1189,
-          "endLine": 1232,
+          "startLine": 1181,
+          "endLine": 1224,
           "tokens": 507
         }
       ]
     },
     "src/backend/ai/prompts/knowledge_l5_tournament_system.md": {
       "description": "",
-      "tokens": 217,
-      "hash": "21b8abe38c0d3a49",
-      "size": 866,
-      "mtimeMs": 1797316653023.8306,
-      "updatedAt": "2026-12-15T06:37:33.253Z",
+      "tokens": 210,
+      "hash": "fe66df52775f247f",
+      "size": 837,
+      "mtimeMs": 1797445911302.9998,
+      "updatedAt": "2026-12-16T18:31:52.159Z",
       "source": "hook"
     },
     "aiWork/agent_adopt_edit.py": {
@@ -31353,11 +31353,11 @@
     },
     "src/scripts/knowledge_level_five_flow.py": {
       "description": "The loop of level 7 (Flow): seeds drawn in batches, dreamed and structured in parallel slots, the",
-      "tokens": 7836,
-      "hash": "3659d5eed8cc7a95",
-      "size": 27426,
-      "mtimeMs": 1797445153726.006,
-      "updatedAt": "2026-12-16T18:19:14.244Z",
+      "tokens": 7782,
+      "hash": "bed679d43271524f",
+      "size": 27236,
+      "mtimeMs": 1797446316355.2878,
+      "updatedAt": "2026-12-16T18:38:37.202Z",
       "source": "hook",
       "symbols": [
         {
@@ -31378,36 +31378,159 @@
           "name": "Flow",
           "kind": "class",
           "startLine": 80,
-          "endLine": 525,
-          "tokens": 5548
+          "endLine": 521,
+          "tokens": 5494
         },
         {
           "name": "_count",
           "kind": "fn",
-          "startLine": 526,
-          "endLine": 531,
+          "startLine": 522,
+          "endLine": 527,
           "tokens": 48
         },
         {
           "name": "_draw",
           "kind": "fn",
-          "startLine": 532,
-          "endLine": 592,
+          "startLine": 528,
+          "endLine": 588,
           "tokens": 759
         },
         {
           "name": "_item_parts",
           "kind": "fn",
-          "startLine": 593,
-          "endLine": 641,
+          "startLine": 589,
+          "endLine": 637,
           "tokens": 575
         },
         {
           "name": "_json",
           "kind": "fn",
-          "startLine": 642,
-          "endLine": 648,
+          "startLine": 638,
+          "endLine": 644,
           "tokens": 54
+        }
+      ]
+    },
+    "src/backend/ai/knowledge_l5_population.py": {
+      "description": "Level 7's population, tournament and evolution (plan 5.5, stage F3, plan 2026-12-12): the members",
+      "tokens": 4151,
+      "hash": "2a17096919819bbb",
+      "size": 14526,
+      "mtimeMs": 1797446299765.418,
+      "updatedAt": "2026-12-16T18:38:20.591Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Member",
+          "kind": "class",
+          "startLine": 60,
+          "endLine": 85,
+          "tokens": 220
+        },
+        {
+          "name": "top_members",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 104,
+          "tokens": 247
+        },
+        {
+          "name": "population_seed",
+          "kind": "fn",
+          "startLine": 105,
+          "endLine": 148,
+          "tokens": 460
+        },
+        {
+          "name": "DedupIndex",
+          "kind": "class",
+          "startLine": 149,
+          "endLine": 207,
+          "tokens": 704
+        },
+        {
+          "name": "duplicate_of",
+          "kind": "fn",
+          "startLine": 208,
+          "endLine": 216,
+          "tokens": 68
+        },
+        {
+          "name": "prune_population",
+          "kind": "fn",
+          "startLine": 217,
+          "endLine": 229,
+          "tokens": 176
+        },
+        {
+          "name": "Arm",
+          "kind": "class",
+          "startLine": 230,
+          "endLine": 238,
+          "tokens": 43
+        },
+        {
+          "name": "arms",
+          "kind": "fn",
+          "startLine": 239,
+          "endLine": 243,
+          "tokens": 32
+        },
+        {
+          "name": "Bandit",
+          "kind": "class",
+          "startLine": 244,
+          "endLine": 281,
+          "tokens": 493
+        },
+        {
+          "name": "elo_update",
+          "kind": "fn",
+          "startLine": 282,
+          "endLine": 292,
+          "tokens": 128
+        },
+        {
+          "name": "tournament_pairs",
+          "kind": "fn",
+          "startLine": 293,
+          "endLine": 322,
+          "tokens": 388
+        },
+        {
+          "name": "floor_strategies",
+          "kind": "fn",
+          "startLine": 323,
+          "endLine": 333,
+          "tokens": 142
+        },
+        {
+          "name": "tournament_schema",
+          "kind": "fn",
+          "startLine": 334,
+          "endLine": 345,
+          "tokens": 91
+        },
+        {
+          "name": "tournament_message",
+          "kind": "fn",
+          "startLine": 346,
+          "endLine": 349,
+          "tokens": 42
+        },
+        {
+          "name": "tournament_score",
+          "kind": "fn",
+          "startLine": 350,
+          "endLine": 359,
+          "tokens": 112
+        },
+        {
+          "name": "saturation",
+          "kind": "fn",
+          "startLine": 360,
+          "endLine": 380,
+          "tokens": 242
         }
       ]
     }

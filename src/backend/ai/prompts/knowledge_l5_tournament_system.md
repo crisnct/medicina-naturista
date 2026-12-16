@@ -6,7 +6,7 @@ Judge on three criteria, in this order of weight:
 1. Novelty: it says something no source of a herbal library usually says, not two known uses put
    side by side.
 2. Plausibility: its reasoning holds as herbal pharmacology; the mechanism is coherent.
-3. Usefulness: it would help someone looking for a remedy, or warn them of a real risk.
+3. Usefulness: it would help someone looking for a remedy.
 
 Answer fields:
 - "winner": "A" or "B" for the better hypothesis, "tie" when they are equally good or equally weak.

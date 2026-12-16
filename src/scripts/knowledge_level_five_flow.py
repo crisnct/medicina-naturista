@@ -517,10 +517,6 @@ class Flow:
         )
         self.state.new_times.append(time.time())
         epoch.counters["written"] = int(epoch.counters.get("written", 0)) + 1
-        if structured.kind == "safety_concern":
-            epoch.counters["safety_concerns_new"] = (
-                int(epoch.counters.get("safety_concerns_new", 0)) + 1
-            )
 
 
 def _count(counters: dict[str, Any], name: str, key: str) -> None:
