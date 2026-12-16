@@ -141,6 +141,29 @@ def _against(text: str, condition: str, linker: CatalogLinker) -> bool:
     )
 
 
+# The (product, condition) pairs a product's published level 2 contraindication or warning speaks
+# against (_against), so that level 6 never proposes such a use and level 7's tribunal marks it
+# (plan 2026-12-15, N10). `warnings` are (kind, text, origin) by product key.
+def against_pairs(
+    warnings: Mapping[str, Sequence[tuple[str, str, str]]], linker: CatalogLinker
+) -> set[tuple[str, str]]:
+    found: set[tuple[str, str]] = set()
+    for product, messages in warnings.items():
+        for kind, text, _origin in messages:
+            if kind not in ("contraindication", "warning"):
+                continue
+            named = {
+                key
+                for part in _SENTENCES.split(text)
+                for key in linker.terms_in(part)
+                if key.startswith("condition:")
+            }
+            found |= {
+                (product, condition) for condition in named if _against(text, condition, linker)
+            }
+    return found
+
+
 def warning_conflicts(
     graph: Graph,
     warnings: Mapping[str, Sequence[tuple[str, str, str]]],

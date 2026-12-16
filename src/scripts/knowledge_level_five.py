@@ -50,6 +50,7 @@ from backend.ai.knowledge_lbd import (
     NamedWindow,
     build_graph,
     co_mentions,
+    condition_forms,
     form_edges,
     known_pairs,
     lbd_edges,
@@ -68,7 +69,7 @@ from backend.core.learning import (
     LINKS_LEVEL,
     THEMES_LEVEL,
 )
-from scripts.knowledge_level_four import product_warnings, published_kge_key
+from scripts.knowledge_level_four import product_warnings, published_kge_key, warned_by_levels
 from scripts.knowledge_model import VLLM_PARALLEL, KnowledgeModel
 from scripts.knowledge_signals import BuildStopped, StopSignal
 
@@ -281,7 +282,15 @@ def read_inputs(
         for item in l4_items
         if item.get("a_key") and item.get("c_key")
     )
-    graph = l5_tribunal.Graph(seed_inputs, verdicts, names)
+    # T2 also reads the published levels 1 and 2: level 3 no longer extracts warnings (plan N10).
+    warnings_of = product_warnings(settings)
+    graph = l5_tribunal.Graph(
+        seed_inputs,
+        verdicts,
+        names,
+        warned_by_levels(settings, warnings_of, linker),
+        condition_forms(rows),
+    )
     resolver = l5.Resolver(linker, list(graph.by_node))
     known = [*rows, *warned]
     usable_graph = build_graph(
@@ -309,7 +318,7 @@ def read_inputs(
         kge=kge_lookup,
         windows=windows,
         windows_of=windows_of,
-        warnings_of=product_warnings(settings),
+        warnings_of=warnings_of,
     )
 
 

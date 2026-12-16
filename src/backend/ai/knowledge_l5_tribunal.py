@@ -9,7 +9,7 @@ Pure functions; nothing here refuses a hypothesis (D11)."""
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -29,7 +29,7 @@ from backend.ai.knowledge_l5 import (
     Structured,
     name,
 )
-from backend.ai.knowledge_lbd import LbdEdge
+from backend.ai.knowledge_lbd import LbdEdge, closed_over_forms
 from backend.ai.knowledge_relations import POSITIVE_RELATIONS, UNSAFE_RELATIONS
 
 
@@ -41,9 +41,18 @@ class Anchoring:
 
 class Graph:
     """The validated level-3 edges and warnings indexed for the tribunal: by node, and the usable verdict per
-    fact id (from knowledge_l4_validation.check_edges)."""
+    fact id (from knowledge_l4_validation.check_edges). `warned` (T2) holds the pairs a usable level-3
+    warning or the published levels 1 and 2 (`levels`, plan 2026-12-15, N10) warn about, closed over
+    the conditions' forms (`forms`: "guta cronica" -> "guta")."""
 
-    def __init__(self, inputs: SeedInputs, verdicts: Mapping[int, Any], names: Names) -> None:
+    def __init__(
+        self,
+        inputs: SeedInputs,
+        verdicts: Mapping[int, Any],
+        names: Names,
+        levels: Iterable[tuple[str, str]] = (),
+        forms: Mapping[str, str] | None = None,
+    ) -> None:
         self.inputs = inputs
         self.verdicts = verdicts
         self.names = names
@@ -55,9 +64,17 @@ class Graph:
             self.by_node[edge.dst].append(edge)
             self.edge_of[edge.fact_id] = edge
         self.warned = frozenset(
-            (edge.src, edge.dst)
-            for edge in inputs.warnings
-            if edge.relation in UNSAFE_RELATIONS and edge.fact_id in inputs.usable
+            closed_over_forms(
+                [
+                    *(
+                        (edge.src, edge.dst)
+                        for edge in inputs.warnings
+                        if edge.relation in UNSAFE_RELATIONS and edge.fact_id in inputs.usable
+                    ),
+                    *levels,
+                ],
+                forms or {},
+            )
         )
         self._node_cache: dict[str, frozenset[str]] = {}
         self._by_prefix: dict[str, set[str]] = defaultdict(set)

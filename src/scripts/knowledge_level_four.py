@@ -35,8 +35,10 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from backend.ai import knowledge_kge as kge
+from backend.ai.herb_caution_repository import active_caution_run
 from backend.ai.herb_product_safety_repository import active_product_safety_run
 from backend.ai.herb_repository import read_herbs
+from backend.ai.herb_run_cache import active_run
 from backend.ai.herb_safety import product_safety_messages
 from backend.ai.index_state import index_reader
 from backend.ai.knowledge_catalog_linker import CatalogLinker
@@ -93,6 +95,7 @@ from backend.ai.knowledge_l4 import (
 from backend.ai.knowledge_l4_chains import Evidence, general_terms
 from backend.ai.knowledge_l4_derived import (
     Derived,
+    against_pairs,
     derived_attributes,
     derived_input_sha,
     gap_items,
@@ -128,6 +131,7 @@ from backend.ai.knowledge_lbd import (
 from backend.ai.knowledge_lbd_holdout import LbdInputs, holdout_evaluation
 from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewItem
 from backend.config import Settings
+from backend.core.errors import ApplicationError
 from backend.core.language import Language
 from backend.core.learning import (
     DOSSIERS_LEVEL,
@@ -222,6 +226,44 @@ def product_warnings(settings: Settings) -> dict[str, list[tuple[str, str, str]]
     return {
         f"herb:{herb.ro}": list(messages.get(herb.id, [])) for herb in herbs if herb.id in messages
     }
+
+
+# The (product, condition) pairs the published level 1 prohibits (the sources' prohibitions, as the
+# chat attaches them to a dossier), which level 3 no longer extracts as facts (plan 2026-12-15, N10).
+# Empty when level 1 or its cautions are not published.
+def prohibited_pairs(settings: Settings) -> set[tuple[str, str]]:
+    with index_reader() as (connection, _):
+        try:
+            positive = active_run(connection, settings)
+        except ApplicationError as exc:
+            logger.warning("knowledge_prohibitions_unavailable code=%s", exc.code)
+            return set()
+        caution, _status = active_caution_run(connection, positive)
+        if caution is None:
+            logger.warning("knowledge_prohibitions_unavailable code=no_caution_run")
+            return set()
+        herbs = {herb.id: herb.ro for herb in read_herbs(connection)}
+        rows = connection.execute(
+            "SELECT p.herb_id, mc.name FROM herb_caution_pairs p "
+            "JOIN medical_conditions mc ON mc.id = p.medical_condition_id "
+            "WHERE p.run_id = %s AND p.prohibition_count > 0",
+            (caution,),
+        ).fetchall()
+    return {
+        (f"herb:{herbs[herb_id]}", f"condition:{name}")
+        for herb_id, name in rows
+        if herb_id in herbs
+    }
+
+
+# What the published levels 1 and 2 warn about: the prohibited pairs and those a product's safety
+# message speaks against (plan N10).
+def warned_by_levels(
+    settings: Settings,
+    warnings: Mapping[str, Sequence[tuple[str, str, str]]],
+    linker: CatalogLinker,
+) -> set[tuple[str, str]]:
+    return prohibited_pairs(settings) | against_pairs(warnings, linker)
 
 
 @dataclass
@@ -551,7 +593,10 @@ def read_inputs(
     linker = CatalogLinker.build(herbs, conditions)
     names = Names(linker.terms)
     windows = named_windows(fragments, linker)
-    known = known_pairs([*rows, *warned], facts, co_mentions(windows))
+    warnings = product_warnings(settings)
+    by_levels = warned_by_levels(settings, warnings, linker)
+    counters["warned_by_levels"] = len(by_levels)
+    known = known_pairs([*rows, *warned], facts, co_mentions(windows), by_levels)
     themes: dict[str, str] = {}
     theme_items: dict[str, tuple[int, str]] = {}
     for item_id, title, keys in repository.theme_items(l3_run_id):
@@ -608,7 +653,7 @@ def read_inputs(
         repository.dossier_vectors(l2_run_id),
         {fragment.text_sha256: fragment for fragment in fragments},
         repository.rule_items(l3_run_id),
-        product_warnings(settings),
+        warnings,
         windows,
         frozenset(word for text in texts.values() for word in words_of(text)),
         safety,

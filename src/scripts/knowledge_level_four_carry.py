@@ -63,6 +63,8 @@ def carry(
     # The published hypotheses the novelty filter would no longer let through: their pair is now
     # named together or through a form of the condition, with no fact linking it (plan P22).
     known = inputs.known.pairs()
+    # The pairs warned about, by a fact or by the published levels 1 and 2, closed over the forms.
+    warned = inputs.known.warned_pairs()
     counters["carried_not_new"] = 0
     found: list[Carried] = []
     for _item_id, kind, body, attributes, status in repository.run_items(
@@ -98,12 +100,13 @@ def carry(
         ):
             counters["carried_not_new"] += 1
         decided = None
-        if kind == "hypothesis" and (product, condition) in inputs.known.linked:
+        if kind == "hypothesis" and (product, condition) in known:
             decided = (
                 "supported"
                 if relations & {"helps", "treats", "prevents"}
                 else "contradicted"
                 if relations & {"contraindicated", "caution", "side_effect"}
+                or (product, condition) in warned
                 else None
             )
         entry = Carried(

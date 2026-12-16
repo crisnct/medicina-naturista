@@ -309,8 +309,9 @@ _ANY_DOCUMENT = ""
 class Known:
     """The pairs the sources already join, each with the documents that do: `linked` by a fact in
     any relation (an edge, a conflict, a fact without an edge), `mentioned` by a level-0 window,
-    `warned` by an unsafe fact (what makes a precaution known). `forms` holds each condition's
-    `form_of` target ("guta cronica" -> "guta")."""
+    `warned` by an unsafe fact or a published level 1 prohibition or level 2 warning (what makes a
+    precaution known, and a use never proposed; plan 2026-12-15, N10). `forms` holds each
+    condition's `form_of` target ("guta cronica" -> "guta")."""
 
     linked: Mapping[Pair, frozenset[str]]
     mentioned: Mapping[Pair, frozenset[str]]
@@ -320,15 +321,12 @@ class Known:
     # The pairs the sources join, linked or mentioned, closed over `form_of`: a product known for a
     # form of a condition ("guta cronica") is known for the condition ("guta") too.
     def pairs(self) -> set[Pair]:
-        found: set[Pair] = set()
-        for product, condition in (*self.linked, *self.mentioned):
-            seen: set[str] = set()
-            current: str | None = condition
-            while current is not None and current not in seen:
-                seen.add(current)
-                found.add((product, current))
-                current = self.forms.get(current)
-        return found
+        return closed_over_forms((*self.linked, *self.mentioned), self.forms)
+
+    # The warned pairs closed over `form_of`: a warning about a form of a condition ("guta cronica")
+    # holds for the condition ("guta") too.
+    def warned_pairs(self) -> set[Pair]:
+        return closed_over_forms(self.warned, self.forms)
 
     # The pairs known without one document, or with some pairs hidden altogether.
     def without(self, document: str | None = None, pairs: frozenset[Pair] = frozenset()) -> Known:
@@ -345,12 +343,36 @@ class Known:
         return Known(keep(self.linked), keep(self.mentioned), keep(self.warned), self.forms)
 
 
+# Each pair with every condition its condition is a form of (`forms`, followed up the chain).
+def closed_over_forms(pairs: Iterable[Pair], forms: Mapping[str, str]) -> set[Pair]:
+    found: set[Pair] = set()
+    for product, condition in pairs:
+        seen: set[str] = set()
+        current: str | None = condition
+        while current is not None and current not in seen:
+            seen.add(current)
+            found.add((product, current))
+            current = forms.get(current)
+    return found
+
+
+# Each condition's `form_of` target, from the graph's edge rows.
+def condition_forms(edge_rows: Iterable[Sequence[Any]]) -> dict[str, str]:
+    return {
+        str(src): str(dst)
+        for src, relation, dst, *_ in edge_rows
+        if relation == FORM_OF and _kind(str(src)) == _kind(str(dst)) == "condition"
+    }
+
+
 # What the sources join, from every edge of the graph (conflicts included), every fact naming a
-# product and a condition (relation, its keys, its documents) and the windows of level 0.
+# product and a condition (relation, its keys, its documents), the windows of level 0 and the pairs
+# the published levels 1 and 2 warn about (`prohibited`: known for any document, linked and warned).
 def known_pairs(
     edge_rows: Iterable[Sequence[Any]],
     fact_rows: Iterable[tuple[str, Sequence[str | None], Sequence[str]]],
     mentioned: Mapping[Pair, frozenset[str]],
+    prohibited: Iterable[Pair] = (),
 ) -> Known:
     linked: dict[Pair, set[str]] = {}
     warned: dict[Pair, set[str]] = {}
@@ -370,6 +392,8 @@ def known_pairs(
         add(str(relation), product_condition_pair((src, dst)), documents or ())
     for relation, keys, documents in fact_rows:
         add(relation, product_condition_pair(keys), documents)
+    for pair in prohibited:
+        add("contraindicated", pair, ())
     return Known(
         {pair: frozenset(found) for pair, found in linked.items()},
         dict(mentioned),
@@ -898,7 +922,7 @@ def score(
         reach = (_boolean(graph.matrices["treats"]) @ themed.membership).toarray() > 0
         in_theme[:, has_theme] = reach[:, themed.of[has_theme]]
     known_pairs = _pair_matrix(graph, known.pairs())
-    warned = _pair_matrix(graph, known.warned)
+    warned = _pair_matrix(graph, known.warned_pairs())
     measures: dict[str, dict[str, np.ndarray]] = {}
     candidates: dict[str, np.ndarray] = {}
     for scope, counted in paths.items():
