@@ -6631,3 +6631,9 @@ description: chronological action log per session, consolidated weekly
 | 15:13 | Created aiPlans/2026-12-16-p21-numaratoare.sql | — | ~1165 |
 <!-- session:YTE5MWQ3YjItYTM5Yi00YTQ2LWIxMTEtNDg4ODA1OGY5Yzk0 -->
 | 2026-12-16T13:14:39.468Z | P21: harmful properties matched by root key (harmful() in knowledge_lbd), fotosensibilizant added, harmful columns removed from analogy profiles and KGE triples, KGE_VERSION 4; counting query written for published L6 | src/backend/ai/knowledge_lbd.py,src/backend/ai/knowledge_kge.py,src/backend/ai/knowledge_l4.py,src/backend/ai/knowledge_l4_chains.py,aiPlans/2026-12-16-p21-numaratoare.sql | ruff and mypy pass; count on published L6: 3804 items with chains, 84 only N/KGE, 0 sharing a harmful term |
+
+## Session: 2026-12-16 15:17
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:20 | Edited src/scripts/knowledge_level_four.py | 3→2 lines | ~39 |

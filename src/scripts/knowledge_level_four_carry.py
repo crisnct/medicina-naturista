@@ -39,7 +39,8 @@ def _agreed_share(attributes: Mapping[str, Any]) -> float:
 # The items of the published level 6 the new run keeps: their chains and statement checked again on
 # the validated graph as a new sample's (knowledge_l4.rechecked; plan 2026-12-12, C4), their status
 # from the facts and the windows (check 6), the decided ones first, then in the chat's order
-# (knowledge_view). At most `limit` hypotheses; the connections have no limit (2026-12-07).
+# (knowledge_view). At most `limit` hypotheses; the connections have no limit (2026-12-07). Also
+# the hypotheses left over the cap, which the run counts as tried.
 def carry(
     repository: KnowledgeRepository,
     active_run_id: int | None,
@@ -50,9 +51,9 @@ def carry(
     limit: int,
     counters: dict[str, Any],
     evidence: Evidence,
-) -> list[Carried]:
+) -> tuple[list[Carried], list[Carried]]:
     if active_run_id is None or limit <= 0:
-        return []
+        return [], []
     scores, graph = inputs.scores, inputs.scores.graph
     # A resumed run carries again: the count is this pass's, not a sum.
     counters["carried_dropped"] = 0
@@ -105,10 +106,13 @@ def carry(
         )
     )
     kept: list[Carried] = []
+    over_cap: list[Carried] = []
     hypotheses = 0
     for item in found:
         if item.kind == "connection" or hypotheses < limit:
             kept.append(item)
             hypotheses += item.kind != "connection"
-    counters["carried_over_cap"] = len(found) - len(kept)
-    return kept
+        else:
+            over_cap.append(item)
+    counters["carried_over_cap"] = len(over_cap)
+    return kept, over_cap

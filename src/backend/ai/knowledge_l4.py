@@ -478,16 +478,20 @@ def choose(
     taken: Iterable[Chosen] = (),
 ) -> list[Chosen]:
     """The scope's best candidates by its ranking measure, the robust ones first (6.5, check 4: a
-    single-source one never reaches the top), without the excluded units (tried or carried); at most
-    MAX_PER_PRODUCT per product and MAX_PER_CONDITION per condition, those `taken` by an earlier
-    scope of the run included."""
+    single-source one never reaches the top), without the excluded units (tried, carried or over
+    the cap): the ranking is walked until POOL candidates not excluded are gathered. At most
+    MAX_PER_PRODUCT per product and MAX_PER_CONDITION per condition, those `taken` (carried, or
+    chosen by an earlier scope of the run) included."""
     if limit <= 0:
         return []
     skipped = set(exclude)
     pool: list[Chosen] = []
-    for candidate in lbd.candidates(scores, scope, POOL):
-        if unit_key(kind, candidate.product, candidate.condition) in skipped:
-            continue
+    for candidate in lbd.candidates(
+        scores,
+        scope,
+        POOL,
+        skip=lambda product, condition: unit_key(kind, product, condition) in skipped,
+    ):
         found = chosen_pair(scores, kind, candidate.product, candidate.condition, scope, evidence)
         if found is not None:
             pool.append(found)

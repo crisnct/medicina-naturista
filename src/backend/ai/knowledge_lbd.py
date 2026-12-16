@@ -12,7 +12,7 @@ used, as in knowledge_rules.
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -873,16 +873,26 @@ class Candidate:
     conflict: bool
 
 
+# The scope's first `limit` candidates by its ranking measure; those `skip` names (product,
+# condition) are passed over and do not count, so the walk goes on down the ranking.
 def candidates(
-    scores: Scores, scope: str, limit: int, measure: str | None = None
+    scores: Scores,
+    scope: str,
+    limit: int,
+    measure: str | None = None,
+    skip: Callable[[str, str], bool] | None = None,
 ) -> list[Candidate]:
     graph = scores.graph
-    chosen = ranking(scores, scope, measure or RANKING_MEASURES[scope])[:limit]
+    order = ranking(scores, scope, measure or RANKING_MEASURES[scope])
     columns = len(graph.conditions)
     treats = graph.matrices["treats"]
     found: list[Candidate] = []
-    for rank, flat in enumerate(chosen, start=1):
+    for rank, flat in enumerate(order if skip is not None else order[:limit], start=1):
+        if len(found) >= limit:
+            break
         row, column = divmod(int(flat), columns)
+        if skip is not None and skip(graph.products.keys[row], graph.conditions.keys[column]):
+            continue
         if scope == "all":
             patterns = tuple(
                 pattern

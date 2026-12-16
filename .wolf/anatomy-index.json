@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T13:13:32.054Z",
+    "lastScanned": "2026-12-16T13:20:19.109Z",
     "fileCount": 1020,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "6147415f86694604e7c4d9dcba7790a4833e4e9b738f7b2aae19d4a5273c5080",
-    "storeUpdatedAt": "2026-12-16T13:13:32.068Z",
-    "rootHash": "6654f3675c826ac2"
+    "renderedHash": "1e0ba66d82a4ba263aa01317e5a841d3e412f8efd83fb572f83bf9c87bf48253",
+    "storeUpdatedAt": "2026-12-16T13:20:19.164Z",
+    "rootHash": "46b92b22502e6fb1"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -21519,125 +21519,111 @@
       "source": "hook"
     },
     "src/scripts/knowledge_level_four.py": {
-      "description": "Level 4 of the multilevel knowledge: hypotheses, connections, precautions, safety conflicts and",
-      "tokens": 17479,
-      "hash": "d246a6c633bb6cfc",
-      "size": 61194,
-      "mtimeMs": 1796711784028.699,
-      "updatedAt": "2026-12-08T06:36:24.840Z",
+      "description": "Level 6 of the multilevel knowledge: hypotheses, connections, precautions, safety conflicts and",
+      "tokens": 16226,
+      "hash": "926374cadf2d98ec",
+      "size": 56807,
+      "mtimeMs": 1797427218207.2483,
+      "updatedAt": "2026-12-16T13:20:19.106Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_document",
           "kind": "fn",
-          "startLine": 153,
-          "endLine": 157,
+          "startLine": 166,
+          "endLine": 170,
           "tokens": 29
         },
         {
           "name": "Plan",
           "kind": "class",
-          "startLine": 158,
-          "endLine": 170,
-          "tokens": 107
-        },
-        {
-          "name": "Carried",
-          "kind": "class",
           "startLine": 171,
           "endLine": 182,
-          "tokens": 65
+          "tokens": 98
         },
         {
           "name": "Inputs",
           "kind": "class",
           "startLine": 183,
-          "endLine": 204,
-          "tokens": 238
+          "endLine": 212,
+          "tokens": 357
         },
         {
           "name": "product_warnings",
           "kind": "fn",
-          "startLine": 205,
-          "endLine": 219,
-          "tokens": 158
+          "startLine": 213,
+          "endLine": 225,
+          "tokens": 147
         },
         {
           "name": "LevelFourBuild",
           "kind": "class",
-          "startLine": 220,
-          "endLine": 512,
-          "tokens": 3626
+          "startLine": 226,
+          "endLine": 501,
+          "tokens": 3386
         },
         {
           "name": "evaluation_counters",
           "kind": "fn",
-          "startLine": 513,
-          "endLine": 541,
+          "startLine": 502,
+          "endLine": 530,
           "tokens": 383
         },
         {
           "name": "read_inputs",
           "kind": "fn",
-          "startLine": 542,
-          "endLine": 622,
-          "tokens": 900
-        },
-        {
-          "name": "carry",
-          "kind": "fn",
-          "startLine": 623,
-          "endLine": 688,
-          "tokens": 746
-        },
-        {
-          "name": "_edge_row",
-          "kind": "fn",
-          "startLine": 689,
-          "endLine": 693,
-          "tokens": 40
+          "startLine": 531,
+          "endLine": 616,
+          "tokens": 897
         },
         {
           "name": "_edge_lines",
           "kind": "fn",
-          "startLine": 694,
-          "endLine": 712,
+          "startLine": 617,
+          "endLine": 635,
           "tokens": 255
         },
         {
           "name": "write_review",
           "kind": "fn",
-          "startLine": 713,
-          "endLine": 830,
-          "tokens": 1474
+          "startLine": 636,
+          "endLine": 747,
+          "tokens": 1470
         },
         {
           "name": "_number",
           "kind": "fn",
-          "startLine": 831,
-          "endLine": 840,
+          "startLine": 748,
+          "endLine": 757,
           "tokens": 198
         },
         {
           "name": "free_gpu_for_kge",
           "kind": "fn",
-          "startLine": 841,
-          "endLine": 890,
+          "startLine": 758,
+          "endLine": 807,
           "tokens": 644
         },
         {
           "name": "kge_scores",
           "kind": "fn",
-          "startLine": 891,
-          "endLine": 932,
-          "tokens": 424
+          "startLine": 808,
+          "endLine": 851,
+          "tokens": 471
+        },
+        {
+          "name": "full_total",
+          "kind": "fn",
+          "startLine": 852,
+          "endLine": 862,
+          "tokens": 103
         },
         {
           "name": "build_level_four",
           "kind": "fn",
-          "startLine": 933,
-          "endLine": 1459,
-          "tokens": 6226
+          "startLine": 863,
+          "endLine": 1331,
+          "tokens": 5695
         }
       ]
     },

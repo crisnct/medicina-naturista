@@ -1003,7 +1003,7 @@ def build_level_four(
         )
         new_total = sample if sample is not None else NEW_HYPOTHESES + NEW_RULE_HYPOTHESES
         cosine = learned.product_cosine()
-        carried = (
+        carried, over_cap = (
             carry(
                 repository,
                 active.run_id if active is not None else None,
@@ -1016,11 +1016,20 @@ def build_level_four(
                 evidence,
             )
             if sample is None
-            else []
+            else ([], [])
         )
-        exclude = set(previous_tried) | {
-            unit_key(item.kind, item.chosen.product, item.chosen.condition) for item in carried
-        }
+        # The published hypotheses over the cap count as tried: they would come back from the cache
+        # as new ones.
+        capped = [
+            unit_key(item.kind, item.chosen.product, item.chosen.condition) for item in over_cap
+        ]
+        exclude = (
+            set(previous_tried)
+            | set(capped)
+            | {unit_key(item.kind, item.chosen.product, item.chosen.condition) for item in carried}
+        )
+        # The carried hypotheses count in the caps per product and per condition.
+        taken = [item.chosen for item in carried if item.kind == "hypothesis"]
         connections: int | None
         if sample is not None:
             share = (NEW_HYPOTHESES, NEW_RULE_HYPOTHESES, SAMPLE_CONNECTIONS)
@@ -1041,9 +1050,11 @@ def build_level_four(
                 NEW_RULE_HYPOTHESES,
                 NEW_CONNECTIONS,
             )
-        chosen = choose(scores, "all", "hypothesis", exclude, hypotheses, evidence)
+        chosen = choose(scores, "all", "hypothesis", exclude, hypotheses, evidence, taken)
         exclude |= {item.unit for item in chosen}
-        chosen += choose(scores, "R", "hypothesis", exclude, rule_hypotheses, evidence, chosen)
+        chosen += choose(
+            scores, "R", "hypothesis", exclude, rule_hypotheses, evidence, [*taken, *chosen]
+        )
         if sample is None and size is not None:
             connections = max(0, size - len(chosen))
         chosen += weak_pairs(scores, exclude, connections, evidence)
@@ -1282,7 +1293,8 @@ def build_level_four(
             )
             counters[f"derived_{item.kind}"] = int(counters.get(f"derived_{item.kind}", 0)) + 1
         if sample is None:
-            counters["tried"] = list(dict.fromkeys([*previous_tried, *build.rejected]))[-MAX_TRIED:]
+            tried = dict.fromkeys([*previous_tried, *capped, *build.rejected])
+            counters["tried"] = list(tried)[-MAX_TRIED:]
             counters["tried_generation"] = generation_sha
         counters["phase"] = "embedding"
         repository.progress(run_id, build.units_done, counters)
