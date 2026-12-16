@@ -29,7 +29,7 @@ from backend.ai.knowledge_consolidation import (
     NEGATION_DISTANCE,
 )
 from backend.ai.knowledge_edges import direction_constants, worded_direction
-from backend.ai.knowledge_relations import POSITIVE_RELATIONS, SAFETY_RELATIONS
+from backend.ai.knowledge_relations import SAFETY_RELATIONS
 from backend.ai.knowledge_text import MIN_WORD_LETTERS, PREFIX_LETTERS
 
 # The relations whose edges must be anchored in a passage (6.5, check 2): a cause, an interaction
@@ -464,10 +464,6 @@ def check_edges(
         fact_id: check_edge(src, relation, dst, passages.get(fact_id, ()), names, categories)
         for src, relation, dst, fact_id in edges
     }
-
-
-def is_use(relation: str) -> bool:
-    return relation in POSITIVE_RELATIONS
 
 
 @dataclass(frozen=True)

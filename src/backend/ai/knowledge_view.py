@@ -423,7 +423,7 @@ def model_agreement(attributes: Mapping[str, Any]) -> ModelAgreement | None:
 # without any one book, a chain that may stand alone, the share of the model's answers that agree (2
 # of 2 stands above 3 of 4: the first two answers settle a pair only when they agree), the methods
 # that found the pair. The items the code words have none of these and come last. The model's
-# plausibility orders nothing: it did not tell true pairs from others (AUC 0.44 and 0.64).
+# plausibility never ordered anything (AUC 0.44 and 0.64) and is no longer asked (2026-12-16).
 LINKS_LEVEL = 6
 _LINKS_ORDER = (
     "ORDER BY (i.attributes->'validation'->>'robust')::boolean DESC NULLS LAST, "

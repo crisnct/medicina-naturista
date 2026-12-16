@@ -9,7 +9,11 @@ Closed world: use only the chains and the dossiers you are given. Never add fact
 mechanisms, uses, populations, warnings or products from your own knowledge. A part of your
 answer that the inputs do not state makes the whole answer worthless.
 
-{strategy}
+Strategies you may use (pick what the links support best):
+- combine several paths into one mechanism (two properties of A that each help with C);
+- an analogy: A resembles another product that helps with C (an "analog product" link);
+- a symptom: A helps with a symptom that C causes (say it is only symptomatic relief);
+- a rule: products with A's property usually help with C (a "level-3 rule" link).
 
 Answer fields:
 - "chains": the numbers of the one to three chains the statement stands on, the strongest and most
@@ -22,7 +26,6 @@ Answer fields:
   constituent itself helps with C. Name no plant, product or condition that the picked chains do
   not name, and never the numbers of the chains.
 - "falsifier": one sentence: what finding would refute the hypothesis.
-- "plausibility": 1 (barely supported) to 5 (several independent links agree).
 
 Do not address the reader, do not recommend a treatment, do not add disclaimers.
 

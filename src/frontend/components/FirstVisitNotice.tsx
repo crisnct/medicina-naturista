@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { api, errorMessage } from "../api/client";
 import type { AccessStatus } from "../api/types";
+import doctorPortrait from "../assets/dr-cuisor.webp";
 import { OPERATOR_NAME } from "../lib/legalContent";
 import { tr, type Language } from "../lib/texts";
 import { LanguageSelect } from "./LanguageSelect";
@@ -68,12 +69,17 @@ export function FirstVisitNotice({ language, languageDisabled, needsCode, access
       }}
     >
       <div className="first-visit-header">
-        <h2 id="first-visit-title">{tr("interface.consent_title")}</h2>
+        {/* The character, top left; its name stands next to it, so the portrait is not read twice. */}
+        <div className="first-visit-brand">
+          <img className="first-visit-avatar" src={doctorPortrait} alt="" width={56} height={56} />
+          <span className="first-visit-name">{tr("interface.hero_assistant_name")}</span>
+        </div>
         <div className="language-selector">
           <span id="first-visit-language-label">{language === "en" ? "Limbă" : "Language"}</span>
           <LanguageSelect id="first-visit-language" value={language} labelId="first-visit-language-label"
             disabled={languageDisabled} onChange={onLanguageChange} />
         </div>
+        <h2 id="first-visit-title">{tr("interface.consent_title")}</h2>
       </div>
       {accessLost && <p role="status" className="consent-age">{tr("interface.access_lost")}</p>}
       <div className="consent-body" tabIndex={0}>

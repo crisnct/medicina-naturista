@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T15:44:11.924Z
-> Files: 1025 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T15:55:07.340Z
+> Files: 1026 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -10,11 +10,11 @@
 ## ./
 
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~11068 tok)
+- `AGENTS.md` — AGENTS.md (~11463 tok)
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~6001 tok)
 - `pyproject.toml` — " = ["E402"] (~629 tok)
-- `README.md` — Project documentation (~77438 tok)
+- `README.md` — Project documentation (~77556 tok)
 - `requirements-kge.txt` — The learned link prediction of level 4 (KGE, plan 2026-11-27 6.6), installed in its own virtual (~153 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
 
@@ -140,7 +140,7 @@
 - `2026-12-14-ingerare-surse-din-ui.md` — Plan: sectiunea "Surse" - ingerarea PDF-urilor din interfata (~4069 tok)
 - `2026-12-14-memorie-agenti-openwolf.md` — Memorie pe termen lung pentru agentii de dezvoltare (~535 tok)
 - `2026-12-15-nivel-l8-substante-bioactive.md` — Plan: nivelul L8 - substante bioactive si cantitatile lor (~4380 tok)
-- `2026-12-15-revizuire-l0-l7-constatari.md` — Revizuire L0-L7: constatari si propuneri (~23932 tok)
+- `2026-12-15-revizuire-l0-l7-constatari.md` — Revizuire L0-L7: constatari si propuneri (~24101 tok)
 - `2026-12-16-p21-numaratoare.sql` — P21 (aiPlans/2026-12-15-revizuire-l0-l7-constatari.md): itemii publicati de nivelul 6 ale caror (~1165 tok)
 - `2026-12-16-pagina-administrare.md` — Plan: pagina "Administrare" (panou de administrare intr-un tab separat) (~3451 tok)
 - `plan-atentionari-din-sursa-migrare.md` — Plan: atentionari si contraindicatii dintr-o sursa documentara, inserate printr-o migrare (~10369 tok)
@@ -892,6 +892,10 @@
 - `f079_012.txt` (~4119 tok)
 - `f079_013.txt` — # 84 | Acad. Dr Pharm, OVIDIU BOJOR (~4018 tok)
 
+## aiWork/ui-preview/
+
+- `main.tsx` — Preview harness for the redesigned first screen: real Hero, ChatHistory, Composer, CategoryFilterPan (~914 tok)
+
 ## aiWork/vllm-embed/
 
 - `prep.py` — Phase 0 prep: windows of the 10 test documents, exactly as build_hybrid_index produces them (~892 tok)
@@ -1018,11 +1022,11 @@
 - `knowledge_l4_chains.py` — Level 6's chains (plan 2026-12-12): whole paths from a candidate's product to its condition whose (~4168 tok)
 - `knowledge_l4_research.py` — Level 6's research in the sources (plan 2026-12-15-revizuire-l0-l7-constatari.md, D6). (~2365 tok)
 - `knowledge_l4_tuning.py` — Level 4's automatic prompt adjustment (plan 6.4, D17), the parts that need no model or database. (~3200 tok)
-- `knowledge_l4_validation.py` — The deterministic validation of level 6 (plan 6.5): no model, the last word on a candidate. (~7319 tok)
-- `knowledge_l4.py` — Level 6 of the multilevel knowledge: hypotheses, connections, precautions and research gaps (~13228 tok)
+- `knowledge_l4_validation.py` — The deterministic validation of level 6 (plan 6.5): no model, the last word on a candidate. (~7295 tok)
+- `knowledge_l4.py` — Level 6 of the multilevel knowledge: hypotheses, connections, precautions and research gaps (~13900 tok)
 - `knowledge_l5.py` — Level 7 of the multilevel knowledge: free hypotheses, dreamed in a loop (~19336 tok)
 - `knowledge_lbd_holdout.py` — The hidden-sources evaluation of level 6's discovery (plan 6.2): "one source left out". (~4174 tok)
-- `knowledge_lbd_ranker.py` — The learned ranker of level 4 (plan 6.3, E11b): a logistic regression over explicit measures. (~2975 tok)
+- `knowledge_lbd_ranker.py` — The learned ranker of level 6 (plan 6.3, E11b): a logistic regression over explicit measures, (~3022 tok)
 - `knowledge_lbd.py` — Literature-based discovery for level 6 (plan 6.2, D14): the A-B-C paths of the level-3 graph. (~14052 tok)
 - `knowledge_relations.py` — The groups of level 3 fact relations that levels 3-7 read, defined once (plan C8). (~304 tok)
 - `knowledge_report.py` — The published knowledge levels at answer time (plan section 8.1, stage E9). (~3336 tok)
@@ -1030,7 +1034,7 @@
 - `knowledge_rules.py` — The rules of level 5, mined from the level-3 graph (plan 5.2, D16): `helps(X, C) <= property(X, B)`. (~6247 tok)
 - `knowledge_theme_patterns.py` — The patterns and gaps level 5 counts over its condition themes (plan 5.3) and the text of its (~2905 tok)
 - `knowledge_themes.py` — Level 3 of the multilevel knowledge: the themes, groups of related level 2 dossiers (plan 5.3). (~3940 tok)
-- `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~10158 tok)
+- `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~10663 tok)
 - `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~4267 tok)
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2953 tok)
 - `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~10357 tok)
@@ -1064,8 +1068,8 @@
 - `knowledge_l2_system.md` (~460 tok)
 - `knowledge_l3_system_en.md` (~495 tok)
 - `knowledge_l3_system.md` (~511 tok)
-- `knowledge_l4_system_en.md` (~544 tok)
-- `knowledge_l4_system.md` (~559 tok)
+- `knowledge_l4_system_en.md` (~591 tok)
+- `knowledge_l4_system.md` (~606 tok)
 - `knowledge_l4_verify_system_en.md` (~224 tok)
 - `knowledge_l4_verify_system.md` (~225 tok)
 - `knowledge_l5_dream_system.md` (~406 tok)
@@ -1221,7 +1225,7 @@
 - `index.html` — __APP_TITLE__ (~135 tok)
 - `main.tsx` — queryClient (~373 tok)
 - `setupTests.ts` — Declares __APP_TEST_TEXTS__ (~220 tok)
-- `styles.css` — Styles: 85 rules, 22 vars (~28823 tok)
+- `styles.css` — Styles: 85 rules, 22 vars (~28992 tok)
 - `vite.config.ts` — / <reference types="vitest/config" /> (~1210 tok)
 - `zz_tmp_app.test.tsx` — node (~996 tok)
 
@@ -1235,7 +1239,7 @@
 
 - `ChatHistory.tsx` — ChatHistory (~966 tok)
 - `Composer.tsx` — MAX_CHAT_CHARS — renders form (~1034 tok)
-- `FirstVisitNotice.tsx` — MEDICAL_POINTS — renders modal (~1357 tok)
+- `FirstVisitNotice.tsx` — MEDICAL_POINTS — renders modal (~1946 tok)
 - `FragmentsPanel.test.tsx` (~310 tok)
 - `FragmentsPanel.tsx` — CONDITION_OPTIONS (~4410 tok)
 - `GeneratePanel.test.tsx` — message (~1014 tok)
@@ -1320,7 +1324,7 @@
 - `knowledge_formula.py` — The learning window's job 9: the search score formula's evaluation (plan 2026-11-27, 8.5 and (~4269 tok)
 - `knowledge_l4_tuning.py` — The automatic adjustment of the level-4 prompt inside a level-4 run (plan 6.4, D17, stage E12b). (~4827 tok)
 - `knowledge_level_five.py` — Level 7 of the multilevel knowledge: the dream loop (plans (~19823 tok)
-- `knowledge_level_four.py` — Level 6 of the multilevel knowledge: hypotheses, connections and research gaps, deduced from the (~18819 tok)
+- `knowledge_level_four.py` — Level 6 of the multilevel knowledge: hypotheses, connections and research gaps, deduced from the (~18808 tok)
 - `knowledge_level_one.py` — Level 1 of the learning: the positive herb rankings and the condition scores (plan 2026-11-30). (~1759 tok)
 - `knowledge_level_run.py` — What the builds of levels 3-6 share while they run (plan C13): the stop, the speed the popup's (~1726 tok)
 - `knowledge_level_three.py` — Level 5 of the multilevel knowledge: the themes of the published level 4 condition dossiers, with (~9280 tok)

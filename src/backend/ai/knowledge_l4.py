@@ -83,28 +83,24 @@ from backend.core.language import Language, read_prompt
 
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_l4_system.md"
 VERIFY_PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_l4_verify_system.md"
-# The system prompt has two sections: the immutable one (closed world, answer fields, language
-# rules) with the marker where the strategy section goes, and the strategy section. The immutable
-# section's hash is fixed here: an edit to the file must change it on purpose. The automatic
-# rewriting of the strategy (plan 6.4, D17) was removed on 2026-12-13: its gain threshold was below
-# the noise of its 30 + 30 pairs (plan 2026-12-12, D4).
-STRATEGY_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_l4_strategy.md"
-STRATEGY_MARKER = "{strategy}"
-IMMUTABLE_SHA256: Mapping[Language, str] = {
-    "ro": "203877805c1b6ed04d96c033326c443f7d3fdfd1438c16613a2ba96b088ae93a",
-    "en": "92f744afe8c22e16843525c413781409503e1b97c86e3d5ac06dc6b57fda73fe",
-}
+# One system prompt, the strategies in it: the automatic rewriting of a separate strategy section
+# (plan 6.4, D17) was removed on 2026-12-13 (its gain threshold was below the noise of its 30 + 30
+# pairs; plan 2026-12-12, D4), and the section joined the prompt unchanged (plan 2026-12-15, C6).
 # Bumped when the meaning of the stored output changes, so the cache and the runs start over.
 OUTPUT_VERSION = 3
 # The kinds the model writes (the connections are worded by the code since X1).
 MODEL_KINDS = ("hypothesis", "connection")
 # What one run explores anew (untried candidates; plan 6.1: new explorations at every run), and how
-# many hypotheses the level keeps: the oldest without evidence leave first. The connections have no
+# many hypotheses the level keeps (MODEL_ITEMS_MAX less the new ones): the carried ones go in by
+# their status, the decided ones first, then in the chat's order, and those past the cap leave
+# (knowledge_level_four_carry.carry; plan 2026-12-15, C6). The connections have no
 # limit (decided 2026-12-07): a run explores every untried one (None), and the published ones that
 # still derive are all carried. The budget was 40 + 10 of 150 kept until 2026-12-16, when 50 new
 # hypotheses stood against 3,754 connections (plan 2026-12-15, D7: the user chose 400 new).
 NEW_HYPOTHESES = 320
 NEW_RULE_HYPOTHESES = 80
+# The scopes a run chooses its new hypotheses from: `all` (by the KGE), then the rules' own.
+CHOSEN_SCOPES = ("all", "R")
 NEW_CONNECTIONS: int | None = None
 MODEL_ITEMS_MAX = 1_000
 # The best candidates by the ranking measure whose robustness is computed (the robust go first):
@@ -159,18 +155,8 @@ _FUNCTION_WORDS: Mapping[str, frozenset[str]] = {
 }
 
 
-# The immutable section with the strategy marker still in it; refused when it is not the one whose
-# hash the code fixes.
-def immutable_prompt(language: Language) -> str:
-    text = read_prompt(PROMPT_PATH, language)
-    if STRATEGY_MARKER not in text or sha256_text(text) != IMMUTABLE_SHA256[language]:
-        raise RuntimeError("KNOWLEDGE_L4_PROMPT_IMMUTABLE_CHANGED: the immutable section differs")
-    return text
-
-
 def system_prompt(language: Language) -> str:
-    strategy = STRATEGY_PATH.read_text(encoding="utf-8").strip()
-    return immutable_prompt(language).replace(STRATEGY_MARKER, strategy)
+    return read_prompt(PROMPT_PATH, language)
 
 
 def verify_prompt(language: Language) -> str:
@@ -192,9 +178,10 @@ def answer_schema(chains: int) -> dict[str, Any]:
             },
             "statement": text,
             "falsifier": text,
-            "plausibility": {"type": "integer", "enum": [1, 2, 3, 4, 5]},
         },
-        "required": ["chains", "statement", "falsifier", "plausibility"],
+        # No plausibility since 2026-12-16: it ordered nothing and did not tell true pairs from
+        # others (AUC 0.44 and 0.64; plan 2026-12-15, C6).
+        "required": ["chains", "statement", "falsifier"],
         "additionalProperties": False,
     }
 
@@ -268,7 +255,8 @@ def prompt_sha256(language: Language) -> str:
             [
                 generation_sha256(language),
                 validation_constants(),
-                dict(lbd.RANKING_MEASURES),
+                # Only the measures a run chooses by; the patterns' own serve the evaluation (C6).
+                {scope: lbd.RANKING_MEASURES[scope] for scope in CHOSEN_SCOPES},
                 kge.method_sha256(),
                 sorted(lbd.EMPTY_LINK_TERMS),
                 lbd.WEIGHT_STEP,
@@ -757,7 +745,6 @@ class Sample:
     statement: str = ""
     chains: tuple[int, ...] = ()
     falsifier: str = ""
-    plausibility: int = 0
     failure: str = ""
     terms: frozenset[str] = frozenset()
     # The words of the statement that the corpus never uses ("constiutente", "tratatoare").
@@ -878,12 +865,10 @@ def parse_sample(
     allowed = _named_by(candidate.chains, linker) | {candidate.product, candidate.condition}
     if falsifier and set(linker.terms_in(falsifier)) - allowed:
         falsifier = ""
-    plausibility = data.get("plausibility")
     return Sample(
         plain(statement, language),
         tuple(numbers),
         plain(falsifier, language),
-        plausibility if isinstance(plausibility, int) else 0,
         "",
         frozenset(chain.term for chain in picked),
         len(words_of(statement) - vocabulary),
@@ -1034,7 +1019,6 @@ def model_item_attributes(
         },
         **mechanism_attributes(chains),
         "falsifier": chosen.falsifier,
-        "plausibility": chosen.plausibility,
         # One chain: the answers agree by construction, so the chat shows no agreement (X2).
         "agreement": {
             **agreed.attributes(),

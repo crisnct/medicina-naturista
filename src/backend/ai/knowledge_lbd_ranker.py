@@ -1,4 +1,5 @@
-"""The learned ranker of level 6 (plan 6.3, E11b): a logistic regression over explicit measures.
+"""The learned ranker of level 6 (plan 6.3, E11b): a logistic regression over explicit measures,
+measured by scripts.evaluate_lbd only; level 6 ranks by the KGE alone (decided 2026-12-07).
 
 Pure functions; no model of language and no database. A candidate (a pair of P, K, S or N, or one
 the level-5 rules predict) is described by the measures of knowledge_lbd: the link terms of each
@@ -185,7 +186,8 @@ def _tally(tally: Tally, holdout: Holdout, scores: Scores, ranker: Ranker) -> No
 @dataclass
 class RankerEvaluation:
     """The figures of the hidden-sources evaluation, the ranker's, and the ranker trained on every
-    book (the one level 6 ranks with)."""
+    book (for the review of scripts.evaluate_lbd only: level 6 ranks by the KGE alone since
+    2026-12-07)."""
 
     evaluation: dict[str, Any]
     ranker: dict[str, Any]

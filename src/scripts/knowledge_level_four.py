@@ -796,7 +796,7 @@ def write_review(
             "",
             f"- found by {', '.join(candidate.scopes)}; robust {candidate.robust}; "
             f"undecided directions {candidate.undecided}; agreement {agreed.agreeing}/"
-            f"{agreed.samples} ({agreed.valid} valid); plausibility {chosen.plausibility}; "
+            f"{agreed.samples} ({agreed.valid} valid); "
             f"Chain-of-Verification {json.dumps(plan.verification, ensure_ascii=False)}",
             f"- falsifier: {chosen.falsifier or '-'}",
         ]

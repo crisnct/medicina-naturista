@@ -324,10 +324,12 @@ aliases for the Windows lock.
   (without thinking the rates hold but the statements read false: read a sample, do not trust the rates), kept only in the run's
   language and naming no catalog entity besides its chains'. Every pair with a valid sample is published;
   the chat labels how many samples agree (the user's decision D1: never filter by agreement) and lists by
-  robustness, specific chain, agreement and methods (`knowledge_view._LINKS_ORDER`), never by the model's
-  plausibility. Chain-of-Verification at temperature 0, for the hypotheses only, is a signal, never
-  decisive. The prompt is fixed: the bandit and the automatic rewriting of its strategy section (D17)
-  were removed on 2026-12-13, `knowledge_l4_prompts` stays only as history. The precautions (kind
+  robustness, specific chain, agreement and methods (`knowledge_view._LINKS_ORDER`); the model is no
+  longer asked for a plausibility (2026-12-16, C6: it never told true pairs from others). A pair with
+  one chain gets one answer first and shows no agreement (X2). Chain-of-Verification at temperature 0,
+  for the hypotheses only, is a signal, never decisive. The prompt is fixed and one file per language:
+  the bandit and the automatic rewriting of its strategy section (D17) were removed on 2026-12-13, the
+  section joined the prompt on 2026-12-16, `knowledge_l4_prompts` stays only as history. The precautions (kind
   `precaution`, migration `056`), safety conflicts and research gaps are worded by the code from the
   interactions of W (not from its warnings) and the products' existing warnings (quoted verbatim, origin
   `warning`, unless they only say the product may cause the condition); a gap's terms are properties
