@@ -46,14 +46,14 @@ from backend.ai.knowledge_cause_direction import states_opposite, words_cause
 from backend.ai.knowledge_facts import UNASKED_RELATIONS
 from backend.ai.knowledge_node_kinds import PERSON, TYPED_KINDS
 from backend.ai.knowledge_node_kinds import prompt_sha256 as node_kinds_prompt_sha256
-from backend.ai.knowledge_relations import POSITIVE_RELATIONS, SAFETY_RELATIONS, UNSAFE_RELATIONS
+from backend.ai.knowledge_relations import POSITIVE_RELATIONS, UNSAFE_RELATIONS
 from backend.ai.knowledge_text import root_key
 from backend.core.language import Language
 
 # Bumped when the code changes the meaning of the facts or edges: a published level 3 without this
 # version is outdated, and the next start consolidates a new run (the extraction comes from the
 # cache). The reviewed lists and the consolidation's questions need no bump (consolidation_version).
-CONSOLIDATION_VERSION = 14
+CONSOLIDATION_VERSION = 15
 # The reviewed lists the consolidation reads, as resources/<name>.<language>.txt.
 CONSOLIDATION_LISTS = (
     "knowledge_property_vocabulary",
@@ -63,22 +63,11 @@ CONSOLIDATION_LISTS = (
 )
 # How many runs in a row a fact whose fragments all left the index stays published (plan P9).
 MAX_CARRIED_RUNS = 5
-# Relations between two concepts; `dose` and `preparation` qualify a subject and stay facts only. The
-# warnings, the interactions and most causes are told by the fact alone (knowledge_edges).
+# Relations between two concepts; `dose` and `preparation` qualify a subject and stay facts only.
+# Level 3 keeps no warnings, interactions or side effects (UNASKED_RELATIONS, _product_harm); most
+# causes are told by the fact alone (knowledge_edges).
 GRAPH_RELATIONS = frozenset(
-    {
-        "helps",
-        "treats",
-        "prevents",
-        "contraindicated",
-        "interacts",
-        "side_effect",
-        "causes",
-        "deficiency_causes",
-        "caution",
-        "contains",
-        "property",
-    }
+    {"helps", "treats", "prevents", "causes", "deficiency_causes", "contains", "property"}
 )
 # An unlinked name of more words is a phrase, not a concept: its fact stays, without an edge.
 MAX_TERM_WORDS = 4
@@ -192,16 +181,11 @@ FOR_PEOPLE = re.compile(
 # list, usually a mixture: "ceai antigripal contains tei"). A fact outside its signature makes no
 # edge.
 _EFFECTS = frozenset({"condition", "term", "property"}) | TYPED_KINDS
-_WARNED = _EFFECTS | {"herb", "population", "drug"}
 RELATION_SIGNATURES: Mapping[str, tuple[bool, frozenset[str]]] = {
     "helps": (True, _EFFECTS),
     "treats": (True, _EFFECTS),
     "prevents": (True, _EFFECTS),
-    "side_effect": (True, _EFFECTS),
     "deficiency_causes": (True, _EFFECTS),
-    "contraindicated": (True, _WARNED),
-    "caution": (True, _WARNED),
-    "interacts": (True, frozenset({"herb", "term", "drug"}) | TYPED_KINDS),
     "contains": (
         True,
         frozenset({"term", "constituent", "property", "drug", "nutrient", "ingredient"})
@@ -209,7 +193,7 @@ RELATION_SIGNATURES: Mapping[str, tuple[bool, frozenset[str]]] = {
     ),
     "property": (True, frozenset({"property"})),
     # A cause is never a product of the catalog: "microbi causes usturoi" is the wrong way round.
-    "causes": (False, _WARNED - {"herb"}),
+    "causes": (False, _EFFECTS | {"population", "drug"}),
 }
 # Terms that say nothing as a node (measured on run 16, plan A.10.1), normalized; a term of at most
 # MAX_EMPTY_TERM_LETTERS letters and digits ("p", "ca", "99") is empty too.
@@ -263,23 +247,6 @@ NEGATION_DISTANCE = 60
 SENTENCE_END = re.compile(r"(?<=[.!?;])\s+")
 # A denial that only says who should not take the remedy ("nu se recomanda copiilor").
 RECOMMENDATION = re.compile(r"recomand|indicat|recommended")
-# A lack worded in a quote ("carenta de vitamina A"): such a `causes` is no side effect, even when
-# the extraction did not say the subject's state.
-LACK = (
-    r"\b(?:carent\w*|lips\w*|deficit\w*|deficien\w*|insuficient\w*|lack"
-    r"|nivel\w* (?:\w+ )?(?:scazut\w*|redus\w*)|aport\w* (?:scazut\w*|redus\w*)"
-    r"|scad\w* nivelul)\b"
-)
-# Subjects whose symptoms a text mostly lists for their lack: their `causes` is a side effect only
-# when the passage speaks of too much of them or of harm (EXCESS).
-NUTRIENT_TYPES = frozenset({"vitamin", "mineral", "aminoacid"})
-EXCESS = re.compile(
-    r"\b(?:exces\w*|supradoz\w*|doze (?:mari|prea mari|ridicate)|ridicat\w*|prea mult\w*"
-    r"|acumular\w*|toxic\w*|intoxic\w*|efecte (?:secundare|adverse)|reactii (?:alergice|adverse)"
-    r"|overdose|too much)\b"
-)
-# Characters between the lack and the subject it is the lack of.
-LACK_DISTANCE = 40
 RESOURCES = Path(__file__).resolve().parents[1] / "resources"
 # A denial within this many characters after one of these words is a condition, not a denial.
 CONDITIONAL = re.compile(r"\b(?:daca|cand|if|when)\b")
@@ -582,7 +549,7 @@ def merge_reviewed_terms(
 # The role an unlinked name plays on one side of a claim.
 def _role(claim: Claim, side: str) -> str:
     if side == "object":
-        return {"property": "property", "contains": "constituent", "interacts": "drug"}.get(
+        return {"property": "property", "contains": "constituent"}.get(
             str(claim.attributes.get("relation")), "term"
         )
     if claim.attributes.get("constituent_subject") is True:
@@ -657,13 +624,27 @@ def linked_forms(
     return linked
 
 
+# A product's `causes` that is no lack, told before its nodes are placed (_of_product, _product_harm).
+def _product_cause(claim: Claim) -> bool:
+    found = claim.attributes
+    if found.get("relation") != "causes" or found.get("subject_state") == "deficiency":
+        return False
+    key = found.get("subject_key")
+    if isinstance(key, str) and key:
+        return key.startswith("herb:")
+    return found.get("subject_type") in PRODUCT_TYPES and is_node_term(_unlinked(claim, "subject"))
+
+
 def named_uses(claims: Iterable[Claim], canonical: Mapping[str, str]) -> dict[str, tuple[str, ...]]:
     """The unlinked names a use or a cause speaks of, by canonical name, each with the statements of
-    its claims, most trusted first: the names whose kind decides an edge (knowledge_node_kinds)."""
+    its claims, most trusted first: the names whose kind decides an edge (knowledge_node_kinds). A
+    product's `causes` that is no lack makes no fact (_product_harm): its names are not asked."""
     found: dict[str, list[Claim]] = {}
     for claim in claims:
         relation = claim.attributes.get("relation")
         if not _normal(claim) or not (relation in POSITIVE_RELATIONS or relation == "causes"):
+            continue
+        if _product_cause(claim):
             continue
         for side in ("object", "subject") if relation == "causes" else ("object",):
             name = _unlinked(claim, side)
@@ -742,51 +723,29 @@ def _graph_key(key: str) -> bool:
     return not key.startswith("text:")
 
 
-# Whether the claim's passage words a lack of its subject, or names the condition of that lack.
-def _lack(claim: Claim, dst: str) -> bool:
-    if re.match(r"condition:(?:deficit|carenta)\b", dst, re.IGNORECASE):
-        return True
-    words = term_name(claim.attributes.get("subject")).split()
-    quote = term_name(claim.attributes.get("quote"))
-    return bool(
-        words and re.search(rf"{LACK}.{{0,{LACK_DISTANCE}}}?\b{re.escape(words[0][:5])}", quote)
-    )
-
-
 def _of_product(claim: Claim, src: str) -> bool:
     return src.startswith("herb:") or (
         is_unlinked(src) and claim.attributes.get("subject_type") in PRODUCT_TYPES
     )
 
 
-# Whether a product's `causes` may be read as its side effect: not a worded lack, and for a nutrient
-# only with an excess or a harm in the passage.
-def _harm(claim: Claim, dst: str) -> bool:
-    if _lack(claim, dst):
-        return False
-    return claim.attributes.get("subject_type") not in NUTRIENT_TYPES or bool(
-        EXCESS.search(term_name(claim.attributes.get("quote")))
-    )
-
-
 def fact_relation(claim: Claim, src: str, dst: str) -> str:
     """The relation the claim supports in the graph (D2, D3): `treats` is `helps`; a property that
     is a catalog condition, a process, an organ or a microbe is a use (plan D16; knowledge_edges
-    moves it as one); a product that causes has a side effect, its lack
-    `deficiency_causes`. A lack the extraction did not mark, and a nutrient's `causes` with no
-    excess or harm worded, stay `causes`, without an edge."""
+    moves it as one); a product's lack that causes is `deficiency_causes`. A product's other
+    `causes` stays `causes` and makes no fact (_product_harm)."""
     relation = str(claim.attributes.get("relation", ""))
     if relation == "treats" or (
         relation == "property"
         and (dst.startswith("condition:") or _kind(dst) in ("process", "organ", "microbe"))
     ):
         return "helps"
-    if relation == "causes" and _of_product(claim, src):
-        state = claim.attributes.get("subject_state")
-        if state == "deficiency":
-            return "deficiency_causes"
-        if state == "excess" or _harm(claim, dst):
-            return "side_effect"
+    if (
+        relation == "causes"
+        and claim.attributes.get("subject_state") == "deficiency"
+        and _of_product(claim, src)
+    ):
+        return "deficiency_causes"
     return relation
 
 
@@ -977,14 +936,10 @@ def consolidation_version(language: Language) -> str:
     return f"{CONSOLIDATION_VERSION}-{inputs[:16]}"
 
 
-# Whether a claim stands on its own: it names a catalog entity or warns. The others stay only when
-# one of their terms already has an edge with a catalog entity (F2.1).
+# Whether a claim stands on its own: it names a catalog entity. The others stay only when one of
+# their terms already has an edge with a catalog entity (F2.1).
 def _anchored(claim: Claim) -> bool:
-    return bool(
-        claim.attributes.get("subject_key")
-        or claim.attributes.get("object_key")
-        or claim.attributes.get("relation") in SAFETY_RELATIONS
-    )
+    return bool(claim.attributes.get("subject_key") or claim.attributes.get("object_key"))
 
 
 def _catalog_key(key: str) -> bool:
@@ -1096,8 +1051,6 @@ def _facts(
                 rejected = "empty_term"
             elif relation == "property" and _kind(dst) != "property":
                 rejected = "property_vocabulary"
-            elif relation == "causes" and any(_of_product(claim, src) for claim in members):
-                rejected = "deficiency_wording"
             elif not fits_signature(src, relation, dst, attributes["subject_type"], categories):
                 rejected = "signature"
             elif not supporting:

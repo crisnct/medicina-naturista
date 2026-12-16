@@ -21,7 +21,6 @@ from pathlib import Path
 from typing import Any
 
 from backend.ai.knowledge_catalog_linker import CatalogLinker
-from backend.ai.knowledge_consolidation import EXCESS, LACK
 from backend.ai.knowledge_facts import model_text
 from backend.ai.knowledge_quotes import locate_quote
 from backend.ai.knowledge_relations import SAFETY_RELATIONS
@@ -100,7 +99,13 @@ _META = re.compile(
 )
 # A lack, an excess or a poisoning worded in a statement, on the text without diacritics, lower case.
 _AMOUNT = re.compile(
-    LACK + "|" + EXCESS.pattern + r"|\b(?:scaz\w*|scad\w*|sarac\w*|otrav\w*|depas\w*|crescut\w*"
+    r"\b(?:carent\w*|lips\w*|deficit\w*|deficien\w*|insuficient\w*|lack"
+    r"|nivel\w* (?:\w+ )?(?:scazut\w*|redus\w*)|aport\w* (?:scazut\w*|redus\w*)"
+    r"|scad\w* nivelul)\b"
+    r"|\b(?:exces\w*|supradoz\w*|doze (?:mari|prea mari|ridicate)|ridicat\w*|prea mult\w*"
+    r"|acumular\w*|toxic\w*|intoxic\w*|efecte (?:secundare|adverse)|reactii (?:alergice|adverse)"
+    r"|overdose|too much)\b"
+    r"|\b(?:scaz\w*|scad\w*|sarac\w*|otrav\w*|depas\w*|crescut\w*"
     r"|cantit\w* (?:\w+ )?mar\w*|doz\w* (?:\w+ )?mar\w*|consum\w* (?:\w+ )?mult\w*"
     r"|deficien\w*|low|high|excess\w*|poison\w*)\b"
 )

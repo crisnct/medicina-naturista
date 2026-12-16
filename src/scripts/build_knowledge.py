@@ -887,7 +887,6 @@ def consolidate_run(
                 "negation",
                 "empty_term",
                 "property_vocabulary",
-                "deficiency_wording",
                 knowledge_edges.RELATION_REMOVED,
                 knowledge_edges.PERSON_REJECTED,
             )

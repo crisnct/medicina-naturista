@@ -6531,3 +6531,24 @@ description: chronological action log per session, consolidated weekly
 <!-- session:OGE0MjExZTQtNDhlYS00Yzc4LWI3ZmMtZTliN2Q1MjIxZTg5 -->
 | 2026-12-16T08:07:14.289Z | C8/C9/C13 refactors: knowledge_relations.py, knowledge_text.py, scripts/knowledge_level_run.py (stop, speed, preparing), disagreements_section, _checked_source; behavior unchanged. Found: knowledge_lbd.score passes 7-tuples to rule_edges (expects 9 since 3c575c9), so the next L6 run crashes. | src/backend/ai/knowledge_relations.py,src/backend/ai/knowledge_text.py,src/scripts/knowledge_level_run.py,src/backend/ai/knowledge_lbd.py | ruff clean, mypy unchanged, imports ok; tests not run |
 | 10:07 | Edited src/backend/ai/knowledge_lbd.py | 4→5 lines | ~77 |
+
+## Session: 2026-12-16 10:09
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:12 | Edited src/backend/ai/knowledge_consolidation.py | 14 → 15 | ~8 |
+| 10:12 | Edited src/backend/ai/knowledge_consolidation.py | reduced (-11 lines) | ~107 |
+| 10:12 | Edited src/backend/ai/knowledge_consolidation.py | 12→7 lines | ~84 |
+| 10:13 | Edited src/backend/ai/knowledge_consolidation.py | inline fix | ~17 |
+| 10:13 | Edited src/backend/ai/knowledge_consolidation.py | removed 18 lines | ~3 |
+| 10:13 | Edited src/backend/ai/knowledge_consolidation.py | inline fix | ~21 |
+| 10:13 | Edited src/backend/ai/knowledge_consolidation.py | added 1 condition(s) | ~297 |
+| 10:13 | Edited src/backend/ai/knowledge_consolidation.py | modified _anchored() | ~83 |
+| 10:13 | Edited src/backend/ai/knowledge_consolidation.py | removed 3 lines | ~5 |
+| 10:13 | Edited src/backend/ai/knowledge_consolidation.py | inline fix | ~23 |
+| 10:13 | Edited src/backend/ai/knowledge_consolidation.py | modified fact() | ~222 |
+| 10:14 | Edited src/backend/ai/knowledge_consolidation.py | removed 6 lines | ~16 |
+| 10:14 | Edited src/backend/ai/knowledge_consolidation.py | modified _product_cause() | ~171 |
+| 10:14 | Edited src/backend/ai/knowledge_dossiers.py | — | ~0 |
+| 10:14 | Edited src/backend/ai/knowledge_dossiers.py | expanded (+6 lines) | ~126 |
+| 10:14 | Edited src/scripts/build_knowledge.py | 3→2 lines | ~12 |
