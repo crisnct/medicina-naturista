@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T12:55:51.902Z
-> Files: 1018 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T13:13:32.054Z
+> Files: 1020 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -141,6 +141,7 @@
 - `2026-12-14-memorie-agenti-openwolf.md` — Memorie pe termen lung pentru agentii de dezvoltare (~535 tok)
 - `2026-12-15-nivel-l8-substante-bioactive.md` — Plan: nivelul L8 - substante bioactive si cantitatile lor (~4380 tok)
 - `2026-12-15-revizuire-l0-l7-constatari.md` — Revizuire L0-L7: constatari si propuneri (~21721 tok)
+- `2026-12-16-p21-numaratoare.sql` — P21 (aiPlans/2026-12-15-revizuire-l0-l7-constatari.md): itemii publicati de nivelul 6 ale caror (~1165 tok)
 - `2026-12-16-pagina-administrare.md` — Plan: pagina "Administrare" (panou de administrare intr-un tab separat) (~3451 tok)
 - `plan-atentionari-din-sursa-migrare.md` — Plan: atentionari si contraindicatii dintr-o sursa documentara, inserate printr-o migrare (~10369 tok)
 - `plan-effort-generare-raport.md` — Plan: selector de effort AI la generarea raportului (~3459 tok)
@@ -1001,17 +1002,18 @@
 - `knowledge_dossier_product.py` — The computed dossier of a product (level 2, plan section 26): every section from the data. (~2720 tok)
 - `knowledge_dossier_warnings.py` — The warnings the chat attaches to a level 4 dossier when it is read (plan N5). (~1745 tok)
 - `knowledge_dossiers.py` — Level 4 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~7901 tok)
-- `knowledge_kge.py` — The learned link prediction of level 6 (plan 2026-11-27 6.6, E15): KGE ranks the hypotheses. (~4067 tok)
+- `knowledge_kge.py` — The learned link prediction of level 6 (plan 2026-11-27 6.6, E15): KGE ranks the hypotheses. (~4191 tok)
 - `knowledge_l1.py` — Level 1 of the multilevel knowledge: prompt, output schema, windows, evidence, linking. (~12089 tok)
 - `knowledge_l2.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~5385 tok)
 - `knowledge_l3.py` — Level 3 of the multilevel knowledge: the themes' names, summaries and bodies (plan 5.3). (~3324 tok)
+- `knowledge_l4_chains.py` — Level 6's chains (plan 2026-12-12): whole paths from a candidate's product to its condition whose (~4214 tok)
 - `knowledge_l4_tuning.py` — Level 4's automatic prompt adjustment (plan 6.4, D17), the parts that need no model or database. (~3200 tok)
 - `knowledge_l4_validation.py` — The deterministic validation of level 4 (plan 6.5): no model, the last word on a candidate. (~6240 tok)
 - `knowledge_l4.py` — Level 6 of the multilevel knowledge: hypotheses, connections, precautions and research gaps (~13228 tok)
 - `knowledge_l5.py` — Level 7 of the multilevel knowledge: free hypotheses, dreamed in a loop (~19336 tok)
 - `knowledge_lbd_holdout.py` — The hidden-sources evaluation of level 4's discovery (plan 6.2): "one source left out". (~2475 tok)
 - `knowledge_lbd_ranker.py` — The learned ranker of level 4 (plan 6.3, E11b): a logistic regression over explicit measures. (~2975 tok)
-- `knowledge_lbd.py` — Literature-based discovery for level 6 (plan 6.2, D14): the A-B-C paths of the level-3 graph. (~12070 tok)
+- `knowledge_lbd.py` — Literature-based discovery for level 6 (plan 6.2, D14): the A-B-C paths of the level-3 graph. (~12573 tok)
 - `knowledge_relations.py` — The groups of level 3 fact relations that levels 3-7 read, defined once (plan C8). (~304 tok)
 - `knowledge_report.py` — The published knowledge levels at answer time (plan section 8.1, stage E9). (~3336 tok)
 - `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~21976 tok)

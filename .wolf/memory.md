@@ -6614,3 +6614,20 @@ description: chronological action log per session, consolidated weekly
 | 14:53 | Edited src/backend/ai/knowledge_rules.py | modified zip() | ~240 |
 | 14:54 | Edited src/backend/ai/knowledge_repository.py | modified nextset() | ~1181 |
 | 14:55 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~277 |
+
+## Session: 2026-12-16 14:58
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:03 | Edited src/backend/ai/knowledge_lbd.py | modified harmful() | ~391 |
+| 15:03 | Edited src/backend/ai/knowledge_lbd.py | added 1 import(s) | ~42 |
+| 15:03 | Edited src/backend/ai/knowledge_lbd.py | modified _analogy_profiles() | ~161 |
+| 15:03 | Edited src/backend/ai/knowledge_lbd.py | added 1 import(s) | ~81 |
+| 15:03 | Edited src/backend/ai/knowledge_kge.py | 2→3 lines | ~55 |
+| 15:03 | Edited src/backend/ai/knowledge_kge.py | modified triples() | ~133 |
+| 15:03 | Edited src/backend/ai/knowledge_kge.py | inline fix | ~19 |
+| 15:04 | Edited src/backend/ai/knowledge_kge.py | 2→4 lines | ~42 |
+| 15:04 | Edited src/backend/ai/knowledge_l4_chains.py | removed 20 lines | ~12 |
+| 15:13 | Created aiPlans/2026-12-16-p21-numaratoare.sql | — | ~1165 |
+<!-- session:YTE5MWQ3YjItYTM5Yi00YTQ2LWIxMTEtNDg4ODA1OGY5Yzk0 -->
+| 2026-12-16T13:14:39.468Z | P21: harmful properties matched by root key (harmful() in knowledge_lbd), fotosensibilizant added, harmful columns removed from analogy profiles and KGE triples, KGE_VERSION 4; counting query written for published L6 | src/backend/ai/knowledge_lbd.py,src/backend/ai/knowledge_kge.py,src/backend/ai/knowledge_l4.py,src/backend/ai/knowledge_l4_chains.py,aiPlans/2026-12-16-p21-numaratoare.sql | ruff and mypy pass; count on published L6: 3804 items with chains, 84 only N/KGE, 0 sharing a harmful term |

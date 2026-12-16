@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T12:55:51.902Z",
-    "fileCount": 1018,
+    "lastScanned": "2026-12-16T13:13:32.054Z",
+    "fileCount": 1020,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "3d9971b7ba9213f38c658b57532428d12d8cc0b469df3ecd0dd3dcaa7eae446e",
-    "storeUpdatedAt": "2026-12-16T12:55:51.916Z",
-    "rootHash": "552a4b1b61bffbc4"
+    "renderedHash": "6147415f86694604e7c4d9dcba7790a4833e4e9b738f7b2aae19d4a5273c5080",
+    "storeUpdatedAt": "2026-12-16T13:13:32.068Z",
+    "rootHash": "6654f3675c826ac2"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -20419,222 +20419,222 @@
     },
     "src/backend/ai/knowledge_lbd.py": {
       "description": "Literature-based discovery for level 6 (plan 6.2, D14): the A-B-C paths of the level-3 graph.",
-      "tokens": 12070,
-      "hash": "16c66608fb78748b",
-      "size": 42243,
-      "mtimeMs": 1797408475547.7405,
-      "updatedAt": "2026-12-16T08:07:55.795Z",
+      "tokens": 12573,
+      "hash": "b09c63a508f3421c",
+      "size": 44003,
+      "mtimeMs": 1797426220487.2932,
+      "updatedAt": "2026-12-16T13:03:40.752Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "harmful",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 150,
+          "tokens": 1099
+        },
+        {
           "name": "_kind",
           "kind": "fn",
-          "startLine": 120,
-          "endLine": 123,
+          "startLine": 151,
+          "endLine": 154,
           "tokens": 18
         },
         {
           "name": "_empty",
           "kind": "fn",
-          "startLine": 124,
-          "endLine": 127,
+          "startLine": 155,
+          "endLine": 158,
           "tokens": 30
         },
         {
           "name": "_level",
           "kind": "fn",
-          "startLine": 128,
-          "endLine": 132,
+          "startLine": 159,
+          "endLine": 163,
           "tokens": 43
         },
         {
           "name": "LbdEdge",
           "kind": "class",
-          "startLine": 133,
-          "endLine": 147,
+          "startLine": 164,
+          "endLine": 178,
           "tokens": 122
         },
         {
           "name": "lbd_edges",
           "kind": "fn",
-          "startLine": 148,
-          "endLine": 162,
+          "startLine": 179,
+          "endLine": 193,
           "tokens": 208
         },
         {
           "name": "form_edges",
           "kind": "fn",
-          "startLine": 163,
-          "endLine": 170,
+          "startLine": 194,
+          "endLine": 201,
           "tokens": 63
         },
         {
           "name": "product_condition_pair",
           "kind": "fn",
-          "startLine": 171,
-          "endLine": 178,
+          "startLine": 202,
+          "endLine": 209,
           "tokens": 104
         },
         {
           "name": "NamedWindow",
           "kind": "class",
-          "startLine": 179,
-          "endLine": 194,
+          "startLine": 210,
+          "endLine": 225,
           "tokens": 162
         },
         {
           "name": "named_windows",
           "kind": "fn",
-          "startLine": 195,
-          "endLine": 212,
+          "startLine": 226,
+          "endLine": 243,
           "tokens": 260
         },
         {
           "name": "co_mentions",
           "kind": "fn",
-          "startLine": 213,
-          "endLine": 227,
+          "startLine": 244,
+          "endLine": 258,
           "tokens": 162
         },
         {
           "name": "Known",
           "kind": "class",
-          "startLine": 228,
-          "endLine": 253,
+          "startLine": 259,
+          "endLine": 284,
           "tokens": 365
         },
         {
           "name": "known_pairs",
           "kind": "fn",
-          "startLine": 254,
-          "endLine": 280,
+          "startLine": 285,
+          "endLine": 311,
           "tokens": 294
         },
         {
           "name": "_Axis",
           "kind": "class",
-          "startLine": 281,
-          "endLine": 296,
+          "startLine": 312,
+          "endLine": 327,
           "tokens": 109
         },
         {
           "name": "_sparse",
           "kind": "fn",
-          "startLine": 297,
-          "endLine": 311,
+          "startLine": 328,
+          "endLine": 342,
           "tokens": 132
         },
         {
           "name": "_boolean",
           "kind": "fn",
-          "startLine": 312,
-          "endLine": 316,
+          "startLine": 343,
+          "endLine": 347,
           "tokens": 36
         },
         {
           "name": "Graph",
           "kind": "class",
-          "startLine": 317,
-          "endLine": 440,
+          "startLine": 348,
+          "endLine": 471,
           "tokens": 1027
         },
         {
           "name": "build_graph",
           "kind": "fn",
-          "startLine": 441,
-          "endLine": 489,
+          "startLine": 472,
+          "endLine": 520,
           "tokens": 667
         },
         {
           "name": "_profiles",
           "kind": "fn",
-          "startLine": 490,
-          "endLine": 494,
+          "startLine": 521,
+          "endLine": 525,
           "tokens": 44
         },
         {
           "name": "_normalized_rows",
           "kind": "fn",
-          "startLine": 495,
-          "endLine": 502,
-          "tokens": 87
+          "startLine": 526,
+          "endLine": 535,
+          "tokens": 133
+        },
+        {
+          "name": "_analogy_profiles",
+          "kind": "fn",
+          "startLine": 536,
+          "endLine": 544,
+          "tokens": 81
         },
         {
           "name": "_analogs",
           "kind": "fn",
-          "startLine": 503,
-          "endLine": 525,
-          "tokens": 250
+          "startLine": 545,
+          "endLine": 567,
+          "tokens": 252
         },
         {
           "name": "_Paths",
           "kind": "class",
-          "startLine": 526,
-          "endLine": 544,
+          "startLine": 568,
+          "endLine": 586,
           "tokens": 166
         },
         {
           "name": "Themes",
           "kind": "class",
-          "startLine": 545,
-          "endLine": 553,
+          "startLine": 587,
+          "endLine": 595,
           "tokens": 76
         },
         {
           "name": "graph_themes",
           "kind": "fn",
-          "startLine": 554,
-          "endLine": 567,
+          "startLine": 596,
+          "endLine": 609,
           "tokens": 184
         },
         {
           "name": "_paths",
           "kind": "fn",
-          "startLine": 568,
-          "endLine": 598,
+          "startLine": 610,
+          "endLine": 640,
           "tokens": 439
         },
         {
           "name": "pattern_parts",
           "kind": "fn",
-          "startLine": 599,
-          "endLine": 627,
+          "startLine": 641,
+          "endLine": 669,
           "tokens": 370
         },
         {
           "name": "_analog_matrix",
           "kind": "fn",
-          "startLine": 628,
-          "endLine": 637,
+          "startLine": 670,
+          "endLine": 679,
           "tokens": 120
         },
         {
           "name": "Scores",
           "kind": "class",
-          "startLine": 638,
-          "endLine": 649,
+          "startLine": 680,
+          "endLine": 691,
           "tokens": 99
         },
         {
           "name": "_pair_matrix",
           "kind": "fn",
-          "startLine": 650,
-          "endLine": 658,
-          "tokens": 109
-        },
-        {
-          "name": "_profile_cosine",
-          "kind": "fn",
-          "startLine": 659,
-          "endLine": 666,
-          "tokens": 110
-        },
-        {
-          "name": "_dossier_cosine",
-          "kind": "fn",
-          "startLine": 667,
-          "endLine": 1038,
-          "tokens": 4361
+          "startLine": 692,
+          "endLine": 1080,
+          "tokens": 4580
         }
       ]
     },
@@ -22849,130 +22849,130 @@
     },
     "src/backend/ai/knowledge_kge.py": {
       "description": "The learned link prediction of level 6 (plan 2026-11-27 6.6, E15): KGE ranks the hypotheses.",
-      "tokens": 4067,
-      "hash": "1154bbdf7f786e85",
-      "size": 14233,
-      "mtimeMs": 1797335441244.8372,
-      "updatedAt": "2026-12-15T11:50:42.044Z",
+      "tokens": 4191,
+      "hash": "97bb92f31aed22ad",
+      "size": 14666,
+      "mtimeMs": 1797426246602.066,
+      "updatedAt": "2026-12-16T13:04:06.851Z",
       "source": "hook",
       "symbols": [
         {
           "name": "KgeUnavailable",
           "kind": "class",
-          "startLine": 72,
-          "endLine": 81,
+          "startLine": 75,
+          "endLine": 84,
           "tokens": 110
         },
         {
           "name": "method_sha256",
           "kind": "fn",
-          "startLine": 82,
-          "endLine": 86,
+          "startLine": 85,
+          "endLine": 89,
           "tokens": 56
         },
         {
           "name": "_clean",
           "kind": "fn",
-          "startLine": 87,
-          "endLine": 92,
+          "startLine": 90,
+          "endLine": 95,
           "tokens": 108
         },
         {
           "name": "triples",
           "kind": "fn",
-          "startLine": 93,
-          "endLine": 108,
-          "tokens": 136
+          "startLine": 96,
+          "endLine": 113,
+          "tokens": 181
         },
         {
           "name": "KgeInput",
           "kind": "class",
-          "startLine": 109,
-          "endLine": 131,
+          "startLine": 114,
+          "endLine": 136,
           "tokens": 241
         },
         {
           "name": "kge_input",
           "kind": "fn",
-          "startLine": 132,
-          "endLine": 140,
+          "startLine": 137,
+          "endLine": 145,
           "tokens": 74
         },
         {
           "name": "KgeScores",
           "kind": "class",
-          "startLine": 141,
-          "endLine": 157,
+          "startLine": 146,
+          "endLine": 162,
           "tokens": 193
         },
         {
           "name": "environment_problem",
           "kind": "fn",
-          "startLine": 158,
-          "endLine": 166,
+          "startLine": 163,
+          "endLine": 171,
           "tokens": 92
         },
         {
           "name": "cached",
           "kind": "fn",
-          "startLine": 167,
-          "endLine": 177,
+          "startLine": 172,
+          "endLine": 182,
           "tokens": 107
         },
         {
           "name": "_prune",
           "kind": "fn",
-          "startLine": 178,
-          "endLine": 184,
+          "startLine": 183,
+          "endLine": 189,
           "tokens": 87
         },
         {
           "name": "train",
           "kind": "fn",
-          "startLine": 185,
-          "endLine": 220,
+          "startLine": 190,
+          "endLine": 225,
           "tokens": 446
         },
         {
           "name": "_run_worker",
           "kind": "fn",
-          "startLine": 221,
-          "endLine": 282,
+          "startLine": 226,
+          "endLine": 287,
           "tokens": 690
         },
         {
           "name": "ranks",
           "kind": "fn",
-          "startLine": 283,
-          "endLine": 293,
+          "startLine": 288,
+          "endLine": 298,
           "tokens": 148
         },
         {
           "name": "Neighbour",
           "kind": "class",
-          "startLine": 294,
-          "endLine": 303,
+          "startLine": 299,
+          "endLine": 308,
           "tokens": 83
         },
         {
           "name": "_terms",
           "kind": "fn",
-          "startLine": 304,
-          "endLine": 309,
-          "tokens": 49
+          "startLine": 309,
+          "endLine": 316,
+          "tokens": 61
         },
         {
           "name": "neighbours",
           "kind": "fn",
-          "startLine": 310,
-          "endLine": 340,
+          "startLine": 317,
+          "endLine": 347,
           "tokens": 327
         },
         {
           "name": "neighbour_attributes",
           "kind": "fn",
-          "startLine": 341,
-          "endLine": 351,
+          "startLine": 348,
+          "endLine": 358,
           "tokens": 102
         }
       ]
@@ -30606,6 +30606,166 @@
           "tokens": 631
         }
       ]
+    },
+    "src/backend/ai/knowledge_l4_chains.py": {
+      "description": "Level 6's chains (plan 2026-12-12): whole paths from a candidate's product to its condition whose",
+      "tokens": 4214,
+      "hash": "2eca09d51c85f040",
+      "size": 14749,
+      "mtimeMs": 1797426255828.6533,
+      "updatedAt": "2026-12-16T13:04:16.062Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "name_of",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 39,
+          "tokens": 26
+        },
+        {
+          "name": "Evidence",
+          "kind": "class",
+          "startLine": 40,
+          "endLine": 53,
+          "tokens": 184
+        },
+        {
+          "name": "general_terms",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 79,
+          "tokens": 262
+        },
+        {
+          "name": "Link",
+          "kind": "class",
+          "startLine": 80,
+          "endLine": 97,
+          "tokens": 141
+        },
+        {
+          "name": "edge_link",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 102,
+          "tokens": 42
+        },
+        {
+          "name": "Chain",
+          "kind": "class",
+          "startLine": 103,
+          "endLine": 136,
+          "tokens": 440
+        },
+        {
+          "name": "holds",
+          "kind": "fn",
+          "startLine": 137,
+          "endLine": 148,
+          "tokens": 114
+        },
+        {
+          "name": "chain_links",
+          "kind": "fn",
+          "startLine": 149,
+          "endLine": 152,
+          "tokens": 40
+        },
+        {
+          "name": "pattern_name",
+          "kind": "fn",
+          "startLine": 153,
+          "endLine": 166,
+          "tokens": 130
+        },
+        {
+          "name": "_through_pairs",
+          "kind": "fn",
+          "startLine": 167,
+          "endLine": 186,
+          "tokens": 236
+        },
+        {
+          "name": "path_legs",
+          "kind": "fn",
+          "startLine": 187,
+          "endLine": 206,
+          "tokens": 213
+        },
+        {
+          "name": "_analog_link",
+          "kind": "fn",
+          "startLine": 207,
+          "endLine": 213,
+          "tokens": 108
+        },
+        {
+          "name": "path_chains",
+          "kind": "fn",
+          "startLine": 214,
+          "endLine": 245,
+          "tokens": 360
+        },
+        {
+          "name": "rule_chains",
+          "kind": "fn",
+          "startLine": 246,
+          "endLine": 262,
+          "tokens": 166
+        },
+        {
+          "name": "neighbour_chains",
+          "kind": "fn",
+          "startLine": 263,
+          "endLine": 273,
+          "tokens": 158
+        },
+        {
+          "name": "supporting_chains",
+          "kind": "fn",
+          "startLine": 274,
+          "endLine": 297,
+          "tokens": 323
+        },
+        {
+          "name": "candidate_paths",
+          "kind": "fn",
+          "startLine": 298,
+          "endLine": 303,
+          "tokens": 99
+        },
+        {
+          "name": "grounded_chains",
+          "kind": "fn",
+          "startLine": 304,
+          "endLine": 319,
+          "tokens": 208
+        },
+        {
+          "name": "shown_chains",
+          "kind": "fn",
+          "startLine": 320,
+          "endLine": 351,
+          "tokens": 368
+        },
+        {
+          "name": "is_robust",
+          "kind": "fn",
+          "startLine": 352,
+          "endLine": 363,
+          "tokens": 112
+        }
+      ]
+    },
+    "aiPlans/2026-12-16-p21-numaratoare.sql": {
+      "description": "P21 (aiPlans/2026-12-15-revizuire-l0-l7-constatari.md): itemii publicati de nivelul 6 ale caror",
+      "tokens": 1165,
+      "hash": "715a6e9084383ab5",
+      "size": 4372,
+      "mtimeMs": 1797426811817.2605,
+      "updatedAt": "2026-12-16T13:13:32.053Z",
+      "source": "hook"
     }
   },
   "preamble": [

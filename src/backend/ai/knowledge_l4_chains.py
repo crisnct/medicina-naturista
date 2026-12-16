@@ -16,7 +16,7 @@ import numpy as np
 from backend.ai import knowledge_kge as kge
 from backend.ai import knowledge_lbd as lbd
 from backend.ai.knowledge_l4_validation import Leg, robust
-from backend.ai.knowledge_lbd import Graph, LbdEdge, LinkPath
+from backend.ai.knowledge_lbd import Graph, LbdEdge, LinkPath, harmful
 from backend.ai.knowledge_relations import POSITIVE_RELATIONS
 from backend.ai.knowledge_rules import Rule
 
@@ -26,25 +26,6 @@ from backend.ai.knowledge_rules import Rule
 GENERAL_PRODUCTS = 30
 
 
-# The properties that harm: never the link term of a chain, of a rule or of an analogy's wording.
-# Shared with a product that helps, they read as a reason to use a dangerous plant ("Cucuta ar
-# putea ajuta la Amigdalita deoarece plantele toxice ...", run 148; the user's decision of
-# 2026-12-14). Level 3 no longer makes these, nor `citotoxic`, `narcotic` and `emetic`, property
-# edges (plan 2026-12-15, N2); the list still guards a level 3 published before that.
-HARMFUL_TERMS = frozenset(
-    f"property:{name}"
-    for name in (
-        "abortiv",
-        "alergeni",
-        "cancerigen",
-        "deprimant cardiaca",
-        "genotoxica",
-        "hepatotoxica",
-        "iritant",
-        "otravitoare",
-        "toxic",
-    )
-)
 # What the model is given of a candidate (knowledge_l4.MAX_LINKS): the other products shown per term
 # and the rules.
 THROUGH_SHOWN = 2
@@ -282,7 +263,7 @@ def rule_chains(
 def neighbour_chains(product: str, neighbours: Iterable[kge.Neighbour]) -> list[Chain]:
     found: list[Chain] = []
     for near in neighbours:
-        shared = [name_of(term) for term in near.shared if term not in HARMFUL_TERMS]
+        shared = [name_of(term) for term in near.shared if not harmful(term)]
         shares = f"; shares: {', '.join(shared)}" if shared else ""
         text = f"close in the learned embedding of the graph (cosine {near.cosine:.2f}{shares})"
         analog = _analog_link(product, near.product, text)
@@ -316,7 +297,7 @@ def supporting_chains(
 
 def candidate_paths(graph: Graph, product: str, condition: str) -> list[LinkPath]:
     found = lbd.link_paths(graph, product, condition, lbd.LINK_PATTERNS, limit=10_000)
-    return [path for path in found if path.term not in HARMFUL_TERMS]
+    return [path for path in found if not harmful(path.term)]
 
 
 # Every grounded chain of a pair but the KGE ones, by path (strongest first), then those of its rules.

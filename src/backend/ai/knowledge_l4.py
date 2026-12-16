@@ -45,7 +45,6 @@ from backend.ai.knowledge_consolidation import is_unlinked
 from backend.ai.knowledge_l4_chains import (
     ANALOG,
     GENERAL_PRODUCTS,
-    HARMFUL_TERMS,
     RULES_SHOWN,
     SUPPORTING,
     SUPPORTING_SHOWN,
@@ -292,7 +291,7 @@ def prompt_sha256(language: Language) -> str:
                 MAX_PER_PRODUCT,
                 MAX_PER_CONDITION,
                 GENERAL_PRODUCTS,
-                sorted(HARMFUL_TERMS),
+                sorted(lbd.HARMFUL_TERMS),
                 PATH_PRECAUTIONS,
                 WARNING_CONFLICTS,
                 GAPS,
@@ -431,7 +430,7 @@ def chosen_pair(
     applied = tuple(
         rule
         for rule in lbd.rules_for(scores, product, condition, "helps")
-        if rule.body not in HARMFUL_TERMS
+        if not lbd.harmful(rule.body)
     )
     body = tuple(
         dict.fromkeys(

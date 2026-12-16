@@ -34,6 +34,7 @@ from backend.ai.knowledge_rules import (
     mine_rules,
     rule_edges,
 )
+from backend.ai.knowledge_text import root_key
 
 if TYPE_CHECKING:
     from scipy import sparse
@@ -44,6 +45,36 @@ Pair = tuple[str, str]
 
 # What a warning of pattern W stands on: the product is contraindicated or cautioned in B.
 WARNING_RELATIONS = frozenset({"contraindicated", "caution"})
+# The properties that harm: never the link term of a chain, of a rule or of an analogy's wording,
+# and never a term an analogy or the KGE space may learn from. Shared with a product that helps,
+# they read as a reason to use a dangerous plant ("Cucuta ar putea ajuta la Amigdalita deoarece
+# plantele toxice ...", run 148; the user's decision of 2026-12-14). Level 3 no longer makes these,
+# nor `citotoxic`, `narcotic` and `emetic`, property edges (plan 2026-12-15, N2); the list still
+# guards a level 3 published before that.
+HARMFUL_TERMS = frozenset(
+    (
+        "abortiv",
+        "alergeni",
+        "cancerigen",
+        "deprimant cardiaca",
+        "fotosensibilizant",
+        "genotoxica",
+        "hepatotoxica",
+        "iritant",
+        "otravitoare",
+        "toxic",
+    )
+)
+# Matched by root, so the gender and the number of the vocabulary's own wording ("hepatotoxic",
+# "otravitor", "alergen") do not let a term through (plan 2026-12-15, P21).
+HARMFUL_ROOTS = frozenset(root_key(name) for name in HARMFUL_TERMS)
+
+
+# Whether a node is one of the harmful properties, whatever its kind and its wording.
+def harmful(key: str) -> bool:
+    return root_key(key.split(":", 1)[-1]) in HARMFUL_ROOTS
+
+
 # The scopes ranked for hypotheses (`helps`) and for precautions (`unsafe`); `all` is P, K, S
 # N and M together, R and RW the predictions of the level-5 rules.
 LINK_PATTERNS = ("P", "K", "S", "N", "M")
@@ -500,8 +531,19 @@ def _normalized_rows(matrix: sparse.spmatrix) -> sparse.csr_matrix:
     return (sparse.diags(scale) @ matrix).tocsr()
 
 
+# The analogy's own profiles: without the harmful columns, so two products are never analogs
+# because they share one of those properties (plan 2026-12-15, P21).
+def _analogy_profiles(graph: Graph) -> sparse.csr_matrix:
+    from scipy import sparse
+
+    kept = np.array([0.0 if harmful(key) else 1.0 for key in graph.nodes.keys])
+    profiles = (_profiles(graph) @ sparse.diags(kept)).tocsr()
+    profiles.eliminate_zeros()
+    return profiles
+
+
 def _analogs(graph: Graph) -> dict[int, list[tuple[int, float, int]]]:
-    profiles = _profiles(graph)
+    profiles = _analogy_profiles(graph)
     if profiles.nnz == 0:
         return {}
     similarity = (_normalized_rows(profiles) @ _normalized_rows(profiles).T).toarray()

@@ -37,7 +37,7 @@ from typing import Any
 import numpy as np
 
 from backend.ai.knowledge_consolidation import body_pattern
-from backend.ai.knowledge_lbd import Graph, LbdEdge, Pair
+from backend.ai.knowledge_lbd import Graph, LbdEdge, Pair, harmful
 from backend.ai.knowledge_relations import POSITIVE_RELATIONS
 
 logger = logging.getLogger("naturist.knowledge")
@@ -54,7 +54,8 @@ CACHE_KEEP = 3
 # the triples or the explanation (plan 2026-12-15, C1). Comments and refactors need none.
 # 2: the graph of consolidation 7, with its `form_of` edges and without the warnings.
 # 3: an edge with claims against it stays unless they weigh as much as those for it (plan N3).
-KGE_VERSION = 3
+# 4: the harmful properties are left out of the triples (plan 2026-12-15, P21).
+KGE_VERSION = 4
 HELPS = "helps"
 CO_MENTIONED = "co_mentioned"
 # What one training needs on the GPU: on L3 run 52 (16,600 nodes, 91,000 triples, 2026-12-07)
@@ -100,6 +101,8 @@ def triples(edges: Iterable[LbdEdge], mentioned: Iterable[Pair]) -> list[tuple[s
             _clean(edge.dst),
         )
         for edge in edges
+        # A harmful property teaches the space that two products are alike (plan 2026-12-15, P21).
+        if not harmful(edge.src) and not harmful(edge.dst)
     }
     found |= {
         (_clean(product), CO_MENTIONED, _clean(condition)) for product, condition in mentioned
@@ -305,7 +308,9 @@ class Neighbour:
 
 def _terms(graph: Graph, product: str) -> set[str]:
     return {
-        edge.dst for edge in graph.out.get(product, ()) if body_pattern(edge.relation, edge.dst)
+        edge.dst
+        for edge in graph.out.get(product, ())
+        if body_pattern(edge.relation, edge.dst) and not harmful(edge.dst)
     }
 
 
