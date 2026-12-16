@@ -1044,6 +1044,11 @@ def model_item_attributes(
 # sample passes: every saved chain must still be one of the pair's grounded chains (each edge
 # anchored, the analogy and the rule still found) and the statement must pass on them. None when the
 # item is not kept; an item without saved chains (the runs before them) is not.
+# The patterns of the chains a carried item may lose on the new graph: the context chains and the
+# KGE neighbours.
+OPTIONAL_PATTERNS = frozenset({SUPPORTING, "KGE"})
+
+
 def rechecked(
     statement: str,
     saved: object,
@@ -1077,15 +1082,27 @@ def rechecked(
         ]
     }
     found: list[Chain] = []
+    # The nodes of the optional chains no longer found: the statement may still name them.
+    gone: set[str] = set()
     for row in saved:
+        pattern = str(row["pattern"])
         links = tuple((str(src), str(relation), str(dst)) for src, relation, dst, _ in row["links"])
-        chain = current.get((str(row["pattern"]), links))
+        chain = current.get((pattern, links))
         if chain is None:
+            # A context chain or a KGE neighbour (which a new training moves) is optional (plan
+            # 2026-12-15, P26): the item falls only for a missing chain its statement stands on.
+            if pattern in OPTIONAL_PATTERNS:
+                gone |= {key for link in links for key in (link[0], link[2])}
+                continue
             return None
         found.append(chain)
     failure = statement_failure(
         statement, chosen.product, chosen.condition, found, linker, names, language
     )
+    if failure == "outside_chains" and gone:
+        named = set(linker.terms_in(statement)) - _named_by(found, linker)
+        if not named - gone - {chosen.product, chosen.condition}:
+            failure = ""
     return None if failure else found
 
 
