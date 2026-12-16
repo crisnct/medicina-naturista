@@ -676,8 +676,42 @@ def graph_themes(graph: Graph, themes: Mapping[str, str]) -> Themes:
     return Themes(_sparse(entries, (len(graph.conditions), len(ids))), members, of)
 
 
+# The paths of one (A x B, B x C) part. `own` (B x C) marks the links whose one route to C is the
+# single product with B that helps with C: for that product, when it already helps with C (`treats`),
+# such a path is its own use counted back, not a term that explains it, so it is left out (plan
+# 2026-12-15, P23), as link_paths leaves it out.
 def _paths(
-    ab: sparse.csr_matrix, bc: sparse.csr_matrix, inverse_log_degree: np.ndarray, themes: Themes
+    ab: sparse.csr_matrix,
+    bc: sparse.csr_matrix,
+    inverse_log_degree: np.ndarray,
+    themes: Themes,
+    own: sparse.csr_matrix | None = None,
+    treats: np.ndarray | None = None,
+) -> _Paths:
+    found = _counted(ab, bc, inverse_log_degree, themes, bc)
+    if own is None or treats is None or not own.nnz:
+        return found
+    alone = _counted(ab, bc.multiply(own).tocsr(), inverse_log_degree, themes, bc)
+
+    def less(whole: np.ndarray, part: np.ndarray) -> np.ndarray:
+        return whole - np.where(treats, part, 0.0)
+
+    return _Paths(
+        less(found.ltc, alone.ltc),
+        less(found.adamic_adar, alone.adamic_adar),
+        less(found.min_weight, alone.min_weight),
+        less(found.themed, alone.themed),
+    )
+
+
+# The paths through B: their count, Adamic-Adar sum, minimum weights and those whose B is in C's
+# theme, B's reach of the theme read from `reach_from` (the whole B x C part).
+def _counted(
+    ab: sparse.csr_matrix,
+    bc: sparse.csr_matrix,
+    inverse_log_degree: np.ndarray,
+    themes: Themes,
+    reach_from: sparse.csr_matrix,
 ) -> _Paths:
     from scipy import sparse
 
@@ -695,7 +729,7 @@ def _paths(
     themed = np.zeros_like(ltc)
     if themes.members:
         # B is in C's theme when it reaches C and at least one more of the theme's conditions.
-        reach = (second @ themes.membership).toarray()
+        reach = (_boolean(reach_from) @ themes.membership).toarray()
         columns = first.tocsc()
         for theme, members in enumerate(themes.members):
             inside = np.flatnonzero(reach[:, theme] >= 2)
@@ -704,10 +738,11 @@ def _paths(
     return _Paths(ltc, adamic_adar, min_weight, themed)
 
 
-# The link matrices of each pattern: (A x B, B x C) parts, B a node. P and K reach C directly from
-# B or through the other products with B that help with C (how many, capped like a weight); M through
-# the other products with the same effect, or from the microbe that gives C.
-def pattern_parts(graph: Graph) -> dict[str, list[tuple[Any, Any]]]:
+# The link matrices of each pattern: (A x B, B x C, own) parts, B a node. P and K reach C directly
+# from B or through the other products with B that help with C (how many, capped like a weight); M
+# through the other products with the same effect, or from the microbe that gives C. `own` (B x C, or
+# None) marks the links made only by one product with B that helps with C (see _paths).
+def pattern_parts(graph: Graph) -> dict[str, list[tuple[Any, Any, Any]]]:
     matrices = graph.matrices
     treats = _boolean(matrices["treats"])
 
@@ -717,21 +752,37 @@ def pattern_parts(graph: Graph) -> dict[str, list[tuple[Any, Any]]]:
         counted.data = np.minimum(counted.data, MAX_WEIGHT)
         return counted
 
+    # The links through one product only, with no direct link from B to C (`base`).
+    def only_one(counted: sparse.csr_matrix, base: sparse.csr_matrix | None) -> sparse.csr_matrix:
+        sole = counted.copy()
+        sole.data = (sole.data == 1).astype(np.float64)
+        sole.eliminate_zeros()
+        if base is not None:
+            sole = (sole - sole.multiply(_boolean(base))).tocsr()
+            sole.eliminate_zeros()
+        return sole
+
+    def through(
+        body: sparse.csr_matrix, base: sparse.csr_matrix | None = None
+    ) -> tuple[Any, Any, Any]:
+        counted = through_products(body)
+        return (body, counted if base is None else base.maximum(counted), only_one(counted, base))
+
     helps = matrices["helps"]
     return {
-        "P": [(matrices["property"], helps.maximum(through_products(matrices["property"])))],
-        "K": [(matrices["contains"], helps.maximum(through_products(matrices["contains"])))],
-        "S": [(matrices["uses"], matrices["symptom"])],
-        "N": [(_analog_matrix(graph), helps)],
+        "P": [through(matrices["property"], helps)],
+        "K": [through(matrices["contains"], helps)],
+        "S": [(matrices["uses"], matrices["symptom"], None)],
+        "N": [(_analog_matrix(graph), helps, None)],
         "M": [
-            (matrices["stimulates"], through_products(matrices["stimulates"])),
-            (matrices["inhibits"], through_products(matrices["inhibits"])),
-            (
-                matrices["against"],
-                matrices["infects"].maximum(through_products(matrices["against"])),
-            ),
+            through(matrices["stimulates"]),
+            through(matrices["inhibits"]),
+            through(matrices["against"], matrices["infects"]),
         ],
-        "W": [(matrices["interacts"], helps), (matrices["warns"], matrices["symptom"])],
+        "W": [
+            (matrices["interacts"], helps, None),
+            (matrices["warns"], matrices["symptom"], None),
+        ],
     }
 
 
@@ -818,8 +869,12 @@ def score(
 ) -> Scores:
     themed = graph_themes(graph, themes)
     inverse_log_degree = 1.0 / np.log(np.maximum(graph.degree, 2))
+    treats = _boolean(graph.matrices["treats"]).toarray() > 0
     paths = {
-        pattern: _sum_paths([_paths(ab, bc, inverse_log_degree, themed) for ab, bc in parts], graph)
+        pattern: _sum_paths(
+            [_paths(ab, bc, inverse_log_degree, themed, own, treats) for ab, bc, own in parts],
+            graph,
+        )
         for pattern, parts in pattern_parts(graph).items()
     }
     paths["all"] = _sum_paths([paths[pattern] for pattern in LINK_PATTERNS], graph)
