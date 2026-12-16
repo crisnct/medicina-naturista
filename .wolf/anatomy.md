@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T12:18:31.792Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T12:22:48.970Z
 > Files: 1018 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -140,7 +140,7 @@
 - `2026-12-14-ingerare-surse-din-ui.md` — Plan: sectiunea "Surse" - ingerarea PDF-urilor din interfata (~4069 tok)
 - `2026-12-14-memorie-agenti-openwolf.md` — Memorie pe termen lung pentru agentii de dezvoltare (~535 tok)
 - `2026-12-15-nivel-l8-substante-bioactive.md` — Plan: nivelul L8 - substante bioactive si cantitatile lor (~4380 tok)
-- `2026-12-15-revizuire-l0-l7-constatari.md` — Revizuire L0-L7: constatari si propuneri (~20903 tok)
+- `2026-12-15-revizuire-l0-l7-constatari.md` — Revizuire L0-L7: constatari si propuneri (~20987 tok)
 - `2026-12-16-pagina-administrare.md` — Plan: pagina "Administrare" (panou de administrare intr-un tab separat) (~3451 tok)
 - `plan-atentionari-din-sursa-migrare.md` — Plan: atentionari si contraindicatii dintr-o sursa documentara, inserate printr-o migrare (~10369 tok)
 - `plan-effort-generare-raport.md` — Plan: selector de effort AI la generarea raportului (~3459 tok)
@@ -1015,7 +1015,7 @@
 - `knowledge_relations.py` — The groups of level 3 fact relations that levels 3-7 read, defined once (plan C8). (~304 tok)
 - `knowledge_report.py` — The published knowledge levels at answer time (plan section 8.1, stage E9). (~3336 tok)
 - `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~20940 tok)
-- `knowledge_rules.py` — The rules of level 3, mined from the level-1 graph (plan 5.2, D16): `helps(X, C) <= property(X, B)`. (~3784 tok)
+- `knowledge_rules.py` — The rules of level 5, mined from the level-3 graph (plan 5.2, D16): `helps(X, C) <= property(X, B)`. (~4815 tok)
 - `knowledge_theme_patterns.py` — The patterns and gaps level 3 counts over its condition themes (plan 5.3), worded from templates. (~2086 tok)
 - `knowledge_themes.py` — Level 3 of the multilevel knowledge: the themes, groups of related level 2 dossiers (plan 5.3). (~3940 tok)
 - `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~10158 tok)

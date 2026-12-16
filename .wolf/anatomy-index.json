@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T12:18:31.792Z",
+    "lastScanned": "2026-12-16T12:22:48.970Z",
     "fileCount": 1018,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "4c20945e98d770043300efa7402d74714c821e715fa2fd6b9466b026bb602c61",
-    "storeUpdatedAt": "2026-12-16T12:18:31.850Z",
-    "rootHash": "dc420e6d9c11d01f"
+    "renderedHash": "4d905aeb191bf45f71889c4bff0a41cac1d83d686339586324ba49ee6a96749c",
+    "storeUpdatedAt": "2026-12-16T12:22:48.983Z",
+    "rootHash": "96850795aa7fdb4d"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -20191,97 +20191,125 @@
       ]
     },
     "src/backend/ai/knowledge_rules.py": {
-      "description": "The rules of level 3, mined from the level-1 graph (plan 5.2, D16): `helps(X, C) <= property(X, B)`.",
-      "tokens": 3784,
-      "hash": "b3fc934b39ca35d5",
-      "size": 13243,
-      "mtimeMs": 1796137917457.8894,
-      "updatedAt": "2026-12-01T15:11:58.323Z",
+      "description": "The rules of level 5, mined from the level-3 graph (plan 5.2, D16): `helps(X, C) <= property(X, B)`.",
+      "tokens": 4815,
+      "hash": "e208a67fb8119444",
+      "size": 16850,
+      "mtimeMs": 1797423714138.6042,
+      "updatedAt": "2026-12-16T12:21:54.943Z",
       "source": "hook",
       "symbols": [
         {
           "name": "RuleEdge",
           "kind": "class",
-          "startLine": 47,
-          "endLine": 57,
-          "tokens": 68
+          "startLine": 85,
+          "endLine": 96,
+          "tokens": 87
         },
         {
           "name": "Rule",
           "kind": "class",
-          "startLine": 58,
-          "endLine": 81,
-          "tokens": 233
+          "startLine": 97,
+          "endLine": 123,
+          "tokens": 282
         },
         {
           "name": "conclusion_of",
           "kind": "fn",
-          "startLine": 82,
-          "endLine": 89,
-          "tokens": 53
+          "startLine": 124,
+          "endLine": 131,
+          "tokens": 54
         },
         {
           "name": "_kind",
           "kind": "fn",
-          "startLine": 90,
-          "endLine": 95,
-          "tokens": 64
+          "startLine": 132,
+          "endLine": 135,
+          "tokens": 18
+        },
+        {
+          "name": "is_body",
+          "kind": "fn",
+          "startLine": 136,
+          "endLine": 141,
+          "tokens": 57
+        },
+        {
+          "name": "wilson_low",
+          "kind": "fn",
+          "startLine": 142,
+          "endLine": 151,
+          "tokens": 134
+        },
+        {
+          "name": "contradicted",
+          "kind": "fn",
+          "startLine": 152,
+          "endLine": 157,
+          "tokens": 90
         },
         {
           "name": "rule_edges",
           "kind": "fn",
-          "startLine": 96,
-          "endLine": 111,
-          "tokens": 186
+          "startLine": 158,
+          "endLine": 175,
+          "tokens": 211
         },
         {
           "name": "_Side",
           "kind": "class",
-          "startLine": 112,
-          "endLine": 138,
-          "tokens": 314
+          "startLine": 176,
+          "endLine": 205,
+          "tokens": 346
+        },
+        {
+          "name": "_column_rows",
+          "kind": "fn",
+          "startLine": 206,
+          "endLine": 211,
+          "tokens": 78
         },
         {
           "name": "mine_rules",
           "kind": "fn",
-          "startLine": 139,
-          "endLine": 219,
-          "tokens": 1005
+          "startLine": 212,
+          "endLine": 295,
+          "tokens": 1058
         },
         {
           "name": "ranked_predictions",
           "kind": "fn",
-          "startLine": 220,
-          "endLine": 233,
-          "tokens": 156
+          "startLine": 296,
+          "endLine": 309,
+          "tokens": 159
         },
         {
           "name": "Holdout",
           "kind": "class",
-          "startLine": 234,
-          "endLine": 242,
+          "startLine": 310,
+          "endLine": 318,
           "tokens": 50
         },
         {
           "name": "_evaluate",
           "kind": "fn",
-          "startLine": 243,
-          "endLine": 252,
-          "tokens": 169
+          "startLine": 319,
+          "endLine": 328,
+          "tokens": 170
         },
         {
           "name": "_uses",
           "kind": "fn",
-          "startLine": 253,
-          "endLine": 265,
-          "tokens": 220
+          "startLine": 329,
+          "endLine": 341,
+          "tokens": 221
         },
         {
           "name": "holdout_recall",
           "kind": "fn",
-          "startLine": 266,
-          "endLine": 333,
-          "tokens": 699
+          "startLine": 342,
+          "endLine": 408,
+          "tokens": 701
         }
       ]
     },
@@ -29961,11 +29989,11 @@
     },
     "aiPlans/2026-12-15-revizuire-l0-l7-constatari.md": {
       "description": "Revizuire L0-L7: constatari si propuneri",
-      "tokens": 20903,
-      "hash": "17616583a5268f3a",
-      "size": 83911,
-      "mtimeMs": 1797423510906.9949,
-      "updatedAt": "2026-12-16T12:18:31.789Z",
+      "tokens": 20987,
+      "hash": "239b117ad1e8ffa4",
+      "size": 84247,
+      "mtimeMs": 1797423768728.3577,
+      "updatedAt": "2026-12-16T12:22:48.970Z",
       "source": "hook"
     },
     "src/backend/migrations/090_herb_positive_pair_state.sql": {

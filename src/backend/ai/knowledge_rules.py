@@ -70,8 +70,9 @@ MIN_LIFT = 3.0
 WILSON_Z = 1.96
 # Bumped when the meaning of a rule changes, so the published level 5 shows as outdated. 2: the
 # bodies' kinds and forms, the order by the lower bound of the confidence (plan 2026-12-12). 3: the
-# warnings come from the facts, about typed names too (plan 2026-12-14).
-RULES_VERSION = 3
+# warnings come from the facts, about typed names too (plan 2026-12-14). 4: the distinct documents
+# are counted on the conclusion's side only (review P19).
+RULES_VERSION = 4
 # The hidden-pairs evaluation: the top of the ranked predictions, the books left out (each alone
 # supports at least this many uses), the share of the uses with several books hidden at random.
 TOP_K = 200
@@ -254,12 +255,15 @@ def mine_rules(edges: Sequence[RuleEdge]) -> list[Rule]:
         if lift < MIN_LIFT:
             continue
         common = body_rows[body_index] & head_rows[head_index]
+        # Counted on the conclusion's side only: five products one book says help with C are a
+        # single book's list, whatever documents name their property (review P19).
         documents: set[str] = set()
         facts: set[int] = set()
         for row in common:
             for side, index in ((bodies, body_index), (heads, head_index)):
                 cell_documents, cell_facts = side.cells[(row, index)]
-                documents |= cell_documents
+                if side is heads:
+                    documents |= cell_documents
                 facts |= cell_facts
         if len(documents) < MIN_DOCUMENTS:
             continue

@@ -6596,3 +6596,6 @@ description: chronological action log per session, consolidated weekly
 | 14:17 | Edited src/backend/ai/knowledge_repository.py | modified delete_other_themes() | ~248 |
 | 14:18 | Edited src/scripts/knowledge_level_three.py | expanded (+8 lines) | ~126 |
 | 14:18 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~250 |
+| 14:21 | Edited src/backend/ai/knowledge_rules.py | 9→12 lines | ~184 |
+| 14:21 | Edited src/backend/ai/knowledge_rules.py | 2→3 lines | ~50 |
+| 14:22 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~192 |
