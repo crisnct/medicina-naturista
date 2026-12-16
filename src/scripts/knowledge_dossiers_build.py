@@ -66,15 +66,12 @@ from backend.core.language import Language
 from backend.core.learning import (
     DOSSIERS_LEVEL,
     FACTS_LEVEL,
-    RECENT_UNITS,
-    SPEED_SAMPLE_UNITS,
-    blended_speed,
     dataset_counters,
     dataset_size,
-    update_speed,
 )
 from backend.core.texts import tr
 from scripts.build_knowledge import PROGRESS_SECONDS, embed_items
+from scripts.knowledge_level_run import Preparing, StoppableBuild, UnitSpeed
 from scripts.knowledge_model import KnowledgeModel
 from scripts.knowledge_signals import BuildStopped, StopSignal
 
@@ -186,7 +183,9 @@ def sample_plans(plans: Sequence[DossierPlan], size: int) -> list[DossierPlan]:
 
 
 @dataclass
-class DossierBuild:
+class DossierBuild(StoppableBuild):
+    LEVEL = LEVEL
+    UNITS = "dossiers"
     repository: KnowledgeRepository
     model: KnowledgeModel
     language: Language
@@ -201,16 +200,12 @@ class DossierBuild:
     stopping: bool = False
     prompt: str = field(init=False)
     prompt_sha: str = field(init=False)
-    _speed_mark: tuple[float, int] | None = field(init=False, default=None)
-    _model_units: int = field(init=False, default=0)
-    _cached_units: int = field(init=False, default=0)
-    _cached_seconds: float = field(init=False, default=0.0)
-    # Whether each of the last RECENT_UNITS dossiers was answered from the cache alone.
-    _recent: deque[bool] = field(init=False, default_factory=lambda: deque(maxlen=RECENT_UNITS))
+    _speed: UnitSpeed = field(init=False)
 
     def __post_init__(self) -> None:
         self.prompt = system_prompt(self.language)
         self.prompt_sha = prompt_sha256(self.language)
+        self._speed = UnitSpeed(self.counters)
 
     def _add(self, name: str, value: int = 1) -> None:
         self.counters[name] = int(self.counters.get(name, 0)) + value
@@ -265,50 +260,6 @@ class DossierBuild:
             self.prompt, slot.messages[index], response_schema(request.sections), MAX_OUTPUT_TOKENS
         )
         return {"content": answer.content, "truncated": answer.truncated}
-
-    def _sample_speed(self) -> None:
-        if self._speed_mark is None:
-            return
-        started, done = self._speed_mark
-        units = self._model_units - done
-        if units < SPEED_SAMPLE_UNITS:
-            return
-        now = time.monotonic()
-        previous = self.counters.get("seconds_per_unit")
-        self.counters["seconds_per_unit"] = round(
-            update_speed(
-                float(previous) if isinstance(previous, (int, float)) else None,
-                (now - started) / units,
-            ),
-            3,
-        )
-        self._speed_mark = (now, self._model_units)
-
-    # As at level 3 (saved as seconds_per_fragment, which the popup reads for every level): the
-    # share of the last RECENT_UNITS dossiers answered from the cache alone at their measured time,
-    # the rest at the model's speed.
-    def _unit_speed(self) -> None:
-        speed = self.counters.get("seconds_per_unit")
-        model = float(speed) if isinstance(speed, (int, float)) else None
-        cached = self._cached_seconds / self._cached_units if self._cached_units else 0.0
-        blended = blended_speed(self._recent, cached, model)
-        if blended is not None:
-            self.counters["seconds_per_fragment"] = round(blended, 3)
-
-    def _stop_requested(self) -> bool:
-        if self.stopping or self.stop is None or not self.stop.requested():
-            return self.stopping
-        self.stopping = True
-        logger.info(
-            "knowledge_stop_requested language=%s level=%s run=%s dossiers=%s/%s",
-            self.language,
-            LEVEL,
-            self.run_id,
-            self.units_done,
-            self.units_total,
-        )
-        self.repository.set_status(self.run_id, "stopping", self.counters)
-        return True
 
     def _item(self, slot: _Slot) -> NewItem:
         plan = slot.plan
@@ -374,11 +325,7 @@ class DossierBuild:
     def _finish(self, slot: _Slot, began: float | None = None) -> None:
         item = self._item(slot)
         self.units_done += 1
-        self._recent.append(not slot.asked)
-        if slot.asked:
-            self._model_units += 1
-            self._sample_speed()
-        self._unit_speed()
+        self._speed.unit(slot.asked)
         self.counters["usage"] = dict(self.model.usage)
         fragments = [self.fragments[sha] for sha in slot.plan.fragments if sha in self.fragments]
         self.repository.write_dossier(
@@ -391,8 +338,7 @@ class DossierBuild:
             self.counters,
         )
         if began is not None and not slot.asked:
-            self._cached_units += 1
-            self._cached_seconds += time.monotonic() - began
+            self._speed.cached(began)
         if self.review is not None:
             self.review.append({"plan": slot.plan, "item": item, "answers": slot.answers})
 
@@ -458,7 +404,7 @@ class DossierBuild:
                 self.counters["server_start_seconds"] = round(starting.result(), 1)
                 waited += time.monotonic() - began
                 ready = True
-                self._speed_mark = (time.monotonic(), self._model_units)
+                self._speed.start()
             while waiting and len(pending) < self.model.parallel:
                 slot, index, tokens = waiting[0]
                 if pending and in_flight + tokens > INFLIGHT_TOKENS:
@@ -711,27 +657,9 @@ def build_dossiers(
         repository.set_status(run_id, "running", counters)
     model = KnowledgeModel(settings, choice)
     build: DossierBuild | None = None
-    reported = 0.0
-    # When each step of the preparation began, for its seconds in the counters.
-    marks: list[tuple[str, float]] = []
-
-    # The preparation takes minutes with no dossier counted yet: its step and the subjects done of
-    # it are written (a new step and a finished one at once, the progress every few seconds) for
-    # the popup to show. Only the counters change: a resumed run keeps its units meanwhile.
-    def prepared(step: str, done: int = 0, total: int = 0) -> None:
-        nonlocal reported
-        now = time.monotonic()
-        if not marks or marks[-1][0] != step:
-            marks.append((step, now))
-        if (
-            step == counters.get("preparing_step")
-            and done < total
-            and now - reported < PROGRESS_SECONDS
-        ):
-            return
-        reported = now
-        counters.update(preparing_step=step, preparing_done=done, preparing_total=total)
-        repository.set_status(run_id, "running", counters)
+    # The preparation takes minutes with no dossier counted yet.
+    prepared = Preparing(repository, run_id, counters, PROGRESS_SECONDS)
+    marks = prepared.marks
 
     try:
         started = time.monotonic()

@@ -712,9 +712,10 @@ def score(
         for pattern, parts in pattern_parts(graph).items()
     }
     paths["all"] = _sum_paths([paths[pattern] for pattern in LINK_PATTERNS], graph)
+    # The graph's edges are already without conflict: one source for, none against, no weights.
     rules = mine_rules(
         rule_edges(
-            (e.src, e.relation, e.dst, e.documents, e.fact_id, 1, 0)
+            (e.src, e.relation, e.dst, e.documents, e.fact_id, 1, 0, 0.0, 0.0)
             for e in (*graph.edges, *graph.safety)
         )
     )

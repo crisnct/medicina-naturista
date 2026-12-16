@@ -18,7 +18,7 @@ from backend.ai.knowledge_dossier_body import (
     Location,
     Node,
     Section,
-    conflict_node,
+    disagreements_section,
     fragment_paths,
     from_fact,
     section,
@@ -200,24 +200,11 @@ def product_dossier(
     sections.extend(safety_messages)
 
     used.update(dict.fromkeys(fact.item_id for fact in conflicts))
-    disagreements = unique_nodes(
-        [conflict_node(fact) for fact in conflicts]
-        + [
-            text_node(
-                tr("conversation.knowledge_dossier_recommended_and_prohibited", name=item.condition)
-            )
-            for item in prohibitions
-            if item.recommended
-        ]
+    disagreements = disagreements_section(
+        conflicts, [item.condition for item in prohibitions if item.recommended]
     )
     if disagreements:
-        sections.append(
-            section(
-                tr("conversation.knowledge_dossier_disagreements"),
-                disagreements,
-                part="disagreements",
-            )
-        )
+        sections.append(disagreements)
 
     if mentions:
         sections.append(

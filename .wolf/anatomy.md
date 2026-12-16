@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T07:25:29.892Z
-> Files: 1010 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T08:07:55.796Z
+> Files: 1011 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -1006,7 +1006,7 @@
 - `knowledge_l5.py` — Level 7 of the multilevel knowledge: free hypotheses, dreamed in a loop (~19336 tok)
 - `knowledge_lbd_holdout.py` — The hidden-sources evaluation of level 4's discovery (plan 6.2): "one source left out". (~2475 tok)
 - `knowledge_lbd_ranker.py` — The learned ranker of level 4 (plan 6.3, E11b): a logistic regression over explicit measures. (~2975 tok)
-- `knowledge_lbd.py` — Literature-based discovery for level 4 (plan 6.2, D14): the A-B-C paths of the level-1 graph. (~10470 tok)
+- `knowledge_lbd.py` — Literature-based discovery for level 6 (plan 6.2, D14): the A-B-C paths of the level-3 graph. (~12070 tok)
 - `knowledge_relations.py` — The groups of level 3 fact relations that levels 3-7 read, defined once (plan C8). (~304 tok)
 - `knowledge_report.py` — The published knowledge levels at answer time (plan section 8.1, stage E9). (~3336 tok)
 - `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~18895 tok)
@@ -1302,6 +1302,7 @@
 - `knowledge_level_five.py` — Level 7 of the multilevel knowledge: the dream loop (plans (~19823 tok)
 - `knowledge_level_four.py` — Level 4 of the multilevel knowledge: hypotheses, connections, precautions, safety conflicts and (~17479 tok)
 - `knowledge_level_one.py` — Level 1 of the learning: the positive herb rankings and the condition scores (plan 2026-11-30). (~1759 tok)
+- `knowledge_level_run.py` — What the builds of levels 3-6 share while they run (plan C13): the stop, the speed the popup's (~1726 tok)
 - `knowledge_level_three.py` — Level 3 of the multilevel knowledge: the themes of the published level 2 dossiers, with the (~9462 tok)
 - `knowledge_level_two.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~8524 tok)
 - `knowledge_level_zero.py` — Level 0 of the learning: the index itself (plan 2026-11-30, section 3). (~1716 tok)

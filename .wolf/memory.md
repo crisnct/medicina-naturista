@@ -6527,3 +6527,7 @@ description: chronological action log per session, consolidated weekly
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
 | 09:25 | Created src/backend/ai/knowledge_relations.py | — | ~304 |
+| 09:50 | Created src/scripts/knowledge_level_run.py | — | ~1726 |
+<!-- session:OGE0MjExZTQtNDhlYS00Yzc4LWI3ZmMtZTliN2Q1MjIxZTg5 -->
+| 2026-12-16T08:07:14.289Z | C8/C9/C13 refactors: knowledge_relations.py, knowledge_text.py, scripts/knowledge_level_run.py (stop, speed, preparing), disagreements_section, _checked_source; behavior unchanged. Found: knowledge_lbd.score passes 7-tuples to rule_edges (expects 9 since 3c575c9), so the next L6 run crashes. | src/backend/ai/knowledge_relations.py,src/backend/ai/knowledge_text.py,src/scripts/knowledge_level_run.py,src/backend/ai/knowledge_lbd.py | ruff clean, mypy unchanged, imports ok; tests not run |
+| 10:07 | Edited src/backend/ai/knowledge_lbd.py | 4→5 lines | ~77 |

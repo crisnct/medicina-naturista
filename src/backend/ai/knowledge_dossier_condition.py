@@ -19,7 +19,7 @@ from backend.ai.knowledge_dossier_body import (
     Location,
     Node,
     Section,
-    conflict_node,
+    disagreements_section,
     fragment_paths,
     from_fact,
     node_text,
@@ -417,24 +417,11 @@ def condition_dossier(
     )
 
     used.update(dict.fromkeys(fact.item_id for fact in sorted_facts.conflicts))
-    disagreements = unique_nodes(
-        [conflict_node(fact) for fact in sorted_facts.conflicts]
-        + [
-            text_node(
-                tr("conversation.knowledge_dossier_recommended_and_prohibited", name=item.name)
-            )
-            for item in prohibitions
-            if item.recommended
-        ]
+    disagreements = disagreements_section(
+        sorted_facts.conflicts, [item.name for item in prohibitions if item.recommended]
     )
     if disagreements:
-        sections.append(
-            section(
-                tr("conversation.knowledge_dossier_disagreements"),
-                disagreements,
-                part="disagreements",
-            )
-        )
+        sections.append(disagreements)
 
     # The introduction is written from what the condition is, what causes it and what it causes;
     # its course, duration and prevention stay listed only.

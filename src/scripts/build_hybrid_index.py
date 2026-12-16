@@ -1260,23 +1260,10 @@ def _stored_embeddings(
     }
 
 
-# Sync medicina-naturista-documente/data/documents into Postgres: unchanged files (same SHA-256 already
-# stored) are skipped entirely; new/changed files are re-chunked, re-embedded,
-# and published together in one transaction; files removed from source are deleted.
-def build(
-    source: Path,
-    model_name: str,
-    batch_size: int = BATCH_SIZE,
-    *,
-    rebuild_herbs: bool = False,
-    sources: Mapping[Language, Path] | None = None,
-    stop: Callable[[], bool] | None = None,
-    on_plan: Callable[[Mapping[str, int]], None] | None = None,
-    on_document: Callable[[SourceFile, int, int], None] | None = None,
-    limit: int | None = None,
-    on_total: Callable[[int], None] | None = None,
-    on_embedding: Callable[[int, int], None] | None = None,
-) -> dict:
+# The arguments of a build checked before anything is written: the source folder, resolved.
+def _checked_source(
+    source: Path, batch_size: int, limit: int | None, sources: Mapping[Language, Path] | None
+) -> Path:
     if batch_size <= 0:
         raise ValueError("INVALID_BATCH_SIZE")
     if limit is not None and limit < 1:
@@ -1297,6 +1284,27 @@ def build(
     source = source.resolve()
     if not source.is_dir():
         raise FileNotFoundError(f"Source directory does not exist: {source}")
+    return source
+
+
+# Sync medicina-naturista-documente/data/documents into Postgres: unchanged files (same SHA-256 already
+# stored) are skipped entirely; new/changed files are re-chunked, re-embedded,
+# and published together in one transaction; files removed from source are deleted.
+def build(
+    source: Path,
+    model_name: str,
+    batch_size: int = BATCH_SIZE,
+    *,
+    rebuild_herbs: bool = False,
+    sources: Mapping[Language, Path] | None = None,
+    stop: Callable[[], bool] | None = None,
+    on_plan: Callable[[Mapping[str, int]], None] | None = None,
+    on_document: Callable[[SourceFile, int, int], None] | None = None,
+    limit: int | None = None,
+    on_total: Callable[[int], None] | None = None,
+    on_embedding: Callable[[int, int], None] | None = None,
+) -> dict:
+    source = _checked_source(source, batch_size, limit, sources)
     get_profile(model_name)
     _build_stage("database_bootstrap")
     created = ensure_database(db.settings.database_url, settings.database_bootstrap_url)
@@ -1356,26 +1364,7 @@ def _build_index(
     on_total: Callable[[int], None] | None = None,
     on_embedding: Callable[[int, int], None] | None = None,
 ) -> dict:
-    if batch_size <= 0:
-        raise ValueError("INVALID_BATCH_SIZE")
-    if limit is not None and limit < 1:
-        raise ValueError("INVALID_LIMIT")
-    if sources is not None:
-        resolved_roots = [root.resolve() for root in sources.values()]
-        if any(
-            a == b or a.is_relative_to(b) or b.is_relative_to(a)
-            for i, a in enumerate(resolved_roots)
-            for b in resolved_roots[i + 1 :]
-        ):
-            raise ValueError("OVERLAPPING_CORPUS_ROOTS")
-        for root in resolved_roots:
-            if not root.is_dir() or not any(
-                path.is_file() and path.suffix.casefold() == ".md" for path in root.rglob("*")
-            ):
-                raise FileNotFoundError(f"Missing or empty corpus root: {root}")
-    source = source.resolve()
-    if not source.is_dir():
-        raise FileNotFoundError(f"Source directory does not exist: {source}")
+    source = _checked_source(source, batch_size, limit, sources)
 
     profile = get_profile(model_name)
     _build_stage("fragmentation")

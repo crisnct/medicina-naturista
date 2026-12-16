@@ -23,7 +23,7 @@ import json
 import logging
 import random
 import time
-from collections import Counter, deque
+from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextlib import ExitStack
@@ -74,15 +74,12 @@ from backend.config import Settings
 from backend.core.language import Language
 from backend.core.learning import (
     DOSSIERS_LEVEL,
-    RECENT_UNITS,
-    SPEED_SAMPLE_UNITS,
     THEMES_LEVEL,
-    blended_speed,
     dataset_counters,
     dataset_size,
-    update_speed,
 )
 from scripts.build_knowledge import embed_terms
+from scripts.knowledge_level_run import Preparing, StoppableBuild, UnitSpeed
 from scripts.knowledge_model import KnowledgeModel
 from scripts.knowledge_signals import BuildStopped, StopSignal
 
@@ -212,7 +209,9 @@ def sample_plans(plans: Sequence[ThemePlan], size: int) -> list[ThemePlan]:
 
 
 @dataclass
-class ThemeBuild:
+class ThemeBuild(StoppableBuild):
+    LEVEL = LEVEL
+    UNITS = "themes"
     repository: KnowledgeRepository
     model: KnowledgeModel
     language: Language
@@ -230,29 +229,13 @@ class ThemeBuild:
     prompt: str = ""
     # The themes with a first answer, not written yet.
     named: int = field(init=False, default=0)
-    _speed_mark: tuple[float, int] | None = field(init=False, default=None)
-    _model_units: int = field(init=False, default=0)
-    _cached_units: int = field(init=False, default=0)
-    _cached_seconds: float = field(init=False, default=0.0)
-    _recent: deque[bool] = field(init=False, default_factory=lambda: deque(maxlen=RECENT_UNITS))
+    _speed: UnitSpeed = field(init=False)
+
+    def __post_init__(self) -> None:
+        self._speed = UnitSpeed(self.counters)
 
     def _add(self, name: str, value: int = 1) -> None:
         self.counters[name] = int(self.counters.get(name, 0)) + value
-
-    def _stop_requested(self) -> bool:
-        if self.stopping or self.stop is None or not self.stop.requested():
-            return self.stopping
-        self.stopping = True
-        logger.info(
-            "knowledge_stop_requested language=%s level=%s run=%s themes=%s/%s",
-            self.language,
-            LEVEL,
-            self.run_id,
-            self.units_done,
-            self.units_total,
-        )
-        self.repository.set_status(self.run_id, "stopping", self.counters)
-        return True
 
     # Runs in a worker thread: the raw answer, cached by the main thread as it is.
     def _ask(self, request: NamingRequest) -> dict[str, Any]:
@@ -260,36 +243,6 @@ class ThemeBuild:
             self.prompt, request.message, theme_schema(), MAX_OUTPUT_TOKENS
         )
         return {"content": answer.content, "truncated": answer.truncated}
-
-    def _speeds(self, asked: bool, began: float | None) -> None:
-        self._recent.append(not asked)
-        if asked:
-            self._model_units += 1
-            if self._speed_mark is not None:
-                started, done = self._speed_mark
-                units = self._model_units - done
-                if units >= SPEED_SAMPLE_UNITS:
-                    now = time.monotonic()
-                    previous = self.counters.get("seconds_per_unit")
-                    self.counters["seconds_per_unit"] = round(
-                        update_speed(
-                            float(previous) if isinstance(previous, (int, float)) else None,
-                            (now - started) / units,
-                        ),
-                        3,
-                    )
-                    self._speed_mark = (now, self._model_units)
-        elif began is not None:
-            self._cached_units += 1
-            self._cached_seconds += time.monotonic() - began
-        speed = self.counters.get("seconds_per_unit")
-        cached = self._cached_seconds / self._cached_units if self._cached_units else 0.0
-        blended = blended_speed(
-            self._recent, cached, float(speed) if isinstance(speed, (int, float)) else None
-        )
-        # The popup reads every level's speed from this name.
-        if blended is not None:
-            self.counters["seconds_per_fragment"] = round(blended, 3)
 
     def _named(
         self,
@@ -304,7 +257,9 @@ class ThemeBuild:
         # written together at the end, since a title is final only beside all the others.
         self.named += plan.requests == 0
         plan.requests += 1
-        self._speeds(asked, began)
+        if not asked and began is not None:
+            self._speed.cached(began)
+        self._speed.unit(asked)
         self.counters["usage"] = dict(self.model.usage)
         self.repository.progress(self.run_id, self.units_done + self.named, self.counters)
 
@@ -324,9 +279,9 @@ class ThemeBuild:
             if request.key in cached:
                 self._named(request, cached[request.key], False, time.monotonic())
                 continue
-            if self._speed_mark is None:
+            if not self._speed.started:
                 server.enter_context(self.model.serving(self.stop))
-                self._speed_mark = (time.monotonic(), self._model_units)
+                self._speed.start()
             pending[pool.submit(self._ask, request)] = request
             while len(pending) >= self.model.parallel:
                 self._drain(pending)
@@ -654,25 +609,9 @@ def build_themes(
     found: list[Finding] = []
     rules: list[Rule] = []
     holdout: dict[str, Any] = {}
-    reported = 0.0
-
-    # The step the run is at and what it has done of it, for the popup while no theme is counted
-    # yet: a new step and a finished one are written at once, the rest every PREPARING_SECONDS.
-    def prepared(step: str, done: int = 0, total: int = 0) -> None:
-        nonlocal reported
-        now = time.monotonic()
-        if (
-            step == counters.get("preparing_step")
-            and done < total
-            and now - reported < PREPARING_SECONDS
-        ):
-            return
-        reported = now
-        counters.update(preparing_step=step, preparing_done=done, preparing_total=total)
-        repository.set_status(run_id, "running", counters)
-
-    def step(name: str) -> Callable[[int, int], None]:
-        return lambda done, total: prepared(name, done, total)
+    # The step the run is at, for the popup while no theme is counted yet.
+    prepared = Preparing(repository, run_id, counters, PREPARING_SECONDS)
+    step = prepared.step
 
     try:
         started = time.monotonic()

@@ -99,6 +99,21 @@ def conflict_node(fact: DossierFact) -> Node:
     )
 
 
+# What the sources disagree on: the facts in conflict, then the remedies both recommended and
+# prohibited (`both`, by name). None when there is nothing.
+def disagreements_section(conflicts: Iterable[DossierFact], both: Iterable[str]) -> Section | None:
+    nodes = unique_nodes(
+        [conflict_node(fact) for fact in conflicts]
+        + [
+            text_node(tr("conversation.knowledge_dossier_recommended_and_prohibited", name=name))
+            for name in both
+        ]
+    )
+    if not nodes:
+        return None
+    return section(tr("conversation.knowledge_dossier_disagreements"), nodes, part="disagreements")
+
+
 def sentence_node(text: str, sha: str, start: int, end: int) -> Node:
     return {"quote": text, "fragment": sha, "span": [start, end]}
 

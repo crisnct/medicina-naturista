@@ -35,7 +35,7 @@ import random
 import sys
 import tempfile
 import time
-from collections import Counter, deque
+from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextlib import ExitStack
@@ -108,15 +108,13 @@ from backend.core.learning import (
     IMPLEMENTED_LEVELS,
     INDEX_LEVEL,
     POSITIVE_LEVEL,
-    RECENT_UNITS,
     SAFETY_LEVEL,
     SPEED_SAMPLE_UNITS,
     IndexChanges,
-    blended_speed,
     dataset_counters,
     up_to_date,
-    update_speed,
 )
+from scripts.knowledge_level_run import StoppableBuild, UnitSpeed
 from scripts.knowledge_model import Answer, KnowledgeModel, RequestRejected
 from scripts.knowledge_signals import STOP_FILE_NAME, STOPPED_EXIT, BuildStopped, StopSignal
 
@@ -165,7 +163,9 @@ class _Slot:
 
 
 @dataclass
-class FactsBuild:
+class FactsBuild(StoppableBuild):
+    LEVEL = LEVEL
+    UNITS = "fragments"
     repository: KnowledgeRepository
     model: KnowledgeModel
     language: Language
@@ -180,22 +180,15 @@ class FactsBuild:
     prompt: str = field(init=False)
     prompt_sha: str = field(init=False)
     schema: dict[str, Any] = field(init=False)
-    # (monotonic time, model units) at the start of the current speed sample.
-    _speed_mark: tuple[float, int] | None = field(init=False, default=None)
-    # Fragments that needed the model; only they enter the speed, since a resumed run first goes
+    # Only the fragments that needed the model enter its speed, since a resumed run first goes
     # through the fragments that gave nothing, answered from the cache in milliseconds.
-    _speed_start: float | None = field(init=False, default=None)
-    _model_units: int = field(init=False, default=0)
-    # Fragments the cache answered alone in this process, and the seconds they took.
-    _cached_units: int = field(init=False, default=0)
-    _cached_seconds: float = field(init=False, default=0.0)
-    # Whether each of the last RECENT_UNITS fragments was answered at once (cache or skip).
-    _recent: deque[bool] = field(init=False, default_factory=lambda: deque(maxlen=RECENT_UNITS))
+    _speed: UnitSpeed = field(init=False)
 
     def __post_init__(self) -> None:
         self.prompt = system_prompt(self.language)
         self.prompt_sha = prompt_sha256(self.language)
         self.schema = response_schema()
+        self._speed = UnitSpeed(self.counters, count_samples=True)
 
     def _add(self, name: str, value: int = 1) -> None:
         self.counters[name] = int(self.counters.get(name, 0)) + value
@@ -422,65 +415,12 @@ class FactsBuild:
                 keys.append(key)
         return claims, keys
 
-    # The seconds per unit as a moving average over samples of SPEED_SAMPLE_UNITS units, saved with
-    # the progress, where the app's time left reads it. A sample starts once the model answers, so
-    # neither the server's start nor a pause enters it, and counts only fragments sent to the model.
-    def _sample_speed(self) -> None:
-        if self._speed_mark is None:
-            return
-        started, done = self._speed_mark
-        units = self._model_units - done
-        if units < SPEED_SAMPLE_UNITS:
-            return
-        now = time.monotonic()
-        previous = self.counters.get("seconds_per_unit")
-        self.counters["seconds_per_unit"] = round(
-            update_speed(
-                float(previous) if isinstance(previous, (int, float)) else None,
-                (now - started) / units,
-            ),
-            3,
-        )
-        self.counters["speed_samples"] = int(self.counters.get("speed_samples", 0)) + 1
-        self._speed_mark = (now, self._model_units)
-
-    def _stop_requested(self) -> bool:
-        if self.stopping or self.stop is None or not self.stop.requested():
-            return self.stopping
-        self.stopping = True
-        logger.info(
-            "knowledge_stop_requested language=%s run=%s fragments=%s/%s",
-            self.language,
-            self.run_id,
-            self.units_done,
-            self.units_total,
-        )
-        self.repository.set_status(self.run_id, "stopping", self.counters)
-        return True
-
-    # The seconds per fragment still to do, saved for the app's time left and the log: the share of
-    # the last RECENT_UNITS fragments answered at once (cache or other language) at their measured
-    # time, the rest at the model's speed. A rerun from the cache (new index generation, new
-    # consolidation) thus shows minutes, and a resumed run past its cached fragments the model's
-    # hours, not an average of both.
-    def _fragment_speed(self) -> None:
-        speed = self.counters.get("seconds_per_unit")
-        model = float(speed) if isinstance(speed, (int, float)) else None
-        fast = self._cached_seconds / self._cached_units if self._cached_units else 0.0
-        blended = blended_speed(self._recent, fast, model)
-        if blended is not None:
-            self.counters["seconds_per_fragment"] = round(blended, 3)
-
     # `began` is when a fragment the cache answered alone was taken up: its time, write included,
     # enters the cached speed after its own save.
     def _finish(self, slot: _Slot, began: float | None = None) -> None:
         items = self._items(slot)
         self.units_done += 1
-        self._recent.append(not slot.asked)
-        if slot.asked:
-            self._model_units += 1
-            self._sample_speed()
-        self._fragment_speed()
+        self._speed.unit(slot.asked)
         self.counters["usage"] = dict(self.model.usage)
         self.repository.write_fragment(
             self.run_id,
@@ -491,8 +431,7 @@ class FactsBuild:
             self.counters,
         )
         if began is not None and not slot.asked:
-            self._cached_units += 1
-            self._cached_seconds += time.monotonic() - began
+            self._speed.cached(began)
         if self.review is not None:
             self.review.append(_review_entry(slot, items))
 
@@ -543,8 +482,7 @@ class FactsBuild:
                         skipped = time.monotonic()
                         self.units_done += 1
                         self._add("fragments_other_language")
-                        self._recent.append(True)
-                        self._fragment_speed()
+                        self._speed.unit(False)
                         self.repository.write_fragment(
                             self.run_id,
                             self.language,
@@ -553,17 +491,15 @@ class FactsBuild:
                             self.units_done,
                             self.counters,
                         )
-                        self._cached_units += 1
-                        self._cached_seconds += time.monotonic() - skipped
+                        self._speed.cached(skipped)
                         continue
                     began = time.monotonic()
                     slot = self._prepare(fragment)
                     for index, result in enumerate(slot.results):
                         if result is None:
-                            if self._speed_mark is None:
+                            if not self._speed.started:
                                 server.enter_context(self.model.serving(self.stop))
-                                self._speed_mark = (time.monotonic(), self._model_units)
-                                self._speed_start = self._speed_mark[0]
+                                self._speed.start()
                             future = pool.submit(
                                 self._extract,
                                 slot,
@@ -587,9 +523,10 @@ class FactsBuild:
             pool.shutdown(wait=True, cancel_futures=True)
         # The last samples come while the queue drains, with few requests in flight: the speed kept
         # for the next run is this process's average.
-        if self._speed_start is not None and self._model_units >= SPEED_SAMPLE_UNITS:
+        speed = self._speed
+        if speed.first_start is not None and speed.model_units >= SPEED_SAMPLE_UNITS:
             self.counters["seconds_per_unit"] = round(
-                (time.monotonic() - self._speed_start) / self._model_units, 3
+                (time.monotonic() - speed.first_start) / speed.model_units, 3
             )
         self.counters["extraction_seconds"] = round(
             float(self.counters.get("extraction_seconds", 0)) + time.monotonic() - started, 1

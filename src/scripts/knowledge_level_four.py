@@ -25,7 +25,7 @@ from __future__ import annotations
 import json
 import logging
 import time
-from collections import Counter, deque
+from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextlib import ExitStack
@@ -130,17 +130,14 @@ from backend.core.language import Language
 from backend.core.learning import (
     DOSSIERS_LEVEL,
     LINKS_LEVEL,
-    RECENT_UNITS,
-    SPEED_SAMPLE_UNITS,
     THEMES_LEVEL,
     KnowledgeRun,
-    blended_speed,
     dataset_counters,
     dataset_size,
-    update_speed,
 )
 from scripts.build_knowledge import PROGRESS_SECONDS, embed_items
 from scripts.knowledge_level_four_carry import carry
+from scripts.knowledge_level_run import Preparing, StoppableBuild, UnitSpeed
 from scripts.knowledge_model import KnowledgeModel
 from scripts.knowledge_signals import RETRY_FILE_NAME, BuildStopped, RetrySignal, StopSignal
 
@@ -226,7 +223,9 @@ def product_warnings(settings: Settings) -> dict[str, list[tuple[str, str, str]]
 
 
 @dataclass
-class LevelFourBuild:
+class LevelFourBuild(StoppableBuild):
+    LEVEL = LEVEL
+    UNITS = "candidates"
     repository: KnowledgeRepository
     model: KnowledgeModel
     language: Language
@@ -239,11 +238,7 @@ class LevelFourBuild:
     review: list[tuple[Plan, int | None]] | None = None
     stop: StopSignal | None = None
     stopping: bool = False
-    _speed_mark: tuple[float, int] | None = field(init=False, default=None)
-    _model_units: int = field(init=False, default=0)
-    _cached_units: int = field(init=False, default=0)
-    _cached_seconds: float = field(init=False, default=0.0)
-    _recent: deque[bool] = field(init=False, default_factory=lambda: deque(maxlen=RECENT_UNITS))
+    _speed: UnitSpeed = field(init=False)
     rejected: list[str] = field(init=False, default_factory=list)
     # What the run's earlier sessions used (a resumed run counts on).
     _used_before: dict[str, int] = field(init=False)
@@ -252,6 +247,7 @@ class LevelFourBuild:
 
     def __post_init__(self) -> None:
         self._used_before = dict(self.counters.get("usage") or {})
+        self._speed = UnitSpeed(self.counters)
 
     def _add(self, name: str, value: int = 1) -> None:
         self.counters[name] = int(self.counters.get(name, 0)) + value
@@ -261,21 +257,6 @@ class LevelFourBuild:
             name: int(self._used_before.get(name, 0)) + value
             for name, value in self.model.usage.items()
         }
-
-    def _stop_requested(self) -> bool:
-        if self.stopping or self.stop is None or not self.stop.requested():
-            return self.stopping
-        self.stopping = True
-        logger.info(
-            "knowledge_stop_requested language=%s level=%s run=%s candidates=%s/%s",
-            self.language,
-            LEVEL,
-            self.run_id,
-            self.units_done,
-            self.units_total,
-        )
-        self.repository.set_status(self.run_id, "stopping", self.counters)
-        return True
 
     # The plan's samples as far as the answers go, and the keys still to ask: the first
     # FIRST_SAMPLES, then the rest unless the first settle it (plan 2026-12-12, P1).
@@ -353,39 +334,12 @@ class LevelFourBuild:
             bool(output.get("truncated")),
         )
 
-    def _speeds(self, asked: bool, began: float | None) -> None:
-        self._recent.append(not asked)
-        if asked:
-            self._model_units += 1
-            if self._speed_mark is not None:
-                started, done = self._speed_mark
-                units = self._model_units - done
-                if units >= SPEED_SAMPLE_UNITS:
-                    now = time.monotonic()
-                    previous = self.counters.get("seconds_per_unit")
-                    self.counters["seconds_per_unit"] = round(
-                        update_speed(
-                            float(previous) if isinstance(previous, (int, float)) else None,
-                            (now - started) / units,
-                        ),
-                        3,
-                    )
-                    self._speed_mark = (now, self._model_units)
-        elif began is not None:
-            self._cached_units += 1
-            self._cached_seconds += time.monotonic() - began
-        speed = self.counters.get("seconds_per_unit")
-        cached = self._cached_seconds / self._cached_units if self._cached_units else 0.0
-        blended = blended_speed(
-            self._recent, cached, float(speed) if isinstance(speed, (int, float)) else None
-        )
-        if blended is not None:
-            self.counters["seconds_per_fragment"] = round(blended, 3)
-
     def _finish(self, plan: Plan, asked: bool, began: float | None = None) -> None:
         candidate = plan.candidate
         self.units_done += 1
-        self._speeds(asked, began)
+        if not asked and began is not None:
+            self._speed.cached(began)
+        self._speed.unit(asked)
         agreed = plan.agreed or agreement(plan.samples)
         # A rejected candidate leaves no item, so a resumed run meets it again in the cache: it was
         # counted when the model answered.
@@ -491,9 +445,9 @@ class LevelFourBuild:
                         self._ask(plan, cached)
                         self._finish(plan, False, began)
                         continue
-                    if self._speed_mark is None:
+                    if not self._speed.started:
                         server.enter_context(self.model.serving(self.stop))
-                        self._speed_mark = (time.monotonic(), self._model_units)
+                        self._speed.start()
                     pending[pool.submit(self._ask, plan, cached)] = plan
                     while len(pending) >= self.model.parallel:
                         reported = self._drain(pending, reported, cached)
@@ -964,25 +918,11 @@ def build_level_four(
     generation_sha = generation_sha256(language)
     repository.set_status(run_id, "running", counters)
     model = KnowledgeModel(settings, choice)
-    reported = 0.0
     build: LevelFourBuild | None = None
     derived: list[Derived] = []
-
-    def prepared(name: str, done: int = 0, total: int = 0) -> None:
-        nonlocal reported
-        now = time.monotonic()
-        if (
-            name == counters.get("preparing_step")
-            and done < total
-            and now - reported < PREPARING_SECONDS
-        ):
-            return
-        reported = now
-        counters.update(preparing_step=name, preparing_done=done, preparing_total=total)
-        repository.set_status(run_id, "running", counters)
-
-    def step(name: str) -> Callable[[int, int], None]:
-        return lambda done, total: prepared(name, done, total)
+    # The step the run is at, for the popup while no candidate is counted yet.
+    prepared = Preparing(repository, run_id, counters, PREPARING_SECONDS)
+    step = prepared.step
 
     def stopped() -> None:
         if stop is not None and stop.requested():
