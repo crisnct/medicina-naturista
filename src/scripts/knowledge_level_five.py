@@ -581,7 +581,6 @@ def build_level_five(
         new_times=[],
         started=time.time(),
         embedder=embedder,
-        carry={},
         started_utc=datetime.now(UTC).isoformat(),
         questions=QuestionVectors(embedder),
     )
@@ -596,9 +595,7 @@ def build_level_five(
             state.bandit = l5_population.Bandit.from_counters(previous.counters.get("bandit") or {})
         else:
             logger.info("knowledge_l5_bandit_reset previous=%s", previous.run_id)
-    epoch = _new_epoch(
-        repository, inputs, language, choice, prompt_sha, base, state, sample, previous
-    )
+    epoch = _new_epoch(repository, language, choice, prompt_sha, base, state, sample, previous)
     rng = random.Random(20261208 + epoch.run_id)
     # A sample run (--sample N) or a run on part of the data (--size N, the popup's "Set de date"):
     # N batches; otherwise the loop runs until stopped.
@@ -630,26 +627,26 @@ def build_level_five(
     return {"run_id": flow.epoch.run_id, "sample": sample, **flow.epoch.counters}
 
 
-# An epoch's time is up: it closes (and publishes), and the next one carries the archive over.
+# An epoch's time is up: it closes (and publishes), and the next one carries the archive over. An
+# epoch that wrote nothing new runs on for another EPOCH_SECONDS instead (plan 2026-12-15, X6): a
+# new one would only copy the archive again, unpublished.
 def _rotate(flow: Flow, choice: str, prompt_sha: str, base: dict[str, Any]) -> None:
+    if not int(flow.epoch.counters.get("written") or 0):
+        flow.epoch.started = time.monotonic()
+        flow.epoch.counters["extended"] = int(flow.epoch.counters.get("extended") or 0) + 1
+        logger.info("knowledge_l5_epoch_extended run=%s", flow.epoch.run_id)
+        return
     close_epoch(flow.repository, flow.language, flow.epoch, flow.state)
     flow.epoch = _new_epoch(
-        flow.repository,
-        flow.inputs,
-        flow.language,
-        choice,
-        prompt_sha,
-        base,
-        flow.state,
-        None,
-        None,
+        flow.repository, flow.language, choice, prompt_sha, base, flow.state, None, None
     )
 
 
 @dataclass
 class Epoch:
     """One level-7 run (plan 7.1): its counters, the items it wrote (units_done, hypotheses and
-    their questions, carried ones included) and when it started."""
+    their questions, carried ones included) and when its current stretch started (an epoch without
+    new hypotheses runs on, X6)."""
 
     run_id: int
     number: int
@@ -657,18 +654,6 @@ class Epoch:
     units_done: int
     started: float
     sample: bool
-
-
-@dataclass
-class Carried:
-    """What a hypothesis of the archive needs to be written again into the next epoch."""
-
-    kind: str
-    subject: str | None
-    input_sha: str
-    attributes: dict[str, Any]
-    fact_ids: list[int]
-    questions: list[tuple[str, np.ndarray]]
 
 
 # An epoch whose process was killed stays running (plan 2026-12-15, P28); a build holds
@@ -734,20 +719,12 @@ class _PreviousRun:
 def _load_population(repository: KnowledgeRepository, previous: Any, state: LoopState) -> None:
     rows = repository._connection.execute(
         """
-        SELECT item_id, kind, body, subject_key, input_sha256, attributes, embedding
-        FROM knowledge_items WHERE run_id = %s ORDER BY item_id
+        SELECT item_id, kind, body, attributes, embedding
+        FROM knowledge_items WHERE run_id = %s AND kind <> 'question' ORDER BY item_id
         """,
         (previous.run_id,),
     ).fetchall()
-    questions: dict[int, list[tuple[str, np.ndarray]]] = defaultdict(list)
-    for _item_id, kind, body, _subject, _sha, attributes, embedding in rows:
-        if kind == "question":
-            parent = (attributes or {}).get("hypothesis_item_id")
-            if isinstance(parent, int):
-                questions[parent].append((str(body), _vector(embedding)))
-    for item_id, kind, body, subject, sha, attributes, embedding in rows:
-        if kind == "question":
-            continue
+    for item_id, kind, body, attributes, embedding in rows:
         attributes = dict(attributes or {})
         member = l5_population.Member(
             item_id=int(item_id),
@@ -765,20 +742,11 @@ def _load_population(repository: KnowledgeRepository, previous: Any, state: Loop
             usable=attributes.get("usable") is not False,
         )
         state.add(member)
-        state.carry[member.item_id] = Carried(
-            kind=str(kind),
-            subject=subject,
-            input_sha=str(sha),
-            attributes=attributes,
-            fact_ids=[int(f) for f in attributes.get("fact_ids") or []],
-            questions=questions.get(int(item_id), []),
-        )
     l5_population.prune_population(state.members)
 
 
 def _new_epoch(
     repository: KnowledgeRepository,
-    inputs: Inputs,
     language: Language,
     choice: str,
     prompt_sha: str,
@@ -840,20 +808,15 @@ def _new_epoch(
     state.epochs += 1
     state.last_run_id = run_id
     epoch = Epoch(run_id, state.epochs, counters, 0, time.monotonic(), sample is not None)
-    _carry(repository, inputs, language, epoch, state)
+    _carry(repository, epoch, state)
     return epoch
 
 
 # Everything gathered since the last reset, taken over into the new epoch (plan 2026-12-12, H2:
-# the publication lists all of it, ordered by Elo): written again with its Elo, matches, `seen`,
-# sources, vectors and questions, each hypothesis with its questions in one transaction (P4).
-def _carry(
-    repository: KnowledgeRepository,
-    inputs: Inputs,
-    language: Language,
-    epoch: Epoch,
-    state: LoopState,
-) -> None:
+# the publication lists all of it, ordered by Elo): copied on the server with its Elo, matches,
+# `seen`, sources, vectors and questions, in one transaction (plan 2026-12-15, X6: it was written
+# again item by item, with a progress update each, while the GPU waited).
+def _carry(repository: KnowledgeRepository, epoch: Epoch, state: LoopState) -> None:
     if not state.members:
         return
     # A member written before the loop embedded its hypotheses (run 69) gets its vector now, so
@@ -864,38 +827,15 @@ def _carry(
     ):
         member.vector = vector
         state.dedup.add(member)
-    carry: dict[int, Carried] = {}
+    mapping = repository.copy_items(
+        epoch.run_id,
+        {m.item_id: {**member_patch(m), "seen": m.seen} for m in state.members},
+    )
     for member in state.members:
-        data = state.carry.get(member.item_id)
-        if data is None:
-            continue
-        attributes = {
-            **data.attributes,
-            **member_patch(member),
-            "seen": member.seen,
-            "carried_from": member.item_id,
-        }
-        with repository._connection.transaction():
-            epoch.units_done += 1
-            item_id = repository.write_derived(
-                epoch.run_id,
-                language,
-                NewItem(data.kind, member.statement, data.subject, attributes, data.input_sha),
-                data.fact_ids,
-                {},
-                sources(inputs, data.fact_ids),
-                epoch.units_done,
-                epoch.counters,
-            )
-            if member.vector.size:
-                repository.store_embeddings([(item_id, member.vector)])
-            write_questions(
-                repository, inputs, language, epoch, item_id, data.fact_ids, data.questions
-            )
-        member.item_id = item_id
-        carry[item_id] = Carried(**{**data.__dict__, "attributes": attributes})
-        epoch.counters["carried"] = int(epoch.counters["carried"]) + 1
-    state.carry = carry
+        member.item_id = mapping[member.item_id]
+    repository.store_embeddings([(m.item_id, m.vector) for m in missing if m.vector.size])
+    epoch.units_done += len(mapping)
+    epoch.counters["carried"] = len(state.members)
     population_counters(epoch.counters, state)
     repository.progress(epoch.run_id, epoch.units_done, epoch.counters)
 
@@ -970,7 +910,7 @@ def close_epoch(
     repository: KnowledgeRepository, language: Language, epoch: Epoch, state: LoopState
 ) -> None:
     started = time.monotonic()
-    embedded = state.questions.drain(repository, state, block=True)
+    embedded = state.questions.drain(repository, block=True)
     add_seconds(epoch.counters, "question_embedding", embedded)
     add_seconds(epoch.counters, "question_embedding_wait", time.monotonic() - started)
     epoch.counters.pop("phase", None)
@@ -1181,7 +1121,7 @@ class QuestionVectors:
 
         self._pending.append((self._pool.submit(embed), [hypothesis_id, list(rows)]))
 
-    def drain(self, repository: KnowledgeRepository, state: LoopState, block: bool) -> float:
+    def drain(self, repository: KnowledgeRepository, block: bool) -> float:
         """Stores the finished vectors (all of them when `block`); returns their embedding seconds."""
         seconds = 0.0
         kept: list[tuple[Future[tuple[list[np.ndarray], float]], list[Any]]] = []
@@ -1201,11 +1141,6 @@ class QuestionVectors:
                 if vector.size
             ]
             repository.store_embeddings(stored)
-            carried = state.carry.get(hypothesis_id)
-            if carried is not None:
-                for (_, position, text), vector in zip(rows, vectors, strict=True):
-                    if position < len(carried.questions):
-                        carried.questions[position] = (text, vector)
         self._pending = kept
         return seconds
 
@@ -1226,8 +1161,6 @@ class LoopState:
     new_times: list[float]
     started: float
     embedder: Any | None
-    # Per member item id: what writes it again into the next epoch.
-    carry: dict[int, Carried]
     started_utc: str
     questions: QuestionVectors
     dedup: l5_population.DedupIndex = field(default_factory=l5_population.DedupIndex)

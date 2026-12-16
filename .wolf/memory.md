@@ -2029,3 +2029,16 @@ description: chronological action log per session, consolidated weekly
 | 21:44 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~267 |
 <!-- session:NzEyNjYxODEtYzk4ZC00YmFmLWJhNTYtMjcwNTk3NjZmZmEz -->
 | 2026-12-16T19:44:40.537Z | D3: tournament_results counter (decisive/split/tie) + aiWork/d3-check probes (judge control 1024v1024, Elo/tribunal AUC). X4: TOURNAMENT_PAIRS removed (level hash changes), placement pairs unplaced-with-unplaced only, no repeated pair per start | src/backend/ai/knowledge_l5_population.py,src/scripts/knowledge_level_five_flow.py,src/backend/ai/knowledge_l5.py,src/scripts/knowledge_level_five.py,aiWork/d3-check/judge_control.py,aiWork/d3-check/elo_auc.py | ruff ok, mypy ok on changed code; nothing run |
+| 21:57 | Edited src/backend/ai/knowledge_repository.py | modified copy_items() | ~1304 |
+| 21:57 | Edited src/scripts/knowledge_level_five.py | 3→2 lines | ~14 |
+| 21:57 | Edited src/scripts/knowledge_level_five.py | 3→1 lines | ~28 |
+| 21:57 | Edited src/scripts/knowledge_level_five.py | modified _rotate() | ~342 |
+| 21:58 | Edited src/scripts/knowledge_level_five.py | reduced (-8 lines) | ~88 |
+| 21:58 | Edited src/scripts/knowledge_level_five.py | removed 10 lines | ~13 |
+| 21:58 | Edited src/scripts/knowledge_level_five.py | modified _carry() | ~393 |
+| 21:58 | Edited src/scripts/knowledge_level_five_flow.py | removed 10 lines | ~9 |
+| 21:58 | Edited src/scripts/knowledge_level_five_flow.py | 5→2 lines | ~20 |
+| 21:58 | Edited src/scripts/knowledge_level_five_flow.py | 2→1 lines | ~5 |
+| 21:59 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | " nu mai tine pe masura ce" → " nu mai tine pe masura ce" | ~365 |
+<!-- session:NzEyNjYxODEtYzk4ZC00YmFmLWJhNTYtMjcwNTk3NjZmZmEz -->
+| 2026-12-16T19:59:11.360Z | X6: L7 archive carried by KnowledgeRepository.copy_items (server-side INSERT...SELECT, one transaction, one progress); Carried and LoopState.carry removed; an epoch with no new hypotheses runs on instead of rotating (counter extended) | src/backend/ai/knowledge_repository.py,src/scripts/knowledge_level_five.py,src/scripts/knowledge_level_five_flow.py | ruff ok, mypy ok; nothing run |

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-16T19:44:31.123Z",
+    "lastScanned": "2026-12-16T19:59:06.582Z",
     "fileCount": 1033,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "3e812adc44bbfaaf27f279ae5475618b2eeac060373ae75aa987de2ff35c9999",
-    "storeUpdatedAt": "2026-12-16T19:44:31.182Z",
-    "rootHash": "3e5c8993a7e75438"
+    "renderedHash": "996f03c24ef52f959f4f7ec52875d5e56ffa7cc90905bd0c208e5830d685a1ae",
+    "storeUpdatedAt": "2026-12-16T19:59:06.595Z",
+    "rootHash": "c3e88b460d1ad6a0"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -15813,11 +15813,11 @@
     },
     "src/backend/ai/knowledge_repository.py": {
       "description": "Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047).",
-      "tokens": 21976,
-      "hash": "d9bfd784071ec63e",
-      "size": 76916,
-      "mtimeMs": 1797425650656.3623,
-      "updatedAt": "2026-12-16T12:54:10.914Z",
+      "tokens": 23266,
+      "hash": "71babfbf6d817a8f",
+      "size": 81428,
+      "mtimeMs": 1797451048761.6714,
+      "updatedAt": "2026-12-16T19:57:29.022Z",
       "source": "hook",
       "symbols": [
         {
@@ -15887,8 +15887,8 @@
           "name": "KnowledgeRepository",
           "kind": "class",
           "startLine": 177,
-          "endLine": 1663,
-          "tokens": 19709
+          "endLine": 1741,
+          "tokens": 20976
         }
       ]
     },
@@ -24061,11 +24061,11 @@
     },
     "src/scripts/knowledge_level_five.py": {
       "description": "Level 7 of the multilevel knowledge: the dream loop (plans",
-      "tokens": 15370,
-      "hash": "08becc7664efb693",
-      "size": 53792,
-      "mtimeMs": 1797448211818.8584,
-      "updatedAt": "2026-12-16T19:10:12.670Z",
+      "tokens": 14582,
+      "hash": "61ca7defa2516e30",
+      "size": 51034,
+      "mtimeMs": 1797451094064.871,
+      "updatedAt": "2026-12-16T19:58:14.295Z",
       "source": "hook",
       "symbols": [
         {
@@ -24142,141 +24142,141 @@
           "name": "build_level_five",
           "kind": "fn",
           "startLine": 528,
-          "endLine": 633,
-          "tokens": 1304
+          "endLine": 632,
+          "tokens": 1338
         },
         {
           "name": "_rotate",
           "kind": "fn",
-          "startLine": 634,
-          "endLine": 649,
-          "tokens": 106
+          "startLine": 633,
+          "endLine": 645,
+          "tokens": 166
         },
         {
           "name": "Epoch",
           "kind": "class",
-          "startLine": 650,
+          "startLine": 646,
           "endLine": 662,
-          "tokens": 88
-        },
-        {
-          "name": "Carried",
-          "kind": "class",
-          "startLine": 663,
-          "endLine": 677,
-          "tokens": 175
+          "tokens": 204
         },
         {
           "name": "_close_dead_epochs",
           "kind": "fn",
-          "startLine": 678,
-          "endLine": 701,
+          "startLine": 663,
+          "endLine": 686,
           "tokens": 322
         },
         {
           "name": "_previous_epoch",
           "kind": "fn",
-          "startLine": 702,
-          "endLine": 727,
+          "startLine": 687,
+          "endLine": 712,
           "tokens": 332
         },
         {
           "name": "_PreviousRun",
           "kind": "class",
-          "startLine": 728,
-          "endLine": 733,
+          "startLine": 713,
+          "endLine": 718,
           "tokens": 25
         },
         {
           "name": "_load_population",
           "kind": "fn",
-          "startLine": 734,
-          "endLine": 778,
-          "tokens": 571
+          "startLine": 719,
+          "endLine": 747,
+          "tokens": 359
         },
         {
           "name": "_new_epoch",
           "kind": "fn",
-          "startLine": 779,
-          "endLine": 849,
-          "tokens": 708
+          "startLine": 748,
+          "endLine": 819,
+          "tokens": 725
         },
         {
           "name": "_carry",
           "kind": "fn",
-          "startLine": 850,
-          "endLine": 902,
-          "tokens": 566
+          "startLine": 820,
+          "endLine": 843,
+          "tokens": 307
         },
         {
           "name": "member_patch",
           "kind": "fn",
-          "startLine": 903,
-          "endLine": 910,
+          "startLine": 844,
+          "endLine": 851,
           "tokens": 56
         },
         {
           "name": "population_counters",
           "kind": "fn",
-          "startLine": 911,
-          "endLine": 924,
+          "startLine": 852,
+          "endLine": 865,
           "tokens": 237
         },
         {
           "name": "write_questions",
           "kind": "fn",
-          "startLine": 925,
-          "endLine": 968,
+          "startLine": 866,
+          "endLine": 909,
           "tokens": 415
         },
         {
           "name": "close_epoch",
           "kind": "fn",
-          "startLine": 969,
-          "endLine": 1020,
+          "startLine": 910,
+          "endLine": 961,
           "tokens": 567
         },
         {
           "name": "notify_saturation",
           "kind": "fn",
-          "startLine": 1021,
-          "endLine": 1045,
+          "startLine": 962,
+          "endLine": 986,
           "tokens": 260
         },
         {
           "name": "write_review",
           "kind": "fn",
-          "startLine": 1046,
-          "endLine": 1094,
+          "startLine": 987,
+          "endLine": 1035,
           "tokens": 705
         },
         {
           "name": "_fill_vectors",
           "kind": "fn",
-          "startLine": 1095,
-          "endLine": 1121,
+          "startLine": 1036,
+          "endLine": 1062,
           "tokens": 299
         },
         {
           "name": "publish_run",
           "kind": "fn",
-          "startLine": 1122,
-          "endLine": 1153,
+          "startLine": 1063,
+          "endLine": 1094,
           "tokens": 457
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 1154,
-          "endLine": 1161,
+          "startLine": 1095,
+          "endLine": 1102,
           "tokens": 92
         },
         {
           "name": "QuestionVectors",
           "kind": "class",
-          "startLine": 1162,
-          "endLine": 1290,
-          "tokens": 1620
+          "startLine": 1103,
+          "endLine": 1158,
+          "tokens": 732
+        },
+        {
+          "name": "LoopState",
+          "kind": "class",
+          "startLine": 1159,
+          "endLine": 1231,
+          "tokens": 888
         }
       ]
     },
@@ -30234,11 +30234,11 @@
     },
     "aiPlans/2026-12-15-revizuire-l0-l7-constatari.md": {
       "description": "Revizuire L0-L7: constatari si propuneri",
-      "tokens": 25464,
-      "hash": "5af3ef906a8967db",
-      "size": 102194,
-      "mtimeMs": 1797450270258.4556,
-      "updatedAt": "2026-12-16T19:44:31.120Z",
+      "tokens": 25626,
+      "hash": "146548a98f890336",
+      "size": 102839,
+      "mtimeMs": 1797451146358.16,
+      "updatedAt": "2026-12-16T19:59:06.581Z",
       "source": "hook"
     },
     "src/backend/migrations/090_herb_positive_pair_state.sql": {
@@ -31353,60 +31353,60 @@
     },
     "src/scripts/knowledge_level_five_flow.py": {
       "description": "The loop of level 7 (Flow): seeds drawn in batches, dreamed and structured in parallel slots, the",
-      "tokens": 8916,
-      "hash": "364135e390bc0308",
-      "size": 31203,
-      "mtimeMs": 1797450236879.6414,
-      "updatedAt": "2026-12-16T19:43:57.805Z",
+      "tokens": 8799,
+      "hash": "06016f92e21282c0",
+      "size": 30795,
+      "mtimeMs": 1797451114725.2725,
+      "updatedAt": "2026-12-16T19:58:34.964Z",
       "source": "hook",
       "symbols": [
         {
           "name": "SeedResult",
           "kind": "class",
-          "startLine": 59,
-          "endLine": 71,
+          "startLine": 58,
+          "endLine": 70,
           "tokens": 73
         },
         {
           "name": "Match",
           "kind": "class",
-          "startLine": 72,
-          "endLine": 80,
+          "startLine": 71,
+          "endLine": 79,
           "tokens": 78
         },
         {
           "name": "Flow",
           "kind": "class",
-          "startLine": 81,
-          "endLine": 611,
-          "tokens": 6805
+          "startLine": 80,
+          "endLine": 599,
+          "tokens": 6692
         },
         {
           "name": "_count",
           "kind": "fn",
-          "startLine": 612,
-          "endLine": 617,
+          "startLine": 600,
+          "endLine": 605,
           "tokens": 48
         },
         {
           "name": "_draw",
           "kind": "fn",
-          "startLine": 618,
-          "endLine": 678,
+          "startLine": 606,
+          "endLine": 666,
           "tokens": 759
         },
         {
           "name": "_item_parts",
           "kind": "fn",
-          "startLine": 679,
-          "endLine": 727,
+          "startLine": 667,
+          "endLine": 715,
           "tokens": 575
         },
         {
           "name": "_json",
           "kind": "fn",
-          "startLine": 728,
-          "endLine": 734,
+          "startLine": 716,
+          "endLine": 722,
           "tokens": 54
         }
       ]

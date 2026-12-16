@@ -1478,6 +1478,84 @@ class KnowledgeRepository:
             self.progress(run_id, units_done, counters)
         return item_id
 
+    # Level 7's archive taken over into a new epoch (plan 2026-12-15, X6), on the server in one
+    # transaction: the given items, each with its patch merged into its attributes and
+    # `carried_from` set, the questions that name them (`hypothesis_item_id`, remapped), and their
+    # sources, links, ancestors and evidence. Returns the new item id of each copied one.
+    def copy_items(self, run_id: int, patches: Mapping[int, Mapping[str, Any]]) -> dict[int, int]:
+        if not patches:
+            return {}
+        ids = list(patches)
+        columns = (
+            "kind, subject_key, body, input_sha256, origin, verification_status, source_count, "
+            "ancestor_count, embedding, vector_item_id"
+        )
+        copied = ", ".join(f"i.{name.strip()}" for name in columns.split(","))
+        with self._connection.transaction(), self._connection.cursor() as cursor:
+            rows = cursor.execute(
+                f"""
+                INSERT INTO knowledge_items (run_id, attributes, {columns})
+                SELECT %s, i.attributes || p.patch || jsonb_build_object('carried_from', i.item_id),
+                       {copied}
+                FROM unnest(%s::bigint[], %s::jsonb[]) AS p(item_id, patch)
+                JOIN knowledge_items i USING (item_id)
+                ORDER BY i.item_id
+                RETURNING item_id, (attributes->>'carried_from')::bigint
+                """,
+                (run_id, ids, [Jsonb(dict(patches[i])) for i in ids]),
+            ).fetchall()
+            mapping = {int(old): int(new) for new, old in rows}
+            olds, news = list(mapping), list(mapping.values())
+            rows = cursor.execute(
+                f"""
+                INSERT INTO knowledge_items (run_id, attributes, {columns})
+                SELECT %s, i.attributes || jsonb_build_object(
+                           'hypothesis_item_id', m.new_id, 'carried_from', i.item_id),
+                       {copied}
+                FROM knowledge_items i
+                JOIN unnest(%s::bigint[], %s::bigint[]) AS m(old_id, new_id)
+                  ON (i.attributes->>'hypothesis_item_id')::bigint = m.old_id
+                WHERE i.kind = 'question'
+                  AND i.run_id IN (SELECT run_id FROM knowledge_items WHERE item_id = ANY(%s))
+                ORDER BY i.item_id
+                RETURNING item_id, (attributes->>'carried_from')::bigint
+                """,
+                (run_id, olds, news, olds),
+            ).fetchall()
+            mapping.update({int(old): int(new) for new, old in rows})
+            olds, news = list(mapping), list(mapping.values())
+            pairs = "unnest(%(olds)s::bigint[], %(news)s::bigint[]) AS m(old_id, new_id)"
+            for statement in (
+                f"""
+                INSERT INTO knowledge_item_sources (item_id, language, text_sha256,
+                    source_relative_path, line_start, line_end)
+                SELECT m.new_id, s.language, s.text_sha256, s.source_relative_path, s.line_start,
+                       s.line_end
+                FROM knowledge_item_sources s JOIN {pairs} ON s.item_id = m.old_id
+                """,
+                f"""
+                INSERT INTO knowledge_links (child_item_id, parent_item_id, parent_text_sha256)
+                SELECT m.new_id, COALESCE(p.new_id, l.parent_item_id), l.parent_text_sha256
+                FROM knowledge_links l JOIN {pairs} ON l.child_item_id = m.old_id
+                LEFT JOIN unnest(%(olds)s::bigint[], %(news)s::bigint[]) AS p(old_id, new_id)
+                  ON p.old_id = l.parent_item_id
+                """,
+                f"""
+                INSERT INTO knowledge_item_ancestors (item_id, ancestor_item_id, ancestor_level)
+                SELECT m.new_id, COALESCE(p.new_id, a.ancestor_item_id), a.ancestor_level
+                FROM knowledge_item_ancestors a JOIN {pairs} ON a.item_id = m.old_id
+                LEFT JOIN unnest(%(olds)s::bigint[], %(news)s::bigint[]) AS p(old_id, new_id)
+                  ON p.old_id = a.ancestor_item_id
+                """,
+                f"""
+                INSERT INTO knowledge_item_evidence (item_id, evidence_id, position)
+                SELECT m.new_id, e.evidence_id, e.position
+                FROM knowledge_item_evidence e JOIN {pairs} ON e.item_id = m.old_id
+                """,
+            ):
+                cursor.execute(statement, {"olds": olds, "news": news})
+        return mapping
+
     # Closes an open-ended run (level 7's epoch): its unit total becomes what it wrote, then ready.
     def finish_open_run(self, run_id: int, units_done: int, counters: dict[str, Any]) -> None:
         with self._connection.transaction():

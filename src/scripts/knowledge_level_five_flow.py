@@ -28,7 +28,6 @@ from scripts.knowledge_level_five import (
     EMPTY,
     MAX_DREAM_CHARS,
     STOP_POLL_SECONDS,
-    Carried,
     DreamClient,
     Epoch,
     Inputs,
@@ -169,7 +168,7 @@ class Flow:
             )
             for future in done:
                 self._finished(future)
-            embedded = self.state.questions.drain(self.repository, self.state, block=False)
+            embedded = self.state.questions.drain(self.repository, block=False)
             if embedded:
                 # The background thread's own time on the CPU (P0), not a wait of the loop.
                 add_seconds(self.epoch.counters, "question_embedding", embedded)
@@ -331,9 +330,6 @@ class Flow:
             return
         summary = l5.evidence_summary(entries)
         self.repository.update_item_attributes({item_id: summary})
-        carried = self.state.carry.get(item_id)
-        if carried is not None:
-            carried.attributes.update(summary)
         counters = self.epoch.counters
         counters["evidence_checked"] = int(counters.get("evidence_checked") or 0) + 1
         for entry in entries:
@@ -587,14 +583,6 @@ class Flow:
             )
         member.item_id = item_id
         self.state.add(member)
-        self.state.carry[item_id] = Carried(
-            kind=structured.kind,
-            subject=subject,
-            input_sha=input_sha,
-            attributes=attributes,
-            fact_ids=list(fact_ids),
-            questions=questions,
-        )
         self.state.questions.submit(
             item_id,
             [
