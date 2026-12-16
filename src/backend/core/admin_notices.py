@@ -68,6 +68,8 @@ KIND_PARAMETERS: Mapping[str, tuple[str, ...]] = {
     "l5_review_needed": ("language", "run", "file"),
     "l5_saturated": ("language", "per_hour", "first_hour"),
     "l5_safety_concern": ("language", "epoch", "count"),
+    # Level 7 found no KGE scores of the published level 6 run (plan 2026-12-15, P24).
+    "kge_scores_missing": ("language", "run"),
 }
 
 

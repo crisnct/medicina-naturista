@@ -1363,6 +1363,7 @@ TEXT_PARAMETERS: dict[str, tuple[str, ...]] = {
     "admin_notices.l5_review_needed": ("file", "lang", "run"),
     "admin_notices.l5_saturated": ("first_hour", "lang", "per_hour"),
     "admin_notices.l5_safety_concern": ("count", "epoch", "lang"),
+    "admin_notices.kge_scores_missing": ("lang", "run"),
     "admin_notices.learning_finished": ("items", "lang", "level", "level_name"),
     "admin_notices.learning_stopped": ("done", "lang", "level", "level_name", "total"),
     "admin_notices.learning_failed": ("error", "lang", "level", "level_name"),

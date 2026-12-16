@@ -1566,6 +1566,7 @@ l5_epoch_rejected = "Nivelul L7, {lang}: epoca {epoch} nu a fost publicată ({re
 l5_review_needed = "Nivelul L7, {lang}: prima epocă (rularea {run}) așteaptă revizuirea ta înainte de publicare.\nFișierul de judecat: {file}"
 l5_saturated = "Nivelul L7, {lang}: bucla s-a saturat: {per_hour} ipoteze noi pe oră, față de {first_hour} în prima oră.\nBucla nu se oprește singură; o oprești din fereastra de învățare."
 l5_safety_concern = "Nivelul L7, {lang}: epoca {epoch} are {count} avertismente noi (safety_concern).\nNu intră în rapoarte până nu le treci în revistă."
+kge_scores_missing = "Nivelul L7, {lang}: scorurile KGE ale rulării L6 publicate ({run}) lipsesc din cache.\nTribunalul votează fără ele; o rulare L6 nouă le reface."
 learning_finished = "Învățare terminată: nivelul L{level} ({level_name}), {lang}, publicat cu {items} de elemente."
 learning_stopped = "Învățare oprită: nivelul L{level} ({level_name}), {lang}, la {done} din {total}.\nUrmătoarea pornire continuă de aici."
 learning_failed = "Învățare eșuată: nivelul L{level} ({level_name}), {lang} ({error}).\nDetalii în logs/knowledge-build.log."

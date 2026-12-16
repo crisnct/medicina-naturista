@@ -1508,6 +1508,7 @@ l5_epoch_rejected = "Level L7, {lang}: epoch {epoch} was not published ({reason}
 l5_review_needed = "Level L7, {lang}: the first epoch (run {run}) waits for your review before it is published.\nThe file to judge: {file}"
 l5_saturated = "Level L7, {lang}: the loop is saturated: {per_hour} new hypotheses per hour, against {first_hour} in the first hour.\nThe loop does not stop on its own; stop it from the learning window."
 l5_safety_concern = "Level L7, {lang}: epoch {epoch} has {count} new warnings (safety_concern).\nThey stay out of reports until you review them."
+kge_scores_missing = "Level L7, {lang}: the KGE scores of the published L6 run ({run}) are missing from the cache.\nThe tribunal votes without them; a new L6 run makes them again."
 learning_finished = "Learning finished: level L{level} ({level_name}), {lang}, published with {items} items."
 learning_stopped = "Learning stopped: level L{level} ({level_name}), {lang}, at {done} of {total}.\nThe next start continues from here."
 learning_failed = "Learning failed: level L{level} ({level_name}), {lang} ({error}).\nDetails in logs/knowledge-build.log."

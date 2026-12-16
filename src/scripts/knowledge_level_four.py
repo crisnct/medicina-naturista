@@ -803,6 +803,12 @@ def free_gpu_for_kge(
             sleep(KGE_MEMORY_POLL_SECONDS)
 
 
+# The cache key of a level-6 run's KGE training (None for a run before 2026-12-16).
+def published_kge_key(run: KnowledgeRun | None) -> str | None:
+    found = (run.counters.get("kge") or {}).get("key") if run is not None else None
+    return str(found) if found else None
+
+
 # The KGE scores of the run's graph (knowledge_kge): from the cache when the same graph was trained
 # on, else a training on the GPU after free_gpu_for_kge, with its progress as the step's epochs.
 def kge_scores(
@@ -814,18 +820,20 @@ def kge_scores(
     progress: Callable[[int, int], None],
     stopped: Callable[[], None],
     stop: StopSignal | None,
+    pinned: str | None = None,
 ) -> kge.KgeScores:
     started = time.monotonic()
     data = kge.kge_input(graph, known.mentioned)
+    key = data.key()
     problem = kge.environment_problem()
     if problem is not None:
         raise kge.KgeUnavailable(problem)
-    found = kge.cached(data.key())
+    found = kge.cached(key)
     vram: float | None = None
     if found is None:
         was_running, vram = free_gpu_for_kge(model, counters, publish, stop)
         try:
-            found = kge.train(data, progress, stopped)
+            found = kge.train(data, progress, stopped, pinned=[pinned] if pinned else ())
         finally:
             if was_running:
                 try:
@@ -834,7 +842,9 @@ def kge_scores(
                     logger.warning("kge_ollama_restart_failed error=%s", str(exc).split(":")[0])
     start = found.report.get("start") or {}
     done = found.report.get("done") or {}
+    # The training's cache key: level 7 reads the published run's scores by it (plan P24).
     counters["kge"] = {
+        "key": key,
         "cached": found.cached,
         "seconds": round(time.monotonic() - started, 1),
         "training_seconds": done.get("seconds"),
@@ -974,6 +984,7 @@ def build_level_four(
             step("kge"),
             stopped,
             stop,
+            published_kge_key(active),
         )
         stopped()
         prepared("candidates")

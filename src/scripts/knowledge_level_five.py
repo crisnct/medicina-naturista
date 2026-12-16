@@ -68,7 +68,7 @@ from backend.core.learning import (
     LINKS_LEVEL,
     THEMES_LEVEL,
 )
-from scripts.knowledge_level_four import product_warnings
+from scripts.knowledge_level_four import product_warnings, published_kge_key
 from scripts.knowledge_model import VLLM_PARALLEL, KnowledgeModel
 from scripts.knowledge_signals import BuildStopped, StopSignal
 
@@ -134,6 +134,7 @@ def read_inputs(
     l3_run_id: int,
     l4_run_id: int,
     fragments: Sequence[Fragment],
+    kge_key: str | None = None,
 ) -> Inputs:
     connection = repository._connection
     rows = repository.graph_edges(l1_run_id)
@@ -290,7 +291,7 @@ def read_inputs(
     )
     # The corpus is linked once (P4): the KGE's co-mentions and T3's windows are the same windows.
     named = named_windows(fragments, linker)
-    kge_lookup = _kge_lookup(repository, l1_run_id, known, usable_graph, named)
+    kge_lookup = _kge_lookup(repository, l1_run_id, known, usable_graph, named, kge_key)
     windows, windows_of = _window_index(named)
     return Inputs(
         seed_inputs=seed_inputs,
@@ -312,24 +313,30 @@ def read_inputs(
     )
 
 
-# The published level 6's KGE scores from its cache (knowledge_kge, keyed by the graph's triples),
-# on the axes of the same validated graph; None when the cache does not hold them (T6 then votes
-# with the level-6 items and the LBD paths only). Never trains.
+# The published level 6's KGE scores from its cache (knowledge_kge), by the key the run saved and on
+# the axes saved with them (plan 2026-12-15, P24). A level 6 published before the key was saved is
+# found by the key of today's graph, on its axes. None when the cache does not hold them (T6 then
+# votes with the level-6 items and the LBD paths only). Never trains.
 def _kge_lookup(
     repository: KnowledgeRepository,
     l1_run_id: int,
     rows: Sequence[Any],
     graph: LbdGraph,
     windows: Sequence[NamedWindow],
+    key: str | None = None,
 ) -> l5_tribunal.KgeLookup | None:
-    mentioned = co_mentions(windows)
-    known = known_pairs(rows, repository.condition_facts(l1_run_id), mentioned)
-    found = kge.cached(kge.kge_input(graph, known.mentioned).key())
+    if key is None:
+        mentioned = co_mentions(windows)
+        known = known_pairs(rows, repository.condition_facts(l1_run_id), mentioned)
+        key = kge.kge_input(graph, known.mentioned).key()
+    found = kge.cached(key)
     if found is None:
-        logger.info("knowledge_l5_kge_unavailable l1_run=%s", l1_run_id)
+        logger.warning("knowledge_l5_kge_unavailable l1_run=%s key=%s", l1_run_id, key[:12])
         return None
-    products, conditions = list(graph.products.keys), list(graph.conditions.keys)
+    products = list(found.products or graph.products.keys)
+    conditions = list(found.conditions or graph.conditions.keys)
     if found.scores.shape != (len(products), len(conditions)):
+        logger.warning("knowledge_l5_kge_axes_differ key=%s", key[:12])
         return None
     return l5_tribunal.KgeLookup(
         found.scores,
@@ -489,11 +496,17 @@ def build_level_five(
         level_three.run_id,
         level_four.run_id,
         snapshot.fragments,
+        published_kge_key(level_four),
     )
     if inputs.kge is None:
         # T6 then votes with the level-6 items and the LBD paths only: the learning window's
-        # counters say so (level 6 trained on another graph than the one read here).
+        # counters say so, and the admin is told once per published level 6.
         base["kge_unavailable"] = True
+        repository.notify(
+            "kge_scores_missing",
+            {"language": language, "run": level_four.run_id},
+            f"kge_missing:{level_four.run_id}",
+        )
     model = KnowledgeModel(settings, choice)
     dreamer = DreamClient(settings, model.spec.model)
     embedder = _embedder(snapshot.model_name)

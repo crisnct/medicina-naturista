@@ -146,12 +146,15 @@ def kge_input(graph: Graph, mentioned: Iterable[Pair]) -> KgeInput:
 @dataclass(frozen=True)
 class KgeScores:
     """The worker's output: products x conditions scores (-inf where a node had no triple) and each
-    seed's unit product vectors (seeds x products x width), with what the training reported."""
+    seed's unit product vectors (seeds x products x width), with what the training reported, and the
+    axes of the scores (the product and condition keys; empty in a cache written before 2026-12-16)."""
 
     scores: np.ndarray
     vectors: np.ndarray
     report: Mapping[str, Any]
     cached: bool
+    products: tuple[str, ...] = ()
+    conditions: tuple[str, ...] = ()
 
     # The cosine of every pair of products, averaged over the seeds.
     def product_cosine(self) -> np.ndarray:
@@ -170,21 +173,42 @@ def environment_problem() -> str | None:
     return None
 
 
+# The axes files of a training, kept with its scores so a reader maps the keys without rebuilding
+# the graph (plan 2026-12-15, P24).
+AXES = ("products.txt", "conditions.txt")
+
+
+def _axis(folder: Path, name: str) -> tuple[str, ...]:
+    path = folder / name
+    if not path.is_file():
+        return ()
+    return tuple(line for line in path.read_text(encoding="utf-8").split("\n") if line)
+
+
 def cached(key: str, cache_dir: Path = CACHE_DIR) -> KgeScores | None:
     folder = cache_dir / key
     try:
         report = json.loads((folder / "report.json").read_text(encoding="utf-8"))
         return KgeScores(
-            np.load(folder / "scores.npy"), np.load(folder / "products.npy"), report, True
+            np.load(folder / "scores.npy"),
+            np.load(folder / "products.npy"),
+            report,
+            True,
+            _axis(folder, AXES[0]),
+            _axis(folder, AXES[1]),
         )
     except (OSError, ValueError):
         return None
 
 
-def _prune(cache_dir: Path, keep: str) -> None:
-    entries = [path for path in cache_dir.iterdir() if path.is_dir() and path.name != keep]
+# The newest trainings beside `keep`, never the `pinned` ones (the published level 6's training,
+# which level 7 reads).
+def _prune(cache_dir: Path, keep: str, pinned: Iterable[str] = ()) -> None:
+    held = {keep, *pinned}
+    entries = [path for path in cache_dir.iterdir() if path.is_dir() and path.name not in held]
     entries.sort(key=lambda path: path.stat().st_mtime, reverse=True)
-    for path in entries[CACHE_KEEP - 1 :]:
+    kept = sum(1 for name in held if (cache_dir / name).is_dir())
+    for path in entries[max(0, CACHE_KEEP - kept) :]:
         shutil.rmtree(path, ignore_errors=True)
 
 
@@ -193,11 +217,12 @@ def train(
     on_progress: Callable[[int, int], None],
     stopped: Callable[[], None],
     cache_dir: Path | None = CACHE_DIR,
+    pinned: Iterable[str] = (),
 ) -> KgeScores:
     """The scores of `data`, from the cache or a new training. `on_progress(done, total)` sees each
     epoch (over every seed); `stopped()` raises to stop, and the worker is ended between epochs.
     `cache_dir` None trains in a temporary folder and keeps nothing (the hidden-sources
-    evaluation)."""
+    evaluation); the `pinned` trainings are never pruned."""
     problem = environment_problem()
     if problem is not None:
         raise KgeUnavailable(problem)
@@ -217,11 +242,11 @@ def train(
         if cache_dir is not None:
             target = cache_dir / key
             target.mkdir(parents=True, exist_ok=True)
-            for name in ("scores.npy", "products.npy"):
+            for name in ("scores.npy", "products.npy", *AXES):
                 shutil.copyfile(folder / name, target / name)
             (target / "report.json").write_text(json.dumps(report), encoding="utf-8")
-            _prune(cache_dir, key)
-    return KgeScores(scores, vectors, report, False)
+            _prune(cache_dir, key, pinned)
+    return KgeScores(scores, vectors, report, False, data.products, data.conditions)
 
 
 def _run_worker(
