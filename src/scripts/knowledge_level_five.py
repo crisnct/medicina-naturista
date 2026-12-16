@@ -719,12 +719,12 @@ class _PreviousRun:
 def _load_population(repository: KnowledgeRepository, previous: Any, state: LoopState) -> None:
     rows = repository._connection.execute(
         """
-        SELECT item_id, kind, body, attributes, embedding
+        SELECT item_id, kind, body, input_sha256, attributes, embedding
         FROM knowledge_items WHERE run_id = %s AND kind <> 'question' ORDER BY item_id
         """,
         (previous.run_id,),
     ).fetchall()
-    for item_id, kind, body, attributes, embedding in rows:
+    for item_id, kind, body, key, attributes, embedding in rows:
         attributes = dict(attributes or {})
         member = l5_population.Member(
             item_id=int(item_id),
@@ -740,6 +740,8 @@ def _load_population(repository: KnowledgeRepository, previous: Any, state: Loop
             matches=int(attributes.get("matches") or 0),
             children=int(attributes.get("children") or 0),
             usable=attributes.get("usable") is not False,
+            key=str(key),
+            games=list(attributes.get("tournament") or []),
         )
         state.add(member)
     l5_population.prune_population(state.members)

@@ -2053,3 +2053,22 @@ description: chronological action log per session, consolidated weekly
 | 22:02 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~246 |
 <!-- session:NzEyNjYxODEtYzk4ZC00YmFmLWJhNTYtMjcwNTk3NjZmZmEz -->
 | 2026-12-16T20:02:15.927Z | P32: L7 seeds drawn one per free slot (Flow._draw_seed, _draw returns one seed; batch exclusions and exploration floor kept per batch); a batch stays the iteration unit | src/scripts/knowledge_level_five_flow.py | ruff ok, mypy ok; nothing run |
+| 22:05 | Edited src/backend/ai/knowledge_l5_population.py | modified placed() | ~211 |
+| 22:05 | Edited src/backend/ai/knowledge_l5_population.py | 3→2 lines | ~19 |
+| 22:05 | Edited src/backend/ai/knowledge_l5_population.py | 1→2 lines | ~48 |
+| 22:05 | Edited src/backend/ai/knowledge_l5_population.py | 2→3 lines | ~29 |
+| 22:05 | Edited src/scripts/knowledge_level_five_flow.py | 5→4 lines | ~46 |
+| 22:05 | Edited src/scripts/knowledge_level_five_flow.py | removed 4 lines | ~11 |
+| 22:05 | Edited src/scripts/knowledge_level_five_flow.py | 2→3 lines | ~48 |
+| 22:05 | Edited src/scripts/knowledge_level_five_flow.py | modified _judge() | ~263 |
+| 22:06 | Edited src/scripts/knowledge_level_five_flow.py | modified _judge() | ~74 |
+| 22:06 | Edited src/scripts/knowledge_level_five_flow.py | inline fix | ~12 |
+| 22:06 | Edited src/scripts/knowledge_level_five_flow.py | 3→8 lines | ~111 |
+| 22:06 | Edited src/scripts/knowledge_level_five_flow.py | 2→4 lines | ~33 |
+| 22:06 | Edited src/scripts/knowledge_level_five_flow.py | expanded (+15 lines) | ~260 |
+| 22:07 | Edited src/scripts/knowledge_level_five.py | 6→6 lines | ~81 |
+| 22:07 | Edited src/scripts/knowledge_level_five.py | 3→5 lines | ~52 |
+| 22:07 | Edited src/scripts/knowledge_level_five_flow.py | 4→5 lines | ~49 |
+| 22:07 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~289 |
+<!-- session:NzEyNjYxODEtYzk4ZC00YmFmLWJhNTYtMjcwNTk3NjZmZmEz -->
+| 2026-12-16T20:07:42.695Z | P33: L7 match log on each member item (attribute tournament: opponent by input_sha256, a_first, winners, reasons, score); Member.key/games; tournament_pairs skips met opponents across epochs (replaces X4 played set); judge_invalid counter | src/backend/ai/knowledge_l5_population.py,src/scripts/knowledge_level_five_flow.py,src/scripts/knowledge_level_five.py | ruff ok, mypy ok; nothing run |

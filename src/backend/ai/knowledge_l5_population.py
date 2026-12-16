@@ -7,8 +7,8 @@ Pure functions; the settings that are part of the level's hash stay in knowledge
 from __future__ import annotations
 
 import random
-from collections.abc import Collection, Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -72,10 +72,20 @@ class Member:
     usable: bool = True
     # In the working population; False once cut from it (it stays in the archive, H2).
     working: bool = True
+    # Its item's input hash: the same in every epoch the archive is copied into, so the matches
+    # name their opponents by it (plan 2026-12-15, P33).
+    key: str = ""
+    # The matches it played, kept on its item as `tournament`: the opponent's key, whether it was
+    # A in the first order, both orders' winners and reasons, and its score (P33).
+    games: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def placed(self) -> bool:
         return self.matches >= PLACEMENT_MATCHES
+
+    @property
+    def opponents(self) -> set[str]:
+        return {str(game.get("opponent")) for game in self.games}
 
 
 def top_members(members: Sequence[Member], share: float = TOP_SHARE) -> list[Member]:
@@ -290,14 +300,14 @@ def tournament_pairs(
     rng: random.Random,
     limit: int,
     unplaced_only: bool = False,
-    played: Collection[frozenset[int]] = (),
 ) -> list[tuple[Member, Member]]:
     """Disjoint pairs of the working population (plan 2026-12-12, C1): the members with the fewest
     matches first (it played the tail of the ranking only, so 299 of the 300 carried into run 77
     never played), each against one of the PARTNER_WINDOW closest by Elo, the same condition
     preferred. `unplaced_only` pairs members still in placement (H1) with each other only (plan
     2026-12-15, X4: a placed partner played a match it did not need, 188 matches for about 70
-    members instead of about 100). A pair in `played` is not formed again."""
+    members instead of about 100). Two members that already met are not paired again (P33: at
+    temperature 0 a replay repeats the verdict and counts it twice)."""
     working = [m for m in members if m.working]
     pool = sorted(working, key=lambda m: (m.matches, rng.random()))
     used: set[int] = set()
@@ -313,7 +323,8 @@ def tournament_pairs(
             if m.item_id != first.item_id
             and m.item_id not in used
             and not (unplaced_only and m.placed)
-            and frozenset((first.item_id, m.item_id)) not in played
+            and m.key not in first.opponents
+            and first.key not in m.opponents
         ]
         if not others:
             continue

@@ -52,6 +52,8 @@ logger = logging.getLogger("scripts.knowledge_level_five")
 # this many failures in a row (no request succeeding between them) stop the loop (plan 2026-12-15,
 # P29): the model's server is gone, not one request.
 FAILURES_IN_ROW = 10
+# The judge's reason kept with each match on the members' items (P33).
+MAX_REASON_CHARS = 300
 
 
 @dataclass
@@ -74,6 +76,7 @@ class Match:
     first: l5_population.Member
     second: l5_population.Member
     winners: list[str | None] = field(default_factory=lambda: [None, None])
+    reasons: list[str] = field(default_factory=lambda: ["", ""])
     failed: bool = False
 
 
@@ -112,8 +115,6 @@ class Flow:
         self.checks: deque[tuple[int, str, list[dict[str, Any]], list[l5.Window]]] = deque()
         self.matches: dict[int, Match] = {}
         self.busy: set[int] = set()
-        # The pairs already formed (X4): two unplaced members left alone would otherwise replay.
-        self.played: set[frozenset[int]] = set()
         self.batch_left: dict[int, int] = {}
         self.batches_drawn = 0
         # The batch whose seeds are still being drawn, one per free slot (P32): how many it drew,
@@ -242,7 +243,9 @@ class Flow:
             seed, arm, from_population, batch, facts, text, structured, vector, seconds
         )
 
-    def _judge(self, match: Match, order: int) -> tuple[str, float]:
+    # The winner ("A", "B" or "tie") and the reason of one order; an answer without a valid winner
+    # is a tie with no reason (None), counted apart (P33: it was a silent tie).
+    def _judge(self, match: Match, order: int) -> tuple[str, str | None, float]:
         started = time.monotonic()
         first, second = (match.first, match.second) if order == 0 else (match.second, match.first)
         answer = self.model.complete(
@@ -252,7 +255,12 @@ class Flow:
             l5.JUDGE_TOKENS,
             l5.validation_sampling(),
         )
-        return str(_json(answer.content).get("winner") or "tie"), time.monotonic() - started
+        parsed = _json(answer.content)
+        winner = parsed.get("winner")
+        seconds = time.monotonic() - started
+        if winner not in ("A", "B", "tie"):
+            return "tie", None, seconds
+        return str(winner), str(parsed.get("reason") or "")[:MAX_REASON_CHARS], seconds
 
     # D1: the added links of one written hypothesis labelled against its passages, at temperature 0.
     # The passages were searched in the loop's thread (one connection); here only the model is asked.
@@ -288,9 +296,14 @@ class Flow:
                 self._release(match_id)
                 return
             self.failures_in_row = 0
-            winner, seconds = future.result()
+            winner, reason, seconds = future.result()
             add_seconds(self.epoch.counters, "judge", seconds)
+            if reason is None:
+                self.epoch.counters["judge_invalid"] = (
+                    int(self.epoch.counters.get("judge_invalid") or 0) + 1
+                )
             match.winners[order] = winner
+            match.reasons[order] = reason or ""
             if all(w is not None for w in match.winners):
                 self._played(match_id, match)
             return
@@ -361,8 +374,26 @@ class Flow:
         first.elo, second.elo = l5_population.elo_update(first.elo, second.elo, score)
         first.matches += 1
         second.matches += 1
+        # P33: each member keeps the match (its opponent by key, both orders, its own score), so a
+        # pair is never replayed, also in a later epoch, and the verdicts can be read again.
+        for member, other, own, as_a in (
+            (first, second, score, True),
+            (second, first, 1 - score, False),
+        ):
+            member.games.append(
+                {
+                    "opponent": other.key,
+                    "a_first": as_a,
+                    "winners": [forward, backward],
+                    "reasons": list(match.reasons),
+                    "score": own,
+                }
+            )
         self.repository.update_item_attributes(
-            {first.item_id: member_patch(first), second.item_id: member_patch(second)}
+            {
+                first.item_id: {**member_patch(first), "tournament": first.games},
+                second.item_id: {**member_patch(second), "tournament": second.games},
+            }
         )
         self.epoch.counters["tournament_matches"] = (
             int(self.epoch.counters["tournament_matches"]) + 1
@@ -384,9 +415,8 @@ class Flow:
             return
         free = [m for m in self.state.members if m.working and m.item_id not in self.busy]
         for first, second in l5_population.tournament_pairs(
-            free, self.rng, len(free), unplaced_only=True, played=self.played
+            free, self.rng, len(free), unplaced_only=True
         ):
-            self.played.add(frozenset((first.item_id, second.item_id)))
             self.match_ids += 1
             self.matches[self.match_ids] = Match(first, second)
             self.busy.update({first.item_id, second.item_id})
@@ -598,6 +628,7 @@ class Flow:
                 **member_patch(member),
             },
         )
+        member.key = input_sha
         questions = [(q, EMPTY) for q in structured.questions if q.strip()]
         with repository._connection.transaction():
             epoch.units_done += 1
