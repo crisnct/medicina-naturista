@@ -10,7 +10,8 @@ also trains the KGE that ranks level 6 (knowledge_kge, on the GPU: three seeds p
 ~2 hours; stop the vLLM servers first) on every hidden set and compares it with Adamic-Adar, which it
 replaced (plan 6.6): over the path candidates (what level 6 ranks) and over every unknown pair;
 it also counts the hidden pairs a run would choose (knowledge_l4.choose), with bootstrap intervals
-over the hidden pairs (D9):
+over the hidden pairs (D9), and ranks by two KGE variants against the hubs, double-centred and per
+condition, with the distinct conditions and products of each ranking's first 200 (D10):
 aiWork/knowledge-l4-lbd/<language>-l1run<id>.md (never overwritten: a second run writes -2, -3,
 ...), the figures also as .json next to it. Nothing is written to the database and no language
 model is called.
@@ -319,25 +320,26 @@ def _chosen_hits(scores: Scores, hidden: set[tuple[str, str]], evidence: Evidenc
     return np.array([pair in taken for pair in sorted(hidden)], dtype=np.float64)
 
 
-# The KGE scores against the hub products and conditions (plan 2026-12-15, D10), still KGE only:
-# double-centred (each product's and each condition's mean taken out) and as a percentile within
-# each condition's column (what level 7 reads per condition).
-def _kge_variants(values: np.ndarray) -> dict[str, np.ndarray]:
-    centred = (
-        values
-        - values.mean(axis=1, keepdims=True)
-        - values.mean(axis=0, keepdims=True)
-        + values.mean()
-    )
-    rows = values.shape[0]
-    steps = np.arange(rows, dtype=np.float64)[:, None] / max(1, rows - 1)
-    percentile = np.empty_like(values)
-    np.put_along_axis(
-        percentile,
-        values.argsort(axis=0, kind="stable"),
-        np.broadcast_to(steps, values.shape),
-        axis=0,
-    )
+# The KGE scores against the hub products and conditions (plan 2026-12-15, D10), still KGE only,
+# from the worker's matrix (-inf where a node had no triple; such a pair stays last): double-centred
+# (each product's and each condition's mean over its finite scores taken out), and as the share of
+# the condition's finite scores below the pair's, as level 7 reads it (knowledge_l5_tribunal.KgeLookup).
+def _kge_variants(raw: np.ndarray) -> dict[str, np.ndarray]:
+    finite = np.isfinite(raw)
+    values = np.where(finite, raw, 0.0).astype(np.float64)
+
+    def mean(axis: int | None) -> np.ndarray:
+        counted = finite.sum(axis=axis, keepdims=axis is not None)
+        return values.sum(axis=axis, keepdims=axis is not None) / np.maximum(counted, 1)
+
+    centred = np.where(finite, values - mean(1) - mean(0) + mean(None), -np.inf)
+    percentile = np.full(values.shape, -np.inf)
+    for column in range(values.shape[1]):
+        kept = finite[:, column]
+        ordered = np.sort(values[kept, column])
+        if ordered.size:
+            below = np.searchsorted(ordered, values[kept, column], side="left")
+            percentile[kept, column] = below / ordered.size
     return {"kge_centred": centred, "kge_percentile": percentile}
 
 
@@ -382,7 +384,9 @@ def _production(found: Mapping[str, list[np.ndarray]]) -> dict[str, Any]:
 # The KGE ranking of level 6 on the hidden sets (plan 6.6.2): a training per set, without the cache.
 # `paths` ranks the path candidates (what level 6 chooses from) by KGE and by Adamic-Adar; `unknown`
 # ranks every unknown pair by KGE (the laboratory's figure, B.22); `production` counts what a run
-# would choose (_chosen_hits) and found at 200, with bootstrap intervals (plan 2026-12-15, D9).
+# would choose (_chosen_hits) and found at 200, with bootstrap intervals (plan 2026-12-15, D9). The
+# path candidates are also ranked by the KGE variants against the hubs, and `spread@200` counts the
+# distinct conditions and products of every ranking's first 200 (D10).
 def kge_evaluation(inputs: LbdInputs, evidence: Evidence) -> dict[str, Any]:
     started = time.monotonic()
     groups = ("by_books", "by_shared_pairs")
@@ -413,7 +417,7 @@ def kge_evaluation(inputs: LbdInputs, evidence: Evidence) -> dict[str, Any]:
             "kge": ranking(scores, "all", "kge"),
             "adamic_adar": ranking(scores, "all", "adamic_adar"),
         }
-        for variant, values in _kge_variants(scores.measures["all"]["kge"]).items():
+        for variant, values in _kge_variants(trained.scores).items():
             orders[variant] = _variant_order(scores, values)
         columns = len(scores.graph.conditions)
         spread = spreads[name]
