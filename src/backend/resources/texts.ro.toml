@@ -1209,6 +1209,8 @@ knowledge_theme_overlap = "Temele „{first}” și „{second}” au în comun 
 knowledge_theme_gap_no_dedicated_chapter = "În tema „{name}”, {count} din {members} afecțiuni nu au niciun capitol dedicat: {names}."
 # Parameters: count, names
 knowledge_theme_gap_unassigned = "{count} afecțiuni nu se potrivesc în nicio temă: {names}."
+# Parameters: name, names
+knowledge_theme_related = "„{name}” nu se potrivește în nicio temă, dar are produse caracteristice comune cu aceste afecțiuni (în paranteză, câte): {names}."
 # Parameters: body, body_products, documents, lift, products, target
 knowledge_rule_helps_property = "Produsele cu proprietatea „{body}” ajută la {target}: {products} din {body_products} produse, {documents} documente, lift {lift}."
 # Parameters: body, body_products, documents, lift, products, target

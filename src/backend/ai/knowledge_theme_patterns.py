@@ -31,11 +31,15 @@ OVERLAP_MIN_SHARED = 3
 GAP_MIN_MEMBERS = 3
 # The rules of a theme: one body's `helps` rules conclude at least this many of its conditions.
 RULE_THEME_MIN_CONDITIONS = 3
+# The conditions left out of the themes that get their related conditions: at least this many
+# sources (the user, 2026-12-16: about 30, from Bronsita to Negi; a themed condition has 5 at the
+# median and 57 at the 90th percentile).
+RELATED_MIN_SOURCES = 50
 # Bumped when the wording of the findings or of the rules changes, so the published level 5 shows
 # as outdated. 2: every name listed, never cut after ten (2026-12-01). 3: the rules (E10b). 4: the
 # overlaps of characteristic products, the gaps' most documented conditions first (2026-12-12). 5: no
-# contradictions (review N7).
-FINDINGS_VERSION = 5
+# contradictions (review N7). 6: the related conditions of the large ones left out (review D12).
+FINDINGS_VERSION = 6
 
 
 @dataclass(frozen=True)
@@ -127,6 +131,56 @@ def overlaps(
                 tuple(shared),
                 tuple(parents),
                 {"shared": len(shared)},
+            )
+        )
+    return found
+
+
+# The large conditions left out of the themes (at least RELATED_MIN_SOURCES sources), each with the
+# conditions that share at least OVERLAP_MIN_SHARED of its characteristic products, the closest
+# first: an observation, never an attachment to a theme, which mixed the themes (review D12).
+def related(
+    unassigned: Sequence[ThemeDossier],
+    conditions: Sequence[ThemeDossier],
+    links: Mapping[str, Mapping[str, int]],
+    language: Language,
+) -> list[Finding]:
+    large = _documented(member for member in unassigned if member.sources >= RELATED_MIN_SOURCES)
+    if not large or not conditions:
+        return []
+    views = [ThemeView(member.key, member.title, (member,)) for member in conditions]
+    characteristic = {
+        view.theme_id: set(products)
+        for view, products in zip(views, characteristic_products(views, links), strict=True)
+    }
+    found: list[Finding] = []
+    for member in large:
+        own = characteristic.get(member.key, set())
+        close = sorted(
+            (
+                (len(own & characteristic[other.key]), other)
+                for other in conditions
+                if other.key != member.key
+            ),
+            key=lambda pair: (-pair[0], pair[1].title),
+        )
+        close = [(shared, other) for shared, other in close if shared >= OVERLAP_MIN_SHARED]
+        if not close:
+            continue
+        found.append(
+            Finding(
+                "pattern",
+                "related",
+                _text(
+                    language,
+                    "knowledge_theme_related",
+                    name=member.title,
+                    names=_listed([f"{other.title} ({shared})" for shared, other in close]),
+                ),
+                (),
+                (member.key, *(other.key for _, other in close)),
+                (member.item_id, *(other.item_id for _, other in close)),
+                {"related": len(close)},
             )
         )
     return found
@@ -244,8 +298,9 @@ def theme_rules(
     return found
 
 
-# Every pattern and gap of the themes, in a stable order: overlaps, the rules of the themes, then
-# the gaps.
+# Every pattern and gap of the themes, in a stable order: overlaps, the rules of the themes, the
+# related conditions of the large ones left out (`conditions`: every condition grouped), then the
+# gaps.
 def findings(
     themes: Iterable[ThemeView],
     unassigned: Sequence[ThemeDossier],
@@ -253,10 +308,12 @@ def findings(
     language: Language,
     rules: Sequence[Rule] = (),
     rule_ids: Mapping[str, int] | None = None,
+    conditions: Sequence[ThemeDossier] = (),
 ) -> list[Finding]:
     listed = list(themes)
     return [
         *overlaps(listed, links, language),
         *theme_rules(listed, rules, rule_ids or {}, language),
+        *related(unassigned, conditions, links, language),
         *gaps(listed, unassigned, language),
     ]

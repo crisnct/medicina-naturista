@@ -33,16 +33,19 @@ LINKED = ("condition", "herb")
 MAX_UNASSIGNED = 0.30
 MAX_THEME_SHARE = 0.10
 # 0.7, not 0.8, since 2026-12-13 (the user's decision): the same names gave 0.72 to 0.76, as their
-# vectors differ slightly from run to run, and no other grouping measured was more stable.
+# vectors differed slightly from run to run (they are cached since review D12), and no other
+# grouping measured was more stable. Kept for the measure of D12 (the user, 2026-12-16).
 MIN_STABILITY = 0.7
 MIN_SILHOUETTE = 0.0
 # The modularity on the graph of shared products: half of what the pilot of plan 2026-12-12 measured
 # (0.0465), so themes whose conditions share no products are not published.
 MIN_MODULARITY = 0.023
 # The stability: the mean ARI of the grouping of STABILITY_SAMPLES subsamples of this share against
-# the whole one (HDBSCAN on a PCA is deterministic, so seeds alone would always agree).
+# the whole one (HDBSCAN on a PCA is deterministic, so seeds alone would always agree), on the
+# dossiers both groupings put in a theme: the ARI takes the left-out ones for one more group
+# (review D12). Ten samples, as three gave a noisy mean next to the gate.
 STABILITY_SHARE = 0.9
-STABILITY_SAMPLES = 3
+STABILITY_SAMPLES = 10
 # The graph the modularity is measured on: two dossiers of a grouping are linked by the Jaccard of
 # their links when it reaches GRAPH_MIN_JACCARD, each keeping its GRAPH_NEIGHBORS strongest.
 GRAPH_MIN_JACCARD = 0.10
@@ -89,6 +92,9 @@ class GroupingQuality:
     silhouette: float
     stability: float
     modularity: float | None
+    # The standard deviation and the lowest of the stability's samples.
+    stability_spread: float = 0.0
+    stability_min: float = 1.0
 
     # A theme is never over MAX_THEME_SHARE (a bigger one is split or left out), so the share left
     # out is what keeps a grouping from leaving out too much.
@@ -112,6 +118,8 @@ class GroupingQuality:
             "largest": self.largest,
             "silhouette": round(self.silhouette, 4),
             "stability": round(self.stability, 4),
+            "stability_spread": round(self.stability_spread, 4),
+            "stability_min": round(self.stability_min, 4),
             "modularity": None if self.modularity is None else round(self.modularity, 4),
             "gates": self.gates(),
         }
@@ -320,7 +328,7 @@ def group_dossiers(
         if len(set(labels[kept].tolist())) > 1
         else 0.0
     )
-    stability = 1.0
+    stability, spread, lowest = 1.0, 0.0, 1.0
     if groups:
         chooser = np.random.default_rng(options.seed)
         scores = []
@@ -328,11 +336,16 @@ def group_dossiers(
             chosen = np.sort(
                 chooser.choice(count, size=int(count * STABILITY_SHARE), replace=False)
             )
-            sub = _themes(vectors[chosen], options).themes
-            scores.append(float(adjusted_rand_score(labels[chosen], _labels(sub, len(chosen)))))
+            whole = labels[chosen]
+            part = _labels(_themes(vectors[chosen], options).themes, len(chosen))
+            both = (whole >= 0) & (part >= 0)
+            scores.append(
+                float(adjusted_rand_score(whole[both], part[both])) if both.sum() > 1 else 0.0
+            )
             if progress is not None:
                 progress(1 + len(scores), runs)
         stability = float(np.mean(scores))
+        spread, lowest = float(np.std(scores)), float(min(scores))
     weights = np.asarray(sources, dtype=np.float64)
     quality = GroupingQuality(
         count,
@@ -345,6 +358,8 @@ def group_dossiers(
         silhouette,
         stability,
         modularity(link_graph(links), labels) if links is not None else None,
+        spread,
+        lowest,
     )
     return groups, quality
 

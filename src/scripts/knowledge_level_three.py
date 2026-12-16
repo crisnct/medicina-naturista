@@ -634,8 +634,9 @@ def build_themes(
         members = [dossier for dossier in conditions_read if dossier.sources]
         counters["undocumented"] = len(conditions_read) - len(members)
         # The grouping vectors: each condition's name embedded with the index model (plan 5.3; the
-        # stored level 4 vectors mix summaries with the start of a template). The vector server
-        # starts first, so the step shows none done for its first minute.
+        # stored level 4 vectors mix summaries with the start of a template), cached by model and
+        # text so that a run groups the same names alike (review D12). The vector server starts
+        # first, so the step shows none done for its first minute.
         prepared("names", 0, len(members))
         vectors = embed_terms(
             [grouping_text(dossier) for dossier in members],
@@ -643,6 +644,7 @@ def build_themes(
             stop,
             step("names"),
             NAME_PAGE,
+            repository,
         )
         counters["embedding_seconds_grouping"] = round(time.monotonic() - started, 1)
         previous = repository.run_themes(active.run_id) if active is not None else []
@@ -764,7 +766,7 @@ def build_themes(
             )
             for plan in plans
         ]
-        found = findings(views, grouped.unassigned, links, language, rules, rule_ids)
+        found = findings(views, grouped.unassigned, links, language, rules, rule_ids, members)
         counters["findings"] = dict(Counter(f"{finding.kind}_{finding.type}" for finding in found))
         repository.write_findings(
             run_id,

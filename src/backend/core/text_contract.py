@@ -1040,6 +1040,7 @@ TEXT_PARAMETERS: dict[str, tuple[str, ...]] = {
     "conversation.knowledge_theme_overlap": ("first", "names", "second", "shared"),
     "conversation.knowledge_theme_gap_no_dedicated_chapter": ("count", "members", "name", "names"),
     "conversation.knowledge_theme_gap_unassigned": ("count", "names"),
+    "conversation.knowledge_theme_related": ("name", "names"),
     "conversation.knowledge_rule_helps_property": (
         "body",
         "body_products",

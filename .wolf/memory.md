@@ -6606,3 +6606,8 @@ description: chronological action log per session, consolidated weekly
 | 14:29 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~303 |
 | 14:39 | Edited src/backend/ai/knowledge_rules.py | modified stated_uses() | ~161 |
 | 14:42 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | " cu o concluzie rara trec" → " cu o concluzie rara trec" | ~429 |
+<!-- session:MmU2MjJiNGMtMjViYS00YjQ5LWFkYTAtYzVmZjVlNGU0MGU0 -->
+| 2026-12-16T12:45:51.504Z | Analysis and plan for a new learning level L8 (bioactive substances per product with amounts, from deepseek-flash): measured the L3 graph, the catalog and Dr. Duke coverage, ran two 25-product probes, wrote the plan with the user's decisions D1-D8 | aiPlans/2026-12-15-nivel-l8-substante-bioactive.md,.wolf/agent-memory/l8_bioactive_substances.md,.wolf/agent-memory/MEMORY.md | No code changed; probe 2 matched Dr. Duke for 85% of plant amounts within 3x; plan not implemented |
+| 14:51 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~423 |
+| 14:52 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~13 |
+| 14:52 | Edited aiPlans/2026-12-15-revizuire-l0-l7-constatari.md | inline fix | ~72 |

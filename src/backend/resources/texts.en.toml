@@ -1180,6 +1180,8 @@ knowledge_theme_overlap = "The themes \"{first}\" and \"{second}\" share {shared
 knowledge_theme_gap_no_dedicated_chapter = "In the theme \"{name}\", {count} of {members} conditions have no dedicated chapter: {names}."
 # Parameters: count, names
 knowledge_theme_gap_unassigned = "{count} conditions fit no theme: {names}."
+# Parameters: name, names
+knowledge_theme_related = "\"{name}\" fits no theme, but shares characteristic products with these conditions (how many in brackets): {names}."
 # Parameters: body, body_products, documents, lift, products, target
 knowledge_rule_helps_property = "The products with the property \"{body}\" help with {target}: {products} of {body_products} products, {documents} documents, lift {lift}."
 # Parameters: body, body_products, documents, lift, products, target
