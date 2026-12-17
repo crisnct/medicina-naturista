@@ -51,6 +51,9 @@ class MessageClassification(BaseModel):
     # A top by the products' bioactive substances with this activity (level 8); never the model's
     # decision, only explicit_herb_top's.
     top_property: TopProperty | None = None
+    # A top by the content of one named substance (level 8), as the message wrote it; the answer
+    # looks it up in the published run. Never the model's decision, only explicit_herb_top's.
+    top_substance: str | None = Field(default=None, min_length=1, max_length=80)
     needs_clarification: bool = False
 
     @model_validator(mode="after")
@@ -67,6 +70,7 @@ class MessageClassification(BaseModel):
                 self.top_condition,
                 self.top_clarification,
                 self.top_property,
+                self.top_substance,
             )
         ):
             raise ValueError("top_count is only valid for top_plante")
@@ -329,6 +333,32 @@ def _top_activity(domain: str) -> TopProperty | None:
     return activity if not _TOP_ACTIVITY_WORDS.sub(" ", rest).strip() else None
 
 
+# "plante cu cea mai mare concentratie de citral", "produse bogate in geranial", "plants with the
+# highest content of citral": the substance is whatever follows, looked up in the published run
+# later (no catalog I/O here). Normalized text, so no diacritics.
+_TOP_SUBSTANCE = re.compile(
+    r"(?:(?:plante(?:le)?|produse(?:le)?|herbs|plants|products)\s+)?"
+    r"(?:(?:cu\s+)?ce[al]\s+mai\s+(?:mare|multa?)\s+(?:concentratie|cantitate|continut|procent)"
+    r"(?:\s+(?:de|din))?"
+    r"|(?:cu\s+)?cel\s+mai\s+mult"
+    r"|bogat[ae]\s+in"
+    r"|(?:with\s+)?(?:the\s+)?(?:highest|largest|most)\s+(?:concentration|content|amount)"
+    r"(?:\s+of)?"
+    r"|rich\s+in)"
+    r"\s+(?:de\s+)?(.+?)(?:\s+te rog)?"
+)
+
+
+# The substance a top's subject asks the content of, as written; for everyone (the user,
+# 2026-12-17), unlike the top by an activity.
+def _top_substance(domain: str) -> str | None:
+    match = _TOP_SUBSTANCE.fullmatch(domain)
+    if match is None:
+        return None
+    substance = match[1].strip()
+    return substance if 1 <= len(substance) <= 80 else None
+
+
 def explicit_herb_top(
     message: str, context: dict[str, object], *, for_condition: bool = False
 ) -> MessageClassification | None:
@@ -401,6 +431,9 @@ def explicit_herb_top(
         if re.fullmatch(r"[+-]?\d+", raw_count)
         else None
     )
+    substance = None if for_condition else _top_substance(domain or "")
+    if substance is not None and count is not None and 1 <= count <= 10000:
+        return MessageClassification(intent="top_plante", top_count=count, top_substance=substance)
     domain = re.sub(r"^de | te rog$", "", domain or "")
     domain = re.sub(
         r"\b(care|sunt|cele|mai|recomandate|utile|bune|folosite|eficiente|populare)\b", "", domain

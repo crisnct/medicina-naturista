@@ -531,6 +531,8 @@ example_top_flu_label = "📋 Top 10 products for flu"
 example_top_flu_query = "Top 10 natural products for flu"
 example_top_antibacterial_label = "🧪 Top 10 antibacterial plants"
 example_top_antibacterial_query = "Top 10 antibacterial plants"
+example_top_citral_label = "🍋 Top 10 plants with citral"
+example_top_citral_query = "Top 10 plants with the highest concentration of citral"
 example_top_essential_oils_label = "🌿 Top 10 essential oils"
 example_top_essential_oils_query = "Top 10 essential oils"
 example_top_amino_acids_label = "🧬 Top 5 amino acids"
@@ -1246,18 +1248,27 @@ herb_ranking_empty = "There are no products with exclusively favorable mentions 
 herb_ranking_available = "{count} products with a positive score are available out of {requested} requested."
 # Parameters: activity, count
 substance_top_title = "### Top {count} products by their content of substances with {activity} activity"
-substance_top_notice = "An AI model's knowledge, unverified; it shows content, not efficacy. The score is the sum, in percent of the product (per gram of product), of the substances both answers of the model named (\"2 of 2\"). The effect concentrations were measured in the laboratory and are not doses."
+substance_top_notice = "An AI model's knowledge, unverified; it shows content, not efficacy. The score is the sum, in percent of the product (per gram of product), of the substances both answers of the model named. The effect concentrations were measured in the laboratory and are not doses."
 # Parameters: count, requested
 substance_top_available = "{count} products are available out of {requested} requested."
 # Parameters: activity
 substance_top_empty = "No product has substances with {activity} activity that both answers of the model named."
-# Parameters: category, latin, name, position, score, sources
-substance_top_entry = "{position}. **{name}**{latin} · {category} · score {score}{sources}"
+# Parameters: latin, name, position, score, sources
+substance_top_entry = "{position}. **{name}**{latin} · score {score}{sources}"
 substance_top_in_sources = " · also in the sources"
 # Parameters: amount, effects, name, part
-substance_top_substance = "– {name} ({part}): {amount}% · 2 of 2{effects}"
+substance_top_substance = "– {name} ({part}): {amount}%{effects}"
 # Parameters: effect
 substance_top_effect = " · {effect}, in the laboratory"
+# Parameters: count, substance
+substance_content_title = "### Top {count} products by their content of {substance}"
+substance_content_notice = "An AI model's knowledge, unverified; it shows content, not efficacy. The amount is in percent of the product (per gram of product), only for the products where both answers of the model named the substance."
+# Parameters: substance
+substance_content_empty = "No product has {substance} named by both answers of the model."
+# Parameters: substance
+substance_content_unknown = "I do not know the substance \"{substance}\" in the level 8 data. Try its name in Romanian or English, for example citral, geranial or limonene."
+# Parameters: amount, latin, name, part, position
+substance_content_entry = "{position}. **{name}**{latin} · {amount}% ({part})"
 # Parameters: amount, measure, test, unit
 substance_effect = "{measure} {amount} {unit}, {test}"
 substance_activity_antibacterial = "antibacterial"

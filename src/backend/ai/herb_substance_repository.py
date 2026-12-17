@@ -145,6 +145,47 @@ def activity_rows(connection: Connection, run_id: int, activity: str) -> list[Ac
     return found
 
 
+# The distinct substances of a run as (key, English name, Romanian name); the key is the normalized
+# English name.
+def substance_names(connection: Connection, run_id: int) -> list[tuple[str, str, str]]:
+    rows = connection.execute(
+        "SELECT substance_key, name_en, name_ro FROM herb_substances WHERE run_id = %s", (run_id,)
+    ).fetchall()
+    return [(str(key), str(name_en), str(name_ro)) for key, name_en, name_ro in rows]
+
+
+# Every product that holds one substance with both answers naming it (a product holds a substance
+# once, in one part); the caller ranks. No activity is asked, so `effects` is empty.
+def content_rows(connection: Connection, run_id: int, substance_key: str) -> list[ActivityRow]:
+    rows = connection.execute(
+        """
+        SELECT c.herb_id, h.ro, h.en, COALESCE(h.latin, ''), h.category, s.name_en, s.name_ro,
+               c.part, c.product_percent_min, c.product_percent_max
+        FROM herb_substance_contents c
+        JOIN herb_substances s USING (run_id, substance_key)
+        JOIN herbs h ON h.id = c.herb_id
+        WHERE c.run_id = %s AND c.substance_key = %s AND c.answers = %s
+        """,
+        (run_id, substance_key, len(SAMPLES)),
+    ).fetchall()
+    return [
+        ActivityRow(
+            int(herb_id),
+            str(ro),
+            str(en),
+            str(latin),
+            str(category),
+            str(name_en),
+            str(name_ro),
+            str(part),
+            float(low),
+            float(high),
+            (),
+        )
+        for herb_id, ro, en, latin, category, name_en, name_ro, part, low, high in rows
+    ]
+
+
 # A run's figures: the products it asked about, those with at least one substance and the distinct
 # substances.
 def run_figures(connection: Connection, run_id: int) -> tuple[int, int, int]:

@@ -2252,7 +2252,8 @@ p.source-important {
     border-radius: 14px 14px 0 0;
     background: var(--nature-surface);
 }
-.admin-card-header .gpu-temperature { padding: 4px 10px; border-radius: 8px; box-shadow: none; }
+.admin-card-header .gpu-temperature { padding: 2px 8px; border-radius: 8px; box-shadow: none; font-size: 11px; }
+.admin-resources .admin-card-header h2 { font-size: 14px; }
 .admin-models { font-size: 13px; line-height: 1.35; }
 .admin-models .local-models-group:first-child h3 { margin-top: 0; }
 .admin-learning > .learning-note { margin: 0 0 12px; }

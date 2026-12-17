@@ -554,6 +554,8 @@ example_top_flu_label = "📋 Top 10 produse pentru gripă"
 example_top_flu_query = "Top 10 produse naturiste pentru gripa"
 example_top_antibacterial_label = "🧪 Top 10 plante antibacteriene"
 example_top_antibacterial_query = "Top 10 plante antibacteriene"
+example_top_citral_label = "🍋 Top 10 plante cu citral"
+example_top_citral_query = "Top 10 plante cu cea mai mare concentrație de citral"
 example_top_essential_oils_label = "🌿 Top 10 uleiuri esențiale"
 example_top_essential_oils_query = "Top 10 uleiuri esențiale"
 example_top_amino_acids_label = "🧬 Top 5 aminoacizi"
@@ -1280,18 +1282,27 @@ herb_ranking_empty = "Nu există produse cu mențiuni favorabile exclusive pentr
 herb_ranking_available = "Sunt disponibile {count} produse cu scor pozitiv din cele {requested} solicitate."
 # Parameters: activity, count
 substance_top_title = "### Top {count} produse după conținutul de substanțe cu activitate {activity}"
-substance_top_notice = "Cunoștințe ale unui model AI, neverificate; arată conținutul, nu eficiența. Scorul este suma, în procente din produs (pe gram de produs), a substanțelor numite de ambele răspunsuri ale modelului („2 din 2”). Concentrațiile de efect sunt măsurate în laborator și nu sunt doze."
+substance_top_notice = "Cunoștințe ale unui model AI, neverificate; arată conținutul, nu eficiența. Scorul este suma, în procente din produs (pe gram de produs), a substanțelor numite de ambele răspunsuri ale modelului. Concentrațiile de efect sunt măsurate în laborator și nu sunt doze."
 # Parameters: count, requested
 substance_top_available = "Sunt disponibile {count} produse din cele {requested} solicitate."
 # Parameters: activity
 substance_top_empty = "Nu există produse cu substanțe cu activitate {activity} numite de ambele răspunsuri ale modelului."
-# Parameters: category, latin, name, position, score, sources
-substance_top_entry = "{position}. **{name}**{latin} · {category} · scor {score}{sources}"
+# Parameters: latin, name, position, score, sources
+substance_top_entry = "{position}. **{name}**{latin} · scor {score}{sources}"
 substance_top_in_sources = " · și în surse"
 # Parameters: amount, effects, name, part
-substance_top_substance = "– {name} ({part}): {amount}% · 2 din 2{effects}"
+substance_top_substance = "– {name} ({part}): {amount}%{effects}"
 # Parameters: effect
 substance_top_effect = " · {effect}, în laborator"
+# Parameters: count, substance
+substance_content_title = "### Top {count} produse după conținutul de {substance}"
+substance_content_notice = "Cunoștințe ale unui model AI, neverificate; arată conținutul, nu eficiența. Cantitatea este în procente din produs (pe gram de produs), doar pentru produsele în care ambele răspunsuri ale modelului au numit substanța."
+# Parameters: substance
+substance_content_empty = "Nu există produse în care ambele răspunsuri ale modelului să fi numit substanța {substance}."
+# Parameters: substance
+substance_content_unknown = "Nu cunosc substanța „{substance}” în datele nivelului L8. Încearcă numele ei în română sau în engleză, de exemplu citral, geranial sau limonen."
+# Parameters: amount, latin, name, part, position
+substance_content_entry = "{position}. **{name}**{latin} · {amount}% ({part})"
 # Parameters: amount, measure, test, unit
 substance_effect = "{measure} {amount} {unit}, {test}"
 substance_activity_antibacterial = "antibacteriană"

@@ -696,6 +696,8 @@ export const TEXT_PARAMETERS = {
   "interface.example_top_flu_query": [],
   "interface.example_top_antibacterial_label": [],
   "interface.example_top_antibacterial_query": [],
+  "interface.example_top_citral_label": [],
+  "interface.example_top_citral_query": [],
   "interface.example_top_essential_oils_label": [],
   "interface.example_top_essential_oils_query": [],
   "interface.example_top_amino_acids_label": [],

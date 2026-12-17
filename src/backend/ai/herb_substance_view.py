@@ -16,6 +16,7 @@ from psycopg import Connection
 from psycopg_pool import PoolTimeout
 
 from backend.ai import db
+from backend.ai.conditions import _normalize
 from backend.ai.herb_repository import catalog_snapshot
 from backend.ai.herb_substance_repository import (
     ActivityRow,
@@ -23,10 +24,12 @@ from backend.ai.herb_substance_repository import (
     activity_counts,
     activity_rows,
     composition,
+    content_rows,
     run_figures,
     source_products,
+    substance_names,
 )
-from backend.ai.herb_substances import activity_score
+from backend.ai.herb_substances import activity_score, central_amount
 from backend.ai.index_state import IndexUnavailable
 from backend.ai.knowledge_dossier_body import Section, section, text_node
 from backend.core.contracts import SubstanceTopProduct, SubstanceTopSubstance
@@ -164,6 +167,50 @@ def list_substance_top(count: int, activity: TopProperty) -> list[SubstanceTopPr
         ),
     )
     return [_top_product(found, found[0].ro in named) for found in ranked[:count]]
+
+
+# The substance a request names, by its normalized English or Romanian name; None when the run
+# holds no substance of that name (no near match is guessed).
+def _resolve_substance(connection: Connection, run_id: int, asked: str) -> tuple[str, str] | None:
+    wanted = _normalize(asked)
+    if not wanted:
+        return None
+    for key, name_en, name_ro in substance_names(connection, run_id):
+        if wanted in (_normalize(key), _normalize(name_en), _normalize(name_ro)):
+            return key, _name(name_ro, name_en)
+    return None
+
+
+# The products holding most of one substance, the largest central amount first, over every
+# category, with the substance's display name; only substances both answers named count (the
+# user, 2026-12-17). The name is None when the run does not know the substance, the list empty when
+# no product holds it that way; the whole result None when no level 8 run is published. For everyone.
+def list_substance_content_top(
+    count: int, substance: str
+) -> tuple[str | None, list[SubstanceTopProduct]] | None:
+    if type(count) is not int or not 1 <= count <= 10000:
+        raise ValueError("INVALID_HERB_TOP_COUNT")
+    try:
+        with (
+            db.get_pool().connection(timeout=remaining_timeout(5.0)) as connection,
+            connection.transaction(),
+        ):
+            connection.execute(
+                "SELECT set_config('statement_timeout', %s, true)",
+                (str(max(1, int(remaining_timeout(10.0) * 1000))),),
+            )
+            run_id = active_run(connection)
+            if run_id is None:
+                return None
+            found = _resolve_substance(connection, run_id, substance)
+            if found is None:
+                return None, []
+            key, name = found
+            rows = content_rows(connection, run_id, key)
+    except (psycopg.Error, PoolTimeout):
+        raise IndexUnavailable("INDEX_UNAVAILABLE") from None
+    rows.sort(key=lambda row: (-central_amount(row.percent_min, row.percent_max), row.ro))
+    return name, [_top_product([row], False) for row in rows[:count]]
 
 
 # One line per substance of a product: its name, part, content and how many answers named it; in

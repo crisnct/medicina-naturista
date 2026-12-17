@@ -39,6 +39,7 @@ from backend.core.contracts import (
     Evidence,
     IdentifiedCondition,
     IdentifyCondition,
+    ListSubstanceContentTop,
     ListSubstanceTop,
     ListTopHerbs,
     ListTopHerbsForCondition,
@@ -339,6 +340,8 @@ class ConversationService:
     top_herbs_for_condition: ListTopHerbsForCondition | None = None
     # The top by bioactive substances (level 8); None answers that the catalog is unavailable.
     top_substances: ListSubstanceTop | None = None
+    # The top by one named substance's content (level 8), for everyone.
+    top_substance_content: ListSubstanceContentTop | None = None
     substance_knowledge: LookupSubstanceKnowledge | None = None
     product_composition: LookupProductComposition | None = None
     # Database safety messages of the recommended products; None leaves them out.
@@ -888,7 +891,6 @@ class ConversationService:
             lines.append(
                 tr("conversation.substance_top_available", count=len(products), requested=count)
             )
-        categories = category_labels()
         for position, product in enumerate(products, 1):
             name = product["name"]
             latin = product["latin"]
@@ -900,7 +902,6 @@ class ConversationService:
                     latin=f" ({latin.title()})"
                     if latin and latin.casefold() != name.casefold()
                     else "",
-                    category=categories[product["category"]],
                     score=product["score"],
                     sources=tr("conversation.substance_top_in_sources")
                     if product["inSources"]
@@ -923,12 +924,78 @@ class ConversationService:
         notices.append(text_message("assistant", "\n".join(lines)))
         return self._commit_route(operation, notices)
 
+    # The top of the products by their content of one named substance (level 8, the user,
+    # 2026-12-17), for everyone: only substances both answers of the model named, labelled as a
+    # model's knowledge.
+    def _route_substance_content_top(
+        self,
+        operation: SessionOperation,
+        count: int,
+        substance: str,
+        notices: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        found = None
+        if self.top_substance_content is not None:
+            with operation_budget(self.budget(operation)):
+                found = self.top_substance_content(count, substance)
+            self.store.checkpoint(operation)
+        if found is None:
+            raise ApplicationError(
+                "HERB_CATALOG_UNAVAILABLE", tr("conversation.herb_catalog_unavailable"), 503
+            )
+        name, products = found
+        if name is None:
+            notices.append(
+                text_message(
+                    "assistant", tr("conversation.substance_content_unknown", substance=substance)
+                )
+            )
+            return self._commit_route(operation, notices)
+        if not products:
+            notices.append(
+                text_message(
+                    "assistant", tr("conversation.substance_content_empty", substance=name)
+                )
+            )
+            return self._commit_route(operation, notices)
+        lines = [
+            tr("conversation.substance_content_title", count=len(products), substance=name),
+            "",
+            tr("conversation.substance_content_notice"),
+        ]
+        if len(products) < count:
+            lines.append(
+                tr("conversation.substance_top_available", count=len(products), requested=count)
+            )
+        for position, product in enumerate(products, 1):
+            product_name = product["name"]
+            latin = product["latin"]
+            amount = product["substances"][0]
+            lines.append(
+                tr(
+                    "conversation.substance_content_entry",
+                    position=position,
+                    name=product_name[:1].upper() + product_name[1:],
+                    latin=f" ({latin.title()})"
+                    if latin and latin.casefold() != product_name.casefold()
+                    else "",
+                    part=amount["part"],
+                    amount=amount["amount"],
+                )
+            )
+        notices.append(text_message("assistant", "\n".join(lines)))
+        return self._commit_route(operation, notices)
+
     def _route_top_herbs(
         self,
         operation: SessionOperation,
         decision: MessageClassification,
         notices: list[dict[str, Any]],
     ) -> dict[str, Any]:
+        if decision.top_substance is not None and decision.top_count is not None:
+            return self._route_substance_content_top(
+                operation, decision.top_count, decision.top_substance, notices
+            )
         if decision.top_property is not None and decision.top_count is not None:
             return self._route_substance_top(
                 operation, decision.top_count, decision.top_property, notices

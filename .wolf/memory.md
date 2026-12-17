@@ -2524,3 +2524,40 @@ description: chronological action log per session, consolidated weekly
 | 16:14 | Edited aiPlans/2026-12-16-pagina-administrare.md | 1→2 lines | ~33 |
 <!-- session:MWI1MjUwNTEtMzNmNC00MzRmLWI0NWMtZjhjNjc0MTA2YWYw -->
 | 2026-12-17T14:20:18.671Z | Implemented plan 2026-12-16: the four admin windows and the GPU/RAM block became cards of one administration page (#/admin, own tab) opened from a new Administration section above the local models window; texts, README, AGENTS.md, diagrams and agent memory updated. No backend behaviour change. | src/frontend/components/AdminPage.tsx,src/frontend/components/AdminSection.tsx,src/frontend/components/AdminCard.tsx,src/frontend/components/LocalModelsList.tsx,src/frontend/components/HostUsage.tsx,src/frontend/lib/adminPage.ts,src/frontend/components/LearningControl.tsx,src/frontend/components/SourcesControl.tsx,src/frontend/components/AccessControl.tsx,src/frontend/components/StudyCacheControl.tsx,src/frontend/components/LocalModelsDock.tsx,src/frontend/main.tsx,src/frontend/styles.css,src/backend/resources/texts.ro.toml,src/backend/resources/texts.en.toml,README.md,AGENTS.md | typecheck, manage_texts and ruff pass; npm run build fails on the known Windows esbuild temp-folder trap; frontend tests not run (the user's); checked visually with mocked API data only; not deployed |
+
+## Session: 2026-12-17 16:47
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 16:48 | Edited src/backend/resources/texts.ro.toml | inline fix | ~20 |
+| 16:48 | Edited src/backend/resources/texts.ro.toml | 2→2 lines | ~35 |
+| 16:48 | Edited src/backend/resources/texts.ro.toml | "– {name} ({part}): {amoun" → "– {name} ({part}): {amoun" | ~18 |
+| 16:48 | Edited src/backend/resources/texts.en.toml | inline fix | ~17 |
+| 16:48 | Edited src/backend/resources/texts.en.toml | 2→2 lines | ~35 |
+| 16:48 | Edited src/backend/resources/texts.en.toml | "– {name} ({part}): {amoun" → "– {name} ({part}): {amoun" | ~18 |
+| 16:48 | Edited src/backend/core/conversation.py | modified enumerate() | ~37 |
+| 16:48 | Edited src/backend/core/conversation.py | 2→1 lines | ~13 |
+| 16:48 | Edited src/frontend/styles.css | CSS: font-size, font-size | ~50 |
+| 16:48 | Edited src/frontend/components/GpuTemperature.tsx | CSS: context, hot | ~419 |
+| 16:48 | Edited src/frontend/components/GpuTemperature.tsx | added 1 import(s) | ~70 |
+| 16:51 | Edited src/backend/ai/herb_substance_repository.py | modified substance_names() | ~493 |
+| 16:52 | Edited src/backend/ai/herb_substance_view.py | added error handling | ~653 |
+| 16:52 | Edited src/backend/ai/herb_substance_view.py | 5→8 lines | ~60 |
+| 16:52 | Edited src/backend/core/conversation.py | modified _route_substance_content_top() | ~780 |
+| 16:52 | Edited src/backend/core/conversation.py | 1→5 lines | ~89 |
+| 16:52 | Edited src/backend/core/conversation.py | 2→4 lines | ~61 |
+| 16:53 | Edited src/backend/core/conversation.py | 1→2 lines | ~15 |
+| 16:53 | Edited src/backend/core/contracts.py | 1→4 lines | ~109 |
+| 16:53 | Edited src/backend/web/dependencies.py | 2→3 lines | ~20 |
+| 16:53 | Edited src/backend/web/dependencies.py | 2→3 lines | ~40 |
+| 16:53 | Edited src/backend/web/main.py | 2→3 lines | ~29 |
+| 16:53 | Edited src/backend/web/main.py | 1→2 lines | ~44 |
+| 16:53 | Edited src/backend/ai/message_classification.py | 2→5 lines | ~101 |
+| 16:53 | Edited src/backend/ai/message_classification.py | 3→4 lines | ~28 |
+| 16:53 | Edited src/backend/ai/message_classification.py | modified _top_substance() | ~346 |
+| 16:53 | Edited src/backend/ai/message_classification.py | 2→5 lines | ~93 |
+| 16:53 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~54 |
+| 16:54 | Edited src/backend/resources/texts.en.toml | 1→3 lines | ~55 |
+| 16:54 | Edited src/backend/resources/texts.ro.toml | expanded (+9 lines) | ~242 |
+| 16:54 | Edited src/backend/resources/texts.en.toml | expanded (+9 lines) | ~232 |
+| 16:54 | Edited src/frontend/components/Composer.tsx | CSS: text | ~53 |

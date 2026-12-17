@@ -15,6 +15,7 @@ from backend.core.contracts import (
     EmailProtocol,
     EstimateReportDuration,
     IdentifyCondition,
+    ListSubstanceContentTop,
     ListSubstanceTop,
     ListTopHerbs,
     ListTopHerbsForCondition,
@@ -72,6 +73,7 @@ class Dependencies:
     top_herbs_for_condition: ListTopHerbsForCondition | None = None
     # The top by bioactive substances (level 8); None reads the published run.
     top_substances: ListSubstanceTop | None = None
+    top_substance_content: ListSubstanceContentTop | None = None
     substance_knowledge: LookupSubstanceKnowledge | None = None
     product_composition: LookupProductComposition | None = None
     herb_safety: LookupHerbSafety | None = None

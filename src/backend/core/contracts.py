@@ -658,6 +658,9 @@ class SubstanceTopProduct(TypedDict):
 # The top of the catalog products by their content of substances with one activity; None when no
 # level 8 run is published.
 ListSubstanceTop = Callable[[int, TopProperty], list[SubstanceTopProduct] | None]
+# The top of the catalog products by their content of one named substance: the substance's display
+# name (None when the run does not know it) and the products; None when no level 8 run is published.
+ListSubstanceContentTop = Callable[[int, str], tuple[str | None, list[SubstanceTopProduct]] | None]
 # The chat's answer to a request for level 8, optionally about a product; None when no level 8 run
 # is published.
 LookupSubstanceKnowledge = Callable[[str | None], str | None]
