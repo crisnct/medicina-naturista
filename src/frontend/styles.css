@@ -1953,8 +1953,8 @@ p.source-important {
 .resource-check-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 @media (prefers-reduced-motion: reduce) { .model-warmup-spinner { animation: none; } }
 
-/* The local AI models in memory, with the admin's learning button above them: fixed at the lower
-   right, outside the 640 px column. */
+/* The local AI models in memory, with the admin's link to the administration page above them: fixed
+   at the lower right, outside the 640 px column. */
 .local-dock-stack {
     position: fixed;
     right: 12px;
@@ -1975,8 +1975,9 @@ p.source-important {
     border: 1px solid var(--nature-border);
     box-shadow: 0 3px 12px rgb(36 51 46 / .12);
 }
-/* The GPU temperature above the stack, coloured by band: green up to 50 °C, yellow to 60, red to
-   70, and above 70 a bright red that pulses (also when the system asks for less motion). */
+/* The GPU temperature in the corner of the resources card, coloured by band: green up to 50 °C,
+   yellow to 60, red to 70, and above 70 a bright red that pulses (also when the system asks for
+   less motion). */
 .gpu-temperature {
     display: inline-flex;
     align-items: center;
@@ -2003,28 +2004,11 @@ p.source-important {
     0%, 100% { background-color: #ff1a1a; box-shadow: 0 0 0 0 rgb(255 26 26 / .6); }
     50% { background-color: #b30000; box-shadow: 0 0 0 6px rgb(255 26 26 / 0); }
 }
-/* One card: the temperature on top as a coloured band, under it the RAM and VRAM in use, each
-   with a thin bar. */
-.host-usage {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    padding: 5px;
-    border: 1px solid var(--nature-border);
-    border-radius: 10px;
-    background: var(--nature-surface);
-    box-shadow: 0 3px 12px rgb(36 51 46 / .12);
-    font-family: var(--font-ui);
-    font-size: 12px;
-    color: var(--nature-text);
-}
-/* Taller in the learning popup's title row; the text keeps its size. */
-.learning-dialog-header .gpu-temperature { gap: 5px; padding: 5px 10px; border-radius: 8px; font-size: 13px; }
-.host-usage .gpu-temperature { display: flex; border-radius: 7px; box-shadow: none; }
-.host-memory:last-child { padding-bottom: 2px; }
-.host-memory { display: flex; flex-direction: column; gap: 2px; padding: 0 4px; }
-.host-memory-text { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.host-memory-bar { display: block; height: 4px; border-radius: 999px; background: var(--nature-soft); overflow: hidden; }
+/* The resources card: the RAM and VRAM in use, each with a bar. */
+.host-usage { display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
+.host-memory { display: flex; flex-direction: column; gap: 4px; }
+.host-memory-text { font-variant-numeric: tabular-nums; }
+.host-memory-bar { display: block; height: 8px; border-radius: 999px; background: var(--nature-soft); overflow: hidden; }
 .host-memory-bar > span { display: block; height: 100%; background: var(--nature-primary); }
 .local-models-dock {
     max-height: min(45vh, 320px);
@@ -2176,7 +2160,8 @@ p.source-important {
     color: var(--nature-muted);
 }
 
-/* The admin's multilevel learning: the button above the local models and its window of levels. */
+/* The admin's link to the administration page, above the local models, and the multilevel
+   learning's table of levels. */
 .learning-button {
     display: inline-flex;
     align-items: center;
@@ -2189,7 +2174,12 @@ p.source-important {
     cursor: pointer;
 }
 .learning-button:hover { background: var(--nature-soft); }
-/* While a level learns, the button pulses in that level's colour: from its row's background to a
+.admin-section { text-decoration: none; }
+.admin-section-line { font-size: 11px; font-weight: 600; color: var(--nature-text); }
+/* A failed level or source, while the administration page is closed. */
+.admin-section-failed, .admin-section-failed:hover { border-color: var(--nature-danger); background: #fde7e5; }
+.admin-section-failed .learning-button-title { color: var(--nature-danger); }
+/* While a level learns, the link pulses in that level's colour: from its row's background to a
    deeper tint of it, with a glow of its edge colour; also when the system asks for less motion
    (the admin's choice). */
 .learning-button-l0 { --learning-calm: #eceff3; --learning-peak: #d9dee6; --learning-edge: #6b7785; }
@@ -2218,38 +2208,103 @@ p.source-important {
 .learning-button-text { display: flex; flex-direction: column; min-width: 0; }
 .learning-button-title { font-weight: 700; color: var(--nature-primary); }
 .learning-button-state { font-size: 11px; color: var(--nature-muted); overflow-wrap: anywhere; }
-.learning-dialog {
-    width: min(880px, calc(100vw - 32px));
-    max-height: calc(100vh - 32px);
-    padding: 20px 24px;
-    border: 1px solid var(--nature-border);
-    border-radius: 14px;
-    background: var(--nature-surface);
+/* The administration page (#/admin, its own tab): the multilevel learning on the left; the host's
+   resources, the local models, the new sources and the cache with the users' access on the right.
+   Below 1100 px everything is one column, in that order. */
+.admin-page {
+    max-width: 1800px;
+    margin: 0 auto;
     color: var(--nature-text);
     font-family: var(--font-ui);
     font-size: 14px;
     line-height: 1.4;
 }
-/* Open, the dialog is a column: the title, the note and the buttons at the bottom stay in place; the
-   messages and the table scroll together. */
-.learning-dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
-.learning-dialog[open] > * { flex-shrink: 0; }
-.learning-dialog[open] > .learning-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
-/* The messages and the table scroll together; the column names stick to the top of that area. */
-.learning-scroll > .learning-alert, .learning-scroll > .learning-info { margin: 0 0 10px; }
-.learning-scroll > .learning-table-wrap { overflow: visible; }
-.learning-table thead th { position: sticky; top: 0; z-index: 1; background: var(--nature-surface); }
-.learning-dialog-footer { border-top: 1px solid var(--nature-border); }
-.learning-dialog::backdrop { background: rgb(0 0 0 / .5); }
-.learning-dialog button { font-family: inherit; }
-/* The title row stays on top while the dialog's content scrolls under it; the negative margins
-   let its background cover the dialog's padding. */
-.learning-dialog-header {
-    position: sticky; top: -20px; z-index: 5;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    margin: -20px -24px 0; padding: 20px 24px 10px;
-    border-bottom: 1px solid var(--nature-border);
+.admin-page button { font-family: inherit; }
+.admin-page-refused { max-width: 640px; padding-top: 48px; text-align: center; font-size: 17px; }
+.admin-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 16px; }
+.admin-header h1 { margin: 0; color: var(--nature-primary); font-size: 24px; line-height: 1.25; }
+.admin-badge {
+    padding: 2px 12px;
+    border: 1px solid var(--chip-border);
+    border-radius: 999px;
+    color: var(--nature-primary);
+    background: var(--chip-bg);
+    font-size: 12px;
+    font-weight: 700;
+}
+.admin-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: 16px; }
+.admin-grid-one { grid-template-columns: minmax(0, 1fr); }
+.admin-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.admin-side-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: start; gap: 16px; }
+.admin-card {
+    min-width: 0;
+    padding: 16px 20px 18px;
+    border: 1px solid var(--nature-border);
+    border-radius: 14px;
     background: var(--nature-surface);
+    box-shadow: 0 3px 12px rgb(36 51 46 / .08);
+}
+/* The title row's background reaches the card's edges, for the colour of the level learning now. */
+.admin-card-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin: -16px -20px 12px; padding: 14px 20px 10px;
+    border-bottom: 1px solid var(--nature-border);
+    border-radius: 14px 14px 0 0;
+    background: var(--nature-surface);
+}
+.admin-card-header .gpu-temperature { padding: 4px 10px; border-radius: 8px; box-shadow: none; }
+.admin-models { font-size: 13px; line-height: 1.35; }
+.admin-models .local-models-group:first-child h3 { margin-top: 0; }
+.admin-learning > .learning-note { margin: 0 0 12px; }
+/* The level table reads the width of its card, not of the screen (see the container rules below). */
+.admin-learning { container-type: inline-size; }
+/* Not a scroll area here, or the list of documents under level 0 would be cut at its edge. */
+.admin-learning .learning-table-wrap { overflow: visible; }
+.learning-scroll > .learning-alert, .learning-scroll > .learning-info { margin: 0 0 10px; }
+.learning-footer { border-top: 1px solid var(--nature-border); }
+/* The new sources scroll inside their card, under the line of the batch, so the card below stays
+   in reach; the room beside the scroll bar is kept also when there is nothing to scroll. */
+.admin-sources > .learning-scroll { max-height: 70vh; overflow: auto; padding-right: 16px; scrollbar-gutter: stable; }
+.admin-sources-over { outline: 3px dashed var(--nature-primary); outline-offset: -8px; }
+/* The cache and the users' access: two tabs on one card, each with its number. */
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; border-bottom: 1px solid var(--nature-border); }
+.admin-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: -1px;
+    padding: 8px 14px;
+    border: 1px solid transparent;
+    border-bottom: 0;
+    border-radius: 10px 10px 0 0;
+    color: var(--nature-muted);
+    background: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.admin-tab:hover { background: var(--nature-soft); }
+.admin-tab[aria-selected="true"] { border-color: var(--nature-border); color: var(--nature-primary); background: var(--nature-surface); box-shadow: inset 0 3px 0 var(--nature-primary); }
+.admin-tab:focus-visible { outline: 3px solid var(--nature-focus); outline-offset: 2px; }
+.admin-count {
+    min-width: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    color: #fff;
+    background: var(--nature-primary);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1100px) {
+    .admin-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+    .admin-side-top { grid-template-columns: minmax(0, 1fr); }
+    .admin-card { padding: 12px 12px 14px; }
+    .admin-card-header { margin: -12px -12px 10px; padding: 10px 12px 8px; }
+    .admin-header h1 { font-size: 20px; }
 }
 .learning-header-l0 { --learning-calm: #eceff3; --learning-peak: #d9dee6; }
 .learning-header-l1 { --learning-calm: #eef3e3; --learning-peak: #dbe7c4; }
@@ -2262,7 +2317,7 @@ p.source-important {
 .learning-header-l8 { --learning-calm: #f4ede4; --learning-peak: #e8d9c6; }
 .learning-header-formula { --learning-calm: #e4f3f2; --learning-peak: #c3e4e2; }
 .learning-header-active { animation: learning-row-pulse 1.6s ease-in-out infinite; }
-.learning-dialog-header h2 { margin: 0; color: var(--nature-primary); font-size: 20px; line-height: 1.3; }
+.admin-card-header h2 { margin: 0; color: var(--nature-primary); font-size: 18px; line-height: 1.3; }
 .learning-dialog-close {
     width: 30px;
     height: 30px;
@@ -2424,7 +2479,6 @@ p.source-important {
 }
 /* The build time and the units, under the publication line of a language. */
 .learning-language-details { display: block; }
-.learning-dialog-header-end { display: flex; align-items: center; gap: 10px; }
 /* The count with its unit keeps one line: the table widens its column and the state column, which
    wraps, gives the room. */
 .learning-units { display: block; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -2448,14 +2502,18 @@ p.source-important {
 .learning-dataset-published { display: block; margin-top: 4px; font-size: 11px; color: var(--nature-muted); }
 .learning-level-cell[title] { cursor: help; }
 .learning-dataset-inline { display: none; }
-/* On a phone the dataset choice moves above the command (CommandCell), so the table keeps its width. */
-@media (max-width: 640px) {
-    .learning-dialog { width: calc(100vw - 16px); max-width: none; padding: 12px; }
-    .learning-dialog-header { top: -12px; margin: -12px -12px 0; padding: 12px 12px 8px; }
-    .learning-table { font-size: 12px; }
-    .learning-table th, .learning-table td { padding: 6px 3px; }
+/* In a narrow card the dataset choice moves above the command (CommandCell), so the table keeps its
+   width; in a narrower one, a phone's, everything tightens, and the table scrolls sideways if it
+   still does not fit. */
+@container (max-width: 760px) {
     .learning-table .learning-dataset { display: none; }
     .learning-dataset-inline { display: block; margin-bottom: 6px; }
+    .learning-dataset-inline select { width: 150px; }
+}
+@container (max-width: 560px) {
+    .admin-learning .learning-table-wrap { overflow-x: auto; }
+    .learning-table { font-size: 12px; }
+    .learning-table th, .learning-table td { padding: 6px 3px; }
     .learning-dataset-inline select { width: 110px; }
     .learning-progress-column { width: auto; }
     .learning-command { padding: 4px 8px; }
@@ -2480,13 +2538,13 @@ p.source-important {
 .learning-command-stop:hover:not(:disabled) { color: #fff; background: var(--nature-danger); }
 .learning-command:disabled { opacity: .5; }
 .learning-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.learning-dialog .learning-primary { position: static; width: auto; margin-top: 0; box-shadow: none; }
-.learning-dialog .learning-primary:disabled { opacity: .5; cursor: not-allowed; }
+.admin-card .learning-primary { position: static; width: auto; margin-top: 0; box-shadow: none; }
+.admin-card .learning-primary:disabled { opacity: .5; cursor: not-allowed; }
 .learning-confirm { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--nature-accent); border-radius: 10px; }
 .learning-confirm p { margin: 0; }
 
 /* Page load: the hero panel comes down from the top, the conversation card rises from below and
-   the side dock (learning, GPU, local models) slides in from the right. The end state is
+   the side dock (administration, local models) slides in from the right. The end state is
    transform: none, so no panel keeps a transform (fixed and sticky children behave as before).
    It plays even when the system asks for reduced motion (Windows with "Animation effects" off):
    the global reduced-motion rule would otherwise cut it to 0.01 ms. */
@@ -2552,8 +2610,8 @@ p.source-important {
 .learning-error-button { margin-left: 8px; padding: 2px 10px; border: 1px solid #e0a39e; border-radius: 8px; background: #fff7f6; color: #8a1f17; font-size: 12px; font-weight: 600; cursor: pointer; }
 .learning-details { margin: 4px 0 0; padding-left: 0; list-style: none; font-size: 12px; color: var(--nature-muted); }
 
-/* The admin's studies cache popup: the learning window's frame, narrower. */
-.study-cache-dialog { width: min(520px, calc(100vw - 32px)); }
+/* The admin's studies cache, a tab of the administration page. */
+.study-cache-panel > .learning-note { margin: 0 0 4px; }
 .study-cache-scope { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 16px; padding: 0; border: 0; }
 .study-cache-scope label { display: flex; align-items: center; gap: 8px; }
 .study-cache-picker { display: flex; flex-direction: column; gap: 6px; }
@@ -2630,11 +2688,11 @@ p.source-important {
 .access-license h2 { margin: 0 0 2px; font-size: 12px; color: var(--nature-primary); }
 .access-license p { margin: 0; }
 
-/* The admin's popup of the users' access codes. */
-.access-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 12px 0 16px; }
+/* The users' access codes, a tab of the administration page. */
+.access-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 16px; }
 .access-add h3 { flex: 1 0 100%; margin: 0; color: var(--nature-primary); font-size: 15px; }
 .access-add input { flex: 1 1 180px; min-width: 0; }
-.access-add input, .access-dialog select {
+.access-add input, .access-panel select {
     min-height: 40px;
     padding: 6px 10px;
     border: 1px solid var(--nature-border);
@@ -2648,14 +2706,11 @@ p.source-important {
 .access-code { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .access-mask { font-family: monospace; letter-spacing: .06em; user-select: none; }
 .access-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.access-dialog td .secondary-button { min-height: 32px; padding: 4px 10px; }
+.access-panel td .secondary-button { min-height: 32px; padding: 4px 10px; }
 .access-ended { display: block; color: var(--nature-danger); }
 .access-added { background: var(--nature-soft); }
 
 /* The administrator's new sources (SourcesForm, SourcesProgress). */
-.sources-dialog { width: min(860px, calc(100vw - 32px)); }
-/* Room between the content and the scroll bar, kept also when there is nothing to scroll. */
-.sources-dialog > .learning-scroll { padding-right: 16px; scrollbar-gutter: stable; }
 .sources-bar { position: sticky; top: 0; z-index: 2; padding: 10px 0; border-bottom: 1px solid var(--nature-border); background: var(--nature-surface); }
 .sources-overall { display: flex; align-items: center; gap: 12px; margin-top: 10px; color: var(--nature-primary); }
 .sources-overall > .learning-progress { flex: 1; height: 10px; margin: 0; }
@@ -2666,7 +2721,6 @@ p.source-important {
 .sources-command-play:hover:not(:disabled) { background: var(--nature-primary-hover); }
 .sources-command-stop { border-color: var(--nature-danger); color: var(--nature-danger); }
 .sources-command-stop:hover:not(:disabled) { color: #fff; background: var(--nature-danger); }
-.sources-dialog-over { outline: 3px dashed var(--nature-primary); outline-offset: -8px; }
 .sources-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 10px; }
 .sources-shutdown { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .sources-shutdown input { width: 18px; height: 18px; margin: 0; accent-color: var(--nature-primary); }
@@ -2769,7 +2823,6 @@ p.source-important {
 .learning-pending-open .learning-pending-list { display: block; }
 
 @media (max-width: 640px) {
-    .sources-dialog { width: calc(100vw - 16px); }
     .source-fields { grid-template-columns: 1fr; }
     /* From the first column on, or the list would leave the screen at the right. */
     .learning-pending-list { left: -82px; width: calc(100vw - 60px); max-width: none; }

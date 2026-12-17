@@ -180,12 +180,12 @@ function DraftRow({ draft, drafts, places, disabled, onChange, onRemove }: {
 let nextKey = 1;
 
 export interface NewSources {
-  // A file is being dragged over the window, or a dropped folder is being read.
+  // A file is being dragged over the card, or a dropped folder is being read.
   over: boolean;
   reading: boolean;
   ignored: string[];
   add: (dropped: { sources: DroppedSource[]; ignored: string[] }) => void;
-  // For the whole window: a file may be dropped anywhere in it.
+  // For the whole card: a file may be dropped anywhere in it.
   onDragOver: (event: DragEvent) => void;
   onDragLeave: (event: DragEvent) => void;
   onDrop: (event: DragEvent) => void;
@@ -220,7 +220,7 @@ export function useNewSources(
   };
   return {
     over, reading, ignored, add,
-    // Without this a file dropped in the window would open in the browser instead of the page.
+    // Without this a file dropped in the card would open in the browser instead of the page.
     onDragOver: (event) => {
       event.preventDefault();
       setOver(!sending);

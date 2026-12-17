@@ -63,7 +63,7 @@ logger = logging.getLogger("naturist.ingestion")
 
 # How long one reading serves every chat, like the learning's notice.
 _NOTICE_SECONDS = 3.0
-# How long one comparison of the corpus with the index serves the learning window (plan 5.5).
+# How long one comparison of the corpus with the index serves the learning card (plan 5.5).
 _PENDING_SECONDS = 60.0
 _PURGE_SECONDS = 600.0
 # The memory one upload request holds; the rest of its piece is on disk already.
@@ -105,7 +105,7 @@ class NewFile:
 
 @dataclass(frozen=True)
 class NewSource:
-    """One row of the admin's window, as the browser sends it; nothing in it is trusted."""
+    """One row of the admin's sources card, as the browser sends it; nothing in it is trusted."""
 
     kind: SourceKind
     dropped: str
@@ -329,7 +329,7 @@ class IngestionControl:
         return self._runtime.ingest_jobs() if self._runtime is not None else None
 
     def state(self, *, places: bool = False) -> IngestionState:
-        """The batch as it is now; `places` adds the corpus folders and files the window offers."""
+        """The batch as it is now; `places` adds the corpus folders and files the card offers."""
         self._purge()
         jobs = self._jobs()
         batch = self._current()
@@ -782,7 +782,7 @@ class IngestionControl:
     # ---- Errors ----
 
     def errors(self, batch_id: str) -> str:
-        """The error texts of the batch's failed sources, for the admin's window (plan 5.6)."""
+        """The error texts of the batch's failed sources, for the admin's error window (plan 5.6)."""
         batch = self._require(batch_id)
         jobs = self._jobs()
         snapshot = self._snapshot(batch, jobs)

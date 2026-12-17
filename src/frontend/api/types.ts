@@ -684,11 +684,11 @@ export interface LocalModelsState {
   vramTotalGb?: number | null;
   // The viewer is the admin: each model gets an unload button.
   canUnload?: boolean;
-  // The viewer is the admin and the app reads the knowledge runs: the learning button shows.
+  // The viewer is the admin and the app reads the knowledge runs: the administration page has the learning card.
   canLearn?: boolean;
-  // Admin: the studies cache button under the learning one.
+  // Admin: the administration page has the studies cache tab.
   canClearCache?: boolean;
-  // Admin: the users' access button above the learning one, whether or not the learning is available.
+  // Admin: the administration page has the users' access tab, whether or not the learning is available.
   canManageAccess?: boolean;
   canAddSources?: boolean;
 }
@@ -796,7 +796,7 @@ export interface LearningLoopState {
   bestStrategy: string | null;
 }
 
-// The search formula's evaluation, the fifth job of the learning window (plan 8.5); the last
+// The search formula's evaluation, the last row of the learning card (plan 8.5); the last
 // evaluation's result is "proposed" (a better formula went to the chat) or "not_better".
 export interface LearningFormulaState {
   status: "running" | "stopping" | "paused_for_report" | "queued" | "stopped" | "failed" | "evaluated" | "not_evaluated";

@@ -1,14 +1,12 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { ApiError } from "../api/client";
 import type {
   LearningDatasetOption, LearningDatasetState, LearningFormulaState, LearningLanguageState, LearningLevelState,
   LearningLevelStatus, LearningLoopState, LearningOutdatedReason, LearningState,
 } from "../api/types";
 import { useLearning, useRetryLearning, useStartLearning, useStopLearning } from "../hooks/useLearning";
-import { useLocalModels } from "../hooks/useLocalModels";
 import { locale, tr } from "../lib/texts";
-import { GpuTemperature } from "./GpuTemperature";
+import { AdminCard } from "./AdminCard";
 import { type ErrorView, LearningErrorDialog } from "./LearningErrorDialog";
 
 const STATUS_LABELS = {
@@ -228,9 +226,9 @@ function outdatedText(reasons: LearningOutdatedReason[]): string {
   return tr("interface.learning_outdated", { reasons: reasons.map((reason) => tr(OUTDATED_LABELS[reason])).join(", ") });
 }
 
-// The button's short state: the level at work and its time left, else "stopped".
-function summary(state: LearningState | undefined, failed: boolean): string | null {
-  if (failed) return tr("interface.learning_summary_unavailable");
+// The short state under "Administration" beside the chat: the level at work and its time left; null
+// when nothing runs or waits.
+export function learningSummary(state: LearningState | undefined): string | null {
   if (state === undefined) return null;
   const working = state.levels.find((level) => WORKING.has(level.status));
   if (working) {
@@ -250,14 +248,21 @@ function summary(state: LearningState | undefined, failed: boolean): string | nu
   if (formula === "stopping") return tr("interface.learning_summary_formula_stopping");
   if (formula === "paused_for_report") return tr("interface.learning_summary_formula_paused");
   if (formula === "queued") return tr("interface.learning_summary_formula_queued");
-  const changes = (state.indexChanges ?? []).filter((item) => item.new > 0 || item.removed > 0);
-  if (changes.length > 0) {
-    return tr("interface.learning_summary_changes", {
-      new: number(changes.reduce((sum, item) => sum + item.new, 0)),
-      removed: number(changes.reduce((sum, item) => sum + item.removed, 0)),
-    });
-  }
-  return tr("interface.learning_summary_stopped");
+  return null;
+}
+
+// The level learning now, as the colour it pulses in and the name beside the title ("L2", "f(x)").
+export function learningTone(state: LearningState | undefined): { tone: string; name: string } | null {
+  const learning = state?.levels.find((level) => LEARNING.has(level.status));
+  if (learning) return { tone: `l${learning.level}`, name: `L${learning.level}` };
+  const formula = state?.formula?.status;
+  return formula !== undefined && LEARNING.has(formula) ? { tone: "formula", name: "f(x)" } : null;
+}
+
+// Whether a level's or the formula's last run failed.
+export function learningFailed(state: LearningState | undefined): boolean {
+  return state !== undefined
+    && (state.levels.some((level) => level.status === "failed") || state.formula?.status === "failed");
 }
 
 function readDatasetChoices(): DatasetChoices {
@@ -622,7 +627,7 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop, onWar
             )}
             {level.embedRequests && (
               <span className="learning-phase learning-generation">
-                {/* The text also carries the waiting requests, which the popup does not show. */}
+                {/* The text also carries the waiting requests, which the table does not show. */}
                 {tr("interface.learning_embed_requests", {
                   running: number(level.embedRequests.running),
                   waiting: number(level.embedRequests.waiting),
@@ -673,7 +678,7 @@ function PendingSources({ sources }: { sources: LearningState["pendingSources"] 
   return (
     <div className={`learning-pending${open ? " learning-pending-open" : ""}`}
       onKeyDown={(event) => {
-        // Escape closes the list first, not the window around it.
+        // Escape closes the list and nothing around it.
         if (event.key === "Escape" && open) { event.preventDefault(); event.stopPropagation(); setOpen(false); }
       }}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
@@ -854,20 +859,18 @@ function FormulaRow({ formula, state, busy, choice, onChoose, onStart, onStop, o
   );
 }
 
-function LearningDialog({ state, error, onClose }: {
-  state: LearningState | undefined;
-  error: unknown;
-  onClose: () => void;
-}) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+// The administration page's card of the multilevel learning: the levels' state and their commands.
+export function LearningPanel() {
+  const query = useLearning(true);
+  const state = query.data;
+  const error = query.error;
   const start = useStartLearning();
   const stop = useStopLearning();
   const retry = useRetryLearning();
-  // The same query the window of local models polls, so it costs no extra request.
-  const hostState = useLocalModels();
   const [stopRequested, setStopRequested] = useState(false);
+  useFinishedChime(state);
   // The error window of a failed run (plan 2026-11-30, 5.2): it opens by itself once, when a level
-  // goes to "failed" while the learning window is open, and again from the row's "Error details".
+  // goes to "failed" while the page is open, and again from the row's "Error details".
   const [errorView, setErrorView] = useState<ErrorView | null>(null);
   const seenStatuses = useRef<Map<string, string> | null>(null);
   // A start whose lower level is unpublished, or that would withdraw the sources of over a fifth of
@@ -876,17 +879,6 @@ function LearningDialog({ state, error, onClose }: {
   const [confirm, setConfirm] = useState<{
     level: number | null; message: string; kind: "lower" | "removal"; includeLower: boolean; confirmRemoval: boolean;
   } | null>(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const previousFocus = document.activeElement;
-    if (typeof dialog.showModal === "function") dialog.showModal();
-    return () => {
-      if (typeof dialog.close === "function") dialog.close();
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
-    };
-  }, []);
 
   const [choices, choose] = useDatasetChoices();
   const busy = start.isPending || stop.isPending || retry.isPending;
@@ -971,17 +963,9 @@ function LearningDialog({ state, error, onClose }: {
   const changes = state?.indexChanges ?? [];
   const changed = changes.some((item) => item.new > 0 || item.removed > 0);
 
-  return createPortal(
-    <dialog ref={dialogRef} className="learning-dialog" aria-labelledby="learning-dialog-title"
-      onCancel={(event) => { event.preventDefault(); onClose(); }}>
-      <header className={`learning-dialog-header${headerTone ? ` learning-header-active learning-header-${headerTone}` : ""}`}>
-        <h2 id="learning-dialog-title">{tr("interface.learning_title")}{workingName ? ` - ${workingName}` : ""}</h2>
-        <div className="learning-dialog-header-end">
-          <GpuTemperature celsius={hostState.data?.gpuTemperatureC} />
-          <button type="button" className="learning-dialog-close" aria-label={tr("interface.learning_close")}
-            title={tr("interface.learning_close")} onClick={onClose}>×</button>
-        </div>
-      </header>
+  return (
+    <AdminCard className="admin-learning" tone={headerTone}
+      title={`${tr("interface.learning_title")}${workingName ? ` - ${workingName}` : ""}`}>
       <p className="learning-note">{tr("interface.learning_start_note")}</p>
       {state === undefined ? (
         error ? <p className="learning-alert" role="alert">{stateError(error)}</p>
@@ -1057,7 +1041,7 @@ function LearningDialog({ state, error, onClose }: {
             </table>
           </div>
           </div>
-          <div className="learning-dialog-footer">
+          <div className="learning-footer">
           {(stopRequested || levels.some((level) => level.status === "stopping")) && (
             <p className="learning-info" role="status">{tr("interface.learning_stop_note")}</p>
           )}
@@ -1114,8 +1098,7 @@ function LearningDialog({ state, error, onClose }: {
         </>
       )}
       {errorView && <LearningErrorDialog view={errorView} onClose={() => setErrorView(null)} />}
-    </dialog>,
-    document.body,
+    </AdminCard>
   );
 }
 
@@ -1147,7 +1130,7 @@ export function CommandIcon({ kind }: { kind: "play" | "pause" | "stop" }) {
   );
 }
 
-// Statuses in which a level is learning right now; the button then pulses in that level's colour.
+// Statuses in which a level is learning right now; its title then pulses in that level's colour.
 const LEARNING = new Set(["running", "stopping"]);
 // Statuses a level reaches when its learning finished (every language, or only some of them).
 const FINISHED = new Set(["published", "partial"]);
@@ -1176,42 +1159,19 @@ function playFinishedChime(): void {
 }
 
 // Plays the chime once when a level seen learning is seen finished (not on a stop or a failure).
-function useFinishedChime(state: LearningState | undefined): void {
+// `muted` is asked at that moment: the chat's page stays silent while the administration page is open.
+export function useFinishedChime(state: LearningState | undefined, muted?: () => Promise<boolean>): void {
   const previous = useRef(new Map<number, string>());
+  const mutedRef = useRef(muted);
+  mutedRef.current = muted;
   useEffect(() => {
     if (state === undefined) return;
     const finished = state.levels.some(
       (level) => FINISHED.has(level.status) && LEARNING.has(previous.current.get(level.level) ?? ""),
     );
     previous.current = new Map(state.levels.map((level) => [level.level, level.status]));
-    if (finished) playFinishedChime();
+    if (!finished) return;
+    if (mutedRef.current === undefined) playFinishedChime();
+    else void mutedRef.current().then((silent) => { if (!silent) playFinishedChime(); });
   }, [state]);
-}
-
-// The admin's multilevel learning button, above the window of local models; it opens the levels.
-export function LearningControl() {
-  const [open, setOpen] = useState(false);
-  const query = useLearning(open);
-  const text = summary(query.data, query.isError && query.data === undefined);
-  const learning = query.data?.levels.find((level) => LEARNING.has(level.status));
-  const formulaStatus = query.data?.formula?.status;
-  const tone = learning ? `l${learning.level}`
-    : formulaStatus !== undefined && LEARNING.has(formulaStatus) ? "formula" : null;
-  useFinishedChime(query.data);
-  // Like the window's title: the level learning now, "Învățare multinivel - L2".
-  const learningName = learning ? `L${learning.level}` : tone === "formula" ? "f(x)" : null;
-  return (
-    <>
-      <button type="button" className={`learning-button${tone ? ` learning-button-active learning-button-${tone}` : ""}`}
-        aria-haspopup="dialog" aria-expanded={open}
-        title={tr("interface.learning_open")} onClick={() => setOpen(true)}>
-        <span aria-hidden="true">🎓</span>
-        <span className="learning-button-text">
-          <span className="learning-button-title">{tr("interface.learning_title")}{learningName ? ` - ${learningName}` : ""}</span>
-          {text && <span className="learning-button-state">{text}</span>}
-        </span>
-      </button>
-      {open && <LearningDialog state={query.data} error={query.error} onClose={() => setOpen(false)} />}
-    </>
-  );
 }

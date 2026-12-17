@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-17T13:34:49.848Z
-> Files: 1048 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-17T14:14:04.977Z
+> Files: 1060 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -10,7 +10,7 @@
 ## ./
 
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~12260 tok)
+- `AGENTS.md` — AGENTS.md (~12480 tok)
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~6581 tok)
 - `pyproject.toml` — " = ["E402"] (~1114 tok)
@@ -51,7 +51,7 @@
 
 - `compose-models.md` — Model servers (~179 tok)
 - `database-and-tests.md` — Migrations and tests (~181 tok)
-- `learning-levels.md` — Learning levels (~414 tok)
+- `learning-levels.md` — Learning levels (~419 tok)
 - `texts-and-prompts.md` — Texts and prompts (~213 tok)
 
 ## .claude/skills/medicina-engineering/
@@ -142,7 +142,7 @@
 - `2026-12-15-nivel-l8-substante-bioactive.md` — Plan: nivelul L8 - substante bioactive si cantitatile lor (~4380 tok)
 - `2026-12-15-revizuire-l0-l7-constatari.md` — Revizuire L0-L7: constatari si propuneri (~26608 tok)
 - `2026-12-16-p21-numaratoare.sql` — P21 (aiPlans/2026-12-15-revizuire-l0-l7-constatari.md): itemii publicati de nivelul 6 ale caror (~1165 tok)
-- `2026-12-16-pagina-administrare.md` — Plan: pagina "Administrare" (panou de administrare intr-un tab separat) (~3451 tok)
+- `2026-12-16-pagina-administrare.md` — Plan: pagina "Administrare" (panou de administrare intr-un tab separat) (~3469 tok)
 - `plan-atentionari-din-sursa-migrare.md` — Plan: atentionari si contraindicatii dintr-o sursa documentara, inserate printr-o migrare (~10369 tok)
 - `plan-effort-generare-raport.md` — Plan: selector de effort AI la generarea raportului (~3459 tok)
 - `plan-extindere-atentionari-contraindicatii-interactiuni.md` — Plan: refacerea atentionarilor, contraindicatiilor si interactiunilor per produs naturist (~7102 tok)
@@ -983,7 +983,13 @@
 
 ## architecture/
 
-- `README.md` — Project documentation (~591 tok)
+- `hybrid-index-generation.drawio` (~57305 tok)
+- `l0-index-learning.drawio` (~9190 tok)
+- `l1-product-rankings.drawio` (~9018 tok)
+- `l2-product-safety.drawio` (~8649 tok)
+- `l3-facts-and-graph.drawio` (~9218 tok)
+- `README.md` — Project documentation (~1189 tok)
+- `source-ingestion.drawio` (~4468 tok)
 
 ## medicina-naturista-documente/data/documents/en/Partial Safe/Cristians Reports/
 
@@ -1268,6 +1274,9 @@
 
 ## src/frontend/components/
 
+- `AdminCard.tsx` — One card of the administration page: the title row, what sits at its end, and a tool's content. (~226 tok)
+- `AdminPage.tsx` — TAB_KEY (~1528 tok)
+- `AdminSection.tsx` — Whether the viewer is the administrator: the server sends these only to them. (~951 tok)
 - `ChatHistory.tsx` — ChatHistory (~966 tok)
 - `Composer.tsx` — MAX_CHAT_CHARS — renders form (~1216 tok)
 - `FirstVisitNotice.tsx` — MEDICAL_POINTS — renders modal (~1946 tok)
@@ -1287,20 +1296,22 @@
 - `HerbWarningsPanel.tsx` — groups (~1081 tok)
 - `Hero.tsx` — statsText (~783 tok)
 - `HeroEmblem.tsx` — Emblems for the hero kicker. Hero.tsx renders one of them; to switch back, change the import (~943 tok)
+- `HostUsage.tsx` — gigabytes (~545 tok)
 - `KnowledgeLevelPanel.tsx` — KIND_LABELS (~5338 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)
 - `LearningControl.tsx` — STATUS_LABELS (~17544 tok)
 - `LearningNoticeBanner.tsx` — FORMULA_LEVEL (~2007 tok)
 - `LegalLinks.tsx` — Links to the two legal pages. They open in a new tab so that the consent screen and the (~187 tok)
 - `LegalPage.tsx` — Items (~430 tok)
-- `LocalModelsDock.tsx` — RUNTIMES (~2456 tok)
+- `LocalModelsDock.tsx` — OPEN_KEY (~776 tok)
+- `LocalModelsList.tsx` — RUNTIMES (~1320 tok)
 - `MessageBubble.tsx` — MessageBubble (~970 tok)
 - `ModelWarmupDialog.tsx` — gigabytes — renders modal (~1798 tok)
 - `PrivacyNotice.tsx` — svgProps (~1260 tok)
 - `ReadingDoctor.tsx` — The sprite holds 16 frames in a 4 x 4 grid, read left to right, top to bottom. (~244 tok)
 - `ReportFeedbackPanel.tsx` — SCORES (~1223 tok)
 - `SearchSignals.test.tsx` — tree (~1596 tok)
-- `SourcesControl.tsx` — REFRESH_OPEN_MS — renders modal (~2672 tok)
+- `SourcesControl.tsx` — REFRESH_OPEN_MS (~2269 tok)
 - `SourcesForm.tsx` — SOURCES_KEY (~4042 tok)
 - `SourcesProgress.tsx` — STEPS (~3529 tok)
 - `StudyCacheControl.tsx` — The admin's popup: the Europe PMC cache of the report's study check, invalidated whole or for one (~1847 tok)
@@ -1321,6 +1332,7 @@
 
 ## src/frontend/lib/
 
+- `adminPage.ts` — The administration page opens in its own tab (#/admin, target ADMIN_TARGET). While that tab (~392 tok)
 - `categorySelection.ts` — localStorage key of the sources the patient ticked, one list per language (the folders (~376 tok)
 - `consent.ts` — What the user accepted on the consent screen is kept in this browser for as long as the access (~444 tok)
 - `generationFeedback.ts` — Exports AI_ACTIVITY_LABELS, ModelStage, GenerationFeedback (~366 tok)

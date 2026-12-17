@@ -174,11 +174,7 @@ export const TEXT_PARAMETERS = {
   "interface.generate_analysis_label": [],
   "interface.generate_cancel": [],
   "interface.generate_skip_studies": [],
-  "interface.cache_title": [],
-  "interface.cache_subtitle": [],
-  "interface.cache_open": [],
   "interface.cache_dialog_title": [],
-  "interface.cache_close": [],
   "interface.cache_summary": [
     "articles",
     "searches"
@@ -210,9 +206,6 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.access_lost": [],
   "interface.access_title": [],
-  "interface.access_subtitle": [],
-  "interface.access_open": [],
-  "interface.access_close": [],
   "interface.access_add_title": [],
   "interface.access_name_label": [],
   "interface.access_period_label": [],
@@ -793,10 +786,6 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.local_models_unload_failed": [],
   "interface.learning_title": [],
-  "interface.learning_open": [],
-  "interface.learning_close": [],
-  "interface.learning_summary_stopped": [],
-  "interface.learning_summary_unavailable": [],
   "interface.learning_summary_running": [
     "eta",
     "level"
@@ -809,10 +798,6 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.learning_summary_stopping": [
     "level"
-  ],
-  "interface.learning_summary_changes": [
-    "new",
-    "removed"
   ],
   "interface.learning_summary_paused": [
     "level"
@@ -1240,8 +1225,6 @@ export const TEXT_PARAMETERS = {
   "interface.learning_command_failed": [],
   "interface.learning_state_failed": [],
   "interface.sources_title": [],
-  "interface.sources_subtitle": [],
-  "interface.sources_open": [],
   "interface.sources_close": [],
   "interface.sources_intro": [],
   "interface.sources_drop": [],
@@ -1394,8 +1377,6 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.sources_summary_stopping": [],
   "interface.sources_summary_failed": [],
-  "interface.sources_summary_stopped": [],
-  "interface.sources_summary_finished": [],
   "interface.sources_warning_pages_uncertain": [
     "pages"
   ],
@@ -1483,5 +1464,17 @@ export const TEXT_PARAMETERS = {
   "interface.learning_pending_title": [],
   "interface.learning_pending_new": [],
   "interface.learning_pending_modified": [],
-  "interface.ingestion_notice": []
+  "interface.ingestion_notice": [],
+  "interface.admin_section_title": [],
+  "interface.admin_section_open": [],
+  "interface.admin_section_sources": [
+    "state"
+  ],
+  "interface.admin_page_title": [],
+  "interface.admin_badge": [],
+  "interface.admin_resources_title": [],
+  "interface.admin_resources_none": [],
+  "interface.admin_sources_title": [],
+  "interface.admin_tabs_label": [],
+  "interface.admin_only": []
 } as const;

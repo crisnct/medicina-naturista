@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { createPortal } from "react-dom";
+import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "../api/client";
 import type { AccessPeriod, AccessUser, AccessUsers } from "../api/types";
@@ -76,23 +75,28 @@ function AccessCode({ user }: { user: AccessUser }) {
   );
 }
 
-// The admin's popup: the named users, their access codes and until when each is valid. A change
-// that stops a code asks once more first.
-function AccessDialog({ onClose }: { onClose: () => void }) {
+// The named users, read when the administration page opens; the tab shows how many are active.
+export function useAccessUsers(enabled = true) {
+  return useQuery({
+    queryKey: USERS_KEY,
+    queryFn: ({ signal }) => api.getAccessUsers(signal),
+    gcTime: 0,
+    retry: false,
+    enabled,
+  });
+}
+
+// The administration page's tab of the users' access: the named users, their access codes and until
+// when each is valid. A change that stops a code asks once more first.
+export function AccessPanel() {
   const client = useQueryClient();
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState("");
   const [period, setPeriod] = useState<AccessPeriod>("1m");
   const [confirming, setConfirming] = useState<{ kind: "revoke" | "renew" | "delete"; user: AccessUser } | null>(null);
   const [renewPeriod, setRenewPeriod] = useState<AccessPeriod>("1m");
   // The user just added, marked in the table so that the code to copy is easy to find.
   const [addedId, setAddedId] = useState<number | null>(null);
-  const query = useQuery({
-    queryKey: USERS_KEY,
-    queryFn: ({ signal }) => api.getAccessUsers(signal),
-    gcTime: 0,
-    retry: false,
-  });
+  const query = useAccessUsers();
   const users = query.data?.users;
   const change = useMutation({
     mutationFn: send,
@@ -104,13 +108,6 @@ function AccessDialog({ onClose }: { onClose: () => void }) {
     },
     onSettled: () => setConfirming(null),
   });
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (typeof dialog.showModal === "function") dialog.showModal();
-    return () => { if (typeof dialog.close === "function") dialog.close(); };
-  }, []);
 
   const add = (event: FormEvent) => {
     event.preventDefault();
@@ -125,15 +122,8 @@ function AccessDialog({ onClose }: { onClose: () => void }) {
   };
   const failure = change.error ?? query.error;
 
-  return createPortal(
-    <dialog ref={dialogRef} className="learning-dialog access-dialog" aria-labelledby="access-title"
-      onCancel={(event) => { event.preventDefault(); onClose(); }}>
-      <header className="learning-dialog-header">
-        <h2 id="access-title">{tr("interface.access_title")}</h2>
-        <button type="button" className="learning-dialog-close" aria-label={tr("interface.access_close")}
-          title={tr("interface.access_close")} onClick={onClose}>×</button>
-      </header>
-      <div className="learning-scroll">
+  return (
+      <div className="access-panel">
         {failure && <p className="learning-alert" role="alert">{errorMessage(failure, tr("interface.access_failed"))}</p>}
         <form className="access-add" aria-label={tr("interface.access_add_title")} onSubmit={add}>
           <h3>{tr("interface.access_add_title")}</h3>
@@ -204,25 +194,5 @@ function AccessDialog({ onClose }: { onClose: () => void }) {
           </div>
         )}
       </div>
-    </dialog>,
-    document.body,
-  );
-}
-
-// The admin's button to the users' access codes, above the multilevel learning one.
-export function AccessControl() {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button type="button" className="learning-button" aria-haspopup="dialog" aria-expanded={open}
-        title={tr("interface.access_open")} onClick={() => setOpen(true)}>
-        <span aria-hidden="true">🔑</span>
-        <span className="learning-button-text">
-          <span className="learning-button-title">{tr("interface.access_title")}</span>
-          <span className="learning-button-state">{tr("interface.access_subtitle")}</span>
-        </span>
-      </button>
-      {open && <AccessDialog onClose={() => setOpen(false)} />}
-    </>
   );
 }

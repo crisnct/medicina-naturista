@@ -10,7 +10,7 @@
         <mxCell id="sub" value="One batch at a time, which takes new sources also while it runs. The app fills var/ingest; only the host process writes into documents/ro, and only finished texts. Everything runs locally." style="text;html=1;whiteSpace=wrap;fontColor=#1F2933;align=left;verticalAlign=middle;fontSize=14;" parent="1" vertex="1">
           <mxGeometry x="40" y="56" width="1300" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="a1" value="&lt;b&gt;Admin&#x27;s &quot;Surse&quot; window&lt;/b&gt;&lt;br&gt;PDFs or folders of pagX-Y.pdf;&lt;br&gt;place, language, &quot;replace&quot;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" parent="1" vertex="1">
+        <mxCell id="a1" value="&lt;b&gt;Admin&#x27;s &quot;Surse &amp;amp; Documente&quot; card&lt;/b&gt;&lt;br&gt;PDFs or folders of pagX-Y.pdf;&lt;br&gt;place, language, &quot;replace&quot;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" parent="1" vertex="1">
           <mxGeometry x="40" y="105" width="256" height="84" as="geometry" />
         </mxCell>
         <mxCell id="a2" value="&lt;b&gt;Web app&lt;/b&gt;&lt;br&gt;/api/admin/sources…: checks names,&lt;br&gt;places, disk; takes pieces of 8 MB" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" parent="1" vertex="1">
@@ -108,7 +108,7 @@
         <mxCell id="n4" value="&lt;b&gt;Meanwhile&lt;/b&gt;&lt;br&gt;The chat is closed for everyone (503 INGESTION_IN_PROGRESS) with the time left, without the books&#x27; names. Learning and ingestion refuse each other; a running report refuses the start." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;align=left;verticalAlign=top;fillColor=#FFFFFF;strokeColor=#B8C0CA;" parent="1" vertex="1">
           <mxGeometry x="950" y="992" width="530" height="92" as="geometry" />
         </mxCell>
-        <mxCell id="l0" value="&lt;b&gt;After: level 0 stays manual&lt;/b&gt;&lt;br&gt;The learning window compares the files&#x27; hashes (GET /corpus) with the table documents and lists under L0 what is new or changed. A source in &quot;Surse sigure&quot; is visible to every user after the reindexing." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" parent="1" vertex="1">
+        <mxCell id="l0" value="&lt;b&gt;After: level 0 stays manual&lt;/b&gt;&lt;br&gt;The learning card compares the files&#x27; hashes (GET /corpus) with the table documents and lists under L0 what is new or changed. A source in &quot;Surse sigure&quot; is visible to every user after the reindexing." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" parent="1" vertex="1">
           <mxGeometry x="336" y="1200" width="552" height="100" as="geometry" />
         </mxCell>
         <mxCell id="el0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;strokeColor=#4A5562;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;" parent="1" source="p7" target="l0" edge="1">

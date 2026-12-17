@@ -1,73 +1,13 @@
 import { useState } from "react";
-import type { LocalModel, LocalModelRuntime, LocalModelsState } from "../api/types";
-import { useLocalModels, useUnloadLocalModel } from "../hooks/useLocalModels";
-import { locale, tr } from "../lib/texts";
-import { AccessControl } from "./AccessControl";
+import { useLocalModels } from "../hooks/useLocalModels";
+import { tr } from "../lib/texts";
 import { AccessLicense } from "./AccessLicense";
-import { GpuTemperature } from "./GpuTemperature";
-import { LearningControl } from "./LearningControl";
-import { SourcesControl } from "./SourcesControl";
-import { StudyCacheControl } from "./StudyCacheControl";
+import { AdminSection, isAdmin } from "./AdminSection";
+import { LocalModelsList } from "./LocalModelsList";
 
-const RUNTIMES: LocalModelRuntime[] = ["ollama", "vllm", "colibri"];
-const RUNTIME_LABELS = {
-  ollama: "interface.local_models_runtime_ollama",
-  vllm: "interface.local_models_runtime_vllm",
-  colibri: "interface.local_models_runtime_colibri",
-} as const;
-const ROLE_LABELS = {
-  query_embedding: "interface.local_models_role_query_embedding",
-  classifier: "interface.local_models_role_classifier",
-  report: "interface.local_models_role_report",
-  index_embedding: "interface.local_models_role_index_embedding",
-  translation: "interface.local_models_role_translation",
-  unknown: "interface.local_models_role_unknown",
-} as const;
 const OPEN_KEY = "naturist_local_models_open";
 // Below this width the window would cover the chat, so it starts as the pill there.
 const NARROW_QUERY = "(max-width: 640px)";
-
-const gigabytes = (value: number) => value.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-
-// One memory's use with a thin bar; nothing when the host did not report it.
-function MemoryUsage({ used, total, text, title }: {
-  used: number | null | undefined;
-  total: number | null | undefined;
-  text: "interface.ram_usage" | "interface.vram_usage";
-  title: "interface.ram_usage_title" | "interface.vram_usage_title";
-}) {
-  if (used === null || used === undefined || !total) return null;
-  const percent = Math.min(100, Math.round((used / total) * 100));
-  return (
-    <div className="host-memory" title={tr(title)}>
-      <span className="host-memory-text">{tr(text, { used: gigabytes(used), total: gigabytes(total) })}</span>
-      <span className="host-memory-bar" role="progressbar" aria-label={tr(title)}
-        aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
-        <span style={{ width: `${percent}%` }} />
-      </span>
-    </div>
-  );
-}
-
-// The host's GPU temperature, and under it the RAM and VRAM in use, under the learning button; the
-// server sends them only to the admin, and each part shows only when reported.
-function HostUsage({ state }: { state: LocalModelsState | undefined }) {
-  const celsius = state?.gpuTemperatureC;
-  const memory = [
-    <MemoryUsage key="ram" used={state?.ramUsedGb} total={state?.ramTotalGb}
-      text="interface.ram_usage" title="interface.ram_usage_title" />,
-    <MemoryUsage key="vram" used={state?.vramUsedGb} total={state?.vramTotalGb}
-      text="interface.vram_usage" title="interface.vram_usage_title" />,
-  ];
-  const hasMemory = Boolean(state?.ramTotalGb || state?.vramTotalGb);
-  if ((celsius === null || celsius === undefined) && !hasMemory) return null;
-  return (
-    <div className="host-usage">
-      <GpuTemperature celsius={celsius} />
-      {hasMemory && memory}
-    </div>
-  );
-}
 
 function initiallyOpen(): boolean {
   try {
@@ -78,39 +18,11 @@ function initiallyOpen(): boolean {
   }
 }
 
-function Placement({ model }: { model: LocalModel }) {
-  const prefix = model.approximate ? "~" : "";
-  const title = model.approximate ? tr("interface.local_models_approximate") : undefined;
-  if (model.ramPct === null || model.vramPct === null) {
-    return <span className="local-model-place" title={title}>{tr("interface.local_models_split_unknown")}</span>;
-  }
-  if (model.vramPct === 100 || model.ramPct === 100) {
-    return (
-      <span className="local-model-place" title={title}>
-        {prefix}{model.vramPct === 100 ? tr("interface.local_models_vram") : tr("interface.local_models_ram")}
-      </span>
-    );
-  }
-  return (
-    <span className="local-model-split" title={title}>
-      <span className="local-model-place">
-        {prefix}{tr("interface.local_models_split", { ram: model.ramPct, vram: model.vramPct })}
-      </span>
-      <span className="local-model-bar" aria-hidden="true">
-        <span className="local-model-bar-ram" style={{ width: `${model.ramPct}%` }} />
-        <span className="local-model-bar-vram" style={{ width: `${model.vramPct}%` }} />
-      </span>
-    </span>
-  );
-}
-
 // The local AI models in memory right now, fixed at the lower right; collapsible into a pill. The
-// admin's buttons sit above it: the new sources, the users' access, the multilevel learning, the
-// studies cache.
+// admin's link to the administration page sits above it, whether the window is open or not.
 export function LocalModelsDock({ accessExpiresAt }: { accessExpiresAt: string | null }) {
   const [open, setOpen] = useState(initiallyOpen);
   const query = useLocalModels();
-  const unload = useUnloadLocalModel();
   const state = query.data;
   const models = state?.available ? state.models : [];
 
@@ -123,21 +35,12 @@ export function LocalModelsDock({ accessExpiresAt }: { accessExpiresAt: string |
     }
   };
 
-  const learning = (
-    <>
-      {state?.canAddSources && <SourcesControl />}
-      {state?.canManageAccess && <AccessControl />}
-      {state?.canLearn && <LearningControl />}
-      {state?.canClearCache && <StudyCacheControl />}
-    </>
-  );
-  const temperature = <HostUsage state={state} />;
+  const admin = state !== undefined && isAdmin(state) && <AdminSection state={state} />;
   const license = <AccessLicense expiresAt={accessExpiresAt} />;
   if (!open) {
     return (
       <div className="local-dock-stack">
-        {learning}
-        {temperature}
+        {admin}
         {license}
         <button type="button" className="local-models-pill" aria-expanded="false"
           aria-label={tr("interface.local_models_toggle_open")} title={tr("interface.local_models_title")}
@@ -149,11 +52,9 @@ export function LocalModelsDock({ accessExpiresAt }: { accessExpiresAt: string |
     );
   }
 
-  const unavailable = query.isError || (state !== undefined && !state.available);
   return (
     <div className="local-dock-stack">
-      {learning}
-      {temperature}
+      {admin}
       {license}
       <aside className="local-models-dock" aria-label={tr("interface.local_models_title")}>
         <header className="local-models-header">
@@ -164,44 +65,7 @@ export function LocalModelsDock({ accessExpiresAt }: { accessExpiresAt: string |
             <span aria-hidden="true">−</span>
           </button>
         </header>
-        {unavailable ? (
-          <p className="local-models-note">{tr("interface.local_models_unavailable")}</p>
-        ) : state === undefined ? (
-          <span className="loader" aria-hidden="true" />
-        ) : models.length === 0 ? (
-          <p className="local-models-note">{tr("interface.local_models_empty")}</p>
-        ) : (
-          RUNTIMES.filter((runtime) => models.some((model) => model.runtime === runtime)).map((runtime) => (
-            <section key={runtime} className="local-models-group">
-              <h3>{tr(RUNTIME_LABELS[runtime])}</h3>
-              <ul>
-                {models.filter((model) => model.runtime === runtime).map((model) => (
-                  <li key={`${runtime}:${model.name}`} className="local-model">
-                    <div className="local-model-line">
-                      <span className="local-model-name">{model.name}</span>
-                      {model.loading && <span className="local-model-loading">{tr("interface.local_models_loading")}</span>}
-                      <Placement model={model} />
-                      {state?.canUnload && (
-                        <button type="button" className="local-model-unload"
-                          aria-label={tr("interface.local_models_unload", { name: model.name })}
-                          title={tr("interface.local_models_unload", { name: model.name })}
-                          disabled={unload.isPending}
-                          onClick={() => unload.mutate(model)}>
-                          <span aria-hidden="true">{unload.isPending && unload.variables?.id === model.id ? "…" : "×"}</span>
-                        </button>
-                      )}
-                    </div>
-                    {model.roles.map((role) => (
-                      <p key={role} className="local-model-role">{tr(ROLE_LABELS[role])}</p>
-                    ))}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))
-        )}
-        {state?.available && state.partial && <p className="local-models-note">{tr("interface.local_models_partial")}</p>}
-        {unload.isError && <p className="local-models-note" role="alert">{tr("interface.local_models_unload_failed")}</p>}
+        <LocalModelsList state={state} failed={query.isError} />
       </aside>
     </div>
   );

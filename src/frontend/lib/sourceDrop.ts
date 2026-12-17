@@ -1,4 +1,4 @@
-// What the administrator dropped or picked, as rows of the "Surse" window. The rules mirror
+// What the administrator dropped or picked, as rows of the administration page's sources card. The rules mirror
 // backend/core/ingestion.py, which checks everything again before anything is uploaded.
 
 export interface DroppedSource {

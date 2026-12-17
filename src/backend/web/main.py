@@ -1012,16 +1012,17 @@ def _load_busy(request: Request, *, on_cpu: bool) -> bool:
 
 
 # The chat's window of loaded local models, for every visitor; the host's GPU temperature, RAM and
-# VRAM above it only for the admin. Native runs (no orchestrator) have no source to read; the
-# reader caches one answer for every visitor for a few seconds.
+# VRAM only for the admin, whose flags (can*) also open the administration page. Native runs (no
+# orchestrator) have no source to read; the reader caches one answer for every visitor for a few
+# seconds.
 @router.get("/api/local-models")
 def get_local_models(request: Request):
     deps = _deps(request)
     owner = getattr(request.state, "owner_authorized", False)
-    # canLearn shows the admin the multilevel learning button above the window.
+    # canLearn shows the admin the multilevel learning card of the administration page.
     can_learn = owner and deps.learning is not None
     can_clear_cache = owner and deps.study_cache is not None
-    # The users' access popup does not depend on the learning or on the local models.
+    # The users' access tab does not depend on the learning or on the local models.
     can_manage_access = owner and deps.access_codes is not None
     can_add_sources = owner and deps.ingestion is not None
     reader = deps.local_models
@@ -1086,7 +1087,7 @@ def post_local_model_unload(payload: LocalModelUnloadRequest, request: Request):
     return get_local_models(request)
 
 
-# The multilevel learning window (plan 2026-11-27, 5.4b): the admin alone sees the levels' state
+# The multilevel learning card of the administration page (plan 2026-11-27, 5.4b): the admin alone sees the levels' state
 # and starts or stops them (everyone else gets 403). The build runs on the host, never here.
 def _learning(request: Request) -> ControlLearning:
     if not getattr(request.state, "owner_authorized", False):
@@ -1189,7 +1190,7 @@ def post_learning_stop(payload: LearningStopRequest, request: Request):
     return _learning(request).stop(payload.level)
 
 
-# The admin's "retry" in the window's question about the GPU memory of level 6's KGE training.
+# The admin's "retry" in the card's question about the GPU memory of level 6's KGE training.
 @router.post("/api/learning/retry")
 def post_learning_retry(request: Request):
     return _learning(request).retry()
@@ -1320,7 +1321,7 @@ class SourceStartRequest(BaseModel):
     sources: list[StrictInt] = Field(min_length=1, max_length=MAX_SOURCES)
 
 
-# `places` adds the folders and files of documents/ro, which the window reads once, when it opens.
+# `places` adds the folders and files of documents/ro, which the sources card reads once, when it opens.
 @router.get("/api/admin/sources")
 def get_sources(request: Request, places: bool = Query(default=False)):
     return _ingestion(request).state(places=places)

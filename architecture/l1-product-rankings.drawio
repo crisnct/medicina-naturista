@@ -10,7 +10,7 @@
         <mxCell id="sub" value="Built from the Romanian fragments only; English reads the same ranking. Everything runs locally. It records what the sources say, not whether a product works." style="text;html=1;whiteSpace=wrap;fontColor=#1F2933;fontSize=14;align=left;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="40" y="56" width="1400" height="26" as="geometry"/>
         </mxCell>
-        <mxCell id="s1" value="&lt;b&gt;Admin's learning window&lt;/b&gt;&lt;br&gt;Start L1, on all plants or&lt;br&gt;only the first 10, 100 or 500" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" vertex="1" parent="1">
+        <mxCell id="s1" value="&lt;b&gt;Admin's learning card&lt;/b&gt;&lt;br&gt;Start L1, on all plants or&lt;br&gt;only the first 10, 100 or 500" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" vertex="1" parent="1">
           <mxGeometry x="40" y="105" width="256" height="80" as="geometry"/>
         </mxCell>
         <mxCell id="s2" value="&lt;b&gt;Web app&lt;/b&gt;&lt;br&gt;POST /api/learning/start;&lt;br&gt;stops idle vLLM servers" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" vertex="1" parent="1">

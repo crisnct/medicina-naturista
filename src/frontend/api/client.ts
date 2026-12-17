@@ -154,7 +154,7 @@ async function changeSources(path: string, method: "POST" | "DELETE", body?: obj
 
 export const api = {
   ownerCsrfToken: async () => (await request<{ csrfToken: string }>("/api/owner", { signal: AbortSignal.timeout(15000) })).csrfToken,
-  // `places` also asks for the corpus folders and files, which the window reads when it opens.
+  // `places` also asks for the corpus folders and files, which the sources card reads when it opens.
   getSources: (places: boolean, signal?: AbortSignal) => request<SourcesState>(`/api/admin/sources${places ? "?places=true" : ""}`, {
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(30000)]) : AbortSignal.timeout(30000),
   }),

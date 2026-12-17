@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "../api/client";
 import type { StudyCacheState } from "../api/types";
-import { tr, useLanguage } from "../lib/texts";
+import { type Language, tr, useLanguage } from "../lib/texts";
 
 // Case and diacritics do not matter when searching a condition.
 const folded = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase();
@@ -41,7 +40,7 @@ function ConditionPicker({ conditions, selected, onPick }: {
         onKeyDown={(event) => {
           if (event.key === "ArrowDown") { event.preventDefault(); setOpen(true); list.current?.focus(); }
           if (event.key === "Enter" && open && matches.length > 0) { event.preventDefault(); pick(matches[0].condition.id); }
-          // Escape closes the list first; a second one closes the popup.
+          // Escape closes the list and nothing around it.
           if (event.key === "Escape" && open) { event.preventDefault(); event.stopPropagation(); setOpen(false); }
         }} />
       {conditions.length === 0 && <p className="learning-note" role="status">{tr("interface.cache_condition_none")}</p>}
@@ -61,22 +60,30 @@ function ConditionPicker({ conditions, selected, onPick }: {
   );
 }
 
-// The admin's popup: the cache of the report's study check, invalidated whole or for one
-// condition. A deletion asks once more first.
-function StudyCacheDialog({ onClose }: { onClose: () => void }) {
+const cacheKey = (language: Language) => ["study-cache", language];
+
+// What the cache holds, read when the administration page opens; the tab shows its searches.
+export function useStudyCache(enabled = true) {
   const language = useLanguage();
-  const client = useQueryClient();
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const [scope, setScope] = useState<"all" | "condition">("all");
-  const [conditionId, setConditionId] = useState<number | null>(null);
-  const [confirming, setConfirming] = useState(false);
-  const key = ["study-cache", language];
-  const query = useQuery({
-    queryKey: key,
+  return useQuery({
+    queryKey: cacheKey(language),
     queryFn: ({ signal }) => api.getStudyCache(language, signal),
     gcTime: 0,
     retry: false,
+    enabled,
   });
+}
+
+// The administration page's tab of the studies cache: the cache of the report's study check,
+// invalidated whole or for one condition. A deletion asks once more first.
+export function StudyCachePanel() {
+  const language = useLanguage();
+  const client = useQueryClient();
+  const [scope, setScope] = useState<"all" | "condition">("all");
+  const [conditionId, setConditionId] = useState<number | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const key = cacheKey(language);
+  const query = useStudyCache();
   const clear = useMutation({
     mutationFn: (id: number | null) => api.clearStudyCache(language, id),
     onSuccess: (state: StudyCacheState) => {
@@ -87,13 +94,6 @@ function StudyCacheDialog({ onClose }: { onClose: () => void }) {
     onSettled: () => setConfirming(false),
   });
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (typeof dialog.showModal === "function") dialog.showModal();
-    return () => { if (typeof dialog.close === "function") dialog.close(); };
-  }, []);
-
   const state = query.data;
   const conditions = state?.conditions ?? [];
   const selected = conditions.find((condition) => condition.id === conditionId);
@@ -103,14 +103,8 @@ function StudyCacheDialog({ onClose }: { onClose: () => void }) {
   // A new choice is a new question: the earlier confirmation and result no longer apply.
   const choose = (next: () => void) => { next(); setConfirming(false); clear.reset(); };
 
-  return createPortal(
-    <dialog ref={dialogRef} className="learning-dialog study-cache-dialog" aria-labelledby="study-cache-title"
-      onCancel={(event) => { event.preventDefault(); onClose(); }}>
-      <header className="learning-dialog-header">
-        <h2 id="study-cache-title">{tr("interface.cache_dialog_title")}</h2>
-        <button type="button" className="learning-dialog-close" aria-label={tr("interface.cache_close")}
-          title={tr("interface.cache_close")} onClick={onClose}>×</button>
-      </header>
+  return (
+    <div className="study-cache-panel">
       {query.isPending && <span className="loader" aria-hidden="true" />}
       {failure && <p className="learning-alert" role="alert">{errorMessage(failure, tr("interface.cache_failed"))}</p>}
       {clear.isSuccess && <p className="learning-info" role="status">{tr("interface.cache_cleared")}</p>}
@@ -156,25 +150,6 @@ function StudyCacheDialog({ onClose }: { onClose: () => void }) {
           )}
         </>
       )}
-    </dialog>,
-    document.body,
-  );
-}
-
-// The admin's cache button, under the multilevel learning one.
-export function StudyCacheControl() {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button type="button" className="learning-button" aria-haspopup="dialog" aria-expanded={open}
-        title={tr("interface.cache_open")} onClick={() => setOpen(true)}>
-        <span aria-hidden="true">🗄️</span>
-        <span className="learning-button-text">
-          <span className="learning-button-title">{tr("interface.cache_title")}</span>
-          <span className="learning-button-state">{tr("interface.cache_subtitle")}</span>
-        </span>
-      </button>
-      {open && <StudyCacheDialog onClose={() => setOpen(false)} />}
-    </>
+    </div>
   );
 }

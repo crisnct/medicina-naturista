@@ -3,7 +3,7 @@ import { api, ApiError } from "../api/client";
 import type { NewSource, SourcesState } from "../api/types";
 import { tr } from "./texts";
 
-// The upload of a batch lives outside the components, so closing the window does not stop it. The
+// The upload of a batch lives outside the components, so a card that leaves the page does not stop it. The
 // files are sent one after another, in pieces; a lost piece is sent again from the same offset.
 
 export const CHUNK_BYTES = 8 * 1024 * 1024; // keep equal to CHUNK_BYTES in backend/core/ingestion.py
@@ -174,7 +174,7 @@ async function run(current: Job): Promise<void> {
     set(null);
   } catch (error) {
     if (current.controller.signal.aborted) return;
-    // Refused before anything was stored: the rows stay in the window, with the server's reason.
+    // Refused before anything was stored: the rows stay in the card, with the server's reason.
     if (upload === null || upload.batchId === null) {
       job = null;
       set(null);

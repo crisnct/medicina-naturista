@@ -3,18 +3,19 @@ import { api } from "../api/client";
 
 const LEARNING_KEY = ["learning"];
 
-// The window reads the state every few seconds while it is open (plan 5.4b); the button's summary
-// beside the chat needs it less often. TanStack Query pauses the interval while the tab is hidden.
+// The administration page reads the state every few seconds (plan 5.4b); the short state beside
+// the chat needs it less often. TanStack Query pauses the interval while the tab is hidden.
 export const LEARNING_REFRESH_OPEN_MS = 3000;
 export const LEARNING_REFRESH_CLOSED_MS = 15000;
 
-// Only the admin's button asks: anyone else gets 403.
-export function useLearning(open: boolean) {
+// Only the admin asks: anyone else gets 403.
+export function useLearning(open: boolean, enabled = true) {
   return useQuery({
     queryKey: LEARNING_KEY,
     queryFn: ({ signal }) => api.getLearning(signal),
     refetchInterval: open ? LEARNING_REFRESH_OPEN_MS : LEARNING_REFRESH_CLOSED_MS,
     retry: false,
+    enabled,
   });
 }
 

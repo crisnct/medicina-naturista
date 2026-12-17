@@ -363,7 +363,7 @@ def running_seconds(work: WorkState, age: float, speeds: Mapping[str, float]) ->
     return max(5.0, expected - elapsed - age)
 
 
-# ---- What the admin's window shows ----
+# ---- What the admin's sources card shows ----
 
 
 class StepView(TypedDict):
@@ -606,7 +606,7 @@ def _batch_progress(snapshot: BatchSnapshot) -> float | None:
 
 
 def batch_view(snapshot: BatchSnapshot) -> BatchView:
-    """The batch as the admin's window shows it."""
+    """The batch as the admin's sources card shows it."""
     batch, state, jobs = snapshot.batch, snapshot.state, snapshot.jobs
     working = is_working(snapshot)
     dead = left_unfinished(snapshot)

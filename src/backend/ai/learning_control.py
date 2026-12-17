@@ -68,7 +68,7 @@ _NOTICE_SECONDS = 3.0
 # One Prometheus sample line of vLLM's /metrics: name{labels} value.
 _METRIC_LINE = re.compile(r"^(vllm:[a-z_]+)\{([^}]*)\}\s+(\S+)$")
 # The rate is the growth of the generated-token counter over the samples of the last
-# _RATE_WINDOW_SECONDS, once they span at least _RATE_MIN_SECONDS (the popup asks every few seconds).
+# _RATE_WINDOW_SECONDS, once they span at least _RATE_MIN_SECONDS (the page asks every few seconds).
 _RATE_WINDOW_SECONDS = 30.0
 _RATE_MIN_SECONDS = 2.0
 _METRICS_TIMEOUT = httpx.Timeout(1.5)
@@ -77,7 +77,7 @@ _METRICS_TIMEOUT = httpx.Timeout(1.5)
 # What the vLLM server is generating now, from its Prometheus counters: the running requests
 # (vllm:num_requests_running) and the generated tokens per second of all of them together (the
 # growth of vllm:generation_tokens_total between samples). The counters are the server's own,
-# so a report that uses the same server would count too; the popup shows them only while a
+# so a report that uses the same server would count too; the page shows them only while a
 # level works, and a local report pauses the learning. Nothing is stored beyond the samples of
 # the last half minute, and a failed read shows nothing.
 class GenerationMeter:

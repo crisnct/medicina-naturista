@@ -23,7 +23,7 @@ from backend.core.texts import tr
 # rankings, 2 the safety lists, 3 the facts, 4 the dossiers, 5 the themes and rules, 6 the links
 # (hypotheses of the discovery), 7 the free hypotheses, 8 the bioactive substances of the products
 # (plan 2026-12-15). Levels 0-2 and 8 keep their data in their own tables; their runs in
-# knowledge_runs are the control rows of the window (status, progress).
+# knowledge_runs are the control rows of the learning card (status, progress).
 INDEX_LEVEL = 0
 POSITIVE_LEVEL = 1
 SAFETY_LEVEL = 2
@@ -73,7 +73,7 @@ RECENT_UNITS = 200
 REMOVAL_CONFIRM_SHARE = 0.2
 
 
-# The dataset sizes the popup offers per level below "all of it" (plan 2026-12-08, section 3), in
+# The dataset sizes the card offers per level below "all of it" (plan 2026-12-08, section 3), in
 # the level's units: fragments, dossiers, themes, candidates, labelled queries. A size that is not
 # below the level's current total is not offered.
 DATASET_SIZES: Mapping[int, tuple[int, ...]] = {
@@ -359,7 +359,7 @@ class GenerationState(TypedDict):
     activeRequests: int
 
 
-# The figures a running level 1 found while analysing the plant-condition pairs (what the popup
+# The figures a running level 1 found while analysing the plant-condition pairs (what the card
 # lists under its progress): the pairs, those the rules left to the model, those answered by the
 # cache and the requests the rest needs.
 def learning_details(runs: Sequence[KnowledgeRun | None]) -> dict[str, int] | None:
@@ -394,7 +394,7 @@ class PreparationState(TypedDict):
 
 
 # A level-6 run waiting for GPU memory before its KGE training (the host agent stopped Ollama and the
-# free VRAM is still short): the window asks the admin to free it and retry, or to give up.
+# free VRAM is still short): the card asks the admin to free it and retry, or to give up.
 class KgeMemoryState(TypedDict):
     vramFreeGb: float
     vramNeededGb: float
@@ -484,7 +484,7 @@ FormulaStatus = Literal[
 ]
 
 
-# The search formula's row of the window (plan 8.5): its job, the step it is at with its counted
+# The search formula's row of the card (plan 8.5): its job, the step it is at with its counted
 # units, and the last evaluation (when, the reports rated then and now, and its result).
 class FormulaState(TypedDict):
     status: FormulaStatus
@@ -1161,7 +1161,7 @@ def learning_state(
     languages: Sequence[Language],
     consolidation_versions: Mapping[str, str] | None = None,
 ) -> LearningState:
-    """The popup's state for the languages the knowledge is built in (Romanian, plus English when
+    """The card's state for the languages the knowledge is built in (Romanian, plus English when
     enabled); runs of another language are left out. `consolidation_versions` is the level-3
     consolidation the build applies now, by language: a published level 3 with another one is
     outdated."""
@@ -1435,7 +1435,7 @@ def learning_eta(state: LearningState) -> int | None:
 
 
 # The confirmation a start of level 3 needs: the first language whose published level 3 would lose
-# more than REMOVAL_CONFIRM_SHARE of its fragments' sources, as an error the popup turns into a
+# more than REMOVAL_CONFIRM_SHARE of its fragments' sources, as an error the card turns into a
 # question; None when nothing needs it.
 def removal_confirmation(
     snapshot: LearningSnapshot, languages: Sequence[Language]

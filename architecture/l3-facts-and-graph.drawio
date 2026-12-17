@@ -10,7 +10,7 @@
         <mxCell id="sub" value="A local model reads every fragment; each claim must point to the sentences it comes from. The facts are then joined by rules; the model only answers short questions for the graph. Everything runs locally; facts are never evidence in a report." style="text;html=1;whiteSpace=wrap;fontColor=#1F2933;fontSize=14;align=left;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="40" y="56" width="1440" height="26" as="geometry"/>
         </mxCell>
-        <mxCell id="s1" value="&lt;b&gt;Admin's learning window&lt;/b&gt;&lt;br&gt;Start L3, on all fragments or only&lt;br&gt;100, 500, 2,000 or 6,000 of them" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" vertex="1" parent="1">
+        <mxCell id="s1" value="&lt;b&gt;Admin's learning card&lt;/b&gt;&lt;br&gt;Start L3, on all fragments or only&lt;br&gt;100, 500, 2,000 or 6,000 of them" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" vertex="1" parent="1">
           <mxGeometry x="40" y="105" width="256" height="80" as="geometry"/>
         </mxCell>
         <mxCell id="s2" value="&lt;b&gt;Web app&lt;/b&gt;&lt;br&gt;POST /api/learning/start;&lt;br&gt;stops idle vLLM servers" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=8;fillColor=#ECEFF3;strokeColor=#6B7785;" vertex="1" parent="1">

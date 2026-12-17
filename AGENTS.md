@@ -182,6 +182,18 @@ translates it. Codes are part of the API contract (`INDEX_MAINTENANCE`, `INDEX_R
    says what the sources mention, never what the application recommends, and the assistant is
    never presented as a doctor.
 
+## Administration page
+
+The administrator's tools (multilevel learning, host resources, local models, new sources, studies
+cache, users' access) are the cards of one page: the hash route `#/admin`, opened in its own tab from
+the chat's "Administration" section (plan 2026-12-16; `frontend/components/AdminPage.tsx`,
+`AdminSection.tsx`). It starts no chat session and shows no consent screen, so every admin route must
+keep answering with the admin's cookie alone: never make one read a session or go through
+`_consented`. The tab holds the browser lock `naturist-admin-page` (`frontend/lib/adminPage.ts`); the
+chat's page plays the end-of-level chime and turns its section red only while that lock is free. The
+page has no language selector: it follows the chat's through the `storage` event. README section
+"Administration page".
+
 ## Dependencies
 
 `pyproject.toml` is the single declaration source. Locks are pip-tools output with hashes, one
@@ -208,7 +220,7 @@ aliases for the Windows lock.
   (`scripts/knowledge_index_build.py`, wrapping `build_hybrid_index.build`), the positive rankings
   and condition scores (`knowledge_rankings_build.py`) and the safety lists (`knowledge_safety_build.py`,
   `--caution` for the warnings); `scripts/build_hybrid_index.py` is only level 0's own CLI. Their
-  hashes (`ai/knowledge_index_levels.py`) are what the learning window compares. **Never edit
+  hashes (`ai/knowledge_index_levels.py`) are what the learning card compares. **Never edit
   `ai/herb_association_classification.py`, `herb_association_rules.py`, `herb_positive_repository.py`
   or `herb_association_scope.py` for comments or renames**: their source is part of the ranking's
   semantic fingerprint (`semantic_config`), so any edit makes every published ranking stale. Level 1
@@ -404,7 +416,7 @@ aliases for the Windows lock.
   scope: a dossier stores none of it, so level 8 never outdates level 4. Every text that shows this data
   says it is a model's unverified knowledge, content and not efficacy, and a laboratory concentration is
   never worded as a dose.
-- Source ingestion (plan 2026-12-14): the admin's "Surse" window. The web app
+- Source ingestion (plan 2026-12-14): the "Surse & Documente" card of the administration page. The web app
   (`ai/ingestion_control.py`, rules in `core/ingestion.py`, routes `/api/admin/sources…`) only fills
   `var/ingest/<batch>/` and reads its state; `scripts/ingest_sources.py`, run on the host by the LLM
   host agent (`/ingest…`), is the only writer into `documents/ro`, and only of finished texts. One
@@ -523,7 +535,7 @@ signals of the 120 labelled queries computed once (a search with a formula that 
 proposes a better one to the admin through the `search_formula_better` notice, after every
 evaluation on all the queries that finds one. The thresholds (+0.01 nDCG@10, at most 0.01 lost on a
 subgroup, and the same +0.01 on the unseen fifths of a 5-fold cross-validation of the choice) are
-constants of the module; an evaluation on part of the queries (`--size`, the window's 20 and 60) is a
+constants of the module; an evaluation on part of the queries (`--size`, the learning card's 20 and 60) is a
 probe that proposes nothing. Do not remove the cross-validation or let a probe propose: without them
 most proposals were chance (README, "Search formula evaluation"). The admin edits
 `SEARCH_SCORE_FORMULA` and `SEARCH_RRF_K` in `.env` and restarts.

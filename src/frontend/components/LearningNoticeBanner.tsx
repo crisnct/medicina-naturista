@@ -54,7 +54,7 @@ const PERCENT_LEVELS = new Set([1, 2]);
 
 const number = (value: number) => value.toLocaleString(locale());
 
-// How long the learning still takes, in the words of the learning window.
+// How long the learning still takes, in the words of the learning card.
 function waitText(seconds: number): string {
   const minutes = Math.max(1, Math.round(seconds / 60));
   if (minutes < 60) return tr("interface.learning_eta_minutes", { minutes });
@@ -77,7 +77,7 @@ function stepText(activity: LearningActivity): string | null {
     const { epoch, written, population } = activity.loop;
     return tr("interface.learning_now_loop", { epoch, written: number(written), population: number(population) });
   }
-  // Level 0 keeps one step in the learning window; here its vectors are told apart.
+  // Level 0 keeps one step in the learning card; here its vectors are told apart.
   const tasks = activity.level === 0 ? ["indexing", "embedding"] : levelTasks(activity.level);
   const task = activity.level === 0 ? activity.phase : currentTask(activity);
   if (task === null) return null;

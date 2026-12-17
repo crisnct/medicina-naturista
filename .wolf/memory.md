@@ -2493,3 +2493,34 @@ description: chronological action log per session, consolidated weekly
 | 15:34 | Edited src/backend/resources/texts.en.toml | 2→4 lines | ~126 |
 | 15:34 | Edited src/backend/resources/texts.ro.toml | "Cunoștințe ale unui model" → "Cunoștințe ale unui model" | ~80 |
 | 15:34 | Edited src/backend/resources/texts.en.toml | inline fix | ~77 |
+
+## Session: 2026-12-17 15:55
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 16:01 | Created src/frontend/components/AdminCard.tsx | — | ~226 |
+| 16:01 | Created src/frontend/components/SourcesControl.tsx | — | ~2269 |
+| 16:03 | Created src/frontend/components/LocalModelsList.tsx | — | ~1320 |
+| 16:03 | Created src/frontend/components/HostUsage.tsx | — | ~545 |
+| 16:03 | Created src/frontend/lib/adminPage.ts | — | ~392 |
+| 16:03 | Created src/frontend/components/AdminSection.tsx | — | ~951 |
+| 16:03 | Created src/frontend/components/LocalModelsDock.tsx | — | ~776 |
+| 16:04 | Created src/frontend/components/AdminPage.tsx | — | ~1455 |
+| 16:04 | Edited src/frontend/components/AdminPage.tsx | modified if() | ~121 |
+| 16:04 | Edited src/frontend/components/AdminPage.tsx | added 1 import(s) | ~29 |
+| 16:12 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~4 |
+| 16:12 | Edited architecture/l0-index-learning.drawio | inline fix | ~4 |
+| 16:12 | Edited architecture/l1-product-rankings.drawio | inline fix | ~4 |
+| 16:12 | Edited architecture/l2-product-safety.drawio | inline fix | ~4 |
+| 16:12 | Edited architecture/l3-facts-and-graph.drawio | inline fix | ~4 |
+| 16:12 | Edited architecture/source-ingestion.drawio | inline fix | ~4 |
+| 16:12 | Edited architecture/source-ingestion.drawio | inline fix | ~12 |
+| 16:12 | Edited architecture/README.md | "Surse" → "Surse & Documente" | ~19 |
+| 16:12 | Edited .claude/rules/learning-levels.md | inline fix | ~23 |
+| 16:12 | Edited AGENTS.md | inline fix | ~10 |
+| 16:12 | Edited AGENTS.md | "s " → "Surse & Documente" | ~29 |
+| 16:12 | Edited AGENTS.md | inline fix | ~11 |
+| 16:12 | Edited AGENTS.md | expanded (+12 lines) | ~240 |
+| 16:14 | Edited aiPlans/2026-12-16-pagina-administrare.md | 1→2 lines | ~33 |
+<!-- session:MWI1MjUwNTEtMzNmNC00MzRmLWI0NWMtZjhjNjc0MTA2YWYw -->
+| 2026-12-17T14:20:18.671Z | Implemented plan 2026-12-16: the four admin windows and the GPU/RAM block became cards of one administration page (#/admin, own tab) opened from a new Administration section above the local models window; texts, README, AGENTS.md, diagrams and agent memory updated. No backend behaviour change. | src/frontend/components/AdminPage.tsx,src/frontend/components/AdminSection.tsx,src/frontend/components/AdminCard.tsx,src/frontend/components/LocalModelsList.tsx,src/frontend/components/HostUsage.tsx,src/frontend/lib/adminPage.ts,src/frontend/components/LearningControl.tsx,src/frontend/components/SourcesControl.tsx,src/frontend/components/AccessControl.tsx,src/frontend/components/StudyCacheControl.tsx,src/frontend/components/LocalModelsDock.tsx,src/frontend/main.tsx,src/frontend/styles.css,src/backend/resources/texts.ro.toml,src/backend/resources/texts.en.toml,README.md,AGENTS.md | typecheck, manage_texts and ruff pass; npm run build fails on the known Windows esbuild temp-folder trap; frontend tests not run (the user's); checked visually with mocked API data only; not deployed |

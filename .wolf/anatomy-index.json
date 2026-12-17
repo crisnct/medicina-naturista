@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-17T13:34:49.848Z",
-    "fileCount": 1048,
+    "lastScanned": "2026-12-17T14:14:04.977Z",
+    "fileCount": 1060,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "d5e42b6b60e8fddb53792fe5baa807c6ddf4ab0b6b205639c2f83ec2b3729c3d",
-    "storeUpdatedAt": "2026-12-17T13:34:49.862Z",
-    "rootHash": "53c3263850383579"
+    "renderedHash": "fda580c08eb294f8cb2ac4da34e02dbeb8e3799a8df464710f27899c0fd08c48",
+    "storeUpdatedAt": "2026-12-17T14:14:05.038Z",
+    "rootHash": "3e4d491b7c5769f7"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -3558,11 +3558,11 @@
     },
     "architecture/README.md": {
       "description": "Project documentation",
-      "tokens": 591,
-      "hash": "42d839c32c0ba9a7",
-      "size": 2378,
-      "mtimeMs": 1795886417990.7925,
-      "updatedAt": "2026-11-28T17:20:18.235Z",
+      "tokens": 1189,
+      "hash": "b26e8f4a4e0d8a72",
+      "size": 4784,
+      "mtimeMs": 1797516756514.0696,
+      "updatedAt": "2026-12-17T14:12:37.349Z",
       "source": "hook"
     },
     "aiPlans/tmp/product-condition-diagram/InspectXmind.java": {
@@ -8385,11 +8385,11 @@
     },
     "AGENTS.md": {
       "description": "AGENTS.md",
-      "tokens": 12260,
-      "hash": "c5dcc44d8a0950aa",
-      "size": 49095,
-      "mtimeMs": 1797510542199.8892,
-      "updatedAt": "2026-12-17T12:29:02.431Z",
+      "tokens": 12480,
+      "hash": "94c4e0f784440542",
+      "size": 49973,
+      "mtimeMs": 1797516770982.8494,
+      "updatedAt": "2026-12-17T14:12:51.796Z",
       "source": "hook"
     },
     ".claude/README.md": {
@@ -14927,55 +14927,27 @@
       "source": "hook"
     },
     "src/frontend/components/LocalModelsDock.tsx": {
-      "description": "RUNTIMES",
-      "tokens": 2456,
-      "hash": "36920adbf6cca607",
-      "size": 8601,
-      "mtimeMs": 1796566067275.002,
-      "updatedAt": "2026-12-06T14:07:48.132Z",
+      "description": "OPEN_KEY",
+      "tokens": 776,
+      "hash": "7c4a18ef26442f83",
+      "size": 2717,
+      "mtimeMs": 1797516238310.5178,
+      "updatedAt": "2026-12-17T14:03:59.201Z",
       "source": "hook",
       "symbols": [
         {
-          "name": "gigabytes",
-          "kind": "fn",
-          "startLine": 26,
-          "endLine": 28,
-          "tokens": 58
-        },
-        {
-          "name": "MemoryUsage",
-          "kind": "fn",
-          "startLine": 29,
-          "endLine": 49,
-          "tokens": 279
-        },
-        {
-          "name": "HostUsage",
-          "kind": "fn",
-          "startLine": 50,
-          "endLine": 67,
-          "tokens": 206
-        },
-        {
           "name": "initiallyOpen",
           "kind": "fn",
-          "startLine": 68,
-          "endLine": 76,
-          "tokens": 56
-        },
-        {
-          "name": "Placement",
-          "kind": "fn",
-          "startLine": 77,
-          "endLine": 104,
-          "tokens": 363
+          "startLine": 12,
+          "endLine": 22,
+          "tokens": 111
         },
         {
           "name": "LocalModelsDock",
           "kind": "fn",
-          "startLine": 105,
-          "endLine": 194,
-          "tokens": 1163
+          "startLine": 23,
+          "endLine": 73,
+          "tokens": 533
         }
       ]
     },
@@ -29862,48 +29834,55 @@
       ]
     },
     "src/frontend/components/SourcesControl.tsx": {
-      "description": "REFRESH_OPEN_MS — renders modal",
-      "tokens": 2672,
-      "hash": "0db4562f4f927099",
-      "size": 9353,
-      "mtimeMs": 1797254653404.1016,
-      "updatedAt": "2026-12-14T13:24:13.654Z",
+      "description": "REFRESH_OPEN_MS",
+      "tokens": 2269,
+      "hash": "bce11b7af6e7e2ce",
+      "size": 7941,
+      "mtimeMs": 1797516104740.6538,
+      "updatedAt": "2026-12-17T14:01:45.637Z",
       "source": "hook",
       "symbols": [
         {
-          "name": "SourcesDialog",
+          "name": "useSources",
           "kind": "fn",
-          "startLine": 18,
-          "endLine": 94,
-          "tokens": 1036
+          "startLine": 21,
+          "endLine": 31,
+          "tokens": 106
         },
         {
-          "name": "summary",
+          "name": "sourcesSummary",
           "kind": "fn",
-          "startLine": 95,
-          "endLine": 108,
-          "tokens": 214
+          "startLine": 32,
+          "endLine": 44,
+          "tokens": 175
+        },
+        {
+          "name": "sourcesFailed",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 49,
+          "tokens": 63
         },
         {
           "name": "seenErrors",
           "kind": "fn",
-          "startLine": 109,
-          "endLine": 117,
+          "startLine": 50,
+          "endLine": 58,
           "tokens": 69
         },
         {
           "name": "rememberErrors",
           "kind": "fn",
-          "startLine": 118,
-          "endLine": 127,
-          "tokens": 124
+          "startLine": 59,
+          "endLine": 68,
+          "tokens": 119
         },
         {
-          "name": "SourcesControl",
+          "name": "SourcesPanel",
           "kind": "fn",
-          "startLine": 128,
-          "endLine": 199,
-          "tokens": 993
+          "startLine": 69,
+          "endLine": 168,
+          "tokens": 1442
         }
       ]
     },
@@ -30216,11 +30195,11 @@
     },
     ".claude/rules/learning-levels.md": {
       "description": "Learning levels",
-      "tokens": 414,
-      "hash": "bcf404da54fd0feb",
-      "size": 1654,
-      "mtimeMs": 1797510543656.7048,
-      "updatedAt": "2026-12-17T12:29:03.921Z",
+      "tokens": 419,
+      "hash": "8066ca2b4ea819d6",
+      "size": 1675,
+      "mtimeMs": 1797516759507.9326,
+      "updatedAt": "2026-12-17T14:12:40.360Z",
       "source": "hook"
     },
     ".claude/rules/database-and-tests.md": {
@@ -30837,11 +30816,11 @@
     },
     "aiPlans/2026-12-16-pagina-administrare.md": {
       "description": "Plan: pagina \"Administrare\" (panou de administrare intr-un tab separat)",
-      "tokens": 3451,
-      "hash": "99a55a34f15b1ce7",
-      "size": 13809,
-      "mtimeMs": 1797413525526.709,
-      "updatedAt": "2026-12-16T09:32:06.410Z",
+      "tokens": 3469,
+      "hash": "c65ed2082bc4844a",
+      "size": 13878,
+      "mtimeMs": 1797516844142.5725,
+      "updatedAt": "2026-12-17T14:14:04.974Z",
       "source": "hook"
     },
     "aiWork/l4-referinta/suprapunere.py": {
@@ -32560,6 +32539,192 @@
           "tokens": 200
         }
       ]
+    },
+    "src/frontend/components/AdminCard.tsx": {
+      "description": "One card of the administration page: the title row, what sits at its end, and a tool's content.",
+      "tokens": 226,
+      "hash": "069158d18761171e",
+      "size": 789,
+      "mtimeMs": 1797516101670.331,
+      "updatedAt": "2026-12-17T14:01:42.625Z",
+      "source": "hook"
+    },
+    "src/frontend/components/LocalModelsList.tsx": {
+      "description": "RUNTIMES",
+      "tokens": 1320,
+      "hash": "39bf2059cac89605",
+      "size": 4622,
+      "mtimeMs": 1797516179883.5098,
+      "updatedAt": "2026-12-17T14:03:00.788Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "Placement",
+          "kind": "fn",
+          "startLine": 20,
+          "endLine": 48,
+          "tokens": 381
+        },
+        {
+          "name": "LocalModelsList",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 96,
+          "tokens": 705
+        }
+      ]
+    },
+    "src/frontend/components/HostUsage.tsx": {
+      "description": "gigabytes",
+      "tokens": 545,
+      "hash": "5bbb167016bc5f73",
+      "size": 1906,
+      "mtimeMs": 1797516182784.7297,
+      "updatedAt": "2026-12-17T14:03:03.630Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "gigabytes",
+          "kind": "fn",
+          "startLine": 4,
+          "endLine": 6,
+          "tokens": 58
+        },
+        {
+          "name": "MemoryUsage",
+          "kind": "fn",
+          "startLine": 7,
+          "endLine": 27,
+          "tokens": 274
+        },
+        {
+          "name": "HostUsage",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 42,
+          "tokens": 185
+        }
+      ]
+    },
+    "src/frontend/lib/adminPage.ts": {
+      "description": "The administration page opens in its own tab (#/admin, target ADMIN_TARGET). While that tab",
+      "tokens": 392,
+      "hash": "eb97a4262bd80af3",
+      "size": 1371,
+      "mtimeMs": 1797516185659.0051,
+      "updatedAt": "2026-12-17T14:03:06.542Z",
+      "source": "hook"
+    },
+    "src/frontend/components/AdminSection.tsx": {
+      "description": "Whether the viewer is the administrator: the server sends these only to them.",
+      "tokens": 951,
+      "hash": "6efb5507c6b0cedd",
+      "size": 3332,
+      "mtimeMs": 1797516188569.9849,
+      "updatedAt": "2026-12-17T14:03:09.452Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "isAdmin",
+          "kind": "fn",
+          "startLine": 10,
+          "endLine": 17,
+          "tokens": 160
+        },
+        {
+          "name": "AdminSection",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 62,
+          "tokens": 637
+        }
+      ]
+    },
+    "src/frontend/components/AdminPage.tsx": {
+      "description": "TAB_KEY",
+      "tokens": 1528,
+      "hash": "3f6468516f07a1e6",
+      "size": 5349,
+      "mtimeMs": 1797516257663.2122,
+      "updatedAt": "2026-12-17T14:04:17.914Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "storedTab",
+          "kind": "fn",
+          "startLine": 20,
+          "endLine": 29,
+          "tokens": 85
+        },
+        {
+          "name": "CacheAndAccess",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 66,
+          "tokens": 529
+        },
+        {
+          "name": "AdminPage",
+          "kind": "fn",
+          "startLine": 67,
+          "endLine": 121,
+          "tokens": 659
+        }
+      ]
+    },
+    "architecture/hybrid-index-generation.drawio": {
+      "description": "",
+      "tokens": 57305,
+      "hash": "5b7b8d76a052a9ce",
+      "size": 215015,
+      "mtimeMs": 1797516734501.978,
+      "updatedAt": "2026-12-17T14:12:15.392Z",
+      "source": "hook"
+    },
+    "architecture/l0-index-learning.drawio": {
+      "description": "",
+      "tokens": 9190,
+      "hash": "fb7b5ba88410ef51",
+      "size": 34459,
+      "mtimeMs": 1797516737736.6428,
+      "updatedAt": "2026-12-17T14:12:18.602Z",
+      "source": "hook"
+    },
+    "architecture/l1-product-rankings.drawio": {
+      "description": "",
+      "tokens": 9018,
+      "hash": "12a7455c7e3c106c",
+      "size": 33816,
+      "mtimeMs": 1797516740760.5469,
+      "updatedAt": "2026-12-17T14:12:21.606Z",
+      "source": "hook"
+    },
+    "architecture/l2-product-safety.drawio": {
+      "description": "",
+      "tokens": 8649,
+      "hash": "9acd05788691ca00",
+      "size": 32436,
+      "mtimeMs": 1797516743756.4846,
+      "updatedAt": "2026-12-17T14:12:24.603Z",
+      "source": "hook"
+    },
+    "architecture/l3-facts-and-graph.drawio": {
+      "description": "",
+      "tokens": 9218,
+      "hash": "34746d5c150fe492",
+      "size": 34574,
+      "mtimeMs": 1797516746719.5632,
+      "updatedAt": "2026-12-17T14:12:27.564Z",
+      "source": "hook"
+    },
+    "architecture/source-ingestion.drawio": {
+      "description": "",
+      "tokens": 4468,
+      "hash": "62d5df3987930341",
+      "size": 16756,
+      "mtimeMs": 1797516753597.7886,
+      "updatedAt": "2026-12-17T14:12:34.420Z",
+      "source": "hook"
     }
   },
   "preamble": [

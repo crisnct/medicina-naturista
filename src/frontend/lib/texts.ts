@@ -55,6 +55,18 @@ export function setLanguage(next: Language): void {
   listeners.forEach((listener) => listener());
 }
 
+// A page without a language selector (the administration page) follows the language chosen in
+// another tab of this browser. Returns what stops it.
+export function followStoredLanguage(): () => void {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== preferenceKey) return;
+    const next: Language = event.newValue === "en" ? "en" : "ro";
+    if (next !== language) setLanguage(next);
+  };
+  window.addEventListener("storage", onStorage);
+  return () => window.removeEventListener("storage", onStorage);
+}
+
 export function applyDocumentLanguage(): void {
   if (typeof document === "undefined") return;
   document.documentElement.lang = language;
