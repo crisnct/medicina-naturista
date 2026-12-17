@@ -54,6 +54,8 @@ class MessageClassification(BaseModel):
     # A top by the content of one named substance (level 8), as the message wrote it; the answer
     # looks it up in the published run. Never the model's decision, only explicit_herb_top's.
     top_substance: str | None = Field(default=None, min_length=1, max_length=80)
+    # The top of the active substances by how many products hold them (level 8); True or None.
+    top_active_substances: bool | None = None
     needs_clarification: bool = False
 
     @model_validator(mode="after")
@@ -71,6 +73,7 @@ class MessageClassification(BaseModel):
                 self.top_clarification,
                 self.top_property,
                 self.top_substance,
+                self.top_active_substances,
             )
         ):
             raise ValueError("top_count is only valid for top_plante")
@@ -349,6 +352,14 @@ _TOP_SUBSTANCE = re.compile(
 )
 
 
+# "top 100 substante active": the substances the most products hold, for everyone (the user,
+# 2026-12-17). Normalized text.
+_TOP_ACTIVE_SUBSTANCES = re.compile(
+    r"(?:substante(?:le)?(?: active| bioactive)?|(?:active |bioactive )?substances)"
+    r"(?: din (?:plante|produse))?(?: te rog)?"
+)
+
+
 # The substance a top's subject asks the content of, as written; for everyone (the user,
 # 2026-12-17), unlike the top by an activity.
 def _top_substance(domain: str) -> str | None:
@@ -431,6 +442,15 @@ def explicit_herb_top(
         if re.fullmatch(r"[+-]?\d+", raw_count)
         else None
     )
+    if (
+        not for_condition
+        and _TOP_ACTIVE_SUBSTANCES.fullmatch(domain or "")
+        and count is not None
+        and 1 <= count <= 10000
+    ):
+        return MessageClassification(
+            intent="top_plante", top_count=count, top_active_substances=True
+        )
     substance = None if for_condition else _top_substance(domain or "")
     if substance is not None and count is not None and 1 <= count <= 10000:
         return MessageClassification(intent="top_plante", top_count=count, top_substance=substance)

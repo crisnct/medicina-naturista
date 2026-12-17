@@ -533,6 +533,8 @@ example_top_antibacterial_label = "🧪 Top 10 antibacterial plants"
 example_top_antibacterial_query = "Top 10 antibacterial plants"
 example_top_citral_label = "🍋 Top 10 plants with citral"
 example_top_citral_query = "Top 10 plants with the highest concentration of citral"
+example_top_substances_label = "🧬 Top 100 active substances"
+example_top_substances_query = "Top 100 active substances"
 example_top_essential_oils_label = "🌿 Top 10 essential oils"
 example_top_essential_oils_query = "Top 10 essential oils"
 example_top_amino_acids_label = "🧬 Top 5 amino acids"
@@ -1269,6 +1271,14 @@ substance_content_empty = "No product has {substance} named by both answers of t
 substance_content_unknown = "I do not know the substance \"{substance}\" in the level 8 data. Try its name in Romanian or English, for example citral, geranial or limonene."
 # Parameters: amount, latin, name, part, position
 substance_content_entry = "{position}. **{name}**{latin} · {amount}% ({part})"
+# Parameters: count
+substance_list_title = "### Top {count} active substances by the number of plants they are found in"
+substance_list_notice = "An AI model's knowledge, unverified; it shows in how many products (plants, essential oils, fruits, vegetables, cereals) a substance appears, not how much each holds nor its efficacy. Only the products where both answers of the model named the substance are counted."
+substance_list_empty = "There are no substances in the level 8 data yet."
+# Parameters: count, requested
+substance_list_available = "{count} substances are available out of {requested} requested."
+# Parameters: name, position, products
+substance_list_entry = "{position}. **{name}** · plants: {products}"
 # Parameters: amount, measure, test, unit
 substance_effect = "{measure} {amount} {unit}, {test}"
 substance_activity_antibacterial = "antibacterial"

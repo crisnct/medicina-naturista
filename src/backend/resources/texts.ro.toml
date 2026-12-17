@@ -556,6 +556,8 @@ example_top_antibacterial_label = "🧪 Top 10 plante antibacteriene"
 example_top_antibacterial_query = "Top 10 plante antibacteriene"
 example_top_citral_label = "🍋 Top 10 plante cu citral"
 example_top_citral_query = "Top 10 plante cu cea mai mare concentrație de citral"
+example_top_substances_label = "🧬 Top 100 substanțe active"
+example_top_substances_query = "Top 100 substanțe active"
 example_top_essential_oils_label = "🌿 Top 10 uleiuri esențiale"
 example_top_essential_oils_query = "Top 10 uleiuri esențiale"
 example_top_amino_acids_label = "🧬 Top 5 aminoacizi"
@@ -1303,6 +1305,14 @@ substance_content_empty = "Nu există produse în care ambele răspunsuri ale mo
 substance_content_unknown = "Nu cunosc substanța „{substance}” în datele nivelului L8. Încearcă numele ei în română sau în engleză, de exemplu citral, geranial sau limonen."
 # Parameters: amount, latin, name, part, position
 substance_content_entry = "{position}. **{name}**{latin} · {amount}% ({part})"
+# Parameters: count
+substance_list_title = "### Top {count} substanțe active după numărul de plante în care apar"
+substance_list_notice = "Cunoștințe ale unui model AI, neverificate; arată în câte produse (plante, uleiuri esențiale, fructe, legume, cereale) apare o substanță, nu cât conține fiecare și nici eficiența. Se numără doar produsele în care ambele răspunsuri ale modelului au numit substanța."
+substance_list_empty = "Nu există încă substanțe în datele nivelului L8."
+# Parameters: count, requested
+substance_list_available = "Sunt disponibile {count} substanțe din cele {requested} solicitate."
+# Parameters: name, position, products
+substance_list_entry = "{position}. **{name}** · plante: {products}"
 # Parameters: amount, measure, test, unit
 substance_effect = "{measure} {amount} {unit}, {test}"
 substance_activity_antibacterial = "antibacteriană"

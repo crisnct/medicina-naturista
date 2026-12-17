@@ -8,6 +8,7 @@ activity labels only in the full source scope (decisions D6, D9).
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from typing import Any, cast
 
@@ -28,11 +29,16 @@ from backend.ai.herb_substance_repository import (
     run_figures,
     source_products,
     substance_names,
+    substance_products,
 )
 from backend.ai.herb_substances import activity_score, central_amount
 from backend.ai.index_state import IndexUnavailable
 from backend.ai.knowledge_dossier_body import Section, section, text_node
-from backend.core.contracts import SubstanceTopProduct, SubstanceTopSubstance
+from backend.core.contracts import (
+    ActiveSubstanceCount,
+    SubstanceTopProduct,
+    SubstanceTopSubstance,
+)
 from backend.core.herb_categories import HerbCategory, TopProperty
 from backend.core.language import current_language
 from backend.core.operation_context import remaining_timeout
@@ -169,16 +175,29 @@ def list_substance_top(count: int, activity: TopProperty) -> list[SubstanceTopPr
     return [_top_product(found, found[0].ro in named) for found in ranked[:count]]
 
 
-# The substance a request names, by its normalized English or Romanian name; None when the run
-# holds no substance of that name (no near match is guessed).
-def _resolve_substance(connection: Connection, run_id: int, asked: str) -> tuple[str, str] | None:
-    wanted = _normalize(asked)
+# A normalized name without its Romanian ending ("quercetina" and "catechinele" read as "quercetin"
+# and "catechin", the English names; "antocianine" as "antocianin").
+_ROMANIAN_ENDING = re.compile(r"(?:ului|elor|ele|ul|le|lor|a|e|i)$")
+
+
+def _stem(normalized: str) -> str:
+    normalized = re.sub(r"^acidul\b", "acid", normalized)
+    return _ROMANIAN_ENDING.sub("", normalized) if len(normalized) > 5 else normalized
+
+
+# The keys of the substances a request names: those whose English or Romanian name equals it once
+# both are read without Romanian endings. All of them count, not the first: a substance may be
+# stored under two spellings ("quercetin" and a misspelled "quercein"). Empty when the run holds
+# none (no other near match is guessed).
+def _resolve_substances(connection: Connection, run_id: int, asked: str) -> list[str]:
+    wanted = _stem(_normalize(asked))
     if not wanted:
-        return None
-    for key, name_en, name_ro in substance_names(connection, run_id):
-        if wanted in (_normalize(key), _normalize(name_en), _normalize(name_ro)):
-            return key, _name(name_ro, name_en)
-    return None
+        return []
+    return [
+        key
+        for key, name_en, name_ro in substance_names(connection, run_id)
+        if wanted in {_stem(_normalize(name)) for name in (key, name_en, name_ro)}
+    ]
 
 
 # The products holding most of one substance, the largest central amount first, over every
@@ -202,15 +221,62 @@ def list_substance_content_top(
             run_id = active_run(connection)
             if run_id is None:
                 return None
-            found = _resolve_substance(connection, run_id, substance)
-            if found is None:
+            keys = _resolve_substances(connection, run_id, substance)
+            if not keys:
                 return None, []
-            key, name = found
-            rows = content_rows(connection, run_id, key)
+            rows = content_rows(connection, run_id, keys)
     except (psycopg.Error, PoolTimeout):
         raise IndexUnavailable("INDEX_UNAVAILABLE") from None
-    rows.sort(key=lambda row: (-central_amount(row.percent_min, row.percent_max), row.ro))
-    return name, [_top_product([row], False) for row in rows[:count]]
+    # Two spellings of one substance may hold the same product: its larger amount counts.
+    best: dict[int, ActivityRow] = {}
+    for row in rows:
+        held = best.get(row.herb_id)
+        if held is None or central_amount(row.percent_min, row.percent_max) > central_amount(
+            held.percent_min, held.percent_max
+        ):
+            best[row.herb_id] = row
+    ranked = sorted(
+        best.values(), key=lambda row: (-central_amount(row.percent_min, row.percent_max), row.ro)
+    )
+    # The title names the substance as the request spelled it (the stored Romanian name of a
+    # substance is sometimes misspelled, "cvercetina").
+    return " ".join(substance.split()), [_top_product([row], False) for row in ranked[:count]]
+
+
+# The substances the catalog products hold most, by how many products hold each (the user,
+# 2026-12-17): only products where both answers of the model named the substance count, and the
+# spellings of one substance ("quercetin", a misspelled "quercein") are one. The largest count
+# first. None when no level 8 run is published. For everyone.
+def list_active_substances_top(count: int) -> list[ActiveSubstanceCount] | None:
+    if type(count) is not int or not 1 <= count <= 10000:
+        raise ValueError("INVALID_HERB_TOP_COUNT")
+    try:
+        with (
+            db.get_pool().connection(timeout=remaining_timeout(5.0)) as connection,
+            connection.transaction(),
+        ):
+            connection.execute(
+                "SELECT set_config('statement_timeout', %s, true)",
+                (str(max(1, int(remaining_timeout(10.0) * 1000))),),
+            )
+            run_id = active_run(connection)
+            if run_id is None:
+                return None
+            pairs = substance_products(connection, run_id)
+    except (psycopg.Error, PoolTimeout):
+        raise IndexUnavailable("INDEX_UNAVAILABLE") from None
+    products: dict[str, set[int]] = {}
+    names: dict[str, tuple[int, str]] = {}
+    per_key: dict[str, set[int]] = {}
+    for key, name_en, name_ro, herb_id in pairs:
+        group = _stem(_normalize(key))
+        products.setdefault(group, set()).add(herb_id)
+        per_key.setdefault(key, set()).add(herb_id)
+        # The group is shown under the name of its most frequent spelling.
+        if len(per_key[key]) >= names.get(group, (0, ""))[0]:
+            names[group] = (len(per_key[key]), _name(name_ro, name_en))
+    ranked = sorted(products.items(), key=lambda item: (-len(item[1]), names[item[0]][1]))
+    return [{"name": names[group][1], "products": len(held)} for group, held in ranked[:count]]
 
 
 # One line per substance of a product: its name, part, content and how many answers named it; in

@@ -658,6 +658,17 @@ class SubstanceTopProduct(TypedDict):
 # The top of the catalog products by their content of substances with one activity; None when no
 # level 8 run is published.
 ListSubstanceTop = Callable[[int, TopProperty], list[SubstanceTopProduct] | None]
+
+
+class ActiveSubstanceCount(TypedDict):
+    name: str
+    # How many catalog products hold it, both answers of the model naming it.
+    products: int
+
+
+# The substances held by the most catalog products, the largest count first; None when no level 8
+# run is published.
+ListActiveSubstancesTop = Callable[[int], list[ActiveSubstanceCount] | None]
 # The top of the catalog products by their content of one named substance: the substance's display
 # name (None when the run does not know it) and the products; None when no level 8 run is published.
 ListSubstanceContentTop = Callable[[int, str], tuple[str | None, list[SubstanceTopProduct]] | None]

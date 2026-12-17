@@ -36,6 +36,7 @@ from backend.ai.herb_safety import (
     lookup_herb_safety,
 )
 from backend.ai.herb_substance_view import (
+    list_active_substances_top,
     list_substance_content_top,
     list_substance_top,
     product_composition,
@@ -905,6 +906,7 @@ def _conversation(
         or partial(list_top_herbs_for_condition, settings=deps.settings),
         top_substances=deps.top_substances or list_substance_top,
         top_substance_content=deps.top_substance_content or list_substance_content_top,
+        top_active_substances=deps.top_active_substances or list_active_substances_top,
         substance_knowledge=deps.substance_knowledge or substance_knowledge,
         product_composition=deps.product_composition or product_composition,
         report_herb_safety=deps.report_herb_safety

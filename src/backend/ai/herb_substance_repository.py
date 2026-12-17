@@ -154,9 +154,29 @@ def substance_names(connection: Connection, run_id: int) -> list[tuple[str, str,
     return [(str(key), str(name_en), str(name_ro)) for key, name_en, name_ro in rows]
 
 
-# Every product that holds one substance with both answers naming it (a product holds a substance
-# once, in one part); the caller ranks. No activity is asked, so `effects` is empty.
-def content_rows(connection: Connection, run_id: int, substance_key: str) -> list[ActivityRow]:
+# Every (substance key, English name, Romanian name, product id) the published run holds with both
+# answers naming the substance for the product; the caller counts the products per substance.
+def substance_products(connection: Connection, run_id: int) -> list[tuple[str, str, str, int]]:
+    rows = connection.execute(
+        """
+        SELECT c.substance_key, s.name_en, s.name_ro, c.herb_id
+        FROM herb_substance_contents c
+        JOIN herb_substances s USING (run_id, substance_key)
+        WHERE c.run_id = %s AND c.answers = %s
+        """,
+        (run_id, len(SAMPLES)),
+    ).fetchall()
+    return [
+        (str(key), str(name_en), str(name_ro), int(herb)) for key, name_en, name_ro, herb in rows
+    ]
+
+
+# Every product that holds one of the given substances with both answers naming it (a product
+# holds a substance once, in one part); the caller ranks. No activity is asked, so `effects` is
+# empty.
+def content_rows(
+    connection: Connection, run_id: int, substance_keys: Sequence[str]
+) -> list[ActivityRow]:
     rows = connection.execute(
         """
         SELECT c.herb_id, h.ro, h.en, COALESCE(h.latin, ''), h.category, s.name_en, s.name_ro,
@@ -164,9 +184,9 @@ def content_rows(connection: Connection, run_id: int, substance_key: str) -> lis
         FROM herb_substance_contents c
         JOIN herb_substances s USING (run_id, substance_key)
         JOIN herbs h ON h.id = c.herb_id
-        WHERE c.run_id = %s AND c.substance_key = %s AND c.answers = %s
+        WHERE c.run_id = %s AND c.substance_key = ANY(%s) AND c.answers = %s
         """,
-        (run_id, substance_key, len(SAMPLES)),
+        (run_id, list(substance_keys), len(SAMPLES)),
     ).fetchall()
     return [
         ActivityRow(

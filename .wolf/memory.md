@@ -2561,3 +2561,31 @@ description: chronological action log per session, consolidated weekly
 | 16:54 | Edited src/backend/resources/texts.ro.toml | expanded (+9 lines) | ~242 |
 | 16:54 | Edited src/backend/resources/texts.en.toml | expanded (+9 lines) | ~232 |
 | 16:54 | Edited src/frontend/components/Composer.tsx | CSS: text | ~53 |
+| 17:20 | Edited src/backend/ai/herb_substance_view.py | modified _stem() | ~322 |
+| 17:20 | Edited src/backend/ai/herb_substance_view.py | modified except() | ~295 |
+| 17:20 | Edited src/backend/ai/herb_substance_view.py | added 1 import(s) | ~24 |
+| 17:20 | Edited src/backend/ai/herb_substance_repository.py | modified content_rows() | ~89 |
+| 17:20 | Edited src/backend/ai/herb_substance_repository.py | 3→3 lines | ~41 |
+| 17:20 | Edited src/backend/ai/herb_substance_view.py | modified _stem() | ~246 |
+| 22:47 | Edited src/backend/ai/herb_substance_repository.py | modified substance_products() | ~232 |
+| 22:47 | Edited src/backend/ai/herb_substance_view.py | added error handling | ~586 |
+| 22:47 | Edited src/backend/ai/herb_substance_view.py | 3→4 lines | ~20 |
+| 22:47 | Edited src/backend/ai/herb_substance_view.py | 1→5 lines | ~34 |
+| 22:47 | Edited src/backend/core/contracts.py | modified ActiveSubstanceCount() | ~127 |
+| 22:48 | Edited src/backend/ai/message_classification.py | 2→4 lines | ~74 |
+| 22:48 | Edited src/backend/ai/message_classification.py | 3→4 lines | ~30 |
+| 22:48 | Edited src/backend/ai/message_classification.py | added 1 condition(s) | ~103 |
+| 22:48 | Edited src/backend/ai/message_classification.py | expanded (+8 lines) | ~111 |
+| 22:48 | Edited src/backend/core/conversation.py | 1→3 lines | ~72 |
+| 22:48 | Edited src/backend/core/conversation.py | modified _route_active_substances_top() | ~506 |
+| 22:48 | Edited src/backend/core/conversation.py | 2→4 lines | ~65 |
+| 22:48 | Edited src/backend/core/conversation.py | 2→3 lines | ~23 |
+| 22:48 | Edited src/backend/web/dependencies.py | 3→4 lines | ~28 |
+| 22:48 | Edited src/backend/web/dependencies.py | 2→3 lines | ~44 |
+| 22:48 | Edited src/backend/web/main.py | 2→3 lines | ~31 |
+| 22:48 | Edited src/backend/web/main.py | 1→2 lines | ~50 |
+| 22:48 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~54 |
+| 22:48 | Edited src/backend/resources/texts.en.toml | 1→3 lines | ~55 |
+| 22:48 | Edited src/backend/resources/texts.ro.toml | expanded (+8 lines) | ~225 |
+| 22:48 | Edited src/backend/resources/texts.en.toml | expanded (+8 lines) | ~226 |
+| 22:48 | Edited src/frontend/components/Composer.tsx | CSS: text | ~50 |

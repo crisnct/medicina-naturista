@@ -39,6 +39,7 @@ from backend.core.contracts import (
     Evidence,
     IdentifiedCondition,
     IdentifyCondition,
+    ListActiveSubstancesTop,
     ListSubstanceContentTop,
     ListSubstanceTop,
     ListTopHerbs,
@@ -342,6 +343,8 @@ class ConversationService:
     top_substances: ListSubstanceTop | None = None
     # The top by one named substance's content (level 8), for everyone.
     top_substance_content: ListSubstanceContentTop | None = None
+    # The substances held by the most products (level 8), for everyone.
+    top_active_substances: ListActiveSubstancesTop | None = None
     substance_knowledge: LookupSubstanceKnowledge | None = None
     product_composition: LookupProductComposition | None = None
     # Database safety messages of the recommended products; None leaves them out.
@@ -924,6 +927,44 @@ class ConversationService:
         notices.append(text_message("assistant", "\n".join(lines)))
         return self._commit_route(operation, notices)
 
+    # The substances held by the most products (level 8, the user, 2026-12-17), for everyone: the
+    # first is the one found in the most products, each with its number of products.
+    def _route_active_substances_top(
+        self, operation: SessionOperation, count: int, notices: list[dict[str, Any]]
+    ) -> dict[str, Any]:
+        found = None
+        if self.top_active_substances is not None:
+            with operation_budget(self.budget(operation)):
+                found = self.top_active_substances(count)
+            self.store.checkpoint(operation)
+        if found is None:
+            raise ApplicationError(
+                "HERB_CATALOG_UNAVAILABLE", tr("conversation.herb_catalog_unavailable"), 503
+            )
+        if not found:
+            notices.append(text_message("assistant", tr("conversation.substance_list_empty")))
+            return self._commit_route(operation, notices)
+        lines = [
+            tr("conversation.substance_list_title", count=len(found)),
+            "",
+            tr("conversation.substance_list_notice"),
+        ]
+        if len(found) < count:
+            lines.append(
+                tr("conversation.substance_list_available", count=len(found), requested=count)
+            )
+        lines += [
+            tr(
+                "conversation.substance_list_entry",
+                position=position,
+                name=entry["name"][:1].upper() + entry["name"][1:],
+                products=entry["products"],
+            )
+            for position, entry in enumerate(found, 1)
+        ]
+        notices.append(text_message("assistant", "\n".join(lines)))
+        return self._commit_route(operation, notices)
+
     # The top of the products by their content of one named substance (level 8, the user,
     # 2026-12-17), for everyone: only substances both answers of the model named, labelled as a
     # model's knowledge.
@@ -992,6 +1033,8 @@ class ConversationService:
         decision: MessageClassification,
         notices: list[dict[str, Any]],
     ) -> dict[str, Any]:
+        if decision.top_active_substances and decision.top_count is not None:
+            return self._route_active_substances_top(operation, decision.top_count, notices)
         if decision.top_substance is not None and decision.top_count is not None:
             return self._route_substance_content_top(
                 operation, decision.top_count, decision.top_substance, notices
