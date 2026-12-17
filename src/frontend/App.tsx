@@ -15,6 +15,7 @@ import { useCategories } from "./hooks/useCategories";
 import { useSearchSignals } from "./hooks/useSearchSignals";
 import { useStartup } from "./hooks/useStartup";
 import { useLearningNotice } from "./hooks/useLearningNotice";
+import { useLocalModels } from "./hooks/useLocalModels";
 import { LearningNoticeBanner } from "./components/LearningNoticeBanner";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "./api/client";
@@ -38,6 +39,9 @@ function Assistant({ access }: { access: ReturnType<typeof useAccess> }) {
   // The sources are shown only to a session that received the consent.
   const categories = useCategories(startup.ready && access.consented && conversation.isReady);
   const searchSignals = useSearchSignals();
+  // The local models window's state says whether the viewer is the administrator (the same query
+  // the dock reads, so no request is added).
+  const admin = useLocalModels(access.granted).data?.canUnload === true;
 
   useEffect(() => { applyDocumentLanguage(); }, []);
 
@@ -134,7 +138,7 @@ function Assistant({ access }: { access: ReturnType<typeof useAccess> }) {
             ingesting={learning.ingesting} />
         )}
         {!conversation.isError && (
-          <Composer disabled={learning.inProgress || changingLanguage || !startup.ready || categories.isLoading || conversation.isLoading || conversation.isSending || conversation.isGenerating || conversation.needsSessionRecovery || conversation.isReconnecting} processing={conversation.isSending} onSend={handleSend}
+          <Composer disabled={learning.inProgress || changingLanguage || !startup.ready || categories.isLoading || conversation.isLoading || conversation.isSending || conversation.isGenerating || conversation.needsSessionRecovery || conversation.isReconnecting} processing={conversation.isSending} onSend={handleSend} admin={admin}
             options={
               <CategoryFilterPanel
                 tree={categories.tree}

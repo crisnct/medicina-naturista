@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-17T13:02:18.197Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-17T13:34:49.848Z
 > Files: 1048 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -1026,7 +1026,7 @@
 - `herb_safety_validation.py` — Prompt paths and the warnings schema still shared with the association classification. (~871 tok)
 - `herb_safety.py` — Read published model-knowledge messages; consultation never invokes a model. (~2292 tok)
 - `herb_substance_repository.py` — Level 8 storage (migration 095): the cache of the model's answers, the tables of a run and the (~3439 tok)
-- `herb_substance_view.py` — What the chat shows of the published level 8 run (plan 2026-12-15): the top of the products by (~3294 tok)
+- `herb_substance_view.py` — What the chat shows of the published level 8 run (plan 2026-12-15): the top of the products by (~3546 tok)
 - `herb_substances.py` — Level 8 of the learning: the bioactive substances a model names for a catalog product, how much (~6321 tok)
 - `herbs.py` — PostgreSQL plants/products and the strict parser for offline botanical sources. (~3818 tok)
 - `index_constants.py` — Shared compatibility constants for index creation and reading. (~161 tok)
@@ -1135,8 +1135,8 @@
 
 - `admin_notices.py` — Messages the application writes for the admin on its own initiative (plan 2026-11-27, 8.3). (~735 tok)
 - `consent.py` — Version of the terms and privacy text the consent screen shows, and the proof of each consent. (~185 tok)
-- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~6421 tok)
-- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~21112 tok)
+- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~6462 tok)
+- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~21296 tok)
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
 - `herb_categories.py` — Catalog groups and ranking scopes, independent of taxonomy and matching names. (~1262 tok)
 - `ingestion.py` — Rules of the source ingestion (plan 2026-12-14): names and places, a batch's state, the time left. (~6043 tok)
@@ -1239,20 +1239,20 @@
 
 ## src/backend/resources/
 
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~27747 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~28584 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~27887 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~28729 tok)
 
 ## src/backend/web/
 
 - `access_logs.py` — Keep personal data out of the access log: no client address and no owner query string. (~238 tok)
-- `dependencies.py` — Injectable boundaries; constructing these objects performs no infrastructure I/O. (~1112 tok)
-- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~29554 tok)
+- `dependencies.py` — Injectable boundaries; constructing these objects performs no infrastructure I/O. (~1140 tok)
+- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~29589 tok)
 - `texts.py` — Bootstrap public copy in the original Vite HTML; assets retain normal static serving. (~558 tok)
 
 ## src/frontend/
 
 - `App.test.tsx` — capacityMessage (~1534 tok)
-- `App.tsx` — App (~1962 tok)
+- `App.tsx` — App (~2444 tok)
 - `index.html` — __APP_TITLE__ (~135 tok)
 - `main.tsx` — queryClient (~373 tok)
 - `setupTests.ts` — Declares __APP_TEST_TEXTS__ (~220 tok)
@@ -1264,12 +1264,12 @@
 
 - `client.test.ts` — Declares lockRequest (~1287 tok)
 - `client.ts` — API routes: GET (1 endpoints) (~4674 tok)
-- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~9190 tok)
+- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~8919 tok)
 
 ## src/frontend/components/
 
 - `ChatHistory.tsx` — ChatHistory (~966 tok)
-- `Composer.tsx` — MAX_CHAT_CHARS — renders form (~1034 tok)
+- `Composer.tsx` — MAX_CHAT_CHARS — renders form (~1216 tok)
 - `FirstVisitNotice.tsx` — MEDICAL_POINTS — renders modal (~1946 tok)
 - `FragmentsPanel.test.tsx` (~310 tok)
 - `FragmentsPanel.tsx` — CONDITION_OPTIONS (~4410 tok)
@@ -1281,7 +1281,7 @@
 - `GenerationStreamPreview.tsx` — GenerationStreamPreview (~456 tok)
 - `GpuTemperature.tsx` — The GPU temperature's colour band: up to 50 °C green, to 60 yellow, to 70 red, above it a (~269 tok)
 - `HerbConditionsPanel.test.tsx` — message (~2834 tok)
-- `HerbConditionsPanel.tsx` — Remount for each product so an earlier image's load/error cannot alter its successor. (~2094 tok)
+- `HerbConditionsPanel.tsx` — Remount for each product so an earlier image's load/error cannot alter its successor. (~2252 tok)
 - `HerbEvidencePanel.tsx` — Python offsets count Unicode code points; ordinary JS slice counts UTF-16 units. (~1730 tok)
 - `HerbImageViewer.tsx` — Native modal dialogs keep keyboard focus inside and make the page beneath inert. (~432 tok)
 - `HerbWarningsPanel.tsx` — groups (~1081 tok)
@@ -1313,7 +1313,7 @@
 - `useCategories.ts` — Exports useCategories (~604 tok)
 - `useConversation.ts` — Exports useConversation (~2537 tok)
 - `useLearning.ts` — Exports LEARNING_REFRESH_OPEN_MS, LEARNING_REFRESH_CLOSED_MS, useLearning, useStartLearning, useStop (~403 tok)
-- `useLocalModels.ts` — The server caches one answer for every visitor for 5 s, so asking more often gains nothing. (~146 tok)
+- `useLocalModels.ts` — Exports LOCAL_MODELS_REFRESH_MS, useLocalModels, useUnloadLocalModel (~321 tok)
 - `useMinScore.ts` — The "Scor minim" chosen for a search, shared by its fragments filter and by the (~222 tok)
 - `useOutputRecommendation.ts` — Exports OutputRecommendation, useOutputRecommendation (~444 tok)
 - `useReportGeneration.ts` — Exports activeGeneration, useReportGeneration (~3571 tok)

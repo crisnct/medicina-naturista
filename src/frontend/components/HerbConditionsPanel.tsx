@@ -138,6 +138,15 @@ export function HerbConditionsPanel({ message }: { message: HerbConditionsMessag
         {sources("contraindication")}
       </section>
       <HerbWarningsPanel message={message} />
+      {message.composition && message.composition.length > 0 && (
+        <section className="herb-association-section herb-composition-section" aria-label={tr("interface.herb_composition_title")}>
+          <h4>{tr("interface.herb_composition_title")}</h4>
+          <p className="herb-association-note herb-warnings-ai-note">{tr("interface.herb_composition_note")}</p>
+          <ul className="herb-warnings-list">
+            {message.composition.map((line) => <li key={line}>{line}</li>)}
+          </ul>
+        </section>
+      )}
     </section>
   );
 }

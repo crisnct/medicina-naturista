@@ -193,6 +193,36 @@ def _composition_lines(connection: Connection, run_id: int, herb_id: int) -> lis
     return lines
 
 
+def _composition_text(name: str, lines: list[str]) -> str:
+    return "\n".join(
+        [
+            tr("conversation.substance_level_product_title", name=name),
+            "",
+            tr("conversation.knowledge_dossier_composition_note"),
+            *(f"– {line}" for line in lines),
+        ]
+    )
+
+
+# The composition section of a product's card ("la ce e bun usturoiul"): the lines of "nivelul L8
+# despre <produs>". Empty without a published level 8 run or without data for the product, so the
+# card then has no such section.
+def product_composition(herb_id: int) -> list[str]:
+    try:
+        with (
+            db.get_pool().connection(timeout=remaining_timeout(5.0)) as connection,
+            connection.transaction(),
+        ):
+            connection.execute(
+                "SELECT set_config('statement_timeout', %s, true)",
+                (str(max(1, int(remaining_timeout(10.0) * 1000))),),
+            )
+            run_id = active_run(connection)
+            return [] if run_id is None else _composition_lines(connection, run_id, herb_id)
+    except (psycopg.Error, PoolTimeout):
+        raise IndexUnavailable("INDEX_UNAVAILABLE") from None
+
+
 # What the chat answers to "nivelul L8" (the level keeps its data in its own tables, so it has no
 # pages): without a subject the figures of the published run and how to ask further; with a product
 # its composition. None when no level 8 run is published.
@@ -217,14 +247,7 @@ def substance_knowledge(subject: str | None) -> str | None:
                 lines = _composition_lines(connection, run_id, herbs[0].id)
                 if not lines:
                     return tr("conversation.substance_level_product_empty", name=name)
-                return "\n".join(
-                    [
-                        tr("conversation.substance_level_product_title", name=name),
-                        "",
-                        tr("conversation.knowledge_dossier_composition_note"),
-                        *(f"– {line}" for line in lines),
-                    ]
-                )
+                return _composition_text(name, lines)
             asked, with_data, substances = run_figures(connection, run_id)
             by_activity = {} if restricted() else activity_counts(connection, run_id)
     except (psycopg.Error, PoolTimeout):

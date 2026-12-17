@@ -26,6 +26,7 @@ from backend.core.contracts import (
     LookupHerbImage,
     LookupHerbSafety,
     LookupKnowledgeLevel,
+    LookupProductComposition,
     LookupSubstanceKnowledge,
     ManageStudyCache,
     ReadLocalModels,
@@ -72,6 +73,7 @@ class Dependencies:
     # The top by bioactive substances (level 8); None reads the published run.
     top_substances: ListSubstanceTop | None = None
     substance_knowledge: LookupSubstanceKnowledge | None = None
+    product_composition: LookupProductComposition | None = None
     herb_safety: LookupHerbSafety | None = None
     model_runtime: ReportModelRuntime | None = None
     report_herb_safety: LoadReportHerbSafety | None = None

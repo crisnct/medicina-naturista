@@ -47,6 +47,7 @@ from backend.core.contracts import (
     LoadReportRanking,
     LookupHerb,
     LookupKnowledgeLevel,
+    LookupProductComposition,
     LookupSubstanceKnowledge,
     ProfilePayload,
     RecommendReportOutput,
@@ -339,6 +340,7 @@ class ConversationService:
     # The top by bioactive substances (level 8); None answers that the catalog is unavailable.
     top_substances: ListSubstanceTop | None = None
     substance_knowledge: LookupSubstanceKnowledge | None = None
+    product_composition: LookupProductComposition | None = None
     # Database safety messages of the recommended products; None leaves them out.
     report_herb_safety: LoadReportHerbSafety | None = None
     # Admin overrides for this report; None keeps the configured values.
@@ -1164,12 +1166,21 @@ class ConversationService:
                     )
                 )
             else:
+                # What level 8 holds about the product, as the card's last section: a model's
+                # knowledge, which the card labels so.
+                composition: list[str] = []
+                herb_id = data.get("herbId")
+                if self.product_composition is not None and herb_id is not None:
+                    with operation_budget(self.budget(operation)):
+                        composition = self.product_composition(herb_id)
+                    self.store.checkpoint(operation)
                 notices.append(
                     {
                         "kind": "herb_conditions",
                         "role": "assistant",
                         **{k: v for k, v in data.items() if k != "status"},
                         "herbAgreement": agreement,
+                        "composition": composition,
                     }
                 )
         return self._commit_route(operation, notices)

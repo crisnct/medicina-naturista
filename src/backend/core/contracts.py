@@ -661,3 +661,5 @@ ListSubstanceTop = Callable[[int, TopProperty], list[SubstanceTopProduct] | None
 # The chat's answer to a request for level 8, optionally about a product; None when no level 8 run
 # is published.
 LookupSubstanceKnowledge = Callable[[str | None], str | None]
+# The level 8 composition of a product, one line per substance; empty when there is none.
+LookupProductComposition = Callable[[int], list[str]]

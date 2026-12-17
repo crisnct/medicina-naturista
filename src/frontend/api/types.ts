@@ -213,6 +213,9 @@ export interface HerbConditionsMessage extends MessageIdentity {
   kind: "herb_conditions";
   role: "assistant";
   herbName: string;
+  // The product's substances from level 8 (a model's knowledge), one line each; empty or missing
+  // when the published run holds none.
+  composition?: string[];
   species: string[];
   entriesCount: number;
   conditions: { id: number; name: string }[];

@@ -8,12 +8,14 @@ const LOCAL_MODELS_KEY = ["local-models"];
 // TanStack Query pauses the interval while the tab is hidden.
 export const LOCAL_MODELS_REFRESH_MS = 3000;
 
-export function useLocalModels() {
+// `enabled` is off until the visitor has access: the route is closed before that.
+export function useLocalModels(enabled = true) {
   return useQuery({
     queryKey: LOCAL_MODELS_KEY,
     queryFn: ({ signal }) => api.getLocalModels(signal),
     refetchInterval: LOCAL_MODELS_REFRESH_MS,
     retry: false,
+    enabled,
   });
 }
 

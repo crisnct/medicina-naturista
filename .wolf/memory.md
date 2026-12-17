@@ -2465,3 +2465,31 @@ description: chronological action log per session, consolidated weekly
 | 15:02 | Edited src/backend/web/main.py | inline fix | ~24 |
 | 15:02 | Edited src/backend/resources/texts.ro.toml | expanded (+13 lines) | ~253 |
 | 15:02 | Edited src/backend/resources/texts.en.toml | expanded (+13 lines) | ~242 |
+| 15:28 | Edited src/backend/ai/herb_substance_view.py | join() → _composition_text() | ~71 |
+| 15:28 | Edited src/backend/ai/herb_substance_view.py | added error handling | ~374 |
+| 15:28 | Edited src/backend/core/contracts.py | 1→3 lines | ~63 |
+| 15:28 | Edited src/backend/core/conversation.py | expanded (+9 lines) | ~196 |
+| 15:28 | Edited src/backend/core/conversation.py | 1→2 lines | ~37 |
+| 15:28 | Edited src/backend/core/conversation.py | 2→3 lines | ~25 |
+| 15:28 | Edited src/backend/web/dependencies.py | 1→2 lines | ~37 |
+| 15:28 | Edited src/backend/web/dependencies.py | 2→3 lines | ~25 |
+| 15:28 | Edited src/backend/web/main.py | 1→2 lines | ~44 |
+| 15:28 | Edited src/backend/web/main.py | 1→5 lines | ~35 |
+| 15:31 | Edited src/frontend/hooks/useLocalModels.ts | modified useLocalModels() | ~93 |
+| 15:31 | Edited src/frontend/components/Composer.tsx | 3→6 lines | ~49 |
+| 15:31 | Edited src/frontend/components/Composer.tsx | 2→5 lines | ~79 |
+| 15:31 | Edited src/backend/resources/texts.ro.toml | 2→4 lines | ~53 |
+| 15:31 | Edited src/backend/resources/texts.en.toml | 2→4 lines | ~51 |
+| 15:31 | Edited src/frontend/App.tsx | added optional chaining | ~78 |
+| 15:31 | Edited src/frontend/App.tsx | added 1 import(s) | ~34 |
+| 15:32 | Edited src/frontend/App.tsx | inline fix | ~20 |
+| 15:34 | Edited src/backend/ai/herb_substance_view.py | modified product_composition() | ~80 |
+| 15:34 | Edited src/backend/ai/herb_substance_view.py | modified except() | ~56 |
+| 15:34 | Edited src/backend/core/contracts.py | 2→2 lines | ~41 |
+| 15:34 | Edited src/backend/core/conversation.py | 17→17 lines | ~252 |
+| 15:34 | Edited src/frontend/api/types.ts | 3→6 lines | ~66 |
+| 15:34 | Edited src/frontend/components/HerbConditionsPanel.tsx | expanded (+9 lines) | ~171 |
+| 15:34 | Edited src/backend/resources/texts.ro.toml | 2→4 lines | ~127 |
+| 15:34 | Edited src/backend/resources/texts.en.toml | 2→4 lines | ~126 |
+| 15:34 | Edited src/backend/resources/texts.ro.toml | "Cunoștințe ale unui model" → "Cunoștințe ale unui model" | ~80 |
+| 15:34 | Edited src/backend/resources/texts.en.toml | inline fix | ~77 |

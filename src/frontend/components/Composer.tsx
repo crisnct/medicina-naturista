@@ -8,7 +8,10 @@ export function Composer({
   processing,
   onSend,
   options,
+  admin = false,
 }: {
+  // The administrator also gets the examples only they can use (the top by bioactive substances).
+  admin?: boolean;
   disabled: boolean;
   processing: boolean;
   onSend: (message: string, onAccepted: () => void) => void;
@@ -71,6 +74,9 @@ export function Composer({
           { label: tr("interface.example_garlic_label"), text: tr("interface.example_garlic_query") },
           { label: tr("interface.example_top_products_label"), text: tr("interface.example_top_products_query") },
           { label: tr("interface.example_top_flu_label"), text: tr("interface.example_top_flu_query") },
+          ...(admin
+            ? [{ label: tr("interface.example_top_antibacterial_label"), text: tr("interface.example_top_antibacterial_query") }]
+            : []),
           { label: tr("interface.example_author_label"), text: tr("interface.example_author_query") },
           { label: tr("interface.example_mushrooms_label"), text: tr("interface.example_mushrooms_query") },
           { label: tr("interface.example_knowledge_label"), text: tr("interface.example_knowledge_query") },

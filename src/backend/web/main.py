@@ -35,7 +35,11 @@ from backend.ai.herb_safety import (
     load_report_herb_safety,
     lookup_herb_safety,
 )
-from backend.ai.herb_substance_view import list_substance_top, substance_knowledge
+from backend.ai.herb_substance_view import (
+    list_substance_top,
+    product_composition,
+    substance_knowledge,
+)
 from backend.ai.herbs import load_herbs
 from backend.ai.index_state import IndexUnavailable, index_reader
 from backend.ai.ingestion_control import (
@@ -900,6 +904,7 @@ def _conversation(
         or partial(list_top_herbs_for_condition, settings=deps.settings),
         top_substances=deps.top_substances or list_substance_top,
         substance_knowledge=deps.substance_knowledge or substance_knowledge,
+        product_composition=deps.product_composition or product_composition,
         report_herb_safety=deps.report_herb_safety
         or partial(load_report_herb_safety, settings=deps.settings),
         report_batch_max_chars=batch_max_chars,
