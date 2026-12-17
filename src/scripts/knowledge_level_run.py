@@ -1,19 +1,25 @@
 """What the builds of levels 3-6 share while they run (plan C13): the stop, the speed the popup's
-time left reads and the progress of the preparation."""
+time left reads, the progress of the preparation and the windows of level 0 kept on disk."""
 
 from __future__ import annotations
 
+import hashlib
 import logging
+import os
+import pickle
 import time
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar
 
 from backend.core.learning import RECENT_UNITS, SPEED_SAMPLE_UNITS, blended_speed, update_speed
 
 if TYPE_CHECKING:
-    from backend.ai.knowledge_repository import KnowledgeRepository
+    from backend.ai.knowledge_catalog_linker import CatalogLinker
+    from backend.ai.knowledge_lbd import NamedWindow
+    from backend.ai.knowledge_repository import Fragment, KnowledgeRepository
     from backend.core.language import Language
     from scripts.knowledge_signals import StopSignal
 
@@ -158,3 +164,78 @@ class Preparing:
 
     def step(self, name: str) -> Callable[[int, int], None]:
         return lambda done, total: self(name, done, total)
+
+
+# The windows of level 0 that name a product and a condition (knowledge_lbd.named_windows) took an
+# hour on 23,000 fragments once the names were also found by their first letters (plan P22), at
+# every start of levels 6 and 7. A start whose fragments, catalog and code are the same reads them
+# from here instead. Bump WINDOWS_VERSION whenever a change alters what named_windows finds:
+# knowledge_lbd (named_windows, _PrefixNames), knowledge_facts.split_windows,
+# knowledge_l4_validation (mentions, normalized, MIN_SHORT_FORM), knowledge_text's letter limits or
+# the linker's terms_in. Comments and refactors need none.
+WINDOWS_VERSION = 1
+WINDOWS_CACHE_DIR = Path(__file__).resolve().parents[2] / "var" / "windows"
+# The newest windows kept (one per index and catalog a start read).
+WINDOWS_CACHE_KEEP = 3
+
+
+# The key of what named_windows reads: every field of the linker and every fragment's text, section
+# path and books, in order. Sets and mappings are sorted, since their order changes between
+# processes and the key must not.
+def windows_key(fragments: Sequence[Fragment], linker: CatalogLinker) -> str:
+    digest = hashlib.sha256(f"windows-{WINDOWS_VERSION}".encode())
+    linked = [
+        sorted(linker.terms.items()),
+        sorted((key, sorted(names.items())) for key, names in linker.display.items()),
+        sorted(linker.acronyms.items()),
+        linker.longest,
+        sorted(linker.categories.items()),
+        list(linker.dropped),
+        sorted(linker.names.items()),
+        sorted(linker.generic),
+    ]
+    digest.update(repr(linked).encode("utf-8"))
+    for fragment in fragments:
+        books = sorted({location.source_relative_path for location in fragment.locations})
+        digest.update(repr((fragment.text_sha256, fragment.heading, books)).encode("utf-8"))
+    return digest.hexdigest()
+
+
+def cached_named_windows(
+    fragments: Sequence[Fragment],
+    linker: CatalogLinker,
+    progress: Callable[[int, int], None] | None = None,
+    cache_dir: Path = WINDOWS_CACHE_DIR,
+) -> list[NamedWindow]:
+    """named_windows, read from the disk when the same fragments, catalog and code were linked
+    before, else linked and written there (the oldest beyond WINDOWS_CACHE_KEEP removed)."""
+    from backend.ai.knowledge_lbd import named_windows
+
+    key = windows_key(fragments, linker)
+    path = cache_dir / f"{key}.pickle"
+    try:
+        with path.open("rb") as file:
+            found: list[NamedWindow] = pickle.load(file)
+        os.utime(path)
+        if progress is not None:
+            progress(len(fragments), len(fragments))
+        logger.info("windows_cached key=%s windows=%s", key[:12], len(found))
+        return found
+    except FileNotFoundError:
+        pass
+    except (OSError, pickle.UnpicklingError, EOFError, AttributeError, ValueError) as exc:
+        logger.warning("windows_cache_unreadable key=%s type=%s", key[:12], type(exc).__name__)
+    found = named_windows(fragments, linker, progress)
+    try:
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        partial = path.with_suffix(".partial")
+        with partial.open("wb") as file:
+            pickle.dump(found, file, protocol=pickle.HIGHEST_PROTOCOL)
+        os.replace(partial, path)
+        kept = sorted(cache_dir.glob("*.pickle"), key=lambda item: item.stat().st_mtime)
+        for old in kept[: max(0, len(kept) - WINDOWS_CACHE_KEEP)]:
+            old.unlink(missing_ok=True)
+        logger.info("windows_saved key=%s windows=%s", key[:12], len(found))
+    except OSError as exc:
+        logger.warning("windows_cache_not_written key=%s type=%s", key[:12], type(exc).__name__)
+    return found

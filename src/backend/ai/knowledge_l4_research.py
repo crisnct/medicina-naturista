@@ -15,11 +15,11 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 from backend.ai.knowledge_facts import split_windows
-from backend.ai.knowledge_l4_validation import MIN_SHORT_FORM, Names, mentions, normalized
+from backend.ai.knowledge_l4_validation import MIN_SHORT_FORM, Names, TokenIndex, normalized
 from backend.ai.knowledge_repository import Fragment
 from backend.ai.knowledge_text import MIN_WORD_LETTERS
 
@@ -83,6 +83,8 @@ class _Finder:
         present = set(tokens)
         starts = {token[:size] for token in tokens for size in (MIN_WORD_LETTERS, MIN_SHORT_FORM)}
         keys: set[str] = set()
+        # The text's words, read once for all the names tried (mentions() reads it per name).
+        index: TokenIndex | None = None
         for start in starts:
             for key, words, wanted, whole in self._by_start.get(start, ()):
                 if key in keys or not starts.issuperset(wanted):
@@ -91,7 +93,10 @@ class _Finder:
                     significant = [w for w in words if len(w) >= MIN_WORD_LETTERS] or list(words)
                     if all(word in present for word in significant):
                         keys.add(key)
-                elif mentions([words], text):
+                    continue
+                if index is None:
+                    index = TokenIndex(text)
+                if index.mentions(words):
                     keys.add(key)
         return keys
 
@@ -109,13 +114,15 @@ def _sentences(text: str, start: int, end: int) -> list[tuple[int, int]]:
 
 
 def research(
-    fragments: Iterable[Fragment],
+    fragments: Collection[Fragment],
     wanted: Iterable[Pair],
     names: Names,
     cited: Mapping[Pair, frozenset[str]] | None = None,
+    progress: Callable[[int, int], None] | None = None,
 ) -> dict[Pair, list[Found]]:
     """The best passages (at most PER_LINK) of every wanted pair of ends; `cited` holds, per pair,
-    the fragments its chain's facts already cite."""
+    the fragments its chain's facts already cite. `progress` gets the fragments read and their
+    number (never called when there is nothing to look for)."""
     pairs = set(wanted)
     partners: dict[str, set[str]] = defaultdict(set)
     for first, second in pairs:
@@ -139,9 +146,18 @@ def research(
             bucket.sort(key=lambda entry: entry[0])
             del bucket[PER_LINK:]
 
-    for fragment in fragments:
+    # Many fragments share a section path: each distinct one is read once.
+    titles: dict[str, set[str]] = {}
+    for done, fragment in enumerate(fragments, start=1):
+        if progress is not None:
+            progress(done, len(fragments))
         text = fragment.text
-        titled = finder.found(normalized(fragment.heading)) if fragment.heading else set()
+        titled: set[str] = set()
+        if fragment.heading:
+            known_title = titles.get(fragment.heading)
+            if known_title is None:
+                known_title = titles[fragment.heading] = finder.found(normalized(fragment.heading))
+            titled = known_title
         for window in split_windows(text):
             here = finder.found(normalized(text[window.start : window.end]))
             if not here:

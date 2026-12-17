@@ -55,7 +55,6 @@ from backend.ai.knowledge_lbd import (
     form_edges,
     known_pairs,
     lbd_edges,
-    named_windows,
 )
 from backend.ai.knowledge_relations import POSITIVE_RELATIONS
 from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewItem
@@ -71,6 +70,7 @@ from backend.core.learning import (
     THEMES_LEVEL,
 )
 from scripts.knowledge_level_four import product_warnings, published_kge_key, warned_by_levels
+from scripts.knowledge_level_run import cached_named_windows
 from scripts.knowledge_model import VLLM_PARALLEL, KnowledgeModel
 from scripts.knowledge_signals import BuildStopped, StopSignal
 
@@ -289,7 +289,7 @@ def read_inputs(
     # The graph of level 6 (its axes key the KGE scores), without the warnings since N8.
     usable_graph = build_graph([edge for edge in edges if edge.fact_id in usable], form_edges(rows))
     # The corpus is linked once (P4): the KGE's co-mentions and T3's windows are the same windows.
-    named = named_windows(fragments, linker)
+    named = cached_named_windows(fragments, linker)
     kge_lookup = _kge_lookup(repository, l1_run_id, known, usable_graph, named, kge_key)
     windows, windows_of = _window_index(named)
     return Inputs(

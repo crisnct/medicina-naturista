@@ -17,7 +17,7 @@ thresholds are part of level 6's hash.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 from backend.ai.herb_index_catalog import normalize_herb_name
@@ -247,6 +247,32 @@ def _word_matches(word: str, token: str) -> bool:
     return token == word or token.startswith(word)
 
 
+class TokenIndex:
+    """The words of one text by their first letters, to ask of many names whether mentions() finds
+    them, without reading the whole text for each name (level 6 asks it of thousands of catalog
+    names per window). The answer is the same as bool(mentions([name], text)): a token
+    _word_matches only when it starts with the word's first MIN_SHORT_FORM letters (the whole word
+    when shorter), since MIN_SHORT_FORM <= PREFIX_LETTERS, so only those tokens are tried."""
+
+    def __init__(self, text: str) -> None:
+        self._by_start: dict[str, list[str]] = {}
+        for token in set(text.split()):
+            for size in range(1, min(len(token), MIN_SHORT_FORM) + 1):
+                self._by_start.setdefault(token[:size], []).append(token)
+        self._found: dict[str, bool] = {}
+
+    def _has(self, word: str) -> bool:
+        found = self._found.get(word)
+        if found is None:
+            tokens = self._by_start.get(word[:MIN_SHORT_FORM], ())
+            found = self._found[word] = any(_word_matches(word, token) for token in tokens)
+        return found
+
+    def mentions(self, name: Sequence[str]) -> bool:
+        significant = [word for word in name if len(word) >= MIN_WORD_LETTERS] or list(name)
+        return bool(significant) and all(self._has(word) for word in significant)
+
+
 # The character positions (in the normalized text) where one of the names starts: each of its
 # significant words is found among the text's words, the position being that of its first word.
 def mentions(names: Sequence[tuple[str, ...]], text: str) -> list[int]:
@@ -459,11 +485,21 @@ def check_edges(
     passages: Mapping[int, Sequence[Passage]],
     names: Names,
     categories: Mapping[str, str],
+    progress: Callable[[int, int], None] | None = None,
 ) -> dict[int, EdgeVerdict]:
-    return {
-        fact_id: check_edge(src, relation, dst, passages.get(fact_id, ()), names, categories)
-        for src, relation, dst, fact_id in edges
-    }
+    """Every edge's verdict by its fact; `progress` gets the edges checked and their number, for
+    the popup."""
+    listed = list(edges)
+    verdicts: dict[int, EdgeVerdict] = {}
+    for done, (src, relation, dst, fact_id) in enumerate(listed):
+        if progress is not None:
+            progress(done, len(listed))
+        verdicts[fact_id] = check_edge(
+            src, relation, dst, passages.get(fact_id, ()), names, categories
+        )
+    if progress is not None:
+        progress(len(listed), len(listed))
+    return verdicts
 
 
 @dataclass(frozen=True)
@@ -526,6 +562,99 @@ def confirmation(window: str, condition_names: Sequence[tuple[str, ...]]) -> str
     if near(SUPPORT_WORDS):
         return "supports"
     return "silent"
+
+
+class ConfirmationText:
+    """One window read once for the confirmation of every condition asked of it (level 6 asks a
+    window again for each pair that names it). confirmed() answers as confirmation(window, names):
+    the normalized text, the names' positions as mentions() finds them (a token can match a word
+    only when it starts with the word's first MIN_SHORT_FORM letters, see TokenIndex) and the cue
+    words' positions, which do not depend on the condition, found once."""
+
+    def __init__(self, window: str) -> None:
+        self.text = normalized(window)
+        self._all = [(match.start(), match.group()) for match in re.finditer(r"\S+", self.text)]
+        # The tokens of each word's first letters, gathered when a word asks for them.
+        self._by_start: dict[str, list[tuple[int, str]]] = {}
+        self._starts: dict[str, list[int]] = {}
+        self._denials: list[int] | None = None
+        self._absences: list[int] | None = None
+
+    def _tokens(self, word: str) -> list[tuple[int, str]]:
+        start = word[:MIN_SHORT_FORM]
+        found = self._by_start.get(start)
+        if found is None:
+            found = self._by_start[start] = [
+                (position, token) for position, token in self._all if token.startswith(start)
+            ]
+        return found
+
+    # mentions(names, self.text).
+    def mentions(self, names: Sequence[tuple[str, ...]]) -> list[int]:
+        found: list[int] = []
+        for name in names:
+            significant = [word for word in name if len(word) >= MIN_WORD_LETTERS] or list(name)
+            if not significant:
+                continue
+            first = [
+                start
+                for start, token in self._tokens(significant[0])
+                if _word_matches(significant[0], token)
+            ]
+            if not first:
+                continue
+            if all(
+                any(_word_matches(word, token) for _, token in self._tokens(word))
+                for word in significant[1:]
+            ):
+                found += first
+        return sorted(set(found))
+
+    def _pattern_starts(self, pattern: re.Pattern[str]) -> list[int]:
+        found = self._starts.get(pattern.pattern)
+        if found is None:
+            found = self._starts[pattern.pattern] = [m.start() for m in pattern.finditer(self.text)]
+        return found
+
+    # _denied(self.text, at).
+    def _denied(self, at: Sequence[int]) -> bool:
+        if self._denials is None:
+            text = self.text
+            self._denials = [
+                match.start()
+                for pattern in (NEGATION, EXTENDED_NEGATION)
+                for match in pattern.finditer(text)
+                if not CONDITIONAL.search(
+                    text, max(0, match.start() - CONDITIONAL_SPAN), match.start()
+                )
+            ]
+            self._absences = [match.end() for match in ABSENCE.finditer(text)]
+        if any(
+            abs(denial - mention) <= NEGATION_DISTANCE for denial in self._denials for mention in at
+        ):
+            return True
+        return any(
+            0 <= mention - end <= ABSENCE_DISTANCE for end in self._absences or () for mention in at
+        )
+
+    # confirmation(window, condition_names).
+    def confirmed(self, condition_names: Sequence[tuple[str, ...]]) -> str:
+        at = self.mentions(condition_names)
+        if not at:
+            return "silent"
+
+        def near(pattern: re.Pattern[str]) -> bool:
+            return any(
+                abs(start - mention) <= CONFIRMATION_DISTANCE
+                for start in self._pattern_starts(pattern)
+                for mention in at
+            )
+
+        if near(CONTRADICTION_WORDS) or self._denied(at):
+            return "contradicts"
+        if near(SUPPORT_WORDS):
+            return "supports"
+        return "silent"
 
 
 # A hypothesis' status from the windows found: supported by support alone, contradicted by any

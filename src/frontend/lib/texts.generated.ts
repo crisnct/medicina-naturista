@@ -1063,6 +1063,22 @@ export const TEXT_PARAMETERS = {
     "done",
     "total"
   ],
+  "interface.learning_units_edges": [
+    "done",
+    "total"
+  ],
+  "interface.learning_units_hidden_sets": [
+    "done",
+    "total"
+  ],
+  "interface.learning_units_checked": [
+    "done",
+    "total"
+  ],
+  "interface.learning_units_items": [
+    "done",
+    "total"
+  ],
   "interface.learning_index_changes_title": [],
   "interface.learning_index_changes": [
     "language",

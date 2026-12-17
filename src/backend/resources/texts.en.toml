@@ -783,6 +783,10 @@ learning_failed_kge_unavailable = "The last L6 run stopped: KGE could not run (t
 learning_failed_kge_memory = "The last L6 run stopped: the GPU did not have enough free memory for the KGE training. Details in logs/knowledge-build.log."
 # Parameters: done, total
 learning_units_candidates = "{done} / {total} candidates"
+learning_units_edges = "{done} / {total} edges"
+learning_units_hidden_sets = "{done} / {total} hidden sets"
+learning_units_checked = "{done} / {total} items checked"
+learning_units_items = "{done} / {total} items"
 learning_index_changes_title = "Index changes since the published L3"
 # Parameters: language, new, removed
 learning_index_changes = "{language}: {new} new fragments, {removed} removed"

@@ -97,6 +97,11 @@ HOST_AGENT_RELAY = frozenset(
 # The agent's /check runs `coli plan` (up to 180 s); /ollama/load first stops Colibri (up to 75 s),
 # waits up to 60 s for Ollama to start and up to 180 s for the model to load.
 HOST_AGENT_RELAY_TIMEOUT_SECONDS = 330.0
+# The build's and the ingestion's state are snapshots the agent answers in milliseconds; a rare
+# connection stalls for 35-70 s while the others pass (2026-12-17), longer than the app's 30 s. Such
+# a read gets a short timeout and one more try on a new connection, both inside the app's 30 s.
+QUICK_READS = frozenset({"/knowledge", "/ingest"})
+QUICK_READ_TIMEOUT_SECONDS = 10.0
 # The largest body relayed to the agent (a load request is a few hundred bytes).
 HOST_AGENT_MAX_BODY_BYTES = 16384
 
@@ -189,7 +194,14 @@ def _agent_call(method: str, path: str, timeout: float, body: bytes = b"") -> tu
 def relay_host_agent(method: str, path: str, body: bytes = b"") -> tuple[int, bytes]:
     if (method, path) not in HOST_AGENT_RELAY:
         raise OrchestratorError(404, "NOT_FOUND")
-    status, reply = _agent_call(method, path, HOST_AGENT_RELAY_TIMEOUT_SECONDS, body)
+    if method == "GET" and path in QUICK_READS:
+        try:
+            status, reply = _agent_call(method, path, QUICK_READ_TIMEOUT_SECONDS)
+        except OrchestratorError:
+            logger.warning("host_agent_retry path=%s", path)
+            status, reply = _agent_call(method, path, QUICK_READ_TIMEOUT_SECONDS)
+    else:
+        status, reply = _agent_call(method, path, HOST_AGENT_RELAY_TIMEOUT_SECONDS, body)
     if status >= 400:
         logger.warning("host_agent_refused path=%s status=%s", path, status)
     return status, reply

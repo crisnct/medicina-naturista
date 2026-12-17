@@ -3,12 +3,12 @@ and statement still pass the checks on the new validated graph."""
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from backend.ai import knowledge_kge as kge
-from backend.ai.knowledge_l4 import MODEL_KINDS, Chosen, chosen_pair, rechecked
+from backend.ai.knowledge_l4 import MODEL_KINDS, Chosen, Counting, chosen_pair, rechecked
 from backend.ai.knowledge_l4_chains import Chain, Evidence
 from backend.ai.knowledge_repository import KnowledgeRepository
 from backend.core.language import Language
@@ -52,8 +52,14 @@ def carry(
     limit: int,
     counters: dict[str, Any],
     evidence: Evidence,
+    count: Counting | None = None,
+    published: Sequence[tuple[int, str, str, dict[str, Any], str | None]] | None = None,
 ) -> tuple[list[Carried], list[Carried]]:
+    """`published` is the published run's items (repository.run_items) when the caller has read
+    them; `count` holds the part "carry" (their number) reserved."""
     if active_run_id is None or limit <= 0:
+        if count is not None:
+            count.close("carry")
         return [], []
     scores, graph = inputs.scores, inputs.scores.graph
     # A resumed run carries again: the count is this pass's, not a sum.
@@ -67,9 +73,13 @@ def carry(
     warned = inputs.known.warned_pairs()
     counters["carried_not_new"] = 0
     found: list[Carried] = []
-    for _item_id, kind, body, attributes, status in repository.run_items(
-        active_run_id, MODEL_KINDS
-    ):
+    if published is None:
+        published = repository.run_items(active_run_id, MODEL_KINDS)
+    if count is not None:
+        count.expect(len(published), "carry")
+    for _item_id, kind, body, attributes, status in published:
+        if count is not None:
+            count.tick()
         product, condition = attributes.get("a_key"), attributes.get("c_key")
         if not isinstance(product, str) or not isinstance(condition, str):
             continue

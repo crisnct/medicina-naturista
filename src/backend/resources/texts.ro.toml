@@ -812,6 +812,10 @@ learning_failed_kge_unavailable = "Ultima rulare L6 s-a oprit: KGE nu a putut ru
 learning_failed_kge_memory = "Ultima rulare L6 s-a oprit: placa grafică nu a avut destulă memorie liberă pentru antrenarea KGE. Detalii în logs/knowledge-build.log."
 # Parameters: done, total
 learning_units_candidates = "{done} / {total} candidați"
+learning_units_edges = "{done} / {total} muchii"
+learning_units_hidden_sets = "{done} / {total} seturi ascunse"
+learning_units_checked = "{done} / {total} elemente verificate"
+learning_units_items = "{done} / {total} elemente"
 learning_index_changes_title = "Schimbări în index față de L3 publicat"
 # Parameters: language, new, removed
 learning_index_changes = "{language}: {new} fragmente noi, {removed} dispărute"

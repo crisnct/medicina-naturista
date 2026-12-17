@@ -31,7 +31,7 @@ import json
 import random
 import re
 from collections import Counter
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from itertools import zip_longest
 from pathlib import Path
@@ -67,6 +67,7 @@ from backend.ai.knowledge_l4_chains import (
 from backend.ai.knowledge_l4_research import Found
 from backend.ai.knowledge_l4_validation import (
     Confirmation,
+    ConfirmationText,
     Names,
     Passage,
     confirmation,
@@ -317,6 +318,54 @@ def unit_key(kind: str, product: str, condition: str) -> str:
     return f"{kind}|{product}|{condition}"
 
 
+class Counting:
+    """What one preparation step has checked, for the popup. A part whose size is known before it
+    runs is reserved (reserve), and its loop then states its real size (expect with the same
+    part), which corrects the total; a loop without a reservation adds its size when it starts,
+    and gives back what it did not reach."""
+
+    def __init__(self, report: Callable[[int, int], None]) -> None:
+        self.done = 0
+        self.total = 0
+        self._report = report
+        self._reserved: dict[str, int] = {}
+
+    def reserve(self, part: str, size: int) -> None:
+        self._reserved[part] = self._reserved.get(part, 0) + size
+        self.total += size
+        self._report(self.done, self.total)
+
+    def expect(self, size: int, part: str | None = None) -> None:
+        planned = self._reserved.pop(part, 0) if part is not None else 0
+        self.total += size - planned
+        self._report(self.done, self.total)
+
+    # A part reserved that did not run gives its reservation back.
+    def close(self, part: str) -> None:
+        if part in self._reserved:
+            self.expect(0, part)
+
+    # The progress(done, total) of a loop that reports its own: its first call states the part's
+    # size, then every item done is counted.
+    def progress(self, part: str) -> Callable[[int, int], None]:
+        seen = {"started": 0, "done": 0}
+
+        def report(done: int, total: int) -> None:
+            if not seen["started"]:
+                seen["started"] = 1
+                self.expect(total, part)
+            if done > seen["done"]:
+                self.done += done - seen["done"]
+                seen["done"] = done
+                self._report(self.done, self.total)
+
+        return report
+
+    def tick(self) -> None:
+        self.done += 1
+        self._report(self.done, self.total)
+
+
 def plain(text: str, language: Language) -> str:
     return strip_diacritics(text) if language == "ro" else text
 
@@ -473,25 +522,34 @@ def choose(
     limit: int,
     evidence: Evidence = Evidence(),
     taken: Iterable[Chosen] = (),
+    count: Counting | None = None,
 ) -> list[Chosen]:
     """The scope's best candidates by its ranking measure, the robust ones first (6.5, check 4: a
     single-source one never reaches the top), without the excluded units (tried, carried or over
     the cap): the ranking is walked until POOL candidates not excluded are gathered. At most
     MAX_PER_PRODUCT per product and MAX_PER_CONDITION per condition, those `taken` (carried, or
-    chosen by an earlier scope of the run) included."""
+    chosen by an earlier scope of the run) included. `count` holds the part f"choose-{scope}"
+    (at most POOL candidates) reserved."""
     if limit <= 0:
+        if count is not None:
+            count.close(f"choose-{scope}")
         return []
     skipped = set(exclude)
     pool: list[Chosen] = []
-    for candidate in lbd.candidates(
+    walked = lbd.candidates(
         scores,
         scope,
         POOL,
         skip=lambda product, condition: unit_key(kind, product, condition) in skipped,
-    ):
+    )
+    if count is not None:
+        count.expect(len(walked), f"choose-{scope}")
+    for candidate in walked:
         found = chosen_pair(scores, kind, candidate.product, candidate.condition, scope, evidence)
         if found is not None:
             pool.append(found)
+        if count is not None:
+            count.tick()
     pool.sort(key=lambda found: not found.robust)
     chosen: list[Chosen] = []
     earlier = list(taken)
@@ -510,18 +568,10 @@ def choose(
     return chosen
 
 
-def weak_pairs(
-    scores: Scores, exclude: Iterable[str], limit: int | None, evidence: Evidence = Evidence()
-) -> list[Chosen]:
-    """Closed discovery (6.2): the uses only one book states, explained by at least two other link
-    terms: the connections. Without a limit per product the order is round-robin: the best pair
-    (by the ranking of `all`, the KGE score) of every product first, then the second best of each,
-    and so on, so a hub product does not take all of them; `limit` None explores every pair
-    left."""
-    if limit is not None and limit <= 0:
-        return []
+def weak_ranked(scores: Scores, evidence: Evidence = Evidence()) -> list[Pair]:
+    """The pairs weak_pairs walks, best first by the ranking of `all`: the uses only one book
+    states, with at least two link terms. Known before the walk, which skips the excluded ones."""
     graph = scores.graph
-    skipped = set(exclude)
     documents: dict[Pair, set[str]] = {}
     for edge in graph.edges:
         if (
@@ -541,14 +591,44 @@ def weak_pairs(
         if len(found) == 1 and measures["ltc"][row, column] >= 2:
             ranked.append((float(measures[measure][row, column]), (product, condition)))
     ranked.sort(key=lambda item: (-item[0], item[1]))
+    return [pair for _, pair in ranked]
+
+
+def weak_pairs(
+    scores: Scores,
+    exclude: Iterable[str],
+    limit: int | None,
+    evidence: Evidence = Evidence(),
+    count: Counting | None = None,
+    ranked: Sequence[Pair] | None = None,
+) -> list[Chosen]:
+    """Closed discovery (6.2): the uses only one book states, explained by at least two other link
+    terms: the connections. Without a limit per product the order is round-robin: the best pair
+    (by the ranking of `all`, the KGE score) of every product first, then the second best of each,
+    and so on, so a hub product does not take all of them; `limit` None explores every pair
+    left. `ranked` is weak_ranked's list when the caller has it; `count` holds the part
+    "connections" (its size) reserved."""
+    if limit is not None and limit <= 0:
+        if count is not None:
+            count.close("connections")
+        return []
+    if ranked is None:
+        ranked = weak_ranked(scores, evidence)
+    skipped = set(exclude)
     by_product: dict[str, list[Pair]] = {}
-    for _, found_pair in ranked:
+    for found_pair in ranked:
         by_product.setdefault(found_pair[0], []).append(found_pair)
     rounds = zip_longest(*by_product.values())
     chosen: list[Chosen] = []
+    if count is not None:
+        count.expect(len(ranked), "connections")
+    walked = 0
     for product, condition in (
         found_pair for group in rounds for found_pair in group if found_pair
     ):
+        walked += 1
+        if count is not None:
+            count.tick()
         if unit_key("connection", product, condition) in skipped:
             continue
         pair = chosen_pair(scores, "connection", product, condition, "all", evidence)
@@ -556,6 +636,9 @@ def weak_pairs(
             chosen.append(pair)
         if limit is not None and len(chosen) >= limit:
             break
+    # The pairs a limit left unwalked leave the total.
+    if count is not None:
+        count.expect(walked - len(ranked))
     chosen.sort(key=lambda found: not found.robust)
     return chosen
 
@@ -1171,13 +1254,17 @@ ADVICE_WORDS = re.compile(
 
 # The windows of level 0 that name each wanted pair.
 def pair_windows(
-    windows: Iterable[NamedWindow], wanted: Iterable[Pair]
+    windows: Sequence[NamedWindow],
+    wanted: Iterable[Pair],
+    progress: Callable[[int, int], None] | None = None,
 ) -> dict[Pair, list[NamedWindow]]:
     conditions_of: dict[str, set[str]] = {}
     for product, condition in wanted:
         conditions_of.setdefault(product, set()).add(condition)
     found: dict[Pair, list[NamedWindow]] = {}
-    for window in windows:
+    for done, window in enumerate(windows, start=1):
+        if progress is not None:
+            progress(done, len(windows))
         for product in window.products & conditions_of.keys():
             for condition in window.conditions & conditions_of[product]:
                 found.setdefault((product, condition), []).append(window)
@@ -1192,6 +1279,38 @@ def confirmations(
         verdict = confirmation(window.text, names.of(condition))
         if verdict != "silent":
             found.append(Confirmation(verdict, window.fragment, window.start, window.end))
+    return found
+
+
+def pair_confirmations(
+    kept: Mapping[Pair, Sequence[NamedWindow]],
+    names: Names,
+    progress: Callable[[int, int], None] | None = None,
+) -> dict[Pair, list[Confirmation]]:
+    """confirmations() of every pair, the same lists in the same order: each window is read once
+    (ConfirmationText) for all the conditions of the pairs that keep it, then let go, instead of
+    once per pair. `progress` gets the windows read and their number."""
+    asked: dict[tuple[str, int, int], tuple[NamedWindow, set[str]]] = {}
+    for (_, condition), windows in kept.items():
+        for window in windows:
+            key = (window.fragment, window.start, window.end)
+            asked.setdefault(key, (window, set()))[1].add(condition)
+    verdicts: dict[tuple[tuple[str, int, int], str], str] = {}
+    for done, (key, (window, conditions)) in enumerate(asked.items()):
+        if progress is not None:
+            progress(done, len(asked))
+        text = ConfirmationText(window.text)
+        for condition in conditions:
+            verdicts[(key, condition)] = text.confirmed(names.of(condition))
+    if progress is not None:
+        progress(len(asked), len(asked))
+    found: dict[Pair, list[Confirmation]] = {}
+    for pair, windows in kept.items():
+        found[pair] = []
+        for window in windows:
+            verdict = verdicts[((window.fragment, window.start, window.end), pair[1])]
+            if verdict != "silent":
+                found[pair].append(Confirmation(verdict, window.fragment, window.start, window.end))
     return found
 
 

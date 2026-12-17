@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-16T22:26:10.487Z
-> Files: 1034 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-17T11:50:30.425Z
+> Files: 1040 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -361,7 +361,7 @@
 
 ## aiWork/d3-check/
 
-- `elo_auc.py` — D3 (L7): does the Elo, or the tribunal's state, rank the useful hypotheses first? (~1525 tok)
+- `elo_auc.py` — D3 (L7): does the Elo, or the tribunal's state, rank the useful hypotheses first? (~1594 tok)
 - `judge_control.py` — D3 (L7): the judge's control, 1024 against 1024 thinking tokens on the same pairs. (~2169 tok)
 
 ## aiWork/d8-check/
@@ -669,6 +669,18 @@
 ## aiWork/l5-referinta/
 
 - `note_f7.py` — F7: scrie notele run-ului 141 si trece rezultatele in plan si README (rulat o singura data). (~1199 tok)
+
+## aiWork/l6-confirmations-speed/
+
+- `compare.py` — L6 step 5, the confirmations of each pair in the windows of level 0 (check 6): the new reading (~832 tok)
+
+## aiWork/l6-research-speed/
+
+- `compare.py` — L6 step 5, the research in the sources: the passages found by the new name search (TokenIndex, (~1269 tok)
+
+## aiWork/l6-windows-speed/
+
+- `compare.py` — L6 step 1: the windows found by the new name search (TokenIndex, each section path once) against (~1027 tok)
 
 ## aiWork/lang-quality/
 
@@ -1030,16 +1042,16 @@
 - `knowledge_l2.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~5385 tok)
 - `knowledge_l3.py` — Level 3 of the multilevel knowledge: the themes' names, summaries and bodies (plan 5.3). (~3324 tok)
 - `knowledge_l4_chains.py` — Level 6's chains (plan 2026-12-12): whole paths from a candidate's product to its condition whose (~4168 tok)
-- `knowledge_l4_research.py` — Level 6's research in the sources (plan 2026-12-15-revizuire-l0-l7-constatari.md, D6). (~2365 tok)
+- `knowledge_l4_research.py` — Level 6's research in the sources (plan 2026-12-15-revizuire-l0-l7-constatari.md, D6). (~2599 tok)
 - `knowledge_l4_tuning.py` — Level 4's automatic prompt adjustment (plan 6.4, D17), the parts that need no model or database. (~3200 tok)
-- `knowledge_l4_validation.py` — The deterministic validation of level 6 (plan 6.5): no model, the last word on a candidate. (~7295 tok)
-- `knowledge_l4.py` — Level 6 of the multilevel knowledge: hypotheses, connections, precautions and research gaps (~13900 tok)
+- `knowledge_l4_validation.py` — The deterministic validation of level 6 (plan 6.5): no model, the last word on a candidate. (~8925 tok)
+- `knowledge_l4.py` — Level 6 of the multilevel knowledge: hypotheses, connections, precautions and research gaps (~15325 tok)
 - `knowledge_l5_population.py` — Level 7's population, tournament and evolution (plan 5.5, stage F3, plan 2026-12-12): the members (~4778 tok)
 - `knowledge_l5_tribunal.py` — Level 7's tribunal (plan 5.4): T1 anchors every `fact` link of a structured hypothesis on its cited (~4526 tok)
 - `knowledge_l5.py` — Level 7 of the multilevel knowledge: free hypotheses, dreamed in a loop (~13393 tok)
-- `knowledge_lbd_holdout.py` — The hidden-sources evaluation of level 6's discovery (plan 6.2): "one source left out". (~4174 tok)
+- `knowledge_lbd_holdout.py` — The hidden-sources evaluation of level 6's discovery (plan 6.2): "one source left out". (~4278 tok)
 - `knowledge_lbd_ranker.py` — The learned ranker of level 6 (plan 6.3, E11b): a logistic regression over explicit measures, (~3022 tok)
-- `knowledge_lbd.py` — Literature-based discovery for level 6 (plan 6.2, D14): the A-B-C paths of the level-3 graph. (~14052 tok)
+- `knowledge_lbd.py` — Literature-based discovery for level 6 (plan 6.2, D14): the A-B-C paths of the level-3 graph. (~14268 tok)
 - `knowledge_relations.py` — The groups of level 3 fact relations that levels 3-7 read, defined once (plan C8). (~304 tok)
 - `knowledge_report.py` — The published knowledge levels at answer time (plan section 8.1, stage E9). (~3336 tok)
 - `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~23272 tok)
@@ -1221,8 +1233,8 @@
 
 ## src/backend/resources/
 
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~26131 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~26934 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~26700 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~27521 tok)
 
 ## src/backend/web/
 
@@ -1271,7 +1283,7 @@
 - `HeroEmblem.tsx` — Emblems for the hero kicker. Hero.tsx renders one of them; to switch back, change the import (~943 tok)
 - `KnowledgeLevelPanel.tsx` — KIND_LABELS (~5338 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)
-- `LearningControl.tsx` — STATUS_LABELS (~15952 tok)
+- `LearningControl.tsx` — STATUS_LABELS (~17299 tok)
 - `LegalLinks.tsx` — Links to the two legal pages. They open in a new tab so that the consent screen and the (~187 tok)
 - `LegalPage.tsx` — Items (~430 tok)
 - `LocalModelsDock.tsx` — RUNTIMES (~2456 tok)
@@ -1337,20 +1349,22 @@
 - `knowledge_formula.py` — The learning window's job 9: the search score formula's evaluation (plan 2026-11-27, 8.5 and (~4269 tok)
 - `knowledge_l4_tuning.py` — The automatic adjustment of the level-4 prompt inside a level-4 run (plan 6.4, D17, stage E12b). (~4827 tok)
 - `knowledge_level_five_flow.py` — The loop of level 7 (Flow): seeds drawn in batches, dreamed and structured in parallel slots, the (~10030 tok)
-- `knowledge_level_five.py` — Level 7 of the multilevel knowledge: the dream loop (plans (~15013 tok)
-- `knowledge_level_four.py` — Level 6 of the multilevel knowledge: hypotheses, connections and research gaps, deduced from the (~18808 tok)
+- `knowledge_level_five.py` — Level 7 of the multilevel knowledge: the dream loop (plans (~15027 tok)
+- `knowledge_level_four_carry.py` — What a level-6 run keeps of the published level 6 (plan 2026-12-12, C4): the items whose chains (~1746 tok)
+- `knowledge_level_four.py` — Level 6 of the multilevel knowledge: hypotheses, connections and research gaps, deduced from the (~19484 tok)
 - `knowledge_level_one.py` — Level 1 of the learning: the positive herb rankings and the condition scores (plan 2026-11-30). (~1759 tok)
-- `knowledge_level_run.py` — What the builds of levels 3-6 share while they run (plan C13): the stop, the speed the popup's (~1726 tok)
+- `knowledge_level_run.py` — What the builds of levels 3-6 share while they run (plan C13): the stop, the speed the popup's (~1809 tok)
 - `knowledge_level_three.py` — Level 5 of the multilevel knowledge: the themes of the published level 4 condition dossiers, with (~9280 tok)
 - `knowledge_level_two.py` — Level 2 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts. (~8524 tok)
 - `knowledge_level_zero.py` — Level 0 of the learning: the index itself (plan 2026-11-30, section 3). (~1716 tok)
 - `knowledge_rankings_build.py` — Level 1 of the learning: the positive herb rankings and the condition scores (plan 2026-11-30). (~2347 tok)
 - `knowledge_safety_build.py` — Level 2 of the learning: the product safety lists and, on request, the warnings (plan 2026-11-30). (~2289 tok)
+- `knowledge_signals.py` — The stop and retry signals of the learning levels' builds (scripts.build_knowledge and the (~1059 tok)
 - `knowledge_term_catalog.py` — The candidates for the reviewed catalog names of level 3's unlinked terms (plan 2026-12-15, D18). (~1410 tok)
 - `list_reference_species.py` — Read only: the reference species level 1 attributes each shared Romanian product name to. (~335 tok)
 - `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~705 tok)
-- `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~20143 tok)
-- `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4579 tok)
+- `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~29068 tok)
+- `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4813 tok)
 - `manage_texts.py` — Export public copy and regenerate key/parameter metadata, never a second editable catalog. (~783 tok)
 - `merge_book_pdfs.py` — from: expected_page_count, parse_pdf_part, discover_parts, validate_ranges + 2 more (~4679 tok)
 - `migrate_database.py` — Apply versioned SQL explicitly, under an advisory lock and transactional ledger. (~850 tok)
@@ -1411,6 +1425,7 @@
 ## src/tests/unit/scripts/
 
 - `test_extract_pdf_markdown.py` — ExtractMarkdownTests: setUp, make_pdf, test_rotated_text_preserves_rows_at_one_to_thirty_degrees, te (~2298 tok)
+- `test_host_agent_relay.py` — The orchestrator's relay to the LLM host agent, both real HTTP servers on loopback ports: the (~2213 tok)
 
 ## src/tests/unit/web/
 

@@ -118,10 +118,14 @@ BRIDGE_TERM_FACTS = 6
 # How a dream is sampled (plan 5.2): high temperature with min_p, thinking on (D9).
 DREAM_TEMPERATURE = 1.3
 DREAM_MIN_P = 0.1
-# The structuring and the tournament's judge think with the same budget: 256 was measured for
-# them and rejected (plan 2026-12-12, P3, sample run 152: every dream stayed structurable, but
-# the result changed in 89 of 188 matches and the catalog keys in 35 of 72 structurings).
+# The dream, the structuring and the evidence check think with 1024 tokens. 256 was measured for
+# the structuring and rejected (plan 2026-12-12, P3, sample run 152: the catalog keys changed in
+# 35 of 72 structurings).
 THINKING_TOKENS = 1024
+# The tournament's judge thinks with 256: against 1024 the match result changed in 89 of 188
+# matches, but 1024 against itself on the same pairs changed it as often (control of 2026-12-17,
+# 11 of 23), so the gap was noise, and 256 judges in about a third of the time.
+JUDGE_THINKING_TOKENS = 256
 DREAM_TOKENS = 700
 STRUCTURE_TOKENS = 1400
 JUDGE_TOKENS = 400
@@ -242,6 +246,7 @@ def prompt_sha256(language: Language) -> str:
                     DREAM_TEMPERATURE,
                     DREAM_MIN_P,
                     THINKING_TOKENS,
+                    JUDGE_THINKING_TOKENS,
                     DREAM_TOKENS,
                     STRUCTURE_TOKENS,
                     JUDGE_TOKENS,
@@ -829,9 +834,9 @@ def dream_sampling(temperature: float = DREAM_TEMPERATURE) -> Sampling:
     return Sampling(temperature=temperature, min_p=DREAM_MIN_P, thinking_tokens=THINKING_TOKENS)
 
 
-def validation_sampling() -> Sampling:
-    # Structuring and judging run at temperature 0, with thinking (D9).
-    return Sampling(temperature=0.0, min_p=0.0, thinking_tokens=THINKING_TOKENS)
+def validation_sampling(thinking_tokens: int = THINKING_TOKENS) -> Sampling:
+    # Structuring, judging and the evidence check run at temperature 0, with thinking (D9).
+    return Sampling(temperature=0.0, min_p=0.0, thinking_tokens=thinking_tokens)
 
 
 # --- Taking a hypothesis back to the sources (plan 2026-12-15, D1) ------------------------------

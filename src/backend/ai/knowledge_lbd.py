@@ -26,7 +26,7 @@ from backend.ai.knowledge_consolidation import (
     is_unlinked,
 )
 from backend.ai.knowledge_facts import split_windows
-from backend.ai.knowledge_l4_validation import MIN_SHORT_FORM, mentions, normalized
+from backend.ai.knowledge_l4_validation import MIN_SHORT_FORM, TokenIndex, normalized
 from backend.ai.knowledge_relations import POSITIVE_RELATIONS, SAFETY_RELATIONS
 from backend.ai.knowledge_rules import (
     PREPARATION_FORMS,
@@ -248,10 +248,12 @@ class _PrefixNames:
     def keys_in(self, text: str) -> set[str]:
         tokens = text.split()
         starts = {token[:size] for token in tokens for size in (MIN_WORD_LETTERS, MIN_SHORT_FORM)}
+        # The text's words are read once for all the names tried (mentions() reads it per name).
+        index = TokenIndex(text)
         found: set[str] = set()
         for start in starts:
             for key, words, wanted in self._by_start.get(start, ()):
-                if key not in found and starts.issuperset(wanted) and mentions([words], text):
+                if key not in found and starts.issuperset(wanted) and index.mentions(words):
                     found.add(key)
         return found
 
@@ -259,18 +261,31 @@ class _PrefixNames:
 # The windows of level 0 (those of level 3, so a pair is named where level 3 could have read it) that
 # name a product and a condition, themselves or with the section path. A name is found as the linker
 # writes it or in an inflection (_PrefixNames). Linking the catalog names is the slow part, so a run
-# reads the windows once.
-def named_windows(fragments: Iterable[Fragment], linker: CatalogLinker) -> list[NamedWindow]:
+# reads the windows once. `progress` gets the fragments read and their number, for the popup.
+def named_windows(
+    fragments: Sequence[Fragment],
+    linker: CatalogLinker,
+    progress: Callable[[int, int], None] | None = None,
+) -> list[NamedWindow]:
     prefixed = _PrefixNames(linker)
 
     def keys_in(text: str) -> set[str]:
         return set(linker.terms_in(text)) | prefixed.keys_in(normalized(text))
 
     found: list[NamedWindow] = []
-    for fragment in fragments:
+    # Many fragments share a section path: each distinct one is linked once.
+    titles: dict[str, frozenset[str]] = {}
+    for done, fragment in enumerate(fragments):
+        if progress is not None:
+            progress(done, len(fragments))
         sha, text = fragment.text_sha256, fragment.text
         shared = frozenset(location.source_relative_path for location in fragment.locations)
-        titled = frozenset(keys_in(fragment.heading)) if fragment.heading else frozenset()
+        titled: frozenset[str] = frozenset()
+        if fragment.heading:
+            known_title = titles.get(fragment.heading)
+            if known_title is None:
+                known_title = titles[fragment.heading] = frozenset(keys_in(fragment.heading))
+            titled = known_title
         titled_kinds = {_kind(key) for key in titled}
         for window in split_windows(text):
             part = text[window.start : window.end]
@@ -283,6 +298,8 @@ def named_windows(fragments: Iterable[Fragment], linker: CatalogLinker) -> list[
                         sha, window.start, window.end, part, products, conditions, shared, titled
                     )
                 )
+    if progress is not None:
+        progress(len(fragments), len(fragments))
     return found
 
 

@@ -54,25 +54,27 @@ from backend.ai.knowledge_l4 import (
     NEW_CONNECTIONS,
     NEW_HYPOTHESES,
     NEW_RULE_HYPOTHESES,
+    POOL,
     SAMPLES,
     VERIFICATION,
     VERIFIED_KINDS,
     VERIFY_MAX_OUTPUT_TOKENS,
     Agreement,
     CandidateInput,
+    Counting,
     KgeExplanation,
     Sample,
     agreement,
     answer_schema,
     candidate_input,
     choose,
-    confirmations,
     convergence,
     generation_sha256,
     item_input_sha,
     lbd_attributes,
     mechanism_attributes,
     model_item_attributes,
+    pair_confirmations,
     pair_windows,
     parse_sample,
     parse_verification,
@@ -90,6 +92,7 @@ from backend.ai.knowledge_l4 import (
     verify_prompt,
     verify_schema,
     weak_pairs,
+    weak_ranked,
     words_of,
 )
 from backend.ai.knowledge_l4_chains import Evidence, general_terms
@@ -124,7 +127,6 @@ from backend.ai.knowledge_lbd import (
     form_edges,
     known_pairs,
     lbd_edges,
-    named_windows,
     places,
     ranking,
     score,
@@ -154,9 +156,20 @@ from backend.core.learning import (
 )
 from scripts.build_knowledge import PROGRESS_SECONDS, embed_items
 from scripts.knowledge_level_four_carry import Carried, carry
-from scripts.knowledge_level_run import Preparing, StoppableBuild, UnitSpeed
+from scripts.knowledge_level_run import (
+    Preparing,
+    StoppableBuild,
+    UnitSpeed,
+    cached_named_windows,
+)
 from scripts.knowledge_model import KnowledgeModel
-from scripts.knowledge_signals import RETRY_FILE_NAME, BuildStopped, RetrySignal, StopSignal
+from scripts.knowledge_signals import (
+    RETRY_FILE_NAME,
+    BuildStopped,
+    RetrySignal,
+    StopSignal,
+    StopWatch,
+)
 
 logger = logging.getLogger("naturist.knowledge")
 
@@ -640,7 +653,7 @@ def read_inputs(
     herbs, conditions = repository.catalog_entries()
     linker = CatalogLinker.build(herbs, conditions)
     names = Names(linker.terms)
-    windows = named_windows(fragments, linker)
+    windows = cached_named_windows(fragments, linker, step("graph"))
     warnings = product_warnings(settings)
     by_levels = warned_by_levels(settings, warnings, linker)
     counters["warned_by_levels"] = len(by_levels)
@@ -669,6 +682,7 @@ def read_inputs(
         passages,
         names,
         linker.categories,
+        step("validation"),
     )
     reasons = Counter(reason for verdict in verdicts.values() for reason in verdict.reasons())
     usable = sum(1 for verdict in verdicts.values() if verdict.usable)
@@ -910,7 +924,10 @@ def refreshed_attributes(
 # The research in the sources for the new hypotheses (plan 2026-12-15, D6): the passages of level 0
 # naming the product and a link term, or a link term and the condition, of one of its chains.
 def with_research(
-    candidates: Sequence[CandidateInput], inputs: Inputs, counters: dict[str, Any]
+    candidates: Sequence[CandidateInput],
+    inputs: Inputs,
+    counters: dict[str, Any],
+    count: Counting | None = None,
 ) -> list[CandidateInput]:
     started = time.monotonic()
     pairs_of: dict[str, list[tuple[str, str]]] = {}
@@ -939,7 +956,10 @@ def with_research(
         wanted,
         inputs.names,
         {pair: frozenset(shas) for pair, shas in cited.items()},
+        count.progress("research") if count is not None else None,
     )
+    if count is not None:
+        count.close("research")
     done = [
         replace(candidate, research=picked(pairs_of[candidate.unit], found))
         if candidate.unit in pairs_of
@@ -1099,7 +1119,11 @@ def build_level_four(
         if stop is not None and stop.requested():
             raise BuildStopped()
 
+    # The preparation's steps stop at once (StopWatch); the KGE training ends its worker itself
+    # and the generation finishes its requests in flight, so the watch is off for them.
+    watch = StopWatch(stop)
     try:
+        watch.start()
         started = time.monotonic()
         inputs = read_inputs(
             repository,
@@ -1137,7 +1161,9 @@ def build_level_four(
                 counters["evaluation_reused"] = active.run_id if active is not None else None
             else:
                 prepared("evaluation")
-                counters["evaluation"] = evaluation_counters(holdout_evaluation(lbd_inputs))
+                counters["evaluation"] = evaluation_counters(
+                    holdout_evaluation(lbd_inputs, progress=step("evaluation"))
+                )
                 counters.pop("evaluation_reused", None)
             counters["evaluation_key"] = evaluation_key
             stopped()
@@ -1145,6 +1171,7 @@ def build_level_four(
         # The KGE of `all` on the shared pairs hidden (D9), once per run: a resumed run has it.
         shared = None if "kge_shared" in counters["evaluation"] else shared_holdout(lbd_inputs)
         check = (shared, shared.scores(lbd_inputs)) if shared is not None else None
+        watch.end()
         learned, checked = kge_scores(
             graph,
             inputs.known,
@@ -1160,11 +1187,25 @@ def build_level_four(
         if check is not None and checked is not None:
             counters["evaluation"]["kge_shared"] = kge_check(*check, checked)
         stopped()
+        watch.start()
         prepared("candidates")
+        # The pairs checked again (published), walked (new) and explained, as "done / total".
+        count = Counting(step("candidates"))
+        # The seconds of each part of this step, in the counters (what to speed up next).
+        parts: dict[str, float] = {}
+        part_started = time.monotonic()
+
+        def took(part: str) -> None:
+            nonlocal part_started
+            now = time.monotonic()
+            parts[part] = round(now - part_started, 1)
+            part_started = now
+
         scores = with_kge(
             score(graph, inputs.known, inputs.themes, inputs.dossier_vectors), learned.scores
         )
         inputs.scores = scores
+        took("scores")
         counters["lbd"] = {
             "products": len(graph.products),
             "conditions": len(graph.conditions),
@@ -1174,8 +1215,11 @@ def build_level_four(
             "general_terms": len(evidence.general),
         }
         # Every relation level 3 states between a product and a condition, conflicts included.
+        product_rows = repository.product_edges(l1_run_id)
+        count.expect(len(product_rows))
         rows_by_pair: dict[tuple[str, str], set[str]] = {}
-        for src, relation, dst, *_ in repository.product_edges(l1_run_id):
+        for src, relation, dst, *_ in product_rows:
+            count.tick()
             if str(dst).startswith("condition:"):
                 rows_by_pair.setdefault((str(src), str(dst)), set()).add(str(relation))
         previous_tried = (
@@ -1187,33 +1231,6 @@ def build_level_four(
         )
         new_total = sample if sample is not None else NEW_HYPOTHESES + NEW_RULE_HYPOTHESES
         cosine = learned.product_cosine()
-        carried, left_out = (
-            carry(
-                repository,
-                active.run_id if active is not None else None,
-                inputs,
-                cosine,
-                language,
-                rows_by_pair,
-                MODEL_ITEMS_MAX - new_total,
-                counters,
-                evidence,
-            )
-            if sample is None
-            else ([], [])
-        )
-        # The published hypotheses left out (contradicted or over the cap) count as tried: they
-        # would come back from the cache as new ones.
-        capped = [
-            unit_key(item.kind, item.chosen.product, item.chosen.condition) for item in left_out
-        ]
-        exclude = (
-            set(previous_tried)
-            | set(capped)
-            | {unit_key(item.kind, item.chosen.product, item.chosen.condition) for item in carried}
-        )
-        # The carried hypotheses count in the caps per product and per condition.
-        taken = [item.chosen for item in carried if item.kind == "hypothesis"]
         connections: int | None
         if sample is not None:
             share = (NEW_HYPOTHESES, NEW_RULE_HYPOTHESES, SAMPLE_CONNECTIONS)
@@ -1234,14 +1251,68 @@ def build_level_four(
                 NEW_RULE_HYPOTHESES,
                 NEW_CONNECTIONS,
             )
-        chosen = choose(scores, "all", "hypothesis", exclude, hypotheses, evidence, taken)
+        # What the selection walks is known before it walks: the published items carried again,
+        # at most POOL candidates of each scope and the pairs of the connections. The total then
+        # grows once more, after the selection, by the parts that depend on what it chose.
+        carry_limit = MODEL_ITEMS_MAX - new_total
+        published_items = (
+            repository.run_items(active.run_id, MODEL_KINDS)
+            if sample is None and active is not None and carry_limit > 0
+            else []
+        )
+        ranked = weak_ranked(scores, evidence)
+        count.reserve("carry", len(published_items))
+        count.reserve("choose-all", POOL if hypotheses > 0 else 0)
+        count.reserve("choose-R", POOL if rule_hypotheses > 0 else 0)
+        count.reserve("connections", len(ranked) if connections is None or connections > 0 else 0)
+        carried, left_out = (
+            carry(
+                repository,
+                active.run_id if active is not None else None,
+                inputs,
+                cosine,
+                language,
+                rows_by_pair,
+                carry_limit,
+                counters,
+                evidence,
+                count,
+                published_items,
+            )
+            if sample is None
+            else ([], [])
+        )
+        # The published hypotheses left out (contradicted or over the cap) count as tried: they
+        # would come back from the cache as new ones.
+        capped = [
+            unit_key(item.kind, item.chosen.product, item.chosen.condition) for item in left_out
+        ]
+        exclude = (
+            set(previous_tried)
+            | set(capped)
+            | {unit_key(item.kind, item.chosen.product, item.chosen.condition) for item in carried}
+        )
+        # The carried hypotheses count in the caps per product and per condition.
+        taken = [item.chosen for item in carried if item.kind == "hypothesis"]
+        took("carry")
+        chosen = choose(scores, "all", "hypothesis", exclude, hypotheses, evidence, taken, count)
         exclude |= {item.unit for item in chosen}
         chosen += choose(
-            scores, "R", "hypothesis", exclude, rule_hypotheses, evidence, [*taken, *chosen]
+            scores, "R", "hypothesis", exclude, rule_hypotheses, evidence, [*taken, *chosen], count
         )
+        took("hypotheses")
         if sample is None and size is not None:
             connections = max(0, size - len(chosen))
-        chosen += weak_pairs(scores, exclude, connections, evidence)
+        chosen += weak_pairs(scores, exclude, connections, evidence, count, ranked)
+        took("connections")
+        # The parts after the selection, reserved at once now that the chosen are known (the
+        # windows a pair keeps are at most all of them; their real number corrects it).
+        count.reserve("explain", len(chosen) + len(carried))
+        count.reserve("inputs", len(chosen))
+        count.reserve("research", len(inputs.fragments))
+        count.reserve("pair_windows", len(inputs.windows))
+        count.reserve("confirmations", len(inputs.windows))
+        count.reserve("messages", len(chosen))
         if sample is None:
             counters["dataset_total"] = (
                 len(chosen) if size is None else full_total(active, len(chosen))
@@ -1253,7 +1324,10 @@ def build_level_four(
         adamic_adar_ranks = places(scores, "all", "adamic_adar")
         explained: dict[str, KgeExplanation] = {}
         # The carried items get theirs again too: their saved figures are of an older graph (P25).
-        for picked in [*chosen, *(entry.chosen for entry in carried)]:
+        to_explain = [*chosen, *(entry.chosen for entry in carried)]
+        count.expect(len(to_explain), "explain")
+        for picked in to_explain:
+            count.tick()
             row, column = graph.products.at[picked.product], graph.conditions.at[picked.condition]
             explained[picked.unit] = KgeExplanation(
                 float(scores.measures["all"]["kge"][row, column]),
@@ -1266,6 +1340,7 @@ def build_level_four(
                 int(adamic_adar_ranks[row, column]),
             )
         picked_explained = [explained[item.unit] for item in chosen]
+        took("explain")
         counters["chosen_kge_top"] = sum(
             1 for found in picked_explained if 0 < found.rank <= kge.CONVERGENCE_TOP
         )
@@ -1295,41 +1370,52 @@ def build_level_four(
                 {key for entry in carried for key in (entry.chosen.product, entry.chosen.condition)}
             ),
         )
-        inputs_of = [
-            candidate_input(
-                item,
-                inputs.passages,
-                bodies,
-                inputs.undecided,
-                inputs.theme_items.get(item.condition),
-                dossiers,
-                inputs.rule_ids,
-                inputs.linker,
-                language,
-                explained.get(item.unit),
+        count.expect(len(chosen), "inputs")
+        inputs_of = []
+        for chosen_item in chosen:
+            count.tick()
+            inputs_of.append(
+                candidate_input(
+                    chosen_item,
+                    inputs.passages,
+                    bodies,
+                    inputs.undecided,
+                    inputs.theme_items.get(chosen_item.condition),
+                    dossiers,
+                    inputs.rule_ids,
+                    inputs.linker,
+                    language,
+                    explained.get(chosen_item.unit),
+                )
             )
-            for item in chosen
-        ]
-        inputs_of = with_research(inputs_of, inputs, counters)
+        took("inputs")
+        inputs_of = with_research(inputs_of, inputs, counters, count)
+        took("research")
         # A candidate with one chain leaves the model no choice, so its samples always agree.
         counters["chosen_single_chain"] = sum(1 for item in inputs_of if len(item.chains) == 1)
         # Check 6: the windows of level 0 naming each pair (a connection's own book does not count).
         wanted = {(item.product, item.condition) for item in chosen} | {
             (entry.chosen.product, entry.chosen.condition) for entry in carried
         }
-        windows = pair_windows(inputs.windows, wanted)
+        windows = pair_windows(inputs.windows, wanted, count.progress("pair_windows"))
         own_books = {
             (item.product, item.condition): {doc for edge in item.direct for doc in edge.documents}
             for item in [*chosen, *(entry.chosen for entry in carried)]
         }
-        confirmed: dict[tuple[str, str], list[Confirmation]] = {}
+        kept: dict[tuple[str, str], list[NamedWindow]] = {}
         for pair, named in windows.items():
             books = own_books.get(pair, set())
-            kept = [window for window in named if not books or window.documents - books]
-            confirmed[pair] = confirmations(kept, pair[1], inputs.names)
+            kept[pair] = [window for window in named if not books or window.documents - books]
+        confirmed = pair_confirmations(kept, inputs.names, count.progress("confirmations"))
+        count.close("pair_windows")
+        count.close("confirmations")
+        took("windows")
+        counters["candidates_seconds"] = parts
         written = repository.run_units(run_id)
         plans = []
+        count.expect(len(inputs_of), "messages")
         for candidate in inputs_of:
+            count.tick()
             message = user_message(candidate)
             plans.append(
                 Plan(
@@ -1373,12 +1459,19 @@ def build_level_four(
             stop,
         )
         build.confirmations = confirmed
+        watch.end()
         build.write(todo)
         counters["phase"] = "deriving"
         repository.progress(run_id, build.units_done, counters)
         changes: Counter[str] = Counter()
         known_now = inputs.known.pairs() if carried else set()
+        derived = gap_items(graph, inputs.linker, language)
+        # The items written in this phase (the carried ones, then the gaps), for the popup.
+        deriving = len(carried) + len(derived)
+        derived_done = 0
         for entry in carried:
+            prepared("deriving", derived_done, deriving)
+            derived_done += 1
             unit = unit_key(entry.kind, entry.chosen.product, entry.chosen.condition)
             if unit in written:
                 continue
@@ -1457,9 +1550,10 @@ def build_level_four(
         counters["confirmed_later"] = sum(
             count for change, count in changes.items() if change.endswith("->supported")
         )
-        derived = gap_items(graph, inputs.linker, language)
         seen: set[str] = set()
         for item in derived:
+            prepared("deriving", derived_done, deriving)
+            derived_done += 1
             if item.unit in seen or item.unit in written:
                 continue
             seen.add(item.unit)
@@ -1489,6 +1583,8 @@ def build_level_four(
             tried = dict.fromkeys([*previous_tried, *capped, *build.rejected])
             counters["tried"] = list(tried)[-MAX_TRIED:]
             counters["tried_generation"] = generation_sha
+        for name in ("preparing_step", "preparing_done", "preparing_total"):
+            counters.pop(name, None)
         counters["phase"] = "embedding"
         repository.progress(run_id, build.units_done, counters)
         embed_items(
@@ -1508,6 +1604,7 @@ def build_level_four(
         repository.set_status(run_id, "failed", counters)
         raise
     finally:
+        watch.end()
         model.close()
     summary: dict[str, Any] = {
         "language": language,

@@ -3,6 +3,8 @@ levels it starts): files the LLM host agent writes in the temp folder."""
 
 from __future__ import annotations
 
+import _thread
+import threading
 from pathlib import Path
 
 # The file whose appearance stops the build, in the temp folder unless --stop-file names one; the
@@ -63,3 +65,35 @@ class RetrySignal(StopSignal):
             return False
         self._baseline = self._stamp()
         return True
+
+
+class StopWatch:
+    """A level's long steps that never look at the stop file (reading and validating the graph,
+    the evaluation, choosing the candidates: tens of minutes of Python loops) still end on the
+    admin's stop: between start() and end() a thread looks at the file every `seconds` and, once
+    it appears, interrupts the main thread like Ctrl+C, which the level handles as a stop
+    (KeyboardInterrupt). Not for a step that runs a child process it must end itself."""
+
+    def __init__(self, stop: StopSignal | None, seconds: float = 1.0) -> None:
+        self._stop = stop
+        self._seconds = seconds
+        self._ended: threading.Event | None = None
+
+    def start(self) -> None:
+        if self._stop is None or self._ended is not None:
+            return
+        ended = self._ended = threading.Event()
+        stop, seconds = self._stop, self._seconds
+
+        def watch() -> None:
+            while not ended.wait(seconds):
+                if stop.requested():
+                    _thread.interrupt_main()
+                    return
+
+        threading.Thread(target=watch, name="stop-watch", daemon=True).start()
+
+    def end(self) -> None:
+        if self._ended is not None:
+            self._ended.set()
+            self._ended = None

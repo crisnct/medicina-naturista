@@ -110,7 +110,9 @@ type StepKey =
 type UnitKey =
   | "interface.learning_units_conditions" | "interface.learning_units_products"
   | "interface.learning_units_groupings" | "interface.learning_units_themes"
-  | "interface.learning_units_epochs";
+  | "interface.learning_units_epochs" | "interface.learning_units_candidates" | "interface.learning_units"
+  | "interface.learning_units_edges" | "interface.learning_units_hidden_sets"
+  | "interface.learning_units_checked" | "interface.learning_units_items";
 const PREPARATION_STEPS: Record<number, Record<string, StepKey>> = {
   4: {
     facts: "interface.learning_preparing_facts",
@@ -138,8 +140,20 @@ const PREPARATION_UNITS: Record<number, Record<string, UnitKey>> = {
     themes: "interface.learning_units_groupings",
     fragments: "interface.learning_units_themes",
   },
-  // The KGE training counts its epochs over every seed.
-  6: { kge: "interface.learning_units_epochs" },
+  // Level 6 counts the fragments read for names, the edges validated, the hidden sets evaluated,
+  // the KGE epochs over every seed and what the candidates step checks (its total grows once,
+  // after the selection).
+  6: {
+    graph: "interface.learning_units",
+    validation: "interface.learning_units_edges",
+    evaluation: "interface.learning_units_hidden_sets",
+    kge: "interface.learning_units_epochs",
+    candidates: "interface.learning_units_checked",
+  },
+};
+// The later phases that count their work like a step (currentTask keeps them phases).
+const COUNTED_PHASE_UNITS: Record<number, Record<string, UnitKey>> = {
+  6: { deriving: "interface.learning_units_items" },
 };
 // A level whose build process exists: it can be stopped, not started.
 const WORKING = new Set(["running", "stopping", "paused_for_report"]);
@@ -196,7 +210,7 @@ function formatDate(iso: string): string {
 // write the count first, and a text that does not start with it is shown whole.
 // The count with its unit ("42 / 43 teme") on one line.
 function ProgressUnits({ text }: { text: string }) {
-  return <span className="learning-units">{text}</span>;
+  return <span className="learning-phase learning-units">{text}</span>;
 }
 
 function outdatedText(reasons: LearningOutdatedReason[]): string {
@@ -410,6 +424,10 @@ export function levelTasks(level: number): string[] {
 
 // The task a working level is at, or null when its build has not reported one yet.
 export function currentTask(level: Pick<LearningLevelState, "level" | "phase" | "preparation">): string | null {
+  // A later phase may count its work like a step (level 6's deriving): it stays that phase.
+  if (level.preparation && (LATER_PHASES[level.level] ?? []).includes(level.preparation.step)) {
+    return level.preparation.step;
+  }
   if (level.preparation) return `step:${level.preparation.step}`;
   if (level.phase && PREPARING.has(level.phase)) {
     const first = Object.keys(PREPARATION_STEPS[level.level] ?? {})[0];
@@ -449,8 +467,10 @@ function LevelProgress({ level }: { level: LearningLevelState }) {
   const isStep = task !== null && task.startsWith("step:");
   const stepName = isStep ? task.slice(5) : null;
   const prep = level.preparation;
-  const unit = stepName !== null ? (PREPARATION_UNITS[level.level] ?? {})[stepName] : undefined;
-  const stepCounted = isStep && !!prep && unit !== undefined
+  const unit = stepName !== null
+    ? (PREPARATION_UNITS[level.level] ?? {})[stepName]
+    : task !== null && prep?.step === task ? (COUNTED_PHASE_UNITS[level.level] ?? {})[task] : undefined;
+  const stepCounted = !!prep && unit !== undefined
     && prep.done !== null && prep.total !== null && prep.total > 0;
   const unitsCounted = !isStep && level.unitsDone !== null && level.unitsTotal !== null && level.unitsTotal > 0;
   const done = stepCounted ? prep.done : unitsCounted ? level.unitsDone : null;

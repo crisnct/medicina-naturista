@@ -254,7 +254,7 @@ class Flow:
             l5_population.tournament_message(first, second),
             self.judge_schema,
             l5.JUDGE_TOKENS,
-            l5.validation_sampling(),
+            l5.validation_sampling(l5.JUDGE_THINKING_TOKENS),
         )
         parsed = _json(answer.content)
         winner = parsed.get("winner")

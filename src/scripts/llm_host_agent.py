@@ -1999,6 +1999,14 @@ def _handler(
     agent: Agent, knowledge: KnowledgeJobs, corpus: Corpus
 ) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
+        _received = 0.0
+
+        # Every request is logged when it arrives, before anything is done for it, and again when
+        # its reply is written, with the seconds in between.
+        def _receive(self) -> None:
+            self._received = time.monotonic()
+            logger.info("request_received method=%s path=%s", self.command, self.path)
+
         def _reply(self, status: int, payload: dict[str, Any]) -> None:
             body = json.dumps(payload).encode()
             self.send_response(status)
@@ -2006,6 +2014,13 @@ def _handler(
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+            logger.info(
+                "request_replied method=%s path=%s status=%s seconds=%.3f",
+                self.command,
+                self.path,
+                status,
+                time.monotonic() - self._received,
+            )
 
         def _allowed(self) -> bool:
             host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
@@ -2023,6 +2038,7 @@ def _handler(
             return True
 
         def do_GET(self) -> None:
+            self._receive()
             if not self._allowed():
                 return
             actions = {
@@ -2038,6 +2054,7 @@ def _handler(
             self._dispatch(action)
 
         def do_POST(self) -> None:
+            self._receive()
             if not self._allowed_post():
                 return
             actions = {
@@ -2085,6 +2102,7 @@ def _handler(
             self._dispatch(action)
 
         def _dispatch(self, action: Any) -> None:
+            logger.info("action_start method=%s path=%s", self.command, self.path)
             try:
                 self._reply(200, action())
             except AgentError as exc:
@@ -2183,7 +2201,8 @@ def main() -> None:
         filename=agent_log,
         encoding="utf-8",
         level=logging.INFO,
-        format="%(asctime)s %(levelname)s %(name)s %(message)s",
+        # The thread pairs a request's lines when several are served at once.
+        format="%(asctime)s %(levelname)s %(name)s [%(threadName)s] %(message)s",
     )
     knowledge.adopt()
     knowledge.ingest.adopt()

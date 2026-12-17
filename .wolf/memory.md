@@ -2166,3 +2166,153 @@ description: chronological action log per session, consolidated weekly
 | 00:26 | Edited src/backend/ai/knowledge_repository.py | 1→2 lines | ~36 |
 <!-- session:MWU4NjE4MzAtNGU3OC00Mzg1LTgwYzktM2QyZTUzZTFmNDg5 -->
 | 2026-12-16T22:26:33.463Z | L5 run 164 crashed reading cached name vectors: pgvector returns Vector objects, np.asarray(dtype=float32) fails; term_vectors now selects embedding::real[] like the other repository reads. Same path serves L3 consolidation (42,709 cached vectors) | src/backend/ai/knowledge_repository.py | ruff, format and mypy pass; not rerun |
+| 01:36 | Session end: 4 writes across 4 files (knowledge_themes.py, README.md, 2026-12-15-revizuire-l0-l7-constatari.md, knowledge_repository.py) | 3 reads | ~216 tok |
+
+## Session: 2026-12-17 08:29
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 08:42 | Edited src/scripts/llm_host_agent.py | modified _receive() | ~285 |
+| 08:42 | Edited src/scripts/llm_host_agent.py | modified do_GET() | ~28 |
+| 08:43 | Edited src/scripts/llm_host_agent.py | modified do_POST() | ~30 |
+| 08:43 | Edited src/scripts/llm_host_agent.py | modified _dispatch() | ~43 |
+| 08:43 | Edited src/scripts/llm_host_agent.py | 1→2 lines | ~46 |
+<!-- session:NjY3YjE5MmMtZmY0OS00M2EwLWIzZGMtN2E5MDdmNTFlNjQy -->
+| 2026-12-17T06:44:01.563Z | Host agent logs every request on arrival (request_received), before its action (action_start) and after its reply (request_replied, seconds), thread name in the format; to find why isolated /knowledge and /ingest relays stall ~35 s or ~69 s (app ReadTimeout at 30 s, orchestrator BrokenPipe). Cause not fixed yet. | src/scripts/llm_host_agent.py | ruff and mypy pass; agent not restarted |
+| 08:49 | Created src/tests/unit/scripts/test_host_agent_relay.py | — | ~1834 |
+| 08:51 | Edited src/backend/ai/knowledge_l4.py | inline fix | ~19 |
+| 08:51 | Edited src/backend/ai/knowledge_l4.py | modified unit_key() | ~191 |
+| 08:51 | Edited src/backend/ai/knowledge_l4.py | 3→4 lines | ~36 |
+| 08:51 | Edited src/backend/ai/knowledge_l4.py | 10→15 lines | ~143 |
+| 08:51 | Edited src/backend/ai/knowledge_l4.py | modified weak_pairs() | ~51 |
+| 08:51 | Edited src/backend/ai/knowledge_l4.py | modified in() | ~240 |
+| 08:51 | Edited src/scripts/knowledge_level_four_carry.py | inline fix | ~26 |
+| 08:51 | Edited src/scripts/knowledge_level_four_carry.py | 3→4 lines | ~38 |
+| 08:51 | Edited src/scripts/knowledge_level_four_carry.py | 5→8 lines | ~101 |
+| 08:51 | Edited src/scripts/knowledge_level_four.py | 2→3 lines | ~16 |
+| 08:51 | Edited src/scripts/knowledge_level_four.py | 2→4 lines | ~56 |
+| 08:51 | Edited src/scripts/knowledge_level_four.py | 4→5 lines | ~38 |
+| 08:51 | Edited src/scripts/knowledge_level_four.py | 8→8 lines | ~132 |
+| 08:51 | Edited src/scripts/knowledge_level_four.py | 3→6 lines | ~83 |
+| 08:51 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~23 |
+| 08:51 | Edited src/frontend/components/LearningControl.tsx | CSS: candidates | ~72 |
+<!-- session:NjY3YjE5MmMtZmY0OS00M2EwLWIzZGMtN2E5MDdmNTFlNjQy -->
+| 2026-12-17T06:52:09.273Z | L6 candidates step reports done/total to the popup (Counting in knowledge_l4: carry, choose x2, weak_pairs, KGE explanations; total grows per loop). Unit tests for orchestrator-agent relay added (user allowed this once) and run: 8 pass. | src/backend/ai/knowledge_l4.py,src/scripts/knowledge_level_four.py,src/scripts/knowledge_level_four_carry.py,src/frontend/components/LearningControl.tsx,src/tests/unit/scripts/test_host_agent_relay.py | ruff, mypy, tsc pass; relay tests 8/8 OK |
+| 08:54 | Edited src/scripts/llm_orchestrator.py | 1→6 lines | ~120 |
+| 08:54 | Edited src/scripts/llm_orchestrator.py | added error handling | ~148 |
+| 08:54 | Edited src/tests/unit/scripts/test_host_agent_relay.py | modified test_an_agent_slower_than_the_relay_timeout_is_unavailable() | ~553 |
+<!-- session:NjY3YjE5MmMtZmY0OS00M2EwLWIzZGMtN2E5MDdmNTFlNjQy -->
+| 2026-12-17T06:54:53.383Z | Orchestrator: GET /knowledge and /ingest to the host agent use a 10 s timeout and one retry on a new connection (isolated connections stalled 35-70 s, app gives up at 30 s); POSTs unchanged, /corpus keeps 330 s (21 s after restart). Relay tests extended to 10. | src/scripts/llm_orchestrator.py,src/tests/unit/scripts/test_host_agent_relay.py | ruff OK, relay tests 10/10 OK; mypy AF_UNIX error pre-existing (Windows) |
+| 09:02 | Edited src/backend/ai/knowledge_l4.py | modified __init__() | ~238 |
+| 09:02 | Edited src/scripts/knowledge_level_four.py | inline fix | ~16 |
+<!-- session:NjY3YjE5MmMtZmY0OS00M2EwLWIzZGMtN2E5MDdmNTFlNjQy -->
+| 2026-12-17T07:02:52.296Z | L6 stop button did not stop the run: the candidates step (40+ min) never checked the stop file (checks only before it and in generation). Counting.tick now calls stopped() per pair. | src/backend/ai/knowledge_l4.py,src/scripts/knowledge_level_four.py | ruff, mypy pass; running build still has old code |
+| 09:09 | Edited src/scripts/knowledge_signals.py | added 2 import(s) | ~27 |
+| 09:09 | Edited src/scripts/knowledge_signals.py | modified take() | ~404 |
+| 09:09 | Edited src/scripts/knowledge_level_four.py | modified stopped() | ~111 |
+| 09:09 | Edited src/scripts/knowledge_level_four.py | 2→3 lines | ~41 |
+| 09:09 | Edited src/scripts/knowledge_level_four.py | 4→5 lines | ~60 |
+| 09:09 | Edited src/scripts/knowledge_level_four.py | 2→3 lines | ~25 |
+| 09:09 | Edited src/scripts/knowledge_level_four.py | 2→3 lines | ~16 |
+| 09:09 | Edited src/scripts/knowledge_level_four.py | expanded (+6 lines) | ~37 |
+| 09:09 | Edited src/backend/ai/knowledge_l4.py | modified __init__() | ~115 |
+<!-- session:NjY3YjE5MmMtZmY0OS00M2EwLWIzZGMtN2E5MDdmNTFlNjQy -->
+| 2026-12-17T07:09:58.695Z | L6 stop took tens of minutes: the preparation steps (graph, validation, evaluation, candidates) never read the stop file. StopWatch (knowledge_signals) interrupts the main thread like Ctrl+C when the stop file appears, active during the preparation, off during KGE training and generation; replaces the per-pair check in Counting. | src/scripts/knowledge_signals.py,src/scripts/knowledge_level_four.py,src/backend/ai/knowledge_l4.py | ruff, mypy pass; not run (running build has old code) |
+| 09:19 | Edited src/backend/ai/knowledge_lbd.py | modified named_windows() | ~179 |
+| 09:19 | Edited src/backend/ai/knowledge_lbd.py | 6→8 lines | ~85 |
+| 09:19 | Edited src/scripts/knowledge_level_four.py | inline fix | ~18 |
+| 09:19 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~31 |
+| 09:19 | Edited src/frontend/components/LearningControl.tsx | CSS: graph | ~100 |
+<!-- session:NjY3YjE5MmMtZmY0OS00M2EwLWIzZGMtN2E5MDdmNTFlNjQy -->
+| 2026-12-17T07:19:57.828Z | L6 step 1 (graph) reports fragments read in named_windows (progress callback), shown in the popup with the existing 'fragmente' unit. Step 1 took 62 min on run 165 (103 s on run 148) since P22 prefix matching; it is not cached across starts. | src/backend/ai/knowledge_lbd.py,src/scripts/knowledge_level_four.py,src/frontend/components/LearningControl.tsx | ruff, mypy, tsc pass |
+| 09:22 | Edited src/scripts/knowledge_level_run.py | added 6 import(s) | ~257 |
+| 09:22 | Edited src/scripts/knowledge_level_four.py | 3→2 lines | ~8 |
+| 09:22 | Edited src/scripts/knowledge_level_four.py | 1→6 lines | ~34 |
+| 09:22 | Edited src/scripts/knowledge_level_four.py | inline fix | ~20 |
+| 09:22 | Edited src/scripts/knowledge_level_five.py | 3→2 lines | ~5 |
+| 09:22 | Edited src/scripts/knowledge_level_five.py | added 1 import(s) | ~36 |
+| 09:23 | Edited src/scripts/knowledge_level_five.py | inline fix | ~15 |
+| 09:23 | Edited src/scripts/knowledge_level_four.py | modified took() | ~169 |
+| 09:23 | Edited src/scripts/knowledge_level_four.py | 8→11 lines | ~154 |
+| 09:23 | Edited src/scripts/knowledge_level_four.py | 2→3 lines | ~39 |
+| 09:23 | Edited src/scripts/knowledge_level_four.py | 3→5 lines | ~44 |
+| 09:23 | Edited src/scripts/knowledge_level_four.py | 2→4 lines | ~55 |
+<!-- session:NjY3YjE5MmMtZmY0OS00M2EwLWIzZGMtN2E5MDdmNTFlNjQy -->
+| 2026-12-17T07:24:13.473Z | Windows of level 0 (step 1 of L6, also L7) kept on disk in var/windows, keyed by WINDOWS_VERSION, linker fields (sorted) and fragments (sha, heading, books); 3 kept. L6 step 5 writes candidates_seconds per part (scores, carry, hypotheses, connections, explain, inputs, research, windows). Validation (step 2, ~2 min) not cached. | src/scripts/knowledge_level_run.py,src/scripts/knowledge_level_four.py,src/scripts/knowledge_level_five.py | ruff, mypy pass; not run |
+| 09:27 | Edited src/backend/ai/knowledge_l4_validation.py | modified __init__() | ~455 |
+| 09:27 | Edited src/backend/ai/knowledge_lbd.py | modified keys_in() | ~167 |
+| 09:27 | Edited src/backend/ai/knowledge_lbd.py | inline fix | ~25 |
+| 09:27 | Edited src/backend/ai/knowledge_lbd.py | modified enumerate() | ~184 |
+| 09:27 | Edited src/backend/ai/knowledge_lbd.py | 5→6 lines | ~84 |
+| 09:27 | Created aiWork/l6-windows-speed/compare.py | — | ~1027 |
+<!-- session:NjY3YjE5MmMtZmY0OS00M2EwLWIzZGMtN2E5MDdmNTFlNjQy -->
+| 2026-12-17T07:28:07.858Z | L6 step 1 speed-up with identical output: TokenIndex (knowledge_l4_validation) indexes a window's tokens by first letters so each catalog name is checked only against tokens that can match (mentions() re-tokenized the window per name); distinct section paths linked once. Comparison script aiWork/l6-windows-speed/compare.py (old vs new on N fragments, prints IDENTICAL/DIFFERENT) for the user to run. | src/backend/ai/knowledge_l4_validation.py,src/backend/ai/knowledge_lbd.py,aiWork/l6-windows-speed/compare.py | ruff, mypy pass; comparison not run yet (user runs it) |
+| 09:36 | Edited src/frontend/components/LearningControl.tsx | "learning-units" → "learning-phase learning-u" | ~21 |
+| 09:40 | Edited src/backend/ai/knowledge_l4_validation.py | modified check_edges() | ~226 |
+| 09:40 | Edited src/backend/ai/knowledge_l4_validation.py | inline fix | ~19 |
+| 09:40 | Edited src/scripts/knowledge_level_four.py | 5→6 lines | ~34 |
+| 09:41 | Edited src/backend/ai/knowledge_lbd_holdout.py | modified holdout_evaluation() | ~253 |
+| 09:41 | Edited src/scripts/knowledge_level_four.py | 1→3 lines | ~46 |
+| 09:41 | Edited src/scripts/knowledge_level_four.py | expanded (+6 lines) | ~182 |
+| 09:41 | Edited src/scripts/knowledge_level_four.py | gap_items() → prepared() | ~59 |
+| 09:42 | Edited src/scripts/knowledge_level_four.py | modified in() | ~68 |
+| 09:42 | Edited src/frontend/components/LearningControl.tsx | added nullish coalescing | ~117 |
+<!-- session:NjY3YjE5MmMtZmY0OS00M2EwLWIzZGMtN2E5MDdmNTFlNjQy -->
+| 2026-12-17T07:42:56.063Z | L6 reports progress in step 2 (edges validated, check_edges), step 3 (hidden sets, holdout_evaluation) and phase deriving (items written, via preparing_step=deriving, popped before embedding); popup's currentTask keeps a counted later phase as that phase. PENDING after the running L6 ends (no text-key edits while a level runs): add units 'muchii', 'seturi ascunse', 'elemente' (ro/en toml, text_contract, texts.generated.ts) and map them: PREPARATION_UNITS[6].validation/evaluation and a phase counter for deriving. | src/backend/ai/knowledge_l4_validation.py,src/backend/ai/knowledge_lbd_holdout.py,src/scripts/knowledge_level_four.py,src/frontend/components/LearningControl.tsx | ruff, mypy, tsc pass |
+<!-- session:NjY3YjE5MmMtZmY0OS00M2EwLWIzZGMtN2E5MDdmNTFlNjQy -->
+| 2026-12-17T07:48:31.229Z | PENDING after the running L6 ends (user agreed 2026-12-17): step 5 counter unit renamed to 'perechi verificate' (new text key, not 'candidati'), and the totals of its first four loops (carry, choose all, choose R, weak pairs) computed before the loops so only the explanation loop adds at the end; together with the units for steps 2, 3 and 7. | src/backend/ai/knowledge_l4.py,src/scripts/knowledge_level_four.py,src/frontend/components/LearningControl.tsx | planned, not started |
+| 10:04 | Edited src/backend/ai/knowledge_l4_research.py | modified issuperset() | ~257 |
+| 10:04 | Edited src/backend/ai/knowledge_l4_research.py | inline fix | ~27 |
+| 10:04 | Edited src/backend/ai/knowledge_l4_research.py | expanded (+7 lines) | ~131 |
+| 10:04 | Created aiWork/l6-research-speed/compare.py | — | ~1269 |
+<!-- session:NjY3YjE5MmMtZmY0OS00M2EwLWIzZGMtN2E5MDdmNTFlNjQy -->
+| 2026-12-17T08:05:05.236Z | L6 step 5 research in the sources (knowledge_l4_research._Finder.found) uses TokenIndex instead of mentions() per name, and links each section path once; identical output expected. Comparison script aiWork/l6-research-speed/compare.py for the user to run. | src/backend/ai/knowledge_l4_research.py,aiWork/l6-research-speed/compare.py | ruff, mypy pass; comparison not run yet |
+| 10:57 | Session end: 73 writes across 15 files (llm_host_agent.py, test_host_agent_relay.py, knowledge_l4.py, knowledge_level_four_carry.py, knowledge_level_four.py) | 1 reads | ~11342 tok |
+| 12:03 | Edited src/backend/ai/knowledge_l4_validation.py | modified __init__() | ~1069 |
+| 12:03 | Edited src/backend/ai/knowledge_l4.py | modified confirmations() | ~557 |
+| 12:03 | Edited src/backend/ai/knowledge_l4.py | 3→4 lines | ~29 |
+| 12:03 | Created aiWork/l6-confirmations-speed/compare.py | — | ~832 |
+| 12:04 | Edited src/backend/resources/texts.ro.toml | 1→5 lines | ~76 |
+| 12:04 | Edited src/backend/resources/texts.en.toml | 1→5 lines | ~73 |
+| 12:04 | Edited src/backend/ai/knowledge_l4.py | modified __init__() | ~271 |
+| 12:12 | Edited src/backend/ai/knowledge_l4_validation.py | modified __init__() | ~233 |
+| 12:15 | Edited src/backend/ai/knowledge_l4.py | modified expect() | ~288 |
+| 12:16 | Edited src/backend/ai/knowledge_l4.py | 13→16 lines | ~157 |
+| 12:16 | Edited src/backend/ai/knowledge_l4.py | modified weak_ranked() | ~97 |
+| 12:16 | Edited src/backend/ai/knowledge_l4.py | modified weak_pairs() | ~386 |
+| 12:16 | Edited src/backend/ai/knowledge_l4.py | modified pair_windows() | ~159 |
+| 12:17 | Edited src/backend/ai/knowledge_l4_research.py | modified research() | ~142 |
+| 12:17 | Edited src/backend/ai/knowledge_l4_research.py | modified enumerate() | ~46 |
+| 12:17 | Edited src/backend/ai/knowledge_l4_research.py | inline fix | ~22 |
+| 12:17 | Edited src/scripts/knowledge_level_four.py | modified with_research() | ~50 |
+| 12:17 | Edited src/scripts/knowledge_level_four.py | 4→7 lines | ~66 |
+| 12:17 | Edited src/scripts/knowledge_level_four_carry.py | 5→10 lines | ~138 |
+| 12:17 | Edited src/scripts/knowledge_level_four_carry.py | 3→4 lines | ~48 |
+| 12:18 | Edited src/scripts/knowledge_level_four.py | modified startswith() | ~238 |
+| 12:18 | Edited src/scripts/knowledge_level_four.py | expanded (+43 lines) | ~582 |
+| 12:18 | Edited src/scripts/knowledge_level_four.py | expanded (+8 lines) | ~178 |
+| 12:18 | Edited src/scripts/knowledge_level_four.py | 2→2 lines | ~34 |
+| 12:19 | Edited src/scripts/knowledge_level_four.py | 18→21 lines | ~200 |
+| 12:19 | Edited src/scripts/knowledge_level_four.py | modified items() | ~284 |
+| 12:20 | Edited src/frontend/components/LearningControl.tsx | 1→3 lines | ~74 |
+| 12:20 | Edited src/frontend/components/LearningControl.tsx | expanded (+7 lines) | ~197 |
+| 12:20 | Edited src/frontend/components/LearningControl.tsx | added optional chaining | ~89 |
+<!-- session:NjY3YjE5MmMtZmY0OS00M2EwLWIzZGMtN2E5MDdmNTFlNjQy -->
+| 2026-12-17T10:21:13.824Z | After L6 run 165 (step 5: windows/confirmations 1286 s of ~2250 s): pair_confirmations reads each window once (ConfirmationText, lazy prefix groups), identical, x10 (aiWork/l6-confirmations-speed/compare.py). Step 5 counter now covers every loop with unit 'elemente verificate': selection reserved upfront (carry items prefetched, POOL per choose, weak_ranked size), remaining parts reserved once after the selection, corrected by expect/close. New text keys learning_units_edges/hidden_sets/checked/items (ro, en), popup maps validation, evaluation, candidates and the deriving phase. App needs a rebuild (TOML bind-mounted). | src/backend/ai/knowledge_l4.py,src/backend/ai/knowledge_l4_validation.py,src/backend/ai/knowledge_l4_research.py,src/scripts/knowledge_level_four.py,src/scripts/knowledge_level_four_carry.py,src/backend/resources/texts.ro.toml,src/backend/resources/texts.en.toml,src/backend/core/text_contract.py,src/frontend/lib/texts.generated.ts,src/frontend/components/LearningControl.tsx | ruff, mypy, tsc pass; comparisons IDENTICAL; counters not yet seen in a run |
+
+## Session: 2026-12-17 12:46
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-17 13:36
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-17 13:36
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 13:50 | Edited aiWork/d3-check/elo_auc.py | 3 → 2 | ~26 |
+| 13:50 | Edited aiWork/d3-check/elo_auc.py | 1→3 lines | ~62 |

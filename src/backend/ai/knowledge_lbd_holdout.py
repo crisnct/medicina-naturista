@@ -355,18 +355,26 @@ def shared_holdout(
 # Every scope and measure on every hidden set; `observe` sees each hidden set's scores as they are
 # computed (the ranker collects its samples there, so the graphs are scored once).
 def holdout_evaluation(
-    inputs: LbdInputs, observe: Callable[[Holdout, Scores], None] | None = None
+    inputs: LbdInputs,
+    observe: Callable[[Holdout, Scores], None] | None = None,
+    progress: Callable[[int, int], None] | None = None,
 ) -> dict[str, Any]:
+    """`progress` gets the hidden sets scored and their number, for the popup."""
     started = time.monotonic()
     by_books = {scope: Tally() for scope in SCOPES}
     by_pairs = {scope: Tally() for scope in SCOPES}
     books = 0
-    for holdout in holdouts(inputs):
+    hidden_sets = list(holdouts(inputs))
+    for done, holdout in enumerate(hidden_sets):
+        if progress is not None:
+            progress(done, len(hidden_sets))
         scores = holdout.scores(inputs)
         books += not holdout.shared
         _tally(by_pairs if holdout.shared else by_books, scores, holdout)
         if observe is not None:
             observe(holdout, scores)
+    if progress is not None:
+        progress(len(hidden_sets), len(hidden_sets))
     books_summary = {scope: tally.summary() for scope, tally in by_books.items() if tally.hidden}
     pairs_summary = {scope: tally.summary() for scope, tally in by_pairs.items() if tally.hidden}
     return {
