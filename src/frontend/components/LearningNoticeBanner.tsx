@@ -14,9 +14,13 @@ const LEVEL_ACTIVITIES = {
   5: "interface.learning_now_level_5",
   6: "interface.learning_now_level_6",
   7: "interface.learning_now_level_7",
+  8: "interface.learning_now_level_8",
   9: "interface.learning_now_formula",
 } as const;
 const STEPS = {
+  substances: "interface.learning_now_step_substances",
+  activities: "interface.learning_now_step_activities",
+  storing: "interface.learning_now_step_storing",
   indexing: "interface.learning_now_step_indexing",
   embedding: "interface.learning_now_step_embedding",
   classifying: "interface.learning_now_step_classifying",

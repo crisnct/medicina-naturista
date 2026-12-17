@@ -20,6 +20,7 @@ from backend.ai.herb_association_rules import NameMatcher
 from backend.ai.herb_evidence import highlights
 from backend.ai.herb_index_catalog import normalize_herb_name
 from backend.ai.herb_repository import catalog_snapshot
+from backend.ai.herb_substance_view import dossier_composition
 from backend.ai.herbs import Herb
 from backend.ai.index_state import IndexUnavailable, index_reader
 from backend.ai.knowledge_consolidation import claim_spans
@@ -468,11 +469,15 @@ def _item_columns() -> str:
     )
 
 
-# The rows as items; a dossier's text is limited to its visible fragments and facts, and gets its
-# warnings attached.
+# The rows as items; a dossier's text is limited to its visible fragments and facts, and gets
+# attached what it does not store: a product's composition (level 8, a model's knowledge) and its
+# warnings.
 def _items(connection: Connection, rows: list[tuple[Any, ...]]) -> list[KnowledgeItem]:
     warnings = {
-        row[0]: dossier_warnings(connection, str(row[3] or ""), row[4] or {})
+        row[0]: [
+            *dossier_composition(connection, row[4] or {}),
+            *dossier_warnings(connection, str(row[3] or ""), row[4] or {}),
+        ]
         for row in rows
         if row[1] == "dossier"
     }

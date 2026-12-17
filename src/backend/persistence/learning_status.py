@@ -10,6 +10,8 @@ import psycopg
 from psycopg_pool import ConnectionPool
 
 from backend.ai import index_constants
+from backend.ai.herb_repository import HerbCatalogUnavailable, read_herbs
+from backend.ai.herb_substances import catalog_hash
 from backend.ai.index_state import INDEX_LOCK
 from backend.ai.knowledge_repository import (
     INDEX_CHANGES_SQL,
@@ -107,6 +109,11 @@ class PostgresLearningSnapshot:
                         if dataset_size(run.counters) is not None:
                             new = 0
                         changes[run.language] = IndexChanges(new, removed, processed)
+            # A catalog the app refuses leaves level 8's prompt unknown, never the window closed.
+            try:
+                catalog: str | None = catalog_hash(read_herbs(connection))
+            except HerbCatalogUnavailable:
+                catalog = None
         return LearningSnapshot(
             latest,
             active,
@@ -118,6 +125,7 @@ class PostgresLearningSnapshot:
             changes,
             read_formula_snapshot(connection),
             bool(incomplete and incomplete[0]),
+            catalog,
         )
 
 

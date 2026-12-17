@@ -1255,6 +1255,23 @@ class KnowledgeRepository:
             ).fetchall()
         ]
 
+    # The edges a level 8 run wrote from a model's knowledge (plan 2026-12-15, A9), as (src,
+    # relation, dst, answers): product contains constituent and constituent has property. They live
+    # under the level 8 run, so graph_edges of a level-3 run never returns them; nothing reads them
+    # as evidence, and a level reads them at all only after a measurement shows a gain (A10).
+    def model_edges(self, run_id: int) -> list[tuple[str, str, str, int]]:
+        return [
+            (str(src), str(relation), str(dst), int(support))
+            for src, relation, dst, support in self._connection.execute(
+                """
+                SELECT src_key, relation, dst_key, support_count FROM kg_edges
+                WHERE run_id = %s AND origin = 'model'
+                ORDER BY src_key, relation, dst_key
+                """,
+                (run_id,),
+            ).fetchall()
+        ]
+
     # The warnings and interactions of a level-3 run between two nodes that passed the signature of
     # their relation, in the format of graph_edges (plan 2026-12-14, 4.5): no edge of the graph says
     # them, and the levels above must not lose them. A fact carried without sources is left out.

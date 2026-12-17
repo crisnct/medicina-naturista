@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, NotRequired, Protocol, TypedDict
 
-from backend.core.herb_categories import HerbCategory
+from backend.core.herb_categories import HerbCategory, TopProperty
 from backend.core.language import Language
 from backend.core.report_models import ReportEffort as ReportEffort
 from backend.core.report_models import ReportModel as ReportModel
@@ -632,3 +632,32 @@ class ConditionTopResult(TypedDict):
 
 
 ListTopHerbsForCondition = Callable[[int, HerbCategory | None, str], ConditionTopResult]
+
+
+class SubstanceTopSubstance(TypedDict):
+    """A substance with the asked activity in a product of the top by bioactive substances (level
+    8): its name and plant part in the request's language, its content as text and the laboratory
+    concentrations at which it showed the activity."""
+
+    name: str
+    part: str
+    amount: str
+    effects: list[str]
+
+
+class SubstanceTopProduct(TypedDict):
+    name: str
+    latin: str
+    category: HerbCategory
+    score: str
+    # The sources themselves give the product this property (the published level-3 graph).
+    inSources: bool
+    substances: list[SubstanceTopSubstance]
+
+
+# The top of the catalog products by their content of substances with one activity; None when no
+# level 8 run is published.
+ListSubstanceTop = Callable[[int, TopProperty], list[SubstanceTopProduct] | None]
+# The chat's answer to a request for level 8, optionally about a product; None when no level 8 run
+# is published.
+LookupSubstanceKnowledge = Callable[[str | None], str | None]

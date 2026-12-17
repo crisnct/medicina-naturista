@@ -683,6 +683,8 @@ learning_dataset_units_6 = "{count} candidați"
 # Parameters: count
 learning_dataset_units_7 = "{count} iterații"
 # Parameters: count
+learning_dataset_units_8 = "{count} produse"
+# Parameters: count
 learning_dataset_units_formula = "{count} interogări"
 # Parameters: option, eta
 learning_dataset_option_eta = "{option} · {eta}"
@@ -700,6 +702,7 @@ learning_level_4 = "Dosare"
 learning_level_5 = "Teme și tipare"
 learning_level_6 = "Conexiuni și ipoteze"
 learning_level_7 = "Visează"
+learning_level_8 = "Substanțele bioactive ale produselor"
 learning_formula_title = "Optimizarea formulei de clasificare a fragmentelor"
 learning_status_not_implemented = "Neimplementat încă"
 learning_status_running = "Rulează"
@@ -740,6 +743,11 @@ learning_phase_indexing = "indexarea documentelor"
 learning_phase_classifying = "clasificarea perechilor plantă-afecțiune"
 learning_phase_scores = "scorurile afecțiunilor"
 learning_phase_safety = "listele de siguranță"
+learning_phase_substances = "substanțele produselor"
+learning_phase_activities = "activitățile substanțelor"
+learning_phase_storing = "scrierea rezultatelor"
+# Parameters: done, total
+learning_units_substances = "{done} / {total} substanțe"
 learning_preparing_facts = "citirea faptelor L3"
 learning_preparing_conditions = "dosarele afecțiunilor"
 learning_preparing_products = "dosarele produselor"
@@ -878,6 +886,7 @@ learning_now_level_4 = "adun tot ce am învățat în câte un dosar pentru fiec
 learning_now_level_5 = "caut ce au în comun afecțiunile, le grupez pe teme și observ tipare și goluri."
 learning_now_level_6 = "caut legături pe care cărțile nu le spun direct și formulez ipoteze, verificate în surse."
 learning_now_level_7 = "combin liber ce am învățat în idei noi și le compar cu ce spun sursele."
+learning_now_level_8 = "notez, din cunoștințele unui model, ce substanțe bioactive are fiecare produs din catalog și în ce cantitate."
 learning_now_formula = "îmi verific felul în care caut, pe întrebări cu răspuns cunoscut."
 learning_now_stopping = "Termin ce am început și revin imediat."
 learning_now_paused = "Am lăsat studiul deoparte cât scriu un raport."
@@ -894,6 +903,9 @@ learning_now_step_embedding = "calculez vectorii de căutare"
 learning_now_step_classifying = "analizez perechile plantă-afecțiune"
 learning_now_step_scores = "calculez scorurile"
 learning_now_step_safety = "întocmesc listele de siguranță"
+learning_now_step_substances = "notez substanțele produselor"
+learning_now_step_activities = "notez ce face fiecare substanță"
+learning_now_step_storing = "scriu rezultatele"
 learning_now_step_extracting = "citesc fragmentele"
 learning_now_step_consolidating = "compar sursele și caut contradicții"
 learning_now_step_facts = "recitesc faptele"
@@ -1268,6 +1280,57 @@ herb_catalog_unavailable = "Catalogul de plante și produse nu este disponibil."
 # Parameters: label
 herb_ranking_empty = "Nu există produse cu mențiuni favorabile exclusive pentru topul: {label}."
 herb_ranking_available = "Sunt disponibile {count} produse cu scor pozitiv din cele {requested} solicitate."
+# Parameters: activity, count
+substance_top_title = "### Top {count} produse după conținutul de substanțe cu activitate {activity}"
+substance_top_notice = "Cunoștințe ale unui model AI, neverificate; arată conținutul, nu eficiența. Scorul este suma, în procente din produs (pe gram de produs), a substanțelor numite de ambele răspunsuri ale modelului („2 din 2”). Concentrațiile de efect sunt măsurate în laborator și nu sunt doze."
+# Parameters: count, requested
+substance_top_available = "Sunt disponibile {count} produse din cele {requested} solicitate."
+# Parameters: activity
+substance_top_empty = "Nu există produse cu substanțe cu activitate {activity} numite de ambele răspunsuri ale modelului."
+# Parameters: category, latin, name, position, score, sources
+substance_top_entry = "{position}. **{name}**{latin} · {category} · scor {score}{sources}"
+substance_top_in_sources = " · și în surse"
+# Parameters: amount, effects, name, part
+substance_top_substance = "– {name} ({part}): {amount}% · 2 din 2{effects}"
+# Parameters: effect
+substance_top_effect = " · {effect}, în laborator"
+# Parameters: amount, measure, test, unit
+substance_effect = "{measure} {amount} {unit}, {test}"
+substance_activity_antibacterial = "antibacteriană"
+substance_activity_anti_inflammatory = "antiinflamatoare"
+substance_activity_antiviral = "antivirală"
+substance_activity_antifungal = "antifungică"
+substance_activity_anticancer = "anticancerigenă"
+substance_part_leaf = "frunză"
+substance_part_root = "rădăcină"
+substance_part_flower = "floare"
+substance_part_seed = "sămânță"
+substance_part_fruit = "fruct"
+substance_part_bark = "scoarță"
+substance_part_whole_herb = "planta întreagă"
+substance_part_rhizome = "rizom"
+substance_part_essential_oil = "ulei esențial"
+substance_level_title = "### Nivelul L8: substanțele bioactive ale produselor"
+# Parameters: asked, products, substances
+substance_level_counts = "{products} produse cu date din {asked} întrebate · {substances} substanțe distincte."
+# Parameters: activity, count
+substance_level_activity = "– activitate {activity}: {count} substanțe"
+substance_level_hint = "Pentru compoziția unui produs, scrieți: **nivelul L8 despre mentă**."
+substance_level_hint_top = "Pentru un top după o activitate, scrieți: **top 20 plante antibacteriene** (sau antiinflamatoare, antivirale, antifungice, anticancerigene)."
+# Parameters: name
+substance_level_product_title = "### Compoziția produsului {name} (nivelul L8)"
+# Parameters: name
+substance_level_product_empty = "Nivelul L8 nu are date despre {name}."
+# Parameters: name
+substance_level_product_unknown = "Nu am găsit în catalog un singur produs cu numele „{name}”."
+knowledge_dossier_composition = "Compoziție"
+knowledge_dossier_composition_note = "Cunoștințe ale unui model AI, neverificate și fără citate din surse; conținut ca procent din produs, nu eficiență. „2 din 2” înseamnă că ambele răspunsuri ale modelului au numit substanța."
+# Parameters: amount, name, part
+knowledge_dossier_substance_counted = "{name} ({part}): {amount}% · 2 din 2"
+# Parameters: amount, name, part
+knowledge_dossier_substance_single = "{name} ({part}): {amount}% · 1 din 2"
+# Parameters: activities
+knowledge_dossier_substance_activities = " · activitate {activities}"
 herb_ranking_count_question = "Câte intrări doriți în top? Precizați un număr între 1 și 10000."
 # Parameters: count
 herb_ranking_selection_invalid = "Alegeți un număr între 1 și {count} din ultimul top afișat pentru a vedea la ce este bun produsul respectiv."

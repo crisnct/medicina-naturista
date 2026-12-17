@@ -39,6 +39,7 @@ from backend.core.contracts import (
     Evidence,
     IdentifiedCondition,
     IdentifyCondition,
+    ListSubstanceTop,
     ListTopHerbs,
     ListTopHerbsForCondition,
     LoadReportHerbSafety,
@@ -46,6 +47,7 @@ from backend.core.contracts import (
     LoadReportRanking,
     LookupHerb,
     LookupKnowledgeLevel,
+    LookupSubstanceKnowledge,
     ProfilePayload,
     RecommendReportOutput,
     RecordReportBatchUsage,
@@ -65,7 +67,8 @@ from backend.core.errors import (
     StudiesSkipped,
 )
 from backend.core.herb_agreement import herb_agreement
-from backend.core.herb_categories import category_labels, global_top_label
+from backend.core.herb_categories import TopProperty, category_labels, global_top_label
+from backend.core.learning import SUBSTANCES_LEVEL
 from backend.core.models import (
     CommitChange,
     HealthProfile,
@@ -333,6 +336,9 @@ class ConversationService:
     record_report_batch_usage: RecordReportBatchUsage | None = None
     recommend_report_thinking: RecommendReportOutput | None = None
     top_herbs_for_condition: ListTopHerbsForCondition | None = None
+    # The top by bioactive substances (level 8); None answers that the catalog is unavailable.
+    top_substances: ListSubstanceTop | None = None
+    substance_knowledge: LookupSubstanceKnowledge | None = None
     # Database safety messages of the recommended products; None leaves them out.
     report_herb_safety: LoadReportHerbSafety | None = None
     # Admin overrides for this report; None keeps the configured values.
@@ -791,6 +797,22 @@ class ConversationService:
         request: KnowledgeRequest,
         notices: list[dict[str, Any]],
     ) -> dict[str, Any]:
+        # Level 8 keeps its data in its own tables: it answers in words, not with a panel of pages.
+        if request.level == SUBSTANCES_LEVEL:
+            if self.substance_knowledge is None:
+                raise ApplicationError(
+                    "KNOWLEDGE_UNAVAILABLE", tr("errors.knowledge_unavailable"), 503
+                )
+            with operation_budget(self.budget(operation)):
+                answer = self.substance_knowledge(request.subject)
+            self.store.checkpoint(operation)
+            notices.append(
+                text_message(
+                    "assistant",
+                    answer or tr("conversation.knowledge_level_not_built", level=SUBSTANCES_LEVEL),
+                )
+            )
+            return self._commit_route(operation, notices)
         if self.knowledge_lookup is None:
             raise ApplicationError("KNOWLEDGE_UNAVAILABLE", tr("errors.knowledge_unavailable"), 503)
         with operation_budget(self.budget(operation)):
@@ -830,12 +852,85 @@ class ConversationService:
             "contextRevision": operation.snapshot.context_revision,
         }
 
+    # The top of the products by their content of substances with one activity (level 8, plan
+    # 2026-12-15): a model's knowledge, labelled so, with the laboratory concentration of each
+    # substance where the model knew one. Only the administrator's message is classified into it.
+    def _route_substance_top(
+        self,
+        operation: SessionOperation,
+        count: int,
+        activity: TopProperty,
+        notices: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        products = None
+        if self.top_substances is not None:
+            with operation_budget(self.budget(operation)):
+                products = self.top_substances(count, activity)
+            self.store.checkpoint(operation)
+        if products is None:
+            raise ApplicationError(
+                "HERB_CATALOG_UNAVAILABLE", tr("conversation.herb_catalog_unavailable"), 503
+            )
+        label = tr("conversation.substance_activity_" + activity.replace("-", "_"))
+        if not products:
+            notices.append(
+                text_message("assistant", tr("conversation.substance_top_empty", activity=label))
+            )
+            return self._commit_route(operation, notices)
+        lines = [
+            tr("conversation.substance_top_title", count=len(products), activity=label),
+            "",
+            tr("conversation.substance_top_notice"),
+        ]
+        if len(products) < count:
+            lines.append(
+                tr("conversation.substance_top_available", count=len(products), requested=count)
+            )
+        categories = category_labels()
+        for position, product in enumerate(products, 1):
+            name = product["name"]
+            latin = product["latin"]
+            lines.append(
+                tr(
+                    "conversation.substance_top_entry",
+                    position=position,
+                    name=name[:1].upper() + name[1:],
+                    latin=f" ({latin.title()})"
+                    if latin and latin.casefold() != name.casefold()
+                    else "",
+                    category=categories[product["category"]],
+                    score=product["score"],
+                    sources=tr("conversation.substance_top_in_sources")
+                    if product["inSources"]
+                    else "",
+                )
+            )
+            lines += [
+                tr(
+                    "conversation.substance_top_substance",
+                    name=substance["name"],
+                    part=substance["part"],
+                    amount=substance["amount"],
+                    effects="".join(
+                        tr("conversation.substance_top_effect", effect=effect)
+                        for effect in substance["effects"]
+                    ),
+                )
+                for substance in product["substances"]
+            ]
+        notices.append(text_message("assistant", "\n".join(lines)))
+        return self._commit_route(operation, notices)
+
     def _route_top_herbs(
         self,
         operation: SessionOperation,
         decision: MessageClassification,
         notices: list[dict[str, Any]],
     ) -> dict[str, Any]:
+        if decision.top_property is not None and decision.top_count is not None:
+            return self._route_substance_top(
+                operation, decision.top_count, decision.top_property, notices
+            )
         if decision.needs_clarification or decision.top_count is None:
             routing = operation.snapshot.routing
             routing.clarification = "top_plante"

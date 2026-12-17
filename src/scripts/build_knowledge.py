@@ -15,7 +15,9 @@ the sources of over a fifth of the published run's fragments needs --confirm-rem
 N of its units only (the popup's dataset column, plan 2026-12-08). Only Romanian is built unless
 KNOWLEDGE_ENGLISH_ENABLED is on. Level 4, the dossiers of the catalog's conditions and products,
 is in scripts/knowledge_dossiers_build.py, level 5 (themes and rules) in scripts/knowledge_level_three.py
-and level 6 (hypotheses, precautions, gaps) in scripts/knowledge_level_four.py. Job 9 is no
+and level 6 (hypotheses, precautions, gaps) in scripts/knowledge_level_four.py. Level 8, the
+products' bioactive substances, reads only the catalog and is the one level that asks a cloud model
+(scripts/knowledge_substances_build.py, plan 2026-12-15). Job 9 is no
 knowledge: it evaluates the search score formula on the labelled queries and the reports' citations
 and proposes a better one to the admin (scripts/knowledge_formula.py, plan 8.5).
 
@@ -110,6 +112,7 @@ from backend.core.learning import (
     POSITIVE_LEVEL,
     SAFETY_LEVEL,
     SPEED_SAMPLE_UNITS,
+    SUBSTANCES_LEVEL,
     IndexChanges,
     dataset_counters,
     up_to_date,
@@ -1249,7 +1252,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         type=int,
         metavar="N",
         help="build and publish the level from part of its data: N fragments (level 3), N dossiers "
-        "(level 4), N themes (level 5), N candidates (level 6) or N labelled queries (job 9); "
+        "(level 4), N themes (level 5), N candidates (level 6), N products (level 8) or N "
+        "labelled queries (job 9); "
         "the samples' choice, so a bigger N holds a smaller one's units",
     )
     parser.add_argument(
@@ -1410,9 +1414,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     if arguments.size is not None and arguments.sample is not None:
         print("KNOWLEDGE_INVALID_SIZE: --size and --sample exclude each other", file=sys.stderr)
         return 2
-    if arguments.level in (INDEX_LEVEL, POSITIVE_LEVEL, SAFETY_LEVEL) and arguments.sample:
+    if (
+        arguments.level in (INDEX_LEVEL, POSITIVE_LEVEL, SAFETY_LEVEL, SUBSTANCES_LEVEL)
+        and arguments.sample
+    ):
         print(
-            "KNOWLEDGE_INVALID_SIZE: levels 0, 1 and 2 take no --sample",
+            "KNOWLEDGE_INVALID_SIZE: levels 0, 1, 2 and 8 take no --sample",
             file=sys.stderr,
         )
         return 2
@@ -1423,9 +1430,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     configure_settings(settings)
     # The levels 1 and 2 are the index's own (herb rankings, safety lists), whatever the knowledge
     # languages are: the safety lists in both index languages, the rankings in Romanian alone.
+    # Level 8 has one control row, Romanian like the rankings'; its data has no language.
     enabled = (
         (RANKING_LANGUAGE,)
-        if arguments.level == POSITIVE_LEVEL
+        if arguments.level in (POSITIVE_LEVEL, SUBSTANCES_LEVEL)
         else LANGUAGES
         if arguments.level == SAFETY_LEVEL
         else knowledge_languages(settings)
@@ -1488,6 +1496,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             from scripts.knowledge_index_build import build_index
 
             summary = build_index(repository, settings, stop, arguments.size)
+            print(json.dumps(summary, ensure_ascii=False, sort_keys=True), flush=True)
+            notify_finished(repository, summary)
+            return 0
+        if arguments.level == SUBSTANCES_LEVEL:
+            from scripts.knowledge_substances_build import build_substances
+
+            summary = build_substances(repository, settings, stop, arguments.size)
             print(json.dumps(summary, ensure_ascii=False, sort_keys=True), flush=True)
             notify_finished(repository, summary)
             return 0

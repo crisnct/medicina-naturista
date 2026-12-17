@@ -36,6 +36,8 @@ jobs:
           src/backend/ai/herb_conditions.py src/backend/ai/herb_evidence.py src/backend/web/main.py
           src/backend/ai/herb_safety.py src/scripts/herb_safety_index.py
           src/scripts/herb_index_requests.py
+          src/backend/ai/herb_substances.py src/backend/ai/herb_substance_repository.py
+          src/backend/ai/herb_substance_view.py src/scripts/knowledge_substances_build.py
 
   unit:
     runs-on: ubuntu-latest

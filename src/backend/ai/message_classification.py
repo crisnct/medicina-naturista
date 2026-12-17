@@ -28,8 +28,10 @@ from backend.core.herb_categories import (
     HERB_CATEGORIES,
     HerbCategory,
     TopClarification,
+    TopProperty,
 )
 from backend.core.language import current_language, read_prompt
+from backend.core.source_scope import restricted
 
 logger = logging.getLogger("naturist.classification")
 MessageIntent = Literal["remedii", "planta", "diverse", "email_raport", "top_plante"]
@@ -46,6 +48,9 @@ class MessageClassification(BaseModel):
     top_category: HerbCategory | None = None
     top_condition: str | None = Field(default=None, min_length=1, max_length=240)
     top_clarification: TopClarification | None = None
+    # A top by the products' bioactive substances with this activity (level 8); never the model's
+    # decision, only explicit_herb_top's.
+    top_property: TopProperty | None = None
     needs_clarification: bool = False
 
     @model_validator(mode="after")
@@ -61,6 +66,7 @@ class MessageClassification(BaseModel):
                 self.top_category,
                 self.top_condition,
                 self.top_clarification,
+                self.top_property,
             )
         ):
             raise ValueError("top_count is only valid for top_plante")
@@ -134,20 +140,20 @@ _KNOWLEDGE_PATTERNS = (
         r"|doresc|vreau sa vad) )?"
         r"(?:(?:toate )?(?P<knowledge>cunostintele|cunostinte)"
         r"(?: (?:de pe|de la|din|pe|la|de))? )?"
-        r"(?:(?P<word>nivelul|nivelului|nivel|level) l?(?P<level>[0-7])|l(?P<short>[0-7]))"
+        r"(?:(?P<word>nivelul|nivelului|nivel|level) l?(?P<level>[0-8])|l(?P<short>[0-8]))"
         r"(?: (?:despre|pentru|legate de|privind|cu privire la) (?P<subject>.+))?"
     ),
     re.compile(
         r"(?:please )?"
         r"(?:(?:show me|give me|show|list|display|i want|i d like) )?"
         r"(?:(?:all )?(?:the )?(?P<knowledge>knowledge)(?: (?:on|from|at|of|in))?(?: the)? )?"
-        r"(?:(?P<word>level) l?(?P<level>[0-7])|l(?P<short>[0-7]))(?: knowledge)?"
+        r"(?:(?P<word>level) l?(?P<level>[0-8])|l(?P<short>[0-8]))(?: knowledge)?"
         r"(?: (?:about|on|for|regarding|related to) (?P<subject>.+))?"
     ),
 )
 
 
-# "Da-mi cunostintele de pe nivelul L3 despre gastrita" or "knowledge level 4": the level 0-7 and
+# "Da-mi cunostintele de pe nivelul L3 despre gastrita" or "knowledge level 4": the level 0-8 and
 # the optional subject, read locally in either language, without the model.
 def explicit_knowledge_request(message: str) -> KnowledgeRequest | None:
     normalized = _normalize(message)
@@ -284,6 +290,45 @@ def _condition_herb_top(message: str, context: dict[str, object]) -> MessageClas
     return None
 
 
+# The forms of each activity of a top by bioactive substances, in normalized Romanian and English
+# text ("antibacteriene", "antimicotic" for antifungal, "antitumoral" for anticancer).
+_TOP_ACTIVITIES: tuple[tuple[TopProperty, str], ...] = (
+    ("antibacterial", r"antibacteri(?:an|ana|ene|eni|al)"),
+    ("anti-inflammatory", r"anti ?inflam(?:ator|atoare|atori|atorii|matory)"),
+    ("antiviral", r"antiviral(?:a|e|i)?"),
+    ("antifungal", r"anti(?:fungic|micotic)(?:a|e|i)?|antifungal|antimycotic"),
+    (
+        "anticancer",
+        r"anticancerigen(?:a|e|i)?|anticancero(?:s|asa|ase|si)|antitumoral(?:a|e|i)?"
+        r"|anticancer|antitumou?r",
+    ),
+)
+# What may stand beside the activity in such a request: the products as a whole, never a category
+# (one top over all the products, the user's decision D5).
+_TOP_ACTIVITY_WORDS = re.compile(
+    r"\b(?:plante(?:le)?|produse(?:le)?(?: naturiste)?|herbs|plants|(?:natural )?products"
+    r"|cu|efect(?:e)?|actiune|activitate|proprietati|with|effect|activity|properties)\b"
+)
+
+
+# The activity a top's subject names when it names nothing else ("plante antibacteriene",
+# "antifungal products"), for the administrator alone (decision D6): everyone else's message goes
+# on as before. No model decides it.
+def _top_activity(domain: str) -> TopProperty | None:
+    if restricted():
+        return None
+    found = [
+        (activity, match)
+        for activity, forms in _TOP_ACTIVITIES
+        for match in re.finditer(r"\b(?:" + forms + r")\b", domain)
+    ]
+    if len(found) != 1:
+        return None
+    activity, match = found[0]
+    rest = domain[: match.start()] + " " + domain[match.end() :]
+    return activity if not _TOP_ACTIVITY_WORDS.sub(" ", rest).strip() else None
+
+
 def explicit_herb_top(
     message: str, context: dict[str, object], *, for_condition: bool = False
 ) -> MessageClassification | None:
@@ -362,6 +407,10 @@ def explicit_herb_top(
     )
     domain = re.sub(r"\b(din catalog|din lista|in general)\b", "", domain)
     domain = " ".join(domain.split())
+    # Only with a usable count: the routing keeps no activity through a clarification.
+    activity = None if for_condition else _top_activity(domain)
+    if activity is not None and count is not None and 1 <= count <= 10000:
+        return MessageClassification(intent="top_plante", top_count=count, top_property=activity)
     for category, aliases in CATEGORY_ALIASES.items():
         if domain in aliases:
             return _top_decision(count, category)

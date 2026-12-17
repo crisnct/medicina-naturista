@@ -257,6 +257,21 @@ def _ollama_level_model(level: int, env: Mapping[str, str], default: str) -> str
     return spec.model
 
 
+# Level 8's model (KNOWLEDGE_L8_MODEL, plan 2026-12-15): the only level a cloud model may build,
+# because it is told only catalog names, never the corpus. Its build speaks DeepSeek's API.
+DEFAULT_SUBSTANCES_MODEL: ReportModel = "deepseek-flash"
+SUBSTANCES_PROVIDER = "deepseek"
+
+
+def _substances_model(env: Mapping[str, str]) -> ReportModel:
+    try:
+        return parse_report_model(
+            env.get("KNOWLEDGE_L8_MODEL", "").strip() or DEFAULT_SUBSTANCES_MODEL
+        )
+    except ValueError as exc:
+        raise ValueError(f"KNOWLEDGE_L8_MODEL: {exc}") from None
+
+
 DEFAULT_SAFETY_MODEL: ReportModel = "vllm-qwen3.5:4b"
 
 
@@ -428,6 +443,7 @@ class Settings:
     knowledge_l5_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
     knowledge_l6_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
     knowledge_l7_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
+    knowledge_l8_model: ReportModel = DEFAULT_SUBSTANCES_MODEL
     # The knowledge levels (L3-L6) are built in Romanian only unless this is on; see
     # knowledge_languages.
     knowledge_english_enabled: bool = False
@@ -637,6 +653,7 @@ class Settings:
             knowledge_l5_model=_knowledge_model(5, env),
             knowledge_l6_model=_knowledge_model(6, env),
             knowledge_l7_model=_knowledge_model(7, env),
+            knowledge_l8_model=_substances_model(env),
             knowledge_english_enabled=_bool("KNOWLEDGE_ENGLISH_ENABLED", False, env=env),
             herb_condition_top_formula=env.get(
                 "HERB_CONDITION_TOP_FORMULA", DEFAULT_FORMULA
@@ -912,6 +929,11 @@ class Settings:
                 raise ValueError(
                     f"knowledge_l{level}_model must be a local Ollama or vLLM model of the catalog"
                 )
+        if (
+            self.knowledge_l8_model not in REPORT_MODELS
+            or REPORT_MODELS[self.knowledge_l8_model].provider != SUBSTANCES_PROVIDER
+        ):
+            raise ValueError("knowledge_l8_model must be a DeepSeek model of the catalog")
         compile_formula(self.herb_condition_top_formula)
         compile_search_formula(self.search_score_formula, self.search_rrf_k)
         if not isinstance(self.herb_safety_extension_products, str):

@@ -21,6 +21,10 @@ HerbCategory = Literal[
     "minerale",
 ]
 TopClarification = Literal["count", "category", "condition"]
+# The activities a top by bioactive substances may ask for (level 8, plan 2026-12-15): the closed
+# list the level's model chooses from, in its words.
+TopProperty = Literal["antibacterial", "anti-inflammatory", "antiviral", "antifungal", "anticancer"]
+TOP_PROPERTIES: tuple[TopProperty, ...] = get_args(TopProperty)
 HERB_CATEGORIES: tuple[HerbCategory, ...] = get_args(HerbCategory)
 BOTANICAL_CATEGORY: HerbCategory = "plante medicinale"
 BOTANICAL_CATEGORIES = frozenset((BOTANICAL_CATEGORY, "fructe", "legume", "cereale"))

@@ -15,6 +15,7 @@ from backend.core.contracts import (
     EmailProtocol,
     EstimateReportDuration,
     IdentifyCondition,
+    ListSubstanceTop,
     ListTopHerbs,
     ListTopHerbsForCondition,
     LoadReportHerbSafety,
@@ -25,6 +26,7 @@ from backend.core.contracts import (
     LookupHerbImage,
     LookupHerbSafety,
     LookupKnowledgeLevel,
+    LookupSubstanceKnowledge,
     ManageStudyCache,
     ReadLocalModels,
     RecommendReportOutput,
@@ -67,6 +69,9 @@ class Dependencies:
     recommend_report_thinking: RecommendReportOutput | None = None
     herb_evidence: LookupHerbEvidence | None = None
     top_herbs_for_condition: ListTopHerbsForCondition | None = None
+    # The top by bioactive substances (level 8); None reads the published run.
+    top_substances: ListSubstanceTop | None = None
+    substance_knowledge: LookupSubstanceKnowledge | None = None
     herb_safety: LookupHerbSafety | None = None
     model_runtime: ReportModelRuntime | None = None
     report_herb_safety: LoadReportHerbSafety | None = None

@@ -2316,3 +2316,152 @@ description: chronological action log per session, consolidated weekly
 |------|--------|---------|---------|--------|
 | 13:50 | Edited aiWork/d3-check/elo_auc.py | 3 → 2 | ~26 |
 | 13:50 | Edited aiWork/d3-check/elo_auc.py | 1→3 lines | ~62 |
+
+## Session: 2026-12-17 13:53
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-17 14:02
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-17 14:03
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:10 | Created src/backend/migrations/095_herb_substances.sql | — | ~2252 |
+| 14:12 | Created src/backend/ai/prompts/herb_substances_system.md | — | ~484 |
+| 14:12 | Created src/backend/ai/prompts/herb_substance_activities_system.md | — | ~368 |
+| 14:13 | Created src/backend/ai/herb_substances.py | — | ~6280 |
+| 14:14 | Created src/backend/ai/herb_substance_repository.py | — | ~3095 |
+| 14:14 | Edited src/backend/ai/herb_substance_repository.py | 9→6 lines | ~61 |
+| 14:14 | Edited src/backend/ai/herb_substance_repository.py | 3→4 lines | ~16 |
+| 14:15 | Edited src/backend/core/learning.py | 2→3 lines | ~74 |
+| 14:15 | Edited src/backend/core/learning.py | 2→3 lines | ~11 |
+| 14:15 | Edited src/backend/core/learning.py | 5→9 lines | ~148 |
+| 14:15 | Edited src/backend/core/learning.py | 2→4 lines | ~34 |
+| 14:15 | Edited src/backend/core/learning.py | modified level_languages() | ~82 |
+| 14:15 | Edited src/backend/core/learning.py | 2→3 lines | ~64 |
+| 14:15 | Edited src/backend/core/learning.py | 1→4 lines | ~42 |
+| 14:15 | Edited src/backend/core/learning.py | 4→7 lines | ~65 |
+| 14:15 | Edited src/backend/core/learning.py | range() → index() | ~188 |
+| 14:15 | Edited src/backend/core/learning.py | added 1 condition(s) | ~42 |
+| 14:16 | Edited src/backend/core/learning.py | 2→5 lines | ~94 |
+| 14:16 | Edited src/backend/persistence/learning_status.py | added error handling | ~110 |
+| 14:16 | Edited src/backend/persistence/learning_status.py | 3→4 lines | ~36 |
+| 14:16 | Edited src/backend/persistence/learning_status.py | added 2 import(s) | ~60 |
+| 14:16 | Edited src/backend/config.py | added error handling | ~180 |
+| 14:16 | Edited src/backend/config.py | 2→3 lines | ~44 |
+| 14:16 | Edited src/backend/config.py | 2→3 lines | ~32 |
+| 14:16 | Edited src/backend/config.py | added 1 condition(s) | ~117 |
+| 14:16 | Edited src/backend/ai/learning_control.py | 2→3 lines | ~25 |
+| 14:16 | Edited src/backend/ai/learning_control.py | modified _prompts() | ~167 |
+| 14:16 | Edited src/backend/ai/learning_control.py | 2→2 lines | ~18 |
+| 14:16 | Edited src/backend/ai/learning_control.py | added 1 import(s) | ~38 |
+| 14:16 | Edited src/backend/ai/learning_control.py | 2→3 lines | ~14 |
+| 14:17 | Edited src/backend/web/main.py | 2→1 lines | ~21 |
+| 14:17 | Edited src/backend/web/main.py | inline fix | ~27 |
+| 14:17 | Edited docker-compose.yaml | 2→3 lines | ~37 |
+| 14:17 | Edited src/scripts/llm_host_agent.py | modified _ordered() | ~420 |
+| 14:17 | Edited src/scripts/llm_host_agent.py | inline fix | ~33 |
+| 14:19 | Created src/scripts/knowledge_substances_build.py | — | ~5296 |
+| 14:19 | Edited src/scripts/knowledge_substances_build.py | modified in() | ~255 |
+| 14:19 | Edited src/scripts/knowledge_substances_build.py | modified ask() | ~15 |
+| 14:19 | Edited src/scripts/knowledge_substances_build.py | 6→6 lines | ~40 |
+| 14:19 | Edited src/scripts/knowledge_substances_build.py | added error handling | ~160 |
+| 14:19 | Edited src/scripts/knowledge_substances_build.py | added error handling | ~105 |
+| 14:19 | Edited src/backend/ai/herb_substance_repository.py | modified save_answers() | ~178 |
+| 14:20 | Edited src/scripts/build_knowledge.py | 2→3 lines | ~18 |
+| 14:20 | Edited src/scripts/build_knowledge.py | 1→3 lines | ~75 |
+| 14:20 | Edited src/scripts/build_knowledge.py | added 1 condition(s) | ~65 |
+| 14:20 | Edited src/scripts/build_knowledge.py | 4→5 lines | ~84 |
+| 14:20 | Edited src/scripts/build_knowledge.py | expanded (+7 lines) | ~136 |
+| 14:20 | Edited src/scripts/build_knowledge.py | 1→2 lines | ~37 |
+| 14:20 | Edited src/scripts/knowledge_substances_build.py | inline fix | ~11 |
+| 14:21 | Edited src/backend/core/learning.py | 3→5 lines | ~63 |
+| 14:21 | Edited src/frontend/styles.css | 1→2 lines | ~58 |
+| 14:21 | Edited src/frontend/styles.css | 1→2 lines | ~44 |
+| 14:21 | Edited src/frontend/styles.css | CSS: background, border-left-color, color | ~99 |
+| 14:21 | Edited src/frontend/components/LearningControl.tsx | 3→7 lines | ~74 |
+| 14:21 | Edited src/frontend/components/LearningControl.tsx | CSS: activities, 8 | ~254 |
+| 14:21 | Edited src/frontend/components/LearningControl.tsx | CSS: 8 | ~39 |
+| 14:21 | Edited src/frontend/components/LearningControl.tsx | CSS: 8 | ~36 |
+| 14:21 | Edited src/frontend/components/LearningControl.tsx | CSS: undefined | ~451 |
+| 14:21 | Edited src/frontend/components/LearningNoticeBanner.tsx | 4→8 lines | ~88 |
+| 14:22 | Edited src/backend/resources/texts.ro.toml | 2→4 lines | ~30 |
+| 14:22 | Edited src/backend/resources/texts.ro.toml | 2→3 lines | ~24 |
+| 14:22 | Edited src/backend/resources/texts.ro.toml | 2→7 lines | ~77 |
+| 14:22 | Edited src/backend/resources/texts.ro.toml | 2→3 lines | ~62 |
+| 14:22 | Edited src/backend/resources/texts.ro.toml | 2→5 lines | ~63 |
+| 14:22 | Edited src/backend/resources/texts.en.toml | 2→4 lines | ~31 |
+| 14:22 | Edited src/backend/resources/texts.en.toml | 2→3 lines | ~23 |
+| 14:22 | Edited src/backend/resources/texts.en.toml | 2→7 lines | ~77 |
+| 14:22 | Edited src/backend/resources/texts.en.toml | 2→3 lines | ~68 |
+| 14:22 | Edited src/backend/resources/texts.en.toml | 2→5 lines | ~64 |
+| 14:22 | Edited src/backend/ai/knowledge_repository.py | modified model_edges() | ~287 |
+| 14:23 | Edited src/backend/core/herb_categories.py | modified for() | ~108 |
+| 14:23 | Edited src/backend/ai/herb_substances.py | 2→2 lines | ~25 |
+| 14:23 | Edited src/backend/ai/herb_substances.py | added 1 import(s) | ~44 |
+| 14:23 | Edited src/backend/ai/message_classification.py | added 1 import(s) | ~37 |
+| 14:23 | Edited src/backend/ai/message_classification.py | modified valid_fields() | ~104 |
+| 14:23 | Edited src/backend/ai/message_classification.py | 4→5 lines | ~39 |
+| 14:24 | Edited src/backend/ai/message_classification.py | 4→4 lines | ~38 |
+| 14:24 | Edited src/backend/ai/message_classification.py | modified items() | ~182 |
+| 14:24 | Edited src/backend/ai/message_classification.py | modified _top_activity() | ~536 |
+| 14:24 | Edited src/backend/ai/message_classification.py | 9→4 lines | ~93 |
+| 14:24 | Edited src/backend/core/contracts.py | modified SubstanceTopSubstance() | ~265 |
+| 14:25 | Edited src/backend/core/contracts.py | inline fix | ~19 |
+| 14:25 | Created src/backend/ai/herb_substance_view.py | — | ~2401 |
+| 14:25 | Edited src/backend/ai/knowledge_view.py | modified _items() | ~153 |
+| 14:25 | Edited src/backend/ai/knowledge_view.py | added 1 import(s) | ~37 |
+| 14:25 | Edited src/backend/ai/knowledge_view.py | added 1 import(s) | ~44 |
+| 14:25 | Edited src/backend/ai/knowledge_view.py | 3→2 lines | ~20 |
+| 14:26 | Edited src/backend/resources/texts.ro.toml | expanded (+38 lines) | ~654 |
+| 14:26 | Edited src/backend/resources/texts.en.toml | expanded (+38 lines) | ~649 |
+| 14:26 | Edited src/backend/core/conversation.py | 2→4 lines | ~85 |
+| 14:26 | Edited src/backend/core/conversation.py | 2→3 lines | ~20 |
+| 14:26 | Edited src/backend/core/conversation.py | 5→9 lines | ~129 |
+| 14:26 | Edited src/backend/core/conversation.py | modified _route_substance_top() | ~908 |
+| 14:26 | Edited src/backend/core/conversation.py | inline fix | ~25 |
+| 14:26 | Edited src/backend/web/dependencies.py | 2→4 lines | ~61 |
+| 14:26 | Edited src/backend/web/dependencies.py | 2→3 lines | ~18 |
+| 14:26 | Edited src/backend/web/main.py | 2→3 lines | ~55 |
+| 14:26 | Edited src/backend/web/main.py | added 1 import(s) | ~41 |
+| 14:26 | Edited pyproject.toml | inline fix | ~64 |
+| 14:27 | Edited src/backend/ai/herb_substances.py | modified validate_substance() | ~212 |
+| 14:28 | Edited README.md | 1→2 lines | ~165 |
+| 14:28 | Edited README.md | 1→2 lines | ~101 |
+| 14:28 | Edited README.md | modified laboratory() | ~1534 |
+| 14:29 | Edited AGENTS.md | 2→4 lines | ~100 |
+| 14:29 | Edited AGENTS.md | 2→3 lines | ~88 |
+| 14:29 | Edited AGENTS.md | modified substances() | ~741 |
+| 14:29 | Edited .claude/rules/learning-levels.md | 2→3 lines | ~22 |
+| 14:29 | Edited .claude/rules/learning-levels.md | 1→4 lines | ~96 |
+| 14:29 | Edited pyproject.toml | inline fix | ~19 |
+| 14:29 | Edited .github/workflows/ci.yml | 3→5 lines | ~85 |
+<!-- session:MThkYWNiYTgtZDFkNS00ZmE1LTgyNjMtMzIwYmFjZTVjOTc2 -->
+| 2026-12-17T12:56:37.177Z | Implemented level 8 (bioactive substances per product) stages F1-F6 and F9 of plan 2026-12-15: migration 095 (applied), logic, repository, build script, explicit LEVEL_ORDER (L8 after L2) in core/learning and the host agent, learning window row, admin top by activity in chat, Composition section attached when a product dossier is read, docs. Legal texts left untouched (user: not now). | src/backend/migrations/095_herb_substances.sql,src/backend/ai/herb_substances.py,src/backend/ai/herb_substance_repository.py,src/backend/ai/herb_substance_view.py,src/scripts/knowledge_substances_build.py,src/backend/core/learning.py,src/scripts/llm_host_agent.py,src/backend/ai/message_classification.py,src/backend/core/conversation.py,src/frontend/components/LearningControl.tsx,README.md,AGENTS.md | ruff, ruff format, mypy, frontend typecheck and manage_texts pass; offline probe on stored answers ok; no tests run, no L8 run, not deployed |
+| 14:59 | Edited src/backend/core/learning.py | 3→2 lines | ~32 |
+| 14:59 | Edited src/frontend/components/LearningControl.tsx | CSS: LEVEL_ORDER | ~142 |
+| 14:59 | Edited src/frontend/components/LearningControl.tsx | modified in() | ~67 |
+| 15:01 | Edited src/backend/ai/herb_substance_view.py | removed 26 lines | ~58 |
+| 15:01 | Edited src/backend/ai/herb_substance_view.py | added error handling | ~1131 |
+| 15:01 | Edited src/backend/ai/herb_substance_view.py | 7→10 lines | ~68 |
+| 15:01 | Edited src/backend/ai/herb_substance_repository.py | modified run_figures() | ~361 |
+| 15:01 | Edited src/backend/ai/herb_substance_repository.py | 9→8 lines | ~106 |
+| 15:01 | Edited src/backend/core/contracts.py | 1→4 lines | ~74 |
+| 15:01 | Edited src/backend/core/conversation.py | expanded (+17 lines) | ~272 |
+| 15:01 | Edited src/backend/core/conversation.py | 1→2 lines | ~33 |
+| 15:01 | Edited src/backend/core/conversation.py | 2→3 lines | ~22 |
+| 15:02 | Edited src/backend/core/conversation.py | added 1 import(s) | ~40 |
+| 15:02 | Edited src/backend/ai/message_classification.py | 2→2 lines | ~50 |
+| 15:02 | Edited src/backend/ai/message_classification.py | "(?:(?P<word>level) l?(?P<" → "(?:(?P<word>level) l?(?P<" | ~24 |
+| 15:02 | Edited src/backend/ai/message_classification.py | inline fix | ~28 |
+| 15:02 | Edited src/backend/web/dependencies.py | 1→2 lines | ~33 |
+| 15:02 | Edited src/backend/web/dependencies.py | 2→3 lines | ~22 |
+| 15:02 | Edited src/backend/web/main.py | 1→2 lines | ~41 |
+| 15:02 | Edited src/backend/web/main.py | inline fix | ~24 |
+| 15:02 | Edited src/backend/resources/texts.ro.toml | expanded (+13 lines) | ~253 |
+| 15:02 | Edited src/backend/resources/texts.en.toml | expanded (+13 lines) | ~242 |

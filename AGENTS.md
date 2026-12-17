@@ -28,7 +28,9 @@ synthesis of the corpus, decided by the user on 2026-12-01) ever leave the machi
 model picked for that one report. Besides, the report's study check (plans 2026-12-09, 2026-12-10)
 sends Europe PMC and PubMed (NCBI, with the API key) only the English and Latin names of the
 recommended products and of the report's conditions: never the message, the profile, a fragment or
-the recommendation.
+the recommendation. Level 8 of the learning (plan 2026-12-15) sends its cloud model only catalog
+names (a product's Latin and English names and a few synonyms) and the names of the substances that
+model gave: nothing of the corpus, and only when the administrator starts it.
 
 License: Business Source License 1.1 (non-production use free; production needs a commercial
 agreement). Do not relicense files or add code under incompatible terms.
@@ -221,8 +223,9 @@ aliases for the Windows lock.
 - Product safety lists (level 2, plan 2026-12-11, migration `078`): the model is told only `safety_identity` (id, latin, ro, en, category, family; never a synonym), which also keys the cache. A published list is valid per product (`herb_product_safety_results.identity_hash`, `valid_products`), not per catalog: readers pass the valid ids to `herb_safety.MESSAGES_SQL`, and an outdated product shows only its source messages. There is no model deduplication (it removed different risks): exact merge, then the deterministic filters (`filter_result`, bump `FILTER_VERSION`). `KNOWLEDGE_L2_MODEL` is `vllm-qwen3.5:4b` by default (the user chose it on 2026-12-11 although it missed the plan's recall gate): a vLLM model goes through `build_knowledge.KnowledgeModel`, `THINKING_TOKENS` is part of its semantics and its cache digest is the hashed catalog name (`vllm_digest`); an `ollama-` model stays serial. Every model translation in the app goes through `ai/product_name_translation.py`: catalog product names are written in the target language before the model sees the text.
 - Safety messages from a documentary source (plan 2026-12-09, migrations `065`, `066`): `herb_safety_source_messages` (RO + EN text, `source` = the file name) belongs to no level 2 generation, so a new run keeps it and `assert_integrity` never sees it. Every reader goes through `herb_safety.MESSAGES_SQL` (the active generation's messages `UNION ALL` the table's view by language), so the source messages show only while the language's generation is `ready` and current; each message carries `origin` `model` or `source`, and the report, the level 4 dossiers and the level 6 conflicts label the source ones as such, never as model knowledge. A migration that adds source messages must find each target product exactly once or write nothing.
 - Level numbers (plan 2026-11-30, migration `063`): 0 index, 1 positive rankings, 2 safety lists, 3 facts,
-  4 dossiers, 5 themes and rules, 6 links (hypotheses of the discovery), 7 free hypotheses; the job 9 is the
-  search formula's evaluation. Names kept from before the renumbering because they are stored: counters
+  4 dossiers, 5 themes and rules, 6 links (hypotheses of the discovery), 7 free hypotheses, 8 the products'
+  bioactive substances; the job 9 is the search formula's evaluation. The levels run, and a start chains them,
+  in `core.learning.LEVEL_ORDER` (0, 1, 2, 8, 3 … 7; repeated in `scripts/llm_host_agent.py`), never by number. Names kept from before the renumbering because they are stored: counters
   (`l1_run_id`, `l2_run_id`, `l3_run_id`), notice kinds (`l5_*`), text keys (`knowledge_l4_*`), the
   `l5_questions` JSON, and the modules `knowledge_l3/l4/l5.py` (`l1` there means the facts, `l5` the dreams).
   The product tops' variables are N1, N2, N3.
@@ -374,6 +377,33 @@ aliases for the Windows lock.
   batches take in turn
   (`report_batches.partition_with_knowledge`); the level 3 conflicts of the report's conditions and
   products are appended to its warnings by the application. Nothing derived is ever evidence.
+- Bioactive substances (level 8, plan 2026-12-15, migration `095`): `scripts/knowledge_substances_build.py`
+  (logic in `ai/herb_substances.py`, storage and readers in `ai/herb_substance_repository.py`, what the chat
+  shows in `ai/herb_substance_view.py`) asks `KNOWLEDGE_L8_MODEL` (a DeepSeek model of the catalog, the only
+  level that may use a cloud model, because it is told only catalog names; the key is checked at the level's
+  start, not at the app's) for up to 10 substances per product of the covered categories (`CATEGORIES`), with
+  their content, 25 products per request, and then for each distinct substance's Romanian name and
+  activities (a closed list of five, `core.herb_categories.TopProperty`), 50 per request. Everything is
+  asked twice: the union is kept with the number of answers, a substance counts in a score and an activity
+  counts at all only with both (`counted`, `SubstanceResult.agreed`; the user's decisions A2, A5, A12), and
+  the score is a sum of geometric means of the ranges (`central_amount`). The model gives each amount's
+  basis and the plant's essential-oil yield; the code converts to percent of the catalog product
+  (`product_range`). The cache `herb_substance_answers` holds the validated raw answer per product or
+  substance and sample, keyed by what the model saw: never a merged or judged value. One control row in
+  Romanian (`level_languages`), data without a language. The run's tables and its edges in `kg_edges`
+  (`origin = 'model'`, under the level 8 run, no fact) are written in one transaction; no reader of a
+  level-3 graph sees those edges (`KnowledgeRepository.model_edges` returns them), a model edge is never
+  evidence and never closes a chain, and level 6 may read them only after a measurement shows a gain. The
+  level's hash holds both prompts, `OUTPUT_VERSION` and the covered products' lines (the learning snapshot
+  reads `catalog_hash`), so a catalog change outdates it and the next run asks only the changed products.
+  In the chat the top by an activity ("top 20 plante antibacteriene") is recognized by
+  `explicit_herb_top` only in the full source scope (the administrator) and sets `top_property`; never let
+  the classifier model set it. It is one top over every covered product, never per category. The
+  "Composition" section of a product's dossier is attached when the dossier is read
+  (`dossier_composition`, like the warnings), for everyone, with the activity labels only in the full
+  scope: a dossier stores none of it, so level 8 never outdates level 4. Every text that shows this data
+  says it is a model's unverified knowledge, content and not efficacy, and a laboratory concentration is
+  never worded as a dose.
 - Source ingestion (plan 2026-12-14): the admin's "Surse" window. The web app
   (`ai/ingestion_control.py`, rules in `core/ingestion.py`, routes `/api/admin/sources…`) only fills
   `var/ingest/<batch>/` and reads its state; `scripts/ingest_sources.py`, run on the host by the LLM

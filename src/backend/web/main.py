@@ -35,6 +35,7 @@ from backend.ai.herb_safety import (
     load_report_herb_safety,
     lookup_herb_safety,
 )
+from backend.ai.herb_substance_view import list_substance_top, substance_knowledge
 from backend.ai.herbs import load_herbs
 from backend.ai.index_state import IndexUnavailable, index_reader
 from backend.ai.ingestion_control import (
@@ -281,8 +282,7 @@ class LocalModelUnloadRequest(BaseModel):
 # admin agreed to build that one first); a start of level 3 that withdraws the sources of over a
 # fifth of its fragments needs confirm_removal. `sizes` holds the dataset size the admin chose for
 # some levels ({"3": 2000}); a level without one runs on all its data.
-# The levels 0-7 and the formula's job 9 (core.learning.FORMULA_LEVEL); the learning control refuses
-# a number in between as not implemented.
+# The levels 0-8 and the formula's job 9 (core.learning.FORMULA_LEVEL).
 class LearningStartRequest(BaseModel):
     level: int | None = Field(default=None, strict=True, ge=0, le=9)
     all: bool = Field(default=False, strict=True)
@@ -290,7 +290,7 @@ class LearningStartRequest(BaseModel):
     confirm_removal: bool = Field(default=False, strict=True)
     # Level 2's warnings (the "Warnings" command) instead of its safety lists.
     caution: bool = Field(default=False, strict=True)
-    sizes: dict[Literal["0", "1", "2", "3", "4", "5", "6", "7", "9"], StrictInt] = Field(
+    sizes: dict[Literal["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], StrictInt] = Field(
         default_factory=dict
     )
 
@@ -898,6 +898,8 @@ def _conversation(
         recommend_report_thinking=deps.recommend_report_thinking,
         top_herbs_for_condition=deps.top_herbs_for_condition
         or partial(list_top_herbs_for_condition, settings=deps.settings),
+        top_substances=deps.top_substances or list_substance_top,
+        substance_knowledge=deps.substance_knowledge or substance_knowledge,
         report_herb_safety=deps.report_herb_safety
         or partial(load_report_herb_safety, settings=deps.settings),
         report_batch_max_chars=batch_max_chars,

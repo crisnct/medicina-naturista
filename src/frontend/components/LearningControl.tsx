@@ -59,8 +59,12 @@ const LEVEL_NAMES = {
   5: "interface.learning_level_5",
   6: "interface.learning_level_6",
   7: "interface.learning_level_7",
+  8: "interface.learning_level_8",
 } as const;
 const PHASE_LABELS = {
+  substances: "interface.learning_phase_substances",
+  activities: "interface.learning_phase_activities",
+  storing: "interface.learning_phase_storing",
   extracting: "interface.learning_phase_extracting",
   embedding: "interface.learning_phase_embedding",
   consolidating: "interface.learning_phase_consolidating",
@@ -82,20 +86,23 @@ const PHASE_LABELS = {
   safety: "interface.learning_phase_safety",
 } as const;
 // The search formula's steps count their own units (queries, evaluation steps).
+// Level 8 counts products, then, while it asks for their activities, substances.
 const PHASE_UNITS = {
   collecting: "interface.learning_units_queries",
   evaluating: "interface.learning_units_steps",
+  activities: "interface.learning_units_substances",
 } as const;
 // The unit a level counts, when it is not fragments.
 const LEVEL_UNITS: Partial<Record<number,
   "interface.learning_units_dossiers" | "interface.learning_units_themes" | "interface.learning_units_candidates"
-  | "interface.learning_units_files" | "interface.learning_units_requests">> = {
+  | "interface.learning_units_files" | "interface.learning_units_requests" | "interface.learning_units_products">> = {
   0: "interface.learning_units_files",
   1: "interface.learning_units_requests",
   2: "interface.learning_units_requests",
   4: "interface.learning_units_dossiers",
   5: "interface.learning_units_themes",
   6: "interface.learning_units_candidates",
+  8: "interface.learning_units_products",
 };
 // The steps a level prepares before it counts a unit (level 4: its dossiers' inputs; level 5: the
 // grouping into themes), in order, and the unit of the steps that count what they do.
@@ -160,6 +167,9 @@ const WORKING = new Set(["running", "stopping", "paused_for_report"]);
 // The search formula's evaluation runs as an internal job number (core.learning.FORMULA_LEVEL),
 // higher than every level so it stays last in the queue.
 const FORMULA_LEVEL = 9;
+// The order the levels run in (core.learning.LEVEL_ORDER): L8 reads only the catalog and runs
+// after L2, though its row comes last.
+const LEVEL_ORDER = [0, 1, 2, 8, 3, 4, 5, 6, 7];
 // The level that reads the index fragments and extracts the facts (core.learning.FACTS_LEVEL).
 const FACTS_LEVEL = 3;
 // The unit of each level's dataset sizes; the formula job (9) counts labelled queries.
@@ -172,6 +182,7 @@ const DATASET_UNITS = {
   5: "interface.learning_dataset_units_5",
   6: "interface.learning_dataset_units_6",
   7: "interface.learning_dataset_units_7",
+  8: "interface.learning_dataset_units_8",
   9: "interface.learning_dataset_units_formula",
 } as const;
 // The dataset size the admin chose per level (plan 2026-12-08), kept in this browser: {"3": 2000}.
@@ -411,6 +422,7 @@ const LATER_PHASES: Record<number, string[]> = {
   4: ["writing", "embedding"],
   5: ["naming", "rules", "patterns"],
   6: ["generating", "deriving", "embedding"],
+  8: ["substances", "activities", "storing"],
   9: ["collecting", "evaluating"],
 };
 // The phases in which a level reads its inputs step by step (the steps are reported separately).
@@ -918,28 +930,30 @@ function LearningDialog({ state, error, onClose }: {
   const formulaStatus = state?.formula?.status;
   const working = levels.some((level) => WORKING.has(level.status) || level.status === "queued")
     || (formulaStatus !== undefined && (WORKING.has(formulaStatus) || formulaStatus === "queued"));
-  // "Continue with the next levels": the implemented levels above the one learning now go into the
-  // agent's queue (a start of the highest, the ones between it and the running level included),
-  // which starts each after the one below it finishes and drops them when it fails or is stopped.
-  // Checked while a level above the learning one is queued; unchecking takes them off the queue
-  // and leaves the running level alone.
+  // "Continue with the next levels": the implemented levels after the one learning now go into the
+  // agent's queue (a start of the last, the ones between it and the running level included),
+  // which starts each after the one before it finishes and drops them when it fails or is stopped.
+  // Checked while a level after the learning one is queued; unchecking takes them off the queue
+  // and leaves the running level alone. "After" is a level's place in the order the levels run in
+  // (LEVEL_ORDER: L8 runs after L2), not its number or its row.
   const learningLevel = levels.find((level) => level.status === "running" || level.status === "paused_for_report");
   const nextLevels = learningLevel === undefined ? []
-    : levels.filter((level) => level.implemented && level.level > learningLevel.level).map((level) => level.level);
+    : LEVEL_ORDER.slice(LEVEL_ORDER.indexOf(learningLevel.level) + 1)
+      .filter((next) => levels.some((level) => level.level === next && level.implemented));
   const continueAvailable = nextLevels.length > 0 && !!state?.agentAvailable && !state.indexMaintenance && !state.externalBuild;
   const continueChecked = learningLevel !== undefined
-    && (state?.queue ?? []).some((queued) => queued > learningLevel.level);
+    && (state?.queue ?? []).some((queued) => nextLevels.includes(queued));
   const toggleContinue = (checked: boolean) => {
     if (learningLevel === undefined || nextLevels.length === 0) return;
     setConfirm(null);
     if (checked) {
       stop.reset();
       start.mutate({
-        level: Math.max(...nextLevels), includeLower: true, confirmRemoval: false, sizes: startSizes(state, choices),
+        level: nextLevels[nextLevels.length - 1], includeLower: true, confirmRemoval: false, sizes: startSizes(state, choices),
       });
     } else {
       start.reset();
-      stop.mutate(learningLevel.level + 1);
+      stop.mutate(nextLevels[0]);
     }
   };
   // The title row takes the colour of the level learning now and pulses with it.

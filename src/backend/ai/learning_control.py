@@ -17,6 +17,7 @@ from typing import cast
 
 import httpx
 
+from backend.ai.herb_substances import prompt_sha256 as substances_prompt_sha256
 from backend.ai.index_state import IndexUnavailable
 from backend.ai.knowledge_consolidation import consolidation_version
 from backend.ai.knowledge_dossiers import prompt_sha256 as dossier_prompt_sha256
@@ -42,6 +43,7 @@ from backend.core.learning import (
     FORMULA_LEVEL,
     INDEX_LEVEL,
     LEVELS,
+    SUBSTANCES_LEVEL,
     BuildJobs,
     EmbedLoadState,
     GenerationState,
@@ -203,6 +205,7 @@ def knowledge_models(settings: Settings) -> dict[int, str]:
         5: settings.knowledge_l5_model,
         6: settings.knowledge_l6_model,
         7: settings.knowledge_l7_model,
+        8: settings.knowledge_l8_model,
     }
 
 
@@ -228,8 +231,19 @@ class LearningControl:
         self._meter = meter
         self._embed_meter = embed_meter
 
-    def _prompts(self) -> dict[tuple[int, str], str]:
+    # Level 8's hash covers the catalog products it asks about, which only the snapshot knows; with
+    # a catalog that cannot be read it stays unknown and is not compared.
+    def _prompts(self, snapshot: LearningSnapshot) -> dict[tuple[int, str], str]:
+        catalog = snapshot.substances_catalog
         return {
+            **(
+                {
+                    (SUBSTANCES_LEVEL, language): substances_prompt_sha256(catalog)
+                    for language in self._languages
+                }
+                if catalog is not None
+                else {}
+            ),
             **{(0, language): index_prompt_sha256() for language in self._languages},
             **{(1, language): self._positive_prompt(language) for language in self._languages},
             **{(2, language): safety_prompt_sha256(self._settings) for language in self._languages},
@@ -293,7 +307,7 @@ class LearningControl:
             snapshot,
             jobs,
             self._models,
-            self._prompts(),
+            self._prompts(snapshot),
             self._languages,
             {language: consolidation_version(language) for language in self._languages},
         )

@@ -21,8 +21,9 @@ from backend.core.texts import tr
 # The levels, numbered by what they build (plan 2026-11-30, section 6; the numbers of the knowledge
 # levels moved up by two when the index stages became levels 0-2): 0 the index, 1 the positive
 # rankings, 2 the safety lists, 3 the facts, 4 the dossiers, 5 the themes and rules, 6 the links
-# (hypotheses of the discovery), 7 the free hypotheses. Levels 0-2 keep their data in the index's
-# own tables; their runs in knowledge_runs are the control rows of the window (status, progress).
+# (hypotheses of the discovery), 7 the free hypotheses, 8 the bioactive substances of the products
+# (plan 2026-12-15). Levels 0-2 and 8 keep their data in their own tables; their runs in
+# knowledge_runs are the control rows of the window (status, progress).
 INDEX_LEVEL = 0
 POSITIVE_LEVEL = 1
 SAFETY_LEVEL = 2
@@ -31,13 +32,18 @@ DOSSIERS_LEVEL = 4
 THEMES_LEVEL = 5
 LINKS_LEVEL = 6
 DREAMS_LEVEL = 7
+SUBSTANCES_LEVEL = 8
 # Level 7 ("visare si tribunal", plan 2026-12-08) is a loop that runs until the admin stops it: it is
 # started on its own (never by "start all"), waits last in the queue and gives its place to any
 # other level started while it runs (D5; the host agent does it).
-LEVELS = (0, 1, 2, 3, 4, 5, 6, 7)
+LEVELS = (0, 1, 2, 3, 4, 5, 6, 7, 8)
 # The levels scripts/build_knowledge.py can build; another level is shown, but not started.
-IMPLEMENTED_LEVELS = (0, 1, 2, 3, 4, 5, 6, 7)
+IMPLEMENTED_LEVELS = (0, 1, 2, 3, 4, 5, 6, 7, 8)
 LOOP_LEVEL = 7
+# The order the levels start and run in, which is the chain a start follows (each level needs the
+# one before it here). Level 8 reads only the catalog and comes after level 2, not after level 7;
+# the host agent's queue keeps the same order (scripts.llm_host_agent.LEVEL_ORDER).
+LEVEL_ORDER = (0, 1, 2, 8, 3, 4, 5, 6, 7)
 # The search formula's evaluation (plan 8.5, stage E13) is a job of the same queue after the levels,
 # `build_knowledge --level 9`; it builds no knowledge, so it needs no lower level and has no run in
 # knowledge_runs (migration 059 has its own table). It kept number 5 until the loop claimed it
@@ -85,6 +91,8 @@ DATASET_SIZES: Mapping[int, tuple[int, ...]] = {
     # Level 7's sizes are iterations of its loop (plan 2026-12-08, 6: "Proba"); "all" runs until
     # stopped.
     7: (3, 10, 30),
+    # Level 8 counts products; one request holds 25 of them.
+    SUBSTANCES_LEVEL: (25, 100, 500),
     # The formula's sizes are probes: only an evaluation on all the queries proposes a formula.
     FORMULA_LEVEL: (20, 60),
 }
@@ -271,6 +279,9 @@ class LearningSnapshot:
     # A publication of the index did not finish (its marker exists, plan 2026-11-30, 3.1): readers
     # refuse the index, no level above 0 can start, and level 0 goes on from where it stopped.
     index_incomplete: bool = False
+    # The hash of the catalog products level 8 covers (ai.herb_substances.catalog_hash), part of
+    # its prompt hash; None when the catalog cannot be read.
+    substances_catalog: str | None = None
 
 
 @dataclass(frozen=True)
@@ -570,9 +581,10 @@ def _consolidation_outdated(run: KnowledgeRun, versions: Mapping[str, str] | Non
 
 # The languages a level is built in: both index languages for levels 0 and 2 (the index and the
 # safety lists are not knowledge), Romanian alone for the rankings, which English reads (plan
-# 2026-12-11, P2), and the knowledge languages for the others.
+# 2026-12-11, P2) and for the substances, which do not depend on the language (plan 2026-12-15,
+# A8), and the knowledge languages for the others.
 def level_languages(level: int, languages: Sequence[Language]) -> Sequence[Language]:
-    if level == POSITIVE_LEVEL:
+    if level in (POSITIVE_LEVEL, SUBSTANCES_LEVEL):
         return (RANKING_LANGUAGE,)
     return LANGUAGES if level < FACTS_LEVEL else languages
 
@@ -588,8 +600,9 @@ def published_levels(snapshot: LearningSnapshot, languages: Sequence[Language]) 
     )
 
 
-# The levels a start runs, lowest first. A level whose lower level is neither published nor already
-# running or queued needs the admin's consent to build that one first (include_lower).
+# The levels a start runs, in LEVEL_ORDER. A level whose lower level (the one before it in that
+# order) is neither published nor already running or queued needs the admin's consent to build
+# that one first (include_lower).
 def plan_start(
     level: int | None,
     include_lower: bool,
@@ -598,7 +611,10 @@ def plan_start(
 ) -> tuple[int, ...]:
     if level is None:
         # "Start all" builds what the others need; the loop of level 7 is started on its own.
-        return (*(lvl for lvl in IMPLEMENTED_LEVELS if lvl != LOOP_LEVEL), FORMULA_LEVEL)
+        return (
+            *(lvl for lvl in LEVEL_ORDER if lvl in IMPLEMENTED_LEVELS and lvl != LOOP_LEVEL),
+            FORMULA_LEVEL,
+        )
     if level == FORMULA_LEVEL:
         return (FORMULA_LEVEL,)
     if level not in IMPLEMENTED_LEVELS:
@@ -608,8 +624,11 @@ def plan_start(
             409,
         )
     plan = [level]
-    lower = level - 1
-    while lower >= LEVELS[0] and lower not in published and lower not in scheduled:
+    position = LEVEL_ORDER.index(level) - 1
+    while position >= 0:
+        lower = LEVEL_ORDER[position]
+        if lower in published or lower in scheduled:
+            break
         if not include_lower:
             raise ApplicationError(
                 "KNOWLEDGE_LOWER_LEVEL_REQUIRED",
@@ -623,13 +642,18 @@ def plan_start(
                 409,
             )
         plan.insert(0, lower)
-        lower -= 1
+        position -= 1
     # With the consent, a level already running or queued below the plan ("continue with the next
     # levels") brings in every level between it and the plan, published or not, so the levels
     # always run in order and each one builds on the fresh one below it.
-    below = [scheduled_level for scheduled_level in scheduled if scheduled_level < plan[0]]
+    first = LEVEL_ORDER.index(plan[0])
+    below = [
+        LEVEL_ORDER.index(scheduled_level)
+        for scheduled_level in scheduled
+        if scheduled_level in LEVEL_ORDER and LEVEL_ORDER.index(scheduled_level) < first
+    ]
     if include_lower and below:
-        plan[:0] = range(max(below) + 1, plan[0])
+        plan[:0] = LEVEL_ORDER[max(below) + 1 : first]
     return tuple(plan)
 
 
@@ -1100,7 +1124,11 @@ def _level_dataset(
     # What the published run took for each unit, the cache's and the code's answers included, is
     # the best figure for a start with the same model and prompt; the model's speed alone would
     # count a model answer for every unit.
-    if not changed and sized is not None and POSITIVE_LEVEL <= level <= LINKS_LEVEL:
+    if (
+        not changed
+        and sized is not None
+        and (POSITIVE_LEVEL <= level <= LINKS_LEVEL or level == SUBSTANCES_LEVEL)
+    ):
         work, units = sized.work_seconds, sized.data_units
         own = sized.counters.get("preparing_seconds")
         counted = float(own) if isinstance(own, (int, float)) else 0.0
@@ -1140,6 +1168,7 @@ def learning_state(
     latest = {(run.level, run.language): run for run in snapshot.latest}
     active = {(run.level, run.language): run for run in snapshot.active}
     levels: list[LevelState] = []
+    # The rows come by number (L8 last); the order the levels run in is LEVEL_ORDER.
     for level in LEVELS:
         model = models[level]
         built_in = level_languages(level, languages)

@@ -654,6 +654,8 @@ learning_dataset_units_6 = "{count} candidates"
 # Parameters: count
 learning_dataset_units_7 = "{count} iterations"
 # Parameters: count
+learning_dataset_units_8 = "{count} products"
+# Parameters: count
 learning_dataset_units_formula = "{count} queries"
 # Parameters: option, eta
 learning_dataset_option_eta = "{option} · {eta}"
@@ -671,6 +673,7 @@ learning_level_4 = "Dossiers"
 learning_level_5 = "Themes and patterns"
 learning_level_6 = "Connections and hypotheses"
 learning_level_7 = "Dreaming"
+learning_level_8 = "The products' bioactive substances"
 learning_formula_title = "Optimizing the fragment ranking formula"
 learning_status_not_implemented = "Not implemented yet"
 learning_status_running = "Running"
@@ -711,6 +714,11 @@ learning_phase_indexing = "indexing the documents"
 learning_phase_classifying = "classifying the herb-condition pairs"
 learning_phase_scores = "the condition scores"
 learning_phase_safety = "the safety lists"
+learning_phase_substances = "the products' substances"
+learning_phase_activities = "the substances' activities"
+learning_phase_storing = "writing the results"
+# Parameters: done, total
+learning_units_substances = "{done} / {total} substances"
 learning_preparing_facts = "reading the L3 facts"
 learning_preparing_conditions = "the condition dossiers"
 learning_preparing_products = "the product dossiers"
@@ -849,6 +857,7 @@ learning_now_level_4 = "gathering everything I learned into one file for each co
 learning_now_level_5 = "looking for what conditions have in common, grouping them into themes and noting patterns and gaps."
 learning_now_level_6 = "looking for links the books do not state directly and forming hypotheses, checked against the sources."
 learning_now_level_7 = "freely combining what I learned into new ideas and comparing them with what the sources say."
+learning_now_level_8 = "noting, from a model's knowledge, which bioactive substances each catalog product holds and how much of them."
 learning_now_formula = "checking the way I search, on questions whose answer is known."
 learning_now_stopping = "I am finishing what I started and will be right back."
 learning_now_paused = "I set my studies aside while I write a report."
@@ -865,6 +874,9 @@ learning_now_step_embedding = "computing the search vectors"
 learning_now_step_classifying = "analysing the plant-condition pairs"
 learning_now_step_scores = "computing the scores"
 learning_now_step_safety = "drawing up the safety lists"
+learning_now_step_substances = "noting the products' substances"
+learning_now_step_activities = "noting what each substance does"
+learning_now_step_storing = "writing the results"
 learning_now_step_extracting = "reading the passages"
 learning_now_step_consolidating = "comparing the sources and looking for contradictions"
 learning_now_step_facts = "rereading the facts"
@@ -1234,6 +1246,57 @@ email_authorization_expired = "Gmail authorization is no longer valid. The admin
 herb_catalog_unavailable = "The herb and product catalog is unavailable."
 herb_ranking_empty = "There are no products with exclusively favorable mentions for this ranking: {label}."
 herb_ranking_available = "{count} products with a positive score are available out of {requested} requested."
+# Parameters: activity, count
+substance_top_title = "### Top {count} products by their content of substances with {activity} activity"
+substance_top_notice = "An AI model's knowledge, unverified; it shows content, not efficacy. The score is the sum, in percent of the product (per gram of product), of the substances both answers of the model named (\"2 of 2\"). The effect concentrations were measured in the laboratory and are not doses."
+# Parameters: count, requested
+substance_top_available = "{count} products are available out of {requested} requested."
+# Parameters: activity
+substance_top_empty = "No product has substances with {activity} activity that both answers of the model named."
+# Parameters: category, latin, name, position, score, sources
+substance_top_entry = "{position}. **{name}**{latin} · {category} · score {score}{sources}"
+substance_top_in_sources = " · also in the sources"
+# Parameters: amount, effects, name, part
+substance_top_substance = "– {name} ({part}): {amount}% · 2 of 2{effects}"
+# Parameters: effect
+substance_top_effect = " · {effect}, in the laboratory"
+# Parameters: amount, measure, test, unit
+substance_effect = "{measure} {amount} {unit}, {test}"
+substance_activity_antibacterial = "antibacterial"
+substance_activity_anti_inflammatory = "anti-inflammatory"
+substance_activity_antiviral = "antiviral"
+substance_activity_antifungal = "antifungal"
+substance_activity_anticancer = "anticancer"
+substance_part_leaf = "leaf"
+substance_part_root = "root"
+substance_part_flower = "flower"
+substance_part_seed = "seed"
+substance_part_fruit = "fruit"
+substance_part_bark = "bark"
+substance_part_whole_herb = "whole herb"
+substance_part_rhizome = "rhizome"
+substance_part_essential_oil = "essential oil"
+substance_level_title = "### Level L8: the products' bioactive substances"
+# Parameters: asked, products, substances
+substance_level_counts = "{products} products with data out of {asked} asked · {substances} distinct substances."
+# Parameters: activity, count
+substance_level_activity = "– {activity} activity: {count} substances"
+substance_level_hint = "For a product's composition, write: **level L8 about peppermint**."
+substance_level_hint_top = "For a top by an activity, write: **top 20 antibacterial plants** (or anti-inflammatory, antiviral, antifungal, anticancer)."
+# Parameters: name
+substance_level_product_title = "### Composition of {name} (level L8)"
+# Parameters: name
+substance_level_product_empty = "Level L8 has no data about {name}."
+# Parameters: name
+substance_level_product_unknown = "I found no single catalog product named \"{name}\"."
+knowledge_dossier_composition = "Composition"
+knowledge_dossier_composition_note = "An AI model's knowledge, unverified and without quotes from the sources; content as percent of the product, not efficacy. \"2 of 2\" means both answers of the model named the substance."
+# Parameters: amount, name, part
+knowledge_dossier_substance_counted = "{name} ({part}): {amount}% · 2 of 2"
+# Parameters: amount, name, part
+knowledge_dossier_substance_single = "{name} ({part}): {amount}% · 1 of 2"
+# Parameters: activities
+knowledge_dossier_substance_activities = " · {activities} activity"
 herb_ranking_count_question = "How many entries would you like? Enter a number between 1 and 10000."
 herb_ranking_selection_invalid = "Choose a number between 1 and {count} from the latest ranking to see what that product is useful for."
 herb_ranking_condition_question = "Which condition should the ranking cover? Specify one condition."

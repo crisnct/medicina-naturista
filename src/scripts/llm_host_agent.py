@@ -118,26 +118,33 @@ COLIBRI_PREFILL_WORKSPACE_MIB = 64
 # The knowledge build. It watches the stop file (knowledge_stop_file) and, once it appears,
 # finishes its requests in flight, stops the model servers it started, pauses its run and exits
 # with 130.
-# Levels 0-7 are built by the knowledge build; 9 is the search formula's
+# Levels 0-8 are built by the knowledge build; 9 is the search formula's
 # evaluation (same script, same queue;
 # core.learning.FORMULA_LEVEL). Level 7 is a loop that runs until stopped (plan 2026-12-08, L5): it
 # always waits last in the queue, and it gives its place to any other level started while it runs
 # (D5): the agent stops it between two iterations, runs the others, then queues it again.
 SAFETY_LEVEL = 2
 FACTS_LEVEL = 3
-KNOWLEDGE_LEVELS = frozenset({0, 1, 2, 3, 4, 5, 6, 7, 9})
+KNOWLEDGE_LEVELS = frozenset({0, 1, 2, 3, 4, 5, 6, 7, 8, 9})
 LOOP_LEVEL = 7
-# The levels a stopped level takes with it from the queue (they build on it); level 7 and the
-# formula take none (nothing builds on them).
+# The order the levels run in (core.learning.LEVEL_ORDER, repeated here because the agent imports
+# nothing of the application): level 8, the products' substances, reads only the catalog and comes
+# after level 2 (plan 2026-12-15).
+LEVEL_ORDER = (0, 1, 2, 8, 3, 4, 5, 6, 7)
+# The levels a stopped level takes with it from the queue (those after it in the order); level 7
+# and the formula take none (nothing builds on them).
 _DEPENDENTS = {
-    level: frozenset(range(level + 1, LOOP_LEVEL + 1)) for level in (0, 1, 2, 3, 4, 5, 6)
+    level: frozenset(LEVEL_ORDER[position + 1 :]) for position, level in enumerate(LEVEL_ORDER[:-1])
 }
 
 
-# The queue's order: the levels in ascending order (a level builds on the one below), the formula
+# The queue's order: the levels in LEVEL_ORDER (a level builds on the one before it), the formula
 # after them, the loop of level 7 last (it never ends on its own).
 def _ordered(levels: set[int]) -> list[int]:
-    return sorted(levels, key=lambda level: (level == LOOP_LEVEL, level))
+    def place(level: int) -> int:
+        return LEVEL_ORDER.index(level) if level in LEVEL_ORDER else len(LEVEL_ORDER)
+
+    return sorted(levels, key=lambda level: (level == LOOP_LEVEL, place(level)))
 
 
 KNOWLEDGE_STOP_NAME = "medicina-knowledge-build.stop"
@@ -1818,7 +1825,7 @@ def _clear_stop_file() -> None:
 
 
 # The body of POST /knowledge/start ({"levels", "paused", "confirm_removal", "sizes", "caution"}) and
-# /knowledge/stop ({"levels"}): distinct levels 0-7 and the formula 9, and the sizes of some of the levels started
+# /knowledge/stop ({"levels"}): distinct levels 0-8 and the formula 9, and the sizes of some of the levels started
 # ({"1": 2000}, each at least 1); anything else is refused.
 def parse_knowledge(
     body: bytes, *, start: bool

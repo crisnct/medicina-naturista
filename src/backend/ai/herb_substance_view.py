@@ -1,0 +1,279 @@
+"""What the chat shows of the published level 8 run (plan 2026-12-15): the top of the products by
+their content of substances with one activity, and the composition section of a product's dossier.
+
+All of it is a model's knowledge and is labelled so where it is shown; none of it is evidence. The
+top is the administrator's (the caller decides); the dossier's section is everyone's, with the
+activity labels only in the full source scope (decisions D6, D9).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any, cast
+
+import psycopg
+from psycopg import Connection
+from psycopg_pool import PoolTimeout
+
+from backend.ai import db
+from backend.ai.herb_repository import catalog_snapshot
+from backend.ai.herb_substance_repository import (
+    ActivityRow,
+    active_run,
+    activity_counts,
+    activity_rows,
+    composition,
+    run_figures,
+    source_products,
+)
+from backend.ai.herb_substances import activity_score
+from backend.ai.index_state import IndexUnavailable
+from backend.ai.knowledge_dossier_body import Section, section, text_node
+from backend.core.contracts import SubstanceTopProduct, SubstanceTopSubstance
+from backend.core.herb_categories import HerbCategory, TopProperty
+from backend.core.language import current_language
+from backend.core.operation_context import remaining_timeout
+from backend.core.source_scope import restricted
+from backend.core.texts import tr
+
+# The plant parts the level's prompt names, and the text of each; another part is shown as given.
+PART_LABELS: Mapping[str, str] = {
+    "leaf": "conversation.substance_part_leaf",
+    "leaves": "conversation.substance_part_leaf",
+    "root": "conversation.substance_part_root",
+    "flower": "conversation.substance_part_flower",
+    "flowers": "conversation.substance_part_flower",
+    "seed": "conversation.substance_part_seed",
+    "seeds": "conversation.substance_part_seed",
+    "fruit": "conversation.substance_part_fruit",
+    "bark": "conversation.substance_part_bark",
+    "whole herb": "conversation.substance_part_whole_herb",
+    "aerial parts": "conversation.substance_part_whole_herb",
+    "rhizome": "conversation.substance_part_rhizome",
+    "essential oil": "conversation.substance_part_essential_oil",
+}
+ACTIVITY_LABELS: Mapping[str, str] = {
+    "antibacterial": "conversation.substance_activity_antibacterial",
+    "anti-inflammatory": "conversation.substance_activity_anti_inflammatory",
+    "antiviral": "conversation.substance_activity_antiviral",
+    "antifungal": "conversation.substance_activity_antifungal",
+    "anticancer": "conversation.substance_activity_anticancer",
+}
+
+
+# Three significant digits, with the language's decimal mark.
+def number_text(value: float) -> str:
+    text = f"{value:.3g}"
+    if "e" in text:
+        text = f"{value:.6f}".rstrip("0").rstrip(".")
+    return text.replace(".", ",") if current_language() == "ro" else text
+
+
+def range_text(minimum: float, maximum: float) -> str:
+    if minimum == maximum:
+        return number_text(minimum)
+    return f"{number_text(minimum)}-{number_text(maximum)}"
+
+
+def part_text(part: str) -> str:
+    key = PART_LABELS.get(" ".join(part.casefold().split()))
+    return tr(key) if key else part
+
+
+def activity_text(activity: str) -> str:
+    return tr(ACTIVITY_LABELS[activity])
+
+
+def _name(name_ro: str, name_en: str) -> str:
+    return name_en if current_language() == "en" else name_ro
+
+
+# "MIC 100-400 ug/mL, S. aureus": a concentration measured in the laboratory, never a dose.
+def effect_texts(effects: Any) -> list[str]:
+    texts = []
+    for effect in effects or ():
+        if not isinstance(effect, dict):
+            continue
+        low, high = effect.get("min"), effect.get("max")
+        if not isinstance(low, (int, float)) or not isinstance(high, (int, float)):
+            continue
+        texts.append(
+            tr(
+                "conversation.substance_effect",
+                measure=str(effect.get("measure") or ""),
+                amount=range_text(float(low), float(high)),
+                unit=str(effect.get("unit") or ""),
+                test=str(effect.get("test") or ""),
+            )
+        )
+    return texts
+
+
+def _top_product(rows: list[ActivityRow], in_sources: bool) -> SubstanceTopProduct:
+    first = rows[0]
+    rows = sorted(rows, key=lambda row: -activity_score([(row.percent_min, row.percent_max)]))
+    substances: list[SubstanceTopSubstance] = [
+        {
+            "name": _name(row.name_ro, row.name_en),
+            "part": part_text(row.part),
+            "amount": range_text(row.percent_min, row.percent_max),
+            "effects": effect_texts(row.effects),
+        }
+        for row in rows
+    ]
+    return {
+        "name": (first.en or first.latin or first.ro) if current_language() == "en" else first.ro,
+        "latin": first.latin,
+        "category": cast(HerbCategory, first.category),
+        "score": number_text(activity_score((row.percent_min, row.percent_max) for row in rows)),
+        "inSources": in_sources,
+        "substances": substances,
+    }
+
+
+# The products with the largest score for an activity, one top over every category (decision D5):
+# the score sums the central amounts of the substances both answers named for the product and both
+# gave the activity. None when no level 8 run is published.
+def list_substance_top(count: int, activity: TopProperty) -> list[SubstanceTopProduct] | None:
+    if type(count) is not int or not 1 <= count <= 10000:
+        raise ValueError("INVALID_HERB_TOP_COUNT")
+    try:
+        with (
+            db.get_pool().connection(timeout=remaining_timeout(5.0)) as connection,
+            connection.transaction(),
+        ):
+            connection.execute(
+                "SELECT set_config('statement_timeout', %s, true)",
+                (str(max(1, int(remaining_timeout(10.0) * 1000))),),
+            )
+            run_id = active_run(connection)
+            if run_id is None:
+                return None
+            rows = activity_rows(connection, run_id, activity)
+            named = source_products(connection, activity)
+    except (psycopg.Error, PoolTimeout):
+        raise IndexUnavailable("INDEX_UNAVAILABLE") from None
+    products: dict[int, list[ActivityRow]] = {}
+    for row in rows:
+        products.setdefault(row.herb_id, []).append(row)
+    ranked = sorted(
+        products.values(),
+        key=lambda found: (
+            -activity_score((row.percent_min, row.percent_max) for row in found),
+            found[0].ro,
+        ),
+    )
+    return [_top_product(found, found[0].ro in named) for found in ranked[:count]]
+
+
+# One line per substance of a product: its name, part, content and how many answers named it; in
+# the full source scope also the activities both answers gave, with their laboratory concentrations.
+def _composition_lines(connection: Connection, run_id: int, herb_id: int) -> list[str]:
+    lines = []
+    for row in composition(connection, run_id, herb_id):
+        text = tr(
+            "conversation.knowledge_dossier_substance_counted"
+            if row.counted
+            else "conversation.knowledge_dossier_substance_single",
+            name=_name(row.name_ro, row.name_en),
+            part=part_text(row.part),
+            amount=range_text(row.percent_min, row.percent_max),
+        )
+        activities = [] if restricted() else list(row.activities)
+        if activities:
+            text += tr(
+                "conversation.knowledge_dossier_substance_activities",
+                activities="; ".join(
+                    activity_text(str(entry["activity"]))
+                    + "".join(f" ({effect})" for effect in effect_texts(entry.get("effects")))
+                    for entry in activities
+                ),
+            )
+        lines.append(text)
+    return lines
+
+
+# What the chat answers to "nivelul L8" (the level keeps its data in its own tables, so it has no
+# pages): without a subject the figures of the published run and how to ask further; with a product
+# its composition. None when no level 8 run is published.
+def substance_knowledge(subject: str | None) -> str | None:
+    try:
+        with (
+            db.get_pool().connection(timeout=remaining_timeout(5.0)) as connection,
+            connection.transaction(),
+        ):
+            connection.execute(
+                "SELECT set_config('statement_timeout', %s, true)",
+                (str(max(1, int(remaining_timeout(10.0) * 1000))),),
+            )
+            run_id = active_run(connection)
+            if run_id is None:
+                return None
+            if subject:
+                herbs = catalog_snapshot(connection).catalog.lookup(subject)
+                if len(herbs) != 1:
+                    return tr("conversation.substance_level_product_unknown", name=subject)
+                name = _name(herbs[0].ro, herbs[0].en or herbs[0].latin or herbs[0].ro)
+                lines = _composition_lines(connection, run_id, herbs[0].id)
+                if not lines:
+                    return tr("conversation.substance_level_product_empty", name=name)
+                return "\n".join(
+                    [
+                        tr("conversation.substance_level_product_title", name=name),
+                        "",
+                        tr("conversation.knowledge_dossier_composition_note"),
+                        *(f"– {line}" for line in lines),
+                    ]
+                )
+            asked, with_data, substances = run_figures(connection, run_id)
+            by_activity = {} if restricted() else activity_counts(connection, run_id)
+    except (psycopg.Error, PoolTimeout):
+        raise IndexUnavailable("INDEX_UNAVAILABLE") from None
+    return "\n".join(
+        [
+            tr("conversation.substance_level_title"),
+            "",
+            tr("conversation.knowledge_dossier_composition_note"),
+            tr(
+                "conversation.substance_level_counts",
+                products=with_data,
+                asked=asked,
+                substances=substances,
+            ),
+            *(
+                tr(
+                    "conversation.substance_level_activity",
+                    activity=activity_text(activity),
+                    count=count,
+                )
+                for activity, count in by_activity.items()
+            ),
+            tr("conversation.substance_level_hint"),
+            *([] if restricted() else [tr("conversation.substance_level_hint_top")]),
+        ]
+    )
+
+
+# The composition section the chat attaches to a product's dossier when it is read, like its
+# warnings: every substance the published level 8 run holds for the product, with its content. The
+# activities (and their laboratory concentrations) are added only in the full source scope. None
+# for another item, without a published run or for a product without data.
+def dossier_composition(connection: Connection, attributes: Mapping[str, Any]) -> list[Section]:
+    herb_id = attributes.get("herb_id")
+    if attributes.get("subject_type") != "herb" or not isinstance(herb_id, int):
+        return []
+    run_id = active_run(connection)
+    if run_id is None:
+        return []
+    nodes = [text_node(text) for text in _composition_lines(connection, run_id, herb_id)]
+    if not nodes:
+        return []
+    return [
+        section(
+            tr("conversation.knowledge_dossier_composition"),
+            nodes,
+            part="composition",
+            origin="model",
+            note=tr("conversation.knowledge_dossier_composition_note"),
+        )
+    ]

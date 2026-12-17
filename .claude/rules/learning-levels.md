@@ -6,6 +6,7 @@ paths:
   - "src/scripts/knowledge_*.py"
   - "src/scripts/kge_worker.py"
   - "src/scripts/build_knowledge.py"
+  - "src/backend/ai/herb_substance*.py"
 ---
 
 # Learning levels
@@ -20,4 +21,7 @@ paths:
   and refactors need no bump.
 - Full runs start from the learning popup or its host-agent API, never with `build_knowledge` by hand.
   `--sample N` probes are allowed.
+- The levels run in `core.learning.LEVEL_ORDER` (level 8, the products' substances, after level 2), repeated in
+  `scripts/llm_host_agent.py`: change both together, and never order levels by their number.
+- Level 8 is the only level that asks a cloud model; it may be told catalog names only, never text of the corpus.
 - scikit-learn and scipy are build-only: import them lazily, the web process does not have them.
