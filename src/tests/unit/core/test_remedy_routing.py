@@ -63,7 +63,7 @@ def test_remedy_only_reply_asks_for_subject_and_carries_clarification(conversati
     accepted = service.message(session, "remedii", set(), ALL_SIGNALS)
     result = service.classify(session, accepted["contextRevision"])
     assert not result["startSearch"]
-    assert "Pentru ce afecțiune" in result["messages"][0]["content"]
+    assert "Despre ce afecțiune" in result["messages"][0]["content"]
     assert session.routing.clarification == "remedii"
     classifier.client.complete_json.return_value = {"intent": "remedii"}
     accepted = service.message(session, "premenopauza", set(), ALL_SIGNALS)

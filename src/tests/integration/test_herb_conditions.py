@@ -573,7 +573,9 @@ def test_top_limits_species_before_alias_join_and_orders_ties(catalog):
         resumed = run_positive_ranking(
             replace(bounded, herb_association_ai_max_requests=3), resume=failed_run
         )
-        assert resumed["requests"] == 1 and resumed["cache_hits"] == 2
+        # A relation a rule already finds positive is not asked (review 2026-12-15, X12): two
+        # answers in all, one of them already cached by the run that timed out.
+        assert resumed["requests"] == 1 and resumed["cache_hits"] == 1
         assert failing_client.complete_json.call_count == 3
     assert len(list_top_herbs(300)) == 6
     assert [row["latin"] for row in list_top_herbs(2)] == [

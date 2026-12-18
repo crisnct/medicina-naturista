@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T09:05:00.124Z
-> Files: 1079 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T09:40:08.914Z
+> Files: 1082 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -689,6 +689,11 @@
 ## aiWork/l6-windows-speed/
 
 - `compare.py` — L6 step 1: the windows found by the new name search (TokenIndex, each section path once) against (~1027 tok)
+
+## aiWork/l9-microbi/
+
+- `probe_reverse.py` — Second probe for the L9 plan (2026-12-18): the opposite direction. 40 microorganisms of the catalog (~1807 tok)
+- `probe.py` — Probe for the L9 plan (2026-12-18): 40 substances of the published L8 run are sent to the L8 model (~2727 tok)
 
 ## aiWork/lang-quality/
 
@@ -1434,8 +1439,8 @@
 
 - `test_build_hybrid_index.py` — FakeClock: setUpModule, tearDownModule, make_chunk, embed + 10 more (~4612 tok)
 - `test_condition_database.py` — Reconstruct disposable databases from SQL, never from the removed JSONL. (~4307 tok)
-- `test_herb_conditions.py` — Actual PostgreSQL DISTINCT, aliases and literal ILIKE matching in an isolated DB. (~10112 tok)
-- `test_herb_database.py` — Rebuild and upgrade isolated PostgreSQL databases using only packaged SQL. (~6787 tok)
+- `test_herb_conditions.py` — Actual PostgreSQL DISTINCT, aliases and literal ILIKE matching in an isolated DB. (~8876 tok)
+- `test_herb_database.py` — Rebuild and upgrade isolated PostgreSQL databases using only packaged SQL. (~6965 tok)
 - `test_herbs_index.py` — Atomic derived associations on an isolated PostgreSQL fixture. (~8606 tok)
 - `test_index_integrity.py` — Failure injection and actual PostgreSQL advisory-lock semantics. (~3935 tok)
 - `test_report_metrics_database.py` — Real metrics transactions against disposable PostgreSQL only. (~1939 tok)
@@ -1448,7 +1453,7 @@
 
 ## src/tests/unit/ai/
 
-- `test_build_hybrid_index.py` — FakeClock: make_chunk, embed, fake_embed, test_normalize_text_preserves_composed_romanian_diacritics (~25796 tok)
+- `test_build_hybrid_index.py` — FakeClock: make_chunk, embed, fake_embed, test_normalize_text_preserves_composed_romanian_diacritics (~17714 tok)
 - `test_client_providers.py` — Tests for the configurable AI provider (REPORT_GENERATION_MODEL_TYPE): selection, payloads, parsing, (~5514 tok)
 - `test_condition_ai.py` — Tests for the AI identification of a condition the dictionary does not know (~5725 tok)
 - `test_condition_repository.py` — Catalog cache isolation, semantic hashing and structured failure handling. (~1018 tok)
@@ -1461,6 +1466,7 @@
 
 ## src/tests/unit/core/
 
+- `test_remedy_routing.py` — Regression for remedy clarification with the real conversation service, no HTTP. (~1291 tok)
 - `test_settings.py` — Runtime configuration isolation, positivity and budget relationships. (~2055 tok)
 
 ## src/tests/unit/reporting/
@@ -1474,7 +1480,7 @@
 
 ## src/tests/unit/web/
 
-- `test_message_routing.py` — Intent routing, cancellation and email claims with isolated HTTP dependencies. (~9278 tok)
+- `test_message_routing.py` — Intent routing, cancellation and email claims with isolated HTTP dependencies. (~8925 tok)
 - `test_report_metrics.py` — HTTP model binding, strict score validation and receipt idempotency. (~1677 tok)
 - `test_sessions_owner.py` — HTTP races, owner revocation and streaming limits, using synthetic dependencies. (~10096 tok)
 - `test_web.py` — Smoke tests for the local web application; no live xAI requests. (~30370 tok)

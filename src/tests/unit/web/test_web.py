@@ -347,7 +347,7 @@ class WebTests(unittest.TestCase):
                     expected.split("</b> ", 1)[1] if expected.startswith("<b>") else expected[2:]
                 )
                 use_only = format_recommendation(text, 57)
-                self.assertIn("util(ă) în 57 afecțiuni", use_only)
+                self.assertIn("menționat(ă) la 57 afecțiuni", use_only)
                 self.assertNotIn("potrivire", use_only)
                 rel_only = format_recommendation(text, None, 80.4)
                 self.assertIn("80% potrivire", rel_only)

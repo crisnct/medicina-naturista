@@ -101,7 +101,7 @@ def test_remedy_clarification_asks_for_condition_and_then_starts_search(web):
     first = accept(web, "remedii")
     result = classify(web, first["contextRevision"]).json()
     assert not result["startSearch"]
-    assert "Pentru ce afecțiune" in result["messages"][0]["content"]
+    assert "Despre ce afecțiune" in result["messages"][0]["content"]
     assert test.deps.store.get(sid, tab).routing.clarification == "remedii"
     second = accept(web, "premenopauza")
     result = classify(web, second["contextRevision"]).json()
@@ -324,6 +324,8 @@ def test_plant_returns_structured_results_without_search_or_identification(web, 
         }
     )
     test.deps.retriever.category_tree = object()  # Empty categories must not block a plant query.
+    # The card's composition section (level 8) reads the database: a unit test gives it none.
+    test.deps.product_composition = Mock(return_value=[])
     first = accept(web, "pentru ce e musetelul?")
     result = classify(web, first["contextRevision"]).json()
     assert not result["startSearch"] and not result["identifyCondition"]

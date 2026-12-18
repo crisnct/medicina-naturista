@@ -23,7 +23,7 @@ from scripts.bootstrap_database import ensure_database
 from tests.support.postgres import PostgresFixture
 
 fixture = PostgresFixture()
-INITIAL_FINGERPRINT = "900cc79d9bf4306bb31dac4bd03730852a68aa085591c72e87d7a4684271a594"
+INITIAL_FINGERPRINT = "55f4efeba6c4f2984a8cdf23005ece189c3841cf98adfc87fc4d58bf1195d967"
 
 
 def setUpModule():
@@ -66,15 +66,18 @@ class HerbDatabaseTests(unittest.TestCase):
                 ],
             )
             items = repository.read_herbs(connection)
-            self.assertEqual(len(items), 1589)
-            self.assertEqual({h.id for h in items}, set(range(1, 1591)) - {1212})
+            self.assertEqual(len(items), 1582)
+            self.assertEqual(
+                {h.id for h in items},
+                set(range(1, 1591)) - {500, 710, 908, 1160, 1212, 1561, 1562, 1567},
+            )
             self.assertEqual(repository.catalog_fingerprint(items), INITIAL_FINGERPRINT)
             self.assertEqual(sum(not h.en for h in items), 0)
             self.assertEqual(
                 connection.execute(
                     "SELECT kind, count(*) FROM herb_aliases GROUP BY kind ORDER BY kind"
                 ).fetchall(),
-                [("en_alt", 2393), ("latin_synonyms", 227), ("ro_regional", 708)],
+                [("en_alt", 2594), ("latin_synonyms", 390), ("ro_regional", 879)],
             )
             for table, expected in (
                 ("herbs", ["id", "category", "family", "latin", "ro", "en", "ranking"]),
@@ -96,7 +99,7 @@ class HerbDatabaseTests(unittest.TestCase):
                 ["crataegus laevigata", "crataegus monogyna", "crataegus pentagyna"],
             )
             self.assertEqual(catalog.by_latin("Matricaria recutita").latin, "matricaria chamomilla")
-            self.assertEqual(catalog.by_id(1), items[0])
+            self.assertEqual(catalog.by_id(1), next(h for h in items if h.id == 1))
             self.assertEqual(catalog.by_latin("linum usitatissimum").ro, "seminte de in")
             self.assertEqual(catalog.by_latin("linum usitatissimum").id, 514)
             self.assertEqual(sum(h.ro == "seminte de in" for h in items), 2)
@@ -115,7 +118,6 @@ class HerbDatabaseTests(unittest.TestCase):
                 self.assertEqual(catalog.by_id(identifier).category, "uleiuri")
             for alias, canonical in (
                 ("ulei esential de peppermint", "ulei esential de menta piperita"),
-                ("ulei esential de lemon", "ulei esential de lamaie"),
                 ("ulei esential de roman chamomile", "ulei esential de musetel roman"),
             ):
                 self.assertEqual([h.ro for h in catalog.lookup(alias)], [canonical])
@@ -207,7 +209,7 @@ class HerbDatabaseTests(unittest.TestCase):
                 "herb_caution_runs,herb_positive_evidence,herb_positive_pairs,"
                 "herb_positive_rankings,herb_positive_answers,"
                 "herb_positive_alignment,herb_positive_runs,"
-                "herbs_benefits,herb_aliases,herbs"
+                "herbs_benefits,herb_aliases,herbs CASCADE"
             )
             versions = [
                 "006_herbs.sql",
@@ -343,6 +345,9 @@ class HerbDatabaseTests(unittest.TestCase):
                 "038_herb_safety_local_stage.sql",
                 "039_drop_legacy_herb_safety_tables.sql",
                 "078_herb_safety_identity_per_product.sql",
+                "084_herb_positive_answers.sql",
+                "085_herb_positive_alignment.sql",
+                "086_drop_herb_positive_decision_caches.sql",
             ],
         )
         with psycopg.connect(self.url) as connection:

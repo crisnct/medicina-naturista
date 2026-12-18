@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-18T09:05:00.124Z",
-    "fileCount": 1079,
+    "lastScanned": "2026-12-18T09:40:08.914Z",
+    "fileCount": 1082,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "4a40fa865c85a6fbf92495092280c63285eed8e2826340e8e7a074c367ed748b",
-    "storeUpdatedAt": "2026-12-18T09:05:00.139Z",
-    "rootHash": "483585b8d4e00e03"
+    "renderedHash": "e0329785fbed9a9e1830a15bca275547acbfc09b44205adf4477f51bbd36056a",
+    "storeUpdatedAt": "2026-12-18T09:40:08.928Z",
+    "rootHash": "2c56d393e27951b6"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -1168,11 +1168,11 @@
     },
     "src/tests/integration/test_herb_database.py": {
       "description": "Rebuild and upgrade isolated PostgreSQL databases using only packaged SQL.",
-      "tokens": 6787,
-      "hash": "b4e61cdb1a2b139c",
-      "size": 23753,
-      "mtimeMs": 1793651331890.6472,
-      "updatedAt": "2026-11-02T20:28:52.156Z",
+      "tokens": 6965,
+      "hash": "531dac4bdd8b56ab",
+      "size": 24378,
+      "mtimeMs": 1797586692719.2788,
+      "updatedAt": "2026-12-18T09:38:13.005Z",
       "source": "hook",
       "symbols": [
         {
@@ -1193,8 +1193,8 @@
           "name": "HerbDatabaseTests",
           "kind": "class",
           "startLine": 37,
-          "endLine": 469,
-          "tokens": 6374
+          "endLine": 481,
+          "tokens": 6550
         }
       ]
     },
@@ -1504,11 +1504,11 @@
     },
     "src/tests/unit/web/test_message_routing.py": {
       "description": "Intent routing, cancellation and email claims with isolated HTTP dependencies.",
-      "tokens": 9278,
-      "hash": "8683a8581a187a1f",
-      "size": 32567,
-      "mtimeMs": 1793621946177.3494,
-      "updatedAt": "2026-11-02T12:19:06.547Z",
+      "tokens": 8925,
+      "hash": "1705f2a25f375b68",
+      "size": 31332,
+      "mtimeMs": 1797586275487.2788,
+      "updatedAt": "2026-12-18T09:31:15.788Z",
       "source": "hook",
       "symbols": [
         {
@@ -1564,147 +1564,147 @@
           "name": "test_top_returns_names_and_aliases_without_search_or_report",
           "kind": "fn",
           "startLine": 113,
-          "endLine": 188,
-          "tokens": 1046
+          "endLine": 190,
+          "tokens": 1057
         },
         {
           "name": "test_top_without_count_asks_then_accepts_count_only",
           "kind": "fn",
-          "startLine": 189,
-          "endLine": 251,
-          "tokens": 845
+          "startLine": 191,
+          "endLine": 253,
+          "tokens": 844
         },
         {
           "name": "test_diverse_skips_ai_identification_and_direct_condition_endpoint",
           "kind": "fn",
-          "startLine": 252,
-          "endLine": 275,
+          "startLine": 254,
+          "endLine": 277,
           "tokens": 336
         },
         {
           "name": "test_diverse_only_conditions_requests_other_signals_without_clinical_warning",
           "kind": "fn",
-          "startLine": 276,
-          "endLine": 288,
-          "tokens": 156
+          "startLine": 278,
+          "endLine": 298,
+          "tokens": 193
         },
         {
           "name": "test_plant_returns_structured_results_without_search_or_identification",
           "kind": "fn",
-          "startLine": 289,
-          "endLine": 439,
-          "tokens": 1715
+          "startLine": 299,
+          "endLine": 426,
+          "tokens": 1527
         },
         {
           "name": "test_plant_clarification_is_passed_to_the_next_classification",
           "kind": "fn",
-          "startLine": 440,
-          "endLine": 463,
+          "startLine": 427,
+          "endLine": 450,
           "tokens": 269
         },
         {
           "name": "test_named_reply_finishes_plant_clarification_and_returns_results",
           "kind": "fn",
-          "startLine": 464,
-          "endLine": 497,
+          "startLine": 451,
+          "endLine": 484,
           "tokens": 380
         },
         {
           "name": "test_shared_name_lists_species_then_uses_only_the_user_choice",
           "kind": "fn",
-          "startLine": 498,
-          "endLine": 530,
+          "startLine": 485,
+          "endLine": 517,
           "tokens": 404
         },
         {
           "name": "test_classification_is_reused_without_duplicate_messages_or_calls",
           "kind": "fn",
-          "startLine": 531,
-          "endLine": 542,
+          "startLine": 518,
+          "endLine": 529,
           "tokens": 178
         },
         {
           "name": "test_new_message_discards_late_classification_and_concurrent_call_is_rejected",
           "kind": "fn",
-          "startLine": 543,
-          "endLine": 569,
+          "startLine": 530,
+          "endLine": 556,
           "tokens": 307
         },
         {
           "name": "test_classification_requires_revision_and_search_cannot_bypass_it",
           "kind": "fn",
-          "startLine": 570,
-          "endLine": 576,
+          "startLine": 557,
+          "endLine": 563,
           "tokens": 93
         },
         {
           "name": "test_email_selects_previous_report_before_classification_and_never_resends",
           "kind": "fn",
-          "startLine": 577,
-          "endLine": 607,
+          "startLine": 564,
+          "endLine": 594,
           "tokens": 354
         },
         {
           "name": "test_email_needs_one_explicit_valid_address",
           "kind": "fn",
-          "startLine": 608,
-          "endLine": 622,
+          "startLine": 595,
+          "endLine": 609,
           "tokens": 163
         },
         {
           "name": "test_email_clarification_keeps_its_report_and_can_be_completed_with_address",
           "kind": "fn",
-          "startLine": 623,
-          "endLine": 637,
+          "startLine": 610,
+          "endLine": 624,
           "tokens": 197
         },
         {
           "name": "test_email_without_report_does_not_search",
           "kind": "fn",
-          "startLine": 638,
-          "endLine": 647,
+          "startLine": 625,
+          "endLine": 634,
           "tokens": 126
         },
         {
           "name": "test_email_failure_keeps_pdf_and_claim_prevents_automatic_retry",
           "kind": "fn",
-          "startLine": 648,
-          "endLine": 663,
+          "startLine": 635,
+          "endLine": 650,
           "tokens": 205
         },
         {
           "name": "test_provider_failure_has_controlled_fallback_and_cannot_send_email",
           "kind": "fn",
-          "startLine": 664,
-          "endLine": 674,
+          "startLine": 651,
+          "endLine": 661,
           "tokens": 118
         },
         {
           "name": "test_bare_email_retains_deterministic_fallback",
           "kind": "fn",
-          "startLine": 675,
-          "endLine": 684,
+          "startLine": 662,
+          "endLine": 671,
           "tokens": 107
         },
         {
           "name": "test_duplicate_message_id_cannot_resend_email_even_after_other_messages",
           "kind": "fn",
-          "startLine": 685,
-          "endLine": 706,
+          "startLine": 672,
+          "endLine": 693,
           "tokens": 320
         },
         {
           "name": "test_local_classifier_failure_is_explained_in_the_fallback",
           "kind": "fn",
-          "startLine": 707,
-          "endLine": 718,
+          "startLine": 694,
+          "endLine": 705,
           "tokens": 145
         },
         {
           "name": "test_named_remedy_reply_starts_search_despite_model_clarification",
           "kind": "fn",
-          "startLine": 719,
-          "endLine": 744,
+          "startLine": 706,
+          "endLine": 731,
           "tokens": 351
         }
       ]
@@ -2822,11 +2822,11 @@
     },
     "src/tests/unit/ai/test_build_hybrid_index.py": {
       "description": "FakeClock: make_chunk, embed, fake_embed, test_normalize_text_preserves_composed_romanian_diacritics",
-      "tokens": 25796,
-      "hash": "24551729c5476075",
-      "size": 90292,
-      "mtimeMs": 1793285117471.5684,
-      "updatedAt": "2026-10-29T14:45:18.460Z",
+      "tokens": 17714,
+      "hash": "7e6c462355895322",
+      "size": 62006,
+      "mtimeMs": 1797586119988.3118,
+      "updatedAt": "2026-12-18T09:28:40.254Z",
       "source": "hook",
       "symbols": [
         {
@@ -2861,35 +2861,35 @@
           "name": "ChunkingTests",
           "kind": "class",
           "startLine": 66,
-          "endLine": 1758,
-          "tokens": 21812
+          "endLine": 1226,
+          "tokens": 14300
         },
         {
           "name": "EmbeddingProgressTests",
           "kind": "class",
-          "startLine": 1759,
-          "endLine": 1887,
+          "startLine": 1227,
+          "endLine": 1355,
           "tokens": 1515
         },
         {
           "name": "EmbeddingProfileTests",
           "kind": "class",
-          "startLine": 1888,
-          "endLine": 1916,
+          "startLine": 1356,
+          "endLine": 1384,
           "tokens": 363
         },
         {
           "name": "make_source",
           "kind": "fn",
-          "startLine": 1917,
-          "endLine": 1930,
+          "startLine": 1385,
+          "endLine": 1398,
           "tokens": 115
         },
         {
           "name": "CategoryTreeTests",
           "kind": "class",
-          "startLine": 1931,
-          "endLine": 1994,
+          "startLine": 1399,
+          "endLine": 1462,
           "tokens": 808
         }
       ]
@@ -2914,11 +2914,11 @@
     },
     "src/tests/integration/test_herb_conditions.py": {
       "description": "Actual PostgreSQL DISTINCT, aliases and literal ILIKE matching in an isolated DB.",
-      "tokens": 10112,
-      "hash": "cdf51908a94dfbec",
-      "size": 35410,
-      "mtimeMs": 1797335851168.6396,
-      "updatedAt": "2026-12-15T11:57:31.424Z",
+      "tokens": 8876,
+      "hash": "3d57dc0654da0da9",
+      "size": 31084,
+      "mtimeMs": 1797586808629.7842,
+      "updatedAt": "2026-12-18T09:40:08.913Z",
       "source": "hook",
       "symbols": [
         {
@@ -3002,8 +3002,8 @@
           "name": "test_top_limits_species_before_alias_join_and_orders_ties",
           "kind": "fn",
           "startLine": 345,
-          "endLine": 761,
-          "tokens": 5654
+          "endLine": 664,
+          "tokens": 4418
         }
       ]
     },
@@ -33174,6 +33174,95 @@
       "mtimeMs": 1797584668719.0266,
       "updatedAt": "2026-12-18T09:04:29.647Z",
       "source": "hook"
+    },
+    "aiWork/l9-microbi/probe.py": {
+      "description": "Probe for the L9 plan (2026-12-18): 40 substances of the published L8 run are sent to the L8 model",
+      "tokens": 2727,
+      "hash": "db54ebd094b027e5",
+      "size": 9544,
+      "mtimeMs": 1797586175498.6228,
+      "updatedAt": "2026-12-18T09:29:35.767Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "norm",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 62,
+          "tokens": 50
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 63,
+          "endLine": 198,
+          "tokens": 1938
+        }
+      ]
+    },
+    "src/tests/unit/core/test_remedy_routing.py": {
+      "description": "Regression for remedy clarification with the real conversation service, no HTTP.",
+      "tokens": 1291,
+      "hash": "3631ec02110b0ac8",
+      "size": 4524,
+      "mtimeMs": 1797586191497.3164,
+      "updatedAt": "2026-12-18T09:29:51.782Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "conversation",
+          "kind": "fn",
+          "startLine": 17,
+          "endLine": 47,
+          "tokens": 331
+        },
+        {
+          "name": "test_explicit_condition_request_starts_and_completes_retrieval",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 60,
+          "tokens": 204
+        },
+        {
+          "name": "test_remedy_only_reply_asks_for_subject_and_carries_clarification",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 79,
+          "tokens": 280
+        },
+        {
+          "name": "test_named_reply_cannot_repeat_spurious_remedy_clarification",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 96,
+          "tokens": 231
+        },
+        {
+          "name": "test_incomplete_or_compound_subject_keeps_remedy_clarification",
+          "kind": "fn",
+          "startLine": 97,
+          "endLine": 103,
+          "tokens": 102
+        }
+      ]
+    },
+    "aiWork/l9-microbi/probe_reverse.py": {
+      "description": "Second probe for the L9 plan (2026-12-18): the opposite direction. 40 microorganisms of the catalog",
+      "tokens": 1807,
+      "hash": "872a4ddfe9f17bd4",
+      "size": 6323,
+      "mtimeMs": 1797586243413.2664,
+      "updatedAt": "2026-12-18T09:30:43.726Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 129,
+          "tokens": 1188
+        }
+      ]
     }
   },
   "preamble": [

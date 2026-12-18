@@ -564,7 +564,6 @@ class ChunkingTests(unittest.TestCase):
         for text in (
             "Se adauga menta dupa gust si se bea preparatul.",
             "Se foloseste rachiu de menta pentru macerare.",
-            "Nivelul scazut de menta a fost asociat gastritei.",
             "Se ia musetel cu 100 mg de menta pentru o absorbtie mai buna.",
         ):
             described = extract_units(
@@ -572,6 +571,17 @@ class ChunkingTests(unittest.TestCase):
             )[0]
             mint = next(c for c in described.candidates if c.herb_id == 1)
             self.assertEqual(classify_rule(described, mint).label, "unclear")
+        # A deficiency names a cause, not a use: no rule decides it and the model reads it (D20).
+        deficiency = extract_units(
+            replace(
+                passage, text="# Gastrita\nNivelul scazut de menta a fost asociat gastritei.\n"
+            ),
+            names,
+            conditions,
+        )[0]
+        self.assertIsNone(
+            classify_rule(deficiency, next(c for c in deficiency.candidates if c.herb_id == 1))
+        )
         doses_only = extract_units(
             replace(
                 passage,
