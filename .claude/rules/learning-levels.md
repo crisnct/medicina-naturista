@@ -21,9 +21,14 @@ paths:
   and refactors need no bump.
 - Full runs start from the administration page's learning card or its host-agent API, never with `build_knowledge` by hand.
   `--sample N` probes are allowed.
-- The levels run in `core.learning.LEVEL_ORDER` (level 8, the products' substances, after level 2), repeated in
-  `scripts/llm_host_agent.py`: change both together, and never order levels by their number.
-- Level 8 is the only level that asks a cloud model; it may be told catalog names only, never text of the corpus.
+- The levels run in `core.learning.LEVEL_ORDER` (level 8, the products' substances, after level 2, then level 9,
+  their microorganisms), repeated in `scripts/llm_host_agent.py`: change both together, and never order levels by
+  their number. The search formula's job is number 10 (`FORMULA_LEVEL`; it was 9 until level 9 took it).
+- Levels 8 and 9 are the only levels that ask a cloud model; they may be told catalog names only (level 9: the
+  English names of the level 8 substances, nothing else), never text of the corpus. They share
+  `scripts/knowledge_cloud.py` (client, parallel sending, retries, stop).
+- Level 9's panel and its "Top N substante active impotriva <microorganism>" are the administrator's alone: the
+  request is recognized only in the full source scope, and `/api/substance-microbes` refuses everyone else.
   Levels 6 and 7 read its model edges at read time (plan 2026-12-18): never as evidence, never validated, never
   known pairs, labelled when a chain uses one; levels 3-5 never read them.
 - scikit-learn and scipy are build-only: import them lazily, the web process does not have them.

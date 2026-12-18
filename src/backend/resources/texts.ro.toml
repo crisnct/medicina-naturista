@@ -394,6 +394,27 @@ knowledge_error = "Cunoștințele nu au putut fi încărcate. Încercați din no
 # Parameters: visible_count, total_count
 knowledge_shown = "Afișate {visible_count} din {total_count}."
 knowledge_empty = "Nu există cunoștințe pentru filtrele curente."
+substance_microbes_title = "Cunoștințe nivelul L9"
+# Parameters: substances, links, microorganisms, date, model
+substance_microbes_summary = "{substances} substanțe · {links} legături cu {microorganisms} microorganisme · generat {date} cu modelul {model}"
+substance_microbes_notice = "Cunoștințe ale modelului, neverificate; nota este aprecierea modelului pentru rezultate de laborator, nu o recomandare."
+# Parameters: count
+substance_microbes_unmatched = "{count} nume date de model nu sunt în catalogul de microorganisme și au fost ignorate."
+substance_microbes_kind_bacterium = "Bacterii"
+substance_microbes_kind_fungus = "Fungi"
+substance_microbes_kind_virus = "Virusuri"
+substance_microbes_none_bacterium = "Modelul: nu e antibacteriană."
+substance_microbes_none_fungus = "Modelul: nu e antifungică."
+substance_microbes_none_virus = "Modelul: nu e antivirală."
+substance_microbes_unanswered = "Modelul nu a dat un răspuns pentru această substanță."
+substance_microbes_no_match = "Niciunul dintre microorganismele numite de model nu e în catalog."
+# Parameters: score
+substance_microbes_score = "{score}/10"
+# Parameters: name
+substance_microbes_subject_substance = "Doar substanța {name}"
+# Parameters: name
+substance_microbes_subject_microbe = "Doar microorganismul {name}"
+substance_microbes_search_label = "Substanță sau microorganism"
 knowledge_kind_claim = "afirmație"
 knowledge_kind_question = "întrebare"
 knowledge_kind_fact = "fapt"
@@ -555,6 +576,8 @@ example_top_flu_label = "📋 Top 10 produse pentru gripă"
 example_top_flu_query = "Top 10 produse naturiste pentru gripa"
 example_top_antibacterial_label = "🧪 Top 10 plante antibacteriene"
 example_top_antibacterial_query = "Top 10 plante antibacteriene"
+example_top_microbe_label = "🦠 Top 10 substanțe active împotriva Staphylococcus aureus"
+example_top_microbe_query = "Top 10 substanțe active împotriva Staphylococcus aureus"
 example_top_citral_label = "🍋 Top 10 plante cu citral"
 example_top_citral_query = "Top 10 plante cu cea mai mare concentrație de citral"
 example_top_substances_label = "🧬 Top 100 substanțe active"
@@ -681,6 +704,8 @@ learning_dataset_units_7 = "{count} iterații"
 # Parameters: count
 learning_dataset_units_8 = "{count} produse"
 # Parameters: count
+learning_dataset_units_9 = "{count} substanțe"
+# Parameters: count
 learning_dataset_units_formula = "{count} interogări"
 # Parameters: option, eta
 learning_dataset_option_eta = "{option} · {eta}"
@@ -699,6 +724,7 @@ learning_level_5 = "Teme și tipare"
 learning_level_6 = "Conexiuni și ipoteze"
 learning_level_7 = "Visează"
 learning_level_8 = "Substanțele bioactive ale produselor"
+learning_level_9 = "Microorganismele substanțelor"
 learning_formula_title = "Optimizarea formulei de clasificare a fragmentelor"
 learning_status_not_implemented = "Neimplementat încă"
 learning_status_running = "Rulează"
@@ -741,6 +767,7 @@ learning_phase_scores = "scorurile afecțiunilor"
 learning_phase_safety = "listele de siguranță"
 learning_phase_substances = "substanțele produselor"
 learning_phase_activities = "activitățile substanțelor"
+learning_phase_microbes = "microorganismele substanțelor"
 learning_phase_storing = "scrierea rezultatelor"
 # Parameters: done, total
 learning_units_substances = "{done} / {total} substanțe"
@@ -883,6 +910,7 @@ learning_now_level_5 = "caut ce au în comun afecțiunile, le grupez pe teme și
 learning_now_level_6 = "caut legături pe care cărțile nu le spun direct și formulez ipoteze, verificate în surse."
 learning_now_level_7 = "combin liber ce am învățat în idei noi și le compar cu ce spun sursele."
 learning_now_level_8 = "notez, din cunoștințele unui model, ce substanțe bioactive are fiecare produs din catalog și în ce cantitate."
+learning_now_level_9 = "notez, din cunoștințele unui model, împotriva căror bacterii, fungi și virusuri acționează fiecare substanță bioactivă."
 learning_now_formula = "îmi verific felul în care caut, pe întrebări cu răspuns cunoscut."
 learning_now_stopping = "Termin ce am început și revin imediat."
 learning_now_paused = "Am lăsat studiul deoparte cât scriu un raport."
@@ -901,6 +929,7 @@ learning_now_step_scores = "calculez scorurile"
 learning_now_step_safety = "întocmesc listele de siguranță"
 learning_now_step_substances = "notez substanțele produselor"
 learning_now_step_activities = "notez ce face fiecare substanță"
+learning_now_step_microbes = "notez microorganismele fiecărei substanțe"
 learning_now_step_storing = "scriu rezultatele"
 learning_now_step_extracting = "citesc fragmentele"
 learning_now_step_consolidating = "compar sursele și caut contradicții"
@@ -1278,6 +1307,7 @@ herb_ranking_text_fragments_one = " · {count} fragment care o menționează"
 herb_ranking_text_fragments_other = " · {count} fragmente care o menționează"
 herb_ranking_notice = "Numărul reprezintă afecțiuni distincte cu mențiuni favorabile identificate în surse."
 herb_ranking_selection_hint = "Trimiteți în chat numărul unui produs pentru a vedea lista afecțiunilor la care este util. De exemplu, trimiteți **1** pentru primul produs din listă."
+substance_ranking_selection_hint = "Trimiteți în chat numărul unei substanțe pentru a vedea topul produselor cu cel mai mult din ea. De exemplu, trimiteți **1** pentru prima substanță din listă."
 email_authorization_expired = "Autorizarea Gmail nu mai este validă. Administratorul trebuie să reautorizeze contul Google pentru trimiterea pe mail. Raportul rămâne disponibil pentru descărcare."
 herb_catalog_unavailable = "Catalogul de plante și produse nu este disponibil."
 # Parameters: label
@@ -1299,9 +1329,10 @@ substance_top_substance = "– {name} ({part}): {amount}%{effects}"
 substance_top_effect = " · {effect}, în laborator"
 # Parameters: count, substance
 substance_content_title = "### Top {count} produse după conținutul de {substance}"
-substance_content_notice = "Cunoștințe ale unui model AI, neverificate; arată conținutul, nu eficiența. Cantitatea este în procente din produs (pe gram de produs), doar pentru produsele în care ambele răspunsuri ale modelului au numit substanța."
+substance_content_notice = "Cunoștințe ale unui model AI, neverificate; arată conținutul, nu eficiența. Cantitatea este în procente din produs (pe gram de produs). Primele sunt produsele în care ambele răspunsuri ale modelului au numit substanța; cele marcate „1 din 2” le-a numit un singur răspuns."
+substance_content_single = " · 1 din 2"
 # Parameters: substance
-substance_content_empty = "Nu există produse în care ambele răspunsuri ale modelului să fi numit substanța {substance}."
+substance_content_empty = "Nu există produse în care modelul să fi numit substanța {substance}."
 # Parameters: substance
 substance_content_unknown = "Nu cunosc substanța „{substance}” în datele nivelului L8. Încearcă numele ei în română sau în engleză, de exemplu citral, geranial sau limonen."
 # Parameters: amount, latin, name, part, position
@@ -1310,6 +1341,20 @@ substance_content_entry = "{position}. **{name}**{latin} · {amount}% ({part})"
 substance_list_title = "### Top {count} substanțe active după numărul de plante în care apar"
 substance_list_notice = "Cunoștințe ale unui model AI, neverificate; arată în câte produse (plante, uleiuri esențiale, fructe, legume, cereale) apare o substanță, nu cât conține fiecare și nici eficiența. Se numără doar produsele în care ambele răspunsuri ale modelului au numit substanța."
 substance_list_empty = "Nu există încă substanțe în datele nivelului L8."
+microbe_kind_bacterium = "bacterie"
+microbe_kind_fungus = "fung"
+microbe_kind_virus = "virus"
+# Parameters: count, name, kind
+microbe_top_title = "### Top {count} substanțe active împotriva {name} ({kind})"
+microbe_top_notice = "Cunoștințe ale unui model AI, neverificate; nota este aprecierea modelului pentru rezultate de laborator, nu o recomandare."
+# Parameters: count, requested
+microbe_top_available = "Doar {count} substanțe au o notă peste 0 pentru acest microorganism (ai cerut {requested})."
+# Parameters: position, name, score
+microbe_top_entry = "{position}. {name} - {score}/10"
+# Parameters: name
+microbe_top_no_data = "Nu am date despre {name}: modelul nu l-a numit pentru nicio substanță activă."
+# Parameters: name
+microbe_top_unknown = "Nu cunosc microorganismul {name}; scrie numele științific."
 # Parameters: count, requested
 substance_list_available = "Sunt disponibile {count} substanțe din cele {requested} solicitate."
 # Parameters: name, position, products
@@ -1354,6 +1399,7 @@ knowledge_dossier_substance_activities = " · activitate {activities}"
 herb_ranking_count_question = "Câte intrări doriți în top? Precizați un număr între 1 și 10000."
 # Parameters: count
 herb_ranking_selection_invalid = "Alegeți un număr între 1 și {count} din ultimul top afișat pentru a vedea la ce este bun produsul respectiv."
+substance_ranking_selection_invalid = "Alegeți un număr între 1 și {count} din ultimul top afișat pentru a vedea topul produselor cu cel mai mult din substanța respectivă."
 herb_ranking_condition_question = "Pentru ce afecțiune doriți topul? Precizați o singură afecțiune."
 herb_ranking_condition_unknown = "Nu am identificat o singură afecțiune din catalog pentru acest top. Precizați denumirea afecțiunii sau un sinonim, fără alte calificative."
 herb_ranking_condition_choices = "Alegeți o singură afecțiune pentru top, răspunzând cu numărul sau denumirea exactă:\n{choices}"

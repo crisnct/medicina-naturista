@@ -76,6 +76,11 @@ from backend.ai.retrieval import Retriever
 from backend.ai.search import SearchSignals, published_query_model
 from backend.ai.search import warm_up as warm_up_search
 from backend.ai.study_validation import StudyValidator
+from backend.ai.substance_microbe_view import (
+    list_microbe_top,
+    substance_microbes_overview,
+    substance_microbes_page,
+)
 from backend.config import Settings, configure_settings
 from backend.core.access_codes import (
     MAX_NAME_CHARS,
@@ -283,20 +288,20 @@ class LocalModelUnloadRequest(BaseModel):
     id: str = Field(pattern=r"^[\w.:/-]{1,200}$")
 
 
-# The admin's start or stop of the multilevel learning: one level, or all of them; 9 is the search
+# The admin's start or stop of the multilevel learning: one level, or all of them; 10 is the search
 # formula's evaluation. A start of a level whose lower level is unpublished needs include_lower (the
 # admin agreed to build that one first); a start of level 3 that withdraws the sources of over a
 # fifth of its fragments needs confirm_removal. `sizes` holds the dataset size the admin chose for
 # some levels ({"3": 2000}); a level without one runs on all its data.
-# The levels 0-8 and the formula's job 9 (core.learning.FORMULA_LEVEL).
+# The levels 0-9 and the formula's job 10 (core.learning.FORMULA_LEVEL).
 class LearningStartRequest(BaseModel):
-    level: int | None = Field(default=None, strict=True, ge=0, le=9)
+    level: int | None = Field(default=None, strict=True, ge=0, le=10)
     all: bool = Field(default=False, strict=True)
     include_lower: bool = Field(default=False, strict=True)
     confirm_removal: bool = Field(default=False, strict=True)
     # Level 2's warnings (the "Warnings" command) instead of its safety lists.
     caution: bool = Field(default=False, strict=True)
-    sizes: dict[Literal["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], StrictInt] = Field(
+    sizes: dict[Literal["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], StrictInt] = Field(
         default_factory=dict
     )
 
@@ -317,7 +322,7 @@ class LearningStartRequest(BaseModel):
 
 
 class LearningStopRequest(BaseModel):
-    level: int | None = Field(default=None, strict=True, ge=0, le=9)
+    level: int | None = Field(default=None, strict=True, ge=0, le=10)
     all: bool = Field(default=False, strict=True)
 
     @model_validator(mode="after")
@@ -908,6 +913,8 @@ def _conversation(
         top_substance_content=deps.top_substance_content or list_substance_content_top,
         top_active_substances=deps.top_active_substances or list_active_substances_top,
         substance_knowledge=deps.substance_knowledge or substance_knowledge,
+        substance_microbes=deps.substance_microbes or substance_microbes_overview,
+        top_microbe_substances=deps.top_microbe_substances or list_microbe_top,
         product_composition=deps.product_composition or product_composition,
         report_herb_safety=deps.report_herb_safety
         or partial(load_report_herb_safety, settings=deps.settings),
@@ -1167,6 +1174,26 @@ def get_knowledge_level(
             dossier_type=dossier,
         )
     return _excerpted(_deps(request), session, page)
+
+
+# The pages of the level 9 panel (the microorganisms of the bioactive substances): the
+# administrator's alone, from the run the chat message named; a newer publication answers
+# KNOWLEDGE_STALE.
+@router.get("/api/substance-microbes")
+def get_substance_microbes(
+    request: Request,
+    version: str = Query(pattern=r"^[0-9]{1,18}$"),
+    offset: int = Query(default=0, ge=0, le=2147483647),
+    kind: Literal["bacterium", "fungus", "virus"] | None = Query(default=None),
+    subject: str | None = Query(default=None, pattern=r"^(substance|microbe):\S.{0,239}$"),
+    q: str | None = Query(default=None, min_length=1, max_length=200),
+):
+    _knowledge_request(request, "ro")
+    if not getattr(request.state, "owner_authorized", False):
+        raise ApplicationError("MODEL_FORBIDDEN", tr("errors.learning_forbidden"), 403)
+    return substance_microbes_page(
+        version, offset=offset, kind=kind, subject=subject, query=q.strip() or None if q else None
+    )
 
 
 @router.get("/api/learning")

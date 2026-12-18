@@ -30,7 +30,8 @@ sends Europe PMC and PubMed (NCBI, with the API key) only the English and Latin 
 recommended products and of the report's conditions: never the message, the profile, a fragment or
 the recommendation. Level 8 of the learning (plan 2026-12-15) sends its cloud model only catalog
 names (a product's Latin and English names and a few synonyms) and the names of the substances that
-model gave: nothing of the corpus, and only when the administrator starts it.
+model gave: nothing of the corpus, and only when the administrator starts it. Level 9 (plan 2026-12-18)
+sends the same model only the English names of those substances.
 
 License: Business Source License 1.1 (non-production use free; production needs a commercial
 agreement). Do not relicense files or add code under incompatible terms.
@@ -236,8 +237,9 @@ aliases for the Windows lock.
 - Safety messages from a documentary source (plan 2026-12-09, migrations `065`, `066`): `herb_safety_source_messages` (RO + EN text, `source` = the file name) belongs to no level 2 generation, so a new run keeps it and `assert_integrity` never sees it. Every reader goes through `herb_safety.MESSAGES_SQL` (the active generation's messages `UNION ALL` the table's view by language), so the source messages show only while the language's generation is `ready` and current; each message carries `origin` `model` or `source`, and the report, the level 4 dossiers and the level 6 conflicts label the source ones as such, never as model knowledge. A migration that adds source messages must find each target product exactly once or write nothing.
 - Level numbers (plan 2026-11-30, migration `063`): 0 index, 1 positive rankings, 2 safety lists, 3 facts,
   4 dossiers, 5 themes and rules, 6 links (hypotheses of the discovery), 7 free hypotheses, 8 the products'
-  bioactive substances; the job 9 is the search formula's evaluation. The levels run, and a start chains them,
-  in `core.learning.LEVEL_ORDER` (0, 1, 2, 8, 3 … 7; repeated in `scripts/llm_host_agent.py`), never by number. Names kept from before the renumbering because they are stored: counters
+  bioactive substances, 9 the microorganisms those substances act against; the job 10 is the search formula's
+  evaluation. The levels run, and a start chains them, in `core.learning.LEVEL_ORDER` (0, 1, 2, 8, 9, 3 … 7;
+  repeated in `scripts/llm_host_agent.py`), never by number. Names kept from before the renumbering because they are stored: counters
   (`l1_run_id`, `l2_run_id`, `l3_run_id`), notice kinds (`l5_*`), text keys (`knowledge_l4_*`), the
   `l5_questions` JSON, and the modules `knowledge_l3/l4/l5.py` (`l1` there means the facts, `l5` the dreams).
   The product tops' variables are N1, N2, N3.
@@ -425,6 +427,20 @@ aliases for the Windows lock.
   scope: a dossier stores none of it, so level 8 never outdates level 4. Every text that shows this data
   says it is a model's unverified knowledge, content and not efficacy, and a laboratory concentration is
   never worded as a dose.
+- Microorganisms of the substances (level 9, plan 2026-12-18, migration `100`): `scripts/knowledge_microbes_build.py`
+  (logic in `ai/substance_microbes.py`, storage in `ai/substance_microbe_repository.py`, the chat's panel and top
+  in `ai/substance_microbe_view.py`, the request sending shared with level 8 in `scripts/knowledge_cloud.py`)
+  asks `KNOWLEDGE_L9_MODEL` (a DeepSeek model, `deepseek-flash`) once for each substance of the published
+  level 8, 40 per request, with only the English names, which bacteria, fungi and viruses it acts against and
+  a score 0-10 (0 instead of a list when it has no such activity). The raw answer is cached per substance in
+  `herb_substance_answers` (kind `microbes`); a name becomes a link (`substance_microbe_effects`) only when it
+  matches the `microorganisms` catalog exactly by name or alias after normalization, the others are counted
+  (`names_unmatched`, with the most frequent in the counters). The run records the level 8 run it asked about
+  (`l8_run_id`), so a new level 8 outdates it; a change of the microorganism catalog changes its prompt hash.
+  Level 9 is read by nothing else (no graph edge). The chat shows it only to the administrator: "Da-mi
+  cunostintele de pe nivelul L9" opens `SubstanceMicrobePanel` (pages from `GET /api/substance-microbes`) and
+  "Top 10 substante active impotriva <microorganism>" answers deterministically (`top_microbe`), the score-0
+  entries left out. Both are labelled as a model's unverified knowledge, never evidence.
 - Source ingestion (plan 2026-12-14): the "Surse & Documente" card of the administration page. The web app
   (`ai/ingestion_control.py`, rules in `core/ingestion.py`, routes `/api/admin/sources…`) only fills
   `var/ingest/<batch>/` and reads its state; `scripts/ingest_sources.py`, run on the host by the LLM
@@ -536,8 +552,8 @@ formula names it and a published L3 run of the language was embedded with the in
 measure before and after with `scripts/evaluate_retrieval.py --content` against a labelled
 baseline, and say plainly that synthetic rankings validate the metric mechanism, not model quality.
 
-The formula is also searched for, never changed by the application: `scripts.build_knowledge --level 9`
-(`FORMULA_LEVEL`, the job number 5 until the loop of free hypotheses took it)
+The formula is also searched for, never changed by the application: `scripts.build_knowledge --level 10`
+(`FORMULA_LEVEL`, the job number 5 until the loop of free hypotheses took it, then 9 until level 9 did)
 (`scripts/knowledge_formula.py`, logic in `ai/search_formula_learning.py`, plan 8.5/8.6) scores the formula in
 force and a grid of candidates, plus the weights learned from the reports' citation logs, on the
 signals of the 120 labelled queries computed once (a search with a formula that names every signal), and

@@ -653,6 +653,9 @@ class SubstanceTopProduct(TypedDict):
     # The sources themselves give the product this property (the published level-3 graph).
     inSources: bool
     substances: list[SubstanceTopSubstance]
+    # How many of the model's two answers named the substance (the top by one named substance also
+    # lists the products one answer named); absent means both.
+    answers: NotRequired[int]
 
 
 # The top of the catalog products by their content of substances with one activity; None when no
@@ -678,5 +681,62 @@ ListSubstanceContentTop = Callable[[int, str], tuple[str | None, list[SubstanceT
 # The chat's answer to a request for level 8, optionally about a product; None when no level 8 run
 # is published.
 LookupSubstanceKnowledge = Callable[[str | None], str | None]
+
+
+class SubstanceMicrobeKindCount(TypedDict):
+    # bacterium, fungus or virus: the catalog's kind.
+    kind: str
+    # The substances with at least one link to a microorganism of that kind.
+    count: int
+
+
+class SubstanceMicrobeSubject(TypedDict):
+    # The substance or the microorganism a request named; `key` is what the page filter sends back
+    # ("substance:<key>", "microbe:<id>").
+    key: str
+    name: str
+    type: Literal["substance", "microbe"]
+
+
+# The published level 9 run as the chat's panel opens it (the pages follow from the endpoint,
+# administrator only). `version` is the run the pages are read from: a newer publication makes
+# them stale.
+class SubstanceMicrobeOverview(TypedDict):
+    status: Literal["ready", "not_built"]
+    version: NotRequired[str]
+    substancesCount: NotRequired[int]
+    linksCount: NotRequired[int]
+    microorganismsCount: NotRequired[int]
+    publishedUtc: NotRequired[str | None]
+    model: NotRequired[str]
+    kinds: NotRequired[list[SubstanceMicrobeKindCount]]
+    subject: NotRequired[SubstanceMicrobeSubject | None]
+    query: NotRequired[str | None]
+    # The names the model gave that the microorganism catalog does not know.
+    unmatchedNames: NotRequired[int]
+
+
+# The chat's answer to "nivelul L9", optionally about a substance or a microorganism.
+LookupSubstanceMicrobes = Callable[["str | None"], SubstanceMicrobeOverview]
+
+
+class MicrobeTopEntry(TypedDict):
+    name_ro: str
+    name_en: str
+    score: int
+
+
+class MicrobeTop(TypedDict):
+    # not_built: no level 9 run is published; unknown: the name is no catalog microorganism; no_data:
+    # the model named it for no substance; ready: `entries` holds the best, `total` all with a score.
+    status: Literal["ready", "not_built", "unknown", "no_data"]
+    name: str
+    kind: str
+    total: int
+    entries: list[MicrobeTopEntry]
+
+
+# The substances with the highest score against one named microorganism (level 9), best first.
+ListMicrobeTop = Callable[[int, str], MicrobeTop]
 # The level 8 composition of a product, one line per substance; empty when there is none.
 LookupProductComposition = Callable[[int], list[str]]

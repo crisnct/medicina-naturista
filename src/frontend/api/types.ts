@@ -409,7 +409,69 @@ export interface KnowledgeFilters {
   dossier: KnowledgeDossierType | null;
 }
 
-export type ChatMessage = TextMessage | AppNoticeMessage | FragmentsMessage | GenerateMessage | DownloadMessage | HerbConditionsMessage | KnowledgeLevelMessage;
+// The microorganisms of the bioactive substances (level 9), the administrator's panel: the catalog's
+// kinds of a microorganism, and the substance or microorganism a request named. `version` is the
+// run the pages are read from; after a new publication they answer KNOWLEDGE_STALE.
+export type MicrobeKind = "bacterium" | "fungus" | "virus";
+
+export interface SubstanceMicrobeSubject {
+  // "substance:<key>" or "microbe:<id>", as the page filter takes it.
+  key: string;
+  name: string;
+  type: "substance" | "microbe";
+}
+
+export interface SubstanceMicrobesMessage extends MessageIdentity {
+  kind: "substance_microbes";
+  role: "assistant";
+  version: string;
+  substancesCount: number;
+  linksCount: number;
+  microorganismsCount: number;
+  publishedUtc: string | null;
+  model: string;
+  kinds: { kind: MicrobeKind; count: number }[];
+  subject: SubstanceMicrobeSubject | null;
+  // Free text the subject filter fell back to, when nothing known was recognized.
+  query: string | null;
+  // The names the model gave that the microorganism catalog does not know.
+  unmatchedNames?: number;
+}
+
+export interface SubstanceMicrobeLink {
+  id: number;
+  name: string;
+  score: number;
+}
+
+export interface SubstanceMicrobeGroup {
+  kind: MicrobeKind;
+  // none: the model wrote 0; unanswered: no valid answer; listed: it named microorganisms (those
+  // of the catalog are in `microbes`, possibly none).
+  state: "none" | "unanswered" | "listed";
+  microbes: SubstanceMicrobeLink[];
+}
+
+export interface SubstanceMicrobeCard {
+  key: string;
+  nameRo: string;
+  nameEn: string;
+  groups: SubstanceMicrobeGroup[];
+}
+
+export interface SubstanceMicrobesPage {
+  total: number;
+  nextOffset: number | null;
+  items: SubstanceMicrobeCard[];
+}
+
+export interface SubstanceMicrobeFilters {
+  kind: MicrobeKind | null;
+  subject: string | null;
+  query: string | null;
+}
+
+export type ChatMessage = TextMessage | AppNoticeMessage | FragmentsMessage | GenerateMessage | DownloadMessage | HerbConditionsMessage | KnowledgeLevelMessage | SubstanceMicrobesMessage;
 
 export interface CategoryNode {
   id: string;
@@ -530,7 +592,7 @@ export interface SourcesState {
   files?: string[];
 }
 
-// The level (9: the search formula's job) at work, its step and how far it got.
+// The level (10: the search formula's job) at work, its step and how far it got.
 export interface LearningActivity {
   level: number;
   status: "running" | "stopping" | "paused_for_report";

@@ -31,6 +31,7 @@ from backend.core.herb_categories import (
     TopProperty,
 )
 from backend.core.language import current_language, read_prompt
+from backend.core.learning import MICROBES_LEVEL
 from backend.core.source_scope import restricted
 
 logger = logging.getLogger("naturist.classification")
@@ -56,6 +57,10 @@ class MessageClassification(BaseModel):
     top_substance: str | None = Field(default=None, min_length=1, max_length=80)
     # The top of the active substances by how many products hold them (level 8); True or None.
     top_active_substances: bool | None = None
+    # A top of the substances by their score against one named microorganism (level 9), as the
+    # message wrote it; the answer looks it up in the catalog. Never the model's decision, only
+    # explicit_herb_top's, and only for the administrator.
+    top_microbe: str | None = Field(default=None, min_length=1, max_length=120)
     needs_clarification: bool = False
 
     @model_validator(mode="after")
@@ -74,6 +79,7 @@ class MessageClassification(BaseModel):
                 self.top_property,
                 self.top_substance,
                 self.top_active_substances,
+                self.top_microbe,
             )
         ):
             raise ValueError("top_count is only valid for top_plante")
@@ -147,21 +153,23 @@ _KNOWLEDGE_PATTERNS = (
         r"|doresc|vreau sa vad) )?"
         r"(?:(?:toate )?(?P<knowledge>cunostintele|cunostinte)"
         r"(?: (?:de pe|de la|din|pe|la|de))? )?"
-        r"(?:(?P<word>nivelul|nivelului|nivel|level) l?(?P<level>[0-8])|l(?P<short>[0-8]))"
+        r"(?:(?P<word>nivelul|nivelului|nivel|level) l?(?P<level>[0-9])|l(?P<short>[0-9]))"
         r"(?: (?:despre|pentru|legate de|privind|cu privire la) (?P<subject>.+))?"
     ),
     re.compile(
         r"(?:please )?"
         r"(?:(?:show me|give me|show|list|display|i want|i d like) )?"
         r"(?:(?:all )?(?:the )?(?P<knowledge>knowledge)(?: (?:on|from|at|of|in))?(?: the)? )?"
-        r"(?:(?P<word>level) l?(?P<level>[0-8])|l(?P<short>[0-8]))(?: knowledge)?"
+        r"(?:(?P<word>level) l?(?P<level>[0-9])|l(?P<short>[0-9]))(?: knowledge)?"
         r"(?: (?:about|on|for|regarding|related to) (?P<subject>.+))?"
     ),
 )
 
 
-# "Da-mi cunostintele de pe nivelul L3 despre gastrita" or "knowledge level 4": the level 0-8 and
-# the optional subject, read locally in either language, without the model.
+# "Da-mi cunostintele de pe nivelul L3 despre gastrita" or "knowledge level 4": the level 0-9 and
+# the optional subject, read locally in either language, without the model. Level 9 (the
+# microorganisms of the substances) is the administrator's: for everyone else the message is no
+# request and goes on as before.
 def explicit_knowledge_request(message: str) -> KnowledgeRequest | None:
     normalized = _normalize(message)
     for pattern in _KNOWLEDGE_PATTERNS:
@@ -169,6 +177,8 @@ def explicit_knowledge_request(message: str) -> KnowledgeRequest | None:
         if match is None or not (match["knowledge"] or match["word"]):
             continue
         level = int(match["level"] or match["short"])
+        if level == MICROBES_LEVEL and restricted():
+            return None
         return KnowledgeRequest(level, match["subject"] or None)
     return None
 
@@ -336,6 +346,32 @@ def _top_activity(domain: str) -> TopProperty | None:
     return activity if not _TOP_ACTIVITY_WORDS.sub(" ", rest).strip() else None
 
 
+# "Top 10 substante active impotriva Staphylococcus aureus", "top 5 bioactive substances against
+# Candida albicans": the substances ranked by their score against the microorganism that follows,
+# for the administrator alone (level 9, decision D5). Normalized text, so no diacritics. The name
+# is looked up in the microorganism catalog later (no catalog I/O here); no model decides it.
+_TOP_MICROBE = re.compile(
+    r"(?:(?:te|va) rog )?(?:(?:da mi|arata mi|vreau|doresc|as vrea|show me|give me|i want) )?"
+    r"(?:top(?:ul)?|primele|best)(?:\s+(?P<count>\d+))?\s+"
+    r"(?:substante(?:le)?(?:\s+(?:active|bioactive))?|(?:(?:active|bioactive)\s+)?substances)\s+"
+    r"(?:impotriva|contra|pentru|against|for)\s+(?P<name>[^;\n]{2,120})"
+)
+
+
+def _top_microbe(normalized: str) -> MessageClassification | None:
+    if restricted():
+        return None
+    match = _TOP_MICROBE.fullmatch(normalized)
+    if match is None:
+        return None
+    count = int(match["count"]) if match["count"] else 100
+    if not 1 <= count <= 10000:
+        return None
+    return MessageClassification(
+        intent="top_plante", top_count=count, top_microbe=" ".join(match["name"].split())
+    )
+
+
 # "plante cu cea mai mare concentratie de citral", "produse bogate in geranial", "plants with the
 # highest content of citral": the substance is whatever follows, looked up in the published run
 # later (no catalog I/O here). Normalized text, so no diacritics.
@@ -374,6 +410,10 @@ def explicit_herb_top(
     message: str, context: dict[str, object], *, for_condition: bool = False
 ) -> MessageClassification | None:
     """Resolve complete rankings and short replies without model or catalog I/O."""
+    # First: "impotriva", "contra" and "pentru" otherwise make a top one for a condition or send
+    # the message to the model.
+    if not for_condition and (microbe := _top_microbe(_normalize(message))) is not None:
+        return microbe
     condition_top = _condition_herb_top(message, context)
     if condition_top is not None:
         return condition_top

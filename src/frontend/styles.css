@@ -1291,6 +1291,12 @@ button.cat-toggle.cat-toggle-open svg {
 .knowledge-links .link-button:disabled { color: #8a8a8a; cursor: default; text-decoration: none; }
 .knowledge-missing { color: #777; font-style: italic; }
 .knowledge-nested { margin: .5rem 0 0 .75rem; padding-left: .75rem; border-left: 3px solid #d8dfc6; }
+.substance-microbe-title { margin: 0 0 .35rem; }
+.substance-microbe-english { font-weight: 400; color: #405436; }
+.substance-microbe-group h5 { margin: .35rem 0 .15rem; font-size: .9rem; }
+.substance-microbe-group p { margin: 0 0 .25rem; font-size: .85rem; }
+.substance-microbe-list { display: flex; flex-wrap: wrap; gap: .25rem .9rem; margin: 0 0 .25rem; padding: 0; list-style: none; }
+.substance-microbe-list li { display: flex; align-items: center; gap: .35rem; font-size: .9rem; }
 .knowledge-levels { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
 .knowledge-levels button[aria-pressed="true"] { font-weight: 700; }
 .knowledge-panel mark { border-radius: .15rem; }

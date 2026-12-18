@@ -4,7 +4,7 @@ import { DoctorAvatar } from "./DoctorAvatar";
 import { currentTask, levelTasks } from "./LearningControl";
 import { WritingDoctor } from "./WritingDoctor";
 
-const FORMULA_LEVEL = 9;
+const FORMULA_LEVEL = 10;
 const LEVEL_ACTIVITIES = {
   0: "interface.learning_now_level_0",
   1: "interface.learning_now_level_1",
@@ -15,11 +15,13 @@ const LEVEL_ACTIVITIES = {
   6: "interface.learning_now_level_6",
   7: "interface.learning_now_level_7",
   8: "interface.learning_now_level_8",
-  9: "interface.learning_now_formula",
+  9: "interface.learning_now_level_9",
+  10: "interface.learning_now_formula",
 } as const;
 const STEPS = {
   substances: "interface.learning_now_step_substances",
   activities: "interface.learning_now_step_activities",
+  microbes: "interface.learning_now_step_microbes",
   storing: "interface.learning_now_step_storing",
   indexing: "interface.learning_now_step_indexing",
   embedding: "interface.learning_now_step_embedding",

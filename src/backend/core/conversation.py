@@ -40,6 +40,7 @@ from backend.core.contracts import (
     IdentifiedCondition,
     IdentifyCondition,
     ListActiveSubstancesTop,
+    ListMicrobeTop,
     ListSubstanceContentTop,
     ListSubstanceTop,
     ListTopHerbs,
@@ -51,6 +52,7 @@ from backend.core.contracts import (
     LookupKnowledgeLevel,
     LookupProductComposition,
     LookupSubstanceKnowledge,
+    LookupSubstanceMicrobes,
     ProfilePayload,
     RecommendReportOutput,
     RecordReportBatchUsage,
@@ -71,7 +73,7 @@ from backend.core.errors import (
 )
 from backend.core.herb_agreement import herb_agreement
 from backend.core.herb_categories import TopProperty, category_labels, global_top_label
-from backend.core.learning import SUBSTANCES_LEVEL
+from backend.core.learning import MICROBES_LEVEL, SUBSTANCES_LEVEL
 from backend.core.models import (
     CommitChange,
     HealthProfile,
@@ -109,6 +111,8 @@ from backend.reporting.recommendations import safety_labels
 
 logger = logging.getLogger("naturist.conversation")
 _ROMANIA = ZoneInfo("Europe/Bucharest")
+# The number of products shown when the user picks a substance from a substances top.
+SUBSTANCE_SELECTION_TOP = 10
 
 
 def no_fragment_above_min_score() -> str:
@@ -346,6 +350,10 @@ class ConversationService:
     # The substances held by the most products (level 8), for everyone.
     top_active_substances: ListActiveSubstancesTop | None = None
     substance_knowledge: LookupSubstanceKnowledge | None = None
+    # Level 9, the microorganisms of the substances, for the administrator alone: the panel the
+    # chat opens and the top of the substances against one microorganism.
+    substance_microbes: LookupSubstanceMicrobes | None = None
+    top_microbe_substances: ListMicrobeTop | None = None
     product_composition: LookupProductComposition | None = None
     # Database safety messages of the recommended products; None leaves them out.
     report_herb_safety: LoadReportHerbSafety | None = None
@@ -543,6 +551,7 @@ class ConversationService:
                 clarification=previous.clarification,
                 herb_choices=previous.herb_choices,
                 top_herb_choices=previous.top_herb_choices,
+                top_substance_choices=previous.top_substance_choices,
                 top_count=previous.top_count,
                 top_category=previous.top_category,
                 top_clarification=previous.top_clarification,
@@ -634,9 +643,35 @@ class ConversationService:
                         )
                     )
                     return self._commit_route(operation, notices)
+            selected_substance = None
+            if routing.top_substance_choices and re.fullmatch(r"[0-9]+", routing.message):
+                # A substance of the last substances top: the products holding most of it.
+                selected_substance = next(
+                    (
+                        name
+                        for position, name in enumerate(routing.top_substance_choices, 1)
+                        if str(position) == routing.message.lstrip("0")
+                    ),
+                    None,
+                )
+                if selected_substance is None:
+                    routing.intent = "top_plante"
+                    routing.classified = True
+                    notices.append(
+                        text_message(
+                            "assistant",
+                            tr(
+                                "conversation.substance_ranking_selection_invalid",
+                                count=len(routing.top_substance_choices),
+                            ),
+                        )
+                    )
+                    return self._commit_route(operation, notices)
             # An explicit request for a knowledge level needs neither the classifier nor a search.
             knowledge = (
-                explicit_knowledge_request(routing.message) if selected_herb is None else None
+                explicit_knowledge_request(routing.message)
+                if selected_herb is None and selected_substance is None
+                else None
             )
             if knowledge is not None:
                 self._clear_pending(routing)
@@ -647,6 +682,12 @@ class ConversationService:
                 with operation_budget(self.budget(operation)):
                     if selected_herb is not None:
                         decision = MessageClassification(intent="planta", herb_name=selected_herb)
+                    elif selected_substance is not None:
+                        decision = MessageClassification(
+                            intent="top_plante",
+                            top_count=SUBSTANCE_SELECTION_TOP,
+                            top_substance=selected_substance[:80],
+                        )
                     elif self.classify_message is None:
                         raise AIUnavailable("Clasificatorul nu este configurat.")
                     else:
@@ -789,6 +830,7 @@ class ConversationService:
         routing.clarification = ""
         routing.herb_choices = ()
         routing.top_herb_choices = ()
+        routing.top_substance_choices = ()
         routing.top_count = None
         routing.top_category = None
         routing.top_clarification = None
@@ -820,6 +862,32 @@ class ConversationService:
                     answer or tr("conversation.knowledge_level_not_built", level=SUBSTANCES_LEVEL),
                 )
             )
+            return self._commit_route(operation, notices)
+        # Level 9 (the administrator's, the request is only recognized in the full scope) keeps its
+        # data in its own tables too, and its panel pages through its own endpoint.
+        if request.level == MICROBES_LEVEL:
+            if self.substance_microbes is None:
+                raise ApplicationError(
+                    "KNOWLEDGE_UNAVAILABLE", tr("errors.knowledge_unavailable"), 503
+                )
+            with operation_budget(self.budget(operation)):
+                overview = self.substance_microbes(request.subject)
+            self.store.checkpoint(operation)
+            if overview["status"] == "not_built":
+                notices.append(
+                    text_message(
+                        "assistant",
+                        tr("conversation.knowledge_level_not_built", level=MICROBES_LEVEL),
+                    )
+                )
+            else:
+                notices.append(
+                    {
+                        "kind": "substance_microbes",
+                        "role": "assistant",
+                        **{key: value for key, value in overview.items() if key != "status"},
+                    }
+                )
             return self._commit_route(operation, notices)
         if self.knowledge_lookup is None:
             raise ApplicationError("KNOWLEDGE_UNAVAILABLE", tr("errors.knowledge_unavailable"), 503)
@@ -887,9 +955,13 @@ class ConversationService:
             return self._commit_route(operation, notices)
         lines = [
             tr("conversation.substance_top_title", count=len(products), activity=label),
+            tr("conversation.herb_ranking_selection_hint"),
             "",
             tr("conversation.substance_top_notice"),
         ]
+        operation.snapshot.routing.top_herb_choices = tuple(
+            product["latin"] or product["name"] for product in products
+        )
         if len(products) < count:
             lines.append(
                 tr("conversation.substance_top_available", count=len(products), requested=count)
@@ -946,9 +1018,11 @@ class ConversationService:
             return self._commit_route(operation, notices)
         lines = [
             tr("conversation.substance_list_title", count=len(found)),
+            tr("conversation.substance_ranking_selection_hint"),
             "",
             tr("conversation.substance_list_notice"),
         ]
+        operation.snapshot.routing.top_substance_choices = tuple(entry["name"] for entry in found)
         if len(found) < count:
             lines.append(
                 tr("conversation.substance_list_available", count=len(found), requested=count)
@@ -1012,9 +1086,13 @@ class ConversationService:
             return self._commit_route(operation, notices)
         lines = [
             tr("conversation.substance_content_title", count=len(products), substance=name),
+            tr("conversation.herb_ranking_selection_hint"),
             "",
             tr("conversation.substance_content_notice"),
         ]
+        operation.snapshot.routing.top_herb_choices = tuple(
+            product["latin"] or product["name"] for product in products
+        )
         if len(products) < count:
             lines.append(
                 tr("conversation.substance_top_available", count=len(products), requested=count)
@@ -1034,8 +1112,67 @@ class ConversationService:
                     part=amount["part"],
                     amount=amount["amount"],
                 )
+                # A product only one of the model's two answers named is marked.
+                + (
+                    tr("conversation.substance_content_single")
+                    if product.get("answers", 2) < 2
+                    else ""
+                )
             )
         notices.append(text_message("assistant", "\n".join(lines)))
+        return self._commit_route(operation, notices)
+
+    # The substances with the highest score against one microorganism (level 9, the administrator's):
+    # the model's recollection of laboratory results, labelled so; a score of 0 never counts.
+    def _route_microbe_top(
+        self, operation: SessionOperation, count: int, name: str, notices: list[dict[str, Any]]
+    ) -> dict[str, Any]:
+        if self.top_microbe_substances is None:
+            raise ApplicationError("KNOWLEDGE_UNAVAILABLE", tr("errors.knowledge_unavailable"), 503)
+        with operation_budget(self.budget(operation)):
+            found = self.top_microbe_substances(count, name)
+        self.store.checkpoint(operation)
+        status = found["status"]
+        if status == "not_built":
+            text = tr("conversation.knowledge_level_not_built", level=MICROBES_LEVEL)
+        elif status == "unknown":
+            text = tr("conversation.microbe_top_unknown", name=name)
+        elif status == "no_data":
+            text = tr("conversation.microbe_top_no_data", name=found["name"])
+        else:
+            entries = found["entries"]
+            lines = [
+                tr(
+                    "conversation.microbe_top_title",
+                    count=len(entries),
+                    name=found["name"],
+                    kind=tr("conversation.microbe_kind_" + found["kind"]),
+                ),
+                "",
+                tr("conversation.microbe_top_notice"),
+            ]
+            lines.insert(1, tr("conversation.substance_ranking_selection_hint"))
+            operation.snapshot.routing.top_substance_choices = tuple(
+                entry["name_ro"] or entry["name_en"] for entry in entries
+            )
+            if len(entries) < count:
+                lines.append(
+                    tr("conversation.microbe_top_available", count=len(entries), requested=count)
+                )
+            for position, entry in enumerate(entries, 1):
+                label = entry["name_ro"] or entry["name_en"]
+                if entry["name_en"] and entry["name_en"].casefold() != label.casefold():
+                    label = f"{label} ({entry['name_en']})"
+                lines.append(
+                    tr(
+                        "conversation.microbe_top_entry",
+                        position=position,
+                        name=label[:1].upper() + label[1:],
+                        score=entry["score"],
+                    )
+                )
+            text = "\n".join(lines)
+        notices.append(text_message("assistant", text))
         return self._commit_route(operation, notices)
 
     def _route_top_herbs(
@@ -1044,6 +1181,10 @@ class ConversationService:
         decision: MessageClassification,
         notices: list[dict[str, Any]],
     ) -> dict[str, Any]:
+        if decision.top_microbe is not None and decision.top_count is not None:
+            return self._route_microbe_top(
+                operation, decision.top_count, decision.top_microbe, notices
+            )
         if decision.top_active_substances and decision.top_count is not None:
             return self._route_active_substances_top(operation, decision.top_count, notices)
         if decision.top_substance is not None and decision.top_count is not None:

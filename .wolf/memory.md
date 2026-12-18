@@ -2871,3 +2871,199 @@ description: chronological action log per session, consolidated weekly
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
 | 12:02 | Edited src/backend/ai/search.py | 1→6 lines | ~68 |
+| 12:05 | Edited src/backend/core/learning.py | 2→5 lines | ~52 |
+| 12:05 | Edited src/backend/core/learning.py | 14→15 lines | ~298 |
+| 12:05 | Edited src/backend/core/learning.py | 2→4 lines | ~45 |
+| 12:05 | Edited src/backend/core/learning.py | modified in() | ~30 |
+| 12:05 | Edited src/backend/core/learning.py | 2→5 lines | ~105 |
+| 12:05 | Edited src/backend/core/learning.py | 1→3 lines | ~35 |
+| 12:05 | Edited src/backend/core/learning.py | 2→3 lines | ~62 |
+| 12:06 | Created src/backend/migrations/100_substance_microbes.sql | — | ~1436 |
+| 12:06 | Created src/backend/ai/prompts/substance_microbes_system.md | — | ~316 |
+| 12:07 | Edited src/backend/config.py | modified _substances_model() | ~182 |
+| 12:07 | Edited src/backend/config.py | 2→3 lines | ~46 |
+| 12:07 | Edited src/backend/config.py | 1→2 lines | ~32 |
+| 12:07 | Edited src/backend/config.py | modified if() | ~116 |
+| 12:07 | Edited docker-compose.yaml | 1→2 lines | ~37 |
+| 12:08 | Created src/backend/ai/substance_microbes.py | — | ~2649 |
+| 12:08 | Created src/backend/ai/substance_microbe_repository.py | — | ~1482 |
+| 12:08 | Edited src/backend/ai/substance_microbe_repository.py | inline fix | ~7 |
+| 12:08 | Edited src/backend/ai/learning_control.py | 2→3 lines | ~25 |
+| 12:08 | Edited src/backend/ai/learning_control.py | modified _prompts() | ~198 |
+| 12:08 | Edited src/backend/ai/learning_control.py | added 1 import(s) | ~54 |
+| 12:08 | Edited src/backend/ai/learning_control.py | 2→3 lines | ~16 |
+| 12:09 | Edited src/scripts/build_knowledge.py | 4→5 lines | ~28 |
+| 12:09 | Edited src/scripts/build_knowledge.py | 9 → 10 | ~18 |
+| 12:09 | Edited src/scripts/build_knowledge.py | 2→2 lines | ~26 |
+| 12:09 | Edited src/scripts/build_knowledge.py | 9→10 lines | ~88 |
+| 12:09 | Edited src/scripts/build_knowledge.py | 4→4 lines | ~64 |
+| 12:09 | Edited src/scripts/build_knowledge.py | expanded (+7 lines) | ~171 |
+| 12:09 | Edited src/scripts/build_knowledge.py | 2→2 lines | ~18 |
+| 12:10 | Created src/scripts/knowledge_cloud.py | — | ~1949 |
+| 12:10 | Edited src/scripts/knowledge_substances_build.py | removed 146 lines | ~46 |
+| 12:10 | Edited src/scripts/knowledge_substances_build.py | 14→9 lines | ~68 |
+| 12:10 | Edited src/scripts/knowledge_substances_build.py | 3→3 lines | ~60 |
+| 12:10 | Edited src/scripts/knowledge_substances_build.py | inline fix | ~12 |
+| 12:10 | Edited src/scripts/knowledge_substances_build.py | modified handle() | ~28 |
+| 12:11 | Edited src/scripts/knowledge_substances_build.py | 3→3 lines | ~47 |
+| 12:11 | Edited src/scripts/knowledge_substances_build.py | inline fix | ~13 |
+| 12:11 | Edited src/scripts/knowledge_substances_build.py | modified handle() | ~29 |
+| 12:11 | Edited src/scripts/knowledge_substances_build.py | 3→3 lines | ~46 |
+| 12:11 | Edited src/scripts/knowledge_substances_build.py | inline fix | ~28 |
+| 12:11 | Edited src/scripts/knowledge_substances_build.py | inline fix | ~13 |
+| 12:11 | Edited src/backend/ai/substance_microbes.py | modified named() | ~96 |
+| 12:11 | Edited src/backend/ai/substance_microbes.py | modified _entries() | ~326 |
+| 12:12 | Created src/scripts/knowledge_microbes_build.py | — | ~2819 |
+| 12:12 | Edited src/scripts/knowledge_microbes_build.py | modified _unmatched() | ~22 |
+| 12:12 | Edited src/scripts/knowledge_microbes_build.py | inline fix | ~13 |
+| 12:12 | Edited src/backend/web/main.py | modified LearningStartRequest() | ~157 |
+| 12:12 | Edited src/backend/web/main.py | 9 → 10 | ~13 |
+| 12:13 | Edited src/backend/web/main.py | inline fix | ~29 |
+| 12:13 | Edited src/backend/web/main.py | modified LearningStopRequest() | ~31 |
+| 12:13 | Edited src/scripts/knowledge_formula.py | 2→2 lines | ~49 |
+| 12:13 | Edited src/scripts/knowledge_formula.py | 2→2 lines | ~48 |
+| 12:15 | Edited src/backend/resources/texts.ro.toml | 3→5 lines | ~44 |
+| 12:15 | Edited src/backend/resources/texts.ro.toml | 2→3 lines | ~30 |
+| 12:15 | Edited src/backend/resources/texts.ro.toml | 2→3 lines | ~31 |
+| 12:15 | Edited src/backend/resources/texts.ro.toml | 2→3 lines | ~75 |
+| 12:15 | Edited src/backend/resources/texts.ro.toml | 2→3 lines | ~37 |
+| 12:16 | Edited src/backend/resources/texts.en.toml | 3→5 lines | ~44 |
+| 12:16 | Edited src/backend/resources/texts.en.toml | 2→3 lines | ~29 |
+| 12:16 | Edited src/backend/resources/texts.en.toml | 2→3 lines | ~31 |
+| 12:16 | Edited src/backend/resources/texts.en.toml | 2→3 lines | ~72 |
+| 12:16 | Edited src/backend/resources/texts.en.toml | 2→3 lines | ~36 |
+| 12:16 | Edited src/backend/core/text_contract.py | 1→2 lines | ~31 |
+| 12:16 | Edited src/backend/core/text_contract.py | 1→2 lines | ~22 |
+| 12:16 | Edited src/backend/core/text_contract.py | 1→2 lines | ~26 |
+| 12:16 | Edited src/backend/core/text_contract.py | 1→2 lines | ~24 |
+| 12:16 | Edited src/backend/core/text_contract.py | 1→2 lines | ~28 |
+| 12:16 | Edited src/frontend/components/LearningControl.tsx | CSS: 9 | ~24 |
+| 12:16 | Edited src/frontend/components/LearningControl.tsx | CSS: microbes | ~44 |
+| 12:16 | Edited src/frontend/components/LearningControl.tsx | CSS: 9 | ~26 |
+| 12:16 | Edited src/frontend/components/LearningControl.tsx | modified in() | ~70 |
+| 12:16 | Edited src/frontend/components/LearningControl.tsx | 9 → 10 | ~26 |
+| 12:16 | Edited src/frontend/components/LearningControl.tsx | CSS: 10 | ~39 |
+| 12:16 | Edited src/frontend/components/LearningControl.tsx | CSS: 10 | ~32 |
+| 12:16 | Edited src/frontend/components/LearningControl.tsx | 1→2 lines | ~25 |
+| 12:16 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~8 |
+| 12:16 | Edited src/frontend/components/LearningNoticeBanner.tsx | 9 → 10 | ~8 |
+| 12:16 | Edited src/frontend/components/LearningNoticeBanner.tsx | CSS: 10 | ~34 |
+| 12:17 | Edited src/frontend/components/LearningNoticeBanner.tsx | CSS: microbes | ~31 |
+| 12:17 | Edited src/frontend/api/types.ts | 9 → 10 | ~15 |
+| 12:19 | Edited src/backend/core/contracts.py | modified SubstanceMicrobeKindCount() | ~557 |
+| 12:19 | Edited src/backend/core/conversation.py | 12→14 lines | ~101 |
+| 12:19 | Edited src/backend/core/conversation.py | 3→7 lines | ~128 |
+| 12:19 | Edited src/backend/web/dependencies.py | 2→3 lines | ~22 |
+| 12:19 | Edited src/backend/web/dependencies.py | 2→3 lines | ~23 |
+| 12:19 | Edited src/backend/web/dependencies.py | modified 9() | ~86 |
+| 12:20 | Created src/backend/ai/substance_microbe_view.py | — | ~3474 |
+| 12:20 | Edited src/backend/ai/substance_microbe_view.py | 3→1 lines | ~10 |
+| 12:20 | Edited src/backend/ai/substance_microbe_view.py | 6→10 lines | ~41 |
+| 12:20 | Edited src/backend/ai/substance_microbe_view.py | reduced (-8 lines) | ~13 |
+| 12:20 | Edited src/backend/ai/substance_microbe_view.py | 5→7 lines | ~61 |
+| 12:20 | Edited src/backend/ai/substance_microbe_view.py | inline fix | ~12 |
+| 12:20 | Edited src/backend/core/contracts.py | 5→7 lines | ~70 |
+| 12:20 | Edited src/backend/ai/substance_microbe_view.py | reduced (-6 lines) | ~36 |
+| 12:20 | Edited src/backend/ai/substance_microbe_view.py | modified _concerns() | ~95 |
+| 12:21 | Edited src/backend/ai/message_classification.py | 3→7 lines | ~146 |
+| 12:21 | Edited src/backend/ai/message_classification.py | 4→5 lines | ~40 |
+| 12:21 | Edited src/backend/ai/message_classification.py | 2→2 lines | ~50 |
+| 12:21 | Edited src/backend/ai/message_classification.py | "(?:(?P<word>level) l?(?P<" → "(?:(?P<word>level) l?(?P<" | ~24 |
+| 12:21 | Edited src/backend/ai/message_classification.py | modified explicit_knowledge_request() | ~233 |
+| 12:21 | Edited src/backend/ai/message_classification.py | added 1 import(s) | ~46 |
+| 12:21 | Edited src/backend/ai/message_classification.py | modified _top_microbe() | ~366 |
+| 12:21 | Edited src/backend/ai/message_classification.py | 3→6 lines | ~101 |
+| 12:22 | Edited src/backend/ai/message_classification.py | removed 4 lines | ~5 |
+| 12:22 | Edited src/backend/ai/message_classification.py | 2→6 lines | ~110 |
+| 12:22 | Edited src/backend/core/conversation.py | inline fix | ~19 |
+| 12:22 | Edited src/backend/core/conversation.py | expanded (+26 lines) | ~432 |
+| 12:22 | Edited src/backend/core/conversation.py | 2→6 lines | ~110 |
+| 12:22 | Edited src/backend/core/conversation.py | modified _route_microbe_top() | ~677 |
+| 12:23 | Edited src/backend/web/main.py | 2→7 lines | ~69 |
+| 12:23 | Edited src/backend/web/main.py | 2→4 lines | ~77 |
+| 12:23 | Edited src/backend/web/main.py | modified get_substance_microbes() | ~296 |
+| 12:25 | Edited src/backend/resources/texts.ro.toml | expanded (+14 lines) | ~238 |
+| 12:25 | Edited src/backend/resources/texts.en.toml | expanded (+14 lines) | ~238 |
+| 12:25 | Edited src/backend/resources/texts.ro.toml | expanded (+21 lines) | ~377 |
+| 12:25 | Edited src/backend/resources/texts.en.toml | expanded (+21 lines) | ~371 |
+| 12:25 | Edited src/backend/core/text_contract.py | expanded (+9 lines) | ~150 |
+| 12:25 | Edited src/backend/core/text_contract.py | expanded (+22 lines) | ~283 |
+| 12:26 | Edited src/frontend/api/types.ts | expanded (+62 lines) | ~586 |
+| 12:26 | Edited src/frontend/api/client.ts | 2→4 lines | ~28 |
+| 12:26 | Edited src/frontend/api/client.ts | added 3 condition(s) | ~161 |
+| 12:26 | Created src/frontend/components/SubstanceMicrobePanel.tsx | — | ~2185 |
+| 12:26 | Edited src/frontend/components/MessageBubble.tsx | added 1 import(s) | ~36 |
+| 12:26 | Edited src/frontend/components/MessageBubble.tsx | 2→4 lines | ~50 |
+| 12:26 | Edited src/frontend/styles.css | expanded (+6 lines) | ~164 |
+| 12:28 | Edited .claude/rules/learning-levels.md | 3→8 lines | ~222 |
+| 12:28 | Edited AGENTS.md | 2→3 lines | ~72 |
+| 12:28 | Edited AGENTS.md | 2→3 lines | ~75 |
+| 12:28 | Edited AGENTS.md | modified substances() | ~422 |
+| 12:28 | Edited AGENTS.md | 2→2 lines | ~56 |
+| 12:29 | Edited README.md | expanded (+10 lines) | ~921 |
+| 12:29 | Edited README.md | 1→2 lines | ~128 |
+| 12:29 | Edited README.md | 9 → 10 | ~12 |
+| 12:29 | Edited README.md | inline fix | ~60 |
+| 12:29 | Edited README.md | inline fix | ~55 |
+| 12:29 | Edited README.md | inline fix | ~15 |
+| 12:29 | Edited README.md | inline fix | ~58 |
+| 12:31 | Edited aiPlans/2026-12-18-nivel-l9-substante-si-microorganisme.md | 2→3 lines | ~80 |
+<!-- session:NDgxZWQxMjAtNzA4Yy00NTI5LTk4NjEtZTZkNzA1NTNhZWJi -->
+| 2026-12-18T10:39:11.808Z | Implemented level L9 (microorganisms of the L8 substances): migration 100 applied, build script, cloud request module shared with L8, repository and view, admin chat panel and top, learning card row, formula job moved from 9 to 10, docs | src/backend/core/learning.py,src/backend/migrations/100_substance_microbes.sql,src/scripts/knowledge_microbes_build.py,src/scripts/knowledge_cloud.py,src/backend/ai/substance_microbes.py,src/backend/ai/substance_microbe_view.py,src/frontend/components/SubstanceMicrobePanel.tsx | ruff, mypy and frontend typecheck pass; no tests run; not deployed, no L9 run yet |
+| 12:40 | Created src/backend/migrations/101_substance_microbes_names.sql | — | ~403 |
+| 12:40 | Edited src/backend/ai/substance_microbe_repository.py | 4→6 lines | ~64 |
+| 12:40 | Edited src/backend/ai/substance_microbe_repository.py | 5→5 lines | ~81 |
+| 12:40 | Edited src/backend/ai/substance_microbe_repository.py | 2→2 lines | ~26 |
+| 12:40 | Edited src/backend/ai/substance_microbe_repository.py | expanded (+9 lines) | ~311 |
+| 12:40 | Edited src/scripts/knowledge_microbes_build.py | inline fix | ~19 |
+| 12:40 | Edited src/backend/ai/substance_microbe_view.py | 6→3 lines | ~46 |
+| 12:40 | Edited src/backend/ai/substance_microbe_view.py | 7→5 lines | ~86 |
+| 12:41 | Edited README.md | inline fix | ~149 |
+| 13:23 | Edited src/backend/resources/texts.ro.toml | 2→4 lines | ~64 |
+| 13:23 | Edited src/backend/resources/texts.en.toml | 2→4 lines | ~64 |
+| 13:23 | Edited src/backend/core/text_contract.py | 1→3 lines | ~42 |
+| 13:23 | Edited src/frontend/components/Composer.tsx | 2→5 lines | ~84 |
+| 13:27 | Edited src/backend/ai/herb_substance_repository.py | 5→8 lines | ~72 |
+| 13:27 | Edited src/backend/ai/herb_substance_repository.py | 3→3 lines | ~67 |
+| 13:27 | Edited src/backend/ai/herb_substance_repository.py | 8→8 lines | ~100 |
+| 13:27 | Edited src/backend/ai/herb_substance_repository.py | 4→5 lines | ~50 |
+| 13:27 | Edited src/backend/core/contracts.py | 2→5 lines | ~73 |
+| 13:27 | Edited src/backend/ai/herb_substance_view.py | 3→4 lines | ~31 |
+| 13:27 | Edited src/backend/ai/herb_substance_view.py | count() → named() | ~127 |
+| 13:27 | Edited src/backend/ai/herb_substance_view.py | central_amount() → _content_order() | ~119 |
+| 13:27 | Edited src/backend/ai/herb_substance_view.py | modified _content_order() | ~93 |
+| 13:27 | Edited src/backend/core/conversation.py | expanded (+6 lines) | ~129 |
+| 13:27 | Edited src/backend/resources/texts.ro.toml | 3→4 lines | ~123 |
+| 13:27 | Edited src/backend/resources/texts.en.toml | 3→4 lines | ~115 |
+| 13:27 | Edited src/backend/core/text_contract.py | 1→2 lines | ~27 |
+| 13:32 | Edited src/backend/ai/substance_microbe_view.py | modified list_microbe_top() | ~116 |
+| 13:32 | Edited src/backend/ai/substance_microbe_view.py | 10→12 lines | ~175 |
+| 13:32 | Edited src/backend/ai/substance_microbe_view.py | added 1 import(s) | ~42 |
+| 13:51 | Created src/backend/migrations/102_microorganism_alias_hiv_1.sql | — | ~513 |
+
+## Session: 2026-12-18 13:56
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:01 | Edited src/backend/core/models.py | 2→4 lines | ~56 |
+| 14:01 | Edited src/backend/core/conversation.py | 2→3 lines | ~50 |
+| 14:01 | Edited src/backend/core/conversation.py | 2→3 lines | ~33 |
+| 14:01 | Edited src/backend/core/conversation.py | modified fullmatch() | ~428 |
+| 14:02 | Edited src/backend/core/conversation.py | expanded (+6 lines) | ~136 |
+| 14:02 | Edited src/backend/core/conversation.py | 1→3 lines | ~44 |
+| 14:02 | Edited src/frontend/components/HerbWarningsPanel.tsx | — | ~0 |
+| 14:02 | Edited src/backend/core/conversation.py | 5→9 lines | ~111 |
+| 14:02 | Edited src/backend/core/conversation.py | 5→7 lines | ~95 |
+| 14:02 | Edited src/backend/core/conversation.py | 5→9 lines | ~114 |
+| 14:02 | Edited src/backend/core/conversation.py | 2→6 lines | ~88 |
+| 14:02 | Edited src/backend/resources/texts.ro.toml | 2→3 lines | ~102 |
+| 14:02 | Edited src/backend/resources/texts.ro.toml | 2→3 lines | ~85 |
+| 14:02 | Edited src/backend/resources/texts.en.toml | 2→3 lines | ~98 |
+| 14:03 | Edited src/backend/resources/texts.en.toml | 2→3 lines | ~79 |
+| 14:03 | Edited src/backend/core/text_contract.py | 2→3 lines | ~32 |
+| 14:03 | Edited src/backend/core/text_contract.py | 2→3 lines | ~38 |
+
+## Session: 2026-12-18 14:07
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|

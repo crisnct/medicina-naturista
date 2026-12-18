@@ -1,5 +1,5 @@
-"""The learning window's job 9: the search score formula's evaluation (plan 2026-11-27, 8.5 and
-8.6, stage E13), run by `scripts.build_knowledge --level 9` on the host.
+"""The learning window's job 10: the search score formula's evaluation (plan 2026-11-27, 8.5 and
+8.6, stage E13), run by `scripts.build_knowledge --level 10` on the host.
 
 Two steps, each shown in the window: (1) the signals of the 120 labelled queries of tests/eval are
 computed once, with a formula that names every signal (the ranks do not depend on the formula);
@@ -49,7 +49,7 @@ FORMULA_SIGNALS = replace(ALL_SIGNALS, l5_questions=True)
 logger = logging.getLogger("naturist.knowledge")
 
 # The formula's job number in the learning queue (core.learning.FORMULA_LEVEL; it was 5 until the
-# loop of free hypotheses took that number).
+# loop of free hypotheses took that number, then 9 until level 9 did).
 LEVEL = FORMULA_LEVEL
 # The labelled queries are Romanian: the formula is one for every language, and the ranks do not
 # depend on the language of the report that cited a fragment.

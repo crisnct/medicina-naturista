@@ -16,6 +16,7 @@ from backend.core.contracts import (
     EstimateReportDuration,
     IdentifyCondition,
     ListActiveSubstancesTop,
+    ListMicrobeTop,
     ListSubstanceContentTop,
     ListSubstanceTop,
     ListTopHerbs,
@@ -30,6 +31,7 @@ from backend.core.contracts import (
     LookupKnowledgeLevel,
     LookupProductComposition,
     LookupSubstanceKnowledge,
+    LookupSubstanceMicrobes,
     ManageStudyCache,
     ReadLocalModels,
     RecommendReportOutput,
@@ -77,6 +79,9 @@ class Dependencies:
     top_substance_content: ListSubstanceContentTop | None = None
     top_active_substances: ListActiveSubstancesTop | None = None
     substance_knowledge: LookupSubstanceKnowledge | None = None
+    # Level 9 (administrator only): the chat's panel and the top against one microorganism.
+    substance_microbes: LookupSubstanceMicrobes | None = None
+    top_microbe_substances: ListMicrobeTop | None = None
     product_composition: LookupProductComposition | None = None
     herb_safety: LookupHerbSafety | None = None
     model_runtime: ReportModelRuntime | None = None

@@ -129,6 +129,8 @@ class MessageRouting:
     clarification: str = ""
     herb_choices: tuple[str, ...] = ()
     top_herb_choices: tuple[str, ...] = ()
+    # The substances of the last substances top, in the order shown; a number picks one.
+    top_substance_choices: tuple[str, ...] = ()
     top_count: int | None = None
     top_category: HerbCategory | None = None
     top_clarification: TopClarification | None = None

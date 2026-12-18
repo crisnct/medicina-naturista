@@ -137,6 +137,7 @@ def _top_product(rows: list[ActivityRow], in_sources: bool) -> SubstanceTopProdu
         "score": number_text(activity_score((row.percent_min, row.percent_max) for row in rows)),
         "inSources": in_sources,
         "substances": substances,
+        "answers": first.answers,
     }
 
 
@@ -200,10 +201,16 @@ def _resolve_substances(connection: Connection, run_id: int, asked: str) -> list
     ]
 
 
-# The products holding most of one substance, the largest central amount first, over every
-# category, with the substance's display name; only substances both answers named count (the
-# user, 2026-12-17). The name is None when the run does not know the substance, the list empty when
-# no product holds it that way; the whole result None when no level 8 run is published. For everyone.
+# The order of the products of a substance's top: both answers first, then the larger amount.
+def _content_order(row: ActivityRow) -> tuple[int, float]:
+    return -row.answers, -central_amount(row.percent_min, row.percent_max)
+
+
+# The products holding most of one substance, over every category, with the substance's display
+# name: first those both answers named (the user, 2026-12-17), then, marked, those only one answer
+# named (the user, 2026-12-18), each group by the largest central amount. The name is None when the
+# run does not know the substance, the list empty when no product holds it; the whole result None
+# when no level 8 run is published. For everyone.
 def list_substance_content_top(
     count: int, substance: str
 ) -> tuple[str | None, list[SubstanceTopProduct]] | None:
@@ -227,17 +234,14 @@ def list_substance_content_top(
             rows = content_rows(connection, run_id, keys)
     except (psycopg.Error, PoolTimeout):
         raise IndexUnavailable("INDEX_UNAVAILABLE") from None
-    # Two spellings of one substance may hold the same product: its larger amount counts.
+    # Two spellings of one substance may hold the same product: the row both answers named, then
+    # the larger amount, counts.
     best: dict[int, ActivityRow] = {}
     for row in rows:
         held = best.get(row.herb_id)
-        if held is None or central_amount(row.percent_min, row.percent_max) > central_amount(
-            held.percent_min, held.percent_max
-        ):
+        if held is None or _content_order(row) < _content_order(held):
             best[row.herb_id] = row
-    ranked = sorted(
-        best.values(), key=lambda row: (-central_amount(row.percent_min, row.percent_max), row.ro)
-    )
+    ranked = sorted(best.values(), key=lambda row: (*_content_order(row), row.ro))
     # The title names the substance as the request spelled it (the stored Romanian name of a
     # substance is sometimes misspelled, "cvercetina").
     return " ".join(substance.split()), [_top_product([row], False) for row in ranked[:count]]

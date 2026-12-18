@@ -58,10 +58,12 @@ const LEVEL_NAMES = {
   6: "interface.learning_level_6",
   7: "interface.learning_level_7",
   8: "interface.learning_level_8",
+  9: "interface.learning_level_9",
 } as const;
 const PHASE_LABELS = {
   substances: "interface.learning_phase_substances",
   activities: "interface.learning_phase_activities",
+  microbes: "interface.learning_phase_microbes",
   storing: "interface.learning_phase_storing",
   extracting: "interface.learning_phase_extracting",
   embedding: "interface.learning_phase_embedding",
@@ -93,7 +95,8 @@ const PHASE_UNITS = {
 // The unit a level counts, when it is not fragments.
 const LEVEL_UNITS: Partial<Record<number,
   "interface.learning_units_dossiers" | "interface.learning_units_themes" | "interface.learning_units_candidates"
-  | "interface.learning_units_files" | "interface.learning_units_requests" | "interface.learning_units_products">> = {
+  | "interface.learning_units_files" | "interface.learning_units_requests" | "interface.learning_units_products"
+  | "interface.learning_units_substances">> = {
   0: "interface.learning_units_files",
   1: "interface.learning_units_requests",
   2: "interface.learning_units_requests",
@@ -101,6 +104,7 @@ const LEVEL_UNITS: Partial<Record<number,
   5: "interface.learning_units_themes",
   6: "interface.learning_units_candidates",
   8: "interface.learning_units_products",
+  9: "interface.learning_units_substances",
 };
 // The steps a level prepares before it counts a unit (level 4: its dossiers' inputs; level 5: the
 // grouping into themes), in order, and the unit of the steps that count what they do.
@@ -164,13 +168,13 @@ const COUNTED_PHASE_UNITS: Record<number, Record<string, UnitKey>> = {
 const WORKING = new Set(["running", "stopping", "paused_for_report"]);
 // The search formula's evaluation runs as an internal job number (core.learning.FORMULA_LEVEL),
 // higher than every level so it stays last in the queue.
-const FORMULA_LEVEL = 9;
+const FORMULA_LEVEL = 10;
 // The order the levels run in (core.learning.LEVEL_ORDER): L8 reads only the catalog and runs
-// after L2, though its row comes last.
-const LEVEL_ORDER = [0, 1, 2, 8, 3, 4, 5, 6, 7];
+// after L2, L9 reads L8 and follows it, though their rows come last.
+const LEVEL_ORDER = [0, 1, 2, 8, 9, 3, 4, 5, 6, 7];
 // The level that reads the index fragments and extracts the facts (core.learning.FACTS_LEVEL).
 const FACTS_LEVEL = 3;
-// The unit of each level's dataset sizes; the formula job (9) counts labelled queries.
+// The unit of each level's dataset sizes; the formula job (10) counts labelled queries.
 const DATASET_UNITS = {
   0: "interface.learning_dataset_units_0",
   1: "interface.learning_dataset_units_1",
@@ -181,7 +185,8 @@ const DATASET_UNITS = {
   6: "interface.learning_dataset_units_6",
   7: "interface.learning_dataset_units_7",
   8: "interface.learning_dataset_units_8",
-  9: "interface.learning_dataset_units_formula",
+  9: "interface.learning_dataset_units_9",
+  10: "interface.learning_dataset_units_formula",
 } as const;
 // The dataset size the admin chose per level (plan 2026-12-08), kept in this browser: {"3": 2000}.
 // A level without one runs on all its data.
@@ -270,7 +275,7 @@ function readDatasetChoices(): DatasetChoices {
     const raw: unknown = JSON.parse(localStorage.getItem(DATASET_KEY) ?? "{}");
     if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return {};
     return Object.fromEntries(Object.entries(raw)
-      .filter(([level, size]) => /^([3-7]|9)$/.test(level) && Number.isInteger(size) && size > 0)
+      .filter(([level, size]) => /^([3-7]|10)$/.test(level) && Number.isInteger(size) && size > 0)
       .map(([level, size]) => [Number(level), size as number]));
   } catch {
     return {};
@@ -426,7 +431,8 @@ const LATER_PHASES: Record<number, string[]> = {
   5: ["naming", "rules", "patterns"],
   6: ["generating", "deriving", "embedding"],
   8: ["substances", "activities", "storing"],
-  9: ["collecting", "evaluating"],
+  9: ["microbes", "storing"],
+  10: ["collecting", "evaluating"],
 };
 // The phases in which a level reads its inputs step by step (the steps are reported separately).
 const PREPARING = new Set(["preparing", "grouping", "discovering"]);

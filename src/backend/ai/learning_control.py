@@ -34,6 +34,7 @@ from backend.ai.knowledge_l3 import prompt_sha256 as theme_prompt_sha256
 from backend.ai.knowledge_l4 import prompt_sha256 as discovery_prompt_sha256
 from backend.ai.knowledge_l5 import prompt_sha256 as dream_prompt_sha256
 from backend.ai.model_runtime import VllmRuntime
+from backend.ai.substance_microbes import prompt_sha256 as microbes_prompt_sha256
 from backend.config import Settings, knowledge_languages
 from backend.core.errors import ApplicationError
 from backend.core.ingestion import PendingSource
@@ -43,6 +44,7 @@ from backend.core.learning import (
     FORMULA_LEVEL,
     INDEX_LEVEL,
     LEVELS,
+    MICROBES_LEVEL,
     SUBSTANCES_LEVEL,
     BuildJobs,
     EmbedLoadState,
@@ -206,6 +208,7 @@ def knowledge_models(settings: Settings) -> dict[int, str]:
         6: settings.knowledge_l6_model,
         7: settings.knowledge_l7_model,
         8: settings.knowledge_l8_model,
+        9: settings.knowledge_l9_model,
     }
 
 
@@ -231,11 +234,21 @@ class LearningControl:
         self._meter = meter
         self._embed_meter = embed_meter
 
-    # Level 8's hash covers the catalog products it asks about, which only the snapshot knows; with
-    # a catalog that cannot be read it stays unknown and is not compared.
+    # Level 8's hash covers the catalog products it asks about, and level 9's the microorganism
+    # catalog it matches names to, which only the snapshot knows; with a catalog that cannot be
+    # read it stays unknown and is not compared.
     def _prompts(self, snapshot: LearningSnapshot) -> dict[tuple[int, str], str]:
         catalog = snapshot.substances_catalog
+        microbes = snapshot.microbe_catalog
         return {
+            **(
+                {
+                    (MICROBES_LEVEL, language): microbes_prompt_sha256(microbes)
+                    for language in self._languages
+                }
+                if microbes is not None
+                else {}
+            ),
             **(
                 {
                     (SUBSTANCES_LEVEL, language): substances_prompt_sha256(catalog)

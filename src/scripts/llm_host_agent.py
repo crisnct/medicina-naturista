@@ -118,19 +118,20 @@ COLIBRI_PREFILL_WORKSPACE_MIB = 64
 # The knowledge build. It watches the stop file (knowledge_stop_file) and, once it appears,
 # finishes its requests in flight, stops the model servers it started, pauses its run and exits
 # with 130.
-# Levels 0-8 are built by the knowledge build; 9 is the search formula's
+# Levels 0-9 are built by the knowledge build; 10 is the search formula's
 # evaluation (same script, same queue;
 # core.learning.FORMULA_LEVEL). Level 7 is a loop that runs until stopped (plan 2026-12-08, L5): it
 # always waits last in the queue, and it gives its place to any other level started while it runs
 # (D5): the agent stops it between two iterations, runs the others, then queues it again.
 SAFETY_LEVEL = 2
 FACTS_LEVEL = 3
-KNOWLEDGE_LEVELS = frozenset({0, 1, 2, 3, 4, 5, 6, 7, 8, 9})
+KNOWLEDGE_LEVELS = frozenset({0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10})
 LOOP_LEVEL = 7
 # The order the levels run in (core.learning.LEVEL_ORDER, repeated here because the agent imports
 # nothing of the application): level 8, the products' substances, reads only the catalog and comes
-# after level 2 (plan 2026-12-15).
-LEVEL_ORDER = (0, 1, 2, 8, 3, 4, 5, 6, 7)
+# after level 2 (plan 2026-12-15); level 9, their microorganisms, reads level 8 and follows it
+# (plan 2026-12-18).
+LEVEL_ORDER = (0, 1, 2, 8, 9, 3, 4, 5, 6, 7)
 # The levels a stopped level takes with it from the queue (those after it in the order); level 7
 # and the formula take none (nothing builds on them).
 _DEPENDENTS = {
@@ -1825,7 +1826,7 @@ def _clear_stop_file() -> None:
 
 
 # The body of POST /knowledge/start ({"levels", "paused", "confirm_removal", "sizes", "caution"}) and
-# /knowledge/stop ({"levels"}): distinct levels 0-8 and the formula 9, and the sizes of some of the levels started
+# /knowledge/stop ({"levels"}): distinct levels 0-9 and the formula 10, and the sizes of some of the levels started
 # ({"1": 2000}, each at least 1); anything else is refused.
 def parse_knowledge(
     body: bytes, *, start: bool

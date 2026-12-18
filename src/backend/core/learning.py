@@ -33,23 +33,27 @@ THEMES_LEVEL = 5
 LINKS_LEVEL = 6
 DREAMS_LEVEL = 7
 SUBSTANCES_LEVEL = 8
+# 9 the microorganisms each of those substances acts against (plan 2026-12-18); like level 8 it
+# keeps its data in its own tables.
+MICROBES_LEVEL = 9
 # Level 7 ("visare si tribunal", plan 2026-12-08) is a loop that runs until the admin stops it: it is
 # started on its own (never by "start all"), waits last in the queue and gives its place to any
 # other level started while it runs (D5; the host agent does it).
-LEVELS = (0, 1, 2, 3, 4, 5, 6, 7, 8)
+LEVELS = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9)
 # The levels scripts/build_knowledge.py can build; another level is shown, but not started.
-IMPLEMENTED_LEVELS = (0, 1, 2, 3, 4, 5, 6, 7, 8)
+IMPLEMENTED_LEVELS = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9)
 LOOP_LEVEL = 7
 # The order the levels start and run in, which is the chain a start follows (each level needs the
 # one before it here). Level 8 reads only the catalog and comes after level 2, not after level 7;
-# the host agent's queue keeps the same order (scripts.llm_host_agent.LEVEL_ORDER).
-LEVEL_ORDER = (0, 1, 2, 8, 3, 4, 5, 6, 7)
+# level 9 reads level 8 and follows it; the host agent's queue keeps the same order
+# (scripts.llm_host_agent.LEVEL_ORDER).
+LEVEL_ORDER = (0, 1, 2, 8, 9, 3, 4, 5, 6, 7)
 # The search formula's evaluation (plan 8.5, stage E13) is a job of the same queue after the levels,
-# `build_knowledge --level 9`; it builds no knowledge, so it needs no lower level and has no run in
+# `build_knowledge --level 10`; it builds no knowledge, so it needs no lower level and has no run in
 # knowledge_runs (migration 059 has its own table). It kept number 5 until the loop claimed it
-# (migration 061); the value is an internal job id, higher than every level so it stays last in
-# the queue.
-FORMULA_LEVEL = 9
+# (migration 061) and number 9 until level 9 took it (plan 2026-12-18); the value is an internal
+# job id, higher than every level so it stays last in the queue.
+FORMULA_LEVEL = 10
 JOB_LEVELS = (*LEVELS, FORMULA_LEVEL)
 # Statuses of an unfinished full run, which the next start of its level continues.
 UNFINISHED_STATUSES = frozenset({"queued", "running", "paused", "stopping", "failed"})
@@ -93,6 +97,8 @@ DATASET_SIZES: Mapping[int, tuple[int, ...]] = {
     7: (3, 10, 30),
     # Level 8 counts products; one request holds 25 of them.
     SUBSTANCES_LEVEL: (25, 100, 500),
+    # Level 9 counts substances; one request holds 40 of them.
+    MICROBES_LEVEL: (40, 200, 800),
     # The formula's sizes are probes: only an evaluation on all the queries proposes a formula.
     FORMULA_LEVEL: (20, 60),
 }
@@ -283,7 +289,8 @@ class LearningSnapshot:
     # its prompt hash; None when the catalog cannot be read.
     substances_catalog: str | None = None
     # The hash of the microbe catalog level 3 reads (ai.knowledge_microbes.catalog_hash), part of
-    # the consolidation version of a language with node kinds; None leaves it out.
+    # the consolidation version of a language with node kinds and of level 9's prompt hash; None
+    # leaves it out.
     microbe_catalog: str | None = None
 
 
@@ -587,7 +594,7 @@ def _consolidation_outdated(run: KnowledgeRun, versions: Mapping[str, str] | Non
 # 2026-12-11, P2) and for the substances, which do not depend on the language (plan 2026-12-15,
 # A8), and the knowledge languages for the others.
 def level_languages(level: int, languages: Sequence[Language]) -> Sequence[Language]:
-    if level in (POSITIVE_LEVEL, SUBSTANCES_LEVEL):
+    if level in (POSITIVE_LEVEL, SUBSTANCES_LEVEL, MICROBES_LEVEL):
         return (RANKING_LANGUAGE,)
     return LANGUAGES if level < FACTS_LEVEL else languages
 
@@ -706,6 +713,9 @@ DEPENDENCIES: dict[int, Dependencies] = {
         published=(SAFETY_LEVEL, SUBSTANCES_LEVEL),
     ),
     LOOP_LEVEL: Dependencies(runs=LOOP_LOWER_RUNS, published=(SAFETY_LEVEL, SUBSTANCES_LEVEL)),
+    # The published level 8 it was asked about; its other input, the microorganism catalog, is
+    # part of its prompt hash (plan 2026-12-18, A4). No level reads level 9, so it outdates none.
+    MICROBES_LEVEL: Dependencies(runs=(("l8_run_id", SUBSTANCES_LEVEL),)),
 }
 
 
@@ -1134,7 +1144,7 @@ def _level_dataset(
     if (
         not changed
         and sized is not None
-        and (POSITIVE_LEVEL <= level <= LINKS_LEVEL or level == SUBSTANCES_LEVEL)
+        and (POSITIVE_LEVEL <= level <= LINKS_LEVEL or level in (SUBSTANCES_LEVEL, MICROBES_LEVEL))
     ):
         work, units = sized.work_seconds, sized.data_units
         own = sized.counters.get("preparing_seconds")

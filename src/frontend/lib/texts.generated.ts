@@ -480,6 +480,36 @@ export const TEXT_PARAMETERS = {
     "visible_count"
   ],
   "interface.knowledge_empty": [],
+  "interface.substance_microbes_title": [],
+  "interface.substance_microbes_summary": [
+    "date",
+    "links",
+    "microorganisms",
+    "model",
+    "substances"
+  ],
+  "interface.substance_microbes_notice": [],
+  "interface.substance_microbes_unmatched": [
+    "count"
+  ],
+  "interface.substance_microbes_kind_bacterium": [],
+  "interface.substance_microbes_kind_fungus": [],
+  "interface.substance_microbes_kind_virus": [],
+  "interface.substance_microbes_none_bacterium": [],
+  "interface.substance_microbes_none_fungus": [],
+  "interface.substance_microbes_none_virus": [],
+  "interface.substance_microbes_unanswered": [],
+  "interface.substance_microbes_no_match": [],
+  "interface.substance_microbes_score": [
+    "score"
+  ],
+  "interface.substance_microbes_subject_substance": [
+    "name"
+  ],
+  "interface.substance_microbes_subject_microbe": [
+    "name"
+  ],
+  "interface.substance_microbes_search_label": [],
   "interface.knowledge_kind_claim": [],
   "interface.knowledge_kind_question": [],
   "interface.knowledge_kind_fact": [],
@@ -697,6 +727,8 @@ export const TEXT_PARAMETERS = {
   "interface.example_top_flu_query": [],
   "interface.example_top_antibacterial_label": [],
   "interface.example_top_antibacterial_query": [],
+  "interface.example_top_microbe_label": [],
+  "interface.example_top_microbe_query": [],
   "interface.example_top_citral_label": [],
   "interface.example_top_citral_query": [],
   "interface.example_top_substances_label": [],
@@ -863,6 +895,9 @@ export const TEXT_PARAMETERS = {
   "interface.learning_dataset_units_8": [
     "count"
   ],
+  "interface.learning_dataset_units_9": [
+    "count"
+  ],
   "interface.learning_dataset_units_formula": [
     "count"
   ],
@@ -889,6 +924,7 @@ export const TEXT_PARAMETERS = {
   "interface.learning_level_6": [],
   "interface.learning_level_7": [],
   "interface.learning_level_8": [],
+  "interface.learning_level_9": [],
   "interface.learning_formula_title": [],
   "interface.learning_status_not_implemented": [],
   "interface.learning_status_running": [],
@@ -951,6 +987,7 @@ export const TEXT_PARAMETERS = {
   "interface.learning_phase_safety": [],
   "interface.learning_phase_substances": [],
   "interface.learning_phase_activities": [],
+  "interface.learning_phase_microbes": [],
   "interface.learning_phase_storing": [],
   "interface.learning_units_substances": [
     "done",
@@ -1170,6 +1207,7 @@ export const TEXT_PARAMETERS = {
   "interface.learning_now_level_6": [],
   "interface.learning_now_level_7": [],
   "interface.learning_now_level_8": [],
+  "interface.learning_now_level_9": [],
   "interface.learning_now_formula": [],
   "interface.learning_now_stopping": [],
   "interface.learning_now_paused": [],
@@ -1197,6 +1235,7 @@ export const TEXT_PARAMETERS = {
   "interface.learning_now_step_safety": [],
   "interface.learning_now_step_substances": [],
   "interface.learning_now_step_activities": [],
+  "interface.learning_now_step_microbes": [],
   "interface.learning_now_step_storing": [],
   "interface.learning_now_step_extracting": [],
   "interface.learning_now_step_consolidating": [],

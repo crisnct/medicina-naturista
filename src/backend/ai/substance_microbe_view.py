@@ -1,0 +1,341 @@
+"""What the chat shows of the published level 9 run (plan 2026-12-18): the panel of every bioactive
+substance with the microorganisms a model says it acts against and their scores, and the top of the
+substances against one microorganism.
+
+All of it is a model's knowledge and is labelled so where it is shown; none of it is evidence. Both
+are the administrator's alone (decision D5): the callers refuse everyone else before they get here.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
+from dataclasses import dataclass
+from typing import Any, Literal, TypedDict
+
+from psycopg import Connection
+
+from backend.ai import db
+from backend.ai.herb_substance_repository import active_run as substances_active_run
+from backend.ai.herb_substances import substance_key
+from backend.ai.knowledge_microbes import GERM_KINDS
+from backend.ai.substance_microbe_repository import active_run
+from backend.ai.substance_microbes import normalize_name
+from backend.core.contracts import (
+    MicrobeTop,
+    MicrobeTopEntry,
+    SubstanceMicrobeKindCount,
+    SubstanceMicrobeOverview,
+    SubstanceMicrobeSubject,
+)
+from backend.core.errors import ApplicationError
+from backend.core.operation_context import remaining_timeout
+from backend.core.texts import tr
+
+# The substances one page of the panel holds.
+PAGE_SIZE = 20
+# The kinds of the groups of a card, in the order they are shown, and the list of the model's
+# answer each one comes from.
+KINDS = ("bacterium", "fungus", "virus")
+_LISTED = {"bacterium": "antibacterial", "fungus": "antifungal", "virus": "antiviral"}
+_SUBJECT_PREFIXES = ("substance:", "microbe:")
+
+
+class MicrobeLink(TypedDict):
+    id: int
+    name: str
+    score: int
+
+
+class MicrobeGroup(TypedDict):
+    kind: str
+    # none: the model wrote 0 (the substance is not antibacterial, antifungal or antiviral);
+    # unanswered: no valid answer came; listed: the model named microorganisms (`microbes` holds
+    # those the catalog knows, which may be none).
+    state: Literal["none", "unanswered", "listed"]
+    microbes: list[MicrobeLink]
+
+
+class SubstanceMicrobeCard(TypedDict):
+    key: str
+    nameRo: str
+    nameEn: str
+    groups: list[MicrobeGroup]
+
+
+class SubstanceMicrobePage(TypedDict):
+    total: int
+    nextOffset: int | None
+    items: list[SubstanceMicrobeCard]
+
+
+@dataclass(frozen=True)
+class MicrobeLinkRow:
+    id: int
+    kind: str
+    name: str
+    score: int
+
+
+@dataclass(frozen=True)
+class _Subject:
+    key: str
+    name_en: str
+    name_ro: str
+    answered: bool
+    listed: frozenset[str]
+    links: tuple[MicrobeLinkRow, ...]
+
+    @property
+    def title(self) -> str:
+        return self.name_ro or self.name_en
+
+
+@contextmanager
+def _read() -> Iterator[Connection]:
+    with (
+        db.get_pool().connection(timeout=remaining_timeout(5.0)) as connection,
+        connection.transaction(),
+    ):
+        connection.execute(
+            "SELECT set_config('statement_timeout', %s, true)",
+            (str(max(1, int(remaining_timeout(10.0) * 1000))),),
+        )
+        yield connection
+
+
+def _stale() -> ApplicationError:
+    return ApplicationError("KNOWLEDGE_STALE", tr("errors.knowledge_stale"), 409)
+
+
+# Every substance of a run with its links, in the panel's order: the most links first (A13), the
+# substances the model answered 0 for, and those without an answer, at the tail; the name decides
+# between equals.
+def _subjects(connection: Connection, run_id: int) -> list[_Subject]:
+    rows = connection.execute(
+        """
+        SELECT substance_key, name_en, name_ro, answered, antibacterial, antifungal, antiviral
+        FROM substance_microbe_subjects
+        WHERE run_id = %s
+        """,
+        (run_id,),
+    ).fetchall()
+    links: dict[str, list[MicrobeLinkRow]] = {}
+    for key, microbe_id, kind, name, score in connection.execute(
+        """
+        SELECT e.substance_key, m.id, m.kind, m.name, e.score
+        FROM substance_microbe_effects e JOIN microorganisms m ON m.id = e.microorganism_id
+        WHERE e.run_id = %s
+        """,
+        (run_id,),
+    ).fetchall():
+        links.setdefault(str(key), []).append(
+            MicrobeLinkRow(int(microbe_id), str(kind), str(name), int(score))
+        )
+    subjects = [
+        _Subject(
+            str(key),
+            str(name_en),
+            str(name_ro),
+            bool(answered),
+            frozenset(
+                kind for kind, flag in zip(KINDS, (bacteria, fungi, viruses), strict=True) if flag
+            ),
+            tuple(sorted(links.get(str(key), []), key=lambda row: (-row.score, row.name))),
+        )
+        for key, name_en, name_ro, answered, bacteria, fungi, viruses in rows
+    ]
+    subjects.sort(key=lambda subject: (-len(subject.links), subject.name_en))
+    return subjects
+
+
+# The microorganism a name is, exactly by name or alias after normalization (A14); None for a name
+# the catalog does not know or two microorganisms share.
+def _find_microbe(connection: Connection, text: str) -> tuple[int, str, str] | None:
+    key = normalize_name(text)
+    if not key:
+        return None
+    rows = connection.execute(
+        """
+        SELECT DISTINCT m.id, m.name, m.kind
+        FROM microorganisms m LEFT JOIN microorganism_aliases a ON a.microorganism_id = m.id
+        WHERE m.kind = ANY(%s) AND (lower(m.name) = %s OR a.name = %s)
+        """,
+        (list(GERM_KINDS), key, key),
+    ).fetchall()
+    return (int(rows[0][0]), str(rows[0][1]), str(rows[0][2])) if len(rows) == 1 else None
+
+
+# What "nivelul L9 despre X" names: a substance of the run, else a catalog microorganism, else free
+# text that filters the cards (so the request is never refused).
+def _subject(
+    connection: Connection, text: str, subjects: Sequence[_Subject]
+) -> tuple[SubstanceMicrobeSubject | None, str | None]:
+    wanted = substance_key(text)
+    for subject in subjects:
+        if wanted in (subject.key, substance_key(subject.name_ro)):
+            return {
+                "key": f"substance:{subject.key}",
+                "name": subject.title,
+                "type": "substance",
+            }, None
+    microbe = _find_microbe(connection, text)
+    if microbe is not None:
+        return {"key": f"microbe:{microbe[0]}", "name": microbe[1], "type": "microbe"}, None
+    return None, " ".join(text.split())
+
+
+def _kind_counts(subjects: Sequence[_Subject]) -> list[SubstanceMicrobeKindCount]:
+    return [
+        {"kind": kind, "count": sum(any(link.kind == kind for link in s.links) for s in subjects)}
+        for kind in KINDS
+    ]
+
+
+def _run(connection: Connection) -> tuple[int, str, Any, dict[str, Any]] | None:
+    run_id = active_run(connection)
+    if run_id is None:
+        return None
+    row = connection.execute(
+        "SELECT model, published_utc, counters FROM knowledge_runs WHERE run_id = %s", (run_id,)
+    ).fetchone()
+    assert row is not None
+    return run_id, str(row[0]), row[1], dict(row[2])
+
+
+# The panel's header: the run, its figures and the filter a subject or text gives. Without a
+# published level 9 run, "not_built".
+def substance_microbes_overview(subject_text: str | None) -> SubstanceMicrobeOverview:
+    with _read() as connection:
+        run = _run(connection)
+        if run is None:
+            return {"status": "not_built"}
+        run_id, model, published, counters = run
+        subjects = _subjects(connection, run_id)
+        subject, query = (
+            _subject(connection, subject_text, subjects) if subject_text else (None, None)
+        )
+    microbes = {link.id for subject_ in subjects for link in subject_.links}
+    overview: SubstanceMicrobeOverview = {
+        "status": "ready",
+        "version": str(run_id),
+        "substancesCount": len(subjects),
+        "linksCount": sum(len(item.links) for item in subjects),
+        "microorganismsCount": len(microbes),
+        "publishedUtc": published.isoformat() if published is not None else None,
+        "model": model,
+        "kinds": _kind_counts(subjects),
+        "subject": subject,
+        "query": query,
+    }
+    unmatched = counters.get("names_unmatched")
+    if isinstance(unmatched, int):
+        overview["unmatchedNames"] = unmatched
+    return overview
+
+
+def _group(subject: _Subject, kind: str) -> MicrobeGroup:
+    if not subject.answered:
+        state: Literal["none", "unanswered", "listed"] = "unanswered"
+    else:
+        state = "listed" if kind in subject.listed else "none"
+    return {
+        "kind": kind,
+        "state": state,
+        "microbes": [
+            {"id": link.id, "name": link.name, "score": link.score}
+            for link in subject.links
+            if link.kind == kind
+        ],
+    }
+
+
+# Whether a card is the named substance, or has a link to the named microorganism.
+def _concerns(subject: _Subject, scope: str, value: str) -> bool:
+    if scope == "substance":
+        return subject.key == value
+    return any(str(link.id) == value for link in subject.links)
+
+
+def _matches(subject: _Subject, query: str) -> bool:
+    wanted = normalize_name(query)
+    names = [subject.name_en, subject.name_ro, *(link.name for link in subject.links)]
+    return any(wanted in normalize_name(name) for name in names)
+
+
+# One page of the cards, read from the run the message named; a newer publication makes it stale.
+def substance_microbes_page(
+    version: str,
+    *,
+    offset: int,
+    kind: str | None = None,
+    subject: str | None = None,
+    query: str | None = None,
+) -> SubstanceMicrobePage:
+    with _read() as connection:
+        run = _run(connection)
+        if run is None or str(run[0]) != version:
+            raise _stale()
+        subjects = _subjects(connection, run[0])
+    chosen = subjects
+    if subject is not None and subject.startswith(_SUBJECT_PREFIXES):
+        scope, _, value = subject.partition(":")
+        chosen = [item for item in chosen if _concerns(item, scope, value)]
+    if kind in KINDS:
+        chosen = [item for item in chosen if any(link.kind == kind for link in item.links)]
+    if query:
+        chosen = [item for item in chosen if _matches(item, query)]
+    window = chosen[offset : offset + PAGE_SIZE]
+    end = offset + len(window)
+    return {
+        "total": len(chosen),
+        "nextOffset": end if end < len(chosen) else None,
+        "items": [
+            {
+                "key": item.key,
+                "nameRo": item.name_ro,
+                "nameEn": item.name_en,
+                "groups": [_group(item, group) for group in KINDS],
+            }
+            for item in window
+        ],
+    }
+
+
+# The substances with the highest score against one microorganism, the best first and the name
+# deciding between equals; a score of 0 never counts (D7), and neither does a substance that no
+# product of the catalog holds in the published level 8 (the user, 2026-12-18): one a plant
+# "contains" is one the plants' top by that substance can find.
+def list_microbe_top(count: int, name: str) -> MicrobeTop:
+    if type(count) is not int or not 1 <= count <= 10000:
+        raise ValueError("INVALID_HERB_TOP_COUNT")
+    with _read() as connection:
+        run_id = active_run(connection)
+        if run_id is None:
+            return {"status": "not_built", "name": name, "kind": "", "total": 0, "entries": []}
+        microbe = _find_microbe(connection, name)
+        if microbe is None:
+            return {"status": "unknown", "name": name, "kind": "", "total": 0, "entries": []}
+        rows = connection.execute(
+            """
+            SELECT s.name_ro, s.name_en, e.score
+            FROM substance_microbe_effects e
+            JOIN substance_microbe_subjects s USING (run_id, substance_key)
+            WHERE e.run_id = %s AND e.microorganism_id = %s AND e.score > 0
+              AND EXISTS (SELECT 1 FROM herb_substance_contents k
+                          WHERE k.run_id = %s AND k.substance_key = e.substance_key)
+            ORDER BY e.score DESC, s.name_ro, s.name_en
+            """,
+            (run_id, microbe[0], substances_active_run(connection)),
+        ).fetchall()
+    entries: list[MicrobeTopEntry] = [
+        {"name_ro": str(ro), "name_en": str(en), "score": int(score)}
+        for ro, en, score in rows[:count]
+    ]
+    return {
+        "status": "ready" if rows else "no_data",
+        "name": microbe[1],
+        "kind": microbe[2],
+        "total": len(rows),
+        "entries": entries,
+    }

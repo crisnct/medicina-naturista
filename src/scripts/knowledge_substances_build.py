@@ -15,16 +15,11 @@ from __future__ import annotations
 import logging
 import random
 import time
-from collections.abc import Callable, Sequence
-from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
-from dataclasses import dataclass
+from collections.abc import Sequence
 from typing import Any
-
-import httpx
 
 from backend.ai.herb_substance_repository import SubstanceRepository
 from backend.ai.herb_substances import (
-    MAX_OUTPUT_TOKENS,
     PRODUCTS_PER_REQUEST,
     SAMPLES,
     SUBSTANCES_PER_REQUEST,
@@ -57,7 +52,7 @@ from backend.config import Settings
 from backend.core.errors import ApplicationError
 from backend.core.language import RANKING_LANGUAGE
 from backend.core.learning import SUBSTANCES_LEVEL, dataset_counters
-from backend.core.report_models import REPORT_MODELS
+from scripts.knowledge_cloud import CloudBuild, CloudClient, CloudJob, chunks
 from scripts.knowledge_signals import BuildStopped, StopSignal
 
 logger = logging.getLogger("naturist.knowledge")
@@ -65,149 +60,9 @@ logger = logging.getLogger("naturist.knowledge")
 LEVEL = SUBSTANCES_LEVEL
 # The control row's language; the data does not depend on it (A8).
 LANGUAGE = RANKING_LANGUAGE
-# Requests in flight at once.
-WORKERS = 4
-# Seconds between two writes of the progress.
-PROGRESS_SECONDS = 5.0
-# A request of 25 products answers in under 20 s; one that takes minutes is lost.
-REQUEST_TIMEOUT = httpx.Timeout(180.0, connect=10.0)
-# A refused or failed request (the provider's limit, a server error, the network) is sent again
-# after these seconds; then the run fails and the next start continues it from the cache.
-RETRY_SECONDS = (5.0, 20.0)
-RETRY_STATUSES = frozenset({408, 409, 429, 500, 502, 503, 504})
 # The choice of a run on part of the products (--size): reproducible, so a bigger size holds a
 # smaller one's products.
 SIZE_SEED = 20261215
-
-
-@dataclass
-class _Client:
-    """The model's Responses API: one JSON object per request, no reasoning (the user's decision
-    D12). Only the key's presence is ever logged."""
-
-    settings: Settings
-    model: str
-
-    def ask(self, system: str, user: str) -> tuple[str, dict[str, Any]]:
-        payload = {
-            "model": REPORT_MODELS[self.settings.knowledge_l8_model].model,
-            "reasoning": {"effort": "none"},
-            "input": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-            "text": {"format": {"type": "json_object"}},
-            "max_output_tokens": MAX_OUTPUT_TOKENS,
-        }
-        headers = {
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {self.settings.deepseek_api_key()}",
-        }
-        url = f"{self.settings.deepseek_api_base}/responses"
-        failure = ""
-        for delay in (*RETRY_SECONDS, None):
-            try:
-                response = httpx.post(url, headers=headers, json=payload, timeout=REQUEST_TIMEOUT)
-            except httpx.HTTPError as exc:
-                failure, again = type(exc).__name__, True
-            else:
-                if response.status_code < 400:
-                    return _output(response)
-                failure = f"HTTP {response.status_code}"
-                again = response.status_code in RETRY_STATUSES
-            if delay is None or not again:
-                break
-            logger.warning("knowledge_substances_retry failure=%s seconds=%s", failure, delay)
-            time.sleep(delay)
-        raise ApplicationError(
-            "KNOWLEDGE_MODEL_UNAVAILABLE", f"{self.model} did not answer: {failure}"
-        )
-
-
-# The text of the answer and its token usage. A body that is not the API's is an empty answer,
-# which the validation then rejects like any other.
-def _output(response: httpx.Response) -> tuple[str, dict[str, Any]]:
-    try:
-        body = response.json()
-    except ValueError:
-        return "", {}
-    if not isinstance(body, dict):
-        return "", {}
-    text = "".join(
-        str(block.get("text", ""))
-        for item in body.get("output") or ()
-        if isinstance(item, dict) and item.get("type") == "message"
-        for block in item.get("content") or ()
-        if isinstance(block, dict) and block.get("type") == "output_text"
-    )
-    usage = body.get("usage")
-    return text, usage if isinstance(usage, dict) else {}
-
-
-@dataclass(frozen=True)
-class _Job:
-    sample: int
-    # The products, or the substance keys, of the request.
-    units: tuple[Any, ...]
-    system: str
-    user: str
-
-
-@dataclass
-class _Build:
-    repository: KnowledgeRepository
-    store: SubstanceRepository
-    client: _Client
-    run_id: int
-    counters: dict[str, Any]
-    stop: StopSignal | None
-    units_done: int = 0
-    units_total: int = 0
-    _written: float = 0.0
-
-    def write(self, *, force: bool = False) -> None:
-        now = time.monotonic()
-        if not force and now - self._written < PROGRESS_SECONDS:
-            return
-        self._written = now
-        self.repository.start_run(self.run_id, self.units_total, self.units_done)
-        self.repository.progress(self.run_id, self.units_done, self.counters)
-
-    # Sends the jobs, WORKERS at a time; `handle` takes each answer on this thread, which alone
-    # uses the database. On a stop no new request starts and those in flight are still taken.
-    def send(self, jobs: Sequence[_Job], handle: Callable[[_Job, str], None]) -> None:
-        if not jobs:
-            return
-        stopping = False
-        with ThreadPoolExecutor(WORKERS) as pool:
-            waiting: dict[Future[tuple[str, dict[str, Any]]], _Job] = {
-                pool.submit(self.client.ask, job.system, job.user): job for job in jobs
-            }
-            try:
-                while waiting:
-                    finished, _ = wait(waiting, timeout=1.0, return_when=FIRST_COMPLETED)
-                    for future in finished:
-                        job = waiting.pop(future)
-                        text, usage = future.result()
-                        self.counters["requests"] = int(self.counters.get("requests", 0)) + 1
-                        for name in ("input_tokens", "output_tokens"):
-                            if isinstance(usage.get(name), int):
-                                self.counters[name] = int(self.counters.get(name, 0)) + usage[name]
-                        handle(job, text)
-                        self.write()
-                    if not stopping and self.stop is not None and self.stop.requested():
-                        stopping = True
-                        for future in [future for future in waiting if future.cancel()]:
-                            del waiting[future]
-            finally:
-                for future in waiting:
-                    future.cancel()
-        if stopping:
-            raise BuildStopped()
-
-    def invalid(self) -> None:
-        self.counters["invalid_requests"] = int(self.counters.get("invalid_requests", 0)) + 1
-
-
-def _chunks(items: Sequence[Any], size: int) -> list[tuple[Any, ...]]:
-    return [tuple(items[start : start + size]) for start in range(0, len(items), size)]
 
 
 # The products of a run on part of the catalog.
@@ -221,7 +76,7 @@ def _chosen(herbs: Sequence[Herb], size: int | None) -> list[Herb]:
 
 # Every product's answers, from the cache and then from the model: all the missing ones are asked,
 # and those still missing or invalid after it once more. The units are the products.
-def _ask_products(build: _Build, herbs: Sequence[Herb]) -> dict[tuple[int, int], ProductAnswer]:
+def _ask_products(build: CloudBuild, herbs: Sequence[Herb]) -> dict[tuple[int, int], ProductAnswer]:
     model = build.client.model
     lines = {herb.id: line for herb in herbs if (line := product_line(herb)) is not None}
     askable = [herb for herb in herbs if herb.id in lines]
@@ -255,7 +110,7 @@ def _ask_products(build: _Build, herbs: Sequence[Herb]) -> dict[tuple[int, int],
     build.write(force=True)
     began, asked_from = time.monotonic(), build.units_done
 
-    def handle(job: _Job, text: str) -> None:
+    def handle(job: CloudJob, text: str) -> None:
         try:
             found = parse_products(text, job.units)
         except ValueError:
@@ -278,9 +133,9 @@ def _ask_products(build: _Build, herbs: Sequence[Herb]) -> dict[tuple[int, int],
     system = products_prompt()
     for _attempt in range(2):
         jobs = [
-            _Job(sample, chunk, system, products_message([lines[herb.id] for herb in chunk]))
+            CloudJob(sample, chunk, system, products_message([lines[herb.id] for herb in chunk]))
             for sample in SAMPLES
-            for chunk in _chunks(
+            for chunk in chunks(
                 [herb for herb in askable if (herb.id, sample) not in answers],
                 PRODUCTS_PER_REQUEST,
             )
@@ -291,7 +146,9 @@ def _ask_products(build: _Build, herbs: Sequence[Herb]) -> dict[tuple[int, int],
 
 # Every distinct substance's activities, like the products: cached per substance and sample, asked
 # 50 per request, the missing ones once more. Its units are the substances.
-def _ask_substances(build: _Build, names: dict[str, str]) -> dict[tuple[str, int], SubstanceAnswer]:
+def _ask_substances(
+    build: CloudBuild, names: dict[str, str]
+) -> dict[tuple[str, int], SubstanceAnswer]:
     model = build.client.model
     ordered = sorted(names)
     keys = {
@@ -318,7 +175,7 @@ def _ask_substances(build: _Build, names: dict[str, str]) -> dict[tuple[str, int
     build.write(force=True)
     began, asked_from = time.monotonic(), build.units_done
 
-    def handle(job: _Job, text: str) -> None:
+    def handle(job: CloudJob, text: str) -> None:
         try:
             found = parse_substances(text, len(job.units))
         except ValueError:
@@ -350,9 +207,9 @@ def _ask_substances(build: _Build, names: dict[str, str]) -> dict[tuple[str, int
     system = activities_prompt()
     for _attempt in range(2):
         jobs = [
-            _Job(sample, chunk, system, substances_message([names[key] for key in chunk]))
+            CloudJob(sample, chunk, system, substances_message([names[key] for key in chunk]))
             for sample in SAMPLES
-            for chunk in _chunks(
+            for chunk in chunks(
                 [key for key in ordered if (key, sample) not in answers], SUBSTANCES_PER_REQUEST
             )
         ]
@@ -388,7 +245,7 @@ def build_substances(
     for name in ("requests", "invalid_requests", "input_tokens", "output_tokens"):
         counters.pop(name, None)
     counters.update(phase="substances", dataset_total=len(catalog))
-    build = _Build(repository, store, _Client(settings, model), run_id, counters, stop)
+    build = CloudBuild(repository, store, CloudClient(settings, model), run_id, counters, stop)
     build.units_total = len(herbs)
     build.write(force=True)
     began = time.monotonic()
@@ -468,7 +325,7 @@ def _figures(
 
 
 # A stopped or failed run keeps its progress; the next start continues it from the cache.
-def _finish(build: _Build, status: str) -> None:
+def _finish(build: CloudBuild, status: str) -> None:
     build.counters.pop("seconds_per_fragment", None)
     build.write(force=True)
     build.repository.set_status(build.run_id, status, build.counters)

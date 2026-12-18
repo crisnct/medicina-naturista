@@ -108,6 +108,9 @@ class ActivityRow:
     percent_min: float
     percent_max: float
     effects: tuple[dict[str, Any], ...]
+    # How many of the two answers named the substance for the product; the rows of the activity
+    # tops are all counted ones, so 2.
+    answers: int = 2
 
 
 # Every substance that counts for an activity (named by both answers for its product, the activity
@@ -181,22 +184,22 @@ def substance_products(
     ]
 
 
-# Every product that holds one of the given substances with both answers naming it (a product
-# holds a substance once, in one part); the caller ranks. No activity is asked, so `effects` is
-# empty.
+# Every product that holds one of the given substances, whether one answer or both named it (a
+# product holds a substance once, in one part; `answers` says how many); the caller ranks. No
+# activity is asked, so `effects` is empty.
 def content_rows(
     connection: Connection, run_id: int, substance_keys: Sequence[str]
 ) -> list[ActivityRow]:
     rows = connection.execute(
         """
         SELECT c.herb_id, h.ro, h.en, COALESCE(h.latin, ''), h.category, s.name_en, s.name_ro,
-               c.part, c.product_percent_min, c.product_percent_max
+               c.part, c.product_percent_min, c.product_percent_max, c.answers
         FROM herb_substance_contents c
         JOIN herb_substances s USING (run_id, substance_key)
         JOIN herbs h ON h.id = c.herb_id
-        WHERE c.run_id = %s AND c.substance_key = ANY(%s) AND c.answers = %s
+        WHERE c.run_id = %s AND c.substance_key = ANY(%s)
         """,
-        (run_id, list(substance_keys), len(SAMPLES)),
+        (run_id, list(substance_keys)),
     ).fetchall()
     return [
         ActivityRow(
@@ -211,8 +214,9 @@ def content_rows(
             float(low),
             float(high),
             (),
+            int(answers),
         )
-        for herb_id, ro, en, latin, category, name_en, name_ro, part, low, high in rows
+        for herb_id, ro, en, latin, category, name_en, name_ro, part, low, high, answers in rows
     ]
 
 

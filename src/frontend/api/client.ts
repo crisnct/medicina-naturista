@@ -18,6 +18,8 @@ import type {
   KnowledgeFilters,
   KnowledgeItemsPage,
   KnowledgeSourcesPage,
+  SubstanceMicrobeFilters,
+  SubstanceMicrobesPage,
   ReportGeneration,
   StudyCacheState,
   MessagesResponse,
@@ -250,6 +252,13 @@ export const api = {
     if (filters.relevance) query.set("relevance", filters.relevance);
     if (filters.dossier) query.set("dossier", filters.dossier);
     return request<KnowledgeItemsPage>(`/api/knowledge/${level}?${query}`, { signal });
+  },
+  getSubstanceMicrobes: (version: string, filters: SubstanceMicrobeFilters, offset: number, signal: AbortSignal) => {
+    const query = new URLSearchParams({ version, offset: String(offset) });
+    if (filters.kind) query.set("kind", filters.kind);
+    if (filters.subject) query.set("subject", filters.subject);
+    if (filters.query) query.set("q", filters.query);
+    return request<SubstanceMicrobesPage>(`/api/substance-microbes?${query}`, { signal });
   },
   getKnowledgeSources: (itemId: number, language: Language, offset: number, signal: AbortSignal) =>
     request<KnowledgeSourcesPage>(`/api/knowledge/items/${itemId}/sources?${new URLSearchParams({ language, offset: String(offset) })}`, { signal }),

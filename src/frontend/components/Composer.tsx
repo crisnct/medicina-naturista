@@ -75,7 +75,10 @@ export function Composer({
           { label: tr("interface.example_top_products_label"), text: tr("interface.example_top_products_query") },
           { label: tr("interface.example_top_flu_label"), text: tr("interface.example_top_flu_query") },
           ...(admin
-            ? [{ label: tr("interface.example_top_antibacterial_label"), text: tr("interface.example_top_antibacterial_query") }]
+            ? [
+              { label: tr("interface.example_top_antibacterial_label"), text: tr("interface.example_top_antibacterial_query") },
+              { label: tr("interface.example_top_microbe_label"), text: tr("interface.example_top_microbe_query") },
+            ]
             : []),
           { label: tr("interface.example_top_citral_label"), text: tr("interface.example_top_citral_query") },
           { label: tr("interface.example_top_substances_label"), text: tr("interface.example_top_substances_query") },
