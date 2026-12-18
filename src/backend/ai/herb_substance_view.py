@@ -268,15 +268,27 @@ def list_active_substances_top(count: int) -> list[ActiveSubstanceCount] | None:
     products: dict[str, set[int]] = {}
     names: dict[str, tuple[int, str]] = {}
     per_key: dict[str, set[int]] = {}
-    for key, name_en, name_ro, herb_id in pairs:
+    stored: dict[str, set[str]] = {}
+    for key, name_en, name_ro, herb_id, activities in pairs:
         group = _stem(_normalize(key))
         products.setdefault(group, set()).add(herb_id)
+        stored.setdefault(group, set()).update(activities)
         per_key.setdefault(key, set()).add(herb_id)
         # The group is shown under the name of its most frequent spelling.
         if len(per_key[key]) >= names.get(group, (0, ""))[0]:
             names[group] = (len(per_key[key]), _name(name_ro, name_en))
     ranked = sorted(products.items(), key=lambda item: (-len(item[1]), names[item[0]][1]))
-    return [{"name": names[group][1], "products": len(held)} for group, held in ranked[:count]]
+    # The activity labels are the full source scope's, like the dossier's (decision D9).
+    return [
+        {
+            "name": names[group][1],
+            "products": len(held),
+            "activities": []
+            if restricted()
+            else [name for name in ACTIVITY_LABELS if name in stored.get(group, ())],
+        }
+        for group, held in ranked[:count]
+    ]
 
 
 # One line per substance of a product: its name, part, content and how many answers named it; in

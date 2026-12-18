@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-17T20:48:21.496Z
-> Files: 1060 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T06:12:32.689Z
+> Files: 1061 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -143,6 +143,7 @@
 - `2026-12-15-revizuire-l0-l7-constatari.md` — Revizuire L0-L7: constatari si propuneri (~26608 tok)
 - `2026-12-16-p21-numaratoare.sql` — P21 (aiPlans/2026-12-15-revizuire-l0-l7-constatari.md): itemii publicati de nivelul 6 ale caror (~1165 tok)
 - `2026-12-16-pagina-administrare.md` — Plan: pagina "Administrare" (panou de administrare intr-un tab separat) (~3469 tok)
+- `2026-12-18-muchiile-l8-in-graful-l3.md` — Muchiile L8 in graful L3 (citite de L6 si L7) (~2348 tok)
 - `plan-atentionari-din-sursa-migrare.md` — Plan: atentionari si contraindicatii dintr-o sursa documentara, inserate printr-o migrare (~10369 tok)
 - `plan-effort-generare-raport.md` — Plan: selector de effort AI la generarea raportului (~3459 tok)
 - `plan-extindere-atentionari-contraindicatii-interactiuni.md` — Plan: refacerea atentionarilor, contraindicatiilor si interactiunilor per produs naturist (~7102 tok)
@@ -1031,8 +1032,8 @@
 - `herb_safety_repository.py` — Persist safety generations and validated caches without performing any model or network I/O. (~5302 tok)
 - `herb_safety_validation.py` — Prompt paths and the warnings schema still shared with the association classification. (~871 tok)
 - `herb_safety.py` — Read published model-knowledge messages; consultation never invokes a model. (~2292 tok)
-- `herb_substance_repository.py` — Level 8 storage (migration 095): the cache of the model's answers, the tables of a run and the (~4117 tok)
-- `herb_substance_view.py` — What the chat shows of the published level 8 run (plan 2026-12-15): the top of the products by (~5038 tok)
+- `herb_substance_repository.py` — Level 8 storage (migration 095): the cache of the model's answers, the tables of a run and the (~4199 tok)
+- `herb_substance_view.py` — What the chat shows of the published level 8 run (plan 2026-12-15): the top of the products by (~5151 tok)
 - `herb_substances.py` — Level 8 of the learning: the bioactive substances a model names for a catalog product, how much (~6321 tok)
 - `herbs.py` — PostgreSQL plants/products and the strict parser for offline botanical sources. (~3818 tok)
 - `index_constants.py` — Shared compatibility constants for index creation and reading. (~161 tok)
@@ -1141,8 +1142,8 @@
 
 - `admin_notices.py` — Messages the application writes for the admin on its own initiative (plan 2026-11-27, 8.3). (~735 tok)
 - `consent.py` — Version of the terms and privacy text the consent screen shows, and the proof of each consent. (~185 tok)
-- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~6650 tok)
-- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~22716 tok)
+- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~6700 tok)
+- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~22840 tok)
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
 - `herb_categories.py` — Catalog groups and ranking scopes, independent of taxonomy and matching names. (~1262 tok)
 - `ingestion.py` — Rules of the source ingestion (plan 2026-12-14): names and places, a batch's state, the time left. (~6043 tok)

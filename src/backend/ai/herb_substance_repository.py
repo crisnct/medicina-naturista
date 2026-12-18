@@ -154,12 +154,15 @@ def substance_names(connection: Connection, run_id: int) -> list[tuple[str, str,
     return [(str(key), str(name_en), str(name_ro)) for key, name_en, name_ro in rows]
 
 
-# Every (substance key, English name, Romanian name, product id) the published run holds with both
-# answers naming the substance for the product; the caller counts the products per substance.
-def substance_products(connection: Connection, run_id: int) -> list[tuple[str, str, str, int]]:
+# Every (substance key, English name, Romanian name, product id, activities) the published run holds
+# with both answers naming the substance for the product; the caller counts the products per
+# substance. The activities are the ones both answers gave the substance, as stored.
+def substance_products(
+    connection: Connection, run_id: int
+) -> list[tuple[str, str, str, int, tuple[str, ...]]]:
     rows = connection.execute(
         """
-        SELECT c.substance_key, s.name_en, s.name_ro, c.herb_id
+        SELECT c.substance_key, s.name_en, s.name_ro, c.herb_id, s.activities
         FROM herb_substance_contents c
         JOIN herb_substances s USING (run_id, substance_key)
         WHERE c.run_id = %s AND c.answers = %s
@@ -167,7 +170,14 @@ def substance_products(connection: Connection, run_id: int) -> list[tuple[str, s
         (run_id, len(SAMPLES)),
     ).fetchall()
     return [
-        (str(key), str(name_en), str(name_ro), int(herb)) for key, name_en, name_ro, herb in rows
+        (
+            str(key),
+            str(name_en),
+            str(name_ro),
+            int(herb),
+            tuple(str(entry["activity"]) for entry in _agreed(activities)),
+        )
+        for key, name_en, name_ro, herb, activities in rows
     ]
 
 

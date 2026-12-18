@@ -664,6 +664,9 @@ class ActiveSubstanceCount(TypedDict):
     name: str
     # How many catalog products hold it, both answers of the model naming it.
     products: int
+    # The activities the database stores for it (both answers of the model gave them), in the
+    # level's order; empty when it has none.
+    activities: list[str]
 
 
 # The substances held by the most catalog products, the largest count first; None when no level 8

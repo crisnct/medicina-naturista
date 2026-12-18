@@ -960,6 +960,17 @@ class ConversationService:
                 name=entry["name"][:1].upper() + entry["name"][1:],
                 products=entry["products"],
             )
+            + (
+                tr(
+                    "conversation.knowledge_dossier_substance_activities",
+                    activities=", ".join(
+                        tr("conversation.substance_activity_" + activity.replace("-", "_"))
+                        for activity in entry["activities"]
+                    ),
+                )
+                if entry["activities"]
+                else ""
+            )
             for position, entry in enumerate(found, 1)
         ]
         notices.append(text_message("assistant", "\n".join(lines)))

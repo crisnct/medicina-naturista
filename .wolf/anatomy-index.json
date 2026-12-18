@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-17T20:48:21.496Z",
-    "fileCount": 1060,
+    "lastScanned": "2026-12-18T06:12:32.689Z",
+    "fileCount": 1061,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "b5b6484cec058bfcae27842785f0251691713528bae2cb95d4f1e98a89389e8a",
-    "storeUpdatedAt": "2026-12-17T20:48:21.510Z",
-    "rootHash": "b3162ffaeaa35dc7"
+    "renderedHash": "f699876258cc8ef3affde7121537f3562d7b1974261be89b68f79addc407b5f5",
+    "storeUpdatedAt": "2026-12-18T06:12:32.703Z",
+    "rootHash": "462a3f01825d0502"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -1209,11 +1209,11 @@
     },
     "src/backend/core/conversation.py": {
       "description": "Conversation orchestration, independent of FastAPI and frontend modules.",
-      "tokens": 22716,
-      "hash": "c1ed827eaca75dfa",
-      "size": 79518,
-      "mtimeMs": 1797540486012.9883,
-      "updatedAt": "2026-12-17T20:48:06.293Z",
+      "tokens": 22840,
+      "hash": "fa143330365f2d3d",
+      "size": 79952,
+      "mtimeMs": 1797574352415.236,
+      "updatedAt": "2026-12-18T06:12:32.689Z",
       "source": "hook",
       "symbols": [
         {
@@ -1360,8 +1360,8 @@
           "name": "ConversationService",
           "kind": "class",
           "startLine": 323,
-          "endLine": 1793,
-          "tokens": 19158
+          "endLine": 1804,
+          "tokens": 19279
         }
       ]
     },
@@ -3885,11 +3885,11 @@
     },
     "src/backend/core/contracts.py": {
       "description": "Shared data and port contracts; independent of HTTP and the UI.",
-      "tokens": 6650,
-      "hash": "95ed60ff65010916",
-      "size": 23275,
-      "mtimeMs": 1797540463787.5317,
-      "updatedAt": "2026-12-17T20:47:44.047Z",
+      "tokens": 6700,
+      "hash": "584fee015a703436",
+      "size": 23447,
+      "mtimeMs": 1797574350045.728,
+      "updatedAt": "2026-12-18T06:12:30.340Z",
       "source": "hook",
       "symbols": [
         {
@@ -4099,8 +4099,8 @@
           "name": "StudyModelSwitch",
           "kind": "class",
           "startLine": 436,
-          "endLine": 678,
-          "tokens": 2214
+          "endLine": 683,
+          "tokens": 2262
         }
       ]
     },
@@ -32255,11 +32255,11 @@
     },
     "src/backend/ai/herb_substance_repository.py": {
       "description": "Level 8 storage (migration 095): the cache of the model's answers, the tables of a run and the",
-      "tokens": 4117,
-      "hash": "6cebe4315b671d34",
-      "size": 14408,
-      "mtimeMs": 1797540458681.7222,
-      "updatedAt": "2026-12-17T20:47:38.981Z",
+      "tokens": 4199,
+      "hash": "782e531e2f9aff5a",
+      "size": 14694,
+      "mtimeMs": 1797574346134.5564,
+      "updatedAt": "2026-12-18T06:12:27.138Z",
       "source": "hook",
       "symbols": [
         {
@@ -32308,49 +32308,49 @@
           "name": "substance_names",
           "kind": "fn",
           "startLine": 150,
-          "endLine": 158,
-          "tokens": 148
+          "endLine": 159,
+          "tokens": 172
         },
         {
           "name": "substance_products",
           "kind": "fn",
-          "startLine": 159,
-          "endLine": 176,
-          "tokens": 206
+          "startLine": 160,
+          "endLine": 186,
+          "tokens": 264
         },
         {
           "name": "content_rows",
           "kind": "fn",
-          "startLine": 177,
-          "endLine": 210,
+          "startLine": 187,
+          "endLine": 220,
           "tokens": 324
         },
         {
           "name": "run_figures",
           "kind": "fn",
-          "startLine": 211,
-          "endLine": 224,
+          "startLine": 221,
+          "endLine": 234,
           "tokens": 176
         },
         {
           "name": "activity_counts",
           "kind": "fn",
-          "startLine": 225,
-          "endLine": 237,
+          "startLine": 235,
+          "endLine": 247,
           "tokens": 179
         },
         {
           "name": "source_products",
           "kind": "fn",
-          "startLine": 238,
-          "endLine": 250,
+          "startLine": 248,
+          "endLine": 260,
           "tokens": 168
         },
         {
           "name": "SubstanceRepository",
           "kind": "class",
-          "startLine": 251,
-          "endLine": 361,
+          "startLine": 261,
+          "endLine": 371,
           "tokens": 1472
         }
       ]
@@ -32498,11 +32498,11 @@
     },
     "src/backend/ai/herb_substance_view.py": {
       "description": "What the chat shows of the published level 8 run (plan 2026-12-15): the top of the products by",
-      "tokens": 5038,
-      "hash": "f20954d086f9d9af",
-      "size": 17633,
-      "mtimeMs": 1797540462955.5176,
-      "updatedAt": "2026-12-17T20:47:43.246Z",
+      "tokens": 5151,
+      "hash": "cf1df67da6203658",
+      "size": 18030,
+      "mtimeMs": 1797574351620.4893,
+      "updatedAt": "2026-12-18T06:12:31.891Z",
       "source": "hook",
       "symbols": [
         {
@@ -32586,42 +32586,42 @@
           "name": "list_active_substances_top",
           "kind": "fn",
           "startLine": 250,
-          "endLine": 283,
-          "tokens": 488
+          "endLine": 295,
+          "tokens": 601
         },
         {
           "name": "_composition_lines",
           "kind": "fn",
-          "startLine": 284,
-          "endLine": 308,
+          "startLine": 296,
+          "endLine": 320,
           "tokens": 285
         },
         {
           "name": "_composition_text",
           "kind": "fn",
-          "startLine": 309,
-          "endLine": 322,
+          "startLine": 321,
+          "endLine": 334,
           "tokens": 154
         },
         {
           "name": "product_composition",
           "kind": "fn",
-          "startLine": 323,
-          "endLine": 341,
+          "startLine": 335,
+          "endLine": 353,
           "tokens": 254
         },
         {
           "name": "substance_knowledge",
           "kind": "fn",
-          "startLine": 342,
-          "endLine": 396,
+          "startLine": 354,
+          "endLine": 408,
           "tokens": 710
         },
         {
           "name": "dossier_composition",
           "kind": "fn",
-          "startLine": 397,
-          "endLine": 416,
+          "startLine": 409,
+          "endLine": 428,
           "tokens": 200
         }
       ]
@@ -32810,6 +32810,15 @@
       "size": 16756,
       "mtimeMs": 1797516753597.7886,
       "updatedAt": "2026-12-17T14:12:34.420Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-18-muchiile-l8-in-graful-l3.md": {
+      "description": "Muchiile L8 in graful L3 (citite de L6 si L7)",
+      "tokens": 2348,
+      "hash": "7751cb70dc922e9c",
+      "size": 9390,
+      "mtimeMs": 1797574205590.4695,
+      "updatedAt": "2026-12-18T06:10:06.713Z",
       "source": "hook"
     }
   },
