@@ -309,7 +309,10 @@ class LearningControl:
             self._models,
             self._prompts(snapshot),
             self._languages,
-            {language: consolidation_version(language) for language in self._languages},
+            {
+                language: consolidation_version(language, snapshot.microbe_catalog)
+                for language in self._languages
+            },
         )
 
     def state(self) -> LearningState:

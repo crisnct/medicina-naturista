@@ -80,3 +80,10 @@ symptom: retentie de lichide, retinerea lichidelor, greutate in stomac, secretie
 symptom: marire a splinei, marirea nodulilor limfatici, marire a muschiului inimii
 other: ridicarea greutatilor, cresterea uterului, cresterea tesuturilor prostatei, marirea sanilor, micsorarea creierului
 other: cresterea tuberculozei, cresterea tumorii, cresterea fibroamelor uterine, crestere organismului
+
+# Microorganisms of the catalog (tables microorganisms, migration 096) that are probiotic or food organisms,
+# not germs: the catalog does not make them `microbe` (reviewed 2026-12-18, plan catalog-microorganisme).
+other: lactobacillus casei, lactobacillus rhamnosus, bacillus subtilis, bacillus licheniformis, clostridium butyricum
+other: saccharomyces boulardii, saccharomyces pastorianus, kluyveromyces marxianus, debaryomyces hansenii, torulaspora delbrueckii
+other: hanseniaspora uvarum, pichia fermentans, pichia kluyveri, pichia jadinii, candida utilis
+other: aspergillus oryzae, geotrichum candidum, leuconostoc mesenteroides, pediococcus acidilactici, lactococcus garvieae

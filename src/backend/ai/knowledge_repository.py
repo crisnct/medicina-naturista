@@ -32,6 +32,7 @@ from backend.ai.knowledge_consolidation import (
 )
 from backend.ai.knowledge_edges import RELATION_REMOVED
 from backend.ai.knowledge_l4_validation import Passage
+from backend.ai.knowledge_microbes import MicrobeEntry, read_microbe_entries
 from backend.ai.knowledge_relations import SAFETY_RELATIONS
 from backend.ai.knowledge_themes import LINKED, ThemeDossier, read_dossier
 from backend.core.language import RANKING_LANGUAGE
@@ -303,6 +304,10 @@ class KnowledgeRepository:
         ], [
             CatalogEntry(name, en, latin, tuple(aliases)) for name, en, latin, aliases in conditions
         ]
+
+    # The bacteria, fungi and viruses of the microbe catalog with their aliases (migrations 096-097).
+    def microbe_entries(self) -> list[MicrobeEntry]:
+        return read_microbe_entries(self._connection)
 
     # The latest stopped or crashed run (not a sample) with the same model and prompt, to continue
     # it; only when it was started on the same dataset size (None: all the data), since a run on

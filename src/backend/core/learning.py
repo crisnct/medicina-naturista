@@ -282,6 +282,9 @@ class LearningSnapshot:
     # The hash of the catalog products level 8 covers (ai.herb_substances.catalog_hash), part of
     # its prompt hash; None when the catalog cannot be read.
     substances_catalog: str | None = None
+    # The hash of the microbe catalog level 3 reads (ai.knowledge_microbes.catalog_hash), part of
+    # the consolidation version of a language with node kinds; None leaves it out.
+    microbe_catalog: str | None = None
 
 
 @dataclass(frozen=True)

@@ -13,6 +13,8 @@ from backend.ai import index_constants
 from backend.ai.herb_repository import HerbCatalogUnavailable, read_herbs
 from backend.ai.herb_substances import catalog_hash
 from backend.ai.index_state import INDEX_LOCK
+from backend.ai.knowledge_microbes import catalog_hash as microbe_catalog_hash
+from backend.ai.knowledge_microbes import read_microbe_entries
 from backend.ai.knowledge_repository import (
     INDEX_CHANGES_SQL,
     KNOWLEDGE_LOCK,
@@ -114,6 +116,7 @@ class PostgresLearningSnapshot:
                 catalog: str | None = catalog_hash(read_herbs(connection))
             except HerbCatalogUnavailable:
                 catalog = None
+            microbes = microbe_catalog_hash(read_microbe_entries(connection))
         return LearningSnapshot(
             latest,
             active,
@@ -126,6 +129,7 @@ class PostgresLearningSnapshot:
             read_formula_snapshot(connection),
             bool(incomplete and incomplete[0]),
             catalog,
+            microbes,
         )
 
 

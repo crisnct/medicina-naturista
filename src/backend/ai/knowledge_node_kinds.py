@@ -14,7 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -28,7 +28,7 @@ PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_node_kind
 # The kinds a name may get here; `population` nodes are people and make no edge (A4), `other` keeps
 # the kind of the name's role.
 TYPED_KINDS = frozenset({"symptom", "process", "organ", "microbe"})
-PERSON, OTHER = "person", "other"
+PERSON, OTHER, MICROBE = "person", "other", "microbe"
 ANSWERS = (*sorted(TYPED_KINDS), PERSON, OTHER)
 # The other lines of the reviewed list: the names whose form only looks like a catalog entry's, and
 # the processes whose first word is a direction that belongs to them ("cresterea parului").
@@ -302,9 +302,13 @@ def type_names(
     listed: KindList,
     root: Callable[[str], str],
     answers: Mapping[str, str],
+    microbes: Collection[str] = frozenset(),
 ) -> Typing:
     """The kinds of the canonical `names`. `roles` gives every unlinked name its kind by role: only a
-    `term` is typed. `catalog` holds the catalog's keys by root, `answers` the model's by name."""
+    `term` is typed. `catalog` holds the catalog's keys by root, `answers` the model's by name.
+    `microbes` are the roots of the microbe catalog's names (knowledge_microbes): the reviewed list
+    comes first, then the catalog, the safe rules and the model, so a name of the catalog is never
+    asked and a reviewed `other` (a probiotic) stays what the list says."""
     found = Typing()
     by_root: dict[str, str] = {}
     by_start: dict[tuple[str, ...], str] = {}
@@ -313,14 +317,23 @@ def type_names(
         by_start.setdefault(word_starts(name), name)
 
     def kind_of(name: str, shown: str) -> str | None:
-        known = listed.kinds.get(root(name)) or rule_kind(name) or answers.get(name)
+        known = (
+            listed.kinds.get(root(name))
+            or (MICROBE if root(name) in microbes else None)
+            or rule_kind(name)
+            or answers.get(name)
+        )
         if known is None:
             found.open.setdefault(name, shown)
         return known
 
     for name in names:
         own = root(name)
-        split = None if own in listed.whole or own in listed.kinds else directed(name)
+        split = (
+            None
+            if own in listed.whole or own in listed.kinds or own in microbes
+            else directed(name)
+        )
         if split is None:
             if roles.get(name, "term") == "term":
                 kind = kind_of(name, name)

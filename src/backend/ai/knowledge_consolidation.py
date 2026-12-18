@@ -33,7 +33,7 @@ import hashlib
 import json
 import re
 from collections import Counter
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
@@ -53,7 +53,7 @@ from backend.core.language import Language
 # Bumped when the code changes the meaning of the facts or edges: a published level 3 without this
 # version is outdated, and the next start consolidates a new run (the extraction comes from the
 # cache). The reviewed lists and the consolidation's questions need no bump (consolidation_version).
-CONSOLIDATION_VERSION = 16
+CONSOLIDATION_VERSION = 17
 # The reviewed lists the consolidation reads, as resources/<name>.<language>.txt.
 CONSOLIDATION_LISTS = (
     "knowledge_property_vocabulary",
@@ -512,10 +512,13 @@ def merge_reviewed_terms(
     counts: Mapping[str, int],
     vectors: np.ndarray,
     synonyms: Mapping[str, str],
+    sealed: Collection[str] = frozenset(),
 ) -> dict[str, str]:
     """merge_terms after the reviewed synonyms (term_synonyms): each name first becomes its
     canonical name, which names its group whatever its frequency and is never merged with another
-    canonical name."""
+    canonical name. A `sealed` canonical name (the microbe catalog's, plan 2026-12-18) takes only the
+    names that `synonyms` give it: no other name joins it by vector, so a genus never joins a species
+    nor one species its sibling."""
     reviewed = {name: synonyms.get(root_key(name) or name, name) for name in names}
     uses: Counter[str] = Counter()
     # A canonical name no book writes is compared by its most used variant.
@@ -531,11 +534,12 @@ def merge_reviewed_terms(
         ):
             written[canonical] = index
     heads = sorted(written)
+    free = [head for head in heads if head not in sealed]
     groups: dict[str, list[str]] = {}
-    for head, name in merge_terms(heads, uses, vectors[[written[h] for h in heads]]).items():
+    for head, name in merge_terms(free, uses, vectors[[written[h] for h in free]]).items():
         groups.setdefault(name, []).append(head)
     fixed = set(synonyms.values())
-    merged: dict[str, str] = {}
+    merged: dict[str, str] = {head: head for head in heads if head in sealed}
     for name, members in groups.items():
         known = [member for member in members if member in fixed]
         chosen = max(known, key=lambda member: (uses[member], member)) if known else name
@@ -898,11 +902,13 @@ def _sha256(value: object) -> str:
     return hashlib.sha256(json.dumps(value, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
-def consolidation_version(language: Language) -> str:
+def consolidation_version(language: Language, microbes: str | None = None) -> str:
     """The consolidation a published level 3 of a language must carry (plan C3): CONSOLIDATION_VERSION
     with a hash of the reviewed lists and of the questions put to the model, so a changed list or
     prompt outdates the facts without a hand-bumped version. A language without a list of node kinds
-    asks nothing (and has no prompts)."""
+    asks nothing (and has no prompts). `microbes` is the hash of the microbe catalog
+    (knowledge_microbes.catalog_hash), which only a language with a list of node kinds reads: a
+    changed catalog or alias outdates the facts too (plan 2026-12-18)."""
     from backend.ai import knowledge_edges  # it imports this module
 
     lists = []
@@ -918,7 +924,9 @@ def consolidation_version(language: Language) -> str:
                 for kind in knowledge_edges.QUESTION_KINDS
             ),
         ]
-    inputs = _sha256([lists, questions])
+    inputs = _sha256(
+        [lists, questions, microbes] if questions is not None and microbes else [lists, questions]
+    )
     return f"{CONSOLIDATION_VERSION}-{inputs[:16]}"
 
 

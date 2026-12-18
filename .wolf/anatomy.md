@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T07:24:27.425Z
-> Files: 1064 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T09:05:00.124Z
+> Files: 1079 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -10,11 +10,11 @@
 ## ./
 
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~12647 tok)
+- `AGENTS.md` — AGENTS.md (~12727 tok)
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~6581 tok)
 - `pyproject.toml` — " = ["E402"] (~1114 tok)
-- `README.md` — Project documentation (~79174 tok)
+- `README.md` — Project documentation (~80393 tok)
 - `requirements-kge.txt` — The learned link prediction of level 4 (KGE, plan 2026-11-27 6.6), installed in its own virtual (~153 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
 
@@ -143,12 +143,19 @@
 - `2026-12-15-revizuire-l0-l7-constatari.md` — Revizuire L0-L7: constatari si propuneri (~26608 tok)
 - `2026-12-16-p21-numaratoare.sql` — P21 (aiPlans/2026-12-15-revizuire-l0-l7-constatari.md): itemii publicati de nivelul 6 ale caror (~1165 tok)
 - `2026-12-16-pagina-administrare.md` — Plan: pagina "Administrare" (panou de administrare intr-un tab separat) (~3469 tok)
+- `2026-12-18-aliasuri-microorganisme.tsv` (~4173 tok)
+- `2026-12-18-catalog-microorganisme-si-legare-l3.md` — Catalog de microorganisme in DB si legarea lui in graful L3 (~3962 tok)
+- `2026-12-18-exceptii-microorganisme.md` — Lista de exceptii (P6): microorganisme din catalog care NU devin `microbe:` in graf (~1313 tok)
 - `2026-12-18-muchiile-l8-in-graful-l3.md` — Muchiile L8 in graful L3 (citite de L6 si L7) (~2348 tok)
+- `bacterii-patogene-om.jsonl` (~7696 tok)
+- `bacteriofagi-utili-om.jsonl` (~2367 tok)
+- `fungi-patogeni-om.json` (~4342 tok)
 - `plan-atentionari-din-sursa-migrare.md` — Plan: atentionari si contraindicatii dintr-o sursa documentara, inserate printr-o migrare (~10369 tok)
 - `plan-effort-generare-raport.md` — Plan: selector de effort AI la generarea raportului (~3459 tok)
 - `plan-extindere-atentionari-contraindicatii-interactiuni.md` — Plan: refacerea atentionarilor, contraindicatiilor si interactiunilor per produs naturist (~7102 tok)
 - `plan-setari-lot-raport-ui.md` — Plan: setări tehnice ale raportului în UI (tokeni per lot, loturi paralele, tokeni de ieșire) (~3891 tok)
 - `plan-siguranta-herbs-in-raport.md` — Plan: atentionari, contraindicatii si interactiuni din baza de date in raportul final (~2928 tok)
+- `virusuri-patogeni-om.json` (~2870 tok)
 
 ## aiPlans/tmp/
 
@@ -722,6 +729,10 @@
 - `spec9.txt` (~1674 tok)
 - `swap55.py` (~101 tok)
 
+## aiWork/microbi-l3/
+
+- `measure.py` — Read-only measurement of plan 2026-12-18 (microbe catalog in the level 3 graph) on run 161. (~1597 tok)
+
 ## aiWork/ncbi-probe/
 
 - `fulltext.py` — F1 measurement of plan 2026-12-10 (3.4): PubMed articles with a PMCID that Europe PMC gives no (~796 tok)
@@ -1043,7 +1054,7 @@
 - `herbs.py` — PostgreSQL plants/products and the strict parser for offline botanical sources. (~3818 tok)
 - `index_constants.py` — Shared compatibility constants for index creation and reading. (~161 tok)
 - `index_state.py` — One PostgreSQL advisory lock and compatibility contract for the index. (~1796 tok)
-- `knowledge_consolidation.py` — Level 3 consolidation (plan 2026-11-27, phase 3 and 3.5b; plan 2026-12-10, F2): the run's claims (~14830 tok)
+- `knowledge_consolidation.py` — Level 3 consolidation (plan 2026-11-27, phase 3 and 3.5b; plan 2026-12-10, F2): the run's claims (~15033 tok)
 - `knowledge_dossier_body.py` — The JSON body of a level 2 dossier (knowledge_items.body) and its text for reading and embedding. (~3709 tok)
 - `knowledge_dossier_condition.py` — The computed dossier of a condition (level 2, plan section 26): every section from the data. (~3660 tok)
 - `knowledge_dossier_free.py` — The free dossiers of level 2 (plan section 26.8): the L1 facts that name no catalog entity. (~2429 tok)
@@ -1067,15 +1078,17 @@
 - `knowledge_lbd_holdout.py` — The hidden-sources evaluation of level 6's discovery (plan 6.2): "one source left out". (~4409 tok)
 - `knowledge_lbd_ranker.py` — The learned ranker of level 6 (plan 6.3, E11b): a logistic regression over explicit measures, (~3022 tok)
 - `knowledge_lbd.py` — Literature-based discovery for level 6 (plan 6.2, D14): the A-B-C paths of the level-3 graph. (~14736 tok)
+- `knowledge_microbes.py` — The microbe catalog of level 3 (plan 2026-12-18-catalog-microorganisme-si-legare-l3.md). (~731 tok)
 - `knowledge_model_edges.py` — The edges of level 8 as levels 6 and 7 read them (plan 2026-12-18, E1-E2). (~861 tok)
+- `knowledge_node_kinds.py` — The kinds of the level-3 nodes no catalog holds (plan 2026-12-14, F1): what a name is in the body. (~5062 tok)
 - `knowledge_relations.py` — The groups of level 3 fact relations that levels 3-7 read, defined once (plan C8). (~304 tok)
 - `knowledge_report.py` — The published knowledge levels at answer time (plan section 8.1, stage E9). (~3336 tok)
-- `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~24146 tok)
+- `knowledge_repository.py` — Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047). (~24230 tok)
 - `knowledge_rules.py` — The rules of level 5, mined from the level-3 graph (plan 5.2, D16): `helps(X, C) <= property(X, B)`. (~6247 tok)
 - `knowledge_theme_patterns.py` — The patterns and gaps level 5 counts over its condition themes (plan 5.3) and the text of its (~2905 tok)
 - `knowledge_themes.py` — Level 5 of the multilevel knowledge: the themes, groups of related level 4 dossiers (plan 5.3). (~5227 tok)
 - `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~10981 tok)
-- `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~5100 tok)
+- `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~5121 tok)
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2953 tok)
 - `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~11493 tok)
 - `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~10014 tok)
@@ -1154,7 +1167,7 @@
 - `herb_categories.py` — Catalog groups and ranking scopes, independent of taxonomy and matching names. (~1262 tok)
 - `ingestion.py` — Rules of the source ingestion (plan 2026-12-14): names and places, a batch's state, the time left. (~6043 tok)
 - `language.py` — Validated languages and isolated execution scopes; no process-wide mutable locale. (~380 tok)
-- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~18008 tok)
+- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~18067 tok)
 - `models.py` — Minimal medical context collected before report generation. (~6336 tok)
 - `operation_context.py` — Propagate a worker's deadline to synchronous I/O without changing public ports. (~2715 tok)
 - `report_batches.py` — Whole-fragment batches and lossless exact deduplication for one report worker. (~1591 tok)
@@ -1233,12 +1246,16 @@
 - `092_knowledge_term_vectors.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~208 tok)
 - `094_kg_edges_condition_moves.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~204 tok)
 - `095_herb_substances.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~2252 tok)
+- `096_microorganisms.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~14340 tok)
+- `097_microorganism_aliases_corpus.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~1552 tok)
+- `098_microorganism_aliases_measured.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~867 tok)
+- `099_microorganism_aliases_hiv_disease.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~507 tok)
 
 ## src/backend/persistence/
 
 - `admin_notices.py` — The admin's messages table (migration 057): the build scripts write, the admin's chat reads. (~837 tok)
 - `consent_records.py` — The proof of the consents given on the consent screen (migration 089, plan 2026-12-13 G3). (~650 tok)
-- `learning_status.py` — Read-only snapshot of the multilevel knowledge runs for the learning control, in one short (~1836 tok)
+- `learning_status.py` — Read-only snapshot of the multilevel knowledge runs for the learning control, in one short (~1906 tok)
 - `report_metrics.py` — Short, bounded transactions for published report measurements. (~1057 tok)
 - `study_cache.py` — Postgres cache of the study check (migration 067). A cache failure is a miss, never an error: (~1415 tok)
 
@@ -1252,6 +1269,7 @@
 
 ## src/backend/resources/
 
+- `knowledge_node_kinds.ro.txt` — What the names the catalog does not hold are in the graph of level 3 (plan 2026-12-14, 4.1): (~2055 tok)
 - `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~28325 tok)
 - `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~29160 tok)
 
@@ -1356,7 +1374,7 @@
 - `backup_database.bat` (~552 tok)
 - `backup_database.ps1` — Declares Invoke (~403 tok)
 - `build_hybrid_index.py` — Incrementally sync a traceable, local-only hybrid index for a Markdown (~21322 tok)
-- `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 3 to 7, and the (~19938 tok)
+- `build_knowledge.py` — Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 3 to 7, and the (~19994 tok)
 - `caution_herb_ranking.py` — Prepare and publish warning projections using indexed data and caches only, without AI. (~284 tok)
 - `clean_documents.py` — Rewrite Markdown source files in place so that the fragments sent to the AI (~20376 tok)
 - `colibri_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the Colibri host agent. (~622 tok)

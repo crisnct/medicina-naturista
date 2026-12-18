@@ -2750,3 +2750,89 @@ description: chronological action log per session, consolidated weekly
 | 09:24 | Session end: 5 writes across 4 files (herb_substance_repository.py, contracts.py, herb_substance_view.py, conversation.py) | 0 reads | ~761 tok |
 | 09:24 | Edited src/frontend/styles.css | CSS: display, width, width | ~73 |
 | 09:24 | Edited src/frontend/styles.css | inline fix | ~14 |
+
+## Session: 2026-12-18 09:30
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 09:37 | Created aiPlans/bacterii-patogene-om.jsonl | — | ~7488 |
+| 09:37 | Edited aiPlans/bacterii-patogene-om.jsonl | 3→2 lines | ~9 |
+| 09:37 | Edited aiPlans/bacterii-patogene-om.jsonl | 3→2 lines | ~11 |
+| 09:38 | Edited aiPlans/bacterii-patogene-om.jsonl | 2→2 lines | ~2 |
+| 09:38 | Edited aiPlans/bacterii-patogene-om.jsonl | 1→2 lines | ~10 |
+| 09:38 | Edited aiPlans/bacterii-patogene-om.jsonl | 1→2 lines | ~9 |
+| 09:41 | Created aiPlans/fungi-patogeni-om.json | — | ~4408 |
+| 09:41 | Edited aiPlans/fungi-patogeni-om.json | 2→1 lines | ~10 |
+| 09:41 | Edited aiPlans/fungi-patogeni-om.json | — | ~0 |
+| 09:41 | Edited aiPlans/fungi-patogeni-om.json | — | ~0 |
+| 09:41 | Edited aiPlans/fungi-patogeni-om.json | 2→1 lines | ~10 |
+| 09:43 | Created aiPlans/virusuri-patogeni-om.json | — | ~2894 |
+| 09:43 | Edited aiPlans/virusuri-patogeni-om.json | 4→2 lines | ~8 |
+| 09:45 | Created aiPlans/bacteriofagi-utili-om.jsonl | — | ~2367 |
+
+## Session: 2026-12-18 09:52
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:12 | Created aiPlans/2026-12-18-catalog-microorganisme-si-legare-l3.md | — | ~4227 |
+
+## Session: 2026-12-18 10:19
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:22 | Created src/backend/migrations/096_microorganisms.sql | — | ~14340 |
+| 10:27 | Created aiPlans/2026-12-18-aliasuri-microorganisme.tsv | — | ~3216 |
+| 10:27 | Created aiPlans/2026-12-18-exceptii-microorganisme.md | — | ~672 |
+| 10:27 | Edited aiPlans/2026-12-18-aliasuri-microorganisme.tsv | — | ~0 |
+| 10:27 | Edited aiPlans/2026-12-18-aliasuri-microorganisme.tsv | 1→2 lines | ~81 |
+| 10:35 | Created aiPlans/2026-12-18-aliasuri-microorganisme.tsv | — | ~3256 |
+| 10:35 | Created aiPlans/2026-12-18-exceptii-microorganisme.md | — | ~1399 |
+| 10:35 | Edited aiPlans/2026-12-18-exceptii-microorganisme.md | inline fix | ~10 |
+| 10:37 | Created src/backend/migrations/097_microorganism_aliases_corpus.sql | — | ~1552 |
+| 10:38 | Edited src/backend/resources/knowledge_node_kinds.ro.txt | expanded (+7 lines) | ~210 |
+| 10:42 | Created src/backend/ai/knowledge_microbes.py | — | ~731 |
+| 10:42 | Edited src/backend/ai/knowledge_node_kinds.py | modified names() | ~176 |
+| 10:42 | Edited src/backend/ai/knowledge_node_kinds.py | 2→7 lines | ~63 |
+| 10:43 | Edited src/backend/ai/knowledge_node_kinds.py | 1→5 lines | ~44 |
+| 10:43 | Edited src/backend/ai/knowledge_node_kinds.py | inline fix | ~22 |
+| 10:43 | Edited src/backend/ai/knowledge_node_kinds.py | 2→2 lines | ~18 |
+| 10:43 | Edited src/backend/ai/knowledge_consolidation.py | 16 → 17 | ~8 |
+| 10:43 | Edited src/backend/ai/knowledge_consolidation.py | modified consolidation_version() | ~183 |
+| 10:43 | Edited src/backend/ai/knowledge_consolidation.py | 2→2 lines | ~36 |
+| 10:43 | Edited src/backend/ai/knowledge_repository.py | modified microbe_entries() | ~88 |
+| 10:43 | Edited src/backend/ai/knowledge_repository.py | added 1 import(s) | ~38 |
+| 10:43 | Edited src/backend/core/learning.py | 2→5 lines | ~75 |
+| 10:43 | Edited src/backend/ai/learning_control.py | 1→4 lines | ~46 |
+| 10:44 | Edited src/backend/persistence/learning_status.py | 3→4 lines | ~53 |
+| 10:44 | Edited src/backend/persistence/learning_status.py | 3→4 lines | ~29 |
+| 10:44 | Edited src/backend/persistence/learning_status.py | added 2 import(s) | ~67 |
+| 10:44 | Edited src/scripts/build_knowledge.py | modified run_terms() | ~99 |
+| 10:44 | Edited src/scripts/build_knowledge.py | expanded (+13 lines) | ~191 |
+| 10:44 | Edited src/scripts/build_knowledge.py | 3→4 lines | ~81 |
+| 10:44 | Edited src/scripts/build_knowledge.py | 1→3 lines | ~33 |
+| 10:44 | Edited src/scripts/build_knowledge.py | 2→4 lines | ~74 |
+| 10:44 | Edited src/scripts/build_knowledge.py | 2→2 lines | ~32 |
+| 10:44 | Edited src/scripts/build_knowledge.py | added 1 import(s) | ~48 |
+| 10:44 | Edited src/scripts/build_knowledge.py | 1→5 lines | ~54 |
+| 10:45 | Edited src/scripts/build_knowledge.py | 12→12 lines | ~132 |
+| 10:46 | Created aiWork/microbi-l3/measure.py | — | ~1532 |
+| 10:48 | Edited aiWork/microbi-l3/measure.py | 2→4 lines | ~37 |
+| 10:52 | Edited src/backend/ai/knowledge_consolidation.py | modified synonyms() | ~151 |
+| 10:52 | Edited src/backend/ai/knowledge_consolidation.py | modified items() | ~108 |
+| 10:52 | Edited src/backend/ai/knowledge_consolidation.py | inline fix | ~22 |
+| 10:52 | Edited src/scripts/build_knowledge.py | expanded (+6 lines) | ~61 |
+| 10:52 | Edited src/scripts/build_knowledge.py | 3→3 lines | ~83 |
+| 10:52 | Created src/backend/migrations/098_microorganism_aliases_measured.sql | — | ~867 |
+| 10:53 | Edited aiPlans/2026-12-18-aliasuri-microorganisme.tsv | expanded (+25 lines) | ~869 |
+| 10:53 | Edited aiWork/microbi-l3/measure.py | 1→3 lines | ~31 |
+| 10:53 | Edited aiWork/microbi-l3/measure.py | 6→7 lines | ~85 |
+| 10:55 | Edited src/scripts/build_knowledge.py | expanded (+7 lines) | ~162 |
+| 10:55 | Edited aiWork/microbi-l3/measure.py | 2→3 lines | ~49 |
+| 10:57 | Edited README.md | 1→3 lines | ~272 |
+| 10:57 | Edited README.md | modified snapshot() | ~420 |
+| 10:57 | Edited AGENTS.md | 1→4 lines | ~113 |
+| 11:04 | Created src/backend/migrations/099_microorganism_aliases_hiv_disease.sql | — | ~507 |
+| 11:04 | Edited aiPlans/2026-12-18-aliasuri-microorganisme.tsv | virusul() → 099() | ~105 |
+| 11:04 | Edited README.md | inline fix | ~9 |
+| 11:04 | Edited README.md | inline fix | ~14 |
+| 11:05 | Edited AGENTS.md | inline fix | ~12 |

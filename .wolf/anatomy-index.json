@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-18T07:24:27.425Z",
-    "fileCount": 1064,
+    "lastScanned": "2026-12-18T09:05:00.124Z",
+    "fileCount": 1079,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "508f403bd687797a4615a329231e9ecd0136e57f854716673741cdbcaf08c48f",
-    "storeUpdatedAt": "2026-12-18T07:24:27.439Z",
-    "rootHash": "3929e487afe8522d"
+    "renderedHash": "4a40fa865c85a6fbf92495092280c63285eed8e2826340e8e7a074c367ed748b",
+    "storeUpdatedAt": "2026-12-18T09:05:00.139Z",
+    "rootHash": "483585b8d4e00e03"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -884,11 +884,11 @@
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 79174,
-      "hash": "8ffa93b67cc84d0e",
-      "size": 318720,
-      "mtimeMs": 1797510517089.9006,
-      "updatedAt": "2026-12-17T12:28:37.585Z",
+      "tokens": 80393,
+      "hash": "9745cbbf55a7dd35",
+      "size": 323618,
+      "mtimeMs": 1797584698591.3696,
+      "updatedAt": "2026-12-18T09:04:59.283Z",
       "source": "hook"
     },
     "src/frontend/components/GeneratePanel.tsx": {
@@ -8392,11 +8392,11 @@
     },
     "AGENTS.md": {
       "description": "AGENTS.md",
-      "tokens": 12647,
-      "hash": "ce771651873fce7a",
-      "size": 50641,
-      "mtimeMs": 1797575231907.2017,
-      "updatedAt": "2026-12-18T06:27:12.876Z",
+      "tokens": 12727,
+      "hash": "4ec873bc0f7f5f55",
+      "size": 50964,
+      "mtimeMs": 1797584699806.0767,
+      "updatedAt": "2026-12-18T09:05:00.124Z",
       "source": "hook"
     },
     ".claude/README.md": {
@@ -15827,246 +15827,246 @@
     },
     "src/backend/ai/knowledge_repository.py": {
       "description": "Runs, cache, items, sources and atomic publication of the multilevel knowledge (migration 047).",
-      "tokens": 24146,
-      "hash": "2fa3036de0723a9b",
-      "size": 84510,
-      "mtimeMs": 1797574759120.6433,
-      "updatedAt": "2026-12-18T06:19:20.100Z",
+      "tokens": 24230,
+      "hash": "aa9248001b5e0c0d",
+      "size": 84802,
+      "mtimeMs": 1797583429290.5554,
+      "updatedAt": "2026-12-18T08:43:50.545Z",
       "source": "hook",
       "symbols": [
         {
           "name": "shared_heading",
           "kind": "fn",
-          "startLine": 83,
-          "endLine": 96,
+          "startLine": 84,
+          "endLine": 97,
           "tokens": 148
         },
         {
           "name": "run_from_row",
           "kind": "fn",
-          "startLine": 97,
-          "endLine": 114,
+          "startLine": 98,
+          "endLine": 115,
           "tokens": 123
         },
         {
           "name": "Location",
           "kind": "class",
-          "startLine": 115,
-          "endLine": 121,
+          "startLine": 116,
+          "endLine": 122,
           "tokens": 32
         },
         {
           "name": "Fragment",
           "kind": "class",
-          "startLine": 122,
-          "endLine": 133,
+          "startLine": 123,
+          "endLine": 134,
           "tokens": 115
         },
         {
           "name": "IndexSnapshot",
           "kind": "class",
-          "startLine": 134,
-          "endLine": 149,
+          "startLine": 135,
+          "endLine": 150,
           "tokens": 164
         },
         {
           "name": "evidence_id",
           "kind": "fn",
-          "startLine": 150,
-          "endLine": 155,
+          "startLine": 151,
+          "endLine": 156,
           "tokens": 81
         },
         {
           "name": "evidence_spans",
           "kind": "fn",
-          "startLine": 156,
-          "endLine": 167,
+          "startLine": 157,
+          "endLine": 168,
           "tokens": 113
         },
         {
           "name": "NewItem",
           "kind": "class",
-          "startLine": 168,
-          "endLine": 179,
+          "startLine": 169,
+          "endLine": 180,
           "tokens": 54
         },
         {
           "name": "Run",
           "kind": "class",
-          "startLine": 180,
-          "endLine": 185,
+          "startLine": 181,
+          "endLine": 186,
           "tokens": 21
         },
         {
           "name": "KnowledgeRepository",
           "kind": "class",
-          "startLine": 186,
-          "endLine": 1813,
-          "tokens": 21787
+          "startLine": 187,
+          "endLine": 1818,
+          "tokens": 21847
         }
       ]
     },
     "src/scripts/build_knowledge.py": {
       "description": "Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 3 to 7, and the",
-      "tokens": 19938,
-      "hash": "8942d309db00b995",
-      "size": 69789,
-      "mtimeMs": 1797510015442.5908,
-      "updatedAt": "2026-12-17T12:20:15.694Z",
+      "tokens": 19994,
+      "hash": "ad84bb6dac80c262",
+      "size": 69988,
+      "mtimeMs": 1797584103009.4395,
+      "updatedAt": "2026-12-18T08:55:03.290Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_Slot",
           "kind": "class",
-          "startLine": 139,
-          "endLine": 168,
+          "startLine": 140,
+          "endLine": 169,
           "tokens": 301
         },
         {
           "name": "FactsBuild",
           "kind": "class",
-          "startLine": 169,
-          "endLine": 572,
+          "startLine": 170,
+          "endLine": 573,
           "tokens": 5336
         },
         {
           "name": "_review_entry",
           "kind": "fn",
-          "startLine": 573,
-          "endLine": 593,
+          "startLine": 574,
+          "endLine": 594,
           "tokens": 368
         },
         {
           "name": "embed_items",
           "kind": "fn",
-          "startLine": 594,
-          "endLine": 656,
+          "startLine": 595,
+          "endLine": 657,
           "tokens": 791
         },
         {
           "name": "embed_terms",
           "kind": "fn",
-          "startLine": 657,
-          "endLine": 695,
+          "startLine": 658,
+          "endLine": 696,
           "tokens": 496
         },
         {
           "name": "RunTerms",
           "kind": "class",
-          "startLine": 696,
-          "endLine": 703,
-          "tokens": 69
+          "startLine": 697,
+          "endLine": 708,
+          "tokens": 147
         },
         {
           "name": "run_terms",
           "kind": "fn",
-          "startLine": 704,
-          "endLine": 719,
-          "tokens": 156
+          "startLine": 709,
+          "endLine": 751,
+          "tokens": 456
         },
         {
           "name": "ClosedQuestions",
           "kind": "class",
-          "startLine": 720,
-          "endLine": 773,
+          "startLine": 752,
+          "endLine": 805,
           "tokens": 659
         },
         {
           "name": "typed_names",
           "kind": "fn",
-          "startLine": 774,
-          "endLine": 804,
-          "tokens": 389
+          "startLine": 806,
+          "endLine": 839,
+          "tokens": 421
         },
         {
           "name": "run_edges",
           "kind": "fn",
-          "startLine": 805,
-          "endLine": 835,
+          "startLine": 840,
+          "endLine": 870,
           "tokens": 426
         },
         {
           "name": "consolidate_run",
           "kind": "fn",
-          "startLine": 836,
-          "endLine": 946,
-          "tokens": 1274
+          "startLine": 871,
+          "endLine": 983,
+          "tokens": 1319
         },
         {
           "name": "sample_fragments",
           "kind": "fn",
-          "startLine": 947,
-          "endLine": 956,
+          "startLine": 984,
+          "endLine": 993,
           "tokens": 84
         },
         {
           "name": "_lines",
           "kind": "fn",
-          "startLine": 957,
-          "endLine": 962,
+          "startLine": 994,
+          "endLine": 999,
           "tokens": 86
         },
         {
           "name": "write_review",
           "kind": "fn",
-          "startLine": 963,
-          "endLine": 1045,
+          "startLine": 1000,
+          "endLine": 1082,
           "tokens": 985
         },
         {
           "name": "removal_refusal",
           "kind": "fn",
-          "startLine": 1046,
-          "endLine": 1054,
+          "startLine": 1083,
+          "endLine": 1091,
           "tokens": 120
         },
         {
           "name": "build_facts",
           "kind": "fn",
-          "startLine": 1055,
-          "endLine": 1227,
-          "tokens": 1939
+          "startLine": 1092,
+          "endLine": 1268,
+          "tokens": 1975
         },
         {
           "name": "parse_args",
           "kind": "fn",
-          "startLine": 1228,
-          "endLine": 1283,
+          "startLine": 1269,
+          "endLine": 1324,
           "tokens": 637
         },
         {
           "name": "notify_finished",
           "kind": "fn",
-          "startLine": 1284,
-          "endLine": 1320,
+          "startLine": 1325,
+          "endLine": 1361,
           "tokens": 422
         },
         {
           "name": "record_failure",
           "kind": "fn",
-          "startLine": 1321,
-          "endLine": 1339,
+          "startLine": 1362,
+          "endLine": 1380,
           "tokens": 259
         },
         {
           "name": "notify_interrupted",
           "kind": "fn",
-          "startLine": 1340,
-          "endLine": 1377,
+          "startLine": 1381,
+          "endLine": 1418,
           "tokens": 380
         },
         {
           "name": "analyze_index_level",
           "kind": "fn",
-          "startLine": 1378,
-          "endLine": 1393,
+          "startLine": 1419,
+          "endLine": 1434,
           "tokens": 162
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 1394,
-          "endLine": 1592,
+          "startLine": 1435,
+          "endLine": 1633,
           "tokens": 2596
         }
       ]
@@ -16098,11 +16098,11 @@
     },
     "src/backend/core/learning.py": {
       "description": "Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the",
-      "tokens": 18008,
-      "hash": "8c6270440ce27e29",
-      "size": 63025,
-      "mtimeMs": 1797575002610.7766,
-      "updatedAt": "2026-12-18T06:23:23.618Z",
+      "tokens": 18067,
+      "hash": "8b4450b2647cff4e",
+      "size": 63232,
+      "mtimeMs": 1797583432996.442,
+      "updatedAt": "2026-12-18T08:43:54.000Z",
       "source": "hook",
       "symbols": [
         {
@@ -16144,211 +16144,211 @@
           "name": "LearningSnapshot",
           "kind": "class",
           "startLine": 262,
-          "endLine": 287,
-          "tokens": 403
+          "endLine": 290,
+          "tokens": 466
         },
         {
           "name": "BuildJobs",
           "kind": "class",
-          "startLine": 288,
-          "endLine": 339,
+          "startLine": 291,
+          "endLine": 342,
           "tokens": 566
         },
         {
           "name": "LanguageState",
           "kind": "class",
-          "startLine": 340,
-          "endLine": 356,
+          "startLine": 343,
+          "endLine": 359,
           "tokens": 194
         },
         {
           "name": "GenerationState",
           "kind": "class",
-          "startLine": 357,
-          "endLine": 364,
+          "startLine": 360,
+          "endLine": 367,
           "tokens": 94
         },
         {
           "name": "learning_details",
           "kind": "fn",
-          "startLine": 365,
-          "endLine": 380,
+          "startLine": 368,
+          "endLine": 383,
           "tokens": 174
         },
         {
           "name": "EmbedLoadState",
           "kind": "class",
-          "startLine": 381,
-          "endLine": 389,
+          "startLine": 384,
+          "endLine": 392,
           "tokens": 92
         },
         {
           "name": "PreparationState",
           "kind": "class",
-          "startLine": 390,
-          "endLine": 397,
+          "startLine": 393,
+          "endLine": 400,
           "tokens": 82
         },
         {
           "name": "KgeMemoryState",
           "kind": "class",
-          "startLine": 398,
-          "endLine": 405,
+          "startLine": 401,
+          "endLine": 408,
           "tokens": 88
         },
         {
           "name": "DatasetOption",
           "kind": "class",
-          "startLine": 406,
-          "endLine": 413,
+          "startLine": 409,
+          "endLine": 416,
           "tokens": 96
         },
         {
           "name": "DatasetState",
           "kind": "class",
-          "startLine": 414,
-          "endLine": 424,
+          "startLine": 417,
+          "endLine": 427,
           "tokens": 93
         },
         {
           "name": "LevelState",
           "kind": "class",
-          "startLine": 425,
-          "endLine": 453,
+          "startLine": 428,
+          "endLine": 456,
           "tokens": 375
         },
         {
           "name": "LoopState",
           "kind": "class",
-          "startLine": 454,
-          "endLine": 466,
+          "startLine": 457,
+          "endLine": 469,
           "tokens": 103
         },
         {
           "name": "IndexChangesState",
           "kind": "class",
-          "startLine": 467,
-          "endLine": 488,
+          "startLine": 470,
+          "endLine": 491,
           "tokens": 140
         },
         {
           "name": "FormulaState",
           "kind": "class",
-          "startLine": 489,
-          "endLine": 506,
+          "startLine": 492,
+          "endLine": 509,
           "tokens": 138
         },
         {
           "name": "LearningState",
           "kind": "class",
-          "startLine": 507,
-          "endLine": 520,
+          "startLine": 510,
+          "endLine": 523,
           "tokens": 129
         },
         {
           "name": "update_speed",
           "kind": "fn",
-          "startLine": 521,
-          "endLine": 529,
+          "startLine": 524,
+          "endLine": 532,
           "tokens": 136
         },
         {
           "name": "blended_speed",
           "kind": "fn",
-          "startLine": 530,
-          "endLine": 543,
+          "startLine": 533,
+          "endLine": 546,
           "tokens": 180
         },
         {
           "name": "abandoned",
           "kind": "fn",
-          "startLine": 544,
-          "endLine": 556,
+          "startLine": 547,
+          "endLine": 559,
           "tokens": 167
         },
         {
           "name": "up_to_date",
           "kind": "fn",
-          "startLine": 557,
-          "endLine": 573,
+          "startLine": 560,
+          "endLine": 576,
           "tokens": 143
         },
         {
           "name": "_consolidation_outdated",
           "kind": "fn",
-          "startLine": 574,
-          "endLine": 585,
+          "startLine": 577,
+          "endLine": 588,
           "tokens": 172
         },
         {
           "name": "level_languages",
           "kind": "fn",
-          "startLine": 586,
-          "endLine": 592,
+          "startLine": 589,
+          "endLine": 595,
           "tokens": 90
         },
         {
           "name": "published_levels",
           "kind": "fn",
-          "startLine": 593,
-          "endLine": 605,
+          "startLine": 596,
+          "endLine": 608,
           "tokens": 178
         },
         {
           "name": "plan_start",
           "kind": "fn",
-          "startLine": 606,
-          "endLine": 659,
+          "startLine": 609,
+          "endLine": 662,
           "tokens": 580
         },
         {
           "name": "_iso",
           "kind": "fn",
-          "startLine": 660,
-          "endLine": 674,
+          "startLine": 663,
+          "endLine": 677,
           "tokens": 121
         },
         {
           "name": "Dependencies",
           "kind": "class",
-          "startLine": 675,
-          "endLine": 1463,
-          "tokens": 9710
+          "startLine": 678,
+          "endLine": 1464,
+          "tokens": 9706
         }
       ]
     },
     "src/backend/persistence/learning_status.py": {
       "description": "Read-only snapshot of the multilevel knowledge runs for the learning control, in one short",
-      "tokens": 1836,
-      "hash": "21dbc80a903ac79b",
-      "size": 6430,
-      "mtimeMs": 1797509766969.7693,
-      "updatedAt": "2026-12-17T12:16:07.229Z",
+      "tokens": 1906,
+      "hash": "142be1b517bf8fa3",
+      "size": 6672,
+      "mtimeMs": 1797583446338.2207,
+      "updatedAt": "2026-12-18T08:44:07.417Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PostgresLearningSnapshot",
           "kind": "class",
-          "startLine": 54,
-          "endLine": 132,
-          "tokens": 1068
+          "startLine": 56,
+          "endLine": 136,
+          "tokens": 1096
         },
         {
           "name": "PostgresIndexedSources",
           "kind": "class",
-          "startLine": 133,
-          "endLine": 152,
+          "startLine": 137,
+          "endLine": 156,
           "tokens": 238
         }
       ]
     },
     "src/backend/ai/learning_control.py": {
       "description": "The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop.",
-      "tokens": 5100,
-      "hash": "40741be4829573e1",
-      "size": 17848,
-      "mtimeMs": 1797509806944.3225,
-      "updatedAt": "2026-12-17T12:16:47.254Z",
+      "tokens": 5121,
+      "hash": "4dd904e330f2660a",
+      "size": 17921,
+      "mtimeMs": 1797583436297.309,
+      "updatedAt": "2026-12-18T08:43:57.357Z",
       "source": "hook",
       "symbols": [
         {
@@ -16383,8 +16383,8 @@
           "name": "LearningControl",
           "kind": "class",
           "startLine": 212,
-          "endLine": 400,
-          "tokens": 2545
+          "endLine": 403,
+          "tokens": 2566
         }
       ]
     },
@@ -17431,11 +17431,11 @@
     },
     "src/backend/ai/knowledge_consolidation.py": {
       "description": "Level 3 consolidation (plan 2026-11-27, phase 3 and 3.5b; plan 2026-12-10, F2): the run's claims",
-      "tokens": 14830,
-      "hash": "aaab5e730a4b3996",
-      "size": 51903,
-      "mtimeMs": 1797432286288.4568,
-      "updatedAt": "2026-12-16T14:44:47.169Z",
+      "tokens": 15033,
+      "hash": "5b8cd87a9ff94f1b",
+      "size": 52613,
+      "mtimeMs": 1797583931101.7837,
+      "updatedAt": "2026-12-18T08:52:11.368Z",
       "source": "hook",
       "symbols": [
         {
@@ -17589,64 +17589,64 @@
           "name": "merge_reviewed_terms",
           "kind": "fn",
           "startLine": 510,
-          "endLine": 546,
-          "tokens": 481
+          "endLine": 550,
+          "tokens": 584
         },
         {
           "name": "_role",
           "kind": "fn",
-          "startLine": 547,
-          "endLine": 556,
+          "startLine": 551,
+          "endLine": 560,
           "tokens": 110
         },
         {
           "name": "constituent_subjects",
           "kind": "fn",
-          "startLine": 557,
-          "endLine": 580,
+          "startLine": 561,
+          "endLine": 584,
           "tokens": 296
         },
         {
           "name": "catalog_roots",
           "kind": "fn",
-          "startLine": 581,
-          "endLine": 594,
+          "startLine": 585,
+          "endLine": 598,
           "tokens": 140
         },
         {
           "name": "linked_forms",
           "kind": "fn",
-          "startLine": 595,
-          "endLine": 624,
+          "startLine": 599,
+          "endLine": 628,
           "tokens": 411
         },
         {
           "name": "_product_cause",
           "kind": "fn",
-          "startLine": 625,
-          "endLine": 634,
+          "startLine": 629,
+          "endLine": 638,
           "tokens": 99
         },
         {
           "name": "named_uses",
           "kind": "fn",
-          "startLine": 635,
-          "endLine": 659,
+          "startLine": 639,
+          "endLine": 663,
           "tokens": 330
         },
         {
           "name": "node_kinds",
           "kind": "fn",
-          "startLine": 660,
-          "endLine": 699,
+          "startLine": 664,
+          "endLine": 703,
           "tokens": 522
         },
         {
           "name": "_side_key",
           "kind": "fn",
-          "startLine": 700,
-          "endLine": 1213,
-          "tokens": 6007
+          "startLine": 704,
+          "endLine": 1221,
+          "tokens": 6101
         }
       ]
     },
@@ -32893,6 +32893,287 @@
           "tokens": 205
         }
       ]
+    },
+    "aiPlans/bacterii-patogene-om.jsonl": {
+      "description": "",
+      "tokens": 7696,
+      "hash": "2db14c2f6af3f472",
+      "size": 28860,
+      "mtimeMs": 1797579498060.3381,
+      "updatedAt": "2026-12-18T07:38:18.997Z",
+      "source": "hook"
+    },
+    "aiPlans/fungi-patogeni-om.json": {
+      "description": "",
+      "tokens": 4342,
+      "hash": "3237015b5dbb0e64",
+      "size": 15195,
+      "mtimeMs": 1797579700855.1843,
+      "updatedAt": "2026-12-18T07:41:41.896Z",
+      "source": "hook"
+    },
+    "aiPlans/virusuri-patogeni-om.json": {
+      "description": "",
+      "tokens": 2870,
+      "hash": "553367e1a66a0bd8",
+      "size": 10042,
+      "mtimeMs": 1797579810919.6277,
+      "updatedAt": "2026-12-18T07:43:31.899Z",
+      "source": "hook"
+    },
+    "aiPlans/bacteriofagi-utili-om.jsonl": {
+      "description": "",
+      "tokens": 2367,
+      "hash": "c9c273b91f09396c",
+      "size": 8873,
+      "mtimeMs": 1797579922866.7065,
+      "updatedAt": "2026-12-18T07:45:23.177Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-18-catalog-microorganisme-si-legare-l3.md": {
+      "description": "Catalog de microorganisme in DB si legarea lui in graful L3",
+      "tokens": 3962,
+      "hash": "6498ba5efdd9ffcd",
+      "size": 15848,
+      "mtimeMs": 1797581546876.7214,
+      "updatedAt": "2026-12-18T08:12:27.781Z",
+      "source": "hook"
+    },
+    "src/backend/migrations/096_microorganisms.sql": {
+      "description": "PostgreSQL. Applied transactionally by scripts.migrate_database.",
+      "tokens": 14340,
+      "hash": "4715da0dd4e9ee8f",
+      "size": 53775,
+      "mtimeMs": 1797582147636.9194,
+      "updatedAt": "2026-12-18T08:22:28.725Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-18-aliasuri-microorganisme.tsv": {
+      "description": "",
+      "tokens": 4173,
+      "hash": "b25d9a655a41605b",
+      "size": 15648,
+      "mtimeMs": 1797584696432.8047,
+      "updatedAt": "2026-12-18T09:04:56.722Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-18-exceptii-microorganisme.md": {
+      "description": "Lista de exceptii (P6): microorganisme din catalog care NU devin `microbe:` in graf",
+      "tokens": 1313,
+      "hash": "3e4a3064a6df006a",
+      "size": 5249,
+      "mtimeMs": 1797582949918.8423,
+      "updatedAt": "2026-12-18T08:35:50.176Z",
+      "source": "hook"
+    },
+    "src/backend/migrations/097_microorganism_aliases_corpus.sql": {
+      "description": "PostgreSQL. Applied transactionally by scripts.migrate_database.",
+      "tokens": 1552,
+      "hash": "ac0b4c91778651ff",
+      "size": 5819,
+      "mtimeMs": 1797583058092.3413,
+      "updatedAt": "2026-12-18T08:37:39.005Z",
+      "source": "hook"
+    },
+    "src/backend/resources/knowledge_node_kinds.ro.txt": {
+      "description": "What the names the catalog does not hold are in the graph of level 3 (plan 2026-12-14, 4.1):",
+      "tokens": 2055,
+      "hash": "18aec612e516c79b",
+      "size": 8217,
+      "mtimeMs": 1797583107353.8904,
+      "updatedAt": "2026-12-18T08:38:28.327Z",
+      "source": "hook"
+    },
+    "src/backend/ai/knowledge_microbes.py": {
+      "description": "The microbe catalog of level 3 (plan 2026-12-18-catalog-microorganisme-si-legare-l3.md).",
+      "tokens": 731,
+      "hash": "ada4e1c29628d5e3",
+      "size": 2558,
+      "mtimeMs": 1797583359501.701,
+      "updatedAt": "2026-12-18T08:42:40.503Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "MicrobeEntry",
+          "kind": "class",
+          "startLine": 26,
+          "endLine": 32,
+          "tokens": 49
+        },
+        {
+          "name": "read_microbe_entries",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 48,
+          "tokens": 168
+        },
+        {
+          "name": "microbe_names",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 59,
+          "tokens": 180
+        },
+        {
+          "name": "catalog_hash",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 64,
+          "tokens": 94
+        }
+      ]
+    },
+    "src/backend/ai/knowledge_node_kinds.py": {
+      "description": "The kinds of the level-3 nodes no catalog holds (plan 2026-12-14, F1): what a name is in the body.",
+      "tokens": 5062,
+      "hash": "c283e391973a3c07",
+      "size": 17714,
+      "mtimeMs": 1797583394221.7256,
+      "updatedAt": "2026-12-18T08:43:15.241Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_normalized",
+          "kind": "fn",
+          "startLine": 221,
+          "endLine": 225,
+          "tokens": 29
+        },
+        {
+          "name": "KindList",
+          "kind": "class",
+          "startLine": 226,
+          "endLine": 233,
+          "tokens": 73
+        },
+        {
+          "name": "kind_list",
+          "kind": "fn",
+          "startLine": 234,
+          "endLine": 257,
+          "tokens": 318
+        },
+        {
+          "name": "rule_kind",
+          "kind": "fn",
+          "startLine": 258,
+          "endLine": 265,
+          "tokens": 77
+        },
+        {
+          "name": "directed",
+          "kind": "fn",
+          "startLine": 266,
+          "endLine": 279,
+          "tokens": 158
+        },
+        {
+          "name": "DirectedName",
+          "kind": "class",
+          "startLine": 280,
+          "endLine": 288,
+          "tokens": 70
+        },
+        {
+          "name": "Typing",
+          "kind": "class",
+          "startLine": 289,
+          "endLine": 297,
+          "tokens": 113
+        },
+        {
+          "name": "type_names",
+          "kind": "fn",
+          "startLine": 298,
+          "endLine": 361,
+          "tokens": 689
+        },
+        {
+          "name": "system_prompt",
+          "kind": "fn",
+          "startLine": 362,
+          "endLine": 365,
+          "tokens": 27
+        },
+        {
+          "name": "answer_schema",
+          "kind": "fn",
+          "startLine": 366,
+          "endLine": 374,
+          "tokens": 66
+        },
+        {
+          "name": "prompt_sha256",
+          "kind": "fn",
+          "startLine": 375,
+          "endLine": 378,
+          "tokens": 32
+        },
+        {
+          "name": "_sha256",
+          "kind": "fn",
+          "startLine": 379,
+          "endLine": 385,
+          "tokens": 72
+        },
+        {
+          "name": "name_sha256",
+          "kind": "fn",
+          "startLine": 386,
+          "endLine": 389,
+          "tokens": 22
+        },
+        {
+          "name": "user_message",
+          "kind": "fn",
+          "startLine": 390,
+          "endLine": 396,
+          "tokens": 80
+        },
+        {
+          "name": "parse_answer",
+          "kind": "fn",
+          "startLine": 397,
+          "endLine": 404,
+          "tokens": 76
+        }
+      ]
+    },
+    "aiWork/microbi-l3/measure.py": {
+      "description": "Read-only measurement of plan 2026-12-18 (microbe catalog in the level 3 graph) on run 161.",
+      "tokens": 1597,
+      "hash": "34f37f2d1daea72a",
+      "size": 5588,
+      "mtimeMs": 1797584103813.0374,
+      "updatedAt": "2026-12-18T08:55:04.078Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "new_kind",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 140,
+          "tokens": 746
+        }
+      ]
+    },
+    "src/backend/migrations/098_microorganism_aliases_measured.sql": {
+      "description": "PostgreSQL. Applied transactionally by scripts.migrate_database.",
+      "tokens": 867,
+      "hash": "a51bc2d14a947042",
+      "size": 3250,
+      "mtimeMs": 1797583967118.3867,
+      "updatedAt": "2026-12-18T08:52:47.405Z",
+      "source": "hook"
+    },
+    "src/backend/migrations/099_microorganism_aliases_hiv_disease.sql": {
+      "description": "PostgreSQL. Applied transactionally by scripts.migrate_database.",
+      "tokens": 507,
+      "hash": "57a97b25579135d3",
+      "size": 1900,
+      "mtimeMs": 1797584668719.0266,
+      "updatedAt": "2026-12-18T09:04:29.647Z",
+      "source": "hook"
     }
   },
   "preamble": [

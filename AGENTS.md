@@ -258,7 +258,10 @@ aliases for the Windows lock.
   `edge_rejected`. Unlinked nodes are typed by their role (`term:`, `property:`, `constituent:`,
   `population:`, `drug:`) or by what they are in the body (`symptom:`, `process:`, `organ:`,
   `microbe:`; `ai/knowledge_node_kinds.py`: the catalog, the reviewed `resources/knowledge_node_kinds.ro.txt`,
-  safe rules, then the local model once per name); test with `is_unlinked`, never the `term:` prefix.
+  safe rules, then the local model once per name; the microbe catalog of tables `microorganisms` and
+  `microorganism_aliases`, migrations 096-099, comes after the reviewed list in `type_names` and gives its
+  names to `merge_reviewed_terms` as sealed synonyms, `ai/knowledge_microbes.py`; its hash is part of
+  `consolidation_version`, so a new alias outdates level 3); test with `is_unlinked`, never the `term:` prefix.
   An edge's relation (`edge_relation`: also `stimulates`, `inhibits`, `acts_on`, `acts_against`,
   `symptom_of`, `affects`, `form_of`) is not the fact's. The warnings, the interactions and the causes
   (but a microbe's of a condition) are never edges (the user's decision, plan 2026-12-14): read them

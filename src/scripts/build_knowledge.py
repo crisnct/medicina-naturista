@@ -98,6 +98,7 @@ from backend.ai.knowledge_facts import (
     with_antecedents,
     written_in,
 )
+from backend.ai.knowledge_microbes import catalog_hash, microbe_names
 from backend.ai.knowledge_repository import Fragment, IndexSnapshot, KnowledgeRepository, NewItem
 from backend.ai.knowledge_text import root_key, strip_diacritics
 from backend.ai.vllm_embed_server import running_embedding_server
@@ -699,6 +700,10 @@ class RunTerms:
 
     claims: list[Claim]
     canonical: dict[str, str]
+    # The microbe catalog's canonical name of every name and alias by root, and the catalog's hash
+    # (plan 2026-12-18); empty and None for a language without node kinds.
+    microbes: Mapping[str, str] = field(default_factory=dict)
+    microbe_catalog: str | None = None
 
 
 def run_terms(
@@ -713,7 +718,34 @@ def run_terms(
     counts = term_counts(claims)
     names = sorted(counts)
     vectors = embed_terms(names, snapshot, stop, repository=repository)
-    return RunTerms(claims, merge_reviewed_terms(names, counts, vectors, term_synonyms(language)))
+    # The microbe catalog's names join the reviewed synonyms, which win on a shared root, and take no
+    # other name by vector (sealed: a genus never joins a species). Only a language with node kinds
+    # reads the catalog, since its kind is `microbe`, which other languages cannot type.
+    listed = knowledge_node_kinds.kind_list(language, root_key)
+    if listed is None:
+        return RunTerms(
+            claims, merge_reviewed_terms(names, counts, vectors, term_synonyms(language))
+        )
+    entries = repository.microbe_entries()
+    # A name the reviewed list types (a probiotic is `other`) stays as the list says, so the catalog
+    # leaves it alone: its strains still merge with it by vector.
+    microbes = {
+        root: name
+        for root, name in microbe_names(entries).items()
+        if root_key(name) not in listed.kinds
+    }
+    return RunTerms(
+        claims,
+        merge_reviewed_terms(
+            names,
+            counts,
+            vectors,
+            {**microbes, **term_synonyms(language)},
+            frozenset(microbes.values()),
+        ),
+        microbes,
+        catalog_hash(entries),
+    )
 
 
 @dataclass
@@ -782,7 +814,8 @@ def typed_names(
 ) -> knowledge_node_kinds.Typing:
     uses = named_uses(claims, terms.canonical)
     roles = node_kinds(claims, terms.canonical, vocabulary)
-    found = knowledge_node_kinds.type_names(uses, roles, catalog, listed, root_key, {})
+    microbes = frozenset(root_key(name) for name in terms.microbes.values())
+    found = knowledge_node_kinds.type_names(uses, roles, catalog, listed, root_key, {}, microbes)
     if not found.open:
         return found
     keys = {name: knowledge_node_kinds.name_sha256(name) for name in found.open}
@@ -797,7 +830,9 @@ def typed_names(
         knowledge_node_kinds.MAX_OUTPUT_TOKENS,
     )
     answers = {name: knowledge_node_kinds.parse_answer(raw[key]) for name, key in keys.items()}
-    return knowledge_node_kinds.type_names(uses, roles, catalog, listed, root_key, answers)
+    return knowledge_node_kinds.type_names(
+        uses, roles, catalog, listed, root_key, answers, microbes
+    )
 
 
 # The edges of the facts (plan 2026-12-14, 4.2): built once to find what the words do not settle,
@@ -890,7 +925,9 @@ def consolidate_run(
         raise BuildStopped()
     repository.write_facts(run_id, language, facts, edges, carried)
     counters.update(
-        consolidation_version=consolidation_version(language),
+        consolidation_version=consolidation_version(language, terms.microbe_catalog),
+        microbe_catalog=terms.microbe_catalog,
+        microbe_names=len(set(terms.canonical.values()) & set(terms.microbes.values())),
         terms=len(terms.canonical),
         term_groups=len(set(terms.canonical.values())),
         node_kinds=dict(Counter(typed.kinds.values())),
@@ -1091,7 +1128,11 @@ def build_facts(
                 choice,
                 prompt_sha,
                 snapshot.index_generation,
-                {language: consolidation_version(language)},
+                {
+                    language: consolidation_version(
+                        language, catalog_hash(repository.microbe_entries())
+                    )
+                },
                 size,
             )
         ):
