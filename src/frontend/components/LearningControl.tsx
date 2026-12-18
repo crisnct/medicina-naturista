@@ -222,8 +222,8 @@ function ProgressUnits({ text }: { text: string }) {
   return <span className="learning-phase learning-units">{text}</span>;
 }
 
-function outdatedText(reasons: LearningOutdatedReason[]): string {
-  return tr("interface.learning_outdated", { reasons: reasons.map((reason) => tr(OUTDATED_LABELS[reason])).join(", ") });
+function outdatedText(reasons: LearningOutdatedReason[], separator = ", "): string {
+  return tr("interface.learning_outdated", { reasons: reasons.map((reason) => tr(OUTDATED_LABELS[reason])).join(separator) });
 }
 
 // The short state under "Administration" beside the chat: the level at work and its time left; null
@@ -599,7 +599,8 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop, onWar
       </th>
       <td>
         {level.outdated.length > 0 && level.status === "published" && (
-          <span className="learning-outdated">{outdatedText(level.outdated)}</span>
+          // Each reason after the first on its own line (the line breaks show through pre-line).
+          <span className="learning-outdated">{outdatedText(level.outdated, ",\n")}</span>
         )}
         {level.status === "failed" && level.error && (
           <button type="button" className="learning-error-button"

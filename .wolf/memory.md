@@ -2741,3 +2741,12 @@ description: chronological action log per session, consolidated weekly
 | 09:20 | Edited src/frontend/components/LearningControl.tsx | 1→4 lines | ~68 |
 | 09:20 | Edited aiWork/learning-table-preview/main.tsx | CSS: outdated, outdated, outdated | ~82 |
 | 09:21 | Edited src/frontend/styles.css | inline fix | ~25 |
+| 09:23 | Edited src/frontend/components/LearningControl.tsx | modified outdatedText() | ~61 |
+| 09:23 | Edited src/frontend/components/LearningControl.tsx | 1→2 lines | ~54 |
+| 09:23 | Edited src/frontend/styles.css | inline fix | ~31 |
+| 09:24 | Edited src/frontend/styles.css | inline fix | ~24 |
+| 09:24 | Session end: 50 writes across 21 files (knowledge_lbd.py, knowledge_l4_chains.py, herb_substances.py, knowledge_repository.py, knowledge_model_edges.py) | 7 reads | ~8638 tok |
+| 09:24 | Session end: 1 writes across 1 files (2026-12-18-muchiile-l8-in-graful-l3.md) | 12 reads | ~4935 tok |
+| 09:24 | Session end: 5 writes across 4 files (herb_substance_repository.py, contracts.py, herb_substance_view.py, conversation.py) | 0 reads | ~761 tok |
+| 09:24 | Edited src/frontend/styles.css | CSS: display, width, width | ~73 |
+| 09:24 | Edited src/frontend/styles.css | inline fix | ~14 |

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-18T07:21:28.845Z",
+    "lastScanned": "2026-12-18T07:24:27.425Z",
     "fileCount": 1064,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "73146ee71441748a5e4d8aec5944eddc542964a206d8d049e63adf7c2299aabf",
-    "storeUpdatedAt": "2026-12-18T07:21:28.858Z",
-    "rootHash": "b87bf67dbada8b83"
+    "renderedHash": "508f403bd687797a4615a329231e9ecd0136e57f854716673741cdbcaf08c48f",
+    "storeUpdatedAt": "2026-12-18T07:24:27.439Z",
+    "rootHash": "3929e487afe8522d"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -170,11 +170,11 @@
     },
     "src/frontend/styles.css": {
       "description": "Styles: 85 rules, 22 vars",
-      "tokens": 30424,
-      "hash": "05dfca95b77d87f8",
-      "size": 106485,
-      "mtimeMs": 1797578488577.3064,
-      "updatedAt": "2026-12-18T07:21:28.844Z",
+      "tokens": 30495,
+      "hash": "7b155495a33350f3",
+      "size": 106734,
+      "mtimeMs": 1797578667146.1213,
+      "updatedAt": "2026-12-18T07:24:27.424Z",
       "source": "hook"
     },
     "src/backend/core/texts.py": {
@@ -16516,11 +16516,11 @@
     },
     "src/frontend/components/LearningControl.tsx": {
       "description": "STATUS_LABELS",
-      "tokens": 17375,
-      "hash": "7713661373cc42ee",
-      "size": 60831,
-      "mtimeMs": 1797578447706.5393,
-      "updatedAt": "2026-12-18T07:20:48.780Z",
+      "tokens": 17412,
+      "hash": "95e24f69a33659d8",
+      "size": 60960,
+      "mtimeMs": 1797578627828.2349,
+      "updatedAt": "2026-12-18T07:23:48.774Z",
       "source": "hook",
       "symbols": [
         {
@@ -16584,7 +16584,7 @@
           "kind": "fn",
           "startLine": 225,
           "endLine": 230,
-          "tokens": 93
+          "tokens": 99
         },
         {
           "name": "learningSummary",
@@ -16730,8 +16730,8 @@
           "name": "LevelRow",
           "kind": "fn",
           "startLine": 534,
-          "endLine": 1207,
-          "tokens": 9577
+          "endLine": 1208,
+          "tokens": 9607
         }
       ]
     },

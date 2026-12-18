@@ -2362,7 +2362,7 @@ p.source-important {
 .learning-level { display: block; font-size: 30px; font-weight: 700; line-height: 1.15; color: var(--nature-primary); }
 .learning-level-name { display: block; font-size: 12px; font-weight: 400; color: var(--nature-muted); }
 /* The status column keeps room to read: the others do not take all the width. */
-.learning-table-levels tbody tr > :nth-child(2) { min-width: 175px; }
+.learning-table-levels tbody tr > :nth-child(2) { width: 185px; min-width: 175px; }
 /* Wide enough for "L0" and its label on one line. */
 .learning-table-levels tbody .learning-level-cell { width: 150px; min-width: 150px; }
 /* The status label sits on the same line as the level number, with a gap; the name goes under them. */
@@ -2466,10 +2466,10 @@ p.source-important {
 }
 .learning-status-failed { color: var(--nature-danger); }
 .learning-status-not_implemented { font-weight: 400; color: var(--nature-muted); }
-.learning-outdated { display: block; font-size: 12px; color: var(--nature-warning); }
+.learning-outdated { display: block; white-space: pre-line; font-size: 12px; color: var(--nature-warning); }
 .learning-languages { margin: 4px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--nature-muted); }
 /* The progress column is wide, growing into the status column. */
-.learning-progress-column { width: 190px; }
+.learning-progress-column { min-width: 190px; }
 .learning-progress {
     display: block;
     width: 100%;
@@ -2556,7 +2556,9 @@ p.source-important {
 }
 .learning-command-icon { flex: none; }
 /* The warnings button sits a little lower, under the start button. */
-.learning-command-warnings { margin-top: 12px; }
+.learning-command-warnings { display: flex; width: max-content; margin-top: 12px; }
+/* The command column keeps the width of the dataset choice; the room left goes to the progress column. */
+.learning-table-levels .learning-command-cell { width: 155px; }
 .learning-resume { margin: 6px 0 0; color: var(--nature-primary); font-size: 12px; font-weight: 600; }
 .learning-command:hover:not(:disabled) { background: var(--nature-soft); }
 .learning-command-stop { border-color: var(--nature-danger); color: var(--nature-danger); }
