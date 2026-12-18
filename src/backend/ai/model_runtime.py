@@ -16,6 +16,7 @@ from typing import Any, cast
 
 import httpx
 
+from backend.ai.embedding_model import PROFILES
 from backend.ai.ingestion_control import CorpusFiles
 from backend.ai.ollama_loading import LoadResult, placement
 from backend.ai.providers import LOCAL_HOSTS
@@ -134,6 +135,10 @@ class VllmRuntime:
         # load pushes it out and the chat's loads into its memory wait (read by the web threads).
         self._active_report: ReportModel | None = None
         self._ollama_base = settings.ollama_api_base
+        self._ram_chat_models = [
+            settings.medical_condition_ai_local_model,
+            *(profile.query_model for profile in PROFILES.values() if profile.query_model),
+        ]
         # The vLLM servers the knowledge levels' models use: the only ones a build may find running.
         self._knowledge_services = frozenset(
             service
@@ -198,6 +203,10 @@ class VllmRuntime:
             if active is not None and REPORT_MODELS[active].provider == "ollama"
             else []
         )
+        # The models the chat keeps in RAM (the classifier and the question embedder) stay together:
+        # loading one does not push the other out, so a message does not reload the embedder.
+        if on_cpu:
+            protect.extend(self._ram_chat_models)
         try:
             self._agent(
                 "POST",

@@ -3566,3 +3566,26 @@ description: chronological action log per session, consolidated weekly
 | 23:28 | Edited src/frontend/components/SubstanceCompositionPanel.tsx | removed 4 lines | ~11 |
 | 23:29 | Edited AGENTS.md | both() → once() | ~87 |
 | 23:29 | Edited AGENTS.md | modified read() | ~149 |
+
+## Session: 2026-12-18 23:37
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 23:40 | Edited src/backend/ai/providers.py | 2→6 lines | ~85 |
+| 23:40 | Edited src/backend/ai/providers.py | 2→4 lines | ~54 |
+| 23:40 | Edited src/backend/ai/message_classification.py | 2→3 lines | ~33 |
+| 23:40 | Edited src/backend/ai/message_classification.py | 1→5 lines | ~36 |
+| 23:40 | Edited src/backend/ai/condition_ai.py | 2→3 lines | ~28 |
+| 23:40 | Edited src/backend/ai/condition_ai.py | 1→5 lines | ~36 |
+| 23:40 | Edited src/backend/ai/classifier_model.py | 2→2 lines | ~26 |
+| 23:40 | Edited src/backend/ai/classifier_model.py | 2→3 lines | ~82 |
+| 23:40 | Edited src/backend/ai/client.py | 2→4 lines | ~57 |
+| 23:40 | Edited src/backend/ai/client.py | 4→6 lines | ~53 |
+| 23:40 | Edited README.md | "vllm-embed" → "num_gpu" | ~54 |
+| 00:00 | Edited src/backend/ai/model_runtime.py | 4→8 lines | ~95 |
+| 00:00 | Edited src/backend/ai/model_runtime.py | 2→6 lines | ~78 |
+| 00:00 | Edited src/backend/ai/model_runtime.py | added 1 import(s) | ~29 |
+| 00:01 | Edited README.md | inline fix | ~18 |
+| 00:02 | Session end: 133 writes across 22 files (herb_substance_view.py, contracts.py, conversation.py, texts.ro.toml, texts.en.toml) | 2 reads | ~20530 tok |
+| 00:02 | Session end: 5 writes across 4 files (probe.py, probe2.py, probe3.py, 2026-12-18-formula-antimicrobiana.md) | 16 reads | ~36573 tok |
+| 00:02 | Session end: 122 writes across 23 files (105_microbe_substances.sql, microbe_substances_system.md, substance_microbes.py, substance_microbe_repository.py, knowledge_microbes_build.py) | 16 reads | ~39409 tok |

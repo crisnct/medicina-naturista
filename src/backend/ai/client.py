@@ -1437,6 +1437,8 @@ class OllamaReportClient(ResponsesClient):
         }
         if self.provider.context_tokens is not None:
             native["options"]["num_ctx"] = self.provider.context_tokens
+        if self.provider.num_gpu is not None:
+            native["options"]["num_gpu"] = self.provider.num_gpu
         effort = current_report_effort()
         if self.provider.effort_control == "ollama_think" and effort is not None:
             native["think"] = ollama_think(effort)
@@ -1459,9 +1461,11 @@ class OllamaReportClient(ResponsesClient):
             native["model"],
             api="generate",
             keep_alive=native.get("keep_alive"),
-            options={"num_ctx": native["options"]["num_ctx"]}
-            if "num_ctx" in native["options"]
-            else {},
+            options={
+                key: native["options"][key]
+                for key in ("num_ctx", "num_gpu")
+                if key in native["options"]
+            },
         )
         url = f"{self.provider.base_url.removesuffix('/v1')}/api/chat"
         timeout = httpx.Timeout(

@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T21:29:18.851Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T22:01:01.241Z
 > Files: 1119 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -14,7 +14,7 @@
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~6581 tok)
 - `pyproject.toml` — " = ["E402"] (~1114 tok)
-- `README.md` — Project documentation (~82056 tok)
+- `README.md` — Project documentation (~82072 tok)
 - `requirements-kge.txt` — The learned link prediction of level 4 (KGE, plan 2026-11-27 6.6), installed in its own virtual (~153 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
 
@@ -1056,10 +1056,10 @@
 
 ## src/backend/ai/
 
-- `classifier_model.py` — The local classifier model (message classification and condition identification) is in Ollama (~890 tok)
-- `client.py` — Sequential whole-fragment report batches through the selected AI provider. (~21784 tok)
+- `classifier_model.py` — The local classifier model (message classification and condition identification) is in Ollama (~992 tok)
+- `client.py` — Sequential whole-fragment report batches through the selected AI provider. (~21828 tok)
 - `cloud_cost.py` — What a paid request to the cloud model costs (plan 2026-12-18-cost-deepseek-l8-l9.md, C2). (~1014 tok)
-- `condition_ai.py` — Identification of the condition a message names when the dictionary does not (~3382 tok)
+- `condition_ai.py` — Identification of the condition a message names when the dictionary does not (~3564 tok)
 - `condition_repository.py` — Ordered PostgreSQL condition snapshots shared by retrieval and indexing. (~1579 tok)
 - `conditions.py` — Medical-condition matching over an ordered PostgreSQL catalog snapshot. (~4072 tok)
 - `effort.py` — Map the user-selected report effort to each provider's own reasoning parameter. (~264 tok)
@@ -1129,14 +1129,14 @@
 - `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~10981 tok)
 - `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~5272 tok)
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2953 tok)
-- `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~13640 tok)
+- `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~13667 tok)
 - `microbe_details.py` — What the database holds about one catalog microorganism (plan 2026-12-18-detalii-despre-microorganis (~2094 tok)
 - `microbe_formula.py` — The antimicrobial formula (plan 2026-12-18-formula-antimicrobiana.md): the shortest list of catalog (~2642 tok)
-- `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~10014 tok)
+- `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~11116 tok)
 - `ollama_loading.py` — Loads of the app's local Ollama models go through the LLM host agent, so Colibri's model leaves (~1361 tok)
 - `phage_repository.py` — Reads of the bacteriophage targets (migration 103): which phages a bacterium has, and which bacteria (~947 tok)
 - `product_name_translation.py` — Product names are written in the target language before a model translates a text (plan (~3003 tok)
-- `providers.py` — Per-provider transport settings for report generation. (~2714 tok)
+- `providers.py` — Per-provider transport settings for report generation. (~2823 tok)
 - `report_validation.py` — Validate the report contract against the exact evidence snapshot. (~2548 tok)
 - `retrieval.py` — Local-only retrieval over the existing hybrid index. (~3036 tok)
 - `search_formula_learning.py` — Learning a better search score formula (plan 2026-11-27, 8.5 and 8.6, stage E13), with no I/O. (~5762 tok)

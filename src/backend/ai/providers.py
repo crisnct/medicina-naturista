@@ -29,6 +29,10 @@ LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "host.docker.internal"
 # model holds 4.5 GB, all in VRAM, against 17 GB (8 GB of it in RAM, three times slower) at the
 # server's 262144.
 LOCAL_CLASSIFIER_CONTEXT_TOKENS = 32768
+# Ollama num_gpu of the same two calls: 0 keeps the classifier on the CPU, in the host's RAM, so it
+# never takes VRAM from reports or vLLM. Like num_ctx, both calls and the load must send it, or
+# Ollama loads the model again.
+LOCAL_CLASSIFIER_NUM_GPU = 0
 
 
 class _GenerationLimits(TypedDict):
@@ -58,6 +62,8 @@ class ProviderConfig:
     temperature: float | None = None
     response_schema: dict[str, Any] | None = None
     context_tokens: int | None = None
+    # Ollama num_gpu sent with the request (0 = CPU only); None leaves Ollama's choice.
+    num_gpu: int | None = None
     thinking: bool | None = None
     keep_alive_seconds: int | None = None
     # Asked before each request; a value it returns replaces keep_alive_seconds (the classifier's

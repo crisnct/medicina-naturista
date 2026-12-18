@@ -18,7 +18,11 @@ from backend.ai.client import OllamaReportClient
 from backend.ai.conditions import _normalize
 from backend.ai.herb_repository import HerbCatalogUnavailable
 from backend.ai.herbs import HerbCatalog
-from backend.ai.providers import LOCAL_CLASSIFIER_CONTEXT_TOKENS, ProviderConfig
+from backend.ai.providers import (
+    LOCAL_CLASSIFIER_CONTEXT_TOKENS,
+    LOCAL_CLASSIFIER_NUM_GPU,
+    ProviderConfig,
+)
 from backend.ai.query_terms import plain
 from backend.config import Settings
 from backend.core.errors import ModelLoadRequired
@@ -794,6 +798,7 @@ class MessageClassifier:
                 max_context_chars=0,
                 max_output_tokens=settings.message_classification_max_output_tokens,
                 context_tokens=LOCAL_CLASSIFIER_CONTEXT_TOKENS,
+                num_gpu=LOCAL_CLASSIFIER_NUM_GPU,
                 read_timeout_seconds=settings.message_classification_timeout_seconds,
                 stream=False,
                 temperature=0.0,

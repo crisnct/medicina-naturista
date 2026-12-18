@@ -21,7 +21,7 @@ from backend.ai.ollama_loading import (
     loads_through_agent,
     release_through_agent,
 )
-from backend.ai.providers import LOCAL_CLASSIFIER_CONTEXT_TOKENS
+from backend.ai.providers import LOCAL_CLASSIFIER_CONTEXT_TOKENS, LOCAL_CLASSIFIER_NUM_GPU
 from backend.config import settings
 from backend.core.errors import ModelLoadRequired
 
@@ -30,8 +30,9 @@ logger = logging.getLogger("naturist.classification")
 # The load before a message keeps the model this long at most, in case its call never comes; the
 # classification keeps it as long, for a condition identification that may follow.
 LOAD_KEEP_ALIVE_SECONDS = 120
-# The options of the classifier's requests: another num_ctx would make Ollama load it again.
-LOAD_OPTIONS = {"num_ctx": LOCAL_CLASSIFIER_CONTEXT_TOKENS}
+# The options of the classifier's requests: another num_ctx or num_gpu would make Ollama load it
+# again. num_gpu 0 keeps it in RAM, so the host agent evicts only the models in RAM for it.
+LOAD_OPTIONS = {"num_ctx": LOCAL_CLASSIFIER_CONTEXT_TOKENS, "num_gpu": LOCAL_CLASSIFIER_NUM_GPU}
 
 Step = Literal["classify", "condition"]
 
