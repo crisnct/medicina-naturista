@@ -1355,6 +1355,25 @@ microbe_top_entry = "{position}. {name} - {score}/10"
 microbe_top_no_data = "Nu am date despre {name}: modelul nu l-a numit pentru nicio substanță activă."
 # Parameters: name
 microbe_top_unknown = "Nu cunosc microorganismul {name}; scrie numele științific."
+# Parameters: kind, name
+microbe_top_no_substances = "Nicio substanță activă nu are o notă peste 0 pentru {name} ({kind})."
+# Parameters: name, shown, total
+phage_top_title = "### Bacteriofagi cunoscuți care atacă {name} ({shown} din {total})"
+phage_notice = "Listă verificată de nume, nu dovezi; niciun fag nu este un produs și niciunul nu este de folosit."
+# Parameters: hosts, name, note, temperate
+phage_top_entry = "- {name} - {hosts}{temperate}{note}"
+phage_hosts_one = "o gazdă"
+# Parameters: count
+phage_hosts_many = "{count} gazde"
+phage_temperate = " - temperat: se integrează în genomul bacteriei"
+# Parameters: note
+phage_note = " - {note}"
+# Parameters: hosts, name
+phage_hosts_title = "{name} atacă: {hosts}."
+# Parameters: name
+phage_hosts_none = "{name} este un bacteriofag din catalog, dar lista nu îi dă nicio bacterie-țintă din catalog."
+# Parameters: name
+phage_unknown = "Nu cunosc bacteriofagul {name}; scrie numele complet, de exemplu Escherichia phage T4."
 # Parameters: count, requested
 substance_list_available = "Sunt disponibile {count} substanțe din cele {requested} solicitate."
 # Parameters: name, position, products

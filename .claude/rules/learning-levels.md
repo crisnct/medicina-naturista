@@ -31,4 +31,7 @@ paths:
   request is recognized only in the full source scope, and `/api/substance-microbes` refuses everyone else.
   Levels 6 and 7 read its model edges at read time (plan 2026-12-18): never as evidence, never validated, never
   known pairs, labelled when a chain uses one; levels 3-5 never read them.
+- The phage targets (migration `103`, `microorganism_targets`) are not a level: a reviewed list, never asked of a
+  model, never aged. Never add `microorganisms` rows for them (it changes `catalog_hash` and outdates level 3 and
+  levels 4-7 after it); new columns and tables do not.
 - scikit-learn and scipy are build-only: import them lazily, the web process does not have them.

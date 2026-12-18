@@ -19,11 +19,13 @@ from backend.ai import db
 from backend.ai.herb_substance_repository import active_run as substances_active_run
 from backend.ai.herb_substances import substance_key
 from backend.ai.knowledge_microbes import GERM_KINDS
+from backend.ai.phage_repository import phage_hosts, phages_against
 from backend.ai.substance_microbe_repository import active_run
 from backend.ai.substance_microbes import normalize_name
 from backend.core.contracts import (
     MicrobeTop,
     MicrobeTopEntry,
+    MicrobeTopPhage,
     SubstanceMicrobeKindCount,
     SubstanceMicrobeOverview,
     SubstanceMicrobeSubject,
@@ -306,36 +308,73 @@ def substance_microbes_page(
 # deciding between equals; a score of 0 never counts (D7), and neither does a substance that no
 # product of the catalog holds in the published level 8 (the user, 2026-12-18): one a plant
 # "contains" is one the plants' top by that substance can find.
+# A bacterium also gets the bacteriophages that attack it, in a block of their own (migration 103,
+# plan 2026-12-18-bacteriofagi-si-bacteriile-tinta.md A6-A8): they are not substances and have no
+# score. A name that is a phage answers with the bacteria it attacks (A10). The phages do not
+# depend on level 9, so a bacterium with phages is answered even when no run is published.
 def list_microbe_top(count: int, name: str) -> MicrobeTop:
     if type(count) is not int or not 1 <= count <= 10000:
         raise ValueError("INVALID_HERB_TOP_COUNT")
+    unnamed: MicrobeTop = {
+        "status": "unknown",
+        "name": name,
+        "kind": "",
+        "total": 0,
+        "entries": [],
+        "phages": [],
+        "phagesTotal": 0,
+        "hosts": [],
+    }
     with _read() as connection:
         run_id = active_run(connection)
-        if run_id is None:
-            return {"status": "not_built", "name": name, "kind": "", "total": 0, "entries": []}
         microbe = _find_microbe(connection, name)
         if microbe is None:
-            return {"status": "unknown", "name": name, "kind": "", "total": 0, "entries": []}
-        rows = connection.execute(
-            """
-            SELECT s.name_ro, s.name_en, e.score
-            FROM substance_microbe_effects e
-            JOIN substance_microbe_subjects s USING (run_id, substance_key)
-            WHERE e.run_id = %s AND e.microorganism_id = %s AND e.score > 0
-              AND EXISTS (SELECT 1 FROM herb_substance_contents k
-                          WHERE k.run_id = %s AND k.substance_key = e.substance_key)
-            ORDER BY e.score DESC, s.name_ro, s.name_en
-            """,
-            (run_id, microbe[0], substances_active_run(connection)),
-        ).fetchall()
+            phage = phage_hosts(connection, name)
+            if phage is not None:
+                return {
+                    **unnamed,
+                    "status": "phage",
+                    "name": phage[0],
+                    "kind": "phage",
+                    "hosts": phage[1],
+                }
+            return {**unnamed, "status": "not_built" if run_id is None else "unknown"}
+        phages = phages_against(connection, microbe[0]) if microbe[2] == "bacterium" else []
+        rows = (
+            connection.execute(
+                """
+                SELECT s.name_ro, s.name_en, e.score
+                FROM substance_microbe_effects e
+                JOIN substance_microbe_subjects s USING (run_id, substance_key)
+                WHERE e.run_id = %s AND e.microorganism_id = %s AND e.score > 0
+                  AND EXISTS (SELECT 1 FROM herb_substance_contents k
+                              WHERE k.run_id = %s AND k.substance_key = e.substance_key)
+                ORDER BY e.score DESC, s.name_ro, s.name_en
+                """,
+                (run_id, microbe[0], substances_active_run(connection)),
+            ).fetchall()
+            if run_id is not None
+            else []
+        )
     entries: list[MicrobeTopEntry] = [
         {"name_ro": str(ro), "name_en": str(en), "score": int(score)}
         for ro, en, score in rows[:count]
     ]
+    shown: list[MicrobeTopPhage] = [
+        {"name": phage.name, "hosts": phage.hosts, "temperate": phage.temperate, "note": phage.note}
+        for phage in phages[:count]
+    ]
+    if rows or phages:
+        status: Literal["ready", "not_built", "unknown", "no_data", "phage"] = "ready"
+    else:
+        status = "not_built" if run_id is None else "no_data"
     return {
-        "status": "ready" if rows else "no_data",
+        "status": status,
         "name": microbe[1],
         "kind": microbe[2],
         "total": len(rows),
         "entries": entries,
+        "phages": shown,
+        "phagesTotal": len(phages),
+        "hosts": [],
     }

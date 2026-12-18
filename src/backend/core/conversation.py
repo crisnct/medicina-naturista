@@ -53,6 +53,7 @@ from backend.core.contracts import (
     LookupProductComposition,
     LookupSubstanceKnowledge,
     LookupSubstanceMicrobes,
+    MicrobeTop,
     ProfilePayload,
     RecommendReportOutput,
     RecordReportBatchUsage,
@@ -1122,6 +1123,39 @@ class ConversationService:
         notices.append(text_message("assistant", "\n".join(lines)))
         return self._commit_route(operation, notices)
 
+    @staticmethod
+    def _phage_hosts_text(found: MicrobeTop) -> str:
+        return "\n".join(
+            [
+                tr(
+                    "conversation.phage_hosts_title",
+                    name=found["name"],
+                    hosts=", ".join(found["hosts"]),
+                )
+                if found["hosts"]
+                else tr("conversation.phage_hosts_none", name=found["name"]),
+                "",
+                tr("conversation.phage_notice"),
+            ]
+        )
+
+    # The bacteria one named bacteriophage attacks (the administrator's, like the top below): a
+    # reviewed list of names, labelled so; a name that is no phage of the catalog is said so.
+    def _route_phage_hosts(
+        self, operation: SessionOperation, name: str, notices: list[dict[str, Any]]
+    ) -> dict[str, Any]:
+        if self.top_microbe_substances is None:
+            raise ApplicationError("KNOWLEDGE_UNAVAILABLE", tr("errors.knowledge_unavailable"), 503)
+        with operation_budget(self.budget(operation)):
+            found = self.top_microbe_substances(1, name)
+        self.store.checkpoint(operation)
+        if found["status"] == "phage":
+            text = self._phage_hosts_text(found)
+        else:
+            text = tr("conversation.phage_unknown", name=name)
+        notices.append(text_message("assistant", text))
+        return self._commit_route(operation, notices)
+
     # The substances with the highest score against one microorganism (level 9, the administrator's):
     # the model's recollection of laboratory results, labelled so; a score of 0 never counts.
     def _route_microbe_top(
@@ -1139,38 +1173,80 @@ class ConversationService:
             text = tr("conversation.microbe_top_unknown", name=name)
         elif status == "no_data":
             text = tr("conversation.microbe_top_no_data", name=found["name"])
+        elif status == "phage":
+            text = self._phage_hosts_text(found)
         else:
             entries = found["entries"]
-            lines = [
-                tr(
-                    "conversation.microbe_top_title",
-                    count=len(entries),
-                    name=found["name"],
-                    kind=tr("conversation.microbe_kind_" + found["kind"]),
-                ),
-                "",
-                tr("conversation.microbe_top_notice"),
-            ]
-            lines.insert(1, tr("conversation.substance_ranking_selection_hint"))
-            operation.snapshot.routing.top_substance_choices = tuple(
-                entry["name_ro"] or entry["name_en"] for entry in entries
-            )
-            if len(entries) < count:
-                lines.append(
-                    tr("conversation.microbe_top_available", count=len(entries), requested=count)
-                )
-            for position, entry in enumerate(entries, 1):
-                label = entry["name_ro"] or entry["name_en"]
-                if entry["name_en"] and entry["name_en"].casefold() != label.casefold():
-                    label = f"{label} ({entry['name_en']})"
-                lines.append(
+            kind = tr("conversation.microbe_kind_" + found["kind"])
+            if entries:
+                lines = [
                     tr(
-                        "conversation.microbe_top_entry",
-                        position=position,
-                        name=label[:1].upper() + label[1:],
-                        score=entry["score"],
-                    )
+                        "conversation.microbe_top_title",
+                        count=len(entries),
+                        name=found["name"],
+                        kind=kind,
+                    ),
+                    "",
+                    tr("conversation.microbe_top_notice"),
+                ]
+                lines.insert(1, tr("conversation.substance_ranking_selection_hint"))
+                operation.snapshot.routing.top_substance_choices = tuple(
+                    entry["name_ro"] or entry["name_en"] for entry in entries
                 )
+                if len(entries) < count:
+                    lines.append(
+                        tr(
+                            "conversation.microbe_top_available",
+                            count=len(entries),
+                            requested=count,
+                        )
+                    )
+                for position, entry in enumerate(entries, 1):
+                    label = entry["name_ro"] or entry["name_en"]
+                    if entry["name_en"] and entry["name_en"].casefold() != label.casefold():
+                        label = f"{label} ({entry['name_en']})"
+                    lines.append(
+                        tr(
+                            "conversation.microbe_top_entry",
+                            position=position,
+                            name=label[:1].upper() + label[1:],
+                            score=entry["score"],
+                        )
+                    )
+            else:
+                lines = [
+                    tr("conversation.microbe_top_no_substances", name=found["name"], kind=kind)
+                ]
+            phages = found["phages"]
+            if phages:
+                lines += [
+                    "",
+                    tr(
+                        "conversation.phage_top_title",
+                        name=found["name"],
+                        shown=len(phages),
+                        total=found["phagesTotal"],
+                    ),
+                    tr("conversation.phage_notice"),
+                ]
+                # A dash, not a number: a number sent after the top picks a substance of the list
+                # above, never a phage.
+                for phage in phages:
+                    lines.append(
+                        tr(
+                            "conversation.phage_top_entry",
+                            name=phage["name"],
+                            hosts=tr("conversation.phage_hosts_one")
+                            if phage["hosts"] == 1
+                            else tr("conversation.phage_hosts_many", count=phage["hosts"]),
+                            temperate=tr("conversation.phage_temperate")
+                            if phage["temperate"]
+                            else "",
+                            note=tr("conversation.phage_note", note=phage["note"])
+                            if phage["note"]
+                            else "",
+                        )
+                    )
             text = "\n".join(lines)
         notices.append(text_message("assistant", text))
         return self._commit_route(operation, notices)
@@ -1181,6 +1257,8 @@ class ConversationService:
         decision: MessageClassification,
         notices: list[dict[str, Any]],
     ) -> dict[str, Any]:
+        if decision.top_phage is not None:
+            return self._route_phage_hosts(operation, decision.top_phage, notices)
         if decision.top_microbe is not None and decision.top_count is not None:
             return self._route_microbe_top(
                 operation, decision.top_count, decision.top_microbe, notices

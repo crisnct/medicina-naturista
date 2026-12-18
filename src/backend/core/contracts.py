@@ -726,14 +726,29 @@ class MicrobeTopEntry(TypedDict):
     score: int
 
 
+class MicrobeTopPhage(TypedDict):
+    name: str
+    # How many bacteria of the catalog the phage attacks in all.
+    hosts: int
+    # The list says the phage is temperate: it can integrate into the bacterium and make it worse.
+    temperate: bool
+    note: str
+
+
 class MicrobeTop(TypedDict):
-    # not_built: no level 9 run is published; unknown: the name is no catalog microorganism; no_data:
-    # the model named it for no substance; ready: `entries` holds the best, `total` all with a score.
-    status: Literal["ready", "not_built", "unknown", "no_data"]
+    # not_built: no level 9 run is published and the bacterium has no phage; unknown: the name is no
+    # catalog microorganism nor phage; no_data: the model named it for no substance and it has no
+    # phage; phage: the name is a phage and `hosts` holds the bacteria it attacks; ready: `entries`
+    # holds the best substances (`total` all with a score) and `phages` the first phages
+    # (`phagesTotal` all of them); either may be empty, not both.
+    status: Literal["ready", "not_built", "unknown", "no_data", "phage"]
     name: str
     kind: str
     total: int
     entries: list[MicrobeTopEntry]
+    phages: list[MicrobeTopPhage]
+    phagesTotal: int
+    hosts: list[str]
 
 
 # The substances with the highest score against one named microorganism (level 9), best first.

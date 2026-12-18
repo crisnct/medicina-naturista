@@ -61,6 +61,10 @@ class MessageClassification(BaseModel):
     # message wrote it; the answer looks it up in the catalog. Never the model's decision, only
     # explicit_herb_top's, and only for the administrator.
     top_microbe: str | None = Field(default=None, min_length=1, max_length=120)
+    # The bacteria one named bacteriophage attacks ("ce bacterii ataca Escherichia phage T4"), as the
+    # message wrote it; the answer looks it up in the catalog. Never the model's decision, only
+    # explicit_herb_top's, and only for the administrator.
+    top_phage: str | None = Field(default=None, min_length=1, max_length=120)
     needs_clarification: bool = False
 
     @model_validator(mode="after")
@@ -80,6 +84,7 @@ class MessageClassification(BaseModel):
                 self.top_substance,
                 self.top_active_substances,
                 self.top_microbe,
+                self.top_phage,
             )
         ):
             raise ValueError("top_count is only valid for top_plante")
@@ -372,6 +377,50 @@ def _top_microbe(normalized: str) -> MessageClassification | None:
     )
 
 
+# "Ce bacterii ataca Escherichia phage T4", "care sunt bacteriile tinta ale ...", "what bacteria does
+# ... attack": the bacteria of one bacteriophage, for the administrator alone like the top above.
+# Normalized text, so the hyphen of a name is already a space; the name is looked up in the catalog
+# later (no catalog I/O here). The lead words of a name ("bacteriofagul") are dropped.
+_PHAGE_LEAD = r"(?:(?:the )?(?:bacteriofagul|bacteriofagului|fagul|fagului|bacteriophage) )?"
+_PHAGE_HOSTS = (
+    re.compile(
+        r"(?:(?:te|va) rog )?(?:(?:spune mi|arata mi|da mi|vreau sa stiu|as vrea sa stiu) )?"
+        r"(?:pe )?(?:ce|care|cate) bacterii (?:le )?"
+        r"(?:ataca|distruge|infecteaza|omoara|lizeaza|vizeaza|tinteste) "
+        + _PHAGE_LEAD
+        + r"(?P<name>[^;\n]{2,120})"
+    ),
+    re.compile(
+        r"(?:(?:spune mi|arata mi|da mi) )?(?:care sunt )?"
+        r"(?:bacteriile tinta|bacteriile gazda|gazdele)(?: ale| lui| a)? "
+        + _PHAGE_LEAD
+        + r"(?P<name>[^;\n]{2,120})"
+    ),
+    re.compile(
+        r"(?:please )?(?:(?:tell me|show me) )?(?:what|which) bacteria (?:does|do|can) "
+        + _PHAGE_LEAD
+        + r"(?P<name>[^;\n]{2,120}?) (?:attack|kill|infect|target|destroy|lyse)"
+    ),
+    re.compile(
+        r"(?:(?:tell me|show me) )?(?:what|which) are the (?:target |host )?(?:bacteria|hosts) of "
+        + _PHAGE_LEAD
+        + r"(?P<name>[^;\n]{2,120})"
+    ),
+)
+
+
+def _phage_hosts(normalized: str) -> MessageClassification | None:
+    if restricted():
+        return None
+    for pattern in _PHAGE_HOSTS:
+        match = pattern.fullmatch(normalized)
+        if match is not None:
+            return MessageClassification(
+                intent="top_plante", top_count=1, top_phage=" ".join(match["name"].split())
+            )
+    return None
+
+
 # "plante cu cea mai mare concentratie de citral", "produse bogate in geranial", "plants with the
 # highest content of citral": the substance is whatever follows, looked up in the published run
 # later (no catalog I/O here). Normalized text, so no diacritics.
@@ -414,6 +463,8 @@ def explicit_herb_top(
     # the message to the model.
     if not for_condition and (microbe := _top_microbe(_normalize(message))) is not None:
         return microbe
+    if not for_condition and (phage := _phage_hosts(_normalize(message))) is not None:
+        return phage
     condition_top = _condition_herb_top(message, context)
     if condition_top is not None:
         return condition_top

@@ -1321,6 +1321,25 @@ microbe_top_entry = "{position}. {name} - {score}/10"
 microbe_top_no_data = "I have no data on {name}: the model did not name it for any active substance."
 # Parameters: name
 microbe_top_unknown = "I do not know the microorganism {name}; write its scientific name."
+# Parameters: kind, name
+microbe_top_no_substances = "No active substance has a score above 0 for {name} ({kind})."
+# Parameters: name, shown, total
+phage_top_title = "### Known bacteriophages that attack {name} ({shown} of {total})"
+phage_notice = "A verified list of names, not evidence; no phage is a product and none is for use."
+# Parameters: hosts, name, note, temperate
+phage_top_entry = "- {name} - {hosts}{temperate}{note}"
+phage_hosts_one = "one host"
+# Parameters: count
+phage_hosts_many = "{count} hosts"
+phage_temperate = " - temperate: it integrates into the bacterium's genome"
+# Parameters: note
+phage_note = " - {note}"
+# Parameters: hosts, name
+phage_hosts_title = "{name} attacks: {hosts}."
+# Parameters: name
+phage_hosts_none = "{name} is a bacteriophage of the catalog, but the list gives it no target bacterium of the catalog."
+# Parameters: name
+phage_unknown = "I do not know the bacteriophage {name}; write its full name, for example Escherichia phage T4."
 # Parameters: count, requested
 substance_list_available = "{count} substances are available out of {requested} requested."
 # Parameters: name, position, products
