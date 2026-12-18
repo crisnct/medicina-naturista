@@ -3119,3 +3119,123 @@ description: chronological action log per session, consolidated weekly
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
+| 15:39 | Created aiWork/detalii-microorganism/probe.py | — | ~1050 |
+
+## Session: 2026-12-18 15:39
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:39 | Created aiWork/detalii-microorganism/probe2.py | — | ~910 |
+| 15:40 | Created src/backend/migrations/104_knowledge_cloud_costs.sql | — | ~1321 |
+| 15:40 | Created aiWork/detalii-microorganism/probe3.py | — | ~667 |
+| 15:40 | Created src/backend/ai/cloud_cost.py | — | ~1014 |
+| 15:40 | Edited src/backend/ai/herb_substance_repository.py | modified save_cost() | ~628 |
+| 15:40 | Edited src/backend/ai/herb_substance_repository.py | added 2 import(s) | ~42 |
+| 15:40 | Edited src/backend/ai/herb_substance_repository.py | added 1 import(s) | ~33 |
+| 15:41 | Edited src/scripts/knowledge_cloud.py | added 4 import(s) | ~134 |
+| 15:41 | Edited src/scripts/knowledge_cloud.py | added error handling | ~286 |
+| 15:41 | Edited src/scripts/knowledge_cloud.py | modified ask() | ~60 |
+| 15:41 | Edited src/scripts/knowledge_cloud.py | 7→8 lines | ~107 |
+| 15:41 | Edited src/scripts/knowledge_cloud.py | modified begin_costs() | ~528 |
+| 15:41 | Edited src/scripts/knowledge_cloud.py | inline fix | ~25 |
+| 15:41 | Edited src/scripts/knowledge_cloud.py | modified in() | ~139 |
+| 15:41 | Edited src/scripts/knowledge_substances_build.py | modified in() | ~53 |
+| 15:41 | Edited src/scripts/knowledge_substances_build.py | 3→4 lines | ~40 |
+| 15:42 | Edited src/scripts/knowledge_microbes_build.py | 2→3 lines | ~23 |
+| 15:42 | Edited src/scripts/knowledge_microbes_build.py | 3→4 lines | ~40 |
+| 15:42 | Edited src/backend/persistence/learning_status.py | modified int() | ~145 |
+| 15:42 | Edited src/backend/persistence/learning_status.py | 3→4 lines | ~21 |
+| 15:42 | Edited src/backend/persistence/learning_status.py | added 1 import(s) | ~22 |
+| 15:42 | Edited src/backend/core/learning.py | 5→8 lines | ~83 |
+| 15:42 | Edited src/backend/core/learning.py | added 1 import(s) | ~33 |
+| 15:42 | Edited src/backend/core/learning.py | 5→8 lines | ~110 |
+| 15:42 | Edited src/backend/core/learning.py | 6→9 lines | ~78 |
+| 15:42 | Edited src/backend/core/learning.py | 2→4 lines | ~49 |
+| 15:42 | Edited src/backend/ai/cloud_cost.py | modified _count() | ~195 |
+| 15:42 | Edited src/backend/ai/cloud_cost.py | 4→3 lines | ~36 |
+| 15:43 | Edited src/backend/resources/texts.en.toml | 1→3 lines | ~44 |
+| 15:43 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~46 |
+| 15:43 | Edited src/backend/core/text_contract.py | 1→3 lines | ~43 |
+| 15:43 | Edited src/frontend/api/types.ts | 5→7 lines | ~78 |
+| 15:43 | Edited src/frontend/components/LearningControl.tsx | CSS: amount, style, currency | ~115 |
+| 15:43 | Edited src/frontend/components/LearningControl.tsx | CSS: amount | ~127 |
+| 15:43 | Edited src/frontend/styles.css | CSS: 9, margin-top, font-variant-numeric | ~103 |
+| 15:44 | Created aiWork/cloud-cost-check/probe.py | — | ~732 |
+| 15:44 | Edited aiWork/cloud-cost-check/probe.py | inline fix | ~16 |
+| 15:44 | Edited aiWork/cloud-cost-check/probe.py | "0.675500" → "0.676500" | ~6 |
+| 15:44 | Edited AGENTS.md | modified are() | ~317 |
+| 15:44 | Edited .claude/rules/learning-levels.md | 1→4 lines | ~93 |
+| 15:45 | Created aiWork/detalii-microorganism/probe4.py | — | ~854 |
+<!-- session:NWI1YjE1ZmItMjkxMC00YjVkLWFmZTctN2I2MDYyZjA2NzJl -->
+| 2026-12-18T13:45:46.582Z | Implemented plan 2026-12-18 cost deepseek L8/L9: migration 104 knowledge_cloud_costs (applied), ai/cloud_cost.py, CloudBuild cost counting + ECB rate, costEur in learning state, Cost line in LearningControl, text keys, docs | src/backend/ai/cloud_cost.py,src/scripts/knowledge_cloud.py,src/backend/migrations/104_knowledge_cloud_costs.sql,src/backend/core/learning.py,src/frontend/components/LearningControl.tsx | ruff, mypy, frontend typecheck pass; probes in aiWork/cloud-cost-check OK; not deployed |
+| 15:47 | Created aiPlans/2026-12-18-detalii-despre-microorganism.md | — | ~4842 |
+| 15:48 | Edited aiPlans/2026-12-18-detalii-despre-microorganism.md | 104 → 105 | ~11 |
+| 15:48 | Edited aiPlans/2026-12-18-detalii-despre-microorganism.md | 104 → 105 | ~8 |
+| 15:48 | Edited src/backend/ai/herb_substances.py | 50 → 40 | ~8 |
+| 15:48 | Edited src/scripts/knowledge_substances_build.py | 50 → 40 | ~13 |
+| 15:48 | Edited AGENTS.md | 50 → 40 | ~14 |
+| 15:48 | Edited README.md | 50 → 40 | ~10 |
+| 15:48 | Edited src/frontend/styles.css | 400 → 700 | ~26 |
+| 15:48 | Edited src/frontend/styles.css | CSS: background, border-left-color, color | ~122 |
+| 15:48 | Edited src/backend/resources/texts.ro.toml | "Cost: {amount}" → "Cost total: {amount}" | ~12 |
+| 15:48 | Edited src/backend/resources/texts.en.toml | "Cost: {amount}" → "Total cost: {amount}" | ~12 |
+| 15:50 | Edited src/backend/ai/herb_substances.py | 40 → 50 | ~8 |
+| 15:50 | Edited src/scripts/knowledge_substances_build.py | 40 → 50 | ~13 |
+| 15:50 | Edited AGENTS.md | 40 → 50 | ~14 |
+| 15:50 | Edited README.md | 40 → 50 | ~10 |
+| 15:50 | Edited src/backend/ai/herb_substances.py | 2→3 lines | ~54 |
+| 15:50 | Edited src/backend/core/learning.py | inline fix | ~18 |
+| 15:50 | Edited src/scripts/knowledge_cloud.py | 25 → 40 | ~19 |
+| 15:50 | Edited AGENTS.md | 25 → 40 | ~11 |
+| 15:50 | Edited README.md | 25 → 40 | ~16 |
+| 15:52 | Edited src/backend/persistence/learning_status.py | 8→11 lines | ~175 |
+| 15:52 | Edited src/backend/persistence/learning_status.py | 3→4 lines | ~21 |
+| 15:52 | Edited src/backend/core/learning.py | 2→5 lines | ~85 |
+| 15:52 | Edited src/backend/core/learning.py | 4→7 lines | ~76 |
+| 15:52 | Edited src/backend/core/learning.py | 3→6 lines | ~70 |
+| 15:52 | Edited src/backend/core/learning.py | modified _last_run_cost() | ~113 |
+| 15:52 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~26 |
+| 15:52 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~24 |
+| 15:52 | Edited src/backend/core/text_contract.py | 1→2 lines | ~28 |
+| 15:52 | Edited src/frontend/api/types.ts | 2→4 lines | ~46 |
+| 15:52 | Edited src/frontend/components/LearningControl.tsx | CSS: amount | ~111 |
+| 15:52 | Edited src/frontend/styles.css | 1→3 lines | ~71 |
+| 15:54 | Edited src/frontend/components/AdminPage.tsx | 3→3 lines | ~59 |
+| 15:54 | Edited src/frontend/styles.css | 2→6 lines | ~84 |
+| 15:54 | Edited src/frontend/styles.css | inline fix | ~22 |
+| 15:55 | Edited src/backend/resources/texts.ro.toml | 2→2 lines | ~23 |
+| 15:55 | Edited src/backend/resources/texts.en.toml | 2→2 lines | ~23 |
+| 15:57 | Edited src/frontend/styles.css | 1→3 lines | ~62 |
+| 15:58 | Created aiWork/admin-preview/vite.config.ts | — | ~257 |
+| 15:58 | Created aiWork/admin-preview/index.html | — | ~79 |
+| 15:58 | Created aiWork/admin-preview/main.tsx | — | ~1105 |
+| 15:58 | Edited .claude/launch.json | expanded (+9 lines) | ~76 |
+| 15:58 | Edited src/frontend/components/LearningControl.tsx | CSS: minimumFractionDigits, maximumFractionDigits | ~122 |
+| 15:59 | Edited aiWork/admin-preview/main.tsx | 2→6 lines | ~99 |
+| 15:59 | Edited aiWork/admin-preview/main.tsx | added 1 condition(s) | ~37 |
+| 15:59 | Edited src/frontend/styles.css | inline fix | ~34 |
+| 16:00 | Edited src/backend/core/contracts.py | modified state() | ~57 |
+| 16:00 | Edited src/backend/persistence/study_cache.py | modified state() | ~1362 |
+| 16:00 | Edited src/backend/persistence/study_cache.py | expanded (+13 lines) | ~205 |
+| 16:00 | Edited src/backend/web/main.py | modified get_study_cache() | ~204 |
+| 16:00 | Edited src/frontend/styles.css | inline fix | ~17 |
+| 16:00 | Edited src/frontend/api/client.ts | 7→8 lines | ~215 |
+| 16:00 | Edited src/frontend/api/types.ts | 1→4 lines | ~48 |
+| 16:00 | Edited src/frontend/api/types.ts | inline fix | ~8 |
+| 16:00 | Edited src/frontend/api/client.ts | 2→3 lines | ~16 |
+| 16:01 | Edited src/frontend/components/StudyCacheControl.tsx | modified useStudyCache() | ~413 |
+| 16:01 | Edited src/frontend/components/StudyCacheControl.tsx | CSS: source, source | ~69 |
+| 16:01 | Edited src/frontend/components/StudyCacheControl.tsx | inline fix | ~19 |
+| 16:01 | Edited src/frontend/components/AdminPage.tsx | CSS: stored, chosen | ~322 |
+| 16:01 | Edited src/frontend/components/AdminPage.tsx | CSS: source, source | ~142 |
+| 16:01 | Edited src/frontend/components/AdminPage.tsx | added 1 import(s) | ~38 |
+| 16:01 | Edited src/backend/resources/texts.ro.toml | 1→4 lines | ~34 |
+| 16:01 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~38 |
+| 16:01 | Edited src/backend/resources/texts.ro.toml | 2→2 lines | ~43 |
+| 16:01 | Edited src/backend/resources/texts.en.toml | 1→4 lines | ~34 |
+| 16:01 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~38 |
+| 16:01 | Edited src/backend/resources/texts.en.toml | "Delete the cache for {nam" → "Delete the {source} cache" | ~35 |
+| 16:01 | Edited src/backend/core/text_contract.py | 1→3 lines | ~36 |
+| 16:01 | Edited src/backend/core/text_contract.py | 2→2 lines | ~31 |
+| 16:02 | Edited aiWork/admin-preview/main.tsx | 1→4 lines | ~74 |
+| 16:02 | Edited src/frontend/styles.css | inline fix | ~34 |

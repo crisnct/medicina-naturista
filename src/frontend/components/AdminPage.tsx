@@ -11,27 +11,31 @@ import { HostUsage } from "./HostUsage";
 import { LearningPanel } from "./LearningControl";
 import { LocalModelsList } from "./LocalModelsList";
 import { SourcesPanel } from "./SourcesControl";
-import { StudyCachePanel, useStudyCache } from "./StudyCacheControl";
+import type { StudySource } from "../api/types";
+import { sourceName, StudyCachePanel, useStudyCache } from "./StudyCacheControl";
 
-type Tab = "cache" | "access";
+type Tab = StudySource | "access";
 // The tab chosen in the last card, kept in this browser like the state of the local models window.
+// An older value ("cache", from when both sources shared one tab) opens Europe PMC's.
 const TAB_KEY = "naturist_admin_tab";
 
 function storedTab(): Tab {
   try {
-    return localStorage.getItem(TAB_KEY) === "access" ? "access" : "cache";
+    const stored = localStorage.getItem(TAB_KEY);
+    return stored === "access" || stored === "pubmed" ? stored : "europe_pmc";
   } catch {
-    return "cache";
+    return "europe_pmc";
   }
 }
 
-// The studies cache and the users' access share one card with two tabs; each tab carries its
-// number (the cached searches, the active users).
+// Each source's studies cache has its own tab, next to the users' access; each tab carries its
+// number (the cached searches of that source, the active users).
 function CacheAndAccess({ cache, access }: { cache: boolean; access: boolean }) {
   const [chosen, setChosen] = useState<Tab>(storedTab);
-  const searches = useStudyCache(cache).data?.searches;
+  const europeSearches = useStudyCache("europe_pmc", cache).data?.searches;
+  const pubmedSearches = useStudyCache("pubmed", cache).data?.searches;
   const active = useAccessUsers(access).data?.users.filter((user) => user.status === "active").length;
-  const tab: Tab = chosen === "access" ? (access ? "access" : "cache") : (cache ? "cache" : "access");
+  const tab: Tab = (chosen === "access" ? access : cache) ? chosen : (cache ? "europe_pmc" : "access");
   const choose = (next: Tab) => {
     setChosen(next);
     try {
@@ -50,11 +54,12 @@ function CacheAndAccess({ cache, access }: { cache: boolean; access: boolean }) 
   return (
     <section className="admin-card admin-tabs-card">
       <div className="admin-tabs" role="tablist" aria-label={tr("interface.admin_tabs_label")}>
-        {cache && button("cache", tr("interface.cache_dialog_title"), searches)}
+        {cache && button("europe_pmc", tr("interface.cache_tab", { source: sourceName("europe_pmc") }), europeSearches)}
+        {cache && button("pubmed", tr("interface.cache_tab", { source: sourceName("pubmed") }), pubmedSearches)}
         {access && button("access", tr("interface.access_title"), active)}
       </div>
       <div id="admin-tab-panel" role="tabpanel" aria-labelledby={`admin-tab-${tab}`}>
-        {tab === "cache" ? <StudyCachePanel /> : <AccessPanel />}
+        {tab === "access" ? <AccessPanel /> : <StudyCachePanel key={tab} source={tab} />}
       </div>
     </section>
   );
@@ -101,8 +106,8 @@ export function AdminPage() {
         {state.canLearn && <LearningPanel />}
         <div className="admin-side">
           <div className="admin-side-top">
-            <AdminCard className="admin-resources" title={tr("interface.admin_resources_title")}
-              end={<GpuTemperature celsius={state.gpuTemperatureC} />}>
+            <AdminCard className="admin-resources" title={tr("interface.admin_resources_title")}>
+              <GpuTemperature celsius={state.gpuTemperatureC} />
               <HostUsage state={state} />
             </AdminCard>
             <AdminCard className="admin-models" title={tr("interface.local_models_title")}>

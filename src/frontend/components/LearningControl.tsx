@@ -198,6 +198,15 @@ const UNFINISHED_RUNS = new Set(["queued", "running", "paused", "stopping", "fai
 
 const number = (value: number) => value.toLocaleString(locale());
 
+// Euro with two decimals; a positive sum under a cent shows as "< 0,01 €" (never as 0).
+// The sign stays "€" in both languages (Intl's currency style spells it "EUR" in Romanian); the
+// spaces are non-breaking so the amount never splits across lines.
+function euro(value: number): string {
+  const format = (amount: number) =>
+    `${amount.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0€`;
+  return value > 0 && value < 0.005 ? `<\u00a0${format(0.01)}` : format(value);
+}
+
 export function formatEta(seconds: number): string {
   if (seconds < 60) return tr("interface.learning_eta_less_than_minute");
   const minutes = Math.round(seconds / 60);
@@ -601,6 +610,11 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop, onWar
           {level.status !== "stopped" && statusLabel}
         </span>
         <span className="learning-level-name">{tr(LEVEL_NAMES[level.level as keyof typeof LEVEL_NAMES])}</span>
+        {level.costEur != null && (
+          <span className="learning-level-cost" title={tr("interface.learning_level_cost_tooltip")}>
+            {tr("interface.learning_level_cost", { amount: euro(level.costEur) })}
+          </span>
+        )}
         {level.status === "stopped" && <span className="learning-level-below">{statusLabel}</span>}
       </th>
       <td>
@@ -623,6 +637,11 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop, onWar
         )}
         {(level.status === "stopped" || level.status === "failed") && (
           <ResumeNote level={level.level} dataset={level.dataset} choice={choice} />
+        )}
+        {level.lastRunCostEur != null && (
+          <span className="learning-run-cost">
+            {tr("interface.learning_run_cost", { amount: euro(level.lastRunCostEur) })}
+          </span>
         )}
       </td>
       <td>

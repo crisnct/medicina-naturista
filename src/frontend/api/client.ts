@@ -22,6 +22,7 @@ import type {
   SubstanceMicrobesPage,
   ReportGeneration,
   StudyCacheState,
+  StudySource,
   MessagesResponse,
   GenerationLimits,
   ReportEffort,
@@ -316,11 +317,12 @@ export const api = {
   // not, so the chat can say why the first question after an Ollama restart waits.
   getEmbeddingModel: () => request<EmbeddingModelStatus>("/api/embedding-model"),
   loadEmbeddingModel: () => request<EmbeddingModelStatus>("/api/embedding-model/load", { method: "POST" }),
-  // The admin's studies cache: what it holds, and its invalidation (null: all of it).
-  getStudyCache: (language: string, signal?: AbortSignal) => request<StudyCacheState>(`/api/study-cache?language=${encodeURIComponent(language)}`, {
+  // The admin's studies cache of one source: what it holds, and its invalidation (null: all of it).
+  // Emptying one source leaves the other's cache.
+  getStudyCache: (language: string, source: StudySource, signal?: AbortSignal) => request<StudyCacheState>(`/api/study-cache?language=${encodeURIComponent(language)}&source=${source}`, {
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
   }),
-  clearStudyCache: (language: string, conditionId: number | null) => request<StudyCacheState>(`/api/study-cache/clear?language=${encodeURIComponent(language)}`, {
+  clearStudyCache: (language: string, source: StudySource, conditionId: number | null) => request<StudyCacheState>(`/api/study-cache/clear?language=${encodeURIComponent(language)}&source=${source}`, {
     method: "POST", body: JSON.stringify({ conditionId }), signal: AbortSignal.timeout(30000),
   }),
   // The admin's unload of one model from the window; answers the window's fresh state.

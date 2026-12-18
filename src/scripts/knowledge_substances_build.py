@@ -242,7 +242,13 @@ def build_substances(
         run_id, counters = run.run_id, run.counters
         counters["resumed"] = int(counters.get("resumed", 0)) + 1
         logger.info("knowledge_resume language=%s level=%s run=%s", LANGUAGE, LEVEL, run_id)
-    for name in ("requests", "invalid_requests", "input_tokens", "output_tokens"):
+    for name in (
+        "requests",
+        "invalid_requests",
+        "unpriced_requests",
+        "input_tokens",
+        "output_tokens",
+    ):
         counters.pop(name, None)
     counters.update(phase="substances", dataset_total=len(catalog))
     build = CloudBuild(repository, store, CloudClient(settings, model), run_id, counters, stop)
@@ -255,6 +261,7 @@ def build_substances(
                 "KNOWLEDGE_MODEL_KEY_MISSING",
                 f"DEEPSEEK_API_KEY is not set; level 8 asks {model} through DeepSeek's API",
             )
+        build.begin_costs(LEVEL)
         product_answers = _ask_products(build, herbs)
         products = [
             merge_product(

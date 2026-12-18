@@ -159,6 +159,7 @@ def build_microbes(
         "requests",
         "invalid_requests",
         "invalid_entries",
+        "unpriced_requests",
         "input_tokens",
         "output_tokens",
     ):
@@ -175,6 +176,7 @@ def build_microbes(
                 "KNOWLEDGE_MODEL_KEY_MISSING",
                 f"DEEPSEEK_API_KEY is not set; level 9 asks {model} through DeepSeek's API",
             )
+        build.begin_costs(LEVEL)
         answers = _ask(build, asked)
         counters["phase"] = "storing"
         build.write(force=True)

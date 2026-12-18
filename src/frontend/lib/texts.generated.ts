@@ -174,7 +174,11 @@ export const TEXT_PARAMETERS = {
   "interface.generate_analysis_label": [],
   "interface.generate_cancel": [],
   "interface.generate_skip_studies": [],
-  "interface.cache_dialog_title": [],
+  "interface.cache_tab": [
+    "source"
+  ],
+  "interface.cache_source_europe_pmc": [],
+  "interface.cache_source_pubmed": [],
   "interface.cache_summary": [
     "articles",
     "searches"
@@ -192,9 +196,12 @@ export const TEXT_PARAMETERS = {
     "products"
   ],
   "interface.cache_clear": [],
-  "interface.cache_confirm_all": [],
+  "interface.cache_confirm_all": [
+    "source"
+  ],
   "interface.cache_confirm_condition": [
-    "name"
+    "name",
+    "source"
   ],
   "interface.cache_confirm_yes": [],
   "interface.cache_cancel": [],
@@ -915,6 +922,13 @@ export const TEXT_PARAMETERS = {
   "interface.learning_model_tooltip": [
     "model"
   ],
+  "interface.learning_level_cost": [
+    "amount"
+  ],
+  "interface.learning_run_cost": [
+    "amount"
+  ],
+  "interface.learning_level_cost_tooltip": [],
   "interface.learning_level_0": [],
   "interface.learning_level_1": [],
   "interface.learning_level_2": [],

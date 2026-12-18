@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "../api/client";
-import type { StudyCacheState } from "../api/types";
+import type { StudyCacheState, StudySource } from "../api/types";
 import { type Language, tr, useLanguage } from "../lib/texts";
 
 // Case and diacritics do not matter when searching a condition.
@@ -60,32 +60,36 @@ function ConditionPicker({ conditions, selected, onPick }: {
   );
 }
 
-const cacheKey = (language: Language) => ["study-cache", language];
+const cacheKey = (language: Language, source: StudySource) => ["study-cache", language, source];
 
-// What the cache holds, read when the administration page opens; the tab shows its searches.
-export function useStudyCache(enabled = true) {
+// The name of a source as the texts spell it ("Europe PMC", "NCBI PubMed").
+export const sourceName = (source: StudySource) =>
+  tr(source === "europe_pmc" ? "interface.cache_source_europe_pmc" : "interface.cache_source_pubmed");
+
+// What one source's cache holds, read when the administration page opens; its tab shows its searches.
+export function useStudyCache(source: StudySource, enabled = true) {
   const language = useLanguage();
   return useQuery({
-    queryKey: cacheKey(language),
-    queryFn: ({ signal }) => api.getStudyCache(language, signal),
+    queryKey: cacheKey(language, source),
+    queryFn: ({ signal }) => api.getStudyCache(language, source, signal),
     gcTime: 0,
     retry: false,
     enabled,
   });
 }
 
-// The administration page's tab of the studies cache: the cache of the report's study check,
-// invalidated whole or for one condition. A deletion asks once more first.
-export function StudyCachePanel() {
+// The administration page's tab of one source's cache of the report's study check, invalidated
+// whole or for one condition; the other source's cache stays. A deletion asks once more first.
+export function StudyCachePanel({ source }: { source: StudySource }) {
   const language = useLanguage();
   const client = useQueryClient();
   const [scope, setScope] = useState<"all" | "condition">("all");
   const [conditionId, setConditionId] = useState<number | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const key = cacheKey(language);
-  const query = useStudyCache();
+  const key = cacheKey(language, source);
+  const query = useStudyCache(source);
   const clear = useMutation({
-    mutationFn: (id: number | null) => api.clearStudyCache(language, id),
+    mutationFn: (id: number | null) => api.clearStudyCache(language, source, id),
     onSuccess: (state: StudyCacheState) => {
       client.setQueryData(key, state);
       setConditionId(null);
@@ -130,7 +134,9 @@ export function StudyCachePanel() {
           </fieldset>
           {confirming ? (
             <div className="study-cache-confirm" role="alertdialog" aria-label={tr("interface.cache_clear")}>
-              <p>{scope === "all" ? tr("interface.cache_confirm_all") : tr("interface.cache_confirm_condition", { name: selected?.name ?? "" })}</p>
+              <p>{scope === "all"
+                ? tr("interface.cache_confirm_all", { source: sourceName(source) })
+                : tr("interface.cache_confirm_condition", { name: selected?.name ?? "", source: sourceName(source) })}</p>
               <div className="study-cache-actions">
                 <button type="button" className="secondary-button" onClick={() => setConfirming(false)} disabled={clear.isPending}>
                   {tr("interface.cache_cancel")}

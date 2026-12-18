@@ -8,14 +8,18 @@ answer on the build's thread, which alone uses the database.
 from __future__ import annotations
 
 import logging
+import re
 import time
 from collections.abc import Callable, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
+from datetime import UTC, datetime
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 import httpx
 
+from backend.ai.cloud_cost import Usage, cost_usd, is_peak, require_price, to_eur
 from backend.ai.herb_substance_repository import SubstanceRepository
 from backend.ai.herb_substances import MAX_OUTPUT_TOKENS
 from backend.ai.knowledge_repository import KnowledgeRepository
@@ -30,12 +34,32 @@ logger = logging.getLogger("naturist.knowledge")
 WORKERS = 4
 # Seconds between two writes of the progress.
 PROGRESS_SECONDS = 5.0
-# A request of 25 products or 40 substances answers in under 20 s; one that takes minutes is lost.
+# A request of 40 products or 40 substances answers in under 20 s; one that takes minutes is lost.
 REQUEST_TIMEOUT = httpx.Timeout(180.0, connect=10.0)
 # A refused or failed request (the provider's limit, a server error, the network) is sent again
 # after these seconds; then the run fails and the next start continues it from the cache.
 RETRY_SECONDS = (5.0, 20.0)
 RETRY_STATUSES = frozenset({408, 409, 429, 500, 502, 503, 504})
+# The European Central Bank's daily reference rates (US dollars for one euro): the only request
+# these levels make to anyone but the model, with nothing of ours in it.
+ECB_RATES_URL = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+ECB_TIMEOUT = httpx.Timeout(5.0)
+_ECB_USD = re.compile(r"currency=['\"]USD['\"]\s+rate=['\"]([0-9.]+)['\"]")
+
+
+# US dollars for one euro at the ECB's latest reference rate; None when it does not answer or
+# answers something else (a level never stops for the rate).
+def read_ecb_rate() -> Decimal | None:
+    try:
+        response = httpx.get(ECB_RATES_URL, timeout=ECB_TIMEOUT)
+    except httpx.HTTPError:
+        return None
+    found = _ECB_USD.search(response.text) if response.status_code == 200 else None
+    try:
+        rate = Decimal(found.group(1)) if found else None
+    except InvalidOperation:
+        return None
+    return rate if rate is not None and rate > 0 else None
 
 
 @dataclass
@@ -46,7 +70,9 @@ class CloudClient:
     settings: Settings
     model: ReportModel
 
-    def ask(self, system: str, user: str) -> tuple[str, dict[str, Any]]:
+    # The text, the token usage and the moment the successful attempt left (the provider's peak
+    # hours are decided by it).
+    def ask(self, system: str, user: str) -> tuple[str, dict[str, Any], datetime]:
         payload = {
             "model": REPORT_MODELS[self.model].model,
             "reasoning": {"effort": "none"},
@@ -61,13 +87,14 @@ class CloudClient:
         url = f"{self.settings.deepseek_api_base}/responses"
         failure = ""
         for delay in (*RETRY_SECONDS, None):
+            sent = datetime.now(UTC)
             try:
                 response = httpx.post(url, headers=headers, json=payload, timeout=REQUEST_TIMEOUT)
             except httpx.HTTPError as exc:
                 failure, again = type(exc).__name__, True
             else:
                 if response.status_code < 400:
-                    return _output(response)
+                    return (*_output(response), sent)
                 failure = f"HTTP {response.status_code}"
                 again = response.status_code in RETRY_STATUSES
             if delay is None or not again:
@@ -119,6 +146,48 @@ class CloudBuild:
     units_done: int = 0
     units_total: int = 0
     _written: float = 0.0
+    # Set by `begin_costs`: the level the paid requests are counted for and the ECB rate of this
+    # start (None: no rate yet, the rows get theirs at a later start).
+    level: int = 0
+    usd_per_eur: Decimal | None = None
+
+    # Checks that the model has a price, reads the day's rate (the last saved one if the ECB does
+    # not answer) and gives the rows that still lack euro that rate. Only a missing price stops.
+    def begin_costs(self, level: int) -> None:
+        require_price(self._api_model())
+        self.level = level
+        rate = read_ecb_rate()
+        if rate is None:
+            rate = self.store.last_rate()
+            logger.warning("knowledge_cloud_rate_fallback level=%s rate=%s", level, rate)
+        self.usd_per_eur = rate
+        if rate is not None:
+            self.store.fill_missing_euro(rate)
+
+    def _api_model(self) -> str:
+        return REPORT_MODELS[self.client.model].model
+
+    # A paid request is counted at once, before its answer is validated: an invalid answer was
+    # paid for too. An answer without a usage cannot be priced and only raises a counter.
+    def _count_cost(self, usage: dict[str, Any], sent: datetime) -> None:
+        used = Usage.from_response(usage)
+        if used is None:
+            self.counters["unpriced_requests"] = int(self.counters.get("unpriced_requests", 0)) + 1
+            return
+        model = self._api_model()
+        usd = cost_usd(model, used, sent)
+        rate = self.usd_per_eur
+        self.store.save_cost(
+            self.level,
+            self.run_id,
+            model,
+            sent,
+            is_peak(sent),
+            used,
+            usd,
+            rate,
+            to_eur(usd, rate) if rate is not None else None,
+        )
 
     def write(self, *, force: bool = False) -> None:
         now = time.monotonic()
@@ -135,7 +204,7 @@ class CloudBuild:
             return
         stopping = False
         with ThreadPoolExecutor(WORKERS) as pool:
-            waiting: dict[Future[tuple[str, dict[str, Any]]], CloudJob] = {
+            waiting: dict[Future[tuple[str, dict[str, Any], datetime]], CloudJob] = {
                 pool.submit(self.client.ask, job.system, job.user): job for job in jobs
             }
             try:
@@ -143,11 +212,12 @@ class CloudBuild:
                     finished, _ = wait(waiting, timeout=1.0, return_when=FIRST_COMPLETED)
                     for future in finished:
                         job = waiting.pop(future)
-                        text, usage = future.result()
+                        text, usage, sent = future.result()
                         self.counters["requests"] = int(self.counters.get("requests", 0)) + 1
                         for name in ("input_tokens", "output_tokens"):
                             if isinstance(usage.get(name), int):
                                 self.counters[name] = int(self.counters.get(name, 0)) + usage[name]
+                        self._count_cost(usage, sent)
                         handle(job, text)
                         self.write()
                     if not stopping and self.stop is not None and self.stop.requested():

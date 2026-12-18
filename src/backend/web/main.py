@@ -1238,20 +1238,26 @@ def _study_cache(request: Request) -> ManageStudyCache:
 
 
 @router.get("/api/study-cache")
-def get_study_cache(request: Request, language: Literal["ro", "en"] = Query()):
-    return _study_cache(request).state(language)
+def get_study_cache(
+    request: Request,
+    language: Literal["ro", "en"] = Query(),
+    source: Literal["europe_pmc", "pubmed"] = Query(),
+):
+    return _study_cache(request).state(language, source)
 
 
-# Invalidates one condition's cached studies, or everything without a conditionId.
+# Invalidates one source's cached studies for one condition, or for all without a conditionId; the
+# other source's cache stays.
 @router.post("/api/study-cache/clear")
 def post_study_cache_clear(
     payload: StudyCacheClearRequest,
     request: Request,
     language: Literal["ro", "en"] = Query(),
+    source: Literal["europe_pmc", "pubmed"] = Query(),
 ):
     cache = _study_cache(request)
-    cache.clear(payload.conditionId)
-    return cache.state(language)
+    cache.clear(payload.conditionId, source)
+    return cache.state(language, source)
 
 
 # The application's own messages for the admin (plan 2026-11-27, 8.3), in the interface language.

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from decimal import Decimal
 
 import psycopg
 from psycopg_pool import ConnectionPool
@@ -117,6 +118,17 @@ class PostgresLearningSnapshot:
             except HerbCatalogUnavailable:
                 catalog = None
             microbes = microbe_catalog_hash(read_microbe_entries(connection))
+            # Euro paid to the cloud model (migration 104), per level over all the runs and per
+            # run; rows still without a rate add nothing yet.
+            costs: dict[int, Decimal] = {}
+            run_costs: dict[int, Decimal] = {}
+            for level, run_id, total in connection.execute(
+                "SELECT level, run_id, sum(cost_eur) FROM knowledge_cloud_costs "
+                "GROUP BY level, run_id"
+            ):
+                paid = Decimal(total or 0)
+                costs[int(level)] = costs.get(int(level), Decimal(0)) + paid
+                run_costs[int(run_id)] = paid
         return LearningSnapshot(
             latest,
             active,
@@ -130,6 +142,8 @@ class PostgresLearningSnapshot:
             bool(incomplete and incomplete[0]),
             catalog,
             microbes,
+            costs,
+            run_costs,
         )
 
 

@@ -1981,7 +1981,7 @@ p.source-important {
     border: 1px solid var(--nature-border);
     box-shadow: 0 3px 12px rgb(36 51 46 / .12);
 }
-/* The GPU temperature in the corner of the resources card, coloured by band: green up to 50 °C,
+/* The GPU temperature at the top of the resources card, coloured by band: green up to 50 °C,
    yellow to 60, red to 70, and above 70 a bright red that pulses (also when the system asks for
    less motion). */
 .gpu-temperature {
@@ -2258,8 +2258,14 @@ p.source-important {
     border-radius: 14px 14px 0 0;
     background: var(--nature-surface);
 }
-.admin-card-header .gpu-temperature { padding: 2px 8px; border-radius: 8px; box-shadow: none; font-size: 11px; }
-.admin-resources .admin-card-header h2 { font-size: 14px; }
+/* The GPU temperature takes the card's whole width above the RAM bar. */
+.admin-resources .gpu-temperature {
+    display: flex; justify-content: center; box-sizing: border-box; width: 100%;
+    margin-bottom: 10px; padding: 5px 10px; border-radius: 8px; box-shadow: none; font-size: 15px; line-height: 1.3;
+}
+.admin-resources .admin-card-header h2 { font-size: 18px; }
+/* The learning card's title ("Învățare multinivel") is a little larger than the other cards'. */
+.admin-learning .admin-card-header h2 { font-size: 22px; }
 .admin-models { font-size: 13px; line-height: 1.35; }
 .admin-models .local-models-group:first-child h3 { margin-top: 0; }
 .admin-learning > .learning-note { margin: 0 0 12px; }
@@ -2367,6 +2373,8 @@ p.source-important {
 /* The level's number ("L0") is twice the size it was; its name keeps the original size. */
 .learning-level { display: block; font-size: 30px; font-weight: 700; line-height: 1.15; color: var(--nature-primary); }
 .learning-level-name { display: block; font-size: 12px; font-weight: 400; color: var(--nature-muted); }
+/* Levels 8 and 9: what the cloud model's requests cost, under the name, in the same quiet size. */
+.learning-level-cost { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--nature-muted); font-variant-numeric: tabular-nums; }
 /* The status column keeps room to read: the others do not take all the width. */
 .learning-table-levels tbody tr > :nth-child(2) { width: 185px; min-width: 175px; }
 /* Wide enough for "L0" and its label on one line. */
@@ -2415,6 +2423,13 @@ p.source-important {
 .learning-level-8 > .learning-level-cell { border-left-color: #a0703d; }
 .learning-level-8 .learning-level { color: #6f4a22; }
 .learning-level-8 { --learning-calm: #f4ede4; --learning-peak: #e8d9c6; }
+/* L9, the substances' microorganisms (indigo; the formula's row is teal). */
+.learning-level-9 > th, .learning-level-9 > td { background: #e9ebf9; }
+.learning-level-9 > .learning-level-cell { border-left-color: #5560c0; }
+.learning-level-9 .learning-level { color: #3a4396; }
+.learning-level-9 { --learning-calm: #e9ebf9; --learning-peak: #cfd4f1; }
+/* Levels 8 and 9: what the newest run's requests cost, under the status lines. */
+.learning-run-cost { display: block; margin-top: 4px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* A small gap between the level rows: separate borders with vertical spacing, the card showing through.
    The rows' own top lines go, since the gap divides them. */
 .learning-table-levels { border-collapse: separate; border-spacing: 0 6px; }

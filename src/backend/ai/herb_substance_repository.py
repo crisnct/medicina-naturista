@@ -11,6 +11,8 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
+from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
 from psycopg import Connection
@@ -18,6 +20,7 @@ from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
 from backend.ai import db
+from backend.ai.cloud_cost import Usage
 from backend.ai.herb_repository import read_herbs
 from backend.ai.herb_substances import (
     ACTIVITY_PROPERTIES,
@@ -271,6 +274,58 @@ class SubstanceRepository:
             connection.execute("SELECT set_config('statement_timeout', '60000', true)")
             connection.execute("SELECT set_config('lock_timeout', '5000', true)")
             yield connection
+
+    # One paid request of level 8 or 9 (migration 104); `usd_per_eur` and `cost_eur` are None while
+    # no rate could be read, and `fill_missing_euro` completes them later.
+    def save_cost(
+        self,
+        level: int,
+        run_id: int,
+        model: str,
+        sent_utc: datetime,
+        peak: bool,
+        usage: Usage,
+        cost_usd: Decimal,
+        usd_per_eur: Decimal | None,
+        cost_eur: Decimal | None,
+    ) -> None:
+        with self._transaction() as connection:
+            connection.execute(
+                "INSERT INTO knowledge_cloud_costs (level, run_id, model, sent_utc, peak, "
+                "input_tokens, cached_tokens, output_tokens, cost_usd, usd_per_eur, cost_eur) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                (
+                    level,
+                    run_id,
+                    model,
+                    sent_utc,
+                    peak,
+                    usage.input_tokens,
+                    usage.cached_tokens,
+                    usage.output_tokens,
+                    cost_usd,
+                    usd_per_eur,
+                    cost_eur,
+                ),
+            )
+
+    # The newest rate a row stored (US dollars for one euro), for when the ECB does not answer.
+    def last_rate(self) -> Decimal | None:
+        with self._transaction() as connection:
+            row = connection.execute(
+                "SELECT usd_per_eur FROM knowledge_cloud_costs WHERE usd_per_eur IS NOT NULL "
+                "ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+        return Decimal(row[0]) if row else None
+
+    # Gives the rows that have no euro amount yet (their rate was missing) the rate of this start.
+    def fill_missing_euro(self, usd_per_eur: Decimal) -> int:
+        with self._transaction() as connection:
+            return connection.execute(
+                "UPDATE knowledge_cloud_costs SET usd_per_eur = %s, "
+                "cost_eur = round(cost_usd / %s, 6) WHERE cost_eur IS NULL",
+                (usd_per_eur, usd_per_eur),
+            ).rowcount
 
     # The catalog products the level covers, by id.
     def read_products(self) -> tuple[Herb, ...]:

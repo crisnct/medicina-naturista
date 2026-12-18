@@ -682,6 +682,9 @@ export interface ReportGeneration {
   studies?: StudyProgress | null;
 }
 
+// The sources of the study check; each has its own cache, emptied on its own.
+export type StudySource = "europe_pmc" | "pubmed";
+
 export interface StudyCacheState {
   conditions: { id: number; name: string; products: number; findings: number }[];
   searches: number;
@@ -693,7 +696,7 @@ export interface StudyProgress {
   done: number;
   total: number;
   // The sources that still have requests to send or in flight.
-  sources?: ("europe_pmc" | "pubmed")[];
+  sources?: StudySource[];
 }
 
 export interface CategoriesResponse {
@@ -847,6 +850,10 @@ export interface LearningLevelState {
   loop?: LearningLoopState | null;
   // The failure of the level's newest run; null when it did not fail.
   error?: LearningError | null;
+  // Euro paid to the cloud model by levels 8 and 9, all their runs together; null on the other levels.
+  costEur?: number | null;
+  // Euro the newest run of level 8 or 9 cost (every resume included); null on the other levels.
+  lastRunCostEur?: number | null;
 }
 
 export interface LearningLoopState {

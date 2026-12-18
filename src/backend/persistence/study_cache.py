@@ -24,6 +24,19 @@ logger = logging.getLogger("naturist.studies")
 
 # The column of study_pairs that keeps each source's search.
 _PAIR_COLUMNS: dict[StudySource, str] = {"europe_pmc": "pmcids", "pubmed": "pmids"}
+# The table of each source's own articles. Europe PMC's also holds the full text of the PubMed
+# articles that have a PMCID.
+_ARTICLE_TABLES: dict[StudySource, str] = {
+    "europe_pmc": "europe_pmc_articles",
+    "pubmed": "pubmed_articles",
+}
+# True when a finding `f` of the search `p` is about an article this source listed. The key of a
+# finding is the article's PMCID, or "PMID<n>" when it has none.
+_REACHABLE: dict[StudySource, str] = {
+    "europe_pmc": "f.article_id = ANY(p.pmcids)",
+    "pubmed": "f.article_id IN (SELECT coalesce(a.pmcid, 'PMID' || a.pmid) "
+    "FROM pubmed_articles a WHERE a.pmid = ANY(p.pmids))",
+}
 
 
 # An article of either source, as the check reads it.
@@ -84,24 +97,30 @@ class PostgresStudyCache:
                 "STUDY_CACHE_UNAVAILABLE", tr("errors.study_cache_unavailable"), 503
             ) from None
 
-    def state(self, language: Language) -> StudyCacheState:
+    # What one source's cache holds: the searches it answered (a NULL column means it was never
+    # asked), its own articles and, per condition, the findings still reachable through it.
+    def state(self, language: Language, source: StudySource) -> StudyCacheState:
+        column, table = _PAIR_COLUMNS[source], _ARTICLE_TABLES[source]
+
         def read(connection: Any) -> StudyCacheState:
-            # Only the conditions the cache holds something for.
+            # Only the conditions this source holds something for. The column, the table and the
+            # reachability test are constants of this module, never request text.
             rows = connection.execute(
                 "SELECT c.id, CASE WHEN %s = 'en' THEN c.en ELSE c.name END AS shown, "
                 "p.products, coalesce(f.findings, 0) FROM medical_conditions c "
                 "JOIN (SELECT condition_id, count(DISTINCT herb_id) AS products "
-                "FROM study_pairs GROUP BY condition_id) p ON p.condition_id = c.id "
-                "LEFT JOIN (SELECT condition_id, count(*) AS findings "
-                "FROM study_findings GROUP BY condition_id) f ON f.condition_id = c.id "
+                f"FROM study_pairs WHERE {column} IS NOT NULL GROUP BY condition_id) p "
+                "ON p.condition_id = c.id "
+                "LEFT JOIN (SELECT p.condition_id, count(*) AS findings FROM study_findings f "
+                "JOIN study_pairs p ON p.model = f.model AND p.condition_id = f.condition_id "
+                f"AND p.herb_id = f.herb_id WHERE p.{column} IS NOT NULL "
+                f"AND {_REACHABLE[source]} GROUP BY p.condition_id) f ON f.condition_id = c.id "
                 "ORDER BY shown, c.id",
                 (language,),
             ).fetchall()
-            # An article both sources hold counts once.
             totals = connection.execute(
-                "SELECT (SELECT count(*) FROM study_pairs), (SELECT count(*) FROM ("
-                "SELECT pmcid FROM europe_pmc_articles UNION "
-                "SELECT coalesce(pmcid, 'PMID' || pmid) FROM pubmed_articles) AS articles)"
+                f"SELECT (SELECT count(*) FROM study_pairs WHERE {column} IS NOT NULL), "
+                f"(SELECT count(*) FROM {table})"
             ).fetchone()
             return {
                 "conditions": [
@@ -114,37 +133,53 @@ class PostgresStudyCache:
 
         return self._admin(read)
 
-    # Deleting a search takes its findings with it. For one condition, an article goes only when
-    # no other search found it.
-    def clear(self, condition_id: int | None) -> None:
+    # Empties one source's cache, whole (None) or for one condition, and leaves the other source's.
+    # A search left without either source is deleted, and a finding goes when no remaining search
+    # reaches its article. For one condition, an article goes only when no search still lists it.
+    def clear(self, condition_id: int | None, source: StudySource) -> None:
+        column, table = _PAIR_COLUMNS[source], _ARTICLE_TABLES[source]
+        scope = "" if condition_id is None else " AND condition_id = %s"
+        params: tuple[int, ...] = () if condition_id is None else (condition_id,)
+
         def delete(connection: Any) -> None:
-            if condition_id is None:
-                connection.execute("DELETE FROM study_pairs")
-                connection.execute("DELETE FROM europe_pmc_articles")
-                connection.execute("DELETE FROM pubmed_articles")
-                return
-            rows = connection.execute(
-                "DELETE FROM study_pairs WHERE condition_id = %s RETURNING pmcids, pmids",
-                (condition_id,),
+            earlier = connection.execute(
+                f"SELECT {column} FROM study_pairs WHERE {column} IS NOT NULL{scope}", params
             ).fetchall()
-            pmids = sorted({pmid for row in rows for pmid in row[1] or ()})
-            removed = connection.execute(
-                "DELETE FROM pubmed_articles a WHERE a.pmid = ANY(%s) AND NOT EXISTS "
-                "(SELECT 1 FROM study_pairs p WHERE a.pmid = ANY(p.pmids)) RETURNING a.pmcid",
-                (pmids,),
-            ).fetchall()
-            # A PubMed article's full text is stored under its PMCID, so it goes too.
-            pmcids = {pmcid for row in rows for pmcid in row[0] or ()}
-            pmcids.update(row[0] for row in removed if row[0])
+            ids = sorted({article for row in earlier for article in row[0]})
+            connection.execute(f"UPDATE study_pairs SET {column} = NULL WHERE TRUE{scope}", params)
             connection.execute(
-                "DELETE FROM europe_pmc_articles a WHERE a.pmcid = ANY(%s) AND NOT EXISTS "
-                "(SELECT 1 FROM study_pairs p WHERE a.pmcid = ANY(p.pmcids)) AND NOT EXISTS "
-                "(SELECT 1 FROM pubmed_articles m WHERE m.pmcid = a.pmcid)",
-                (sorted(pmcids),),
+                f"DELETE FROM study_pairs WHERE pmcids IS NULL AND pmids IS NULL{scope}", params
             )
+            connection.execute(
+                "DELETE FROM study_findings f USING study_pairs p WHERE p.model = f.model "
+                "AND p.condition_id = f.condition_id AND p.herb_id = f.herb_id"
+                f"{scope.replace('condition_id', 'p.condition_id')} AND NOT "
+                "(f.article_id = ANY(coalesce(p.pmcids, '{}')) OR f.article_id IN "
+                "(SELECT coalesce(a.pmcid, 'PMID' || a.pmid) FROM pubmed_articles a "
+                "WHERE a.pmid = ANY(coalesce(p.pmids, '{}'))))",
+                params,
+            )
+            if condition_id is None:
+                connection.execute(f"DELETE FROM {table}")
+            elif source == "pubmed":
+                connection.execute(
+                    "DELETE FROM pubmed_articles a WHERE a.pmid = ANY(%s) AND NOT EXISTS "
+                    "(SELECT 1 FROM study_pairs p WHERE a.pmid = ANY(p.pmids))",
+                    (ids,),
+                )
+            else:
+                # A PubMed article's full text sits here under its PMCID: it stays while a
+                # PubMed search still lists that article.
+                connection.execute(
+                    "DELETE FROM europe_pmc_articles a WHERE a.pmcid = ANY(%s) AND NOT EXISTS "
+                    "(SELECT 1 FROM study_pairs p WHERE a.pmcid = ANY(p.pmcids)) AND NOT EXISTS "
+                    "(SELECT 1 FROM study_pairs p JOIN pubmed_articles m ON m.pmid = ANY(p.pmids) "
+                    "WHERE m.pmcid = a.pmcid)",
+                    (ids,),
+                )
 
         self._admin(delete)
-        logger.info("study_cache_cleared whole=%s", condition_id is None)
+        logger.info("study_cache_cleared whole=%s source=%s", condition_id is None, source)
 
     def _run(self, operation: Callable[[Any], Any], default: Any) -> Any:
         try:

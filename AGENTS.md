@@ -399,7 +399,7 @@ aliases for the Windows lock.
   shows in `ai/herb_substance_view.py`) asks `KNOWLEDGE_L8_MODEL` (a DeepSeek model of the catalog, the only
   level that may use a cloud model, because it is told only catalog names; the key is checked at the level's
   start, not at the app's) for up to 10 substances per product of the covered categories (`CATEGORIES`), with
-  their content, 25 products per request, and then for each distinct substance's Romanian name and
+  their content, 40 products per request, and then for each distinct substance's Romanian name and
   activities (a closed list of five, `core.herb_categories.TopProperty`), 50 per request. Everything is
   asked twice: the union is kept with the number of answers, a substance counts in a score and an activity
   counts at all only with both (`counted`, `SubstanceResult.agreed`; the user's decisions A2, A5, A12), and
@@ -441,6 +441,16 @@ aliases for the Windows lock.
   cunostintele de pe nivelul L9" opens `SubstanceMicrobePanel` (pages from `GET /api/substance-microbes`) and
   "Top 10 substante active impotriva <microorganism>" answers deterministically (`top_microbe`), the score-0
   entries left out. Both are labelled as a model's unverified knowledge, never evidence.
+- Cost of the cloud requests (levels 8 and 9, plan 2026-12-18, migration `104`): `CloudBuild.send` writes one
+  row of `knowledge_cloud_costs` per paid request, before the answer is validated (so an invalid answer counts;
+  a refused one, HTTP 4xx/5xx, does not; an answer without `usage` only raises `unpriced_requests`). The prices,
+  the peak hours (Monday-Friday 01:00-04:00 and 06:00-10:00 UTC, off-peak is half, Chinese holidays ignored) and
+  the cost function are constants in `ai/cloud_cost.py`: when DeepSeek changes its prices change them there, the
+  stored rows keep their sums. A model without a price stops the level at its start. Euro uses the ECB reference
+  rate read at each start of level 8 or 9 (the last saved rate if the ECB does not answer; rows left without
+  euro are completed at the next start). The table has no foreign key to `knowledge_runs`; the rows of runs
+  that existed before it are estimates (`estimated`, no cache detail). The admin's level column shows the
+  total per level (`costEur`); the public learning notice never does.
 - Targets of the bacteriophages (plan 2026-12-18, migration `103`, no level): `microorganism_targets`
   (phage, bacterium; both foreign keys check the kind) and the phage-only columns `habitats`, `note`,
   `lifecycle` (`temperate` or `unknown`, never "lytic") of `microorganisms` come from the reviewed file

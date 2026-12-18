@@ -11,6 +11,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
+from decimal import Decimal
 from typing import Any, Literal, NotRequired, TypedDict
 
 from backend.core.errors import ApplicationError
@@ -36,6 +37,8 @@ SUBSTANCES_LEVEL = 8
 # 9 the microorganisms each of those substances acts against (plan 2026-12-18); like level 8 it
 # keeps its data in its own tables.
 MICROBES_LEVEL = 9
+# The levels that ask the paid cloud model, so the only ones with a cost to show.
+CLOUD_LEVELS = (SUBSTANCES_LEVEL, MICROBES_LEVEL)
 # Level 7 ("visare si tribunal", plan 2026-12-08) is a loop that runs until the admin stops it: it is
 # started on its own (never by "start all"), waits last in the queue and gives its place to any
 # other level started while it runs (D5; the host agent does it).
@@ -95,7 +98,7 @@ DATASET_SIZES: Mapping[int, tuple[int, ...]] = {
     # Level 7's sizes are iterations of its loop (plan 2026-12-08, 6: "Proba"); "all" runs until
     # stopped.
     7: (3, 10, 30),
-    # Level 8 counts products; one request holds 25 of them.
+    # Level 8 counts products; one request holds 40 of them.
     SUBSTANCES_LEVEL: (25, 100, 500),
     # Level 9 counts substances; one request holds 40 of them.
     MICROBES_LEVEL: (40, 200, 800),
@@ -292,6 +295,12 @@ class LearningSnapshot:
     # the consolidation version of a language with node kinds and of level 9's prompt hash; None
     # leaves it out.
     microbe_catalog: str | None = None
+    # Euro paid to the cloud model per level (8 and 9), all runs together (plan 2026-12-18); a
+    # level without a row has paid nothing.
+    cloud_costs: Mapping[int, Decimal] = field(default_factory=dict)
+    # The same, per run (by run id), for the newest run of each of those levels; a resumed run
+    # keeps its id, so its earlier requests are in the sum.
+    cloud_run_costs: Mapping[int, Decimal] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -458,6 +467,12 @@ class LevelState(TypedDict):
     loop: LoopState | None
     # The failure of the level's newest run, for the admin's error window; None when it did not fail.
     error: Mapping[str, Any] | None
+    # Euro paid to the cloud model by levels 8 and 9, all their runs together; None on the other
+    # levels, which run on local models. Only the admin's state carries it, never the public notice.
+    costEur: float | None
+    # Euro the newest run of level 8 or 9 cost, requests of every resume included (0 before its
+    # first paid request); None on the other levels and before the level has any run.
+    lastRunCostEur: float | None
 
 
 # The loop of level 7 (plan 2026-12-08, 6): no time left, its figures instead.
@@ -1170,6 +1185,15 @@ def _level_dataset(
     }
 
 
+# What the newest run of a cloud level cost; its run, not an abandoned one's, whatever its status.
+def _last_run_cost(
+    level: int, run: KnowledgeRun | None, snapshot: LearningSnapshot
+) -> float | None:
+    if level not in CLOUD_LEVELS or run is None:
+        return None
+    return float(snapshot.cloud_run_costs.get(run.run_id, Decimal(0)))
+
+
 def learning_state(
     snapshot: LearningSnapshot,
     jobs: BuildJobs | None,
@@ -1323,6 +1347,12 @@ def learning_state(
                 )
                 if status == "failed"
                 else None,
+                "costEur": float(snapshot.cloud_costs.get(level, Decimal(0)))
+                if level in CLOUD_LEVELS
+                else None,
+                "lastRunCostEur": _last_run_cost(
+                    level, latest.get((level, built_in[0])) if built_in else None, snapshot
+                ),
             }
         )
     return {

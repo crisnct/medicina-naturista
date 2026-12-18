@@ -61,6 +61,15 @@
       "port": 5184
     },
     {
+      "name": "admin-preview",
+      "runtimeExecutable": "src/frontend/node_modules/.bin/vite.cmd",
+      "runtimeArgs": [
+        "--config",
+        "aiWork/admin-preview/vite.config.ts"
+      ],
+      "port": 5185
+    },
+    {
       "name": "ui-preview",
       "runtimeExecutable": "src/frontend/node_modules/.bin/vite.cmd",
       "runtimeArgs": [

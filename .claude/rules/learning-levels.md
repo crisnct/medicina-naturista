@@ -27,6 +27,9 @@ paths:
 - Levels 8 and 9 are the only levels that ask a cloud model; they may be told catalog names only (level 9: the
   English names of the level 8 substances, nothing else), never text of the corpus. They share
   `scripts/knowledge_cloud.py` (client, parallel sending, retries, stop).
+- Every paid request of levels 8 and 9 is priced in `ai/cloud_cost.py` (constant price table, peak hours in UTC)
+  and stored in `knowledge_cloud_costs` (migration `104`); the sum per level is the admin's `costEur`. A price
+  change edits the constants, never the stored rows; a model without a price stops the level at its start.
 - Level 9's panel and its "Top N substante active impotriva <microorganism>" are the administrator's alone: the
   request is recognized only in the full source scope, and `/api/substance-microbes` refuses everyone else.
   Levels 6 and 7 read its model edges at read time (plan 2026-12-18): never as evidence, never validated, never

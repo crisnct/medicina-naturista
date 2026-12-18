@@ -42,8 +42,9 @@ MEASURES = ("MIC", "IC50", "EC50")
 UNITS = ("ug/mL", "uM")
 # Each product and each substance is asked this many times, independently.
 SAMPLES = (1, 2)
-# 25 products are 5-7 thousand output tokens (the user's decision D12); the limit is the catalog's.
-PRODUCTS_PER_REQUEST = 25
+# 25 products were 5-7 thousand output tokens (the user's decision D12), so 40 are about 8-11
+# thousand, under the 20,000 of the limit, which is the catalog's.
+PRODUCTS_PER_REQUEST = 40
 SUBSTANCES_PER_REQUEST = 50
 MAX_OUTPUT_TOKENS = DEFAULT_REPORT_OUTPUT_TOKENS
 MAX_SUBSTANCES = 10
