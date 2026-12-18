@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-18T06:27:16.431Z",
-    "fileCount": 1062,
+    "lastScanned": "2026-12-18T07:14:12.480Z",
+    "fileCount": 1064,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "7f920b1eb1c35b2c0eef2a1e2d8f8bd96c7876a552e4b43040d55bee8045f640",
-    "storeUpdatedAt": "2026-12-18T06:27:16.494Z",
-    "rootHash": "2ac7c7568d6d2374"
+    "renderedHash": "c5210542ee087c4fe33bfa84e3eaccfeacbc83827cb8030699b082fea16865ac",
+    "storeUpdatedAt": "2026-12-18T07:14:12.494Z",
+    "rootHash": "c9b16cbafd3b882e"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -170,11 +170,11 @@
     },
     "src/frontend/styles.css": {
       "description": "Styles: 85 rules, 22 vars",
-      "tokens": 29815,
-      "hash": "94fd550fb6e6b47d",
-      "size": 104356,
-      "mtimeMs": 1797518897401.5725,
-      "updatedAt": "2026-12-17T14:48:17.626Z",
+      "tokens": 30485,
+      "hash": "a592c38da9056d50",
+      "size": 106699,
+      "mtimeMs": 1797578052227.311,
+      "updatedAt": "2026-12-18T07:14:12.480Z",
       "source": "hook"
     },
     "src/backend/core/texts.py": {
@@ -983,8 +983,8 @@
       "tokens": 29160,
       "hash": "c04da8e764332217",
       "size": 112569,
-      "mtimeMs": 1797575046721.3914,
-      "updatedAt": "2026-12-18T06:24:07.817Z",
+      "mtimeMs": 1797577789205.569,
+      "updatedAt": "2026-12-18T07:09:49.485Z",
       "source": "hook"
     },
     "src/frontend/components/Composer.tsx": {
@@ -7779,8 +7779,8 @@
       "tokens": 28325,
       "hash": "9dead284e508e40c",
       "size": 106461,
-      "mtimeMs": 1797575050275.7437,
-      "updatedAt": "2026-12-18T06:24:11.307Z",
+      "mtimeMs": 1797577790053.9126,
+      "updatedAt": "2026-12-18T07:09:50.338Z",
       "source": "hook"
     },
     "src/backend/migrations/032_bilingual_chunks.sql": {
@@ -16516,222 +16516,222 @@
     },
     "src/frontend/components/LearningControl.tsx": {
       "description": "STATUS_LABELS",
-      "tokens": 17544,
-      "hash": "e4df7134aa1a24dc",
-      "size": 61430,
-      "mtimeMs": 1797512358595.921,
-      "updatedAt": "2026-12-17T12:59:19.505Z",
+      "tokens": 17420,
+      "hash": "718ac22f7d62d00f",
+      "size": 60989,
+      "mtimeMs": 1797578051389.8655,
+      "updatedAt": "2026-12-18T07:14:11.720Z",
       "source": "hook",
       "symbols": [
         {
           "name": "levelErrorView",
           "kind": "fn",
-          "startLine": 35,
-          "endLine": 40,
+          "startLine": 33,
+          "endLine": 38,
           "tokens": 76
         },
         {
           "name": "formulaErrorView",
           "kind": "fn",
-          "startLine": 41,
-          "endLine": 46,
+          "startLine": 39,
+          "endLine": 44,
           "tokens": 74
         },
         {
           "name": "processErrorView",
           "kind": "fn",
-          "startLine": 47,
-          "endLine": 195,
+          "startLine": 45,
+          "endLine": 193,
           "tokens": 2111
         },
         {
           "name": "number",
           "kind": "fn",
-          "startLine": 196,
-          "endLine": 197,
+          "startLine": 194,
+          "endLine": 195,
           "tokens": 19
         },
         {
           "name": "formatEta",
           "kind": "fn",
-          "startLine": 198,
-          "endLine": 205,
+          "startLine": 196,
+          "endLine": 203,
           "tokens": 122
         },
         {
           "name": "formatDuration",
           "kind": "fn",
-          "startLine": 206,
-          "endLine": 212,
+          "startLine": 204,
+          "endLine": 210,
           "tokens": 104
         },
         {
           "name": "formatDate",
           "kind": "fn",
-          "startLine": 213,
-          "endLine": 222,
+          "startLine": 211,
+          "endLine": 220,
           "tokens": 126
         },
         {
           "name": "ProgressUnits",
           "kind": "fn",
-          "startLine": 223,
-          "endLine": 226,
+          "startLine": 221,
+          "endLine": 224,
           "tokens": 37
         },
         {
           "name": "outdatedText",
           "kind": "fn",
-          "startLine": 227,
-          "endLine": 231,
-          "tokens": 78
+          "startLine": 225,
+          "endLine": 230,
+          "tokens": 93
         },
         {
-          "name": "summary",
+          "name": "learningSummary",
           "kind": "fn",
-          "startLine": 232,
+          "startLine": 231,
+          "endLine": 254,
+          "tokens": 419
+        },
+        {
+          "name": "learningTone",
+          "kind": "fn",
+          "startLine": 255,
           "endLine": 262,
-          "tokens": 517
+          "tokens": 133
+        },
+        {
+          "name": "learningFailed",
+          "kind": "fn",
+          "startLine": 263,
+          "endLine": 267,
+          "tokens": 61
         },
         {
           "name": "readDatasetChoices",
           "kind": "fn",
-          "startLine": 263,
-          "endLine": 274,
+          "startLine": 268,
+          "endLine": 279,
           "tokens": 133
         },
         {
           "name": "useDatasetChoices",
           "kind": "fn",
-          "startLine": 275,
-          "endLine": 291,
+          "startLine": 280,
+          "endLine": 296,
           "tokens": 183
         },
         {
           "name": "chosenSize",
           "kind": "fn",
-          "startLine": 292,
-          "endLine": 297,
+          "startLine": 297,
+          "endLine": 302,
           "tokens": 99
         },
         {
           "name": "startSizes",
           "kind": "fn",
-          "startLine": 298,
-          "endLine": 311,
+          "startLine": 303,
+          "endLine": 316,
           "tokens": 175
         },
         {
           "name": "datasetText",
           "kind": "fn",
-          "startLine": 312,
-          "endLine": 319,
+          "startLine": 317,
+          "endLine": 324,
           "tokens": 101
         },
         {
           "name": "optionText",
           "kind": "fn",
-          "startLine": 320,
-          "endLine": 325,
+          "startLine": 325,
+          "endLine": 330,
           "tokens": 85
         },
         {
           "name": "DatasetProps",
           "kind": "section",
-          "startLine": 326,
-          "endLine": 338,
+          "startLine": 331,
+          "endLine": 343,
           "tokens": 146
         },
         {
           "name": "DatasetChoice",
           "kind": "fn",
-          "startLine": 339,
-          "endLine": 363,
+          "startLine": 344,
+          "endLine": 368,
           "tokens": 386
         },
         {
           "name": "DatasetCell",
           "kind": "fn",
-          "startLine": 364,
-          "endLine": 367,
+          "startLine": 369,
+          "endLine": 372,
           "tokens": 36
         },
         {
           "name": "CommandCell",
           "kind": "fn",
-          "startLine": 368,
-          "endLine": 376,
+          "startLine": 373,
+          "endLine": 381,
           "tokens": 82
         },
         {
           "name": "commandError",
           "kind": "fn",
-          "startLine": 377,
-          "endLine": 380,
+          "startLine": 382,
+          "endLine": 385,
           "tokens": 46
         },
         {
           "name": "stateError",
           "kind": "fn",
-          "startLine": 381,
-          "endLine": 384,
+          "startLine": 386,
+          "endLine": 389,
           "tokens": 44
         },
         {
           "name": "LanguageLine",
           "kind": "fn",
-          "startLine": 385,
-          "endLine": 432,
+          "startLine": 390,
+          "endLine": 437,
           "tokens": 685
         },
         {
           "name": "levelTasks",
           "kind": "fn",
-          "startLine": 433,
-          "endLine": 437,
+          "startLine": 438,
+          "endLine": 442,
           "tokens": 75
         },
         {
           "name": "currentTask",
           "kind": "fn",
-          "startLine": 438,
-          "endLine": 450,
+          "startLine": 443,
+          "endLine": 455,
           "tokens": 188
         },
         {
           "name": "capitalize",
           "kind": "fn",
-          "startLine": 451,
-          "endLine": 454,
+          "startLine": 456,
+          "endLine": 459,
           "tokens": 76
         },
         {
           "name": "useStepEta",
           "kind": "fn",
-          "startLine": 455,
-          "endLine": 474,
+          "startLine": 460,
+          "endLine": 479,
           "tokens": 256
         },
         {
           "name": "LevelProgress",
           "kind": "fn",
-          "startLine": 475,
-          "endLine": 530,
-          "tokens": 836
-        },
-        {
-          "name": "LevelRow",
-          "kind": "fn",
-          "startLine": 531,
-          "endLine": 663,
-          "tokens": 1780
-        },
-        {
-          "name": "PendingSources",
-          "kind": "fn",
-          "startLine": 664,
-          "endLine": 1218,
-          "tokens": 8032
+          "startLine": 480,
+          "endLine": 1209,
+          "tokens": 10444
         }
       ]
     },
@@ -16780,11 +16780,11 @@
     },
     ".claude/launch.json": {
       "description": "",
-      "tokens": 339,
-      "hash": "b584e336af11ea8f",
-      "size": 1185,
-      "mtimeMs": 1796141351442.52,
-      "updatedAt": "2026-12-01T16:09:11.637Z",
+      "tokens": 480,
+      "hash": "083d4b4178bafa87",
+      "size": 1677,
+      "mtimeMs": 1797577305217.6294,
+      "updatedAt": "2026-12-18T07:01:45.481Z",
       "source": "hook"
     },
     "aiWork/e4c-measure/compare_samples.py": {
@@ -32843,6 +32843,54 @@
           "startLine": 55,
           "endLine": 72,
           "tokens": 186
+        }
+      ]
+    },
+    "aiWork/learning-table-preview/index.html": {
+      "description": "Learning table preview",
+      "tokens": 89,
+      "hash": "8501e679d6bfd8c9",
+      "size": 331,
+      "mtimeMs": 1797577303389.6628,
+      "updatedAt": "2026-12-18T07:01:43.677Z",
+      "source": "hook"
+    },
+    "aiWork/learning-table-preview/main.tsx": {
+      "description": "Preview of the real LearningPanel (levels L0-L8 and f(x)) with a mocked API.",
+      "tokens": 847,
+      "hash": "b27aa7d456c1235d",
+      "size": 2964,
+      "mtimeMs": 1797577331051.0012,
+      "updatedAt": "2026-12-18T07:02:11.346Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "lang",
+          "kind": "fn",
+          "startLine": 15,
+          "endLine": 18,
+          "tokens": 81
+        },
+        {
+          "name": "dataset",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 22,
+          "tokens": 63
+        },
+        {
+          "name": "level",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 41,
+          "tokens": 330
+        },
+        {
+          "name": "json",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 57,
+          "tokens": 205
         }
       ]
     }

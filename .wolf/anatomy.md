@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T06:27:16.431Z
-> Files: 1062 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T07:14:12.480Z
+> Files: 1064 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -24,7 +24,7 @@
 
 ## .claude/
 
-- `launch.json` (~339 tok)
+- `launch.json` (~480 tok)
 - `README.md` — Project documentation (~1335 tok)
 - `settings.json` (~1191 tok)
 
@@ -692,6 +692,11 @@
 - `run_reports.py` — Generate the app's report for every case in RO and in EN with vllm-qwen3.5:4b. (~1101 tok)
 - `translate_reports.py` — Translate EN reports into Romanian with the local TranslateGemma server (vllm-translate). (~994 tok)
 
+## aiWork/learning-table-preview/
+
+- `index.html` — Learning table preview (~89 tok)
+- `main.tsx` — Preview of the real LearningPanel (levels L0-L8 and f(x)) with a mocked API. (~847 tok)
+
 ## aiWork/memory-eval/
 
 - `expected.md` (~524 tok)
@@ -1264,7 +1269,7 @@
 - `index.html` — __APP_TITLE__ (~135 tok)
 - `main.tsx` — queryClient (~373 tok)
 - `setupTests.ts` — Declares __APP_TEST_TEXTS__ (~220 tok)
-- `styles.css` — Styles: 85 rules, 22 vars (~29815 tok)
+- `styles.css` — Styles: 85 rules, 22 vars (~30485 tok)
 - `vite.config.ts` — / <reference types="vitest/config" /> (~1210 tok)
 - `zz_tmp_app.test.tsx` — node (~996 tok)
 
@@ -1301,7 +1306,7 @@
 - `HostUsage.tsx` — gigabytes (~545 tok)
 - `KnowledgeLevelPanel.tsx` — KIND_LABELS (~5380 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)
-- `LearningControl.tsx` — STATUS_LABELS (~17544 tok)
+- `LearningControl.tsx` — STATUS_LABELS (~17420 tok)
 - `LearningNoticeBanner.tsx` — FORMULA_LEVEL (~2007 tok)
 - `LegalLinks.tsx` — Links to the two legal pages. They open in a new tab so that the consent screen and the (~187 tok)
 - `LegalPage.tsx` — Items (~430 tok)

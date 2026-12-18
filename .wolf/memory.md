@@ -2663,3 +2663,69 @@ description: chronological action log per session, consolidated weekly
 | 08:27 | Edited .claude/rules/learning-levels.md | modified time() | ~80 |
 <!-- session:ZWIxOWFlNTItZjBjMS00NTYzLWFkYzMtYzNlNjFmYzU4YzU4 -->
 | 2026-12-18T06:33:32.716Z | L8 model edges joined to the L6/L7 graph at read (E1-E5): LbdEdge origin, knowledge_model_edges, chain labels, KGE_VERSION 7, L6/L7 depend on L8, evaluate_lbd --model-edges | src/backend/ai/knowledge_lbd.py,src/backend/ai/knowledge_model_edges.py,src/backend/ai/knowledge_l4.py,src/backend/core/learning.py,src/scripts/knowledge_level_four.py,src/scripts/knowledge_level_five.py,src/scripts/evaluate_lbd.py | ruff, mypy, frontend typecheck pass; no tests run |
+
+## Session: 2026-12-18 08:56
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 08:57 | Edited src/frontend/components/LearningControl.tsx | 8→8 lines | ~118 |
+| 08:57 | Edited src/frontend/components/LearningControl.tsx | 8→8 lines | ~110 |
+| 08:57 | Edited src/frontend/components/LearningControl.tsx | — | ~0 |
+| 08:58 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~39 |
+| 08:58 | Edited src/frontend/styles.css | 2→6 lines | ~155 |
+| 08:58 | Edited src/frontend/styles.css | CSS: border-top | ~64 |
+| 08:58 | Edited src/frontend/styles.css | 2→2 lines | ~32 |
+| 08:58 | Edited src/frontend/styles.css | 2→2 lines | ~12 |
+| 08:58 | Edited src/frontend/styles.css | CSS: margin-top | ~46 |
+| 08:58 | Edited src/frontend/styles.css | CSS: font-size, font-size, width | ~69 |
+| 09:01 | Created aiWork/learning-table-preview/index.html | — | ~89 |
+| 09:01 | Created aiWork/learning-table-preview/main.tsx | — | ~850 |
+| 09:01 | Edited .claude/launch.json | expanded (+9 lines) | ~81 |
+| 09:02 | Edited aiWork/learning-table-preview/main.tsx | 3→3 lines | ~40 |
+| 09:02 | Edited src/frontend/styles.css | inline fix | ~16 |
+| 09:02 | Edited src/frontend/styles.css | inline fix | ~13 |
+| 09:02 | Edited src/frontend/styles.css | inline fix | ~24 |
+| 09:03 | Edited src/frontend/components/LearningControl.tsx | 6→6 lines | ~105 |
+| 09:03 | Edited src/frontend/components/LearningControl.tsx | 6→6 lines | ~97 |
+| 09:03 | Edited src/frontend/styles.css | CSS: margin | ~39 |
+| 09:03 | Edited src/frontend/components/LearningControl.tsx | 6→8 lines | ~122 |
+| 09:03 | Edited src/frontend/components/LearningControl.tsx | 6→8 lines | ~116 |
+| 09:03 | Edited src/frontend/styles.css | 2→3 lines | ~77 |
+| 09:04 | Edited src/frontend/components/LearningControl.tsx | "learning-table" → "learning-table learning-t" | ~20 |
+| 09:04 | Edited src/frontend/styles.css | expanded (+8 lines) | ~251 |
+| 09:05 | Edited src/frontend/styles.css | CSS: read, min-width | ~134 |
+| 09:05 | Edited src/frontend/styles.css | CSS: min-width | ~32 |
+| 09:05 | Edited src/frontend/styles.css | inline fix | ~25 |
+| 09:05 | Edited src/frontend/styles.css | 2→2 lines | ~12 |
+| 09:06 | Edited src/frontend/styles.css | modified child() | ~56 |
+| 09:06 | Edited src/frontend/styles.css | inline fix | ~13 |
+| 09:07 | Edited src/frontend/components/LearningControl.tsx | expanded (+7 lines) | ~207 |
+| 09:07 | Edited src/frontend/styles.css | 4→3 lines | ~75 |
+| 09:07 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~13 |
+| 09:07 | Edited src/frontend/styles.css | CSS: font-size, flex-wrap | ~47 |
+| 09:08 | Edited src/backend/resources/texts.ro.toml | "Oprit, progres salvat" → "Oprit" | ~9 |
+| 09:08 | Edited src/backend/resources/texts.en.toml | "Stopped, progress saved" → "Stopped" | ~10 |
+| 09:09 | Edited src/backend/resources/texts.ro.toml | "Oprit" → "Oprit, progres salvat" | ~14 |
+| 09:09 | Edited src/backend/resources/texts.en.toml | "Stopped" → "Stopped, progress saved" | ~14 |
+| 09:09 | Edited src/frontend/styles.css | modified has() | ~98 |
+| 09:10 | Edited src/frontend/styles.css | inline fix | ~17 |
+| 09:11 | Edited src/frontend/styles.css | modified has() | ~100 |
+| 09:11 | Edited src/frontend/components/LearningControl.tsx | CSS: comma | ~88 |
+| 09:11 | Edited src/frontend/styles.css | inline fix | ~21 |
+| 09:12 | Edited src/frontend/components/LearningControl.tsx | CSS: undefined | ~165 |
+| 09:12 | Edited src/frontend/components/LearningControl.tsx | removed 10 lines | ~36 |
+| 09:12 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~33 |
+| 09:12 | Edited src/frontend/styles.css | CSS: margin-bottom | ~56 |
+| 09:13 | Edited src/frontend/components/LearningControl.tsx | 12→8 lines | ~148 |
+| 09:13 | Edited src/frontend/components/LearningControl.tsx | expanded (+6 lines) | ~106 |
+| 09:13 | Edited src/frontend/components/LearningControl.tsx | 9→7 lines | ~109 |
+| 09:13 | Edited src/frontend/components/LearningControl.tsx | expanded (+6 lines) | ~104 |
+| 09:13 | Edited src/frontend/styles.css | CSS: display, margin-top | ~52 |
+| 09:13 | Edited src/frontend/styles.css | inline fix | ~21 |
+| 09:13 | Edited src/frontend/components/LearningControl.tsx | CSS: comma | ~76 |
+| 09:13 | Edited src/frontend/components/LearningControl.tsx | 3→3 lines | ~30 |
+| 09:13 | Edited src/frontend/styles.css | inline fix | ~17 |
+| 09:14 | Edited src/frontend/components/LearningControl.tsx | toggleContinue() → some() | ~34 |
+| 09:14 | Edited src/frontend/components/LearningControl.tsx | 2→7 lines | ~99 |
+| 09:14 | Edited src/frontend/components/LearningControl.tsx | CSS: checkbox, undefined | ~191 |
+| 09:14 | Edited src/frontend/styles.css | CSS: padding, border-radius, margin | ~61 |

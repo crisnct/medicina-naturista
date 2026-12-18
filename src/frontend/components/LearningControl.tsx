@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import { ApiError } from "../api/client";
 import type {
   LearningDatasetOption, LearningDatasetState, LearningFormulaState, LearningLanguageState, LearningLevelState,
@@ -578,18 +578,28 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop, onWar
     level: level.level, label: `L${level.level}`, dataset: level.dataset, choice,
     locked: working || level.status === "queued", showPublished: true, onChoose,
   } : null;
+  const statusLabel = (
+    <span className={`learning-status learning-status-${level.status}${
+      level.status === "published" && level.outdated.length > 0 ? " learning-status-outdated" : ""}`}>
+      {/* "Stopped, progress saved" wraps after the comma: its last two words stay together. */}
+      {level.status === "stopped"
+        ? tr(STATUS_LABELS[level.status]).replace(/ (?=[^ ]*$)/, "\u00a0")
+        : tr(STATUS_LABELS[level.status])}
+    </span>
+  );
   return (
     <tr className={`learning-level-${level.level}${level.implemented ? "" : " learning-row-disabled"}${
       LEARNING.has(level.status) ? " learning-row-active" : ""}`}>
       <th scope="row" className="learning-level-cell" title={tr("interface.learning_model_tooltip", { model: level.model })}>
-        <span className="learning-level">L{level.level}</span>
+        {/* The long "stopped, progress saved" label goes under the name; the short ones beside the number. */}
+        <span className="learning-level-head">
+          <span className="learning-level">L{level.level}</span>
+          {level.status !== "stopped" && statusLabel}
+        </span>
         <span className="learning-level-name">{tr(LEVEL_NAMES[level.level as keyof typeof LEVEL_NAMES])}</span>
+        {level.status === "stopped" && <span className="learning-level-below">{statusLabel}</span>}
       </th>
       <td>
-        <span className={`learning-status learning-status-${level.status}${
-          level.status === "published" && level.outdated.length > 0 ? " learning-status-outdated" : ""}`}>
-          {tr(STATUS_LABELS[level.status])}
-        </span>
         {level.outdated.length > 0 && level.status === "published" && (
           <span className="learning-outdated">{outdatedText(level.outdated)}</span>
         )}
@@ -654,7 +664,7 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop, onWar
       <CommandCell dataset={dataset}>
         {command}
         {level.level === 2 && !working && level.status !== "queued" && (
-          <button type="button" className="learning-command" title={tr("interface.learning_warnings_tooltip")}
+          <button type="button" className="learning-command learning-command-warnings" title={tr("interface.learning_warnings_tooltip")}
             disabled={!canCommand || state.indexMaintenance || state.externalBuild} onClick={onWarnings}>
             {tr("interface.learning_warnings")}
           </button>
@@ -817,17 +827,23 @@ function FormulaRow({ formula, state, busy, choice, onChoose, onStart, onStop, o
   const label = working || formula.status === "queued" || formula.status === "stopped" || formula.status === "failed"
     ? tr(STATUS_LABELS[FORMULA_STATUS[formula.status]])
     : tr(evaluated ? "interface.learning_formula_evaluated" : "interface.learning_formula_not_evaluated");
+  const statusLabel = (
+    <span className={`learning-status learning-status-${FORMULA_STATUS[formula.status]}${
+      evaluated && !working && formula.status !== "stopped" ? " learning-status-published" : ""}`}>
+      {formula.status === "stopped" ? label.replace(/ (?=[^ ]*$)/, "\u00a0") : label}
+    </span>
+  );
   return (
     <tr className={`learning-level-formula${formula.status === "running" || formula.status === "stopping" ? " learning-row-active" : ""}`}>
       <th scope="row" className="learning-level-cell">
-        <span className="learning-level">f(x)</span>
+        <span className="learning-level-head">
+          <span className="learning-level">f(x)</span>
+          {formula.status !== "stopped" && statusLabel}
+        </span>
         <span className="learning-level-name">{tr("interface.learning_formula_title")}</span>
+        {formula.status === "stopped" && <span className="learning-level-below">{statusLabel}</span>}
       </th>
       <td>
-        <span className={`learning-status learning-status-${FORMULA_STATUS[formula.status]}${
-          evaluated && !working && formula.status !== "stopped" ? " learning-status-published" : ""}`}>
-          {label}
-        </span>
         {formula.status === "failed" && formula.error && (
           <button type="button" className="learning-error-button"
             onClick={() => onShowError(formulaErrorView(formula))}>{tr("interface.learning_error_details")}</button>
@@ -954,6 +970,17 @@ export function LearningPanel() {
     : formulaStatus !== undefined && WORKING.has(formulaStatus) ? "formula" : null;
   // The title names the level learning now: "Învățare multinivel - L2".
   const workingName = activeLevel !== undefined ? `L${activeLevel.level}` : headerTone === "formula" ? "f(x)" : null;
+  // The "continue with the next levels" checkbox: in the levels' table, above the line before level 8.
+  const continueControl = (
+    <div className="learning-actions learning-continue-row">
+      <label className="learning-continue"
+        title={continueAvailable ? undefined : tr("interface.learning_continue_next_unavailable")}>
+        <input type="checkbox" checked={continueChecked} disabled={busy || !continueAvailable}
+          onChange={(event) => toggleContinue(event.target.checked)} />
+        {tr("interface.learning_continue_next")}
+      </label>
+    </div>
+  );
   const failedExit = state?.lastExit?.outcome === "failed" ? state.lastExit : null;
   const commandFailure = start.error ?? stop.error ?? retry.error;
   // A level-4 run waiting for GPU memory before its KGE training (Ollama already stopped): the admin
@@ -966,7 +993,6 @@ export function LearningPanel() {
   return (
     <AdminCard className="admin-learning" tone={headerTone}
       title={`${tr("interface.learning_title")}${workingName ? ` - ${workingName}` : ""}`}>
-      <p className="learning-note">{tr("interface.learning_start_note")}</p>
       {state === undefined ? (
         error ? <p className="learning-alert" role="alert">{stateError(error)}</p>
           : <span className="loader" aria-hidden="true" />
@@ -1015,7 +1041,7 @@ export function LearningPanel() {
             </p>
           ))}
           <div className="learning-table-wrap">
-            <table className="learning-table">
+            <table className="learning-table learning-table-levels">
               <thead>
                 <tr>
                   <th scope="col">{tr("interface.learning_column_level")}</th>
@@ -1027,10 +1053,22 @@ export function LearningPanel() {
               </thead>
               <tbody>
                 {levels.map((level) => (
-                  <LevelRow key={level.level} level={level} state={state} busy={busy}
-                    choice={choices[level.level]} onChoose={choose}
-                    onStart={(value) => startLevel(value)} onStop={stopLevel}
-                    onWarnings={() => startLevel(2, false, false, true)} onShowError={setErrorView} />
+                  <Fragment key={level.level}>
+                    {level.level === 8 && (
+                      <tr className="learning-continue-table-row">
+                        <td colSpan={5}>{continueControl}</td>
+                      </tr>
+                    )}
+                    {level.level === 8 && (
+                      <tr className="learning-separator" aria-hidden="true">
+                        <td colSpan={5}><div className="learning-separator-line" /></td>
+                      </tr>
+                    )}
+                    <LevelRow level={level} state={state} busy={busy}
+                      choice={choices[level.level]} onChoose={choose}
+                      onStart={(value) => startLevel(value)} onStop={stopLevel}
+                      onWarnings={() => startLevel(2, false, false, true)} onShowError={setErrorView} />
+                  </Fragment>
                 ))}
                 {state.formula && (
                   <FormulaRow formula={state.formula} state={state} busy={busy}
@@ -1041,6 +1079,7 @@ export function LearningPanel() {
             </table>
           </div>
           </div>
+          {!levels.some((level) => level.level === 8) && continueControl}
           <div className="learning-footer">
           {(stopRequested || levels.some((level) => level.status === "stopping")) && (
             <p className="learning-info" role="status">{tr("interface.learning_stop_note")}</p>
@@ -1086,14 +1125,6 @@ export function LearningPanel() {
             </div>
           )}
           {commandFailure && <p className="learning-alert" role="alert">{commandError(commandFailure)}</p>}
-          <div className="learning-actions">
-            <label className="learning-continue"
-              title={continueAvailable ? undefined : tr("interface.learning_continue_next_unavailable")}>
-              <input type="checkbox" checked={continueChecked} disabled={busy || !continueAvailable}
-                onChange={(event) => toggleContinue(event.target.checked)} />
-              {tr("interface.learning_continue_next")}
-            </label>
-          </div>
           </div>
         </>
       )}

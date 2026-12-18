@@ -52,6 +52,15 @@
       "port": 5182
     },
     {
+      "name": "learning-table-preview",
+      "runtimeExecutable": "src/frontend/node_modules/.bin/vite.cmd",
+      "runtimeArgs": [
+        "--config",
+        "aiWork/learning-table-preview/vite.config.ts"
+      ],
+      "port": 5184
+    },
+    {
       "name": "ui-preview",
       "runtimeExecutable": "src/frontend/node_modules/.bin/vite.cmd",
       "runtimeArgs": [
