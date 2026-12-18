@@ -64,6 +64,7 @@ const PHASE_LABELS = {
   substances: "interface.learning_phase_substances",
   activities: "interface.learning_phase_activities",
   microbes: "interface.learning_phase_microbes",
+  microorganisms: "interface.learning_phase_microorganisms",
   storing: "interface.learning_phase_storing",
   extracting: "interface.learning_phase_extracting",
   embedding: "interface.learning_phase_embedding",
@@ -96,7 +97,7 @@ const PHASE_UNITS = {
 const LEVEL_UNITS: Partial<Record<number,
   "interface.learning_units_dossiers" | "interface.learning_units_themes" | "interface.learning_units_candidates"
   | "interface.learning_units_files" | "interface.learning_units_requests" | "interface.learning_units_products"
-  | "interface.learning_units_substances">> = {
+  | "interface.learning_units_substances" | "interface.learning_units_substances_microorganisms">> = {
   0: "interface.learning_units_files",
   1: "interface.learning_units_requests",
   2: "interface.learning_units_requests",
@@ -104,7 +105,7 @@ const LEVEL_UNITS: Partial<Record<number,
   5: "interface.learning_units_themes",
   6: "interface.learning_units_candidates",
   8: "interface.learning_units_products",
-  9: "interface.learning_units_substances",
+  9: "interface.learning_units_substances_microorganisms",
 };
 // The steps a level prepares before it counts a unit (level 4: its dossiers' inputs; level 5: the
 // grouping into themes), in order, and the unit of the steps that count what they do.
@@ -440,7 +441,7 @@ const LATER_PHASES: Record<number, string[]> = {
   5: ["naming", "rules", "patterns"],
   6: ["generating", "deriving", "embedding"],
   8: ["substances", "activities", "storing"],
-  9: ["microbes", "storing"],
+  9: ["microbes", "microorganisms", "storing"],
   10: ["collecting", "evaluating"],
 };
 // The phases in which a level reads its inputs step by step (the steps are reported separately).

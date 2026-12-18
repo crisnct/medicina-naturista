@@ -31,7 +31,8 @@ recommended products and of the report's conditions: never the message, the prof
 the recommendation. Level 8 of the learning (plan 2026-12-15) sends its cloud model only catalog
 names (a product's Latin and English names and a few synonyms) and the names of the substances that
 model gave: nothing of the corpus, and only when the administrator starts it. Level 9 (plan 2026-12-18)
-sends the same model only the English names of those substances.
+sends the same model only the English names of those substances and, in its second pass (plan
+2026-12-18-formula-antimicrobiana), the catalog names of the bacteria, fungi and viruses.
 
 License: Business Source License 1.1 (non-production use free; production needs a commercial
 agreement). Do not relicense files or add code under incompatible terms.
@@ -446,6 +447,20 @@ aliases for the Windows lock.
   bacterium, or the sheet and bacteria of a phage), the level 3 facts, the catalog conditions that name it, the level 6
   counts and last every level 9 substance as the top lists them; a name that is no catalog microorganism goes on as
   before. There is a quick suggestion for it in the administrator's group of `Composer.tsx`.
+- Second pass of level 9 and the antimicrobial formula (plan 2026-12-18-formula-antimicrobiana.md, migration `105`):
+  after the substances, the same run asks `KNOWLEDGE_L9_MODEL` for each catalog bacterium, fungus and virus (25 per
+  request, `id=1 | Staphylococcus aureus (bacterium)`, prompt `ai/prompts/microbe_substances_system.md`) which natural
+  substances act against it, with a score 0-10; the cache kind is `microbe_substances`, the names are matched
+  exactly (`substance_key`) against the level 8 substances and stored in `microbe_substance_subjects` and
+  `microbe_substance_effects` (names copied, like migration 101). Both passes are read through one function,
+  `read_links` in `ai/substance_microbe_repository.py` (the higher score for a pair both found), used by the panel,
+  the top, the details and the formula (`held_links` keeps score > 0 and substances a level 8 product holds). A size N
+  asks N substances and N microorganisms; the card counts both as one unit. "Cerceteaza formula antibacteriana /
+  antifungica / antivirala" (administrator only, `explicit_microbe_formula`; it asks no percent, all the catalog's
+  microorganisms of the kind count, 2026-12-18) and `ai/microbe_formula.py` answers without a model, listing by name the
+  microorganisms without data: per microorganism its top 3 substances (none more than a point under the best), per
+  substance the first product of the "most of it" top, a greedy cover with the larger score sum deciding ties, then
+  every microorganism goes to the product that serves it best. Nothing is stored.
 - Cost of the cloud requests (levels 8 and 9, plan 2026-12-18, migration `104`): `CloudBuild.send` writes one
   row of `knowledge_cloud_costs` per paid request, before the answer is validated (so an invalid answer counts;
   a refused one, HTTP 4xx/5xx, does not; an answer without `usage` only raises `unpriced_requests`). The prices,

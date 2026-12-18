@@ -755,6 +755,40 @@ class MicrobeTop(TypedDict):
 ListMicrobeTop = Callable[[int, str], MicrobeTop]
 
 
+class MicrobeFormulaProduct(TypedDict):
+    name: str
+    latin: str
+    # The substances through which the product covers its microorganisms (names, strongest first).
+    substances: list[str]
+    # The microorganisms the formula assigns to the product, the best score first.
+    microbes: list[str]
+    # Their mean score, from 0 to 10.
+    meanScore: float
+
+
+class MicrobeFormula(TypedDict):
+    # not_built: level 8 or 9 is not published; no_data: none of the catalog's microorganisms of the
+    # kind has a substance; ready: `products` is the shortest list found.
+    status: Literal["ready", "not_built", "no_data"]
+    kind: str
+    # The catalog's microorganisms of the kind (all are considered), those with data in level 9 and
+    # those the formula covers.
+    catalog: int
+    withData: int
+    covered: int
+    # The mean score of the formula and the best a formula could have (every microorganism through
+    # its own strongest substance), from 0 to 10.
+    meanScore: float
+    bestMeanScore: float
+    products: list[MicrobeFormulaProduct]
+    # The microorganisms of the kind with no data, by name, in alphabetical order.
+    withoutData: list[str]
+
+
+# The formula of one kind (bacterium, fungus, virus) for all its catalog.
+ResearchMicrobeFormula = Callable[[str], MicrobeFormula]
+
+
 class MicrobeEdge(TypedDict):
     relation: str
     # in: the other node points at the microorganism ("ghimbir acts_against it"); out: it points at

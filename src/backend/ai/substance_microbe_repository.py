@@ -17,7 +17,7 @@ from psycopg_pool import ConnectionPool
 from backend.ai import db
 from backend.ai.herb_substance_repository import active_run as substances_active_run
 from backend.ai.knowledge_microbes import GERM_KINDS
-from backend.ai.substance_microbes import CatalogMicrobe, SubstanceMicrobes
+from backend.ai.substance_microbes import CatalogMicrobe, MicrobeSubstances, SubstanceMicrobes
 from backend.core.language import RANKING_LANGUAGE
 from backend.core.learning import MICROBES_LEVEL
 
@@ -29,6 +29,51 @@ def active_run(connection: Connection) -> int | None:
         (MICROBES_LEVEL, RANKING_LANGUAGE),
     ).fetchone()
     return int(row[0]) if row else None
+
+
+@dataclass(frozen=True)
+class MicrobeSubstanceLink:
+    """A substance of level 8 and a catalog microorganism that a run links, from either pass."""
+
+    substance_key: str
+    name_en: str
+    name_ro: str
+    microorganism_id: int
+    kind: str
+    microorganism: str
+    score: int
+
+
+# The links of a published level 9 run from both passes (A19): one per substance and
+# microorganism, with the higher score when both passes found the pair. The one reader of the
+# panel, the top, the details and the formula, so they never differ. `microorganism_id` narrows it
+# to one microorganism.
+def read_links(
+    connection: Connection, run_id: int, microorganism_id: int | None = None
+) -> list[MicrobeSubstanceLink]:
+    rows = connection.execute(
+        """
+        SELECT l.substance_key, max(l.name_en), max(l.name_ro), m.id, m.kind, m.name, max(l.score)
+        FROM (
+            SELECT e.substance_key, s.name_en, s.name_ro, e.microorganism_id, e.score
+            FROM substance_microbe_effects e
+            JOIN substance_microbe_subjects s USING (run_id, substance_key)
+            WHERE e.run_id = %(run)s
+            UNION ALL
+            SELECT substance_key, name_en, name_ro, microorganism_id, score
+            FROM microbe_substance_effects
+            WHERE run_id = %(run)s
+        ) l
+        JOIN microorganisms m ON m.id = l.microorganism_id
+        WHERE %(microbe)s::bigint IS NULL OR m.id = %(microbe)s::bigint
+        GROUP BY l.substance_key, m.id
+        """,
+        {"run": run_id, "microbe": microorganism_id},
+    ).fetchall()
+    return [
+        MicrobeSubstanceLink(str(key), str(en), str(ro), int(mid), str(kind), str(name), int(score))
+        for key, en, ro, mid, kind, name, score in rows
+    ]
 
 
 @dataclass(frozen=True)
@@ -83,16 +128,51 @@ class MicrobeRepository:
         return [CatalogMicrobe(int(i), str(kind), str(name), tuple(a)) for i, kind, name, a in rows]
 
     # Everything a run publishes, replaced as a whole (a resumed run writes it again): one subject
-    # per asked substance, `answered` or not, and its links. `results` holds the substances that
-    # have a valid answer.
+    # per asked substance, `answered` or not, and its links (`results` holds the substances that
+    # have a valid answer); then, from the second pass, one subject per asked microorganism and its
+    # links to the substances of level 8 (`names` copies their names, `microbe_results` holds the
+    # microorganisms that have a valid answer).
     def write_run(
         self,
         run_id: int,
         substances_run_id: int,
         asked: Sequence[AskedSubstance],
         results: Mapping[str, SubstanceMicrobes],
+        asked_microbes: Sequence[CatalogMicrobe],
+        microbe_results: Mapping[int, MicrobeSubstances],
+        names: Mapping[str, AskedSubstance],
     ) -> None:
         with self._transaction() as connection, connection.cursor() as cursor:
+            cursor.execute("DELETE FROM microbe_substance_subjects WHERE run_id = %s", (run_id,))
+            cursor.executemany(
+                "INSERT INTO microbe_substance_subjects (run_id, microorganism_id, answered, named) "
+                "VALUES (%s, %s, %s, %s)",
+                [
+                    (
+                        run_id,
+                        microbe.id,
+                        microbe.id in microbe_results,
+                        microbe_results[microbe.id].named if microbe.id in microbe_results else 0,
+                    )
+                    for microbe in asked_microbes
+                ],
+            )
+            cursor.executemany(
+                "INSERT INTO microbe_substance_effects (run_id, microorganism_id, substance_key, "
+                "name_en, name_ro, score) VALUES (%s, %s, %s, %s, %s, %s)",
+                [
+                    (
+                        run_id,
+                        microbe_id,
+                        key,
+                        names[key].name_en,
+                        names[key].name_ro,
+                        score,
+                    )
+                    for microbe_id, result in microbe_results.items()
+                    for key, score in sorted(result.effects.items())
+                ],
+            )
             cursor.execute("DELETE FROM substance_microbe_subjects WHERE run_id = %s", (run_id,))
             cursor.executemany(
                 "INSERT INTO substance_microbe_subjects (run_id, substances_run_id, substance_key, "

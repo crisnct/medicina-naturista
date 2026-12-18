@@ -3280,3 +3280,151 @@ description: chronological action log per session, consolidated weekly
 | 2026-12-18T14:26:58.676Z | Implemented 'Detalii despre <microorganism>' (admin chat): ai/microbe_details.py, explicit_microbe_details, _route_microbe_details, shared top helpers, 40 text keys, Composer suggestion, docs | src/backend/ai/microbe_details.py,src/backend/core/conversation.py,src/backend/ai/message_classification.py,src/backend/core/contracts.py,src/backend/resources/texts.ro.toml,src/backend/resources/texts.en.toml,src/frontend/components/Composer.tsx | ruff, mypy on touched files and frontend typecheck clean; answers rendered from the real database; no tests run |
 | 16:27 | Edited src/backend/ai/microbe_details.py | 3→5 lines | ~68 |
 | 16:27 | Edited src/backend/ai/microbe_details.py | 2→6 lines | ~90 |
+
+## Session: 2026-12-18 17:08
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:09 | Created aiWork/formula-antibacteriana/probe.py | — | ~1722 |
+| 17:10 | Created aiWork/formula-antibacteriana/probe2.py | — | ~1062 |
+| 17:16 | Created aiWork/formula-antibacteriana/probe3.py | — | ~1449 |
+| 17:20 | Created aiPlans/2026-12-18-formula-antimicrobiana.md | — | ~6263 |
+| 17:20 | Edited aiPlans/2026-12-18-formula-antimicrobiana.md | inline fix | ~59 |
+
+## Session: 2026-12-18 17:21
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:21 | Session end: 28 writes across 11 files (build_sql.py, phage_repository.py, contracts.py, substance_microbe_view.py, conversation.py) | 1 reads | ~12270 tok |
+| 17:21 | Session end: 17 writes across 6 files (models.py, conversation.py, HerbWarningsPanel.tsx, texts.ro.toml, texts.en.toml) | 1 reads | ~1614 tok |
+| 17:21 | Session end: 1 writes across 1 files (search.py) | 2 reads | ~68 tok |
+| 17:21 | Session end: 1 writes across 1 files (2026-12-18-cost-deepseek-l8-l9.md) | 8 reads | ~6375 tok |
+| 17:21 | Session end: 7 writes across 5 files (probe.py, probe2.py, probe3.py, probe4.py, 2026-12-18-detalii-despre-microorganism.md) | 13 reads | ~17271 tok |
+| 17:21 | Session end: 34 writes across 13 files (phage_repository.py, substance_microbe_view.py, contracts.py, microbe_details.py, message_classification.py) | 3 reads | ~14205 tok |
+| 17:21 | Session end: 3 writes across 3 files (probe.py, probe_reverse.py, 2026-12-18-nivel-l9-substante-si-microorganisme.md) | 15 reads | ~42584 tok |
+| 17:21 | Session end: 1 writes across 1 files (2026-12-18-bacteriofagi-si-bacteriile-tinta.md) | 4 reads | ~15028 tok |
+| 17:21 | Session end: 2 writes across 1 files (bacteriofagi-bacterii-tinta.jsonl) | 0 reads | ~11478 tok |
+| 17:21 | Session end: 167 writes across 38 files (learning.py, 100_substance_microbes.sql, substance_microbes_system.md, config.py, docker-compose.yaml) | 5 reads | ~34911 tok |
+| 17:21 | Session end: 106 writes across 29 files (104_knowledge_cloud_costs.sql, cloud_cost.py, herb_substance_repository.py, knowledge_cloud.py, knowledge_substances_build.py) | 7 reads | ~25488 tok |
+| 17:23 | Created src/backend/migrations/105_microbe_substances.sql | — | ~1279 |
+| 17:23 | Created src/backend/ai/prompts/microbe_substances_system.md | — | ~275 |
+| 17:23 | Edited src/backend/ai/substance_microbes.py | 22→27 lines | ~380 |
+| 17:23 | Edited src/backend/ai/substance_microbes.py | 2→6 lines | ~105 |
+| 17:23 | Edited src/backend/ai/substance_microbes.py | modified prompt_sha256() | ~86 |
+| 17:23 | Edited src/backend/ai/substance_microbes.py | modified microbe_substances_prompt() | ~67 |
+| 17:24 | Edited src/backend/ai/substance_microbes.py | added error handling | ~1139 |
+| 17:24 | Edited src/backend/ai/substance_microbe_repository.py | modified write_run() | ~647 |
+| 17:24 | Edited src/backend/ai/substance_microbe_repository.py | 3→3 lines | ~56 |
+| 17:24 | Edited src/backend/ai/substance_microbe_repository.py | modified read_links() | ~509 |
+| 17:25 | Created src/scripts/knowledge_microbes_build.py | — | ~4248 |
+| 17:25 | Edited src/backend/ai/substance_microbe_view.py | modified read_links() | ~311 |
+| 17:25 | Edited src/backend/ai/substance_microbe_view.py | reduced (-11 lines) | ~121 |
+| 17:25 | Edited src/backend/ai/substance_microbe_view.py | modified held_links() | ~369 |
+| 17:25 | Edited src/backend/ai/substance_microbe_view.py | inline fix | ~28 |
+| 17:27 | Edited src/backend/ai/message_classification.py | modified explicit_microbe_formula() | ~648 |
+| 17:28 | Edited src/backend/core/contracts.py | modified MicrobeFormulaProduct() | ~507 |
+| 17:28 | Edited src/backend/core/models.py | 2→5 lines | ~68 |
+| 17:28 | Edited src/backend/ai/herb_substance_view.py | _content_order() → content_order() | ~70 |
+| 17:28 | Edited src/backend/ai/herb_substance_view.py | inline fix | ~20 |
+| 17:28 | Edited src/backend/ai/herb_substance_view.py | inline fix | ~14 |
+| 17:28 | Created src/backend/ai/microbe_formula.py | — | ~2292 |
+| 17:29 | Edited src/backend/ai/microbe_formula.py | modified _products() | ~693 |
+| 17:29 | Edited src/backend/ai/microbe_formula.py | 4→5 lines | ~62 |
+| 17:29 | Edited src/backend/ai/substance_microbe_view.py | modified held_links() | ~41 |
+| 17:29 | Edited src/backend/ai/microbe_formula.py | 4→4 lines | ~63 |
+| 17:29 | Edited src/backend/web/dependencies.py | 2→4 lines | ~79 |
+| 17:29 | Edited src/backend/web/dependencies.py | 1→2 lines | ~15 |
+| 17:29 | Edited src/backend/web/main.py | 2→3 lines | ~54 |
+| 17:29 | Edited src/backend/web/main.py | added 1 import(s) | ~32 |
+| 17:29 | Edited src/backend/core/conversation.py | 2→5 lines | ~106 |
+| 17:30 | Edited src/backend/core/conversation.py | 2→4 lines | ~24 |
+| 17:30 | Edited src/backend/core/conversation.py | 2→3 lines | ~16 |
+| 17:30 | Edited src/backend/core/conversation.py | 2→3 lines | ~18 |
+| 17:30 | Edited src/backend/core/conversation.py | 2→3 lines | ~48 |
+| 17:30 | Edited src/backend/core/conversation.py | modified fullmatch() | ~190 |
+| 17:30 | Edited src/backend/core/conversation.py | 2→3 lines | ~32 |
+| 17:30 | Edited src/backend/core/conversation.py | modified _formula_request() | ~1461 |
+| 17:30 | Edited src/backend/core/conversation.py | 1→3 lines | ~38 |
+| 17:30 | Edited src/backend/core/conversation.py | added 1 import(s) | ~30 |
+| 17:30 | Edited src/backend/core/text_contract.py | 1→3 lines | ~44 |
+| 17:30 | Edited src/backend/core/text_contract.py | 1→3 lines | ~50 |
+| 17:30 | Edited src/backend/core/text_contract.py | 1→2 lines | ~29 |
+| 17:30 | Edited src/backend/core/text_contract.py | expanded (+31 lines) | ~354 |
+| 17:31 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~55 |
+| 17:31 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~33 |
+| 17:31 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~39 |
+| 17:31 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~40 |
+| 17:31 | Edited src/backend/resources/texts.ro.toml | expanded (+24 lines) | ~509 |
+| 17:31 | Edited src/backend/resources/texts.ro.toml | inline fix | ~15 |
+| 17:31 | Edited src/backend/resources/texts.en.toml | 1→3 lines | ~55 |
+| 17:31 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~33 |
+| 17:31 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~40 |
+| 17:31 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~39 |
+| 17:31 | Edited src/backend/resources/texts.en.toml | expanded (+24 lines) | ~492 |
+| 17:32 | Edited src/frontend/components/Composer.tsx | 1→2 lines | ~72 |
+| 17:32 | Edited src/frontend/components/LearningNoticeBanner.tsx | CSS: microorganisms | ~33 |
+| 17:32 | Edited src/frontend/components/LearningControl.tsx | CSS: microorganisms | ~32 |
+| 17:32 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~30 |
+| 17:32 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~18 |
+| 17:32 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~14 |
+| 17:33 | Edited src/backend/core/conversation.py | 2→2 lines | ~23 |
+| 17:33 | Edited src/backend/resources/texts.ro.toml | inline fix | ~29 |
+| 17:33 | Edited src/backend/resources/texts.ro.toml | 4→4 lines | ~78 |
+| 17:33 | Edited src/backend/resources/texts.ro.toml | 2→2 lines | ~44 |
+| 17:33 | Edited src/backend/resources/texts.en.toml | 4→4 lines | ~71 |
+| 17:33 | Edited src/backend/resources/texts.en.toml | 2→2 lines | ~42 |
+| 17:33 | Edited src/backend/resources/texts.en.toml | inline fix | ~18 |
+| 17:33 | Edited src/backend/core/text_contract.py | 2→2 lines | ~32 |
+| 17:33 | Edited src/backend/core/text_contract.py | inline fix | ~18 |
+| 17:33 | Edited src/backend/core/conversation.py | inline fix | ~25 |
+| 17:33 | Edited src/backend/core/conversation.py | 4→2 lines | ~27 |
+| 17:33 | Edited src/backend/core/conversation.py | inline fix | ~23 |
+| 17:33 | Edited src/backend/core/conversation.py | 2→2 lines | ~31 |
+| 17:34 | Edited src/backend/resources/texts.ro.toml | inline fix | ~17 |
+| 17:34 | Edited AGENTS.md | 1→2 lines | ~49 |
+| 17:34 | Edited AGENTS.md | modified formula() | ~451 |
+| 17:34 | Edited README.md | inline fix | ~56 |
+| 17:34 | Edited README.md | modified for() | ~677 |
+| 17:34 | Edited .claude/rules/learning-levels.md | 2→4 lines | ~118 |
+| 17:47 | Edited src/backend/core/contracts.py | 4→6 lines | ~52 |
+| 17:47 | Edited src/backend/ai/microbe_formula.py | 2→3 lines | ~16 |
+| 17:47 | Edited src/backend/ai/microbe_formula.py | 1→6 lines | ~62 |
+| 17:47 | Edited src/backend/core/conversation.py | 6→10 lines | ~88 |
+| 17:47 | Edited src/backend/resources/texts.ro.toml | modified date() | ~48 |
+| 17:47 | Edited src/backend/resources/texts.en.toml | modified data() | ~46 |
+| 17:47 | Edited src/backend/core/text_contract.py | inline fix | ~20 |
+| 21:42 | Edited src/backend/ai/message_classification.py | 6→6 lines | ~130 |
+| 21:42 | Edited src/backend/ai/message_classification.py | modified explicit_microbe_formula() | ~211 |
+| 21:43 | Edited src/backend/ai/microbe_formula.py | inline fix | ~26 |
+| 21:43 | Edited src/backend/ai/microbe_formula.py | 2→1 lines | ~10 |
+| 21:43 | Edited src/backend/ai/microbe_formula.py | modified _empty() | ~61 |
+| 21:43 | Edited src/backend/ai/microbe_formula.py | modified microbe_formula() | ~96 |
+| 21:43 | Edited src/backend/ai/microbe_formula.py | 3→2 lines | ~38 |
+| 21:43 | Edited src/backend/ai/microbe_formula.py | modified int() | ~120 |
+| 21:43 | Edited src/backend/core/contracts.py | reduced (-7 lines) | ~122 |
+| 21:43 | Edited src/backend/core/contracts.py | 7→6 lines | ~70 |
+| 21:43 | Edited src/backend/core/models.py | — | ~0 |
+| 21:43 | Edited src/backend/core/conversation.py | _formula_request() → explicit_microbe_formula() | ~103 |
+| 21:43 | Edited src/backend/core/conversation.py | modified _route_microbe_formula() | ~296 |
+| 21:43 | Edited src/backend/core/conversation.py | 4→2 lines | ~25 |
+| 21:43 | Edited src/backend/core/conversation.py | 3→2 lines | ~9 |
+| 21:43 | Edited src/backend/core/conversation.py | — | ~0 |
+| 21:43 | Edited src/backend/core/conversation.py | — | ~0 |
+| 21:43 | Edited src/backend/resources/texts.ro.toml | 6→3 lines | ~84 |
+| 21:43 | Edited src/backend/resources/texts.ro.toml | 2→2 lines | ~56 |
+| 21:43 | Edited src/backend/resources/texts.ro.toml | inline fix | ~16 |
+| 21:43 | Edited src/backend/resources/texts.en.toml | 6→3 lines | ~74 |
+| 21:43 | Edited src/backend/resources/texts.en.toml | 2→2 lines | ~58 |
+| 21:43 | Edited src/backend/resources/texts.en.toml | inline fix | ~14 |
+| 21:43 | Edited src/backend/core/text_contract.py | 14→10 lines | ~89 |
+| 21:44 | Edited AGENTS.md | 5→5 lines | ~147 |
+| 21:44 | Edited README.md | inline fix | ~61 |
+| 21:44 | Edited README.md | inline fix | ~15 |
+| 21:51 | Edited src/backend/resources/texts.ro.toml | inline fix | ~17 |
+| 21:51 | Edited src/backend/resources/texts.en.toml | inline fix | ~17 |
+| 21:55 | Edited src/backend/core/conversation.py | 2→5 lines | ~85 |
+| 21:55 | Edited src/backend/resources/texts.ro.toml | 2→2 lines | ~34 |
+| 21:55 | Edited src/backend/resources/texts.en.toml | 2→2 lines | ~34 |
+| 21:55 | Edited src/backend/core/text_contract.py | 3→4 lines | ~27 |
+| 21:56 | Edited src/backend/resources/texts.ro.toml | inline fix | ~6 |
+| 21:56 | Edited src/backend/resources/texts.en.toml | inline fix | ~6 |

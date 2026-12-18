@@ -738,6 +738,8 @@ export const TEXT_PARAMETERS = {
   "interface.example_top_microbe_query": [],
   "interface.example_microbe_details_label": [],
   "interface.example_microbe_details_query": [],
+  "interface.example_microbe_formula_label": [],
+  "interface.example_microbe_formula_query": [],
   "interface.example_top_citral_label": [],
   "interface.example_top_citral_query": [],
   "interface.example_top_substances_label": [],
@@ -1004,8 +1006,13 @@ export const TEXT_PARAMETERS = {
   "interface.learning_phase_substances": [],
   "interface.learning_phase_activities": [],
   "interface.learning_phase_microbes": [],
+  "interface.learning_phase_microorganisms": [],
   "interface.learning_phase_storing": [],
   "interface.learning_units_substances": [
+    "done",
+    "total"
+  ],
+  "interface.learning_units_substances_microorganisms": [
     "done",
     "total"
   ],
@@ -1252,6 +1259,7 @@ export const TEXT_PARAMETERS = {
   "interface.learning_now_step_substances": [],
   "interface.learning_now_step_activities": [],
   "interface.learning_now_step_microbes": [],
+  "interface.learning_now_step_microorganisms": [],
   "interface.learning_now_step_storing": [],
   "interface.learning_now_step_extracting": [],
   "interface.learning_now_step_consolidating": [],

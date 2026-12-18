@@ -25,7 +25,9 @@ paths:
   their microorganisms), repeated in `scripts/llm_host_agent.py`: change both together, and never order levels by
   their number. The search formula's job is number 10 (`FORMULA_LEVEL`; it was 9 until level 9 took it).
 - Levels 8 and 9 are the only levels that ask a cloud model; they may be told catalog names only (level 9: the
-  English names of the level 8 substances, nothing else), never text of the corpus. They share
+  English names of the level 8 substances and the names and kinds of the catalog's bacteria, fungi and viruses,
+  nothing else), never text of the corpus. Level 9's second pass (per microorganism, migration `105`) feeds the
+  administrator's "Cerceteaza formula antibacteriana / antifungica / antivirala" (`ai/microbe_formula.py`). They share
   `scripts/knowledge_cloud.py` (client, parallel sending, retries, stop).
 - Every paid request of levels 8 and 9 is priced in `ai/cloud_cost.py` (constant price table, peak hours in UTC)
   and stored in `knowledge_cloud_costs` (migration `104`); the sum per level is the admin's `costEur`. A price

@@ -23,12 +23,14 @@ from backend.ai.condition_ai import (
     with_ai_conditions,
 )
 from backend.ai.conditions import ResolvedQuery, _normalize, resolve_query
+from backend.ai.herb_substance_view import number_text
 from backend.ai.message_classification import (
     KnowledgeRequest,
     MessageClassification,
     explicit_herb_top,
     explicit_knowledge_request,
     explicit_microbe_details,
+    explicit_microbe_formula,
 )
 from backend.ai.report_validation import ValidatedReport, validate_report
 from backend.ai.search import ALL_SIGNALS, SearchSignals
@@ -56,6 +58,7 @@ from backend.core.contracts import (
     LookupSubstanceKnowledge,
     LookupSubstanceMicrobes,
     MicrobeDetails,
+    MicrobeFormula,
     MicrobeTop,
     ProfilePayload,
     RecommendReportOutput,
@@ -63,6 +66,7 @@ from backend.core.contracts import (
     RecordReportMetrics,
     RenderPDF,
     ReportEffort,
+    ResearchMicrobeFormula,
     RetrievalProtocol,
     StudyHooks,
     StudyModelSwitch,
@@ -120,6 +124,8 @@ SUBSTANCE_SELECTION_TOP = 10
 # The details of a microorganism list every substance of level 9 that has a score (the user,
 # 2026-12-18): the most a top accepts.
 MAX_MICROBE_TOP = 10000
+# The microorganisms named under each product of a formula; the rest is counted.
+MICROBE_FORMULA_NAMES = 8
 # The (relation, direction) pairs of level 3 edges on a microorganism that have their own label.
 _MICROBE_EDGE_LABELS = frozenset(
     {
@@ -372,6 +378,9 @@ class ConversationService:
     # chat opens and the top of the substances against one microorganism.
     substance_microbes: LookupSubstanceMicrobes | None = None
     top_microbe_substances: ListMicrobeTop | None = None
+    # "Cerceteaza formula antibacteriana / antifungica / antivirala", the administrator's: the
+    # shortest list of products for a percent of the catalog's microorganisms of one kind.
+    research_microbe_formula: ResearchMicrobeFormula | None = None
     # "Detalii despre <microorganism>", the administrator's: what the database holds about one.
     microbe_details: LookupMicrobeDetails | None = None
     product_composition: LookupProductComposition | None = None
@@ -638,7 +647,13 @@ class ConversationService:
                     "identifyCondition": routing.identify_condition,
                     "contextRevision": snapshot.context_revision,
                 }
-            notices = []
+            notices: list[dict[str, Any]] = []
+            # "Cerceteaza formula antibacteriana" (the administrator's).
+            formula_kind = explicit_microbe_formula(routing.message)
+            if formula_kind is not None:
+                self._clear_pending(routing)
+                routing.intent = "top_plante"
+                return self._route_microbe_formula(operation, formula_kind, notices)
             selected_herb = None
             if routing.top_herb_choices and re.fullmatch(r"[0-9]+", routing.message):
                 # Resolve against the displayed order, without AI or a fresh ranking query.
@@ -1439,6 +1454,96 @@ class ConversationService:
                 lines += ["", *self._substance_lines(operation, top, None)]
         notices.append(text_message("assistant", "\n".join(lines)))
         return self._commit_route(operation, notices)
+
+    # "Cerceteaza formula antibacteriana" (the administrator's, plan 2026-12-18-formula-
+    # antimicrobiana.md): the shortest list of products that covers all the catalog's
+    # microorganisms of the kind; the share of the catalog is not asked.
+    def _route_microbe_formula(
+        self,
+        operation: SessionOperation,
+        kind: str,
+        notices: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        if self.research_microbe_formula is None:
+            raise ApplicationError("KNOWLEDGE_UNAVAILABLE", tr("errors.knowledge_unavailable"), 503)
+        with operation_budget(self.budget(operation)):
+            found = self.research_microbe_formula(kind)
+        self.store.checkpoint(operation)
+        kinds = tr("conversation.microbe_formula_plural_" + kind)
+        if found["status"] == "not_built":
+            text = tr("conversation.microbe_formula_not_built")
+        elif found["status"] == "no_data":
+            text = tr("conversation.microbe_formula_no_data", catalog=found["catalog"])
+        else:
+            text = "\n".join(self._formula_lines(operation, found, kinds))
+        notices.append(text_message("assistant", text))
+        return self._commit_route(operation, notices)
+
+    # The formula's answer: the totals, then the numbered products with what each one covers. A number
+    # sent afterwards opens the product.
+    def _formula_lines(
+        self, operation: SessionOperation, found: MicrobeFormula, kinds: str
+    ) -> list[str]:
+        products = found["products"]
+        lines = [
+            tr(
+                "conversation.microbe_formula_title",
+                label=tr("conversation.microbe_formula_kind_" + found["kind"]),
+            ),
+            tr("conversation.microbe_top_notice"),
+            tr(
+                "conversation.microbe_formula_summary",
+                kinds=kinds[:1].upper() + kinds[1:],
+                catalog=found["catalog"],
+                with_data=found["withData"],
+                covered=found["covered"],
+                products=len(products),
+            ),
+            tr(
+                "conversation.microbe_formula_mean",
+                mean=number_text(found["meanScore"]),
+                best=number_text(found["bestMeanScore"]),
+            ),
+            tr("conversation.herb_ranking_selection_hint"),
+            "",
+        ]
+        operation.snapshot.routing.top_herb_choices = tuple(
+            product["latin"] or product["name"] for product in products
+        )
+        for position, product in enumerate(products, 1):
+            name = product["name"]
+            lines.append(
+                tr(
+                    "conversation.microbe_formula_entry",
+                    position=position,
+                    name=name[:1].upper() + name[1:],
+                    latin=f" ({product['latin'].title()})"
+                    if product["latin"] and product["latin"].casefold() != name.casefold()
+                    else "",
+                    substances=", ".join(product["substances"]),
+                    kinds=kinds,
+                    count=len(product["microbes"]),
+                    mean=number_text(product["meanScore"]),
+                )
+            )
+            shown = product["microbes"][:MICROBE_FORMULA_NAMES]
+            more = len(product["microbes"]) - len(shown)
+            lines.append(
+                "   "
+                + ", ".join(shown)
+                + (tr("conversation.microbe_formula_more", count=more) if more else "")
+            )
+        without = found["withoutData"]
+        if without:
+            lines += [
+                "",
+                tr(
+                    "conversation.microbe_formula_without_data",
+                    count=len(without),
+                    names=", ".join(without),
+                ),
+            ]
+        return lines
 
     def _route_top_herbs(
         self,

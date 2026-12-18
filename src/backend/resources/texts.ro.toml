@@ -584,6 +584,8 @@ example_top_microbe_label = "🦠 Top 10 substanțe active împotriva Staphyloco
 example_top_microbe_query = "Top 10 substanțe active împotriva Staphylococcus aureus"
 example_microbe_details_label = "🔬 Detalii despre Escherichia coli"
 example_microbe_details_query = "Detalii despre Escherichia coli"
+example_microbe_formula_label = "🧪 Cercetează formula antibacteriană"
+example_microbe_formula_query = "Cercetează formula antibacteriană"
 example_top_citral_label = "🍋 Top 10 plante cu citral"
 example_top_citral_query = "Top 10 plante cu cea mai mare concentrație de citral"
 example_top_substances_label = "🧬 Top 100 substanțe active"
@@ -777,9 +779,11 @@ learning_phase_safety = "listele de siguranță"
 learning_phase_substances = "substanțele produselor"
 learning_phase_activities = "activitățile substanțelor"
 learning_phase_microbes = "microorganismele substanțelor"
+learning_phase_microorganisms = "substanțele microorganismelor"
 learning_phase_storing = "scrierea rezultatelor"
 # Parameters: done, total
 learning_units_substances = "{done} / {total} substanțe"
+learning_units_substances_microorganisms = "{done} / {total} substanțe și microorganisme"
 learning_preparing_facts = "citirea faptelor L3"
 learning_preparing_conditions = "dosarele afecțiunilor"
 learning_preparing_products = "dosarele produselor"
@@ -939,6 +943,7 @@ learning_now_step_safety = "întocmesc listele de siguranță"
 learning_now_step_substances = "notez substanțele produselor"
 learning_now_step_activities = "notez ce face fiecare substanță"
 learning_now_step_microbes = "notez microorganismele fiecărei substanțe"
+learning_now_step_microorganisms = "notez substanțele fiecărui microorganism"
 learning_now_step_storing = "scriu rezultatele"
 learning_now_step_extracting = "citesc fragmentele"
 learning_now_step_consolidating = "compar sursele și caut contradicții"
@@ -1366,6 +1371,27 @@ microbe_top_no_data = "Nu am date despre {name}: modelul nu l-a numit pentru nic
 microbe_top_unknown = "Nu cunosc microorganismul {name}; scrie numele științific."
 # Parameters: kind, name
 microbe_top_no_substances = "Nicio substanță activă nu are o notă peste 0 pentru {name} ({kind})."
+microbe_formula_kind_bacterium = "antibacteriană"
+microbe_formula_kind_fungus = "antifungică"
+microbe_formula_kind_virus = "antivirală"
+microbe_formula_plural_bacterium = "bacterii"
+microbe_formula_plural_fungus = "fungi"
+microbe_formula_plural_virus = "virusuri"
+microbe_formula_not_built = "Formula are nevoie de nivelurile L8 și L9 publicate, iar unul dintre ele nu e construit."
+# Parameters: catalog
+microbe_formula_no_data = "Pentru niciunul dintre cele {catalog} microorganisme din catalog nu am date în nivelul L9: modelul nu a numit nicio substanță activă pentru ele."
+# Parameters: label
+microbe_formula_title = "### Formula {label} cercetată"
+# Parameters: catalog, covered, kinds, products, with_data
+microbe_formula_summary = "{kinds} din catalog: {catalog}. Cu date în nivelul L9: {with_data}. Acoperite: {covered}. Produse în formulă: {products}."
+# Parameters: best, mean
+microbe_formula_mean = "Nota medie a formulei: {mean}/10 (cea mai bună posibilă: {best}/10)."
+# Parameters: count, kinds, latin, mean, name, position, substances
+microbe_formula_entry = "**{position}. {name}**{latin} - {substances} ({kinds}: {count}, nota medie {mean}/10)"
+# Parameters: count
+microbe_formula_more = " și încă {count}"
+# Parameters: count, names
+microbe_formula_without_data = "Pentru {count} dintre microorganisme nu am date (modelul nu a numit nicio substanță activă pentru ele): {names}."
 # Parameters: name, shown, total
 phage_top_title = "### Bacteriofagi cunoscuți care atacă {name} ({shown} din {total})"
 phage_notice = "Listă verificată de nume, nu dovezi; niciun fag nu este un produs și niciunul nu este de folosit."

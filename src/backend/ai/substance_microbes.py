@@ -1,25 +1,30 @@
 """Level 9 of the learning: the microorganisms a model says each bioactive substance of level 8 acts
-against, with a score from 0 to 10 (plan 2026-12-18). Pure logic, no I/O but the prompt file.
+against, with a score from 0 to 10 (plan 2026-12-18), and, as a second pass, the substances it says
+act against each catalog microorganism (plan 2026-12-18-formula-antimicrobiana.md). Pure logic, no I/O
+but the prompt files.
 
-Only substance names are sent, never the corpus and never a list of microorganisms, so like level 8
-this level may use a cloud model. Each substance is asked once; the answer is kept raw, and only
-the names that the microorganism catalog knows, exactly by name or alias, become links. Nothing
-here is evidence: a score is the model's recollection of laboratory results.
+Only catalog names are sent, never the corpus: the substances' names in the first pass, the
+microorganisms' names in the second, so like level 8 this level may use a cloud model. Each one is
+asked once; the answer is kept raw. In the first pass only the names that the microorganism catalog
+knows, exactly by name or alias, become links; in the second only the names of level 8 substances.
+Nothing here is evidence: a score is the model's recollection of laboratory results.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from backend.ai.herb_substances import substance_key
 from backend.ai.knowledge_text import strip_diacritics
 
 # Bumped when the meaning of the stored output changes: the published level is then outdated.
-OUTPUT_VERSION = 1
+# 2: the second pass, per microorganism (plan 2026-12-18-formula-antimicrobiana.md).
+OUTPUT_VERSION = 2
 # The three lists of an answer, with the catalog kind each one holds (A8: the kind of a
 # microorganism is the catalog's, the list is only where the model put it) and the label of the
 # kind in the substance's row.
@@ -33,6 +38,10 @@ MAX_NAME_CHARS = 120
 SAMPLE = 1
 PROMPT_PATH = Path(__file__).with_name("prompts") / "substance_microbes_system.md"
 CACHE_KIND = "microbes"
+# The second pass: one request holds this many microorganisms (the user's decision D2), asked once.
+MICROBES_PER_REQUEST = 25
+MICROBE_PROMPT_PATH = Path(__file__).with_name("prompts") / "microbe_substances_system.md"
+MICROBE_CACHE_KIND = "microbe_substances"
 
 
 def _sha256(payload: Any) -> str:
@@ -46,8 +55,12 @@ def microbes_prompt() -> str:
     return PROMPT_PATH.read_text(encoding="utf-8").strip()
 
 
-def cache_key(substance_key: str, model: str) -> str:
-    return _sha256([CACHE_KIND, substance_key, _sha256(microbes_prompt()), model, SAMPLE])
+def microbe_substances_prompt() -> str:
+    return MICROBE_PROMPT_PATH.read_text(encoding="utf-8").strip()
+
+
+def cache_key(key: str, model: str) -> str:
+    return _sha256([CACHE_KIND, key, _sha256(microbes_prompt()), model, SAMPLE])
 
 
 # What the level was built with; the learning window compares it with the published run's. The
@@ -56,7 +69,15 @@ def cache_key(substance_key: str, model: str) -> str:
 # nothing, since the cached answers hold the names as written.
 def prompt_sha256(catalog: str) -> str:
     return _sha256(
-        [OUTPUT_VERSION, microbes_prompt(), list(KINDS), SUBSTANCES_PER_REQUEST, catalog]
+        [
+            OUTPUT_VERSION,
+            microbes_prompt(),
+            microbe_substances_prompt(),
+            list(KINDS),
+            SUBSTANCES_PER_REQUEST,
+            MICROBES_PER_REQUEST,
+            catalog,
+        ]
     )
 
 
@@ -234,3 +255,100 @@ def request_message(names: Sequence[str]) -> str:
     return "Substances:\n" + "\n".join(
         f"id={position} | {name}" for position, name in enumerate(names, 1)
     )
+
+
+# ---- The second pass: the substances a model says act against each catalog microorganism. ----
+
+
+# What the model sees of a microorganism (A17): its catalog name and its kind, nothing else.
+def microbe_line(microbe: CatalogMicrobe) -> str:
+    return f"{microbe.name} ({microbe.kind})"
+
+
+def microbe_request_message(lines: Sequence[str]) -> str:
+    return "Microorganisms:\n" + "\n".join(
+        f"id={position} | {line}" for position, line in enumerate(lines, 1)
+    )
+
+
+# The cache key is what the model saw, so a renamed microorganism is asked again and a new catalog
+# entry asks only itself.
+def microbe_cache_key(microbe: CatalogMicrobe, model: str) -> str:
+    return _sha256(
+        [
+            MICROBE_CACHE_KIND,
+            normalize_name(microbe_line(microbe)),
+            _sha256(microbe_substances_prompt()),
+            model,
+            SAMPLE,
+        ]
+    )
+
+
+@dataclass(frozen=True)
+class MicrobeSubstanceAnswer:
+    """One microorganism as the model answered: the (name, score) pairs it gave; an empty list is
+    the model's "I know none"."""
+
+    substances: tuple[tuple[str, int], ...]
+    # The entries that fell for want of a usable name or score (counted, not stored).
+    dropped: int = 0
+
+    def payload(self) -> dict[str, Any]:
+        return {"substances": [{"name": name, "score": score} for name, score in self.substances]}
+
+
+# One microorganism of an answer, or of the cache in the same shape.
+def validate_microbe_answer(raw: Any) -> MicrobeSubstanceAnswer:
+    if not isinstance(raw, dict) or not isinstance(raw.get("substances"), list):
+        raise ValueError("MICROBE_SUBSTANCES_INVALID_MICROORGANISM")
+    found, dropped = _entries(raw["substances"])
+    return MicrobeSubstanceAnswer(found, dropped)
+
+
+# The valid microorganisms of one answer, by their position in the request (from 0); the envelope
+# is all-or-nothing, a broken microorganism inside it is left out and asked again, as for the
+# substances.
+def parse_microbe_answers(text: str, count: int) -> dict[int, MicrobeSubstanceAnswer]:
+    try:
+        raw = json.loads(text)
+    except ValueError:
+        raise ValueError("MICROBE_SUBSTANCES_INVALID_JSON") from None
+    if not isinstance(raw, dict) or not isinstance(raw.get("microorganisms"), list):
+        raise ValueError("MICROBE_SUBSTANCES_INVALID_RESPONSE")
+    seen: set[int] = set()
+    answers: dict[int, MicrobeSubstanceAnswer] = {}
+    for entry in raw["microorganisms"]:
+        position = entry.get("id") if isinstance(entry, dict) else None
+        if type(position) is not int or not 1 <= position <= count or position in seen:
+            raise ValueError("MICROBE_SUBSTANCES_INVALID_RESPONSE")
+        seen.add(position)
+        try:
+            answers[position - 1] = validate_microbe_answer(entry)
+        except ValueError:
+            continue
+    return answers
+
+
+@dataclass(frozen=True)
+class MicrobeSubstances:
+    """What an answer becomes against the substances of level 8: the links (substance key -> score)
+    and the names that are no level 8 substance (A18)."""
+
+    effects: Mapping[str, int]
+    named: int
+    unmatched: tuple[str, ...]
+
+
+# Matches an answer, exactly by `substance_key`; a substance named twice is one link with the higher
+# score (A19).
+def resolve_microbe(answer: MicrobeSubstanceAnswer, keys: Collection[str]) -> MicrobeSubstances:
+    effects: dict[str, int] = {}
+    unmatched: list[str] = []
+    for name, score in answer.substances:
+        key = substance_key(name)
+        if key in keys:
+            effects[key] = max(effects.get(key, 0), score)
+        else:
+            unmatched.append(name)
+    return MicrobeSubstances(effects, len(answer.substances), tuple(unmatched))

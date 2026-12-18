@@ -20,7 +20,7 @@ from backend.ai.herb_substance_repository import active_run as substances_active
 from backend.ai.herb_substances import substance_key
 from backend.ai.knowledge_microbes import GERM_KINDS
 from backend.ai.phage_repository import phage_hosts, phages_against
-from backend.ai.substance_microbe_repository import active_run
+from backend.ai.substance_microbe_repository import MicrobeSubstanceLink, active_run, read_links
 from backend.ai.substance_microbes import normalize_name
 from backend.core.contracts import (
     MicrobeTop,
@@ -122,17 +122,12 @@ def _subjects(connection: Connection, run_id: int) -> list[_Subject]:
         """,
         (run_id,),
     ).fetchall()
+    # Both passes' links, the higher score for a pair both found (A19). A link of a substance the
+    # run has no card for (a run on part of the substances) is not shown.
     links: dict[str, list[MicrobeLinkRow]] = {}
-    for key, microbe_id, kind, name, score in connection.execute(
-        """
-        SELECT e.substance_key, m.id, m.kind, m.name, e.score
-        FROM substance_microbe_effects e JOIN microorganisms m ON m.id = e.microorganism_id
-        WHERE e.run_id = %s
-        """,
-        (run_id,),
-    ).fetchall():
-        links.setdefault(str(key), []).append(
-            MicrobeLinkRow(int(microbe_id), str(kind), str(name), int(score))
+    for link in read_links(connection, run_id):
+        links.setdefault(link.substance_key, []).append(
+            MicrobeLinkRow(link.microorganism_id, link.kind, link.microorganism, link.score)
         )
     subjects = [
         _Subject(
@@ -140,9 +135,12 @@ def _subjects(connection: Connection, run_id: int) -> list[_Subject]:
             str(name_en),
             str(name_ro),
             bool(answered),
+            # A link the second pass found makes the kind listed even when the model wrote 0 for the
+            # substance in the first.
             frozenset(
                 kind for kind, flag in zip(KINDS, (bacteria, fungi, viruses), strict=True) if flag
-            ),
+            )
+            | {link.kind for link in links.get(str(key), [])},
             tuple(sorted(links.get(str(key), []), key=lambda row: (-row.score, row.name))),
         )
         for key, name_en, name_ro, answered, bacteria, fungi, viruses in rows
@@ -304,10 +302,32 @@ def substance_microbes_page(
     }
 
 
+# The links of one microorganism from both passes of the run that count: a score above 0 (D7) and a
+# substance that some product of the catalog holds in the published level 8 (the user, 2026-12-18):
+# one a plant "contains" is one the plants' top by that substance can find. The best score first,
+# the name deciding between equals. The top and the formula read it, so they never differ.
+def held_links(
+    connection: Connection, run_id: int, microbe_id: int | None, substances_run_id: int | None
+) -> list[MicrobeSubstanceLink]:
+    links = [link for link in read_links(connection, run_id, microbe_id) if link.score > 0]
+    if not links or substances_run_id is None:
+        return []
+    held = {
+        str(key)
+        for (key,) in connection.execute(
+            "SELECT DISTINCT substance_key FROM herb_substance_contents "
+            "WHERE run_id = %s AND substance_key = ANY(%s)",
+            (substances_run_id, [link.substance_key for link in links]),
+        ).fetchall()
+    }
+    return sorted(
+        (link for link in links if link.substance_key in held),
+        key=lambda link: (-link.score, link.name_ro, link.name_en),
+    )
+
+
 # The substances with the highest score against one microorganism, the best first and the name
-# deciding between equals; a score of 0 never counts (D7), and neither does a substance that no
-# product of the catalog holds in the published level 8 (the user, 2026-12-18): one a plant
-# "contains" is one the plants' top by that substance can find.
+# deciding between equals (see `held_links`).
 # A bacterium also gets the bacteriophages that attack it, in a block of their own (migration 103,
 # plan 2026-12-18-bacteriofagi-si-bacteriile-tinta.md A6-A8): they are not substances and have no
 # score. A name that is a phage answers with the bacteria it attacks (A10). The phages do not
@@ -341,24 +361,13 @@ def list_microbe_top(count: int, name: str) -> MicrobeTop:
             return {**unnamed, "status": "not_built" if run_id is None else "unknown"}
         phages = phages_against(connection, microbe[0]) if microbe[2] == "bacterium" else []
         rows = (
-            connection.execute(
-                """
-                SELECT s.name_ro, s.name_en, e.score
-                FROM substance_microbe_effects e
-                JOIN substance_microbe_subjects s USING (run_id, substance_key)
-                WHERE e.run_id = %s AND e.microorganism_id = %s AND e.score > 0
-                  AND EXISTS (SELECT 1 FROM herb_substance_contents k
-                              WHERE k.run_id = %s AND k.substance_key = e.substance_key)
-                ORDER BY e.score DESC, s.name_ro, s.name_en
-                """,
-                (run_id, microbe[0], substances_active_run(connection)),
-            ).fetchall()
+            held_links(connection, run_id, microbe[0], substances_active_run(connection))
             if run_id is not None
             else []
         )
     entries: list[MicrobeTopEntry] = [
-        {"name_ro": str(ro), "name_en": str(en), "score": int(score)}
-        for ro, en, score in rows[:count]
+        {"name_ro": link.name_ro, "name_en": link.name_en, "score": link.score}
+        for link in rows[:count]
     ]
     shown: list[MicrobeTopPhage] = [
         {"name": phage.name, "hosts": phage.hosts, "temperate": phage.temperate, "note": phage.note}

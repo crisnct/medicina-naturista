@@ -561,6 +561,8 @@ example_top_microbe_label = "🦠 Top 10 active substances against Staphylococcu
 example_top_microbe_query = "Top 10 active substances against Staphylococcus aureus"
 example_microbe_details_label = "🔬 Details about Escherichia coli"
 example_microbe_details_query = "Details about Escherichia coli"
+example_microbe_formula_label = "🧪 Research the antibacterial formula"
+example_microbe_formula_query = "Research the antibacterial formula"
 example_top_citral_label = "🍋 Top 10 plants with citral"
 example_top_citral_query = "Top 10 plants with the highest concentration of citral"
 example_top_substances_label = "🧬 Top 100 active substances"
@@ -748,9 +750,11 @@ learning_phase_safety = "the safety lists"
 learning_phase_substances = "the products' substances"
 learning_phase_activities = "the substances' activities"
 learning_phase_microbes = "the substances' microorganisms"
+learning_phase_microorganisms = "the microorganisms' substances"
 learning_phase_storing = "writing the results"
 # Parameters: done, total
 learning_units_substances = "{done} / {total} substances"
+learning_units_substances_microorganisms = "{done} / {total} substances and microorganisms"
 learning_preparing_facts = "reading the L3 facts"
 learning_preparing_conditions = "the condition dossiers"
 learning_preparing_products = "the product dossiers"
@@ -910,6 +914,7 @@ learning_now_step_safety = "drawing up the safety lists"
 learning_now_step_substances = "noting the products' substances"
 learning_now_step_activities = "noting what each substance does"
 learning_now_step_microbes = "noting each substance's microorganisms"
+learning_now_step_microorganisms = "noting each microorganism's substances"
 learning_now_step_storing = "writing the results"
 learning_now_step_extracting = "reading the passages"
 learning_now_step_consolidating = "comparing the sources and looking for contradictions"
@@ -1332,6 +1337,27 @@ microbe_top_no_data = "I have no data on {name}: the model did not name it for a
 microbe_top_unknown = "I do not know the microorganism {name}; write its scientific name."
 # Parameters: kind, name
 microbe_top_no_substances = "No active substance has a score above 0 for {name} ({kind})."
+microbe_formula_kind_bacterium = "antibacterial"
+microbe_formula_kind_fungus = "antifungal"
+microbe_formula_kind_virus = "antiviral"
+microbe_formula_plural_bacterium = "bacteria"
+microbe_formula_plural_fungus = "fungi"
+microbe_formula_plural_virus = "viruses"
+microbe_formula_not_built = "The formula needs levels L8 and L9 published, and one of them is not built."
+# Parameters: catalog
+microbe_formula_no_data = "None of the {catalog} microorganisms in the catalog has data in level L9: the model named no active substance for them."
+# Parameters: label
+microbe_formula_title = "### The {label} formula, researched"
+# Parameters: catalog, covered, kinds, products, with_data
+microbe_formula_summary = "{kinds} in the catalog: {catalog}. With data in level L9: {with_data}. Covered: {covered}. Products in the formula: {products}."
+# Parameters: best, mean
+microbe_formula_mean = "Mean score of the formula: {mean}/10 (the best possible: {best}/10)."
+# Parameters: count, kinds, latin, mean, name, position, substances
+microbe_formula_entry = "**{position}. {name}**{latin} - {substances} ({kinds}: {count}, mean score {mean}/10)"
+# Parameters: count
+microbe_formula_more = " and {count} more"
+# Parameters: count, names
+microbe_formula_without_data = "For {count} of the microorganisms I have no data (the model named no active substance for them): {names}."
 # Parameters: name, shown, total
 phage_top_title = "### Known bacteriophages that attack {name} ({shown} of {total})"
 phage_notice = "A verified list of names, not evidence; no phage is a product and none is for use."

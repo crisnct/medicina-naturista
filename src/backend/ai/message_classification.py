@@ -229,6 +229,44 @@ def explicit_microbe_details(message: str) -> str | None:
     return None
 
 
+# "Cerceteaza formula antibacteriana", "cerceteaza o formula antifungica", "research the antiviral
+# formula": the shortest list of products that covers all the catalog's bacteria, fungi or viruses,
+# for the administrator alone (plan 2026-12-18-formula-antimicrobiana.md, D1, D5, A12, A13; the
+# share of the catalog is no longer asked, it is always all). Normalized text, the whole message is
+# the request; no model decides anything.
+_FORMULA_KINDS = {
+    "antibacteriana": "bacterium",
+    "antifungica": "fungus",
+    "antimicotica": "fungus",
+    "antivirala": "virus",
+    "antibacterial": "bacterium",
+    "antifungal": "fungus",
+    "antiviral": "virus",
+}
+_MICROBE_FORMULA = (
+    re.compile(
+        r"(?:te rog )?cerceteaza (?:mi )?(?:o )?formula (?P<kind>antibacteriana|antifungica"
+        r"|antimicotica|antivirala)"
+    ),
+    re.compile(
+        r"(?:please )?research (?:the |a )?(?P<kind>antibacterial|antifungal|antiviral) formula"
+    ),
+)
+
+
+def explicit_microbe_formula(message: str) -> str | None:
+    """The kind (bacterium, fungus or virus) a formula request wrote, or None; None for everyone
+    but the administrator."""
+    if restricted():
+        return None
+    normalized = _normalize(message)
+    for pattern in _MICROBE_FORMULA:
+        match = pattern.fullmatch(normalized)
+        if match is not None:
+            return _FORMULA_KINDS[match["kind"]]
+    return None
+
+
 # A longer category phrase owns its span; a separate generic phrase still counts.
 def _top_categories(normalized: str) -> set[HerbCategory]:
     matches = [

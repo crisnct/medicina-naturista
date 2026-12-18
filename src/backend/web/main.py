@@ -69,6 +69,7 @@ from backend.ai.learning_control import (
 from backend.ai.local_models import LocalModels
 from backend.ai.message_classification import MessageClassifier
 from backend.ai.microbe_details import microbe_details
+from backend.ai.microbe_formula import microbe_formula
 from backend.ai.model_runtime import VllmRuntime
 from backend.ai.ollama_loading import loads_through_agent, use_loader
 from backend.ai.providers import default_max_output_tokens
@@ -916,6 +917,7 @@ def _conversation(
         substance_knowledge=deps.substance_knowledge or substance_knowledge,
         substance_microbes=deps.substance_microbes or substance_microbes_overview,
         top_microbe_substances=deps.top_microbe_substances or list_microbe_top,
+        research_microbe_formula=deps.research_microbe_formula or microbe_formula,
         microbe_details=deps.microbe_details or microbe_details,
         product_composition=deps.product_composition or product_composition,
         report_herb_safety=deps.report_herb_safety
