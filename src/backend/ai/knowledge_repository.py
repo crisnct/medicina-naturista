@@ -19,7 +19,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from backend.ai import index_constants
-from backend.ai.herb_substances import SAMPLES
+from backend.ai.herb_substances import ACTIVITY_PROPERTIES
 from backend.ai.index_state import INDEX_LOCK, IndexUnavailable, read_metadata
 from backend.ai.knowledge_catalog_linker import CatalogEntry
 from backend.ai.knowledge_consolidation import (
@@ -1279,12 +1279,12 @@ class KnowledgeRepository:
         ).fetchone()
         return (int(row[0]), row[1]) if row else None
 
-    # A level 8 run's composition for the English graph (E1): the products' Romanian catalog names
-    # with each substance's key and answers, and each substance's names and the activities both
-    # answers gave.
+    # A level 8 run's composition for the graph of a language (E1): the products' Romanian catalog
+    # names with each substance's key and answers, and each substance's names and its activities
+    # with the answers that gave each.
     def substance_rows(
         self, run_id: int
-    ) -> tuple[list[tuple[str, str, int]], dict[str, tuple[str, str, list[str]]]]:
+    ) -> tuple[list[tuple[str, str, int]], dict[str, tuple[str, str, list[tuple[str, int]]]]]:
         contents = [
             (str(herb), str(key), int(answers))
             for herb, key, answers in self._connection.execute(
@@ -1301,9 +1301,9 @@ class KnowledgeRepository:
                 str(name_en),
                 str(name_ro),
                 [
-                    str(entry["activity"])
+                    (str(entry["activity"]), int(entry.get("answers") or 1))
                     for entry in activities or ()
-                    if isinstance(entry, dict) and entry.get("answers") == len(SAMPLES)
+                    if isinstance(entry, dict) and entry.get("activity") in ACTIVITY_PROPERTIES
                 ],
             )
             for key, name_en, name_ro, activities in self._connection.execute(

@@ -3455,3 +3455,114 @@ description: chronological action log per session, consolidated weekly
 | 23:09 | Edited src/backend/ai/herb_substance_view.py | 4→7 lines | ~74 |
 | 23:09 | Edited src/frontend/api/types.ts | 2→4 lines | ~80 |
 | 23:09 | Created src/frontend/components/SubstanceCompositionPanel.tsx | — | ~1163 |
+| 23:16 | Edited src/backend/ai/herb_substance_repository.py | modified substance_summaries() | ~798 |
+| 23:16 | Edited src/backend/ai/herb_substance_view.py | added 1 condition(s) | ~1627 |
+| 23:16 | Edited src/backend/ai/herb_substance_view.py | 4→7 lines | ~41 |
+| 23:16 | Edited src/backend/ai/herb_substance_view.py | added 1 import(s) | ~33 |
+| 23:16 | Edited src/backend/web/main.py | modified get_substance_level() | ~309 |
+| 23:16 | Edited src/backend/web/main.py | 3→4 lines | ~22 |
+| 23:17 | Edited src/backend/resources/texts.ro.toml | 1→5 lines | ~77 |
+| 23:17 | Edited src/backend/resources/texts.en.toml | 1→5 lines | ~76 |
+| 23:17 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
+| 23:17 | Edited src/backend/resources/texts.en.toml | — | ~0 |
+| 23:17 | Edited src/backend/core/text_contract.py | 3→4 lines | ~77 |
+| 23:17 | Edited src/backend/ai/herb_substance_view.py | 2→3 lines | ~39 |
+| 23:17 | Edited src/frontend/api/types.ts | expanded (+38 lines) | ~347 |
+| 23:17 | Edited src/frontend/api/types.ts | 3→3 lines | ~18 |
+| 23:17 | Edited src/frontend/api/client.ts | added 3 condition(s) | ~151 |
+| 23:17 | Edited src/frontend/api/client.ts | 2→4 lines | ~28 |
+| 23:17 | Edited src/frontend/components/MessageBubble.tsx | 1→3 lines | ~48 |
+| 23:17 | Edited src/frontend/components/MessageBubble.tsx | added 1 import(s) | ~38 |
+| 23:18 | Created src/frontend/components/SubstanceLevelPanel.tsx | — | ~1726 |
+| 23:20 | Edited src/backend/ai/herb_substance_repository.py | modified _agreed() | ~169 |
+| 23:20 | Edited src/backend/ai/herb_substance_repository.py | modified activity_rows() | ~284 |
+| 23:20 | Edited src/backend/ai/herb_substance_repository.py | 5→6 lines | ~43 |
+| 23:20 | Edited src/backend/ai/herb_substance_repository.py | modified substance_products() | ~199 |
+| 23:20 | Edited src/backend/ai/herb_substance_repository.py | modified activity_counts() | ~127 |
+| 23:20 | Edited src/backend/ai/herb_substance_view.py | modified category() | ~82 |
+| 23:20 | Edited src/backend/ai/herb_substance_view.py | named() → substance() | ~190 |
+| 23:20 | Edited src/backend/ai/herb_substance_view.py | 2→1 lines | ~26 |
+| 23:20 | Edited src/backend/ai/herb_substance_view.py | 3→4 lines | ~86 |
+| 23:21 | Edited src/backend/ai/herb_substance_view.py | removed 13 lines | ~7 |
+| 23:21 | Edited src/backend/ai/herb_substance_view.py | modified substance_level_page() | ~128 |
+| 23:21 | Edited src/backend/ai/herb_substance_view.py | 3→2 lines | ~17 |
+| 23:21 | Edited src/backend/ai/herb_substance_view.py | 5→5 lines | ~68 |
+| 23:21 | Edited src/backend/ai/herb_substance_view.py | removed 2 lines | ~4 |
+| 23:21 | Edited src/backend/ai/herb_substance_view.py | 3→2 lines | ~28 |
+| 23:21 | Edited src/backend/web/main.py | — | ~0 |
+| 23:21 | Edited src/backend/web/main.py | — | ~0 |
+| 23:21 | Edited src/backend/ai/microbe_formula.py | modified substance() | ~80 |
+| 23:21 | Edited src/backend/ai/microbe_formula.py | 9→9 lines | ~125 |
+| 23:21 | Edited src/frontend/api/types.ts | 3→2 lines | ~9 |
+| 23:21 | Edited src/frontend/api/types.ts | 3→2 lines | ~15 |
+| 23:21 | Edited src/frontend/api/client.ts | 2→1 lines | ~19 |
+| 23:21 | Edited src/frontend/components/SubstanceLevelPanel.tsx | 8→6 lines | ~84 |
+| 23:21 | Edited src/frontend/components/SubstanceLevelPanel.tsx | removed 7 lines | ~8 |
+| 23:21 | Created src/frontend/components/SubstanceCompositionPanel.tsx | — | ~902 |
+| 23:22 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
+| 23:22 | Edited src/backend/resources/texts.en.toml | — | ~0 |
+| 23:22 | Edited src/backend/core/text_contract.py | — | ~0 |
+| 23:22 | Edited src/backend/ai/herb_substance_view.py | 2→2 lines | ~34 |
+| 23:22 | Edited src/backend/ai/herb_substance_view.py | inline fix | ~24 |
+| 23:24 | Edited src/backend/ai/herb_substances.py | 2→3 lines | ~62 |
+| 23:24 | Edited src/backend/ai/herb_substances.py | reduced (-7 lines) | ~65 |
+| 23:24 | Edited src/backend/ai/herb_substances.py | 7→2 lines | ~33 |
+| 23:24 | Edited src/backend/ai/herb_substances.py | 2→3 lines | ~62 |
+| 23:24 | Edited src/backend/ai/herb_substances.py | 4→4 lines | ~73 |
+| 23:25 | Edited src/backend/ai/herb_substances.py | modified language_model_edges() | ~84 |
+| 23:25 | Edited src/backend/ai/herb_substances.py | 3→4 lines | ~74 |
+| 23:25 | Edited src/backend/ai/herb_substances.py | 3→3 lines | ~86 |
+| 23:25 | Edited src/backend/ai/knowledge_repository.py | graph() → language() | ~109 |
+| 23:25 | Edited src/backend/ai/knowledge_repository.py | len() → int() | ~74 |
+| 23:25 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~17 |
+| 23:25 | Edited src/scripts/knowledge_substances_build.py | 6→4 lines | ~58 |
+| 23:25 | Edited src/scripts/knowledge_substances_build.py | 2→2 lines | ~55 |
+| 23:25 | Edited src/scripts/knowledge_substances_build.py | — | ~0 |
+| 23:25 | Edited src/backend/ai/knowledge_model_edges.py | 6→3 lines | ~51 |
+| 23:25 | Edited src/backend/ai/knowledge_model_edges.py | 4→5 lines | ~129 |
+| 23:25 | Edited src/backend/ai/knowledge_kge.py | 2→4 lines | ~68 |
+| 23:25 | Edited src/backend/ai/knowledge_lbd.py | 4→5 lines | ~118 |
+| 23:25 | Edited src/backend/ai/knowledge_l4.py | "named by {answers} of 2 a" → "named by a language model" | ~19 |
+| 23:26 | Edited src/backend/ai/knowledge_lbd.py | inline fix | ~21 |
+| 23:26 | Edited src/backend/ai/knowledge_lbd.py | 3→3 lines | ~84 |
+| 23:26 | Edited src/backend/ai/knowledge_l4.py | inline fix | ~16 |
+| 23:26 | Edited src/backend/core/conversation.py | removed 9 lines | ~22 |
+| 23:26 | Edited src/backend/core/contracts.py | removed 4 lines | ~13 |
+| 23:26 | Edited src/backend/core/contracts.py | 4→3 lines | ~44 |
+| 23:26 | Edited src/backend/ai/herb_substance_view.py | 4→3 lines | ~21 |
+| 23:26 | Edited src/backend/ai/herb_substance_repository.py | both() → them() | ~115 |
+| 23:26 | Edited src/backend/ai/herb_substance_repository.py | reduced (-6 lines) | ~178 |
+| 23:26 | Edited src/backend/ai/herb_substance_repository.py | "One counted substance wit" → "One substance of one prod" | ~18 |
+| 23:26 | Edited src/backend/ai/herb_substance_repository.py | modified activity_rows() | ~132 |
+| 23:27 | Edited src/backend/ai/herb_substance_repository.py | 4→3 lines | ~14 |
+| 23:27 | Edited src/backend/ai/herb_substance_repository.py | 3→2 lines | ~19 |
+| 23:27 | Edited src/backend/ai/herb_substance_repository.py | modified content_rows() | ~143 |
+| 23:27 | Edited src/backend/ai/herb_substance_repository.py | modified substance_summaries() | ~375 |
+| 23:27 | Edited src/backend/ai/herb_substance_repository.py | 3→2 lines | ~37 |
+| 23:27 | Edited src/backend/ai/herb_substance_repository.py | inline fix | ~26 |
+| 23:27 | Edited src/backend/ai/herb_substance_repository.py | 6→5 lines | ~26 |
+| 23:27 | Edited src/backend/ai/herb_substance_view.py | modified _composition_lines() | ~114 |
+| 23:27 | Edited src/backend/ai/herb_substance_view.py | inline fix | ~23 |
+| 23:27 | Edited src/backend/ai/herb_substance_view.py | reduced (-6 lines) | ~28 |
+| 23:27 | Edited src/backend/ai/herb_substance_view.py | reduced (-13 lines) | ~151 |
+| 23:27 | Edited src/backend/ai/herb_substance_view.py | 4→3 lines | ~67 |
+| 23:27 | Edited src/backend/ai/herb_substance_view.py | 5→4 lines | ~45 |
+| 23:27 | Edited src/backend/resources/texts.ro.toml | 2→1 lines | ~17 |
+| 23:27 | Edited src/backend/resources/texts.ro.toml | 2→2 lines | ~19 |
+| 23:27 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
+| 23:27 | Edited src/backend/resources/texts.ro.toml | removed 5 lines | ~13 |
+| 23:27 | Edited src/backend/resources/texts.en.toml | 2→1 lines | ~18 |
+| 23:27 | Edited src/backend/resources/texts.en.toml | 2→2 lines | ~20 |
+| 23:27 | Edited src/backend/resources/texts.en.toml | — | ~0 |
+| 23:27 | Edited src/backend/resources/texts.en.toml | removed 5 lines | ~14 |
+| 23:27 | Edited src/backend/core/text_contract.py | — | ~0 |
+| 23:27 | Edited src/backend/core/text_contract.py | inline fix | ~18 |
+| 23:27 | Edited src/backend/core/text_contract.py | — | ~0 |
+| 23:27 | Edited src/backend/core/text_contract.py | — | ~0 |
+| 23:28 | Edited src/frontend/api/types.ts | inline fix | ~21 |
+| 23:28 | Edited src/frontend/api/types.ts | 6→4 lines | ~22 |
+| 23:28 | Edited src/frontend/components/SubstanceLevelPanel.tsx | removed 4 lines | ~2 |
+| 23:28 | Edited src/frontend/components/SubstanceLevelPanel.tsx | inline fix | ~21 |
+| 23:28 | Edited src/frontend/components/SubstanceCompositionPanel.tsx | removed 4 lines | ~11 |
+| 23:29 | Edited AGENTS.md | both() → once() | ~87 |
+| 23:29 | Edited AGENTS.md | modified read() | ~149 |

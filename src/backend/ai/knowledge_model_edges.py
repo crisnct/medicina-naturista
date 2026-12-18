@@ -19,7 +19,6 @@ from backend.ai.herb_substances import language_model_edges
 from backend.ai.knowledge_consolidation import term_synonyms
 from backend.ai.knowledge_lbd import LbdEdge, model_edges
 from backend.ai.knowledge_repository import KnowledgeRepository
-from backend.core.language import RANKING_LANGUAGE
 
 
 @dataclass(frozen=True)
@@ -49,9 +48,10 @@ class ModelEdges:
 
 
 # The published level 8 run's edges for the graph of a language, without those the validated edges
-# (`corpus`) already state. The Romanian graph reads what level 8 stored; the English one has other
-# names for substances and activities, so its edges are made from the run's rows with the English
-# names (the product key is the catalog's Romanian name in both).
+# (`corpus`) already state. Both languages are made from the run's rows with the language's names
+# for substances and activities (the product key is the catalog's Romanian name in both), so the
+# rule that builds them (every activity counts, the user 2026-12-18) applies to a run already
+# published; what the build stored in `kg_edges` is not read.
 def read_model_edges(
     repository: KnowledgeRepository, language: str, corpus: Iterable[LbdEdge]
 ) -> ModelEdges:
@@ -59,11 +59,8 @@ def read_model_edges(
     if run is None:
         return ModelEdges(None, None, ())
     run_id, published = run
-    if language == RANKING_LANGUAGE:
-        rows = repository.model_edges(run_id)
-    else:
-        contents, substances = repository.substance_rows(run_id)
-        rows = language_model_edges(contents, substances, term_synonyms(language), language)
+    contents, substances = repository.substance_rows(run_id)
+    rows = language_model_edges(contents, substances, term_synonyms(language), language)
     return ModelEdges(
         run_id,
         published.isoformat() if published is not None else None,

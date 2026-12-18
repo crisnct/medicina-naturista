@@ -189,21 +189,21 @@ def microbe_formula(kind: str) -> MicrobeFormula:
 
 
 # The product of each substance (A5): the first of the top of the plants that hold most of it, as
-# `list_substance_content_top` orders them: those both answers of level 8 named first, then the
-# larger central amount, then the name.
+# `list_substance_content_top` orders them: the larger central amount, then the name. A product
+# only one answer of level 8 named counts like one both named (the user, 2026-12-18).
 def _products(connection: Connection, run_id: int, keys: Sequence[str]) -> dict[str, Product]:
     rows = connection.execute(
         """
         SELECT c.substance_key, h.id, h.ro, h.en, COALESCE(h.latin, ''),
-               c.product_percent_min, c.product_percent_max, c.answers
+               c.product_percent_min, c.product_percent_max
         FROM herb_substance_contents c JOIN herbs h ON h.id = c.herb_id
         WHERE c.run_id = %s AND c.substance_key = ANY(%s)
         """,
         (run_id, list(keys)),
     ).fetchall()
-    ranked: dict[str, tuple[tuple[int, float, str], Product]] = {}
-    for key, herb_id, ro, en, latin, low, high, answers in rows:
-        order = (-int(answers), -central_amount(float(low), float(high)), str(ro))
+    ranked: dict[str, tuple[tuple[float, str], Product]] = {}
+    for key, herb_id, ro, en, latin, low, high in rows:
+        order = (-central_amount(float(low), float(high)), str(ro))
         shown = str(en or latin or ro) if current_language() == "en" else str(ro)
         held = ranked.get(str(key))
         if held is None or order < held[0]:

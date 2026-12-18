@@ -92,7 +92,7 @@ VERIFY_PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_l4
 OUTPUT_VERSION = 4
 # How a model step reads in the candidate's inputs (plan 2026-12-18, G2): the composition is the
 # model's own knowledge of the product, never a source, and the statement must say so.
-MODEL_STEP_TEXT = "named by {answers} of 2 answers of a language model, no source states it"
+MODEL_STEP_TEXT = "named by a language model, no source states it"
 MODEL_STEP_NOTE = (
     "Steps marked 'model composition' come from a language model's own knowledge of the "
     "product, not from a source: word them as the model's composition, unverified, never as "
@@ -721,7 +721,7 @@ def candidate_input(
         if link.rule_key:
             return replace(link, text=rule_texts[link.rule_key])
         if link.from_model:
-            return replace(link, text=MODEL_STEP_TEXT.format(answers=link.answers))
+            return replace(link, text=MODEL_STEP_TEXT)
         if link.fact_id is None:
             return link
         passage, heading = _first_passage(passages, link.fact_id)

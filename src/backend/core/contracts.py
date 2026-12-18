@@ -653,9 +653,6 @@ class SubstanceTopProduct(TypedDict):
     # The sources themselves give the product this property (the published level-3 graph).
     inSources: bool
     substances: list[SubstanceTopSubstance]
-    # How many of the model's two answers named the substance (the top by one named substance also
-    # lists the products one answer named); absent means both.
-    answers: NotRequired[int]
 
 
 # The top of the catalog products by their content of substances with one activity; None when no
@@ -665,10 +662,9 @@ ListSubstanceTop = Callable[[int, TopProperty], list[SubstanceTopProduct] | None
 
 class ActiveSubstanceCount(TypedDict):
     name: str
-    # How many catalog products hold it, both answers of the model naming it.
+    # How many catalog products hold it.
     products: int
-    # The activities the database stores for it (both answers of the model gave them), in the
-    # level's order; empty when it has none.
+    # The activities the database stores for it, in the level's order; empty when it has none.
     activities: list[str]
 
 

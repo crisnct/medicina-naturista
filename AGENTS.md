@@ -402,19 +402,20 @@ aliases for the Windows lock.
   start, not at the app's) for up to 10 substances per product of the covered categories (`CATEGORIES`), with
   their content, 40 products per request, and then for each distinct substance's Romanian name and
   activities (a closed list of five, `core.herb_categories.TopProperty`), 50 per request. Everything is
-  asked twice: the union is kept with the number of answers, a substance counts in a score and an activity
-  counts at all only with both (`counted`, `SubstanceResult.agreed`; the user's decisions A2, A5, A12), and
-  the score is a sum of geometric means of the ranges (`central_amount`). The model gives each amount's
+  asked once (`SAMPLES = (1,)`, the user 2026-12-18; a run made earlier, asked twice, keeps answers of 2 and
+  its data is read the same): every substance and every activity counts, whatever its number of answers, and
+  the score is a sum of geometric means of the ranges (`central_amount`). The chat shows no "n of 2" label. The model gives each amount's
   basis and the plant's essential-oil yield; the code converts to percent of the catalog product
   (`product_range`). The cache `herb_substance_answers` holds the validated raw answer per product or
   substance and sample, keyed by what the model saw: never a merged or judged value. One control row in
   Romanian (`level_languages`), data without a language. The run's tables and its edges in `kg_edges`
   (`origin = 'model'`, under the level 8 run, no fact) are written in one transaction; no reader of a
-  level-3 graph sees those edges (`KnowledgeRepository.model_edges` returns them). Levels 6 and 7 (not 3-5)
-  join them at read (`knowledge_model_edges.read_model_edges`, plan 2026-12-18; English rebuilds them from the
-  run's rows with English names): `LbdEdge.origin = "model"`, no fact, no passage, never validated, never in
-  `known_pairs`, weight 0.5 for "1 of 2" answers and 1.0 for "2 of 2", dropped where the sources already say
-  the same. A model edge is never evidence: a `contains` edge may be the middle step of pattern K (the last
+  level-3 graph sees those edges. Levels 6 and 7 (not 3-5) join them at read
+  (`knowledge_model_edges.read_model_edges`, plan 2026-12-18; both languages are rebuilt from the run's rows
+  with the language's names, so the stored edges are not read, and a change of the rule reaches a published
+  run; every activity of a substance makes a `property` edge): `LbdEdge.origin = "model"`, no fact, no
+  passage, never validated, never in `known_pairs`, weight 1.0 (`MODEL_ANSWER_WEIGHT` per answer, at most 1.0),
+  dropped where the sources already say the same. A model edge is never evidence: a `contains` edge may be the middle step of pattern K (the last
   step, the use for the condition, always comes from the sources), a `property` edge only feeds the KGE, and a
   level-6 item with such a step carries the label `model_composition` (`modelComposition`, a fixed badge).
   `evaluate_lbd --model-edges` measures with and without them. A new level 8 run outdates levels 6 and 7. The

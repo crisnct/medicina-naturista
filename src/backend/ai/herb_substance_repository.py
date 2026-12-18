@@ -24,7 +24,6 @@ from backend.ai.cloud_cost import Usage
 from backend.ai.herb_repository import read_herbs
 from backend.ai.herb_substances import (
     ACTIVITY_PROPERTIES,
-    SAMPLES,
     ProductResult,
     SubstanceResult,
     central_amount,
@@ -49,24 +48,30 @@ def active_run(connection: Connection) -> int | None:
 
 @dataclass(frozen=True)
 class CompositionRow:
-    """One substance of a product in the published run. `activities` are the entries both answers
-    gave; `counted` says both answers named the substance for this product."""
+    """One substance of a product in the published run, with the activities it was given."""
 
     name_en: str
     name_ro: str
     part: str
     percent_min: float
     percent_max: float
-    counted: bool
     activities: tuple[dict[str, Any], ...]
 
 
-def _agreed(activities: Any) -> tuple[dict[str, Any], ...]:
+# The activities a substance has, whatever the number of answers that gave them (the user,
+# 2026-12-18: a run once asked twice keeps its counts, none of them is read).
+def _given(activities: Any) -> tuple[dict[str, Any], ...]:
     return tuple(
         entry
         for entry in activities or ()
-        if isinstance(entry, dict) and entry.get("answers") == len(SAMPLES)
+        if isinstance(entry, dict) and entry.get("activity") in ACTIVITY_PROPERTIES
     )
+
+
+# SQL for "the substance has the activity" whatever the count of answers that gave it.
+HAS_ACTIVITY = (
+    "EXISTS (SELECT 1 FROM jsonb_array_elements(s.activities) a WHERE a->>'activity' = %s)"
+)
 
 
 # A product's substances, the largest central amount first; empty for a product without data.
@@ -74,31 +79,25 @@ def composition(connection: Connection, run_id: int, herb_id: int) -> list[Compo
     rows = connection.execute(
         """
         SELECT s.name_en, s.name_ro, c.part, c.product_percent_min, c.product_percent_max,
-               c.answers, s.activities
+               s.activities
         FROM herb_substance_contents c
         JOIN herb_substances s USING (run_id, substance_key)
         WHERE c.run_id = %s AND c.herb_id = %s
         """,
         (run_id, herb_id),
     ).fetchall()
-    rows.sort(key=lambda row: (-row[5], -central_amount(float(row[3]), float(row[4])), row[0]))
+    rows.sort(key=lambda row: (-central_amount(float(row[3]), float(row[4])), row[0]))
     return [
         CompositionRow(
-            str(name_en),
-            str(name_ro),
-            str(part),
-            float(low),
-            float(high),
-            answers == len(SAMPLES),
-            _agreed(activities),
+            str(name_en), str(name_ro), str(part), float(low), float(high), _given(activities)
         )
-        for name_en, name_ro, part, low, high, answers, activities in rows
+        for name_en, name_ro, part, low, high, activities in rows
     ]
 
 
 @dataclass(frozen=True)
 class ActivityRow:
-    """One counted substance with the asked activity, of one product."""
+    """One substance of one product with the asked activity."""
 
     herb_id: int
     ro: str
@@ -111,27 +110,36 @@ class ActivityRow:
     percent_min: float
     percent_max: float
     effects: tuple[dict[str, Any], ...]
-    # How many of the two answers named the substance for the product; the rows of the activity
-    # tops are all counted ones, so 2.
-    answers: int = 2
 
 
-# Every substance that counts for an activity (named by both answers for its product, the activity
-# given by both answers), with its product; the caller scores and ranks.
+# Every substance a product holds that has the activity, with its product; the caller scores and
+# ranks.
 def activity_rows(connection: Connection, run_id: int, activity: str) -> list[ActivityRow]:
     rows = connection.execute(
-        """
+        f"""
         SELECT c.herb_id, h.ro, h.en, COALESCE(h.latin, ''), h.category, s.name_en, s.name_ro,
                c.part, c.product_percent_min, c.product_percent_max, s.activities
         FROM herb_substance_contents c
         JOIN herb_substances s USING (run_id, substance_key)
         JOIN herbs h ON h.id = c.herb_id
-        WHERE c.run_id = %s AND c.answers = %s AND s.activities @> %s
+        WHERE c.run_id = %s AND {HAS_ACTIVITY}
         """,
-        (run_id, len(SAMPLES), Jsonb([{"activity": activity, "answers": len(SAMPLES)}])),
+        (run_id, activity),
     ).fetchall()
     found: list[ActivityRow] = []
-    for herb_id, ro, en, latin, category, name_en, name_ro, part, low, high, activities in rows:
+    for (
+        herb_id,
+        ro,
+        en,
+        latin,
+        category,
+        name_en,
+        name_ro,
+        part,
+        low,
+        high,
+        activities,
+    ) in rows:
         entry = next(item for item in activities if item.get("activity") == activity)
         found.append(
             ActivityRow(
@@ -160,9 +168,9 @@ def substance_names(connection: Connection, run_id: int) -> list[tuple[str, str,
     return [(str(key), str(name_en), str(name_ro)) for key, name_en, name_ro in rows]
 
 
-# Every (substance key, English name, Romanian name, product id, activities) the published run holds
-# with both answers naming the substance for the product; the caller counts the products per
-# substance. The activities are the ones both answers gave the substance, as stored.
+# Every (substance key, English name, Romanian name, product id, activities) the published run holds,
+# whether one answer or both named the substance for the product; the caller counts the products per
+# substance. The activities are the ones the substance was given, as stored.
 def substance_products(
     connection: Connection, run_id: int
 ) -> list[tuple[str, str, str, int, tuple[str, ...]]]:
@@ -171,9 +179,9 @@ def substance_products(
         SELECT c.substance_key, s.name_en, s.name_ro, c.herb_id, s.activities
         FROM herb_substance_contents c
         JOIN herb_substances s USING (run_id, substance_key)
-        WHERE c.run_id = %s AND c.answers = %s
+        WHERE c.run_id = %s
         """,
-        (run_id, len(SAMPLES)),
+        (run_id,),
     ).fetchall()
     return [
         (
@@ -181,22 +189,21 @@ def substance_products(
             str(name_en),
             str(name_ro),
             int(herb),
-            tuple(str(entry["activity"]) for entry in _agreed(activities)),
+            tuple(str(entry["activity"]) for entry in _given(activities)),
         )
         for key, name_en, name_ro, herb, activities in rows
     ]
 
 
-# Every product that holds one of the given substances, whether one answer or both named it (a
-# product holds a substance once, in one part; `answers` says how many); the caller ranks. No
-# activity is asked, so `effects` is empty.
+# Every product that holds one of the given substances (a product holds a substance once, in one
+# part); the caller ranks. No activity is asked, so `effects` is empty.
 def content_rows(
     connection: Connection, run_id: int, substance_keys: Sequence[str]
 ) -> list[ActivityRow]:
     rows = connection.execute(
         """
         SELECT c.herb_id, h.ro, h.en, COALESCE(h.latin, ''), h.category, s.name_en, s.name_ro,
-               c.part, c.product_percent_min, c.product_percent_max, c.answers
+               c.part, c.product_percent_min, c.product_percent_max
         FROM herb_substance_contents c
         JOIN herb_substances s USING (run_id, substance_key)
         JOIN herbs h ON h.id = c.herb_id
@@ -217,10 +224,75 @@ def content_rows(
             float(low),
             float(high),
             (),
-            int(answers),
         )
-        for herb_id, ro, en, latin, category, name_en, name_ro, part, low, high, answers in rows
+        for herb_id, ro, en, latin, category, name_en, name_ro, part, low, high in rows
     ]
+
+
+@dataclass(frozen=True)
+class SubstanceSummary:
+    """One distinct substance of a run: the activities it was given and how many products hold it."""
+
+    key: str
+    name_en: str
+    name_ro: str
+    activities: tuple[dict[str, Any], ...]
+    products: int
+
+
+# Every substance of a run with its product count, for the level's panel (filtered and paged by the
+# caller: a run holds some two thousand).
+def substance_summaries(connection: Connection, run_id: int) -> list[SubstanceSummary]:
+    rows = connection.execute(
+        """
+        SELECT s.substance_key, s.name_en, s.name_ro, s.activities, count(c.herb_id)
+        FROM herb_substances s
+        LEFT JOIN herb_substance_contents c USING (run_id, substance_key)
+        WHERE s.run_id = %s
+        GROUP BY s.substance_key, s.name_en, s.name_ro, s.activities
+        """,
+        (run_id,),
+    ).fetchall()
+    return [
+        SubstanceSummary(str(key), str(name_en), str(name_ro), _given(activities), int(products))
+        for key, name_en, name_ro, activities, products in rows
+    ]
+
+
+# The products holding each of the given substances, as ActivityRow without effects; the caller
+# orders them.
+def products_of_substances(
+    connection: Connection, run_id: int, substance_keys: Sequence[str]
+) -> dict[str, list[ActivityRow]]:
+    rows = connection.execute(
+        """
+        SELECT c.substance_key, c.herb_id, h.ro, h.en, COALESCE(h.latin, ''), h.category,
+               s.name_en, s.name_ro, c.part, c.product_percent_min, c.product_percent_max
+        FROM herb_substance_contents c
+        JOIN herb_substances s USING (run_id, substance_key)
+        JOIN herbs h ON h.id = c.herb_id
+        WHERE c.run_id = %s AND c.substance_key = ANY(%s)
+        """,
+        (run_id, list(substance_keys)),
+    ).fetchall()
+    found: dict[str, list[ActivityRow]] = {}
+    for key, herb_id, ro, en, latin, category, name_en, name_ro, part, low, high in rows:
+        found.setdefault(str(key), []).append(
+            ActivityRow(
+                int(herb_id),
+                str(ro),
+                str(en),
+                str(latin),
+                str(category),
+                str(name_en),
+                str(name_ro),
+                str(part),
+                float(low),
+                float(high),
+                (),
+            )
+        )
+    return found
 
 
 # A run's figures: the products it asked about, those with at least one substance and the distinct
@@ -238,13 +310,14 @@ def run_figures(connection: Connection, run_id: int) -> tuple[int, int, int]:
     return int(row[0]), int(row[1]), int(row[2])
 
 
-# How many substances of a run have each activity, by both answers; the activities in their order.
+# How many substances of a run have each activity, given by one answer or both; the activities in
+# their order.
 def activity_counts(connection: Connection, run_id: int) -> dict[str, int]:
     counts: dict[str, int] = {}
     for activity in ACTIVITY_PROPERTIES:
         row = connection.execute(
-            "SELECT count(*) FROM herb_substances WHERE run_id = %s AND activities @> %s",
-            (run_id, Jsonb([{"activity": activity, "answers": len(SAMPLES)}])),
+            f"SELECT count(*) FROM herb_substances s WHERE s.run_id = %s AND {HAS_ACTIVITY}",
+            (run_id, activity),
         ).fetchone()
         counts[activity] = int(row[0]) if row else 0
     return counts

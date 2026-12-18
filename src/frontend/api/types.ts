@@ -479,10 +479,44 @@ export interface SubstanceCompositionMessage extends MessageIdentity {
   note: string;
   // The activities some substance has, for the filter (empty outside the full source scope).
   activities: { key: string; label: string; count: number }[];
-  items: { text: string; answers: string; counted: boolean; activities: string; activityKeys: string[] }[];
+  items: { text: string; activities: string; activityKeys: string[] }[];
 }
 
-export type ChatMessage = TextMessage | AppNoticeMessage | FragmentsMessage | GenerateMessage | DownloadMessage | HerbConditionsMessage | KnowledgeLevelMessage | SubstanceMicrobesMessage | SubstanceCompositionMessage;
+// Level 8 as a whole: its substances are paged through /api/substances, from the run named here.
+export interface SubstanceLevelMessage extends MessageIdentity {
+  kind: "substance_level";
+  role: "assistant";
+  version: string;
+  language: "ro" | "en";
+  title: string;
+  note: string;
+  summary: string;
+  hints: string[];
+  // Empty outside the full source scope.
+  activities: { key: string; label: string; count: number }[];
+}
+
+export interface SubstanceLevelCard {
+  key: string;
+  name: string;
+  products: string;
+  activities: string;
+  top: string[];
+  more: string;
+}
+
+export interface SubstanceLevelPage {
+  total: number;
+  nextOffset: number | null;
+  items: SubstanceLevelCard[];
+}
+
+export interface SubstanceLevelFilters {
+  activity: string | null;
+  query: string | null;
+}
+
+export type ChatMessage = TextMessage | AppNoticeMessage | FragmentsMessage | GenerateMessage | DownloadMessage | HerbConditionsMessage | KnowledgeLevelMessage | SubstanceMicrobesMessage | SubstanceCompositionMessage | SubstanceLevelMessage;
 
 export interface CategoryNode {
   id: string;

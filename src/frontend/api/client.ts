@@ -18,6 +18,8 @@ import type {
   KnowledgeFilters,
   KnowledgeItemsPage,
   KnowledgeSourcesPage,
+  SubstanceLevelFilters,
+  SubstanceLevelPage,
   SubstanceMicrobeFilters,
   SubstanceMicrobesPage,
   ReportGeneration,
@@ -260,6 +262,12 @@ export const api = {
     if (filters.subject) query.set("subject", filters.subject);
     if (filters.query) query.set("q", filters.query);
     return request<SubstanceMicrobesPage>(`/api/substance-microbes?${query}`, { signal });
+  },
+  getSubstanceLevel: (version: string, language: Language, filters: SubstanceLevelFilters, offset: number, signal: AbortSignal) => {
+    const query = new URLSearchParams({ version, language, offset: String(offset) });
+    if (filters.activity) query.set("activity", filters.activity);
+    if (filters.query) query.set("q", filters.query);
+    return request<SubstanceLevelPage>(`/api/substances?${query}`, { signal });
   },
   getKnowledgeSources: (itemId: number, language: Language, offset: number, signal: AbortSignal) =>
     request<KnowledgeSourcesPage>(`/api/knowledge/items/${itemId}/sources?${new URLSearchParams({ language, offset: String(offset) })}`, { signal }),

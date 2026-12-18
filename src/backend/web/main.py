@@ -41,6 +41,7 @@ from backend.ai.herb_substance_view import (
     list_substance_top,
     product_composition,
     substance_knowledge,
+    substance_level_page,
 )
 from backend.ai.herbs import load_herbs
 from backend.ai.index_state import IndexUnavailable, index_reader
@@ -1198,6 +1199,29 @@ def get_substance_microbes(
     return substance_microbes_page(
         version, offset=offset, kind=kind, subject=subject, query=q.strip() or None if q else None
     )
+
+
+# The pages of the level 8 panel (the substances of the bioactive-substance level), for everyone;
+# the activity filter works only in the full source scope. A newer publication answers
+# KNOWLEDGE_STALE.
+@router.get("/api/substances")
+def get_substance_level(
+    request: Request,
+    language: Literal["ro", "en"] = Query(),
+    version: str = Query(pattern=r"^[0-9]{1,18}$"),
+    offset: int = Query(default=0, ge=0, le=2147483647),
+    activity: Literal["antibacterial", "anti-inflammatory", "antiviral", "antifungal", "anticancer"]
+    | None = Query(default=None),
+    q: str | None = Query(default=None, min_length=1, max_length=200),
+):
+    _knowledge_request(request, language)
+    with language_scope(language):
+        return substance_level_page(
+            version,
+            offset=offset,
+            activity=activity,
+            query=q.strip() or None if q else None,
+        )
 
 
 @router.get("/api/learning")

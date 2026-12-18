@@ -2,8 +2,8 @@
 
 Started by scripts.build_knowledge --level 8. It reads only the catalog and needs no GPU: the
 covered products are sent, by their Latin and English names, to KNOWLEDGE_L8_MODEL (a cloud model,
-the only level that may use one), 25 per request and every product twice; then every distinct
-substance is asked, twice as well, for its Romanian name and its activities. Each validated answer
+the only level that may use one), 25 per request and every product once; then every distinct
+substance is asked, once as well, for its Romanian name and its activities. Each validated answer
 is cached per product and per substance, so a stopped run goes on from where it was and a catalog
 change asks only the new products. A product or substance whose answer is missing or invalid is
 asked once more, then left without data and counted. The run's tables and its model edges are
@@ -29,7 +29,6 @@ from backend.ai.herb_substances import (
     SubstanceResult,
     activities_prompt,
     catalog_hash,
-    counted,
     merge_product,
     merge_substance,
     model_edges,
@@ -322,11 +321,9 @@ def _figures(
         "products": len(products),
         "products_with_data": sum(bool(product.contents) for product in products),
         "products_unanswered": sum(product.answers == 0 for product in products),
-        "products_one_answer": sum(product.answers == 1 for product in products),
         "substances": len(substances),
-        "substances_without_activity": sum(not found.agreed for found in substances.values()),
+        "substances_without_activity": sum(not found.activities for found in substances.values()),
         "contents": len(contents),
-        "contents_counted": sum(counted(content.answers) for content in contents),
         "model_edges": edges,
     }
 

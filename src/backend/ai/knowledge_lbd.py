@@ -161,10 +161,11 @@ def _level(weight: float) -> float:
 
 
 CORPUS, MODEL = "corpus", "model"
-# The weight of a model edge is the share of the model's answers that named it, in the steps of
-# WEIGHT_STEP: "1 of 2" 0.5, "2 of 2" 1.0 (plan 2026-12-18, M1). An edge the books state weighs up
-# to MAX_WEIGHT, so a model edge never beats one the books support.
-MODEL_ANSWER_WEIGHT = 0.5
+# The weight of a model edge is MODEL_ANSWER_WEIGHT per answer that named it, in the steps of
+# WEIGHT_STEP, at most 1.0 (plan 2026-12-18, M1). Level 8 asks once now (the user, 2026-12-18), so
+# its one answer weighs 1.0, as "2 of 2" did; a run made with two answers weighs the same. An edge
+# the books state weighs up to MAX_WEIGHT, so a model edge never beats one the books support.
+MODEL_ANSWER_WEIGHT = 1.0
 
 
 @dataclass(frozen=True)
@@ -184,7 +185,7 @@ class LbdEdge:
     @property
     def weight(self) -> float:
         if self.origin == MODEL:
-            return _level(MODEL_ANSWER_WEIGHT * self.answers)
+            return _level(min(1.0, MODEL_ANSWER_WEIGHT * self.answers))
         return _level(sum(document_trust(document) for document in self.documents))
 
 

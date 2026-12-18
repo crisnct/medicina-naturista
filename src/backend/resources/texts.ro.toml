@@ -393,7 +393,6 @@ knowledge_query_notice = "„{query}” nu este o afecțiune sau un produs recun
 knowledge_search_label = "Caută în text"
 knowledge_search_title_label = "Caută în titlu"
 knowledge_search_button = "Caută"
-substance_filter_answers = "Răspunsuri"
 substance_filter_activity = "Activitate"
 substance_filter_search = "Caută substanța"
 knowledge_loading = "Se încarcă cunoștințele…"
@@ -1346,8 +1345,7 @@ substance_top_substance = "– {name} ({part}): {amount}%{effects}"
 substance_top_effect = " · {effect}, în laborator"
 # Parameters: count, substance
 substance_content_title = "### Top {count} produse după conținutul de {substance}"
-substance_content_notice = "Cunoștințe ale unui model AI, neverificate; arată conținutul, nu eficiența. Cantitatea este în procente din produs (pe gram de produs). Primele sunt produsele în care ambele răspunsuri ale modelului au numit substanța; cele marcate „1 din 2” le-a numit un singur răspuns."
-substance_content_single = " · 1 din 2"
+substance_content_notice = "Cunoștințe ale unui model AI, neverificate; arată conținutul, nu eficiența. Cantitatea este în procente din produs (pe gram de produs)."
 # Parameters: substance
 substance_content_empty = "Nu există produse în care modelul să fi numit substanța {substance}."
 # Parameters: substance
@@ -1475,29 +1473,25 @@ substance_part_bark = "scoarță"
 substance_part_whole_herb = "planta întreagă"
 substance_part_rhizome = "rizom"
 substance_part_essential_oil = "ulei esențial"
-substance_level_title = "### Nivelul L8: substanțele bioactive ale produselor"
+substance_level_panel_title = "Nivelul L8: substanțele bioactive ale produselor"
+# Parameters: count
+substance_level_product_counts = "Produse: {count}"
+# Parameters: count
+substance_level_more_products = "și încă {count} produse"
 # Parameters: asked, products, substances
 substance_level_counts = "{products} produse cu date din {asked} întrebate · {substances} substanțe distincte."
-# Parameters: activity, count
-substance_level_activity = "– activitate {activity}: {count} substanțe"
 substance_level_hint = "Pentru compoziția unui produs, scrieți: **nivelul L8 despre mentă**."
 substance_level_hint_top = "Pentru un top după o activitate, scrieți: **top 20 plante antibacteriene** (sau antiinflamatoare, antivirale, antifungice, anticancerigene)."
 # Parameters: name
 substance_level_product_panel_title = "Compoziția produsului {name} (nivelul L8)"
 # Parameters: amount, name, part
 substance_level_item = "{name} ({part}): {amount}%"
-substance_level_answers_both = "2 din 2"
-substance_level_answers_one = "1 din 2"
 # Parameters: name
 substance_level_product_empty = "Nivelul L8 nu are date despre {name}."
 # Parameters: name
 substance_level_product_unknown = "Nu am găsit în catalog un singur produs cu numele „{name}”."
 knowledge_dossier_composition = "Compoziție"
-knowledge_dossier_composition_note = "Cunoștințe ale unui model AI, neverificate și fără citate din surse; conținut ca procent din produs, nu eficiență. Modelul a fost întrebat de două ori: „2 din 2” înseamnă că substanța apare în ambele răspunsuri (mai sigură), „1 din 2” că apare doar într-unul."
-# Parameters: amount, name, part
-knowledge_dossier_substance_counted = "{name} ({part}): {amount}% · 2 din 2"
-# Parameters: amount, name, part
-knowledge_dossier_substance_single = "{name} ({part}): {amount}% · 1 din 2"
+knowledge_dossier_composition_note = "Cunoștințe ale unui model AI, neverificate și fără citate din surse; conținut ca procent din produs, nu eficiență."
 # Parameters: activities
 knowledge_dossier_substance_activities = " · activitate {activities}"
 herb_ranking_count_question = "Câte intrări doriți în top? Precizați un număr între 1 și 10000."

@@ -378,7 +378,6 @@ knowledge_query_notice = "“{query}” is not a recognised condition or product
 knowledge_search_label = "Search the text"
 knowledge_search_title_label = "Search the titles"
 knowledge_search_button = "Search"
-substance_filter_answers = "Answers"
 substance_filter_activity = "Activity"
 substance_filter_search = "Search substance"
 knowledge_loading = "Loading knowledge…"
@@ -1312,8 +1311,7 @@ substance_top_substance = "– {name} ({part}): {amount}%{effects}"
 substance_top_effect = " · {effect}, in the laboratory"
 # Parameters: count, substance
 substance_content_title = "### Top {count} products by their content of {substance}"
-substance_content_notice = "An AI model's knowledge, unverified; it shows content, not efficacy. The amount is in percent of the product (per gram of product). The products where both answers of the model named the substance come first; those marked \"1 of 2\" were named by one answer only."
-substance_content_single = " · 1 of 2"
+substance_content_notice = "An AI model's knowledge, unverified; it shows content, not efficacy. The amount is in percent of the product (per gram of product)."
 # Parameters: substance
 substance_content_empty = "No product has {substance} named by the model."
 # Parameters: substance
@@ -1441,29 +1439,25 @@ substance_part_bark = "bark"
 substance_part_whole_herb = "whole herb"
 substance_part_rhizome = "rhizome"
 substance_part_essential_oil = "essential oil"
-substance_level_title = "### Level L8: the products' bioactive substances"
+substance_level_panel_title = "Level L8: the products' bioactive substances"
+# Parameters: count
+substance_level_product_counts = "Products: {count}"
+# Parameters: count
+substance_level_more_products = "and {count} more products"
 # Parameters: asked, products, substances
 substance_level_counts = "{products} products with data out of {asked} asked · {substances} distinct substances."
-# Parameters: activity, count
-substance_level_activity = "– {activity} activity: {count} substances"
 substance_level_hint = "For a product's composition, write: **level L8 about peppermint**."
 substance_level_hint_top = "For a top by an activity, write: **top 20 antibacterial plants** (or anti-inflammatory, antiviral, antifungal, anticancer)."
 # Parameters: name
 substance_level_product_panel_title = "Composition of {name} (level L8)"
 # Parameters: amount, name, part
 substance_level_item = "{name} ({part}): {amount}%"
-substance_level_answers_both = "2 of 2"
-substance_level_answers_one = "1 of 2"
 # Parameters: name
 substance_level_product_empty = "Level L8 has no data about {name}."
 # Parameters: name
 substance_level_product_unknown = "I found no single catalog product named \"{name}\"."
 knowledge_dossier_composition = "Composition"
-knowledge_dossier_composition_note = "An AI model's knowledge, unverified and without quotes from the sources; content as percent of the product, not efficacy. The model was asked twice: \"2 of 2\" means the substance is in both answers (more certain), \"1 of 2\" that it is in only one."
-# Parameters: amount, name, part
-knowledge_dossier_substance_counted = "{name} ({part}): {amount}% · 2 of 2"
-# Parameters: amount, name, part
-knowledge_dossier_substance_single = "{name} ({part}): {amount}% · 1 of 2"
+knowledge_dossier_composition_note = "An AI model's knowledge, unverified and without quotes from the sources; content as percent of the product, not efficacy."
 # Parameters: activities
 knowledge_dossier_substance_activities = " · {activities} activity"
 herb_ranking_count_question = "How many entries would you like? Enter a number between 1 and 10000."

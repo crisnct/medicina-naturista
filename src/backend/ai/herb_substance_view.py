@@ -21,15 +21,18 @@ from backend.ai.conditions import _normalize
 from backend.ai.herb_repository import catalog_snapshot
 from backend.ai.herb_substance_repository import (
     ActivityRow,
+    SubstanceSummary,
     active_run,
     activity_counts,
     activity_rows,
     composition,
     content_rows,
+    products_of_substances,
     run_figures,
     source_products,
     substance_names,
     substance_products,
+    substance_summaries,
 )
 from backend.ai.herb_substances import activity_score, central_amount
 from backend.ai.index_state import IndexUnavailable
@@ -39,6 +42,7 @@ from backend.core.contracts import (
     SubstanceTopProduct,
     SubstanceTopSubstance,
 )
+from backend.core.errors import ApplicationError
 from backend.core.herb_categories import HerbCategory, TopProperty
 from backend.core.language import current_language
 from backend.core.operation_context import remaining_timeout
@@ -137,13 +141,12 @@ def _top_product(rows: list[ActivityRow], in_sources: bool) -> SubstanceTopProdu
         "score": number_text(activity_score((row.percent_min, row.percent_max) for row in rows)),
         "inSources": in_sources,
         "substances": substances,
-        "answers": first.answers,
     }
 
 
 # The products with the largest score for an activity, one top over every category (decision D5):
-# the score sums the central amounts of the substances both answers named for the product and both
-# gave the activity. None when no level 8 run is published.
+# the score sums the central amounts of the substances named for the product (by one answer or both,
+# the user 2026-12-18) that have the activity. None when no level 8 run is published.
 def list_substance_top(count: int, activity: TopProperty) -> list[SubstanceTopProduct] | None:
     if type(count) is not int or not 1 <= count <= 10000:
         raise ValueError("INVALID_HERB_TOP_COUNT")
@@ -201,16 +204,16 @@ def _resolve_substances(connection: Connection, run_id: int, asked: str) -> list
     ]
 
 
-# The order of the products of a substance's top: both answers first, then the larger amount.
-def _content_order(row: ActivityRow) -> tuple[int, float]:
-    return -row.answers, -central_amount(row.percent_min, row.percent_max)
+# The order of the products of a substance's top: the larger amount, whether one answer or both
+# named the substance (the user, 2026-12-18: one of two is enough).
+def _content_order(row: ActivityRow) -> tuple[float]:
+    return (-central_amount(row.percent_min, row.percent_max),)
 
 
 # The products holding most of one substance, over every category, with the substance's display
-# name: first those both answers named (the user, 2026-12-17), then, marked, those only one answer
-# named (the user, 2026-12-18), each group by the largest central amount. The name is None when the
-# run does not know the substance, the list empty when no product holds it; the whole result None
-# when no level 8 run is published. For everyone.
+# name, by the largest central amount; those only one answer named are marked "1 din 2" (the user,
+# 2026-12-18). The name is None when the run does not know the substance, the list empty when no
+# product holds it; the whole result None when no level 8 run is published. For everyone.
 def list_substance_content_top(
     count: int, substance: str
 ) -> tuple[str | None, list[SubstanceTopProduct]] | None:
@@ -234,8 +237,7 @@ def list_substance_content_top(
             rows = content_rows(connection, run_id, keys)
     except (psycopg.Error, PoolTimeout):
         raise IndexUnavailable("INDEX_UNAVAILABLE") from None
-    # Two spellings of one substance may hold the same product: the row both answers named, then
-    # the larger amount, counts.
+    # Two spellings of one substance may hold the same product: the larger amount counts.
     best: dict[int, ActivityRow] = {}
     for row in rows:
         held = best.get(row.herb_id)
@@ -248,9 +250,10 @@ def list_substance_content_top(
 
 
 # The substances the catalog products hold most, by how many products hold each (the user,
-# 2026-12-17): only products where both answers of the model named the substance count, and the
-# spellings of one substance ("quercetin", a misspelled "quercein") are one. The largest count
-# first. None when no level 8 run is published. For everyone.
+# 2026-12-17): every product that holds the substance counts, whether one answer of the model or
+# both named it (the user, 2026-12-18), and the spellings of one substance ("quercetin", a
+# misspelled "quercein") are one. The largest count first. None when no level 8 run is published.
+# For everyone.
 def list_active_substances_top(count: int) -> list[ActiveSubstanceCount] | None:
     if type(count) is not int or not 1 <= count <= 10000:
         raise ValueError("INVALID_HERB_TOP_COUNT")
@@ -295,15 +298,13 @@ def list_active_substances_top(count: int) -> list[ActiveSubstanceCount] | None:
     ]
 
 
-# One line per substance of a product: its name, part, content and how many answers named it; in
-# the full source scope also the activities both answers gave, with their laboratory concentrations.
+# One line per substance of a product: its name, part and content; in the full source scope also
+# its activities, with their laboratory concentrations.
 def _composition_lines(connection: Connection, run_id: int, herb_id: int) -> list[str]:
     lines = []
     for row in composition(connection, run_id, herb_id):
         text = tr(
-            "conversation.knowledge_dossier_substance_counted"
-            if row.counted
-            else "conversation.knowledge_dossier_substance_single",
+            "conversation.substance_level_item",
             name=_name(row.name_ro, row.name_en),
             part=part_text(row.part),
             amount=range_text(row.percent_min, row.percent_max),
@@ -315,8 +316,8 @@ def _composition_lines(connection: Connection, run_id: int, herb_id: int) -> lis
     return lines
 
 
-# The activities both answers gave, with their laboratory concentrations; empty outside the full
-# source scope.
+# The activities the substance was given, with their laboratory concentrations; empty outside the
+# full source scope.
 def _activities_text(activities: tuple[dict[str, Any], ...]) -> str:
     if restricted():
         return ""
@@ -328,7 +329,7 @@ def _activities_text(activities: tuple[dict[str, Any], ...]) -> str:
 
 
 # The chat panel of "nivelul L8 despre <produs>", laid out like the other levels' panels: one card
-# per substance with its answers badge, its content and, in the full source scope, its activities.
+# per substance with its content and, in the full source scope, its activities.
 def _composition_panel(
     connection: Connection, run_id: int, herb_id: int, name: str
 ) -> dict[str, Any]:
@@ -364,12 +365,6 @@ def _composition_panel(
                     part=part_text(row.part),
                     amount=range_text(row.percent_min, row.percent_max),
                 ),
-                "answers": tr(
-                    "conversation.substance_level_answers_both"
-                    if row.counted
-                    else "conversation.substance_level_answers_one"
-                ),
-                "counted": row.counted,
                 "activities": _activities_text(row.activities),
                 "activityKeys": []
                 if restricted()
@@ -428,29 +423,116 @@ def substance_knowledge(subject: str | None) -> str | dict[str, Any] | None:
             by_activity = {} if restricted() else activity_counts(connection, run_id)
     except (psycopg.Error, PoolTimeout):
         raise IndexUnavailable("INDEX_UNAVAILABLE") from None
-    return "\n".join(
-        [
-            tr("conversation.substance_level_title"),
-            "",
-            tr("conversation.knowledge_dossier_composition_note"),
-            tr(
-                "conversation.substance_level_counts",
-                products=with_data,
-                asked=asked,
-                substances=substances,
-            ),
-            *(
-                tr(
-                    "conversation.substance_level_activity",
-                    activity=activity_text(activity),
-                    count=count,
-                )
-                for activity, count in by_activity.items()
-            ),
+    return {
+        "kind": "substance_level",
+        "role": "assistant",
+        "version": str(run_id),
+        "language": current_language(),
+        "title": tr("conversation.substance_level_panel_title"),
+        "note": tr("conversation.knowledge_dossier_composition_note"),
+        "summary": tr(
+            "conversation.substance_level_counts",
+            products=with_data,
+            asked=asked,
+            substances=substances,
+        ),
+        "hints": [
             tr("conversation.substance_level_hint"),
             *([] if restricted() else [tr("conversation.substance_level_hint_top")]),
-        ]
-    )
+        ],
+        "activities": [
+            {"key": key, "label": activity_text(key), "count": count}
+            for key, count in by_activity.items()
+        ],
+    }
+
+
+PRODUCTS_PER_SUBSTANCE = 5
+SUBSTANCES_PAGE_SIZE = 20
+
+
+def _substance_card(summary: SubstanceSummary, products: list[ActivityRow]) -> dict[str, Any]:
+    ranked = sorted(products, key=_content_order)
+    return {
+        "key": summary.key,
+        "name": _name(summary.name_ro, summary.name_en),
+        "products": tr("conversation.substance_level_product_counts", count=summary.products),
+        "activities": _activities_text(summary.activities),
+        "top": [
+            tr(
+                "conversation.substance_level_item",
+                name=(row.en or row.latin or row.ro) if current_language() == "en" else row.ro,
+                part=part_text(row.part),
+                amount=range_text(row.percent_min, row.percent_max),
+            )
+            for row in ranked[:PRODUCTS_PER_SUBSTANCE]
+        ],
+        "more": tr(
+            "conversation.substance_level_more_products",
+            count=len(ranked) - PRODUCTS_PER_SUBSTANCE,
+        )
+        if len(ranked) > PRODUCTS_PER_SUBSTANCE
+        else "",
+    }
+
+
+# One page of the level 8 panel's substances (the chat message names the run it was opened on; a
+# newer publication answers KNOWLEDGE_STALE), the ones held by most products first. `activity`
+# (full source scope only) keeps the substances given the activity; `query` those whose name holds
+# the text, without diacritics and case.
+def substance_level_page(
+    version: str,
+    *,
+    offset: int,
+    activity: str | None,
+    query: str | None,
+) -> dict[str, Any]:
+    try:
+        with (
+            db.get_pool().connection(timeout=remaining_timeout(5.0)) as connection,
+            connection.transaction(),
+        ):
+            connection.execute(
+                "SELECT set_config('statement_timeout', %s, true)",
+                (str(max(1, int(remaining_timeout(10.0) * 1000))),),
+            )
+            run_id = active_run(connection)
+            if run_id is None or str(run_id) != version:
+                raise ApplicationError("KNOWLEDGE_STALE", tr("errors.knowledge_stale"), 409)
+            summaries = substance_summaries(connection, run_id)
+            wanted = _normalize(query) if query else ""
+            chosen = [
+                summary
+                for summary in summaries
+                if (
+                    activity is None
+                    or restricted()
+                    or any(entry["activity"] == activity for entry in summary.activities)
+                )
+                and (
+                    not wanted
+                    or any(
+                        wanted in _normalize(name)
+                        for name in (summary.key, summary.name_en, summary.name_ro)
+                    )
+                )
+            ]
+            chosen.sort(
+                key=lambda summary: (
+                    -summary.products,
+                    _name(summary.name_ro, summary.name_en),
+                )
+            )
+            shown = chosen[offset : offset + SUBSTANCES_PAGE_SIZE]
+            products = products_of_substances(connection, run_id, [s.key for s in shown])
+    except (psycopg.Error, PoolTimeout):
+        raise IndexUnavailable("INDEX_UNAVAILABLE") from None
+    end = offset + len(shown)
+    return {
+        "total": len(chosen),
+        "nextOffset": end if end < len(chosen) else None,
+        "items": [_substance_card(summary, products.get(summary.key, [])) for summary in shown],
+    }
 
 
 # The composition section the chat attaches to a product's dossier when it is read, like its

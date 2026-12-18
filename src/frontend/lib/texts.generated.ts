@@ -480,7 +480,6 @@ export const TEXT_PARAMETERS = {
   "interface.knowledge_search_label": [],
   "interface.knowledge_search_title_label": [],
   "interface.knowledge_search_button": [],
-  "interface.substance_filter_answers": [],
   "interface.substance_filter_activity": [],
   "interface.substance_filter_search": [],
   "interface.knowledge_loading": [],

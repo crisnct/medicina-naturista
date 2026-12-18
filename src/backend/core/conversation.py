@@ -1162,12 +1162,6 @@ class ConversationService:
                     part=amount["part"],
                     amount=amount["amount"],
                 )
-                # A product only one of the model's two answers named is marked.
-                + (
-                    tr("conversation.substance_content_single")
-                    if product.get("answers", 2) < 2
-                    else ""
-                )
             )
         notices.append(text_message("assistant", "\n".join(lines)))
         return self._commit_route(operation, notices)

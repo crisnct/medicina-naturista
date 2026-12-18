@@ -40,8 +40,9 @@ ACTIVITY_PROPERTIES: Mapping[str, str] = {
 BASES = ("plant", "essential oil")
 MEASURES = ("MIC", "IC50", "EC50")
 UNITS = ("ug/mL", "uM")
-# Each product and each substance is asked this many times, independently.
-SAMPLES = (1, 2)
+# Each product and each substance is asked once (the user, 2026-12-18; it was twice, 1 and 2, and a
+# published run made so still holds answers of 2). The tuple keeps the cache key of the first answer.
+SAMPLES = (1,)
 # 25 products were 5-7 thousand output tokens (the user's decision D12), so 40 are about 8-11
 # thousand, under the 20,000 of the limit, which is the catalog's.
 PRODUCTS_PER_REQUEST = 40
@@ -463,17 +464,10 @@ class SubstanceResult:
     key: str
     name_en: str
     name_ro: str
-    # How many of the two activities requests answered for the substance.
+    # How many of the activities requests answered for the substance.
     answers: int
-    # Per activity: {"activity", "answers", "effects"}; it counts only with answers = 2 (A5).
+    # Per activity: {"activity", "answers", "effects"}; every one counts, whatever its answers.
     activities: tuple[dict[str, Any], ...]
-
-    # The activities both answers gave.
-    @property
-    def agreed(self) -> frozenset[str]:
-        return frozenset(
-            str(entry["activity"]) for entry in self.activities if entry["answers"] == len(SAMPLES)
-        )
 
 
 # The figures of an activity: one envelope when the answers measured the same thing in the same
@@ -514,13 +508,8 @@ def central_amount(minimum: float, maximum: float) -> float:
     return math.sqrt((minimum if minimum > 0 else ZERO_MINIMUM_SHARE * maximum) * maximum)
 
 
-# Whether a substance of a product enters its score: named by both answers (A12).
-def counted(answers: int) -> bool:
-    return answers == len(SAMPLES)
-
-
-# A product's score for an activity: the sum, over its counted substances with that activity, of
-# their central amounts. It ranks content, never efficacy.
+# A product's score for an activity: the sum, over its substances with that activity, of their
+# central amounts. It ranks content, never efficacy.
 def activity_score(ranges: Iterable[tuple[float, float]]) -> float:
     return sum(central_amount(minimum, maximum) for minimum, maximum in ranges)
 
@@ -535,8 +524,9 @@ def constituent_node(name_ro: str, synonyms: Mapping[str, str]) -> str | None:
 
 
 # The edges a run adds under its own id (A9): product contains constituent, for every substance the
-# model named, and constituent has property, for the activities both answers gave. The support is
-# the number of answers; two substances that become one node keep the larger.
+# model named, and constituent has property, for every activity it was given (one answer or both,
+# the user 2026-12-18). The support is the number of answers; two substances that become one node
+# keep the larger.
 def model_edges(
     herb_names: Mapping[int, str],
     products: Iterable[ProductResult],
@@ -559,22 +549,22 @@ def model_edges(
     used = {dst for _src, _relation, dst in edges}
     for key, node in nodes.items():
         if node in used:
-            for activity in substances[key].agreed:
-                edge = (node, "property", "property:" + ACTIVITY_PROPERTIES[activity])
-                edges[edge] = len(SAMPLES)
+            for entry in substances[key].activities:
+                edge = (node, "property", "property:" + ACTIVITY_PROPERTIES[str(entry["activity"])])
+                edges[edge] = max(edges.get(edge, 0), int(entry["answers"]))
     return [
         (src, relation, dst, support) for (src, relation, dst), support in sorted(edges.items())
     ]
 
 
-# The same edges for the English graph (plan 2026-12-18, E1), whose constituent and property nodes
-# carry English names: rebuilt from a published run's rows, not read from `kg_edges` (Romanian
-# only). `contents` are (the product's Romanian catalog name, substance key, answers) and
-# `substances` (key -> English name, Romanian name, activities both answers gave). A product key is
+# The same edges for either graph (plan 2026-12-18, E1), whose constituent and property nodes carry
+# the language's names: rebuilt from a published run's rows, so a change of the rule above reaches a
+# run already published (the edges `kg_edges` holds from its build are no longer read). `contents` are (the product's Romanian catalog name, substance key, answers) and
+# `substances` (key -> English name, Romanian name, (activity, answers) pairs). A product key is
 # the catalog's Romanian name in both languages.
 def language_model_edges(
     contents: Iterable[tuple[str, str, int]],
-    substances: Mapping[str, tuple[str, str, Sequence[str]]],
+    substances: Mapping[str, tuple[str, str, Sequence[tuple[str, int]]]],
     synonyms: Mapping[str, str],
     language: str,
 ) -> list[tuple[str, str, str, int]]:
@@ -593,9 +583,10 @@ def language_model_edges(
     used = {dst for _src, _relation, dst in edges}
     for key, node in nodes.items():
         if node in used:
-            for activity in substances[key][2]:
+            for activity, answers in substances[key][2]:
                 name = activity if english else ACTIVITY_PROPERTIES[activity]
-                edges[(node, "property", f"property:{name}")] = len(SAMPLES)
+                edge = (node, "property", f"property:{name}")
+                edges[edge] = max(edges.get(edge, 0), answers)
     return [
         (src, relation, dst, support) for (src, relation, dst), support in sorted(edges.items())
     ]

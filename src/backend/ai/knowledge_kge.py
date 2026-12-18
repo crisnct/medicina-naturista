@@ -59,7 +59,9 @@ CACHE_KEEP = 3
 # 6: a condition's move of a process is `raises` or `lowers` (plan 2026-12-15, D8).
 # 7: the graph holds level 8's model edges, product contains constituent and constituent property
 #    activity (plan 2026-12-18).
-KGE_VERSION = 7
+# 8: every activity a substance was given makes a property edge, whether one answer or both named
+#    it, and a model edge weighs by its answers against the one request level 8 now makes.
+KGE_VERSION = 8
 HELPS = "helps"
 CO_MENTIONED = "co_mentioned"
 # What one training needs on the GPU: on L3 run 52 (16,600 nodes, 91,000 triples, 2026-12-07)
