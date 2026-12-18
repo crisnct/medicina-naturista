@@ -3589,3 +3589,48 @@ description: chronological action log per session, consolidated weekly
 | 00:02 | Session end: 133 writes across 22 files (herb_substance_view.py, contracts.py, conversation.py, texts.ro.toml, texts.en.toml) | 2 reads | ~20530 tok |
 | 00:02 | Session end: 5 writes across 4 files (probe.py, probe2.py, probe3.py, 2026-12-18-formula-antimicrobiana.md) | 16 reads | ~36573 tok |
 | 00:02 | Session end: 122 writes across 23 files (105_microbe_substances.sql, microbe_substances_system.md, substance_microbes.py, substance_microbe_repository.py, knowledge_microbes_build.py) | 16 reads | ~39409 tok |
+
+## Session: 2026-12-18 00:09
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 00:12 | Edited src/scripts/llm_host_agent.py | modified status() | ~719 |
+| 00:12 | Edited src/scripts/llm_host_agent.py | modified str() | ~115 |
+| 00:12 | Edited src/scripts/llm_host_agent.py | modified running() | ~130 |
+| 00:12 | Edited src/scripts/llm_host_agent.py | modified in() | ~66 |
+| 00:12 | Edited src/scripts/llm_host_agent.py | added 1 condition(s) | ~171 |
+| 00:12 | Edited src/scripts/llm_host_agent.py | 1→4 lines | ~86 |
+| 00:12 | Edited src/scripts/llm_host_agent.py | modified _shut_down_windows() | ~43 |
+| 00:12 | Edited src/scripts/llm_host_agent.py | modified parse_shutdown() | ~294 |
+| 00:12 | Edited src/scripts/llm_host_agent.py | modified isinstance() | ~110 |
+| 00:12 | Edited src/scripts/llm_host_agent.py | 3→4 lines | ~35 |
+| 00:12 | Edited src/scripts/llm_host_agent.py | 2→4 lines | ~70 |
+| 00:13 | Edited src/scripts/llm_orchestrator.py | 2→3 lines | ~31 |
+| 00:13 | Edited src/scripts/llm_host_agent.py | added 1 condition(s) | ~44 |
+| 00:13 | Edited src/backend/core/learning.py | modified from_agent() | ~198 |
+| 00:13 | Edited src/backend/core/learning.py | 5→7 lines | ~71 |
+| 00:13 | Edited src/backend/core/learning.py | 3→7 lines | ~90 |
+| 00:13 | Edited src/backend/core/learning.py | 2→4 lines | ~73 |
+| 00:13 | Edited src/backend/ai/model_runtime.py | modified start_knowledge() | ~120 |
+| 00:13 | Edited src/backend/ai/model_runtime.py | inline fix | ~28 |
+| 00:13 | Edited src/backend/ai/model_runtime.py | modified set_knowledge_shutdown() | ~108 |
+| 00:14 | Edited src/backend/ai/learning_control.py | 3→4 lines | ~37 |
+| 00:14 | Edited src/backend/ai/learning_control.py | modified set_shutdown() | ~172 |
+| 00:14 | Edited src/backend/core/contracts.py | modified set_shutdown() | ~61 |
+| 00:14 | Edited src/backend/web/main.py | 2→4 lines | ~84 |
+| 00:14 | Edited src/backend/web/main.py | modified post_learning_shutdown() | ~156 |
+| 00:14 | Edited src/backend/resources/texts.ro.toml | 1→4 lines | ~125 |
+| 00:14 | Edited src/backend/resources/texts.en.toml | 1→4 lines | ~118 |
+| 00:14 | Edited src/backend/core/text_contract.py | 1→4 lines | ~55 |
+| 00:14 | Edited src/frontend/api/types.ts | 3→7 lines | ~82 |
+| 00:14 | Edited src/frontend/api/client.ts | 7→8 lines | ~99 |
+| 00:14 | Edited src/frontend/api/client.ts | expanded (+6 lines) | ~114 |
+| 00:14 | Edited src/frontend/hooks/useLearning.ts | modified useLearningShutdown() | ~192 |
+| 00:15 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~36 |
+| 00:15 | Edited src/frontend/components/LearningControl.tsx | 3→7 lines | ~124 |
+| 00:15 | Edited src/frontend/components/LearningControl.tsx | CSS: shutdown | ~107 |
+| 00:15 | Edited src/frontend/components/LearningControl.tsx | added optional chaining | ~297 |
+| 00:15 | Edited src/frontend/components/LearningControl.tsx | added optional chaining | ~114 |
+| 00:15 | Edited src/frontend/components/LearningControl.tsx | CSS: time | ~104 |
+| 00:15 | Edited src/frontend/components/LearningControl.tsx | CSS: seconds | ~72 |
+| 00:15 | Edited src/frontend/styles.css | inline fix | ~30 |

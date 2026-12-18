@@ -276,19 +276,21 @@ class VllmRuntime:
     # fragments that left the index; the key is sent only when true, as older agents refuse it.
     # `sizes` are the dataset sizes of the levels started on part of their data (likewise sent
     # only when there is one). `caution` asks level 2 for the product warnings instead of its safety
-    # lists (sent only when true).
+    # lists (sent only when true). `shutdown` is the admin's "shut the computer down when the
+    # learning ends" box at this start, always sent: it replaces the agent's earlier value.
     def start_knowledge(
         self,
         levels: Sequence[int],
         confirm_removal: bool = False,
         sizes: Mapping[int, int] | None = None,
         caution: bool = False,
+        shutdown: bool = False,
     ) -> None:
         with self._knowledge_lock:
             busy = self._active_report is not None or self._colibri_report_running
             if not busy:
                 self._free_gpu_for_knowledge(levels)
-            body: dict[str, Any] = {"levels": list(levels), "paused": busy}
+            body: dict[str, Any] = {"levels": list(levels), "paused": busy, "shutdown": shutdown}
             if confirm_removal:
                 body["confirm_removal"] = True
             if caution:
@@ -299,6 +301,11 @@ class VllmRuntime:
             if busy:
                 self._resume_knowledge = True
         logger.info("knowledge_start levels=%s waits_for_report=%s", list(levels), busy)
+
+    # The box changed while the chain runs or the countdown counts down (unticking cancels it).
+    def set_knowledge_shutdown(self, wanted: bool) -> None:
+        self._agent("POST", "/knowledge/shutdown", {"shutdown": wanted}, timeout=_KNOWLEDGE_TIMEOUT)
+        logger.info("knowledge_shutdown wanted=%s", wanted)
 
     def stop_knowledge(self, levels: Sequence[int]) -> None:
         self._agent("POST", "/knowledge/stop", {"levels": list(levels)}, timeout=_KNOWLEDGE_TIMEOUT)

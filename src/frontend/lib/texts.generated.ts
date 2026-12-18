@@ -1289,6 +1289,11 @@ export const TEXT_PARAMETERS = {
   "interface.learning_warnings_tooltip": [],
   "interface.learning_continue_next": [],
   "interface.learning_continue_next_unavailable": [],
+  "interface.learning_shutdown": [],
+  "interface.learning_shutdown_tooltip": [],
+  "interface.learning_shutdown_soon": [
+    "time"
+  ],
   "interface.learning_confirm_yes": [],
   "interface.learning_confirm_no": [],
   "interface.learning_confirm_removal": [],

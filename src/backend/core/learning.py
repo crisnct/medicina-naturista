@@ -316,6 +316,10 @@ class BuildJobs:
     last: Mapping[str, Any] | None
     # The dataset size of the scheduled levels started on part of their data.
     sizes: Mapping[int, int] = field(default_factory=dict)
+    # The admin's "shut the computer down when the learning ends", and the seconds left of the
+    # countdown the agent started after the chain's last level ended (None: not counting down).
+    shutdown: bool = False
+    shutdown_seconds: int | None = None
 
     # The agent's reply is checked field by field; anything malformed counts as no job.
     @classmethod
@@ -324,6 +328,7 @@ class BuildJobs:
         queue = reply.get("queue")
         last = reply.get("last")
         sizes = reply.get("sizes")
+        seconds = reply.get("shutdownSeconds")
         return cls(
             level if isinstance(level, int) and level in JOB_LEVELS else None,
             reply.get("active") is True,
@@ -345,6 +350,8 @@ class BuildJobs:
             }
             if isinstance(sizes, dict)
             else {},
+            reply.get("shutdown") is True,
+            seconds if isinstance(seconds, int) and not isinstance(seconds, bool) else None,
         )
 
     # The size a scheduled level runs on; None for all its data, or when it is not scheduled.
@@ -536,6 +543,10 @@ class LearningState(TypedDict):
     pausedForReport: bool
     queue: list[int]
     lastExit: dict[str, Any] | None
+    # The "shut the computer down when the learning ends" box, and the seconds left of the countdown
+    # that follows the end of the chain (None while it does not count down).
+    shutdown: bool
+    shutdownSeconds: int | None
     levels: list[LevelState]
     indexChanges: list[IndexChangesState]
     formula: FormulaState
@@ -1363,6 +1374,8 @@ def learning_state(
         "pausedForReport": jobs is not None and jobs.paused,
         "queue": [level for level in jobs.queue if level in LEVELS] if jobs is not None else [],
         "lastExit": dict(jobs.last) if jobs is not None and jobs.last is not None else None,
+        "shutdown": jobs is not None and jobs.shutdown,
+        "shutdownSeconds": jobs.shutdown_seconds if jobs is not None else None,
         "levels": levels,
         "formula": formula_state(snapshot.formula, jobs),
         "indexChanges": [

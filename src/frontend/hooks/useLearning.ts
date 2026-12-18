@@ -23,10 +23,18 @@ export function useLearning(open: boolean, enabled = true) {
 export function useStartLearning() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ level, includeLower, confirmRemoval, sizes, caution }: {
+    mutationFn: ({ level, includeLower, confirmRemoval, sizes, caution, shutdown }: {
       level: number | null; includeLower?: boolean; confirmRemoval?: boolean; sizes?: Record<number, number>;
-      caution?: boolean;
-    }) => api.startLearning(level, includeLower, confirmRemoval, sizes, caution),
+      caution?: boolean; shutdown?: boolean;
+    }) => api.startLearning(level, includeLower, confirmRemoval, sizes, caution, shutdown),
+    onSuccess: (state) => queryClient.setQueryData(LEARNING_KEY, state),
+  });
+}
+
+export function useLearningShutdown() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (shutdown: boolean) => api.setLearningShutdown(shutdown),
     onSuccess: (state) => queryClient.setQueryData(LEARNING_KEY, state),
   });
 }

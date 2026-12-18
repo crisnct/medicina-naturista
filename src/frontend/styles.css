@@ -2276,7 +2276,7 @@ p.source-important {
 .learning-scroll > .learning-alert, .learning-scroll > .learning-info { margin: 0 0 10px; }
 .learning-footer { border-top: 1px solid var(--nature-border); }
 /* The "continue" checkbox sits above the footer's line, with room before it. */
-.learning-continue-row { margin-bottom: 12px; }
+.learning-continue-row { margin-bottom: 12px; flex-direction: column; align-items: flex-end; gap: 6px; }
 .learning-table-levels .learning-continue-table-row > td { padding: 4px 0 0; border-radius: 0; }
 .learning-continue-table-row .learning-continue-row { margin: 0; }
 /* The new sources scroll inside their card, under the line of the batch, so the card below stays

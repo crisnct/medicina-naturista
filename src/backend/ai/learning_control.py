@@ -366,6 +366,7 @@ class LearningControl:
         confirm_removal: bool = False,
         sizes: Mapping[int, int] | None = None,
         caution: bool = False,
+        shutdown: bool = False,
     ) -> LearningState:
         runtime = self._require_runtime()
         snapshot = self._snapshot()
@@ -395,9 +396,19 @@ class LearningControl:
             if started in levels and (started not in totals or size < totals[started])
         }
         runtime.start_knowledge(
-            levels, confirm_removal=removal and confirm_removal, sizes=chosen, caution=caution
+            levels,
+            confirm_removal=removal and confirm_removal,
+            sizes=chosen,
+            caution=caution,
+            shutdown=shutdown,
         )
         self._notice = None
+        return self.state()
+
+    # The "shut the computer down when the learning ends" box, changed after the start: it counts only
+    # when the chain ends, and unticking it during the countdown cancels the shutdown.
+    def set_shutdown(self, wanted: bool) -> LearningState:
+        self._require_runtime().set_knowledge_shutdown(wanted)
         return self.state()
 
     # A level-6 run waiting for GPU memory before its KGE training (LevelState.kgeMemory) measures

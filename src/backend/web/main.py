@@ -304,6 +304,8 @@ class LearningStartRequest(BaseModel):
     confirm_removal: bool = Field(default=False, strict=True)
     # Level 2's warnings (the "Warnings" command) instead of its safety lists.
     caution: bool = Field(default=False, strict=True)
+    # The card's "shut the computer down when the learning ends" box at this start.
+    shutdown: bool = Field(default=False, strict=True)
     sizes: dict[Literal["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], StrictInt] = Field(
         default_factory=dict
     )
@@ -1241,7 +1243,19 @@ def post_learning_start(payload: LearningStartRequest, request: Request):
         payload.confirm_removal,
         {int(level): size for level, size in payload.sizes.items()},
         payload.caution,
+        payload.shutdown,
     )
+
+
+class LearningShutdownRequest(BaseModel):
+    shutdown: bool = Field(strict=True)
+
+
+# The box changed while a level runs or the countdown counts down: it matters only when the chain
+# of levels ends (finished or failed), never at the admin's stop of the running level.
+@router.post("/api/learning/shutdown")
+def post_learning_shutdown(payload: LearningShutdownRequest, request: Request):
+    return _learning(request).set_shutdown(payload.shutdown)
 
 
 @router.post("/api/learning/stop")

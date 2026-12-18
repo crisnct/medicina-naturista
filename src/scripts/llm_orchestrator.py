@@ -88,6 +88,7 @@ HOST_AGENT_RELAY = frozenset(
         ("POST", "/knowledge/pause?force=1"),
         ("POST", "/knowledge/resume"),
         ("POST", "/knowledge/retry"),
+        ("POST", "/knowledge/shutdown"),
         ("GET", "/ingest"),
         ("POST", "/ingest/start"),
         ("POST", "/ingest/stop"),

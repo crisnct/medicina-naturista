@@ -349,17 +349,24 @@ export const api = {
   // `caution`: level 2 builds the product warnings instead of its safety lists.
   startLearning: (
     level: number | null, includeLower = false, confirmRemoval = false, sizes: Record<number, number> = {},
-    caution = false,
+    caution = false, shutdown = false,
   ) => request<LearningState>("/api/learning/start", {
     method: "POST",
     body: JSON.stringify({
       ...(level === null ? { all: true } : { level, include_lower: includeLower }),
       ...(confirmRemoval ? { confirm_removal: true } : {}),
       ...(caution ? { caution: true } : {}),
+      shutdown,
       ...(Object.keys(sizes).length > 0 ? { sizes } : {}),
     }),
     // A start may first stop an idle vLLM report server to free the GPU.
     signal: AbortSignal.timeout(60000),
+  }),
+  // The "shut down when the learning ends" box changed while a level runs or the countdown counts down.
+  setLearningShutdown: (shutdown: boolean) => request<LearningState>("/api/learning/shutdown", {
+    method: "POST",
+    body: JSON.stringify({ shutdown }),
+    signal: AbortSignal.timeout(30000),
   }),
   stopLearning: (level: number | null) => request<LearningState>("/api/learning/stop", {
     method: "POST",

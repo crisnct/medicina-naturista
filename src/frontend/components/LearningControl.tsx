@@ -4,7 +4,7 @@ import type {
   LearningDatasetOption, LearningDatasetState, LearningFormulaState, LearningLanguageState, LearningLevelState,
   LearningLevelStatus, LearningLoopState, LearningOutdatedReason, LearningState,
 } from "../api/types";
-import { useLearning, useRetryLearning, useStartLearning, useStopLearning } from "../hooks/useLearning";
+import { useLearning, useLearningShutdown, useRetryLearning, useStartLearning, useStopLearning } from "../hooks/useLearning";
 import { locale, tr } from "../lib/texts";
 import { AdminCard } from "./AdminCard";
 import { type ErrorView, LearningErrorDialog } from "./LearningErrorDialog";
@@ -901,6 +901,8 @@ function FormulaRow({ formula, state, busy, choice, onChoose, onStart, onStop, o
   );
 }
 
+const shutdownClock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+
 // The administration page's card of the multilevel learning: the levels' state and their commands.
 export function LearningPanel() {
   const query = useLearning(true);
@@ -909,7 +911,11 @@ export function LearningPanel() {
   const start = useStartLearning();
   const stop = useStopLearning();
   const retry = useRetryLearning();
+  const shutdown = useLearningShutdown();
   const [stopRequested, setStopRequested] = useState(false);
+  // "Shut the computer down when the learning ends": what the admin ticked while nothing runs; it goes
+  // with every start. While a level runs or the countdown counts down, the agent holds the value.
+  const [shutdownTicked, setShutdownTicked] = useState(false);
   useFinishedChime(state);
   // The error window of a failed run (plan 2026-11-30, 5.2): it opens by itself once, when a level
   // goes to "failed" while the page is open, and again from the row's "Error details".
@@ -923,11 +929,11 @@ export function LearningPanel() {
   } | null>(null);
 
   const [choices, choose] = useDatasetChoices();
-  const busy = start.isPending || stop.isPending || retry.isPending;
+  const busy = start.isPending || stop.isPending || retry.isPending || shutdown.isPending;
   const startLevel = (level: number | null, includeLower = false, confirmRemoval = false, caution = false) => {
     setConfirm(null);
     stop.reset();
-    start.mutate({ level, includeLower, confirmRemoval, sizes: startSizes(state, choices), caution }, {
+    start.mutate({ level, includeLower, confirmRemoval, sizes: startSizes(state, choices), caution, shutdown: shutdownTicked }, {
       onSuccess: () => setStopRequested(false),
       onError: (failure) => {
         if (!(failure instanceof ApiError)) return;
@@ -977,6 +983,18 @@ export function LearningPanel() {
   const continueAvailable = nextLevels.length > 0 && !!state?.agentAvailable && !state.indexMaintenance && !state.externalBuild;
   const continueChecked = learningLevel !== undefined
     && (state?.queue ?? []).some((queued) => nextLevels.includes(queued));
+  // The shutdown box counts only when the last level of the chain ends (finished or failed; the admin's
+  // stop of the running level drops it): with "continue" ticked the shutdown waits for the last level.
+  // The agent holds the value while a level runs or the countdown counts down.
+  const shutdownHeld = working || (state?.shutdownSeconds ?? null) !== null;
+  const shutdownAgent = state?.shutdown ?? false;
+  useEffect(() => {
+    if (shutdownHeld) setShutdownTicked(shutdownAgent);
+  }, [shutdownHeld, shutdownAgent]);
+  const toggleShutdown = (checked: boolean) => {
+    setShutdownTicked(checked);
+    if (shutdownHeld) shutdown.mutate(checked);
+  };
   const toggleContinue = (checked: boolean) => {
     if (learningLevel === undefined || nextLevels.length === 0) return;
     setConfirm(null);
@@ -984,6 +1002,7 @@ export function LearningPanel() {
       stop.reset();
       start.mutate({
         level: nextLevels[nextLevels.length - 1], includeLower: true, confirmRemoval: false, sizes: startSizes(state, choices),
+        shutdown: shutdownTicked,
       });
     } else {
       start.reset();
@@ -1004,6 +1023,11 @@ export function LearningPanel() {
         <input type="checkbox" checked={continueChecked} disabled={busy || !continueAvailable}
           onChange={(event) => toggleContinue(event.target.checked)} />
         {tr("interface.learning_continue_next")}
+      </label>
+      <label className="learning-continue" title={tr("interface.learning_shutdown_tooltip")}>
+        <input type="checkbox" checked={shutdownTicked} disabled={busy || !state?.agentAvailable}
+          onChange={(event) => toggleShutdown(event.target.checked)} />
+        {tr("interface.learning_shutdown")}
       </label>
     </div>
   );
@@ -1029,6 +1053,11 @@ export function LearningPanel() {
           {state.indexMaintenance && <p className="learning-alert" role="status">{tr("interface.learning_index_maintenance")}</p>}
           {state.externalBuild && <p className="learning-alert" role="status">{tr("interface.learning_external_build")}</p>}
           {state.pausedForReport && <p className="learning-info" role="status">{tr("interface.learning_paused_for_report")}</p>}
+          {state.shutdownSeconds !== null && (
+            <p className="learning-alert" role="alert">
+              {tr("interface.learning_shutdown_soon", { time: shutdownClock(state.shutdownSeconds) })}
+            </p>
+          )}
           {failedExit && !working && (
             <p className="learning-alert" role="status">
               {failedExit.level === FORMULA_LEVEL

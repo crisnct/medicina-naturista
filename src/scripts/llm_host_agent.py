@@ -148,6 +148,9 @@ def _ordered(levels: set[int]) -> list[int]:
     return sorted(levels, key=lambda level: (level == LOOP_LEVEL, place(level)))
 
 
+# The admin's "shut down when the learning ends": after the last level of the chain exited, the card
+# shows this countdown (unticking the box cancels it), then Windows gets SHUTDOWN_GRACE_SECONDS more.
+LEARNING_SHUTDOWN_COUNTDOWN_SECONDS = 120
 KNOWLEDGE_STOP_NAME = "medicina-knowledge-build.stop"
 # The admin's "retry" for a level-6 build waiting for GPU memory before its KGE training; the build
 # watches it like the stop file (scripts.knowledge_signals.RETRY_FILE_NAME).
@@ -967,10 +970,59 @@ class KnowledgeJobs:
         # The dataset size (`--size N`) of the queued levels and of the running one, kept for its
         # restart after a pause; a level without one runs on all its data.
         self._sizes: dict[int, int] = {}
+        # The admin's "shut the computer down when the learning ends": it matters only when the last
+        # level of the chain ends, finished or failed; a stop of the running level drops it (decision
+        # 2026-12-19). Kept as it is while the countdown runs, so unticking it cancels the shutdown.
+        self._shutdown = False
+        self._shutdown_at: float | None = None
+        self._shutdown_timer: threading.Timer | None = None
 
     def status(self) -> dict[str, Any]:
         with self._lock:
             return self._snapshot()
+
+    # The admin's checkbox, changed while the chain runs or the countdown counts down.
+    def set_shutdown(self, wanted: bool) -> dict[str, Any]:
+        with self._lock:
+            self._shutdown = wanted
+            if not wanted:
+                self._cancel_shutdown()
+            logger.info("knowledge_shutdown_wanted wanted=%s", wanted)
+            return self._snapshot()
+
+    # Under the lock.
+    def _cancel_shutdown(self) -> None:
+        if self._shutdown_timer is not None:
+            self._shutdown_timer.cancel()
+            self._shutdown_timer = None
+        self._shutdown_at = None
+
+    # Under the lock: the chain has ended (its last build exited, so everything it wrote is published)
+    # and the admin keeps `LEARNING_SHUTDOWN_COUNTDOWN_SECONDS` to prevent the shutdown in the card.
+    def _begin_shutdown_countdown(self) -> None:
+        self._cancel_shutdown()
+        self._shutdown_at = time.monotonic() + LEARNING_SHUTDOWN_COUNTDOWN_SECONDS
+        timer = threading.Timer(LEARNING_SHUTDOWN_COUNTDOWN_SECONDS, self._shut_down_now)
+        timer.daemon = True
+        self._shutdown_timer = timer
+        timer.start()
+        logger.info("knowledge_shutdown_countdown seconds=%s", LEARNING_SHUTDOWN_COUNTDOWN_SECONDS)
+
+    # Work started during the countdown (a level, or an ingestion) prevents the shutdown too.
+    def _shut_down_now(self) -> None:
+        with self._lock:
+            ready = (
+                self._shutdown
+                and self._shutdown_at is not None
+                and not self._busy()
+                and not self.ingest.running()
+            )
+            self._cancel_shutdown()
+            self._shutdown = False
+        if ready:
+            _shut_down_windows("medicina-naturista: invatarea s-a terminat")
+        else:
+            logger.info("knowledge_shutdown_dropped")
 
     # Under the lock: a level runs, stops, waits in the queue or is kept by a pause.
     def _busy(self) -> bool:
@@ -1011,6 +1063,10 @@ class KnowledgeJobs:
             "queue": list(self._queue),
             "sizes": {str(level): size for level, size in sorted(self._sizes.items())},
             "last": dict(self._last) if self._last is not None else None,
+            "shutdown": self._shutdown,
+            "shutdownSeconds": max(0, round(self._shutdown_at - time.monotonic()))
+            if self._shutdown_at is not None
+            else None,
         }
 
     # The app's start: `paused` says whether a local report runs right now, so the levels wait for
@@ -1025,10 +1081,15 @@ class KnowledgeJobs:
         confirm_removal: bool = False,
         sizes: dict[int, int] | None = None,
         caution: bool = False,
+        shutdown: bool | None = None,
     ) -> dict[str, Any]:
         with self._lock:
             if self.ingest.running():
                 raise AgentError(409, "INGEST_RUNNING")
+            # The admin's checkbox as it is at this start; new work also ends a countdown.
+            if shutdown is not None:
+                self._shutdown = shutdown
+            self._cancel_shutdown()
             self._paused = paused
             if confirm_removal and FACTS_LEVEL in levels:
                 self._confirm_removal = True
@@ -1227,6 +1288,8 @@ class KnowledgeJobs:
                 outcome, self._level = "failed", None
                 dependents = _DEPENDENTS.get(level, frozenset())
                 self._queue = [queued for queued in self._queue if queued not in dependents]
+            if outcome == "stopped":
+                self._shutdown = False
             self._stopping = False
             self._yielding = False
             if outcome not in ("resumed", "yielded"):
@@ -1251,6 +1314,16 @@ class KnowledgeJobs:
                     "finishedUtc": _utc_now(),
                 }
             self._forget_sizes()
+            # The chain ended, finished or failed, with nothing left to start (a failure keeps in the
+            # queue only what does not build on the failed level).
+            if (
+                self._shutdown
+                and outcome in ("completed", "failed")
+                and self._process is None
+                and self._level is None
+                and not self._queue
+            ):
+                self._begin_shutdown_countdown()
 
     # What this process wrote since the line that announced it (its traceback included, stderr goes
     # to the same log), without the secrets of the environment: the admin's error window shows it
@@ -1662,8 +1735,8 @@ def _request_shutdown(grace: int, message: str) -> int:
     return int(advapi.InitiateShutdownW(None, message, grace, 0x8, 0x80000000))
 
 
-def _shut_down_windows() -> None:
-    code = _request_shutdown(SHUTDOWN_GRACE_SECONDS, "medicina-naturista: sursele sunt gata")
+def _shut_down_windows(message: str = "medicina-naturista: sursele sunt gata") -> None:
+    code = _request_shutdown(SHUTDOWN_GRACE_SECONDS, message)
     if code:
         logger.error("computer_shutdown_failed code=%s", code)
     else:
@@ -1828,9 +1901,23 @@ def _clear_stop_file() -> None:
 # The body of POST /knowledge/start ({"levels", "paused", "confirm_removal", "sizes", "caution"}) and
 # /knowledge/stop ({"levels"}): distinct levels 0-9 and the formula 10, and the sizes of some of the levels started
 # ({"1": 2000}, each at least 1); anything else is refused.
+def parse_shutdown(body: bytes) -> bool:
+    try:
+        data = json.loads(body or b"{}")
+    except ValueError:
+        raise AgentError(400, "BAD_REQUEST") from None
+    if (
+        not isinstance(data, dict)
+        or set(data) != {"shutdown"}
+        or not isinstance(data["shutdown"], bool)
+    ):
+        raise AgentError(400, "BAD_REQUEST")
+    return data["shutdown"]
+
+
 def parse_knowledge(
     body: bytes, *, start: bool
-) -> tuple[tuple[int, ...], bool, bool, dict[int, int], bool]:
+) -> tuple[tuple[int, ...], bool, bool, dict[int, int], bool, bool | None]:
     try:
         data = json.loads(body or b"{}")
     except ValueError:
@@ -1841,11 +1928,13 @@ def parse_knowledge(
         "confirm_removal",
         "sizes",
         "caution",
+        "shutdown",
     }:
         raise AgentError(400, "BAD_REQUEST")
     levels, paused = data.get("levels"), data.get("paused", False)
     confirm_removal = data.get("confirm_removal", False)
     caution = data.get("caution", False)
+    shutdown = data.get("shutdown")
     sizes = _parse_sizes(data.get("sizes", {}), levels)
     valid = (
         isinstance(levels, list)
@@ -1856,11 +1945,12 @@ def parse_knowledge(
         and isinstance(paused, bool)
         and isinstance(confirm_removal, bool)
         and isinstance(caution, bool)
-        and (start or not {"paused", "confirm_removal", "sizes", "caution"} & set(data))
+        and (shutdown is None or isinstance(shutdown, bool))
+        and (start or not {"paused", "confirm_removal", "sizes", "caution", "shutdown"} & set(data))
     )
     if not valid or not isinstance(levels, list):
         raise AgentError(400, "BAD_REQUEST")
-    return tuple(sorted(levels)), paused, confirm_removal, sizes, caution
+    return tuple(sorted(levels)), paused, confirm_removal, sizes, caution, shutdown
 
 
 def _parse_sizes(raw: Any, levels: Any) -> dict[int, int]:
@@ -2084,6 +2174,7 @@ def _handler(
                 "/ollama/release",
                 "/knowledge/start",
                 "/knowledge/stop",
+                "/knowledge/shutdown",
                 "/ingest/start",
             }
             if self.path in with_body:
@@ -2099,6 +2190,8 @@ def _handler(
                     )
                 if self.path == "/ingest/start":
                     return self._dispatch(lambda: knowledge.ingest.start(parse_ingest(body)))
+                if self.path == "/knowledge/shutdown":
+                    return self._dispatch(lambda: knowledge.set_shutdown(parse_shutdown(body)))
                 if self.path == "/knowledge/stop":
                     return self._dispatch(
                         lambda: knowledge.stop(parse_knowledge(body, start=False)[0])

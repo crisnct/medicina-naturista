@@ -942,6 +942,10 @@ export interface LearningState {
   externalBuild: boolean;
   pausedForReport: boolean;
   queue: number[];
+  // "Shut the computer down when the learning ends", and the seconds left of the countdown that follows
+  // the end of the last level (null while it does not count down).
+  shutdown: boolean;
+  shutdownSeconds: number | null;
   // `log`: what a failed process wrote since it started, for a failure before its run existed.
   lastExit: { level?: number; outcome?: string; exitCode?: number | null; error?: string | null; log?: string | null; finishedUtc?: string } | null;
   levels: LearningLevelState[];
