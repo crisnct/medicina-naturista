@@ -5,6 +5,7 @@ import { GeneratePanel } from "./GeneratePanel";
 import { DownloadPanel } from "./DownloadPanel";
 import { HerbConditionsPanel } from "./HerbConditionsPanel";
 import { KnowledgeLevelPanel } from "./KnowledgeLevelPanel";
+import { SubstanceCompositionPanel } from "./SubstanceCompositionPanel";
 import { SubstanceMicrobePanel } from "./SubstanceMicrobePanel";
 import { DoctorAvatar } from "./DoctorAvatar";
 import type { GenerationFeedback } from "../lib/generationFeedback";
@@ -53,6 +54,8 @@ export function MessageBubble({
       );
     case "knowledge_level":
       return <div className="message-wrap bot unwrapped"><KnowledgeLevelPanel message={message} /></div>;
+    case "substance_composition":
+      return <div className="message-wrap bot unwrapped"><SubstanceCompositionPanel message={message} /></div>;
     case "substance_microbes":
       return <div className="message-wrap bot unwrapped"><SubstanceMicrobePanel message={message} /></div>;
     case "fragments":

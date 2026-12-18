@@ -308,29 +308,76 @@ def _composition_lines(connection: Connection, run_id: int, herb_id: int) -> lis
             part=part_text(row.part),
             amount=range_text(row.percent_min, row.percent_max),
         )
-        activities = [] if restricted() else list(row.activities)
+        activities = _activities_text(row.activities)
         if activities:
-            text += tr(
-                "conversation.knowledge_dossier_substance_activities",
-                activities="; ".join(
-                    activity_text(str(entry["activity"]))
-                    + "".join(f" ({effect})" for effect in effect_texts(entry.get("effects")))
-                    for entry in activities
-                ),
-            )
+            text += tr("conversation.knowledge_dossier_substance_activities", activities=activities)
         lines.append(text)
     return lines
 
 
-def _composition_text(name: str, lines: list[str]) -> str:
-    return "\n".join(
-        [
-            tr("conversation.substance_level_product_title", name=name),
-            "",
-            tr("conversation.knowledge_dossier_composition_note"),
-            *(f"– {line}" for line in lines),
-        ]
+# The activities both answers gave, with their laboratory concentrations; empty outside the full
+# source scope.
+def _activities_text(activities: tuple[dict[str, Any], ...]) -> str:
+    if restricted():
+        return ""
+    return "; ".join(
+        activity_text(str(entry["activity"]))
+        + "".join(f" ({effect})" for effect in effect_texts(entry.get("effects")))
+        for entry in activities
     )
+
+
+# The chat panel of "nivelul L8 despre <produs>", laid out like the other levels' panels: one card
+# per substance with its answers badge, its content and, in the full source scope, its activities.
+def _composition_panel(
+    connection: Connection, run_id: int, herb_id: int, name: str
+) -> dict[str, Any]:
+    rows = composition(connection, run_id, herb_id)
+    # The activity filter lists only the activities some substance of the product has (none
+    # outside the full source scope, where no activity is shown).
+    held = {
+        str(entry["activity"]): sum(
+            1
+            for row in rows
+            if any(item["activity"] == entry["activity"] for item in row.activities)
+        )
+        for row in rows
+        for entry in row.activities
+    }
+    return {
+        "kind": "substance_composition",
+        "role": "assistant",
+        "title": tr("conversation.substance_level_product_panel_title", name=name),
+        "note": tr("conversation.knowledge_dossier_composition_note"),
+        "activities": []
+        if restricted()
+        else [
+            {"key": key, "label": activity_text(key), "count": held[key]}
+            for key in ACTIVITY_LABELS
+            if key in held
+        ],
+        "items": [
+            {
+                "text": tr(
+                    "conversation.substance_level_item",
+                    name=_name(row.name_ro, row.name_en),
+                    part=part_text(row.part),
+                    amount=range_text(row.percent_min, row.percent_max),
+                ),
+                "answers": tr(
+                    "conversation.substance_level_answers_both"
+                    if row.counted
+                    else "conversation.substance_level_answers_one"
+                ),
+                "counted": row.counted,
+                "activities": _activities_text(row.activities),
+                "activityKeys": []
+                if restricted()
+                else [str(entry["activity"]) for entry in row.activities],
+            }
+            for row in rows
+        ],
+    }
 
 
 # The composition section of a product's card ("la ce e bun usturoiul"): the lines of "nivelul L8
@@ -355,7 +402,7 @@ def product_composition(herb_id: int) -> list[str]:
 # What the chat answers to "nivelul L8" (the level keeps its data in its own tables, so it has no
 # pages): without a subject the figures of the published run and how to ask further; with a product
 # its composition. None when no level 8 run is published.
-def substance_knowledge(subject: str | None) -> str | None:
+def substance_knowledge(subject: str | None) -> str | dict[str, Any] | None:
     try:
         with (
             db.get_pool().connection(timeout=remaining_timeout(5.0)) as connection,
@@ -373,10 +420,10 @@ def substance_knowledge(subject: str | None) -> str | None:
                 if len(herbs) != 1:
                     return tr("conversation.substance_level_product_unknown", name=subject)
                 name = _name(herbs[0].ro, herbs[0].en or herbs[0].latin or herbs[0].ro)
-                lines = _composition_lines(connection, run_id, herbs[0].id)
-                if not lines:
+                panel = _composition_panel(connection, run_id, herbs[0].id, name)
+                if not panel["items"]:
                     return tr("conversation.substance_level_product_empty", name=name)
-                return _composition_text(name, lines)
+                return panel
             asked, with_data, substances = run_figures(connection, run_id)
             by_activity = {} if restricted() else activity_counts(connection, run_id)
     except (psycopg.Error, PoolTimeout):

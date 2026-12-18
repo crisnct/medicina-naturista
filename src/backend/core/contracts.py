@@ -680,7 +680,7 @@ ListActiveSubstancesTop = Callable[[int], list[ActiveSubstanceCount] | None]
 ListSubstanceContentTop = Callable[[int, str], tuple[str | None, list[SubstanceTopProduct]] | None]
 # The chat's answer to a request for level 8, optionally about a product; None when no level 8 run
 # is published.
-LookupSubstanceKnowledge = Callable[[str | None], str | None]
+LookupSubstanceKnowledge = Callable[[str | None], str | dict[str, Any] | None]
 
 
 class SubstanceMicrobeKindCount(TypedDict):

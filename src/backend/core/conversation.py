@@ -902,12 +902,16 @@ class ConversationService:
             with operation_budget(self.budget(operation)):
                 answer = self.substance_knowledge(request.subject)
             self.store.checkpoint(operation)
-            notices.append(
-                text_message(
-                    "assistant",
-                    answer or tr("conversation.knowledge_level_not_built", level=SUBSTANCES_LEVEL),
+            if isinstance(answer, dict):
+                notices.append(answer)
+            else:
+                notices.append(
+                    text_message(
+                        "assistant",
+                        answer
+                        or tr("conversation.knowledge_level_not_built", level=SUBSTANCES_LEVEL),
+                    )
                 )
-            )
             return self._commit_route(operation, notices)
         # Level 9 (the administrator's, the request is only recognized in the full scope) keeps its
         # data in its own tables too, and its panel pages through its own endpoint.

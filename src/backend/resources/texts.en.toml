@@ -378,6 +378,9 @@ knowledge_query_notice = "“{query}” is not a recognised condition or product
 knowledge_search_label = "Search the text"
 knowledge_search_title_label = "Search the titles"
 knowledge_search_button = "Search"
+substance_filter_answers = "Answers"
+substance_filter_activity = "Activity"
+substance_filter_search = "Search substance"
 knowledge_loading = "Loading knowledge…"
 knowledge_error = "The knowledge could not be loaded. Please try again."
 # Parameters: visible_count, total_count
@@ -1446,7 +1449,11 @@ substance_level_activity = "– {activity} activity: {count} substances"
 substance_level_hint = "For a product's composition, write: **level L8 about peppermint**."
 substance_level_hint_top = "For a top by an activity, write: **top 20 antibacterial plants** (or anti-inflammatory, antiviral, antifungal, anticancer)."
 # Parameters: name
-substance_level_product_title = "### Composition of {name} (level L8)"
+substance_level_product_panel_title = "Composition of {name} (level L8)"
+# Parameters: amount, name, part
+substance_level_item = "{name} ({part}): {amount}%"
+substance_level_answers_both = "2 of 2"
+substance_level_answers_one = "1 of 2"
 # Parameters: name
 substance_level_product_empty = "Level L8 has no data about {name}."
 # Parameters: name

@@ -471,7 +471,18 @@ export interface SubstanceMicrobeFilters {
   query: string | null;
 }
 
-export type ChatMessage = TextMessage | AppNoticeMessage | FragmentsMessage | GenerateMessage | DownloadMessage | HerbConditionsMessage | KnowledgeLevelMessage | SubstanceMicrobesMessage;
+// Level 8's composition of one product: the texts are already in the session's language.
+export interface SubstanceCompositionMessage extends MessageIdentity {
+  kind: "substance_composition";
+  role: "assistant";
+  title: string;
+  note: string;
+  // The activities some substance has, for the filter (empty outside the full source scope).
+  activities: { key: string; label: string; count: number }[];
+  items: { text: string; answers: string; counted: boolean; activities: string; activityKeys: string[] }[];
+}
+
+export type ChatMessage = TextMessage | AppNoticeMessage | FragmentsMessage | GenerateMessage | DownloadMessage | HerbConditionsMessage | KnowledgeLevelMessage | SubstanceMicrobesMessage | SubstanceCompositionMessage;
 
 export interface CategoryNode {
   id: string;

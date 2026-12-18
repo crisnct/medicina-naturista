@@ -3428,3 +3428,30 @@ description: chronological action log per session, consolidated weekly
 | 21:55 | Edited src/backend/core/text_contract.py | 3→4 lines | ~27 |
 | 21:56 | Edited src/backend/resources/texts.ro.toml | inline fix | ~6 |
 | 21:56 | Edited src/backend/resources/texts.en.toml | inline fix | ~6 |
+
+## Session: 2026-12-18 22:43
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 22:46 | Edited src/backend/ai/herb_substance_view.py | modified _composition_lines() | ~688 |
+| 22:46 | Edited src/backend/ai/herb_substance_view.py | inline fix | ~22 |
+| 22:46 | Edited src/backend/ai/herb_substance_view.py | 4→4 lines | ~68 |
+| 22:46 | Edited src/backend/core/contracts.py | inline fix | ~23 |
+| 22:46 | Edited src/backend/core/conversation.py | modified isinstance() | ~135 |
+| 22:46 | Edited src/backend/resources/texts.ro.toml | expanded (+6 lines) | ~93 |
+| 22:46 | Edited src/backend/resources/texts.en.toml | expanded (+6 lines) | ~87 |
+| 22:46 | Edited src/backend/core/text_contract.py | 1→5 lines | ~86 |
+| 22:47 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
+| 22:47 | Edited src/backend/resources/texts.en.toml | — | ~0 |
+| 22:47 | Edited src/backend/core/text_contract.py | — | ~0 |
+| 22:47 | Edited src/frontend/api/types.ts | expanded (+9 lines) | ~158 |
+| 22:47 | Created src/frontend/components/SubstanceCompositionPanel.tsx | — | ~312 |
+| 22:47 | Edited src/frontend/components/MessageBubble.tsx | 1→3 lines | ~51 |
+| 22:47 | Edited src/frontend/components/MessageBubble.tsx | added 1 import(s) | ~40 |
+| 23:08 | Edited src/backend/resources/texts.ro.toml | 2→5 lines | ~43 |
+| 23:08 | Edited src/backend/resources/texts.en.toml | 2→5 lines | ~42 |
+| 23:08 | Edited src/backend/core/text_contract.py | 2→5 lines | ~53 |
+| 23:09 | Edited src/backend/ai/herb_substance_view.py | modified str() | ~264 |
+| 23:09 | Edited src/backend/ai/herb_substance_view.py | 4→7 lines | ~74 |
+| 23:09 | Edited src/frontend/api/types.ts | 2→4 lines | ~80 |
+| 23:09 | Created src/frontend/components/SubstanceCompositionPanel.tsx | — | ~1163 |

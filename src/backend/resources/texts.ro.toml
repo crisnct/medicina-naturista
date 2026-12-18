@@ -393,6 +393,9 @@ knowledge_query_notice = "„{query}” nu este o afecțiune sau un produs recun
 knowledge_search_label = "Caută în text"
 knowledge_search_title_label = "Caută în titlu"
 knowledge_search_button = "Caută"
+substance_filter_answers = "Răspunsuri"
+substance_filter_activity = "Activitate"
+substance_filter_search = "Caută substanța"
 knowledge_loading = "Se încarcă cunoștințele…"
 knowledge_error = "Cunoștințele nu au putut fi încărcate. Încercați din nou."
 # Parameters: visible_count, total_count
@@ -1480,7 +1483,11 @@ substance_level_activity = "– activitate {activity}: {count} substanțe"
 substance_level_hint = "Pentru compoziția unui produs, scrieți: **nivelul L8 despre mentă**."
 substance_level_hint_top = "Pentru un top după o activitate, scrieți: **top 20 plante antibacteriene** (sau antiinflamatoare, antivirale, antifungice, anticancerigene)."
 # Parameters: name
-substance_level_product_title = "### Compoziția produsului {name} (nivelul L8)"
+substance_level_product_panel_title = "Compoziția produsului {name} (nivelul L8)"
+# Parameters: amount, name, part
+substance_level_item = "{name} ({part}): {amount}%"
+substance_level_answers_both = "2 din 2"
+substance_level_answers_one = "1 din 2"
 # Parameters: name
 substance_level_product_empty = "Nivelul L8 nu are date despre {name}."
 # Parameters: name
