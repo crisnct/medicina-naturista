@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-18T07:17:39.491Z",
+    "lastScanned": "2026-12-18T07:21:28.845Z",
     "fileCount": 1064,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "b9f4965541d574aa807cbb561c69234bebada08924db3837f31ce5190d6a0fce",
-    "storeUpdatedAt": "2026-12-18T07:17:39.505Z",
-    "rootHash": "3623fd3c459cd2a9"
+    "renderedHash": "73146ee71441748a5e4d8aec5944eddc542964a206d8d049e63adf7c2299aabf",
+    "storeUpdatedAt": "2026-12-18T07:21:28.858Z",
+    "rootHash": "b87bf67dbada8b83"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -170,11 +170,11 @@
     },
     "src/frontend/styles.css": {
       "description": "Styles: 85 rules, 22 vars",
-      "tokens": 30420,
-      "hash": "7766cdfc611f75f8",
-      "size": 106471,
-      "mtimeMs": 1797578259229.077,
-      "updatedAt": "2026-12-18T07:17:39.490Z",
+      "tokens": 30424,
+      "hash": "05dfca95b77d87f8",
+      "size": 106485,
+      "mtimeMs": 1797578488577.3064,
+      "updatedAt": "2026-12-18T07:21:28.844Z",
       "source": "hook"
     },
     "src/backend/core/texts.py": {
@@ -16516,11 +16516,11 @@
     },
     "src/frontend/components/LearningControl.tsx": {
       "description": "STATUS_LABELS",
-      "tokens": 17290,
-      "hash": "c2a8447a3ed3bcba",
-      "size": 60534,
-      "mtimeMs": 1797578258429.2302,
-      "updatedAt": "2026-12-18T07:17:38.734Z",
+      "tokens": 17375,
+      "hash": "7713661373cc42ee",
+      "size": 60831,
+      "mtimeMs": 1797578447706.5393,
+      "updatedAt": "2026-12-18T07:20:48.780Z",
       "source": "hook",
       "symbols": [
         {
@@ -16688,50 +16688,50 @@
           "name": "LanguageLine",
           "kind": "fn",
           "startLine": 385,
-          "endLine": 432,
-          "tokens": 685
+          "endLine": 435,
+          "tokens": 732
         },
         {
           "name": "levelTasks",
           "kind": "fn",
-          "startLine": 433,
-          "endLine": 437,
+          "startLine": 436,
+          "endLine": 440,
           "tokens": 75
         },
         {
           "name": "currentTask",
           "kind": "fn",
-          "startLine": 438,
-          "endLine": 450,
+          "startLine": 441,
+          "endLine": 453,
           "tokens": 188
         },
         {
           "name": "capitalize",
           "kind": "fn",
-          "startLine": 451,
-          "endLine": 454,
+          "startLine": 454,
+          "endLine": 457,
           "tokens": 76
         },
         {
           "name": "useStepEta",
           "kind": "fn",
-          "startLine": 455,
-          "endLine": 474,
+          "startLine": 458,
+          "endLine": 477,
           "tokens": 256
         },
         {
           "name": "LevelProgress",
           "kind": "fn",
-          "startLine": 475,
-          "endLine": 530,
+          "startLine": 478,
+          "endLine": 533,
           "tokens": 836
         },
         {
           "name": "LevelRow",
           "kind": "fn",
-          "startLine": 531,
-          "endLine": 1201,
-          "tokens": 9541
+          "startLine": 534,
+          "endLine": 1207,
+          "tokens": 9577
         }
       ]
     },
@@ -32857,11 +32857,11 @@
     },
     "aiWork/learning-table-preview/main.tsx": {
       "description": "Preview of the real LearningPanel (levels L0-L8 and f(x)) with a mocked API.",
-      "tokens": 847,
-      "hash": "b27aa7d456c1235d",
-      "size": 2964,
-      "mtimeMs": 1797577331051.0012,
-      "updatedAt": "2026-12-18T07:02:11.346Z",
+      "tokens": 887,
+      "hash": "1d4b8f89b89dc21a",
+      "size": 3102,
+      "mtimeMs": 1797578455766.0093,
+      "updatedAt": "2026-12-18T07:20:56.757Z",
       "source": "hook",
       "symbols": [
         {
@@ -32882,14 +32882,14 @@
           "name": "level",
           "kind": "fn",
           "startLine": 23,
-          "endLine": 41,
-          "tokens": 330
+          "endLine": 42,
+          "tokens": 369
         },
         {
           "name": "json",
           "kind": "fn",
-          "startLine": 42,
-          "endLine": 57,
+          "startLine": 43,
+          "endLine": 58,
           "tokens": 205
         }
       ]

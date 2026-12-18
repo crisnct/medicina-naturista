@@ -2736,3 +2736,8 @@ description: chronological action log per session, consolidated weekly
 | 09:17 | Edited src/frontend/components/LearningControl.tsx | 5 → 4 | ~18 |
 | 09:17 | Edited src/frontend/components/LearningControl.tsx | 5 → 4 | ~26 |
 | 09:17 | Edited src/frontend/styles.css | modified container() | ~84 |
+| 09:20 | Edited src/frontend/components/LearningControl.tsx | CSS: outdatedShownAbove | ~40 |
+| 09:20 | Edited src/frontend/components/LearningControl.tsx | 2→3 lines | ~65 |
+| 09:20 | Edited src/frontend/components/LearningControl.tsx | 1→4 lines | ~68 |
+| 09:20 | Edited aiWork/learning-table-preview/main.tsx | CSS: outdated, outdated, outdated | ~82 |
+| 09:21 | Edited src/frontend/styles.css | inline fix | ~25 |

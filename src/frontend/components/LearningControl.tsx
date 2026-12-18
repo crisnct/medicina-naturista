@@ -382,7 +382,9 @@ function stateError(error: unknown): string {
   return error instanceof ApiError && error.code ? error.message : tr("interface.learning_state_failed");
 }
 
-function LanguageLine({ item, level }: { item: LearningLanguageState; level: number }) {
+function LanguageLine({ item, level, outdatedShownAbove }: {
+  item: LearningLanguageState; level: number; outdatedShownAbove: boolean;
+}) {
   const language = item.language.toUpperCase();
   const parts = [
     item.published
@@ -401,7 +403,8 @@ function LanguageLine({ item, level }: { item: LearningLanguageState; level: num
   if (item.runStatus && UNFINISHED_RUNS.has(item.runStatus) && item.unitsTotal && item.unitsDone !== null) {
     parts.push(tr(LEVEL_UNITS[level] ?? "interface.learning_units", { done: number(item.unitsDone), total: number(item.unitsTotal) }));
   }
-  if (item.outdated.length > 0) parts.push(outdatedText(item.outdated));
+  // The outdated reasons of a published level are already in the line over its languages.
+  if (item.outdated.length > 0 && !outdatedShownAbove) parts.push(outdatedText(item.outdated));
   // The publication on the first line; the units and the outdated reasons after the build's lines.
   const [published, ...details] = parts;
   const lines = [...built, ...(details.length > 0 ? [details.join(" · ")] : [])];
@@ -605,7 +608,10 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop, onWar
         {level.level === 0 && <PendingSources sources={state.pendingSources} />}
         {level.implemented && (
           <ul className="learning-languages">
-            {level.languages.map((item) => <LanguageLine key={item.language} item={item} level={level.level} />)}
+            {level.languages.map((item) => (
+              <LanguageLine key={item.language} item={item} level={level.level}
+                outdatedShownAbove={level.status === "published" && level.outdated.length > 0} />
+            ))}
           </ul>
         )}
         {(level.status === "stopped" || level.status === "failed") && (

@@ -2364,7 +2364,7 @@ p.source-important {
 /* The status column keeps room to read: the others do not take all the width. */
 .learning-table-levels tbody tr > :nth-child(2) { min-width: 175px; }
 /* Wide enough for "L0" and its label on one line. */
-.learning-table-levels tbody .learning-level-cell { min-width: 155px; }
+.learning-table-levels tbody .learning-level-cell { width: 150px; min-width: 150px; }
 /* The status label sits on the same line as the level number, with a gap; the name goes under them. */
 .learning-level-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-bottom: 4px; }
 .learning-level-cell .learning-status { margin: 0; }

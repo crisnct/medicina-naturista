@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T07:17:39.491Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T07:21:28.845Z
 > Files: 1064 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -695,7 +695,7 @@
 ## aiWork/learning-table-preview/
 
 - `index.html` — Learning table preview (~89 tok)
-- `main.tsx` — Preview of the real LearningPanel (levels L0-L8 and f(x)) with a mocked API. (~847 tok)
+- `main.tsx` — Preview of the real LearningPanel (levels L0-L8 and f(x)) with a mocked API. (~887 tok)
 
 ## aiWork/memory-eval/
 
@@ -1269,7 +1269,7 @@
 - `index.html` — __APP_TITLE__ (~135 tok)
 - `main.tsx` — queryClient (~373 tok)
 - `setupTests.ts` — Declares __APP_TEST_TEXTS__ (~220 tok)
-- `styles.css` — Styles: 85 rules, 22 vars (~30420 tok)
+- `styles.css` — Styles: 85 rules, 22 vars (~30424 tok)
 - `vite.config.ts` — / <reference types="vitest/config" /> (~1210 tok)
 - `zz_tmp_app.test.tsx` — node (~996 tok)
 
@@ -1306,7 +1306,7 @@
 - `HostUsage.tsx` — gigabytes (~545 tok)
 - `KnowledgeLevelPanel.tsx` — KIND_LABELS (~5380 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)
-- `LearningControl.tsx` — STATUS_LABELS (~17290 tok)
+- `LearningControl.tsx` — STATUS_LABELS (~17375 tok)
 - `LearningNoticeBanner.tsx` — FORMULA_LEVEL (~2007 tok)
 - `LegalLinks.tsx` — Links to the two legal pages. They open in a new tab so that the consent screen and the (~187 tok)
 - `LegalPage.tsx` — Items (~430 tok)
