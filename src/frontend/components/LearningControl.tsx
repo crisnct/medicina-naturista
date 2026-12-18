@@ -364,12 +364,7 @@ function DatasetChoice({ level, label, dataset, choice, locked, showPublished, o
   );
 }
 
-// The dataset column, and the command cell. On a phone the column is hidden and the choice sits
-// above the command, so the table keeps the width it had with the model column hidden.
-function DatasetCell(props: DatasetProps) {
-  return <td className="learning-dataset"><DatasetChoice {...props} /></td>;
-}
-
+// The command cell: the dataset choice sits above the command (the table has no dataset column).
 function CommandCell({ dataset, children }: { dataset: DatasetProps | null; children: ReactNode }) {
   return (
     <td className="learning-command-cell">
@@ -660,7 +655,6 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop, onWar
         ) : level.loop ? null : "—"}
         {level.loop && <LoopFigures loop={level.loop} />}
       </td>
-      {dataset ? <DatasetCell {...dataset} /> : <td className="learning-dataset">—</td>}
       <CommandCell dataset={dataset}>
         {command}
         {level.level === 2 && !working && level.status !== "queued" && (
@@ -869,7 +863,6 @@ function FormulaRow({ formula, state, busy, choice, onChoose, onStart, onStop, o
         {formula.status === "stopped" && <ResumeNote level={FORMULA_LEVEL} dataset={formula.dataset} choice={choice} />}
       </td>
       <td>{working ? <LevelProgress level={formulaAsLevel(formula)} /> : "—"}</td>
-      <DatasetCell {...dataset} />
       <CommandCell dataset={dataset}>{command}</CommandCell>
     </tr>
   );
@@ -1047,7 +1040,6 @@ export function LearningPanel() {
                   <th scope="col">{tr("interface.learning_column_level")}</th>
                   <th scope="col">{tr("interface.learning_column_status")}</th>
                   <th scope="col" className="learning-progress-column">{tr("interface.learning_column_progress")}</th>
-                  <th scope="col" className="learning-dataset">{tr("interface.learning_column_dataset")}</th>
                   <th scope="col">{tr("interface.learning_column_command")}</th>
                 </tr>
               </thead>
@@ -1056,12 +1048,12 @@ export function LearningPanel() {
                   <Fragment key={level.level}>
                     {level.level === 8 && (
                       <tr className="learning-continue-table-row">
-                        <td colSpan={5}>{continueControl}</td>
+                        <td colSpan={4}>{continueControl}</td>
                       </tr>
                     )}
                     {level.level === 8 && (
                       <tr className="learning-separator" aria-hidden="true">
-                        <td colSpan={5}><div className="learning-separator-line" /></td>
+                        <td colSpan={4}><div className="learning-separator-line" /></td>
                       </tr>
                     )}
                     <LevelRow level={level} state={state} busy={busy}

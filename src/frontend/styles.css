@@ -2528,15 +2528,9 @@ p.source-important {
 .learning-dataset select:disabled, .learning-dataset-inline select:disabled { opacity: .65; cursor: default; }
 .learning-dataset-published { display: block; margin-top: 4px; font-size: 11px; color: var(--nature-muted); }
 .learning-level-cell[title] { cursor: help; }
-.learning-dataset-inline { display: none; }
-/* In a narrow card the dataset choice moves above the command (CommandCell), so the table keeps its
-   width; in a narrower one, a phone's, everything tightens, and the table scrolls sideways if it
-   still does not fit. */
-@container (max-width: 760px) {
-    .learning-table .learning-dataset { display: none; }
-    .learning-dataset-inline { display: block; margin-bottom: 6px; }
-    .learning-dataset-inline select { width: 150px; }
-}
+/* The dataset choice sits at the top of the command cell, above the start button. In a narrow card,
+   a phone's, everything tightens, and the table scrolls sideways if it still does not fit. */
+.learning-dataset-inline { display: block; margin-bottom: 6px; }
 @container (max-width: 560px) {
     .learning-level { font-size: 20px; }
     .learning-table-levels tbody tr > :nth-child(2) { min-width: 0; }

@@ -2729,3 +2729,10 @@ description: chronological action log per session, consolidated weekly
 | 09:14 | Edited src/frontend/components/LearningControl.tsx | 2→7 lines | ~99 |
 | 09:14 | Edited src/frontend/components/LearningControl.tsx | CSS: checkbox, undefined | ~191 |
 | 09:14 | Edited src/frontend/styles.css | CSS: padding, border-radius, margin | ~61 |
+| 09:17 | Edited src/frontend/components/LearningControl.tsx | DatasetCell() → command() | ~34 |
+| 09:17 | Edited src/frontend/components/LearningControl.tsx | — | ~0 |
+| 09:17 | Edited src/frontend/components/LearningControl.tsx | — | ~0 |
+| 09:17 | Edited src/frontend/components/LearningControl.tsx | — | ~0 |
+| 09:17 | Edited src/frontend/components/LearningControl.tsx | 5 → 4 | ~18 |
+| 09:17 | Edited src/frontend/components/LearningControl.tsx | 5 → 4 | ~26 |
+| 09:17 | Edited src/frontend/styles.css | modified container() | ~84 |
