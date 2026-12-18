@@ -78,6 +78,7 @@ export function Composer({
             ? [
               { label: tr("interface.example_top_antibacterial_label"), text: tr("interface.example_top_antibacterial_query") },
               { label: tr("interface.example_top_microbe_label"), text: tr("interface.example_top_microbe_query") },
+              { label: tr("interface.example_microbe_details_label"), text: tr("interface.example_microbe_details_query") },
             ]
             : []),
           { label: tr("interface.example_top_citral_label"), text: tr("interface.example_top_citral_query") },

@@ -188,6 +188,47 @@ def explicit_knowledge_request(message: str) -> KnowledgeRequest | None:
     return None
 
 
+# "Detalii despre Escherichia coli", "toate informatiile despre bacteria E. coli", "details about
+# Escherichia phage T4": everything the database holds about one microorganism, for the
+# administrator alone (plan 2026-12-18-detalii-despre-microorganism.md, D3). Normalized text; the
+# whole message is the request, so "spune-mi despre X" or "ce stii despre X" stay what they are. The
+# word for the kind in front of the name ("bacteria", "bacteriofagul") is dropped.
+_MICROBE_LEAD = (
+    r"(?:(?:the )?(?:bacteria|bacterium|bacteriei|bacteriile|bacteriofagul|bacteriofagului|fagul"
+    r"|fagului|bacteriophage|virusul|virusului|fungul|fungului|microorganismul|microorganismului"
+    r"|microorganism|germenul) )?"
+)
+_MICROBE_DETAILS = (
+    re.compile(
+        r"(?:(?:te|va) rog )?"
+        r"(?:(?:vreau|doresc|as vrea|da mi|dati mi|arata mi|aratati mi|afiseaza|afiseaza mi) )?"
+        r"(?:toate )?(?:detalii|detaliile|informatii|informatiile) despre "
+        + _MICROBE_LEAD
+        + r"(?P<name>[^;\n]{2,120})"
+    ),
+    re.compile(
+        r"(?:please )?"
+        r"(?:(?:i want|i d like|give me|show me|tell me) )?"
+        r"(?:all )?(?:the )?(?:details|information) (?:about|on) "
+        + _MICROBE_LEAD
+        + r"(?P<name>[^;\n]{2,120})"
+    ),
+)
+
+
+def explicit_microbe_details(message: str) -> str | None:
+    """The name a "details about <microorganism>" request wrote, or None. The catalog decides later
+    whether it is a microorganism (no catalog I/O here); no model decides anything."""
+    if restricted():
+        return None
+    normalized = _normalize(message)
+    for pattern in _MICROBE_DETAILS:
+        match = pattern.fullmatch(normalized)
+        if match is not None:
+            return " ".join(match["name"].split())
+    return None
+
+
 # A longer category phrase owns its span; a separate generic phrase still counts.
 def _top_categories(normalized: str) -> set[HerbCategory]:
     matches = [

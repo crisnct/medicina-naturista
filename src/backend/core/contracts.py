@@ -753,5 +753,45 @@ class MicrobeTop(TypedDict):
 
 # The substances with the highest score against one named microorganism (level 9), best first.
 ListMicrobeTop = Callable[[int, str], MicrobeTop]
+
+
+class MicrobeEdge(TypedDict):
+    relation: str
+    # in: the other node points at the microorganism ("ghimbir acts_against it"); out: it points at
+    # the other node ("it causes Cistita").
+    direction: Literal["in", "out"]
+    # The other node's name, without its kind prefix.
+    other: str
+    # The claims for the edge and those against it, summed over the nodes the microorganism has.
+    support: int
+    against: int
+
+
+class MicrobeDetails(TypedDict):
+    # Everything the database holds about one catalog microorganism except what the top of the
+    # substances against it already lists (level 9 and the phages of a bacterium).
+    name: str
+    kind: str
+    aliases: list[str]
+    # Phages only, in English as the reviewed list writes them; lifecycle is "temperate" or
+    # "unknown" (which does not mean lytic).
+    uses: list[str]
+    habitats: list[str]
+    note: str
+    lifecycle: str
+    # A phage's target bacteria, by name.
+    hosts: list[str]
+    # What the published level 3 says; empty without a published run or without a node.
+    edges: list[MicrobeEdge]
+    # The catalog conditions whose name holds the microorganism's name or an alias as whole words.
+    conditions: list[str]
+    # The level 6 connections and hypotheses whose chain passes through the node; None without a
+    # published level 6 run.
+    connections: int | None
+    hypotheses: int | None
+
+
+# Everything the database holds about one named microorganism; None when the name is none.
+LookupMicrobeDetails = Callable[[str], "MicrobeDetails | None"]
 # The level 8 composition of a product, one line per substance; empty when there is none.
 LookupProductComposition = Callable[[int], list[str]]

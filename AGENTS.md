@@ -440,7 +440,12 @@ aliases for the Windows lock.
   Level 9 is read by nothing else (no graph edge). The chat shows it only to the administrator: "Da-mi
   cunostintele de pe nivelul L9" opens `SubstanceMicrobePanel` (pages from `GET /api/substance-microbes`) and
   "Top 10 substante active impotriva <microorganism>" answers deterministically (`top_microbe`), the score-0
-  entries left out. Both are labelled as a model's unverified knowledge, never evidence.
+  entries left out. Both are labelled as a model's unverified knowledge, never evidence. "Detalii despre
+  <microorganism>" (administrator only, `explicit_microbe_details` then `ConversationService._route_microbe_details`,
+  data from `ai/microbe_details.py`) answers in one text message with the catalog sheet and aliases, the phages (of a
+  bacterium, or the sheet and bacteria of a phage), the level 3 facts, the catalog conditions that name it, the level 6
+  counts and last every level 9 substance as the top lists them; a name that is no catalog microorganism goes on as
+  before. There is a quick suggestion for it in the administrator's group of `Composer.tsx`.
 - Cost of the cloud requests (levels 8 and 9, plan 2026-12-18, migration `104`): `CloudBuild.send` writes one
   row of `knowledge_cloud_costs` per paid request, before the answer is validated (so an invalid answer counts;
   a refused one, HTTP 4xx/5xx, does not; an answer without `usage` only raises `unpriced_requests`). The prices,

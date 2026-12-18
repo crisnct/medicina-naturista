@@ -736,6 +736,8 @@ export const TEXT_PARAMETERS = {
   "interface.example_top_antibacterial_query": [],
   "interface.example_top_microbe_label": [],
   "interface.example_top_microbe_query": [],
+  "interface.example_microbe_details_label": [],
+  "interface.example_microbe_details_query": [],
   "interface.example_top_citral_label": [],
   "interface.example_top_citral_query": [],
   "interface.example_top_substances_label": [],

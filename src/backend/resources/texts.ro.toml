@@ -582,6 +582,8 @@ example_top_antibacterial_label = "🧪 Top 10 plante antibacteriene"
 example_top_antibacterial_query = "Top 10 plante antibacteriene"
 example_top_microbe_label = "🦠 Top 10 substanțe active împotriva Staphylococcus aureus"
 example_top_microbe_query = "Top 10 substanțe active împotriva Staphylococcus aureus"
+example_microbe_details_label = "🔬 Detalii despre Escherichia coli"
+example_microbe_details_query = "Detalii despre Escherichia coli"
 example_top_citral_label = "🍋 Top 10 plante cu citral"
 example_top_citral_query = "Top 10 plante cu cea mai mare concentrație de citral"
 example_top_substances_label = "🧬 Top 100 substanțe active"
@@ -1381,6 +1383,49 @@ phage_hosts_title = "{name} atacă: {hosts}."
 phage_hosts_none = "{name} este un bacteriofag din catalog, dar lista nu îi dă nicio bacterie-țintă din catalog."
 # Parameters: name
 phage_unknown = "Nu cunosc bacteriofagul {name}; scrie numele complet, de exemplu Escherichia phage T4."
+microbe_kind_phage = "bacteriofag"
+# Parameters: kind, name
+microbe_details_title = "### {name} ({kind})"
+# Parameters: aliases
+microbe_details_aliases = "Alte nume din cărți: {aliases}"
+# Parameters: items
+microbe_details_uses = "- Utilizări: {items}"
+# Parameters: items
+microbe_details_habitats = "- Habitat: {items}"
+# Parameters: value
+microbe_details_lifecycle = "- Ciclu: {value}"
+microbe_details_lifecycle_temperate = "temperat: se integrează în genomul bacteriei"
+microbe_details_lifecycle_unknown = "lista nu spune"
+# Parameters: note
+microbe_details_note = "- Notă: {note}"
+# Parameters: hosts
+microbe_details_hosts = "- Atacă: {hosts}"
+microbe_details_l3_title = "### Ce spun cărțile (nivelul 3)"
+microbe_details_claims_one = "o afirmație"
+# Parameters: count
+microbe_details_claims_many = "{count} afirmații"
+# Parameters: claims, name
+microbe_details_edge = "{name} ({claims})"
+# Parameters: against, claims, name
+microbe_details_edge_against = "{name} ({claims}, {against} contra)"
+# Parameters: entries, label
+microbe_details_edge_line = "{label}: {entries}"
+microbe_details_acts_against_in = "Acționează împotriva lui"
+microbe_details_causes_out = "Provoacă"
+microbe_details_contains_in = "Îl conțin, după cărți"
+microbe_details_contains_out = "Conține"
+microbe_details_form_of_in = "Forme ale lui"
+microbe_details_form_of_out = "Este o formă a"
+# Parameters: relation
+microbe_details_relation_other = "Altă relație ({relation})"
+# Parameters: name
+microbe_details_l3_sources = "Pentru surse scrie „nivelul L3 despre {name}”."
+# Parameters: count
+microbe_details_conditions_title = "### Afecțiuni din catalog care îl numesc ({count})"
+microbe_details_conditions_notice = "Potrivire de nume, nu o legătură stocată."
+microbe_details_l6_title = "### Nivelul 6"
+# Parameters: connections, hypotheses, name
+microbe_details_l6_text = "{connections} conexiuni și {hypotheses} ipoteze au un lanț care trece prin el. „nivelul L6 despre {name}” le arată doar pe cele care îl numesc în text."
 # Parameters: count, requested
 substance_list_available = "Sunt disponibile {count} substanțe din cele {requested} solicitate."
 # Parameters: name, position, products

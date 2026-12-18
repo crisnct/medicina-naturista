@@ -28,6 +28,7 @@ from backend.ai.message_classification import (
     MessageClassification,
     explicit_herb_top,
     explicit_knowledge_request,
+    explicit_microbe_details,
 )
 from backend.ai.report_validation import ValidatedReport, validate_report
 from backend.ai.search import ALL_SIGNALS, SearchSignals
@@ -50,9 +51,11 @@ from backend.core.contracts import (
     LoadReportRanking,
     LookupHerb,
     LookupKnowledgeLevel,
+    LookupMicrobeDetails,
     LookupProductComposition,
     LookupSubstanceKnowledge,
     LookupSubstanceMicrobes,
+    MicrobeDetails,
     MicrobeTop,
     ProfilePayload,
     RecommendReportOutput,
@@ -114,6 +117,20 @@ logger = logging.getLogger("naturist.conversation")
 _ROMANIA = ZoneInfo("Europe/Bucharest")
 # The number of products shown when the user picks a substance from a substances top.
 SUBSTANCE_SELECTION_TOP = 10
+# The details of a microorganism list every substance of level 9 that has a score (the user,
+# 2026-12-18): the most a top accepts.
+MAX_MICROBE_TOP = 10000
+# The (relation, direction) pairs of level 3 edges on a microorganism that have their own label.
+_MICROBE_EDGE_LABELS = frozenset(
+    {
+        ("acts_against", "in"),
+        ("causes", "out"),
+        ("contains", "in"),
+        ("contains", "out"),
+        ("form_of", "in"),
+        ("form_of", "out"),
+    }
+)
 
 
 def no_fragment_above_min_score() -> str:
@@ -355,6 +372,8 @@ class ConversationService:
     # chat opens and the top of the substances against one microorganism.
     substance_microbes: LookupSubstanceMicrobes | None = None
     top_microbe_substances: ListMicrobeTop | None = None
+    # "Detalii despre <microorganism>", the administrator's: what the database holds about one.
+    microbe_details: LookupMicrobeDetails | None = None
     product_composition: LookupProductComposition | None = None
     # Database safety messages of the recommended products; None leaves them out.
     report_herb_safety: LoadReportHerbSafety | None = None
@@ -678,6 +697,17 @@ class ConversationService:
                 self._clear_pending(routing)
                 routing.intent = "cunostinte"
                 return self._route_knowledge(operation, knowledge, notices)
+            # "Detalii despre <microorganism>" (the administrator's) also needs neither: a name the
+            # catalog does not know goes on exactly as before ("Detalii despre usturoi").
+            details = (
+                self._microbe_details_of(operation, routing.message)
+                if selected_herb is None and selected_substance is None
+                else None
+            )
+            if details is not None:
+                self._clear_pending(routing)
+                routing.intent = "top_plante"
+                return self._route_microbe_details(operation, details, notices)
             try:
                 self.store.checkpoint(operation)
                 with operation_budget(self.budget(operation)):
@@ -1156,6 +1186,81 @@ class ConversationService:
         notices.append(text_message("assistant", text))
         return self._commit_route(operation, notices)
 
+    # The numbered substances of a microorganism's top, the best first, with the label of a model's
+    # knowledge: the top of level 9 and the last block of the microorganism's details show the same
+    # list. A number sent afterwards picks a substance. `count` is what a top asked for, to say when
+    # fewer have a score; None for the details, which ask for all.
+    def _substance_lines(
+        self, operation: SessionOperation, found: MicrobeTop, count: int | None
+    ) -> list[str]:
+        entries = found["entries"]
+        kind = tr("conversation.microbe_kind_" + found["kind"])
+        if not entries:
+            return [tr("conversation.microbe_top_no_substances", name=found["name"], kind=kind)]
+        lines = [
+            tr(
+                "conversation.microbe_top_title",
+                count=len(entries),
+                name=found["name"],
+                kind=kind,
+            ),
+            tr("conversation.substance_ranking_selection_hint"),
+            "",
+            tr("conversation.microbe_top_notice"),
+        ]
+        operation.snapshot.routing.top_substance_choices = tuple(
+            entry["name_ro"] or entry["name_en"] for entry in entries
+        )
+        if count is not None and len(entries) < count:
+            lines.append(
+                tr("conversation.microbe_top_available", count=len(entries), requested=count)
+            )
+        for position, entry in enumerate(entries, 1):
+            label = entry["name_ro"] or entry["name_en"]
+            if entry["name_en"] and entry["name_en"].casefold() != label.casefold():
+                label = f"{label} ({entry['name_en']})"
+            lines.append(
+                tr(
+                    "conversation.microbe_top_entry",
+                    position=position,
+                    name=label[:1].upper() + label[1:],
+                    score=entry["score"],
+                )
+            )
+        return lines
+
+    # The bacteriophages that attack a bacterium, after a blank line; nothing for another kind.
+    @staticmethod
+    def _phage_lines(found: MicrobeTop) -> list[str]:
+        phages = found["phages"]
+        if not phages:
+            return []
+        lines = [
+            "",
+            tr(
+                "conversation.phage_top_title",
+                name=found["name"],
+                shown=len(phages),
+                total=found["phagesTotal"],
+            ),
+            tr("conversation.phage_notice"),
+        ]
+        # A dash, not a number: a number sent after the top picks a substance of the list above,
+        # never a phage.
+        for phage in phages:
+            lines.append(
+                tr(
+                    "conversation.phage_top_entry",
+                    name=phage["name"],
+                    hosts=tr("conversation.phage_hosts_one")
+                    if phage["hosts"] == 1
+                    else tr("conversation.phage_hosts_many", count=phage["hosts"]),
+                    temperate=tr("conversation.phage_temperate") if phage["temperate"] else "",
+                    note=tr("conversation.phage_note", note=phage["note"]) if phage["note"] else "",
+                )
+            )
+        return lines
+
     # The substances with the highest score against one microorganism (level 9, the administrator's):
     # the model's recollection of laboratory results, labelled so; a score of 0 never counts.
     def _route_microbe_top(
@@ -1176,79 +1281,163 @@ class ConversationService:
         elif status == "phage":
             text = self._phage_hosts_text(found)
         else:
-            entries = found["entries"]
-            kind = tr("conversation.microbe_kind_" + found["kind"])
-            if entries:
-                lines = [
-                    tr(
-                        "conversation.microbe_top_title",
-                        count=len(entries),
-                        name=found["name"],
-                        kind=kind,
-                    ),
-                    "",
-                    tr("conversation.microbe_top_notice"),
+            text = "\n".join(
+                [
+                    *self._substance_lines(operation, found, count),
+                    *self._phage_lines(found),
                 ]
-                lines.insert(1, tr("conversation.substance_ranking_selection_hint"))
-                operation.snapshot.routing.top_substance_choices = tuple(
-                    entry["name_ro"] or entry["name_en"] for entry in entries
-                )
-                if len(entries) < count:
-                    lines.append(
-                        tr(
-                            "conversation.microbe_top_available",
-                            count=len(entries),
-                            requested=count,
-                        )
-                    )
-                for position, entry in enumerate(entries, 1):
-                    label = entry["name_ro"] or entry["name_en"]
-                    if entry["name_en"] and entry["name_en"].casefold() != label.casefold():
-                        label = f"{label} ({entry['name_en']})"
-                    lines.append(
-                        tr(
-                            "conversation.microbe_top_entry",
-                            position=position,
-                            name=label[:1].upper() + label[1:],
-                            score=entry["score"],
-                        )
-                    )
-            else:
-                lines = [
-                    tr("conversation.microbe_top_no_substances", name=found["name"], kind=kind)
-                ]
-            phages = found["phages"]
-            if phages:
-                lines += [
-                    "",
-                    tr(
-                        "conversation.phage_top_title",
-                        name=found["name"],
-                        shown=len(phages),
-                        total=found["phagesTotal"],
-                    ),
-                    tr("conversation.phage_notice"),
-                ]
-                # A dash, not a number: a number sent after the top picks a substance of the list
-                # above, never a phage.
-                for phage in phages:
-                    lines.append(
-                        tr(
-                            "conversation.phage_top_entry",
-                            name=phage["name"],
-                            hosts=tr("conversation.phage_hosts_one")
-                            if phage["hosts"] == 1
-                            else tr("conversation.phage_hosts_many", count=phage["hosts"]),
-                            temperate=tr("conversation.phage_temperate")
-                            if phage["temperate"]
-                            else "",
-                            note=tr("conversation.phage_note", note=phage["note"])
-                            if phage["note"]
-                            else "",
-                        )
-                    )
-            text = "\n".join(lines)
+            )
         notices.append(text_message("assistant", text))
+        return self._commit_route(operation, notices)
+
+    # The catalog microorganism a "details about <name>" message names, or None when the message is
+    # no such request or the name is none of the catalog's.
+    def _microbe_details_of(
+        self, operation: SessionOperation, message: str
+    ) -> MicrobeDetails | None:
+        name = explicit_microbe_details(message)
+        if name is None or self.microbe_details is None:
+            return None
+        with operation_budget(self.budget(operation)):
+            details = self.microbe_details(name)
+        self.store.checkpoint(operation)
+        return details
+
+    # What level 3 says about the microorganism, grouped by relation: the other node and how many
+    # claims of the books stand for the edge (and against it).
+    @staticmethod
+    def _edge_lines(details: MicrobeDetails) -> list[str]:
+        if not details["edges"]:
+            return []
+        groups: dict[tuple[str, str], list[str]] = {}
+        for edge in details["edges"]:
+            claims = (
+                tr("conversation.microbe_details_claims_one")
+                if edge["support"] == 1
+                else tr("conversation.microbe_details_claims_many", count=edge["support"])
+            )
+            if edge["against"]:
+                entry = tr(
+                    "conversation.microbe_details_edge_against",
+                    name=edge["other"],
+                    claims=claims,
+                    against=edge["against"],
+                )
+            elif edge["support"]:
+                entry = tr("conversation.microbe_details_edge", name=edge["other"], claims=claims)
+            else:
+                # A "form of" edge states no claim of the books.
+                entry = edge["other"]
+            groups.setdefault((edge["relation"], edge["direction"]), []).append(entry)
+        lines = ["", tr("conversation.microbe_details_l3_title")]
+        for (relation, direction), entries in groups.items():
+            label = (
+                tr(f"conversation.microbe_details_{relation}_{direction}")
+                if (relation, direction) in _MICROBE_EDGE_LABELS
+                else tr("conversation.microbe_details_relation_other", relation=relation)
+            )
+            lines.append(
+                tr(
+                    "conversation.microbe_details_edge_line",
+                    label=label,
+                    entries=", ".join(entries),
+                )
+            )
+        lines.append(tr("conversation.microbe_details_l3_sources", name=details["name"]))
+        return lines
+
+    # The catalog conditions whose name holds the microorganism's, and the count of level 6 items
+    # whose chain passes through it: each block only when it has something to say.
+    @staticmethod
+    def _catalog_lines(details: MicrobeDetails) -> list[str]:
+        lines: list[str] = []
+        conditions = details["conditions"]
+        if conditions:
+            lines += [
+                "",
+                tr("conversation.microbe_details_conditions_title", count=len(conditions)),
+                tr("conversation.microbe_details_conditions_notice"),
+                *(f"- {condition}" for condition in conditions),
+            ]
+        connections, hypotheses = details["connections"] or 0, details["hypotheses"] or 0
+        if connections or hypotheses:
+            lines += [
+                "",
+                tr("conversation.microbe_details_l6_title"),
+                tr(
+                    "conversation.microbe_details_l6_text",
+                    connections=connections,
+                    hypotheses=hypotheses,
+                    name=details["name"],
+                ),
+            ]
+        return lines
+
+    # The sheet of a bacteriophage: the reviewed list's uses, habitats, life cycle and note, and the
+    # bacteria it attacks.
+    @staticmethod
+    def _phage_sheet_lines(details: MicrobeDetails) -> list[str]:
+        lines = [tr("conversation.phage_notice")]
+        if details["uses"]:
+            lines.append(tr("conversation.microbe_details_uses", items=", ".join(details["uses"])))
+        if details["habitats"]:
+            lines.append(
+                tr("conversation.microbe_details_habitats", items=", ".join(details["habitats"]))
+            )
+        lines.append(
+            tr(
+                "conversation.microbe_details_lifecycle",
+                value=tr("conversation.microbe_details_lifecycle_temperate")
+                if details["lifecycle"] == "temperate"
+                else tr("conversation.microbe_details_lifecycle_unknown"),
+            )
+        )
+        if details["note"]:
+            lines.append(tr("conversation.microbe_details_note", note=details["note"]))
+        lines.append(
+            tr("conversation.microbe_details_hosts", hosts=", ".join(details["hosts"]))
+            if details["hosts"]
+            else tr("conversation.phage_hosts_none", name=details["name"])
+        )
+        return lines
+
+    # "Detalii despre <microorganism>" (the administrator's, plan 2026-12-18-detalii-despre-
+    # microorganism.md): everything the database holds about one catalog microorganism in one
+    # message, the short blocks first and the substances of level 9 last, as the top shows them.
+    def _route_microbe_details(
+        self, operation: SessionOperation, details: MicrobeDetails, notices: list[dict[str, Any]]
+    ) -> dict[str, Any]:
+        lines = [
+            tr(
+                "conversation.microbe_details_title",
+                name=details["name"],
+                kind=tr("conversation.microbe_kind_" + details["kind"]),
+            )
+        ]
+        if details["aliases"]:
+            lines.append(
+                tr("conversation.microbe_details_aliases", aliases=", ".join(details["aliases"]))
+            )
+        if details["kind"] == "phage":
+            lines += self._phage_sheet_lines(details)
+        else:
+            if self.top_microbe_substances is None:
+                raise ApplicationError(
+                    "KNOWLEDGE_UNAVAILABLE", tr("errors.knowledge_unavailable"), 503
+                )
+            with operation_budget(self.budget(operation)):
+                top = self.top_microbe_substances(MAX_MICROBE_TOP, details["name"])
+            self.store.checkpoint(operation)
+            lines += self._phage_lines(top)
+            lines += self._edge_lines(details)
+            lines += self._catalog_lines(details)
+            if top["status"] == "not_built":
+                lines += ["", tr("conversation.knowledge_level_not_built", level=MICROBES_LEVEL)]
+            elif top["status"] == "no_data":
+                lines += ["", tr("conversation.microbe_top_no_data", name=top["name"])]
+            elif top["status"] == "ready":
+                lines += ["", *self._substance_lines(operation, top, None)]
+        notices.append(text_message("assistant", "\n".join(lines)))
         return self._commit_route(operation, notices)
 
     def _route_top_herbs(

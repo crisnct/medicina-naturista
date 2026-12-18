@@ -37,4 +37,9 @@ paths:
 - The phage targets (migration `103`, `microorganism_targets`) are not a level: a reviewed list, never asked of a
   model, never aged. Never add `microorganisms` rows for them (it changes `catalog_hash` and outdates level 3 and
   levels 4-7 after it); new columns and tables do not.
+- "Detalii despre <microorganism>" (plan 2026-12-18-detalii-despre-microorganism.md) is the administrator's alone
+  and only reads: `explicit_microbe_details` (full source scope only) names the microorganism, `microbe_details`
+  (`ai/microbe_details.py`) reads the catalog, the phage targets, the published level 3 edges (by name and aliases),
+  the catalog conditions whose name holds it and the count of level 6 items through its node; the substances come
+  from `list_microbe_top` asked for all, so the answer and "Top N ..." never differ. No migration, no level aged.
 - scikit-learn and scipy are build-only: import them lazily, the web process does not have them.

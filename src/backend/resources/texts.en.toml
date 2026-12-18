@@ -559,6 +559,8 @@ example_top_antibacterial_label = "🧪 Top 10 antibacterial plants"
 example_top_antibacterial_query = "Top 10 antibacterial plants"
 example_top_microbe_label = "🦠 Top 10 active substances against Staphylococcus aureus"
 example_top_microbe_query = "Top 10 active substances against Staphylococcus aureus"
+example_microbe_details_label = "🔬 Details about Escherichia coli"
+example_microbe_details_query = "Details about Escherichia coli"
 example_top_citral_label = "🍋 Top 10 plants with citral"
 example_top_citral_query = "Top 10 plants with the highest concentration of citral"
 example_top_substances_label = "🧬 Top 100 active substances"
@@ -1347,6 +1349,49 @@ phage_hosts_title = "{name} attacks: {hosts}."
 phage_hosts_none = "{name} is a bacteriophage of the catalog, but the list gives it no target bacterium of the catalog."
 # Parameters: name
 phage_unknown = "I do not know the bacteriophage {name}; write its full name, for example Escherichia phage T4."
+microbe_kind_phage = "bacteriophage"
+# Parameters: kind, name
+microbe_details_title = "### {name} ({kind})"
+# Parameters: aliases
+microbe_details_aliases = "Other names in the books: {aliases}"
+# Parameters: items
+microbe_details_uses = "- Uses: {items}"
+# Parameters: items
+microbe_details_habitats = "- Habitat: {items}"
+# Parameters: value
+microbe_details_lifecycle = "- Life cycle: {value}"
+microbe_details_lifecycle_temperate = "temperate: it integrates into the bacterium's genome"
+microbe_details_lifecycle_unknown = "the list does not say"
+# Parameters: note
+microbe_details_note = "- Note: {note}"
+# Parameters: hosts
+microbe_details_hosts = "- Attacks: {hosts}"
+microbe_details_l3_title = "### What the books say (level 3)"
+microbe_details_claims_one = "one claim"
+# Parameters: count
+microbe_details_claims_many = "{count} claims"
+# Parameters: claims, name
+microbe_details_edge = "{name} ({claims})"
+# Parameters: against, claims, name
+microbe_details_edge_against = "{name} ({claims}, {against} against)"
+# Parameters: entries, label
+microbe_details_edge_line = "{label}: {entries}"
+microbe_details_acts_against_in = "Act against it"
+microbe_details_causes_out = "Causes"
+microbe_details_contains_in = "Contain it, according to the books"
+microbe_details_contains_out = "Contains"
+microbe_details_form_of_in = "Forms of it"
+microbe_details_form_of_out = "Is a form of"
+# Parameters: relation
+microbe_details_relation_other = "Other relation ({relation})"
+# Parameters: name
+microbe_details_l3_sources = "For the sources write “level L3 about {name}”."
+# Parameters: count
+microbe_details_conditions_title = "### Catalog conditions that name it ({count})"
+microbe_details_conditions_notice = "A match of names, not a stored link."
+microbe_details_l6_title = "### Level 6"
+# Parameters: connections, hypotheses, name
+microbe_details_l6_text = "{connections} connections and {hypotheses} hypotheses have a chain that passes through it. “level L6 about {name}” shows only those that name it in their text."
 # Parameters: count, requested
 substance_list_available = "{count} substances are available out of {requested} requested."
 # Parameters: name, position, products

@@ -54,14 +54,13 @@ def _key(name: str) -> str:
     return " ".join(re.findall(r"[^\W_]+", strip_diacritics(name).casefold()))
 
 
-# The bacteria one phage attacks, by name; None when `phage_name` is no phage of the catalog (the
-# name matches ignoring case, diacritics and punctuation), an empty list when the list gives it no
-# bacterium of the catalog.
-def phage_hosts(connection: Connection, phage_name: str) -> tuple[str, list[str]] | None:
+# The phage of the catalog a name is, as (id, name); None when `phage_name` is no phage of the
+# catalog (the name matches ignoring case, diacritics and punctuation).
+def find_phage(connection: Connection, phage_name: str) -> tuple[int, str] | None:
     wanted = _key(phage_name)
-    phage = next(
+    return next(
         (
-            row
+            (int(row[0]), str(row[1]))
             for row in connection.execute(
                 "SELECT id, name FROM microorganisms WHERE kind = 'phage'"
             ).fetchall()
@@ -69,15 +68,26 @@ def phage_hosts(connection: Connection, phage_name: str) -> tuple[str, list[str]
         ),
         None,
     )
-    if phage is None:
-        return None
-    hosts = connection.execute(
-        """
-        SELECT b.name
-        FROM microorganism_targets t JOIN microorganisms b ON b.id = t.bacterium_id
-        WHERE t.phage_id = %s
-        ORDER BY b.name
-        """,
-        (phage[0],),
-    ).fetchall()
-    return str(phage[1]), [str(row[0]) for row in hosts]
+
+
+# The bacteria one phage attacks, by name, alphabetically.
+def hosts_of(connection: Connection, phage_id: int) -> list[str]:
+    return [
+        str(row[0])
+        for row in connection.execute(
+            """
+            SELECT b.name
+            FROM microorganism_targets t JOIN microorganisms b ON b.id = t.bacterium_id
+            WHERE t.phage_id = %s
+            ORDER BY b.name
+            """,
+            (phage_id,),
+        ).fetchall()
+    ]
+
+
+# The bacteria one phage attacks, by name; None when `phage_name` is no phage of the catalog, an
+# empty list when the list gives it no bacterium of the catalog.
+def phage_hosts(connection: Connection, phage_name: str) -> tuple[str, list[str]] | None:
+    phage = find_phage(connection, phage_name)
+    return None if phage is None else (phage[1], hosts_of(connection, phage[0]))

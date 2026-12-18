@@ -3239,3 +3239,44 @@ description: chronological action log per session, consolidated weekly
 | 16:01 | Edited src/backend/core/text_contract.py | 2→2 lines | ~31 |
 | 16:02 | Edited aiWork/admin-preview/main.tsx | 1→4 lines | ~74 |
 | 16:02 | Edited src/frontend/styles.css | inline fix | ~34 |
+
+## Session: 2026-12-18 16:04
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 16:06 | Edited src/backend/ai/phage_repository.py | modified find_phage() | ~402 |
+| 16:06 | Edited src/backend/ai/substance_microbe_view.py | inline fix | ~6 |
+| 16:06 | Edited src/backend/ai/substance_microbe_view.py | inline fix | ~4 |
+| 16:06 | Edited src/backend/core/contracts.py | modified MicrobeEdge() | ~458 |
+| 16:07 | Created src/backend/ai/microbe_details.py | — | ~1965 |
+| 16:07 | Edited src/backend/ai/microbe_details.py | modified memory() | ~222 |
+| 16:08 | Edited src/backend/ai/microbe_details.py | 7→5 lines | ~66 |
+| 16:08 | Edited src/backend/ai/microbe_details.py | 3→3 lines | ~63 |
+| 16:09 | Edited src/backend/ai/microbe_details.py | modified str() | ~108 |
+| 16:10 | Edited src/backend/ai/message_classification.py | modified explicit_microbe_details() | ~536 |
+| 16:10 | Edited src/backend/web/dependencies.py | 2→4 lines | ~67 |
+| 16:10 | Edited src/backend/web/dependencies.py | 1→2 lines | ~14 |
+| 16:10 | Edited src/backend/web/main.py | 2→3 lines | ~42 |
+| 16:10 | Edited src/backend/web/main.py | added 1 import(s) | ~34 |
+| 16:11 | Edited src/backend/core/conversation.py | removed 75 lines | ~96 |
+| 16:12 | Edited src/backend/core/conversation.py | modified _substance_lines() | ~975 |
+| 16:12 | Edited src/backend/core/conversation.py | inline fix | ~14 |
+| 16:12 | Edited src/backend/core/conversation.py | added 1 condition(s) | ~1780 |
+| 16:12 | Edited src/backend/core/conversation.py | 3→4 lines | ~25 |
+| 16:12 | Edited src/backend/core/conversation.py | 5→7 lines | ~51 |
+| 16:12 | Edited src/backend/core/conversation.py | modified score() | ~144 |
+| 16:13 | Edited src/backend/core/conversation.py | 2→4 lines | ~78 |
+| 16:13 | Edited src/backend/core/conversation.py | expanded (+11 lines) | ~212 |
+| 16:13 | Edited src/backend/core/conversation.py | modified _microbe_details_of() | ~193 |
+| 16:13 | Edited src/backend/resources/texts.ro.toml | expanded (+43 lines) | ~562 |
+| 16:13 | Edited src/backend/resources/texts.en.toml | expanded (+43 lines) | ~568 |
+| 16:15 | Edited src/backend/core/conversation.py | 10→13 lines | ~173 |
+| 16:15 | Edited src/backend/resources/texts.ro.toml | 2→4 lines | ~59 |
+| 16:15 | Edited src/backend/resources/texts.en.toml | 2→4 lines | ~59 |
+| 16:15 | Edited src/frontend/components/Composer.tsx | 2→3 lines | ~70 |
+| 16:16 | Edited .claude/rules/learning-levels.md | 2→7 lines | ~168 |
+| 16:16 | Edited AGENTS.md | 2→7 lines | ~179 |
+<!-- session:ZGFkOWRmYmQtOWVhNy00NjA0LTk2YTItZGMzY2U2ZWRjMjQz -->
+| 2026-12-18T14:26:58.676Z | Implemented 'Detalii despre <microorganism>' (admin chat): ai/microbe_details.py, explicit_microbe_details, _route_microbe_details, shared top helpers, 40 text keys, Composer suggestion, docs | src/backend/ai/microbe_details.py,src/backend/core/conversation.py,src/backend/ai/message_classification.py,src/backend/core/contracts.py,src/backend/resources/texts.ro.toml,src/backend/resources/texts.en.toml,src/frontend/components/Composer.tsx | ruff, mypy on touched files and frontend typecheck clean; answers rendered from the real database; no tests run |
+| 16:27 | Edited src/backend/ai/microbe_details.py | 3→5 lines | ~68 |
+| 16:27 | Edited src/backend/ai/microbe_details.py | 2→6 lines | ~90 |

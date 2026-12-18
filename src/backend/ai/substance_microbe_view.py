@@ -94,7 +94,7 @@ class _Subject:
 
 
 @contextmanager
-def _read() -> Iterator[Connection]:
+def read_transaction() -> Iterator[Connection]:
     with (
         db.get_pool().connection(timeout=remaining_timeout(5.0)) as connection,
         connection.transaction(),
@@ -153,7 +153,7 @@ def _subjects(connection: Connection, run_id: int) -> list[_Subject]:
 
 # The microorganism a name is, exactly by name or alias after normalization (A14); None for a name
 # the catalog does not know or two microorganisms share.
-def _find_microbe(connection: Connection, text: str) -> tuple[int, str, str] | None:
+def find_microbe(connection: Connection, text: str) -> tuple[int, str, str] | None:
     key = normalize_name(text)
     if not key:
         return None
@@ -181,7 +181,7 @@ def _subject(
                 "name": subject.title,
                 "type": "substance",
             }, None
-    microbe = _find_microbe(connection, text)
+    microbe = find_microbe(connection, text)
     if microbe is not None:
         return {"key": f"microbe:{microbe[0]}", "name": microbe[1], "type": "microbe"}, None
     return None, " ".join(text.split())
@@ -208,7 +208,7 @@ def _run(connection: Connection) -> tuple[int, str, Any, dict[str, Any]] | None:
 # The panel's header: the run, its figures and the filter a subject or text gives. Without a
 # published level 9 run, "not_built".
 def substance_microbes_overview(subject_text: str | None) -> SubstanceMicrobeOverview:
-    with _read() as connection:
+    with read_transaction() as connection:
         run = _run(connection)
         if run is None:
             return {"status": "not_built"}
@@ -274,7 +274,7 @@ def substance_microbes_page(
     subject: str | None = None,
     query: str | None = None,
 ) -> SubstanceMicrobePage:
-    with _read() as connection:
+    with read_transaction() as connection:
         run = _run(connection)
         if run is None or str(run[0]) != version:
             raise _stale()
@@ -325,9 +325,9 @@ def list_microbe_top(count: int, name: str) -> MicrobeTop:
         "phagesTotal": 0,
         "hosts": [],
     }
-    with _read() as connection:
+    with read_transaction() as connection:
         run_id = active_run(connection)
-        microbe = _find_microbe(connection, name)
+        microbe = find_microbe(connection, name)
         if microbe is None:
             phage = phage_hosts(connection, name)
             if phage is not None:

@@ -29,6 +29,7 @@ from backend.core.contracts import (
     LookupHerbImage,
     LookupHerbSafety,
     LookupKnowledgeLevel,
+    LookupMicrobeDetails,
     LookupProductComposition,
     LookupSubstanceKnowledge,
     LookupSubstanceMicrobes,
@@ -82,6 +83,8 @@ class Dependencies:
     # Level 9 (administrator only): the chat's panel and the top against one microorganism.
     substance_microbes: LookupSubstanceMicrobes | None = None
     top_microbe_substances: ListMicrobeTop | None = None
+    # "Detalii despre <microorganism>" (administrator only): what the database holds about one.
+    microbe_details: LookupMicrobeDetails | None = None
     product_composition: LookupProductComposition | None = None
     herb_safety: LookupHerbSafety | None = None
     model_runtime: ReportModelRuntime | None = None
