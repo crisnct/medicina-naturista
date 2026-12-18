@@ -344,6 +344,8 @@ export interface KnowledgeItem {
   methods: "both" | "kge_only" | null;
   // A level 6 hypothesis or connection: how many of the model's answers asked support its mechanism.
   agreement: { agreeing: number; samples: number } | null;
+  // A level 6 item with a step of level 8's model composition: no source states that step.
+  modelComposition?: boolean;
   // Level 5's free hypotheses: the tribunal's label, the Elo, how often the loop reached it and the
   // dream it started from; null on the other levels.
   freeHypothesis?: KnowledgeFreeHypothesis | null;

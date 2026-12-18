@@ -57,7 +57,9 @@ CACHE_KEEP = 3
 # 4: the harmful properties are left out of the triples (plan 2026-12-15, P21).
 # 5: the co-mentions find inflected names and read the section path (plan 2026-12-15, P22).
 # 6: a condition's move of a process is `raises` or `lowers` (plan 2026-12-15, D8).
-KGE_VERSION = 6
+# 7: the graph holds level 8's model edges, product contains constituent and constituent property
+#    activity (plan 2026-12-18).
+KGE_VERSION = 7
 HELPS = "helps"
 CO_MENTIONED = "co_mentioned"
 # What one training needs on the GPU: on L3 run 52 (16,600 nodes, 91,000 triples, 2026-12-07)

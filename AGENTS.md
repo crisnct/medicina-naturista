@@ -404,8 +404,14 @@ aliases for the Windows lock.
   substance and sample, keyed by what the model saw: never a merged or judged value. One control row in
   Romanian (`level_languages`), data without a language. The run's tables and its edges in `kg_edges`
   (`origin = 'model'`, under the level 8 run, no fact) are written in one transaction; no reader of a
-  level-3 graph sees those edges (`KnowledgeRepository.model_edges` returns them), a model edge is never
-  evidence and never closes a chain, and level 6 may read them only after a measurement shows a gain. The
+  level-3 graph sees those edges (`KnowledgeRepository.model_edges` returns them). Levels 6 and 7 (not 3-5)
+  join them at read (`knowledge_model_edges.read_model_edges`, plan 2026-12-18; English rebuilds them from the
+  run's rows with English names): `LbdEdge.origin = "model"`, no fact, no passage, never validated, never in
+  `known_pairs`, weight 0.5 for "1 of 2" answers and 1.0 for "2 of 2", dropped where the sources already say
+  the same. A model edge is never evidence: a `contains` edge may be the middle step of pattern K (the last
+  step, the use for the condition, always comes from the sources), a `property` edge only feeds the KGE, and a
+  level-6 item with such a step carries the label `model_composition` (`modelComposition`, a fixed badge).
+  `evaluate_lbd --model-edges` measures with and without them. A new level 8 run outdates levels 6 and 7. The
   level's hash holds both prompts, `OUTPUT_VERSION` and the covered products' lines (the learning snapshot
   reads `catalog_hash`), so a catalog change outdates it and the next run asks only the changed products.
   In the chat the top by an activity ("top 20 plante antibacteriene") is recognized by

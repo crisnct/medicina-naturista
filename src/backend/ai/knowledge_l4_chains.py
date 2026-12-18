@@ -92,12 +92,22 @@ class Link:
     passage: str = ""
     heading: str = ""
     rule_key: str = ""
+    # `model`: a step from level 8's model composition (plan 2026-12-18, G2), with no fact and no
+    # passage; `answers` of its two answers named it (`text` then says so).
+    origin: str = lbd.CORPUS
+    answers: int = 0
 
     def edge(self) -> list[Any]:
         return [self.src, self.relation, self.dst, self.fact_id]
 
+    @property
+    def from_model(self) -> bool:
+        return self.origin == lbd.MODEL
+
 
 def edge_link(edge: LbdEdge) -> Link:
+    if edge.origin == lbd.MODEL:
+        return Link(edge.src, edge.relation, edge.dst, None, origin=lbd.MODEL, answers=edge.answers)
     return Link(edge.src, edge.relation, edge.dst, edge.fact_id, edge.documents)
 
 
@@ -128,7 +138,17 @@ class Chain:
             "term": self.term,
             "specific": self.specific,
             "links": [link.edge() for link in self.links],
+            # The links from level 8's model, by position; the key is absent without any.
+            **(
+                {"model_links": [i for i, link in enumerate(self.links) if link.from_model]}
+                if self.from_model
+                else {}
+            ),
         }
+
+    @property
+    def from_model(self) -> bool:
+        return any(link.from_model for link in self.links)
 
 
 # A set of chains is a mechanism when one of them may stand alone, or when two go through different

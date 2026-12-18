@@ -2606,3 +2606,60 @@ description: chronological action log per session, consolidated weekly
 | 08:12 | Edited src/backend/ai/herb_substance_view.py | 5→7 lines | ~95 |
 | 08:12 | Edited src/backend/ai/herb_substance_view.py | expanded (+10 lines) | ~110 |
 | 08:12 | Edited src/backend/core/conversation.py | expanded (+11 lines) | ~211 |
+
+## Session: 2026-12-18 08:13
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 08:17 | Edited src/backend/ai/knowledge_lbd.py | modified weight() | ~292 |
+| 08:17 | Edited src/backend/ai/knowledge_lbd.py | modified model_edges() | ~288 |
+| 08:18 | Edited src/backend/ai/knowledge_l4_chains.py | modified edge() | ~210 |
+| 08:18 | Edited src/backend/ai/knowledge_l4_chains.py | modified from_model() | ~129 |
+| 08:18 | Edited src/backend/ai/herb_substances.py | added 1 condition(s) | ~479 |
+| 08:18 | Edited src/backend/ai/knowledge_repository.py | modified substances_run() | ~678 |
+| 08:19 | Edited src/backend/ai/knowledge_repository.py | added 1 import(s) | ~28 |
+| 08:19 | Edited src/backend/ai/knowledge_repository.py | added 1 import(s) | ~30 |
+| 08:19 | Edited src/backend/ai/knowledge_repository.py | expanded (+7 lines) | ~52 |
+| 08:19 | Created src/backend/ai/knowledge_model_edges.py | — | ~831 |
+| 08:20 | Edited src/backend/ai/knowledge_l4.py | modified edges() | ~146 |
+| 08:20 | Edited src/backend/ai/knowledge_l4.py | 2→4 lines | ~60 |
+| 08:20 | Edited src/backend/ai/knowledge_l4.py | modified _link_line() | ~108 |
+| 08:20 | Edited src/backend/ai/knowledge_l4.py | modified C() | ~62 |
+| 08:20 | Edited src/backend/ai/knowledge_l4.py | modified inputs() | ~201 |
+| 08:21 | Edited src/backend/ai/knowledge_l4.py | 3→6 lines | ~76 |
+| 08:21 | Edited src/scripts/knowledge_level_four.py | modified edges() | ~81 |
+| 08:21 | Edited src/scripts/knowledge_level_four.py | 2→7 lines | ~126 |
+| 08:21 | Edited src/scripts/knowledge_level_four.py | 7→8 lines | ~90 |
+| 08:21 | Edited src/scripts/knowledge_level_four.py | 2→2 lines | ~26 |
+| 08:21 | Edited src/scripts/knowledge_level_four.py | added 1 import(s) | ~42 |
+| 08:22 | Edited src/backend/ai/knowledge_kge.py | 2→4 lines | ~66 |
+| 08:22 | Edited src/scripts/knowledge_level_five.py | modified them() | ~125 |
+| 08:22 | Edited src/scripts/knowledge_level_five.py | added 1 import(s) | ~40 |
+| 08:22 | Edited src/backend/ai/knowledge_model_edges.py | 2→3 lines | ~54 |
+| 08:22 | Edited src/scripts/knowledge_level_five.py | modified _vector() | ~80 |
+| 08:22 | Edited src/scripts/knowledge_level_five.py | 5→6 lines | ~34 |
+| 08:22 | Edited src/scripts/knowledge_level_five.py | 2→3 lines | ~26 |
+| 08:23 | Edited src/backend/ai/knowledge_l5.py | 2→3 lines | ~45 |
+| 08:23 | Edited src/backend/core/learning.py | 4→7 lines | ~76 |
+| 08:23 | Edited src/backend/core/learning.py | 4→7 lines | ~88 |
+| 08:23 | Edited src/backend/ai/knowledge_view.py | modified composition() | ~90 |
+| 08:23 | Edited src/backend/ai/knowledge_view.py | modified model_composition() | ~123 |
+| 08:23 | Edited src/frontend/api/types.ts | 2→4 lines | ~61 |
+| 08:23 | Edited src/frontend/components/KnowledgeLevelPanel.tsx | 2→3 lines | ~94 |
+| 08:24 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~41 |
+| 08:24 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~39 |
+| 08:24 | Edited src/backend/core/text_contract.py | 1→2 lines | ~28 |
+| 08:25 | Edited src/backend/ai/knowledge_lbd_holdout.py | modified _without() | ~116 |
+| 08:25 | Edited src/backend/ai/knowledge_lbd_holdout.py | expanded (+8 lines) | ~127 |
+| 08:25 | Edited src/backend/ai/knowledge_lbd_holdout.py | 3→4 lines | ~16 |
+| 08:25 | Edited src/scripts/evaluate_lbd.py | modified _level_six_inputs() | ~55 |
+| 08:25 | Edited src/scripts/evaluate_lbd.py | 2→6 lines | ~130 |
+| 08:25 | Edited src/scripts/evaluate_lbd.py | 5→8 lines | ~73 |
+| 08:25 | Edited src/scripts/evaluate_lbd.py | 1→6 lines | ~114 |
+| 08:25 | Edited src/scripts/evaluate_lbd.py | modified add_argument() | ~118 |
+| 08:25 | Edited src/scripts/evaluate_lbd.py | 3→4 lines | ~32 |
+| 08:25 | Edited src/scripts/evaluate_lbd.py | 4→5 lines | ~23 |
+| 08:27 | Edited AGENTS.md | modified read() | ~233 |
+| 08:27 | Edited .claude/rules/learning-levels.md | modified time() | ~80 |
+<!-- session:ZWIxOWFlNTItZjBjMS00NTYzLWFkYzMtYzNlNjFmYzU4YzU4 -->
+| 2026-12-18T06:33:32.716Z | L8 model edges joined to the L6/L7 graph at read (E1-E5): LbdEdge origin, knowledge_model_edges, chain labels, KGE_VERSION 7, L6/L7 depend on L8, evaluate_lbd --model-edges | src/backend/ai/knowledge_lbd.py,src/backend/ai/knowledge_model_edges.py,src/backend/ai/knowledge_l4.py,src/backend/core/learning.py,src/scripts/knowledge_level_four.py,src/scripts/knowledge_level_five.py,src/scripts/evaluate_lbd.py | ruff, mypy, frontend typecheck pass; no tests run |

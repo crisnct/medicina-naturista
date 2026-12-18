@@ -24,6 +24,7 @@ import numpy as np
 from backend.ai.knowledge_lbd import (
     HYPOTHESIS_SCOPES,
     LEAKY_MEASURES,
+    MODEL,
     SCOPES,
     Graph,
     Known,
@@ -70,8 +71,16 @@ class LbdInputs:
         (plan 2026-12-15, X3)."""
 
         def edges(found: Iterable[LbdEdge]) -> list[list[Any]]:
+            # A model edge adds its answers: the key of a run without any is unchanged.
             return sorted(
-                [edge.src, edge.relation, edge.dst, sorted(edge.documents), edge.fact_id]
+                [
+                    edge.src,
+                    edge.relation,
+                    edge.dst,
+                    sorted(edge.documents),
+                    edge.fact_id,
+                    *([edge.answers] if edge.origin == MODEL else []),
+                ]
                 for edge in found
             )
 
@@ -306,10 +315,13 @@ SHARED = "shared"
 
 # The edges without one book: an edge it alone supports leaves the graph.
 def _without(edges: Sequence[LbdEdge], book: str) -> tuple[LbdEdge, ...]:
+    # A model edge (level 8) rests on no book: it stays whichever book is left out.
     return tuple(
-        LbdEdge(edge.src, edge.relation, edge.dst, edge.documents - {book}, edge.fact_id)
+        edge
+        if edge.origin == MODEL
+        else LbdEdge(edge.src, edge.relation, edge.dst, edge.documents - {book}, edge.fact_id)
         for edge in edges
-        if edge.documents - {book}
+        if edge.origin == MODEL or edge.documents - {book}
     )
 
 

@@ -55,6 +55,7 @@ from backend.ai.knowledge_l4_chains import (
 )
 from backend.ai.knowledge_lbd import (
     LINK_PATTERNS,
+    MODEL,
     RANKING_MEASURES,
     SCOPES,
     Candidate,
@@ -627,7 +628,10 @@ def write_review(
 # 2026-12-15, D9): the edges the validation keeps, and the facts kept although their passages do not
 # name both ends (Evidence). The published level 5 names the level 3 and 4 runs.
 def _level_six_inputs(
-    repository: KnowledgeRepository, settings: Settings, language: Language
+    repository: KnowledgeRepository,
+    settings: Settings,
+    language: Language,
+    with_model: bool = False,
 ) -> tuple[Any, LbdInputs, Evidence, dict[str, Any]]:
     from scripts.knowledge_level_four import read_inputs
 
@@ -654,7 +658,11 @@ def _level_six_inputs(
     unanchored = frozenset(
         edge.fact_id for edge in valid if not inputs.verdicts[edge.fact_id].anchored
     )
-    lbd_inputs = LbdInputs(valid, inputs.known, inputs.themes, inputs.dossier_vectors, inputs.forms)
+    # `--model-edges` (plan 2026-12-18, E5): level 8's model edges join the graph, the hidden books
+    # and the known pairs unchanged, so the figures compare with those without them.
+    edges = (*valid, *inputs.model) if with_model else valid
+    lbd_inputs = LbdInputs(edges, inputs.known, inputs.themes, inputs.dossier_vectors, inputs.forms)
+    counters["with_model_edges"] = with_model
     return inputs, lbd_inputs, Evidence(unanchored), counters
 
 
@@ -665,9 +673,12 @@ def evaluate(
     per_pattern: int,
     holdout: bool,
     kge_sets: str | None = None,
+    with_model: bool = False,
 ) -> dict[str, Any]:
     started = time.monotonic()
-    level_six, inputs, evidence, counters = _level_six_inputs(repository, settings, language)
+    level_six, inputs, evidence, counters = _level_six_inputs(
+        repository, settings, language, with_model
+    )
     l1_run_id = int(counters["l1_run_id"])
     loaded = time.monotonic()
     result = ranker_evaluation(inputs) if holdout else None
@@ -685,6 +696,13 @@ def evaluate(
             "edges": len(level_six.edges),
             "edges_usable": len(inputs.edges),
             "relations": dict(Counter(edge.relation for edge in inputs.edges)),
+            # The substances most products hold by the model's composition (M6: whether the
+            # widespread ones need a cap).
+            "top_model_substances": Counter(
+                edge.dst
+                for edge in inputs.edges
+                if edge.origin == MODEL and edge.relation == "contains"
+            ).most_common(20),
             "products": len(graph.products),
             "conditions": len(graph.conditions),
             "nodes": len(graph.nodes),
@@ -813,6 +831,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="only measure the rule for the general link terms",
     )
+    parser.add_argument(
+        "--model-edges",
+        action="store_true",
+        help="add level 8's model edges to the graph (plan 2026-12-18, E5): run it with and "
+        "without and compare the two reviews",
+    )
     return parser.parse_args(argv)
 
 
@@ -841,6 +865,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             max(1, arguments.per_pattern),
             not arguments.no_holdout,
             arguments.kge,
+            arguments.model_edges,
         )
     except IndexUnavailable as exc:
         print(f"{exc.code}: the index is being rebuilt or needs a resync", file=sys.stderr)

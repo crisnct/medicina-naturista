@@ -85,6 +85,9 @@ class KnowledgeItem(TypedDict):
     # A level 6 hypothesis or connection: how many of the model's answers asked support its mechanism
     # (plan 2026-12-12, D1: every one is shown, labelled); None for the other items.
     agreement: ModelAgreement | None
+    # A level 6 item with a step of level 8's model composition (plan 2026-12-18, G2): the chat
+    # shows a fixed label, since no source states that step.
+    modelComposition: bool
     # Level 7's free hypotheses (plan 2026-12-08, 10): never backed directly by a source; the
     # tribunal's label, the Elo, how often the loop reached it and the dream it started from.
     freeHypothesis: FreeHypothesis | None
@@ -371,8 +374,15 @@ def _item(
         "conflict": kind == "safety_conflict" or bool(attributes.get("conflict")),
         "methods": methods(attributes),
         "agreement": model_agreement(attributes),
+        "modelComposition": model_composition(attributes),
         "freeHypothesis": free_hypothesis(attributes),
     }
+
+
+def model_composition(attributes: Mapping[str, Any]) -> bool:
+    validation = attributes.get("validation")
+    labels = validation.get("labels") if isinstance(validation, dict) else None
+    return isinstance(labels, list) and "model_composition" in labels
 
 
 def free_hypothesis(attributes: Mapping[str, Any]) -> FreeHypothesis | None:

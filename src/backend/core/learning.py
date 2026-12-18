@@ -699,9 +699,10 @@ DEPENDENCIES: dict[int, Dependencies] = {
             ("l2_run_id", DOSSIERS_LEVEL),
             ("l3_run_id", THEMES_LEVEL),
         ),
-        published=(SAFETY_LEVEL,),
+        # Level 8's model edges join its graph (plan 2026-12-18); levels 3-5 do not read them.
+        published=(SAFETY_LEVEL, SUBSTANCES_LEVEL),
     ),
-    LOOP_LEVEL: Dependencies(runs=LOOP_LOWER_RUNS, published=(SAFETY_LEVEL,)),
+    LOOP_LEVEL: Dependencies(runs=LOOP_LOWER_RUNS, published=(SAFETY_LEVEL, SUBSTANCES_LEVEL)),
 }
 
 
@@ -727,7 +728,10 @@ def _dependencies_outdated(
         and run.published_utc is not None
         and run.published_utc < lower.published_utc
         for level in needs.published
-        for lower in (active.get((level, language)),)
+        # Level 8 has one Romanian run that English reads too (plan 2026-12-18, E4).
+        for lower in (
+            active.get((level, RANKING_LANGUAGE if level == SUBSTANCES_LEVEL else language)),
+        )
     )
     if other_run or newer:
         reasons.append("lower_level")

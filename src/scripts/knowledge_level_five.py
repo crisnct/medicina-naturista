@@ -56,6 +56,7 @@ from backend.ai.knowledge_lbd import (
     known_pairs,
     lbd_edges,
 )
+from backend.ai.knowledge_model_edges import read_model_edges
 from backend.ai.knowledge_relations import POSITIVE_RELATIONS
 from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewItem
 from backend.ai.knowledge_text import sha256_text
@@ -116,6 +117,8 @@ class Inputs:
     windows_of: dict[str, set[int]]
     # C3: the published level-2 safety messages of every catalog product, by key.
     warnings_of: dict[str, list[tuple[str, str, str]]]
+    # The level 8 run read for the KGE graph and how many model edges it gave (model_edges).
+    model_counters: dict[str, Any]
 
 
 def _vector(value: Any) -> np.ndarray:
@@ -287,7 +290,12 @@ def read_inputs(
     resolver = l5.Resolver(linker, list(graph.by_node))
     known = [*rows, *warned]
     # The graph of level 6 (its axes key the KGE scores), without the warnings since N8.
-    usable_graph = build_graph([edge for edge in edges if edge.fact_id in usable], form_edges(rows))
+    valid = [edge for edge in edges if edge.fact_id in usable]
+    # With level 8's model edges, as level 6 reads them (plan 2026-12-18, E2): the same graph, so
+    # the KGE scores are found by the same triples. Only this graph has them: the seeds and the
+    # tribunal read the facts the sources state.
+    model = read_model_edges(repository, language, valid)
+    usable_graph = build_graph([*valid, *model.edges], form_edges(rows))
     # The corpus is linked once (P4): the KGE's co-mentions and T3's windows are the same windows.
     named = cached_named_windows(fragments, linker)
     kge_lookup = _kge_lookup(repository, l1_run_id, known, usable_graph, named, kge_key)
@@ -310,6 +318,7 @@ def read_inputs(
         windows=windows,
         windows_of=windows_of,
         warnings_of=warnings_of,
+        model_counters=model.counters(),
     )
 
 
@@ -553,6 +562,7 @@ def build_level_five(
         snapshot.fragments,
         published_kge_key(level_four),
     )
+    base.update(inputs.model_counters)
     if inputs.kge is None:
         # T6 then votes with the level-6 items and the LBD paths only: the learning window's
         # counters say so, and the admin is told once per published level 6.

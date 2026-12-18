@@ -411,6 +411,7 @@ knowledge_tribunal_contradicted = "contradicted"
 knowledge_conflict = "conflict"
 knowledge_methods_both = "found by KGE and Adamic-Adar"
 knowledge_methods_kge_only = "KGE only: newer, less certain"
+knowledge_model_composition = "composition from the model's knowledge, unverified"
 knowledge_agreement_none = "no agreement"
 # Parameters: agreeing, samples
 knowledge_agreement = "Agreed by {agreeing} answers of {samples}"

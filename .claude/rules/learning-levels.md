@@ -24,4 +24,6 @@ paths:
 - The levels run in `core.learning.LEVEL_ORDER` (level 8, the products' substances, after level 2), repeated in
   `scripts/llm_host_agent.py`: change both together, and never order levels by their number.
 - Level 8 is the only level that asks a cloud model; it may be told catalog names only, never text of the corpus.
+  Levels 6 and 7 read its model edges at read time (plan 2026-12-18): never as evidence, never validated, never
+  known pairs, labelled when a chain uses one; levels 3-5 never read them.
 - scikit-learn and scipy are build-only: import them lazily, the web process does not have them.

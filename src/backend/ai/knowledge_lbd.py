@@ -160,18 +160,31 @@ def _level(weight: float) -> float:
     return min(MAX_WEIGHT, max(WEIGHT_STEP, round(weight / WEIGHT_STEP) * WEIGHT_STEP))
 
 
+CORPUS, MODEL = "corpus", "model"
+# The weight of a model edge is the share of the model's answers that named it, in the steps of
+# WEIGHT_STEP: "1 of 2" 0.5, "2 of 2" 1.0 (plan 2026-12-18, M1). An edge the books state weighs up
+# to MAX_WEIGHT, so a model edge never beats one the books support.
+MODEL_ANSWER_WEIGHT = 0.5
+
+
 @dataclass(frozen=True)
 class LbdEdge:
-    """An edge of the level-3 graph without conflict, with the documents of its fact."""
+    """An edge of the level-3 graph without conflict, with the documents of its fact. A `model`
+    edge is the product's composition as level 8's model gave it (plan 2026-12-18): it has no fact
+    and no document, `answers` (1 or 2) counts the answers that named it, and it is no evidence."""
 
     src: str
     relation: str
     dst: str
     documents: frozenset[str]
     fact_id: int
+    origin: str = CORPUS
+    answers: int = 0
 
     @property
     def weight(self) -> float:
+        if self.origin == MODEL:
+            return _level(MODEL_ANSWER_WEIGHT * self.answers)
         return _level(sum(document_trust(document) for document in self.documents))
 
 
@@ -187,6 +200,22 @@ def lbd_edges(rows: Iterable[Sequence[Any]]) -> list[LbdEdge]:
             continue
         found.append(LbdEdge(str(src), str(relation), str(dst), frozenset(documents), int(fact_id)))
     return found
+
+
+# The edges level 8 wrote from its model's knowledge (src, relation, dst, answers), as model edges
+# (plan 2026-12-18, E1): without the empty link terms, and without those the books already state
+# between the same two nodes (M3: the fact with passages is the better proof and keeps its weight).
+def model_edges(rows: Iterable[Sequence[Any]], corpus: Iterable[LbdEdge]) -> list[LbdEdge]:
+    stated = {(edge.src, edge.relation, edge.dst) for edge in corpus}
+    found: dict[tuple[str, str, str], LbdEdge] = {}
+    for src, relation, dst, answers in rows:
+        key = (str(src), str(relation), str(dst))
+        if not answers or src == dst or key in stated or _empty(key[0]) or _empty(key[2]):
+            continue
+        count = int(answers)
+        if key not in found or found[key].answers < count:
+            found[key] = LbdEdge(*key, frozenset(), 0, MODEL, count)
+    return sorted(found.values(), key=lambda edge: (edge.src, edge.relation, edge.dst))
 
 
 # The `form_of` edges: from the names alone, with no fact or document (fact id 0), so they are never

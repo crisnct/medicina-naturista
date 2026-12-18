@@ -142,6 +142,7 @@ from backend.ai.knowledge_lbd_holdout import (
     record,
     shared_holdout,
 )
+from backend.ai.knowledge_model_edges import read_model_edges
 from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewItem
 from backend.config import Settings
 from backend.core.errors import ApplicationError
@@ -231,6 +232,9 @@ class Inputs:
     vocabulary: frozenset[str]
     # The `form_of` edges, apart from the edges (knowledge_lbd.build_graph).
     forms: tuple[LbdEdge, ...] = ()
+    # Level 8's model edges (plan 2026-12-18): joined to the validated edges in the graph of the
+    # run, never validated, never known pairs.
+    model: tuple[LbdEdge, ...] = ()
     scores: Any = None
     undecided: frozenset[int] = frozenset()
 
@@ -703,6 +707,11 @@ def read_inputs(
         ),
     }
     counters["seconds_validation"] = round(time.monotonic() - began, 1)
+    # The model edges follow the validation: they have no passages to check (plan 2026-12-18, E2),
+    # and the facts the sources state keep their place when both say the same.
+    stated = tuple(edge for edge in edges if verdicts[edge.fact_id].usable)
+    model = read_model_edges(repository, language, stated)
+    counters.update(model.counters())
     return Inputs(
         linker,
         names,
@@ -718,6 +727,7 @@ def read_inputs(
         windows,
         frozenset(word for text in texts.values() for word in words_of(text)),
         tuple(form_edges(rows)),
+        model.edges,
     )
 
 
@@ -1141,7 +1151,7 @@ def build_level_four(
         lbd_inputs = LbdInputs(
             valid, inputs.known, inputs.themes, inputs.dossier_vectors, inputs.forms
         )
-        graph = build_graph(valid, inputs.forms)
+        graph = build_graph((*valid, *inputs.model), inputs.forms)
         inputs.undecided = frozenset(
             edge.fact_id for edge in valid if inputs.verdicts[edge.fact_id].direction == "undecided"
         )

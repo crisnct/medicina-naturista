@@ -60,7 +60,8 @@ EVIDENCE_PROMPT = PROMPTS / "knowledge_l5_evidence_system.md"
 # Bumped when the meaning of a stored level-7 item changes, so the cache and the runs start over.
 # 2: placement matches, the catalog names chosen from a closed list, `juxtaposed` and
 # `safety_flag` (plan 2026-12-12).
-OUTPUT_VERSION = 2
+# 3: the level-6 items it reads may stand on a step of level 8's model composition (plan 2026-12-18).
+OUTPUT_VERSION = 3
 # The kinds the structuring may produce (migration 061). `hypothesis` and `research_gap` existed.
 # `safety_concern` is no longer asked for (plan 2026-12-15, N9: levels L3-L7 look for what helps);
 # items of that kind written before stay readable.

@@ -564,3 +564,37 @@ def model_edges(
     return [
         (src, relation, dst, support) for (src, relation, dst), support in sorted(edges.items())
     ]
+
+
+# The same edges for the English graph (plan 2026-12-18, E1), whose constituent and property nodes
+# carry English names: rebuilt from a published run's rows, not read from `kg_edges` (Romanian
+# only). `contents` are (the product's Romanian catalog name, substance key, answers) and
+# `substances` (key -> English name, Romanian name, activities both answers gave). A product key is
+# the catalog's Romanian name in both languages.
+def language_model_edges(
+    contents: Iterable[tuple[str, str, int]],
+    substances: Mapping[str, tuple[str, str, Sequence[str]]],
+    synonyms: Mapping[str, str],
+    language: str,
+) -> list[tuple[str, str, str, int]]:
+    english = language == "en"
+    nodes = {
+        key: node
+        for key, (name_en, name_ro, _) in substances.items()
+        if (node := constituent_node(name_en if english else name_ro, synonyms)) is not None
+    }
+    edges: dict[tuple[str, str, str], int] = {}
+    for herb, key, answers in contents:
+        node = nodes.get(key)
+        if node:
+            edge = (f"herb:{herb}", "contains", node)
+            edges[edge] = max(edges.get(edge, 0), answers)
+    used = {dst for _src, _relation, dst in edges}
+    for key, node in nodes.items():
+        if node in used:
+            for activity in substances[key][2]:
+                name = activity if english else ACTIVITY_PROPERTIES[activity]
+                edges[(node, "property", f"property:{name}")] = len(SAMPLES)
+    return [
+        (src, relation, dst, support) for (src, relation, dst), support in sorted(edges.items())
+    ]

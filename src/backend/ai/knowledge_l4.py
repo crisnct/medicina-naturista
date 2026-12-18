@@ -88,7 +88,16 @@ VERIFY_PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_l4
 # (plan 6.4, D17) was removed on 2026-12-13 (its gain threshold was below the noise of its 30 + 30
 # pairs; plan 2026-12-12, D4), and the section joined the prompt unchanged (plan 2026-12-15, C6).
 # Bumped when the meaning of the stored output changes, so the cache and the runs start over.
-OUTPUT_VERSION = 3
+# 4: chains may hold a step of level 8's model composition (plan 2026-12-18).
+OUTPUT_VERSION = 4
+# How a model step reads in the candidate's inputs (plan 2026-12-18, G2): the composition is the
+# model's own knowledge of the product, never a source, and the statement must say so.
+MODEL_STEP_TEXT = "named by {answers} of 2 answers of a language model, no source states it"
+MODEL_STEP_NOTE = (
+    "Steps marked 'model composition' come from a language model's own knowledge of the "
+    "product, not from a source: word them as the model's composition, unverified, never as "
+    "what the sources say."
+)
 # The kinds the model writes (the connections are worded by the code since X1).
 MODEL_KINDS = ("hypothesis", "connection")
 # What one run explores anew (untried candidates; plan 6.1: new explorations at every run), and how
@@ -438,11 +447,16 @@ class Chosen:
     def unit(self) -> str:
         return unit_key(self.kind, self.product, self.condition)
 
+    # The edges the sources state: a model edge (level 8) has no fact to keep as a parent.
     def edges(self) -> list[LbdEdge]:
         found = [*self.direct, *self.body]
         for path in self.paths:
             found += [*path.first, *path.second]
-        return found
+        return [edge for edge in found if edge.origin == lbd.CORPUS]
+
+    # Whether a step of the pair's chains is the model's composition (plan 2026-12-18, G2).
+    def from_model(self) -> bool:
+        return any(chain.from_model for chain in self.chains)
 
     # The facts whose texts its candidate may show.
     def shown_facts(self) -> set[int]:
@@ -706,6 +720,8 @@ def candidate_input(
     def worded(link: Link) -> Link:
         if link.rule_key:
             return replace(link, text=rule_texts[link.rule_key])
+        if link.from_model:
+            return replace(link, text=MODEL_STEP_TEXT.format(answers=link.answers))
         if link.fact_id is None:
             return link
         passage, heading = _first_passage(passages, link.fact_id)
@@ -745,6 +761,11 @@ def _link_line(link: Link) -> str:
         return f"analog product: {name_of(link.dst)} — {link.text}"
     if link.rule_key:
         return f"level-3 rule: {link.text}"
+    if link.from_model:
+        return (
+            f"{name_of(link.src)} --{link.relation}--> {name_of(link.dst)} | "
+            f"model composition: {link.text}"
+        )
     parts = [
         f"{name_of(link.src)} --{link.relation}--> {name_of(link.dst)}",
         f"{len(link.documents)} documents" if link.documents else "",
@@ -798,6 +819,8 @@ def user_message(candidate: CandidateInput) -> str:
         lines.append(f"Theme of the condition (level 3): {candidate.theme}")
     lines += ["", 'Chains from A to C (pick them by number in "chains"):']
     lines += _chain_lines(candidate.chains)
+    if any(chain.from_model for chain in candidate.chains):
+        lines += ["", MODEL_STEP_NOTE]
     if candidate.direct:
         lines += ["", "The direct link one source makes (what to explain, never the explanation):"]
         lines += [f"  - {_link_line(link)}" for link in candidate.direct]
@@ -1098,7 +1121,10 @@ def model_item_attributes(
             "robust": candidate.robust,
             "specific": any(chain.specific for chain in chains),
             "direction_undecided": candidate.undecided,
-            "labels": [] if candidate.robust else ["single_source"],
+            "labels": [
+                *([] if candidate.robust else ["single_source"]),
+                *(["model_composition"] if any(chain.from_model for chain in chains) else []),
+            ],
         },
         **mechanism_attributes(chains),
         "falsifier": chosen.falsifier,

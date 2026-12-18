@@ -518,6 +518,7 @@ export const TEXT_PARAMETERS = {
   "interface.knowledge_conflict": [],
   "interface.knowledge_methods_both": [],
   "interface.knowledge_methods_kge_only": [],
+  "interface.knowledge_model_composition": [],
   "interface.knowledge_agreement_none": [],
   "interface.knowledge_agreement": [
     "agreeing",

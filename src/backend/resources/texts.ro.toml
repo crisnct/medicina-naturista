@@ -426,6 +426,7 @@ knowledge_tribunal_contradicted = "contrazisă"
 knowledge_conflict = "conflict"
 knowledge_methods_both = "gasita de KGE si Adamic-Adar"
 knowledge_methods_kge_only = "doar KGE, mai noua, mai putin sigura"
+knowledge_model_composition = "compoziție din cunoștințele modelului, neverificată"
 knowledge_agreement_none = "fără acord"
 # Parameters: agreeing, samples
 knowledge_agreement = "Aprobat de {agreeing} răspunsuri din {samples}"

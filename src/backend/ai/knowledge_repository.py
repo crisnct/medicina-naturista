@@ -11,6 +11,7 @@ import json
 import logging
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
+from datetime import datetime
 from typing import Any
 
 import numpy as np
@@ -18,6 +19,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from backend.ai import index_constants
+from backend.ai.herb_substances import SAMPLES
 from backend.ai.index_state import INDEX_LOCK, IndexUnavailable, read_metadata
 from backend.ai.knowledge_catalog_linker import CatalogEntry
 from backend.ai.knowledge_consolidation import (
@@ -32,7 +34,14 @@ from backend.ai.knowledge_edges import RELATION_REMOVED
 from backend.ai.knowledge_l4_validation import Passage
 from backend.ai.knowledge_relations import SAFETY_RELATIONS
 from backend.ai.knowledge_themes import LINKED, ThemeDossier, read_dossier
-from backend.core.learning import FACTS_LEVEL, IndexChanges, KnowledgeRun, dataset_size
+from backend.core.language import RANKING_LANGUAGE
+from backend.core.learning import (
+    FACTS_LEVEL,
+    SUBSTANCES_LEVEL,
+    IndexChanges,
+    KnowledgeRun,
+    dataset_size,
+)
 from backend.persistence.admin_notices import add_notice
 
 # Advisory lock of the knowledge builds; distinct from INDEX_LOCK and the migration lock.
@@ -1255,10 +1264,55 @@ class KnowledgeRepository:
             ).fetchall()
         ]
 
+    # The published level 8 run (it has one Romanian row, which English reads too) and when it was
+    # published, or None when there is none (plan 2026-12-18, E1).
+    def substances_run(self) -> tuple[int, datetime | None] | None:
+        row = self._connection.execute(
+            "SELECT run_id, published_utc FROM knowledge_runs WHERE is_active AND level = %s "
+            "AND language = %s",
+            (SUBSTANCES_LEVEL, RANKING_LANGUAGE),
+        ).fetchone()
+        return (int(row[0]), row[1]) if row else None
+
+    # A level 8 run's composition for the English graph (E1): the products' Romanian catalog names
+    # with each substance's key and answers, and each substance's names and the activities both
+    # answers gave.
+    def substance_rows(
+        self, run_id: int
+    ) -> tuple[list[tuple[str, str, int]], dict[str, tuple[str, str, list[str]]]]:
+        contents = [
+            (str(herb), str(key), int(answers))
+            for herb, key, answers in self._connection.execute(
+                """
+                SELECT h.ro, c.substance_key, c.answers
+                FROM herb_substance_contents c JOIN herbs h ON h.id = c.herb_id
+                WHERE c.run_id = %s
+                """,
+                (run_id,),
+            ).fetchall()
+        ]
+        substances = {
+            str(key): (
+                str(name_en),
+                str(name_ro),
+                [
+                    str(entry["activity"])
+                    for entry in activities or ()
+                    if isinstance(entry, dict) and entry.get("answers") == len(SAMPLES)
+                ],
+            )
+            for key, name_en, name_ro, activities in self._connection.execute(
+                "SELECT substance_key, name_en, name_ro, activities FROM herb_substances "
+                "WHERE run_id = %s",
+                (run_id,),
+            ).fetchall()
+        }
+        return contents, substances
+
     # The edges a level 8 run wrote from a model's knowledge (plan 2026-12-15, A9), as (src,
     # relation, dst, answers): product contains constituent and constituent has property. They live
-    # under the level 8 run, so graph_edges of a level-3 run never returns them; nothing reads them
-    # as evidence, and a level reads them at all only after a measurement shows a gain (A10).
+    # under the level 8 run, so graph_edges of a level-3 run never returns them; levels 6 and 7 read
+    # them apart from the facts (knowledge_model_edges), never as evidence.
     def model_edges(self, run_id: int) -> list[tuple[str, str, str, int]]:
         return [
             (str(src), str(relation), str(dst), int(support))
