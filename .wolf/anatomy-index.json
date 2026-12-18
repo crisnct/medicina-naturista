@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-18T09:40:08.914Z",
-    "fileCount": 1082,
+    "lastScanned": "2026-12-18T10:02:19.564Z",
+    "fileCount": 1083,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "e0329785fbed9a9e1830a15bca275547acbfc09b44205adf4477f51bbd36056a",
-    "storeUpdatedAt": "2026-12-18T09:40:08.928Z",
-    "rootHash": "2c56d393e27951b6"
+    "renderedHash": "bbd80265856d1653c5d5c6789d677efdac2e3ab9b5baec2c9d207fed9bd79501",
+    "storeUpdatedAt": "2026-12-18T10:02:19.578Z",
+    "rootHash": "e32781955e2628b3"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -13090,11 +13090,11 @@
     },
     "src/backend/ai/search.py": {
       "description": "Offline search over the Postgres-backed medical index. Every fragment gets",
-      "tokens": 11237,
-      "hash": "5d0c35386a0d0579",
-      "size": 39336,
-      "mtimeMs": 1797453247646.4956,
-      "updatedAt": "2026-12-16T20:34:08.113Z",
+      "tokens": 11280,
+      "hash": "45366168dfc53e77",
+      "size": 39485,
+      "mtimeMs": 1797588139228.426,
+      "updatedAt": "2026-12-18T10:02:19.563Z",
       "source": "hook",
       "symbols": [
         {
@@ -13269,14 +13269,14 @@
           "name": "warm_up",
           "kind": "fn",
           "startLine": 753,
-          "endLine": 757,
-          "tokens": 55
+          "endLine": 762,
+          "tokens": 97
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 758,
-          "endLine": 809,
+          "startLine": 763,
+          "endLine": 814,
           "tokens": 625
         }
       ]
@@ -33263,6 +33263,15 @@
           "tokens": 1188
         }
       ]
+    },
+    "aiPlans/2026-12-18-nivel-l9-substante-si-microorganisme.md": {
+      "description": "Plan: nivelul L9 - substantele active si microorganismele pe care le distrug",
+      "tokens": 5123,
+      "hash": "c44d0b33a1b34014",
+      "size": 20492,
+      "mtimeMs": 1797588073124.3193,
+      "updatedAt": "2026-12-18T10:01:13.325Z",
+      "source": "hook"
     }
   },
   "preamble": [

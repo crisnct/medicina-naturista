@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T09:40:08.914Z
-> Files: 1082 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-18T10:02:19.564Z
+> Files: 1083 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -147,6 +147,7 @@
 - `2026-12-18-catalog-microorganisme-si-legare-l3.md` — Catalog de microorganisme in DB si legarea lui in graful L3 (~3962 tok)
 - `2026-12-18-exceptii-microorganisme.md` — Lista de exceptii (P6): microorganisme din catalog care NU devin `microbe:` in graf (~1313 tok)
 - `2026-12-18-muchiile-l8-in-graful-l3.md` — Muchiile L8 in graful L3 (citite de L6 si L7) (~2348 tok)
+- `2026-12-18-nivel-l9-substante-si-microorganisme.md` — Plan: nivelul L9 - substantele active si microorganismele pe care le distrug (~5123 tok)
 - `bacterii-patogene-om.jsonl` (~7696 tok)
 - `bacteriofagi-utili-om.jsonl` (~2367 tok)
 - `fungi-patogeni-om.json` (~4342 tok)
@@ -1104,7 +1105,7 @@
 - `retrieval.py` — Local-only retrieval over the existing hybrid index. (~3036 tok)
 - `search_formula_learning.py` — Learning a better search score formula (plan 2026-11-27, 8.5 and 8.6, stage E13), with no I/O. (~5762 tok)
 - `search_formula_repository.py` — SQL of the search formula evaluation (migration 059 and the citation log of 046): the host's build (~2374 tok)
-- `search.py` — Offline search over the Postgres-backed medical index. Every fragment gets (~11237 tok)
+- `search.py` — Offline search over the Postgres-backed medical index. Every fragment gets (~11280 tok)
 - `study_terms.py` — The names a study search uses: only English and Latin ones go to Europe PMC and PubMed. (~1720 tok)
 - `study_validation.py` — The report's study check (plan 2026-12-09): for each product of uz_intern and uz_extern and (~5785 tok)
 - `vllm_embed_server.py` — Life cycle of the `vllm-embed` Compose service for an index build. (~1684 tok)

@@ -751,7 +751,12 @@ def published_query_model() -> OllamaQueryEmbedding:
 # the question with Ollama), so it needs only what the app owns; the question embedder is loaded
 # before each semantic search, not at startup.
 def warm_up() -> None:
-    rank("gripa", max_chars=1, signals=SearchSignals(semantic=False, questions=False))
+    # No signal that embeds the question: that needs Ollama, which the app starts only on demand.
+    rank(
+        "gripa",
+        max_chars=1,
+        signals=SearchSignals(semantic=False, questions=False, l5_questions=False),
+    )
 
 
 # Parse search arguments, execute the search, and print human or JSON results.
