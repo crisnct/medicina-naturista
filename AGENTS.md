@@ -32,7 +32,11 @@ the recommendation. Level 8 of the learning (plan 2026-12-15) sends its cloud mo
 names (a product's Latin and English names and a few synonyms) and the names of the substances that
 model gave: nothing of the corpus, and only when the administrator starts it. Level 9 (plan 2026-12-18)
 sends the same model only the English names of those substances and, in its second pass (plan
-2026-12-18-formula-antimicrobiana), the catalog names of the bacteria, fungi and viruses.
+2026-12-18-formula-antimicrobiana), the catalog names of the bacteria, fungi and viruses; its
+evidence phase (plan 2026-12-19) sends PubMed only those substance names with the names and aliases
+of the catalog microorganisms. Its pass per condition (plan
+2026-12-19-formule-antiinflamatoare-si-anticancerigena) sends the model, and then PubMed, only the
+English catalog names of the target conditions (cancers and inflammatory conditions).
 
 License: Business Source License 1.1 (non-production use free; production needs a commercial
 agreement). Do not relicense files or add code under incompatible terms.
@@ -456,12 +460,37 @@ aliases for the Windows lock.
   `microbe_substance_effects` (names copied, like migration 101). Both passes are read through one function,
   `read_links` in `ai/substance_microbe_repository.py` (the higher score for a pair both found), used by the panel,
   the top, the details and the formula (`held_links` keeps score > 0 and substances a level 8 product holds). A size N
-  asks N substances and N microorganisms; the card counts both as one unit. "Cerceteaza formula antibacteriana /
+  asks N substances and N microorganisms; the card counts both as one unit. The third phase, `evidence` (plan
+  2026-12-19-dovada-pubmed-pentru-l9.md, migration `106`, `ai/pubmed_evidence.py`, `_check_pairs` in the build): every
+  pair with a score from either pass is searched in PubMed through `integrations/ncbi.py` (`NCBIClient.count`, the
+  study check's client and settings; 3 requests a second without `NCBI_API_KEY`) as `"<substance>"[Title/Abstract] AND
+  ("<microorganism>"[Title/Abstract] OR its aliases)`, and the article count with the first 3 PMIDs goes to
+  `pubmed_pair_evidence`, keyed by substance key and microorganism, outside any run (asked again after 180 days or
+  when the search changes). A run that finished the phase has `pairs_checked` in its counters, and only then
+  `read_links` drops the scored pairs under `MIN_ARTICLES` (1): a run from before the phase reads as before. An article
+  naming both is a gate, never a confirmation (it may test an oil that merely holds the substance), and the chat's label
+  says so (`microbe_top_notice_evidence`); entries show `articole: N` and a link to the most relevant article. PubMed
+  costs nothing and writes no cost row. "Cerceteaza formula antibacteriana /
   antifungica / antivirala" (administrator only, `explicit_microbe_formula`; it asks no percent, all the catalog's
   microorganisms of the kind count, 2026-12-18) and `ai/microbe_formula.py` answers without a model, listing by name the
-  microorganisms without data: per microorganism its top 3 substances (none more than a point under the best), per
-  substance the first product of the "most of it" top, a greedy cover with the larger score sum deciding ties, then
-  every microorganism goes to the product that serves it best. Nothing is stored.
+  microorganisms without data. Since 2026-12-19 it counts substances, not products: only substances that act against
+  at least 2 microorganisms of the kind enter (`MIN_MICROBES`); the shortest lists that cover everything are searched
+  exactly (`shortest_lists`, the greedy list when the search passes `SEARCH_STEPS`); each microorganism goes to the
+  chosen substance with the highest score (equal scores: the substance with fewer), and of the shortest lists the one
+  with the highest score sum wins. The answer shows per substance its count, mean score and the 3 products that hold
+  most of it (Latin name, percent), never the microorganisms' names; a number sent afterwards
+  (`top_substance_choices` with `top_substance_formula`, `_route_formula_substance`) computes the formula again and
+  lists, numbered, the microorganisms it gave that substance with their scores, then that substance's top of products.
+  Nothing is stored. "Cerceteaza formula antiinflamatoare / anticancerigena" (plan
+  2026-12-19-formule-antiinflamatoare-si-anticancerigena.md, migration `107`) is the same computation over catalog
+  conditions: the targets are the reviewed list `condition_formula_targets` (376 cancers, 524 inflammatory conditions
+  that name no infection; never asked of a model, a change of it bumps level 9's `OUTPUT_VERSION`), and the links come
+  from level 9's phase `condition_substances` (25 conditions per request, asked once and only per condition, prompt
+  `ai/prompts/condition_substances_system.md`, cache kind `condition_substances`, tables
+  `condition_substance_subjects` / `condition_substance_effects`, written by `write_conditions`), gated by the evidence
+  phase in `pubmed_condition_evidence` (the condition's English name). `read_condition_links` returns them in the shape
+  of the microorganisms' links; the answer adds that the scores are laboratory results and no treatment
+  (`condition_formula_notice`). A level 9 run from before the pass answers "not built".
 - Cost of the cloud requests (levels 8 and 9, plan 2026-12-18, migration `104`): `CloudBuild.send` writes one
   row of `knowledge_cloud_costs` per paid request, before the answer is validated (so an invalid answer counts;
   a refused one, HTTP 4xx/5xx, does not; an answer without `usage` only raises `unpriced_requests`). The prices,

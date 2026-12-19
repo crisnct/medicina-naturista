@@ -2527,9 +2527,9 @@ p.source-important {
 }
 /* The build time and the units, under the publication line of a language. */
 .learning-language-details { display: block; }
-/* The count with its unit keeps one line: the table widens its column and the state column, which
-   wraps, gives the room. */
-.learning-units { display: block; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* The count with its unit wraps when it is long (level 9: "substanțe, microorganisme, afecțiuni și
+   perechi"): a nowrap line widened the progress column past its card, over the card beside it. */
+.learning-units { display: block; font-variant-numeric: tabular-nums; }
 /* The dataset column: the size the next start runs on, with its estimated time. */
 .learning-dataset select,
 .learning-dataset-inline select {

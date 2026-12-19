@@ -48,6 +48,7 @@ function SubstanceCard({ card }: { card: SubstanceMicrobeCard }) {
         {group.microbes.map((microbe) => <li key={microbe.id}>
           <span>{microbe.name}</span>
           <span className="knowledge-badge">{tr("interface.substance_microbes_score", { score: microbe.score })}</span>
+          {microbe.articles != null && <span className="knowledge-badge">{tr("interface.substance_microbes_articles", { count: microbe.articles })}</span>}
         </li>)}
       </ul>}
     </div>)}
@@ -98,6 +99,7 @@ export function SubstanceMicrobePanel({ message }: { message: SubstanceMicrobesM
         })}</p>
         <p className="knowledge-notice">{tr("interface.substance_microbes_notice")}</p>
         {(message.unmatchedNames ?? 0) > 0 && <p className="knowledge-notice">{tr("interface.substance_microbes_unmatched", { count: number(message.unmatchedNames ?? 0) })}</p>}
+        {message.pairsChecked != null && message.pairsWithArticles != null && <p className="knowledge-notice">{tr("interface.substance_microbes_evidence", { kept: number(message.pairsWithArticles), checked: number(message.pairsChecked) })}</p>}
       </div>
     </div>
     <div className="herb-evidence-toolbar knowledge-toolbar">

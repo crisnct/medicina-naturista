@@ -712,6 +712,10 @@ class SubstanceMicrobeOverview(TypedDict):
     query: NotRequired[str | None]
     # The names the model gave that the microorganism catalog does not know.
     unmatchedNames: NotRequired[int]
+    # Only for a run with the evidence phase (plan 2026-12-19): the pairs asked of PubMed and those
+    # at least one article names, which are the only ones the panel shows.
+    pairsChecked: NotRequired[int]
+    pairsWithArticles: NotRequired[int]
 
 
 # The chat's answer to "nivelul L9", optionally about a substance or a microorganism.
@@ -722,6 +726,10 @@ class MicrobeTopEntry(TypedDict):
     name_ro: str
     name_en: str
     score: int
+    # The PubMed articles that name the substance and the microorganism, and the identifier of the
+    # most relevant one; None for a pair PubMed was never asked about.
+    articles: int | None
+    pmid: int | None
 
 
 class MicrobeTopPhage(TypedDict):
@@ -747,6 +755,8 @@ class MicrobeTop(TypedDict):
     phages: list[MicrobeTopPhage]
     phagesTotal: int
     hosts: list[str]
+    # The published run went through the evidence phase: every entry has at least one article.
+    evidence: bool
 
 
 # The substances with the highest score against one named microorganism (level 9), best first.
@@ -756,17 +766,33 @@ ListMicrobeTop = Callable[[int, str], MicrobeTop]
 class MicrobeFormulaProduct(TypedDict):
     name: str
     latin: str
-    # The substances through which the product covers its microorganisms (names, strongest first).
-    substances: list[str]
-    # The microorganisms the formula assigns to the product, the best score first.
-    microbes: list[str]
-    # Their mean score, from 0 to 10.
+    # The percent of the product the substance makes up (level 8).
+    percentMin: float
+    percentMax: float
+
+
+class MicrobeFormulaMicrobe(TypedDict):
+    name: str
+    # The level 9 score of the substance against it, from 1 to 10.
+    score: int
+    # As in MicrobeTopEntry.
+    articles: int | None
+    pmid: int | None
+
+
+class MicrobeFormulaSubstance(TypedDict):
+    name: str
+    # The microorganisms the formula gives the substance (each microorganism goes to one
+    # substance), the highest score first, and their mean score, from 0 to 10.
+    microbes: list[MicrobeFormulaMicrobe]
     meanScore: float
+    # The products that hold most of the substance, the richest first, at most three.
+    products: list[MicrobeFormulaProduct]
 
 
 class MicrobeFormula(TypedDict):
     # not_built: level 8 or 9 is not published; no_data: none of the catalog's microorganisms of the
-    # kind has a substance; ready: `products` is the shortest list found.
+    # kind has a substance; ready: `substances` is the shortest list found.
     status: Literal["ready", "not_built", "no_data"]
     kind: str
     # The catalog's microorganisms of the kind (all are considered), those with data in level 9 and
@@ -778,7 +804,9 @@ class MicrobeFormula(TypedDict):
     # its own strongest substance), from 0 to 10.
     meanScore: float
     bestMeanScore: float
-    products: list[MicrobeFormulaProduct]
+    substances: list[MicrobeFormulaSubstance]
+    # As in MicrobeTop: the pairs the formula read all have at least one PubMed article.
+    evidence: bool
     # The microorganisms of the kind with no data, by name, in alphabetical order.
     withoutData: list[str]
 

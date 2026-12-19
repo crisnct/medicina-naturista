@@ -29,6 +29,15 @@ paths:
   nothing else), never text of the corpus. Level 9's second pass (per microorganism, migration `105`) feeds the
   administrator's "Cerceteaza formula antibacteriana / antifungica / antivirala" (`ai/microbe_formula.py`). They share
   `scripts/knowledge_cloud.py` (client, parallel sending, retries, stop).
+- Level 9's evidence phase (plan 2026-12-19, migration `106`) asks PubMed, through `integrations/ncbi.py`, how many
+  articles name each scored pair; it sends only the substances' English names and the microorganisms' names and
+  aliases. `pubmed_pair_evidence` belongs to no run. `read_links` gates a run only when its counters hold
+  `pairs_checked`; never present co-mention as confirmation of an effect.
+- Level 9's pass per condition (migration `107`) feeds "Cerceteaza formula antiinflamatoare / anticancerigena": it
+  sends the model and PubMed only the English catalog names of the target conditions. The targets
+  (`condition_formula_targets`) are a reviewed list, never asked of a model; changing it needs a migration and a bump
+  of level 9's `OUTPUT_VERSION`. Its phase is `condition_substances` (the text key `learning_now_step_conditions` is
+  level 4's). The answer must say that the scores are laboratory results and no treatment.
 - Every paid request of levels 8 and 9 is priced in `ai/cloud_cost.py` (constant price table, peak hours in UTC)
   and stored in `knowledge_cloud_costs` (migration `104`); the sum per level is the admin's `costEur`. A price
   change edits the constants, never the stored rows; a model without a price stops the level at its start.

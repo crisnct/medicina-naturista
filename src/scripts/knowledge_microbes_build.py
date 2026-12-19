@@ -9,6 +9,12 @@ from where it was and a new level 8 or catalog asks only what is new. The names 
 matched exactly, to the catalog by name or alias in the first pass and to the level 8 substances in
 the second; those it does not know are only counted. The run's tables are written in one
 transaction and published with the run, which is the control row of the window.
+
+Then the evidence phase (plan 2026-12-19-dovada-pubmed-pentru-l9.md): every pair with a score that
+either pass found is searched in PubMed, by the substance's English name and the microorganism's
+name and aliases, and the number of articles that name both is stored per pair, outside the run. A
+pair already answered (and not older than 180 days) is not asked again. The readers keep only the
+pairs with an article.
 """
 
 from __future__ import annotations
@@ -18,32 +24,49 @@ import random
 import time
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any, TypeVar
 
 from backend.ai.herb_substance_repository import SubstanceRepository
 from backend.ai.knowledge_microbes import catalog_hash
 from backend.ai.knowledge_repository import KnowledgeRepository
+from backend.ai.pubmed_evidence import (
+    KEPT_ARTICLES,
+    KEYLESS_REQUESTS_PER_SECOND,
+    due,
+    search_term,
+    supported,
+)
 from backend.ai.substance_microbe_repository import AskedSubstance, MicrobeRepository
 from backend.ai.substance_microbes import (
     CACHE_KIND,
+    CONDITION_CACHE_KIND,
+    CONDITIONS_PER_REQUEST,
     MICROBE_CACHE_KIND,
     MICROBES_PER_REQUEST,
     SAMPLE,
     SUBSTANCES_PER_REQUEST,
     CatalogMicrobe,
+    ConditionTarget,
     MicrobeAnswer,
     MicrobeMatcher,
     MicrobeSubstanceAnswer,
     MicrobeSubstances,
     SubstanceMicrobes,
     cache_key,
+    condition_cache_key,
+    condition_line,
+    condition_request_message,
+    condition_substances_prompt,
     microbe_cache_key,
     microbe_line,
     microbe_request_message,
     microbe_substances_prompt,
     microbes_prompt,
     parse_answers,
+    parse_condition_answers,
     parse_microbe_answers,
     prompt_sha256,
     request_message,
@@ -56,6 +79,7 @@ from backend.config import Settings
 from backend.core.errors import ApplicationError
 from backend.core.language import RANKING_LANGUAGE
 from backend.core.learning import MICROBES_LEVEL, dataset_counters
+from backend.integrations.ncbi import NCBIClient, NCBIError
 from scripts.knowledge_cloud import CloudBuild, CloudClient, CloudJob, chunks
 from scripts.knowledge_signals import BuildStopped, StopSignal
 
@@ -70,6 +94,10 @@ SIZE_SEED = 20261218
 # How many of the names outside the catalog the counters keep, the most frequent first: the
 # candidates for an alias.
 UNMATCHED_KEPT = 100
+# The evidence phase: searches in flight at once (the client's limiter spaces them) and how many
+# answers are written together, so a stopped run keeps what PubMed already answered.
+EVIDENCE_WORKERS = 4
+EVIDENCE_BATCH = 50
 
 _Item = TypeVar("_Item")
 
@@ -196,6 +224,105 @@ def _microbe_pass(build: CloudBuild, asked: Sequence[CatalogMicrobe]) -> _Pass:
     )
 
 
+def _condition_pass(build: CloudBuild, asked: Sequence[ConditionTarget]) -> _Pass:
+    model = build.client.model
+    return _Pass(
+        cache_keys={target.id: condition_cache_key(target, model) for target in asked},
+        lines={target.id: condition_line(target) for target in asked},
+        subjects={target.id: condition_line(target) for target in asked},
+        cache_kind=CONDITION_CACHE_KIND,
+        system=condition_substances_prompt(),
+        per_request=CONDITIONS_PER_REQUEST,
+        request=condition_request_message,
+        parse=parse_condition_answers,
+        validate=validate_microbe_answer,
+    )
+
+
+# The searches wait only on the client's limiter; the build's thread watches the stop.
+def _no_checkpoint() -> None:
+    return None
+
+
+# The evidence phase: asks PubMed how many articles name each pair (`terms` holds the search of
+# each), skipping those it already answered, and returns the pairs asked, those with an article and
+# those found already answered. With `conditions` the pairs are of a substance and a condition.
+# `before` is the units done so far, so the card goes on counting. A stop or a failure keeps every
+# answer received.
+def _check_pairs(
+    build: CloudBuild,
+    data: MicrobeRepository,
+    settings: Settings,
+    terms: Mapping[tuple[str, int], str],
+    before: int,
+    conditions: bool = False,
+) -> tuple[int, int, int]:
+    pairs = sorted(terms)
+    stored = data.read_evidence(pairs, conditions)
+    now = datetime.now(UTC)
+    missing = [pair for pair in pairs if due(stored.get(pair), terms[pair], now)]
+    build.units_total = before + len(pairs)
+    build.units_done = build.units_total - len(missing)
+    build.write(force=True)
+    if missing:
+        client = NCBIClient(
+            settings.ncbi_api_key,
+            timeout_seconds=settings.ncbi_timeout_seconds,
+            requests_per_second=settings.ncbi_max_requests_per_second
+            if settings.ncbi_api_key
+            else KEYLESS_REQUESTS_PER_SECOND,
+        )
+        found: list[tuple[str, int, int, Sequence[int], str]] = []
+        began, asked, stopping = time.monotonic(), 0, False
+        try:
+            with ThreadPoolExecutor(EVIDENCE_WORKERS) as pool:
+                waiting: dict[Future[tuple[int, list[str]]], tuple[str, int]] = {
+                    pool.submit(client.count, terms[pair], KEPT_ARTICLES, _no_checkpoint): pair
+                    for pair in missing
+                }
+                try:
+                    while waiting:
+                        finished, _ = wait(waiting, timeout=1.0, return_when=FIRST_COMPLETED)
+                        for future in finished:
+                            pair = waiting.pop(future)
+                            articles, pmids = future.result()
+                            found.append(
+                                (*pair, articles, [int(pmid) for pmid in pmids], terms[pair])
+                            )
+                            asked += 1
+                        if len(found) >= EVIDENCE_BATCH:
+                            data.save_evidence(found, conditions)
+                            found.clear()
+                        if asked:
+                            build.units_done = build.units_total - len(missing) + asked
+                            build.counters["seconds_per_unit"] = round(
+                                (time.monotonic() - began) / asked, 3
+                            )
+                            build.write()
+                        if not stopping and build.stop is not None and build.stop.requested():
+                            stopping = True
+                            for future in [future for future in waiting if future.cancel()]:
+                                del waiting[future]
+                finally:
+                    for future in waiting:
+                        future.cancel()
+        except NCBIError as exc:
+            raise ApplicationError(
+                "KNOWLEDGE_PUBMED_UNAVAILABLE", f"PubMed did not answer: {exc}"
+            ) from None
+        finally:
+            data.save_evidence(found, conditions)
+            client.close()
+        if stopping:
+            raise BuildStopped()
+        stored = data.read_evidence(pairs, conditions)
+    return (
+        len(pairs),
+        sum(supported(stored[pair].articles) for pair in pairs if pair in stored),
+        len(pairs) - len(missing),
+    )
+
+
 def build_microbes(
     repository: KnowledgeRepository,
     settings: Settings,
@@ -212,9 +339,17 @@ def build_microbes(
             "level 9 asks about the substances of the published level 8, and there is none",
         )
     catalog = data.read_catalog()
+    targets = data.read_condition_targets()
     asked = _chosen(substances, size, lambda substance: substance.key)
     asked_microbes = _chosen(catalog, size, lambda microbe: microbe.id)
-    partial = size if len(asked) < len(substances) or len(asked_microbes) < len(catalog) else None
+    asked_conditions = _chosen(targets, size, lambda target: target.id)
+    partial = (
+        size
+        if len(asked) < len(substances)
+        or len(asked_microbes) < len(catalog)
+        or len(asked_conditions) < len(targets)
+        else None
+    )
     prompt_sha = prompt_sha256(catalog_hash(repository.microbe_entries()))
     run = repository.resumable_run(LANGUAGE, LEVEL, model, prompt_sha, partial)
     if run is None:
@@ -236,17 +371,25 @@ def build_microbes(
         "input_tokens",
         "output_tokens",
         "cache_hits",
+        # Present only on a run that finished its evidence phase: the readers' gate looks for it.
+        "pairs_checked",
+        "pairs_with_articles",
+        "pairs_from_cache",
+        "condition_pairs_checked",
+        "condition_pairs_with_articles",
+        "condition_pairs_from_cache",
     ):
         counters.pop(name, None)
     # The level 8 run it was asked about: DEPENDENCIES compares it with the published one. The
-    # units of the card are the substances and the microorganisms, both passes together.
+    # units of the card are the substances, the microorganisms and the target conditions, the
+    # three passes together.
     counters.update(
         phase="microbes",
-        dataset_total=len(substances) + len(catalog),
+        dataset_total=len(substances) + len(catalog) + len(targets),
         l8_run_id=substances_run_id,
     )
     build = CloudBuild(repository, store, CloudClient(settings, model), run_id, counters, stop)
-    total = len(asked) + len(asked_microbes)
+    total = len(asked) + len(asked_microbes) + len(asked_conditions)
     build.units_total = total
     build.write(force=True)
     began = time.monotonic()
@@ -261,8 +404,14 @@ def build_microbes(
         counters["phase"] = "microorganisms"
         build.write(force=True)
         microbe_answers = _ask(build, _microbe_pass(build, asked_microbes), len(asked), total)
-        counters["phase"] = "storing"
+        counters["phase"] = "condition_substances"
         build.write(force=True)
+        condition_answers = _ask(
+            build,
+            _condition_pass(build, asked_conditions),
+            len(asked) + len(asked_microbes),
+            total,
+        )
         matcher = MicrobeMatcher(catalog)
         results = {key: resolve(answer, matcher) for key, answer in answers.items()}
         names = {substance.key: substance for substance in substances}
@@ -270,9 +419,58 @@ def build_microbes(
             microbe_id: resolve_microbe(answer, names.keys())
             for microbe_id, answer in microbe_answers.items()
         }
+        condition_results = {
+            condition_id: resolve_microbe(answer, names.keys())
+            for condition_id, answer in condition_answers.items()
+        }
+        # Every pair with a score, from either pass: a score of 0 claims nothing and is not asked.
+        pairs = {
+            (key, microbe_id)
+            for key, result in results.items()
+            for microbe_id, score in result.effects.items()
+            if score > 0
+        } | {
+            (key, microbe_id)
+            for microbe_id, found in microbe_results.items()
+            for key, score in found.effects.items()
+            if score > 0
+        }
+        microbes = {microbe.id: microbe for microbe in catalog}
+        english = {target.id: target.name_en for target in targets}
+        counters["phase"] = "evidence"
+        evidence = _check_pairs(
+            build,
+            data,
+            settings,
+            {
+                (key, microbe_id): search_term(
+                    names[key].name_en, microbes[microbe_id].name, microbes[microbe_id].aliases
+                )
+                for key, microbe_id in pairs
+            },
+            total,
+        )
+        total += evidence[0]
+        condition_evidence = _check_pairs(
+            build,
+            data,
+            settings,
+            {
+                (key, condition_id): search_term(names[key].name_en, english[condition_id])
+                for condition_id, found in condition_results.items()
+                for key, score in found.effects.items()
+                if score > 0
+            },
+            total,
+            conditions=True,
+        )
+        total += condition_evidence[0]
+        counters["phase"] = "storing"
+        build.write(force=True)
         data.write_run(
             run_id, substances_run_id, asked, results, asked_microbes, microbe_results, names
         )
+        data.write_conditions(run_id, asked_conditions, condition_results, names)
     except (BuildStopped, KeyboardInterrupt):
         _finish(build, "paused")
         raise BuildStopped() from None
@@ -286,6 +484,13 @@ def build_microbes(
         **_microbe_figures(len(asked_microbes), microbe_answers, microbe_results),
         unmatched_names=_unmatched(results),
         unmatched_substances=_unmatched_substances(microbe_results),
+        **_condition_figures(len(asked_conditions), condition_answers, condition_results),
+        pairs_checked=evidence[0],
+        pairs_with_articles=evidence[1],
+        pairs_from_cache=evidence[2],
+        condition_pairs_checked=condition_evidence[0],
+        condition_pairs_with_articles=condition_evidence[1],
+        condition_pairs_from_cache=condition_evidence[2],
     )
     build.units_total = build.units_done = total
     build.write(force=True)
@@ -342,6 +547,23 @@ def _microbe_figures(
         "microbe_links": sum(len(found.effects) for found in results.values()),
         "microbe_names": sum(found.named for found in results.values()),
         "microbe_names_unmatched": sum(len(found.unmatched) for found in results.values()),
+    }
+
+
+# The figures of the pass per condition, as those of the second pass.
+def _condition_figures(
+    asked: int,
+    answers: Mapping[int, MicrobeSubstanceAnswer],
+    results: Mapping[int, MicrobeSubstances],
+) -> dict[str, int]:
+    return {
+        "conditions_asked": asked,
+        "conditions_unanswered": asked - len(answers),
+        "conditions_empty": sum(not answer.substances for answer in answers.values()),
+        "conditions_with_links": sum(bool(found.effects) for found in results.values()),
+        "condition_links": sum(len(found.effects) for found in results.values()),
+        "condition_names": sum(found.named for found in results.values()),
+        "condition_names_unmatched": sum(len(found.unmatched) for found in results.values()),
     }
 
 

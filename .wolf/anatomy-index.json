@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-18T22:15:18.797Z",
-    "fileCount": 1119,
+    "lastScanned": "2026-12-19T09:55:25.740Z",
+    "fileCount": 1148,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "1b4107aff29d7b2fd2c1993beddca0fde7f3a94e68c361d3e46e390cc06810d5",
-    "storeUpdatedAt": "2026-12-18T22:15:18.811Z",
-    "rootHash": "aa13c7068f05f381"
+    "renderedHash": "3a3731b9e4b2003d49aed8a6ce3d0be6eb26956658a269470c434809c0bbf3ee",
+    "storeUpdatedAt": "2026-12-19T09:55:25.808Z",
+    "rootHash": "e58772ba8d308ad4"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -170,11 +170,11 @@
     },
     "src/frontend/styles.css": {
       "description": "Styles: 85 rules, 22 vars",
-      "tokens": 30990,
-      "hash": "c56d4f79c67b2692",
-      "size": 108470,
-      "mtimeMs": 1797632118540.1973,
-      "updatedAt": "2026-12-18T22:15:18.796Z",
+      "tokens": 31004,
+      "hash": "a9918a626f36af6a",
+      "size": 108523,
+      "mtimeMs": 1797673510913.037,
+      "updatedAt": "2026-12-19T09:45:11.224Z",
       "source": "hook"
     },
     "src/backend/core/texts.py": {
@@ -884,11 +884,11 @@
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 82072,
-      "hash": "4c6f3f8e25833dcd",
-      "size": 330369,
-      "mtimeMs": 1797631259955.5483,
-      "updatedAt": "2026-12-18T22:01:01.238Z",
+      "tokens": 82861,
+      "hash": "8155c26dfe7255e7",
+      "size": 333536,
+      "mtimeMs": 1797672589831.2803,
+      "updatedAt": "2026-12-19T09:29:50.414Z",
       "source": "hook"
     },
     "src/frontend/components/GeneratePanel.tsx": {
@@ -980,11 +980,11 @@
     },
     "src/backend/resources/texts.ro.toml": {
       "description": "Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română.",
-      "tokens": 31423,
-      "hash": "3f765165d84d020f",
-      "size": 121212,
-      "mtimeMs": 1797632063091.7522,
-      "updatedAt": "2026-12-18T22:14:23.372Z",
+      "tokens": 32125,
+      "hash": "99f434d535e8aae2",
+      "size": 123914,
+      "mtimeMs": 1797672420188.8145,
+      "updatedAt": "2026-12-19T09:27:01.134Z",
       "source": "hook"
     },
     "src/frontend/components/Composer.tsx": {
@@ -1032,11 +1032,11 @@
     },
     "src/backend/ai/message_classification.py": {
       "description": "Small, validated intent decisions through the existing local Ollama model.",
-      "tokens": 13667,
-      "hash": "c6c9852ad63d9f71",
-      "size": 47852,
-      "mtimeMs": 1797630009879.7166,
-      "updatedAt": "2026-12-18T21:40:10.888Z",
+      "tokens": 13842,
+      "hash": "56067a0857433265",
+      "size": 48463,
+      "mtimeMs": 1797672191605.152,
+      "updatedAt": "2026-12-19T09:23:12.392Z",
       "source": "hook",
       "symbols": [
         {
@@ -1071,98 +1071,98 @@
           "name": "explicit_microbe_details",
           "kind": "fn",
           "startLine": 223,
-          "endLine": 260,
-          "tokens": 420
+          "endLine": 273,
+          "tokens": 588
         },
         {
           "name": "explicit_microbe_formula",
           "kind": "fn",
-          "startLine": 261,
-          "endLine": 274,
-          "tokens": 150
+          "startLine": 274,
+          "endLine": 287,
+          "tokens": 156
         },
         {
           "name": "_top_categories",
           "kind": "fn",
-          "startLine": 275,
-          "endLine": 291,
+          "startLine": 288,
+          "endLine": 304,
           "tokens": 160
         },
         {
           "name": "_top_decision",
           "kind": "fn",
-          "startLine": 292,
-          "endLine": 318,
+          "startLine": 305,
+          "endLine": 331,
           "tokens": 216
         },
         {
           "name": "_condition_herb_top",
           "kind": "fn",
-          "startLine": 319,
-          "endLine": 421,
+          "startLine": 332,
+          "endLine": 434,
           "tokens": 1375
         },
         {
           "name": "_top_activity",
           "kind": "fn",
-          "startLine": 422,
-          "endLine": 448,
+          "startLine": 435,
+          "endLine": 461,
           "tokens": 349
         },
         {
           "name": "_top_microbe",
           "kind": "fn",
-          "startLine": 449,
-          "endLine": 494,
+          "startLine": 462,
+          "endLine": 507,
           "tokens": 532
         },
         {
           "name": "_phage_hosts",
           "kind": "fn",
-          "startLine": 495,
-          "endLine": 532,
+          "startLine": 508,
+          "endLine": 545,
           "tokens": 437
         },
         {
           "name": "_top_substance",
           "kind": "fn",
-          "startLine": 533,
-          "endLine": 540,
+          "startLine": 546,
+          "endLine": 553,
           "tokens": 66
         },
         {
           "name": "explicit_herb_top",
           "kind": "fn",
-          "startLine": 541,
-          "endLine": 668,
+          "startLine": 554,
+          "endLine": 681,
           "tokens": 1738
         },
         {
           "name": "complete_general_question",
           "kind": "fn",
-          "startLine": 669,
-          "endLine": 692,
+          "startLine": 682,
+          "endLine": 705,
           "tokens": 301
         },
         {
           "name": "explicit_herb_request",
           "kind": "fn",
-          "startLine": 693,
-          "endLine": 730,
+          "startLine": 706,
+          "endLine": 743,
           "tokens": 458
         },
         {
           "name": "_semantic_condition_top",
           "kind": "fn",
-          "startLine": 731,
-          "endLine": 772,
+          "startLine": 744,
+          "endLine": 785,
           "tokens": 478
         },
         {
           "name": "MessageClassifier",
           "kind": "class",
-          "startLine": 773,
-          "endLine": 1055,
+          "startLine": 786,
+          "endLine": 1068,
           "tokens": 4015
         }
       ]
@@ -1237,159 +1237,159 @@
     },
     "src/backend/core/conversation.py": {
       "description": "Conversation orchestration, independent of FastAPI and frontend modules.",
-      "tokens": 29653,
-      "hash": "536d6629785d2adf",
-      "size": 103796,
-      "mtimeMs": 1797629178336.0757,
-      "updatedAt": "2026-12-18T21:26:18.629Z",
+      "tokens": 31135,
+      "hash": "3dcd9583227e2fb6",
+      "size": 108985,
+      "mtimeMs": 1797672252714.7476,
+      "updatedAt": "2026-12-19T09:24:13.720Z",
       "source": "hook",
       "symbols": [
         {
           "name": "no_fragment_above_min_score",
           "kind": "fn",
-          "startLine": 142,
-          "endLine": 146,
+          "startLine": 144,
+          "endLine": 148,
           "tokens": 57
         },
         {
           "name": "welcome",
           "kind": "fn",
-          "startLine": 147,
-          "endLine": 155,
+          "startLine": 149,
+          "endLine": 157,
           "tokens": 85
         },
         {
           "name": "no_category_selected_message",
           "kind": "fn",
-          "startLine": 156,
-          "endLine": 159,
+          "startLine": 158,
+          "endLine": 161,
           "tokens": 30
         },
         {
           "name": "condition_ai_notice",
           "kind": "fn",
-          "startLine": 160,
-          "endLine": 163,
+          "startLine": 162,
+          "endLine": 165,
           "tokens": 25
         },
         {
           "name": "condition_not_identified_message",
           "kind": "fn",
-          "startLine": 164,
-          "endLine": 167,
+          "startLine": 166,
+          "endLine": 169,
           "tokens": 32
         },
         {
           "name": "condition_not_identified_continues",
           "kind": "fn",
-          "startLine": 168,
-          "endLine": 174,
+          "startLine": 170,
+          "endLine": 176,
           "tokens": 60
         },
         {
           "name": "condition_not_identified_stops",
           "kind": "fn",
-          "startLine": 175,
-          "endLine": 181,
+          "startLine": 177,
+          "endLine": 183,
           "tokens": 57
         },
         {
           "name": "email_offer",
           "kind": "fn",
-          "startLine": 182,
-          "endLine": 188,
+          "startLine": 184,
+          "endLine": 190,
           "tokens": 48
         },
         {
           "name": "diverse_signals_message",
           "kind": "fn",
-          "startLine": 189,
-          "endLine": 192,
+          "startLine": 191,
+          "endLine": 194,
           "tokens": 27
         },
         {
           "name": "general_question_notice",
           "kind": "fn",
-          "startLine": 193,
-          "endLine": 196,
+          "startLine": 195,
+          "endLine": 198,
           "tokens": 27
         },
         {
           "name": "classification_unavailable",
           "kind": "fn",
-          "startLine": 197,
-          "endLine": 200,
+          "startLine": 199,
+          "endLine": 202,
           "tokens": 29
         },
         {
           "name": "email_candidates",
           "kind": "fn",
-          "startLine": 201,
-          "endLine": 219,
+          "startLine": 203,
+          "endLine": 221,
           "tokens": 192
         },
         {
           "name": "email_request_hint",
           "kind": "fn",
-          "startLine": 220,
-          "endLine": 234,
+          "startLine": 222,
+          "endLine": 236,
           "tokens": 248
         },
         {
           "name": "document_count_for_categories",
           "kind": "fn",
-          "startLine": 235,
-          "endLine": 248,
+          "startLine": 237,
+          "endLine": 250,
           "tokens": 153
         },
         {
           "name": "needs_condition_ai",
           "kind": "fn",
-          "startLine": 249,
-          "endLine": 254,
+          "startLine": 251,
+          "endLine": 256,
           "tokens": 78
         },
         {
           "name": "report_started_message",
           "kind": "fn",
-          "startLine": 255,
-          "endLine": 275,
+          "startLine": 257,
+          "endLine": 277,
           "tokens": 358
         },
         {
           "name": "condition_identified_message",
           "kind": "fn",
-          "startLine": 276,
-          "endLine": 321,
+          "startLine": 278,
+          "endLine": 323,
           "tokens": 418
         },
         {
           "name": "evidence_above",
           "kind": "fn",
-          "startLine": 322,
-          "endLine": 329,
+          "startLine": 324,
+          "endLine": 331,
           "tokens": 66
         },
         {
           "name": "evidence_within_budget",
           "kind": "fn",
-          "startLine": 330,
-          "endLine": 345,
+          "startLine": 332,
+          "endLine": 347,
           "tokens": 133
         },
         {
           "name": "cancelled",
           "kind": "fn",
-          "startLine": 346,
-          "endLine": 350,
+          "startLine": 348,
+          "endLine": 352,
           "tokens": 36
         },
         {
           "name": "ConversationService",
           "kind": "class",
-          "startLine": 351,
-          "endLine": 2315,
-          "tokens": 25664
+          "startLine": 353,
+          "endLine": 2422,
+          "tokens": 27071
         }
       ]
     },
@@ -3930,11 +3930,11 @@
     },
     "src/backend/core/text_contract.py": {
       "description": "Generated key/parameter contract. Regenerate with scripts.manage_texts --generate.",
-      "tokens": 21608,
-      "hash": "ea99aa1c4cae4229",
-      "size": 75627,
-      "mtimeMs": 1797632064530.7178,
-      "updatedAt": "2026-12-18T22:14:24.792Z",
+      "tokens": 21937,
+      "hash": "30632e8bdf25a623",
+      "size": 76778,
+      "mtimeMs": 1797672367651.0513,
+      "updatedAt": "2026-12-19T09:26:08.686Z",
       "source": "hook"
     },
     "src/backend/migrations/027_essential_oil_source_aliases.sql": {
@@ -3948,11 +3948,11 @@
     },
     "src/backend/core/contracts.py": {
       "description": "Shared data and port contracts; independent of HTTP and the UI.",
-      "tokens": 8320,
-      "hash": "75704da4c1fcf482",
-      "size": 29119,
-      "mtimeMs": 1797632047363.0945,
-      "updatedAt": "2026-12-18T22:14:08.284Z",
+      "tokens": 8655,
+      "hash": "fa59b7f86f286add",
+      "size": 30291,
+      "mtimeMs": 1797664490348.53,
+      "updatedAt": "2026-12-19T07:14:51.417Z",
       "source": "hook",
       "symbols": [
         {
@@ -4162,8 +4162,8 @@
           "name": "StudyModelSwitch",
           "kind": "class",
           "startLine": 438,
-          "endLine": 830,
-          "tokens": 3813
+          "endLine": 858,
+          "tokens": 4140
         }
       ]
     },
@@ -4272,11 +4272,11 @@
     },
     "src/frontend/api/types.ts": {
       "description": "Mirrors the JSON shapes produced by backend/web/main.py and",
-      "tokens": 10053,
-      "hash": "b5ddebb8395857fc",
-      "size": 35190,
-      "mtimeMs": 1797632089748.1094,
-      "updatedAt": "2026-12-18T22:14:50.014Z",
+      "tokens": 10201,
+      "hash": "d5a828d9d3b28ae3",
+      "size": 35709,
+      "mtimeMs": 1797664729261.1353,
+      "updatedAt": "2026-12-19T07:18:50.197Z",
       "source": "hook",
       "symbols": [
         {
@@ -4486,8 +4486,8 @@
           "name": "KnowledgeFragment",
           "kind": "section",
           "startLine": 365,
-          "endLine": 1003,
-          "tokens": 6284
+          "endLine": 1011,
+          "tokens": 6433
         }
       ]
     },
@@ -5226,11 +5226,11 @@
     },
     "src/backend/core/models.py": {
       "description": "Minimal medical context collected before report generation.",
-      "tokens": 6710,
-      "hash": "3daf2640b332cfce",
-      "size": 23489,
-      "mtimeMs": 1797623003229.281,
-      "updatedAt": "2026-12-18T19:43:23.509Z",
+      "tokens": 6777,
+      "hash": "ad1816c38ac9648e",
+      "size": 23726,
+      "mtimeMs": 1797661333305.9097,
+      "updatedAt": "2026-12-19T06:22:14.254Z",
       "source": "hook",
       "symbols": [
         {
@@ -5258,91 +5258,91 @@
           "name": "MessageRouting",
           "kind": "class",
           "startLine": 121,
-          "endLine": 144,
-          "tokens": 237
+          "endLine": 147,
+          "tokens": 304
         },
         {
           "name": "StoredReport",
           "kind": "class",
-          "startLine": 145,
-          "endLine": 154,
+          "startLine": 148,
+          "endLine": 157,
           "tokens": 71
         },
         {
           "name": "AIStreamRate",
           "kind": "class",
-          "startLine": 155,
-          "endLine": 183,
+          "startLine": 158,
+          "endLine": 186,
           "tokens": 333
         },
         {
           "name": "combined_tokens_per_second",
           "kind": "fn",
-          "startLine": 184,
-          "endLine": 200,
+          "startLine": 187,
+          "endLine": 203,
           "tokens": 186
         },
         {
           "name": "AIActivity",
           "kind": "class",
-          "startLine": 201,
-          "endLine": 226,
+          "startLine": 204,
+          "endLine": 229,
           "tokens": 299
         },
         {
           "name": "ReportBatchPreview",
           "kind": "class",
-          "startLine": 227,
-          "endLine": 285,
+          "startLine": 230,
+          "endLine": 288,
           "tokens": 705
         },
         {
           "name": "ReportGeneration",
           "kind": "class",
-          "startLine": 286,
-          "endLine": 409,
+          "startLine": 289,
+          "endLine": 412,
           "tokens": 1384
         },
         {
           "name": "SessionData",
           "kind": "class",
-          "startLine": 410,
-          "endLine": 489,
+          "startLine": 413,
+          "endLine": 492,
           "tokens": 1208
         },
         {
           "name": "ConversationGroup",
           "kind": "class",
-          "startLine": 490,
-          "endLine": 495,
+          "startLine": 493,
+          "endLine": 498,
           "tokens": 47
         },
         {
           "name": "SessionSnapshot",
           "kind": "class",
-          "startLine": 496,
-          "endLine": 514,
+          "startLine": 499,
+          "endLine": 517,
           "tokens": 178
         },
         {
           "name": "SessionOperation",
           "kind": "class",
-          "startLine": 515,
-          "endLine": 529,
+          "startLine": 518,
+          "endLine": 532,
           "tokens": 133
         },
         {
           "name": "CommitChange",
           "kind": "class",
-          "startLine": 530,
-          "endLine": 547,
+          "startLine": 533,
+          "endLine": 550,
           "tokens": 197
         },
         {
           "name": "OperationResult",
           "kind": "class",
-          "startLine": 548,
-          "endLine": 567,
+          "startLine": 551,
+          "endLine": 570,
           "tokens": 236
         }
       ]
@@ -7846,11 +7846,11 @@
     },
     "src/backend/resources/texts.en.toml": {
       "description": "English application copy. Keys and named parameters match texts.ro.toml exactly.",
-      "tokens": 30571,
-      "hash": "a7e61a22390b2c9b",
-      "size": 114896,
-      "mtimeMs": 1797632063805.3367,
-      "updatedAt": "2026-12-18T22:14:24.058Z",
+      "tokens": 31258,
+      "hash": "f94d5333b3347abc",
+      "size": 117473,
+      "mtimeMs": 1797672429180.911,
+      "updatedAt": "2026-12-19T09:27:10.137Z",
       "source": "hook"
     },
     "src/backend/migrations/032_bilingual_chunks.sql": {
@@ -8462,11 +8462,11 @@
     },
     "AGENTS.md": {
       "description": "AGENTS.md",
-      "tokens": 14304,
-      "hash": "02bf8adf02a8f15f",
-      "size": 57271,
-      "mtimeMs": 1797629357872.686,
-      "updatedAt": "2026-12-18T21:29:18.848Z",
+      "tokens": 15097,
+      "hash": "27cc110880efe9f3",
+      "size": 60441,
+      "mtimeMs": 1797672587303.0056,
+      "updatedAt": "2026-12-19T09:29:47.562Z",
       "source": "hook"
     },
     ".claude/README.md": {
@@ -16168,11 +16168,11 @@
     },
     "src/backend/core/learning.py": {
       "description": "Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the",
-      "tokens": 18993,
-      "hash": "079883c4581d191e",
-      "size": 66473,
-      "mtimeMs": 1797632016770.0789,
-      "updatedAt": "2026-12-18T22:13:37.666Z",
+      "tokens": 19284,
+      "hash": "6c51814782fa0bcd",
+      "size": 67491,
+      "mtimeMs": 1797664768779.8704,
+      "updatedAt": "2026-12-19T07:19:29.713Z",
       "source": "hook",
       "symbols": [
         {
@@ -16260,130 +16260,130 @@
           "tokens": 82
         },
         {
-          "name": "KgeMemoryState",
+          "name": "PairEvidenceState",
           "kind": "class",
           "startLine": 424,
-          "endLine": 431,
+          "endLine": 428,
+          "tokens": 22
+        },
+        {
+          "name": "KgeMemoryState",
+          "kind": "class",
+          "startLine": 429,
+          "endLine": 436,
           "tokens": 88
         },
         {
           "name": "DatasetOption",
           "kind": "class",
-          "startLine": 432,
-          "endLine": 439,
+          "startLine": 437,
+          "endLine": 444,
           "tokens": 96
         },
         {
           "name": "DatasetState",
           "kind": "class",
-          "startLine": 440,
-          "endLine": 450,
+          "startLine": 445,
+          "endLine": 455,
           "tokens": 93
         },
         {
           "name": "LevelState",
           "kind": "class",
-          "startLine": 451,
-          "endLine": 485,
-          "tokens": 501
+          "startLine": 456,
+          "endLine": 493,
+          "tokens": 562
         },
         {
           "name": "LoopState",
           "kind": "class",
-          "startLine": 486,
-          "endLine": 498,
+          "startLine": 494,
+          "endLine": 506,
           "tokens": 103
         },
         {
           "name": "IndexChangesState",
           "kind": "class",
-          "startLine": 499,
-          "endLine": 520,
+          "startLine": 507,
+          "endLine": 528,
           "tokens": 140
         },
         {
           "name": "FormulaState",
           "kind": "class",
-          "startLine": 521,
-          "endLine": 538,
+          "startLine": 529,
+          "endLine": 546,
           "tokens": 138
         },
         {
           "name": "LearningState",
           "kind": "class",
-          "startLine": 539,
-          "endLine": 556,
+          "startLine": 547,
+          "endLine": 564,
           "tokens": 194
         },
         {
           "name": "update_speed",
           "kind": "fn",
-          "startLine": 557,
-          "endLine": 565,
+          "startLine": 565,
+          "endLine": 573,
           "tokens": 136
         },
         {
           "name": "blended_speed",
           "kind": "fn",
-          "startLine": 566,
-          "endLine": 579,
+          "startLine": 574,
+          "endLine": 587,
           "tokens": 180
         },
         {
           "name": "abandoned",
           "kind": "fn",
-          "startLine": 580,
-          "endLine": 592,
+          "startLine": 588,
+          "endLine": 600,
           "tokens": 167
         },
         {
           "name": "up_to_date",
           "kind": "fn",
-          "startLine": 593,
-          "endLine": 609,
+          "startLine": 601,
+          "endLine": 617,
           "tokens": 143
         },
         {
           "name": "_consolidation_outdated",
           "kind": "fn",
-          "startLine": 610,
-          "endLine": 621,
+          "startLine": 618,
+          "endLine": 629,
           "tokens": 172
         },
         {
           "name": "level_languages",
           "kind": "fn",
-          "startLine": 622,
-          "endLine": 628,
+          "startLine": 630,
+          "endLine": 636,
           "tokens": 94
         },
         {
           "name": "published_levels",
           "kind": "fn",
-          "startLine": 629,
-          "endLine": 641,
+          "startLine": 637,
+          "endLine": 649,
           "tokens": 178
         },
         {
           "name": "plan_start",
           "kind": "fn",
-          "startLine": 642,
-          "endLine": 695,
+          "startLine": 650,
+          "endLine": 703,
           "tokens": 580
         },
         {
           "name": "_iso",
           "kind": "fn",
-          "startLine": 696,
-          "endLine": 710,
-          "tokens": 121
-        },
-        {
-          "name": "Dependencies",
-          "kind": "class",
-          "startLine": 711,
-          "endLine": 1517,
-          "tokens": 10014
+          "startLine": 704,
+          "endLine": 1540,
+          "tokens": 10335
         }
       ]
     },
@@ -16623,11 +16623,11 @@
     },
     "src/frontend/components/LearningControl.tsx": {
       "description": "STATUS_LABELS",
-      "tokens": 18328,
-      "hash": "a39429614da9a90e",
-      "size": 64174,
-      "mtimeMs": 1797632117799.3901,
-      "updatedAt": "2026-12-18T22:15:18.071Z",
+      "tokens": 18448,
+      "hash": "43c43ced851321f8",
+      "size": 64592,
+      "mtimeMs": 1797672392626.4062,
+      "updatedAt": "2026-12-19T09:26:33.528Z",
       "source": "hook",
       "symbols": [
         {
@@ -16648,197 +16648,197 @@
           "name": "processErrorView",
           "kind": "fn",
           "startLine": 45,
-          "endLine": 199,
-          "tokens": 2219
+          "endLine": 201,
+          "tokens": 2254
         },
         {
           "name": "number",
           "kind": "fn",
-          "startLine": 200,
-          "endLine": 204,
+          "startLine": 202,
+          "endLine": 206,
           "tokens": 92
         },
         {
           "name": "euro",
           "kind": "fn",
-          "startLine": 205,
-          "endLine": 210,
+          "startLine": 207,
+          "endLine": 212,
           "tokens": 76
         },
         {
           "name": "formatEta",
           "kind": "fn",
-          "startLine": 211,
-          "endLine": 218,
+          "startLine": 213,
+          "endLine": 220,
           "tokens": 122
         },
         {
           "name": "formatDuration",
           "kind": "fn",
-          "startLine": 219,
-          "endLine": 225,
+          "startLine": 221,
+          "endLine": 227,
           "tokens": 104
         },
         {
           "name": "formatDate",
           "kind": "fn",
-          "startLine": 226,
-          "endLine": 235,
+          "startLine": 228,
+          "endLine": 237,
           "tokens": 126
         },
         {
           "name": "ProgressUnits",
           "kind": "fn",
-          "startLine": 236,
-          "endLine": 239,
+          "startLine": 238,
+          "endLine": 241,
           "tokens": 37
         },
         {
           "name": "outdatedText",
           "kind": "fn",
-          "startLine": 240,
-          "endLine": 245,
+          "startLine": 242,
+          "endLine": 247,
           "tokens": 99
         },
         {
           "name": "learningSummary",
           "kind": "fn",
-          "startLine": 246,
-          "endLine": 269,
+          "startLine": 248,
+          "endLine": 271,
           "tokens": 419
         },
         {
           "name": "learningTone",
           "kind": "fn",
-          "startLine": 270,
-          "endLine": 277,
+          "startLine": 272,
+          "endLine": 279,
           "tokens": 133
         },
         {
           "name": "learningFailed",
           "kind": "fn",
-          "startLine": 278,
-          "endLine": 282,
+          "startLine": 280,
+          "endLine": 284,
           "tokens": 61
         },
         {
           "name": "readDatasetChoices",
           "kind": "fn",
-          "startLine": 283,
-          "endLine": 294,
+          "startLine": 285,
+          "endLine": 296,
           "tokens": 133
         },
         {
           "name": "useDatasetChoices",
           "kind": "fn",
-          "startLine": 295,
-          "endLine": 311,
+          "startLine": 297,
+          "endLine": 313,
           "tokens": 183
         },
         {
           "name": "chosenSize",
           "kind": "fn",
-          "startLine": 312,
-          "endLine": 317,
+          "startLine": 314,
+          "endLine": 319,
           "tokens": 99
         },
         {
           "name": "startSizes",
           "kind": "fn",
-          "startLine": 318,
-          "endLine": 331,
+          "startLine": 320,
+          "endLine": 333,
           "tokens": 175
         },
         {
           "name": "datasetText",
           "kind": "fn",
-          "startLine": 332,
-          "endLine": 339,
+          "startLine": 334,
+          "endLine": 341,
           "tokens": 101
         },
         {
           "name": "optionText",
           "kind": "fn",
-          "startLine": 340,
-          "endLine": 345,
+          "startLine": 342,
+          "endLine": 347,
           "tokens": 85
         },
         {
           "name": "DatasetProps",
           "kind": "section",
-          "startLine": 346,
-          "endLine": 358,
+          "startLine": 348,
+          "endLine": 360,
           "tokens": 146
         },
         {
           "name": "DatasetChoice",
           "kind": "fn",
-          "startLine": 359,
-          "endLine": 382,
+          "startLine": 361,
+          "endLine": 384,
           "tokens": 361
         },
         {
           "name": "CommandCell",
           "kind": "fn",
-          "startLine": 383,
-          "endLine": 391,
+          "startLine": 385,
+          "endLine": 393,
           "tokens": 82
         },
         {
           "name": "commandError",
           "kind": "fn",
-          "startLine": 392,
-          "endLine": 395,
+          "startLine": 394,
+          "endLine": 397,
           "tokens": 46
         },
         {
           "name": "stateError",
           "kind": "fn",
-          "startLine": 396,
-          "endLine": 399,
+          "startLine": 398,
+          "endLine": 401,
           "tokens": 44
         },
         {
           "name": "LanguageLine",
           "kind": "fn",
-          "startLine": 400,
-          "endLine": 451,
-          "tokens": 746
+          "startLine": 402,
+          "endLine": 453,
+          "tokens": 756
         },
         {
           "name": "levelTasks",
           "kind": "fn",
-          "startLine": 452,
-          "endLine": 456,
+          "startLine": 454,
+          "endLine": 458,
           "tokens": 75
         },
         {
           "name": "currentTask",
           "kind": "fn",
-          "startLine": 457,
-          "endLine": 469,
+          "startLine": 459,
+          "endLine": 471,
           "tokens": 188
         },
         {
           "name": "capitalize",
           "kind": "fn",
-          "startLine": 470,
-          "endLine": 473,
+          "startLine": 472,
+          "endLine": 475,
           "tokens": 76
         },
         {
           "name": "useStepEta",
           "kind": "fn",
-          "startLine": 474,
-          "endLine": 493,
+          "startLine": 476,
+          "endLine": 495,
           "tokens": 256
         },
         {
           "name": "LevelProgress",
           "kind": "fn",
-          "startLine": 494,
-          "endLine": 1263,
-          "tokens": 11067
+          "startLine": 496,
+          "endLine": 1270,
+          "tokens": 11139
         }
       ]
     },
@@ -25885,76 +25885,83 @@
       ]
     },
     "src/backend/integrations/ncbi.py": {
-      "description": "PubMed through NCBI's E-utilities: the IDs a search finds and the records of those articles.",
-      "tokens": 1714,
-      "hash": "ce65f867b9ea46f8",
-      "size": 5998,
-      "mtimeMs": 1796888629857.2144,
-      "updatedAt": "2026-12-10T07:43:50.155Z",
+      "description": "PubMed through NCBI's E-utilities: the IDs a search finds, the records of those articles, and",
+      "tokens": 2365,
+      "hash": "3c969f13390e42b6",
+      "size": 8277,
+      "mtimeMs": 1797664227859.391,
+      "updatedAt": "2026-12-19T07:10:28.833Z",
       "source": "hook",
       "symbols": [
         {
           "name": "NCBIError",
           "kind": "class",
-          "startLine": 28,
-          "endLine": 32,
+          "startLine": 30,
+          "endLine": 34,
           "tokens": 18
         },
         {
           "name": "PubMedArticle",
           "kind": "class",
-          "startLine": 33,
-          "endLine": 43,
+          "startLine": 35,
+          "endLine": 45,
           "tokens": 54
         },
         {
           "name": "_text",
           "kind": "fn",
-          "startLine": 44,
-          "endLine": 48,
+          "startLine": 46,
+          "endLine": 50,
           "tokens": 63
         },
         {
           "name": "_authors",
           "kind": "fn",
-          "startLine": 49,
-          "endLine": 63,
+          "startLine": 51,
+          "endLine": 65,
           "tokens": 129
         },
         {
           "name": "_year",
           "kind": "fn",
-          "startLine": 64,
-          "endLine": 73,
+          "startLine": 66,
+          "endLine": 75,
           "tokens": 109
         },
         {
           "name": "_abstract",
           "kind": "fn",
-          "startLine": 74,
-          "endLine": 83,
+          "startLine": 76,
+          "endLine": 85,
           "tokens": 85
         },
         {
           "name": "_record",
           "kind": "fn",
-          "startLine": 84,
-          "endLine": 105,
-          "tokens": 241
+          "startLine": 86,
+          "endLine": 108,
+          "tokens": 267
+        },
+        {
+          "name": "_chapter",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 124,
+          "tokens": 168
         },
         {
           "name": "parse_articles",
           "kind": "fn",
-          "startLine": 106,
-          "endLine": 116,
-          "tokens": 128
+          "startLine": 125,
+          "endLine": 136,
+          "tokens": 151
         },
         {
           "name": "NCBIClient",
           "kind": "class",
-          "startLine": 117,
-          "endLine": 177,
-          "tokens": 670
+          "startLine": 137,
+          "endLine": 226,
+          "tokens": 1058
         }
       ]
     },
@@ -30374,11 +30381,11 @@
     },
     ".claude/rules/learning-levels.md": {
       "description": "Learning levels",
-      "tokens": 958,
-      "hash": "8931cac9819e369d",
-      "size": 3829,
-      "mtimeMs": 1797608081156.146,
-      "updatedAt": "2026-12-18T15:34:41.399Z",
+      "tokens": 1197,
+      "hash": "e614f7c02000df6f",
+      "size": 4785,
+      "mtimeMs": 1797672588050.1658,
+      "updatedAt": "2026-12-19T09:29:48.311Z",
       "source": "hook"
     },
     ".claude/rules/database-and-tests.md": {
@@ -32573,53 +32580,53 @@
     },
     "src/frontend/components/LearningNoticeBanner.tsx": {
       "description": "FORMULA_LEVEL",
-      "tokens": 2052,
-      "hash": "9bb826ffaea67028",
-      "size": 7182,
-      "mtimeMs": 1797607942532.3718,
-      "updatedAt": "2026-12-18T15:32:23.506Z",
+      "tokens": 2089,
+      "hash": "3e31ffe3cbf17bcb",
+      "size": 7312,
+      "mtimeMs": 1797672396044.4504,
+      "updatedAt": "2026-12-19T09:26:37.037Z",
       "source": "hook",
       "symbols": [
         {
           "name": "number",
           "kind": "fn",
-          "startLine": 58,
-          "endLine": 60,
+          "startLine": 60,
+          "endLine": 62,
           "tokens": 40
         },
         {
           "name": "waitText",
           "kind": "fn",
-          "startLine": 61,
-          "endLine": 67,
+          "startLine": 63,
+          "endLine": 69,
           "tokens": 105
         },
         {
           "name": "progressText",
           "kind": "fn",
-          "startLine": 68,
-          "endLine": 77,
+          "startLine": 70,
+          "endLine": 79,
           "tokens": 167
         },
         {
           "name": "stepText",
           "kind": "fn",
-          "startLine": 78,
-          "endLine": 97,
+          "startLine": 80,
+          "endLine": 99,
           "tokens": 306
         },
         {
           "name": "doingText",
           "kind": "fn",
-          "startLine": 98,
-          "endLine": 106,
+          "startLine": 100,
+          "endLine": 108,
           "tokens": 184
         },
         {
           "name": "LearningNoticeBanner",
           "kind": "fn",
-          "startLine": 107,
-          "endLine": 144,
+          "startLine": 109,
+          "endLine": 146,
           "tokens": 467
         }
       ]
@@ -33449,226 +33456,282 @@
     },
     "src/backend/ai/substance_microbes.py": {
       "description": "Level 9 of the learning: the microorganisms a model says each bioactive substance of level 8 acts",
-      "tokens": 4067,
-      "hash": "d5efa323649a7a5c",
-      "size": 14234,
-      "mtimeMs": 1797607447978.5183,
-      "updatedAt": "2026-12-18T15:24:08.956Z",
+      "tokens": 4740,
+      "hash": "1b8da1b6d518b9b5",
+      "size": 16589,
+      "mtimeMs": 1797671935583.091,
+      "updatedAt": "2026-12-19T09:18:56.569Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_sha256",
           "kind": "fn",
-          "startLine": 47,
-          "endLine": 53,
+          "startLine": 57,
+          "endLine": 63,
           "tokens": 68
         },
         {
           "name": "microbes_prompt",
           "kind": "fn",
-          "startLine": 54,
-          "endLine": 57,
+          "startLine": 64,
+          "endLine": 67,
           "tokens": 26
         },
         {
           "name": "microbe_substances_prompt",
           "kind": "fn",
-          "startLine": 58,
-          "endLine": 61,
+          "startLine": 68,
+          "endLine": 71,
           "tokens": 31
+        },
+        {
+          "name": "condition_substances_prompt",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 75,
+          "tokens": 32
         },
         {
           "name": "cache_key",
           "kind": "fn",
-          "startLine": 62,
-          "endLine": 69,
-          "tokens": 136
+          "startLine": 76,
+          "endLine": 84,
+          "tokens": 173
         },
         {
           "name": "prompt_sha256",
           "kind": "fn",
-          "startLine": 70,
-          "endLine": 84,
-          "tokens": 94
+          "startLine": 85,
+          "endLine": 101,
+          "tokens": 116
         },
         {
           "name": "MicrobeAnswer",
           "kind": "class",
-          "startLine": 85,
-          "endLine": 106,
+          "startLine": 102,
+          "endLine": 123,
           "tokens": 248
         },
         {
           "name": "_score",
           "kind": "fn",
-          "startLine": 107,
-          "endLine": 120,
+          "startLine": 124,
+          "endLine": 137,
           "tokens": 172
         },
         {
           "name": "_entries",
           "kind": "fn",
-          "startLine": 121,
-          "endLine": 136,
+          "startLine": 138,
+          "endLine": 153,
           "tokens": 216
         },
         {
           "name": "validate_answer",
           "kind": "fn",
-          "startLine": 137,
-          "endLine": 152,
+          "startLine": 154,
+          "endLine": 169,
           "tokens": 196
         },
         {
           "name": "parse_answers",
           "kind": "fn",
-          "startLine": 153,
-          "endLine": 174,
+          "startLine": 170,
+          "endLine": 191,
           "tokens": 271
         },
         {
           "name": "normalize_name",
           "kind": "fn",
-          "startLine": 175,
-          "endLine": 179,
+          "startLine": 192,
+          "endLine": 196,
           "tokens": 36
         },
         {
           "name": "CatalogMicrobe",
           "kind": "class",
-          "startLine": 180,
-          "endLine": 188,
+          "startLine": 197,
+          "endLine": 205,
           "tokens": 54
         },
         {
           "name": "MicrobeMatcher",
           "kind": "class",
-          "startLine": 189,
-          "endLine": 214,
+          "startLine": 206,
+          "endLine": 231,
           "tokens": 312
         },
         {
           "name": "SubstanceMicrobes",
           "kind": "class",
-          "startLine": 215,
-          "endLine": 230,
+          "startLine": 232,
+          "endLine": 247,
           "tokens": 200
         },
         {
           "name": "resolve",
           "kind": "fn",
-          "startLine": 231,
-          "endLine": 253,
+          "startLine": 248,
+          "endLine": 270,
           "tokens": 236
         },
         {
           "name": "request_message",
           "kind": "fn",
-          "startLine": 254,
-          "endLine": 263,
+          "startLine": 271,
+          "endLine": 280,
           "tokens": 105
         },
         {
           "name": "microbe_line",
           "kind": "fn",
-          "startLine": 264,
-          "endLine": 267,
+          "startLine": 281,
+          "endLine": 284,
           "tokens": 28
         },
         {
           "name": "microbe_request_message",
           "kind": "fn",
-          "startLine": 268,
-          "endLine": 275,
+          "startLine": 285,
+          "endLine": 292,
           "tokens": 89
         },
         {
           "name": "microbe_cache_key",
           "kind": "fn",
-          "startLine": 276,
-          "endLine": 288,
+          "startLine": 293,
+          "endLine": 305,
           "tokens": 89
         },
         {
           "name": "MicrobeSubstanceAnswer",
           "kind": "class",
-          "startLine": 289,
-          "endLine": 301,
+          "startLine": 306,
+          "endLine": 318,
           "tokens": 150
         },
         {
           "name": "validate_microbe_answer",
           "kind": "fn",
-          "startLine": 302,
-          "endLine": 311,
+          "startLine": 319,
+          "endLine": 328,
           "tokens": 149
         },
         {
           "name": "parse_microbe_answers",
           "kind": "fn",
-          "startLine": 312,
-          "endLine": 333,
-          "tokens": 262
+          "startLine": 329,
+          "endLine": 352,
+          "tokens": 269
         },
         {
           "name": "MicrobeSubstances",
           "kind": "class",
-          "startLine": 334,
-          "endLine": 344,
+          "startLine": 353,
+          "endLine": 363,
           "tokens": 108
         },
         {
           "name": "resolve_microbe",
           "kind": "fn",
-          "startLine": 345,
-          "endLine": 355,
-          "tokens": 128
+          "startLine": 364,
+          "endLine": 381,
+          "tokens": 218
+        },
+        {
+          "name": "ConditionTarget",
+          "kind": "class",
+          "startLine": 382,
+          "endLine": 390,
+          "tokens": 74
+        },
+        {
+          "name": "condition_line",
+          "kind": "fn",
+          "startLine": 391,
+          "endLine": 394,
+          "tokens": 29
+        },
+        {
+          "name": "condition_request_message",
+          "kind": "fn",
+          "startLine": 395,
+          "endLine": 400,
+          "tokens": 53
+        },
+        {
+          "name": "condition_cache_key",
+          "kind": "fn",
+          "startLine": 401,
+          "endLine": 412,
+          "tokens": 84
+        },
+        {
+          "name": "parse_condition_answers",
+          "kind": "fn",
+          "startLine": 413,
+          "endLine": 415,
+          "tokens": 43
         }
       ]
     },
     "src/backend/ai/substance_microbe_repository.py": {
       "description": "Level 9 storage (migration 100): the tables of a run and the readers of the published run.",
-      "tokens": 2598,
-      "hash": "6c2cd3ba5ce08b67",
-      "size": 9091,
-      "mtimeMs": 1797607481194.8528,
-      "updatedAt": "2026-12-18T15:24:42.244Z",
+      "tokens": 4938,
+      "hash": "08196740f1d73924",
+      "size": 17283,
+      "mtimeMs": 1797671998359.1401,
+      "updatedAt": "2026-12-19T09:19:59.302Z",
       "source": "hook",
       "symbols": [
         {
           "name": "active_run",
           "kind": "fn",
-          "startLine": 26,
-          "endLine": 34,
+          "startLine": 32,
+          "endLine": 40,
           "tokens": 87
         },
         {
           "name": "MicrobeSubstanceLink",
           "kind": "class",
-          "startLine": 35,
-          "endLine": 50,
-          "tokens": 162
+          "startLine": 41,
+          "endLine": 58,
+          "tokens": 194
+        },
+        {
+          "name": "evidence_checked",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 70,
+          "tokens": 205
         },
         {
           "name": "read_links",
           "kind": "fn",
-          "startLine": 51,
-          "endLine": 79,
-          "tokens": 335
+          "startLine": 71,
+          "endLine": 120,
+          "tokens": 618
+        },
+        {
+          "name": "read_condition_links",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 162,
+          "tokens": 462
         },
         {
           "name": "AskedSubstance",
           "kind": "class",
-          "startLine": 80,
-          "endLine": 89,
+          "startLine": 163,
+          "endLine": 172,
           "tokens": 78
         },
         {
           "name": "MicrobeRepository",
           "kind": "class",
-          "startLine": 90,
-          "endLine": 211,
-          "tokens": 1643
+          "startLine": 173,
+          "endLine": 389,
+          "tokens": 2971
         }
       ]
     },
@@ -33727,250 +33790,292 @@
     },
     "src/scripts/knowledge_microbes_build.py": {
       "description": "Level 9 of the learning: the microorganisms each bioactive substance of level 8 acts against and,",
-      "tokens": 4248,
-      "hash": "10f059262c0a4e1a",
-      "size": 14867,
-      "mtimeMs": 1797607526098.5889,
-      "updatedAt": "2026-12-18T15:25:26.335Z",
+      "tokens": 6900,
+      "hash": "97dbaca9e6838a4a",
+      "size": 24150,
+      "mtimeMs": 1797672386991.9119,
+      "updatedAt": "2026-12-19T09:26:27.970Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_chosen",
           "kind": "fn",
-          "startLine": 78,
-          "endLine": 86,
+          "startLine": 106,
+          "endLine": 114,
           "tokens": 91
         },
         {
           "name": "_Pass",
           "kind": "class",
-          "startLine": 87,
-          "endLine": 105,
+          "startLine": 115,
+          "endLine": 133,
           "tokens": 236
         },
         {
           "name": "_ask",
           "kind": "fn",
-          "startLine": 106,
-          "endLine": 170,
-          "tokens": 652
+          "startLine": 134,
+          "endLine": 196,
+          "tokens": 651
         },
         {
           "name": "_substance_pass",
           "kind": "fn",
-          "startLine": 171,
-          "endLine": 185,
+          "startLine": 197,
+          "endLine": 211,
           "tokens": 166
         },
         {
           "name": "_microbe_pass",
           "kind": "fn",
-          "startLine": 186,
-          "endLine": 200,
+          "startLine": 212,
+          "endLine": 226,
           "tokens": 177
+        },
+        {
+          "name": "_condition_pass",
+          "kind": "fn",
+          "startLine": 227,
+          "endLine": 242,
+          "tokens": 204
+        },
+        {
+          "name": "_no_checkpoint",
+          "kind": "fn",
+          "startLine": 243,
+          "endLine": 251,
+          "tokens": 131
+        },
+        {
+          "name": "_check_pairs",
+          "kind": "fn",
+          "startLine": 252,
+          "endLine": 325,
+          "tokens": 918
         },
         {
           "name": "build_microbes",
           "kind": "fn",
-          "startLine": 201,
-          "endLine": 310,
-          "tokens": 1309
+          "startLine": 326,
+          "endLine": 513,
+          "tokens": 2158
         },
         {
           "name": "_figures",
           "kind": "fn",
-          "startLine": 311,
-          "endLine": 333,
+          "startLine": 514,
+          "endLine": 536,
           "tokens": 318
         },
         {
           "name": "_microbe_figures",
           "kind": "fn",
-          "startLine": 334,
-          "endLine": 350,
-          "tokens": 213
+          "startLine": 537,
+          "endLine": 553,
+          "tokens": 214
+        },
+        {
+          "name": "_condition_figures",
+          "kind": "fn",
+          "startLine": 554,
+          "endLine": 570,
+          "tokens": 217
         },
         {
           "name": "_unmatched",
           "kind": "fn",
-          "startLine": 351,
-          "endLine": 356,
+          "startLine": 571,
+          "endLine": 576,
           "tokens": 89
         },
         {
           "name": "_unmatched_substances",
           "kind": "fn",
-          "startLine": 357,
-          "endLine": 362,
+          "startLine": 577,
+          "endLine": 582,
           "tokens": 90
         },
         {
           "name": "_finish",
           "kind": "fn",
-          "startLine": 363,
-          "endLine": 366,
+          "startLine": 583,
+          "endLine": 586,
           "tokens": 44
         }
       ]
     },
     "src/backend/ai/substance_microbe_view.py": {
       "description": "What the chat shows of the published level 9 run (plan 2026-12-18): the panel of every bioactive",
-      "tokens": 4143,
-      "hash": "bfb55fa2fe9bcb03",
-      "size": 14499,
-      "mtimeMs": 1797607748325.4558,
-      "updatedAt": "2026-12-18T15:29:08.585Z",
+      "tokens": 4569,
+      "hash": "1893a403c3bd7e28",
+      "size": 15989,
+      "mtimeMs": 1797672150415.879,
+      "updatedAt": "2026-12-19T09:22:31.394Z",
       "source": "hook",
       "symbols": [
         {
           "name": "MicrobeLink",
           "kind": "class",
-          "startLine": 46,
-          "endLine": 51,
-          "tokens": 21
+          "startLine": 52,
+          "endLine": 59,
+          "tokens": 56
         },
         {
           "name": "MicrobeGroup",
           "kind": "class",
-          "startLine": 52,
-          "endLine": 60,
+          "startLine": 60,
+          "endLine": 68,
           "tokens": 106
         },
         {
           "name": "SubstanceMicrobeCard",
           "kind": "class",
-          "startLine": 61,
-          "endLine": 67,
+          "startLine": 69,
+          "endLine": 75,
           "tokens": 34
         },
         {
           "name": "SubstanceMicrobePage",
           "kind": "class",
-          "startLine": 68,
-          "endLine": 74,
+          "startLine": 76,
+          "endLine": 82,
           "tokens": 42
         },
         {
           "name": "MicrobeLinkRow",
           "kind": "class",
-          "startLine": 75,
-          "endLine": 82,
-          "tokens": 30
+          "startLine": 83,
+          "endLine": 91,
+          "tokens": 39
         },
         {
           "name": "_Subject",
           "kind": "class",
-          "startLine": 83,
-          "endLine": 96,
+          "startLine": 92,
+          "endLine": 105,
           "tokens": 72
         },
         {
           "name": "read_transaction",
           "kind": "fn",
-          "startLine": 97,
-          "endLine": 108,
+          "startLine": 106,
+          "endLine": 117,
           "tokens": 107
         },
         {
           "name": "_stale",
           "kind": "fn",
-          "startLine": 109,
-          "endLine": 115,
+          "startLine": 118,
+          "endLine": 124,
           "tokens": 95
         },
         {
           "name": "_subjects",
           "kind": "fn",
-          "startLine": 116,
-          "endLine": 153,
-          "tokens": 477
+          "startLine": 125,
+          "endLine": 164,
+          "tokens": 490
         },
         {
           "name": "find_microbe",
           "kind": "fn",
-          "startLine": 154,
-          "endLine": 170,
+          "startLine": 165,
+          "endLine": 181,
           "tokens": 208
         },
         {
           "name": "_subject",
           "kind": "fn",
-          "startLine": 171,
-          "endLine": 187,
+          "startLine": 182,
+          "endLine": 198,
           "tokens": 184
         },
         {
           "name": "_kind_counts",
           "kind": "fn",
-          "startLine": 188,
-          "endLine": 194,
+          "startLine": 199,
+          "endLine": 205,
           "tokens": 66
         },
         {
           "name": "_run",
           "kind": "fn",
-          "startLine": 195,
-          "endLine": 207,
+          "startLine": 206,
+          "endLine": 218,
           "tokens": 148
         },
         {
           "name": "substance_microbes_overview",
           "kind": "fn",
-          "startLine": 208,
-          "endLine": 236,
-          "tokens": 327
+          "startLine": 219,
+          "endLine": 251,
+          "tokens": 419
         },
         {
           "name": "_group",
           "kind": "fn",
-          "startLine": 237,
-          "endLine": 253,
-          "tokens": 158
+          "startLine": 252,
+          "endLine": 268,
+          "tokens": 166
         },
         {
           "name": "_concerns",
           "kind": "fn",
-          "startLine": 254,
-          "endLine": 259,
+          "startLine": 269,
+          "endLine": 274,
           "tokens": 56
         },
         {
           "name": "_matches",
           "kind": "fn",
-          "startLine": 260,
-          "endLine": 266,
+          "startLine": 275,
+          "endLine": 281,
           "tokens": 97
         },
         {
           "name": "substance_microbes_page",
           "kind": "fn",
-          "startLine": 267,
-          "endLine": 308,
+          "startLine": 282,
+          "endLine": 323,
           "tokens": 472
         },
         {
           "name": "held_links",
           "kind": "fn",
-          "startLine": 309,
-          "endLine": 334,
-          "tokens": 369
+          "startLine": 324,
+          "endLine": 330,
+          "tokens": 95
+        },
+        {
+          "name": "held_condition_links",
+          "kind": "fn",
+          "startLine": 331,
+          "endLine": 340,
+          "tokens": 87
+        },
+        {
+          "name": "_held",
+          "kind": "fn",
+          "startLine": 341,
+          "endLine": 366,
+          "tokens": 357
         },
         {
           "name": "list_microbe_top",
           "kind": "fn",
-          "startLine": 335,
-          "endLine": 390,
-          "tokens": 562
+          "startLine": 367,
+          "endLine": 431,
+          "tokens": 642
         }
       ]
     },
     "src/frontend/components/SubstanceMicrobePanel.tsx": {
       "description": "The level 9 panel (the microorganisms of the bioactive substances), the administrator's: the",
-      "tokens": 2185,
-      "hash": "4430e859cd05ca61",
-      "size": 7647,
-      "mtimeMs": 1797589598182.8794,
-      "updatedAt": "2026-12-18T10:26:39.170Z",
+      "tokens": 2300,
+      "hash": "c71049b6778c9afb",
+      "size": 8048,
+      "mtimeMs": 1797664735099.4226,
+      "updatedAt": "2026-12-19T07:18:56.220Z",
       "source": "hook",
       "symbols": [
         {
@@ -33998,15 +34103,15 @@
           "name": "SubstanceCard",
           "kind": "fn",
           "startLine": 35,
-          "endLine": 56,
-          "tokens": 360
+          "endLine": 57,
+          "tokens": 405
         },
         {
           "name": "SubstanceMicrobePanel",
           "kind": "fn",
-          "startLine": 57,
-          "endLine": 137,
-          "tokens": 1387
+          "startLine": 58,
+          "endLine": 139,
+          "tokens": 1457
         }
       ]
     },
@@ -34531,97 +34636,104 @@
       "source": "hook"
     },
     "src/backend/ai/microbe_formula.py": {
-      "description": "The antimicrobial formula (plan 2026-12-18-formula-antimicrobiana.md): the shortest list of catalog",
-      "tokens": 2642,
-      "hash": "cf14148eee79e4f7",
-      "size": 9246,
-      "mtimeMs": 1797628894377.407,
-      "updatedAt": "2026-12-18T21:21:34.650Z",
+      "description": "The antimicrobial formula (plan 2026-12-18-formula-antimicrobiana.md, changed by the user on",
+      "tokens": 4288,
+      "hash": "f56c9e0e5d701ad7",
+      "size": 15007,
+      "mtimeMs": 1797672213345.7622,
+      "updatedAt": "2026-12-19T09:23:34.309Z",
       "source": "hook",
       "symbols": [
         {
-          "name": "Candidate",
+          "name": "Chosen",
           "kind": "class",
-          "startLine": 33,
-          "endLine": 41,
-          "tokens": 47
+          "startLine": 51,
+          "endLine": 61,
+          "tokens": 80
         },
         {
-          "name": "Product",
+          "name": "_SearchTooLong",
           "kind": "class",
-          "startLine": 42,
-          "endLine": 48,
-          "tokens": 24
-        },
-        {
-          "name": "Assigned",
-          "kind": "class",
-          "startLine": 49,
-          "endLine": 57,
-          "tokens": 53
-        },
-        {
-          "name": "ChosenProduct",
-          "kind": "class",
-          "startLine": 58,
-          "endLine": 62,
-          "tokens": 23
+          "startLine": 62,
+          "endLine": 65,
+          "tokens": 13
         },
         {
           "name": "_display",
           "kind": "fn",
-          "startLine": 63,
-          "endLine": 68,
-          "tokens": 72
+          "startLine": 66,
+          "endLine": 71,
+          "tokens": 81
         },
         {
-          "name": "candidates_of",
+          "name": "usable_scores",
           "kind": "fn",
-          "startLine": 69,
-          "endLine": 84,
-          "tokens": 228
+          "startLine": 72,
+          "endLine": 82,
+          "tokens": 158
+        },
+        {
+          "name": "_greedy",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 98,
+          "tokens": 207
+        },
+        {
+          "name": "_search",
+          "kind": "fn",
+          "startLine": 99,
+          "endLine": 124,
+          "tokens": 249
+        },
+        {
+          "name": "shortest_lists",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 148,
+          "tokens": 304
+        },
+        {
+          "name": "assign",
+          "kind": "fn",
+          "startLine": 149,
+          "endLine": 188,
+          "tokens": 474
         },
         {
           "name": "plan_formula",
           "kind": "fn",
-          "startLine": 85,
-          "endLine": 132,
-          "tokens": 561
+          "startLine": 189,
+          "endLine": 217,
+          "tokens": 332
         },
         {
           "name": "_mean",
           "kind": "fn",
-          "startLine": 133,
-          "endLine": 136,
+          "startLine": 218,
+          "endLine": 221,
           "tokens": 32
         },
         {
           "name": "_empty",
           "kind": "fn",
-          "startLine": 137,
-          "endLine": 152,
-          "tokens": 142
+          "startLine": 222,
+          "endLine": 238,
+          "tokens": 150
         },
         {
           "name": "microbe_formula",
           "kind": "fn",
-          "startLine": 153,
-          "endLine": 193,
-          "tokens": 602
+          "startLine": 239,
+          "endLine": 328,
+          "tokens": 1150
         },
         {
           "name": "_products",
           "kind": "fn",
-          "startLine": 194,
-          "endLine": 213,
-          "tokens": 274
-        },
-        {
-          "name": "_product",
-          "kind": "fn",
-          "startLine": 214,
-          "endLine": 228,
-          "tokens": 178
+          "startLine": 329,
+          "endLine": 359,
+          "tokens": 345
         }
       ]
     },
@@ -34702,6 +34814,453 @@
           "tokens": 1050
         }
       ]
+    },
+    "aiWork/formula-antibacteriana/probe_substances.py": {
+      "description": "Probe 2026-12-19: the formula counted per substance instead of per product (read only).",
+      "tokens": 1266,
+      "hash": "d11787bd8e83282d",
+      "size": 4428,
+      "mtimeMs": 1797658643999.581,
+      "updatedAt": "2026-12-19T05:37:24.307Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "greedy",
+          "kind": "fn",
+          "startLine": 13,
+          "endLine": 84,
+          "tokens": 1115
+        }
+      ]
+    },
+    "aiWork/formula-antibacteriana/probe_balance.py": {
+      "description": "Probe 2026-12-19: how even a full cover can be with k substances (read only).",
+      "tokens": 1027,
+      "hash": "501963e170e55ba5",
+      "size": 3594,
+      "mtimeMs": 1797658679306.8193,
+      "updatedAt": "2026-12-19T05:37:59.600Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "balanced",
+          "kind": "fn",
+          "startLine": 14,
+          "endLine": 72,
+          "tokens": 882
+        }
+      ]
+    },
+    "aiWork/formula-antibacteriana/probe_split.py": {
+      "description": "Probe 2026-12-19: the split of the microbes when the higher score decides first (read only).",
+      "tokens": 417,
+      "hash": "8770a5fe925a7a76",
+      "size": 1458,
+      "mtimeMs": 1797658733250.9595,
+      "updatedAt": "2026-12-19T05:38:53.532Z",
+      "source": "hook"
+    },
+    "aiWork/formula-antibacteriana/probe_mic.py": {
+      "description": "Probe 2026-12-19: which laboratory concentrations exist for the formula's substances (read only).",
+      "tokens": 1031,
+      "hash": "5d8318affa014d6c",
+      "size": 3606,
+      "mtimeMs": 1797659235097.282,
+      "updatedAt": "2026-12-19T05:47:15.386Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "chem_key",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 70,
+          "tokens": 685
+        }
+      ]
+    },
+    "aiWork/formula-antibacteriana/check_substances.py": {
+      "description": "Check 2026-12-19: the formula per substance on the published data, as the chat words it.",
+      "tokens": 689,
+      "hash": "54d4736b86b5add2",
+      "size": 2411,
+      "mtimeMs": 1797661384978.375,
+      "updatedAt": "2026-12-19T06:23:05.239Z",
+      "source": "hook"
+    },
+    "aiWork/formula-antibacteriana/probe_duke.py": {
+      "description": "Probe 2026-12-19: what Dr. Duke could give the formula (read only). Argument: the Duke archive.",
+      "tokens": 1730,
+      "hash": "0d0ec5666bfd01b7",
+      "size": 6055,
+      "mtimeMs": 1797659917784.4531,
+      "updatedAt": "2026-12-19T05:58:38.770Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "chem_key",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 47,
+          "tokens": 23
+        },
+        {
+          "name": "concentration",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 111,
+          "tokens": 1007
+        }
+      ]
+    },
+    "aiWork/formula-antibacteriana/check_berberine.py": {
+      "description": "Check 2026-12-19: where berberine's 107 bacteria of the formula come from (read only).",
+      "tokens": 746,
+      "hash": "a21130aece39a925",
+      "size": 2609,
+      "mtimeMs": 1797660858498.6096,
+      "updatedAt": "2026-12-19T06:14:18.766Z",
+      "source": "hook"
+    },
+    "aiWork/l9-pubmed/probe_pubmed.py": {
+      "description": "Probe 2026-12-19: what PubMed says about the level 9 pairs, and what it finds alone (read only).",
+      "tokens": 4188,
+      "hash": "17937162d361a784",
+      "size": 14660,
+      "mtimeMs": 1797662561539.9573,
+      "updatedAt": "2026-12-19T06:42:42.525Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "call",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 55,
+          "tokens": 327
+        },
+        {
+          "name": "count",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 60,
+          "tokens": 52
+        },
+        {
+          "name": "load",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 78,
+          "tokens": 361
+        },
+        {
+          "name": "pairs",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 113,
+          "tokens": 653
+        },
+        {
+          "name": "matcher",
+          "kind": "fn",
+          "startLine": 114,
+          "endLine": 133,
+          "tokens": 240
+        },
+        {
+          "name": "abstracts",
+          "kind": "fn",
+          "startLine": 134,
+          "endLine": 147,
+          "tokens": 193
+        },
+        {
+          "name": "discover",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 187,
+          "tokens": 659
+        },
+        {
+          "name": "scale",
+          "kind": "fn",
+          "startLine": 188,
+          "endLine": 201,
+          "tokens": 315
+        },
+        {
+          "name": "preview",
+          "kind": "fn",
+          "startLine": 202,
+          "endLine": 233,
+          "tokens": 540
+        },
+        {
+          "name": "read_sample",
+          "kind": "fn",
+          "startLine": 234,
+          "endLine": 263,
+          "tokens": 510
+        }
+      ]
+    },
+    "aiPlans/2026-12-19-dovada-pubmed-pentru-l9.md": {
+      "description": "Plan: dovada PubMed pentru perechile nivelului 9 (si daca PubMed poate inlocui DeepSeek)",
+      "tokens": 4710,
+      "hash": "cfb952abf1d82a3e",
+      "size": 18839,
+      "mtimeMs": 1797670803741.908,
+      "updatedAt": "2026-12-19T09:00:04.655Z",
+      "source": "hook"
+    },
+    "src/backend/ai/pubmed_evidence.py": {
+      "description": "The PubMed evidence of level 9's pairs (plan 2026-12-19-dovada-pubmed-pentru-l9.md): how many",
+      "tokens": 733,
+      "hash": "989c2d44fe97190e",
+      "size": 2565,
+      "mtimeMs": 1797664369544.3196,
+      "updatedAt": "2026-12-19T07:12:50.467Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "PairEvidence",
+          "kind": "class",
+          "startLine": 30,
+          "endLine": 39,
+          "tokens": 70
+        },
+        {
+          "name": "_phrase",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 45,
+          "tokens": 81
+        },
+        {
+          "name": "search_term",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 52,
+          "tokens": 114
+        },
+        {
+          "name": "due",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 56,
+          "tokens": 45
+        },
+        {
+          "name": "supported",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 61,
+          "tokens": 52
+        },
+        {
+          "name": "article_url",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 64,
+          "tokens": 20
+        }
+      ]
+    },
+    "src/backend/migrations/106_pubmed_pair_evidence.sql": {
+      "description": "PostgreSQL. Applied transactionally by scripts.migrate_database.",
+      "tokens": 605,
+      "hash": "e590f991eea3ffd7",
+      "size": 2267,
+      "mtimeMs": 1797664085427.7585,
+      "updatedAt": "2026-12-19T07:08:06.416Z",
+      "source": "hook"
+    },
+    "aiWork/l9-pubmed/try_migration.py": {
+      "description": "Try every migration, the new 106 included, on a throwaway database, then drop it.",
+      "tokens": 512,
+      "hash": "6f46772049a40d25",
+      "size": 1791,
+      "mtimeMs": 1797664865368.4275,
+      "updatedAt": "2026-12-19T07:21:06.295Z",
+      "source": "hook"
+    },
+    "aiWork/l9-pubmed/check_evidence.py": {
+      "description": "Check 2026-12-19: the evidence code on real pairs, without starting a level.",
+      "tokens": 1353,
+      "hash": "8f7671badc8f8db6",
+      "size": 4733,
+      "mtimeMs": 1797664934651.9602,
+      "updatedAt": "2026-12-19T07:22:15.568Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_Undo",
+          "kind": "class",
+          "startLine": 58,
+          "endLine": 92,
+          "tokens": 568
+        }
+      ]
+    },
+    "aiWork/l9-pubmed/check_run.py": {
+      "description": "Check after a level 9 run with the evidence phase: what the gate kept and dropped, what the",
+      "tokens": 1297,
+      "hash": "17c1eb1e45ba0837",
+      "size": 4538,
+      "mtimeMs": 1797668053831.2715,
+      "updatedAt": "2026-12-19T08:14:14.095Z",
+      "source": "hook"
+    },
+    "aiWork/l9-pubmed/probe_context.py": {
+      "description": "Probe: would antimicrobial context terms in the pair search drop the off-topic articles?",
+      "tokens": 711,
+      "hash": "116bd4ae1f79d3eb",
+      "size": 2487,
+      "mtimeMs": 1797668083947.55,
+      "updatedAt": "2026-12-19T08:14:44.205Z",
+      "source": "hook"
+    },
+    "aiWork/l9-pubmed/probe_context_detail.py": {
+      "description": "Probe: what the antimicrobial context terms change, in detail. For the 49 kept pairs of run 182:",
+      "tokens": 830,
+      "hash": "69ce550987dfdd36",
+      "size": 2904,
+      "mtimeMs": 1797668201002.5159,
+      "updatedAt": "2026-12-19T08:16:41.261Z",
+      "source": "hook"
+    },
+    "aiWork/l9-pubmed/check_full.py": {
+      "description": "P7 of the plan: the figures of the first full level 9 run with the evidence phase.",
+      "tokens": 1539,
+      "hash": "4a015ad30be5675b",
+      "size": 5386,
+      "mtimeMs": 1797670733148.7695,
+      "updatedAt": "2026-12-19T08:58:54.146Z",
+      "source": "hook"
+    },
+    "aiWork/formula-antibacteriana/probe_antiinflammatory.py": {
+      "description": "Probe 2026-12-19: what level 8 holds about the anti-inflammatory activity (read only), to see",
+      "tokens": 692,
+      "hash": "5fdd15e6554e5103",
+      "size": 2422,
+      "mtimeMs": 1797670905556.9229,
+      "updatedAt": "2026-12-19T09:01:45.831Z",
+      "source": "hook"
+    },
+    "aiWork/formula-antibacteriana/probe_condition_targets.py": {
+      "description": "Probe 2026-12-19: the catalog conditions an anticancer or anti-inflammatory formula could cover,",
+      "tokens": 1030,
+      "hash": "59bd3eba37483727",
+      "size": 3602,
+      "mtimeMs": 1797671181322.0442,
+      "updatedAt": "2026-12-19T09:06:21.577Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-19-formule-antiinflamatoare-si-anticancerigena.md": {
+      "description": "Plan: \"Cerceteaza formula antiinflamatoare\" si \"Cerceteaza formula anticancerigena\"",
+      "tokens": 3400,
+      "hash": "a29b90b36f01521c",
+      "size": 13601,
+      "mtimeMs": 1797673733576.7231,
+      "updatedAt": "2026-12-19T09:48:54.589Z",
+      "source": "hook"
+    },
+    "src/backend/ai/prompts/condition_substances_system.md": {
+      "description": "Declares of",
+      "tokens": 328,
+      "hash": "85e625083d7e3f15",
+      "size": 1310,
+      "mtimeMs": 1797671513040.9834,
+      "updatedAt": "2026-12-19T09:11:54.022Z",
+      "source": "hook"
+    },
+    "aiWork/formule-afectiuni/probe_c0.py": {
+      "description": "C0 of plan 2026-12-19-formule-antiinflamatoare-si-anticancerigena.md: two requests to the level 9",
+      "tokens": 1300,
+      "hash": "b5e3664e89252265",
+      "size": 4547,
+      "mtimeMs": 1797671516804.7852,
+      "updatedAt": "2026-12-19T09:11:57.737Z",
+      "source": "hook"
+    },
+    "aiWork/formule-afectiuni/targets.py": {
+      "description": "C1: the catalog conditions the two formulas cover, chosen by their English name and by the rules",
+      "tokens": 2342,
+      "hash": "e59c5ea38a39370d",
+      "size": 8196,
+      "mtimeMs": 1797671750967.2632,
+      "updatedAt": "2026-12-19T09:15:51.911Z",
+      "source": "hook"
+    },
+    "aiWork/formule-afectiuni/build_sql.py": {
+      "description": "Writes migration 107 from the reviewed target list (targets.json, made by targets.py write).",
+      "tokens": 2572,
+      "hash": "a3768fa19efca32f",
+      "size": 9000,
+      "mtimeMs": 1797671819218.6648,
+      "updatedAt": "2026-12-19T09:17:00.170Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "names",
+          "kind": "fn",
+          "startLine": 9,
+          "endLine": 142,
+          "tokens": 2501
+        }
+      ]
+    },
+    "aiWork/formule-afectiuni/try_migration.py": {
+      "description": "Try every migration, the new 107 included, on a throwaway database, then drop it.",
+      "tokens": 375,
+      "hash": "94302037bcc751f0",
+      "size": 1310,
+      "mtimeMs": 1797671833325.4722,
+      "updatedAt": "2026-12-19T09:17:14.284Z",
+      "source": "hook"
+    },
+    "aiWork/formule-afectiuni/check_formula.py": {
+      "description": "Check without a level run: the two probe answers (C0) are written as the pass per condition of",
+      "tokens": 2058,
+      "hash": "add83170368b2711",
+      "size": 7204,
+      "mtimeMs": 1797672498885.5034,
+      "updatedAt": "2026-12-19T09:28:19.774Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_Undo",
+          "kind": "class",
+          "startLine": 60,
+          "endLine": 109,
+          "tokens": 1049
+        }
+      ]
+    },
+    "aiWork/formule-afectiuni/check_run.py": {
+      "description": "After a level 9 run with the pass per condition: its counters, what the model answered per",
+      "tokens": 1351,
+      "hash": "66e20094ffe06edc",
+      "size": 4728,
+      "mtimeMs": 1797673210301.6846,
+      "updatedAt": "2026-12-19T09:40:10.577Z",
+      "source": "hook"
+    },
+    "aiWork/formule-afectiuni/check_articles.py": {
+      "description": "C7: the leading PubMed article of a sample of kept substance-condition pairs, to judge by eye,",
+      "tokens": 768,
+      "hash": "39a97605d13eb582",
+      "size": 2686,
+      "mtimeMs": 1797673692742.0103,
+      "updatedAt": "2026-12-19T09:48:13.123Z",
+      "source": "hook"
+    },
+    "aiWork/formule-afectiuni/probe_salicilat.py": {
+      "description": "Why methyl salicylate is not in the anti-inflammatory formula: what levels 8 and 9 hold about it.",
+      "tokens": 1063,
+      "hash": "384c16e23afca1ce",
+      "size": 3720,
+      "mtimeMs": 1797674124676.6924,
+      "updatedAt": "2026-12-19T09:55:25.737Z",
+      "source": "hook"
     }
   },
   "preamble": [

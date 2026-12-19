@@ -1,8 +1,9 @@
 """PubMed through NCBI's E-utilities: the IDs a search finds, the records of those articles, and
 from PubMed Central the full text of an article that Europe PMC gives none for.
 
-Only the query (product and condition names) and the API key leave the machine. Both travel in the
-body of a POST, never in a URL, and nothing logged names them.
+Only the query (product and condition names for the study check, substance and microorganism names
+for level 9's evidence) and the API key leave the machine. Both travel in the body of a POST, never
+in a URL, and nothing logged names them.
 """
 
 from __future__ import annotations
@@ -155,7 +156,10 @@ class NCBIClient:
     def _post(
         self, program: str, fields: dict[str, str], checkpoint: Checkpoint, db: str = "pubmed"
     ) -> bytes:
-        data = {**fields, "db": db, "tool": TOOL_NAME, "api_key": self._api_key}
+        data = {**fields, "db": db, "tool": TOOL_NAME}
+        # Without a key NCBI still answers, at three requests a second (level 9's evidence).
+        if self._api_key:
+            data["api_key"] = self._api_key
         content = request_bytes(
             lambda: self.http.post(f"{EUTILS_URL}/{program}", data=data),
             limiter=_limiter,
@@ -186,6 +190,24 @@ class NCBIClient:
         except (ValueError, KeyError, TypeError):
             raise NCBIError("invalid_response") from None
         return [pmid for pmid in ids if pmid.isdigit()]
+
+    # How many articles a query finds, with the IDs of the first `kept`, most relevant first. An
+    # error body has no count, so a refused search is never read as "no article".
+    def count(self, query: str, kept: int, checkpoint: Checkpoint) -> tuple[int, list[str]]:
+        content = self._post(
+            "esearch.fcgi",
+            {"term": query, "sort": "relevance", "retmax": str(kept), "retmode": "json"},
+            checkpoint,
+        )
+        try:
+            result = json.loads(content)["esearchresult"]
+            total = int(result["count"])
+            ids = [str(pmid) for pmid in result["idlist"]]
+        except (ValueError, KeyError, TypeError):
+            raise NCBIError("invalid_response") from None
+        if total < 0:
+            raise NCBIError("invalid_response")
+        return total, [pmid for pmid in ids if pmid.isdigit()][:kept]
 
     # The records of the IDs given.
     def fetch(self, pmids: Sequence[str], checkpoint: Checkpoint) -> list[PubMedArticle]:

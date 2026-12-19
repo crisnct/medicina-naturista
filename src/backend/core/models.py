@@ -131,6 +131,9 @@ class MessageRouting:
     top_herb_choices: tuple[str, ...] = ()
     # The substances of the last substances top, in the order shown; a number picks one.
     top_substance_choices: tuple[str, ...] = ()
+    # The kind (bacterium, fungus, virus) of the antimicrobial formula those substances come from: a
+    # number then also lists the microorganisms the formula gave the substance. Empty for a top.
+    top_substance_formula: str = ""
     top_count: int | None = None
     top_category: HerbCategory | None = None
     top_clarification: TopClarification | None = None

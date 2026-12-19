@@ -436,12 +436,17 @@ export interface SubstanceMicrobesMessage extends MessageIdentity {
   query: string | null;
   // The names the model gave that the microorganism catalog does not know.
   unmatchedNames?: number;
+  // Only for a run with the evidence phase: the pairs asked of PubMed and those an article names.
+  pairsChecked?: number;
+  pairsWithArticles?: number;
 }
 
 export interface SubstanceMicrobeLink {
   id: number;
   name: string;
   score: number;
+  // The PubMed articles that name the substance and the microorganism; null when never asked.
+  articles?: number | null;
 }
 
 export interface SubstanceMicrobeGroup {
@@ -899,6 +904,9 @@ export interface LearningLevelState {
   costEur?: number | null;
   // Euro the newest run of level 8 or 9 cost (every resume included); null on the other levels.
   lastRunCostEur?: number | null;
+  // Level 9, once a run went through its evidence phase: the pairs asked of PubMed and those at
+  // least one article names; null on the other levels and before such a run.
+  pairEvidence?: { checked: number; withArticles: number } | null;
 }
 
 export interface LearningLoopState {

@@ -501,6 +501,13 @@ export const TEXT_PARAMETERS = {
   "interface.substance_microbes_unmatched": [
     "count"
   ],
+  "interface.substance_microbes_evidence": [
+    "checked",
+    "kept"
+  ],
+  "interface.substance_microbes_articles": [
+    "count"
+  ],
   "interface.substance_microbes_kind_bacterium": [],
   "interface.substance_microbes_kind_fungus": [],
   "interface.substance_microbes_kind_virus": [],
@@ -934,6 +941,10 @@ export const TEXT_PARAMETERS = {
   "interface.learning_run_cost": [
     "amount"
   ],
+  "interface.learning_level_evidence": [
+    "checked",
+    "kept"
+  ],
   "interface.learning_level_cost_tooltip": [],
   "interface.learning_level_0": [],
   "interface.learning_level_1": [],
@@ -1009,6 +1020,8 @@ export const TEXT_PARAMETERS = {
   "interface.learning_phase_activities": [],
   "interface.learning_phase_microbes": [],
   "interface.learning_phase_microorganisms": [],
+  "interface.learning_phase_evidence": [],
+  "interface.learning_phase_condition_substances": [],
   "interface.learning_phase_storing": [],
   "interface.learning_units_substances": [
     "done",
@@ -1262,6 +1275,8 @@ export const TEXT_PARAMETERS = {
   "interface.learning_now_step_activities": [],
   "interface.learning_now_step_microbes": [],
   "interface.learning_now_step_microorganisms": [],
+  "interface.learning_now_step_evidence": [],
+  "interface.learning_now_step_condition_substances": [],
   "interface.learning_now_step_storing": [],
   "interface.learning_now_step_extracting": [],
   "interface.learning_now_step_consolidating": [],

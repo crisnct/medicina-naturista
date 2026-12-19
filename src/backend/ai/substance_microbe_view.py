@@ -20,7 +20,13 @@ from backend.ai.herb_substance_repository import active_run as substances_active
 from backend.ai.herb_substances import substance_key
 from backend.ai.knowledge_microbes import GERM_KINDS
 from backend.ai.phage_repository import phage_hosts, phages_against
-from backend.ai.substance_microbe_repository import MicrobeSubstanceLink, active_run, read_links
+from backend.ai.substance_microbe_repository import (
+    MicrobeSubstanceLink,
+    active_run,
+    evidence_checked,
+    read_condition_links,
+    read_links,
+)
 from backend.ai.substance_microbes import normalize_name
 from backend.core.contracts import (
     MicrobeTop,
@@ -47,6 +53,8 @@ class MicrobeLink(TypedDict):
     id: int
     name: str
     score: int
+    # The PubMed articles that name the substance and the microorganism; None when never asked.
+    articles: int | None
 
 
 class MicrobeGroup(TypedDict):
@@ -77,6 +85,7 @@ class MicrobeLinkRow:
     kind: str
     name: str
     score: int
+    articles: int | None = None
 
 
 @dataclass(frozen=True)
@@ -127,7 +136,9 @@ def _subjects(connection: Connection, run_id: int) -> list[_Subject]:
     links: dict[str, list[MicrobeLinkRow]] = {}
     for link in read_links(connection, run_id):
         links.setdefault(link.substance_key, []).append(
-            MicrobeLinkRow(link.microorganism_id, link.kind, link.microorganism, link.score)
+            MicrobeLinkRow(
+                link.microorganism_id, link.kind, link.microorganism, link.score, link.articles
+            )
         )
     subjects = [
         _Subject(
@@ -231,6 +242,10 @@ def substance_microbes_overview(subject_text: str | None) -> SubstanceMicrobeOve
     unmatched = counters.get("names_unmatched")
     if isinstance(unmatched, int):
         overview["unmatchedNames"] = unmatched
+    # Only a run with the evidence phase has them: the pairs asked of PubMed and those it kept.
+    checked, kept = counters.get("pairs_checked"), counters.get("pairs_with_articles")
+    if isinstance(checked, int) and isinstance(kept, int):
+        overview["pairsChecked"], overview["pairsWithArticles"] = checked, kept
     return overview
 
 
@@ -243,7 +258,7 @@ def _group(subject: _Subject, kind: str) -> MicrobeGroup:
         "kind": kind,
         "state": state,
         "microbes": [
-            {"id": link.id, "name": link.name, "score": link.score}
+            {"id": link.id, "name": link.name, "score": link.score, "articles": link.articles}
             for link in subject.links
             if link.kind == kind
         ],
@@ -309,7 +324,24 @@ def substance_microbes_page(
 def held_links(
     connection: Connection, run_id: int, microbe_id: int | None, substances_run_id: int | None
 ) -> list[MicrobeSubstanceLink]:
-    links = [link for link in read_links(connection, run_id, microbe_id) if link.score > 0]
+    return _held(connection, read_links(connection, run_id, microbe_id), substances_run_id)
+
+
+# The same for the conditions of one kind of the pass per condition (cancer or inflammation).
+def held_condition_links(
+    connection: Connection, run_id: int, kind: str, substances_run_id: int | None, *, english: bool
+) -> list[MicrobeSubstanceLink]:
+    return _held(
+        connection,
+        read_condition_links(connection, run_id, kind, english=english),
+        substances_run_id,
+    )
+
+
+def _held(
+    connection: Connection, found: Sequence[MicrobeSubstanceLink], substances_run_id: int | None
+) -> list[MicrobeSubstanceLink]:
+    links = [link for link in found if link.score > 0]
     if not links or substances_run_id is None:
         return []
     held = {
@@ -344,6 +376,7 @@ def list_microbe_top(count: int, name: str) -> MicrobeTop:
         "phages": [],
         "phagesTotal": 0,
         "hosts": [],
+        "evidence": False,
     }
     with read_transaction() as connection:
         run_id = active_run(connection)
@@ -365,8 +398,15 @@ def list_microbe_top(count: int, name: str) -> MicrobeTop:
             if run_id is not None
             else []
         )
+        evidence = run_id is not None and evidence_checked(connection, run_id)
     entries: list[MicrobeTopEntry] = [
-        {"name_ro": link.name_ro, "name_en": link.name_en, "score": link.score}
+        {
+            "name_ro": link.name_ro,
+            "name_en": link.name_en,
+            "score": link.score,
+            "articles": link.articles,
+            "pmid": link.pmids[0] if link.pmids else None,
+        }
         for link in rows[:count]
     ]
     shown: list[MicrobeTopPhage] = [
@@ -386,4 +426,5 @@ def list_microbe_top(count: int, name: str) -> MicrobeTop:
         "phages": shown,
         "phagesTotal": len(phages),
         "hosts": [],
+        "evidence": evidence,
     }

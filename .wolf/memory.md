@@ -3634,3 +3634,294 @@ description: chronological action log per session, consolidated weekly
 | 00:15 | Edited src/frontend/components/LearningControl.tsx | CSS: time | ~104 |
 | 00:15 | Edited src/frontend/components/LearningControl.tsx | CSS: seconds | ~72 |
 | 00:15 | Edited src/frontend/styles.css | inline fix | ~30 |
+| 00:22 | Session end: 40 writes across 15 files (llm_host_agent.py, llm_orchestrator.py, learning.py, model_runtime.py, learning_control.py) | 1 reads | ~18949 tok |
+| 00:22 | Session end: 15 writes across 7 files (providers.py, message_classification.py, condition_ai.py, classifier_model.py, client.py) | 4 reads | ~2095 tok |
+
+## Session: 2026-12-19 07:36
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 07:37 | Created aiWork/formula-antibacteriana/probe_substances.py | — | ~1266 |
+| 07:37 | Created aiWork/formula-antibacteriana/probe_balance.py | — | ~1027 |
+| 07:38 | Created aiWork/formula-antibacteriana/probe_split.py | — | ~417 |
+| 07:47 | Created aiWork/formula-antibacteriana/probe_mic.py | — | ~1031 |
+| 07:56 | Created src/backend/ai/microbe_formula.py | — | ~3576 |
+| 07:56 | Edited src/backend/core/contracts.py | modified MicrobeFormulaProduct() | ~234 |
+| 07:56 | Edited src/backend/core/contracts.py | 3→3 lines | ~35 |
+| 07:56 | Edited src/backend/core/conversation.py | inline fix | ~19 |
+| 07:56 | Edited src/backend/core/conversation.py | removed 4 lines | ~7 |
+| 07:56 | Edited src/backend/core/conversation.py | 2→2 lines | ~52 |
+| 07:56 | Edited src/backend/core/conversation.py | 2→2 lines | ~48 |
+| 07:56 | Edited src/backend/core/conversation.py | modified _formula_lines() | ~130 |
+| 07:57 | Edited src/backend/core/conversation.py | modified enumerate() | ~499 |
+| 07:57 | Edited src/backend/core/text_contract.py | 15→14 lines | ~106 |
+| 07:57 | Edited src/backend/resources/texts.ro.toml | 8→8 lines | ~164 |
+| 07:57 | Edited src/backend/resources/texts.en.toml | 8→8 lines | ~166 |
+| 07:57 | Created aiWork/formula-antibacteriana/check_substances.py | — | ~502 |
+| 07:58 | Created aiWork/formula-antibacteriana/probe_duke.py | — | ~1730 |
+| 07:59 | Edited AGENTS.md | 3→7 lines | ~205 |
+| 07:59 | Edited README.md | inline fix | ~240 |
+| 07:59 | Edited README.md | inline fix | ~31 |
+| 08:14 | Created aiWork/formula-antibacteriana/check_berberine.py | — | ~746 |
+<!-- session:ODMxYWUyODItZjA0Ny00NWZkLWIwMzgtZGEyZWRkZGQ3MmI2 -->
+| 2026-12-19T06:14:56.314Z | Antimicrobial formula now lists active substances (shortest exact cover, min 2 microorganisms per substance, split by L9 score, top 3 products with Latin name and percent, number opens the substance's product top); text keys changed; checked that berberine's 195 L9 bacteria come almost only from the per-microorganism pass | src/backend/ai/microbe_formula.py,src/backend/core/conversation.py,src/backend/core/contracts.py,src/backend/core/text_contract.py,src/backend/resources/texts.ro.toml,src/backend/resources/texts.en.toml,AGENTS.md,README.md | ruff and mypy pass; formula checked on runs 180/169; no tests run; not deployed |
+| 08:22 | Edited src/backend/ai/microbe_formula.py | modified scores() | ~76 |
+| 08:22 | Edited src/backend/ai/microbe_formula.py | 3→3 lines | ~53 |
+| 08:22 | Edited src/backend/ai/microbe_formula.py | expanded (+6 lines) | ~174 |
+| 08:22 | Edited src/backend/core/contracts.py | modified MicrobeFormulaMicrobe() | ~122 |
+| 08:22 | Edited src/backend/core/models.py | 2→5 lines | ~90 |
+| 08:22 | Edited src/backend/core/conversation.py | 2→3 lines | ~53 |
+| 08:22 | Edited src/backend/core/conversation.py | 2→3 lines | ~34 |
+| 08:22 | Edited src/backend/core/conversation.py | expanded (+8 lines) | ~180 |
+| 08:22 | Edited src/backend/core/conversation.py | modified _route_formula_substance() | ~658 |
+| 08:22 | Edited src/backend/core/conversation.py | modified enumerate() | ~106 |
+| 08:22 | Edited src/backend/core/conversation.py | 2→2 lines | ~33 |
+| 08:22 | Edited src/backend/core/text_contract.py | 1→3 lines | ~69 |
+| 08:22 | Edited src/backend/resources/texts.ro.toml | 1→5 lines | ~126 |
+| 08:22 | Edited src/backend/resources/texts.en.toml | 1→5 lines | ~126 |
+| 08:23 | Edited aiWork/formula-antibacteriana/check_substances.py | modified enumerate() | ~221 |
+| 08:24 | Created aiWork/l9-pubmed/probe_pubmed.py | — | ~3159 |
+| 08:24 | Edited AGENTS.md | products() → afterwards() | ~94 |
+| 08:25 | Edited README.md | inline fix | ~52 |
+| 08:34 | Edited aiWork/l9-pubmed/probe_pubmed.py | modified preview() | ~565 |
+| 08:42 | Edited aiWork/l9-pubmed/probe_pubmed.py | modified read_sample() | ~509 |
+| 08:47 | Created aiPlans/2026-12-19-dovada-pubmed-pentru-l9.md | — | ~4207 |
+<!-- session:ODMxYWUyODItZjA0Ny00NWZkLWIwMzgtZGEyZWRkZGQ3MmI2 -->
+| 2026-12-19T06:48:20.001Z | Formula: a number sent afterwards lists the substance's microorganisms (numbered, with scores) then its product top; PubMed probes of the level 9 pairs and plan aiPlans/2026-12-19-dovada-pubmed-pentru-l9.md (plan only) | src/backend/ai/microbe_formula.py,src/backend/core/conversation.py,src/backend/core/contracts.py,src/backend/core/models.py,src/backend/core/text_contract.py,src/backend/resources/texts.ro.toml,src/backend/resources/texts.en.toml,AGENTS.md,README.md | ruff and mypy pass; formula list checked on runs 180/169; no tests run; not deployed |
+| 09:07 | Created src/backend/ai/pubmed_evidence.py | — | ~1066 |
+| 09:08 | Created src/backend/migrations/106_pubmed_pair_evidence.sql | — | ~605 |
+| 09:09 | Created src/backend/ai/pubmed_evidence.py | — | ~736 |
+| 09:09 | Edited src/backend/integrations/ncbi.py | 2→5 lines | ~72 |
+| 09:09 | Edited src/backend/integrations/ncbi.py | added error handling | ~264 |
+| 09:10 | Edited src/backend/integrations/ncbi.py | 2→3 lines | ~69 |
+| 09:10 | Edited src/backend/ai/substance_microbe_repository.py | modified evidence_checked() | ~861 |
+| 09:10 | Edited src/backend/ai/substance_microbe_repository.py | added 1 import(s) | ~60 |
+| 09:10 | Edited src/backend/ai/substance_microbe_repository.py | added 1 condition(s) | ~593 |
+| 09:11 | Edited src/scripts/knowledge_microbes_build.py | modified phase() | ~360 |
+| 09:11 | Edited src/scripts/knowledge_microbes_build.py | added 1 import(s) | ~59 |
+| 09:11 | Edited src/scripts/knowledge_microbes_build.py | 3→7 lines | ~77 |
+| 09:11 | Edited src/scripts/knowledge_microbes_build.py | added error handling | ~1131 |
+| 09:11 | Edited src/scripts/knowledge_microbes_build.py | 4→8 lines | ~77 |
+| 09:11 | Edited src/scripts/knowledge_microbes_build.py | expanded (+18 lines) | ~358 |
+| 09:11 | Edited src/scripts/knowledge_microbes_build.py | 3→4 lines | ~40 |
+| 09:12 | Edited src/backend/ai/substance_microbe_repository.py | 4→4 lines | ~70 |
+| 09:12 | Edited src/backend/ai/substance_microbe_repository.py | inline fix | ~15 |
+| 09:12 | Edited src/backend/ai/substance_microbe_repository.py | str() → tuple() | ~55 |
+| 09:12 | Edited src/backend/ai/pubmed_evidence.py | modified supported() | ~72 |
+| 09:12 | Edited src/backend/ai/pubmed_evidence.py | 5→4 lines | ~50 |
+| 09:13 | Edited src/backend/ai/substance_microbe_view.py | modified MicrobeLink() | ~55 |
+| 09:13 | Edited src/backend/ai/substance_microbe_view.py | 6→7 lines | ~32 |
+| 09:13 | Edited src/backend/ai/substance_microbe_view.py | 2→4 lines | ~42 |
+| 09:14 | Edited src/backend/ai/substance_microbe_view.py | 2→2 lines | ~38 |
+| 09:14 | Edited src/backend/ai/substance_microbe_view.py | modified isinstance() | ~135 |
+| 09:14 | Edited src/backend/ai/substance_microbe_view.py | expanded (+7 lines) | ~185 |
+| 09:14 | Edited src/backend/ai/substance_microbe_view.py | 4→5 lines | ~34 |
+| 09:14 | Edited src/backend/ai/substance_microbe_view.py | 5→6 lines | ~42 |
+| 09:14 | Edited src/backend/ai/substance_microbe_view.py | 1→6 lines | ~39 |
+| 09:14 | Edited src/backend/core/contracts.py | modified phase() | ~104 |
+| 09:14 | Edited src/backend/core/contracts.py | modified MicrobeTopEntry() | ~86 |
+| 09:14 | Edited src/backend/core/contracts.py | 4→6 lines | ~55 |
+| 09:14 | Edited src/backend/core/contracts.py | modified MicrobeFormulaMicrobe() | ~61 |
+| 09:14 | Edited src/backend/core/contracts.py | 2→4 lines | ~58 |
+| 09:15 | Edited src/backend/ai/microbe_formula.py | 3→4 lines | ~25 |
+| 09:15 | Edited src/backend/ai/microbe_formula.py | 3→4 lines | ~50 |
+| 09:15 | Edited src/backend/ai/microbe_formula.py | expanded (+6 lines) | ~187 |
+| 09:15 | Edited src/backend/ai/microbe_formula.py | 1→5 lines | ~34 |
+| 09:15 | Edited src/backend/core/conversation.py | modified _microbe_notice() | ~410 |
+| 09:15 | Edited src/backend/core/conversation.py | 7→7 lines | ~83 |
+| 09:15 | Edited src/backend/core/conversation.py | 9→10 lines | ~87 |
+| 09:16 | Edited src/backend/core/conversation.py | 12→9 lines | ~102 |
+| 09:16 | Edited src/backend/core/conversation.py | added 1 import(s) | ~48 |
+| 09:16 | Edited src/backend/core/conversation.py | 3→3 lines | ~36 |
+| 09:17 | Edited src/backend/core/text_contract.py | 1→3 lines | ~52 |
+| 09:17 | Edited src/backend/core/text_contract.py | 1→2 lines | ~32 |
+| 09:17 | Edited src/backend/core/text_contract.py | 1→2 lines | ~28 |
+| 09:17 | Edited src/backend/core/text_contract.py | 1→2 lines | ~29 |
+| 09:17 | Edited src/backend/core/text_contract.py | 1→3 lines | ~44 |
+| 09:17 | Edited src/backend/resources/texts.ro.toml | 1→5 lines | ~110 |
+| 09:17 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~42 |
+| 09:17 | Edited src/backend/resources/texts.ro.toml | 5→6 lines | ~95 |
+| 09:17 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~50 |
+| 09:17 | Edited src/backend/resources/texts.ro.toml | 1→4 lines | ~138 |
+| 09:17 | Edited src/backend/resources/texts.en.toml | 1→5 lines | ~115 |
+| 09:18 | Edited src/backend/resources/texts.en.toml | 1→3 lines | ~40 |
+| 09:18 | Edited src/backend/resources/texts.en.toml | 5→6 lines | ~94 |
+| 09:18 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~50 |
+| 09:18 | Edited src/backend/resources/texts.en.toml | 1→4 lines | ~132 |
+| 09:18 | Edited src/frontend/components/LearningNoticeBanner.tsx | CSS: evidence | ~33 |
+| 09:18 | Edited src/frontend/components/LearningControl.tsx | CSS: evidence | ~32 |
+| 09:18 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~17 |
+| 09:18 | Edited src/frontend/components/LearningControl.tsx | CSS: kept, checked | ~104 |
+| 09:18 | Edited src/frontend/api/types.ts | 2→5 lines | ~107 |
+| 09:18 | Edited src/frontend/api/types.ts | 9→14 lines | ~135 |
+| 09:18 | Edited src/frontend/components/SubstanceMicrobePanel.tsx | CSS: count | ~84 |
+| 09:18 | Edited src/frontend/components/SubstanceMicrobePanel.tsx | CSS: kept, checked | ~121 |
+| 09:19 | Edited src/backend/core/learning.py | 3→6 lines | ~123 |
+| 09:19 | Edited src/backend/core/learning.py | 3→4 lines | ~71 |
+| 09:19 | Edited src/backend/core/learning.py | modified _pair_evidence() | ~207 |
+| 09:19 | Edited src/backend/core/learning.py | modified PairEvidenceState() | ~32 |
+| 09:20 | Edited src/backend/ai/microbe_formula.py | 2→2 lines | ~27 |
+| 09:21 | Created aiWork/l9-pubmed/try_migration.py | — | ~512 |
+| 09:22 | Created aiWork/l9-pubmed/check_evidence.py | — | ~1353 |
+| 09:22 | Edited src/backend/ai/substance_microbes.py | 2→4 lines | ~77 |
+| 09:23 | Edited AGENTS.md | 2→4 lines | ~85 |
+| 09:23 | Edited AGENTS.md | expanded (+10 lines) | ~360 |
+| 09:23 | Edited .claude/rules/learning-levels.md | 2→6 lines | ~160 |
+| 09:23 | Edited README.md | inline fix | ~77 |
+| 09:23 | Edited README.md | 1→3 lines | ~348 |
+| 09:27 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
+| 09:27 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
+| 09:27 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
+| 09:27 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
+| 09:27 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
+| 09:28 | Edited src/backend/resources/texts.en.toml | — | ~0 |
+| 09:28 | Edited src/backend/resources/texts.en.toml | — | ~0 |
+| 09:28 | Edited src/backend/resources/texts.en.toml | — | ~0 |
+| 09:28 | Edited src/backend/resources/texts.en.toml | — | ~0 |
+| 09:28 | Edited src/backend/resources/texts.en.toml | — | ~0 |
+| 09:28 | Edited src/backend/core/text_contract.py | — | ~0 |
+| 09:28 | Edited src/backend/core/text_contract.py | — | ~0 |
+| 09:28 | Edited src/backend/core/text_contract.py | — | ~0 |
+| 09:28 | Edited src/backend/core/text_contract.py | — | ~0 |
+| 09:28 | Edited src/backend/core/text_contract.py | — | ~0 |
+| 09:29 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~15 |
+| 09:29 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~21 |
+| 09:29 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~23 |
+| 09:29 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~28 |
+| 09:29 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~14 |
+| 09:29 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~14 |
+| 09:29 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~20 |
+| 09:29 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~24 |
+| 09:29 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~27 |
+| 09:29 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~15 |
+| 09:30 | Edited aiPlans/2026-12-19-dovada-pubmed-pentru-l9.md | expanded (+13 lines) | ~334 |
+<!-- session:ODMxYWUyODItZjA0Ny00NWZkLWIwMzgtZGEyZWRkZGQ3MmI2 -->
+| 2026-12-19T07:31:05.262Z | Level 9 evidence phase implemented (PubMed article count per pair, gate in read_links, migration 106 applied); 7 new text keys taken out of the live files and kept in aiWork/l9-pubmed/texts-pending because level 6 started meanwhile | src/backend/ai/pubmed_evidence.py,src/backend/migrations/106_pubmed_pair_evidence.sql,src/scripts/knowledge_microbes_build.py,src/backend/ai/substance_microbe_repository.py,src/backend/ai/substance_microbe_view.py,src/backend/integrations/ncbi.py,src/backend/core/learning.py,src/backend/core/conversation.py | ruff, mypy, frontend typecheck pass; checks on real pairs pass; no tests; not deployed; text keys pending |
+| 10:10 | Edited src/backend/core/text_contract.py | 1→3 lines | ~52 |
+| 10:10 | Edited src/backend/core/text_contract.py | 1→2 lines | ~32 |
+| 10:11 | Edited src/backend/core/text_contract.py | 1→2 lines | ~28 |
+| 10:11 | Edited src/backend/core/text_contract.py | 1→2 lines | ~29 |
+| 10:11 | Edited src/backend/core/text_contract.py | 1→3 lines | ~44 |
+| 10:11 | Edited src/backend/resources/texts.ro.toml | 1→5 lines | ~110 |
+| 10:11 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~42 |
+| 10:11 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~34 |
+| 10:11 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~50 |
+| 10:11 | Edited src/backend/resources/texts.ro.toml | 1→4 lines | ~138 |
+| 10:11 | Edited src/backend/resources/texts.en.toml | 1→5 lines | ~115 |
+| 10:11 | Edited src/backend/resources/texts.en.toml | 1→3 lines | ~40 |
+| 10:11 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~32 |
+| 10:11 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~50 |
+| 10:11 | Edited src/backend/resources/texts.en.toml | 1→4 lines | ~132 |
+| 10:12 | Edited aiPlans/2026-12-19-dovada-pubmed-pentru-l9.md | 3→2 lines | ~60 |
+| 10:14 | Created aiWork/l9-pubmed/check_run.py | — | ~1297 |
+| 10:14 | Created aiWork/l9-pubmed/probe_context.py | — | ~711 |
+| 10:16 | Created aiWork/l9-pubmed/probe_context_detail.py | — | ~830 |
+| 10:58 | Created aiWork/l9-pubmed/check_full.py | — | ~1539 |
+| 11:00 | Edited aiPlans/2026-12-19-dovada-pubmed-pentru-l9.md | modified pastrate() | ~563 |
+| 11:01 | Created aiWork/formula-antibacteriana/probe_antiinflammatory.py | — | ~692 |
+| 11:06 | Created aiWork/formula-antibacteriana/probe_condition_targets.py | — | ~1030 |
+| 11:09 | Created aiPlans/2026-12-19-formule-antiinflamatoare-si-anticancerigena.md | — | ~2820 |
+| 11:11 | Created src/backend/ai/prompts/condition_substances_system.md | — | ~350 |
+| 11:11 | Created aiWork/formule-afectiuni/probe_c0.py | — | ~1300 |
+| 11:13 | Created aiWork/formule-afectiuni/targets.py | — | ~1301 |
+| 11:15 | Edited aiWork/formule-afectiuni/targets.py | inline fix | ~39 |
+| 11:15 | Edited aiWork/formule-afectiuni/targets.py | expanded (+16 lines) | ~347 |
+| 11:15 | Edited aiWork/formule-afectiuni/targets.py | 2→3 lines | ~35 |
+| 11:15 | Edited aiWork/formule-afectiuni/targets.py | modified sorted() | ~754 |
+| 11:17 | Created aiWork/formule-afectiuni/build_sql.py | — | ~2572 |
+| 11:17 | Created aiWork/formule-afectiuni/try_migration.py | — | ~375 |
+| 11:18 | Edited src/backend/ai/substance_microbes.py | 3→5 lines | ~94 |
+| 11:18 | Edited src/backend/ai/substance_microbes.py | expanded (+6 lines) | ~152 |
+| 11:18 | Edited src/backend/ai/substance_microbes.py | modified microbe_substances_prompt() | ~63 |
+| 11:18 | Edited src/backend/ai/substance_microbes.py | modified prompt_sha256() | ~170 |
+| 11:18 | Edited src/backend/ai/substance_microbes.py | modified parse_microbe_answers() | ~146 |
+| 11:18 | Edited src/backend/ai/substance_microbes.py | modified prompt_sha256() | ~67 |
+| 11:18 | Edited src/backend/ai/substance_microbes.py | 4→3 lines | ~19 |
+| 11:18 | Edited src/backend/ai/substance_microbes.py | modified parse_condition_answers() | ~43 |
+| 11:19 | Edited src/backend/ai/substance_microbe_repository.py | modified read_condition_targets() | ~418 |
+| 11:19 | Edited src/backend/ai/substance_microbe_repository.py | modified save_evidence() | ~824 |
+| 11:19 | Edited src/backend/ai/substance_microbe_repository.py | modified read_condition_links() | ~551 |
+| 11:19 | Edited src/backend/ai/substance_microbe_repository.py | 2→2 lines | ~22 |
+| 11:19 | Edited src/backend/ai/substance_microbe_repository.py | 1→6 lines | ~38 |
+| 11:21 | Edited src/scripts/knowledge_microbes_build.py | modified _check_pairs() | ~207 |
+| 11:21 | Edited src/scripts/knowledge_microbes_build.py | 3→3 lines | ~47 |
+| 11:21 | Edited src/scripts/knowledge_microbes_build.py | 13→11 lines | ~103 |
+| 11:21 | Edited src/scripts/knowledge_microbes_build.py | expanded (+8 lines) | ~137 |
+| 11:21 | Edited src/scripts/knowledge_microbes_build.py | 14→18 lines | ~223 |
+| 11:21 | Edited src/scripts/knowledge_microbes_build.py | modified _check_pairs() | ~761 |
+| 11:21 | Edited src/scripts/knowledge_microbes_build.py | expanded (+6 lines) | ~143 |
+| 11:21 | Edited src/scripts/knowledge_microbes_build.py | modified _condition_figures() | ~242 |
+| 11:21 | Edited src/scripts/knowledge_microbes_build.py | modified _condition_pass() | ~204 |
+| 11:21 | Edited src/scripts/knowledge_microbes_build.py | 8→11 lines | ~76 |
+| 11:21 | Edited src/scripts/knowledge_microbes_build.py | 3→7 lines | ~49 |
+| 11:21 | Edited src/scripts/knowledge_microbes_build.py | 2→3 lines | ~22 |
+| 11:22 | Edited src/backend/ai/substance_microbe_view.py | modified held_condition_links() | ~216 |
+| 11:22 | Edited src/backend/ai/substance_microbe_view.py | 4→5 lines | ~24 |
+| 11:22 | Edited src/backend/ai/microbe_formula.py | modified microorganisms() | ~93 |
+| 11:22 | Edited src/backend/ai/microbe_formula.py | expanded (+14 lines) | ~375 |
+| 11:22 | Edited src/backend/ai/microbe_formula.py | inline fix | ~28 |
+| 11:23 | Edited src/backend/ai/message_classification.py | expanded (+13 lines) | ~279 |
+| 11:23 | Edited src/backend/ai/message_classification.py | 2→2 lines | ~43 |
+| 11:23 | Edited src/backend/ai/microbe_formula.py | added 1 condition(s) | ~182 |
+| 11:23 | Edited src/backend/ai/microbe_formula.py | 3→5 lines | ~85 |
+| 11:23 | Edited src/backend/core/conversation.py | expanded (+10 lines) | ~181 |
+| 11:24 | Edited src/backend/core/conversation.py | 2→5 lines | ~65 |
+| 11:24 | Edited src/backend/core/conversation.py | _microbe_notice() → _formula_notice() | ~43 |
+| 11:24 | Edited src/backend/core/conversation.py | _microbe_notice() → _formula_notice() | ~60 |
+| 11:24 | Edited src/backend/core/conversation.py | 7→9 lines | ~103 |
+| 11:24 | Edited src/backend/core/conversation.py | modified _formula_notice() | ~153 |
+| 11:25 | Edited src/backend/core/text_contract.py | 1→3 lines | ~46 |
+| 11:25 | Edited src/backend/core/text_contract.py | 1→3 lines | ~48 |
+| 11:25 | Edited src/backend/core/text_contract.py | 1→5 lines | ~86 |
+| 11:25 | Edited src/backend/core/text_contract.py | 1→2 lines | ~26 |
+| 11:25 | Edited src/backend/core/text_contract.py | 1→2 lines | ~28 |
+| 11:25 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~39 |
+| 11:25 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~39 |
+| 11:25 | Edited src/backend/resources/texts.ro.toml | modified date() | ~233 |
+| 11:25 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~33 |
+| 11:25 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~53 |
+| 11:25 | Edited src/backend/resources/texts.en.toml | 1→3 lines | ~38 |
+| 11:25 | Edited src/backend/resources/texts.en.toml | 1→3 lines | ~39 |
+| 11:25 | Edited src/backend/resources/texts.en.toml | modified data() | ~215 |
+| 11:25 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~32 |
+| 11:25 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~53 |
+| 11:25 | Edited src/backend/resources/texts.ro.toml | inline fix | ~33 |
+| 11:25 | Edited src/backend/resources/texts.en.toml | inline fix | ~33 |
+| 11:25 | Edited src/backend/resources/texts.ro.toml | inline fix | ~19 |
+| 11:26 | Edited src/backend/resources/texts.en.toml | inline fix | ~20 |
+| 11:26 | Edited src/backend/core/text_contract.py | 2→2 lines | ~29 |
+| 11:26 | Edited src/backend/core/text_contract.py | 2→2 lines | ~31 |
+| 11:26 | Edited src/scripts/knowledge_microbes_build.py | inline fix | ~15 |
+| 11:26 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~24 |
+| 11:26 | Edited src/frontend/components/LearningControl.tsx | CSS: condition_substances | ~35 |
+| 11:26 | Edited src/frontend/components/LearningNoticeBanner.tsx | CSS: condition_substances | ~37 |
+| 11:26 | Edited src/backend/resources/texts.ro.toml | "Microorganismele substanț" → "Microorganismele și afecț" | ~18 |
+| 11:26 | Edited src/backend/resources/texts.ro.toml | "{done} / {total} substanț" → "{done} / {total} substanț" | ~30 |
+| 11:27 | Edited src/backend/resources/texts.ro.toml | "notez, din cunoștințele u" → "notez, din cunoștințele u" | ~60 |
+| 11:27 | Edited src/backend/resources/texts.en.toml | inline fix | ~18 |
+| 11:27 | Edited src/backend/resources/texts.en.toml | "{done} / {total} substanc" → "{done} / {total} substanc" | ~30 |
+| 11:27 | Edited src/backend/resources/texts.en.toml | inline fix | ~56 |
+| 11:28 | Created aiWork/formule-afectiuni/check_formula.py | — | ~2058 |
+| 11:29 | Edited AGENTS.md | 2→4 lines | ~92 |
+| 11:29 | Edited AGENTS.md | expanded (+9 lines) | ~318 |
+| 11:29 | Edited .claude/rules/learning-levels.md | 2→7 lines | ~192 |
+| 11:29 | Edited README.md | inline fix | ~110 |
+| 11:29 | Edited README.md | 1→3 lines | ~412 |
+| 11:30 | Edited aiPlans/2026-12-19-formule-antiinflamatoare-si-anticancerigena.md | modified C0() | ~364 |
+<!-- session:ODMxYWUyODItZjA0Ny00NWZkLWIwMzgtZGEyZWRkZGQ3MmI2 -->
+| 2026-12-19T09:30:38.908Z | Anticancer and anti-inflammatory formulas implemented: reviewed target list (376 cancers, 524 inflammatory conditions, migration 107), level 9 pass per condition with PubMed gate, formula kinds cancer/inflammation, recognition and texts | src/backend/migrations/107_condition_formulas.sql,src/backend/ai/prompts/condition_substances_system.md,src/backend/ai/substance_microbes.py,src/backend/ai/substance_microbe_repository.py,src/scripts/knowledge_microbes_build.py,src/backend/ai/microbe_formula.py,src/backend/ai/message_classification.py,src/backend/core/conversation.py | ruff, mypy, frontend typecheck pass; formulas checked on the probe's answers in a rolled-back transaction; no tests; not deployed; pass not run in a level |
+| 11:40 | Created aiWork/formule-afectiuni/check_run.py | — | ~1351 |
+
+## Session: 2026-12-19 11:44
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:45 | Edited src/frontend/styles.css | CSS: 9 | ~78 |
+| 11:48 | Created aiWork/formule-afectiuni/check_articles.py | — | ~768 |
+| 11:48 | Edited aiPlans/2026-12-19-formule-antiinflamatoare-si-anticancerigena.md | modified anticancerigena() | ~488 |
+
+## Session: 2026-12-19 11:54
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:55 | Created aiWork/formule-afectiuni/probe_salicilat.py | — | ~1063 |

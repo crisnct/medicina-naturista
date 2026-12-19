@@ -23,6 +23,8 @@ const STEPS = {
   activities: "interface.learning_now_step_activities",
   microbes: "interface.learning_now_step_microbes",
   microorganisms: "interface.learning_now_step_microorganisms",
+  evidence: "interface.learning_now_step_evidence",
+  condition_substances: "interface.learning_now_step_condition_substances",
   storing: "interface.learning_now_step_storing",
   indexing: "interface.learning_now_step_indexing",
   embedding: "interface.learning_now_step_embedding",

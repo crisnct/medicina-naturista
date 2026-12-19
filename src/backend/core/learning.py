@@ -421,6 +421,11 @@ class PreparationState(TypedDict):
 
 # A level-6 run waiting for GPU memory before its KGE training (the host agent stopped Ollama and the
 # free VRAM is still short): the card asks the admin to free it and retry, or to give up.
+class PairEvidenceState(TypedDict):
+    checked: int
+    withArticles: int
+
+
 class KgeMemoryState(TypedDict):
     vramFreeGb: float
     vramNeededGb: float
@@ -480,6 +485,9 @@ class LevelState(TypedDict):
     # Euro the newest run of level 8 or 9 cost, requests of every resume included (0 before its
     # first paid request); None on the other levels and before the level has any run.
     lastRunCostEur: float | None
+    # Level 9, once a run finished its evidence phase: the pairs asked of PubMed and those at least
+    # one article names; None on the other levels and before such a run.
+    pairEvidence: PairEvidenceState | None
 
 
 # The loop of level 7 (plan 2026-12-08, 6): no time left, its figures instead.
@@ -1197,6 +1205,20 @@ def _level_dataset(
 
 
 # What the newest run of a cloud level cost; its run, not an abandoned one's, whatever its status.
+# The figures of level 9's evidence phase, from its newest run that finished it (the newest run
+# first, then the published one: a run in work has none yet).
+def _pair_evidence(level: int, runs: Sequence[KnowledgeRun | None]) -> PairEvidenceState | None:
+    if level != MICROBES_LEVEL:
+        return None
+    for run in runs:
+        if run is None:
+            continue
+        checked, kept = run.counters.get("pairs_checked"), run.counters.get("pairs_with_articles")
+        if isinstance(checked, int) and isinstance(kept, int):
+            return {"checked": checked, "withArticles": kept}
+    return None
+
+
 def _last_run_cost(
     level: int, run: KnowledgeRun | None, snapshot: LearningSnapshot
 ) -> float | None:
@@ -1364,6 +1386,7 @@ def learning_state(
                 "lastRunCostEur": _last_run_cost(
                     level, latest.get((level, built_in[0])) if built_in else None, snapshot
                 ),
+                "pairEvidence": _pair_evidence(level, [*level_latest, *level_active]),
             }
         )
     return {

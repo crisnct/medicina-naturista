@@ -246,21 +246,34 @@ _FORMULA_KINDS = {
     "antibacterial": "bacterium",
     "antifungal": "fungus",
     "antiviral": "virus",
+    # Over catalog conditions instead of microorganisms (plan
+    # 2026-12-19-formule-antiinflamatoare-si-anticancerigena.md).
+    "antiinflamatoare": "inflammation",
+    "anti inflamatoare": "inflammation",
+    "anticancerigena": "cancer",
+    "anticanceroasa": "cancer",
+    "antitumorala": "cancer",
+    "antiinflammatory": "inflammation",
+    "anti inflammatory": "inflammation",
+    "anticancer": "cancer",
+    "antitumor": "cancer",
+    "antitumour": "cancer",
 }
 _MICROBE_FORMULA = (
     re.compile(
         r"(?:te rog )?cerceteaza (?:mi )?(?:o )?formula (?P<kind>antibacteriana|antifungica"
-        r"|antimicotica|antivirala)"
+        r"|antimicotica|antivirala|anti ?inflamatoare|anticancerigena|anticanceroasa|antitumorala)"
     ),
     re.compile(
-        r"(?:please )?research (?:the |a )?(?P<kind>antibacterial|antifungal|antiviral) formula"
+        r"(?:please )?research (?:the |a |an )?(?P<kind>antibacterial|antifungal|antiviral"
+        r"|anti ?inflammatory|anticancer|antitumou?r) formula"
     ),
 )
 
 
 def explicit_microbe_formula(message: str) -> str | None:
-    """The kind (bacterium, fungus or virus) a formula request wrote, or None; None for everyone
-    but the administrator."""
+    """The kind (bacterium, fungus, virus, cancer or inflammation) a formula request wrote, or None;
+    None for everyone but the administrator."""
     if restricted():
         return None
     normalized = _normalize(message)

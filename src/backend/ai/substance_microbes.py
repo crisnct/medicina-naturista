@@ -24,7 +24,11 @@ from backend.ai.knowledge_text import strip_diacritics
 
 # Bumped when the meaning of the stored output changes: the published level is then outdated.
 # 2: the second pass, per microorganism (plan 2026-12-18-formula-antimicrobiana.md).
-OUTPUT_VERSION = 2
+# 3: the evidence phase: only the pairs a PubMed article names are read (plan
+# 2026-12-19-dovada-pubmed-pentru-l9.md). The cached answers of the model stay valid.
+# 4: the pass per condition, for the anticancer and anti-inflammatory formulas (plan
+# 2026-12-19-formule-antiinflamatoare-si-anticancerigena.md).
+OUTPUT_VERSION = 4
 # The three lists of an answer, with the catalog kind each one holds (A8: the kind of a
 # microorganism is the catalog's, the list is only where the model put it) and the label of the
 # kind in the substance's row.
@@ -42,6 +46,12 @@ CACHE_KIND = "microbes"
 MICROBES_PER_REQUEST = 25
 MICROBE_PROMPT_PATH = Path(__file__).with_name("prompts") / "microbe_substances_system.md"
 MICROBE_CACHE_KIND = "microbe_substances"
+# The pass per condition: the target conditions of the anticancer and anti-inflammatory formulas, as
+# many per request as the microorganisms and asked once (plan 2026-12-19, A4, A5).
+CONDITION_KINDS = ("cancer", "inflammation")
+CONDITIONS_PER_REQUEST = 25
+CONDITION_PROMPT_PATH = Path(__file__).with_name("prompts") / "condition_substances_system.md"
+CONDITION_CACHE_KIND = "condition_substances"
 
 
 def _sha256(payload: Any) -> str:
@@ -59,6 +69,10 @@ def microbe_substances_prompt() -> str:
     return MICROBE_PROMPT_PATH.read_text(encoding="utf-8").strip()
 
 
+def condition_substances_prompt() -> str:
+    return CONDITION_PROMPT_PATH.read_text(encoding="utf-8").strip()
+
+
 def cache_key(key: str, model: str) -> str:
     return _sha256([CACHE_KIND, key, _sha256(microbes_prompt()), model, SAMPLE])
 
@@ -66,16 +80,19 @@ def cache_key(key: str, model: str) -> str:
 # What the level was built with; the learning window compares it with the published run's. The
 # catalog hash is that of the microorganism catalog (ai.knowledge_microbes.catalog_hash): a new
 # alias changes which names match, so the published level is outdated, but it asks the model
-# nothing, since the cached answers hold the names as written.
+# nothing, since the cached answers hold the names as written. The target conditions of the pass per
+# condition are a reviewed list that only a migration changes: bump OUTPUT_VERSION with it.
 def prompt_sha256(catalog: str) -> str:
     return _sha256(
         [
             OUTPUT_VERSION,
             microbes_prompt(),
             microbe_substances_prompt(),
+            condition_substances_prompt(),
             list(KINDS),
             SUBSTANCES_PER_REQUEST,
             MICROBES_PER_REQUEST,
+            CONDITIONS_PER_REQUEST,
             catalog,
         ]
     )
@@ -309,16 +326,18 @@ def validate_microbe_answer(raw: Any) -> MicrobeSubstanceAnswer:
 # The valid microorganisms of one answer, by their position in the request (from 0); the envelope
 # is all-or-nothing, a broken microorganism inside it is left out and asked again, as for the
 # substances.
-def parse_microbe_answers(text: str, count: int) -> dict[int, MicrobeSubstanceAnswer]:
+def parse_microbe_answers(
+    text: str, count: int, envelope: str = "microorganisms"
+) -> dict[int, MicrobeSubstanceAnswer]:
     try:
         raw = json.loads(text)
     except ValueError:
         raise ValueError("MICROBE_SUBSTANCES_INVALID_JSON") from None
-    if not isinstance(raw, dict) or not isinstance(raw.get("microorganisms"), list):
+    if not isinstance(raw, dict) or not isinstance(raw.get(envelope), list):
         raise ValueError("MICROBE_SUBSTANCES_INVALID_RESPONSE")
     seen: set[int] = set()
     answers: dict[int, MicrobeSubstanceAnswer] = {}
-    for entry in raw["microorganisms"]:
+    for entry in raw[envelope]:
         position = entry.get("id") if isinstance(entry, dict) else None
         if type(position) is not int or not 1 <= position <= count or position in seen:
             raise ValueError("MICROBE_SUBSTANCES_INVALID_RESPONSE")
@@ -352,3 +371,44 @@ def resolve_microbe(answer: MicrobeSubstanceAnswer, keys: Collection[str]) -> Mi
         else:
             unmatched.append(name)
     return MicrobeSubstances(effects, len(answer.substances), tuple(unmatched))
+
+
+# ---- The pass per condition: the substances a model says act against each target condition. ----
+# The answer of a condition has the shape of a microorganism's (a list of names and scores), so it
+# is validated and matched by the same code; only the request and the envelope differ.
+
+
+@dataclass(frozen=True)
+class ConditionTarget:
+    """A catalog condition one of the formulas covers, as the reviewed list holds it."""
+
+    id: int
+    kind: str
+    name_en: str
+
+
+# What the model sees of a condition (plan A6): its English catalog name and its kind, nothing else.
+def condition_line(target: ConditionTarget) -> str:
+    return f"{target.name_en} ({target.kind})"
+
+
+def condition_request_message(lines: Sequence[str]) -> str:
+    return "Conditions:\n" + "\n".join(
+        f"id={position} | {line}" for position, line in enumerate(lines, 1)
+    )
+
+
+def condition_cache_key(target: ConditionTarget, model: str) -> str:
+    return _sha256(
+        [
+            CONDITION_CACHE_KIND,
+            normalize_name(condition_line(target)),
+            _sha256(condition_substances_prompt()),
+            model,
+            SAMPLE,
+        ]
+    )
+
+
+def parse_condition_answers(text: str, count: int) -> dict[int, MicrobeSubstanceAnswer]:
+    return parse_microbe_answers(text, count, "conditions")

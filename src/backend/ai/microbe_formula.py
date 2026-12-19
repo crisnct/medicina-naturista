@@ -1,6 +1,9 @@
-"""The antimicrobial formula (plan 2026-12-18-formula-antimicrobiana.md): the shortest list of catalog
-products that covers the catalog's bacteria, fungi or viruses, each microorganism through
-the substance a model says is strongest against it and the product that holds most of that substance.
+"""The antimicrobial formula (plan 2026-12-18-formula-antimicrobiana.md, changed by the user on
+2026-12-19): the shortest list of active substances that covers the catalog's bacteria, fungi or
+viruses, each microorganism through the chosen substance a model says is most potent against it, and
+for each substance the products that hold most of it. The anticancer and the anti-inflammatory
+formulas (plan 2026-12-19-formule-antiinflamatoare-si-anticancerigena.md) are the same computation
+over the target conditions of the catalog and level 9's pass per condition.
 
 The administrator's alone (the caller refuses everyone else). It asks no model and stores nothing: it
 reads the published levels 8 and 9 and computes. Everything it says is a model's knowledge, never
@@ -9,125 +12,207 @@ evidence, and the answer is labelled so where it is shown.
 
 from __future__ import annotations
 
-from collections import defaultdict
-from collections.abc import Mapping, Sequence
+from collections import Counter, defaultdict
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 
 from psycopg import Connection
 
 from backend.ai.herb_substance_repository import active_run as substances_active_run
 from backend.ai.herb_substances import central_amount
-from backend.ai.substance_microbe_repository import MicrobeSubstanceLink, active_run
-from backend.ai.substance_microbe_view import held_links, read_transaction
-from backend.core.contracts import MicrobeFormula, MicrobeFormulaProduct
+from backend.ai.substance_microbe_repository import (
+    MicrobeSubstanceLink,
+    active_run,
+    evidence_checked,
+)
+from backend.ai.substance_microbe_view import held_condition_links, held_links, read_transaction
+from backend.core.contracts import MicrobeFormula, MicrobeFormulaProduct, MicrobeFormulaSubstance
 from backend.core.language import current_language
 
 KINDS = ("bacterium", "fungus", "virus")
-# A microorganism offers at most this many substances (A4: top 3), none more than this many points
-# under its best one: a weak substance never replaces a strong one.
-CANDIDATES = 3
-MAX_GAP = 1
+# The formulas over catalog conditions instead of microorganisms (plan
+# 2026-12-19-formule-antiinflamatoare-si-anticancerigena.md): the targets are the reviewed list of
+# migration 107 and the links those of level 9's pass per condition.
+CONDITION_KINDS = ("cancer", "inflammation")
+# A substance enters only when it acts against at least this many microorganisms of the kind, and
+# the formula gives every chosen substance at least as many (the user, 2026-12-19).
+MIN_MICROBES = 2
+# The products shown for a substance: the ones that hold most of it.
+PRODUCTS = 3
+# The search for the shortest lists gives up after this many steps; the greedy list answers then.
+SEARCH_STEPS = 200_000
+
+# Microorganism -> substance key -> the score of level 9 (the potency of the isolated substance
+# against that microorganism: the higher, the less of it is needed).
+Scores = Mapping[int, Mapping[str, int]]
 
 
 @dataclass(frozen=True)
-class Candidate:
-    """A substance a microorganism may be covered through, with its score."""
+class Chosen:
+    """One substance of the formula with the microorganisms it was given and their scores."""
 
     key: str
-    name: str
-    score: int
+    microbes: tuple[tuple[int, int], ...]
+
+    @property
+    def scores(self) -> tuple[int, ...]:
+        return tuple(score for _, score in self.microbes)
 
 
-@dataclass(frozen=True)
-class Product:
-    id: int
-    name: str
-    latin: str
-
-
-@dataclass(frozen=True)
-class Assigned:
-    """One microorganism of the formula: the substance and the score it is covered with."""
-
-    microbe: int
-    substance: str
-    score: int
-
-
-@dataclass(frozen=True)
-class ChosenProduct:
-    product: Product
-    assigned: tuple[Assigned, ...]
+class _SearchTooLong(Exception):
+    pass
 
 
 def _display(link: MicrobeSubstanceLink) -> str:
     return link.name_ro or link.name_en
 
 
-# The candidates of one microorganism (A4): the first three substances by score, none more than a
-# point under the best; the name decides between equal scores.
-def candidates_of(links: Sequence[MicrobeSubstanceLink]) -> list[Candidate]:
-    ranked = sorted(links, key=lambda link: (-link.score, _display(link), link.substance_key))
-    if not ranked:
-        return []
-    floor = ranked[0].score - MAX_GAP
-    return [
-        Candidate(link.substance_key, _display(link), link.score)
-        for link in ranked[:CANDIDATES]
-        if link.score >= floor
-    ]
+# What the formula may use: the scores of the substances that act against at least MIN_MICROBES
+# microorganisms of the kind. A microorganism only narrower substances act against is left out.
+def usable_scores(links: Sequence[MicrobeSubstanceLink]) -> dict[int, dict[str, int]]:
+    wide = Counter(link.substance_key for link in links)
+    scores: dict[int, dict[str, int]] = defaultdict(dict)
+    for link in links:
+        if wide[link.substance_key] >= MIN_MICROBES:
+            scores[link.microorganism_id][link.substance_key] = link.score
+    return dict(scores)
 
 
-# The shortest list the greedy search finds (A6, A7): at each step the product that covers the most
-# microorganisms still open, the larger sum of scores deciding, then the name; then every product the
-# rest cover without it is dropped, and each microorganism goes to the product of the list that gives
-# it the highest score. Pure logic over the candidates and the product of each substance.
-def plan_formula(
-    candidates: Mapping[int, Sequence[Candidate]], product_of: Mapping[str, Product]
-) -> list[ChosenProduct]:
-    # What each product gives each microorganism: its best candidate through a substance it holds.
-    serves: dict[int, dict[int, Candidate]] = defaultdict(dict)
-    products: dict[int, Product] = {}
-    for microbe, offered in candidates.items():
-        for candidate in offered:
-            product = product_of[candidate.key]
-            products[product.id] = product
-            held = serves[product.id].get(microbe)
-            if held is None or candidate.score > held.score:
-                serves[product.id][microbe] = candidate
-    open_: set[int] = set(candidates)
-    picked: list[int] = []
+# A list that covers everything, found greedily: at each step the substance with the most
+# microorganisms still open, then every substance the rest cover without is dropped.
+def _greedy(cover: Mapping[str, frozenset[int]], everything: frozenset[int]) -> frozenset[str]:
+    open_ = set(everything)
+    picked: list[str] = []
     while open_:
-        best = min(
-            serves,
-            key=lambda pid: (
-                -len(open_ & serves[pid].keys()),
-                -sum(serves[pid][m].score for m in open_ & serves[pid].keys()),
-                products[pid].name,
-                pid,
-            ),
-        )
+        best = min(cover, key=lambda key: (-len(cover[key] & open_), key))
         picked.append(best)
-        open_ -= serves[best].keys()
-    everything = set(candidates)
-    for pid in reversed(list(picked)):
-        rest = [other for other in picked if other != pid]
-        if rest and everything <= set().union(*(serves[other].keys() for other in rest)):
-            picked.remove(pid)
-    assigned: dict[int, list[Assigned]] = {pid: [] for pid in picked}
-    for microbe in sorted(candidates):
-        pid = max(
-            (p for p in picked if microbe in serves[p]),
-            key=lambda p: (serves[p][microbe].score, -picked.index(p)),
+        open_ -= cover[best]
+    for key in reversed(list(picked)):
+        rest = [other for other in picked if other != key]
+        if rest and everything <= frozenset().union(*(cover[other] for other in rest)):
+            picked.remove(key)
+    return frozenset(picked)
+
+
+# Every list of at most `size` substances that covers `open_`: the open microorganism with the
+# fewest substances must get one of them, so the search branches only on those.
+def _search(
+    cover: Mapping[str, frozenset[int]],
+    offered: Mapping[int, Sequence[str]],
+    open_: frozenset[int],
+    size: int,
+    chosen: tuple[str, ...],
+    found: set[frozenset[str]],
+    steps: list[int],
+    widest: int,
+) -> None:
+    if not open_:
+        found.add(frozenset(chosen))
+        return
+    if size * widest < len(open_):
+        return
+    steps[0] += 1
+    if steps[0] > SEARCH_STEPS:
+        raise _SearchTooLong
+    microbe = min(open_, key=lambda item: (len(offered[item]), item))
+    for key in offered[microbe]:
+        _search(cover, offered, open_ - cover[key], size - 1, (*chosen, key), found, steps, widest)
+
+
+# All the shortest lists of substances that cover every microorganism, by trying one substance,
+# then two, and so on up to the greedy list's length. When the search takes too long the greedy list
+# is the only answer.
+def shortest_lists(cover: Mapping[str, frozenset[int]]) -> list[frozenset[str]]:
+    everything = frozenset().union(*cover.values())
+    greedy = _greedy(cover, everything)
+    offered: dict[int, list[str]] = defaultdict(list)
+    for key in sorted(cover):
+        for microbe in cover[key]:
+            offered[microbe].append(key)
+    widest = max(len(microbes) for microbes in cover.values())
+    steps = [0]
+    try:
+        for size in range(1, len(greedy) + 1):
+            found: set[frozenset[str]] = set()
+            _search(cover, offered, everything, size, (), found, steps, widest)
+            if found:
+                return sorted(found, key=sorted)
+    except _SearchTooLong:
+        pass
+    return [greedy]
+
+
+# Each microorganism goes to the chosen substance with the highest score against it; between equal
+# scores to the substance that has fewer so far, so the list stays even where the scores allow. A
+# substance left with fewer than MIN_MICROBES then takes the microorganisms that lose the least
+# score, from substances that keep enough.
+def assign(chosen: Collection[str], scores: Scores) -> dict[int, str]:
+    load: Counter[str] = Counter()
+    given: dict[int, str] = {}
+    tied: list[tuple[int, list[str]]] = []
+    for microbe in sorted(scores):
+        offered = {key: score for key, score in scores[microbe].items() if key in chosen}
+        if not offered:
+            continue
+        top = max(offered.values())
+        best = sorted(key for key, score in offered.items() if score == top)
+        if len(best) == 1:
+            given[microbe] = best[0]
+            load[best[0]] += 1
+        else:
+            tied.append((microbe, best))
+    for microbe, best in sorted(tied, key=lambda item: (len(item[1]), item[0])):
+        key = min(best, key=lambda item: (load[item], item))
+        given[microbe] = key
+        load[key] += 1
+    for key in sorted(chosen):
+        while load[key] < MIN_MICROBES:
+            movable = [
+                microbe
+                for microbe, held in given.items()
+                if held != key and key in scores[microbe] and load[held] > MIN_MICROBES
+            ]
+            if not movable:
+                break
+            moved = min(
+                movable, key=lambda item: (scores[item][given[item]] - scores[item][key], item)
+            )
+            load[given[moved]] -= 1
+            given[moved] = key
+            load[key] += 1
+    return given
+
+
+# The formula over the usable scores: of the shortest lists that cover every microorganism, the one
+# whose substances all get MIN_MICROBES, then the highest sum of scores, then the most even one, then
+# the names. The substance with the most microorganisms comes first. Pure logic.
+def plan_formula(scores: Scores) -> list[Chosen]:
+    if not scores:
+        return []
+    cover: dict[str, set[int]] = defaultdict(set)
+    for microbe, offered in scores.items():
+        for key in offered:
+            cover[key].add(microbe)
+    best: tuple[tuple[bool, int, int, list[str]], dict[int, str]] | None = None
+    for chosen in shortest_lists({key: frozenset(found) for key, found in cover.items()}):
+        given = assign(chosen, scores)
+        load = Counter(given.values())
+        order = (
+            any(load[key] < MIN_MICROBES for key in chosen),
+            -sum(scores[microbe][key] for microbe, key in given.items()),
+            max(load.values()),
+            sorted(chosen),
         )
-        given = serves[pid][microbe]
-        assigned[pid].append(Assigned(microbe, given.name, given.score))
-    chosen = [
-        ChosenProduct(products[pid], tuple(found)) for pid, found in assigned.items() if found
+        if best is None or order < best[0]:
+            best = (order, given)
+    assert best is not None
+    by_substance: dict[str, list[tuple[int, int]]] = defaultdict(list)
+    for microbe, key in sorted(best[1].items()):
+        by_substance[key].append((microbe, scores[microbe][key]))
+    return [
+        Chosen(key, tuple(found))
+        for key, found in sorted(by_substance.items(), key=lambda item: (-len(item[1]), item[0]))
     ]
-    return sorted(
-        chosen, key=lambda item: (-len(item.assigned), item.product.name, item.product.id)
-    )
 
 
 def _mean(scores: Sequence[int]) -> float:
@@ -143,7 +228,8 @@ def _empty(kind: str, catalog: int, with_data: int) -> MicrobeFormula:
         "covered": 0,
         "meanScore": 0.0,
         "bestMeanScore": 0.0,
-        "products": [],
+        "substances": [],
+        "evidence": False,
         "withoutData": [],
     }
 
@@ -151,77 +237,122 @@ def _empty(kind: str, catalog: int, with_data: int) -> MicrobeFormula:
 # The formula of one kind for all its catalog, from the published levels 8 and 9. Those without
 # data stay in the count and are said by name, in alphabetical order.
 def microbe_formula(kind: str) -> MicrobeFormula:
-    if kind not in KINDS:
+    if kind not in KINDS and kind not in CONDITION_KINDS:
         raise ValueError("INVALID_MICROBE_KIND")
+    english = current_language() == "en"
     with read_transaction() as connection:
         run_id, substances_run_id = active_run(connection), substances_active_run(connection)
-        catalog = connection.execute(
-            "SELECT id, name FROM microorganisms WHERE kind = %s ORDER BY id", (kind,)
-        ).fetchall()
+        if kind in CONDITION_KINDS:
+            catalog = connection.execute(
+                "SELECT c.id, CASE WHEN %s THEN c.en ELSE c.name END "
+                "FROM condition_formula_targets t JOIN medical_conditions c ON c.id = t.condition_id "
+                "WHERE t.kind = %s ORDER BY c.id",
+                (english, kind),
+            ).fetchall()
+        else:
+            catalog = connection.execute(
+                "SELECT id, name FROM microorganisms WHERE kind = %s ORDER BY id", (kind,)
+            ).fetchall()
         if run_id is None or substances_run_id is None:
             return {**_empty(kind, len(catalog), 0), "status": "not_built"}
-        links: dict[int, list[MicrobeSubstanceLink]] = defaultdict(list)
-        for link in held_links(connection, run_id, None, substances_run_id):
-            if link.kind == kind:
-                links[link.microorganism_id].append(link)
-        names = {int(microbe_id): str(name) for microbe_id, name in catalog}
-        candidates = {mid: candidates_of(links[mid]) for mid in names if mid in links}
-        result = {
-            **_empty(kind, len(catalog), len(links)),
+        if kind in CONDITION_KINDS:
+            # A level 9 run from before the pass per condition asked about no condition.
+            if (
+                connection.execute(
+                    "SELECT 1 FROM condition_substance_subjects WHERE run_id = %s AND kind = %s "
+                    "LIMIT 1",
+                    (run_id, kind),
+                ).fetchone()
+                is None
+            ):
+                return {**_empty(kind, len(catalog), 0), "status": "not_built"}
+            links = held_condition_links(
+                connection, run_id, kind, substances_run_id, english=english
+            )
+        else:
+            links = [
+                link
+                for link in held_links(connection, run_id, None, substances_run_id)
+                if link.kind == kind
+            ]
+        strongest: dict[int, int] = {}
+        for link in links:
+            strongest[link.microorganism_id] = max(
+                strongest.get(link.microorganism_id, 0), link.score
+            )
+        result: MicrobeFormula = {
+            **_empty(kind, len(catalog), len(strongest)),
+            "evidence": evidence_checked(connection, run_id),
             "withoutData": sorted(
-                (name for mid, name in names.items() if mid not in candidates), key=str.casefold
+                (str(name) for microbe_id, name in catalog if int(microbe_id) not in strongest),
+                key=str.casefold,
             ),
         }
-        if not candidates:
+        if not links:
             return {**result, "status": "no_data"}
-        keys = sorted({candidate.key for offered in candidates.values() for candidate in offered})
-        product_of = _products(connection, substances_run_id, keys)
-        best_mean = _mean([offered[0].score for offered in candidates.values()])
-    plan = plan_formula(candidates, product_of)
-    scores = [found.score for item in plan for found in item.assigned]
+        plan = plan_formula(usable_scores(links))
+        products = _products(connection, substances_run_id, [item.key for item in plan])
+    names = {link.substance_key: _display(link) for link in links}
+    microbes = {link.microorganism_id: link.microorganism for link in links}
+    pairs = {(link.substance_key, link.microorganism_id): link for link in links}
+    scores = [score for item in plan for score in item.scores]
+    substances: list[MicrobeFormulaSubstance] = [
+        {
+            "name": names[item.key],
+            "microbes": [
+                {
+                    "name": microbes[microbe],
+                    "score": score,
+                    "articles": pairs[item.key, microbe].articles,
+                    "pmid": next(iter(pairs[item.key, microbe].pmids), None),
+                }
+                for microbe, score in sorted(
+                    item.microbes, key=lambda found: (-found[1], microbes[found[0]].casefold())
+                )
+            ],
+            "meanScore": _mean(item.scores),
+            "products": products.get(item.key, []),
+        }
+        for item in sorted(plan, key=lambda item: (-len(item.scores), names[item.key], item.key))
+    ]
     return {
         **result,
         "covered": len(scores),
         "meanScore": _mean(scores),
-        "bestMeanScore": best_mean,
-        "products": [_product(item, names) for item in plan],
+        "bestMeanScore": _mean(list(strongest.values())),
+        "substances": substances,
     }
 
 
-# The product of each substance (A5): the first of the top of the plants that hold most of it, as
-# `list_substance_content_top` orders them: the larger central amount, then the name. A product
-# only one answer of level 8 named counts like one both named (the user, 2026-12-18).
-def _products(connection: Connection, run_id: int, keys: Sequence[str]) -> dict[str, Product]:
+# The products of each substance: the first PRODUCTS of the top of the plants that hold most of it,
+# as `list_substance_content_top` orders them: the larger central amount, then the name.
+def _products(
+    connection: Connection, run_id: int, keys: Sequence[str]
+) -> dict[str, list[MicrobeFormulaProduct]]:
     rows = connection.execute(
         """
-        SELECT c.substance_key, h.id, h.ro, h.en, COALESCE(h.latin, ''),
+        SELECT c.substance_key, h.ro, h.en, COALESCE(h.latin, ''),
                c.product_percent_min, c.product_percent_max
         FROM herb_substance_contents c JOIN herbs h ON h.id = c.herb_id
         WHERE c.run_id = %s AND c.substance_key = ANY(%s)
         """,
         (run_id, list(keys)),
     ).fetchall()
-    ranked: dict[str, tuple[tuple[float, str], Product]] = {}
-    for key, herb_id, ro, en, latin, low, high in rows:
-        order = (-central_amount(float(low), float(high)), str(ro))
+    ranked: dict[str, list[tuple[tuple[float, str], MicrobeFormulaProduct]]] = defaultdict(list)
+    for key, ro, en, latin, low, high in rows:
         shown = str(en or latin or ro) if current_language() == "en" else str(ro)
-        held = ranked.get(str(key))
-        if held is None or order < held[0]:
-            ranked[str(key)] = (order, Product(int(herb_id), shown, str(latin)))
-    return {key: product for key, (_, product) in ranked.items()}
-
-
-def _product(item: ChosenProduct, names: Mapping[int, str]) -> MicrobeFormulaProduct:
-    by_substance: dict[str, int] = defaultdict(int)
-    for found in item.assigned:
-        by_substance[found.substance] += 1
+        ranked[str(key)].append(
+            (
+                (-central_amount(float(low), float(high)), str(ro)),
+                {
+                    "name": shown,
+                    "latin": str(latin),
+                    "percentMin": float(low),
+                    "percentMax": float(high),
+                },
+            )
+        )
     return {
-        "name": item.product.name,
-        "latin": item.product.latin,
-        "substances": sorted(by_substance, key=lambda name: (-by_substance[name], name)),
-        "microbes": [
-            names[found.microbe]
-            for found in sorted(item.assigned, key=lambda a: (-a.score, names[a.microbe]))
-        ],
-        "meanScore": _mean([found.score for found in item.assigned]),
+        key: [product for _, product in sorted(found, key=lambda item: item[0])[:PRODUCTS]]
+        for key, found in ranked.items()
     }

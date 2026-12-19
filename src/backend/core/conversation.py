@@ -23,7 +23,7 @@ from backend.ai.condition_ai import (
     with_ai_conditions,
 )
 from backend.ai.conditions import ResolvedQuery, _normalize, resolve_query
-from backend.ai.herb_substance_view import number_text
+from backend.ai.herb_substance_view import number_text, range_text
 from backend.ai.message_classification import (
     KnowledgeRequest,
     MessageClassification,
@@ -32,6 +32,7 @@ from backend.ai.message_classification import (
     explicit_microbe_details,
     explicit_microbe_formula,
 )
+from backend.ai.pubmed_evidence import article_url
 from backend.ai.report_validation import ValidatedReport, validate_report
 from backend.ai.search import ALL_SIGNALS, SearchSignals
 from backend.config import Settings
@@ -124,8 +125,9 @@ SUBSTANCE_SELECTION_TOP = 10
 # The details of a microorganism list every substance of level 9 that has a score (the user,
 # 2026-12-18): the most a top accepts.
 MAX_MICROBE_TOP = 10000
-# The microorganisms named under each product of a formula; the rest is counted.
-MICROBE_FORMULA_NAMES = 8
+# The formulas that cover catalog conditions instead of microorganisms (plan
+# 2026-12-19-formule-antiinflamatoare-si-anticancerigena.md).
+CONDITION_FORMULA_KINDS = frozenset({"cancer", "inflammation"})
 # The (relation, direction) pairs of level 3 edges on a microorganism that have their own label.
 _MICROBE_EDGE_LABELS = frozenset(
     {
@@ -379,7 +381,7 @@ class ConversationService:
     substance_microbes: LookupSubstanceMicrobes | None = None
     top_microbe_substances: ListMicrobeTop | None = None
     # "Cerceteaza formula antibacteriana / antifungica / antivirala", the administrator's: the
-    # shortest list of products for a percent of the catalog's microorganisms of one kind.
+    # shortest list of active substances for the catalog's microorganisms of one kind.
     research_microbe_formula: ResearchMicrobeFormula | None = None
     # "Detalii despre <microorganism>", the administrator's: what the database holds about one.
     microbe_details: LookupMicrobeDetails | None = None
@@ -581,6 +583,7 @@ class ConversationService:
                 herb_choices=previous.herb_choices,
                 top_herb_choices=previous.top_herb_choices,
                 top_substance_choices=previous.top_substance_choices,
+                top_substance_formula=previous.top_substance_formula,
                 top_count=previous.top_count,
                 top_category=previous.top_category,
                 top_clarification=previous.top_clarification,
@@ -702,6 +705,14 @@ class ConversationService:
                         )
                     )
                     return self._commit_route(operation, notices)
+                if routing.top_substance_formula:
+                    # A substance of the last formula: its microorganisms, then its products.
+                    formula_kind = routing.top_substance_formula
+                    self._clear_pending(routing)
+                    routing.intent = "top_plante"
+                    return self._route_formula_substance(
+                        operation, formula_kind, selected_substance, notices
+                    )
             # An explicit request for a knowledge level needs neither the classifier nor a search.
             knowledge = (
                 explicit_knowledge_request(routing.message)
@@ -877,6 +888,7 @@ class ConversationService:
         routing.herb_choices = ()
         routing.top_herb_choices = ()
         routing.top_substance_choices = ()
+        routing.top_substance_formula = ""
         routing.top_count = None
         routing.top_category = None
         routing.top_clarification = None
@@ -1199,6 +1211,28 @@ class ConversationService:
         notices.append(text_message("assistant", text))
         return self._commit_route(operation, notices)
 
+    # The label of level 9's answers: a model's knowledge and, for a run with the evidence phase,
+    # what the PubMed gate says and does not say (plan 2026-12-19, A13).
+    @staticmethod
+    def _microbe_notice(evidence: bool) -> str:
+        return tr(
+            "conversation.microbe_top_notice_evidence"
+            if evidence
+            else "conversation.microbe_top_notice"
+        )
+
+    # One numbered line with a score and, when PubMed was asked about the pair, how many articles
+    # name both and a link to the most relevant one (the only link form the chat renders).
+    @staticmethod
+    def _scored_line(
+        position: int, name: str, score: int, articles: int | None, pmid: int | None
+    ) -> str:
+        line = tr("conversation.microbe_top_entry", position=position, name=name, score=score)
+        if articles is None:
+            return line
+        line += tr("conversation.microbe_entry_articles", articles=articles)
+        return line + (f" · [PubMed]({article_url(pmid)})" if pmid is not None else "")
+
     # The numbered substances of a microorganism's top, the best first, with the label of a model's
     # knowledge: the top of level 9 and the last block of the microorganism's details show the same
     # list. A number sent afterwards picks a substance. `count` is what a top asked for, to say when
@@ -1219,7 +1253,7 @@ class ConversationService:
             ),
             tr("conversation.substance_ranking_selection_hint"),
             "",
-            tr("conversation.microbe_top_notice"),
+            self._microbe_notice(found["evidence"]),
         ]
         operation.snapshot.routing.top_substance_choices = tuple(
             entry["name_ro"] or entry["name_en"] for entry in entries
@@ -1233,11 +1267,12 @@ class ConversationService:
             if entry["name_en"] and entry["name_en"].casefold() != label.casefold():
                 label = f"{label} ({entry['name_en']})"
             lines.append(
-                tr(
-                    "conversation.microbe_top_entry",
-                    position=position,
-                    name=label[:1].upper() + label[1:],
-                    score=entry["score"],
+                self._scored_line(
+                    position,
+                    label[:1].upper() + label[1:],
+                    entry["score"],
+                    entry["articles"],
+                    entry["pmid"],
                 )
             )
         return lines
@@ -1454,7 +1489,7 @@ class ConversationService:
         return self._commit_route(operation, notices)
 
     # "Cerceteaza formula antibacteriana" (the administrator's, plan 2026-12-18-formula-
-    # antimicrobiana.md): the shortest list of products that covers all the catalog's
+    # antimicrobiana.md): the shortest list of active substances that covers all the catalog's
     # microorganisms of the kind; the share of the catalog is not asked.
     def _route_microbe_formula(
         self,
@@ -1468,75 +1503,147 @@ class ConversationService:
             found = self.research_microbe_formula(kind)
         self.store.checkpoint(operation)
         kinds = tr("conversation.microbe_formula_plural_" + kind)
+        conditions = kind in CONDITION_FORMULA_KINDS
         if found["status"] == "not_built":
-            text = tr("conversation.microbe_formula_not_built")
+            text = tr(
+                "conversation.condition_formula_not_built"
+                if conditions
+                else "conversation.microbe_formula_not_built"
+            )
         elif found["status"] == "no_data":
-            text = tr("conversation.microbe_formula_no_data", catalog=found["catalog"])
+            text = tr(
+                "conversation.condition_formula_no_data"
+                if conditions
+                else "conversation.microbe_formula_no_data",
+                catalog=found["catalog"],
+            )
         else:
             text = "\n".join(self._formula_lines(operation, found, kinds))
         notices.append(text_message("assistant", text))
         return self._commit_route(operation, notices)
 
-    # The formula's answer: the totals, then the numbered products with what each one covers. A number
-    # sent afterwards opens the product.
+    # The label of a formula: that of level 9's answers and, for the formulas over conditions, that
+    # these are laboratory results and no treatment (plan A14).
+    def _formula_notice(self, found: MicrobeFormula) -> list[str]:
+        lines = [self._microbe_notice(found["evidence"])]
+        if found["kind"] in CONDITION_FORMULA_KINDS:
+            lines.append(tr("conversation.condition_formula_notice"))
+        return lines
+
+    # A number sent after the formula (the user, 2026-12-19): the numbered microorganisms the formula
+    # gave that substance, the highest score first, then the top of the products by their content of
+    # it. The formula is computed again, as it is never stored; a substance it no longer holds gets
+    # the products alone.
+    def _route_formula_substance(
+        self,
+        operation: SessionOperation,
+        kind: str,
+        substance: str,
+        notices: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        if self.research_microbe_formula is None:
+            raise ApplicationError("KNOWLEDGE_UNAVAILABLE", tr("errors.knowledge_unavailable"), 503)
+        with operation_budget(self.budget(operation)):
+            found = self.research_microbe_formula(kind)
+        self.store.checkpoint(operation)
+        chosen = next((item for item in found["substances"] if item["name"] == substance), None)
+        if chosen is not None:
+            lines = [
+                tr(
+                    "conversation.microbe_formula_microbes_title",
+                    substance=substance[:1].upper() + substance[1:],
+                    label=tr("conversation.microbe_formula_kind_" + kind),
+                    kinds=tr("conversation.microbe_formula_plural_" + kind),
+                    count=len(chosen["microbes"]),
+                ),
+                *self._formula_notice(found),
+                "",
+            ]
+            lines += [
+                self._scored_line(
+                    position,
+                    microbe["name"],
+                    microbe["score"],
+                    microbe["articles"],
+                    microbe["pmid"],
+                )
+                for position, microbe in enumerate(chosen["microbes"], 1)
+            ]
+            notices.append(text_message("assistant", "\n".join(lines)))
+        return self._route_substance_content_top(
+            operation, SUBSTANCE_SELECTION_TOP, substance[:80], notices
+        )
+
+    # The formula's answer: the totals, then the numbered substances, each with how many
+    # microorganisms it covers and the products that hold most of it (the user, 2026-12-19: no
+    # microorganism names). A number sent afterwards opens the substance's microorganisms and its
+    # top of products.
     def _formula_lines(
         self, operation: SessionOperation, found: MicrobeFormula, kinds: str
     ) -> list[str]:
-        products = found["products"]
+        substances = found["substances"]
         lines = [
             tr(
                 "conversation.microbe_formula_title",
                 label=tr("conversation.microbe_formula_kind_" + found["kind"]),
             ),
-            tr("conversation.microbe_top_notice"),
+            *self._formula_notice(found),
             tr(
                 "conversation.microbe_formula_summary",
                 kinds=kinds[:1].upper() + kinds[1:],
                 catalog=found["catalog"],
                 with_data=found["withData"],
                 covered=found["covered"],
-                products=len(products),
+                substances=len(substances),
             ),
             tr(
                 "conversation.microbe_formula_mean",
                 mean=number_text(found["meanScore"]),
                 best=number_text(found["bestMeanScore"]),
             ),
-            tr("conversation.herb_ranking_selection_hint"),
+            tr("conversation.microbe_formula_selection_hint", kinds=kinds),
             "",
         ]
-        operation.snapshot.routing.top_herb_choices = tuple(
-            product["latin"] or product["name"] for product in products
+        operation.snapshot.routing.top_substance_choices = tuple(
+            substance["name"] for substance in substances
         )
-        for position, product in enumerate(products, 1):
-            name = product["name"]
+        operation.snapshot.routing.top_substance_formula = found["kind"]
+        for position, substance in enumerate(substances, 1):
+            name = substance["name"]
+            products = []
+            for product in substance["products"]:
+                shown = product["name"]
+                latin = product["latin"]
+                products.append(
+                    tr(
+                        "conversation.microbe_formula_product",
+                        name=shown[:1].upper() + shown[1:],
+                        latin=f"{latin.title()} "
+                        if latin and latin.casefold() != shown.casefold()
+                        else "",
+                        amount=range_text(product["percentMin"], product["percentMax"]),
+                        substance=name,
+                    )
+                )
             lines.append(
                 tr(
                     "conversation.microbe_formula_entry",
                     position=position,
                     name=name[:1].upper() + name[1:],
-                    latin=f" ({product['latin'].title()})"
-                    if product["latin"] and product["latin"].casefold() != name.casefold()
-                    else "",
-                    substances=", ".join(product["substances"]),
                     kinds=kinds,
-                    count=len(product["microbes"]),
-                    mean=number_text(product["meanScore"]),
+                    count=len(substance["microbes"]),
+                    mean=number_text(substance["meanScore"]),
+                    products=", ".join(products),
                 )
-            )
-            shown = product["microbes"][:MICROBE_FORMULA_NAMES]
-            more = len(product["microbes"]) - len(shown)
-            lines.append(
-                "   "
-                + ", ".join(shown)
-                + (tr("conversation.microbe_formula_more", count=more) if more else "")
             )
         without = found["withoutData"]
         if without:
             lines += [
                 "",
                 tr(
-                    "conversation.microbe_formula_without_data",
+                    "conversation.condition_formula_without_data"
+                    if found["kind"] in CONDITION_FORMULA_KINDS
+                    else "conversation.microbe_formula_without_data",
                     count=len(without),
                     names=", ".join(without),
                 ),

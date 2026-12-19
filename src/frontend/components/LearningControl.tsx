@@ -65,6 +65,8 @@ const PHASE_LABELS = {
   activities: "interface.learning_phase_activities",
   microbes: "interface.learning_phase_microbes",
   microorganisms: "interface.learning_phase_microorganisms",
+  evidence: "interface.learning_phase_evidence",
+  condition_substances: "interface.learning_phase_condition_substances",
   storing: "interface.learning_phase_storing",
   extracting: "interface.learning_phase_extracting",
   embedding: "interface.learning_phase_embedding",
@@ -441,7 +443,7 @@ const LATER_PHASES: Record<number, string[]> = {
   5: ["naming", "rules", "patterns"],
   6: ["generating", "deriving", "embedding"],
   8: ["substances", "activities", "storing"],
-  9: ["microbes", "microorganisms", "storing"],
+  9: ["microbes", "microorganisms", "condition_substances", "evidence", "storing"],
   10: ["collecting", "evaluating"],
 };
 // The phases in which a level reads its inputs step by step (the steps are reported separately).
@@ -614,6 +616,11 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop, onWar
         {level.costEur != null && (
           <span className="learning-level-cost" title={tr("interface.learning_level_cost_tooltip")}>
             {tr("interface.learning_level_cost", { amount: euro(level.costEur) })}
+          </span>
+        )}
+        {level.pairEvidence != null && (
+          <span className="learning-level-cost">
+            {tr("interface.learning_level_evidence", { kept: level.pairEvidence.withArticles, checked: level.pairEvidence.checked })}
           </span>
         )}
         {level.status === "stopped" && <span className="learning-level-below">{statusLabel}</span>}

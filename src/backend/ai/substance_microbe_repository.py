@@ -11,13 +11,19 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 
-from psycopg import Connection
+from psycopg import Connection, sql
 from psycopg_pool import ConnectionPool
 
 from backend.ai import db
 from backend.ai.herb_substance_repository import active_run as substances_active_run
 from backend.ai.knowledge_microbes import GERM_KINDS
-from backend.ai.substance_microbes import CatalogMicrobe, MicrobeSubstances, SubstanceMicrobes
+from backend.ai.pubmed_evidence import PairEvidence, supported
+from backend.ai.substance_microbes import (
+    CatalogMicrobe,
+    ConditionTarget,
+    MicrobeSubstances,
+    SubstanceMicrobes,
+)
 from backend.core.language import RANKING_LANGUAGE
 from backend.core.learning import MICROBES_LEVEL
 
@@ -42,38 +48,115 @@ class MicrobeSubstanceLink:
     kind: str
     microorganism: str
     score: int
+    # The PubMed articles that name both (migration 106) and the identifiers of the first ones, the
+    # most relevant first; None and () for a pair PubMed was never asked about.
+    articles: int | None = None
+    pmids: tuple[int, ...] = ()
+
+
+# Whether a run went through the evidence phase (plan 2026-12-19): only then are its pairs held to
+# the PubMed gate. A run from before the phase is read as it always was.
+def evidence_checked(connection: Connection, run_id: int) -> bool:
+    row = connection.execute(
+        "SELECT counters ? 'pairs_checked' FROM knowledge_runs WHERE run_id = %s", (run_id,)
+    ).fetchone()
+    return bool(row and row[0])
 
 
 # The links of a published level 9 run from both passes (A19): one per substance and
 # microorganism, with the higher score when both passes found the pair. The one reader of the
 # panel, the top, the details and the formula, so they never differ. `microorganism_id` narrows it
-# to one microorganism.
+# to one microorganism. In a run with the evidence phase a pair with a score stays only when enough
+# PubMed articles name both (`pubmed_evidence.supported`); a score of 0 claims nothing and stays.
 def read_links(
     connection: Connection, run_id: int, microorganism_id: int | None = None
 ) -> list[MicrobeSubstanceLink]:
     rows = connection.execute(
         """
-        SELECT l.substance_key, max(l.name_en), max(l.name_ro), m.id, m.kind, m.name, max(l.score)
+        SELECT p.substance_key, p.name_en, p.name_ro, p.id, p.kind, p.name, p.score,
+               e.articles, COALESCE(e.pmids, '{}')
         FROM (
-            SELECT e.substance_key, s.name_en, s.name_ro, e.microorganism_id, e.score
-            FROM substance_microbe_effects e
-            JOIN substance_microbe_subjects s USING (run_id, substance_key)
-            WHERE e.run_id = %(run)s
-            UNION ALL
-            SELECT substance_key, name_en, name_ro, microorganism_id, score
-            FROM microbe_substance_effects
-            WHERE run_id = %(run)s
-        ) l
-        JOIN microorganisms m ON m.id = l.microorganism_id
-        WHERE %(microbe)s::bigint IS NULL OR m.id = %(microbe)s::bigint
-        GROUP BY l.substance_key, m.id
+            SELECT l.substance_key, max(l.name_en) AS name_en, max(l.name_ro) AS name_ro,
+                   m.id, m.kind, m.name, max(l.score) AS score
+            FROM (
+                SELECT e.substance_key, s.name_en, s.name_ro, e.microorganism_id, e.score
+                FROM substance_microbe_effects e
+                JOIN substance_microbe_subjects s USING (run_id, substance_key)
+                WHERE e.run_id = %(run)s
+                UNION ALL
+                SELECT substance_key, name_en, name_ro, microorganism_id, score
+                FROM microbe_substance_effects
+                WHERE run_id = %(run)s
+            ) l
+            JOIN microorganisms m ON m.id = l.microorganism_id
+            WHERE %(microbe)s::bigint IS NULL OR m.id = %(microbe)s::bigint
+            GROUP BY l.substance_key, m.id
+        ) p
+        LEFT JOIN pubmed_pair_evidence e
+               ON e.substance_key = p.substance_key AND e.microorganism_id = p.id
         """,
         {"run": run_id, "microbe": microorganism_id},
     ).fetchall()
+    gated = evidence_checked(connection, run_id)
     return [
-        MicrobeSubstanceLink(str(key), str(en), str(ro), int(mid), str(kind), str(name), int(score))
-        for key, en, ro, mid, kind, name, score in rows
+        MicrobeSubstanceLink(
+            str(key),
+            str(en),
+            str(ro),
+            int(mid),
+            str(kind),
+            str(name),
+            int(score),
+            int(articles) if articles is not None else None,
+            tuple(int(pmid) for pmid in pmids),
+        )
+        for key, en, ro, mid, kind, name, score, articles, pmids in rows
+        if not gated or int(score) == 0 or supported(articles)
     ]
+
+
+# The links of a published level 9 run from the pass per condition (migration 107), of one kind
+# (cancer or inflammation), in the shape of the microorganisms' links: the condition stands where
+# the microorganism does, under its English or its Romanian catalog name. The same PubMed gate.
+def read_condition_links(
+    connection: Connection, run_id: int, kind: str, *, english: bool
+) -> list[MicrobeSubstanceLink]:
+    rows = connection.execute(
+        """
+        SELECT l.substance_key, l.name_en, l.name_ro, c.id, s.kind, c.name, c.en, l.score,
+               e.articles, COALESCE(e.pmids, '{}')
+        FROM condition_substance_effects l
+        JOIN condition_substance_subjects s USING (run_id, condition_id)
+        JOIN medical_conditions c ON c.id = l.condition_id
+        LEFT JOIN pubmed_condition_evidence e
+               ON e.substance_key = l.substance_key AND e.condition_id = l.condition_id
+        WHERE l.run_id = %s AND s.kind = %s
+        """,
+        (run_id, kind),
+    ).fetchall()
+    gated = evidence_checked(connection, run_id)
+    return [
+        MicrobeSubstanceLink(
+            str(key),
+            str(name_en),
+            str(name_ro),
+            int(condition_id),
+            str(found_kind),
+            str(en if english else name),
+            int(score),
+            int(articles) if articles is not None else None,
+            tuple(int(pmid) for pmid in pmids),
+        )
+        for key, name_en, name_ro, condition_id, found_kind, name, en, score, articles, pmids in rows
+        if not gated or int(score) == 0 or supported(articles)
+    ]
+
+
+# The evidence table and its target column, for the microorganisms and for the conditions.
+_EVIDENCE = {
+    False: (sql.Identifier("pubmed_pair_evidence"), sql.Identifier("microorganism_id")),
+    True: (sql.Identifier("pubmed_condition_evidence"), sql.Identifier("condition_id")),
+}
 
 
 @dataclass(frozen=True)
@@ -126,6 +209,101 @@ class MicrobeRepository:
                 (list(GERM_KINDS),),
             ).fetchall()
         return [CatalogMicrobe(int(i), str(kind), str(name), tuple(a)) for i, kind, name, a in rows]
+
+    # The target conditions of the anticancer and anti-inflammatory formulas (migration 107), a
+    # reviewed list, with the English names the model and PubMed are asked by.
+    def read_condition_targets(self) -> list[ConditionTarget]:
+        with self._transaction() as connection:
+            rows = connection.execute(
+                "SELECT c.id, t.kind, c.en FROM condition_formula_targets t "
+                "JOIN medical_conditions c ON c.id = t.condition_id ORDER BY c.id"
+            ).fetchall()
+        return [ConditionTarget(int(i), str(kind), str(en)) for i, kind, en in rows]
+
+    # What PubMed already answered for the given (substance key, microorganism id) pairs, or with
+    # `conditions` for (substance key, condition id) pairs. The rows belong to no run, so a new run
+    # asks only about the pairs that are not here.
+    def read_evidence(
+        self, pairs: Sequence[tuple[str, int]], conditions: bool = False
+    ) -> dict[tuple[str, int], PairEvidence]:
+        wanted = set(pairs)
+        table, target = _EVIDENCE[conditions]
+        with self._transaction() as connection:
+            rows = connection.execute(
+                sql.SQL(
+                    "SELECT substance_key, {target}, articles, pmids, query, checked_utc "
+                    "FROM {table} WHERE substance_key = ANY(%s)"
+                ).format(table=table, target=target),
+                (sorted({key for key, _ in wanted}),),
+            ).fetchall()
+        return {
+            (str(key), int(microbe)): PairEvidence(
+                int(articles), tuple(int(pmid) for pmid in pmids), str(query), checked
+            )
+            for key, microbe, articles, pmids, query, checked in rows
+            if (str(key), int(microbe)) in wanted
+        }
+
+    # PubMed's answers as (substance key, microorganism or condition id, articles, first PMIDs,
+    # search); a pair asked again replaces its row.
+    def save_evidence(
+        self, rows: Sequence[tuple[str, int, int, Sequence[int], str]], conditions: bool = False
+    ) -> None:
+        if not rows:
+            return
+        table, target = _EVIDENCE[conditions]
+        with self._transaction() as connection, connection.cursor() as cursor:
+            cursor.executemany(
+                sql.SQL(
+                    """
+                    INSERT INTO {table} (substance_key, {target}, articles, pmids, query, checked_utc)
+                    VALUES (%s, %s, %s, %s, %s, now())
+                    ON CONFLICT (substance_key, {target}) DO UPDATE
+                    SET articles = EXCLUDED.articles, pmids = EXCLUDED.pmids,
+                        query = EXCLUDED.query, checked_utc = EXCLUDED.checked_utc
+                    """
+                ).format(table=table, target=target),
+                [
+                    (key, subject, articles, list(pmids), query)
+                    for key, subject, articles, pmids, query in rows
+                ],
+            )
+
+    # The pass per condition of a run, replaced as a whole like the other passes: one subject per
+    # asked condition, `answered` or not, and its links to the substances of level 8 (`names`
+    # copies their names, `results` holds the conditions that have a valid answer).
+    def write_conditions(
+        self,
+        run_id: int,
+        asked: Sequence[ConditionTarget],
+        results: Mapping[int, MicrobeSubstances],
+        names: Mapping[str, AskedSubstance],
+    ) -> None:
+        with self._transaction() as connection, connection.cursor() as cursor:
+            cursor.execute("DELETE FROM condition_substance_subjects WHERE run_id = %s", (run_id,))
+            cursor.executemany(
+                "INSERT INTO condition_substance_subjects (run_id, condition_id, kind, answered, "
+                "named) VALUES (%s, %s, %s, %s, %s)",
+                [
+                    (
+                        run_id,
+                        target.id,
+                        target.kind,
+                        target.id in results,
+                        results[target.id].named if target.id in results else 0,
+                    )
+                    for target in asked
+                ],
+            )
+            cursor.executemany(
+                "INSERT INTO condition_substance_effects (run_id, condition_id, substance_key, "
+                "name_en, name_ro, score) VALUES (%s, %s, %s, %s, %s, %s)",
+                [
+                    (run_id, condition_id, key, names[key].name_en, names[key].name_ro, score)
+                    for condition_id, result in results.items()
+                    for key, score in sorted(result.effects.items())
+                ],
+            )
 
     # Everything a run publishes, replaced as a whole (a resumed run writes it again): one subject
     # per asked substance, `answered` or not, and its links (`results` holds the substances that
