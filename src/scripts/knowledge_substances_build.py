@@ -29,6 +29,7 @@ from backend.ai.herb_substances import (
     SubstanceResult,
     activities_prompt,
     catalog_hash,
+    fold_synonyms,
     merge_product,
     merge_substance,
     model_edges,
@@ -274,7 +275,7 @@ def build_substances(
             for content in product.contents:
                 names.setdefault(content.key, content.name)
         substance_answers = _ask_substances(build, names)
-        substances = {
+        named = {
             key: merge_substance(
                 key,
                 name,
@@ -282,6 +283,9 @@ def build_substances(
             )
             for key, name in names.items()
         }
+        # Every name was asked on its own (its answer is cached under it); the other names of one
+        # substance become the kept one only here.
+        products, substances = fold_synonyms(products, named, store.read_synonyms())
         counters["phase"] = "storing"
         build.write(force=True)
         edges = model_edges(

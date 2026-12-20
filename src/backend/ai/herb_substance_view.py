@@ -28,6 +28,7 @@ from backend.ai.herb_substance_repository import (
     composition,
     content_rows,
     products_of_substances,
+    read_synonyms,
     run_figures,
     source_products,
     substance_names,
@@ -192,15 +193,21 @@ def _stem(normalized: str) -> str:
 # The keys of the substances a request names: those whose English or Romanian name equals it once
 # both are read without Romanian endings. All of them count, not the first: a substance may be
 # stored under two spellings ("quercetin" and a misspelled "quercein"). Empty when the run holds
-# none (no other near match is guessed).
+# none (no other near match is guessed). A request may also name a substance by one of its reviewed
+# other names (migration 108, "eucalyptol"): it is the kept one.
 def _resolve_substances(connection: Connection, run_id: int, asked: str) -> list[str]:
     wanted = _stem(_normalize(asked))
     if not wanted:
         return []
+    kept = {
+        key
+        for name, (key, _) in read_synonyms(connection).items()
+        if _stem(_normalize(name)) == wanted
+    }
     return [
         key
         for key, name_en, name_ro in substance_names(connection, run_id)
-        if wanted in {_stem(_normalize(name)) for name in (key, name_en, name_ro)}
+        if key in kept or wanted in {_stem(_normalize(name)) for name in (key, name_en, name_ro)}
     ]
 
 

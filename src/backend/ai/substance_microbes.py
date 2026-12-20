@@ -360,12 +360,16 @@ class MicrobeSubstances:
 
 
 # Matches an answer, exactly by `substance_key`; a substance named twice is one link with the higher
-# score (A19).
-def resolve_microbe(answer: MicrobeSubstanceAnswer, keys: Collection[str]) -> MicrobeSubstances:
+# score (A19). `synonyms` (migration 108: another name's key -> the kept substance's key) makes a
+# substance named by its other name the kept one.
+def resolve_microbe(
+    answer: MicrobeSubstanceAnswer, keys: Collection[str], synonyms: Mapping[str, str]
+) -> MicrobeSubstances:
     effects: dict[str, int] = {}
     unmatched: list[str] = []
     for name, score in answer.substances:
         key = substance_key(name)
+        key = synonyms.get(key, key)
         if key in keys:
             effects[key] = max(effects.get(key, 0), score)
         else:

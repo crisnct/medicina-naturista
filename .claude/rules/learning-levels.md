@@ -29,6 +29,12 @@ paths:
   nothing else), never text of the corpus. Level 9's second pass (per microorganism, migration `105`) feeds the
   administrator's "Cerceteaza formula antibacteriana / antifungica / antivirala" (`ai/microbe_formula.py`). They share
   `scripts/knowledge_cloud.py` (client, parallel sending, retries, stop).
+- One substance under two names (migration `108`, `substance_synonyms`): a reviewed list, never asked of a model.
+  Level 8 asks every name on its own and folds the other names into the kept substance at the end
+  (`herb_substances.fold_synonyms`); level 9's passes per microorganism and per condition match a name through it
+  (`resolve_microbe`), and its first pass asks only the kept substances. The migration folded the published runs by
+  the same rule, so no level was outdated: a new pair needs a migration that folds the runs again, and a change
+  of the rule changes both.
 - Level 9's evidence phase (plan 2026-12-19, migration `106`) asks PubMed, through `integrations/ncbi.py`, how many
   articles name each scored pair; it sends only the substances' English names and the microorganisms' names and
   aliases. `pubmed_pair_evidence` belongs to no run. `read_links` gates a run only when its counters hold

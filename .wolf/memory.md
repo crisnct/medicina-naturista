@@ -3925,3 +3925,87 @@ description: chronological action log per session, consolidated weekly
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
 | 11:55 | Created aiWork/formule-afectiuni/probe_salicilat.py | — | ~1063 |
+
+## Session: 2026-12-19 12:27
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 12:32 | Created aiWork/cost-deepseek/runs.py | — | ~714 |
+| 12:34 | Created aiWork/cost-deepseek/buildlog.py | — | ~516 |
+| 12:36 | Created aiWork/cost-deepseek/l1_events.py | — | ~508 |
+| 12:37 | Created aiWork/cost-deepseek/l3_tokens.py | — | ~891 |
+| 12:37 | Edited aiWork/cost-deepseek/l3_tokens.py | inline fix | ~18 |
+| 12:43 | Created aiWork/cost-deepseek/l3_probe.py | — | ~2541 |
+| 12:49 | Created aiPlans/2026-12-19-l6-pe-deepseek-flash.md | — | ~3066 |
+
+## Session: 2026-12-19 16:55
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-19 20:42
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-19 21:26
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 21:30 | Created aiWork/l9-pubchem/probe_pubchem.py | — | ~3768 |
+| 21:38 | Edited aiWork/l9-pubchem/probe_pubchem.py | modified in() | ~158 |
+| 21:38 | Edited aiWork/l9-pubchem/probe_pubchem.py | 2→5 lines | ~81 |
+| 21:38 | Edited aiWork/l9-pubchem/probe_pubchem.py | 2→3 lines | ~29 |
+| 21:38 | Edited aiWork/l9-pubchem/probe_pubchem.py | 1→5 lines | ~171 |
+| 21:38 | Edited aiWork/l9-pubchem/probe_pubchem.py | 3→4 lines | ~34 |
+| 21:38 | Edited aiWork/l9-pubchem/probe_pubchem.py | added error handling | ~78 |
+| 21:47 | Edited aiWork/l9-pubchem/probe_pubchem.py | modified union() | ~637 |
+| 21:48 | Edited aiWork/l9-pubchem/probe_pubchem.py | 1→4 lines | ~99 |
+| 21:48 | Edited aiWork/l9-pubchem/probe_pubchem.py | modified or() | ~72 |
+| 21:49 | Edited aiWork/l9-pubchem/probe_pubchem.py | 3→3 lines | ~39 |
+| 21:51 | Created aiPlans/2026-12-19-l9-din-pubchem.md | — | ~4149 |
+| 21:52 | Edited aiPlans/2026-12-19-l9-din-pubchem.md | 1→3 lines | ~76 |
+| 21:59 | Edited aiPlans/2026-12-19-l9-din-pubchem.md | modified cerere() | ~163 |
+| 21:59 | Edited aiPlans/2026-12-19-l9-din-pubchem.md | 1→3 lines | ~72 |
+| 21:59 | Edited aiPlans/2026-12-19-l9-din-pubchem.md | 1→2 lines | ~65 |
+| 22:04 | Created aiWork/l9-pubchem/measure.py | — | ~6452 |
+| 22:05 | Edited aiWork/l9-pubchem/measure.py | 3→2 lines | ~27 |
+
+## Session: 2026-12-19 22:23
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 22:48 | Edited aiWork/l9-pubchem/measure.py | 1→6 lines | ~157 |
+| 22:49 | Edited aiPlans/2026-12-19-l9-din-pubchem.md | modified Substante() | ~1388 |
+| 22:50 | Edited aiPlans/2026-12-19-l9-din-pubchem.md | 1→2 lines | ~54 |
+| 22:50 | Edited aiPlans/2026-12-19-l9-din-pubchem.md | inline fix | ~44 |
+| 22:55 | Edited aiPlans/2026-12-19-l9-din-pubchem.md | expanded (+6 lines) | ~193 |
+| 22:55 | Edited aiPlans/2026-12-19-l9-din-pubchem.md | 1→3 lines | ~93 |
+<!-- session:MjQwZTg1MTMtY2M2Ni00ZGQxLTk1ZjAtNmNmYzQxYTk2NWJh -->
+| 2026-12-19T20:55:58.131Z | Plan aiPlans/2026-12-19-l9-din-pubchem.md: level 9 from PubChem laboratory measurements instead of DeepSeek passes and the PubMed gate; P0 measured on all 1,416 substances with aiWork/l9-pubchem/measure.py (read only); nothing implemented in the app | aiPlans/2026-12-19-l9-din-pubchem.md,aiWork/l9-pubchem/measure.py,aiWork/l9-pubchem/probe_pubchem.py | P0: 147 microorganisms with data against 274 today; decisions I1-I3 and I5 open |
+| 22:56 | Edited aiPlans/2026-12-19-l9-din-pubchem.md | inline fix | ~16 |
+| 06:25 | Edited aiPlans/2026-12-19-l9-din-pubchem.md | inline fix | ~39 |
+| 06:25 | Edited aiPlans/2026-12-19-l9-din-pubchem.md | expanded (+27 lines) | ~526 |
+| 06:25 | Edited aiPlans/2026-12-19-l9-din-pubchem.md | 1→2 lines | ~58 |
+| 06:26 | Created src/backend/migrations/108_substance_synonyms.sql | — | ~3993 |
+| 06:27 | Edited src/backend/ai/herb_substances.py | 6→6 lines | ~52 |
+| 06:27 | Edited src/backend/ai/herb_substances.py | added 1 condition(s) | ~916 |
+| 06:27 | Edited src/backend/ai/herb_substances.py | reduced (-12 lines) | ~150 |
+| 06:27 | Edited src/backend/ai/herb_substance_repository.py | modified read_synonyms() | ~152 |
+| 06:27 | Edited src/backend/ai/herb_substance_repository.py | modified read_synonyms() | ~77 |
+| 06:27 | Edited src/scripts/knowledge_substances_build.py | 9→12 lines | ~152 |
+| 06:27 | Edited src/scripts/knowledge_substances_build.py | 2→3 lines | ~16 |
+| 06:27 | Edited src/backend/ai/substance_microbes.py | modified resolve_microbe() | ~166 |
+| 06:27 | Edited src/scripts/knowledge_microbes_build.py | 9→10 lines | ~145 |
+| 06:27 | Edited src/backend/ai/herb_substance_view.py | modified _resolve_substances() | ~191 |
+| 06:28 | Edited src/backend/ai/herb_substance_view.py | 2→3 lines | ~18 |
+| 06:28 | Edited src/backend/ai/substance_microbe_view.py | 2→4 lines | ~63 |
+| 06:28 | Edited src/backend/ai/substance_microbe_view.py | added 1 import(s) | ~58 |
+| 06:31 | Edited .claude/rules/learning-levels.md | modified names() | ~172 |
+<!-- session:YjIxOGRmNTUtNzhlMy00NmY4LWFlNTYtNDQ5ODA4YjhmZWM4 -->
+| 2026-12-20T04:44:14.666Z | Migration 108 (substance_synonyms: 44 other names of 42 level 8 substances that share a PubChem identifier) folds the level 8 and 9 runs and the PubMed tables into the kept substance; level 8 folds at the end of its build (fold_synonyms), level 9 matches names through the list (resolve_microbe), the chat lookups accept the other names. Not applied to the application database: level 6 run 181 was running. | src/backend/migrations/108_substance_synonyms.sql,src/backend/ai/herb_substances.py,src/backend/ai/herb_substance_repository.py,src/backend/ai/herb_substance_view.py,src/backend/ai/substance_microbes.py,src/backend/ai/substance_microbe_view.py,src/scripts/knowledge_substances_build.py,src/scripts/knowledge_microbes_build.py,.claude/rules/learning-levels.md | ruff and mypy pass; on a throwaway copy the migrated rows equal the code's own build (1372 substances, 5410 contents); no test run |
+
+## Session: 2026-12-20 06:46
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|

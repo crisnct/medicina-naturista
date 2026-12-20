@@ -415,12 +415,13 @@ def build_microbes(
         matcher = MicrobeMatcher(catalog)
         results = {key: resolve(answer, matcher) for key, answer in answers.items()}
         names = {substance.key: substance for substance in substances}
+        synonyms = {name: kept for name, (kept, _) in store.read_synonyms().items()}
         microbe_results = {
-            microbe_id: resolve_microbe(answer, names.keys())
+            microbe_id: resolve_microbe(answer, names.keys(), synonyms)
             for microbe_id, answer in microbe_answers.items()
         }
         condition_results = {
-            condition_id: resolve_microbe(answer, names.keys())
+            condition_id: resolve_microbe(answer, names.keys(), synonyms)
             for condition_id, answer in condition_answers.items()
         }
         # Every pair with a score, from either pass: a score of 0 claims nothing and is not asked.

@@ -12,7 +12,7 @@ import hashlib
 import json
 import math
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -498,6 +498,66 @@ def merge_substance(key: str, name_en: str, answers: Sequence[SubstanceAnswer]) 
                 {"activity": activity, "answers": len(given), "effects": _effects(effects)}
             )
     return SubstanceResult(key, name_en, name_ro, len(answers), tuple(activities))
+
+
+# Folds the other names of a substance into the kept one, after every name was asked on its own:
+# `synonyms` is the reviewed list of migration 108, another name's key -> (the kept key, its English
+# name). A product that held two names keeps the part and the given range of the kept name's own row
+# (of the first other name in key order when it has none) and, as product range, the envelope of
+# both; the kept substance keeps its own activities and gets those only another name was given. The
+# migration folded the published runs by the same rule: change both together.
+def fold_synonyms(
+    products: Sequence[ProductResult],
+    substances: Mapping[str, SubstanceResult],
+    synonyms: Mapping[str, tuple[str, str]],
+) -> tuple[list[ProductResult], dict[str, SubstanceResult]]:
+    def kept(key: str) -> str:
+        return synonyms[key][0] if key in synonyms else key
+
+    def own_first(key: str) -> tuple[bool, str]:
+        return key in synonyms, key
+
+    folded_products: list[ProductResult] = []
+    for product in products:
+        held: dict[str, list[ProductContent]] = {}
+        for content in product.contents:
+            held.setdefault(kept(content.key), []).append(content)
+        contents = []
+        for key, found in held.items():
+            first = min(found, key=lambda content: own_first(content.key))
+            contents.append(
+                replace(
+                    first,
+                    key=key,
+                    name=first.name if first.key == key else synonyms[first.key][1],
+                    product_min=min(content.product_min for content in found),
+                    product_max=max(content.product_max for content in found),
+                    answers=max(content.answers for content in found),
+                )
+            )
+        folded_products.append(replace(product, contents=tuple(contents)))
+    named: dict[str, list[SubstanceResult]] = {}
+    for key, substance in substances.items():
+        named.setdefault(kept(key), []).append(substance)
+    folded: dict[str, SubstanceResult] = {}
+    for key, group in named.items():
+        group.sort(key=lambda substance: own_first(substance.key))
+        first_named = group[0]
+        if len(group) == 1 and first_named.key == key:
+            folded[key] = first_named
+            continue
+        given: dict[str, dict[str, Any]] = {}
+        for substance in group:
+            for entry in substance.activities:
+                given.setdefault(str(entry["activity"]), entry)
+        folded[key] = SubstanceResult(
+            key,
+            first_named.name_en if first_named.key == key else synonyms[first_named.key][1],
+            first_named.name_ro,
+            max(substance.answers for substance in group),
+            tuple(given[activity] for activity in ACTIVITIES if activity in given),
+        )
+    return folded_products, folded
 
 
 # The central estimate of a range: secondary metabolites are spread log-normally, so the geometric

@@ -17,6 +17,7 @@ from psycopg import Connection
 
 from backend.ai import db
 from backend.ai.herb_substance_repository import active_run as substances_active_run
+from backend.ai.herb_substance_repository import read_synonyms
 from backend.ai.herb_substances import substance_key
 from backend.ai.knowledge_microbes import GERM_KINDS
 from backend.ai.phage_repository import phage_hosts, phages_against
@@ -183,6 +184,8 @@ def _subject(
     connection: Connection, text: str, subjects: Sequence[_Subject]
 ) -> tuple[SubstanceMicrobeSubject | None, str | None]:
     wanted = substance_key(text)
+    # One of a substance's reviewed other names (migration 108) names the kept substance.
+    wanted = read_synonyms(connection).get(wanted, (wanted, ""))[0]
     for subject in subjects:
         if wanted in (subject.key, substance_key(subject.name_ro)):
             return {

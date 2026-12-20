@@ -159,6 +159,15 @@ def activity_rows(connection: Connection, run_id: int, activity: str) -> list[Ac
     return found
 
 
+# The reviewed other names of the substances (migration 108): another name's key -> (the key of the
+# kept substance, its English name).
+def read_synonyms(connection: Connection) -> dict[str, tuple[str, str]]:
+    rows = connection.execute(
+        "SELECT name_key, substance_key, name_en FROM substance_synonyms"
+    ).fetchall()
+    return {str(name): (str(key), str(name_en)) for name, key, name_en in rows}
+
+
 # The distinct substances of a run as (key, English name, Romanian name); the key is the normalized
 # English name.
 def substance_names(connection: Connection, run_id: int) -> list[tuple[str, str, str]]:
@@ -405,6 +414,10 @@ class SubstanceRepository:
         with self._transaction() as connection:
             herbs = read_herbs(connection)
         return tuple(sorted((herb for herb in herbs if covered(herb)), key=lambda herb: herb.id))
+
+    def read_synonyms(self) -> dict[str, tuple[str, str]]:
+        with self._transaction() as connection:
+            return read_synonyms(connection)
 
     def cached(self, keys: Sequence[str]) -> dict[str, dict[str, Any]]:
         if not keys:
