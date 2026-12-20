@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-20T14:28:16.115Z",
-    "fileCount": 1188,
+    "lastScanned": "2026-12-20T14:43:14.933Z",
+    "fileCount": 1195,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "35d6a7e57c147c305e0d7b4d8526487df210e4f89e62344546d60c31abcf27a0",
-    "storeUpdatedAt": "2026-12-20T14:28:16.130Z",
-    "rootHash": "f51029733ad4ea41"
+    "renderedHash": "8a00031e209cf8d1db4556eee74d33182f519380b8919be41cf68e477e8eb50e",
+    "storeUpdatedAt": "2026-12-20T14:43:14.947Z",
+    "rootHash": "187234cd563190a4"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -8471,11 +8471,11 @@
     },
     ".claude/README.md": {
       "description": "Project documentation",
-      "tokens": 1335,
-      "hash": "fae1932c297ca84c",
-      "size": 5340,
-      "mtimeMs": 1793354898205.757,
-      "updatedAt": "2026-10-30T10:08:18.516Z",
+      "tokens": 1370,
+      "hash": "c64b8b87a27d9194",
+      "size": 5480,
+      "mtimeMs": 1797777794709.0532,
+      "updatedAt": "2026-12-20T14:43:14.933Z",
       "source": "hook"
     },
     "CLAUDE.md": {
@@ -36161,6 +36161,69 @@
       "size": 1497,
       "mtimeMs": 1797763048029.05,
       "updatedAt": "2026-12-20T10:37:28.857Z",
+      "source": "hook"
+    },
+    ".agents/skills/deepchem/SKILL.md": {
+      "description": "deepchem",
+      "tokens": 204,
+      "hash": "7df621b2158b539e",
+      "size": 815,
+      "mtimeMs": 1797777783027.3386,
+      "updatedAt": "2026-12-20T14:43:03.270Z",
+      "source": "hook"
+    },
+    ".agents/skills/medchem/SKILL.md": {
+      "description": "medchem",
+      "tokens": 201,
+      "hash": "75e952715e77dca5",
+      "size": 802,
+      "mtimeMs": 1797777783695.2568,
+      "updatedAt": "2026-12-20T14:43:03.967Z",
+      "source": "hook"
+    },
+    ".agents/skills/optimize-for-gpu/SKILL.md": {
+      "description": "optimize-for-gpu",
+      "tokens": 214,
+      "hash": "c093070d8c43a5c7",
+      "size": 855,
+      "mtimeMs": 1797777784398.7834,
+      "updatedAt": "2026-12-20T14:43:04.648Z",
+      "source": "hook"
+    },
+    ".agents/skills/paper-lookup/SKILL.md": {
+      "description": "paper-lookup",
+      "tokens": 212,
+      "hash": "0b03cb04722d100b",
+      "size": 846,
+      "mtimeMs": 1797777785086.497,
+      "updatedAt": "2026-12-20T14:43:05.308Z",
+      "source": "hook"
+    },
+    ".agents/skills/design-system/SKILL.md": {
+      "description": "design-system",
+      "tokens": 205,
+      "hash": "04308c92a170d2c3",
+      "size": 817,
+      "mtimeMs": 1797777785740.8228,
+      "updatedAt": "2026-12-20T14:43:05.960Z",
+      "source": "hook"
+    },
+    ".agents/skills/ui-styling/SKILL.md": {
+      "description": "ui-styling",
+      "tokens": 202,
+      "hash": "eeb588dffb7d8bb1",
+      "size": 807,
+      "mtimeMs": 1797777786382.0425,
+      "updatedAt": "2026-12-20T14:43:06.611Z",
+      "source": "hook"
+    },
+    ".agents/skills/ui-ux-pro-max/SKILL.md": {
+      "description": "ui-ux-pro-max",
+      "tokens": 208,
+      "hash": "9a2a92cd786e7ae0",
+      "size": 830,
+      "mtimeMs": 1797777787050.5266,
+      "updatedAt": "2026-12-20T14:43:07.302Z",
       "source": "hook"
     }
   },

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-20T14:28:16.115Z
-> Files: 1188 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-20T14:43:14.933Z
+> Files: 1195 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -18,14 +18,42 @@
 - `requirements-kge.txt` — The learned link prediction of level 4 (KGE, plan 2026-11-27 6.6), installed in its own virtual (~153 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
 
+## .agents/skills/deepchem/
+
+- `SKILL.md` — deepchem (~204 tok)
+
+## .agents/skills/design-system/
+
+- `SKILL.md` — design-system (~205 tok)
+
 ## .agents/skills/handoff/
 
 - `SKILL.md` — handoff (~188 tok)
 
+## .agents/skills/medchem/
+
+- `SKILL.md` — medchem (~201 tok)
+
+## .agents/skills/optimize-for-gpu/
+
+- `SKILL.md` — optimize-for-gpu (~214 tok)
+
+## .agents/skills/paper-lookup/
+
+- `SKILL.md` — paper-lookup (~212 tok)
+
+## .agents/skills/ui-styling/
+
+- `SKILL.md` — ui-styling (~202 tok)
+
+## .agents/skills/ui-ux-pro-max/
+
+- `SKILL.md` — ui-ux-pro-max (~208 tok)
+
 ## .claude/
 
 - `launch.json` (~548 tok)
-- `README.md` — Project documentation (~1335 tok)
+- `README.md` — Project documentation (~1370 tok)
 - `settings.json` (~1191 tok)
 
 ## .claude/agents/
