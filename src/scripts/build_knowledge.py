@@ -1309,6 +1309,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="level 2 only: recompute and publish the product warnings instead (no model)",
     )
     parser.add_argument(
+        "--ranking",
+        choices=("kge", "adamic_adar"),
+        default="kge",
+        help="level 6 only: what ranks the new hypotheses of `all`: the KGE (trained on the GPU) "
+        "or Adamic-Adar (nothing is trained)",
+    )
+    parser.add_argument(
         "--confirm-removal",
         action="store_true",
         help="withdraw the sources even when over a fifth of the published fragments left the index",
@@ -1535,6 +1542,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         if arguments.caution:
             print("KNOWLEDGE_INVALID_OPTION: --caution is for level 2 only", file=sys.stderr)
             return 2
+        if arguments.ranking != "kge" and arguments.level != 6:
+            print("KNOWLEDGE_INVALID_OPTION: --ranking is for level 6 only", file=sys.stderr)
+            return 2
         if arguments.level == INDEX_LEVEL:
             from scripts.knowledge_index_build import build_index
 
@@ -1590,7 +1600,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                     from scripts.knowledge_level_four import build_level_four
 
                     summary = build_level_four(
-                        repository, settings, language, arguments.sample, stop, arguments.size
+                        repository,
+                        settings,
+                        language,
+                        arguments.sample,
+                        stop,
+                        arguments.size,
+                        arguments.ranking,
                     )
                 elif arguments.level == 7:
                     from scripts.knowledge_level_five import build_level_five

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from psycopg import Connection, sql
 from psycopg_pool import ConnectionPool
@@ -17,6 +17,8 @@ from psycopg_pool import ConnectionPool
 from backend.ai import db
 from backend.ai.herb_substance_repository import active_run as substances_active_run
 from backend.ai.knowledge_microbes import GERM_KINDS
+from backend.ai.pubchem_effects import EFFECT, Effect
+from backend.ai.pubchem_repository import CONDITION, MICROORGANISM, read_effects
 from backend.ai.pubmed_evidence import PairEvidence, supported
 from backend.ai.substance_microbes import (
     CatalogMicrobe,
@@ -52,15 +54,53 @@ class MicrobeSubstanceLink:
     # most relevant first; None and () for a pair PubMed was never asked about.
     articles: int | None = None
     pmids: tuple[int, ...] = ()
+    # What the laboratory says (migration 109, plan 2026-12-19-l9-din-pubchem.md): measured (a
+    # concentration, and `score` is the one it gives), none (tested, no effect seen: score 0), untested
+    # (the model's pair, nothing in PubChem), or "" for a run without the PubChem phase.
+    tested: str = ""
+    concentration: float | None = None
+    unit: str = ""
+    measurements: int = 0
+    # The other form of the structure the measurements were made on; None for the substance's own.
+    form_cid: int | None = None
+
+
+MEASURED, TESTED_NONE, UNTESTED = "measured", "none", "untested"
 
 
 # Whether a run went through the evidence phase (plan 2026-12-19): only then are its pairs held to
 # the PubMed gate. A run from before the phase is read as it always was.
 def evidence_checked(connection: Connection, run_id: int) -> bool:
+    return _counter_present(connection, run_id, "pairs_checked")
+
+
+# Whether a run went through the PubChem phase: only then are its other pairs marked untested.
+def pubchem_checked(connection: Connection, run_id: int) -> bool:
+    return _counter_present(connection, run_id, "pubchem_checked")
+
+
+def _counter_present(connection: Connection, run_id: int, counter: str) -> bool:
     row = connection.execute(
-        "SELECT counters ? 'pairs_checked' FROM knowledge_runs WHERE run_id = %s", (run_id,)
+        "SELECT counters ? %s FROM knowledge_runs WHERE run_id = %s", (counter, run_id)
     ).fetchone()
     return bool(row and row[0])
+
+
+# The link a PubChem measurement makes of a pair: its score from the concentration (0 for a pair tested
+# without effect), its articles and the other form it was measured on. It needs no PubMed article: every
+# measurement has its own.
+def _measured(link: MicrobeSubstanceLink, effect: Effect) -> MicrobeSubstanceLink:
+    return replace(
+        link,
+        score=effect.score,
+        articles=None,
+        pmids=effect.pmids,
+        tested=MEASURED if effect.state == EFFECT else TESTED_NONE,
+        concentration=effect.concentration,
+        unit=effect.unit,
+        measurements=effect.measurements,
+        form_cid=effect.form_cid,
+    )
 
 
 # The links of a published level 9 run from both passes (A19): one per substance and
@@ -98,8 +138,12 @@ def read_links(
         {"run": run_id, "microbe": microorganism_id},
     ).fetchall()
     gated = evidence_checked(connection, run_id)
-    return [
-        MicrobeSubstanceLink(
+    measured = pubchem_checked(connection, run_id)
+    effects = read_effects(connection, run_id, MICROORGANISM) if measured else {}
+    links: list[MicrobeSubstanceLink] = []
+    seen: set[tuple[str, int]] = set()
+    for key, en, ro, mid, kind, name, score, articles, pmids in rows:
+        link = MicrobeSubstanceLink(
             str(key),
             str(en),
             str(ro),
@@ -109,10 +153,33 @@ def read_links(
             int(score),
             int(articles) if articles is not None else None,
             tuple(int(pmid) for pmid in pmids),
+            UNTESTED if measured else "",
         )
-        for key, en, ro, mid, kind, name, score, articles, pmids in rows
-        if not gated or int(score) == 0 or supported(articles)
-    ]
+        seen.add((link.substance_key, link.microorganism_id))
+        effect = effects.get((link.substance_key, link.microorganism_id))
+        if effect is not None:
+            links.append(_measured(link, effect))
+        elif not gated or link.score == 0 or supported(link.articles):
+            links.append(link)
+    # The pairs only PubChem measured: the model did not name them (or the PubMed gate is not theirs).
+    only = connection.execute(
+        """
+        SELECT f.substance_key, s.name_en, s.name_ro, m.id, m.kind, m.name
+        FROM pubchem_effects f
+        JOIN substance_microbe_subjects s ON s.run_id = f.run_id AND s.substance_key = f.substance_key
+        JOIN microorganisms m ON m.id = f.target_id
+        WHERE f.run_id = %(run)s AND f.target_kind = %(kind)s
+          AND (%(microbe)s::bigint IS NULL OR m.id = %(microbe)s::bigint)
+        """,
+        {"run": run_id, "kind": MICROORGANISM, "microbe": microorganism_id},
+    ).fetchall()
+    for key, en, ro, mid, kind, name in only:
+        if (str(key), int(mid)) not in seen:
+            base = MicrobeSubstanceLink(
+                str(key), str(en), str(ro), int(mid), str(kind), str(name), 0
+            )
+            links.append(_measured(base, effects[str(key), int(mid)]))
+    return links
 
 
 # The links of a published level 9 run from the pass per condition (migration 107), of one kind
@@ -135,8 +202,12 @@ def read_condition_links(
         (run_id, kind),
     ).fetchall()
     gated = evidence_checked(connection, run_id)
-    return [
-        MicrobeSubstanceLink(
+    measured = pubchem_checked(connection, run_id) and kind == "cancer"
+    effects = read_effects(connection, run_id, CONDITION) if measured else {}
+    links: list[MicrobeSubstanceLink] = []
+    seen: set[tuple[str, int]] = set()
+    for key, name_en, name_ro, condition_id, found_kind, name, en, score, articles, pmids in rows:
+        link = MicrobeSubstanceLink(
             str(key),
             str(name_en),
             str(name_ro),
@@ -146,10 +217,38 @@ def read_condition_links(
             int(score),
             int(articles) if articles is not None else None,
             tuple(int(pmid) for pmid in pmids),
+            UNTESTED if measured else "",
         )
-        for key, name_en, name_ro, condition_id, found_kind, name, en, score, articles, pmids in rows
-        if not gated or int(score) == 0 or supported(articles)
-    ]
+        seen.add((link.substance_key, link.microorganism_id))
+        effect = effects.get((link.substance_key, link.microorganism_id))
+        if effect is not None:
+            links.append(_measured(link, effect))
+        elif not gated or link.score == 0 or supported(link.articles):
+            links.append(link)
+    only = connection.execute(
+        """
+        SELECT f.substance_key, s.name_en, s.name_ro, c.id, k.kind, c.name, c.en
+        FROM pubchem_effects f
+        JOIN substance_microbe_subjects s ON s.run_id = f.run_id AND s.substance_key = f.substance_key
+        JOIN condition_substance_subjects k ON k.run_id = f.run_id AND k.condition_id = f.target_id
+        JOIN medical_conditions c ON c.id = f.target_id
+        WHERE f.run_id = %s AND f.target_kind = %s AND k.kind = %s
+        """,
+        (run_id, CONDITION, kind),
+    ).fetchall()
+    for key, name_en, name_ro, condition_id, found_kind, name, en in only if measured else ():
+        if (str(key), int(condition_id)) not in seen:
+            base = MicrobeSubstanceLink(
+                str(key),
+                str(name_en),
+                str(name_ro),
+                int(condition_id),
+                str(found_kind),
+                str(en if english else name),
+                0,
+            )
+            links.append(_measured(base, effects[str(key), int(condition_id)]))
+    return links
 
 
 # The evidence table and its target column, for the microorganisms and for the conditions.

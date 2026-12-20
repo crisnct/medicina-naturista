@@ -1213,24 +1213,36 @@ class ConversationService:
 
     # The label of level 9's answers: a model's knowledge and, for a run with the evidence phase,
     # what the PubMed gate says and does not say (plan 2026-12-19, A13).
+    # For a run with the PubChem phase it says what a laboratory measurement is and what is only a model's
+    # (plan 2026-12-19-l9-din-pubchem.md, A11).
     @staticmethod
-    def _microbe_notice(evidence: bool) -> str:
+    def _microbe_notice(evidence: bool, pubchem: bool = False) -> str:
+        if pubchem:
+            return tr("conversation.microbe_top_notice_pubchem")
         return tr(
             "conversation.microbe_top_notice_evidence"
             if evidence
             else "conversation.microbe_top_notice"
         )
 
-    # One numbered line with a score and, when PubMed was asked about the pair, how many articles
-    # name both and a link to the most relevant one (the only link form the chat renders).
+    # One numbered line with a score, what the laboratory says about the pair (`measure`) and, when
+    # PubMed was asked about it, how many articles name both, and a link to the most relevant article
+    # (the only link form the chat renders): PubMed's for a pair the model named, the one a PubChem
+    # measurement comes from for a measured pair.
     @staticmethod
     def _scored_line(
-        position: int, name: str, score: int, articles: int | None, pmid: int | None
+        position: int,
+        name: str,
+        score: int,
+        articles: int | None,
+        pmid: int | None,
+        measure: str = "",
     ) -> str:
         line = tr("conversation.microbe_top_entry", position=position, name=name, score=score)
-        if articles is None:
-            return line
-        line += tr("conversation.microbe_entry_articles", articles=articles)
+        if measure:
+            line += f" · {measure}"
+        if articles is not None:
+            line += tr("conversation.microbe_entry_articles", articles=articles)
         return line + (f" · [PubMed]({article_url(pmid)})" if pmid is not None else "")
 
     # The numbered substances of a microorganism's top, the best first, with the label of a model's
@@ -1253,7 +1265,7 @@ class ConversationService:
             ),
             tr("conversation.substance_ranking_selection_hint"),
             "",
-            self._microbe_notice(found["evidence"]),
+            self._microbe_notice(found["evidence"], found["pubchem"]),
         ]
         operation.snapshot.routing.top_substance_choices = tuple(
             entry["name_ro"] or entry["name_en"] for entry in entries
@@ -1273,6 +1285,7 @@ class ConversationService:
                     entry["score"],
                     entry["articles"],
                     entry["pmid"],
+                    entry["measure"],
                 )
             )
         return lines
@@ -1525,9 +1538,17 @@ class ConversationService:
     # The label of a formula: that of level 9's answers and, for the formulas over conditions, that
     # these are laboratory results and no treatment (plan A14).
     def _formula_notice(self, found: MicrobeFormula) -> list[str]:
-        lines = [self._microbe_notice(found["evidence"])]
+        lines = [self._microbe_notice(found["evidence"], found["pubchem"])]
         if found["kind"] in CONDITION_FORMULA_KINDS:
             lines.append(tr("conversation.condition_formula_notice"))
+        if found["minScore"] > 0:
+            lines.append(
+                tr(
+                    "conversation.microbe_formula_threshold",
+                    min=found["minScore"],
+                    count=found["minMicrobes"],
+                )
+            )
         return lines
 
     # A number sent after the formula (the user, 2026-12-19): the numbered microorganisms the formula
@@ -1566,6 +1587,7 @@ class ConversationService:
                     microbe["score"],
                     microbe["articles"],
                     microbe["pmid"],
+                    microbe["measure"],
                 )
                 for position, microbe in enumerate(chosen["microbes"], 1)
             ]

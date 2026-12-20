@@ -36,7 +36,8 @@ sends the same model only the English names of those substances and, in its seco
 evidence phase (plan 2026-12-19) sends PubMed only those substance names with the names and aliases
 of the catalog microorganisms. Its pass per condition (plan
 2026-12-19-formule-antiinflamatoare-si-anticancerigena) sends the model, and then PubMed, only the
-English catalog names of the target conditions (cancers and inflammatory conditions).
+English catalog names of the target conditions (cancers and inflammatory conditions). Its PubChem phase (plan
+2026-12-19-l9-din-pubchem) sends PubChem only the English names of the substances and PubChem's own identifiers.
 
 License: Business Source License 1.1 (non-production use free; production needs a commercial
 agreement). Do not relicense files or add code under incompatible terms.
@@ -470,17 +471,29 @@ aliases for the Windows lock.
   `read_links` drops the scored pairs under `MIN_ARTICLES` (1): a run from before the phase reads as before. An article
   naming both is a gate, never a confirmation (it may test an oil that merely holds the substance), and the chat's label
   says so (`microbe_top_notice_evidence`); entries show `articole: N` and a link to the most relevant article. PubMed
-  costs nothing and writes no cost row. "Cerceteaza formula antibacteriana /
+  costs nothing and writes no cost row. PubChem phase (plan 2026-12-19-l9-din-pubchem, migration `109`, run after
+  the PubMed evidence): `scripts/knowledge_pubchem.py` (`read_pubchem`; client `integrations/pubchem.py`, pure logic
+  `ai/pubchem_effects.py`, storage `ai/pubchem_repository.py`) stores PubChem's answers outside the runs
+  (`pubchem_compounds`, `pubchem_weights`, `pubchem_reads`, `pubchem_assay_reads`, `pubchem_measurements`; asked again
+  after 180 days or with a new catalog hash) and a run's pairs in `pubchem_effects` (state `effect` with a score from
+  the median concentration, or `none`: tested without effect). `read_links` / `read_condition_links` merge them: a
+  measured pair bypasses the PubMed gate and takes the concentration's score, a `none` pair gets score 0 (out of the
+  formulas and tops), a model pair PubChem did not measure is `untested` (still gated); the marker is
+  `measure_label`, shown beside the score. A run that finished the phase has `pubchem_checked` in its counters.
+  Cancers use the reviewed `cancer_cell_lines`; inflammation stays the model's. The other forms of a structure count
+  only for a pair the substance's own compound has no test for, and the label says so. "Cerceteaza formula antibacteriana /
   antifungica / antivirala" (administrator only, `explicit_microbe_formula`; it asks no percent, all the catalog's
   microorganisms of the kind count, 2026-12-18) and `ai/microbe_formula.py` answers without a model, listing by name the
   microorganisms without data. Since 2026-12-19 it counts substances, not products: only substances that act against
-  at least 2 microorganisms of the kind enter (`MIN_MICROBES`); the shortest lists that cover everything are searched
-  exactly (`shortest_lists`, the greedy list when the search passes `SEARCH_STEPS`); each microorganism goes to the
-  chosen substance with the highest score (equal scores: the substance with fewer), and of the shortest lists the one
-  with the highest score sum wins. The answer shows per substance its count, mean score and the 3 products that hold
-  most of it (Latin name, percent), never the microorganisms' names; a number sent afterwards
+  at least `MIN_MICROBES` (2, since 2026-12-20 3) microorganisms of the kind enter; the shortest lists that cover everything are searched
+  exactly (`shortest_lists`, the greedy list when the search passes `SEARCH_STEPS`); since 2026-12-20 a pair with a score of
+  `MIN_SCORE` (5) or less does not count in any formula, a microorganism is not given to one substance (every chosen
+  substance lists all the microorganisms it acts against), and of the shortest lists the one with the highest sum of
+  indices wins, the index of a substance being BACT x NOTA (its microorganisms times its mean score: the sum of its
+  scores). The substances come in the order of their index. The answer shows per substance its count, mean score and
+  the 3 products that hold most of it (Latin name, percent), never the microorganisms' names; a number sent afterwards
   (`top_substance_choices` with `top_substance_formula`, `_route_formula_substance`) computes the formula again and
-  lists, numbered, the microorganisms it gave that substance with their scores, then that substance's top of products.
+  lists, numbered, the microorganisms that substance acts against with their scores, then its top of products.
   Nothing is stored. "Cerceteaza formula antiinflamatoare / anticancerigena" (plan
   2026-12-19-formule-antiinflamatoare-si-anticancerigena.md, migration `107`) is the same computation over catalog
   conditions: the targets are the reviewed list `condition_formula_targets` (376 cancers, 524 inflammatory conditions

@@ -1276,6 +1276,7 @@ export const TEXT_PARAMETERS = {
   "interface.learning_now_step_microbes": [],
   "interface.learning_now_step_microorganisms": [],
   "interface.learning_now_step_evidence": [],
+  "interface.learning_now_step_pubchem": [],
   "interface.learning_now_step_condition_substances": [],
   "interface.learning_now_step_storing": [],
   "interface.learning_now_step_extracting": [],
@@ -1304,6 +1305,12 @@ export const TEXT_PARAMETERS = {
   "interface.learning_warnings_tooltip": [],
   "interface.learning_continue_next": [],
   "interface.learning_continue_next_unavailable": [],
+  "interface.learning_ranking_label": [
+    "level"
+  ],
+  "interface.learning_ranking_tooltip": [],
+  "interface.learning_ranking_kge": [],
+  "interface.learning_ranking_adamic_adar": [],
   "interface.learning_shutdown": [],
   "interface.learning_shutdown_tooltip": [],
   "interface.learning_shutdown_soon": [

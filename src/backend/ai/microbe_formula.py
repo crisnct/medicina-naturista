@@ -1,7 +1,8 @@
 """The antimicrobial formula (plan 2026-12-18-formula-antimicrobiana.md, changed by the user on
 2026-12-19): the shortest list of active substances that covers the catalog's bacteria, fungi or
-viruses, each microorganism through the chosen substance a model says is most potent against it, and
-for each substance the products that hold most of it. The anticancer and the anti-inflammatory
+viruses (pairs scored 5 or less do not count), each chosen substance listing all the microorganisms it
+acts against and coming in the order of its index BACT x NOTA, and for each substance the products that
+hold most of it. The anticancer and the anti-inflammatory
 formulas (plan 2026-12-19-formule-antiinflamatoare-si-anticancerigena.md) are the same computation
 over the target conditions of the catalog and level 9's pass per condition.
 
@@ -13,7 +14,7 @@ evidence, and the answer is labelled so where it is shown.
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from psycopg import Connection
@@ -24,8 +25,14 @@ from backend.ai.substance_microbe_repository import (
     MicrobeSubstanceLink,
     active_run,
     evidence_checked,
+    pubchem_checked,
 )
-from backend.ai.substance_microbe_view import held_condition_links, held_links, read_transaction
+from backend.ai.substance_microbe_view import (
+    held_condition_links,
+    held_links,
+    measure_label,
+    read_transaction,
+)
 from backend.core.contracts import MicrobeFormula, MicrobeFormulaProduct, MicrobeFormulaSubstance
 from backend.core.language import current_language
 
@@ -34,9 +41,13 @@ KINDS = ("bacterium", "fungus", "virus")
 # 2026-12-19-formule-antiinflamatoare-si-anticancerigena.md): the targets are the reviewed list of
 # migration 107 and the links those of level 9's pass per condition.
 CONDITION_KINDS = ("cancer", "inflammation")
-# A substance enters only when it acts against at least this many microorganisms of the kind, and
-# the formula gives every chosen substance at least as many (the user, 2026-12-19).
-MIN_MICROBES = 2
+# A substance enters only when it acts against at least this many microorganisms of the kind (the
+# user, 2026-12-19: 2; 2026-12-20: 3, in every formula). A microorganism only narrower substances act
+# against is left without data.
+MIN_MICROBES = 3
+# Every formula ignores a pair with this score or less: a substance that acts weakly is no formula's
+# choice (the user, 2026-12-20). It is read at answer time, so no level has to run again.
+MIN_SCORE = 5
 # The products shown for a substance: the ones that hold most of it.
 PRODUCTS = 3
 # The search for the shortest lists gives up after this many steps; the greedy list answers then.
@@ -142,50 +153,17 @@ def shortest_lists(cover: Mapping[str, frozenset[int]]) -> list[frozenset[str]]:
     return [greedy]
 
 
-# Each microorganism goes to the chosen substance with the highest score against it; between equal
-# scores to the substance that has fewer so far, so the list stays even where the scores allow. A
-# substance left with fewer than MIN_MICROBES then takes the microorganisms that lose the least
-# score, from substances that keep enough.
-def assign(chosen: Collection[str], scores: Scores) -> dict[int, str]:
-    load: Counter[str] = Counter()
-    given: dict[int, str] = {}
-    tied: list[tuple[int, list[str]]] = []
-    for microbe in sorted(scores):
-        offered = {key: score for key, score in scores[microbe].items() if key in chosen}
-        if not offered:
-            continue
-        top = max(offered.values())
-        best = sorted(key for key, score in offered.items() if score == top)
-        if len(best) == 1:
-            given[microbe] = best[0]
-            load[best[0]] += 1
-        else:
-            tied.append((microbe, best))
-    for microbe, best in sorted(tied, key=lambda item: (len(item[1]), item[0])):
-        key = min(best, key=lambda item: (load[item], item))
-        given[microbe] = key
-        load[key] += 1
-    for key in sorted(chosen):
-        while load[key] < MIN_MICROBES:
-            movable = [
-                microbe
-                for microbe, held in given.items()
-                if held != key and key in scores[microbe] and load[held] > MIN_MICROBES
-            ]
-            if not movable:
-                break
-            moved = min(
-                movable, key=lambda item: (scores[item][given[item]] - scores[item][key], item)
-            )
-            load[given[moved]] -= 1
-            given[moved] = key
-            load[key] += 1
-    return given
+# The index of a substance (the user, 2026-12-20): BACT x NOTA, BACT being all the microorganisms of the
+# kind it acts against (above the threshold, not only the ones the formula "gave" it) and NOTA its mean
+# score against them, which is the sum of its scores. A microorganism is not given to one substance:
+# every chosen substance lists all the microorganisms it acts against.
+def index_of(scores: Sequence[int]) -> int:
+    return sum(scores)
 
 
 # The formula over the usable scores: of the shortest lists that cover every microorganism, the one
-# whose substances all get MIN_MICROBES, then the highest sum of scores, then the most even one, then
-# the names. The substance with the most microorganisms comes first. Pure logic.
+# whose substances have the highest sum of indices, then the names. Every substance keeps all its
+# microorganisms; the one with the highest index comes first. Pure logic.
 def plan_formula(scores: Scores) -> list[Chosen]:
     if not scores:
         return []
@@ -193,25 +171,18 @@ def plan_formula(scores: Scores) -> list[Chosen]:
     for microbe, offered in scores.items():
         for key in offered:
             cover[key].add(microbe)
-    best: tuple[tuple[bool, int, int, list[str]], dict[int, str]] | None = None
+    indices = {
+        key: index_of([scores[microbe][key] for microbe in found]) for key, found in cover.items()
+    }
+    best: tuple[int, list[str]] | None = None
     for chosen in shortest_lists({key: frozenset(found) for key, found in cover.items()}):
-        given = assign(chosen, scores)
-        load = Counter(given.values())
-        order = (
-            any(load[key] < MIN_MICROBES for key in chosen),
-            -sum(scores[microbe][key] for microbe, key in given.items()),
-            max(load.values()),
-            sorted(chosen),
-        )
-        if best is None or order < best[0]:
-            best = (order, given)
+        order = (-sum(indices[key] for key in chosen), sorted(chosen))
+        if best is None or order < best:
+            best = order
     assert best is not None
-    by_substance: dict[str, list[tuple[int, int]]] = defaultdict(list)
-    for microbe, key in sorted(best[1].items()):
-        by_substance[key].append((microbe, scores[microbe][key]))
     return [
-        Chosen(key, tuple(found))
-        for key, found in sorted(by_substance.items(), key=lambda item: (-len(item[1]), item[0]))
+        Chosen(key, tuple((microbe, scores[microbe][key]) for microbe in sorted(cover[key])))
+        for key in sorted(best[1], key=lambda key: (-indices[key], key))
     ]
 
 
@@ -230,6 +201,9 @@ def _empty(kind: str, catalog: int, with_data: int) -> MicrobeFormula:
         "bestMeanScore": 0.0,
         "substances": [],
         "evidence": False,
+        "pubchem": False,
+        "minScore": 0,
+        "minMicrobes": 0,
         "withoutData": [],
     }
 
@@ -275,6 +249,11 @@ def microbe_formula(kind: str) -> MicrobeFormula:
                 for link in held_links(connection, run_id, None, substances_run_id)
                 if link.kind == kind
             ]
+        # A pair with a score of MIN_SCORE or less does not count, in every formula (the user,
+        # 2026-12-20): a microorganism or condition with no other pair is left without data.
+        links = [link for link in links if link.score > MIN_SCORE]
+        wide = Counter(link.substance_key for link in links)
+        links = [link for link in links if wide[link.substance_key] >= MIN_MICROBES]
         strongest: dict[int, int] = {}
         for link in links:
             strongest[link.microorganism_id] = max(
@@ -291,11 +270,17 @@ def microbe_formula(kind: str) -> MicrobeFormula:
         if not links:
             return {**result, "status": "no_data"}
         plan = plan_formula(usable_scores(links))
+        pubchem = pubchem_checked(connection, run_id)
         products = _products(connection, substances_run_id, [item.key for item in plan])
     names = {link.substance_key: _display(link) for link in links}
     microbes = {link.microorganism_id: link.microorganism for link in links}
     pairs = {(link.substance_key, link.microorganism_id): link for link in links}
-    scores = [score for item in plan for score in item.scores]
+    # A microorganism several chosen substances act against counts once, through the strongest.
+    through: dict[int, int] = {}
+    for item in plan:
+        for microbe, score in item.microbes:
+            through[microbe] = max(through.get(microbe, 0), score)
+    scores = list(through.values())
     substances: list[MicrobeFormulaSubstance] = [
         {
             "name": names[item.key],
@@ -305,6 +290,7 @@ def microbe_formula(kind: str) -> MicrobeFormula:
                     "score": score,
                     "articles": pairs[item.key, microbe].articles,
                     "pmid": next(iter(pairs[item.key, microbe].pmids), None),
+                    "measure": measure_label(pairs[item.key, microbe]),
                 }
                 for microbe, score in sorted(
                     item.microbes, key=lambda found: (-found[1], microbes[found[0]].casefold())
@@ -313,10 +299,23 @@ def microbe_formula(kind: str) -> MicrobeFormula:
             "meanScore": _mean(item.scores),
             "products": products.get(item.key, []),
         }
-        for item in sorted(plan, key=lambda item: (-len(item.scores), names[item.key], item.key))
+        # The highest index (BACT x NOTA) first, the mean score deciding between equals (the user,
+        # 2026-12-20); `plan` already has them in that order.
+        for item in sorted(
+            plan,
+            key=lambda item: (
+                -index_of(item.scores),
+                -_mean(item.scores),
+                names[item.key],
+                item.key,
+            ),
+        )
     ]
     return {
         **result,
+        "pubchem": pubchem,
+        "minScore": MIN_SCORE,
+        "minMicrobes": MIN_MICROBES,
         "covered": len(scores),
         "meanScore": _mean(scores),
         "bestMeanScore": _mean(list(strongest.values())),

@@ -447,6 +447,9 @@ export interface SubstanceMicrobeLink {
   score: number;
   // The PubMed articles that name the substance and the microorganism; null when never asked.
   articles?: number | null;
+  // What the laboratory says about the pair (PubChem): the measured concentration and the number of
+  // tests, "tested without effect" or "not tested"; empty for a run without the PubChem phase.
+  measure?: string;
 }
 
 export interface SubstanceMicrobeGroup {
@@ -907,6 +910,8 @@ export interface LearningLevelState {
   // Level 9, once a run went through its evidence phase: the pairs asked of PubMed and those at
   // least one article names; null on the other levels and before such a run.
   pairEvidence?: { checked: number; withArticles: number } | null;
+  // Level 6, once a run finished: the path of its evaluation report, to review; null before.
+  evaluationFile?: string | null;
 }
 
 export interface LearningLoopState {

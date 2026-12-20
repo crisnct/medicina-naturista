@@ -567,11 +567,13 @@ def build_level_five(
         # T6 then votes with the level-6 items and the LBD paths only: the learning window's
         # counters say so, and the admin is told once per published level 6.
         base["kge_unavailable"] = True
-        repository.notify(
-            "kge_scores_missing",
-            {"language": language, "run": level_four.run_id},
-            f"kge_missing:{level_four.run_id}",
-        )
+        # A level 6 the admin ranked by Adamic-Adar trained no KGE: nothing is missing then.
+        if level_four.counters.get("ranking", "kge") == "kge":
+            repository.notify(
+                "kge_scores_missing",
+                {"language": language, "run": level_four.run_id},
+                f"kge_missing:{level_four.run_id}",
+            )
     model = KnowledgeModel(settings, choice)
     dreamer = DreamClient(settings, model.spec.model)
     embedder = _embedder(snapshot.model_name)

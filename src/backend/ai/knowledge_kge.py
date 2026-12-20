@@ -61,13 +61,14 @@ CACHE_KEEP = 3
 #    activity (plan 2026-12-18).
 # 8: every activity a substance was given makes a property edge, whether one answer or both named
 #    it, and a model edge weighs by its answers against the one request level 8 now makes.
-KGE_VERSION = 8
+# 9: batches of 16384 triples and the 1-vs-all scores in bfloat16 (2026-12-20).
+KGE_VERSION = 9
 HELPS = "helps"
 CO_MENTIONED = "co_mentioned"
-# What one training needs on the GPU: on L3 run 52 (16,600 nodes, 91,000 triples, 2026-12-07)
-# torch reserved 0.42 GB at most, the CUDA context ~0.5 GB more; the rest is a margin for a larger
-# graph. Three seeds took 335 s on an RTX 3500 Ada.
-VRAM_NEEDED_GB = 1.5
+# What one training needs on the GPU: with batches of 16384 the 1-vs-all scores dominate. A
+# synthetic step on 23,400 nodes (2026-12-20) peaked at 5.25 GB allocated (bfloat16), the CUDA
+# context takes ~0.5 GB more; the rest is a margin for the triples and a larger graph.
+VRAM_NEEDED_GB = 7.0
 # The pairs at the top of the KGE ranking that count as a KGE convergence (6.3, point 6).
 CONVERGENCE_TOP = 200
 # The explanation of a pair: its closest neighbours that help with the condition, and the terms
@@ -347,15 +348,16 @@ def _terms(graph: Graph, product: str) -> set[str]:
 
 def neighbours(
     graph: Graph,
-    cosine: np.ndarray,
+    cosine: np.ndarray | None,
     product: str,
     condition: str,
     anchored: Callable[[LbdEdge], bool] = lambda edge: True,
 ) -> list[Neighbour]:
     """The NEIGHBOURS products closest to `product` (cosine averaged over the seeds) with an
-    anchored positive edge to `condition`, closest first."""
+    anchored positive edge to `condition`, closest first. Without the cosine (a level 6 run
+    ranked by Adamic-Adar trains no KGE) there are none."""
     row = graph.products.at.get(product)
-    if row is None:
+    if row is None or cosine is None:
         return []
     own = _terms(graph, product)
     found: list[Neighbour] = []

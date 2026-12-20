@@ -2376,9 +2376,9 @@ p.source-important {
 /* Levels 8 and 9: what the cloud model's requests cost, under the name, in the same quiet size. */
 .learning-level-cost { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--nature-muted); font-variant-numeric: tabular-nums; }
 /* The status column keeps room to read: the others do not take all the width. */
-.learning-table-levels tbody tr > :nth-child(2) { width: 185px; min-width: 175px; }
+.learning-table-levels tbody tr > :nth-child(2) { width: 24%; min-width: 0; }
 /* Wide enough for "L0" and its label on one line. */
-.learning-table-levels tbody .learning-level-cell { width: 150px; min-width: 150px; }
+.learning-table-levels tbody .learning-level-cell { width: 20%; min-width: min-content; }
 /* The status label sits on the same line as the level number, with a gap; the name goes under them. */
 .learning-level-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-bottom: 4px; }
 .learning-level-cell .learning-status { margin: 0; }
@@ -2490,7 +2490,7 @@ p.source-important {
 .learning-outdated { display: block; white-space: pre-line; font-size: 12px; color: var(--nature-warning); }
 .learning-languages { margin: 4px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--nature-muted); }
 /* The progress column is wide, growing into the status column. */
-.learning-progress-column { min-width: 190px; }
+.learning-progress-column { width: 28%; min-width: 0; }
 .learning-progress {
     display: block;
     width: 100%;
@@ -2533,8 +2533,10 @@ p.source-important {
 /* The dataset column: the size the next start runs on, with its estimated time. */
 .learning-dataset select,
 .learning-dataset-inline select {
-    /* One width for every level, whatever its longest option. */
-    width: 140px;
+    /* It follows its cell, whatever its longest option, so it never sticks out of the card. */
+    width: 100%;
+    max-width: 200px;
+    box-sizing: border-box;
     min-height: 32px;
     padding: 4px 6px;
     border: 1px solid #899f94;
@@ -2558,7 +2560,6 @@ p.source-important {
     .admin-learning .learning-table-wrap { overflow-x: auto; }
     .learning-table { font-size: 12px; }
     .learning-table th, .learning-table td { padding: 6px 3px; }
-    .learning-dataset-inline select { width: 110px; }
     .learning-progress-column { width: auto; }
     .learning-command { padding: 4px 8px; }
 }
@@ -2579,7 +2580,7 @@ p.source-important {
 /* The warnings button sits a little lower, under the start button. */
 .learning-command-warnings { display: flex; width: max-content; margin-top: 12px; }
 /* The command column keeps the width of the dataset choice; the room left goes to the progress column. */
-.learning-table-levels .learning-command-cell { width: 155px; }
+.learning-table-levels .learning-command-cell { width: 28%; }
 .learning-resume { margin: 6px 0 0; color: var(--nature-primary); font-size: 12px; font-weight: 600; }
 .learning-command:hover:not(:disabled) { background: var(--nature-soft); }
 .learning-command-stop { border-color: var(--nature-danger); color: var(--nature-danger); }

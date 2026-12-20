@@ -488,6 +488,9 @@ class LevelState(TypedDict):
     # Level 9, once a run finished its evidence phase: the pairs asked of PubMed and those at least
     # one article names; None on the other levels and before such a run.
     pairEvidence: PairEvidenceState | None
+    # Level 6, once a run finished: the path of the evaluation report written for the admin to
+    # review (counters.evaluation_file); None on the other levels and before such a run.
+    evaluationFile: str | None
 
 
 # The loop of level 7 (plan 2026-12-08, 6): no time left, its figures instead.
@@ -1219,6 +1222,18 @@ def _pair_evidence(level: int, runs: Sequence[KnowledgeRun | None]) -> PairEvide
     return None
 
 
+# The evaluation report of level 6's newest run that wrote one (the newest run first, then the
+# published one: a run in work has none yet).
+def _evaluation_file(level: int, runs: Sequence[KnowledgeRun | None]) -> str | None:
+    if level != LINKS_LEVEL:
+        return None
+    for run in runs:
+        found = run.counters.get("evaluation_file") if run is not None else None
+        if isinstance(found, str) and found:
+            return found
+    return None
+
+
 def _last_run_cost(
     level: int, run: KnowledgeRun | None, snapshot: LearningSnapshot
 ) -> float | None:
@@ -1387,6 +1402,7 @@ def learning_state(
                     level, latest.get((level, built_in[0])) if built_in else None, snapshot
                 ),
                 "pairEvidence": _pair_evidence(level, [*level_latest, *level_active]),
+                "evaluationFile": _evaluation_file(level, [*level_latest, *level_active]),
             }
         )
     return {

@@ -278,6 +278,8 @@ class VllmRuntime:
     # only when there is one). `caution` asks level 2 for the product warnings instead of its safety
     # lists (sent only when true). `shutdown` is the admin's "shut the computer down when the
     # learning ends" box at this start, always sent: it replaces the agent's earlier value.
+    # `ranking` is level 6's choice, the KGE or "adamic_adar" (sent only when it is not the KGE; the
+    # agent takes the KGE when a start of level 6 carries none).
     def start_knowledge(
         self,
         levels: Sequence[int],
@@ -285,6 +287,7 @@ class VllmRuntime:
         sizes: Mapping[int, int] | None = None,
         caution: bool = False,
         shutdown: bool = False,
+        ranking: str = "kge",
     ) -> None:
         with self._knowledge_lock:
             busy = self._active_report is not None or self._colibri_report_running
@@ -295,6 +298,8 @@ class VllmRuntime:
                 body["confirm_removal"] = True
             if caution:
                 body["caution"] = True
+            if ranking != "kge":
+                body["ranking"] = ranking
             if sizes:
                 body["sizes"] = {str(level): size for level, size in sizes.items()}
             self._agent("POST", "/knowledge/start", body, timeout=_KNOWLEDGE_TIMEOUT)

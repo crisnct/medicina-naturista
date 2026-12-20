@@ -468,7 +468,7 @@ knowledge_ancestors_empty = "This item has no underlying knowledge."
 knowledge_fragment_missing = "The excerpt is no longer in the index."
 knowledge_quote_legend = "Quote of the claim"
 hero_title_emphasis = "Moș Cuișor"
-hero_assistant_label = "AI assistant. Not a doctor."
+hero_assistant_label = "Your virtual guide to the world of natural remedies"
 # Parameters: count
 hero_document_count = "{count} documents"
 hero_assistant_name = "Grandpa Cuișor"
@@ -926,6 +926,7 @@ learning_now_step_activities = "noting what each substance does"
 learning_now_step_microbes = "noting each substance's microorganisms"
 learning_now_step_microorganisms = "noting each microorganism's substances"
 learning_now_step_evidence = "searching PubMed for the articles that name each pair"
+learning_now_step_pubchem = "reading the laboratory measurements of PubChem for each substance"
 learning_now_step_condition_substances = "noting each target condition's substances (cancers and inflammatory conditions)"
 learning_now_step_storing = "writing the results"
 learning_now_step_extracting = "reading the passages"
@@ -954,6 +955,10 @@ learning_warnings = "Warnings"
 learning_warnings_tooltip = "Recomputes and publishes the product warnings of the active positive ranking (no model, a few seconds)"
 learning_continue_next = "Continue learning the next levels when it finishes"
 learning_continue_next_unavailable = "Available while a level learns and a working level follows it."
+learning_ranking_label = "Ranking for {level}"
+learning_ranking_tooltip = "What picks level 6's new hypotheses: KGE trains a model on the GPU (a few hours), Adamic-Adar trains nothing and has no KGE neighbours in the explanations. It applies at the next start."
+learning_ranking_kge = "KGE (ComplEx)"
+learning_ranking_adamic_adar = "Adamic-Adar"
 learning_shutdown = "Shut down the computer when the learning ends"
 learning_shutdown_tooltip = "Counts only when the last level started ends, finished or failed. If you stop the running level yourself, the computer does not shut down."
 learning_shutdown_soon = "The learning has ended. The computer shuts down in {time}. Untick to cancel."
@@ -1342,6 +1347,13 @@ microbe_kind_virus = "virus"
 microbe_top_title = "### Top {count} active substances against {name} ({kind})"
 microbe_top_notice = "An AI model's knowledge, unverified; the score is the model's rating of laboratory results, not a recommendation."
 microbe_top_notice_evidence = "An AI model's knowledge; the score is the model's rating of laboratory results, not a recommendation. For every pair at least one PubMed article names both the substance and the microorganism, which does not mean that the article confirms the effect."
+microbe_top_notice_pubchem = "Pairs marked as laboratory results have a score from concentrations measured on the isolated substance and published in articles (PubChem), which is not a treatment. Pairs marked as not tested are an AI model's knowledge, unverified, held to a PubMed article that names both the substance and the microorganism, which does not mean that the article confirms the effect."
+# Parameters: concentration, count, unit
+pubchem_measured = "laboratory: {concentration} {unit}, {count} tests"
+# Parameters: cid
+pubchem_other_form = " (on another form of the structure, PubChem {cid})"
+pubchem_no_effect = "tested in the laboratory, no effect"
+pubchem_untested = "not tested in the laboratory (named by an AI model)"
 # Parameters: articles
 microbe_entry_articles = " · articles: {articles}"
 # Parameters: count, requested
@@ -1372,7 +1384,9 @@ microbe_formula_title = "### The {label} formula, researched"
 # Parameters: catalog, covered, kinds, substances, with_data
 microbe_formula_summary = "{kinds} in the catalog: {catalog}. With data in level L9: {with_data}. Covered: {covered}. Active substances in the formula: {substances}."
 # Parameters: best, mean
-microbe_formula_mean = "Mean score of the formula: {mean}/10 (the best possible: {best}/10)."
+# Parameters: count, min
+microbe_formula_threshold = "Only pairs with a score above {min}/10 count, and only substances that act against at least {count} microorganisms or conditions of the same category; what is left without such a substance goes to \"without data\"."
+microbe_formula_mean ="Mean score of the formula: {mean}/10 (the best possible: {best}/10)."
 # Parameters: count, kinds, mean, name, position, products
 microbe_formula_entry = "**{position}. {name}** - ({kinds}: {count}, mean score {mean}/10) - {products}"
 # Parameters: amount, latin, name, substance

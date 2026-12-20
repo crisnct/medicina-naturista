@@ -4009,3 +4009,307 @@ description: chronological action log per session, consolidated weekly
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
+
+## Session: 2026-12-20 06:49
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-20 06:52
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 06:54 | Session end: 15 writes across 9 files (108_substance_synonyms.sql, herb_substances.py, herb_substance_repository.py, knowledge_substances_build.py, substance_microbes.py) | 13 reads | ~32686 tok |
+| 06:54 | Session end: 28 writes across 3 files (probe_pubchem.py, 2026-12-19-l9-din-pubchem.md, measure.py) | 4 reads | ~35131 tok |
+| 06:57 | Created src/backend/integrations/pubchem.py | — | ~2594 |
+| 06:58 | Created src/backend/ai/pubchem_effects.py | — | ~3477 |
+| 06:58 | Created src/backend/ai/pubchem_repository.py | — | ~3414 |
+| 06:59 | Edited src/backend/ai/pubchem_repository.py | modified _insert() | ~36 |
+| 06:59 | Edited src/backend/ai/pubchem_repository.py | 2→2 lines | ~16 |
+| 06:59 | Edited src/backend/ai/pubchem_repository.py | — | ~0 |
+| 06:59 | Edited src/backend/ai/pubchem_repository.py | inline fix | ~13 |
+| 06:59 | Edited src/backend/ai/pubchem_effects.py | 13→11 lines | ~170 |
+| 06:59 | Edited src/backend/ai/pubchem_effects.py | modified candidate_tests() | ~270 |
+| 07:00 | Edited src/backend/ai/pubchem_repository.py | 6→7 lines | ~24 |
+| 07:00 | Edited src/backend/ai/pubchem_repository.py | 2→2 lines | ~24 |
+| 07:00 | Edited src/backend/ai/pubchem_repository.py | 4→7 lines | ~108 |
+| 07:00 | Edited src/backend/ai/pubchem_repository.py | 8→8 lines | ~116 |
+| 07:00 | Edited src/backend/ai/pubchem_repository.py | inline fix | ~20 |
+| 07:00 | Edited src/backend/migrations/109_pubchem_effects.sql | 2→3 lines | ~29 |
+| 07:00 | Created src/scripts/knowledge_pubchem.py | — | ~3415 |
+| 07:00 | Edited src/backend/ai/pubchem_effects.py | modified candidate_tests() | ~24 |
+| 07:00 | Edited src/backend/ai/pubchem_effects.py | modified find() | ~148 |
+| 07:00 | Edited src/backend/ai/pubchem_repository.py | 5→6 lines | ~22 |
+| 07:00 | Edited src/backend/ai/pubchem_repository.py | 5→7 lines | ~106 |
+| 07:01 | Edited src/backend/ai/pubchem_repository.py | expanded (+6 lines) | ~158 |
+| 07:01 | Edited src/backend/migrations/109_pubchem_effects.sql | 2→3 lines | ~27 |
+| 07:01 | Edited src/scripts/knowledge_pubchem.py | inline fix | ~15 |
+| 07:01 | Edited src/scripts/knowledge_pubchem.py | inline fix | ~16 |
+| 07:01 | Edited src/scripts/knowledge_pubchem.py | 24→26 lines | ~248 |
+| 07:01 | Edited src/scripts/knowledge_pubchem.py | 2→3 lines | ~20 |
+| 07:01 | Edited src/scripts/knowledge_pubchem.py | inline fix | ~24 |
+| 07:01 | Edited src/scripts/knowledge_pubchem.py | 1→6 lines | ~34 |
+| 07:02 | Edited src/scripts/knowledge_microbes_build.py | modified PubChem() | ~324 |
+| 07:02 | Edited src/scripts/knowledge_microbes_build.py | 2→6 lines | ~76 |
+| 07:02 | Edited src/scripts/knowledge_microbes_build.py | 1→2 lines | ~30 |
+| 07:02 | Edited src/scripts/knowledge_microbes_build.py | 3→4 lines | ~30 |
+| 07:02 | Edited src/scripts/knowledge_microbes_build.py | added 1 import(s) | ~42 |
+| 07:02 | Edited src/scripts/knowledge_microbes_build.py | added 1 import(s) | ~37 |
+| 07:02 | Edited src/scripts/knowledge_microbes_build.py | modified phase() | ~116 |
+| 07:02 | Edited src/backend/ai/substance_microbe_repository.py | modified evidence_checked() | ~599 |
+| 07:02 | Edited src/backend/ai/substance_microbe_repository.py | added 1 condition(s) | ~498 |
+| 07:02 | Edited src/backend/ai/substance_microbe_repository.py | 12→16 lines | ~237 |
+| 07:02 | Edited src/backend/ai/substance_microbe_repository.py | added 1 condition(s) | ~618 |
+| 07:02 | Edited src/backend/ai/substance_microbe_repository.py | added 2 import(s) | ~138 |
+
+## Session: 2026-12-20 07:03
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 07:03 | Edited src/backend/core/contracts.py | modified pair() | ~94 |
+| 07:03 | Edited src/backend/core/contracts.py | 5→8 lines | ~97 |
+| 07:03 | Edited src/backend/core/contracts.py | modified MicrobeFormulaSubstance() | ~39 |
+| 07:03 | Edited src/backend/core/contracts.py | 2→4 lines | ~53 |
+| 07:03 | Edited src/backend/resources/texts.ro.toml | "Asistent AI. Nu este medi" → "Ghidul tău virtual în lum" | ~20 |
+| 07:03 | Edited src/backend/resources/texts.en.toml | "AI assistant. Not a docto" → "Your virtual guide to the" | ~21 |
+| 07:03 | Edited src/backend/ai/substance_microbe_view.py | modified MicrobeGroup() | ~76 |
+| 07:03 | Edited src/backend/ai/substance_microbe_view.py | modified measure_label() | ~326 |
+| 07:03 | Edited src/backend/ai/substance_microbe_view.py | 3→8 lines | ~69 |
+| 07:03 | Edited src/backend/ai/substance_microbe_view.py | expanded (+6 lines) | ~72 |
+| 07:03 | Edited src/backend/ai/substance_microbe_view.py | 4→5 lines | ~78 |
+| 07:03 | Edited src/backend/ai/substance_microbe_view.py | 4→5 lines | ~35 |
+| 07:03 | Edited src/backend/ai/substance_microbe_view.py | 9→11 lines | ~133 |
+| 07:03 | Edited src/backend/ai/substance_microbe_view.py | 3→4 lines | ~24 |
+| 07:03 | Edited src/backend/ai/substance_microbe_view.py | 7→11 lines | ~65 |
+| 07:03 | Edited src/backend/ai/microbe_formula.py | added 1 condition(s) | ~195 |
+| 07:04 | Edited src/backend/ai/microbe_formula.py | modified plan_formula() | ~38 |
+| 07:04 | Edited src/backend/ai/microbe_formula.py | 2→2 lines | ~25 |
+| 07:04 | Edited src/backend/ai/microbe_formula.py | 1→5 lines | ~66 |
+| 07:04 | Edited src/backend/ai/microbe_formula.py | 2→3 lines | ~48 |
+| 07:04 | Edited src/backend/ai/microbe_formula.py | 3→4 lines | ~26 |
+| 07:04 | Edited src/backend/ai/microbe_formula.py | 2→3 lines | ~23 |
+| 07:04 | Edited src/backend/ai/microbe_formula.py | expanded (+7 lines) | ~82 |
+| 07:04 | Edited src/backend/core/conversation.py | one() → pair() | ~398 |
+| 07:04 | Edited src/backend/core/conversation.py | 3→3 lines | ~42 |
+| 07:04 | Edited src/backend/core/conversation.py | 4→5 lines | ~48 |
+| 07:04 | Edited src/backend/core/conversation.py | 3→4 lines | ~39 |
+| 07:04 | Edited src/backend/core/conversation.py | inline fix | ~22 |
+| 07:04 | Edited src/frontend/api/types.ts | modified pair() | ~83 |
+| 07:04 | Edited src/frontend/components/SubstanceMicrobePanel.tsx | 1→2 lines | ~39 |
+| 07:04 | Edited src/frontend/components/LearningNoticeBanner.tsx | CSS: pubchem | ~39 |
+| 07:05 | Edited src/backend/resources/texts.en.toml | expanded (+8 lines) | ~222 |
+| 07:05 | Edited src/backend/resources/texts.ro.toml | expanded (+8 lines) | ~218 |
+| 07:05 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~48 |
+| 07:05 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~50 |
+| 07:05 | Edited src/backend/core/text_contract.py | 1→6 lines | ~90 |
+| 07:05 | Edited src/backend/core/text_contract.py | 1→2 lines | ~27 |
+| 07:05 | Edited src/backend/core/text_contract.py | inline fix | ~12 |
+| 07:05 | Edited src/backend/resources/texts.en.toml | 2→1 lines | ~5 |
+| 07:05 | Edited src/backend/resources/texts.ro.toml | 2→1 lines | ~5 |
+| 07:05 | Edited src/backend/ai/substance_microbe_view.py | inline fix | ~15 |
+| 07:05 | Edited src/backend/ai/substance_microbes.py | 2→4 lines | ~72 |
+| 07:06 | Edited src/scripts/kge_worker.py | 2→4 lines | ~68 |
+| 07:06 | Edited src/scripts/kge_worker.py | modified autocast() | ~45 |
+| 07:06 | Edited src/scripts/kge_worker.py | inline fix | ~11 |
+| 07:06 | Edited src/scripts/kge_worker.py | inline fix | ~25 |
+| 07:07 | Edited src/scripts/kge_worker.py | 2→2 lines | ~54 |
+| 07:07 | Edited src/backend/ai/knowledge_kge.py | 2→3 lines | ~29 |
+| 07:07 | Edited src/backend/ai/knowledge_kge.py | 4→4 lines | ~84 |
+<!-- session:ODMwNGYzNDYtNmM3OS00MDMyLTg0YWEtNzM3OGY2YWE0MWQ0 -->
+| 2026-12-20T05:08:37.630Z | KGE trainer (L6) switched to batch 16384 with bf16 scores, KGE_VERSION 9, VRAM_NEEDED_GB 7.0; synthetic timing showed ~2.2x, not run on real data | src/scripts/kge_worker.py,src/backend/ai/knowledge_kge.py,.wolf/agent-memory/l6_links.md | ruff check and format pass; no tests, no training run |
+| 07:09 | Edited README.md | modified counted() | ~770 |
+| 07:09 | Edited AGENTS.md | 2→3 lines | ~60 |
+| 07:10 | Edited AGENTS.md | modified phase() | ~336 |
+| 07:10 | Edited .claude/rules/learning-levels.md | 1→6 lines | ~158 |
+| 07:10 | Edited aiPlans/2026-12-19-l9-din-pubchem.md | 1→2 lines | ~74 |
+| 07:12 | Edited src/backend/ai/knowledge_lbd.py | 3→6 lines | ~93 |
+| 07:12 | Edited src/backend/ai/knowledge_lbd.py | inline fix | ~21 |
+| 07:12 | Edited src/backend/ai/knowledge_lbd.py | modified ranked_by() | ~92 |
+| 07:12 | Edited src/backend/ai/knowledge_l4.py | 3→3 lines | ~49 |
+| 07:12 | Edited src/backend/ai/knowledge_kge.py | modified neighbours() | ~151 |
+| 07:12 | Edited src/scripts/knowledge_level_four.py | 5→9 lines | ~118 |
+| 07:12 | Edited src/scripts/knowledge_level_four.py | 3→5 lines | ~88 |
+| 07:12 | Edited src/scripts/knowledge_level_four.py | expanded (+7 lines) | ~60 |
+| 07:12 | Edited src/scripts/knowledge_level_four.py | 2→3 lines | ~22 |
+| 07:13 | Edited src/scripts/knowledge_level_four.py | 22→25 lines | ~330 |
+| 07:13 | Edited src/scripts/knowledge_level_four.py | 4→6 lines | ~72 |
+| 07:13 | Edited src/scripts/knowledge_level_four.py | inline fix | ~22 |
+| 07:13 | Edited src/scripts/knowledge_level_four.py | 2→7 lines | ~106 |
+| 07:13 | Edited src/scripts/knowledge_level_four.py | inline fix | ~27 |
+| 07:13 | Edited src/scripts/knowledge_level_four.py | added 1 import(s) | ~25 |
+| 07:13 | Edited src/scripts/knowledge_level_five.py | 6→8 lines | ~113 |
+| 07:13 | Edited src/scripts/build_knowledge.py | expanded (+7 lines) | ~90 |
+| 07:13 | Edited src/scripts/build_knowledge.py | expanded (+6 lines) | ~94 |
+| 07:13 | Edited src/scripts/build_knowledge.py | 3→6 lines | ~93 |
+| 07:13 | Edited src/scripts/llm_host_agent.py | modified 6() | ~48 |
+| 07:13 | Edited src/scripts/llm_host_agent.py | 2→4 lines | ~57 |
+| 07:13 | Edited src/scripts/llm_host_agent.py | modified running() | ~94 |
+| 07:13 | Edited src/scripts/llm_host_agent.py | 2→4 lines | ~55 |
+| 07:13 | Edited src/scripts/llm_host_agent.py | modified parse_knowledge() | ~38 |
+| 07:13 | Edited src/scripts/llm_host_agent.py | 8→10 lines | ~102 |
+| 07:13 | Edited src/scripts/llm_host_agent.py | modified isinstance() | ~127 |
+| 07:14 | Edited src/backend/ai/model_runtime.py | modified start_knowledge() | ~150 |
+| 07:14 | Edited src/backend/ai/model_runtime.py | 3→5 lines | ~46 |
+| 07:14 | Edited src/backend/ai/learning_control.py | 4→5 lines | ~46 |
+| 07:14 | Edited src/backend/ai/learning_control.py | 4→5 lines | ~36 |
+| 07:14 | Edited src/backend/core/contracts.py | modified set_shutdown() | ~41 |
+| 07:14 | Edited src/backend/web/main.py | 2→4 lines | ~84 |
+| 07:14 | Edited src/backend/web/main.py | 6→7 lines | ~33 |
+| 07:14 | Edited src/frontend/api/client.ts | 11→13 lines | ~206 |
+| 07:14 | Edited src/frontend/hooks/useLearning.ts | 4→4 lines | ~110 |
+| 07:14 | Edited src/frontend/components/LearningControl.tsx | CSS: RANKINGS, kge, adamic_adar | ~148 |
+| 07:14 | Edited src/frontend/components/LearningControl.tsx | added error handling | ~181 |
+| 07:14 | Edited src/frontend/components/LearningControl.tsx | CSS: ranking, onRanking, ranking | ~98 |
+| 07:14 | Edited src/frontend/components/LearningControl.tsx | CSS: level | ~222 |
+| 07:14 | Edited src/frontend/components/LearningControl.tsx | 6→7 lines | ~139 |
+| 07:14 | Edited src/frontend/components/LearningControl.tsx | 3→3 lines | ~19 |
+| 07:14 | Edited src/frontend/components/LearningControl.tsx | 3→4 lines | ~71 |
+| 07:15 | Edited src/backend/resources/texts.ro.toml | 1→5 lines | ~113 |
+| 07:15 | Edited src/backend/resources/texts.en.toml | 1→5 lines | ~111 |
+| 07:15 | Edited src/frontend/components/LearningControl.tsx | 4→4 lines | ~47 |
+| 07:21 | Edited src/frontend/styles.css | modified card() | ~241 |
+| 07:21 | Edited src/frontend/styles.css | CSS: min-width | ~34 |
+<!-- session:ZTU5MWFlMmUtMmJhYy00YWYyLWEwNjEtNmUxZjI3ZWI5ZWQ1 -->
+| 2026-12-20T05:21:26.372Z | hero_assistant_label RO/EN changed to the new tagline (values only); admin learning table: added container rule 561-780px so level table fits its card | src/backend/resources/texts.ro.toml,src/backend/resources/texts.en.toml,src/frontend/styles.css | not rendered: admin page needs login; DB checked, no run active |
+| 07:21 | Edited src/frontend/styles.css | — | ~0 |
+| 07:21 | Edited src/frontend/styles.css | inline fix | ~22 |
+| 07:21 | Edited src/frontend/styles.css | inline fix | ~26 |
+| 07:21 | Edited src/frontend/styles.css | inline fix | ~16 |
+| 07:21 | Edited src/frontend/styles.css | inline fix | ~18 |
+| 07:21 | Edited src/frontend/styles.css | CSS: max-width, box-sizing | ~47 |
+| 07:21 | Edited src/frontend/styles.css | — | ~0 |
+| 07:27 | Session end: 11 writes across 3 files (texts.ro.toml, texts.en.toml, styles.css) | 0 reads | ~447 tok |
+| 07:27 | Session end: 85 writes across 22 files (pubchem.py, pubchem_effects.py, pubchem_repository.py, 109_pubchem_effects.sql, knowledge_pubchem.py) | 2 reads | ~29304 tok |
+| 07:27 | Session end: 52 writes across 17 files (kge_worker.py, knowledge_kge.py, knowledge_lbd.py, knowledge_l4.py, knowledge_level_four.py) | 5 reads | ~4419 tok |
+| 07:55 | Edited src/backend/ai/knowledge_l4.py | modified prompt_sha256() | ~279 |
+| 07:55 | Edited src/scripts/knowledge_level_four.py | modified method_sha256() | ~289 |
+| 07:55 | Edited src/scripts/knowledge_level_four.py | 1→2 lines | ~41 |
+| 07:55 | Edited src/scripts/knowledge_level_four.py | 2→3 lines | ~18 |
+| 07:56 | Edited architecture/l6-temporary-graph.drawio | 2→2 lines | ~148 |
+| 07:56 | Edited architecture/l6-temporary-graph.drawio | 2→2 lines | ~100 |
+| 07:56 | Edited architecture/l6-temporary-graph.drawio | inline fix | ~22 |
+| 07:56 | Edited architecture/l6-temporary-graph.drawio | 2→2 lines | ~142 |
+| 07:56 | Edited architecture/l6-temporary-graph.drawio | inline fix | ~15 |
+| 07:56 | Edited architecture/README.md | inline fix | ~44 |
+| 08:05 | Edited src/scripts/knowledge_level_four.py | modified write_evaluation_report() | ~790 |
+| 08:05 | Edited src/scripts/knowledge_level_four.py | 1→2 lines | ~50 |
+| 08:05 | Edited src/scripts/knowledge_level_four.py | 4→6 lines | ~89 |
+| 08:05 | Edited src/scripts/knowledge_level_four.py | 1→6 lines | ~41 |
+| 08:06 | Edited src/backend/core/learning.py | 3→6 lines | ~74 |
+| 08:06 | Edited src/backend/core/learning.py | modified _evaluation_file() | ~164 |
+| 08:06 | Edited src/backend/core/learning.py | 2→3 lines | ~55 |
+| 08:06 | Edited src/frontend/api/types.ts | 2→4 lines | ~56 |
+| 08:06 | Edited src/frontend/components/LearningControl.tsx | CSS: 6, overflowWrap | ~99 |
+| 08:17 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~27 |
+| 08:17 | Edited src/frontend/components/LearningControl.tsx | CSS: sentence, pubchem | ~70 |
+| 09:13 | Edited src/backend/integrations/pubchem.py | modified _call() | ~407 |
+| 09:13 | Edited src/backend/integrations/pubchem.py | modified _busy() | ~368 |
+| 09:13 | Edited src/backend/integrations/pubchem.py | 6→2 lines | ~12 |
+| 09:13 | Edited src/backend/integrations/pubchem.py | added 2 import(s) | ~22 |
+| 09:18 | Edited src/backend/integrations/pubchem.py | 6→2 lines | ~26 |
+| 09:19 | Edited src/backend/integrations/pubchem.py | modified _send() | ~189 |
+| 09:19 | Edited src/backend/integrations/pubchem.py | 1→5 lines | ~69 |
+| 09:19 | Edited src/backend/integrations/pubchem.py | modified tests() | ~135 |
+| 09:19 | Edited src/scripts/knowledge_pubchem.py | 7→11 lines | ~133 |
+| 09:19 | Edited src/scripts/knowledge_pubchem.py | modified _read_lists() | ~175 |
+| 09:19 | Edited src/scripts/knowledge_pubchem.py | 3→4 lines | ~78 |
+| 09:19 | Edited src/scripts/knowledge_pubchem.py | 2→4 lines | ~27 |
+| 09:19 | Edited src/scripts/knowledge_pubchem.py | 4→1 lines | ~23 |
+| 09:19 | Edited src/scripts/knowledge_pubchem.py | modified _save_lists() | ~97 |
+| 10:20 | Edited src/backend/ai/pubchem_effects.py | modified is_concentration() | ~155 |
+| 10:20 | Edited src/backend/ai/pubchem_effects.py | added 1 condition(s) | ~50 |
+| 10:20 | Edited src/scripts/knowledge_pubchem.py | added 1 condition(s) | ~56 |
+| 10:20 | Edited src/scripts/knowledge_pubchem.py | 2→3 lines | ~18 |
+
+## Session: 2026-12-20 10:26
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:33 | Created aiWork/oils_group_7.jsonl | — | ~821 |
+| 10:34 | Created aiWork/oils_group_6.jsonl | — | ~395 |
+| 10:34 | Created aiWork/oils_group_4.jsonl | — | ~643 |
+| 10:34 | Edited aiWork/oils_group_4.jsonl | inline fix | ~6 |
+| 10:34 | Created aiWork/oils_group_3.jsonl | — | ~936 |
+| 10:35 | Created aiWork/oils_group_2.jsonl | — | ~562 |
+| 10:35 | Created aiWork/oils_group_5.jsonl | — | ~593 |
+| 10:35 | Created aiWork/oils_group_8.jsonl | — | ~750 |
+| 10:35 | Created aiWork/oils_group_1.jsonl | — | ~1068 |
+| 10:39 | Created aiWork/oils_group_9.jsonl | — | ~625 |
+| 10:40 | Created aiPlans/essential_oils_missing.jsonl | — | ~5624 |
+| 11:12 | Created aiWork/oils_round2_tz.jsonl | — | ~351 |
+| 11:12 | Created aiWork/oils_round2_c.jsonl | — | ~402 |
+| 11:13 | Created aiWork/oils_round2_dg.jsonl | — | ~204 |
+| 11:13 | Edited aiPlans/essential_oils_missing.jsonl | expanded (+30 lines) | ~927 |
+| 11:26 | Edited src/backend/ai/microbe_formula.py | modified count() | ~110 |
+| 11:26 | Edited src/backend/ai/microbe_formula.py | 2→6 lines | ~86 |
+| 11:26 | Edited src/backend/ai/microbe_formula.py | 2→3 lines | ~36 |
+| 11:26 | Edited src/backend/ai/microbe_formula.py | 2→3 lines | ~22 |
+| 11:26 | Edited src/backend/ai/microbe_formula.py | 1→4 lines | ~73 |
+| 11:26 | Edited src/backend/core/contracts.py | 2→4 lines | ~58 |
+| 11:26 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~47 |
+| 11:26 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~43 |
+| 11:26 | Edited src/backend/core/text_contract.py | 1→2 lines | ~33 |
+| 11:26 | Edited src/backend/core/conversation.py | 2→4 lines | ~72 |
+| 11:31 | Edited src/backend/ai/microbe_formula.py | count() → formula() | ~166 |
+| 11:31 | Edited src/backend/ai/microbe_formula.py | inline fix | ~9 |
+| 11:31 | Edited src/backend/ai/microbe_formula.py | 2→2 lines | ~55 |
+| 11:39 | Created aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | — | ~2900 |
+| 11:47 | Edited src/backend/ai/microbe_formula.py | modified index_of() | ~450 |
+| 11:47 | Edited src/backend/ai/microbe_formula.py | reduced (-7 lines) | ~19 |
+| 11:47 | Edited src/backend/ai/microbe_formula.py | 2→7 lines | ~90 |
+| 11:48 | Edited src/backend/ai/microbe_formula.py | 7→12 lines | ~116 |
+| 11:48 | Edited AGENTS.md | 6→8 lines | ~228 |
+| 11:48 | Edited src/backend/ai/microbe_formula.py | 2→3 lines | ~64 |
+| 11:57 | Created aiWork/verify_3.jsonl | — | ~2371 |
+| 11:57 | Created aiWork/verify_4.jsonl | — | ~2741 |
+| 11:58 | Created aiWork/verify_6.jsonl | — | ~2292 |
+| 11:58 | Created aiWork/verify_2.jsonl | — | ~2537 |
+| 11:58 | Created aiWork/verify_1.jsonl | — | ~2750 |
+| 11:58 | Created aiWork/verify_5.jsonl | — | ~2628 |
+| 12:00 | Created aiPlans/essential_oils_missing.jsonl | — | ~6486 |
+| 12:00 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 226 → 225 | ~15 |
+| 12:00 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | inline fix | ~64 |
+| 12:00 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 226 → 225 | ~14 |
+| 12:00 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 3→3 lines | ~119 |
+| 12:00 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 226 → 225 | ~12 |
+| 12:00 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | inline fix | ~13 |
+| 12:00 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 226 → 225 | ~11 |
+| 12:00 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 226 → 225 | ~11 |
+| 12:00 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 226 → 225 | ~10 |
+| 12:00 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 7→7 lines | ~185 |
+| 12:00 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | inline fix | ~18 |
+| 12:01 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | modified utilizator() | ~847 |
+| 12:01 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | inline fix | ~20 |
+| 12:01 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | expanded (+6 lines) | ~310 |
+| 12:01 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 2→2 lines | ~31 |
+| 12:03 | Edited aiPlans/essential_oils_missing.jsonl | — | ~0 |
+| 12:03 | Edited src/backend/ai/microbe_formula.py | many() → kind() | ~71 |
+| 12:03 | Edited src/backend/ai/microbe_formula.py | 2→4 lines | ~66 |
+| 12:03 | Edited aiPlans/essential_oils_missing.jsonl | — | ~0 |
+| 12:03 | Edited src/backend/ai/microbe_formula.py | 2→3 lines | ~25 |
+| 12:03 | Edited src/backend/ai/microbe_formula.py | 2→3 lines | ~20 |
+| 12:03 | Edited src/backend/core/contracts.py | 1→3 lines | ~34 |
+| 12:03 | Edited src/backend/core/conversation.py | expanded (+6 lines) | ~66 |
+| 12:03 | Edited src/backend/core/text_contract.py | inline fix | ~18 |
+| 12:03 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~75 |
+| 12:03 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~72 |
+| 12:03 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 225 → 223 | ~15 |
+| 12:03 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 225 → 223 | ~10 |
+| 12:03 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 225 → 223 | ~14 |
+| 12:03 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 225 → 223 | ~12 |
+| 12:03 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | inline fix | ~27 |
+| 12:03 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | inline fix | ~10 |
+| 12:03 | Edited AGENTS.md | inline fix | ~26 |
+| 12:04 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 225 → 223 | ~12 |
+| 12:04 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 225 → 223 | ~11 |
+| 12:04 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 225 → 223 | ~11 |
+| 12:04 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 225 → 223 | ~10 |
+| 12:04 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | inline fix | ~9 |
+| 12:04 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | inline fix | ~6 |
+| 12:04 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 4→4 lines | ~73 |
+| 12:04 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 225 → 223 | ~10 |
+| 12:04 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 179 → 178 | ~18 |
+| 12:04 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | inline fix | ~22 |
+| 12:04 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | inline fix | ~15 |
+| 12:04 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 9→9 lines | ~220 |
+| 12:04 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 2→2 lines | ~30 |

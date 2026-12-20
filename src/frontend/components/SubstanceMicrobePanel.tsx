@@ -48,6 +48,7 @@ function SubstanceCard({ card }: { card: SubstanceMicrobeCard }) {
         {group.microbes.map((microbe) => <li key={microbe.id}>
           <span>{microbe.name}</span>
           <span className="knowledge-badge">{tr("interface.substance_microbes_score", { score: microbe.score })}</span>
+          {microbe.measure && <span className="knowledge-badge">{microbe.measure}</span>}
           {microbe.articles != null && <span className="knowledge-badge">{tr("interface.substance_microbes_articles", { count: microbe.articles })}</span>}
         </li>)}
       </ul>}

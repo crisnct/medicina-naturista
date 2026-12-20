@@ -67,6 +67,8 @@ const PHASE_LABELS = {
   microorganisms: "interface.learning_phase_microorganisms",
   evidence: "interface.learning_phase_evidence",
   condition_substances: "interface.learning_phase_condition_substances",
+  // The banner's sentence: a label of its own needs a new text key, which cannot be added while a level runs.
+  pubchem: "interface.learning_now_step_pubchem",
   storing: "interface.learning_phase_storing",
   extracting: "interface.learning_phase_extracting",
   embedding: "interface.learning_phase_embedding",
@@ -196,6 +198,15 @@ const DATASET_UNITS = {
 // v2: the choices saved under the numbers before the renumbering of the levels (plan 2026-11-30) no longer apply.
 const DATASET_KEY = "learning.dataset.v2";
 type DatasetChoices = Record<number, number>;
+// What ranks level 6's new hypotheses (the "all" scope): the KGE trained on the GPU, or Adamic-Adar
+// (nothing is trained). The choice of the next start, kept in this browser.
+const RANKING_LEVEL = 6;
+const RANKING_KEY = "learning.ranking.v1";
+type Ranking = "kge" | "adamic_adar";
+const RANKINGS = {
+  kge: "interface.learning_ranking_kge",
+  adamic_adar: "interface.learning_ranking_adamic_adar",
+} as const satisfies Record<Ranking, string>;
 // Unfinished runs of a language, whose saved progress the next start continues.
 const UNFINISHED_RUNS = new Set(["queued", "running", "paused", "stopping", "failed"]);
 
@@ -308,6 +319,26 @@ function useDatasetChoices(): [DatasetChoices, (level: number, size: number | nu
     }
   };
   return [choices, choose];
+}
+
+function useRankingChoice(): [Ranking, (ranking: Ranking) => void] {
+  const [ranking, setRanking] = useState<Ranking>(() => {
+    try {
+      const saved = localStorage.getItem(RANKING_KEY);
+      return saved === "adamic_adar" ? saved : "kge";
+    } catch {
+      return "kge";
+    }
+  });
+  const choose = (next: Ranking) => {
+    setRanking(next);
+    try {
+      localStorage.setItem(RANKING_KEY, next);
+    } catch {
+      // A browser that refuses storage keeps the choice for this page.
+    }
+  };
+  return [ranking, choose];
 }
 
 // The size chosen for a level when the column still offers it; null (all the data) otherwise.
@@ -443,7 +474,7 @@ const LATER_PHASES: Record<number, string[]> = {
   5: ["naming", "rules", "patterns"],
   6: ["generating", "deriving", "embedding"],
   8: ["substances", "activities", "storing"],
-  9: ["microbes", "microorganisms", "condition_substances", "evidence", "storing"],
+  9: ["microbes", "microorganisms", "condition_substances", "evidence", "pubchem", "storing"],
   10: ["collecting", "evaluating"],
 };
 // The phases in which a level reads its inputs step by step (the steps are reported separately).
@@ -549,12 +580,14 @@ function LevelProgress({ level }: { level: LearningLevelState }) {
   );
 }
 
-function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop, onWarnings, onShowError }: {
+function LevelRow({ level, state, busy, choice, onChoose, ranking, onRanking, onStart, onStop, onWarnings, onShowError }: {
   level: LearningLevelState;
   state: LearningState;
   busy: boolean;
   choice: number | undefined;
   onChoose: (level: number, size: number | null) => void;
+  ranking: Ranking;
+  onRanking: (ranking: Ranking) => void;
   onStart: (level: number) => void;
   onStop: (level: number) => void;
   onWarnings: () => void;
@@ -646,6 +679,12 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop, onWar
         {(level.status === "stopped" || level.status === "failed") && (
           <ResumeNote level={level.level} dataset={level.dataset} choice={choice} />
         )}
+        {/* Level 6: the path of the evaluation report of the finished run, to review. */}
+        {level.evaluationFile != null && !working && (
+          <span className="learning-language-details" style={{ overflowWrap: "anywhere" }}>
+            {level.evaluationFile}
+          </span>
+        )}
         {level.lastRunCostEur != null && (
           <span className="learning-run-cost">
             {tr("interface.learning_run_cost", { amount: euro(level.lastRunCostEur) })}
@@ -696,6 +735,18 @@ function LevelRow({ level, state, busy, choice, onChoose, onStart, onStop, onWar
         {level.loop && <LoopFigures loop={level.loop} />}
       </td>
       <CommandCell dataset={dataset}>
+        {level.level === RANKING_LEVEL && level.implemented && (
+          <div className="learning-dataset-inline">
+            <select aria-label={tr("interface.learning_ranking_label", { level: `L${level.level}` })}
+              title={tr("interface.learning_ranking_tooltip")} value={ranking}
+              disabled={working || level.status === "queued"}
+              onChange={(event) => onRanking(event.target.value === "adamic_adar" ? "adamic_adar" : "kge")}>
+              {(Object.keys(RANKINGS) as Ranking[]).map((name) => (
+                <option key={name} value={name}>{tr(RANKINGS[name])}</option>
+              ))}
+            </select>
+          </div>
+        )}
         {command}
         {level.level === 2 && !working && level.status !== "queued" && (
           <button type="button" className="learning-command learning-command-warnings" title={tr("interface.learning_warnings_tooltip")}
@@ -936,11 +987,12 @@ export function LearningPanel() {
   } | null>(null);
 
   const [choices, choose] = useDatasetChoices();
+  const [ranking, chooseRanking] = useRankingChoice();
   const busy = start.isPending || stop.isPending || retry.isPending || shutdown.isPending;
   const startLevel = (level: number | null, includeLower = false, confirmRemoval = false, caution = false) => {
     setConfirm(null);
     stop.reset();
-    start.mutate({ level, includeLower, confirmRemoval, sizes: startSizes(state, choices), caution, shutdown: shutdownTicked }, {
+    start.mutate({ level, includeLower, confirmRemoval, sizes: startSizes(state, choices), caution, shutdown: shutdownTicked, ranking }, {
       onSuccess: () => setStopRequested(false),
       onError: (failure) => {
         if (!(failure instanceof ApiError)) return;
@@ -1009,7 +1061,7 @@ export function LearningPanel() {
       stop.reset();
       start.mutate({
         level: nextLevels[nextLevels.length - 1], includeLower: true, confirmRemoval: false, sizes: startSizes(state, choices),
-        shutdown: shutdownTicked,
+        shutdown: shutdownTicked, ranking,
       });
     } else {
       start.reset();
@@ -1127,6 +1179,7 @@ export function LearningPanel() {
                     )}
                     <LevelRow level={level} state={state} busy={busy}
                       choice={choices[level.level]} onChoose={choose}
+                      ranking={ranking} onRanking={chooseRanking}
                       onStart={(value) => startLevel(value)} onStop={stopLevel}
                       onWarnings={() => startLevel(2, false, false, true)} onShowError={setErrorView} />
                   </Fragment>

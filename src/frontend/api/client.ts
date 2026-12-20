@@ -347,15 +347,17 @@ export const api = {
   }),
   // `sizes`: the dataset size chosen per level ({3: 2000}); a level without one runs on all its data.
   // `caution`: level 2 builds the product warnings instead of its safety lists.
+  // `ranking`: what ranks level 6's new hypotheses, the KGE or Adamic-Adar.
   startLearning: (
     level: number | null, includeLower = false, confirmRemoval = false, sizes: Record<number, number> = {},
-    caution = false, shutdown = false,
+    caution = false, shutdown = false, ranking: "kge" | "adamic_adar" = "kge",
   ) => request<LearningState>("/api/learning/start", {
     method: "POST",
     body: JSON.stringify({
       ...(level === null ? { all: true } : { level, include_lower: includeLower }),
       ...(confirmRemoval ? { confirm_removal: true } : {}),
       ...(caution ? { caution: true } : {}),
+      ...(ranking !== "kge" ? { ranking } : {}),
       shutdown,
       ...(Object.keys(sizes).length > 0 ? { sizes } : {}),
     }),

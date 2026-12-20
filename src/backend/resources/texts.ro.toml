@@ -483,7 +483,7 @@ knowledge_ancestors_empty = "Elementul nu are cunoștințe de bază."
 knowledge_fragment_missing = "Fragmentul nu mai este în index."
 knowledge_quote_legend = "Citatul afirmației"
 hero_title_emphasis = "Moș Cuișor"
-hero_assistant_label = "Asistent AI. Nu este medic."
+hero_assistant_label = "Ghidul tău virtual în lumea remediilor naturale"
 # Parameters: count
 hero_document_count = "{count} documente"
 hero_assistant_name = "Moș Cuișor"
@@ -955,6 +955,7 @@ learning_now_step_activities = "notez ce face fiecare substanță"
 learning_now_step_microbes = "notez microorganismele fiecărei substanțe"
 learning_now_step_microorganisms = "notez substanțele fiecărui microorganism"
 learning_now_step_evidence = "caut în PubMed articolele care numesc fiecare pereche"
+learning_now_step_pubchem = "citesc măsurătorile de laborator din PubChem pentru fiecare substanță"
 learning_now_step_condition_substances = "notez substanțele fiecărei afecțiuni-țintă (cancere și afecțiuni inflamatorii)"
 learning_now_step_storing = "scriu rezultatele"
 learning_now_step_extracting = "citesc fragmentele"
@@ -983,6 +984,10 @@ learning_warnings = "Atenționări"
 learning_warnings_tooltip = "Recalculează și publică atenționările produselor din clasamentul pozitiv activ (fără model, câteva secunde)"
 learning_continue_next = "Continuă cu învățarea pe nivelurile următoare când se termină"
 learning_continue_next_unavailable = "Se poate bifa cât timp învață un nivel urmat de un nivel funcțional."
+learning_ranking_label = "Clasamentul pentru {level}"
+learning_ranking_tooltip = "Ce alege hipotezele noi ale nivelului 6: KGE antrenează un model pe GPU (câteva ore), Adamic-Adar nu antrenează nimic și nu are vecini KGE în explicații. Se aplică la următoarea pornire."
+learning_ranking_kge = "KGE (ComplEx)"
+learning_ranking_adamic_adar = "Adamic-Adar"
 learning_shutdown = "Oprește calculatorul când se termină învățarea"
 learning_shutdown_tooltip = "Contează doar la sfârșitul ultimului nivel pornit, terminat cu succes sau cu eroare. Dacă oprești tu nivelul care rulează, calculatorul nu se oprește."
 learning_shutdown_soon = "Învățarea s-a terminat. Calculatorul se oprește în {time}. Debifează ca să anulezi."
@@ -1376,6 +1381,13 @@ microbe_kind_virus = "virus"
 microbe_top_title = "### Top {count} substanțe active împotriva {name} ({kind})"
 microbe_top_notice = "Cunoștințe ale unui model AI, neverificate; nota este aprecierea modelului pentru rezultate de laborator, nu o recomandare."
 microbe_top_notice_evidence = "Cunoștințe ale unui model AI; nota este aprecierea modelului pentru rezultate de laborator, nu o recomandare. Pentru fiecare pereche există măcar un articol PubMed care numește și substanța, și microorganismul, ceea ce nu înseamnă că articolul confirmă efectul."
+microbe_top_notice_pubchem = "Perechile marcate ca rezultate de laborator au o notă din concentrații măsurate pe substanța izolată și publicate în articole (PubChem), ceea ce nu este un tratament. Perechile marcate netestate sunt cunoștințe ale unui model AI, neverificate, ținute la un articol PubMed care numește și substanța, și microorganismul, ceea ce nu înseamnă că articolul confirmă efectul."
+# Parameters: concentration, count, unit
+pubchem_measured = "laborator: {concentration} {unit}, {count} teste"
+# Parameters: cid
+pubchem_other_form = " (pe altă formă a structurii, PubChem {cid})"
+pubchem_no_effect = "testată în laborator, fără efect"
+pubchem_untested = "netestată în laborator (numită de un model AI)"
 # Parameters: articles
 microbe_entry_articles = " · articole: {articles}"
 # Parameters: count, requested
@@ -1406,7 +1418,9 @@ microbe_formula_title = "### Formula {label} cercetată"
 # Parameters: catalog, covered, kinds, substances, with_data
 microbe_formula_summary = "{kinds} din catalog: {catalog}. Cu date în nivelul L9: {with_data}. Acoperite: {covered}. Substanțe active în formulă: {substances}."
 # Parameters: best, mean
-microbe_formula_mean = "Nota medie a formulei: {mean}/10 (cea mai bună posibilă: {best}/10)."
+# Parameters: count, min
+microbe_formula_threshold = "Se iau în calcul doar perechile cu nota peste {min}/10 și substanțele care acționează asupra a cel puțin {count} microorganisme sau afecțiuni din aceeași categorie; ce rămâne fără o astfel de substanță trece la „fără date”."
+microbe_formula_mean ="Nota medie a formulei: {mean}/10 (cea mai bună posibilă: {best}/10)."
 # Parameters: count, kinds, mean, name, position, products
 microbe_formula_entry = "**{position}. {name}** - ({kinds}: {count}, nota medie {mean}/10) - {products}"
 # Parameters: amount, latin, name, substance

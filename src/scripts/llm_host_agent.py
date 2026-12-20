@@ -125,6 +125,9 @@ COLIBRI_PREFILL_WORKSPACE_MIB = 64
 # (D5): the agent stops it between two iterations, runs the others, then queues it again.
 SAFETY_LEVEL = 2
 FACTS_LEVEL = 3
+# Level 6 (hypotheses): the admin chooses what ranks them, the KGE or Adamic-Adar.
+RANKING_LEVEL = 6
+RANKINGS = ("kge", "adamic_adar")
 KNOWLEDGE_LEVELS = frozenset({0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10})
 LOOP_LEVEL = 7
 # The order the levels run in (core.learning.LEVEL_ORDER, repeated here because the agent imports
@@ -967,6 +970,8 @@ class KnowledgeJobs:
         # The admin asked for level 2's warnings (`--caution`) instead of its safety lists; passed
         # to the next level-2 process only.
         self._caution = False
+        # What ranks level 6's hypotheses (`--ranking`), as of the latest start of level 6.
+        self._ranking = RANKINGS[0]
         # The dataset size (`--size N`) of the queued levels and of the running one, kept for its
         # restart after a pause; a level without one runs on all its data.
         self._sizes: dict[int, int] = {}
@@ -1082,10 +1087,13 @@ class KnowledgeJobs:
         sizes: dict[int, int] | None = None,
         caution: bool = False,
         shutdown: bool | None = None,
+        ranking: str = RANKINGS[0],
     ) -> dict[str, Any]:
         with self._lock:
             if self.ingest.running():
                 raise AgentError(409, "INGEST_RUNNING")
+            if RANKING_LEVEL in levels:
+                self._ranking = ranking
             # The admin's checkbox as it is at this start; new work also ends a countdown.
             if shutdown is not None:
                 self._shutdown = shutdown
@@ -1228,6 +1236,8 @@ class KnowledgeJobs:
             command.append("--confirm-removal")
         if level == SAFETY_LEVEL and self._caution:
             command.append("--caution")
+        if level == RANKING_LEVEL and self._ranking != RANKINGS[0]:
+            command += ["--ranking", self._ranking]
         if level in self._sizes:
             command += ["--size", str(self._sizes[level])]
         environment = dict(os.environ)
@@ -1917,7 +1927,7 @@ def parse_shutdown(body: bytes) -> bool:
 
 def parse_knowledge(
     body: bytes, *, start: bool
-) -> tuple[tuple[int, ...], bool, bool, dict[int, int], bool, bool | None]:
+) -> tuple[tuple[int, ...], bool, bool, dict[int, int], bool, bool | None, str]:
     try:
         data = json.loads(body or b"{}")
     except ValueError:
@@ -1929,12 +1939,14 @@ def parse_knowledge(
         "sizes",
         "caution",
         "shutdown",
+        "ranking",
     }:
         raise AgentError(400, "BAD_REQUEST")
     levels, paused = data.get("levels"), data.get("paused", False)
     confirm_removal = data.get("confirm_removal", False)
     caution = data.get("caution", False)
     shutdown = data.get("shutdown")
+    ranking = data.get("ranking", RANKINGS[0])
     sizes = _parse_sizes(data.get("sizes", {}), levels)
     valid = (
         isinstance(levels, list)
@@ -1946,11 +1958,16 @@ def parse_knowledge(
         and isinstance(confirm_removal, bool)
         and isinstance(caution, bool)
         and (shutdown is None or isinstance(shutdown, bool))
-        and (start or not {"paused", "confirm_removal", "sizes", "caution", "shutdown"} & set(data))
+        and ranking in RANKINGS
+        and (
+            start
+            or not {"paused", "confirm_removal", "sizes", "caution", "shutdown", "ranking"}
+            & set(data)
+        )
     )
     if not valid or not isinstance(levels, list):
         raise AgentError(400, "BAD_REQUEST")
-    return tuple(sorted(levels)), paused, confirm_removal, sizes, caution, shutdown
+    return tuple(sorted(levels)), paused, confirm_removal, sizes, caution, shutdown, ranking
 
 
 def _parse_sizes(raw: Any, levels: Any) -> dict[int, int]:

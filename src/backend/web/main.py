@@ -306,6 +306,8 @@ class LearningStartRequest(BaseModel):
     caution: bool = Field(default=False, strict=True)
     # The card's "shut the computer down when the learning ends" box at this start.
     shutdown: bool = Field(default=False, strict=True)
+    # What ranks level 6's new hypotheses: the KGE (trained on the GPU) or Adamic-Adar.
+    ranking: Literal["kge", "adamic_adar"] = "kge"
     sizes: dict[Literal["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], StrictInt] = Field(
         default_factory=dict
     )
@@ -1244,6 +1246,7 @@ def post_learning_start(payload: LearningStartRequest, request: Request):
         {int(level): size for level, size in payload.sizes.items()},
         payload.caution,
         payload.shutdown,
+        payload.ranking,
     )
 
 

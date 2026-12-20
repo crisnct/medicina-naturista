@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram id="l6-graph" name="The temporary graph">
-    <mxGraphModel dx="1400" dy="900" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="1480" math="0" shadow="0">
+    <mxGraphModel dx="1400" dy="900" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="1560" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -140,16 +140,16 @@
           <mxGeometry x="1000" y="1010" width="520" height="190" as="geometry" />
         </mxCell>
         <mxCell id="warn" value="&lt;b&gt;The warnings stay apart&lt;/b&gt;&lt;br&gt;&lt;br&gt;L6 reads the side effects from the L3 facts and checks them the same way. They tell which pairs are already known. L3 does not ask for contraindications, cautions or interactions: L6 takes its conflicts from the product safety lists of L2. None of these is ever part of this graph or of the KGE training." style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=12;align=left;verticalAlign=top;fillColor=#FFFFFF;strokeColor=#6B7785;" vertex="1" parent="1">
-          <mxGeometry x="40" y="1220" width="480" height="180" as="geometry" />
+          <mxGeometry x="40" y="1220" width="480" height="230" as="geometry" />
         </mxCell>
-        <mxCell id="life" value="&lt;b&gt;How long it lives&lt;/b&gt;&lt;br&gt;&lt;br&gt;Only while the L6 run works. Nothing is written back to kg_edges. What stays on disk is the result of the training, in var/kge/: a run on the same graph does not train again." style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=12;align=left;verticalAlign=top;fillColor=#FFFFFF;strokeColor=#6B7785;" vertex="1" parent="1">
-          <mxGeometry x="540" y="1220" width="460" height="180" as="geometry" />
+        <mxCell id="life" value="&lt;b&gt;How long it lives&lt;/b&gt;&lt;br&gt;&lt;br&gt;Only while the L6 run works. Nothing is written back to kg_edges. What stays on disk is the result of the training, in var/kge/: a run on the same graph does not train again. A run ranked by Adamic-Adar writes nothing there." style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=12;align=left;verticalAlign=top;fillColor=#FFFFFF;strokeColor=#6B7785;" vertex="1" parent="1">
+          <mxGeometry x="540" y="1220" width="460" height="230" as="geometry" />
         </mxCell>
-        <mxCell id="use" value="&lt;b&gt;What L6 does with it&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Validated graph&lt;/b&gt;: finds the chains that join a product to a condition, through a shared property, constituent, symptom or effect.&lt;br&gt;&lt;b&gt;KGE training graph&lt;/b&gt;: learns the scores that rank those pairs.&lt;br&gt;The pairs found are saved as knowledge items, never as links." style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=12;align=left;verticalAlign=top;fillColor=#FFFFFF;strokeColor=#6B7785;" vertex="1" parent="1">
-          <mxGeometry x="1020" y="1220" width="500" height="180" as="geometry" />
+        <mxCell id="use" value="&lt;b&gt;What L6 does with it&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Validated graph&lt;/b&gt;: finds the chains that join a product to a condition, through a shared property, constituent, symptom or effect.&lt;br&gt;&lt;b&gt;KGE training graph&lt;/b&gt;: learns the scores that rank those pairs. It is built only when the admin picks the KGE in the L6 row of the learning card; with Adamic-Adar it is not built and nothing is trained.&lt;br&gt;The pairs found are saved as knowledge items, never as links." style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=12;align=left;verticalAlign=top;fillColor=#FFFFFF;strokeColor=#6B7785;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="1220" width="500" height="230" as="geometry" />
         </mxCell>
-        <mxCell id="prov" value="Checked on 2026-12-14 against src/scripts/knowledge_level_four.py, src/backend/ai/knowledge_lbd.py, knowledge_l4.py, knowledge_l4_validation.py and knowledge_kge.py. The numbers are a read-only preview: the code of consolidation version 7 run on the statements of L3 run 139 (2026-12-14). The numbers come from before L3 stopped asking for contraindications, cautions and interactions, so the next L3 run changes them." style="text;html=1;whiteSpace=wrap;fontColor=#1F2933;align=left;fontSize=12;verticalAlign=top;" vertex="1" parent="1">
-          <mxGeometry x="40" y="1416" width="1480" height="50" as="geometry" />
+        <mxCell id="prov" value="Checked on 2026-12-14 against src/scripts/knowledge_level_four.py, src/backend/ai/knowledge_lbd.py, knowledge_l4.py, knowledge_l4_validation.py and knowledge_kge.py. The numbers are a read-only preview: the code of consolidation version 7 run on the statements of L3 run 139 (2026-12-14). The numbers come from before L3 stopped asking for contraindications, cautions and interactions, so the next L3 run changes them. Added on 2026-12-20: the choice of the ranking (KGE or Adamic-Adar, made in the L6 row of the learning card) was written after reading build_level_four in src/scripts/knowledge_level_four.py and knowledge_lbd.ranked_by; nothing else in this page, and none of the numbers, was checked again that day." style="text;html=1;whiteSpace=wrap;fontColor=#1F2933;align=left;fontSize=12;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1466" width="1480" height="70" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

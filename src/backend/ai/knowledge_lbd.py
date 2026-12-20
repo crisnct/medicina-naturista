@@ -844,6 +844,9 @@ class Scores:
     candidates: dict[str, np.ndarray]
     known: np.ndarray
     rules: list[Rule]
+    # The measure that ranks the scope `all`: the KGE, or "adamic_adar" when the admin started
+    # level 6 with that ranking (the KGE is then not trained).
+    ranked_by: str = KGE_MEASURE
     # The rules by conclusion and target, in their order, built at the first lookup (plan
     # 2026-12-15, X3: rules_for no longer walks every rule for every pair).
     _by_target: dict[tuple[str, str], list[Rule]] | None = field(
@@ -996,6 +999,11 @@ def with_kge(scores: Scores, matrix: np.ndarray) -> Scores:
     return scores
 
 
+# The measure a run ranks the scope by: RANKING_MEASURES, except `all` with the run's own choice.
+def ranked_by(scores: Scores, scope: str) -> str:
+    return scores.ranked_by if scope == "all" else RANKING_MEASURES[scope]
+
+
 # The candidates of a scope as flat indices of the products x conditions matrix, best first: by
 # the measure, then the link terms, then Adamic-Adar, then the index (deterministic). The KGE
 # ranking is by its score alone, then the index: Adamic-Adar does not even break its ties
@@ -1050,7 +1058,7 @@ def candidates(
     skip: Callable[[str, str], bool] | None = None,
 ) -> list[Candidate]:
     graph = scores.graph
-    order = ranking(scores, scope, measure or RANKING_MEASURES[scope])
+    order = ranking(scores, scope, measure or ranked_by(scores, scope))
     columns = len(graph.conditions)
     found: list[Candidate] = []
     for rank, flat in enumerate(order if skip is not None else order[:limit], start=1):

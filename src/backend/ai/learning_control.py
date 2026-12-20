@@ -367,6 +367,7 @@ class LearningControl:
         sizes: Mapping[int, int] | None = None,
         caution: bool = False,
         shutdown: bool = False,
+        ranking: str = "kge",
     ) -> LearningState:
         runtime = self._require_runtime()
         snapshot = self._snapshot()
@@ -401,6 +402,7 @@ class LearningControl:
             sizes=chosen,
             caution=caution,
             shutdown=shutdown,
+            ranking=ranking,
         )
         self._notice = None
         return self.state()

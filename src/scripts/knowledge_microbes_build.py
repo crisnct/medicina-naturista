@@ -15,6 +15,11 @@ either pass found is searched in PubMed, by the substance's English name and the
 name and aliases, and the number of articles that name both is stored per pair, outside the run. A
 pair already answered (and not older than 180 days) is not asked again. The readers keep only the
 pairs with an article.
+
+Then the PubChem phase (plan 2026-12-19-l9-din-pubchem.md, scripts.knowledge_pubchem): the laboratory
+measurements of each substance on each microorganism and cancer, stored with the run. A pair measured
+with an effect takes its score from the concentration and a pair tested without effect leaves the
+formulas, whatever the model said; the other pairs stay, marked untested.
 """
 
 from __future__ import annotations
@@ -32,6 +37,7 @@ from typing import Any, TypeVar
 from backend.ai.herb_substance_repository import SubstanceRepository
 from backend.ai.knowledge_microbes import catalog_hash
 from backend.ai.knowledge_repository import KnowledgeRepository
+from backend.ai.pubchem_repository import PubChemRepository
 from backend.ai.pubmed_evidence import (
     KEPT_ARTICLES,
     KEYLESS_REQUESTS_PER_SECOND,
@@ -81,6 +87,7 @@ from backend.core.language import RANKING_LANGUAGE
 from backend.core.learning import MICROBES_LEVEL, dataset_counters
 from backend.integrations.ncbi import NCBIClient, NCBIError
 from scripts.knowledge_cloud import CloudBuild, CloudClient, CloudJob, chunks
+from scripts.knowledge_pubchem import read_pubchem
 from scripts.knowledge_signals import BuildStopped, StopSignal
 
 logger = logging.getLogger("naturist.knowledge")
@@ -350,7 +357,8 @@ def build_microbes(
         or len(asked_conditions) < len(targets)
         else None
     )
-    prompt_sha = prompt_sha256(catalog_hash(repository.microbe_entries()))
+    catalog_sha = catalog_hash(repository.microbe_entries())
+    prompt_sha = prompt_sha256(catalog_sha)
     run = repository.resumable_run(LANGUAGE, LEVEL, model, prompt_sha, partial)
     if run is None:
         counters: dict[str, Any] = {}
@@ -378,6 +386,7 @@ def build_microbes(
         "condition_pairs_checked",
         "condition_pairs_with_articles",
         "condition_pairs_from_cache",
+        "pubchem_checked",
     ):
         counters.pop(name, None)
     # The level 8 run it was asked about: DEPENDENCIES compares it with the published one. The
@@ -466,12 +475,29 @@ def build_microbes(
             conditions=True,
         )
         total += condition_evidence[0]
+        # The laboratory measurements of PubChem (plan 2026-12-19-l9-din-pubchem.md): a pair it measured
+        # beats the model's score, and one it found tested without effect leaves the formulas.
+        build.units_total = total
+        measured = read_pubchem(
+            build,
+            PubChemRepository(),
+            asked,
+            catalog,
+            catalog_sha,
+            frozenset(target.id for target in asked_conditions if target.kind == "cancer"),
+        )
+        total = build.units_total
         counters["phase"] = "storing"
         build.write(force=True)
+        asked_ids = {microbe.id for microbe in asked_microbes}
+        measured_microbes = {
+            pair: effect for pair, effect in measured.microorganisms.items() if pair[1] in asked_ids
+        }
         data.write_run(
             run_id, substances_run_id, asked, results, asked_microbes, microbe_results, names
         )
         data.write_conditions(run_id, asked_conditions, condition_results, names)
+        PubChemRepository().write_effects(run_id, measured_microbes, measured.conditions)
     except (BuildStopped, KeyboardInterrupt):
         _finish(build, "paused")
         raise BuildStopped() from None
@@ -492,6 +518,10 @@ def build_microbes(
         condition_pairs_checked=condition_evidence[0],
         condition_pairs_with_articles=condition_evidence[1],
         condition_pairs_from_cache=condition_evidence[2],
+        # Present only on a run that went through the PubChem phase: the readers mark the pairs it
+        # did not measure as untested.
+        pubchem_checked=len(asked),
+        **measured.figures,
     )
     build.units_total = build.units_done = total
     build.write(force=True)

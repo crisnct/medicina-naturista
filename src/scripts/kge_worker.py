@@ -5,7 +5,7 @@
 <folder> holds triples.tsv (head, relation, tail per line; the positive relations already merged
 into `helps`, the level-0 co-mentions as `co_mentioned`), products.txt and conditions.txt. The
 worker trains ComplEx with N3 regularization (Lacroix et al. 2018): 1-vs-all cross-entropy over
-every node, a reciprocal relation for each relation, Adagrad, the `helps` triples repeated
+every node (the scores in bfloat16), a reciprocal relation for each relation, Adagrad, the `helps` triples repeated
 HELPS_REPEAT times; once per seed, one after the other (several trainings on one GPU are much
 slower on Windows). A pair (p, c) scores ComplEx(p, helps, c) + ComplEx(c, helps^-1, p), averaged
 over the seeds. It writes scores.npy (products x conditions, float32; -inf for a node the triples
@@ -32,7 +32,9 @@ import torch
 # KGE_VERSION in backend/ai/knowledge_kge.py, which makes the published level 6 outdated.
 DIM = 200
 EPOCHS = 60
-BATCH = 1000
+# 16384 rows per step, the 1-vs-all scores in bfloat16: about 2.2 times faster than 1000 rows in
+# float32 (synthetic timing, 2026-12-20), ~5.3 GB of VRAM at its peak (see VRAM_NEEDED_GB).
+BATCH = 16384
 LEARNING_RATE = 0.1
 N3_WEIGHT = 0.01
 INIT_STD = 1e-3
@@ -101,10 +103,11 @@ def train(
         for start in range(0, size, BATCH):
             batch = train_rows[order[start : start + BATCH]]
             q, h, r = model.query(batch[:, 0], batch[:, 1])
-            scores = q @ model.entity.weight.t()
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                scores = q @ model.entity.weight.t()
             t = model.entity(batch[:, 2])
             n3 = (model.modulus(h) ** 3 + model.modulus(r) ** 3 + model.modulus(t) ** 3).sum()
-            loss = loss_fn(scores, batch[:, 2]) + N3_WEIGHT * n3 / len(batch)
+            loss = loss_fn(scores.float(), batch[:, 2]) + N3_WEIGHT * n3 / len(batch)
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()

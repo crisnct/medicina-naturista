@@ -22,9 +22,13 @@ from backend.ai.herb_substances import substance_key
 from backend.ai.knowledge_microbes import GERM_KINDS
 from backend.ai.phage_repository import phage_hosts, phages_against
 from backend.ai.substance_microbe_repository import (
+    MEASURED,
+    TESTED_NONE,
+    UNTESTED,
     MicrobeSubstanceLink,
     active_run,
     evidence_checked,
+    pubchem_checked,
     read_condition_links,
     read_links,
 )
@@ -56,6 +60,8 @@ class MicrobeLink(TypedDict):
     score: int
     # The PubMed articles that name the substance and the microorganism; None when never asked.
     articles: int | None
+    # What the laboratory says (see `measure_label`); "" for a run without the PubChem phase.
+    measure: str
 
 
 class MicrobeGroup(TypedDict):
@@ -87,6 +93,29 @@ class MicrobeLinkRow:
     name: str
     score: int
     articles: int | None = None
+    measure: str = ""
+
+
+# What the laboratory says about a pair, in the language of the request (plan
+# 2026-12-19-l9-din-pubchem.md, A16): the median concentration and how many tests, said beside the
+# other form of the structure when the tests were not made on the substance's own; "tested without
+# effect"; or "not tested", the model's pair. Nothing for a run without the PubChem phase.
+def measure_label(link: MicrobeSubstanceLink) -> str:
+    if link.tested == MEASURED and link.concentration is not None:
+        label = tr(
+            "conversation.pubchem_measured",
+            concentration=f"{link.concentration:.3g}",
+            unit=link.unit,
+            count=link.measurements,
+        )
+        if link.form_cid is not None:
+            label += tr("conversation.pubchem_other_form", cid=link.form_cid)
+        return label
+    if link.tested == TESTED_NONE:
+        return tr("conversation.pubchem_no_effect")
+    if link.tested == UNTESTED:
+        return tr("conversation.pubchem_untested")
+    return ""
 
 
 @dataclass(frozen=True)
@@ -138,7 +167,12 @@ def _subjects(connection: Connection, run_id: int) -> list[_Subject]:
     for link in read_links(connection, run_id):
         links.setdefault(link.substance_key, []).append(
             MicrobeLinkRow(
-                link.microorganism_id, link.kind, link.microorganism, link.score, link.articles
+                link.microorganism_id,
+                link.kind,
+                link.microorganism,
+                link.score,
+                link.articles,
+                measure_label(link),
             )
         )
     subjects = [
@@ -261,7 +295,13 @@ def _group(subject: _Subject, kind: str) -> MicrobeGroup:
         "kind": kind,
         "state": state,
         "microbes": [
-            {"id": link.id, "name": link.name, "score": link.score, "articles": link.articles}
+            {
+                "id": link.id,
+                "name": link.name,
+                "score": link.score,
+                "articles": link.articles,
+                "measure": link.measure,
+            }
             for link in subject.links
             if link.kind == kind
         ],
@@ -355,9 +395,10 @@ def _held(
             (substances_run_id, [link.substance_key for link in links]),
         ).fetchall()
     }
+    # At the same score a pair measured in the laboratory comes before the model's (A15).
     return sorted(
         (link for link in links if link.substance_key in held),
-        key=lambda link: (-link.score, link.name_ro, link.name_en),
+        key=lambda link: (-link.score, link.tested != MEASURED, link.name_ro, link.name_en),
     )
 
 
@@ -380,6 +421,7 @@ def list_microbe_top(count: int, name: str) -> MicrobeTop:
         "phagesTotal": 0,
         "hosts": [],
         "evidence": False,
+        "pubchem": False,
     }
     with read_transaction() as connection:
         run_id = active_run(connection)
@@ -402,6 +444,7 @@ def list_microbe_top(count: int, name: str) -> MicrobeTop:
             else []
         )
         evidence = run_id is not None and evidence_checked(connection, run_id)
+        pubchem = run_id is not None and pubchem_checked(connection, run_id)
     entries: list[MicrobeTopEntry] = [
         {
             "name_ro": link.name_ro,
@@ -409,6 +452,7 @@ def list_microbe_top(count: int, name: str) -> MicrobeTop:
             "score": link.score,
             "articles": link.articles,
             "pmid": link.pmids[0] if link.pmids else None,
+            "measure": measure_label(link),
         }
         for link in rows[:count]
     ]
@@ -430,4 +474,5 @@ def list_microbe_top(count: int, name: str) -> MicrobeTop:
         "phagesTotal": len(phages),
         "hosts": [],
         "evidence": evidence,
+        "pubchem": pubchem,
     }

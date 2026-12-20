@@ -198,6 +198,7 @@ class ControlLearning(Protocol):
         sizes: Mapping[int, int] | None = None,
         caution: bool = False,
         shutdown: bool = False,
+        ranking: str = "kge",
     ) -> LearningState: ...
     def set_shutdown(self, wanted: bool) -> LearningState: ...
     def stop(self, level: int | None) -> LearningState: ...
@@ -730,6 +731,10 @@ class MicrobeTopEntry(TypedDict):
     # most relevant one; None for a pair PubMed was never asked about.
     articles: int | None
     pmid: int | None
+    # What the laboratory says about the pair (plan 2026-12-19-l9-din-pubchem.md): the measured
+    # concentration with the number of tests, "tested without effect" or "not tested"; "" for a run
+    # without the PubChem phase.
+    measure: str
 
 
 class MicrobeTopPhage(TypedDict):
@@ -757,6 +762,9 @@ class MicrobeTop(TypedDict):
     hosts: list[str]
     # The published run went through the evidence phase: every entry has at least one article.
     evidence: bool
+    # The published run went through the PubChem phase: the pairs it measured carry a laboratory
+    # concentration, the others are the model's and marked untested.
+    pubchem: bool
 
 
 # The substances with the highest score against one named microorganism (level 9), best first.
@@ -778,6 +786,7 @@ class MicrobeFormulaMicrobe(TypedDict):
     # As in MicrobeTopEntry.
     articles: int | None
     pmid: int | None
+    measure: str
 
 
 class MicrobeFormulaSubstance(TypedDict):
@@ -807,6 +816,12 @@ class MicrobeFormula(TypedDict):
     substances: list[MicrobeFormulaSubstance]
     # As in MicrobeTop: the pairs the formula read all have at least one PubMed article.
     evidence: bool
+    # As in MicrobeTop: the run went through the PubChem phase.
+    pubchem: bool
+    # The formula ignores the pairs with this score or less (the antimicrobial formulas); 0 for none.
+    minScore: int
+    # ... and the substances that act against fewer than this many of the kind.
+    minMicrobes: int
     # The microorganisms of the kind with no data, by name, in alphabetical order.
     withoutData: list[str]
 

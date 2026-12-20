@@ -23,10 +23,10 @@ export function useLearning(open: boolean, enabled = true) {
 export function useStartLearning() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ level, includeLower, confirmRemoval, sizes, caution, shutdown }: {
+    mutationFn: ({ level, includeLower, confirmRemoval, sizes, caution, shutdown, ranking }: {
       level: number | null; includeLower?: boolean; confirmRemoval?: boolean; sizes?: Record<number, number>;
-      caution?: boolean; shutdown?: boolean;
-    }) => api.startLearning(level, includeLower, confirmRemoval, sizes, caution, shutdown),
+      caution?: boolean; shutdown?: boolean; ranking?: "kge" | "adamic_adar";
+    }) => api.startLearning(level, includeLower, confirmRemoval, sizes, caution, shutdown, ranking),
     onSuccess: (state) => queryClient.setQueryData(LEARNING_KEY, state),
   });
 }

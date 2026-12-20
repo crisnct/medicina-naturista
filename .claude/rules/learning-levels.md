@@ -29,6 +29,11 @@ paths:
   nothing else), never text of the corpus. Level 9's second pass (per microorganism, migration `105`) feeds the
   administrator's "Cerceteaza formula antibacteriana / antifungica / antivirala" (`ai/microbe_formula.py`). They share
   `scripts/knowledge_cloud.py` (client, parallel sending, retries, stop).
+- Level 9's PubChem phase (plan 2026-12-19-l9-din-pubchem, migration `109`) sends PubChem (`integrations/pubchem.py`) only
+  the English names of level 8 substances, in a POST body, and its own numeric identifiers. Its answers
+  (`pubchem_*` tables) belong to no run; `pubchem_effects` belongs to the run. A pair measured beats the model's score;
+  one tested without effect leaves the formulas; the model's others stay, marked untested. `cancer_cell_lines` is a
+  reviewed list, never asked of a model: a change is a migration plus a bump of `OUTPUT_VERSION`.
 - One substance under two names (migration `108`, `substance_synonyms`): a reviewed list, never asked of a model.
   Level 8 asks every name on its own and folds the other names into the kept substance at the end
   (`herb_substances.fold_synonyms`); level 9's passes per microorganism and per condition match a name through it
