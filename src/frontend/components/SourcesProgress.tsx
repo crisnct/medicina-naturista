@@ -143,7 +143,8 @@ function Row({ source, batch, upload, busy, onShowErrors, onRetry, onDiscard }: 
     <li className="source-row">
       <div className="source-head">
         <span className="source-name">{source.name}</span>
-        <span className={`source-status source-status-${status}`}>{tr(STATUSES[status])}</span>
+        {/* A source published with warnings says it over their list. */}
+        {status !== "warnings" && <span className={`source-status source-status-${status}`}>{tr(STATUSES[status])}</span>}
       </div>
       <p className="source-target">{source.target}</p>
       {!PUBLISHED.has(source.status) && <StepLine source={source} uploading={uploading} />}
@@ -165,7 +166,11 @@ function Row({ source, batch, upload, busy, onShowErrors, onRetry, onDiscard }: 
       )}
       {source.warnings.length > 0 && (
         <details className="source-warnings" open={source.status === "warnings"}>
-          <summary>{tr("interface.sources_warnings_count", { count: source.warnings.length })}</summary>
+          <summary>
+            {source.status !== "warnings" ? tr("interface.sources_warnings_count", { count: source.warnings.length })
+              : source.warnings.length === 1 ? tr("interface.sources_published_warning")
+                : tr("interface.sources_published_warnings", { count: source.warnings.length })}
+          </summary>
           <ul>{source.warnings.map((warning) => <li key={JSON.stringify(warning)}>{warningText(warning)}</li>)}</ul>
         </details>
       )}
@@ -259,10 +264,13 @@ export function SourcesProgress({ batch, upload, busy, refusal, adding, onAdd, o
   // The ones at work come first, or in a long list they would be out of sight; the others keep their order.
   const running = batch.sources.filter((source) => source.status === "running");
   const shown = [...running, ...batch.sources.filter((source) => source.status !== "running")];
+  const finished = batch.status === "finished";
   const total = [tr("interface.sources_total", { total: batch.sources.length, done }), totalTime(batch, upload)];
   return (
     <>
-      <SourcesBar text={total.filter(Boolean).join(" · ")} progress={totalProgress(batch, upload)} command={command}>
+      <SourcesBar text={finished ? tr("interface.sources_last_batch") : total.filter(Boolean).join(" · ")}
+        end={finished ? tr("interface.sources_done_of", { total: batch.sources.length, done }) : undefined}
+        progress={finished ? null : totalProgress(batch, upload)} command={command}>
         {refusal && <p className="learning-alert" role="alert">{refusal}</p>}
         {asking && (
           <div className="learning-confirm" role="alertdialog" aria-label={question}>
@@ -289,7 +297,7 @@ export function SourcesProgress({ batch, upload, busy, refusal, adding, onAdd, o
               <span aria-hidden="true">+</span> {tr("interface.sources_add")}
             </button>
           )}
-          {batch.status !== "finished" && (
+          {!finished && (
             <label className="sources-shutdown">
               <input type="checkbox" checked={batch.shutdown} disabled={busy} onChange={(event) => onShutdown(event.target.checked)} />
               {tr("interface.sources_shutdown")}

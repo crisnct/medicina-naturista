@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, NotRequired, Protocol, TypedDict
@@ -187,21 +187,23 @@ class ReadLocalModels(Protocol):
     def __call__(self) -> LocalModelsState: ...
 
 
-# The admin's multilevel learning control (backend.ai.learning_control); level None means all.
+# The admin's multilevel learning control (backend.ai.learning_control): the pool of levels (add,
+# remove; None: all that wait), its start and stop, and level 2's warnings outside it.
 class ControlLearning(Protocol):
     def state(self) -> LearningState: ...
-    def start(
+    def add(
         self,
-        level: int | None,
+        levels: Sequence[int],
         include_lower: bool,
-        confirm_removal: bool = False,
-        sizes: Mapping[int, int] | None = None,
-        caution: bool = False,
-        shutdown: bool = False,
-        ranking: str = "kge",
+        confirm_removal: bool,
+        sizes: Mapping[int, int],
+        ranking: str,
     ) -> LearningState: ...
+    def remove(self, levels: Sequence[int] | None) -> LearningState: ...
+    def start(self) -> LearningState: ...
+    def stop(self) -> LearningState: ...
+    def warnings(self) -> LearningState: ...
     def set_shutdown(self, wanted: bool) -> LearningState: ...
-    def stop(self, level: int | None) -> LearningState: ...
     def retry(self) -> LearningState: ...
     # The part of the state every visitor may see: the chat is closed while the learning runs.
     def notice(self) -> LearningNotice: ...

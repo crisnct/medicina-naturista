@@ -24,7 +24,7 @@ from backend.config import Settings, safety_vllm_choice
 from backend.core.contracts import ConfirmResources, ModelStage, ResourceCheck
 from backend.core.errors import ApplicationError
 from backend.core.ingestion import IngestJobs
-from backend.core.learning import BuildJobs
+from backend.core.learning import SAFETY_LEVEL, BuildJobs
 from backend.core.report_models import (
     COLIBRI_RECOMMENDED_RAM_GB,
     COLIBRI_RECOMMENDED_VRAM_GB,
@@ -269,52 +269,62 @@ class VllmRuntime:
             logger.warning("knowledge_jobs_unavailable code=%s", exc.code)
             return None
 
-    # The admin's start of the knowledge levels, lowest first. During a local report they wait for
-    # its end (finish() lets them go); otherwise an idle vLLM report server that is not a knowledge
-    # model's is stopped first, since the orchestrator refuses a second server beside it.
+    # Levels that join the admin's pool; a pool that is off only holds them, so nothing is freed.
     # `confirm_removal` is the admin's confirmation that level 3 may withdraw the sources of the
-    # fragments that left the index; the key is sent only when true, as older agents refuse it.
-    # `sizes` are the dataset sizes of the levels started on part of their data (likewise sent
-    # only when there is one). `caution` asks level 2 for the product warnings instead of its safety
-    # lists (sent only when true). `shutdown` is the admin's "shut the computer down when the
-    # learning ends" box at this start, always sent: it replaces the agent's earlier value.
-    # `ranking` is level 6's choice, the KGE or "adamic_adar" (sent only when it is not the KGE; the
-    # agent takes the KGE when a start of level 6 carries none).
-    def start_knowledge(
+    # fragments that left the index. `sizes` are the dataset sizes of the levels that run on part of
+    # their data. `ranking` is level 6's choice, the KGE or "adamic_adar".
+    def pool_knowledge(
         self,
         levels: Sequence[int],
-        confirm_removal: bool = False,
-        sizes: Mapping[int, int] | None = None,
-        caution: bool = False,
-        shutdown: bool = False,
-        ranking: str = "kge",
+        confirm_removal: bool,
+        sizes: Mapping[int, int],
+        ranking: str,
     ) -> None:
+        body = {
+            "levels": list(levels),
+            "run": False,
+            "confirm_removal": confirm_removal,
+            "sizes": {str(level): size for level, size in sizes.items()},
+            "ranking": ranking,
+        }
+        self._agent("POST", "/knowledge/start", body, timeout=_KNOWLEDGE_TIMEOUT)
+        logger.info("knowledge_pool levels=%s", list(levels))
+
+    # The admin switches the pool on, or with `caution` asks for level 2's product warnings, which
+    # run outside the pool. During a local report both wait for its end (finish() lets them go);
+    # otherwise an idle vLLM report server that is not a knowledge model's is stopped first, since
+    # the orchestrator refuses a second server beside it. `free_for` names the levels about to run:
+    # none while a build is still at work (its servers stay) or for the warnings (no model).
+    def start_knowledge(self, free_for: Sequence[int], caution: bool = False) -> None:
         with self._knowledge_lock:
             busy = self._active_report is not None or self._colibri_report_running
-            if not busy:
-                self._free_gpu_for_knowledge(levels)
-            body: dict[str, Any] = {"levels": list(levels), "paused": busy, "shutdown": shutdown}
-            if confirm_removal:
-                body["confirm_removal"] = True
+            if not busy and free_for:
+                self._free_gpu_for_knowledge(free_for)
+            body: dict[str, Any] = {"paused": busy}
             if caution:
-                body["caution"] = True
-            if ranking != "kge":
-                body["ranking"] = ranking
-            if sizes:
-                body["sizes"] = {str(level): size for level, size in sizes.items()}
+                body.update(levels=[SAFETY_LEVEL], caution=True, run=False)
             self._agent("POST", "/knowledge/start", body, timeout=_KNOWLEDGE_TIMEOUT)
             if busy:
                 self._resume_knowledge = True
-        logger.info("knowledge_start levels=%s waits_for_report=%s", list(levels), busy)
+        logger.info("knowledge_start caution=%s waits_for_report=%s", caution, busy)
 
-    # The box changed while the chain runs or the countdown counts down (unticking cancels it).
+    # The box changed, at any time (unticking during the countdown cancels the shutdown).
     def set_knowledge_shutdown(self, wanted: bool) -> None:
         self._agent("POST", "/knowledge/shutdown", {"shutdown": wanted}, timeout=_KNOWLEDGE_TIMEOUT)
         logger.info("knowledge_shutdown wanted=%s", wanted)
 
-    def stop_knowledge(self, levels: Sequence[int]) -> None:
-        self._agent("POST", "/knowledge/stop", {"levels": list(levels)}, timeout=_KNOWLEDGE_TIMEOUT)
-        logger.info("knowledge_stop levels=%s", list(levels))
+    # The pool goes off and keeps its levels; the one at work stops with its progress saved.
+    def stop_knowledge(self) -> None:
+        self._agent("POST", "/knowledge/stop", {}, timeout=_KNOWLEDGE_TIMEOUT)
+        logger.info("knowledge_stop")
+
+    # Levels taken out of the pool (the one at work stops); None: all that wait.
+    def unpool_knowledge(self, levels: Sequence[int] | None) -> None:
+        body: dict[str, Any] = (
+            {"waiting": True} if levels is None else {"levels": sorted(set(levels))}
+        )
+        self._agent("POST", "/knowledge/stop", body, timeout=_KNOWLEDGE_TIMEOUT)
+        logger.info("knowledge_unpool levels=%s", "waiting" if levels is None else list(levels))
 
     # The LLM host agent's ingestion process; None when the agent cannot be asked.
     def ingest_jobs(self) -> IngestJobs | None:

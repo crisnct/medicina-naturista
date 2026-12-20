@@ -192,10 +192,9 @@ access_period_1m = "1 month"
 access_period_3m = "3 months"
 access_period_1y = "1 year"
 access_add_button = "Add"
-access_column_user = "User"
-access_column_code = "Access code"
-access_column_expires = "Valid until"
-access_column_actions = "Actions"
+# Parameters: moment
+access_until = "Valid until {moment}"
+access_copy_button = "Copy the code"
 access_status_expired = "Expired"
 access_status_revoked = "Revoked"
 access_code_hidden = "The code can no longer be shown. Give a new one if needed."
@@ -212,7 +211,9 @@ access_confirm_revoke = "Revoke the access of {name}? The code stops working, al
 access_confirm_renew = "Give {name} a new code? The current one stops working."
 # Parameters: name
 access_confirm_delete = "Delete the user {name}? The code stops working and the name leaves the database."
-access_confirm_yes = "Yes, continue"
+access_confirm_revoke_yes = "Revoke the access"
+access_confirm_renew_yes = "Give a new code"
+access_confirm_delete_yes = "Delete the user"
 access_cancel = "Cancel"
 access_empty = "No users yet."
 access_failed = "The list of users could not be read or changed. Try again."
@@ -607,11 +608,10 @@ model_huggingface_deepseek_flash = "huggingface-deepseek-v4-flash"
 model_grok43 = "grok-4.3"
 local_models_title = "Local AI models in memory"
 # Parameters: temperature
-gpu_temperature = "GPU {temperature} °C"
+gpu_temperature = "{temperature} °C"
 gpu_temperature_title = "Graphics card (GPU) temperature"
 # Parameters: used, total
-ram_usage = "RAM: {used} GB / {total} GB"
-vram_usage = "VRAM: {used} GB / {total} GB"
+host_memory = "{used} / {total} GB"
 ram_usage_title = "RAM in use of the total"
 vram_usage_title = "Graphics card memory (VRAM) in use of the total"
 local_models_toggle_open = "Show the local AI models in memory"
@@ -637,6 +637,7 @@ local_models_role_translation = "Translates the library's documents."
 local_models_role_unknown = "Ollama model loaded outside the app."
 # Parameters: name
 local_models_unload = "Unload {name} from memory"
+local_models_unload_button = "Unload from memory"
 local_models_unload_failed = "The model could not be unloaded."
 
 # Multilevel learning control (admin only); plan 2026-11-27, 5.4b.
@@ -655,8 +656,8 @@ learning_summary_queued = "L{level} queued"
 learning_start_note = "While it learns, the chat is closed for everyone: no message and no report can be sent. Level L0 also blocks the search (almost an hour for a complete reindex), and L1 and L2 take hours when the answers are not cached. Learning uses the GPU and the local models. You can stop it at any time; a stopped level goes on from where it stopped."
 learning_stop_note = "The level stops after the current batch and saves its progress. The next start continues where it left off. Published levels stay active."
 learning_agent_unavailable = "The LLM host agent does not answer: the state shows, but the levels cannot be started or stopped right now."
-learning_index_maintenance = "The index is being synchronized; learning can start once it ends."
-learning_external_build = "A knowledge build started from the terminal is running. “Stop all” stops it too."
+learning_index_maintenance = "The index is being synchronized; the pool can start once it ends."
+learning_external_build = "A knowledge build started from the terminal is running; the pool can start once it ends."
 learning_paused_for_report = "Learning is paused: a report with a local model is using the GPU. It goes on by itself after the report."
 # Parameters: error, level
 learning_last_failed = "The last L{level} run failed ({error}). Details in logs/knowledge-build.log."
@@ -665,7 +666,6 @@ learning_last_failed_unknown = "unknown code"
 learning_failed_herb_rankings = "The last L{level} run failed: the positive ranking does not match the current catalog or index. Details in logs/knowledge-build.log."
 learning_column_level = "Level"
 learning_column_status = "State"
-learning_column_progress = "Progress"
 learning_column_command = "Command"
 learning_column_dataset = "Dataset"
 # Parameters: level
@@ -733,13 +733,8 @@ learning_outdated_prompt = "another prompt"
 learning_outdated_index = "index changed"
 learning_outdated_consolidation = "new consolidation"
 learning_outdated_lower_level = "lower level republished"
-# Parameters: date, language
-learning_language_published = "{language}: published {date}"
 # Parameters: language
 learning_language_not_published = "{language}: not published"
-learning_language_duration = "build time: {duration}"
-# Parameters: dataset
-learning_language_dataset = "dataset: {dataset}"
 learning_duration_minutes = "{minutes} min"
 learning_duration_hours = "{hours} h {minutes} min"
 # Parameters: done, total
@@ -802,9 +797,9 @@ learning_units_steps = "{done} / {total} steps"
 learning_formula_note = "Looks for a better score formula on the 120 labelled queries and the reports' citations."
 # Parameters: done, total
 learning_formula_stopped_units = "{done} of {total} queries collected"
-learning_resume_same = "Start continues from where it stopped."
+learning_resume_same = "The next run continues from where it stopped."
 # Parameters: dataset
-learning_resume_other = "Stopped on the dataset {dataset}. With the dataset chosen now, Start begins again from 0."
+learning_resume_other = "Stopped on the dataset {dataset}. With the dataset chosen now, the next run begins again from 0."
 # Parameters: formula, k
 learning_formula_proposed = "Last proposed formula: {formula} (K = {k})"
 learning_formula_not_evaluated = "Not evaluated"
@@ -825,14 +820,13 @@ learning_preparing_kge = "training the KGE (link prediction) on the GPU"
 learning_preparing_candidates = "the candidates and the published hypotheses"
 # Parameters: done, total
 learning_units_epochs = "{done} / {total} epochs"
-learning_kge_memory_title = "Not enough GPU memory for KGE"
-learning_kge_memory_body = "Ollama was stopped, but the GPU still lacks the free memory for the KGE training of level L6. Close what uses the GPU (for example a vLLM container started separately, or other applications) and press Retry, or give up the run."
+learning_kge_memory_title = "L6 waits: not enough GPU memory for KGE"
+learning_kge_memory_body = "Ollama was stopped, but there is still not enough free memory. Close what uses the GPU (for example a vLLM container started separately) and press Retry, or take L6 out of the pool so that the rest goes on."
 # Parameters: available, needed
-learning_kge_memory_vram = "Free VRAM: {available} GB (needed {needed} GB)"
+learning_kge_memory_vram = "Free VRAM {available} GB, needed {needed} GB"
 # Parameters: available
-learning_kge_memory_ram = "Available RAM: {available} GB"
+learning_kge_memory_ram = "available RAM {available} GB"
 learning_kge_memory_retry = "Retry"
-learning_kge_memory_give_up = "Give up"
 learning_failed_kge_unavailable = "The last L6 run stopped: KGE could not run (the .venv-kge environment is missing, there is no CUDA GPU, or the training failed). Details in logs/knowledge-build.log."
 learning_failed_kge_memory = "The last L6 run stopped: the GPU did not have enough free memory for the KGE training. Details in logs/knowledge-build.log."
 # Parameters: done, total
@@ -845,7 +839,7 @@ learning_index_changes_title = "Index changes since the published L3"
 # Parameters: language, new, removed
 learning_index_changes = "{language}: {new} new fragments, {removed} removed"
 # Parameters: count, language, percent
-learning_removal_warning = "{count} fragments ({percent}%) disappeared from the {language} index. L3 does not withdraw their sources without your confirmation: if the reindex is complete and intended, start L3 and confirm the removal."
+learning_removal_warning = "{count} fragments ({percent}%) disappeared from the {language} index. L3 does not withdraw their sources without your confirmation: if the reindex is complete and intended, add L3 to the pool and confirm the removal."
 # Parameters: speed, requests
 learning_generation = "{speed} tok/s"
 learning_active_requests = "{requests} active requests"
@@ -861,8 +855,6 @@ learning_embed_requests = "{running} active embedding requests, {waiting} waitin
 learning_generation_measuring = "measuring tok/s…"
 # Parameters: task, tasks, eta
 learning_task_line = "Step {task}/{tasks}"
-# Parameters: eta
-learning_subtask_eta = "ETA: {eta}"
 learning_eta_less_than_minute = "< 1 min"
 # Parameters: minutes
 learning_eta_minutes = "~{minutes} min"
@@ -870,7 +862,6 @@ learning_eta_minutes = "~{minutes} min"
 learning_eta_hours = "~{hours} h {minutes} min"
 learning_start = "Start"
 learning_stop = "Stop"
-learning_cancel = "Cancel"
 learning_error_title = "Level L{level} failed"
 learning_error_title_formula = "The formula's evaluation failed"
 learning_error_title_process = "The learning process failed"
@@ -953,16 +944,86 @@ learning_now_step_collecting = "gathering the signals of the questions"
 learning_now_step_evaluating = "comparing the formulas"
 learning_warnings = "Warnings"
 learning_warnings_tooltip = "Recomputes and publishes the product warnings of the active positive ranking (no model, a few seconds)"
-learning_continue_next = "Continue learning the next levels when it finishes"
-learning_continue_next_unavailable = "Available while a level learns and a working level follows it."
+# The administration page's execution pool: the levels chosen, which run only while the pool is on.
+learning_pool_title = "Execution pool"
+learning_pool_on = "On"
+learning_pool_off = "Off"
+learning_pool_named_on = "Pool on"
+learning_pool_named_off = "Pool off"
+learning_pool_empty = "No level added"
+learning_pool_count_one = "1 level"
+# Parameters: count
+learning_pool_count_many = "{count} levels"
+# Parameters: eta
+learning_pool_at_least = "at least {eta}"
+learning_pool_then_loop = "then L7 until stopped"
+learning_pool_only_loop = "runs until stopped"
+learning_pool_until_stopped = "until stopped"
+learning_pool_start = "Start the pool"
+learning_pool_stop = "Stop the pool"
+learning_pool_start_hint = "Runs the pool's levels one by one. While it runs, the chat is closed for everyone."
+learning_pool_stop_hint = "The running level stops after the current batch and saves its progress. The pool stays as it is."
+learning_pool_empty_hint = "Add a level first"
+learning_pool_clear = "Clear"
+learning_pool_clear_hint = "Takes out every level that waits"
+learning_pool_invite = "Press “Add” on a level in the table. Nothing runs until you start the pool."
+# Parameters: levels
+learning_pool_add_outdated_one = "Add the outdated level: {levels}"
+# Parameters: levels
+learning_pool_add_outdated_many = "Add the outdated levels: {levels}"
+learning_pool_add = "Add"
+# Parameters: level
+learning_pool_add_label = "Add {level} to the pool"
+learning_pool_remove = "Take out"
+# Parameters: level
+learning_pool_remove_label = "Take {level} out of the pool"
+# Parameters: level
+learning_pool_remove_running_label = "Stop {level} and take it out of the pool"
+learning_pool_remove_hint = "Take out of the pool"
+learning_pool_state = "In the pool"
+learning_pool_state_memory = "Waits"
+# Parameters: total
+learning_pool_place_first = "first of {total}"
+# Parameters: place, total
+learning_pool_place = "no. {place} of {total}"
+# Parameters: percent
+learning_pool_stopped_at = "stopped at {percent}%, goes on from there"
+learning_pool_stopped = "stopped, progress saved"
+learning_pool_failed = "failed"
+learning_pool_endless = "endless"
+learning_pool_estimating = "estimating…"
+# Parameters: task, tasks, name
+learning_pool_step = "Step {task}/{tasks}: {name}"
+# Parameters: level
+learning_pool_brief_running = "{level} is running"
+# Parameters: level, eta
+learning_pool_brief_eta = "{level} is running, {eta}"
+# Parameters: level
+learning_pool_brief_stopping = "{level} is stopping…"
+# Parameters: level
+learning_pool_brief_paused = "{level} is paused for a report"
+# Parameters: level
+learning_pool_brief_memory = "{level} waits for memory"
+# Parameters: now, levels
+learning_pool_brief_next = "{now}; next {levels}"
+# Parameters: levels
+learning_pool_brief_held = "In the pool: {levels}"
+learning_intro = "Add the levels to the pool, then start the pool above. It runs in the table's order, and L7 stays last, because it does not end on its own."
+learning_column_last = "Last run"
+learning_chip_outdated = "Outdated"
+# Parameters: first, last
+learning_and = "{first} and {last}"
+# Parameters: languages, date
+learning_last_published = "{languages}: {date}"
+learning_details_dataset = "Details and dataset"
 learning_ranking_label = "Ranking for {level}"
 learning_ranking_tooltip = "What picks level 6's new hypotheses: KGE trains a model on the GPU (a few hours), Adamic-Adar trains nothing and has no KGE neighbours in the explanations. It applies at the next start."
 learning_ranking_kge = "KGE (ComplEx)"
 learning_ranking_adamic_adar = "Adamic-Adar"
-learning_shutdown = "Shut down the computer when the learning ends"
-learning_shutdown_tooltip = "Counts only when the last level started ends, finished or failed. If you stop the running level yourself, the computer does not shut down."
-learning_shutdown_soon = "The learning has ended. The computer shuts down in {time}. Untick to cancel."
-learning_confirm_yes = "Yes, in order"
+learning_shutdown = "Shut down the computer when the pool ends"
+learning_shutdown_tooltip = "Counts only when the pool ends by itself: its last level finished, or a level failed. If you stop the pool yourself, the computer does not shut down."
+learning_shutdown_soon = "The pool has ended. The computer shuts down in {time}. Untick to cancel."
+learning_confirm_yes = "Yes, add them"
 learning_confirm_no = "No"
 learning_confirm_removal = "Yes, withdraw the sources"
 learning_command_failed = "The command could not be sent. Try again."
@@ -1046,6 +1107,11 @@ sources_added = "New documents ({count})"
 sources_warnings_count = "Warnings: {count}"
 # Parameters: total, done
 sources_total = "Total sources: {total}, done: {done}"
+sources_done_of = "{done} of {total} done"
+sources_last_batch = "Last batch"
+sources_published_warning = "Published with one warning"
+# Parameters: count
+sources_published_warnings = "Published with {count} warnings"
 # Parameters: eta
 sources_total_eta = "{eta} left"
 sources_total_open = "{eta}, plus the translation if it is in English"
@@ -1078,7 +1144,7 @@ sources_status_stopped = "Stopped"
 sources_upload_note = "Do not close the page until the upload ends."
 sources_upload_elsewhere = "The upload of this batch was started in another page or was interrupted. If it does not go on, discard the batch and start again."
 sources_background_note = "You can close the page: the work goes on and its state comes back when you reopen it."
-sources_reindex_note = "The published sources appear in the search after a reindexing (level 0 of the multilevel learning)."
+sources_reindex_note = "The published sources appear in the search after a reindexing (level L0)."
 sources_agent_unavailable = "The LLM agent on the computer does not answer: I cannot read the folders or start the processing."
 sources_state_failed = "The state of the sources cannot be read now."
 sources_command_failed = "The command could not be sent. Try again."
@@ -1164,7 +1230,8 @@ admin_badge = "Administrator"
 admin_resources_title = "System resources"
 admin_resources_none = "The host reported no resources."
 admin_sources_title = "Sources & Documents"
-admin_tabs_label = "Cache and access"
+admin_tabs_label = "The panel's sections"
+admin_gpu = "GPU"
 admin_only = "This page is for the administrator only."
 
 [conversation]
@@ -1651,9 +1718,9 @@ learning_in_progress = "The virtual assistant {name} is studying right now and c
 admin_notices_forbidden = "Only the administrator can read the application's messages."
 admin_notices_unavailable = "The application's messages cannot be read right now."
 knowledge_state_unavailable = "The multilevel learning state cannot be read right now. Check the database and try again."
-knowledge_build_running = "A knowledge build started outside the app is already running. Wait for it to finish, or stop all and try again."
+knowledge_build_running = "A knowledge build started outside the app is already running. Wait for it to finish and try again."
 knowledge_level_not_implemented = "Level L{level} is not implemented yet."
-knowledge_lower_level_required = "L{level} is built from L{lower}, which is not published yet. Start L{lower} first?"
+knowledge_lower_level_required = "L{level} is built from L{lower}, which is not published yet. Add the missing levels to the pool too?"
 knowledge_removal_confirmation_required = "{count} fragments ({percent}%) disappeared from the {index} index. If the reindex is complete and intended, confirm the removal."
 knowledge_start_failed = "The LLM host agent could not start the knowledge build. Check the project's .venv and the log logs/knowledge-build.log."
 ai_response_invalid = "The AI response could not be validated. Try again."

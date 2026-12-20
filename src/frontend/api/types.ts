@@ -953,8 +953,12 @@ export interface LearningState {
   externalBuild: boolean;
   pausedForReport: boolean;
   queue: number[];
-  // "Shut the computer down when the learning ends", and the seconds left of the countdown that follows
-  // the end of the last level (null while it does not count down).
+  // The admin's pool in the order it runs, the level at work first (10 is the formula's job), and
+  // whether it is on. While it is off `queue` is empty and its levels keep their own states.
+  pool: number[];
+  poolOn: boolean;
+  // "Shut the computer down when the pool ends", and the seconds left of the countdown that follows
+  // the end of the pool (null while it does not count down).
   shutdown: boolean;
   shutdownSeconds: number | null;
   // `log`: what a failed process wrote since it started, for a failure before its run existed.

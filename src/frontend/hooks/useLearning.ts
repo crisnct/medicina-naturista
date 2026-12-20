@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
+import type { LearningState } from "../api/types";
 
 const LEARNING_KEY = ["learning"];
 
@@ -19,38 +20,11 @@ export function useLearning(open: boolean, enabled = true) {
   });
 }
 
-// Level null means all levels; the answer is the fresh state, shown at once.
-export function useStartLearning() {
+// One command of the pool; every command answers with the fresh state, shown at once.
+export function useLearningCommand() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ level, includeLower, confirmRemoval, sizes, caution, shutdown, ranking }: {
-      level: number | null; includeLower?: boolean; confirmRemoval?: boolean; sizes?: Record<number, number>;
-      caution?: boolean; shutdown?: boolean; ranking?: "kge" | "adamic_adar";
-    }) => api.startLearning(level, includeLower, confirmRemoval, sizes, caution, shutdown, ranking),
-    onSuccess: (state) => queryClient.setQueryData(LEARNING_KEY, state),
-  });
-}
-
-export function useLearningShutdown() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (shutdown: boolean) => api.setLearningShutdown(shutdown),
-    onSuccess: (state) => queryClient.setQueryData(LEARNING_KEY, state),
-  });
-}
-
-export function useRetryLearning() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: () => api.retryLearning(),
-    onSuccess: (state) => queryClient.setQueryData(LEARNING_KEY, state),
-  });
-}
-
-export function useStopLearning() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (level: number | null) => api.stopLearning(level),
+    mutationFn: (send: () => Promise<LearningState>) => send(),
     onSuccess: (state) => queryClient.setQueryData(LEARNING_KEY, state),
   });
 }

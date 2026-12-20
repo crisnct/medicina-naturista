@@ -221,10 +221,10 @@ export const TEXT_PARAMETERS = {
   "interface.access_period_3m": [],
   "interface.access_period_1y": [],
   "interface.access_add_button": [],
-  "interface.access_column_user": [],
-  "interface.access_column_code": [],
-  "interface.access_column_expires": [],
-  "interface.access_column_actions": [],
+  "interface.access_until": [
+    "moment"
+  ],
+  "interface.access_copy_button": [],
   "interface.access_status_expired": [],
   "interface.access_status_revoked": [],
   "interface.access_code_hidden": [],
@@ -245,7 +245,9 @@ export const TEXT_PARAMETERS = {
   "interface.access_confirm_delete": [
     "name"
   ],
-  "interface.access_confirm_yes": [],
+  "interface.access_confirm_revoke_yes": [],
+  "interface.access_confirm_renew_yes": [],
+  "interface.access_confirm_delete_yes": [],
   "interface.access_cancel": [],
   "interface.access_empty": [],
   "interface.access_failed": [],
@@ -805,11 +807,7 @@ export const TEXT_PARAMETERS = {
     "temperature"
   ],
   "interface.gpu_temperature_title": [],
-  "interface.ram_usage": [
-    "total",
-    "used"
-  ],
-  "interface.vram_usage": [
+  "interface.host_memory": [
     "total",
     "used"
   ],
@@ -841,6 +839,7 @@ export const TEXT_PARAMETERS = {
   "interface.local_models_unload": [
     "name"
   ],
+  "interface.local_models_unload_button": [],
   "interface.local_models_unload_failed": [],
   "interface.learning_title": [],
   "interface.learning_summary_running": [
@@ -878,7 +877,6 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.learning_column_level": [],
   "interface.learning_column_status": [],
-  "interface.learning_column_progress": [],
   "interface.learning_column_command": [],
   "interface.learning_column_dataset": [],
   "interface.learning_dataset_label": [
@@ -975,18 +973,8 @@ export const TEXT_PARAMETERS = {
   "interface.learning_outdated_index": [],
   "interface.learning_outdated_consolidation": [],
   "interface.learning_outdated_lower_level": [],
-  "interface.learning_language_published": [
-    "date",
-    "language"
-  ],
   "interface.learning_language_not_published": [
     "language"
-  ],
-  "interface.learning_language_duration": [
-    "duration"
-  ],
-  "interface.learning_language_dataset": [
-    "dataset"
   ],
   "interface.learning_duration_minutes": [
     "minutes"
@@ -1136,7 +1124,6 @@ export const TEXT_PARAMETERS = {
     "available"
   ],
   "interface.learning_kge_memory_retry": [],
-  "interface.learning_kge_memory_give_up": [],
   "interface.learning_failed_kge_unavailable": [],
   "interface.learning_failed_kge_memory": [],
   "interface.learning_units_candidates": [
@@ -1194,9 +1181,6 @@ export const TEXT_PARAMETERS = {
     "task",
     "tasks"
   ],
-  "interface.learning_subtask_eta": [
-    "eta"
-  ],
   "interface.learning_eta_less_than_minute": [],
   "interface.learning_eta_minutes": [
     "minutes"
@@ -1207,7 +1191,6 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.learning_start": [],
   "interface.learning_stop": [],
-  "interface.learning_cancel": [],
   "interface.learning_error_title": [
     "level"
   ],
@@ -1303,8 +1286,104 @@ export const TEXT_PARAMETERS = {
   "interface.learning_now_step_evaluating": [],
   "interface.learning_warnings": [],
   "interface.learning_warnings_tooltip": [],
-  "interface.learning_continue_next": [],
-  "interface.learning_continue_next_unavailable": [],
+  "interface.learning_pool_title": [],
+  "interface.learning_pool_on": [],
+  "interface.learning_pool_off": [],
+  "interface.learning_pool_named_on": [],
+  "interface.learning_pool_named_off": [],
+  "interface.learning_pool_empty": [],
+  "interface.learning_pool_count_one": [],
+  "interface.learning_pool_count_many": [
+    "count"
+  ],
+  "interface.learning_pool_at_least": [
+    "eta"
+  ],
+  "interface.learning_pool_then_loop": [],
+  "interface.learning_pool_only_loop": [],
+  "interface.learning_pool_until_stopped": [],
+  "interface.learning_pool_start": [],
+  "interface.learning_pool_stop": [],
+  "interface.learning_pool_start_hint": [],
+  "interface.learning_pool_stop_hint": [],
+  "interface.learning_pool_empty_hint": [],
+  "interface.learning_pool_clear": [],
+  "interface.learning_pool_clear_hint": [],
+  "interface.learning_pool_invite": [],
+  "interface.learning_pool_add_outdated_one": [
+    "levels"
+  ],
+  "interface.learning_pool_add_outdated_many": [
+    "levels"
+  ],
+  "interface.learning_pool_add": [],
+  "interface.learning_pool_add_label": [
+    "level"
+  ],
+  "interface.learning_pool_remove": [],
+  "interface.learning_pool_remove_label": [
+    "level"
+  ],
+  "interface.learning_pool_remove_running_label": [
+    "level"
+  ],
+  "interface.learning_pool_remove_hint": [],
+  "interface.learning_pool_state": [],
+  "interface.learning_pool_state_memory": [],
+  "interface.learning_pool_place_first": [
+    "total"
+  ],
+  "interface.learning_pool_place": [
+    "place",
+    "total"
+  ],
+  "interface.learning_pool_stopped_at": [
+    "percent"
+  ],
+  "interface.learning_pool_stopped": [],
+  "interface.learning_pool_failed": [],
+  "interface.learning_pool_endless": [],
+  "interface.learning_pool_estimating": [],
+  "interface.learning_pool_step": [
+    "name",
+    "task",
+    "tasks"
+  ],
+  "interface.learning_pool_brief_running": [
+    "level"
+  ],
+  "interface.learning_pool_brief_eta": [
+    "eta",
+    "level"
+  ],
+  "interface.learning_pool_brief_stopping": [
+    "level"
+  ],
+  "interface.learning_pool_brief_paused": [
+    "level"
+  ],
+  "interface.learning_pool_brief_memory": [
+    "level"
+  ],
+  "interface.learning_pool_brief_next": [
+    "levels",
+    "now"
+  ],
+  "interface.learning_pool_brief_held": [
+    "levels"
+  ],
+  "interface.learning_intro": [],
+  "interface.learning_column_last": [],
+  "interface.learning_chip_outdated": [],
+  "interface.learning_and": [
+    "first",
+    "last"
+  ],
+  "interface.learning_last_published": [
+    "date",
+    "languages"
+  ],
+  "interface.learning_details_dataset": [],
   "interface.learning_ranking_label": [
     "level"
   ],
@@ -1421,6 +1500,15 @@ export const TEXT_PARAMETERS = {
   "interface.sources_total": [
     "done",
     "total"
+  ],
+  "interface.sources_done_of": [
+    "done",
+    "total"
+  ],
+  "interface.sources_last_batch": [],
+  "interface.sources_published_warning": [],
+  "interface.sources_published_warnings": [
+    "count"
   ],
   "interface.sources_total_eta": [
     "eta"
@@ -1573,5 +1661,6 @@ export const TEXT_PARAMETERS = {
   "interface.admin_resources_none": [],
   "interface.admin_sources_title": [],
   "interface.admin_tabs_label": [],
+  "interface.admin_gpu": [],
   "interface.admin_only": []
 } as const;

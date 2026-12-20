@@ -358,6 +358,8 @@ export function SourcesForm({ batch, drafts, setDrafts, incoming, repoDir, onFai
       </>
     );
   }
+  // Beside a finished batch's results the drop area is always there, alone until something is in it.
+  if (batch.status === "finished" && drafts.length === 0) return <div className="sources-next">{alert}{content}</div>;
   return (
     <section className="sources-new" aria-label={tr("interface.sources_added", { count: drafts.length })}>
       <div className="source-total">

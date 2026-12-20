@@ -1,4 +1,4 @@
-"""The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop.
+"""The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): the state and the pool.
 
 The build never runs in the web process: the LLM host agent runs scripts.build_knowledge on the
 host, reached through the report runtime's orchestrator relay. The state joins the agent's jobs
@@ -12,7 +12,7 @@ import re
 import threading
 import time
 from collections import deque
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from typing import cast
 
 import httpx
@@ -41,10 +41,9 @@ from backend.core.ingestion import PendingSource
 from backend.core.language import language_scope, validate_language
 from backend.core.learning import (
     FACTS_LEVEL,
-    FORMULA_LEVEL,
     INDEX_LEVEL,
-    LEVELS,
     MICROBES_LEVEL,
+    SAFETY_LEVEL,
     SUBSTANCES_LEVEL,
     BuildJobs,
     EmbedLoadState,
@@ -57,7 +56,7 @@ from backend.core.learning import (
     learning_in_progress,
     learning_state,
     notice_activity,
-    plan_start,
+    plan_pool,
     published_levels,
     removal_confirmation,
 )
@@ -353,76 +352,103 @@ class LearningControl:
                     level["embedRequests"] = self._embed_meter.read(self._models[INDEX_LEVEL])
         return state
 
-    # Refused during an index sync (the build would be refused too) and beside a build this app
-    # did not start; a level whose lower level is not published needs include_lower, and a start of
-    # level 3 that would withdraw the sources of over a fifth of its fragments needs
-    # confirm_removal (an interrupted reindex must not empty the knowledge's sources). `sizes` are
-    # the dataset sizes the admin chose per level: the started levels keep theirs (a lower level
-    # added by include_lower included), and one not below the level's total means all its data.
-    def start(
-        self,
-        level: int | None,
-        include_lower: bool,
-        confirm_removal: bool = False,
-        sizes: Mapping[int, int] | None = None,
-        caution: bool = False,
-        shutdown: bool = False,
-        ranking: str = "kge",
-    ) -> LearningState:
-        runtime = self._require_runtime()
-        snapshot = self._snapshot()
+    def _agent_jobs(self, runtime: VllmRuntime) -> BuildJobs:
         jobs = runtime.knowledge_jobs()
         if jobs is None:
             raise ApplicationError(
                 "LLM_HOST_AGENT_UNAVAILABLE", tr("errors.llm_host_agent_unavailable"), 503
             )
+        return jobs
+
+    # Refused during an index sync (the build would be refused too) and beside a build this app
+    # did not start.
+    @staticmethod
+    def _require_no_other_build(snapshot: LearningSnapshot, jobs: BuildJobs) -> None:
         if snapshot.index_maintenance and not jobs.active:
             raise IndexUnavailable()
         if snapshot.build_lock_held and not jobs.active:
             raise ApplicationError(
                 "KNOWLEDGE_BUILD_RUNNING", tr("errors.knowledge_build_running"), 409
             )
-        levels = plan_start(
-            level, include_lower, published_levels(snapshot, self._languages), jobs.scheduled
+
+    # The levels join the admin's pool; they run only while the pool is on. A level whose lower level
+    # is neither published nor in the pool needs include_lower, and level 3 needs confirm_removal
+    # when it would withdraw the sources of over a fifth of its fragments (an interrupted reindex must
+    # not empty the knowledge's sources). `sizes` are the dataset sizes the admin chose per level: the
+    # levels that join keep theirs (a lower level added by include_lower included), and one not below
+    # the level's total means all its data.
+    def add(
+        self,
+        levels: Sequence[int],
+        include_lower: bool,
+        confirm_removal: bool,
+        sizes: Mapping[int, int],
+        ranking: str,
+    ) -> LearningState:
+        runtime = self._require_runtime()
+        snapshot = self._snapshot()
+        jobs = self._agent_jobs(runtime)
+        plan = plan_pool(
+            levels, include_lower, published_levels(snapshot, self._languages), jobs.pool
         )
-        removal = FACTS_LEVEL in levels and FACTS_LEVEL not in jobs.scheduled
+        removal = FACTS_LEVEL in plan and FACTS_LEVEL not in jobs.pool
         if removal and not confirm_removal:
             refusal = removal_confirmation(snapshot, self._languages)
             if refusal is not None:
                 raise refusal
         totals = dataset_totals(snapshot, self._languages)
         chosen = {
-            started: size
-            for started, size in (sizes or {}).items()
-            if started in levels and (started not in totals or size < totals[started])
+            level: size
+            for level, size in sizes.items()
+            if level in plan and (level not in totals or size < totals[level])
         }
-        runtime.start_knowledge(
-            levels,
-            confirm_removal=removal and confirm_removal,
-            sizes=chosen,
-            caution=caution,
-            shutdown=shutdown,
-            ranking=ranking,
-        )
+        runtime.pool_knowledge(plan, removal and confirm_removal, chosen, ranking)
         self._notice = None
         return self.state()
 
-    # The "shut the computer down when the learning ends" box, changed after the start: it counts only
-    # when the chain ends, and unticking it during the countdown cancels the shutdown.
+    # The pool goes on: its levels run one after another. While a build of the agent is still
+    # stopping, its model servers are left alone.
+    def start(self) -> LearningState:
+        runtime = self._require_runtime()
+        jobs = self._agent_jobs(runtime)
+        self._require_no_other_build(self._snapshot(), jobs)
+        runtime.start_knowledge(() if jobs.active else jobs.pool)
+        self._notice = None
+        return self.state()
+
+    # Level 2's product warnings, from the published positive ranking: a run of a few seconds outside
+    # the pool, which stays as it is.
+    def warnings(self) -> LearningState:
+        runtime = self._require_runtime()
+        snapshot = self._snapshot()
+        self._require_no_other_build(snapshot, self._agent_jobs(runtime))
+        plan_pool((SAFETY_LEVEL,), False, published_levels(snapshot, self._languages), ())
+        runtime.start_knowledge((), caution=True)
+        self._notice = None
+        return self.state()
+
+    # The "shut the computer down when the pool ends" box: it counts only when the pool ends by itself,
+    # and unticking it during the countdown cancels the shutdown.
     def set_shutdown(self, wanted: bool) -> LearningState:
         self._require_runtime().set_knowledge_shutdown(wanted)
         return self.state()
 
     # A level-6 run waiting for GPU memory before its KGE training (LevelState.kgeMemory) measures
-    # again; the admin closed what held the GPU. Giving up is the level's stop.
+    # again; the admin closed what held the GPU. Giving up is taking the level out of the pool.
     def retry(self) -> LearningState:
         self._require_runtime().retry_knowledge()
         return self.state()
 
-    # None stops every level and the formula's evaluation, a build started by hand included.
-    def stop(self, level: int | None) -> LearningState:
-        self._require_runtime().stop_knowledge(
-            (*LEVELS, FORMULA_LEVEL) if level is None else (level,)
-        )
+    # The pool goes off and keeps its levels; the one at work stops and the next start continues it.
+    # With nothing of the agent's at work it stops a build started by hand.
+    def stop(self) -> LearningState:
+        self._require_runtime().stop_knowledge()
+        self._notice = None
+        return self.state()
+
+    # Levels taken out of the pool; the one at work, when named, stops and the next one starts. None:
+    # every level that waits.
+    def remove(self, levels: Sequence[int] | None) -> LearningState:
+        self._require_runtime().unpool_knowledge(levels)
         self._notice = None
         return self.state()

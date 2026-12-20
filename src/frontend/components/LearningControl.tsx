@@ -1,15 +1,16 @@
-import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ApiError } from "../api/client";
 import type {
-  LearningDatasetOption, LearningDatasetState, LearningFormulaState, LearningLanguageState, LearningLevelState,
-  LearningLevelStatus, LearningLoopState, LearningOutdatedReason, LearningState,
+  LearningDatasetOption, LearningDatasetState, LearningFormulaState, LearningLevelState, LearningLevelStatus,
+  LearningOutdatedReason, LearningState,
 } from "../api/types";
-import { useLearning, useLearningShutdown, useRetryLearning, useStartLearning, useStopLearning } from "../hooks/useLearning";
 import { locale, tr } from "../lib/texts";
-import { AdminCard } from "./AdminCard";
-import { type ErrorView, LearningErrorDialog } from "./LearningErrorDialog";
+import type { ErrorView } from "./LearningErrorDialog";
 
-const STATUS_LABELS = {
+// What the administration page's pool (LearningPool) and levels (LearningLevels) and the chat's
+// Administration section share: the levels' names, states, dataset sizes and progress.
+
+export const STATUS_LABELS = {
   not_implemented: "interface.learning_status_not_implemented",
   running: "interface.learning_status_running",
   stopping: "interface.learning_status_stopping",
@@ -28,26 +29,6 @@ const OUTDATED_LABELS = {
   consolidation: "interface.learning_outdated_consolidation",
   lower_level: "interface.learning_outdated_lower_level",
 } as const;
-// What the error window shows for a level's failed run, for the formula's, and for a process that
-// failed before it had a run (its exit and its log).
-function levelErrorView(level: LearningLevelState): ErrorView {
-  return {
-    title: tr("interface.learning_error_title", { level: level.level }), error: level.error ?? null,
-    code: level.error?.code ?? null, exitCode: null, finishedUtc: null, log: null,
-  };
-}
-function formulaErrorView(formula: LearningFormulaState): ErrorView {
-  return {
-    title: tr("interface.learning_error_title_formula"), error: formula.error ?? null,
-    code: formula.error?.code ?? null, exitCode: null, finishedUtc: null, log: null,
-  };
-}
-function processErrorView(exit: NonNullable<LearningState["lastExit"]>): ErrorView {
-  return {
-    title: tr("interface.learning_error_title_process"), error: null, code: exit.error ?? null,
-    exitCode: exit.exitCode ?? null, finishedUtc: exit.finishedUtc ?? null, log: exit.log ?? null,
-  };
-}
 const LEVEL_NAMES = {
   0: "interface.learning_level_0",
   1: "interface.learning_level_1",
@@ -166,13 +147,31 @@ const PREPARATION_UNITS: Record<number, Record<string, UnitKey>> = {
 const COUNTED_PHASE_UNITS: Record<number, Record<string, UnitKey>> = {
   6: { deriving: "interface.learning_units_items" },
 };
-// A level whose build process exists: it can be stopped, not started.
+// The phases a level goes through after its preparation steps, in the order its build runs them.
+const LATER_PHASES: Record<number, string[]> = {
+  0: ["indexing"],
+  1: ["classifying", "scores"],
+  2: ["safety"],
+  3: ["extracting", "embedding", "consolidating"],
+  4: ["writing", "embedding"],
+  5: ["naming", "rules", "patterns"],
+  6: ["generating", "deriving", "embedding"],
+  7: ["dreaming"],
+  8: ["substances", "activities", "storing"],
+  9: ["microbes", "microorganisms", "condition_substances", "evidence", "pubchem", "storing"],
+  10: ["collecting", "evaluating"],
+};
+// The phases in which a level reads its inputs step by step (the steps are reported separately).
+const PREPARING = new Set(["preparing", "grouping", "discovering"]);
+// A level whose build process exists.
 const WORKING = new Set(["running", "stopping", "paused_for_report"]);
-// The search formula's evaluation runs as an internal job number (core.learning.FORMULA_LEVEL),
-// higher than every level so it stays last in the queue.
-const FORMULA_LEVEL = 10;
-// The order the levels run in (core.learning.LEVEL_ORDER): L8 reads only the catalog and runs
-// after L2, L9 reads L8 and follows it, though their rows come last.
+// The search formula's evaluation runs as an internal job number (core.learning.FORMULA_LEVEL).
+export const FORMULA_LEVEL = 10;
+// Level 7 has no end, so it always runs last.
+export const LOOP_LEVEL = 7;
+export const SAFETY_LEVEL = 2;
+// The order the levels run in (core.learning.LEVEL_ORDER), and the page's: L8 reads only the catalog
+// and runs after L2, L9 reads L8 and follows it.
 const LEVEL_ORDER = [0, 1, 2, 8, 9, 3, 4, 5, 6, 7];
 // The level that reads the index fragments and extracts the facts (core.learning.FACTS_LEVEL).
 const FACTS_LEVEL = 3;
@@ -194,25 +193,28 @@ const DATASET_UNITS = {
 // A level without one runs on all its data.
 // v2: the choices saved under the numbers before the renumbering of the levels (plan 2026-11-30) no longer apply.
 const DATASET_KEY = "learning.dataset.v2";
-type DatasetChoices = Record<number, number>;
+export type DatasetChoices = Record<number, number>;
 // What ranks level 6's new hypotheses (the "all" scope): the KGE trained on the GPU, or Adamic-Adar
-// (nothing is trained). The choice of the next start, kept in this browser.
-const RANKING_LEVEL = 6;
+// (nothing is trained). The choice of the next run, kept in this browser.
+export const RANKING_LEVEL = 6;
 const RANKING_KEY = "learning.ranking.v1";
-type Ranking = "kge" | "adamic_adar";
-const RANKINGS = {
-  kge: "interface.learning_ranking_kge",
-  adamic_adar: "interface.learning_ranking_adamic_adar",
-} as const satisfies Record<Ranking, string>;
-// Unfinished runs of a language, whose saved progress the next start continues.
+export type Ranking = "kge" | "adamic_adar";
+// Unfinished runs of a language, whose saved progress the next run continues.
 const UNFINISHED_RUNS = new Set(["queued", "running", "paused", "stopping", "failed"]);
 
-const number = (value: number) => value.toLocaleString(locale());
+export const number = (value: number) => value.toLocaleString(locale());
+export const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase(locale()) + text.slice(1);
+
+// "L3, L4 și L7"
+export function listText(items: string[]): string {
+  return items.length < 2 ? items.join("")
+    : tr("interface.learning_and", { first: items.slice(0, -1).join(", "), last: items[items.length - 1] });
+}
 
 // Euro with two decimals; a positive sum under a cent shows as "< 0,01 €" (never as 0).
 // The sign stays "€" in both languages (Intl's currency style spells it "EUR" in Romanian); the
 // spaces are non-breaking so the amount never splits across lines.
-function euro(value: number): string {
+export function euro(value: number): string {
   const format = (amount: number) =>
     `${amount.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0€`;
   return value > 0 && value < 0.005 ? `<\u00a0${format(0.01)}` : format(value);
@@ -226,33 +228,105 @@ export function formatEta(seconds: number): string {
 }
 
 // A finished build's working time, without the "~" of an estimate.
-function formatDuration(seconds: number): string {
+export function formatDuration(seconds: number): string {
   if (seconds < 60) return tr("interface.learning_eta_less_than_minute");
   const minutes = Math.round(seconds / 60);
   if (minutes < 60) return tr("interface.learning_duration_minutes", { minutes });
   return tr("interface.learning_duration_hours", { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
 }
 
-function formatDate(iso: string): string {
+export function formatDate(iso: string): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime())
     ? iso
     : date.toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" });
 }
 
-// "4.416 / 11.930 fragmente" as the count on one line and the unit on the next; both languages
-// write the count first, and a text that does not start with it is shown whole.
-// The count with its unit ("42 / 43 teme") on one line.
-function ProgressUnits({ text }: { text: string }) {
-  return <span className="learning-phase learning-units">{text}</span>;
+export const outdatedReasons = (reasons: LearningOutdatedReason[]) => reasons.map((reason) => tr(OUTDATED_LABELS[reason]));
+export const outdatedText = (reasons: LearningOutdatedReason[]) =>
+  tr("interface.learning_outdated", { reasons: outdatedReasons(reasons).join(", ") });
+
+// What the error window shows for a level's failed run, for the formula's, and for a process that
+// failed before it had a run (its exit and its log).
+export function levelErrorView(view: LevelView): ErrorView {
+  return {
+    title: view.formula ? tr("interface.learning_error_title_formula") : tr("interface.learning_error_title", { level: view.id }),
+    error: view.level.error ?? null, code: view.level.error?.code ?? null, exitCode: null, finishedUtc: null, log: null,
+  };
+}
+export function processErrorView(exit: NonNullable<LearningState["lastExit"]>): ErrorView {
+  return {
+    title: tr("interface.learning_error_title_process"), error: null, code: exit.error ?? null,
+    exitCode: exit.exitCode ?? null, finishedUtc: exit.finishedUtc ?? null, log: exit.log ?? null,
+  };
 }
 
-function outdatedText(reasons: LearningOutdatedReason[], separator = ", "): string {
-  return tr("interface.learning_outdated", { reasons: reasons.map((reason) => tr(OUTDATED_LABELS[reason])).join(separator) });
+// The formula's job states as the levels' statuses, so its row and its progress are drawn like a level's.
+const FORMULA_STATUS: Record<LearningFormulaState["status"], LearningLevelStatus> = {
+  running: "running",
+  stopping: "stopping",
+  paused_for_report: "paused_for_report",
+  queued: "queued",
+  stopped: "stopped",
+  failed: "failed",
+  evaluated: "published",
+  not_evaluated: "not_built",
+};
+
+function formulaAsLevel(formula: LearningFormulaState): LearningLevelState {
+  return {
+    level: FORMULA_LEVEL, implemented: true, model: "", status: FORMULA_STATUS[formula.status],
+    phase: formula.phase, unitsDone: formula.unitsDone, unitsTotal: formula.unitsTotal, etaSeconds: formula.etaSeconds,
+    outdated: [], languages: [], dataset: formula.dataset, error: formula.error,
+  };
+}
+
+// A level, or the formula, as the page shows it.
+export interface LevelView {
+  id: number;
+  // "L3", or "f(x)".
+  label: string;
+  name: string;
+  level: LearningLevelState;
+  formula: LearningFormulaState | null;
+  // Its place in the pool, from 1; 0 outside it.
+  place: number;
+  // Its build exists: it runs, stops or is paused for a report.
+  working: boolean;
+  // In the pool, not at work.
+  waiting: boolean;
+  // Its build waits for GPU memory, for the admin's answer.
+  memory: boolean;
+  failed: boolean;
+  // Published, but something it was built from has changed.
+  outdated: boolean;
+}
+
+// The levels in the order they run in, the formula last (it is not a level of knowledge).
+export function levelViews(state: LearningState): LevelView[] {
+  const rows: [LearningLevelState, LearningFormulaState | null][] = LEVEL_ORDER.flatMap((id) =>
+    state.levels.filter((level) => level.level === id).map((level): [LearningLevelState, null] => [level, null]));
+  if (state.formula) rows.push([formulaAsLevel(state.formula), state.formula]);
+  return rows.map(([level, formula]) => {
+    const id = level.level;
+    const working = WORKING.has(level.status);
+    const place = state.pool.indexOf(id) + 1;
+    // A failure before the build had a run leaves the level its earlier state.
+    const exitFailed = state.lastExit?.outcome === "failed" && state.lastExit.level === id && place > 0 && !state.poolOn;
+    return {
+      id, level, formula, place, working,
+      label: formula ? "f(x)" : `L${id}`,
+      name: tr(formula ? "interface.learning_formula_title" : LEVEL_NAMES[id as keyof typeof LEVEL_NAMES]),
+      waiting: place > 0 && !working,
+      memory: working && Boolean(level.kgeMemory),
+      failed: !working && (level.status === "failed" || exitFailed),
+      outdated: (level.status === "published" || level.status === "partial") && level.outdated.length > 0,
+    };
+  });
 }
 
 // The short state under "Administration" beside the chat: the level at work and its time left; null
-// when nothing runs or waits.
+// when nothing runs or waits its turn.
 export function learningSummary(state: LearningState | undefined): string | null {
   if (state === undefined) return null;
   const working = state.levels.find((level) => WORKING.has(level.status));
@@ -276,7 +350,8 @@ export function learningSummary(state: LearningState | undefined): string | null
   return null;
 }
 
-// The level learning now, as the colour it pulses in and the name beside the title ("L2", "f(x)").
+// The level learning now, as the colour the chat's section pulses in and the name beside its title
+// ("L2", "f(x)").
 export function learningTone(state: LearningState | undefined): { tone: string; name: string } | null {
   const learning = state?.levels.find((level) => LEARNING.has(level.status));
   if (learning) return { tone: `l${learning.level}`, name: `L${learning.level}` };
@@ -302,7 +377,7 @@ function readDatasetChoices(): DatasetChoices {
   }
 }
 
-function useDatasetChoices(): [DatasetChoices, (level: number, size: number | null) => void] {
+export function useDatasetChoices(): [DatasetChoices, (level: number, size: number | null) => void] {
   const [choices, setChoices] = useState(readDatasetChoices);
   const choose = (level: number, size: number | null) => {
     const next = { ...choices };
@@ -318,7 +393,7 @@ function useDatasetChoices(): [DatasetChoices, (level: number, size: number | nu
   return [choices, choose];
 }
 
-function useRankingChoice(): [Ranking, (ranking: Ranking) => void] {
+export function useRankingChoice(): [Ranking, (ranking: Ranking) => void] {
   const [ranking, setRanking] = useState<Ranking>(() => {
     try {
       const saved = localStorage.getItem(RANKING_KEY);
@@ -344,22 +419,23 @@ function chosenSize(dataset: LearningDatasetState | undefined, choice: number | 
     ? choice : null;
 }
 
-// The sizes a start sends: every level's choice still offered (the server keeps those it starts).
-function startSizes(state: LearningState | undefined, choices: DatasetChoices): Record<number, number> {
+// The size a level's next run takes: in the pool the one it was added with, outside it the chosen one.
+export function nextSize(view: LevelView, choices: DatasetChoices): number | null {
+  return view.place > 0 ? view.level.dataset?.running ?? null : chosenSize(view.level.dataset, choices[view.id]);
+}
+
+// The sizes sent with the levels added: every level's choice still offered (the server keeps those that join).
+export function startSizes(views: LevelView[], choices: DatasetChoices): Record<number, number> {
   const sizes: Record<number, number> = {};
-  const datasets: [number, LearningDatasetState | undefined][] = [
-    ...(state?.levels ?? []).map((level): [number, LearningDatasetState | undefined] => [level.level, level.dataset]),
-    [FORMULA_LEVEL, state?.formula?.dataset],
-  ];
-  for (const [level, dataset] of datasets) {
-    const size = chosenSize(dataset, choices[level]);
-    if (size !== null) sizes[level] = size;
+  for (const view of views) {
+    const size = chosenSize(view.level.dataset, choices[view.id]);
+    if (size !== null) sizes[view.id] = size;
   }
   return sizes;
 }
 
 // "2.000 fragmente", or "Toate (11.930)" for all the data.
-function datasetText(level: number, size: number | null, total: number | null): string {
+export function datasetText(level: number, size: number | null, total: number | null): string {
   if (size === null) {
     return total === null ? tr("interface.learning_dataset_all")
       : tr("interface.learning_dataset_all_total", { total: number(total) });
@@ -367,115 +443,61 @@ function datasetText(level: number, size: number | null, total: number | null): 
   return tr(DATASET_UNITS[level as keyof typeof DATASET_UNITS], { count: number(size) });
 }
 
-function optionText(level: number, option: LearningDatasetOption, total: number | null): string {
+export function optionText(level: number, option: LearningDatasetOption, total: number | null): string {
   const text = datasetText(level, option.size, total);
   return option.seconds === null ? text
     : tr("interface.learning_dataset_option_eta", { option: text, eta: formatEta(option.seconds) });
 }
 
-interface DatasetProps {
-  level: number;
-  label: string;
-  dataset: LearningDatasetState | undefined;
-  choice: number | undefined;
-  locked: boolean;
-  showPublished: boolean;
-  onChoose: (level: number, size: number | null) => void;
+// How long the next run of a level should take: the estimate of its dataset size, else, on all the
+// data, the time of the published run; null when neither is known.
+export function estimatedSeconds(view: LevelView, size: number | null): number | null {
+  const estimate = view.level.dataset?.options.find((option) => option.size === size)?.seconds ?? null;
+  if (estimate !== null || size !== null || (view.level.dataset?.published ?? null) !== null) return estimate;
+  const runs = [...view.level.languages.map((language) => language.durationSeconds), view.formula?.durationSeconds ?? null]
+    .filter((seconds): seconds is number => seconds !== null);
+  return runs.length > 0 ? Math.max(...runs) : null;
 }
 
-// The dataset choice: the size the next start of the level runs on. While the level is scheduled it
-// shows the size of its job and cannot change; below, the size of the published run when it is
-// part of the data (the level is still "published", plan 2026-12-08 D1).
-function DatasetChoice({ level, label, dataset, choice, locked, showPublished, onChoose }: DatasetProps) {
-  if (dataset === undefined) return <>—</>;
-  const value = locked ? dataset.running : chosenSize(dataset, choice);
-  // A job on a size the column no longer offers (the total shrank) still shows its size.
-  const options = dataset.options.some((option) => option.size === value) ? dataset.options
-    : [{ size: value, seconds: null }, ...dataset.options];
-  return (
-    <>
-      <select aria-label={tr("interface.learning_dataset_label", { level: label })} value={value ?? ""}
-        disabled={locked} onChange={(event) => onChoose(level, event.target.value === "" ? null : Number(event.target.value))}>
-        {options.map((option) => (
-          <option key={option.size ?? "all"} value={option.size ?? ""}>{optionText(level, option, dataset.total)}</option>
-        ))}
-      </select>
-      {showPublished && dataset.published !== null && (
-        <span className="learning-dataset-published">
-          {tr("interface.learning_dataset_published", { option: datasetText(level, dataset.published, null) })}
-        </span>
-      )}
-    </>
-  );
+// How far a stopped run got, in percent; null when it counted nothing.
+function stoppedPercent(view: LevelView): number | null {
+  const runs: [number | null | undefined, number | null | undefined][] = view.formula
+    ? [[view.formula.stoppedDone, view.formula.stoppedTotal]]
+    : view.level.languages.filter((item) => item.runStatus !== null && UNFINISHED_RUNS.has(item.runStatus))
+      .map((item) => [item.unitsDone, item.unitsTotal]);
+  const counted = runs.find(([done, total]) => done && total);
+  return counted ? Math.min(100, Math.floor(((counted[0] ?? 0) / (counted[1] ?? 1)) * 100)) : null;
 }
 
-// The command cell: the dataset choice sits above the command (the table has no dataset column).
-function CommandCell({ dataset, children }: { dataset: DatasetProps | null; children: ReactNode }) {
-  return (
-    <td className="learning-command-cell">
-      {dataset && <div className="learning-dataset-inline"><DatasetChoice {...dataset} /></div>}
-      {children}
-    </td>
-  );
+// What a waiting level's card says under its name: how far it got, or the data it will run on and
+// for how long.
+export function waitingNote(view: LevelView): string {
+  if (view.failed) return tr("interface.learning_pool_failed");
+  const dataset = view.level.dataset;
+  const size = dataset?.running ?? null;
+  if (dataset?.stopped && (dataset.stoppedSize ?? null) === size) {
+    const percent = stoppedPercent(view);
+    return percent === null ? tr("interface.learning_pool_stopped") : tr("interface.learning_pool_stopped_at", { percent });
+  }
+  const seconds = estimatedSeconds(view, size);
+  const time = view.id === LOOP_LEVEL ? tr("interface.learning_pool_until_stopped")
+    : seconds === null ? null : formatEta(seconds).replace(/ /g, "\u00a0");
+  return [datasetText(view.id, size, dataset?.total ?? null), time].filter(Boolean).join(", ");
 }
 
-function commandError(error: unknown): string {
+// "8.412 / 23.003 fragmente", for the languages of a run that has not finished.
+export function unfinishedUnits(level: number, done: number, total: number): string {
+  return tr(LEVEL_UNITS[level] ?? "interface.learning_units", { done: number(done), total: number(total) });
+}
+export const isUnfinished = (runStatus: string | null) => runStatus !== null && UNFINISHED_RUNS.has(runStatus);
+
+export function commandError(error: unknown): string {
   return error instanceof ApiError && error.code ? error.message : tr("interface.learning_command_failed");
 }
 
-function stateError(error: unknown): string {
+export function stateError(error: unknown): string {
   return error instanceof ApiError && error.code ? error.message : tr("interface.learning_state_failed");
 }
-
-function LanguageLine({ item, level, outdatedShownAbove }: {
-  item: LearningLanguageState; level: number; outdatedShownAbove: boolean;
-}) {
-  const language = item.language.toUpperCase();
-  const parts = [
-    item.published
-      ? tr("interface.learning_language_published", { language, date: formatDate(item.published) })
-      : tr("interface.learning_language_not_published", { language }),
-  ];
-  // How long it learned and on how much data, each on its own line.
-  const built: string[] = [];
-  if (item.published && item.durationSeconds !== null) {
-    built.push(tr("interface.learning_language_duration", { duration: formatDuration(item.durationSeconds) }));
-  }
-  if (item.published && item.datasetUnits != null) {
-    built.push(tr("interface.learning_language_dataset", { dataset: datasetText(level, item.datasetUnits, null) }));
-  }
-  // A level-2 or level-3 run counts its units only after reading its plans (0 of 0 until then).
-  if (item.runStatus && UNFINISHED_RUNS.has(item.runStatus) && item.unitsTotal && item.unitsDone !== null) {
-    parts.push(tr(LEVEL_UNITS[level] ?? "interface.learning_units", { done: number(item.unitsDone), total: number(item.unitsTotal) }));
-  }
-  // The outdated reasons of a published level are already in the line over its languages.
-  if (item.outdated.length > 0 && !outdatedShownAbove) parts.push(outdatedText(item.outdated));
-  // The publication on the first line; the units and the outdated reasons after the build's lines.
-  const [published, ...details] = parts;
-  const lines = [...built, ...(details.length > 0 ? [details.join(" · ")] : [])];
-  return (
-    <li>
-      {published}
-      {lines.map((line) => <span key={line} className="learning-language-details">{capitalize(line)}</span>)}
-    </li>
-  );
-}
-
-// The phases a level goes through after its preparation steps, in the order its build runs them.
-const LATER_PHASES: Record<number, string[]> = {
-  0: ["indexing"],
-  1: ["classifying", "scores"],
-  2: ["safety"],
-  3: ["extracting", "embedding", "consolidating"],
-  4: ["writing", "embedding"],
-  5: ["naming", "rules", "patterns"],
-  6: ["generating", "deriving", "embedding"],
-  8: ["substances", "activities", "storing"],
-  9: ["microbes", "microorganisms", "condition_substances", "evidence", "pubchem", "storing"],
-  10: ["collecting", "evaluating"],
-};
-// The phases in which a level reads its inputs step by step (the steps are reported separately).
-const PREPARING = new Set(["preparing", "grouping", "discovering"]);
 
 // A level's tasks in order: its preparation steps ("step:<name>"), then its phases. The vectors'
 // final computation is a task of its own, with its own bar.
@@ -497,8 +519,6 @@ export function currentTask(level: Pick<LearningLevelState, "level" | "phase" | 
   return level.phase ?? (level.level === FACTS_LEVEL ? "extracting" : null);
 }
 
-const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase(locale()) + text.slice(1);
-
 // The time left of a counted step, from how fast the page has seen it advance (the build reports
 // no speed for the steps); null until it advanced for a few seconds.
 function useStepEta(key: string, done: number | null, total: number | null): number | null {
@@ -518,755 +538,74 @@ function useStepEta(key: string, done: number | null, total: number | null): num
   return Math.round(((total - done) * elapsed) / gained);
 }
 
-// A working level's progress: "Task 2/6 - ETA ~25 min" for the whole level, then the bar, the
-// description and the time left of the task at hand. A task that cannot be measured shows a moving
-// bar and "unknown" instead of a made-up figure.
-function LevelProgress({ level }: { level: LearningLevelState }) {
-  const tasks = levelTasks(level.level);
-  const task = currentTask(level);
-  const index = task === null ? -1 : tasks.indexOf(task);
-  const isStep = task !== null && task.startsWith("step:");
-  const stepName = isStep ? task.slice(5) : null;
-  const prep = level.preparation;
-  const unit = stepName !== null
-    ? (PREPARATION_UNITS[level.level] ?? {})[stepName]
-    : task !== null && prep?.step === task ? (COUNTED_PHASE_UNITS[level.level] ?? {})[task] : undefined;
-  const stepCounted = !!prep && unit !== undefined
-    && prep.done !== null && prep.total !== null && prep.total > 0;
-  const unitsCounted = !isStep && level.unitsDone !== null && level.unitsTotal !== null && level.unitsTotal > 0;
+export interface Progress {
+  // The task at hand, from 0 (-1 before the build reported one), of how many.
+  index: number;
+  tasks: number;
+  // How far the task is; null when it cannot be measured, so no figure is made up.
+  percent: number | null;
+  description: string | null;
+  units: string | null;
+  etaSeconds: number | null;
+}
+
+// Where a working level is: the task at hand, how far it got and its time left.
+export function useLevelProgress(level: LearningLevelState | null): Progress | null {
+  const tasks = level ? levelTasks(level.level) : [];
+  const task = level ? currentTask(level) : null;
+  const stepName = task?.startsWith("step:") ? task.slice(5) : null;
+  const prep = level?.preparation;
+  const unit = level === null || task === null ? undefined
+    : stepName !== null ? (PREPARATION_UNITS[level.level] ?? {})[stepName]
+      : prep?.step === task ? (COUNTED_PHASE_UNITS[level.level] ?? {})[task] : undefined;
+  const stepCounted = !!prep && unit !== undefined && prep.done !== null && prep.total !== null && prep.total > 0;
+  const unitsCounted = level !== null && stepName === null
+    && level.unitsDone !== null && level.unitsTotal !== null && level.unitsTotal > 0;
   const done = stepCounted ? prep.done : unitsCounted ? level.unitsDone : null;
   const total = stepCounted ? prep.total : unitsCounted ? level.unitsTotal : null;
-  const percent = done !== null && total !== null && total > 0 ? Math.min(100, Math.round((done / total) * 100)) : null;
-  const stepEta = useStepEta(`${level.level}:${task}:${total}`, stepCounted ? done : null, stepCounted ? total : null);
-  const running = level.status === "running";
-  const taskEta = !running ? null : stepCounted ? stepEta : unitsCounted ? level.etaSeconds : null;
-  const phaseLabel = level.phase && level.phase in PHASE_LABELS
-    ? tr(PHASE_LABELS[level.phase as keyof typeof PHASE_LABELS]) : null;
-  const description = stepName !== null
-    ? tr((PREPARATION_STEPS[level.level] ?? {})[stepName])
-    : phaseLabel;
-  const unitsText = done !== null && total !== null
-    ? tr(stepCounted ? unit : level.phase === "embedding" ? "interface.learning_units_embedding"
-      : PHASE_UNITS[level.phase as keyof typeof PHASE_UNITS] ?? LEVEL_UNITS[level.level] ?? "interface.learning_units",
-    { done: number(done), total: number(total) })
-    : null;
-  return (
-    <>
-      {index >= 0 && (
-        <span className="learning-task-line">
-          {tr("interface.learning_task_line", { task: index + 1, tasks: tasks.length })}
-        </span>
-      )}
-      {percent !== null ? (
-        <span className="learning-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
-          <span style={{ width: `${percent}%` }} />
-        </span>
-      ) : (
-        <span className="learning-progress learning-progress-indeterminate" role="progressbar" aria-busy="true">
-          <span />
-        </span>
-      )}
-      {description && <span className="learning-phase learning-task-description">{capitalize(description)}</span>}
-      {unitsText && <ProgressUnits text={unitsText} />}
-      {!(running && taskEta === null) && (
-        <span className="learning-phase learning-task-eta">
-          {tr("interface.learning_subtask_eta", { eta: running && taskEta !== null ? formatEta(taskEta) : "—" })}
-        </span>
-      )}
-    </>
-  );
-}
-
-function LevelRow({ level, state, busy, choice, onChoose, ranking, onRanking, onStart, onStop, onWarnings, onShowError }: {
-  level: LearningLevelState;
-  state: LearningState;
-  busy: boolean;
-  choice: number | undefined;
-  onChoose: (level: number, size: number | null) => void;
-  ranking: Ranking;
-  onRanking: (ranking: Ranking) => void;
-  onStart: (level: number) => void;
-  onStop: (level: number) => void;
-  onWarnings: () => void;
-  onShowError: (view: ErrorView) => void;
-}) {
-  const working = WORKING.has(level.status);
-  const canCommand = state.agentAvailable && !busy;
-  let command;
-  if (!level.implemented) {
-    command = (
-      <button type="button" className="learning-command" disabled>
-        <CommandIcon kind="play" />{tr("interface.learning_start")}
-      </button>
-    );
-  } else if (working) {
-    command = (
-      <button type="button" className="learning-command learning-command-stop"
-        disabled={!canCommand || level.status === "stopping"} onClick={() => onStop(level.level)}>
-        <CommandIcon kind="pause" />{tr("interface.learning_stop")}
-      </button>
-    );
-  } else if (level.status === "queued") {
-    command = (
-      <button type="button" className="learning-command" disabled={!canCommand} onClick={() => onStop(level.level)}>
-        {tr("interface.learning_cancel")}
-      </button>
-    );
-  } else {
-    command = (
-      <button type="button" className="learning-command learning-command-start"
-        disabled={!canCommand || state.indexMaintenance || state.externalBuild} onClick={() => onStart(level.level)}>
-        <CommandIcon kind="play" />{tr("interface.learning_start")}
-      </button>
-    );
-  }
-  const dataset: DatasetProps | null = level.implemented ? {
-    level: level.level, label: `L${level.level}`, dataset: level.dataset, choice,
-    locked: working || level.status === "queued", showPublished: true, onChoose,
-  } : null;
-  const statusLabel = (
-    <span className={`learning-status learning-status-${level.status}${
-      level.status === "published" && level.outdated.length > 0 ? " learning-status-outdated" : ""}`}>
-      {/* "Stopped, progress saved" wraps after the comma: its last two words stay together. */}
-      {level.status === "stopped"
-        ? tr(STATUS_LABELS[level.status]).replace(/ (?=[^ ]*$)/, "\u00a0")
-        : tr(STATUS_LABELS[level.status])}
-    </span>
-  );
-  return (
-    <tr className={`learning-level-${level.level}${level.implemented ? "" : " learning-row-disabled"}${
-      LEARNING.has(level.status) ? " learning-row-active" : ""}`}>
-      <th scope="row" className="learning-level-cell" title={tr("interface.learning_model_tooltip", { model: level.model })}>
-        {/* The long "stopped, progress saved" label goes under the name; the short ones beside the number. */}
-        <span className="learning-level-head">
-          <span className="learning-level">L{level.level}</span>
-          {level.status !== "stopped" && statusLabel}
-        </span>
-        <span className="learning-level-name">{tr(LEVEL_NAMES[level.level as keyof typeof LEVEL_NAMES])}</span>
-        {level.costEur != null && (
-          <span className="learning-level-cost" title={tr("interface.learning_level_cost_tooltip")}>
-            {tr("interface.learning_level_cost", { amount: euro(level.costEur) })}
-          </span>
-        )}
-        {level.pairEvidence != null && (
-          <span className="learning-level-cost">
-            {tr("interface.learning_level_evidence", { kept: level.pairEvidence.withArticles, checked: level.pairEvidence.checked })}
-          </span>
-        )}
-        {level.status === "stopped" && <span className="learning-level-below">{statusLabel}</span>}
-      </th>
-      <td>
-        {level.outdated.length > 0 && level.status === "published" && (
-          // Each reason after the first on its own line (the line breaks show through pre-line).
-          <span className="learning-outdated">{outdatedText(level.outdated, ",\n")}</span>
-        )}
-        {level.status === "failed" && level.error && (
-          <button type="button" className="learning-error-button"
-            onClick={() => onShowError(levelErrorView(level))}>{tr("interface.learning_error_details")}</button>
-        )}
-        {level.level === 0 && <PendingSources sources={state.pendingSources} />}
-        {level.implemented && (
-          <ul className="learning-languages">
-            {level.languages.map((item) => (
-              <LanguageLine key={item.language} item={item} level={level.level}
-                outdatedShownAbove={level.status === "published" && level.outdated.length > 0} />
-            ))}
-          </ul>
-        )}
-        {(level.status === "stopped" || level.status === "failed") && (
-          <ResumeNote level={level.level} dataset={level.dataset} choice={choice} />
-        )}
-        {level.lastRunCostEur != null && (
-          <span className="learning-run-cost">
-            {tr("interface.learning_run_cost", { amount: euro(level.lastRunCostEur) })}
-          </span>
-        )}
-      </td>
-      <td>
-        {working ? (
-          <>
-            <LevelProgress level={level} />
-            {level.details && (
-              <ul className="learning-details">
-                {level.details.ambiguous !== undefined && (
-                  <li>{tr("interface.learning_detail_ambiguous", { count: number(level.details.ambiguous) })}</li>
-                )}
-              </ul>
-            )}
-            {level.embedRequests && (
-              <span className="learning-phase learning-generation">
-                {level.embedRequests.tokensPerSecond === null
-                  ? tr("interface.learning_generation_measuring")
-                  : tr("interface.learning_generation", { speed: number(Math.round(level.embedRequests.tokensPerSecond)) })}
-              </span>
-            )}
-            {level.embedRequests && (
-              <span className="learning-phase learning-generation">
-                {/* The text also carries the waiting requests, which the table does not show. */}
-                {tr("interface.learning_embed_requests", {
-                  running: number(level.embedRequests.running),
-                  waiting: number(level.embedRequests.waiting),
-                }).split(", ")[0]}
-              </span>
-            )}
-            {level.generation && (
-              <>
-                <span className="learning-phase learning-generation">
-                  {level.generation.tokensPerSecond === null
-                    ? tr("interface.learning_generation_measuring")
-                    : tr("interface.learning_generation", { speed: number(Math.round(level.generation.tokensPerSecond)) })}
-                </span>
-                <span className="learning-phase learning-generation">
-                  {tr("interface.learning_active_requests", { requests: number(level.generation.activeRequests) })}
-                </span>
-              </>
-            )}
-          </>
-        ) : level.loop ? null : "—"}
-        {level.loop && <LoopFigures loop={level.loop} />}
-      </td>
-      <CommandCell dataset={dataset}>
-        {level.level === RANKING_LEVEL && level.implemented && (
-          <div className="learning-dataset-inline">
-            <select aria-label={tr("interface.learning_ranking_label", { level: `L${level.level}` })}
-              title={tr("interface.learning_ranking_tooltip")} value={ranking}
-              disabled={working || level.status === "queued"}
-              onChange={(event) => onRanking(event.target.value === "adamic_adar" ? "adamic_adar" : "kge")}>
-              {(Object.keys(RANKINGS) as Ranking[]).map((name) => (
-                <option key={name} value={name}>{tr(RANKINGS[name])}</option>
-              ))}
-            </select>
-          </div>
-        )}
-        {command}
-        {level.level === 2 && !working && level.status !== "queued" && (
-          <button type="button" className="learning-command learning-command-warnings" title={tr("interface.learning_warnings_tooltip")}
-            disabled={!canCommand || state.indexMaintenance || state.externalBuild} onClick={onWarnings}>
-            {tr("interface.learning_warnings")}
-          </button>
-        )}
-      </CommandCell>
-    </tr>
-  );
-}
-
-// The documents that wait for a reindexing (plan 2026-12-14, D5), under level 0's status whatever it
-// is. The list opens on hover, on focus and on a click or a tap, one document a line.
-function PendingSources({ sources }: { sources: LearningState["pendingSources"] }) {
-  const [open, setOpen] = useState(false);
-  if (!sources || sources.length === 0) return null;
-  const added = sources.filter((source) => source.change === "new").length;
-  const modified = sources.length - added;
-  const parts = [
-    added === 1 ? tr("interface.learning_pending_new_one") : added > 1 ? tr("interface.learning_pending_new_many", { count: number(added) }) : null,
-    modified === 1 ? tr("interface.learning_pending_modified_one") : modified > 1 ? tr("interface.learning_pending_modified_many", { count: number(modified) }) : null,
-  ].filter(Boolean).join(", ");
-  return (
-    <div className={`learning-pending${open ? " learning-pending-open" : ""}`}
-      onKeyDown={(event) => {
-        // Escape closes the list and nothing around it.
-        if (event.key === "Escape" && open) { event.preventDefault(); event.stopPropagation(); setOpen(false); }
-      }}
-      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
-      <button type="button" className="learning-pending-button" aria-expanded={open} aria-controls="learning-pending-list"
-        onClick={() => setOpen((value) => !value)}>
-        {tr("interface.learning_pending_sources", { sources: parts })}
-      </button>
-      <div id="learning-pending-list" className="learning-pending-list" tabIndex={0} role="group"
-        aria-label={tr("interface.learning_pending_title")}>
-        <strong>{tr("interface.learning_pending_title")}</strong>
-        <ul>
-          {sources.map((source) => (
-            <li key={source.path}>
-              {source.path} ({tr(source.change === "new" ? "interface.learning_pending_new" : "interface.learning_pending_modified")})
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
-}
-
-// The loop of level 7 has no time left: its newest run's figures instead (plan 2026-12-08, 6).
-function LoopFigures({ loop }: { loop: LearningLoopState }) {
-  return (
-    <>
-      <span className="learning-phase learning-loop">
-        {tr("interface.learning_loop_started", {
-          started: loop.startedUtc ? formatDate(loop.startedUtc) : "—",
-          epoch: number(loop.epoch),
-          iterations: number(loop.iterations),
-        })}
-      </span>
-      <span className="learning-phase learning-loop">
-        {tr("interface.learning_loop_figures", {
-          population: number(loop.population),
-          written: number(loop.written),
-          per_hour: loop.newPerHour === null ? "—" : number(Math.round(loop.newPerHour)),
-        })}
-      </span>
-      {loop.plausibleShare !== null && (
-        <span className="learning-phase learning-loop">
-          {tr("interface.learning_loop_plausible", {
-            share: number(Math.round(loop.plausibleShare * 100)),
-            strategy: loop.bestStrategy ?? "—",
-          })}
-        </span>
-      )}
-    </>
-  );
-}
-
-// The formula's job states as the levels' statuses, so its progress is drawn like a level's.
-const FORMULA_STATUS: Record<LearningFormulaState["status"], LearningLevelStatus> = {
-  running: "running",
-  stopping: "stopping",
-  paused_for_report: "paused_for_report",
-  queued: "queued",
-  stopped: "stopped",
-  failed: "failed",
-  evaluated: "published",
-  not_evaluated: "not_built",
-};
-
-function formulaAsLevel(formula: LearningFormulaState): LearningLevelState {
+  const stepEta = useStepEta(`${level?.level}:${task}:${total}`, stepCounted ? done : null, stepCounted ? total : null);
+  if (level === null) return null;
+  const phase = level.phase && level.phase in PHASE_LABELS ? tr(PHASE_LABELS[level.phase as keyof typeof PHASE_LABELS]) : null;
+  const unitKey = stepCounted ? unit : level.phase === "embedding" ? "interface.learning_units_embedding"
+    : PHASE_UNITS[level.phase as keyof typeof PHASE_UNITS] ?? LEVEL_UNITS[level.level] ?? "interface.learning_units";
   return {
-    level: FORMULA_LEVEL,
-    implemented: true,
-    model: "",
-    status: FORMULA_STATUS[formula.status],
-    phase: formula.phase,
-    unitsDone: formula.unitsDone,
-    unitsTotal: formula.unitsTotal,
-    etaSeconds: formula.etaSeconds,
-    outdated: [],
-    languages: [],
+    index: task === null ? -1 : tasks.indexOf(task),
+    tasks: tasks.length,
+    percent: done !== null && total !== null ? Math.min(100, Math.round((done / total) * 100)) : null,
+    description: stepName !== null ? tr((PREPARATION_STEPS[level.level] ?? {})[stepName]) : phase,
+    units: done !== null && total !== null ? tr(unitKey, { done: number(done), total: number(total) }) : null,
+    etaSeconds: level.status !== "running" ? null : stepCounted ? stepEta : unitsCounted ? level.etaSeconds : null,
   };
 }
 
-// The search formula's evaluation (plan 8.5): not a level of knowledge, so it has its own row with
-// the last evaluation and its result.
-function FormulaRow({ formula, state, busy, choice, onChoose, onStart, onStop, onShowError }: {
-  formula: LearningFormulaState;
-  state: LearningState;
-  busy: boolean;
-  choice: number | undefined;
-  onChoose: (level: number, size: number | null) => void;
-  onStart: (level: number) => void;
-  onStop: (level: number) => void;
-  onShowError: (view: ErrorView) => void;
-}) {
-  const working = WORKING.has(formula.status);
-  const canCommand = state.agentAvailable && !busy;
-  let command;
-  if (working) {
-    command = (
-      <button type="button" className="learning-command learning-command-stop"
-        disabled={!canCommand || formula.status === "stopping"} onClick={() => onStop(FORMULA_LEVEL)}>
-        <CommandIcon kind="pause" />{tr("interface.learning_stop")}
-      </button>
-    );
-  } else if (formula.status === "queued") {
-    command = (
-      <button type="button" className="learning-command" disabled={!canCommand} onClick={() => onStop(FORMULA_LEVEL)}>
-        {tr("interface.learning_cancel")}
-      </button>
-    );
-  } else {
-    command = (
-      <button type="button" className="learning-command learning-command-start"
-        disabled={!canCommand || state.indexMaintenance || state.externalBuild} onClick={() => onStart(FORMULA_LEVEL)}>
-        <CommandIcon kind="play" />{tr("interface.learning_start")}
-      </button>
-    );
-  }
-  const evaluated = formula.evaluatedUtc !== null;
-  const details: string[] = [];
-  if (evaluated) {
-    details.push(formatDate(formula.evaluatedUtc ?? ""));
-    if (formula.durationSeconds !== null) {
-      details.push(tr("interface.learning_language_duration", { duration: formatDuration(formula.durationSeconds) }));
-    }
-    // An evaluation on part of the labelled queries says on how many.
-    const dataset = formula.dataset;
-    if (dataset && dataset.published !== null && dataset.total !== null) {
-      details.push(tr("interface.learning_formula_queries", {
-        queries: number(dataset.published), total: number(dataset.total),
-      }));
-    }
-    if (formula.outcome === "not_better") details.push(tr("interface.learning_formula_outcome_not_better"));
-  }
-  const dataset: DatasetProps = {
-    level: FORMULA_LEVEL, label: "f(x)", dataset: formula.dataset, choice,
-    locked: working || formula.status === "queued", showPublished: false, onChoose,
-  };
-  const label = working || formula.status === "queued" || formula.status === "stopped" || formula.status === "failed"
-    ? tr(STATUS_LABELS[FORMULA_STATUS[formula.status]])
-    : tr(evaluated ? "interface.learning_formula_evaluated" : "interface.learning_formula_not_evaluated");
-  const statusLabel = (
-    <span className={`learning-status learning-status-${FORMULA_STATUS[formula.status]}${
-      evaluated && !working && formula.status !== "stopped" ? " learning-status-published" : ""}`}>
-      {formula.status === "stopped" ? label.replace(/ (?=[^ ]*$)/, "\u00a0") : label}
-    </span>
-  );
-  return (
-    <tr className={`learning-level-formula${formula.status === "running" || formula.status === "stopping" ? " learning-row-active" : ""}`}>
-      <th scope="row" className="learning-level-cell">
-        <span className="learning-level-head">
-          <span className="learning-level">f(x)</span>
-          {formula.status !== "stopped" && statusLabel}
-        </span>
-        <span className="learning-level-name">{tr("interface.learning_formula_title")}</span>
-        {formula.status === "stopped" && <span className="learning-level-below">{statusLabel}</span>}
-      </th>
-      <td>
-        {formula.status === "failed" && formula.error && (
-          <button type="button" className="learning-error-button"
-            onClick={() => onShowError(formulaErrorView(formula))}>{tr("interface.learning_error_details")}</button>
-        )}
-        <ul className="learning-languages">
-          <li>
-            {tr("interface.learning_formula_note")}
-            {details.length > 0 && <span className="learning-language-details">{capitalize(details.join(" · "))}</span>}
-            {formula.proposedFormula && formula.proposedK != null && (
-              <span className="learning-language-details learning-formula-proposed">
-                {tr("interface.learning_formula_proposed", { formula: formula.proposedFormula, k: number(formula.proposedK) })}
-              </span>
-            )}
-            {formula.status === "stopped" && formula.stoppedDone && formula.stoppedTotal ? (
-              <span className="learning-language-details">
-                {tr("interface.learning_formula_stopped_units", {
-                  done: number(formula.stoppedDone), total: number(formula.stoppedTotal),
-                })}
-              </span>
-            ) : null}
-          </li>
-        </ul>
-        {formula.status === "stopped" && <ResumeNote level={FORMULA_LEVEL} dataset={formula.dataset} choice={choice} />}
-      </td>
-      <td>{working ? <LevelProgress level={formulaAsLevel(formula)} /> : "—"}</td>
-      <CommandCell dataset={dataset}>{command}</CommandCell>
-    </tr>
-  );
+// What a working level does now, in figures: its units, the model's speed and its requests.
+export function workingFigures(level: LearningLevelState, progress: Progress | null): string {
+  const speed = level.embedRequests ?? level.generation;
+  return [
+    progress?.units,
+    level.details?.ambiguous !== undefined
+      ? tr("interface.learning_detail_ambiguous", { count: number(level.details.ambiguous) }) : null,
+    speed && (speed.tokensPerSecond === null ? tr("interface.learning_generation_measuring")
+      : tr("interface.learning_generation", { speed: number(Math.round(speed.tokensPerSecond)) })),
+    // The text also carries the waiting requests, which the page does not show.
+    level.embedRequests && tr("interface.learning_embed_requests", {
+      running: number(level.embedRequests.running), waiting: number(level.embedRequests.waiting),
+    }).split(", ")[0],
+    level.generation && tr("interface.learning_active_requests", { requests: number(level.generation.activeRequests) }),
+  ].filter(Boolean).join(", ");
 }
 
-const shutdownClock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-
-// The administration page's card of the multilevel learning: the levels' state and their commands.
-export function LearningPanel() {
-  const query = useLearning(true);
-  const state = query.data;
-  const error = query.error;
-  const start = useStartLearning();
-  const stop = useStopLearning();
-  const retry = useRetryLearning();
-  const shutdown = useLearningShutdown();
-  const [stopRequested, setStopRequested] = useState(false);
-  // "Shut the computer down when the learning ends": what the admin ticked while nothing runs; it goes
-  // with every start. While a level runs or the countdown counts down, the agent holds the value.
-  const [shutdownTicked, setShutdownTicked] = useState(false);
-  useFinishedChime(state);
-  // The error window of a failed run (plan 2026-11-30, 5.2): it opens by itself once, when a level
-  // goes to "failed" while the page is open, and again from the row's "Error details".
-  const [errorView, setErrorView] = useState<ErrorView | null>(null);
-  const seenStatuses = useRef<Map<string, string> | null>(null);
-  // A start whose lower level is unpublished, or that would withdraw the sources of over a fifth of
-  // L3's fragments, asks first; the server's message holds the question, and the answer is sent
-  // with the consents already given.
-  const [confirm, setConfirm] = useState<{
-    level: number | null; message: string; kind: "lower" | "removal"; includeLower: boolean; confirmRemoval: boolean;
-  } | null>(null);
-
-  const [choices, choose] = useDatasetChoices();
-  const [ranking, chooseRanking] = useRankingChoice();
-  const busy = start.isPending || stop.isPending || retry.isPending || shutdown.isPending;
-  const startLevel = (level: number | null, includeLower = false, confirmRemoval = false, caution = false) => {
-    setConfirm(null);
-    stop.reset();
-    start.mutate({ level, includeLower, confirmRemoval, sizes: startSizes(state, choices), caution, shutdown: shutdownTicked, ranking }, {
-      onSuccess: () => setStopRequested(false),
-      onError: (failure) => {
-        if (!(failure instanceof ApiError)) return;
-        const kind = failure.code === "KNOWLEDGE_LOWER_LEVEL_REQUIRED" && level !== null ? "lower"
-          : failure.code === "KNOWLEDGE_REMOVAL_CONFIRMATION_REQUIRED" ? "removal" : null;
-        if (kind) {
-          start.reset();
-          setConfirm({ level, message: failure.message, kind, includeLower, confirmRemoval });
-        }
-      },
-    });
-  };
-  const stopLevel = (level: number | null) => {
-    setConfirm(null);
-    start.reset();
-    stop.mutate(level, { onSuccess: () => setStopRequested(true) });
-  };
-
-  useEffect(() => {
-    if (!state) return;
-    const current = new Map<string, string>(state.levels.map((item) => [`L${item.level}`, item.status]));
-    if (state.formula) current.set("f", state.formula.status);
-    const previous = seenStatuses.current;
-    seenStatuses.current = current;
-    if (previous === null) return;
-    const failed = state.levels.find((item) => item.status === "failed" && previous.get(`L${item.level}`) !== "failed" && item.error);
-    if (failed) setErrorView(levelErrorView(failed));
-    else if (state.formula?.status === "failed" && previous.get("f") !== "failed" && state.formula.error) {
-      setErrorView(formulaErrorView(state.formula));
-    }
-  }, [state]);
-
-  const levels = state?.levels ?? [];
-  const formulaStatus = state?.formula?.status;
-  const working = levels.some((level) => WORKING.has(level.status) || level.status === "queued")
-    || (formulaStatus !== undefined && (WORKING.has(formulaStatus) || formulaStatus === "queued"));
-  // "Continue with the next levels": the implemented levels after the one learning now go into the
-  // agent's queue (a start of the last, the ones between it and the running level included),
-  // which starts each after the one before it finishes and drops them when it fails or is stopped.
-  // Checked while a level after the learning one is queued; unchecking takes them off the queue
-  // and leaves the running level alone. "After" is a level's place in the order the levels run in
-  // (LEVEL_ORDER: L8 runs after L2), not its number or its row.
-  const learningLevel = levels.find((level) => level.status === "running" || level.status === "paused_for_report");
-  const nextLevels = learningLevel === undefined ? []
-    : LEVEL_ORDER.slice(LEVEL_ORDER.indexOf(learningLevel.level) + 1)
-      .filter((next) => levels.some((level) => level.level === next && level.implemented));
-  const continueAvailable = nextLevels.length > 0 && !!state?.agentAvailable && !state.indexMaintenance && !state.externalBuild;
-  const continueChecked = learningLevel !== undefined
-    && (state?.queue ?? []).some((queued) => nextLevels.includes(queued));
-  // The shutdown box counts only when the last level of the chain ends (finished or failed; the admin's
-  // stop of the running level drops it): with "continue" ticked the shutdown waits for the last level.
-  // The agent holds the value while a level runs or the countdown counts down.
-  const shutdownHeld = working || (state?.shutdownSeconds ?? null) !== null;
-  const shutdownAgent = state?.shutdown ?? false;
-  useEffect(() => {
-    if (shutdownHeld) setShutdownTicked(shutdownAgent);
-  }, [shutdownHeld, shutdownAgent]);
-  const toggleShutdown = (checked: boolean) => {
-    setShutdownTicked(checked);
-    if (shutdownHeld) shutdown.mutate(checked);
-  };
-  const toggleContinue = (checked: boolean) => {
-    if (learningLevel === undefined || nextLevels.length === 0) return;
-    setConfirm(null);
-    if (checked) {
-      stop.reset();
-      start.mutate({
-        level: nextLevels[nextLevels.length - 1], includeLower: true, confirmRemoval: false, sizes: startSizes(state, choices),
-        shutdown: shutdownTicked, ranking,
-      });
-    } else {
-      start.reset();
-      stop.mutate(nextLevels[0]);
-    }
-  };
-  // The title row takes the colour of the level learning now and pulses with it.
-  const activeLevel = levels.find((level) => WORKING.has(level.status));
-  const headerTone = activeLevel !== undefined ? `l${activeLevel.level}`
-    : formulaStatus !== undefined && WORKING.has(formulaStatus) ? "formula" : null;
-  // The title names the level learning now: "Învățare multinivel - L2".
-  const workingName = activeLevel !== undefined ? `L${activeLevel.level}` : headerTone === "formula" ? "f(x)" : null;
-  // The "continue with the next levels" checkbox: in the levels' table, above the line before level 8.
-  const continueControl = (
-    <div className="learning-actions learning-continue-row">
-      <label className="learning-continue"
-        title={continueAvailable ? undefined : tr("interface.learning_continue_next_unavailable")}>
-        <input type="checkbox" checked={continueChecked} disabled={busy || !continueAvailable}
-          onChange={(event) => toggleContinue(event.target.checked)} />
-        {tr("interface.learning_continue_next")}
-      </label>
-      <label className="learning-continue" title={tr("interface.learning_shutdown_tooltip")}>
-        <input type="checkbox" checked={shutdownTicked} disabled={busy || !state?.agentAvailable}
-          onChange={(event) => toggleShutdown(event.target.checked)} />
-        {tr("interface.learning_shutdown")}
-      </label>
-    </div>
-  );
-  const failedExit = state?.lastExit?.outcome === "failed" ? state.lastExit : null;
-  const commandFailure = start.error ?? stop.error ?? retry.error;
-  // A level-4 run waiting for GPU memory before its KGE training (Ollama already stopped): the admin
-  // frees the GPU and retries, or gives up (the level's stop).
-  const memoryLevel = levels.find((level) => level.kgeMemory);
-  const memory = memoryLevel?.kgeMemory ?? null;
-  const changes = state?.indexChanges ?? [];
-  const changed = changes.some((item) => item.new > 0 || item.removed > 0);
-
+// The command buttons' icon: play on what starts, a square on what stops.
+export function CommandIcon({ kind }: { kind: "play" | "stop" }) {
   return (
-    <AdminCard className="admin-learning" tone={headerTone}
-      title={`${tr("interface.learning_title")}${workingName ? ` - ${workingName}` : ""}`}>
-      {state === undefined ? (
-        error ? <p className="learning-alert" role="alert">{stateError(error)}</p>
-          : <span className="loader" aria-hidden="true" />
-      ) : (
-        <>
-          <div className="learning-scroll">
-          {!state.agentAvailable && <p className="learning-alert" role="status">{tr("interface.learning_agent_unavailable")}</p>}
-          {state.indexMaintenance && <p className="learning-alert" role="status">{tr("interface.learning_index_maintenance")}</p>}
-          {state.externalBuild && <p className="learning-alert" role="status">{tr("interface.learning_external_build")}</p>}
-          {state.pausedForReport && <p className="learning-info" role="status">{tr("interface.learning_paused_for_report")}</p>}
-          {state.shutdownSeconds !== null && (
-            <p className="learning-alert" role="alert">
-              {tr("interface.learning_shutdown_soon", { time: shutdownClock(state.shutdownSeconds) })}
-            </p>
-          )}
-          {failedExit && !working && (
-            <p className="learning-alert" role="status">
-              {failedExit.level === FORMULA_LEVEL
-                ? tr("interface.learning_last_failed_formula", {
-                  error: failedExit.error ?? tr("interface.learning_last_failed_unknown"),
-                })
-                : failedExit.error === "KNOWLEDGE_HERB_RANKINGS_UNAVAILABLE"
-                ? tr("interface.learning_failed_herb_rankings", { level: failedExit.level ?? "?" })
-                : failedExit.error === "KNOWLEDGE_KGE_UNAVAILABLE"
-                ? tr("interface.learning_failed_kge_unavailable")
-                : failedExit.error === "KNOWLEDGE_KGE_MEMORY_INSUFFICIENT"
-                ? tr("interface.learning_failed_kge_memory")
-                : tr("interface.learning_last_failed", {
-                  level: failedExit.level ?? "?",
-                  error: failedExit.error ?? tr("interface.learning_last_failed_unknown"),
-                })}
-              {failedExit.log && (
-                <button type="button" className="learning-error-button"
-                  onClick={() => setErrorView(processErrorView(failedExit))}>{tr("interface.learning_error_details")}</button>
-              )}
-            </p>
-          )}
-          {changed && (
-            <div className="learning-info learning-changes" role="status">
-              <span>{tr("interface.learning_index_changes_title")}: </span>
-              {changes.map((item) => tr("interface.learning_index_changes", {
-                language: item.language.toUpperCase(), new: number(item.new), removed: number(item.removed),
-              })).join(" · ")}
-            </div>
-          )}
-          {changes.filter((item) => item.needsConfirmation).map((item) => (
-            <p key={item.language} className="learning-alert" role="status">
-              {tr("interface.learning_removal_warning", {
-                count: number(item.removed), percent: item.removedPercent, language: item.language.toUpperCase(),
-              })}
-            </p>
-          ))}
-          <div className="learning-table-wrap">
-            <table className="learning-table learning-table-levels">
-              <thead>
-                <tr>
-                  <th scope="col">{tr("interface.learning_column_level")}</th>
-                  <th scope="col">{tr("interface.learning_column_status")}</th>
-                  <th scope="col" className="learning-progress-column">{tr("interface.learning_column_progress")}</th>
-                  <th scope="col">{tr("interface.learning_column_command")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {levels.map((level) => (
-                  <Fragment key={level.level}>
-                    {level.level === 8 && (
-                      <tr className="learning-continue-table-row">
-                        <td colSpan={4}>{continueControl}</td>
-                      </tr>
-                    )}
-                    {level.level === 8 && (
-                      <tr className="learning-separator" aria-hidden="true">
-                        <td colSpan={4}><div className="learning-separator-line" /></td>
-                      </tr>
-                    )}
-                    <LevelRow level={level} state={state} busy={busy}
-                      choice={choices[level.level]} onChoose={choose}
-                      ranking={ranking} onRanking={chooseRanking}
-                      onStart={(value) => startLevel(value)} onStop={stopLevel}
-                      onWarnings={() => startLevel(2, false, false, true)} onShowError={setErrorView} />
-                  </Fragment>
-                ))}
-                {state.formula && (
-                  <FormulaRow formula={state.formula} state={state} busy={busy}
-                    choice={choices[FORMULA_LEVEL]} onChoose={choose}
-                    onStart={(value) => startLevel(value)} onStop={stopLevel} onShowError={setErrorView} />
-                )}
-              </tbody>
-            </table>
-          </div>
-          </div>
-          {!levels.some((level) => level.level === 8) && continueControl}
-          <div className="learning-footer">
-          {(stopRequested || levels.some((level) => level.status === "stopping")) && (
-            <p className="learning-info" role="status">{tr("interface.learning_stop_note")}</p>
-          )}
-          {memoryLevel && memory && (
-            <div className="learning-confirm" role="alertdialog" aria-label={tr("interface.learning_kge_memory_title")}>
-              <p><strong>{tr("interface.learning_kge_memory_title")}</strong></p>
-              <p>{tr("interface.learning_kge_memory_body")}</p>
-              <ul>
-                <li>{tr("interface.learning_kge_memory_vram", {
-                  available: memory.vramFreeGb.toLocaleString(locale()),
-                  needed: memory.vramNeededGb.toLocaleString(locale()),
-                })}</li>
-                {memory.ramAvailableGb !== null && (
-                  <li>{tr("interface.learning_kge_memory_ram", { available: memory.ramAvailableGb.toLocaleString(locale()) })}</li>
-                )}
-              </ul>
-              <div className="learning-actions">
-                <button type="button" className="first-visit-confirm learning-primary" disabled={busy}
-                  onClick={() => { stop.reset(); retry.mutate(); }}>
-                  {tr("interface.learning_kge_memory_retry")}
-                </button>
-                <button type="button" className="secondary-button" disabled={busy}
-                  onClick={() => stopLevel(memoryLevel.level)}>
-                  {tr("interface.learning_kge_memory_give_up")}
-                </button>
-              </div>
-            </div>
-          )}
-          {confirm && (
-            <div className="learning-confirm" role="alertdialog" aria-label={confirm.message}>
-              <p>{confirm.message}</p>
-              <div className="learning-actions">
-                <button type="button" className="first-visit-confirm learning-primary" disabled={busy}
-                  onClick={() => startLevel(confirm.level, confirm.includeLower || confirm.kind === "lower",
-                    confirm.confirmRemoval || confirm.kind === "removal")}>
-                  {tr(confirm.kind === "lower" ? "interface.learning_confirm_yes" : "interface.learning_confirm_removal")}
-                </button>
-                <button type="button" className="secondary-button" onClick={() => setConfirm(null)}>
-                  {tr("interface.learning_confirm_no")}
-                </button>
-              </div>
-            </div>
-          )}
-          {commandFailure && <p className="learning-alert" role="alert">{commandError(commandFailure)}</p>}
-          </div>
-        </>
-      )}
-      {errorView && <LearningErrorDialog view={errorView} onClose={() => setErrorView(null)} />}
-    </AdminCard>
-  );
-}
-
-// Under a stopped level: whether its start continues the stopped run (the same dataset size) or,
-// on another size, begins a new run from 0.
-function ResumeNote({ level, dataset, choice }: {
-  level: number; dataset: LearningDatasetState | undefined; choice: number | undefined;
-}) {
-  if (!dataset?.stopped) return null;
-  const stoppedSize = dataset.stoppedSize ?? null;
-  return (
-    <p className="learning-resume">
-      {chosenSize(dataset, choice) === stoppedSize ? tr("interface.learning_resume_same")
-        : tr("interface.learning_resume_other", { dataset: datasetText(level, stoppedSize, dataset.total) })}
-    </p>
-  );
-}
-
-// The command buttons' icon: play on a stopped level, pause on one that learns now, and a red
-// square on the button that stops everything.
-export function CommandIcon({ kind }: { kind: "play" | "pause" | "stop" }) {
-  return (
-    <svg className={`learning-command-icon learning-command-icon-${kind}`} viewBox="0 0 12 12" width="12" height="12"
-      aria-hidden="true" focusable="false">
-      {kind === "play" ? <path d="M3 1.5v9l7.5-4.5z" fill="currentColor" />
-        : kind === "pause" ? <path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z" fill="currentColor" />
-        : <rect x="1.5" y="1.5" width="9" height="9" rx="1" fill="currentColor" />}
+    <svg className="learning-command-icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">
+      {kind === "play" ? <path d="M2 .8v10.400L11 6z" fill="currentColor" />
+        : <rect x="1" y="1" width="10" height="10" rx="1.500" fill="currentColor" />}
     </svg>
   );
 }
 
-// Statuses in which a level is learning right now; its title then pulses in that level's colour.
+// Statuses in which a level is learning right now.
 const LEARNING = new Set(["running", "stopping"]);
 // Statuses a level reaches when its learning finished (every language, or only some of them).
 const FINISHED = new Set(["published", "partial"]);

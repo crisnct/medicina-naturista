@@ -1447,10 +1447,8 @@ button.cat-toggle.cat-toggle-open svg {
     .loader { animation-duration: 0.5s !important; }
     /* The admin chose that learning always pulses. */
     .learning-button-active,
-    .learning-row-active > th,
-    .learning-row-active > td { animation-duration: 1.6s !important; }
-    .learning-header-active { animation-duration: 1.6s !important; }
-    .gpu-temperature-critical { animation-duration: 1s !important; }
+    .level-mark-working { animation-duration: 1.6s !important; }
+    .gpu-temperature-critical > strong { animation-duration: 1s !important; }
 }
 
 /* Shared hierarchy and disclosure controls for the full conversation flow. */
@@ -1981,41 +1979,6 @@ p.source-important {
     border: 1px solid var(--nature-border);
     box-shadow: 0 3px 12px rgb(36 51 46 / .12);
 }
-/* The GPU temperature at the top of the resources card, coloured by band: green up to 50 °C,
-   yellow to 60, red to 70, and above 70 a bright red that pulses (also when the system asks for
-   less motion). */
-.gpu-temperature {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 10px;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    font-family: var(--font-ui);
-    font-size: 13px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    box-shadow: 0 3px 12px rgb(36 51 46 / .12);
-}
-.gpu-temperature-cool { color: #1f5e33; background: #d4efdc; border-color: #3f9a5c; }
-.gpu-temperature-warm { color: #6b4e00; background: #fbe98a; border-color: #d4b106; }
-.gpu-temperature-hot { color: #fff; background: #c62828; border-color: #8e1b1b; }
-.gpu-temperature-critical {
-    color: #fff;
-    background: #ff1a1a;
-    border-color: #b30000;
-    animation: gpu-temperature-pulse 1s ease-in-out infinite;
-}
-@keyframes gpu-temperature-pulse {
-    0%, 100% { background-color: #ff1a1a; box-shadow: 0 0 0 0 rgb(255 26 26 / .6); }
-    50% { background-color: #b30000; box-shadow: 0 0 0 6px rgb(255 26 26 / 0); }
-}
-/* The resources card: the RAM and VRAM in use, each with a bar. */
-.host-usage { display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
-.host-memory { display: flex; flex-direction: column; gap: 4px; }
-.host-memory-text { font-variant-numeric: tabular-nums; }
-.host-memory-bar { display: block; height: 8px; border-radius: 999px; background: var(--nature-soft); overflow: hidden; }
-.host-memory-bar > span { display: block; height: 100%; background: var(--nature-primary); }
 .local-models-dock {
     max-height: min(45vh, 320px);
     overflow-y: auto;
@@ -2214,127 +2177,6 @@ p.source-important {
 .learning-button-text { display: flex; flex-direction: column; min-width: 0; }
 .learning-button-title { font-weight: 700; color: var(--nature-primary); }
 .learning-button-state { font-size: 11px; color: var(--nature-muted); overflow-wrap: anywhere; }
-/* The administration page (#/admin, its own tab): the multilevel learning on the left; the host's
-   resources, the local models, the new sources and the cache with the users' access on the right.
-   Below 1100 px everything is one column, in that order. */
-.admin-page {
-    max-width: 1800px;
-    margin: 0 auto;
-    color: var(--nature-text);
-    font-family: var(--font-ui);
-    font-size: 14px;
-    line-height: 1.4;
-}
-.admin-page button { font-family: inherit; }
-.admin-page-refused { max-width: 640px; padding-top: 48px; text-align: center; font-size: 17px; }
-.admin-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 16px; }
-.admin-header h1 { margin: 0; color: var(--nature-primary); font-size: 24px; line-height: 1.25; }
-.admin-badge {
-    padding: 2px 12px;
-    border: 1px solid var(--chip-border);
-    border-radius: 999px;
-    color: var(--nature-primary);
-    background: var(--chip-bg);
-    font-size: 12px;
-    font-weight: 700;
-}
-.admin-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: 16px; }
-.admin-grid-one { grid-template-columns: minmax(0, 1fr); }
-.admin-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.admin-side-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: start; gap: 16px; }
-.admin-card {
-    min-width: 0;
-    padding: 16px 20px 18px;
-    border: 1px solid var(--nature-border);
-    border-radius: 14px;
-    background: var(--nature-surface);
-    box-shadow: 0 3px 12px rgb(36 51 46 / .08);
-}
-/* The title row's background reaches the card's edges, for the colour of the level learning now. */
-.admin-card-header {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    margin: -16px -20px 12px; padding: 14px 20px 10px;
-    border-bottom: 1px solid var(--nature-border);
-    border-radius: 14px 14px 0 0;
-    background: var(--nature-surface);
-}
-/* The GPU temperature takes the card's whole width above the RAM bar. */
-.admin-resources .gpu-temperature {
-    display: flex; justify-content: center; box-sizing: border-box; width: 100%;
-    margin-bottom: 10px; padding: 5px 10px; border-radius: 8px; box-shadow: none; font-size: 15px; line-height: 1.3;
-}
-.admin-resources .admin-card-header h2 { font-size: 18px; }
-/* The learning card's title ("Învățare multinivel") is a little larger than the other cards'. */
-.admin-learning .admin-card-header h2 { font-size: 22px; }
-.admin-models { font-size: 13px; line-height: 1.35; }
-.admin-models .local-models-group:first-child h3 { margin-top: 0; }
-.admin-learning > .learning-note { margin: 0 0 12px; }
-/* The level table reads the width of its card, not of the screen (see the container rules below). */
-.admin-learning { container-type: inline-size; }
-/* Not a scroll area here, or the list of documents under level 0 would be cut at its edge. */
-.admin-learning .learning-table-wrap { overflow: visible; }
-.learning-scroll > .learning-alert, .learning-scroll > .learning-info { margin: 0 0 10px; }
-.learning-footer { border-top: 1px solid var(--nature-border); }
-/* The "continue" checkbox sits above the footer's line, with room before it. */
-.learning-continue-row { margin-bottom: 12px; flex-direction: column; align-items: flex-start; gap: 6px; }
-.learning-table-levels .learning-continue-table-row > td { padding: 4px 0 0; border-radius: 0; }
-.learning-continue-table-row .learning-continue-row { margin: 0; }
-/* The new sources scroll inside their card, under the line of the batch, so the card below stays
-   in reach; the room beside the scroll bar is kept also when there is nothing to scroll. */
-.admin-sources > .learning-scroll { max-height: 70vh; overflow: auto; padding-right: 16px; scrollbar-gutter: stable; }
-.admin-sources-over { outline: 3px dashed var(--nature-primary); outline-offset: -8px; }
-/* The cache and the users' access: two tabs on one card, each with its number. */
-.admin-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; border-bottom: 1px solid var(--nature-border); }
-.admin-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: -1px;
-    padding: 8px 14px;
-    border: 1px solid transparent;
-    border-bottom: 0;
-    border-radius: 10px 10px 0 0;
-    color: var(--nature-muted);
-    background: none;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-}
-.admin-tab:hover { background: var(--nature-soft); }
-.admin-tab[aria-selected="true"] { border-color: var(--nature-border); color: var(--nature-primary); background: var(--nature-surface); box-shadow: inset 0 3px 0 var(--nature-primary); }
-.admin-tab:focus-visible { outline: 3px solid var(--nature-focus); outline-offset: 2px; }
-.admin-count {
-    min-width: 22px;
-    padding: 0 6px;
-    border-radius: 999px;
-    color: #fff;
-    background: var(--nature-primary);
-    font-size: 12px;
-    font-weight: 700;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-}
-@media (max-width: 1100px) {
-    .admin-grid { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 640px) {
-    .admin-side-top { grid-template-columns: minmax(0, 1fr); }
-    .admin-card { padding: 12px 12px 14px; }
-    .admin-card-header { margin: -12px -12px 10px; padding: 10px 12px 8px; }
-    .admin-header h1 { font-size: 20px; }
-}
-.learning-header-l0 { --learning-calm: #eceff3; --learning-peak: #d9dee6; }
-.learning-header-l1 { --learning-calm: #eef3e3; --learning-peak: #dbe7c4; }
-.learning-header-l2 { --learning-calm: #fbece6; --learning-peak: #f6d4c6; }
-.learning-header-l3 { --learning-calm: #e8f1fb; --learning-peak: #c9def5; }
-.learning-header-l4 { --learning-calm: #e6f4ea; --learning-peak: #c6e6cf; }
-.learning-header-l5 { --learning-calm: #fdf3e1; --learning-peak: #f8e0b0; }
-.learning-header-l6 { --learning-calm: #f1ebfa; --learning-peak: #ddd0f3; }
-.learning-header-l7 { --learning-calm: #fbeaf3; --learning-peak: #f5cfe3; }
-.learning-header-l8 { --learning-calm: #f4ede4; --learning-peak: #e8d9c6; }
-.learning-header-formula { --learning-calm: #e4f3f2; --learning-peak: #c3e4e2; }
-.learning-header-active { animation: learning-row-pulse 1.6s ease-in-out infinite; }
-.admin-card-header h2 { margin: 0; color: var(--nature-primary); font-size: 18px; line-height: 1.3; }
 .learning-dialog-close {
     width: 30px;
     height: 30px;
@@ -2348,149 +2190,9 @@ p.source-important {
     cursor: pointer;
 }
 .learning-note { color: var(--nature-muted); font-size: 12px; line-height: 1.4; }
-.learning-continue { display: flex; align-items: center; gap: 8px; color: var(--nature-text); cursor: pointer; }
-.learning-continue:has(input:disabled) { color: var(--nature-muted); cursor: default; }
 .learning-alert, .learning-info { padding: 8px 10px; border-radius: 8px; }
 .learning-alert { color: var(--nature-warning); background: #fff1e3; }
 .learning-info { color: var(--nature-primary); background: var(--nature-soft); }
-.learning-table-wrap { overflow-x: auto; }
-.learning-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.learning-table th,
-.learning-table td {
-    padding: 8px 6px;
-    border-top: 1px solid var(--nature-border);
-    text-align: left;
-    vertical-align: top;
-}
-.learning-table thead th {
-    border-top: 0;
-    font-size: 11px;
-    letter-spacing: .05em;
-    text-transform: uppercase;
-    color: var(--nature-muted);
-    white-space: nowrap;
-}
-/* The level's number ("L0") is twice the size it was; its name keeps the original size. */
-.learning-level { display: block; font-size: 30px; font-weight: 700; line-height: 1.15; color: var(--nature-primary); }
-.learning-level-name { display: block; font-size: 12px; font-weight: 400; color: var(--nature-muted); }
-/* Levels 8 and 9: what the cloud model's requests cost, under the name, in the same quiet size. */
-.learning-level-cost { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--nature-muted); font-variant-numeric: tabular-nums; }
-/* The status column keeps room to read: the others do not take all the width. */
-.learning-table-levels tbody tr > :nth-child(2) { width: 24%; min-width: 0; }
-/* Wide enough for "L0" and its label on one line. */
-.learning-table-levels tbody .learning-level-cell { width: 20%; min-width: min-content; }
-/* The status label sits on the same line as the level number, with a gap; the name goes under them. */
-.learning-level-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-bottom: 4px; }
-.learning-level-cell .learning-status { margin: 0; }
-/* The long "stopped, progress saved" label keeps the number's line, at the size of the other labels,
-   and wraps in two lines when it does not fit. */
-.learning-level-below { display: block; margin-top: 6px; }
-.learning-level-cell .learning-status-stopped { min-width: 0; border-radius: 14px; line-height: 1.2; text-align: left; }
-.learning-row-disabled .learning-level { color: var(--nature-muted); }
-/* Each level's own color, after what it holds: L0 the index (slate), L1 the rankings (sage), L2 the
-   safety lists (terracotta), L3 extracted claims (blue), L4 dossiers (green), L5 themes and patterns
-   (amber), L6 hypotheses (violet), L7 free hypotheses (pink). */
-.learning-level-cell { border-left: 4px solid transparent; }
-.learning-level-0 > th, .learning-level-0 > td { background: #eceff3; }
-.learning-level-0 > .learning-level-cell { border-left-color: #6b7785; }
-.learning-level-0 .learning-level { color: #444f5c; }
-.learning-level-0 { --learning-calm: #eceff3; --learning-peak: #d9dee6; }
-.learning-level-1 > th, .learning-level-1 > td { background: #eef3e3; }
-.learning-level-1 > .learning-level-cell { border-left-color: #7a9a3a; }
-.learning-level-1 .learning-level { color: #53701f; }
-.learning-level-1 { --learning-calm: #eef3e3; --learning-peak: #dbe7c4; }
-.learning-level-2 > th, .learning-level-2 > td { background: #fbece6; }
-.learning-level-2 > .learning-level-cell { border-left-color: #cc6a4a; }
-.learning-level-2 .learning-level { color: #92462c; }
-.learning-level-2 { --learning-calm: #fbece6; --learning-peak: #f6d4c6; }
-.learning-level-3 > th, .learning-level-3 > td { background: #e8f1fb; }
-.learning-level-3 > .learning-level-cell { border-left-color: #3b7dc4; }
-.learning-level-3 .learning-level { color: #24598f; }
-.learning-level-4 > th, .learning-level-4 > td { background: #e6f4ea; }
-.learning-level-4 > .learning-level-cell { border-left-color: #3f9a5c; }
-.learning-level-4 .learning-level { color: #2a6e40; }
-.learning-level-5 > th, .learning-level-5 > td { background: #fdf3e1; }
-.learning-level-5 > .learning-level-cell { border-left-color: #d49a2a; }
-.learning-level-5 .learning-level { color: #8f6312; }
-.learning-level-6 > th, .learning-level-6 > td { background: #f1ebfa; }
-.learning-level-6 > .learning-level-cell { border-left-color: #8a63c9; }
-.learning-level-6 .learning-level { color: #5e3f94; }
-.learning-level-7 > th, .learning-level-7 > td { background: #fbeaf3; }
-.learning-level-7 > .learning-level-cell { border-left-color: #d9679f; }
-.learning-level-7 .learning-level { color: #a03e75; }
-.learning-level-7 { --learning-calm: #fbeaf3; --learning-peak: #f5cfe3; }
-.learning-level-8 > th, .learning-level-8 > td { background: #f4ede4; }
-.learning-level-8 > .learning-level-cell { border-left-color: #a0703d; }
-.learning-level-8 .learning-level { color: #6f4a22; }
-.learning-level-8 { --learning-calm: #f4ede4; --learning-peak: #e8d9c6; }
-/* L9, the substances' microorganisms (indigo; the formula's row is teal). */
-.learning-level-9 > th, .learning-level-9 > td { background: #e9ebf9; }
-.learning-level-9 > .learning-level-cell { border-left-color: #5560c0; }
-.learning-level-9 .learning-level { color: #3a4396; }
-.learning-level-9 { --learning-calm: #e9ebf9; --learning-peak: #cfd4f1; }
-/* Levels 8 and 9: what the newest run's requests cost, under the status lines. */
-.learning-run-cost { display: block; margin-top: 4px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
-/* A small gap between the level rows: separate borders with vertical spacing, the card showing through.
-   The rows' own top lines go, since the gap divides them. */
-.learning-table-levels { border-collapse: separate; border-spacing: 0 6px; }
-.learning-table-levels tbody th, .learning-table-levels tbody td { border-top: 0; }
-.learning-table-levels tbody tr > :first-child { border-radius: 8px 0 0 8px; }
-.learning-table-levels tbody tr > :last-child { border-radius: 0 8px 8px 0; }
-/* A separator line between level 7 and level 8, with a gap on both sides. */
-.learning-table-levels .learning-separator > td { padding: 4px 0; border-radius: 0; }
-.learning-separator-line { height: 3px; border-radius: 2px; background: var(--nature-primary); }
-.learning-level-formula > th, .learning-level-formula > td { background: #e4f3f2; }
-.learning-level-formula > .learning-level-cell { border-left-color: #2f8f8a; }
-.learning-level-formula .learning-level { color: #1f6460; font-style: italic; font-size: 20px; }
-.learning-level-formula .learning-level-head { flex-wrap: nowrap; }
-.learning-level-formula { --learning-calm: #e4f3f2; --learning-peak: #c3e4e2; }
-/* The learning level's whole row pulses like the learning button, in the level's colours. */
-.learning-level-3 { --learning-calm: #e8f1fb; --learning-peak: #c9def5; }
-.learning-level-4 { --learning-calm: #e6f4ea; --learning-peak: #c6e6cf; }
-.learning-level-5 { --learning-calm: #fdf3e1; --learning-peak: #f8e0b0; }
-.learning-level-6 { --learning-calm: #f1ebfa; --learning-peak: #ddd0f3; }
-.learning-row-active > th, .learning-row-active > td { animation: learning-row-pulse 1.6s ease-in-out infinite; }
-@keyframes learning-row-pulse {
-    0%, 100% { background-color: var(--learning-calm); }
-    50% { background-color: var(--learning-peak); }
-}
-.learning-status { font-weight: 700; }
-.learning-status-running, .learning-status-stopping, .learning-status-paused_for_report { color: var(--nature-primary); }
-/* A published level stands out as a solid green label with a check. */
-.learning-status-published {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-bottom: 3px;
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: #388e3c;
-    color: #fff;
-    box-shadow: 0 1px 3px rgb(56 142 60 / .35);
-}
-.learning-status-published::before { content: "✓"; }
-/* A published level that needs rebuilding (outdated) is still published, but its label turns grey. */
-.learning-status-published.learning-status-outdated {
-    background: #757575;
-    box-shadow: 0 1px 3px rgb(117 117 117 / .35);
-}
-/* A stopped level whose progress is saved: a yellow label, like the published one in shape. */
-.learning-status-stopped {
-    display: inline-flex;
-    align-items: center;
-    margin-bottom: 3px;
-    padding: 2px 10px;
-    border: 1px solid #d4b106;
-    border-radius: 999px;
-    background: #fbe98a;
-    color: #6b4e00;
-}
-.learning-status-failed { color: var(--nature-danger); }
-.learning-status-not_implemented { font-weight: 400; color: var(--nature-muted); }
-.learning-outdated { display: block; white-space: pre-line; font-size: 12px; color: var(--nature-warning); }
-.learning-languages { margin: 4px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--nature-muted); }
-/* The progress column is wide, growing into the status column. */
-.learning-progress-column { width: 28%; min-width: 0; }
 .learning-progress {
     display: block;
     width: 100%;
@@ -2502,17 +2204,10 @@ p.source-important {
 }
 .learning-progress > span { display: block; height: 100%; background: var(--nature-primary); }
 .learning-phase { font-size: 12px; color: var(--nature-muted); }
-/* The live generation speed goes on its own line, under the phase. */
-.learning-generation { display: block; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.learning-loop { display: block; font-variant-numeric: tabular-nums; }
 .knowledge-free-meta { margin: 4px 0 0; font-size: 13px; color: var(--nature-muted); }
 .knowledge-free-warning { margin: 4px 0 0; font-size: 13px; color: var(--nature-warning); }
 .knowledge-free-dream { margin-top: 4px; font-size: 13px; color: var(--nature-muted); }
 .knowledge-free-dream summary { cursor: pointer; }
-/* The level's task and total time ("Task 2/6 - ETA ~25 min"), over the bar of the task at hand. */
-.learning-task-line { display: block; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.learning-task-description, .learning-task-eta { display: block; }
-.learning-task-eta { white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* A task that cannot be measured: a bar segment that slides back and forth. */
 .learning-progress-indeterminate > span {
     width: 35%;
@@ -2524,44 +2219,6 @@ p.source-important {
 }
 @media (prefers-reduced-motion: reduce) {
     .learning-progress-indeterminate > span { width: 100%; animation: none; opacity: .4; }
-}
-/* The build time and the units, under the publication line of a language. */
-.learning-language-details { display: block; }
-/* The count with its unit wraps when it is long (level 9: "substanțe, microorganisme, afecțiuni și
-   perechi"): a nowrap line widened the progress column past its card, over the card beside it. */
-.learning-units { display: block; font-variant-numeric: tabular-nums; }
-/* The dataset column: the size the next start runs on, with its estimated time. */
-.learning-dataset select,
-.learning-dataset-inline select {
-    /* It follows its cell, whatever its longest option, so it never sticks out of the card. */
-    width: 100%;
-    max-width: 200px;
-    box-sizing: border-box;
-    min-height: 32px;
-    padding: 4px 6px;
-    border: 1px solid #899f94;
-    border-radius: 10px;
-    background: #fffdf9;
-    color: var(--nature-text);
-    font: inherit;
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-}
-.learning-dataset select:disabled, .learning-dataset-inline select:disabled { opacity: .65; cursor: default; }
-.learning-dataset-published { display: block; margin-top: 4px; font-size: 11px; color: var(--nature-muted); }
-.learning-level-cell[title] { cursor: help; }
-/* The dataset choice sits at the top of the command cell, above the start button. In a narrow card,
-   a phone's, everything tightens, and the table scrolls sideways if it still does not fit. */
-.learning-dataset-inline { display: block; margin-bottom: 6px; }
-@container (max-width: 560px) {
-    .learning-level { font-size: 20px; }
-    .learning-table-levels tbody tr > :nth-child(2) { min-width: 0; }
-    .admin-learning .learning-table-wrap { overflow-x: auto; }
-    .learning-table { font-size: 12px; }
-    .learning-table th, .learning-table td { padding: 6px 3px; }
-    .learning-progress-column { width: auto; }
-    .learning-command { padding: 4px 8px; }
 }
 .learning-command {
     min-height: 32px;
@@ -2577,25 +2234,9 @@ p.source-important {
     gap: 6px;
 }
 .learning-command-icon { flex: none; }
-/* The warnings button sits a little lower, under the start button. */
-.learning-command-warnings { display: flex; margin-top: 12px; }
-/* The buttons of the command cell are as wide as the dataset choice above them. */
-.learning-command-cell .learning-command {
-    width: 100%;
-    max-width: 200px;
-    box-sizing: border-box;
-    justify-content: center;
-}
-/* The command column keeps the width of the dataset choice; the room left goes to the progress column. */
-.learning-table-levels .learning-command-cell { width: 28%; }
-.learning-resume { margin: 6px 0 0; color: var(--nature-primary); font-size: 12px; font-weight: 600; }
 .learning-command:hover:not(:disabled) { background: var(--nature-soft); }
-.learning-command-stop { border-color: var(--nature-danger); color: var(--nature-danger); }
-.learning-command-stop:hover:not(:disabled) { color: #fff; background: var(--nature-danger); }
 .learning-command:disabled { opacity: .5; }
 .learning-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.admin-card .learning-primary { position: static; width: auto; margin-top: 0; box-shadow: none; }
-.admin-card .learning-primary:disabled { opacity: .5; cursor: not-allowed; }
 .learning-confirm { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--nature-accent); border-radius: 10px; }
 .learning-confirm p { margin: 0; }
 
@@ -2663,11 +2304,7 @@ p.source-important {
 }
 .learning-error-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 20px; border-top: 1px solid #f2d3d1; }
 
-.learning-error-button { margin-left: 8px; padding: 2px 10px; border: 1px solid #e0a39e; border-radius: 8px; background: #fff7f6; color: #8a1f17; font-size: 12px; font-weight: 600; cursor: pointer; }
-.learning-details { margin: 4px 0 0; padding-left: 0; list-style: none; font-size: 12px; color: var(--nature-muted); }
-
 /* The admin's studies cache, a tab of the administration page. */
-.study-cache-panel > .learning-note { margin: 0 0 4px; }
 .study-cache-scope { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 16px; padding: 0; border: 0; }
 .study-cache-scope label { display: flex; align-items: center; gap: 8px; }
 .study-cache-picker { display: flex; flex-direction: column; gap: 6px; }
@@ -2680,8 +2317,6 @@ p.source-important {
 }
 .study-cache-picker input { min-height: 40px; padding: 6px 10px; }
 .study-cache-picker select { padding: 4px; }
-.study-cache-confirm p { margin: 0 0 12px; color: var(--nature-danger); }
-.study-cache-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
 .study-cache-delete {
     min-height: 44px;
     padding: 8px 18px;
@@ -2743,28 +2378,6 @@ p.source-important {
 }
 .access-license h2 { margin: 0 0 2px; font-size: 12px; color: var(--nature-primary); }
 .access-license p { margin: 0; }
-
-/* The users' access codes, a tab of the administration page. */
-.access-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 16px; }
-.access-add h3 { flex: 1 0 100%; margin: 0; color: var(--nature-primary); font-size: 15px; }
-.access-add input { flex: 1 1 180px; min-width: 0; }
-.access-add input, .access-panel select {
-    min-height: 40px;
-    padding: 6px 10px;
-    border: 1px solid var(--nature-border);
-    border-radius: 8px;
-    font: inherit;
-}
-.access-confirm { margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--nature-accent); border-radius: 10px; }
-.access-confirm p { margin: 0 0 10px; overflow-wrap: anywhere; }
-.access-confirm .study-cache-actions { align-items: center; }
-.access-table tbody th { font-weight: 600; overflow-wrap: anywhere; }
-.access-code { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.access-mask { font-family: monospace; letter-spacing: .06em; user-select: none; }
-.access-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.access-panel td .secondary-button { min-height: 32px; padding: 4px 10px; }
-.access-ended { display: block; color: var(--nature-danger); }
-.access-added { background: var(--nature-soft); }
 
 /* The administrator's new sources (SourcesForm, SourcesProgress). */
 .sources-bar { position: sticky; top: 0; z-index: 2; padding: 10px 0; border-bottom: 1px solid var(--nature-border); background: var(--nature-surface); }
@@ -2880,6 +2493,4 @@ p.source-important {
 
 @media (max-width: 640px) {
     .source-fields { grid-template-columns: 1fr; }
-    /* From the first column on, or the list would leave the screen at the right. */
-    .learning-pending-list { left: -82px; width: calc(100vw - 60px); max-width: none; }
 }

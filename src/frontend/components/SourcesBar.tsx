@@ -20,8 +20,10 @@ export function SourcesCommandButton({ command }: { command: SourcesCommand }) {
 
 // The line that stays on top while the sources scroll under it: where the batch is and the one
 // command that fits its state, in the same place from "Process" to "Stop" and back.
-export function SourcesBar({ text, progress = null, command, children }: {
+export function SourcesBar({ text, end, progress = null, command, children }: {
   text: string;
+  // What stands at the line's end when there is no command.
+  end?: string;
   // The whole batch's, 0 to 1.
   progress?: number | null;
   command: SourcesCommand | null;
@@ -33,7 +35,7 @@ export function SourcesBar({ text, progress = null, command, children }: {
     <div className="sources-bar">
       <div className="source-total">
         <strong role="status">{text}</strong>
-        {command && <SourcesCommandButton command={command} />}
+        {command ? <SourcesCommandButton command={command} /> : end && <span>{end}</span>}
       </div>
       {percent !== null && (
         <div className="sources-overall">

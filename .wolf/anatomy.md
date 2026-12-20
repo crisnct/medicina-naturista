@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-20T14:43:14.933Z
-> Files: 1195 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-20T18:30:16.967Z
+> Files: 1201 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -10,11 +10,11 @@
 ## ./
 
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~15499 tok)
+- `AGENTS.md` — AGENTS.md (~15595 tok)
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~6581 tok)
 - `pyproject.toml` — " = ["E402"] (~1114 tok)
-- `README.md` — Project documentation (~83605 tok)
+- `README.md` — Project documentation (~84144 tok)
 - `requirements-kge.txt` — The learned link prediction of level 4 (KGE, plan 2026-11-27 6.6), installed in its own virtual (~153 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
 
@@ -375,7 +375,7 @@
 ## aiWork/admin-preview/
 
 - `index.html` — Admin preview (~79 tok)
-- `main.tsx` — Preview of the real administration page with a mocked API (no backend, no database). (~1260 tok)
+- `main.tsx` — Preview of the real administration page with a mocked API (no backend, no database, no agent). (~3278 tok)
 - `vite.config.ts` — Declares frontend (~257 tok)
 
 ## aiWork/catalog-review/
@@ -1226,12 +1226,12 @@
 - `knowledge_theme_patterns.py` — The patterns and gaps level 5 counts over its condition themes (plan 5.3) and the text of its (~2905 tok)
 - `knowledge_themes.py` — Level 5 of the multilevel knowledge: the themes, groups of related level 4 dossiers (plan 5.3). (~5227 tok)
 - `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~10981 tok)
-- `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): state, start and stop. (~5419 tok)
+- `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): the state and the pool. (~5804 tok)
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2953 tok)
 - `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~13842 tok)
 - `microbe_details.py` — What the database holds about one catalog microorganism (plan 2026-12-18-detalii-despre-microorganis (~2094 tok)
 - `microbe_formula.py` — The antimicrobial formula (plan 2026-12-18-formula-antimicrobiana.md, changed by the user on (~4295 tok)
-- `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~11343 tok)
+- `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~11470 tok)
 - `ollama_loading.py` — Loads of the app's local Ollama models go through the LLM host agent, so Colibri's model leaves (~1361 tok)
 - `phage_repository.py` — Reads of the bacteriophage targets (migration 103): which phages a bacterium has, and which bacteria (~947 tok)
 - `product_name_translation.py` — Product names are written in the target language before a model translates a text (plan (~3003 tok)
@@ -1311,13 +1311,13 @@
 
 - `admin_notices.py` — Messages the application writes for the admin on its own initiative (plan 2026-11-27, 8.3). (~735 tok)
 - `consent.py` — Version of the terms and privacy text the consent screen shows, and the proof of each consent. (~185 tok)
-- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~8882 tok)
+- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~8926 tok)
 - `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~31400 tok)
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
 - `herb_categories.py` — Catalog groups and ranking scopes, independent of taxonomy and matching names. (~1262 tok)
 - `ingestion.py` — Rules of the source ingestion (plan 2026-12-14): names and places, a batch's state, the time left. (~6043 tok)
 - `language.py` — Validated languages and isolated execution scopes; no process-wide mutable locale. (~380 tok)
-- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~19284 tok)
+- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~19218 tok)
 - `models.py` — Minimal medical context collected before report generation. (~6777 tok)
 - `operation_context.py` — Propagate a worker's deadline to synchronous I/O without changing public ports. (~2715 tok)
 - `report_batches.py` — Whole-fragment batches and lossless exact deduplication for one report worker. (~1591 tok)
@@ -1430,37 +1430,39 @@
 ## src/backend/resources/
 
 - `knowledge_node_kinds.ro.txt` — What the names the catalog does not hold are in the graph of level 3 (plan 2026-12-14, 4.1): (~2055 tok)
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~31654 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~32522 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~32455 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~33318 tok)
 
 ## src/backend/web/
 
 - `access_logs.py` — Keep personal data out of the access log: no client address and no owner query string. (~238 tok)
 - `dependencies.py` — Injectable boundaries; constructing these objects performs no infrastructure I/O. (~1376 tok)
-- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~30686 tok)
+- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~30728 tok)
 - `texts.py` — Bootstrap public copy in the original Vite HTML; assets retain normal static serving. (~558 tok)
 
 ## src/frontend/
 
+- `admin.css` — Styles: 106 rules, 9 vars (~8179 tok)
 - `App.test.tsx` — capacityMessage (~1534 tok)
 - `App.tsx` — App (~2444 tok)
 - `index.html` — __APP_TITLE__ (~135 tok)
-- `main.tsx` — queryClient (~373 tok)
+- `main.tsx` — queryClient (~462 tok)
 - `setupTests.ts` — Declares __APP_TEST_TEXTS__ (~220 tok)
-- `styles.css` — Styles: 85 rules, 22 vars (~31068 tok)
+- `styles.css` — Styles: 85 rules, 22 vars (~24628 tok)
 - `vite.config.ts` — / <reference types="vitest/config" /> (~1210 tok)
 - `zz_tmp_app.test.tsx` — node (~996 tok)
 
 ## src/frontend/api/
 
 - `client.test.ts` — Declares lockRequest (~1287 tok)
-- `client.ts` — API routes: GET (1 endpoints) (~7262 tok)
-- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~10263 tok)
+- `client.ts` — API routes: GET (1 endpoints) (~7334 tok)
+- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~10326 tok)
 
 ## src/frontend/components/
 
+- `AccessControl.tsx` — USERS_KEY — renders form (~2665 tok)
 - `AdminCard.tsx` — One card of the administration page: the title row, what sits at its end, and a tool's content. (~226 tok)
-- `AdminPage.tsx` — TAB_KEY (~1674 tok)
+- `AdminPage.tsx` — TAB_KEY (~2249 tok)
 - `AdminSection.tsx` — Whether the viewer is the administrator: the server sends these only to them. (~951 tok)
 - `ChatHistory.tsx` — ChatHistory (~966 tok)
 - `Composer.tsx` — MAX_CHAT_CHARS — renders form (~1394 tok)
@@ -1473,7 +1475,7 @@
 - `GenerationDurationEstimate.tsx` — GenerationDurationEstimate (~718 tok)
 - `GenerationReportPreview.tsx` — Large state marks beside a batch's line; the state text next to them stays the accessible name. (~2401 tok)
 - `GenerationStreamPreview.tsx` — GenerationStreamPreview (~456 tok)
-- `GpuTemperature.tsx` — The GPU temperature's colour band: up to 50 °C green, to 60 yellow, to 70 red, above it a (~660 tok)
+- `GpuTemperature.tsx` — The GPU temperature's colour band: up to 50 °C green, to 60 yellow, to 70 red, above it a (~696 tok)
 - `HerbConditionsPanel.test.tsx` — message (~2834 tok)
 - `HerbConditionsPanel.tsx` — Remount for each product so an earlier image's load/error cannot alter its successor. (~2252 tok)
 - `HerbEvidencePanel.tsx` — Python offsets count Unicode code points; ordinary JS slice counts UTF-16 units. (~1730 tok)
@@ -1481,25 +1483,29 @@
 - `HerbWarningsPanel.tsx` — groups (~1128 tok)
 - `Hero.tsx` — statsText (~783 tok)
 - `HeroEmblem.tsx` — Emblems for the hero kicker. Hero.tsx renders one of them; to switch back, change the import (~943 tok)
-- `HostUsage.tsx` — gigabytes (~545 tok)
+- `HostUsage.tsx` — gigabytes (~820 tok)
 - `KnowledgeLevelPanel.tsx` — KIND_LABELS (~5380 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)
-- `LearningControl.tsx` — STATUS_LABELS (~19007 tok)
+- `LearningControl.tsx` — STATUS_LABELS (~9275 tok)
+- `LearningLevels.tsx` — RANKINGS — renders form (~5679 tok)
 - `LearningNoticeBanner.tsx` — FORMULA_LEVEL (~2104 tok)
+- `LearningPool.tsx` — QuestionDialog — renders modal (~6120 tok)
 - `LegalLinks.tsx` — Links to the two legal pages. They open in a new tab so that the consent screen and the (~187 tok)
 - `LegalPage.tsx` — Items (~430 tok)
+- `LevelIcon.tsx` — What each level builds, drawn on 48 x 48 in two tones: lines in the emblem's ink, and the shapes (~984 tok)
 - `LocalModelsDock.tsx` — OPEN_KEY (~776 tok)
-- `LocalModelsList.tsx` — RUNTIMES (~1320 tok)
+- `LocalModelsList.tsx` — RUNTIMES (~2080 tok)
 - `MessageBubble.tsx` — MessageBubble (~1217 tok)
 - `ModelWarmupDialog.tsx` — gigabytes — renders modal (~1798 tok)
 - `PrivacyNotice.tsx` — svgProps (~1260 tok)
 - `ReadingDoctor.tsx` — The sprite holds 16 frames in a 4 x 4 grid, read left to right, top to bottom. (~244 tok)
 - `ReportFeedbackPanel.tsx` — SCORES (~1223 tok)
 - `SearchSignals.test.tsx` — tree (~1596 tok)
-- `SourcesControl.tsx` — REFRESH_OPEN_MS (~2269 tok)
-- `SourcesForm.tsx` — SOURCES_KEY (~4042 tok)
-- `SourcesProgress.tsx` — STEPS (~3529 tok)
-- `StudyCacheControl.tsx` — Case and diacritics do not matter when searching a condition. (~2322 tok)
+- `SourcesBar.tsx` — SourcesCommandButton (~530 tok)
+- `SourcesControl.tsx` — REFRESH_OPEN_MS (~2346 tok)
+- `SourcesForm.tsx` — SOURCES_KEY (~4859 tok)
+- `SourcesProgress.tsx` — STEPS (~5164 tok)
+- `StudyCacheControl.tsx` — Case and diacritics do not matter when searching a condition. (~2300 tok)
 - `SubstanceCompositionPanel.tsx` — number — renders form (~854 tok)
 - `SubstanceLevelPanel.tsx` — A newer publication means the panel's run is gone: it stops and asks for the question again. (~1509 tok)
 - `SubstanceMicrobePanel.tsx` — The level 9 panel (the microorganisms of the bioactive substances), the administrator's: the (~2326 tok)
@@ -1574,7 +1580,7 @@
 - `knowledge_term_catalog.py` — The candidates for the reviewed catalog names of level 3's unlinked terms (plan 2026-12-15, D18). (~1410 tok)
 - `list_reference_species.py` — Read only: the reference species level 1 attributes each shared Romanian product name to. (~335 tok)
 - `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~705 tok)
-- `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~30653 tok)
+- `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~31854 tok)
 - `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4825 tok)
 - `manage_texts.py` — Export public copy and regenerate key/parameter metadata, never a second editable catalog. (~783 tok)
 - `merge_book_pdfs.py` — from: expected_page_count, parse_pdf_part, discover_parts, validate_ranges + 2 more (~4679 tok)
@@ -1637,7 +1643,7 @@
 ## src/tests/unit/scripts/
 
 - `test_extract_pdf_markdown.py` — ExtractMarkdownTests: setUp, make_pdf, test_rotated_text_preserves_rows_at_one_to_thirty_degrees, te (~2298 tok)
-- `test_host_agent_relay.py` — The orchestrator's relay to the LLM host agent, both real HTTP servers on loopback ports: the (~2213 tok)
+- `test_host_agent_relay.py` — The orchestrator's relay to the LLM host agent, both real HTTP servers on loopback ports: the (~2218 tok)
 
 ## src/tests/unit/web/
 

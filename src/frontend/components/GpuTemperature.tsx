@@ -42,15 +42,18 @@ function useOverheatAlarm(hot: boolean) {
   }, [hot]);
 }
 
-// The host's GPU temperature as a coloured band; nothing when the host did not report it.
+export const temperatureText = (celsius: number) =>
+  tr("interface.gpu_temperature", { temperature: celsius.toLocaleString(locale(), { maximumFractionDigits: 2 }) });
+
+// The host's GPU temperature in a box of its band's colour; nothing when the host did not report it.
 export function GpuTemperature({ celsius }: { celsius: number | null | undefined }) {
   useOverheatAlarm(celsius !== null && celsius !== undefined && celsius > ALARM_ABOVE_CELSIUS);
   if (celsius === null || celsius === undefined) return null;
   return (
-    <div className={`gpu-temperature gpu-temperature-${temperatureBand(celsius)}`}
+    <div className={`host-figure gpu-temperature gpu-temperature-${temperatureBand(celsius)}`}
       title={tr("interface.gpu_temperature_title")}>
-      <span aria-hidden="true">🌡️</span>
-      {tr("interface.gpu_temperature", { temperature: celsius.toLocaleString(locale(), { maximumFractionDigits: 2 }) })}
+      <span>{tr("interface.admin_gpu")}</span>
+      <strong>{temperatureText(celsius)}</strong>
     </div>
   );
 }

@@ -43,9 +43,56 @@ function Placement({ model }: { model: LocalModel }) {
   );
 }
 
+// The same models on the administration page: one a row, with its share of the VRAM as a bar.
+export function LocalModelsTable({ state, failed }: { state: LocalModelsState; failed: boolean }) {
+  const unload = useUnloadLocalModel();
+  if (failed || !state.available) return <p className="models-note">{tr("interface.local_models_unavailable")}</p>;
+  const groups = RUNTIMES.filter((runtime) => state.models.some((model) => model.runtime === runtime));
+  return (
+    <>
+      {groups.length === 0 && <p className="models-note">{tr("interface.local_models_empty")}</p>}
+      {groups.map((runtime) => (
+        <section key={runtime} className="models-group">
+          <h3>{tr(RUNTIME_LABELS[runtime])}</h3>
+          <ul>
+            {state.models.filter((model) => model.runtime === runtime).map((model) => (
+              <li key={model.name}>
+                <div className="models-name">
+                  <strong>{model.name}</strong>
+                  {model.loading && <span>{tr("interface.local_models_loading")}</span>}
+                  {model.roles.map((role) => <span key={role}>{tr(ROLE_LABELS[role])}</span>)}
+                </div>
+                <div className="models-place" title={model.approximate ? tr("interface.local_models_approximate") : undefined}>
+                  <span>
+                    {model.approximate ? "~" : ""}
+                    {model.ramPct === null || model.vramPct === null ? tr("interface.local_models_split_unknown")
+                      : model.vramPct === 100 ? `${tr("interface.local_models_vram")} 100%`
+                        : model.ramPct === 100 ? `${tr("interface.local_models_ram")} 100%`
+                          : tr("interface.local_models_split", { ram: model.ramPct, vram: model.vramPct })}
+                  </span>
+                  {model.vramPct !== null && (
+                    <span className="models-bar" aria-hidden="true"><span style={{ width: `${model.vramPct}%` }} /></span>
+                  )}
+                </div>
+                {state.canUnload && (
+                  <button type="button" className="admin-button admin-button-quiet" disabled={unload.isPending}
+                    aria-label={tr("interface.local_models_unload", { name: model.name })} onClick={() => unload.mutate(model)}>
+                    {tr("interface.local_models_unload_button")}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {state.partial && <p className="models-note">{tr("interface.local_models_partial")}</p>}
+      {unload.isError && <p className="learning-alert" role="alert">{tr("interface.local_models_unload_failed")}</p>}
+    </>
+  );
+}
+
 // The local AI models in memory right now, by runtime, with where each sits and what it does; the
-// admin also gets the button that unloads one. Shown in the chat's window and in the
-// administration page's card.
+// admin also gets the button that unloads one. Shown in the chat's window.
 export function LocalModelsList({ state, failed }: { state: LocalModelsState | undefined; failed: boolean }) {
   const unload = useUnloadLocalModel();
   const models = state?.available ? state.models : [];

@@ -8,7 +8,7 @@ average of the seconds per unit that the build keeps itself, so pauses never ent
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
@@ -39,9 +39,9 @@ SUBSTANCES_LEVEL = 8
 MICROBES_LEVEL = 9
 # The levels that ask the paid cloud model, so the only ones with a cost to show.
 CLOUD_LEVELS = (SUBSTANCES_LEVEL, MICROBES_LEVEL)
-# Level 7 ("visare si tribunal", plan 2026-12-08) is a loop that runs until the admin stops it: it is
-# started on its own (never by "start all"), waits last in the queue and gives its place to any
-# other level started while it runs (D5; the host agent does it).
+# Level 7 ("visare si tribunal", plan 2026-12-08) is a loop that runs until the admin stops it: it
+# always waits last in the pool and gives its place to any other level that joins while it runs (D5;
+# the host agent does it).
 LEVELS = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9)
 # The levels scripts/build_knowledge.py can build; another level is shown, but not started.
 IMPLEMENTED_LEVELS = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9)
@@ -306,7 +306,9 @@ class LearningSnapshot:
 @dataclass(frozen=True)
 class BuildJobs:
     """The LLM host agent's knowledge jobs: the level whose process runs (`active`) or waits for a
-    local report to end (`paused`), and the levels queued after it."""
+    local report to end (`paused`), and the levels that run by themselves after it. `pool` is what
+    the admin put together, the level at work first; while it is off (`pool_on` false) its levels
+    only wait there: none is in `queue`, so nothing counts them as learning."""
 
     level: int | None
     active: bool
@@ -314,18 +316,24 @@ class BuildJobs:
     paused: bool
     queue: tuple[int, ...]
     last: Mapping[str, Any] | None
-    # The dataset size of the scheduled levels started on part of their data.
+    # The dataset size of the pool's levels that run on part of their data.
     sizes: Mapping[int, int] = field(default_factory=dict)
-    # The admin's "shut the computer down when the learning ends", and the seconds left of the
-    # countdown the agent started after the chain's last level ended (None: not counting down).
+    # The admin's "shut the computer down when the pool ends", and the seconds left of the
+    # countdown the agent started after the pool's last level ended (None: not counting down).
     shutdown: bool = False
     shutdown_seconds: int | None = None
+    pool: tuple[int, ...] = ()
+    pool_on: bool = False
 
     # The agent's reply is checked field by field; anything malformed counts as no job.
     @classmethod
     def from_agent(cls, reply: Mapping[str, Any]) -> BuildJobs:
+        def levels(value: Any) -> tuple[int, ...]:
+            if not isinstance(value, list):
+                return ()
+            return tuple(item for item in value if isinstance(item, int) and item in JOB_LEVELS)
+
         level = reply.get("level")
-        queue = reply.get("queue")
         last = reply.get("last")
         sizes = reply.get("sizes")
         seconds = reply.get("shutdownSeconds")
@@ -334,9 +342,7 @@ class BuildJobs:
             reply.get("active") is True,
             reply.get("stopping") is True,
             reply.get("paused") is True,
-            tuple(item for item in queue if isinstance(item, int) and item in JOB_LEVELS)
-            if isinstance(queue, list)
-            else (),
+            levels(reply.get("queue")),
             last if isinstance(last, dict) else None,
             {
                 int(key): size
@@ -352,15 +358,13 @@ class BuildJobs:
             else {},
             reply.get("shutdown") is True,
             seconds if isinstance(seconds, int) and not isinstance(seconds, bool) else None,
+            levels(reply.get("pool")),
+            reply.get("poolOn") is True,
         )
 
-    # The size a scheduled level runs on; None for all its data, or when it is not scheduled.
+    # The size a level of the pool runs on; None for all its data, or when it is not in the pool.
     def size_of(self, level: int) -> int | None:
-        return self.sizes.get(level) if level in self.scheduled else None
-
-    @property
-    def scheduled(self) -> frozenset[int]:
-        return frozenset({*self.queue, *((self.level,) if self.level is not None else ())})
+        return self.sizes.get(level) if level in self.pool else None
 
 
 class LanguageState(TypedDict):
@@ -550,9 +554,13 @@ class LearningState(TypedDict):
     externalBuild: bool
     pausedForReport: bool
     queue: list[int]
+    # The admin's pool in the order it runs, the level at work first (10 is the formula's job), and
+    # whether it is on. While it is off `queue` is empty and the levels keep their own states.
+    pool: list[int]
+    poolOn: bool
     lastExit: dict[str, Any] | None
-    # The "shut the computer down when the learning ends" box, and the seconds left of the countdown
-    # that follows the end of the chain (None while it does not count down).
+    # The "shut the computer down when the pool ends" box, and the seconds left of the countdown
+    # that follows the end of the pool (None while it does not count down).
     shutdown: bool
     shutdownSeconds: int | None
     levels: list[LevelState]
@@ -644,61 +652,44 @@ def published_levels(snapshot: LearningSnapshot, languages: Sequence[Language]) 
     )
 
 
-# The levels a start runs, in LEVEL_ORDER. A level whose lower level (the one before it in that
-# order) is neither published nor already running or queued needs the admin's consent to build
-# that one first (include_lower).
-def plan_start(
-    level: int | None,
+# The levels that join the pool for the ones the admin added, in LEVEL_ORDER. A level whose lower
+# level (the one before it in that order) is neither published nor in the pool needs the admin's
+# consent to add that one too (include_lower).
+def plan_pool(
+    levels: Collection[int],
     include_lower: bool,
     published: frozenset[int],
-    scheduled: frozenset[int],
+    pool: Collection[int],
 ) -> tuple[int, ...]:
-    if level is None:
-        # "Start all" builds what the others need; the loop of level 7 is started on its own.
-        return (
-            *(lvl for lvl in LEVEL_ORDER if lvl in IMPLEMENTED_LEVELS and lvl != LOOP_LEVEL),
-            FORMULA_LEVEL,
-        )
-    if level == FORMULA_LEVEL:
-        return (FORMULA_LEVEL,)
-    if level not in IMPLEMENTED_LEVELS:
-        raise ApplicationError(
-            "KNOWLEDGE_LEVEL_NOT_IMPLEMENTED",
-            tr("errors.knowledge_level_not_implemented", level=level),
-            409,
-        )
-    plan = [level]
-    position = LEVEL_ORDER.index(level) - 1
-    while position >= 0:
-        lower = LEVEL_ORDER[position]
-        if lower in published or lower in scheduled:
-            break
-        if not include_lower:
-            raise ApplicationError(
-                "KNOWLEDGE_LOWER_LEVEL_REQUIRED",
-                tr("errors.knowledge_lower_level_required", level=level, lower=lower),
-                409,
-            )
-        if lower not in IMPLEMENTED_LEVELS:
+    plan: set[int] = set()
+
+    def join(level: int) -> None:
+        if level not in IMPLEMENTED_LEVELS:
             raise ApplicationError(
                 "KNOWLEDGE_LEVEL_NOT_IMPLEMENTED",
-                tr("errors.knowledge_level_not_implemented", level=lower),
+                tr("errors.knowledge_level_not_implemented", level=level),
                 409,
             )
-        plan.insert(0, lower)
-        position -= 1
-    # With the consent, a level already running or queued below the plan ("continue with the next
-    # levels") brings in every level between it and the plan, published or not, so the levels
-    # always run in order and each one builds on the fresh one below it.
-    first = LEVEL_ORDER.index(plan[0])
-    below = [
-        LEVEL_ORDER.index(scheduled_level)
-        for scheduled_level in scheduled
-        if scheduled_level in LEVEL_ORDER and LEVEL_ORDER.index(scheduled_level) < first
-    ]
-    if include_lower and below:
-        plan[:0] = LEVEL_ORDER[max(below) + 1 : first]
-    return tuple(plan)
+        plan.add(level)
+
+    for position, level in enumerate(LEVEL_ORDER):
+        if level not in levels:
+            continue
+        join(level)
+        for lower in reversed(LEVEL_ORDER[:position]):
+            if lower in published or lower in pool or lower in plan:
+                break
+            if not include_lower:
+                raise ApplicationError(
+                    "KNOWLEDGE_LOWER_LEVEL_REQUIRED",
+                    tr("errors.knowledge_lower_level_required", level=level, lower=lower),
+                    409,
+                )
+            join(lower)
+    return (
+        *(level for level in LEVEL_ORDER if level in plan),
+        *((FORMULA_LEVEL,) if FORMULA_LEVEL in levels else ()),
+    )
 
 
 def _iso(value: datetime | None) -> str | None:
@@ -1396,6 +1387,8 @@ def learning_state(
         "externalBuild": snapshot.build_lock_held and not (jobs is not None and jobs.active),
         "pausedForReport": jobs is not None and jobs.paused,
         "queue": [level for level in jobs.queue if level in LEVELS] if jobs is not None else [],
+        "pool": list(jobs.pool) if jobs is not None else [],
+        "poolOn": jobs is not None and jobs.pool_on,
         "lastExit": dict(jobs.last) if jobs is not None and jobs.last is not None else None,
         "shutdown": jobs is not None and jobs.shutdown,
         "shutdownSeconds": jobs.shutdown_seconds if jobs is not None else None,
@@ -1494,9 +1487,9 @@ def notice_activity(snapshot: LearningSnapshot, state: LearningState) -> NoticeA
 
 
 # The chat is closed (plan 2026-11-30, 5.1) while any level or the formula's job runs, is stopping
-# or waits in the host agent's queue (between two levels of "start all" included), while an index
+# or waits its turn in a pool that is on (between two of its levels included), while an index
 # publication is unfinished, and while a build the app did not start holds the knowledge lock or
-# the index's exclusive lock (a level 0 started by hand).
+# the index's exclusive lock (a level 0 started by hand). A pool that is off leaves the chat open.
 def learning_in_progress(snapshot: LearningSnapshot, jobs: BuildJobs | None) -> bool:
     if jobs is not None and (jobs.active or jobs.paused or jobs.queue):
         return True

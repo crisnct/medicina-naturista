@@ -5,7 +5,6 @@ import { api, ApiError } from "../api/client";
 import type { SourcesState } from "../api/types";
 import { abandonUpload, clientReport, useUpload } from "../lib/sourceUpload";
 import { tr } from "../lib/texts";
-import { AdminCard } from "./AdminCard";
 import { formatEta } from "./LearningControl";
 import { LearningErrorDialog } from "./LearningErrorDialog";
 import { type Draft, SOURCES_KEY, SourcesForm, useNewSources } from "./SourcesForm";
@@ -64,9 +63,10 @@ function rememberErrors(ids: string[]): void {
   }
 }
 
-// The administration page's card of the new sources: the drop area, the rows to fill in and the
-// batch at work. A PDF may be dropped anywhere in the card, and only there.
-export function SourcesPanel() {
+// The administration page's panel of the new sources: the drop area, the rows to fill in and the
+// batch at work. A PDF may be dropped anywhere in the panel, and only there. Hidden behind another
+// tab it keeps the rows and still opens its error window.
+export function SourcesPanel({ hidden }: { hidden: boolean }) {
   const client = useQueryClient();
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [adding, setAdding] = useState(false);
@@ -127,41 +127,43 @@ export function SourcesPanel() {
   const title = shown?.kind !== "batch" || errors.length === 0 ? tr("interface.sources_error_window_title")
     : errors.length > 1 ? tr("interface.sources_error_window_title_many", { count: errors.length })
       : tr("interface.sources_report_title", { name: errors[0].name });
+  const finished = batch?.status === "finished";
   const form = (
     <SourcesForm batch={batch} drafts={drafts} setDrafts={setDrafts} incoming={incoming} repoDir={repoDir}
       onFailure={onFailure} onClose={() => setAdding(false)} />
   );
   return (
-    <AdminCard className={`admin-sources${incoming.over ? " admin-sources-over" : ""}`}
-      title={tr("interface.admin_sources_title")}
+    <div className={`admin-panel-body admin-sources${incoming.over ? " admin-sources-over" : ""}`} hidden={hidden}
       onDragOver={incoming.onDragOver} onDragLeave={incoming.onDragLeave} onDrop={incoming.onDrop}>
-      <div className="learning-scroll">
-        {query.isError && <p className="learning-alert" role="alert">{tr("interface.sources_state_failed")}</p>}
-        {state === undefined ? !query.isError && <span className="loader" aria-hidden="true" />
-          : batch ? (
-            <>
-              {!state.agentAvailable && <p className="learning-alert" role="status">{tr("interface.sources_agent_unavailable")}</p>}
-              <SourcesProgress batch={batch} upload={upload?.batchId === batch.id ? upload : null} busy={command.isPending}
-                refusal={refusal} onShowErrors={onShowErrors}
-                adding={adding || incoming.reading || drafts.length > 0 ? form : null} onAdd={() => setAdding(true)}
-                onStop={() => {
-                  abandonUpload();
-                  command.mutate(() => api.stopSources(batch.id));
-                }}
-                onShutdown={(wanted) => command.mutate(() => api.setSourcesShutdown(batch.id, wanted))}
-                onRetry={(source) => command.mutate(() => api.retrySource(batch.id, source))}
-                onDiscard={(source) => {
-                  if (source === null) abandonUpload();
-                  command.mutate(() => api.discardSource(batch.id, source));
-                }} />
-            </>
-          ) : form}
-      </div>
+      <h2>{tr("interface.admin_sources_title")}</h2>
+      {query.isError && <p className="learning-alert" role="alert">{tr("interface.sources_state_failed")}</p>}
+      {state && batch && !state.agentAvailable && (
+        <p className="learning-alert" role="status">{tr("interface.sources_agent_unavailable")}</p>
+      )}
+      {state === undefined ? !query.isError && <span className="loader" aria-hidden="true" />
+        : batch ? (
+          // A finished batch only shows its results, beside the drop area of the next one.
+          <div className={finished && drafts.length === 0 ? "sources-finished" : undefined}>
+            <SourcesProgress batch={batch} upload={upload?.batchId === batch.id ? upload : null} busy={command.isPending}
+              refusal={refusal} onShowErrors={onShowErrors}
+              adding={finished || adding || incoming.reading || drafts.length > 0 ? form : null} onAdd={() => setAdding(true)}
+              onStop={() => {
+                abandonUpload();
+                command.mutate(() => api.stopSources(batch.id));
+              }}
+              onShutdown={(wanted) => command.mutate(() => api.setSourcesShutdown(batch.id, wanted))}
+              onRetry={(source) => command.mutate(() => api.retrySource(batch.id, source))}
+              onDiscard={(source) => {
+                if (source === null) abandonUpload();
+                command.mutate(() => api.discardSource(batch.id, source));
+              }} />
+          </div>
+        ) : form}
       {shown && createPortal(
         <LearningErrorDialog onClose={() => setShown(null)}
           view={{ title, error: null, code: null, exitCode: null, finishedUtc: null, log: null, text }} />,
         document.body,
       )}
-    </AdminCard>
+    </div>
   );
 }

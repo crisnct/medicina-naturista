@@ -9,6 +9,7 @@ import { AdminPage } from "./components/AdminPage";
 import { LegalPage } from "./components/LegalPage";
 import "@fontsource/merienda/800.css";
 import "./styles.css";
+import "./admin.css";
 
 const queryClient = new QueryClient({
   defaultOptions: {

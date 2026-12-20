@@ -202,10 +202,9 @@ access_period_1m = "1 lună"
 access_period_3m = "3 luni"
 access_period_1y = "1 an"
 access_add_button = "Adaugă"
-access_column_user = "Utilizator"
-access_column_code = "Cod de acces"
-access_column_expires = "Valabil până la"
-access_column_actions = "Acțiuni"
+# Parameters: moment
+access_until = "Valabil până la {moment}"
+access_copy_button = "Copiază codul"
 access_status_expired = "Expirat"
 access_status_revoked = "Revocat"
 access_code_hidden = "Codul nu mai poate fi afișat. Dacă e nevoie, dă un cod nou."
@@ -222,7 +221,9 @@ access_confirm_revoke = "Revoci accesul pentru {name}? Codul nu va mai funcțion
 access_confirm_renew = "Dai un cod nou pentru {name}? Codul de acum nu va mai funcționa."
 # Parameters: name
 access_confirm_delete = "Ștergi utilizatorul {name}? Codul nu va mai funcționa, iar numele dispare din baza de date."
-access_confirm_yes = "Da, continuă"
+access_confirm_revoke_yes = "Revocă accesul"
+access_confirm_renew_yes = "Dă cod nou"
+access_confirm_delete_yes = "Șterge utilizatorul"
 access_cancel = "Renunță"
 access_empty = "Niciun utilizator încă."
 access_failed = "Lista utilizatorilor nu a putut fi citită sau schimbată. Încearcă din nou."
@@ -636,11 +637,10 @@ model_huggingface_deepseek_flash = "huggingface-deepseek-v4-flash"
 model_grok43 = "grok-4.3"
 local_models_title = "Modele AI locale în memorie"
 # Parameters: temperature
-gpu_temperature = "GPU {temperature} °C"
+gpu_temperature = "{temperature} °C"
 gpu_temperature_title = "Temperatura plăcii video (GPU)"
 # Parameters: used, total
-ram_usage = "RAM: {used} GB / {total} GB"
-vram_usage = "VRAM: {used} GB / {total} GB"
+host_memory = "{used} / {total} GB"
 ram_usage_title = "Memoria RAM folosită din total"
 vram_usage_title = "Memoria plăcii video (VRAM) folosită din total"
 local_models_toggle_open = "Arată modelele AI locale din memorie"
@@ -666,6 +666,7 @@ local_models_role_translation = "Traduce documentele bibliotecii."
 local_models_role_unknown = "Model Ollama încărcat în afara aplicației."
 # Parameters: name
 local_models_unload = "Descarcă {name} din memorie"
+local_models_unload_button = "Descarcă din memorie"
 local_models_unload_failed = "Modelul nu a putut fi descărcat."
 
 # Multilevel learning control (admin only); plan 2026-11-27, 5.4b.
@@ -684,8 +685,8 @@ learning_summary_queued = "L{level} în așteptare"
 learning_start_note = "Cât timp învață, chatul e închis pentru toți: nu se poate trimite niciun mesaj și niciun raport. Nivelul L0 blochează și căutarea (la o reindexare completă, aproape o oră), iar L1 și L2 durează ore dacă răspunsurile nu sunt în cache. Învățarea folosește GPU-ul și modelele locale. Poți opri oricând; nivelul oprit continuă de unde a rămas."
 learning_stop_note = "Nivelul se oprește după lotul curent și salvează progresul. Pornirea următoare continuă de unde a rămas. Nivelurile publicate rămân active."
 learning_agent_unavailable = "Agentul LLM de pe host nu răspunde: starea se vede, dar nivelurile nu pot fi pornite sau oprite acum."
-learning_index_maintenance = "Indexul se sincronizează acum; învățarea poate porni după ce se termină."
-learning_external_build = "Rulează o construire a cunoștințelor pornită din terminal. „Oprește tot” o oprește și pe ea."
+learning_index_maintenance = "Indexul se sincronizează acum; poolul poate porni după ce se termină."
+learning_external_build = "Rulează o construire a cunoștințelor pornită din terminal; poolul poate porni după ce se termină."
 learning_paused_for_report = "Învățarea e în pauză: un raport cu model local folosește GPU-ul. Continuă singură după raport."
 # Parameters: error, level
 learning_last_failed = "Ultima rulare L{level} a eșuat ({error}). Detalii în logs/knowledge-build.log."
@@ -694,7 +695,6 @@ learning_last_failed_unknown = "cod necunoscut"
 learning_failed_herb_rankings = "Ultima rulare L{level} a eșuat: clasamentul mențiunilor favorabile nu corespunde catalogului sau indexului actual. Detalii în logs/knowledge-build.log."
 learning_column_level = "Nivel"
 learning_column_status = "Stare"
-learning_column_progress = "Progres"
 learning_column_command = "Comandă"
 learning_column_dataset = "Set de date"
 # Parameters: level
@@ -762,13 +762,8 @@ learning_outdated_prompt = "alt prompt"
 learning_outdated_index = "index schimbat"
 learning_outdated_consolidation = "consolidare nouă"
 learning_outdated_lower_level = "nivelul inferior republicat"
-# Parameters: date, language
-learning_language_published = "{language}: publicat {date}"
 # Parameters: language
 learning_language_not_published = "{language}: nepublicat"
-learning_language_duration = "durata învățării: {duration}"
-# Parameters: dataset
-learning_language_dataset = "set de date: {dataset}"
 learning_duration_minutes = "{minutes} min"
 learning_duration_hours = "{hours} h {minutes} min"
 # Parameters: done, total
@@ -831,9 +826,9 @@ learning_units_steps = "{done} / {total} pași"
 learning_formula_note = "Caută o formulă de scor mai bună pe cele 120 de interogări etichetate și pe citările rapoartelor."
 # Parameters: done, total
 learning_formula_stopped_units = "{done} din {total} interogări colectate"
-learning_resume_same = "Pornește continuă de unde a rămas."
+learning_resume_same = "Rularea următoare continuă de unde a rămas."
 # Parameters: dataset
-learning_resume_other = "Oprit pe setul de date {dataset}. Cu setul ales acum, Pornește reia de la 0."
+learning_resume_other = "Oprit pe setul de date {dataset}. Cu setul ales acum, rularea următoare reia de la 0."
 # Parameters: formula, k
 learning_formula_proposed = "Ultima formulă propusă: {formula} (K = {k})"
 learning_formula_not_evaluated = "Neevaluată"
@@ -854,14 +849,13 @@ learning_preparing_kge = "antrenarea KGE (predicția legăturilor) pe placa graf
 learning_preparing_candidates = "candidații și ipotezele publicate"
 # Parameters: done, total
 learning_units_epochs = "{done} / {total} epoci"
-learning_kge_memory_title = "Memorie insuficientă pe placa grafică pentru KGE"
-learning_kge_memory_body = "Am oprit Ollama, dar placa grafică tot nu are destulă memorie liberă pentru antrenarea KGE a nivelului L6. Închideți ce folosește placa grafică (de exemplu un container vLLM pornit separat sau alte aplicații) și apăsați Reîncearcă, sau renunțați la rulare."
+learning_kge_memory_title = "L6 așteaptă: memorie insuficientă pe placa grafică pentru KGE"
+learning_kge_memory_body = "Am oprit Ollama, dar tot nu e destulă memorie liberă. Închide ce folosește placa grafică (de exemplu un container vLLM pornit separat) și apasă Reîncearcă, sau scoate L6 din pool ca să continue restul."
 # Parameters: available, needed
-learning_kge_memory_vram = "VRAM liber: {available} GB (necesar {needed} GB)"
+learning_kge_memory_vram = "VRAM liber {available} GB, necesar {needed} GB"
 # Parameters: available
-learning_kge_memory_ram = "RAM disponibil: {available} GB"
+learning_kge_memory_ram = "RAM disponibil {available} GB"
 learning_kge_memory_retry = "Reîncearcă"
-learning_kge_memory_give_up = "Renunță"
 learning_failed_kge_unavailable = "Ultima rulare L6 s-a oprit: KGE nu a putut rula (lipsește mediul .venv-kge, nu există o placă grafică CUDA sau antrenarea a eșuat). Detalii în logs/knowledge-build.log."
 learning_failed_kge_memory = "Ultima rulare L6 s-a oprit: placa grafică nu a avut destulă memorie liberă pentru antrenarea KGE. Detalii în logs/knowledge-build.log."
 # Parameters: done, total
@@ -874,7 +868,7 @@ learning_index_changes_title = "Schimbări în index față de L3 publicat"
 # Parameters: language, new, removed
 learning_index_changes = "{language}: {new} fragmente noi, {removed} dispărute"
 # Parameters: count, language, percent
-learning_removal_warning = "Au dispărut {count} fragmente ({percent}%) din indexul {language}. L3 nu retrage sursele lor fără confirmarea ta: dacă reindexarea e completă și intenționată, pornește L3 și confirmă retragerea."
+learning_removal_warning = "Au dispărut {count} fragmente ({percent}%) din indexul {language}. L3 nu retrage sursele lor fără confirmarea ta: dacă reindexarea e completă și intenționată, adaugă L3 în pool și confirmă retragerea."
 # Parameters: speed, requests
 learning_generation = "{speed} tok/s"
 learning_active_requests = "{requests} cereri active"
@@ -890,8 +884,6 @@ learning_embed_requests = "{running} cereri active la embedding, {waiting} în a
 learning_generation_measuring = "se măsoară tok/s…"
 # Parameters: task, tasks, eta
 learning_task_line = "Pas {task}/{tasks}"
-# Parameters: eta
-learning_subtask_eta = "ETA: {eta}"
 learning_eta_less_than_minute = "< 1 min"
 # Parameters: minutes
 learning_eta_minutes = "~{minutes} min"
@@ -899,7 +891,6 @@ learning_eta_minutes = "~{minutes} min"
 learning_eta_hours = "~{hours} h {minutes} min"
 learning_start = "Pornește"
 learning_stop = "Oprește"
-learning_cancel = "Anulează"
 learning_error_title = "Nivelul L{level} a eșuat"
 learning_error_title_formula = "Evaluarea formulei a eșuat"
 learning_error_title_process = "Procesul de învățare a eșuat"
@@ -982,16 +973,86 @@ learning_now_step_collecting = "strâng semnalele întrebărilor"
 learning_now_step_evaluating = "compar formulele"
 learning_warnings = "Atenționări"
 learning_warnings_tooltip = "Recalculează și publică atenționările produselor din clasamentul pozitiv activ (fără model, câteva secunde)"
-learning_continue_next = "Continuă cu învățarea pe nivelurile următoare când se termină"
-learning_continue_next_unavailable = "Se poate bifa cât timp învață un nivel urmat de un nivel funcțional."
+# Poolul de execuție din pagina Administrare: nivelurile alese, care rulează doar cât timp poolul e pornit.
+learning_pool_title = "Pool de execuție"
+learning_pool_on = "Pornit"
+learning_pool_off = "Oprit"
+learning_pool_named_on = "Pool pornit"
+learning_pool_named_off = "Pool oprit"
+learning_pool_empty = "Niciun nivel adăugat"
+learning_pool_count_one = "1 nivel"
+# Parameters: count
+learning_pool_count_many = "{count} niveluri"
+# Parameters: eta
+learning_pool_at_least = "cel puțin {eta}"
+learning_pool_then_loop = "apoi L7 până la oprire"
+learning_pool_only_loop = "rulează până la oprire"
+learning_pool_until_stopped = "până la oprire"
+learning_pool_start = "Pornește poolul"
+learning_pool_stop = "Oprește poolul"
+learning_pool_start_hint = "Rulează nivelurile din pool, pe rând. Cât timp rulează, chatul e închis pentru toți."
+learning_pool_stop_hint = "Nivelul care rulează se oprește după lotul curent și își salvează progresul. Poolul rămâne cum e."
+learning_pool_empty_hint = "Adaugă întâi un nivel"
+learning_pool_clear = "Golește"
+learning_pool_clear_hint = "Scoate toate nivelurile care așteaptă"
+learning_pool_invite = "Apasă „Adaugă” la un nivel din tabel. Nimic nu rulează până nu pornești poolul."
+# Parameters: levels
+learning_pool_add_outdated_one = "Adaugă nivelul neactualizat: {levels}"
+# Parameters: levels
+learning_pool_add_outdated_many = "Adaugă nivelurile neactualizate: {levels}"
+learning_pool_add = "Adaugă"
+# Parameters: level
+learning_pool_add_label = "Adaugă {level} în pool"
+learning_pool_remove = "Scoate"
+# Parameters: level
+learning_pool_remove_label = "Scoate {level} din pool"
+# Parameters: level
+learning_pool_remove_running_label = "Oprește {level} și scoate-l din pool"
+learning_pool_remove_hint = "Scoate din pool"
+learning_pool_state = "În pool"
+learning_pool_state_memory = "Așteaptă"
+# Parameters: total
+learning_pool_place_first = "primul din {total}"
+# Parameters: place, total
+learning_pool_place = "al {place}-lea din {total}"
+# Parameters: percent
+learning_pool_stopped_at = "oprit la {percent}%, continuă de aici"
+learning_pool_stopped = "oprit, progres salvat"
+learning_pool_failed = "a eșuat"
+learning_pool_endless = "fără sfârșit"
+learning_pool_estimating = "se estimează…"
+# Parameters: task, tasks, name
+learning_pool_step = "Pas {task}/{tasks}: {name}"
+# Parameters: level
+learning_pool_brief_running = "{level} rulează"
+# Parameters: level, eta
+learning_pool_brief_eta = "{level} rulează, {eta}"
+# Parameters: level
+learning_pool_brief_stopping = "{level} se oprește…"
+# Parameters: level
+learning_pool_brief_paused = "{level} în pauză pentru un raport"
+# Parameters: level
+learning_pool_brief_memory = "{level} așteaptă memorie"
+# Parameters: now, levels
+learning_pool_brief_next = "{now}; urmează {levels}"
+# Parameters: levels
+learning_pool_brief_held = "În pool: {levels}"
+learning_intro = "Adaugă nivelurile în pool, apoi pornește poolul de sus. Rulează în ordinea din tabel, iar L7 rămâne ultimul, fiindcă nu se termină singur."
+learning_column_last = "Ultima rulare"
+learning_chip_outdated = "Neactualizat"
+# Parameters: first, last
+learning_and = "{first} și {last}"
+# Parameters: languages, date
+learning_last_published = "{languages}: {date}"
+learning_details_dataset = "Detalii și set de date"
 learning_ranking_label = "Clasamentul pentru {level}"
 learning_ranking_tooltip = "Ce alege hipotezele noi ale nivelului 6: KGE antrenează un model pe GPU (câteva ore), Adamic-Adar nu antrenează nimic și nu are vecini KGE în explicații. Se aplică la următoarea pornire."
 learning_ranking_kge = "KGE (ComplEx)"
 learning_ranking_adamic_adar = "Adamic-Adar"
-learning_shutdown = "Oprește calculatorul când se termină învățarea"
-learning_shutdown_tooltip = "Contează doar la sfârșitul ultimului nivel pornit, terminat cu succes sau cu eroare. Dacă oprești tu nivelul care rulează, calculatorul nu se oprește."
-learning_shutdown_soon = "Învățarea s-a terminat. Calculatorul se oprește în {time}. Debifează ca să anulezi."
-learning_confirm_yes = "Da, în ordine"
+learning_shutdown = "Oprește calculatorul când se termină poolul"
+learning_shutdown_tooltip = "Contează doar când poolul se termină singur: ultimul nivel s-a încheiat sau un nivel a eșuat. Dacă oprești tu poolul, calculatorul nu se oprește."
+learning_shutdown_soon = "Poolul s-a terminat. Calculatorul se oprește în {time}. Debifează ca să anulezi."
+learning_confirm_yes = "Da, adaugă-le"
 learning_confirm_no = "Nu"
 learning_confirm_removal = "Da, retrage sursele"
 learning_command_failed = "Comanda nu a putut fi trimisă. Încearcă din nou."
@@ -1075,6 +1136,11 @@ sources_added = "Documente noi ({count})"
 sources_warnings_count = "Avertismente: {count}"
 # Parameters: total, done
 sources_total = "Total surse: {total}, gata: {done}"
+sources_done_of = "{done} din {total} gata"
+sources_last_batch = "Ultimul lot"
+sources_published_warning = "Publicat cu un avertisment"
+# Parameters: count
+sources_published_warnings = "Publicat cu {count} avertismente"
 # Parameters: eta
 sources_total_eta = "mai sunt {eta}"
 sources_total_open = "{eta}, plus traducerea dacă este în engleză"
@@ -1107,7 +1173,7 @@ sources_status_stopped = "Oprit"
 sources_upload_note = "Nu închide pagina până se termină încărcarea."
 sources_upload_elsewhere = "Încărcarea acestui lot a fost începută în altă pagină sau a fost întreruptă. Dacă nu mai continuă, renunță la lot și începe din nou."
 sources_background_note = "Poți închide pagina: lucrul continuă, iar starea reapare la redeschidere."
-sources_reindex_note = "Sursele publicate se văd în căutare după reindexare (nivelul 0 din învățarea multinivel)."
+sources_reindex_note = "Sursele publicate se văd în căutare după reindexare (nivelul L0)."
 sources_agent_unavailable = "Agentul LLM de pe calculator nu răspunde: nu pot citi folderele și nu pot porni procesarea."
 sources_state_failed = "Starea surselor nu poate fi citită acum."
 sources_command_failed = "Comanda nu a putut fi trimisă. Încearcă din nou."
@@ -1193,7 +1259,8 @@ admin_badge = "Administrator"
 admin_resources_title = "Resurse sistem"
 admin_resources_none = "Gazda nu a raportat resursele."
 admin_sources_title = "Surse & Documente"
-admin_tabs_label = "Cache și acces"
+admin_tabs_label = "Secțiunile panoului"
+admin_gpu = "GPU"
 admin_only = "Pagina este doar pentru administrator."
 
 [conversation]
@@ -1695,9 +1762,9 @@ learning_in_progress = "Asistentul virtual {name} studiază acum și nu poate fi
 admin_notices_forbidden = "Doar administratorul poate citi mesajele aplicației."
 admin_notices_unavailable = "Mesajele aplicației nu pot fi citite acum."
 knowledge_state_unavailable = "Starea învățării multinivel nu poate fi citită acum. Verificați baza de date și încercați din nou."
-knowledge_build_running = "O construire a cunoștințelor pornită din afara aplicației rulează deja. Așteptați să se termine sau opriți tot și încercați din nou."
+knowledge_build_running = "O construire a cunoștințelor pornită din afara aplicației rulează deja. Așteaptă să se termine și încearcă din nou."
 knowledge_level_not_implemented = "Nivelul L{level} nu este implementat încă."
-knowledge_lower_level_required = "L{level} se construiește din L{lower}, care nu e publicat încă. Pornesc întâi L{lower}?"
+knowledge_lower_level_required = "L{level} se construiește din L{lower}, care nu e publicat încă. Adaug în pool și nivelurile care lipsesc?"
 knowledge_removal_confirmation_required = "Au dispărut {count} fragmente ({percent}%) din indexul {index}. Dacă reindexarea e completă și intenționată, confirmă retragerea."
 knowledge_start_failed = "Agentul LLM nu a putut porni construirea cunoștințelor. Verificați mediul .venv al proiectului și jurnalul logs/knowledge-build.log."
 ai_response_invalid = "Răspunsul AI nu a putut fi validat. Încercați din nou."

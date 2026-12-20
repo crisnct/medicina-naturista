@@ -114,7 +114,7 @@ export function StudyCachePanel({ source }: { source: StudySource }) {
       {clear.isSuccess && <p className="learning-info" role="status">{tr("interface.cache_cleared")}</p>}
       {state && (
         <>
-          <p className="learning-note">
+          <p>
             {empty ? tr("interface.cache_empty") : tr("interface.cache_summary", { searches: state.searches, articles: state.articles })}
           </p>
           <fieldset className="study-cache-scope" disabled={clear.isPending}>
@@ -133,26 +133,25 @@ export function StudyCachePanel({ source }: { source: StudySource }) {
               )}
           </fieldset>
           {confirming ? (
-            <div className="study-cache-confirm" role="alertdialog" aria-label={tr("interface.cache_clear")}>
+            <div className="admin-confirm" role="alertdialog" aria-label={tr("interface.cache_clear")}>
               <p>{scope === "all"
                 ? tr("interface.cache_confirm_all", { source: sourceName(source) })
                 : tr("interface.cache_confirm_condition", { name: selected?.name ?? "", source: sourceName(source) })}</p>
-              <div className="study-cache-actions">
-                <button type="button" className="secondary-button" onClick={() => setConfirming(false)} disabled={clear.isPending}>
-                  {tr("interface.cache_cancel")}
-                </button>
-                <button type="button" className="study-cache-delete" disabled={clear.isPending || !ready}
+              <div className="admin-actions">
+                <button type="button" className="admin-button admin-button-delete" disabled={clear.isPending || !ready}
                   onClick={() => clear.mutate(scope === "all" ? null : conditionId)}>
                   {tr("interface.cache_confirm_yes")}
+                </button>
+                <button type="button" className="admin-button" onClick={() => setConfirming(false)} disabled={clear.isPending}>
+                  {tr("interface.cache_cancel")}
                 </button>
               </div>
             </div>
           ) : (
-            <div className="study-cache-actions">
-              <button type="button" className="study-cache-delete" disabled={!ready} onClick={() => { clear.reset(); setConfirming(true); }}>
-                {tr("interface.cache_clear")}
-              </button>
-            </div>
+            <button type="button" className="admin-button admin-button-danger" disabled={!ready}
+              onClick={() => { clear.reset(); setConfirming(true); }}>
+              {tr("interface.cache_clear")}
+            </button>
           )}
         </>
       )}

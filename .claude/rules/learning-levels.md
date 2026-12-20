@@ -19,7 +19,7 @@ paths:
   `herb_association_classification.py`, `herb_association_scope.py`, `herb_positive_repository.py`; the rankings
   must then be republished) or `KGE_VERSION` in `knowledge_kge.py` (level 6: `kge_worker.py`, the triples). Comments
   and refactors need no bump.
-- Full runs start from the administration page's learning card or its host-agent API, never with `build_knowledge` by hand.
+- Full runs start from the administration page's execution pool or its host-agent API, never with `build_knowledge` by hand.
   `--sample N` probes are allowed.
 - The levels run in `core.learning.LEVEL_ORDER` (level 8, the products' substances, after level 2, then level 9,
   their microorganisms), repeated in `scripts/llm_host_agent.py`: change both together, and never order levels by

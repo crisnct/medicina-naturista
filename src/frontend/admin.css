@@ -1,0 +1,616 @@
+/* The administration page (#/admin, its own tab): the pool of levels with the host's resources in the
+   dark band, under it the chosen section and, at its right, the tabs. At 1100 px and below the tabs
+   are two on a row between the band and the section, and the levels' table is a list (the same width
+   is in LearningLevels.tsx). Colours say a level's state, never which level it is. */
+body:has(.admin-page) { background: #eef2ef; }
+#root:has(.admin-page) { padding: 0; }
+.admin-page {
+    --deep: #143c33;
+    --green: #1d5c4d;
+    --mint: #8fd0b5;
+    --line: #d5e0da;
+    --line-soft: #e4ebe7;
+    --control: #b4c6bd;
+    --quiet: #4d5f58;
+    --amber: #7a4300;
+    --red: #a02a22;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    max-width: 1560px;
+    margin: 0 auto;
+    padding: 28px 32px 40px;
+    color: #1f2e29;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+}
+.admin-page button, .admin-page select, .admin-page input { font-family: inherit; }
+.admin-page button { transition: background-color .16s, border-color .16s; }
+.admin-page button:disabled { cursor: not-allowed; }
+.admin-page :is(button, select, input, summary, a):focus-visible { outline: 3px solid #e08a2c; outline-offset: 2px; }
+.admin-page-refused { max-width: 640px; padding-top: 48px; text-align: center; font-size: 17px; }
+.admin-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.admin-header h1 { margin: 0; color: var(--deep); font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.admin-header span { color: var(--quiet); font-size: 14px; }
+
+/* The pool's band. */
+.pool {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 22px 28px 24px;
+    border-radius: 16px;
+    color: #fff;
+    background: var(--deep);
+}
+.pool p { margin: 0; }
+.pool-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 28px; }
+.pool-title { display: flex; flex: 1 1 320px; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
+.pool-title h2 { margin: 0; font-size: 24px; font-weight: 600; line-height: 1.25; }
+.pool-title p { flex: 1 0 100%; color: #c5dbd2; }
+.pool-chip { padding: 2px 10px; border-radius: 6px; background: #2f5d51; font-size: 14px; font-weight: 600; }
+.pool-chip-on { color: var(--deep); background: var(--mint); }
+.host-resources { display: flex; flex: 1 1 300px; align-items: flex-start; gap: 22px; max-width: 400px; min-width: 0; }
+.host-figure { flex: 0 0 56px; }
+.host-figure > span:first-child { display: block; color: #c5dbd2; font-size: 13px; }
+.host-figure > strong { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.host-memory { flex: 1 1 88px; max-width: 150px; min-width: 0; }
+.host-memory-bar { display: block; height: 6px; margin-top: 5px; overflow: hidden; border-radius: 3px; background: #35655a; }
+.host-memory-bar > span { display: block; height: 100%; border-radius: 3px; background: var(--mint); }
+/* The GPU temperature in a box of its band's colour: green up to 50 °C, yellow to 60, red to 70, and
+   above 70 a bright red that pulses (also when the system asks for less motion). */
+.gpu-temperature { flex-basis: auto; }
+.gpu-temperature > strong {
+    margin-top: 3px;
+    padding: 4px 10px;
+    border: 1px solid #3f9a5c;
+    border-radius: 8px;
+    color: #1f5e33;
+    background: #d4efdc;
+    font-weight: 700;
+    text-align: center;
+}
+.gpu-temperature-warm > strong { border-color: #d4b106; color: #6b4e00; background: #fbe98a; }
+.gpu-temperature-hot > strong { border-color: #8e1b1b; color: #fff; background: #c62828; }
+.gpu-temperature-critical > strong { border-color: #b30000; color: #fff; background: #ff1a1a; animation: gpu-temperature-pulse 1s ease-in-out infinite; }
+@keyframes gpu-temperature-pulse {
+    0%, 100% { background-color: #ff1a1a; }
+    50% { background-color: #b30000; }
+}
+/* The commands at the left edge, the shutdown box at the right one. */
+.pool-commands { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.pool-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.pool-shutdown { display: flex; align-items: center; gap: 10px; margin-left: auto; cursor: pointer; }
+.pool-shutdown input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--mint); }
+.pool-ghost {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid #8fb5a6;
+    border-radius: 10px;
+    color: #fff;
+    background: transparent;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.pool-clear { min-height: 52px; border-color: #5f8c7c; border-radius: 12px; font-weight: 400; }
+.pool-ghost:hover:not(:disabled), .pool-toggle-on:hover:not(:disabled) { background: rgb(255 255 255 / .12); }
+.pool-ghost:disabled { opacity: .6; }
+.pool-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 190px;
+    min-height: 52px;
+    padding: 0 24px;
+    border: 1px solid #fff;
+    border-radius: 12px;
+    color: var(--deep);
+    background: #fff;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.pool-toggle:hover:not(:disabled) { background: #dcebe4; }
+.pool-toggle:disabled { border-color: #2f5d51; color: #b5cfc4; background: #2f5d51; }
+.pool-toggle-on, .pool-toggle-on:disabled { border-color: #8fb5a6; color: #fff; background: transparent; }
+.pool-toggle-on:disabled { opacity: .6; }
+.pool-toggle-short { flex: none; gap: 8px; min-width: 0; min-height: 44px; padding: 0 18px; border-radius: 10px; font-size: 15px; }
+.pool-empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding: 16px 18px;
+    border: 2px dashed #4b7a6a;
+    border-radius: 12px;
+}
+.pool-empty > span { flex: 1 1 280px; color: #dbe9e3; }
+.pool-alert { padding: 10px 14px; border: 1px solid #e8b765; border-radius: 10px; color: var(--amber); background: #fff3dd; font-size: 14px; }
+.pool-note { color: #dbe9e3; font-size: 14px; }
+.pool-link {
+    padding: 2px 0;
+    border: 0;
+    color: inherit;
+    background: none;
+    font-size: inherit;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+.pool-alert > .pool-link { margin-left: 8px; }
+.pool-items { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.pool-item {
+    display: flex;
+    flex: 1 1 190px;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: 270px;
+    min-width: 0;
+    padding: 10px 6px 12px 14px;
+    border: 1px solid #3a6a5c;
+    border-radius: 12px;
+    background: #1f4d41;
+}
+.pool-item-id { flex: none; min-width: 26px; padding-top: 1px; color: var(--mint); font-size: 17px; font-weight: 700; line-height: 1.3; }
+.pool-item-text { flex: 1 1 0; min-width: 0; font-size: 13px; line-height: 1.35; }
+.pool-item-name { display: block; font-size: 14px; font-weight: 600; line-height: 1.3; }
+.pool-item-note { display: block; margin-top: 3px; color: #c5dbd2; }
+.pool-item-failed { border-color: #e39a92; }
+.pool-item-failed .pool-item-note { color: #ffc9c2; font-weight: 600; }
+.pool-remove {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+}
+.pool-remove:hover:not(:disabled) { background: rgb(255 255 255 / .12); }
+.pool-remove:disabled { opacity: .5; }
+.pool-item-working {
+    flex: 3 1 400px;
+    flex-direction: column;
+    align-items: stretch;
+    max-width: none;
+    padding: 10px 10px 12px 16px;
+    border-color: #e3f2eb;
+    color: var(--deep);
+    background: #e3f2eb;
+}
+.pool-item-working .pool-remove:hover:not(:disabled) { background: #cfe5db; }
+.pool-working-head { display: flex; align-items: center; gap: 10px; }
+.pool-working-head .pool-item-id { color: inherit; }
+.pool-working-head .pool-item-name { flex: 1 1 0; min-width: 0; font-size: 15px; }
+.pool-working-head > strong { flex: none; font-size: 17px; font-weight: 600; }
+.pool-steps { display: flex; gap: 5px; }
+.pool-steps > span { flex: 1 1 0; height: 8px; overflow: hidden; border-radius: 4px; background: #b5d3c6; }
+.pool-steps > span > span { display: block; height: 100%; border-radius: 4px; background: var(--green); }
+.pool-step-moving { animation: pool-step-slide 1.8s ease-in-out infinite alternate; }
+@keyframes pool-step-slide {
+    from { transform: translateX(0); }
+    to { transform: translateX(230%); }
+}
+.pool-working-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; color: #35564b; font-size: 13px; }
+.pool-working-foot > strong { font-weight: 600; }
+.pool-item-memory {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 28px;
+    max-width: none;
+    padding: 16px 18px;
+    border-color: #e8b765;
+    color: var(--deep);
+    background: #fff3dd;
+}
+.pool-item-memory > div:first-child { flex: 1 1 380px; min-width: 0; font-size: 14px; }
+.pool-item-memory strong { display: block; color: var(--amber); font-size: 17px; font-weight: 600; line-height: 1.3; }
+.pool-item-memory p { margin-top: 5px; }
+.pool-item-memory .pool-memory-figures { margin-top: 7px; font-weight: 600; }
+/* What stays at the top of the screen while the band is out of sight. */
+.pool-bar {
+    position: fixed;
+    z-index: 19;
+    top: 8px;
+    right: max(32px, calc((100vw - 1496px) / 2));
+    left: max(32px, calc((100vw - 1496px) / 2));
+    display: flex;
+    align-items: center;
+    gap: 10px 18px;
+    min-height: 56px;
+    padding: 6px 8px 6px 20px;
+    border-radius: 14px;
+    color: #fff;
+    background: var(--deep);
+    box-shadow: 0 10px 24px -8px rgb(20 60 51 / .5);
+}
+.pool-bar > strong { flex: none; font-weight: 600; }
+.pool-bar-brief { flex: 1 1 0; min-width: 0; overflow: hidden; color: #c5dbd2; text-overflow: ellipsis; white-space: nowrap; }
+.pool-bar-host { flex: none; font-size: 14px; }
+
+/* The chosen section and the tabs at its right, like a binder's. */
+.admin-sections { display: flex; align-items: flex-start; }
+.admin-panel {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 420px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #fff;
+}
+/* The first tab continues the panel's top edge. */
+.admin-panel-first { border-top-right-radius: 0; }
+.admin-panel h2 { margin: 0; color: var(--deep); font-size: 19px; font-weight: 600; line-height: 1.45; }
+.admin-panel-head { padding: 20px 24px 14px; }
+.admin-panel-head > p { margin: 2px 0 0; color: var(--quiet); font-size: 14px; }
+.admin-panel-body { padding: 20px 24px 24px; }
+.admin-panel-body > h2 { margin-bottom: 16px; }
+.admin-page .learning-alert, .admin-page .learning-info { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; font-size: 14px; }
+.admin-page .learning-alert { color: var(--amber); background: #fff3dd; }
+.admin-page .learning-info { color: var(--green); background: #eaf5f0; }
+.admin-page .admin-panel-head > :is(.learning-info, .learning-alert) { margin: 10px 0 0; }
+.admin-page .learning-note { margin: 0; color: var(--quiet); font-size: 14px; }
+.admin-tabs { display: flex; flex: none; flex-direction: column; gap: 6px; width: 236px; }
+.admin-tab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 50px;
+    margin-left: -1px;
+    padding: 6px 12px 6px 16px;
+    border: 1px solid var(--line);
+    border-radius: 0 14px 14px 0;
+    color: #3f544b;
+    background: #e2ebe6;
+    font-size: 15px;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+}
+.admin-tab > svg { flex: none; }
+.admin-tab > span:not(.admin-count) { flex: 1 1 0; min-width: 0; }
+.admin-tab:hover { background: #f7faf8; }
+.admin-tab[aria-selected="true"] { border-left-color: #fff; color: var(--deep); background: #fff; font-weight: 600; }
+.admin-count { padding: 1px 8px; border-radius: 10px; color: var(--deep); background: #fff; font-size: 13px; font-weight: 600; }
+.admin-tab[aria-selected="true"] .admin-count { background: #dcebe4; }
+
+/* The page's buttons, its confirmations in place and its small windows. */
+.admin-button {
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--control, #b4c6bd);
+    border-radius: 8px;
+    color: var(--green, #1d5c4d);
+    background: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.admin-button:hover:not(:disabled) { background: #e6f0eb; }
+.admin-button:disabled { opacity: .55; }
+.admin-button-quiet { font-weight: 400; }
+.admin-button-solid { border-color: #1d5c4d; color: #fff; background: #1d5c4d; }
+.admin-button-solid:hover:not(:disabled) { background: #174a3d; }
+.admin-button-danger { border-color: #dcb0aa; color: #a02a22; }
+.admin-button-danger:hover:not(:disabled) { background: #fbefed; }
+.admin-button-delete { border-color: #a02a22; color: #fff; background: #a02a22; }
+.admin-button-delete:hover:not(:disabled) { background: #84211b; }
+.admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pool-item-memory .admin-button { min-height: 44px; padding: 0 18px; border-radius: 10px; font-size: 15px; }
+.admin-confirm { margin-top: 10px; padding: 12px 14px; border-radius: 10px; background: #fbefed; font-size: 14px; }
+.admin-confirm > p { margin: 0 0 10px; overflow-wrap: anywhere; text-wrap: pretty; }
+.admin-dialog {
+    width: min(520px, calc(100vw - 32px));
+    padding: 22px 24px;
+    border: 0;
+    border-radius: 16px;
+    color: #1f2e29;
+    background: #fff;
+    font-size: 15px;
+}
+.admin-dialog::backdrop, .learning-error-dialog::backdrop { background: rgb(20 60 51 / .45); }
+.admin-dialog > p { margin: 0 0 18px; text-wrap: pretty; }
+.admin-dialog .admin-button { min-height: 44px; }
+
+/* The levels on a stem, in the order they run in. */
+table.levels { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+table.levels thead th {
+    padding: 8px 12px 8px 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--quiet);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+}
+table.levels thead th:nth-child(1) { width: 36%; padding-left: 24px; }
+table.levels thead th:nth-child(2) { width: 14%; }
+table.levels thead th:nth-child(3) { width: 26%; }
+table.levels thead th:nth-child(4) { width: 24%; padding-right: 20px; }
+table.levels tbody :is(th, td) {
+    padding: 19px 12px 19px 0;
+    border-bottom: 1px solid #c9d4ce;
+    background: var(--row);
+    font-weight: 400;
+    text-align: left;
+    vertical-align: middle;
+}
+table.levels tbody th { position: relative; padding-left: 24px; }
+/* A level that asks for attention, or is at work, also has its state's colour at the row's edge. */
+table.levels :is(.level-old, .level-run, .level-failed) > th { background: linear-gradient(to right, var(--mark-ring) 6px, var(--row) 6px); }
+table.levels tbody td:last-child { padding-right: 20px; }
+table.levels tbody tr:last-child > * { border-bottom: 0; }
+table.levels tbody tr:last-child > :first-child { border-bottom-left-radius: 15px; }
+table.levels tbody tr:last-child > :last-child { border-bottom-right-radius: 15px; }
+/* The rows are white and light grey in turn; the state is in the mark, the chip and the row's edge. */
+.level {
+    --row: #fff;
+    --mark: linear-gradient(145deg, #34876f, #164a3e);
+    --mark-ink: #fff;
+    --mark-tint: rgb(255 255 255 / .28);
+    --mark-ring: transparent;
+    --chip: transparent;
+    --chip-ink: var(--quiet);
+    --why: var(--quiet);
+}
+.level:nth-child(even) { --row: #ebeeec; }
+.level-ok { --chip-ink: #1a5c3b; }
+.level-old { --mark-ring: #d98a2b; --chip: #fddfb0; --chip-ink: var(--amber); --why: #6b4310; }
+.level-run { --mark: linear-gradient(145deg, #c6ecdc, #79c4a5); --mark-ink: var(--deep); --mark-tint: rgb(255 255 255 / .55); --mark-ring: var(--green); --chip: var(--green); --chip-ink: #fff; }
+.level-failed { --mark-ring: #cf5b50; --chip: #f8dfdb; --chip-ink: var(--red); }
+/* A level that waits in the pool, or was never built, is only the leaf's outline. */
+.level-wait { --mark: #fff; --mark-ink: var(--green); --mark-tint: #bfe3d3; --chip: #cfe4da; --chip-ink: var(--green); }
+.level-none { --mark: #fff; --mark-ink: #6d8078; --mark-tint: #e3eae6; }
+/* The stem runs behind the emblems, from the first level to the last, with a young leaf between two
+   levels, on one side and the other in turn; the formula is beside it. */
+table.levels .level > th::before, .levels-list .level::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 62px;
+    width: 4px;
+    background: #7fb09c;
+}
+table.levels .level:first-child > th::before { top: 50%; }
+table.levels .level:nth-last-child(2) > th::before { bottom: 50%; }
+table.levels .level-formula > th::before, .levels-list .level-formula::before { display: none; }
+table.levels .level:not(:first-child, .level-formula) > th::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 65px;
+    width: 17px;
+    height: 10px;
+    border-radius: 100% 0;
+    background: #7fb09c;
+}
+table.levels .level:nth-child(odd):not(:first-child, .level-formula) > th::after { left: 46px; transform: scaleX(-1); }
+.level-name { position: relative; z-index: 1; display: flex; align-items: center; gap: 20px; color: #16241f; font-size: 17px; font-weight: 600; line-height: 1.3; text-wrap: pretty; }
+/* A leaf: two round corners, two sharp ones. The ring around it is the state that asks for attention. */
+.level-mark {
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 80px;
+    height: 80px;
+    border-radius: 34px 8px;
+    color: var(--mark-ink);
+    background: var(--mark);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .25), 0 6px 12px -5px rgb(20 60 51 / .55);
+    outline: 3px solid var(--mark-ring);
+    outline-offset: 2px;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .01em;
+}
+:is(.level-wait, .level-none) .level-mark { box-shadow: inset 0 0 0 3px var(--mark-ink); }
+.level-formula .level-mark { border-radius: 18px; font-size: 19px; }
+.level-icon { flex: none; width: 38px; height: 38px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.level-icon .tint { fill: var(--mark-tint); }
+.level-mark-working { animation: level-mark-pulse 2s ease-out infinite; }
+@keyframes level-mark-pulse {
+    from { box-shadow: 0 0 0 5px rgb(29 92 77 / .45); }
+    to { box-shadow: 0 0 0 15px rgb(29 92 77 / 0); }
+}
+.level-chip { display: inline-block; padding: 2px 8px; border-radius: 6px; color: var(--chip-ink); background: var(--chip); font-size: 15px; font-weight: 700; }
+.level-ok .level-chip, .level-none .level-chip { padding: 0; }
+.level-why { display: block; margin-top: 3px; color: var(--why); font-size: 13px; line-height: 1.35; }
+.level-link {
+    display: block;
+    padding: 4px 0;
+    border: 0;
+    color: var(--red);
+    background: none;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+.level-last, .level-next > span { color: #3b4b44; font-size: 14px; line-height: 1.4; }
+.level-last span { display: block; }
+.level-last .level-date { color: #16241f; font-size: 15px; font-weight: 600; }
+.level-last .level-resume { color: var(--green); font-weight: 600; }
+.level-next, .level-commands { display: flex; flex-direction: column; gap: 6px; }
+.level-commands > .admin-button { width: 100%; padding: 0 4px; }
+.admin-page select, .access-add input, .study-cache-picker input {
+    height: 38px;
+    padding: 0 6px;
+    border: 1px solid var(--control);
+    border-radius: 8px;
+    color: #1f2e29;
+    background: #fff;
+    font-size: 14px;
+}
+.level-next select { width: 100%; text-overflow: ellipsis; }
+.admin-page select:disabled { color: #7d8b85; background: #fbfcfb; opacity: 1; }
+.level .learning-pending-button { border-color: #e8b765; color: var(--amber); background: #fff3dd; font-size: 13px; }
+
+/* The users' access. */
+.access-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding: 0 0 16px; }
+.access-add label { color: var(--quiet); font-size: 13px; }
+.access-add .access-name { flex: 0 1 320px; min-width: 130px; }
+.access-add :is(input, select) { display: block; height: 40px; margin-top: 4px; }
+.access-add input { width: 100%; padding: 0 10px; font-size: 15px; }
+.access-add .admin-button { min-height: 40px; }
+.access-users { margin: 0; padding: 0; list-style: none; }
+.access-users > li { padding: 10px 0; border-top: 1px solid var(--line-soft); }
+.access-user { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+.access-user > strong { flex: 1 1 130px; font-weight: 600; overflow-wrap: anywhere; }
+.access-until { flex: 1 1 210px; color: var(--quiet); font-size: 14px; }
+.access-ended { display: block; color: var(--red); }
+.access-hidden { display: block; font-size: 13px; }
+/* As wide as all four buttons, so the rows with fewer keep the same columns. */
+.access-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: min(100%, 370px); }
+.access-failed { flex: 1 0 100%; color: var(--red); font-size: 14px; }
+.access-renew { display: flex; align-items: center; gap: 8px; }
+.access-users > .access-added { margin: 0 -12px; padding: 10px 12px; border-radius: 10px; background: #eaf5f0; }
+
+/* A source's studies cache. */
+.study-cache-panel { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: 520px; }
+.study-cache-panel > p { margin: 0; }
+.study-cache-panel .study-cache-scope { gap: 12px; width: 100%; margin: 0; }
+.study-cache-panel input[type="radio"] { width: 18px; height: 18px; margin: 0; accent-color: var(--green); }
+.study-cache-panel .study-cache-picker input { height: 40px; padding: 0 10px; font-size: 15px; }
+.study-cache-panel .study-cache-picker select { height: auto; padding: 4px; }
+.study-cache-panel .admin-confirm { width: 100%; margin: 0; }
+
+/* The local models in memory. */
+.models-note { margin: 0; color: var(--quiet); }
+.models-group + .models-group, .models-group + .models-note { margin-top: 18px; }
+.models-group h3 { margin: 0 0 8px; color: var(--quiet); font-size: 14px; font-weight: 600; }
+.models-group ul { margin: 0; padding: 0; border-bottom: 1px solid var(--line-soft); list-style: none; }
+.models-group li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding: 12px 0; border-top: 1px solid var(--line-soft); }
+.models-name { flex: 1 1 260px; min-width: 0; }
+.models-name > strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.models-name > span { display: block; margin-top: 2px; color: var(--quiet); font-size: 14px; }
+.models-place { flex: 1 1 180px; max-width: 260px; font-size: 14px; }
+.models-bar { display: block; height: 6px; margin-top: 5px; overflow: hidden; border-radius: 3px; background: #dcebe4; }
+.models-bar > span { display: block; height: 100%; background: #2f6f5e; }
+
+/* The new sources. */
+.admin-sources[hidden] { display: none; }
+.admin-sources-over { outline: 3px dashed var(--green); outline-offset: -8px; border-radius: 16px; }
+.admin-sources .source-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 200px;
+    margin: 0;
+    padding: 18px 14px;
+    border-color: #a9c2b6;
+    background: #f4f8f6;
+}
+.admin-sources .source-drop-over { border-color: var(--green); background: #e6f0eb; }
+.admin-sources .source-drop p { margin: 0; color: inherit; font-weight: 400; }
+.admin-sources .secondary-button {
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--control);
+    border-radius: 8px;
+    color: var(--green);
+    background: #fff;
+    font-size: 14px;
+    font-weight: 600;
+}
+.admin-sources .secondary-button:hover:not(:disabled) { background: #e6f0eb; }
+.admin-sources > .sources-bar { margin-bottom: 14px; }
+.admin-sources > .source-drop { margin: 14px 0; }
+.admin-sources .source-row { border-color: var(--line); background: #f4f8f6; box-shadow: none; }
+.admin-sources .source-target { font-size: 13px; }
+.admin-sources .source-warnings { color: var(--amber); font-size: 14px; }
+/* The last batch's results at the right of the next one's drop area. */
+.sources-finished { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; gap: 6px 32px; }
+.sources-finished > .sources-next { grid-row: 1 / span 2; grid-column: 1; }
+.sources-next > .source-drop { height: 100%; }
+.sources-finished > .sources-bar { position: static; grid-row: 1; grid-column: 2; padding: 0; border: 0; }
+.sources-finished .source-total { color: var(--quiet); font-size: 14px; }
+.sources-finished .source-total strong { font-weight: 400; }
+.admin-sources .source-name:last-child { margin-left: 0; }
+.sources-finished .sources-options { display: none; }
+.sources-finished > .source-list { grid-row: 2; grid-column: 2; align-content: start; margin: 0; }
+.sources-finished .source-row { padding: 0; border: 0; background: none; }
+.sources-finished .source-name { color: inherit; font-weight: 600; }
+.sources-finished > .learning-info {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    margin: 14px 0 0;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--line-soft);
+    border-radius: 0;
+    color: var(--quiet);
+    background: none;
+}
+
+@media (max-width: 1100px) {
+    .admin-page { padding: 20px 14px 32px; }
+    .pool { padding: 20px 16px; }
+    .pool-item { flex: 1 1 100%; max-width: none; }
+    .pool-remove { width: 44px; height: 44px; }
+    .pool-bar { right: 10px; left: 10px; }
+    .pool-bar-host { display: none; }
+    .admin-sections { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+    .admin-panel { flex: none; border-radius: 16px; }
+    .admin-panel-head { padding: 20px 24px 14px; }
+    .admin-panel-body { padding: 18px 16px 20px; }
+    .admin-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: auto; }
+    .admin-tab, .admin-tab[aria-selected="true"] { min-height: 52px; margin: 0; padding: 6px 10px; border-color: var(--line); border-radius: 12px; font-size: 14px; }
+    .admin-button, .admin-sources .secondary-button, .admin-page select, .access-add .admin-button { min-height: 44px; }
+    .levels-list { margin: 0; padding: 0; border-top: 1px solid var(--line); list-style: none; }
+    .levels-list .level {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 14px;
+        border-bottom: 1px solid #c9d4ce;
+        background: var(--row);
+    }
+    .levels-list .level:last-child { border-bottom: 0; border-radius: 0 0 15px 15px; }
+    .levels-list :is(.level-old, .level-run, .level-failed) { background: linear-gradient(to right, var(--mark-ring) 5px, var(--row) 5px); }
+    .levels-list .level::before { left: 43px; }
+    .levels-list .level:first-child::before { top: 40px; }
+    .levels-list .level:nth-last-child(2)::before { bottom: calc(100% - 40px); }
+    .levels-list .level-mark { width: 62px; height: 62px; border-radius: 26px 7px; font-size: 17px; }
+    .levels-list .level-formula .level-mark { border-radius: 15px; font-size: 16px; }
+    .levels-list .level-icon { width: 29px; height: 29px; }
+    .levels-list .level-body { flex: 1 1 0; min-width: 0; }
+    .level-title { display: block; color: #16241f; font-weight: 600; line-height: 1.3; }
+    .levels-list .level-chip { margin-top: 4px; font-size: 13px; }
+    .levels-list .level-why { margin-top: 2px; }
+    .levels-list summary { display: flex; align-items: center; min-height: 32px; color: var(--green); font-size: 13px; cursor: pointer; }
+    /* From the list's left edge on, or it would leave the screen at the right. */
+    .levels-list .learning-pending-list { left: -74px; width: calc(100vw - 56px); max-width: 560px; }
+    .levels-list .level-next { margin-top: 8px; }
+    .levels-list details > .admin-button { width: 100%; margin-top: 8px; }
+    .levels-list .level > .admin-button { flex: none; padding: 0 12px; border-radius: 10px; }
+}
+@media (max-width: 760px) {
+    .sources-finished { display: flex; flex-direction: column; gap: 16px; }
+    .sources-finished > .sources-next { order: -1; }
+    .sources-finished > .learning-info { order: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pool-step-moving { animation: none; }
+}

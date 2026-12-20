@@ -191,10 +191,14 @@ translates it. Codes are part of the API contract (`INDEX_MAINTENANCE`, `INDEX_R
 
 ## Administration page
 
-The administrator's tools (multilevel learning, host resources, local models, new sources, studies
-cache, users' access) are the cards of one page: the hash route `#/admin`, opened in its own tab from
-the chat's "Administration" section (plan 2026-12-16; `frontend/components/AdminPage.tsx`,
-`AdminSection.tsx`). It starts no chat session and shows no consent screen, so every admin route must
+The administrator's tools are on one page: the hash route `#/admin`, opened in its own tab from the
+chat's "Administration" section (plan 2026-12-16; `frontend/components/AdminPage.tsx`,
+`AdminSection.tsx`, styles in `frontend/admin.css`). The execution pool with the host's resources is
+the band on top (`LearningPool.tsx`); the levels (`LearningLevels.tsx`), new sources, studies caches,
+users' access and local models are tabs under it. The pool lives in the host agent
+(`KnowledgeJobs` in `scripts/llm_host_agent.py`): levels join it and run only while it is on. A pool
+that is off must never count as learning: its levels are in `pool`, never in `queue`, which closes
+the chat. It starts no chat session and shows no consent screen, so every admin route must
 keep answering with the admin's cookie alone: never make one read a session or go through
 `_consented`. The tab holds the browser lock `naturist-admin-page` (`frontend/lib/adminPage.ts`); the
 chat's page plays the end-of-level chime and turns its section red only while that lock is free. The
@@ -366,7 +370,7 @@ aliases for the Windows lock.
   safety conflicts marked `report` about a recommended product in one of the
   report's conditions join the report's warnings (`knowledge_report.load_report_conflicts`).
   Level 7 (`--level 7`, `scripts/knowledge_level_five.py`, loop in `scripts/knowledge_level_five_flow.py`, logic in `ai/knowledge_l5.py`, `ai/knowledge_l5_tribunal.py` and `ai/knowledge_l5_population.py`, plan
-  2026-12-08, migrations `061`, `062`) is an endless loop, never part of "start all": it dreams free
+  2026-12-08, migrations `061`, `062`) is an endless loop, always last in the execution pool: it dreams free
   hypotheses with `KNOWLEDGE_L7_MODEL` (vLLM qwen3.5-4b, thinking on, 1,024 tokens) from seeds drawn
   from L3-L6 and the population, structures them, annotates them with the tribunal (`tribunal()`:
   cited facts, L6 anchoring, safety edges, rediscovered uses, votes of L4/L5/L6, KGE, LBD), merges

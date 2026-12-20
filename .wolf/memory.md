@@ -4394,3 +4394,249 @@ description: chronological action log per session, consolidated weekly
 | 16:43 | Edited .claude/README.md | expanded (+7 lines) | ~198 |
 | 16:43 | Edited .claude/README.md | — | ~0 |
 | 16:43 | Edited .claude/README.md | inline fix | ~14 |
+
+## Session: 2026-12-20 16:47
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-20 18:11
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 18:15 | Edited src/scripts/llm_host_agent.py | 10→5 lines | ~60 |
+| 18:15 | Edited src/scripts/llm_host_agent.py | 2→2 lines | ~55 |
+| 18:15 | Edited src/scripts/llm_host_agent.py | modified host() | ~294 |
+| 18:15 | Edited src/scripts/llm_host_agent.py | 4→8 lines | ~105 |
+| 18:15 | Edited src/scripts/llm_host_agent.py | 11→12 lines | ~257 |
+| 18:16 | Edited src/scripts/llm_host_agent.py | 1→2 lines | ~37 |
+| 18:16 | Edited src/scripts/llm_host_agent.py | 2→2 lines | ~58 |
+| 18:16 | Edited src/scripts/llm_host_agent.py | modified _busy() | ~348 |
+| 18:16 | Edited src/scripts/llm_host_agent.py | 2→3 lines | ~39 |
+| 18:16 | Edited src/scripts/llm_host_agent.py | 2→5 lines | ~69 |
+| 18:17 | Edited src/scripts/llm_host_agent.py | added 1 condition(s) | ~1610 |
+| 18:17 | Edited src/scripts/llm_host_agent.py | inline fix | ~16 |
+| 18:17 | Edited src/scripts/llm_host_agent.py | modified _advance() | ~376 |
+| 18:17 | Edited src/scripts/llm_host_agent.py | 5→5 lines | ~71 |
+| 18:17 | Edited src/scripts/llm_host_agent.py | AgentError() → _launch_failed() | ~104 |
+| 18:17 | Edited src/scripts/llm_host_agent.py | modified _pool() | ~432 |
+| 18:17 | Edited src/scripts/llm_host_agent.py | 3→2 lines | ~20 |
+| 18:17 | Edited src/scripts/llm_host_agent.py | start() → _busy() | ~82 |
+| 18:18 | Edited src/scripts/llm_host_agent.py | removed 4 lines | ~6 |
+| 18:18 | Edited src/scripts/llm_host_agent.py | added 1 condition(s) | ~778 |
+| 18:18 | Edited src/scripts/llm_host_agent.py | 3→1 lines | ~26 |
+| 18:18 | Edited src/scripts/llm_host_agent.py | 3→1 lines | ~22 |
+| 18:18 | Edited src/scripts/llm_host_agent.py | modified _stop_knowledge() | ~74 |
+| 18:18 | Edited src/scripts/llm_host_agent.py | 3→4 lines | ~56 |
+| 18:20 | Edited src/backend/core/learning.py | 2→4 lines | ~108 |
+| 18:20 | Edited src/backend/core/learning.py | 7→9 lines | ~137 |
+| 18:20 | Edited src/backend/core/learning.py | else() → levels() | ~181 |
+| 18:20 | Edited src/backend/core/learning.py | modified size_of() | ~114 |
+| 18:20 | Edited src/backend/core/learning.py | 5→9 lines | ~140 |
+| 18:20 | Edited src/backend/core/learning.py | modified plan_pool() | ~405 |
+| 18:20 | Edited src/backend/core/learning.py | 1→3 lines | ~59 |
+| 18:20 | Edited src/backend/core/learning.py | 3→3 lines | ~83 |
+| 18:20 | Edited src/backend/core/learning.py | inline fix | ~17 |
+| 18:20 | Edited src/backend/ai/model_runtime.py | modified pool_knowledge() | ~628 |
+| 18:20 | Edited src/backend/ai/model_runtime.py | modified stop_knowledge() | ~188 |
+| 18:21 | Edited src/backend/ai/model_runtime.py | inline fix | ~17 |
+| 18:21 | Edited src/backend/ai/learning_control.py | modified _agent_jobs() | ~1027 |
+| 18:21 | Edited src/backend/ai/learning_control.py | modified retry() | ~242 |
+| 18:21 | Edited src/backend/ai/learning_control.py | 6→5 lines | ~27 |
+| 18:21 | Edited src/backend/ai/learning_control.py | 3→3 lines | ~17 |
+| 18:21 | Edited src/backend/ai/learning_control.py | 2→2 lines | ~20 |
+| 18:21 | Edited src/backend/ai/learning_control.py | inline fix | ~28 |
+| 18:21 | Edited src/backend/core/contracts.py | modified state() | ~220 |
+| 18:21 | Edited src/backend/web/main.py | modified LearningPoolRequest() | ~248 |
+| 18:22 | Edited src/backend/web/main.py | LearningStopRequest() → LearningRemoveRequest() | ~146 |
+| 18:22 | Edited src/backend/web/main.py | modified post_learning_pool() | ~552 |
+| 18:22 | Edited src/tests/unit/scripts/test_host_agent_relay.py | modified test_the_agents_error_code_passes_through() | ~69 |
+| 18:22 | Edited src/tests/unit/scripts/test_host_agent_relay.py | inline fix | ~24 |
+| 18:22 | Edited src/tests/unit/scripts/test_host_agent_relay.py | inline fix | ~17 |
+| 18:22 | Edited src/backend/web/main.py | inline fix | ~12 |
+| 18:22 | Edited src/backend/web/main.py | inline fix | ~9 |
+| 18:22 | Edited src/backend/ai/model_runtime.py | 1→3 lines | ~37 |
+| 18:22 | Edited src/backend/core/contracts.py | inline fix | ~16 |
+| 18:24 | Edited src/backend/resources/texts.ro.toml | expanded (+71 lines) | ~882 |
+| 18:24 | Edited src/backend/resources/texts.ro.toml | 3→3 lines | ~94 |
+| 18:25 | Edited src/backend/resources/texts.en.toml | expanded (+71 lines) | ~861 |
+| 18:25 | Edited src/backend/resources/texts.en.toml | 3→3 lines | ~78 |
+| 18:25 | Edited src/backend/resources/texts.en.toml | 2→2 lines | ~57 |
+| 18:25 | Edited src/backend/resources/texts.ro.toml | 2→2 lines | ~61 |
+| 18:25 | Edited src/backend/resources/texts.ro.toml | 3→3 lines | ~54 |
+| 18:25 | Edited src/backend/resources/texts.en.toml | 3→3 lines | ~58 |
+| 18:25 | Edited src/backend/resources/texts.ro.toml | inline fix | ~15 |
+| 18:25 | Edited src/backend/resources/texts.en.toml | inline fix | ~18 |
+| 18:25 | Edited src/backend/resources/texts.ro.toml | 2→2 lines | ~86 |
+| 18:25 | Edited src/backend/resources/texts.ro.toml | 5→4 lines | ~53 |
+| 18:26 | Edited src/backend/resources/texts.en.toml | 2→2 lines | ~82 |
+| 18:26 | Edited src/backend/resources/texts.en.toml | 5→4 lines | ~51 |
+| 18:27 | Edited src/backend/resources/texts.ro.toml | inline fix | ~18 |
+| 18:27 | Edited src/backend/resources/texts.en.toml | inline fix | ~19 |
+| 18:27 | Edited src/backend/resources/texts.ro.toml | inline fix | ~16 |
+| 18:27 | Edited src/backend/resources/texts.en.toml | inline fix | ~16 |
+| 18:27 | Edited src/backend/resources/texts.ro.toml | 5→4 lines | ~27 |
+| 18:27 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~36 |
+| 18:28 | Edited src/backend/resources/texts.ro.toml | "GPU {temperature} °C" → "{temperature} °C" | ~10 |
+| 18:28 | Edited src/backend/resources/texts.ro.toml | 3→2 lines | ~10 |
+| 18:28 | Edited src/backend/resources/texts.ro.toml | 2→3 lines | ~28 |
+| 18:28 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
+| 18:28 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
+| 18:28 | Edited src/backend/resources/texts.ro.toml | 4→3 lines | ~15 |
+| 18:28 | Edited src/backend/resources/texts.ro.toml | "Da, în ordine" → "Da, adaugă-le" | ~11 |
+| 18:28 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~16 |
+| 18:28 | Edited src/backend/resources/texts.en.toml | 5→4 lines | ~26 |
+| 18:28 | Edited src/backend/resources/texts.en.toml | 1→3 lines | ~37 |
+| 18:28 | Edited src/backend/resources/texts.en.toml | "GPU {temperature} °C" → "{temperature} °C" | ~10 |
+| 18:28 | Edited src/backend/resources/texts.en.toml | 3→2 lines | ~10 |
+| 18:28 | Edited src/backend/resources/texts.en.toml | 2→3 lines | ~27 |
+| 18:28 | Edited src/backend/resources/texts.en.toml | — | ~0 |
+| 18:28 | Edited src/backend/resources/texts.en.toml | — | ~0 |
+| 18:28 | Edited src/backend/resources/texts.en.toml | 4→3 lines | ~13 |
+| 18:28 | Edited src/backend/resources/texts.en.toml | "Yes, in order" → "Yes, add them" | ~11 |
+| 18:28 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~16 |
+| 18:29 | Edited src/backend/resources/texts.ro.toml | 8→3 lines | ~22 |
+| 18:29 | Edited src/backend/resources/texts.en.toml | 8→3 lines | ~23 |
+| 18:29 | Edited src/frontend/api/types.ts | 3→7 lines | ~118 |
+| 18:29 | Edited src/frontend/api/client.ts | inline fix | ~25 |
+| 18:29 | Edited src/frontend/api/client.ts | expanded (+12 lines) | ~465 |
+| 18:29 | Edited src/frontend/api/client.ts | — | ~0 |
+| 18:31 | Created src/frontend/components/LearningControl.tsx | — | ~9268 |
+| 18:33 | Created src/frontend/components/LearningPool.tsx | — | ~6118 |
+| 18:33 | Created src/frontend/components/HostUsage.tsx | — | ~820 |
+| 18:33 | Edited src/frontend/components/GpuTemperature.tsx | modified GpuTemperature() | ~230 |
+| 18:34 | Created src/frontend/components/LearningLevels.tsx | — | ~5631 |
+| 18:34 | Created src/frontend/components/AdminPage.tsx | — | ~2249 |
+| 18:34 | Edited src/frontend/components/LocalModelsList.tsx | added 1 condition(s) | ~822 |
+| 18:34 | Edited src/frontend/components/GpuTemperature.tsx | 2→1 lines | ~30 |
+| 18:34 | Edited src/frontend/components/SourcesControl.tsx | CSS: hidden | ~92 |
+| 18:35 | Edited src/frontend/components/SourcesControl.tsx | 5→4 lines | ~81 |
+| 18:35 | Edited src/frontend/components/SourcesControl.tsx | 3→2 lines | ~10 |
+| 18:35 | Edited src/frontend/components/SourcesControl.tsx | 3→3 lines | ~12 |
+| 18:35 | Edited src/frontend/components/SourcesControl.tsx | — | ~0 |
+| 18:35 | Edited src/frontend/components/SourcesControl.tsx | 21→24 lines | ~416 |
+| 18:35 | Edited src/frontend/components/SourcesControl.tsx | added optional chaining | ~24 |
+| 18:35 | Edited src/frontend/components/SourcesForm.tsx | added 1 condition(s) | ~78 |
+| 18:35 | Edited src/frontend/components/AccessControl.tsx | — | ~0 |
+| 18:35 | Edited src/frontend/components/AccessControl.tsx | CSS: revoke, renew | ~72 |
+| 18:35 | Edited src/frontend/components/AccessControl.tsx | modified AccessCode() | ~82 |
+| 18:35 | Edited src/frontend/components/AccessControl.tsx | 10→7 lines | ~127 |
+| 18:36 | Edited src/frontend/components/AccessControl.tsx | CSS: moment | ~954 |
+| 18:36 | Edited src/frontend/components/AccessControl.tsx | 7→10 lines | ~160 |
+| 18:36 | Edited src/frontend/components/StudyCacheControl.tsx | 2→2 lines | ~10 |
+| 18:36 | Edited src/frontend/components/StudyCacheControl.tsx | "study-cache-confirm" → "admin-confirm" | ~30 |
+| 18:36 | Edited src/frontend/components/StudyCacheControl.tsx | 17→16 lines | ~240 |
+| 18:37 | Edited src/frontend/components/SourcesProgress.tsx | 2→3 lines | ~60 |
+| 18:37 | Edited src/frontend/components/SourcesProgress.tsx | 1→4 lines | ~64 |
+| 18:37 | Edited src/frontend/components/SourcesProgress.tsx | CSS: null | ~107 |
+| 18:37 | Edited src/frontend/components/SourcesProgress.tsx | inline fix | ~8 |
+| 18:37 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~30 |
+| 18:37 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~30 |
+| 18:37 | Edited src/backend/resources/texts.ro.toml | inline fix | ~8 |
+| 18:37 | Edited src/backend/resources/texts.en.toml | inline fix | ~9 |
+| 18:38 | Edited src/frontend/components/LearningPool.tsx | inline fix | ~26 |
+| 18:41 | Edited src/frontend/styles.css | removed 122 lines | ~7 |
+| 18:41 | Edited src/frontend/styles.css | — | ~0 |
+| 18:41 | Edited src/frontend/styles.css | removed 139 lines | ~6 |
+| 18:41 | Edited src/frontend/styles.css | — | ~0 |
+| 18:41 | Edited src/frontend/styles.css | — | ~0 |
+| 18:41 | Edited src/frontend/styles.css | — | ~0 |
+| 18:41 | Edited src/frontend/styles.css | removed 20 lines | ~58 |
+| 18:41 | Edited src/frontend/styles.css | — | ~0 |
+| 18:41 | Edited src/frontend/styles.css | — | ~0 |
+| 18:41 | Edited src/frontend/styles.css | — | ~0 |
+| 18:41 | Edited src/frontend/styles.css | — | ~0 |
+| 18:41 | Edited src/frontend/styles.css | 5→3 lines | ~49 |
+| 18:41 | Edited src/frontend/styles.css | — | ~0 |
+| 18:41 | Created src/frontend/admin.css | — | ~7421 |
+| 18:41 | Edited src/frontend/main.tsx | added 1 import(s) | ~13 |
+| 18:41 | Edited src/frontend/components/LearningLevels.tsx | inline fix | ~8 |
+| 18:42 | Created aiWork/admin-preview/main.tsx | — | ~3275 |
+| 18:43 | Edited src/frontend/admin.css | inline fix | ~18 |
+| 18:43 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~25 |
+| 18:43 | Edited src/frontend/admin.css | inline fix | ~10 |
+| 18:43 | Edited src/frontend/admin.css | — | ~0 |
+| 18:43 | Edited src/frontend/admin.css | modified is() | ~38 |
+| 18:44 | Edited src/frontend/components/AccessControl.tsx | CSS: code | ~42 |
+| 18:44 | Edited src/frontend/components/AccessControl.tsx | 4→5 lines | ~95 |
+| 18:44 | Edited src/frontend/admin.css | CSS: font-size, min-width | ~70 |
+| 18:44 | Edited src/frontend/admin.css | CSS: source-name, margin-left | ~56 |
+| 18:44 | Edited src/frontend/components/SourcesBar.tsx | modified SourcesBar() | ~50 |
+| 18:44 | Edited src/frontend/components/SourcesBar.tsx | inline fix | ~26 |
+| 18:44 | Edited src/frontend/components/SourcesProgress.tsx | modified return() | ~124 |
+| 18:44 | Edited src/frontend/components/SourcesProgress.tsx | modified tr() | ~87 |
+| 18:44 | Edited src/backend/resources/texts.ro.toml | 1→5 lines | ~59 |
+| 18:44 | Edited src/backend/resources/texts.en.toml | 1→5 lines | ~58 |
+| 18:45 | Edited aiWork/admin-preview/main.tsx | inline fix | ~54 |
+| 18:46 | Edited src/frontend/admin.css | 1→2 lines | ~30 |
+| 18:46 | Edited src/frontend/admin.css | CSS: left, width, max-width | ~67 |
+| 18:46 | Edited src/frontend/styles.css | 3→1 lines | ~15 |
+| 18:46 | Edited src/backend/core/learning.py | inline fix | ~12 |
+| 18:47 | Edited README.md | 2→2 lines | ~39 |
+| 18:47 | Edited README.md | inline fix | ~24 |
+| 18:47 | Edited README.md | inline fix | ~31 |
+| 18:47 | Edited README.md | inline fix | ~23 |
+| 18:47 | Edited README.md | inline fix | ~39 |
+| 18:47 | Edited README.md | inline fix | ~71 |
+| 18:47 | Edited README.md | inline fix | ~45 |
+| 18:47 | Edited README.md | inline fix | ~33 |
+| 18:47 | Edited README.md | inline fix | ~41 |
+| 18:47 | Edited README.md | inline fix | ~111 |
+| 18:47 | Edited README.md | "s tooltip) and a Start, S" → "LEVEL_ORDER" | ~384 |
+| 18:47 | Edited README.md | inline fix | ~73 |
+| 18:47 | Edited README.md | "POST /api/learning/start" → "POST /api/learning/pool" | ~128 |
+| 18:47 | Edited README.md | inline fix | ~121 |
+| 18:47 | Edited README.md | inline fix | ~67 |
+| 18:47 | Edited README.md | "Stop all" → "POST /api/learning/stop" | ~26 |
+| 18:47 | Edited README.md | inline fix | ~16 |
+| 18:47 | Edited README.md | inline fix | ~13 |
+| 18:47 | Edited README.md | "s GPU temperature, RAM an" → "shut down the computer" | ~346 |
+| 18:47 | Edited README.md | inline fix | ~16 |
+| 18:47 | Edited AGENTS.md | modified agent() | ~182 |
+| 18:47 | Edited AGENTS.md | inline fix | ~19 |
+| 18:47 | Edited src/backend/core/learning.py | 3→3 lines | ~38 |
+| 18:47 | Edited .claude/rules/learning-levels.md | inline fix | ~25 |
+<!-- session:MTNmN2MwYTktYTU0ZC00NGJjLWI2ZjYtMWJlYzcwYmRmODNm -->
+| 2026-12-20T17:12:44.005Z | Administration page redesigned with an execution pool (held, started, stopped) in the host agent and API; a failed level stops the pool | src/scripts/llm_host_agent.py, src/backend/ai/learning_control.py, src/backend/core/learning.py, src/backend/web/main.py, src/frontend/components/LearningPool.tsx, src/frontend/components/LearningLevels.tsx, src/frontend/admin.css | ruff, mypy, typecheck pass; checked with mocked data and a stub build; tests not run; not deployed |
+| 19:45 | Created src/frontend/components/LevelIcon.tsx | — | ~732 |
+| 19:45 | Edited src/frontend/components/LearningLevels.tsx | — | ~0 |
+| 19:45 | Edited src/frontend/components/LearningLevels.tsx | 1→5 lines | ~62 |
+| 19:45 | Edited src/frontend/components/LearningLevels.tsx | 3→3 lines | ~33 |
+| 19:46 | Edited src/frontend/components/LearningLevels.tsx | inline fix | ~26 |
+| 19:46 | Edited src/frontend/components/LearningLevels.tsx | added 1 import(s) | ~24 |
+| 19:46 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
+| 19:46 | Edited src/backend/resources/texts.en.toml | — | ~0 |
+| 19:46 | Edited src/frontend/admin.css | 14→16 lines | ~225 |
+| 19:46 | Edited src/frontend/components/GpuTemperature.tsx | "s GPU temperature, with i" → "s GPU temperature in a bo" | ~29 |
+| 19:46 | Edited src/frontend/admin.css | CSS: levels, box-shadow | ~207 |
+| 19:46 | Edited src/frontend/admin.css | CSS: --row | ~42 |
+| 19:46 | Edited src/frontend/admin.css | CSS: level | ~141 |
+| 19:46 | Edited src/frontend/admin.css | 4→4 lines | ~17 |
+| 19:46 | Edited src/frontend/admin.css | 17→19 lines | ~164 |
+| 19:46 | Edited src/frontend/admin.css | 2→2 lines | ~24 |
+| 19:47 | Edited src/frontend/admin.css | CSS: font-weight | ~58 |
+| 19:47 | Edited src/frontend/admin.css | modified is() | ~241 |
+| 19:48 | Edited src/frontend/admin.css | 2→2 lines | ~12 |
+| 19:48 | Edited src/frontend/admin.css | inline fix | ~25 |
+| 19:48 | Edited src/frontend/admin.css | inline fix | ~23 |
+| 19:48 | Edited README.md | inline fix | ~110 |
+| 19:48 | Edited README.md | inline fix | ~56 |
+| 19:49 | Edited src/frontend/admin.css | inline fix | ~20 |
+| 19:49 | Edited src/frontend/admin.css | inline fix | ~21 |
+| 20:29 | Created src/frontend/components/LevelIcon.tsx | — | ~984 |
+| 20:29 | Edited src/frontend/components/LearningLevels.tsx | CSS: levels | ~94 |
+| 20:29 | Edited src/frontend/components/LearningLevels.tsx | 3→2 lines | ~12 |
+| 20:29 | Edited src/frontend/components/LearningLevels.tsx | inline fix | ~6 |
+| 20:29 | Edited src/frontend/admin.css | CSS: --mark-tint | ~50 |
+| 20:29 | Edited src/frontend/admin.css | CSS: --mark-tint, --mark-tint, --mark-tint | ~196 |
+| 20:29 | Edited src/frontend/admin.css | 1→2 lines | ~50 |
+| 20:29 | Edited src/frontend/admin.css | modified child() | ~233 |
+| 20:29 | Edited src/frontend/admin.css | expanded (+8 lines) | ~288 |
+| 20:29 | Edited src/frontend/admin.css | 4→4 lines | ~40 |
+| 20:29 | Edited src/frontend/admin.css | CSS: border-radius, border-radius | ~125 |
+| 20:29 | Edited src/frontend/admin.css | inline fix | ~15 |
+| 20:30 | Edited src/frontend/admin.css | inline fix | ~9 |
+| 20:30 | Edited src/frontend/admin.css | 2→2 lines | ~9 |
+| 20:30 | Edited src/frontend/admin.css | inline fix | ~16 |
+| 20:30 | Edited README.md | "s icon (" → "s emblem: a leaf on the s" | ~39 |
+| 20:30 | Edited README.md | inline fix | ~22 |

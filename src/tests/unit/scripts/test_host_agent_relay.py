@@ -74,10 +74,10 @@ class HostAgentRelayTests(TestCase):
         self.knowledge.start.return_value = {"level": 6, "queue": []}
         status, body = _call(self.port, "POST", "/host-agent/knowledge/start", {"levels": [6]})
         self.assertEqual((status, body), (200, {"level": 6, "queue": []}))
-        self.knowledge.start.assert_called_once_with((6,), False, False, {}, False)
+        self.knowledge.start.assert_called_once_with((6,), False, False, {}, False, "kge", True)
 
     def test_the_agents_error_code_passes_through(self) -> None:
-        self.knowledge.stop.side_effect = AgentError(409, "KNOWLEDGE_BUSY")
+        self.knowledge.remove.side_effect = AgentError(409, "KNOWLEDGE_BUSY")
         status, body = _call(self.port, "POST", "/host-agent/knowledge/stop", {"levels": [6]})
         self.assertEqual((status, body), (409, {"error": "KNOWLEDGE_BUSY"}))
 
@@ -120,12 +120,12 @@ class HostAgentRelayTests(TestCase):
     def test_a_change_is_never_tried_twice(self) -> None:
         release = threading.Event()
         self.addCleanup(release.set)
-        self.knowledge.stop.side_effect = lambda levels: release.wait(10) and {}
+        self.knowledge.remove.side_effect = lambda levels: release.wait(10) and {}
         with patch.object(orchestrator, "HOST_AGENT_RELAY_TIMEOUT_SECONDS", 0.3):
             with self.assertLogs(ORCHESTRATOR_LOGGER, "WARNING"):
                 status, _ = _call(self.port, "POST", "/host-agent/knowledge/stop", {"levels": [6]})
         self.assertEqual(status, 503)
-        self.knowledge.stop.assert_called_once_with((6,))
+        self.knowledge.remove.assert_called_once_with((6,))
 
     def test_a_blocked_action_does_not_hold_up_the_other_requests(self) -> None:
         entered, release = threading.Event(), threading.Event()

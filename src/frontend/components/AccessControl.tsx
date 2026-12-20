@@ -7,8 +7,6 @@ import { moment, tr } from "../lib/texts";
 const USERS_KEY = ["access-users"];
 const MAX_NAME_CHARS = 80; // keep equal to MAX_NAME_CHARS in backend/core/access_codes.py
 const PERIODS: AccessPeriod[] = ["1h", "1m", "3m", "1y"];
-// What stands in the table for every code: the code itself is only copied, never shown.
-const MASK = "*".repeat(17);
 const PERIOD_LABELS = {
   "1h": "interface.access_period_1h",
   "1m": "interface.access_period_1m",
@@ -19,6 +17,11 @@ const CONFIRM_TEXTS = {
   revoke: "interface.access_confirm_revoke",
   renew: "interface.access_confirm_renew",
   delete: "interface.access_confirm_delete",
+} as const;
+const CONFIRM_BUTTONS = {
+  revoke: "interface.access_confirm_revoke_yes",
+  renew: "interface.access_confirm_renew_yes",
+  delete: "interface.access_confirm_delete_yes",
 } as const;
 
 type Change =
@@ -49,10 +52,9 @@ function PeriodSelect({ id, value, disabled, onChange }: {
   );
 }
 
-function AccessCode({ user }: { user: AccessUser }) {
+// The code itself is only copied, never shown.
+function AccessCode({ user, code }: { user: AccessUser; code: string }) {
   const [result, setResult] = useState<"copied" | "failed" | null>(null);
-  if (user.code === null) return <span className="learning-note">{tr("interface.access_code_hidden")}</span>;
-  const code = user.code;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(code);
@@ -62,16 +64,13 @@ function AccessCode({ user }: { user: AccessUser }) {
     }
   };
   return (
-    <span className="access-code">
-      <span className="access-mask" aria-hidden="true">{MASK}</span>
-      <button type="button" className="secondary-button" aria-label={tr("interface.access_copy", { name: user.name })}
-        title={tr("interface.access_copy", { name: user.name })} onClick={() => void copy()}>
-        <span aria-hidden="true">{result === "copied" ? "✓" : "⧉"}</span>
+    <>
+      <button type="button" className="admin-button admin-button-quiet" aria-label={tr("interface.access_copy", { name: user.name })}
+        onClick={() => void copy()}>
+        <span role="status">{tr(result === "copied" ? "interface.access_copied" : "interface.access_copy_button")}</span>
       </button>
-      {result && <span className="learning-note" role="status">
-        {result === "copied" ? tr("interface.access_copied") : tr("interface.access_copy_failed")}
-      </span>}
-    </span>
+      {result === "failed" && <span className="access-failed" role="alert">{tr("interface.access_copy_failed")}</span>}
+    </>
   );
 }
 
@@ -126,72 +125,71 @@ export function AccessPanel() {
       <div className="access-panel">
         {failure && <p className="learning-alert" role="alert">{errorMessage(failure, tr("interface.access_failed"))}</p>}
         <form className="access-add" aria-label={tr("interface.access_add_title")} onSubmit={add}>
-          <h3>{tr("interface.access_add_title")}</h3>
-          <label htmlFor="access-name">{tr("interface.access_name_label")}</label>
-          <input id="access-name" type="text" required maxLength={MAX_NAME_CHARS} autoComplete="off"
-            value={name} onChange={(event) => setName(event.target.value)} />
-          <label htmlFor="access-period">{tr("interface.access_period_label")}</label>
-          <PeriodSelect id="access-period" value={period} disabled={change.isPending} onChange={setPeriod} />
-          <button type="submit" className="first-visit-confirm learning-primary" disabled={!name.trim() || change.isPending}>
+          <label className="access-name">
+            {tr("interface.access_name_label")}
+            <input type="text" required maxLength={MAX_NAME_CHARS} autoComplete="off"
+              value={name} onChange={(event) => setName(event.target.value)} />
+          </label>
+          <label>
+            {tr("interface.access_period_label")}
+            <PeriodSelect id="access-period" value={period} disabled={change.isPending} onChange={setPeriod} />
+          </label>
+          <button type="submit" className="admin-button admin-button-solid" disabled={!name.trim() || change.isPending}>
             {tr("interface.access_add_button")}
           </button>
         </form>
-        {confirming && (
-          <div className="access-confirm" role="alertdialog" aria-label={tr("interface.access_title")}>
-            <p>{tr(CONFIRM_TEXTS[confirming.kind], { name: confirming.user.name })}</p>
-            <div className="study-cache-actions">
-              {confirming.kind === "renew" && <>
-                <label htmlFor="access-renew-period">{tr("interface.access_period_label")}</label>
-                <PeriodSelect id="access-renew-period" value={renewPeriod} disabled={change.isPending} onChange={setRenewPeriod} />
-              </>}
-              <button type="button" className="secondary-button" disabled={change.isPending} onClick={() => setConfirming(null)}>
-                {tr("interface.access_cancel")}
-              </button>
-              <button type="button" className="study-cache-delete" disabled={change.isPending} onClick={confirm}>
-                {tr("interface.access_confirm_yes")}
-              </button>
-            </div>
-          </div>
-        )}
         {query.isPending && <span className="loader" aria-hidden="true" />}
         {users?.length === 0 && <p className="learning-note">{tr("interface.access_empty")}</p>}
         {users && users.length > 0 && (
-          <div className="learning-table-wrap">
-            <table className="learning-table access-table">
-              <thead>
-                <tr>
-                  <th scope="col">{tr("interface.access_column_user")}</th>
-                  <th scope="col">{tr("interface.access_column_code")}</th>
-                  <th scope="col">{tr("interface.access_column_expires")}</th>
-                  <th scope="col">{tr("interface.access_column_actions")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map((user) => (
-                  <tr key={user.id} className={user.id === addedId ? "access-added" : undefined}>
-                    <th scope="row">{user.name}</th>
-                    <td><AccessCode key={user.code} user={user} /></td>
-                    <td>
-                      {moment(user.expiresUtc)}
-                      {user.status !== "active" && <strong className="access-ended">
-                        {user.status === "expired" ? tr("interface.access_status_expired") : tr("interface.access_status_revoked")}
-                      </strong>}
-                    </td>
-                    <td>
-                      <span className="access-actions">
-                        {user.status === "active" && <button type="button" className="secondary-button" disabled={change.isPending}
-                          onClick={() => ask("revoke", user)}>{tr("interface.access_revoke")}</button>}
-                        <button type="button" className="secondary-button" disabled={change.isPending}
-                          onClick={() => ask("renew", user)}>{tr("interface.access_renew")}</button>
-                        <button type="button" className="secondary-button" disabled={change.isPending}
-                          onClick={() => ask("delete", user)}>{tr("interface.access_delete")}</button>
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="access-users">
+            {users.map((user) => (
+              <li key={user.id} className={user.id === addedId ? "access-added" : undefined}>
+                <div className="access-user">
+                  <strong>{user.name}</strong>
+                  <span className="access-until">
+                    {tr("interface.access_until", { moment: moment(user.expiresUtc) })}
+                    {user.status !== "active" && <strong className="access-ended">
+                      {user.status === "expired" ? tr("interface.access_status_expired") : tr("interface.access_status_revoked")}
+                    </strong>}
+                    {user.code === null && <span className="access-hidden">{tr("interface.access_code_hidden")}</span>}
+                  </span>
+                  <div className="access-actions">
+                    {user.code !== null && <AccessCode key={user.code} user={user} code={user.code} />}
+                    <button type="button" className="admin-button admin-button-quiet" disabled={change.isPending}
+                      aria-label={`${tr("interface.access_renew")}: ${user.name}`}
+                      onClick={() => ask("renew", user)}>{tr("interface.access_renew")}</button>
+                    {user.status === "active" && (
+                      <button type="button" className="admin-button admin-button-quiet" disabled={change.isPending}
+                        aria-label={`${tr("interface.access_revoke")}: ${user.name}`}
+                        onClick={() => ask("revoke", user)}>{tr("interface.access_revoke")}</button>
+                    )}
+                    <button type="button" className="admin-button admin-button-quiet admin-button-danger" disabled={change.isPending}
+                      aria-label={`${tr("interface.access_delete")}: ${user.name}`}
+                      onClick={() => ask("delete", user)}>{tr("interface.access_delete")}</button>
+                  </div>
+                </div>
+                {confirming?.user.id === user.id && (
+                  <div className="admin-confirm" role="alertdialog" aria-label={tr(CONFIRM_TEXTS[confirming.kind], { name: user.name })}>
+                    <p>{tr(CONFIRM_TEXTS[confirming.kind], { name: user.name })}</p>
+                    <div className="admin-actions">
+                      {confirming.kind === "renew" && (
+                        <label className="access-renew">
+                          {tr("interface.access_period_label")}
+                          <PeriodSelect id="access-renew-period" value={renewPeriod} disabled={change.isPending} onChange={setRenewPeriod} />
+                        </label>
+                      )}
+                      <button type="button" className="admin-button admin-button-delete" disabled={change.isPending} onClick={confirm}>
+                        {tr(CONFIRM_BUTTONS[confirming.kind])}
+                      </button>
+                      <button type="button" className="admin-button" disabled={change.isPending} onClick={() => setConfirming(null)}>
+                        {tr("interface.access_cancel")}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
         )}
       </div>
   );

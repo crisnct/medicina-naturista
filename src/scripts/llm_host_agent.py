@@ -135,14 +135,9 @@ LOOP_LEVEL = 7
 # after level 2 (plan 2026-12-15); level 9, their microorganisms, reads level 8 and follows it
 # (plan 2026-12-18).
 LEVEL_ORDER = (0, 1, 2, 8, 9, 3, 4, 5, 6, 7)
-# The levels a stopped level takes with it from the queue (those after it in the order); level 7
-# and the formula take none (nothing builds on them).
-_DEPENDENTS = {
-    level: frozenset(LEVEL_ORDER[position + 1 :]) for position, level in enumerate(LEVEL_ORDER[:-1])
-}
 
 
-# The queue's order: the levels in LEVEL_ORDER (a level builds on the one before it), the formula
+# The pool's order: the levels in LEVEL_ORDER (a level builds on the one before it), the formula
 # after them, the loop of level 7 last (it never ends on its own).
 def _ordered(levels: set[int]) -> list[int]:
     def place(level: int) -> int:
@@ -151,8 +146,8 @@ def _ordered(levels: set[int]) -> list[int]:
     return sorted(levels, key=lambda level: (level == LOOP_LEVEL, place(level)))
 
 
-# The admin's "shut down when the learning ends": after the last level of the chain exited, the card
-# shows this countdown (unticking the box cancels it), then Windows gets SHUTDOWN_GRACE_SECONDS more.
+# The admin's "shut down when the pool ends": after the pool's last level exited, the page shows
+# this countdown (unticking the box cancels it), then Windows gets SHUTDOWN_GRACE_SECONDS more.
 LEARNING_SHUTDOWN_COUNTDOWN_SECONDS = 120
 KNOWLEDGE_STOP_NAME = "medicina-knowledge-build.stop"
 # The admin's "retry" for a level-6 build waiting for GPU memory before its KGE training; the build
@@ -934,15 +929,18 @@ def _runs_module(pid: int, module: str) -> bool:
 
 
 class KnowledgeJobs:
-    """The app's knowledge build on this host (plan 2026-11-27, 5.4b): one level's process at a time
-    and the levels started after it queued in ascending order, since a level builds on the one
-    below. A stop or a pause is the stop file, so the build ends between requests and keeps its
-    progress; a pause (a local report needs the GPU) keeps the level and its queue until resume.
+    """The app's knowledge build on this host (plan 2026-11-27, 5.4b): the admin's pool of levels,
+    one level's process at a time, in the order the levels build on each other. A pool that is off
+    only holds its levels: nothing runs, and it counts as no learning. Switched on, it runs them in
+    turn and goes off when it is empty, when a level fails or when the admin stops it; the last two
+    keep its levels. A stop or a pause is the stop file, so the build ends between requests and
+    keeps its progress; a pause (a local report needs the GPU) keeps the level at work until resume.
 
     The state lives in this process only: the database keeps each run's progress, and an agent
     restarted mid-build takes the running build over from the job file (`adopt`), losing only the
-    queue; a build started by hand stays one the app reports as external. Nothing here waits for the build to exit, because the orchestrator relays these calls
-    while the build itself asks it to stop its servers.
+    levels that waited; a build started by hand stays one the app reports as external. Nothing here
+    waits for the build to exit, because the orchestrator relays these calls while the build itself
+    asks it to stop its servers.
     """
 
     def __init__(self, repo_dir: Path, python: Path, log_file: Path) -> None:
@@ -955,9 +953,13 @@ class KnowledgeJobs:
         self._process: subprocess.Popen[bytes] | _AdoptedBuild | None = None
         # The level of the running process, or the one a pause keeps for resume.
         self._level: int | None = None
+        # The pool's levels that wait, and whether the pool is on.
         self._queue: list[int] = []
-        # The admin stopped the running level: it is not resumed and its queue is gone.
+        self._on = False
+        # The running level is stopping for the admin: it goes back among the waiting ones, unless it
+        # was taken out of the pool.
         self._stopping = False
+        self._leaving = False
         # A local report holds the GPU: nothing starts until resume.
         self._paused = False
         # The loop of level 7 is stopping to give its place to the levels started after it (D5):
@@ -967,17 +969,18 @@ class KnowledgeJobs:
         # The admin confirmed that level 3 may withdraw the sources of the fragments that left the
         # index; passed to the next level-3 process only (the run remembers it on its resumes).
         self._confirm_removal = False
-        # The admin asked for level 2's warnings (`--caution`) instead of its safety lists; passed
-        # to the next level-2 process only.
+        # The admin asked for level 2's warnings (`--caution`, a few seconds) instead of its safety
+        # lists: a run of its own outside the pool, before the pool's next level. `_caution` while it
+        # waits, `_cautioning` while the level at work is it.
         self._caution = False
-        # What ranks level 6's hypotheses (`--ranking`), as of the latest start of level 6.
+        self._cautioning = False
+        # What ranks level 6's hypotheses (`--ranking`), as of the last time level 6 joined the pool.
         self._ranking = RANKINGS[0]
-        # The dataset size (`--size N`) of the queued levels and of the running one, kept for its
-        # restart after a pause; a level without one runs on all its data.
+        # The dataset size (`--size N`) of the pool's levels; a level without one runs on all its data.
         self._sizes: dict[int, int] = {}
-        # The admin's "shut the computer down when the learning ends": it matters only when the last
-        # level of the chain ends, finished or failed; a stop of the running level drops it (decision
-        # 2026-12-19). Kept as it is while the countdown runs, so unticking it cancels the shutdown.
+        # The admin's "shut the computer down when the pool ends": it matters only when the pool ends
+        # by itself, with its last level finished or with a failed one; never at the admin's stop.
+        # Kept as it is while the countdown runs, so unticking it cancels the shutdown.
         self._shutdown = False
         self._shutdown_at: float | None = None
         self._shutdown_timer: threading.Timer | None = None
@@ -986,7 +989,8 @@ class KnowledgeJobs:
         with self._lock:
             return self._snapshot()
 
-    # The admin's checkbox, changed while the chain runs or the countdown counts down.
+    # The admin's checkbox, changed at any time: before the pool starts, while it runs or while the
+    # countdown counts down.
     def set_shutdown(self, wanted: bool) -> dict[str, Any]:
         with self._lock:
             self._shutdown = wanted
@@ -1002,8 +1006,8 @@ class KnowledgeJobs:
             self._shutdown_timer = None
         self._shutdown_at = None
 
-    # Under the lock: the chain has ended (its last build exited, so everything it wrote is published)
-    # and the admin keeps `LEARNING_SHUTDOWN_COUNTDOWN_SECONDS` to prevent the shutdown in the card.
+    # Under the lock: the pool has ended (its last build exited, so everything it wrote is published)
+    # and the admin keeps `LEARNING_SHUTDOWN_COUNTDOWN_SECONDS` to prevent the shutdown in the page.
     def _begin_shutdown_countdown(self) -> None:
         self._cancel_shutdown()
         self._shutdown_at = time.monotonic() + LEARNING_SHUTDOWN_COUNTDOWN_SECONDS
@@ -1029,15 +1033,27 @@ class KnowledgeJobs:
         else:
             logger.info("knowledge_shutdown_dropped")
 
-    # Under the lock: a level runs, stops, waits in the queue or is kept by a pause.
+    # Under the lock: a level runs, stops, is kept by a pause or waits in a pool that is on. A pool
+    # that is off only holds its levels, so it keeps nothing else from running.
     def _busy(self) -> bool:
-        return self._process is not None or self._level is not None or bool(self._queue)
+        return (
+            self._process is not None
+            or self._level is not None
+            or self._caution
+            or (self._on and bool(self._queue))
+        )
+
+    # Under the lock: the pool's levels, the one at work first, then the others in their order.
+    def _pool(self) -> list[int]:
+        working = self._level is not None and not self._leaving and not self._cautioning
+        return [*((self._level,) if working and self._level is not None else ()), *self._queue]
 
     # An agent restarted while a build runs (its logon task restarts it after a crash, or the admin
     # restarted it) takes that build over from the job file its predecessor wrote: the app shows
     # the level running or stopping instead of a build started from a terminal, a stop or a pause
-    # reaches it as before, and its exit code moves the queue on. The queue and the sizes were the
-    # earlier agent's and are lost. A stale job file (the build gone, its id reused) is removed.
+    # reaches it as before, and its exit code moves the pool on. The levels that waited and the sizes
+    # were the earlier agent's and are lost. A stale job file (the build gone, its id reused) is
+    # removed.
     def adopt(self) -> None:
         job = _read_job_file()
         if job is None:
@@ -1052,6 +1068,7 @@ class KnowledgeJobs:
         with self._lock:
             self._process, self._level = build, level
             self._stopping = reason == "stop"
+            self._on = not self._stopping
             self._yielding = reason == "yield"
             self._paused = reason == "pause"
         logger.info("knowledge_adopted level=%s pid=%s stop=%s", level, pid, reason or "none")
@@ -1064,8 +1081,12 @@ class KnowledgeJobs:
             "level": self._level,
             "active": self._process is not None and self._process.poll() is None,
             "stopping": self._stopping,
-            "paused": self._paused,
-            "queue": list(self._queue),
+            # A pool that is off waits for nothing, whatever a local report does.
+            "paused": self._paused and self._busy(),
+            # What will run by itself after the level at work: nothing while the pool is off.
+            "queue": list(self._queue) if self._on else [],
+            "pool": self._pool(),
+            "poolOn": self._on,
             "sizes": {str(level): size for level, size in sorted(self._sizes.items())},
             "last": dict(self._last) if self._last is not None else None,
             "shutdown": self._shutdown,
@@ -1074,11 +1095,12 @@ class KnowledgeJobs:
             else None,
         }
 
-    # The app's start: `paused` says whether a local report runs right now, so the levels wait for
-    # its end instead of taking the GPU from it. A level being stopped and started again simply
-    # goes on (if the build already saw the stop, it is started again when it exits).
-    # `sizes` gives the levels started on part of their data their size; the running level keeps
-    # the size it was started with, and a queued level takes the one of the latest start.
+    # `levels` join the pool, each with the dataset size chosen for it (`sizes`; without one, all its
+    # data); with `run` the pool is also switched on. Levels that join a pool already on take their
+    # place in its order. `paused` says whether a local report runs right now, so the pool waits for
+    # its end instead of taking the GPU from it. A stopping level started again simply goes on (if
+    # the build already saw the stop, it is started again when it exits). `caution` runs level 2's
+    # warnings instead and leaves the pool as it is.
     def start(
         self,
         levels: tuple[int, ...],
@@ -1086,77 +1108,116 @@ class KnowledgeJobs:
         confirm_removal: bool = False,
         sizes: dict[int, int] | None = None,
         caution: bool = False,
-        shutdown: bool | None = None,
         ranking: str = RANKINGS[0],
+        run: bool = True,
     ) -> dict[str, Any]:
         with self._lock:
-            if self.ingest.running():
+            if (run or caution) and self.ingest.running():
                 raise AgentError(409, "INGEST_RUNNING")
-            if RANKING_LEVEL in levels:
-                self._ranking = ranking
-            # The admin's checkbox as it is at this start; new work also ends a countdown.
-            if shutdown is not None:
-                self._shutdown = shutdown
+            # New work ends a countdown.
             self._cancel_shutdown()
-            self._paused = paused
-            if confirm_removal and FACTS_LEVEL in levels:
-                self._confirm_removal = True
-            if caution and SAFETY_LEVEL in levels:
+            if run or caution:
+                self._paused = paused
+            if caution:
                 self._caution = True
-            if self._stopping and self._level in levels:
-                self._stopping = False
-                _clear_stop_file()
-            for level in levels:
-                if level == self._level:
-                    continue
-                size = (sizes or {}).get(level)
-                if size is None:
-                    self._sizes.pop(level, None)
-                else:
-                    self._sizes[level] = size
-            others = [level for level in levels if level != LOOP_LEVEL]
-            if self._level == LOOP_LEVEL and others and not self._stopping:
-                if self._process is not None:
-                    # The loop gives its place (D5): it ends its iteration, then waits last.
-                    self._yielding = True
-                    _write_stop_file("yield")
-                    logger.info("knowledge_yield level=%s for=%s", LOOP_LEVEL, others)
-                else:
-                    # Kept by a pause: the started levels go first when the pause ends.
-                    self._level = None
-                    self._queue.append(LOOP_LEVEL)
-            self._queue = _ordered(set(self._queue) | set(levels) - {self._level})
+            else:
+                self._add(levels, sizes or {}, confirm_removal, ranking)
+                if run:
+                    self._on = bool(self._pool())
+                    if self._stopping and not self._leaving:
+                        self._stopping = False
+                        _clear_stop_file()
+            self._make_way()
             self._advance()
             self._forget_sizes()
             return self._snapshot()
 
-    # Under the lock: the sizes of the levels neither queued nor running any more.
+    # Under the lock. The level at work keeps the size it was started with; taken out and added again
+    # before it ended, it stays in the pool.
+    def _add(
+        self,
+        levels: tuple[int, ...],
+        sizes: dict[int, int],
+        confirm_removal: bool,
+        ranking: str,
+    ) -> None:
+        if RANKING_LEVEL in levels:
+            self._ranking = ranking
+        if confirm_removal and FACTS_LEVEL in levels:
+            self._confirm_removal = True
+        for level in levels:
+            if level == self._level and not self._cautioning:
+                if self._leaving:
+                    self._leaving = False
+                    if self._on:
+                        self._stopping = False
+                        _clear_stop_file()
+                continue
+            if level in sizes:
+                self._sizes[level] = sizes[level]
+            else:
+                self._sizes.pop(level, None)
+            self._queue = _ordered({*self._queue, level})
+
+    # Under the lock: the loop of level 7 gives its place to whatever else waits (D5). Running, it
+    # ends its iteration, then waits last; kept by a pause, it goes last right away.
+    def _make_way(self) -> None:
+        others = self._caution or (self._on and bool(self._queue))
+        if self._level != LOOP_LEVEL or not others or self._stopping or self._yielding:
+            return
+        if self._process is not None:
+            self._yielding = True
+            _write_stop_file("yield")
+            logger.info("knowledge_yield level=%s for=%s", LOOP_LEVEL, self._queue)
+        else:
+            self._level = None
+            self._queue = _ordered({*self._queue, LOOP_LEVEL})
+
+    # Under the lock: the sizes of the levels no longer in the pool.
     def _forget_sizes(self) -> None:
         kept = {*self._queue, *((self._level,) if self._level is not None else ())}
         self._sizes = {level: size for level, size in self._sizes.items() if level in kept}
 
-    # A stopped level ends with the levels queued above it, which would build on it; the running
-    # level stops only when it is named. Stopping every level also stops a build this agent did not
-    # start (one run by hand, or left by an earlier agent): it watches the same file.
-    def stop(self, levels: tuple[int, ...]) -> dict[str, Any]:
+    # The admin switches the pool off: the level at work stops with its progress saved and every level
+    # stays in the pool. With no build of this agent it stops one run by hand, or left by an earlier
+    # agent: that build watches the same file.
+    def stop(self) -> dict[str, Any]:
         with self._lock:
-            named = set(levels)
-            scheduled = {*self._queue, *((self._level,) if self._level is not None else ())}
-            hit = named & scheduled
-            if hit:
-                taken = set(hit).union(*(_DEPENDENTS.get(level, frozenset()) for level in hit))
-                self._queue = [level for level in self._queue if level not in taken]
-            if self._level in named:
+            self._on = False
+            if self._process is None:
+                if self._level is not None and not self._cautioning:
+                    self._queue = _ordered({*self._queue, self._level})
+                    self._level = None
+                else:
+                    _write_stop_file()
+            elif not self._cautioning:
+                self._stopping = True
+                self._yielding = False
+                _write_stop_file()
+            logger.info("knowledge_pool_off pool=%s", self._pool())
+            return self._snapshot()
+
+    # The admin takes levels out of the pool; None: all that wait. The level at work, when named,
+    # stops with its progress saved, and the pool goes on with the next one.
+    def remove(self, levels: tuple[int, ...] | None) -> dict[str, Any]:
+        with self._lock:
+            named = set(self._queue if levels is None else levels)
+            self._queue = [level for level in self._queue if level not in named]
+            if FACTS_LEVEL in named:
+                self._confirm_removal = False
+            if levels is not None and SAFETY_LEVEL in named:
+                self._caution = False
+            if levels is not None and self._level in named:
                 if self._process is not None:
-                    self._stopping = True
+                    self._stopping = self._leaving = True
                     self._yielding = False
                     _write_stop_file()
                 else:
-                    self._level = None
-            elif self._process is None and named == KNOWLEDGE_LEVELS:
-                _write_stop_file()
+                    self._level, self._cautioning = None, False
+            if not self._pool():
+                self._on = False
             self._forget_sizes()
-            logger.info("knowledge_stop levels=%s", ",".join(map(str, sorted(named))))
+            logger.info("knowledge_removed levels=%s", ",".join(map(str, sorted(named))))
             return self._snapshot()
 
     # The admin's answer "retry" to a level-6 build that waits for GPU memory (its KGE training):
@@ -1178,7 +1239,7 @@ class KnowledgeJobs:
     def pause(self, force: bool = False) -> dict[str, Any]:
         with self._lock:
             if self._process is None:
-                waiting = self._paused and (self._level is not None or bool(self._queue))
+                waiting = self._paused and self._busy()
                 return {**self._snapshot(), "state": "paused" if waiting else "idle"}
             self._paused = True
             if force:
@@ -1208,20 +1269,35 @@ class KnowledgeJobs:
             return self._snapshot()
 
     # Under the lock. The next level starts only when no process of this agent is left (the watch
-    # thread clears it), so a level that is exiting is never started twice.
+    # thread clears it), so a level that is exiting is never started twice. A level kept by a pause
+    # goes on, then come the warnings the admin asked for, then the pool if it is on.
     def _advance(self) -> None:
         if self._paused or self._process is not None:
             return
-        if self._level is None and not self._queue:
-            return
-        level = self._level if self._level is not None else self._queue.pop(0)
-        self._launch(level)
+        if self._level is None:
+            if self._caution:
+                self._level, self._caution, self._cautioning = SAFETY_LEVEL, False, True
+            elif self._on and self._queue:
+                self._level = self._queue.pop(0)
+            else:
+                return
+        self._launch(self._level)
+
+    # Under the lock: the level at work leaves its place. `back`: it stays in the pool, to be run again.
+    def _leave(self, back: bool) -> None:
+        if back and self._level is not None and not self._cautioning:
+            self._queue = _ordered({*self._queue, self._level})
+        self._level, self._cautioning = None, False
+
+    def _launch_failed(self, code: str) -> AgentError:
+        self._leave(back=True)
+        self._on = False
+        return AgentError(502, code)
 
     def _launch(self, level: int) -> None:
         if not self.python.is_file():
             logger.error("knowledge_python_missing path=%s", self.python)
-            self._level = None
-            raise AgentError(502, "KNOWLEDGE_PYTHON_MISSING")
+            raise self._launch_failed("KNOWLEDGE_PYTHON_MISSING")
         _clear_stop_file()
         command = [
             str(self.python),
@@ -1234,11 +1310,11 @@ class KnowledgeJobs:
         ]
         if level == FACTS_LEVEL and self._confirm_removal:
             command.append("--confirm-removal")
-        if level == SAFETY_LEVEL and self._caution:
+        if self._cautioning:
             command.append("--caution")
         if level == RANKING_LEVEL and self._ranking != RANKINGS[0]:
             command += ["--ranking", self._ranking]
-        if level in self._sizes:
+        if level in self._sizes and not self._cautioning:
             command += ["--size", str(self._sizes[level])]
         environment = dict(os.environ)
         environment["PYTHONPATH"] = str(self.repo_dir / "src")
@@ -1260,14 +1336,11 @@ class KnowledgeJobs:
                 )
         except OSError as exc:
             logger.error("knowledge_start_failed level=%s type=%s", level, type(exc).__name__)
-            self._level = None
-            raise AgentError(502, "KNOWLEDGE_START_FAILED") from None
-        self._process, self._level, self._stopping = process, level, False
+            raise self._launch_failed("KNOWLEDGE_START_FAILED") from None
+        self._process, self._stopping = process, False
         _write_job_file(process.pid, level)
         if level == FACTS_LEVEL:
             self._confirm_removal = False
-        if level == SAFETY_LEVEL:
-            self._caution = False
         logger.info("knowledge_started level=%s pid=%s", level, process.pid)
         threading.Thread(
             target=self._watch, args=(process, level), name=f"knowledge-l{level}", daemon=True
@@ -1280,27 +1353,36 @@ class KnowledgeJobs:
                 return
             self._process = None
             _clear_job_file()
+            cautioning = self._cautioning
             # The admin's stop wins over a pause that ended the same process.
             if self._stopping:
-                outcome, self._level = "stopped", None
+                outcome = "stopped"
+                # A level that finished before it saw the stop has nothing left to run again (the
+                # loop of level 7 never finishes).
+                finished = code == 0 and level != LOOP_LEVEL
+                self._leave(back=not self._leaving and not finished)
             elif self._yielding:
-                # The loop gave its place: the levels started meanwhile run first (D5).
-                outcome, self._level = "yielded", None
-                self._queue = _ordered({*self._queue, level})
+                # The loop gave its place: the levels that joined meanwhile run first (D5).
+                outcome = "yielded"
+                self._leave(back=True)
             elif self._paused:
                 outcome = "paused"
             elif code == KNOWLEDGE_STOPPED_EXIT:
                 # A pause lifted after the build had seen the stop file: the level goes on.
                 outcome = "resumed"
             elif code == 0:
-                outcome, self._level = "completed", None
+                outcome = "completed"
+                self._leave(back=False)
             else:
-                outcome, self._level = "failed", None
-                dependents = _DEPENDENTS.get(level, frozenset())
-                self._queue = [queued for queued in self._queue if queued not in dependents]
-            if outcome == "stopped":
-                self._shutdown = False
+                # The pool stops and keeps the failed level, with everything that waited after it.
+                outcome = "failed"
+                if not cautioning:
+                    self._on = False
+                self._leave(back=True)
+            if not self._pool():
+                self._on = False
             self._stopping = False
+            self._leaving = False
             self._yielding = False
             if outcome not in ("resumed", "yielded"):
                 self._last = {
@@ -1315,7 +1397,6 @@ class KnowledgeJobs:
             try:
                 self._advance()
             except AgentError as exc:
-                self._queue = []
                 self._last = {
                     "level": level,
                     "outcome": "failed",
@@ -1324,14 +1405,12 @@ class KnowledgeJobs:
                     "finishedUtc": _utc_now(),
                 }
             self._forget_sizes()
-            # The chain ended, finished or failed, with nothing left to start (a failure keeps in the
-            # queue only what does not build on the failed level).
+            # The pool ended by itself: its last level finished, or one failed and stopped it.
             if (
                 self._shutdown
+                and not cautioning
                 and outcome in ("completed", "failed")
-                and self._process is None
-                and self._level is None
-                and not self._queue
+                and not self._busy()
             ):
                 self._begin_shutdown_countdown()
 
@@ -1908,9 +1987,6 @@ def _clear_stop_file() -> None:
         logger.warning("knowledge_stop_file_kept type=%s", type(exc).__name__)
 
 
-# The body of POST /knowledge/start ({"levels", "paused", "confirm_removal", "sizes", "caution"}) and
-# /knowledge/stop ({"levels"}): distinct levels 0-9 and the formula 10, and the sizes of some of the levels started
-# ({"1": 2000}, each at least 1); anything else is refused.
 def parse_shutdown(body: bytes) -> bool:
     try:
         data = json.loads(body or b"{}")
@@ -1925,9 +2001,23 @@ def parse_shutdown(body: bytes) -> bool:
     return data["shutdown"]
 
 
+# Distinct levels 0-9 and the formula 10.
+def _valid_levels(levels: Any) -> bool:
+    return (
+        isinstance(levels, list)
+        and all(isinstance(level, int) and not isinstance(level, bool) for level in levels)
+        and set(levels) <= KNOWLEDGE_LEVELS
+        and len(set(levels)) == len(levels)
+    )
+
+
+# The body of POST /knowledge/start ({"levels", "paused", "confirm_removal", "sizes", "caution",
+# "ranking", "run"}): the levels that join the pool, with the sizes of some of them ({"1": 2000}, each
+# at least 1), and whether the pool is switched on ("run", true when missing; it alone may come
+# without levels). Anything else is refused.
 def parse_knowledge(
-    body: bytes, *, start: bool
-) -> tuple[tuple[int, ...], bool, bool, dict[int, int], bool, bool | None, str]:
+    body: bytes,
+) -> tuple[tuple[int, ...], bool, bool, dict[int, int], bool, str, bool]:
     try:
         data = json.loads(body or b"{}")
     except ValueError:
@@ -1938,36 +2028,49 @@ def parse_knowledge(
         "confirm_removal",
         "sizes",
         "caution",
-        "shutdown",
         "ranking",
+        "run",
     }:
         raise AgentError(400, "BAD_REQUEST")
-    levels, paused = data.get("levels"), data.get("paused", False)
+    levels, paused = data.get("levels", []), data.get("paused", False)
     confirm_removal = data.get("confirm_removal", False)
-    caution = data.get("caution", False)
-    shutdown = data.get("shutdown")
+    caution, run = data.get("caution", False), data.get("run", True)
     ranking = data.get("ranking", RANKINGS[0])
     sizes = _parse_sizes(data.get("sizes", {}), levels)
     valid = (
-        isinstance(levels, list)
-        and 0 < len(levels) <= len(KNOWLEDGE_LEVELS)
-        and all(isinstance(level, int) and not isinstance(level, bool) for level in levels)
-        and set(levels) <= KNOWLEDGE_LEVELS
-        and len(set(levels)) == len(levels)
+        _valid_levels(levels)
         and isinstance(paused, bool)
         and isinstance(confirm_removal, bool)
         and isinstance(caution, bool)
-        and (shutdown is None or isinstance(shutdown, bool))
+        and isinstance(run, bool)
         and ranking in RANKINGS
-        and (
-            start
-            or not {"paused", "confirm_removal", "sizes", "caution", "shutdown", "ranking"}
-            & set(data)
-        )
+        and (bool(levels) or (run and not caution))
+        and (not caution or levels == [SAFETY_LEVEL])
     )
-    if not valid or not isinstance(levels, list):
+    if not valid:
         raise AgentError(400, "BAD_REQUEST")
-    return tuple(sorted(levels)), paused, confirm_removal, sizes, caution, shutdown, ranking
+    return tuple(sorted(levels)), paused, confirm_removal, sizes, caution, ranking, run
+
+
+# The body of POST /knowledge/stop: {} switches the pool off and keeps its levels; {"levels"} takes
+# those out of the pool; {"waiting": true} takes out every level that waits.
+def parse_knowledge_stop(body: bytes) -> tuple[str, tuple[int, ...] | None]:
+    try:
+        data = json.loads(body or b"{}")
+    except ValueError:
+        raise AgentError(400, "BAD_REQUEST") from None
+    if data == {}:
+        return "stop", None
+    if isinstance(data, dict) and set(data) == {"waiting"} and data["waiting"] is True:
+        return "remove", None
+    if (
+        isinstance(data, dict)
+        and set(data) == {"levels"}
+        and data["levels"]
+        and _valid_levels(data["levels"])
+    ):
+        return "remove", tuple(sorted(data["levels"]))
+    raise AgentError(400, "BAD_REQUEST")
 
 
 def _parse_sizes(raw: Any, levels: Any) -> dict[int, int]:
@@ -2202,22 +2305,22 @@ def _handler(
                 if self.path == "/ollama/release":
                     return self._dispatch(lambda: agent.release_ollama(parse_release(body)))
                 if self.path == "/knowledge/start":
-                    return self._dispatch(
-                        lambda: knowledge.start(*parse_knowledge(body, start=True))
-                    )
+                    return self._dispatch(lambda: knowledge.start(*parse_knowledge(body)))
                 if self.path == "/ingest/start":
                     return self._dispatch(lambda: knowledge.ingest.start(parse_ingest(body)))
                 if self.path == "/knowledge/shutdown":
                     return self._dispatch(lambda: knowledge.set_shutdown(parse_shutdown(body)))
                 if self.path == "/knowledge/stop":
-                    return self._dispatch(
-                        lambda: knowledge.stop(parse_knowledge(body, start=False)[0])
-                    )
+                    return self._dispatch(lambda: self._stop_knowledge(body))
                 return self._dispatch(lambda: agent.load_ollama(parse_load(body)))
             action = actions.get(self.path)
             if action is None:
                 return self._reply(404, {"error": "NOT_FOUND"})
             self._dispatch(action)
+
+        def _stop_knowledge(self, body: bytes) -> dict[str, Any]:
+            action, levels = parse_knowledge_stop(body)
+            return knowledge.stop() if action == "stop" else knowledge.remove(levels)
 
         def _dispatch(self, action: Any) -> None:
             logger.info("action_start method=%s path=%s", self.command, self.path)

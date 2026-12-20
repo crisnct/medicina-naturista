@@ -13,7 +13,7 @@ from contextlib import asynccontextmanager, suppress
 from datetime import datetime, timezone
 from functools import partial
 from http.cookies import CookieError, SimpleCookie
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from urllib.parse import quote, urlparse
 
 from fastapi import APIRouter, FastAPI, HTTPException, Path, Query, Request
@@ -291,21 +291,20 @@ class LocalModelUnloadRequest(BaseModel):
     id: str = Field(pattern=r"^[\w.:/-]{1,200}$")
 
 
-# The admin's start or stop of the multilevel learning: one level, or all of them; 10 is the search
-# formula's evaluation. A start of a level whose lower level is unpublished needs include_lower (the
-# admin agreed to build that one first); a start of level 3 that withdraws the sources of over a
-# fifth of its fragments needs confirm_removal. `sizes` holds the dataset size the admin chose for
-# some levels ({"3": 2000}); a level without one runs on all its data.
 # The levels 0-9 and the formula's job 10 (core.learning.FORMULA_LEVEL).
-class LearningStartRequest(BaseModel):
-    level: int | None = Field(default=None, strict=True, ge=0, le=10)
-    all: bool = Field(default=False, strict=True)
+PoolLevels = Annotated[
+    list[Annotated[int, Field(strict=True, ge=0, le=10)]], Field(min_length=1, max_length=11)
+]
+
+
+# The levels the admin adds to the pool. One whose lower level is neither published nor in the pool
+# needs include_lower (the admin agreed to build that one first); level 3 needs confirm_removal when
+# it withdraws the sources of over a fifth of its fragments. `sizes` holds the dataset size the admin
+# chose for some levels ({"3": 2000}); a level without one runs on all its data.
+class LearningPoolRequest(BaseModel):
+    levels: PoolLevels
     include_lower: bool = Field(default=False, strict=True)
     confirm_removal: bool = Field(default=False, strict=True)
-    # Level 2's warnings (the "Warnings" command) instead of its safety lists.
-    caution: bool = Field(default=False, strict=True)
-    # The card's "shut the computer down when the learning ends" box at this start.
-    shutdown: bool = Field(default=False, strict=True)
     # What ranks level 6's new hypotheses: the KGE (trained on the GPU) or Adamic-Adar.
     ranking: Literal["kge", "adamic_adar"] = "kge"
     sizes: dict[Literal["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], StrictInt] = Field(
@@ -319,23 +318,16 @@ class LearningStartRequest(BaseModel):
             raise ValueError("A dataset size is at least 1")
         return sizes
 
-    @model_validator(mode="after")
-    def one_target(self) -> LearningStartRequest:
-        if (self.level is None) == (not self.all):
-            raise ValueError("Give either level or all")
-        if self.caution and self.level != 2:
-            raise ValueError("The warnings belong to level 2")
-        return self
 
-
-class LearningStopRequest(BaseModel):
-    level: int | None = Field(default=None, strict=True, ge=0, le=10)
-    all: bool = Field(default=False, strict=True)
+# Named levels, the one at work included, or every level that waits.
+class LearningRemoveRequest(BaseModel):
+    levels: PoolLevels | None = None
+    waiting: bool = Field(default=False, strict=True)
 
     @model_validator(mode="after")
-    def one_target(self) -> LearningStopRequest:
-        if (self.level is None) == (not self.all):
-            raise ValueError("Give either level or all")
+    def one_target(self) -> LearningRemoveRequest:
+        if (self.levels is None) == (not self.waiting):
+            raise ValueError("Give either levels or waiting")
         return self
 
 
@@ -1233,37 +1225,60 @@ def get_learning(request: Request):
     return _learning(request).state()
 
 
-@router.post("/api/learning/start")
-def post_learning_start(payload: LearningStartRequest, request: Request):
-    learning = _learning(request)
-    ingestion = _deps(request).ingestion
-    if ingestion is not None and ingestion.in_progress():
-        raise ApplicationError("INGESTION_RUNNING", tr("errors.ingestion_running"), 409)
-    return learning.start(
-        payload.level,
+# The pool (the admin's list of levels to run, kept by the host agent): levels join it and leave it at
+# any time; they run only while it is on.
+@router.post("/api/learning/pool")
+def post_learning_pool(payload: LearningPoolRequest, request: Request):
+    return _learning(request).add(
+        payload.levels,
         payload.include_lower,
         payload.confirm_removal,
         {int(level): size for level, size in payload.sizes.items()},
-        payload.caution,
-        payload.shutdown,
         payload.ranking,
     )
+
+
+@router.post("/api/learning/pool/remove")
+def post_learning_pool_remove(payload: LearningRemoveRequest, request: Request):
+    return _learning(request).remove(payload.levels)
+
+
+def _require_no_ingestion(request: Request) -> None:
+    ingestion = _deps(request).ingestion
+    if ingestion is not None and ingestion.in_progress():
+        raise ApplicationError("INGESTION_RUNNING", tr("errors.ingestion_running"), 409)
+
+
+@router.post("/api/learning/start")
+def post_learning_start(request: Request):
+    learning = _learning(request)
+    _require_no_ingestion(request)
+    return learning.start()
+
+
+# The pool goes off and keeps its levels; the one at work stops with its progress saved.
+@router.post("/api/learning/stop")
+def post_learning_stop(request: Request):
+    return _learning(request).stop()
+
+
+# Level 2's product warnings, outside the pool.
+@router.post("/api/learning/warnings")
+def post_learning_warnings(request: Request):
+    learning = _learning(request)
+    _require_no_ingestion(request)
+    return learning.warnings()
 
 
 class LearningShutdownRequest(BaseModel):
     shutdown: bool = Field(strict=True)
 
 
-# The box changed while a level runs or the countdown counts down: it matters only when the chain
-# of levels ends (finished or failed), never at the admin's stop of the running level.
+# The box may change at any time: it matters only when the pool ends by itself (its last level
+# finished, or one failed), never at the admin's stop.
 @router.post("/api/learning/shutdown")
 def post_learning_shutdown(payload: LearningShutdownRequest, request: Request):
     return _learning(request).set_shutdown(payload.shutdown)
-
-
-@router.post("/api/learning/stop")
-def post_learning_stop(payload: LearningStopRequest, request: Request):
-    return _learning(request).stop(payload.level)
 
 
 # The admin's "retry" in the card's question about the GPU memory of level 6's KGE training.
