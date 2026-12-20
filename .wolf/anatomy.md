@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-20T10:38:26.719Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-20T14:28:16.115Z
 > Files: 1188 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -1181,7 +1181,7 @@
 - `knowledge_l4_research.py` — Level 6's research in the sources (plan 2026-12-15-revizuire-l0-l7-constatari.md, D6). (~2599 tok)
 - `knowledge_l4_tuning.py` — Level 4's automatic prompt adjustment (plan 6.4, D17), the parts that need no model or database. (~3200 tok)
 - `knowledge_l4_validation.py` — The deterministic validation of level 6 (plan 6.5): no model, the last word on a candidate. (~8925 tok)
-- `knowledge_l4.py` — Level 6 of the multilevel knowledge: hypotheses, connections, precautions and research gaps (~15894 tok)
+- `knowledge_l4.py` — Level 6 of the multilevel knowledge: hypotheses, connections, precautions and research gaps (~15727 tok)
 - `knowledge_l5_population.py` — Level 7's population, tournament and evolution (plan 5.5, stage F3, plan 2026-12-12): the members (~4778 tok)
 - `knowledge_l5_tribunal.py` — Level 7's tribunal (plan 5.4): T1 anchors every `fact` link of a structured hypothesis on its cited (~4526 tok)
 - `knowledge_l5.py` — Level 7 of the multilevel knowledge: free hypotheses, dreamed in a loop (~13852 tok)
@@ -1289,7 +1289,7 @@
 - `herb_categories.py` — Catalog groups and ranking scopes, independent of taxonomy and matching names. (~1262 tok)
 - `ingestion.py` — Rules of the source ingestion (plan 2026-12-14): names and places, a batch's state, the time left. (~6043 tok)
 - `language.py` — Validated languages and isolated execution scopes; no process-wide mutable locale. (~380 tok)
-- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~19508 tok)
+- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~19284 tok)
 - `models.py` — Minimal medical context collected before report generation. (~6777 tok)
 - `operation_context.py` — Propagate a worker's deadline to synchronous I/O without changing public ports. (~2715 tok)
 - `report_batches.py` — Whole-fragment batches and lossless exact deduplication for one report worker. (~1591 tok)
@@ -1419,7 +1419,7 @@
 - `index.html` — __APP_TITLE__ (~135 tok)
 - `main.tsx` — queryClient (~373 tok)
 - `setupTests.ts` — Declares __APP_TEST_TEXTS__ (~220 tok)
-- `styles.css` — Styles: 85 rules, 22 vars (~31013 tok)
+- `styles.css` — Styles: 85 rules, 22 vars (~31068 tok)
 - `vite.config.ts` — / <reference types="vitest/config" /> (~1210 tok)
 - `zz_tmp_app.test.tsx` — node (~996 tok)
 
@@ -1427,7 +1427,7 @@
 
 - `client.test.ts` — Declares lockRequest (~1287 tok)
 - `client.ts` — API routes: GET (1 endpoints) (~7262 tok)
-- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~10300 tok)
+- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~10263 tok)
 
 ## src/frontend/components/
 
@@ -1456,7 +1456,7 @@
 - `HostUsage.tsx` — gigabytes (~545 tok)
 - `KnowledgeLevelPanel.tsx` — KIND_LABELS (~5380 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)
-- `LearningControl.tsx` — STATUS_LABELS (~19138 tok)
+- `LearningControl.tsx` — STATUS_LABELS (~19007 tok)
 - `LearningNoticeBanner.tsx` — FORMULA_LEVEL (~2104 tok)
 - `LegalLinks.tsx` — Links to the two legal pages. They open in a new tab so that the consent screen and the (~187 tok)
 - `LegalPage.tsx` — Items (~430 tok)
@@ -1531,7 +1531,7 @@
 - `knowledge_level_five_flow.py` — The loop of level 7 (Flow): seeds drawn in batches, dreamed and structured in parallel slots, the (~10030 tok)
 - `knowledge_level_five.py` — Level 7 of the multilevel knowledge: the dream loop (plans (~15251 tok)
 - `knowledge_level_four_carry.py` — What a level-6 run keeps of the published level 6 (plan 2026-12-12, C4): the items whose chains (~1746 tok)
-- `knowledge_level_four.py` — Level 6 of the multilevel knowledge: hypotheses, connections and research gaps, deduced from the (~21013 tok)
+- `knowledge_level_four.py` — Level 6 of the multilevel knowledge: hypotheses, connections and research gaps, deduced from the (~18664 tok)
 - `knowledge_level_one.py` — Level 1 of the learning: the positive herb rankings and the condition scores (plan 2026-11-30). (~1759 tok)
 - `knowledge_level_run.py` — What the builds of levels 3-6 share while they run (plan C13): the stop, the speed the popup's (~1809 tok)
 - `knowledge_level_three.py` — Level 5 of the multilevel knowledge: the themes of the published level 4 condition dossiers, with (~9280 tok)

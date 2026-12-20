@@ -142,7 +142,6 @@ const PREPARATION_STEPS: Record<number, Record<string, StepKey>> = {
   6: {
     graph: "interface.learning_preparing_graph",
     validation: "interface.learning_preparing_validation",
-    evaluation: "interface.learning_preparing_evaluation",
     kge: "interface.learning_preparing_kge",
     candidates: "interface.learning_preparing_candidates",
   },
@@ -154,13 +153,11 @@ const PREPARATION_UNITS: Record<number, Record<string, UnitKey>> = {
     themes: "interface.learning_units_groupings",
     fragments: "interface.learning_units_themes",
   },
-  // Level 6 counts the fragments read for names, the edges validated, the hidden sets evaluated,
-  // the KGE epochs over every seed and what the candidates step checks (its total grows once,
-  // after the selection).
+  // Level 6 counts the fragments read for names, the edges validated, the KGE epochs over every
+  // seed and what the candidates step checks (its total grows once, after the selection).
   6: {
     graph: "interface.learning_units",
     validation: "interface.learning_units_edges",
-    evaluation: "interface.learning_units_hidden_sets",
     kge: "interface.learning_units_epochs",
     candidates: "interface.learning_units_checked",
   },
@@ -678,12 +675,6 @@ function LevelRow({ level, state, busy, choice, onChoose, ranking, onRanking, on
         )}
         {(level.status === "stopped" || level.status === "failed") && (
           <ResumeNote level={level.level} dataset={level.dataset} choice={choice} />
-        )}
-        {/* Level 6: the path of the evaluation report of the finished run, to review. */}
-        {level.evaluationFile != null && !working && (
-          <span className="learning-language-details" style={{ overflowWrap: "anywhere" }}>
-            {level.evaluationFile}
-          </span>
         )}
         {level.lastRunCostEur != null && (
           <span className="learning-run-cost">

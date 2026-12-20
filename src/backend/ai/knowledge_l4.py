@@ -260,18 +260,6 @@ def generation_sha256(language: Language) -> str:
 # Everything that changes the run's items: the run's prompt hash (plan 6.5: the validation's phrases
 # and thresholds belong to it), so a change makes the published level 6 outdated.
 def prompt_sha256(language: Language) -> str:
-    return _method_sha256(language, kge.method_sha256())
-
-
-# The key of the hidden-sources evaluation (LbdInputs.key) is the same hash without the KGE method:
-# the evaluation scores the path patterns and never trains the KGE, so a new KGE_VERSION must not
-# make a run score every hidden book again. The KGE figures kept in it (`kge_shared`) are dropped
-# on reuse when the method changed (knowledge_level_four).
-def evaluation_sha256(language: Language) -> str:
-    return _method_sha256(language, None)
-
-
-def _method_sha256(language: Language, kge_method: str | None) -> str:
     return sha256_text(
         json.dumps(
             [
@@ -279,7 +267,7 @@ def _method_sha256(language: Language, kge_method: str | None) -> str:
                 validation_constants(),
                 # Only the measures a run chooses by; the patterns' own serve the evaluation (C6).
                 {scope: lbd.RANKING_MEASURES[scope] for scope in CHOSEN_SCOPES},
-                kge_method,
+                kge.method_sha256(),
                 sorted(lbd.EMPTY_LINK_TERMS),
                 lbd.WEIGHT_STEP,
                 lbd.MAX_WEIGHT,

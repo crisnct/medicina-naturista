@@ -5,25 +5,23 @@ negative output of levels 3-7 (plan 2026-12-15, N8): the warnings are filters on
 Started by scripts.build_knowledge --level 6 (from the learning popup through the LLM host agent).
 It reads the graph of the level 3 that the published level 5 was built on, validates every edge
 against its passages (knowledge_l4_validation, plan 6.5: no model, the last word), runs the
-literature-based discovery on the edges that pass, measures it on hidden sources (the figures go
-into the counters), trains the learned link prediction that ranks the candidates (KGE on the GPU,
-knowledge_kge: the host agent stops Ollama first, and the admin is asked when the GPU memory is still
-short), and lets KNOWLEDGE_L6_MODEL write the hypotheses and connections of the best untried
+literature-based discovery on the edges that pass, trains the learned link prediction that ranks the
+candidates (KGE on the GPU, knowledge_kge: the host agent stops Ollama first, and the admin is asked
+when the GPU memory is still short; skipped when the admin ranks by Adamic-Adar), and lets KNOWLEDGE_L6_MODEL write the hypotheses and connections of the best untried
 candidates (two samples each, two more when the first do not agree, then Chain-of-Verification for the
 hypotheses as a signal; knowledge_l4). The model's server starts only after the KGE training.
 The items of the published level 6 are carried: their chains checked again on the new graph by the
 rules of a new sample, searched again in the level-0 windows (check 6: supported, contradicted or no
 evidence) and kept up to a cap, the weakest without evidence leaving first. The gaps are worded by
 the code at every run. The items are embedded, near duplicates removed and the language's run published
-atomically. A stopped run continues on the next start with the units it has not written and the
-hidden-sources figures it already has. A sample
+atomically. A stopped run continues on the next start with the units it has not written. The
+hidden-sources evaluation no longer runs here (2026-12-20): scripts.evaluate_lbd measures it. A sample
 run (--sample N: N candidates for the model) writes an unpublished run and a review file with the
 edges the validation rejected, the statements and the gaps to judge (the gates of E11c).
 """
 
 from __future__ import annotations
 
-import copy
 import json
 import logging
 import time
@@ -71,7 +69,6 @@ from backend.ai.knowledge_l4 import (
     candidate_input,
     choose,
     convergence,
-    evaluation_sha256,
     generation_sha256,
     item_input_sha,
     lbd_attributes,
@@ -120,31 +117,18 @@ from backend.ai.knowledge_l4_validation import (
 )
 from backend.ai.knowledge_lbd import (
     KGE_MEASURE,
-    RANKING_MEASURES,
     SCOPES,
     Known,
     LbdEdge,
     NamedWindow,
-    Scores,
     build_graph,
     co_mentions,
     form_edges,
     known_pairs,
     lbd_edges,
     places,
-    ranking,
     score,
     with_kge,
-)
-from backend.ai.knowledge_lbd_holdout import (
-    Holdout,
-    LbdInputs,
-    Tally,
-    bootstrap_interval,
-    hidden_ranks,
-    holdout_evaluation,
-    record,
-    shared_holdout,
 )
 from backend.ai.knowledge_model_edges import read_model_edges
 from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewItem
@@ -184,12 +168,11 @@ LEVEL = LINKS_LEVEL
 SAMPLE_CONNECTIONS = 80
 SAMPLE_SEED = 20261202
 REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l4-sample"
-EVALUATION_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l4-evaluation"
 PREPARING_SECONDS = 3.0
 # What a sample run lists for the admin's verdict (plan 9.3, the gates of E11c).
 EDGES_REVIEWED = 30
 # The steps of the discovery, in order (the popup shows them while no candidate is counted).
-STEPS = ("graph", "validation", "evaluation", "kge", "candidates")
+STEPS = ("graph", "validation", "kge", "candidates")
 # How long a run waits for the admin's answer when the GPU memory is short for the KGE training
 # (the learning window asks: retry or give up); then it stops with KNOWLEDGE_KGE_MEMORY_INSUFFICIENT.
 KGE_MEMORY_WAIT_SECONDS = 30 * 60
@@ -596,52 +579,6 @@ class LevelFourBuild(StoppableBuild):
         return reported
 
 
-# The figures of the hidden-sources evaluation on the validated graph (plan 6.2: they belong to the
-# run's report): per scope, its ranking measure against a random ranking.
-def evaluation_counters(evaluation: Mapping[str, Any]) -> dict[str, Any]:
-    # The KGE ranking of `all` has no figures here: the run measures it on the shared pairs hidden
-    # (kge_check, a training of its own), every hidden set needs scripts.evaluate_lbd --kge (~2 hours).
-    def compact(summary: Mapping[str, Any]) -> dict[str, Any]:
-        found: dict[str, Any] = {}
-        for scope, figures in summary.items():
-            measure = RANKING_MEASURES.get(scope)
-            rates = figures["measures"].get(measure, {}) if measure else {}
-            found[scope] = {
-                "hidden": figures["hidden"],
-                "reachable": figures["hidden_reachable"],
-                "measure": measure,
-                "recall@200": rates.get("recall@200"),
-                "mrr": rates.get("mrr"),
-                "random_recall@200": figures["random"].get("recall@200"),
-            }
-        return found
-
-    return {
-        "books": evaluation["books"],
-        "by_books": compact(evaluation["by_books"]),
-        "by_shared_pairs": compact(evaluation["by_shared_pairs"]),
-        "winners": evaluation["winners"],
-        "seconds": evaluation["seconds"],
-    }
-
-
-# The KGE ranking of `all` on the shared pairs hidden, from its own training (plan 2026-12-15, D9):
-# found at 200 with its bootstrap interval over the hidden pairs, and the reciprocal ranks.
-def kge_check(holdout: Holdout, scores: Scores, trained: kge.KgeScores) -> dict[str, Any]:
-    with_kge(scores, trained.scores)
-    order = ranking(scores, "all", "kge")
-    tally = Tally()
-    record(tally, scores, holdout.hidden, scores.known, scores.candidates["all"], {"kge": order})
-    rates = tally.summary()["measures"]["kge"]
-    ranks = hidden_ranks(scores, holdout.hidden, scores.known, scores.candidates["all"], order)
-    return {
-        "recall@200": rates.get("recall@200"),
-        "recall@200_interval": bootstrap_interval(((ranks > 0) & (ranks <= 200)).astype(float)),
-        "mrr": rates.get("mrr"),
-        "cached": trained.cached,
-    }
-
-
 def read_inputs(
     repository: KnowledgeRepository,
     settings: Settings,
@@ -750,62 +687,6 @@ def _edge_lines(
                 f"    - passage: „{passage.text[:300]}” (section: {passage.heading[:120]})"
             )
     return lines
-
-
-# The report of the hidden-sources evaluation of a finished run, to review (git-ignored aiWork/): the
-# figures of every scope and, when the run trained it, the KGE's on the shared pairs hidden. Its path
-# is in the run's counters (`evaluation_file`), which the learning card shows under the status.
-def write_evaluation_report(language: Language, run_id: int, counters: Mapping[str, Any]) -> Path:
-    EVALUATION_DIR.mkdir(parents=True, exist_ok=True)
-    path = EVALUATION_DIR / f"{language}-run{run_id}.md"
-    evaluation = counters["evaluation"]
-
-    def number(value: Any) -> str:
-        return "-" if value is None else f"{value:.4f}" if isinstance(value, float) else str(value)
-
-    lines = [
-        f"# Level 6 evaluation, {language} run {run_id}",
-        "",
-        f"Ranking of `all`: {counters.get('ranking', KGE_MEASURE)}. Books left out: "
-        f"{evaluation.get('books')}. Seconds: {evaluation.get('seconds')}."
-        + (" Figures taken from an earlier run." if counters.get("evaluation_reused") else ""),
-        "",
-        "The figures are the share of the hidden pairs found in the top 200 of each scope's ranking "
-        "against a random ranking. `reachable` counts the hidden pairs a scope has a path for. The "
-        "KGE of `all` has no figure in the tables: it is measured on the shared pairs below.",
-    ]
-    for title, name in (("Hidden books", "by_books"), ("Shared pairs hidden", "by_shared_pairs")):
-        lines += [
-            "",
-            f"## {title}",
-            "",
-            "| scope | measure | hidden | reachable | recall@200 | random@200 | mrr |",
-            "|---|---|---|---|---|---|---|",
-        ]
-        for scope, figures in sorted(evaluation.get(name, {}).items()):
-            lines.append(
-                f"| {scope} | {figures.get('measure')} | {number(figures.get('hidden'))} "
-                f"| {number(figures.get('reachable'))} | {number(figures.get('recall@200'))} "
-                f"| {number(figures.get('random_recall@200'))} | {number(figures.get('mrr'))} |"
-            )
-    shared = evaluation.get("kge_shared")
-    if isinstance(shared, Mapping):
-        interval = shared.get("recall@200_interval")
-        lines += [
-            "",
-            "## KGE on the shared pairs hidden",
-            "",
-            f"recall@200 {number(shared.get('recall@200'))}, interval {interval}, "
-            f"mrr {number(shared.get('mrr'))}, training from the cache: {shared.get('cached')}.",
-        ]
-    lines += [
-        "",
-        "## Winners by scope",
-        "",
-        json.dumps(evaluation.get("winners", {}), sort_keys=True),
-    ]
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return path
 
 
 # The review file of a sample run (git-ignored aiWork/): the figures, the edges the validation
@@ -1065,10 +946,7 @@ def kge_scores(
     stopped: Callable[[], None],
     stop: StopSignal | None,
     pinned: str | None = None,
-    check: kge.KgeInput | None = None,
-) -> tuple[kge.KgeScores, kge.KgeScores | None]:
-    """The run's KGE scores, and those of `check` (the shared pairs hidden, kge_check) trained in
-    the same window of free GPU memory, both from the cache when they were trained already."""
+) -> kge.KgeScores:
     started = time.monotonic()
     data = kge.kge_input(graph, known.mentioned)
     key = data.key()
@@ -1076,16 +954,12 @@ def kge_scores(
     if problem is not None:
         raise kge.KgeUnavailable(problem)
     found = kge.cached(key)
-    checked = kge.cached(check.key()) if check is not None else None
     vram: float | None = None
     kept = [pinned] if pinned else []
-    if found is None or (check is not None and checked is None):
+    if found is None:
         was_running, vram = free_gpu_for_kge(model, counters, publish, stop)
         try:
-            if found is None:
-                found = kge.train(data, progress, stopped, pinned=kept)
-            if check is not None and checked is None:
-                checked = kge.train(check, progress, stopped, pinned=[key, *kept])
+            found = kge.train(data, progress, stopped, pinned=kept)
         finally:
             if was_running:
                 try:
@@ -1106,7 +980,7 @@ def kge_scores(
         "vram_free_gb": vram if vram is not None else start.get("vram_free_gb"),
         "vram_peak_gb": done.get("vram_peak_gb"),
     }
-    return found, checked
+    return found
 
 
 # The candidates of a run on all the data, for a run on part of it (whose own choice stops at N):
@@ -1222,9 +1096,6 @@ def build_level_four(
         )
         stopped()
         valid = tuple(edge for edge in inputs.edges if inputs.verdicts[edge.fact_id].usable)
-        lbd_inputs = LbdInputs(
-            valid, inputs.known, inputs.themes, inputs.dossier_vectors, inputs.forms
-        )
         graph = build_graph((*valid, *inputs.model), inputs.forms)
         inputs.undecided = frozenset(
             edge.fact_id for edge in valid if inputs.verdicts[edge.fact_id].direction == "undecided"
@@ -1233,40 +1104,12 @@ def build_level_four(
             frozenset(edge.fact_id for edge in valid if not inputs.verdicts[edge.fact_id].anchored),
             general_terms(graph),
         )
-        # A resumed run has the figures of the same graph already; a new run takes those of the
-        # published run when it read the same inputs with the same code (plan 2026-12-15, X3).
-        # The key leaves the KGE method out (evaluation_sha256); the KGE figures of the evaluation
-        # (`kge_shared`) carry the method they were measured with in `kge_method`.
-        evaluation_key = lbd_inputs.key(evaluation_sha256(language))
-        if counters.get("evaluation_key") != evaluation_key:
-            counters.pop("evaluation", None)
-            counters.pop("kge_method", None)
-        if "evaluation" not in counters:
-            published = active.counters if active is not None else {}
-            if published.get("evaluation_key") == evaluation_key and "evaluation" in published:
-                counters["evaluation"] = copy.deepcopy(published["evaluation"])
-                if published.get("kge_method") == kge.method_sha256():
-                    counters["kge_method"] = published["kge_method"]
-                else:
-                    counters["evaluation"].pop("kge_shared", None)
-                counters["evaluation_reused"] = active.run_id if active is not None else None
-            else:
-                prepared("evaluation")
-                counters["evaluation"] = evaluation_counters(
-                    holdout_evaluation(lbd_inputs, progress=step("evaluation"))
-                )
-                counters.pop("evaluation_reused", None)
-            counters["evaluation_key"] = evaluation_key
-            stopped()
         # Ranked by Adamic-Adar (the admin's choice at the start) nothing is trained.
         learned: kge.KgeScores | None = None
         if use_kge:
             prepared("kge")
-            # The KGE of `all` on the shared pairs hidden (D9), once per run: a resumed run has it.
-            shared = None if "kge_shared" in counters["evaluation"] else shared_holdout(lbd_inputs)
-            check = (shared, shared.scores(lbd_inputs)) if shared is not None else None
             watch.end()
-            learned, checked = kge_scores(
+            learned = kge_scores(
                 graph,
                 inputs.known,
                 model,
@@ -1276,11 +1119,7 @@ def build_level_four(
                 stopped,
                 stop,
                 published_kge_key(active),
-                kge.kge_input(check[1].graph, check[0].known.mentioned) if check else None,
             )
-            if check is not None and checked is not None:
-                counters["evaluation"]["kge_shared"] = kge_check(*check, checked)
-                counters["kge_method"] = kge.method_sha256()
             stopped()
             watch.start()
         prepared("candidates")
@@ -1696,8 +1535,6 @@ def build_level_four(
         counters["duplicates_removed"] = repository.delete_items(duplicates)
         counters["items"] = repository.item_counts(run_id)
         counters.pop("phase", None)
-        if "evaluation" in counters:
-            counters["evaluation_file"] = str(write_evaluation_report(language, run_id, counters))
         repository.set_status(run_id, "ready", counters)
         if sample is None:
             repository.publish(run_id, language, LEVEL)

@@ -4334,3 +4334,46 @@ description: chronological action log per session, consolidated weekly
 | 12:38 | Edited README.md | 2→3 lines | ~68 |
 <!-- session:Y2ZjNmMzN2ItZDczYi00OWI0LThlNzktYTRlNjQzMDkxNWEy -->
 | 2026-12-20T10:39:17.091Z | Migration 110 adds 223 essential oils (+178 aliases); tests, fingerprint and README updated; verified on a throwaway DB, not applied to the app DB | src/backend/migrations/110_essential_oils_missing.sql,src/tests/integration/test_herb_database.py,src/tests/integration/test_condition_database.py,README.md | throwaway DB: 1805 herbs, 4041 aliases, ruff ok, tests not run |
+| 12:43 | Session end: 59 writes across 20 files (oils_group_7.jsonl, oils_group_6.jsonl, oils_group_4.jsonl, oils_group_3.jsonl, oils_group_2.jsonl) | 5 reads | ~50480 tok |
+| 12:47 | Session end: 14 writes across 7 files (110_essential_oils_missing.sql, verify_essential_oils_sql.py, try_migration_110.py, fingerprint_110.py, test_herb_database.py) | 7 reads | ~20001 tok |
+
+## Session: 2026-12-20 13:09
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 13:10 | Edited src/frontend/styles.css | CSS: max-width, box-sizing, justify-content | ~83 |
+| 13:10 | Edited src/frontend/styles.css | inline fix | ~31 |
+| 13:10 | Edited src/frontend/styles.css | inline fix | ~16 |
+| 13:12 | Session end: 3 writes across 1 files (styles.css) | 1 reads | ~130 tok |
+
+## Session: 2026-12-20 13:36
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 16:14 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~25 |
+| 16:14 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~25 |
+| 16:14 | Edited src/frontend/components/LearningControl.tsx | CSS: path | ~30 |
+| 16:26 | Edited src/backend/ai/knowledge_l4.py | modified prompt_sha256() | ~116 |
+| 16:26 | Edited src/scripts/knowledge_level_four.py | reduced (-32 lines) | ~170 |
+| 16:26 | Edited src/scripts/knowledge_level_four.py | removed 4 lines | ~8 |
+| 16:27 | Edited src/scripts/knowledge_level_four.py | — | ~0 |
+| 16:27 | Edited src/scripts/knowledge_level_four.py | removed 57 lines | ~10 |
+| 16:27 | Edited src/scripts/knowledge_level_four.py | — | ~0 |
+| 16:27 | Edited src/scripts/knowledge_level_four.py | — | ~0 |
+| 16:27 | Edited src/scripts/knowledge_level_four.py | reduced (-7 lines) | ~159 |
+| 16:27 | Edited src/scripts/knowledge_level_four.py | 2→2 lines | ~5 |
+| 16:27 | Edited src/scripts/knowledge_level_four.py | reduced (-13 lines) | ~77 |
+| 16:27 | Edited src/scripts/knowledge_level_four.py | 2→1 lines | ~4 |
+| 16:27 | Edited src/scripts/knowledge_level_four.py | 4→3 lines | ~84 |
+| 16:27 | Edited src/scripts/knowledge_level_four.py | modified here() | ~56 |
+| 16:27 | Edited src/scripts/knowledge_level_four.py | inline fix | ~15 |
+| 16:27 | Edited src/scripts/knowledge_level_four.py | 3→2 lines | ~12 |
+| 16:27 | Edited src/backend/core/learning.py | removed 5 lines | ~13 |
+| 16:28 | Edited src/backend/core/learning.py | — | ~0 |
+| 16:28 | Edited src/backend/core/learning.py | — | ~0 |
+| 16:28 | Edited src/frontend/api/types.ts | removed 4 lines | ~1 |
+| 16:28 | Edited src/frontend/components/LearningControl.tsx | — | ~0 |
+| 16:28 | Edited src/frontend/components/LearningControl.tsx | 3→2 lines | ~30 |
+| 16:28 | Edited src/frontend/components/LearningControl.tsx | 8→6 lines | ~84 |
+| 16:28 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
+| 16:28 | Edited src/backend/resources/texts.en.toml | — | ~0 |

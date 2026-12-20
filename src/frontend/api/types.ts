@@ -910,8 +910,6 @@ export interface LearningLevelState {
   // Level 9, once a run went through its evidence phase: the pairs asked of PubMed and those at
   // least one article names; null on the other levels and before such a run.
   pairEvidence?: { checked: number; withArticles: number } | null;
-  // Level 6, once a run finished: the path of its evaluation report, to review; null before.
-  evaluationFile?: string | null;
 }
 
 export interface LearningLoopState {
