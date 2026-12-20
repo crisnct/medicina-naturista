@@ -23,7 +23,7 @@ from scripts.bootstrap_database import ensure_database
 from tests.support.postgres import PostgresFixture
 
 fixture = PostgresFixture()
-INITIAL_FINGERPRINT = "55f4efeba6c4f2984a8cdf23005ece189c3841cf98adfc87fc4d58bf1195d967"
+INITIAL_FINGERPRINT = "6b0a99cc26ca1f587e6ec2124770bbab0c870f279ff882293cd5291ab7e1dfca"
 
 
 def setUpModule():
@@ -66,10 +66,10 @@ class HerbDatabaseTests(unittest.TestCase):
                 ],
             )
             items = repository.read_herbs(connection)
-            self.assertEqual(len(items), 1582)
+            self.assertEqual(len(items), 1805)
             self.assertEqual(
                 {h.id for h in items},
-                set(range(1, 1591)) - {500, 710, 908, 1160, 1212, 1561, 1562, 1567},
+                set(range(1, 1814)) - {500, 710, 908, 1160, 1212, 1561, 1562, 1567},
             )
             self.assertEqual(repository.catalog_fingerprint(items), INITIAL_FINGERPRINT)
             self.assertEqual(sum(not h.en for h in items), 0)
@@ -77,7 +77,7 @@ class HerbDatabaseTests(unittest.TestCase):
                 connection.execute(
                     "SELECT kind, count(*) FROM herb_aliases GROUP BY kind ORDER BY kind"
                 ).fetchall(),
-                [("en_alt", 2594), ("latin_synonyms", 390), ("ro_regional", 879)],
+                [("en_alt", 2772), ("latin_synonyms", 390), ("ro_regional", 879)],
             )
             for table, expected in (
                 ("herbs", ["id", "category", "family", "latin", "ro", "en", "ranking"]),
@@ -149,7 +149,7 @@ class HerbDatabaseTests(unittest.TestCase):
             identifier = connection.execute(
                 "INSERT INTO herbs(category,family,latin,ro) VALUES ('plante medicinale','asteraceae','testus species','test plant') RETURNING id"
             ).fetchone()[0]
-            self.assertEqual(identifier, 1591)
+            self.assertEqual(identifier, 1814)
             self.assertEqual(
                 repository.catalog_snapshot(connection).catalog.by_id(identifier).en_alt, ()
             )

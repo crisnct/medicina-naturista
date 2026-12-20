@@ -144,10 +144,10 @@ class ConditionDatabaseTests(unittest.TestCase):
                     SEEDED_SYNONYMS,
                 )
                 self.assertEqual(
-                    connection.execute("SELECT count(*) FROM herbs").fetchone()[0], 1582
+                    connection.execute("SELECT count(*) FROM herbs").fetchone()[0], 1805
                 )
                 self.assertEqual(
-                    connection.execute("SELECT count(*) FROM herb_aliases").fetchone()[0], 3863
+                    connection.execute("SELECT count(*) FROM herb_aliases").fetchone()[0], 4041
                 )
                 self.assert_two_table_schema(connection)
             return original(*args, **kwargs)

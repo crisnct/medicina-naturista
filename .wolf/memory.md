@@ -4313,3 +4313,24 @@ description: chronological action log per session, consolidated weekly
 | 12:04 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | inline fix | ~15 |
 | 12:04 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 9→9 lines | ~220 |
 | 12:04 | Edited aiPlans/2026-12-20-migrare-uleiuri-esentiale-lipsa.md | 2→2 lines | ~30 |
+
+## Session: 2026-12-20 12:34
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 12:35 | Created src/backend/migrations/110_essential_oils_missing.sql | — | ~5631 |
+| 12:35 | Created aiWork/verify_essential_oils_sql.py | — | ~395 |
+| 12:36 | Created aiWork/try_migration_110.py | — | ~623 |
+| 12:37 | Created aiWork/fingerprint_110.py | — | ~428 |
+| 12:37 | Edited src/tests/integration/test_herb_database.py | "55f4efeba6c4f2984a8cdf230" → "6b0a99cc26ca1f587e6ec2124" | ~26 |
+| 12:37 | Edited src/tests/integration/test_herb_database.py | 4→4 lines | ~58 |
+| 12:37 | Edited src/tests/integration/test_herb_database.py | 1591 → 1814 | ~14 |
+| 12:37 | Edited src/tests/integration/test_condition_database.py | 2→2 lines | ~31 |
+| 12:38 | Edited src/tests/integration/test_condition_database.py | inline fix | ~6 |
+| 12:38 | Edited src/tests/integration/test_herb_database.py | 2594 → 2772 | ~5 |
+| 12:38 | Edited README.md | inline fix | ~20 |
+| 12:38 | Edited README.md | inline fix | ~11 |
+| 12:38 | Edited README.md | inline fix | ~8 |
+| 12:38 | Edited README.md | 2→3 lines | ~68 |
+<!-- session:Y2ZjNmMzN2ItZDczYi00OWI0LThlNzktYTRlNjQzMDkxNWEy -->
+| 2026-12-20T10:39:17.091Z | Migration 110 adds 223 essential oils (+178 aliases); tests, fingerprint and README updated; verified on a throwaway DB, not applied to the app DB | src/backend/migrations/110_essential_oils_missing.sql,src/tests/integration/test_herb_database.py,src/tests/integration/test_condition_database.py,README.md | throwaway DB: 1805 herbs, 4041 aliases, ruff ok, tests not run |

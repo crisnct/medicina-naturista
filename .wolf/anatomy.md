@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-20T10:04:22.131Z
-> Files: 1184 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-20T10:38:26.719Z
+> Files: 1188 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -14,7 +14,7 @@
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~6581 tok)
 - `pyproject.toml` — " = ["E402"] (~1114 tok)
-- `README.md` — Project documentation (~83567 tok)
+- `README.md` — Project documentation (~83605 tok)
 - `requirements-kge.txt` — The learned link prediction of level 4 (KGE, plan 2026-11-27 6.6), installed in its own virtual (~153 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
 
@@ -293,6 +293,7 @@
 - `export_safety_current.py` — Scratch: dump the active herb_safety_messages rows (both languages) with herb identity. (~504 tok)
 - `export_safety_current.sql` (~143 tok)
 - `extract_old_rows.py` — Scratch: write the file rows that the database no longer holds into a separate JSON file. (~455 tok)
+- `fingerprint_110.py` — Catalog fingerprint on a throwaway database, without and with migration 110. (~428 tok)
 - `fix3.py` (~171 tok)
 - `gen_compare.py` — Throwaway: the same 10-product generation batch with one model; saves the raw answer, no DB writes. (~654 tok)
 - `gen_single.py` — Throwaway: HERB_SAFETY_MINISTRAL_BATCH_SIZE=1 -- ten known products, one request each; no DB writes. (~649 tok)
@@ -329,12 +330,14 @@
 - `test_reuse_embeddings.py` — Throwaway check (not part of the repo tests): a dictionary-only change reuses stored vectors. (~1118 tok)
 - `time_batches.py` — Throwaway timing: one real qwen batch of 10 products, then one gemma dedup batch; nothing is saved. (~558 tok)
 - `try_dedup_model.py` — Throwaway: run the dedup stage of one product with another local model; writes nothing to the DB. (~507 tok)
+- `try_migration_110.py` — Apply every migration on a throwaway database and print the counts of migration 110. (~623 tok)
 - `verify_1.jsonl` (~2750 tok)
 - `verify_2.jsonl` (~2537 tok)
 - `verify_3.jsonl` — Declares flower (~2371 tok)
 - `verify_4.jsonl` — Declares eucalyptus (~2741 tok)
 - `verify_5.jsonl` (~2628 tok)
 - `verify_6.jsonl` — Declares essential (~2292 tok)
+- `verify_essential_oils_sql.py` — Read-only check: the 223 rows of migration 110 against aiPlans/essential_oils_missing.jsonl. (~395 tok)
 - `verify_merge.py` — Scratch: independent checks of the merged candidate against the original file and the database. (~1068 tok)
 - `vllm_phase0_payload.py` — Phase 0 helper: dump real association batches (system prompt, user payload, JSON schema) to (~1835 tok)
 - `vllm_thinking_budget_check.py` — Phase 0: does vLLM's Chat Completions honor thinking_token_budget with a JSON schema? (~857 tok)
@@ -1378,6 +1381,7 @@
 - `106_pubmed_pair_evidence.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~605 tok)
 - `108_substance_synonyms.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~3993 tok)
 - `109_pubchem_effects.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~3716 tok)
+- `110_essential_oils_missing.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~5631 tok)
 
 ## src/backend/persistence/
 
@@ -1567,7 +1571,7 @@
 ## src/tests/integration/
 
 - `test_build_hybrid_index.py` — FakeClock: setUpModule, tearDownModule, make_chunk, embed + 10 more (~4612 tok)
-- `test_condition_database.py` — Reconstruct disposable databases from SQL, never from the removed JSONL. (~4307 tok)
+- `test_condition_database.py` — Reconstruct disposable databases from SQL, never from the removed JSONL. (~4410 tok)
 - `test_herb_conditions.py` — Actual PostgreSQL DISTINCT, aliases and literal ILIKE matching in an isolated DB. (~8876 tok)
 - `test_herb_database.py` — Rebuild and upgrade isolated PostgreSQL databases using only packaged SQL. (~6965 tok)
 - `test_herbs_index.py` — Atomic derived associations on an isolated PostgreSQL fixture. (~8606 tok)

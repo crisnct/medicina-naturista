@@ -12,7 +12,7 @@
 [![Hybrid retrieval](https://img.shields.io/badge/Retrieval-pgvector%20%2B%20tsvector-6A5ACD)](#-how-it-works)
 [![License](https://img.shields.io/badge/License-Business%20Source%201.1-D22128)](LICENSE)
 
-🩺 **6,285 medical conditions** · 🌱 **1,585 plants and natural products**
+🩺 **6,285 medical conditions** · 🌱 **1,805 plants and natural products**
 
 🟢 **local sources** · 🔵 **semantic search** · 🟠 **lexical search** · 🟣 **PDF report**
 
@@ -26,10 +26,10 @@
 
 The project turns a local collection of Markdown documents about naturopathy and complementary therapies into a queryable hybrid index. The web interface receives the problem described by the user and displays the relevant fragments found in the local archive. After the fragments are reviewed, the administrator authorized through `/owner` chooses the model for each report, including local Ollama models. The application sends the evidence to the chosen provider to write the structured answer and generates a PDF report with references to the sources. Generation is reserved for the administrator for all models.
 
-> ### 🩺 6,285 &nbsp;medical conditions &nbsp;·&nbsp; 🌱 1,585 &nbsp;plants & natural products &nbsp;·&nbsp; 🗂️ 11 &nbsp;categories
+> ### 🩺 6,285 &nbsp;medical conditions &nbsp;·&nbsp; 🌱 1,805 &nbsp;plants & natural products &nbsp;·&nbsp; 🗂️ 11 &nbsp;categories
 >
 > **Name a problem, see what the sources say.** Moș Cuișor knows **6,285 medical conditions**, each with its own synonyms, so "flu", "influenza" and "gripa" all lead to the same answer. 🔎
-> It also knows **1,585 herbs, fruits, vegetables, seeds, oils, vitamins, minerals and supplements**, and for every one it shows the conditions the sources mention it for ✅, those they forbid it for ⛔ and the warnings, contraindications and interactions they name ⚠️.
+> It also knows **1,805 herbs, fruits, vegetables, seeds, oils, vitamins, minerals and supplements**, and for every one it shows the conditions the sources mention it for ✅, those they forbid it for ⛔ and the warnings, contraindications and interactions they name ⚠️.
 > Ask about a condition and see the natural products the sources mention most for it 🏆, or ask about a plant and see everything the sources say about it 🌿. All of it comes from your own local library of sources, with the exact passage one click away 📚. Being cited is not proof: some sources make unproven or dangerous claims.
 
 | 🧩 Component | Role |
@@ -419,8 +419,9 @@ other unexpected medicines. It moves all bee products to `suplimente`: on the co
 seed, propolis, honey, pollen, bee bread and royal jelly. These products keep their
 IDs, names, aliases, associations and scores.
 
-The current catalog has **11 categories**, **1,585 entries** and **66 supplements** on the complete
-seed. The SQL constraints forbid the removed categories. The menu keeps positions 1–8,
+The current catalog has **11 categories**, **1,805 entries** and **66 supplements** on the complete
+seed (migration `110_essential_oils_missing.sql` added 223 essential oils, with their `ulei esential de
+<english name>` aliases, keeping all existing IDs). The SQL constraints forbid the removed categories. The menu keeps positions 1–8,
 then continues with `9. aminoacizi`, `10. vitamine`, `11. minerale`. The requests “Top N bee
 products” select `suplimente`; “Top N medicines” asks for a valid category to be chosen.
 The classifier's JSON schema and the prompt use the same list of 11 categories.
