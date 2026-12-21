@@ -24,6 +24,7 @@ from backend.ai.condition_ai import (
 )
 from backend.ai.conditions import ResolvedQuery, _normalize, resolve_query
 from backend.ai.herb_substance_view import number_text, range_text
+from backend.ai.herb_substances import CATEGORIES as SUBSTANCE_CATEGORIES
 from backend.ai.message_classification import (
     KnowledgeRequest,
     MessageClassification,
@@ -85,7 +86,12 @@ from backend.core.errors import (
     StudiesSkipped,
 )
 from backend.core.herb_agreement import herb_agreement
-from backend.core.herb_categories import TopProperty, category_labels, global_top_label
+from backend.core.herb_categories import (
+    HerbCategory,
+    TopProperty,
+    category_labels,
+    global_top_label,
+)
 from backend.core.language import current_language
 from backend.core.learning import MICROBES_LEVEL, SUBSTANCES_LEVEL, level_number
 from backend.core.models import (
@@ -606,6 +612,8 @@ class ConversationService:
                 top_herb_choices=previous.top_herb_choices,
                 top_substance_choices=previous.top_substance_choices,
                 top_substance_formula=previous.top_substance_formula,
+                top_substance_category=previous.top_substance_category,
+                top_active_substances=previous.top_active_substances,
                 top_count=previous.top_count,
                 top_category=previous.top_category,
                 top_clarification=previous.top_clarification,
@@ -771,6 +779,8 @@ class ConversationService:
                             intent="top_plante",
                             top_count=SUBSTANCE_SELECTION_TOP,
                             top_substance=selected_substance[:80],
+                            # After a top limited to a category: its products only.
+                            top_category=routing.top_substance_category,
                         )
                     elif self.classify_message is None:
                         raise AIUnavailable("Clasificatorul nu este configurat.")
@@ -787,6 +797,7 @@ class ConversationService:
                                 "top_condition": routing.top_condition,
                                 "top_condition_choices": list(routing.top_condition_choices),
                                 "top_condition_required": routing.top_condition_required,
+                                "top_active_substances": routing.top_active_substances,
                             },
                         )
             except OperationCancelled:
@@ -816,6 +827,7 @@ class ConversationService:
                         "top_condition": routing.top_condition,
                         "top_condition_choices": list(routing.top_condition_choices),
                         "top_condition_required": routing.top_condition_required,
+                        "top_active_substances": routing.top_active_substances,
                     },
                 )
                 if explicit_top is not None:
@@ -916,6 +928,8 @@ class ConversationService:
         routing.top_herb_choices = ()
         routing.top_substance_choices = ()
         routing.top_substance_formula = ""
+        routing.top_substance_category = None
+        routing.top_active_substances = False
         routing.top_count = None
         routing.top_category = None
         routing.top_clarification = None
@@ -1096,47 +1110,112 @@ class ConversationService:
         notices.append(text_message("assistant", "\n".join(lines)))
         return self._commit_route(operation, notices)
 
+    # The question the top of the active substances starts with (plan
+    # 2026-12-21-top-substante-active-pe-categorii): every product, or the products of which category.
+    def _ask_substances_category(
+        self, operation: SessionOperation, count: int, notices: list[dict[str, Any]]
+    ) -> dict[str, Any]:
+        routing = operation.snapshot.routing
+        routing.clarification = "top_plante"
+        routing.top_count = count
+        routing.top_clarification = "category"
+        routing.top_active_substances = True
+        # Left by an earlier "top ... pentru <afectiune>", it would turn the reply into a top for a
+        # condition.
+        routing.top_condition_required = False
+        labels = [tr("conversation.substance_list_all_categories"), *category_labels().values()]
+        notices.append(
+            text_message(
+                "assistant",
+                tr(
+                    "conversation.substance_list_choose_category",
+                    categories="\n".join(
+                        f"{position}. {label[:1].upper()}{label[1:]}"
+                        for position, label in enumerate(labels, 1)
+                    ),
+                ),
+            )
+        )
+        return self._commit_route(operation, notices)
+
     # The substances held by the most products (the substances level, the user, 2026-12-17), for
     # everyone: the first is the one found in the most products, each with its number of products.
+    # With a category only its products count, and a number sent afterwards stays inside it.
     def _route_active_substances_top(
-        self, operation: SessionOperation, count: int, notices: list[dict[str, Any]]
+        self,
+        operation: SessionOperation,
+        count: int,
+        category: HerbCategory | None,
+        notices: list[dict[str, Any]],
     ) -> dict[str, Any]:
         found = None
         if self.top_active_substances is not None:
             with operation_budget(self.budget(operation)):
-                found = self.top_active_substances(count)
+                found = self.top_active_substances(count, category)
             self.store.checkpoint(operation)
         if found is None:
             raise ApplicationError(
                 "HERB_CATALOG_UNAVAILABLE", tr("conversation.herb_catalog_unavailable"), 503
             )
+        labels = category_labels()
         if not found:
-            notices.append(text_message("assistant", tr("conversation.substance_list_empty")))
+            notices.append(
+                text_message(
+                    "assistant",
+                    tr("conversation.substance_list_empty")
+                    if category is None
+                    # The categories the substances level asks about, so the text follows it.
+                    else tr(
+                        "conversation.substance_list_empty_category",
+                        category=labels[category],
+                        categories=", ".join(
+                            label for name, label in labels.items() if name in SUBSTANCE_CATEGORIES
+                        ),
+                    ),
+                )
+            )
             return self._commit_route(operation, notices)
+        graded = "" if restricted() else "_graded"
         lines = [
-            tr(
-                "conversation.substance_list_title"
-                if restricted()
-                else "conversation.substance_list_title_graded",
+            tr("conversation.substance_list_title" + graded, count=len(found))
+            if category is None
+            else tr(
+                f"conversation.substance_list_title{graded}_category",
                 count=len(found),
+                category=labels[category],
             ),
             tr("conversation.substance_ranking_selection_hint"),
             "",
-            tr("conversation.substance_list_notice")
+            (
+                tr("conversation.substance_list_notice")
+                if category is None
+                else tr("conversation.substance_list_notice_category", category=labels[category])
+            )
             # The grades are shown (and explained) only where the activities are: the full scope.
             + ("" if restricted() else " " + tr("conversation.substance_grade_note")),
         ]
         operation.snapshot.routing.top_substance_choices = tuple(entry["name"] for entry in found)
+        operation.snapshot.routing.top_substance_category = category
         if len(found) < count:
             lines.append(
                 tr("conversation.substance_list_available", count=len(found), requested=count)
             )
         lines += [
-            tr(
-                "conversation.substance_list_entry",
-                position=position,
-                name=entry["name"][:1].upper() + entry["name"][1:],
-                products=entry["products"],
+            (
+                tr(
+                    "conversation.substance_list_entry",
+                    position=position,
+                    name=entry["name"][:1].upper() + entry["name"][1:],
+                    products=entry["products"],
+                )
+                if category is None
+                else tr(
+                    "conversation.substance_list_entry_category",
+                    position=position,
+                    name=entry["name"][:1].upper() + entry["name"][1:],
+                    category=labels[category],
+                    products=entry["products"],
+                )
             )
             + (
                 tr(
@@ -1169,18 +1248,20 @@ class ConversationService:
 
     # The top of the products by their content of one named substance (the substances level, the
     # user, 2026-12-17), for everyone: only substances both answers of the model named, labelled as
-    # a model's knowledge.
+    # a model's knowledge. With a category (a number sent after a top limited to it), its products
+    # only.
     def _route_substance_content_top(
         self,
         operation: SessionOperation,
         count: int,
         substance: str,
         notices: list[dict[str, Any]],
+        category: HerbCategory | None = None,
     ) -> dict[str, Any]:
         found = None
         if self.top_substance_content is not None:
             with operation_budget(self.budget(operation)):
-                found = self.top_substance_content(count, substance)
+                found = self.top_substance_content(count, substance, category)
             self.store.checkpoint(operation)
         if found is None:
             raise ApplicationError(
@@ -1201,7 +1282,7 @@ class ConversationService:
                 )
             )
             return self._commit_route(operation, notices)
-        lines = self._content_lines(operation, name, products)
+        lines = self._content_lines(operation, name, products, category)
         if len(products) < count:
             lines.append(
                 tr("conversation.substance_top_available", count=len(products), requested=count)
@@ -1214,13 +1295,23 @@ class ConversationService:
     # product, the label); a number sent afterwards picks one of the products, so they are set here.
     @staticmethod
     def _content_lines(
-        operation: SessionOperation, substance: str, products: list[SubstanceTopProduct]
+        operation: SessionOperation,
+        substance: str,
+        products: list[SubstanceTopProduct],
+        category: HerbCategory | None = None,
     ) -> list[str]:
         operation.snapshot.routing.top_herb_choices = tuple(
             product["latin"] or product["name"] for product in products
         )
         return [
-            tr("conversation.substance_content_title", count=len(products), substance=substance),
+            tr("conversation.substance_content_title", count=len(products), substance=substance)
+            if category is None
+            else tr(
+                "conversation.substance_content_title_category",
+                count=len(products),
+                substance=substance,
+                category=category_labels()[category],
+            ),
             tr("conversation.herb_ranking_selection_hint"),
             "",
             tr("conversation.substance_content_notice"),
@@ -1741,7 +1832,7 @@ class ConversationService:
         lines += self._substance_pair_lines(details)
         if self.top_substance_content is not None:
             with operation_budget(self.budget(operation)):
-                found = self.top_substance_content(MAX_MICROBE_TOP, details["asked"])
+                found = self.top_substance_content(MAX_MICROBE_TOP, details["asked"], None)
             self.store.checkpoint(operation)
             products = found[1] if found is not None else []
             if products:
@@ -1940,10 +2031,18 @@ class ConversationService:
                 operation, decision.top_count, decision.top_microbe, notices
             )
         if decision.top_active_substances and decision.top_count is not None:
-            return self._route_active_substances_top(operation, decision.top_count, notices)
+            if decision.needs_clarification:
+                return self._ask_substances_category(operation, decision.top_count, notices)
+            return self._route_active_substances_top(
+                operation, decision.top_count, decision.top_category, notices
+            )
         if decision.top_substance is not None and decision.top_count is not None:
             return self._route_substance_content_top(
-                operation, decision.top_count, decision.top_substance, notices
+                operation,
+                decision.top_count,
+                decision.top_substance,
+                notices,
+                decision.top_category,
             )
         if decision.top_property is not None and decision.top_count is not None:
             return self._route_substance_top(

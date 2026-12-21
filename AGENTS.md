@@ -436,7 +436,13 @@ aliases for the Windows lock.
   reads `catalog_hash`), so a catalog change outdates it and the next run asks only the changed products.
   In the chat the top by an activity ("top 20 plante antibacteriene") is recognized by
   `explicit_herb_top` only in the full source scope (the administrator) and sets `top_property`; never let
-  the classifier model set it. It is one top over every covered product, never per category. The
+  the classifier model set it. It is one top over every covered product, never per category. The top of the
+  active substances ("top 100 substante active", for everyone, plan 2026-12-21-top-substante-active-pe-categorii)
+  first asks the product category ("Toate" is 1, then `HERB_CATEGORIES`): the question is pending as
+  `MessageRouting.top_active_substances` with `top_clarification` "category", its reply is read only by
+  `explicit_herb_top` (before the products' top branches, whose list is numbered differently), and
+  `MessageClassifier` never tells the model that it is pending. A category limits the products counted and the
+  number sent afterwards (`top_substance_category`); names, activities and grades stay those of the whole run. The
   "Composition" section of a product's dossier is attached when the dossier is read
   (`dossier_composition`, like the warnings), for everyone, with the activity labels only in the full
   scope: a dossier stores none of it, so the substances never outdate the dossiers. Every text that shows this data

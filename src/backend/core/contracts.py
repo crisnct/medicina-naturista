@@ -683,12 +683,15 @@ class ActiveSubstanceCount(TypedDict):
     grades: dict[str, int]
 
 
-# The substances held by the most catalog products, the largest count first; None when no
+# The top of the active substances, over every category (None) or one; None when no substances are
+# published.
+ListActiveSubstancesTop = Callable[[int, HerbCategory | None], list[ActiveSubstanceCount] | None]
+# The top of the catalog products (every category, or one) by their content of one named substance:
+# the substance's display name (None when the run does not know it) and the products; None when no
 # substances are published.
-ListActiveSubstancesTop = Callable[[int], list[ActiveSubstanceCount] | None]
-# The top of the catalog products by their content of one named substance: the substance's display
-# name (None when the run does not know it) and the products; None when no substances are published.
-ListSubstanceContentTop = Callable[[int, str], tuple[str | None, list[SubstanceTopProduct]] | None]
+ListSubstanceContentTop = Callable[
+    [int, str, HerbCategory | None], tuple[str | None, list[SubstanceTopProduct]] | None
+]
 # The chat's answer to a request for the substances level, optionally about a product; None when no
 # substances are published.
 LookupSubstanceKnowledge = Callable[[str | None], str | dict[str, Any] | None]

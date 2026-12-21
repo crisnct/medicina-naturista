@@ -134,6 +134,11 @@ class MessageRouting:
     # The kind (bacterium, fungus, virus) of the antimicrobial formula those substances come from: a
     # number then also lists the microorganisms the formula gave the substance. Empty for a top.
     top_substance_formula: str = ""
+    # The product category the last substances top was limited to (None: every product): a number
+    # then lists the products of that category only.
+    top_substance_category: HerbCategory | None = None
+    # The pending category question is the substances top's, whose list starts with "all".
+    top_active_substances: bool = False
     top_count: int | None = None
     top_category: HerbCategory | None = None
     top_clarification: TopClarification | None = None

@@ -588,11 +588,74 @@ _TOP_SUBSTANCE = re.compile(
 
 
 # "top 100 substante active": the substances the most products hold, for everyone (the user,
-# 2026-12-17). Normalized text.
+# 2026-12-17), optionally "din uleiuri esentiale" / "in essential oils": the product category the
+# top is limited to (plan 2026-12-21-top-substante-active-pe-categorii). Normalized text.
 _TOP_ACTIVE_SUBSTANCES = re.compile(
     r"(?:substante(?:le)?(?: active| bioactive)?|(?:active |bioactive )?substances)"
-    r"(?: din (?:plante|produse))?(?: te rog)?"
+    r"(?: (?:din|in|from)(?: (?:categoria|the category|category))? (?P<scope>.+?))?(?: te rog)?"
 )
+# What names every product, in such a request or in the reply to its question.
+_ALL_SUBSTANCE_SCOPES = frozenset(
+    ("toate", "toate categoriile", "toate produsele", "all", "all categories", "all products")
+)
+
+
+# The decision for the top of the active substances: over every product, over one category, or
+# (`ask`) the question which of them, with the count kept for the reply.
+def _substances_decision(
+    count: int, category: HerbCategory | None = None, *, ask: bool = False
+) -> MessageClassification:
+    return MessageClassification(
+        intent="top_plante",
+        top_count=count,
+        top_category=None if ask else category,
+        top_active_substances=True,
+        top_clarification="category" if ask else None,
+        needs_clarification=ask,
+    )
+
+
+# The request for the top of the active substances a top's subject makes, or None when the subject
+# is something else: without a scope, or with "plante" / "produse" (no category: it may mean the
+# medicinal plants or everything), it asks the category.
+def _top_active_substances(domain: str, count: int) -> MessageClassification | None:
+    match = _TOP_ACTIVE_SUBSTANCES.fullmatch(domain)
+    if match is None:
+        return None
+    scope = match["scope"]
+    if scope is None or scope in {"plante", "plantele", "produse", "produsele"}:
+        return _substances_decision(count, ask=True)
+    if scope in _ALL_SUBSTANCE_SCOPES:
+        return _substances_decision(count)
+    for category, aliases in CATEGORY_ALIASES.items():
+        if scope in aliases:
+            return _substances_decision(count, category)
+    if len(_top_categories(scope)) > 1:
+        return _substances_decision(count, ask=True)
+    return None
+
+
+# The reply to the question which category the top of the active substances is for: the number
+# shown ("Toate" is 1, the categories follow in the catalog's order) or a name. A number outside the
+# list or several categories ask again; None for anything else, which is then a new message.
+def _substances_reply(normalized: str, context: dict[str, object]) -> MessageClassification | None:
+    saved = context.get("top_count")
+    count = saved if type(saved) is int and 1 <= saved <= 10000 else 100
+    if re.fullmatch(r"[+-]?\d+(?:[.,]\d+)?", normalized):
+        selection = int(normalized) if re.fullmatch(r"\d+", normalized) else 0
+        if selection == 1:
+            return _substances_decision(count)
+        if 2 <= selection <= len(HERB_CATEGORIES) + 1:
+            return _substances_decision(count, HERB_CATEGORIES[selection - 2])
+        return _substances_decision(count, ask=True)
+    if re.search(r"\b(top|topul|primele|cele mai)\b", normalized):
+        return None
+    if normalized in _ALL_SUBSTANCE_SCOPES:
+        return _substances_decision(count)
+    categories = _top_categories(normalized)
+    if len(categories) == 1:
+        return _substances_decision(count, next(iter(categories)))
+    return _substances_decision(count, ask=True) if categories else None
 
 
 # The substance a top's subject asks the content of, as written; for everyone (the user,
@@ -636,6 +699,17 @@ def explicit_herb_top(
     ):
         return None
     pending = context.get("pending_clarification") == "top_plante"
+    if (
+        pending
+        and context.get("top_active_substances") is True
+        and context.get("top_clarification") == "category"
+    ):
+        reply = _substances_reply(normalized, context)
+        if reply is not None:
+            return reply
+        # Nothing below may read the reply as one to the products' top question (its list of
+        # categories is numbered differently).
+        pending = False
     if pending and re.fullmatch(r"[+-]?\d+(?:[.,]\d+)?", normalized):
         if context.get("top_clarification") == "category":
             selection = int(normalized) if re.fullmatch(r"\d+", normalized) else 0
@@ -683,15 +757,10 @@ def explicit_herb_top(
         if re.fullmatch(r"[+-]?\d+", raw_count)
         else None
     )
-    if (
-        not for_condition
-        and _TOP_ACTIVE_SUBSTANCES.fullmatch(domain or "")
-        and count is not None
-        and 1 <= count <= 10000
-    ):
-        return MessageClassification(
-            intent="top_plante", top_count=count, top_active_substances=True
-        )
+    if not for_condition and count is not None and 1 <= count <= 10000:
+        substances = _top_active_substances(domain or "", count)
+        if substances is not None:
+            return substances
     substance = None if for_condition else _top_substance(domain or "")
     if substance is not None and count is not None and 1 <= count <= 10000:
         return MessageClassification(intent="top_plante", top_count=count, top_substance=substance)
@@ -946,6 +1015,20 @@ class MessageClassifier:
                     round((time.monotonic() - started) * 1000),
                 )
                 return explicit
+            # The model is never told of the substances top (its prompt does not know it): the
+            # mark is dropped, and a reply the rules did not recognize is a new message for it,
+            # or it could complete a top of products instead.
+            if context.get("top_active_substances") is True:
+                context = {
+                    **context,
+                    "pending_clarification": None,
+                    "top_count": None,
+                    "top_category": None,
+                    "top_clarification": None,
+                }
+            context = {
+                key: value for key, value in context.items() if key != "top_active_substances"
+            }
             catalog = None
             candidates: list[str] = []
             if self.herb_catalog is not None:

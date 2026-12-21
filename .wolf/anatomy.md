@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-21T12:32:44.939Z
-> Files: 1308 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-21T15:35:14.356Z
+> Files: 1310 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -10,11 +10,11 @@
 ## ./
 
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~16005 tok)
+- `AGENTS.md` — AGENTS.md (~16170 tok)
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~6628 tok)
 - `pyproject.toml` — " = ["E402"] (~1115 tok)
-- `README.md` — Project documentation (~85457 tok)
+- `README.md` — Project documentation (~85796 tok)
 - `requirements-kge.txt` — The learned link prediction of the links level (KGE, plan 2026-11-27 6.6), installed in its own (~154 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
 
@@ -292,6 +292,7 @@
 - `2026-12-20-renumerotare-niveluri.md` — Plan: nivelurile de invatare primesc nume fixe si ordinea noua L0-L9 (~3718 tok)
 - `2026-12-21-detalii-despre-substanta.md` — Plan: "Detalii despre <substanta activa>" in chat (~6301 tok)
 - `2026-12-21-note-pe-activitati-substante.md` — Plan: nota (1-10) langa fiecare activitate a unei substante (~4310 tok)
+- `2026-12-21-top-substante-active-pe-categorii.md` — Plan: "Top 100 substante active" intreaba categoria de produse (~5217 tok)
 - `bacterii-patogene-om.jsonl` (~7696 tok)
 - `bacteriofagi-bacterii-tinta.jsonl` — Declares IV (~6838 tok)
 - `bacteriofagi-utili-om.jsonl` (~2367 tok)
@@ -1042,6 +1043,10 @@
 
 - `filtru.py` — Read only: substances that reach 80% of the essential oil of at least one product. (~446 tok)
 
+## aiWork/top-substante-categorii/
+
+- `probe.py` — Read-only probe for the plan 2026-12-21 (the top of the active substances asked per product (~1143 tok)
+
 ## aiWork/translate-baseline/
 
 - `baseline.py` — Throwaway: what the EN index sees of what the RO index sees, on the corpus as it is today. (~1777 tok)
@@ -1323,8 +1328,8 @@
 - `herb_safety_repository.py` — Persist safety generations and validated caches without performing any model or network I/O. (~5302 tok)
 - `herb_safety_validation.py` — Prompt paths and the warnings schema still shared with the association classification. (~871 tok)
 - `herb_safety.py` — Read published safety messages (the model's and the documentary source's); consultation never (~2726 tok)
-- `herb_substance_repository.py` — The substances' storage (migration 095): the cache of the model's answers, the tables of a run (~5835 tok)
-- `herb_substance_view.py` — What the chat shows of the published substances run (plan 2026-12-15): the top of the products (~7452 tok)
+- `herb_substance_repository.py` — The substances' storage (migration 095): the cache of the model's answers, the tables of a run (~5868 tok)
+- `herb_substance_view.py` — What the chat shows of the published substances run (plan 2026-12-15): the top of the products (~7671 tok)
 - `herb_substances.py` — The substances level of the learning: the bioactive substances a model names for a catalog (~7602 tok)
 - `herbs.py` — PostgreSQL plants/products and the strict parser for offline botanical sources. (~3818 tok)
 - `index_constants.py` — Shared compatibility constants for index creation and reading. (~161 tok)
@@ -1381,7 +1386,7 @@
 - `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~11106 tok)
 - `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): the state and the pool. (~6189 tok)
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2953 tok)
-- `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~14825 tok)
+- `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~16059 tok)
 - `microbe_details.py` — What the database holds about one catalog microorganism (plan 2026-12-18-detalii-despre-microorganis (~1325 tok)
 - `microbe_formula.py` — The antimicrobial formula (plan 2026-12-18-formula-antimicrobiana.md, changed by the user on (~4310 tok)
 - `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~11859 tok)
@@ -1467,8 +1472,8 @@
 
 - `admin_notices.py` — Messages the application writes for the admin on its own initiative (plan 2026-11-27, 8.3). (~1557 tok)
 - `consent.py` — Version of the terms and privacy text the consent screen shows, and the proof of each consent. (~185 tok)
-- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~9738 tok)
-- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~34577 tok)
+- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~9759 tok)
+- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~35814 tok)
 - `errors.py` — Stable, non-sensitive application failures translated at the HTTP boundary. (~379 tok)
 - `excerpts.py` — The excerpt of a fragment shown outside the full source scope (plan 2026-12-13, A2). (~1995 tok)
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
@@ -1476,7 +1481,7 @@
 - `ingestion.py` — Rules of the source ingestion (plan 2026-12-14): names and places, a batch's state, the time left. (~6043 tok)
 - `language.py` — Validated languages and isolated execution scopes; no process-wide mutable locale. (~443 tok)
 - `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~20326 tok)
-- `models.py` — Minimal medical context collected before report generation. (~6777 tok)
+- `models.py` — Minimal medical context collected before report generation. (~6875 tok)
 - `operation_context.py` — Propagate a worker's deadline to synchronous I/O without changing public ports. (~2718 tok)
 - `report_batches.py` — Whole-fragment batches and lossless exact deduplication for one report worker. (~1591 tok)
 - `report_feedback.py` — The admin's rating of a published report and the example it may keep, independent of storage. (~1533 tok)
@@ -1485,7 +1490,7 @@
 - `report_models.py` — Supported report choices and their immutable provider routing. (~3488 tok)
 - `score_formula.py` — Operator-supplied arithmetic over named variables (N1/N2/N3 for the product tops, P1/P2/L/V/Q/H/K (~2264 tok)
 - `sessions.py` — Atomic tab lifetimes, operation commits and bounded ephemeral retention. (~17406 tok)
-- `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~23336 tok)
+- `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~23511 tok)
 - `texts.py` — Validated bilingual copy with immutable catalogs selected by execution context. (~1002 tok)
 
 ## src/backend/index_sql/
@@ -1589,8 +1594,8 @@
 ## src/backend/resources/
 
 - `knowledge_node_kinds.ro.txt` — What the names the catalog does not hold are in the graph of level 3 (plan 2026-12-14, 4.1): (~2055 tok)
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~33383 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~34224 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~33643 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~34487 tok)
 
 ## src/backend/web/
 

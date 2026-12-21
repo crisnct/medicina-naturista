@@ -6835,3 +6835,54 @@ description: chronological action log per session, consolidated weekly
 | 14:32 | Edited src/backend/ai/herb_substance_view.py | 3→3 lines | ~60 |
 | 14:32 | Edited src/backend/resources/texts.ro.toml | "### Top {count} substanțe" → "### Top {count} substanțe" | ~25 |
 | 14:32 | Edited src/backend/resources/texts.en.toml | "### Top {count} active su" → "### Top {count} active su" | ~25 |
+
+## Session: 2026-12-21 16:01
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 16:02 | Created aiWork/top-substante-categorii/probe.py | — | ~1143 |
+| 16:08 | Created aiPlans/2026-12-21-top-substante-active-pe-categorii.md | — | ~5493 |
+| 16:08 | Edited aiPlans/2026-12-21-top-substante-active-pe-categorii.md | 2→2 lines | ~13 |
+| 16:09 | Edited aiPlans/2026-12-21-top-substante-active-pe-categorii.md | 2→3 lines | ~61 |
+
+## Session: 2026-12-21 16:10
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 16:12 | Edited src/backend/ai/herb_substance_repository.py | modified substance_products() | ~211 |
+| 16:12 | Edited src/backend/ai/herb_substance_repository.py | 4→5 lines | ~54 |
+| 16:12 | Edited src/backend/ai/herb_substance_view.py | inline fix | ~24 |
+| 16:13 | Edited src/backend/ai/herb_substance_view.py | modified list_substance_content_top() | ~246 |
+| 16:13 | Edited src/backend/ai/herb_substance_view.py | 2→4 lines | ~40 |
+| 16:13 | Edited src/backend/ai/herb_substance_view.py | modified list_active_substances_top() | ~185 |
+| 16:13 | Edited src/backend/ai/herb_substance_view.py | 3→4 lines | ~66 |
+| 16:13 | Edited src/backend/core/contracts.py | 6→9 lines | ~161 |
+| 16:13 | Edited src/backend/core/conversation.py | inline fix | ~18 |
+| 16:13 | Edited src/backend/core/conversation.py | inline fix | ~22 |
+| 16:13 | Edited src/backend/core/conversation.py | inline fix | ~26 |
+| 16:21 | Edited src/backend/ai/message_classification.py | modified _substances_decision() | ~998 |
+| 16:21 | Edited src/backend/ai/message_classification.py | added 1 condition(s) | ~160 |
+| 16:21 | Edited src/backend/ai/message_classification.py | 10→5 lines | ~78 |
+| 16:21 | Edited src/backend/ai/message_classification.py | modified top() | ~218 |
+| 16:21 | Edited src/backend/core/models.py | modified to() | ~116 |
+| 16:22 | Edited src/backend/core/conversation.py | 2→4 lines | ~74 |
+| 16:22 | Edited src/backend/core/conversation.py | 3→5 lines | ~90 |
+| 16:22 | Edited src/backend/core/conversation.py | 5→6 lines | ~105 |
+| 16:22 | Edited src/backend/core/conversation.py | 5→6 lines | ~96 |
+| 16:22 | Edited src/backend/core/conversation.py | 3→5 lines | ~58 |
+| 16:22 | Edited src/backend/core/conversation.py | modified _ask_substances_category() | ~1354 |
+| 16:22 | Edited src/backend/core/conversation.py | modified _route_substance_content_top() | ~161 |
+| 16:22 | Edited src/backend/core/conversation.py | 2→2 lines | ~31 |
+| 16:22 | Edited src/backend/core/conversation.py | modified _content_lines() | ~204 |
+| 16:22 | Edited src/backend/core/conversation.py | expanded (+8 lines) | ~194 |
+| 16:22 | Edited src/backend/core/conversation.py | 1→6 lines | ~35 |
+| 16:22 | Edited src/backend/core/conversation.py | added 1 import(s) | ~40 |
+| 16:22 | Edited src/backend/core/conversation.py | 1→3 lines | ~50 |
+| 16:23 | Edited README.md | 3→4 lines | ~400 |
+| 16:23 | Edited AGENTS.md | modified category() | ~207 |
+| 16:23 | Edited aiPlans/2026-12-21-top-substante-active-pe-categorii.md | 2→3 lines | ~81 |
+| 16:24 | Edited aiPlans/2026-12-21-top-substante-active-pe-categorii.md | eugenol() → cinamaldehida() | ~69 |
+| 16:28 | Edited src/backend/core/text_contract.py | expanded (+8 lines) | ~186 |
+| 16:29 | Edited aiPlans/2026-12-21-top-substante-active-pe-categorii.md | 3→2 lines | ~49 |
+| 17:35 | Edited src/backend/resources/texts.ro.toml | "{position}. {name} · {cat" → "{position}. **{name}** · " | ~22 |
+| 17:35 | Edited src/backend/resources/texts.en.toml | "{position}. {name} · {cat" → "{position}. **{name}** · " | ~22 |

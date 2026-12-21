@@ -46,7 +46,7 @@ from backend.core.contracts import (
     SubstanceTopSubstance,
 )
 from backend.core.errors import ApplicationError
-from backend.core.herb_categories import HerbCategory, TopProperty
+from backend.core.herb_categories import HERB_CATEGORIES, HerbCategory, TopProperty
 from backend.core.language import current_language
 from backend.core.operation_context import remaining_timeout
 from backend.core.source_scope import restricted
@@ -233,15 +233,18 @@ def _content_order(row: ActivityRow) -> tuple[float]:
     return (-central_amount(row.percent_min, row.percent_max),)
 
 
-# The products holding most of one substance, over every category, with the substance's display
-# name, by the largest central amount; those only one answer named are marked "1 din 2" (the user,
-# 2026-12-18). The name is None when the run does not know the substance, the list empty when no
-# product holds it; the whole result None when no substances run is published. For everyone.
+# The products holding most of one substance, over every category or only those of `category` (plan
+# 2026-12-21-top-substante-active-pe-categorii), with the substance's display name, by the largest
+# central amount; those only one answer named are marked "1 din 2" (the user, 2026-12-18). The name
+# is None when the run does not know the substance, the list empty when no such product holds it; the
+# whole result None when no substances run is published. For everyone.
 def list_substance_content_top(
-    count: int, substance: str
+    count: int, substance: str, category: HerbCategory | None = None
 ) -> tuple[str | None, list[SubstanceTopProduct]] | None:
     if type(count) is not int or not 1 <= count <= 10000:
         raise ValueError("INVALID_HERB_TOP_COUNT")
+    if category is not None and category not in HERB_CATEGORIES:
+        raise ValueError("INVALID_HERB_TOP_CATEGORY")
     try:
         with (
             db.get_pool().connection(timeout=remaining_timeout(5.0)) as connection,
@@ -263,6 +266,8 @@ def list_substance_content_top(
     # Two spellings of one substance may hold the same product: the larger amount counts.
     best: dict[int, ActivityRow] = {}
     for row in rows:
+        if category is not None and row.category != category:
+            continue
         held = best.get(row.herb_id)
         if held is None or _content_order(row) < _content_order(held):
             best[row.herb_id] = row
@@ -276,11 +281,16 @@ def list_substance_content_top(
 # 2026-12-17): every product that holds the substance counts, whether one answer of the model or
 # both named it (the user, 2026-12-18), and the spellings of one substance ("quercetin", a
 # misspelled "quercein") are one. In the full source scope the largest sum of grades comes first,
-# then the largest count; otherwise the largest count. None when no substances run is published.
-# For everyone.
-def list_active_substances_top(count: int) -> list[ActiveSubstanceCount] | None:
+# then the largest count; otherwise the largest count. With `category` only its products are counted
+# and only its substances listed; names, activities and grades stay those of the whole run, so a
+# substance reads the same in every top. None when no substances run is published. For everyone.
+def list_active_substances_top(
+    count: int, category: HerbCategory | None = None
+) -> list[ActiveSubstanceCount] | None:
     if type(count) is not int or not 1 <= count <= 10000:
         raise ValueError("INVALID_HERB_TOP_COUNT")
+    if category is not None and category not in HERB_CATEGORIES:
+        raise ValueError("INVALID_HERB_TOP_CATEGORY")
     try:
         with (
             db.get_pool().connection(timeout=remaining_timeout(5.0)) as connection,
@@ -303,9 +313,10 @@ def list_active_substances_top(count: int) -> list[ActiveSubstanceCount] | None:
     stored: dict[str, set[str]] = {}
     # A group takes the highest grade of its spellings, like the union of their activities.
     graded: dict[str, dict[str, int]] = {}
-    for key, name_en, name_ro, herb_id, activities in pairs:
+    for key, name_en, name_ro, herb_id, activities, held_category in pairs:
         group = _stem(_normalize(key))
-        products.setdefault(group, set()).add(herb_id)
+        if category is None or held_category == category:
+            products.setdefault(group, set()).add(herb_id)
         stored.setdefault(group, set()).update(activities)
         for activity in activities:
             grade = grades.get((key, activity))
