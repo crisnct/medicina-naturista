@@ -40,12 +40,14 @@ from backend.core.learning import (
     DREAMS_LEVEL,
     FACTS_LEVEL,
     INDEX_LEVEL,
+    LEVEL_ORDER,
     LINKS_LEVEL,
     MICROBES_LEVEL,
     POSITIVE_LEVEL,
     SAFETY_LEVEL,
     SUBSTANCES_LEVEL,
     THEMES_LEVEL,
+    Level,
 )
 from backend.core.source_scope import restricted
 
@@ -161,13 +163,13 @@ def explicit_remedy_request(message: str) -> MessageClassification | None:
 
 @dataclass(frozen=True)
 class KnowledgeRequest:
-    level: int
+    level: Level
     # The optional "about <subject>" part, normalized; recognized later against the catalogs.
     subject: str | None = None
 
 
 # The levels by the names a message may call them, in either language (normalized: no diacritics).
-_LEVEL_NAMES = {
+_LEVEL_NAMES: dict[str, Level] = {
     **dict.fromkeys(("index", "indexul", "indexului"), INDEX_LEVEL),
     **dict.fromkeys(("clasamente", "clasamentele", "clasamentelor", "rankings"), POSITIVE_LEVEL),
     **dict.fromkeys(("siguranta", "sigurantei", "safety"), SAFETY_LEVEL),
@@ -194,27 +196,27 @@ _KNOWLEDGE_PATTERNS = (
         r"|doresc|vreau sa vad) )?"
         r"(?:(?:toate )?(?P<knowledge>cunostintele|cunostinte)"
         r"(?: (?:de pe|de la|din|pe|la|de))? )?"
-        r"(?:(?P<word>nivelul|nivelului|nivel|level) (?:l?(?P<level>[0-9])|(?P<name>"
+        r"(?:(?P<word>nivelul|nivelului|nivel|level) (?:l?(?P<level>[0-9]{1,2})|(?P<name>"
         + _NAMES
         + r"))"
-        r"|l(?P<short>[0-9])|(?P<bare>" + _NAMES + r"))"
+        r"|l(?P<short>[0-9]{1,2})|(?P<bare>" + _NAMES + r"))"
         r"(?: (?:despre|pentru|legate de|privind|cu privire la) (?P<subject>.+))?"
     ),
     re.compile(
         r"(?:please )?"
         r"(?:(?:show me|give me|show|list|display|i want|i d like) )?"
         r"(?:(?:all )?(?:the )?(?P<knowledge>knowledge)(?: (?:on|from|at|of|in))?(?: the)? )?"
-        r"(?:(?P<word>level) (?:l?(?P<level>[0-9])|(?P<name>" + _NAMES + r"))"
+        r"(?:(?P<word>level) (?:l?(?P<level>[0-9]{1,2})|(?P<name>" + _NAMES + r"))"
         r"|(?:the )?(?P<named>" + _NAMES + r") (?P<word_after>level)"
-        r"|l(?P<short>[0-9])|(?P<bare>" + _NAMES + r"))(?: knowledge)?"
+        r"|l(?P<short>[0-9]{1,2})|(?P<bare>" + _NAMES + r"))(?: knowledge)?"
         r"(?: (?:about|on|for|regarding|related to) (?P<subject>.+))?"
     ),
 )
 
 
 # "Da-mi cunostintele de pe nivelul fapte despre gastrita", "nivelul L5" or "knowledge level 4":
-# the level, by its name or its number, and the optional subject, read locally in either language,
-# without the model. The microbes (the microorganisms of the substances) are the administrator's:
+# the level, by its name or the number it is shown with (its place in LEVEL_ORDER), and the optional
+# subject, read locally in either language, without the model. The microbes (the microorganisms of the substances) are the administrator's:
 # for everyone else the message is no request and goes on as before.
 def explicit_knowledge_request(message: str) -> KnowledgeRequest | None:
     normalized = _normalize(message)
@@ -226,7 +228,13 @@ def explicit_knowledge_request(message: str) -> KnowledgeRequest | None:
         if not (groups["knowledge"] or groups["word"] or groups.get("word_after")):
             continue
         name = groups["name"] or groups.get("named") or groups["bare"]
-        level = _LEVEL_NAMES[name] if name else int(groups["level"] or groups["short"])
+        if name:
+            level = _LEVEL_NAMES[name]
+        else:
+            number = int(groups["level"] or groups["short"])
+            if number >= len(LEVEL_ORDER):
+                continue
+            level = LEVEL_ORDER[number]
         if level == MICROBES_LEVEL and restricted():
             return None
         return KnowledgeRequest(level, groups["subject"] or None)

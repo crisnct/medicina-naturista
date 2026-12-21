@@ -28,10 +28,12 @@ from backend.core.errors import ApplicationError
 from backend.core.language import RANKING_LANGUAGE, language_scope
 from backend.core.learning import (
     FACTS_LEVEL,
-    IMPLEMENTED_LEVELS,
+    LEVEL_ORDER,
     IndexChanges,
     LearningSnapshot,
+    Level,
     dataset_size,
+    stored_level,
 )
 from backend.core.texts import tr
 
@@ -59,7 +61,7 @@ _SPEED_SQL = (
 class PostgresLearningSnapshot:
     pool: Callable[[], ConnectionPool]
     # The configured model of each level, for the speed of its previous run.
-    models: Mapping[int, str]
+    models: Mapping[Level, str]
 
     # Any database failure, a schema without migration 047 included, is one "unavailable" for the
     # admin; the log has its type.
@@ -95,8 +97,8 @@ class PostgresLearningSnapshot:
                 "SELECT EXISTS (SELECT 1 FROM sync_metadata WHERE key = %s)",
                 (index_constants.PUBLICATION_MARKER_KEY,),
             ).fetchone()
-            speeds: dict[int, float] = {}
-            for level in IMPLEMENTED_LEVELS:
+            speeds: dict[Level, float] = {}
+            for level in LEVEL_ORDER:
                 row = connection.execute(_SPEED_SQL, (level, self.models[level])).fetchone()
                 if row and row[0] and row[0] > 0:
                     speeds[level] = float(row[0])
@@ -125,14 +127,15 @@ class PostgresLearningSnapshot:
                 drift = published_drift(connection)
             # Euro paid to the cloud model (migration 104), per level over all the runs and per
             # run; rows still without a rate add nothing yet.
-            costs: dict[int, Decimal] = {}
+            costs: dict[Level, Decimal] = {}
             run_costs: dict[int, Decimal] = {}
-            for level, run_id, total in connection.execute(
+            for stored, run_id, total in connection.execute(
                 "SELECT level, run_id, sum(cost_eur) FROM knowledge_cloud_costs "
                 "GROUP BY level, run_id"
             ):
                 paid = Decimal(total or 0)
-                costs[int(level)] = costs.get(int(level), Decimal(0)) + paid
+                payer = stored_level(stored)
+                costs[payer] = costs.get(payer, Decimal(0)) + paid
                 run_costs[int(run_id)] = paid
         return LearningSnapshot(
             latest,

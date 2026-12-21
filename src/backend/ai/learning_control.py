@@ -53,13 +53,17 @@ from backend.core.learning import (
     BuildJobs,
     EmbedLoadState,
     GenerationState,
+    Job,
     LearningNotice,
     LearningSnapshot,
     LearningState,
+    Level,
     dataset_totals,
     learning_eta,
     learning_in_progress,
     learning_state,
+    level_number,
+    lower_level_required,
     notice_activity,
     plan_pool,
     published_levels,
@@ -201,7 +205,7 @@ class EmbedMeter:
         }
 
 
-def knowledge_models(settings: Settings) -> dict[int, str]:
+def knowledge_models(settings: Settings) -> dict[Level, str]:
     return {
         INDEX_LEVEL: index_model(),
         POSITIVE_LEVEL: positive_model(settings),
@@ -241,7 +245,7 @@ class LearningControl:
     # The substances' hash covers the catalog products they ask about, and the microbes' the
     # microorganism catalog they match names to, which only the snapshot knows; with a catalog that
     # cannot be read it stays unknown and is not compared.
-    def _prompts(self, snapshot: LearningSnapshot) -> dict[tuple[int, str], str]:
+    def _prompts(self, snapshot: LearningSnapshot) -> dict[tuple[Level, str], str]:
         catalog = snapshot.substances_catalog
         microbes = snapshot.microbe_catalog
         return {
@@ -313,7 +317,7 @@ class LearningControl:
                     state = self._state(snapshot, jobs)
                     notice["etaSeconds"] = learning_eta(state)
                     notice["activity"] = notice_activity(snapshot, state)
-                    notice["queue"] = state["queue"]
+                    notice["queue"] = [level_number(level) for level in state["queue"]]
             except Exception:
                 logger.warning("learning_notice_unavailable", exc_info=True)
                 notice = {
@@ -395,18 +399,18 @@ class LearningControl:
                 "KNOWLEDGE_BUILD_RUNNING", tr("errors.knowledge_build_running"), 409
             )
 
-    # The levels join the admin's pool; they run only while the pool is on. A level whose lower level
-    # is neither published nor in the pool needs include_lower, and the facts need confirm_removal
+    # The levels join the admin's pool; they run only while the pool is on. A level that reads one
+    # neither published nor in the pool needs include_lower, and the facts need confirm_removal
     # when it would withdraw the sources of over a fifth of its fragments (an interrupted reindex must
     # not empty the knowledge's sources). `sizes` are the dataset sizes the admin chose per level: the
     # levels that join keep theirs (a lower level added by include_lower included), and one not below
     # the level's total means all its data.
     def add(
         self,
-        levels: Sequence[int],
+        levels: Sequence[Job],
         include_lower: bool,
         confirm_removal: bool,
-        sizes: Mapping[int, int],
+        sizes: Mapping[Job, int],
         ranking: str,
     ) -> LearningState:
         runtime = self._require_runtime()
@@ -446,7 +450,10 @@ class LearningControl:
         runtime = self._require_runtime()
         snapshot = self._snapshot()
         self._require_no_other_build(snapshot, self._agent_jobs(runtime))
-        plan_pool((SAFETY_LEVEL,), False, published_levels(snapshot, self._languages), ())
+        published = published_levels(snapshot, self._languages)
+        for lower in (POSITIVE_LEVEL, INDEX_LEVEL):
+            if lower not in published:
+                raise lower_level_required(SAFETY_LEVEL, lower)
         runtime.start_knowledge((), caution=True)
         self._notice = None
         return self.state()
@@ -472,7 +479,7 @@ class LearningControl:
 
     # Levels taken out of the pool; the one at work, when named, stops and the next one starts. None:
     # every level that waits.
-    def remove(self, levels: Sequence[int] | None) -> LearningState:
+    def remove(self, levels: Sequence[Job] | None) -> LearningState:
         self._require_runtime().unpool_knowledge(levels)
         self._notice = None
         return self.state()

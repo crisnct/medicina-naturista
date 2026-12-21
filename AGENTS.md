@@ -248,10 +248,11 @@ aliases for the Windows lock.
 - Safety messages from a documentary source (plan 2026-12-09, migrations `065`, `066`): `herb_safety_source_messages` (RO + EN text, `source` = the file name) belongs to no safety lists generation, so a new run keeps it and `assert_integrity` never sees it. Every reader goes through `herb_safety.MESSAGES_SQL` (the active generation's messages `UNION ALL` the table's view by language), so the source messages show only while the language's generation is `ready` and current; each message carries `origin` `model` or `source`, and the report, the dossiers and the links' conflicts label the source ones as such, never as model knowledge. A migration that adds source messages must find each target product exactly once or write nothing.
 - Levels are named, never numbered (plan 2026-12-20): the index, the rankings, the safety lists, the substances,
   the microbes, the facts, the dossiers, the themes, the links (hypotheses of the discovery), the dreams (free
-  hypotheses), and the formula's job (the search formula's evaluation). Their numbers live only in `core.learning`'s
-  constants and their copy in `scripts/llm_host_agent.py`; the README's table of the levels is the one place that
-  lists them, and `.claude/rules/learning-levels.md` the exceptions. The levels run, and a start chains them, in
-  `core.learning.LEVEL_ORDER` (repeated in `scripts/llm_host_agent.py`), never by number. A run names the runs it
+  hypotheses), and the formula's job (the search formula's evaluation). The name is the level's identity in the code, the
+  database, the API and `build_knowledge --level`; the number the interface shows is its place in
+  `core.learning.LEVEL_ORDER` (repeated in `scripts/llm_host_agent.py`), computed by `level_number` and never stored.
+  `.claude/rules/learning-levels.md` has the exceptions and how to add a level. The levels run in that order; a start asks for the
+  levels a level reads (`DEPENDENCIES`), not for its neighbour. A run names the runs it
   was built on by the counters `facts_run_id`, `dossiers_run_id`, `themes_run_id`, `links_run_id` and
   `substances_run_id`. The product tops' variables are N1, N2, N3.
 - Multilevel knowledge (migration `047`): `KNOWLEDGE_FACTS_MODEL`, `KNOWLEDGE_DOSSIERS_MODEL`, `KNOWLEDGE_THEMES_MODEL`,

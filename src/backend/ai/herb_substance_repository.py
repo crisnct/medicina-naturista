@@ -31,7 +31,7 @@ from backend.ai.herb_substances import (
 )
 from backend.ai.herbs import Herb
 from backend.core.language import RANKING_LANGUAGE
-from backend.core.learning import FACTS_LEVEL, SUBSTANCES_LEVEL
+from backend.core.learning import FACTS_LEVEL, SUBSTANCES_LEVEL, Level
 
 # One cached answer: (cache key, kind, subject, sample, response).
 CachedAnswer = tuple[str, str, str, int, dict[str, Any]]
@@ -361,7 +361,7 @@ class SubstanceRepository:
     # `cost_eur` are None while no rate could be read, and `fill_missing_euro` completes them later.
     def save_cost(
         self,
-        level: int,
+        level: Level,
         run_id: int,
         model: str,
         sent_utc: datetime,

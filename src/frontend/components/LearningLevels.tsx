@@ -265,8 +265,8 @@ function LastRun({ view, pool }: { view: LevelView; pool: Pool }) {
 // What the next run takes: the dataset size and, on the links, what ranks their hypotheses. A level in the
 // pool keeps what it was added with.
 function NextRun({ view, pool }: { view: LevelView; pool: Pool }) {
-  const { dataset, implemented } = view.level;
-  if (!implemented || dataset === undefined) return null;
+  const { dataset } = view.level;
+  if (dataset === undefined) return null;
   const locked = view.place > 0 || view.working;
   const size = nextSize(view, pool.choices);
   // A level added on a size the column no longer offers (the total shrank) still shows its size.
@@ -313,7 +313,7 @@ function PoolCommand({ view, pool }: { view: LevelView; pool: Pool }) {
   }
   return (
     <button type="button" className={`admin-button${toneOf(view) === "old" ? " admin-button-solid" : ""}`}
-      disabled={!pool.ready || !view.level.implemented} aria-label={tr("interface.learning_pool_add_label", { level })}
+      disabled={!pool.ready} aria-label={tr("interface.learning_pool_add_label", { level })}
       onClick={() => pool.add([view.id])}>{tr("interface.learning_pool_add")}</button>
   );
 }

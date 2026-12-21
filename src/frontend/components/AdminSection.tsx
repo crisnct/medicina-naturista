@@ -33,7 +33,7 @@ export function AdminSection({ state }: { state: LocalModelsState }) {
   const sourcesStatus = sources.data?.batch?.status;
   const sourcesWorking = sourcesStatus === "uploading" || sourcesStatus === "running" || sourcesStatus === "stopping";
   const failed = !pageOpen && (learningFailed(learning.data) || sourcesFailed(sources.data));
-  const active = tone?.tone ?? (sourcesWorking ? "l0" : null);
+  const active = tone?.tone ?? (sourcesWorking ? "index" : null);
   const open = (event: MouseEvent<HTMLAnchorElement>) => {
     // A plain click opens the page's tab or brings it back; any other click is the browser's.
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

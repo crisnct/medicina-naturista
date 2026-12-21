@@ -12,10 +12,15 @@ paths:
 # Learning levels
 
 - **Never write a level's number in code, texts or documentation: name it** (the index, the rankings, the safety
-  lists, the substances, the microbes, the facts, the dossiers, the themes, the links, the dreams). The numbers live
-  only in `core.learning`'s constants and in their copy in `scripts/llm_host_agent.py` (the agent imports nothing of
-  the application): change both together. The README's table of the levels is the one place that lists them with
-  their number (plan 2026-12-20, renumbering).
+  lists, the substances, the microbes, the facts, the dossiers, the themes, the links, the dreams). The name
+  (`core.learning.Level`) is the level's identity in the code, the database (text columns since migration `112`), the
+  API and `build_knowledge --level`, and it never changes. The number shown is its place in `LEVEL_ORDER`, computed by
+  `level_number` and sent beside the name: never store it, compare it or write it (plan 2026-12-20, renumbering).
+- Adding a level between two others: its name in `Level` and its place in `LEVEL_ORDER`, and in the copy of
+  `scripts/llm_host_agent.py`; what it reads in `DEPENDENCIES`, and it in those of the levels that will read it; its build,
+  tables and model setting; its texts (`learning_level_<name>`, `learning_now_level_<name>`,
+  `learning_dataset_units_<name>`), icon, units and phases, and its name in `src/frontend/lib/levels.ts`. The levels after
+  it show another number by themselves; nothing is migrated, renamed or outdated but the levels that start to read it.
 - The closed list of exceptions, which keep an old number on purpose:
   - the comments of the four consolidation lists (`resources/knowledge_node_kinds`, `knowledge_property_vocabulary`,
     `knowledge_term_catalog`, `knowledge_term_synonyms`, `.ro.txt`): their whole text is part of the facts' hash;
@@ -50,8 +55,9 @@ paths:
 - Full runs start from the administration page's execution pool or its host-agent API, never with `build_knowledge` by hand.
   `--sample N` probes are allowed.
 - The levels run in `core.learning.LEVEL_ORDER` (the substances after the safety lists, then the microbes, then the
-  facts and the levels built on them), repeated in `scripts/llm_host_agent.py`: change both together, and never order
-  levels by their number. The search formula's job is `FORMULA_LEVEL`, higher than every level.
+  facts and the levels built on them), repeated in `scripts/llm_host_agent.py`: change both together. A start asks for
+  the levels a level reads (`DEPENDENCIES`) and for a complete index, not for its neighbour in the order. The search
+  formula's job is `FORMULA_LEVEL`, after every level.
 - The substances and the microbes are the only levels that ask a cloud model; they may be told catalog names only (the
   microbes: the English names of the published substances and the names and kinds of the catalog's bacteria, fungi
   and viruses, nothing else), never text of the corpus. The microbes' second pass (per microorganism, migration `105`)

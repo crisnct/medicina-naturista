@@ -49,11 +49,13 @@ from backend.core.errors import ApplicationError
 from backend.core.language import Language, current_language
 from backend.core.learning import (
     INDEX_LEVEL,
-    LEVEL_ORDER,
     LINKS_LEVEL,
     LOOP_LEVEL,
     POSITIVE_LEVEL,
     SAFETY_LEVEL,
+    Level,
+    level_number,
+    stored_level,
 )
 from backend.core.operation_context import checkpoint
 from backend.core.source_scope import restricted, visible_sql
@@ -141,7 +143,7 @@ class KnowledgeFragment(TypedDict):
 
 
 class KnowledgeItemsPage(TypedDict):
-    level: int
+    level: Level
     version: str
     total: int
     nextOffset: int | None
@@ -157,13 +159,15 @@ class KnowledgeSourcesPage(TypedDict):
 
 
 class KnowledgeLevelCount(TypedDict):
-    level: int
+    level: Level
+    # The number the level is shown with.
+    number: int
     count: int
 
 
 class KnowledgeAncestorsPage(TypedDict):
     itemId: int
-    level: int | None
+    level: Level | None
     levels: list[KnowledgeLevelCount]
     total: int
     nextOffset: int | None
@@ -224,7 +228,7 @@ def _begin(connection: Connection) -> None:
 
 # The published run of a level; none in a language the knowledge is not built in (English unless
 # KNOWLEDGE_ENGLISH_ENABLED), even if one was published while it was.
-def _active_run(connection: Connection, language: str, level: int) -> tuple[Any, ...] | None:
+def _active_run(connection: Connection, language: str, level: Level) -> tuple[Any, ...] | None:
     if language not in knowledge_languages(settings):
         return None
     return connection.execute(
@@ -253,7 +257,7 @@ def _visible_item_sql(item: str = "i") -> str:
     )
 
 
-def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOverview:
+def knowledge_overview(level: Level, subject_text: str | None) -> KnowledgeOverview:
     language = current_language()
     try:
         with index_reader() as (connection, metadata):
@@ -270,7 +274,8 @@ def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOvervie
                 assert row is not None
                 return {
                     "status": "ready",
-                    "level": 0,
+                    "level": level,
+                    "number": level_number(level),
                     "version": metadata.index_generation,
                     "itemsCount": int(row[0]),
                     "publishedUtc": None,
@@ -325,6 +330,7 @@ def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOvervie
             return {
                 "status": "ready",
                 "level": level,
+                "number": level_number(level),
                 "version": str(run[0]),
                 "itemsCount": counted,
                 "publishedUtc": run[2].isoformat() if run[2] else None,
@@ -561,7 +567,7 @@ WHERE i.run_id = %(run_id)s
 
 def _items_page(
     connection: Connection,
-    level: int,
+    level: Level,
     version: str,
     offset: int,
     kind: KnowledgeKind | None,
@@ -710,7 +716,7 @@ def _fragments_page(
             }
         )
     return {
-        "level": 0,
+        "level": INDEX_LEVEL,
         "version": version,
         "total": total,
         "nextOffset": offset + len(rows) if rows and offset + len(rows) < total else None,
@@ -719,7 +725,7 @@ def _fragments_page(
 
 
 def knowledge_page(
-    level: int,
+    level: Level,
     version: str,
     *,
     offset: int = 0,
@@ -753,7 +759,7 @@ def knowledge_page(
 
 # The item, when its run is still published in the current language: (level, kind, attributes). An
 # item the request may not see answers like one that does not exist.
-def _published_item(connection: Connection, item_id: int) -> tuple[int, str, dict[str, Any]]:
+def _published_item(connection: Connection, item_id: int) -> tuple[Level, str, dict[str, Any]]:
     if current_language() not in knowledge_languages(settings):
         raise stale()
     row = connection.execute(
@@ -766,7 +772,7 @@ def _published_item(connection: Connection, item_id: int) -> tuple[int, str, dic
     ).fetchone()
     if row is None:
         raise stale()
-    return int(row[0]), str(row[1]), dict(row[2])
+    return stored_level(row[0]), str(row[1]), dict(row[2])
 
 
 # The quotes to mark in a source fragment: the passages the item cites that stand in it (`linked`,
@@ -880,15 +886,15 @@ def knowledge_sources(item_id: int, *, offset: int = 0) -> KnowledgeSourcesPage:
 
 
 def knowledge_ancestors(
-    item_id: int, *, level: int | None = None, offset: int = 0
+    item_id: int, *, level: Level | None = None, offset: int = 0
 ) -> KnowledgeAncestorsPage:
     try:
         with index_reader() as (connection, _):
             _begin(connection)
             item_level, _, _ = _published_item(connection, item_id)
             levels: list[KnowledgeLevelCount] = [
-                {"level": int(found), "count": int(count)}
-                for found, count in connection.execute(
+                {"level": found, "number": level_number(found), "count": int(count)}
+                for stored, count in connection.execute(
                     f"""
                     SELECT a.ancestor_level, count(*) FROM knowledge_item_ancestors a
                     JOIN knowledge_items i ON i.item_id = a.ancestor_item_id
@@ -897,15 +903,14 @@ def knowledge_ancestors(
                     """,
                     (item_id,),
                 ).fetchall()
+                for found in (stored_level(stored),)
             ]
             # The closest level first, by LEVEL_ORDER: the level just below opens first (a dossier
             # shows its facts).
-            levels.sort(key=lambda entry: LEVEL_ORDER.index(entry["level"]), reverse=True)
+            levels.sort(key=lambda entry: entry["number"], reverse=True)
             if level is None:
-                place = LEVEL_ORDER.index(item_level)
-                below = [
-                    entry["level"] for entry in levels if LEVEL_ORDER.index(entry["level"]) < place
-                ]
+                place = level_number(item_level)
+                below = [entry["level"] for entry in levels if entry["number"] < place]
                 level = below[0] if below else None
             total = next((entry["count"] for entry in levels if entry["level"] == level), 0)
             rows = (

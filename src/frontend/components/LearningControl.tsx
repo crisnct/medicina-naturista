@@ -4,7 +4,7 @@ import type {
   LearningDatasetOption, LearningDatasetState, LearningFormulaState, LearningLevelState, LearningLevelStatus,
   LearningOutdatedReason, LearningState,
 } from "../api/types";
-import { FORMULA_LEVEL, LEVEL, LEVEL_ORDER, LOOP_LEVEL, levelName } from "../lib/levels";
+import { FORMULA_LEVEL, isJob, type JobName, LEVEL, LOOP_LEVEL } from "../lib/levels";
 import { locale, tr } from "../lib/texts";
 import type { ErrorView } from "./LearningErrorDialog";
 
@@ -14,7 +14,6 @@ export { FORMULA_LEVEL, LOOP_LEVEL };
 // Administration section share: the levels' names, states, dataset sizes and progress.
 
 export const STATUS_LABELS = {
-  not_implemented: "interface.learning_status_not_implemented",
   running: "interface.learning_status_running",
   stopping: "interface.learning_status_stopping",
   paused_for_report: "interface.learning_status_paused_for_report",
@@ -71,7 +70,7 @@ const PHASE_UNITS = {
   activities: "interface.learning_units_substances",
 } as const;
 // The unit a level counts, when it is not fragments.
-const LEVEL_UNITS: Partial<Record<number,
+const LEVEL_UNITS: Partial<Record<JobName,
   "interface.learning_units_dossiers" | "interface.learning_units_themes" | "interface.learning_units_candidates"
   | "interface.learning_units_files" | "interface.learning_units_requests" | "interface.learning_units_products"
   | "interface.learning_units_substances" | "interface.learning_units_substances_microorganisms">> = {
@@ -100,7 +99,7 @@ type UnitKey =
   | "interface.learning_units_epochs" | "interface.learning_units_candidates" | "interface.learning_units"
   | "interface.learning_units_edges" | "interface.learning_units_hidden_sets"
   | "interface.learning_units_checked" | "interface.learning_units_items";
-const PREPARATION_STEPS: Record<number, Record<string, StepKey>> = {
+const PREPARATION_STEPS: Partial<Record<JobName,Record<string, StepKey>>> = {
   [LEVEL.dossiers]: {
     facts: "interface.learning_preparing_facts",
     conditions: "interface.learning_preparing_conditions",
@@ -119,7 +118,7 @@ const PREPARATION_STEPS: Record<number, Record<string, StepKey>> = {
     candidates: "interface.learning_preparing_candidates",
   },
 };
-const PREPARATION_UNITS: Record<number, Record<string, UnitKey>> = {
+const PREPARATION_UNITS: Partial<Record<JobName, Record<string, UnitKey>>> = {
   [LEVEL.dossiers]: {
     conditions: "interface.learning_units_conditions", products: "interface.learning_units_products",
   },
@@ -138,11 +137,11 @@ const PREPARATION_UNITS: Record<number, Record<string, UnitKey>> = {
   },
 };
 // The later phases that count their work like a step (currentTask keeps them phases).
-const COUNTED_PHASE_UNITS: Record<number, Record<string, UnitKey>> = {
+const COUNTED_PHASE_UNITS: Partial<Record<JobName, Record<string, UnitKey>>> = {
   [LEVEL.links]: { deriving: "interface.learning_units_items" },
 };
 // The phases a level goes through after its preparation steps, in the order its build runs them.
-const LATER_PHASES: Record<number, string[]> = {
+const LATER_PHASES: Record<JobName, string[]> = {
   [LEVEL.index]: ["indexing"],
   [LEVEL.rankings]: ["classifying", "scores"],
   [LEVEL.safety]: ["safety"],
@@ -160,17 +159,16 @@ const PREPARING = new Set(["preparing", "grouping", "discovering"]);
 // A level whose build process exists.
 const WORKING = new Set(["running", "stopping", "paused_for_report"]);
 export const SAFETY_LEVEL = LEVEL.safety;
-// The name of a level in its text key; a number no level has (none is sent) reads as the index.
-const nameOf = (level: number) => levelName(level) ?? "index";
+// The title of a level, or of the formula's job.
+export const levelTitle = (level: JobName) =>
+  tr(level === FORMULA_LEVEL ? "interface.learning_formula_title" : `interface.learning_level_${level}`);
 // The unit of each level's dataset sizes; the formula's job counts labelled queries.
-const datasetUnits = (level: number) => level === FORMULA_LEVEL
-  ? "interface.learning_dataset_units_formula" as const
-  : `interface.learning_dataset_units_${nameOf(level)}` as const;
-// The dataset size the admin chose per level (plan 2026-12-08), kept in this browser by level
-// number. A level without one runs on all its data.
-// v2: the choices saved under the numbers before the renumbering of the levels (plan 2026-11-30) no longer apply.
-const DATASET_KEY = "learning.dataset.v2";
-export type DatasetChoices = Record<number, number>;
+const datasetUnits = (level: JobName) => `interface.learning_dataset_units_${level}` as const;
+// The dataset size the admin chose per level (plan 2026-12-08), kept in this browser by the level's
+// name. A level without one runs on all its data.
+// v3: the choices saved under the levels' numbers (before the plan 2026-12-20) no longer apply.
+const DATASET_KEY = "learning.dataset.v3";
+export type DatasetChoices = Partial<Record<JobName, number>>;
 // What ranks the links' new hypotheses (the "all" scope): the KGE trained on the GPU, or Adamic-Adar
 // (nothing is trained). The choice of the next run, kept in this browser.
 export const RANKING_LEVEL = LEVEL.links;
@@ -227,7 +225,7 @@ export const outdatedText = (reasons: LearningOutdatedReason[]) =>
 // failed before it had a run (its exit and its log).
 export function levelErrorView(view: LevelView): ErrorView {
   return {
-    title: view.formula ? tr("interface.learning_error_title_formula") : tr("interface.learning_error_title", { level: view.id }),
+    title: view.formula ? tr("interface.learning_error_title_formula") : tr("interface.learning_error_title", { level: view.level.number }),
     error: view.level.error ?? null, code: view.level.error?.code ?? null, exitCode: null, finishedUtc: null, log: null,
   };
 }
@@ -250,9 +248,10 @@ const FORMULA_STATUS: Record<LearningFormulaState["status"], LearningLevelStatus
   not_evaluated: "not_built",
 };
 
+// Its number is never shown: its label is "f(x)".
 function formulaAsLevel(formula: LearningFormulaState): LearningLevelState {
   return {
-    level: FORMULA_LEVEL, implemented: true, model: "", status: FORMULA_STATUS[formula.status],
+    level: FORMULA_LEVEL, number: 0, model: "", status: FORMULA_STATUS[formula.status],
     phase: formula.phase, unitsDone: formula.unitsDone, unitsTotal: formula.unitsTotal, etaSeconds: formula.etaSeconds,
     outdated: [], languages: [], dataset: formula.dataset, error: formula.error,
   };
@@ -260,7 +259,7 @@ function formulaAsLevel(formula: LearningFormulaState): LearningLevelState {
 
 // A level, or the formula, as the page shows it.
 export interface LevelView {
-  id: number;
+  id: JobName;
   // "L" and the level's number, or "f(x)".
   label: string;
   name: string;
@@ -279,10 +278,10 @@ export interface LevelView {
   outdated: boolean;
 }
 
-// The levels in the order they run in, the formula last (it is not a level of knowledge).
+// The levels in the order they run in, which is the one the server sends, the formula last (it is
+// not a level of knowledge).
 export function levelViews(state: LearningState): LevelView[] {
-  const rows: [LearningLevelState, LearningFormulaState | null][] = LEVEL_ORDER.flatMap((id) =>
-    state.levels.filter((level) => level.level === id).map((level): [LearningLevelState, null] => [level, null]));
+  const rows: [LearningLevelState, LearningFormulaState | null][] = state.levels.map((level) => [level, null]);
   if (state.formula) rows.push([formulaAsLevel(state.formula), state.formula]);
   return rows.map(([level, formula]) => {
     const id = level.level;
@@ -292,8 +291,8 @@ export function levelViews(state: LearningState): LevelView[] {
     const exitFailed = state.lastExit?.outcome === "failed" && state.lastExit.level === id && place > 0 && !state.poolOn;
     return {
       id, level, formula, place, working,
-      label: formula ? "f(x)" : `L${id}`,
-      name: tr(formula ? "interface.learning_formula_title" : `interface.learning_level_${nameOf(id)}`),
+      label: formula ? "f(x)" : `L${level.number}`,
+      name: levelTitle(id),
       waiting: place > 0 && !working,
       memory: working && Boolean(level.kgeMemory),
       failed: !working && (level.status === "failed" || exitFailed),
@@ -308,7 +307,7 @@ export function learningSummary(state: LearningState | undefined): string | null
   if (state === undefined) return null;
   const working = state.levels.find((level) => WORKING.has(level.status));
   if (working) {
-    const level = working.level;
+    const level = working.number;
     if (working.status === "stopping") return tr("interface.learning_summary_stopping", { level });
     if (working.status === "paused_for_report") return tr("interface.learning_summary_paused", { level });
     // The dreams' loop has no time left to estimate.
@@ -318,7 +317,7 @@ export function learningSummary(state: LearningState | undefined): string | null
       : tr("interface.learning_summary_running", { level, eta: formatEta(working.etaSeconds) });
   }
   const queued = state.levels.find((level) => level.status === "queued");
-  if (queued) return tr("interface.learning_summary_queued", { level: queued.level });
+  if (queued) return tr("interface.learning_summary_queued", { level: queued.number });
   const formula = state.formula?.status;
   if (formula === "running") return tr("interface.learning_summary_formula_running");
   if (formula === "stopping") return tr("interface.learning_summary_formula_stopping");
@@ -331,7 +330,7 @@ export function learningSummary(state: LearningState | undefined): string | null
 // ("L" and the level's number, or "f(x)").
 export function learningTone(state: LearningState | undefined): { tone: string; name: string } | null {
   const learning = state?.levels.find((level) => LEARNING.has(level.status));
-  if (learning) return { tone: `l${learning.level}`, name: `L${learning.level}` };
+  if (learning) return { tone: learning.level, name: `L${learning.number}` };
   const formula = state?.formula?.status;
   return formula !== undefined && LEARNING.has(formula) ? { tone: "formula", name: "f(x)" } : null;
 }
@@ -347,16 +346,15 @@ function readDatasetChoices(): DatasetChoices {
     const raw: unknown = JSON.parse(localStorage.getItem(DATASET_KEY) ?? "{}");
     if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return {};
     return Object.fromEntries(Object.entries(raw)
-      .filter(([level, size]) => /^([3-7]|10)$/.test(level) && Number.isInteger(size) && size > 0)
-      .map(([level, size]) => [Number(level), size as number]));
+      .filter(([level, size]) => isJob(level) && Number.isInteger(size) && size > 0));
   } catch {
     return {};
   }
 }
 
-export function useDatasetChoices(): [DatasetChoices, (level: number, size: number | null) => void] {
+export function useDatasetChoices(): [DatasetChoices, (level: JobName, size: number | null) => void] {
   const [choices, setChoices] = useState(readDatasetChoices);
-  const choose = (level: number, size: number | null) => {
+  const choose = (level: JobName,size: number | null) => {
     const next = { ...choices };
     if (size === null) delete next[level];
     else next[level] = size;
@@ -402,8 +400,8 @@ export function nextSize(view: LevelView, choices: DatasetChoices): number | nul
 }
 
 // The sizes sent with the levels added: every level's choice still offered (the server keeps those that join).
-export function startSizes(views: LevelView[], choices: DatasetChoices): Record<number, number> {
-  const sizes: Record<number, number> = {};
+export function startSizes(views: LevelView[], choices: DatasetChoices): DatasetChoices {
+  const sizes: DatasetChoices = {};
   for (const view of views) {
     const size = chosenSize(view.level.dataset, choices[view.id]);
     if (size !== null) sizes[view.id] = size;
@@ -412,7 +410,7 @@ export function startSizes(views: LevelView[], choices: DatasetChoices): Record<
 }
 
 // "2.000 fragmente", or "Toate (11.930)" for all the data.
-export function datasetText(level: number, size: number | null, total: number | null): string {
+export function datasetText(level: JobName, size: number | null, total: number | null): string {
   if (size === null) {
     return total === null ? tr("interface.learning_dataset_all")
       : tr("interface.learning_dataset_all_total", { total: number(total) });
@@ -420,7 +418,7 @@ export function datasetText(level: number, size: number | null, total: number | 
   return tr(datasetUnits(level), { count: number(size) });
 }
 
-export function optionText(level: number, option: LearningDatasetOption, total: number | null): string {
+export function optionText(level: JobName, option: LearningDatasetOption, total: number | null): string {
   const text = datasetText(level, option.size, total);
   return option.seconds === null ? text
     : tr("interface.learning_dataset_option_eta", { option: text, eta: formatEta(option.seconds) });
@@ -463,7 +461,7 @@ export function waitingNote(view: LevelView): string {
 }
 
 // "8.412 / 23.003 fragmente", for the languages of a run that has not finished.
-export function unfinishedUnits(level: number, done: number, total: number): string {
+export function unfinishedUnits(level: JobName, done: number, total: number): string {
   return tr(LEVEL_UNITS[level] ?? "interface.learning_units", { done: number(done), total: number(total) });
 }
 export const isUnfinished = (runStatus: string | null) => runStatus !== null && UNFINISHED_RUNS.has(runStatus);
@@ -478,7 +476,7 @@ export function stateError(error: unknown): string {
 
 // A level's tasks in order: its preparation steps ("step:<name>"), then its phases. The vectors'
 // final computation is a task of its own, with its own bar.
-export function levelTasks(level: number): string[] {
+export function levelTasks(level: JobName): string[] {
   return [...Object.keys(PREPARATION_STEPS[level] ?? {}).map((step) => `step:${step}`), ...(LATER_PHASES[level] ?? [])];
 }
 
@@ -613,7 +611,7 @@ function playFinishedChime(): void {
 // Plays the chime once when a level seen learning is seen finished (not on a stop or a failure).
 // `muted` is asked at that moment: the chat's page stays silent while the administration page is open.
 export function useFinishedChime(state: LearningState | undefined, muted?: () => Promise<boolean>): void {
-  const previous = useRef(new Map<number, string>());
+  const previous = useRef(new Map<JobName, string>());
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
   useEffect(() => {

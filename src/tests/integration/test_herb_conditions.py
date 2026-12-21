@@ -469,7 +469,7 @@ def test_top_limits_species_before_alias_join_and_orders_ties(catalog):
         assert analyzed["batches"] == 1 and analyzed["requests"] == 0
         client.complete_json.assert_not_called()
         first = run_positive_ranking(config)
-        # Product safety is level 2's alone (review 2026-12-15, C5): level 1 asks nothing else.
+        # Product safety is the safety lists' alone (review 2026-12-15, C5): the rankings ask nothing else.
         assert first["status"] == "ready" and first["requests"] == 1
         with pytest.raises(ApplicationError):
             list_top_herbs(300)

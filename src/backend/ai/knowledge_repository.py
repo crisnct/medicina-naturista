@@ -38,10 +38,13 @@ from backend.ai.knowledge_themes import LINKED, ThemeDossier, read_dossier
 from backend.core.language import RANKING_LANGUAGE
 from backend.core.learning import (
     FACTS_LEVEL,
+    LEVEL_ORDER,
     SUBSTANCES_LEVEL,
     IndexChanges,
     KnowledgeRun,
+    Level,
     dataset_size,
+    stored_level,
 )
 from backend.persistence.admin_notices import add_notice
 
@@ -99,7 +102,7 @@ def run_from_row(row: Sequence[Any]) -> KnowledgeRun:
     return KnowledgeRun(
         int(row[0]),
         str(row[1]),
-        int(row[2]),
+        stored_level(row[2]),
         str(row[3]),
         str(row[4]),
         str(row[5]),
@@ -203,7 +206,7 @@ class KnowledgeRepository:
             logger.warning("admin_notice_not_written kind=%s", kind, exc_info=True)
 
     # The units done and in total of the latest non-sample run of a language and level.
-    def run_progress(self, language: str, level: int) -> tuple[int, int]:
+    def run_progress(self, language: str, level: Level) -> tuple[int, int]:
         row = self._connection.execute(
             "SELECT units_done, units_total FROM knowledge_runs "
             "WHERE language = %s AND level = %s AND NOT counters ? 'sample' "
@@ -313,7 +316,7 @@ class KnowledgeRepository:
     # it; only when it was started on the same dataset size (None: all the data), since a run on
     # another size works on other units. The units it did come from the cache in a new run.
     def resumable_run(
-        self, language: str, level: int, model: str, prompt_sha: str, size: int | None = None
+        self, language: str, level: Level, model: str, prompt_sha: str, size: int | None = None
     ) -> Run | None:
         row = self._connection.execute(
             """
@@ -329,13 +332,13 @@ class KnowledgeRepository:
         run = Run(row[0], row[1], dict(row[2]))
         return run if dataset_size(run.counters) == size else None
 
-    def active_run(self, language: str, level: int) -> KnowledgeRun | None:
+    def active_run(self, language: str, level: Level) -> KnowledgeRun | None:
         row = self._connection.execute(_ACTIVE_RUN_SQL, (language, level)).fetchone()
         return run_from_row(row) if row else None
 
     # Seconds per unit of the newest finished run of the level with this model, any language: where
     # the time-left estimate of a new run starts.
-    def previous_speed(self, level: int, model: str) -> float | None:
+    def previous_speed(self, level: Level, model: str) -> float | None:
         row = self._connection.execute(
             """
             SELECT (counters->>'seconds_per_unit')::float8 FROM knowledge_runs
@@ -347,7 +350,7 @@ class KnowledgeRepository:
         return float(row[0]) if row and row[0] and row[0] > 0 else None
 
     # Sample runs are review material only; a new sample replaces the previous ones.
-    def delete_sample_runs(self, language: str, level: int) -> int:
+    def delete_sample_runs(self, language: str, level: Level) -> int:
         with self._connection.transaction():
             cursor = self._connection.execute(
                 "DELETE FROM knowledge_runs WHERE language = %s AND level = %s "
@@ -358,7 +361,7 @@ class KnowledgeRepository:
         return cursor.rowcount
 
     def create_run(
-        self, language: str, level: int, model: str, prompt_sha: str, counters: dict[str, Any]
+        self, language: str, level: Level, model: str, prompt_sha: str, counters: dict[str, Any]
     ) -> int:
         row = self._connection.execute(
             """
@@ -383,7 +386,7 @@ class KnowledgeRepository:
 
     # The failure of the newest full run of a level (every language when `language` is None), for the
     # admin's error window; only a run that is in status failed takes it.
-    def record_error(self, level: int, language: str | None, error: Mapping[str, Any]) -> int:
+    def record_error(self, level: Level, language: str | None, error: Mapping[str, Any]) -> int:
         cursor = self._connection.execute(
             """
             UPDATE knowledge_runs SET error = %s::jsonb || jsonb_build_object(
@@ -623,7 +626,7 @@ class KnowledgeRepository:
         self,
         run_id: int,
         language: str,
-        level: int,
+        level: Level,
         dimension: int,
         embedding_version: int | None = None,
     ) -> int:
@@ -999,7 +1002,7 @@ class KnowledgeRepository:
         language: str,
         item: NewItem,
         parent_ids: Sequence[int],
-        parent_level: int,
+        parent_level: Level,
         fragments: Sequence[Fragment],
         units_done: int,
         counters: dict[str, Any],
@@ -1025,10 +1028,10 @@ class KnowledgeRepository:
         language: str,
         item: NewItem,
         parent_ids: Sequence[int],
-        parent_level: int,
+        parent_level: Level,
         fragments: Sequence[Fragment],
         embedding: np.ndarray | None = None,
-        context: Mapping[int, Sequence[int]] | None = None,
+        context: Mapping[Level, Sequence[int]] | None = None,
         origin: str = "corpus",
         verification: str | None = None,
     ) -> int:
@@ -1227,7 +1230,7 @@ class KnowledgeRepository:
         self,
         run_id: int,
         language: str,
-        findings: Sequence[tuple[NewItem, Sequence[int], int]],
+        findings: Sequence[tuple[NewItem, Sequence[int], Level]],
         units_done: int,
         counters: dict[str, Any],
     ) -> None:
@@ -1535,7 +1538,7 @@ class KnowledgeRepository:
         language: str,
         item: NewItem,
         fact_ids: Sequence[int],
-        context: Mapping[int, Sequence[int]],
+        context: Mapping[Level, Sequence[int]],
         fragments: Sequence[Fragment],
         units_done: int,
         counters: dict[str, Any],
@@ -1754,7 +1757,7 @@ class KnowledgeRepository:
     # every unit done and every item embedded, or every item of `vector_kinds` for a level whose
     # other items' vectors nothing reads.
     def publish(
-        self, run_id: int, language: str, level: int, vector_kinds: Sequence[str] | None = None
+        self, run_id: int, language: str, level: Level, vector_kinds: Sequence[str] | None = None
     ) -> None:
         with self._connection.transaction():
             row = self._connection.execute(
@@ -1794,11 +1797,7 @@ class KnowledgeRepository:
     # on stays, so published dossiers keep their facts as sources; the later levels go first, so a
     # lower run held only by them goes in the same pass. A level without an active run is left alone.
     def _delete_superseded(self, language: str) -> None:
-        levels = self._connection.execute(
-            "SELECT DISTINCT level FROM knowledge_runs WHERE language = %s ORDER BY level DESC",
-            (language,),
-        ).fetchall()
-        for (level,) in levels:
+        for level in reversed(LEVEL_ORDER):
             self._connection.execute(
                 """
                 DELETE FROM knowledge_runs r

@@ -20,7 +20,6 @@ from fastapi import APIRouter, FastAPI, HTTPException, Path, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from pydantic import (
-    AfterValidator,
     BaseModel,
     Field,
     StrictInt,
@@ -123,17 +122,7 @@ from backend.core.herb_categories import category_labels
 from backend.core.ingestion import CHUNK_BYTES, MAX_FILES, MAX_SOURCE_INDEX, MAX_SOURCES
 from backend.core.ingestion import MAX_NAME_CHARS as MAX_SOURCE_NAME_CHARS
 from backend.core.language import LANGUAGES, current_language, language_scope, validate_language
-from backend.core.learning import (
-    DOSSIERS_LEVEL,
-    DREAMS_LEVEL,
-    FACTS_LEVEL,
-    INDEX_LEVEL,
-    JOB_LEVELS,
-    LINKS_LEVEL,
-    POSITIVE_LEVEL,
-    SAFETY_LEVEL,
-    THEMES_LEVEL,
-)
+from backend.core.learning import JOB_LEVELS, Job
 from backend.core.models import (
     CommitChange,
     OperationResult,
@@ -313,37 +302,25 @@ class LocalModelUnloadRequest(BaseModel):
     id: str = Field(pattern=r"^[\w.:/-]{1,200}$")
 
 
-# The levels and the formula's job (core.learning.JOB_LEVELS), each at most once.
-def _job_levels(levels: list[int]) -> list[int]:
-    if any(level not in JOB_LEVELS for level in levels):
-        raise ValueError("unknown level")
-    return levels
-
-
-PoolLevels = Annotated[
-    list[Annotated[int, Field(strict=True)]],
-    Field(min_length=1, max_length=len(JOB_LEVELS)),
-    AfterValidator(_job_levels),
-]
+# The levels and the formula's job, by name.
+PoolLevels = Annotated[list[Job], Field(min_length=1, max_length=len(JOB_LEVELS))]
 
 
 # The levels the admin adds to the pool. One whose lower level is neither published nor in the pool
 # needs include_lower (the admin agreed to build that one first); the facts need confirm_removal
 # when they withdraw the sources of over a fifth of their fragments. `sizes` holds the dataset size
-# the admin chose for some levels, by level number; a level without one runs on all its data.
+# the admin chose for some levels, by level; a level without one runs on all its data.
 class LearningPoolRequest(BaseModel):
     levels: PoolLevels
     include_lower: bool = Field(default=False, strict=True)
     confirm_removal: bool = Field(default=False, strict=True)
     # What ranks the links' new hypotheses: the KGE (trained on the GPU) or Adamic-Adar.
     ranking: Literal["kge", "adamic_adar"] = "kge"
-    sizes: dict[str, StrictInt] = Field(default_factory=dict)
+    sizes: dict[Job, StrictInt] = Field(default_factory=dict)
 
     @field_validator("sizes")
     @classmethod
-    def positive_sizes(cls, sizes: dict[str, int]) -> dict[str, int]:
-        if any(key not in {str(level) for level in JOB_LEVELS} for key in sizes):
-            raise ValueError("unknown level")
+    def positive_sizes(cls, sizes: dict[Job, int]) -> dict[Job, int]:
         if any(size < 1 for size in sizes.values()):
             raise ValueError("A dataset size is at least 1")
         return sizes
@@ -1145,24 +1122,8 @@ def _learning(request: Request) -> ControlLearning:
 # The levels whose items have ancestors, and the levels the chat's knowledge panel pages (the
 # substances and the microbes have their own endpoints). Another value answers INVALID_REQUEST,
 # like any invalid parameter.
-ANCESTOR_LEVELS = frozenset({FACTS_LEVEL, DOSSIERS_LEVEL, THEMES_LEVEL, LINKS_LEVEL})
-PANEL_LEVELS = frozenset(
-    {
-        INDEX_LEVEL,
-        POSITIVE_LEVEL,
-        SAFETY_LEVEL,
-        FACTS_LEVEL,
-        DOSSIERS_LEVEL,
-        THEMES_LEVEL,
-        LINKS_LEVEL,
-        DREAMS_LEVEL,
-    }
-)
-
-
-def _require_level(level: int | None, allowed: frozenset[int]) -> None:
-    if level is not None and level not in allowed:
-        raise RequestValidationError([{"loc": ("level",), "msg": "level", "type": "value_error"}])
+AncestorLevel = Literal["facts", "dossiers", "themes", "links"]
+PanelLevel = Literal["index", "rankings", "safety", AncestorLevel, "dreams"]
 
 
 # Every visitor with a chat reads every level (D11), outside the full scope only the items with a
@@ -1194,10 +1155,9 @@ def get_knowledge_ancestors(
     request: Request,
     item_id: int = Path(ge=1, le=9223372036854775807),
     language: Literal["ro", "en"] = Query(),
-    level: int | None = Query(default=None),
+    level: AncestorLevel | None = Query(default=None),
     offset: int = Query(default=0, ge=0, le=2147483647),
 ):
-    _require_level(level, ANCESTOR_LEVELS)
     _knowledge_request(request, language)
     with language_scope(language):
         return knowledge_ancestors(item_id, level=level, offset=offset)
@@ -1206,7 +1166,7 @@ def get_knowledge_ancestors(
 @router.get("/api/knowledge/{level}")
 def get_knowledge_level(
     request: Request,
-    level: int = Path(),
+    level: PanelLevel = Path(),
     language: Literal["ro", "en"] = Query(),
     version: str = Query(pattern=r"^[A-Za-z0-9_.:-]{1,128}$"),
     offset: int = Query(default=0, ge=0, le=2147483647),
@@ -1216,7 +1176,6 @@ def get_knowledge_level(
     relevance: Literal["normal", "low"] | None = Query(default=None),
     dossier: Literal["condition", "herb", "free"] | None = Query(default=None),
 ):
-    _require_level(level, PANEL_LEVELS)
     session = _knowledge_request(request, language)
     with language_scope(language):
         page = knowledge_page(
@@ -1288,7 +1247,7 @@ def post_learning_pool(payload: LearningPoolRequest, request: Request):
         payload.levels,
         payload.include_lower,
         payload.confirm_removal,
-        {int(level): size for level, size in payload.sizes.items()},
+        payload.sizes,
         payload.ranking,
     )
 

@@ -40,7 +40,7 @@ from backend.core.contracts import (
     ProfilePayload,
 )
 from backend.core.language import Language, current_language, language_scope, validate_language
-from backend.core.learning import DOSSIERS_LEVEL
+from backend.core.learning import DOSSIERS_LEVEL, Level
 
 logger = logging.getLogger("naturist.knowledge_report")
 
@@ -80,7 +80,9 @@ WHERE run_id = %s AND kind = 'dossier' AND subject_key = ANY(%s)
 """
 
 
-def _active_run(connection: Any, language: str, level: int, model: str | None = None) -> int | None:
+def _active_run(
+    connection: Any, language: str, level: Level, model: str | None = None
+) -> int | None:
     if language not in knowledge_languages(settings):
         return None
     if model is None:

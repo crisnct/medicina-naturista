@@ -35,7 +35,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -119,22 +119,22 @@ COLIBRI_PREFILL_WORKSPACE_MIB = 64
 # finishes its requests in flight, stops the model servers it started, pauses its run and exits
 # with 130.
 # Every level is built by the knowledge build, and so is the search formula's evaluation (same
-# script, same queue). The levels' numbers are core.learning's, repeated here because the agent
+# script, same queue). The levels' names are core.learning's, repeated here because the agent
 # imports nothing of the application: change both together. The dreams are a loop that runs until
 # stopped (plan 2026-12-08): they always wait last in the queue and give their place to any other
 # level started while they run (D5): the agent stops them between two iterations, runs the others,
 # then queues them again.
-INDEX_LEVEL = 0
-POSITIVE_LEVEL = 1
-SAFETY_LEVEL = 2
-FACTS_LEVEL = 3
-DOSSIERS_LEVEL = 4
-THEMES_LEVEL = 5
-LINKS_LEVEL = 6
-DREAMS_LEVEL = 7
-SUBSTANCES_LEVEL = 8
-MICROBES_LEVEL = 9
-FORMULA_LEVEL = 10
+INDEX_LEVEL = "index"
+POSITIVE_LEVEL = "rankings"
+SAFETY_LEVEL = "safety"
+SUBSTANCES_LEVEL = "substances"
+MICROBES_LEVEL = "microbes"
+FACTS_LEVEL = "facts"
+DOSSIERS_LEVEL = "dossiers"
+THEMES_LEVEL = "themes"
+LINKS_LEVEL = "links"
+DREAMS_LEVEL = "dreams"
+FORMULA_LEVEL = "formula"
 LOOP_LEVEL = DREAMS_LEVEL
 # The links: the admin chooses what ranks their hypotheses, the KGE or Adamic-Adar.
 RANKING_LEVEL = LINKS_LEVEL
@@ -157,10 +157,10 @@ LEVEL_ORDER = (
 KNOWLEDGE_LEVELS = frozenset({*LEVEL_ORDER, FORMULA_LEVEL})
 
 
-# The pool's order: the levels in LEVEL_ORDER (a level builds on the one before it), the formula
-# after them, the dreams' loop last (it never ends on its own).
-def _ordered(levels: set[int]) -> list[int]:
-    def place(level: int) -> int:
+# The pool's order: the levels in LEVEL_ORDER (each after those it reads), the formula after them,
+# the dreams' loop last (it never ends on its own).
+def _ordered(levels: Iterable[str]) -> list[str]:
+    def place(level: str) -> int:
         return LEVEL_ORDER.index(level) if level in LEVEL_ORDER else len(LEVEL_ORDER)
 
     return sorted(levels, key=lambda level: (level == LOOP_LEVEL, place(level)))
@@ -972,9 +972,9 @@ class KnowledgeJobs:
         self.ingest = IngestJobs(repo_dir, python, self._lock, lambda: self._busy())
         self._process: subprocess.Popen[bytes] | _AdoptedBuild | None = None
         # The level of the running process, or the one a pause keeps for resume.
-        self._level: int | None = None
+        self._level: str | None = None
         # The pool's levels that wait, and whether the pool is on.
-        self._queue: list[int] = []
+        self._queue: list[str] = []
         self._on = False
         # The running level is stopping for the admin: it goes back among the waiting ones, unless it
         # was taken out of the pool.
@@ -998,7 +998,7 @@ class KnowledgeJobs:
         # pool.
         self._ranking = RANKINGS[0]
         # The dataset size (`--size N`) of the pool's levels; a level without one runs on all its data.
-        self._sizes: dict[int, int] = {}
+        self._sizes: dict[str, int] = {}
         # The admin's "shut the computer down when the pool ends": it matters only when the pool ends
         # by itself, with its last level finished or with a failed one; never at the admin's stop.
         # Kept as it is while the countdown runs, so unticking it cancels the shutdown.
@@ -1065,7 +1065,7 @@ class KnowledgeJobs:
         )
 
     # Under the lock: the pool's levels, the one at work first, then the others in their order.
-    def _pool(self) -> list[int]:
+    def _pool(self) -> list[str]:
         working = self._level is not None and not self._leaving and not self._cautioning
         return [*((self._level,) if working and self._level is not None else ()), *self._queue]
 
@@ -1094,7 +1094,7 @@ class KnowledgeJobs:
             self._paused = reason == "pause"
         logger.info("knowledge_adopted level=%s pid=%s stop=%s", level, pid, reason or "none")
         threading.Thread(
-            target=self._watch, args=(build, level), name=f"knowledge-l{level}", daemon=True
+            target=self._watch, args=(build, level), name=f"knowledge-{level}", daemon=True
         ).start()
 
     def _snapshot(self) -> dict[str, Any]:
@@ -1108,7 +1108,7 @@ class KnowledgeJobs:
             "queue": list(self._queue) if self._on else [],
             "pool": self._pool(),
             "poolOn": self._on,
-            "sizes": {str(level): size for level, size in sorted(self._sizes.items())},
+            "sizes": {level: self._sizes[level] for level in _ordered(self._sizes)},
             "last": dict(self._last) if self._last is not None else None,
             "shutdown": self._shutdown,
             "shutdownSeconds": max(0, round(self._shutdown_at - time.monotonic()))
@@ -1124,10 +1124,10 @@ class KnowledgeJobs:
     # lists' warnings instead and leaves the pool as it is.
     def start(
         self,
-        levels: tuple[int, ...],
+        levels: tuple[str, ...],
         paused: bool,
         confirm_removal: bool = False,
-        sizes: dict[int, int] | None = None,
+        sizes: dict[str, int] | None = None,
         caution: bool = False,
         ranking: str = RANKINGS[0],
         run: bool = True,
@@ -1157,8 +1157,8 @@ class KnowledgeJobs:
     # before it ended, it stays in the pool.
     def _add(
         self,
-        levels: tuple[int, ...],
-        sizes: dict[int, int],
+        levels: tuple[str, ...],
+        sizes: dict[str, int],
         confirm_removal: bool,
         ranking: str,
     ) -> None:
@@ -1220,7 +1220,7 @@ class KnowledgeJobs:
 
     # The admin takes levels out of the pool; None: all that wait. The level at work, when named,
     # stops with its progress saved, and the pool goes on with the next one.
-    def remove(self, levels: tuple[int, ...] | None) -> dict[str, Any]:
+    def remove(self, levels: tuple[str, ...] | None) -> dict[str, Any]:
         with self._lock:
             named = set(self._queue if levels is None else levels)
             self._queue = [level for level in self._queue if level not in named]
@@ -1238,7 +1238,7 @@ class KnowledgeJobs:
             if not self._pool():
                 self._on = False
             self._forget_sizes()
-            logger.info("knowledge_removed levels=%s", ",".join(map(str, sorted(named))))
+            logger.info("knowledge_removed levels=%s", ",".join(_ordered(named)))
             return self._snapshot()
 
     # The admin's answer "retry" to a links build that waits for GPU memory (its KGE training):
@@ -1315,7 +1315,7 @@ class KnowledgeJobs:
         self._on = False
         return AgentError(502, code)
 
-    def _launch(self, level: int) -> None:
+    def _launch(self, level: str) -> None:
         if not self.python.is_file():
             logger.error("knowledge_python_missing path=%s", self.python)
             raise self._launch_failed("KNOWLEDGE_PYTHON_MISSING")
@@ -1325,7 +1325,7 @@ class KnowledgeJobs:
             "-m",
             "scripts.build_knowledge",
             "--level",
-            str(level),
+            level,
             "--stop-file",
             str(knowledge_stop_file()),
         ]
@@ -1364,10 +1364,10 @@ class KnowledgeJobs:
             self._confirm_removal = False
         logger.info("knowledge_started level=%s pid=%s", level, process.pid)
         threading.Thread(
-            target=self._watch, args=(process, level), name=f"knowledge-l{level}", daemon=True
+            target=self._watch, args=(process, level), name=f"knowledge-{level}", daemon=True
         ).start()
 
-    def _watch(self, process: subprocess.Popen[bytes] | _AdoptedBuild, level: int) -> None:
+    def _watch(self, process: subprocess.Popen[bytes] | _AdoptedBuild, level: str) -> None:
         code = process.wait()
         with self._lock:
             if self._process is not process:
@@ -1438,7 +1438,7 @@ class KnowledgeJobs:
     # What this process wrote since the line that announced it (its traceback included, stderr goes
     # to the same log), without the secrets of the environment: the admin's error window shows it
     # for a failure that came before the build could record one in its run.
-    def _log_section(self, level: int) -> str | None:
+    def _log_section(self, level: str) -> str | None:
         return _log_section(self.log_file, f"=== knowledge level {level} started")
 
     # The last error code the build wrote, never its text (which may quote the corpus).
@@ -1956,17 +1956,17 @@ def knowledge_job_file() -> Path:
 
 
 # Best effort: without the file a restarted agent only loses the build, as before.
-def _write_job_file(pid: int, level: int) -> None:
+def _write_job_file(pid: int, level: str) -> None:
     try:
         knowledge_job_file().write_text(json.dumps({"pid": pid, "level": level}), encoding="ascii")
     except OSError as exc:
         logger.warning("knowledge_job_file_failed type=%s", type(exc).__name__)
 
 
-def _read_job_file() -> tuple[int, int] | None:
+def _read_job_file() -> tuple[int, str] | None:
     try:
         job = json.loads(knowledge_job_file().read_text(encoding="ascii"))
-        pid, level = int(job["pid"]), int(job["level"])
+        pid, level = int(job["pid"]), str(job["level"])
     except (OSError, ValueError, KeyError, TypeError):
         return None
     return (pid, level) if pid > 0 and level in KNOWLEDGE_LEVELS else None
@@ -2026,19 +2026,19 @@ def parse_shutdown(body: bytes) -> bool:
 def _valid_levels(levels: Any) -> bool:
     return (
         isinstance(levels, list)
-        and all(isinstance(level, int) and not isinstance(level, bool) for level in levels)
+        and all(isinstance(level, str) for level in levels)
         and set(levels) <= KNOWLEDGE_LEVELS
         and len(set(levels)) == len(levels)
     )
 
 
 # The body of POST /knowledge/start ({"levels", "paused", "confirm_removal", "sizes", "caution",
-# "ranking", "run"}): the levels that join the pool, with the sizes of some of them ({"1": 2000}, each
+# "ranking", "run"}): the levels that join the pool, with the sizes of some of them ({"facts": 2000}, each
 # at least 1), and whether the pool is switched on ("run", true when missing; it alone may come
 # without levels). Anything else is refused.
 def parse_knowledge(
     body: bytes,
-) -> tuple[tuple[int, ...], bool, bool, dict[int, int], bool, str, bool]:
+) -> tuple[tuple[str, ...], bool, bool, dict[str, int], bool, str, bool]:
     try:
         data = json.loads(body or b"{}")
     except ValueError:
@@ -2070,12 +2070,12 @@ def parse_knowledge(
     )
     if not valid:
         raise AgentError(400, "BAD_REQUEST")
-    return tuple(sorted(levels)), paused, confirm_removal, sizes, caution, ranking, run
+    return tuple(_ordered(levels)), paused, confirm_removal, sizes, caution, ranking, run
 
 
 # The body of POST /knowledge/stop: {} switches the pool off and keeps its levels; {"levels"} takes
 # those out of the pool; {"waiting": true} takes out every level that waits.
-def parse_knowledge_stop(body: bytes) -> tuple[str, tuple[int, ...] | None]:
+def parse_knowledge_stop(body: bytes) -> tuple[str, tuple[str, ...] | None]:
     try:
         data = json.loads(body or b"{}")
     except ValueError:
@@ -2090,20 +2090,20 @@ def parse_knowledge_stop(body: bytes) -> tuple[str, tuple[int, ...] | None]:
         and data["levels"]
         and _valid_levels(data["levels"])
     ):
-        return "remove", tuple(sorted(data["levels"]))
+        return "remove", tuple(_ordered(data["levels"]))
     raise AgentError(400, "BAD_REQUEST")
 
 
-def _parse_sizes(raw: Any, levels: Any) -> dict[int, int]:
+def _parse_sizes(raw: Any, levels: Any) -> dict[str, int]:
     if not isinstance(raw, dict) or not isinstance(levels, list):
         raise AgentError(400, "BAD_REQUEST")
-    sizes: dict[int, int] = {}
+    sizes: dict[str, int] = {}
     for key, size in raw.items():
-        if not (isinstance(key, str) and key.isdigit() and int(key) in levels):
+        if key not in levels:
             raise AgentError(400, "BAD_REQUEST")
         if not isinstance(size, int) or isinstance(size, bool) or size < 1:
             raise AgentError(400, "BAD_REQUEST")
-        sizes[int(key)] = size
+        sizes[key] = size
     return sizes
 
 

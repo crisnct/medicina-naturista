@@ -19,7 +19,7 @@ from backend.ai.knowledge_rules import Rule
 from backend.ai.knowledge_text import strip_diacritics
 from backend.ai.knowledge_themes import ThemeDossier, keywords
 from backend.core.language import Language
-from backend.core.learning import DOSSIERS_LEVEL, THEMES_LEVEL
+from backend.core.learning import DOSSIERS_LEVEL, THEMES_LEVEL, Level
 from backend.core.texts import tr
 
 # An overlap: themes that share at least OVERLAP_MIN_SHARED of their CHARACTERISTIC_PRODUCTS. Over
@@ -63,7 +63,7 @@ class Finding:
     parents: tuple[int, ...]
     numbers: Mapping[str, Any] = field(default_factory=dict)
     # The level of the parents: the dossiers, or the rules of a theme (items of the themes).
-    parent_level: int = DOSSIERS_LEVEL
+    parent_level: Level = DOSSIERS_LEVEL
 
 
 def _text(language: Language, key: str, **params: Any) -> str:

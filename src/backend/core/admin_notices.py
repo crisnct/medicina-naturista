@@ -11,35 +11,10 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from backend.core.learning import (
-    DOSSIERS_LEVEL,
-    DREAMS_LEVEL,
-    FACTS_LEVEL,
-    INDEX_LEVEL,
-    LINKS_LEVEL,
-    MICROBES_LEVEL,
-    POSITIVE_LEVEL,
-    SAFETY_LEVEL,
-    SUBSTANCES_LEVEL,
-    THEMES_LEVEL,
-)
+from backend.core.learning import is_level, level_number
 from backend.core.text_contract import TEXT_PARAMETERS
 from backend.core.texts import tr
 
-# The name of each level in its text keys (interface.learning_level_<name>); a notice stores the
-# level's number.
-LEVEL_KEYS: Mapping[int, str] = {
-    INDEX_LEVEL: "index",
-    POSITIVE_LEVEL: "rankings",
-    SAFETY_LEVEL: "safety",
-    SUBSTANCES_LEVEL: "substances",
-    MICROBES_LEVEL: "microbes",
-    FACTS_LEVEL: "facts",
-    DOSSIERS_LEVEL: "dossiers",
-    THEMES_LEVEL: "themes",
-    LINKS_LEVEL: "links",
-    DREAMS_LEVEL: "dreams",
-}
 # A run of the links whose model candidates were rejected above this share, from this many
 # candidates, is unusual (the sample runs of E11c rejected 3 to 25% of 60).
 REJECTION_SHARE_ALERT = 0.4
@@ -117,8 +92,8 @@ def validated_params(kind: str, params: Mapping[str, Any]) -> dict[str, Any]:
     return clean
 
 
-# The message in the given interface language; the level's name comes from the learning window's
-# texts. A notice the catalog cannot render (an old kind) raises, and the endpoint skips it.
+# The message in the given interface language; a notice stores the level's name, which gives the
+# learning window's title for it and, at reading, its number of now. A notice the catalog cannot render (an old kind) raises, and the endpoint skips it.
 def render_notice(notice: AdminNotice, language: str) -> str:
     params = dict(notice.params)
     # The better formulas announced before the dataset sizes (2026-12-08) were all measured on the
@@ -127,9 +102,11 @@ def render_notice(notice: AdminNotice, language: str) -> str:
         params.setdefault("queries", LABELLED_QUERIES)
         params.setdefault("total", LABELLED_QUERIES)
     if "level" in params:
-        params["level_name"] = tr(
-            f"interface.learning_level_{LEVEL_KEYS[int(params['level'])]}", language=language
-        )
+        level = params["level"]
+        if not is_level(level):
+            raise ValueError(f"Admin notice {notice.kind!r}: unknown level {level!r}")
+        params["level_name"] = tr(f"interface.learning_level_{level}", language=language)
+        params["level"] = level_number(level)
     key = f"admin_notices.{notice.kind}"
     # `language` is tr's own keyword, so the knowledge language is the text parameter `lang`.
     if "language" in params:

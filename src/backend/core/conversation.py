@@ -82,7 +82,7 @@ from backend.core.errors import (
 )
 from backend.core.herb_agreement import herb_agreement
 from backend.core.herb_categories import TopProperty, category_labels, global_top_label
-from backend.core.learning import MICROBES_LEVEL, SUBSTANCES_LEVEL
+from backend.core.learning import MICROBES_LEVEL, SUBSTANCES_LEVEL, level_number
 from backend.core.models import (
     CommitChange,
     HealthProfile,
@@ -923,7 +923,10 @@ class ConversationService:
                     text_message(
                         "assistant",
                         answer
-                        or tr("conversation.knowledge_level_not_built", level=SUBSTANCES_LEVEL),
+                        or tr(
+                            "conversation.knowledge_level_not_built",
+                            level=level_number(SUBSTANCES_LEVEL),
+                        ),
                     )
                 )
             return self._commit_route(operation, notices)
@@ -941,7 +944,10 @@ class ConversationService:
                 notices.append(
                     text_message(
                         "assistant",
-                        tr("conversation.knowledge_level_not_built", level=MICROBES_LEVEL),
+                        tr(
+                            "conversation.knowledge_level_not_built",
+                            level=level_number(MICROBES_LEVEL),
+                        ),
                     )
                 )
             else:
@@ -963,7 +969,7 @@ class ConversationService:
                 "not_built": "conversation.knowledge_level_not_built",
                 "not_listed": "conversation.knowledge_level_not_listed",
             }.get(data["status"], "conversation.knowledge_language_disabled")
-            notices.append(text_message("assistant", tr(key, level=request.level)))
+            notices.append(text_message("assistant", tr(key, level=level_number(request.level))))
         else:
             notices.append(
                 {
@@ -1338,7 +1344,7 @@ class ConversationService:
         self.store.checkpoint(operation)
         status = found["status"]
         if status == "not_built":
-            text = tr("conversation.knowledge_level_not_built", level=MICROBES_LEVEL)
+            text = tr("conversation.knowledge_level_not_built", level=level_number(MICROBES_LEVEL))
         elif status == "unknown":
             text = tr("conversation.microbe_top_unknown", name=name)
         elif status == "no_data":
@@ -1498,7 +1504,13 @@ class ConversationService:
             lines += self._edge_lines(details)
             lines += self._catalog_lines(details)
             if top["status"] == "not_built":
-                lines += ["", tr("conversation.knowledge_level_not_built", level=MICROBES_LEVEL)]
+                lines += [
+                    "",
+                    tr(
+                        "conversation.knowledge_level_not_built",
+                        level=level_number(MICROBES_LEVEL),
+                    ),
+                ]
             elif top["status"] == "no_data":
                 lines += ["", tr("conversation.microbe_top_no_data", name=top["name"])]
             elif top["status"] == "ready":

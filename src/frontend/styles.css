@@ -2151,16 +2151,16 @@ p.source-important {
 /* While a level learns, the link pulses in that level's colour: from its row's background to a
    deeper tint of it, with a glow of its edge colour; also when the system asks for less motion
    (the admin's choice). */
-.learning-button-l0 { --learning-calm: #eceff3; --learning-peak: #d9dee6; --learning-edge: #6b7785; }
-.learning-button-l1 { --learning-calm: #eef3e3; --learning-peak: #dbe7c4; --learning-edge: #7a9a3a; }
-.learning-button-l2 { --learning-calm: #fbece6; --learning-peak: #f6d4c6; --learning-edge: #cc6a4a; }
-.learning-button-l3 { --learning-calm: #e8f1fb; --learning-peak: #c9def5; --learning-edge: #3b7dc4; }
-.learning-button-l4 { --learning-calm: #e6f4ea; --learning-peak: #c6e6cf; --learning-edge: #3f9a5c; }
-.learning-button-l5 { --learning-calm: #fdf3e1; --learning-peak: #f8e0b0; --learning-edge: #d49a2a; }
-.learning-button-l6 { --learning-calm: #f1ebfa; --learning-peak: #ddd0f3; --learning-edge: #8a63c9; }
+.learning-button-index { --learning-calm: #eceff3; --learning-peak: #d9dee6; --learning-edge: #6b7785; }
+.learning-button-rankings { --learning-calm: #eef3e3; --learning-peak: #dbe7c4; --learning-edge: #7a9a3a; }
+.learning-button-safety { --learning-calm: #fbece6; --learning-peak: #f6d4c6; --learning-edge: #cc6a4a; }
+.learning-button-facts { --learning-calm: #e8f1fb; --learning-peak: #c9def5; --learning-edge: #3b7dc4; }
+.learning-button-dossiers { --learning-calm: #e6f4ea; --learning-peak: #c6e6cf; --learning-edge: #3f9a5c; }
+.learning-button-themes { --learning-calm: #fdf3e1; --learning-peak: #f8e0b0; --learning-edge: #d49a2a; }
+.learning-button-links { --learning-calm: #f1ebfa; --learning-peak: #ddd0f3; --learning-edge: #8a63c9; }
 .learning-button-formula { --learning-calm: #e4f3f2; --learning-peak: #c3e4e2; --learning-edge: #2f8f8a; }
-.learning-button-l7 { --learning-calm: #fbeaf3; --learning-peak: #f5cfe3; --learning-edge: #d9679f; }
-.learning-button-l8 { --learning-calm: #f4ede4; --learning-peak: #e8d9c6; --learning-edge: #a0703d; }
+.learning-button-dreams { --learning-calm: #fbeaf3; --learning-peak: #f5cfe3; --learning-edge: #d9679f; }
+.learning-button-substances { --learning-calm: #f4ede4; --learning-peak: #e8d9c6; --learning-edge: #a0703d; }
 .learning-button-active {
     background: var(--learning-calm);
     border-color: var(--learning-edge);

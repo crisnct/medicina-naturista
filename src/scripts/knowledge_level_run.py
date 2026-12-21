@@ -22,6 +22,7 @@ if TYPE_CHECKING:
     from backend.ai.knowledge_lbd import NamedWindow
     from backend.ai.knowledge_repository import Fragment, KnowledgeRepository
     from backend.core.language import Language
+    from backend.core.learning import Level
     from scripts.knowledge_signals import StopSignal
 
 logger = logging.getLogger("naturist.knowledge")
@@ -31,7 +32,7 @@ class StoppableBuild:
     """A level's build that stops once the stop file appears: it marks the run "stopping" once and
     then finishes what it has under way. The dataclass that inherits it holds the attributes."""
 
-    LEVEL: ClassVar[int]
+    LEVEL: ClassVar[Level]
     # What the build counts, for the log ("fragments", "dossiers").
     UNITS: ClassVar[str]
     repository: KnowledgeRepository

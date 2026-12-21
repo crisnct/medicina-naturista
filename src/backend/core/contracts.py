@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from backend.ai.conditions import ResolvedQuery
     from backend.ai.message_classification import MessageClassification
     from backend.ai.report_validation import ValidatedReport
-    from backend.core.learning import LearningNotice, LearningState
+    from backend.core.learning import Job, LearningNotice, LearningState, Level
     from backend.core.models import SessionSnapshot
     from backend.core.report_metrics import (
         ReportBatchUsage,
@@ -193,13 +193,13 @@ class ControlLearning(Protocol):
     def state(self) -> LearningState: ...
     def add(
         self,
-        levels: Sequence[int],
+        levels: Sequence[Job],
         include_lower: bool,
         confirm_removal: bool,
-        sizes: Mapping[int, int],
+        sizes: Mapping[Job, int],
         ranking: str,
     ) -> LearningState: ...
-    def remove(self, levels: Sequence[int] | None) -> LearningState: ...
+    def remove(self, levels: Sequence[Job] | None) -> LearningState: ...
     def start(self) -> LearningState: ...
     def stop(self) -> LearningState: ...
     def warnings(self) -> LearningState: ...
@@ -258,7 +258,9 @@ class KnowledgeDossierTypeCount(TypedDict):
 # makes the pages stale.
 class KnowledgeOverview(TypedDict):
     status: Literal["ready", "not_built", "language_disabled", "not_listed"]
-    level: int
+    level: Level
+    # The number the panel's title shows (core.learning.level_number).
+    number: NotRequired[int]
     version: NotRequired[str]
     itemsCount: NotRequired[int]
     publishedUtc: NotRequired[str | None]
@@ -270,7 +272,7 @@ class KnowledgeOverview(TypedDict):
     query: NotRequired[str | None]
 
 
-LookupKnowledgeLevel = Callable[[int, "str | None"], KnowledgeOverview]
+LookupKnowledgeLevel = Callable[["Level", "str | None"], KnowledgeOverview]
 
 
 # Shows the check to the user and blocks until the answer; raises when the job is cancelled.

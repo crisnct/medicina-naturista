@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { LearningError } from "../api/types";
 import { tr } from "../lib/texts";
+import { levelTitle } from "./LearningControl";
 
 // What the window shows of a failure: from a run's recorded error, or, for a failure before any run
 // existed, from the agent's last exit (its code and the log section of the process).
@@ -19,7 +20,7 @@ export interface ErrorView {
 function fields(view: ErrorView): [string, string][] {
   const error = view.error;
   const rows: [string, string | null | undefined][] = [
-    [tr("interface.learning_error_level"), error?.level !== null && error?.level !== undefined ? `L${error.level}` : null],
+    [tr("interface.learning_error_level"), error?.level ? levelTitle(error.level) : null],
     [tr("interface.learning_error_language"), error?.language?.toUpperCase()],
     [tr("interface.learning_error_run"), error?.runId !== null && error?.runId !== undefined ? String(error.runId) : null],
     [tr("interface.learning_error_step"), error?.step],

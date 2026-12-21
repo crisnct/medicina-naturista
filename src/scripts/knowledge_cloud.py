@@ -25,6 +25,7 @@ from backend.ai.herb_substances import MAX_OUTPUT_TOKENS
 from backend.ai.knowledge_repository import KnowledgeRepository
 from backend.config import Settings
 from backend.core.errors import ApplicationError
+from backend.core.learning import Level
 from backend.core.report_models import REPORT_MODELS, ReportModel
 from scripts.knowledge_signals import BuildStopped, StopSignal
 
@@ -148,12 +149,12 @@ class CloudBuild:
     _written: float = 0.0
     # Set by `begin_costs`: the level the paid requests are counted for and the ECB rate of this
     # start (None: no rate yet, the rows get theirs at a later start).
-    level: int = 0
+    level: Level | None = None
     usd_per_eur: Decimal | None = None
 
     # Checks that the model has a price, reads the day's rate (the last saved one if the ECB does
     # not answer) and gives the rows that still lack euro that rate. Only a missing price stops.
-    def begin_costs(self, level: int) -> None:
+    def begin_costs(self, level: Level) -> None:
         require_price(self._api_model())
         self.level = level
         rate = read_ecb_rate()
@@ -174,6 +175,8 @@ class CloudBuild:
         if used is None:
             self.counters["unpriced_requests"] = int(self.counters.get("unpriced_requests", 0)) + 1
             return
+        if self.level is None:
+            raise RuntimeError("begin_costs() comes before a paid request")
         model = self._api_model()
         usd = cost_usd(model, used, sent)
         rate = self.usd_per_eur

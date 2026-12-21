@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { FORMULA_LEVEL, LEVEL } from "../lib/levels";
+import { FORMULA_LEVEL, type JobName, LEVEL } from "../lib/levels";
 
 // What each level builds, drawn on 48 x 48 in two tones: lines in the emblem's ink, and the shapes
 // marked "tint" also filled with its lighter tone.
-const DRAWINGS: Record<number, ReactNode> = {
+const DRAWINGS: Record<JobName, ReactNode> = {
   // The index: a document under a lens.
   [LEVEL.index]: <>
     <path d="M36 20v-6l-9-9H13a3 3 0 0 0-3 3v31a3 3 0 0 0 3 3h8M27 5v9h9M16.500 21h8M16.500 28h4" />
@@ -63,6 +63,6 @@ const DRAWINGS: Record<number, ReactNode> = {
   </>,
 };
 
-export function LevelIcon({ level }: { level: number }) {
+export function LevelIcon({ level }: { level: JobName }) {
   return <svg className="level-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">{DRAWINGS[level]}</svg>;
 }

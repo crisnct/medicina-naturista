@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { api, ApiError } from "../api/client";
 import type { KnowledgeDossierType, KnowledgeFilters, KnowledgeFragment, KnowledgeItem, KnowledgeKind, KnowledgeLevelMessage, KnowledgeRelevance } from "../api/types";
-import { LEVEL } from "../lib/levels";
+import { LEVEL, type LevelName } from "../lib/levels";
 import { locale, tr, type Language } from "../lib/texts";
 import { DoctorAvatar } from "./DoctorAvatar";
 import { ExcerptNote } from "./ExcerptNote";
@@ -29,7 +29,7 @@ const KIND_LABELS = {
 } as const satisfies Record<KnowledgeKind, string>;
 
 // The levels whose items come from items of other levels, which the card lists.
-const WITH_ANCESTORS = new Set<number>([LEVEL.dossiers, LEVEL.themes, LEVEL.links, LEVEL.dreams]);
+const WITH_ANCESTORS = new Set<LevelName>([LEVEL.dossiers, LEVEL.themes, LEVEL.links, LEVEL.dreams]);
 
 // The dreams' tribunal labels (signals recorded on every free hypothesis; none refused it).
 const TRIBUNAL_LABELS: Record<string, "interface.knowledge_tribunal_plausible" | "interface.knowledge_tribunal_weak"
@@ -104,7 +104,7 @@ function KnowledgeSources({ item, language }: { item: KnowledgeItem; language: L
 
 function KnowledgeAncestors({ item, language }: { item: KnowledgeItem; language: Language }) {
   // null: the server opens the level just below the item.
-  const [level, setLevel] = useState<number | null>(null);
+  const [level, setLevel] = useState<LevelName | null>(null);
   const query = useInfiniteQuery({
     queryKey: ["knowledge-ancestors", language, item.itemId, level],
     initialPageParam: 0,
@@ -121,7 +121,7 @@ function KnowledgeAncestors({ item, language }: { item: KnowledgeItem; language:
   return <div className="knowledge-nested" aria-busy={query.isFetching}>
     {page && page.levels.length > 1 && <div className="knowledge-levels" role="group" aria-label={tr("interface.knowledge_ancestors_levels")}>
       {page.levels.map((entry) => <button key={entry.level} type="button" aria-pressed={entry.level === page.level} onClick={() => setLevel(entry.level)}>
-        {tr("interface.knowledge_ancestors_level", { level: entry.level, count: number(entry.count) })}
+        {tr("interface.knowledge_ancestors_level", { level: entry.number,count: number(entry.count) })}
       </button>)}
     </div>}
     {query.isPending && <p role="status">{tr("interface.knowledge_loading")}</p>}
@@ -138,7 +138,7 @@ function KnowledgeAncestors({ item, language }: { item: KnowledgeItem; language:
   </div>;
 }
 
-function KnowledgeItemCard({ item, level, language }: { item: KnowledgeItem; level: number; language: Language }) {
+function KnowledgeItemCard({ item, level, language }: { item: KnowledgeItem; level: LevelName; language: Language }) {
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [ancestorsOpen, setAncestorsOpen] = useState(false);
   const details = [
@@ -243,11 +243,11 @@ export function KnowledgeLevelPanel({ message }: { message: KnowledgeLevelMessag
     event.preventDefault();
     setSearch(draft);
   }
-  return <section className="herb-conditions-panel knowledge-panel" aria-label={tr("interface.knowledge_title", { level: message.level })}>
+  return <section className="herb-conditions-panel knowledge-panel" aria-label={tr("interface.knowledge_title", { level: message.number })}>
     <div className="chatbot-message-header">
       <DoctorAvatar />
       <div>
-        <h3>{tr("interface.knowledge_title", { level: message.level })}</h3>
+        <h3>{tr("interface.knowledge_title", { level: message.number })}</h3>
         <p className="knowledge-summary">{message.level === LEVEL.index
           ? tr("interface.knowledge_summary_fragments", { items_count: number(message.itemsCount), model: message.model })
           : tr("interface.knowledge_summary", { items_count: number(message.itemsCount), date: published, model: message.model })}</p>

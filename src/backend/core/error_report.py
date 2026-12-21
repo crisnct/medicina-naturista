@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from backend.core.errors import ApplicationError
+from backend.core.learning import Job
 
 # Environment variables whose values are secrets, by the words in their names.
 SECRET_NAME = re.compile(r"PASSWORD|SECRET|TOKEN|KEY", re.IGNORECASE)
@@ -40,7 +41,7 @@ def redact(text: str, environ: Mapping[str, str] | None = None) -> str:
 def error_report(
     error: BaseException,
     *,
-    level: int | None,
+    level: Job | None,
     language: str | None = None,
     run_id: int | None = None,
     step: str | None = None,

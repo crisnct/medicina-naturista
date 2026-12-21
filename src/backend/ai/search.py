@@ -22,7 +22,7 @@ from backend.ai.index_state import index_reader
 from backend.ai.query_terms import GENERIC_QUERY_WORDS, plain
 from backend.config import knowledge_languages, settings
 from backend.core.language import Language, current_language, language_scope, validate_language
-from backend.core.learning import DREAMS_LEVEL, FACTS_LEVEL
+from backend.core.learning import DREAMS_LEVEL, FACTS_LEVEL, Level
 from backend.core.score_formula import (
     compile_search_formula,
     search_formula_names,
@@ -497,7 +497,7 @@ WHERE language = %s AND level = %s AND is_active AND counters->>'embedding_model
 """
 
 
-def _question_run(connection, language: str, level: int, model_name: str) -> int | None:
+def _question_run(connection, language: str, level: Level, model_name: str) -> int | None:
     if language not in knowledge_languages(settings):
         return None
     row = connection.execute(_QUESTION_RUN_SQL, (language, level, model_name)).fetchone()

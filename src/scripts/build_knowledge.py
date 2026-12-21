@@ -28,9 +28,9 @@ The app starts and stops it through the LLM host agent (plan 5.4b). A stop is th
 build sends no new request, finishes the ones in flight, stops the model servers it started, marks
 the run paused and exits with 130, like Ctrl+C in a terminal.
 
-  PYTHONPATH=src .venv/Scripts/python.exe -m scripts.build_knowledge --level N --sample 200
+  PYTHONPATH=src .venv/Scripts/python.exe -m scripts.build_knowledge --level NAME --sample 200
 
-with N the level's number in core.learning (FACTS_LEVEL for the facts).
+with NAME the level's name in core.learning (`facts` for the facts).
 """
 
 from __future__ import annotations
@@ -116,8 +116,8 @@ from backend.core.learning import (
     DREAMS_LEVEL,
     FACTS_LEVEL,
     FORMULA_LEVEL,
-    IMPLEMENTED_LEVELS,
     INDEX_LEVEL,
+    JOB_LEVELS,
     LINKS_LEVEL,
     MICROBES_LEVEL,
     POSITIVE_LEVEL,
@@ -126,6 +126,8 @@ from backend.core.learning import (
     SUBSTANCES_LEVEL,
     THEMES_LEVEL,
     IndexChanges,
+    Job,
+    Level,
     dataset_counters,
     up_to_date,
 )
@@ -611,7 +613,7 @@ def embed_items(
     counters: dict[str, Any],
     units_done: int,
     stop: StopSignal | None = None,
-    level: int = LEVEL,
+    level: Level = LEVEL,
     max_chars: int | None = None,
     embedding_version: int | None = None,
 ) -> None:
@@ -1281,8 +1283,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build a level of the learning.")
     parser.add_argument(
         "--level",
-        type=int,
-        choices=(INDEX_LEVEL, POSITIVE_LEVEL, SAFETY_LEVEL, *IMPLEMENTED_LEVELS, FORMULA_LEVEL),
+        choices=JOB_LEVELS,
         required=True,
     )
     parser.add_argument(
@@ -1344,7 +1345,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 def notify_finished(repository: KnowledgeRepository, summary: Mapping[str, Any]) -> None:
     if not summary.get("published"):
         return
-    level, language, run_id = int(summary["level"]), str(summary["language"]), summary["run_id"]
+    level, language, run_id = summary["level"], str(summary["language"]), summary["run_id"]
     items = summary.get("items")
     repository.notify(
         "learning_finished",
@@ -1379,7 +1380,7 @@ def notify_finished(repository: KnowledgeRepository, summary: Mapping[str, Any])
 # (plan 2026-11-30, 5.2). The index, the rankings and the safety lists are one pass for every
 # language, the others one run per language; a failure that cannot be written is only logged.
 def record_failure(
-    repository: KnowledgeRepository, level: int, language: str, error: BaseException
+    repository: KnowledgeRepository, level: Job, language: str, error: BaseException
 ) -> None:
     from backend.core.error_report import error_report
 
@@ -1399,7 +1400,7 @@ def record_failure(
 # failure, with its error code. The removal confirmation was written where it was found.
 def notify_interrupted(
     repository: KnowledgeRepository,
-    level: int,
+    level: Job,
     language: str,
     error: BaseException | None,
     stop: StopSignal,
@@ -1436,7 +1437,7 @@ def notify_interrupted(
 
 # The cache and inventory analysis of the rankings (per language) or the safety lists, without a
 # model or a run.
-def analyze_index_level(settings: Settings, level: int, languages: Sequence[Language]) -> None:
+def analyze_index_level(settings: Settings, level: Level, languages: Sequence[Language]) -> None:
     from scripts.knowledge_rankings_build import host_settings
 
     settings = host_settings(settings)
@@ -1454,18 +1455,6 @@ def analyze_index_level(settings: Settings, level: int, languages: Sequence[Lang
 
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = parse_args(argv)
-    if arguments.level not in (
-        INDEX_LEVEL,
-        POSITIVE_LEVEL,
-        SAFETY_LEVEL,
-        *IMPLEMENTED_LEVELS,
-        FORMULA_LEVEL,
-    ):
-        print(
-            f"KNOWLEDGE_LEVEL_NOT_IMPLEMENTED: level {arguments.level} comes in a later stage",
-            file=sys.stderr,
-        )
-        return 2
     if arguments.sample is not None and arguments.sample < 1:
         print("KNOWLEDGE_INVALID_SAMPLE: --sample must be at least 1", file=sys.stderr)
         return 2

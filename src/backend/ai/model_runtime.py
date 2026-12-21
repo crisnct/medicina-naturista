@@ -24,7 +24,7 @@ from backend.config import Settings, safety_vllm_choice
 from backend.core.contracts import ConfirmResources, ModelStage, ResourceCheck
 from backend.core.errors import ApplicationError
 from backend.core.ingestion import IngestJobs
-from backend.core.learning import INDEX_LEVEL, POSITIVE_LEVEL, SAFETY_LEVEL, BuildJobs
+from backend.core.learning import INDEX_LEVEL, POSITIVE_LEVEL, SAFETY_LEVEL, BuildJobs, Job
 from backend.core.report_models import (
     COLIBRI_RECOMMENDED_RAM_GB,
     COLIBRI_RECOMMENDED_VRAM_GB,
@@ -275,16 +275,16 @@ class VllmRuntime:
     # their data. `ranking` is the links' choice, the KGE or "adamic_adar".
     def pool_knowledge(
         self,
-        levels: Sequence[int],
+        levels: Sequence[Job],
         confirm_removal: bool,
-        sizes: Mapping[int, int],
+        sizes: Mapping[Job, int],
         ranking: str,
     ) -> None:
         body = {
             "levels": list(levels),
             "run": False,
             "confirm_removal": confirm_removal,
-            "sizes": {str(level): size for level, size in sizes.items()},
+            "sizes": dict(sizes),
             "ranking": ranking,
         }
         self._agent("POST", "/knowledge/start", body, timeout=_KNOWLEDGE_TIMEOUT)
@@ -295,7 +295,7 @@ class VllmRuntime:
     # otherwise an idle vLLM report server that is not a knowledge model's is stopped first, since
     # the orchestrator refuses a second server beside it. `free_for` names the levels about to run:
     # none while a build is still at work (its servers stay) or for the warnings (no model).
-    def start_knowledge(self, free_for: Sequence[int], caution: bool = False) -> None:
+    def start_knowledge(self, free_for: Sequence[Job], caution: bool = False) -> None:
         with self._knowledge_lock:
             busy = self._active_report is not None or self._colibri_report_running
             if not busy and free_for:
@@ -319,9 +319,9 @@ class VllmRuntime:
         logger.info("knowledge_stop")
 
     # Levels taken out of the pool (the one at work stops); None: all that wait.
-    def unpool_knowledge(self, levels: Sequence[int] | None) -> None:
+    def unpool_knowledge(self, levels: Sequence[Job] | None) -> None:
         body: dict[str, Any] = (
-            {"waiting": True} if levels is None else {"levels": sorted(set(levels))}
+            {"waiting": True} if levels is None else {"levels": list(dict.fromkeys(levels))}
         )
         self._agent("POST", "/knowledge/stop", body, timeout=_KNOWLEDGE_TIMEOUT)
         logger.info("knowledge_unpool levels=%s", "waiting" if levels is None else list(levels))
@@ -367,7 +367,7 @@ class VllmRuntime:
         self._agent("POST", "/knowledge/retry", timeout=_KNOWLEDGE_TIMEOUT)
         logger.info("knowledge_retry")
 
-    def _free_gpu_for_knowledge(self, levels: Sequence[int] = ()) -> None:
+    def _free_gpu_for_knowledge(self, levels: Sequence[Job] = ()) -> None:
         try:
             status = self._status()
         except _OrchestratorUnavailable:

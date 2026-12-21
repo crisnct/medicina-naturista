@@ -1120,8 +1120,8 @@ class ChunkingTests(unittest.TestCase):
                 ranking.refresh_positive_ranking(config)
             self.assertEqual(stages.call_args_list, [call(config, analyze=True), call(config)])
 
-        # The index build is level 0: a plain run, --rebuild-herbs and --rebuild-herbs-only; the
-        # rankings and the safety lists belong to levels 1 and 2 of scripts.build_knowledge.
+        # The index build: a plain run, --rebuild-herbs and --rebuild-herbs-only; the
+        # rankings and the safety lists belong to scripts.build_knowledge.
         with (
             patch("backend.config.Settings.from_env", return_value=config),
             patch("backend.config.configure_settings"),
@@ -1143,7 +1143,7 @@ class ChunkingTests(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     builder.parse_args()
 
-        # The host Ollama is reached through the loopback on Windows (levels 1 and 2 run there).
+        # The host Ollama is reached through the loopback on Windows (the rankings and the safety lists run there).
         from scripts.knowledge_rankings_build import host_settings
 
         docker_host = replace(

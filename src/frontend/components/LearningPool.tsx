@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "../api/client";
 import type { LearningState, LocalModelsState } from "../api/types";
 import { useLearning, useLearningCommand } from "../hooks/useLearning";
+import type { JobName } from "../lib/levels";
 import { tr } from "../lib/texts";
 import { HostResources, hostLine } from "./HostUsage";
 import {
@@ -23,13 +24,13 @@ export interface Pool {
   working: LevelView | null;
   progress: Progress | null;
   choices: DatasetChoices;
-  choose: (level: number, size: number | null) => void;
+  choose: (level: JobName, size: number | null) => void;
   ranking: Ranking;
   chooseRanking: (ranking: Ranking) => void;
   shutdown: boolean;
-  add: (levels: number[]) => void;
+  add: (levels: JobName[]) => void;
   // Null: every level that waits.
-  remove: (levels: number[] | null) => void;
+  remove: (levels: JobName[] | null) => void;
   toggle: () => void;
   warnings: () => void;
   retry: () => void;
@@ -90,7 +91,7 @@ export function useLearningPool(enabled: boolean): Pool {
 
   // The error window of a failed run (plan 2026-11-30, 5.2): it opens by itself once, when a level
   // goes to "failed" while the page is open, and again from "Error details".
-  const seenStatuses = useRef<Map<number, string> | null>(null);
+  const seenStatuses = useRef<Map<JobName, string> | null>(null);
   useEffect(() => {
     if (!state) return;
     const views = levelViews(state);
@@ -108,10 +109,10 @@ export function useLearningPool(enabled: boolean): Pool {
       onSettled: () => setShutdownSent(null),
     });
   };
-  // A level whose lower level is unpublished, or that would withdraw the sources of over a fifth of
+  // A level that reads an unpublished one, or that would withdraw the sources of over a fifth of
   // the facts' fragments, asks first; the server's message holds the question, and the answer is sent with
   // the consents already given.
-  const add = (ids: number[], includeLower = false, confirmRemoval = false): void => send(
+  const add = (ids: JobName[],includeLower = false, confirmRemoval = false): void => send(
     () => api.addToPool({ levels: ids, includeLower, confirmRemoval, sizes: startSizes(levels, choices), ranking }),
     (error) => {
       if (!(error instanceof ApiError)) return null;
@@ -310,9 +311,9 @@ function MemoryItem({ pool, view }: { pool: Pool; view: LevelView }) {
 }
 
 // Why the last run failed, in words for the failures the admin can do something about.
-function failureText(exit: NonNullable<LearningState["lastExit"]>): string {
+function failureText(exit: NonNullable<LearningState["lastExit"]>, state: LearningState): string {
   const error = exit.error ?? tr("interface.learning_last_failed_unknown");
-  const level = exit.level ?? "?";
+  const level = state.levels.find((item) => item.level === exit.level)?.number ?? "?";
   if (exit.level === FORMULA_LEVEL) return tr("interface.learning_last_failed_formula", { error });
   switch (exit.error) {
     case "KNOWLEDGE_HERB_RANKINGS_UNAVAILABLE": return tr("interface.learning_failed_herb_rankings", { level });
@@ -339,7 +340,7 @@ function PoolNotes({ pool, state }: { pool: Pool; state: LearningState }) {
       )}
       {exit && (
         <p className="pool-alert" role="status">
-          {failureText(exit)}
+          {failureText(exit, state)}
           {exit.log && (
             <button type="button" className="pool-link" onClick={() => pool.showError(processErrorView(exit))}>
               {tr("interface.learning_error_details")}

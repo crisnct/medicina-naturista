@@ -42,6 +42,7 @@ import type {
   NewSource,
   SourcesState,
 } from "./types";
+import type { JobName, LevelName } from "../lib/levels";
 import { claimTab, releaseTab } from "../lib/tabLease";
 import { CONSENT_VERSION, clearConsent, consentId, hasValidConsent, storeConsent } from "../lib/consent";
 
@@ -247,7 +248,7 @@ export const api = {
     if (conditionId !== null) query.set("conditionId", String(conditionId));
     return request<HerbEvidencePage>(`/api/herb-evidence/${encodeURIComponent(groupId)}?${query}`, { signal });
   },
-  getKnowledgeLevel: (level: number, language: Language, version: string, filters: KnowledgeFilters, offset: number, signal: AbortSignal) => {
+  getKnowledgeLevel: (level: LevelName,language: Language, version: string, filters: KnowledgeFilters, offset: number, signal: AbortSignal) => {
     const query = new URLSearchParams({ language, version, offset: String(offset) });
     if (filters.kind) query.set("kind", filters.kind);
     if (filters.subject) query.set("subject", filters.subject);
@@ -271,9 +272,9 @@ export const api = {
   },
   getKnowledgeSources: (itemId: number, language: Language, offset: number, signal: AbortSignal) =>
     request<KnowledgeSourcesPage>(`/api/knowledge/items/${itemId}/sources?${new URLSearchParams({ language, offset: String(offset) })}`, { signal }),
-  getKnowledgeAncestors: (itemId: number, language: Language, level: number | null, offset: number, signal: AbortSignal) => {
+  getKnowledgeAncestors: (itemId: number, language: Language, level: LevelName | null, offset: number, signal: AbortSignal) => {
     const query = new URLSearchParams({ language, offset: String(offset) });
-    if (level !== null) query.set("level", String(level));
+    if (level !== null) query.set("level", level);
     return request<KnowledgeAncestorsPage>(`/api/knowledge/items/${itemId}/ancestors?${query}`, { signal });
   },
   getReportModels: () => request<ReportModelsResponse>("/api/report-models"),
@@ -346,10 +347,10 @@ export const api = {
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
   }),
   // Levels that join the pool; they run only while it is on.
-  // `sizes`: the dataset size chosen per level, by level number; a level without one runs on all its data.
+  // `sizes`: the dataset size chosen per level; a level without one runs on all its data.
   // `ranking`: what ranks the links' new hypotheses, the KGE or Adamic-Adar.
   addToPool: ({ levels, includeLower, confirmRemoval, sizes, ranking }: {
-    levels: number[]; includeLower: boolean; confirmRemoval: boolean; sizes: Record<number, number>;
+    levels: JobName[]; includeLower: boolean; confirmRemoval: boolean; sizes: Partial<Record<JobName, number>>;
     ranking: "kge" | "adamic_adar";
   }) => request<LearningState>("/api/learning/pool", {
     method: "POST",
@@ -357,7 +358,7 @@ export const api = {
     signal: AbortSignal.timeout(30000),
   }),
   // Null takes out every level that waits; a named level at work is stopped, its progress saved.
-  removeFromPool: (levels: number[] | null) => request<LearningState>("/api/learning/pool/remove", {
+  removeFromPool: (levels: JobName[] | null) => request<LearningState>("/api/learning/pool/remove", {
     method: "POST",
     body: JSON.stringify(levels === null ? { waiting: true } : { levels }),
     signal: AbortSignal.timeout(30000),

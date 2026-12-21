@@ -17,7 +17,7 @@ from backend.ai.phage_repository import find_phage, hosts_of
 from backend.ai.substance_microbe_view import find_microbe, read_transaction
 from backend.core.contracts import MicrobeDetails, MicrobeEdge
 from backend.core.language import RANKING_LANGUAGE
-from backend.core.learning import FACTS_LEVEL, LINKS_LEVEL
+from backend.core.learning import FACTS_LEVEL, LINKS_LEVEL, Level
 
 _LINK_KINDS = ("connection", "hypothesis")
 # Catalog conditions (their Romanian names, normalized) that a microorganism's alias matches by
@@ -26,7 +26,7 @@ _LINK_KINDS = ("connection", "hypothesis")
 _NOT_THE_MICROBE = frozenset({"scleroza multipla varianta marburg"})
 
 
-def _active_run(connection: Connection, level: int) -> int | None:
+def _active_run(connection: Connection, level: Level) -> int | None:
     row = connection.execute(
         "SELECT run_id FROM knowledge_runs WHERE is_active AND level = %s AND language = %s",
         (level, RANKING_LANGUAGE),

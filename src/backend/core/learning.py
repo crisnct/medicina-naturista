@@ -12,40 +12,54 @@ from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
-from typing import Any, Literal, NotRequired, TypedDict
+from typing import Any, Literal, NotRequired, TypedDict, TypeGuard
 
 from backend.core.errors import ApplicationError
 from backend.core.ingestion import PendingSource
 from backend.core.language import LANGUAGES, RANKING_LANGUAGE, Language
 from backend.core.texts import tr
 
-# The levels, by what they build. These constants are the only place their numbers are written
-# (plan 2026-12-20, renumbering): everywhere else a level is named. The index, the positive
-# rankings, the safety lists, the substances and the microbes keep their data in their own tables;
-# their runs in knowledge_runs are the control rows of the administration page (status, progress).
-INDEX_LEVEL = 0
-POSITIVE_LEVEL = 1
-SAFETY_LEVEL = 2
-FACTS_LEVEL = 3
-DOSSIERS_LEVEL = 4
-THEMES_LEVEL = 5
-LINKS_LEVEL = 6
+# A level is its name, everywhere: in the code, the database, the commands and the API (plan
+# 2026-12-20, renumbering). A name never changes; the number shown is only the level's place in
+# LEVEL_ORDER (level_number) and is never stored. The index, the positive rankings, the safety
+# lists, the substances and the microbes keep their data in their own tables; their runs in
+# knowledge_runs are the control rows of the administration page (status, progress).
+Level = Literal[
+    "index",
+    "rankings",
+    "safety",
+    "substances",
+    "microbes",
+    "facts",
+    "dossiers",
+    "themes",
+    "links",
+    "dreams",
+]
+# What the pool runs: a level, or the search formula's evaluation (FORMULA_LEVEL).
+Job = Literal[Level, "formula"]
+INDEX_LEVEL: Level = "index"
+POSITIVE_LEVEL: Level = "rankings"
+SAFETY_LEVEL: Level = "safety"
+# The bioactive substances of the catalog products (plan 2026-12-15).
+SUBSTANCES_LEVEL: Level = "substances"
+# The microorganisms each of those substances acts against (plan 2026-12-18).
+MICROBES_LEVEL: Level = "microbes"
+FACTS_LEVEL: Level = "facts"
+DOSSIERS_LEVEL: Level = "dossiers"
+THEMES_LEVEL: Level = "themes"
+LINKS_LEVEL: Level = "links"
 # The free hypotheses ("visare si tribunal", plan 2026-12-08): a loop that runs until the admin stops
 # it. It always waits last in the pool and gives its place to any other level that joins while it
 # runs (D5; the host agent does it).
-DREAMS_LEVEL = 7
-# The bioactive substances of the catalog products (plan 2026-12-15).
-SUBSTANCES_LEVEL = 8
-# The microorganisms each of those substances acts against (plan 2026-12-18).
-MICROBES_LEVEL = 9
+DREAMS_LEVEL: Level = "dreams"
 # The levels that ask the paid cloud model, so the only ones with a cost to show.
 CLOUD_LEVELS = (SUBSTANCES_LEVEL, MICROBES_LEVEL)
 LOOP_LEVEL = DREAMS_LEVEL
-# The order the levels start and run in, which is the chain a start follows (each level needs the
-# one before it here). The substances read only the catalog and come after the safety lists; the
-# microbes read the substances and follow them; the host agent's queue keeps the same order
-# (scripts.llm_host_agent.LEVEL_ORDER).
-LEVEL_ORDER = (
+# The order the levels are shown and run in, each after every level it reads (DEPENDENCIES). The
+# host agent, which imports nothing of the application, keeps a copy
+# (scripts.llm_host_agent.LEVEL_ORDER): change both together.
+LEVEL_ORDER: tuple[Level, ...] = (
     INDEX_LEVEL,
     POSITIVE_LEVEL,
     SAFETY_LEVEL,
@@ -57,17 +71,36 @@ LEVEL_ORDER = (
     LINKS_LEVEL,
     DREAMS_LEVEL,
 )
-LEVELS = tuple(sorted(LEVEL_ORDER))
-# The levels scripts/build_knowledge.py can build; another level is shown, but not started.
-IMPLEMENTED_LEVELS = LEVELS
 # The levels that count requests in their units, not their data (the rankings and the safety lists).
 REQUEST_LEVELS = (POSITIVE_LEVEL, SAFETY_LEVEL)
 # The search formula's evaluation (plan 8.5, stage E13) is a job of the same queue after the levels,
-# `build_knowledge --level` with this number; it builds no knowledge, so it needs no lower level and
-# has no run in knowledge_runs (migration 059 has its own table). The value is an internal job id,
-# higher than every level so it stays last in the queue.
-FORMULA_LEVEL = 10
-JOB_LEVELS = (*LEVELS, FORMULA_LEVEL)
+# `build_knowledge --level` with this name; it builds no knowledge, so it needs no lower level and
+# has no run in knowledge_runs (migration 059 has its own table).
+FORMULA_LEVEL: Literal["formula"] = "formula"
+JOB_LEVELS: tuple[Job, ...] = (*LEVEL_ORDER, FORMULA_LEVEL)
+
+
+# The number a level is shown with, from its place: the only place it is computed.
+def level_number(level: Level) -> int:
+    return LEVEL_ORDER.index(level)
+
+
+def is_level(value: object) -> TypeGuard[Level]:
+    return value in LEVEL_ORDER
+
+
+def is_job(value: object) -> TypeGuard[Job]:
+    return value in JOB_LEVELS
+
+
+# A level as a database column holds it. The columns check only that it looks like a name, so a new
+# level needs no migration there; a name the code does not know is an error, not a level to skip.
+def stored_level(value: object) -> Level:
+    if not is_level(value):
+        raise ValueError(f"unknown learning level {value!r}")
+    return value
+
+
 # Statuses of an unfinished full run, which the next start of its level continues.
 UNFINISHED_STATUSES = frozenset({"queued", "running", "paused", "stopping", "failed"})
 # How long an epoch of the dreams lasts (ai.knowledge_dream_population.EPOCH_HOURS), to tell the
@@ -93,7 +126,7 @@ REMOVAL_CONFIRM_SHARE = 0.2
 # The dataset sizes the card offers per level below "all of it" (plan 2026-12-08, section 3), in
 # the level's units: fragments, dossiers, themes, candidates, labelled queries. A size that is not
 # below the level's current total is not offered.
-DATASET_SIZES: Mapping[int, tuple[int, ...]] = {
+DATASET_SIZES: Mapping[Job, tuple[int, ...]] = {
     # The index's sizes are documents written: the first N of those that changed (the others stay
     # as they were and the next run finds them again).
     INDEX_LEVEL: (10, 100),
@@ -131,7 +164,6 @@ def dataset_counters(size: int | None) -> dict[str, Any]:
 
 
 LevelStatus = Literal[
-    "not_implemented",
     "running",
     "stopping",
     "paused_for_report",
@@ -170,7 +202,7 @@ class IndexChanges:
 class KnowledgeRun:
     run_id: int
     language: str
-    level: int
+    level: Level
     model: str
     prompt_sha256: str
     status: str
@@ -294,7 +326,7 @@ class LearningSnapshot:
     # Some process holds the knowledge build lock (the agent's build, or one started by hand).
     build_lock_held: bool
     # Seconds per unit of the newest finished run of each level with its configured model.
-    previous_speed: Mapping[int, float]
+    previous_speed: Mapping[Level, float]
     # Per language, the index changes since its published facts (none without them).
     index_changes: Mapping[str, IndexChanges] = field(default_factory=dict)
     # The search formula's evaluation; None without migration 059.
@@ -312,7 +344,7 @@ class LearningSnapshot:
     microbe_catalog: str | None = None
     # Euro paid to the cloud model per level (the substances and the microbes), all runs together
     # (plan 2026-12-18); a level without a row has paid nothing.
-    cloud_costs: Mapping[int, Decimal] = field(default_factory=dict)
+    cloud_costs: Mapping[Level, Decimal] = field(default_factory=dict)
     # The same, per run (by run id), for the newest run of each of those levels; a resumed run
     # keeps its id, so its earlier requests are in the sum.
     cloud_run_costs: Mapping[int, Decimal] = field(default_factory=dict)
@@ -328,49 +360,44 @@ class BuildJobs:
     the admin put together, the level at work first; while it is off (`pool_on` false) its levels
     only wait there: none is in `queue`, so nothing counts them as learning."""
 
-    level: int | None
+    level: Job | None
     active: bool
     stopping: bool
     paused: bool
-    queue: tuple[int, ...]
+    queue: tuple[Job, ...]
     last: Mapping[str, Any] | None
     # The dataset size of the pool's levels that run on part of their data.
-    sizes: Mapping[int, int] = field(default_factory=dict)
+    sizes: Mapping[Job, int] = field(default_factory=dict)
     # The admin's "shut the computer down when the pool ends", and the seconds left of the
     # countdown the agent started after the pool's last level ended (None: not counting down).
     shutdown: bool = False
     shutdown_seconds: int | None = None
-    pool: tuple[int, ...] = ()
+    pool: tuple[Job, ...] = ()
     pool_on: bool = False
 
     # The agent's reply is checked field by field; anything malformed counts as no job.
     @classmethod
     def from_agent(cls, reply: Mapping[str, Any]) -> BuildJobs:
-        def levels(value: Any) -> tuple[int, ...]:
+        def levels(value: Any) -> tuple[Job, ...]:
             if not isinstance(value, list):
                 return ()
-            return tuple(item for item in value if isinstance(item, int) and item in JOB_LEVELS)
+            return tuple(item for item in value if is_job(item))
 
         level = reply.get("level")
         last = reply.get("last")
         sizes = reply.get("sizes")
         seconds = reply.get("shutdownSeconds")
         return cls(
-            level if isinstance(level, int) and level in JOB_LEVELS else None,
+            level if is_job(level) else None,
             reply.get("active") is True,
             reply.get("stopping") is True,
             reply.get("paused") is True,
             levels(reply.get("queue")),
             last if isinstance(last, dict) else None,
             {
-                int(key): size
+                key: size
                 for key, size in sizes.items()
-                if isinstance(key, str)
-                and key.isdigit()
-                and int(key) in JOB_LEVELS
-                and isinstance(size, int)
-                and not isinstance(size, bool)
-                and size > 0
+                if is_job(key) and isinstance(size, int) and not isinstance(size, bool) and size > 0
             }
             if isinstance(sizes, dict)
             else {},
@@ -381,7 +408,7 @@ class BuildJobs:
         )
 
     # The size a level of the pool runs on; None for all its data, or when it is not in the pool.
-    def size_of(self, level: int) -> int | None:
+    def size_of(self, level: Job) -> int | None:
         return self.sizes.get(level) if level in self.pool else None
 
 
@@ -476,8 +503,9 @@ class DatasetState(TypedDict):
 
 
 class LevelState(TypedDict):
-    level: int
-    implemented: bool
+    level: Level
+    # The number it is shown with (level_number).
+    number: int
     model: str
     status: LevelStatus
     phase: str | None
@@ -572,10 +600,10 @@ class LearningState(TypedDict):
     indexMaintenance: bool
     externalBuild: bool
     pausedForReport: bool
-    queue: list[int]
-    # The admin's pool in the order it runs, the level at work first (10 is the formula's job), and
-    # whether it is on. While it is off `queue` is empty and the levels keep their own states.
-    pool: list[int]
+    queue: list[Level]
+    # The admin's pool in the order it runs, the level at work first (the formula's job included),
+    # and whether it is on. While it is off `queue` is empty and the levels keep their own states.
+    pool: list[Job]
     poolOn: bool
     lastExit: dict[str, Any] | None
     # The "shut the computer down when the pool ends" box, and the seconds left of the countdown
@@ -654,57 +682,69 @@ def _consolidation_outdated(run: KnowledgeRun, versions: Mapping[str, str] | Non
 # (they are not knowledge), Romanian alone for the rankings, which English reads (plan 2026-12-11,
 # P2), and for the substances and their microbes, which do not depend on the language (plan
 # 2026-12-15, A8), and the knowledge languages for the others.
-def level_languages(level: int, languages: Sequence[Language]) -> Sequence[Language]:
+def level_languages(level: Level, languages: Sequence[Language]) -> Sequence[Language]:
     if level in (POSITIVE_LEVEL, SUBSTANCES_LEVEL, MICROBES_LEVEL):
         return (RANKING_LANGUAGE,)
     return LANGUAGES if level in (INDEX_LEVEL, SAFETY_LEVEL) else languages
 
 
 # A level is published when every language it is built in has a published run.
-def published_levels(snapshot: LearningSnapshot, languages: Sequence[Language]) -> frozenset[int]:
+def published_levels(snapshot: LearningSnapshot, languages: Sequence[Language]) -> frozenset[Level]:
     keys = {(run.level, run.language) for run in snapshot.active}
     return frozenset(
         level
-        for level in LEVELS
+        for level in LEVEL_ORDER
         if all((level, language) in keys for language in level_languages(level, languages))
         and not (level == INDEX_LEVEL and snapshot.index_incomplete)
     )
 
 
-# The levels that join the pool for the ones the admin added, in LEVEL_ORDER. A level whose lower
-# level (the one before it in that order) is neither published nor in the pool needs the admin's
-# consent to add that one too (include_lower).
+# The levels a level needs published before it starts: those it reads (DEPENDENCIES) and, for every
+# level but the index itself, a complete index.
+def required_levels(level: Level) -> frozenset[Level]:
+    if level == INDEX_LEVEL:
+        return frozenset()
+    needs = DEPENDENCIES.get(level, Dependencies())
+    return frozenset((INDEX_LEVEL, *needs.published, *(lower for _, lower in needs.runs)))
+
+
+def lower_level_required(level: Level, lower: Level) -> ApplicationError:
+    return ApplicationError(
+        "KNOWLEDGE_LOWER_LEVEL_REQUIRED",
+        tr(
+            "errors.knowledge_lower_level_required",
+            level=level_number(level),
+            lower=level_number(lower),
+        ),
+        409,
+    )
+
+
+# The levels that join the pool for the ones the admin added, in LEVEL_ORDER. A level that reads one
+# neither published nor in the pool needs the admin's consent to add that one too (include_lower),
+# with what it reads in turn; a level it does not read is never asked for.
 def plan_pool(
-    levels: Collection[int],
+    levels: Collection[Job],
     include_lower: bool,
-    published: frozenset[int],
-    pool: Collection[int],
-) -> tuple[int, ...]:
-    plan: set[int] = set()
+    published: frozenset[Level],
+    pool: Collection[Job],
+) -> tuple[Job, ...]:
+    plan: set[Level] = set()
 
-    def join(level: int) -> None:
-        if level not in IMPLEMENTED_LEVELS:
-            raise ApplicationError(
-                "KNOWLEDGE_LEVEL_NOT_IMPLEMENTED",
-                tr("errors.knowledge_level_not_implemented", level=level),
-                409,
-            )
+    def join(level: Level) -> None:
         plan.add(level)
-
-    for position, level in enumerate(LEVEL_ORDER):
-        if level not in levels:
-            continue
-        join(level)
-        for lower in reversed(LEVEL_ORDER[:position]):
-            if lower in published or lower in pool or lower in plan:
-                break
+        needed = required_levels(level)
+        # The closest one first, so the question names it.
+        for lower in reversed(LEVEL_ORDER):
+            if lower not in needed or lower in published or lower in pool or lower in plan:
+                continue
             if not include_lower:
-                raise ApplicationError(
-                    "KNOWLEDGE_LOWER_LEVEL_REQUIRED",
-                    tr("errors.knowledge_lower_level_required", level=level, lower=lower),
-                    409,
-                )
+                raise lower_level_required(level, lower)
             join(lower)
+
+    for level in LEVEL_ORDER:
+        if level in levels:
+            join(level)
     return (
         *(level for level in LEVEL_ORDER if level in plan),
         *((FORMULA_LEVEL,) if FORMULA_LEVEL in levels else ()),
@@ -730,16 +770,16 @@ class Dependencies:
     index: bool = False
     # (counter, level): the levels whose run the counters name, compared by id. A run built on
     # another run than the active one is outdated, as is one whose run is no longer published.
-    runs: tuple[tuple[str, int], ...] = ()
+    runs: tuple[tuple[str, Level], ...] = ()
     # The levels read without their run in the counters, compared by publication time.
-    published: tuple[int, ...] = ()
+    published: tuple[Level, ...] = ()
 
 
 # What each level reads, in one place (review 2026-12-15, P35). Not a chain: the safety lists read
 # only the catalog, the facts only the index, the dossiers the rankings and the facts. A level read
 # through another one is not listed (the dossiers read the index through the facts): that one shows
-# as outdated first.
-DEPENDENCIES: dict[int, Dependencies] = {
+# as outdated first. A start asks for the same levels (required_levels).
+DEPENDENCIES: dict[Level, Dependencies] = {
     POSITIVE_LEVEL: Dependencies(index=True),
     FACTS_LEVEL: Dependencies(index=True),
     # The rankings (knowledge_dossiers_build); no warning since plan N5.
@@ -773,7 +813,7 @@ DEPENDENCIES: dict[int, Dependencies] = {
 def _dependencies_outdated(
     run: KnowledgeRun,
     index_generation: str | None,
-    active: Mapping[tuple[int, str], KnowledgeRun],
+    active: Mapping[tuple[Level, str], KnowledgeRun],
     language: str,
 ) -> list[OutdatedReason]:
     needs = DEPENDENCIES.get(run.level, Dependencies())
@@ -806,7 +846,7 @@ def _outdated(
     model: str,
     prompt: str | None,
     index_generation: str | None,
-    active: Mapping[tuple[int, str], KnowledgeRun],
+    active: Mapping[tuple[Level, str], KnowledgeRun],
     language: str,
     consolidation_versions: Mapping[str, str] | None = None,
 ) -> list[OutdatedReason]:
@@ -837,13 +877,11 @@ def _rankings_drift(drift: frozenset[str], reasons: list[OutdatedReason]) -> lis
 
 
 def _status(
-    level: int,
+    level: Level,
     jobs: BuildJobs | None,
     latest: Sequence[KnowledgeRun | None],
     active: Sequence[KnowledgeRun | None],
 ) -> LevelStatus:
-    if level not in IMPLEMENTED_LEVELS:
-        return "not_implemented"
     if jobs is not None and jobs.level == level and jobs.active:
         return "stopping" if jobs.stopping else "running"
     if jobs is not None and jobs.level == level and jobs.paused:
@@ -902,7 +940,7 @@ def _facts_work(
     return done, total
 
 
-def _speed(level: int, runs: Sequence[KnowledgeRun], snapshot: LearningSnapshot) -> float | None:
+def _speed(level: Level, runs: Sequence[KnowledgeRun], snapshot: LearningSnapshot) -> float | None:
     unfinished = [run for run in runs if run.unfinished and run.seconds_per_fragment is not None]
     unfinished.sort(key=lambda run: run.status not in ("running", "stopping"))
     if unfinished:
@@ -939,7 +977,7 @@ PREPARING_PHASES = frozenset({"preparing", "grouping", "discovering"})
 # inputs, so the progress is that of the working run: unknown while it prepares, then the units of every
 # unfinished language, the vectors while it embeds. The time left uses the run's own speed.
 def _upper_level_work(
-    level: int, runs: Sequence[KnowledgeRun], snapshot: LearningSnapshot, status: LevelStatus
+    level: Level, runs: Sequence[KnowledgeRun], snapshot: LearningSnapshot, status: LevelStatus
 ) -> tuple[int | None, int | None, int | None, str | None, PreparationState | None]:
     unfinished = [run for run in runs if run.unfinished]
     working = next(
@@ -1122,7 +1160,7 @@ def _formula_dataset(formula: FormulaSnapshot | None, jobs: BuildJobs | None) ->
 # The units of a level on all its data: the distinct fragments (the facts), else what its newest run
 # recorded (dataset_total, or the units of a run on all the data); None before the level ran.
 def level_total(
-    level: int,
+    level: Level,
     runs: Sequence[KnowledgeRun | None],
     snapshot: LearningSnapshot,
     languages: Sequence[Language],
@@ -1143,9 +1181,9 @@ def level_total(
 
 
 # The totals the start of each level and of the formula compares a chosen size with.
-def dataset_totals(snapshot: LearningSnapshot, languages: Sequence[Language]) -> dict[int, int]:
-    totals: dict[int, int] = {}
-    for level in LEVELS:
+def dataset_totals(snapshot: LearningSnapshot, languages: Sequence[Language]) -> dict[Job, int]:
+    totals: dict[Job, int] = {}
+    for level in LEVEL_ORDER:
         runs = [
             run
             for run in (*snapshot.active, *snapshot.latest)
@@ -1163,7 +1201,7 @@ def dataset_totals(snapshot: LearningSnapshot, languages: Sequence[Language]) ->
 # The choices of the dataset column: the sizes below the total (all of them while it is unknown),
 # then all the data; each with N x the seconds per unit plus the level's preparation.
 def dataset_options(
-    level: int, total: int | None, seconds_per_unit: float | None, preparing: float
+    level: Job, total: int | None, seconds_per_unit: float | None, preparing: float
 ) -> list[DatasetOption]:
     def seconds(units: int | None) -> int | None:
         if seconds_per_unit is None or units is None:
@@ -1182,7 +1220,7 @@ def dataset_options(
 # A level's dataset column; the speed is that of its newest finished run with its model, and the
 # preparation (the dossiers, themes and links) that of its newest run.
 def _level_dataset(
-    level: int,
+    level: Level,
     runs: Sequence[KnowledgeRun | None],
     published: Sequence[KnowledgeRun | None],
     snapshot: LearningSnapshot,
@@ -1234,7 +1272,7 @@ def _level_dataset(
 # What the newest run of a cloud level cost; its run, not an abandoned one's, whatever its status.
 # The figures of the microbes' evidence phase, from its newest run that finished it (the newest run
 # first, then the published one: a run in work has none yet).
-def _pair_evidence(level: int, runs: Sequence[KnowledgeRun | None]) -> PairEvidenceState | None:
+def _pair_evidence(level: Level, runs: Sequence[KnowledgeRun | None]) -> PairEvidenceState | None:
     if level != MICROBES_LEVEL:
         return None
     for run in runs:
@@ -1247,7 +1285,7 @@ def _pair_evidence(level: int, runs: Sequence[KnowledgeRun | None]) -> PairEvide
 
 
 def _last_run_cost(
-    level: int, run: KnowledgeRun | None, snapshot: LearningSnapshot
+    level: Level, run: KnowledgeRun | None, snapshot: LearningSnapshot
 ) -> float | None:
     if level not in CLOUD_LEVELS or run is None:
         return None
@@ -1257,8 +1295,8 @@ def _last_run_cost(
 def learning_state(
     snapshot: LearningSnapshot,
     jobs: BuildJobs | None,
-    models: Mapping[int, str],
-    prompts: Mapping[tuple[int, str], str],
+    models: Mapping[Level, str],
+    prompts: Mapping[tuple[Level, str], str],
     languages: Sequence[Language],
     consolidation_versions: Mapping[str, str] | None = None,
 ) -> LearningState:
@@ -1269,8 +1307,7 @@ def learning_state(
     latest = {(run.level, run.language): run for run in snapshot.latest}
     active = {(run.level, run.language): run for run in snapshot.active}
     levels: list[LevelState] = []
-    # The rows come by number; the order the levels run in is LEVEL_ORDER.
-    for level in LEVELS:
+    for level in LEVEL_ORDER:
         model = models[level]
         built_in = level_languages(level, languages)
         level_latest = [
@@ -1373,7 +1410,7 @@ def learning_state(
         levels.append(
             {
                 "level": level,
-                "implemented": level in IMPLEMENTED_LEVELS,
+                "number": level_number(level),
                 "model": model,
                 "status": status,
                 "phase": phase,
@@ -1424,7 +1461,7 @@ def learning_state(
         "indexMaintenance": snapshot.index_maintenance and not (jobs is not None and jobs.active),
         "externalBuild": snapshot.build_lock_held and not (jobs is not None and jobs.active),
         "pausedForReport": jobs is not None and jobs.paused,
-        "queue": [level for level in jobs.queue if level in LEVELS] if jobs is not None else [],
+        "queue": [level for level in jobs.queue if is_level(level)] if jobs is not None else [],
         "pool": list(jobs.pool) if jobs is not None else [],
         "poolOn": jobs is not None and jobs.pool_on,
         "lastExit": dict(jobs.last) if jobs is not None and jobs.last is not None else None,
@@ -1460,7 +1497,7 @@ class NoticeLoop(TypedDict):
 class NoticeActivity(TypedDict):
     """The level (or the formula's job) at work, its step and how far it got."""
 
-    level: int
+    level: Job
     status: NoticeStatus
     phase: str | None
     preparation: PreparationState | None
@@ -1476,6 +1513,7 @@ class LearningNotice(TypedDict):
     inProgress: bool
     etaSeconds: int | None
     activity: NoticeActivity | None
+    # The numbers the levels that follow are shown with (level_number): only shown.
     queue: list[int]
     # What closed the chat: the learning, or the ingestion of new sources (plan 2026-12-14, D4).
     kind: Literal["learning", "ingestion"]

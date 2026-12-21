@@ -1,15 +1,16 @@
 import type { LearningActivity } from "../api/types";
-import { FORMULA_LEVEL, LEVEL, levelName } from "../lib/levels";
+import { FORMULA_LEVEL, isJob, type JobName, LEVEL } from "../lib/levels";
 import { locale, tr } from "../lib/texts";
 import { DoctorAvatar } from "./DoctorAvatar";
 import { currentTask, levelTasks } from "./LearningControl";
 import { WritingDoctor } from "./WritingDoctor";
 
-// What a level (or the formula's job) does, in the assistant's words; null for an unknown number.
-function activityKey(level: number) {
-  if (level === FORMULA_LEVEL) return "interface.learning_now_formula" as const;
-  const name = levelName(level);
-  return name === undefined ? null : `interface.learning_now_level_${name}` as const;
+// What a level (or the formula's job) does, in the assistant's words; null for a level newer than
+// this page.
+function activityKey(level: JobName) {
+  if (!isJob(level)) return null;
+  return level === FORMULA_LEVEL ? "interface.learning_now_formula" as const
+    : `interface.learning_now_level_${level}` as const;
 }
 const STEPS = {
   substances: "interface.learning_now_step_substances",
@@ -50,7 +51,7 @@ const STEPS = {
 } as const;
 // The rankings and the safety lists count requests to the model, which say nothing to a visitor:
 // they show a percent.
-const PERCENT_LEVELS = new Set<number>([LEVEL.rankings, LEVEL.safety]);
+const PERCENT_LEVELS = new Set<JobName>([LEVEL.rankings, LEVEL.safety]);
 
 const number = (value: number) => value.toLocaleString(locale());
 
@@ -105,6 +106,7 @@ function doingText(activity: LearningActivity | null): string | null {
 export function LearningNoticeBanner({ etaSeconds, activity, queue, ingesting = false }: {
   etaSeconds: number | null;
   activity: LearningActivity | null;
+  // The numbers the levels that follow are shown with.
   queue: number[];
   // New sources are being added, not learned; the visitors are not told which.
   ingesting?: boolean;
@@ -129,7 +131,7 @@ export function LearningNoticeBanner({ etaSeconds, activity, queue, ingesting = 
             <p role="status">{[notice, doingText(activity)].filter(Boolean).join(" ")}</p>
             {step && <p>{step}</p>}
             {queue.length > 0 && (
-              <p>{tr("interface.learning_now_next", { levels: queue.map((level) => `L${level}`).join(", ") })}</p>
+              <p>{tr("interface.learning_now_next", { levels: queue.map((number) => `L${number}`).join(", ") })}</p>
             )}
             <p>{back}</p>
           </div>

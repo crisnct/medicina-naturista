@@ -955,7 +955,6 @@ export const TEXT_PARAMETERS = {
   "interface.learning_level_substances": [],
   "interface.learning_level_microbes": [],
   "interface.learning_formula_title": [],
-  "interface.learning_status_not_implemented": [],
   "interface.learning_status_running": [],
   "interface.learning_status_stopping": [],
   "interface.learning_status_paused_for_report": [],

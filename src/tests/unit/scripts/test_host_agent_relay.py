@@ -5,6 +5,7 @@ import http.client
 import json
 import os
 import threading
+import time
 from http.server import ThreadingHTTPServer
 from typing import Any
 from unittest import TestCase
@@ -39,12 +40,21 @@ def _call(
         connection.close()
 
 
+# The agent logs a reply after sending it, so the client can be back before the line is written.
+def _wait_for_reply(logs: Any) -> None:
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        if any("request_replied" in line for line in logs.output):
+            return
+        time.sleep(0.01)
+
+
 class HostAgentRelayTests(TestCase):
     def setUp(self) -> None:
         self.agent = MagicMock()
         self.knowledge = MagicMock()
         self.corpus = MagicMock()
-        self.knowledge.status.return_value = {"level": 6, "active": True}
+        self.knowledge.status.return_value = {"level": "links", "active": True}
         self.knowledge.ingest.status.return_value = {"active": False}
         agent_server = ThreadingHTTPServer(
             ("127.0.0.1", 0), _handler(self.agent, self.knowledge, self.corpus)
@@ -64,21 +74,26 @@ class HostAgentRelayTests(TestCase):
     def test_status_reaches_the_agent_and_its_answer_comes_back(self) -> None:
         with self.assertLogs(AGENT_LOGGER, "INFO") as logs:
             status, body = _call(self.port, "GET", "/host-agent/knowledge")
-        self.assertEqual((status, body), (200, {"level": 6, "active": True}))
+            _wait_for_reply(logs)
+        self.assertEqual((status, body), (200, {"level": "links", "active": True}))
         self.knowledge.status.assert_called_once_with()
         events = [line.split(":", 2)[2].split(" ", 1)[0] for line in logs.output]
         self.assertEqual(events, ["request_received", "action_start", "request_replied"])
         self.assertIn("path=/knowledge status=200", logs.output[-1])
 
     def test_a_post_body_reaches_the_agent_unchanged(self) -> None:
-        self.knowledge.start.return_value = {"level": 6, "queue": []}
-        status, body = _call(self.port, "POST", "/host-agent/knowledge/start", {"levels": [6]})
-        self.assertEqual((status, body), (200, {"level": 6, "queue": []}))
-        self.knowledge.start.assert_called_once_with((6,), False, False, {}, False, "kge", True)
+        self.knowledge.start.return_value = {"level": "links", "queue": []}
+        status, body = _call(
+            self.port, "POST", "/host-agent/knowledge/start", {"levels": ["links"]}
+        )
+        self.assertEqual((status, body), (200, {"level": "links", "queue": []}))
+        self.knowledge.start.assert_called_once_with(
+            ("links",), False, False, {}, False, "kge", True
+        )
 
     def test_the_agents_error_code_passes_through(self) -> None:
         self.knowledge.remove.side_effect = AgentError(409, "KNOWLEDGE_BUSY")
-        status, body = _call(self.port, "POST", "/host-agent/knowledge/stop", {"levels": [6]})
+        status, body = _call(self.port, "POST", "/host-agent/knowledge/stop", {"levels": ["links"]})
         self.assertEqual((status, body), (409, {"error": "KNOWLEDGE_BUSY"}))
 
     def test_an_unlisted_path_never_reaches_the_agent(self) -> None:
@@ -109,12 +124,14 @@ class HostAgentRelayTests(TestCase):
     def test_a_stalled_status_read_is_tried_once_more(self) -> None:
         release = threading.Event()
         self.addCleanup(release.set)
-        answers = iter([lambda: release.wait(10) and {}, lambda: {"level": 6, "active": True}])
+        answers = iter(
+            [lambda: release.wait(10) and {}, lambda: {"level": "links", "active": True}]
+        )
         self.knowledge.status.side_effect = lambda: next(answers)()
         with patch.object(orchestrator, "QUICK_READ_TIMEOUT_SECONDS", 0.3):
             with self.assertLogs(ORCHESTRATOR_LOGGER, "WARNING") as logs:
                 status, body = _call(self.port, "GET", "/host-agent/knowledge")
-        self.assertEqual((status, body), (200, {"level": 6, "active": True}))
+        self.assertEqual((status, body), (200, {"level": "links", "active": True}))
         self.assertIn("host_agent_retry path=/knowledge", logs.output[-1])
 
     def test_a_change_is_never_tried_twice(self) -> None:
@@ -123,9 +140,11 @@ class HostAgentRelayTests(TestCase):
         self.knowledge.remove.side_effect = lambda levels: release.wait(10) and {}
         with patch.object(orchestrator, "HOST_AGENT_RELAY_TIMEOUT_SECONDS", 0.3):
             with self.assertLogs(ORCHESTRATOR_LOGGER, "WARNING"):
-                status, _ = _call(self.port, "POST", "/host-agent/knowledge/stop", {"levels": [6]})
+                status, _ = _call(
+                    self.port, "POST", "/host-agent/knowledge/stop", {"levels": ["links"]}
+                )
         self.assertEqual(status, 503)
-        self.knowledge.remove.assert_called_once_with((6,))
+        self.knowledge.remove.assert_called_once_with(("links",))
 
     def test_a_blocked_action_does_not_hold_up_the_other_requests(self) -> None:
         entered, release = threading.Event(), threading.Event()
@@ -144,7 +163,8 @@ class HostAgentRelayTests(TestCase):
         waiting.start()
         self.assertTrue(entered.wait(5))
         self.assertEqual(
-            _call(self.port, "GET", "/host-agent/knowledge"), (200, {"level": 6, "active": True})
+            _call(self.port, "GET", "/host-agent/knowledge"),
+            (200, {"level": "links", "active": True}),
         )
         release.set()
         waiting.join(10)
@@ -153,6 +173,7 @@ class HostAgentRelayTests(TestCase):
     def test_the_agent_logs_a_refused_request_before_refusing_it(self) -> None:
         with self.assertLogs(AGENT_LOGGER, "INFO") as logs:
             status, body = _call(self.agent_port, "GET", "/knowledge", host="evil.example")
+            _wait_for_reply(logs)
         self.assertEqual((status, body), (403, {"error": "HOST_NOT_ALLOWED"}))
         self.assertIn("request_received", logs.output[0])
         self.assertIn("status=403", logs.output[-1])

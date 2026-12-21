@@ -3,6 +3,8 @@
 // deployment to generate this from OpenAPI yet) — see the backend module
 // docstrings for the authoritative shape.
 
+import type { JobName, LevelName } from "../lib/levels";
+
 export interface MessageIdentity {
   language?: "ro" | "en";
   groupId?: string;
@@ -307,7 +309,9 @@ export interface KnowledgeSubject {
 export interface KnowledgeLevelMessage extends MessageIdentity {
   kind: "knowledge_level";
   role: "assistant";
-  level: number;
+  level: LevelName;
+  // The number the level is shown with.
+  number: number;
   version: string;
   itemsCount: number;
   publishedUtc: string | null;
@@ -379,7 +383,7 @@ export interface KnowledgeFragment {
 }
 
 export interface KnowledgeItemsPage {
-  level: number;
+  level: LevelName;
   version: string;
   total: number;
   nextOffset: number | null;
@@ -396,8 +400,8 @@ export interface KnowledgeSourcesPage {
 
 export interface KnowledgeAncestorsPage {
   itemId: number;
-  level: number | null;
-  levels: { level: number; count: number }[];
+  level: LevelName | null;
+  levels: { level: LevelName; number: number; count: number }[];
   total: number;
   nextOffset: number | null;
   items: KnowledgeItem[];
@@ -574,6 +578,7 @@ export interface LearningNotice {
   inProgress: boolean;
   etaSeconds: number | null;
   activity: LearningActivity | null;
+  // The numbers the levels that follow are shown with.
   queue: number[];
   // What closed the chat: the learning, or the ingestion of new sources.
   kind?: "learning" | "ingestion";
@@ -647,9 +652,9 @@ export interface SourcesState {
   files?: string[];
 }
 
-// The level (10: the search formula's job) at work, its step and how far it got.
+// The level (or the search formula's job) at work, its step and how far it got.
 export interface LearningActivity {
-  level: number;
+  level: JobName;
   status: "running" | "stopping" | "paused_for_report";
   phase: string | null;
   preparation: LearningLevelState["preparation"];
@@ -817,7 +822,7 @@ export interface LocalModelsState {
 
 // The multilevel learning control (GET /api/learning, admin only); backend.core.learning.
 export type LearningLevelStatus =
-  | "not_implemented" | "running" | "stopping" | "paused_for_report" | "queued"
+  | "running" | "stopping" | "paused_for_report" | "queued"
   | "published" | "partial" | "stopped" | "failed" | "not_built";
 export type LearningOutdatedReason =
   | "model"
@@ -868,7 +873,7 @@ export interface LearningError {
   type: string;
   message: string;
   trace: string;
-  level: number | null;
+  level: JobName | null;
   language: string | null;
   runId: number | null;
   step: string | null;
@@ -882,8 +887,9 @@ export interface LearningError {
 }
 
 export interface LearningLevelState {
-  level: number;
-  implemented: boolean;
+  level: JobName;
+  // The number it is shown with: its place in the order the levels run in.
+  number: number;
   model: string;
   status: LearningLevelStatus;
   phase: string | null;
@@ -960,17 +966,17 @@ export interface LearningState {
   indexMaintenance: boolean;
   externalBuild: boolean;
   pausedForReport: boolean;
-  queue: number[];
-  // The admin's pool in the order it runs, the level at work first (10 is the formula's job), and
+  queue: LevelName[];
+  // The admin's pool in the order it runs, the level at work first (the formula's job included), and
   // whether it is on. While it is off `queue` is empty and its levels keep their own states.
-  pool: number[];
+  pool: JobName[];
   poolOn: boolean;
   // "Shut the computer down when the pool ends", and the seconds left of the countdown that follows
   // the end of the pool (null while it does not count down).
   shutdown: boolean;
   shutdownSeconds: number | null;
   // `log`: what a failed process wrote since it started, for a failure before its run existed.
-  lastExit: { level?: number; outcome?: string; exitCode?: number | null; error?: string | null; log?: string | null; finishedUtc?: string } | null;
+  lastExit: { level?: JobName; outcome?: string; exitCode?: number | null; error?: string | null; log?: string | null; finishedUtc?: string } | null;
   levels: LearningLevelState[];
   formula?: LearningFormulaState;
   // Per language with published facts: the fragments new to it and gone from the index (plan 5.4c);
