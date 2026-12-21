@@ -6819,3 +6819,19 @@ description: chronological action log per session, consolidated weekly
 | 13:42 | Edited AGENTS.md | expanded (+8 lines) | ~271 |
 | 13:42 | Edited .claude/rules/learning-levels.md | "explicit_microbe_details" → "explicit_details" | ~28 |
 | 13:42 | Edited .claude/rules/learning-levels.md | modified above() | ~187 |
+
+## Session: 2026-12-21 14:28
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:28 | Edited src/backend/ai/herb_substance_view.py | modified restricted() | ~177 |
+| 14:28 | Edited src/backend/ai/herb_substance_view.py | 2→2 lines | ~12 |
+| 14:28 | Edited src/backend/ai/herb_substance_view.py | 2→3 lines | ~68 |
+| 14:28 | Edited src/backend/core/conversation.py | 1→6 lines | ~61 |
+| 14:28 | Edited src/backend/core/text_contract.py | 1→2 lines | ~32 |
+| 14:28 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~58 |
+| 14:28 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~60 |
+| 14:32 | Edited src/backend/ai/herb_substance_view.py | sort() → products() | ~120 |
+| 14:32 | Edited src/backend/ai/herb_substance_view.py | 3→3 lines | ~60 |
+| 14:32 | Edited src/backend/resources/texts.ro.toml | "### Top {count} substanțe" → "### Top {count} substanțe" | ~25 |
+| 14:32 | Edited src/backend/resources/texts.en.toml | "### Top {count} active su" → "### Top {count} active su" | ~25 |

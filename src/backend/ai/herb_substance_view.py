@@ -275,7 +275,8 @@ def list_substance_content_top(
 # The substances the catalog products hold most, by how many products hold each (the user,
 # 2026-12-17): every product that holds the substance counts, whether one answer of the model or
 # both named it (the user, 2026-12-18), and the spellings of one substance ("quercetin", a
-# misspelled "quercein") are one. The largest count first. None when no substances run is published.
+# misspelled "quercein") are one. In the full source scope the largest sum of grades comes first,
+# then the largest count; otherwise the largest count. None when no substances run is published.
 # For everyone.
 def list_active_substances_top(count: int) -> list[ActiveSubstanceCount] | None:
     if type(count) is not int or not 1 <= count <= 10000:
@@ -315,7 +316,16 @@ def list_active_substances_top(count: int) -> list[ActiveSubstanceCount] | None:
         # The group is shown under the name of its most frequent spelling.
         if len(per_key[key]) >= names.get(group, (0, ""))[0]:
             names[group] = (len(per_key[key]), _name(name_ro, name_en))
-    ranked = sorted(products.items(), key=lambda item: (-len(item[1]), names[item[0]][1]))
+    # Both the choice and the order are by the largest sum of grades, then by the number of
+    # products (the user, 2026-12-21); without grades (the restricted scope) by the count alone.
+    ranked = sorted(
+        products.items(),
+        key=lambda item: (
+            0 if restricted() else -sum(graded.get(item[0], {}).values()),
+            -len(item[1]),
+            names[item[0]][1],
+        ),
+    )[:count]
     # The activity labels are the full source scope's, like the dossier's (decision D9).
     return [
         {
@@ -326,7 +336,7 @@ def list_active_substances_top(count: int) -> list[ActiveSubstanceCount] | None:
             else [name for name in ACTIVITY_LABELS if name in stored.get(group, ())],
             "grades": {} if restricted() else graded.get(group, {}),
         }
-        for group, held in ranked[:count]
+        for group, held in ranked
     ]
 
 

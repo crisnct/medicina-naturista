@@ -1443,6 +1443,7 @@ substance_content_unknown = "Nu cunosc substanța „{substance}” în datele d
 substance_content_entry = "{position}. **{name}**{latin} · {amount}% ({part})"
 # Parameters: count
 substance_list_title = "### Top {count} substanțe active după numărul de plante în care apar"
+substance_list_title_graded = "### Top {count} substanțe active după suma notelor (la egalitate, după numărul de plante)"
 substance_list_notice = "Cunoștințe ale unui model AI, neverificate; arată în câte produse (plante, uleiuri esențiale, fructe, legume, cereale) apare o substanță, nu cât conține fiecare și nici eficiența."
 substance_list_empty = "Nu există încă substanțe publicate."
 microbe_kind_bacterium = "bacterie"

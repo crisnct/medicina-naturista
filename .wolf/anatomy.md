@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-21T11:42:47.697Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-21T12:32:44.939Z
 > Files: 1308 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -1324,7 +1324,7 @@
 - `herb_safety_validation.py` — Prompt paths and the warnings schema still shared with the association classification. (~871 tok)
 - `herb_safety.py` — Read published safety messages (the model's and the documentary source's); consultation never (~2726 tok)
 - `herb_substance_repository.py` — The substances' storage (migration 095): the cache of the model's answers, the tables of a run (~5835 tok)
-- `herb_substance_view.py` — What the chat shows of the published substances run (plan 2026-12-15): the top of the products (~7335 tok)
+- `herb_substance_view.py` — What the chat shows of the published substances run (plan 2026-12-15): the top of the products (~7452 tok)
 - `herb_substances.py` — The substances level of the learning: the bioactive substances a model names for a catalog (~7602 tok)
 - `herbs.py` — PostgreSQL plants/products and the strict parser for offline botanical sources. (~3818 tok)
 - `index_constants.py` — Shared compatibility constants for index creation and reading. (~161 tok)
@@ -1468,7 +1468,7 @@
 - `admin_notices.py` — Messages the application writes for the admin on its own initiative (plan 2026-11-27, 8.3). (~1557 tok)
 - `consent.py` — Version of the terms and privacy text the consent screen shows, and the proof of each consent. (~185 tok)
 - `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~9738 tok)
-- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~34535 tok)
+- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~34577 tok)
 - `errors.py` — Stable, non-sensitive application failures translated at the HTTP boundary. (~379 tok)
 - `excerpts.py` — The excerpt of a fragment shown outside the full source scope (plan 2026-12-13, A2). (~1995 tok)
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
@@ -1485,7 +1485,7 @@
 - `report_models.py` — Supported report choices and their immutable provider routing. (~3488 tok)
 - `score_formula.py` — Operator-supplied arithmetic over named variables (N1/N2/N3 for the product tops, P1/P2/L/V/Q/H/K (~2264 tok)
 - `sessions.py` — Atomic tab lifetimes, operation commits and bounded ephemeral retention. (~17406 tok)
-- `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~22865 tok)
+- `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~23336 tok)
 - `texts.py` — Validated bilingual copy with immutable catalogs selected by execution context. (~1002 tok)
 
 ## src/backend/index_sql/
@@ -1589,8 +1589,8 @@
 ## src/backend/resources/
 
 - `knowledge_node_kinds.ro.txt` — What the names the catalog does not hold are in the graph of level 3 (plan 2026-12-14, 4.1): (~2055 tok)
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~33349 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~34191 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~33383 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~34224 tok)
 
 ## src/backend/web/
 

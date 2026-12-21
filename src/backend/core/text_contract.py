@@ -1237,6 +1237,7 @@ TEXT_PARAMETERS: dict[str, tuple[str, ...]] = {
     "conversation.substance_content_unknown": ("substance",),
     "conversation.substance_content_entry": ("amount", "latin", "name", "part", "position"),
     "conversation.substance_list_title": ("count",),
+    "conversation.substance_list_title_graded": ("count",),
     "conversation.substance_list_notice": (),
     "conversation.substance_list_empty": (),
     "conversation.microbe_kind_bacterium": (),

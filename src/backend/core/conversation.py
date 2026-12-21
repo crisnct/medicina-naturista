@@ -1114,7 +1114,12 @@ class ConversationService:
             notices.append(text_message("assistant", tr("conversation.substance_list_empty")))
             return self._commit_route(operation, notices)
         lines = [
-            tr("conversation.substance_list_title", count=len(found)),
+            tr(
+                "conversation.substance_list_title"
+                if restricted()
+                else "conversation.substance_list_title_graded",
+                count=len(found),
+            ),
             tr("conversation.substance_ranking_selection_hint"),
             "",
             tr("conversation.substance_list_notice")

@@ -1409,6 +1409,7 @@ substance_content_unknown = "I do not know the substance \"{substance}\" in the 
 substance_content_entry = "{position}. **{name}**{latin} · {amount}% ({part})"
 # Parameters: count
 substance_list_title = "### Top {count} active substances by the number of plants they are found in"
+substance_list_title_graded = "### Top {count} active substances by the sum of their grades (ties by the number of plants)"
 substance_list_notice = "An AI model's knowledge, unverified; it shows in how many products (plants, essential oils, fruits, vegetables, cereals) a substance appears, not how much each holds nor its efficacy."
 substance_list_empty = "There are no published substances yet."
 microbe_kind_bacterium = "bacterium"
