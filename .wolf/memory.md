@@ -6760,3 +6760,62 @@ description: chronological action log per session, consolidated weekly
 | 13:24 | Edited .claude/rules/learning-levels.md | 1→5 lines | ~132 |
 <!-- session:MjI3Njk1MGItM2RkZi00OGZiLWI2YzctOGU5MmU5NGI1ZmRh -->
 | 2026-12-21T11:28:42.861Z | Implemented plan 2026-12-21 note pe activitati substante: grade 1-10 beside each substance activity, computed at read from the microbes level's pairs (mean of the 5 best scores, relative scale); new texts substance_activity_grade and substance_grade_note (admin scope only); not deployed | src/backend/ai/substance_activity_grades.py,src/backend/ai/herb_substance_view.py,src/backend/ai/herb_substance_repository.py,src/backend/core/contracts.py,src/backend/core/conversation.py,src/backend/core/text_contract.py,src/backend/resources/texts.ro.toml,src/backend/resources/texts.en.toml,README.md,.claude/rules/learning-levels.md | ruff check/format, mypy and manage_texts pass; code grades equal plan column D (39/39); tests not run |
+
+## Session: 2026-12-21 13:33
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 13:36 | Created src/backend/ai/node_details.py | — | ~960 |
+| 13:36 | Edited src/backend/ai/microbe_details.py | reduced (-9 lines) | ~202 |
+| 13:36 | Edited src/backend/ai/microbe_details.py | removed 36 lines | ~7 |
+| 13:36 | Edited src/backend/ai/microbe_details.py | removed 29 lines | ~4 |
+| 13:36 | Edited src/backend/ai/microbe_details.py | inline fix | ~26 |
+| 13:36 | Edited src/backend/ai/microbe_details.py | inline fix | ~24 |
+| 13:36 | Edited src/backend/ai/microbe_details.py | 3→1 lines | ~8 |
+| 13:37 | Edited src/backend/core/contracts.py | MicrobeEdge() → FactEdge() | ~13 |
+| 13:37 | Edited src/backend/core/contracts.py | inline fix | ~8 |
+| 13:37 | Edited src/backend/core/contracts.py | modified SubstancePair() | ~634 |
+| 13:37 | Created src/backend/ai/substance_details.py | — | ~3012 |
+| 13:37 | Edited src/backend/ai/substance_details.py | 3→8 lines | ~102 |
+| 13:37 | Edited src/backend/ai/substance_details.py | 4→5 lines | ~99 |
+| 13:37 | Edited src/backend/ai/substance_details.py | modified str() | ~28 |
+| 13:38 | Edited src/backend/ai/message_classification.py | modified explicit_details() | ~535 |
+| 13:38 | Edited src/backend/core/conversation.py | 4→4 lines | ~31 |
+| 13:38 | Edited src/backend/core/conversation.py | 8→9 lines | ~63 |
+| 13:38 | Edited src/backend/core/conversation.py | 3→4 lines | ~18 |
+| 13:38 | Edited src/backend/core/conversation.py | expanded (+14 lines) | ~208 |
+| 13:38 | Edited src/backend/core/conversation.py | 2→4 lines | ~69 |
+| 13:38 | Edited src/backend/core/conversation.py | 11→16 lines | ~259 |
+| 13:38 | Edited src/backend/core/conversation.py | modified _details_of() | ~404 |
+| 13:38 | Edited src/backend/core/conversation.py | modified _links_lines() | ~601 |
+| 13:39 | Edited src/backend/core/conversation.py | 2→4 lines | ~56 |
+| 13:39 | Edited src/backend/core/conversation.py | 3→4 lines | ~21 |
+| 13:39 | Edited src/backend/core/conversation.py | modified _scored_line() | ~251 |
+| 13:39 | Edited src/backend/core/conversation.py | modified _content_lines() | ~599 |
+| 13:39 | Edited src/backend/core/conversation.py | insert() → append() | ~39 |
+| 13:39 | Edited src/backend/core/conversation.py | 3→4 lines | ~20 |
+| 13:39 | Edited src/backend/core/conversation.py | modified _substance_sheet_lines() | ~1843 |
+| 13:39 | Edited src/backend/web/dependencies.py | 2→4 lines | ~69 |
+| 13:39 | Edited src/backend/web/dependencies.py | 2→3 lines | ~25 |
+| 13:39 | Edited src/backend/web/main.py | 1→2 lines | ~39 |
+| 13:39 | Edited src/backend/web/main.py | added 1 import(s) | ~46 |
+| 13:40 | Edited src/backend/resources/texts.ro.toml | expanded (+35 lines) | ~606 |
+| 13:40 | Edited src/backend/resources/texts.en.toml | expanded (+35 lines) | ~605 |
+| 13:40 | Edited src/backend/resources/texts.ro.toml | 1→3 lines | ~50 |
+| 13:40 | Edited src/backend/resources/texts.en.toml | 1→3 lines | ~50 |
+| 13:40 | Edited src/backend/core/conversation.py | 3→5 lines | ~75 |
+| 13:40 | Edited src/backend/core/conversation.py | added 1 import(s) | ~40 |
+| 13:40 | Edited src/frontend/components/Composer.tsx | 1→2 lines | ~73 |
+| 13:40 | Edited src/backend/ai/substance_details.py | 9→12 lines | ~103 |
+| 13:40 | Created aiWork/detalii-substanta/sheet.py | — | ~808 |
+| 13:41 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~54 |
+| 13:41 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~54 |
+| 13:41 | Edited src/backend/core/conversation.py | 2→2 lines | ~33 |
+| 13:41 | Edited src/backend/ai/substance_details.py | modified any() | ~153 |
+| 13:41 | Edited src/backend/ai/substance_details.py | modified str() | ~45 |
+| 13:41 | Edited src/backend/ai/substance_details.py | 1→4 lines | ~57 |
+| 13:42 | Edited aiWork/detalii-microorganism/recognize.py | 6→6 lines | ~62 |
+| 13:42 | Edited AGENTS.md | inline fix | ~30 |
+| 13:42 | Edited AGENTS.md | expanded (+8 lines) | ~271 |
+| 13:42 | Edited .claude/rules/learning-levels.md | "explicit_microbe_details" → "explicit_details" | ~28 |
+| 13:42 | Edited .claude/rules/learning-levels.md | modified above() | ~187 |

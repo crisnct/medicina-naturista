@@ -85,6 +85,7 @@ from backend.ai.retrieval import Retriever
 from backend.ai.search import SearchSignals, published_query_model
 from backend.ai.search import warm_up as warm_up_search
 from backend.ai.study_validation import StudyValidator
+from backend.ai.substance_details import substance_details
 from backend.ai.substance_microbe_view import (
     list_microbe_top,
     substance_microbes_overview,
@@ -928,6 +929,7 @@ def _conversation(
         top_microbe_substances=deps.top_microbe_substances or list_microbe_top,
         research_microbe_formula=deps.research_microbe_formula or microbe_formula,
         microbe_details=deps.microbe_details or microbe_details,
+        substance_details=deps.substance_details or substance_details,
         product_composition=deps.product_composition or product_composition,
         report_herb_safety=deps.report_herb_safety
         or partial(load_report_herb_safety, settings=deps.settings),

@@ -843,7 +843,7 @@ class MicrobeFormula(TypedDict):
 ResearchMicrobeFormula = Callable[[str], MicrobeFormula]
 
 
-class MicrobeEdge(TypedDict):
+class FactEdge(TypedDict):
     relation: str
     # in: the other node points at the microorganism ("ghimbir acts_against it"); out: it points at
     # the other node ("it causes Cistita").
@@ -870,7 +870,7 @@ class MicrobeDetails(TypedDict):
     # A phage's target bacteria, by name.
     hosts: list[str]
     # What the published facts say; empty without a published run or without a node.
-    edges: list[MicrobeEdge]
+    edges: list[FactEdge]
     # The catalog conditions whose name holds the microorganism's name or an alias as whole words.
     conditions: list[str]
     # The links' connections and hypotheses whose chain passes through the node; None without a
@@ -881,5 +881,65 @@ class MicrobeDetails(TypedDict):
 
 # Everything the database holds about one named microorganism; None when the name is none.
 LookupMicrobeDetails = Callable[[str], "MicrobeDetails | None"]
+
+
+class SubstancePair(TypedDict):
+    # A microorganism or a catalog condition, and the score the microbes level gives the pair.
+    name: str
+    score: int
+    # As in MicrobeTopEntry.
+    articles: int | None
+    pmid: int | None
+    measure: str
+
+
+class SubstancePairGroup(TypedDict):
+    # bacterium, fungus, virus, cancer or inflammation.
+    kind: str
+    # Pairs with a score above 0, the highest first.
+    pairs: list[SubstancePair]
+    # Targets the laboratory tested without an effect, by name.
+    noEffect: list[str]
+    # The model answered that the substance has no activity of this kind (microorganisms only).
+    modelNone: bool
+
+
+class SubstancePubchem(TypedDict):
+    # The stored spelling the compound was looked up by.
+    name: str
+    cid: int | None
+    weight: float | None
+    forms: int
+
+
+class SubstanceDetails(TypedDict):
+    # Everything the database holds about one substance of the substances level, except the products
+    # that hold it (the content top lists them, so the sheet and the top never differ).
+    name: str
+    nameEn: str
+    # The name as the request wrote it; the content top is asked with it.
+    asked: str
+    # More than one stored spelling of the substance (the sheet joins them): each as "ro (en)".
+    spellings: list[str]
+    # Its reviewed other names (migration 108).
+    otherNames: list[str]
+    pubchem: list[SubstancePubchem]
+    # The activities the model gave, with their grades and laboratory concentrations; "" for none.
+    activities: str
+    edges: list[FactEdge]
+    connections: int | None
+    hypotheses: int | None
+    # False without a published microbes run: no pair block is read.
+    microbesBuilt: bool
+    evidence: bool
+    pubchemRun: bool
+    groups: list[SubstancePairGroup]
+    # The one catalog product the name also is (as the chat looks a product up) and its display name.
+    product: str | None
+    productName: str
+
+
+# Everything the database holds about one named substance; None when the name is none.
+LookupSubstanceDetails = Callable[[str], "SubstanceDetails | None"]
 # The substances' composition of a product, one line per substance; empty when there is none.
 LookupProductComposition = Callable[[int], list[str]]

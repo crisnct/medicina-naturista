@@ -27,9 +27,9 @@ from backend.ai.herb_substance_view import number_text, range_text
 from backend.ai.message_classification import (
     KnowledgeRequest,
     MessageClassification,
+    explicit_details,
     explicit_herb_top,
     explicit_knowledge_request,
-    explicit_microbe_details,
     explicit_microbe_formula,
 )
 from backend.ai.pubmed_evidence import article_url
@@ -41,6 +41,7 @@ from backend.core.contracts import (
     ClassifyMessage,
     EmailProtocol,
     Evidence,
+    FactEdge,
     IdentifiedCondition,
     IdentifyCondition,
     ListActiveSubstancesTop,
@@ -56,6 +57,7 @@ from backend.core.contracts import (
     LookupKnowledgeLevel,
     LookupMicrobeDetails,
     LookupProductComposition,
+    LookupSubstanceDetails,
     LookupSubstanceKnowledge,
     LookupSubstanceMicrobes,
     MicrobeDetails,
@@ -72,6 +74,8 @@ from backend.core.contracts import (
     StudyHooks,
     StudyModelSwitch,
     StudyReport,
+    SubstanceDetails,
+    SubstanceTopProduct,
     ValidateStudies,
 )
 from backend.core.errors import (
@@ -82,6 +86,7 @@ from backend.core.errors import (
 )
 from backend.core.herb_agreement import herb_agreement
 from backend.core.herb_categories import TopProperty, category_labels, global_top_label
+from backend.core.language import current_language
 from backend.core.learning import MICROBES_LEVEL, SUBSTANCES_LEVEL, level_number
 from backend.core.models import (
     CommitChange,
@@ -137,6 +142,20 @@ _MICROBE_EDGE_LABELS = frozenset(
         ("contains", "out"),
         ("form_of", "in"),
         ("form_of", "out"),
+    }
+)
+# ... and on a substance (the relations the published facts hold on the `constituent:` nodes).
+_SUBSTANCE_EDGE_LABELS = frozenset(
+    {
+        ("acts_against", "out"),
+        ("acts_on", "out"),
+        ("contains", "in"),
+        ("contains", "out"),
+        ("helps", "out"),
+        ("inhibits", "out"),
+        ("prevents", "out"),
+        ("property", "out"),
+        ("stimulates", "out"),
     }
 )
 
@@ -386,6 +405,8 @@ class ConversationService:
     research_microbe_formula: ResearchMicrobeFormula | None = None
     # "Detalii despre <microorganism>", the administrator's: what the database holds about one.
     microbe_details: LookupMicrobeDetails | None = None
+    # "Detalii despre <substanta>", the administrator's: what the database holds about one substance.
+    substance_details: LookupSubstanceDetails | None = None
     product_composition: LookupProductComposition | None = None
     # Database safety messages of the recommended products; None leaves them out.
     report_herb_safety: LoadReportHerbSafety | None = None
@@ -724,17 +745,22 @@ class ConversationService:
                 self._clear_pending(routing)
                 routing.intent = "cunostinte"
                 return self._route_knowledge(operation, knowledge, notices)
-            # "Detalii despre <microorganism>" (the administrator's) also needs neither: a name the
-            # catalog does not know goes on exactly as before ("Detalii despre usturoi").
-            details = (
-                self._microbe_details_of(operation, routing.message)
+            # "Detalii despre <microorganism>" and "Detalii despre <substanta>" (the administrator's)
+            # also need neither: a name that is none of them goes on exactly as before ("Detalii
+            # despre usturoi").
+            microbe, substance = (
+                self._details_of(operation, routing.message)
                 if selected_herb is None and selected_substance is None
-                else None
+                else (None, None)
             )
-            if details is not None:
+            if microbe is not None:
                 self._clear_pending(routing)
                 routing.intent = "top_plante"
-                return self._route_microbe_details(operation, details, notices)
+                return self._route_microbe_details(operation, microbe, notices)
+            if substance is not None:
+                self._clear_pending(routing)
+                routing.intent = "planta" if substance["product"] else "top_plante"
+                return self._route_substance_details(operation, substance, notices)
             try:
                 self.store.checkpoint(operation)
                 with operation_budget(self.budget(operation)):
@@ -1170,19 +1196,36 @@ class ConversationService:
                 )
             )
             return self._commit_route(operation, notices)
-        lines = [
-            tr("conversation.substance_content_title", count=len(products), substance=name),
-            tr("conversation.herb_ranking_selection_hint"),
-            "",
-            tr("conversation.substance_content_notice"),
-        ]
-        operation.snapshot.routing.top_herb_choices = tuple(
-            product["latin"] or product["name"] for product in products
-        )
+        lines = self._content_lines(operation, name, products)
         if len(products) < count:
             lines.append(
                 tr("conversation.substance_top_available", count=len(products), requested=count)
             )
+        lines += self._content_entries(products)
+        notices.append(text_message("assistant", "\n".join(lines)))
+        return self._commit_route(operation, notices)
+
+    # The head of the top of the products by their content of one substance (title, how to pick a
+    # product, the label); a number sent afterwards picks one of the products, so they are set here.
+    @staticmethod
+    def _content_lines(
+        operation: SessionOperation, substance: str, products: list[SubstanceTopProduct]
+    ) -> list[str]:
+        operation.snapshot.routing.top_herb_choices = tuple(
+            product["latin"] or product["name"] for product in products
+        )
+        return [
+            tr("conversation.substance_content_title", count=len(products), substance=substance),
+            tr("conversation.herb_ranking_selection_hint"),
+            "",
+            tr("conversation.substance_content_notice"),
+        ]
+
+    # One numbered line per product, the richest first: what the top and the sheet of a substance
+    # both list.
+    @staticmethod
+    def _content_entries(products: list[SubstanceTopProduct]) -> list[str]:
+        lines = []
         for position, product in enumerate(products, 1):
             product_name = product["name"]
             latin = product["latin"]
@@ -1199,8 +1242,7 @@ class ConversationService:
                     amount=amount["amount"],
                 )
             )
-        notices.append(text_message("assistant", "\n".join(lines)))
-        return self._commit_route(operation, notices)
+        return lines
 
     @staticmethod
     def _phage_hosts_text(found: MicrobeTop) -> str:
@@ -1249,20 +1291,25 @@ class ConversationService:
             else "conversation.microbe_top_notice"
         )
 
-    # One numbered line with a score, what the laboratory says about the pair (`measure`) and, when
-    # PubMed was asked about it, how many articles name both, and a link to the most relevant article
-    # (the only link form the chat renders): PubMed's for a pair the model named, the one a PubChem
-    # measurement comes from for a measured pair.
+    # One line with a score, what the laboratory says about the pair (`measure`) and, when PubMed
+    # was asked about it, how many articles name both, and a link to the most relevant article (the
+    # only link form the chat renders): PubMed's for a pair the model named, the one a PubChem
+    # measurement comes from for a measured pair. Numbered when it is a pick of the next message;
+    # a dash (`position` None) when it is not.
     @staticmethod
     def _scored_line(
-        position: int,
+        position: int | None,
         name: str,
         score: int,
         articles: int | None,
         pmid: int | None,
         measure: str = "",
     ) -> str:
-        line = tr("conversation.microbe_top_entry", position=position, name=name, score=score)
+        line = (
+            tr("conversation.substance_details_pair", name=name, score=score)
+            if position is None
+            else tr("conversation.microbe_top_entry", position=position, name=name, score=score)
+        )
         if measure:
             line += f" · {measure}"
         if articles is not None:
@@ -1376,27 +1423,35 @@ class ConversationService:
         notices.append(text_message("assistant", text))
         return self._commit_route(operation, notices)
 
-    # The catalog microorganism a "details about <name>" message names, or None when the message is
-    # no such request or the name is none of the catalog's.
-    def _microbe_details_of(
+    # What a "details about <name>" message names: the catalog microorganism or, when it is none,
+    # the substance of the substances level; (None, None) when the message is no such request or
+    # the name is neither.
+    def _details_of(
         self, operation: SessionOperation, message: str
-    ) -> MicrobeDetails | None:
-        name = explicit_microbe_details(message)
-        if name is None or self.microbe_details is None:
-            return None
+    ) -> tuple[MicrobeDetails | None, SubstanceDetails | None]:
+        name = explicit_details(message)
+        if name is None:
+            return None, None
+        microbe = substance = None
         with operation_budget(self.budget(operation)):
-            details = self.microbe_details(name)
+            if self.microbe_details is not None:
+                microbe = self.microbe_details(name)
+            if microbe is None and self.substance_details is not None:
+                substance = self.substance_details(name)
         self.store.checkpoint(operation)
-        return details
+        return microbe, substance
 
-    # What the facts say about the microorganism, grouped by relation: the other node and how many
-    # claims of the books stand for the edge (and against it).
+    # What the facts say about an entity, grouped by relation: the other node and how many claims of
+    # the books stand for the edge (and against it). `labels` are the (relation, direction) pairs with
+    # a label of their own under `prefix` (microbe_details or substance_details).
     @staticmethod
-    def _edge_lines(details: MicrobeDetails) -> list[str]:
-        if not details["edges"]:
+    def _edge_lines(
+        edges: list[FactEdge], name: str, prefix: str, labels: frozenset[tuple[str, str]]
+    ) -> list[str]:
+        if not edges:
             return []
         groups: dict[tuple[str, str], list[str]] = {}
-        for edge in details["edges"]:
+        for edge in edges:
             claims = (
                 tr("conversation.microbe_details_claims_one")
                 if edge["support"] == 1
@@ -1418,8 +1473,8 @@ class ConversationService:
         lines = ["", tr("conversation.microbe_details_facts_title")]
         for (relation, direction), entries in groups.items():
             label = (
-                tr(f"conversation.microbe_details_{relation}_{direction}")
-                if (relation, direction) in _MICROBE_EDGE_LABELS
+                tr(f"conversation.{prefix}_{relation}_{direction}")
+                if (relation, direction) in labels
                 else tr("conversation.microbe_details_relation_other", relation=relation)
             )
             lines.append(
@@ -1429,8 +1484,27 @@ class ConversationService:
                     entries=", ".join(entries),
                 )
             )
-        lines.append(tr("conversation.microbe_details_facts_sources", name=details["name"]))
+        lines.append(tr("conversation.microbe_details_facts_sources", name=name))
         return lines
+
+    # The count of the links' items whose chain passes through the entity's nodes; nothing when
+    # there is none. `text` is the key of the sentence, which is in the entity's gender.
+    @staticmethod
+    def _links_lines(
+        connections: int | None, hypotheses: int | None, name: str, text: str
+    ) -> list[str]:
+        if not (connections or hypotheses):
+            return []
+        return [
+            "",
+            tr("conversation.microbe_details_links_title"),
+            tr(
+                f"conversation.{text}",
+                connections=connections or 0,
+                hypotheses=hypotheses or 0,
+                name=name,
+            ),
+        ]
 
     # The catalog conditions whose name holds the microorganism's, and the count of the links' items
     # whose chain passes through it: each block only when it has something to say.
@@ -1445,19 +1519,12 @@ class ConversationService:
                 tr("conversation.microbe_details_conditions_notice"),
                 *(f"- {condition}" for condition in conditions),
             ]
-        connections, hypotheses = details["connections"] or 0, details["hypotheses"] or 0
-        if connections or hypotheses:
-            lines += [
-                "",
-                tr("conversation.microbe_details_links_title"),
-                tr(
-                    "conversation.microbe_details_links_text",
-                    connections=connections,
-                    hypotheses=hypotheses,
-                    name=details["name"],
-                ),
-            ]
-        return lines
+        return lines + ConversationService._links_lines(
+            details["connections"],
+            details["hypotheses"],
+            details["name"],
+            "microbe_details_links_text",
+        )
 
     # The sheet of a bacteriophage: the reviewed list's uses, habitats, life cycle and note, and the
     # bacteria it attacks.
@@ -1516,7 +1583,9 @@ class ConversationService:
                 top = self.top_microbe_substances(MAX_MICROBE_TOP, details["name"])
             self.store.checkpoint(operation)
             lines += self._phage_lines(top)
-            lines += self._edge_lines(details)
+            lines += self._edge_lines(
+                details["edges"], details["name"], "microbe_details", _MICROBE_EDGE_LABELS
+            )
             lines += self._catalog_lines(details)
             if top["status"] == "not_built":
                 lines += [
@@ -1531,6 +1600,155 @@ class ConversationService:
             elif top["status"] == "ready":
                 lines += ["", *self._substance_lines(operation, top, None)]
         notices.append(text_message("assistant", "\n".join(lines)))
+        return self._commit_route(operation, notices)
+
+    # The sheet's lines of the substance's activities, PubChem identifiers and other names.
+    @staticmethod
+    def _substance_sheet_lines(details: SubstanceDetails) -> list[str]:
+        name = details["name"]
+        title = name[:1].upper() + name[1:]
+        if details["nameEn"].casefold() != name.casefold():
+            title += f" ({details['nameEn']})"
+        lines = [
+            tr("conversation.substance_details_title", name=title),
+            tr("conversation.substance_details_notice"),
+        ]
+        if details["spellings"]:
+            lines.append(
+                tr(
+                    "conversation.substance_details_spellings",
+                    names=", ".join(details["spellings"]),
+                )
+            )
+        if details["otherNames"]:
+            lines.append(
+                tr(
+                    "conversation.substance_details_other_names",
+                    names=", ".join(details["otherNames"]),
+                )
+            )
+        if details["product"]:
+            lines.append(tr("conversation.substance_details_product", name=details["productName"]))
+        many = len(details["pubchem"]) > 1
+        for compound in details["pubchem"]:
+            scope = f" ({compound['name']})" if many else ""
+            if compound["cid"] is None:
+                lines.append(tr("conversation.substance_details_pubchem_unknown", scope=scope))
+            else:
+                lines.append(
+                    tr(
+                        "conversation.substance_details_pubchem",
+                        scope=scope,
+                        cid=compound["cid"],
+                        weight=f"{compound['weight']:.2f}".replace(
+                            ".", "," if current_language() == "ro" else "."
+                        )
+                        if compound["weight"] is not None
+                        else "?",
+                        forms=compound["forms"],
+                    )
+                )
+        if details["activities"]:
+            lines += [
+                tr("conversation.substance_details_activities", activities=details["activities"]),
+                tr("conversation.substance_grade_note"),
+            ]
+        return lines
+
+    # The blocks of pairs: the microorganisms the substance acts against and the catalog's cancers
+    # and inflammatory conditions, each with the label of the microbes level's answers.
+    def _substance_pair_lines(self, details: SubstanceDetails) -> list[str]:
+        if not details["microbesBuilt"]:
+            return [
+                "",
+                tr("conversation.knowledge_level_not_built", level=level_number(MICROBES_LEVEL)),
+            ]
+        if not details["groups"]:
+            return ["", tr("conversation.substance_details_no_pairs")]
+        lines: list[str] = []
+        labelled = False
+        for group in details["groups"]:
+            kind = group["kind"]
+            conditions = kind in CONDITION_FORMULA_KINDS
+            kinds = tr("conversation.microbe_formula_plural_" + kind)
+            if not group["pairs"] and not group["noEffect"]:
+                lines += [
+                    "",
+                    tr(
+                        "conversation.substance_details_model_none",
+                        kinds=kinds[:1].upper() + kinds[1:],
+                        activity=tr("conversation.microbe_formula_kind_" + kind),
+                    ),
+                ]
+                continue
+            lines += [
+                "",
+                tr(
+                    "conversation.substance_details_pairs_title",
+                    kinds=kinds[:1].upper() + kinds[1:],
+                    count=len(group["pairs"]),
+                ),
+            ]
+            # One label for the blocks of microorganisms; the conditions' one on each of theirs.
+            if conditions:
+                lines.append(tr("conversation.substance_details_condition_notice"))
+            elif not labelled:
+                lines.append(self._microbe_notice(details["evidence"], details["pubchemRun"]))
+                labelled = True
+            lines += [
+                self._scored_line(
+                    None,
+                    pair["name"],
+                    pair["score"],
+                    pair["articles"],
+                    pair["pmid"],
+                    pair["measure"],
+                )
+                for pair in group["pairs"]
+            ]
+            if group["noEffect"]:
+                lines.append(
+                    tr(
+                        "conversation.substance_details_no_effect",
+                        names=", ".join(group["noEffect"]),
+                    )
+                )
+        return lines
+
+    # "Detalii despre <substanta>" (the administrator's, plan 2026-12-21-detalii-despre-
+    # substanta.md): everything the database holds about one substance of the substances level in
+    # one message, the short blocks first and the products that hold it last, as the top of the
+    # products by its content shows them. A name that is also a catalog product gets the product's
+    # card after the sheet, in a second message.
+    def _route_substance_details(
+        self, operation: SessionOperation, details: SubstanceDetails, notices: list[dict[str, Any]]
+    ) -> dict[str, Any]:
+        lines = self._substance_sheet_lines(details)
+        lines += self._edge_lines(
+            details["edges"], details["name"], "substance_details", _SUBSTANCE_EDGE_LABELS
+        )
+        lines += self._links_lines(
+            details["connections"],
+            details["hypotheses"],
+            details["name"],
+            "substance_details_links_text",
+        )
+        lines += self._substance_pair_lines(details)
+        if self.top_substance_content is not None:
+            with operation_budget(self.budget(operation)):
+                found = self.top_substance_content(MAX_MICROBE_TOP, details["asked"])
+            self.store.checkpoint(operation)
+            products = found[1] if found is not None else []
+            if products:
+                lines += ["", *self._content_lines(operation, details["asked"], products)]
+                lines += self._content_entries(products)
+        notices.append(text_message("assistant", "\n".join(lines)))
+        if details["product"]:
+            return self._route_herb(
+                operation,
+                MessageClassification(intent="planta", herb_name=details["product"]),
+                notices,
+            )
         return self._commit_route(operation, notices)
 
     # "Cerceteaza formula antibacteriana" (the administrator's, plan 2026-12-18-formula-

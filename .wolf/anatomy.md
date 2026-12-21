@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-21T11:24:04.528Z
-> Files: 1304 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-21T11:42:47.697Z
+> Files: 1308 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -10,7 +10,7 @@
 ## ./
 
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~15752 tok)
+- `AGENTS.md` — AGENTS.md (~16005 tok)
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~6628 tok)
 - `pyproject.toml` — " = ["E402"] (~1115 tok)
@@ -79,7 +79,7 @@
 
 - `compose-models.md` — Model servers (~179 tok)
 - `database-and-tests.md` — Migrations and tests (~186 tok)
-- `learning-levels.md` — Learning levels (~2524 tok)
+- `learning-levels.md` — Learning levels (~2666 tok)
 - `texts-and-prompts.md` — Texts and prompts (~213 tok)
 
 ## .claude/skills/medicina-engineering/
@@ -568,12 +568,14 @@
 - `probe2.py` — Read-only probe: how level 3 names the microbe nodes, and what an edge of one looks like. (~910 tok)
 - `probe3.py` — Read-only probe: microorganism names and aliases that are also a catalog product or condition. (~667 tok)
 - `probe4.py` — Read-only probe: figures for the plan (level 9 filter, level 6 attributes, conditions by name). (~854 tok)
+- `recognize.py` — Check explicit_details on messages, in the full and the safe scope (no database). (~325 tok)
 
 ## aiWork/detalii-substanta/
 
 - `collisions.py` — Read-only probe for the plan "Detalii despre <substanta>": which substance names are also a (~1464 tok)
 - `facts_nodes.py` — Read-only probe for the plan "Detalii despre <substanta>": on which nodes of the published facts' (~1209 tok)
 - `probe.py` — Read-only probe for the plan "Detalii despre <substanta>": what the database holds about one (~2480 tok)
+- `sheet.py` — Prints the sheet "Detalii despre <substanta>" as the chat builds it, for the given names, and the (~808 tok)
 
 ## aiWork/e10b-rules/
 
@@ -1379,10 +1381,11 @@
 - `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~11106 tok)
 - `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): the state and the pool. (~6189 tok)
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2953 tok)
-- `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~14360 tok)
-- `microbe_details.py` — What the database holds about one catalog microorganism (plan 2026-12-18-detalii-despre-microorganis (~2105 tok)
+- `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~14825 tok)
+- `microbe_details.py` — What the database holds about one catalog microorganism (plan 2026-12-18-detalii-despre-microorganis (~1325 tok)
 - `microbe_formula.py` — The antimicrobial formula (plan 2026-12-18-formula-antimicrobiana.md, changed by the user on (~4310 tok)
 - `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~11859 tok)
+- `node_details.py` — What the published facts and links hold about the nodes of one entity: the reads that the details of (~960 tok)
 - `ollama_loading.py` — Loads of the app's local Ollama models go through the LLM host agent, so Colibri's model leaves (~1361 tok)
 - `phage_repository.py` — Reads of the bacteriophage targets (migration 103): which phages a bacterium has, and which bacteria (~947 tok)
 - `product_name_translation.py` — Product names are written in the target language before a model translates a text (plan (~3003 tok)
@@ -1398,6 +1401,7 @@
 - `study_terms.py` — The names a study search uses: only English and Latin ones go to Europe PMC and PubMed. (~1720 tok)
 - `study_validation.py` — The report's study check (plan 2026-12-09): for each product of uz_intern and uz_extern and (~5785 tok)
 - `substance_activity_grades.py` — The grade (1-10) beside each activity of a substance (plan 2026-12-21-note-pe-activitati-substante). (~938 tok)
+- `substance_details.py` — What the database holds about one bioactive substance (plan 2026-12-21-detalii-despre-substanta.md). (~3151 tok)
 - `substance_microbe_repository.py` — The microbes level's storage (migration 100): the tables of a run and the readers of the (~6318 tok)
 - `substance_microbe_view.py` — What the chat shows of the published microbes run (plan 2026-12-18): the panel of every bioactive (~5136 tok)
 - `substance_microbes.py` — The microbes level of the learning: the microorganisms a model says each published bioactive (~4859 tok)
@@ -1463,8 +1467,8 @@
 
 - `admin_notices.py` — Messages the application writes for the admin on its own initiative (plan 2026-11-27, 8.3). (~1557 tok)
 - `consent.py` — Version of the terms and privacy text the consent screen shows, and the proof of each consent. (~185 tok)
-- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~9133 tok)
-- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~31786 tok)
+- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~9738 tok)
+- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~34535 tok)
 - `errors.py` — Stable, non-sensitive application failures translated at the HTTP boundary. (~379 tok)
 - `excerpts.py` — The excerpt of a fragment shown outside the full source scope (plan 2026-12-13, A2). (~1995 tok)
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
@@ -1585,14 +1589,14 @@
 ## src/backend/resources/
 
 - `knowledge_node_kinds.ro.txt` — What the names the catalog does not hold are in the graph of level 3 (plan 2026-12-14, 4.1): (~2055 tok)
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~32720 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~33560 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~33349 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~34191 tok)
 
 ## src/backend/web/
 
 - `access_logs.py` — Keep personal data out of the access log: no client address and no owner query string. (~238 tok)
-- `dependencies.py` — Injectable boundaries; constructing these objects performs no infrastructure I/O. (~1383 tok)
-- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~30910 tok)
+- `dependencies.py` — Injectable boundaries; constructing these objects performs no infrastructure I/O. (~1438 tok)
+- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~30948 tok)
 - `texts.py` — Bootstrap public copy in the original Vite HTML; assets retain normal static serving. (~558 tok)
 
 ## src/frontend/
@@ -1621,7 +1625,7 @@
 - `AdminSection.tsx` — Whether the viewer is the administrator: the server sends these only to them. (~951 tok)
 - `CategoryFilterPanel.tsx` — SIGNAL_OPTIONS (~2502 tok)
 - `ChatHistory.tsx` — ChatHistory (~966 tok)
-- `Composer.tsx` — MAX_CHAT_CHARS — renders form (~1394 tok)
+- `Composer.tsx` — MAX_CHAT_CHARS — renders form (~1431 tok)
 - `FirstVisitNotice.tsx` — MEDICAL_POINTS — renders modal (~1946 tok)
 - `FragmentsPanel.test.tsx` (~310 tok)
 - `FragmentsPanel.tsx` — CONDITION_OPTIONS (~4410 tok)

@@ -591,6 +591,8 @@ example_top_microbe_label = "🦠 Top 10 substanțe active împotriva Staphyloco
 example_top_microbe_query = "Top 10 substanțe active împotriva Staphylococcus aureus"
 example_microbe_details_label = "🔬 Detalii despre Escherichia coli"
 example_microbe_details_query = "Detalii despre Escherichia coli"
+example_substance_details_label = "⚗️ Detalii despre limonen"
+example_substance_details_query = "Detalii despre limonen"
 example_microbe_formula_label = "🧪 Cercetează formula antibacteriană"
 example_microbe_formula_query = "Cercetează formula antibacteriană"
 example_top_citral_label = "🍋 Top 10 plante cu citral"
@@ -1566,6 +1568,42 @@ microbe_details_conditions_notice = "Potrivire de nume, nu o legătură stocată
 microbe_details_links_title = "### Conexiuni și ipoteze"
 # Parameters: connections, hypotheses, name
 microbe_details_links_text = "{connections} conexiuni și {hypotheses} ipoteze au un lanț care trece prin el. „nivelul conexiuni despre {name}” le arată doar pe cele care îl numesc în text."
+# Parameters: name
+substance_details_title = "### {name}"
+substance_details_notice = "Substanță activă numită de nivelul substanțelor. Cunoștințe ale unui model AI, neverificate; arată conținutul, nu eficiența."
+# Parameters: names
+substance_details_spellings = "Stocată în bază sub mai multe scrieri, unite aici: {names}"
+# Parameters: names
+substance_details_other_names = "Alte nume verificate: {names}"
+# Parameters: name
+substance_details_product = "Există și produsul de catalog „{name}”; fișa lui este în mesajul următor."
+# Parameters: cid, forms, scope, weight
+substance_details_pubchem = "- PubChem{scope}: CID {cid} · masă molară {weight} g/mol · alte forme ale aceleiași structuri: {forms}"
+# Parameters: scope
+substance_details_pubchem_unknown = "- PubChem{scope}: nu cunoaște numele."
+# Parameters: activities
+substance_details_activities = "- Activități date de model: {activities}"
+substance_details_acts_against_out = "Acționează împotriva"
+substance_details_acts_on_out = "Acționează asupra"
+substance_details_contains_in = "O conțin, după cărți"
+substance_details_contains_out = "Conține"
+substance_details_helps_out = "Ajută în"
+substance_details_inhibits_out = "Inhibă"
+substance_details_prevents_out = "Previne"
+substance_details_property_out = "Proprietăți"
+substance_details_stimulates_out = "Stimulează"
+# Parameters: connections, hypotheses, name
+substance_details_links_text = "{connections} conexiuni și {hypotheses} ipoteze au un lanț care trece prin ea. „nivelul conexiuni despre {name}” le arată doar pe cele care o numesc în text."
+# Parameters: count, kinds
+substance_details_pairs_title = "### {kinds} ({count})"
+# Parameters: name, score
+substance_details_pair = "- {name} - {score}/10"
+# Parameters: names
+substance_details_no_effect = "Testate în laborator, fără efect: {names}"
+substance_details_condition_notice = "Notele descriu rezultate de laborator, pe celule sau pe animale; nu sunt un tratament."
+# Parameters: activity, kinds
+substance_details_model_none = "### {kinds}\nModelul a răspuns că substanța nu are activitate {activity}."
+substance_details_no_pairs = "Niciun microorganism sau afecțiune nu are o notă peste 0 pentru ea în nivelul microorganismelor."
 # Parameters: count, requested
 substance_list_available = "Sunt disponibile {count} substanțe din cele {requested} solicitate."
 # Parameters: name, position, products

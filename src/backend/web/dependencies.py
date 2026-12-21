@@ -31,6 +31,7 @@ from backend.core.contracts import (
     LookupKnowledgeLevel,
     LookupMicrobeDetails,
     LookupProductComposition,
+    LookupSubstanceDetails,
     LookupSubstanceKnowledge,
     LookupSubstanceMicrobes,
     ManageStudyCache,
@@ -88,6 +89,8 @@ class Dependencies:
     research_microbe_formula: ResearchMicrobeFormula | None = None
     # "Detalii despre <microorganism>" (administrator only): what the database holds about one.
     microbe_details: LookupMicrobeDetails | None = None
+    # "Detalii despre <substanta>" (administrator only): what the database holds about one substance.
+    substance_details: LookupSubstanceDetails | None = None
     product_composition: LookupProductComposition | None = None
     herb_safety: LookupHerbSafety | None = None
     model_runtime: ReportModelRuntime | None = None

@@ -568,6 +568,8 @@ example_top_microbe_label = "🦠 Top 10 active substances against Staphylococcu
 example_top_microbe_query = "Top 10 active substances against Staphylococcus aureus"
 example_microbe_details_label = "🔬 Details about Escherichia coli"
 example_microbe_details_query = "Details about Escherichia coli"
+example_substance_details_label = "⚗️ Details about limonene"
+example_substance_details_query = "Details about limonene"
 example_microbe_formula_label = "🧪 Research the antibacterial formula"
 example_microbe_formula_query = "Research the antibacterial formula"
 example_top_citral_label = "🍋 Top 10 plants with citral"
@@ -1532,6 +1534,42 @@ microbe_details_conditions_notice = "A match of names, not a stored link."
 microbe_details_links_title = "### Connections and hypotheses"
 # Parameters: connections, hypotheses, name
 microbe_details_links_text = "{connections} connections and {hypotheses} hypotheses have a chain that passes through it. “links level about {name}” shows only those that name it in their text."
+# Parameters: name
+substance_details_title = "### {name}"
+substance_details_notice = "Active substance named by the substances level. An AI model's knowledge, unverified; it shows content, not efficacy."
+# Parameters: names
+substance_details_spellings = "Stored under several spellings, joined here: {names}"
+# Parameters: names
+substance_details_other_names = "Other verified names: {names}"
+# Parameters: name
+substance_details_product = "The catalog also has the product “{name}”; its card is in the next message."
+# Parameters: cid, forms, scope, weight
+substance_details_pubchem = "- PubChem{scope}: CID {cid} · molar mass {weight} g/mol · other forms of the same structure: {forms}"
+# Parameters: scope
+substance_details_pubchem_unknown = "- PubChem{scope}: does not know the name."
+# Parameters: activities
+substance_details_activities = "- Activities given by the model: {activities}"
+substance_details_acts_against_out = "Acts against"
+substance_details_acts_on_out = "Acts on"
+substance_details_contains_in = "Contained in, according to the books"
+substance_details_contains_out = "Contains"
+substance_details_helps_out = "Helps with"
+substance_details_inhibits_out = "Inhibits"
+substance_details_prevents_out = "Prevents"
+substance_details_property_out = "Properties"
+substance_details_stimulates_out = "Stimulates"
+# Parameters: connections, hypotheses, name
+substance_details_links_text = "{connections} connections and {hypotheses} hypotheses have a chain that passes through it. “links level about {name}” shows only those that name it in their text."
+# Parameters: count, kinds
+substance_details_pairs_title = "### {kinds} ({count})"
+# Parameters: name, score
+substance_details_pair = "- {name} - {score}/10"
+# Parameters: names
+substance_details_no_effect = "Tested in the laboratory, no effect: {names}"
+substance_details_condition_notice = "The scores describe laboratory results, on cells or animals; they are not a treatment."
+# Parameters: activity, kinds
+substance_details_model_none = "### {kinds}\nThe model answered that the substance has no {activity} activity."
+substance_details_no_pairs = "No microorganism or condition has a score above 0 for it in the microbes level."
 # Parameters: count, requested
 substance_list_available = "{count} substances are available out of {requested} requested."
 # Parameters: name, position, products

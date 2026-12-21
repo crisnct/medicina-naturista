@@ -242,40 +242,44 @@ def explicit_knowledge_request(message: str) -> KnowledgeRequest | None:
 
 
 # "Detalii despre Escherichia coli", "toate informatiile despre bacteria E. coli", "details about
-# Escherichia phage T4": everything the database holds about one microorganism, for the
-# administrator alone (plan 2026-12-18-detalii-despre-microorganism.md, D3). Normalized text; the
-# whole message is the request, so "spune-mi despre X" or "ce stii despre X" stay what they are. The
-# word for the kind in front of the name ("bacteria", "bacteriofagul") is dropped.
-_MICROBE_LEAD = (
+# Escherichia phage T4", "detalii despre limonen": everything the database holds about one
+# microorganism (plan 2026-12-18-detalii-despre-microorganism.md, D3) or one bioactive substance
+# (plan 2026-12-21-detalii-despre-substanta.md, A1), for the administrator alone. Normalized text;
+# the whole message is the request, so "spune-mi despre X" or "ce stii despre X" stay what they are.
+# The word for the kind in front of the name ("bacteria", "bacteriofagul", "substanta activa") is
+# dropped.
+_DETAILS_LEAD = (
     r"(?:(?:the )?(?:bacteria|bacterium|bacteriei|bacteriile|bacteriofagul|bacteriofagului|fagul"
     r"|fagului|bacteriophage|virusul|virusului|fungul|fungului|microorganismul|microorganismului"
-    r"|microorganism|germenul) )?"
+    r"|microorganism|germenul|substanta activa|substantei active|substanta|substantei|compusul"
+    r"|compusului|active substance|substance|compound) )?"
 )
-_MICROBE_DETAILS = (
+_DETAILS = (
     re.compile(
         r"(?:(?:te|va) rog )?"
         r"(?:(?:vreau|doresc|as vrea|da mi|dati mi|arata mi|aratati mi|afiseaza|afiseaza mi) )?"
         r"(?:toate )?(?:detalii|detaliile|informatii|informatiile) despre "
-        + _MICROBE_LEAD
+        + _DETAILS_LEAD
         + r"(?P<name>[^;\n]{2,120})"
     ),
     re.compile(
         r"(?:please )?"
         r"(?:(?:i want|i d like|give me|show me|tell me) )?"
         r"(?:all )?(?:the )?(?:details|information) (?:about|on) "
-        + _MICROBE_LEAD
+        + _DETAILS_LEAD
         + r"(?P<name>[^;\n]{2,120})"
     ),
 )
 
 
-def explicit_microbe_details(message: str) -> str | None:
-    """The name a "details about <microorganism>" request wrote, or None. The catalog decides later
-    whether it is a microorganism (no catalog I/O here); no model decides anything."""
+def explicit_details(message: str) -> str | None:
+    """The name a "details about <name>" request wrote, or None. The catalog and the substances
+    decide later whether it is a microorganism or a substance (no I/O here); no model decides
+    anything."""
     if restricted():
         return None
     normalized = _normalize(message)
-    for pattern in _MICROBE_DETAILS:
+    for pattern in _DETAILS:
         match = pattern.fullmatch(normalized)
         if match is not None:
             return " ".join(match["name"].split())

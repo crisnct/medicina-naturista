@@ -456,11 +456,19 @@ aliases for the Windows lock.
   request for the microbes level opens `SubstanceMicrobePanel` (pages from `GET /api/substance-microbes`) and
   "Top 10 substante active impotriva <microorganism>" answers deterministically (`top_microbe`), the score-0
   entries left out. Both are labelled as a model's unverified knowledge, never evidence. "Detalii despre
-  <microorganism>" (administrator only, `explicit_microbe_details` then `ConversationService._route_microbe_details`,
+  <microorganism>" (administrator only, `explicit_details` then `ConversationService._route_microbe_details`,
   data from `ai/microbe_details.py`) answers in one text message with the catalog sheet and aliases, the phages (of a
   bacterium, or the sheet and bacteria of a phage), the facts, the catalog conditions that name it, the links'
   counts and last every substance of the microbes level as the top lists them; a name that is no catalog microorganism goes on as
   before. There is a quick suggestion for it in the administrator's group of `Composer.tsx`.
+  "Detalii despre <substanta>" (plan 2026-12-21-detalii-despre-substanta.md, same recognizer, tried after the
+  microorganism; administrator only, `ConversationService._route_substance_details`, data from `ai/substance_details.py`)
+  answers in one text message with what the substances, microbes, facts and links runs hold about one substance: its
+  names, PubChem identifier, activities with grades, the facts' edges on its `constituent:` nodes, the links' counts, its
+  pairs with microorganisms, cancers and inflammatory conditions (the formulas' readers, no thresholds, tested without
+  effect in a line of their own) and last the products that hold it, as `list_substance_content_top` lists them. A name that is
+  also a catalog product gets the product's card in a second message. It reads only: no migration, no level aged.
+  `ai/node_details.py` holds the facts' and links' reads both details share.
 - Second pass of the microbes level and the antimicrobial formula (plan 2026-12-18-formula-antimicrobiana.md, migration `105`):
   after the substances, the same run asks `KNOWLEDGE_MICROBES_MODEL` for each catalog bacterium, fungus and virus (25 per
   request, `id=1 | Staphylococcus aureus (bacterium)`, prompt `ai/prompts/microbe_substances_system.md`) which natural
