@@ -50,6 +50,7 @@ def active_run(connection: Connection) -> int | None:
 class CompositionRow:
     """One substance of a product in the published run, with the activities it was given."""
 
+    key: str
     name_en: str
     name_ro: str
     part: str
@@ -79,7 +80,7 @@ def composition(connection: Connection, run_id: int, herb_id: int) -> list[Compo
     rows = connection.execute(
         """
         SELECT s.name_en, s.name_ro, c.part, c.product_percent_min, c.product_percent_max,
-               s.activities
+               s.activities, c.substance_key
         FROM herb_substance_contents c
         JOIN herb_substances s USING (run_id, substance_key)
         WHERE c.run_id = %s AND c.herb_id = %s
@@ -89,9 +90,15 @@ def composition(connection: Connection, run_id: int, herb_id: int) -> list[Compo
     rows.sort(key=lambda row: (-central_amount(float(row[3]), float(row[4])), row[0]))
     return [
         CompositionRow(
-            str(name_en), str(name_ro), str(part), float(low), float(high), _given(activities)
+            str(key),
+            str(name_en),
+            str(name_ro),
+            str(part),
+            float(low),
+            float(high),
+            _given(activities),
         )
-        for name_en, name_ro, part, low, high, activities in rows
+        for name_en, name_ro, part, low, high, activities, key in rows
     ]
 
 

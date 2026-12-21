@@ -98,4 +98,8 @@ paths:
   (`ai/microbe_details.py`) reads the catalog, the phage targets, the published facts' edges (by name and aliases),
   the catalog conditions whose name holds it and the count of the links' items through its node; the substances come
   from `list_microbe_top` asked for all, so the answer and "Top N ..." never differ. No migration, no level aged.
+- The grade (1-10) beside a substance's activities (plan 2026-12-21-note-pe-activitati-substante,
+  `ai/substance_activity_grades.py`) is computed at read from `read_links` and `read_condition_links` of the published
+  microbes run: never store it, never ask a model for it, and keep it in the full source scope only. A change of its
+  rule (the 5 best scores, the interpolation) needs no version bump, only code. It is laboratory potency, not usefulness.
 - scikit-learn and scipy are build-only: import them lazily, the web process does not have them.

@@ -326,6 +326,12 @@ class VllmRuntime:
         self._agent("POST", "/knowledge/stop", body, timeout=_KNOWLEDGE_TIMEOUT)
         logger.info("knowledge_unpool levels=%s", "waiting" if levels is None else list(levels))
 
+    # The waiting levels of the pool in the order the admin arranged them.
+    def order_knowledge(self, levels: Sequence[Job]) -> None:
+        body = {"levels": list(dict.fromkeys(levels))}
+        self._agent("POST", "/knowledge/order", body, timeout=_KNOWLEDGE_TIMEOUT)
+        logger.info("knowledge_order levels=%s", list(levels))
+
     # The LLM host agent's ingestion process; None when the agent cannot be asked.
     def ingest_jobs(self) -> IngestJobs | None:
         try:

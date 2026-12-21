@@ -157,8 +157,9 @@ LEVEL_ORDER = (
 KNOWLEDGE_LEVELS = frozenset({*LEVEL_ORDER, FORMULA_LEVEL})
 
 
-# The pool's order: the levels in LEVEL_ORDER (each after those it reads), the formula after them,
-# the dreams' loop last (it never ends on its own).
+# The pool's default order: the levels in LEVEL_ORDER (each after those it reads), the formula after
+# them, the dreams' loop last (it never ends on its own). The admin may arrange the waiting levels
+# otherwise (KnowledgeJobs.reorder).
 def _ordered(levels: Iterable[str]) -> list[str]:
     def place(level: str) -> int:
         return LEVEL_ORDER.index(level) if level in LEVEL_ORDER else len(LEVEL_ORDER)
@@ -976,6 +977,9 @@ class KnowledgeJobs:
         # The pool's levels that wait, and whether the pool is on.
         self._queue: list[str] = []
         self._on = False
+        # The admin arranged the waiting levels by hand: they keep that order instead of the
+        # default one until the pool is empty.
+        self._manual = False
         # The running level is stopping for the admin: it goes back among the waiting ones, unless it
         # was taken out of the pool.
         self._stopping = False
@@ -1178,7 +1182,31 @@ class KnowledgeJobs:
                 self._sizes[level] = sizes[level]
             else:
                 self._sizes.pop(level, None)
+            self._enqueue(level)
+
+    # Under the lock: a level takes its place among the waiting ones. In an order the admin arranged,
+    # one that joins goes after the others (one already waiting stays where it is) and one that leaves
+    # its work (`first`) goes in front; the dreams' loop is always last.
+    def _enqueue(self, level: str, first: bool = False) -> None:
+        if not self._manual:
             self._queue = _ordered({*self._queue, level})
+            return
+        if level in self._queue and not first:
+            return
+        queue = [item for item in self._queue if item != level]
+        queue.insert(0 if first else len(queue), level)
+        self._queue = sorted(queue, key=lambda item: item == LOOP_LEVEL)
+
+    # The admin arranged the waiting levels: `levels` first, in that order, then any that joined
+    # meanwhile. The level at work keeps its place and the dreams' loop stays last.
+    def reorder(self, levels: tuple[str, ...]) -> dict[str, Any]:
+        with self._lock:
+            named = [level for level in levels if level in self._queue]
+            rest = [level for level in self._queue if level not in named]
+            self._queue = sorted([*named, *rest], key=lambda level: level == LOOP_LEVEL)
+            self._manual = bool(self._queue)
+            logger.info("knowledge_reordered pool=%s", self._pool())
+            return self._snapshot()
 
     # Under the lock: the dreams' loop gives its place to whatever else waits (D5). Running, it
     # ends its iteration, then waits last; kept by a pause, it goes last right away.
@@ -1192,12 +1220,15 @@ class KnowledgeJobs:
             logger.info("knowledge_yield level=%s for=%s", LOOP_LEVEL, self._queue)
         else:
             self._level = None
-            self._queue = _ordered({*self._queue, LOOP_LEVEL})
+            self._enqueue(LOOP_LEVEL)
 
-    # Under the lock: the sizes of the levels no longer in the pool.
+    # Under the lock: the sizes of the levels no longer in the pool, and the admin's order of a pool
+    # that emptied.
     def _forget_sizes(self) -> None:
         kept = {*self._queue, *((self._level,) if self._level is not None else ())}
         self._sizes = {level: size for level, size in self._sizes.items() if level in kept}
+        if not self._pool():
+            self._manual = False
 
     # The admin switches the pool off: the level at work stops with its progress saved and every level
     # stays in the pool. With no build of this agent it stops one run by hand, or left by an earlier
@@ -1207,7 +1238,7 @@ class KnowledgeJobs:
             self._on = False
             if self._process is None:
                 if self._level is not None and not self._cautioning:
-                    self._queue = _ordered({*self._queue, self._level})
+                    self._enqueue(self._level, first=True)
                     self._level = None
                 else:
                     _write_stop_file()
@@ -1307,7 +1338,7 @@ class KnowledgeJobs:
     # Under the lock: the level at work leaves its place. `back`: it stays in the pool, to be run again.
     def _leave(self, back: bool) -> None:
         if back and self._level is not None and not self._cautioning:
-            self._queue = _ordered({*self._queue, self._level})
+            self._enqueue(self._level, first=True)
         self._level, self._cautioning = None, False
 
     def _launch_failed(self, code: str) -> AgentError:
@@ -2094,6 +2125,22 @@ def parse_knowledge_stop(body: bytes) -> tuple[str, tuple[str, ...] | None]:
     raise AgentError(400, "BAD_REQUEST")
 
 
+# The body of POST /knowledge/order: {"levels"}, the waiting levels in the order the admin gave them.
+def parse_knowledge_order(body: bytes) -> tuple[str, ...]:
+    try:
+        data = json.loads(body or b"{}")
+    except ValueError:
+        raise AgentError(400, "BAD_REQUEST") from None
+    if not (
+        isinstance(data, dict)
+        and set(data) == {"levels"}
+        and data["levels"]
+        and _valid_levels(data["levels"])
+    ):
+        raise AgentError(400, "BAD_REQUEST")
+    return tuple(data["levels"])
+
+
 def _parse_sizes(raw: Any, levels: Any) -> dict[str, int]:
     if not isinstance(raw, dict) or not isinstance(levels, list):
         raise AgentError(400, "BAD_REQUEST")
@@ -2315,6 +2362,7 @@ def _handler(
                 "/ollama/release",
                 "/knowledge/start",
                 "/knowledge/stop",
+                "/knowledge/order",
                 "/knowledge/shutdown",
                 "/ingest/start",
             }
@@ -2333,6 +2381,8 @@ def _handler(
                     return self._dispatch(lambda: knowledge.set_shutdown(parse_shutdown(body)))
                 if self.path == "/knowledge/stop":
                     return self._dispatch(lambda: self._stop_knowledge(body))
+                if self.path == "/knowledge/order":
+                    return self._dispatch(lambda: knowledge.reorder(parse_knowledge_order(body)))
                 return self._dispatch(lambda: agent.load_ollama(parse_load(body)))
             action = actions.get(self.path)
             if action is None:

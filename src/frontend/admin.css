@@ -164,6 +164,10 @@ body:has(.admin-page) { background: #eef2ef; }
 .pool-item-note { display: block; margin-top: 3px; color: #c5dbd2; }
 .pool-item-failed { border-color: #e39a92; }
 .pool-item-failed .pool-item-note { color: #ffc9c2; font-weight: 600; }
+.pool-item-movable { cursor: grab; user-select: none; }
+.pool-item-movable:active { cursor: grabbing; }
+/* The card a dragged one would take the place of. */
+.pool-item-over { border-color: var(--mint); outline: 2px dashed var(--mint); outline-offset: 2px; }
 .pool-remove {
     display: flex;
     flex: none;

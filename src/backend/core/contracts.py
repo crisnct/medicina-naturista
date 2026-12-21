@@ -200,6 +200,7 @@ class ControlLearning(Protocol):
         ranking: str,
     ) -> LearningState: ...
     def remove(self, levels: Sequence[Job] | None) -> LearningState: ...
+    def reorder(self, levels: Sequence[Job]) -> LearningState: ...
     def start(self) -> LearningState: ...
     def stop(self) -> LearningState: ...
     def warnings(self) -> LearningState: ...
@@ -512,6 +513,8 @@ class HerbLookupResult(TypedDict):
     status: Literal["found", "not_found", "ambiguous"]
     choices: NotRequired[list[str]]
     herbName: NotRequired[str]
+    # The plant of an essential oil in English, without "essential oil"; only in a Romanian answer.
+    englishName: NotRequired[str]
     species: NotRequired[list[str]]
     entriesCount: NotRequired[int]
     conditions: NotRequired[list[HerbCondition]]
@@ -675,6 +678,9 @@ class ActiveSubstanceCount(TypedDict):
     products: int
     # The activities the database stores for it, in the level's order; empty when it has none.
     activities: list[str]
+    # The grade (1-10) of each of those activities that has one: the highest of the substance's
+    # spellings. An activity without pairs has none (plan 2026-12-21-note-pe-activitati-substante).
+    grades: dict[str, int]
 
 
 # The substances held by the most catalog products, the largest count first; None when no

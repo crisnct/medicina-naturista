@@ -12,6 +12,7 @@ from backend.ai.herb_evidence import evidence_counts, visible_pair_sql
 from backend.ai.herb_product_safety_repository import safety_metadata
 from backend.ai.herb_repository import catalog_snapshot
 from backend.ai.herb_run_cache import active_run
+from backend.ai.herb_substances import is_essential_oil
 from backend.ai.herbs import Herb
 from backend.ai.index_state import INDEX_LOCK, IndexUnavailable
 from backend.config import Settings
@@ -110,6 +111,10 @@ def herb_conditions_for(
         "entriesCount": len(rows),
         "conditions": [{"id": condition_id, "name": condition} for condition_id, condition in rows],
     }
+    # An essential oil's card names the plant in English beside its Romanian title; the English
+    # title already holds it.
+    if current_language() != "en" and is_essential_oil(selected) and selected.en:
+        result["englishName"] = selected.en.removesuffix(" essential oil")
     caution_run, caution_status = active_caution_run(connection, run_id)
     result.update(
         {

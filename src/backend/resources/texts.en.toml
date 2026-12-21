@@ -967,6 +967,8 @@ learning_pool_empty_hint = "Add a level first"
 learning_pool_clear = "Clear"
 learning_pool_clear_hint = "Takes out every level that waits"
 learning_pool_invite = "Press “Add” on a level in the table. Nothing runs until you start the pool."
+# Parameters: level, lower
+learning_pool_order_warning = "{level} is placed before what it reads: {lower}. It will use what is published now, and fails without a publication."
 # Parameters: levels
 learning_pool_add_outdated_one = "Add the outdated level: {levels}"
 # Parameters: levels
@@ -1008,7 +1010,7 @@ learning_pool_brief_memory = "{level} waits for memory"
 learning_pool_brief_next = "{now}; next {levels}"
 # Parameters: levels
 learning_pool_brief_held = "In the pool: {levels}"
-learning_intro = "Add the levels to the pool, then start the pool above. It runs in the table's order, and the dreams stay last, because they do not end on their own."
+learning_intro = "Add the levels to the pool, then start the pool above. It runs in the table's order, which you can change by dragging the pool's cards; the dreams stay last, because they do not end on their own."
 learning_column_last = "Last run"
 learning_chip_outdated = "Outdated"
 # Parameters: first, last
@@ -1405,7 +1407,7 @@ substance_content_unknown = "I do not know the substance \"{substance}\" in the 
 substance_content_entry = "{position}. **{name}**{latin} · {amount}% ({part})"
 # Parameters: count
 substance_list_title = "### Top {count} active substances by the number of plants they are found in"
-substance_list_notice = "An AI model's knowledge, unverified; it shows in how many products (plants, essential oils, fruits, vegetables, cereals) a substance appears, not how much each holds nor its efficacy. Only the products where both answers of the model named the substance are counted."
+substance_list_notice = "An AI model's knowledge, unverified; it shows in how many products (plants, essential oils, fruits, vegetables, cereals) a substance appears, not how much each holds nor its efficacy."
 substance_list_empty = "There are no published substances yet."
 microbe_kind_bacterium = "bacterium"
 microbe_kind_fungus = "fungus"
@@ -1536,6 +1538,9 @@ substance_list_available = "{count} substances are available out of {requested} 
 substance_list_entry = "{position}. **{name}** · plants: {products}"
 # Parameters: amount, measure, test, unit
 substance_effect = "{measure} {amount} {unit}, {test}"
+# Parameters: activity, effects, grade ("effects" is empty or "; MIC 100 ug/mL, S. aureus")
+substance_activity_grade = "{activity} ({grade}/10{effects})"
+substance_grade_note = "The grade in parentheses compares substances with each other: 10 is the substance with the strongest effect of that kind in the database, 1 the weakest. It comes from laboratory results (an AI model's scores and PubChem measurements), not from studies in people, and it is not a recommendation."
 substance_activity_antibacterial = "antibacterial"
 substance_activity_anti_inflammatory = "anti-inflammatory"
 substance_activity_antiviral = "antiviral"

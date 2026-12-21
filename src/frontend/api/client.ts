@@ -363,6 +363,12 @@ export const api = {
     body: JSON.stringify(levels === null ? { waiting: true } : { levels }),
     signal: AbortSignal.timeout(30000),
   }),
+  // The waiting levels in the order the admin dragged them into.
+  orderPool: (levels: JobName[]) => request<LearningState>("/api/learning/pool/order", {
+    method: "POST",
+    body: JSON.stringify({ levels }),
+    signal: AbortSignal.timeout(30000),
+  }),
   startPool: () => request<LearningState>("/api/learning/start", {
     method: "POST",
     // A start may first stop an idle vLLM report server to free the GPU.

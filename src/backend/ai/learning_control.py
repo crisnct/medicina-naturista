@@ -483,3 +483,10 @@ class LearningControl:
         self._require_runtime().unpool_knowledge(levels)
         self._notice = None
         return self.state()
+
+    # The waiting levels in the order the admin arranged them, any order: one placed before a level
+    # it reads runs on what that level has published (the state warns about it, orderWarnings).
+    def reorder(self, levels: Sequence[Job]) -> LearningState:
+        self._require_runtime().order_knowledge(levels)
+        self._notice = None
+        return self.state()

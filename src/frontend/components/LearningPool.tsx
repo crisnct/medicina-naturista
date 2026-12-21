@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type LiHTMLAttributes, type ReactNode, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "../api/client";
 import type { LearningState, LocalModelsState } from "../api/types";
 import { useLearning, useLearningCommand } from "../hooks/useLearning";
@@ -31,6 +31,9 @@ export interface Pool {
   add: (levels: JobName[]) => void;
   // Null: every level that waits.
   remove: (levels: JobName[] | null) => void;
+  // The waiting levels as the admin just dragged them, until the agent answers.
+  order: JobName[] | null;
+  reorder: (levels: JobName[]) => void;
   toggle: () => void;
   warnings: () => void;
   retry: () => void;
@@ -82,6 +85,7 @@ export function useLearningPool(enabled: boolean): Pool {
   const [question, setQuestion] = useState<Question | null>(null);
   // The box as the admin just set it, until the agent answers.
   const [shutdownSent, setShutdownSent] = useState<boolean | null>(null);
+  const [orderSent, setOrderSent] = useState<JobName[] | null>(null);
   const [errorView, setErrorView] = useState<ErrorView | null>(null);
   useFinishedChime(state);
 
@@ -106,7 +110,10 @@ export function useLearningPool(enabled: boolean): Pool {
     setQuestion(null);
     command.mutate(run, {
       onError: (error) => setQuestion(onError?.(error) ?? { message: commandError(error), confirm: null }),
-      onSettled: () => setShutdownSent(null),
+      onSettled: () => {
+        setShutdownSent(null);
+        setOrderSent(null);
+      },
     });
   };
   // A level that reads an unpublished one, or that would withdraw the sources of over a fifth of
@@ -133,6 +140,11 @@ export function useLearningPool(enabled: boolean): Pool {
     shutdown: shutdownSent ?? state?.shutdown ?? false,
     add: (ids) => add(ids),
     remove: (ids) => send(() => api.removeFromPool(ids)),
+    order: orderSent,
+    reorder: (ids) => {
+      setOrderSent(ids);
+      send(() => api.orderPool(ids));
+    },
     toggle: () => send(state?.poolOn ? api.stopPool : api.startPool),
     warnings: () => send(api.buildWarnings),
     retry: () => send(api.retryLearning),
@@ -152,8 +164,13 @@ export function useLearningPool(enabled: boolean): Pool {
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
-// The pool's levels, the one at work first (the order the agent keeps them in).
-const pooled = (pool: Pool) => pool.levels.filter((view) => view.place > 0).sort((a, b) => a.place - b.place);
+// The pool's levels, the one at work first (the order the agent keeps them in, or the one just
+// dragged, which names the waiting levels only).
+const pooled = (pool: Pool) => {
+  const items = pool.levels.filter((view) => view.place > 0).sort((a, b) => a.place - b.place);
+  const order = pool.order;
+  return order ? items.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)) : items;
+};
 
 // "5 niveluri, ~2 h 39 min, apoi visele până la oprire". A total that misses a level's time says "at
 // least"; with no time known it is left out.
@@ -221,9 +238,16 @@ function RemoveButton({ pool, view }: { pool: Pool; view: LevelView }) {
   );
 }
 
-function WaitingItem({ pool, view }: { pool: Pool; view: LevelView }) {
+// What makes a waiting card draggable onto another one, to take its place.
+interface Drag {
+  over: boolean;
+  props: LiHTMLAttributes<HTMLLIElement>;
+}
+
+function WaitingItem({ pool, view, drag }: { pool: Pool; view: LevelView; drag: Drag | null }) {
   return (
-    <li className={`pool-item${view.failed ? " pool-item-failed" : ""}`}>
+    <li {...drag?.props}
+      className={`pool-item${view.failed ? " pool-item-failed" : ""}${drag ? " pool-item-movable" : ""}${drag?.over ? " pool-item-over" : ""}`}>
       <span className="pool-item-id">{view.label}</span>
       <div className="pool-item-text">
         <span className="pool-item-name">{view.name}</span>
@@ -335,6 +359,14 @@ function PoolNotes({ pool, state }: { pool: Pool; state: LearningState }) {
       {state.indexMaintenance && <p className="pool-alert" role="status">{tr("interface.learning_index_maintenance")}</p>}
       {state.externalBuild && <p className="pool-alert" role="status">{tr("interface.learning_external_build")}</p>}
       {state.pausedForReport && <p className="pool-note" role="status">{tr("interface.learning_paused_for_report")}</p>}
+      {state.orderWarnings?.map(({ level, lower }) => {
+        const label = (id: JobName) => pool.levels.find((view) => view.id === id)?.label ?? id;
+        return (
+          <p key={level} className="pool-alert" role="status">
+            {tr("interface.learning_pool_order_warning", { level: label(level), lower: listText(lower.map(label)) })}
+          </p>
+        );
+      })}
       {pool.levels.some((view) => view.level.status === "stopping") && (
         <p className="pool-note" role="status">{tr("interface.learning_stop_note")}</p>
       )}
@@ -354,12 +386,54 @@ function PoolNotes({ pool, state }: { pool: Pool; state: LearningState }) {
 
 function PoolItems({ pool, state }: { pool: Pool; state: LearningState }) {
   const items = pooled(pool);
+  // The card being dragged and the one under it.
+  const [dragged, setDragged] = useState<JobName | null>(null);
+  const [over, setOver] = useState<JobName | null>(null);
+  const waiting = items.filter((view) => !view.working).map((view) => view.id);
+  // The dreams' loop stays last, so it does not move and nothing is dropped on it.
+  const movable: JobName[] = waiting.filter((id) => id !== LOOP_LEVEL);
+  const end = () => {
+    setDragged(null);
+    setOver(null);
+  };
+  const dragOf = (id: JobName): Drag | null => {
+    if (!pool.ready || movable.length < 2 || !movable.includes(id)) return null;
+    return {
+      over: over === id && dragged !== id,
+      props: {
+        draggable: true,
+        onDragStart: (event) => {
+          event.dataTransfer.effectAllowed = "move";
+          // Firefox starts a drag only with data.
+          event.dataTransfer.setData("text/plain", id);
+          setDragged(id);
+        },
+        onDragEnd: end,
+        onDragOver: (event) => {
+          if (!dragged) return;
+          event.preventDefault();
+          setOver(id);
+        },
+        onDragLeave: (event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(null);
+        },
+        onDrop: (event) => {
+          event.preventDefault();
+          end();
+          if (!dragged || dragged === id) return;
+          const order = waiting.filter((other) => other !== dragged);
+          order.splice(waiting.indexOf(id), 0, dragged);
+          pool.reorder(order);
+        },
+      },
+    };
+  };
   if (items.length > 0) {
     return (
       <ol className="pool-items">
         {items.map((view) => (view.memory ? <MemoryItem key={view.id} pool={pool} view={view} />
           : view.working ? <WorkingItem key={view.id} pool={pool} view={view} />
-            : <WaitingItem key={view.id} pool={pool} view={view} />))}
+            : <WaitingItem key={view.id} pool={pool} view={view} drag={dragOf(view.id)} />))}
       </ol>
     );
   }

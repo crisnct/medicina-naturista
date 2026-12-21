@@ -1091,7 +1091,9 @@ class ConversationService:
             tr("conversation.substance_list_title", count=len(found)),
             tr("conversation.substance_ranking_selection_hint"),
             "",
-            tr("conversation.substance_list_notice"),
+            tr("conversation.substance_list_notice")
+            # The grades are shown (and explained) only where the activities are: the full scope.
+            + ("" if restricted() else " " + tr("conversation.substance_grade_note")),
         ]
         operation.snapshot.routing.top_substance_choices = tuple(entry["name"] for entry in found)
         if len(found) < count:
@@ -1109,8 +1111,21 @@ class ConversationService:
                 tr(
                     "conversation.knowledge_dossier_substance_activities",
                     activities=", ".join(
-                        tr("conversation.substance_activity_" + activity.replace("-", "_"))
-                        for activity in entry["activities"]
+                        tr(
+                            "conversation.substance_activity_grade",
+                            activity=label,
+                            grade=entry["grades"][activity],
+                            effects="",
+                        )
+                        if activity in entry["grades"]
+                        else label
+                        for activity, label in (
+                            (
+                                activity,
+                                tr("conversation.substance_activity_" + activity.replace("-", "_")),
+                            )
+                            for activity in entry["activities"]
+                        )
                     ),
                 )
                 if entry["activities"]

@@ -996,6 +996,8 @@ learning_pool_empty_hint = "Adaugă întâi un nivel"
 learning_pool_clear = "Golește"
 learning_pool_clear_hint = "Scoate toate nivelurile care așteaptă"
 learning_pool_invite = "Apasă „Adaugă” la un nivel din tabel. Nimic nu rulează până nu pornești poolul."
+# Parameters: level, lower
+learning_pool_order_warning = "{level} e așezat înaintea a ce citește: {lower}. Va folosi ce e publicat acum, iar fără o publicare eșuează."
 # Parameters: levels
 learning_pool_add_outdated_one = "Adaugă nivelul neactualizat: {levels}"
 # Parameters: levels
@@ -1037,7 +1039,7 @@ learning_pool_brief_memory = "{level} așteaptă memorie"
 learning_pool_brief_next = "{now}; urmează {levels}"
 # Parameters: levels
 learning_pool_brief_held = "În pool: {levels}"
-learning_intro = "Adaugă nivelurile în pool, apoi pornește poolul de sus. Rulează în ordinea din tabel, iar visele rămân ultimele, fiindcă nu se termină singure."
+learning_intro = "Adaugă nivelurile în pool, apoi pornește poolul de sus. Rulează în ordinea din tabel, pe care o poți schimba trăgând cardurile din pool; visele rămân ultimele, fiindcă nu se termină singure."
 learning_column_last = "Ultima rulare"
 learning_chip_outdated = "Neactualizat"
 # Parameters: first, last
@@ -1439,7 +1441,7 @@ substance_content_unknown = "Nu cunosc substanța „{substance}” în datele d
 substance_content_entry = "{position}. **{name}**{latin} · {amount}% ({part})"
 # Parameters: count
 substance_list_title = "### Top {count} substanțe active după numărul de plante în care apar"
-substance_list_notice = "Cunoștințe ale unui model AI, neverificate; arată în câte produse (plante, uleiuri esențiale, fructe, legume, cereale) apare o substanță, nu cât conține fiecare și nici eficiența. Se numără doar produsele în care ambele răspunsuri ale modelului au numit substanța."
+substance_list_notice = "Cunoștințe ale unui model AI, neverificate; arată în câte produse (plante, uleiuri esențiale, fructe, legume, cereale) apare o substanță, nu cât conține fiecare și nici eficiența."
 substance_list_empty = "Nu există încă substanțe publicate."
 microbe_kind_bacterium = "bacterie"
 microbe_kind_fungus = "fung"
@@ -1570,6 +1572,9 @@ substance_list_available = "Sunt disponibile {count} substanțe din cele {reques
 substance_list_entry = "{position}. **{name}** · plante: {products}"
 # Parameters: amount, measure, test, unit
 substance_effect = "{measure} {amount} {unit}, {test}"
+# Parameters: activity, effects, grade ("effects" is empty or "; MIC 100 ug/mL, S. aureus")
+substance_activity_grade = "{activity} ({grade}/10{effects})"
+substance_grade_note = "Nota din paranteză compară substanțele între ele: 10 are substanța cu cel mai puternic efect de acel fel din bază, 1 cea cu cel mai slab. Vine din rezultate de laborator (note ale unui model AI și măsurători PubChem), nu din studii pe oameni, și nu este o recomandare."
 substance_activity_antibacterial = "antibacteriană"
 substance_activity_anti_inflammatory = "antiinflamatoare"
 substance_activity_antiviral = "antivirală"

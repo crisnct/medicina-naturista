@@ -39,6 +39,7 @@ from backend.ai.herb_substance_repository import (
 from backend.ai.herb_substances import activity_score, central_amount
 from backend.ai.index_state import IndexUnavailable
 from backend.ai.knowledge_dossier_body import Section, section, text_node
+from backend.ai.substance_activity_grades import Grades, read_grades
 from backend.core.contracts import (
     ActiveSubstanceCount,
     SubstanceTopProduct,
@@ -101,6 +102,20 @@ def activity_text(activity: str) -> str:
 
 def _name(name_ro: str, name_en: str) -> str:
     return name_en if current_language() == "en" else name_ro
+
+
+# The note under the composition: what the data is and, where the activities (and so their grades)
+# are shown, what a grade is.
+def _composition_note() -> str:
+    note = tr("conversation.knowledge_dossier_composition_note")
+    return note if restricted() else f"{note} {tr('conversation.substance_grade_note')}"
+
+
+# The grades beside the activities, computed from the microbes level's published pairs (plan
+# 2026-12-21-note-pe-activitati-substante). Only the full source scope shows activities, so any other
+# scope skips the read.
+def _grades(connection: Connection) -> Grades:
+    return {} if restricted() else read_grades(connection)
 
 
 # "MIC 100-400 ug/mL, S. aureus": a concentration measured in the laboratory, never a dose.
@@ -278,16 +293,24 @@ def list_active_substances_top(count: int) -> list[ActiveSubstanceCount] | None:
             if run_id is None:
                 return None
             pairs = substance_products(connection, run_id)
+            grades = _grades(connection)
     except (psycopg.Error, PoolTimeout):
         raise IndexUnavailable("INDEX_UNAVAILABLE") from None
     products: dict[str, set[int]] = {}
     names: dict[str, tuple[int, str]] = {}
     per_key: dict[str, set[int]] = {}
     stored: dict[str, set[str]] = {}
+    # A group takes the highest grade of its spellings, like the union of their activities.
+    graded: dict[str, dict[str, int]] = {}
     for key, name_en, name_ro, herb_id, activities in pairs:
         group = _stem(_normalize(key))
         products.setdefault(group, set()).add(herb_id)
         stored.setdefault(group, set()).update(activities)
+        for activity in activities:
+            grade = grades.get((key, activity))
+            if grade is not None:
+                held = graded.setdefault(group, {})
+                held[activity] = max(held.get(activity, 0), grade)
         per_key.setdefault(key, set()).add(herb_id)
         # The group is shown under the name of its most frequent spelling.
         if len(per_key[key]) >= names.get(group, (0, ""))[0]:
@@ -301,6 +324,7 @@ def list_active_substances_top(count: int) -> list[ActiveSubstanceCount] | None:
             "activities": []
             if restricted()
             else [name for name in ACTIVITY_LABELS if name in stored.get(group, ())],
+            "grades": {} if restricted() else graded.get(group, {}),
         }
         for group, held in ranked[:count]
     ]
@@ -310,28 +334,47 @@ def list_active_substances_top(count: int) -> list[ActiveSubstanceCount] | None:
 # its activities, with their laboratory concentrations.
 def _composition_lines(connection: Connection, run_id: int, herb_id: int) -> list[str]:
     lines = []
-    for row in composition(connection, run_id, herb_id):
+    rows = composition(connection, run_id, herb_id)
+    grades = _grades(connection) if rows else {}
+    for row in rows:
         text = tr(
             "conversation.substance_level_item",
             name=_name(row.name_ro, row.name_en),
             part=part_text(row.part),
             amount=range_text(row.percent_min, row.percent_max),
         )
-        activities = _activities_text(row.activities)
+        activities = _activities_text(row.key, row.activities, grades)
         if activities:
             text += tr("conversation.knowledge_dossier_substance_activities", activities=activities)
         lines.append(text)
     return lines
 
 
-# The activities the substance was given, with their laboratory concentrations; empty outside the
-# full source scope.
-def _activities_text(activities: tuple[dict[str, Any], ...]) -> str:
+# One activity with its grade and its laboratory concentrations in a single parenthesis ("antibacteriana
+# (7/10; MIC 100-400 ug/mL, S. aureus)"). Without a grade: the concentrations alone, or the plain name.
+def activity_entry_text(activity: str, grade: int | None, effects: list[str]) -> str:
+    label = activity_text(activity)
+    if grade is None:
+        return label + "".join(f" ({effect})" for effect in effects)
+    return tr(
+        "conversation.substance_activity_grade",
+        activity=label,
+        grade=grade,
+        effects="".join(f"; {effect}" for effect in effects),
+    )
+
+
+# The activities the substance was given, with their grades and laboratory concentrations; empty
+# outside the full source scope.
+def _activities_text(key: str, activities: tuple[dict[str, Any], ...], grades: Grades) -> str:
     if restricted():
         return ""
     return "; ".join(
-        activity_text(str(entry["activity"]))
-        + "".join(f" ({effect})" for effect in effect_texts(entry.get("effects")))
+        activity_entry_text(
+            str(entry["activity"]),
+            grades.get((key, str(entry["activity"]))),
+            effect_texts(entry.get("effects")),
+        )
         for entry in activities
     )
 
@@ -342,6 +385,7 @@ def _composition_panel(
     connection: Connection, run_id: int, herb_id: int, name: str
 ) -> dict[str, Any]:
     rows = composition(connection, run_id, herb_id)
+    grades = _grades(connection)
     # The activity filter lists only the activities some substance of the product has (none
     # outside the full source scope, where no activity is shown).
     held = {
@@ -357,7 +401,7 @@ def _composition_panel(
         "kind": "substance_composition",
         "role": "assistant",
         "title": tr("conversation.substance_level_product_panel_title", name=name),
-        "note": tr("conversation.knowledge_dossier_composition_note"),
+        "note": _composition_note(),
         "activities": []
         if restricted()
         else [
@@ -373,7 +417,7 @@ def _composition_panel(
                     part=part_text(row.part),
                     amount=range_text(row.percent_min, row.percent_max),
                 ),
-                "activities": _activities_text(row.activities),
+                "activities": _activities_text(row.key, row.activities, grades),
                 "activityKeys": []
                 if restricted()
                 else [str(entry["activity"]) for entry in row.activities],
@@ -437,7 +481,7 @@ def substance_knowledge(subject: str | None) -> str | dict[str, Any] | None:
         "version": str(run_id),
         "language": current_language(),
         "title": tr("conversation.substance_level_panel_title"),
-        "note": tr("conversation.knowledge_dossier_composition_note"),
+        "note": _composition_note(),
         "summary": tr(
             "conversation.substance_level_counts",
             products=with_data,
@@ -459,13 +503,15 @@ PRODUCTS_PER_SUBSTANCE = 5
 SUBSTANCES_PAGE_SIZE = 20
 
 
-def _substance_card(summary: SubstanceSummary, products: list[ActivityRow]) -> dict[str, Any]:
+def _substance_card(
+    summary: SubstanceSummary, products: list[ActivityRow], grades: Grades
+) -> dict[str, Any]:
     ranked = sorted(products, key=_content_order)
     return {
         "key": summary.key,
         "name": _name(summary.name_ro, summary.name_en),
         "products": tr("conversation.substance_level_product_counts", count=summary.products),
-        "activities": _activities_text(summary.activities),
+        "activities": _activities_text(summary.key, summary.activities, grades),
         "top": [
             tr(
                 "conversation.substance_level_item",
@@ -533,13 +579,16 @@ def substance_level_page(
             )
             shown = chosen[offset : offset + SUBSTANCES_PAGE_SIZE]
             products = products_of_substances(connection, run_id, [s.key for s in shown])
+            grades = _grades(connection)
     except (psycopg.Error, PoolTimeout):
         raise IndexUnavailable("INDEX_UNAVAILABLE") from None
     end = offset + len(shown)
     return {
         "total": len(chosen),
         "nextOffset": end if end < len(chosen) else None,
-        "items": [_substance_card(summary, products.get(summary.key, [])) for summary in shown],
+        "items": [
+            _substance_card(summary, products.get(summary.key, []), grades) for summary in shown
+        ],
     }
 
 
@@ -563,6 +612,6 @@ def dossier_composition(connection: Connection, attributes: Mapping[str, Any]) -
             nodes,
             part="composition",
             origin="model",
-            note=tr("conversation.knowledge_dossier_composition_note"),
+            note=_composition_note(),
         )
     ]

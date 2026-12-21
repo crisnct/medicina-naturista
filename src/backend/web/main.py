@@ -326,6 +326,11 @@ class LearningPoolRequest(BaseModel):
         return sizes
 
 
+# The waiting levels in the order the admin arranged them.
+class LearningOrderRequest(BaseModel):
+    levels: PoolLevels
+
+
 # Named levels, the one at work included, or every level that waits.
 class LearningRemoveRequest(BaseModel):
     levels: PoolLevels | None = None
@@ -1255,6 +1260,11 @@ def post_learning_pool(payload: LearningPoolRequest, request: Request):
 @router.post("/api/learning/pool/remove")
 def post_learning_pool_remove(payload: LearningRemoveRequest, request: Request):
     return _learning(request).remove(payload.levels)
+
+
+@router.post("/api/learning/pool/order")
+def post_learning_pool_order(payload: LearningOrderRequest, request: Request):
+    return _learning(request).reorder(payload.levels)
 
 
 def _require_no_ingestion(request: Request) -> None:

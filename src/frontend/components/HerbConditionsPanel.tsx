@@ -116,6 +116,7 @@ export function HerbConditionsPanel({ message }: { message: HerbConditionsMessag
         <h3>
           {"🌿 "}{herbName}{" "}
           <span className="herb-title-details">
+            {message.englishName && <span className="herb-english-name">{"("}{message.englishName}{") "}</span>}
             {speciesNames && <span className="herb-species">{"("}{speciesNames}{") "}</span>}
           </span>
         </h3>

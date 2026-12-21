@@ -215,6 +215,8 @@ export interface HerbConditionsMessage extends MessageIdentity {
   kind: "herb_conditions";
   role: "assistant";
   herbName: string;
+  // The plant of an essential oil in English; only in a Romanian answer.
+  englishName?: string;
   // The product's substances from the substances level (a model's knowledge), one line each; empty or missing
   // when the published run holds none.
   composition?: string[];
@@ -971,6 +973,9 @@ export interface LearningState {
   // whether it is on. While it is off `queue` is empty and its levels keep their own states.
   pool: JobName[];
   poolOn: boolean;
+  // The pool's levels placed before levels of the pool they read: they run on what those have
+  // published.
+  orderWarnings?: { level: LevelName; lower: LevelName[] }[];
   // "Shut the computer down when the pool ends", and the seconds left of the countdown that follows
   // the end of the pool (null while it does not count down).
   shutdown: boolean;

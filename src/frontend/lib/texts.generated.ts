@@ -1310,6 +1310,10 @@ export const TEXT_PARAMETERS = {
   "interface.learning_pool_clear": [],
   "interface.learning_pool_clear_hint": [],
   "interface.learning_pool_invite": [],
+  "interface.learning_pool_order_warning": [
+    "level",
+    "lower"
+  ],
   "interface.learning_pool_add_outdated_one": [
     "levels"
   ],

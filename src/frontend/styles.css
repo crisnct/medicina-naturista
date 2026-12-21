@@ -1313,6 +1313,8 @@ button.cat-toggle.cat-toggle-open svg {
 .herb-evidence-panel > summary:focus-visible, .herb-evidence-panel select:focus-visible, .herb-evidence-panel button:focus-visible { outline: 2px solid #285c42; outline-offset: 3px; }
 .herb-species { color: #596b45; font-size: 14px; font-weight: 400; font-style: italic; }
 .herb-title-details { font-size: 14px; font-weight: 400; font-style: italic; }
+/* An English name is not set in italics, unlike a species. */
+.herb-english-name { color: #596b45; font-style: normal; }
 .herb-condition-count { font-size: 18px; font-weight: 700; }
 .herb-conditions-list {
     margin: 8px 0;

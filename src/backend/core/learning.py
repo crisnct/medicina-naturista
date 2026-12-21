@@ -595,6 +595,13 @@ class FormulaState(TypedDict):
     error: Mapping[str, Any] | None
 
 
+# A level of the pool placed before levels of the pool it reads (required_levels): it runs on what
+# those have published.
+class OrderWarning(TypedDict):
+    level: Level
+    lower: list[Level]
+
+
 class LearningState(TypedDict):
     agentAvailable: bool
     indexMaintenance: bool
@@ -605,6 +612,9 @@ class LearningState(TypedDict):
     # and whether it is on. While it is off `queue` is empty and the levels keep their own states.
     pool: list[Job]
     poolOn: bool
+    # The order's conflicts, which only an order the admin arranged (or a level added under the one
+    # at work) has.
+    orderWarnings: list[OrderWarning]
     lastExit: dict[str, Any] | None
     # The "shut the computer down when the pool ends" box, and the seconds left of the countdown
     # that follows the end of the pool (None while it does not count down).
@@ -749,6 +759,19 @@ def plan_pool(
         *(level for level in LEVEL_ORDER if level in plan),
         *((FORMULA_LEVEL,) if FORMULA_LEVEL in levels else ()),
     )
+
+
+# The pool's levels that run before a level of the pool they read.
+def order_warnings(pool: Sequence[Job]) -> list[OrderWarning]:
+    warnings: list[OrderWarning] = []
+    for place, level in enumerate(pool):
+        if not is_level(level):
+            continue
+        needed, later = required_levels(level), pool[place + 1 :]
+        lower = [item for item in LEVEL_ORDER if item in needed and item in later]
+        if lower:
+            warnings.append({"level": level, "lower": lower})
+    return warnings
 
 
 def _iso(value: datetime | None) -> str | None:
@@ -1464,6 +1487,7 @@ def learning_state(
         "queue": [level for level in jobs.queue if is_level(level)] if jobs is not None else [],
         "pool": list(jobs.pool) if jobs is not None else [],
         "poolOn": jobs is not None and jobs.pool_on,
+        "orderWarnings": order_warnings(jobs.pool) if jobs is not None else [],
         "lastExit": dict(jobs.last) if jobs is not None and jobs.last is not None else None,
         "shutdown": jobs is not None and jobs.shutdown,
         "shutdownSeconds": jobs.shutdown_seconds if jobs is not None else None,

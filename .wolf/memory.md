@@ -6604,3 +6604,159 @@ description: chronological action log per session, consolidated weekly
 | 09:24 | Created .claude/worktrees/amazing-nightingale-00bcc0/aiWork/stage-b-preview/main.tsx | — | ~788 |
 | 09:27 | Edited .claude/worktrees/amazing-nightingale-00bcc0/aiWork/admin-preview/vite.config.ts | 5186 → 5185 | ~3 |
 | 09:28 | Edited .claude/worktrees/amazing-nightingale-00bcc0/aiWork/admin-preview/main.tsx | added 1 condition(s) | ~96 |
+
+## Session: 2026-12-21 09:44
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-21 09:47
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 09:47 | Edited src/scripts/llm_host_agent.py | 2→3 lines | ~68 |
+| 09:47 | Edited src/scripts/llm_host_agent.py | 3→6 lines | ~85 |
+| 09:47 | Edited src/scripts/llm_host_agent.py | modified _enqueue() | ~428 |
+| 09:47 | Edited src/scripts/llm_host_agent.py | modified _forget_sizes() | ~133 |
+| 09:47 | Edited src/scripts/llm_host_agent.py | _ordered() → _enqueue() | ~46 |
+| 09:47 | Edited src/scripts/llm_host_agent.py | _ordered() → _enqueue() | ~35 |
+| 09:48 | Edited src/scripts/llm_host_agent.py | added error handling | ~178 |
+| 09:48 | Edited src/scripts/llm_host_agent.py | 3→4 lines | ~41 |
+| 09:48 | Edited src/scripts/llm_host_agent.py | 2→4 lines | ~80 |
+| 09:48 | Edited src/scripts/llm_orchestrator.py | 2→3 lines | ~32 |
+| 09:48 | Edited src/scripts/llm_orchestrator.py | 2→2 lines | ~58 |
+| 09:48 | Edited src/backend/ai/model_runtime.py | modified order_knowledge() | ~125 |
+| 09:48 | Edited src/backend/ai/learning_control.py | modified reorder() | ~139 |
+| 09:48 | Edited src/backend/web/main.py | modified post_learning_pool_remove() | ~101 |
+| 09:48 | Edited src/backend/web/main.py | modified LearningOrderRequest() | ~55 |
+| 09:48 | Edited src/backend/ai/herb_conditions.py | 3→7 lines | ~121 |
+| 09:48 | Edited src/backend/ai/herb_conditions.py | added 1 import(s) | ~30 |
+| 09:48 | Edited src/backend/core/contracts.py | 2→4 lines | ~58 |
+| 09:48 | Edited src/frontend/api/types.ts | 2→4 lines | ~66 |
+| 09:48 | Edited src/frontend/components/HerbConditionsPanel.tsx | 2→3 lines | ~54 |
+| 09:48 | Edited src/frontend/styles.css | CSS: color | ~58 |
+| 09:48 | Edited README.md | inline fix | ~144 |
+| 09:48 | Edited README.md | inline fix | ~52 |
+| 09:49 | Edited src/backend/core/learning.py | modified OrderWarning() | ~73 |
+| 09:49 | Edited src/backend/core/learning.py | 3→6 lines | ~66 |
+| 09:49 | Edited src/backend/core/learning.py | modified order_warnings() | ~128 |
+| 09:49 | Edited src/backend/core/learning.py | 2→3 lines | ~44 |
+| 09:50 | Edited src/backend/core/learning.py | modified reads() | ~56 |
+| 09:50 | Edited src/backend/core/learning.py | level_number() → append() | ~146 |
+| 09:50 | Edited src/frontend/api/types.ts | 3→6 lines | ~69 |
+| 09:50 | Edited src/frontend/api/client.ts | expanded (+6 lines) | ~93 |
+| 09:50 | Edited src/frontend/components/LearningPool.tsx | CSS: order, reorder | ~72 |
+| 09:50 | Edited src/frontend/components/LearningPool.tsx | 2→3 lines | ~47 |
+| 09:50 | Edited src/frontend/components/LearningPool.tsx | 2→5 lines | ~29 |
+| 09:50 | Edited src/frontend/components/LearningPool.tsx | CSS: order, reorder | ~53 |
+| 09:50 | Edited src/frontend/components/LearningPool.tsx | 2→7 lines | ~113 |
+| 09:50 | Edited src/frontend/components/LearningPool.tsx | added optional chaining | ~140 |
+| 09:50 | Edited src/frontend/components/LearningPool.tsx | added optional chaining | ~145 |
+| 09:50 | Edited src/frontend/components/LearningPool.tsx | added 4 condition(s) | ~576 |
+| 09:50 | Edited src/frontend/components/LearningPool.tsx | inline fix | ~26 |
+| 09:50 | Edited src/frontend/admin.css | 1→5 lines | ~95 |
+| 09:50 | Edited src/backend/resources/texts.ro.toml | "Adaugă nivelurile în pool" → "Adaugă nivelurile în pool" | ~56 |
+| 09:50 | Edited src/backend/resources/texts.en.toml | inline fix | ~58 |
+| 09:51 | Edited src/backend/resources/texts.ro.toml | 2→4 lines | ~73 |
+| 09:51 | Edited src/backend/resources/texts.en.toml | 2→4 lines | ~74 |
+| 09:51 | Session end: 6 writes across 5 files (herb_conditions.py, contracts.py, types.ts, HerbConditionsPanel.tsx, styles.css) | 10 reads | ~12829 tok |
+| 09:52 | Edited src/frontend/components/LearningPool.tsx | inline fix | ~21 |
+| 09:52 | Edited src/backend/core/contracts.py | modified remove() | ~52 |
+<!-- session:MjE2ZmZlOTYtMDk0MS00NDliLTgxZWQtOTVlM2UyNzI5OGM5 -->
+| 2026-12-21T07:54:28.807Z | Essential oil card: English plant name in parentheses after the title (Romanian only, 'essential oil' stripped). Pool drag-and-drop was handed off to session local_0ae3b0ca. | src/backend/ai/herb_conditions.py,src/backend/core/contracts.py,src/frontend/api/types.ts,src/frontend/components/HerbConditionsPanel.tsx,src/frontend/styles.css | ruff, mypy, tsc pass; tests and browser not run; not deployed |
+| 09:55 | Session end: 41 writes across 14 files (llm_host_agent.py, llm_orchestrator.py, model_runtime.py, learning_control.py, main.py) | 2 reads | ~5051 tok |
+<!-- session:MGFlM2IwY2EtM2UyYi00YzdiLTgwMDAtYjI5ODVjYzQ3OGQ5 -->
+| 2026-12-21T08:58:25.733Z | Pool cards on #/admin can be dragged into another order: host agent keeps it (POST /knowledge/order), API /api/learning/pool/order, warning when a level runs before one it reads | src/scripts/llm_host_agent.py,src/scripts/llm_orchestrator.py,src/backend/core/learning.py,src/backend/web/main.py,src/frontend/components/LearningPool.tsx | ruff, mypy and tsc ok; no tests run; deployed by the user, who checked it and found it ok |
+
+## Session: 2026-12-21 12:08
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-21 12:09
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 12:09 | Created aiWork/substante-80/filtru.py | — | ~446 |
+
+## Session: 2026-12-21 12:23
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 12:25 | Created aiWork/note-activitati/probe.py | — | ~1531 |
+| 12:25 | Edited aiWork/note-activitati/probe.py | 2→4 lines | ~27 |
+| 12:26 | Created aiWork/note-activitati/costs.py | — | ~494 |
+| 13:04 | Created aiWork/note-activitati/grades.py | — | ~1531 |
+| 13:08 | Created aiPlans/2026-12-21-note-pe-activitati-substante.md | — | ~4484 |
+| 13:08 | Edited aiPlans/2026-12-21-note-pe-activitati-substante.md | inline fix | ~13 |
+| 13:08 | Edited aiPlans/2026-12-21-note-pe-activitati-substante.md | 3→3 lines | ~75 |
+| 13:08 | Edited aiPlans/2026-12-21-note-pe-activitati-substante.md | 1→2 lines | ~35 |
+| 13:08 | Edited aiPlans/2026-12-21-note-pe-activitati-substante.md | 3→3 lines | ~69 |
+
+## Session: 2026-12-21 13:09
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 13:11 | Edited aiWork/note-activitati/grades.py | modified best_five() | ~88 |
+| 13:11 | Created aiWork/detalii-substanta/probe.py | — | ~2480 |
+| 13:12 | Created aiWork/detalii-substanta/collisions.py | — | ~1464 |
+| 13:12 | Edited aiPlans/2026-12-21-note-pe-activitati-substante.md | 2→2 lines | ~58 |
+| 13:12 | Edited aiPlans/2026-12-21-note-pe-activitati-substante.md | 5→5 lines | ~61 |
+| 13:12 | Edited aiPlans/2026-12-21-note-pe-activitati-substante.md | 1→2 lines | ~34 |
+| 13:12 | Edited aiPlans/2026-12-21-note-pe-activitati-substante.md | 3→3 lines | ~40 |
+| 13:12 | Edited aiPlans/2026-12-21-note-pe-activitati-substante.md | 29→34 lines | ~625 |
+| 13:12 | Edited aiPlans/2026-12-21-note-pe-activitati-substante.md | 5→5 lines | ~87 |
+| 13:12 | Edited aiPlans/2026-12-21-note-pe-activitati-substante.md | modified substante() | ~45 |
+| 13:12 | Edited aiPlans/2026-12-21-note-pe-activitati-substante.md | Deschise() → fel() | ~236 |
+| 13:12 | Edited aiPlans/2026-12-21-note-pe-activitati-substante.md | inline fix | ~26 |
+| 13:12 | Edited aiPlans/2026-12-21-note-pe-activitati-substante.md | 19→19 lines | ~348 |
+| 13:13 | Edited aiPlans/2026-12-21-note-pe-activitati-substante.md | 2→2 lines | ~28 |
+| 13:13 | Edited aiPlans/2026-12-21-note-pe-activitati-substante.md | inline fix | ~9 |
+
+## Session: 2026-12-21 13:18
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 13:18 | Created aiWork/detalii-substanta/facts_nodes.py | — | ~1209 |
+| 13:19 | Created src/backend/ai/substance_activity_grades.py | — | ~1007 |
+| 13:19 | Edited src/backend/ai/substance_activity_grades.py | removed 7 lines | ~9 |
+| 13:19 | Edited src/backend/ai/substance_activity_grades.py | 2→1 lines | ~16 |
+| 13:19 | Edited src/backend/ai/herb_substance_repository.py | 9→10 lines | ~53 |
+| 13:20 | Edited src/backend/ai/herb_substance_repository.py | expanded (+6 lines) | ~208 |
+| 13:20 | Edited src/backend/core/contracts.py | 4→7 lines | ~86 |
+| 13:20 | Edited src/backend/ai/herb_substance_view.py | added 1 import(s) | ~56 |
+| 13:20 | Edited src/backend/ai/herb_substance_view.py | modified _name() | ~125 |
+| 13:20 | Edited src/backend/ai/herb_substance_view.py | expanded (+7 lines) | ~178 |
+| 13:20 | Edited src/backend/ai/herb_substance_view.py | modified except() | ~69 |
+| 13:20 | Edited src/backend/ai/herb_substance_view.py | 2→3 lines | ~47 |
+| 13:20 | Edited src/backend/ai/herb_substance_view.py | modified _composition_lines() | ~64 |
+| 13:20 | Edited src/backend/ai/herb_substance_view.py | 2→2 lines | ~27 |
+| 13:20 | Edited src/backend/ai/herb_substance_view.py | modified activity_entry_text() | ~317 |
+| 13:20 | Edited src/backend/ai/herb_substance_view.py | 2→3 lines | ~34 |
+| 13:20 | Edited src/backend/ai/herb_substance_view.py | 2→2 lines | ~32 |
+| 13:20 | Edited src/backend/ai/herb_substance_view.py | modified _substance_card() | ~126 |
+| 13:20 | Edited src/backend/ai/herb_substance_view.py | modified except() | ~141 |
+| 13:21 | Edited src/backend/core/conversation.py | expanded (+13 lines) | ~219 |
+| 13:21 | Edited src/backend/resources/texts.ro.toml | 2→4 lines | ~70 |
+| 13:21 | Edited src/backend/resources/texts.en.toml | 2→4 lines | ~70 |
+| 13:21 | Edited src/backend/core/text_contract.py | 1→2 lines | ~39 |
+| 13:21 | Edited src/backend/resources/texts.ro.toml | inline fix | ~12 |
+| 13:21 | Created aiPlans/2026-12-21-detalii-despre-substanta.md | — | ~6686 |
+| 13:21 | Edited src/backend/resources/texts.en.toml | inline fix | ~12 |
+| 13:21 | Edited src/backend/resources/texts.ro.toml | 2→3 lines | ~95 |
+| 13:21 | Edited src/backend/resources/texts.en.toml | 2→3 lines | ~102 |
+| 13:21 | Edited src/backend/core/text_contract.py | 1→2 lines | ~36 |
+| 13:22 | Edited src/backend/core/conversation.py | 3→5 lines | ~87 |
+| 13:22 | Edited aiPlans/2026-12-21-detalii-despre-substanta.md | inline fix | ~21 |
+| 13:22 | Edited aiPlans/2026-12-21-detalii-despre-substanta.md | inline fix | ~15 |
+| 13:22 | Edited src/backend/ai/herb_substance_view.py | 2→2 lines | ~35 |
+| 13:22 | Edited aiPlans/2026-12-21-detalii-despre-substanta.md | 3→4 lines | ~103 |
+| 13:22 | Edited src/backend/ai/herb_substance_view.py | 2→2 lines | ~29 |
+| 13:22 | Edited src/backend/ai/herb_substance_view.py | inline fix | ~11 |
+| 13:22 | Edited src/backend/ai/herb_substance_view.py | modified _composition_note() | ~104 |
+| 13:22 | Edited aiPlans/2026-12-21-detalii-despre-substanta.md | 2→2 lines | ~36 |
+| 13:23 | Created aiWork/note-activitati/verify.py | — | ~878 |
+| 13:24 | Edited README.md | modified published() | ~387 |
+| 13:24 | Edited .claude/rules/learning-levels.md | 1→5 lines | ~132 |
+<!-- session:MjI3Njk1MGItM2RkZi00OGZiLWI2YzctOGU5MmU5NGI1ZmRh -->
+| 2026-12-21T11:28:42.861Z | Implemented plan 2026-12-21 note pe activitati substante: grade 1-10 beside each substance activity, computed at read from the microbes level's pairs (mean of the 5 best scores, relative scale); new texts substance_activity_grade and substance_grade_note (admin scope only); not deployed | src/backend/ai/substance_activity_grades.py,src/backend/ai/herb_substance_view.py,src/backend/ai/herb_substance_repository.py,src/backend/core/contracts.py,src/backend/core/conversation.py,src/backend/core/text_contract.py,src/backend/resources/texts.ro.toml,src/backend/resources/texts.en.toml,README.md,.claude/rules/learning-levels.md | ruff check/format, mypy and manage_texts pass; code grades equal plan column D (39/39); tests not run |
