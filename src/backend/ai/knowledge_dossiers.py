@@ -1,8 +1,9 @@
-"""Level 4 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts.
+"""The dossiers level of the multilevel knowledge: the dossiers of conditions, products and free
+groups of facts.
 
 Pure functions (the prompt file and the texts are the only things read). A dossier has a computed
 part, the lists the chat already shows (the conditions search, "La ce e bun X", the top of a
-condition), and a summary the level's model writes from the subject's L3 facts within a fixed budget
+condition), and a summary the level's model writes from the subject's facts within a fixed budget
 (plan section 26). Every sentence of the summary must cite a given fact and may name only catalog
 entities its cited facts name; anything else is dropped. A dossier holds no warning (plans N5, N6):
 the chat attaches them when it is read, and no model is given one. The free dossiers group the facts that name no catalog entity (knowledge_dossier_free); the model titles
@@ -38,7 +39,7 @@ MAX_SENTENCES = 10
 MAX_TITLE_CHARS = 100
 # The grouping of the free dossiers (knowledge_dossier_free), fixed by the pilot (plan 26.8): HDBSCAN
 # on a PCA of the normalized vectors, the left-out facts attached to the closest centroid at this
-# cosine (0.65 since plan L4 F6: of the facts read, those at 0.65-0.70 fit their group about as
+# cosine (0.65 since the dossiers' plan, F6: of the facts read, those at 0.65-0.70 fit their group about as
 # often as those above, those at 0.60-0.65 much less).
 # Here, not there, because it decides the run's units and so belongs to the level's hash.
 FREE_PCA_DIMENSIONS = 50
@@ -103,7 +104,7 @@ _META = re.compile(
 # common (Jaccard of the first five letters of the words of four letters or more) say the same.
 NEAR_DUPLICATE_SHARE = 0.6
 _WORD = re.compile(r"[a-z]{4,}")
-# A level 4 sentence must take at least this share of its words (as near_duplicate, without
+# A dossier's sentence must take at least this share of its words (as near_duplicate, without
 # _FILLER) from the facts it cites, their qualifiers included (plan D14). Measured on run 160: of
 # 9,454 sentences 16 fall below, about half of them false ("these facts are in 2 documents", a
 # sentence in English); the rest of the false ones say only what is missing (_ABSENT).
@@ -195,7 +196,7 @@ def asking_sha256(language: Language) -> str:
 
 # Everything that changes the run's dossiers: what the model is asked, how its answers are checked,
 # how the facts are chosen and grouped and what the computed sections show. The run's prompt hash,
-# so a change makes the published level 4 outdated.
+# so a change makes the published dossiers outdated.
 def prompt_sha256(language: Language) -> str:
     return sha256_text(
         json.dumps(
@@ -232,7 +233,7 @@ def prompt_sha256(language: Language) -> str:
 
 @dataclass(frozen=True)
 class DossierFact:
-    """An L3 fact of the published run, as a dossier uses it."""
+    """A fact of the published run, as a dossier uses it."""
 
     item_id: int
     body: str
@@ -247,7 +248,7 @@ class DossierFact:
     keys: frozenset[str]
     # Its fragments (text_sha256), to order a condition's fragments by the facts they gave.
     sources: frozenset[str] = frozenset()
-    # Its subject and object as linked at level 3 (empty when unlinked), the subject's type and
+    # Its subject and object as the facts linked them (empty when unlinked), the subject's type and
     # its qualifiers by name (plant_part, preparation_form, dose, duration, population), for the
     # computed dossier of a condition.
     subject_key: str = ""
@@ -504,7 +505,7 @@ def group_title(
 
 
 # The answer to one request, kept sentence by sentence: a sentence needs a valid citation (a given
-# fact's number) and may name only catalog entities that the subject or its cited facts name. With `plain` (level 4) a
+# fact's number) and may name only catalog entities that the subject or its cited facts name. With `plain` (the dossiers) a
 # sentence about the facts or sources, one saying only what is missing, one its cited facts cover
 # below MIN_COVERAGE, or one nearly the same as a kept one, is dropped too.
 def parse_answer(

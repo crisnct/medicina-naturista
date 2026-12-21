@@ -1,10 +1,11 @@
-"""The warnings the chat attaches to a level 4 dossier when it is read (plan N5).
+"""The warnings the chat attaches to a dossier when it is read (plan N5).
 
-A dossier stores no warning, so no model of levels 5-7 or of the report is given one and a new
-level 1 or 2 run does not make level 4 old. When a condition's or a product's dossier is shown, the
-current published runs give its warnings: the products the sources prohibit in a condition (level
-1), and a product's prohibitions (level 1) and safety messages (level 2, a model's own knowledge or
-a documentary source, each in its own labelled section).
+A dossier stores no warning, so no model of the themes, links, dreams or report is given one and a
+new run of the rankings or the safety lists does not make the dossiers old. When a condition's or a
+product's dossier is shown, the current published runs give its warnings: the products the sources
+prohibit in a condition (the rankings), and a product's prohibitions (the rankings) and safety
+messages (the safety lists, a model's own knowledge or a documentary source, each in its own
+labelled section).
 """
 
 from __future__ import annotations

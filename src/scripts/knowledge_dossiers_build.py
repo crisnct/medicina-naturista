@@ -1,15 +1,17 @@
-"""Level 4 of the multilevel knowledge: the dossiers of conditions, products and free groups of facts.
+"""The dossiers level of the multilevel knowledge: the dossiers of conditions, products and free
+groups of facts.
 
-Started by scripts.build_knowledge --level 4 (from the learning popup through the LLM host agent).
-It reads every dossier's inputs once, in one index snapshot (knowledge_dossier_inputs: the chat's
-condition search, its "La ce e bun X" answer, its safety messages and top, plus the published L3
-facts), groups the facts that name no catalog entity by their embeddings (the free dossiers, which
-need scikit-learn on the host), sends the summary requests to KNOWLEDGE_L4_MODEL with the level-3 machinery (parallel
-requests, strict JSON, cache, lazy server start, the stop file), writes each dossier with its
-sources, parents and ancestors in one transaction, embeds them and publishes the language's run
-atomically. A stopped run continues on the next start with the dossiers it has not written; a run
-built on another published level 3 is not continued, and a published level 4 whose model, prompt,
-level 3 and catalog generations are unchanged is skipped (plan section 26).
+Started by scripts.build_knowledge for the dossiers level (from the administration page through the
+LLM host agent). It reads every dossier's inputs once, in one index snapshot
+(knowledge_dossier_inputs: the chat's condition search, its "La ce e bun X" answer, its safety
+messages and top, plus the published facts), groups the facts that name no catalog entity by their
+embeddings (the free dossiers, which need scikit-learn on the host), sends the summary requests to
+KNOWLEDGE_DOSSIERS_MODEL with the facts' machinery (parallel requests, strict JSON, cache, lazy
+server start, the stop file), writes each dossier with its sources, parents and ancestors in one
+transaction, embeds them and publishes the language's run atomically. A stopped run continues on the
+next start with the dossiers it has not written; a run built on other published facts is not
+continued, and published dossiers whose model, prompt, facts and catalog generations are unchanged
+are skipped (plan section 26).
 """
 
 from __future__ import annotations
@@ -78,10 +80,11 @@ logger = logging.getLogger("naturist.knowledge")
 LEVEL = DOSSIERS_LEVEL
 SAMPLE_SEED = 20261129
 REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-dossiers-sample"
-# The unlinked product names of a run (plan L4 C7): the first of them in the counters, all in a file.
-UNLINKED_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l4-unlinked"
+# The unlinked product names of a run (the dossiers' plan, C7): the first of them in the counters,
+# all in a file.
+UNLINKED_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-dossiers-unlinked"
 UNLINKED_COUNTED = 50
-# The model name under which the free facts' grouping is cached (plan L4 P2).
+# The model name under which the free facts' grouping is cached (the dossiers' plan, P2).
 GROUPING_CACHE = "grouping"
 # The model's kind of subject, in the message.
 _SUBJECT_KINDS = {
@@ -90,7 +93,7 @@ _SUBJECT_KINDS = {
     "free": "group of related facts; its name here is only its most frequent subjects",
 }
 # The requests in flight are bounded by their tokens, not only by their number: the KV cache of
-# vllm-qwen35 holds ~222,000 tokens (its log, 2026-11-29) and a level-4 prompt runs up to ~20,000, so
+# vllm-qwen35 holds ~222,000 tokens (its log, 2026-11-29) and a dossier's prompt runs up to ~20,000, so
 # 24 at once overflowed it and vLLM preempted requests and read their prompts again (43 preemptions
 # in the first minutes of run 19). A request is sent while the estimate of those in flight, its own
 # included, stays under INFLIGHT_TOKENS (one is always allowed): its prompt at CHARS_PER_TOKEN
@@ -134,10 +137,12 @@ def merge_quotes(*parts: dict[str, list[list[int]]]) -> dict[str, list[list[int]
 
 
 # The generations the dossiers are read from: when all are unchanged (with the same model and
-# prompt), a published level 4 is up to date. A positive ranking that is missing or stale (after a
+# prompt), the published dossiers are up to date. A positive ranking that is missing or stale (after a
 # catalog or index change) stops the build with a code the learning window shows. The prohibitions
 # and safety messages are not among them: a dossier stores no warning (plan N5).
-def source_generations(settings: Settings, l1_run_id: int, index_generation: str) -> dict[str, Any]:
+def source_generations(
+    settings: Settings, facts_run_id: int, index_generation: str
+) -> dict[str, Any]:
     with index_reader() as (connection, _):
         try:
             positive = active_run(connection, settings)
@@ -147,7 +152,7 @@ def source_generations(settings: Settings, l1_run_id: int, index_generation: str
                 "for the current catalog and index"
             ) from exc
     return {
-        "l1_run_id": l1_run_id,
+        "facts_run_id": facts_run_id,
         "positive_run": positive,
         "index_generation": index_generation,
         # What the vectors are made of: a published run embedded another way is outdated, and its
@@ -227,7 +232,7 @@ class DossierBuild(StoppableBuild):
         return slot
 
     # Takes the answer to one request. A cut off one, or one with fewer valid sentences than asked
-    # for, is asked once more (plan L4 D4), with its own message and so its own cache key; the
+    # for, is asked once more (the dossiers' plan, D4), with its own message and so its own cache key; the
     # better of the two answers is kept. An unanswered retry leaves the answer empty, with the
     # request's message and key replaced by the retry's, for the model.
     def _accept(self, slot: _Slot, index: int, parsed: ParsedAnswer) -> None:
@@ -502,7 +507,7 @@ def write_review(
     REVIEW_DIR.mkdir(parents=True, exist_ok=True)
     path = REVIEW_DIR / f"{language}-run{run_id}.md"
     lines = [
-        f"# Level 4 sample, {language}, run {run_id}",
+        f"# Dossiers sample, {language}, run {run_id}",
         "",
         "```json",
         json.dumps(counters, ensure_ascii=False, indent=1, sort_keys=True),
@@ -556,7 +561,7 @@ def step_seconds(marks: Sequence[tuple[str, float]]) -> dict[str, float]:
 
 
 # The free dossiers of the facts, their grouping taken from the cache when the facts and the
-# grouping constants are unchanged (plan L4 P2).
+# grouping constants are unchanged (the dossiers' plan, P2).
 def grouped_free(
     repository: KnowledgeRepository,
     free: Sequence[DossierFact],
@@ -594,15 +599,15 @@ def build_dossiers(
     stop: StopSignal | None = None,
     size: int | None = None,
 ) -> dict[str, Any]:
-    choice = settings.knowledge_l4_model
+    choice = settings.knowledge_dossiers_model
     prompt_sha = prompt_sha256(language)
-    level_one = repository.active_run(language, FACTS_LEVEL)
-    if level_one is None:
+    facts_run = repository.active_run(language, FACTS_LEVEL)
+    if facts_run is None:
         raise RuntimeError(
-            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 3 of {language} is not published"
+            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: the facts of {language} are not published"
         )
     snapshot = repository.index_snapshot(language)
-    generations = source_generations(settings, level_one.run_id, snapshot.index_generation)
+    generations = source_generations(settings, facts_run.run_id, snapshot.index_generation)
     run = None
     if sample is not None:
         repository.delete_sample_runs(language, LEVEL)
@@ -666,12 +671,12 @@ def build_dossiers(
         prepared("facts")
         herbs, conditions = repository.catalog_entries()
         linker = CatalogLinker.build(herbs, conditions)
-        fact_rows = repository.dossier_facts(level_one.run_id)
+        fact_rows = repository.dossier_facts(facts_run.run_id)
         plans, sources = dossier_plans(
             fact_rows, snapshot.fragments, linker, language, settings, prepared
         )
         # The free dossiers (plan 26.8): the facts no condition or product dossier lists, grouped
-        # by their level-3 embeddings.
+        # by the facts' embeddings.
         prepared("grouping")
         free = free_facts(fact_rows)
         grouping = grouped_free(

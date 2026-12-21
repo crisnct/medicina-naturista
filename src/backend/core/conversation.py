@@ -122,13 +122,13 @@ logger = logging.getLogger("naturist.conversation")
 _ROMANIA = ZoneInfo("Europe/Bucharest")
 # The number of products shown when the user picks a substance from a substances top.
 SUBSTANCE_SELECTION_TOP = 10
-# The details of a microorganism list every substance of level 9 that has a score (the user,
-# 2026-12-18): the most a top accepts.
+# The details of a microorganism list every substance of the microbes level that has a score (the
+# user, 2026-12-18): the most a top accepts.
 MAX_MICROBE_TOP = 10000
 # The formulas that cover catalog conditions instead of microorganisms (plan
 # 2026-12-19-formule-antiinflamatoare-si-anticancerigena.md).
 CONDITION_FORMULA_KINDS = frozenset({"cancer", "inflammation"})
-# The (relation, direction) pairs of level 3 edges on a microorganism that have their own label.
+# The (relation, direction) pairs of the facts' edges on a microorganism that have their own label.
 _MICROBE_EDGE_LABELS = frozenset(
     {
         ("acts_against", "in"),
@@ -274,7 +274,7 @@ def report_started_message(session, retriever) -> dict:
 # None when nothing is to be named. `health_problem` is the typed text, or the
 # message already resolved (dictionary plus AI conditions, see resolved_for());
 # `by_ai` marks the conditions as identified by the AI rather than the dictionary, `by_dossier` as
-# found among the level 4 dossiers (ai/knowledge_report.py).
+# found among the dossiers (ai/knowledge_report.py).
 def condition_identified_message(
     health_problem: str | ResolvedQuery,
     signals: SearchSignals = ALL_SIGNALS,
@@ -369,15 +369,16 @@ class ConversationService:
     record_report_batch_usage: RecordReportBatchUsage | None = None
     recommend_report_thinking: RecommendReportOutput | None = None
     top_herbs_for_condition: ListTopHerbsForCondition | None = None
-    # The top by bioactive substances (level 8); None answers that the catalog is unavailable.
+    # The top by bioactive substances (the substances level); None answers that the catalog is
+    # unavailable.
     top_substances: ListSubstanceTop | None = None
-    # The top by one named substance's content (level 8), for everyone.
+    # The top by one named substance's content (the substances level), for everyone.
     top_substance_content: ListSubstanceContentTop | None = None
-    # The substances held by the most products (level 8), for everyone.
+    # The substances held by the most products (the substances level), for everyone.
     top_active_substances: ListActiveSubstancesTop | None = None
     substance_knowledge: LookupSubstanceKnowledge | None = None
-    # Level 9, the microorganisms of the substances, for the administrator alone: the panel the
-    # chat opens and the top of the substances against one microorganism.
+    # The microbes level, the microorganisms of the substances, for the administrator alone: the
+    # panel the chat opens and the top of the substances against one microorganism.
     substance_microbes: LookupSubstanceMicrobes | None = None
     top_microbe_substances: ListMicrobeTop | None = None
     # "Cerceteaza formula antibacteriana / antifungica / antivirala", the administrator's: the
@@ -395,12 +396,12 @@ class ConversationService:
     report_thinking_tokens: int | None = None
     # A published knowledge level for the chat (plan 9b); None answers that it is unavailable.
     knowledge_lookup: LookupKnowledgeLevel | None = None
-    # The level 4 dossiers at answer time (plan 8.1, ai/knowledge_report.py); None leaves each out:
+    # The dossiers at answer time (plan 8.1, ai/knowledge_report.py); None leaves each out:
     # the routing of a message without a dictionary condition, before the condition AI ...
     route_conditions: IdentifyCondition | None = None
     # ... the dossiers of the report's conditions in its prompt ...
     report_knowledge: LoadReportKnowledge | None = None
-    # ... and the level 3 conflicts among the report's warnings.
+    # ... and the facts' conflicts among the report's warnings.
     # The report's study check (backend.ai.study_validation); None publishes without it.
     validate_studies: ValidateStudies | None = None
     # Orders the chat's products like the PDF's; None keeps the order by relevance alone.
@@ -905,7 +906,8 @@ class ConversationService:
         request: KnowledgeRequest,
         notices: list[dict[str, Any]],
     ) -> dict[str, Any]:
-        # Level 8 keeps its data in its own tables: it answers in words, not with a panel of pages.
+        # The substances keep their data in their own tables: they answer in words, not with a panel
+        # of pages.
         if request.level == SUBSTANCES_LEVEL:
             if self.substance_knowledge is None:
                 raise ApplicationError(
@@ -925,8 +927,8 @@ class ConversationService:
                     )
                 )
             return self._commit_route(operation, notices)
-        # Level 9 (the administrator's, the request is only recognized in the full scope) keeps its
-        # data in its own tables too, and its panel pages through its own endpoint.
+        # The microbes (the administrator's, the request is only recognized in the full scope) keep
+        # their data in their own tables too, and their panel pages through its own endpoint.
         if request.level == MICROBES_LEVEL:
             if self.substance_microbes is None:
                 raise ApplicationError(
@@ -990,9 +992,10 @@ class ConversationService:
             "contextRevision": operation.snapshot.context_revision,
         }
 
-    # The top of the products by their content of substances with one activity (level 8, plan
-    # 2026-12-15): a model's knowledge, labelled so, with the laboratory concentration of each
-    # substance where the model knew one. Only the administrator's message is classified into it.
+    # The top of the products by their content of substances with one activity (the substances
+    # level, plan 2026-12-15): a model's knowledge, labelled so, with the laboratory concentration
+    # of each substance where the model knew one. Only the administrator's message is classified
+    # into it.
     def _route_substance_top(
         self,
         operation: SessionOperation,
@@ -1061,8 +1064,8 @@ class ConversationService:
         notices.append(text_message("assistant", "\n".join(lines)))
         return self._commit_route(operation, notices)
 
-    # The substances held by the most products (level 8, the user, 2026-12-17), for everyone: the
-    # first is the one found in the most products, each with its number of products.
+    # The substances held by the most products (the substances level, the user, 2026-12-17), for
+    # everyone: the first is the one found in the most products, each with its number of products.
     def _route_active_substances_top(
         self, operation: SessionOperation, count: int, notices: list[dict[str, Any]]
     ) -> dict[str, Any]:
@@ -1112,9 +1115,9 @@ class ConversationService:
         notices.append(text_message("assistant", "\n".join(lines)))
         return self._commit_route(operation, notices)
 
-    # The top of the products by their content of one named substance (level 8, the user,
-    # 2026-12-17), for everyone: only substances both answers of the model named, labelled as a
-    # model's knowledge.
+    # The top of the products by their content of one named substance (the substances level, the
+    # user, 2026-12-17), for everyone: only substances both answers of the model named, labelled as
+    # a model's knowledge.
     def _route_substance_content_top(
         self,
         operation: SessionOperation,
@@ -1211,8 +1214,8 @@ class ConversationService:
         notices.append(text_message("assistant", text))
         return self._commit_route(operation, notices)
 
-    # The label of level 9's answers: a model's knowledge and, for a run with the evidence phase,
-    # what the PubMed gate says and does not say (plan 2026-12-19, A13).
+    # The label of the microbes level's answers: a model's knowledge and, for a run with the
+    # evidence phase, what the PubMed gate says and does not say (plan 2026-12-19, A13).
     # For a run with the PubChem phase it says what a laboratory measurement is and what is only a model's
     # (plan 2026-12-19-l9-din-pubchem.md, A11).
     @staticmethod
@@ -1246,9 +1249,9 @@ class ConversationService:
         return line + (f" · [PubMed]({article_url(pmid)})" if pmid is not None else "")
 
     # The numbered substances of a microorganism's top, the best first, with the label of a model's
-    # knowledge: the top of level 9 and the last block of the microorganism's details show the same
-    # list. A number sent afterwards picks a substance. `count` is what a top asked for, to say when
-    # fewer have a score; None for the details, which ask for all.
+    # knowledge: the microbes level's top and the last block of the microorganism's details show
+    # the same list. A number sent afterwards picks a substance. `count` is what a top asked for, to
+    # say when fewer have a score; None for the details, which ask for all.
     def _substance_lines(
         self, operation: SessionOperation, found: MicrobeTop, count: int | None
     ) -> list[str]:
@@ -1322,8 +1325,9 @@ class ConversationService:
             )
         return lines
 
-    # The substances with the highest score against one microorganism (level 9, the administrator's):
-    # the model's recollection of laboratory results, labelled so; a score of 0 never counts.
+    # The substances with the highest score against one microorganism (the microbes level, the
+    # administrator's): the model's recollection of laboratory results, labelled so; a score of 0
+    # never counts.
     def _route_microbe_top(
         self, operation: SessionOperation, count: int, name: str, notices: list[dict[str, Any]]
     ) -> dict[str, Any]:
@@ -1364,7 +1368,7 @@ class ConversationService:
         self.store.checkpoint(operation)
         return details
 
-    # What level 3 says about the microorganism, grouped by relation: the other node and how many
+    # What the facts say about the microorganism, grouped by relation: the other node and how many
     # claims of the books stand for the edge (and against it).
     @staticmethod
     def _edge_lines(details: MicrobeDetails) -> list[str]:
@@ -1390,7 +1394,7 @@ class ConversationService:
                 # A "form of" edge states no claim of the books.
                 entry = edge["other"]
             groups.setdefault((edge["relation"], edge["direction"]), []).append(entry)
-        lines = ["", tr("conversation.microbe_details_l3_title")]
+        lines = ["", tr("conversation.microbe_details_facts_title")]
         for (relation, direction), entries in groups.items():
             label = (
                 tr(f"conversation.microbe_details_{relation}_{direction}")
@@ -1404,10 +1408,10 @@ class ConversationService:
                     entries=", ".join(entries),
                 )
             )
-        lines.append(tr("conversation.microbe_details_l3_sources", name=details["name"]))
+        lines.append(tr("conversation.microbe_details_facts_sources", name=details["name"]))
         return lines
 
-    # The catalog conditions whose name holds the microorganism's, and the count of level 6 items
+    # The catalog conditions whose name holds the microorganism's, and the count of the links' items
     # whose chain passes through it: each block only when it has something to say.
     @staticmethod
     def _catalog_lines(details: MicrobeDetails) -> list[str]:
@@ -1424,9 +1428,9 @@ class ConversationService:
         if connections or hypotheses:
             lines += [
                 "",
-                tr("conversation.microbe_details_l6_title"),
+                tr("conversation.microbe_details_links_title"),
                 tr(
-                    "conversation.microbe_details_l6_text",
+                    "conversation.microbe_details_links_text",
                     connections=connections,
                     hypotheses=hypotheses,
                     name=details["name"],
@@ -1464,7 +1468,8 @@ class ConversationService:
 
     # "Detalii despre <microorganism>" (the administrator's, plan 2026-12-18-detalii-despre-
     # microorganism.md): everything the database holds about one catalog microorganism in one
-    # message, the short blocks first and the substances of level 9 last, as the top shows them.
+    # message, the short blocks first and the microbes level's substances last, as the top shows
+    # them.
     def _route_microbe_details(
         self, operation: SessionOperation, details: MicrobeDetails, notices: list[dict[str, Any]]
     ) -> dict[str, Any]:
@@ -1535,8 +1540,8 @@ class ConversationService:
         notices.append(text_message("assistant", text))
         return self._commit_route(operation, notices)
 
-    # The label of a formula: that of level 9's answers and, for the formulas over conditions, that
-    # these are laboratory results and no treatment (plan A14).
+    # The label of a formula: that of the microbes level's answers and, for the formulas over
+    # conditions, that these are laboratory results and no treatment (plan A14).
     def _formula_notice(self, found: MicrobeFormula) -> list[str]:
         lines = [self._microbe_notice(found["evidence"], found["pubchem"])]
         if found["kind"] in CONDITION_FORMULA_KINDS:
@@ -1927,8 +1932,8 @@ class ConversationService:
                     )
                 )
             else:
-                # What level 8 holds about the product, as the card's last section: a model's
-                # knowledge, which the card labels so.
+                # What the substances level holds about the product, as the card's last section: a
+                # model's knowledge, which the card labels so.
                 composition: list[str] = []
                 herb_id = data.get("herbId")
                 if self.product_composition is not None and herb_id is not None:
@@ -2074,7 +2079,7 @@ class ConversationService:
         finally:
             self.store.finish_operation(operation)
 
-    # The conditions of the segments the dictionary does not know: first the closest level 4
+    # The conditions of the segments the dictionary does not know: first the closest
     # condition dossiers (route_conditions), then the AI for the segments still without one, its
     # answers renumbered to the message's segments. The AI is not asked when every segment was
     # routed, and is asked exactly as before when routing is off or found nothing.

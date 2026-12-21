@@ -11,7 +11,7 @@ from pathlib import Path
 # host agent writes it (same user, same temp folder), so a build started by hand stops on the app's
 # "stop all" too.
 STOP_FILE_NAME = "medicina-knowledge-build.stop"
-# The host agent writes it when the admin answers "retry" in the learning window (level 6 waiting
+# The host agent writes it when the admin answers "retry" in the learning window (the links waiting
 # for GPU memory before its KGE training), next to the stop file.
 RETRY_FILE_NAME = "medicina-knowledge-build.retry"
 STOPPED_EXIT = 130
@@ -40,7 +40,7 @@ class StopSignal:
         stamp = self._stamp()
         return stamp is not None and stamp != self._baseline
 
-    # The host agent writes "pause" for a local report's pause, "yield" when the loop of level 7
+    # The host agent writes "pause" for a local report's pause, "yield" when the dreams' loop
     # gives its place to another level (it comes back after it) and "stop" for the admin's stop.
     def is_pause(self) -> bool:
         return self._reason() == "pause"

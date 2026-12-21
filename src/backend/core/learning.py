@@ -19,12 +19,10 @@ from backend.core.ingestion import PendingSource
 from backend.core.language import LANGUAGES, RANKING_LANGUAGE, Language
 from backend.core.texts import tr
 
-# The levels, numbered by what they build (plan 2026-11-30, section 6; the numbers of the knowledge
-# levels moved up by two when the index stages became levels 0-2): 0 the index, 1 the positive
-# rankings, 2 the safety lists, 3 the facts, 4 the dossiers, 5 the themes and rules, 6 the links
-# (hypotheses of the discovery), 7 the free hypotheses, 8 the bioactive substances of the products
-# (plan 2026-12-15). Levels 0-2 and 8 keep their data in their own tables; their runs in
-# knowledge_runs are the control rows of the learning card (status, progress).
+# The levels, by what they build. These constants are the only place their numbers are written
+# (plan 2026-12-20, renumbering): everywhere else a level is named. The index, the positive
+# rankings, the safety lists, the substances and the microbes keep their data in their own tables;
+# their runs in knowledge_runs are the control rows of the administration page (status, progress).
 INDEX_LEVEL = 0
 POSITIVE_LEVEL = 1
 SAFETY_LEVEL = 2
@@ -32,49 +30,61 @@ FACTS_LEVEL = 3
 DOSSIERS_LEVEL = 4
 THEMES_LEVEL = 5
 LINKS_LEVEL = 6
+# The free hypotheses ("visare si tribunal", plan 2026-12-08): a loop that runs until the admin stops
+# it. It always waits last in the pool and gives its place to any other level that joins while it
+# runs (D5; the host agent does it).
 DREAMS_LEVEL = 7
+# The bioactive substances of the catalog products (plan 2026-12-15).
 SUBSTANCES_LEVEL = 8
-# 9 the microorganisms each of those substances acts against (plan 2026-12-18); like level 8 it
-# keeps its data in its own tables.
+# The microorganisms each of those substances acts against (plan 2026-12-18).
 MICROBES_LEVEL = 9
 # The levels that ask the paid cloud model, so the only ones with a cost to show.
 CLOUD_LEVELS = (SUBSTANCES_LEVEL, MICROBES_LEVEL)
-# Level 7 ("visare si tribunal", plan 2026-12-08) is a loop that runs until the admin stops it: it
-# always waits last in the pool and gives its place to any other level that joins while it runs (D5;
-# the host agent does it).
-LEVELS = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9)
-# The levels scripts/build_knowledge.py can build; another level is shown, but not started.
-IMPLEMENTED_LEVELS = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9)
-LOOP_LEVEL = 7
+LOOP_LEVEL = DREAMS_LEVEL
 # The order the levels start and run in, which is the chain a start follows (each level needs the
-# one before it here). Level 8 reads only the catalog and comes after level 2, not after level 7;
-# level 9 reads level 8 and follows it; the host agent's queue keeps the same order
+# one before it here). The substances read only the catalog and come after the safety lists; the
+# microbes read the substances and follow them; the host agent's queue keeps the same order
 # (scripts.llm_host_agent.LEVEL_ORDER).
-LEVEL_ORDER = (0, 1, 2, 8, 9, 3, 4, 5, 6, 7)
+LEVEL_ORDER = (
+    INDEX_LEVEL,
+    POSITIVE_LEVEL,
+    SAFETY_LEVEL,
+    SUBSTANCES_LEVEL,
+    MICROBES_LEVEL,
+    FACTS_LEVEL,
+    DOSSIERS_LEVEL,
+    THEMES_LEVEL,
+    LINKS_LEVEL,
+    DREAMS_LEVEL,
+)
+LEVELS = tuple(sorted(LEVEL_ORDER))
+# The levels scripts/build_knowledge.py can build; another level is shown, but not started.
+IMPLEMENTED_LEVELS = LEVELS
+# The levels that count requests in their units, not their data (the rankings and the safety lists).
+REQUEST_LEVELS = (POSITIVE_LEVEL, SAFETY_LEVEL)
 # The search formula's evaluation (plan 8.5, stage E13) is a job of the same queue after the levels,
-# `build_knowledge --level 10`; it builds no knowledge, so it needs no lower level and has no run in
-# knowledge_runs (migration 059 has its own table). It kept number 5 until the loop claimed it
-# (migration 061) and number 9 until level 9 took it (plan 2026-12-18); the value is an internal
-# job id, higher than every level so it stays last in the queue.
+# `build_knowledge --level` with this number; it builds no knowledge, so it needs no lower level and
+# has no run in knowledge_runs (migration 059 has its own table). The value is an internal job id,
+# higher than every level so it stays last in the queue.
 FORMULA_LEVEL = 10
 JOB_LEVELS = (*LEVELS, FORMULA_LEVEL)
 # Statuses of an unfinished full run, which the next start of its level continues.
 UNFINISHED_STATUSES = frozenset({"queued", "running", "paused", "stopping", "failed"})
-# How long an epoch of level 7 lasts (ai.knowledge_l5_population.EPOCH_HOURS), to tell the time of an epoch
-# published before its run counted it.
+# How long an epoch of the dreams lasts (ai.knowledge_dream_population.EPOCH_HOURS), to tell the
+# time of an epoch published before its run counted it.
 _EPOCH_SECONDS = 4 * 3600
 # Weight of the newest sample in the moving average of the seconds per unit: the estimate follows a
 # change of speed within a few samples and does not jump on one slow batch.
 SPEED_SMOOTHING = 0.3
-# Units per speed sample (about a minute of level 3 on vLLM); before the first one the time left is
-# unknown, unless an earlier run with the same model gave a speed to start from.
+# Units per speed sample (about a minute of the facts on vLLM); before the first one the time left
+# is unknown, unless an earlier run with the same model gave a speed to start from.
 SPEED_SAMPLE_UNITS = 20
 # Units the time left looks back on to tell how many of the next ones the cache (or a skip) will
 # answer at once. A resumed run's first units come from the cache in milliseconds; averaged over
 # the whole process they carried into hours of model work after them (2026-11-30, run 29: 0.43 s
 # per fragment shown for 2.6 s measured, 56 min shown for about 5 h).
 RECENT_UNITS = 200
-# Share of the published level 3's fragments that may leave the index before level 3 removes their
+# Share of the published facts' fragments that may leave the index before the facts remove their
 # sources only on the admin's confirmation (plan 5.4c): an interrupted or empty reindex must not
 # empty the knowledge's sources.
 REMOVAL_CONFIRM_SHARE = 0.2
@@ -84,23 +94,24 @@ REMOVAL_CONFIRM_SHARE = 0.2
 # the level's units: fragments, dossiers, themes, candidates, labelled queries. A size that is not
 # below the level's current total is not offered.
 DATASET_SIZES: Mapping[int, tuple[int, ...]] = {
-    # Level 0's sizes are documents written: the first N of those that changed (the others stay as
-    # they were and the next run finds them again).
-    0: (10, 100),
-    # Levels 1 and 2 count plants and products: a size classifies those of that many that still
-    # have unanswered pairs or products, keeps the answers in the cache and publishes nothing.
-    1: (10, 100, 500),
-    2: (10, 100, 500),
-    3: (100, 500, 2_000, 6_000),
-    4: (30, 150, 600),
-    5: (5, 15),
-    6: (50, 300, 1_000, 2_500),
-    # Level 7's sizes are iterations of its loop (plan 2026-12-08, 6: "Proba"); "all" runs until
+    # The index's sizes are documents written: the first N of those that changed (the others stay
+    # as they were and the next run finds them again).
+    INDEX_LEVEL: (10, 100),
+    # The rankings and the safety lists count plants and products: a size classifies those of that
+    # many that still have unanswered pairs or products, keeps the answers in the cache and
+    # publishes nothing.
+    POSITIVE_LEVEL: (10, 100, 500),
+    SAFETY_LEVEL: (10, 100, 500),
+    FACTS_LEVEL: (100, 500, 2_000, 6_000),
+    DOSSIERS_LEVEL: (30, 150, 600),
+    THEMES_LEVEL: (5, 15),
+    LINKS_LEVEL: (50, 300, 1_000, 2_500),
+    # The dreams' sizes are iterations of their loop (plan 2026-12-08, 6: "Proba"); "all" runs until
     # stopped.
-    7: (3, 10, 30),
-    # Level 8 counts products; one request holds 40 of them.
+    DREAMS_LEVEL: (3, 10, 30),
+    # The substances count products; one request holds 40 of them.
     SUBSTANCES_LEVEL: (25, 100, 500),
-    # Level 9 counts substances; one request holds 40 of them.
+    # The microbes count substances; one request holds 40 of them.
     MICROBES_LEVEL: (40, 200, 800),
     # The formula's sizes are probes: only an evaluation on all the queries proposes a formula.
     FORMULA_LEVEL: (20, 60),
@@ -132,14 +143,15 @@ LevelStatus = Literal[
     "not_built",
 ]
 # Why a published level needs a new run: another model or prompt, a changed index or a newer
-# consolidation (level 3), or a level it reads that changed after it (DEPENDENCIES).
-OutdatedReason = Literal["model", "prompt", "index", "consolidation", "lower_level"]
+# consolidation (the facts), a level it reads that changed after it (DEPENDENCIES), or, for the
+# rankings, a changed product or condition catalog (rankings_drift).
+OutdatedReason = Literal["model", "prompt", "index", "consolidation", "lower_level", "catalog"]
 
 
 @dataclass(frozen=True)
 class IndexChanges:
-    """A language's distinct fragments in the index against those its published level 3 processed:
-    new ones (to extract), removed ones (whose sources level 3 withdraws) and all processed."""
+    """A language's distinct fragments in the index against those its published facts processed:
+    new ones (to extract), removed ones (whose sources the facts withdraw) and all processed."""
 
     new: int
     removed: int
@@ -189,9 +201,10 @@ class KnowledgeRun:
         return self.seconds_per_unit
 
     # The time the build worked on the run, pauses left out, summed over every resume: the phases a
-    # level counts (3: extraction, vectors, consolidation; 4: preparation and writing; 5: preparation,
-    # names, rules; 6: preparation and generation) or the one figure of levels 0-2 and 7. None for a
-    # run that recorded none of them.
+    # level counts (the facts: extraction, vectors, consolidation; the dossiers: preparation and
+    # writing; the themes: preparation, names, rules; the links: preparation and generation) or the
+    # one figure of the index, the rankings, the safety lists and the dreams. None for a run that
+    # recorded none of them.
     @property
     def work_seconds(self) -> int | None:
         keys = (
@@ -231,8 +244,9 @@ class KnowledgeRun:
             value = self.units_total
         else:
             value = dataset_size(self.counters) or self.counters.get("dataset_total")
-            # Levels 1 and 2 count requests in their units, not plants or products.
-            if value is None and self.level >= FACTS_LEVEL:
+            # The rankings and the safety lists count requests in their units, not plants or
+            # products.
+            if value is None and self.level not in REQUEST_LEVELS:
                 value = self.units_total
         return value if isinstance(value, int) and value > 0 else None
 
@@ -272,7 +286,7 @@ class LearningSnapshot:
     # The newest full run (samples excluded) and the published run of each language and level.
     latest: tuple[KnowledgeRun, ...]
     active: tuple[KnowledgeRun, ...]
-    # Distinct fragment texts per language: the units of a new level-3 run.
+    # Distinct fragment texts per language: the units of a new facts run.
     fragments: Mapping[str, int]
     index_generation: str | None
     # An index sync holds the index lock: a build would be refused.
@@ -281,26 +295,30 @@ class LearningSnapshot:
     build_lock_held: bool
     # Seconds per unit of the newest finished run of each level with its configured model.
     previous_speed: Mapping[int, float]
-    # Per language, the index changes since its published level 3 (none without one).
+    # Per language, the index changes since its published facts (none without them).
     index_changes: Mapping[str, IndexChanges] = field(default_factory=dict)
     # The search formula's evaluation; None without migration 059.
     formula: FormulaSnapshot | None = None
     # A publication of the index did not finish (its marker exists, plan 2026-11-30, 3.1): readers
-    # refuse the index, no level above 0 can start, and level 0 goes on from where it stopped.
+    # refuse the index, no level but the index can start, and the index goes on from where it
+    # stopped.
     index_incomplete: bool = False
-    # The hash of the catalog products level 8 covers (ai.herb_substances.catalog_hash), part of
-    # its prompt hash; None when the catalog cannot be read.
+    # The hash of the catalog products the substances cover (ai.herb_substances.catalog_hash),
+    # part of their prompt hash; None when the catalog cannot be read.
     substances_catalog: str | None = None
-    # The hash of the microbe catalog level 3 reads (ai.knowledge_microbes.catalog_hash), part of
-    # the consolidation version of a language with node kinds and of level 9's prompt hash; None
-    # leaves it out.
+    # The hash of the microbe catalog the facts read (ai.knowledge_microbes.catalog_hash), part of
+    # the consolidation version of a language with node kinds and of the microbes' prompt hash;
+    # None leaves it out.
     microbe_catalog: str | None = None
-    # Euro paid to the cloud model per level (8 and 9), all runs together (plan 2026-12-18); a
-    # level without a row has paid nothing.
+    # Euro paid to the cloud model per level (the substances and the microbes), all runs together
+    # (plan 2026-12-18); a level without a row has paid nothing.
     cloud_costs: Mapping[int, Decimal] = field(default_factory=dict)
     # The same, per run (by run id), for the newest run of each of those levels; a resumed run
     # keeps its id, so its earlier requests are in the sum.
     cloud_run_costs: Mapping[int, Decimal] = field(default_factory=dict)
+    # The manifest fields of the published rankings that no longer match the database
+    # (ai.herb_positive_repository.published_drift): the chat's reader refuses that run.
+    rankings_drift: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -389,7 +407,7 @@ class GenerationState(TypedDict):
     activeRequests: int
 
 
-# The figures a running level 1 found while analysing the plant-condition pairs (what the card
+# The figures running rankings found while analysing the plant-condition pairs (what the card
 # lists under its progress): the pairs, those the rules left to the model, those answered by the
 # cache and the requests the rest needs.
 def learning_details(runs: Sequence[KnowledgeRun | None]) -> dict[str, int] | None:
@@ -414,8 +432,8 @@ class EmbedLoadState(TypedDict):
     tokensPerSecond: float | None
 
 
-# The step of a run that prepares its units (level 4: facts, conditions, products, grouping;
-# level 5: dossiers, names, themes, fragments), with what it has done of the step when it counts
+# The step of a run that prepares its units (the dossiers: facts, conditions, products, grouping;
+# the themes: dossiers, names, themes, fragments), with what it has done of the step when it counts
 # (None when it does not).
 class PreparationState(TypedDict):
     step: str
@@ -423,7 +441,7 @@ class PreparationState(TypedDict):
     total: int | None
 
 
-# A level-6 run waiting for GPU memory before its KGE training (the host agent stopped Ollama and the
+# A links run waiting for GPU memory before its KGE training (the host agent stopped Ollama and the
 # free VRAM is still short): the card asks the admin to free it and retry, or to give up.
 class PairEvidenceState(TypedDict):
     checked: int
@@ -470,31 +488,32 @@ class LevelState(TypedDict):
     languages: list[LanguageState]
     # Only on a running or stopping level whose model a vLLM server serves; None otherwise.
     generation: GenerationState | None
-    # Only on a running or stopping level 1 whose run has analysed its pairs; None otherwise.
+    # Only on running or stopping rankings whose run has analysed its pairs; None otherwise.
     details: dict[str, int] | None
-    # Only on a running or stopping level that embeds (level 0, or a facts run's embedding step).
+    # Only on a running or stopping level that embeds (the index, or a facts run's embedding step).
     embedRequests: EmbedLoadState | None
-    # Only while a level-4 or level-5 run prepares and has written its step; None otherwise.
+    # Only while a dossiers or themes run prepares and has written its step; None otherwise.
     preparation: PreparationState | None
-    # Only while a level-6 run waits for GPU memory for its KGE training; None otherwise.
+    # Only while a links run waits for GPU memory for its KGE training; None otherwise.
     kgeMemory: KgeMemoryState | None
     dataset: DatasetState
-    # Only for the loop of level 7 that has a run: its figures in place of a time left; None otherwise.
+    # Only for the dreams' loop that has a run: its figures in place of a time left; None otherwise.
     loop: LoopState | None
     # The failure of the level's newest run, for the admin's error window; None when it did not fail.
     error: Mapping[str, Any] | None
-    # Euro paid to the cloud model by levels 8 and 9, all their runs together; None on the other
-    # levels, which run on local models. Only the admin's state carries it, never the public notice.
+    # Euro paid to the cloud model by the substances and the microbes, all their runs together; None
+    # on the other levels, which run on local models. Only the admin's state carries it, never the
+    # public notice.
     costEur: float | None
-    # Euro the newest run of level 8 or 9 cost, requests of every resume included (0 before its
-    # first paid request); None on the other levels and before the level has any run.
+    # Euro the newest run of the substances or the microbes cost, requests of every resume included
+    # (0 before its first paid request); None on the other levels and before the level has any run.
     lastRunCostEur: float | None
-    # Level 9, once a run finished its evidence phase: the pairs asked of PubMed and those at least
-    # one article names; None on the other levels and before such a run.
+    # The microbes, once a run finished its evidence phase: the pairs asked of PubMed and those at
+    # least one article names; None on the other levels and before such a run.
     pairEvidence: PairEvidenceState | None
 
 
-# The loop of level 7 (plan 2026-12-08, 6): no time left, its figures instead.
+# The dreams' loop (plan 2026-12-08, 6): no time left, its figures instead.
 class LoopState(TypedDict):
     startedUtc: str | None
     # The epoch (plan 7) and its iterations.
@@ -507,7 +526,7 @@ class LoopState(TypedDict):
     bestStrategy: str | None
 
 
-# A language's index changes since its published level 3 (plan 5.4c), shown above the levels.
+# A language's index changes since its published facts (plan 5.4c), shown above the levels.
 class IndexChangesState(TypedDict):
     language: str
     new: int
@@ -604,8 +623,8 @@ def abandoned(run: KnowledgeRun, model: str, prompt_sha256: str | None) -> bool:
 
 
 # A published run that a new run would only repeat: same model and prompt, built from this index
-# on the same dataset size (None: all the data) and, at level 3, consolidated by the consolidation
-# of its language (`consolidation_versions`, by language; None skips that check).
+# on the same dataset size (None: all the data) and, for the facts, consolidated by the
+# consolidation of its language (`consolidation_versions`, by language; None skips that check).
 def up_to_date(
     run: KnowledgeRun,
     model: str,
@@ -631,14 +650,14 @@ def _consolidation_outdated(run: KnowledgeRun, versions: Mapping[str, str] | Non
     )
 
 
-# The languages a level is built in: both index languages for levels 0 and 2 (the index and the
-# safety lists are not knowledge), Romanian alone for the rankings, which English reads (plan
-# 2026-12-11, P2) and for the substances, which do not depend on the language (plan 2026-12-15,
-# A8), and the knowledge languages for the others.
+# The languages a level is built in: both index languages for the index and the safety lists
+# (they are not knowledge), Romanian alone for the rankings, which English reads (plan 2026-12-11,
+# P2), and for the substances and their microbes, which do not depend on the language (plan
+# 2026-12-15, A8), and the knowledge languages for the others.
 def level_languages(level: int, languages: Sequence[Language]) -> Sequence[Language]:
     if level in (POSITIVE_LEVEL, SUBSTANCES_LEVEL, MICROBES_LEVEL):
         return (RANKING_LANGUAGE,)
-    return LANGUAGES if level < FACTS_LEVEL else languages
+    return LANGUAGES if level in (INDEX_LEVEL, SAFETY_LEVEL) else languages
 
 
 # A level is published when every language it is built in has a published run.
@@ -696,13 +715,12 @@ def _iso(value: datetime | None) -> str | None:
     return value.isoformat() if value is not None else None
 
 
-# The counters a level-7 epoch names its lower levels by (their stored names keep the old numbers)
-# and the levels they stand for.
+# The counters a dreams epoch names its lower levels by, and the levels they stand for.
 LOOP_LOWER_RUNS = (
-    ("l1_run_id", FACTS_LEVEL),
-    ("l2_run_id", DOSSIERS_LEVEL),
-    ("l3_run_id", THEMES_LEVEL),
-    ("l4_run_id", LINKS_LEVEL),
+    ("facts_run_id", FACTS_LEVEL),
+    ("dossiers_run_id", DOSSIERS_LEVEL),
+    ("themes_run_id", THEMES_LEVEL),
+    ("links_run_id", LINKS_LEVEL),
 )
 
 
@@ -717,30 +735,37 @@ class Dependencies:
     published: tuple[int, ...] = ()
 
 
-# What each level reads, in one place (review 2026-12-15, P35). Not a chain: level 2 reads only the
-# catalog, level 3 only the index, level 4 reads levels 1 and 3. A level read through another
-# one is not listed (level 4 reads the index through level 3): that one shows as outdated first.
+# What each level reads, in one place (review 2026-12-15, P35). Not a chain: the safety lists read
+# only the catalog, the facts only the index, the dossiers the rankings and the facts. A level read
+# through another one is not listed (the dossiers read the index through the facts): that one shows
+# as outdated first.
 DEPENDENCIES: dict[int, Dependencies] = {
     POSITIVE_LEVEL: Dependencies(index=True),
     FACTS_LEVEL: Dependencies(index=True),
     # The rankings (knowledge_dossiers_build); no warning since plan N5.
-    DOSSIERS_LEVEL: Dependencies(runs=(("l1_run_id", FACTS_LEVEL),), published=(POSITIVE_LEVEL,)),
-    # The graph of the level 3 that level 4 was built on, and that level 4.
-    THEMES_LEVEL: Dependencies(runs=(("l1_run_id", FACTS_LEVEL), ("l2_run_id", DOSSIERS_LEVEL))),
-    # The safety messages are read by knowledge_level_four.product_warnings.
+    DOSSIERS_LEVEL: Dependencies(
+        runs=(("facts_run_id", FACTS_LEVEL),), published=(POSITIVE_LEVEL,)
+    ),
+    # The graph of the facts the dossiers were built on, and those dossiers.
+    THEMES_LEVEL: Dependencies(
+        runs=(("facts_run_id", FACTS_LEVEL), ("dossiers_run_id", DOSSIERS_LEVEL))
+    ),
+    # The safety messages are read by knowledge_links_build.product_warnings.
     LINKS_LEVEL: Dependencies(
         runs=(
-            ("l1_run_id", FACTS_LEVEL),
-            ("l2_run_id", DOSSIERS_LEVEL),
-            ("l3_run_id", THEMES_LEVEL),
+            ("facts_run_id", FACTS_LEVEL),
+            ("dossiers_run_id", DOSSIERS_LEVEL),
+            ("themes_run_id", THEMES_LEVEL),
         ),
-        # Level 8's model edges join its graph (plan 2026-12-18); levels 3-5 do not read them.
+        # The substances' model edges join its graph (plan 2026-12-18); the facts, dossiers and
+        # themes do not read them.
         published=(SAFETY_LEVEL, SUBSTANCES_LEVEL),
     ),
     LOOP_LEVEL: Dependencies(runs=LOOP_LOWER_RUNS, published=(SAFETY_LEVEL, SUBSTANCES_LEVEL)),
-    # The published level 8 it was asked about; its other input, the microorganism catalog, is
-    # part of its prompt hash (plan 2026-12-18, A4). No level reads level 9, so it outdates none.
-    MICROBES_LEVEL: Dependencies(runs=(("l8_run_id", SUBSTANCES_LEVEL),)),
+    # The published substances it was asked about; its other input, the microorganism catalog, is
+    # part of its prompt hash (plan 2026-12-18, A4). No level reads the microbes, so they outdate
+    # none.
+    MICROBES_LEVEL: Dependencies(runs=(("substances_run_id", SUBSTANCES_LEVEL),)),
 }
 
 
@@ -766,7 +791,7 @@ def _dependencies_outdated(
         and run.published_utc is not None
         and run.published_utc < lower.published_utc
         for level in needs.published
-        # Level 8 has one Romanian run that English reads too (plan 2026-12-18, E4).
+        # The substances have one Romanian run that English reads too (plan 2026-12-18, E4).
         for lower in (
             active.get((level, RANKING_LANGUAGE if level == SUBSTANCES_LEVEL else language)),
         )
@@ -796,6 +821,21 @@ def _outdated(
     return reasons
 
 
+# The rankings' reader refuses a run whose manifest no longer matches the database. A changed
+# product or condition catalog says "catalog"; the other fields it compares (the index
+# generation and metadata, the ranking version) change with the index, so they say "index".
+_CATALOG_FIELDS = frozenset({"catalog", "herbs", "conditions"})
+
+
+def _rankings_drift(drift: frozenset[str], reasons: list[OutdatedReason]) -> list[OutdatedReason]:
+    found: list[OutdatedReason] = []
+    if drift & _CATALOG_FIELDS:
+        found.append("catalog")
+    if drift - _CATALOG_FIELDS and "index" not in reasons:
+        found.append("index")
+    return found
+
+
 def _status(
     level: int,
     jobs: BuildJobs | None,
@@ -814,7 +854,7 @@ def _status(
     if unfinished:
         return "failed" if any(run.status == "failed" for run in unfinished) else "stopped"
     published = sum(run is not None for run in active)
-    # The loop of level 7 ends only when stopped: its ready, unpublished run is a stopped one.
+    # The dreams' loop ends only when stopped: its ready, unpublished run is a stopped one.
     if level == LOOP_LEVEL and not published and any(run is not None for run in latest):
         return "stopped"
     if published == len(active):
@@ -822,7 +862,7 @@ def _status(
     return "partial" if published else "not_built"
 
 
-# Units done and in all of level 3 for the languages a start would process: an unfinished run
+# Units done and in all of the facts for the languages a start would process: an unfinished run
 # continues, a published run that is up to date is skipped, any other language starts over with
 # every distinct fragment. The higher levels count their units when they are built.
 def _facts_work(
@@ -890,13 +930,13 @@ def _embedding_work(
 
 
 # The phases in which a higher level reads its inputs before it counts a unit, with the step it is at
-# (level 4 preparing its dossiers, level 5 grouping them into themes, level 6 validating the graph
-# and choosing its candidates).
+# (the dossiers preparing their inputs, the themes grouping the dossiers, the links validating the
+# graph and choosing their candidates).
 PREPARING_PHASES = frozenset({"preparing", "grouping", "discovering"})
 
 
-# A higher level counts its units (level 4: dossiers) only once its run has read its inputs, so the
-# progress is that of the working run: unknown while it prepares, then the units of every
+# A higher level counts its units (the dossiers count dossiers) only once its run has read its
+# inputs, so the progress is that of the working run: unknown while it prepares, then the units of every
 # unfinished language, the vectors while it embeds. The time left uses the run's own speed.
 def _upper_level_work(
     level: int, runs: Sequence[KnowledgeRun], snapshot: LearningSnapshot, status: LevelStatus
@@ -922,7 +962,7 @@ def _upper_level_work(
     eta = (
         round(max(0, total - done) * speed) if speed is not None and status != "stopping" else None
     )
-    # While level 0 computes vectors, its run tells the time left from them, not from the files.
+    # While the index computes vectors, its run tells the time left from them, not from the files.
     if level == INDEX_LEVEL and working.counters.get("embedding"):
         eta = index_eta if isinstance(index_eta, int) and status != "stopping" else None
     return done, total, eta, phase, None
@@ -1079,7 +1119,7 @@ def _formula_dataset(formula: FormulaSnapshot | None, jobs: BuildJobs | None) ->
     }
 
 
-# The units of a level on all its data: the distinct fragments (level 3), else what its newest run
+# The units of a level on all its data: the distinct fragments (the facts), else what its newest run
 # recorded (dataset_total, or the units of a run on all the data); None before the level ran.
 def level_total(
     level: int,
@@ -1140,7 +1180,7 @@ def dataset_options(
 
 
 # A level's dataset column; the speed is that of its newest finished run with its model, and the
-# preparation (levels 4-6) that of its newest run.
+# preparation (the dossiers, themes and links) that of its newest run.
 def _level_dataset(
     level: int,
     runs: Sequence[KnowledgeRun | None],
@@ -1166,18 +1206,14 @@ def _level_dataset(
     # What the published run took for each unit, the cache's and the code's answers included, is
     # the best figure for a start with the same model and prompt; the model's speed alone would
     # count a model answer for every unit.
-    if (
-        not changed
-        and sized is not None
-        and (POSITIVE_LEVEL <= level <= LINKS_LEVEL or level in (SUBSTANCES_LEVEL, MICROBES_LEVEL))
-    ):
+    if not changed and sized is not None and level not in (INDEX_LEVEL, LOOP_LEVEL):
         work, units = sized.work_seconds, sized.data_units
         own = sized.counters.get("preparing_seconds")
         counted = float(own) if isinstance(own, (int, float)) else 0.0
         if work is not None and units is not None and work > counted:
             speed = (work - counted) / units
-    # Levels 0 and 2 do both languages in one pass and measure their speed over all of it; the
-    # other levels measure it per language.
+    # The index and the safety lists do both languages in one pass and measure their speed over all
+    # of it; the other levels measure it per language.
     parts = 1 if level in (INDEX_LEVEL, SAFETY_LEVEL) else len(languages)
     stopped = next((run for run in runs if run is not None and run.unfinished), None)
     return {
@@ -1196,7 +1232,7 @@ def _level_dataset(
 
 
 # What the newest run of a cloud level cost; its run, not an abandoned one's, whatever its status.
-# The figures of level 9's evidence phase, from its newest run that finished it (the newest run
+# The figures of the microbes' evidence phase, from its newest run that finished it (the newest run
 # first, then the published one: a run in work has none yet).
 def _pair_evidence(level: int, runs: Sequence[KnowledgeRun | None]) -> PairEvidenceState | None:
     if level != MICROBES_LEVEL:
@@ -1227,13 +1263,13 @@ def learning_state(
     consolidation_versions: Mapping[str, str] | None = None,
 ) -> LearningState:
     """The card's state for the languages the knowledge is built in (Romanian, plus English when
-    enabled); runs of another language are left out. `consolidation_versions` is the level-3
-    consolidation the build applies now, by language: a published level 3 with another one is
+    enabled); runs of another language are left out. `consolidation_versions` is the facts'
+    consolidation the build applies now, by language: published facts with another one are
     outdated."""
     latest = {(run.level, run.language): run for run in snapshot.latest}
     active = {(run.level, run.language): run for run in snapshot.active}
     levels: list[LevelState] = []
-    # The rows come by number (L8 last); the order the levels run in is LEVEL_ORDER.
+    # The rows come by number; the order the levels run in is LEVEL_ORDER.
     for level in LEVELS:
         model = models[level]
         built_in = level_languages(level, languages)
@@ -1256,7 +1292,7 @@ def learning_state(
         language_states: list[LanguageState] = []
         reasons: list[OutdatedReason] = []
         for language, run, published in zip(built_in, level_latest, level_active, strict=True):
-            # The loop of level 7 never finishes: another prompt or constant only starts its
+            # The dreams' loop never finishes: another prompt or constant only starts its
             # bandit over, and it keeps publishing epochs by itself, so only what it reads can make
             # it outdated (plan 2026-12-12, C7).
             outdated: list[OutdatedReason]
@@ -1276,6 +1312,8 @@ def learning_state(
                     language,
                     consolidation_versions,
                 )
+                if level == POSITIVE_LEVEL and language == RANKING_LANGUAGE:
+                    outdated.extend(_rankings_drift(snapshot.rankings_drift, outdated))
             reasons.extend(reason for reason in outdated if reason not in reasons)
             language_states.append(
                 {
@@ -1382,7 +1420,7 @@ def learning_state(
         )
     return {
         "agentAvailable": jobs is not None,
-        # A level 0 run of the host agent holds the index lock itself: that is not maintenance.
+        # An index run of the host agent holds the index lock itself: that is not maintenance.
         "indexMaintenance": snapshot.index_maintenance and not (jobs is not None and jobs.active),
         "externalBuild": snapshot.build_lock_held and not (jobs is not None and jobs.active),
         "pausedForReport": jobs is not None and jobs.paused,
@@ -1449,7 +1487,7 @@ def notice_activity(snapshot: LearningSnapshot, state: LearningState) -> NoticeA
         if status not in _WORKING_STATUSES:
             continue
         phase, done, total = level["phase"], level["unitsDone"], level["unitsTotal"]
-        # Level 0 keeps the files' phase while it computes vectors; only its counters tell.
+        # The index keeps the files' phase while it computes vectors; only its counters tell.
         if level["level"] == INDEX_LEVEL and any(
             run.level == INDEX_LEVEL and run.unfinished and run.counters.get("embedding")
             for run in snapshot.latest
@@ -1489,7 +1527,8 @@ def notice_activity(snapshot: LearningSnapshot, state: LearningState) -> NoticeA
 # The chat is closed (plan 2026-11-30, 5.1) while any level or the formula's job runs, is stopping
 # or waits its turn in a pool that is on (between two of its levels included), while an index
 # publication is unfinished, and while a build the app did not start holds the knowledge lock or
-# the index's exclusive lock (a level 0 started by hand). A pool that is off leaves the chat open.
+# the index's exclusive lock (an index build started by hand). A pool that is off leaves the chat
+# open.
 def learning_in_progress(snapshot: LearningSnapshot, jobs: BuildJobs | None) -> bool:
     if jobs is not None and (jobs.active or jobs.paused or jobs.queue):
         return True
@@ -1510,7 +1549,7 @@ def learning_eta(state: LearningState) -> int | None:
     return eta if isinstance(eta, int) else None
 
 
-# The confirmation a start of level 3 needs: the first language whose published level 3 would lose
+# The confirmation a start of the facts needs: the first language whose published facts would lose
 # more than REMOVAL_CONFIRM_SHARE of its fragments' sources, as an error the card turns into a
 # question; None when nothing needs it.
 def removal_confirmation(

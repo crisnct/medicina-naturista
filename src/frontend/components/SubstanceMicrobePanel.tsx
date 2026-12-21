@@ -5,7 +5,7 @@ import type { MicrobeKind, SubstanceMicrobeCard, SubstanceMicrobeFilters, Substa
 import { locale, tr } from "../lib/texts";
 import { DoctorAvatar } from "./DoctorAvatar";
 
-// The level 9 panel (the microorganisms of the bioactive substances), the administrator's: the
+// The microbes' panel (the microorganisms of the bioactive substances), the administrator's: the
 // chat message holds the header, the pages come from /api/substance-microbes.
 const KIND_LABELS = {
   bacterium: "interface.substance_microbes_kind_bacterium",

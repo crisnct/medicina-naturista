@@ -1,8 +1,9 @@
-"""Level 8 of the learning: the bioactive substances of the catalog products (plan 2026-12-15).
+"""The substances level of the learning: the bioactive substances of the catalog products (plan
+2026-12-15).
 
-Started by scripts.build_knowledge --level 8. It reads only the catalog and needs no GPU: the
-covered products are sent, by their Latin and English names, to KNOWLEDGE_L8_MODEL (a cloud model,
-the only level that may use one), 25 per request and every product once; then every distinct
+Started by scripts.build_knowledge for the substances level. It reads only the catalog and needs no
+GPU: the covered products are sent, by their Latin and English names, to KNOWLEDGE_SUBSTANCES_MODEL
+(a cloud model; only this level and the microorganisms may use one), 25 per request and every product once; then every distinct
 substance is asked, once as well, for its Romanian name and its activities. Each validated answer
 is cached per product and per substance, so a stopped run goes on from where it was and a catalog
 change asks only the new products. A product or substance whose answer is missing or invalid is
@@ -224,7 +225,7 @@ def build_substances(
     stop: StopSignal | None = None,
     size: int | None = None,
 ) -> dict[str, Any]:
-    model = settings.knowledge_l8_model
+    model = settings.knowledge_substances_model
     store = SubstanceRepository()
     catalog = store.read_products()
     herbs = _chosen(catalog, size)
@@ -259,7 +260,8 @@ def build_substances(
         if not settings.deepseek_api_key():
             raise ApplicationError(
                 "KNOWLEDGE_MODEL_KEY_MISSING",
-                f"DEEPSEEK_API_KEY is not set; level 8 asks {model} through DeepSeek's API",
+                f"DEEPSEEK_API_KEY is not set; the substances level asks {model} through "
+                "DeepSeek's API",
             )
         build.begin_costs(LEVEL)
         product_answers = _ask_products(build, herbs)

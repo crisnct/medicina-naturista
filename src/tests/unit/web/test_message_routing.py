@@ -286,7 +286,7 @@ def test_diverse_only_conditions_requests_other_signals_without_clinical_warning
             "lexical": False,
             "semantic": False,
             "questions": False,
-            "l5Questions": False,
+            "dreamQuestions": False,
         },
     )
     result = classify(web, first["contextRevision"]).json()
@@ -324,7 +324,7 @@ def test_plant_returns_structured_results_without_search_or_identification(web, 
         }
     )
     test.deps.retriever.category_tree = object()  # Empty categories must not block a plant query.
-    # The card's composition section (level 8) reads the database: a unit test gives it none.
+    # The card's composition section (the substances) reads the database: a unit test gives it none.
     test.deps.product_composition = Mock(return_value=[])
     first = accept(web, "pentru ce e musetelul?")
     result = classify(web, first["contextRevision"]).json()

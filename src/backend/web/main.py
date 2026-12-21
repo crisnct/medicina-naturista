@@ -19,7 +19,14 @@ from urllib.parse import quote, urlparse
 from fastapi import APIRouter, FastAPI, HTTPException, Path, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
-from pydantic import BaseModel, Field, StrictInt, field_validator, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    Field,
+    StrictInt,
+    field_validator,
+    model_validator,
+)
 from starlette.requests import ClientDisconnect
 
 from backend.ai import classifier_model
@@ -116,6 +123,17 @@ from backend.core.herb_categories import category_labels
 from backend.core.ingestion import CHUNK_BYTES, MAX_FILES, MAX_SOURCE_INDEX, MAX_SOURCES
 from backend.core.ingestion import MAX_NAME_CHARS as MAX_SOURCE_NAME_CHARS
 from backend.core.language import LANGUAGES, current_language, language_scope, validate_language
+from backend.core.learning import (
+    DOSSIERS_LEVEL,
+    DREAMS_LEVEL,
+    FACTS_LEVEL,
+    INDEX_LEVEL,
+    JOB_LEVELS,
+    LINKS_LEVEL,
+    POSITIVE_LEVEL,
+    SAFETY_LEVEL,
+    THEMES_LEVEL,
+)
 from backend.core.models import (
     CommitChange,
     OperationResult,
@@ -256,13 +274,17 @@ class SignalsPayload(BaseModel):
     lexical: bool = True
     semantic: bool = True
     questions: bool = True
-    # E, the level-7 questions (plan 2026-12-08, 8): on by default since 2026-12-09.
-    l5Questions: bool = True
+    # E, the dreams' questions (plan 2026-12-08, 8): on by default since 2026-12-09.
+    dreamQuestions: bool = True
 
     @model_validator(mode="after")
     def _at_least_one(self) -> "SignalsPayload":
         if not (
-            self.conditions or self.lexical or self.semantic or self.questions or self.l5Questions
+            self.conditions
+            or self.lexical
+            or self.semantic
+            or self.questions
+            or self.dreamQuestions
         ):
             raise ValueError(tr("errors.search_signal_required"))
         return self
@@ -273,7 +295,7 @@ class SignalsPayload(BaseModel):
             lexical=self.lexical,
             semantic=self.semantic,
             questions=self.questions,
-            l5_questions=self.l5Questions,
+            dream_questions=self.dreamQuestions,
         )
 
 
@@ -291,29 +313,37 @@ class LocalModelUnloadRequest(BaseModel):
     id: str = Field(pattern=r"^[\w.:/-]{1,200}$")
 
 
-# The levels 0-9 and the formula's job 10 (core.learning.FORMULA_LEVEL).
+# The levels and the formula's job (core.learning.JOB_LEVELS), each at most once.
+def _job_levels(levels: list[int]) -> list[int]:
+    if any(level not in JOB_LEVELS for level in levels):
+        raise ValueError("unknown level")
+    return levels
+
+
 PoolLevels = Annotated[
-    list[Annotated[int, Field(strict=True, ge=0, le=10)]], Field(min_length=1, max_length=11)
+    list[Annotated[int, Field(strict=True)]],
+    Field(min_length=1, max_length=len(JOB_LEVELS)),
+    AfterValidator(_job_levels),
 ]
 
 
 # The levels the admin adds to the pool. One whose lower level is neither published nor in the pool
-# needs include_lower (the admin agreed to build that one first); level 3 needs confirm_removal when
-# it withdraws the sources of over a fifth of its fragments. `sizes` holds the dataset size the admin
-# chose for some levels ({"3": 2000}); a level without one runs on all its data.
+# needs include_lower (the admin agreed to build that one first); the facts need confirm_removal
+# when they withdraw the sources of over a fifth of their fragments. `sizes` holds the dataset size
+# the admin chose for some levels, by level number; a level without one runs on all its data.
 class LearningPoolRequest(BaseModel):
     levels: PoolLevels
     include_lower: bool = Field(default=False, strict=True)
     confirm_removal: bool = Field(default=False, strict=True)
-    # What ranks level 6's new hypotheses: the KGE (trained on the GPU) or Adamic-Adar.
+    # What ranks the links' new hypotheses: the KGE (trained on the GPU) or Adamic-Adar.
     ranking: Literal["kge", "adamic_adar"] = "kge"
-    sizes: dict[Literal["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], StrictInt] = Field(
-        default_factory=dict
-    )
+    sizes: dict[str, StrictInt] = Field(default_factory=dict)
 
     @field_validator("sizes")
     @classmethod
     def positive_sizes(cls, sizes: dict[str, int]) -> dict[str, int]:
+        if any(key not in {str(level) for level in JOB_LEVELS} for key in sizes):
+            raise ValueError("unknown level")
         if any(size < 1 for size in sizes.values()):
             raise ValueError("A dataset size is at least 1")
         return sizes
@@ -611,7 +641,7 @@ def startup_status(request: Request):
 
 
 # The chat is closed while the learning runs (plan 2026-11-30, 5.1): the models and the GPU are the
-# learning's, and during level 0 the index is locked; and while new sources are ingested (plan
+# learning's, and while the index is built it is locked; and while new sources are ingested (plan
 # 2026-12-14, D4), for the GPU. The administrator's own routes stay open.
 def _require_chat_open(request: Request) -> None:
     ingestion = _deps(request).ingestion
@@ -1112,6 +1142,29 @@ def _learning(request: Request) -> ControlLearning:
     return learning
 
 
+# The levels whose items have ancestors, and the levels the chat's knowledge panel pages (the
+# substances and the microbes have their own endpoints). Another value answers INVALID_REQUEST,
+# like any invalid parameter.
+ANCESTOR_LEVELS = frozenset({FACTS_LEVEL, DOSSIERS_LEVEL, THEMES_LEVEL, LINKS_LEVEL})
+PANEL_LEVELS = frozenset(
+    {
+        INDEX_LEVEL,
+        POSITIVE_LEVEL,
+        SAFETY_LEVEL,
+        FACTS_LEVEL,
+        DOSSIERS_LEVEL,
+        THEMES_LEVEL,
+        LINKS_LEVEL,
+        DREAMS_LEVEL,
+    }
+)
+
+
+def _require_level(level: int | None, allowed: frozenset[int]) -> None:
+    if level is not None and level not in allowed:
+        raise RequestValidationError([{"loc": ("level",), "msg": "level", "type": "value_error"}])
+
+
 # Every visitor with a chat reads every level (D11), outside the full scope only the items with a
 # safe source. The pages carry the language and version of their chat message; a newer publication
 # answers KNOWLEDGE_STALE.
@@ -1141,9 +1194,10 @@ def get_knowledge_ancestors(
     request: Request,
     item_id: int = Path(ge=1, le=9223372036854775807),
     language: Literal["ro", "en"] = Query(),
-    level: int | None = Query(default=None, ge=3, le=6),
+    level: int | None = Query(default=None),
     offset: int = Query(default=0, ge=0, le=2147483647),
 ):
+    _require_level(level, ANCESTOR_LEVELS)
     _knowledge_request(request, language)
     with language_scope(language):
         return knowledge_ancestors(item_id, level=level, offset=offset)
@@ -1152,7 +1206,7 @@ def get_knowledge_ancestors(
 @router.get("/api/knowledge/{level}")
 def get_knowledge_level(
     request: Request,
-    level: int = Path(ge=0, le=7),
+    level: int = Path(),
     language: Literal["ro", "en"] = Query(),
     version: str = Query(pattern=r"^[A-Za-z0-9_.:-]{1,128}$"),
     offset: int = Query(default=0, ge=0, le=2147483647),
@@ -1162,6 +1216,7 @@ def get_knowledge_level(
     relevance: Literal["normal", "low"] | None = Query(default=None),
     dossier: Literal["condition", "herb", "free"] | None = Query(default=None),
 ):
+    _require_level(level, PANEL_LEVELS)
     session = _knowledge_request(request, language)
     with language_scope(language):
         page = knowledge_page(
@@ -1177,7 +1232,7 @@ def get_knowledge_level(
     return _excerpted(_deps(request), session, page)
 
 
-# The pages of the level 9 panel (the microorganisms of the bioactive substances): the
+# The pages of the microbes' panel (the microorganisms of the bioactive substances): the
 # administrator's alone, from the run the chat message named; a newer publication answers
 # KNOWLEDGE_STALE.
 @router.get("/api/substance-microbes")
@@ -1197,7 +1252,7 @@ def get_substance_microbes(
     )
 
 
-# The pages of the level 8 panel (the substances of the bioactive-substance level), for everyone;
+# The pages of the substances' panel (the products' bioactive substances), for everyone;
 # the activity filter works only in the full source scope. A newer publication answers
 # KNOWLEDGE_STALE.
 @router.get("/api/substances")
@@ -1262,7 +1317,7 @@ def post_learning_stop(request: Request):
     return _learning(request).stop()
 
 
-# Level 2's product warnings, outside the pool.
+# The safety lists' product warnings, outside the pool.
 @router.post("/api/learning/warnings")
 def post_learning_warnings(request: Request):
     learning = _learning(request)
@@ -1281,7 +1336,7 @@ def post_learning_shutdown(payload: LearningShutdownRequest, request: Request):
     return _learning(request).set_shutdown(payload.shutdown)
 
 
-# The admin's "retry" in the card's question about the GPU memory of level 6's KGE training.
+# The admin's "retry" in the card's question about the GPU memory of the links' KGE training.
 @router.post("/api/learning/retry")
 def post_learning_retry(request: Request):
     return _learning(request).retry()

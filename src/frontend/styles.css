@@ -1261,7 +1261,7 @@ button.cat-toggle.cat-toggle-open svg {
 /* Fragments panel: the patient's conditions (green) and the words the lexical search found (yellow). */
 .herb-evidence-mark-searched { background: #bbf7d0; color: #153d27; }
 .herb-evidence-mark-lexical { background: #fef08a; color: #44360a; }
-/* Knowledge levels in the chat (plan 9b): the quote of an L1 claim in its source fragment. */
+/* Knowledge levels in the chat (plan 9b): the quote of a claim of the facts in its source fragment. */
 .herb-evidence-mark-quote { background: #c7e3f6; color: #123a57; }
 .knowledge-panel .chatbot-message-header h3 { margin: 0; }
 .knowledge-summary { margin: .25rem 0 0; font-size: .9rem; color: #405436; overflow-wrap: anywhere; }
@@ -2454,7 +2454,7 @@ p.source-important {
 .source-commands { display: flex; flex-wrap: wrap; gap: 8px; }
 .learning-error-copy-failed { margin: 0 auto 0 0; align-self: center; color: var(--nature-danger); font-size: 13px; }
 
-/* The documents that wait for a reindexing, under level 0's status. */
+/* The documents that wait for a reindexing, under the index's status. */
 .learning-pending { position: relative; margin-top: 4px; }
 .learning-pending-button {
     padding: 3px 8px;

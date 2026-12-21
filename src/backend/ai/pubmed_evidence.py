@@ -1,10 +1,10 @@
-"""The PubMed evidence of level 9's pairs (plan 2026-12-19-dovada-pubmed-pentru-l9.md): how many
-articles name both a substance and a microorganism in their title or abstract. Pure logic, no I/O;
+"""The PubMed evidence of the microbes level's pairs (plan 2026-12-19-dovada-pubmed-pentru-l9.md):
+how many articles name both a substance and a microorganism in their title or abstract. Pure logic, no I/O;
 the requests go through `integrations.ncbi`.
 
 A pair the model named counts only when at least one article names both. That is a gate, never a
 confirmation: the article may test an essential oil that merely holds the substance. Only the names
-of level 8 substances and of catalog microorganisms leave the machine.
+of the published substances and of catalog microorganisms leave the machine.
 """
 
 from __future__ import annotations

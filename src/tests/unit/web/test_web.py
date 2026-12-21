@@ -1110,9 +1110,9 @@ class WebTests(unittest.TestCase):
                 self.deps.store.get(sid, tab).search_signals, SearchSignals(False, True, True)
             )
             self.assertEqual(FakeRetriever.signals, SearchSignals(False, True, True))
-            # The level-5 questions signal (E) is on unless unticked (since 2026-12-09).
+            # The dreams' questions signal (E) is on unless unticked (since 2026-12-09).
             self.assertEqual(
-                _by_kind(messages, "fragments")["signals"], {**chosen, "l5Questions": True}
+                _by_kind(messages, "fragments")["signals"], {**chosen, "dreamQuestions": True}
             )
             search_id = _by_kind(messages, "generate")["searchId"]
             self.assertEqual(
@@ -1126,7 +1126,7 @@ class WebTests(unittest.TestCase):
                 "lexical": False,
                 "semantic": False,
                 "questions": False,
-                "l5Questions": False,
+                "dreamQuestions": False,
             }
             later = _send(self.client, sid, tab, "Migrenă", [], signals=only_conditions)
             self.assertEqual(_by_kind(later, "fragments")["signals"], only_conditions)
@@ -1144,7 +1144,7 @@ class WebTests(unittest.TestCase):
             "lexical": False,
             "semantic": False,
             "questions": False,
-            "l5Questions": False,
+            "dreamQuestions": False,
         }
         with patch.object(self.deps, "retriever", FakeRetriever()):
             self.client.get("/api/session", headers=_headers(sid, tab))
@@ -1365,7 +1365,7 @@ class WebTests(unittest.TestCase):
             "lexical": False,
             "semantic": False,
             "questions": False,
-            "l5Questions": False,
+            "dreamQuestions": False,
         }
 
         messages, _ai_step, session, _seen = self._send_with_ai(
@@ -1618,7 +1618,7 @@ class WebTests(unittest.TestCase):
                 "lexical": True,
                 "semantic": True,
                 "questions": True,
-                "l5Questions": True,
+                "dreamQuestions": True,
             },
         )
         self.assertEqual(
@@ -1628,7 +1628,7 @@ class WebTests(unittest.TestCase):
                 "lexical": True,
                 "semantic": False,
                 "questions": False,
-                "l5Questions": False,
+                "dreamQuestions": False,
             },
         )
 

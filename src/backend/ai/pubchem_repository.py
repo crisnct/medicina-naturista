@@ -1,4 +1,4 @@
-"""Level 9's PubChem storage (migration 109): what PubChem answered, kept outside the runs so that a new run
+"""The microbes level's PubChem storage (migration 109): what PubChem answered, kept outside the runs so that a new run
 asks only what is new, and the pairs a run measured, which belong to the run.
 """
 

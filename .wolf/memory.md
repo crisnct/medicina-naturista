@@ -4640,3 +4640,1967 @@ description: chronological action log per session, consolidated weekly
 | 20:30 | Edited src/frontend/admin.css | inline fix | ~16 |
 | 20:30 | Edited README.md | "s icon (" → "s emblem: a leaf on the s" | ~39 |
 | 20:30 | Edited README.md | inline fix | ~22 |
+
+## Session: 2026-12-20 21:17
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 21:22 | Created aiPlans/2026-12-20-renumerotare-niveluri.md | — | ~2554 |
+| 21:28 | Created aiPlans/2026-12-20-renumerotare-niveluri.md | — | ~2954 |
+| 21:29 | Edited aiPlans/2026-12-20-renumerotare-niveluri.md | 6 → 5 | ~9 |
+
+## Session: 2026-12-20 21:29
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 21:30 | Edited src/frontend/admin.css | modified child() | ~60 |
+<!-- session:NmVjODk4YWMtNmRkNC00NGU1LThlZGUtMWFlYzYyYWMzOTM0 -->
+| 2026-12-20T19:31:48.119Z | Wrote the two-stage plan for renumbering learning levels L3-L9 (names instead of numbers first, then the numbers); corrected stale memory lines about migrations 108 and 109 | aiPlans/2026-12-20-renumerotare-niveluri.md,.wolf/agent-memory/learning_operations.md,.wolf/agent-memory/MEMORY.md | plan only; no code or database change |
+| 21:41 | Created aiPlans/2026-12-20-renumerotare-niveluri.md | — | ~3678 |
+| 22:07 | Created aiWork/renumber/hashes.py | — | ~819 |
+| 22:07 | Edited aiWork/renumber/hashes.py | 13→9 lines | ~117 |
+| 22:07 | Edited aiWork/renumber/hashes.py | added error handling | ~250 |
+| 22:08 | Edited src/backend/ai/knowledge_dreams.py | 2→1 lines | ~15 |
+| 22:08 | Edited src/backend/ai/knowledge_dreams.py | added 1 import(s) | ~40 |
+| 22:08 | Edited src/backend/ai/knowledge_dreams.py | 3→3 lines | ~56 |
+| 22:09 | Edited src/backend/ai/knowledge_dreams.py | "knowledge_l5_tournament_s" → "knowledge_dreams_tourname" | ~20 |
+| 22:09 | Edited src/backend/ai/knowledge_dreams.py | 2→2 lines | ~35 |
+| 22:09 | Edited src/backend/ai/knowledge_links.py | added 1 import(s) | ~39 |
+| 22:09 | Edited src/backend/ai/knowledge_links.py | 2→2 lines | ~30 |
+| 22:09 | Edited src/backend/ai/knowledge_links.py | 4→3 lines | ~18 |
+| 22:09 | Edited src/backend/ai/knowledge_links.py | 2→2 lines | ~54 |
+| 22:09 | Edited src/backend/ai/knowledge_theme_names.py | inline fix | ~27 |
+| 22:09 | Edited src/backend/ai/knowledge_link_chains.py | inline fix | ~18 |
+| 22:09 | Edited src/backend/ai/knowledge_link_derived.py | inline fix | ~12 |
+| 22:09 | Edited src/backend/ai/knowledge_link_derived.py | 2→2 lines | ~34 |
+| 22:10 | Edited src/backend/ai/knowledge_link_research.py | inline fix | ~18 |
+| 22:10 | Edited src/backend/ai/knowledge_dream_population.py | inline fix | ~12 |
+| 22:10 | Edited src/backend/ai/knowledge_dream_tribunal.py | reduced (-7 lines) | ~12 |
+| 22:10 | Edited src/backend/ai/knowledge_dream_tribunal.py | expanded (+7 lines) | ~56 |
+| 22:10 | Edited src/backend/ai/knowledge_lbd.py | inline fix | ~25 |
+| 22:10 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~16 |
+| 22:10 | Edited src/backend/ai/learning_control.py | added 1 import(s) | ~60 |
+| 22:10 | Edited src/backend/ai/learning_control.py | 4→3 lines | ~55 |
+| 22:10 | Edited src/scripts/evaluate_lbd.py | 2→1 lines | ~14 |
+| 22:10 | Edited src/scripts/evaluate_lbd.py | added 1 import(s) | ~34 |
+| 22:10 | Edited src/scripts/herb_product_safety_extension.py | inline fix | ~14 |
+| 22:10 | Edited src/scripts/knowledge_model.py | inline fix | ~14 |
+| 22:11 | Edited src/scripts/knowledge_dreams_build.py | 9→7 lines | ~117 |
+| 22:11 | Edited src/scripts/knowledge_dreams_build.py | added 2 import(s) | ~60 |
+| 22:11 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~28 |
+| 22:11 | Edited src/scripts/knowledge_dreams_build.py | 3→3 lines | ~17 |
+| 22:11 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~4 |
+| 22:11 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~3 |
+| 22:11 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~3 |
+| 22:11 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~3 |
+| 22:12 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~3 |
+| 22:12 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~6 |
+| 22:12 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~15 |
+| 22:12 | Edited src/scripts/knowledge_dreams_build.py | "python -m scripts.knowled" → "python -m scripts.knowled" | ~18 |
+| 22:12 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~6 |
+| 22:12 | Edited src/scripts/knowledge_dreams_flow.py | 7→7 lines | ~110 |
+| 22:12 | Edited src/scripts/knowledge_dreams_flow.py | "scripts.knowledge_level_f" → "scripts.knowledge_dreams_" | ~18 |
+| 22:12 | Edited src/scripts/knowledge_dreams_flow.py | inline fix | ~4 |
+| 22:12 | Edited src/scripts/knowledge_dreams_flow.py | inline fix | ~3 |
+| 22:12 | Edited src/scripts/knowledge_dreams_flow.py | inline fix | ~3 |
+| 22:12 | Edited src/scripts/knowledge_dreams_flow.py | inline fix | ~3 |
+| 22:12 | Edited src/scripts/knowledge_dreams_flow.py | inline fix | ~6 |
+| 22:13 | Edited src/scripts/knowledge_dreams_flow.py | inline fix | ~16 |
+| 22:13 | Edited src/scripts/knowledge_links_build.py | added 1 import(s) | ~390 |
+| 22:13 | Edited src/scripts/knowledge_links_build.py | expanded (+35 lines) | ~224 |
+| 22:13 | Edited src/scripts/knowledge_links_build.py | removed 38 lines | ~16 |
+| 22:13 | Edited src/scripts/knowledge_links_build.py | inline fix | ~16 |
+| 22:13 | Edited src/scripts/knowledge_links_build.py | inline fix | ~10 |
+| 22:14 | Edited src/scripts/knowledge_links_carry.py | modified links() | ~50 |
+| 22:14 | Edited src/scripts/knowledge_links_carry.py | 7→7 lines | ~95 |
+| 22:14 | Edited src/scripts/knowledge_themes_build.py | 16→16 lines | ~393 |
+| 22:14 | Edited src/scripts/knowledge_themes_build.py | inline fix | ~14 |
+| 22:14 | Edited src/scripts/build_knowledge.py | fragments() → levels() | ~120 |
+| 22:14 | Edited src/scripts/build_knowledge.py | 8→10 lines | ~253 |
+| 22:14 | Edited src/scripts/build_knowledge.py | 1→3 lines | ~47 |
+| 22:15 | Edited src/scripts/build_knowledge.py | 9→14 lines | ~83 |
+| 22:15 | Edited src/scripts/build_knowledge.py | 2→2 lines | ~11 |
+| 22:15 | Edited src/scripts/build_knowledge.py | inline fix | ~10 |
+| 22:15 | Edited src/scripts/build_knowledge.py | modified N8() | ~40 |
+| 22:15 | Edited src/scripts/build_knowledge.py | 5→5 lines | ~94 |
+| 22:15 | Edited src/scripts/build_knowledge.py | build_level_four() → build_links() | ~218 |
+| 22:15 | Edited src/scripts/build_knowledge.py | build_level_five() → build_dreams() | ~122 |
+| 22:15 | Edited src/scripts/build_knowledge.py | inline fix | ~13 |
+| 22:17 | Edited src/backend/core/learning.py | inline fix | ~4 |
+| 22:17 | Edited src/backend/core/learning.py | inline fix | ~5 |
+| 22:17 | Edited src/backend/core/learning.py | inline fix | ~4 |
+| 22:17 | Edited src/backend/core/learning.py | inline fix | ~4 |
+| 22:17 | Edited src/backend/core/learning.py | inline fix | ~5 |
+| 22:17 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~4 |
+| 22:17 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~5 |
+| 22:17 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~4 |
+| 22:17 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~4 |
+| 22:17 | Edited src/scripts/knowledge_links_build.py | inline fix | ~4 |
+| 22:17 | Edited src/scripts/knowledge_links_build.py | inline fix | ~5 |
+| 22:18 | Edited src/scripts/knowledge_links_build.py | inline fix | ~4 |
+| 22:18 | Edited src/scripts/knowledge_themes_build.py | modified isdigit() | ~290 |
+| 22:18 | Edited src/scripts/knowledge_themes_build.py | 4→4 lines | ~64 |
+| 22:18 | Edited src/scripts/knowledge_themes_build.py | 8→8 lines | ~134 |
+| 22:18 | Edited src/scripts/knowledge_themes_build.py | 2→2 lines | ~30 |
+| 22:18 | Edited src/scripts/knowledge_themes_build.py | inline fix | ~17 |
+| 22:18 | Edited src/scripts/knowledge_themes_build.py | inline fix | ~19 |
+| 22:18 | Edited src/scripts/knowledge_themes_build.py | 6→6 lines | ~86 |
+| 22:20 | Edited src/backend/config.py | modified _knowledge_model() | ~1004 |
+| 22:20 | Edited src/backend/config.py | 3→3 lines | ~53 |
+| 22:20 | Edited src/backend/config.py | 9→10 lines | ~208 |
+| 22:20 | Edited src/backend/config.py | "KNOWLEDGE_L0_MODEL" → "KNOWLEDGE_INDEX_MODEL" | ~23 |
+| 22:20 | Edited src/backend/config.py | 2→3 lines | ~56 |
+| 22:20 | Edited src/backend/config.py | 10→10 lines | ~212 |
+| 22:20 | Edited src/backend/config.py | modified if() | ~205 |
+| 22:20 | Edited src/backend/config.py | 2→3 lines | ~61 |
+| 22:20 | Edited src/backend/config.py | inline fix | ~30 |
+| 22:21 | Edited src/backend/ai/embedding_model.py | 2→2 lines | ~36 |
+| 22:21 | Edited src/backend/ai/learning_control.py | 10→10 lines | ~151 |
+| 22:21 | Edited src/backend/ai/model_runtime.py | 7→7 lines | ~107 |
+| 22:21 | Edited src/tests/unit/core/test_settings.py | "KNOWLEDGE_L1_MODEL" → "KNOWLEDGE_RANKINGS_MODEL" | ~19 |
+| 22:21 | Edited src/scripts/knowledge_substances_build.py | KNOWLEDGE_L8_MODEL() → KNOWLEDGE_SUBSTANCES_MODEL() | ~113 |
+| 22:21 | Edited src/scripts/knowledge_substances_build.py | inline fix | ~14 |
+| 22:21 | Edited src/scripts/knowledge_microbes_build.py | KNOWLEDGE_L9_MODEL() → KNOWLEDGE_MICROBES_MODEL() | ~234 |
+| 22:21 | Edited src/scripts/knowledge_microbes_build.py | inline fix | ~13 |
+| 22:21 | Edited src/scripts/knowledge_microbes_build.py | "level 9 asks about the su" → "the microbes level asks a" | ~26 |
+| 22:21 | Edited src/scripts/knowledge_dossiers_build.py | 12→14 lines | ~315 |
+| 22:22 | Edited src/backend/ai/learning_control.py | 6→11 lines | ~64 |
+| 22:22 | Edited src/backend/ai/learning_control.py | expanded (+18 lines) | ~320 |
+| 22:22 | Edited src/backend/core/learning.py | modified hypotheses() | ~1432 |
+| 22:23 | Edited src/backend/core/learning.py | 2→3 lines | ~53 |
+| 22:23 | Edited src/backend/core/learning.py | modified level_languages() | ~175 |
+| 22:23 | Edited src/backend/core/learning.py | inline fix | ~15 |
+| 22:23 | Edited src/scripts/llm_host_agent.py | modified stopped() | ~433 |
+| 22:24 | Edited src/backend/ai/knowledge_view.py | expanded (+7 lines) | ~41 |
+| 22:24 | Edited src/backend/ai/knowledge_view.py | modified them() | ~145 |
+| 22:24 | Edited src/backend/ai/knowledge_view.py | 8→7 lines | ~155 |
+| 22:24 | Edited src/backend/ai/knowledge_view.py | 2→2 lines | ~22 |
+| 22:24 | Edited src/backend/ai/knowledge_view.py | 2→2 lines | ~23 |
+| 22:24 | Edited src/backend/ai/knowledge_view.py | expanded (+7 lines) | ~197 |
+| 22:25 | Edited src/backend/ai/model_runtime.py | 3→8 lines | ~118 |
+| 22:25 | Edited src/backend/ai/model_runtime.py | inline fix | ~25 |
+| 22:27 | Edited src/backend/resources/texts.ro.toml | 2→2 lines | ~31 |
+| 22:27 | Edited src/backend/ai/knowledge_dream_tribunal.py | modified tribunal() | ~137 |
+| 22:27 | Edited src/backend/resources/texts.ro.toml | 4→4 lines | ~65 |
+| 22:27 | Edited src/backend/ai/knowledge_dream_tribunal.py | 3→4 lines | ~98 |
+| 22:27 | Edited src/backend/resources/texts.en.toml | 2→2 lines | ~30 |
+| 22:27 | Edited src/backend/ai/knowledge_dream_tribunal.py | inline fix | ~27 |
+| 22:27 | Edited src/backend/resources/texts.en.toml | 4→4 lines | ~70 |
+| 22:27 | Edited src/backend/ai/knowledge_dream_tribunal.py | inline fix | ~11 |
+| 22:27 | Edited src/backend/ai/knowledge_dream_tribunal.py | modified count() | ~69 |
+| 22:27 | Edited src/backend/ai/knowledge_dream_tribunal.py | item() → links() | ~56 |
+| 22:27 | Edited src/backend/ai/knowledge_dream_tribunal.py | inline fix | ~29 |
+| 22:28 | Edited src/backend/resources/texts.ro.toml | "Rang întrebare L3 (Q): {r" → "Rang întrebare din fapte " | ~18 |
+| 22:28 | Edited src/backend/ai/knowledge_dream_tribunal.py | inline fix | ~29 |
+| 22:28 | Edited src/backend/resources/texts.ro.toml | "Compoziție (nivelul L8)" → "Compoziție" | ~10 |
+| 22:28 | Edited src/backend/ai/knowledge_dream_tribunal.py | "C3 (plan 2026-12-12): the" → "C3 (plan 2026-12-12): the" | ~28 |
+| 22:28 | Edited src/backend/ai/knowledge_dream_tribunal.py | 2→2 lines | ~20 |
+| 22:28 | Edited src/backend/resources/texts.ro.toml | "Cunoștințe nivelul L9" → "Microorganismele substanț" | ~16 |
+| 22:28 | Edited src/backend/ai/embedding_model.py | inline fix | ~8 |
+| 22:28 | Edited src/backend/ai/knowledge_dream_tribunal.py | 3→3 lines | ~68 |
+| 22:28 | Edited src/backend/resources/texts.ro.toml | inline fix | ~6 |
+| 22:28 | Edited src/backend/ai/herb_association_rules.py | inline fix | ~8 |
+| 22:28 | Edited src/backend/ai/knowledge_dream_tribunal.py | 2→2 lines | ~20 |
+| 22:28 | Edited src/backend/resources/texts.ro.toml | inline fix | ~7 |
+| 22:28 | Edited src/backend/ai/herb_condition_scores.py | inline fix | ~12 |
+| 22:28 | Edited src/backend/ai/herb_condition_scores.py | inline fix | ~11 |
+| 22:28 | Edited src/backend/ai/knowledge_dream_tribunal.py | 2→2 lines | ~14 |
+| 22:28 | Edited src/backend/resources/texts.ro.toml | "Atenționare (L2) pentru {" → "Atenționare (siguranță) p" | ~22 |
+| 22:28 | Edited src/backend/ai/knowledge_dream_tribunal.py | 3→3 lines | ~56 |
+| 22:28 | Edited src/backend/ai/herb_conditions.py | 2→2 lines | ~14 |
+| 22:28 | Edited src/backend/ai/knowledge_dream_tribunal.py | 3→3 lines | ~16 |
+| 22:28 | Edited src/backend/ai/herb_evidence.py | 2→2 lines | ~14 |
+| 22:28 | Edited src/backend/ai/herb_index_catalog.py | "Level 1" → "The rankings" | ~11 |
+| 22:28 | Edited src/backend/resources/texts.ro.toml | inline fix | ~34 |
+| 22:28 | Edited src/backend/ai/herb_positive_repository.py | inline fix | ~8 |
+| 22:28 | Edited src/backend/ai/herb_product_safety.py | inline fix | ~11 |
+| 22:28 | Created src/backend/migrations/111_learning_level_names.sql | — | ~4891 |
+| 22:28 | Edited src/backend/ai/herb_product_safety_repository.py | inline fix | ~8 |
+| 22:28 | Edited src/backend/ai/herb_product_safety_repository.py | inline fix | ~12 |
+| 22:28 | Edited src/backend/ai/herb_ranking.py | inline fix | ~12 |
+| 22:28 | Edited src/backend/resources/texts.ro.toml | 16→16 lines | ~168 |
+| 22:28 | Edited src/backend/ai/herb_safety.py | inline fix | ~11 |
+| 22:28 | Edited src/backend/resources/texts.ro.toml | 10→10 lines | ~145 |
+| 22:28 | Edited src/backend/ai/ingestion_control.py | inline fix | ~9 |
+| 22:28 | Edited src/backend/ai/knowledge_catalog_linker.py | "Linking the names level 3" → "Linking the names the fac" | ~13 |
+| 22:28 | Edited src/backend/ai/knowledge_dream_population.py | modified evolution() | ~108 |
+| 22:28 | Edited src/backend/ai/knowledge_cause_direction.py | inline fix | ~8 |
+| 22:28 | Edited src/backend/ai/knowledge_dream_population.py | inline fix | ~25 |
+| 22:28 | Edited src/backend/ai/knowledge_edges.py | inline fix | ~10 |
+| 22:28 | Edited src/backend/ai/knowledge_dream_population.py | 2→2 lines | ~36 |
+| 22:28 | Edited src/backend/ai/knowledge_edges.py | inline fix | ~7 |
+| 22:28 | Edited src/backend/ai/knowledge_dream_population.py | "Ipoteza L5 de modificat" → "Ipoteza de modificat" | ~18 |
+| 22:28 | Edited src/backend/ai/knowledge_quotes.py | inline fix | ~24 |
+| 22:29 | Edited src/backend/ai/knowledge_dream_population.py | 2→2 lines | ~31 |
+| 22:29 | Edited src/backend/ai/knowledge_relations.py | 1→2 lines | ~30 |
+| 22:29 | Edited src/backend/resources/texts.ro.toml | "citirea faptelor L3" → "citirea faptelor" | ~12 |
+| 22:29 | Edited src/backend/ai/knowledge_dream_population.py | modified temperature() | ~137 |
+| 22:29 | Edited src/backend/ai/knowledge_relations.py | 2→2 lines | ~24 |
+| 22:29 | Edited src/backend/resources/texts.ro.toml | "citirea dosarelor L4" → "citirea dosarelor" | ~14 |
+| 22:29 | Edited src/backend/ai/knowledge_text.py | inline fix | ~24 |
+| 22:29 | Edited src/backend/resources/texts.ro.toml | "regulile din graful L3" → "regulile din graful fapte" | ~15 |
+| 22:29 | Edited src/backend/ai/knowledge_microbes.py | inline fix | ~12 |
+| 22:29 | Edited src/backend/resources/texts.ro.toml | "validarea grafului L3 și " → "validarea grafului faptel" | ~23 |
+| 22:29 | Edited src/backend/ai/knowledge_microbes.py | inline fix | ~14 |
+| 22:29 | Edited src/backend/resources/texts.ro.toml | "graful L3, co-mențiunile " → "graful faptelor, co-menți" | ~19 |
+| 22:29 | Edited src/backend/resources/texts.ro.toml | 2→2 lines | ~91 |
+| 22:29 | Edited src/backend/resources/texts.ro.toml | inline fix | ~20 |
+| 22:29 | Edited src/backend/resources/texts.ro.toml | inline fix | ~19 |
+| 22:29 | Edited src/backend/resources/texts.ro.toml | "Schimbări în index față d" → "Schimbări în index față d" | ~21 |
+| 22:29 | Edited src/backend/resources/texts.ro.toml | inline fix | ~39 |
+| 22:29 | Edited src/backend/ai/knowledge_dreams.py | 9→10 lines | ~221 |
+| 22:29 | Edited src/backend/resources/texts.ro.toml | inline fix | ~7 |
+| 22:29 | Edited src/backend/ai/knowledge_dreams.py | 2→2 lines | ~48 |
+| 22:29 | Edited src/backend/resources/texts.ro.toml | inline fix | ~8 |
+| 22:29 | Edited src/backend/ai/knowledge_dreams.py | 7→9 lines | ~162 |
+| 22:29 | Edited src/backend/resources/texts.ro.toml | inline fix | ~8 |
+| 22:29 | Edited src/backend/ai/knowledge_dreams.py | 2→2 lines | ~33 |
+| 22:29 | Edited src/backend/resources/texts.ro.toml | inline fix | ~7 |
+| 22:29 | Edited src/backend/ai/knowledge_dreams.py | inline fix | ~17 |
+| 22:29 | Edited src/backend/resources/texts.ro.toml | inline fix | ~8 |
+| 22:29 | Edited src/backend/ai/knowledge_dreams.py | 3→5 lines | ~97 |
+| 22:29 | Edited src/backend/resources/texts.ro.toml | inline fix | ~8 |
+| 22:29 | Edited src/backend/ai/knowledge_dreams.py | 1→2 lines | ~33 |
+| 22:29 | Edited src/backend/ai/pubchem_effects.py | inline fix | ~15 |
+| 22:29 | Edited src/backend/resources/texts.ro.toml | inline fix | ~7 |
+| 22:30 | Edited src/backend/ai/pubchem_repository.py | "Level 9" → "The microbes level" | ~12 |
+| 22:30 | Edited src/backend/ai/knowledge_dreams.py | 10→10 lines | ~161 |
+| 22:30 | Edited src/backend/resources/texts.ro.toml | inline fix | ~8 |
+| 22:30 | Edited src/backend/ai/pubmed_evidence.py | "The PubMed evidence of le" → "The PubMed evidence of th" | ~15 |
+| 22:30 | Edited src/backend/ai/knowledge_dreams.py | inline fix | ~16 |
+| 22:30 | Edited src/backend/resources/texts.ro.toml | inline fix | ~9 |
+| 22:30 | Edited src/backend/ai/pubmed_evidence.py | inline fix | ~17 |
+| 22:30 | Edited src/backend/resources/texts.ro.toml | inline fix | ~8 |
+| 22:30 | Edited src/backend/ai/retrieval.py | inline fix | ~15 |
+| 22:30 | Edited src/backend/ai/retrieval.py | inline fix | ~8 |
+| 22:30 | Edited src/backend/ai/search_formula_repository.py | inline fix | ~10 |
+| 22:30 | Edited src/backend/config.py | inline fix | ~14 |
+| 22:30 | Edited src/backend/resources/texts.ro.toml | "apoi L7 până la oprire" → "apoi visele până la oprir" | ~15 |
+| 22:30 | Edited src/backend/core/errors.py | inline fix | ~17 |
+| 22:30 | Edited src/backend/resources/texts.ro.toml | inline fix | ~24 |
+| 22:30 | Edited src/backend/resources/texts.ro.toml | inline fix | ~12 |
+| 22:30 | Edited src/backend/core/excerpts.py | inline fix | ~11 |
+| 22:30 | Edited src/backend/resources/texts.ro.toml | inline fix | ~8 |
+| 22:30 | Edited src/backend/core/herb_categories.py | inline fix | ~10 |
+| 22:30 | Edited src/backend/core/language.py | inline fix | ~6 |
+| 22:30 | Edited src/backend/core/operation_context.py | inline fix | ~7 |
+| 22:30 | Edited src/backend/ai/knowledge_dreams.py | 3→3 lines | ~54 |
+| 22:30 | Edited src/backend/core/report_metrics.py | inline fix | ~13 |
+| 22:30 | Edited src/backend/ai/knowledge_dreams.py | 2→2 lines | ~48 |
+| 22:30 | Edited src/backend/core/score_formula.py | inline fix | ~14 |
+| 22:30 | Edited src/backend/ai/knowledge_dreams.py | "Termenul rar comun (L1)" → "Termenul rar comun" | ~19 |
+| 22:30 | Edited src/backend/integrations/ncbi.py | inline fix | ~15 |
+| 22:30 | Edited src/backend/ai/knowledge_dreams.py | 4→4 lines | ~66 |
+| 22:30 | Edited src/backend/integrations/ncbi.py | inline fix | ~10 |
+| 22:30 | Edited src/backend/ai/knowledge_dreams.py | "Ipoteza L4 de modificat" → "Ipoteza de modificat" | ~21 |
+| 22:30 | Edited src/backend/integrations/pubchem.py | inline fix | ~15 |
+| 22:30 | Edited src/backend/ai/knowledge_dreams.py | 2→2 lines | ~39 |
+| 22:30 | Edited src/backend/persistence/learning_status.py | inline fix | ~11 |
+| 22:30 | Edited src/backend/ai/knowledge_dreams.py | modified and() | ~133 |
+| 22:30 | Edited src/backend/resources/texts.ro.toml | "Alte produse, doar din fa" → "Alte produse, doar din fa" | ~11 |
+| 22:30 | Edited src/backend/persistence/learning_status.py | inline fix | ~8 |
+| 22:30 | Edited src/backend/ai/knowledge_dreams.py | 3→3 lines | ~51 |
+| 22:30 | Edited src/backend/resources/texts.ro.toml | inline fix | ~14 |
+| 22:30 | Edited src/backend/web/dependencies.py | inline fix | ~26 |
+| 22:30 | Edited src/backend/ai/knowledge_dreams.py | 9→9 lines | ~125 |
+| 22:30 | Edited src/backend/resources/texts.ro.toml | "Alte utilizări, din fapte" → "Alte utilizări, din fapte" | ~10 |
+| 22:30 | Edited src/backend/web/dependencies.py | inline fix | ~18 |
+| 22:30 | Edited src/backend/ai/knowledge_dreams.py | "Fapte L1 despre {name(key" → "Fapte despre {name(key)}" | ~26 |
+| 22:30 | Edited src/backend/resources/texts.ro.toml | "Fragmente cu mențiuni fav" → "Fragmente cu mențiuni fav" | ~17 |
+| 22:31 | Edited src/backend/ai/knowledge_dreams.py | _l4_blocks() → _link_blocks() | ~156 |
+| 22:31 | Edited src/backend/resources/texts.ro.toml | inline fix | ~8 |
+| 22:31 | Edited src/backend/ai/knowledge_dreams.py | 3→3 lines | ~83 |
+| 22:31 | Edited src/backend/resources/texts.ro.toml | inline fix | ~8 |
+| 22:31 | Edited src/backend/resources/texts.ro.toml | inline fix | ~8 |
+| 22:31 | Edited src/backend/resources/texts.ro.toml | inline fix | ~10 |
+| 22:31 | Edited src/backend/resources/texts.ro.toml | inline fix | ~9 |
+| 22:31 | Edited src/backend/ai/knowledge_dreams.py | "A piece of a level-0 frag" → "A piece of an index fragm" | ~27 |
+| 22:31 | Edited src/backend/resources/texts.ro.toml | inline fix | ~11 |
+| 22:31 | Edited src/backend/ai/knowledge_dreams.py | inline fix | ~16 |
+| 22:31 | Edited src/backend/resources/texts.ro.toml | inline fix | ~10 |
+| 22:31 | Edited src/backend/resources/texts.ro.toml | inline fix | ~10 |
+| 22:31 | Edited src/backend/resources/texts.ro.toml | inline fix | ~8 |
+| 22:31 | Edited src/backend/resources/texts.ro.toml | inline fix | ~8 |
+| 22:31 | Edited src/backend/resources/texts.ro.toml | inline fix | ~9 |
+| 22:31 | Edited src/backend/resources/texts.ro.toml | inline fix | ~8 |
+| 22:31 | Edited src/backend/resources/texts.ro.toml | inline fix | ~8 |
+| 22:31 | Edited src/backend/resources/texts.ro.toml | inline fix | ~6 |
+| 22:31 | Edited src/backend/ai/herb_substance_repository.py | inline fix | ~12 |
+| 22:31 | Edited src/backend/ai/herb_substance_repository.py | inline fix | ~15 |
+| 22:31 | Edited src/backend/ai/herb_substance_repository.py | inline fix | ~13 |
+| 22:31 | Edited src/backend/ai/herb_substance_repository.py | inline fix | ~21 |
+| 22:32 | Edited src/backend/ai/herb_substance_view.py | inline fix | ~16 |
+| 22:32 | Edited src/backend/ai/herb_substance_view.py | inline fix | ~19 |
+| 22:32 | Edited src/backend/resources/texts.ro.toml | "Am identificat afecțiunea" → "Am identificat afecțiunea" | ~11 |
+| 22:32 | Edited src/backend/ai/herb_substance_view.py | inline fix | ~21 |
+| 22:32 | Edited src/backend/resources/texts.ro.toml | inline fix | ~11 |
+| 22:32 | Edited src/backend/ai/herb_substance_view.py | inline fix | ~19 |
+| 22:32 | Edited src/backend/resources/texts.ro.toml | "Nu există încă substanțe " → "Nu există încă substanțe " | ~10 |
+| 22:32 | Edited src/scripts/knowledge_dreams_build.py | 6→7 lines | ~130 |
+| 22:32 | Edited src/backend/ai/herb_substance_view.py | inline fix | ~19 |
+| 22:32 | Edited src/backend/resources/texts.ro.toml | "Formula are nevoie de niv" → "Formula are nevoie de sub" | ~32 |
+| 22:32 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~23 |
+| 22:32 | Edited src/backend/ai/herb_substance_view.py | 2→2 lines | ~28 |
+| 22:32 | Edited src/backend/resources/texts.ro.toml | inline fix | ~20 |
+| 22:32 | Edited src/scripts/knowledge_dreams_build.py | 1→2 lines | ~30 |
+| 22:32 | Edited src/backend/ai/herb_substance_view.py | inline fix | ~23 |
+| 22:32 | Edited src/backend/resources/texts.ro.toml | inline fix | ~14 |
+| 22:32 | Edited src/scripts/knowledge_dreams_build.py | 2→2 lines | ~24 |
+| 22:32 | Edited src/backend/resources/texts.ro.toml | "Formula are nevoie de tre" → "Formula are nevoie de tre" | ~40 |
+| 22:32 | Edited src/backend/ai/herb_substance_view.py | inline fix | ~18 |
+| 22:32 | Edited src/scripts/knowledge_dreams_build.py | 3→3 lines | ~45 |
+| 22:32 | Edited src/backend/resources/texts.ro.toml | inline fix | ~21 |
+| 22:32 | Edited src/backend/ai/herb_substance_view.py | inline fix | ~14 |
+| 22:32 | Edited src/scripts/knowledge_dreams_build.py | 3→3 lines | ~53 |
+| 22:32 | Edited src/backend/ai/herb_substance_view.py | inline fix | ~15 |
+| 22:32 | Edited src/backend/resources/texts.ro.toml | "### Ce spun cărțile (nive" → "### Ce spun cărțile (fapt" | ~17 |
+| 22:32 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~27 |
+| 22:32 | Edited src/backend/resources/texts.ro.toml | "Pentru surse scrie „nivel" → "Pentru surse scrie „nivel" | ~23 |
+| 22:32 | Edited src/backend/ai/herb_substances.py | inline fix | ~19 |
+| 22:32 | Edited src/scripts/knowledge_dreams_build.py | 2→2 lines | ~21 |
+| 22:32 | Edited src/backend/resources/texts.ro.toml | "### Nivelul 6" → "### Conexiuni și ipoteze" | ~15 |
+| 22:32 | Edited src/backend/ai/herb_substances.py | inline fix | ~10 |
+| 22:32 | Edited src/scripts/knowledge_dreams_build.py | 3→3 lines | ~19 |
+| 22:32 | Edited src/backend/resources/texts.ro.toml | inline fix | ~38 |
+| 22:32 | Edited src/backend/ai/herb_substances.py | inline fix | ~14 |
+| 22:32 | Edited src/scripts/knowledge_dreams_build.py | 2→2 lines | ~23 |
+| 22:32 | Edited src/backend/resources/texts.ro.toml | "Nivelul L8: substanțele b" → "Substanțele bioactive ale" | ~11 |
+| 22:32 | Edited src/scripts/knowledge_dreams_build.py | 3→3 lines | ~26 |
+| 22:32 | Edited src/backend/resources/texts.ro.toml | inline fix | ~12 |
+| 22:32 | Edited src/scripts/knowledge_dreams_build.py | 6→7 lines | ~80 |
+| 22:32 | Edited src/backend/resources/texts.ro.toml | "Compoziția produsului {na" → "Compoziția produsului {na" | ~8 |
+| 22:32 | Edited src/scripts/knowledge_dreams_build.py | modified them() | ~74 |
+| 22:32 | Edited src/backend/resources/texts.ro.toml | "Nivelul L8 nu are date de" → "Nu am substanțe despre {n" | ~9 |
+| 22:32 | Edited src/scripts/knowledge_dreams_build.py | 2→2 lines | ~20 |
+| 22:32 | Edited src/backend/resources/texts.ro.toml | "Sursele nu sunt de acord " → "Sursele nu sunt de acord " | ~17 |
+| 22:32 | Edited src/scripts/knowledge_dreams_build.py | 4→4 lines | ~106 |
+| 22:32 | Edited src/backend/resources/texts.ro.toml | inline fix | ~14 |
+| 22:32 | Edited src/scripts/knowledge_dreams_build.py | "knowledge_dreams_kge_unav" → "knowledge_dreams_kge_unav" | ~16 |
+| 22:32 | Edited src/backend/ai/herb_substances.py | 2→2 lines | ~48 |
+| 22:32 | Edited src/backend/ai/herb_substance_view.py | modified run() | ~42 |
+| 22:32 | Edited src/backend/ai/herb_substance_repository.py | modified storage() | ~39 |
+| 22:33 | Edited src/backend/resources/texts.ro.toml | inline fix | ~11 |
+| 22:33 | Edited src/backend/resources/texts.ro.toml | inline fix | ~11 |
+| 22:33 | Edited src/backend/resources/texts.ro.toml | inline fix | ~11 |
+| 22:33 | Edited src/backend/ai/knowledge_consolidation.py | inline fix | ~10 |
+| 22:33 | Edited src/backend/resources/texts.ro.toml | inline fix | ~10 |
+| 22:33 | Edited src/backend/ai/knowledge_consolidation.py | modified out() | ~36 |
+| 22:33 | Edited src/backend/resources/texts.ro.toml | inline fix | ~11 |
+| 22:33 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~27 |
+| 22:33 | Edited src/backend/ai/knowledge_consolidation.py | 2→2 lines | ~34 |
+| 22:33 | Edited src/backend/resources/texts.ro.toml | "Nivelul L7, {lang}: scoru" → "Visele, {lang}: scorurile" | ~50 |
+| 22:33 | Edited src/scripts/knowledge_dreams_build.py | modified coherent_levels() | ~536 |
+| 22:33 | Edited src/backend/ai/knowledge_consolidation.py | inline fix | ~17 |
+| 22:33 | Edited src/backend/resources/texts.ro.toml | inline fix | ~11 |
+| 22:33 | Edited src/scripts/knowledge_dreams_build.py | build_level_five() → build_dreams() | ~304 |
+| 22:33 | Edited src/backend/ai/knowledge_consolidation.py | inline fix | ~13 |
+| 22:33 | Edited src/backend/resources/texts.ro.toml | "Nivelul L6, {lang}: {coun" → "Conexiunile, {lang}: {cou" | ~42 |
+| 22:33 | Edited src/scripts/knowledge_dreams_build.py | 17→17 lines | ~218 |
+| 22:33 | Edited src/backend/ai/knowledge_consolidation.py | inline fix | ~12 |
+| 22:33 | Edited src/backend/resources/texts.ro.toml | inline fix | ~12 |
+| 22:33 | Edited src/backend/ai/knowledge_consolidation.py | inline fix | ~20 |
+| 22:33 | Edited src/backend/resources/texts.ro.toml | inline fix | ~13 |
+| 22:33 | Edited src/backend/ai/knowledge_consolidation.py | inline fix | ~11 |
+| 22:33 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~16 |
+| 22:33 | Edited src/scripts/knowledge_dreams_build.py | 2→3 lines | ~63 |
+| 22:33 | Edited src/backend/resources/texts.ro.toml | inline fix | ~11 |
+| 22:33 | Edited src/backend/ai/knowledge_facts.py | inline fix | ~16 |
+| 22:33 | Edited src/backend/resources/texts.en.toml | "L3 question rank (Q): {ra" → "Facts question rank (Q): " | ~16 |
+| 22:33 | Edited src/backend/ai/knowledge_facts.py | modified model() | ~62 |
+| 22:34 | Edited src/backend/ai/knowledge_facts.py | inline fix | ~12 |
+| 22:34 | Edited src/backend/resources/texts.en.toml | "Composition (level L8)" → "Composition" | ~11 |
+| 22:34 | Edited src/backend/ai/knowledge_index_levels.py | modified with() | ~35 |
+| 22:34 | Edited src/backend/resources/texts.en.toml | "Level L9 knowledge" → "The substances" | ~16 |
+| 22:34 | Edited src/backend/resources/texts.en.toml | inline fix | ~6 |
+| 22:34 | Edited src/backend/ai/knowledge_index_levels.py | inline fix | ~10 |
+| 22:34 | Edited src/scripts/knowledge_dreams_build.py | 3→3 lines | ~51 |
+| 22:34 | Edited src/backend/ai/knowledge_index_levels.py | inline fix | ~12 |
+| 22:34 | Edited src/backend/resources/texts.en.toml | inline fix | ~7 |
+| 22:34 | Edited src/scripts/knowledge_dreams_build.py | 3→3 lines | ~50 |
+| 22:34 | Edited src/backend/ai/knowledge_index_levels.py | inline fix | ~18 |
+| 22:34 | Edited src/backend/resources/texts.en.toml | "Warning (L2) for {product" → "Warning (safety) for {pro" | ~19 |
+| 22:34 | Edited src/scripts/knowledge_dreams_build.py | 3→3 lines | ~52 |
+| 22:34 | Edited src/backend/ai/knowledge_index_levels.py | inline fix | ~16 |
+| 22:34 | Edited src/backend/resources/texts.en.toml | inline fix | ~33 |
+| 22:34 | Edited src/scripts/knowledge_dreams_build.py | 2→2 lines | ~13 |
+| 22:34 | Edited src/scripts/knowledge_dreams_build.py | "l5_epoch_published:{epoch" → "dreams_epoch_published:{e" | ~17 |
+| 22:34 | Edited src/scripts/knowledge_dreams_build.py | 2→2 lines | ~11 |
+| 22:34 | Edited src/scripts/knowledge_dreams_build.py | "l5_saturated:{epoch.run_i" → "dreams_saturated:{epoch.r" | ~16 |
+| 22:34 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~11 |
+| 22:34 | Edited src/backend/ai/microbe_formula.py | inline fix | ~25 |
+| 22:34 | Edited src/scripts/knowledge_dreams_build.py | 1→2 lines | ~32 |
+| 22:34 | Edited src/backend/ai/microbe_formula.py | inline fix | ~17 |
+| 22:34 | Edited src/scripts/knowledge_dreams_build.py | 1→3 lines | ~41 |
+| 22:34 | Edited src/backend/ai/microbe_formula.py | inline fix | ~23 |
+| 22:34 | Edited src/scripts/knowledge_dreams_build.py | "FAPT L3" → "FAPT" | ~14 |
+| 22:34 | Edited src/backend/ai/microbe_formula.py | inline fix | ~13 |
+| 22:34 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~28 |
+| 22:34 | Edited src/backend/resources/texts.en.toml | 16→16 lines | ~171 |
+| 22:34 | Edited src/backend/ai/microbe_formula.py | inline fix | ~17 |
+| 22:34 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~10 |
+| 22:34 | Edited src/backend/resources/texts.en.toml | 10→10 lines | ~143 |
+| 22:34 | Edited src/backend/ai/microbe_formula.py | inline fix | ~12 |
+| 22:34 | Edited src/backend/resources/texts.en.toml | "reading the L3 facts" → "reading the facts" | ~13 |
+| 22:34 | Edited src/scripts/knowledge_dreams_build.py | inline fix | ~13 |
+| 22:34 | Edited src/scripts/knowledge_dreams_build.py | "published L7 run {run_id}" → "published dreams run {run" | ~17 |
+| 22:34 | Edited src/backend/resources/texts.en.toml | "reading the L4 dossiers" → "reading the dossiers" | ~14 |
+| 22:34 | Edited src/backend/resources/texts.en.toml | "the rules of the L3 graph" → "the rules of the facts" | ~15 |
+| 22:34 | Edited src/scripts/knowledge_dreams_build.py | "Level 7: publish a review" → "The dreams: publish a rev" | ~15 |
+| 22:34 | Edited src/backend/resources/texts.en.toml | "validating the L3 graph a" → "validating the facts" | ~23 |
+| 22:34 | Edited src/backend/resources/texts.en.toml | "the L3 graph, the co-ment" → "the facts" | ~21 |
+| 22:34 | Edited src/backend/resources/texts.en.toml | "L6 waits: not enough GPU " → "The links wait: not enoug" | ~20 |
+| 22:34 | Edited src/backend/resources/texts.en.toml | inline fix | ~14 |
+| 22:35 | Edited src/backend/resources/texts.en.toml | inline fix | ~19 |
+| 22:35 | Edited src/backend/resources/texts.en.toml | inline fix | ~17 |
+| 22:35 | Edited src/backend/resources/texts.en.toml | "Index changes since the p" → "Index changes since the p" | ~20 |
+| 22:35 | Edited src/scripts/knowledge_dreams_flow.py | modified dreams() | ~94 |
+| 22:35 | Edited src/scripts/knowledge_dreams_flow.py | inline fix | ~9 |
+| 22:35 | Edited src/scripts/knowledge_dreams_flow.py | 3→3 lines | ~68 |
+| 22:35 | Edited src/scripts/knowledge_dreams_flow.py | inline fix | ~29 |
+| 22:35 | Edited src/scripts/knowledge_dreams_flow.py | inline fix | ~26 |
+| 22:35 | Edited src/scripts/knowledge_dreams_flow.py | "in_l4" → "in_links" | ~11 |
+| 22:35 | Edited src/backend/resources/texts.en.toml | inline fix | ~36 |
+| 22:35 | Edited src/scripts/knowledge_dreams_flow.py | 1→5 lines | ~45 |
+| 22:35 | Edited src/backend/ai/substance_microbe_repository.py | modified storage() | ~87 |
+| 22:35 | Edited src/backend/resources/texts.en.toml | inline fix | ~7 |
+| 22:35 | Edited src/backend/ai/substance_microbe_repository.py | inline fix | ~14 |
+| 22:35 | Edited src/backend/resources/texts.en.toml | inline fix | ~8 |
+| 22:35 | Edited src/backend/ai/substance_microbe_repository.py | "A substance of level 8 an" → "A published substance and" | ~28 |
+| 22:35 | Edited src/backend/resources/texts.en.toml | inline fix | ~8 |
+| 22:35 | Edited src/backend/ai/substance_microbe_repository.py | inline fix | ~16 |
+| 22:35 | Edited src/backend/resources/texts.en.toml | inline fix | ~7 |
+| 22:35 | Edited src/backend/ai/substance_microbe_repository.py | inline fix | ~20 |
+| 22:35 | Edited src/backend/resources/texts.en.toml | inline fix | ~8 |
+| 22:35 | Edited src/backend/ai/substance_microbe_repository.py | 2→2 lines | ~51 |
+| 22:35 | Edited src/backend/resources/texts.en.toml | inline fix | ~8 |
+| 22:35 | Edited src/backend/resources/texts.en.toml | inline fix | ~7 |
+| 22:35 | Edited src/backend/ai/substance_microbe_repository.py | inline fix | ~18 |
+| 22:35 | Edited src/backend/resources/texts.en.toml | inline fix | ~8 |
+| 22:35 | Edited src/backend/ai/substance_microbe_repository.py | inline fix | ~27 |
+| 22:35 | Edited src/backend/resources/texts.en.toml | inline fix | ~9 |
+| 22:35 | Edited src/backend/ai/substance_microbe_repository.py | inline fix | ~16 |
+| 22:36 | Edited src/backend/ai/substance_microbe_view.py | inline fix | ~29 |
+| 22:36 | Edited src/backend/resources/texts.en.toml | inline fix | ~8 |
+| 22:36 | Edited src/backend/resources/texts.en.toml | "then L7 until stopped" → "then the dreams until sto" | ~16 |
+| 22:36 | Edited src/backend/ai/substance_microbe_view.py | inline fix | ~18 |
+| 22:36 | Edited src/backend/ai/substance_microbe_view.py | inline fix | ~11 |
+| 22:36 | Edited src/backend/resources/texts.en.toml | "s order, and L7 stays las" → "s order, and the dreams s" | ~26 |
+| 22:36 | Edited src/backend/resources/texts.en.toml | "What picks level 6" → "What picks the links" | ~12 |
+| 22:36 | Edited src/backend/ai/substance_microbe_view.py | inline fix | ~17 |
+| 22:36 | Edited src/backend/resources/texts.en.toml | inline fix | ~9 |
+| 22:36 | Edited src/backend/ai/substance_microbe_view.py | inline fix | ~14 |
+| 22:36 | Edited src/backend/resources/texts.en.toml | "Other products, from the " → "Other products, from the " | ~13 |
+| 22:36 | Edited src/backend/ai/substance_microbes.py | 9→10 lines | ~210 |
+| 22:36 | Edited src/backend/resources/texts.en.toml | inline fix | ~14 |
+| 22:36 | Edited src/backend/ai/substance_microbes.py | 2→2 lines | ~41 |
+| 22:36 | Edited src/backend/resources/texts.en.toml | "Other uses, from the L3 f" → "Other uses, from the fact" | ~11 |
+| 22:36 | Edited src/backend/ai/substance_microbes.py | inline fix | ~20 |
+| 22:36 | Edited src/backend/resources/texts.en.toml | "Fragments with recommenda" → "Fragments with recommenda" | ~17 |
+| 22:36 | Edited src/backend/ai/substance_microbes.py | 2→2 lines | ~46 |
+| 22:36 | Edited src/backend/resources/texts.en.toml | inline fix | ~6 |
+| 22:36 | Edited src/backend/resources/texts.en.toml | inline fix | ~8 |
+| 22:36 | Edited src/scripts/knowledge_links_build.py | inline fix | ~3 |
+| 22:36 | Edited src/scripts/knowledge_links_build.py | inline fix | ~3 |
+| 22:36 | Edited src/scripts/knowledge_links_build.py | inline fix | ~28 |
+| 22:36 | Edited src/scripts/knowledge_links_build.py | inline fix | ~17 |
+| 22:36 | Edited src/scripts/knowledge_links_build.py | inline fix | ~30 |
+| 22:36 | Edited src/scripts/knowledge_links_build.py | 3→3 lines | ~74 |
+| 22:36 | Edited src/backend/ai/substance_microbe_view.py | 2→2 lines | ~55 |
+| 22:36 | Edited src/scripts/knowledge_links_build.py | 1→2 lines | ~32 |
+| 22:36 | Edited src/backend/ai/substance_microbe_view.py | modified substances() | ~37 |
+| 22:36 | Edited src/scripts/knowledge_links_build.py | inline fix | ~25 |
+| 22:36 | Edited src/scripts/knowledge_links_build.py | inline fix | ~29 |
+| 22:36 | Edited src/scripts/knowledge_links_build.py | "# L4 sample (E11c), {lang" → "# Links sample (E11c), {l" | ~17 |
+| 22:37 | Edited src/scripts/knowledge_links_build.py | modified hypotheses() | ~33 |
+| 22:37 | Edited src/backend/resources/texts.en.toml | inline fix | ~8 |
+| 22:37 | Edited src/scripts/knowledge_links_build.py | inline fix | ~24 |
+| 22:37 | Edited src/backend/ai/learning_control.py | inline fix | ~21 |
+| 22:37 | Edited src/backend/resources/texts.en.toml | inline fix | ~10 |
+| 22:37 | Edited src/scripts/knowledge_links_build.py | "s cache key: level 7 read" → "s cache key: the dreams r" | ~27 |
+| 22:37 | Edited src/backend/ai/learning_control.py | 2→2 lines | ~41 |
+| 22:37 | Edited src/backend/resources/texts.en.toml | inline fix | ~9 |
+| 22:37 | Edited src/scripts/knowledge_links_build.py | inline fix | ~5 |
+| 22:37 | Edited src/backend/resources/texts.en.toml | inline fix | ~11 |
+| 22:37 | Edited src/backend/ai/learning_control.py | 1→2 lines | ~39 |
+| 22:37 | Edited src/scripts/knowledge_links_build.py | 12→12 lines | ~177 |
+| 22:37 | Edited src/backend/ai/learning_control.py | inline fix | ~16 |
+| 22:37 | Edited src/backend/resources/texts.en.toml | inline fix | ~10 |
+| 22:37 | Edited src/backend/resources/texts.en.toml | inline fix | ~10 |
+| 22:37 | Edited src/backend/ai/learning_control.py | inline fix | ~23 |
+| 22:37 | Edited src/backend/ai/learning_control.py | inline fix | ~12 |
+| 22:37 | Edited src/backend/resources/texts.en.toml | inline fix | ~8 |
+| 22:37 | Edited src/scripts/knowledge_links_build.py | inline fix | ~28 |
+| 22:37 | Edited src/backend/ai/model_runtime.py | inline fix | ~11 |
+| 22:37 | Edited src/backend/resources/texts.en.toml | inline fix | ~8 |
+| 22:37 | Edited src/scripts/knowledge_links_build.py | inline fix | ~16 |
+| 22:37 | Edited src/backend/ai/model_runtime.py | inline fix | ~15 |
+| 22:37 | Edited src/backend/resources/texts.en.toml | inline fix | ~9 |
+| 22:37 | Edited src/backend/ai/model_runtime.py | inline fix | ~9 |
+| 22:37 | Edited src/backend/resources/texts.en.toml | inline fix | ~8 |
+| 22:37 | Edited src/backend/resources/texts.en.toml | inline fix | ~8 |
+| 22:37 | Edited src/backend/ai/model_runtime.py | inline fix | ~13 |
+| 22:37 | Edited src/backend/resources/texts.en.toml | inline fix | ~6 |
+| 22:37 | Edited src/backend/ai/model_runtime.py | inline fix | ~15 |
+| 22:37 | Edited src/scripts/knowledge_links_carry.py | "An item of the published " → "An item of the published " | ~22 |
+| 22:37 | Edited src/backend/resources/texts.en.toml | "I identified the conditio" → "I identified the conditio" | ~13 |
+| 22:37 | Edited src/scripts/knowledge_links_carry.py | 2→2 lines | ~58 |
+| 22:37 | Edited src/backend/resources/texts.en.toml | inline fix | ~11 |
+| 22:37 | Edited src/scripts/knowledge_links_carry.py | 1→2 lines | ~33 |
+| 22:37 | Edited src/backend/resources/texts.en.toml | "There are no substances i" → "There are no published su" | ~11 |
+| 22:37 | Edited src/backend/resources/texts.en.toml | "The formula needs levels " → "The formula needs the sub" | ~29 |
+| 22:37 | Edited src/backend/resources/texts.en.toml | inline fix | ~19 |
+| 22:37 | Edited src/backend/resources/texts.en.toml | inline fix | ~12 |
+| 22:37 | Edited src/backend/resources/texts.en.toml | "The formula needs level L" → "The formula needs the mic" | ~34 |
+| 22:37 | Edited src/backend/resources/texts.en.toml | inline fix | ~20 |
+| 22:38 | Edited src/backend/resources/texts.en.toml | "### What the books say (l" → "### What the books say (t" | ~18 |
+| 22:38 | Edited src/backend/resources/texts.en.toml | "For the sources write “le" → "For the sources write “fa" | ~23 |
+| 22:38 | Edited src/backend/resources/texts.en.toml | "### Level 6" → "### Connections and hypot" | ~17 |
+| 22:38 | Edited src/backend/resources/texts.en.toml | inline fix | ~40 |
+| 22:38 | Edited src/backend/resources/texts.en.toml | "Level L8: the products" → "The products" | ~10 |
+| 22:38 | Edited src/backend/resources/texts.en.toml | inline fix | ~13 |
+| 22:38 | Edited src/backend/resources/texts.en.toml | "Composition of {name} (le" → "Composition of {name}" | ~7 |
+| 22:38 | Edited src/backend/resources/texts.en.toml | "Level L8 has no data abou" → "I have no substances for " | ~10 |
+| 22:38 | Edited src/backend/resources/texts.en.toml | inline fix | ~11 |
+| 22:38 | Edited src/backend/resources/texts.en.toml | inline fix | ~15 |
+| 22:38 | Edited src/backend/resources/texts.en.toml | inline fix | ~12 |
+| 22:38 | Edited src/backend/resources/texts.en.toml | inline fix | ~12 |
+| 22:38 | Edited src/backend/ai/knowledge_links.py | modified chains() | ~207 |
+| 22:38 | Edited src/backend/resources/texts.en.toml | inline fix | ~12 |
+| 22:38 | Edited src/backend/ai/knowledge_links.py | 2→2 lines | ~50 |
+| 22:38 | Edited src/backend/resources/texts.en.toml | inline fix | ~11 |
+| 22:38 | Edited src/backend/ai/knowledge_links.py | inline fix | ~19 |
+| 22:38 | Edited src/backend/resources/texts.en.toml | inline fix | ~12 |
+| 22:38 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~27 |
+| 22:38 | Edited src/backend/ai/knowledge_links.py | inline fix | ~24 |
+| 22:38 | Edited src/backend/resources/texts.en.toml | "Level L7, {lang}: the KGE" → "The dreams, {lang}: the K" | ~54 |
+| 22:38 | Edited src/backend/ai/knowledge_links.py | inline fix | ~16 |
+| 22:38 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~23 |
+| 22:38 | Edited src/backend/resources/texts.en.toml | inline fix | ~12 |
+| 22:38 | Edited src/backend/ai/knowledge_links.py | inline fix | ~23 |
+| 22:38 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~10 |
+| 22:38 | Edited src/backend/resources/texts.en.toml | "Level L6, {lang}: {count}" → "The links, {lang}: {count" | ~41 |
+| 22:38 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~16 |
+| 22:38 | Edited src/backend/ai/knowledge_links.py | inline fix | ~28 |
+| 22:38 | Edited src/backend/resources/texts.en.toml | inline fix | ~11 |
+| 22:38 | Edited src/backend/ai/knowledge_repository.py | fragment() → facts() | ~47 |
+| 22:38 | Edited src/backend/ai/knowledge_links.py | inline fix | ~18 |
+| 22:38 | Edited src/backend/resources/texts.en.toml | inline fix | ~12 |
+| 22:38 | Edited src/backend/ai/knowledge_links.py | inline fix | ~28 |
+| 22:38 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~16 |
+| 22:39 | Edited src/backend/ai/knowledge_links.py | 2→4 lines | ~68 |
+| 22:39 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~16 |
+| 22:39 | Edited src/backend/ai/knowledge_links.py | modified append() | ~58 |
+| 22:39 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~20 |
+| 22:39 | Edited src/backend/ai/knowledge_repository.py | 2→2 lines | ~18 |
+| 22:39 | Edited src/backend/ai/knowledge_links.py | inline fix | ~27 |
+| 22:39 | Edited src/backend/ai/knowledge_links.py | 4→4 lines | ~42 |
+| 22:39 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~21 |
+| 22:39 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~19 |
+| 22:39 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~27 |
+| 22:39 | Edited src/backend/resources/texts.en.toml | inline fix | ~11 |
+| 22:39 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~16 |
+| 22:39 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~13 |
+| 22:39 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~26 |
+| 22:39 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~19 |
+| 22:39 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~13 |
+| 22:39 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~11 |
+| 22:39 | Edited src/backend/ai/knowledge_link_chains.py | modified chains() | ~66 |
+| 22:39 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~18 |
+| 22:39 | Edited src/backend/ai/knowledge_link_chains.py | inline fix | ~20 |
+| 22:39 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~15 |
+| 22:39 | Edited src/backend/ai/knowledge_link_chains.py | inline fix | ~24 |
+| 22:39 | Edited src/backend/ai/knowledge_repository.py | modified as() | ~90 |
+| 22:39 | Edited src/backend/ai/knowledge_link_chains.py | inline fix | ~18 |
+| 22:39 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~17 |
+| 22:39 | Edited src/backend/ai/knowledge_link_chains.py | inline fix | ~28 |
+| 22:39 | Edited src/backend/core/text_contract.py | "interface.search_l5_quest" → "interface.search_dream_qu" | ~13 |
+| 22:39 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~15 |
+| 22:39 | Edited src/backend/ai/knowledge_link_chains.py | modified pattern_name() | ~64 |
+| 22:39 | Edited src/backend/core/text_contract.py | 3→3 lines | ~50 |
+| 22:39 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~12 |
+| 22:39 | Edited src/backend/ai/knowledge_link_chains.py | inline fix | ~16 |
+| 22:39 | Edited src/backend/core/text_contract.py | 10→10 lines | ~171 |
+| 22:39 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~14 |
+| 22:40 | Edited src/backend/core/text_contract.py | 10→10 lines | ~125 |
+| 22:40 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~13 |
+| 22:40 | Edited src/backend/core/text_contract.py | 10→10 lines | ~136 |
+| 22:40 | Edited src/backend/ai/knowledge_repository.py | 2→2 lines | ~40 |
+| 22:40 | Edited src/backend/core/text_contract.py | 12→12 lines | ~264 |
+| 22:40 | Edited src/backend/ai/knowledge_link_research.py | 3→3 lines | ~54 |
+| 22:40 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~27 |
+| 22:40 | Edited src/backend/core/text_contract.py | "conversation.microbe_deta" → "conversation.microbe_deta" | ~15 |
+| 22:40 | Edited src/backend/ai/knowledge_link_research.py | inline fix | ~13 |
+| 22:40 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~11 |
+| 22:40 | Edited src/backend/core/text_contract.py | "conversation.microbe_deta" → "conversation.microbe_deta" | ~18 |
+| 22:40 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~14 |
+| 22:40 | Edited src/backend/core/text_contract.py | 2→2 lines | ~40 |
+| 22:40 | Edited src/backend/ai/knowledge_repository.py | 2→2 lines | ~19 |
+| 22:40 | Edited src/backend/core/text_contract.py | 5→5 lines | ~105 |
+| 22:40 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~10 |
+| 22:40 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~10 |
+| 22:40 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~13 |
+| 22:40 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~14 |
+| 22:40 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~22 |
+| 22:40 | Edited src/backend/ai/knowledge_repository.py | inline fix | ~27 |
+| 22:40 | Edited src/backend/ai/knowledge_link_validation.py | inline fix | ~28 |
+| 22:40 | Edited src/backend/ai/knowledge_link_validation.py | 3→3 lines | ~64 |
+| 22:40 | Edited src/backend/ai/knowledge_link_validation.py | inline fix | ~27 |
+| 22:40 | Edited src/backend/ai/knowledge_link_validation.py | inline fix | ~12 |
+| 22:40 | Edited src/backend/ai/knowledge_link_validation.py | inline fix | ~20 |
+| 22:40 | Edited src/backend/ai/knowledge_link_validation.py | inline fix | ~27 |
+| 22:41 | Edited src/backend/ai/knowledge_link_validation.py | inline fix | ~12 |
+| 22:41 | Edited src/backend/ai/knowledge_link_validation.py | inline fix | ~8 |
+| 22:41 | Edited src/backend/core/admin_notices.py | expanded (+26 lines) | ~265 |
+| 22:41 | Edited src/backend/ai/knowledge_link_validation.py | inline fix | ~25 |
+| 22:41 | Edited src/backend/ai/knowledge_repository.py | 2→2 lines | ~34 |
+| 22:41 | Edited src/backend/core/admin_notices.py | modified dreams() | ~211 |
+| 22:41 | Edited src/backend/ai/knowledge_link_validation.py | inline fix | ~17 |
+| 22:41 | Edited src/backend/ai/knowledge_repository.py | 2→3 lines | ~65 |
+| 22:41 | Edited src/backend/core/admin_notices.py | 3→3 lines | ~40 |
+| 22:41 | Edited src/backend/ai/knowledge_repository.py | 2→2 lines | ~34 |
+| 22:41 | Edited src/backend/ai/knowledge_repository.py | 2→2 lines | ~34 |
+| 22:41 | Edited src/backend/ai/knowledge_repository.py | modified language() | ~34 |
+| 22:41 | Edited src/backend/ai/knowledge_repository.py | modified fragment() | ~31 |
+| 22:41 | Edited src/backend/ai/knowledge_link_derived.py | modified model() | ~91 |
+| 22:41 | Edited src/backend/ai/knowledge_link_derived.py | 2→2 lines | ~35 |
+| 22:41 | Edited src/backend/ai/knowledge_link_derived.py | 2→2 lines | ~44 |
+| 22:41 | Edited src/backend/ai/knowledge_link_derived.py | "knowledge_l6_connection" → "knowledge_link_connection" | ~11 |
+| 22:41 | Edited src/backend/ai/knowledge_link_derived.py | 2→3 lines | ~58 |
+| 22:41 | Edited src/backend/ai/knowledge_link_derived.py | "knowledge_l4_gap" → "knowledge_link_gap" | ~12 |
+| 22:41 | Edited src/backend/ai/knowledge_lbd.py | modified links() | ~146 |
+| 22:42 | Edited src/backend/ai/knowledge_lbd.py | 3→3 lines | ~68 |
+| 22:42 | Edited src/backend/ai/knowledge_lbd.py | 2→2 lines | ~44 |
+| 22:42 | Edited src/backend/ai/knowledge_link_derived.py | 3→2 lines | ~53 |
+| 22:42 | Edited src/backend/ai/knowledge_lbd.py | inline fix | ~28 |
+| 22:42 | Edited src/backend/ai/herb_condition_scores.py | 2→2 lines | ~34 |
+| 22:42 | Edited src/backend/ai/knowledge_lbd.py | 3→3 lines | ~82 |
+| 22:42 | Edited src/backend/ai/herb_positive_repository.py | modified read() | ~37 |
+| 22:42 | Edited src/backend/ai/knowledge_lbd.py | inline fix | ~13 |
+| 22:42 | Edited src/backend/ai/herb_product_safety.py | 2→2 lines | ~35 |
+| 22:42 | Edited src/backend/ai/knowledge_lbd.py | inline fix | ~30 |
+| 22:42 | Edited src/backend/ai/herb_substance_repository.py | 2→2 lines | ~42 |
+| 22:42 | Edited src/backend/ai/knowledge_lbd.py | 2→2 lines | ~48 |
+| 22:42 | Edited src/backend/ai/microbe_details.py | 3→3 lines | ~81 |
+| 22:42 | Edited src/backend/ai/herb_substance_view.py | 1→2 lines | ~29 |
+| 22:42 | Edited src/backend/ai/knowledge_lbd.py | inline fix | ~18 |
+| 22:42 | Edited src/backend/ai/microbe_details.py | inline fix | ~12 |
+| 22:42 | Edited src/backend/ai/herb_substance_view.py | 2→2 lines | ~35 |
+| 22:42 | Edited src/backend/ai/knowledge_lbd.py | inline fix | ~17 |
+| 22:42 | Edited src/backend/ai/microbe_details.py | 2→2 lines | ~55 |
+| 22:42 | Edited src/backend/ai/herb_substance_view.py | 2→2 lines | ~44 |
+| 22:42 | Edited src/backend/ai/knowledge_lbd.py | inline fix | ~18 |
+| 22:42 | Edited src/backend/ai/microbe_details.py | inline fix | ~12 |
+| 22:42 | Edited src/backend/ai/herb_substance_view.py | modified level() | ~37 |
+| 22:42 | Edited src/backend/ai/knowledge_lbd.py | inline fix | ~29 |
+| 22:42 | Edited src/backend/ai/microbe_details.py | 2→2 lines | ~38 |
+| 22:42 | Edited src/backend/ai/herb_substance_view.py | 2→2 lines | ~33 |
+| 22:42 | Edited src/backend/ai/knowledge_lbd.py | warning() → lists() | ~63 |
+| 22:42 | Edited src/backend/ai/microbe_details.py | inline fix | ~15 |
+| 22:42 | Edited src/backend/ai/herb_substances.py | 1→2 lines | ~33 |
+| 22:42 | Edited src/backend/ai/knowledge_lbd.py | 2→2 lines | ~42 |
+| 22:42 | Edited src/backend/ai/microbe_details.py | 1→2 lines | ~34 |
+| 22:42 | Edited src/backend/ai/knowledge_lbd.py | "The level-5 themes over t" → "The themes over the graph" | ~14 |
+| 22:42 | Edited src/backend/ai/knowledge_lbd.py | 2→2 lines | ~37 |
+| 22:42 | Edited src/backend/core/learning.py | inline fix | ~14 |
+| 22:43 | Edited src/backend/core/learning.py | 2→2 lines | ~56 |
+| 22:43 | Edited src/backend/core/learning.py | 3→4 lines | ~93 |
+| 22:43 | Edited src/backend/core/learning.py | inline fix | ~21 |
+| 22:43 | Edited src/backend/core/learning.py | inline fix | ~24 |
+| 22:43 | Edited src/backend/core/learning.py | 1→2 lines | ~31 |
+| 22:43 | Edited src/backend/ai/knowledge_lbd_holdout.py | "The hidden-sources evalua" → "The hidden-sources evalua" | ~26 |
+| 22:43 | Edited src/backend/core/learning.py | 8→8 lines | ~162 |
+| 22:43 | Edited src/backend/ai/knowledge_lbd_holdout.py | 2→2 lines | ~22 |
+| 22:43 | Edited src/backend/ai/knowledge_lbd_holdout.py | inline fix | ~16 |
+| 22:43 | Edited src/backend/ai/knowledge_lbd_ranker.py | modified links() | ~91 |
+| 22:43 | Edited src/backend/ai/knowledge_lbd_ranker.py | inline fix | ~20 |
+| 22:43 | Edited src/backend/ai/knowledge_lbd_ranker.py | inline fix | ~25 |
+| 22:43 | Edited src/backend/ai/knowledge_lbd_ranker.py | inline fix | ~19 |
+| 22:43 | Edited src/backend/core/learning.py | inline fix | ~15 |
+| 22:43 | Edited src/backend/core/learning.py | 2→2 lines | ~49 |
+| 22:43 | Edited src/backend/core/learning.py | modified training() | ~37 |
+| 22:43 | Edited src/backend/core/learning.py | 20→21 lines | ~389 |
+| 22:43 | Edited src/backend/ai/search.py | inline fix | ~4 |
+| 22:43 | Edited src/backend/core/learning.py | inline fix | ~22 |
+| 22:43 | Edited src/backend/ai/search.py | inline fix | ~5 |
+| 22:43 | Edited src/backend/core/learning.py | inline fix | ~26 |
+| 22:43 | Edited src/backend/ai/search.py | inline fix | ~3 |
+| 22:43 | Edited src/backend/ai/knowledge_kge.py | modified links() | ~84 |
+| 22:44 | Edited src/backend/ai/knowledge_kge.py | inline fix | ~23 |
+| 22:44 | Edited src/backend/ai/knowledge_kge.py | modified s() | ~74 |
+| 22:44 | Edited src/backend/ai/knowledge_kge.py | inline fix | ~22 |
+| 22:44 | Edited src/backend/ai/search.py | modified fragment() | ~108 |
+| 22:44 | Edited src/backend/ai/knowledge_kge.py | 4→4 lines | ~95 |
+| 22:44 | Edited src/backend/core/learning.py | inline fix | ~29 |
+| 22:44 | Edited src/backend/ai/search.py | 2→2 lines | ~55 |
+| 22:44 | Edited src/backend/ai/knowledge_kge.py | "The environment is missin" → "The environment is missin" | ~27 |
+| 22:44 | Edited src/backend/core/learning.py | 2→1 lines | ~25 |
+| 22:44 | Edited src/backend/ai/knowledge_kge.py | 2→2 lines | ~35 |
+| 22:44 | Edited src/backend/ai/search.py | inline fix | ~19 |
+| 22:44 | Edited src/backend/core/learning.py | modified listed() | ~92 |
+| 22:44 | Edited src/backend/ai/knowledge_kge.py | 1→2 lines | ~49 |
+| 22:44 | Edited src/backend/core/learning.py | 5→5 lines | ~79 |
+| 22:44 | Edited src/backend/ai/knowledge_kge.py | 2→2 lines | ~34 |
+| 22:44 | Edited src/backend/core/learning.py | 1→2 lines | ~38 |
+| 22:44 | Edited src/backend/ai/knowledge_kge.py | 2→2 lines | ~21 |
+| 22:44 | Edited src/backend/core/learning.py | 2→3 lines | ~60 |
+| 22:44 | Edited src/backend/ai/search.py | 3→3 lines | ~77 |
+| 22:44 | Edited src/backend/ai/search.py | inline fix | ~19 |
+| 22:44 | Edited src/backend/ai/search.py | inline fix | ~26 |
+| 22:44 | Edited src/backend/ai/search.py | modified signal() | ~118 |
+| 22:44 | Edited src/backend/ai/search.py | modified _question_run() | ~312 |
+| 22:44 | Edited src/backend/ai/search.py | modified dream_question_run() | ~88 |
+| 22:44 | Edited src/backend/ai/search.py | inline fix | ~17 |
+| 22:44 | Edited src/backend/ai/search.py | "D (questions), E (level-7" → "D (questions), E (the dre" | ~17 |
+| 22:44 | Edited src/backend/ai/search.py | added 1 import(s) | ~45 |
+| 22:45 | Edited src/backend/core/learning.py | inline fix | ~27 |
+| 22:45 | Edited src/backend/core/learning.py | inline fix | ~14 |
+| 22:45 | Edited src/backend/core/learning.py | inline fix | ~16 |
+| 22:45 | Edited src/backend/core/learning.py | 2→2 lines | ~40 |
+| 22:45 | Edited src/backend/ai/knowledge_theme_patterns.py | 2→2 lines | ~42 |
+| 22:45 | Edited src/backend/ai/search_formula_learning.py | inline fix | ~4 |
+| 22:45 | Edited src/backend/core/learning.py | inline fix | ~20 |
+| 22:45 | Edited src/backend/ai/knowledge_theme_patterns.py | inline fix | ~15 |
+| 22:45 | Edited src/backend/core/learning.py | inline fix | ~12 |
+| 22:45 | Edited src/backend/ai/knowledge_theme_patterns.py | inline fix | ~28 |
+| 22:45 | Edited src/backend/core/learning.py | inline fix | ~18 |
+| 22:45 | Edited src/backend/ai/search_formula_learning.py | 1→2 lines | ~30 |
+| 22:45 | Edited src/backend/ai/knowledge_theme_patterns.py | 4→4 lines | ~69 |
+| 22:45 | Edited src/backend/core/learning.py | inline fix | ~20 |
+| 22:45 | Edited src/backend/ai/knowledge_theme_names.py | 3→4 lines | ~59 |
+| 22:45 | Edited src/backend/core/learning.py | inline fix | ~19 |
+| 22:45 | Edited src/backend/ai/knowledge_theme_names.py | inline fix | ~16 |
+| 22:45 | Edited src/backend/core/learning.py | inline fix | ~14 |
+| 22:45 | Edited src/backend/ai/search_formula_learning.py | inline fix | ~15 |
+| 22:45 | Edited src/backend/ai/knowledge_themes.py | inline fix | ~29 |
+| 22:45 | Edited src/backend/core/learning.py | 3→3 lines | ~42 |
+| 22:45 | Edited src/backend/ai/knowledge_themes.py | "A published level 4 dossi" → "A published dossier, as t" | ~15 |
+| 22:45 | Edited src/backend/core/learning.py | inline fix | ~22 |
+| 22:45 | Edited src/backend/core/learning.py | inline fix | ~14 |
+| 22:45 | Edited src/backend/core/learning.py | inline fix | ~20 |
+| 22:45 | Edited src/backend/core/learning.py | inline fix | ~20 |
+| 22:45 | Edited src/backend/reporting/chat.py | "l5Questions" → "dreamQuestions" | ~16 |
+| 22:45 | Edited src/backend/core/learning.py | inline fix | ~10 |
+| 22:45 | Edited src/backend/web/main.py | modified _at_least_one() | ~109 |
+| 22:45 | Edited src/backend/web/main.py | inline fix | ~14 |
+| 22:45 | Edited src/scripts/knowledge_formula.py | 2→2 lines | ~37 |
+| 22:45 | Edited src/backend/core/learning.py | inline fix | ~28 |
+| 22:45 | Edited src/backend/ai/knowledge_rules.py | "The rules of level 5, min" → "The rules of the themes, " | ~30 |
+| 22:45 | Edited src/scripts/knowledge_formula.py | inline fix | ~5 |
+| 22:45 | Edited src/backend/ai/knowledge_rules.py | inline fix | ~29 |
+| 22:45 | Edited src/backend/ai/knowledge_rules.py | inline fix | ~27 |
+| 22:46 | Edited src/backend/ai/knowledge_rules.py | inline fix | ~24 |
+| 22:46 | Edited src/backend/ai/knowledge_rules.py | inline fix | ~20 |
+| 22:46 | Edited src/backend/ai/knowledge_model_edges.py | modified edges() | ~174 |
+| 22:46 | Edited src/backend/ai/knowledge_model_edges.py | 2→2 lines | ~40 |
+| 22:46 | Edited src/scripts/knowledge_formula.py | inline fix | ~27 |
+| 22:46 | Edited src/backend/ai/knowledge_model_edges.py | inline fix | ~27 |
+| 22:46 | Edited src/backend/ai/knowledge_model_edges.py | inline fix | ~20 |
+| 22:46 | Edited src/backend/core/learning.py | 2→2 lines | ~47 |
+| 22:46 | Edited src/backend/core/learning.py | 2→2 lines | ~37 |
+| 22:46 | Edited src/backend/core/learning.py | 2→2 lines | ~34 |
+| 22:46 | Edited src/backend/core/learning.py | 2→2 lines | ~35 |
+| 22:46 | Edited src/backend/core/learning.py | 2→2 lines | ~44 |
+| 22:46 | Edited src/backend/core/learning.py | 1→2 lines | ~30 |
+| 22:46 | Edited src/backend/web/main.py | modified _require_level() | ~278 |
+| 22:46 | Edited src/backend/web/main.py | 4→5 lines | ~54 |
+| 22:46 | Edited src/backend/ai/knowledge_dossier_body.py | inline fix | ~27 |
+| 22:46 | Edited src/backend/web/main.py | 3→3 lines | ~38 |
+| 22:46 | Edited src/backend/ai/knowledge_dossier_body.py | inline fix | ~26 |
+| 22:46 | Edited src/backend/web/main.py | 3→4 lines | ~50 |
+| 22:46 | Edited src/backend/ai/knowledge_dossier_body.py | inline fix | ~14 |
+| 22:46 | Edited src/backend/ai/knowledge_dossier_body.py | inline fix | ~12 |
+| 22:46 | Edited src/backend/ai/knowledge_dossier_body.py | inline fix | ~14 |
+| 22:47 | Edited src/backend/ai/knowledge_dossier_body.py | inline fix | ~14 |
+| 22:47 | Edited src/backend/web/main.py | expanded (+10 lines) | ~74 |
+| 22:47 | Edited src/backend/ai/knowledge_dossier_body.py | "Every level 3 fact a doss" → "Every fact a dossier list" | ~18 |
+| 22:47 | Edited src/backend/web/main.py | modified _job_levels() | ~307 |
+| 22:47 | Edited src/backend/web/main.py | 5→6 lines | ~36 |
+| 22:47 | Edited src/backend/ai/knowledge_dossier_condition.py | inline fix | ~29 |
+| 22:47 | Edited src/scripts/build_knowledge.py | 3→3 lines | ~76 |
+| 22:47 | Edited src/backend/ai/knowledge_dossier_condition.py | inline fix | ~26 |
+| 22:47 | Edited src/scripts/build_knowledge.py | inline fix | ~15 |
+| 22:47 | Edited src/backend/web/main.py | modified positive_sizes() | ~127 |
+| 22:47 | Edited src/backend/ai/knowledge_dossier_condition.py | inline fix | ~16 |
+| 22:47 | Edited src/scripts/build_knowledge.py | "# Level 3 sample, {langua" → "# Facts sample, {language" | ~15 |
+| 22:47 | Edited src/backend/web/main.py | expanded (+7 lines) | ~37 |
+| 22:47 | Edited src/backend/ai/knowledge_dossier_condition.py | inline fix | ~16 |
+| 22:47 | Edited src/scripts/build_knowledge.py | inline fix | ~13 |
+| 22:47 | Edited src/backend/web/main.py | inline fix | ~16 |
+| 22:47 | Edited src/backend/ai/knowledge_dossier_condition.py | inline fix | ~16 |
+| 22:47 | Edited src/scripts/build_knowledge.py | "Build the multilevel know" → "Build a level of the lear" | ~24 |
+| 22:47 | Edited src/backend/web/main.py | inline fix | ~26 |
+| 22:47 | Edited src/backend/ai/knowledge_dossier_condition.py | inline fix | ~25 |
+| 22:47 | Edited src/scripts/build_knowledge.py | 3→3 lines | ~69 |
+| 22:47 | Edited src/backend/web/main.py | inline fix | ~27 |
+| 22:47 | Edited src/backend/ai/knowledge_dossier_condition.py | inline fix | ~16 |
+| 22:47 | Edited src/scripts/build_knowledge.py | 3→3 lines | ~74 |
+| 22:47 | Edited src/backend/ai/knowledge_dossier_condition.py | inline fix | ~19 |
+| 22:47 | Edited src/scripts/build_knowledge.py | inline fix | ~21 |
+| 22:47 | Edited src/scripts/build_knowledge.py | inline fix | ~23 |
+| 22:47 | Edited src/scripts/build_knowledge.py | inline fix | ~17 |
+| 22:47 | Edited src/scripts/build_knowledge.py | 2→2 lines | ~25 |
+| 22:47 | Edited src/scripts/build_knowledge.py | inline fix | ~22 |
+| 22:47 | Edited src/scripts/build_knowledge.py | 1→2 lines | ~33 |
+| 22:47 | Edited src/scripts/build_knowledge.py | 1→2 lines | ~42 |
+| 22:47 | Edited src/scripts/build_knowledge.py | 3→3 lines | ~68 |
+| 22:47 | Edited src/scripts/build_knowledge.py | "KNOWLEDGE_LANGUAGE_DISABL" → "KNOWLEDGE_LANGUAGE_DISABL" | ~28 |
+| 22:47 | Edited src/backend/web/main.py | inline fix | ~26 |
+| 22:47 | Edited src/scripts/build_knowledge.py | inline fix | ~28 |
+| 22:47 | Edited src/backend/web/main.py | inline fix | ~16 |
+| 22:47 | Edited src/scripts/build_knowledge.py | "run level 0 first" → "build the index first" | ~12 |
+| 22:47 | Edited src/scripts/build_knowledge.py | 1→4 lines | ~51 |
+| 22:48 | Edited src/backend/ai/knowledge_dossier_free.py | inline fix | ~23 |
+| 22:48 | Edited src/backend/ai/knowledge_dossier_free.py | inline fix | ~9 |
+| 22:48 | Edited src/backend/ai/knowledge_dossier_free.py | inline fix | ~18 |
+| 22:48 | Edited src/scripts/build_knowledge.py | 2→2 lines | ~47 |
+| 22:48 | Edited src/backend/ai/knowledge_dossier_free.py | 3→3 lines | ~84 |
+| 22:48 | Edited src/scripts/build_knowledge.py | 2→3 lines | ~57 |
+| 22:48 | Edited src/backend/ai/knowledge_dossier_free.py | inline fix | ~26 |
+| 22:48 | Edited src/scripts/build_knowledge.py | 2→2 lines | ~34 |
+| 22:48 | Edited src/backend/ai/knowledge_dossier_free.py | inline fix | ~13 |
+| 22:48 | Edited src/scripts/build_knowledge.py | modified consolidation() | ~36 |
+| 22:48 | Edited src/backend/ai/knowledge_dossier_free.py | inline fix | ~8 |
+| 22:48 | Edited src/scripts/build_knowledge.py | 2→2 lines | ~43 |
+| 22:48 | Edited src/backend/ai/knowledge_dossier_free.py | inline fix | ~16 |
+| 22:48 | Edited src/backend/ai/message_classification.py | modified explicit_knowledge_request() | ~976 |
+| 22:48 | Edited src/backend/ai/message_classification.py | expanded (+11 lines) | ~64 |
+| 22:48 | Edited src/scripts/build_knowledge.py | 1→2 lines | ~36 |
+| 22:49 | Edited src/backend/ai/knowledge_dossier_inputs.py | modified data() | ~60 |
+| 22:49 | Edited src/scripts/llm_host_agent.py | inline fix | ~18 |
+| 22:49 | Edited src/backend/ai/knowledge_dossier_inputs.py | inline fix | ~12 |
+| 22:49 | Edited src/scripts/llm_host_agent.py | inline fix | ~16 |
+| 22:49 | Edited src/backend/ai/knowledge_dossier_inputs.py | "s values (level 3 joins t" → "s values (the facts join " | ~20 |
+| 22:49 | Edited src/scripts/llm_host_agent.py | 2→2 lines | ~45 |
+| 22:49 | Edited src/backend/ai/knowledge_dossier_inputs.py | inline fix | ~22 |
+| 22:49 | Edited src/scripts/llm_host_agent.py | 2→2 lines | ~37 |
+| 22:49 | Edited src/backend/ai/knowledge_dossier_inputs.py | inline fix | ~16 |
+| 22:49 | Edited src/scripts/llm_host_agent.py | 1→2 lines | ~33 |
+| 22:49 | Edited src/backend/ai/knowledge_dossier_inputs.py | 3→3 lines | ~57 |
+| 22:49 | Edited src/backend/ai/message_classification.py | "|(?P<named>" → "|(?:the )?(?P<named>" | ~20 |
+| 22:49 | Edited src/scripts/llm_host_agent.py | 2→2 lines | ~16 |
+| 22:49 | Edited src/backend/ai/knowledge_dossier_product.py | inline fix | ~28 |
+| 22:49 | Edited src/scripts/llm_host_agent.py | inline fix | ~16 |
+| 22:49 | Edited src/backend/ai/knowledge_dossier_product.py | inline fix | ~10 |
+| 22:49 | Edited src/scripts/llm_host_agent.py | inline fix | ~18 |
+| 22:49 | Edited src/backend/ai/knowledge_dossier_product.py | inline fix | ~9 |
+| 22:49 | Edited src/scripts/llm_host_agent.py | inline fix | ~14 |
+| 22:49 | Edited src/backend/ai/knowledge_dossier_product.py | inline fix | ~19 |
+| 22:49 | Edited src/scripts/llm_host_agent.py | inline fix | ~17 |
+| 22:49 | Edited src/backend/ai/knowledge_dossier_warnings.py | 7→8 lines | ~166 |
+| 22:49 | Edited src/backend/ai/message_classification.py | 9→11 lines | ~216 |
+| 22:49 | Edited src/backend/ai/message_classification.py | inline fix | ~19 |
+| 22:49 | Edited src/backend/ai/message_classification.py | 3→3 lines | ~75 |
+| 22:50 | Edited src/backend/ai/knowledge_dossiers.py | 5→6 lines | ~116 |
+| 22:50 | Edited src/backend/ai/knowledge_dossiers.py | inline fix | ~13 |
+| 22:50 | Edited src/backend/ai/knowledge_dossiers.py | inline fix | ~15 |
+| 22:50 | Edited src/backend/ai/knowledge_dossiers.py | inline fix | ~15 |
+| 22:50 | Edited src/backend/ai/knowledge_dossiers.py | "An L3 fact of the publish" → "A fact of the published r" | ~18 |
+| 22:50 | Edited src/backend/ai/knowledge_dossiers.py | inline fix | ~22 |
+| 22:50 | Edited src/backend/ai/knowledge_dossiers.py | inline fix | ~9 |
+| 22:50 | Edited src/backend/core/conversation.py | inline fix | ~30 |
+| 22:50 | Edited src/backend/core/conversation.py | inline fix | ~29 |
+| 22:50 | Edited src/backend/core/conversation.py | 8→9 lines | ~182 |
+| 22:50 | Edited src/backend/core/conversation.py | inline fix | ~26 |
+| 22:50 | Edited src/backend/core/conversation.py | inline fix | ~18 |
+| 22:50 | Edited src/scripts/build_hybrid_index.py | inline fix | ~26 |
+| 22:50 | Edited src/scripts/build_hybrid_index.py | inline fix | ~19 |
+| 22:50 | Edited src/scripts/evaluate_retrieval.py | inline fix | ~33 |
+| 22:50 | Edited src/scripts/evaluate_retrieval.py | inline fix | ~18 |
+| 22:50 | Edited src/scripts/evaluate_retrieval.py | "D (questions), E (level-5" → "D (questions), E (dreams " | ~18 |
+| 22:50 | Edited src/scripts/herb_product_safety_index.py | inline fix | ~18 |
+| 22:50 | Edited src/scripts/herb_product_safety_index.py | inline fix | ~7 |
+| 22:50 | Edited src/scripts/knowledge_cloud.py | inline fix | ~28 |
+| 22:50 | Edited src/scripts/knowledge_cloud.py | inline fix | ~15 |
+| 22:50 | Edited src/scripts/knowledge_formula.py | 2→2 lines | ~51 |
+| 22:50 | Edited src/scripts/knowledge_formula.py | 2→2 lines | ~31 |
+| 22:50 | Edited src/scripts/knowledge_formula.py | inline fix | ~9 |
+| 22:50 | Edited src/scripts/knowledge_index_build.py | 3→3 lines | ~41 |
+| 22:50 | Edited src/scripts/knowledge_level_run.py | modified run() | ~61 |
+| 22:50 | Edited src/scripts/knowledge_microbes_build.py | inline fix | ~13 |
+| 22:50 | Edited src/scripts/knowledge_level_run.py | inline fix | ~20 |
+| 22:50 | Edited src/scripts/knowledge_microbes_build.py | 1→2 lines | ~35 |
+| 22:50 | Edited src/backend/core/conversation.py | inline fix | ~15 |
+| 22:50 | Edited src/scripts/knowledge_level_run.py | knowledge_l4_validation() → knowledge_link_validation() | ~146 |
+| 22:50 | Edited src/scripts/knowledge_microbes_build.py | inline fix | ~21 |
+| 22:50 | Edited src/backend/core/conversation.py | 1→2 lines | ~35 |
+| 22:50 | Edited src/scripts/knowledge_model.py | inline fix | ~16 |
+| 22:50 | Edited src/backend/core/conversation.py | inline fix | ~30 |
+| 22:50 | Edited src/scripts/knowledge_model.py | inline fix | ~23 |
+| 22:50 | Edited src/backend/core/conversation.py | inline fix | ~16 |
+| 22:50 | Edited src/scripts/kge_worker.py | inline fix | ~17 |
+| 22:50 | Edited src/backend/core/conversation.py | inline fix | ~26 |
+| 22:50 | Edited src/scripts/kge_worker.py | inline fix | ~16 |
+| 22:50 | Edited src/backend/core/conversation.py | inline fix | ~18 |
+| 22:50 | Edited src/scripts/kge_worker.py | inline fix | ~12 |
+| 22:50 | Edited src/backend/core/conversation.py | inline fix | ~14 |
+| 22:50 | Edited src/backend/core/conversation.py | inline fix | ~17 |
+| 22:51 | Edited src/backend/core/conversation.py | inline fix | ~20 |
+| 22:51 | Edited src/backend/core/conversation.py | inline fix | ~14 |
+| 22:51 | Edited src/backend/core/conversation.py | "conversation.microbe_deta" → "conversation.microbe_deta" | ~14 |
+| 22:51 | Edited src/backend/core/conversation.py | "conversation.microbe_deta" → "conversation.microbe_deta" | ~14 |
+| 22:51 | Edited src/backend/core/conversation.py | inline fix | ~10 |
+| 22:51 | Edited src/backend/core/conversation.py | "conversation.microbe_deta" → "conversation.microbe_deta" | ~14 |
+| 22:51 | Edited src/backend/core/conversation.py | "conversation.microbe_deta" → "conversation.microbe_deta" | ~12 |
+| 22:51 | Edited src/scripts/knowledge_dossiers_build.py | modified run() | ~92 |
+| 22:51 | Edited src/backend/core/conversation.py | inline fix | ~19 |
+| 22:51 | Edited src/scripts/knowledge_dossiers_build.py | inline fix | ~20 |
+| 22:51 | Edited src/backend/core/conversation.py | inline fix | ~19 |
+| 22:51 | Edited src/scripts/knowledge_dossiers_build.py | modified source_generations() | ~112 |
+| 22:51 | Edited src/backend/core/conversation.py | inline fix | ~20 |
+| 22:51 | Edited src/scripts/knowledge_dossiers_build.py | 2→2 lines | ~21 |
+| 22:51 | Edited src/scripts/knowledge_property_vocabulary.py | 3→4 lines | ~51 |
+| 22:51 | Edited src/backend/core/conversation.py | inline fix | ~5 |
+| 22:51 | Edited src/scripts/knowledge_dossiers_build.py | inline fix | ~13 |
+| 22:51 | Edited src/scripts/knowledge_property_vocabulary.py | inline fix | ~18 |
+| 22:51 | Edited src/scripts/knowledge_dossiers_build.py | "# Level 4 sample, {langua" → "# Dossiers sample, {langu" | ~16 |
+| 22:51 | Edited src/scripts/knowledge_property_vocabulary.py | "a level-3 run id; the pub" → "a facts run id; the publi" | ~15 |
+| 22:51 | Edited src/scripts/knowledge_dossiers_build.py | inline fix | ~18 |
+| 22:51 | Edited src/scripts/knowledge_property_vocabulary.py | "KNOWLEDGE_NO_PUBLISHED_FA" → "KNOWLEDGE_NO_PUBLISHED_FA" | ~15 |
+| 22:51 | Edited src/scripts/knowledge_dossiers_build.py | 9→9 lines | ~127 |
+| 22:51 | Edited src/scripts/knowledge_pubchem.py | "Level 9" → "The microbes level" | ~13 |
+| 22:51 | Edited src/scripts/knowledge_dossiers_build.py | inline fix | ~18 |
+| 22:51 | Edited src/scripts/knowledge_pubchem.py | inline fix | ~11 |
+| 22:51 | Edited src/scripts/knowledge_dossiers_build.py | inline fix | ~10 |
+| 22:51 | Edited src/scripts/knowledge_rankings_build.py | 3→4 lines | ~50 |
+| 22:51 | Edited src/scripts/knowledge_rankings_build.py | inline fix | ~23 |
+| 22:51 | Edited src/scripts/knowledge_safety_build.py | 3→4 lines | ~55 |
+| 22:51 | Edited src/scripts/knowledge_signals.py | inline fix | ~12 |
+| 22:52 | Edited src/scripts/knowledge_signals.py | 2→2 lines | ~15 |
+| 22:52 | Edited src/scripts/knowledge_themes_build.py | "# Level 5 sample, {langua" → "# Themes sample, {languag" | ~16 |
+| 22:52 | Edited src/scripts/knowledge_substances_build.py | 1→2 lines | ~36 |
+| 22:52 | Edited src/scripts/knowledge_themes_build.py | inline fix | ~14 |
+| 22:52 | Edited src/scripts/knowledge_term_catalog.py | 3→4 lines | ~45 |
+| 22:52 | Edited src/scripts/knowledge_term_catalog.py | inline fix | ~18 |
+| 22:52 | Edited src/scripts/knowledge_term_catalog.py | "a level-3 run id; the pub" → "a facts run id; the publi" | ~15 |
+| 22:52 | Edited src/scripts/knowledge_term_catalog.py | "KNOWLEDGE_NO_PUBLISHED_FA" → "KNOWLEDGE_NO_PUBLISHED_FA" | ~15 |
+| 22:52 | Edited src/scripts/list_reference_species.py | inline fix | ~17 |
+| 22:52 | Edited src/scripts/llm_orchestrator.py | inline fix | ~9 |
+| 22:52 | Edited src/backend/core/conversation.py | modified score() | ~41 |
+| 22:52 | Edited src/scripts/positive_herb_ranking.py | inline fix | ~14 |
+| 22:52 | Edited src/backend/core/conversation.py | 2→2 lines | ~52 |
+| 22:52 | Edited src/backend/core/conversation.py | 2→2 lines | ~56 |
+| 22:52 | Edited src/backend/core/conversation.py | modified activity() | ~36 |
+| 22:52 | Edited src/backend/core/conversation.py | 2→2 lines | ~56 |
+| 22:52 | Edited src/backend/core/conversation.py | 2→2 lines | ~39 |
+| 22:52 | Edited src/backend/core/conversation.py | 2→2 lines | ~52 |
+| 22:52 | Edited src/backend/core/conversation.py | 2→2 lines | ~34 |
+| 22:53 | Edited src/backend/core/conversation.py | modified microorganism() | ~41 |
+| 22:53 | Edited src/scripts/evaluate_lbd.py | modified replaced() | ~378 |
+| 22:53 | Edited src/backend/core/conversation.py | 1→2 lines | ~31 |
+| 22:53 | Edited src/backend/core/conversation.py | 2→2 lines | ~42 |
+| 22:53 | Edited src/backend/core/conversation.py | 2→2 lines | ~46 |
+| 22:53 | Edited src/scripts/evaluate_lbd.py | 2→2 lines | ~41 |
+| 22:53 | Edited src/scripts/evaluate_lbd.py | inline fix | ~10 |
+| 22:53 | Edited src/scripts/evaluate_lbd.py | inline fix | ~9 |
+| 22:53 | Edited src/backend/core/conversation.py | 2→2 lines | ~43 |
+| 22:53 | Edited src/scripts/evaluate_lbd.py | inline fix | ~25 |
+| 22:53 | Edited src/backend/core/conversation.py | 2→2 lines | ~36 |
+| 22:53 | Edited src/scripts/evaluate_lbd.py | 1→2 lines | ~32 |
+| 22:53 | Edited src/backend/core/conversation.py | 2→2 lines | ~51 |
+| 22:53 | Edited src/scripts/evaluate_lbd.py | modified sets() | ~142 |
+| 22:53 | Edited src/backend/core/conversation.py | 1→2 lines | ~34 |
+| 22:53 | Edited src/scripts/evaluate_lbd.py | modified _free_path() | ~32 |
+| 22:53 | Edited src/backend/ai/message_classification.py | 2→3 lines | ~59 |
+| 22:53 | Edited src/scripts/evaluate_lbd.py | 3→3 lines | ~23 |
+| 22:54 | Edited src/scripts/evaluate_lbd.py | inline fix | ~13 |
+| 22:54 | Edited src/scripts/evaluate_lbd.py | "# L4 discovery (E11a, E11" → "# Links discovery (E11a, " | ~23 |
+| 22:54 | Edited src/scripts/evaluate_lbd.py | "## KGE, the ranking of le" → "## KGE, the ranking of th" | ~26 |
+| 22:54 | Edited src/scripts/evaluate_lbd.py | _level_six_inputs() → _links_inputs() | ~318 |
+| 22:54 | Edited src/backend/core/contracts.py | inline fix | ~26 |
+| 22:54 | Edited src/scripts/evaluate_lbd.py | inline fix | ~26 |
+| 22:54 | Edited src/backend/core/contracts.py | inline fix | ~18 |
+| 22:54 | Edited src/scripts/evaluate_lbd.py | _level_six_inputs() → _links_inputs() | ~48 |
+| 22:54 | Edited src/backend/core/contracts.py | 1→2 lines | ~32 |
+| 22:54 | Edited src/scripts/evaluate_lbd.py | inline fix | ~13 |
+| 22:54 | Edited src/backend/core/contracts.py | inline fix | ~8 |
+| 22:54 | Edited src/scripts/evaluate_lbd.py | 3→3 lines | ~19 |
+| 22:54 | Edited src/backend/core/contracts.py | 2→2 lines | ~52 |
+| 22:54 | Edited src/scripts/evaluate_lbd.py | "Evaluate level 4" → "Evaluate the links" | ~16 |
+| 22:54 | Edited src/backend/core/contracts.py | inline fix | ~25 |
+| 22:54 | Edited src/scripts/evaluate_lbd.py | inline fix | ~12 |
+| 22:54 | Edited src/scripts/evaluate_lbd.py | "add level 8" → "add the substances" | ~17 |
+| 22:54 | Edited src/backend/core/contracts.py | 2→2 lines | ~32 |
+| 22:54 | Edited src/backend/core/contracts.py | 2→2 lines | ~53 |
+| 22:54 | Edited src/scripts/evaluate_lbd.py | inline fix | ~22 |
+| 22:54 | Edited src/backend/core/contracts.py | inline fix | ~28 |
+| 22:54 | Edited src/backend/ai/herb_substance_view.py | 2→2 lines | ~40 |
+| 22:54 | Edited src/backend/core/contracts.py | inline fix | ~15 |
+| 22:54 | Edited src/backend/ai/knowledge_consolidation.py | modified consolidation() | ~42 |
+| 22:54 | Edited src/backend/core/contracts.py | inline fix | ~9 |
+| 22:54 | Edited src/backend/ai/knowledge_consolidation.py | 1→2 lines | ~32 |
+| 22:54 | Edited src/backend/ai/knowledge_consolidation.py | modified carry() | ~34 |
+| 22:55 | Edited src/backend/ai/knowledge_edges.py | 1→2 lines | ~30 |
+| 22:55 | Edited src/backend/ai/knowledge_facts.py | 1→2 lines | ~32 |
+| 22:55 | Edited src/backend/ai/knowledge_repository.py | 2→2 lines | ~36 |
+| 22:55 | Edited src/backend/ai/knowledge_repository.py | 2→2 lines | ~41 |
+| 22:55 | Edited src/backend/ai/knowledge_text.py | modified once() | ~41 |
+| 22:55 | Edited src/backend/ai/learning_control.py | 2→2 lines | ~46 |
+| 22:55 | Edited src/backend/ai/learning_control.py | 2→2 lines | ~42 |
+| 22:55 | Edited src/backend/ai/microbe_formula.py | 2→2 lines | ~38 |
+| 22:55 | Edited src/backend/ai/microbe_formula.py | 2→2 lines | ~39 |
+| 22:55 | Edited src/backend/ai/microbe_formula.py | 2→2 lines | ~34 |
+| 22:55 | Edited src/backend/ai/model_runtime.py | 2→2 lines | ~39 |
+| 22:55 | Edited src/backend/core/contracts.py | 2→2 lines | ~36 |
+| 22:55 | Edited src/backend/ai/pubmed_evidence.py | modified pairs() | ~35 |
+| 22:55 | Edited src/backend/core/contracts.py | 2→2 lines | ~34 |
+| 22:55 | Edited src/backend/ai/search_formula_repository.py | modified rank() | ~38 |
+| 22:55 | Edited src/backend/core/contracts.py | 4→4 lines | ~94 |
+| 22:55 | Edited src/backend/ai/substance_microbe_view.py | 2→2 lines | ~42 |
+| 22:55 | Edited src/backend/core/contracts.py | inline fix | ~19 |
+| 22:55 | Edited src/backend/ai/substance_microbe_view.py | 1→2 lines | ~30 |
+| 22:55 | Edited src/backend/core/contracts.py | inline fix | ~28 |
+| 22:55 | Edited src/backend/core/contracts.py | inline fix | ~24 |
+| 22:55 | Edited src/backend/core/contracts.py | 1→2 lines | ~31 |
+| 22:55 | Edited src/backend/core/contracts.py | inline fix | ~23 |
+| 22:55 | Edited src/backend/core/contracts.py | inline fix | ~22 |
+| 22:55 | Edited src/backend/core/contracts.py | 2→2 lines | ~42 |
+| 22:55 | Edited src/backend/core/contracts.py | 2→2 lines | ~21 |
+| 22:55 | Edited src/backend/core/contracts.py | inline fix | ~27 |
+| 22:55 | Edited src/backend/core/contracts.py | inline fix | ~24 |
+| 22:55 | Edited src/backend/core/contracts.py | 2→2 lines | ~37 |
+| 22:55 | Edited src/backend/core/contracts.py | inline fix | ~13 |
+| 22:55 | Edited src/backend/core/contracts.py | 1→2 lines | ~36 |
+| 22:55 | Edited src/backend/core/contracts.py | 2→2 lines | ~36 |
+| 22:55 | Edited src/backend/core/contracts.py | 2→2 lines | ~42 |
+| 22:55 | Edited src/backend/migrations/111_learning_level_names.sql | expanded (+13 lines) | ~195 |
+| 22:55 | Edited src/backend/migrations/111_learning_level_names.sql | 1→2 lines | ~46 |
+| 22:55 | Edited src/backend/ai/client.py | "\nDerived synthesis of th" → "\nDerived synthesis of th" | ~26 |
+| 22:55 | Edited src/backend/migrations/111_learning_level_names.sql | inline fix | ~29 |
+| 22:55 | Edited src/backend/ai/client.py | "Sinteză derivată din bibl" → "Sinteză derivată din bibl" | ~25 |
+| 22:55 | Edited src/backend/ai/knowledge_report.py | inline fix | ~16 |
+| 22:55 | Edited src/backend/ai/knowledge_report.py | 4→4 lines | ~77 |
+| 22:56 | Edited src/backend/ai/knowledge_report.py | inline fix | ~17 |
+| 22:56 | Edited src/backend/ai/knowledge_report.py | inline fix | ~15 |
+| 22:56 | Edited src/backend/ai/knowledge_view.py | inline fix | ~24 |
+| 22:56 | Edited src/backend/ai/knowledge_view.py | 2→2 lines | ~40 |
+| 22:56 | Edited src/backend/ai/knowledge_view.py | 1→2 lines | ~32 |
+| 22:56 | Edited src/backend/ai/knowledge_view.py | modified composition() | ~33 |
+| 22:56 | Edited src/backend/ai/knowledge_view.py | inline fix | ~16 |
+| 22:56 | Edited docker-compose.yaml | 10→10 lines | ~199 |
+| 22:56 | Edited src/backend/ai/knowledge_view.py | 1→2 lines | ~32 |
+| 22:56 | Edited docker-compose.yaml | 2→2 lines | ~41 |
+| 22:56 | Edited src/backend/ai/knowledge_view.py | inline fix | ~16 |
+| 22:56 | Edited requirements-kge.txt | modified environment() | ~98 |
+| 22:56 | Edited src/backend/ai/knowledge_view.py | inline fix | ~25 |
+| 22:56 | Edited src/backend/ai/knowledge_view.py | inline fix | ~15 |
+| 22:56 | Edited src/backend/ai/knowledge_view.py | inline fix | ~24 |
+| 22:56 | Edited src/backend/ai/knowledge_view.py | inline fix | ~28 |
+| 22:56 | Edited src/backend/ai/knowledge_view.py | "s composition (level 8, a" → "s composition (the substa" | ~18 |
+| 22:56 | Edited src/backend/ai/knowledge_view.py | 2→2 lines | ~42 |
+| 22:56 | Edited src/backend/ai/knowledge_view.py | inline fix | ~29 |
+| 22:57 | Created .claude/rules/learning-levels.md | — | ~2299 |
+| 22:57 | Edited .claude/rules/database-and-tests.md | inline fix | ~17 |
+| 22:57 | Edited .claude/skills/medicina-engineering/architecture.md | 4→6 lines | ~153 |
+| 22:57 | Edited src/backend/ai/knowledge_view.py | 1→2 lines | ~35 |
+| 22:57 | Edited src/backend/ai/knowledge_view.py | 1→2 lines | ~31 |
+| 22:57 | Edited src/backend/ai/knowledge_view.py | 1→2 lines | ~32 |
+| 22:57 | Edited architecture/README.md | inline fix | ~33 |
+| 22:57 | Edited src/backend/ai/knowledge_view.py | 2→2 lines | ~41 |
+| 22:57 | Edited architecture/README.md | inline fix | ~22 |
+| 22:57 | Edited src/backend/ai/knowledge_view.py | 2→2 lines | ~34 |
+| 22:57 | Edited architecture/README.md | inline fix | ~14 |
+| 22:57 | Edited src/backend/ai/knowledge_view.py | 2→2 lines | ~42 |
+| 22:57 | Edited architecture/README.md | inline fix | ~14 |
+| 22:57 | Edited src/backend/core/contracts.py | 2→2 lines | ~34 |
+| 22:57 | Edited architecture/README.md | inline fix | ~20 |
+| 22:57 | Edited src/backend/core/contracts.py | 2→2 lines | ~37 |
+| 22:57 | Edited architecture/README.md | inline fix | ~28 |
+| 22:57 | Edited src/backend/core/conversation.py | 1→2 lines | ~32 |
+| 22:57 | Edited architecture/README.md | inline fix | ~67 |
+| 22:57 | Edited architecture/README.md | inline fix | ~36 |
+| 22:58 | Edited src/backend/ai/knowledge_view.py | 3→3 lines | ~65 |
+| 22:58 | Edited src/backend/core/contracts.py | 3→3 lines | ~76 |
+| 22:58 | Edited README.md | inline fix | ~64 |
+| 22:58 | Edited README.md | inline fix | ~22 |
+| 22:58 | Created src/frontend/lib/levels.ts | — | ~395 |
+| 22:58 | Edited README.md | inline fix | ~15 |
+| 22:58 | Edited README.md | inline fix | ~16 |
+| 22:58 | Edited README.md | inline fix | ~26 |
+| 22:58 | Edited README.md | inline fix | ~24 |
+| 22:58 | Edited README.md | inline fix | ~42 |
+| 22:58 | Edited src/frontend/components/LearningControl.tsx | 2→5 lines | ~65 |
+| 22:58 | Edited src/frontend/components/LearningControl.tsx | — | ~0 |
+| 22:58 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~49 |
+| 22:58 | Edited src/frontend/components/LearningControl.tsx | CSS: dossiers, themes | ~216 |
+| 22:58 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~26 |
+| 22:58 | Edited README.md | inline fix | ~15 |
+| 22:58 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~22 |
+| 22:58 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~20 |
+| 22:58 | Edited README.md | inline fix | ~13 |
+| 22:58 | Edited src/frontend/components/LearningControl.tsx | 9→11 lines | ~146 |
+| 22:58 | Edited README.md | inline fix | ~14 |
+| 22:58 | Edited src/frontend/components/LearningControl.tsx | 16→16 lines | ~228 |
+| 22:58 | Edited README.md | inline fix | ~14 |
+| 22:58 | Edited src/frontend/components/LearningControl.tsx | added nullish coalescing | ~301 |
+| 22:58 | Edited src/frontend/components/LearningControl.tsx | modified listText() | ~17 |
+| 22:58 | Edited README.md | "KNOWLEDGE_L0_MODEL" → "KNOWLEDGE_INDEX_MODEL" | ~16 |
+| 22:59 | Edited README.md | inline fix | ~14 |
+| 22:59 | Edited README.md | inline fix | ~17 |
+| 22:59 | Edited README.md | inline fix | ~30 |
+| 22:59 | Edited README.md | inline fix | ~11 |
+| 22:59 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~18 |
+| 22:59 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~30 |
+| 22:59 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~16 |
+| 22:59 | Edited src/frontend/components/LearningControl.tsx | 2→2 lines | ~41 |
+| 22:59 | Edited README.md | 5→7 lines | ~62 |
+| 22:59 | Edited README.md | 3→3 lines | ~58 |
+| 22:59 | Edited README.md | 2→2 lines | ~23 |
+| 22:59 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~17 |
+| 22:59 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~27 |
+| 22:59 | Edited README.md | inline fix | ~26 |
+| 22:59 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~22 |
+| 22:59 | Edited README.md | inline fix | ~35 |
+| 22:59 | Edited README.md | inline fix | ~77 |
+| 22:59 | Edited README.md | "s closest level L3 questi" → "s closest question of the" | ~18 |
+| 22:59 | Edited src/frontend/components/CategoryFilterPanel.tsx | 2→2 lines | ~32 |
+| 22:59 | Edited src/frontend/components/CategoryFilterPanel.tsx | "l5Questions" → "dreamQuestions" | ~22 |
+| 22:59 | Edited src/frontend/lib/searchSignals.ts | 5→5 lines | ~96 |
+| 22:59 | Edited src/frontend/lib/searchSignals.ts | inline fix | ~30 |
+| 22:59 | Edited src/frontend/lib/searchSignals.ts | off() → name() | ~173 |
+| 22:59 | Edited src/frontend/lib/searchSignals.ts | inline fix | ~16 |
+| 22:59 | Edited README.md | inline fix | ~19 |
+| 22:59 | Edited README.md | 2→2 lines | ~32 |
+| 22:59 | Edited README.md | 4→4 lines | ~51 |
+| 22:59 | Edited README.md | 7→7 lines | ~79 |
+| 22:59 | Edited src/frontend/api/types.ts | inline fix | ~31 |
+| 22:59 | Edited README.md | "build_knowledge --level 2" → "build_knowledge" | ~55 |
+| 22:59 | Edited src/frontend/api/types.ts | 4→4 lines | ~69 |
+| 22:59 | Edited README.md | 9→9 lines | ~134 |
+| 23:00 | Edited README.md | 3→3 lines | ~48 |
+| 23:00 | Edited README.md | inline fix | ~16 |
+| 23:00 | Edited README.md | inline fix | ~26 |
+| 23:00 | Edited README.md | 3→3 lines | ~63 |
+| 23:00 | Edited README.md | inline fix | ~55 |
+| 23:00 | Edited src/frontend/api/types.ts | "s substances from level 8" → "s substances from the sub" | ~27 |
+| 23:00 | Edited src/frontend/api/types.ts | "s own kinds (its hypothes" → " own kinds (their hypothe" | ~24 |
+| 23:00 | Edited src/frontend/api/types.ts | inline fix | ~8 |
+| 23:00 | Edited src/frontend/api/types.ts | 2→2 lines | ~49 |
+| 23:00 | Edited src/frontend/api/types.ts | inline fix | ~21 |
+| 23:00 | Edited src/frontend/api/types.ts | 1→2 lines | ~32 |
+| 23:00 | Edited src/frontend/api/types.ts | 1→2 lines | ~31 |
+| 23:00 | Edited src/frontend/api/types.ts | "s free hypotheses: the tr" → " free hypotheses: the tri" | ~16 |
+| 23:00 | Edited src/frontend/api/types.ts | inline fix | ~24 |
+| 23:00 | Edited src/frontend/api/types.ts | inline fix | ~28 |
+| 23:00 | Edited src/frontend/api/types.ts | inline fix | ~14 |
+| 23:00 | Edited src/frontend/api/types.ts | inline fix | ~18 |
+| 23:00 | Edited src/frontend/api/types.ts | inline fix | ~20 |
+| 23:00 | Edited src/frontend/api/types.ts | inline fix | ~14 |
+| 23:00 | Edited src/frontend/api/types.ts | inline fix | ~15 |
+| 23:00 | Edited src/frontend/api/types.ts | inline fix | ~15 |
+| 23:00 | Edited src/frontend/api/types.ts | inline fix | ~27 |
+| 23:00 | Edited src/frontend/api/types.ts | inline fix | ~18 |
+| 23:00 | Edited src/frontend/api/types.ts | inline fix | ~19 |
+| 23:00 | Edited src/frontend/api/types.ts | inline fix | ~16 |
+| 23:00 | Edited README.md | inline fix | ~28 |
+| 23:00 | Edited README.md | "Multilevel learning - L4" → "Multilevel learning - Dos" | ~18 |
+| 23:00 | Edited README.md | 2→2 lines | ~352 |
+| 23:00 | Edited src/frontend/api/client.ts | 2→2 lines | ~53 |
+| 23:00 | Edited README.md | "KNOWLEDGE_L0_MODEL" → "KNOWLEDGE_INDEX_MODEL" | ~24 |
+| 23:00 | Edited src/frontend/api/client.ts | inline fix | ~17 |
+| 23:00 | Edited src/frontend/api/client.ts | inline fix | ~26 |
+| 23:00 | Edited README.md | "KNOWLEDGE_L1_MODEL" → "KNOWLEDGE_RANKINGS_MODEL" | ~35 |
+| 23:00 | Edited README.md | inline fix | ~14 |
+| 23:00 | Edited README.md | "KNOWLEDGE_L2_MODEL" → "KNOWLEDGE_SAFETY_MODEL" | ~28 |
+| 23:00 | Edited README.md | inline fix | ~22 |
+| 23:00 | Edited README.md | 2→2 lines | ~270 |
+| 23:00 | Edited README.md | inline fix | ~17 |
+| 23:00 | Edited src/frontend/components/KnowledgeLevelPanel.tsx | added 1 import(s) | ~28 |
+| 23:00 | Edited README.md | "KNOWLEDGE_L8_MODEL" → "KNOWLEDGE_SUBSTANCES_MODE" | ~28 |
+| 23:00 | Edited src/frontend/components/KnowledgeLevelPanel.tsx | inline fix | ~27 |
+| 23:00 | Edited README.md | "KNOWLEDGE_L9_MODEL" → "KNOWLEDGE_MICROBES_MODEL" | ~31 |
+| 23:00 | Edited README.md | inline fix | ~15 |
+| 23:00 | Edited README.md | inline fix | ~13 |
+| 23:01 | Edited README.md | inline fix | ~18 |
+| 23:01 | Edited src/frontend/components/KnowledgeLevelPanel.tsx | 2→2 lines | ~51 |
+| 23:01 | Edited src/frontend/components/KnowledgeLevelPanel.tsx | inline fix | ~17 |
+| 23:01 | Edited src/frontend/components/KnowledgeLevelPanel.tsx | "interface.knowledge_l5_me" → "interface.knowledge_dream" | ~13 |
+| 23:01 | Edited src/frontend/components/KnowledgeLevelPanel.tsx | "interface.knowledge_l5_sa" → "interface.knowledge_dream" | ~15 |
+| 23:01 | Edited src/frontend/components/KnowledgeLevelPanel.tsx | "interface.knowledge_l5_dr" → "interface.knowledge_dream" | ~19 |
+| 23:01 | Edited src/frontend/components/KnowledgeLevelPanel.tsx | inline fix | ~23 |
+| 23:01 | Edited src/frontend/components/KnowledgeLevelPanel.tsx | inline fix | ~21 |
+| 23:01 | Edited src/frontend/components/KnowledgeLevelPanel.tsx | inline fix | ~20 |
+| 23:01 | Edited src/frontend/components/KnowledgeLevelPanel.tsx | inline fix | ~20 |
+| 23:01 | Edited src/frontend/components/KnowledgeLevelPanel.tsx | 2→2 lines | ~18 |
+| 23:01 | Edited src/frontend/components/KnowledgeLevelPanel.tsx | 1→4 lines | ~78 |
+| 23:01 | Edited src/frontend/components/KnowledgeLevelPanel.tsx | inline fix | ~10 |
+| 23:01 | Edited README.md | expanded (+16 lines) | ~584 |
+| 23:01 | Edited src/frontend/components/LearningNoticeBanner.tsx | CSS: level, null | ~188 |
+| 23:01 | Edited src/frontend/components/LearningNoticeBanner.tsx | 2→3 lines | ~56 |
+| 23:01 | Edited src/frontend/components/LearningNoticeBanner.tsx | 2→2 lines | ~34 |
+| 23:01 | Edited src/frontend/components/LearningNoticeBanner.tsx | 3→4 lines | ~79 |
+| 23:01 | Edited src/frontend/components/LearningNoticeBanner.tsx | 4→4 lines | ~69 |
+| 23:01 | Edited src/frontend/components/LearningNoticeBanner.tsx | inline fix | ~20 |
+| 23:01 | Edited README.md | "KNOWLEDGE_L3_MODEL" → "KNOWLEDGE_FACTS_MODEL" | ~45 |
+| 23:01 | Edited README.md | "KNOWLEDGE_L3_MODEL" → "KNOWLEDGE_FACTS_MODEL" | ~22 |
+| 23:02 | Edited README.md | "KNOWLEDGE_L4_MODEL" → "KNOWLEDGE_DOSSIERS_MODEL" | ~15 |
+| 23:02 | Edited README.md | inline fix | ~23 |
+| 23:02 | Edited src/frontend/components/SearchSignals.test.tsx | inline fix | ~4 |
+| 23:02 | Edited src/frontend/components/SearchSignals.test.tsx | "Căutare după întrebările " → "Căutare după întrebările " | ~11 |
+| 23:02 | Edited src/frontend/hooks/useConversation.test.tsx | inline fix | ~4 |
+| 23:02 | Edited src/frontend/hooks/useSearchSignals.test.ts | inline fix | ~4 |
+| 23:02 | Edited src/frontend/lib/searchSignals.test.ts | inline fix | ~4 |
+| 23:02 | Edited src/frontend/components/SearchSignals.test.tsx | inline fix | ~16 |
+| 23:02 | Edited src/frontend/components/SearchSignals.test.tsx | "Rang întrebare L3" → "Rang întrebare din fapte" | ~20 |
+| 23:02 | Edited README.md | "KNOWLEDGE_L5_MODEL" → "KNOWLEDGE_THEMES_MODEL" | ~21 |
+| 23:02 | Edited README.md | "KNOWLEDGE_L6_MODEL" → "KNOWLEDGE_LINKS_MODEL" | ~27 |
+| 23:02 | Edited README.md | "KNOWLEDGE_L1_MODEL" → "KNOWLEDGE_RANKINGS_MODEL" | ~16 |
+| 23:02 | Edited README.md | "ai/knowledge_l4_validatio" → "ai/knowledge_link_validat" | ~12 |
+| 23:02 | Edited README.md | "KNOWLEDGE_L6_MODEL" → "KNOWLEDGE_LINKS_MODEL" | ~19 |
+| 23:02 | Edited README.md | "python -m scripts.build_k" → "python -m scripts.build_k" | ~71 |
+| 23:02 | Edited README.md | "KNOWLEDGE_L7_MODEL" → "KNOWLEDGE_DREAMS_MODEL" | ~14 |
+| 23:02 | Edited README.md | inline fix | ~25 |
+| 23:02 | Edited README.md | "knowledge_l5_tournament_s" → "knowledge_dreams_tourname" | ~11 |
+| 23:02 | Edited README.md | "python -m scripts.knowled" → "python -m scripts.knowled" | ~15 |
+| 23:02 | Edited src/frontend/components/LevelIcon.tsx | added 1 import(s) | ~101 |
+| 23:02 | Edited src/frontend/components/LevelIcon.tsx | inline fix | ~7 |
+| 23:02 | Edited README.md | "KNOWLEDGE_L8_MODEL" → "KNOWLEDGE_SUBSTANCES_MODE" | ~20 |
+| 23:02 | Edited src/frontend/components/LevelIcon.tsx | inline fix | ~6 |
+| 23:02 | Edited README.md | "KNOWLEDGE_L9_MODEL" → "KNOWLEDGE_MICROBES_MODEL" | ~19 |
+| 23:02 | Edited src/frontend/components/LevelIcon.tsx | inline fix | ~6 |
+| 23:02 | Edited src/frontend/components/LevelIcon.tsx | inline fix | ~7 |
+| 23:02 | Edited README.md | "l8_run_id" → "substances_run_id" | ~24 |
+| 23:02 | Edited src/frontend/components/LevelIcon.tsx | inline fix | ~6 |
+| 23:02 | Edited README.md | inline fix | ~19 |
+| 23:02 | Edited src/frontend/components/LevelIcon.tsx | inline fix | ~6 |
+| 23:02 | Edited src/frontend/components/LevelIcon.tsx | inline fix | ~6 |
+| 23:02 | Edited README.md | inline fix | ~19 |
+| 23:02 | Edited src/frontend/components/LevelIcon.tsx | inline fix | ~7 |
+| 23:02 | Edited src/frontend/components/LevelIcon.tsx | inline fix | ~7 |
+| 23:02 | Edited src/frontend/components/LevelIcon.tsx | inline fix | ~6 |
+| 23:02 | Edited src/frontend/components/LearningLevels.tsx | added 1 import(s) | ~24 |
+| 23:02 | Edited src/frontend/components/LearningLevels.tsx | inline fix | ~14 |
+| 23:03 | Edited src/frontend/components/LearningLevels.tsx | inline fix | ~17 |
+| 23:03 | Edited src/frontend/components/LearningLevels.tsx | inline fix | ~12 |
+| 23:03 | Edited README.md | inline fix | ~12 |
+| 23:03 | Edited src/frontend/components/LearningLevels.tsx | inline fix | ~9 |
+| 23:03 | Edited README.md | inline fix | ~10 |
+| 23:03 | Edited src/frontend/components/LearningLevels.tsx | inline fix | ~27 |
+| 23:03 | Edited README.md | inline fix | ~13 |
+| 23:03 | Edited src/frontend/components/LearningLevels.tsx | inline fix | ~21 |
+| 23:03 | Edited README.md | inline fix | ~5 |
+| 23:03 | Edited src/frontend/components/LearningLevels.tsx | inline fix | ~23 |
+| 23:03 | Edited README.md | inline fix | ~15 |
+| 23:03 | Edited src/frontend/components/LearningLevels.tsx | inline fix | ~20 |
+| 23:03 | Edited README.md | inline fix | ~14 |
+| 23:03 | Edited README.md | inline fix | ~10 |
+| 23:03 | Edited README.md | inline fix | ~11 |
+| 23:03 | Edited README.md | inline fix | ~21 |
+| 23:03 | Edited README.md | inline fix | ~24 |
+| 23:03 | Edited README.md | inline fix | ~19 |
+| 23:03 | Edited README.md | inline fix | ~21 |
+| 23:03 | Edited README.md | inline fix | ~23 |
+| 23:03 | Edited README.md | inline fix | ~22 |
+| 23:03 | Edited README.md | inline fix | ~26 |
+| 23:03 | Edited README.md | inline fix | ~12 |
+| 23:03 | Edited README.md | inline fix | ~20 |
+| 23:03 | Edited src/frontend/components/LearningPool.tsx | inline fix | ~11 |
+| 23:03 | Edited src/frontend/components/LearningPool.tsx | "5 niveluri, ~2 h 39 min, " → "5 niveluri, ~2 h 39 min, " | ~17 |
+| 23:03 | Edited src/frontend/components/LearningPool.tsx | 1→2 lines | ~32 |
+| 23:03 | Edited src/frontend/components/LearningPool.tsx | inline fix | ~21 |
+| 23:03 | Edited src/frontend/components/SubstanceCompositionPanel.tsx | inline fix | ~13 |
+| 23:03 | Edited src/frontend/components/SubstanceLevelPanel.tsx | inline fix | ~14 |
+| 23:03 | Edited src/frontend/components/SubstanceMicrobePanel.tsx | inline fix | ~21 |
+| 23:03 | Edited AGENTS.md | inline fix | ~22 |
+| 23:03 | Edited AGENTS.md | "KNOWLEDGE_L2_MODEL" → "KNOWLEDGE_SAFETY_MODEL" | ~15 |
+| 23:04 | Edited AGENTS.md | inline fix | ~11 |
+| 23:04 | Edited AGENTS.md | inline fix | ~19 |
+| 23:04 | Edited src/frontend/styles.css | inline fix | ~18 |
+| 23:04 | Edited AGENTS.md | modified numbered() | ~274 |
+| 23:04 | Edited src/frontend/styles.css | inline fix | ~21 |
+| 23:04 | Edited src/tests/integration/test_search.py | 5→5 lines | ~87 |
+| 23:04 | Edited src/tests/unit/ai/test_condition_ai.py | inline fix | ~6 |
+| 23:04 | Edited src/tests/unit/ai/test_search.py | inline fix | ~19 |
+| 23:04 | Edited AGENTS.md | inline fix | ~23 |
+| 23:04 | Edited AGENTS.md | inline fix | ~23 |
+| 23:04 | Edited src/tests/unit/ai/test_search.py | inline fix | ~24 |
+| 23:04 | Edited src/tests/unit/web/test_message_routing.py | "l5Questions" → "dreamQuestions" | ~11 |
+| 23:04 | Edited AGENTS.md | 2→2 lines | ~54 |
+| 23:04 | Edited AGENTS.md | inline fix | ~19 |
+| 23:04 | Edited src/tests/unit/web/test_web.py | inline fix | ~4 |
+| 23:04 | Edited AGENTS.md | "counters.l1_run_id" → "counters.facts_run_id" | ~27 |
+| 23:04 | Edited src/tests/unit/web/test_web.py | inline fix | ~26 |
+| 23:04 | Edited AGENTS.md | inline fix | ~13 |
+| 23:04 | Edited AGENTS.md | 3→3 lines | ~80 |
+| 23:05 | Edited AGENTS.md | inline fix | ~19 |
+| 23:05 | Edited AGENTS.md | 2→2 lines | ~42 |
+| 23:05 | Edited AGENTS.md | "ai/knowledge_l4_chains.py" → "ai/knowledge_link_chains." | ~17 |
+| 23:05 | Edited AGENTS.md | "KNOWLEDGE_L6_MODEL" → "KNOWLEDGE_LINKS_MODEL" | ~18 |
+| 23:05 | Edited AGENTS.md | inline fix | ~26 |
+| 23:05 | Edited AGENTS.md | "unsafe" → " " | ~16 |
+| 23:05 | Edited AGENTS.md | inline fix | ~14 |
+| 23:05 | Edited AGENTS.md | 2→2 lines | ~16 |
+| 23:05 | Edited AGENTS.md | 5→6 lines | ~185 |
+| 23:05 | Edited AGENTS.md | inline fix | ~20 |
+| 23:05 | Edited AGENTS.md | inline fix | ~28 |
+| 23:05 | Edited AGENTS.md | 2→2 lines | ~35 |
+| 23:05 | Edited AGENTS.md | "knowledge_l5.OUTPUT_VERSI" → "knowledge_dreams.OUTPUT_V" | ~22 |
+| 23:06 | Edited AGENTS.md | inline fix | ~27 |
+| 23:06 | Edited AGENTS.md | modified substances() | ~119 |
+| 23:06 | Edited AGENTS.md | 2→2 lines | ~58 |
+| 23:06 | Edited AGENTS.md | 2→2 lines | ~61 |
+| 23:06 | Edited AGENTS.md | inline fix | ~22 |
+| 23:06 | Edited AGENTS.md | modified substances() | ~129 |
+| 23:06 | Edited AGENTS.md | 4→4 lines | ~93 |
+| 23:06 | Edited AGENTS.md | 2→2 lines | ~50 |
+| 23:06 | Edited AGENTS.md | modified formula() | ~60 |
+| 23:06 | Edited AGENTS.md | inline fix | ~19 |
+| 23:06 | Edited AGENTS.md | inline fix | ~23 |
+| 23:07 | Edited AGENTS.md | "scripts.build_knowledge -" → "scripts.build_knowledge" | ~35 |
+| 23:07 | Edited AGENTS.md | inline fix | ~16 |
+| 23:07 | Edited AGENTS.md | 2→2 lines | ~22 |
+| 23:07 | Edited AGENTS.md | 2→2 lines | ~43 |
+| 23:07 | Edited AGENTS.md | inline fix | ~23 |
+| 23:07 | Edited AGENTS.md | inline fix | ~30 |
+| 23:07 | Edited AGENTS.md | inline fix | ~22 |
+| 23:07 | Edited AGENTS.md | inline fix | ~15 |
+| 23:07 | Edited AGENTS.md | 2→2 lines | ~28 |
+| 23:07 | Edited AGENTS.md | 2→2 lines | ~23 |
+| 23:08 | Edited AGENTS.md | inline fix | ~12 |
+| 23:08 | Edited AGENTS.md | modified interactions() | ~62 |
+| 23:08 | Edited AGENTS.md | inline fix | ~11 |
+| 23:08 | Edited AGENTS.md | 2→2 lines | ~19 |
+| 23:08 | Edited AGENTS.md | inline fix | ~22 |
+| 23:08 | Edited AGENTS.md | 2→2 lines | ~33 |
+| 23:08 | Edited AGENTS.md | modified requests() | ~50 |
+| 23:08 | Edited AGENTS.md | inline fix | ~22 |
+| 23:08 | Edited AGENTS.md | inline fix | ~13 |
+| 23:08 | Edited AGENTS.md | 2→2 lines | ~33 |
+| 23:08 | Edited AGENTS.md | 2→2 lines | ~21 |
+| 23:08 | Edited AGENTS.md | 3→3 lines | ~75 |
+| 23:09 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~27 |
+| 23:09 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~6 |
+| 23:09 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~9 |
+| 23:09 | Edited architecture/facts-and-graph.drawio | inline fix | ~22 |
+| 23:09 | Edited architecture/facts-and-graph.drawio | inline fix | ~6 |
+| 23:09 | Edited architecture/facts-and-graph.drawio | inline fix | ~6 |
+| 23:09 | Edited architecture/knowledge-graph.drawio | inline fix | ~12 |
+| 23:09 | Edited architecture/knowledge-graph.drawio | inline fix | ~15 |
+| 23:09 | Edited architecture/l0-index-learning.drawio | inline fix | ~20 |
+| 23:09 | Edited architecture/l0-index-learning.drawio | inline fix | ~6 |
+| 23:09 | Edited architecture/l1-product-rankings.drawio | inline fix | ~15 |
+| 23:09 | Edited architecture/l1-product-rankings.drawio | inline fix | ~7 |
+| 23:09 | Edited architecture/l1-product-rankings.drawio | inline fix | ~7 |
+| 23:09 | Edited architecture/l2-product-safety.drawio | inline fix | ~16 |
+| 23:09 | Edited architecture/l2-product-safety.drawio | inline fix | ~6 |
+| 23:09 | Edited architecture/l2-product-safety.drawio | inline fix | ~6 |
+| 23:09 | Edited architecture/links-temporary-graph.drawio | inline fix | ~12 |
+| 23:09 | Edited architecture/links-temporary-graph.drawio | inline fix | ~7 |
+| 23:09 | Edited architecture/links-temporary-graph.drawio | inline fix | ~8 |
+| 23:09 | Edited architecture/links-temporary-graph.drawio | inline fix | ~5 |
+| 23:09 | Edited architecture/links-temporary-graph.drawio | inline fix | ~3 |
+| 23:09 | Edited architecture/links-temporary-graph.drawio | inline fix | ~6 |
+| 23:09 | Edited architecture/local-ai-models.drawio | inline fix | ~12 |
+| 23:09 | Edited architecture/local-ai-models.drawio | inline fix | ~6 |
+| 23:09 | Edited src/backend/ai/knowledge_node_kinds.py | inline fix | ~14 |
+| 23:11 | Edited README.md | inline fix | ~12 |
+| 23:11 | Edited README.md | inline fix | ~105 |
+| 23:11 | Edited README.md | inline fix | ~94 |
+| 23:11 | Edited README.md | inline fix | ~12 |
+| 23:11 | Edited README.md | inline fix | ~13 |
+| 23:11 | Edited README.md | inline fix | ~99 |
+| 23:11 | Edited README.md | "python -m scripts.build_k" → "python -m scripts.build_k" | ~23 |
+| 23:11 | Edited README.md | inline fix | ~26 |
+| 23:11 | Edited README.md | "python -m scripts.build_k" → "python -m scripts.build_k" | ~24 |
+| 23:12 | Edited src/scripts/knowledge_microbes_build.py | inline fix | ~13 |
+| 23:12 | Edited architecture/facts-and-graph.drawio | "L3 - facts and graph" → "Facts and graph" | ~6 |
+| 23:12 | Edited architecture/facts-and-graph.drawio | inline fix | ~9 |
+| 23:12 | Edited architecture/facts-and-graph.drawio | inline fix | ~5 |
+| 23:12 | Edited src/tests/unit/web/test_message_routing.py | inline fix | ~29 |
+| 23:12 | Edited architecture/facts-and-graph.drawio | inline fix | ~6 |
+| 23:12 | Edited .claude/rules/learning-levels.md | 2→4 lines | ~91 |
+| 23:12 | Edited architecture/facts-and-graph.drawio | inline fix | ~7 |
+| 23:12 | Edited architecture/facts-and-graph.drawio | inline fix | ~29 |
+| 23:12 | Edited README.md | inline fix | ~16 |
+| 23:12 | Edited architecture/facts-and-graph.drawio | inline fix | ~6 |
+| 23:12 | Edited README.md | "python -m scripts.build_k" → "python -m scripts.build_k" | ~68 |
+| 23:12 | Edited architecture/facts-and-graph.drawio | inline fix | ~7 |
+| 23:12 | Edited README.md | inline fix | ~22 |
+| 23:12 | Edited architecture/facts-and-graph.drawio | inline fix | ~9 |
+| 23:12 | Edited README.md | inline fix | ~10 |
+| 23:12 | Edited architecture/facts-and-graph.drawio | inline fix | ~14 |
+| 23:12 | Edited architecture/facts-and-graph.drawio | inline fix | ~23 |
+| 23:12 | Edited README.md | inline fix | ~15 |
+| 23:12 | Edited architecture/facts-and-graph.drawio | inline fix | ~8 |
+| 23:12 | Edited README.md | inline fix | ~15 |
+| 23:12 | Edited README.md | inline fix | ~33 |
+| 23:12 | Edited src/backend/resources/texts.ro.toml | inline fix | ~16 |
+| 23:12 | Edited README.md | inline fix | ~15 |
+| 23:12 | Edited src/backend/resources/texts.en.toml | inline fix | ~12 |
+| 23:12 | Edited README.md | inline fix | ~16 |
+| 23:12 | Edited README.md | inline fix | ~14 |
+| 23:12 | Edited README.md | inline fix | ~11 |
+| 23:12 | Edited README.md | inline fix | ~32 |
+| 23:13 | Edited architecture/knowledge-graph.drawio | inline fix | ~97 |
+| 23:13 | Edited architecture/knowledge-graph.drawio | inline fix | ~73 |
+| 23:13 | Edited architecture/knowledge-graph.drawio | inline fix | ~70 |
+| 23:13 | Edited architecture/knowledge-graph.drawio | inline fix | ~22 |
+| 23:13 | Edited architecture/knowledge-graph.drawio | inline fix | ~7 |
+| 23:13 | Edited README.md | inline fix | ~22 |
+| 23:13 | Edited README.md | inline fix | ~17 |
+| 23:13 | Edited README.md | inline fix | ~19 |
+| 23:13 | Edited architecture/knowledge-graph.drawio | inline fix | ~11 |
+| 23:13 | Edited README.md | inline fix | ~120 |
+| 23:13 | Edited README.md | "unsafe" → " " | ~82 |
+| 23:13 | Edited src/backend/migrations/111_learning_level_names.sql | inline fix | ~19 |
+| 23:13 | Edited src/backend/migrations/111_learning_level_names.sql | inline fix | ~23 |
+| 23:13 | Edited src/backend/migrations/111_learning_level_names.sql | inline fix | ~15 |
+| 23:13 | Edited README.md | inline fix | ~29 |
+| 23:13 | Edited README.md | inline fix | ~20 |
+| 23:13 | Edited README.md | inline fix | ~16 |
+| 23:13 | Edited README.md | inline fix | ~13 |
+| 23:13 | Edited architecture/links-temporary-graph.drawio | inline fix | ~37 |
+| 23:13 | Edited README.md | inline fix | ~16 |
+| 23:14 | Edited architecture/links-temporary-graph.drawio | inline fix | ~13 |
+| 23:14 | Edited README.md | inline fix | ~19 |
+| 23:14 | Edited architecture/links-temporary-graph.drawio | inline fix | ~9 |
+| 23:14 | Edited README.md | inline fix | ~21 |
+| 23:14 | Edited architecture/links-temporary-graph.drawio | inline fix | ~68 |
+| 23:14 | Edited README.md | inline fix | ~11 |
+| 23:14 | Edited architecture/links-temporary-graph.drawio | inline fix | ~9 |
+| 23:14 | Edited README.md | inline fix | ~10 |
+| 23:14 | Edited architecture/links-temporary-graph.drawio | inline fix | ~9 |
+| 23:14 | Edited architecture/links-temporary-graph.drawio | inline fix | ~14 |
+| 23:14 | Edited architecture/links-temporary-graph.drawio | inline fix | ~100 |
+| 23:14 | Edited pyproject.toml | "src/backend/ai/knowledge_" → "src/backend/ai/knowledge_" | ~67 |
+| 23:14 | Edited architecture/links-temporary-graph.drawio | inline fix | ~14 |
+| 23:14 | Edited architecture/links-temporary-graph.drawio | inline fix | ~9 |
+| 23:14 | Edited README.md | inline fix | ~12 |
+| 23:14 | Edited README.md | inline fix | ~15 |
+| 23:14 | Edited README.md | inline fix | ~12 |
+| 23:14 | Edited README.md | inline fix | ~16 |
+| 23:14 | Edited README.md | inline fix | ~8 |
+| 23:14 | Edited architecture/links-temporary-graph.drawio | inline fix | ~50 |
+| 23:14 | Edited README.md | inline fix | ~13 |
+| 23:14 | Edited architecture/links-temporary-graph.drawio | inline fix | ~22 |
+| 23:14 | Edited README.md | inline fix | ~8 |
+| 23:14 | Edited architecture/links-temporary-graph.drawio | inline fix | ~9 |
+| 23:14 | Edited README.md | inline fix | ~20 |
+| 23:14 | Edited README.md | inline fix | ~43 |
+| 23:14 | Edited architecture/knowledge-graph.drawio | inline fix | ~9 |
+| 23:15 | Edited AGENTS.md | 4→5 lines | ~132 |
+| 23:15 | Edited README.md | "python -m scripts.build_k" → "python -m scripts.build_k" | ~53 |
+| 23:15 | Edited aiPlans/2026-12-20-renumerotare-niveluri.md | modified noi() | ~272 |
+| 23:15 | Edited README.md | inline fix | ~10 |
+| 23:15 | Edited README.md | inline fix | ~22 |
+| 23:15 | Edited README.md | inline fix | ~14 |
+| 23:15 | Edited README.md | inline fix | ~15 |
+| 23:15 | Edited README.md | inline fix | ~22 |
+| 23:15 | Edited architecture/l0-index-learning.drawio | "L0 - index" → "The index" | ~5 |
+| 23:15 | Edited README.md | inline fix | ~11 |
+| 23:15 | Edited architecture/l0-index-learning.drawio | inline fix | ~9 |
+| 23:15 | Edited README.md | inline fix | ~38 |
+| 23:15 | Edited architecture/l0-index-learning.drawio | inline fix | ~6 |
+| 23:15 | Edited architecture/l0-index-learning.drawio | inline fix | ~15 |
+| 23:15 | Edited README.md | inline fix | ~43 |
+| 23:15 | Edited architecture/l0-index-learning.drawio | inline fix | ~30 |
+| 23:15 | Edited architecture/l1-product-rankings.drawio | "L1 - product rankings" → "The rankings" | ~6 |
+| 23:15 | Edited README.md | inline fix | ~13 |
+| 23:15 | Edited architecture/l1-product-rankings.drawio | inline fix | ~9 |
+| 23:15 | Edited README.md | inline fix | ~14 |
+| 23:15 | Edited architecture/l1-product-rankings.drawio | inline fix | ~5 |
+| 23:15 | Edited README.md | inline fix | ~19 |
+| 23:15 | Edited architecture/l1-product-rankings.drawio | inline fix | ~6 |
+| 23:16 | Edited architecture/l1-product-rankings.drawio | inline fix | ~7 |
+| 23:16 | Edited architecture/l1-product-rankings.drawio | inline fix | ~35 |
+| 23:16 | Edited architecture/l2-product-safety.drawio | "L2 - product safety" → "The safety lists" | ~7 |
+| 23:16 | Edited architecture/l2-product-safety.drawio | inline fix | ~11 |
+| 23:16 | Edited architecture/l2-product-safety.drawio | inline fix | ~5 |
+| 23:16 | Edited architecture/l2-product-safety.drawio | inline fix | ~7 |
+| 23:16 | Edited architecture/l2-product-safety.drawio | inline fix | ~32 |
+| 23:16 | Edited architecture/l2-product-safety.drawio | inline fix | ~43 |
+| 23:16 | Edited architecture/l2-product-safety.drawio | inline fix | ~13 |
+| 23:16 | Edited architecture/l2-product-safety.drawio | inline fix | ~10 |
+| 23:16 | Edited architecture/l2-product-safety.drawio | inline fix | ~9 |
+| 23:16 | Edited README.md | inline fix | ~15 |
+| 23:16 | Edited README.md | inline fix | ~11 |
+| 23:16 | Edited README.md | "FORMULA_LEVEL" → "s job of the learning car" | ~97 |
+| 23:16 | Edited README.md | inline fix | ~51 |
+| 23:16 | Edited architecture/local-ai-models.drawio | inline fix | ~13 |
+| 23:16 | Edited README.md | inline fix | ~54 |
+| 23:16 | Edited architecture/local-ai-models.drawio | inline fix | ~10 |
+| 23:16 | Edited architecture/local-ai-models.drawio | inline fix | ~14 |
+| 23:16 | Edited architecture/local-ai-models.drawio | inline fix | ~11 |
+| 23:16 | Edited README.md | "L3 running · ~18 h 27 min" → "facts running · ~18 h 27 " | ~10 |
+| 23:16 | Edited README.md | inline fix | ~22 |
+| 23:17 | Edited README.md | inline fix | ~34 |
+| 23:17 | Edited README.md | inline fix | ~14 |
+| 23:17 | Edited README.md | inline fix | ~18 |
+| 23:17 | Edited architecture/source-ingestion.drawio | inline fix | ~48 |
+| 23:17 | Edited README.md | inline fix | ~18 |
+| 23:17 | Edited README.md | inline fix | ~9 |
+| 23:17 | Edited README.md | inline fix | ~51 |
+| 23:17 | Edited README.md | inline fix | ~23 |
+| 23:17 | Edited architecture/final-report-generation.drawio | inline fix | ~12 |
+| 23:17 | Edited architecture/final-report-generation.drawio | inline fix | ~10 |
+| 23:17 | Edited architecture/final-report-generation.drawio | inline fix | ~13 |
+| 23:17 | Edited README.md | inline fix | ~64 |
+| 23:17 | Edited architecture/final-report-generation.drawio | inline fix | ~12 |
+| 23:17 | Edited README.md | inline fix | ~12 |
+| 23:17 | Edited architecture/final-report-generation.drawio | "The sources disagree (syn" → "The sources disagree (syn" | ~38 |
+| 23:17 | Edited README.md | inline fix | ~12 |
+| 23:17 | Edited README.md | inline fix | ~10 |
+| 23:18 | Edited architecture/fragment-search-and-scoring.drawio | inline fix | ~10 |
+| 23:18 | Edited README.md | "s. Level 0 is the index (" → "s. The index (" | ~321 |
+| 23:18 | Edited architecture/fragment-search-and-scoring.drawio | inline fix | ~10 |
+| 23:18 | Edited README.md | inline fix | ~372 |
+| 23:18 | Edited architecture/fragment-search-and-scoring.drawio | inline fix | ~9 |
+| 23:18 | Edited architecture/fragment-search-and-scoring.drawio | inline fix | ~26 |
+| 23:18 | Edited README.md | inline fix | ~56 |
+| 23:18 | Edited README.md | inline fix | ~34 |
+| 23:18 | Edited architecture/fragment-search-and-scoring.drawio | inline fix | ~12 |
+| 23:18 | Edited README.md | inline fix | ~20 |
+| 23:18 | Edited README.md | inline fix | ~166 |
+| 23:19 | Edited README.md | inline fix | ~109 |
+| 23:19 | Edited architecture/message-classification-plan.drawio | inline fix | ~46 |
+| 23:19 | Edited README.md | inline fix | ~15 |
+| 23:19 | Edited architecture/message-classification-plan.drawio | inline fix | ~16 |
+| 23:19 | Edited architecture/message-classification-plan.drawio | inline fix | ~12 |
+| 23:19 | Edited architecture/message-classification-plan.drawio | inline fix | ~12 |
+| 23:19 | Edited architecture/message-classification-plan.drawio | inline fix | ~12 |
+| 23:19 | Edited architecture/message-classification-plan.drawio | inline fix | ~14 |
+| 23:19 | Edited architecture/message-classification-plan.drawio | "from the level L2 dossier" → "from the dossiers" | ~10 |
+| 23:19 | Edited README.md | inline fix | ~56 |
+| 23:19 | Edited README.md | inline fix | ~27 |
+| 23:19 | Edited README.md | inline fix | ~18 |
+| 23:19 | Edited README.md | inline fix | ~15 |
+| 23:19 | Edited README.md | inline fix | ~41 |
+| 23:19 | Edited README.md | inline fix | ~18 |
+| 23:19 | Edited README.md | inline fix | ~76 |
+| 23:19 | Edited README.md | inline fix | ~16 |
+| 23:19 | Edited README.md | inline fix | ~12 |
+| 23:20 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~6 |
+| 23:20 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~4 |
+| 23:20 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~4 |
+| 23:20 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~9 |
+| 23:20 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~12 |
+| 23:20 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~13 |
+| 23:20 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~6 |
+| 23:20 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~7 |
+| 23:20 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~14 |
+| 23:20 | Edited README.md | inline fix | ~19 |
+| 23:20 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~12 |
+| 23:20 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~8 |
+| 23:20 | Edited README.md | inline fix | ~36 |
+| 23:20 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~7 |
+| 23:20 | Edited README.md | inline fix | ~16 |
+| 23:20 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~9 |
+| 23:20 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~10 |
+| 23:20 | Edited README.md | inline fix | ~42 |
+| 23:20 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~12 |
+| 23:20 | Edited README.md | inline fix | ~34 |
+| 23:20 | Edited architecture/hybrid-index-generation.drawio | inline fix | ~10 |
+| 23:20 | Edited README.md | inline fix | ~12 |
+| 23:20 | Edited README.md | inline fix | ~10 |
+| 23:20 | Edited README.md | inline fix | ~12 |
+| 23:20 | Edited README.md | inline fix | ~14 |
+| 23:20 | Edited README.md | inline fix | ~19 |
+| 23:20 | Edited README.md | "python -m scripts.build_k" → "python -m scripts.build_k" | ~26 |
+| 23:20 | Edited README.md | inline fix | ~26 |
+| 23:20 | Edited README.md | inline fix | ~14 |
+| 23:21 | Edited README.md | inline fix | ~14 |
+| 23:21 | Edited README.md | inline fix | ~16 |
+| 23:21 | Edited README.md | inline fix | ~23 |
+| 23:21 | Edited README.md | "unsafe" → " " | ~13 |
+| 23:21 | Edited README.md | inline fix | ~30 |
+| 23:21 | Edited README.md | inline fix | ~10 |
+| 23:21 | Edited README.md | inline fix | ~13 |
+| 23:21 | Edited README.md | inline fix | ~12 |
+| 23:21 | Edited README.md | inline fix | ~23 |
+| 23:21 | Edited README.md | "co_mentioned" → "s co-mentions as " | ~14 |
+| 23:21 | Edited README.md | inline fix | ~12 |
+| 23:21 | Edited README.md | inline fix | ~8 |
+| 23:21 | Edited README.md | inline fix | ~19 |
+| 23:21 | Edited README.md | inline fix | ~26 |
+| 23:21 | Edited README.md | inline fix | ~68 |
+| 23:21 | Edited README.md | inline fix | ~18 |
+| 23:21 | Edited aiPlans/2026-12-20-renumerotare-niveluri.md | modified parametru() | ~84 |
+| 23:21 | Edited README.md | inline fix | ~17 |
+| 23:21 | Edited README.md | inline fix | ~20 |
+| 23:22 | Edited README.md | inline fix | ~25 |
+| 23:22 | Edited README.md | inline fix | ~101 |
+| 23:22 | Edited README.md | inline fix | ~31 |
+| 23:22 | Edited README.md | inline fix | ~21 |
+| 23:22 | Edited README.md | inline fix | ~14 |
+| 23:22 | Edited README.md | inline fix | ~15 |
+| 23:22 | Edited README.md | inline fix | ~13 |
+| 23:22 | Edited README.md | inline fix | ~17 |
+| 23:22 | Edited README.md | inline fix | ~13 |
+| 23:22 | Edited README.md | inline fix | ~40 |
+| 23:22 | Edited README.md | inline fix | ~21 |
+| 23:22 | Edited README.md | inline fix | ~59 |
+| 23:22 | Edited README.md | inline fix | ~38 |
+| 23:23 | Edited README.md | inline fix | ~91 |
+| 23:23 | Edited README.md | inline fix | ~30 |
+| 23:23 | Edited README.md | inline fix | ~60 |
+| 23:23 | Edited README.md | inline fix | ~38 |
+| 23:23 | Edited README.md | inline fix | ~18 |
+| 23:23 | Edited README.md | inline fix | ~16 |
+| 23:23 | Edited README.md | inline fix | ~25 |
+| 23:23 | Edited README.md | inline fix | ~48 |
+| 23:23 | Edited README.md | 2→2 lines | ~83 |
+| 23:23 | Edited README.md | "s job moved from number 9" → "s job moved to another nu" | ~36 |
+| 23:23 | Edited README.md | inline fix | ~43 |
+| 23:23 | Edited README.md | inline fix | ~27 |
+| 23:23 | Edited README.md | inline fix | ~24 |
+| 23:23 | Edited README.md | inline fix | ~16 |
+| 23:23 | Edited README.md | inline fix | ~21 |
+| 23:23 | Edited README.md | inline fix | ~26 |
+| 23:23 | Edited README.md | inline fix | ~14 |
+| 23:23 | Edited README.md | inline fix | ~17 |
+| 23:24 | Edited README.md | inline fix | ~16 |
+| 23:24 | Edited README.md | inline fix | ~21 |
+| 23:25 | Edited README.md | inline fix | ~24 |
+| 23:26 | Edited README.md | "aiWork/knowledge-l3-sampl" → "aiWork/knowledge-facts-sa" | ~26 |
+| 23:26 | Edited README.md | "l5_epoch_rejected" → "dreams_epoch_rejected" | ~139 |
+| 23:26 | Edited README.md | inline fix | ~22 |
+| 23:26 | Edited README.md | inline fix | ~17 |
+| 23:26 | Edited README.md | inline fix | ~22 |
+| 23:26 | Edited README.md | "aiWork/knowledge-l4-lbd/<" → "aiWork/knowledge-links-lb" | ~15 |
+| 23:26 | Edited README.md | inline fix | ~22 |
+
+## Session: 2026-12-20 23:38
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 23:41 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/herb_positive_repository.py | added error handling | ~856 |
+| 23:42 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/herb_positive_repository.py | reduced (-6 lines) | ~24 |
+| 23:42 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/herb_positive_repository.py | inline fix | ~22 |
+| 23:42 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/herb_positive_repository.py | added 1 import(s) | ~31 |
+| 23:42 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/herb_positive_repository.py | added 1 import(s) | ~40 |
+| 23:42 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | 3→4 lines | ~101 |
+| 23:42 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | 5→8 lines | ~97 |
+| 23:42 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | modified _rankings_drift() | ~193 |
+| 23:42 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | 3→5 lines | ~89 |
+| 23:43 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/persistence/learning_status.py | modified language_scope() | ~78 |
+| 23:43 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/persistence/learning_status.py | 3→4 lines | ~25 |
+| 23:43 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/persistence/learning_status.py | added 1 import(s) | ~40 |
+| 23:43 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/persistence/learning_status.py | added 1 import(s) | ~44 |
+| 23:43 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/text_contract.py | 2→3 lines | ~28 |
+| 23:43 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/resources/texts.en.toml | 2→3 lines | ~30 |
+| 23:43 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/resources/texts.ro.toml | 2→3 lines | ~33 |
+| 23:43 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | CSS: catalog | ~34 |
+| 23:43 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/api/types.ts | expanded (+6 lines) | ~36 |
+| 23:44 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/resources/texts.ro.toml | "catalogul de produse schi" → "catalogul de produse sau " | ~20 |
+| 23:44 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/resources/texts.en.toml | "product catalog changed" → "product or condition cata" | ~18 |
+| 23:44 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/herb_positive_repository.py | 2→1 lines | ~13 |
+| 23:44 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/herb_positive_repository.py | added 1 import(s) | ~40 |
+| 23:44 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/herb_positive_repository.py | 3→1 lines | ~28 |
+| 23:47 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/herb_index_catalog.py | read_index_catalogs() → read_condition_catalog() | ~49 |
+| 23:47 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/herb_index_catalog.py | modified read_index_catalogs() | ~117 |
+| 23:47 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/herb_positive_repository.py | modified _catalogs() | ~297 |
+| 23:48 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/herb_positive_repository.py | 10→10 lines | ~110 |
+| 23:48 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/herb_positive_repository.py | 3→3 lines | ~30 |
+| 23:48 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/herb_positive_repository.py | 2→2 lines | ~55 |
+| 23:48 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/herb_positive_repository.py | 2→3 lines | ~23 |
+| 23:48 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/herb_positive_repository.py | 8→9 lines | ~56 |
+| 23:50 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/herb_positive_repository.py | modified _sync_metadata() | ~1424 |
+| 01:05 | Session end: 32 writes across 9 files (herb_positive_repository.py, learning.py, learning_status.py, text_contract.py, texts.en.toml) | 2 reads | ~4087 tok |
+| 01:05 | Session end: 1 writes across 1 files (admin.css) | 1 reads | ~60 tok |
+| 01:05 | Session end: 12 writes across 2 files (README.md, SKILL.md) | 0 reads | ~2296 tok |
+| 01:05 | Session end: 1604 writes across 167 files (2026-12-20-renumerotare-niveluri.md, hashes.py, knowledge_dreams.py, knowledge_links.py, knowledge_theme_names.py) | 3 reads | ~81818 tok |
+| 01:05 | Session end: 234 writes across 31 files (llm_host_agent.py, learning.py, model_runtime.py, learning_control.py, contracts.py) | 1 reads | ~72614 tok |
+| 08:46 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/tests/unit/scripts/test_host_agent_relay.py | modified _wait_for_reply() | ~112 |
+| 08:46 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/tests/unit/scripts/test_host_agent_relay.py | added 1 import(s) | ~13 |
+| 08:47 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/tests/unit/scripts/test_host_agent_relay.py | 4→5 lines | ~74 |
+| 08:47 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/tests/unit/scripts/test_host_agent_relay.py | 2→3 lines | ~36 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | modified hypotheses() | ~535 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | modified level_number() | ~237 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | 2→2 lines | ~20 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | inline fix | ~14 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | 3→2 lines | ~7 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | 4→4 lines | ~21 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | 2→2 lines | ~12 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | inline fix | ~20 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | 8→8 lines | ~78 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | 2→2 lines | ~16 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | modified levels() | ~54 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | inline fix | ~13 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | 6→4 lines | ~42 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | inline fix | ~14 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | modified LevelState() | ~32 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | 4→4 lines | ~69 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | inline fix | ~25 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | modified published_levels() | ~599 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | 3→3 lines | ~49 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | 2→2 lines | ~34 |
+| 08:55 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | inline fix | ~16 |
+| 08:56 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | — | ~0 |
+| 08:56 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | modified _status() | ~9 |
+| 08:56 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | inline fix | ~7 |
+| 08:56 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | inline fix | ~28 |
+| 08:56 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | modified level_total() | ~10 |
+| 08:56 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | modified dataset_totals() | ~46 |
+| 08:56 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | inline fix | ~24 |
+| 08:56 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | modified _level_dataset() | ~11 |
+| 08:56 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | inline fix | ~11 |
+| 08:56 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | 2→2 lines | ~26 |
+| 08:56 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | 2→2 lines | ~23 |
+| 08:56 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | 2→1 lines | ~9 |
+| 08:56 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | "implemented" → "number" | ~14 |
+| 08:56 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | inline fix | ~28 |
+| 08:57 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | 2→2 lines | ~12 |
+| 08:57 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | 2→2 lines | ~7 |
+| 08:57 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | modified stopped() | ~202 |
+| 08:57 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | modified _ordered() | ~67 |
+| 08:58 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | 2→2 lines | ~14 |
+| 08:58 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | 3→3 lines | ~41 |
+| 08:58 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | inline fix | ~12 |
+| 08:58 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | inline fix | ~10 |
+| 08:58 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | inline fix | ~24 |
+| 08:58 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | 4→4 lines | ~40 |
+| 08:58 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | 2→2 lines | ~18 |
+| 08:58 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | inline fix | ~21 |
+| 08:58 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | inline fix | ~8 |
+| 08:58 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | inline fix | ~12 |
+| 08:58 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | 2→2 lines | ~12 |
+| 08:58 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | inline fix | ~10 |
+| 08:58 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | inline fix | ~16 |
+| 08:58 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | inline fix | ~15 |
+| 08:58 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | modified _read_job_file() | ~54 |
+| 08:58 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | 2→2 lines | ~18 |
+| 08:58 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | "1" → "facts" | ~16 |
+| 08:58 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | inline fix | ~21 |
+| 08:58 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | inline fix | ~13 |
+| 08:58 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | inline fix | ~22 |
+| 08:59 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | inline fix | ~16 |
+| 08:59 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | inline fix | ~17 |
+| 08:59 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | modified items() | ~27 |
+| 08:59 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | inline fix | ~8 |
+| 08:59 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/llm_host_agent.py | "knowledge-l{level}" → "knowledge-{level}" | ~11 |
+| 08:59 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/admin_notices.py | — | ~0 |
+| 08:59 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/admin_notices.py | 2→2 lines | ~50 |
+| 08:59 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/admin_notices.py | modified is_level() | ~90 |
+| 09:00 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/admin_notices.py | reduced (-11 lines) | ~16 |
+| 09:00 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/conversation.py | 1→4 lines | ~56 |
+| 09:00 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/conversation.py | 2→5 lines | ~60 |
+| 09:00 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/conversation.py | inline fix | ~28 |
+| 09:00 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/conversation.py | 1→3 lines | ~37 |
+| 09:00 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/conversation.py | expanded (+6 lines) | ~69 |
+| 09:00 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/contracts.py | modified remove() | ~71 |
+| 09:00 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/contracts.py | 3→5 lines | ~56 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/contracts.py | inline fix | ~21 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/error_report.py | inline fix | ~7 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/message_classification.py | 2→2 lines | ~12 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/message_classification.py | 2→2 lines | ~13 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/message_classification.py | 4→4 lines | ~38 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/message_classification.py | 3→3 lines | ~54 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/message_classification.py | 2→2 lines | ~47 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/message_classification.py | modified len() | ~73 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_view.py | modified KnowledgeItemsPage() | ~16 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_view.py | modified KnowledgeLevelCount() | ~37 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_view.py | 3→3 lines | ~15 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_view.py | inline fix | ~21 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_view.py | inline fix | ~14 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_view.py | 2→3 lines | ~42 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_view.py | 3→4 lines | ~45 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_view.py | 5→5 lines | ~32 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_view.py | 2→2 lines | ~12 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_view.py | modified knowledge_page() | ~11 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_view.py | inline fix | ~28 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_view.py | inline fix | ~17 |
+| 09:01 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_view.py | inline fix | ~19 |
+| 09:02 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_view.py | 2→2 lines | ~41 |
+| 09:02 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_view.py | 11→10 lines | ~143 |
+| 09:02 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | modified is_job() | ~122 |
+| 09:02 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_repository.py | 4→4 lines | ~27 |
+| 09:02 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_repository.py | modified reversed() | ~18 |
+| 09:03 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_repository.py | inline fix | ~4 |
+| 09:03 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_repository.py | inline fix | ~18 |
+| 09:03 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_repository.py | inline fix | ~14 |
+| 09:03 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_repository.py | inline fix | ~19 |
+| 09:03 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_repository.py | 6→9 lines | ~40 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_theme_patterns.py | inline fix | ~12 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_theme_patterns.py | 2→2 lines | ~13 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_view.py | 7→9 lines | ~39 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/message_classification.py | 8→10 lines | ~46 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/contracts.py | inline fix | ~23 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/contracts.py | "str | None" → "Level" | ~22 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/conversation.py | 2→2 lines | ~24 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/herb_substance_repository.py | inline fix | ~6 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/herb_substance_repository.py | 2→2 lines | ~13 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_report.py | modified _active_run() | ~31 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/knowledge_report.py | 2→2 lines | ~16 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/microbe_details.py | inline fix | ~16 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/microbe_details.py | 2→2 lines | ~19 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/search.py | inline fix | ~22 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/search.py | 2→2 lines | ~20 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/model_runtime.py | 3→3 lines | ~28 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/model_runtime.py | inline fix | ~10 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/model_runtime.py | inline fix | ~16 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/model_runtime.py | modified unpool_knowledge() | ~59 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/model_runtime.py | inline fix | ~22 |
+| 09:04 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/model_runtime.py | 2→2 lines | ~27 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/persistence/learning_status.py | 2→2 lines | ~24 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/persistence/learning_status.py | 3→3 lines | ~44 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/persistence/learning_status.py | int() → stored_level() | ~44 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/persistence/learning_status.py | inline fix | ~9 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/persistence/learning_status.py | 6→8 lines | ~35 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/learning_control.py | inline fix | ~18 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/learning_control.py | inline fix | ~24 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/learning_control.py | inline fix | ~20 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/learning_control.py | 5→7 lines | ~30 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/knowledge_cloud.py | 2→2 lines | ~9 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/knowledge_cloud.py | inline fix | ~14 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/knowledge_cloud.py | 2→4 lines | ~46 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/web/main.py | reduced (-10 lines) | ~37 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/web/main.py | inline fix | ~15 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/web/main.py | modified positive_sizes() | ~56 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/web/main.py | reduced (-16 lines) | ~49 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/web/main.py | 5→4 lines | ~33 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/web/main.py | inline fix | ~9 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/web/main.py | — | ~0 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/web/main.py | inline fix | ~7 |
+| 09:05 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/web/main.py | reduced (-10 lines) | ~14 |
+| 09:06 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/build_knowledge.py | 4→3 lines | ~20 |
+| 09:06 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/build_knowledge.py | removed 14 lines | ~10 |
+| 09:06 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/build_knowledge.py | inline fix | ~26 |
+| 09:06 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/build_knowledge.py | inline fix | ~24 |
+| 09:06 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/build_knowledge.py | 4→4 lines | ~30 |
+| 09:06 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/build_knowledge.py | inline fix | ~17 |
+| 09:06 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/build_knowledge.py | inline fix | ~8 |
+| 09:06 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/build_knowledge.py | inline fix | ~8 |
+| 09:06 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/build_knowledge.py | inline fix | ~20 |
+| 09:06 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/build_knowledge.py | 12→14 lines | ~72 |
+| 09:06 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/learning_control.py | 2→2 lines | ~56 |
+| 09:06 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/learning_control.py | 4→4 lines | ~36 |
+| 09:06 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | modified lower_level_required() | ~119 |
+| 09:06 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | removed 10 lines | ~23 |
+| 09:07 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/learning_control.py | plan_pool() → lower_level_required() | ~63 |
+| 09:07 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/learning_control.py | 2→3 lines | ~19 |
+| 09:07 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/knowledge_cloud.py | added 1 import(s) | ~35 |
+| 09:07 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/error_report.py | added 1 import(s) | ~25 |
+| 09:07 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/web/main.py | 3→2 lines | ~11 |
+| 09:07 | Created .claude/worktrees/amazing-nightingale-00bcc0/src/backend/migrations/112_learning_level_identity.sql | — | ~1394 |
+| 09:08 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | inline fix | ~13 |
+| 09:10 | Created .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/lib/levels.ts | — | ~280 |
+| 09:10 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/knowledge_level_run.py | inline fix | ~8 |
+| 09:10 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/scripts/knowledge_level_run.py | added 1 import(s) | ~26 |
+| 09:12 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | inline fix | ~25 |
+| 09:12 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | — | ~0 |
+| 09:12 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | 2→2 lines | ~13 |
+| 09:12 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | inline fix | ~14 |
+| 09:12 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | inline fix | ~9 |
+| 09:12 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | inline fix | ~23 |
+| 09:12 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | inline fix | ~23 |
+| 09:12 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | inline fix | ~14 |
+| 09:12 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | CSS: v3 | ~211 |
+| 09:12 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | inline fix | ~20 |
+| 09:12 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | CSS: shown, number | ~52 |
+| 09:12 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | 2→2 lines | ~13 |
+| 09:12 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | modified levelViews() | ~87 |
+| 09:12 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | nameOf() → levelTitle() | ~23 |
+| 09:12 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | 2→2 lines | ~12 |
+| 09:12 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | inline fix | ~19 |
+| 09:12 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | "l${learning.level}" → "L${learning.number}" | ~22 |
+| 09:12 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | 2→1 lines | ~25 |
+| 09:12 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | modified useDatasetChoices() | ~57 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | modified startSizes() | ~36 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | inline fix | ~13 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | inline fix | ~12 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | inline fix | ~14 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | inline fix | ~16 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningControl.tsx | inline fix | ~16 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningPool.tsx | inline fix | ~16 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningPool.tsx | inline fix | ~10 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningPool.tsx | inline fix | ~13 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningPool.tsx | inline fix | ~12 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningPool.tsx | inline fix | ~17 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningPool.tsx | inline fix | ~9 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningPool.tsx | added optional chaining | ~75 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningPool.tsx | inline fix | ~11 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningPool.tsx | added 1 import(s) | ~34 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningLevels.tsx | 2→2 lines | ~22 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningLevels.tsx | inline fix | ~12 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LevelIcon.tsx | inline fix | ~20 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LevelIcon.tsx | inline fix | ~14 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LevelIcon.tsx | inline fix | ~17 |
+| 09:13 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningNoticeBanner.tsx | inline fix | ~22 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningNoticeBanner.tsx | levelName() → isJob() | ~92 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningNoticeBanner.tsx | inline fix | ~12 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningNoticeBanner.tsx | 2→3 lines | ~32 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningNoticeBanner.tsx | "L${level}" → "L${number}" | ~10 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningErrorDialog.tsx | inline fix | ~14 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/LearningErrorDialog.tsx | added 1 import(s) | ~24 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/KnowledgeLevelPanel.tsx | inline fix | ~16 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/KnowledgeLevelPanel.tsx | inline fix | ~13 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/KnowledgeLevelPanel.tsx | inline fix | ~18 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/KnowledgeLevelPanel.tsx | inline fix | ~19 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/KnowledgeLevelPanel.tsx | inline fix | ~18 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/KnowledgeLevelPanel.tsx | inline fix | ~17 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/api/types.ts | 4→6 lines | ~40 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/api/types.ts | 2→2 lines | ~17 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/api/types.ts | 2→2 lines | ~26 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/api/types.ts | 2→3 lines | ~32 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/api/types.ts | 3→3 lines | ~39 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/api/types.ts | "not_implemented" → "running" | ~4 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/api/types.ts | 2→2 lines | ~12 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/api/types.ts | 3→4 lines | ~43 |
+| 09:14 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/api/types.ts | 4→4 lines | ~68 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/api/types.ts | inline fix | ~11 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/api/types.ts | added 1 import(s) | ~39 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/api/client.ts | inline fix | ~12 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/api/client.ts | 3→3 lines | ~62 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/api/client.ts | inline fix | ~16 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/api/client.ts | inline fix | ~32 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/api/client.ts | inline fix | ~13 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/components/AdminSection.tsx | "l0" → "index" | ~10 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/styles.css | inline fix | ~7 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/styles.css | inline fix | ~8 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/styles.css | inline fix | ~8 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/styles.css | inline fix | ~7 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/styles.css | inline fix | ~8 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/styles.css | inline fix | ~8 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/styles.css | inline fix | ~7 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/styles.css | inline fix | ~8 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/styles.css | inline fix | ~9 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/learning.py | modified with() | ~40 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/learning_control.py | inline fix | ~25 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/ai/learning_control.py | 2→3 lines | ~18 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/text_contract.py | — | ~0 |
+| 09:15 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/core/text_contract.py | — | ~0 |
+| 09:16 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/resources/texts.en.toml | — | ~0 |
+| 09:16 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/resources/texts.ro.toml | — | ~0 |
+| 09:16 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/resources/texts.en.toml | — | ~0 |
+| 09:16 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/backend/resources/texts.ro.toml | — | ~0 |
+| 09:17 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/tests/unit/scripts/test_host_agent_relay.py | inline fix | ~5 |
+| 09:17 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/tests/unit/scripts/test_host_agent_relay.py | inline fix | ~6 |
+| 09:17 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/tests/unit/scripts/test_host_agent_relay.py | inline fix | ~4 |
+| 09:18 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/frontend/api/client.ts | added 1 import(s) | ~33 |
+| 09:20 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | inline fix | ~3 |
+| 09:20 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | inline fix | ~2 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | inline fix | ~24 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | inline fix | ~33 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | "build_knowledge" → "build_knowledge --level s" | ~10 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | modified name() | ~614 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | inline fix | ~44 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | "python -m scripts.build_k" → "python -m scripts.build_k" | ~14 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | "python -m scripts.build_k" → "python -m scripts.build_k" | ~14 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | "python -m scripts.build_k" → "python -m scripts.build_k" | ~14 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | "python -m scripts.build_k" → "python -m scripts.build_k" | ~14 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | "python -m scripts.build_k" → "python -m scripts.build_k" | ~14 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | "python -m scripts.build_k" → "python -m scripts.build_k" | ~14 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | removed 1 lines | ~5 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | " takes the formula" → " takes " | ~8 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | inline fix | ~46 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | inline fix | ~23 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | inline fix | ~43 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | "build_knowledge --level" → "build_knowledge --level s" | ~12 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | inline fix | ~30 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | inline fix | ~14 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | inline fix | ~11 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | "python -m scripts.build_k" → "python -m scripts.build_k" | ~15 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | inline fix | ~34 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | — | ~0 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/README.md | inline fix | ~15 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/AGENTS.md | 4→5 lines | ~149 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/.claude/rules/learning-levels.md | 4→9 lines | ~274 |
+| 09:21 | Edited .claude/worktrees/amazing-nightingale-00bcc0/.claude/rules/learning-levels.md | 2→3 lines | ~78 |
+| 09:22 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/tests/unit/ai/test_build_hybrid_index.py | inline fix | ~11 |
+| 09:22 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/tests/unit/ai/test_build_hybrid_index.py | inline fix | ~10 |
+| 09:22 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/tests/unit/ai/test_build_hybrid_index.py | inline fix | ~13 |
+| 09:22 | Edited .claude/worktrees/amazing-nightingale-00bcc0/src/tests/integration/test_herb_conditions.py | inline fix | ~31 |
+| 09:24 | Created .claude/worktrees/amazing-nightingale-00bcc0/aiWork/stage-b-preview/vite.config.ts | — | ~257 |
+| 09:24 | Created .claude/worktrees/amazing-nightingale-00bcc0/aiWork/stage-b-preview/index.html | — | ~79 |
+| 09:24 | Created .claude/worktrees/amazing-nightingale-00bcc0/aiWork/stage-b-preview/main.tsx | — | ~788 |
+| 09:27 | Edited .claude/worktrees/amazing-nightingale-00bcc0/aiWork/admin-preview/vite.config.ts | 5186 → 5185 | ~3 |
+| 09:28 | Edited .claude/worktrees/amazing-nightingale-00bcc0/aiWork/admin-preview/main.tsx | added 1 condition(s) | ~96 |

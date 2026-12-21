@@ -90,7 +90,7 @@ def compile_formula(source: str) -> ScoreFormula:
 # and every rank is 1, so the relevance percentage (score / the score of a perfect fragment)
 # stays between 0 and 100. Every number and division is real (float), so ((K+1)/(K+L))/2.0 is
 # 0.5 for the best lexical fragment, never a truncated 0.
-# H is the rank of the closest level-7 question (plan 2026-12-08, 8: the search signal E), a rank
+# H is the rank of the closest dreams question (plan 2026-12-08, 8: the search signal E), a rank
 # like Q; the default formula does not name it.
 SEARCH_VARIABLES = ("P1", "P2", "L", "V", "Q", "H", "K")
 SEARCH_RANKS = ("L", "V", "Q", "H")

@@ -1,4 +1,4 @@
-"""The requests of the levels that ask a cloud model (levels 8 and 9): the client of DeepSeek's
+"""The requests of the levels that ask a cloud model (the substances and the microbes): the client of DeepSeek's
 Responses API, the parallel sending with its retries and stop, and the progress of the run.
 
 Both levels send only catalog names, never the corpus. A level builds its own jobs and takes each
@@ -65,7 +65,7 @@ def read_ecb_rate() -> Decimal | None:
 @dataclass
 class CloudClient:
     """The model's Responses API: one JSON object per request, no reasoning (the user's decision
-    D12 of level 8). Only the key's presence is ever logged."""
+    D12 of the substances). Only the key's presence is ever logged."""
 
     settings: Settings
     model: ReportModel

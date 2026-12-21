@@ -1,17 +1,17 @@
-"""The learned link prediction of level 6 (plan 2026-11-27 6.6, E15): KGE ranks the hypotheses.
+"""The learned link prediction of the links (plan 2026-11-27 6.6, E15): KGE ranks the hypotheses.
 
 A knowledge-graph embedding (ComplEx with N3, scripts/kge_worker.py in `.venv-kge`) is trained on
-the validated level-3 graph of the run, plus the level-0 co-mentions as `co_mentioned` edges; every
+the validated facts' graph of the run, plus the index co-mentions as `co_mentioned` edges; every
 product x condition pair gets a score, the mean over three seeds of ComplEx(p, helps, c) +
 ComplEx(c, helps^-1, p). It replaces Adamic-Adar as the ranking of the scope `all` and of the
-connections (decided 2026-12-07): on the hidden sources of L3 run 52 it found 64 pairs at 200 on
+connections (decided 2026-12-07): on the hidden sources of facts run 52 it found 64 pairs at 200 on
 validation against 45, on the test 17 against 16 on the books and 21 against 16 on the shared
 pairs, and 19 of the 30 best discoveries were useful against 12 (B.22).
 
 This module builds the triples, runs the worker, reads its scores (cached by the hash of the
-triples and the method, so a run on the same level 3 does not train again) and explains a pair by
+triples and the method, so a run on the same facts does not train again) and explains a pair by
 its neighbours: the products closest to it in the KGE space that the sources say help with the
-condition. The GPU memory is the caller's (knowledge_level_four): the host agent stops Ollama, and
+condition. The GPU memory is the caller's (knowledge_links_build): the host agent stops Ollama, and
 when that is not enough the admin is asked. There is no CPU variant and no fallback to
 Adamic-Adar: without the environment or with a failed worker the run stops with
 KNOWLEDGE_KGE_UNAVAILABLE.
@@ -48,7 +48,7 @@ INTERPRETER = (
     PROJECT_ROOT / ".venv-kge" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 )
 CACHE_DIR = PROJECT_ROOT / "var" / "kge"
-# The newest trainings kept in the cache (one per level-3 graph a run read).
+# The newest trainings kept in the cache (one per facts' graph a run read).
 CACHE_KEEP = 3
 # Bump it whenever a change alters the scores: in scripts/kge_worker.py (its constants included),
 # the triples or the explanation (plan 2026-12-15, C1). Comments and refactors need none.
@@ -57,10 +57,10 @@ CACHE_KEEP = 3
 # 4: the harmful properties are left out of the triples (plan 2026-12-15, P21).
 # 5: the co-mentions find inflected names and read the section path (plan 2026-12-15, P22).
 # 6: a condition's move of a process is `raises` or `lowers` (plan 2026-12-15, D8).
-# 7: the graph holds level 8's model edges, product contains constituent and constituent property
-#    activity (plan 2026-12-18).
+# 7: the graph holds the substances' model edges, product contains constituent and constituent
+#    property activity (plan 2026-12-18).
 # 8: every activity a substance was given makes a property edge, whether one answer or both named
-#    it, and a model edge weighs by its answers against the one request level 8 now makes.
+#    it, and a model edge weighs by its answers against the one request the substances now make.
 # 9: batches of 16384 triples and the 1-vs-all scores in bfloat16 (2026-12-20).
 KGE_VERSION = 9
 HELPS = "helps"
@@ -80,14 +80,14 @@ STDERR_LINES = 20
 
 
 class KgeUnavailable(RuntimeError):
-    """The environment is missing or the worker failed: the level-6 run stops (no fallback)."""
+    """The environment is missing or the worker failed: the links run stops (no fallback)."""
 
     def __init__(self, detail: str) -> None:
         super().__init__(f"KNOWLEDGE_KGE_UNAVAILABLE: {detail}")
 
 
-# The method's hash, part of the level-6 prompt hash: a new KGE_VERSION or constant makes the
-# published level 6 outdated.
+# The method's hash, part of the links' prompt hash: a new KGE_VERSION or constant makes the
+# published links outdated.
 @functools.cache
 def method_sha256() -> str:
     constants = [KGE_VERSION, HELPS, CO_MENTIONED, CONVERGENCE_TOP, NEIGHBOURS, SHARED_SHOWN]
@@ -99,7 +99,8 @@ def _clean(label: str) -> str:
 
 
 # The training's triples: the graph's edges, the positive relations merged into `helps` and every
-# other relation by itself (plan 2026-12-14, 4.6), the `form_of` edges, and the co-mentions of level 0 (pairs named together in a window, which level 3 may not have read).
+# other relation by itself (plan 2026-12-14, 4.6), the `form_of` edges, and the index co-mentions
+# (pairs named together in a window, which the facts may not have read).
 def triples(edges: Iterable[LbdEdge], mentioned: Iterable[Pair]) -> list[tuple[str, str, str]]:
     found = {
         (
@@ -207,8 +208,8 @@ def cached(key: str, cache_dir: Path = CACHE_DIR) -> KgeScores | None:
         return None
 
 
-# The newest trainings beside `keep`, never the `pinned` ones (the published level 6's training,
-# which level 7 reads).
+# The newest trainings beside `keep`, never the `pinned` ones (the published links' training,
+# which the dreams read).
 def _prune(cache_dir: Path, keep: str, pinned: Iterable[str] = ()) -> None:
     held = {keep, *pinned}
     entries = [path for path in cache_dir.iterdir() if path.is_dir() and path.name not in held]
@@ -354,7 +355,7 @@ def neighbours(
     anchored: Callable[[LbdEdge], bool] = lambda edge: True,
 ) -> list[Neighbour]:
     """The NEIGHBOURS products closest to `product` (cosine averaged over the seeds) with an
-    anchored positive edge to `condition`, closest first. Without the cosine (a level 6 run
+    anchored positive edge to `condition`, closest first. Without the cosine (a links run
     ranked by Adamic-Adar trains no KGE) there are none."""
     row = graph.products.at.get(product)
     if row is None or cosine is None:

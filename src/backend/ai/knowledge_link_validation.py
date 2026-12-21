@@ -1,4 +1,4 @@
-"""The deterministic validation of level 6 (plan 6.5): no model, the last word on a candidate.
+"""The deterministic validation of the links (plan 6.5): no model, the last word on a candidate.
 
 Pure functions. The checks of 6.2-6.3 hold the model's text to the graph; these hold the graph's
 edges to their quotes, which every earlier check took for granted. An edge enters a path only when
@@ -9,9 +9,9 @@ passage denies it near its object (negation, for every relation) and, for an `in
 the passage words a risk rather than a synergy; a `contains` edge from a nutrient to a food or from a
 product to a preparation is read backwards ("bor contine nuci"). A candidate is robust when it keeps a valid path
 whichever book is left out; a single-source one is labelled and ranked after the robust ones. Later
-windows of level 0 naming a hypothesis' product and condition confirm or contradict it (check 6).
+index windows naming a hypothesis' product and condition confirm or contradict it (check 6).
 The checks are lexical: they read the usual wordings, not every sentence. Their phrases and
-thresholds are part of level 6's hash.
+thresholds are part of the links' hash.
 """
 
 from __future__ import annotations
@@ -44,13 +44,13 @@ CAUSE_RELATIONS = frozenset({"causes", "affects", "raises", "lowers", SYMPTOM_OF
 # way rejects the edge.
 MOVE_RELATIONS: Mapping[str, str] = {"stimulates": "up", "inhibits": "down"}
 STRICT_RELATIONS = CAUSE_RELATIONS | SAFETY_RELATIONS
-# Bumped when a check changes meaning (it is part of level 6's hash with the phrases below).
+# Bumped when a check changes meaning (it is part of the links' hash with the phrases below).
 VALIDATION_VERSION = 5
 # The catalog categories a nutrient cannot contain (plan 2026-12-12, N): "manganul contine seminte"
 # is a list of the foods that contain manganese, read backwards.
 FOOD_CATEGORIES = frozenset({"plante medicinale", "fructe", "legume", "cereale", "seminte"})
 # The unlinked nodes a nutrient cannot contain either: foods, supplements and enzymes that hold it
-# ("magneziu contine Ultra Nails", "vitamina B3 contine pui"), whichever of these kinds level 3 gave.
+# ("magneziu contine Ultra Nails", "vitamina B3 contine pui"), whichever of these kinds the facts gave.
 NUTRIENT_REVERSED_KINDS = frozenset({"term", "constituent", "drug"})
 # A preparation that a product "contains" is one the product goes into ("sulfina contine ceai
 # ierburile vietii"), read by the first word of its name.
@@ -143,7 +143,7 @@ def normalized(text: str) -> str:
 
 @dataclass(frozen=True)
 class Passage:
-    """One passage an edge's fact cites (level 0 text), the section path of its fragment, the
+    """One passage an edge's fact cites (index text), the section path of its fragment, the
     fragment's hash and the passage's span in the fragment's text (-1 when unknown). A widened
     passage keeps the cited text in `cited`: only the names are looked for in the context; a denial,
     a risk or a synergy is read in what the fact cites ("Calciul actioneaza cu magneziul" stays a
@@ -170,7 +170,7 @@ MAX_CONTEXT_CHARS = 300
 SENTENCES_BEFORE = 1
 
 
-# The passage widened to its whole sentence in the fragment: level 3 cites sentences as its
+# The passage widened to its whole sentence in the fragment: the facts cite sentences as their
 # splitter cut them, and on OCR pages a cited "sentence" is often one printed line ("Cu toate",
 # "Acestea pot") whose subject or object stands on the next line (gate of E11c). A passage whose
 # span does not match the fragment (another text, a fragment that left the index) stays as cited.
@@ -249,7 +249,7 @@ def _word_matches(word: str, token: str) -> bool:
 
 class TokenIndex:
     """The words of one text by their first letters, to ask of many names whether mentions() finds
-    them, without reading the whole text for each name (level 6 asks it of thousands of catalog
+    them, without reading the whole text for each name (the links ask it of thousands of catalog
     names per window). The answer is the same as bool(mentions([name], text)): a token
     _word_matches only when it starts with the word's first MIN_SHORT_FORM letters (the whole word
     when shorter), since MIN_SHORT_FORM <= PREFIX_LETTERS, so only those tokens are tried."""
@@ -565,7 +565,7 @@ def confirmation(window: str, condition_names: Sequence[tuple[str, ...]]) -> str
 
 
 class ConfirmationText:
-    """One window read once for the confirmation of every condition asked of it (level 6 asks a
+    """One window read once for the confirmation of every condition asked of it (the links ask a
     window again for each pair that names it). confirmed() answers as confirmation(window, names):
     the normalized text, the names' positions as mentions() finds them (a token can match a word
     only when it starts with the word's first MIN_SHORT_FORM letters, see TokenIndex) and the cue
@@ -658,7 +658,7 @@ class ConfirmationText:
 
 
 # A hypothesis' status from the windows found: supported by support alone, contradicted by any
-# contradiction (both lists kept, as a level-3 conflict), no evidence otherwise.
+# contradiction (both lists kept, as a conflict of the facts), no evidence otherwise.
 def verification_status(found: Iterable[Confirmation]) -> str:
     verdicts = {item.verdict for item in found}
     if "contradicts" in verdicts:
@@ -668,7 +668,7 @@ def verification_status(found: Iterable[Confirmation]) -> str:
     return "no_evidence"
 
 
-# Everything that decides a verdict, for level 6's hash.
+# Everything that decides a verdict, for the links' hash.
 def validation_constants() -> list[object]:
     return [
         VALIDATION_VERSION,

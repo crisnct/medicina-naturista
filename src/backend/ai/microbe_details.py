@@ -2,9 +2,9 @@
 
 The chat's "Detalii despre <microorganism>" is the administrator's alone (decision D3): the caller
 refuses everyone else before it gets here. Nothing here asks a model or searches; it reads the
-catalog, the phage targets, the published level 3 graph, the condition dictionary and the published
-level 6 run. The substances of level 9 and the phages of a bacterium are not read here: they come
-from `list_microbe_top`, so the details and the top never differ (A5).
+catalog, the phage targets, the published facts' graph, the condition dictionary and the published
+run of the links. The substances of the microbes level and the phages of a bacterium are not read
+here: they come from `list_microbe_top`, so the details and the top never differ (A5).
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from backend.core.contracts import MicrobeDetails, MicrobeEdge
 from backend.core.language import RANKING_LANGUAGE
 from backend.core.learning import FACTS_LEVEL, LINKS_LEVEL
 
-_L6_KINDS = ("connection", "hypothesis")
+_LINK_KINDS = ("connection", "hypothesis")
 # Catalog conditions (their Romanian names, normalized) that a microorganism's alias matches by
 # chance: the alias "marburg" is also the name of a variant of multiple sclerosis (the user,
 # 2026-12-18).
@@ -34,14 +34,14 @@ def _active_run(connection: Connection, level: int) -> int | None:
     return int(row[0]) if row else None
 
 
-# The nodes of the level 3 graph that stand for the microorganism: its name and each alias (A7).
-# Before level 3 is rebuilt on the catalog the graph keeps a microorganism on its alias nodes
+# The nodes of the facts' graph that stand for the microorganism: its name and each alias (A7).
+# Before the facts are rebuilt on the catalog the graph keeps a microorganism on its alias nodes
 # ("microbe:e coli"); after it, on one node; looking up all of them reads both.
 def _node_keys(names: list[str]) -> list[str]:
     return sorted({f"microbe:{key}" for name in names if (key := term_name(name))})
 
 
-# What level 3 says: one entry per edge, with the claims for and against it summed over the nodes.
+# What the facts say: one entry per edge, with the claims for and against it summed over the nodes.
 def _edges(connection: Connection, keys: list[str]) -> list[MicrobeEdge]:
     run_id = _active_run(connection, FACTS_LEVEL)
     if run_id is None or not keys:
@@ -98,7 +98,7 @@ def _like_patterns(keys: list[str]) -> list[str]:
     ]
 
 
-# The level 6 connections and hypotheses whose chain passes through one of the nodes. Level 6 keeps
+# The links' connections and hypotheses whose chain passes through one of the nodes. The links keep
 # the nodes only in `attributes`, so the count is the items naming a key there, a different set
 # from the items that name the microorganism in their text (A9).
 def _links(connection: Connection, keys: list[str]) -> tuple[int | None, int | None]:
@@ -113,7 +113,7 @@ def _links(connection: Connection, keys: list[str]) -> tuple[int | None, int | N
             WHERE run_id = %s AND kind = ANY(%s) AND attributes::text LIKE ANY(%s)
             GROUP BY kind
             """,
-            (run_id, list(_L6_KINDS), _like_patterns(keys)),
+            (run_id, list(_LINK_KINDS), _like_patterns(keys)),
         ).fetchall()
     }
     return int(counts.get("connection", 0)), int(counts.get("hypothesis", 0))
@@ -142,7 +142,8 @@ def microbe_details(name: str) -> MicrobeDetails | None:
             "SELECT uses, habitats, note, lifecycle FROM microorganisms WHERE id = %s",
             (microbe_id,),
         ).fetchone() or ([], [], "", "unknown")
-        # A phage has no node in levels 3 and 6: their catalog reads bacteria, fungi and viruses.
+        # A phage has no node in the facts and the links: their catalog reads bacteria, fungi and
+        # viruses.
         keys = [] if kind == "phage" else _node_keys(names)
         connections, hypotheses = _links(connection, keys) if keys else (None, None)
         details: MicrobeDetails = {

@@ -1,6 +1,6 @@
-"""Level 0 of the learning: the index itself (plan 2026-11-30, section 3).
+"""The index level of the learning: the index itself (plan 2026-11-30, section 3).
 
-Started by scripts.build_knowledge --level 0. It runs the incremental index sync of
+Started by scripts.build_knowledge for the index. It runs the incremental index sync of
 scripts/build_hybrid_index.py (fragmentation, embeddings, the condition clean-up, the herb-condition
 associations and the new index generation) in the frame of the other levels: a control row per
 language in knowledge_runs with its progress, the stop file, the lock and the admin's messages. The

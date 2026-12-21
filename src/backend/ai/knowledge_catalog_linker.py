@@ -1,4 +1,4 @@
-"""Linking the names level 3's model writes to the catalog's products and conditions (CatalogLinker):
+"""Linking the names the facts' model writes to the catalog's products and conditions (CatalogLinker):
 Romanian inflected forms, acronyms, states and the names shared by several catalog entries.
 
 Pure functions; no file or database is read."""

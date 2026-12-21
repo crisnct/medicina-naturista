@@ -1,10 +1,11 @@
-"""The candidates for the reviewed property vocabulary of level 3 (plan 2026-12-10, D5); read-only.
+"""The candidates for the reviewed property vocabulary of the facts (plan 2026-12-10, D5);
+read-only.
 
-Reads the `property` claims of a level-3 run (the published one by default), groups their unlinked
+Reads the `property` claims of a facts run (the published one by default), groups their unlinked
 objects by word root and lists the groups with at least --min claims, most used first, each with
 its most used spelling and its other forms. The admin keeps the true properties of the list in
 backend/resources/knowledge_property_vocabulary.<language>.txt, one name per line, which the
-consolidation reads; a change of that file outdates the published level 3 by itself.
+consolidation reads; a change of that file outdates the published facts by itself.
 
     python -m scripts.knowledge_property_vocabulary [--language ro] [--run N] [--min 3]
 """
@@ -46,7 +47,7 @@ def candidates(objects: Iterable[str], minimum: int) -> list[tuple[int, str, lis
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="List the property vocabulary candidates.")
     parser.add_argument("--language", default="ro")
-    parser.add_argument("--run", type=int, help="a level-3 run id; the published one by default")
+    parser.add_argument("--run", type=int, help="a facts run id; the published one by default")
     parser.add_argument("--min", type=int, default=MIN_CLAIMS, dest="minimum")
     arguments = parser.parse_args(argv)
     settings = Settings.from_env(dotenv=True)
@@ -56,7 +57,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if run_id is None:
             active = repository.active_run(arguments.language, FACTS_LEVEL)
             if active is None:
-                print("KNOWLEDGE_NO_PUBLISHED_FACTS: no published level 3", file=sys.stderr)
+                print("KNOWLEDGE_NO_PUBLISHED_FACTS: no published facts", file=sys.stderr)
                 return 2
             run_id = active.run_id
         objects = repository.property_objects(run_id)

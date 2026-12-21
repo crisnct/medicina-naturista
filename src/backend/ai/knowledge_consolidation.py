@@ -1,5 +1,5 @@
-"""Level 3 consolidation (plan 2026-11-27, phase 3 and 3.5b; plan 2026-12-10, F2): the run's claims
-become facts and the typed graph `kg_edges`.
+"""The facts' consolidation (plan 2026-11-27, phase 3 and 3.5b; plan 2026-12-10, F2): the run's
+claims become facts and the typed graph `kg_edges`.
 
 Pure functions (the reviewed lists are the only files read). A fact is every normal-relevance
 claim with the same canonical subject, relation and object: the catalog key where the claim links,
@@ -13,8 +13,8 @@ catalog entity.
 
 The relation of a fact is not always the claim's: `treats` joins `helps` (the fact says `strength`)
 and a `property` that is a catalog condition is a use. A product's side effects and its `causes` are
-left out (plan N1): level 3 looks for what remedies do for a condition, levels 1 and 2 hold the
-warnings. A fact counts its claims, its distinct documents
+left out (plan N1): the facts look for what remedies do for a condition, the rankings and the
+safety lists hold the warnings. A fact counts its claims, its distinct documents
 and the claims against it (the opposite polarity on the same pair, or the same claim denied): a
 conflict, like `mixed` in herb_positive. It weighs the distinct books that support it by the
 trust of their folder, and keeps the opposing books apart (`against_weight`): a conflict never
@@ -50,8 +50,8 @@ from backend.ai.knowledge_relations import POSITIVE_RELATIONS, UNSAFE_RELATIONS
 from backend.ai.knowledge_text import root_key
 from backend.core.language import Language
 
-# Bumped when the code changes the meaning of the facts or edges: a published level 3 without this
-# version is outdated, and the next start consolidates a new run (the extraction comes from the
+# Bumped when the code changes the meaning of the facts or edges: published facts without this
+# version are outdated, and the next start consolidates a new run (the extraction comes from the
 # cache). The reviewed lists and the consolidation's questions need no bump (consolidation_version).
 CONSOLIDATION_VERSION = 17
 # The reviewed lists the consolidation reads, as resources/<name>.<language>.txt.
@@ -64,7 +64,7 @@ CONSOLIDATION_LISTS = (
 # How many runs in a row a fact whose fragments all left the index stays published (plan P9).
 MAX_CARRIED_RUNS = 5
 # Relations between two concepts; `dose` and `preparation` qualify a subject and stay facts only.
-# Level 3 keeps no warnings, interactions or side effects (UNASKED_RELATIONS, _product_harm); most
+# The facts keep no warnings, interactions or side effects (UNASKED_RELATIONS, _product_harm); most
 # causes are told by the fact alone (knowledge_edges).
 GRAPH_RELATIONS = frozenset({"helps", "treats", "prevents", "causes", "contains", "property"})
 # An unlinked name of more words is a phrase, not a concept: its fact stays, without an edge.
@@ -88,7 +88,8 @@ FOLDER_TRUST: Mapping[str, float] = {
 DEFAULT_TRUST = 0.3
 # Distinct values of a qualifier (dose, plant part, ...) shown on a fact, most trusted claim first.
 MAX_QUALIFIER_VALUES = 5
-# Subject types that may use, contain or warn: products, foods, medicines and practices (L3 schema).
+# Subject types that may use, contain or warn: products, foods, medicines and practices (the facts'
+# schema).
 REMEDY_TYPES = frozenset(
     {
         "herb",
@@ -823,7 +824,7 @@ def fits_signature(
 
 
 # The spans an item stored before the evidence tables (migration 052) marks in its fragment: the
-# sentences it cites (`evidence`, level 3 version 3 samples) or its located quote (version 2).
+# sentences it cites (`evidence`, the facts' version 3 samples) or its located quote (version 2).
 def claim_spans(attributes: Mapping[str, Any]) -> list[tuple[int, int]]:
     evidence = attributes.get("evidence")
     pairs = (
@@ -903,8 +904,8 @@ def _sha256(value: object) -> str:
 
 
 def consolidation_version(language: Language, microbes: str | None = None) -> str:
-    """The consolidation a published level 3 of a language must carry (plan C3): CONSOLIDATION_VERSION
-    with a hash of the reviewed lists and of the questions put to the model, so a changed list or
+    """The consolidation the published facts of a language must carry (plan C3):
+    CONSOLIDATION_VERSION with a hash of the reviewed lists and of the questions put to the model, so a changed list or
     prompt outdates the facts without a hand-bumped version. A language without a list of node kinds
     asks nothing (and has no prompts). `microbes` is the hash of the microbe catalog
     (knowledge_microbes.catalog_hash), which only a language with a list of node kinds reads: a
@@ -1190,7 +1191,7 @@ def carried_facts(
     """Facts of the published run that the new run no longer has only because every fragment they
     came from left the index: they stay published without sources (plan 5.4c), for at most
     MAX_CARRIED_RUNS runs (a carried fact has no fragment, so nothing else ends it), and never for a
-    relation level 3 no longer asks (UNASKED_RELATIONS, plan P9). A fact whose fragments remain but
+    relation the facts no longer ask (UNASKED_RELATIONS, plan P9). A fact whose fragments remain but
     whose claims changed is not carried."""
     return [
         fact

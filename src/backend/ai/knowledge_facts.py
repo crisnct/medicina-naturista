@@ -1,4 +1,4 @@
-"""Level 3 of the multilevel knowledge: prompt, output schema, windows, evidence, linking.
+"""The facts level of the multilevel knowledge: prompt, output schema, windows, evidence, linking.
 
 Pure functions (the prompt file is the only thing read). Version 3: the model sees its window as
 numbered sentences ([S1], [S2], ...) and every claim and question must cite the sentences that
@@ -57,8 +57,9 @@ SUBJECT_TYPES: tuple[str, ...] = (
     "practice",
     "other",
 )
-# What level 3 does not ask of its model (the user's decision of 2026-12-14): who must not use a
-# product, where it needs care and what it must not be combined with. Levels 1 and 2 read those. The
+# What the facts do not ask of their model (the user's decision of 2026-12-14): who must not use a
+# product, where it needs care and what it must not be combined with. The rankings and the safety
+# lists read those. The
 # facts extracted before that still have them (a published run, KnowledgeRepository.safety_facts).
 UNASKED_RELATIONS = frozenset({"contraindicated", "caution", "interacts"})
 # The prompts whose stored answers still hold, by the OUTPUT_VERSION they were checked against
@@ -198,7 +199,8 @@ def prompt_sha256(language: Language) -> str:
     )
 
 
-# The Merkle key of one model input: its L0 parent, the exact message, the prompt and the model.
+# The Merkle key of one model input: its index fragment parent, the exact message, the prompt and
+# the model.
 def input_sha256(text_sha256: str, message: str, prompt_sha: str, model: str) -> str:
     return sha256_text(json.dumps([text_sha256, message, prompt_sha, model], ensure_ascii=False))
 

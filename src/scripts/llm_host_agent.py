@@ -118,27 +118,47 @@ COLIBRI_PREFILL_WORKSPACE_MIB = 64
 # The knowledge build. It watches the stop file (knowledge_stop_file) and, once it appears,
 # finishes its requests in flight, stops the model servers it started, pauses its run and exits
 # with 130.
-# Levels 0-9 are built by the knowledge build; 10 is the search formula's
-# evaluation (same script, same queue;
-# core.learning.FORMULA_LEVEL). Level 7 is a loop that runs until stopped (plan 2026-12-08, L5): it
-# always waits last in the queue, and it gives its place to any other level started while it runs
-# (D5): the agent stops it between two iterations, runs the others, then queues it again.
+# Every level is built by the knowledge build, and so is the search formula's evaluation (same
+# script, same queue). The levels' numbers are core.learning's, repeated here because the agent
+# imports nothing of the application: change both together. The dreams are a loop that runs until
+# stopped (plan 2026-12-08): they always wait last in the queue and give their place to any other
+# level started while they run (D5): the agent stops them between two iterations, runs the others,
+# then queues them again.
+INDEX_LEVEL = 0
+POSITIVE_LEVEL = 1
 SAFETY_LEVEL = 2
 FACTS_LEVEL = 3
-# Level 6 (hypotheses): the admin chooses what ranks them, the KGE or Adamic-Adar.
-RANKING_LEVEL = 6
+DOSSIERS_LEVEL = 4
+THEMES_LEVEL = 5
+LINKS_LEVEL = 6
+DREAMS_LEVEL = 7
+SUBSTANCES_LEVEL = 8
+MICROBES_LEVEL = 9
+FORMULA_LEVEL = 10
+LOOP_LEVEL = DREAMS_LEVEL
+# The links: the admin chooses what ranks their hypotheses, the KGE or Adamic-Adar.
+RANKING_LEVEL = LINKS_LEVEL
 RANKINGS = ("kge", "adamic_adar")
-KNOWLEDGE_LEVELS = frozenset({0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10})
-LOOP_LEVEL = 7
-# The order the levels run in (core.learning.LEVEL_ORDER, repeated here because the agent imports
-# nothing of the application): level 8, the products' substances, reads only the catalog and comes
-# after level 2 (plan 2026-12-15); level 9, their microorganisms, reads level 8 and follows it
-# (plan 2026-12-18).
-LEVEL_ORDER = (0, 1, 2, 8, 9, 3, 4, 5, 6, 7)
+# The order the levels run in (core.learning.LEVEL_ORDER): the substances read only the catalog and
+# come after the safety lists (plan 2026-12-15); their microbes read them and follow (plan
+# 2026-12-18).
+LEVEL_ORDER = (
+    INDEX_LEVEL,
+    POSITIVE_LEVEL,
+    SAFETY_LEVEL,
+    SUBSTANCES_LEVEL,
+    MICROBES_LEVEL,
+    FACTS_LEVEL,
+    DOSSIERS_LEVEL,
+    THEMES_LEVEL,
+    LINKS_LEVEL,
+    DREAMS_LEVEL,
+)
+KNOWLEDGE_LEVELS = frozenset({*LEVEL_ORDER, FORMULA_LEVEL})
 
 
 # The pool's order: the levels in LEVEL_ORDER (a level builds on the one before it), the formula
-# after them, the loop of level 7 last (it never ends on its own).
+# after them, the dreams' loop last (it never ends on its own).
 def _ordered(levels: set[int]) -> list[int]:
     def place(level: int) -> int:
         return LEVEL_ORDER.index(level) if level in LEVEL_ORDER else len(LEVEL_ORDER)
@@ -150,7 +170,7 @@ def _ordered(levels: set[int]) -> list[int]:
 # this countdown (unticking the box cancels it), then Windows gets SHUTDOWN_GRACE_SECONDS more.
 LEARNING_SHUTDOWN_COUNTDOWN_SECONDS = 120
 KNOWLEDGE_STOP_NAME = "medicina-knowledge-build.stop"
-# The admin's "retry" for a level-6 build waiting for GPU memory before its KGE training; the build
+# The admin's "retry" for a links build waiting for GPU memory before its KGE training; the build
 # watches it like the stop file (scripts.knowledge_signals.RETRY_FILE_NAME).
 KNOWLEDGE_RETRY_NAME = "medicina-knowledge-build.retry"
 KNOWLEDGE_STOPPED_EXIT = 130
@@ -962,19 +982,20 @@ class KnowledgeJobs:
         self._leaving = False
         # A local report holds the GPU: nothing starts until resume.
         self._paused = False
-        # The loop of level 7 is stopping to give its place to the levels started after it (D5):
+        # The dreams' loop is stopping to give its place to the levels started after it (D5):
         # when it exits, it goes back to the end of the queue.
         self._yielding = False
         self._last: dict[str, Any] | None = None
-        # The admin confirmed that level 3 may withdraw the sources of the fragments that left the
-        # index; passed to the next level-3 process only (the run remembers it on its resumes).
+        # The admin confirmed that the facts may withdraw the sources of the fragments that left the
+        # index; passed to the next facts process only (the run remembers it on its resumes).
         self._confirm_removal = False
-        # The admin asked for level 2's warnings (`--caution`, a few seconds) instead of its safety
-        # lists: a run of its own outside the pool, before the pool's next level. `_caution` while it
+        # The admin asked for the safety lists' warnings (`--caution`, a few seconds) instead of
+        # the lists themselves: a run of its own outside the pool, before the pool's next level. `_caution` while it
         # waits, `_cautioning` while the level at work is it.
         self._caution = False
         self._cautioning = False
-        # What ranks level 6's hypotheses (`--ranking`), as of the last time level 6 joined the pool.
+        # What ranks the links' hypotheses (`--ranking`), as of the last time the links joined the
+        # pool.
         self._ranking = RANKINGS[0]
         # The dataset size (`--size N`) of the pool's levels; a level without one runs on all its data.
         self._sizes: dict[int, int] = {}
@@ -1099,8 +1120,8 @@ class KnowledgeJobs:
     # data); with `run` the pool is also switched on. Levels that join a pool already on take their
     # place in its order. `paused` says whether a local report runs right now, so the pool waits for
     # its end instead of taking the GPU from it. A stopping level started again simply goes on (if
-    # the build already saw the stop, it is started again when it exits). `caution` runs level 2's
-    # warnings instead and leaves the pool as it is.
+    # the build already saw the stop, it is started again when it exits). `caution` runs the safety
+    # lists' warnings instead and leaves the pool as it is.
     def start(
         self,
         levels: tuple[int, ...],
@@ -1159,7 +1180,7 @@ class KnowledgeJobs:
                 self._sizes.pop(level, None)
             self._queue = _ordered({*self._queue, level})
 
-    # Under the lock: the loop of level 7 gives its place to whatever else waits (D5). Running, it
+    # Under the lock: the dreams' loop gives its place to whatever else waits (D5). Running, it
     # ends its iteration, then waits last; kept by a pause, it goes last right away.
     def _make_way(self) -> None:
         others = self._caution or (self._on and bool(self._queue))
@@ -1220,7 +1241,7 @@ class KnowledgeJobs:
             logger.info("knowledge_removed levels=%s", ",".join(map(str, sorted(named))))
             return self._snapshot()
 
-    # The admin's answer "retry" to a level-6 build that waits for GPU memory (its KGE training):
+    # The admin's answer "retry" to a links build that waits for GPU memory (its KGE training):
     # the build measures again. A build that does not wait ignores the file.
     def retry(self) -> dict[str, Any]:
         with self._lock:
@@ -1358,7 +1379,7 @@ class KnowledgeJobs:
             if self._stopping:
                 outcome = "stopped"
                 # A level that finished before it saw the stop has nothing left to run again (the
-                # loop of level 7 never finishes).
+                # dreams' loop never finishes).
                 finished = code == 0 and level != LOOP_LEVEL
                 self._leave(back=not self._leaving and not finished)
             elif self._yielding:
@@ -2001,7 +2022,7 @@ def parse_shutdown(body: bytes) -> bool:
     return data["shutdown"]
 
 
-# Distinct levels 0-9 and the formula 10.
+# Distinct levels and the formula's job (KNOWLEDGE_LEVELS).
 def _valid_levels(levels: Any) -> bool:
     return (
         isinstance(levels, list)

@@ -1,5 +1,5 @@
-"""Level 8 storage (migration 095): the cache of the model's answers, the tables of a run and the
-readers of the published run.
+"""The substances' storage (migration 095): the cache of the model's answers, the tables of a run
+and the readers of the published run.
 
 A run's rows and its model edges are written in one transaction and belong to its knowledge_runs
 row, so they are published with it and leave with it. The cache is keyed by what the model saw and
@@ -37,7 +37,7 @@ from backend.core.learning import FACTS_LEVEL, SUBSTANCES_LEVEL
 CachedAnswer = tuple[str, str, str, int, dict[str, Any]]
 
 
-# The published level 8 run; its one control row is Romanian and English reads it (A8).
+# The published substances run; its one control row is Romanian and English reads it (A8).
 def active_run(connection: Connection) -> int | None:
     row = connection.execute(
         "SELECT run_id FROM knowledge_runs WHERE is_active AND level = %s AND language = %s",
@@ -333,7 +333,7 @@ def activity_counts(connection: Connection, run_id: int) -> dict[str, int]:
 
 
 # The products (their Romanian catalog names) the sources themselves give the activity's property:
-# an edge of the published level-3 graph from the product to the property node.
+# an edge of the published facts' graph from the product to the property node.
 def source_products(connection: Connection, activity: str) -> frozenset[str]:
     rows = connection.execute(
         """
@@ -357,8 +357,8 @@ class SubstanceRepository:
             connection.execute("SELECT set_config('lock_timeout', '5000', true)")
             yield connection
 
-    # One paid request of level 8 or 9 (migration 104); `usd_per_eur` and `cost_eur` are None while
-    # no rate could be read, and `fill_missing_euro` completes them later.
+    # One paid request of the substances or the microbes (migration 104); `usd_per_eur` and
+    # `cost_eur` are None while no rate could be read, and `fill_missing_euro` completes them later.
     def save_cost(
         self,
         level: int,

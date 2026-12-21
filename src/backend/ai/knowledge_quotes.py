@@ -6,7 +6,7 @@ from __future__ import annotations
 import unicodedata
 
 # A tolerant quote match needs this many letters and digits, so a short common word never matches
-# (level 4 locates its quotes so; level 3 cites numbered sentences instead).
+# (the dossiers locate their quotes so; the facts cite numbered sentences instead).
 MIN_QUOTE_KEY_CHARS = 8
 
 

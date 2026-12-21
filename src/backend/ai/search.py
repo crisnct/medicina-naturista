@@ -22,6 +22,7 @@ from backend.ai.index_state import index_reader
 from backend.ai.query_terms import GENERIC_QUERY_WORDS, plain
 from backend.config import knowledge_languages, settings
 from backend.core.language import Language, current_language, language_scope, validate_language
+from backend.core.learning import DREAMS_LEVEL, FACTS_LEVEL
 from backend.core.score_formula import (
     compile_search_formula,
     search_formula_names,
@@ -40,10 +41,11 @@ from backend.core.score_formula import (
 #                 (cosines within +/- 0.01 share a rank, see _SEMANTIC_VALUE)
 #                 among the fragments of the search; infinity below SEARCH_MIN_SEMANTIC_SIMILARITY
 #   D questions : Q = the same rank for the closest synthetic question of the fragment (the
-#                 L3 questions of the published knowledge run, see _QUESTIONS_CTE); infinity
+#                 questions of the published facts, see _QUESTIONS_CTE); infinity
 #                 below SEARCH_MIN_SEMANTIC_SIMILARITY or without questions
-#   E L7 questions: H = the same rank for the closest question of a level-7 hypothesis whose
-#                 sources include the fragment (the published L7 epoch, see _L5_QUESTIONS_CTE): the
+#   E dream questions: H = the same rank for the closest question of a dream hypothesis whose
+#                 sources include the fragment (the published dream epoch, see
+#                 _DREAM_QUESTIONS_CTE): the
 #                 hypothesis is a bridge, never the evidence, which stays the fragment (plan
 #                 2026-12-08, 8). Off by default until its gate (plan 8.3) passes.
 # Ties share a rank. The ranks are what reciprocal rank fusion needs: the formula turns them
@@ -56,13 +58,17 @@ class SearchSignals:
     lexical: bool = True
     semantic: bool = True
     questions: bool = True
-    # E, the level-7 questions: on by default since 2026-12-09 (the admin's choice, with H in
-    # SEARCH_SCORE_FORMULA); it counts only when the formula names H and an L7 run is published.
-    l5_questions: bool = True
+    # E, the dreams' questions: on by default since 2026-12-09 (the admin's choice, with H in
+    # SEARCH_SCORE_FORMULA); it counts only when the formula names H and a dream run is published.
+    dream_questions: bool = True
 
     def __post_init__(self) -> None:
         if not (
-            self.conditions or self.lexical or self.semantic or self.questions or self.l5_questions
+            self.conditions
+            or self.lexical
+            or self.semantic
+            or self.questions
+            or self.dream_questions
         ):
             raise ValueError("At least one search signal must be selected.")
 
@@ -70,10 +76,10 @@ class SearchSignals:
     # whose condition nobody recognised has nothing to be searched by.
     @property
     def without_conditions(self) -> bool:
-        return self.lexical or self.semantic or self.questions or self.l5_questions
+        return self.lexical or self.semantic or self.questions or self.dream_questions
 
     # The letters of the signals that are on, e.g. "AC" (A conditions, B
-    # lexical, C semantic, D questions, E level-7 questions).
+    # lexical, C semantic, D questions, E the dreams' questions).
     @property
     def code(self) -> str:
         flags = (
@@ -81,7 +87,7 @@ class SearchSignals:
             ("B", self.lexical),
             ("C", self.semantic),
             ("D", self.questions),
-            ("E", self.l5_questions),
+            ("E", self.dream_questions),
         )
         return "".join(letter for letter, on in flags if on)
 
@@ -99,7 +105,7 @@ class SearchSignals:
             lexical="B" in letters,
             semantic="C" in letters,
             questions="D" in letters,
-            l5_questions="E" in letters,
+            dream_questions="E" in letters,
         )
 
 
@@ -119,7 +125,7 @@ _SCORE_COLUMNS = {
     "L": "lexical",
     "V": "semantic",
     "Q": "question",
-    "H": "l5_question",
+    "H": "dream_question",
 }
 
 
@@ -133,32 +139,32 @@ def score_sql() -> str:
 # ai/condition_ai.py): without one no fragment can score on it, so it is left out
 # and the other signals keep their place in the formula, which makes relevance_percent
 # relative to what could contribute (the best fragment can still reach 100%).
-# The questions signal needs a published L3 run embedded with the index's model and a
+# The questions signal needs published facts embedded with the index's model and a
 # formula that names Q (`questions`, see question_run()); without them it is left out too, and so
-# is the level-7 questions signal without a published L7 epoch and a formula naming H
-# (`l5_questions`, see l5_question_run()).
+# is the dreams' questions signal without a published dream epoch and a formula naming H
+# (`dream_questions`, see dream_question_run()).
 # A signal with nothing else to fall back on stays (the search then finds nothing).
 def effective_signals(
     signals: SearchSignals,
     resolved: ResolvedQuery,
     *,
     questions: bool,
-    l5_questions: bool = False,
+    dream_questions: bool = False,
 ) -> SearchSignals:
     if signals.conditions and not resolved.conditions:
         if (
             signals.lexical
             or signals.semantic
             or (signals.questions and questions)
-            or (signals.l5_questions and l5_questions)
+            or (signals.dream_questions and dream_questions)
         ):
             signals = replace(signals, conditions=False)
     if signals.questions and not questions:
-        if signals.conditions or signals.lexical or signals.semantic or signals.l5_questions:
+        if signals.conditions or signals.lexical or signals.semantic or signals.dream_questions:
             signals = replace(signals, questions=False)
-    if signals.l5_questions and not l5_questions:
+    if signals.dream_questions and not dream_questions:
         if signals.conditions or signals.lexical or signals.semantic or signals.questions:
-            signals = replace(signals, l5_questions=False)
+            signals = replace(signals, dream_questions=False)
     return signals
 
 
@@ -174,7 +180,7 @@ def fragment_ceiling(signals: SearchSignals, p1: bool, p2: bool) -> float:
         1.0 if signals.lexical else math.inf,
         1.0 if signals.semantic else math.inf,
         1.0 if signals.questions else math.inf,
-        1.0 if signals.l5_questions else math.inf,
+        1.0 if signals.dream_questions else math.inf,
     )
     return compile_search_formula(settings.search_score_formula, settings.search_rrf_k)(*on)
 
@@ -326,7 +332,7 @@ def lexical_query(resolved: ResolvedQuery) -> tuple[str, dict[str, object]] | No
 #             fragment's vector and its windows')
 #   lex       the fragments the BM25 index finds for the lexical query (see
 #             lexical_query()) with their BM25 score and its rank (lex_rank)
-#   questions the closest L3 question of every fragment that has questions: the highest
+#   questions the closest question of the facts for every fragment that has questions: the highest
 #             cosine between the message and the questions whose source is the fragment
 #             (joined on text_sha256, so it survives reindexing)
 #   ranked    P1, P2, L = the BM25 rank, V = the cosine rank, Q = the rank of the closest
@@ -361,19 +367,19 @@ pool AS (
 ),
 {lexical}
 {questions}
-{l5_questions}
+{dream_questions}
 ranked AS (
-    SELECT p.chunk_id, p.p1, p.p2, p.cosine, l.bm25, q.question_cosine, h.l5_question_cosine,
+    SELECT p.chunk_id, p.p1, p.p2, p.cosine, l.bm25, q.question_cosine, h.dream_question_cosine,
            {lexical_value} AS lexical,
            {semantic_value} AS semantic,
            {question_value} AS question,
-           {l5_question_value} AS l5_question,
+           {dream_question_value} AS dream_question,
            p.char_count + CASE WHEN btrim(p.heading) <> ''
                                THEN char_length(btrim(p.heading)) + %(heading_overhead)s ELSE 0 END AS evidence_chars
     FROM pool p
     LEFT JOIN lex l USING (chunk_id)
     LEFT JOIN questions q ON q.text_sha256 = p.text_sha256
-    LEFT JOIN l5_questions h ON h.text_sha256 = p.text_sha256
+    LEFT JOIN dream_questions h ON h.text_sha256 = p.text_sha256
 ),
 scored AS (
     SELECT *, {score} AS score
@@ -385,7 +391,7 @@ kept AS (
     WHERE score > 0
 )
 SELECT k.chunk_id, k.score, k.p1, k.p2, k.lexical, k.semantic, k.cosine, k.bm25,
-       k.question, k.question_cosine, k.l5_question, k.l5_question_cosine,
+       k.question, k.question_cosine, k.dream_question, k.dream_question_cosine,
        c.source_relative_path, c.source_absolute_path, c.line_start, c.line_end,
        c.heading, c.text, c.source_sha256, c.text_sha256, c.business_category,
        c.primary_medical_conditions, c.secondary_medical_conditions
@@ -428,7 +434,7 @@ _SEMANTIC_VALUE = (
 )
 _NO_SEMANTIC_VALUE = _INFINITE_RANK
 
-# The questions signal (D): every L3 question of the published run (see question_run()) is
+# The questions signal (D): every question of the published facts (see question_run()) is
 # compared with the message's vector, exactly, and each fragment keeps its closest question
 # (the highest cosine over the questions whose source it is). The question vectors were made
 # by the index model (scripts/build_knowledge.py), so they share the space of the fragments';
@@ -456,44 +462,52 @@ _QUESTION_VALUE = (
 )
 _NO_QUESTION_VALUE = _INFINITE_RANK
 
-# The level-7 questions signal (E, plan 2026-12-08, 8): the questions of the published L7 epoch's
-# hypotheses, each a source of the fragments found for the hypothesis (its D1 passages, else the
-# quotes of its level-3 facts; plan 2026-12-15, D5), compared with the message like the L3 questions; a fragment keeps its closest one. H is
-# ranked like Q. The hypothesis itself is never scored or shown as evidence.
-_L5_QUESTIONS_CTE = """l5_questions AS MATERIALIZED (
-    SELECT s.text_sha256, max(-(i.embedding <#> %(vector)s::halfvec)) AS l5_question_cosine
+# The dreams' questions signal (E, plan 2026-12-08, 8): the questions of the published dream
+# epoch's hypotheses, each a source of the fragments found for the hypothesis (its D1 passages, else
+# the quotes of its facts; plan 2026-12-15, D5), compared with the message like the facts'
+# questions; a fragment keeps its closest one. H is ranked like Q. The hypothesis itself is never
+# scored or shown as evidence.
+_DREAM_QUESTIONS_CTE = """dream_questions AS MATERIALIZED (
+    SELECT s.text_sha256, max(-(i.embedding <#> %(vector)s::halfvec)) AS dream_question_cosine
     FROM knowledge_items i
     JOIN knowledge_item_sources s ON s.item_id = i.item_id
-    WHERE i.run_id = %(l5_question_run)s AND i.kind = 'question' AND i.embedding IS NOT NULL
+    WHERE i.run_id = %(dream_question_run)s AND i.kind = 'question' AND i.embedding IS NOT NULL
     GROUP BY s.text_sha256
 ),"""
-_NO_L5_QUESTIONS_CTE = (
-    "l5_questions AS (SELECT NULL::text AS text_sha256, "
-    "NULL::double precision AS l5_question_cosine WHERE FALSE),"
+_NO_DREAM_QUESTIONS_CTE = (
+    "dream_questions AS (SELECT NULL::text AS text_sha256, "
+    "NULL::double precision AS dream_question_cosine WHERE FALSE),"
 )
-_L5_QUESTION_BAND = f"floor(h.l5_question_cosine / {2 * SEMANTIC_TIE_TOLERANCE}::double precision)"
-_L5_QUESTION_VALUE = (
-    "CASE WHEN h.l5_question_cosine >= %(min_cosine)s "
-    f"THEN (DENSE_RANK() OVER (ORDER BY {_L5_QUESTION_BAND} DESC NULLS LAST))::double precision "
+_DREAM_QUESTION_BAND = (
+    f"floor(h.dream_question_cosine / {2 * SEMANTIC_TIE_TOLERANCE}::double precision)"
+)
+_DREAM_QUESTION_VALUE = (
+    "CASE WHEN h.dream_question_cosine >= %(min_cosine)s "
+    f"THEN (DENSE_RANK() OVER (ORDER BY {_DREAM_QUESTION_BAND} DESC NULLS LAST))::double precision "
     f"ELSE {_INFINITE_RANK} END"
 )
 
-# The L3 run whose questions the Q signal reads: the published one of the language, built
-# while the index had the same embedding model (counters.embedding_model, written by
-# scripts/build_knowledge.py), so its question vectors are comparable with the message's.
+# The run whose questions a signal reads (the facts' for Q, the dreams' for H): the published one
+# of the language and level, built while the index had the same embedding model
+# (counters.embedding_model, written by scripts/build_knowledge.py), so its question vectors are
+# comparable with the message's.
 _QUESTION_RUN_SQL = """
 SELECT run_id FROM knowledge_runs
-WHERE language = %s AND level = 3 AND is_active AND counters->>'embedding_model' = %s
+WHERE language = %s AND level = %s AND is_active AND counters->>'embedding_model' = %s
 """
 
 
-# The published L3 run the questions signal can use, or None (no run, another embedding model, or
-# a language the knowledge is not built in: English unless KNOWLEDGE_ENGLISH_ENABLED).
-def question_run(connection, language: str, model_name: str) -> int | None:
+def _question_run(connection, language: str, level: int, model_name: str) -> int | None:
     if language not in knowledge_languages(settings):
         return None
-    row = connection.execute(_QUESTION_RUN_SQL, (language, model_name)).fetchone()
+    row = connection.execute(_QUESTION_RUN_SQL, (language, level, model_name)).fetchone()
     return int(row[0]) if row else None
+
+
+# The published facts' run the questions signal can use, or None (no run, another embedding model,
+# or a language the knowledge is not built in: English unless KNOWLEDGE_ENGLISH_ENABLED).
+def question_run(connection, language: str, model_name: str) -> int | None:
+    return _question_run(connection, language, FACTS_LEVEL, model_name)
 
 
 # Whether the score formula names Q: without it the questions signal changes nothing, so it
@@ -502,18 +516,13 @@ def formula_uses_questions() -> bool:
     return "Q" in search_formula_names(settings.search_score_formula)
 
 
-# The published level-7 epoch whose questions the H signal reads, built while the index had the
+# The published dream epoch whose questions the H signal reads, built while the index had the
 # same embedding model; None otherwise (as question_run()).
-def l5_question_run(connection, language: str, model_name: str) -> int | None:
-    if language not in knowledge_languages(settings):
-        return None
-    row = connection.execute(
-        _QUESTION_RUN_SQL.replace("level = 3", "level = 7"), (language, model_name)
-    ).fetchone()
-    return int(row[0]) if row else None
+def dream_question_run(connection, language: str, model_name: str) -> int | None:
+    return _question_run(connection, language, DREAMS_LEVEL, model_name)
 
 
-def formula_uses_l5_questions() -> bool:
+def formula_uses_dream_questions() -> bool:
     return "H" in search_formula_names(settings.search_score_formula)
 
 
@@ -560,7 +569,7 @@ _NO_LEXICAL_VALUE = _INFINITE_RANK
 # the ones the AI identified, see condition_ai.resolved_for()); without it the
 # message is resolved against the dictionary alone.
 # Without any condition in the message the conditions signal is dropped, without a usable
-# L3 run (or a formula without Q) the questions signal (see effective_signals()); the
+# facts' run (or a formula without Q) the questions signal (see effective_signals()); the
 # results carry the signals actually used.
 #
 # category_ids optionally restricts the search to chunks whose category_id is
@@ -608,24 +617,24 @@ def _rank(query, category_ids, max_chars, signals, resolved, connection, metadat
         if signals.questions and formula_uses_questions()
         else None
     )
-    l5_run = (
-        l5_question_run(connection, language, metadata.model_name)
-        if signals.l5_questions and formula_uses_l5_questions()
+    dream_run = (
+        dream_question_run(connection, language, metadata.model_name)
+        if signals.dream_questions and formula_uses_dream_questions()
         else None
     )
     signals = effective_signals(
         signals,
         resolved,
         questions=questions_run is not None,
-        l5_questions=l5_run is not None,
+        dream_questions=dream_run is not None,
     )
     condition_names = list(resolved.condition_names) if signals.conditions else []
     lexical = lexical_query(resolved) if signals.lexical else None
     questions = signals.questions and questions_run is not None
-    l5_questions = signals.l5_questions and l5_run is not None
+    dream_questions = signals.dream_questions and dream_run is not None
     # Every signal that is on has nothing to look for (e.g. only the conditions
     # signal and no condition in the message): no fragment can score.
-    if not (condition_names or lexical or signals.semantic or questions or l5_questions):
+    if not (condition_names or lexical or signals.semantic or questions or dream_questions):
         return []
 
     category_where = "WHERE language = %(language)s" + (
@@ -645,15 +654,15 @@ def _rank(query, category_ids, max_chars, signals, resolved, connection, metadat
         semantic_value=_SEMANTIC_VALUE if signals.semantic else _NO_SEMANTIC_VALUE,
         questions=_QUESTIONS_CTE if questions else _NO_QUESTIONS_CTE,
         question_value=_QUESTION_VALUE if questions else _NO_QUESTION_VALUE,
-        l5_questions=_L5_QUESTIONS_CTE if l5_questions else _NO_L5_QUESTIONS_CTE,
-        l5_question_value=_L5_QUESTION_VALUE if l5_questions else _INFINITE_RANK,
+        dream_questions=_DREAM_QUESTIONS_CTE if dream_questions else _NO_DREAM_QUESTIONS_CTE,
+        dream_question_value=_DREAM_QUESTION_VALUE if dream_questions else _INFINITE_RANK,
         score=score_sql(),
     )
 
     parameters: dict[str, object] = {
         "language": language,
         "question_run": questions_run,
-        "l5_question_run": l5_run,
+        "dream_question_run": dream_run,
         "conditions": condition_names,
         **(lexical[1] if lexical else {}),
         "categories": list(category_ids) if category_ids else None,
@@ -663,7 +672,7 @@ def _rank(query, category_ids, max_chars, signals, resolved, connection, metadat
         "max_chars": max_chars if max_chars is not None else UNLIMITED_CHARS,
     }
     with connection.cursor(row_factory=namedtuple_row) as cursor:
-        if signals.semantic or questions or l5_questions:
+        if signals.semantic or questions or dream_questions:
             model_name, dimension = metadata.model_name, metadata.model_dimension
             # The profile of the model the index was built with decides how the
             # question is written (prefix / instruction) and its vector width.
@@ -700,10 +709,10 @@ def _rank(query, category_ids, max_chars, signals, resolved, connection, metadat
                 if questions and row.question_cosine is not None
                 else None
             ),
-            "l5_question_rank": _finite_rank(row.l5_question) if l5_questions else None,
-            "l5_question_similarity": (
-                float(row.l5_question_cosine)
-                if l5_questions and row.l5_question_cosine is not None
+            "dream_question_rank": _finite_rank(row.dream_question) if dream_questions else None,
+            "dream_question_similarity": (
+                float(row.dream_question_cosine)
+                if dream_questions and row.dream_question_cosine is not None
                 else None
             ),
             "found_by_lexical": row.bm25 is not None,
@@ -755,7 +764,7 @@ def warm_up() -> None:
     rank(
         "gripa",
         max_chars=1,
-        signals=SearchSignals(semantic=False, questions=False, l5_questions=False),
+        signals=SearchSignals(semantic=False, questions=False, dream_questions=False),
     )
 
 
@@ -776,7 +785,7 @@ def main() -> None:
         "--signals",
         default=ALL_SIGNALS.code,
         help="signals to score with: any combination of A (conditions), B (lexical), C (semantic), "
-        "D (questions), E (level-7 questions); default ABCDE",
+        "D (questions), E (the dreams' questions); default ABCDE",
     )
     args = parser.parse_args()
     try:

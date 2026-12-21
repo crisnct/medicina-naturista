@@ -1,6 +1,6 @@
-"""Level 6's chains (plan 2026-12-12): whole paths from a candidate's product to its condition whose
-every edge is anchored in its passage, through a link term, another product that has it, a level-5
-rule or a product close in the KGE space, an effect another product shares (pattern M), or only an
+"""The links' chains (plan 2026-12-12): whole paths from a candidate's product to its condition whose
+every edge is anchored in its passage, through a link term, another product that has it, a rule of
+the themes or a product close in the KGE space, an effect another product shares (pattern M), or only an
 organ or a form of the condition's name (SUPPORTING); and whether a candidate is robust.
 
 Pure functions."""
@@ -15,8 +15,8 @@ import numpy as np
 
 from backend.ai import knowledge_kge as kge
 from backend.ai import knowledge_lbd as lbd
-from backend.ai.knowledge_l4_validation import Leg, robust
 from backend.ai.knowledge_lbd import Graph, LbdEdge, LinkPath, harmful
+from backend.ai.knowledge_link_validation import Leg, robust
 from backend.ai.knowledge_relations import POSITIVE_RELATIONS
 from backend.ai.knowledge_rules import Rule
 
@@ -26,7 +26,7 @@ from backend.ai.knowledge_rules import Rule
 GENERAL_PRODUCTS = 30
 
 
-# What the model is given of a candidate (knowledge_l4.MAX_LINKS): the other products shown per term
+# What the model is given of a candidate (knowledge_links.MAX_LINKS): the other products shown per term
 # and the rules.
 THROUGH_SHOWN = 2
 RULES_SHOWN = 3
@@ -81,7 +81,7 @@ CONDITION_MOVES = frozenset({"affects", lbd.RAISES, lbd.LOWERS})
 @dataclass(frozen=True)
 class Link:
     """One link of a chain: an edge of the validated graph with its fact and passage, an analogy
-    (patterns N and KGE) or a level-5 rule (`rule_key`), worded in `text`."""
+    (patterns N and KGE) or a rule of the themes (`rule_key`), worded in `text`."""
 
     src: str
     relation: str
@@ -92,7 +92,7 @@ class Link:
     passage: str = ""
     heading: str = ""
     rule_key: str = ""
-    # `model`: a step from level 8's model composition (plan 2026-12-18, G2), with no fact and no
+    # `model`: a step from the substances' model composition (plan 2026-12-18, G2), with no fact and no
     # passage; `answers` of its two answers named it (`text` then says so).
     origin: str = lbd.CORPUS
     answers: int = 0
@@ -138,7 +138,7 @@ class Chain:
             "term": self.term,
             "specific": self.specific,
             "links": [link.edge() for link in self.links],
-            # The links from level 8's model, by position; the key is absent without any.
+            # The links from the substances' model, by position; the key is absent without any.
             **(
                 {"model_links": [i for i, link in enumerate(self.links) if link.from_model]}
                 if self.from_model
@@ -172,6 +172,8 @@ def chain_links(chains: Iterable[Chain]) -> list[Link]:
     return list(dict.fromkeys(link for chain in chains for link in chain.links))
 
 
+# The names go into the model's message, so into its answers' cache key: "R" keeps the old number of
+# the themes on purpose, since renaming it would ask the model again.
 def pattern_name(pattern: str) -> str:
     return {
         "P": "property",
@@ -263,7 +265,7 @@ def path_chains(
     return found
 
 
-# The chains of the level-5 rules that predict the pair: the product's anchored edge to a rule's
+# The chains of the themes' rules that predict the pair: the product's anchored edge to a rule's
 # body, then the rule, which stands for the term's relevance whatever the term.
 def rule_chains(
     graph: Graph, product: str, applied: Iterable[Rule], evidence: Evidence

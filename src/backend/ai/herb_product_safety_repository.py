@@ -127,7 +127,7 @@ def valid_products(
 
 
 # `active` is the active_product_safety_run() result when the caller already read it in the same
-# transaction (the level 4 dossiers read it once for every product instead of once per product).
+# transaction (the dossiers read it once for every product instead of once per product).
 # The count includes the documentary source's messages (herb_safety.MESSAGES_SQL). A product whose
 # list is outdated counts only those: `partial` when it has some, `stale` when it has none.
 def safety_metadata(
@@ -407,7 +407,7 @@ class ProductSafetyRepository:
             ).fetchall()
         return {keys[key]: validate_bilingual_product(raw, keys[key]) for key, raw in rows}
 
-    # The model's answers go only to the level 2 cache table, which no index reader or writer
+    # The model's answers go only to the safety lists' cache table, which no index reader or writer
     # touches: an ordinary transaction, without the exclusive index lock (plan X13).
     @contextmanager
     def cache_transaction(self) -> Iterator[Connection]:

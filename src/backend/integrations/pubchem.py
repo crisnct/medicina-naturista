@@ -1,7 +1,7 @@
 """PubChem's PUG REST (plan 2026-12-19-l9-din-pubchem.md): a substance's identifier, the other forms of its
 structure, the molecular masses, the list of a compound's tests and the record of one test.
 
-Only the English names of level 8 substances (in the body of a POST, never in a URL) and PubChem's own
+Only the English names of the published substances (in the body of a POST, never in a URL) and PubChem's own
 numeric identifiers leave the machine. Free, with at most five requests a second; the client keeps to four
 and never sends a name or a key of the user. Every failure is an error with a code that carries nothing of
 the request.

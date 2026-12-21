@@ -1,6 +1,7 @@
-"""Level 6's items worded by the code, never by the model (plan 6.1, gate of E11c): the research gaps
-and the connections (X1). The precautions and the warning conflicts were removed with the negative
-output of levels 3-7 (plan 2026-12-15, N8); the warnings remain filters only (against_pairs).
+"""The links' items worded by the code, never by the model (plan 6.1, gate of E11c): the research
+gaps and the connections (X1). The precautions and the warning conflicts were removed with the
+negative output of the levels built from the corpus (plan 2026-12-15, N8); the warnings remain
+filters only (against_pairs).
 
 Pure functions (the texts are the only thing read)."""
 
@@ -14,7 +15,10 @@ from typing import Any
 
 from backend.ai import knowledge_lbd as lbd
 from backend.ai.knowledge_catalog_linker import CatalogLinker
-from backend.ai.knowledge_l4 import (
+from backend.ai.knowledge_lbd import Graph
+from backend.ai.knowledge_link_chains import Chain, name_of
+from backend.ai.knowledge_link_validation import normalized
+from backend.ai.knowledge_links import (
     ADVICE_WORDS,
     EXCESS_WORDS,
     GAPS,
@@ -27,9 +31,6 @@ from backend.ai.knowledge_l4 import (
     plain,
     unit_key,
 )
-from backend.ai.knowledge_l4_chains import Chain, name_of
-from backend.ai.knowledge_l4_validation import normalized
-from backend.ai.knowledge_lbd import Graph
 from backend.ai.knowledge_relations import POSITIVE_RELATIONS
 from backend.ai.knowledge_text import sha256_text
 from backend.core.language import Language
@@ -38,8 +39,8 @@ from backend.core.texts import tr
 
 @dataclass(frozen=True)
 class Derived:
-    """An item the code words: its kind, text, attributes and parents (level-3 facts, level-5
-    rules), and its origin."""
+    """An item the code words: its kind, text, attributes and parents (facts, the themes' rules),
+    and its origin."""
 
     kind: str
     product: str | None
@@ -98,8 +99,8 @@ def _reason(
     carrier = display_key(via, linker, language) if via else ""
     # A constituent that is a product itself ("vitamina A") is no other product carrying it.
     if chain.pattern in _THROUGH and carrier and carrier != params["term"]:
-        return _t(language, f"knowledge_l6_reason_{name}_via", via=carrier, **params)
-    return _t(language, f"knowledge_l6_reason_{name}", **params)
+        return _t(language, f"knowledge_link_reason_{name}_via", via=carrier, **params)
+    return _t(language, f"knowledge_link_reason_{name}", **params)
 
 
 # A connection worded by the code from its chains (plan 2026-12-15, X1): the model only picked up to
@@ -117,7 +118,7 @@ def connection_sample(
     )
     statement = _t(
         language,
-        "knowledge_l6_connection",
+        "knowledge_link_connection",
         product=display_key(candidate.product, linker, language),
         condition=display_key(candidate.condition, linker, language),
         reasons="; ".join(reasons),
@@ -129,9 +130,9 @@ def connection_sample(
     )
 
 
-# The (product, condition) pairs a product's published level 2 contraindication or warning speaks
-# against (_against), so that level 6 never proposes such a use and level 7's tribunal marks it
-# (plan 2026-12-15, N10). `warnings` are (kind, text, origin) by product key.
+# The (product, condition) pairs a product's published safety-list contraindication or warning
+# speaks against (_against), so that the links never propose such a use and the dreams' tribunal
+# marks it (plan 2026-12-15, N10). `warnings` are (kind, text, origin) by product key.
 def against_pairs(
     warnings: Mapping[str, Sequence[tuple[str, str, str]]], linker: CatalogLinker
 ) -> set[tuple[str, str]]:
@@ -171,7 +172,7 @@ def gap_items(
                 gap.condition,
                 _t(
                     language,
-                    "knowledge_l4_gap",
+                    "knowledge_link_gap",
                     condition=display_key(gap.condition, linker, language),
                     terms=", ".join(f"„{name_of(term)}”" for term, _, _ in gap.terms),
                     products=gap.products,

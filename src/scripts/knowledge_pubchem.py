@@ -1,7 +1,7 @@
-"""Level 9's PubChem phase (plan 2026-12-19-l9-din-pubchem.md), run by `knowledge_microbes_build` after the
+"""The microbes level's PubChem phase (plan 2026-12-19-l9-din-pubchem.md), run by `knowledge_microbes_build` after the
 model's passes and the PubMed evidence.
 
-For every level 8 substance asked: its PubChem identifier and the other forms of its structure, the molecular
+For every published substance asked: its PubChem identifier and the other forms of its structure, the molecular
 masses, the list of each compound's tests, the record of every test that may measure a catalog microorganism,
 and from them the pairs measured in the laboratory: a concentration on a microorganism (MIC and similar) or on
 a cell line of a catalog cancer (IC50 and similar), with the article. Only English names of substances and

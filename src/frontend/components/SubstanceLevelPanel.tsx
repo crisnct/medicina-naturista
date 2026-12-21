@@ -30,7 +30,7 @@ function SubstanceCard({ card }: { card: SubstanceLevelCard }) {
   </article>;
 }
 
-// Level 8 as a whole, laid out like the other levels' panels (KnowledgeLevelPanel): the substances
+// The substances level as a whole, laid out like the other levels' panels (KnowledgeLevelPanel): the substances
 // the published run holds, with the products that hold each, filtered and paged by the server.
 export function SubstanceLevelPanel({ message }: { message: SubstanceLevelMessage }) {
   const activityId = useId();

@@ -15,6 +15,7 @@ from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
 from backend.ai import db
+from backend.ai.condition_repository import CatalogUnavailable
 from backend.ai.herb_alignment import align_english
 from backend.ai.herb_association_classification import (
     Answer,
@@ -32,8 +33,10 @@ from backend.ai.herb_association_rules import (
     source_context,
 )
 from backend.ai.herb_index_catalog import (
+    fingerprint_rows,
     normalize_herb_name,
     product_form_names,
+    read_condition_catalog,
     read_index_catalogs,
     read_primary_names,
 )
@@ -145,25 +148,134 @@ def reference_species(connection: Connection) -> dict[str, tuple[int, str, int, 
     return result
 
 
-def snapshot(connection: Connection) -> Snapshot:
-    metadata = read_metadata(connection)
-    _, herb_ids, _, _, condition_fp, herb_fp = read_index_catalogs(connection)
-    base: dict[str, str] = dict(
+@dataclass(frozen=True)
+class _Catalogs:
+    # Every manifest field but the corpus ones (chunks, documents).
+    manifest: dict[str, Any]
+    active: str | None
+    herb_ids: tuple[int, ...]
+    catalog: list
+    aliases: list
+
+
+# The stored index metadata the manifest hashes as "base", and the published run.
+def _sync_metadata(connection: Connection) -> tuple[dict[str, str], str | None]:
+    values: dict[str, str] = dict(
         connection.execute("SELECT key,value FROM sync_metadata").fetchall()
     )
-    active = base.get(active_key())
     # The time of the last sync says nothing about the content (review 2026-12-15, P1).
     base = {
         key: value
-        for key, value in base.items()
+        for key, value in values.items()
         if not key.startswith(ACTIVE_KEY) and key != "last_synced_utc"
     }
+    return base, values.get(active_key())
+
+
+def _product_rows(connection: Connection) -> tuple[list, list]:
     catalog = connection.execute(
         "SELECT id,category,family,latin,ro,en FROM herbs ORDER BY id"
     ).fetchall()
     aliases = connection.execute(
         "SELECT herb_id,name,kind FROM herb_aliases ORDER BY herb_id,kind,name"
     ).fetchall()
+    return catalog, aliases
+
+
+# The manifest's part that reads no corpus: the index metadata and the condition and product
+# catalogs, a few thousand rows. snapshot() adds the chunks and the documents to it.
+def _catalogs(connection: Connection) -> _Catalogs:
+    metadata = read_metadata(connection)
+    _, herb_ids, _, _, condition_fp, herb_fp = read_index_catalogs(connection)
+    base, active = _sync_metadata(connection)
+    catalog, aliases = _product_rows(connection)
+    manifest = {
+        "version": POSITIVE_RANKING_VERSION,
+        "language": current_language(),
+        "generation": metadata.index_generation,
+        "base": content_hash(base),
+        "conditions": condition_fp,
+        "herbs": herb_fp,
+        "catalog": content_hash([catalog, aliases]),
+    }
+    return _Catalogs(manifest, active, herb_ids, catalog, aliases)
+
+
+# One digest, in SQL, of every column the condition fingerprint and the catalog hash read.
+_CATALOG_SIGNATURE_SQL = (
+    "SELECT (SELECT md5(string_agg(ROW(id,category,family,latin,ro,en)::text, chr(30) "
+    "ORDER BY id)) FROM herbs),"
+    "(SELECT md5(string_agg(ROW(herb_id,name,kind)::text, chr(30) ORDER BY herb_id,kind,name)) "
+    "FROM herb_aliases),"
+    "(SELECT md5(string_agg(ROW(id,name,en)::text, chr(30) ORDER BY id)) FROM medical_conditions),"
+    "(SELECT md5(string_agg(ROW(medical_condition_id,synonym)::text, chr(30) "
+    "ORDER BY medical_condition_id,synonym)) FROM medical_condition_synonyms)"
+)
+# (signature, condition fingerprint, catalog hash) of the last catalogs the card read: the
+# fingerprint validates every condition term (a third of a second), so it is redone only when
+# the signature changes.
+_light_catalogs: tuple[tuple[Any, ...], str, str] | None = None
+
+
+# The manifest's fields the learning card can afford, about 30 ms. The herb fingerprint is left
+# out: a second of name validation, computed from the herbs and aliases rows that "catalog"
+# hashes whole, so it never changes alone. The generation is taken as stored, without the index
+# validation of read_metadata.
+def _light_manifest(connection: Connection) -> tuple[dict[str, Any], str | None]:
+    global _light_catalogs
+    row = connection.execute(_CATALOG_SIGNATURE_SQL).fetchone()
+    signature = tuple(row) if row is not None else ()
+    cached = _light_catalogs
+    if cached is None or cached[0] != signature:
+        catalog, aliases = _product_rows(connection)
+        cached = (
+            signature,
+            fingerprint_rows(read_condition_catalog(connection)[1]),
+            content_hash([catalog, aliases]),
+        )
+        _light_catalogs = cached
+    base, active = _sync_metadata(connection)
+    manifest = {
+        "version": POSITIVE_RANKING_VERSION,
+        "language": current_language(),
+        "generation": base.get("index_generation"),
+        "base": content_hash(base),
+        "conditions": cached[1],
+        "catalog": cached[2],
+    }
+    return manifest, active
+
+
+# The fields of the published run's manifest (current language) that no longer match, among those
+# that read no corpus: the learning card's view of what active_run would refuse, without hashing
+# every chunk. The chunks and documents change only with a new index generation, which the card
+# sees on its own. None without a published run or with a condition catalog that cannot be read.
+def published_drift(connection: Connection) -> frozenset[str] | None:
+    schema = connection.execute("SELECT to_regclass('herb_positive_runs')").fetchone()
+    if schema is None or not schema[0]:
+        return None
+    try:
+        manifest, active = _light_manifest(connection)
+    except CatalogUnavailable:
+        return None
+    if not active:
+        return None
+    try:
+        UUID(active)
+    except ValueError:
+        return None
+    row = connection.execute(
+        "SELECT manifest FROM herb_positive_runs WHERE run_id=%s AND status='ready'",
+        (active,),
+    ).fetchone()
+    if row is None or not isinstance(row[0], dict):
+        return None
+    return frozenset(key for key, value in manifest.items() if row[0].get(key) != value)
+
+
+def snapshot(connection: Connection) -> Snapshot:
+    head = _catalogs(connection)
+    active, herb_ids, catalog, aliases = head.active, head.herb_ids, head.catalog, head.aliases
     # Content hashes of the stored text protect against edits that bypass normal generation
     # publication. Unlike xmin they survive pg_dump/pg_restore, which rewrites every row. The
     # vectors are left out: the rankings never read them (review 2026-12-15, P1).
@@ -178,13 +290,7 @@ def snapshot(connection: Connection) -> Snapshot:
         (current_language(),),
     ).fetchall()
     manifest = {
-        "version": POSITIVE_RANKING_VERSION,
-        "language": current_language(),
-        "generation": metadata.index_generation,
-        "base": content_hash(base),
-        "conditions": condition_fp,
-        "herbs": herb_fp,
-        "catalog": content_hash([catalog, aliases]),
+        **head.manifest,
         "chunks": content_hash(chunks),
         "documents": content_hash(documents),
     }
@@ -553,8 +659,8 @@ class PositiveRepository:
                 (active_key(), run_id),
             )
 
-    # Only the active run of a language is read (plan 2026-12-15, P3, as at level 2): once `run_id`
-    # is published, the ready runs it superseded and the unfinished ones older than it go, with their
+    # Only the active run of a language is read (plan 2026-12-15, P3, as for the safety lists):
+    # once `run_id` is published, the ready runs it superseded and the unfinished ones older than it go, with their
     # pairs, rankings, alignment, condition scores and caution runs (ON DELETE CASCADE). A newer
     # unfinished run stays resumable.
     def delete_superseded(self, run_id: str) -> int:

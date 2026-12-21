@@ -443,7 +443,8 @@ class EffectiveSignalsTests(unittest.TestCase):
         resolved = ConditionDictionary(conditions_from_rows(DICTIONARY_TEXT)).resolve("gripa")
 
         self.assertIs(
-            effective_signals(ALL_SIGNALS, resolved, questions=True, l5_questions=True), ALL_SIGNALS
+            effective_signals(ALL_SIGNALS, resolved, questions=True, dream_questions=True),
+            ALL_SIGNALS,
         )
 
     def test_a_condition_from_the_ai_keeps_the_conditions_signal(self):
@@ -453,7 +454,7 @@ class EffectiveSignalsTests(unittest.TestCase):
                 ({"index": 1, "name": "Cefalee", "terms": ["Cefalee"]},),
             )
             self.assertIs(
-                effective_signals(ALL_SIGNALS, resolved, questions=True, l5_questions=True),
+                effective_signals(ALL_SIGNALS, resolved, questions=True, dream_questions=True),
                 ALL_SIGNALS,
             )
 

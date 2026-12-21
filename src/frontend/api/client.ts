@@ -346,8 +346,8 @@ export const api = {
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
   }),
   // Levels that join the pool; they run only while it is on.
-  // `sizes`: the dataset size chosen per level ({3: 2000}); a level without one runs on all its data.
-  // `ranking`: what ranks level 6's new hypotheses, the KGE or Adamic-Adar.
+  // `sizes`: the dataset size chosen per level, by level number; a level without one runs on all its data.
+  // `ranking`: what ranks the links' new hypotheses, the KGE or Adamic-Adar.
   addToPool: ({ levels, includeLower, confirmRemoval, sizes, ranking }: {
     levels: number[]; includeLower: boolean; confirmRemoval: boolean; sizes: Record<number, number>;
     ranking: "kge" | "adamic_adar";
@@ -371,7 +371,7 @@ export const api = {
     method: "POST",
     signal: AbortSignal.timeout(30000),
   }),
-  // Level 2's product warnings, outside the pool.
+  // The safety lists' product warnings, outside the pool.
   buildWarnings: () => request<LearningState>("/api/learning/warnings", {
     method: "POST",
     signal: AbortSignal.timeout(60000),
@@ -382,7 +382,7 @@ export const api = {
     body: JSON.stringify({ shutdown }),
     signal: AbortSignal.timeout(30000),
   }),
-  // A level-4 run waiting for GPU memory before its KGE training measures it again.
+  // A run of the links waiting for GPU memory before its KGE training measures it again.
   retryLearning: () => request<LearningState>("/api/learning/retry", {
     method: "POST",
     signal: AbortSignal.timeout(30000),

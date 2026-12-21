@@ -1,4 +1,4 @@
-"""The edges of the level-3 graph (plan 2026-12-14, F2): what a fact says as a step of a mechanism.
+"""The edges of the facts' graph (plan 2026-12-14, F2): what a fact says as a step of a mechanism.
 
 Pure functions (the prompts are the only files read). A fact keeps its relation; the edge it makes has
 its own, after the kinds of its two nodes (knowledge_node_kinds). A use of a process is
@@ -44,7 +44,8 @@ _PROMPTS = Path(__file__).resolve().parent / "prompts"
 STIMULATES, INHIBITS, ACTS_ON = "stimulates", "inhibits", "acts_on"
 ACTS_AGAINST, SYMPTOM_OF, AFFECTS, FORM_OF = "acts_against", "symptom_of", "affects", "form_of"
 # A condition's move of a process, when the words say which way (plan 2026-12-15, D8): a product
-# that moves the same process the other way is a mechanism for that condition (level 6, pattern M).
+# that moves the same process the other way is a mechanism for that condition (the links, pattern
+# M).
 RAISES, LOWERS = "raises", "lowers"
 # The relations that make no edge of their own (a microbe's `causes` excepted, B1).
 REMOVED_RELATIONS = SAFETY_RELATIONS | {"causes"}

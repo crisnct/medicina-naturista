@@ -1,6 +1,7 @@
-"""Level 2 of the learning: the product safety lists and, on request, the warnings (plan 2026-11-30).
+"""The safety lists level of the learning: the product safety lists and, on request, the warnings
+(plan 2026-11-30).
 
-Started by scripts.build_knowledge --level 2. The safety lists are what the bilingual extension of
+Started by scripts.build_knowledge for the safety lists. The safety lists are what the bilingual extension of
 the index build wrote after the rankings (HERB_SAFETY_EXTENSION_PRODUCTS): the model's own
 knowledge about the chosen products, asked once per product for both languages, merged without
 exact duplicates, filtered, validated and published for both languages in one pass. Without the extension there is nothing to build and

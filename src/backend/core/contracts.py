@@ -63,7 +63,7 @@ class EvidenceItem(TypedDict):
     lexical_percent: NotRequired[float | None]
     semantic_rank: NotRequired[int | None]
     semantic_similarity: NotRequired[float | None]
-    # Q: the rank of the closest L3 question of the fragment and its cosine; None without one.
+    # Q: the rank of the closest question of the facts and its cosine; None without one.
     question_rank: NotRequired[int | None]
     question_similarity: NotRequired[float | None]
     condition_in_title: NotRequired[bool | None]
@@ -188,7 +188,7 @@ class ReadLocalModels(Protocol):
 
 
 # The admin's multilevel learning control (backend.ai.learning_control): the pool of levels (add,
-# remove; None: all that wait), its start and stop, and level 2's warnings outside it.
+# remove; None: all that wait), its start and stop, and the safety lists' warnings outside it.
 class ControlLearning(Protocol):
     def state(self) -> LearningState: ...
     def add(
@@ -223,14 +223,15 @@ KnowledgeKind = Literal[
     "research_gap",
     "safety_conflict",
     "precaution",
-    # Level 7's own kinds (migration 061); its hypotheses and research gaps share L6's kinds.
+    # The dreams' own kinds (migration 061); their hypotheses and research gaps share the links'
+    # kinds.
     "combination",
     "transfer",
     "population",
     "safety_concern",
 ]
 KnowledgeRelevance = Literal["normal", "low"]
-# What a level-4 dossier is about: a condition, a product (herb) or a free group of facts.
+# What a dossier is about: a condition, a product (herb) or a free group of facts.
 KnowledgeDossierType = Literal["condition", "herb", "free"]
 
 
@@ -252,8 +253,9 @@ class KnowledgeDossierTypeCount(TypedDict):
     count: int
 
 
-# One published knowledge level as the chat shows it. `version` is the active run (L3-L7) or the
-# index generation (L0) the pages are read from; a newer publication makes the pages stale.
+# One published knowledge level as the chat shows it. `version` is the active run (the levels built
+# from the corpus) or the index generation (the index) the pages are read from; a newer publication
+# makes the pages stale.
 class KnowledgeOverview(TypedDict):
     status: Literal["ready", "not_built", "language_disabled", "not_listed"]
     level: int
@@ -262,7 +264,7 @@ class KnowledgeOverview(TypedDict):
     publishedUtc: NotRequired[str | None]
     model: NotRequired[str]
     kinds: NotRequired[list[KnowledgeKindCount]]
-    # The dossiers per type (level 4); empty on the levels without dossiers.
+    # The dossiers per type (the dossiers level); empty on the levels without dossiers.
     dossierTypes: NotRequired[list[KnowledgeDossierTypeCount]]
     subject: NotRequired[KnowledgeSubject | None]
     query: NotRequired[str | None]
@@ -320,12 +322,12 @@ class EmailProtocol(Protocol):
 
 
 HerbSafetyKind = Literal["warning", "contraindication", "interaction"]
-# Where a product's safety message comes from: the model's knowledge (the published level 2
+# Where a product's safety message comes from: the model's knowledge (the published safety lists'
 # generation) or a documentary source stored apart from the generations (migration 066).
 SafetyOrigin = Literal["model", "source"]
 # A report's warning added by the application: a product's published safety message (`source_*`
-# when it comes from a documentary source, labelled as such), a fact of level 3 on which the
-# sources disagree ("conflict", plan 8.1) or a level-6 precaution or safety conflict deduced from
+# when it comes from a documentary source, labelled as such), a fact on which the sources
+# disagree ("conflict", plan 8.1) or a precaution or safety conflict of the links deduced from
 # the corpus ("precaution", plan 6.3, D18), labelled as not a source.
 ReportSafetyKind = Literal[
     "warning",
@@ -339,7 +341,7 @@ ReportSafetyKind = Literal[
 ]
 
 
-# One catalog product's (or condition's) safety messages and level 3 conflicts, read once per
+# One catalog product's (or condition's) safety messages and the facts' conflicts, read once per
 # report so that the chat text and the PDF show the same snapshot.
 @dataclass(frozen=True)
 class ReportHerbSafety:
@@ -481,7 +483,7 @@ RenderPDF = Callable[
     [ProfilePayload, "ValidatedReport", Evidence, float, tuple[ReportHerbSafety, ...]], bytes
 ]
 LoadReportHerbSafety = Callable[[list[str]], tuple[ReportHerbSafety, ...]]
-# The text of the level 4 dossiers of a report's conditions, for its prompt (plan 8.1); "" if none.
+# The text of the dossiers of a report's conditions, for its prompt (plan 8.1); "" if none.
 LoadReportKnowledge = Callable[[ProfilePayload], str]
 ClassifyMessage = Callable[[str, dict[str, object]], "MessageClassification"]
 RecordReportMetrics = Callable[["ReportMetrics"], int]
@@ -655,13 +657,13 @@ class SubstanceTopProduct(TypedDict):
     latin: str
     category: HerbCategory
     score: str
-    # The sources themselves give the product this property (the published level-3 graph).
+    # The sources themselves give the product this property (the published facts' graph).
     inSources: bool
     substances: list[SubstanceTopSubstance]
 
 
 # The top of the catalog products by their content of substances with one activity; None when no
-# level 8 run is published.
+# substances are published.
 ListSubstanceTop = Callable[[int, TopProperty], list[SubstanceTopProduct] | None]
 
 
@@ -673,14 +675,14 @@ class ActiveSubstanceCount(TypedDict):
     activities: list[str]
 
 
-# The substances held by the most catalog products, the largest count first; None when no level 8
-# run is published.
+# The substances held by the most catalog products, the largest count first; None when no
+# substances are published.
 ListActiveSubstancesTop = Callable[[int], list[ActiveSubstanceCount] | None]
 # The top of the catalog products by their content of one named substance: the substance's display
-# name (None when the run does not know it) and the products; None when no level 8 run is published.
+# name (None when the run does not know it) and the products; None when no substances are published.
 ListSubstanceContentTop = Callable[[int, str], tuple[str | None, list[SubstanceTopProduct]] | None]
-# The chat's answer to a request for level 8, optionally about a product; None when no level 8 run
-# is published.
+# The chat's answer to a request for the substances level, optionally about a product; None when no
+# substances are published.
 LookupSubstanceKnowledge = Callable[[str | None], str | dict[str, Any] | None]
 
 
@@ -699,9 +701,9 @@ class SubstanceMicrobeSubject(TypedDict):
     type: Literal["substance", "microbe"]
 
 
-# The published level 9 run as the chat's panel opens it (the pages follow from the endpoint,
-# administrator only). `version` is the run the pages are read from: a newer publication makes
-# them stale.
+# The published run of the microbes as the chat's panel opens it (the pages follow from the
+# endpoint, administrator only). `version` is the run the pages are read from: a newer publication
+# makes them stale.
 class SubstanceMicrobeOverview(TypedDict):
     status: Literal["ready", "not_built"]
     version: NotRequired[str]
@@ -721,7 +723,7 @@ class SubstanceMicrobeOverview(TypedDict):
     pairsWithArticles: NotRequired[int]
 
 
-# The chat's answer to "nivelul L9", optionally about a substance or a microorganism.
+# The chat's answer to "nivelul microorganisme", optionally about a substance or a microorganism.
 LookupSubstanceMicrobes = Callable[["str | None"], SubstanceMicrobeOverview]
 
 
@@ -749,10 +751,10 @@ class MicrobeTopPhage(TypedDict):
 
 
 class MicrobeTop(TypedDict):
-    # not_built: no level 9 run is published and the bacterium has no phage; unknown: the name is no
-    # catalog microorganism nor phage; no_data: the model named it for no substance and it has no
-    # phage; phage: the name is a phage and `hosts` holds the bacteria it attacks; ready: `entries`
-    # holds the best substances (`total` all with a score) and `phages` the first phages
+    # not_built: no run of the microbes is published and the bacterium has no phage; unknown: the
+    # name is no catalog microorganism nor phage; no_data: the model named it for no substance and
+    # it has no phage; phage: the name is a phage and `hosts` holds the bacteria it attacks; ready:
+    # `entries` holds the best substances (`total` all with a score) and `phages` the first phages
     # (`phagesTotal` all of them); either may be empty, not both.
     status: Literal["ready", "not_built", "unknown", "no_data", "phage"]
     name: str
@@ -769,21 +771,22 @@ class MicrobeTop(TypedDict):
     pubchem: bool
 
 
-# The substances with the highest score against one named microorganism (level 9), best first.
+# The substances with the highest score against one named microorganism (the microbes level), best
+# first.
 ListMicrobeTop = Callable[[int, str], MicrobeTop]
 
 
 class MicrobeFormulaProduct(TypedDict):
     name: str
     latin: str
-    # The percent of the product the substance makes up (level 8).
+    # The percent of the product the substance makes up (the substances level).
     percentMin: float
     percentMax: float
 
 
 class MicrobeFormulaMicrobe(TypedDict):
     name: str
-    # The level 9 score of the substance against it, from 1 to 10.
+    # The microbes level's score of the substance against it, from 1 to 10.
     score: int
     # As in MicrobeTopEntry.
     articles: int | None
@@ -802,12 +805,12 @@ class MicrobeFormulaSubstance(TypedDict):
 
 
 class MicrobeFormula(TypedDict):
-    # not_built: level 8 or 9 is not published; no_data: none of the catalog's microorganisms of the
-    # kind has a substance; ready: `substances` is the shortest list found.
+    # not_built: the substances or the microbes are not published; no_data: none of the catalog's
+    # microorganisms of the kind has a substance; ready: `substances` is the shortest list found.
     status: Literal["ready", "not_built", "no_data"]
     kind: str
-    # The catalog's microorganisms of the kind (all are considered), those with data in level 9 and
-    # those the formula covers.
+    # The catalog's microorganisms of the kind (all are considered), those with data in the microbes
+    # level and those the formula covers.
     catalog: int
     withData: int
     covered: int
@@ -846,7 +849,7 @@ class MicrobeEdge(TypedDict):
 
 class MicrobeDetails(TypedDict):
     # Everything the database holds about one catalog microorganism except what the top of the
-    # substances against it already lists (level 9 and the phages of a bacterium).
+    # substances against it already lists (the microbes level and the phages of a bacterium).
     name: str
     kind: str
     aliases: list[str]
@@ -858,17 +861,17 @@ class MicrobeDetails(TypedDict):
     lifecycle: str
     # A phage's target bacteria, by name.
     hosts: list[str]
-    # What the published level 3 says; empty without a published run or without a node.
+    # What the published facts say; empty without a published run or without a node.
     edges: list[MicrobeEdge]
     # The catalog conditions whose name holds the microorganism's name or an alias as whole words.
     conditions: list[str]
-    # The level 6 connections and hypotheses whose chain passes through the node; None without a
-    # published level 6 run.
+    # The links' connections and hypotheses whose chain passes through the node; None without a
+    # published run of the links.
     connections: int | None
     hypotheses: int | None
 
 
 # Everything the database holds about one named microorganism; None when the name is none.
 LookupMicrobeDetails = Callable[[str], "MicrobeDetails | None"]
-# The level 8 composition of a product, one line per substance; empty when there is none.
+# The substances' composition of a product, one line per substance; empty when there is none.
 LookupProductComposition = Callable[[int], list[str]]

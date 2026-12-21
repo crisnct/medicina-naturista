@@ -1534,7 +1534,7 @@ def _build_index(
     )
     chunks_changed = bool(pending or removed or dimension_changed or marker)
     # A run that writes no chunk keeps the published generation (review 2026-12-15, P1): a new one
-    # would show L3 as outdated and make the published L1 rankings stale for nothing. A rebuild of
+    # would show the facts as outdated and make the published rankings stale for nothing. A rebuild of
     # herbs_benefits alone keeps it too, as in rebuild_herbs_only.
     next_generation = (
         stored.get("index_generation")
@@ -1772,7 +1772,7 @@ def _build_index(
     return summary
 
 
-# Parse command-line options for the incremental index sync (level 0 of the learning; the other
+# Parse command-line options for the incremental index sync (the index level of the learning; the other
 # levels are started with scripts.build_knowledge, plan 2026-11-30, I2).
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()

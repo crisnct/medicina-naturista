@@ -1,6 +1,7 @@
 """Read-only views of the published multilevel knowledge for the chat (plan section 9b).
 
-Only active runs (L3-L7) and the current index (L0) are read, inside one index reader transaction.
+Only active runs (the levels built from the corpus) and the current index are read, inside one
+index reader transaction.
 A page names the version its message was built from; once another run or index generation is
 published the version no longer matches and the page answers KNOWLEDGE_STALE, so the user asks
 again. Nothing here calls a model or searches: a level is listed, filtered and paged.
@@ -46,7 +47,14 @@ from backend.core.contracts import (
 )
 from backend.core.errors import ApplicationError
 from backend.core.language import Language, current_language
-from backend.core.learning import POSITIVE_LEVEL, SAFETY_LEVEL
+from backend.core.learning import (
+    INDEX_LEVEL,
+    LEVEL_ORDER,
+    LINKS_LEVEL,
+    LOOP_LEVEL,
+    POSITIVE_LEVEL,
+    SAFETY_LEVEL,
+)
 from backend.core.operation_context import checkpoint
 from backend.core.source_scope import restricted, visible_sql
 from backend.core.texts import tr
@@ -79,16 +87,19 @@ class KnowledgeItem(TypedDict):
     origin: str
     verificationStatus: str | None
     conflict: bool
-    # A level 6 pair on top of KGE: "both" when also on top of Adamic-Adar, "kge_only" otherwise
-    # (knowledge_l4.convergence); None for the other items and the runs before the mark.
+    # A pair of the links on top of KGE: "both" when also on top of Adamic-Adar, "kge_only"
+    # otherwise (knowledge_links.convergence); None for the other items and the runs before the
+    # mark.
     methods: str | None
-    # A level 6 hypothesis or connection: how many of the model's answers asked support its mechanism
+    # A hypothesis or connection of the links: how many of the model's answers asked support its
+    # mechanism
     # (plan 2026-12-12, D1: every one is shown, labelled); None for the other items.
     agreement: ModelAgreement | None
-    # A level 6 item with a step of level 8's model composition (plan 2026-12-18, G2): the chat
+    # An item of the links with a step of the substances' model composition (plan 2026-12-18, G2):
+    # the chat
     # shows a fixed label, since no source states that step.
     modelComposition: bool
-    # Level 7's free hypotheses (plan 2026-12-08, 10): never backed directly by a source; the
+    # The dreams' free hypotheses (plan 2026-12-08, 10): never backed directly by a source; the
     # tribunal's label, the Elo, how often the loop reached it and the dream it started from.
     freeHypothesis: FreeHypothesis | None
 
@@ -109,7 +120,8 @@ class FreeHypothesis(TypedDict):
     seen: int | None
     strategy: str
     dream: str
-    # The level-2 warnings of its products about its condition or population (plan 2026-12-12, H3).
+    # The safety lists' warnings of its products about its condition or population (plan 2026-12-12,
+    # H3).
     safetyFlags: list[SafetyFlag]
 
 
@@ -190,7 +202,8 @@ def _subject(
             "type": "condition",
         }, None
     herbs = catalog_snapshot(connection).catalog.mentions(text) if not conditions else []
-    # A canonical name wins over another product's regional alias ("musetel"), as in L3 linking.
+    # A canonical name wins over another product's regional alias ("musetel"), as in the facts'
+    # linking.
     canonical = [
         herb for herb in herbs if normalize_herb_name(herb.ro) == normalize_herb_name(text)
     ]
@@ -223,10 +236,10 @@ def _active_run(connection: Connection, language: str, level: int) -> tuple[Any,
     ).fetchone()
 
 
-# The visibility rule of levels 3-7 outside the full source scope (decision D9), for the items
-# under the alias `item`: an item is shown when one of its sources is visible; one without direct
-# sources, when an item it comes from has one; one with neither, never. Nothing is added in the
-# full scope. Measured on the published runs: 0.7 s for a whole level 3, so it stays a query filter.
+# The visibility rule of the levels built from the corpus outside the full source scope (decision
+# D9), for the items under the alias `item`: an item is shown when one of its sources is visible;
+# one without direct sources, when an item it comes from has one; one with neither, never. Nothing
+# is added in the full scope. Measured on the published runs: 0.7 s for all the facts, so it stays a query filter.
 def _visible_item_sql(item: str = "i") -> str:
     if not restricted():
         return ""
@@ -248,7 +261,7 @@ def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOvervie
             subject, query = (
                 _subject(connection, subject_text, language) if subject_text else (None, None)
             )
-            if level == 0:
+            if level == INDEX_LEVEL:
                 row = connection.execute(
                     "SELECT count(*) FROM chunks WHERE language = %s"
                     f" AND {visible_sql('source_relative_path')}",
@@ -267,7 +280,7 @@ def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOvervie
                     "subject": subject,
                     "query": query,
                 }
-            # Levels 1 and 2 keep their data in the herb tables (the rankings, the safety lists):
+            # The rankings and the safety lists keep their data in the herb tables:
             # there is nothing to page through, only the control row of the learning window.
             if level in (POSITIVE_LEVEL, SAFETY_LEVEL):
                 return {"status": "not_listed", "level": level}
@@ -287,7 +300,7 @@ def knowledge_overview(level: int, subject_text: str | None) -> KnowledgeOvervie
                     (run[0],),
                 ).fetchall()
             ]
-            # Level 7's questions are a type of the filter but not part of its count of items.
+            # The dreams' questions are a type of the filter but not part of their count of items.
             counted = sum(
                 entry["count"]
                 for entry in kinds
@@ -430,12 +443,11 @@ def model_agreement(attributes: Mapping[str, Any]) -> ModelAgreement | None:
     return {"agreeing": agreeing, "samples": samples}
 
 
-# Level 6's hypotheses and connections by what the data says of them (plan 2026-12-12, C6): robust
+# The links' hypotheses and connections by what the data says of them (plan 2026-12-12, C6): robust
 # without any one book, a chain that may stand alone, the share of the model's answers that agree (2
 # of 2 stands above 3 of 4: the first two answers settle a pair only when they agree), the methods
 # that found the pair. The items the code words have none of these and come last. The model's
 # plausibility never ordered anything (AUC 0.44 and 0.64) and is no longer asked (2026-12-16).
-LINKS_LEVEL = 6
 _LINKS_ORDER = (
     "ORDER BY (i.attributes->'validation'->>'robust')::boolean DESC NULLS LAST, "
     "(i.attributes->'validation'->>'specific')::boolean DESC NULLS LAST, "
@@ -443,13 +455,12 @@ _LINKS_ORDER = (
     "/ NULLIF((i.attributes->'agreement'->>'samples')::int, 0) DESC NULLS LAST, "
     "jsonb_array_length(i.attributes->'convergence') DESC NULLS LAST, i.item_id "
 )
-# Level 7: its questions support the search signal H and are not listed; its hypotheses come by
-# their evidence first and their Elo last (plan 2026-12-15, D1: the ones a source quote supports
+# The dreams: their questions support the search signal H and are not listed; their hypotheses come
+# by their evidence first and their Elo last (plan 2026-12-15, D1: the ones a source quote supports
 # come before the rest), those the structuring itself found unusable last and, before them, those
-# with a level-2 warning about their condition or population (plan 2026-12-12, C6 and H3: lowered,
-# never removed). An item written before the check has no `support_share` and ranks by Elo among
-# the unquoted ones.
-LOOP_LEVEL = 7
+# with a warning of the safety lists about their condition or population (plan 2026-12-12, C6 and
+# H3: lowered, never removed). An item written before the check has no `support_share` and ranks by
+# Elo among the unquoted ones.
 _ELO_ORDER = (
     "ORDER BY COALESCE((i.attributes->>'usable')::boolean, true) DESC, "
     "COALESCE(jsonb_array_length(CASE WHEN jsonb_typeof(i.attributes->'safety_flag') = 'array' "
@@ -480,8 +491,8 @@ def _item_columns() -> str:
 
 
 # The rows as items; a dossier's text is limited to its visible fragments and facts, and gets
-# attached what it does not store: a product's composition (level 8, a model's knowledge) and its
-# warnings.
+# attached what it does not store: a product's composition (the substances, a model's knowledge)
+# and its warnings.
 def _items(connection: Connection, rows: list[tuple[Any, ...]]) -> list[KnowledgeItem]:
     warnings = {
         row[0]: [
@@ -519,9 +530,9 @@ def _items(connection: Connection, rows: list[tuple[Any, ...]]) -> list[Knowledg
 
 
 # Every filter is optional; a NULL parameter disables it. Questions and other items without a
-# relevance count as normal. Built once from constants: no value enters the statement text. A
-# level 5 item is about the dossiers it lists (attributes.keys: a theme's members, the products and
-# conditions a pattern or gap counts).
+# relevance count as normal. Built once from constants: no value enters the statement text. An
+# item of the themes is about the dossiers it lists (attributes.keys: a theme's members, the
+# products and conditions a pattern or gap counts).
 # With the condition or product dossiers chosen, the text filter reads only the dossier's title
 # ("Dosarul afectiunii Abces anorectal"), not its whole body, which names many other subjects; the
 # title is read only from a JSON body (CASE keeps the cast off any other body).
@@ -574,7 +585,7 @@ def _items_page(
         "to": _RO_LETTERS[1],
         "limit": PAGE_SIZE,
         "offset": offset,
-        # Level 7's questions (one to a few per hypothesis, over a thousand) are listed only when
+        # The dreams' questions (one to a few per hypothesis, over a thousand) are listed only when
         # the type filter asks for them; they would bury the hypotheses.
         "hide_questions": level == LOOP_LEVEL and kind != "question",
     }
@@ -721,7 +732,7 @@ def knowledge_page(
     try:
         with index_reader() as (connection, metadata):
             _begin(connection)
-            if level == 0:
+            if level == INDEX_LEVEL:
                 return _fragments_page(
                     connection, metadata.index_generation, version, offset, subject_key, query
                 )
@@ -882,14 +893,19 @@ def knowledge_ancestors(
                     SELECT a.ancestor_level, count(*) FROM knowledge_item_ancestors a
                     JOIN knowledge_items i ON i.item_id = a.ancestor_item_id
                     WHERE a.item_id = %s{_visible_item_sql()}
-                    GROUP BY a.ancestor_level ORDER BY a.ancestor_level DESC
+                    GROUP BY a.ancestor_level
                     """,
                     (item_id,),
                 ).fetchall()
             ]
-            # The level just below opens first (an L4 dossier shows its L3 facts).
+            # The closest level first, by LEVEL_ORDER: the level just below opens first (a dossier
+            # shows its facts).
+            levels.sort(key=lambda entry: LEVEL_ORDER.index(entry["level"]), reverse=True)
             if level is None:
-                below = [entry["level"] for entry in levels if entry["level"] < item_level]
+                place = LEVEL_ORDER.index(item_level)
+                below = [
+                    entry["level"] for entry in levels if LEVEL_ORDER.index(entry["level"]) < place
+                ]
                 level = below[0] if below else None
             total = next((entry["count"] for entry in levels if entry["level"] == level), 0)
             rows = (

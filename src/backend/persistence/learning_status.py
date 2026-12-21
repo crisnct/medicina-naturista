@@ -11,6 +11,7 @@ import psycopg
 from psycopg_pool import ConnectionPool
 
 from backend.ai import index_constants
+from backend.ai.herb_positive_repository import published_drift
 from backend.ai.herb_repository import HerbCatalogUnavailable, read_herbs
 from backend.ai.herb_substances import catalog_hash
 from backend.ai.index_state import INDEX_LOCK
@@ -24,6 +25,7 @@ from backend.ai.knowledge_repository import (
 )
 from backend.ai.search_formula_repository import read_formula_snapshot
 from backend.core.errors import ApplicationError
+from backend.core.language import RANKING_LANGUAGE, language_scope
 from backend.core.learning import (
     FACTS_LEVEL,
     IMPLEMENTED_LEVELS,
@@ -112,12 +114,15 @@ class PostgresLearningSnapshot:
                         if dataset_size(run.counters) is not None:
                             new = 0
                         changes[run.language] = IndexChanges(new, removed, processed)
-            # A catalog the app refuses leaves level 8's prompt unknown, never the window closed.
+            # A catalog the app refuses leaves the substances' prompt unknown, never the window closed.
             try:
                 catalog: str | None = catalog_hash(read_herbs(connection))
             except HerbCatalogUnavailable:
                 catalog = None
             microbes = microbe_catalog_hash(read_microbe_entries(connection))
+            # What the chat's reader of the rankings would refuse, from the catalogs alone.
+            with language_scope(RANKING_LANGUAGE):
+                drift = published_drift(connection)
             # Euro paid to the cloud model (migration 104), per level over all the runs and per
             # run; rows still without a rate add nothing yet.
             costs: dict[int, Decimal] = {}
@@ -144,12 +149,13 @@ class PostgresLearningSnapshot:
             microbes,
             costs,
             run_costs,
+            drift or frozenset(),
         )
 
 
 @dataclass(frozen=True)
 class PostgresIndexedSources:
-    """The path and SHA-256 of every indexed document (ro/…, en/…), as level 0 stored them."""
+    """The path and SHA-256 of every indexed document (ro/…, en/…), as the index stored them."""
 
     pool: Callable[[], ConnectionPool]
 

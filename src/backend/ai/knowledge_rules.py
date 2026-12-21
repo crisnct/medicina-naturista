@@ -1,4 +1,4 @@
-"""The rules of level 5, mined from the level-3 graph (plan 5.2, D16): `helps(X, C) <= property(X, B)`.
+"""The rules of the themes, mined from the facts' graph (plan 5.2, D16): `helps(X, C) <= property(X, B)`.
 
 Pure functions; no model and no database. A rule says that the products with a property or a
 constituent B are, far more often than the products in general, said to help with a condition C
@@ -33,7 +33,7 @@ TARGET_KINDS: Mapping[str, frozenset[str]] = {"helps": frozenset({"condition"})}
 # What a body may be: a property or a constituent whose name does not start with a form of
 # preparation or a part of the plant ("tinctura cardiotonica", "frunze"): those say how a product is
 # taken, not what it has, and gave rules such as "the products that contain a mixture help with
-# Bronsita". The forms link anything to anything in level 6 too (knowledge_lbd.EMPTY_LINK_TERMS).
+# Bronsita". The forms link anything to anything in the links too (knowledge_lbd.EMPTY_LINK_TERMS).
 BODY_KINDS = frozenset({"property", "constituent"})
 PREPARATION_FORMS = frozenset(
     {
@@ -68,7 +68,7 @@ MIN_LIFT = 3.0
 FDR_Q = 0.05
 # The z of the 95% Wilson interval the rules are ranked by.
 WILSON_Z = 1.96
-# Bumped when the meaning of a rule changes, so the published level 5 shows as outdated. 2: the
+# Bumped when the meaning of a rule changes, so the published themes show as outdated. 2: the
 # bodies' kinds and forms, the order by the lower bound of the confidence (plan 2026-12-12). 3: the
 # warnings come from the facts, about typed names too (plan 2026-12-14). 4: the distinct documents
 # are counted on the conclusion's side only (review P19). 5: no `unsafe` rules (review N7). 6: the
@@ -84,7 +84,7 @@ HOLDOUT_SEED = 20261201
 
 @dataclass(frozen=True)
 class RuleEdge:
-    """An edge of the level-3 graph, or a warning of its facts, as the rules read it
+    """An edge of the facts' graph, or a warning of its facts, as the rules read it
     (KnowledgeRepository.product_edges): from a product, without conflict."""
 
     product: str
@@ -114,7 +114,7 @@ class Rule:
     pca_confidence: float
     # The products with the body and without the conclusion: what the rule predicts.
     predicted: tuple[str, ...]
-    # The level-3 facts of the instances (their body and conclusion edges).
+    # The facts of the instances (their body and conclusion edges).
     facts: tuple[int, ...] = field(default=(), compare=False)
     # The hypergeometric p-value of the instances: drawing the body's products at random from the
     # products with a body, the chance of at least as many with the conclusion.

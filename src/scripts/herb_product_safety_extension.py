@@ -37,7 +37,7 @@ from backend.ai.herb_product_safety import (
 from backend.ai.herb_product_safety_dedup import exact_merge
 from backend.ai.herb_product_safety_repository import ProductSafetyRepository
 from backend.ai.herbs import Herb
-from backend.ai.knowledge_l4 import Sampling
+from backend.ai.knowledge_links import Sampling
 from backend.config import (
     SafetyScope,
     Settings,

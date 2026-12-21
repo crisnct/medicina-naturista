@@ -1,6 +1,7 @@
-"""Level 5 of the multilevel knowledge: the themes' names and bodies (plans 5.3 and 2026-12-12).
+"""The themes level of the multilevel knowledge: the themes' names and bodies (plans 5.3 and
+2026-12-12).
 
-Pure functions (the prompt file and the texts are the only things read). Level 5 groups only the
+Pure functions (the prompt file and the texts are the only things read). The themes group only the
 condition dossiers the library documents (decided 2026-12-01: no product grouping passed the
 pilot's gates; the products show inside a condition theme). The model writes only a theme's title,
 from its keywords, the names of all its members and the products recommended for most of them; a
@@ -30,7 +31,7 @@ from backend.ai.knowledge_themes import GroupingOptions, ThemeDossier
 from backend.core.language import Language, read_prompt
 from backend.core.texts import tr
 
-PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_l3_system.md"
+PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_theme_names_system.md"
 # Bumped when the meaning of the stored output changes, so the cache and the runs start over. 2: the
 # model writes only the title (plan 2026-12-12).
 OUTPUT_VERSION = 2
@@ -83,7 +84,7 @@ def naming_sha256(language: Language) -> str:
 
 
 # Everything that changes the run's themes, their text, the findings or the rules: the run's prompt
-# hash, so a change makes the published level 5 outdated. The hidden-pairs evaluation only measures
+# hash, so a change makes the published themes outdated. The hidden-pairs evaluation only measures
 # the rules, so its constants are not part of it.
 def prompt_sha256(language: Language) -> str:
     return sha256_text(

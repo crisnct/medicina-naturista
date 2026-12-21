@@ -69,8 +69,8 @@ def rebuild_condition_scores(
     source: Snapshot | None = None,
 ) -> dict:
     """Replace the scores of a positive run, by default the active one of the current language; no
-    inference. The level 1 build scores its prepared run before publishing it (plan 2026-12-15, P4),
-    so a failure leaves the published ranking and its scores as they were."""
+    inference. The rankings' build scores its prepared run before publishing it (plan 2026-12-15,
+    P4), so a failure leaves the published ranking and its scores as they were."""
     with (repository or PositiveRepository()).waiting_write() as connection:
         if run_id is None:
             row = connection.execute(
@@ -81,7 +81,7 @@ def rebuild_condition_scores(
             run_id = row[0]
         data = snapshot(connection)
         _, herb_ids, terms, names, _, _ = read_index_catalogs(connection)
-        # The level 1 build's snapshot already holds the reference species, read from the whole
+        # The rankings' build snapshot already holds the reference species, read from the whole
         # Romanian text (review 2026-12-15, X12); it is used while the manifest is the same.
         preferred = (
             source.preferred_names

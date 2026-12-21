@@ -853,11 +853,11 @@ class AIConditionRankTests(RankTestCase):
             )
         )
         # The conditions signal stays on, because the message has a (AI) condition; the
-        # questions signals (L3's and L7's, E is on by default) are left out, as there is no
-        # published L3 or L7 run here.
+        # questions signals (the facts' and the dreams', E is on by default) are left out, as
+        # there are no published facts or dreams here.
         self.assertEqual(
             results["x/migrena.md"]["signals"],
-            replace(search.ALL_SIGNALS, questions=False, l5_questions=False),
+            replace(search.ALL_SIGNALS, questions=False, dream_questions=False),
         )
 
     def test_the_same_message_without_the_ai_does_not_find_the_synonym(self):

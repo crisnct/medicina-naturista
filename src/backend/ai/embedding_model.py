@@ -33,7 +33,7 @@ QWEN_QUERY_TEMPLATE = (
 # Seconds one embeddings request may take; a request holds at most a few dozen windows.
 VLLM_REQUEST_TIMEOUT_SECONDS = 600
 # vLLM's uvicorn closes a keep-alive connection after 5 idle seconds. The client drops its own idle
-# connections sooner, so it never sends on one the server is closing (L0 run 153 stopped on a
+# connections sooner, so it never sends on one the server is closing (index run 153 stopped on a
 # RemoteProtocolError, 2026-12-15).
 VLLM_KEEPALIVE_SECONDS = 2.0
 
@@ -97,8 +97,8 @@ PROFILES: dict[str, EmbeddingProfile] = {
 }
 
 # The model the index is built with and queried with, unless --model says otherwise
-# (KNOWLEDGE_L0_MODEL; an unknown name stops the start, see get_profile()).
-DEFAULT_MODEL = settings.knowledge_l0_model
+# (KNOWLEDGE_INDEX_MODEL; an unknown name stops the start, see get_profile()).
+DEFAULT_MODEL = settings.knowledge_index_model
 
 # Simultaneous requests of the index build to the vllm-embed server (also its --max-num-seqs in
 # docker-compose.yaml; measured: 24 give the top speed on the 4B model).

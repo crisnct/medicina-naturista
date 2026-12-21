@@ -47,8 +47,8 @@ def product_identity(herb: Herb) -> dict[str, Any]:
     return identity
 
 
-# What the level 2 model is told about a product, its cache key and the per-product validity of a
-# published list (plan 2026-12-11, D2): never a synonym, so a synonym correction in the catalog
+# What the safety lists' model is told about a product, its cache key and the per-product validity
+# of a published list (plan 2026-12-11, D2): never a synonym, so a synonym correction in the catalog
 # neither re-asks the model nor hides the product's published list.
 def safety_identity(herb: Herb) -> dict[str, Any]:
     return {

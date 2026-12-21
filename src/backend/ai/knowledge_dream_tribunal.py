@@ -1,8 +1,8 @@
-"""Level 7's tribunal (plan 5.4): T1 anchors every `fact` link of a structured hypothesis on its cited
-level-3 fact through level 6's deterministic validation, T2 notes a level-3 safety edge against the
-use, T3 a use a source already states, the votes T4-T6 (L4 dossier, L5 rule, L6/KGE/LBD), the known
-uses put side by side (`juxtaposed`) and the level-2 warnings about the hypothesis' condition or
-population (`safety_flag`); and the model judge of D10, unused by the loop.
+"""The dreams' tribunal (plan 5.4): T1 anchors every `fact` link of a structured hypothesis on its
+cited fact through the links' deterministic validation, T2 notes a safety edge of the facts against
+the use, T3 a use a source already states, the votes T4-T6 (dossier, rule, links/KGE/LBD), the
+known uses put side by side (`juxtaposed`) and the safety lists' warnings about the hypothesis'
+condition or population (`safety_flag`); and the model judge of D10, unused by the loop.
 
 Pure functions; nothing here refuses a hypothesis (D11)."""
 
@@ -15,14 +15,7 @@ from typing import Any
 
 import numpy as np
 
-from backend.ai.knowledge_l4_validation import (
-    Confirmation,
-    Names,
-    confirmation,
-    mentions,
-    normalized,
-)
-from backend.ai.knowledge_l5 import (
+from backend.ai.knowledge_dreams import (
     POPULATION_STEMS,
     SHORT_FORM_LETTERS,
     SeedInputs,
@@ -30,6 +23,13 @@ from backend.ai.knowledge_l5 import (
     name,
 )
 from backend.ai.knowledge_lbd import LbdEdge, closed_over_forms
+from backend.ai.knowledge_link_validation import (
+    Confirmation,
+    Names,
+    confirmation,
+    mentions,
+    normalized,
+)
 from backend.ai.knowledge_relations import POSITIVE_RELATIONS, UNSAFE_RELATIONS
 
 
@@ -40,9 +40,10 @@ class Anchoring:
 
 
 class Graph:
-    """The validated level-3 edges and warnings indexed for the tribunal: by node, and the usable verdict per
-    fact id (from knowledge_l4_validation.check_edges). `warned` (T2) holds the pairs a usable level-3
-    warning or the published levels 1 and 2 (`levels`, plan 2026-12-15, N10) warn about, closed over
+    """The validated edges and warnings of the facts indexed for the tribunal: by node, and the usable
+    verdict per fact id (from knowledge_link_validation.check_edges). `warned` (T2) holds the pairs a
+    usable warning of the facts or the published rankings and safety lists (`levels`, plan
+    2026-12-15, N10) warn about, closed over
     the conditions' forms (`forms`: "guta cronica" -> "guta")."""
 
     def __init__(
@@ -116,10 +117,10 @@ def _oriented(edge: LbdEdge, subjects: frozenset[str], objects: frozenset[str]) 
 
 
 def anchor(structured: Structured, graph: Graph, cited: Mapping[int, Sequence[int]]) -> Anchoring:
-    """T1 (plan 5.4): a `fact` link is anchored when its cited level-3 fact has the same relation and
+    """T1 (plan 5.4): a `fact` link is anchored when its cited fact has the same relation and
     names its subject and object (catalog + synonyms) in the same direction (plan 2026-12-15, P31:
     "A inhibits B" citing "A stimulates B" is not anchored), and the edge is usable and anchored by
-    the level-6 validation. The cosine of a searched fact is not used (a fact's vector is its whole
+    the links' validation. The cosine of a searched fact is not used (a fact's vector is its whole
     source sentence)."""
     anchored: list[bool] = []
     fact_ids: list[int | None] = []
@@ -149,12 +150,13 @@ def anchor(structured: Structured, graph: Graph, cited: Mapping[int, Sequence[in
 
 @dataclass
 class Votes:
-    l2: bool
-    l3: bool
-    l4: bool
+    # T4 a dossier, T5 a rule of the themes, T6 the links, the KGE or an LBD path.
+    dossier: bool
+    rule: bool
+    links: bool
 
     def count(self) -> int:
-        return int(self.l2) + int(self.l3) + int(self.l4)
+        return int(self.dossier) + int(self.rule) + int(self.links)
 
 
 @dataclass
@@ -167,17 +169,17 @@ class Verdict:
     pairs: tuple[tuple[str, str], ...]
     contradicted: bool = False
     rediscovered: bool = False
-    # T6's parts: the pair is already a level-6 item (plan 3: such an idea is marked `in_l4`), in the
-    # KGE top of its condition, or joined by an LBD path.
-    in_l4: bool = False
+    # T6's parts: the pair is already an item of the links (plan 3: such an idea is marked
+    # `in_links`), in the KGE top of its condition, or joined by an LBD path.
+    in_links: bool = False
     kge_top: bool = False
     lbd: bool = False
-    # Two or more products that each already help with one of the conditions in level 3: known uses
+    # Two or more products that each already help with one of the conditions in the facts: known uses
     # put side by side (plan 2026-12-12, C3). A label only (H3).
     juxtaposed: bool = False
 
 
-# C3: a hypothesis whose products each have a positive level-3 edge to the same condition of it.
+# C3: a hypothesis whose products each have a positive edge of the facts to the same condition of it.
 def juxtaposed(
     products: Sequence[str], conditions: Sequence[str], out_edges: Mapping[str, Sequence[LbdEdge]]
 ) -> bool:
@@ -230,7 +232,7 @@ def safety_flags(
     messages: Mapping[str, Sequence[tuple[str, str, str]]],
     names: Names,
 ) -> list[dict[str, str]]:
-    """C3 (plan 2026-12-12): the level-2 safety messages of the hypothesis' products that name one
+    """C3 (plan 2026-12-12): the safety lists' messages of the hypothesis' products that name one
     of its conditions or one of the populations it speaks of, each as {product, kind, text,
     origin}. The chat lists such a hypothesis below the others with the warning next to it (H3);
     nothing is removed (D11)."""
@@ -257,15 +259,15 @@ def tribunal(
     terms_of: Mapping[str, frozenset[str]],
     helpers_of: Mapping[str, frozenset[str]],
     rules_by_target: Mapping[str, Sequence[Mapping[str, Any]]],
-    l4_pairs: frozenset[tuple[str, str]],
+    link_pairs: frozenset[tuple[str, str]],
     kge: KgeLookup | None,
     windows: Mapping[tuple[str, str], Sequence[tuple[str, int, int, str]]],
     names: Names,
 ) -> Verdict:
     """The tribunal's signals (plan 5.4), recorded on every hypothesis and never used to refuse one
-    (validation relaxed, D11): the links anchored on their cited level-3 facts (T1), a level-3
-    warning against the use (T2), a use a source already states (T3) and the votes of L4, L5
-    and L6 (T4-T6). `state` sums them up for the counters and the stricter rules to come."""
+    (validation relaxed, D11): the links anchored on their cited facts (T1), a warning of the facts
+    against the use (T2), a use a source already states (T3) and the votes of the dossiers, the
+    themes' rules and the links (T4-T6). `state` sums them up for the counters and the stricter rules to come."""
     anchoring = anchor(structured, graph, cited)
     products = tuple(k for k in structured.product_keys if k)
     conditions = tuple(k for k in structured.condition_keys if k and k.startswith("condition:"))
@@ -295,13 +297,13 @@ def tribunal(
         for node in graph.matching(free)
         if not node.startswith(("herb:", "condition:"))
     }
-    l2 = any(
+    dossier = any(
         terms_of.get(q, frozenset()) & link_terms
         for p, c in pairs
         for q in helpers_of.get(c, frozenset())
         if q != p
     )
-    l3 = any(
+    rule_vote = any(
         rule.get("body_key") in terms_of.get(p, frozenset()) or p in (rule.get("predicted") or [])
         for p, c in pairs
         for rule in rules_by_target.get(c, ())
@@ -312,9 +314,9 @@ def tribunal(
         for term in terms_of.get(p, frozenset())
         for edge in inputs.out_edges.get(term, ())
     )
-    in_l4 = any(pair in l4_pairs for pair in pairs)
+    in_links = any(pair in link_pairs for pair in pairs)
     kge_top = kge is not None and any(kge.top(p, c) for p, c in pairs)
-    votes = Votes(l2, l3, in_l4 or kge_top or lbd)
+    votes = Votes(dossier, rule_vote, in_links or kge_top or lbd)
     if contradicted:
         state = "contradicted"
     elif rediscovered:
@@ -330,7 +332,7 @@ def tribunal(
         pairs,
         contradicted,
         rediscovered,
-        in_l4,
+        in_links,
         kge_top,
         lbd,
         juxtaposed(products, conditions, inputs.out_edges),

@@ -1,9 +1,9 @@
-"""The free dossiers of level 4 (plan section 26.8): the L3 facts that name no catalog entity.
+"""The free dossiers (plan section 26.8): the facts that name no catalog entity.
 
 A fact whose subject and object are neither a catalog condition nor a catalog product belongs to no
 condition or product dossier. Those facts are grouped by their embeddings (HDBSCAN on a PCA of the
 normalized vectors, deterministic); a fact HDBSCAN leaves out joins the group with the closest
-centroid when the cosine reaches ATTACH_COSINE, otherwise it stays a level-3 fact only. A free
+centroid when the cosine reaches ATTACH_COSINE, otherwise it stays a fact only. A free
 dossier lists its facts from the data, by relation and subject; the model writes only its title and
 a short summary. scikit-learn is imported only when grouping, so the web app never needs it.
 """
@@ -82,7 +82,7 @@ def _normalized(vectors: np.ndarray) -> np.ndarray:
 # HDBSCAN on the PCA of the normalized vectors (euclidean distance there ranks like the cosine),
 # then the left-out facts attached to the closest centroid of the full vectors when close enough.
 # `selection` "leaf" takes the finest clusters of HDBSCAN's tree instead of the most persistent
-# ("eom"), which on the level 5 dossiers were a few giant ones (plan 5.3, pilot).
+# ("eom"), which on the dossiers the themes group were a few giant ones (plan 5.3, pilot).
 def group_facts(
     vectors: np.ndarray,
     *,
@@ -136,9 +136,9 @@ def group_facts(
     return Grouping(tuple(groups), clustered, attached, count - clustered - attached)
 
 
-# The key of a grouping in knowledge_cache: the free facts (an L3 run's ids never change their
+# The key of a grouping in knowledge_cache: the free facts (a facts run's ids never change their
 # vectors) and the grouping constants, as (input hash, constants hash). The same key means the same
-# groups, so the vectors are not read and PCA and HDBSCAN not run again (plan L4 P2).
+# groups, so the vectors are not read and PCA and HDBSCAN not run again (the dossiers' plan, P2).
 def grouping_keys(item_ids: Iterable[int]) -> tuple[str, str]:
     constants = json.dumps(
         [
@@ -163,7 +163,7 @@ def group_unit(facts: Iterable[DossierFact]) -> str:
     return "free:" + hashlib.sha256(ids.encode("ascii")).hexdigest()[:16]
 
 
-# The group's most frequent subjects, as written by level 3 (the first spelling seen).
+# The group's most frequent subjects, as the facts wrote them (the first spelling seen).
 def subjects(facts: Iterable[DossierFact]) -> list[str]:
     counts: Counter[str] = Counter()
     spelled: dict[str, str] = {}
@@ -182,7 +182,7 @@ def fallback_title(facts: Sequence[DossierFact]) -> str:
     )
 
 
-# The L3 subject types that are products (plant, supplement, vitamin, mineral, oil, food).
+# The facts' subject types that are products (plant, supplement, vitamin, mineral, oil, food).
 PRODUCT_TYPES = frozenset(
     {
         "herb",
@@ -230,7 +230,7 @@ def unlinked_subjects(
 
 
 # The facts no group took, by their unlinked product (plan D14): one group per product with at
-# least RESIDUAL_MIN_FACTS facts from RESIDUAL_MIN_DOCUMENTS documents, as (its name as level 3
+# least RESIDUAL_MIN_FACTS facts from RESIDUAL_MIN_DOCUMENTS documents, as (its name as the facts
 # wrote it first, its facts), most facts first. `documents` maps each fragment hash to its document.
 def residual_groups(
     facts: Iterable[DossierFact], documents: Mapping[str, str]
@@ -268,7 +268,7 @@ def _section_title(name: str) -> str:
 
 
 # Every fact of the group, by section (RELATION_SECTIONS) and, within one, by subject (most facts
-# first); a statement level 3 filed twice shows once; the conflicts again at the end.
+# first); a statement the facts filed twice shows once; the conflicts again at the end.
 def free_dossier(facts: Sequence[DossierFact]) -> FreeDossier:
     by_relation: dict[str, dict[str, list[DossierFact]]] = defaultdict(lambda: defaultdict(list))
     spelled: dict[str, str] = {}

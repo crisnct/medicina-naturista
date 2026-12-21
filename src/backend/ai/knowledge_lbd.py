@@ -1,9 +1,9 @@
-"""Literature-based discovery for level 6 (plan 6.2, D14): the A-B-C paths of the level-3 graph.
+"""Literature-based discovery for the links (plan 6.2, D14): the A-B-C paths of the facts' graph.
 
 Pure functions; no model and no database. A candidate is a product A and a condition C that no
-level-3 fact joins and no level-0 window names together (the novelty filter), reached through
+fact joins and no index window names together (the novelty filter), reached through
 link terms B by one of the closed patterns (P property, K constituent, S symptom, M mechanism: the
-same effect on a process or a microbe, N analog, W safety) or predicted by the level-5 rules (R, RW); a gap (G) is a condition whose
+same effect on a process or a microbe, N analog, W safety) or predicted by the themes' rules (R, RW); a gap (G) is a condition whose
 documented terms no product linked to it has. Every measure is counted at once over the products x conditions
 matrix with sparse products, so a whole graph scores in seconds. scipy is imported where it is
 used, as in knowledge_rules.
@@ -26,7 +26,7 @@ from backend.ai.knowledge_consolidation import (
     is_unlinked,
 )
 from backend.ai.knowledge_facts import split_windows
-from backend.ai.knowledge_l4_validation import MIN_SHORT_FORM, TokenIndex, normalized
+from backend.ai.knowledge_link_validation import MIN_SHORT_FORM, TokenIndex, normalized
 from backend.ai.knowledge_relations import POSITIVE_RELATIONS, SAFETY_RELATIONS
 from backend.ai.knowledge_rules import (
     PREPARATION_FORMS,
@@ -47,9 +47,9 @@ Pair = tuple[str, str]
 # The properties that harm: never the link term of a chain, of a rule or of an analogy's wording,
 # and never a term an analogy or the KGE space may learn from. Shared with a product that helps,
 # they read as a reason to use a dangerous plant ("Cucuta ar putea ajuta la Amigdalita deoarece
-# plantele toxice ...", run 148; the user's decision of 2026-12-14). Level 3 no longer makes these,
+# plantele toxice ...", run 148; the user's decision of 2026-12-14). The facts no longer make these,
 # nor `citotoxic`, `narcotic` and `emetic`, property edges (plan 2026-12-15, N2); the list still
-# guards a level 3 published before that.
+# guards facts published before that.
 HARMFUL_TERMS = frozenset(
     (
         "abortiv",
@@ -75,8 +75,8 @@ def harmful(key: str) -> bool:
 
 
 # The scopes ranked for hypotheses (`helps`); `all` is P, K, S, N and M together, R the predictions
-# of the level-5 rules. The precaution scopes W and RW were removed with the negative output of
-# levels 3-7 (plan 2026-12-15, N8).
+# of the themes' rules. The precaution scopes W and RW were removed with the negative output of
+# the levels built from the corpus (plan 2026-12-15, N8).
 LINK_PATTERNS = ("P", "K", "S", "N", "M")
 HYPOTHESIS_SCOPES = (*LINK_PATTERNS, "R", "all")
 SCOPES = HYPOTHESIS_SCOPES
@@ -84,16 +84,16 @@ PATH_MEASURES = ("ltc", "amw", "adamic_adar", "profile_cosine", "dossier_cosine"
 MEASURES = PATH_MEASURES + ("rule_lift",)
 # The rules' scopes have no link terms of their own: their `ltc` counts the rules.
 RULE_MEASURES = ("rule_lift", "ltc", "profile_cosine", "dossier_cosine", "context")
-# The dossier vectors are embedded from the whole level 4, the hidden sources included, so their
+# The dossier vectors are embedded from all the dossiers, the hidden sources included, so their
 # figures on hidden pairs are optimistic and they never win the evaluation.
 LEAKY_MEASURES = frozenset({"dossier_cosine"})
 # The measure each scope is ranked by: the winner of the hidden-sources evaluation on Romanian
-# (plan 6.2; scripts.evaluate_lbd on L3 run 29, 2026-12-01, both hidden sets together).
-# `all`, the ranking of level 6, is the learned link prediction (KGE, knowledge_kge) by the
-# admin's choice (2026-12-07, D21), in place of Adamic-Adar: on L3 run 52 it found 64 hidden pairs
+# (plan 6.2; scripts.evaluate_lbd on facts run 29, 2026-12-01, both hidden sets together).
+# `all`, the ranking of the links, is the learned link prediction (KGE, knowledge_kge) by the
+# admin's choice (2026-12-07, D21), in place of Adamic-Adar: on facts run 52 it found 64 hidden pairs
 # at 200 on validation against 45, 17 against 16 on the books and 21 against 16 on the shared pairs,
 # and 19 of its 30 best discoveries were useful against 12. Its matrix is not computed here (a
-# training on the GPU): the level-6 run adds it as the measure `kge` of `all` (with_kge), and the
+# training on the GPU): the links run adds it as the measure `kge` of `all` (with_kge), and the
 # hidden-sources evaluation of a run measures the path measures only (scripts.evaluate_lbd --kge
 # trains on every hidden set).
 KGE_MEASURE = "kge"
@@ -162,7 +162,7 @@ def _level(weight: float) -> float:
 
 CORPUS, MODEL = "corpus", "model"
 # The weight of a model edge is MODEL_ANSWER_WEIGHT per answer that named it, in the steps of
-# WEIGHT_STEP, at most 1.0 (plan 2026-12-18, M1). Level 8 asks once now (the user, 2026-12-18), so
+# WEIGHT_STEP, at most 1.0 (plan 2026-12-18, M1). The substances ask once now (the user, 2026-12-18), so
 # its one answer weighs 1.0, as "2 of 2" did; a run made with two answers weighs the same. An edge
 # the books state weighs up to MAX_WEIGHT, so a model edge never beats one the books support.
 MODEL_ANSWER_WEIGHT = 1.0
@@ -170,8 +170,8 @@ MODEL_ANSWER_WEIGHT = 1.0
 
 @dataclass(frozen=True)
 class LbdEdge:
-    """An edge of the level-3 graph without conflict, with the documents of its fact. A `model`
-    edge is the product's composition as level 8's model gave it (plan 2026-12-18): it has no fact
+    """An edge of the facts' graph without conflict, with the documents of its fact. A `model`
+    edge is the product's composition as the substances' model gave it (plan 2026-12-18): it has no fact
     and no document, `answers` (1 or 2) counts the answers that named it, and it is no evidence."""
 
     src: str
@@ -203,7 +203,7 @@ def lbd_edges(rows: Iterable[Sequence[Any]]) -> list[LbdEdge]:
     return found
 
 
-# The edges level 8 wrote from its model's knowledge (src, relation, dst, answers), as model edges
+# The edges the substances wrote from their model's knowledge (src, relation, dst, answers), as model edges
 # (plan 2026-12-18, E1): without the empty link terms, and without those the books already state
 # between the same two nodes (M3: the fact with passages is the better proof and keeps its weight).
 def model_edges(rows: Iterable[Sequence[Any]], corpus: Iterable[LbdEdge]) -> list[LbdEdge]:
@@ -238,7 +238,7 @@ def product_condition_pair(keys: Iterable[str | None]) -> Pair | None:
 
 @dataclass(frozen=True)
 class NamedWindow:
-    """A window of level 0 that names a product and a condition, itself or with its fragment's
+    """An index window that names a product and a condition, itself or with its fragment's
     section path: its fragment, its span and text, the catalog products and conditions its text
     names, the fragment's documents and the catalog keys its section path names."""
 
@@ -260,7 +260,7 @@ def _start(word: str) -> str:
 
 class _PrefixNames:
     """The catalog names found in a text by their words' first letters, as the validation finds them
-    (knowledge_l4_validation.mentions: "gutei", "bronsitei"). The acronyms, and the names of only
+    (knowledge_link_validation.mentions: "gutei", "bronsitei"). The acronyms, and the names of only
     short words ("mar" would be found in "mare"), are left to the linker's exact match."""
 
     def __init__(self, linker: CatalogLinker) -> None:
@@ -288,7 +288,7 @@ class _PrefixNames:
         return found
 
 
-# The windows of level 0 (those of level 3, so a pair is named where level 3 could have read it) that
+# The index windows (those of the facts, so a pair is named where the facts could have read it) that
 # name a product and a condition, themselves or with the section path. A name is found as the linker
 # writes it or in an inflection (_PrefixNames). Linking the catalog names is the slow part, so a run
 # reads the windows once. `progress` gets the fragments read and their number, for the popup.
@@ -354,8 +354,9 @@ _ANY_DOCUMENT = ""
 @dataclass(frozen=True)
 class Known:
     """The pairs the sources already join, each with the documents that do: `linked` by a fact in
-    any relation (an edge, a conflict, a fact without an edge), `mentioned` by a level-0 window,
-    `warned` by an unsafe fact or a published level 1 prohibition or level 2 warning (what makes a
+    any relation (an edge, a conflict, a fact without an edge), `mentioned` by an index window,
+    `warned` by an unsafe fact or a published prohibition of the rankings or warning of the safety
+    lists (what makes a
     precaution known, and a use never proposed; plan 2026-12-15, N10). `forms` holds each
     condition's `form_of` target ("guta cronica" -> "guta")."""
 
@@ -412,8 +413,8 @@ def condition_forms(edge_rows: Iterable[Sequence[Any]]) -> dict[str, str]:
 
 
 # What the sources join, from every edge of the graph (conflicts included), every fact naming a
-# product and a condition (relation, its keys, its documents), the windows of level 0 and the pairs
-# the published levels 1 and 2 warn about (`prohibited`: known for any document, linked and warned).
+# product and a condition (relation, its keys, its documents), the index windows and the pairs
+# the published rankings and safety lists warn about (`prohibited`: known for any document, linked and warned).
 def known_pairs(
     edge_rows: Iterable[Sequence[Any]],
     fact_rows: Iterable[tuple[str, Sequence[str | None], Sequence[str]]],
@@ -691,7 +692,7 @@ class _Paths:
 
 @dataclass(frozen=True)
 class Themes:
-    """The level-5 themes over the graph's conditions: membership (conditions x themes), each
+    """The themes over the graph's conditions: membership (conditions x themes), each
     theme's condition indices and each condition's theme (-1 without one)."""
 
     membership: Any
@@ -845,7 +846,7 @@ class Scores:
     known: np.ndarray
     rules: list[Rule]
     # The measure that ranks the scope `all`: the KGE, or "adamic_adar" when the admin started
-    # level 6 with that ranking (the KGE is then not trained).
+    # the links with that ranking (the KGE is then not trained).
     ranked_by: str = KGE_MEASURE
     # The rules by conclusion and target, in their order, built at the first lookup (plan
     # 2026-12-15, X3: rules_for no longer walks every rule for every pair).

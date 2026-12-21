@@ -4,10 +4,10 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" value="&lt;b&gt;The knowledge graph of learning level L3&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;fontColor=#1F2933;align=left;fontSize=22;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="title" value="&lt;b&gt;The knowledge graph of the facts&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;fontColor=#1F2933;align=left;fontSize=22;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="40" y="20" width="1200" height="34" as="geometry" />
         </mxCell>
-        <mxCell id="sub" value="How a product acts, as names joined by typed links: 12,730 names and 38,741 links, table kg_edges. Statements from the sources, not proven effects. The steps that build it are in l3-facts-and-graph.drawio." style="text;html=1;whiteSpace=wrap;fontColor=#1F2933;align=left;fontSize=14;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="sub" value="How a product acts, as names joined by typed links: 12,730 names and 38,741 links, table kg_edges. Statements from the sources, not proven effects. The steps that build it are in facts-and-graph.drawio." style="text;html=1;whiteSpace=wrap;fontColor=#1F2933;align=left;fontSize=14;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="40" y="56" width="1480" height="26" as="geometry" />
         </mxCell>
         <mxCell id="property" value="&lt;b&gt;Property&lt;/b&gt;&lt;br&gt;property:laxativ&lt;br&gt;153 names" style="ellipse;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=4;fillColor=#E9E0F7;strokeColor=#7551B0;strokeWidth=1.5;" vertex="1" parent="1">
@@ -121,10 +121,10 @@
         <mxCell id="names" value="&lt;b&gt;How a name gets its kind&lt;/b&gt;&lt;br&gt;&lt;br&gt;A name found in the catalogs, or that differs from an entry only by its form, takes the entry. Other names of up to four words are joined with their other forms: same root, reviewed synonyms, or a vector similarity of at least 0.94.&lt;br&gt;&lt;br&gt;Then the first that knows it decides: the reviewed lists, safe rules on the first words, the local model, asked once per name with a closed answer. Otherwise the part it plays most often: constituent, medicine, or just another name." style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=12;align=left;verticalAlign=top;fillColor=#FFFFFF;strokeColor=#6B7785;" vertex="1" parent="1">
           <mxGeometry x="540" y="1310" width="500" height="250" as="geometry" />
         </mxCell>
-        <mxCell id="use" value="&lt;b&gt;Who reads the graph&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;L5, rules&lt;/b&gt;: the links that leave a product&lt;br&gt;&lt;b&gt;L6, new links&lt;/b&gt;: the whole graph, to propose product–condition pairs the books do not state&lt;br&gt;&lt;b&gt;L7, free hypotheses&lt;/b&gt;: the whole graph&lt;br&gt;&lt;br&gt;All three also read the side effects, from the facts. The dossiers (L4), the chat and the reports read only facts." style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=12;align=left;verticalAlign=top;fillColor=#FFFFFF;strokeColor=#6B7785;" vertex="1" parent="1">
+        <mxCell id="use" value="&lt;b&gt;Who reads the graph&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;The themes, rules&lt;/b&gt;: the links that leave a product&lt;br&gt;&lt;b&gt;The links, new ones&lt;/b&gt;: the whole graph, to propose product–condition pairs the books do not state&lt;br&gt;&lt;b&gt;The dreams, free hypotheses&lt;/b&gt;: the whole graph&lt;br&gt;&lt;br&gt;All three also read the side effects, from the facts. The dossiers, the chat and the reports read only facts." style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=12;align=left;verticalAlign=top;fillColor=#FFFFFF;strokeColor=#6B7785;" vertex="1" parent="1">
           <mxGeometry x="1060" y="1310" width="460" height="250" as="geometry" />
         </mxCell>
-        <mxCell id="prov" value="Checked on 2026-12-14 against src/backend/ai/knowledge_consolidation.py (version 7), knowledge_node_kinds.py, knowledge_edges.py, knowledge_repository.py and migrations 047, 048, 077 and 088. The numbers are a read-only preview: the code of consolidation version 7 run on the statements of L3 run 139 (2026-12-14). The numbers come from before L3 stopped asking for contraindications, cautions and interactions, so the next L3 run changes them." style="text;html=1;whiteSpace=wrap;fontColor=#1F2933;align=left;fontSize=12;verticalAlign=top;" vertex="1" parent="1">
+        <mxCell id="prov" value="Checked on 2026-12-14 against src/backend/ai/knowledge_consolidation.py (version 7), knowledge_node_kinds.py, knowledge_edges.py, knowledge_repository.py and migrations 047, 048, 077 and 088. The numbers are a read-only preview: the code of consolidation version 7 run on the statements of facts run 139 (2026-12-14). The numbers come from before the facts stopped asking for contraindications, cautions and interactions, so the next facts run changes them." style="text;html=1;whiteSpace=wrap;fontColor=#1F2933;align=left;fontSize=12;verticalAlign=top;" vertex="1" parent="1">
           <mxGeometry x="40" y="1576" width="1480" height="50" as="geometry" />
         </mxCell>
       </root>
@@ -197,7 +197,7 @@
             <mxPoint x="0" y="0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="prov" value="From a read-only preview: the code of consolidation version 7 run on the statements of L3 run 139 (2026-12-14). The numbers come from before L3 stopped asking for contraindications, cautions and interactions, so the next L3 run changes them. Both plants have more links than shown." style="text;html=1;whiteSpace=wrap;fontColor=#1F2933;fontSize=12;align=left;verticalAlign=top;" vertex="1" parent="1">
+        <mxCell id="prov" value="From a read-only preview: the code of consolidation version 7 run on the statements of facts run 139 (2026-12-14). The numbers come from before the facts stopped asking for contraindications, cautions and interactions, so the next facts run changes them. Both plants have more links than shown." style="text;html=1;whiteSpace=wrap;fontColor=#1F2933;fontSize=12;align=left;verticalAlign=top;" vertex="1" parent="1">
           <mxGeometry x="40" y="1034" width="1460" height="40" as="geometry" />
         </mxCell>
         <mxCell id="dig" value="&lt;b&gt;digestie&lt;/b&gt;&lt;br&gt;(digestion)&lt;br&gt;process" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;strokeWidth=1.5;fillColor=#FDE7D3;strokeColor=#C26A1E;" vertex="1" parent="1">
@@ -212,13 +212,13 @@
         <mxCell id="n2" value="&lt;font color=&quot;#2E7D4A&quot;&gt;&lt;b&gt;helps&lt;/b&gt;&lt;/font&gt;&lt;br&gt;2 statements, 2 documents&lt;br&gt;weight 1.6" style="html=1;rounded=1;fontSize=12;fontColor=#1F2933;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;strokeColor=#2E7D4A;strokeWidth=2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="alo" target="iri" parent="1">
           <mxGeometry x="0" relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="r1" value="&lt;b&gt;Side effects are not links&lt;/b&gt;&lt;br&gt;That crusin can cause cramps stays a fact, not a link. Contraindications, cautions and interactions are not asked of L3 at all: levels L1 and L2 hold them." style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=10;align=left;verticalAlign=top;fillColor=#FFFFFF;strokeColor=#6B7785;" vertex="1" parent="1">
+        <mxCell id="r1" value="&lt;b&gt;Side effects are not links&lt;/b&gt;&lt;br&gt;That crusin can cause cramps stays a fact, not a link. Contraindications, cautions and interactions are not asked of the facts at all: the rankings and the safety lists hold them." style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=10;align=left;verticalAlign=top;fillColor=#FFFFFF;strokeColor=#6B7785;" vertex="1" parent="1">
           <mxGeometry x="40" y="900" width="470" height="120" as="geometry" />
         </mxCell>
         <mxCell id="r2" value="&lt;b&gt;An effect is a link of its own&lt;/b&gt;&lt;br&gt;“Aloe helps digestion” says how it acts, so it is stimulates, towards a process. Gastric irritation is a symptom, so the link stays helps." style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=10;align=left;verticalAlign=top;fillColor=#FFFFFF;strokeColor=#6B7785;" vertex="1" parent="1">
           <mxGeometry x="530" y="900" width="480" height="120" as="geometry" />
         </mxCell>
-        <mxCell id="r3" value="&lt;b&gt;Two plants meet in shared names&lt;/b&gt;&lt;br&gt;crusin and aloe share purgativ and Constipatie. Such shared neighbours, and now shared effects on a process or a microbe, are what L6 follows." style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=10;align=left;verticalAlign=top;fillColor=#FFFFFF;strokeColor=#6B7785;" vertex="1" parent="1">
+        <mxCell id="r3" value="&lt;b&gt;Two plants meet in shared names&lt;/b&gt;&lt;br&gt;crusin and aloe share purgativ and Constipatie. Such shared neighbours, and now shared effects on a process or a microbe, are what the links level follows." style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1F2933;spacing=10;align=left;verticalAlign=top;fillColor=#FFFFFF;strokeColor=#6B7785;" vertex="1" parent="1">
           <mxGeometry x="1030" y="900" width="470" height="120" as="geometry" />
         </mxCell>
       </root>

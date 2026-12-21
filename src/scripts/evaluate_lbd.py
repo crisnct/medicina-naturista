@@ -1,25 +1,26 @@
-"""Level 6's literature-based discovery and its ranker, measured on the published graph (plan 6.2,
+"""The links' literature-based discovery and its ranker, measured on the published graph (plan 6.2,
 6.3; E11a, E11b); read-only.
 
-Reads the graph of the level 3 that the published level 5 was built on as a level-6 run reads it
-(the edges its validation keeps; plan 2026-12-15, D9), the level-5 themes, the level-4 dossier
-vectors and the level-0 fragments (the novelty filter's co-mentions), runs the hidden-sources evaluation and trains and evaluates the ranker on
-it (knowledge_lbd_holdout, knowledge_lbd_ranker; a few minutes), and lists the best candidates of
-every pattern and of the ranker with their paths and facts for the admin to read. With --kge it
-also trains the KGE that ranks level 6 (knowledge_kge, on the GPU: three seeds per hidden set,
-~2 hours; stop the vLLM servers first) on every hidden set and compares it with Adamic-Adar, which it
-replaced (plan 6.6): over the path candidates (what level 6 ranks) and over every unknown pair;
-it also counts the hidden pairs a run would choose (knowledge_l4.choose), with bootstrap intervals
-over the hidden pairs (D9), and ranks by two KGE variants against the hubs, double-centred and per
-condition, with the distinct conditions and products of each ranking's first 200 (D10):
-aiWork/knowledge-l4-lbd/<language>-l1run<id>.md (never overwritten: a second run writes -2, -3,
+Reads the graph of the facts the published themes were built on as a links run reads it (the edges
+its validation keeps; plan 2026-12-15, D9), the themes, the dossier vectors and the index fragments
+(the novelty filter's co-mentions), runs the hidden-sources evaluation and trains and evaluates the
+ranker on it (knowledge_lbd_holdout, knowledge_lbd_ranker; a few minutes), and lists the best
+candidates of every pattern and of the ranker with their paths and facts for the admin to read.
+With --kge it also trains the KGE that ranks the links (knowledge_kge, on the GPU: three seeds per
+hidden set, ~2 hours; stop the vLLM servers first) on every hidden set and compares it with
+Adamic-Adar, which it replaced (plan 6.6): over the path candidates (what the links rank) and over
+every unknown pair; it also counts the hidden pairs a run would choose (knowledge_links.choose),
+with bootstrap intervals over the hidden pairs (D9), and ranks by two KGE variants against the
+hubs, double-centred and per condition, with the distinct conditions and products of each ranking's
+first 200 (D10): aiWork/knowledge-links-lbd/<language>-facts-run<id>.md (never overwritten: a
+second run writes -2, -3,
 ...), the figures also as .json next to it. Nothing is written to the database and no language
 model is called.
 
     python -m scripts.evaluate_lbd [--language ro] [--per-pattern 5] [--no-holdout] [--kge [shared]]
 
 `--kge shared` measures the shared pairs hidden alone: the KGE cache holds that training after every
-level-6 run (it is read, never written here), so it takes seconds, else one training (~6 minutes).
+links run (it is read, never written here), so it takes seconds, else one training (~6 minutes).
 
 With --general-terms it only measures, on the validated graph, the rule for the general link terms
 against the one before it (plan 2026-12-12, C3; general_terms_evaluation) and prints its figures.
@@ -44,15 +45,6 @@ import numpy as np
 from backend.ai import knowledge_kge as kge
 from backend.ai.index_state import IndexUnavailable
 from backend.ai.knowledge_consolidation import is_unlinked
-from backend.ai.knowledge_l4 import NEW_HYPOTHESES, NEW_RULE_HYPOTHESES, choose
-from backend.ai.knowledge_l4_chains import (
-    Chain,
-    Evidence,
-    candidate_paths,
-    general_terms,
-    grounded_chains,
-    holds,
-)
 from backend.ai.knowledge_lbd import (
     LINK_PATTERNS,
     MODEL,
@@ -88,6 +80,15 @@ from backend.ai.knowledge_lbd_ranker import (
     ranked,
     ranker_evaluation,
 )
+from backend.ai.knowledge_link_chains import (
+    Chain,
+    Evidence,
+    candidate_paths,
+    general_terms,
+    grounded_chains,
+    holds,
+)
+from backend.ai.knowledge_links import NEW_HYPOTHESES, NEW_RULE_HYPOTHESES, choose
 from backend.ai.knowledge_repository import KnowledgeRepository
 from backend.config import Settings, configure_settings, knowledge_languages
 from backend.core.language import Language
@@ -95,7 +96,7 @@ from backend.core.learning import THEMES_LEVEL
 
 logger = logging.getLogger("naturist.knowledge")
 
-REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l4-lbd"
+REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-links-lbd"
 # The groups the admin reads (plan 6.2: P, K, S and N, the rules' hypotheses R, the gaps G; the
 # precautions W left with N8).
 REVIEW_SCOPES = (*LINK_PATTERNS, "R")
@@ -104,7 +105,7 @@ PATTERN_NAMES = {
     "K": "constituent",
     "S": "symptom (symptomatic only)",
     "N": "analog",
-    "R": "level-3 rules",
+    "R": "the themes' rules",
     "M": "same effect on a process or a microbe",
     "all": "P, K, S and N together",
 }
@@ -315,7 +316,7 @@ def _ranker_candidate_lines(
 
 
 # The hidden pairs among the new hypotheses a run would choose: the best by KGE (`all`), then the
-# rules' own (`R`), as knowledge_level_four takes them on a run without carried items.
+# rules' own (`R`), as knowledge_links_build takes them on a run without carried items.
 def _chosen_hits(scores: Scores, hidden: set[tuple[str, str]], evidence: Evidence) -> np.ndarray:
     chosen = choose(scores, "all", "hypothesis", (), NEW_HYPOTHESES, evidence)
     exclude = {found.unit for found in chosen}
@@ -327,7 +328,8 @@ def _chosen_hits(scores: Scores, hidden: set[tuple[str, str]], evidence: Evidenc
 # The KGE scores against the hub products and conditions (plan 2026-12-15, D10), still KGE only,
 # from the worker's matrix (-inf where a node had no triple; such a pair stays last): double-centred
 # (each product's and each condition's mean over its finite scores taken out), and as the share of
-# the condition's finite scores below the pair's, as level 7 reads it (knowledge_l5_tribunal.KgeLookup).
+# the condition's finite scores below the pair's, as the dreams read it
+# (knowledge_dream_tribunal.KgeLookup).
 def _kge_variants(raw: np.ndarray) -> dict[str, np.ndarray]:
     finite = np.isfinite(raw)
     values = np.where(finite, raw, 0.0).astype(np.float64)
@@ -385,10 +387,11 @@ def _production(found: Mapping[str, list[np.ndarray]]) -> dict[str, Any]:
     }
 
 
-# The KGE ranking of level 6 on the hidden sets (plan 6.6.2): a training per set, unless the KGE cache
-# holds it (read only: a training here is never stored, so the cache's pruning never removes the
-# published level 6's, which level 7 reads). `shared_only` takes the shared pairs hidden alone, the
-# set every level-6 run trains and caches (kge_check): seconds after a run, else one training. `paths` ranks the path candidates (what level 6 chooses from) by KGE and by Adamic-Adar; `unknown`
+# The KGE ranking of the links on the hidden sets (plan 6.6.2): a training per set, unless the KGE
+# cache holds it (read only: a training here is never stored, so the cache's pruning never removes
+# the published links', which the dreams read). `shared_only` takes the shared pairs hidden alone,
+# the set every links run trains and caches (kge_check): seconds after a run, else one training.
+# `paths` ranks the path candidates (what the links choose from) by KGE and by Adamic-Adar; `unknown`
 # ranks every unknown pair by KGE (the laboratory's figure, B.22); `production` counts what a run
 # would choose (_chosen_hits) and found at 200, with bootstrap intervals (plan 2026-12-15, D9). The
 # path candidates are also ranked by the KGE variants against the hubs, and `spread@200` counts the
@@ -534,8 +537,8 @@ def _kge_lines(summary: Mapping[str, Any]) -> list[str]:
 
 
 # A path that does not exist yet: the review never overwrites one the admin may have marked.
-def _free_path(language: Language, l1_run_id: int) -> Path:
-    stem = f"{language}-l1run{l1_run_id}"
+def _free_path(language: Language, facts_run_id: int) -> Path:
+    stem = f"{language}-facts-run{facts_run_id}"
     path, number = REVIEW_DIR / f"{stem}.md", 1
     while path.exists():
         number += 1
@@ -545,7 +548,7 @@ def _free_path(language: Language, l1_run_id: int) -> Path:
 
 def write_review(
     language: Language,
-    l1_run_id: int,
+    facts_run_id: int,
     counters: Mapping[str, Any],
     evaluation: Mapping[str, Any] | None,
     scores: Scores,
@@ -556,7 +559,7 @@ def write_review(
     kge_summary: Mapping[str, Any] | None = None,
 ) -> Path:
     REVIEW_DIR.mkdir(parents=True, exist_ok=True)
-    path = _free_path(language, l1_run_id)
+    path = _free_path(language, facts_run_id)
     learned = _ranked_candidates(scores, model, LEARNED_SHOWN) if model is not None else []
     chosen = {scope: candidates(scores, scope, per_pattern) for scope in REVIEW_SCOPES}
     paths = {
@@ -579,7 +582,7 @@ def write_review(
     bodies = bodies_of(sorted(fact_ids))
     found_gaps = gaps(scores.graph)[:per_pattern]
     lines = [
-        f"# L4 discovery (E11a, E11b), {language}, level-1 run {l1_run_id}",
+        f"# Links discovery (E11a, E11b), {language}, facts run {facts_run_id}",
         "",
         "```json",
         json.dumps(counters, ensure_ascii=False, indent=1, sort_keys=True),
@@ -589,7 +592,7 @@ def write_review(
     if evaluation is not None:
         lines += ["## Hidden-sources evaluation", ""] + _figures_lines(evaluation)
     if kge_summary is not None:
-        lines += ["## KGE, the ranking of level 4 (E15)", ""] + _kge_lines(kge_summary)
+        lines += ["## KGE, the ranking of the links (E15)", ""] + _kge_lines(kge_summary)
     if ranker is not None:
         lines += ["## Learned ranker (E11b)", ""] + _ranker_lines(ranker)
     lines += [
@@ -624,31 +627,33 @@ def write_review(
     return path
 
 
-# The graph level 6 ranks, read as its run reads it (knowledge_level_four.read_inputs; plan
+# The graph the links rank, read as their run reads it (knowledge_links_build.read_inputs; plan
 # 2026-12-15, D9): the edges the validation keeps, and the facts kept although their passages do not
-# name both ends (Evidence). The published level 5 names the level 3 and 4 runs.
-def _level_six_inputs(
+# name both ends (Evidence). The published themes name the facts' and the dossiers' runs.
+def _links_inputs(
     repository: KnowledgeRepository,
     settings: Settings,
     language: Language,
     with_model: bool = False,
 ) -> tuple[Any, LbdInputs, Evidence, dict[str, Any]]:
-    from scripts.knowledge_level_four import read_inputs
+    from scripts.knowledge_links_build import read_inputs
 
     themes = repository.active_run(language, THEMES_LEVEL)
     if themes is None:
-        raise SystemExit(f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 5 of {language} is not published")
+        raise SystemExit(
+            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: the themes of {language} are not published"
+        )
     counters: dict[str, Any] = {
-        "l1_run_id": int(str(themes.counters["l1_run_id"])),
-        "l2_run_id": int(str(themes.counters["l2_run_id"])),
-        "l3_run_id": themes.run_id,
+        "facts_run_id": int(str(themes.counters["facts_run_id"])),
+        "dossiers_run_id": int(str(themes.counters["dossiers_run_id"])),
+        "themes_run_id": themes.run_id,
     }
     inputs = read_inputs(
         repository,
         settings,
         language,
-        counters["l1_run_id"],
-        counters["l2_run_id"],
+        counters["facts_run_id"],
+        counters["dossiers_run_id"],
         themes.run_id,
         repository.index_snapshot(language).fragments,
         counters,
@@ -658,7 +663,7 @@ def _level_six_inputs(
     unanchored = frozenset(
         edge.fact_id for edge in valid if not inputs.verdicts[edge.fact_id].anchored
     )
-    # `--model-edges` (plan 2026-12-18, E5): level 8's model edges join the graph, the hidden books
+    # `--model-edges` (plan 2026-12-18, E5): the substances' model edges join the graph, the hidden books
     # and the known pairs unchanged, so the figures compare with those without them.
     edges = (*valid, *inputs.model) if with_model else valid
     lbd_inputs = LbdInputs(edges, inputs.known, inputs.themes, inputs.dossier_vectors, inputs.forms)
@@ -676,10 +681,10 @@ def evaluate(
     with_model: bool = False,
 ) -> dict[str, Any]:
     started = time.monotonic()
-    level_six, inputs, evidence, counters = _level_six_inputs(
+    links_inputs, inputs, evidence, counters = _links_inputs(
         repository, settings, language, with_model
     )
-    l1_run_id = int(counters["l1_run_id"])
+    facts_run_id = int(counters["facts_run_id"])
     loaded = time.monotonic()
     result = ranker_evaluation(inputs) if holdout else None
     evaluation = result.evaluation if result is not None else None
@@ -693,7 +698,7 @@ def evaluate(
     scores = score(graph, inputs.known, inputs.themes, inputs.dossiers)
     counters.update(
         {
-            "edges": len(level_six.edges),
+            "edges": len(links_inputs.edges),
             "edges_usable": len(inputs.edges),
             "relations": dict(Counter(edge.relation for edge in inputs.edges)),
             # The substances most products hold by the model's composition (M6: whether the
@@ -723,7 +728,7 @@ def evaluate(
     )
     review = write_review(
         language,
-        l1_run_id,
+        facts_run_id,
         counters,
         evaluation,
         scores,
@@ -766,7 +771,7 @@ def general_terms_evaluation(
     products counted as terms, two general terms only through the same other product; `holds`): of the
     pairs that the rule before it kept, the share it rejects among those only a hidden book states,
     against as many pairs no source states, over the books left out in turn."""
-    _, lbd_inputs, anchors, _ = _level_six_inputs(repository, settings, language)
+    _, lbd_inputs, anchors, _ = _links_inputs(repository, settings, language)
     now = replace(anchors, general=general_terms(build_graph(lbd_inputs.edges, lbd_inputs.forms)))
     before = replace(now, general=frozenset(key for key in now.general if is_unlinked(key)))
     known = lbd_inputs.known.pairs()
@@ -811,7 +816,7 @@ def general_terms_evaluation(
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Evaluate level 4's discovery (read-only).")
+    parser = argparse.ArgumentParser(description="Evaluate the links' discovery (read-only).")
     parser.add_argument("--language", default="ro", choices=("ro", "en"))
     parser.add_argument("--per-pattern", type=int, default=5, help="candidates read per pattern")
     parser.add_argument(
@@ -823,7 +828,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         const="all",
         choices=("all", "shared"),
         help="train the KGE on every hidden set (GPU, ~2 hours) and compare it with Adamic-Adar; "
-        "`--kge shared`: the shared pairs hidden only (from the KGE cache after a level-6 run, "
+        "`--kge shared`: the shared pairs hidden only (from the KGE cache after a links run, "
         "else ~6 minutes)",
     )
     parser.add_argument(
@@ -834,7 +839,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--model-edges",
         action="store_true",
-        help="add level 8's model edges to the graph (plan 2026-12-18, E5): run it with and "
+        help="add the substances' model edges to the graph (plan 2026-12-18, E5): run it with and "
         "without and compare the two reviews",
     )
     return parser.parse_args(argv)

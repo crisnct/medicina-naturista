@@ -1,5 +1,6 @@
-"""What the chat shows of the published level 8 run (plan 2026-12-15): the top of the products by
-their content of substances with one activity, and the composition section of a product's dossier.
+"""What the chat shows of the published substances run (plan 2026-12-15): the top of the products
+by their content of substances with one activity, and the composition section of a product's
+dossier.
 
 All of it is a model's knowledge and is labelled so where it is shown; none of it is evidence. The
 top is the administrator's (the caller decides); the dossier's section is everyone's, with the
@@ -147,7 +148,7 @@ def _top_product(rows: list[ActivityRow], in_sources: bool) -> SubstanceTopProdu
 
 # The products with the largest score for an activity, one top over every category (decision D5):
 # the score sums the central amounts of the substances named for the product (by one answer or both,
-# the user 2026-12-18) that have the activity. None when no level 8 run is published.
+# the user 2026-12-18) that have the activity. None when no substances run is published.
 def list_substance_top(count: int, activity: TopProperty) -> list[SubstanceTopProduct] | None:
     if type(count) is not int or not 1 <= count <= 10000:
         raise ValueError("INVALID_HERB_TOP_COUNT")
@@ -220,7 +221,7 @@ def _content_order(row: ActivityRow) -> tuple[float]:
 # The products holding most of one substance, over every category, with the substance's display
 # name, by the largest central amount; those only one answer named are marked "1 din 2" (the user,
 # 2026-12-18). The name is None when the run does not know the substance, the list empty when no
-# product holds it; the whole result None when no level 8 run is published. For everyone.
+# product holds it; the whole result None when no substances run is published. For everyone.
 def list_substance_content_top(
     count: int, substance: str
 ) -> tuple[str | None, list[SubstanceTopProduct]] | None:
@@ -259,7 +260,7 @@ def list_substance_content_top(
 # The substances the catalog products hold most, by how many products hold each (the user,
 # 2026-12-17): every product that holds the substance counts, whether one answer of the model or
 # both named it (the user, 2026-12-18), and the spellings of one substance ("quercetin", a
-# misspelled "quercein") are one. The largest count first. None when no level 8 run is published.
+# misspelled "quercein") are one. The largest count first. None when no substances run is published.
 # For everyone.
 def list_active_substances_top(count: int) -> list[ActiveSubstanceCount] | None:
     if type(count) is not int or not 1 <= count <= 10000:
@@ -335,8 +336,8 @@ def _activities_text(activities: tuple[dict[str, Any], ...]) -> str:
     )
 
 
-# The chat panel of "nivelul L8 despre <produs>", laid out like the other levels' panels: one card
-# per substance with its content and, in the full source scope, its activities.
+# The chat panel of the substances level about a product, laid out like the other levels' panels:
+# one card per substance with its content and, in the full source scope, its activities.
 def _composition_panel(
     connection: Connection, run_id: int, herb_id: int, name: str
 ) -> dict[str, Any]:
@@ -382,9 +383,9 @@ def _composition_panel(
     }
 
 
-# The composition section of a product's card ("la ce e bun usturoiul"): the lines of "nivelul L8
-# despre <produs>". Empty without a published level 8 run or without data for the product, so the
-# card then has no such section.
+# The composition section of a product's card ("la ce e bun usturoiul"): the lines of the
+# substances level about the product. Empty without a published substances run or without data
+# for the product, so the card then has no such section.
 def product_composition(herb_id: int) -> list[str]:
     try:
         with (
@@ -401,9 +402,9 @@ def product_composition(herb_id: int) -> list[str]:
         raise IndexUnavailable("INDEX_UNAVAILABLE") from None
 
 
-# What the chat answers to "nivelul L8" (the level keeps its data in its own tables, so it has no
-# pages): without a subject the figures of the published run and how to ask further; with a product
-# its composition. None when no level 8 run is published.
+# What the chat answers to a request for the substances level (the level keeps its data in its own
+# tables, so it has no pages): without a subject the figures of the published run and how to ask
+# further; with a product its composition. None when no substances run is published.
 def substance_knowledge(subject: str | None) -> str | dict[str, Any] | None:
     try:
         with (
@@ -483,7 +484,7 @@ def _substance_card(summary: SubstanceSummary, products: list[ActivityRow]) -> d
     }
 
 
-# One page of the level 8 panel's substances (the chat message names the run it was opened on; a
+# One page of the substances panel's substances (the chat message names the run it was opened on; a
 # newer publication answers KNOWLEDGE_STALE), the ones held by most products first. `activity`
 # (full source scope only) keeps the substances given the activity; `query` those whose name holds
 # the text, without diacritics and case.
@@ -543,8 +544,8 @@ def substance_level_page(
 
 
 # The composition section the chat attaches to a product's dossier when it is read, like its
-# warnings: every substance the published level 8 run holds for the product, with its content. The
-# activities (and their laboratory concentrations) are added only in the full source scope. None
+# warnings: every substance the published substances run holds for the product, with its content.
+# The activities (and their laboratory concentrations) are added only in the full source scope. None
 # for another item, without a published run or for a product without data.
 def dossier_composition(connection: Connection, attributes: Mapping[str, Any]) -> list[Section]:
     herb_id = attributes.get("herb_id")

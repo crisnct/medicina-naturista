@@ -146,7 +146,7 @@ def _ranking_rows(
 
 
 # Orders eligible products by the operator's formula, then by N3 and ID so ties stay stable: the
-# chat's "Top produse pentru <afectiune>"; the level 4 dossier of a condition lists the same.
+# chat's "Top produse pentru <afectiune>"; the dossier of a condition lists the same.
 def condition_top_rows(
     connection: psycopg.Connection,
     run_id: str,

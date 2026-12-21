@@ -1,8 +1,8 @@
-"""Level 7's population, tournament and evolution (plan 5.5, stage F3, plan 2026-12-12): the members
-and their Elo, the dedup against the archive, the parents' seeds, the bandit over strategy x
+"""The dreams' population, tournament and evolution (plan 5.5, stage F3, plan 2026-12-12): the
+members and their Elo, the dedup against the archive, the parents' seeds, the bandit over strategy x
 temperature, the tournament's pairs and scores, and the saturation of the new hypotheses.
 
-Pure functions; the settings that are part of the level's hash stay in knowledge_l5."""
+Pure functions; the settings that are part of the level's hash stay in knowledge_dreams."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from typing import Any
 
 import numpy as np
 
-from backend.ai.knowledge_l5 import (
+from backend.ai.knowledge_dreams import (
     ARM_TEMPERATURES,
     DEDUP_COSINE,
     DEDUP_SAME_PRODUCTS,
@@ -44,7 +44,7 @@ SATURATION_WINDOW_SECONDS = 3 * 3600
 SATURATION_SHARE = 0.05
 
 
-# An epoch (plan 7.2, D3): a level-7 run closes and is published after this long.
+# An epoch (plan 7.2, D3): a run of the dreams closes and is published after this long.
 EPOCH_HOURS = 4
 
 
@@ -124,12 +124,12 @@ def population_seed(
 ) -> Seed | None:
     """A `mutate` or `crossover` seed from the population's best (plan 5.5), with the facts of the
     parents' keys numbered; None when the population is too small, so the caller falls back to the
-    level-6 items."""
+    items of the links."""
     top = top_members(members)
     if strategy == "mutate" and top:
         member = rng.choice(top)
         blocks = [
-            Block("Ipoteza L5 de modificat", (member.statement,)),
+            Block("Ipoteza de modificat", (member.statement,)),
             *key_blocks(inputs, [*member.products, *member.conditions], rng, 5),
         ]
         return Seed(
@@ -142,8 +142,8 @@ def population_seed(
     if strategy == "crossover" and len(top) >= 2:
         first, second = rng.sample(top, 2)
         blocks = [
-            Block("Ipoteza L5 (A)", (first.statement,)),
-            Block("Ipoteza L5 (B)", (second.statement,)),
+            Block("Ipoteza (A)", (first.statement,)),
+            Block("Ipoteza (B)", (second.statement,)),
             *key_blocks(
                 inputs,
                 [*first.products, *first.conditions, *second.products, *second.conditions],
@@ -286,11 +286,11 @@ def arms() -> list[Arm]:
 
 @dataclass
 class Bandit:
-    """Thompson sampling over strategy x temperature (the mechanism of L6's bandit, E12b): a seed
-    that ends as a new written hypothesis the tribunal labels `plausible`, whose product-condition
-    pair is not already a level-6 item nor one of the hypotheses gathered since the last reset
-    (plan 2026-12-12, C5), is a success, any other a failure (D11: the label steers the effort, it
-    refuses nothing; the level-6 condition is the admin's, 2026-12-09). EXPLORATION_FLOOR keeps
+    """Thompson sampling over strategy x temperature (the mechanism of the links' bandit, E12b): a
+    seed that ends as a new written hypothesis the tribunal labels `plausible`, whose
+    product-condition pair is not already an item of the links nor one of the hypotheses gathered
+    since the last reset (plan 2026-12-12, C5), is a success, any other a failure (D11: the label
+    steers the effort, it refuses nothing; the condition on the links is the admin's, 2026-12-09). EXPLORATION_FLOOR keeps
     every strategy drawn. The state lives in the run's counters (plan 9.1) and starts the next
     run; each new epoch keeps BANDIT_DECAY of the counts (P34)."""
 

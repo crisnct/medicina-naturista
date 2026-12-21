@@ -1,20 +1,20 @@
-"""Level 6 of the multilevel knowledge: hypotheses, connections, precautions and research gaps
-(plan 6.1-6.5, stage E11c).
+"""The links level of the multilevel knowledge: hypotheses, connections, precautions and research
+gaps (plan 6.1-6.5, stage E11c).
 
 Pure functions (the prompt files and the texts are the only things read). The candidates come from
 the literature-based discovery (knowledge_lbd) run on the graph of the edges the deterministic
-validation kept (knowledge_l4_validation), ranked by the learned link prediction (KGE,
+validation kept (knowledge_link_validation), ranked by the learned link prediction (KGE,
 knowledge_kge; Adamic-Adar until 2026-12-07), the robust ones first. The code builds the candidate's
 chains (plan 2026-12-12): whole paths from the product to the condition whose every edge is anchored
-in its passage, through a link term, another product that has it, a level-5 rule or a product close
+in its passage, through a link term, another product that has it, a rule of the themes or a product close
 in the KGE space, or an effect on a process or a microbe that another product shares (pattern M).
 What only acts on an organ, or is a form of the condition's name, gives a chain that accompanies the
 others and never makes a mechanism (SUPPORTING). A chain through a general term (one GENERAL_PRODUCTS products share) that only
 another product carries to the condition counts only together with a chain that goes through a second
 term and the same other product. The
 model writes only the hypotheses and the connections, two to four samples per candidate
-(self-consistency), from the numbered chains (the level-3 facts with their passages), the level-4
-dossiers of the product and the condition and the level-5 theme of the condition: it picks chains and
+(self-consistency), from the numbered chains (the facts with their passages), the dossiers of the
+product and the condition and the theme of the condition: it picks chains and
 words them. A sample is kept only when it is in the run's language, its chains make a mechanism and
 it names no catalog entity besides theirs; every pair with a valid sample is published, labelled with
 how many samples agree (D1). For the hypotheses a second request at temperature 0 asks which parts of
@@ -22,7 +22,7 @@ the statement the inputs state (Chain-of-Verification), a signal only. A publish
 the next run only while its chains pass the same checks on the new graph. The precautions, the safety
 conflicts and the research gaps are worded by the code from the interactions, the products' existing
 warnings and the gaps; the model writes no precaution (its own were model knowledge, gate of E11c)
-and level 5 mines no `unsafe` rules (all ten judged were false).
+and the themes mine no `unsafe` rules (all ten judged were false).
 """
 
 from __future__ import annotations
@@ -42,7 +42,8 @@ from backend.ai import knowledge_lbd as lbd
 from backend.ai import knowledge_rules as rules
 from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_consolidation import is_unlinked
-from backend.ai.knowledge_l4_chains import (
+from backend.ai.knowledge_lbd import Graph, LbdEdge, LinkPath, NamedWindow, Pair, Scores
+from backend.ai.knowledge_link_chains import (
     ANALOG,
     GENERAL_PRODUCTS,
     RULES_SHOWN,
@@ -64,8 +65,8 @@ from backend.ai.knowledge_l4_chains import (
     shown_chains,
     supporting_chains,
 )
-from backend.ai.knowledge_l4_research import Found
-from backend.ai.knowledge_l4_validation import (
+from backend.ai.knowledge_link_research import Found
+from backend.ai.knowledge_link_validation import (
     Confirmation,
     ConfirmationText,
     Names,
@@ -75,20 +76,21 @@ from backend.ai.knowledge_l4_validation import (
     normalized,
     validation_constants,
 )
-from backend.ai.knowledge_lbd import Graph, LbdEdge, LinkPath, NamedWindow, Pair, Scores
 from backend.ai.knowledge_relations import POSITIVE_RELATIONS
 from backend.ai.knowledge_rules import Rule
 from backend.ai.knowledge_text import sha256_text, strip_diacritics
 from backend.ai.knowledge_theme_patterns import rule_text
 from backend.core.language import Language, read_prompt
 
-PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_l4_system.md"
-VERIFY_PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_l4_verify_system.md"
+PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "knowledge_links_system.md"
+VERIFY_PROMPT_PATH = (
+    Path(__file__).resolve().parent / "prompts" / "knowledge_links_verify_system.md"
+)
 # One system prompt, the strategies in it: the automatic rewriting of a separate strategy section
 # (plan 6.4, D17) was removed on 2026-12-13 (its gain threshold was below the noise of its 30 + 30
 # pairs; plan 2026-12-12, D4), and the section joined the prompt unchanged (plan 2026-12-15, C6).
 # Bumped when the meaning of the stored output changes, so the cache and the runs start over.
-# 4: chains may hold a step of level 8's model composition (plan 2026-12-18).
+# 4: chains may hold a step of the substances' model composition (plan 2026-12-18).
 OUTPUT_VERSION = 4
 # How a model step reads in the candidate's inputs (plan 2026-12-18, G2): the composition is the
 # model's own knowledge of the product, never a source, and the statement must say so.
@@ -103,7 +105,7 @@ MODEL_KINDS = ("hypothesis", "connection")
 # What one run explores anew (untried candidates; plan 6.1: new explorations at every run), and how
 # many hypotheses the level keeps (MODEL_ITEMS_MAX less the new ones): the carried ones go in by
 # their status, the decided ones first, then in the chat's order, and those past the cap leave
-# (knowledge_level_four_carry.carry; plan 2026-12-15, C6). The connections have no
+# (knowledge_links_carry.carry; plan 2026-12-15, C6). The connections have no
 # limit (decided 2026-12-07): a run explores every untried one (None), and the published ones that
 # still derive are all carried. The budget was 40 + 10 of 150 kept until 2026-12-16, when 50 new
 # hypotheses stood against 3,754 connections (plan 2026-12-15, D7: the user chose 400 new).
@@ -258,7 +260,7 @@ def generation_sha256(language: Language) -> str:
 
 
 # Everything that changes the run's items: the run's prompt hash (plan 6.5: the validation's phrases
-# and thresholds belong to it), so a change makes the published level 6 outdated.
+# and thresholds belong to it), so a change makes the published links outdated.
 def prompt_sha256(language: Language) -> str:
     return sha256_text(
         json.dumps(
@@ -404,7 +406,7 @@ class CandidateInput:
     rule_ids: tuple[int, ...] = ()
     # The pair's KGE score, its place in the KGE ranking and its neighbours (knowledge_kge).
     kge: Mapping[str, Any] | None = None
-    # A new hypothesis's passages of level 0 naming two ends of its chains (knowledge_l4_research).
+    # A new hypothesis's index passages naming two ends of its chains (knowledge_link_research).
     research: tuple[Found, ...] = ()
 
     @property
@@ -428,7 +430,7 @@ class CandidateInput:
 @dataclass(frozen=True)
 class Chosen:
     """A pair the model will write about, with what found it: its paths on the validated graph,
-    the level-5 rules that predict it, the product's body edges of those rules and the chains it
+    the themes' rules that predict it, the product's body edges of those rules and the chains it
     may be given (shown_chains)."""
 
     kind: str
@@ -447,7 +449,7 @@ class Chosen:
     def unit(self) -> str:
         return unit_key(self.kind, self.product, self.condition)
 
-    # The edges the sources state: a model edge (level 8) has no fact to keep as a parent.
+    # The edges the sources state: a model edge (the substances') has no fact to keep as a parent.
     def edges(self) -> list[LbdEdge]:
         found = [*self.direct, *self.body]
         for path in self.paths:
@@ -760,6 +762,8 @@ def _link_line(link: Link) -> str:
     if link.relation == ANALOG:
         return f"analog product: {name_of(link.dst)} — {link.text}"
     if link.rule_key:
+        # The old number of the themes on purpose: this text is part of the model's message, so of
+        # its answers' cache key; renaming it would ask the model again.
         return f"level-3 rule: {link.text}"
     if link.from_model:
         return (
@@ -816,6 +820,7 @@ def user_message(candidate: CandidateInput) -> str:
         f"Task: {mode}.",
     ]
     if candidate.theme:
+        # Keeps the old number of the themes on purpose: the text is part of the answers' cache key.
         lines.append(f"Theme of the condition (level 3): {candidate.theme}")
     lines += ["", 'Chains from A to C (pick them by number in "chains"):']
     lines += _chain_lines(candidate.chains)
@@ -1236,7 +1241,7 @@ def item_input_sha(candidate: CandidateInput, message: str, generation_sha: str)
     return sha256_text(json.dumps([candidate.unit, message, generation_sha], ensure_ascii=False))
 
 
-# --- Shared with the items the code words (knowledge_l4_derived) ----------------------------
+# --- Shared with the items the code words (knowledge_link_derived) --------------------------
 
 
 def display_key(key: str, linker: CatalogLinker, language: Language) -> str:
@@ -1275,10 +1280,10 @@ ADVICE_WORDS = re.compile(
 )
 
 
-# --- The verification loop against level 0 (check 6) -----------------------------------------
+# --- The verification loop against the index (check 6) ---------------------------------------
 
 
-# The windows of level 0 that name each wanted pair.
+# The index windows that name each wanted pair.
 def pair_windows(
     windows: Sequence[NamedWindow],
     wanted: Iterable[Pair],

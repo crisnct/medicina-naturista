@@ -1,4 +1,4 @@
-"""The microbe catalog of level 3 (plan 2026-12-18-catalog-microorganisme-si-legare-l3.md).
+"""The microbe catalog of the facts (plan 2026-12-18-catalog-microorganisme-si-legare-l3.md).
 
 The bacteria, fungi and viruses of the `microorganisms` table (migration 096) with the names the corpus
 uses for them (`microorganism_aliases`, migration 097). Their names join the reviewed synonyms of the
@@ -58,6 +58,6 @@ def microbe_names(entries: Iterable[MicrobeEntry]) -> dict[str, str]:
 
 
 def catalog_hash(entries: Sequence[MicrobeEntry]) -> str:
-    """The entries and their aliases as one hash: a change makes a published level 3 outdated."""
+    """The entries and their aliases as one hash: a change makes the published facts outdated."""
     lines = sorted([entry.name, *sorted(entry.aliases)] for entry in entries)
     return hashlib.sha256(json.dumps(lines, ensure_ascii=False).encode("utf-8")).hexdigest()

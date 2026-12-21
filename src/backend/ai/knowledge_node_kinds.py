@@ -1,4 +1,4 @@
-"""The kinds of the level-3 nodes no catalog holds (plan 2026-12-14, F1): what a name is in the body.
+"""The kinds of the facts' nodes no catalog holds (plan 2026-12-14, F1): what a name is in the body.
 
 Pure functions (the reviewed list and the prompt are the only files read). A name gets one kind in the
 whole run, from the first that knows it: the catalog (a name that differs from an entry only by its

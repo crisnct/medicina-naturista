@@ -1,9 +1,9 @@
-"""The computed dossier of a product (level 4, plan section 26): every section from the data.
+"""The computed dossier of a product (the dossiers, plan section 26): every section from the data.
 
 Pure functions, no model and no database; the result is the sections of the dossier's JSON body. The inputs are what the database already holds about the
-product: its L3 facts, the conditions of the chat's answer to "La ce e bun X" with the sentence of
+product: its facts, the conditions of the chat's answer to "La ce e bun X" with the sentence of
 each recommendation the positive ranking found, and its properties. Every condition is listed, with
-the product's L3 facts for it or, when there are none, the recommending sentences; nothing is cut
+the product's facts for it or, when there are none, the recommending sentences; nothing is cut
 to a budget. No warning is stored (plan N5): the product's safety facts are left out, and the chat
 attaches its prohibitions and safety messages when the dossier is read (knowledge_dossier_warnings).
 """
@@ -48,7 +48,7 @@ class ProductDossier:
 
 
 # The other side of a fact of the product: its object when the product is the subject, else its
-# subject (level 3 sometimes extracts "condition helps product").
+# subject (the facts sometimes extract "condition helps product").
 def _other(fact: DossierFact, key: str) -> tuple[str, str]:
     if fact.subject_key == key:
         return fact.object_key, fact.object

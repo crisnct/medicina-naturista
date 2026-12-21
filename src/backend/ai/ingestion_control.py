@@ -828,7 +828,7 @@ class IngestionControl:
 
 
 class PendingSources:
-    """The sources on disk that the index does not hold as they are (decision D6), for level 0.
+    """The sources on disk that the index does not hold as they are (decision D6), for the index.
 
     One comparison serves everyone for a minute; a new index generation or the end of an ingestion
     makes the next one fresh. None when the host agent or the database cannot be asked.

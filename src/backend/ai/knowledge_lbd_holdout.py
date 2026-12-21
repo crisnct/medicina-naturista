@@ -1,4 +1,4 @@
-"""The hidden-sources evaluation of level 6's discovery (plan 6.2): "one source left out".
+"""The hidden-sources evaluation of the links' discovery (plan 6.2): "one source left out".
 
 Pure functions; no model and no database. Each book that alone supports at least
 HOLDOUT_MIN_PAIRS uses is left out in turn (its documents leave every edge, every known link and
@@ -55,8 +55,8 @@ EVALUATION_VERSION = 1
 
 @dataclass(frozen=True)
 class LbdInputs:
-    """Everything the discovery reads: the usable edges, the known pairs, the level-5 themes of the
-    conditions and the level-4 dossier vectors; the `form_of` edges (`forms`) as
+    """Everything the discovery reads: the usable edges, the known pairs, the themes of the
+    conditions and the dossier vectors; the `form_of` edges (`forms`) as
     knowledge_lbd.build_graph takes them."""
 
     edges: tuple[LbdEdge, ...]
@@ -315,7 +315,7 @@ SHARED = "shared"
 
 # The edges without one book: an edge it alone supports leaves the graph.
 def _without(edges: Sequence[LbdEdge], book: str) -> tuple[LbdEdge, ...]:
-    # A model edge (level 8) rests on no book: it stays whichever book is left out.
+    # A model edge (the substances') rests on no book: it stays whichever book is left out.
     return tuple(
         edge
         if edge.origin == MODEL

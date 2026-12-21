@@ -14,7 +14,7 @@ from typing import Any
 import httpx
 
 from backend.ai.knowledge_facts import MAX_OUTPUT_TOKENS
-from backend.ai.knowledge_l4 import Sampling
+from backend.ai.knowledge_links import Sampling
 from backend.config import Settings
 from backend.core.report_models import REPORT_MODELS, ReportModel
 from scripts.knowledge_signals import BuildStopped, StopSignal
@@ -50,7 +50,7 @@ class Answer:
 
 class KnowledgeModel:
     """The level's local model: requests with a strict JSON schema, by default thinking off and
-    temperature 0 (level 6's generation samples freely: a temperature, min_p and a thinking budget),
+    temperature 0 (the links' generation samples freely: a temperature, min_p and a thinking budget),
     and the vLLM server's life cycle through the llm-orchestrator (Ollama loads on the first
     request)."""
 
@@ -71,7 +71,7 @@ class KnowledgeModel:
     def close(self) -> None:
         self._client.close()
 
-    # The build stops without waiting for the requests in flight (level 7): they fail when the
+    # The build stops without waiting for the requests in flight (the dreams): they fail when the
     # model's server stops, and are not retried.
     def abandon(self) -> None:
         self._abandoned = True

@@ -335,10 +335,10 @@ table.levels thead th {
     font-weight: 600;
     text-align: left;
 }
-table.levels thead th:nth-child(1) { width: 36%; padding-left: 24px; }
+table.levels thead th:nth-child(1) { width: 38%; padding-left: 24px; }
 table.levels thead th:nth-child(2) { width: 14%; }
-table.levels thead th:nth-child(3) { width: 26%; }
-table.levels thead th:nth-child(4) { width: 24%; padding-right: 20px; }
+table.levels thead th:nth-child(3) { width: 30%; }
+table.levels thead th:nth-child(4) { width: 18%; padding-right: 20px; }
 table.levels tbody :is(th, td) {
     padding: 19px 12px 19px 0;
     border-bottom: 1px solid #c9d4ce;

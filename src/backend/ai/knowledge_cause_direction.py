@@ -1,4 +1,4 @@
-"""Which way a Romanian statement says a cause goes (level 3 consolidation), without a model.
+"""Which way a Romanian statement says a cause goes (the facts' consolidation), without a model.
 
 The extraction sometimes fills a `causes` claim the wrong way round: "Insuficienta hepatica poate
 produce dementa" stored as dementa -> insuficienta hepatica. The statement is right, so it decides.

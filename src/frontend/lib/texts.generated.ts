@@ -74,7 +74,7 @@ export const TEXT_PARAMETERS = {
   "interface.search_lexical": [],
   "interface.search_semantic": [],
   "interface.search_questions": [],
-  "interface.search_l5_questions": [],
+  "interface.search_dream_questions": [],
   "interface.search_last_signal_hint": [],
   "interface.categories_deselect_all": [],
   "interface.categories_unavailable": [],
@@ -548,13 +548,13 @@ export const TEXT_PARAMETERS = {
   "interface.knowledge_low_relevance": [],
   "interface.knowledge_deduction": [],
   "interface.knowledge_free_hypothesis": [],
-  "interface.knowledge_l5_meta": [
+  "interface.knowledge_dream_meta": [
     "elo",
     "seen",
     "tribunal"
   ],
-  "interface.knowledge_l5_dream": [],
-  "interface.knowledge_l5_safety_flag": [
+  "interface.knowledge_dream_dream": [],
+  "interface.knowledge_dream_safety_flag": [
     "product",
     "text"
   ],
@@ -886,34 +886,34 @@ export const TEXT_PARAMETERS = {
   "interface.learning_dataset_all_total": [
     "total"
   ],
-  "interface.learning_dataset_units_0": [
+  "interface.learning_dataset_units_index": [
     "count"
   ],
-  "interface.learning_dataset_units_1": [
+  "interface.learning_dataset_units_rankings": [
     "count"
   ],
-  "interface.learning_dataset_units_2": [
+  "interface.learning_dataset_units_safety": [
     "count"
   ],
-  "interface.learning_dataset_units_3": [
+  "interface.learning_dataset_units_facts": [
     "count"
   ],
-  "interface.learning_dataset_units_4": [
+  "interface.learning_dataset_units_dossiers": [
     "count"
   ],
-  "interface.learning_dataset_units_5": [
+  "interface.learning_dataset_units_themes": [
     "count"
   ],
-  "interface.learning_dataset_units_6": [
+  "interface.learning_dataset_units_links": [
     "count"
   ],
-  "interface.learning_dataset_units_7": [
+  "interface.learning_dataset_units_dreams": [
     "count"
   ],
-  "interface.learning_dataset_units_8": [
+  "interface.learning_dataset_units_substances": [
     "count"
   ],
-  "interface.learning_dataset_units_9": [
+  "interface.learning_dataset_units_microbes": [
     "count"
   ],
   "interface.learning_dataset_units_formula": [
@@ -944,16 +944,16 @@ export const TEXT_PARAMETERS = {
     "kept"
   ],
   "interface.learning_level_cost_tooltip": [],
-  "interface.learning_level_0": [],
-  "interface.learning_level_1": [],
-  "interface.learning_level_2": [],
-  "interface.learning_level_3": [],
-  "interface.learning_level_4": [],
-  "interface.learning_level_5": [],
-  "interface.learning_level_6": [],
-  "interface.learning_level_7": [],
-  "interface.learning_level_8": [],
-  "interface.learning_level_9": [],
+  "interface.learning_level_index": [],
+  "interface.learning_level_rankings": [],
+  "interface.learning_level_safety": [],
+  "interface.learning_level_facts": [],
+  "interface.learning_level_dossiers": [],
+  "interface.learning_level_themes": [],
+  "interface.learning_level_links": [],
+  "interface.learning_level_dreams": [],
+  "interface.learning_level_substances": [],
+  "interface.learning_level_microbes": [],
   "interface.learning_formula_title": [],
   "interface.learning_status_not_implemented": [],
   "interface.learning_status_running": [],
@@ -973,6 +973,7 @@ export const TEXT_PARAMETERS = {
   "interface.learning_outdated_index": [],
   "interface.learning_outdated_consolidation": [],
   "interface.learning_outdated_lower_level": [],
+  "interface.learning_outdated_catalog": [],
   "interface.learning_language_not_published": [
     "language"
   ],
@@ -1219,16 +1220,16 @@ export const TEXT_PARAMETERS = {
   "interface.learning_notice_dreaming": [],
   "interface.learning_return_dreaming": [],
   "interface.learning_now_label": [],
-  "interface.learning_now_level_0": [],
-  "interface.learning_now_level_1": [],
-  "interface.learning_now_level_2": [],
-  "interface.learning_now_level_3": [],
-  "interface.learning_now_level_4": [],
-  "interface.learning_now_level_5": [],
-  "interface.learning_now_level_6": [],
-  "interface.learning_now_level_7": [],
-  "interface.learning_now_level_8": [],
-  "interface.learning_now_level_9": [],
+  "interface.learning_now_level_index": [],
+  "interface.learning_now_level_rankings": [],
+  "interface.learning_now_level_safety": [],
+  "interface.learning_now_level_facts": [],
+  "interface.learning_now_level_dossiers": [],
+  "interface.learning_now_level_themes": [],
+  "interface.learning_now_level_links": [],
+  "interface.learning_now_level_dreams": [],
+  "interface.learning_now_level_substances": [],
+  "interface.learning_now_level_microbes": [],
   "interface.learning_now_formula": [],
   "interface.learning_now_stopping": [],
   "interface.learning_now_paused": [],

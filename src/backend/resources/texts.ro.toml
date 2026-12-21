@@ -73,8 +73,8 @@ app_retry = "Verifică din nou"
 search_conditions = "Căutare afecțiuni"
 search_lexical = "Căutare lexicală"
 search_semantic = "Căutare semantică"
-search_questions = "Căutare după întrebările nivelului L3"
-search_l5_questions = "Căutare după întrebările nivelului L7"
+search_questions = "Căutare după întrebările din fapte"
+search_dream_questions = "Căutare după întrebările din vise"
 search_last_signal_hint = "Cel puțin un tip de căutare trebuie să rămână bifat."
 categories_deselect_all = "Deselectează tot"
 categories_unavailable = "Filtrarea pe categorii nu este disponibilă până la sincronizarea indexului."
@@ -106,10 +106,10 @@ composer_processing = "⏳ În curs…"
 composer_question_label = "Întrebarea dumneavoastră"
 example_garlic_label = "🧄 Utilizările usturoiului"
 example_garlic_query = "La ce e bun usturoiul ?"
-example_knowledge_label = "📚 Cunoștințe nivel L3"
-example_knowledge_query = "Da-mi cunoștințele de pe nivelul L3"
-example_knowledge_herb_label = "🌿 Cunoștințe L3 despre armurariu"
-example_knowledge_herb_query = "Cunoștințe L3 despre armurariu"
+example_knowledge_label = "📚 Cunoștințe din fapte"
+example_knowledge_query = "Da-mi cunoștințele de pe nivelul fapte"
+example_knowledge_herb_label = "🌿 Fapte despre armurariu"
+example_knowledge_herb_query = "Nivelul fapte despre armurariu"
 composer_search_hint = "Sfat: Separați prin virgulă sinonimele sau afecțiunile înrudite pentru o căutare lexicală mai precisă."
 example_flu_label = "🌿 Remedii naturiste pentru gripă"
 example_flu_query = "Remedii naturiste pentru gripă"
@@ -156,7 +156,7 @@ fragments_semantic_score_label = "Similaritate semantică"
 # Parameters: rank
 fragments_semantic_rank = "Rang similaritate semantică (V): {rank}"
 # Parameters: rank
-fragments_question_rank = "Rang întrebare L3 (Q): {rank}"
+fragments_question_rank = "Rang întrebare din fapte (Q): {rank}"
 fragments_show_sources = "Vezi fragmentele și sursele"
 fragments_jump_to_filters = "Sari la filtre"
 generate_analysis_title = "Analiza modelului AI"
@@ -340,7 +340,7 @@ herb_warnings_partial = "Date parțiale; sunt afișate atenționările identific
 herb_warnings_empty = "Modelul nu a identificat mesaje pentru acest produs. Aceasta nu confirmă absența riscurilor sau a interacțiunilor."
 herb_warnings_partial_empty = "Modelul nu are suficiente informații certe pentru acest produs."
 herb_warnings_ai_note = "Informații din cunoștințele modelului AI, fără citate din documentele locale; nu reprezintă validare clinică."
-herb_composition_title = "Compoziție (nivelul L8)"
+herb_composition_title = "Compoziție"
 herb_composition_note = "Cunoștințe ale unui model AI, neverificate și fără citate din surse; conținut ca procent din produs, nu eficiență. Modelul a fost întrebat de două ori: „2 din 2” înseamnă că substanța apare în ambele răspunsuri (mai sigură), „1 din 2” că apare doar într-unul."
 herb_warnings_source_note = "Informații dintr-o sursă documentară, nu din cunoștințele modelului AI; nu reprezintă validare clinică."
 herb_warnings_source_label = "din sursă documentară"
@@ -401,7 +401,7 @@ knowledge_error = "Cunoștințele nu au putut fi încărcate. Încercați din no
 # Parameters: visible_count, total_count
 knowledge_shown = "Afișate {visible_count} din {total_count}."
 knowledge_empty = "Nu există cunoștințe pentru filtrele curente."
-substance_microbes_title = "Cunoștințe nivelul L9"
+substance_microbes_title = "Microorganismele substanțelor"
 # Parameters: substances, links, microorganisms, date, model
 substance_microbes_summary = "{substances} substanțe · {links} legături cu {microorganisms} microorganisme · generat {date} cu modelul {model}"
 substance_microbes_notice = "Cunoștințe ale modelului, neverificate; nota este aprecierea modelului pentru rezultate de laborator, nu o recomandare."
@@ -447,9 +447,9 @@ knowledge_low_relevance = "relevanță scăzută"
 knowledge_deduction = "deducție, nesusținută direct"
 knowledge_free_hypothesis = "ipoteză liberă, nesusținută direct"
 # Parameters: tribunal, elo, seen
-knowledge_l5_meta = "Tribunal: {tribunal} · Elo {elo} · atinsă de {seen} ori"
-knowledge_l5_dream = "Visul de la care a pornit"
-knowledge_l5_safety_flag = "Atenționare (L2) pentru {product}: {text}"
+knowledge_dream_meta ="Tribunal: {tribunal} · Elo {elo} · atinsă de {seen} ori"
+knowledge_dream_dream ="Visul de la care a pornit"
+knowledge_dream_safety_flag = "Atenționare (siguranță) pentru {product}: {text}"
 knowledge_tribunal_plausible = "plauzibilă"
 knowledge_tribunal_weak = "slabă"
 knowledge_tribunal_unanchored = "neancorată"
@@ -682,7 +682,7 @@ learning_summary_stopping = "L{level} se oprește…"
 learning_summary_paused = "L{level} în pauză pentru un raport"
 # Parameters: level
 learning_summary_queued = "L{level} în așteptare"
-learning_start_note = "Cât timp învață, chatul e închis pentru toți: nu se poate trimite niciun mesaj și niciun raport. Nivelul L0 blochează și căutarea (la o reindexare completă, aproape o oră), iar L1 și L2 durează ore dacă răspunsurile nu sunt în cache. Învățarea folosește GPU-ul și modelele locale. Poți opri oricând; nivelul oprit continuă de unde a rămas."
+learning_start_note = "Cât timp învață, chatul e închis pentru toți: nu se poate trimite niciun mesaj și niciun raport. Indexul blochează și căutarea (la o reindexare completă, aproape o oră), iar clasamentele și listele de siguranță durează ore dacă răspunsurile nu sunt în cache. Învățarea folosește GPU-ul și modelele locale. Poți opri oricând; nivelul oprit continuă de unde a rămas."
 learning_stop_note = "Nivelul se oprește după lotul curent și salvează progresul. Pornirea următoare continuă de unde a rămas. Nivelurile publicate rămân active."
 learning_agent_unavailable = "Agentul LLM de pe host nu răspunde: starea se vede, dar nivelurile nu pot fi pornite sau oprite acum."
 learning_index_maintenance = "Indexul se sincronizează acum; poolul poate porni după ce se termină."
@@ -703,22 +703,22 @@ learning_dataset_all = "Toate"
 # Parameters: total
 learning_dataset_all_total = "Toate ({total})"
 # Parameters: count
-learning_dataset_units_0 = "{count} documente"
-learning_dataset_units_1 = "{count} plante"
-learning_dataset_units_2 = "{count} produse"
-learning_dataset_units_3 = "{count} fragmente"
+learning_dataset_units_index = "{count} documente"
+learning_dataset_units_rankings = "{count} plante"
+learning_dataset_units_safety = "{count} produse"
+learning_dataset_units_facts = "{count} fragmente"
 # Parameters: count
-learning_dataset_units_4 = "{count} dosare"
+learning_dataset_units_dossiers = "{count} dosare"
 # Parameters: count
-learning_dataset_units_5 = "{count} teme"
+learning_dataset_units_themes = "{count} teme"
 # Parameters: count
-learning_dataset_units_6 = "{count} candidați"
+learning_dataset_units_links = "{count} candidați"
 # Parameters: count
-learning_dataset_units_7 = "{count} iterații"
+learning_dataset_units_dreams = "{count} iterații"
 # Parameters: count
-learning_dataset_units_8 = "{count} produse"
+learning_dataset_units_substances = "{count} produse"
 # Parameters: count
-learning_dataset_units_9 = "{count} substanțe"
+learning_dataset_units_microbes = "{count} substanțe"
 # Parameters: count
 learning_dataset_units_formula = "{count} interogări"
 # Parameters: option, eta
@@ -734,16 +734,16 @@ learning_run_cost = "Cost ultima rulare: {amount}"
 # Parameters: checked, kept
 learning_level_evidence = "Perechi cu articol PubMed: {kept} din {checked}"
 learning_level_cost_tooltip = "Total plătit pentru cererile către model, toate rulările"
-learning_level_0 = "Indexul (documente, fragmente, vectori)"
-learning_level_1 = "Clasamentele pozitive ale plantelor"
-learning_level_2 = "Listele de siguranță ale produselor"
-learning_level_3 = "Afirmații, fapte și întrebări"
-learning_level_4 = "Dosare"
-learning_level_5 = "Teme și tipare"
-learning_level_6 = "Conexiuni și ipoteze"
-learning_level_7 = "Visează"
-learning_level_8 = "Substanțele bioactive ale produselor"
-learning_level_9 = "Microorganismele și afecțiunile substanțelor"
+learning_level_index = "Indexul (documente, fragmente, vectori)"
+learning_level_rankings = "Clasamentele pozitive ale plantelor"
+learning_level_safety = "Listele de siguranță ale produselor"
+learning_level_facts = "Afirmații, fapte și întrebări"
+learning_level_dossiers = "Dosare"
+learning_level_themes = "Teme și tipare"
+learning_level_links = "Conexiuni și ipoteze"
+learning_level_dreams = "Visează"
+learning_level_substances = "Substanțele bioactive ale produselor"
+learning_level_microbes = "Microorganismele și afecțiunile substanțelor"
 learning_formula_title = "Optimizarea formulei de clasificare a fragmentelor"
 learning_status_not_implemented = "Neimplementat încă"
 learning_status_running = "Rulează"
@@ -762,6 +762,7 @@ learning_outdated_prompt = "alt prompt"
 learning_outdated_index = "index schimbat"
 learning_outdated_consolidation = "consolidare nouă"
 learning_outdated_lower_level = "nivelul inferior republicat"
+learning_outdated_catalog = "catalogul de produse sau afecțiuni schimbat"
 # Parameters: language
 learning_language_not_published = "{language}: nepublicat"
 learning_duration_minutes = "{minutes} min"
@@ -789,11 +790,11 @@ learning_phase_storing = "scrierea rezultatelor"
 # Parameters: done, total
 learning_units_substances = "{done} / {total} substanțe"
 learning_units_substances_microorganisms = "{done} / {total} substanțe, microorganisme, afecțiuni și perechi"
-learning_preparing_facts = "citirea faptelor L3"
+learning_preparing_facts = "citirea faptelor"
 learning_preparing_conditions = "dosarele afecțiunilor"
 learning_preparing_products = "dosarele produselor"
 learning_preparing_grouping = "gruparea faptelor libere"
-learning_preparing_dossiers = "citirea dosarelor L4"
+learning_preparing_dossiers = "citirea dosarelor"
 learning_preparing_names = "vectorii numelor afecțiunilor"
 learning_preparing_themes = "gruparea în teme și verificarea stabilității"
 # Parameters: done, total
@@ -802,12 +803,12 @@ learning_units_products = "{done} / {total} produse"
 learning_phase_grouping = "gruparea dosarelor în teme"
 learning_phase_naming = "numirea temelor"
 learning_phase_patterns = "tipare și goluri"
-learning_phase_rules = "regulile din graful L3"
+learning_phase_rules = "regulile din graful faptelor"
 # Parameters: done, total
 learning_units_themes = "{done} / {total} teme"
 # Parameters: done, total
 learning_units_groupings = "{done} / {total} grupări"
-learning_phase_discovering = "validarea grafului L3 și alegerea candidaților"
+learning_phase_discovering = "validarea grafului faptelor și alegerea candidaților"
 learning_phase_dreaming = "visarea și tribunalul ipotezelor"
 learning_loop_started = "Pornit la {started}, epoca {epoch}, iterația {iterations}"
 learning_loop_figures = "{population} ipoteze în populație, {written} scrise, {per_hour} noi pe oră"
@@ -842,33 +843,33 @@ learning_summary_formula_paused = "formula căutării în pauză pentru un rapor
 learning_summary_formula_queued = "formula căutării în așteptare"
 # Parameters: error
 learning_last_failed_formula = "Ultima evaluare a formulei căutării a eșuat ({error}). Detalii în logs/knowledge-build.log."
-learning_preparing_graph = "graful L3, co-mențiunile și temele"
+learning_preparing_graph = "graful faptelor, co-mențiunile și temele"
 learning_preparing_validation = "validarea muchiilor în citatele lor"
 learning_preparing_evaluation = "evaluarea pe surse ascunse"
 learning_preparing_kge = "antrenarea KGE (predicția legăturilor) pe placa grafică"
 learning_preparing_candidates = "candidații și ipotezele publicate"
 # Parameters: done, total
 learning_units_epochs = "{done} / {total} epoci"
-learning_kge_memory_title = "L6 așteaptă: memorie insuficientă pe placa grafică pentru KGE"
-learning_kge_memory_body = "Am oprit Ollama, dar tot nu e destulă memorie liberă. Închide ce folosește placa grafică (de exemplu un container vLLM pornit separat) și apasă Reîncearcă, sau scoate L6 din pool ca să continue restul."
+learning_kge_memory_title = "Conexiunile așteaptă: memorie insuficientă pe placa grafică pentru KGE"
+learning_kge_memory_body = "Am oprit Ollama, dar tot nu e destulă memorie liberă. Închide ce folosește placa grafică (de exemplu un container vLLM pornit separat) și apasă Reîncearcă, sau scoate conexiunile din pool ca să continue restul."
 # Parameters: available, needed
 learning_kge_memory_vram = "VRAM liber {available} GB, necesar {needed} GB"
 # Parameters: available
 learning_kge_memory_ram = "RAM disponibil {available} GB"
 learning_kge_memory_retry = "Reîncearcă"
-learning_failed_kge_unavailable = "Ultima rulare L6 s-a oprit: KGE nu a putut rula (lipsește mediul .venv-kge, nu există o placă grafică CUDA sau antrenarea a eșuat). Detalii în logs/knowledge-build.log."
-learning_failed_kge_memory = "Ultima rulare L6 s-a oprit: placa grafică nu a avut destulă memorie liberă pentru antrenarea KGE. Detalii în logs/knowledge-build.log."
+learning_failed_kge_unavailable = "Ultima rulare a conexiunilor s-a oprit: KGE nu a putut rula (lipsește mediul .venv-kge, nu există o placă grafică CUDA sau antrenarea a eșuat). Detalii în logs/knowledge-build.log."
+learning_failed_kge_memory = "Ultima rulare a conexiunilor s-a oprit: placa grafică nu a avut destulă memorie liberă pentru antrenarea KGE. Detalii în logs/knowledge-build.log."
 # Parameters: done, total
 learning_units_candidates = "{done} / {total} candidați"
 learning_units_edges = "{done} / {total} muchii"
 learning_units_hidden_sets = "{done} / {total} seturi ascunse"
 learning_units_checked = "{done} / {total} elemente verificate"
 learning_units_items = "{done} / {total} elemente"
-learning_index_changes_title = "Schimbări în index față de L3 publicat"
+learning_index_changes_title = "Schimbări în index față de faptele publicate"
 # Parameters: language, new, removed
 learning_index_changes = "{language}: {new} fragmente noi, {removed} dispărute"
 # Parameters: count, language, percent
-learning_removal_warning = "Au dispărut {count} fragmente ({percent}%) din indexul {language}. L3 nu retrage sursele lor fără confirmarea ta: dacă reindexarea e completă și intenționată, adaugă L3 în pool și confirmă retragerea."
+learning_removal_warning = "Au dispărut {count} fragmente ({percent}%) din indexul {language}. Faptele nu își retrag sursele fără confirmarea ta: dacă reindexarea e completă și intenționată, adaugă faptele în pool și confirmă retragerea."
 # Parameters: speed, requests
 learning_generation = "{speed} tok/s"
 learning_active_requests = "{requests} cereri active"
@@ -915,16 +916,16 @@ learning_notice_eta = "Revino, te rog, în aproximativ {eta}."
 learning_notice_dreaming = "Visez acum și nu știu când mă trezesc."
 learning_return_dreaming = "Chatul se redeschide când sunt oprit."
 learning_now_label = "Acum"
-learning_now_level_0 = "îmi pun biblioteca în ordine și împart documentele noi sau schimbate în fragmente, ca să le găsesc repede când mă întrebi."
-learning_now_level_1 = "caut ce plante menționează sursele pentru fiecare afecțiune și le ordonez."
-learning_now_level_2 = "verific pentru cine nu sunt potrivite produsele și ce precauții cer."
-learning_now_level_3 = "recitesc cărțile și notez ce spun despre plante și afecțiuni, cu pasajul care dovedește fiecare afirmație."
-learning_now_level_4 = "adun tot ce am învățat în câte un dosar pentru fiecare afecțiune și produs."
-learning_now_level_5 = "caut ce au în comun afecțiunile, le grupez pe teme și observ tipare și goluri."
-learning_now_level_6 = "caut legături pe care cărțile nu le spun direct și formulez ipoteze, verificate în surse."
-learning_now_level_7 = "combin liber ce am învățat în idei noi și le compar cu ce spun sursele."
-learning_now_level_8 = "notez, din cunoștințele unui model, ce substanțe bioactive are fiecare produs din catalog și în ce cantitate."
-learning_now_level_9 = "notez, din cunoștințele unui model, împotriva căror bacterii, fungi și virusuri acționează fiecare substanță bioactivă și ce substanțe acționează în cancerele și afecțiunile inflamatorii din catalog."
+learning_now_level_index ="îmi pun biblioteca în ordine și împart documentele noi sau schimbate în fragmente, ca să le găsesc repede când mă întrebi."
+learning_now_level_rankings ="caut ce plante menționează sursele pentru fiecare afecțiune și le ordonez."
+learning_now_level_safety ="verific pentru cine nu sunt potrivite produsele și ce precauții cer."
+learning_now_level_facts ="recitesc cărțile și notez ce spun despre plante și afecțiuni, cu pasajul care dovedește fiecare afirmație."
+learning_now_level_dossiers ="adun tot ce am învățat în câte un dosar pentru fiecare afecțiune și produs."
+learning_now_level_themes ="caut ce au în comun afecțiunile, le grupez pe teme și observ tipare și goluri."
+learning_now_level_links ="caut legături pe care cărțile nu le spun direct și formulez ipoteze, verificate în surse."
+learning_now_level_dreams ="combin liber ce am învățat în idei noi și le compar cu ce spun sursele."
+learning_now_level_substances ="notez, din cunoștințele unui model, ce substanțe bioactive are fiecare produs din catalog și în ce cantitate."
+learning_now_level_microbes ="notez, din cunoștințele unui model, împotriva căror bacterii, fungi și virusuri acționează fiecare substanță bioactivă și ce substanțe acționează în cancerele și afecțiunile inflamatorii din catalog."
 learning_now_formula = "îmi verific felul în care caut, pe întrebări cu răspuns cunoscut."
 learning_now_stopping = "Termin ce am început și revin imediat."
 learning_now_paused = "Am lăsat studiul deoparte cât scriu un raport."
@@ -985,7 +986,7 @@ learning_pool_count_one = "1 nivel"
 learning_pool_count_many = "{count} niveluri"
 # Parameters: eta
 learning_pool_at_least = "cel puțin {eta}"
-learning_pool_then_loop = "apoi L7 până la oprire"
+learning_pool_then_loop = "apoi visele până la oprire"
 learning_pool_only_loop = "rulează până la oprire"
 learning_pool_until_stopped = "până la oprire"
 learning_pool_start = "Pornește poolul"
@@ -1037,7 +1038,7 @@ learning_pool_brief_memory = "{level} așteaptă memorie"
 learning_pool_brief_next = "{now}; urmează {levels}"
 # Parameters: levels
 learning_pool_brief_held = "În pool: {levels}"
-learning_intro = "Adaugă nivelurile în pool, apoi pornește poolul de sus. Rulează în ordinea din tabel, iar L7 rămâne ultimul, fiindcă nu se termină singur."
+learning_intro = "Adaugă nivelurile în pool, apoi pornește poolul de sus. Rulează în ordinea din tabel, iar visele rămân ultimele, fiindcă nu se termină singure."
 learning_column_last = "Ultima rulare"
 learning_chip_outdated = "Neactualizat"
 # Parameters: first, last
@@ -1046,7 +1047,7 @@ learning_and = "{first} și {last}"
 learning_last_published = "{languages}: {date}"
 learning_details_dataset = "Detalii și set de date"
 learning_ranking_label = "Clasamentul pentru {level}"
-learning_ranking_tooltip = "Ce alege hipotezele noi ale nivelului 6: KGE antrenează un model pe GPU (câteva ore), Adamic-Adar nu antrenează nimic și nu are vecini KGE în explicații. Se aplică la următoarea pornire."
+learning_ranking_tooltip = "Ce alege ipotezele noi ale conexiunilor: KGE antrenează un model pe GPU (câteva ore), Adamic-Adar nu antrenează nimic și nu are vecini KGE în explicații. Se aplică la următoarea pornire."
 learning_ranking_kge = "KGE (ComplEx)"
 learning_ranking_adamic_adar = "Adamic-Adar"
 learning_shutdown = "Oprește calculatorul când se termină poolul"
@@ -1173,7 +1174,7 @@ sources_status_stopped = "Oprit"
 sources_upload_note = "Nu închide pagina până se termină încărcarea."
 sources_upload_elsewhere = "Încărcarea acestui lot a fost începută în altă pagină sau a fost întreruptă. Dacă nu mai continuă, renunță la lot și începe din nou."
 sources_background_note = "Poți închide pagina: lucrul continuă, iar starea reapare la redeschidere."
-sources_reindex_note = "Sursele publicate se văd în căutare după reindexare (nivelul L0)."
+sources_reindex_note = "Sursele publicate se văd în căutare după reindexare (indexul)."
 sources_agent_unavailable = "Agentul LLM de pe calculator nu răspunde: nu pot citi folderele și nu pot porni procesarea."
 sources_state_failed = "Starea surselor nu poate fi citită acum."
 sources_command_failed = "Comanda nu a putut fi trimisă. Încearcă din nou."
@@ -1288,7 +1289,7 @@ knowledge_dossier_remedy_top = "{position}. {name} · fragmente dedicate afecți
 # Parameters: text
 knowledge_dossier_recommendation = "Din sursă: „{text}”"
 # Parameters: count
-knowledge_dossier_remedies_facts = "Alte produse, doar din faptele L3 ({count})"
+knowledge_dossier_remedies_facts = "Alte produse, doar din fapte ({count})"
 knowledge_dossier_single_book = " · o singură carte"
 knowledge_dossier_many_books_low_rank = " · {count} cărți, în afara primelor {rank} din top"
 knowledge_dossier_mechanisms = "Proprietăți și constituenți comuni produselor recomandate ({count})"
@@ -1312,11 +1313,11 @@ knowledge_dossier_qualifier_dose = "doză"
 knowledge_dossier_qualifier_duration = "durată"
 knowledge_dossier_qualifier_population = "pentru"
 # Parameters: documents, facts, fragments, title
-knowledge_dossier_condition_counts = "Fragmente: {fragments} din {documents} documente (cu afecțiunea în titlu: {title}) · fapte L3: {facts}"
+knowledge_dossier_condition_counts = "Fragmente: {fragments} din {documents} documente (cu afecțiunea în titlu: {title}) · fapte: {facts}"
 # Parameters: count
 knowledge_dossier_product_uses = "Afecțiuni la care sursele îl menționează ({count})"
 # Parameters: count
-knowledge_dossier_product_other_uses = "Alte utilizări, din faptele L3 ({count})"
+knowledge_dossier_product_other_uses = "Alte utilizări, din fapte ({count})"
 knowledge_dossier_product_usage = "Cum se folosește"
 knowledge_dossier_product_unspecified = "fără parte sau formă precizată"
 knowledge_dossier_product_safety = "Siguranță, din surse"
@@ -1324,11 +1325,11 @@ knowledge_dossier_product_safety = "Siguranță, din surse"
 knowledge_dossier_product_prohibited = "Interzis în surse în: {name}"
 knowledge_dossier_product_mentions = "Ce spune biblioteca"
 # Parameters: caution, facts, positive
-knowledge_dossier_product_counts = "Fragmente cu mențiuni favorabile: {positive} · fapte L3: {facts}"
+knowledge_dossier_product_counts = "Fragmente cu mențiuni favorabile: {positive} · fapte: {facts}"
 # Parameters: count, names
 knowledge_dossier_properties = "Proprietăți și constituenți ({count}): {names}"
 # Parameters: name
-knowledge_dossier_shared_name = "Faptele L3 sunt despre „{name}”, fără specie: sunt comune tuturor produselor cu acest nume."
+knowledge_dossier_shared_name = "Faptele sunt despre „{name}”, fără specie: sunt comune tuturor produselor cu acest nume."
 knowledge_dossier_nothing = "Biblioteca nu spune nimic despre acest produs."
 # Parameters: name
 knowledge_dossier_free = "Dosar liber: {name}"
@@ -1338,7 +1339,7 @@ knowledge_dossier_free_properties = "Proprietăți și compoziție"
 knowledge_dossier_free_usage = "Preparare și doze"
 knowledge_dossier_free_causes = "Cauze și efecte"
 # Parameters: documents, facts, fragments
-knowledge_dossier_free_counts = "Fapte L3: {facts} · documente: {documents} · fragmente: {fragments}"
+knowledge_dossier_free_counts = "Fapte: {facts} · documente: {documents} · fragmente: {fragments}"
 # Parameters: name
 knowledge_theme_title = "Tema de afecțiuni „{name}”"
 # Parameters: count
@@ -1363,29 +1364,29 @@ knowledge_rule_helps_property = "Produsele cu proprietatea „{body}” ajută l
 # Parameters: body, body_products, documents, lift, products, target
 knowledge_rule_helps_contains = "Produsele care conțin „{body}” ajută la {target}: {products} din {body_products} produse, {documents} documente, lift {lift}."
 # Parameters: condition, product, reasons
-knowledge_l6_connection = "{product} ar putea ajuta la {condition}: {reasons}."
+knowledge_link_connection ="{product} ar putea ajuta la {condition}: {reasons}."
 # Parameters: condition, term, via
-knowledge_l6_reason_property_via = "are proprietatea {term}, ca și {via}, iar {via} se folosește la {condition}"
+knowledge_link_reason_property_via ="are proprietatea {term}, ca și {via}, iar {via} se folosește la {condition}"
 # Parameters: condition, term
-knowledge_l6_reason_property = "are proprietatea {term}, care ajută la {condition}"
+knowledge_link_reason_property ="are proprietatea {term}, care ajută la {condition}"
 # Parameters: condition, term, via
-knowledge_l6_reason_constituent_via = "conține {term}, ca și {via}, iar {via} se folosește la {condition}"
+knowledge_link_reason_constituent_via ="conține {term}, ca și {via}, iar {via} se folosește la {condition}"
 # Parameters: condition, term
-knowledge_l6_reason_constituent = "conține {term}, care se folosește la {condition}"
+knowledge_link_reason_constituent ="conține {term}, care se folosește la {condition}"
 # Parameters: condition, term, via
-knowledge_l6_reason_effect_via = "acționează asupra {term} la fel ca {via}, iar {via} se folosește la {condition}"
+knowledge_link_reason_effect_via ="acționează asupra {term} la fel ca {via}, iar {via} se folosește la {condition}"
 # Parameters: condition, term
-knowledge_l6_reason_effect = "acționează asupra {term}, legat de {condition}"
+knowledge_link_reason_effect ="acționează asupra {term}, legat de {condition}"
 # Parameters: condition, term
-knowledge_l6_reason_analog = "seamănă cu {term}, care se folosește la {condition}"
+knowledge_link_reason_analog ="seamănă cu {term}, care se folosește la {condition}"
 # Parameters: condition, term
-knowledge_l6_reason_symptom = "ajută la {term}, legat de {condition}"
+knowledge_link_reason_symptom ="ajută la {term}, legat de {condition}"
 # Parameters: condition, term
-knowledge_l6_reason_rule = "o regulă a surselor leagă {term} de {condition}"
+knowledge_link_reason_rule ="o regulă a surselor leagă {term} de {condition}"
 # Parameters: condition, term
-knowledge_l6_reason_other = "este legat de {condition} prin {term}"
+knowledge_link_reason_other ="este legat de {condition} prin {term}"
 # Parameters: condition, products, terms
-knowledge_l4_gap = "Întrebare deschisă: sursele spun că {terms} ajută la {condition}, dar niciunul dintre cele {products} produse legate de {condition} nu are aceste proprietăți sau constituenți."
+knowledge_link_gap ="Întrebare deschisă: sursele spun că {terms} ajută la {condition}, dar niciunul dintre cele {products} produse legate de {condition} nu are aceste proprietăți sau constituenți."
 # Parameters: body, count, name, names
 knowledge_theme_rules_property = "Produsele cu proprietatea „{body}” ajută la {count} afecțiuni din tema „{name}”: {names}."
 # Parameters: body, count, name, names
@@ -1399,7 +1400,7 @@ choose_category = """Alegeți o singură categorie pentru top și răspundeți c
 {categories}"""
 condition_identified = "Am identificat afecțiunea"
 condition_identified_by_ai = "Am identificat afecțiunea (cu ajutorul AI)"
-condition_identified_by_dossier = "Am identificat afecțiunea (din dosarele nivelului L4)"
+condition_identified_by_dossier = "Am identificat afecțiunea (din dosare)"
 # Parameters: aliases, conditions, count, latin, name, position, useful
 herb_ranking_entry = "{position}. **{name}**{latin}{fragments}{aliases} · {useful} în {count} {conditions}"
 herb_ranking_title_fragments_one = " · {count} fragment dedicat afecțiunii"
@@ -1434,13 +1435,13 @@ substance_content_notice = "Cunoștințe ale unui model AI, neverificate; arată
 # Parameters: substance
 substance_content_empty = "Nu există produse în care modelul să fi numit substanța {substance}."
 # Parameters: substance
-substance_content_unknown = "Nu cunosc substanța „{substance}” în datele nivelului L8. Încearcă numele ei în română sau în engleză, de exemplu citral, geranial sau limonen."
+substance_content_unknown = "Nu cunosc substanța „{substance}” în datele despre substanțe. Încearcă numele ei în română sau în engleză, de exemplu citral, geranial sau limonen."
 # Parameters: amount, latin, name, part, position
 substance_content_entry = "{position}. **{name}**{latin} · {amount}% ({part})"
 # Parameters: count
 substance_list_title = "### Top {count} substanțe active după numărul de plante în care apar"
 substance_list_notice = "Cunoștințe ale unui model AI, neverificate; arată în câte produse (plante, uleiuri esențiale, fructe, legume, cereale) apare o substanță, nu cât conține fiecare și nici eficiența. Se numără doar produsele în care ambele răspunsuri ale modelului au numit substanța."
-substance_list_empty = "Nu există încă substanțe în datele nivelului L8."
+substance_list_empty = "Nu există încă substanțe publicate."
 microbe_kind_bacterium = "bacterie"
 microbe_kind_fungus = "fung"
 microbe_kind_virus = "virus"
@@ -1477,13 +1478,13 @@ microbe_formula_plural_fungus = "fungi"
 microbe_formula_plural_virus = "virusuri"
 microbe_formula_plural_cancer = "cancere"
 microbe_formula_plural_inflammation = "afecțiuni inflamatorii"
-microbe_formula_not_built = "Formula are nevoie de nivelurile L8 și L9 publicate, iar unul dintre ele nu e construit."
+microbe_formula_not_built = "Formula are nevoie de substanțe și de microorganismele lor publicate, iar unul dintre aceste niveluri nu e construit."
 # Parameters: catalog
-microbe_formula_no_data = "Pentru niciunul dintre cele {catalog} microorganisme din catalog nu am date în nivelul L9: modelul nu a numit nicio substanță activă pentru ele."
+microbe_formula_no_data = "Pentru niciunul dintre cele {catalog} microorganisme din catalog nu am date în nivelul microorganismelor: modelul nu a numit nicio substanță activă pentru ele."
 # Parameters: label
 microbe_formula_title = "### Formula {label} cercetată"
 # Parameters: catalog, covered, kinds, substances, with_data
-microbe_formula_summary = "{kinds} din catalog: {catalog}. Cu date în nivelul L9: {with_data}. Acoperite: {covered}. Substanțe active în formulă: {substances}."
+microbe_formula_summary = "{kinds} din catalog: {catalog}. Cu date în nivelul microorganismelor: {with_data}. Acoperite: {covered}. Substanțe active în formulă: {substances}."
 # Parameters: best, mean
 # Parameters: count, min
 microbe_formula_threshold = "Se iau în calcul doar perechile cu nota peste {min}/10 și substanțele care acționează asupra a cel puțin {count} microorganisme sau afecțiuni din aceeași categorie; ce rămâne fără o astfel de substanță trece la „fără date”."
@@ -1498,9 +1499,9 @@ microbe_formula_selection_hint = "Trimiteți în chat numărul unei substanțe p
 microbe_formula_microbes_title = "### {substance} în formula {label}: {count} {kinds}"
 # Parameters: count, names
 microbe_formula_without_data = "Pentru {count} dintre microorganisme nu am date (modelul nu a numit nicio substanță activă pentru ele): {names}."
-condition_formula_not_built = "Formula are nevoie de trecerea pe afecțiuni a nivelului L9, care nu a rulat încă. Rulați nivelul L9 din Administrare."
+condition_formula_not_built = "Formula are nevoie de trecerea pe afecțiuni a nivelului microorganismelor, care nu a rulat încă. Rulați nivelul microorganismelor din Administrare."
 # Parameters: catalog
-condition_formula_no_data = "Pentru niciuna dintre cele {catalog} afecțiuni-țintă din catalog nu am date în nivelul L9: modelul nu a numit nicio substanță activă pentru ele sau nicio pereche nu are un articol PubMed."
+condition_formula_no_data = "Pentru niciuna dintre cele {catalog} afecțiuni-țintă din catalog nu am date în nivelul microorganismelor: modelul nu a numit nicio substanță activă pentru ele sau nicio pereche nu are un articol PubMed."
 # Parameters: count, names
 condition_formula_without_data = "Pentru {count} dintre afecțiuni nu am date (modelul nu a numit nicio substanță activă pentru ele sau nicio pereche nu are un articol PubMed): {names}."
 condition_formula_notice = "Notele descriu rezultate de laborator, pe celule sau pe animale; formula nu este un tratament."
@@ -1538,7 +1539,7 @@ microbe_details_lifecycle_unknown = "lista nu spune"
 microbe_details_note = "- Notă: {note}"
 # Parameters: hosts
 microbe_details_hosts = "- Atacă: {hosts}"
-microbe_details_l3_title = "### Ce spun cărțile (nivelul 3)"
+microbe_details_facts_title = "### Ce spun cărțile (faptele)"
 microbe_details_claims_one = "o afirmație"
 # Parameters: count
 microbe_details_claims_many = "{count} afirmații"
@@ -1557,13 +1558,13 @@ microbe_details_form_of_out = "Este o formă a"
 # Parameters: relation
 microbe_details_relation_other = "Altă relație ({relation})"
 # Parameters: name
-microbe_details_l3_sources = "Pentru surse scrie „nivelul L3 despre {name}”."
+microbe_details_facts_sources = "Pentru surse scrie „nivelul fapte despre {name}”."
 # Parameters: count
 microbe_details_conditions_title = "### Afecțiuni din catalog care îl numesc ({count})"
 microbe_details_conditions_notice = "Potrivire de nume, nu o legătură stocată."
-microbe_details_l6_title = "### Nivelul 6"
+microbe_details_links_title = "### Conexiuni și ipoteze"
 # Parameters: connections, hypotheses, name
-microbe_details_l6_text = "{connections} conexiuni și {hypotheses} ipoteze au un lanț care trece prin el. „nivelul L6 despre {name}” le arată doar pe cele care îl numesc în text."
+microbe_details_links_text = "{connections} conexiuni și {hypotheses} ipoteze au un lanț care trece prin el. „nivelul conexiuni despre {name}” le arată doar pe cele care îl numesc în text."
 # Parameters: count, requested
 substance_list_available = "Sunt disponibile {count} substanțe din cele {requested} solicitate."
 # Parameters: name, position, products
@@ -1584,21 +1585,21 @@ substance_part_bark = "scoarță"
 substance_part_whole_herb = "planta întreagă"
 substance_part_rhizome = "rizom"
 substance_part_essential_oil = "ulei esențial"
-substance_level_panel_title = "Nivelul L8: substanțele bioactive ale produselor"
+substance_level_panel_title = "Substanțele bioactive ale produselor"
 # Parameters: count
 substance_level_product_counts = "Produse: {count}"
 # Parameters: count
 substance_level_more_products = "și încă {count} produse"
 # Parameters: asked, products, substances
 substance_level_counts = "{products} produse cu date din {asked} întrebate · {substances} substanțe distincte."
-substance_level_hint = "Pentru compoziția unui produs, scrieți: **nivelul L8 despre mentă**."
+substance_level_hint = "Pentru compoziția unui produs, scrieți: **nivelul substanțe despre mentă**."
 substance_level_hint_top = "Pentru un top după o activitate, scrieți: **top 20 plante antibacteriene** (sau antiinflamatoare, antivirale, antifungice, anticancerigene)."
 # Parameters: name
-substance_level_product_panel_title = "Compoziția produsului {name} (nivelul L8)"
+substance_level_product_panel_title = "Compoziția produsului {name}"
 # Parameters: amount, name, part
 substance_level_item = "{name} ({part}): {amount}%"
 # Parameters: name
-substance_level_product_empty = "Nivelul L8 nu are date despre {name}."
+substance_level_product_empty = "Nu am substanțe despre {name}."
 # Parameters: name
 substance_level_product_unknown = "Nu am găsit în catalog un singur produs cu numele „{name}”."
 knowledge_dossier_composition = "Compoziție"
@@ -1841,8 +1842,8 @@ herb_safety_interaction_prefix = "Interacțiune"
 herb_safety_source_warning_prefix = "Atenționare (din sursă documentară)"
 herb_safety_source_contraindication_prefix = "Contraindicație (din sursă documentară)"
 herb_safety_source_interaction_prefix = "Interacțiune (din sursă documentară)"
-herb_safety_conflict_prefix = "Sursele nu sunt de acord (sinteză din nivelul L3, nu este sursă)"
-herb_safety_precaution_prefix = "Precauție dedusă din corpus, nesusținută direct (nivelul L6, nu este sursă)"
+herb_safety_conflict_prefix = "Sursele nu sunt de acord (sinteză din fapte, nu este sursă)"
+herb_safety_precaution_prefix = "Precauție dedusă din corpus, nesusținută direct (din conexiuni, nu este sursă)"
 back_reference = "← înapoi"
 bibliography_chat = """
 
@@ -1914,20 +1915,20 @@ page_label = "Pagina {number}"
 
 # Mesaje scrise de aplicație pentru admin din proprie inițiativă; planul 2026-11-27, 8.3.
 [admin_notices]
-l5_epoch_published = "Nivelul L7, {lang}: epoca {epoch} a fost publicată, cu {new} ipoteze noi; populația are {population}."
-l5_epoch_rejected = "Nivelul L7, {lang}: epoca {epoch} nu a fost publicată ({reason}).\nEpoca publicată înainte rămâne activă."
-l5_review_needed = "Nivelul L7, {lang}: prima epocă (rularea {run}) așteaptă revizuirea ta înainte de publicare.\nFișierul de judecat: {file}"
-l5_saturated = "Nivelul L7, {lang}: bucla s-a saturat: {per_hour} ipoteze noi pe oră, față de {first_hour} în prima oră.\nBucla nu se oprește singură; o oprești din pagina Administrare."
-l5_safety_concern = "Nivelul L7, {lang}: epoca {epoch} are {count} avertismente noi (safety_concern).\nNu intră în rapoarte până nu le treci în revistă."
-kge_scores_missing = "Nivelul L7, {lang}: scorurile KGE ale rulării L6 publicate ({run}) lipsesc din cache.\nTribunalul votează fără ele; o rulare L6 nouă le reface."
+dreams_epoch_published = "Visele, {lang}: epoca {epoch} a fost publicată, cu {new} ipoteze noi; populația are {population}."
+dreams_epoch_rejected = "Visele, {lang}: epoca {epoch} nu a fost publicată ({reason}).\nEpoca publicată înainte rămâne activă."
+dreams_review_needed = "Visele, {lang}: prima epocă (rularea {run}) așteaptă revizuirea ta înainte de publicare.\nFișierul de judecat: {file}"
+dreams_saturated = "Visele, {lang}: bucla s-a saturat: {per_hour} ipoteze noi pe oră, față de {first_hour} în prima oră.\nBucla nu se oprește singură; o oprești din pagina Administrare."
+dreams_safety_concern = "Visele, {lang}: epoca {epoch} are {count} avertismente noi (safety_concern).\nNu intră în rapoarte până nu le treci în revistă."
+kge_scores_missing = "Visele, {lang}: scorurile KGE ale rulării publicate a conexiunilor ({run}) lipsesc din cache.\nTribunalul votează fără ele; o rulare nouă a conexiunilor le reface."
 learning_finished = "Învățare terminată: nivelul L{level} ({level_name}), {lang}, publicat cu {items} de elemente."
 learning_stopped = "Învățare oprită: nivelul L{level} ({level_name}), {lang}, la {done} din {total}.\nUrmătoarea pornire continuă de aici."
 learning_failed = "Învățare eșuată: nivelul L{level} ({level_name}), {lang} ({error}).\nDetalii în logs/knowledge-build.log."
 level_not_published = "Nivelul L{level} ({level_name}), {lang}, nu a fost publicat: gruparea nu trece porțile ({reason}).\nVersiunea de dinainte rămâne activă."
-removal_confirmation = "Nivelul L3, {lang}: {removed} din cele {processed} de fragmente ({percent}%) din care a fost construit au ieșit din index, deci construirea așteaptă.\nDacă reindexarea e completă și intenționată, confirmă retragerea în pagina Administrare."
-safety_conflicts_new = "Nivelul L6, {lang}: {count} conflicte de siguranță noi între corpus și avertismentele existente.\nLe găsești în nivelul L6."
-rejection_rate_high = "Nivelul L6, {lang}: validarea a respins {rejected} din {total} de candidați ({percent}%), mai mult decât de obicei.\nVerifică modelul și promptul înainte să te bazezi pe această rulare."
-prompt_variant_applied = "Nivelul L6, {lang}: partea de strategie a promptului a fost înlocuită automat (varianta {old_id} cu {new_id}).\nAUC pe setul dev {dev_old}% → {dev_new}%, pe setul test {test_old}% → {test_new}%.\nVarianta veche rămâne salvată în knowledge_l4_prompts, iar raportul rulării arată diferența; următoarea rulare L6 o folosește pe cea nouă."
+removal_confirmation = "Faptele, {lang}: {removed} din cele {processed} de fragmente ({percent}%) din care a fost construit au ieșit din index, deci construirea așteaptă.\nDacă reindexarea e completă și intenționată, confirmă retragerea în pagina Administrare."
+safety_conflicts_new = "Conexiunile, {lang}: {count} conflicte de siguranță noi între corpus și avertismentele existente.\nLe găsești în nivelul conexiuni."
+rejection_rate_high = "Conexiunile, {lang}: validarea a respins {rejected} din {total} de candidați ({percent}%), mai mult decât de obicei.\nVerifică modelul și promptul înainte să te bazezi pe această rulare."
+prompt_variant_applied = "Conexiunile, {lang}: partea de strategie a promptului a fost înlocuită automat (varianta {old_id} cu {new_id}).\nAUC pe setul dev {dev_old}% → {dev_new}%, pe setul test {test_old}% → {test_new}%.\nVarianta veche rămâne salvată în knowledge_link_prompts, iar raportul rulării arată diferența; următoarea rulare a conexiunilor o folosește pe cea nouă."
 search_formula_better = "Formula căutării: am găsit una mai bună.\nActuală: {current} (K = {current_k}).\nPropusă: {proposed} (K = {k}).\n\n• nDCG@10 pe {queries} din cele {total} de interogări etichetate: total {ndcg_old}% → {ndcg_new}%,\n• fără afecțiune {without_old}% → {without_new}%,\n• cu afecțiune {with_old}% → {with_new}%.\n\nCa să o aplici, pune în .env\nSEARCH_SCORE_FORMULA={proposed} și SEARCH_RRF_K={k},\napoi reconstruiește și repornește aplicația (nu e nevoie de reindexare).\nAplicația nu schimbă singură .env."
 
 [email]

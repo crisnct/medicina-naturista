@@ -107,7 +107,7 @@ def limited_heading(
 
 def limit_fragments(fragments: Sequence[dict[str, Any]], keep: KeepExcerpts) -> None:
     """Replaces, in place, the heading, text and highlights of a page's fragments (the product
-    evidence, level 0, the sources of a knowledge item) with their excerpts, marked `excerpt`."""
+    evidence, the index, the sources of a knowledge item) with their excerpts, marked `excerpt`."""
     prepared = []
     chosen: dict[str, Span] = {}
     for fragment in fragments:

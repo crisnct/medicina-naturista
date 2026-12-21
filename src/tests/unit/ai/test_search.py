@@ -41,7 +41,7 @@ def _signals(code: str) -> search.SearchSignals:
 
 COMBINATIONS = ("ABC", "AB", "AC", "BC", "A", "B", "C")
 # A signal code without the questions signal (D) is a SearchSignals with questions off.
-WITHOUT_QUESTIONS = {"questions": False, "l5_questions": False}
+WITHOUT_QUESTIONS = {"questions": False, "dream_questions": False}
 
 
 class SearchSignalsTests(unittest.TestCase):
@@ -62,7 +62,7 @@ class SearchSignalsTests(unittest.TestCase):
         self.assertEqual(_signals("dB"), search.SearchSignals(False, True, False, True, False))
 
     def test_from_code_rejects_empty_and_unknown_codes(self):
-        # E is the level-7 questions signal (plan 2026-12-08, 8); F is no signal.
+        # E is the dreams' questions signal (plan 2026-12-08, 8); F is no signal.
         for code in ("", "  ", "F", "ABF"):
             with self.subTest(code=code), self.assertRaises(ValueError):
                 search.SearchSignals.from_code(code)

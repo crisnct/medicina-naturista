@@ -1,4 +1,4 @@
-"""What the chat shows of the published level 9 run (plan 2026-12-18): the panel of every bioactive
+"""What the chat shows of the published microbes run (plan 2026-12-18): the panel of every bioactive
 substance with the microorganisms a model says it acts against and their scores, and the top of the
 substances against one microorganism.
 
@@ -212,8 +212,8 @@ def find_microbe(connection: Connection, text: str) -> tuple[int, str, str] | No
     return (int(rows[0][0]), str(rows[0][1]), str(rows[0][2])) if len(rows) == 1 else None
 
 
-# What "nivelul L9 despre X" names: a substance of the run, else a catalog microorganism, else free
-# text that filters the cards (so the request is never refused).
+# What the chat's request for the microbes level about X names: a substance of the run, else a
+# catalog microorganism, else free text that filters the cards (so the request is never refused).
 def _subject(
     connection: Connection, text: str, subjects: Sequence[_Subject]
 ) -> tuple[SubstanceMicrobeSubject | None, str | None]:
@@ -252,7 +252,7 @@ def _run(connection: Connection) -> tuple[int, str, Any, dict[str, Any]] | None:
 
 
 # The panel's header: the run, its figures and the filter a subject or text gives. Without a
-# published level 9 run, "not_built".
+# published microbes run, "not_built".
 def substance_microbes_overview(subject_text: str | None) -> SubstanceMicrobeOverview:
     with read_transaction() as connection:
         run = _run(connection)
@@ -361,9 +361,9 @@ def substance_microbes_page(
 
 
 # The links of one microorganism from both passes of the run that count: a score above 0 (D7) and a
-# substance that some product of the catalog holds in the published level 8 (the user, 2026-12-18):
-# one a plant "contains" is one the plants' top by that substance can find. The best score first,
-# the name deciding between equals. The top and the formula read it, so they never differ.
+# substance that some product of the catalog holds in the published substances (the user,
+# 2026-12-18): one a plant "contains" is one the plants' top by that substance can find. The best
+# score first, the name deciding between equals. The top and the formula read it, so they never differ.
 def held_links(
     connection: Connection, run_id: int, microbe_id: int | None, substances_run_id: int | None
 ) -> list[MicrobeSubstanceLink]:
@@ -407,7 +407,8 @@ def _held(
 # A bacterium also gets the bacteriophages that attack it, in a block of their own (migration 103,
 # plan 2026-12-18-bacteriofagi-si-bacteriile-tinta.md A6-A8): they are not substances and have no
 # score. A name that is a phage answers with the bacteria it attacks (A10). The phages do not
-# depend on level 9, so a bacterium with phages is answered even when no run is published.
+# depend on the microbes level, so a bacterium with phages is answered even when no run is
+# published.
 def list_microbe_top(count: int, name: str) -> MicrobeTop:
     if type(count) is not int or not 1 <= count <= 10000:
         raise ValueError("INVALID_HERB_TOP_COUNT")

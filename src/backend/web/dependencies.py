@@ -76,12 +76,12 @@ class Dependencies:
     recommend_report_thinking: RecommendReportOutput | None = None
     herb_evidence: LookupHerbEvidence | None = None
     top_herbs_for_condition: ListTopHerbsForCondition | None = None
-    # The top by bioactive substances (level 8); None reads the published run.
+    # The top by bioactive substances (the substances level); None reads the published run.
     top_substances: ListSubstanceTop | None = None
     top_substance_content: ListSubstanceContentTop | None = None
     top_active_substances: ListActiveSubstancesTop | None = None
     substance_knowledge: LookupSubstanceKnowledge | None = None
-    # Level 9 (administrator only): the chat's panel and the top against one microorganism.
+    # The microbes level (administrator only): the chat's panel and the top against one microorganism.
     substance_microbes: LookupSubstanceMicrobes | None = None
     top_microbe_substances: ListMicrobeTop | None = None
     # "Cerceteaza formula antibacteriana / antifungica / antivirala" (administrator only).

@@ -1,4 +1,4 @@
-"""Level 2 product safety: the bilingual extension, from the model's own knowledge of each product."""
+"""The safety lists of the products: the bilingual extension, from the model's own knowledge of each product."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def run_product_safety_index(
     # requests, the answers already cached are kept); `counters` is the caller's own dict, which
     # the run fills and the learning window reads while it works.
     # Product safety is the bilingual extension's alone: the old single-product flow is gone
-    # (review 2026-12-15, C5), so an empty HERB_SAFETY_EXTENSION_PRODUCTS means no level 2.
+    # (review 2026-12-15, C5), so an empty HERB_SAFETY_EXTENSION_PRODUCTS means no safety lists.
     if parse_safety_scope(settings.herb_safety_extension_products).mode == "off":
         raise ValueError("HERB_SAFETY_EXTENSION_OFF")
     repository = ProductSafetyRepository()

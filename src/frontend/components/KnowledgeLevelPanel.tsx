@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { api, ApiError } from "../api/client";
 import type { KnowledgeDossierType, KnowledgeFilters, KnowledgeFragment, KnowledgeItem, KnowledgeKind, KnowledgeLevelMessage, KnowledgeRelevance } from "../api/types";
+import { LEVEL } from "../lib/levels";
 import { locale, tr, type Language } from "../lib/texts";
 import { DoctorAvatar } from "./DoctorAvatar";
 import { ExcerptNote } from "./ExcerptNote";
@@ -27,7 +28,10 @@ const KIND_LABELS = {
   safety_concern: "interface.knowledge_kind_safety_concern",
 } as const satisfies Record<KnowledgeKind, string>;
 
-// Level 5's tribunal labels (signals recorded on every free hypothesis; none refused it).
+// The levels whose items come from items of other levels, which the card lists.
+const WITH_ANCESTORS = new Set<number>([LEVEL.dossiers, LEVEL.themes, LEVEL.links, LEVEL.dreams]);
+
+// The dreams' tribunal labels (signals recorded on every free hypothesis; none refused it).
 const TRIBUNAL_LABELS: Record<string, "interface.knowledge_tribunal_plausible" | "interface.knowledge_tribunal_weak"
   | "interface.knowledge_tribunal_unanchored" | "interface.knowledge_tribunal_rediscovered"
   | "interface.knowledge_tribunal_contradicted"> = {
@@ -126,7 +130,7 @@ function KnowledgeAncestors({ item, language }: { item: KnowledgeItem; language:
       {!terminal && <button type="button" disabled={query.isFetching} onClick={() => void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch())}>{tr("interface.herb_evidence_retry")}</button>}
     </div>}
     {page && page.levels.length === 0 && <p>{tr("interface.knowledge_ancestors_empty")}</p>}
-    {items.map((ancestor) => <KnowledgeItemCard key={ancestor.itemId} item={ancestor} level={page?.level ?? 3} language={language} />)}
+    {items.map((ancestor) => <KnowledgeItemCard key={ancestor.itemId} item={ancestor} level={page?.level ?? LEVEL.facts} language={language} />)}
     {!terminal && page && page.levels.length > 0 && <>
       <p className="herb-evidence-count" role="status">{tr("interface.knowledge_shown", { visible_count: number(items.length), total_count: number(page.total) })}</p>
       {query.hasNextPage && !query.isError && <button type="button" disabled={query.isFetching} onClick={() => void query.fetchNextPage()}>{query.isFetchingNextPage ? tr("interface.knowledge_loading") : tr("interface.herb_evidence_more")}</button>}
@@ -149,8 +153,8 @@ function KnowledgeItemCard({ item, level, language }: { item: KnowledgeItem; lev
     <p className="knowledge-badges">
       <span className="knowledge-badge">{tr(KIND_LABELS[item.kind])}</span>
       {item.relevance === "low" && <span className="knowledge-badge knowledge-badge-muted">{tr("interface.knowledge_low_relevance")}</span>}
-      {level === 6 && <span className="knowledge-badge knowledge-badge-deduction">{tr("interface.knowledge_deduction")}</span>}
-      {level === 7 && <span className="knowledge-badge knowledge-badge-deduction">{tr("interface.knowledge_free_hypothesis")}</span>}
+      {level === LEVEL.links && <span className="knowledge-badge knowledge-badge-deduction">{tr("interface.knowledge_deduction")}</span>}
+      {level === LEVEL.dreams && <span className="knowledge-badge knowledge-badge-deduction">{tr("interface.knowledge_free_hypothesis")}</span>}
       {item.verificationStatus && <span className="knowledge-badge">{tr(VERIFICATION_LABELS[item.verificationStatus])}</span>}
       {item.conflict && <span className="knowledge-badge knowledge-badge-conflict">{tr("interface.knowledge_conflict")}</span>}
       {item.agreement && <span className="knowledge-badge">{item.agreement.agreeing >= 2 ? tr("interface.knowledge_agreement", { agreeing: number(item.agreement.agreeing), samples: number(item.agreement.samples) }) : tr("interface.knowledge_agreement_none")}</span>}
@@ -166,7 +170,7 @@ function KnowledgeItemCard({ item, level, language }: { item: KnowledgeItem; lev
       {item.sourceCount > 0
         ? <button type="button" className="link-button" aria-expanded={sourcesOpen} onClick={() => setSourcesOpen((open) => !open)}>{tr("interface.knowledge_sources", { count: number(item.sourceCount) })}</button>
         : <span className="knowledge-missing">{tr("interface.knowledge_no_sources")}</span>}
-      {level >= 4 && <button type="button" className="link-button" aria-expanded={ancestorsOpen} disabled={item.ancestorCount === 0} onClick={() => setAncestorsOpen((open) => !open)}>{tr("interface.knowledge_ancestors", { count: number(item.ancestorCount) })}</button>}
+      {WITH_ANCESTORS.has(level) && <button type="button" className="link-button" aria-expanded={ancestorsOpen} disabled={item.ancestorCount === 0} onClick={() => setAncestorsOpen((open) => !open)}>{tr("interface.knowledge_ancestors", { count: number(item.ancestorCount) })}</button>}
     </p>
     {sourcesOpen && <KnowledgeSources item={item} language={language} />}
     {ancestorsOpen && <KnowledgeAncestors item={item} language={language} />}
@@ -177,17 +181,17 @@ function FreeHypothesisDetails({ free }: { free: NonNullable<KnowledgeItem["free
   const label = TRIBUNAL_LABELS[free.tribunal];
   return <>
     <p className="knowledge-free-meta">
-      {tr("interface.knowledge_l5_meta", {
+      {tr("interface.knowledge_dream_meta", {
         tribunal: label ? tr(label) : free.tribunal,
         elo: free.elo === null ? "—" : number(Math.round(free.elo)),
         seen: free.seen === null ? "—" : number(free.seen),
       })}
     </p>
     {(free.safetyFlags ?? []).map((flag, index) => <p key={index} className="knowledge-free-warning">
-      {tr("interface.knowledge_l5_safety_flag", { product: flag.product, text: flag.text })}
+      {tr("interface.knowledge_dream_safety_flag", { product: flag.product, text: flag.text })}
     </p>)}
     {free.dream && <details className="knowledge-free-dream">
-      <summary>{tr("interface.knowledge_l5_dream")}</summary>
+      <summary>{tr("interface.knowledge_dream_dream")}</summary>
       <p>{free.dream}</p>
     </details>}
   </>;
@@ -233,7 +237,7 @@ export function KnowledgeLevelPanel({ message }: { message: KnowledgeLevelMessag
   const page = query.data?.pages[0];
   const items = terminal ? [] : query.data?.pages.flatMap((entry) => entry.items ?? []) ?? [];
   const fragments = terminal ? [] : query.data?.pages.flatMap((entry) => entry.fragments ?? []) ?? [];
-  const shown = message.level === 0 ? fragments.length : items.length;
+  const shown = message.level === LEVEL.index ? fragments.length : items.length;
   const published = message.publishedUtc ? new Date(message.publishedUtc).toLocaleDateString(locale(), { dateStyle: "medium" }) : "";
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -244,13 +248,13 @@ export function KnowledgeLevelPanel({ message }: { message: KnowledgeLevelMessag
       <DoctorAvatar />
       <div>
         <h3>{tr("interface.knowledge_title", { level: message.level })}</h3>
-        <p className="knowledge-summary">{message.level === 0
+        <p className="knowledge-summary">{message.level === LEVEL.index
           ? tr("interface.knowledge_summary_fragments", { items_count: number(message.itemsCount), model: message.model })
           : tr("interface.knowledge_summary", { items_count: number(message.itemsCount), date: published, model: message.model })}</p>
       </div>
     </div>
     <div className="herb-evidence-toolbar knowledge-toolbar">
-      {message.level > 0 && message.kinds.length > 1 && <label htmlFor={kindId}>{tr("interface.knowledge_kind_filter")}
+      {message.level !== LEVEL.index && message.kinds.length > 1 && <label htmlFor={kindId}>{tr("interface.knowledge_kind_filter")}
         <select id={kindId} value={kind ?? "all"} onChange={(event) => setKind(event.target.value === "all" ? null : event.target.value as KnowledgeKind)}>
           <option value="all">{tr("common.all")}</option>
           {message.kinds.map((entry) => <option key={entry.kind} value={entry.kind}>{`${tr(KIND_LABELS[entry.kind])} (${number(entry.count)})`}</option>)}
@@ -262,7 +266,7 @@ export function KnowledgeLevelPanel({ message }: { message: KnowledgeLevelMessag
           {dossierTypes.map((entry) => <option key={entry.type} value={entry.type}>{`${tr(DOSSIER_LABELS[entry.type])} (${number(entry.count)})`}</option>)}
         </select>
       </label>}
-      {message.level === 3 && <label htmlFor={relevanceId}>{tr("interface.knowledge_relevance_filter")}
+      {message.level === LEVEL.facts && <label htmlFor={relevanceId}>{tr("interface.knowledge_relevance_filter")}
         <select id={relevanceId} value={relevance ?? "all"} onChange={(event) => setRelevance(event.target.value === "all" ? null : event.target.value as KnowledgeRelevance)}>
           <option value="all">{tr("common.all")}</option>
           <option value="normal">{tr("interface.knowledge_relevance_normal")}</option>
@@ -287,7 +291,7 @@ export function KnowledgeLevelPanel({ message }: { message: KnowledgeLevelMessag
         <p>{errorText(query.error)}</p>
         {!terminal && <button type="button" disabled={query.isFetching} onClick={() => void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch())}>{tr("interface.herb_evidence_retry")}</button>}
       </div>}
-      {message.level === 0
+      {message.level === LEVEL.index
         ? fragments.map((fragment) => <FragmentCard key={fragment.chunkId ?? fragment.textSha256} fragment={fragment} />)
         : items.map((item) => <KnowledgeItemCard key={item.itemId} item={item} level={message.level} language={language} />)}
       {!terminal && page && <>

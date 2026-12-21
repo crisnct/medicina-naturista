@@ -11,11 +11,37 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from backend.core.learning import (
+    DOSSIERS_LEVEL,
+    DREAMS_LEVEL,
+    FACTS_LEVEL,
+    INDEX_LEVEL,
+    LINKS_LEVEL,
+    MICROBES_LEVEL,
+    POSITIVE_LEVEL,
+    SAFETY_LEVEL,
+    SUBSTANCES_LEVEL,
+    THEMES_LEVEL,
+)
 from backend.core.text_contract import TEXT_PARAMETERS
 from backend.core.texts import tr
 
-# A level-6 run whose model candidates were rejected above this share, from this many candidates,
-# is unusual (the sample runs of E11c rejected 3 to 25% of 60).
+# The name of each level in its text keys (interface.learning_level_<name>); a notice stores the
+# level's number.
+LEVEL_KEYS: Mapping[int, str] = {
+    INDEX_LEVEL: "index",
+    POSITIVE_LEVEL: "rankings",
+    SAFETY_LEVEL: "safety",
+    SUBSTANCES_LEVEL: "substances",
+    MICROBES_LEVEL: "microbes",
+    FACTS_LEVEL: "facts",
+    DOSSIERS_LEVEL: "dossiers",
+    THEMES_LEVEL: "themes",
+    LINKS_LEVEL: "links",
+    DREAMS_LEVEL: "dreams",
+}
+# A run of the links whose model candidates were rejected above this share, from this many
+# candidates, is unusual (the sample runs of E11c rejected 3 to 25% of 60).
 REJECTION_SHARE_ALERT = 0.4
 REJECTION_MIN_CANDIDATES = 20
 # The longest error code a failure message quotes.
@@ -59,16 +85,16 @@ KIND_PARAMETERS: Mapping[str, tuple[str, ...]] = {
         "queries",
         "total",
     ),
-    # Level 7 (plan 2026-12-08, 6-7): an epoch published, one not published (reason: no_new, no new
-    # hypothesis; incomplete, an item without a vector), the first publication waiting for the
+    # The dreams (plan 2026-12-08, 6-7): an epoch published, one not published (reason: no_new, no
+    # new hypothesis; incomplete, an item without a vector), the first publication waiting for the
     # admin's review (the run and its review file), the saturation of the loop and the new safety
     # concerns of an epoch.
-    "l5_epoch_published": ("language", "epoch", "new", "population"),
-    "l5_epoch_rejected": ("language", "epoch", "reason"),
-    "l5_review_needed": ("language", "run", "file"),
-    "l5_saturated": ("language", "per_hour", "first_hour"),
-    "l5_safety_concern": ("language", "epoch", "count"),
-    # Level 7 found no KGE scores of the published level 6 run (plan 2026-12-15, P24).
+    "dreams_epoch_published": ("language", "epoch", "new", "population"),
+    "dreams_epoch_rejected": ("language", "epoch", "reason"),
+    "dreams_review_needed": ("language", "run", "file"),
+    "dreams_saturated": ("language", "per_hour", "first_hour"),
+    "dreams_safety_concern": ("language", "epoch", "count"),
+    # The dreams found no KGE scores of the published run of the links (plan 2026-12-15, P24).
     "kge_scores_missing": ("language", "run"),
 }
 
@@ -102,7 +128,7 @@ def render_notice(notice: AdminNotice, language: str) -> str:
         params.setdefault("total", LABELLED_QUERIES)
     if "level" in params:
         params["level_name"] = tr(
-            f"interface.learning_level_{int(params['level'])}", language=language
+            f"interface.learning_level_{LEVEL_KEYS[int(params['level'])]}", language=language
         )
     key = f"admin_notices.{notice.kind}"
     # `language` is tr's own keyword, so the knowledge language is the text parameter `lang`.

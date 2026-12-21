@@ -1,7 +1,7 @@
-"""The loop of level 7 (Flow): seeds drawn in batches, dreamed and structured in parallel slots, the
-tribunal, the dedup against the population, the placement and evolution matches, the bandit and the
-epochs' rotation. Built and run by scripts.knowledge_level_five.build_level_five, whose inputs, epochs
-and helpers it uses."""
+"""The loop of the dreams (Flow): seeds drawn in batches, dreamed and structured in parallel slots,
+the tribunal, the dedup against the population, the placement and evolution matches, the bandit and
+the epochs' rotation. Built and run by scripts.knowledge_dreams_build.build_dreams, whose inputs,
+epochs and helpers it uses."""
 
 from __future__ import annotations
 
@@ -17,13 +17,13 @@ from typing import Any
 
 import numpy as np
 
-from backend.ai import knowledge_l5 as l5
-from backend.ai import knowledge_l5_population as l5_population
-from backend.ai import knowledge_l5_tribunal as l5_tribunal
+from backend.ai import knowledge_dream_population as population
+from backend.ai import knowledge_dream_tribunal as tribunal
+from backend.ai import knowledge_dreams as dreams
 from backend.ai.knowledge_repository import KnowledgeRepository, NewItem
 from backend.ai.knowledge_text import sha256_text
 from backend.core.language import Language
-from scripts.knowledge_level_five import (
+from scripts.knowledge_dreams_build import (
     DREAM_PARALLEL,
     EMPTY,
     MAX_DREAM_CHARS,
@@ -47,7 +47,7 @@ from scripts.knowledge_level_five import (
 from scripts.knowledge_model import KnowledgeModel
 from scripts.knowledge_signals import BuildStopped, StopSignal
 
-logger = logging.getLogger("scripts.knowledge_level_five")
+logger = logging.getLogger("scripts.knowledge_dreams_build")
 
 # A seed or a match whose request still fails after the model's retries is dropped and counted;
 # this many failures in a row (no request succeeding between them) stop the loop (plan 2026-12-15,
@@ -59,13 +59,13 @@ MAX_REASON_CHARS = 300
 
 @dataclass
 class SeedResult:
-    seed: l5.Seed
-    arm: l5_population.Arm
+    seed: dreams.Seed
+    arm: population.Arm
     from_population: bool
     batch: int
     facts: list[dict[str, Any]]
     dream: str
-    structured: l5.Structured | None
+    structured: dreams.Structured | None
     vector: np.ndarray
     seconds: dict[str, float]
 
@@ -74,8 +74,8 @@ class SeedResult:
 class Match:
     """A pair of the tournament: its two orders run as two requests in parallel (P2)."""
 
-    first: l5_population.Member
-    second: l5_population.Member
+    first: population.Member
+    second: population.Member
     winners: list[str | None] = field(default_factory=lambda: [None, None])
     reasons: list[str] = field(default_factory=lambda: ["", ""])
     failed: bool = False
@@ -110,10 +110,10 @@ class Flow:
         self.stop = stop
         self.pool = ThreadPoolExecutor(DREAM_PARALLEL)
         self.inflight: dict[Future[Any], tuple[str, Any]] = {}
-        self.seeds: deque[tuple[l5.Seed, l5_population.Arm, bool, int]] = deque()
+        self.seeds: deque[tuple[dreams.Seed, population.Arm, bool, int]] = deque()
         self.judges: deque[tuple[int, int]] = deque()
         # D1: one check per written hypothesis, its passages already searched in this thread.
-        self.checks: deque[tuple[int, str, list[dict[str, Any]], list[l5.Window]]] = deque()
+        self.checks: deque[tuple[int, str, list[dict[str, Any]], list[dreams.Window]]] = deque()
         self.matches: dict[int, Match] = {}
         self.busy: set[int] = set()
         self.batch_left: dict[int, int] = {}
@@ -127,11 +127,11 @@ class Flow:
         self.match_ids = 0
         self.draining = False
         self.failures_in_row = 0
-        self.dream_system = l5.dream_prompt(language)
-        self.structure_system = l5.structure_prompt(language)
-        self.judge_system = l5.tournament_prompt(language)
-        self.judge_schema = l5_population.tournament_schema()
-        self.evidence_system = l5.evidence_prompt(language)
+        self.dream_system = dreams.dream_prompt(language)
+        self.structure_system = dreams.structure_prompt(language)
+        self.judge_system = dreams.tournament_prompt(language)
+        self.judge_schema = population.tournament_schema()
+        self.evidence_system = dreams.evidence_prompt(language)
 
     def shutdown(self) -> None:
         self.pool.shutdown(wait=False, cancel_futures=True)
@@ -147,12 +147,12 @@ class Flow:
             # model's server, so the loop ends in seconds; the process exits as stopped (130).
             if self.stop is not None and self.stop.requested():
                 self.abandon()
-                logger.info("knowledge_l5_flow_abandoned in_flight=%s", len(self.inflight))
+                logger.info("knowledge_dreams_flow_abandoned in_flight=%s", len(self.inflight))
                 close_epoch(self.repository, self.language, self.epoch, self.state)
                 raise BuildStopped()
             epoch_over = (
                 not self.epoch.sample
-                and time.monotonic() - self.epoch.started >= l5_population.EPOCH_SECONDS
+                and time.monotonic() - self.epoch.started >= population.EPOCH_SECONDS
             )
             if epoch_over and not self.draining:
                 # The epoch's last requests finish; the matches not started yet are dropped (the
@@ -209,30 +209,30 @@ class Flow:
 
     # --- the requests, in the pool's threads -------------------------------------------------
 
-    def _produce(self, item: tuple[l5.Seed, l5_population.Arm, bool, int]) -> SeedResult:
+    def _produce(self, item: tuple[dreams.Seed, population.Arm, bool, int]) -> SeedResult:
         seed, arm, from_population, batch = item
         started = time.monotonic()
-        facts = l5.numbered_facts(seed, self.inputs.edges_by_line, self.inputs.fact_sentences)
+        facts = dreams.numbered_facts(seed, self.inputs.edges_by_line, self.inputs.fact_sentences)
         text = self.dreamer.dream(
             self.dream_system,
-            l5.dream_user_message(seed, facts),
-            l5.dream_sampling(arm.temperature),
+            dreams.dream_user_message(seed, facts),
+            dreams.dream_sampling(arm.temperature),
         )
         dreamt = time.monotonic()
         seconds = {"dream": dreamt - started}
         if not text.strip():
             return SeedResult(seed, arm, from_population, batch, facts, text, None, EMPTY, seconds)
-        choices = l5.catalog_choices(text, seed, self.inputs.linker, self.language)
+        choices = dreams.catalog_choices(text, seed, self.inputs.linker, self.language)
         answer = self.model.complete(
             self.structure_system,
-            l5.structure_user_message(text, facts, choices),
-            l5.structure_schema(choices),
-            l5.STRUCTURE_TOKENS,
-            l5.validation_sampling(),
+            dreams.structure_user_message(text, facts, choices),
+            dreams.structure_schema(choices),
+            dreams.STRUCTURE_TOKENS,
+            dreams.validation_sampling(),
         )
         structured_at = time.monotonic()
         seconds["structure"] = structured_at - dreamt
-        structured = l5.parse_structured(
+        structured = dreams.parse_structured(
             answer.content, facts, self.inputs.resolver, self.language, choices
         )
         vector = EMPTY
@@ -251,10 +251,10 @@ class Flow:
         first, second = (match.first, match.second) if order == 0 else (match.second, match.first)
         answer = self.model.complete(
             self.judge_system,
-            l5_population.tournament_message(first, second),
+            population.tournament_message(first, second),
             self.judge_schema,
-            l5.JUDGE_TOKENS,
-            l5.validation_sampling(l5.JUDGE_THINKING_TOKENS),
+            dreams.JUDGE_TOKENS,
+            dreams.validation_sampling(dreams.JUDGE_THINKING_TOKENS),
         )
         parsed = _json(answer.content)
         winner = parsed.get("winner")
@@ -266,17 +266,17 @@ class Flow:
     # D1: the added links of one written hypothesis labelled against its passages, at temperature 0.
     # The passages were searched in the loop's thread (one connection); here only the model is asked.
     def _verify(
-        self, statement: str, links: list[dict[str, Any]], windows: list[l5.Window]
+        self, statement: str, links: list[dict[str, Any]], windows: list[dreams.Window]
     ) -> tuple[list[dict[str, Any]], float]:
         started = time.monotonic()
         answer = self.model.complete(
             self.evidence_system,
-            l5.evidence_user_message(statement, links, [w.text for w in windows]),
-            l5.evidence_schema(len(links)),
-            l5.EVIDENCE_TOKENS,
-            l5.validation_sampling(),
+            dreams.evidence_user_message(statement, links, [w.text for w in windows]),
+            dreams.evidence_schema(len(links)),
+            dreams.EVIDENCE_TOKENS,
+            dreams.validation_sampling(),
         )
-        return l5.parse_evidence(answer.content, links, windows), time.monotonic() - started
+        return dreams.parse_evidence(answer.content, links, windows), time.monotonic() - started
 
     # --- the results, in the loop's thread --------------------------------------------------
 
@@ -334,7 +334,7 @@ class Flow:
         self.epoch.counters[counter] = int(self.epoch.counters.get(counter) or 0) + 1
         self.failures_in_row += 1
         logger.warning(
-            "knowledge_l5_request_failed kind=%s in_row=%s error=%r",
+            "knowledge_dreams_request_failed kind=%s in_row=%s error=%r",
             counter,
             self.failures_in_row,
             error,
@@ -350,7 +350,7 @@ class Flow:
                 int(self.epoch.counters.get("evidence_unread") or 0) + 1
             )
             return
-        summary = l5.evidence_summary(entries)
+        summary = dreams.evidence_summary(entries)
         self.repository.update_item_attributes({item_id: summary})
         counters = self.epoch.counters
         counters["evidence_checked"] = int(counters.get("evidence_checked") or 0) + 1
@@ -363,16 +363,16 @@ class Flow:
 
     def _played(self, match_id: int, match: Match) -> None:
         forward, backward = str(match.winners[0]), str(match.winners[1])
-        score = l5_population.tournament_score(forward, backward)
+        score = population.tournament_score(forward, backward)
         # D3: whether the judge carries a signal; a match whose orders agree only on the position
         # is a draw by the score, and counted apart.
         _count(
             self.epoch.counters,
             "tournament_results",
-            l5_population.match_result(forward, backward),
+            population.match_result(forward, backward),
         )
         first, second = match.first, match.second
-        first.elo, second.elo = l5_population.elo_update(first.elo, second.elo, score)
+        first.elo, second.elo = population.elo_update(first.elo, second.elo, score)
         first.matches += 1
         second.matches += 1
         # P33: each member keeps the match (its opponent by key, both orders, its own score), so a
@@ -416,13 +416,13 @@ class Flow:
         if self.draining:
             return
         free = [m for m in self.state.members if m.working and m.item_id not in self.busy]
-        settled = l5_population.settle_members(self.state.members, free)
+        settled = population.settle_members(self.state.members, free)
         if settled:
             self.repository.update_item_attributes({m.item_id: member_patch(m) for m in settled})
             self.epoch.counters["tournament_settled"] = int(
                 self.epoch.counters.get("tournament_settled") or 0
             ) + len(settled)
-        for first, second in l5_population.tournament_pairs(
+        for first, second in population.tournament_pairs(
             free, self.rng, len(free), unplaced_only=True
         ):
             self.match_ids += 1
@@ -442,8 +442,8 @@ class Flow:
             self.batch_count = 0
             self.batch_excluded = set()
             self.batch_owed = deque(
-                l5_population.floor_strategies(
-                    counters.get("drawn_by_strategy") or {}, l5.SEED_BATCH
+                population.floor_strategies(
+                    counters.get("drawn_by_strategy") or {}, dreams.SEED_BATCH
                 )
             )
             self.batch_left[self.batches_drawn] = 0
@@ -471,7 +471,7 @@ class Flow:
             self.seeds.append((seed, arm, from_population, batch))
             self.batch_count += 1
             self.batch_left[batch] += 1
-        if drawn is None or self.batch_count >= l5.SEED_BATCH:
+        if drawn is None or self.batch_count >= dreams.SEED_BATCH:
             self.batch_open = False
             if self.batch_left.get(batch, 0) <= 0:
                 # Nothing of the batch is still running: it is done (or it drew nothing).
@@ -504,11 +504,11 @@ class Flow:
     def _iteration_done(self) -> None:
         counters = self.epoch.counters
         counters["iterations"] = int(counters["iterations"]) + 1
-        counters["pruned"] = int(counters["pruned"]) + l5_population.prune_population(
+        counters["pruned"] = int(counters["pruned"]) + population.prune_population(
             [m for m in self.state.members if m.item_id not in self.busy]
         )
         population_counters(counters, self.state)
-        counters["saturation"] = l5_population.saturation(
+        counters["saturation"] = population.saturation(
             self.state.new_times, self.state.started, time.time()
         )
         self.repository.progress(self.epoch.run_id, self.epoch.units_done, counters)
@@ -545,7 +545,7 @@ class Flow:
             for c in structured.condition_keys
             if c and c.startswith("condition:")
         ]
-        verdict = l5_tribunal.tribunal(
+        verdict = tribunal.tribunal(
             structured,
             inputs.graph,
             cited,
@@ -553,12 +553,12 @@ class Flow:
             inputs.terms_of,
             inputs.helpers_of,
             inputs.rules_by_target,
-            inputs.l4_pairs,
+            inputs.link_pairs,
             inputs.kge,
             pair_windows(inputs, pairs),
             inputs.names,
         )
-        flags = l5_tribunal.safety_flags(structured, inputs.warnings_of, inputs.names)
+        flags = tribunal.safety_flags(structured, inputs.warnings_of, inputs.names)
         _count(counters, "tribunal_states", verdict.state)
         if verdict.state == "plausible":
             _count(counters, "plausible_by_strategy", seed.strategy)
@@ -573,10 +573,10 @@ class Flow:
             counters["duplicates_merged"] = int(counters["duplicates_merged"]) + 1
             return False
         # The bandit's reward (C5): a new plausible hypothesis whose product-condition pair is
-        # neither a level-6 item nor one the archive already holds.
+        # neither an item of the links nor one the archive already holds.
         new_pair = any(pair not in self.state.pairs for pair in verdict.pairs)
-        success = verdict.state == "plausible" and not verdict.in_l4 and new_pair
-        member = l5_population.Member(
+        success = verdict.state == "plausible" and not verdict.in_links and new_pair
+        member = population.Member(
             item_id=0,
             kind=structured.kind,
             statement=structured.statement,
@@ -587,7 +587,7 @@ class Flow:
             vector=result.vector,
             usable=structured.usable,
         )
-        links = l5.new_links(structured)
+        links = dreams.new_links(structured)
         windows = self._evidence(links, result.vector)
         started = time.monotonic()
         self._write(result, structured, verdict, flags, member, windows)
@@ -604,7 +604,7 @@ class Flow:
     # D1: the passages for the check, searched here because the repository has one connection,
     # before the hypothesis is written: its questions take them as sources (D5). A hypothesis that
     # added no link has none.
-    def _evidence(self, links: list[dict[str, Any]], vector: np.ndarray) -> list[l5.Window]:
+    def _evidence(self, links: list[dict[str, Any]], vector: np.ndarray) -> list[dreams.Window]:
         if not links:
             return []
         started = time.monotonic()
@@ -620,10 +620,10 @@ class Flow:
     # or one no passage comes near, is not checked: there would be nothing to label it against.
     def _queue_check(
         self,
-        member: l5_population.Member,
-        structured: l5.Structured,
+        member: population.Member,
+        structured: dreams.Structured,
         links: list[dict[str, Any]],
-        windows: list[l5.Window],
+        windows: list[dreams.Window],
     ) -> None:
         if not links or not windows or self.draining:
             return
@@ -634,11 +634,11 @@ class Flow:
     def _write(
         self,
         result: SeedResult,
-        structured: l5.Structured,
-        verdict: l5_tribunal.Verdict,
+        structured: dreams.Structured,
+        verdict: tribunal.Verdict,
         flags: list[dict[str, str]],
-        member: l5_population.Member,
-        windows: list[l5.Window],
+        member: population.Member,
+        windows: list[dreams.Window],
     ) -> None:
         epoch, inputs, repository = self.epoch, self.inputs, self.repository
         attributes, input_sha, subject, fact_ids = _item_parts(
@@ -649,7 +649,7 @@ class Flow:
                 "temperature": result.arm.temperature,
                 "seen": 1,
                 "safety_flag": flags,
-                "dream": l5.uncited(result.dream).strip()[:MAX_DREAM_CHARS],
+                "dream": dreams.uncited(result.dream).strip()[:MAX_DREAM_CHARS],
                 **member_patch(member),
             },
         )
@@ -709,10 +709,10 @@ def _draw(
     seed_id: str,
     excluded: set[str],
     owed: deque[str],
-) -> tuple[l5.Seed, l5_population.Arm, bool] | None:
+) -> tuple[dreams.Seed, population.Arm, bool] | None:
     """One seed of the batch (P32): a bandit arm (strategy x temperature), after the seeds the
     batch's exploration floor still owes (C5, `owed`, consumed here); `mutate` and `crossover` take
-    the placed population's best when it has them (plan 5.5), else the level-6 items. A strategy
+    the placed population's best when it has them (plan 5.5), else the items of the links. A strategy
     that gives no seed joins `excluded` and is not drawn again in the batch. None when no strategy
     gives one."""
     # Each failure excludes one more strategy, so the loop ends.
@@ -723,21 +723,19 @@ def _draw(
             forced = strategy if strategy not in excluded else None
         candidates = [
             arm
-            for arm in l5_population.arms()
+            for arm in population.arms()
             if arm.strategy not in excluded and (forced is None or arm.strategy == forced)
         ]
         if not candidates:
             return None
         arm = state.bandit.draw(candidates, rng)
-        seed: l5.Seed | None = None
+        seed: dreams.Seed | None = None
         from_population = False
         if arm.strategy in ("mutate", "crossover"):
-            seed = l5_population.population_seed(
-                arm.strategy, state.members, inputs.seed_inputs, rng
-            )
+            seed = population.population_seed(arm.strategy, state.members, inputs.seed_inputs, rng)
             from_population = seed is not None
         if seed is None:
-            seed = l5.draw_seed(inputs.seed_inputs, rng, arm.strategy, state.product_counts)
+            seed = dreams.draw_seed(inputs.seed_inputs, rng, arm.strategy, state.product_counts)
         if seed is None:
             excluded.add(arm.strategy)
             continue
@@ -753,11 +751,11 @@ def _draw(
 
 
 # What a new hypothesis is written with: its attributes (the tribunal's signals, recorded for the
-# stricter validation to come, D11: none refused it), its input hash, subject and level-3 facts.
+# stricter validation to come, D11: none refused it), its input hash, subject and facts.
 def _item_parts(
-    seed: l5.Seed,
-    structured: l5.Structured,
-    verdict: l5_tribunal.Verdict,
+    seed: dreams.Seed,
+    structured: dreams.Structured,
+    verdict: tribunal.Verdict,
     extra: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], str, str | None, list[int]]:
     fact_ids = sorted({fid for fid in verdict.anchoring.fact_ids if fid is not None})
@@ -768,7 +766,7 @@ def _item_parts(
         "tribunal": verdict.state,
         "contradicted": verdict.contradicted,
         "rediscovered": verdict.rediscovered,
-        "in_l4": verdict.in_l4,
+        "in_links": verdict.in_links,
         "kge_top": verdict.kge_top,
         "lbd": verdict.lbd,
         "juxtaposed": verdict.juxtaposed,
@@ -787,7 +785,11 @@ def _item_parts(
         "links": list(structured.links),
         "anchored": list(verdict.anchoring.anchored),
         "questions": list(structured.questions),
-        "votes": {"l2": verdict.votes.l2, "l3": verdict.votes.l3, "l4": verdict.votes.l4},
+        "votes": {
+            "dossier": verdict.votes.dossier,
+            "rule": verdict.votes.rule,
+            "links": verdict.votes.links,
+        },
         "a_key": products[0] if products else None,
         "c_key": conditions[0] if conditions else None,
         # The catalog keys the chat filters a level by (knowledge_view: attributes.keys).

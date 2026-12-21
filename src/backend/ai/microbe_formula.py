@@ -4,11 +4,11 @@ viruses (pairs scored 5 or less do not count), each chosen substance listing all
 acts against and coming in the order of its index BACT x NOTA, and for each substance the products that
 hold most of it. The anticancer and the anti-inflammatory
 formulas (plan 2026-12-19-formule-antiinflamatoare-si-anticancerigena.md) are the same computation
-over the target conditions of the catalog and level 9's pass per condition.
+over the target conditions of the catalog and the microbes level's pass per condition.
 
 The administrator's alone (the caller refuses everyone else). It asks no model and stores nothing: it
-reads the published levels 8 and 9 and computes. Everything it says is a model's knowledge, never
-evidence, and the answer is labelled so where it is shown.
+reads the published substances and microbes and computes. Everything it says is a model's
+knowledge, never evidence, and the answer is labelled so where it is shown.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ from backend.core.language import current_language
 KINDS = ("bacterium", "fungus", "virus")
 # The formulas over catalog conditions instead of microorganisms (plan
 # 2026-12-19-formule-antiinflamatoare-si-anticancerigena.md): the targets are the reviewed list of
-# migration 107 and the links those of level 9's pass per condition.
+# migration 107 and the links those of the microbes level's pass per condition.
 CONDITION_KINDS = ("cancer", "inflammation")
 # A substance enters only when it acts against at least this many microorganisms of the kind (the
 # user, 2026-12-19: 2; 2026-12-20: 3, in every formula). A microorganism only narrower substances act
@@ -53,8 +53,8 @@ PRODUCTS = 3
 # The search for the shortest lists gives up after this many steps; the greedy list answers then.
 SEARCH_STEPS = 200_000
 
-# Microorganism -> substance key -> the score of level 9 (the potency of the isolated substance
-# against that microorganism: the higher, the less of it is needed).
+# Microorganism -> substance key -> the score of the microbes level (the potency of the isolated
+# substance against that microorganism: the higher, the less of it is needed).
 Scores = Mapping[int, Mapping[str, int]]
 
 
@@ -208,8 +208,8 @@ def _empty(kind: str, catalog: int, with_data: int) -> MicrobeFormula:
     }
 
 
-# The formula of one kind for all its catalog, from the published levels 8 and 9. Those without
-# data stay in the count and are said by name, in alphabetical order.
+# The formula of one kind for all its catalog, from the published substances and microbes. Those
+# without data stay in the count and are said by name, in alphabetical order.
 def microbe_formula(kind: str) -> MicrobeFormula:
     if kind not in KINDS and kind not in CONDITION_KINDS:
         raise ValueError("INVALID_MICROBE_KIND")
@@ -230,7 +230,7 @@ def microbe_formula(kind: str) -> MicrobeFormula:
         if run_id is None or substances_run_id is None:
             return {**_empty(kind, len(catalog), 0), "status": "not_built"}
         if kind in CONDITION_KINDS:
-            # A level 9 run from before the pass per condition asked about no condition.
+            # A microbes run from before the pass per condition asked about no condition.
             if (
                 connection.execute(
                     "SELECT 1 FROM condition_substance_subjects WHERE run_id = %s AND kind = %s "

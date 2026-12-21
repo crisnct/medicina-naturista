@@ -18,7 +18,7 @@ class OperationCancelled(Exception):
 
 class OperationTimedOut(OperationCancelled):
     """The operation's time budget ran out: a cancellation everywhere, except where a stop and a
-    timeout must read differently (levels 1 and 2 record it as a failure, plan 2026-12-15, P5)."""
+    timeout must read differently (the rankings and the safety lists record it as a failure, plan 2026-12-15, P5)."""
 
 
 class LocalModelBusy(Exception):

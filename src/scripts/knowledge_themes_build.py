@@ -1,19 +1,19 @@
-"""Level 5 of the multilevel knowledge: the themes of the published level 4 condition dossiers, with
-the patterns and gaps counted over them, and the rules mined from the level-3 graph.
+"""The themes level of the multilevel knowledge: the themes of the published condition dossiers,
+with the patterns and gaps counted over them, and the rules mined from the facts' graph.
 
-Started by scripts.build_knowledge --level 5 (from the learning popup through the LLM host agent).
-It reads the published level 4 dossiers once, groups the condition dossiers that have sources
-(knowledge_themes, which needs scikit-learn on the host) and refuses a grouping that misses its
-gates, has KNOWLEDGE_L5_MODEL write each theme's title (knowledge_l3: the level-3 machinery of
-parallel requests, strict JSON, cache, lazy server start and the stop file) and asks once more for
-a refused or repeated one, writes each theme with its members' sources and its centroid as its
-vector, mines the rules from the graph of the level 3 that level 4 was built on (knowledge_rules,
-plan 5.2; their hidden-pairs recall goes into the counters), counts the patterns and gaps
-(knowledge_theme_patterns, the rules of a theme among them) and publishes the language's run
-atomically; only the themes have a vector, since nothing reads the others'. A stopped run
-continues on the next start with the themes it has not written; a run built on another published
-level 4 is not continued, and a published level 5 whose model, prompt, level 4 and index are
-unchanged is skipped (plan 5.3). A sample run also lists RULES_REVIEWED rules at random for the
+Started by scripts.build_knowledge for the themes level (from the administration page through the
+LLM host agent). It reads the published dossiers once, groups the condition dossiers that have
+sources (knowledge_themes, which needs scikit-learn on the host) and refuses a grouping that misses
+its gates, has KNOWLEDGE_THEMES_MODEL write each theme's title (knowledge_theme_names: the facts'
+machinery of parallel requests, strict JSON, cache, lazy server start and the stop file) and asks
+once more for a refused or repeated one, writes each theme with its members' sources and its
+centroid as its vector, mines the rules from the graph of the facts the dossiers were built on
+(knowledge_rules, plan 5.2; their hidden-pairs recall goes into the counters), counts the patterns
+and gaps (knowledge_theme_patterns, the rules of a theme among them) and publishes the language's
+run atomically; only the themes have a vector, since nothing reads the others'. A stopped run
+continues on the next start with the themes it has not written; a run built on other published
+dossiers is not continued, and published themes whose model, prompt, dossiers and index are
+unchanged are skipped (plan 5.3). A sample run also lists RULES_REVIEWED rules at random for the
 admin's verdict (plan 5.2, the gate of E10b).
 """
 
@@ -35,7 +35,16 @@ import numpy as np
 
 from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_dossier_body import render_text
-from backend.ai.knowledge_l3 import (
+from backend.ai.knowledge_repository import KnowledgeRepository, NewItem
+from backend.ai.knowledge_rules import (
+    Rule,
+    holdout_recall,
+    mine_rules,
+    rule_edges,
+    stated_uses,
+)
+from backend.ai.knowledge_text import request_key, sha256_text
+from backend.ai.knowledge_theme_names import (
     GROUPING_OPTIONS,
     KEYWORD_COUNT,
     LINKED_SHOWN,
@@ -53,15 +62,6 @@ from backend.ai.knowledge_l3 import (
     title_key,
     user_message,
 )
-from backend.ai.knowledge_repository import KnowledgeRepository, NewItem
-from backend.ai.knowledge_rules import (
-    Rule,
-    holdout_recall,
-    mine_rules,
-    rule_edges,
-    stated_uses,
-)
-from backend.ai.knowledge_text import request_key, sha256_text
 from backend.ai.knowledge_theme_patterns import Finding, ThemeView, findings, rule_text
 from backend.ai.knowledge_themes import (
     THEMED,
@@ -497,7 +497,7 @@ def write_review(
     REVIEW_DIR.mkdir(parents=True, exist_ok=True)
     path = REVIEW_DIR / f"{language}-run{run_id}.md"
     lines = [
-        f"# Level 5 sample, {language}, run {run_id}",
+        f"# Themes sample, {language}, run {run_id}",
         "",
         "```json",
         json.dumps(counters, ensure_ascii=False, indent=1, sort_keys=True),
@@ -549,25 +549,25 @@ def build_themes(
     stop: StopSignal | None = None,
     size: int | None = None,
 ) -> dict[str, Any]:
-    choice = settings.knowledge_l5_model
+    choice = settings.knowledge_themes_model
     prompt_sha = prompt_sha256(language)
     naming_sha = naming_sha256(language)
-    level_two = repository.active_run(language, DOSSIERS_LEVEL)
-    if level_two is None:
+    dossiers_run = repository.active_run(language, DOSSIERS_LEVEL)
+    if dossiers_run is None:
         raise RuntimeError(
-            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 4 of {language} is not published"
+            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: the dossiers of {language} are not published"
         )
-    # The rules read the graph of the level 3 that level 4 was built on, so the chain holds even
-    # while a newer level 3 is published and level 4 is not yet rebuilt on it.
-    level_one = level_two.counters.get("l1_run_id")
-    if not isinstance(level_one, (int, str)) or not str(level_one).isdigit():
+    # The rules read the graph of the facts the dossiers were built on, so the chain holds even
+    # while newer facts are published and the dossiers are not yet rebuilt on them.
+    facts_run_id = dossiers_run.counters.get("facts_run_id")
+    if not isinstance(facts_run_id, (int, str)) or not str(facts_run_id).isdigit():
         raise RuntimeError(
-            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 4 of {language} names no level 3 run"
+            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: the dossiers of {language} name no facts run"
         )
     snapshot = repository.index_snapshot(language)
     generations = {
-        "l1_run_id": int(level_one),
-        "l2_run_id": level_two.run_id,
+        "facts_run_id": int(facts_run_id),
+        "dossiers_run_id": dossiers_run.run_id,
         "index_generation": snapshot.index_generation,
     }
     active = repository.active_run(language, LEVEL)
@@ -576,9 +576,9 @@ def build_themes(
         repository.delete_sample_runs(language, LEVEL)
     else:
         run = repository.resumable_run(language, LEVEL, choice, prompt_sha, size)
-        if run is not None and run.counters.get("l2_run_id") != level_two.run_id:
+        if run is not None and run.counters.get("dossiers_run_id") != dossiers_run.run_id:
             logger.info(
-                "knowledge_not_resumed language=%s run=%s (other level 4)", language, run.run_id
+                "knowledge_not_resumed language=%s run=%s (other dossiers)", language, run.run_id
             )
             run = None
         if (
@@ -626,7 +626,7 @@ def build_themes(
     try:
         started = time.monotonic()
         prepared("dossiers")
-        dossiers = repository.theme_dossiers(level_two.run_id)
+        dossiers = repository.theme_dossiers(dossiers_run.run_id)
         links = symmetric_links(dossiers)
         conditions_read = [dossier for dossier in dossiers if dossier.grouping == THEMED]
         # A condition no source names (a catalog entry only) has nothing to say in a theme or in a
@@ -634,7 +634,7 @@ def build_themes(
         members = [dossier for dossier in conditions_read if dossier.sources]
         counters["undocumented"] = len(conditions_read) - len(members)
         # The grouping vectors: each condition's name embedded with the index model (plan 5.3; the
-        # stored level 4 vectors mix summaries with the start of a template), cached by model and
+        # stored dossier vectors mix summaries with the start of a template), cached by model and
         # text so that a run groups the same names alike (review D12). The vector server starts
         # first, so the step shows none done for its first minute.
         prepared("names", 0, len(members))
@@ -717,12 +717,12 @@ def build_themes(
         counters["phase"] = "rules"
         repository.progress(run_id, build.units_done, counters)
         began = mark = time.monotonic()
-        edges = rule_edges(repository.product_edges(int(level_one)))
+        edges = rule_edges(repository.product_edges(int(facts_run_id)))
         rules = mine_rules(edges)
         stated = stated_uses(
             [
-                *repository.graph_edges(int(level_one), "property:%"),
-                *repository.graph_edges(int(level_one), "constituent:%"),
+                *repository.graph_edges(int(facts_run_id), "property:%"),
+                *repository.graph_edges(int(facts_run_id), "constituent:%"),
             ]
         )
         counters["rules_mining_seconds"] = round(time.monotonic() - mark, 1)

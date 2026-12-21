@@ -1,4 +1,4 @@
-"""Read only: the reference species level 1 attributes each shared Romanian product name to.
+"""Read only: the reference species the rankings attribute each shared Romanian product name to.
 
     python -m scripts.list_reference_species
 

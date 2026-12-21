@@ -1,5 +1,5 @@
-"""Romanian word normalization for levels 3-7, defined once (plan C9): diacritics, word roots, the
-forms a catalog name may take in a text, finding a name's words by their first letters, and the
+"""Romanian word normalization for the levels built from the corpus, defined once (plan C9):
+diacritics, word roots, the forms a catalog name may take in a text, finding a name's words by their first letters, and the
 hashes of the model caches."""
 
 from __future__ import annotations

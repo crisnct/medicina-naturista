@@ -1,5 +1,6 @@
-"""What the builds of levels 3-6 share while they run (plan C13): the stop, the speed the popup's
-time left reads, the progress of the preparation and the windows of level 0 kept on disk."""
+"""What the builds of the facts, dossiers, themes and links share while they run (plan C13): the
+stop, the speed the page's time left reads, the progress of the preparation and the index windows
+kept on disk."""
 
 from __future__ import annotations
 
@@ -70,7 +71,7 @@ class UnitSpeed:
     the model's hours, not an average of both."""
 
     counters: dict[str, Any]
-    # Whether each sample is counted in `speed_samples` (level 3).
+    # Whether each sample is counted in `speed_samples` (the facts).
     count_samples: bool = False
     model_units: int = 0
     # When the first sample started, None before the model served.
@@ -166,12 +167,12 @@ class Preparing:
         return lambda done, total: self(name, done, total)
 
 
-# The windows of level 0 that name a product and a condition (knowledge_lbd.named_windows) took an
+# The index windows that name a product and a condition (knowledge_lbd.named_windows) took an
 # hour on 23,000 fragments once the names were also found by their first letters (plan P22), at
-# every start of levels 6 and 7. A start whose fragments, catalog and code are the same reads them
-# from here instead. Bump WINDOWS_VERSION whenever a change alters what named_windows finds:
-# knowledge_lbd (named_windows, _PrefixNames), knowledge_facts.split_windows,
-# knowledge_l4_validation (mentions, normalized, MIN_SHORT_FORM), knowledge_text's letter limits or
+# every start of the links and the dreams. A start whose fragments, catalog and code are the same
+# reads them from here instead. Bump WINDOWS_VERSION whenever a change alters what named_windows
+# finds: knowledge_lbd (named_windows, _PrefixNames), knowledge_facts.split_windows,
+# knowledge_link_validation (mentions, normalized, MIN_SHORT_FORM), knowledge_text's letter limits or
 # the linker's terms_in. Comments and refactors need none.
 WINDOWS_VERSION = 1
 WINDOWS_CACHE_DIR = Path(__file__).resolve().parents[2] / "var" / "windows"

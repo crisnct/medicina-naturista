@@ -35,7 +35,18 @@ from backend.core.herb_categories import (
     TopProperty,
 )
 from backend.core.language import current_language, read_prompt
-from backend.core.learning import MICROBES_LEVEL
+from backend.core.learning import (
+    DOSSIERS_LEVEL,
+    DREAMS_LEVEL,
+    FACTS_LEVEL,
+    INDEX_LEVEL,
+    LINKS_LEVEL,
+    MICROBES_LEVEL,
+    POSITIVE_LEVEL,
+    SAFETY_LEVEL,
+    SUBSTANCES_LEVEL,
+    THEMES_LEVEL,
+)
 from backend.core.source_scope import restricted
 
 logger = logging.getLogger("naturist.classification")
@@ -53,17 +64,19 @@ class MessageClassification(BaseModel):
     top_category: HerbCategory | None = None
     top_condition: str | None = Field(default=None, min_length=1, max_length=240)
     top_clarification: TopClarification | None = None
-    # A top by the products' bioactive substances with this activity (level 8); never the model's
-    # decision, only explicit_herb_top's.
+    # A top by the products' bioactive substances with this activity (the substances level); never
+    # the model's decision, only explicit_herb_top's.
     top_property: TopProperty | None = None
-    # A top by the content of one named substance (level 8), as the message wrote it; the answer
-    # looks it up in the published run. Never the model's decision, only explicit_herb_top's.
+    # A top by the content of one named substance (the substances level), as the message wrote it;
+    # the answer looks it up in the published run. Never the model's decision, only
+    # explicit_herb_top's.
     top_substance: str | None = Field(default=None, min_length=1, max_length=80)
-    # The top of the active substances by how many products hold them (level 8); True or None.
+    # The top of the active substances by how many products hold them (the substances level); True
+    # or None.
     top_active_substances: bool | None = None
-    # A top of the substances by their score against one named microorganism (level 9), as the
-    # message wrote it; the answer looks it up in the catalog. Never the model's decision, only
-    # explicit_herb_top's, and only for the administrator.
+    # A top of the substances by their score against one named microorganism (the microbes level),
+    # as the message wrote it; the answer looks it up in the catalog. Never the model's decision,
+    # only explicit_herb_top's, and only for the administrator.
     top_microbe: str | None = Field(default=None, min_length=1, max_length=120)
     # The bacteria one named bacteriophage attacks ("ce bacterii ataca Escherichia phage T4"), as the
     # message wrote it; the answer looks it up in the catalog. Never the model's decision, only
@@ -153,8 +166,27 @@ class KnowledgeRequest:
     subject: str | None = None
 
 
+# The levels by the names a message may call them, in either language (normalized: no diacritics).
+_LEVEL_NAMES = {
+    **dict.fromkeys(("index", "indexul", "indexului"), INDEX_LEVEL),
+    **dict.fromkeys(("clasamente", "clasamentele", "clasamentelor", "rankings"), POSITIVE_LEVEL),
+    **dict.fromkeys(("siguranta", "sigurantei", "safety"), SAFETY_LEVEL),
+    **dict.fromkeys(("substante", "substantele", "substantelor", "substances"), SUBSTANCES_LEVEL),
+    **dict.fromkeys(
+        ("microorganisme", "microorganismele", "microorganismelor", "microorganisms", "microbes"),
+        MICROBES_LEVEL,
+    ),
+    **dict.fromkeys(("fapte", "faptele", "faptelor", "facts"), FACTS_LEVEL),
+    **dict.fromkeys(("dosare", "dosarele", "dosarelor", "dossiers"), DOSSIERS_LEVEL),
+    **dict.fromkeys(("teme", "temele", "temelor", "themes"), THEMES_LEVEL),
+    **dict.fromkeys(("conexiuni", "conexiunile", "conexiunilor", "links"), LINKS_LEVEL),
+    **dict.fromkeys(("vise", "visele", "viselor", "dreams"), DREAMS_LEVEL),
+}
+_NAMES = "|".join(sorted(_LEVEL_NAMES, key=len, reverse=True))
+
 # The whole message must be the request, so a health message mentioning a vertebra ("durere la
-# nivelul L6") or a number never becomes one; a bare "L3" needs the word for knowledge or level.
+# nivelul L6") or a number never becomes one; a bare "L3" or a bare name needs the word for
+# knowledge or level.
 _KNOWLEDGE_PATTERNS = (
     re.compile(
         r"(?:(?:te|va) rog )?"
@@ -162,33 +194,42 @@ _KNOWLEDGE_PATTERNS = (
         r"|doresc|vreau sa vad) )?"
         r"(?:(?:toate )?(?P<knowledge>cunostintele|cunostinte)"
         r"(?: (?:de pe|de la|din|pe|la|de))? )?"
-        r"(?:(?P<word>nivelul|nivelului|nivel|level) l?(?P<level>[0-9])|l(?P<short>[0-9]))"
+        r"(?:(?P<word>nivelul|nivelului|nivel|level) (?:l?(?P<level>[0-9])|(?P<name>"
+        + _NAMES
+        + r"))"
+        r"|l(?P<short>[0-9])|(?P<bare>" + _NAMES + r"))"
         r"(?: (?:despre|pentru|legate de|privind|cu privire la) (?P<subject>.+))?"
     ),
     re.compile(
         r"(?:please )?"
         r"(?:(?:show me|give me|show|list|display|i want|i d like) )?"
         r"(?:(?:all )?(?:the )?(?P<knowledge>knowledge)(?: (?:on|from|at|of|in))?(?: the)? )?"
-        r"(?:(?P<word>level) l?(?P<level>[0-9])|l(?P<short>[0-9]))(?: knowledge)?"
+        r"(?:(?P<word>level) (?:l?(?P<level>[0-9])|(?P<name>" + _NAMES + r"))"
+        r"|(?:the )?(?P<named>" + _NAMES + r") (?P<word_after>level)"
+        r"|l(?P<short>[0-9])|(?P<bare>" + _NAMES + r"))(?: knowledge)?"
         r"(?: (?:about|on|for|regarding|related to) (?P<subject>.+))?"
     ),
 )
 
 
-# "Da-mi cunostintele de pe nivelul L3 despre gastrita" or "knowledge level 4": the level 0-9 and
-# the optional subject, read locally in either language, without the model. Level 9 (the
-# microorganisms of the substances) is the administrator's: for everyone else the message is no
-# request and goes on as before.
+# "Da-mi cunostintele de pe nivelul fapte despre gastrita", "nivelul L5" or "knowledge level 4":
+# the level, by its name or its number, and the optional subject, read locally in either language,
+# without the model. The microbes (the microorganisms of the substances) are the administrator's:
+# for everyone else the message is no request and goes on as before.
 def explicit_knowledge_request(message: str) -> KnowledgeRequest | None:
     normalized = _normalize(message)
     for pattern in _KNOWLEDGE_PATTERNS:
         match = pattern.fullmatch(normalized)
-        if match is None or not (match["knowledge"] or match["word"]):
+        if match is None:
             continue
-        level = int(match["level"] or match["short"])
+        groups = match.groupdict()
+        if not (groups["knowledge"] or groups["word"] or groups.get("word_after")):
+            continue
+        name = groups["name"] or groups.get("named") or groups["bare"]
+        level = _LEVEL_NAMES[name] if name else int(groups["level"] or groups["short"])
         if level == MICROBES_LEVEL and restricted():
             return None
-        return KnowledgeRequest(level, match["subject"] or None)
+        return KnowledgeRequest(level, groups["subject"] or None)
     return None
 
 
@@ -449,8 +490,9 @@ def _top_activity(domain: str) -> TopProperty | None:
 
 # "Top 10 substante active impotriva Staphylococcus aureus", "top 5 bioactive substances against
 # Candida albicans": the substances ranked by their score against the microorganism that follows,
-# for the administrator alone (level 9, decision D5). Normalized text, so no diacritics. The name
-# is looked up in the microorganism catalog later (no catalog I/O here); no model decides it.
+# for the administrator alone (the microbes level, decision D5). Normalized text, so no
+# diacritics. The name is looked up in the microorganism catalog later (no catalog I/O here); no
+# model decides it.
 _TOP_MICROBE = re.compile(
     r"(?:(?:te|va) rog )?(?:(?:da mi|arata mi|vreau|doresc|as vrea|show me|give me|i want) )?"
     r"(?:top(?:ul)?|primele|best)(?:\s+(?P<count>\d+))?\s+"

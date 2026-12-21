@@ -52,7 +52,7 @@ class SettingsTests(unittest.TestCase):
         )
         association = Settings.from_env(
             {
-                "KNOWLEDGE_L1_MODEL": "ollama-qwen3.5:4b",
+                "KNOWLEDGE_RANKINGS_MODEL": "ollama-qwen3.5:4b",
                 "HERB_ASSOCIATION_AI_MAX_PAIRS": "3",
                 "HERB_ASSOCIATION_AI_MAX_PASSAGE_CHARS": "800",
                 "HERB_SAFETY_AI_MAX_REQUESTS": "25",

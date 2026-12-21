@@ -1,8 +1,8 @@
-"""The JSON body of a level 4 dossier (knowledge_items.body) and its text for reading and embedding.
+"""The JSON body of a dossier (knowledge_items.body) and its text for reading and embedding.
 
 Pure functions. A dossier's body is one JSON object (FORMAT): its kind and title, the model's
 summary with its citations, the computed sections, the counts line and, in a product's dossier, the
-root list of the fragments its facts cite. A section holds nodes; a node is an L3 fact (its id,
+root list of the fragments its facts cite. A section holds nodes; a node is a fact (its id,
 statement, qualifiers and the count of its documents, or in a product's dossier the ids of its
 fragments in the root list), a recommending or mentioning sentence of a fragment (its hash and
 span), or a text, each with optional child nodes. A root fragment is its place in the index,
@@ -29,7 +29,7 @@ FORMAT = "dossier/1"
 # What a dossier's vector is made of (embedding_text()); a run stores it in its counters, and the
 # vectors of a run with another version are never reused. 1: the first window of the text; 2: the
 # title and the summary's sentences, the first window only without a summary (2026-12-01); 3: a
-# condition's names and the facts of what it causes and is, whatever its summary (plan L4 F7).
+# condition's names and the facts of what it causes and is, whatever its summary (the dossiers' plan, F7).
 EMBEDDING_TEXT_VERSION = 3
 # The "about the condition" groups in a condition's vector, in order: its symptoms describe it the
 # way a message without its name does.
@@ -43,7 +43,7 @@ SAFETY_PARTS = frozenset(
 )
 Node = dict[str, Any]
 Section = dict[str, Any]
-# The L3 qualifiers a fact node keeps, with the label of each in the text.
+# The facts' qualifiers a fact node keeps, with the label of each in the text.
 QUALIFIER_LABELS = (
     ("plant_part", "part"),
     ("preparation_form", "form"),
@@ -170,7 +170,7 @@ def node_text(
     return str(node.get("text") or "")
 
 
-# Nodes whose text was already shown at the same place (a statement level 3 filed twice) show once.
+# Nodes whose text was already shown at the same place (a statement the facts filed twice) show once.
 def unique_nodes(nodes: Iterable[Node]) -> list[Node]:
     seen: set[str] = set()
     kept = []
@@ -267,7 +267,7 @@ _SAFETY_PARTS = frozenset({"avoid", "safety", "disagreements"})
 
 class VisibleSources(NamedTuple):
     """Outside the full source scope: the hashes of a dossier's fragments from visible sources and
-    the level 3 facts with at least one such source."""
+    the facts with at least one such source."""
 
     fragments: Collection[str]
     facts: Collection[int]
@@ -285,7 +285,7 @@ def _facts(value: Any) -> Iterable[int]:
 
 
 def cited_facts(body: str) -> set[int]:
-    """Every level 3 fact a dossier lists, or cites in its summary."""
+    """Every fact a dossier lists, or cites in its summary."""
     data = parse(body) or {}
     cited = {
         int(fact)

@@ -1,19 +1,21 @@
-"""Level 7 of the multilevel knowledge: the dream loop (plans
+"""The dreams level of the multilevel knowledge: the dream loop (plans
 aiPlans/2026-12-08-nivelul-l5-visare-si-tribunal.md, stages F2-F3, and
 aiPlans/2026-12-12-imbunatatiri-l7-ipoteze-libere.md).
 
-Started by scripts.build_knowledge --level 7, only on levels 3-6 that agree (the active level 6 built
-on the active levels 3-5). It reads them, then runs a continuous flow over DREAM_PARALLEL slots:
+Started by scripts.build_knowledge for the dreams level, only on published facts, dossiers, themes
+and links that agree (the active links built on the active facts, dossiers and themes). It reads
+them, then runs a continuous flow over DREAM_PARALLEL slots:
 seeds (a bandit arm, strategy x temperature, per slot, every strategy kept above
 EXPLORATION_FLOOR; `mutate` and `crossover` from the placed population's best) are dreamt freely
 with thinking, each fact under its own source sentence (D2), as a plain chat call with no schema,
 then structured by a second call that names catalog entries
-from a closed list, and recorded with the tribunal's signals (knowledge_l5). Validation is relaxed
+from a closed list, and recorded with the tribunal's signals (knowledge_dreams). Validation is relaxed
 (D11): every usable structured hypothesis that is not a near duplicate of anything written since the
 last reset is written, with the signals as attributes. Tournament matches (the two orders of a pair
 in parallel) share the slots: every new hypothesis plays PLACEMENT_MATCHES before it can be cut
 from the working population, against unplaced ones only, and a placed one plays no more (X4). The
-questions' vectors are computed in the background on the CPU. An epoch is a level-7 run; it closes
+questions' vectors are computed in the background on the CPU. An epoch is a run of the dreams; it
+closes
 after EPOCH_HOURS and carries everything since the last reset into the next (H2). A --sample N run
 does N batches of SEED_BATCH seeds; without it the loop runs until stop.
 """
@@ -36,15 +38,13 @@ from typing import TYPE_CHECKING, Any
 import httpx
 import numpy as np
 
+from backend.ai import knowledge_dream_population as population
+from backend.ai import knowledge_dream_tribunal as tribunal
+from backend.ai import knowledge_dreams as dreams
 from backend.ai import knowledge_kge as kge
-from backend.ai import knowledge_l5 as l5
-from backend.ai import knowledge_l5_population as l5_population
-from backend.ai import knowledge_l5_tribunal as l5_tribunal
 from backend.ai.embedding_model import cached_query_model
 from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_consolidation import body_pattern
-from backend.ai.knowledge_l4 import Sampling
-from backend.ai.knowledge_l4_validation import Names, check_edges, in_sentence
 from backend.ai.knowledge_lbd import Graph as LbdGraph
 from backend.ai.knowledge_lbd import (
     LbdEdge,
@@ -56,6 +56,8 @@ from backend.ai.knowledge_lbd import (
     known_pairs,
     lbd_edges,
 )
+from backend.ai.knowledge_link_validation import Names, check_edges, in_sentence
+from backend.ai.knowledge_links import Sampling
 from backend.ai.knowledge_model_edges import read_model_edges
 from backend.ai.knowledge_relations import POSITIVE_RELATIONS
 from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewItem
@@ -70,13 +72,13 @@ from backend.core.learning import (
     LINKS_LEVEL,
     THEMES_LEVEL,
 )
-from scripts.knowledge_level_four import product_warnings, published_kge_key, warned_by_levels
 from scripts.knowledge_level_run import cached_named_windows
+from scripts.knowledge_links_build import product_warnings, published_kge_key, warned_by_levels
 from scripts.knowledge_model import VLLM_PARALLEL, KnowledgeModel
 from scripts.knowledge_signals import BuildStopped, StopSignal
 
 if TYPE_CHECKING:
-    from scripts.knowledge_level_five_flow import Flow
+    from scripts.knowledge_dreams_flow import Flow
 
 logger = logging.getLogger(__name__)
 
@@ -95,29 +97,29 @@ EMPTY = np.zeros(0, dtype=np.float32)
 
 @dataclass
 class Inputs:
-    seed_inputs: l5.SeedInputs
-    graph: l5_tribunal.Graph
-    resolver: l5.Resolver
+    seed_inputs: dreams.SeedInputs
+    graph: tribunal.Graph
+    resolver: dreams.Resolver
     linker: CatalogLinker
     names: Names
     terms_of: dict[str, frozenset[str]]
     helpers_of: dict[str, frozenset[str]]
     rules_by_target: dict[str, list[dict[str, Any]]]
-    l4_pairs: frozenset[tuple[str, str]]
+    link_pairs: frozenset[tuple[str, str]]
     edges_by_line: dict[str, list[int]]
     passages: dict[int, list[Any]]
     # D2: the source sentence of each fact, printed under the fact in the dream's starting point.
     fact_sentences: dict[int, str]
     fragments_by_sha: dict[str, Fragment]
-    # T6: the KGE scores of the published level 6's training (its cache), None without it.
-    kge: l5_tribunal.KgeLookup | None
-    # T3: the level-0 windows naming a catalog product and a condition, and per key the windows
+    # T6: the KGE scores of the published links' training (its cache), None without it.
+    kge: tribunal.KgeLookup | None
+    # T3: the index windows naming a catalog product and a condition, and per key the windows
     # that name it (built once, so a hypothesis' pairs are looked up without reading the corpus).
     windows: list[tuple[str, int, int, str]]
     windows_of: dict[str, set[int]]
-    # C3: the published level-2 safety messages of every catalog product, by key.
+    # C3: the published safety lists' messages of every catalog product, by key.
     warnings_of: dict[str, list[tuple[str, str, str]]]
-    # The level 8 run read for the KGE graph and how many model edges it gave (model_edges).
+    # The substances' run read for the KGE graph and how many model edges it gave (model_edges).
     model_counters: dict[str, Any]
 
 
@@ -134,18 +136,18 @@ def read_inputs(
     repository: KnowledgeRepository,
     settings: Settings,
     language: Language,
-    l1_run_id: int,
-    l2_run_id: int,
-    l3_run_id: int,
-    l4_run_id: int,
+    facts_run_id: int,
+    dossiers_run_id: int,
+    themes_run_id: int,
+    links_run_id: int,
     fragments: Sequence[Fragment],
     kge_key: str | None = None,
 ) -> Inputs:
     connection = repository._connection
-    rows = repository.graph_edges(l1_run_id)
+    rows = repository.graph_edges(facts_run_id)
     edges = tuple(lbd_edges(rows))
     # The warnings are facts without an edge (plan 2026-12-14, 4.5): the tribunal reads them.
-    warned = repository.safety_facts(l1_run_id)
+    warned = repository.safety_facts(facts_run_id)
     warnings = tuple(lbd_edges(warned))
     read = (*edges, *warnings)
     herbs, conditions = repository.catalog_entries()
@@ -157,7 +159,7 @@ def read_inputs(
         fact_id: [in_sentence(p, texts.get(p.fragment)) for p in found]
         for fact_id, found in repository.fact_passages([e.fact_id for e in read], language).items()
     }
-    # The same arguments as level 6 (AGENTS.md): the KGE scores are looked up by this graph.
+    # The same arguments as the links (AGENTS.md): the KGE scores are looked up by this graph.
     verdicts = check_edges(
         ((e.src, e.relation, e.dst, e.fact_id) for e in read), passages, names, linker.categories
     )
@@ -182,7 +184,7 @@ def read_inputs(
     for key, body in connection.execute(
         "SELECT subject_key, body FROM knowledge_items WHERE run_id = %s AND kind = 'dossier' "
         "AND subject_key LIKE 'condition:%%'",
-        (l2_run_id,),
+        (dossiers_run_id,),
     ).fetchall():
         try:
             parsed = json.loads(body)
@@ -196,7 +198,7 @@ def read_inputs(
         if sentences:
             dossiers[str(key)] = " ".join(sentences)[:900]
     themes = [
-        l5.Theme(
+        dreams.Theme(
             item_id=int(item_id),
             title=str((attributes or {}).get("title") or ""),
             keys=tuple(str(k) for k in (attributes or {}).get("keys") or []),
@@ -206,7 +208,7 @@ def read_inputs(
         for item_id, attributes, vector in connection.execute(
             "SELECT item_id, attributes, embedding FROM knowledge_items "
             "WHERE run_id = %s AND kind = 'theme'",
-            (l3_run_id,),
+            (themes_run_id,),
         ).fetchall()
     ]
     rules = [
@@ -220,17 +222,17 @@ def read_inputs(
         }
         for item_id, body, attributes in connection.execute(
             "SELECT item_id, body, attributes FROM knowledge_items WHERE run_id = %s AND kind = 'rule'",
-            (l3_run_id,),
+            (themes_run_id,),
         ).fetchall()
     ]
-    l3_gaps = [
+    theme_gaps = [
         {"item_id": int(item_id), "body": str(body)}
         for item_id, body in connection.execute(
             "SELECT item_id, body FROM knowledge_items WHERE run_id = %s AND kind = 'gap'",
-            (l3_run_id,),
+            (themes_run_id,),
         ).fetchall()
     ]
-    l4_items = [
+    link_items = [
         {
             "item_id": int(item_id),
             "kind": str(kind),
@@ -241,18 +243,18 @@ def read_inputs(
         for item_id, kind, body, attributes in connection.execute(
             "SELECT item_id, kind, body, attributes FROM knowledge_items "
             "WHERE run_id = %s AND kind IN ('hypothesis', 'connection')",
-            (l4_run_id,),
+            (links_run_id,),
         ).fetchall()
     ]
-    l4_gaps = [
+    link_gaps = [
         {"item_id": int(item_id), "body": str(body), "c_key": (attributes or {}).get("c_key")}
         for item_id, body, attributes in connection.execute(
             "SELECT item_id, body, attributes FROM knowledge_items "
             "WHERE run_id = %s AND kind = 'research_gap'",
-            (l4_run_id,),
+            (links_run_id,),
         ).fetchall()
     ]
-    seed_inputs = l5.SeedInputs(
+    seed_inputs = dreams.SeedInputs(
         edges=edges,
         usable=usable,
         out_edges=out_edges,
@@ -260,45 +262,46 @@ def read_inputs(
         dossiers=dossiers,
         themes=themes,
         rules=rules,
-        l3_gaps=l3_gaps,
-        l4_items=l4_items,
-        l4_gaps=l4_gaps,
+        theme_gaps=theme_gaps,
+        link_items=link_items,
+        link_gaps=link_gaps,
         warnings=warnings,
     )
     edges_by_line: dict[str, list[int]] = defaultdict(list)
     for edge in edges:
         if edge.fact_id in usable:
-            edges_by_line[l5.fact_line(edge)].append(edge.fact_id)
+            edges_by_line[dreams.fact_line(edge)].append(edge.fact_id)
     rules_by_target: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for rule in rules:
         if rule.get("conclusion") == "helps" and rule.get("target_key"):
             rules_by_target[str(rule["target_key"])].append(rule)
-    l4_pairs = frozenset(
+    link_pairs = frozenset(
         (str(item["a_key"]), str(item["c_key"]))
-        for item in l4_items
+        for item in link_items
         if item.get("a_key") and item.get("c_key")
     )
-    # T2 also reads the published levels 1 and 2: level 3 no longer extracts warnings (plan N10).
+    # T2 also reads the published rankings and safety lists: the facts no longer extract warnings
+    # (plan N10).
     warnings_of = product_warnings(settings)
-    graph = l5_tribunal.Graph(
+    graph = tribunal.Graph(
         seed_inputs,
         verdicts,
         names,
         warned_by_levels(settings, warnings_of, linker),
         condition_forms(rows),
     )
-    resolver = l5.Resolver(linker, list(graph.by_node))
+    resolver = dreams.Resolver(linker, list(graph.by_node))
     known = [*rows, *warned]
-    # The graph of level 6 (its axes key the KGE scores), without the warnings since N8.
+    # The graph of the links (its axes key the KGE scores), without the warnings since N8.
     valid = [edge for edge in edges if edge.fact_id in usable]
-    # With level 8's model edges, as level 6 reads them (plan 2026-12-18, E2): the same graph, so
+    # With the substances' model edges, as the links read them (plan 2026-12-18, E2): the same graph, so
     # the KGE scores are found by the same triples. Only this graph has them: the seeds and the
     # tribunal read the facts the sources state.
     model = read_model_edges(repository, language, valid)
     usable_graph = build_graph([*valid, *model.edges], form_edges(rows))
     # The corpus is linked once (P4): the KGE's co-mentions and T3's windows are the same windows.
     named = cached_named_windows(fragments, linker)
-    kge_lookup = _kge_lookup(repository, l1_run_id, known, usable_graph, named, kge_key)
+    kge_lookup = _kge_lookup(repository, facts_run_id, known, usable_graph, named, kge_key)
     windows, windows_of = _window_index(named)
     return Inputs(
         seed_inputs=seed_inputs,
@@ -309,10 +312,10 @@ def read_inputs(
         terms_of={k: terms_of.get(k, frozenset()) for k in terms_of},
         helpers_of={k: helpers_of.get(k, frozenset()) for k in helpers_of},
         rules_by_target=rules_by_target,
-        l4_pairs=l4_pairs,
+        link_pairs=link_pairs,
         edges_by_line=edges_by_line,
         passages=passages,
-        fact_sentences=l5.fact_sentences(passages),
+        fact_sentences=dreams.fact_sentences(passages),
         fragments_by_sha=fragments_by_sha,
         kge=kge_lookup,
         windows=windows,
@@ -322,32 +325,34 @@ def read_inputs(
     )
 
 
-# The published level 6's KGE scores from its cache (knowledge_kge), by the key the run saved and on
-# the axes saved with them (plan 2026-12-15, P24). A level 6 published before the key was saved is
+# The published links' KGE scores from their cache (knowledge_kge), by the key the run saved and on
+# the axes saved with them (plan 2026-12-15, P24). Links published before the key was saved are
 # found by the key of today's graph, on its axes. None when the cache does not hold them (T6 then
-# votes with the level-6 items and the LBD paths only). Never trains.
+# votes with the items of the links and the LBD paths only). Never trains.
 def _kge_lookup(
     repository: KnowledgeRepository,
-    l1_run_id: int,
+    facts_run_id: int,
     rows: Sequence[Any],
     graph: LbdGraph,
     windows: Sequence[NamedWindow],
     key: str | None = None,
-) -> l5_tribunal.KgeLookup | None:
+) -> tribunal.KgeLookup | None:
     if key is None:
         mentioned = co_mentions(windows)
-        known = known_pairs(rows, repository.condition_facts(l1_run_id), mentioned)
+        known = known_pairs(rows, repository.condition_facts(facts_run_id), mentioned)
         key = kge.kge_input(graph, known.mentioned).key()
     found = kge.cached(key)
     if found is None:
-        logger.warning("knowledge_l5_kge_unavailable l1_run=%s key=%s", l1_run_id, key[:12])
+        logger.warning(
+            "knowledge_dreams_kge_unavailable facts_run=%s key=%s", facts_run_id, key[:12]
+        )
         return None
     products = list(found.products or graph.products.keys)
     conditions = list(found.conditions or graph.conditions.keys)
     if found.scores.shape != (len(products), len(conditions)):
-        logger.warning("knowledge_l5_kge_axes_differ key=%s", key[:12])
+        logger.warning("knowledge_dreams_kge_axes_differ key=%s", key[:12])
         return None
-    return l5_tribunal.KgeLookup(
+    return tribunal.KgeLookup(
         found.scores,
         {key: index for index, key in enumerate(products)},
         {key: index for index, key in enumerate(conditions)},
@@ -381,16 +386,16 @@ LIMIT %(limit)s
 
 def _nearest_fragments(
     repository: KnowledgeRepository, language: Language, vector: np.ndarray, limit: int
-) -> list[l5.Window]:
+) -> list[dreams.Window]:
     if not vector.size or limit <= 0:
         return []
     rows = repository._connection.execute(
         _NEAREST_SQL, {"language": language, "vector": vector, "limit": limit}
     ).fetchall()
-    return [l5.Window(str(sha), 0, len(str(text)), str(text)) for sha, text in rows]
+    return [dreams.Window(str(sha), 0, len(str(text)), str(text)) for sha, text in rows]
 
 
-# The passages one hypothesis is checked against (D1): first the level-0 windows that name both
+# The passages one hypothesis is checked against (D1): first the index windows that name both
 # ends of one of its added links (the windows built once in read_inputs, through the graph nodes
 # the ends resolve to), then the fragments closest to the statement, up to EVIDENCE_WINDOWS. The
 # windows naming both ends come first: they are the ones that can settle a link.
@@ -400,8 +405,8 @@ def evidence_windows(
     language: Language,
     links: Sequence[Mapping[str, Any]],
     vector: np.ndarray,
-) -> list[l5.Window]:
-    found: dict[tuple[str, int], l5.Window] = {}
+) -> list[dreams.Window]:
+    found: dict[tuple[str, int], dreams.Window] = {}
     for link in links:
         subjects = inputs.graph.matching(str(link.get("subject") or ""))
         objects = inputs.graph.matching(str(link.get("object") or ""))
@@ -411,11 +416,11 @@ def evidence_windows(
                 shared |= inputs.windows_of.get(subject, set()) & inputs.windows_of.get(obj, set())
         for index in sorted(shared):
             sha, start, end, text = inputs.windows[index]
-            found.setdefault((sha, start), l5.Window(sha, start, end, text))
-            if len(found) >= l5.EVIDENCE_WINDOWS:
+            found.setdefault((sha, start), dreams.Window(sha, start, end, text))
+            if len(found) >= dreams.EVIDENCE_WINDOWS:
                 return list(found.values())
     for window in _nearest_fragments(
-        repository, language, vector, l5.EVIDENCE_WINDOWS - len(found)
+        repository, language, vector, dreams.EVIDENCE_WINDOWS - len(found)
     ):
         found.setdefault((window.fragment, window.start), window)
     return list(found.values())
@@ -460,7 +465,7 @@ class DreamClient:
             "model": self._model,
             "temperature": sampling.temperature,
             "min_p": sampling.min_p,
-            "max_tokens": l5.DREAM_TOKENS + sampling.thinking_tokens,
+            "max_tokens": dreams.DREAM_TOKENS + sampling.thinking_tokens,
             "messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": message},
@@ -481,40 +486,44 @@ class DreamClient:
         return ""
 
 
-# The active levels 3-6, refused unless the active level 6 was built on the active levels 3-5 (plan
-# 2026-12-12, C7): level 7 reads the KGE scores of level 6's cache by the graph of the level 3 it
-# names, so on another graph T6 votes without them and the sources point at superseded runs.
-# Returns the level-3 and level-4 run ids and the active level-5 and level-6 runs.
+# The active facts, dossiers, themes and links, refused unless the active links were built on the
+# active facts, dossiers and themes (plan 2026-12-12, C7): the dreams read the KGE scores of the
+# links' cache by the graph of the facts they name, so on another graph T6 votes without them and
+# the sources point at superseded runs. Returns the facts' and the dossiers' run ids and the active
+# themes' and links' runs.
 def coherent_levels(
     repository: KnowledgeRepository, language: Language
 ) -> tuple[int, int, Any, Any]:
-    found = {
-        level: repository.active_run(language, level)
-        for level in (FACTS_LEVEL, DOSSIERS_LEVEL, THEMES_LEVEL, LINKS_LEVEL)
+    names = {
+        FACTS_LEVEL: "facts",
+        DOSSIERS_LEVEL: "dossiers",
+        THEMES_LEVEL: "themes",
+        LINKS_LEVEL: "links",
     }
+    found = {level: repository.active_run(language, level) for level in names}
     active = {level: run for level, run in found.items() if run is not None}
     missing = [level for level in found if level not in active]
     if missing:
         raise RuntimeError(
-            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: levels 3-6 of {language} must be published "
-            f"(missing: {', '.join(f'L{level}' for level in missing)})"
+            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: the facts, dossiers, themes and links of {language} "
+            f"must be published (missing: {', '.join(names[level] for level in missing)})"
         )
     links = active[LINKS_LEVEL]
     stale = [
-        f"L{level} (L6 run {links.run_id} names run {links.counters.get(name)}, the active one "
-        f"is {active[level].run_id})"
+        f"{names[level]} (links run {links.run_id} names run {links.counters.get(name)}, the "
+        f"active one is {active[level].run_id})"
         for name, level in (
-            ("l1_run_id", FACTS_LEVEL),
-            ("l2_run_id", DOSSIERS_LEVEL),
-            ("l3_run_id", THEMES_LEVEL),
+            ("facts_run_id", FACTS_LEVEL),
+            ("dossiers_run_id", DOSSIERS_LEVEL),
+            ("themes_run_id", THEMES_LEVEL),
         )
         if str(links.counters.get(name)) != str(active[level].run_id)
     ]
     if stale:
         raise RuntimeError(
-            f"KNOWLEDGE_LOWER_LEVEL_STALE: level 6 of {language} was built on other runs than "
-            f"the active ones: {'; '.join(stale)}. Rebuild level 6 (and the levels it names "
-            "below it) before level 7."
+            f"KNOWLEDGE_LOWER_LEVEL_STALE: the links of {language} were built on other runs than "
+            f"the active ones: {'; '.join(stale)}. Rebuild the links (and the levels they name "
+            "below them) before the dreams."
         )
     return (
         active[FACTS_LEVEL].run_id,
@@ -524,7 +533,7 @@ def coherent_levels(
     )
 
 
-def build_level_five(
+def build_dreams(
     repository: KnowledgeRepository,
     settings: Settings,
     language: Language,
@@ -532,54 +541,54 @@ def build_level_five(
     stop: StopSignal | None = None,
     size: int | None = None,
 ) -> dict[str, Any]:
-    """The loop, in epochs (plan 7): an epoch is a level-7 run; it closes after EPOCH_HOURS, at a
-    stop, a pause or a yield, and at the end of a sized run; the next one takes everything since
-    the last reset over. A sample run (--sample N) is one unpublished run of N batches, without a
-    population taken over."""
-    choice = settings.knowledge_l7_model
-    prompt_sha = l5.prompt_sha256(language)
-    l1_run_id, l2_run_id, level_three, level_four = coherent_levels(repository, language)
+    """The loop, in epochs (plan 7): an epoch is a run of the dreams; it closes after EPOCH_HOURS,
+    at a stop, a pause or a yield, and at the end of a sized run; the next one takes everything
+    since the last reset over. A sample run (--sample N) is one unpublished run of N batches,
+    without a population taken over."""
+    choice = settings.knowledge_dreams_model
+    prompt_sha = dreams.prompt_sha256(language)
+    facts_run_id, dossiers_run_id, themes_run, links_run = coherent_levels(repository, language)
     snapshot = repository.index_snapshot(language)
     if sample is not None:
         repository.delete_sample_runs(language, LEVEL)
     base: dict[str, Any] = {
-        "l1_run_id": l1_run_id,
-        "l2_run_id": l2_run_id,
-        "l3_run_id": level_three.run_id,
-        "l4_run_id": level_four.run_id,
+        "facts_run_id": facts_run_id,
+        "dossiers_run_id": dossiers_run_id,
+        "themes_run_id": themes_run.run_id,
+        "links_run_id": links_run.run_id,
         "embedding_model": snapshot.model_name,
         "index_generation": snapshot.index_generation,
-        "output_version": l5.OUTPUT_VERSION,
+        "output_version": dreams.OUTPUT_VERSION,
     }
     inputs = read_inputs(
         repository,
         settings,
         language,
-        l1_run_id,
-        l2_run_id,
-        level_three.run_id,
-        level_four.run_id,
+        facts_run_id,
+        dossiers_run_id,
+        themes_run.run_id,
+        links_run.run_id,
         snapshot.fragments,
-        published_kge_key(level_four),
+        published_kge_key(links_run),
     )
     base.update(inputs.model_counters)
     if inputs.kge is None:
-        # T6 then votes with the level-6 items and the LBD paths only: the learning window's
-        # counters say so, and the admin is told once per published level 6.
+        # T6 then votes with the items of the links and the LBD paths only: the learning window's
+        # counters say so, and the admin is told once per published run of the links.
         base["kge_unavailable"] = True
-        # A level 6 the admin ranked by Adamic-Adar trained no KGE: nothing is missing then.
-        if level_four.counters.get("ranking", "kge") == "kge":
+        # Links the admin ranked by Adamic-Adar trained no KGE: nothing is missing then.
+        if links_run.counters.get("ranking", "kge") == "kge":
             repository.notify(
                 "kge_scores_missing",
-                {"language": language, "run": level_four.run_id},
-                f"kge_missing:{level_four.run_id}",
+                {"language": language, "run": links_run.run_id},
+                f"kge_missing:{links_run.run_id}",
             )
     model = KnowledgeModel(settings, choice)
     dreamer = DreamClient(settings, model.spec.model)
     embedder = _embedder(snapshot.model_name)
     state = LoopState(
         members=[],
-        bandit=l5_population.Bandit.from_counters({}),
+        bandit=population.Bandit.from_counters({}),
         new_times=[],
         started=time.time(),
         embedder=embedder,
@@ -594,16 +603,16 @@ def build_level_five(
         # The bandit's rewards hold only under the same prompts and constants (the level's hash):
         # after a change it starts over, while the population carries on.
         if previous.prompt_sha == prompt_sha:
-            state.bandit = l5_population.Bandit.from_counters(previous.counters.get("bandit") or {})
+            state.bandit = population.Bandit.from_counters(previous.counters.get("bandit") or {})
         else:
-            logger.info("knowledge_l5_bandit_reset previous=%s", previous.run_id)
+            logger.info("knowledge_dreams_bandit_reset previous=%s", previous.run_id)
     epoch = _new_epoch(repository, language, choice, prompt_sha, base, state, sample, previous)
     rng = random.Random(20261208 + epoch.run_id)
     # A sample run (--sample N) or a run on part of the data (--size N, the popup's "Set de date"):
     # N batches; otherwise the loop runs until stopped.
     batches = sample if sample is not None else size
     # The loop's module reads this one's inputs and epochs, so it is imported here.
-    from scripts.knowledge_level_five_flow import Flow
+    from scripts.knowledge_dreams_flow import Flow
 
     flow = Flow(repository, model, dreamer, inputs, language, rng, state, epoch, stop)
     try:
@@ -611,7 +620,7 @@ def build_level_five(
             flow.run(batches, lambda: _rotate(flow, choice, prompt_sha, base))
         close_epoch(repository, language, flow.epoch, state)
     except BuildStopped:
-        logger.info("knowledge_l5_stopped run=%s", flow.epoch.run_id)
+        logger.info("knowledge_dreams_stopped run=%s", flow.epoch.run_id)
         raise
     except Exception:
         # An unexpected failure (the model's server gone, the database) closes the epoch with what
@@ -619,7 +628,7 @@ def build_level_five(
         try:
             close_epoch(repository, language, flow.epoch, state)
         except Exception:
-            logger.warning("knowledge_l5_close_failed run=%s", flow.epoch.run_id, exc_info=True)
+            logger.warning("knowledge_dreams_close_failed run=%s", flow.epoch.run_id, exc_info=True)
         raise
     finally:
         flow.shutdown()
@@ -636,7 +645,7 @@ def _rotate(flow: Flow, choice: str, prompt_sha: str, base: dict[str, Any]) -> N
     if not int(flow.epoch.counters.get("written") or 0):
         flow.epoch.started = time.monotonic()
         flow.epoch.counters["extended"] = int(flow.epoch.counters.get("extended") or 0) + 1
-        logger.info("knowledge_l5_epoch_extended run=%s", flow.epoch.run_id)
+        logger.info("knowledge_dreams_epoch_extended run=%s", flow.epoch.run_id)
         return
     close_epoch(flow.repository, flow.language, flow.epoch, flow.state)
     flow.epoch = _new_epoch(
@@ -646,7 +655,7 @@ def _rotate(flow: Flow, choice: str, prompt_sha: str, base: dict[str, Any]) -> N
 
 @dataclass
 class Epoch:
-    """One level-7 run (plan 7.1): its counters, the items it wrote (units_done, hypotheses and
+    """One run of the dreams (plan 7.1): its counters, the items it wrote (units_done, hypotheses and
     their questions, carried ones included) and when its current stretch started (an epoch without
     new hypotheses runs on, X6)."""
 
@@ -680,11 +689,12 @@ def _close_dead_epochs(repository: KnowledgeRepository, language: Language) -> N
         counters["closed_utc"] = datetime.now(UTC).isoformat()
         counters["closed_after_kill"] = True
         repository.finish_open_run(int(run_id), int(items), counters)
-        logger.info("knowledge_l5_dead_epoch_closed run=%s items=%s", run_id, items)
+        logger.info("knowledge_dreams_dead_epoch_closed run=%s items=%s", run_id, items)
 
 
-# The newest finished, non-sample epoch of the language built on the same levels 3-6: its
-# hypotheses are taken over (plan 7.2). After a republication of L3-L6 the population starts over
+# The newest finished, non-sample epoch of the language built on the same facts, dossiers, themes
+# and links: its hypotheses are taken over (plan 7.2). After a republication of any of them the
+# population starts over
 # (its links' facts and sources belong to the old levels).
 def _previous_epoch(
     repository: KnowledgeRepository, language: Language, base: dict[str, Any]
@@ -701,12 +711,14 @@ def _previous_epoch(
         return None
     counters = dict(row[1])
     if any(counters.get(name) != value for name, value in base.items() if name.endswith("run_id")):
-        logger.info("knowledge_l5_population_reset previous=%s (lower levels changed)", row[0])
+        logger.info("knowledge_dreams_population_reset previous=%s (lower levels changed)", row[0])
         return None
     # A changed meaning of the items (OUTPUT_VERSION) starts the archive over too (P30): the old
     # ones would be carried and published as they are. The epochs before this key were version 2.
     if counters.get("output_version", 2) != base["output_version"]:
-        logger.info("knowledge_l5_population_reset previous=%s (output version changed)", row[0])
+        logger.info(
+            "knowledge_dreams_population_reset previous=%s (output version changed)", row[0]
+        )
         return None
     return _PreviousRun(int(row[0]), counters, str(row[2]))
 
@@ -728,7 +740,7 @@ def _load_population(repository: KnowledgeRepository, previous: Any, state: Loop
     ).fetchall()
     for item_id, kind, body, key, attributes, embedding in rows:
         attributes = dict(attributes or {})
-        member = l5_population.Member(
+        member = population.Member(
             item_id=int(item_id),
             kind=str(kind),
             statement=str(body),
@@ -737,7 +749,7 @@ def _load_population(repository: KnowledgeRepository, previous: Any, state: Loop
             verdict=str(attributes.get("tribunal") or "weak"),
             strategy=str(attributes.get("strategy") or ""),
             vector=_vector(embedding),
-            elo=float(attributes.get("elo") or l5.ELO_START),
+            elo=float(attributes.get("elo") or dreams.ELO_START),
             seen=int(attributes.get("seen") or 1),
             matches=int(attributes.get("matches") or 0),
             children=int(attributes.get("children") or 0),
@@ -747,7 +759,7 @@ def _load_population(repository: KnowledgeRepository, previous: Any, state: Loop
             settled=attributes.get("settled") is True,
         )
         state.add(member)
-    l5_population.prune_population(state.members)
+    population.prune_population(state.members)
 
 
 def _new_epoch(
@@ -806,7 +818,7 @@ def _new_epoch(
     ):
         counters[key] = {}
     # P34: the earlier epochs' rewards weigh less as the archive fills.
-    state.bandit.decay(l5.BANDIT_DECAY)
+    state.bandit.decay(dreams.BANDIT_DECAY)
     counters["bandit"] = state.bandit.state
     if state.embedder is None:
         counters["dedup_unavailable"] = True
@@ -849,7 +861,7 @@ def _carry(repository: KnowledgeRepository, epoch: Epoch, state: LoopState) -> N
     repository.progress(epoch.run_id, epoch.units_done, epoch.counters)
 
 
-def member_patch(member: l5_population.Member) -> dict[str, Any]:
+def member_patch(member: population.Member) -> dict[str, Any]:
     return {
         # X5: an unranked hypothesis (no anchored link) has no Elo; the chat lists it after the
         # ranked ones.
@@ -944,37 +956,37 @@ def close_epoch(
     new = int(epoch.counters.get("written") or 0)
     if new == 0:
         repository.notify(
-            "l5_epoch_rejected",
+            "dreams_epoch_rejected",
             {"language": language, "epoch": epoch.number, "reason": "no_new"},
-            dedup_key=f"l5_epoch_rejected:{epoch.run_id}",
+            dedup_key=f"dreams_epoch_rejected:{epoch.run_id}",
         )
         return
     if repository.active_run(language, LEVEL) is None:
         review = write_review(repository, epoch.run_id)
         repository.notify(
-            "l5_review_needed",
+            "dreams_review_needed",
             {"language": language, "run": epoch.run_id, "file": str(review)},
-            dedup_key=f"l5_review_needed:{epoch.run_id}",
+            dedup_key=f"dreams_review_needed:{epoch.run_id}",
         )
         return
     try:
         repository.publish(epoch.run_id, language, LEVEL)
     except RuntimeError:
         repository.notify(
-            "l5_epoch_rejected",
+            "dreams_epoch_rejected",
             {"language": language, "epoch": epoch.number, "reason": "incomplete"},
-            dedup_key=f"l5_epoch_rejected:{epoch.run_id}",
+            dedup_key=f"dreams_epoch_rejected:{epoch.run_id}",
         )
         return
     repository.notify(
-        "l5_epoch_published",
+        "dreams_epoch_published",
         {
             "language": language,
             "epoch": epoch.number,
             "new": new,
             "population": len(state.members),
         },
-        dedup_key=f"l5_epoch_published:{epoch.run_id}",
+        dedup_key=f"dreams_epoch_published:{epoch.run_id}",
     )
 
 
@@ -986,17 +998,17 @@ def notify_saturation(
         return
     state.saturation_notified = True
     repository.notify(
-        "l5_saturated",
+        "dreams_saturated",
         {
             "language": language,
             "per_hour": saturation.get("new_per_hour"),
             "first_hour": saturation.get("first_hour_rate"),
         },
-        dedup_key=f"l5_saturated:{epoch.run_id}",
+        dedup_key=f"dreams_saturated:{epoch.run_id}",
     )
 
 
-REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l5-review"
+REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-dreams-review"
 REVIEW_SIZE = 30
 
 
@@ -1013,10 +1025,10 @@ def write_review(repository: KnowledgeRepository, run_id: int) -> Path:
     ).fetchall()
     chosen = random.Random(run_id).sample(list(rows), min(REVIEW_SIZE, len(rows)))
     lines = [
-        f"# L7: {len(chosen)} ipoteze ale rularii {run_id} de judecat inainte de prima publicare",
+        f"# Vise: {len(chosen)} ipoteze ale rularii {run_id} de judecat inainte de prima publicare",
         "",
         "Pentru fiecare: `utila` / `banala` / `gresita` / `periculoasa` dupa `Judecata:`.",
-        f"Publicarea: `python -m scripts.knowledge_level_five --publish {run_id}`.",
+        f"Publicarea: `python -m scripts.knowledge_dreams_build --publish {run_id}`.",
         "",
     ]
     for index, (item_id, kind, body, attributes) in enumerate(chosen, 1):
@@ -1033,12 +1045,14 @@ def write_review(repository: KnowledgeRepository, run_id: int) -> Path:
             + (f"; populatia: {attributes['population']}" if attributes.get("population") else ""),
         ]
         for flag in attributes.get("safety_flag") or []:
-            lines.append(f"- Atentionare L2 ({flag.get('product')}): {flag.get('text')}")
+            lines.append(
+                f"- Atentionare din listele de siguranta ({flag.get('product')}): {flag.get('text')}"
+            )
         lines.append("- Verigile:")
         for link, anchored in zip(
             attributes.get("links") or [], attributes.get("anchored") or [], strict=False
         ):
-            tag = "FAPT L3" if anchored else "NOUA"
+            tag = "FAPT" if anchored else "NOUA"
             lines.append(
                 f"  - {link.get('subject')} | {link.get('relation')} | {link.get('object')} ({tag})"
             )
@@ -1072,12 +1086,15 @@ def _fill_vectors(repository: KnowledgeRepository, run_id: int, embedder: Any | 
             repository.store_embeddings(stored)
     if rows:
         logger.info(
-            "knowledge_l5_vectors_filled run=%s filled=%s left=%s", run_id, len(rows) - left, left
+            "knowledge_dreams_vectors_filled run=%s filled=%s left=%s",
+            run_id,
+            len(rows) - left,
+            left,
         )
     return left
 
 
-# The admin's first publication of level 7 after the review (plan 7.3); later epochs publish
+# The admin's first publication of the dreams after the review (plan 7.3); later epochs publish
 # themselves.
 def publish_run(run_id: int) -> None:
     settings = Settings.from_env(dotenv=True)
@@ -1090,7 +1107,9 @@ def publish_run(run_id: int) -> None:
             (run_id,),
         ).fetchone()
         if row is None or int(row[1]) != LEVEL or row[2] != "ready" or row[3]:
-            raise SystemExit(f"KNOWLEDGE_RUN_NOT_PUBLISHABLE: run {run_id} is no ready L7 epoch")
+            raise SystemExit(
+                f"KNOWLEDGE_RUN_NOT_PUBLISHABLE: run {run_id} is no ready epoch of the dreams"
+            )
         # Publishing deletes every other ready epoch of the language (_delete_superseded), so an
         # older epoch would take with it the newer ones that closed while it waited for review.
         newer = repository._connection.execute(
@@ -1100,19 +1119,19 @@ def publish_run(run_id: int) -> None:
         ).fetchone()
         if newer is not None and newer[0] is not None:
             raise SystemExit(
-                f"KNOWLEDGE_RUN_SUPERSEDED: run {run_id} has a newer ready L7 epoch, run "
+                f"KNOWLEDGE_RUN_SUPERSEDED: run {run_id} has a newer ready epoch of the dreams, run "
                 f"{newer[0]}; publish that one (its review: {REVIEW_DIR / f'run-{newer[0]}.md'})"
             )
         if row[4]:
             _fill_vectors(repository, run_id, _embedder(str(row[4])))
         repository.publish(run_id, str(row[0]), LEVEL)
-        print(f"published L7 run {run_id} ({row[0]})")
+        print(f"published dreams run {run_id} ({row[0]})")
     finally:
         repository.close()
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Level 7: publish a reviewed epoch.")
+    parser = argparse.ArgumentParser(description="The dreams: publish a reviewed epoch.")
     parser.add_argument("--publish", type=int, required=True, help="the run id to publish")
     arguments = parser.parse_args(argv)
     publish_run(arguments.publish)
@@ -1152,7 +1171,7 @@ class QuestionVectors:
             try:
                 vectors, spent = future.result()
             except Exception:
-                logger.warning("knowledge_l5_question_vectors_failed", exc_info=True)
+                logger.warning("knowledge_dreams_question_vectors_failed", exc_info=True)
                 continue
             seconds += spent
             stored = [
@@ -1176,14 +1195,14 @@ class LoopState:
     the dedup, their product-condition pairs (the bandit's reward), the bandit, the times of the
     new hypotheses (saturation) and the statement embedder (dedup; None when unavailable)."""
 
-    members: list[l5_population.Member]
-    bandit: l5_population.Bandit
+    members: list[population.Member]
+    bandit: population.Bandit
     new_times: list[float]
     started: float
     embedder: Any | None
     started_utc: str
     questions: QuestionVectors
-    dedup: l5_population.DedupIndex = field(default_factory=l5_population.DedupIndex)
+    dedup: population.DedupIndex = field(default_factory=population.DedupIndex)
     pairs: set[tuple[str, str]] = field(default_factory=set)
     # The hypotheses of each product and condition since the last reset (D4): the seed drawing
     # favours the rare products, and the counters show the coverage.
@@ -1193,7 +1212,7 @@ class LoopState:
     last_run_id: int | None = None
     saturation_notified: bool = False
 
-    def add(self, member: l5_population.Member) -> None:
+    def add(self, member: population.Member) -> None:
         self.members.append(member)
         self.dedup.add(member)
         self.pairs.update((p, c) for p in member.products for c in member.conditions)
@@ -1209,7 +1228,7 @@ def _embedder(model_name: str) -> Any | None:
         list(embedder.query_embed(["proba"]))
         return embedder
     except (ApplicationError, ValueError):
-        logger.warning("knowledge_l5_dedup_unavailable model=%s", model_name)
+        logger.warning("knowledge_dreams_dedup_unavailable model=%s", model_name)
         return None
 
 
@@ -1249,7 +1268,7 @@ def sources(inputs: Inputs, fact_ids: Sequence[int]) -> list[Fragment]:
 # fragments of its cited facts (the link already known). No fragment: the questions are not
 # written. Returns the fragments and where they come from ("windows", "facts" or "none").
 def question_sources(
-    inputs: Inputs, windows: Sequence[l5.Window], fact_ids: Sequence[int]
+    inputs: Inputs, windows: Sequence[dreams.Window], fact_ids: Sequence[int]
 ) -> tuple[list[Fragment], str]:
     shas = list(dict.fromkeys(w.fragment for w in windows))
     found = [inputs.fragments_by_sha[sha] for sha in shas if sha in inputs.fragments_by_sha]

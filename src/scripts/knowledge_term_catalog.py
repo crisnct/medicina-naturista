@@ -1,12 +1,13 @@
-"""The candidates for the reviewed catalog names of level 3's unlinked terms (plan 2026-12-15, D18).
+"""The candidates for the reviewed catalog names of the facts' unlinked terms (plan 2026-12-15,
+D18).
 
-Reads the `term:` and `symptom:` nodes of a level-3 run (the published one by default) with the
+Reads the `term:` and `symptom:` nodes of a facts run (the published one by default) with the
 number of facts that use each, embeds them and every catalog name on vllm-embed (index model and
 passage template, as the consolidation does) and lists each node whose closest catalog name is at
 least --min-cosine, most used first. Each candidate is written as a line of the reviewed list,
 "<name> => <catalog key>", under a comment with its cosine, its uses and the catalog name it matched.
 The admin keeps the true ones in backend/resources/knowledge_term_catalog.<language>.txt, which the
-consolidation reads (term_catalog); a change of that file outdates the published level 3 by itself.
+consolidation reads (term_catalog); a change of that file outdates the published facts by itself.
 Starts vllm-embed: run it when no level uses the GPU.
 
     python -m scripts.knowledge_term_catalog [--language ro] [--run N] [--min-cosine 0.85]
@@ -52,7 +53,7 @@ def closest(nodes: np.ndarray, catalog: np.ndarray, minimum: float) -> list[tupl
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="List the term catalog candidates.")
     parser.add_argument("--language", default="ro")
-    parser.add_argument("--run", type=int, help="a level-3 run id; the published one by default")
+    parser.add_argument("--run", type=int, help="a facts run id; the published one by default")
     parser.add_argument("--min-cosine", type=float, default=MIN_COSINE, dest="minimum")
     arguments = parser.parse_args(argv)
     language = arguments.language
@@ -64,7 +65,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if run_id is None:
             active = repository.active_run(language, FACTS_LEVEL)
             if active is None:
-                print("KNOWLEDGE_NO_PUBLISHED_FACTS: no published level 3", file=sys.stderr)
+                print("KNOWLEDGE_NO_PUBLISHED_FACTS: no published facts", file=sys.stderr)
                 return 2
             run_id = active.run_id
         uses = repository.node_uses(run_id, NODE_KINDS)

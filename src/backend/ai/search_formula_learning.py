@@ -30,7 +30,8 @@ import numpy as np
 from backend.core.score_formula import compile_search_formula, compile_search_formula_arrays
 
 # The columns of a candidate's signals, in the order of the formula's variables.
-# H, the level-7 questions (plan 2026-12-08, 8), is offered only when a published L7 epoch gave it.
+# H, the dreams' questions (plan 2026-12-08, 8), is offered only when a published dream epoch gave
+# it.
 TERMS = ("P1", "P2", "L", "V", "Q", "H")
 _TERM_TEXT = ("P1", "P2", "(K+1)/(K+L)", "(K+1)/(K+V)", "(K+1)/(K+Q)", "(K+1)/(K+H)")
 # Weights tried for each term and the RRF constants tried (plan 8.5, step 3).
@@ -170,7 +171,7 @@ def signals_from_results(results: Sequence[Mapping[str, Any]]) -> tuple[np.ndarr
             _rank(item["lexical_rank"]),
             _rank(item["semantic_rank"]),
             _rank(item["question_rank"]),
-            _rank(item.get("l5_question_rank")),
+            _rank(item.get("dream_question_rank")),
         )
     return rows, np.array([int(item["chunk_id"]) for item in ordered], dtype=np.int64)
 
@@ -254,13 +255,13 @@ def evaluate_source(source: str, k: int, queries: Sequence[Query]) -> Figures:
 
 # Every weight vector of the grid, one per direction (a formula times a constant ranks alike), the
 # simplest representative: whole numbers first, then the smallest. Without the questions signal Q
-# has no weight, and without the level-7 questions signal neither has H.
-def grid_weights(questions: bool, l5_questions: bool = False) -> list[tuple[float, ...]]:
+# has no weight, and without the dreams' questions signal neither has H.
+def grid_weights(questions: bool, dream_questions: bool = False) -> list[tuple[float, ...]]:
     best: dict[tuple[float, ...], tuple[tuple[int, float], tuple[float, ...]]] = {}
     for weights in itertools.product(WEIGHT_GRID, repeat=len(TERMS)):
         if not any(weights) or (not questions and weights[4] != 0):
             continue
-        if not l5_questions and weights[5] != 0:
+        if not dream_questions and weights[5] != 0:
             continue
         top = max(weights)
         direction = tuple(round(weight / top, 6) for weight in weights)
@@ -420,14 +421,14 @@ def search_formula(
     logs: Sequence[ReportLog],
     *,
     questions: bool,
-    l5_questions: bool = False,
+    dream_questions: bool = False,
     progress: Callable[[int, int], None] | None = None,
     check: Callable[[], None] | None = None,
     block: int = 256,
 ) -> Outcome:
     current_values = per_query_source(current_source, current_k, queries)
     current = figures(current_values, queries)
-    grid = grid_weights(questions, l5_questions)
+    grid = grid_weights(questions, dream_questions)
     candidates: list[tuple[Formula, bool]] = []
     learned: dict[int, Formula] = {}
     pairs = 0
@@ -438,7 +439,7 @@ def search_formula(
         if (
             found is not None
             and (questions or found.weights[4] == 0)
-            and (l5_questions or found.weights[5] == 0)
+            and (dream_questions or found.weights[5] == 0)
         ):
             learned[k] = found
             if all(found.weights != formula.weights for formula, _ in formulas):

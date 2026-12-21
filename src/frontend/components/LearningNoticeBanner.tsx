@@ -1,23 +1,16 @@
 import type { LearningActivity } from "../api/types";
+import { FORMULA_LEVEL, LEVEL, levelName } from "../lib/levels";
 import { locale, tr } from "../lib/texts";
 import { DoctorAvatar } from "./DoctorAvatar";
 import { currentTask, levelTasks } from "./LearningControl";
 import { WritingDoctor } from "./WritingDoctor";
 
-const FORMULA_LEVEL = 10;
-const LEVEL_ACTIVITIES = {
-  0: "interface.learning_now_level_0",
-  1: "interface.learning_now_level_1",
-  2: "interface.learning_now_level_2",
-  3: "interface.learning_now_level_3",
-  4: "interface.learning_now_level_4",
-  5: "interface.learning_now_level_5",
-  6: "interface.learning_now_level_6",
-  7: "interface.learning_now_level_7",
-  8: "interface.learning_now_level_8",
-  9: "interface.learning_now_level_9",
-  10: "interface.learning_now_formula",
-} as const;
+// What a level (or the formula's job) does, in the assistant's words; null for an unknown number.
+function activityKey(level: number) {
+  if (level === FORMULA_LEVEL) return "interface.learning_now_formula" as const;
+  const name = levelName(level);
+  return name === undefined ? null : `interface.learning_now_level_${name}` as const;
+}
 const STEPS = {
   substances: "interface.learning_now_step_substances",
   activities: "interface.learning_now_step_activities",
@@ -55,8 +48,9 @@ const STEPS = {
   collecting: "interface.learning_now_step_collecting",
   evaluating: "interface.learning_now_step_evaluating",
 } as const;
-// Levels 1 and 2 count requests to the model, which say nothing to a visitor: they show a percent.
-const PERCENT_LEVELS = new Set([1, 2]);
+// The rankings and the safety lists count requests to the model, which say nothing to a visitor:
+// they show a percent.
+const PERCENT_LEVELS = new Set<number>([LEVEL.rankings, LEVEL.safety]);
 
 const number = (value: number) => value.toLocaleString(locale());
 
@@ -76,23 +70,24 @@ function progressText(activity: LearningActivity): string | null {
   return tr("interface.learning_now_progress", { done: number(done), total: number(total) });
 }
 
-// "Step 1 of 3: reading the passages · 4,416 of 11,930", or the loop's figures on level 7, which
-// has no steps.
+// "Step 1 of 3: reading the passages · 4,416 of 11,930", or the loop's figures of the dreams,
+// which have no steps.
 function stepText(activity: LearningActivity): string | null {
   if (activity.loop) {
     const { epoch, written, population } = activity.loop;
     return tr("interface.learning_now_loop", { epoch, written: number(written), population: number(population) });
   }
-  // Level 0 keeps one step in the learning card; here its vectors are told apart.
-  const tasks = activity.level === 0 ? ["indexing", "embedding"] : levelTasks(activity.level);
-  const task = activity.level === 0 ? activity.phase : currentTask(activity);
+  // The index keeps one step in the learning card; here its vectors are told apart.
+  const index = activity.level === LEVEL.index;
+  const tasks = index ? ["indexing", "embedding"] : levelTasks(activity.level);
+  const task = index ? activity.phase : currentTask(activity);
   if (task === null) return null;
   const name = task.replace(/^step:/, "");
   if (!(name in STEPS)) return null;
   const label = tr(STEPS[name as keyof typeof STEPS]);
-  const index = tasks.indexOf(task);
-  const step = index >= 0 && tasks.length > 1
-    ? tr("interface.learning_now_step", { step: index + 1, steps: tasks.length, task: label })
+  const position = tasks.indexOf(task);
+  const step = position >= 0 && tasks.length > 1
+    ? tr("interface.learning_now_step", { step: position + 1, steps: tasks.length, task: label })
     : label.charAt(0).toLocaleUpperCase(locale()) + label.slice(1);
   return [step, progressText(activity)].filter(Boolean).join(" · ");
 }
@@ -101,7 +96,7 @@ function stepText(activity: LearningActivity): string | null {
 function doingText(activity: LearningActivity | null): string | null {
   if (activity?.status === "stopping") return tr("interface.learning_now_stopping");
   if (activity?.status === "paused_for_report") return tr("interface.learning_now_paused");
-  const description = activity ? LEVEL_ACTIVITIES[activity.level as keyof typeof LEVEL_ACTIVITIES] : undefined;
+  const description = activity ? activityKey(activity.level) : null;
   return description ? `${tr("interface.learning_now_label")} ${tr(description)}` : null;
 }
 

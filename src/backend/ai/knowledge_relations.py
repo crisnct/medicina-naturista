@@ -1,4 +1,5 @@
-"""The groups of level 3 fact relations that levels 3-7 read, defined once (plan C8)."""
+"""The groups of fact relations that the levels built from the corpus read, defined once (plan
+C8)."""
 
 from __future__ import annotations
 
@@ -13,6 +14,6 @@ UNSAFE_RELATIONS = frozenset({"contraindicated", "caution", "side_effect"})
 SAFETY_RELATIONS = UNSAFE_RELATIONS | {"interacts"}
 # How to prepare or dose a remedy.
 USAGE_RELATIONS = frozenset({"preparation", "dose"})
-# The product's properties and constituents (the B terms of level 6, plan 3.5b). A tuple: level 5
-# hashes it in this order.
+# The product's properties and constituents (the B terms of the links, plan 3.5b). A tuple: the
+# themes hash it in this order.
 BODY_RELATIONS = ("property", "contains")

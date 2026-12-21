@@ -132,7 +132,7 @@ def evidence_counts(
 
 
 # The fragments the chat's "Vezi fragmentele" lists for a product (positive recommendations, or
-# prohibitions with evidence_kind "contraindication"), as chunk ids in index order; the level 4
+# prohibitions with evidence_kind "contraindication"), as chunk ids in index order; the
 # dossiers of the products read them (plan section 26).
 def evidence_chunk_ids(
     connection: Connection,

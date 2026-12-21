@@ -42,7 +42,7 @@ export interface FragmentItem {
   // The ranks the score formula uses: V (by cosine similarity) and L (by BM25); null without one.
   semanticRank?: number | null;
   lexicalRank?: number | null;
-  // Q: the rank of the fragment's closest level L1 question; null without one, absent in old messages.
+  // Q: the rank of the fragment's closest question of the facts; null without one, absent in old messages.
   questionRank?: number | null;
   // The BM25 of the fragment as a percentage of the best BM25 of the search; null when it has none.
   lexicalPercent?: number | null;
@@ -66,10 +66,10 @@ export interface SearchSignals {
   conditions: boolean;
   lexical: boolean;
   semantic: boolean;
-  // Q: the questions of the published level L1 (absent on messages from before the signal existed).
+  // Q: the questions of the published facts (absent on messages from before the signal existed).
   questions: boolean;
-  // H: the questions of the published level L5's hypotheses (E, on by default since 2026-12-09; absent before it).
-  l5Questions: boolean;
+  // H: the questions of the published dreams' hypotheses (E, on by default since 2026-12-09).
+  dreamQuestions: boolean;
 }
 
 export interface FragmentsMessage extends MessageIdentity {
@@ -213,7 +213,7 @@ export interface HerbConditionsMessage extends MessageIdentity {
   kind: "herb_conditions";
   role: "assistant";
   herbName: string;
-  // The product's substances from level 8 (a model's knowledge), one line each; empty or missing
+  // The product's substances from the substances level (a model's knowledge), one line each; empty or missing
   // when the published run holds none.
   composition?: string[];
   species: string[];
@@ -290,10 +290,10 @@ export interface HerbEvidencePage {
 
 export type KnowledgeKind = "claim" | "question" | "fact" | "dossier" | "theme" | "pattern" | "gap" | "rule"
   | "connection" | "hypothesis" | "research_gap" | "safety_conflict" | "precaution"
-  // Level 5's own kinds (its hypotheses and research gaps share level 4's).
+  // The dreams' own kinds (their hypotheses and research gaps share the links').
   | "combination" | "transfer" | "population" | "safety_concern";
 export type KnowledgeRelevance = "normal" | "low";
-// What a level-2 dossier is about: a condition, a product (herb) or a free group of facts.
+// What a dossier is about: a condition, a product (herb) or a free group of facts.
 export type KnowledgeDossierType = "condition" | "herb" | "free";
 
 export interface KnowledgeSubject {
@@ -302,8 +302,8 @@ export interface KnowledgeSubject {
   type: "herb" | "condition";
 }
 
-// One published knowledge level shown in the chat. `version` is the run (L1-L4) or the index
-// generation (L0) the pages are read from; after a new publication they answer KNOWLEDGE_STALE.
+// One published knowledge level shown in the chat. `version` is the run (the levels built from the
+// corpus) or the index generation (the index) the pages are read from; after a new publication they answer KNOWLEDGE_STALE.
 export interface KnowledgeLevelMessage extends MessageIdentity {
   kind: "knowledge_level";
   role: "assistant";
@@ -313,7 +313,7 @@ export interface KnowledgeLevelMessage extends MessageIdentity {
   publishedUtc: string | null;
   model: string;
   kinds: { kind: KnowledgeKind; count: number }[];
-  // The dossiers per type (level 2); absent on older messages and empty on other levels.
+  // The dossiers per type (the dossiers level); absent on older messages and empty on other levels.
   dossierTypes?: { type: KnowledgeDossierType; count: number }[];
   subject: KnowledgeSubject | null;
   // Free text the subject filter fell back to, when no single catalog entity was recognized.
@@ -342,11 +342,13 @@ export interface KnowledgeItem {
   conflict: boolean;
   // KGE top-200 hypotheses: "both" when also in the Adamic-Adar top 1,000; a label only.
   methods: "both" | "kge_only" | null;
-  // A level 6 hypothesis or connection: how many of the model's answers asked support its mechanism.
+  // A hypothesis or connection of the links: how many of the model's answers asked support its
+  // mechanism.
   agreement: { agreeing: number; samples: number } | null;
-  // A level 6 item with a step of level 8's model composition: no source states that step.
+  // An item of the links with a step of the substances' model composition: no source states that
+  // step.
   modelComposition?: boolean;
-  // Level 5's free hypotheses: the tribunal's label, the Elo, how often the loop reached it and the
+  // The dreams' free hypotheses: the tribunal's label, the Elo, how often the loop reached it and the
   // dream it started from; null on the other levels.
   freeHypothesis?: KnowledgeFreeHypothesis | null;
 }
@@ -357,7 +359,7 @@ export interface KnowledgeFreeHypothesis {
   seen: number | null;
   strategy: string;
   dream: string;
-  // The level 2 warnings of its products about its condition or population: such a hypothesis is
+  // The safety lists' warnings of its products about its condition or population: such a hypothesis is
   // listed below the others and shows them (plan 2026-12-12, H3).
   safetyFlags?: { product: string; text: string }[];
 }
@@ -409,7 +411,7 @@ export interface KnowledgeFilters {
   dossier: KnowledgeDossierType | null;
 }
 
-// The microorganisms of the bioactive substances (level 9), the administrator's panel: the catalog's
+// The microorganisms of the bioactive substances (the microbes level), the administrator's panel: the catalog's
 // kinds of a microorganism, and the substance or microorganism a request named. `version` is the
 // run the pages are read from; after a new publication they answer KNOWLEDGE_STALE.
 export type MicrobeKind = "bacterium" | "fungus" | "virus";
@@ -479,7 +481,7 @@ export interface SubstanceMicrobeFilters {
   query: string | null;
 }
 
-// Level 8's composition of one product: the texts are already in the session's language.
+// The substances' composition of one product: the texts are already in the session's language.
 export interface SubstanceCompositionMessage extends MessageIdentity {
   kind: "substance_composition";
   role: "assistant";
@@ -490,7 +492,7 @@ export interface SubstanceCompositionMessage extends MessageIdentity {
   items: { text: string; activities: string; activityKeys: string[] }[];
 }
 
-// Level 8 as a whole: its substances are paged through /api/substances, from the run named here.
+// The substances level as a whole: its substances are paged through /api/substances, from the run named here.
 export interface SubstanceLevelMessage extends MessageIdentity {
   kind: "substance_level";
   role: "assistant";
@@ -817,7 +819,13 @@ export interface LocalModelsState {
 export type LearningLevelStatus =
   | "not_implemented" | "running" | "stopping" | "paused_for_report" | "queued"
   | "published" | "partial" | "stopped" | "failed" | "not_built";
-export type LearningOutdatedReason = "model" | "prompt" | "index" | "consolidation" | "lower_level";
+export type LearningOutdatedReason =
+  | "model"
+  | "prompt"
+  | "index"
+  | "consolidation"
+  | "lower_level"
+  | "catalog";
 
 export interface LearningLanguageState {
   language: "ro" | "en";
@@ -888,26 +896,26 @@ export interface LearningLevelState {
   // measured) and the requests it generates for; null when the level does not work on vLLM.
   generation?: { tokensPerSecond: number | null; activeRequests: number } | null;
   // The requests the embedding server computes and has queued, on a level that embeds; else null.
-  // What a running level 1 found while analysing its pairs; null otherwise.
+  // What a running rankings build found while analysing its pairs; null otherwise.
   details?: { pairs?: number; ambiguous?: number; cache_hits?: number; batches?: number } | null;
   embedRequests?: { running: number; waiting: number; tokensPerSecond: number | null } | null;
-  // While a level-2 run prepares its dossiers: its step and the step's subjects done of how many
+  // While a run of the dossiers prepares them: its step and the step's subjects done of how many
   // (null when the step does not count them); null otherwise.
   preparation?: { step: string; done: number | null; total: number | null } | null;
-  // While a level-4 run waits for GPU memory before its KGE training (Ollama already stopped):
+  // While a run of the links waits for GPU memory before its KGE training (Ollama already stopped):
   // the free VRAM, what the training needs and the available RAM; null otherwise.
   kgeMemory?: { vramFreeGb: number; vramNeededGb: number; ramAvailableGb: number | null } | null;
   dataset?: LearningDatasetState;
-  // The loop of level 5, which never ends on its own: its newest run's figures in place of a time
+  // The dreams' loop, which never ends on its own: its newest run's figures in place of a time
   // left; null on the other levels and before its first run.
   loop?: LearningLoopState | null;
   // The failure of the level's newest run; null when it did not fail.
   error?: LearningError | null;
-  // Euro paid to the cloud model by levels 8 and 9, all their runs together; null on the other levels.
+  // Euro paid to the cloud model by the substances and the microbes, all their runs together; null on the other levels.
   costEur?: number | null;
-  // Euro the newest run of level 8 or 9 cost (every resume included); null on the other levels.
+  // Euro the newest run of the substances or the microbes cost (every resume included); null on the other levels.
   lastRunCostEur?: number | null;
-  // Level 9, once a run went through its evidence phase: the pairs asked of PubMed and those at
+  // The microbes, once a run went through their evidence phase: the pairs asked of PubMed and those at
   // least one article names; null on the other levels and before such a run.
   pairEvidence?: { checked: number; withArticles: number } | null;
 }
@@ -965,7 +973,7 @@ export interface LearningState {
   lastExit: { level?: number; outcome?: string; exitCode?: number | null; error?: string | null; log?: string | null; finishedUtc?: string } | null;
   levels: LearningLevelState[];
   formula?: LearningFormulaState;
-  // Per language with a published L1: the fragments new to it and gone from the index (plan 5.4c);
+  // Per language with published facts: the fragments new to it and gone from the index (plan 5.4c);
   // needsConfirmation when over a fifth of its fragments left (an interrupted reindex?).
   indexChanges?: LearningIndexChanges[];
 }

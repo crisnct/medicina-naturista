@@ -1,4 +1,5 @@
-"""What levels 0-2 of the learning were built with (plan 2026-11-30): the hash each one's run records.
+"""What the index, the rankings and the safety lists were built with (plan 2026-11-30): the hash
+each one's run records.
 
 The levels themselves are scripts (knowledge_index_build, knowledge_rankings_build,
 knowledge_safety_build); the learning window compares a published run's hash and model with these to
@@ -26,7 +27,7 @@ def _sha256(payload: Any) -> str:
     ).hexdigest()
 
 
-# Level 0: the embedding model, the passage profile and the text representation of the index.
+# The index: the embedding model, the passage profile and the text representation of the index.
 def index_model() -> str:
     return DEFAULT_MODEL
 
@@ -43,7 +44,7 @@ def index_prompt_sha256(model_name: str | None = None) -> str:
     )
 
 
-# Level 1: the model that classifies the herb-condition pairs and the semantic policy of the
+# The rankings: the model that classifies the herb-condition pairs and the semantic policy of the
 # classification (the rules, the prompt and the model's context) in the language in scope.
 def positive_model(settings: Settings) -> str:
     return settings.herb_association_ai_model
@@ -53,7 +54,7 @@ def positive_prompt_sha256(settings: Settings) -> str:
     return _sha256(semantic_config(settings))
 
 
-# Level 2: the model of the bilingual safety answers (the one of the rankings without the
+# The safety lists: the model of the bilingual safety answers (the one of the rankings without the
 # extension, which then has nothing to build) and the products, models and prompts it was built for.
 def safety_model(settings: Settings) -> str:
     return settings.herb_safety_generation_model or settings.herb_association_ai_model
@@ -61,7 +62,7 @@ def safety_model(settings: Settings) -> str:
 
 # What the bilingual extension's runs are made with (run_semantic: the prompt, the validation and
 # filter versions, the model and the products; plan 2026-12-11, F1). The single-product flow is
-# gone (review 2026-12-15, C5): without the extension level 2 builds nothing.
+# gone (review 2026-12-15, C5): without the extension the safety lists build nothing.
 def safety_prompt_sha256(settings: Settings) -> str:
     semantic = {}
     for language in LANGUAGES:

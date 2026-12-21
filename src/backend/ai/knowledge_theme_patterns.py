@@ -1,11 +1,11 @@
-"""The patterns and gaps level 5 counts over its condition themes (plan 5.3) and the text of its
-rules (plan 5.2), worded from templates.
+"""The patterns and gaps the themes level counts over its condition themes (plan 5.3) and the text
+of its rules (plan 5.2), worded from templates.
 
 Pure functions; no model. An overlap is two themes that share several of their characteristic
 products (the ones recommended far more in the theme than in the others); the rules of a theme, a
 body whose `helps` rules conclude several of its conditions. The gaps are the conditions of a theme without a dedicated chapter (R1) and the condition dossiers no theme took.
 Every finding names the dossiers (or, for the rules of a theme, the rules) it counts, which are its
-parents and so carry its sources back to level 0.
+parents and so carry its sources back to the index.
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ RULE_THEME_MIN_CONDITIONS = 3
 # sources (the user, 2026-12-16: about 30, from Bronsita to Negi; a themed condition has 5 at the
 # median and 57 at the 90th percentile).
 RELATED_MIN_SOURCES = 50
-# Bumped when the wording of the findings or of the rules changes, so the published level 5 shows
+# Bumped when the wording of the findings or of the rules changes, so the published themes show
 # as outdated. 2: every name listed, never cut after ten (2026-12-01). 3: the rules (E10b). 4: the
 # overlaps of characteristic products, the gaps' most documented conditions first (2026-12-12). 5: no
 # contradictions (review N7). 6: the related conditions of the large ones left out (review D12).
@@ -59,10 +59,10 @@ class Finding:
     theme_ids: tuple[str, ...]
     # The catalog keys the finding is about (the chat filters by them).
     keys: tuple[str, ...]
-    # The dossiers it counts (item ids of level 4).
+    # The dossiers it counts (item ids of the dossiers).
     parents: tuple[int, ...]
     numbers: Mapping[str, Any] = field(default_factory=dict)
-    # The level of the parents: the dossiers, or the rules of a theme (level 7 items).
+    # The level of the parents: the dossiers, or the rules of a theme (items of the themes).
     parent_level: int = DOSSIERS_LEVEL
 
 

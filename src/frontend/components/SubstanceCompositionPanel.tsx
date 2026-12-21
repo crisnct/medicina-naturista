@@ -8,7 +8,7 @@ const number = (value: number) => value.toLocaleString(locale());
 // Text typed without diacritics matches the names written with them.
 const plain = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-// Level 8's composition of a product, laid out like the other levels' panels (KnowledgeLevelPanel),
+// The substances' composition of a product, laid out like the other levels' panels (KnowledgeLevelPanel),
 // with filters over the substances already in the message.
 export function SubstanceCompositionPanel({ message }: { message: SubstanceCompositionMessage }) {
   const activityId = useId();

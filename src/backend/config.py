@@ -222,29 +222,30 @@ def _bool(name: str, default: bool, env: Mapping[str, str] | None = None) -> boo
     raise ValueError(f"{name} must be a boolean value")
 
 
-# The model of each multilevel-knowledge level (L3-L6): a catalog name of a local Ollama or vLLM
-# model, never an external provider, because the corpus does not leave the machine. vLLM
-# Qwen3.5-4B won the L3 pilot; the other levels start with it too.
+# The model of each level built from the corpus, by the level's name (KNOWLEDGE_<NAME>_MODEL, the
+# setting knowledge_<name>_model): a catalog name of a local Ollama or vLLM model, never an
+# external provider, because the corpus does not leave the machine. vLLM Qwen3.5-4B won the facts'
+# pilot; the other levels start with it too.
 DEFAULT_KNOWLEDGE_MODEL: ReportModel = "vllm-qwen3.5:4b"
-KNOWLEDGE_LEVELS = (3, 4, 5, 6, 7)
+LOCAL_KNOWLEDGE_LEVELS = ("facts", "dossiers", "themes", "links", "dreams")
 KNOWLEDGE_PROVIDERS = frozenset({"ollama", "vllm"})
 
 
 # An empty or missing variable keeps the default; any other value must be a catalog name.
-def _knowledge_model(level: int, env: Mapping[str, str]) -> ReportModel:
-    name = f"KNOWLEDGE_L{level}_MODEL"
+def _knowledge_model(level: str, env: Mapping[str, str]) -> ReportModel:
+    name = f"KNOWLEDGE_{level.upper()}_MODEL"
     try:
         return parse_report_model(env.get(name, "").strip() or DEFAULT_KNOWLEDGE_MODEL)
     except ValueError as exc:
         raise ValueError(f"{name}: {exc}") from None
 
 
-# The Ollama model of level 1 (KNOWLEDGE_L1_MODEL): a name of the report
+# The Ollama model of the rankings (KNOWLEDGE_RANKINGS_MODEL): a name of the report
 # model catalog with the `ollama-` prefix, like the other levels', resolved to the tag Ollama
 # knows (`ollama-qwen3.5:9b` -> `qwen3.5:9b`). Empty keeps the default tag; an unknown name or a
 # model of another provider stops the start, never a request.
-def _ollama_level_model(level: int, env: Mapping[str, str], default: str) -> str:
-    name = f"KNOWLEDGE_L{level}_MODEL"
+def _rankings_model(env: Mapping[str, str], default: str) -> str:
+    name = "KNOWLEDGE_RANKINGS_MODEL"
     value = env.get(name, "").strip()
     if not value:
         return default
@@ -253,19 +254,20 @@ def _ollama_level_model(level: int, env: Mapping[str, str], default: str) -> str
     except ValueError as exc:
         raise ValueError(f"{name}: {exc}") from None
     if spec.provider != "ollama":
-        raise ValueError(f"{name}: level {level} runs on the local Ollama; use an `ollama-` model")
+        raise ValueError(f"{name}: the rankings run on the local Ollama; use an `ollama-` model")
     return spec.model
 
 
-# The models of levels 8 and 9 (KNOWLEDGE_L8_MODEL, plan 2026-12-15; KNOWLEDGE_L9_MODEL, plan
-# 2026-12-18): the only levels a cloud model may build, because they are told only catalog names,
-# never the corpus. Their builds speak DeepSeek's API.
+# The models of the substances and of their microorganisms (KNOWLEDGE_SUBSTANCES_MODEL, plan
+# 2026-12-15; KNOWLEDGE_MICROBES_MODEL, plan 2026-12-18): the only levels a cloud model may build,
+# because they are told only catalog names, never the corpus. Their builds speak DeepSeek's API.
 DEFAULT_SUBSTANCES_MODEL: ReportModel = "deepseek-flash"
 SUBSTANCES_PROVIDER = "deepseek"
+CLOUD_KNOWLEDGE_LEVELS = ("substances", "microbes")
 
 
-def _substances_model(env: Mapping[str, str], level: int = 8) -> ReportModel:
-    name = f"KNOWLEDGE_L{level}_MODEL"
+def _substances_model(level: str, env: Mapping[str, str]) -> ReportModel:
+    name = f"KNOWLEDGE_{level.upper()}_MODEL"
     try:
         return parse_report_model(env.get(name, "").strip() or DEFAULT_SUBSTANCES_MODEL)
     except ValueError as exc:
@@ -275,28 +277,28 @@ def _substances_model(env: Mapping[str, str], level: int = 8) -> ReportModel:
 DEFAULT_SAFETY_MODEL: ReportModel = "vllm-qwen3.5:4b"
 
 
-# Level 2's model (KNOWLEDGE_L2_MODEL): a local model of the report catalog. An Ollama one is
-# resolved to its tag, like level 1's; a vLLM one keeps its catalog name, which is also its
-# identity in the cache (plan 2026-12-11, P6). A tag never collides with a catalog name.
+# The safety lists' model (KNOWLEDGE_SAFETY_MODEL): a local model of the report catalog. An Ollama
+# one is resolved to its tag, like the rankings'; a vLLM one keeps its catalog name, which is also
+# its identity in the cache (plan 2026-12-11, P6). A tag never collides with a catalog name.
 def _safety_level_model(env: Mapping[str, str]) -> str:
-    value = env.get("KNOWLEDGE_L2_MODEL", "").strip()
+    value = env.get("KNOWLEDGE_SAFETY_MODEL", "").strip()
     if not value:
         return DEFAULT_SAFETY_MODEL
     try:
         choice = parse_report_model(value)
     except ValueError as exc:
-        raise ValueError(f"KNOWLEDGE_L2_MODEL: {exc}") from None
+        raise ValueError(f"KNOWLEDGE_SAFETY_MODEL: {exc}") from None
     spec = REPORT_MODELS[choice]
     if spec.provider == "vllm":
         return choice
     if spec.provider != "ollama":
         raise ValueError(
-            "KNOWLEDGE_L2_MODEL: level 2 runs locally; use an `ollama-` or `vllm-` model"
+            "KNOWLEDGE_SAFETY_MODEL: the safety lists run locally; use an `ollama-` or `vllm-` model"
         )
     return spec.model
 
 
-# The catalog name of level 2's model when vLLM serves it, None for an Ollama tag.
+# The catalog name of the safety lists' model when vLLM serves it, None for an Ollama tag.
 def safety_vllm_choice(settings: Settings) -> ReportModel | None:
     name = settings.herb_safety_generation_model
     spec = REPORT_MODELS.get(cast(ReportModel, name))
@@ -352,9 +354,9 @@ class Settings:
     documents_en_dir: Path = CORPUS_DATA_DIR / "documents" / "en"
     herb_images_dir: Path = CORPUS_DATA_DIR / "images"
     model_cache_dir: Path = ROOT / "model_cache"
-    # The embedding model of level 0 (KNOWLEDGE_L0_MODEL); only the profiles of
+    # The embedding model of the index (KNOWLEDGE_INDEX_MODEL); only the profiles of
     # ai/embedding_model.py are accepted.
-    knowledge_l0_model: str = "Qwen/Qwen3-Embedding-4B"
+    knowledge_index_model: str = "Qwen/Qwen3-Embedding-4B"
     # Host port of the vllm-embed server (the same VLLM_EMBED_HOST_PORT that Compose publishes).
     vllm_embed_port: int = 8002
     # Host port of the llm-orchestrator (LLM_ORCHESTRATOR_HOST_PORT): the build starts and stops vllm-embed
@@ -412,8 +414,9 @@ class Settings:
     condition_ai_local_base: str = "http://localhost:11434/v1"
     condition_ai_timeout_seconds: int = 10
     condition_ai_max_output_tokens: int = 300
-    # The local Ollama model of level 1 and its limits. The names keep the old herb association
-    # wording because they are environment variables; level 2 and the index model use them too.
+    # The local Ollama model of the rankings and its limits. The names keep the old herb
+    # association wording because they are environment variables; the safety lists and the index
+    # model use them too.
     herb_association_ai_base: str = "http://localhost:11434/v1"
     herb_association_ai_model: str = "qwen3.5:9b"
     herb_association_ai_max_units: int = 6
@@ -424,7 +427,7 @@ class Settings:
     herb_association_ai_max_output_tokens: int = 2048
     herb_association_ai_timeout_seconds: int = 900
     herb_association_ai_keep_alive_seconds: int = -1
-    # Level 1 sends the model the sections around the mentions instead of a long fragment (plan
+    # The rankings send the model the sections around the mentions instead of a long fragment (plan
     # 2026-12-11, P3).
     herb_association_sections: bool = False
     herb_association_build_timeout_seconds: int = 7200
@@ -437,15 +440,16 @@ class Settings:
     herb_safety_build_timeout_seconds: int = 86400
     # Local model of the generation stage (stage id `ministral`); required by the extension.
     herb_safety_generation_model: str = DEFAULT_SAFETY_MODEL
-    # Local model of each knowledge level; see _knowledge_model.
-    knowledge_l3_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
-    knowledge_l4_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
-    knowledge_l5_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
-    knowledge_l6_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
-    knowledge_l7_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
-    knowledge_l8_model: ReportModel = DEFAULT_SUBSTANCES_MODEL
-    knowledge_l9_model: ReportModel = DEFAULT_SUBSTANCES_MODEL
-    # The knowledge levels (L3-L6) are built in Romanian only unless this is on; see
+    # Local model of each level built from the corpus; see _knowledge_model.
+    knowledge_facts_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
+    knowledge_dossiers_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
+    knowledge_themes_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
+    knowledge_links_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
+    knowledge_dreams_model: ReportModel = DEFAULT_KNOWLEDGE_MODEL
+    # The cloud model of the substances and of their microorganisms; see _substances_model.
+    knowledge_substances_model: ReportModel = DEFAULT_SUBSTANCES_MODEL
+    knowledge_microbes_model: ReportModel = DEFAULT_SUBSTANCES_MODEL
+    # The levels built from the corpus are built in Romanian only unless this is on; see
     # knowledge_languages.
     knowledge_english_enabled: bool = False
     # Empty keeps the single-product monolingual flow; see parse_safety_scope.
@@ -551,7 +555,7 @@ class Settings:
             ingest_dir=Path(env.get("INGEST_DIR", str(ROOT / "var" / "ingest"))),
             herb_images_dir=Path(env.get("HERB_IMAGES_DIR", str(CORPUS_DATA_DIR / "images"))),
             model_cache_dir=Path(env.get("MODEL_CACHE_DIR", str(ROOT / "model_cache"))),
-            knowledge_l0_model=env.get("KNOWLEDGE_L0_MODEL", "").strip()
+            knowledge_index_model=env.get("KNOWLEDGE_INDEX_MODEL", "").strip()
             or "Qwen/Qwen3-Embedding-4B",
             vllm_embed_port=_int("VLLM_EMBED_HOST_PORT", 8002, maximum=65535, env=env),
             llm_orchestrator_host_port=_int(
@@ -609,8 +613,9 @@ class Settings:
                 "HERB_ASSOCIATION_AI_BASE",
                 env.get("CONDITION_AI_LOCAL_BASE", "http://localhost:11434/v1"),
             ).rstrip("/"),
-            # The model of level 1 (KNOWLEDGE_L1_MODEL), which also answers the rules' ambiguous pairs.
-            herb_association_ai_model=_ollama_level_model(1, env, "qwen3.5:9b"),
+            # The rankings' model (KNOWLEDGE_RANKINGS_MODEL), which also answers the rules' ambiguous
+            # pairs.
+            herb_association_ai_model=_rankings_model(env, "qwen3.5:9b"),
             herb_association_ai_max_units=_int("HERB_ASSOCIATION_AI_MAX_UNITS", 6, env=env),
             herb_association_ai_max_pairs=_int("HERB_ASSOCIATION_AI_MAX_PAIRS", 20, env=env),
             herb_association_ai_max_input_chars=_int(
@@ -646,16 +651,16 @@ class Settings:
             herb_safety_build_timeout_seconds=_int(
                 "HERB_SAFETY_BUILD_TIMEOUT_SECONDS", 86400, env=env
             ),
-            # The model of level 2's generation stage (KNOWLEDGE_L2_MODEL).
+            # The model of the safety lists' generation stage (KNOWLEDGE_SAFETY_MODEL).
             herb_safety_generation_model=_safety_level_model(env),
             herb_safety_extension_products=env.get("HERB_SAFETY_EXTENSION_PRODUCTS", "").strip(),
-            knowledge_l3_model=_knowledge_model(3, env),
-            knowledge_l4_model=_knowledge_model(4, env),
-            knowledge_l5_model=_knowledge_model(5, env),
-            knowledge_l6_model=_knowledge_model(6, env),
-            knowledge_l7_model=_knowledge_model(7, env),
-            knowledge_l8_model=_substances_model(env),
-            knowledge_l9_model=_substances_model(env, 9),
+            knowledge_facts_model=_knowledge_model("facts", env),
+            knowledge_dossiers_model=_knowledge_model("dossiers", env),
+            knowledge_themes_model=_knowledge_model("themes", env),
+            knowledge_links_model=_knowledge_model("links", env),
+            knowledge_dreams_model=_knowledge_model("dreams", env),
+            knowledge_substances_model=_substances_model("substances", env),
+            knowledge_microbes_model=_substances_model("microbes", env),
             knowledge_english_enabled=_bool("KNOWLEDGE_ENGLISH_ENABLED", False, env=env),
             herb_condition_top_formula=env.get(
                 "HERB_CONDITION_TOP_FORMULA", DEFAULT_FORMULA
@@ -922,26 +927,19 @@ class Settings:
                 raise ValueError(f"{name} must be a positive integer")
         if any(c.isspace() for c in self.herb_safety_generation_model):
             raise ValueError("herb_safety_generation_model must be empty or a model tag")
-        for level in KNOWLEDGE_LEVELS:
-            model = getattr(self, f"knowledge_l{level}_model")
+        for level in LOCAL_KNOWLEDGE_LEVELS:
+            model = getattr(self, f"knowledge_{level}_model")
             if (
                 model not in REPORT_MODELS
                 or REPORT_MODELS[model].provider not in KNOWLEDGE_PROVIDERS
             ):
                 raise ValueError(
-                    f"knowledge_l{level}_model must be a local Ollama or vLLM model of the catalog"
+                    f"knowledge_{level}_model must be a local Ollama or vLLM model of the catalog"
                 )
-        for cloud_level, cloud_model in (
-            (8, self.knowledge_l8_model),
-            (9, self.knowledge_l9_model),
-        ):
-            if (
-                cloud_model not in REPORT_MODELS
-                or REPORT_MODELS[cloud_model].provider != SUBSTANCES_PROVIDER
-            ):
-                raise ValueError(
-                    f"knowledge_l{cloud_level}_model must be a DeepSeek model of the catalog"
-                )
+        for level in CLOUD_KNOWLEDGE_LEVELS:
+            model = getattr(self, f"knowledge_{level}_model")
+            if model not in REPORT_MODELS or REPORT_MODELS[model].provider != SUBSTANCES_PROVIDER:
+                raise ValueError(f"knowledge_{level}_model must be a DeepSeek model of the catalog")
         compile_formula(self.herb_condition_top_formula)
         compile_search_formula(self.search_score_formula, self.search_rrf_k)
         if not isinstance(self.herb_safety_extension_products, str):
@@ -1102,7 +1100,7 @@ class Settings:
 settings = Settings()
 
 
-# The languages the knowledge levels (L3-L6) are built, shown and searched in: Romanian, plus English
+# The languages the levels built from the corpus are built, shown and searched in: Romanian, plus English
 # when KNOWLEDGE_ENGLISH_ENABLED is on.
 def knowledge_languages(value: Settings) -> tuple[Language, ...]:
     return LANGUAGES if value.knowledge_english_enabled else ("ro",)

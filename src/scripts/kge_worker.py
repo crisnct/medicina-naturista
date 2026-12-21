@@ -1,9 +1,9 @@
-"""The KGE trainer of level 4 (plan 2026-11-27 6.6, E15); run it with the `.venv-kge` interpreter.
+"""The KGE trainer of the links (plan 2026-11-27 6.6, E15); run it with the `.venv-kge` interpreter.
 
     .venv-kge/Scripts/python.exe src/scripts/kge_worker.py <folder>
 
 <folder> holds triples.tsv (head, relation, tail per line; the positive relations already merged
-into `helps`, the level-0 co-mentions as `co_mentioned`), products.txt and conditions.txt. The
+into `helps`, the index co-mentions as `co_mentioned`), products.txt and conditions.txt. The
 worker trains ComplEx with N3 regularization (Lacroix et al. 2018): 1-vs-all cross-entropy over
 every node (the scores in bfloat16), a reciprocal relation for each relation, Adagrad, the `helps` triples repeated
 HELPS_REPEAT times; once per seed, one after the other (several trainings on one GPU are much
@@ -29,7 +29,7 @@ import numpy as np
 import torch
 
 # The method measured in aiWork/e15-kge (plan 6.6.1). A change that alters the scores bumps
-# KGE_VERSION in backend/ai/knowledge_kge.py, which makes the published level 6 outdated.
+# KGE_VERSION in backend/ai/knowledge_kge.py, which makes the published links outdated.
 DIM = 200
 EPOCHS = 60
 # 16384 rows per step, the 1-vs-all scores in bfloat16: about 2.2 times faster than 1000 rows in

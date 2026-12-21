@@ -4,8 +4,11 @@ import type {
   LearningDatasetOption, LearningDatasetState, LearningFormulaState, LearningLevelState, LearningLevelStatus,
   LearningOutdatedReason, LearningState,
 } from "../api/types";
+import { FORMULA_LEVEL, LEVEL, LEVEL_ORDER, LOOP_LEVEL, levelName } from "../lib/levels";
 import { locale, tr } from "../lib/texts";
 import type { ErrorView } from "./LearningErrorDialog";
+
+export { FORMULA_LEVEL, LOOP_LEVEL };
 
 // What the administration page's pool (LearningPool) and levels (LearningLevels) and the chat's
 // Administration section share: the levels' names, states, dataset sizes and progress.
@@ -28,18 +31,7 @@ const OUTDATED_LABELS = {
   index: "interface.learning_outdated_index",
   consolidation: "interface.learning_outdated_consolidation",
   lower_level: "interface.learning_outdated_lower_level",
-} as const;
-const LEVEL_NAMES = {
-  0: "interface.learning_level_0",
-  1: "interface.learning_level_1",
-  2: "interface.learning_level_2",
-  3: "interface.learning_level_3",
-  4: "interface.learning_level_4",
-  5: "interface.learning_level_5",
-  6: "interface.learning_level_6",
-  7: "interface.learning_level_7",
-  8: "interface.learning_level_8",
-  9: "interface.learning_level_9",
+  catalog: "interface.learning_outdated_catalog",
 } as const;
 const PHASE_LABELS = {
   substances: "interface.learning_phase_substances",
@@ -72,7 +64,7 @@ const PHASE_LABELS = {
   safety: "interface.learning_phase_safety",
 } as const;
 // The search formula's steps count their own units (queries, evaluation steps).
-// Level 8 counts products, then, while it asks for their activities, substances.
+// The substances count products, then, while they ask for their activities, substances.
 const PHASE_UNITS = {
   collecting: "interface.learning_units_queries",
   evaluating: "interface.learning_units_steps",
@@ -83,16 +75,16 @@ const LEVEL_UNITS: Partial<Record<number,
   "interface.learning_units_dossiers" | "interface.learning_units_themes" | "interface.learning_units_candidates"
   | "interface.learning_units_files" | "interface.learning_units_requests" | "interface.learning_units_products"
   | "interface.learning_units_substances" | "interface.learning_units_substances_microorganisms">> = {
-  0: "interface.learning_units_files",
-  1: "interface.learning_units_requests",
-  2: "interface.learning_units_requests",
-  4: "interface.learning_units_dossiers",
-  5: "interface.learning_units_themes",
-  6: "interface.learning_units_candidates",
-  8: "interface.learning_units_products",
-  9: "interface.learning_units_substances_microorganisms",
+  [LEVEL.index]: "interface.learning_units_files",
+  [LEVEL.rankings]: "interface.learning_units_requests",
+  [LEVEL.safety]: "interface.learning_units_requests",
+  [LEVEL.dossiers]: "interface.learning_units_dossiers",
+  [LEVEL.themes]: "interface.learning_units_themes",
+  [LEVEL.links]: "interface.learning_units_candidates",
+  [LEVEL.substances]: "interface.learning_units_products",
+  [LEVEL.microbes]: "interface.learning_units_substances_microorganisms",
 };
-// The steps a level prepares before it counts a unit (level 4: its dossiers' inputs; level 5: the
+// The steps a level prepares before it counts a unit (the dossiers: their inputs; the themes: the
 // grouping into themes), in order, and the unit of the steps that count what they do.
 type StepKey =
   | "interface.learning_preparing_facts" | "interface.learning_preparing_conditions"
@@ -109,18 +101,18 @@ type UnitKey =
   | "interface.learning_units_edges" | "interface.learning_units_hidden_sets"
   | "interface.learning_units_checked" | "interface.learning_units_items";
 const PREPARATION_STEPS: Record<number, Record<string, StepKey>> = {
-  4: {
+  [LEVEL.dossiers]: {
     facts: "interface.learning_preparing_facts",
     conditions: "interface.learning_preparing_conditions",
     products: "interface.learning_preparing_products",
     grouping: "interface.learning_preparing_grouping",
   },
-  5: {
+  [LEVEL.themes]: {
     dossiers: "interface.learning_preparing_dossiers",
     names: "interface.learning_preparing_names",
     themes: "interface.learning_preparing_themes",
   },
-  6: {
+  [LEVEL.links]: {
     graph: "interface.learning_preparing_graph",
     validation: "interface.learning_preparing_validation",
     kge: "interface.learning_preparing_kge",
@@ -128,15 +120,17 @@ const PREPARATION_STEPS: Record<number, Record<string, StepKey>> = {
   },
 };
 const PREPARATION_UNITS: Record<number, Record<string, UnitKey>> = {
-  4: { conditions: "interface.learning_units_conditions", products: "interface.learning_units_products" },
-  5: {
+  [LEVEL.dossiers]: {
+    conditions: "interface.learning_units_conditions", products: "interface.learning_units_products",
+  },
+  [LEVEL.themes]: {
     names: "interface.learning_units_conditions",
     themes: "interface.learning_units_groupings",
     fragments: "interface.learning_units_themes",
   },
-  // Level 6 counts the fragments read for names, the edges validated, the KGE epochs over every
+  // The links count the fragments read for names, the edges validated, the KGE epochs over every
   // seed and what the candidates step checks (its total grows once, after the selection).
-  6: {
+  [LEVEL.links]: {
     graph: "interface.learning_units",
     validation: "interface.learning_units_edges",
     kge: "interface.learning_units_epochs",
@@ -145,58 +139,41 @@ const PREPARATION_UNITS: Record<number, Record<string, UnitKey>> = {
 };
 // The later phases that count their work like a step (currentTask keeps them phases).
 const COUNTED_PHASE_UNITS: Record<number, Record<string, UnitKey>> = {
-  6: { deriving: "interface.learning_units_items" },
+  [LEVEL.links]: { deriving: "interface.learning_units_items" },
 };
 // The phases a level goes through after its preparation steps, in the order its build runs them.
 const LATER_PHASES: Record<number, string[]> = {
-  0: ["indexing"],
-  1: ["classifying", "scores"],
-  2: ["safety"],
-  3: ["extracting", "embedding", "consolidating"],
-  4: ["writing", "embedding"],
-  5: ["naming", "rules", "patterns"],
-  6: ["generating", "deriving", "embedding"],
-  7: ["dreaming"],
-  8: ["substances", "activities", "storing"],
-  9: ["microbes", "microorganisms", "condition_substances", "evidence", "pubchem", "storing"],
-  10: ["collecting", "evaluating"],
+  [LEVEL.index]: ["indexing"],
+  [LEVEL.rankings]: ["classifying", "scores"],
+  [LEVEL.safety]: ["safety"],
+  [LEVEL.facts]: ["extracting", "embedding", "consolidating"],
+  [LEVEL.dossiers]: ["writing", "embedding"],
+  [LEVEL.themes]: ["naming", "rules", "patterns"],
+  [LEVEL.links]: ["generating", "deriving", "embedding"],
+  [LEVEL.dreams]: ["dreaming"],
+  [LEVEL.substances]: ["substances", "activities", "storing"],
+  [LEVEL.microbes]: ["microbes", "microorganisms", "condition_substances", "evidence", "pubchem", "storing"],
+  [FORMULA_LEVEL]: ["collecting", "evaluating"],
 };
 // The phases in which a level reads its inputs step by step (the steps are reported separately).
 const PREPARING = new Set(["preparing", "grouping", "discovering"]);
 // A level whose build process exists.
 const WORKING = new Set(["running", "stopping", "paused_for_report"]);
-// The search formula's evaluation runs as an internal job number (core.learning.FORMULA_LEVEL).
-export const FORMULA_LEVEL = 10;
-// Level 7 has no end, so it always runs last.
-export const LOOP_LEVEL = 7;
-export const SAFETY_LEVEL = 2;
-// The order the levels run in (core.learning.LEVEL_ORDER), and the page's: L8 reads only the catalog
-// and runs after L2, L9 reads L8 and follows it.
-const LEVEL_ORDER = [0, 1, 2, 8, 9, 3, 4, 5, 6, 7];
-// The level that reads the index fragments and extracts the facts (core.learning.FACTS_LEVEL).
-const FACTS_LEVEL = 3;
-// The unit of each level's dataset sizes; the formula job (10) counts labelled queries.
-const DATASET_UNITS = {
-  0: "interface.learning_dataset_units_0",
-  1: "interface.learning_dataset_units_1",
-  2: "interface.learning_dataset_units_2",
-  3: "interface.learning_dataset_units_3",
-  4: "interface.learning_dataset_units_4",
-  5: "interface.learning_dataset_units_5",
-  6: "interface.learning_dataset_units_6",
-  7: "interface.learning_dataset_units_7",
-  8: "interface.learning_dataset_units_8",
-  9: "interface.learning_dataset_units_9",
-  10: "interface.learning_dataset_units_formula",
-} as const;
-// The dataset size the admin chose per level (plan 2026-12-08), kept in this browser: {"3": 2000}.
-// A level without one runs on all its data.
+export const SAFETY_LEVEL = LEVEL.safety;
+// The name of a level in its text key; a number no level has (none is sent) reads as the index.
+const nameOf = (level: number) => levelName(level) ?? "index";
+// The unit of each level's dataset sizes; the formula's job counts labelled queries.
+const datasetUnits = (level: number) => level === FORMULA_LEVEL
+  ? "interface.learning_dataset_units_formula" as const
+  : `interface.learning_dataset_units_${nameOf(level)}` as const;
+// The dataset size the admin chose per level (plan 2026-12-08), kept in this browser by level
+// number. A level without one runs on all its data.
 // v2: the choices saved under the numbers before the renumbering of the levels (plan 2026-11-30) no longer apply.
 const DATASET_KEY = "learning.dataset.v2";
 export type DatasetChoices = Record<number, number>;
-// What ranks level 6's new hypotheses (the "all" scope): the KGE trained on the GPU, or Adamic-Adar
+// What ranks the links' new hypotheses (the "all" scope): the KGE trained on the GPU, or Adamic-Adar
 // (nothing is trained). The choice of the next run, kept in this browser.
-export const RANKING_LEVEL = 6;
+export const RANKING_LEVEL = LEVEL.links;
 const RANKING_KEY = "learning.ranking.v1";
 export type Ranking = "kge" | "adamic_adar";
 // Unfinished runs of a language, whose saved progress the next run continues.
@@ -205,7 +182,7 @@ const UNFINISHED_RUNS = new Set(["queued", "running", "paused", "stopping", "fai
 export const number = (value: number) => value.toLocaleString(locale());
 export const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase(locale()) + text.slice(1);
 
-// "L3, L4 și L7"
+// "faptele, dosarele și visele"
 export function listText(items: string[]): string {
   return items.length < 2 ? items.join("")
     : tr("interface.learning_and", { first: items.slice(0, -1).join(", "), last: items[items.length - 1] });
@@ -284,7 +261,7 @@ function formulaAsLevel(formula: LearningFormulaState): LearningLevelState {
 // A level, or the formula, as the page shows it.
 export interface LevelView {
   id: number;
-  // "L3", or "f(x)".
+  // "L" and the level's number, or "f(x)".
   label: string;
   name: string;
   level: LearningLevelState;
@@ -316,7 +293,7 @@ export function levelViews(state: LearningState): LevelView[] {
     return {
       id, level, formula, place, working,
       label: formula ? "f(x)" : `L${id}`,
-      name: tr(formula ? "interface.learning_formula_title" : LEVEL_NAMES[id as keyof typeof LEVEL_NAMES]),
+      name: tr(formula ? "interface.learning_formula_title" : `interface.learning_level_${nameOf(id)}`),
       waiting: place > 0 && !working,
       memory: working && Boolean(level.kgeMemory),
       failed: !working && (level.status === "failed" || exitFailed),
@@ -334,7 +311,7 @@ export function learningSummary(state: LearningState | undefined): string | null
     const level = working.level;
     if (working.status === "stopping") return tr("interface.learning_summary_stopping", { level });
     if (working.status === "paused_for_report") return tr("interface.learning_summary_paused", { level });
-    // The loop of level 7 has no time left to estimate.
+    // The dreams' loop has no time left to estimate.
     if (working.loop) return tr("interface.learning_summary_loop", { level });
     return working.etaSeconds === null
       ? tr("interface.learning_summary_estimating", { level })
@@ -351,7 +328,7 @@ export function learningSummary(state: LearningState | undefined): string | null
 }
 
 // The level learning now, as the colour the chat's section pulses in and the name beside its title
-// ("L2", "f(x)").
+// ("L" and the level's number, or "f(x)").
 export function learningTone(state: LearningState | undefined): { tone: string; name: string } | null {
   const learning = state?.levels.find((level) => LEARNING.has(level.status));
   if (learning) return { tone: `l${learning.level}`, name: `L${learning.level}` };
@@ -440,7 +417,7 @@ export function datasetText(level: number, size: number | null, total: number | 
     return total === null ? tr("interface.learning_dataset_all")
       : tr("interface.learning_dataset_all_total", { total: number(total) });
   }
-  return tr(DATASET_UNITS[level as keyof typeof DATASET_UNITS], { count: number(size) });
+  return tr(datasetUnits(level), { count: number(size) });
 }
 
 export function optionText(level: number, option: LearningDatasetOption, total: number | null): string {
@@ -507,7 +484,7 @@ export function levelTasks(level: number): string[] {
 
 // The task a working level is at, or null when its build has not reported one yet.
 export function currentTask(level: Pick<LearningLevelState, "level" | "phase" | "preparation">): string | null {
-  // A later phase may count its work like a step (level 6's deriving): it stays that phase.
+  // A later phase may count its work like a step (the links' deriving): it stays that phase.
   if (level.preparation && (LATER_PHASES[level.level] ?? []).includes(level.preparation.step)) {
     return level.preparation.step;
   }
@@ -516,7 +493,7 @@ export function currentTask(level: Pick<LearningLevelState, "level" | "phase" | 
     const first = Object.keys(PREPARATION_STEPS[level.level] ?? {})[0];
     return first ? `step:${first}` : null;
   }
-  return level.phase ?? (level.level === FACTS_LEVEL ? "extracting" : null);
+  return level.phase ?? (level.level === LEVEL.facts ? "extracting" : null);
 }
 
 // The time left of a counted step, from how fast the page has seen it advance (the build reports

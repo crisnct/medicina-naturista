@@ -1,13 +1,14 @@
-"""Level 9 of the learning: the microorganisms each bioactive substance of level 8 acts against and,
-as a second pass, the substances that act against each catalog microorganism (plans 2026-12-18).
+"""The microbes level of the learning: the microorganisms each bioactive substance acts against
+and, as a second pass, the substances that act against each catalog microorganism (plans
+2026-12-18).
 
-Started by scripts.build_knowledge --level 9. It reads the published level 8's substances and the
+Started by scripts.build_knowledge for the microbes level. It reads the published substances and the
 microorganism catalog and needs no GPU. The substances' English names are sent 40 per request and
 each once, then the catalog names of the bacteria, fungi and viruses 25 per request and each once,
-to KNOWLEDGE_L9_MODEL (a cloud model). Every validated answer is cached, so a stopped run goes on
-from where it was and a new level 8 or catalog asks only what is new. The names the model gave are
-matched exactly, to the catalog by name or alias in the first pass and to the level 8 substances in
-the second; those it does not know are only counted. The run's tables are written in one
+to KNOWLEDGE_MICROBES_MODEL (a cloud model). Every validated answer is cached, so a stopped run goes
+on from where it was and new substances or a new catalog ask only what is new. The names the model
+gave are matched exactly, to the catalog by name or alias in the first pass and to the published
+substances in the second; those it does not know are only counted. The run's tables are written in one
 transaction and published with the run, which is the control row of the window.
 
 Then the evidence phase (plan 2026-12-19-dovada-pubmed-pentru-l9.md): every pair with a score that
@@ -336,14 +337,14 @@ def build_microbes(
     stop: StopSignal | None = None,
     size: int | None = None,
 ) -> dict[str, Any]:
-    model = settings.knowledge_l9_model
+    model = settings.knowledge_microbes_model
     store = SubstanceRepository()
     data = MicrobeRepository()
     substances_run_id, substances = data.read_substances()
     if substances_run_id is None:
         raise ApplicationError(
             "KNOWLEDGE_LOWER_LEVEL_REQUIRED",
-            "level 9 asks about the substances of the published level 8, and there is none",
+            "the microbes level asks about the published substances, and there are none",
         )
     catalog = data.read_catalog()
     targets = data.read_condition_targets()
@@ -389,13 +390,13 @@ def build_microbes(
         "pubchem_checked",
     ):
         counters.pop(name, None)
-    # The level 8 run it was asked about: DEPENDENCIES compares it with the published one. The
+    # The substances run it was asked about: DEPENDENCIES compares it with the published one. The
     # units of the card are the substances, the microorganisms and the target conditions, the
     # three passes together.
     counters.update(
         phase="microbes",
         dataset_total=len(substances) + len(catalog) + len(targets),
-        l8_run_id=substances_run_id,
+        substances_run_id=substances_run_id,
     )
     build = CloudBuild(repository, store, CloudClient(settings, model), run_id, counters, stop)
     total = len(asked) + len(asked_microbes) + len(asked_conditions)
@@ -406,7 +407,8 @@ def build_microbes(
         if not settings.deepseek_api_key():
             raise ApplicationError(
                 "KNOWLEDGE_MODEL_KEY_MISSING",
-                f"DEEPSEEK_API_KEY is not set; level 9 asks {model} through DeepSeek's API",
+                f"DEEPSEEK_API_KEY is not set; the microbes level asks {model} through DeepSeek's "
+                "API",
             )
         build.begin_costs(LEVEL)
         answers = _ask(build, _substance_pass(build, asked), 0, total)
@@ -604,7 +606,7 @@ def _unmatched(results: Mapping[str, SubstanceMicrobes]) -> dict[str, int]:
     return dict(counts.most_common(UNMATCHED_KEPT))
 
 
-# The substance names of the second pass that are no level 8 substance, the most frequent first.
+# The substance names of the second pass that are no published substance, the most frequent first.
 def _unmatched_substances(results: Mapping[int, MicrobeSubstances]) -> dict[str, int]:
     counts = Counter(name for found in results.values() for name in found.unmatched)
     return dict(counts.most_common(UNMATCHED_KEPT))

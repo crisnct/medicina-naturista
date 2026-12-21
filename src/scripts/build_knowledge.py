@@ -1,10 +1,10 @@
-"""Build the multilevel knowledge from the index fragments (plan 2026-11-27); levels 3 to 7, and the
-search formula's evaluation as job 10.
+"""Build the learning levels (plan 2026-11-27): every level of core.learning, and the search
+formula's evaluation as one more job.
 
-Runs on the host, never in the web process, with local models only (the corpus never leaves the
-machine). Level 3 sends every distinct fragment of a language, in windows of numbered sentences,
-to KNOWLEDGE_L3_MODEL, keeps the claims and questions that cite sentences of their window (a claim
-also only when its subject and object are named in them or in the section path; a fragment in
+Runs on the host, never in the web process; the levels built from the corpus use local models only
+(the corpus never leaves the machine). The facts level, built here, sends every distinct fragment of
+a language, in windows of numbered sentences, to KNOWLEDGE_FACTS_MODEL, keeps the claims and
+questions that cite sentences of their window (a claim also only when its subject and object are named in them or in the section path; a fragment in
 another language is skipped), caches every validated answer, embeds the items on vllm-embed,
 consolidates the claims into facts and the typed graph
 (knowledge_consolidation) and publishes the language's run atomically. A stopped or crashed run
@@ -12,20 +12,25 @@ continues on the next start, and a language whose published run is up to date is
 whose fragments all come from the cache never starts the model's server. A run that would withdraw
 the sources of over a fifth of the published run's fragments needs --confirm-removal (plan 5.4c).
 --sample N writes an unpublished run and a review file. --size N builds and publishes the level from
-N of its units only (the popup's dataset column, plan 2026-12-08). Only Romanian is built unless
-KNOWLEDGE_ENGLISH_ENABLED is on. Level 4, the dossiers of the catalog's conditions and products,
-is in scripts/knowledge_dossiers_build.py, level 5 (themes and rules) in scripts/knowledge_level_three.py
-and level 6 (hypotheses, precautions, gaps) in scripts/knowledge_level_four.py. Level 8, the
-products' bioactive substances, reads only the catalog and is the one level that asks a cloud model
-(scripts/knowledge_substances_build.py, plan 2026-12-15). Job 9 is no
-knowledge: it evaluates the search score formula on the labelled queries and the reports' citations
-and proposes a better one to the admin (scripts/knowledge_formula.py, plan 8.5).
+N of its units only (the dataset column, plan 2026-12-08). Only Romanian is built unless
+KNOWLEDGE_ENGLISH_ENABLED is on. The other levels have their own scripts: the index, the rankings
+and the safety lists (knowledge_index_build, knowledge_rankings_build, knowledge_safety_build), the
+dossiers of the catalog's conditions and products (knowledge_dossiers_build), the themes and rules
+(knowledge_themes_build), the hypotheses and connections (knowledge_links_build), the dreams
+(knowledge_dreams_build), and the substances and microorganisms, the only levels that ask a cloud
+model, since they are told only catalog names (knowledge_substances_build,
+knowledge_microbes_build).
+The formula's job is no knowledge: it evaluates the search score formula on the labelled queries and
+the reports' citations and proposes a better one to the admin (scripts/knowledge_formula.py, plan
+8.5).
 
 The app starts and stops it through the LLM host agent (plan 5.4b). A stop is the stop file: the
 build sends no new request, finishes the ones in flight, stops the model servers it started, marks
 the run paused and exits with 130, like Ctrl+C in a terminal.
 
-  PYTHONPATH=src .venv/Scripts/python.exe -m scripts.build_knowledge --level 3 --sample 200
+  PYTHONPATH=src .venv/Scripts/python.exe -m scripts.build_knowledge --level N --sample 200
+
+with N the level's number in core.learning (FACTS_LEVEL for the facts).
 """
 
 from __future__ import annotations
@@ -107,14 +112,19 @@ from backend.core.admin_notices import REJECTION_MIN_CANDIDATES, REJECTION_SHARE
 from backend.core.errors import ApplicationError
 from backend.core.language import LANGUAGES, RANKING_LANGUAGE, Language, language_scope
 from backend.core.learning import (
+    DOSSIERS_LEVEL,
+    DREAMS_LEVEL,
+    FACTS_LEVEL,
     FORMULA_LEVEL,
     IMPLEMENTED_LEVELS,
     INDEX_LEVEL,
+    LINKS_LEVEL,
     MICROBES_LEVEL,
     POSITIVE_LEVEL,
     SAFETY_LEVEL,
     SPEED_SAMPLE_UNITS,
     SUBSTANCES_LEVEL,
+    THEMES_LEVEL,
     IndexChanges,
     dataset_counters,
     up_to_date,
@@ -125,7 +135,7 @@ from scripts.knowledge_signals import STOP_FILE_NAME, STOPPED_EXIT, BuildStopped
 
 logger = logging.getLogger("naturist.knowledge")
 
-LEVEL = 3
+LEVEL = FACTS_LEVEL
 # Items embedded per database round trip.
 EMBED_PAGE = 1_024
 PROGRESS_SECONDS = 30.0
@@ -134,7 +144,7 @@ QUESTIONS_PAGE = 240
 # The review sample: distinct fragments of ordinary length (up to two windows), chosen reproducibly.
 SAMPLE_SEED = 20261128
 SAMPLE_MIN_CHARS, SAMPLE_MAX_CHARS = 150, 8_000
-REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l3-sample"
+REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-facts-sample"
 
 
 @dataclass
@@ -589,10 +599,10 @@ def _review_entry(slot: _Slot, items: list[NewItem]) -> dict[str, Any]:
 # embedded with the index model on vllm-embed (same space as chunks.embedding), page by page so a
 # stop keeps them. After each page the run's counters hold the items with a vector, all items and
 # the measured seconds per item, which the learning popup turns into the progress and the ETA of
-# this phase. A dossier (level 4) is embedded by its title and its summary's sentences, or, without a
+# this phase. A dossier is embedded by its title and its summary's sentences, or, without a
 # summary, by the first `max_chars` characters of its text (knowledge_dossier_body.embedding_text());
-# `embedding_version` (EMBEDDING_TEXT_VERSION at level 4) keeps the vectors of a run that embedded
-# another text from being reused.
+# `embedding_version` (EMBEDDING_TEXT_VERSION for the dossiers) keeps the vectors of a run that
+# embedded another text from being reused.
 def embed_items(
     repository: KnowledgeRepository,
     run_id: int,
@@ -864,8 +874,8 @@ def run_edges(
     return knowledge_edges.build_edges(facts, directed, answers, general) if answers else built
 
 
-# Level 3 consolidation (plan 5.4 step 5, 5.4c): the run's normal claims become facts and kg_edges,
-# the unlinked names merged by embedding (`terms`) and typed; the facts of the published run whose
+# The facts' consolidation (plan 5.4 step 5, 5.4c): the run's normal claims become facts and
+# kg_edges, the unlinked names merged by embedding (`terms`) and typed; the facts of the published run whose
 # fragments all left the index stay without sources. Replaces any earlier consolidation of the run,
 # so a stopped consolidation simply runs again on the next start. It may start the model's server:
 # vllm-embed must have left the GPU.
@@ -1004,7 +1014,7 @@ def write_review(
     REVIEW_DIR.mkdir(parents=True, exist_ok=True)
     path = REVIEW_DIR / f"{language}-run{run_id}.md"
     lines = [
-        f"# Level 3 sample, {language}, run {run_id}",
+        f"# Facts sample, {language}, run {run_id}",
         "",
         "```json",
         json.dumps(counters, ensure_ascii=False, indent=1, sort_keys=True),
@@ -1084,7 +1094,7 @@ def write_review(
 def removal_refusal(language: str, changes: IndexChanges) -> str:
     return (
         f"KNOWLEDGE_REMOVAL_CONFIRMATION_REQUIRED: {changes.removed} of the {changes.processed} "
-        f"fragments ({changes.removed_percent}%) of the published {language} level 3 left the "
+        f"fragments ({changes.removed_percent}%) of the published {language} facts left the "
         "index; if the reindex is complete and intended, confirm the removal in the learning "
         "window (or pass --confirm-removal)"
     )
@@ -1099,7 +1109,7 @@ def build_facts(
     confirm_removal: bool = False,
     size: int | None = None,
 ) -> dict[str, Any]:
-    choice = settings.knowledge_l3_model
+    choice = settings.knowledge_facts_model
     prompt_sha = prompt_sha256(language)
     snapshot = repository.index_snapshot(language)
     herbs, conditions = repository.catalog_entries()
@@ -1268,7 +1278,7 @@ def build_facts(
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Build the multilevel knowledge (L3-L7).")
+    parser = argparse.ArgumentParser(description="Build a level of the learning.")
     parser.add_argument(
         "--level",
         type=int,
@@ -1285,34 +1295,35 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--sample",
         type=int,
         metavar="N",
-        help="process N fragments (level 3), N dossiers (level 4), N themes (level 5) or N "
-        "candidates (level 6) into an unpublished run and write a review file; N queries of the "
-        "formula's evaluation (job 10), which writes nothing",
+        help="process N fragments (facts), N dossiers (dossiers), N themes (themes) or N "
+        "candidates (links) into an unpublished run and write a review file; N queries of the "
+        "formula's evaluation, which writes nothing",
     )
     parser.add_argument(
         "--size",
         type=int,
         metavar="N",
-        help="build and publish the level from part of its data: N fragments (level 3), N dossiers "
-        "(level 4), N themes (level 5), N candidates (level 6), N products (level 8), N "
-        "substances (level 9) or N labelled queries (job 10); "
+        help="build and publish the level from part of its data: N fragments (facts), N dossiers "
+        "(dossiers), N themes (themes), N candidates (links), N products (substances), N "
+        "substances (microbes) or N labelled queries (the formula); "
         "the samples' choice, so a bigger N holds a smaller one's units",
     )
     parser.add_argument(
         "--analyze",
         action="store_true",
-        help="levels 1 and 2 only: inventory the cache and say what would be asked, no model",
+        help="the rankings and the safety lists only: inventory the cache and say what would be "
+        "asked, no model",
     )
     parser.add_argument(
         "--caution",
         action="store_true",
-        help="level 2 only: recompute and publish the product warnings instead (no model)",
+        help="the safety lists only: recompute and publish the product warnings instead (no model)",
     )
     parser.add_argument(
         "--ranking",
         choices=("kge", "adamic_adar"),
         default="kge",
-        help="level 6 only: what ranks the new hypotheses of `all`: the KGE (trained on the GPU) "
+        help="the links only: what ranks the new hypotheses of `all`: the KGE (trained on the GPU) "
         "or Adamic-Adar (nothing is trained)",
     )
     parser.add_argument(
@@ -1328,8 +1339,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-# The admin's messages (plan 8.3) for a finished language build: the run's summary, the new level-6
-# safety conflicts and an unusual level-6 rejection rate. A probe (--sample) writes none.
+# The admin's messages (plan 8.3) for a finished language build: the run's summary, the links' new
+# safety conflicts and their unusual rejection rate. A probe (--sample) writes none.
 def notify_finished(repository: KnowledgeRepository, summary: Mapping[str, Any]) -> None:
     if not summary.get("published"):
         return
@@ -1344,9 +1355,9 @@ def notify_finished(repository: KnowledgeRepository, summary: Mapping[str, Any])
         },
         f"finished:{run_id}",
     )
-    if level != 6:
+    if level != LINKS_LEVEL:
         return
-    # Level 6 writes no safety conflicts since N8 (plan 2026-12-15): no `safety_conflicts_new`.
+    # The links write no safety conflicts since N8 (plan 2026-12-15): no `safety_conflicts_new`.
     rejected = int(summary.get("candidates_rejected", 0))
     total = rejected + sum(
         int(count) for name, count in summary.items() if name.startswith("written_")
@@ -1365,8 +1376,8 @@ def notify_finished(repository: KnowledgeRepository, summary: Mapping[str, Any])
 
 
 # The failure of a level, with its whole stack trace, in the failed run for the admin's error window
-# (plan 2026-11-30, 5.2). The levels 0-2 are one pass for every language, the others one run per
-# language; a failure that cannot be written is only logged.
+# (plan 2026-11-30, 5.2). The index, the rankings and the safety lists are one pass for every
+# language, the others one run per language; a failure that cannot be written is only logged.
 def record_failure(
     repository: KnowledgeRepository, level: int, language: str, error: BaseException
 ) -> None:
@@ -1423,7 +1434,8 @@ def notify_interrupted(
     )
 
 
-# The cache and inventory analysis of level 1 (per language) or 2, without a model or a run.
+# The cache and inventory analysis of the rankings (per language) or the safety lists, without a
+# model or a run.
 def analyze_index_level(settings: Settings, level: int, languages: Sequence[Language]) -> None:
     from scripts.knowledge_rankings_build import host_settings
 
@@ -1469,7 +1481,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         and arguments.sample
     ):
         print(
-            "KNOWLEDGE_INVALID_SIZE: levels 0, 1, 2, 8 and 9 take no --sample",
+            "KNOWLEDGE_INVALID_SIZE: the index, the rankings, the safety lists, the substances "
+            "and the microbes take no --sample",
             file=sys.stderr,
         )
         return 2
@@ -1478,9 +1491,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     logging.getLogger("httpx").setLevel(logging.WARNING)
     settings = Settings.from_env(dotenv=True)
     configure_settings(settings)
-    # The levels 1 and 2 are the index's own (herb rankings, safety lists), whatever the knowledge
-    # languages are: the safety lists in both index languages, the rankings in Romanian alone.
-    # Levels 8 and 9 have one control row, Romanian like the rankings'; their data has no language.
+    # The rankings and the safety lists are the index's own, whatever the knowledge languages are:
+    # the safety lists in both index languages, the rankings in Romanian alone. The substances and
+    # the microbes have one control row, Romanian like the rankings'; their data has no language.
     enabled = (
         (RANKING_LANGUAGE,)
         if arguments.level in (POSITIVE_LEVEL, SUBSTANCES_LEVEL, MICROBES_LEVEL)
@@ -1490,7 +1503,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     if arguments.level == POSITIVE_LEVEL and arguments.language not in ("all", RANKING_LANGUAGE):
         print(
-            "KNOWLEDGE_LANGUAGE_DISABLED: level 1 is built in Romanian; English reads it",
+            "KNOWLEDGE_LANGUAGE_DISABLED: the rankings are built in Romanian; English reads them",
             file=sys.stderr,
         )
         return 2
@@ -1511,20 +1524,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         if not repository.try_lock():
             print("KNOWLEDGE_BUILD_RUNNING: another knowledge build is running", file=sys.stderr)
             return 1
-        # An index publication that did not finish: only level 0 (which goes on from where it
+        # An index publication that did not finish: only the index (which goes on from where it
         # stopped) and the formula's evaluation (it reads no index) may start.
         if arguments.level not in (INDEX_LEVEL, FORMULA_LEVEL) and (
             repository.index_publication_incomplete()
         ):
             print(
                 "INDEX_PUBLICATION_INCOMPLETE: the index publication did not finish; "
-                "run level 0 first",
+                "build the index first",
                 file=sys.stderr,
             )
             return 1
         if arguments.analyze:
             if arguments.level not in (POSITIVE_LEVEL, SAFETY_LEVEL):
-                print("KNOWLEDGE_INVALID_OPTION: --analyze is for levels 1 and 2", file=sys.stderr)
+                print(
+                    "KNOWLEDGE_INVALID_OPTION: --analyze is for the rankings and the safety lists",
+                    file=sys.stderr,
+                )
                 return 2
             analyze_index_level(settings, arguments.level, languages)
             return 0
@@ -1540,10 +1556,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                 notify_finished(repository, summary)
             return 0
         if arguments.caution:
-            print("KNOWLEDGE_INVALID_OPTION: --caution is for level 2 only", file=sys.stderr)
+            print(
+                "KNOWLEDGE_INVALID_OPTION: --caution is for the safety level only", file=sys.stderr
+            )
             return 2
-        if arguments.ranking != "kge" and arguments.level != 6:
-            print("KNOWLEDGE_INVALID_OPTION: --ranking is for level 6 only", file=sys.stderr)
+        if arguments.ranking != "kge" and arguments.level != LINKS_LEVEL:
+            print(
+                "KNOWLEDGE_INVALID_OPTION: --ranking is for the links level only", file=sys.stderr
+            )
             return 2
         if arguments.level == INDEX_LEVEL:
             from scripts.knowledge_index_build import build_index
@@ -1584,22 +1604,22 @@ def main(argv: Sequence[str] | None = None) -> int:
                     from scripts.knowledge_rankings_build import build_rankings
 
                     summary = build_rankings(repository, settings, language, stop, arguments.size)
-                elif arguments.level == 4:
+                elif arguments.level == DOSSIERS_LEVEL:
                     from scripts.knowledge_dossiers_build import build_dossiers
 
                     summary = build_dossiers(
                         repository, settings, language, arguments.sample, stop, arguments.size
                     )
-                elif arguments.level == 5:
-                    from scripts.knowledge_level_three import build_themes
+                elif arguments.level == THEMES_LEVEL:
+                    from scripts.knowledge_themes_build import build_themes
 
                     summary = build_themes(
                         repository, settings, language, arguments.sample, stop, arguments.size
                     )
-                elif arguments.level == 6:
-                    from scripts.knowledge_level_four import build_level_four
+                elif arguments.level == LINKS_LEVEL:
+                    from scripts.knowledge_links_build import build_links
 
-                    summary = build_level_four(
+                    summary = build_links(
                         repository,
                         settings,
                         language,
@@ -1608,13 +1628,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                         arguments.size,
                         arguments.ranking,
                     )
-                elif arguments.level == 7:
-                    from scripts.knowledge_level_five import build_level_five
+                elif arguments.level == DREAMS_LEVEL:
+                    from scripts.knowledge_dreams_build import build_dreams
 
-                    summary = build_level_five(
+                    summary = build_dreams(
                         repository, settings, language, arguments.sample, stop, arguments.size
                     )
                 else:
+                    # FACTS_LEVEL: --level accepts nothing else here.
                     summary = build_facts(
                         repository,
                         settings,

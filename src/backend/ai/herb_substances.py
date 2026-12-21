@@ -1,5 +1,6 @@
-"""Level 8 of the learning: the bioactive substances a model names for a catalog product, how much
-of each, and what each substance does (plan 2026-12-15). Pure logic, no I/O but the prompt files.
+"""The substances level of the learning: the bioactive substances a model names for a catalog
+product, how much of each, and what each substance does (plan 2026-12-15). Pure logic, no I/O but
+the prompt files.
 
 Only catalog names are sent, never the corpus, so this is the one level a cloud model may build.
 Every product and every substance is asked twice: an answer alone gives about 60% of the list, and
@@ -27,7 +28,7 @@ OUTPUT_VERSION = 1
 # The catalog categories the level covers (the user's decision D3); the others are never asked.
 CATEGORIES = ("plante medicinale", "uleiuri esentiale", "fructe", "legume", "cereale")
 ESSENTIAL_OIL_CATEGORY = "uleiuri esentiale"
-# The closed list of activities, as the model names them, and the property node of the level-3
+# The closed list of activities, as the model names them, and the property node of the facts'
 # graph each one is (resources/knowledge_property_vocabulary.ro.txt).
 ACTIVITIES: tuple[str, ...] = TOP_PROPERTIES
 ACTIVITY_PROPERTIES: Mapping[str, str] = {
@@ -574,7 +575,7 @@ def activity_score(ranges: Iterable[tuple[float, float]]) -> float:
     return sum(central_amount(minimum, maximum) for minimum, maximum in ranges)
 
 
-# The node of a substance in the level-3 graph: its Romanian name through the same normalization
+# The node of a substance in the facts' graph: its Romanian name through the same normalization
 # and reviewed synonyms as the facts' unlinked names, so the model's "cvercetina" is the sources'.
 def constituent_node(name_ro: str, synonyms: Mapping[str, str]) -> str | None:
     name = term_name(name_ro)

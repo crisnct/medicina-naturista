@@ -143,7 +143,7 @@ def report_herb_title(herb: Herb) -> str:
 
 # The published safety messages of the products (warnings, then contraindications, then
 # interactions), as the report and the chat show them, each with its origin: the model's own
-# knowledge or a documentary source, never the corpus. The level 4 dossiers attach them verbatim,
+# knowledge or a documentary source, never the corpus. The dossiers attach them verbatim,
 # labelled by origin, and never give them to the dossier's model (plan section 26).
 def product_safety_messages(
     connection: Connection, run_id: str, herb_ids: Sequence[int]

@@ -1,5 +1,5 @@
-"""What a level-6 run keeps of the published level 6 (plan 2026-12-12, C4): the items whose chains
-and statement still pass the checks on the new validated graph."""
+"""What a run of the links level keeps of the published links (plan 2026-12-12, C4): the items
+whose chains and statement still pass the checks on the new validated graph."""
 
 from __future__ import annotations
 
@@ -8,18 +8,18 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from backend.ai import knowledge_kge as kge
-from backend.ai.knowledge_l4 import MODEL_KINDS, Chosen, Counting, chosen_pair, rechecked
-from backend.ai.knowledge_l4_chains import Chain, Evidence
+from backend.ai.knowledge_link_chains import Chain, Evidence
+from backend.ai.knowledge_links import MODEL_KINDS, Chosen, Counting, chosen_pair, rechecked
 from backend.ai.knowledge_repository import KnowledgeRepository
 from backend.core.language import Language
 
 if TYPE_CHECKING:
-    from scripts.knowledge_level_four import Inputs
+    from scripts.knowledge_links_build import Inputs
 
 
 @dataclass
 class Carried:
-    """An item of the published level 6 whose chains hold on the new graph."""
+    """An item of the published links whose chains hold on the new graph."""
 
     kind: str
     body: str
@@ -36,8 +36,8 @@ def _agreed_share(attributes: Mapping[str, Any]) -> float:
     return int(found.get("agreeing") or 0) / max(1, int(found.get("samples") or 0))
 
 
-# The items of the published level 6 the new run keeps: their chains and statement checked again on
-# the validated graph as a new sample's (knowledge_l4.rechecked; plan 2026-12-12, C4), their status
+# The items of the published links the new run keeps: their chains and statement checked again on
+# the validated graph as a new sample's (knowledge_links.rechecked; plan 2026-12-12, C4), their status
 # from the facts and the windows (check 6), the decided ones first, then in the chat's order
 # (knowledge_view). At most `limit` hypotheses; the connections have no limit (2026-12-07). The
 # hypotheses the corpus now contradicts are not carried (plan 2026-12-15, P25). Also the hypotheses
@@ -69,7 +69,8 @@ def carry(
     # The published hypotheses the novelty filter would no longer let through: their pair is now
     # named together or through a form of the condition, with no fact linking it (plan P22).
     known = inputs.known.pairs()
-    # The pairs warned about, by a fact or by the published levels 1 and 2, closed over the forms.
+    # The pairs warned about, by a fact or by the published rankings and safety lists, closed over
+    # the forms.
     warned = inputs.known.warned_pairs()
     counters["carried_not_new"] = 0
     found: list[Carried] = []

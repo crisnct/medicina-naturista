@@ -1,17 +1,19 @@
-"""Level 6 of the multilevel knowledge: hypotheses, connections and research gaps, deduced from the
-published levels (plan 6, stage E11c). Its precautions and safety conflicts were removed with the
-negative output of levels 3-7 (plan 2026-12-15, N8): the warnings are filters only.
+"""The links level of the multilevel knowledge: hypotheses, connections and research gaps, deduced
+from the published levels (plan 6, stage E11c). Its precautions and safety conflicts were removed
+with the negative output of the levels built from the corpus (plan 2026-12-15, N8): the warnings
+are filters only.
 
-Started by scripts.build_knowledge --level 6 (from the learning popup through the LLM host agent).
-It reads the graph of the level 3 that the published level 5 was built on, validates every edge
-against its passages (knowledge_l4_validation, plan 6.5: no model, the last word), runs the
+Started by scripts.build_knowledge for the links level (from the administration page through the
+LLM host agent). It reads the facts' graph that the published themes were built on, validates every
+edge against its passages (knowledge_link_validation, plan 6.5: no model, the last word), runs the
 literature-based discovery on the edges that pass, trains the learned link prediction that ranks the
 candidates (KGE on the GPU, knowledge_kge: the host agent stops Ollama first, and the admin is asked
-when the GPU memory is still short; skipped when the admin ranks by Adamic-Adar), and lets KNOWLEDGE_L6_MODEL write the hypotheses and connections of the best untried
-candidates (two samples each, two more when the first do not agree, then Chain-of-Verification for the
-hypotheses as a signal; knowledge_l4). The model's server starts only after the KGE training.
-The items of the published level 6 are carried: their chains checked again on the new graph by the
-rules of a new sample, searched again in the level-0 windows (check 6: supported, contradicted or no
+when the GPU memory is still short; skipped when the admin ranks by Adamic-Adar), and lets
+KNOWLEDGE_LINKS_MODEL write the hypotheses and connections of the best untried candidates (two
+samples each, two more when the first do not agree, then Chain-of-Verification for the hypotheses as
+a signal; knowledge_links). The model's server starts only after the KGE training.
+The published links are carried: their chains checked again on the new graph by the
+rules of a new sample, searched again in the index windows (check 6: supported, contradicted or no
 evidence) and kept up to a cap, the weakest without evidence leaving first. The gaps are worded by
 the code at every run. The items are embedded, near duplicates removed and the language's run published
 atomically. A stopped run continues on the next start with the units it has not written. The
@@ -44,7 +46,42 @@ from backend.ai.herb_safety import product_safety_messages
 from backend.ai.index_state import index_reader
 from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_dossier_body import SAFETY_PARTS, render_text
-from backend.ai.knowledge_l4 import (
+from backend.ai.knowledge_lbd import (
+    KGE_MEASURE,
+    SCOPES,
+    Known,
+    LbdEdge,
+    NamedWindow,
+    build_graph,
+    co_mentions,
+    form_edges,
+    known_pairs,
+    lbd_edges,
+    places,
+    score,
+    with_kge,
+)
+from backend.ai.knowledge_link_chains import Evidence, general_terms
+from backend.ai.knowledge_link_derived import (
+    Derived,
+    against_pairs,
+    connection_sample,
+    derived_attributes,
+    derived_input_sha,
+    gap_items,
+)
+from backend.ai.knowledge_link_research import picked, research
+from backend.ai.knowledge_link_validation import (
+    CAUSE_RELATIONS,
+    Confirmation,
+    EdgeVerdict,
+    Names,
+    Passage,
+    check_edges,
+    in_sentence,
+    verification_status,
+)
+from backend.ai.knowledge_links import (
     ADAMIC_ADAR_TOP,
     DEDUP_COSINE,
     GENERATION,
@@ -95,41 +132,6 @@ from backend.ai.knowledge_l4 import (
     weak_ranked,
     words_of,
 )
-from backend.ai.knowledge_l4_chains import Evidence, general_terms
-from backend.ai.knowledge_l4_derived import (
-    Derived,
-    against_pairs,
-    connection_sample,
-    derived_attributes,
-    derived_input_sha,
-    gap_items,
-)
-from backend.ai.knowledge_l4_research import picked, research
-from backend.ai.knowledge_l4_validation import (
-    CAUSE_RELATIONS,
-    Confirmation,
-    EdgeVerdict,
-    Names,
-    Passage,
-    check_edges,
-    in_sentence,
-    verification_status,
-)
-from backend.ai.knowledge_lbd import (
-    KGE_MEASURE,
-    SCOPES,
-    Known,
-    LbdEdge,
-    NamedWindow,
-    build_graph,
-    co_mentions,
-    form_edges,
-    known_pairs,
-    lbd_edges,
-    places,
-    score,
-    with_kge,
-)
 from backend.ai.knowledge_model_edges import read_model_edges
 from backend.ai.knowledge_repository import Fragment, KnowledgeRepository, NewItem
 from backend.config import Settings
@@ -144,13 +146,13 @@ from backend.core.learning import (
     dataset_size,
 )
 from scripts.build_knowledge import PROGRESS_SECONDS, embed_items
-from scripts.knowledge_level_four_carry import Carried, carry
 from scripts.knowledge_level_run import (
     Preparing,
     StoppableBuild,
     UnitSpeed,
     cached_named_windows,
 )
+from scripts.knowledge_links_carry import Carried, carry
 from scripts.knowledge_model import KnowledgeModel
 from scripts.knowledge_signals import (
     RETRY_FILE_NAME,
@@ -167,7 +169,7 @@ LEVEL = LINKS_LEVEL
 # NEW_HYPOTHESES and NEW_RULE_HYPOTHESES: one in six, as before D7.
 SAMPLE_CONNECTIONS = 80
 SAMPLE_SEED = 20261202
-REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-l4-sample"
+REVIEW_DIR = Path(__file__).resolve().parents[2] / "aiWork" / "knowledge-links-sample"
 PREPARING_SECONDS = 3.0
 # What a sample run lists for the admin's verdict (plan 9.3, the gates of E11c).
 EDGES_REVIEWED = 30
@@ -201,7 +203,7 @@ class Plan:
 @dataclass
 class Inputs:
     """What the run reads once: the validated graph and its scores, the facts' passages and texts,
-    the themes, dossiers, rules and warnings, the level-0 fragments and their windows that name a
+    the themes, dossiers, rules and warnings, the index fragments and their windows that name a
     product and a condition."""
 
     linker: CatalogLinker
@@ -216,11 +218,11 @@ class Inputs:
     fragments: dict[str, Fragment]
     rule_ids: dict[str, int]
     windows: list[NamedWindow]
-    # The words of the corpus (knowledge_l4.words_of).
+    # The words of the corpus (knowledge_links.words_of).
     vocabulary: frozenset[str]
     # The `form_of` edges, apart from the edges (knowledge_lbd.build_graph).
     forms: tuple[LbdEdge, ...] = ()
-    # Level 8's model edges (plan 2026-12-18): joined to the validated edges in the graph of the
+    # The substances' model edges (plan 2026-12-18): joined to the validated edges in the graph of the
     # run, never validated, never known pairs.
     model: tuple[LbdEdge, ...] = ()
     scores: Any = None
@@ -242,9 +244,9 @@ def product_warnings(settings: Settings) -> dict[str, list[tuple[str, str, str]]
     }
 
 
-# The (product, condition) pairs the published level 1 prohibits (the sources' prohibitions, as the
-# chat attaches them to a dossier), which level 3 no longer extracts as facts (plan 2026-12-15, N10).
-# Empty when level 1 or its cautions are not published.
+# The (product, condition) pairs the published rankings prohibit (the sources' prohibitions, as the
+# chat attaches them to a dossier), which the facts no longer extract (plan 2026-12-15, N10). Empty
+# when the rankings or their cautions are not published.
 def prohibited_pairs(settings: Settings) -> set[tuple[str, str]]:
     with index_reader() as (connection, _):
         try:
@@ -270,7 +272,8 @@ def prohibited_pairs(settings: Settings) -> set[tuple[str, str]]:
     }
 
 
-# What the published levels 1 and 2 warn about: the prohibited pairs and those a product's safety
+# What the published rankings and safety lists warn about: the prohibited pairs and those a
+# product's safety
 # message speaks against (plan N10).
 def warned_by_levels(
     settings: Settings,
@@ -281,7 +284,7 @@ def warned_by_levels(
 
 
 @dataclass
-class LevelFourBuild(StoppableBuild):
+class LinksBuild(StoppableBuild):
     LEVEL = LEVEL
     UNITS = "candidates"
     repository: KnowledgeRepository
@@ -300,7 +303,7 @@ class LevelFourBuild(StoppableBuild):
     rejected: list[str] = field(init=False, default_factory=list)
     # What the run's earlier sessions used (a resumed run counts on).
     _used_before: dict[str, int] = field(init=False)
-    # Check 6: the windows of level 0 that confirm or contradict each pair (set by the run).
+    # Check 6: the index windows that confirm or contradict each pair (set by the run).
     confirmations: dict[tuple[str, str], list[Confirmation]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -583,19 +586,19 @@ def read_inputs(
     repository: KnowledgeRepository,
     settings: Settings,
     language: Language,
-    l1_run_id: int,
-    l2_run_id: int,
-    l3_run_id: int,
+    facts_run_id: int,
+    dossiers_run_id: int,
+    themes_run_id: int,
     fragments: Sequence[Fragment],
     counters: dict[str, Any],
     step: Callable[[str], Callable[[int, int], None]],
 ) -> Inputs:
     started = time.monotonic()
     step("graph")(0, 0)
-    rows = repository.graph_edges(l1_run_id)
+    rows = repository.graph_edges(facts_run_id)
     # The warnings are facts without an edge (plan 2026-12-14, 4.5), validated like the edges.
-    warned = repository.safety_facts(l1_run_id)
-    facts = repository.condition_facts(l1_run_id)
+    warned = repository.safety_facts(facts_run_id)
+    facts = repository.condition_facts(facts_run_id)
     herbs, conditions = repository.catalog_entries()
     linker = CatalogLinker.build(herbs, conditions)
     names = Names(linker.terms)
@@ -606,14 +609,14 @@ def read_inputs(
     known = known_pairs([*rows, *warned], facts, co_mentions(windows), by_levels)
     themes: dict[str, str] = {}
     theme_items: dict[str, tuple[int, str]] = {}
-    for item_id, title, keys in repository.theme_items(l3_run_id):
+    for item_id, title, keys in repository.theme_items(themes_run_id):
         for key in keys:
             themes[key] = str(item_id)
             theme_items[key] = (item_id, title)
     counters["seconds_graph"] = round(time.monotonic() - started, 1)
     step("validation")(0, 0)
     began = time.monotonic()
-    # The level-3 warnings are filters only (the known pairs, N10): no part of the graph (N8).
+    # The warnings of the facts are filters only (the known pairs, N10): no part of the graph (N8).
     edges = tuple(lbd_edges(rows))
     read = edges
     texts = {fragment.text_sha256: fragment.text for fragment in fragments}
@@ -663,9 +666,9 @@ def read_inputs(
         known,
         themes,
         theme_items,
-        repository.dossier_vectors(l2_run_id),
+        repository.dossier_vectors(dossiers_run_id),
         {fragment.text_sha256: fragment for fragment in fragments},
-        repository.rule_items(l3_run_id),
+        repository.rule_items(themes_run_id),
         windows,
         frozenset(word for text in texts.values() for word in words_of(text)),
         tuple(form_edges(rows)),
@@ -717,7 +720,7 @@ def write_review(
         fact_ids |= set(item.facts)
     bodies = repository.item_bodies(sorted(fact_ids))
     lines = [
-        f"# L4 sample (E11c), {language}, run {run_id}",
+        f"# Links sample (E11c), {language}, run {run_id}",
         "",
         "```json",
         json.dumps(counters, ensure_ascii=False, indent=1, sort_keys=True),
@@ -873,7 +876,7 @@ def refreshed_attributes(
     }
 
 
-# The research in the sources for the new hypotheses (plan 2026-12-15, D6): the passages of level 0
+# The research in the sources for the new hypotheses (plan 2026-12-15, D6): the index passages
 # naming the product and a link term, or a link term and the condition, of one of its chains.
 def with_research(
     candidates: Sequence[CandidateInput],
@@ -928,7 +931,7 @@ def with_research(
     return done
 
 
-# The cache key of a level-6 run's KGE training (None for a run before 2026-12-16).
+# The cache key of a links run's KGE training (None for a run before 2026-12-16).
 def published_kge_key(run: KnowledgeRun | None) -> str | None:
     found = (run.counters.get("kge") or {}).get("key") if run is not None else None
     return str(found) if found else None
@@ -968,7 +971,7 @@ def kge_scores(
                     logger.warning("kge_ollama_restart_failed error=%s", str(exc).split(":")[0])
     start = found.report.get("start") or {}
     done = found.report.get("done") or {}
-    # The training's cache key: level 7 reads the published run's scores by it (plan P24).
+    # The training's cache key: the dreams read the published run's scores by it (plan P24).
     counters["kge"] = {
         "key": key,
         "cached": found.cached,
@@ -996,7 +999,7 @@ def full_total(active: KnowledgeRun | None, chosen: int) -> int:
     return chosen
 
 
-def build_level_four(
+def build_links(
     repository: KnowledgeRepository,
     settings: Settings,
     language: Language,
@@ -1008,24 +1011,24 @@ def build_level_four(
     # `ranking_measure` is the admin's choice at the start: the KGE (trained on the GPU) or
     # "adamic_adar" (no training; the pairs have no KGE neighbours).
     use_kge = ranking_measure == KGE_MEASURE
-    choice = settings.knowledge_l6_model
+    choice = settings.knowledge_links_model
     prompt_sha = prompt_sha256(language)
-    level_three = repository.active_run(language, THEMES_LEVEL)
-    if level_three is None:
+    themes_run = repository.active_run(language, THEMES_LEVEL)
+    if themes_run is None:
         raise RuntimeError(
-            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 5 of {language} is not published"
+            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: the themes of {language} are not published"
         )
-    lower = [level_three.counters.get(name) for name in ("l1_run_id", "l2_run_id")]
+    lower = [themes_run.counters.get(name) for name in ("facts_run_id", "dossiers_run_id")]
     if not all(isinstance(value, int) or str(value).isdigit() for value in lower):
         raise RuntimeError(
-            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: level 5 of {language} names no level 3 or 4 run"
+            f"KNOWLEDGE_LOWER_LEVEL_REQUIRED: the themes of {language} name no facts or dossiers run"
         )
-    l1_run_id, l2_run_id = (int(str(value)) for value in lower)
+    facts_run_id, dossiers_run_id = (int(str(value)) for value in lower)
     snapshot = repository.index_snapshot(language)
     generations = {
-        "l1_run_id": l1_run_id,
-        "l2_run_id": l2_run_id,
-        "l3_run_id": level_three.run_id,
+        "facts_run_id": facts_run_id,
+        "dossiers_run_id": dossiers_run_id,
+        "themes_run_id": themes_run.run_id,
         "index_generation": snapshot.index_generation,
     }
     active = repository.active_run(language, LEVEL)
@@ -1067,7 +1070,7 @@ def build_level_four(
     generation_sha = generation_sha256(language)
     repository.set_status(run_id, "running", counters)
     model = KnowledgeModel(settings, choice)
-    build: LevelFourBuild | None = None
+    build: LinksBuild | None = None
     derived: list[Derived] = []
     # The step the run is at, for the popup while no candidate is counted yet.
     prepared = Preparing(repository, run_id, counters, PREPARING_SECONDS)
@@ -1087,9 +1090,9 @@ def build_level_four(
             repository,
             settings,
             language,
-            l1_run_id,
-            l2_run_id,
-            level_three.run_id,
+            facts_run_id,
+            dossiers_run_id,
+            themes_run.run_id,
             snapshot.fragments,
             counters,
             step,
@@ -1150,8 +1153,8 @@ def build_level_four(
             "known_any": len(inputs.known.pairs()),
             "general_terms": len(evidence.general),
         }
-        # Every relation level 3 states between a product and a condition, conflicts included.
-        product_rows = repository.product_edges(l1_run_id)
+        # Every relation the facts state between a product and a condition, conflicts included.
+        product_rows = repository.product_edges(facts_run_id)
         count.expect(len(product_rows))
         rows_by_pair: dict[tuple[str, str], set[str]] = {}
         for src, relation, dst, *_ in product_rows:
@@ -1303,10 +1306,10 @@ def build_level_four(
                 item_id,
                 render_text(body, language, with_places=False, exclude=SAFETY_PARTS)[:600],
             )
-            for key, (item_id, body) in repository.dossier_items(l2_run_id, keys).items()
+            for key, (item_id, body) in repository.dossier_items(dossiers_run_id, keys).items()
         }
         carried_dossiers = repository.dossier_items(
-            l2_run_id,
+            dossiers_run_id,
             sorted(
                 {key for entry in carried for key in (entry.chosen.product, entry.chosen.condition)}
             ),
@@ -1334,7 +1337,7 @@ def build_level_four(
         took("research")
         # A candidate with one chain leaves the model no choice, so its samples always agree.
         counters["chosen_single_chain"] = sum(1 for item in inputs_of if len(item.chains) == 1)
-        # Check 6: the windows of level 0 naming each pair (a connection's own book does not count).
+        # Check 6: the index windows naming each pair (a connection's own book does not count).
         wanted = {(item.product, item.condition) for item in chosen} | {
             (entry.chosen.product, entry.chosen.condition) for entry in carried
         }
@@ -1386,7 +1389,7 @@ def build_level_four(
             len(todo),
             len(carried),
         )
-        build = LevelFourBuild(
+        build = LinksBuild(
             repository,
             model,
             language,

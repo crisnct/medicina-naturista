@@ -31,7 +31,7 @@ from backend.ai.knowledge_consolidation import (
     carried_attributes,
 )
 from backend.ai.knowledge_edges import RELATION_REMOVED
-from backend.ai.knowledge_l4_validation import Passage
+from backend.ai.knowledge_link_validation import Passage
 from backend.ai.knowledge_microbes import MicrobeEntry, read_microbe_entries
 from backend.ai.knowledge_relations import SAFETY_RELATIONS
 from backend.ai.knowledge_themes import LINKED, ThemeDossier, read_dossier
@@ -63,7 +63,7 @@ _ACTIVE_RUN_SQL = (
     + RUN_COLUMNS
     + " FROM knowledge_runs WHERE language = %s AND level = %s AND is_active"
 )
-# The distinct fragments of a language in the index against those a level-3 run processed: new,
+# The distinct fragments of a language in the index against those a facts run processed: new,
 # removed and processed (plan 5.4c). A fragment moved by a reindex keeps its hash and counts in
 # neither; a changed one is one removed and one new.
 INDEX_CHANGES_SQL = """
@@ -121,7 +121,7 @@ class Location:
 
 @dataclass(frozen=True)
 class Fragment:
-    """One distinct fragment text of a language (L0), with every place it occurs in the index. The
+    """One distinct fragment text of a language, with every place it occurs in the index. The
     first occurrence's section path is the context the model sees, or only the levels all its
     occurrences share when they end in different sections (shared_heading)."""
 
@@ -213,7 +213,7 @@ class KnowledgeRepository:
         return (int(row[0] or 0), int(row[1] or 0)) if row else (0, 0)
 
     # The generation the index is published at now, and whether a publication is unfinished (its
-    # marker exists: no reader trusts the index until a later level 0 run ends it).
+    # marker exists: no reader trusts the index until a later index run ends it).
     def index_generation(self) -> str | None:
         row = self._connection.execute(
             "SELECT value FROM sync_metadata WHERE key = 'index_generation'"
@@ -467,7 +467,7 @@ class KnowledgeRepository:
         ).fetchall()
         return {key: dict(output) for key, output in rows}
 
-    # `replace` overwrites a stored answer (the latest one of a level 3 window without its names).
+    # `replace` overwrites a stored answer (the latest one of a facts window without its names).
     def store_output(
         self,
         key: str,
@@ -489,8 +489,9 @@ class KnowledgeRepository:
             (key, prompt_sha, model, Jsonb(output)),
         )
 
-    # The items of one L3 fragment (maybe none) with their sources (every occurrence of the text),
-    # their passages and their L0 parent, the fragment recorded as processed and the run's progress,
+    # The items of one fragment of the facts (maybe none) with their sources (every occurrence of
+    # the text), their passages and their index fragment parent, the fragment recorded as
+    # processed and the run's progress,
     # in one transaction: a crash never leaves half a fragment. The rows go in by COPY (plan X9); a
     # passage is stored once in knowledge_evidence (an existing id is kept: its fragment and span, so
     # its text, are the same) and linked to the item in citation order.
@@ -664,7 +665,7 @@ class KnowledgeRepository:
         ).fetchone()
         return (int(row[0]), int(row[1])) if row is not None else (0, 0)
 
-    # The stored vectors of the names level 3 embedded (migration 092), by passage text.
+    # The stored vectors of the names the facts embedded (migration 092), by passage text.
     def term_vectors(self, model: str, texts: Sequence[str]) -> dict[str, np.ndarray]:
         rows = self._connection.execute(
             "SELECT text, embedding::real[] FROM knowledge_term_vectors"
@@ -928,7 +929,7 @@ class KnowledgeRepository:
                 """
             )
 
-    # The normal facts of a level-3 run for the dossiers: id, text, subject key, attributes (without
+    # The normal facts of a facts run for the dossiers: id, text, subject key, attributes (without
     # the quotes) and the fragments of their sources.
     def dossier_facts(
         self, run_id: int
@@ -962,7 +963,7 @@ class KnowledgeRepository:
         ).fetchall()
         return {int(item_id): np.asarray(vector, dtype=np.float32) for item_id, vector in rows}
 
-    # The units (subjects) a level-4 run already wrote a dossier for.
+    # The units (subjects) a dossiers run already wrote a dossier for.
     def dossier_units(self, run_id: int) -> set[str]:
         rows = self._connection.execute(
             """
@@ -975,8 +976,8 @@ class KnowledgeRepository:
 
     # One dossier in one transaction (a crash never leaves half of one): the item; its sources, the
     # union of its facts' sources and of the fragments it used directly (every occurrence); its
-    # parents, each fact and each fragment; its ancestors, the facts (level 3, whose own ancestors
-    # are none); the counts; and the run's progress.
+    # parents, each fact and each fragment; its ancestors, the facts (whose own ancestors are
+    # none); the counts; and the run's progress.
     def write_dossier(
         self,
         run_id: int,
@@ -991,7 +992,7 @@ class KnowledgeRepository:
             run_id, language, item, fact_ids, FACTS_LEVEL, fragments, units_done, counters
         )
 
-    # One item of level 4 or above in one transaction, with the run's progress.
+    # One item of the dossiers or a level after them in one transaction, with the run's progress.
     def write_item(
         self,
         run_id: int,
@@ -1014,9 +1015,9 @@ class KnowledgeRepository:
     # The item; its sources, the union of its parents' sources and of the fragments it used
     # directly (every occurrence); its parents, each item and each fragment; its ancestors, the
     # parents (at `parent_level`) and their own ancestors; the counts. `context` holds more parents
-    # by level whose own sources are not copied (level 6: the dossiers, themes and rules it read,
-    # which name hundreds of fragments the item does not rest on); they and their ancestors are
-    # its ancestors too.
+    # by level whose own sources are not copied (the links: the dossiers, themes and rules they
+    # read, which name hundreds of fragments the item does not rest on); they and their ancestors
+    # are its ancestors too.
     def _insert_item(
         self,
         cursor: psycopg.Cursor[Any],
@@ -1129,7 +1130,7 @@ class KnowledgeRepository:
         )
         return item_id
 
-    # The published condition and product dossiers of a level 4 run, as the themes read them: the
+    # The published condition and product dossiers of a dossiers run, as the themes read them: the
     # links their body lists (a condition's products, a product's conditions), their terms, the
     # distinct documents of their sources, whether one of their fragments is a chapter dedicated to
     # a condition (R1; for a condition's dossier, to that condition: plan P16) and how many sources
@@ -1177,7 +1178,7 @@ class KnowledgeRepository:
             )
         return found
 
-    # The themes of a level 5 run: grouping, theme id, name and member keys.
+    # The themes of a themes run: grouping, theme id, name and member keys.
     def run_themes(self, run_id: int) -> list[tuple[str, str, str, frozenset[str]]]:
         rows = self._connection.execute(
             """
@@ -1221,7 +1222,7 @@ class KnowledgeRepository:
         ).fetchall()
         return {str(word): str(stem) for word, stem in rows if stem}
 
-    # The patterns and gaps of a level 5 run, replacing any written before, in one transaction.
+    # The patterns and gaps of a themes run, replacing any written before, in one transaction.
     def write_findings(
         self,
         run_id: int,
@@ -1235,20 +1236,20 @@ class KnowledgeRepository:
                 "DELETE FROM knowledge_items WHERE run_id = %s AND kind IN ('pattern', 'gap')",
                 (run_id,),
             )
-            # A finding counts level-4 dossiers or, for the rules of a theme, level-5 rules.
+            # A finding counts dossiers or, for the rules of a theme, the themes' rules.
             for item, parents, parent_level in findings:
                 self._insert_item(cursor, run_id, language, item, parents, parent_level, ())
             self.progress(run_id, units_done, counters)
 
-    # What level 3 says about the products as the rules read it (knowledge_rules.rule_edges): the
+    # What the facts say about the products as the rules read it (knowledge_rules.rule_edges): the
     # edges that leave a product, each with the distinct documents of its facts' sources, and the
     # warnings, which are facts without an edge.
     def product_edges(self, run_id: int) -> list[tuple[Any, ...]]:
         return [*self.graph_edges(run_id, "herb:%"), *self.safety_facts(run_id, "herb:%")]
 
-    # Every edge of a level-3 graph (or those whose source matches `source`), conflicts included,
+    # Every edge of a facts graph (or those whose source matches `source`), conflicts included,
     # as (src, relation, dst, documents, fact id, support, against, weight, against weight): the
-    # weights are those of the books for and against (plan N3). The discovery of level 6
+    # weights are those of the books for and against (plan N3). The discovery of the links
     # (knowledge_lbd) reads the whole graph. A `form_of` edge has no fact (None) and no document. The
     # warnings a graph built before consolidation 7 held as edges come from safety_facts.
     def graph_edges(self, run_id: int, source: str = "%") -> list[tuple[Any, ...]]:
@@ -1269,8 +1270,8 @@ class KnowledgeRepository:
             ).fetchall()
         ]
 
-    # The published level 8 run (it has one Romanian row, which English reads too) and when it was
-    # published, or None when there is none (plan 2026-12-18, E1).
+    # The published substances run (it has one Romanian row, which English reads too) and when it
+    # was published, or None when there is none (plan 2026-12-18, E1).
     def substances_run(self) -> tuple[int, datetime | None] | None:
         row = self._connection.execute(
             "SELECT run_id, published_utc FROM knowledge_runs WHERE is_active AND level = %s "
@@ -1279,9 +1280,9 @@ class KnowledgeRepository:
         ).fetchone()
         return (int(row[0]), row[1]) if row else None
 
-    # A level 8 run's composition for the graph of a language (E1): the products' Romanian catalog
-    # names with each substance's key and answers, and each substance's names and its activities
-    # with the answers that gave each.
+    # A substances run's composition for the graph of a language (E1): the products' Romanian
+    # catalog names with each substance's key and answers, and each substance's names and its
+    # activities with the answers that gave each.
     def substance_rows(
         self, run_id: int
     ) -> tuple[list[tuple[str, str, int]], dict[str, tuple[str, str, list[tuple[str, int]]]]]:
@@ -1314,9 +1315,10 @@ class KnowledgeRepository:
         }
         return contents, substances
 
-    # The edges a level 8 run wrote from a model's knowledge (plan 2026-12-15, A9), as (src,
+    # The edges a substances run wrote from a model's knowledge (plan 2026-12-15, A9), as (src,
     # relation, dst, answers): product contains constituent and constituent has property. They live
-    # under the level 8 run, so graph_edges of a level-3 run never returns them; levels 6 and 7 read
+    # under the substances run, so graph_edges of a facts run never returns them; the links and the
+    # dreams read
     # them apart from the facts (knowledge_model_edges), never as evidence.
     def model_edges(self, run_id: int) -> list[tuple[str, str, str, int]]:
         return [
@@ -1331,7 +1333,7 @@ class KnowledgeRepository:
             ).fetchall()
         ]
 
-    # The warnings and interactions of a level-3 run between two nodes that passed the signature of
+    # The warnings and interactions of a facts run between two nodes that passed the signature of
     # their relation, in the format of graph_edges (plan 2026-12-14, 4.5): no edge of the graph says
     # them, and the levels above must not lose them. A fact carried without sources is left out.
     def safety_facts(self, run_id: int, source: str = "%") -> list[tuple[Any, ...]]:
@@ -1358,8 +1360,8 @@ class KnowledgeRepository:
             ).fetchall()
         ]
 
-    # The facts of a level-3 run naming a condition, edge or not (a fact outside its relation's
-    # signature has none), with their relation, keys and documents: what level 6's novelty filter
+    # The facts of a facts run naming a condition, edge or not (a fact outside its relation's
+    # signature has none), with their relation, keys and documents: what the links' novelty filter
     # reads besides the edges.
     def condition_facts(self, run_id: int) -> list[tuple[str, tuple[str | None, ...], list[str]]]:
         rows = self._connection.execute(
@@ -1383,7 +1385,7 @@ class KnowledgeRepository:
             for relation, keys, documents in rows
         ]
 
-    # The vectors of a level-4 run's condition and product dossiers, by subject key.
+    # The vectors of a dossiers run's condition and product dossiers, by subject key.
     def dossier_vectors(self, run_id: int) -> dict[str, np.ndarray]:
         rows = self._connection.execute(
             """
@@ -1396,7 +1398,8 @@ class KnowledgeRepository:
         return {str(key): np.asarray(vector, dtype=np.float32) for key, vector in rows}
 
     # The passages the given facts cite, in citation order, each with the section path of its
-    # fragment (empty once the fragment left the index): what level 6's validation reads (plan 6.5).
+    # fragment (empty once the fragment left the index): what the links' validation reads (plan
+    # 6.5).
     def fact_passages(self, item_ids: Sequence[int], language: str) -> dict[int, list[Passage]]:
         rows = self._connection.execute(
             """
@@ -1428,8 +1431,8 @@ class KnowledgeRepository:
         ).fetchall()
         return {int(item_id): str(body) for item_id, body in rows}
 
-    # The rules of a level 5 run, replacing any written before, in one transaction; each rule's
-    # parents are the level-3 facts of its instances. Returns the item id of every rule by its key.
+    # The rules of a themes run, replacing any written before, in one transaction; each rule's
+    # parents are the facts of its instances. Returns the item id of every rule by its key.
     def write_rules(
         self,
         run_id: int,
@@ -1523,7 +1526,7 @@ class KnowledgeRepository:
             self.progress(run_id, units_done, counters)
         return written
 
-    # One level-6 item in one transaction: its sources are those of the level-3 facts it rests on
+    # One item of the links in one transaction: its sources are those of the facts it rests on
     # and the fragments that confirmed it; the dossiers, themes and rules it read are ancestors
     # (`context`, by level), not sources.
     def write_derived(
@@ -1555,7 +1558,7 @@ class KnowledgeRepository:
             self.progress(run_id, units_done, counters)
         return item_id
 
-    # Level 7's archive taken over into a new epoch (plan 2026-12-15, X6), on the server in one
+    # The dreams' archive taken over into a new epoch (plan 2026-12-15, X6), on the server in one
     # transaction: the given items, each with its patch merged into its attributes and
     # `carried_from` set, the questions that name them (`hypothesis_item_id`, remapped), and their
     # sources, links, ancestors and evidence. Returns the new item id of each copied one.
@@ -1633,7 +1636,7 @@ class KnowledgeRepository:
                 cursor.execute(statement, {"olds": olds, "news": news})
         return mapping
 
-    # Closes an open-ended run (level 7's epoch): its unit total becomes what it wrote, then ready.
+    # Closes an open-ended run (a dreams epoch): its unit total becomes what it wrote, then ready.
     def finish_open_run(self, run_id: int, units_done: int, counters: dict[str, Any]) -> None:
         with self._connection.transaction():
             self._connection.execute(
@@ -1642,8 +1645,8 @@ class KnowledgeRepository:
             )
             self.set_status(run_id, "ready", counters)
 
-    # Merges the given keys into the attributes of each item, in one transaction: level 7 keeps its
-    # population's Elo and `seen` there (plan 2026-12-08, 9.1).
+    # Merges the given keys into the attributes of each item, in one transaction: the dreams keep
+    # their population's Elo and `seen` there (plan 2026-12-08, 9.1).
     def update_item_attributes(self, updates: Mapping[int, Mapping[str, Any]]) -> None:
         if not updates:
             return
@@ -1654,14 +1657,14 @@ class KnowledgeRepository:
                     (Jsonb(dict(patch)), item_id),
                 )
 
-    # The units a level-6 run wrote (a resumed run skips them).
+    # The units a links run wrote (a resumed run skips them).
     def run_units(self, run_id: int) -> set[str]:
         rows = self._connection.execute(
             "SELECT attributes->>'unit' FROM knowledge_items WHERE run_id = %s", (run_id,)
         ).fetchall()
         return {str(unit) for (unit,) in rows if unit}
 
-    # The items of the given kinds of a run, as a new level-6 run carries them: id, kind, text,
+    # The items of the given kinds of a run, as a new links run carries them: id, kind, text,
     # attributes and verification status.
     def run_items(
         self, run_id: int, kinds: Sequence[str]
@@ -1678,7 +1681,7 @@ class KnowledgeRepository:
             for item_id, kind, body, attributes, status in rows
         ]
 
-    # The rules of a level-5 run by their key (knowledge_rules.Rule.key).
+    # The rules of a themes run by their key (knowledge_rules.Rule.key).
     def rule_items(self, run_id: int) -> dict[str, int]:
         rows = self._connection.execute(
             """
@@ -1693,7 +1696,7 @@ class KnowledgeRepository:
             for item_id, conclusion, relation, body, target in rows
         }
 
-    # The themes of a level-5 run: item id, name and member keys.
+    # The themes of a themes run: item id, name and member keys.
     def theme_items(self, run_id: int) -> list[tuple[int, str, frozenset[str]]]:
         rows = self._connection.execute(
             """
@@ -1707,7 +1710,7 @@ class KnowledgeRepository:
             for item_id, title, keys in rows
         ]
 
-    # The condition and product dossiers of a level-4 run by subject key: item id and body.
+    # The condition and product dossiers of a dossiers run by subject key: item id and body.
     def dossier_items(self, run_id: int, keys: Sequence[str]) -> dict[str, tuple[int, str]]:
         rows = self._connection.execute(
             """
@@ -1788,7 +1791,7 @@ class KnowledgeRepository:
     # Only the active run of a language and level is read; the inactive runs it superseded (ready,
     # or paused or failed and older than it) only take space. Their items, sources, links and graph
     # edges go with them (ON DELETE CASCADE). A run whose items a run of another level still builds
-    # on stays, so a published level 4 keeps its level-3 sources; the higher levels go first, so a
+    # on stays, so published dossiers keep their facts as sources; the later levels go first, so a
     # lower run held only by them goes in the same pass. A level without an active run is left alone.
     def _delete_superseded(self, language: str) -> None:
         levels = self._connection.execute(

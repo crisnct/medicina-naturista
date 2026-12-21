@@ -1,5 +1,6 @@
 import { type ReactNode, useId, useState, useSyncExternalStore } from "react";
 import type { LearningLanguageState, LearningLoopState, LearningState } from "../api/types";
+import { LEVEL } from "../lib/levels";
 import { tr } from "../lib/texts";
 import {
   capitalize, datasetText, euro, formatDate, formatDuration, isUnfinished, levelErrorView, type LevelView, listText, nextSize,
@@ -59,7 +60,7 @@ function LevelMark({ view }: { view: LevelView }) {
 }
 
 // The level's state as a chip, then why: its place in the pool, what outdated it, what failed, and
-// on level 0 the documents that wait for a reindexing.
+// on the index the documents that wait for a reindexing.
 function LevelState({ view, pool, state }: { view: LevelView; pool: Pool; state: LearningState }) {
   const total = state.pool.length;
   return (
@@ -79,12 +80,12 @@ function LevelState({ view, pool, state }: { view: LevelView; pool: Pool; state:
           {tr("interface.learning_error_details")}
         </button>
       )}
-      {view.id === 0 && <PendingSources sources={state.pendingSources} />}
+      {view.id === LEVEL.index && <PendingSources sources={state.pendingSources} />}
     </>
   );
 }
 
-// The documents that wait for a reindexing (plan 2026-12-14, D5), under level 0's status whatever it
+// The documents that wait for a reindexing (plan 2026-12-14, D5), under the index's status whatever it
 // is. The list opens on hover, on focus and on a click or a tap, one document a line.
 function PendingSources({ sources }: { sources: LearningState["pendingSources"] }) {
   const [open, setOpen] = useState(false);
@@ -167,7 +168,7 @@ function LanguageRuns({ view, group }: { view: LevelView; group: LearningLanguag
   );
 }
 
-// The loop of level 7 has no end: its newest run's figures (plan 2026-12-08, 6).
+// The dreams' loop has no end: its newest run's figures (plan 2026-12-08, 6).
 function LoopFigures({ loop }: { loop: LearningLoopState }) {
   return (
     <>
@@ -261,7 +262,7 @@ function LastRun({ view, pool }: { view: LevelView; pool: Pool }) {
   );
 }
 
-// What the next run takes: the dataset size and, on level 6, what ranks its hypotheses. A level in the
+// What the next run takes: the dataset size and, on the links, what ranks their hypotheses. A level in the
 // pool keeps what it was added with.
 function NextRun({ view, pool }: { view: LevelView; pool: Pool }) {
   const { dataset, implemented } = view.level;
@@ -294,7 +295,7 @@ function NextRun({ view, pool }: { view: LevelView; pool: Pool }) {
   );
 }
 
-// "Add" or "Take out". Level 2's warnings run outside the pool, so while they do its button stops them.
+// "Add" or "Take out". The safety lists' warnings run outside the pool, so while they do its button stops them.
 function PoolCommand({ view, pool }: { view: LevelView; pool: Pool }) {
   const level = view.label;
   if (view.working && view.place === 0) {
@@ -317,7 +318,7 @@ function PoolCommand({ view, pool }: { view: LevelView; pool: Pool }) {
   );
 }
 
-// Level 2's product warnings: a run of a few seconds outside the pool.
+// The safety lists' product warnings: a run of a few seconds outside the pool.
 function WarningsCommand({ view, pool, state }: { view: LevelView; pool: Pool; state: LearningState }) {
   if (view.id !== SAFETY_LEVEL || view.working || view.waiting) return null;
   return (
@@ -392,7 +393,7 @@ function LevelsList({ pool, state }: { pool: Pool; state: LearningState }) {
   );
 }
 
-// What changed in the index since the published level 3 (plan 5.4c), with a warning when its next run
+// What changed in the index since the published facts (plan 5.4c), with a warning when its next run
 // would withdraw many sources.
 function IndexChanges({ state }: { state: LearningState }): ReactNode {
   const changes = state.indexChanges ?? [];

@@ -3,15 +3,15 @@
 Two uses, both read-only and local:
 
 - routing: a message (segment) the condition dictionary does not know is compared with the vectors
-  of the published level 4 condition dossiers; the closest one, when close enough, becomes the
+  of the published condition dossiers; the closest one, when close enough, becomes the
   segment's condition (P1/P2), before the condition AI is asked;
 - the report's prompt: the text of the dossiers of the report's conditions, which the report model
   reads as a derived synthesis it must not cite (every report model, local or in the cloud).
 
-The report's warnings are those of the published levels 1 and 2 only: the level 3 disagreements and
-the level 6 precautions and safety conflicts were removed (plan 2026-12-15, N8).
+The report's warnings are those of the published rankings and safety lists only: the facts'
+disagreements and the links' precautions and safety conflicts were removed (plan 2026-12-15, N8).
 
-Nothing here is evidence: the report still cites only fragments (level 0). Every failure means
+Nothing here is evidence: the report still cites only fragments (the index). Every failure means
 "nothing from the knowledge levels", so a report or a search never fails because of them.
 """
 
@@ -95,7 +95,7 @@ def _language(profile: ProfilePayload) -> Language:
 
 
 # The segments of `resolved` without a condition, each compared with the condition dossiers of the
-# published level 4 run; a segment whose closest dossier reaches ROUTE_MIN_COSINE gets that
+# published dossiers' run; a segment whose closest dossier reaches ROUTE_MIN_COSINE gets that
 # condition (and the second closest within ROUTE_BOTH_MARGIN), as an answer shaped like the condition AI's ({"index", "name", "terms"}), so search,
 # chat and PDF treat it like any identified condition (condition_ai.with_ai_conditions()).
 def route_condition_dossiers(resolved: ResolvedQuery) -> AIConditionResult:
@@ -153,7 +153,7 @@ def route_condition_dossiers(resolved: ResolvedQuery) -> AIConditionResult:
     return AIConditionResult(tuple(answers), ROUTING_BACKEND, IDENTIFIED if answers else NONE)
 
 
-# The text of the published level 4 dossiers of the report's catalog conditions, in the order the
+# The text of the published dossiers of the report's catalog conditions, in the order the
 # message names them, a blank line between them, without the fragments' places (the report model
 # must not take them for sources). "" when there is none or the knowledge cannot be read.
 def load_report_dossiers(profile: ProfilePayload) -> str:

@@ -68,7 +68,7 @@ def herb_inflected_names(names, primary):
 
 
 def product_form_names(names, primary, blocked=frozenset()):
-    """Level 1's extra spellings of the products' own one-word names (plan 2026-12-15, D20): the
+    """The rankings' extra spellings of the products' own one-word names (plan 2026-12-15, D20): the
     forms above plus the paradigm the bundled Romanian dictionary gives for the same names. A form
     that is already a name, a condition (`blocked`, normalized) or the form of two different names
     is left out, as is any form shorter than HERB_FORMS_MIN_STEM. Species sharing one name share its
@@ -110,8 +110,8 @@ def fingerprint_rows(rows) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
-def read_index_catalogs(connection):
-    """Two aggregated queries, preserving exact condition terms and all herb owners."""
+def read_condition_catalog(connection):
+    """The condition rows the index fingerprints and the positions of each term, validated."""
     conditions = connection.execute(
         "SELECT c.id, c.name, COALESCE(array_agg(DISTINCT s.synonym ORDER BY s.synonym) "
         "FILTER (WHERE s.synonym IS NOT NULL), ARRAY[]::text[]) || ARRAY[c.en] "
@@ -138,7 +138,12 @@ def read_index_catalogs(connection):
         condition_rows.append([condition_id, name, sorted(set(synonyms))])
         for term in (name, *synonyms):
             positions_by_term.setdefault(term, set()).add(position)
+    return conditions, condition_rows, positions_by_term
 
+
+def read_index_catalogs(connection):
+    """Two aggregated queries, preserving exact condition terms and all herb owners."""
+    conditions, condition_rows, positions_by_term = read_condition_catalog(connection)
     rows = connection.execute(
         "SELECT h.id, h.category, h.family, h.latin, h.ro, h.en, "
         "COALESCE(array_agg(DISTINCT a.name ORDER BY a.name) FILTER "

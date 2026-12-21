@@ -77,7 +77,7 @@ def run_positive_ranking(
         repository = PositiveRepository()
         caution_repository = caution_repository or CautionRepository(repository.pool)
     caution = caution_repository
-    # Product safety is level 2's alone (the bilingual extension, HERB_SAFETY_EXTENSION_PRODUCTS):
+    # Product safety is the safety lists' alone (the bilingual extension, HERB_SAFETY_EXTENSION_PRODUCTS):
     # the old single-product flow that ran inside this level when it was empty is gone (review
     # 2026-12-15, C5).
     started = time.monotonic()

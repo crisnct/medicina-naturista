@@ -1,12 +1,13 @@
-"""Level 7 of the multilevel knowledge: free hypotheses, dreamed in a loop
+"""The dreams level of the multilevel knowledge: free hypotheses, dreamed in a loop
 (plan aiPlans/2026-12-08-nivelul-l5-visare-si-tribunal.md, stages F2-F3).
 
 Pure functions (only the prompt files and the texts are read). A seed is a starting point drawn from
-the published levels L3-L6; the model dreams freely at a high temperature (knowledge_level_five), a
-second call structures the dream into an atomic hypothesis (links tagged `fact N` or `new`), and the
-tribunal records its signals: T1 anchors every `fact` link on its cited level-3 fact through the
-level-6 deterministic validation (knowledge_l4_validation), T2 notes a level-3 safety edge against
-the use, T3 a use a source already states, and the votes T4-T6 (L4 dossier, L5 rule, L6/KGE/LBD).
+the published facts, dossiers, themes and links; the model dreams freely at a high temperature
+(knowledge_dreams_build), a second call structures the dream into an atomic hypothesis (links tagged
+`fact N` or `new`), and the tribunal records its signals: T1 anchors every `fact` link on its cited
+fact through the links' deterministic validation (knowledge_link_validation), T2 notes a safety edge
+of the facts against the use, T3 a use a source already states, and the votes T4-T6 (dossier, rule,
+links/KGE/LBD).
 
 Validation relaxed (D11, 2026-12-08): generation comes first. Nothing the tribunal finds refuses a
 hypothesis; its signals are kept as attributes for the stricter rules the admin will write. Only an
@@ -20,8 +21,8 @@ every new one plays PLACEMENT_MATCHES matches (judged in both orders) before it 
 working population or be a parent, the `mutate` and `crossover` seeds come from the placed best by
 Elo, a bandit over strategy x temperature learns which seeds give new hypotheses, and the new ones
 per hour measure saturation. The structuring names catalog entries from a closed list (C4), and
-the tribunal also labels known uses put side by side (`juxtaposed`) and level-2 warnings about the
-hypothesis' condition or population (`safety_flag`, C3).
+the tribunal also labels known uses put side by side (`juxtaposed`) and the safety lists' warnings
+about the hypothesis' condition or population (`safety_flag`, C3).
 """
 
 from __future__ import annotations
@@ -39,31 +40,33 @@ import numpy as np
 
 from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_consolidation import body_pattern
-from backend.ai.knowledge_l4 import Sampling, in_language
-from backend.ai.knowledge_l4_validation import (
+from backend.ai.knowledge_lbd import LbdEdge
+from backend.ai.knowledge_link_validation import (
     Passage,
     mentions,
     normalized,
     validation_constants,
 )
-from backend.ai.knowledge_lbd import LbdEdge
+from backend.ai.knowledge_links import Sampling, in_language
 from backend.ai.knowledge_quotes import locate_quote
 from backend.ai.knowledge_relations import POSITIVE_RELATIONS
 from backend.ai.knowledge_text import sha256_text, strip_diacritics
 from backend.core.language import Language, read_prompt
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
-DREAM_PROMPT = PROMPTS / "knowledge_l5_dream_system.md"
-STRUCTURE_PROMPT = PROMPTS / "knowledge_l5_structure_system.md"
-EVIDENCE_PROMPT = PROMPTS / "knowledge_l5_evidence_system.md"
+DREAM_PROMPT = PROMPTS / "knowledge_dreams_dream_system.md"
+STRUCTURE_PROMPT = PROMPTS / "knowledge_dreams_structure_system.md"
+EVIDENCE_PROMPT = PROMPTS / "knowledge_dreams_evidence_system.md"
 
-# Bumped when the meaning of a stored level-7 item changes, so the cache and the runs start over.
+# Bumped when the meaning of a stored dream changes, so the cache and the runs start over.
 # 2: placement matches, the catalog names chosen from a closed list, `juxtaposed` and
 # `safety_flag` (plan 2026-12-12).
-# 3: the level-6 items it reads may stand on a step of level 8's model composition (plan 2026-12-18).
+# 3: the items of the links it reads may stand on a step of the substances' model composition
+# (plan 2026-12-18).
 OUTPUT_VERSION = 3
 # The kinds the structuring may produce (migration 061). `hypothesis` and `research_gap` existed.
-# `safety_concern` is no longer asked for (plan 2026-12-15, N9: levels L3-L7 look for what helps);
+# `safety_concern` is no longer asked for (plan 2026-12-15, N9: the levels built from the corpus
+# look for what helps);
 # items of that kind written before stay readable.
 MODEL_KINDS = (
     "hypothesis",
@@ -154,15 +157,15 @@ STRATEGY_INSTRUCTION = {
 }
 
 
-# The population's settings that are part of the level's hash (knowledge_l5_population, plan 5.5,
-# stage F3).
-TOURNAMENT_PROMPT = PROMPTS / "knowledge_l5_tournament_system.md"
+# The population's settings that are part of the level's hash (knowledge_dream_population, plan
+# 5.5, stage F3).
+TOURNAMENT_PROMPT = PROMPTS / "knowledge_dreams_tournament_system.md"
 ELO_START = 1000.0
 ELO_K = 32.0
 # The seeds of `mutate` and `crossover` come from this top share of the population by Elo.
 TOP_SHARE = 0.2
 # A new hypothesis this close to a member (cosine of their statements) merges into it (plan 5.5:
-# the L6 threshold, to recalibrate on F7's long run).
+# the links' threshold, to recalibrate on F7's long run).
 DEDUP_COSINE = 0.92
 # Two ideas on the same catalog products are one idea from this cosine (F7 interim, 2026-12-09: on
 # run 75 the pairs with the same products between 0.80 and 0.92 were the same idea reworded, e.g.
@@ -170,7 +173,9 @@ DEDUP_COSINE = 0.92
 # 0.946 swapped magnesium for parsley). DEDUP_COSINE stays for an idea without a linked product.
 DEDUP_SAME_PRODUCTS = 0.80
 # What the bandit rewards, part of the level's hash so that a change starts it over: since plan
-# 2026-12-12 (C5) the pair must also be new to the hypotheses gathered since the last reset.
+# 2026-12-12 (C5) the pair must also be new to the hypotheses gathered since the last reset. The
+# value keeps the old number of the links ("l4") on purpose: renaming it would change the hash and
+# outdate the published dreams.
 BANDIT_REWARD = "plausible_not_in_l4_new_pair"
 # The matches a new hypothesis plays before it can leave the working population or be a parent
 # (H1): before them its Elo says nothing.
@@ -187,7 +192,8 @@ BANDIT_DECAY = 0.5
 ARM_TEMPERATURES = (1.0, 1.3)
 
 
-# The populations a level-2 warning and a hypothesis are compared on (C3), each by the stems of its
+# The populations a warning of the safety lists and a hypothesis are compared on (C3), each by the
+# stems of its
 # words in a normalized text (Romanian; the English stems for an English knowledge).
 POPULATION_STEMS: dict[str, tuple[str, ...]] = {
     "pregnancy": ("sarcin", "gravid", "insarcinat", "pregnan"),
@@ -227,8 +233,8 @@ def evidence_prompt(language: Language) -> str:
 # holds every text and setting the model sees (plan 2026-12-15, P30): the strategies' instructions,
 # the token limits, the structuring's schema and kinds, the population's size.
 def prompt_sha256(language: Language) -> str:
-    # knowledge_l5_population imports this module.
-    from backend.ai.knowledge_l5_population import POPULATION_MAX
+    # knowledge_dream_population imports this module.
+    from backend.ai.knowledge_dream_population import POPULATION_MAX
 
     return sha256_text(
         json.dumps(
@@ -402,16 +408,16 @@ class SeedInputs:
     """Everything the seed drawing and the tribunal read, as values (no I/O)."""
 
     edges: tuple[LbdEdge, ...]
-    usable: frozenset[int]  # fact ids whose edge or warning passed the level-6 validation
+    usable: frozenset[int]  # fact ids whose edge or warning passed the links' validation
     out_edges: Mapping[str, Sequence[LbdEdge]]
     in_edges: Mapping[str, Sequence[LbdEdge]]
-    dossiers: Mapping[str, str]  # condition key -> level-4 summary text
+    dossiers: Mapping[str, str]  # condition key -> the dossier's summary text
     themes: Sequence[Theme]
     rules: Sequence[Mapping[str, Any]]
-    l3_gaps: Sequence[Mapping[str, Any]]
-    l4_items: Sequence[Mapping[str, Any]]  # hypotheses and connections
-    l4_gaps: Sequence[Mapping[str, Any]]  # research gaps
-    # The level-3 warnings, facts without an edge (plan 2026-12-14, 4.5): read by the tribunal only.
+    theme_gaps: Sequence[Mapping[str, Any]]
+    link_items: Sequence[Mapping[str, Any]]  # hypotheses and connections
+    link_gaps: Sequence[Mapping[str, Any]]  # research gaps
+    # The warnings of the facts, facts without an edge (plan 2026-12-14, 4.5): read by the tribunal only.
     warnings: tuple[LbdEdge, ...] = ()
     # What draw_seed derives from the inputs, computed once (plan 2026-12-12, P4: it was redone
     # for every slot of every batch).
@@ -430,7 +436,7 @@ class SeedInputs:
                 )
                 for p in products
             }
-            model_items = [i for i in self.l4_items if i["kind"] in ("hypothesis", "connection")]
+            model_items = [i for i in self.link_items if i["kind"] in ("hypothesis", "connection")]
             # D2: the rare terms two books share, each with the pairs of facts to put side by side.
             bridges: list[tuple[str, list[tuple[LbdEdge, LbdEdge]]]] = []
             for key, incident in self.in_edges.items():
@@ -575,9 +581,9 @@ def draw_seed(
                 add(
                     "walk",
                     [
-                        Block("Drumul in graful L1", tuple(fact_line(e) for e in path)),
+                        Block("Drumul in graful faptelor", tuple(fact_line(e) for e in path)),
                         Block(
-                            f"Alte fapte L1 despre {name(start)}",
+                            f"Alte fapte despre {name(start)}",
                             tuple(_facts_of(inputs, start, rng, 6)),
                         ),
                     ],
@@ -591,8 +597,8 @@ def draw_seed(
                 add(
                     "bridge",
                     [
-                        Block("Tema L3 (A)", tuple(_theme_lines(inputs, first, rng))),
-                        Block("Tema L3 (B)", tuple(_theme_lines(inputs, second, rng))),
+                        Block("Tema (A)", tuple(_theme_lines(inputs, first, rng))),
+                        Block("Tema (B)", tuple(_theme_lines(inputs, second, rng))),
                     ],
                     [*first.keys[:5], *second.keys[:5]],
                 )
@@ -602,7 +608,7 @@ def draw_seed(
             add(
                 "bridge_term",
                 [
-                    Block("Termenul rar comun (L1)", (name(shared),)),
+                    Block("Termenul rar comun", (name(shared),)),
                     Block(f"Faptul unei carti despre {name(first_e.src)}", (fact_line(first_e),)),
                     Block(
                         f"Faptul altei carti despre {name(second_e.src)}", (fact_line(second_e),)
@@ -620,10 +626,10 @@ def draw_seed(
                 add(
                     "transfer",
                     [
-                        Block("Regula L3", (str(rule["body"]),)),
-                        Block("Produse cu termenul regulii (L1)", tuple(body)),
+                        Block("Regula", (str(rule["body"]),)),
+                        Block("Produse cu termenul regulii", tuple(body)),
                         Block(
-                            "Tema L3 in care regula nu apare",
+                            "Tema in care regula nu apare",
                             tuple(_theme_lines(inputs, theme, rng)),
                         ),
                     ],
@@ -633,7 +639,7 @@ def draw_seed(
             item = rng.choice(model_items)
             add(
                 "mutate",
-                _l4_blocks(inputs, item, "Ipoteza L4 de modificat", rng),
+                _link_blocks(inputs, item, "Ipoteza de modificat", rng),
                 [item.get("a_key"), item.get("c_key")],
             )
         if want("crossover") and len(hypotheses) >= 2:
@@ -643,8 +649,8 @@ def draw_seed(
             add(
                 "crossover",
                 [
-                    Block("Ipoteza L4 (A)", (str(first_h["body"]),)),
-                    Block("Ipoteza L4 (B)", (str(second_h["body"]),)),
+                    Block("Ipoteza (A)", (str(first_h["body"]),)),
+                    Block("Ipoteza (B)", (str(second_h["body"]),)),
                     *key_blocks(
                         inputs,
                         [
@@ -664,24 +670,24 @@ def draw_seed(
                     second_h.get("c_key"),
                 ],
             )
-        if want("gap") and (inputs.l4_gaps or inputs.l3_gaps):
-            if inputs.l4_gaps and rng.random() < 0.5:
-                gap = rng.choice(list(inputs.l4_gaps))
+        if want("gap") and (inputs.link_gaps or inputs.theme_gaps):
+            if inputs.link_gaps and rng.random() < 0.5:
+                gap = rng.choice(list(inputs.link_gaps))
                 c_key = str(gap.get("c_key") or "")
                 add(
                     "gap",
                     [
-                        Block("Gol de cercetare L4", (str(gap["body"]),)),
+                        Block("Gol de cercetare", (str(gap["body"]),)),
                         Block(
-                            f"Fapte L1 despre {name(c_key)}",
+                            f"Fapte despre {name(c_key)}",
                             tuple(_facts_of(inputs, c_key, rng, 6)),
                         ),
                     ],
                     [c_key] if c_key else [],
                 )
-            elif inputs.l3_gaps:
-                gap = rng.choice(list(inputs.l3_gaps))
-                add("gap", [Block("Gol L3", (str(gap["body"])[:900],))], [])
+            elif inputs.theme_gaps:
+                gap = rng.choice(list(inputs.theme_gaps))
+                add("gap", [Block("Gol al temelor", (str(gap["body"])[:900],))], [])
         if want("combo") and products:
             first_p = pick(products)
             partners = partners_of[first_p]
@@ -692,15 +698,15 @@ def draw_seed(
                     "combo",
                     [
                         Block(
-                            "Termeni comuni (L1)",
+                            "Termeni comuni",
                             (", ".join(name(t) for t in sorted(shared)[:12]),),
                         ),
                         Block(
-                            f"Fapte L1 despre {name(first_p)}",
+                            f"Fapte despre {name(first_p)}",
                             tuple(_facts_of(inputs, first_p, rng, 7)),
                         ),
                         Block(
-                            f"Fapte L1 despre {name(second_p)}",
+                            f"Fapte despre {name(second_p)}",
                             tuple(_facts_of(inputs, second_p, rng, 7)),
                         ),
                     ],
@@ -715,26 +721,22 @@ def key_blocks(
 ) -> list[Block]:
     blocks: list[Block] = []
     for key in dict.fromkeys(str(k) for k in keys if k):
-        blocks.append(
-            Block(f"Fapte L1 despre {name(key)}", tuple(_facts_of(inputs, key, rng, limit)))
-        )
+        blocks.append(Block(f"Fapte despre {name(key)}", tuple(_facts_of(inputs, key, rng, limit))))
     return blocks
 
 
-def _l4_blocks(
+def _link_blocks(
     inputs: SeedInputs, item: Mapping[str, Any], label: str, rng: random.Random
 ) -> list[Block]:
     blocks = [Block(label, (str(item["body"]),))]
     for key in (item.get("a_key"), item.get("c_key")):
         if key:
             blocks.append(
-                Block(
-                    f"Fapte L1 despre {name(str(key))}", tuple(_facts_of(inputs, str(key), rng, 5))
-                )
+                Block(f"Fapte despre {name(str(key))}", tuple(_facts_of(inputs, str(key), rng, 5)))
             )
     c_key = str(item.get("c_key") or "")
     if c_key in inputs.dossiers:
-        blocks.append(Block(f"Dosarul L2 al afectiunii {name(c_key)}", (inputs.dossiers[c_key],)))
+        blocks.append(Block(f"Dosarul afectiunii {name(c_key)}", (inputs.dossiers[c_key],)))
     return blocks
 
 
@@ -743,9 +745,9 @@ def _l4_blocks(
 FACT_LINE = re.compile(r"^(.+?) \| (\w+) \| (.+?) \| surse: \d+$")
 
 
-# D2: the sentence each fact was read from, located in its fragment by the level-6 validation
-# (knowledge_l4_validation.in_sentence, as the level-3 citation is widened to whole sentences),
-# cut to FACT_SENTENCE_CHARS. The first passage of the fact: level 3 cites them in its own order.
+# D2: the sentence each fact was read from, located in its fragment by the links' validation
+# (knowledge_link_validation.in_sentence, as the facts' citation is widened to whole sentences),
+# cut to FACT_SENTENCE_CHARS. The first passage of the fact: the facts cite them in their own order.
 def fact_sentences(passages: Mapping[int, Sequence[Passage]]) -> dict[int, str]:
     found: dict[int, str] = {}
     for fact_id, cited in passages.items():
@@ -845,7 +847,7 @@ def validation_sampling(thinking_tokens: int = THINKING_TOKENS) -> Sampling:
 
 @dataclass(frozen=True)
 class Window:
-    """A piece of a level-0 fragment shown to the check, and where it sits in that fragment."""
+    """A piece of an index fragment shown to the check, and where it sits in that fragment."""
 
     fragment: str
     start: int
@@ -917,7 +919,7 @@ def evidence_schema(count: int) -> dict[str, Any]:
 
 
 # The model's answer read against the passages it was shown: a verdict counts only with a quote the
-# code finds in the passage it names (knowledge_quotes, as level 6 locates its own quotes), so a
+# code finds in the passage it names (knowledge_quotes, as the links locate their own quotes), so a
 # quote the model composed itself labels nothing. One entry per checked link, in its order.
 def parse_evidence(
     content: str, links: Sequence[Mapping[str, Any]], windows: Sequence[Window]

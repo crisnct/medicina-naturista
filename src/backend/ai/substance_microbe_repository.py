@@ -1,7 +1,8 @@
-"""Level 9 storage (migration 100): the tables of a run and the readers of the published run.
+"""The microbes level's storage (migration 100): the tables of a run and the readers of the
+published run.
 
 A run's rows belong to its knowledge_runs row, so they are published with it and leave with it. The
-cache of the model's answers is level 8's (`herb_substance_answers`, kind `microbes`); see
+cache of the model's answers is the substances' (`herb_substance_answers`, kind `microbes`); see
 `SubstanceRepository.cached` and `save_answers`.
 """
 
@@ -30,7 +31,7 @@ from backend.core.language import RANKING_LANGUAGE
 from backend.core.learning import MICROBES_LEVEL
 
 
-# The published level 9 run; its one control row is Romanian and English reads it.
+# The published microbes run; its one control row is Romanian and English reads it.
 def active_run(connection: Connection) -> int | None:
     row = connection.execute(
         "SELECT run_id FROM knowledge_runs WHERE is_active AND level = %s AND language = %s",
@@ -41,7 +42,7 @@ def active_run(connection: Connection) -> int | None:
 
 @dataclass(frozen=True)
 class MicrobeSubstanceLink:
-    """A substance of level 8 and a catalog microorganism that a run links, from either pass."""
+    """A published substance and a catalog microorganism that a run links, from either pass."""
 
     substance_key: str
     name_en: str
@@ -103,7 +104,7 @@ def _measured(link: MicrobeSubstanceLink, effect: Effect) -> MicrobeSubstanceLin
     )
 
 
-# The links of a published level 9 run from both passes (A19): one per substance and
+# The links of a published microbes run from both passes (A19): one per substance and
 # microorganism, with the higher score when both passes found the pair. The one reader of the
 # panel, the top, the details and the formula, so they never differ. `microorganism_id` narrows it
 # to one microorganism. In a run with the evidence phase a pair with a score stays only when enough
@@ -182,7 +183,7 @@ def read_links(
     return links
 
 
-# The links of a published level 9 run from the pass per condition (migration 107), of one kind
+# The links of a published microbes run from the pass per condition (migration 107), of one kind
 # (cancer or inflammation), in the shape of the microorganisms' links: the condition stands where
 # the microorganism does, under its English or its Romanian catalog name. The same PubMed gate.
 def read_condition_links(
@@ -260,8 +261,8 @@ _EVIDENCE = {
 
 @dataclass(frozen=True)
 class AskedSubstance:
-    """A substance of the published level 8 that level 9 asks about: its key and its names, which
-    the level's rows copy (a new level 8 deletes the run they come from)."""
+    """A published substance that the microbes level asks about: its key and its names, which the
+    level's rows copy (a new substances run deletes the run they come from)."""
 
     key: str
     name_en: str
@@ -279,7 +280,7 @@ class MicrobeRepository:
             connection.execute("SELECT set_config('lock_timeout', '5000', true)")
             yield connection
 
-    # The published level 8 run and its substances, by key; (None, []) without a published one.
+    # The published substances run and its substances, by key; (None, []) without a published one.
     def read_substances(self) -> tuple[int | None, list[AskedSubstance]]:
         with self._transaction() as connection:
             run_id = substances_active_run(connection)
@@ -369,7 +370,7 @@ class MicrobeRepository:
             )
 
     # The pass per condition of a run, replaced as a whole like the other passes: one subject per
-    # asked condition, `answered` or not, and its links to the substances of level 8 (`names`
+    # asked condition, `answered` or not, and its links to the published substances (`names`
     # copies their names, `results` holds the conditions that have a valid answer).
     def write_conditions(
         self,
@@ -407,7 +408,7 @@ class MicrobeRepository:
     # Everything a run publishes, replaced as a whole (a resumed run writes it again): one subject
     # per asked substance, `answered` or not, and its links (`results` holds the substances that
     # have a valid answer); then, from the second pass, one subject per asked microorganism and its
-    # links to the substances of level 8 (`names` copies their names, `microbe_results` holds the
+    # links to the published substances (`names` copies their names, `microbe_results` holds the
     # microorganisms that have a valid answer).
     def write_run(
         self,

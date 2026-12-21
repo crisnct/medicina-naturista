@@ -1,4 +1,4 @@
-"""What PubChem's laboratory measurements say about a pair of a level 9 substance and a catalog
+"""What PubChem's laboratory measurements say about a pair of a published substance and a catalog
 microorganism or cancer (plan 2026-12-19-l9-din-pubchem.md). Pure logic, no I/O.
 
 A pair has three states: measured with an effect (a concentration, and the score 1-10 that follows from

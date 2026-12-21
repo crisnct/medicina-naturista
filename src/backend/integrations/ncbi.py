@@ -2,7 +2,7 @@
 from PubMed Central the full text of an article that Europe PMC gives none for.
 
 Only the query (product and condition names for the study check, substance and microorganism names
-for level 9's evidence) and the API key leave the machine. Both travel in the body of a POST, never
+for the microbes level's evidence) and the API key leave the machine. Both travel in the body of a POST, never
 in a URL, and nothing logged names them.
 """
 
@@ -157,7 +157,7 @@ class NCBIClient:
         self, program: str, fields: dict[str, str], checkpoint: Checkpoint, db: str = "pubmed"
     ) -> bytes:
         data = {**fields, "db": db, "tool": TOOL_NAME}
-        # Without a key NCBI still answers, at three requests a second (level 9's evidence).
+        # Without a key NCBI still answers, at three requests a second (the microbes level's evidence).
         if self._api_key:
             data["api_key"] = self._api_key
         content = request_bytes(

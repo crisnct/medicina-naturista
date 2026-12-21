@@ -1,6 +1,7 @@
-"""Level 1 of the learning: the positive herb rankings and the condition scores (plan 2026-11-30).
+"""The rankings level of the learning: the positive herb rankings and the condition scores (plan
+2026-11-30).
 
-Started by scripts.build_knowledge --level 1, for both index languages. It is the part of the index
+Started by scripts.build_knowledge for the rankings, for both index languages. It is the part of the index
 build that came after the index itself: for each language the AI classification of the
 herb-condition pairs (cached, so a rerun on an unchanged index takes seconds and a first run hours),
 its publication together with the warnings projection and, without a model, the scores N1, N2 and N3
@@ -59,7 +60,7 @@ def ensure_ollama(settings: Settings) -> None:
         logger.warning("ollama_start_skipped type=%s", type(exc).__name__)
 
 
-# The figures of the analysis the popup shows under the progress of level 1.
+# The figures of the analysis the page shows under the progress of the rankings.
 DETAIL_COUNTERS = (
     "pairs",
     "ambiguous",

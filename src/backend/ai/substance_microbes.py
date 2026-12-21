@@ -1,12 +1,13 @@
-"""Level 9 of the learning: the microorganisms a model says each bioactive substance of level 8 acts
-against, with a score from 0 to 10 (plan 2026-12-18), and, as a second pass, the substances it says
-act against each catalog microorganism (plan 2026-12-18-formula-antimicrobiana.md). Pure logic, no I/O
-but the prompt files.
+"""The microbes level of the learning: the microorganisms a model says each published bioactive
+substance acts against, with a score from 0 to 10 (plan 2026-12-18), and, as a second pass, the
+substances it says act against each catalog microorganism (plan
+2026-12-18-formula-antimicrobiana.md). Pure logic, no I/O but the prompt files.
 
 Only catalog names are sent, never the corpus: the substances' names in the first pass, the
-microorganisms' names in the second, so like level 8 this level may use a cloud model. Each one is
-asked once; the answer is kept raw. In the first pass only the names that the microorganism catalog
-knows, exactly by name or alias, become links; in the second only the names of level 8 substances.
+microorganisms' names in the second, so like the substances this level may use a cloud model. Each
+one is asked once; the answer is kept raw. In the first pass only the names that the microorganism
+catalog knows, exactly by name or alias, become links; in the second only the names of published
+substances.
 Nothing here is evidence: a score is the model's recollection of laboratory results.
 """
 
@@ -39,8 +40,8 @@ KINDS: Mapping[str, str] = {"bacteria": "bacterium", "fungi": "fungus", "viruses
 SUBSTANCES_PER_REQUEST = 40
 MIN_SCORE, MAX_SCORE = 0, 10
 MAX_NAME_CHARS = 120
-# The only sample a level 9 answer has: each substance is asked once (D3). The cache table keeps the
-# column of level 8's two samples.
+# The only sample a microbes answer has: each substance is asked once (D3). The cache table keeps
+# the column of the substances' two samples.
 SAMPLE = 1
 PROMPT_PATH = Path(__file__).with_name("prompts") / "substance_microbes_system.md"
 CACHE_KIND = "microbes"
@@ -268,7 +269,7 @@ def resolve(answer: MicrobeAnswer, matcher: MicrobeMatcher) -> SubstanceMicrobes
     )
 
 
-# The substance line of a request, as level 8 writes it: the position in the request and the English
+# The substance line of a request, as the substances level writes it: the position in the request and the English
 # name.
 def request_message(names: Sequence[str]) -> str:
     return "Substances:\n" + "\n".join(
@@ -353,8 +354,8 @@ def parse_microbe_answers(
 
 @dataclass(frozen=True)
 class MicrobeSubstances:
-    """What an answer becomes against the substances of level 8: the links (substance key -> score)
-    and the names that are no level 8 substance (A18)."""
+    """What an answer becomes against the published substances: the links (substance key -> score)
+    and the names that are no published substance (A18)."""
 
     effects: Mapping[str, int]
     named: int

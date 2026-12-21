@@ -109,7 +109,7 @@ export function useLearningPool(enabled: boolean): Pool {
     });
   };
   // A level whose lower level is unpublished, or that would withdraw the sources of over a fifth of
-  // L3's fragments, asks first; the server's message holds the question, and the answer is sent with
+  // the facts' fragments, asks first; the server's message holds the question, and the answer is sent with
   // the consents already given.
   const add = (ids: number[], includeLower = false, confirmRemoval = false): void => send(
     () => api.addToPool({ levels: ids, includeLower, confirmRemoval, sizes: startSizes(levels, choices), ranking }),
@@ -154,7 +154,7 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds
 // The pool's levels, the one at work first (the order the agent keeps them in).
 const pooled = (pool: Pool) => pool.levels.filter((view) => view.place > 0).sort((a, b) => a.place - b.place);
 
-// "5 niveluri, ~2 h 39 min, apoi L7 până la oprire". A total that misses a level's time says "at
+// "5 niveluri, ~2 h 39 min, apoi visele până la oprire". A total that misses a level's time says "at
 // least"; with no time known it is left out.
 function summary(pool: Pool): string {
   const items = pooled(pool);
@@ -173,7 +173,8 @@ function summary(pool: Pool): string {
   ].filter(Boolean).join(", ");
 }
 
-// "L3 rulează, ~18 min; urmează L4, L5", for the bar that stays on the screen.
+// "L<n> rulează, ~18 min; urmează L<n>, L<n>" (each level's number), for the bar that stays on the
+// screen.
 function brief(pool: Pool): string {
   const { state, working } = pool;
   if (state?.shutdownSeconds != null) return tr("interface.learning_shutdown_soon", { time: clock(state.shutdownSeconds) });
@@ -279,7 +280,7 @@ function WorkingItem({ pool, view }: { pool: Pool; view: LevelView }) {
   );
 }
 
-// A level 6 run that waits for GPU memory before its KGE training (Ollama already stopped): the admin
+// A run of the links that waits for GPU memory before its KGE training (Ollama already stopped): the admin
 // frees the GPU and retries, or takes the level out of the pool.
 function MemoryItem({ pool, view }: { pool: Pool; view: LevelView }) {
   const memory = view.level.kgeMemory;

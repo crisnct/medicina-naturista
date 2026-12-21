@@ -1,6 +1,6 @@
-"""Level 6's research in the sources (plan 2026-12-15-revizuire-l0-l7-constatari.md, D6).
+"""The links' research in the sources (plan 2026-12-15-revizuire-l0-l7-constatari.md, D6).
 
-The model of a new hypothesis saw only the first passage each fact cites. Here the level-0 texts
+The model of a new hypothesis saw only the first passage each fact cites. Here the index texts
 already in memory are searched for the passages that name two ends of one of its chains: the product
 and the link term, the link term and the condition. A name is found as the validation finds it (its
 words' first letters: "bronsitei" for "bronsita"); the names of only very short words ("mar") must
@@ -19,7 +19,7 @@ from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 from backend.ai.knowledge_facts import split_windows
-from backend.ai.knowledge_l4_validation import MIN_SHORT_FORM, Names, TokenIndex, normalized
+from backend.ai.knowledge_link_validation import MIN_SHORT_FORM, Names, TokenIndex, normalized
 from backend.ai.knowledge_repository import Fragment
 from backend.ai.knowledge_text import MIN_WORD_LETTERS
 
@@ -38,7 +38,7 @@ _SENTENCES = re.compile(r"(?<=[.!?;])\s+|\n+")
 
 @dataclass(frozen=True)
 class Found:
-    """A passage of level 0 that names both ends of a link: the fragment, the span in its text, the
+    """An index passage that names both ends of a link: the fragment, the span in its text, the
     text, the section path and how it names them (0: one sentence, 1: two sentences, 2: one end in
     the section path)."""
 

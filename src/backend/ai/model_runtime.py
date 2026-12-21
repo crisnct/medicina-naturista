@@ -24,7 +24,7 @@ from backend.config import Settings, safety_vllm_choice
 from backend.core.contracts import ConfirmResources, ModelStage, ResourceCheck
 from backend.core.errors import ApplicationError
 from backend.core.ingestion import IngestJobs
-from backend.core.learning import SAFETY_LEVEL, BuildJobs
+from backend.core.learning import INDEX_LEVEL, POSITIVE_LEVEL, SAFETY_LEVEL, BuildJobs
 from backend.core.report_models import (
     COLIBRI_RECOMMENDED_RAM_GB,
     COLIBRI_RECOMMENDED_VRAM_GB,
@@ -143,13 +143,13 @@ class VllmRuntime:
         self._knowledge_services = frozenset(
             service
             for model in (
-                # Level 2 too, when it is a vLLM model.
+                # The safety lists' too, when it is a vLLM model.
                 *filter(None, [safety_vllm_choice(settings)]),
-                settings.knowledge_l3_model,
-                settings.knowledge_l4_model,
-                settings.knowledge_l5_model,
-                settings.knowledge_l6_model,
-                settings.knowledge_l7_model,
+                settings.knowledge_facts_model,
+                settings.knowledge_dossiers_model,
+                settings.knowledge_themes_model,
+                settings.knowledge_links_model,
+                settings.knowledge_dreams_model,
             )
             if (service := REPORT_MODELS[model].vllm_service) is not None
         )
@@ -252,7 +252,7 @@ class VllmRuntime:
             return True
         # A running knowledge build uses its vLLM server, which would otherwise look idle. While the
         # agent does not answer (it restarts), a running vLLM server may be a build's: it counts as
-        # in use, so the chat waits instead of stopping it (the loop of level 7 lost its server so,
+        # in use, so the chat waits instead of stopping it (the dreams' loop lost its server so,
         # 2026-12-08).
         jobs = self.knowledge_jobs()
         if jobs is None:
@@ -270,9 +270,9 @@ class VllmRuntime:
             return None
 
     # Levels that join the admin's pool; a pool that is off only holds them, so nothing is freed.
-    # `confirm_removal` is the admin's confirmation that level 3 may withdraw the sources of the
+    # `confirm_removal` is the admin's confirmation that the facts may withdraw the sources of the
     # fragments that left the index. `sizes` are the dataset sizes of the levels that run on part of
-    # their data. `ranking` is level 6's choice, the KGE or "adamic_adar".
+    # their data. `ranking` is the links' choice, the KGE or "adamic_adar".
     def pool_knowledge(
         self,
         levels: Sequence[int],
@@ -290,8 +290,8 @@ class VllmRuntime:
         self._agent("POST", "/knowledge/start", body, timeout=_KNOWLEDGE_TIMEOUT)
         logger.info("knowledge_pool levels=%s", list(levels))
 
-    # The admin switches the pool on, or with `caution` asks for level 2's product warnings, which
-    # run outside the pool. During a local report both wait for its end (finish() lets them go);
+    # The admin switches the pool on, or with `caution` asks for the safety lists' product warnings,
+    # which run outside the pool. During a local report both wait for its end (finish() lets them go);
     # otherwise an idle vLLM report server that is not a knowledge model's is stopped first, since
     # the orchestrator refuses a second server beside it. `free_for` names the levels about to run:
     # none while a build is still at work (its servers stay) or for the warnings (no model).
@@ -362,7 +362,7 @@ class VllmRuntime:
             else {},
         )
 
-    # The admin's "retry" to a level-6 build waiting for GPU memory (its KGE training).
+    # The admin's "retry" to a links build waiting for GPU memory (its KGE training).
     def retry_knowledge(self) -> None:
         self._agent("POST", "/knowledge/retry", timeout=_KNOWLEDGE_TIMEOUT)
         logger.info("knowledge_retry")
@@ -372,9 +372,14 @@ class VllmRuntime:
             status = self._status()
         except _OrchestratorUnavailable:
             return
-        # Levels 0-2 start the embedding server themselves (level 0) or load host Ollama models on
-        # the GPU (levels 1 and 2): no vLLM server of an earlier level may stay beside them.
-        kept = self._knowledge_services if all(level > 2 for level in levels) else frozenset()
+        # The index, the rankings and the safety lists start the embedding server themselves (the
+        # index) or load host Ollama models on the GPU: no vLLM server of an earlier level may stay
+        # beside them.
+        kept = (
+            self._knowledge_services
+            if not any(level in (INDEX_LEVEL, POSITIVE_LEVEL, SAFETY_LEVEL) for level in levels)
+            else frozenset()
+        )
         for service, item in status["managed"].items():
             if item.get("state") in _RUNNING_STATES and service not in kept:
                 self._stop(service)

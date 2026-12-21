@@ -1,7 +1,7 @@
-"""Inputs of the level 4 dossiers (plan section 26), read once per build in one index snapshot.
+"""Inputs of the dossiers (plan section 26), read once per build in one index snapshot.
 
 Nothing here is new retrieval. A condition's dossier is computed from the data
-(knowledge_dossier_condition): its L3 facts, the chat's top of products for it with the sentence of
+(knowledge_dossier_condition): its facts, the chat's top of products for it with the sentence of
 each recommendation the positive ranking found, and the counts of the chat's "Căutare afecțiuni"
 (the conditions signal alone, as one aggregate over the index); the model writes only its short
 introduction. A product's lists and fragments are those of the chat's answer to "La ce e bun X"
@@ -108,7 +108,7 @@ class Subject:
     # free:<hash of the group's facts>.
     unit: str
     kind: str
-    # The knowledge items' subject key: condition:<name> or herb:<Romanian name>, as at level 3; a
+    # The knowledge items' subject key: condition:<name> or herb:<Romanian name>, as in the facts; a
     # free dossier's unit.
     key: str
     title: str
@@ -159,7 +159,7 @@ class _Facts:
     by_object: dict[str, list[DossierFact]] = field(default_factory=lambda: defaultdict(list))
 
 
-# A qualifier's values (level 3 joins those of merged claims by "; "), each once, compared without
+# A qualifier's values (the facts join those of merged claims by "; "), each once, compared without
 # case and diacritics.
 def _once(value: str) -> str:
     kept: dict[str, str] = {}
@@ -221,7 +221,7 @@ def _unique(facts: Iterable[DossierFact]) -> list[DossierFact]:
 
 
 # A product's properties and constituents: the canonical B terms of its `property` and `contains`
-# facts (unlinked nodes, synonyms merged at level 3), most documents first. A phrase, a dose or a
+# facts (unlinked nodes, synonyms merged by the facts), most documents first. A phrase, a dose or a
 # catalog entity is no term, so it stays out.
 def _terms(facts: Iterable[DossierFact]) -> list[str]:
     counts: dict[str, int] = {}
@@ -530,7 +530,7 @@ def _condition_plans(
 
 
 # The sentences of the index that name each product key, for the products the library says nothing
-# else about (no recommendation, no fact): the same name matching as level 3, the sentence around
+# else about (no recommendation, no fact): the same name matching as the facts, the sentence around
 # the first place the name is written.
 def mentions(
     keys: set[str], fragments: Iterable[DossierFragment], linker: CatalogLinker
@@ -679,9 +679,9 @@ def free_facts(fact_rows: Iterable[FactRow]) -> list[DossierFact]:
 class FreeGrouping:
     plans: list[DossierPlan]
     # How the facts were grouped, for the run's counters (plan 26.8): free facts, facts without an
-    # embedding, grouped by HDBSCAN, attached afterwards, left as level-3 facts only.
+    # embedding, grouped by HDBSCAN, attached afterwards, left as facts only.
     counters: dict[str, int]
-    # The product names no catalog entry links, most facts first (plan L4 C7).
+    # The product names no catalog entry links, most facts first (the dossiers' plan, C7).
     unlinked: list[UnlinkedSubject]
 
 

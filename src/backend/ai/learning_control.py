@@ -21,6 +21,7 @@ from backend.ai.herb_substances import prompt_sha256 as substances_prompt_sha256
 from backend.ai.index_state import IndexUnavailable
 from backend.ai.knowledge_consolidation import consolidation_version
 from backend.ai.knowledge_dossiers import prompt_sha256 as dossier_prompt_sha256
+from backend.ai.knowledge_dreams import prompt_sha256 as dream_prompt_sha256
 from backend.ai.knowledge_facts import prompt_sha256
 from backend.ai.knowledge_index_levels import (
     index_model,
@@ -30,9 +31,8 @@ from backend.ai.knowledge_index_levels import (
     safety_model,
     safety_prompt_sha256,
 )
-from backend.ai.knowledge_l3 import prompt_sha256 as theme_prompt_sha256
-from backend.ai.knowledge_l4 import prompt_sha256 as discovery_prompt_sha256
-from backend.ai.knowledge_l5 import prompt_sha256 as dream_prompt_sha256
+from backend.ai.knowledge_links import prompt_sha256 as discovery_prompt_sha256
+from backend.ai.knowledge_theme_names import prompt_sha256 as theme_prompt_sha256
 from backend.ai.model_runtime import VllmRuntime
 from backend.ai.substance_microbes import prompt_sha256 as microbes_prompt_sha256
 from backend.config import Settings, knowledge_languages
@@ -40,11 +40,16 @@ from backend.core.errors import ApplicationError
 from backend.core.ingestion import PendingSource
 from backend.core.language import language_scope, validate_language
 from backend.core.learning import (
+    DOSSIERS_LEVEL,
+    DREAMS_LEVEL,
     FACTS_LEVEL,
     INDEX_LEVEL,
+    LINKS_LEVEL,
     MICROBES_LEVEL,
+    POSITIVE_LEVEL,
     SAFETY_LEVEL,
     SUBSTANCES_LEVEL,
+    THEMES_LEVEL,
     BuildJobs,
     EmbedLoadState,
     GenerationState,
@@ -198,16 +203,16 @@ class EmbedMeter:
 
 def knowledge_models(settings: Settings) -> dict[int, str]:
     return {
-        0: index_model(),
-        1: positive_model(settings),
-        2: safety_model(settings),
-        3: settings.knowledge_l3_model,
-        4: settings.knowledge_l4_model,
-        5: settings.knowledge_l5_model,
-        6: settings.knowledge_l6_model,
-        7: settings.knowledge_l7_model,
-        8: settings.knowledge_l8_model,
-        9: settings.knowledge_l9_model,
+        INDEX_LEVEL: index_model(),
+        POSITIVE_LEVEL: positive_model(settings),
+        SAFETY_LEVEL: safety_model(settings),
+        SUBSTANCES_LEVEL: settings.knowledge_substances_model,
+        MICROBES_LEVEL: settings.knowledge_microbes_model,
+        FACTS_LEVEL: settings.knowledge_facts_model,
+        DOSSIERS_LEVEL: settings.knowledge_dossiers_model,
+        THEMES_LEVEL: settings.knowledge_themes_model,
+        LINKS_LEVEL: settings.knowledge_links_model,
+        DREAMS_LEVEL: settings.knowledge_dreams_model,
     }
 
 
@@ -222,7 +227,7 @@ class LearningControl:
         pending: Callable[[str | None], list[PendingSource] | None] | None = None,
     ) -> None:
         self._settings = settings
-        # The sources that wait for level 0, by the index's generation (ai.ingestion_control).
+        # The sources that wait for the index, by the index's generation (ai.ingestion_control).
         self._pending = pending
         self._notice: tuple[float, LearningNotice] | None = None
         self._notice_lock = threading.Lock()
@@ -233,9 +238,9 @@ class LearningControl:
         self._meter = meter
         self._embed_meter = embed_meter
 
-    # Level 8's hash covers the catalog products it asks about, and level 9's the microorganism
-    # catalog it matches names to, which only the snapshot knows; with a catalog that cannot be
-    # read it stays unknown and is not compared.
+    # The substances' hash covers the catalog products they ask about, and the microbes' the
+    # microorganism catalog they match names to, which only the snapshot knows; with a catalog that
+    # cannot be read it stays unknown and is not compared.
     def _prompts(self, snapshot: LearningSnapshot) -> dict[tuple[int, str], str]:
         catalog = snapshot.substances_catalog
         microbes = snapshot.microbe_catalog
@@ -256,14 +261,32 @@ class LearningControl:
                 if catalog is not None
                 else {}
             ),
-            **{(0, language): index_prompt_sha256() for language in self._languages},
-            **{(1, language): self._positive_prompt(language) for language in self._languages},
-            **{(2, language): safety_prompt_sha256(self._settings) for language in self._languages},
-            **{(3, language): prompt_sha256(language) for language in self._languages},
-            **{(4, language): dossier_prompt_sha256(language) for language in self._languages},
-            **{(5, language): theme_prompt_sha256(language) for language in self._languages},
-            **{(6, language): discovery_prompt_sha256(language) for language in self._languages},
-            **{(7, language): dream_prompt_sha256(language) for language in self._languages},
+            **{(INDEX_LEVEL, language): index_prompt_sha256() for language in self._languages},
+            **{
+                (POSITIVE_LEVEL, language): self._positive_prompt(language)
+                for language in self._languages
+            },
+            **{
+                (SAFETY_LEVEL, language): safety_prompt_sha256(self._settings)
+                for language in self._languages
+            },
+            **{(FACTS_LEVEL, language): prompt_sha256(language) for language in self._languages},
+            **{
+                (DOSSIERS_LEVEL, language): dossier_prompt_sha256(language)
+                for language in self._languages
+            },
+            **{
+                (THEMES_LEVEL, language): theme_prompt_sha256(language)
+                for language in self._languages
+            },
+            **{
+                (LINKS_LEVEL, language): discovery_prompt_sha256(language)
+                for language in self._languages
+            },
+            **{
+                (DREAMS_LEVEL, language): dream_prompt_sha256(language)
+                for language in self._languages
+            },
         }
 
     # Whether the learning has closed the chat, read by every chat on its own timer: the host
@@ -335,7 +358,8 @@ class LearningControl:
             state["pendingSources"] = self._pending(snapshot.index_generation)
         if self._meter is not None:
             for level in state["levels"]:
-                # Levels 3-7, and level 2 on vLLM, are catalog names; the other models (the
+                # The levels built from the corpus, the cloud levels and the safety lists on vLLM
+                # are catalog names; the other models (the
                 # embedder, the host Ollama's tags) have no generation to meter.
                 spec = REPORT_MODELS.get(cast(ReportModel, level["model"]))
                 if (
@@ -372,7 +396,7 @@ class LearningControl:
             )
 
     # The levels join the admin's pool; they run only while the pool is on. A level whose lower level
-    # is neither published nor in the pool needs include_lower, and level 3 needs confirm_removal
+    # is neither published nor in the pool needs include_lower, and the facts need confirm_removal
     # when it would withdraw the sources of over a fifth of its fragments (an interrupted reindex must
     # not empty the knowledge's sources). `sizes` are the dataset sizes the admin chose per level: the
     # levels that join keep theirs (a lower level added by include_lower included), and one not below
@@ -416,8 +440,8 @@ class LearningControl:
         self._notice = None
         return self.state()
 
-    # Level 2's product warnings, from the published positive ranking: a run of a few seconds outside
-    # the pool, which stays as it is.
+    # The safety lists' product warnings, from the published positive ranking: a run of a few seconds
+    # outside the pool, which stays as it is.
     def warnings(self) -> LearningState:
         runtime = self._require_runtime()
         snapshot = self._snapshot()
@@ -433,7 +457,7 @@ class LearningControl:
         self._require_runtime().set_knowledge_shutdown(wanted)
         return self.state()
 
-    # A level-6 run waiting for GPU memory before its KGE training (LevelState.kgeMemory) measures
+    # A links run waiting for GPU memory before its KGE training (LevelState.kgeMemory) measures
     # again; the admin closed what held the GPU. Giving up is taking the level out of the pool.
     def retry(self) -> LearningState:
         self._require_runtime().retry_knowledge()
