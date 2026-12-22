@@ -203,13 +203,14 @@ keep answering with the admin's cookie alone: never make one read a session or g
 `_consented`. The tab holds the browser lock `naturist-admin-page` (`frontend/lib/adminPage.ts`); the
 chat's page plays the end-of-level chime and turns its section red only while that lock is free. The
 page has no language selector: it follows the chat's through the `storage` event. "Vizualizare graf"
-on the facts' and the links' rows (plans 2026-12-22, `GraphExportDialog.tsx`) shows the published graph
-of that level in a new tab, as an SVG kept in memory: the backend only reads it
+on the facts', the links' and the dreams' rows (plans 2026-12-22, `GraphExportDialog.tsx`) shows the
+published graph of that level in a new tab, as an SVG kept in memory: the backend only reads it
 (`ai/knowledge_graph_export.py` for the facts, safety relations left out; `ai/knowledge_links_graph.py`
-for the pairs product -> condition and their chains, with the statements in a node's graph only), the
-page arranges it (a matrix per kind of node, around the graph's node) and draws it itself
-(`frontend/lib/graph*.ts`, a web worker). It changes nothing and asks no model. README section
-"Administration page".
+for the pairs product -> condition and their chains, with the statements in a node's graph only;
+`ai/knowledge_dreams_graph.py` for the dreams, with their details in a node's and a dream's graph
+only), the page arranges it (a matrix per kind of node, around the graph's node; one dream as its
+chain, `frontend/lib/dreamSvg.ts`) and draws it itself (`frontend/lib/graph*.ts`, a web worker). It
+changes nothing and asks no model. README section "Administration page".
 
 ## Dependencies
 

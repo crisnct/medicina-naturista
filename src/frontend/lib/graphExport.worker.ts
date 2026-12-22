@@ -1,17 +1,26 @@
-// Draws the facts graph away from the page (plan 2026-12-22): places the matrices, writes the SVG
-// and tells how far it is, from 5 (the data is read) to 100.
+// Draws a graph of "Vizualizare graf" away from the page (plans 2026-12-22): places the matrices,
+// writes the SVG and tells how far it is, from 5 (the data is read) to 100. One dream has a picture
+// of its own, with no matrices.
 
+import { writeDreamSvg } from "./dreamSvg";
 import { arrangeGraph } from "./graphLayout";
 import { type ExportGraph, type SvgLabels, writeSvg } from "./graphSvg";
 
 export interface ExportRequest {
   graph: ExportGraph;
   labels: SvgLabels;
+  // The picture of one dream.
+  single: boolean;
 }
 export type ExportReply = { percent: number } | { file: Blob };
 
 self.onmessage = ({ data }: MessageEvent<ExportRequest>) => {
-  const { graph, labels } = data;
+  const { graph, labels, single } = data;
+  if (single) {
+    const picture = new Blob(writeDreamSvg(graph, labels), { type: "image/svg+xml" });
+    self.postMessage({ file: picture } satisfies ExportReply);
+    return;
+  }
   let told = 5;
   const tell = (percent: number) => {
     const whole = Math.floor(percent);

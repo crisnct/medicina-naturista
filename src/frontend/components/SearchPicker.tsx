@@ -13,10 +13,12 @@ export interface PickerOption {
 // Case and diacritics do not matter when searching.
 const folded = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase();
 
-// A dropdown over named things, alphabetical, filtered by what is typed. The list is a native
-// listbox, which stays quick however long it gets. Typing drops the earlier pick.
-export function SearchPicker({ options, selected, onPick, listId, label, placeholder, none, noMatch }: {
+// A dropdown over named things, alphabetical unless `ordered`, filtered by what is typed. The list
+// is a native listbox, which stays quick however long it gets. Typing drops the earlier pick.
+export function SearchPicker({ options, selected, onPick, listId, label, placeholder, none, noMatch, ordered }: {
   options: PickerOption[];
+  // The options come in the order to show them.
+  ordered?: boolean;
   selected: number | null;
   onPick: (id: number | null) => void;
   listId: string;
@@ -31,9 +33,9 @@ export function SearchPicker({ options, selected, onPick, listId, label, placeho
   const [search, setSearch] = useState("");
   const list = useRef<HTMLSelectElement>(null);
   const sorted = useMemo(
-    () => [...options].sort((a, b) => a.name.localeCompare(b.name, language))
+    () => (ordered ? options : [...options].sort((a, b) => a.name.localeCompare(b.name, language)))
       .map((option) => ({ option, key: folded(option.name) })),
-    [options, language],
+    [options, language, ordered],
   );
   const wanted = folded(search.trim());
   const matches = wanted ? sorted.filter((item) => item.key.includes(wanted)) : sorted;

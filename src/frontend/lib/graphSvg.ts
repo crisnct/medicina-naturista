@@ -1,13 +1,19 @@
-// The picture of the facts graph and of the links' graph (plans 2026-12-22): a standalone SVG with
-// its styles inside, a title, a legend, the matrices of the nodes and, between two matrices, one band
-// as wide as the edges that join them are many. In the graph of one node a cell has the colour of its
-// relation with that node. A tooltip on every cell lists its links; in the links' graph of one node,
-// the other end of a pair shows the pair's statement and chains. No DOM: it runs in the export's worker.
+// The picture of the facts graph, of the links' graph and of the dreams' graph (plans 2026-12-22): a
+// standalone SVG with its styles inside, a title, a legend, the matrices of the nodes and, between two
+// matrices, one band as wide as the edges that join them are many. In the graph of one node a cell has
+// the colour of its relation with that node. A tooltip on every cell lists its links; in the links'
+// graph of one node, the other end of a pair shows the pair's statement and chains. In the dreams'
+// graph a dream is a node of its own, coloured by the tribunal's verdict. No DOM: it runs in the
+// export's worker.
 
+import {
+  dreamCatalog, type DreamLabels, dreamFamily, dreamHead, dreamRecord, dreamSafety, dreamSeed, dreamTarget,
+  dreamTribunal, type ExportDream, fill, refName, stepNote,
+} from "./dreamWords";
 import type { Box, Layout } from "./graphLayout";
 
-// Where a link of the links' graph comes from; the facts' edges have none.
-export type Origin = "pair" | "fact" | "model" | "analog" | "rule";
+// Where a link of the links' and of the dreams' graphs comes from; the facts' edges have none.
+export type Origin = "pair" | "fact" | "model" | "analog" | "rule" | "cited" | "new" | "about";
 
 // What the links' graph of one node knows of a pair product -> condition.
 export interface ExportPair {
@@ -29,6 +35,7 @@ export interface ExportGraph {
   edges: [number, number, number, number, number, Origin?][];
   centre: number | null;
   pairs?: ExportPair[];
+  dreams?: ExportDream[];
 }
 
 // The words of the picture, in the interface language.
@@ -61,9 +68,13 @@ export interface SvgLabels {
     noAgreement: string;
     chains: string;
   };
+  // The words of the dreams' graph.
+  dreams?: DreamLabels;
 }
 
-const KIND_COLOURS: Record<string, string> = {
+export const KIND_COLOURS: Record<string, string> = {
+  dream: "#283593",
+  idea: "#7cb342",
   herb: "#2e7d32",
   condition: "#c62828",
   constituent: "#6a1b9a",
@@ -98,34 +109,43 @@ const RELATION_COLOURS: Record<string, string> = {
 };
 // The pairs stand first in the legend and in a cell's links.
 const PAIR_RELATIONS = ["hypothesis", "connection"];
+// The tribunal's verdicts of the dreams' cells, in the legend's order.
+const VERDICT_COLOURS: Record<string, string> = {
+  plausible: "#00c853",
+  weak: "#ffab00",
+  rediscovered: "#2979ff",
+  unanchored: "#9e9e9e",
+  contradicted: "#d50000",
+};
 // Where a long line of a tooltip is broken.
 const LINE = 110;
-const OTHER_COLOUR = "#90a4ae";
-const BACKGROUND = "#fbfaf5";
-const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+export const OTHER_COLOUR = "#90a4ae";
+export const BACKGROUND = "#fbfaf5";
+export const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
 const MARGIN = 40;
 // The most links a tooltip lists: in the graph of one node, and in the whole graph.
 const LINES = { node: 30, whole: 8 };
 // The longest name a cell shows; the tooltip has it whole.
 const NAME = 30;
 
-const escape = (text: string) => text
+export const escape = (text: string) => text
   // Characters XML does not allow at all.
   .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, " ")
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const token = (name: string) => name.replace(/[^a-z_]/gi, "");
-const round = (value: number) => Math.round(value * 10) / 10;
+export const token = (name: string) => name.replace(/[^a-z_]/gi, "");
+export const round = (value: number) => Math.round(value * 10) / 10;
 const short = (name: string) => (name.length > NAME ? `${name.slice(0, NAME - 1)}…` : name);
 // Broken at spaces: not every browser wraps a long line of a tooltip.
-const wrap = (text: string) => {
+export const wrapLines = (text: string, most: number = LINE) => {
   const lines: string[] = [];
-  for (const word of text.split(/\s+/)) {
+  for (const word of text.split(/\s+/).filter(Boolean)) {
     const last = lines.length - 1;
-    if (last >= 0 && lines[last].length + word.length < LINE) lines[last] += ` ${word}`;
+    if (last >= 0 && lines[last].length + word.length < most) lines[last] += ` ${word}`;
     else lines.push(word);
   }
-  return lines.join("\n");
+  return lines;
 };
+const wrap = (text: string) => wrapLines(text).join("\n");
 const pairRank = (name: string) => {
   const rank = PAIR_RELATIONS.indexOf(name);
   return rank < 0 ? PAIR_RELATIONS.length : rank;
@@ -142,6 +162,8 @@ interface Band {
   to: number;
   count: number;
   relations: Map<number, number>;
+  // In the dreams' graph, by where the links come from.
+  origins: Map<Origin, number>;
 }
 
 // The picture in pieces (a Blob joins them); `onProgress` goes from 0 to 1.
@@ -155,15 +177,34 @@ export function writeSvg(
   const margin = MARGIN * scale;
   const amount = (value: number) => value.toLocaleString(labels.locale);
   const relationName = (i: number) => labels.relations[relations[i]] ?? relations[i];
+  const words = graph.dreams ? labels.dreams : undefined;
+  const dreams = graph.dreams ?? [];
+  const dreamOf = new Map(dreams.map((dream) => [dream.node, dream] as const));
+  const sourcesText = (support: number, against: number) =>
+    labels.sources.replace("{support}", amount(support)).replace("{against}", amount(against));
 
   const used = [...new Set(matrices.flatMap((matrix) => matrix.cells.map((cell) => cell.relation))
     .filter((relation): relation is number => relation !== null))]
     .sort((a, b) => pairRank(relations[a]) - pairRank(relations[b]) || a - b);
-  const legend = [
-    ...used.map((i) => ({ text: relationName(i), style: `class="c ${colourOf(relations[i])}"` })),
-    ...(matrices.some((matrix) => matrix.cells.some((cell) => cell.conflict))
-      ? [{ text: labels.conflict, style: 'class="d" fill="none" stroke="#555"' }] : []),
-  ];
+  const swatches: { text: string; style: string | null }[] =
+    used.map((i) => ({ text: relationName(i), style: `class="c ${colourOf(relations[i])}"` }));
+  const DASHED = 'class="d" fill="none" stroke="#555"';
+  const conflicting = matrices.some((matrix) => matrix.cells.some((cell) => cell.conflict));
+  let legend = [...swatches, ...(conflicting ? [{ text: labels.conflict, style: DASHED }] : [])];
+  if (words) {
+    // Two groups under their names: a dream's colour is its verdict, another cell's its relation.
+    const cells = matrices.flatMap((matrix) => matrix.cells);
+    const verdicts = Object.keys(VERDICT_COLOURS)
+      .filter((verdict) => cells.some((cell) => dreamOf.get(cell.node)?.verdict === verdict));
+    legend = [
+      { text: words.legendVerdicts, style: null },
+      ...verdicts.map((verdict) => ({ text: words.verdicts[verdict] ?? verdict, style: `class="c s-${verdict} p"` })),
+      ...(dreams.some((dream) => dream.contradicted) ? [{ text: words.contradicted, style: DASHED }] : []),
+      ...(swatches.length ? [{ text: words.legendRelations, style: null }, ...swatches] : []),
+      ...(cells.some((cell) => cell.jump)
+        ? [{ text: words.jump, style: 'class="c v" fill="#777" stroke="#555"' }] : []),
+    ];
+  }
   const width = Math.ceil(Math.max(900, layout.width + 2 * margin, labels.title.length * 12 * scale + 2 * margin));
   let x = margin;
   let row = 0;
@@ -195,6 +236,11 @@ export function writeSvg(
     `.h { fill: #fff; font-size: ${13 * scale}px; font-weight: 600; }\n`,
     `.l { font-size: ${12 * scale}px; font-weight: 600; fill: #37453a; paint-order: stroke; stroke: ${BACKGROUND}; stroke-width: ${4 * scale}px; stroke-linejoin: round; }\n`,
     ".c { fill-opacity: 0.18; stroke-width: 1px; }\n.p { fill-opacity: 0.4; }\n.d { stroke-dasharray: 4 3; stroke-width: 1.5px; }\n",
+    ...(words ? [
+      // A step the dream added is filled more strongly than a fact's.
+      ".v { fill-opacity: 0.65; }\n",
+      ...Object.entries(VERDICT_COLOURS).map(([verdict, colour]) => `.s-${verdict} { fill: ${colour}; stroke: ${colour}; }\n`),
+    ] : []),
     // The bands of the centre stand out; the ones between matrices stay behind.
     ".b { fill: none; stroke: #8da08f; stroke-opacity: 0.3; stroke-linecap: round; }\n",
     ".o { stroke: #5f7a63; stroke-opacity: 0.6; }\n.b:hover { stroke-opacity: 0.85; }\n",
@@ -206,8 +252,11 @@ export function writeSvg(
   ];
   for (const { text, style, x: placeX, row: placeRow } of places) {
     const line = legendTop + placeRow * 24 * scale;
-    out.push(`<rect ${style} x="${round(placeX)}" y="${round(line - 11 * scale)}" width="${round(18 * scale)}" height="${round(13 * scale)}" rx="3"/>`
-      + `<text class="g" x="${round(placeX + 24 * scale)}" y="${round(line)}">${escape(text)}</text>\n`);
+    out.push(style === null
+      // The name of a group of the legend.
+      ? `<text class="g" style="font-weight:600" x="${round(placeX)}" y="${round(line)}">${escape(text)}:</text>\n`
+      : `<rect ${style} x="${round(placeX)}" y="${round(line - 11 * scale)}" width="${round(18 * scale)}" height="${round(13 * scale)}" rx="3"/>`
+        + `<text class="g" x="${round(placeX + 24 * scale)}" y="${round(line)}">${escape(text)}</text>\n`);
   }
   out.push(`<path class="b o" stroke-width="${round(8 * scale)}" d="M${round(margin + 4 * scale)} ${round(noteTop - 4 * scale)}h${round(14 * scale)}"/>`
     + `<text class="g" x="${round(margin + 30 * scale)}" y="${round(noteTop)}">${escape(labels.bandsNote)}</text>\n`);
@@ -216,19 +265,25 @@ export function writeSvg(
   const matrixOf = new Int32Array(nodes.length).fill(-1);
   matrices.forEach((matrix, i) => matrix.cells.forEach((cell) => { matrixOf[cell.node] = i; }));
   const links: number[][] = nodes.map(() => []);
+  // The dreams that touch each node.
+  const dreamsOf: number[][] = words ? nodes.map(() => []) : [];
   const bands = new Map<string, Band>();
   for (let i = 0; i < edges.length; i += 1) {
-    const [source, target, relation] = edges[i];
-    links[source].push(i);
-    if (target !== source) links[target].push(i);
+    const [source, target, relation, , , origin] = edges[i];
+    if (origin === "about") dreamsOf[target].push(source);
+    else {
+      links[source].push(i);
+      if (target !== source) links[target].push(i);
+    }
     const from = Math.min(matrixOf[source], matrixOf[target]);
     const to = Math.max(matrixOf[source], matrixOf[target]);
     // Edges inside one matrix are in the tooltips only.
     if (from === to) continue;
     let band = bands.get(`${from}|${to}`);
-    if (!band) bands.set(`${from}|${to}`, band = { from, to, count: 0, relations: new Map() });
+    if (!band) bands.set(`${from}|${to}`, band = { from, to, count: 0, relations: new Map(), origins: new Map() });
     band.count += 1;
     band.relations.set(relation, (band.relations.get(relation) ?? 0) + 1);
+    if (words && origin) band.origins.set(origin, (band.origins.get(origin) ?? 0) + 1);
   }
   const linkText = (i: number) => {
     const [source, target, relation] = edges[i];
@@ -260,7 +315,25 @@ export function writeSvg(
       ...pair.labels.flatMap((name) => words.itemLabels[name] ?? []),
     ];
   };
+  // The graph of one node knows the whole of a dream; the whole graph only what it is about.
+  const dreamLines = (dream: ExportDream, say: DreamLabels): string[] => [
+    dreamHead(dream, say, amount),
+    wrap(dream.statement),
+    wrap(dreamCatalog(dream, say)),
+    dreamTarget(dream, say),
+    ...(dream.chain ? [
+      wrap(dreamTribunal(dream, say)),
+      [dreamRecord(dream, say, amount), dreamSeed(dream, say)].filter(Boolean).join(" · "),
+      dreamFamily(dream, say, amount),
+      say.chain,
+      ...dream.chain.map((step, at) => wrap(`${at + 1}. ${linkText(step.edge)} (${stepNote(step, say, sourcesText)})`)),
+      fill(say.questionCount, { count: amount(dream.questions?.length ?? 0) }),
+      ...dreamSafety(dream, say).map(wrap),
+    ] : []),
+  ].filter(Boolean);
   const tooltip = (node: number): string => {
+    const dream = dreamOf.get(node);
+    if (dream && words) return escape(dreamLines(dream, words).join("\n"));
     const pair = pairOf.get(node);
     if (pair && node !== centre) return escape([nodes[node][1], ...pairLines(pair)].join("\n"));
     const own = links[node];
@@ -269,15 +342,21 @@ export function writeSvg(
       : Number(centre !== null && node !== centre && (edges[i][0] === centre || edges[i][1] === centre)));
     if (centre !== null || graph.pairs) own.sort((a, b) => first(b) - first(a));
     const limit = centre === null ? LINES.whole : LINES.node;
-    const lines = own.slice(0, limit).map((i) => {
+    const touching = words ? dreamsOf[node].map((i) => {
+      const about = dreamOf.get(i)!;
+      return `${refName(about, words, amount)} · ${words.verdicts[about.verdict] ?? about.verdict}`;
+    }) : [];
+    const listed = own.slice(0, Math.max(0, limit - touching.length)).map((i) => {
       const [, , , support, against, origin] = edges[i];
       // A fact without a number is one whose facts run is gone.
       const note = origin === undefined || (origin === "fact" && support + against > 0)
-        ? labels.sources.replace("{support}", amount(support)).replace("{against}", amount(against))
-        : labels.links?.origins[origin];
+        ? sourcesText(support, against)
+        : (words?.origins ?? labels.links?.origins)?.[origin];
       return note ? `${linkText(i)} · ${note}` : linkText(i);
     });
-    if (own.length > limit) lines.push(labels.more.replace("{count}", amount(own.length - limit)));
+    const lines = [...touching.slice(0, limit), ...listed];
+    const hidden = touching.length + own.length - lines.length;
+    if (hidden > 0) lines.push(labels.more.replace("{count}", amount(hidden)));
     return escape([nodes[node][1], ...lines].join("\n"));
   };
 
@@ -285,6 +364,7 @@ export function writeSvg(
   const centreOf = (i: number): Point => (i < 0 ? hub
     : { x: matrices[i].x + left + matrices[i].width / 2, y: matrices[i].y + top + matrices[i].height / 2 });
   const nameOf = (i: number) => (i < 0 ? nodes[centre!][1] : labels.kinds[matrices[i].kind] ?? matrices[i].kind);
+  const kindOf = (i: number) => (i < 0 ? nodes[centre!][0] : matrices[i].kind);
   const taken: Box[] = [...matrices.map(at), ...(layout.centre ? [at(layout.centre)] : [])];
   const counts: string[] = [];
   const largest = Math.max(1, ...[...bands.values()].map((band) => band.count));
@@ -293,7 +373,9 @@ export function writeSvg(
     const end = centreOf(band.to);
     const half = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
     let control = half;
-    if (band.from >= 0) {
+    // A band of the centre, or of the matrix that stands in the middle, goes straight and stands out.
+    const inner = band.from < 0 || band.from === layout.core || band.to === layout.core;
+    if (!inner) {
       // Curved on its own side of the middle, so it does not run through the centre.
       let away = { x: half.x - hub.x, y: half.y - hub.y };
       let length = Math.hypot(away.x, away.y);
@@ -306,12 +388,20 @@ export function writeSvg(
         y: 2 * (hub.y + (away.y / unit) * reach) - half.y,
       };
     }
-    const title = labels.band.replace("{first}", nameOf(band.from)).replace("{second}", nameOf(band.to))
-      .replace("{count}", amount(band.count));
-    const byRelation = [...band.relations]
+    const places = { first: nameOf(band.from), second: nameOf(band.to), count: amount(band.count) };
+    // A dream's band counts what it touches; another one of the dreams' graph, its steps by origin.
+    const touches = words && (kindOf(band.from) === "dream" || kindOf(band.to) === "dream");
+    const title = !words ? fill(labels.band, places) : touches ? fill(words.bandLinks, places)
+      : fill(words.bandSteps, {
+        ...places,
+        origins: (["fact", "cited", "new"] as Origin[]).filter((origin) => band.origins.has(origin))
+          .map((origin) => fill(words.counts[origin] ?? "{count}", { count: amount(band.origins.get(origin)!) }))
+          .join(", "),
+      });
+    const byRelation = touches ? [] : [...band.relations]
       .sort((a, b) => pairRank(relations[a[0]]) - pairRank(relations[b[0]]) || b[1] - a[1])
       .map(([i, many]) => `${relationName(i)}: ${amount(many)}`);
-    out.push(`<path class="${band.from < 0 ? "b o" : "b"}" stroke-width="${round((2 + 16 * Math.sqrt(band.count / largest)) * scale)}" `
+    out.push(`<path class="${inner ? "b o" : "b"}" stroke-width="${round((2 + 16 * Math.sqrt(band.count / largest)) * scale)}" `
       + `d="M${round(start.x)} ${round(start.y)}Q${round(control.x)} ${round(control.y)} ${round(end.x)} ${round(end.y)}">`
       + `<title>${escape([title, ...byRelation].join("\n"))}</title></path>\n`);
 
@@ -338,6 +428,14 @@ export function writeSvg(
       + `<title>${tooltip(centre)}</title></g>\n`);
   }
 
+  // A matrix's name is drawn narrower when the matrix is too small to hold it.
+  const named = (matrix: Layout["matrices"][number]) =>
+    `${labels.kinds[matrix.kind] ?? matrix.kind} (${amount(matrix.cells.length)})`;
+  const fitted = (matrix: Layout["matrices"][number], wide: number) => {
+    const room = wide - 20 * scale;
+    return named(matrix).length * 7.6 * scale > room ? ` textLength="${round(room)}" lengthAdjust="spacingAndGlyphs"` : "";
+  };
+
   let written = 0;
   for (const matrix of matrices) {
     const box = at(matrix);
@@ -345,12 +443,15 @@ export function writeSvg(
     out.push(`<rect x="${round(box.x)}" y="${round(box.y)}" width="${box.width}" height="${box.height}" rx="10" fill="#fff" `
       + `stroke="${KIND_COLOURS[matrix.kind] ?? OTHER_COLOUR}" stroke-width="1.5"/>\n`,
     `<rect class="k-${kind}" x="${round(box.x)}" y="${round(box.y)}" width="${box.width}" height="${layout.header}" rx="10"/>\n`,
-    `<text class="h" x="${round(box.x + 10 * scale)}" y="${round(box.y + 19 * scale)}">${escape(`${labels.kinds[matrix.kind] ?? matrix.kind} (${amount(matrix.cells.length)})`)}</text>\n`);
+    `<text class="h" x="${round(box.x + 10 * scale)}" y="${round(box.y + 19 * scale)}"${fitted(matrix, box.width)}>${escape(named(matrix))}</text>\n`);
     for (const cell of matrix.cells) {
       const cellX = round(cell.x + left);
       const cellY = round(cell.y + top);
-      const colour = cell.relation === null ? `k-${kind}` : colourOf(relations[cell.relation]);
-      out.push(`<g><rect class="c ${colour}${cell.conflict ? " d" : ""}" x="${cellX}" y="${cellY}" width="${layout.cell.width}" height="${layout.cell.height}" rx="3"/>`
+      const dream = dreamOf.get(cell.node);
+      const colour = dream ? `s-${token(dream.verdict)} p`
+        : cell.relation === null ? `k-${kind}` : `${colourOf(relations[cell.relation])}${cell.jump ? " v" : ""}`;
+      const dashed = dream ? dream.contradicted : cell.conflict;
+      out.push(`<g><rect class="c ${colour}${dashed ? " d" : ""}" x="${cellX}" y="${cellY}" width="${layout.cell.width}" height="${layout.cell.height}" rx="3"/>`
         + `<text x="${round(cellX + 6)}" y="${round(cellY + 14)}">${escape(short(nodes[cell.node][1]))}</text>`
         + `<title>${tooltip(cell.node)}</title></g>\n`);
       written += 1;

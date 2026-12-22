@@ -992,8 +992,34 @@ export interface LinksGraphSubjects {
   products: (LinksGraphSubject & { category: string })[];
   conditions: LinksGraphSubject[];
 }
-// Which pairs the links' picture keeps.
-export type GraphShow = "all" | "hypotheses" | "connections";
+// Which pairs the links' picture keeps, or which dreams the dreams'.
+export type GraphShow = "all" | "hypotheses" | "connections" | "plausible";
+
+// The published dreams run, the same window's data with `level=dreams`;
+// backend.ai.knowledge_dreams_graph.
+export interface DreamsGraphSubject {
+  id: number;
+  name: string;
+  // The dreams about it, and the plausible ones among them; 0: there is nothing to export.
+  dreams: number;
+  plausible: number;
+}
+export interface DreamEntry {
+  id: number;
+  // The place by Elo among the ranked dreams; null for an unranked one.
+  rank: number | null;
+  elo: number | null;
+  verdict: string;
+  kind: string;
+  products: string[];
+  statement: string;
+}
+export interface DreamsGraphSubjects {
+  run: { id: number; publishedUtc: string | null; dreams: number; plausible: number };
+  products: (DreamsGraphSubject & { category: string })[];
+  conditions: DreamsGraphSubject[];
+  dreams: DreamEntry[];
+}
 
 // The safety lists' product warnings as a job of the pool; `error` is the code of a failed run.
 export interface LearningWarningsState {

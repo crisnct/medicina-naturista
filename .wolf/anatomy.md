@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-22T08:34:04.210Z
-> Files: 1328 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-22T09:14:49.360Z
+> Files: 1332 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -11,11 +11,11 @@
 
 - `_gpu_probe.html` (~226 tok)
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~16316 tok)
+- `AGENTS.md` — AGENTS.md (~16358 tok)
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~6628 tok)
 - `pyproject.toml` — " = ["E402"] (~1115 tok)
-- `README.md` — Project documentation (~86535 tok)
+- `README.md` — Project documentation (~86812 tok)
 - `requirements-kge.txt` — The learned link prediction of the links level (KGE, plan 2026-11-27 6.6), installed in its own (~154 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
 
@@ -296,6 +296,7 @@
 - `2026-12-21-top-substante-active-pe-categorii.md` — Plan: "Top 100 substante active" intreaba categoria de produse (~5217 tok)
 - `2026-12-22-pool-de-invatare-atentionari-export-graf.md` — Plan: "Pool de învățare", atentionarile ca item de pool, "Exportă graf" (~5508 tok)
 - `2026-12-22-vizualizare-graf-conexiuni-si-ipoteze.md` — Plan: "Vizualizare graf" pe randul "Conexiuni și ipoteze" (~5310 tok)
+- `2026-12-22-vizualizare-graf-vise.md` — Plan: "Vizualizare graf" pe randul "Visează" (~7642 tok)
 - `bacterii-patogene-om.jsonl` (~7696 tok)
 - `bacteriofagi-bacterii-tinta.jsonl` — Declares IV (~6838 tok)
 - `bacteriofagi-utili-om.jsonl` (~2367 tok)
@@ -486,7 +487,7 @@
 ## aiWork/admin-preview/
 
 - `index.html` — Admin preview (~79 tok)
-- `main.tsx` — Preview of the real administration page with a mocked API (no backend, no database, no agent). (~3168 tok)
+- `main.tsx` — Preview of the real administration page with a mocked API (no backend, no database, no agent). (~3309 tok)
 - `vite.config.ts` — Declares frontend (~257 tok)
 
 ## aiWork/catalog-review/
@@ -1364,6 +1365,7 @@
 - `knowledge_dossiers.py` — The dossiers level of the multilevel knowledge: the dossiers of conditions, products and free (~6951 tok)
 - `knowledge_dream_population.py` — The dreams' population, tournament and evolution (plan 5.5, stage F3, plan 2026-12-12): the (~5224 tok)
 - `knowledge_dream_tribunal.py` — The dreams' tribunal (plan 5.4): T1 anchors every `fact` link of a structured hypothesis on its (~3950 tok)
+- `knowledge_dreams_graph.py` — The published dreams run as "Vizualizare graf" of the Administrare page draws it (plan 2026-12-22, (~6376 tok)
 - `knowledge_dreams.py` — The dreams level of the multilevel knowledge: free hypotheses, dreamed in a loop (~13912 tok)
 - `knowledge_edges.py` — The edges of the facts' graph (plan 2026-12-14, F2): what a fact says as a step of a mechanism. (~6215 tok)
 - `knowledge_facts.py` — The facts level of the multilevel knowledge: prompt, output schema, windows, evidence, linking. (~11280 tok)
@@ -1613,14 +1615,14 @@
 ## src/backend/resources/
 
 - `knowledge_node_kinds.ro.txt` — What the names the catalog does not hold are in the graph of level 3 (plan 2026-12-14, 4.1): (~2055 tok)
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~35106 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~35994 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~36432 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~37313 tok)
 
 ## src/backend/web/
 
 - `access_logs.py` — Keep personal data out of the access log: no client address and no owner query string. (~238 tok)
 - `dependencies.py` — Injectable boundaries; constructing these objects performs no infrastructure I/O. (~1438 tok)
-- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~31314 tok)
+- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~31584 tok)
 - `texts.py` — Bootstrap public copy in the original Vite HTML; assets retain normal static serving. (~558 tok)
 
 ## src/frontend/
@@ -1638,8 +1640,8 @@
 ## src/frontend/api/
 
 - `client.test.ts` — Declares lockRequest (~1287 tok)
-- `client.ts` — API routes: GET (1 endpoints) (~7920 tok)
-- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~11258 tok)
+- `client.ts` — API routes: GET (1 endpoints) (~8133 tok)
+- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~11507 tok)
 
 ## src/frontend/components/
 
@@ -1660,7 +1662,7 @@
 - `GenerationReportPreview.tsx` — Large state marks beside a batch's line; the state text next to them stays the accessible name. (~2401 tok)
 - `GenerationStreamPreview.tsx` — GenerationStreamPreview (~456 tok)
 - `GpuTemperature.tsx` — The GPU temperature's colour band: up to 50 °C green, to 60 yellow, to 70 red, above it a (~696 tok)
-- `GraphExportDialog.tsx` — LEVELS (~5106 tok)
+- `GraphExportDialog.tsx` — LEVELS (~7782 tok)
 - `HerbConditionsPanel.test.tsx` — message (~2834 tok)
 - `HerbConditionsPanel.tsx` — Remount for each product so an earlier image's load/error cannot alter its successor. (~2285 tok)
 - `HerbEvidencePanel.tsx` — Python offsets count Unicode code points; ordinary JS slice counts UTF-16 units. (~1730 tok)
@@ -1672,7 +1674,7 @@
 - `KnowledgeLevelPanel.tsx` — KIND_LABELS (~5474 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)
 - `LearningControl.tsx` — STATUS_LABELS (~9573 tok)
-- `LearningLevels.tsx` — RANKINGS — renders form (~6285 tok)
+- `LearningLevels.tsx` — RANKINGS — renders form (~6338 tok)
 - `LearningNoticeBanner.tsx` — What a level (or the formula's job) does, in the assistant's words; null for an unknown number. (~2089 tok)
 - `LearningPool.tsx` — QuestionDialog — renders modal (~7281 tok)
 - `LegalLinks.tsx` — Links to the two legal pages. They open in a new tab so that the consent screen and the (~187 tok)
@@ -1685,7 +1687,7 @@
 - `PrivacyNotice.tsx` — svgProps (~1260 tok)
 - `ReadingDoctor.tsx` — The sprite holds 16 frames in a 4 x 4 grid, read left to right, top to bottom. (~244 tok)
 - `ReportFeedbackPanel.tsx` — SCORES (~1223 tok)
-- `SearchPicker.tsx` — folded (~982 tok)
+- `SearchPicker.tsx` — folded (~1019 tok)
 - `SearchSignals.test.tsx` — tree (~1738 tok)
 - `SourcesBar.tsx` — SourcesCommandButton (~530 tok)
 - `SourcesControl.tsx` — REFRESH_OPEN_MS (~2346 tok)
@@ -1717,10 +1719,12 @@
 - `adminPage.ts` — The administration page opens in its own tab (#/admin, target ADMIN_TARGET). While that tab (~392 tok)
 - `categorySelection.ts` — localStorage key of the sources the patient ticked, one list per language (the folders (~376 tok)
 - `consent.ts` — What the user accepted on the consent screen is kept in this browser for as long as the access (~444 tok)
+- `dreamSvg.ts` — The picture of one dream (plan 2026-12-22, vizualizare-graf-vise): its chain drawn with arrows, from (~3849 tok)
+- `dreamWords.ts` — What the dreams' graph knows of a dream and how its pictures say it (plan 2026-12-22, (~1865 tok)
 - `generationFeedback.ts` — Exports AI_ACTIVITY_LABELS, ModelStage, GenerationFeedback (~366 tok)
-- `graphExport.worker.ts` — Draws the facts graph away from the page (plan 2026-12-22): places the matrices, writes the SVG (~275 tok)
-- `graphLayout.ts` — Where everything goes in the picture of the facts graph or of the links' (plans 2026-12-22): the nod (~2036 tok)
-- `graphSvg.ts` — The picture of the facts graph and of the links' graph (plans 2026-12-22): a standalone SVG with (~5082 tok)
+- `graphExport.worker.ts` — Draws a graph of "Vizualizare graf" away from the page (plans 2026-12-22): places the matrices, (~377 tok)
+- `graphLayout.ts` — Where everything goes in the picture of the facts graph or of the links' (plans 2026-12-22): the nod (~2443 tok)
+- `graphSvg.ts` — The picture of the facts graph, of the links' graph and of the dreams' graph (plans 2026-12-22): a (~6692 tok)
 - `handWarp.ts` — Bends the cut-out hand of the writing scene instead of sliding it as one piece: the sleeve stays (~885 tok)
 - `inlineMarkdown.tsx` — Renders the very small Markdown subset _recommendation_text() produces (~369 tok)
 - `legalContent.ts` — The two legal pages, in Romanian and English (plan 2026-12-13, G7); the Romanian text governs. (~7973 tok)

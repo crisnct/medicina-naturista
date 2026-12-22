@@ -13,7 +13,7 @@ from contextlib import asynccontextmanager, suppress
 from datetime import datetime, timezone
 from functools import partial
 from http.cookies import CookieError, SimpleCookie
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, cast
 from urllib.parse import quote, urlparse
 
 from fastapi import APIRouter, FastAPI, HTTPException, Path, Query, Request
@@ -57,7 +57,10 @@ from backend.ai.ingestion_control import (
     NewSource,
     PendingSources,
 )
+from backend.ai.knowledge_dreams_graph import Show as DreamsShow
+from backend.ai.knowledge_dreams_graph import dreams_graph, dreams_graph_subjects
 from backend.ai.knowledge_graph_export import facts_graph, graph_subjects
+from backend.ai.knowledge_links_graph import Show as LinksShow
 from backend.ai.knowledge_links_graph import links_graph, links_graph_subjects
 from backend.ai.knowledge_report import (
     load_report_dossiers,
@@ -1307,8 +1310,9 @@ def post_learning_retry(request: Request):
     return _learning(request).retry()
 
 
-# "Vizualizare graf" of the facts' and the links' rows (plans 2026-12-22): the published graph of
-# one of them, read only and the administrator's alone. It needs neither the pool nor the host agent.
+# "Vizualizare graf" of the facts', the links' and the dreams' rows (plans 2026-12-22): the published
+# graph of one of them, read only and the administrator's alone. It needs neither the pool nor the
+# host agent.
 def _require_graph_export(request: Request) -> None:
     if not getattr(request.state, "owner_authorized", False):
         raise ApplicationError("MODEL_FORBIDDEN", tr("errors.learning_forbidden"), 403)
@@ -1318,24 +1322,34 @@ def _require_graph_export(request: Request) -> None:
 def get_learning_graph_subjects(
     request: Request,
     language: Literal["ro", "en"] = Query(),
-    level: Literal["facts", "links"] = Query(default="facts"),
+    level: Literal["facts", "links", "dreams"] = Query(default="facts"),
 ):
     _require_graph_export(request)
     with language_scope(language):
+        if level == "dreams":
+            return dreams_graph_subjects(language)
         return links_graph_subjects(language) if level == "links" else graph_subjects(language)
 
 
-# The whole graph, or a product's or a condition's node with what is around it. `show` filters the
-# links' graph by its pairs.
+# The whole graph, or a product's or a condition's node with what is around it, or one dream. `show`
+# filters the links' graph by its pairs and the dreams' by the tribunal's verdict.
 @router.get("/api/learning/graph")
 def get_learning_graph(
     request: Request,
-    subject: str | None = Query(default=None, pattern=r"^(herb|condition):[0-9]{1,18}$"),
-    level: Literal["facts", "links"] = Query(default="facts"),
-    show: Literal["all", "hypotheses", "connections"] = Query(default="all"),
+    subject: str | None = Query(default=None, pattern=r"^(herb|condition|dream):[0-9]{1,18}$"),
+    level: Literal["facts", "links", "dreams"] = Query(default="facts"),
+    show: Literal["all", "hypotheses", "connections", "plausible"] = Query(default="all"),
 ):
     _require_graph_export(request)
-    return links_graph(subject, show) if level == "links" else facts_graph(subject)
+    # A filter belongs to one level, and one dream is a subject of the dreams only.
+    kept = {"links": {"all", "hypotheses", "connections"}, "dreams": {"all", "plausible"}}
+    if (show != "all" and show not in kept.get(level, set())) or (
+        level != "dreams" and subject is not None and subject.startswith("dream:")
+    ):
+        raise ApplicationError("INVALID_REQUEST", tr("errors.request_invalid"), 422)
+    if level == "dreams":
+        return dreams_graph(subject, cast(DreamsShow, show))
+    return links_graph(subject, cast(LinksShow, show)) if level == "links" else facts_graph(subject)
 
 
 # The Europe PMC cache of the report's study check: the admin alone sees and invalidates it.

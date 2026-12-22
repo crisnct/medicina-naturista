@@ -11,6 +11,7 @@ import type {
   LocalModelRuntime,
   LocalModelsState,
   LearningState,
+  DreamsGraphSubjects,
   GraphShow,
   GraphSubjects,
   LinksGraphSubjects,
@@ -399,6 +400,17 @@ export const api = {
     }),
   getLinksGraph: (subject: string | null, show: GraphShow, signal: AbortSignal) => {
     const query = new URLSearchParams({ level: "links", show, ...(subject === null ? {} : { subject }) });
+    return request<PublishedGraph>(`/api/learning/graph?${query}`, {
+      signal: AbortSignal.any([signal, AbortSignal.timeout(120000)]),
+    });
+  },
+  // The same for the dreams: filtered by the tribunal's verdict, and one dream ("dream:<id>") too.
+  getDreamsGraphSubjects: (language: string, signal: AbortSignal) =>
+    request<DreamsGraphSubjects>(`/api/learning/graph/subjects?level=dreams&language=${encodeURIComponent(language)}`, {
+      signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
+    }),
+  getDreamsGraph: (subject: string | null, show: GraphShow, signal: AbortSignal) => {
+    const query = new URLSearchParams({ level: "dreams", show, ...(subject === null ? {} : { subject }) });
     return request<PublishedGraph>(`/api/learning/graph?${query}`, {
       signal: AbortSignal.any([signal, AbortSignal.timeout(120000)]),
     });

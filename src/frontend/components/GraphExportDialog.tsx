@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, errorMessage } from "../api/client";
 import type {
-  GraphShow, GraphSubject, GraphSubjects, LinksGraphSubject, LinksGraphSubjects, PublishedGraph,
+  DreamsGraphSubject, DreamsGraphSubjects, GraphShow, GraphSubject, GraphSubjects, LinksGraphSubject,
+  LinksGraphSubjects, PublishedGraph,
 } from "../api/types";
 import type { ExportReply, ExportRequest } from "../lib/graphExport.worker";
 import type { SvgLabels } from "../lib/graphSvg";
@@ -10,24 +11,32 @@ import { locale, tr, useLanguage } from "../lib/texts";
 import { number } from "./LearningControl";
 import { type PickerOption, SearchPicker } from "./SearchPicker";
 
-// "Vizualizare graf" of the facts' and the links' rows (plans 2026-12-22): the published graph of one
-// of them, whole or around one condition or product, drawn as an SVG kept in memory and shown in a new
-// tab of the browser.
+// "Vizualizare graf" of the facts', the links' and the dreams' rows (plans 2026-12-22): the published
+// graph of one of them, whole or around one condition or product (of the dreams, one dream too), drawn
+// as an SVG kept in memory and shown in a new tab of the browser.
 
-export type GraphLevel = "facts" | "links";
-type Scope = "all" | "condition" | "product";
+export type GraphLevel = "facts" | "links" | "dreams";
+type Scope = "all" | "condition" | "product" | "dream";
 type Stage = "reading" | "layout" | "writing";
 
-// What differs between the two levels in the window.
+// What differs between the levels in the window.
 const LEVELS = {
-  facts: { title: "interface.learning_graph_title", changed: "interface.learning_graph_run_changed" },
-  links: { title: "interface.learning_graph_links_title", changed: "interface.learning_graph_links_run_changed" },
-} as const satisfies Record<GraphLevel, { title: string; changed: string }>;
-// The links' filter by their pairs, and what the lists say of a subject it leaves without any.
+  facts: { title: "interface.learning_graph_title", changed: "interface.learning_graph_run_changed", shows: [] },
+  links: {
+    title: "interface.learning_graph_links_title", changed: "interface.learning_graph_links_run_changed",
+    shows: ["all", "hypotheses", "connections"],
+  },
+  dreams: {
+    title: "interface.learning_graph_dreams_title", changed: "interface.learning_graph_dreams_run_changed",
+    shows: ["all", "plausible"],
+  },
+} as const satisfies Record<GraphLevel, { title: string; changed: string; shows: readonly GraphShow[] }>;
+// The filter's choices, and what the lists say of a subject it leaves without anything.
 const SHOWS = {
   all: { label: "interface.learning_graph_show_all", none: "interface.learning_graph_no_pairs" },
   hypotheses: { label: "interface.learning_graph_show_hypotheses", none: "interface.learning_graph_no_hypotheses" },
   connections: { label: "interface.learning_graph_show_connections", none: "interface.learning_graph_no_connections" },
+  plausible: { label: "interface.learning_graph_show_plausible", none: "interface.learning_graph_no_plausible_dreams" },
 } as const satisfies Record<GraphShow, { label: string; none: string }>;
 const STAGES = {
   reading: "interface.learning_graph_stage_reading",
@@ -45,6 +54,55 @@ const KINDS = {
   microbe: "interface.learning_graph_kind_microbe",
   property: "interface.learning_graph_kind_property",
   term: "interface.learning_graph_kind_term",
+  dream: "interface.learning_graph_kind_dream",
+  idea: "interface.learning_graph_kind_idea",
+} as const;
+// The words of the dreams' pictures.
+const VERDICTS = {
+  plausible: "interface.learning_graph_dream_verdict_plausible",
+  weak: "interface.learning_graph_dream_verdict_weak",
+  rediscovered: "interface.learning_graph_dream_verdict_rediscovered",
+  unanchored: "interface.learning_graph_dream_verdict_unanchored",
+  contradicted: "interface.learning_graph_dream_verdict_contradicted",
+} as const;
+const DREAM_KINDS = {
+  hypothesis: "interface.knowledge_kind_hypothesis",
+  combination: "interface.knowledge_kind_combination",
+  transfer: "interface.knowledge_kind_transfer",
+  population: "interface.knowledge_kind_population",
+  research_gap: "interface.knowledge_kind_research_gap",
+  connection: "interface.knowledge_kind_connection",
+  precaution: "interface.knowledge_kind_precaution",
+  safety_concern: "interface.knowledge_kind_safety_concern",
+} as const;
+const STRATEGIES = {
+  walk: "interface.learning_graph_dream_strategy_walk",
+  bridge: "interface.learning_graph_dream_strategy_bridge",
+  bridge_term: "interface.learning_graph_dream_strategy_bridge_term",
+  transfer: "interface.learning_graph_dream_strategy_transfer",
+  mutate: "interface.learning_graph_dream_strategy_mutate",
+  crossover: "interface.learning_graph_dream_strategy_crossover",
+  gap: "interface.learning_graph_dream_strategy_gap",
+  combo: "interface.learning_graph_dream_strategy_combo",
+} as const;
+const SIGNALS = {
+  in_links: "interface.learning_graph_dream_signal_in_links",
+  kge_top: "interface.learning_graph_dream_signal_kge_top",
+  lbd: "interface.learning_graph_dream_signal_lbd",
+  juxtaposed: "interface.learning_graph_dream_signal_juxtaposed",
+  rediscovered: "interface.learning_graph_dream_signal_rediscovered",
+  corpus_contradicted: "interface.learning_graph_dream_signal_corpus_contradicted",
+} as const;
+const DREAM_ORIGINS = {
+  fact: "interface.learning_graph_dream_origin_fact",
+  cited: "interface.learning_graph_dream_origin_cited",
+  new: "interface.learning_graph_dream_origin_new",
+} as const;
+const BOOKS = {
+  supports: "interface.learning_graph_dream_books_supports",
+  contradicts: "interface.learning_graph_dream_books_contradicts",
+  silent: "interface.learning_graph_dream_books_silent",
+  unasked: "interface.learning_graph_dream_books_unasked",
 } as const;
 const RELATIONS = {
   helps: "interface.learning_graph_relation_helps",
@@ -83,7 +141,10 @@ const ITEM_LABELS = {
 
 type Word = (typeof KINDS)[keyof typeof KINDS] | (typeof RELATIONS)[keyof typeof RELATIONS]
   | (typeof ORIGINS)[keyof typeof ORIGINS] | (typeof STATUSES)[keyof typeof STATUSES]
-  | (typeof ITEM_LABELS)[keyof typeof ITEM_LABELS];
+  | (typeof ITEM_LABELS)[keyof typeof ITEM_LABELS] | (typeof VERDICTS)[keyof typeof VERDICTS]
+  | (typeof DREAM_KINDS)[keyof typeof DREAM_KINDS] | (typeof STRATEGIES)[keyof typeof STRATEGIES]
+  | (typeof SIGNALS)[keyof typeof SIGNALS] | (typeof DREAM_ORIGINS)[keyof typeof DREAM_ORIGINS]
+  | (typeof BOOKS)[keyof typeof BOOKS];
 const words = (keys: Record<string, Word>) =>
   Object.fromEntries(Object.entries(keys).map(([name, key]) => [name, tr(key)]));
 
@@ -107,8 +168,62 @@ function waitingPage(tab: Window, title: string): (stage: Stage, percent: number
   };
 }
 
+const dreamLabels = (): SvgLabels["dreams"] => ({
+  verdicts: words(VERDICTS),
+  kinds: words(DREAM_KINDS),
+  strategies: words(STRATEGIES),
+  signals: words(SIGNALS),
+  origins: words(DREAM_ORIGINS),
+  books: words(BOOKS),
+  // The picture puts the values in the places.
+  head: tr("interface.learning_graph_dream_head", { rank: "{rank}", ranked: "{ranked}" }),
+  unranked: tr("interface.learning_graph_dream_unranked"),
+  elo: tr("interface.learning_graph_dream_elo", { elo: "{elo}" }),
+  products: tr("interface.learning_graph_dream_products", { names: "{names}" }),
+  conditions: tr("interface.learning_graph_dream_conditions", { names: "{names}" }),
+  population: `${tr("interface.knowledge_detail_population")} {text}`,
+  form: tr("interface.learning_graph_dream_form", { text: "{text}" }),
+  tribunal: tr("interface.learning_graph_dream_tribunal", { dossier: "{dossier}", rule: "{rule}", links: "{links}" }),
+  yes: tr("interface.learning_graph_dream_yes"),
+  no: tr("interface.learning_graph_dream_no"),
+  record: tr("interface.learning_graph_dream_record", { won: "{won}", lost: "{lost}", split: "{split}" }),
+  seed: tr("interface.learning_graph_dream_seed", { strategy: "{strategy}" }),
+  parents: tr("interface.learning_graph_dream_parents", { names: "{names}" }),
+  children: tr("interface.learning_graph_dream_children", { names: "{names}" }),
+  ref: tr("interface.learning_graph_dream_ref", { rank: "{rank}" }),
+  unrankedRef: tr("interface.learning_graph_dream_unranked_ref"),
+  chain: tr("interface.learning_graph_dream_chain"),
+  questionCount: tr("interface.learning_graph_dream_question_count", { count: "{count}" }),
+  questions: tr("interface.learning_graph_dream_questions"),
+  matches: tr("interface.learning_graph_dream_matches"),
+  family: tr("interface.learning_graph_dream_family"),
+  raw: tr("interface.knowledge_dream_dream"),
+  safety: tr("interface.knowledge_dream_safety_flag", { product: "{product}", text: "{text}" }),
+  match: tr("interface.learning_graph_dream_match", { result: "{result}", opponent: "{opponent}" }),
+  won: tr("interface.learning_graph_dream_won"),
+  lost: tr("interface.learning_graph_dream_lost"),
+  split: tr("interface.learning_graph_dream_split"),
+  asA: tr("interface.learning_graph_dream_as_a"),
+  asB: tr("interface.learning_graph_dream_as_b"),
+  outside: tr("interface.learning_graph_dream_outside", { names: "{names}" }),
+  legendVerdicts: tr("interface.learning_graph_dream_legend_verdicts"),
+  legendRelations: tr("interface.learning_graph_dream_legend_relations"),
+  jump: tr("interface.learning_graph_dream_jump"),
+  contradicted: tr("interface.learning_graph_dream_contradicted"),
+  bandLinks: tr("interface.learning_graph_dream_band_links", { first: "{first}", second: "{second}", count: "{count}" }),
+  bandSteps: tr("interface.learning_graph_dream_band_steps",
+    { first: "{first}", second: "{second}", count: "{count}", origins: "{origins}" }),
+  counts: {
+    fact: tr("interface.learning_graph_dream_count_fact", { count: "{count}" }),
+    cited: tr("interface.learning_graph_dream_count_cited", { count: "{count}" }),
+    new: tr("interface.learning_graph_dream_count_new", { count: "{count}" }),
+  },
+});
+
 // The worker's picture; stopping the signal ends it.
-function draw(graph: PublishedGraph, labels: SvgLabels, signal: AbortSignal, onPercent: (percent: number) => void): Promise<Blob> {
+function draw(
+  graph: PublishedGraph, labels: SvgLabels, single: boolean, signal: AbortSignal, onPercent: (percent: number) => void,
+): Promise<Blob> {
   return new Promise((resolve, reject) => {
     signal.throwIfAborted();
     const worker = new Worker(new URL("../lib/graphExport.worker.ts", import.meta.url), { type: "module" });
@@ -133,17 +248,17 @@ function draw(graph: PublishedGraph, labels: SvgLabels, signal: AbortSignal, onP
       done();
       reject(new Error(event.message));
     };
-    worker.postMessage({ graph, labels } satisfies ExportRequest);
+    worker.postMessage({ graph, labels, single } satisfies ExportRequest);
   });
 }
 
 export function GraphExportDialog({ level, onClose }: { level: GraphLevel; onClose: () => void }) {
   const language = useLanguage();
   const ref = useRef<HTMLDialogElement>(null);
-  const subjects = useQuery<GraphSubjects | LinksGraphSubjects>({
+  const subjects = useQuery<GraphSubjects | LinksGraphSubjects | DreamsGraphSubjects>({
     queryKey: ["graph-subjects", level, language],
-    queryFn: ({ signal }) => (level === "links" ? api.getLinksGraphSubjects(language, signal)
-      : api.getGraphSubjects(language, signal)),
+    queryFn: ({ signal }) => (level === "dreams" ? api.getDreamsGraphSubjects(language, signal)
+      : level === "links" ? api.getLinksGraphSubjects(language, signal) : api.getGraphSubjects(language, signal)),
     gcTime: 0,
     staleTime: Infinity,
     retry: false,
@@ -152,6 +267,7 @@ export function GraphExportDialog({ level, onClose }: { level: GraphLevel; onClo
   const [scope, setScope] = useState<Scope>("all");
   const [conditionId, setConditionId] = useState<number | null>(null);
   const [productId, setProductId] = useState<number | null>(null);
+  const [dreamId, setDreamId] = useState<number | null>(null);
   const [job, setJob] = useState<{ stage: Stage; percent: number } | null>(null);
   // The bar shows only for a drawing that takes more than 2 seconds.
   const [slow, setSlow] = useState(false);
@@ -170,10 +286,14 @@ export function GraphExportDialog({ level, onClose }: { level: GraphLevel; onClo
 
   const data = subjects.data;
   // A list's entry; one with nothing to show is marked and cannot be picked.
-  const option = useMemo(() => (item: GraphSubject | LinksGraphSubject, shown: string): PickerOption => {
+  const option = useMemo(() => (
+    item: GraphSubject | LinksGraphSubject | DreamsGraphSubject, shown: string,
+  ): PickerOption => {
     const count = "edges" in item ? item.edges
-      : show === "all" ? item.hypotheses + item.connections : item[show];
-    const none = "edges" in item ? "interface.learning_graph_no_edges" : SHOWS[show].none;
+      : "dreams" in item ? (show === "plausible" ? item.plausible : item.dreams)
+        : show === "hypotheses" || show === "connections" ? item[show] : item.hypotheses + item.connections;
+    const none = "edges" in item ? "interface.learning_graph_no_edges"
+      : "dreams" in item && show === "all" ? "interface.learning_graph_no_dreams" : SHOWS[show].none;
     return { id: item.id, name: item.name, disabled: count === 0, text: count === 0 ? tr(none, { option: shown }) : shown };
   }, [show]);
   const conditions = useMemo(
@@ -181,12 +301,24 @@ export function GraphExportDialog({ level, onClose }: { level: GraphLevel; onClo
   const products = useMemo(() => (data?.products ?? []).map((item) =>
     option(item, tr("interface.learning_graph_product_option", { name: item.name, category: item.category }))),
   [data, option]);
+  // The dreams in the order of their Elo, each on a row that is searched whole.
+  const dreams = useMemo(() => (data && "dreams" in data ? data.dreams : []).map((dream): PickerOption => {
+    const verdict = VERDICTS[dream.verdict as keyof typeof VERDICTS];
+    const row = `${dream.rank === null ? "—" : number(dream.rank)} · ${verdict ? tr(verdict) : dream.verdict} · `
+      + `${dream.products.join(" + ")}: ${dream.statement}…`;
+    const disabled = show === "plausible" && dream.verdict !== "plausible";
+    return {
+      id: dream.id, name: row, disabled,
+      text: disabled ? tr("interface.learning_graph_not_plausible", { option: row }) : row,
+    };
+  }), [data, show]);
 
-  const pickedId = scope === "condition" ? conditionId : productId;
+  const lists = { condition: conditions, product: products, dream: dreams };
+  const pickedIds = { condition: conditionId, product: productId, dream: dreamId };
   const picked = scope === "all" ? null
-    : (scope === "condition" ? conditions : products).find((entry) => entry.id === pickedId && !entry.disabled);
+    : lists[scope].find((entry) => entry.id === pickedIds[scope] && !entry.disabled);
   const chosen = scope === "all" || picked !== undefined;
-  const subject = scope === "all" || !picked ? null : `${scope === "condition" ? "condition" : "herb"}:${picked.id}`;
+  const subject = scope === "all" || !picked ? null : `${scope === "product" ? "herb" : scope}:${picked.id}`;
   const busy = job !== null;
   // A new choice: the earlier result no longer applies.
   const choose = (next: () => void) => {
@@ -200,8 +332,13 @@ export function GraphExportDialog({ level, onClose }: { level: GraphLevel; onClo
     if (!data) return null;
     const run = data.run;
     const date = day(run.publishedUtc);
-    return "nodes" in run
-      ? tr("interface.learning_graph_run", { date, nodes: number(run.nodes), edges: number(run.edges) })
+    if ("nodes" in run) {
+      return tr("interface.learning_graph_run", { date, nodes: number(run.nodes), edges: number(run.edges) });
+    }
+    return "dreams" in run
+      ? tr("interface.learning_graph_dreams_run", {
+        date, dreams: number(run.dreams), plausible: number(run.plausible),
+      })
       : tr("interface.learning_graph_links_run", {
         date, hypotheses: number(run.hypotheses), connections: number(run.connections),
       });
@@ -211,11 +348,26 @@ export function GraphExportDialog({ level, onClose }: { level: GraphLevel; onClo
   const describe = (graph: PublishedGraph): { labels: SvgLabels; done: string } => {
     const date = day(graph.publishedUtc);
     const nodes = number(graph.nodes.length);
-    const edges = number(graph.edges.length);
+    // A dream's links to the nodes it touches are no edges of the graph.
+    const edges = number(graph.edges.filter((edge) => edge[5] !== "about").length);
     let title: string;
     if (level === "facts") {
       title = picked ? tr("interface.learning_graph_svg_title_of", { name: picked.name, date, nodes, edges })
         : tr("interface.learning_graph_svg_title_all", { date, nodes, edges });
+    } else if (level === "dreams") {
+      const cards = graph.dreams ?? [];
+      const counts = {
+        date, nodes, dreams: number(cards.length),
+        plausible: number(cards.filter((card) => card.verdict === "plausible").length),
+      };
+      if (scope === "dream") {
+        title = tr("interface.learning_graph_dreams_svg_title_dream",
+          { name: (cards[0]?.products ?? []).join(" + "), date });
+      } else {
+        title = picked ? tr("interface.learning_graph_dreams_svg_title_of", { name: picked.name, ...counts })
+          : tr("interface.learning_graph_dreams_svg_title_all", counts);
+        if (show !== "all") title = `${title} · ${tr(SHOWS[show].label)}`;
+      }
     } else {
       const count = (relation: string) => number(
         graph.edges.filter((edge) => graph.relations[edge[2]] === relation).length);
@@ -237,7 +389,8 @@ export function GraphExportDialog({ level, onClose }: { level: GraphLevel; onClo
       more: tr("interface.learning_graph_svg_more", { count: "{count}" }),
       band: tr("interface.learning_graph_svg_band", { first: "{first}", second: "{second}", count: "{count}" }),
       bandsNote: tr("interface.learning_graph_svg_bands"),
-      ...(level === "facts" ? {} : {
+      ...(level === "dreams" ? { dreams: dreamLabels() } : {}),
+      ...(level !== "links" ? {} : {
         links: {
           origins: words(ORIGINS),
           statuses: words(STATUSES),
@@ -277,8 +430,9 @@ export function GraphExportDialog({ level, onClose }: { level: GraphLevel; onClo
     const timer = window.setTimeout(() => setSlow(true), 2000);
     try {
       tell("reading", 0);
-      const graph = await (level === "links" ? api.getLinksGraph(subject, show, controller.signal)
-        : api.getGraph(subject, controller.signal));
+      const graph = await (level === "dreams" ? api.getDreamsGraph(subject, show, controller.signal)
+        : level === "links" ? api.getLinksGraph(subject, show, controller.signal)
+          : api.getGraph(subject, controller.signal));
       if (graph.runId !== data.run.id) {
         await subjects.refetch();
         setFailure(tr(LEVELS[level].changed));
@@ -286,7 +440,7 @@ export function GraphExportDialog({ level, onClose }: { level: GraphLevel; onClo
       }
       tell("layout", 5);
       const { labels, done } = describe(graph);
-      const picture = await draw(graph, labels, controller.signal,
+      const picture = await draw(graph, labels, scope === "dream", controller.signal,
         (percent) => tell(percent >= 40 ? "writing" : "layout", percent));
       if (tab.closed) return;
       // The picture stays in memory, as long as the administration page is open.
@@ -319,10 +473,10 @@ export function GraphExportDialog({ level, onClose }: { level: GraphLevel; onClo
       {subjects.error && (
         <p className="learning-alert" role="alert">{errorMessage(subjects.error, tr("interface.learning_graph_failed"))}</p>
       )}
-      {data && level === "links" && (
+      {data && LEVELS[level].shows.length > 0 && (
         <fieldset className="graph-export-show" disabled={busy} aria-label={tr("interface.learning_graph_show")}>
           <span aria-hidden="true">{tr("interface.learning_graph_show")}</span>
-          {(Object.keys(SHOWS) as GraphShow[]).map((name) => (
+          {LEVELS[level].shows.map((name: GraphShow) => (
             <label key={name}>
               <input type="radio" name="graph-show" checked={show === name} onChange={() => choose(() => setShow(name))} />
               {tr(SHOWS[name].label)}
@@ -357,6 +511,19 @@ export function GraphExportDialog({ level, onClose }: { level: GraphLevel; onClo
               label={tr("interface.learning_graph_product_label")} placeholder={tr("interface.learning_graph_product_search")}
               none={tr("interface.learning_graph_none")} noMatch={tr("interface.learning_graph_no_match")}
               onPick={(id) => choose(() => setProductId(id))} />
+          )}
+          {level === "dreams" && (
+            <label>
+              <input type="radio" name="graph-scope" checked={scope === "dream"}
+                onChange={() => choose(() => setScope("dream"))} />
+              {tr("interface.learning_graph_scope_dream")}
+            </label>
+          )}
+          {scope === "dream" && (
+            <SearchPicker key="dream" listId="graph-dreams" options={dreams} selected={dreamId} ordered
+              label={tr("interface.learning_graph_dream_label")} placeholder={tr("interface.learning_graph_dream_search")}
+              none={tr("interface.learning_graph_none")} noMatch={tr("interface.learning_graph_no_match")}
+              onPick={(id) => choose(() => setDreamId(id))} />
           )}
         </fieldset>
       )}

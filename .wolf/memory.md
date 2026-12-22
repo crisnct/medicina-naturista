@@ -7187,3 +7187,91 @@ description: chronological action log per session, consolidated weekly
 | 10:34 | Edited src/backend/resources/texts.en.toml | 2→2 lines | ~30 |
 <!-- session:NTYzNTk3OTAtMjg5OC00NDM1LTllNGMtN2QyYTEwYTNjOGQ2 -->
 | 2026-12-22T08:34:16.244Z | Renamed quick suggestion to 'Cunostinte nivel L5' and its chat question to '...nivelul L5' (RO and EN values, same keys) | src/backend/resources/texts.ro.toml,src/backend/resources/texts.en.toml | both new questions route to facts level (probe); no level was running; needs rebuild |
+| 10:52 | Created aiPlans/2026-12-22-vizualizare-graf-vise.md | — | ~8115 |
+| 10:52 | Edited aiPlans/2026-12-22-vizualizare-graf-vise.md | "6. curpen de padure + dam" → "3. curpen de padure + dam" | ~12 |
+| 10:52 | Edited aiPlans/2026-12-22-vizualizare-graf-vise.md | 56 → 59 | ~17 |
+| 10:52 | Edited aiPlans/2026-12-22-vizualizare-graf-vise.md | "visul 6 · plauzibil" → "visul 3 · plauzibil" | ~7 |
+| 10:52 | Edited aiPlans/2026-12-22-vizualizare-graf-vise.md | 6 → 3 | ~13 |
+| 10:52 | Edited aiPlans/2026-12-22-vizualizare-graf-vise.md | 6 → 3 | ~15 |
+| 10:53 | Edited aiPlans/2026-12-22-vizualizare-graf-vise.md | 1→2 lines | ~57 |
+
+## Session: 2026-12-22 10:54
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:57 | Created src/backend/ai/knowledge_dreams_graph.py | — | ~6376 |
+| 10:57 | Edited src/backend/web/main.py | modified rows() | ~62 |
+| 10:57 | Edited src/backend/web/main.py | added 1 condition(s) | ~417 |
+| 10:57 | Edited src/backend/web/main.py | added 1 import(s) | ~45 |
+| 10:59 | Edited src/backend/web/main.py | inline fix | ~14 |
+| 10:59 | Edited src/backend/web/main.py | 3→3 lines | ~54 |
+| 10:59 | Edited src/backend/web/main.py | added 2 import(s) | ~104 |
+| 11:00 | Created src/frontend/lib/dreamWords.ts | — | ~1865 |
+| 11:00 | Edited src/frontend/lib/graphSvg.ts | modified graph() | ~307 |
+| 11:00 | Edited src/frontend/lib/graphSvg.ts | 3→4 lines | ~22 |
+| 11:00 | Edited src/frontend/lib/graphSvg.ts | 6→10 lines | ~58 |
+| 11:00 | Edited src/frontend/lib/graphSvg.ts | expanded (+8 lines) | ~168 |
+| 11:00 | Edited src/frontend/lib/graphSvg.ts | inline fix | ~13 |
+| 11:00 | Edited src/frontend/lib/graphSvg.ts | 13→14 lines | ~197 |
+| 11:02 | Edited src/frontend/lib/graphSvg.ts | 4→6 lines | ~43 |
+| 11:02 | Edited src/frontend/lib/graphSvg.ts | added optional chaining | ~548 |
+| 11:02 | Edited src/frontend/lib/graphSvg.ts | 2→7 lines | ~125 |
+| 11:02 | Edited src/frontend/lib/graphSvg.ts | 3→6 lines | ~128 |
+| 11:02 | Edited src/frontend/lib/graphSvg.ts | added 2 condition(s) | ~290 |
+| 11:02 | Edited src/frontend/lib/graphSvg.ts | added optional chaining | ~280 |
+| 11:02 | Edited src/frontend/lib/graphSvg.ts | added nullish coalescing | ~269 |
+| 11:02 | Edited src/frontend/lib/graphSvg.ts | 1→2 lines | ~56 |
+| 11:02 | Edited src/frontend/lib/graphSvg.ts | modified if() | ~67 |
+| 11:02 | Edited src/frontend/lib/graphSvg.ts | added nullish coalescing | ~354 |
+| 11:02 | Edited src/frontend/lib/graphSvg.ts | 2→5 lines | ~127 |
+| 11:02 | Edited src/frontend/lib/graphLayout.ts | 3→5 lines | ~48 |
+| 11:02 | Edited src/frontend/lib/graphLayout.ts | 2→4 lines | ~58 |
+| 11:02 | Edited src/frontend/lib/graphLayout.ts | added 3 condition(s) | ~240 |
+| 11:02 | Edited src/frontend/lib/graphLayout.ts | 2→5 lines | ~102 |
+| 11:02 | Edited src/frontend/lib/graphLayout.ts | added 1 condition(s) | ~90 |
+| 11:02 | Edited src/frontend/lib/graphLayout.ts | 5→7 lines | ~66 |
+| 11:02 | Edited src/frontend/lib/graphLayout.ts | 4→5 lines | ~123 |
+| 11:02 | Edited src/frontend/lib/graphLayout.ts | added 1 condition(s) | ~85 |
+| 11:02 | Edited src/frontend/lib/graphLayout.ts | 6→8 lines | ~62 |
+| 11:03 | Created src/frontend/lib/dreamSvg.ts | — | ~3849 |
+| 11:03 | Edited src/frontend/lib/graphExport.worker.ts | added 1 condition(s) | ~255 |
+| 11:03 | Edited src/frontend/api/types.ts | expanded (+26 lines) | ~271 |
+| 11:03 | Edited src/frontend/api/client.ts | expanded (+11 lines) | ~217 |
+| 11:03 | Edited src/frontend/api/client.ts | 2→3 lines | ~15 |
+| 11:03 | Edited src/frontend/components/SearchPicker.tsx | modified SearchPicker() | ~116 |
+| 11:03 | Edited src/frontend/components/SearchPicker.tsx | CSS: options | ~57 |
+| 11:05 | Edited src/frontend/components/GraphExportDialog.tsx | modified rows() | ~616 |
+| 11:05 | Edited src/frontend/components/GraphExportDialog.tsx | expanded (+49 lines) | ~711 |
+| 11:05 | Edited src/frontend/components/GraphExportDialog.tsx | 3→6 lines | ~145 |
+| 11:05 | Edited src/frontend/components/GraphExportDialog.tsx | modified draw() | ~970 |
+| 11:05 | Edited src/frontend/components/GraphExportDialog.tsx | inline fix | ~22 |
+| 11:05 | Edited src/frontend/components/GraphExportDialog.tsx | modified getDreamsGraphSubjects() | ~100 |
+| 11:05 | Edited src/frontend/components/GraphExportDialog.tsx | 2→3 lines | ~41 |
+| 11:05 | Edited src/frontend/components/GraphExportDialog.tsx | modified tr() | ~622 |
+| 11:05 | Edited src/frontend/components/GraphExportDialog.tsx | CSS: dreams, plausible | ~132 |
+| 11:05 | Edited src/frontend/components/GraphExportDialog.tsx | added optional chaining | ~317 |
+| 11:05 | Edited src/frontend/components/GraphExportDialog.tsx | CSS: dreams | ~34 |
+| 11:05 | Edited src/frontend/components/GraphExportDialog.tsx | modified await() | ~68 |
+| 11:05 | Edited src/frontend/components/GraphExportDialog.tsx | 2→2 lines | ~46 |
+| 11:05 | Edited src/frontend/components/GraphExportDialog.tsx | CSS: name | ~87 |
+| 11:05 | Edited src/frontend/components/GraphExportDialog.tsx | expanded (+13 lines) | ~240 |
+| 11:05 | Edited src/frontend/components/LearningLevels.tsx | CSS: dreams | ~217 |
+| 11:06 | Edited src/backend/resources/texts.ro.toml | modified viselor() | ~1285 |
+| 11:06 | Edited src/backend/resources/texts.en.toml | modified row() | ~1292 |
+| 11:06 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~55 |
+| 11:06 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~55 |
+| 11:09 | Edited src/frontend/lib/graphSvg.ts | inline fix | ~44 |
+| 11:09 | Edited src/frontend/lib/graphSvg.ts | added nullish coalescing | ~147 |
+| 11:10 | Edited src/backend/resources/texts.ro.toml | 5→5 lines | ~88 |
+| 11:10 | Edited src/backend/resources/texts.en.toml | 5→5 lines | ~87 |
+| 11:11 | Edited aiWork/admin-preview/main.tsx | CSS: dreamsSubjects | ~46 |
+| 11:11 | Edited aiWork/admin-preview/main.tsx | CSS: dreamsFull, dream, dreamOne | ~101 |
+| 11:11 | Edited aiWork/admin-preview/main.tsx | added 4 import(s) | ~70 |
+| 11:14 | Edited README.md | inline fix | ~43 |
+| 11:14 | Edited README.md | 1→3 lines | ~330 |
+| 11:14 | Edited AGENTS.md | 8→9 lines | ~232 |
+
+## Session: 2026-12-22 11:26
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|

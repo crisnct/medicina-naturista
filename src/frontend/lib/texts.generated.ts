@@ -1428,6 +1428,158 @@ export const TEXT_PARAMETERS = {
   "interface.learning_graph_svg_rule": [],
   "interface.learning_graph_svg_chains": [],
   "interface.learning_graph_svg_single_source": [],
+  "interface.learning_graph_dreams_export_tooltip": [],
+  "interface.learning_graph_dreams_unpublished": [],
+  "interface.learning_graph_dreams_title": [],
+  "interface.learning_graph_dreams_run": [
+    "date",
+    "dreams",
+    "plausible"
+  ],
+  "interface.learning_graph_dreams_run_changed": [],
+  "interface.learning_graph_show_plausible": [],
+  "interface.learning_graph_no_dreams": [
+    "option"
+  ],
+  "interface.learning_graph_no_plausible_dreams": [
+    "option"
+  ],
+  "interface.learning_graph_not_plausible": [
+    "option"
+  ],
+  "interface.learning_graph_scope_dream": [],
+  "interface.learning_graph_dream_label": [],
+  "interface.learning_graph_dream_search": [],
+  "interface.learning_graph_dreams_svg_title_all": [
+    "date",
+    "dreams",
+    "nodes",
+    "plausible"
+  ],
+  "interface.learning_graph_dreams_svg_title_of": [
+    "date",
+    "dreams",
+    "name",
+    "nodes",
+    "plausible"
+  ],
+  "interface.learning_graph_dreams_svg_title_dream": [
+    "date",
+    "name"
+  ],
+  "interface.learning_graph_kind_dream": [],
+  "interface.learning_graph_kind_idea": [],
+  "interface.learning_graph_dream_verdict_plausible": [],
+  "interface.learning_graph_dream_verdict_weak": [],
+  "interface.learning_graph_dream_verdict_rediscovered": [],
+  "interface.learning_graph_dream_verdict_unanchored": [],
+  "interface.learning_graph_dream_verdict_contradicted": [],
+  "interface.learning_graph_dream_strategy_walk": [],
+  "interface.learning_graph_dream_strategy_bridge": [],
+  "interface.learning_graph_dream_strategy_bridge_term": [],
+  "interface.learning_graph_dream_strategy_transfer": [],
+  "interface.learning_graph_dream_strategy_mutate": [],
+  "interface.learning_graph_dream_strategy_crossover": [],
+  "interface.learning_graph_dream_strategy_gap": [],
+  "interface.learning_graph_dream_strategy_combo": [],
+  "interface.learning_graph_dream_signal_in_links": [],
+  "interface.learning_graph_dream_signal_kge_top": [],
+  "interface.learning_graph_dream_signal_lbd": [],
+  "interface.learning_graph_dream_signal_juxtaposed": [],
+  "interface.learning_graph_dream_signal_rediscovered": [],
+  "interface.learning_graph_dream_signal_corpus_contradicted": [],
+  "interface.learning_graph_dream_origin_fact": [],
+  "interface.learning_graph_dream_origin_cited": [],
+  "interface.learning_graph_dream_origin_new": [],
+  "interface.learning_graph_dream_books_supports": [],
+  "interface.learning_graph_dream_books_contradicts": [],
+  "interface.learning_graph_dream_books_silent": [],
+  "interface.learning_graph_dream_books_unasked": [],
+  "interface.learning_graph_dream_head": [
+    "rank",
+    "ranked"
+  ],
+  "interface.learning_graph_dream_unranked": [],
+  "interface.learning_graph_dream_elo": [
+    "elo"
+  ],
+  "interface.learning_graph_dream_products": [
+    "names"
+  ],
+  "interface.learning_graph_dream_conditions": [
+    "names"
+  ],
+  "interface.learning_graph_dream_form": [
+    "text"
+  ],
+  "interface.learning_graph_dream_tribunal": [
+    "dossier",
+    "links",
+    "rule"
+  ],
+  "interface.learning_graph_dream_yes": [],
+  "interface.learning_graph_dream_no": [],
+  "interface.learning_graph_dream_record": [
+    "lost",
+    "split",
+    "won"
+  ],
+  "interface.learning_graph_dream_seed": [
+    "strategy"
+  ],
+  "interface.learning_graph_dream_parents": [
+    "names"
+  ],
+  "interface.learning_graph_dream_children": [
+    "names"
+  ],
+  "interface.learning_graph_dream_ref": [
+    "rank"
+  ],
+  "interface.learning_graph_dream_unranked_ref": [],
+  "interface.learning_graph_dream_chain": [],
+  "interface.learning_graph_dream_question_count": [
+    "count"
+  ],
+  "interface.learning_graph_dream_questions": [],
+  "interface.learning_graph_dream_matches": [],
+  "interface.learning_graph_dream_family": [],
+  "interface.learning_graph_dream_match": [
+    "opponent",
+    "result"
+  ],
+  "interface.learning_graph_dream_won": [],
+  "interface.learning_graph_dream_lost": [],
+  "interface.learning_graph_dream_split": [],
+  "interface.learning_graph_dream_as_a": [],
+  "interface.learning_graph_dream_as_b": [],
+  "interface.learning_graph_dream_outside": [
+    "names"
+  ],
+  "interface.learning_graph_dream_legend_verdicts": [],
+  "interface.learning_graph_dream_legend_relations": [],
+  "interface.learning_graph_dream_jump": [],
+  "interface.learning_graph_dream_contradicted": [],
+  "interface.learning_graph_dream_band_links": [
+    "count",
+    "first",
+    "second"
+  ],
+  "interface.learning_graph_dream_band_steps": [
+    "count",
+    "first",
+    "origins",
+    "second"
+  ],
+  "interface.learning_graph_dream_count_fact": [
+    "count"
+  ],
+  "interface.learning_graph_dream_count_cited": [
+    "count"
+  ],
+  "interface.learning_graph_dream_count_new": [
+    "count"
+  ],
   "interface.learning_pool_title": [],
   "interface.learning_pool_on": [],
   "interface.learning_pool_off": [],

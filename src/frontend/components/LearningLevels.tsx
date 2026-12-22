@@ -330,12 +330,14 @@ function WarningsCommand({ view, pool }: { view: LevelView; pool: Pool }) {
 const GRAPH_TITLES = {
   facts: { open: "interface.learning_graph_export_tooltip", unpublished: "interface.learning_graph_unpublished" },
   links: { open: "interface.learning_graph_links_export_tooltip", unpublished: "interface.learning_graph_links_unpublished" },
+  dreams: { open: "interface.learning_graph_dreams_export_tooltip", unpublished: "interface.learning_graph_dreams_unpublished" },
 } as const satisfies Record<GraphLevel, { open: string; unpublished: string }>;
 
-// "Vizualizare graf" of the facts' and the links' rows: the published graph shown as a picture. It
-// reads only, so it works whatever the pool and the host agent do.
+// "Vizualizare graf" of the facts', the links' and the dreams' rows: the published graph shown as a
+// picture. It reads only, so it works whatever the pool and the host agent do.
 function GraphCommand({ view, onExport }: { view: LevelView; onExport: (level: GraphLevel) => void }) {
-  const level = view.id === LEVEL.facts ? "facts" : view.id === LEVEL.links ? "links" : null;
+  const level = view.id === LEVEL.facts ? "facts" : view.id === LEVEL.links ? "links"
+    : view.id === LEVEL.dreams ? "dreams" : null;
   if (level === null) return null;
   const published = view.level.languages.some((item) => item.published !== null);
   return (
