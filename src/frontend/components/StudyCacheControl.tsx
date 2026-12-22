@@ -1,64 +1,9 @@
-import { useMemo, useRef, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorMessage } from "../api/client";
 import type { StudyCacheState, StudySource } from "../api/types";
 import { type Language, tr, useLanguage } from "../lib/texts";
-
-// Case and diacritics do not matter when searching a condition.
-const folded = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase();
-
-type Condition = StudyCacheState["conditions"][number];
-
-// A dropdown over the cached conditions, alphabetical, filtered by what is typed. The list is a
-// native listbox, which stays quick however long the cache gets.
-function ConditionPicker({ conditions, selected, onPick }: {
-  conditions: Condition[];
-  selected: Condition | undefined;
-  onPick: (id: number | null) => void;
-}) {
-  const language = useLanguage();
-  const [open, setOpen] = useState(false);
-  const [search, setSearch] = useState("");
-  const list = useRef<HTMLSelectElement>(null);
-  const sorted = useMemo(
-    () => [...conditions].sort((a, b) => a.name.localeCompare(b.name, language))
-      .map((condition) => ({ condition, key: folded(condition.name) })),
-    [conditions, language],
-  );
-  const wanted = folded(search.trim());
-  const matches = wanted ? sorted.filter((item) => item.key.includes(wanted)) : sorted;
-  const pick = (id: number) => { onPick(id); setOpen(false); };
-
-  return (
-    <div className="study-cache-picker">
-      <input type="text" role="combobox" aria-expanded={open} aria-controls="study-cache-conditions" autoComplete="off"
-        aria-label={tr("interface.cache_condition_label")} placeholder={tr("interface.cache_condition_search")}
-        value={open ? search : selected?.name ?? ""}
-        onFocus={() => { setSearch(""); setOpen(true); }}
-        onClick={() => setOpen(true)}
-        onChange={(event) => { setSearch(event.target.value); setOpen(true); onPick(null); }}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowDown") { event.preventDefault(); setOpen(true); list.current?.focus(); }
-          if (event.key === "Enter" && open && matches.length > 0) { event.preventDefault(); pick(matches[0].condition.id); }
-          // Escape closes the list and nothing around it.
-          if (event.key === "Escape" && open) { event.preventDefault(); event.stopPropagation(); setOpen(false); }
-        }} />
-      {conditions.length === 0 && <p className="learning-note" role="status">{tr("interface.cache_condition_none")}</p>}
-      {open && conditions.length > 0 && (matches.length === 0
-        ? <p className="learning-note" role="status">{tr("interface.cache_condition_no_match")}</p>
-        : (
-          <select ref={list} id="study-cache-conditions" size={8} aria-label={tr("interface.cache_condition_label")}
-            value={selected?.id ?? ""} onChange={(event) => pick(Number(event.target.value))}>
-            {matches.map(({ condition }) => (
-              <option key={condition.id} value={condition.id}>
-                {tr("interface.cache_condition_option", { name: condition.name, products: condition.products, findings: condition.findings })}
-              </option>
-            ))}
-          </select>
-        ))}
-    </div>
-  );
-}
+import { SearchPicker } from "./SearchPicker";
 
 const cacheKey = (language: Language, source: StudySource) => ["study-cache", language, source];
 
@@ -128,7 +73,13 @@ export function StudyCachePanel({ source }: { source: StudySource }) {
                 {tr("interface.cache_scope_condition")}
               </label>
               {scope === "condition" && (
-                <ConditionPicker conditions={conditions} selected={selected}
+                <SearchPicker listId="study-cache-conditions" selected={selected?.id ?? null}
+                  options={conditions.map((condition) => ({
+                    id: condition.id, name: condition.name,
+                    text: tr("interface.cache_condition_option", { name: condition.name, products: condition.products, findings: condition.findings }),
+                  }))}
+                  label={tr("interface.cache_condition_label")} placeholder={tr("interface.cache_condition_search")}
+                  none={tr("interface.cache_condition_none")} noMatch={tr("interface.cache_condition_no_match")}
                   onPick={(id) => choose(() => setConditionId(id))} />
               )}
           </fieldset>

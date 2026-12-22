@@ -3,6 +3,7 @@
 // deployment to generate this from OpenAPI yet) — see the backend module
 // docstrings for the authoritative shape.
 
+import type { ExportGraph } from "../lib/graphSvg";
 import type { JobName, LevelName } from "../lib/levels";
 
 export interface MessageIdentity {
@@ -961,6 +962,30 @@ export interface LearningFormulaState {
   error?: LearningError | null;
 }
 
+// The published facts graph for "Vizualizare graf" (GET /api/learning/graph, admin only);
+// backend.ai.knowledge_graph_export.
+export interface GraphSubject {
+  id: number;
+  name: string;
+  // The edges of its node; 0: there is nothing to export.
+  edges: number;
+}
+export interface GraphSubjects {
+  run: { id: number; publishedUtc: string | null; nodes: number; edges: number };
+  products: (GraphSubject & { category: string })[];
+  conditions: GraphSubject[];
+}
+export interface FactsGraph extends ExportGraph {
+  runId: number;
+  publishedUtc: string | null;
+}
+
+// The safety lists' product warnings as a job of the pool; `error` is the code of a failed run.
+export interface LearningWarningsState {
+  status: LearningLevelStatus;
+  error: string | null;
+}
+
 export interface LearningState {
   // The documents on disk the index does not hold as they are; null when they cannot be compared.
   pendingSources?: { path: string; change: "new" | "modified" }[] | null;
@@ -975,7 +1000,7 @@ export interface LearningState {
   poolOn: boolean;
   // The pool's levels placed before levels of the pool they read: they run on what those have
   // published.
-  orderWarnings?: { level: LevelName; lower: LevelName[] }[];
+  orderWarnings?: { level: JobName; lower: LevelName[] }[];
   // "Shut the computer down when the pool ends", and the seconds left of the countdown that follows
   // the end of the pool (null while it does not count down).
   shutdown: boolean;
@@ -984,6 +1009,7 @@ export interface LearningState {
   lastExit: { level?: JobName; outcome?: string; exitCode?: number | null; error?: string | null; log?: string | null; finishedUtc?: string } | null;
   levels: LearningLevelState[];
   formula?: LearningFormulaState;
+  warnings?: LearningWarningsState;
   // Per language with published facts: the fragments new to it and gone from the index (plan 5.4c);
   // needsConfirmation when over a fifth of its fragments left (an interrupted reindex?).
   indexChanges?: LearningIndexChanges[];

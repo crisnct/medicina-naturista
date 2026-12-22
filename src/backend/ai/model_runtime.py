@@ -290,23 +290,20 @@ class VllmRuntime:
         self._agent("POST", "/knowledge/start", body, timeout=_KNOWLEDGE_TIMEOUT)
         logger.info("knowledge_pool levels=%s", list(levels))
 
-    # The admin switches the pool on, or with `caution` asks for the safety lists' product warnings,
-    # which run outside the pool. During a local report both wait for its end (finish() lets them go);
-    # otherwise an idle vLLM report server that is not a knowledge model's is stopped first, since
-    # the orchestrator refuses a second server beside it. `free_for` names the levels about to run:
-    # none while a build is still at work (its servers stay) or for the warnings (no model).
-    def start_knowledge(self, free_for: Sequence[Job], caution: bool = False) -> None:
+    # The admin switches the pool on. During a local report it waits for its end (finish() lets it
+    # go); otherwise an idle vLLM report server that is not a knowledge model's is stopped first,
+    # since the orchestrator refuses a second server beside it. `free_for` names the levels about to
+    # run: none while a build is still at work (its servers stay).
+    def start_knowledge(self, free_for: Sequence[Job]) -> None:
         with self._knowledge_lock:
             busy = self._active_report is not None or self._colibri_report_running
             if not busy and free_for:
                 self._free_gpu_for_knowledge(free_for)
             body: dict[str, Any] = {"paused": busy}
-            if caution:
-                body.update(levels=[SAFETY_LEVEL], caution=True, run=False)
             self._agent("POST", "/knowledge/start", body, timeout=_KNOWLEDGE_TIMEOUT)
             if busy:
                 self._resume_knowledge = True
-        logger.info("knowledge_start caution=%s waits_for_report=%s", caution, busy)
+        logger.info("knowledge_start waits_for_report=%s", busy)
 
     # The box changed, at any time (unticking during the countdown cancels the shutdown).
     def set_knowledge_shutdown(self, wanted: bool) -> None:

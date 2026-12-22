@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-21T15:35:14.356Z
-> Files: 1310 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-22T07:24:30.255Z
+> Files: 1320 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -10,11 +10,11 @@
 ## ./
 
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~16170 tok)
+- `AGENTS.md` — AGENTS.md (~16273 tok)
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~6628 tok)
 - `pyproject.toml` — " = ["E402"] (~1115 tok)
-- `README.md` — Project documentation (~85796 tok)
+- `README.md` — Project documentation (~86227 tok)
 - `requirements-kge.txt` — The learned link prediction of the links level (KGE, plan 2026-11-27 6.6), installed in its own (~154 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
 
@@ -293,6 +293,7 @@
 - `2026-12-21-detalii-despre-substanta.md` — Plan: "Detalii despre <substanta activa>" in chat (~6301 tok)
 - `2026-12-21-note-pe-activitati-substante.md` — Plan: nota (1-10) langa fiecare activitate a unei substante (~4310 tok)
 - `2026-12-21-top-substante-active-pe-categorii.md` — Plan: "Top 100 substante active" intreaba categoria de produse (~5217 tok)
+- `2026-12-22-pool-de-invatare-atentionari-export-graf.md` — Plan: "Pool de învățare", atentionarile ca item de pool, "Exportă graf" (~5508 tok)
 - `bacterii-patogene-om.jsonl` (~7696 tok)
 - `bacteriofagi-bacterii-tinta.jsonl` — Declares IV (~6838 tok)
 - `bacteriofagi-utili-om.jsonl` (~2367 tok)
@@ -483,7 +484,7 @@
 ## aiWork/admin-preview/
 
 - `index.html` — Admin preview (~79 tok)
-- `main.tsx` — Preview of the real administration page with a mocked API (no backend, no database, no agent). (~3278 tok)
+- `main.tsx` — Preview of the real administration page with a mocked API (no backend, no database, no agent). (~2929 tok)
 - `vite.config.ts` — Declares frontend (~257 tok)
 
 ## aiWork/catalog-review/
@@ -705,6 +706,12 @@
 ## aiWork/etapa2/
 
 - `edit_texts.py` — Stage 2 of the legal plan: text keys in both catalogs (one-off, run once). (~4098 tok)
+
+## aiWork/export-graf/
+
+- `layout.mjs` — Timing probe for the plan "Exporta graf" (2026-12-22): the force layout of the whole facts graph in (~867 tok)
+- `probe.py` — Read-only probe for the plan "Exporta graf" (2026-12-22): the size of the published facts graph, (~2130 tok)
+- `render.mjs` — Sample pictures of "Exporta graf" made by the page's own code, from the JSON that the backend (~571 tok)
 
 ## aiWork/f6-gate/
 
@@ -1350,6 +1357,7 @@
 - `knowledge_dreams.py` — The dreams level of the multilevel knowledge: free hypotheses, dreamed in a loop (~13912 tok)
 - `knowledge_edges.py` — The edges of the facts' graph (plan 2026-12-14, F2): what a fact says as a step of a mechanism. (~6215 tok)
 - `knowledge_facts.py` — The facts level of the multilevel knowledge: prompt, output schema, windows, evidence, linking. (~11280 tok)
+- `knowledge_graph_export.py` — The published facts graph as "Vizualizare graf" of the Administrare page draws it (plan 2026-12-22): (~2121 tok)
 - `knowledge_index_levels.py` — What the index, the rankings and the safety lists were built with (plan 2026-11-30): the hash (~818 tok)
 - `knowledge_kge.py` — The learned link prediction of the links (plan 2026-11-27 6.6, E15): KGE ranks the hypotheses. (~4710 tok)
 - `knowledge_l1.py` — Level 1 of the multilevel knowledge: prompt, output schema, windows, evidence, linking. (~12089 tok)
@@ -1384,12 +1392,12 @@
 - `knowledge_theme_patterns.py` — The patterns and gaps the themes level counts over its condition themes (plan 5.3) and the text (~3638 tok)
 - `knowledge_themes.py` — The themes level of the multilevel knowledge: the themes, groups of related dossiers (plan 5.3). (~5225 tok)
 - `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~11106 tok)
-- `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): the state and the pool. (~6189 tok)
+- `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): the state and the pool. (~6032 tok)
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2953 tok)
 - `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~16059 tok)
 - `microbe_details.py` — What the database holds about one catalog microorganism (plan 2026-12-18-detalii-despre-microorganis (~1325 tok)
 - `microbe_formula.py` — The antimicrobial formula (plan 2026-12-18-formula-antimicrobiana.md, changed by the user on (~4310 tok)
-- `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~11859 tok)
+- `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~11780 tok)
 - `node_details.py` — What the published facts and links hold about the nodes of one entity: the reads that the details of (~960 tok)
 - `ollama_loading.py` — Loads of the app's local Ollama models go through the LLM host agent, so Colibri's model leaves (~1361 tok)
 - `phage_repository.py` — Reads of the bacteriophage targets (migration 103): which phages a bacterium has, and which bacteria (~947 tok)
@@ -1472,7 +1480,7 @@
 
 - `admin_notices.py` — Messages the application writes for the admin on its own initiative (plan 2026-11-27, 8.3). (~1557 tok)
 - `consent.py` — Version of the terms and privacy text the consent screen shows, and the proof of each consent. (~185 tok)
-- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~9759 tok)
+- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~9734 tok)
 - `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~35814 tok)
 - `errors.py` — Stable, non-sensitive application failures translated at the HTTP boundary. (~379 tok)
 - `excerpts.py` — The excerpt of a fragment shown outside the full source scope (plan 2026-12-13, A2). (~1995 tok)
@@ -1480,7 +1488,7 @@
 - `herb_categories.py` — Catalog groups and ranking scopes, independent of taxonomy and matching names. (~1264 tok)
 - `ingestion.py` — Rules of the source ingestion (plan 2026-12-14): names and places, a batch's state, the time left. (~6043 tok)
 - `language.py` — Validated languages and isolated execution scopes; no process-wide mutable locale. (~443 tok)
-- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~20326 tok)
+- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~21049 tok)
 - `models.py` — Minimal medical context collected before report generation. (~6875 tok)
 - `operation_context.py` — Propagate a worker's deadline to synchronous I/O without changing public ports. (~2718 tok)
 - `report_batches.py` — Whole-fragment batches and lossless exact deduplication for one report worker. (~1591 tok)
@@ -1594,33 +1602,33 @@
 ## src/backend/resources/
 
 - `knowledge_node_kinds.ro.txt` — What the names the catalog does not hold are in the graph of level 3 (plan 2026-12-14, 4.1): (~2055 tok)
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~33643 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~34487 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~34623 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~35506 tok)
 
 ## src/backend/web/
 
 - `access_logs.py` — Keep personal data out of the access log: no client address and no owner query string. (~238 tok)
 - `dependencies.py` — Injectable boundaries; constructing these objects performs no infrastructure I/O. (~1438 tok)
-- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~30948 tok)
+- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~31176 tok)
 - `texts.py` — Bootstrap public copy in the original Vite HTML; assets retain normal static serving. (~558 tok)
 
 ## src/frontend/
 
-- `admin.css` — Styles: 107 rules, 9 vars (~8253 tok)
+- `admin.css` — Styles: 107 rules, 9 vars (~8602 tok)
 - `App.test.tsx` — capacityMessage (~1534 tok)
 - `App.tsx` — App (~2444 tok)
 - `index.html` — __APP_TITLE__ (~135 tok)
 - `main.tsx` — queryClient (~462 tok)
 - `setupTests.ts` — Declares __APP_TEST_TEXTS__ (~220 tok)
-- `styles.css` — Styles: 85 rules, 22 vars (~24679 tok)
+- `styles.css` — Styles: 85 rules, 22 vars (~24672 tok)
 - `vite.config.ts` — / <reference types="vitest/config" /> (~1210 tok)
 - `zz_tmp_app.test.tsx` — node (~996 tok)
 
 ## src/frontend/api/
 
 - `client.test.ts` — Declares lockRequest (~1287 tok)
-- `client.ts` — API routes: GET (1 endpoints) (~7560 tok)
-- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~10826 tok)
+- `client.ts` — API routes: GET (1 endpoints) (~7707 tok)
+- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~11076 tok)
 
 ## src/frontend/components/
 
@@ -1641,6 +1649,7 @@
 - `GenerationReportPreview.tsx` — Large state marks beside a batch's line; the state text next to them stays the accessible name. (~2401 tok)
 - `GenerationStreamPreview.tsx` — GenerationStreamPreview (~456 tok)
 - `GpuTemperature.tsx` — The GPU temperature's colour band: up to 50 °C green, to 60 yellow, to 70 red, above it a (~696 tok)
+- `GraphExportDialog.tsx` — "Vizualizare graf" of the facts' row (plan 2026-12-22): the published facts graph, whole or around (~3797 tok)
 - `HerbConditionsPanel.test.tsx` — message (~2834 tok)
 - `HerbConditionsPanel.tsx` — Remount for each product so an earlier image's load/error cannot alter its successor. (~2285 tok)
 - `HerbEvidencePanel.tsx` — Python offsets count Unicode code points; ordinary JS slice counts UTF-16 units. (~1730 tok)
@@ -1651,13 +1660,13 @@
 - `HostUsage.tsx` — gigabytes (~820 tok)
 - `KnowledgeLevelPanel.tsx` — KIND_LABELS (~5474 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)
-- `LearningControl.tsx` — STATUS_LABELS (~9122 tok)
-- `LearningLevels.tsx` — RANKINGS — renders form (~5698 tok)
+- `LearningControl.tsx` — STATUS_LABELS (~9573 tok)
+- `LearningLevels.tsx` — RANKINGS — renders form (~6128 tok)
 - `LearningNoticeBanner.tsx` — What a level (or the formula's job) does, in the assistant's words; null for an unknown number. (~2089 tok)
-- `LearningPool.tsx` — QuestionDialog — renders modal (~7130 tok)
+- `LearningPool.tsx` — QuestionDialog — renders modal (~7281 tok)
 - `LegalLinks.tsx` — Links to the two legal pages. They open in a new tab so that the consent screen and the (~187 tok)
 - `LegalPage.tsx` — Items (~430 tok)
-- `LevelIcon.tsx` — What each level builds, drawn on 48 x 48 in two tones: lines in the emblem's ink, and the shapes (~1042 tok)
+- `LevelIcon.tsx` — What each level builds, drawn on 48 x 48 in two tones: lines in the emblem's ink, and the shapes (~1128 tok)
 - `LocalModelsDock.tsx` — OPEN_KEY (~776 tok)
 - `LocalModelsList.tsx` — RUNTIMES (~2080 tok)
 - `MessageBubble.tsx` — MessageBubble (~1217 tok)
@@ -1665,12 +1674,13 @@
 - `PrivacyNotice.tsx` — svgProps (~1260 tok)
 - `ReadingDoctor.tsx` — The sprite holds 16 frames in a 4 x 4 grid, read left to right, top to bottom. (~244 tok)
 - `ReportFeedbackPanel.tsx` — SCORES (~1223 tok)
+- `SearchPicker.tsx` — folded (~982 tok)
 - `SearchSignals.test.tsx` — tree (~1738 tok)
 - `SourcesBar.tsx` — SourcesCommandButton (~530 tok)
 - `SourcesControl.tsx` — REFRESH_OPEN_MS (~2346 tok)
 - `SourcesForm.tsx` — SOURCES_KEY (~4859 tok)
 - `SourcesProgress.tsx` — STEPS (~5164 tok)
-- `StudyCacheControl.tsx` — Case and diacritics do not matter when searching a condition. (~2300 tok)
+- `StudyCacheControl.tsx` — cacheKey (~1616 tok)
 - `SubstanceCompositionPanel.tsx` — number — renders form (~855 tok)
 - `SubstanceLevelPanel.tsx` — A newer publication means the panel's run is gone: it stops and asks for the question again. (~1512 tok)
 - `SubstanceMicrobePanel.tsx` — The microbes' panel (the microorganisms of the bioactive substances), the administrator's: the (~2326 tok)
@@ -1697,10 +1707,13 @@
 - `categorySelection.ts` — localStorage key of the sources the patient ticked, one list per language (the folders (~376 tok)
 - `consent.ts` — What the user accepted on the consent screen is kept in this browser for as long as the access (~444 tok)
 - `generationFeedback.ts` — Exports AI_ACTIVITY_LABELS, ModelStage, GenerationFeedback (~366 tok)
+- `graphExport.worker.ts` — Draws the facts graph away from the page (plan 2026-12-22): places the matrices, writes the SVG (~275 tok)
+- `graphLayout.ts` — Where everything goes in the picture of the facts graph (plan 2026-12-22): the nodes of one kind (~1812 tok)
+- `graphSvg.ts` — The picture of the facts graph (plan 2026-12-22): a standalone SVG with its styles inside, a title, (~3924 tok)
 - `handWarp.ts` — Bends the cut-out hand of the writing scene instead of sliding it as one piece: the sleeve stays (~885 tok)
 - `inlineMarkdown.tsx` — Renders the very small Markdown subset _recommendation_text() produces (~369 tok)
 - `legalContent.ts` — The two legal pages, in Romanian and English (plan 2026-12-13, G7); the Romanian text governs. (~7973 tok)
-- `levels.ts` — The learning levels by name, mirroring core.learning's constants: the only place the interface (~395 tok)
+- `levels.ts` — The learning levels, as core.learning names them. A level is its name everywhere; the number shown (~350 tok)
 - `scoreFilter.ts` — "Scor minim" thresholds (relevance percent), shared by the fragments panel (~361 tok)
 - `searchSignals.test.ts` — Declares raw (~889 tok)
 - `searchSignals.ts` — Which signals make up the score of a search, chosen in the "Căutare avansată" (~680 tok)
@@ -1758,7 +1771,7 @@
 - `knowledge_themes_build.py` — The themes level of the multilevel knowledge: the themes of the published condition dossiers, (~9629 tok)
 - `list_reference_species.py` — Read only: the reference species the rankings attribute each shared Romanian product name to. (~336 tok)
 - `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~705 tok)
-- `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~32658 tok)
+- `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~32360 tok)
 - `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4837 tok)
 - `manage_texts.py` — Export public copy and regenerate key/parameter metadata, never a second editable catalog. (~783 tok)
 - `merge_book_pdfs.py` — from: expected_page_count, parse_pdf_part, discover_parts, validate_ranges + 2 more (~4679 tok)

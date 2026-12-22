@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { FORMULA_LEVEL, type JobName, LEVEL } from "../lib/levels";
+import { FORMULA_LEVEL, type JobName, LEVEL, WARNINGS_JOB } from "../lib/levels";
 
 // What each level builds, drawn on 48 x 48 in two tones: lines in the emblem's ink, and the shapes
 // marked "tint" also filled with its lighter tone.
@@ -60,6 +60,10 @@ const DRAWINGS: Record<JobName, ReactNode> = {
   [FORMULA_LEVEL]: <>
     <path className="tint" d="M12 34.500c8 0 7.500-21 15-21s7 21 15 21" /><path d="M6 5v32.500a4 4 0 0 0 4 4h33" />
     <circle cx="27" cy="9.500" r="3.500" />
+  </>,
+  // The product warnings: a warning sign. Drawn nowhere yet (they have no row).
+  [WARNINGS_JOB]: <>
+    <path className="tint" d="M24 6 43 40H5z" /><path d="M24 18.500v10M24 34.500h.01" />
   </>,
 };
 

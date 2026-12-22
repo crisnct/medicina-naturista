@@ -6886,3 +6886,213 @@ description: chronological action log per session, consolidated weekly
 | 16:29 | Edited aiPlans/2026-12-21-top-substante-active-pe-categorii.md | 3→2 lines | ~49 |
 | 17:35 | Edited src/backend/resources/texts.ro.toml | "{position}. {name} · {cat" → "{position}. **{name}** · " | ~22 |
 | 17:35 | Edited src/backend/resources/texts.en.toml | "{position}. {name} · {cat" → "{position}. **{name}** · " | ~22 |
+| 18:11 | Session end: 35 writes across 11 files (substance_activity_grades.py, herb_substance_repository.py, contracts.py, herb_substance_view.py, conversation.py) | 4 reads | ~26491 tok |
+| 18:11 | Session end: 54 writes across 15 files (node_details.py, microbe_details.py, contracts.py, substance_details.py, message_classification.py) | 12 reads | ~44479 tok |
+| 18:11 | Session end: 1 writes across 1 files (filtru.py) | 3 reads | ~2698 tok |
+| 18:11 | Session end: 22 writes across 4 files (probe.py, costs.py, grades.py, 2026-12-21-note-pe-activitati-substante.md) | 13 reads | ~20432 tok |
+| 18:11 | Session end: 11 writes across 5 files (herb_substance_view.py, conversation.py, text_contract.py, texts.ro.toml, texts.en.toml) | 1 reads | ~709 tok |
+| 18:11 | Session end: 8 writes across 4 files (probe.py, collisions.py, facts_nodes.py, 2026-12-21-detalii-despre-substanta.md) | 16 reads | ~58236 tok |
+| 18:11 | Session end: 4 writes across 2 files (probe.py, 2026-12-21-top-substante-active-pe-categorii.md) | 9 reads | ~8333 tok |
+| 18:11 | Session end: 37 writes across 12 files (herb_substance_repository.py, herb_substance_view.py, contracts.py, conversation.py, message_classification.py) | 5 reads | ~9771 tok |
+
+## Session: 2026-12-22 07:41
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-22 07:52
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 08:03 | Created aiWork/export-graf/probe.py | — | ~2130 |
+| 08:04 | Edited aiWork/export-graf/probe.py | "SELECT ro FROM medical_co" → "SELECT name FROM medical_" | ~11 |
+| 08:10 | Created aiWork/export-graf/layout.mjs | — | ~867 |
+| 08:16 | Created aiPlans/2026-12-22-pool-de-invatare-atentionari-export-graf.md | — | ~5681 |
+
+## Session: 2026-12-22 08:17
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 08:20 | Edited src/backend/resources/texts.ro.toml | 2→2 lines | ~40 |
+| 08:20 | Edited src/backend/resources/texts.en.toml | 2→2 lines | ~37 |
+| 08:20 | Edited AGENTS.md | inline fix | ~27 |
+| 08:20 | Edited AGENTS.md | inline fix | ~19 |
+| 08:20 | Edited .claude/rules/learning-levels.md | inline fix | ~23 |
+| 08:20 | Edited README.md | inline fix | ~25 |
+| 08:20 | Edited README.md | inline fix | ~31 |
+| 08:20 | Edited README.md | inline fix | ~15 |
+| 08:20 | Edited README.md | inline fix | ~18 |
+| 08:20 | Edited README.md | inline fix | ~27 |
+| 08:20 | Edited README.md | " **Warnings** button buil" → " **Warnings** button adds" | ~164 |
+| 08:20 | Edited README.md | inline fix | ~18 |
+| 08:20 | Edited README.md | inline fix | ~15 |
+| 08:20 | Edited README.md | inline fix | ~18 |
+| 08:20 | Edited README.md | inline fix | ~17 |
+| 08:20 | Edited src/scripts/llm_host_agent.py | modified warnings() | ~71 |
+| 08:20 | Edited src/scripts/llm_host_agent.py | modified _ordered() | ~206 |
+| 08:20 | Edited src/scripts/llm_host_agent.py | removed 6 lines | ~6 |
+| 08:20 | Edited src/scripts/llm_host_agent.py | modified _pool() | ~104 |
+| 08:20 | Edited src/scripts/llm_host_agent.py | modified start() | ~284 |
+| 08:20 | Edited src/scripts/llm_host_agent.py | 2→2 lines | ~20 |
+| 08:20 | Edited src/scripts/llm_host_agent.py | inline fix | ~14 |
+| 08:21 | Edited src/scripts/llm_host_agent.py | 7→7 lines | ~74 |
+| 08:21 | Edited src/scripts/llm_host_agent.py | 11→9 lines | ~112 |
+| 08:21 | Edited src/scripts/llm_host_agent.py | modified _advance() | ~205 |
+| 08:21 | Edited src/scripts/llm_host_agent.py | 14→14 lines | ~177 |
+| 08:21 | Edited src/scripts/llm_host_agent.py | 4→3 lines | ~40 |
+| 08:21 | Edited src/scripts/llm_host_agent.py | 4→3 lines | ~31 |
+| 08:21 | Edited src/scripts/llm_host_agent.py | modified _busy() | ~26 |
+| 08:21 | Edited src/scripts/llm_host_agent.py | modified parse_knowledge() | ~126 |
+| 08:21 | Edited src/scripts/llm_host_agent.py | 24→21 lines | ~212 |
+| 08:22 | Edited src/backend/core/learning.py | 2→3 lines | ~51 |
+| 08:22 | Edited src/backend/core/learning.py | 2→6 lines | ~116 |
+| 08:22 | Edited src/backend/core/learning.py | modified reads() | ~112 |
+| 08:22 | Edited src/backend/core/learning.py | 3→4 lines | ~33 |
+| 08:22 | Edited src/backend/core/learning.py | modified job_requires() | ~107 |
+| 08:22 | Edited src/backend/core/learning.py | modified require() | ~284 |
+| 08:22 | Edited src/backend/core/learning.py | modified enumerate() | ~91 |
+| 08:22 | Edited src/backend/core/learning.py | added 1 condition(s) | ~334 |
+| 08:22 | Edited src/backend/core/learning.py | 2→3 lines | ~36 |
+| 08:23 | Edited src/backend/core/learning.py | expanded (+11 lines) | ~120 |
+| 08:23 | Edited src/backend/ai/learning_control.py | 2→3 lines | ~15 |
+| 08:23 | Edited src/backend/ai/learning_control.py | 3→2 lines | ~11 |
+| 08:23 | Edited src/backend/ai/learning_control.py | reduced (-12 lines) | ~92 |
+| 08:23 | Edited src/backend/ai/model_runtime.py | modified start_knowledge() | ~260 |
+| 08:23 | Edited src/backend/core/contracts.py | — | ~0 |
+| 08:23 | Edited src/backend/web/main.py | — | ~0 |
+| 08:25 | Edited src/frontend/lib/levels.ts | 2→5 lines | ~82 |
+| 08:25 | Edited src/frontend/lib/levels.ts | inline fix | ~22 |
+| 08:25 | Edited src/frontend/api/types.ts | expanded (+6 lines) | ~71 |
+| 08:25 | Edited src/frontend/api/types.ts | inline fix | ~17 |
+| 08:25 | Edited src/frontend/api/types.ts | 2→3 lines | ~25 |
+| 08:25 | Edited src/frontend/components/LearningControl.tsx | 3→3 lines | ~54 |
+| 08:25 | Edited src/frontend/components/LearningControl.tsx | CSS: step | ~42 |
+| 08:25 | Edited src/frontend/components/LearningControl.tsx | CSS: SAFETY_LEVEL | ~164 |
+| 08:25 | Edited src/frontend/components/LearningControl.tsx | modified warningsAsLevel() | ~160 |
+| 08:25 | Edited src/frontend/components/LearningControl.tsx | added optional chaining | ~173 |
+| 08:25 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~24 |
+| 08:25 | Edited src/frontend/components/LearningControl.tsx | added 1 condition(s) | ~53 |
+| 08:25 | Edited src/frontend/components/LearningControl.tsx | CSS: seconds | ~59 |
+| 08:25 | Edited src/frontend/components/LevelIcon.tsx | inline fix | ~24 |
+| 08:25 | Edited src/frontend/components/LevelIcon.tsx | CSS: warnings | ~72 |
+| 08:26 | Edited src/frontend/components/LearningLevels.tsx | modified PoolCommand() | ~42 |
+| 08:26 | Edited src/frontend/components/LearningLevels.tsx | added optional chaining | ~224 |
+| 08:26 | Edited src/frontend/components/LearningLevels.tsx | 2→2 lines | ~28 |
+| 08:26 | Edited src/frontend/components/LearningLevels.tsx | 2→2 lines | ~33 |
+| 08:26 | Edited src/frontend/components/LearningLevels.tsx | 2→2 lines | ~26 |
+| 08:26 | Edited src/frontend/components/LearningLevels.tsx | 3→3 lines | ~38 |
+| 08:26 | Edited src/frontend/components/LearningLevels.tsx | inline fix | ~15 |
+| 08:26 | Edited src/frontend/components/LearningPool.tsx | — | ~0 |
+| 08:26 | Edited src/frontend/components/LearningPool.tsx | 3→2 lines | ~12 |
+| 08:26 | Edited src/frontend/components/LearningPool.tsx | inline fix | ~17 |
+| 08:26 | Edited src/frontend/components/LearningPool.tsx | added optional chaining | ~185 |
+| 08:26 | Edited src/frontend/components/LearningPool.tsx | modified tr() | ~94 |
+| 08:26 | Edited src/frontend/components/LearningPool.tsx | added 1 condition(s) | ~57 |
+| 08:26 | Edited src/frontend/api/client.ts | — | ~0 |
+| 08:27 | Edited src/backend/resources/texts.ro.toml | 1→5 lines | ~121 |
+| 08:27 | Edited src/backend/resources/texts.en.toml | 1→5 lines | ~121 |
+| 08:29 | Created src/backend/ai/knowledge_graph_export.py | — | ~2114 |
+| 08:29 | Edited src/backend/web/main.py | modified _require_graph_export() | ~297 |
+| 08:29 | Edited src/backend/web/main.py | added 1 import(s) | ~40 |
+| 08:29 | Edited src/backend/resources/texts.ro.toml | 2→3 lines | ~39 |
+| 08:29 | Edited src/backend/resources/texts.en.toml | 2→3 lines | ~38 |
+| 08:31 | Created src/frontend/lib/graphLayout.ts | — | ~1434 |
+| 08:31 | Created src/frontend/lib/graphSvg.ts | — | ~3174 |
+| 08:33 | Edited src/frontend/lib/graphSvg.ts | 70 → 115 | ~11 |
+| 08:33 | Edited src/frontend/lib/graphLayout.ts | 3→7 lines | ~164 |
+| 08:33 | Edited src/frontend/lib/graphLayout.ts | 5→5 lines | ~68 |
+| 08:35 | Created src/frontend/lib/graphLayout.ts | — | ~2472 |
+| 08:37 | Edited src/frontend/lib/graphLayout.ts | 1→4 lines | ~67 |
+| 08:37 | Edited src/frontend/lib/graphLayout.ts | added 1 condition(s) | ~235 |
+| 08:38 | Edited src/frontend/lib/graphLayout.ts | 3→5 lines | ~74 |
+| 08:38 | Edited src/frontend/lib/graphLayout.ts | 2→2 lines | ~39 |
+| 08:38 | Edited src/frontend/lib/graphSvg.ts | inline fix | ~10 |
+| 08:40 | Created src/frontend/components/SearchPicker.tsx | — | ~918 |
+| 08:40 | Edited src/frontend/components/StudyCacheControl.tsx | removed 63 lines | ~102 |
+| 08:40 | Edited src/frontend/components/StudyCacheControl.tsx | added optional chaining | ~197 |
+| 08:40 | Edited src/frontend/styles.css | 10→10 lines | ~100 |
+| 08:40 | Edited src/frontend/admin.css | inline fix | ~18 |
+| 08:40 | Edited src/frontend/admin.css | expanded (+19 lines) | ~493 |
+| 08:40 | Created src/frontend/lib/graphExport.worker.ts | — | ~378 |
+| 08:41 | Edited src/frontend/api/client.ts | expanded (+10 lines) | ~229 |
+| 08:41 | Edited src/frontend/api/client.ts | 2→4 lines | ~18 |
+| 08:41 | Edited src/frontend/api/types.ts | expanded (+18 lines) | ~190 |
+| 08:41 | Edited src/frontend/api/types.ts | added 1 import(s) | ~31 |
+| 08:41 | Created src/frontend/components/GraphExportDialog.tsx | — | ~4302 |
+| 08:41 | Edited src/frontend/components/LearningLevels.tsx | CSS: row, view, onExport | ~208 |
+| 08:42 | Edited src/frontend/components/LearningLevels.tsx | inline fix | ~32 |
+| 08:42 | Edited src/frontend/components/LearningLevels.tsx | 3→4 lines | ~58 |
+| 08:42 | Edited src/frontend/components/LearningLevels.tsx | inline fix | ~31 |
+| 08:42 | Edited src/frontend/components/LearningLevels.tsx | 2→3 lines | ~41 |
+| 08:42 | Edited src/frontend/components/LearningLevels.tsx | CSS: window | ~86 |
+| 08:42 | Edited src/frontend/components/LearningLevels.tsx | 2→4 lines | ~88 |
+| 08:42 | Edited src/frontend/components/LearningLevels.tsx | added 1 import(s) | ~29 |
+| 08:42 | Edited src/backend/resources/texts.ro.toml | expanded (+63 lines) | ~978 |
+| 08:42 | Edited src/backend/resources/texts.en.toml | expanded (+63 lines) | ~955 |
+| 08:43 | Edited src/frontend/components/GraphExportDialog.tsx | 2→3 lines | ~63 |
+| 08:44 | Edited aiWork/admin-preview/main.tsx | CSS: number | ~101 |
+| 08:44 | Edited aiWork/admin-preview/main.tsx | CSS: error, ORDER | ~245 |
+| 08:44 | Edited aiWork/admin-preview/main.tsx | reduced (-20 lines) | ~144 |
+| 08:44 | Edited aiWork/admin-preview/main.tsx | get() → push() | ~294 |
+| 08:44 | Edited aiWork/admin-preview/main.tsx | added 1 import(s) | ~20 |
+| 08:44 | Edited aiWork/admin-preview/main.tsx | CSS: here, create | ~85 |
+| 08:45 | Edited src/frontend/components/SearchPicker.tsx | CSS: picked | ~103 |
+| 08:46 | Edited aiWork/admin-preview/main.tsx | inline fix | ~33 |
+| 08:46 | Edited aiWork/admin-preview/main.tsx | added 1 import(s) | ~21 |
+| 08:48 | Edited src/backend/core/contracts.py | inline fix | ~15 |
+| 08:48 | Edited README.md | 2→4 lines | ~379 |
+| 08:49 | Edited AGENTS.md | 2→5 lines | ~121 |
+| 08:49 | Edited src/backend/ai/knowledge_graph_export.py | inline fix | ~22 |
+| 08:50 | Edited aiPlans/2026-12-22-pool-de-invatare-atentionari-export-graf.md | inline fix | ~30 |
+| 09:01 | Edited src/frontend/admin.css | "Exportă graf" → "Vizualizare graf" | ~13 |
+| 09:01 | Edited src/frontend/admin.css | 4→1 lines | ~26 |
+| 09:01 | Edited src/frontend/components/LearningLevels.tsx | 2→2 lines | ~44 |
+| 09:01 | Edited src/frontend/api/client.ts | "Exportă graf" → "Vizualizare graf" | ~30 |
+| 09:01 | Edited src/frontend/api/types.ts | "Exportă graf" → "Vizualizare graf" | ~26 |
+| 09:01 | Edited src/backend/web/main.py | "Exportă graf" → "Vizualizare graf" | ~30 |
+| 09:01 | Edited src/backend/ai/knowledge_graph_export.py | inline fix | ~30 |
+| 09:01 | Created src/frontend/components/GraphExportDialog.tsx | — | ~3717 |
+| 09:02 | Edited src/backend/resources/texts.ro.toml | 4→4 lines | ~75 |
+| 09:02 | Edited src/backend/resources/texts.ro.toml | removed 8 lines | ~11 |
+| 09:02 | Edited src/backend/resources/texts.ro.toml | 6→6 lines | ~135 |
+| 09:02 | Edited src/backend/resources/texts.ro.toml | "Faptele nu sunt publicate" → "Faptele nu sunt publicate" | ~26 |
+| 09:02 | Edited src/backend/resources/texts.en.toml | 4→4 lines | ~68 |
+| 09:02 | Edited src/backend/resources/texts.en.toml | removed 8 lines | ~9 |
+| 09:02 | Edited src/backend/resources/texts.en.toml | 6→6 lines | ~124 |
+| 09:02 | Edited src/backend/resources/texts.en.toml | "The facts are not publish" → "The facts are not publish" | ~24 |
+| 09:18 | Created src/frontend/lib/graphLayout.ts | — | ~1716 |
+| 09:18 | Created src/frontend/lib/graphSvg.ts | — | ~3740 |
+| 09:18 | Edited src/frontend/lib/graphExport.worker.ts | modified page() | ~60 |
+| 09:18 | Edited src/frontend/lib/graphExport.worker.ts | reduced (-6 lines) | ~38 |
+| 09:18 | Edited src/frontend/components/GraphExportDialog.tsx | CSS: locale | ~24 |
+| 09:18 | Edited src/frontend/components/GraphExportDialog.tsx | 5→8 lines | ~166 |
+| 09:18 | Edited src/backend/resources/texts.ro.toml | 10→13 lines | ~168 |
+| 09:18 | Edited src/backend/resources/texts.en.toml | 10→13 lines | ~165 |
+| 09:18 | Edited aiWork/export-graf/render.mjs | 2→2 lines | ~36 |
+| 09:19 | Edited aiWork/export-graf/render.mjs | 3→7 lines | ~116 |
+| 09:19 | Edited aiWork/export-graf/render.mjs | 12→7 lines | ~166 |
+| 09:19 | Edited src/frontend/lib/graphLayout.ts | inline fix | ~27 |
+| 09:19 | Edited src/frontend/lib/graphLayout.ts | 8→8 lines | ~63 |
+| 09:19 | Edited src/frontend/lib/graphLayout.ts | 4→7 lines | ~57 |
+| 09:19 | Edited src/frontend/lib/graphLayout.ts | 2→4 lines | ~38 |
+| 09:19 | Edited src/frontend/lib/graphSvg.ts | inline fix | ~14 |
+| 09:19 | Edited src/frontend/lib/graphSvg.ts | inline fix | ~37 |
+| 09:19 | Edited src/frontend/lib/graphSvg.ts | inline fix | ~48 |
+| 09:21 | Edited src/frontend/lib/graphLayout.ts | 2→4 lines | ~53 |
+| 09:21 | Edited src/frontend/lib/graphLayout.ts | 1→2 lines | ~29 |
+| 09:21 | Edited src/frontend/lib/graphLayout.ts | inline fix | ~22 |
+| 09:22 | Edited src/frontend/lib/graphLayout.ts | inline fix | ~21 |
+| 09:22 | Edited src/frontend/lib/graphLayout.ts | 2→2 lines | ~11 |
+| 09:22 | Edited src/frontend/lib/graphSvg.ts | 2→5 lines | ~57 |
+| 09:22 | Edited src/frontend/lib/graphSvg.ts | modified if() | ~190 |
+| 09:22 | Edited src/frontend/lib/graphSvg.ts | 5→7 lines | ~189 |
+| 09:22 | Edited src/frontend/lib/graphSvg.ts | modified for() | ~227 |
+| 09:22 | Edited src/frontend/lib/graphSvg.ts | inline fix | ~39 |
+| 09:22 | Edited src/frontend/lib/graphSvg.ts | 4→5 lines | ~106 |
+| 09:22 | Edited src/frontend/lib/graphSvg.ts | inline fix | ~54 |
+| 09:23 | Edited aiWork/admin-preview/main.tsx | — | ~0 |
+| 09:24 | Edited README.md | " row has an **Export grap" → " row has a **View graph**" | ~399 |
+| 09:24 | Edited AGENTS.md | 4→5 lines | ~116 |
+| 09:24 | Edited aiPlans/2026-12-22-pool-de-invatare-atentionari-export-graf.md | expanded (+8 lines) | ~239 |
+<!-- session:NTM1Zjg2MDgtZTU4Ny00OTEzLTgzMDYtMjIzMDZjMTkxYWM4 -->
+| 2026-12-22T07:24:37.845Z | Admin page: learning pool rename, safety warnings as a pool item, facts graph view (matrices per node kind, SVG in memory, new tab, no folder picker) | src/frontend/components/GraphExportDialog.tsx,src/frontend/lib/graphLayout.ts,src/frontend/lib/graphSvg.ts,src/frontend/lib/graphExport.worker.ts,src/backend/ai/knowledge_graph_export.py,src/scripts/llm_host_agent.py,src/backend/core/learning.py | ruff and typecheck pass, preview flow checked, no tests run, not deployed |

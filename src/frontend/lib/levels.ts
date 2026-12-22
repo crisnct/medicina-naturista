@@ -15,11 +15,14 @@ export const LEVEL = {
 export type LevelName = keyof typeof LEVEL;
 // The search formula's evaluation runs as one more job of the queue (core.learning.FORMULA_LEVEL).
 export const FORMULA_LEVEL = "formula";
-export type JobName = LevelName | typeof FORMULA_LEVEL;
+// So do the safety lists' product warnings, a job of the pool that is no level and has no row
+// (core.learning.WARNINGS_JOB).
+export const WARNINGS_JOB = "warnings";
+export type JobName = LevelName | typeof FORMULA_LEVEL | typeof WARNINGS_JOB;
 // The dreams have no end, so they always run last.
 export const LOOP_LEVEL = LEVEL.dreams;
 
 // A name this version of the page knows; a page older than the server may be sent another.
 export function isJob(name: string): name is JobName {
-  return name === FORMULA_LEVEL || name in LEVEL;
+  return name === FORMULA_LEVEL || name === WARNINGS_JOB || name in LEVEL;
 }

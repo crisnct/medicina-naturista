@@ -1,11 +1,12 @@
 import { type ReactNode, useId, useState, useSyncExternalStore } from "react";
 import type { LearningLanguageState, LearningLoopState, LearningState } from "../api/types";
-import { LEVEL } from "../lib/levels";
+import { LEVEL, WARNINGS_JOB } from "../lib/levels";
 import { tr } from "../lib/texts";
 import {
   capitalize, datasetText, euro, formatDate, formatDuration, isUnfinished, levelErrorView, type LevelView, listText, nextSize,
   number, optionText, outdatedReasons, outdatedText, RANKING_LEVEL, type Ranking, SAFETY_LEVEL, STATUS_LABELS, unfinishedUnits,
 } from "./LearningControl";
+import { GraphExportDialog } from "./GraphExportDialog";
 import type { Pool } from "./LearningPool";
 import { LevelIcon } from "./LevelIcon";
 
@@ -295,15 +296,9 @@ function NextRun({ view, pool }: { view: LevelView; pool: Pool }) {
   );
 }
 
-// "Add" or "Take out". The safety lists' warnings run outside the pool, so while they do its button stops them.
+// "Add" or "Take out".
 function PoolCommand({ view, pool }: { view: LevelView; pool: Pool }) {
   const level = view.label;
-  if (view.working && view.place === 0) {
-    return (
-      <button type="button" className="admin-button" disabled={!pool.ready || view.level.status === "stopping"}
-        onClick={() => pool.remove([view.id])}>{tr("interface.learning_stop")}</button>
-    );
-  }
   if (view.place > 0) {
     return (
       <button type="button" className="admin-button" disabled={!pool.ready}
@@ -318,22 +313,42 @@ function PoolCommand({ view, pool }: { view: LevelView; pool: Pool }) {
   );
 }
 
-// The safety lists' product warnings: a run of a few seconds outside the pool.
-function WarningsCommand({ view, pool, state }: { view: LevelView; pool: Pool; state: LearningState }) {
-  if (view.id !== SAFETY_LEVEL || view.working || view.waiting) return null;
+// The safety lists' product warnings: added to the pool as a job of their own, which the lists'
+// row does not show.
+function WarningsCommand({ view, pool }: { view: LevelView; pool: Pool }) {
+  if (view.id !== SAFETY_LEVEL) return null;
+  const added = pool.state?.pool.includes(WARNINGS_JOB) ?? false;
   return (
-    <button type="button" className="admin-button admin-button-quiet" title={tr("interface.learning_warnings_tooltip")}
-      disabled={!pool.ready || state.indexMaintenance || state.externalBuild} onClick={pool.warnings}>
+    <button type="button" className="admin-button admin-button-quiet"
+      title={tr(added ? "interface.learning_pool_warnings_added" : "interface.learning_warnings_tooltip")}
+      disabled={!pool.ready || added} onClick={() => pool.add([WARNINGS_JOB])}>
       {tr("interface.learning_warnings")}
     </button>
   );
 }
 
+// "Vizualizare graf" of the facts' row: the published graph shown as a picture. It reads only, so it
+// works whatever the pool and the host agent do.
+function GraphCommand({ view, onExport }: { view: LevelView; onExport: () => void }) {
+  if (view.id !== LEVEL.facts) return null;
+  const published = view.level.languages.some((item) => item.published !== null);
+  return (
+    <button type="button" className="admin-button admin-button-quiet" disabled={!published}
+      title={tr(published ? "interface.learning_graph_export_tooltip" : "interface.learning_graph_unpublished")}
+      onClick={onExport}>
+      {tr("interface.learning_graph_export")}
+    </button>
+  );
+}
+
+// The warnings' job is in the pool only: it has no row.
+const rowViews = (pool: Pool) => pool.levels.filter((view) => view.id !== WARNINGS_JOB);
+
 const modelTitle = (view: LevelView) =>
   (view.formula ? tr("interface.learning_formula_note") : tr("interface.learning_model_tooltip", { model: view.level.model }));
 const rowClass = (view: LevelView) => `level level-${toneOf(view)}${view.formula ? " level-formula" : ""}`;
 
-function LevelsTable({ pool, state }: { pool: Pool; state: LearningState }) {
+function LevelsTable({ pool, state, onExport }: { pool: Pool; state: LearningState; onExport: () => void }) {
   return (
     <table className="levels">
       <thead>
@@ -345,7 +360,7 @@ function LevelsTable({ pool, state }: { pool: Pool; state: LearningState }) {
         </tr>
       </thead>
       <tbody>
-        {pool.levels.map((view) => (
+        {rowViews(pool).map((view) => (
           <tr key={view.id} className={rowClass(view)}>
             <th scope="row">
               <div className="level-name">
@@ -359,7 +374,8 @@ function LevelsTable({ pool, state }: { pool: Pool; state: LearningState }) {
               <div className="level-commands">
                 <NextRun view={view} pool={pool} />
                 <PoolCommand view={view} pool={pool} />
-                <WarningsCommand view={view} pool={pool} state={state} />
+                <WarningsCommand view={view} pool={pool} />
+                <GraphCommand view={view} onExport={onExport} />
               </div>
             </td>
           </tr>
@@ -370,10 +386,10 @@ function LevelsTable({ pool, state }: { pool: Pool; state: LearningState }) {
 }
 
 // The same levels on a narrow screen: one under another, the last run and the choices folded.
-function LevelsList({ pool, state }: { pool: Pool; state: LearningState }) {
+function LevelsList({ pool, state, onExport }: { pool: Pool; state: LearningState; onExport: () => void }) {
   return (
     <ul className="levels levels-list">
-      {pool.levels.map((view) => (
+      {rowViews(pool).map((view) => (
         <li key={view.id} className={rowClass(view)}>
           <LevelMark view={view} />
           <div className="level-body">
@@ -383,7 +399,8 @@ function LevelsList({ pool, state }: { pool: Pool; state: LearningState }) {
               <summary>{tr("interface.learning_details_dataset")}</summary>
               <LastRun view={view} pool={pool} />
               <NextRun view={view} pool={pool} />
-              <WarningsCommand view={view} pool={pool} state={state} />
+              <WarningsCommand view={view} pool={pool} />
+              <GraphCommand view={view} onExport={onExport} />
             </details>
           </div>
           <PoolCommand view={view} pool={pool} />
@@ -423,6 +440,9 @@ function IndexChanges({ state }: { state: LearningState }): ReactNode {
 export function LevelsPanel({ pool }: { pool: Pool }) {
   const narrow = useNarrow();
   const { state } = pool;
+  // The graph's export window: kept here, so it stays when the page turns narrow or wide.
+  const [exporting, setExporting] = useState(false);
+  const onExport = () => setExporting(true);
   return (
     <>
       <div className="admin-panel-head">
@@ -430,8 +450,10 @@ export function LevelsPanel({ pool }: { pool: Pool }) {
         <p>{tr("interface.learning_intro")}</p>
         {state && <IndexChanges state={state} />}
       </div>
-      {state ? narrow ? <LevelsList pool={pool} state={state} /> : <LevelsTable pool={pool} state={state} />
+      {state ? narrow ? <LevelsList pool={pool} state={state} onExport={onExport} />
+        : <LevelsTable pool={pool} state={state} onExport={onExport} />
         : !pool.error && <span className="loader" aria-hidden="true" />}
+      {exporting && <GraphExportDialog onClose={() => setExporting(false)} />}
     </>
   );
 }

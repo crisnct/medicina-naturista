@@ -52,7 +52,7 @@ paths:
   `herb_association_classification.py`, `herb_association_scope.py`, `herb_positive_repository.py`; the rankings
   must then be republished) or `KGE_VERSION` in `knowledge_kge.py` (the links: `kge_worker.py`, the triples).
   Comments and refactors need no bump.
-- Full runs start from the administration page's execution pool or its host-agent API, never with `build_knowledge` by hand.
+- Full runs start from the administration page's learning pool or its host-agent API, never with `build_knowledge` by hand.
   `--sample N` probes are allowed.
 - The levels run in `core.learning.LEVEL_ORDER` (the substances after the safety lists, then the microbes, then the
   facts and the levels built on them), repeated in `scripts/llm_host_agent.py`: change both together. A start asks for

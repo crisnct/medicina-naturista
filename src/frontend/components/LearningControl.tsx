@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError } from "../api/client";
 import type {
   LearningDatasetOption, LearningDatasetState, LearningFormulaState, LearningLevelState, LearningLevelStatus,
-  LearningOutdatedReason, LearningState,
+  LearningOutdatedReason, LearningState, LearningWarningsState,
 } from "../api/types";
-import { FORMULA_LEVEL, isJob, type JobName, LEVEL, LOOP_LEVEL } from "../lib/levels";
+import { FORMULA_LEVEL, isJob, type JobName, LEVEL, LOOP_LEVEL, WARNINGS_JOB } from "../lib/levels";
 import { locale, tr } from "../lib/texts";
 import type { ErrorView } from "./LearningErrorDialog";
 
@@ -153,17 +153,22 @@ const LATER_PHASES: Record<JobName, string[]> = {
   [LEVEL.substances]: ["substances", "activities", "storing"],
   [LEVEL.microbes]: ["microbes", "microorganisms", "condition_substances", "evidence", "pubchem", "storing"],
   [FORMULA_LEVEL]: ["collecting", "evaluating"],
+  // The warnings take a few seconds and report no step: their bar moves.
+  [WARNINGS_JOB]: [],
 };
 // The phases in which a level reads its inputs step by step (the steps are reported separately).
 const PREPARING = new Set(["preparing", "grouping", "discovering"]);
 // A level whose build process exists.
 const WORKING = new Set(["running", "stopping", "paused_for_report"]);
 export const SAFETY_LEVEL = LEVEL.safety;
-// The title of a level, or of the formula's job.
+// The title of a level, of the formula's job or of the warnings'.
 export const levelTitle = (level: JobName) =>
-  tr(level === FORMULA_LEVEL ? "interface.learning_formula_title" : `interface.learning_level_${level}`);
-// The unit of each level's dataset sizes; the formula's job counts labelled queries.
-const datasetUnits = (level: JobName) => `interface.learning_dataset_units_${level}` as const;
+  tr(level === FORMULA_LEVEL ? "interface.learning_formula_title"
+    : level === WARNINGS_JOB ? "interface.learning_warnings" : `interface.learning_level_${level}`);
+// The unit of each level's dataset sizes; the formula's job counts labelled queries. The warnings
+// have no dataset, so no size of theirs is ever written.
+const datasetUnits = (level: JobName) =>
+  `interface.learning_dataset_units_${level === WARNINGS_JOB ? SAFETY_LEVEL : level}` as const;
 // The dataset size the admin chose per level (plan 2026-12-08), kept in this browser by the level's
 // name. A level without one runs on all its data.
 // v3: the choices saved under the levels' numbers (before the plan 2026-12-20) no longer apply.
@@ -257,10 +262,18 @@ function formulaAsLevel(formula: LearningFormulaState): LearningLevelState {
   };
 }
 
-// A level, or the formula, as the page shows it.
+// The warnings' job, drawn like a level in the pool only: it has no row and no number of its own.
+function warningsAsLevel(warnings: LearningWarningsState): LearningLevelState {
+  return {
+    level: WARNINGS_JOB, number: 0, model: "", status: warnings.status,
+    phase: null, unitsDone: null, unitsTotal: null, etaSeconds: null, outdated: [], languages: [],
+  };
+}
+
+// A level, the formula or the warnings, as the page shows it.
 export interface LevelView {
   id: JobName;
-  // "L" and the level's number, or "f(x)".
+  // "L" and the level's number (the warnings carry the safety lists'), or "f(x)".
   label: string;
   name: string;
   level: LearningLevelState;
@@ -278,11 +291,13 @@ export interface LevelView {
   outdated: boolean;
 }
 
-// The levels in the order they run in, which is the one the server sends, the formula last (it is
-// not a level of knowledge).
+// The levels in the order they run in, which is the one the server sends, then the formula and the
+// warnings (neither is a level of knowledge).
 export function levelViews(state: LearningState): LevelView[] {
   const rows: [LearningLevelState, LearningFormulaState | null][] = state.levels.map((level) => [level, null]);
   if (state.formula) rows.push([formulaAsLevel(state.formula), state.formula]);
+  if (state.warnings) rows.push([warningsAsLevel(state.warnings), null]);
+  const safety = state.levels.find((level) => level.level === SAFETY_LEVEL)?.number;
   return rows.map(([level, formula]) => {
     const id = level.level;
     const working = WORKING.has(level.status);
@@ -291,7 +306,7 @@ export function levelViews(state: LearningState): LevelView[] {
     const exitFailed = state.lastExit?.outcome === "failed" && state.lastExit.level === id && place > 0 && !state.poolOn;
     return {
       id, level, formula, place, working,
-      label: formula ? "f(x)" : `L${level.number}`,
+      label: formula ? "f(x)" : `L${id === WARNINGS_JOB ? safety : level.number}`,
       name: levelTitle(id),
       waiting: place > 0 && !working,
       memory: working && Boolean(level.kgeMemory),
@@ -427,6 +442,8 @@ export function optionText(level: JobName, option: LearningDatasetOption, total:
 // How long the next run of a level should take: the estimate of its dataset size, else, on all the
 // data, the time of the published run; null when neither is known.
 export function estimatedSeconds(view: LevelView, size: number | null): number | null {
+  // A few seconds: they add nothing to the pool's total.
+  if (view.id === WARNINGS_JOB) return 0;
   const estimate = view.level.dataset?.options.find((option) => option.size === size)?.seconds ?? null;
   if (estimate !== null || size !== null || (view.level.dataset?.published ?? null) !== null) return estimate;
   const runs = [...view.level.languages.map((language) => language.durationSeconds), view.formula?.durationSeconds ?? null]
@@ -448,6 +465,7 @@ function stoppedPercent(view: LevelView): number | null {
 // for how long.
 export function waitingNote(view: LevelView): string {
   if (view.failed) return tr("interface.learning_pool_failed");
+  if (view.id === WARNINGS_JOB) return tr("interface.learning_pool_warnings_note");
   const dataset = view.level.dataset;
   const size = dataset?.running ?? null;
   if (dataset?.stopped && (dataset.stoppedSize ?? null) === size) {

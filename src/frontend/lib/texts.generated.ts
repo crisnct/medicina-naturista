@@ -1288,6 +1288,104 @@ export const TEXT_PARAMETERS = {
   "interface.learning_now_step_evaluating": [],
   "interface.learning_warnings": [],
   "interface.learning_warnings_tooltip": [],
+  "interface.learning_pool_warnings_note": [],
+  "interface.learning_pool_warnings_added": [],
+  "interface.learning_last_failed_warnings": [
+    "error"
+  ],
+  "interface.learning_now_level_warnings": [],
+  "interface.learning_graph_export": [],
+  "interface.learning_graph_export_tooltip": [],
+  "interface.learning_graph_unpublished": [],
+  "interface.learning_graph_title": [],
+  "interface.learning_graph_run": [
+    "date",
+    "edges",
+    "nodes"
+  ],
+  "interface.learning_graph_scope_all": [],
+  "interface.learning_graph_scope_condition": [],
+  "interface.learning_graph_scope_product": [],
+  "interface.learning_graph_condition_label": [],
+  "interface.learning_graph_condition_search": [],
+  "interface.learning_graph_product_label": [],
+  "interface.learning_graph_product_search": [],
+  "interface.learning_graph_none": [],
+  "interface.learning_graph_no_match": [],
+  "interface.learning_graph_product_option": [
+    "category",
+    "name"
+  ],
+  "interface.learning_graph_no_edges": [
+    "option"
+  ],
+  "interface.learning_graph_confirm": [],
+  "interface.learning_graph_cancel": [],
+  "interface.learning_graph_close": [],
+  "interface.learning_graph_stage_reading": [],
+  "interface.learning_graph_stage_layout": [],
+  "interface.learning_graph_stage_writing": [],
+  "interface.learning_graph_progress": [
+    "percent",
+    "stage"
+  ],
+  "interface.learning_graph_opened": [
+    "edges",
+    "nodes"
+  ],
+  "interface.learning_graph_failed": [],
+  "interface.learning_graph_blocked": [],
+  "interface.learning_graph_run_changed": [],
+  "interface.learning_graph_svg_title_all": [
+    "date",
+    "edges",
+    "nodes"
+  ],
+  "interface.learning_graph_svg_title_of": [
+    "date",
+    "edges",
+    "name",
+    "nodes"
+  ],
+  "interface.learning_graph_svg_conflict": [],
+  "interface.learning_graph_svg_sources": [
+    "against",
+    "support"
+  ],
+  "interface.learning_graph_svg_more": [
+    "count"
+  ],
+  "interface.learning_graph_svg_band": [
+    "count",
+    "first",
+    "second"
+  ],
+  "interface.learning_graph_svg_bands": [],
+  "interface.learning_graph_kind_herb": [],
+  "interface.learning_graph_kind_condition": [],
+  "interface.learning_graph_kind_constituent": [],
+  "interface.learning_graph_kind_process": [],
+  "interface.learning_graph_kind_symptom": [],
+  "interface.learning_graph_kind_drug": [],
+  "interface.learning_graph_kind_organ": [],
+  "interface.learning_graph_kind_microbe": [],
+  "interface.learning_graph_kind_property": [],
+  "interface.learning_graph_kind_term": [],
+  "interface.learning_graph_relation_helps": [],
+  "interface.learning_graph_relation_treats": [],
+  "interface.learning_graph_relation_prevents": [],
+  "interface.learning_graph_relation_contains": [],
+  "interface.learning_graph_relation_property": [],
+  "interface.learning_graph_relation_acts_on": [],
+  "interface.learning_graph_relation_stimulates": [],
+  "interface.learning_graph_relation_inhibits": [],
+  "interface.learning_graph_relation_acts_against": [],
+  "interface.learning_graph_relation_symptom_of": [],
+  "interface.learning_graph_relation_affects": [],
+  "interface.learning_graph_relation_causes": [],
+  "interface.learning_graph_relation_lowers": [],
+  "interface.learning_graph_relation_raises": [],
+  "interface.learning_graph_relation_form_of": [],
   "interface.learning_pool_title": [],
   "interface.learning_pool_on": [],
   "interface.learning_pool_off": [],

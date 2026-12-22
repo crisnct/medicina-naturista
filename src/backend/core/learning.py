@@ -36,8 +36,9 @@ Level = Literal[
     "links",
     "dreams",
 ]
-# What the pool runs: a level, or the search formula's evaluation (FORMULA_LEVEL).
-Job = Literal[Level, "formula"]
+# What the pool runs: a level, the search formula's evaluation (FORMULA_LEVEL) or the safety
+# lists' product warnings (WARNINGS_JOB).
+Job = Literal[Level, "formula", "warnings"]
 INDEX_LEVEL: Level = "index"
 POSITIVE_LEVEL: Level = "rankings"
 SAFETY_LEVEL: Level = "safety"
@@ -77,7 +78,11 @@ REQUEST_LEVELS = (POSITIVE_LEVEL, SAFETY_LEVEL)
 # `build_knowledge --level` with this name; it builds no knowledge, so it needs no lower level and
 # has no run in knowledge_runs (migration 059 has its own table).
 FORMULA_LEVEL: Literal["formula"] = "formula"
-JOB_LEVELS: tuple[Job, ...] = (*LEVEL_ORDER, FORMULA_LEVEL)
+# The product warnings of the published rankings, `build_knowledge --level safety --caution`: a job
+# of the pool that is no level. It has no row, no number and no run in knowledge_runs, so it
+# outdates nothing; no model, a few seconds.
+WARNINGS_JOB: Literal["warnings"] = "warnings"
+JOB_LEVELS: tuple[Job, ...] = (*LEVEL_ORDER, FORMULA_LEVEL, WARNINGS_JOB)
 
 
 # The number a level is shown with, from its place: the only place it is computed.
@@ -595,11 +600,18 @@ class FormulaState(TypedDict):
     error: Mapping[str, Any] | None
 
 
-# A level of the pool placed before levels of the pool it reads (required_levels): it runs on what
+# A job of the pool placed before levels of the pool it reads (job_requires): it runs on what
 # those have published.
 class OrderWarning(TypedDict):
-    level: Level
+    level: Job
     lower: list[Level]
+
+
+# The warnings' job, which has no level's row: what the host agent does with it, and the error code
+# of a run that failed.
+class WarningsState(TypedDict):
+    status: LevelStatus
+    error: str | None
 
 
 class LearningState(TypedDict):
@@ -623,6 +635,7 @@ class LearningState(TypedDict):
     levels: list[LevelState]
     indexChanges: list[IndexChangesState]
     formula: FormulaState
+    warnings: WarningsState
     # The documents on disk the index does not hold as they are; None when they cannot be compared.
     pendingSources: NotRequired[list[PendingSource] | None]
 
@@ -718,6 +731,13 @@ def required_levels(level: Level) -> frozenset[Level]:
     return frozenset((INDEX_LEVEL, *needs.published, *(lower for _, lower in needs.runs)))
 
 
+def job_requires(job: Job) -> frozenset[Level]:
+    # The warnings are made from the published rankings; the formula builds on no level.
+    if job == WARNINGS_JOB:
+        return required_levels(POSITIVE_LEVEL) | {POSITIVE_LEVEL}
+    return required_levels(job) if is_level(job) else frozenset()
+
+
 def lower_level_required(level: Level, lower: Level) -> ApplicationError:
     return ApplicationError(
         "KNOWLEDGE_LOWER_LEVEL_REQUIRED",
@@ -741,36 +761,40 @@ def plan_pool(
 ) -> tuple[Job, ...]:
     plan: set[Level] = set()
 
-    def join(level: Level) -> None:
-        plan.add(level)
-        needed = required_levels(level)
+    def require(reader: Level, needed: frozenset[Level]) -> None:
         # The closest one first, so the question names it.
         for lower in reversed(LEVEL_ORDER):
             if lower not in needed or lower in published or lower in pool or lower in plan:
                 continue
             if not include_lower:
-                raise lower_level_required(level, lower)
+                raise lower_level_required(reader, lower)
             join(lower)
+
+    def join(level: Level) -> None:
+        plan.add(level)
+        require(level, required_levels(level))
 
     for level in LEVEL_ORDER:
         if level in levels:
             join(level)
+    # The warnings carry the safety lists' number, so the question names it.
+    if WARNINGS_JOB in levels:
+        require(SAFETY_LEVEL, job_requires(WARNINGS_JOB))
     return (
         *(level for level in LEVEL_ORDER if level in plan),
         *((FORMULA_LEVEL,) if FORMULA_LEVEL in levels else ()),
+        *((WARNINGS_JOB,) if WARNINGS_JOB in levels else ()),
     )
 
 
 # The pool's levels that run before a level of the pool they read.
 def order_warnings(pool: Sequence[Job]) -> list[OrderWarning]:
     warnings: list[OrderWarning] = []
-    for place, level in enumerate(pool):
-        if not is_level(level):
-            continue
-        needed, later = required_levels(level), pool[place + 1 :]
+    for place, job in enumerate(pool):
+        needed, later = job_requires(job), pool[place + 1 :]
         lower = [item for item in LEVEL_ORDER if item in needed and item in later]
         if lower:
-            warnings.append({"level": level, "lower": lower})
+            warnings.append({"level": job, "lower": lower})
     return warnings
 
 
@@ -1111,6 +1135,31 @@ def _formula_status(
     if failed:
         return "failed"
     return "evaluated" if evaluated else "not_evaluated"
+
+
+# The warnings' job, from the host agent alone: they have no run of their own to read. A run that
+# failed keeps the item in the pool, which went off.
+def warnings_state(jobs: BuildJobs | None) -> WarningsState:
+    state: WarningsState = {"status": "not_built", "error": None}
+    if jobs is None:
+        return state
+    if jobs.level == WARNINGS_JOB and jobs.active:
+        state["status"] = "stopping" if jobs.stopping else "running"
+    elif jobs.level == WARNINGS_JOB and jobs.paused:
+        state["status"] = "paused_for_report"
+    elif WARNINGS_JOB in jobs.queue:
+        state["status"] = "queued"
+    elif (
+        jobs.last is not None
+        and jobs.last.get("level") == WARNINGS_JOB
+        and jobs.last.get("outcome") == "failed"
+        and WARNINGS_JOB in jobs.pool
+        and not jobs.pool_on
+    ):
+        state["status"] = "failed"
+        error = jobs.last.get("error")
+        state["error"] = str(error) if error else None
+    return state
 
 
 # The formula's row. While the job works, its step and units come from the run's row; the time left
@@ -1493,6 +1542,7 @@ def learning_state(
         "shutdownSeconds": jobs.shutdown_seconds if jobs is not None else None,
         "levels": levels,
         "formula": formula_state(snapshot.formula, jobs),
+        "warnings": warnings_state(jobs),
         "indexChanges": [
             {
                 "language": language,
@@ -1570,6 +1620,17 @@ def notice_activity(snapshot: LearningSnapshot, state: LearningState) -> NoticeA
             }
             if loop is not None
             else None,
+        }
+    warnings = state["warnings"]["status"]
+    if warnings in _WORKING_STATUSES:
+        return {
+            "level": WARNINGS_JOB,
+            "status": warnings,
+            "phase": None,
+            "preparation": None,
+            "unitsDone": None,
+            "unitsTotal": None,
+            "loop": None,
         }
     formula = state["formula"]
     formula_status = formula["status"]

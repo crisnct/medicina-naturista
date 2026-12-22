@@ -57,6 +57,7 @@ from backend.ai.ingestion_control import (
     NewSource,
     PendingSources,
 )
+from backend.ai.knowledge_graph_export import facts_graph, graph_subjects
 from backend.ai.knowledge_report import (
     load_report_dossiers,
     route_condition_dossiers,
@@ -1288,14 +1289,6 @@ def post_learning_stop(request: Request):
     return _learning(request).stop()
 
 
-# The safety lists' product warnings, outside the pool.
-@router.post("/api/learning/warnings")
-def post_learning_warnings(request: Request):
-    learning = _learning(request)
-    _require_no_ingestion(request)
-    return learning.warnings()
-
-
 class LearningShutdownRequest(BaseModel):
     shutdown: bool = Field(strict=True)
 
@@ -1311,6 +1304,30 @@ def post_learning_shutdown(payload: LearningShutdownRequest, request: Request):
 @router.post("/api/learning/retry")
 def post_learning_retry(request: Request):
     return _learning(request).retry()
+
+
+# "Vizualizare graf" of the facts' row (plan 2026-12-22): the published facts graph, read only and the
+# administrator's alone. It needs neither the pool nor the host agent.
+def _require_graph_export(request: Request) -> None:
+    if not getattr(request.state, "owner_authorized", False):
+        raise ApplicationError("MODEL_FORBIDDEN", tr("errors.learning_forbidden"), 403)
+
+
+@router.get("/api/learning/graph/subjects")
+def get_learning_graph_subjects(request: Request, language: Literal["ro", "en"] = Query()):
+    _require_graph_export(request)
+    with language_scope(language):
+        return graph_subjects(language)
+
+
+# The whole graph, or a product's or a condition's node with what is around it.
+@router.get("/api/learning/graph")
+def get_learning_graph(
+    request: Request,
+    subject: str | None = Query(default=None, pattern=r"^(herb|condition):[0-9]{1,18}$"),
+):
+    _require_graph_export(request)
+    return facts_graph(subject)
 
 
 # The Europe PMC cache of the report's study check: the admin alone sees and invalidates it.

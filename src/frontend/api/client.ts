@@ -11,6 +11,8 @@ import type {
   LocalModelRuntime,
   LocalModelsState,
   LearningState,
+  FactsGraph,
+  GraphSubjects,
   AdminNotice,
   HerbEvidenceKind,
   HerbSafetyPage,
@@ -378,11 +380,16 @@ export const api = {
     method: "POST",
     signal: AbortSignal.timeout(30000),
   }),
-  // The safety lists' product warnings, outside the pool.
-  buildWarnings: () => request<LearningState>("/api/learning/warnings", {
-    method: "POST",
-    signal: AbortSignal.timeout(60000),
-  }),
+  // The published facts graph for "Vizualizare graf": what can be chosen, then the graph itself, whole
+  // or around a product or a condition ("herb:<id>", "condition:<id>").
+  getGraphSubjects: (language: string, signal: AbortSignal) =>
+    request<GraphSubjects>(`/api/learning/graph/subjects?language=${encodeURIComponent(language)}`, {
+      signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
+    }),
+  getGraph: (subject: string | null, signal: AbortSignal) =>
+    request<FactsGraph>(`/api/learning/graph${subject === null ? "" : `?subject=${encodeURIComponent(subject)}`}`, {
+      signal: AbortSignal.any([signal, AbortSignal.timeout(120000)]),
+    }),
   // The "shut down when the pool ends" box.
   setLearningShutdown: (shutdown: boolean) => request<LearningState>("/api/learning/shutdown", {
     method: "POST",

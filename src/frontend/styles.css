@@ -2309,16 +2309,16 @@ p.source-important {
 /* The admin's studies cache, a tab of the administration page. */
 .study-cache-scope { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 16px; padding: 0; border: 0; }
 .study-cache-scope label { display: flex; align-items: center; gap: 8px; }
-.study-cache-picker { display: flex; flex-direction: column; gap: 6px; }
-.study-cache-picker input, .study-cache-picker select {
+.search-picker { display: flex; flex-direction: column; gap: 6px; }
+.search-picker input, .search-picker select {
     box-sizing: border-box;
     width: 100%;
     border: 1px solid var(--nature-border);
     border-radius: 8px;
     font: inherit;
 }
-.study-cache-picker input { min-height: 40px; padding: 6px 10px; }
-.study-cache-picker select { padding: 4px; }
+.search-picker input { min-height: 40px; padding: 6px 10px; }
+.search-picker select { padding: 4px; }
 .study-cache-delete {
     min-height: 44px;
     padding: 8px 18px;

@@ -2,7 +2,7 @@ import { type LiHTMLAttributes, type ReactNode, useEffect, useRef, useState } fr
 import { api, ApiError } from "../api/client";
 import type { LearningState, LocalModelsState } from "../api/types";
 import { useLearning, useLearningCommand } from "../hooks/useLearning";
-import type { JobName } from "../lib/levels";
+import { type JobName, WARNINGS_JOB } from "../lib/levels";
 import { tr } from "../lib/texts";
 import { HostResources, hostLine } from "./HostUsage";
 import {
@@ -35,7 +35,6 @@ export interface Pool {
   order: JobName[] | null;
   reorder: (levels: JobName[]) => void;
   toggle: () => void;
-  warnings: () => void;
   retry: () => void;
   setShutdown: (wanted: boolean) => void;
   showError: (view: ErrorView) => void;
@@ -146,7 +145,6 @@ export function useLearningPool(enabled: boolean): Pool {
       send(() => api.orderPool(ids));
     },
     toggle: () => send(state?.poolOn ? api.stopPool : api.startPool),
-    warnings: () => send(api.buildWarnings),
     retry: () => send(api.retryLearning),
     setShutdown: (wanted) => {
       setShutdownSent(wanted);
@@ -257,6 +255,12 @@ function WaitingItem({ pool, view, drag }: { pool: Pool; view: LevelView; drag: 
             {tr("interface.learning_error_details")}
           </button>
         )}
+        {/* The warnings have no run of their own: their failure is the process's, with its log. */}
+        {view.failed && view.id === WARNINGS_JOB && pool.state?.lastExit?.log && (
+          <button type="button" className="pool-link" onClick={() => pool.showError(processErrorView(pool.state!.lastExit!))}>
+            {tr("interface.learning_error_details")}
+          </button>
+        )}
       </div>
       <RemoveButton pool={pool} view={view} />
     </li>
@@ -272,7 +276,8 @@ function WorkingItem({ pool, view }: { pool: Pool; view: LevelView }) {
   const status = level.status;
   const eta = status !== "running" ? tr(STATUS_LABELS[status])
     : view.id === LOOP_LEVEL ? tr("interface.learning_pool_endless")
-      : progress?.etaSeconds == null ? tr("interface.learning_pool_estimating") : formatEta(progress.etaSeconds);
+      : view.id === WARNINGS_JOB ? tr("interface.learning_pool_warnings_note")
+        : progress?.etaSeconds == null ? tr("interface.learning_pool_estimating") : formatEta(progress.etaSeconds);
   const step = !progress ? null : index >= 0
     ? tr("interface.learning_pool_step", { task: index + 1, tasks: progress.tasks, name: progress.description ?? "" })
     : progress.description;
@@ -339,6 +344,7 @@ function failureText(exit: NonNullable<LearningState["lastExit"]>, state: Learni
   const error = exit.error ?? tr("interface.learning_last_failed_unknown");
   const level = state.levels.find((item) => item.level === exit.level)?.number ?? "?";
   if (exit.level === FORMULA_LEVEL) return tr("interface.learning_last_failed_formula", { error });
+  if (exit.level === WARNINGS_JOB) return tr("interface.learning_last_failed_warnings", { error });
   switch (exit.error) {
     case "KNOWLEDGE_HERB_RANKINGS_UNAVAILABLE": return tr("interface.learning_failed_herb_rankings", { level });
     case "KNOWLEDGE_KGE_UNAVAILABLE": return tr("interface.learning_failed_kge_unavailable");

@@ -50,6 +50,7 @@ from backend.core.learning import (
     SAFETY_LEVEL,
     SUBSTANCES_LEVEL,
     THEMES_LEVEL,
+    WARNINGS_JOB,
     BuildJobs,
     EmbedLoadState,
     GenerationState,
@@ -63,7 +64,6 @@ from backend.core.learning import (
     learning_in_progress,
     learning_state,
     level_number,
-    lower_level_required,
     notice_activity,
     plan_pool,
     published_levels,
@@ -440,21 +440,9 @@ class LearningControl:
         runtime = self._require_runtime()
         jobs = self._agent_jobs(runtime)
         self._require_no_other_build(self._snapshot(), jobs)
-        runtime.start_knowledge(() if jobs.active else jobs.pool)
-        self._notice = None
-        return self.state()
-
-    # The safety lists' product warnings, from the published positive ranking: a run of a few seconds
-    # outside the pool, which stays as it is.
-    def warnings(self) -> LearningState:
-        runtime = self._require_runtime()
-        snapshot = self._snapshot()
-        self._require_no_other_build(snapshot, self._agent_jobs(runtime))
-        published = published_levels(snapshot, self._languages)
-        for lower in (POSITIVE_LEVEL, INDEX_LEVEL):
-            if lower not in published:
-                raise lower_level_required(SAFETY_LEVEL, lower)
-        runtime.start_knowledge((), caution=True)
+        # The warnings ask no model: they free no GPU by themselves.
+        models = tuple(job for job in jobs.pool if job != WARNINGS_JOB)
+        runtime.start_knowledge(() if jobs.active else models)
         self._notice = None
         return self.state()
 
