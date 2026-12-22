@@ -14,6 +14,8 @@ from typing import Any
 
 from psycopg import Connection
 
+from backend.ai.chembl_indications import clinical_indications
+from backend.ai.chembl_repository import read_state as chembl_state
 from backend.ai.herb_repository import catalog_snapshot
 from backend.ai.herb_substance_repository import active_run as substances_active_run
 from backend.ai.herb_substance_repository import read_synonyms
@@ -252,6 +254,9 @@ def substance_details(asked: str) -> SubstanceDetails | None:
             "groups": [],
             "product": None,
             "productName": "",
+            # ChEMBL knows English names only: every spelling's, and the reviewed other names.
+            "indications": clinical_indications(connection, [*names.values(), *synonyms]),
+            "indicationsDownloaded": chembl_state(connection).version is not None,
         }
         product = _product(
             connection,

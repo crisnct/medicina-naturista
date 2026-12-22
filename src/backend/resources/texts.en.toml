@@ -159,6 +159,22 @@ cache_source_europe_pmc = "Europe PMC"
 cache_source_pubmed = "NCBI PubMed"
 cache_source_clinicaltrials = "ClinicalTrials.gov"
 cache_source_ema = "EMA"
+chembl_tab = "ChEMBL"
+# Parameters: downloaded, indications, molecules, released, version
+chembl_state = "{version} of {released}, downloaded on {downloaded}: {indications} indications, {molecules} molecules."
+chembl_state_empty = "The ChEMBL data has not been downloaded."
+chembl_download = "Download from ChEMBL"
+chembl_progress_starting = "Reading the ChEMBL version…"
+# Parameters: done, total
+chembl_progress_indications = "Indications read: {done} of {total}"
+# Parameters: done, total
+chembl_progress_molecules = "Molecules read: {done} of {total}"
+chembl_progress_saving = "Writing the data into the database…"
+chembl_result_downloaded = "The data was downloaded."
+chembl_result_current = "You already have this version; nothing was downloaded."
+# Parameters: code, when
+chembl_last_error = "The download of {when} failed ({code}); the earlier data is unchanged."
+chembl_failed = "The ChEMBL request failed."
 # Parameters: searches, articles
 cache_summary = "Stored: {searches} searches and {articles} articles."
 cache_empty = "The cache is empty."
@@ -1719,6 +1735,27 @@ substance_details_spellings = "Stored under several spellings, joined here: {nam
 substance_details_other_names = "Other verified names: {names}"
 # Parameters: name
 substance_details_product = "The catalog also has the product “{name}”; its card is in the next message."
+# Parameters: version
+chembl_title = "### Clinical indications ({version})"
+chembl_notice = "Data from ChEMBL (EMBL-EBI), licensed CC BY-SA 3.0. “Approved” comes from drug labels and classifications and may also be a diagnostic use; “studied” means that a clinical study is registered in that phase, not that it had a result. This is not a recommendation."
+# Parameters: entries
+chembl_entries = "ChEMBL entries: {entries}"
+# Parameters: count, diseases
+chembl_group_approved = "- Approved ({count}): {diseases}"
+# Parameters: count, diseases
+chembl_group_post_approval = "- Study after approval ({count}): {diseases}"
+# Parameters: count, diseases
+chembl_group_phase3 = "- Studied, phase 3 ({count}): {diseases}"
+# Parameters: count, diseases
+chembl_group_phase2 = "- Studied, phase 2 ({count}): {diseases}"
+# Parameters: count, diseases
+chembl_group_phase1 = "- Studied, phase 1 ({count}): {diseases}"
+# Parameters: count, diseases
+chembl_group_early = "- Early phase ({count}): {diseases}"
+# Parameters: count, diseases
+chembl_group_unknown = "- Unknown phase ({count}): {diseases}"
+chembl_unlisted_note = "* no catalog condition has this name; it is ChEMBL's own."
+chembl_not_downloaded = "The ChEMBL indications have not been downloaded (Administration, ChEMBL tab)."
 # Parameters: cid, forms, scope, weight
 substance_details_pubchem = "- PubChem{scope}: CID {cid} · molar mass {weight} g/mol · other forms of the same structure: {forms}"
 # Parameters: scope
@@ -1892,6 +1929,9 @@ resource_decision_not_expected = "The report is no longer waiting for a memory d
 study_skip_not_expected = "The report is no longer checking studies."
 study_cache_forbidden = "Only the administrator can see and clear the studies cache."
 study_cache_unavailable = "The studies cache is not available. Try again."
+chembl_forbidden = "Only the administrator can see and download the ChEMBL data."
+chembl_unavailable = "The ChEMBL data is not available. Try again."
+chembl_running = "The ChEMBL download is already running."
 vllm_start_failed = "The AI model could not start. The graphics card may be in use by another program. Try again, or choose another model."
 vllm_stop_failed = "The previous AI model could not be stopped, so the new one was not started. Try again."
 vllm_warmup_timeout = "The AI model did not become ready in time. Try again, or choose another model."

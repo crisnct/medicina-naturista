@@ -31,9 +31,11 @@ from backend.core.contracts import (
     LookupKnowledgeLevel,
     LookupMicrobeDetails,
     LookupProductComposition,
+    LookupProductIndications,
     LookupSubstanceDetails,
     LookupSubstanceKnowledge,
     LookupSubstanceMicrobes,
+    ManageChembl,
     ManageStudyCache,
     ReadLocalModels,
     RecommendReportOutput,
@@ -91,6 +93,8 @@ class Dependencies:
     microbe_details: LookupMicrobeDetails | None = None
     # "Detalii despre <substanta>" (administrator only): what the database holds about one substance.
     substance_details: LookupSubstanceDetails | None = None
+    # ChEMBL's indications shown for a catalog product that is no substance (administrator only).
+    product_indications: LookupProductIndications | None = None
     product_composition: LookupProductComposition | None = None
     herb_safety: LookupHerbSafety | None = None
     model_runtime: ReportModelRuntime | None = None
@@ -105,6 +109,8 @@ class Dependencies:
     # The report's study check; None (tests, no study source enabled) publishes without it.
     validate_studies: ValidateStudies | None = None
     study_cache: ManageStudyCache | None = None
+    # The ChEMBL download of the Administration page; None (tests) has none.
+    chembl: ManageChembl | None = None
     # None (tests) orders the chat by relevance alone; the PDF then reads its own ranking.
     report_ranking: LoadReportRanking | None = None
     # The named users' access codes; None refuses everyone but the administrator.

@@ -190,6 +190,11 @@ class ConditionDictionary:
         for candidates in self._phrases.values():
             candidates.sort(key=lambda item: len(item[0]), reverse=True)
 
+    # The catalog's conditions as they were given, with every name and synonym in both languages.
+    @property
+    def sources(self) -> tuple[Condition, ...]:
+        return self._sources
+
     # Every condition named in `text`, in order of first appearance. A term must
     # appear as whole words (endings folded, see _fold_word), whatever its
     # length; where several terms start at the same word

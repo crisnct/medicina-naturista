@@ -6,6 +6,7 @@ import { holdAdminPage } from "../lib/adminPage";
 import { followStoredLanguage, locale, tr, useLanguage } from "../lib/texts";
 import { AccessPanel, useAccessUsers } from "./AccessControl";
 import { isAdmin } from "./AdminSection";
+import { ChemblPanel } from "./ChemblControl";
 import { HostResources } from "./HostUsage";
 import { LevelsPanel } from "./LearningLevels";
 import { PoolBand, useLearningPool } from "./LearningPool";
@@ -13,7 +14,7 @@ import { LocalModelsTable } from "./LocalModelsList";
 import { SourcesPanel } from "./SourcesControl";
 import { sourceName, StudyCachePanel, useStudyCache } from "./StudyCacheControl";
 
-type Tab = "learning" | "sources" | "europe_pmc" | "pubmed" | "clinicaltrials" | "ema" | "access" | "models";
+type Tab = "learning" | "sources" | "europe_pmc" | "pubmed" | "clinicaltrials" | "ema" | "chembl" | "access" | "models";
 // The tab chosen last, kept in this browser. v2: a choice saved while the page had cards does not apply.
 const TAB_KEY = "naturist_admin_tab.v2";
 const ICONS: Record<Tab, string> = {
@@ -23,6 +24,7 @@ const ICONS: Record<Tab, string> = {
   pubmed: "M12 6c-2-1.600-5-2-8-2v14c3 0 6 .4 8 2 2-1.600 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14",
   clinicaltrials: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.800 3h10.400a2 2 0 0 0 1.800-3l-5-9V3M7.500 15h9",
   ema: "M12 3 4 6v6c0 4.500 3.400 7.700 8 9 4.600-1.300 8-4.500 8-9V6zM12 8.500v7M8.500 12h7",
+  chembl: "M12 3l7.800 4.500v9L12 21l-7.800-4.500v-9zM12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z",
   access: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.500a4 4 0 0 1 0 7M18.500 15.500c2.200.8 3.500 2.600 3.500 5.500",
   models: "M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4",
 };
@@ -88,6 +90,7 @@ function AdminTools({ state, failed }: { state: LocalModelsState; failed: boolea
       { id: "clinicaltrials", name: tr("interface.cache_tab", { source: sourceName("clinicaltrials") }), count: trialSearches } as const,
       { id: "ema", name: tr("interface.cache_tab", { source: sourceName("ema") }), count: emaSearches } as const,
     ] : []),
+    ...(state.canLoadChembl ? [{ id: "chembl", name: tr("interface.chembl_tab") } as const] : []),
     ...(access ? [{ id: "access", name: tr("interface.access_title"), count: activeUsers } as const] : []),
     { id: "models", name: tr("interface.local_models_title"), count: state.available ? state.models.length : undefined },
   ];
@@ -118,6 +121,7 @@ function AdminTools({ state, failed }: { state: LocalModelsState; failed: boolea
           {state.canAddSources && <SourcesPanel hidden={tab !== "sources"} />}
           {(tab === "europe_pmc" || tab === "pubmed" || tab === "clinicaltrials" || tab === "ema")
             && titled(<StudyCachePanel key={tab} source={tab} />)}
+          {tab === "chembl" && titled(<ChemblPanel />)}
           {tab === "access" && titled(<AccessPanel />)}
           {tab === "models" && titled(<LocalModelsTable state={state} failed={failed} />)}
         </section>

@@ -40,6 +40,7 @@ from backend.config import Settings
 from backend.core.contracts import (
     AIProtocol,
     ClassifyMessage,
+    ClinicalIndications,
     EmailProtocol,
     Evidence,
     FactEdge,
@@ -58,12 +59,14 @@ from backend.core.contracts import (
     LookupKnowledgeLevel,
     LookupMicrobeDetails,
     LookupProductComposition,
+    LookupProductIndications,
     LookupSubstanceDetails,
     LookupSubstanceKnowledge,
     LookupSubstanceMicrobes,
     MicrobeDetails,
     MicrobeFormula,
     MicrobeTop,
+    ProductIndications,
     ProfilePayload,
     RecommendReportOutput,
     RecordReportBatchUsage,
@@ -413,6 +416,8 @@ class ConversationService:
     microbe_details: LookupMicrobeDetails | None = None
     # "Detalii despre <substanta>", the administrator's: what the database holds about one substance.
     substance_details: LookupSubstanceDetails | None = None
+    # ChEMBL's indications of a vitamin, amino acid, supplement or mineral that is no substance.
+    product_indications: LookupProductIndications | None = None
     product_composition: LookupProductComposition | None = None
     # Database safety messages of the recommended products; None leaves them out.
     report_herb_safety: LoadReportHerbSafety | None = None
@@ -756,11 +761,15 @@ class ConversationService:
             # "Detalii despre <microorganism>" and "Detalii despre <substanta>" (the administrator's)
             # also need neither: a name that is none of them goes on exactly as before ("Detalii
             # despre usturoi").
-            microbe, substance = (
+            microbe, substance, product = (
                 self._details_of(operation, routing.message)
                 if selected_herb is None and selected_substance is None
-                else (None, None)
+                else (None, None, None)
             )
+            if product is not None:
+                self._clear_pending(routing)
+                routing.intent = "planta"
+                return self._route_product_indications(operation, product, notices)
             if microbe is not None:
                 self._clear_pending(routing)
                 routing.intent = "top_plante"
@@ -1520,22 +1529,73 @@ class ConversationService:
         return self._commit_route(operation, notices)
 
     # What a "details about <name>" message names: the catalog microorganism or, when it is none,
-    # the substance of the substances level; (None, None) when the message is no such request or
-    # the name is neither.
+    # the substance of the substances level or, when it is none either, the vitamin, amino acid,
+    # supplement or mineral with ChEMBL indications; all None when the message is no such request or
+    # the name is none of them.
     def _details_of(
         self, operation: SessionOperation, message: str
-    ) -> tuple[MicrobeDetails | None, SubstanceDetails | None]:
+    ) -> tuple[MicrobeDetails | None, SubstanceDetails | None, ProductIndications | None]:
         name = explicit_details(message)
         if name is None:
-            return None, None
-        microbe = substance = None
+            return None, None, None
+        microbe = substance = product = None
         with operation_budget(self.budget(operation)):
             if self.microbe_details is not None:
                 microbe = self.microbe_details(name)
             if microbe is None and self.substance_details is not None:
                 substance = self.substance_details(name)
+            if microbe is None and substance is None and self.product_indications is not None:
+                product = self.product_indications(name)
         self.store.checkpoint(operation)
-        return microbe, substance
+        return microbe, substance, product
+
+    # ChEMBL's clinical indications (plan 2026-12-22-indicatii-chembl-detalii-substanta.md): the
+    # block's title and label, the molecules the names matched, and each group's diseases.
+    @staticmethod
+    def _indication_lines(indications: ClinicalIndications) -> list[str]:
+        lines = [
+            tr("conversation.chembl_title", version=indications["version"]),
+            tr("conversation.chembl_notice"),
+            tr(
+                "conversation.chembl_entries",
+                entries=", ".join(
+                    f"{entry['name']} ({entry['chemblId']})" for entry in indications["entries"]
+                ),
+            ),
+        ]
+        unlisted = False
+        for group in indications["groups"]:
+            names = []
+            for disease in group["diseases"]:
+                unlisted = unlisted or not disease["catalog"]
+                names.append(disease["name"] if disease["catalog"] else disease["name"] + "*")
+            lines.append(
+                tr(
+                    "conversation.chembl_group_" + group["phase"],
+                    count=len(names),
+                    diseases=", ".join(names),
+                )
+            )
+        if unlisted:
+            lines.append(tr("conversation.chembl_unlisted_note"))
+        return lines
+
+    # A catalog product that is no substance of the substances level: the ChEMBL block first, the
+    # product's card in a second message.
+    def _route_product_indications(
+        self,
+        operation: SessionOperation,
+        details: ProductIndications,
+        notices: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        lines = self._indication_lines(details["indications"])
+        lines += ["", tr("conversation.substance_details_product", name=details["name"])]
+        notices.append(text_message("assistant", "\n".join(lines)))
+        return self._route_herb(
+            operation,
+            MessageClassification(intent="planta", herb_name=details["product"]),
+            notices,
+        )
 
     # What the facts say about an entity, grouped by relation: the other node and how many claims of
     # the books stand for the edge (and against it). `labels` are the (relation, direction) pairs with
@@ -1830,6 +1890,10 @@ class ConversationService:
             "substance_details_links_text",
         )
         lines += self._substance_pair_lines(details)
+        if details["indications"] is not None:
+            lines += ["", *self._indication_lines(details["indications"])]
+        elif not details["indicationsDownloaded"]:
+            lines += ["", tr("conversation.chembl_not_downloaded")]
         if self.top_substance_content is not None:
             with operation_budget(self.budget(operation)):
                 found = self.top_substance_content(MAX_MICROBE_TOP, details["asked"], None)

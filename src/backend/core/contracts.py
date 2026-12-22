@@ -938,6 +938,73 @@ class SubstancePubchem(TypedDict):
     forms: int
 
 
+class ChemblEntry(TypedDict):
+    chemblId: str
+    name: str
+
+
+class ClinicalDisease(TypedDict):
+    name: str
+    # False: no catalog condition has this name, which is ChEMBL's English term.
+    catalog: bool
+
+
+class ClinicalGroup(TypedDict):
+    # approved, post_approval, phase3, phase2, phase1, early or unknown.
+    phase: str
+    diseases: list[ClinicalDisease]
+
+
+class ClinicalIndications(TypedDict):
+    # ChEMBL's clinical indications of one substance or product.
+    version: str
+    # The ChEMBL molecules the names matched.
+    entries: list[ChemblEntry]
+    # Best group first; each disease is in one group.
+    groups: list[ClinicalGroup]
+
+
+class ProductIndications(TypedDict):
+    # The display name of the catalog product, and the name the chat looks its card up by.
+    name: str
+    product: str
+    indications: ClinicalIndications
+
+
+# The indications of the one catalog product a name is; None when there are none to show.
+LookupProductIndications = Callable[[str], "ProductIndications | None"]
+
+
+class ChemblProgress(TypedDict):
+    # indications, molecules or saving.
+    phase: str
+    done: int
+    total: int
+
+
+class ChemblState(TypedDict):
+    # What the database holds of ChEMBL; version None before the first download.
+    version: str | None
+    released: str | None
+    downloadedAt: str | None
+    indications: int
+    molecules: int
+    names: int
+    # The code of the last failed download, cleared by a successful one.
+    error: str | None
+    errorAt: str | None
+    running: bool
+    progress: ChemblProgress | None
+    # downloaded, current or failed: how the last download of this process ended.
+    result: str | None
+
+
+class ManageChembl(Protocol):
+    def state(self) -> ChemblState: ...
+
+    def start(self) -> ChemblState: ...
+
+
 class SubstanceDetails(TypedDict):
     # Everything the database holds about one substance of the substances level, except the products
     # that hold it (the content top lists them, so the sheet and the top never differ).
@@ -963,6 +1030,9 @@ class SubstanceDetails(TypedDict):
     # The one catalog product the name also is (as the chat looks a product up) and its display name.
     product: str | None
     productName: str
+    # ChEMBL's clinical indications; None without any. False before the first download.
+    indications: ClinicalIndications | None
+    indicationsDownloaded: bool
 
 
 # Everything the database holds about one named substance; None when the name is none.

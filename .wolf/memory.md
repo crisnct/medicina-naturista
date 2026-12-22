@@ -7837,3 +7837,78 @@ description: chronological action log per session, consolidated weekly
 | 20:51 | Edited src/frontend/lib/legalContent.ts | "15 December 2026" → "22 December 2026" | ~8 |
 <!-- session:OThjYTJhNmMtYWFkYS00YjdhLThhODktNWEwZjgzN2RiNzA5 -->
 | 2026-12-22T18:51:57.689Z | Added EMA (HMPC monographs and authorised medicines) as the fourth source of the report study check, per the 2026-12-22 plan; raised CONSENT_VERSION to v1.3 and dated the legal pages 22 December 2026 | src/backend/integrations/ema.py,src/backend/ai/study_validation.py,src/backend/persistence/study_cache.py,src/backend/migrations/114_ema_study_cache.sql,src/backend/reporting/studies.py,src/backend/web/main.py,src/backend/core/consent.py,src/frontend/lib/consent.ts,src/frontend/lib/legalContent.ts,src/frontend/components/AdminPage.tsx | ruff and frontend typecheck passed; mypy only pre-existing errors; end-to-end probe passed; tests not run; not deployed |
+
+## Session: 2026-12-22 21:28
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 21:32 | Created src/backend/migrations/115_chembl_indications.sql | — | ~471 |
+| 21:32 | Created src/backend/integrations/chembl.py | — | ~1666 |
+| 21:32 | Created src/backend/ai/chembl_repository.py | — | ~1318 |
+| 21:32 | Created src/backend/ai/chembl_indications.py | — | ~3263 |
+| 21:32 | Created src/backend/ai/chembl_download.py | — | ~1847 |
+| 21:32 | Edited src/backend/ai/conditions.py | modified sources() | ~78 |
+| 21:33 | Edited src/backend/core/contracts.py | modified state() | ~546 |
+| 21:33 | Edited src/backend/core/contracts.py | 5→8 lines | ~85 |
+| 21:33 | Edited src/backend/ai/substance_details.py | added 2 import(s) | ~63 |
+| 21:33 | Edited src/backend/ai/substance_details.py | 3→6 lines | ~97 |
+| 21:33 | Edited src/backend/core/conversation.py | 2→3 lines | ~25 |
+| 21:33 | Edited src/backend/core/conversation.py | 2→4 lines | ~82 |
+| 21:33 | Edited src/backend/core/conversation.py | 2→3 lines | ~12 |
+| 21:33 | Edited src/backend/core/conversation.py | 9→13 lines | ~202 |
+| 21:33 | Edited src/backend/core/conversation.py | modified _details_of() | ~908 |
+| 21:33 | Edited src/backend/core/conversation.py | 2→6 lines | ~99 |
+| 21:33 | Edited src/backend/core/conversation.py | 3→4 lines | ~28 |
+| 21:34 | Edited src/backend/web/dependencies.py | 2→4 lines | ~82 |
+| 21:34 | Edited src/backend/web/dependencies.py | 2→4 lines | ~54 |
+| 21:34 | Edited src/backend/web/dependencies.py | 5→7 lines | ~54 |
+| 21:34 | Edited src/backend/web/main.py | added 2 import(s) | ~50 |
+| 21:34 | Edited src/backend/web/main.py | 2→3 lines | ~12 |
+| 21:34 | Edited src/backend/web/main.py | 2→3 lines | ~50 |
+| 21:34 | Edited src/backend/web/main.py | 2→3 lines | ~42 |
+| 21:34 | Edited src/backend/web/main.py | 5→6 lines | ~63 |
+| 21:34 | Edited src/backend/web/main.py | 7→8 lines | ~60 |
+| 21:34 | Edited src/backend/web/main.py | modified _chembl() | ~247 |
+| 21:34 | Edited src/backend/web/main.py | 2→3 lines | ~38 |
+| 21:35 | Edited src/backend/resources/texts.ro.toml | modified aprobare() | ~372 |
+| 21:35 | Edited src/backend/resources/texts.en.toml | modified Approved() | ~368 |
+| 21:35 | Edited src/backend/resources/texts.ro.toml | expanded (+16 lines) | ~256 |
+| 21:35 | Edited src/backend/resources/texts.en.toml | expanded (+16 lines) | ~252 |
+| 21:35 | Edited src/backend/resources/texts.ro.toml | 2→5 lines | ~80 |
+| 21:35 | Edited src/backend/resources/texts.en.toml | 2→5 lines | ~76 |
+| 21:36 | Created aiWork/chembl-coverage/probe_download.py | — | ~619 |
+| 21:36 | Edited src/frontend/api/types.ts | expanded (+17 lines) | ~186 |
+| 21:36 | Edited src/frontend/api/types.ts | 2→4 lines | ~32 |
+| 21:36 | Edited src/frontend/api/client.ts | expanded (+7 lines) | ~148 |
+| 21:37 | Edited src/frontend/api/client.ts | 2→3 lines | ~18 |
+| 21:37 | Created src/frontend/components/ChemblControl.tsx | — | ~918 |
+| 21:37 | Edited src/frontend/components/AdminPage.tsx | added 1 import(s) | ~38 |
+| 21:37 | Edited src/frontend/components/AdminPage.tsx | inline fix | ~35 |
+| 21:37 | Edited src/frontend/components/AdminPage.tsx | CSS: chembl | ~40 |
+| 21:37 | Edited src/frontend/components/AdminPage.tsx | CSS: id, name | ~37 |
+| 21:37 | Edited src/frontend/components/AdminPage.tsx | 1→2 lines | ~32 |
+| 21:37 | Edited src/frontend/components/ChemblControl.tsx | "admin-button" → "admin-button admin-button" | ~25 |
+| 21:38 | Edited architecture/chatbot-external-connections.drawio | 1→6 lines | ~649 |
+| 21:38 | Edited README.md | expanded (+11 lines) | ~659 |
+| 21:38 | Edited README.md | inline fix | ~48 |
+| 21:38 | Edited README.md | inline fix | ~20 |
+| 21:38 | Edited README.md | 1→2 lines | ~51 |
+| 21:38 | Edited AGENTS.md | modified indications() | ~339 |
+| 21:39 | Created aiWork/chembl-coverage/probe_read.py | — | ~2094 |
+| 21:40 | Edited aiWork/admin-preview/main.tsx | inline fix | ~38 |
+| 21:40 | Edited aiWork/admin-preview/main.tsx | inline fix | ~35 |
+| 21:40 | Edited aiWork/admin-preview/main.tsx | 1→4 lines | ~74 |
+| 21:40 | Edited aiWork/admin-preview/main.tsx | expanded (+10 lines) | ~169 |
+| 21:41 | Edited aiWork/chembl-coverage/probe_read.py | modified answer() | ~146 |
+| 21:42 | Edited aiWork/chembl-coverage/probe_read.py | added 1 import(s) | ~19 |
+| 21:43 | Created aiWork/chembl-coverage/probe_control.py | — | ~647 |
+| 21:44 | Edited aiPlans/2026-12-22-indicatii-chembl-detalii-substanta.md | 2→5 lines | ~106 |
+| 21:53 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~29 |
+| 21:53 | Edited src/frontend/components/ChemblControl.tsx | added 1 import(s) | ~30 |
+| 21:53 | Edited src/frontend/components/ChemblControl.tsx | added optional chaining | ~460 |
+| 21:53 | Edited src/frontend/components/ChemblControl.tsx | inline fix | ~22 |
+| 21:53 | Edited src/frontend/admin.css | 2→5 lines | ~100 |
+| 21:53 | Edited aiWork/admin-preview/main.tsx | inline fix | ~42 |
+| 21:53 | Edited aiWork/admin-preview/main.tsx | 2→2 lines | ~47 |
+<!-- session:Y2QzZDUzMGQtM2ZlMC00Yzc2LTgzZmUtOTVjMDM5ODQzZGFk -->
+| 2026-12-22T19:54:33.160Z | Implemented ChEMBL clinical indications in the substance details (migration 115, download from the ChEMBL admin tab), then added a progress bar with ETA to that tab so a download shows how long is left | src/frontend/components/ChemblControl.tsx,src/frontend/components/LearningControl.tsx,src/frontend/admin.css,src/backend/ai/chembl_indications.py,src/backend/ai/chembl_download.py,src/backend/integrations/chembl.py,src/backend/migrations/115_chembl_indications.sql | ruff and typecheck clean, texts validated, mypy only 2 older errors in build_knowledge.py; progress bar seen on mocked data; tests not run |

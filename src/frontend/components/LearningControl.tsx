@@ -514,7 +514,7 @@ export function currentTask(level: Pick<LearningLevelState, "level" | "phase" | 
 
 // The time left of a counted step, from how fast the page has seen it advance (the build reports
 // no speed for the steps); null until it advanced for a few seconds.
-function useStepEta(key: string, done: number | null, total: number | null): number | null {
+export function useStepEta(key: string, done: number | null, total: number | null): number | null {
   const start = useRef<{ key: string; time: number; done: number } | null>(null);
   if (done === null || total === null) {
     start.current = null;

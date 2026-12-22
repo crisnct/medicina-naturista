@@ -497,6 +497,9 @@ table.levels .level:nth-child(odd):not(:first-child, .level-formula) > th::after
 .study-cache-panel .search-picker input { height: 40px; padding: 0 10px; font-size: 15px; }
 .study-cache-panel .search-picker select { height: auto; padding: 4px; }
 .study-cache-panel .admin-confirm { width: 100%; margin: 0; }
+.study-cache-panel .chembl-progress { align-self: stretch; margin: 0; }
+.chembl-progress .learning-progress { height: 10px; margin: 8px 0 6px; background: #fff; }
+.chembl-progress-figures { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
 
 /* "Vizualizare graf" of the facts' row. */
 .graph-export { width: min(640px, calc(100vw - 32px)); }

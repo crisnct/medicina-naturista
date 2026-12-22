@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-22T18:51:34.914Z
-> Files: 1366 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-22T19:53:31.231Z
+> Files: 1375 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -11,11 +11,11 @@
 
 - `_gpu_probe.html` (~226 tok)
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~16862 tok)
+- `AGENTS.md` — AGENTS.md (~17162 tok)
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~6707 tok)
 - `pyproject.toml` — " = ["E402"] (~1115 tok)
-- `README.md` — Project documentation (~88613 tok)
+- `README.md` — Project documentation (~89285 tok)
 - `requirements-kge.txt` — The learned link prediction of the links level (KGE, plan 2026-11-27 6.6), installed in its own (~154 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
 
@@ -294,7 +294,7 @@
 - `2026-12-21-detalii-despre-substanta.md` — Plan: "Detalii despre <substanta activa>" in chat (~6301 tok)
 - `2026-12-21-note-pe-activitati-substante.md` — Plan: nota (1-10) langa fiecare activitate a unei substante (~4310 tok)
 - `2026-12-21-top-substante-active-pe-categorii.md` — Plan: "Top 100 substante active" intreaba categoria de produse (~5217 tok)
-- `2026-12-22-indicatii-chembl-detalii-substanta.md` — Plan: indicatiile clinice din ChEMBL in "Detalii despre <substanta>" (~6244 tok)
+- `2026-12-22-indicatii-chembl-detalii-substanta.md` — Plan: indicatiile clinice din ChEMBL in "Detalii despre <substanta>" (~6299 tok)
 - `2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md` — Plan: Qwen 3.6 35B-A3B prin llama.cpp, ca model pentru rapoarte, cu 2 cereri in paralel (~5865 tok)
 - `2026-12-22-pool-de-invatare-atentionari-export-graf.md` — Plan: "Pool de învățare", atentionarile ca item de pool, "Exportă graf" (~5508 tok)
 - `2026-12-22-validare-clinicaltrials-gov-produse-raport.md` — Plan: a treia sursa de studii pentru uz_intern / uz_extern - ClinicalTrials.gov (~6993 tok)
@@ -492,7 +492,7 @@
 ## aiWork/admin-preview/
 
 - `index.html` — Admin preview (~79 tok)
-- `main.tsx` — Preview of the real administration page with a mocked API (no backend, no database, no agent). (~3309 tok)
+- `main.tsx` — Preview of the real administration page with a mocked API (no backend, no database, no agent). (~3548 tok)
 - `vite.config.ts` — Declares frontend (~257 tok)
 
 ## aiWork/catalog-review/
@@ -516,7 +516,10 @@
 
 - `db_peek.py` — Read-only look at the tables the ChEMBL coverage measure needs. Run from the repository root. (~293 tok)
 - `measure.py` — How many substances, products and product-condition pairs ChEMBL's indication table reaches (read on (~4474 tok)
+- `probe_control.py` — The download's thread, lock, failure path and the two routes' refusal, on `medicina_chembl` (~647 tok)
 - `probe_details.py` — What ChEMBL's indications would add to "Detalii despre <substanta>" (read only, from the cache of me (~1725 tok)
+- `probe_download.py` — Applies every migration to a throwaway database and runs the application's ChEMBL download into it. (~619 tok)
+- `probe_read.py` — What the chat answers with the downloaded ChEMBL data. Read only for the application's database: the (~2149 tok)
 
 ## aiWork/classifier-bench/
 
@@ -1326,7 +1329,7 @@
 
 ## architecture/
 
-- `chatbot-external-connections.drawio` (~49343 tok)
+- `chatbot-external-connections.drawio` (~49972 tok)
 - `facts-and-graph.drawio` (~9239 tok)
 - `final-report-generation.drawio` — Declares copy (~52582 tok)
 - `fragment-search-and-scoring.drawio` (~45630 tok)
@@ -1353,12 +1356,15 @@
 
 ## src/backend/ai/
 
+- `chembl_download.py` — The download of ChEMBL's indications, started from the Administration page (plan 2026-12-22-indicati (~1847 tok)
+- `chembl_indications.py` — ChEMBL's clinical indications (plan 2026-12-22-indicatii-chembl-detalii-substanta.md): the cleaning (~3263 tok)
+- `chembl_repository.py` — The stored indications of ChEMBL (migration 115): replaced as a whole by a download, read by name. (~1318 tok)
 - `classifier_model.py` — The local classifier model (message classification and condition identification) is in Ollama (~992 tok)
 - `client.py` — Sequential whole-fragment report batches through the selected AI provider. (~22118 tok)
 - `cloud_cost.py` — What a paid request to the cloud model costs (plan 2026-12-18-cost-deepseek-l8-l9.md, C2). (~1014 tok)
 - `condition_ai.py` — Identification of the condition a message names when the dictionary does not (~3564 tok)
 - `condition_repository.py` — Ordered PostgreSQL condition snapshots shared by retrieval and indexing. (~1579 tok)
-- `conditions.py` — Medical-condition matching over an ordered PostgreSQL catalog snapshot. (~4072 tok)
+- `conditions.py` — Medical-condition matching over an ordered PostgreSQL catalog snapshot. (~5902 tok)
 - `effort.py` — Map the user-selected report effort to each provider's own reasoning parameter. (~264 tok)
 - `embedding_model.py` — Embedding model profiles and the two clients of the one local model, Qwen3-Embedding-4B, (~3846 tok)
 - `english_inflections.py` — Catalog-scoped British English noun forms from the bundled Hunspell dictionary. (~970 tok)
@@ -1465,7 +1471,7 @@
 - `study_terms.py` — The names a study search uses: only English and Latin ones go to Europe PMC, PubMed and (~2782 tok)
 - `study_validation.py` — The report's study check (plans 2026-12-09, 2026-12-10, 2026-12-22): for each product of (~13609 tok)
 - `substance_activity_grades.py` — The grade (1-10) beside each activity of a substance (plan 2026-12-21-note-pe-activitati-substante). (~938 tok)
-- `substance_details.py` — What the database holds about one bioactive substance (plan 2026-12-21-detalii-despre-substanta.md). (~3151 tok)
+- `substance_details.py` — What the database holds about one bioactive substance (plan 2026-12-21-detalii-despre-substanta.md). (~3274 tok)
 - `substance_microbe_repository.py` — The microbes level's storage (migration 100): the tables of a run and the readers of the (~6318 tok)
 - `substance_microbe_view.py` — What the chat shows of the published microbes run (plan 2026-12-18): the panel of every bioactive (~5136 tok)
 - `substance_microbes.py` — The microbes level of the learning: the microorganisms a model says each published bioactive (~4859 tok)
@@ -1535,8 +1541,8 @@
 
 - `admin_notices.py` — Messages the application writes for the admin on its own initiative (plan 2026-11-27, 8.3). (~1557 tok)
 - `consent.py` — Version of the terms and privacy text the consent screen shows, and the proof of each consent. (~185 tok)
-- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~10051 tok)
-- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~35814 tok)
+- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~10624 tok)
+- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~36697 tok)
 - `errors.py` — Stable, non-sensitive application failures translated at the HTTP boundary. (~379 tok)
 - `excerpts.py` — The excerpt of a fragment shown outside the full source scope (plan 2026-12-13, A2). (~1995 tok)
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
@@ -1562,6 +1568,7 @@
 
 ## src/backend/integrations/
 
+- `chembl.py` — ChEMBL's REST API (plan 2026-12-22-indicatii-chembl-detalii-substanta.md): the database's version, t (~1666 tok)
 - `clinical_trials.py` — ClinicalTrials.gov's API v2: the trials of a product for a condition that have evidence, posted (~3901 tok)
 - `ema.py` — EMA's public data: the list of the herbal substances its committee (HMPC) assessed, with their (~3144 tok)
 - `europe_pmc.py` — Europe PMC's REST API: paged search and the full text of open access articles. (~2044 tok)
@@ -1641,6 +1648,7 @@
 - `111_learning_level_names.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~5063 tok)
 - `113_clinical_trials_study_cache.sql` — ClinicalTrials.gov as the study check's third source (plan 2026-12-22). A search keeps the trials (~219 tok)
 - `114_ema_study_cache.sql` — EMA as the study check's fourth source (plan 2026-12-22). A search keeps the EMA documents of the (~300 tok)
+- `115_chembl_indications.sql` — ChEMBL's clinical indications (plan 2026-12-22-indicatii-chembl-detalii-substanta.md): the whole (~471 tok)
 
 ## src/backend/persistence/
 
@@ -1661,19 +1669,19 @@
 ## src/backend/resources/
 
 - `knowledge_node_kinds.ro.txt` — What the names the catalog does not hold are in the graph of level 3 (plan 2026-12-14, 4.1): (~2055 tok)
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~36598 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~37477 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~37248 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~38138 tok)
 
 ## src/backend/web/
 
 - `access_logs.py` — Keep personal data out of the access log: no client address and no owner query string. (~238 tok)
-- `dependencies.py` — Injectable boundaries; constructing these objects performs no infrastructure I/O. (~1438 tok)
-- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~31616 tok)
+- `dependencies.py` — Injectable boundaries; constructing these objects performs no infrastructure I/O. (~1533 tok)
+- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~31965 tok)
 - `texts.py` — Bootstrap public copy in the original Vite HTML; assets retain normal static serving. (~558 tok)
 
 ## src/frontend/
 
-- `admin.css` — Styles: 107 rules, 9 vars (~8673 tok)
+- `admin.css` — Styles: 107 rules, 9 vars (~8754 tok)
 - `App.test.tsx` — capacityMessage (~1534 tok)
 - `App.tsx` — App (~2444 tok)
 - `index.html` — __APP_TITLE__ (~135 tok)
@@ -1686,17 +1694,18 @@
 ## src/frontend/api/
 
 - `client.test.ts` — Declares lockRequest (~1287 tok)
-- `client.ts` — API routes: GET (1 endpoints) (~8133 tok)
-- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~11534 tok)
+- `client.ts` — API routes: GET (1 endpoints) (~8262 tok)
+- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~11739 tok)
 
 ## src/frontend/components/
 
 - `AccessControl.tsx` — USERS_KEY — renders form (~2665 tok)
 - `AdminCard.tsx` — One card of the administration page: the title row, what sits at its end, and a tool's content. (~226 tok)
-- `AdminPage.tsx` — TAB_KEY (~2442 tok)
+- `AdminPage.tsx` — TAB_KEY (~2534 tok)
 - `AdminSection.tsx` — Whether the viewer is the administrator: the server sends these only to them. (~951 tok)
 - `CategoryFilterPanel.tsx` — SIGNAL_OPTIONS (~2502 tok)
 - `ChatHistory.tsx` — ChatHistory (~966 tok)
+- `ChemblControl.tsx` — KEY (~1362 tok)
 - `Composer.tsx` — MAX_CHAT_CHARS — renders form (~1431 tok)
 - `FirstVisitNotice.tsx` — MEDICAL_POINTS — renders modal (~1946 tok)
 - `FragmentsPanel.test.tsx` (~310 tok)
@@ -1719,7 +1728,7 @@
 - `HostUsage.tsx` — gigabytes (~820 tok)
 - `KnowledgeLevelPanel.tsx` — KIND_LABELS (~5474 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)
-- `LearningControl.tsx` — STATUS_LABELS (~9573 tok)
+- `LearningControl.tsx` — STATUS_LABELS (~9575 tok)
 - `LearningLevels.tsx` — RANKINGS — renders form (~6338 tok)
 - `LearningNoticeBanner.tsx` — What a level (or the formula's job) does, in the assistant's words; null for an unknown number. (~2089 tok)
 - `LearningPool.tsx` — QuestionDialog — renders modal (~7281 tok)

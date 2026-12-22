@@ -755,6 +755,23 @@ export interface StudyCacheState {
   articles: number;
 }
 
+// What the database holds of ChEMBL and, while it runs, the download's progress.
+export interface ChemblState {
+  version: string | null;
+  released: string | null;
+  downloadedAt: string | null;
+  indications: number;
+  molecules: number;
+  names: number;
+  // The code of the last failed download, cleared by a successful one.
+  error: string | null;
+  errorAt: string | null;
+  running: boolean;
+  progress: { phase: "indications" | "molecules" | "saving"; done: number; total: number } | null;
+  // How the last download of the running application ended.
+  result: "downloaded" | "current" | "failed" | null;
+}
+
 export interface StudyProgress {
   phase: "starting" | "searching" | "analyzing";
   done: number;
@@ -819,6 +836,8 @@ export interface LocalModelsState {
   canLearn?: boolean;
   // Admin: the administration page has the studies cache tab.
   canClearCache?: boolean;
+  // Admin: the administration page has the ChEMBL tab.
+  canLoadChembl?: boolean;
   // Admin: the administration page has the users' access tab, whether or not the learning is available.
   canManageAccess?: boolean;
   canAddSources?: boolean;

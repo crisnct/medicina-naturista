@@ -169,6 +169,22 @@ cache_source_europe_pmc = "Europe PMC"
 cache_source_pubmed = "NCBI PubMed"
 cache_source_clinicaltrials = "ClinicalTrials.gov"
 cache_source_ema = "EMA"
+chembl_tab = "ChEMBL"
+# Parameters: downloaded, indications, molecules, released, version
+chembl_state = "{version} din {released}, descărcat la {downloaded}: {indications} indicații, {molecules} molecule."
+chembl_state_empty = "Datele din ChEMBL nu au fost descărcate."
+chembl_download = "Descarcă din ChEMBL"
+chembl_progress_starting = "Se citește versiunea ChEMBL…"
+# Parameters: done, total
+chembl_progress_indications = "Indicații citite: {done} din {total}"
+# Parameters: done, total
+chembl_progress_molecules = "Molecule citite: {done} din {total}"
+chembl_progress_saving = "Se scriu datele în baza de date…"
+chembl_result_downloaded = "Datele au fost descărcate."
+chembl_result_current = "Aveți deja versiunea aceasta; nu s-a descărcat nimic."
+# Parameters: code, when
+chembl_last_error = "Descărcarea din {when} a eșuat ({code}); datele de dinainte au rămas neschimbate."
+chembl_failed = "Cererea pentru ChEMBL nu a reușit."
 # Parameters: searches, articles
 cache_summary = "Salvate: {searches} căutări și {articles} articole."
 cache_empty = "Cache-ul este gol."
@@ -1753,6 +1769,27 @@ substance_details_spellings = "Stocată în bază sub mai multe scrieri, unite a
 substance_details_other_names = "Alte nume verificate: {names}"
 # Parameters: name
 substance_details_product = "Există și produsul de catalog „{name}”; fișa lui este în mesajul următor."
+# Parameters: version
+chembl_title = "### Indicații clinice ({version})"
+chembl_notice = "Date din ChEMBL (EMBL-EBI), licența CC BY-SA 3.0. „Aprobată” vine din prospecte și clasificări de medicamente și poate fi și o utilizare de diagnostic; „studiată” înseamnă că există un studiu clinic înregistrat în acea fază, nu că a avut rezultat. Nu este o recomandare."
+# Parameters: entries
+chembl_entries = "Intrări ChEMBL: {entries}"
+# Parameters: count, diseases
+chembl_group_approved = "- Aprobată ({count}): {diseases}"
+# Parameters: count, diseases
+chembl_group_post_approval = "- Studiu după aprobare ({count}): {diseases}"
+# Parameters: count, diseases
+chembl_group_phase3 = "- Studiată, faza 3 ({count}): {diseases}"
+# Parameters: count, diseases
+chembl_group_phase2 = "- Studiată, faza 2 ({count}): {diseases}"
+# Parameters: count, diseases
+chembl_group_phase1 = "- Studiată, faza 1 ({count}): {diseases}"
+# Parameters: count, diseases
+chembl_group_early = "- Faza timpurie ({count}): {diseases}"
+# Parameters: count, diseases
+chembl_group_unknown = "- Fază necunoscută ({count}): {diseases}"
+chembl_unlisted_note = "* fără afecțiune cu acest nume în catalog; numele este cel din ChEMBL."
+chembl_not_downloaded = "Indicațiile ChEMBL nu au fost descărcate (Administrare, tabul ChEMBL)."
 # Parameters: cid, forms, scope, weight
 substance_details_pubchem = "- PubChem{scope}: CID {cid} · masă molară {weight} g/mol · alte forme ale aceleiași structuri: {forms}"
 # Parameters: scope
@@ -1935,6 +1972,9 @@ resource_decision_not_expected = "Raportul nu mai așteaptă o decizie despre me
 study_skip_not_expected = "Raportul nu mai verifică studii."
 study_cache_forbidden = "Doar administratorul poate vedea și goli cache-ul studiilor."
 study_cache_unavailable = "Cache-ul studiilor nu este disponibil. Încercați din nou."
+chembl_forbidden = "Doar administratorul poate vedea și descărca datele ChEMBL."
+chembl_unavailable = "Datele ChEMBL nu sunt disponibile. Încercați din nou."
+chembl_running = "Descărcarea din ChEMBL rulează deja."
 vllm_start_failed = "Modelul AI nu a putut porni. Este posibil ca placa grafică să fie folosită de alt program. Încercați din nou sau alegeți alt model."
 vllm_stop_failed = "Modelul AI anterior nu a putut fi oprit, așa că modelul nou nu a fost pornit. Încercați din nou."
 vllm_warmup_timeout = "Modelul AI nu a fost gata la timp. Încercați din nou sau alegeți alt model."

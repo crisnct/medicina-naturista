@@ -181,6 +181,33 @@ export const TEXT_PARAMETERS = {
   "interface.cache_source_pubmed": [],
   "interface.cache_source_clinicaltrials": [],
   "interface.cache_source_ema": [],
+  "interface.chembl_tab": [],
+  "interface.chembl_state": [
+    "downloaded",
+    "indications",
+    "molecules",
+    "released",
+    "version"
+  ],
+  "interface.chembl_state_empty": [],
+  "interface.chembl_download": [],
+  "interface.chembl_progress_starting": [],
+  "interface.chembl_progress_indications": [
+    "done",
+    "total"
+  ],
+  "interface.chembl_progress_molecules": [
+    "done",
+    "total"
+  ],
+  "interface.chembl_progress_saving": [],
+  "interface.chembl_result_downloaded": [],
+  "interface.chembl_result_current": [],
+  "interface.chembl_last_error": [
+    "code",
+    "when"
+  ],
+  "interface.chembl_failed": [],
   "interface.cache_summary": [
     "articles",
     "searches"

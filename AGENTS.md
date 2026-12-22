@@ -484,6 +484,17 @@ aliases for the Windows lock.
   effect in a line of their own) and last the products that hold it, as `list_substance_content_top` lists them. A name that is
   also a catalog product gets the product's card in a second message. It reads only: no migration, no level aged.
   `ai/node_details.py` holds the facts' and links' reads both details share.
+- ChEMBL's clinical indications (plan 2026-12-22-indicatii-chembl-detalii-substanta.md, migration `115`): the
+  "ChEMBL" tab of the administration page (`ai/chembl_download.py`, client `integrations/chembl.py`, routes
+  `/api/admin/chembl…`, admin only) downloads the whole `drug_indication` table and the molecules' names on a
+  thread of the web process, not in the learning pool, one at a time by a database advisory lock, and replaces
+  the four `chembl_*` tables in one transaction; only ChEMBL's identifiers leave the machine. It asks no model,
+  belongs to no level and ages none. "Detalii despre <substanta>" reads them (`ai/chembl_indications.py`,
+  matched by name at read time): in a substance's sheet, and, for a product of `PRODUCT_CATEGORIES` that is no
+  substance, in a message before its card (`ConversationService._route_product_indications`). Phase 4 counts
+  as approved only with a DailyMed, ATC, EMA or FDA reference. Trade names and research codes are never
+  names. It is not a source of the study check (the user's decision: it found 2 of 82 report pairs). The data
+  is CC BY-SA 3.0: the block names it, and none of it goes into tracked files, not even as examples.
 - Second pass of the microbes level and the antimicrobial formula (plan 2026-12-18-formula-antimicrobiana.md, migration `105`):
   after the substances, the same run asks `KNOWLEDGE_MICROBES_MODEL` for each catalog bacterium, fungus and virus (25 per
   request, `id=1 | Staphylococcus aureus (bacterium)`, prompt `ai/prompts/microbe_substances_system.md`) which natural

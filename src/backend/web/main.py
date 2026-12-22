@@ -29,6 +29,8 @@ from pydantic import (
 from starlette.requests import ClientDisconnect
 
 from backend.ai import classifier_model
+from backend.ai.chembl_download import ChemblDownload
+from backend.ai.chembl_indications import product_indications
 from backend.ai.client import create_report_clients
 from backend.ai.condition_ai import identify_conditions
 from backend.ai.db import get_pool
@@ -113,6 +115,7 @@ from backend.core.contracts import (
     ControlLearning,
     HerbSafetyPage,
     KnowledgeKind,
+    ManageChembl,
     ManageStudyCache,
     ReportEffort,
     ReportModel,
@@ -936,6 +939,7 @@ def _conversation(
         research_microbe_formula=deps.research_microbe_formula or microbe_formula,
         microbe_details=deps.microbe_details or microbe_details,
         substance_details=deps.substance_details or substance_details,
+        product_indications=deps.product_indications or product_indications,
         product_composition=deps.product_composition or product_composition,
         report_herb_safety=deps.report_herb_safety
         or partial(load_report_herb_safety, settings=deps.settings),
@@ -1054,6 +1058,7 @@ def get_local_models(request: Request):
     # canLearn shows the admin the multilevel learning card of the administration page.
     can_learn = owner and deps.learning is not None
     can_clear_cache = owner and deps.study_cache is not None
+    can_load_chembl = owner and deps.chembl is not None
     # The users' access tab does not depend on the learning or on the local models.
     can_manage_access = owner and deps.access_codes is not None
     can_add_sources = owner and deps.ingestion is not None
@@ -1071,6 +1076,7 @@ def get_local_models(request: Request):
             "canUnload": False,
             "canLearn": can_learn,
             "canClearCache": can_clear_cache,
+            "canLoadChembl": can_load_chembl,
             "canManageAccess": can_manage_access,
             "canAddSources": can_add_sources,
         }
@@ -1093,6 +1099,7 @@ def get_local_models(request: Request):
         "canUnload": owner and isinstance(deps.model_runtime, VllmRuntime),
         "canLearn": can_learn,
         "canClearCache": can_clear_cache,
+        "canLoadChembl": can_load_chembl,
         "canManageAccess": can_manage_access,
         "canAddSources": can_add_sources,
     }
@@ -1384,6 +1391,28 @@ def post_study_cache_clear(
     cache = _study_cache(request)
     cache.clear(payload.conditionId, source)
     return cache.state(language, source)
+
+
+# The indications of ChEMBL (plan 2026-12-22): what is stored, and the button that downloads them;
+# the admin's alone.
+def _chembl(request: Request) -> ManageChembl:
+    if not getattr(request.state, "owner_authorized", False):
+        raise ApplicationError("MODEL_FORBIDDEN", tr("errors.chembl_forbidden"), 403)
+    chembl = _deps(request).chembl
+    if chembl is None:
+        raise ApplicationError("CHEMBL_UNAVAILABLE", tr("errors.chembl_unavailable"), 503)
+    return chembl
+
+
+@router.get("/api/admin/chembl")
+def get_chembl(request: Request):
+    return _chembl(request).state()
+
+
+# Answers at once; the download goes on by itself.
+@router.post("/api/admin/chembl/download")
+def post_chembl_download(request: Request):
+    return _chembl(request).start()
 
 
 # The application's own messages for the admin (plan 2026-11-27, 8.3), in the interface language.
@@ -2402,6 +2431,7 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
                     else None,
                     report_ranking=load_report_ranking,
                     study_cache=PostgresStudyCache(get_pool),
+                    chembl=ChemblDownload(cfg.database_url, get_pool),
                     access_codes=AccessCodes(
                         cfg.owner_key, PostgresAccessUserRepository(cfg.database_url)
                     ),

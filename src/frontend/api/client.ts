@@ -4,6 +4,7 @@ import type {
   AccessStatus,
   AccessUsers,
   CategoriesResponse,
+  ChemblState,
   ClassificationResponse,
   ConditionResponse,
   EmbeddingModelStatus,
@@ -338,6 +339,13 @@ export const api = {
   }),
   clearStudyCache: (language: string, source: StudySource, conditionId: number | null) => request<StudyCacheState>(`/api/study-cache/clear?language=${encodeURIComponent(language)}&source=${source}`, {
     method: "POST", body: JSON.stringify({ conditionId }), signal: AbortSignal.timeout(30000),
+  }),
+  // The admin's ChEMBL data: what is stored, and its download, which goes on after the answer.
+  getChembl: (signal?: AbortSignal) => request<ChemblState>("/api/admin/chembl", {
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
+  }),
+  downloadChembl: () => request<ChemblState>("/api/admin/chembl/download", {
+    method: "POST", signal: AbortSignal.timeout(30000),
   }),
   // The admin's unload of one model from the window; answers the window's fresh state.
   unloadLocalModel: (runtime: LocalModelRuntime, id: string) => request<LocalModelsState>("/api/local-models/unload", {
