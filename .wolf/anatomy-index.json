@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-22T07:24:30.255Z",
-    "fileCount": 1320,
+    "lastScanned": "2026-12-22T08:07:42.814Z",
+    "fileCount": 1326,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "8a7448b0600dcd69e0257816a5cf9232187997264d30f4288e345ffc12fe197c",
-    "storeUpdatedAt": "2026-12-22T07:24:30.271Z",
-    "rootHash": "9a8f19201aa125a1"
+    "renderedHash": "978b8c4affba2a64eca25dcf9f3205b02b227dd26c7c37c5afd9c53b2c9b8e8c",
+    "storeUpdatedAt": "2026-12-22T08:07:42.829Z",
+    "rootHash": "e59c7b5148b75802"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -369,222 +369,222 @@
     },
     "src/backend/web/main.py": {
       "description": "FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits.",
-      "tokens": 31176,
-      "hash": "1af8c840a2256aa9",
-      "size": 109118,
-      "mtimeMs": 1797922885684.17,
-      "updatedAt": "2026-12-22T07:01:25.938Z",
+      "tokens": 31314,
+      "hash": "7fd234b94e9a5cdd",
+      "size": 109602,
+      "mtimeMs": 1797926449491.7412,
+      "updatedAt": "2026-12-22T08:00:49.746Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_embed_base",
           "kind": "fn",
-          "startLine": 217,
-          "endLine": 223,
+          "startLine": 218,
+          "endLine": 224,
           "tokens": 66
         },
         {
           "name": "owner_only_message",
           "kind": "fn",
-          "startLine": 224,
-          "endLine": 231,
+          "startLine": 225,
+          "endLine": 232,
           "tokens": 37
         },
         {
           "name": "application_texts",
           "kind": "fn",
-          "startLine": 232,
-          "endLine": 237,
+          "startLine": 233,
+          "endLine": 238,
           "tokens": 76
         },
         {
           "name": "localized_source_label",
           "kind": "fn",
-          "startLine": 238,
-          "endLine": 250,
+          "startLine": 239,
+          "endLine": 251,
           "tokens": 125
         },
         {
           "name": "_category_node_payload",
           "kind": "fn",
-          "startLine": 251,
-          "endLine": 262,
+          "startLine": 252,
+          "endLine": 263,
           "tokens": 117
         },
         {
           "name": "SignalsPayload",
           "kind": "class",
-          "startLine": 263,
-          "endLine": 292,
+          "startLine": 264,
+          "endLine": 293,
           "tokens": 254
         },
         {
           "name": "MessageRequest",
           "kind": "class",
-          "startLine": 293,
-          "endLine": 301,
+          "startLine": 294,
+          "endLine": 302,
           "tokens": 128
         },
         {
           "name": "LocalModelUnloadRequest",
           "kind": "class",
-          "startLine": 302,
-          "endLine": 314,
+          "startLine": 303,
+          "endLine": 315,
           "tokens": 188
         },
         {
           "name": "LearningPoolRequest",
           "kind": "class",
-          "startLine": 315,
-          "endLine": 331,
+          "startLine": 316,
+          "endLine": 332,
           "tokens": 200
         },
         {
           "name": "LearningOrderRequest",
           "kind": "class",
-          "startLine": 332,
-          "endLine": 336,
+          "startLine": 333,
+          "endLine": 337,
           "tokens": 38
         },
         {
           "name": "LearningRemoveRequest",
           "kind": "class",
-          "startLine": 337,
-          "endLine": 349,
+          "startLine": 338,
+          "endLine": 350,
           "tokens": 145
         },
         {
           "name": "GenerateRequest",
           "kind": "class",
-          "startLine": 350,
-          "endLine": 364,
+          "startLine": 351,
+          "endLine": 365,
           "tokens": 246
         },
         {
           "name": "AIActivityResponse",
           "kind": "class",
-          "startLine": 365,
-          "endLine": 373,
+          "startLine": 366,
+          "endLine": 374,
           "tokens": 122
         },
         {
           "name": "ReportDurationEstimateResponse",
           "kind": "class",
-          "startLine": 374,
-          "endLine": 381,
+          "startLine": 375,
+          "endLine": 382,
           "tokens": 74
         },
         {
           "name": "ReportOutputRecommendationResponse",
           "kind": "class",
-          "startLine": 382,
-          "endLine": 389,
+          "startLine": 383,
+          "endLine": 390,
           "tokens": 90
         },
         {
           "name": "ReportBatchEstimateResponse",
           "kind": "class",
-          "startLine": 390,
-          "endLine": 398,
+          "startLine": 391,
+          "endLine": 399,
           "tokens": 89
         },
         {
           "name": "ReportBatchPreviewResponse",
           "kind": "class",
-          "startLine": 399,
-          "endLine": 410,
+          "startLine": 400,
+          "endLine": 411,
           "tokens": 153
         },
         {
           "name": "ResourceCheckResponse",
           "kind": "class",
-          "startLine": 411,
-          "endLine": 423,
+          "startLine": 412,
+          "endLine": 424,
           "tokens": 120
         },
         {
           "name": "ResourceDecisionPayload",
           "kind": "class",
-          "startLine": 424,
-          "endLine": 428,
+          "startLine": 425,
+          "endLine": 429,
           "tokens": 50
         },
         {
           "name": "StudyProgressResponse",
           "kind": "class",
-          "startLine": 429,
-          "endLine": 436,
+          "startLine": 430,
+          "endLine": 437,
           "tokens": 86
         },
         {
           "name": "StudyCacheClearRequest",
           "kind": "class",
-          "startLine": 437,
-          "endLine": 442,
+          "startLine": 438,
+          "endLine": 443,
           "tokens": 47
         },
         {
           "name": "GenerateResponse",
           "kind": "class",
-          "startLine": 443,
-          "endLine": 482,
+          "startLine": 444,
+          "endLine": 483,
           "tokens": 430
         },
         {
           "name": "_deps",
           "kind": "fn",
-          "startLine": 483,
-          "endLine": 486,
+          "startLine": 484,
+          "endLine": 487,
           "tokens": 26
         },
         {
           "name": "_identity",
           "kind": "fn",
-          "startLine": 487,
-          "endLine": 498,
+          "startLine": 488,
+          "endLine": 499,
           "tokens": 135
         },
         {
           "name": "_current",
           "kind": "fn",
-          "startLine": 499,
-          "endLine": 513,
+          "startLine": 500,
+          "endLine": 514,
           "tokens": 198
         },
         {
           "name": "_consented",
           "kind": "fn",
-          "startLine": 514,
-          "endLine": 517,
+          "startLine": 515,
+          "endLine": 518,
           "tokens": 27
         },
         {
           "name": "ConsentRequest",
           "kind": "class",
-          "startLine": 518,
-          "endLine": 530,
+          "startLine": 519,
+          "endLine": 531,
           "tokens": 197
         },
         {
           "name": "post_consent",
           "kind": "fn",
-          "startLine": 531,
-          "endLine": 549,
+          "startLine": 532,
+          "endLine": 550,
           "tokens": 260
         },
         {
           "name": "change_language",
           "kind": "fn",
-          "startLine": 550,
-          "endLine": 555,
+          "startLine": 551,
+          "endLine": 556,
           "tokens": 53
         },
         {
           "name": "_client_ip",
           "kind": "fn",
-          "startLine": 556,
-          "endLine": 2685,
-          "tokens": 24445
+          "startLine": 557,
+          "endLine": 2693,
+          "tokens": 24559
         }
       ]
     },
@@ -884,11 +884,11 @@
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 86227,
-      "hash": "4cc20cb5c25781ed",
-      "size": 347005,
-      "mtimeMs": 1797924244114.6106,
-      "updatedAt": "2026-12-22T07:24:05.315Z",
+      "tokens": 86535,
+      "hash": "ec45a8aef2de383b",
+      "size": 348238,
+      "mtimeMs": 1797926850674.1099,
+      "updatedAt": "2026-12-22T08:07:31.253Z",
       "source": "hook"
     },
     "src/frontend/components/GeneratePanel.tsx": {
@@ -980,11 +980,11 @@
     },
     "src/backend/resources/texts.ro.toml": {
       "description": "Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română.",
-      "tokens": 35506,
-      "hash": "8345075c5d4500b9",
-      "size": 136904,
-      "mtimeMs": 1797923924308.016,
-      "updatedAt": "2026-12-22T07:18:45.160Z",
+      "tokens": 35995,
+      "hash": "bec6be679e2c5aec",
+      "size": 138784,
+      "mtimeMs": 1797926690218.4956,
+      "updatedAt": "2026-12-22T08:04:51.094Z",
       "source": "hook"
     },
     "src/frontend/components/Composer.tsx": {
@@ -3125,88 +3125,88 @@
     },
     "src/frontend/api/client.ts": {
       "description": "API routes: GET (1 endpoints)",
-      "tokens": 7707,
-      "hash": "10f6604463507556",
-      "size": 26976,
-      "mtimeMs": 1797922884276.6426,
-      "updatedAt": "2026-12-22T07:01:24.523Z",
+      "tokens": 7920,
+      "hash": "9d1263b8baf8de34",
+      "size": 27721,
+      "mtimeMs": 1797926507432.0244,
+      "updatedAt": "2026-12-22T08:01:47.690Z",
       "source": "hook",
       "symbols": [
         {
           "name": "getTabId",
           "kind": "fn",
-          "startLine": 59,
-          "endLine": 62,
+          "startLine": 61,
+          "endLine": 64,
           "tokens": 14
         },
         {
           "name": "ApiError",
           "kind": "class",
-          "startLine": 63,
-          "endLine": 73,
+          "startLine": 65,
+          "endLine": 75,
           "tokens": 115
         },
         {
           "name": "onAccessRequired",
           "kind": "fn",
-          "startLine": 74,
-          "endLine": 82,
+          "startLine": 76,
+          "endLine": 84,
           "tokens": 102
         },
         {
           "name": "onConsentRequired",
           "kind": "fn",
-          "startLine": 83,
-          "endLine": 88,
+          "startLine": 85,
+          "endLine": 90,
           "tokens": 75
         },
         {
           "name": "forgetSession",
           "kind": "fn",
-          "startLine": 89,
-          "endLine": 100,
+          "startLine": 91,
+          "endLine": 102,
           "tokens": 172
         },
         {
           "name": "herbImageUrl",
           "kind": "fn",
-          "startLine": 101,
-          "endLine": 106,
+          "startLine": 103,
+          "endLine": 108,
           "tokens": 41
         },
         {
           "name": "request",
           "kind": "fn",
-          "startLine": 107,
-          "endLine": 141,
+          "startLine": 109,
+          "endLine": 143,
           "tokens": 436
         },
         {
           "name": "changeAccess",
           "kind": "fn",
-          "startLine": 142,
-          "endLine": 152,
+          "startLine": 144,
+          "endLine": 154,
           "tokens": 147
         },
         {
           "name": "changeSources",
           "kind": "fn",
-          "startLine": 153,
-          "endLine": 447,
-          "tokens": 5623
+          "startLine": 155,
+          "endLine": 460,
+          "tokens": 5821
         },
         {
           "name": "errorMessage",
           "kind": "fn",
-          "startLine": 448,
-          "endLine": 465,
+          "startLine": 461,
+          "endLine": 478,
           "tokens": 346
         },
         {
           "name": "isSessionUnavailable",
           "kind": "fn",
-          "startLine": 466,
-          "endLine": 471,
+          "startLine": 479,
+          "endLine": 484,
           "tokens": 60
         }
       ]
@@ -3986,11 +3986,11 @@
     },
     "src/backend/core/text_contract.py": {
       "description": "Generated key/parameter contract. Regenerate with scripts.manage_texts --generate.",
-      "tokens": 23511,
-      "hash": "68e5c2bb6445b8b4",
-      "size": 82287,
-      "mtimeMs": 1797863331946.322,
-      "updatedAt": "2026-12-21T14:28:52.198Z",
+      "tokens": 24875,
+      "hash": "c0cd4e5d8102ba57",
+      "size": 87060,
+      "mtimeMs": 1797926699034.2825,
+      "updatedAt": "2026-12-22T08:04:59.903Z",
       "source": "hook"
     },
     "src/backend/migrations/027_essential_oil_source_aliases.sql": {
@@ -4356,11 +4356,11 @@
     },
     "src/frontend/api/types.ts": {
       "description": "Mirrors the JSON shapes produced by backend/web/main.py and",
-      "tokens": 11076,
-      "hash": "c1146c492109f243",
-      "size": 38773,
-      "mtimeMs": 1797922884988.5142,
-      "updatedAt": "2026-12-22T07:01:25.263Z",
+      "tokens": 11258,
+      "hash": "09e45073d4abf0ab",
+      "size": 39409,
+      "mtimeMs": 1797926505969.0276,
+      "updatedAt": "2026-12-22T08:01:46.256Z",
       "source": "hook",
       "symbols": [
         {
@@ -4570,8 +4570,8 @@
           "name": "KnowledgeFragment",
           "kind": "section",
           "startLine": 374,
-          "endLine": 1063,
-          "tokens": 6907
+          "endLine": 1078,
+          "tokens": 7084
         }
       ]
     },
@@ -7902,11 +7902,11 @@
     },
     "src/backend/resources/texts.en.toml": {
       "description": "English application copy. Keys and named parameters match texts.ro.toml exactly.",
-      "tokens": 34623,
-      "hash": "e7a65d168c7097fd",
-      "size": 130118,
-      "mtimeMs": 1797923926802.8594,
-      "updatedAt": "2026-12-22T07:18:47.647Z",
+      "tokens": 35110,
+      "hash": "ef491f305b355416",
+      "size": 131947,
+      "mtimeMs": 1797926692879.677,
+      "updatedAt": "2026-12-22T08:04:53.731Z",
       "source": "hook"
     },
     "src/backend/migrations/032_bilingual_chunks.sql": {
@@ -8518,11 +8518,11 @@
     },
     "AGENTS.md": {
       "description": "AGENTS.md",
-      "tokens": 16273,
-      "hash": "518d45382aab09c6",
-      "size": 65143,
-      "mtimeMs": 1797924268456.557,
-      "updatedAt": "2026-12-22T07:24:29.239Z",
+      "tokens": 16316,
+      "hash": "66ae70645a16689f",
+      "size": 65313,
+      "mtimeMs": 1797926851641.093,
+      "updatedAt": "2026-12-22T08:07:31.875Z",
       "source": "hook"
     },
     ".claude/README.md": {
@@ -34681,61 +34681,61 @@
     },
     "aiWork/admin-preview/main.tsx": {
       "description": "Preview of the real administration page with a mocked API (no backend, no database, no agent).",
-      "tokens": 2929,
-      "hash": "933142ef1eda256b",
-      "size": 10256,
-      "mtimeMs": 1797924180998.7883,
-      "updatedAt": "2026-12-22T07:23:01.784Z",
+      "tokens": 3168,
+      "hash": "50e7c00405949fc1",
+      "size": 11100,
+      "mtimeMs": 1797926778597.2754,
+      "updatedAt": "2026-12-22T08:06:18.835Z",
       "source": "hook",
       "symbols": [
         {
           "name": "run",
           "kind": "fn",
-          "startLine": 24,
-          "endLine": 29,
+          "startLine": 26,
+          "endLine": 31,
           "tokens": 141
         },
         {
           "name": "level",
           "kind": "fn",
-          "startLine": 30,
-          "endLine": 62,
+          "startLine": 32,
+          "endLine": 64,
           "tokens": 837
         },
         {
           "name": "settle",
           "kind": "fn",
-          "startLine": 63,
-          "endLine": 84,
+          "startLine": 65,
+          "endLine": 86,
           "tokens": 358
         },
         {
           "name": "live",
           "kind": "fn",
-          "startLine": 85,
-          "endLine": 85,
+          "startLine": 87,
+          "endLine": 87,
           "tokens": 11
         },
         {
           "name": "models",
           "kind": "fn",
-          "startLine": 86,
-          "endLine": 94,
+          "startLine": 88,
+          "endLine": 96,
           "tokens": 188
         },
         {
           "name": "user",
           "kind": "fn",
-          "startLine": 95,
-          "endLine": 106,
+          "startLine": 97,
+          "endLine": 108,
           "tokens": 414
         },
         {
           "name": "json",
           "kind": "fn",
-          "startLine": 107,
-          "endLine": 144,
-          "tokens": 638
+          "startLine": 109,
+          "endLine": 156,
+          "tokens": 850
         }
       ]
     },
@@ -36589,11 +36589,11 @@
     },
     "src/frontend/components/LearningLevels.tsx": {
       "description": "RANKINGS — renders form",
-      "tokens": 6128,
-      "hash": "a20745416f14f7f9",
-      "size": 21457,
-      "mtimeMs": 1797922883582.318,
-      "updatedAt": "2026-12-22T07:01:23.832Z",
+      "tokens": 6285,
+      "hash": "6428255da9599d7d",
+      "size": 22005,
+      "mtimeMs": 1797926654491.4624,
+      "updatedAt": "2026-12-22T08:04:15.384Z",
       "source": "hook",
       "symbols": [
         {
@@ -36705,64 +36705,64 @@
           "name": "WarningsCommand",
           "kind": "fn",
           "startLine": 318,
-          "endLine": 331,
-          "tokens": 192
+          "endLine": 336,
+          "tokens": 295
         },
         {
           "name": "GraphCommand",
           "kind": "fn",
-          "startLine": 332,
-          "endLine": 344,
-          "tokens": 166
+          "startLine": 337,
+          "endLine": 350,
+          "tokens": 188
         },
         {
           "name": "rowViews",
           "kind": "fn",
-          "startLine": 345,
-          "endLine": 346,
+          "startLine": 351,
+          "endLine": 352,
           "tokens": 26
         },
         {
           "name": "modelTitle",
           "kind": "fn",
-          "startLine": 347,
-          "endLine": 348,
+          "startLine": 353,
+          "endLine": 354,
           "tokens": 48
         },
         {
           "name": "rowClass",
           "kind": "fn",
-          "startLine": 349,
-          "endLine": 350,
+          "startLine": 355,
+          "endLine": 356,
           "tokens": 31
         },
         {
           "name": "LevelsTable",
           "kind": "fn",
-          "startLine": 351,
-          "endLine": 388,
-          "tokens": 414
+          "startLine": 357,
+          "endLine": 394,
+          "tokens": 419
         },
         {
           "name": "LevelsList",
           "kind": "fn",
-          "startLine": 389,
-          "endLine": 414,
-          "tokens": 296
+          "startLine": 395,
+          "endLine": 420,
+          "tokens": 301
         },
         {
           "name": "IndexChanges",
           "kind": "fn",
-          "startLine": 415,
-          "endLine": 439,
+          "startLine": 421,
+          "endLine": 445,
           "tokens": 315
         },
         {
           "name": "LevelsPanel",
           "kind": "fn",
-          "startLine": 440,
-          "endLine": 460,
-          "tokens": 242
+          "startLine": 446,
+          "endLine": 466,
+          "tokens": 257
         }
       ]
     },
@@ -36814,11 +36814,11 @@
     },
     "src/frontend/admin.css": {
       "description": "Styles: 107 rules, 9 vars",
-      "tokens": 8602,
-      "hash": "4fab1f329f9ee65c",
-      "size": 30108,
-      "mtimeMs": 1797922882924.4392,
-      "updatedAt": "2026-12-22T07:01:23.146Z",
+      "tokens": 8636,
+      "hash": "be1ebffbcbe9dcbd",
+      "size": 30227,
+      "mtimeMs": 1797926638971.5854,
+      "updatedAt": "2026-12-22T08:03:59.756Z",
       "source": "hook"
     },
     "src/frontend/components/SourcesBar.tsx": {
@@ -44002,11 +44002,11 @@
     },
     "src/backend/ai/knowledge_graph_export.py": {
       "description": "The published facts graph as \"Vizualizare graf\" of the Administrare page draws it (plan 2026-12-22):",
-      "tokens": 2121,
-      "hash": "0365e19137e8ada8",
-      "size": 7423,
-      "mtimeMs": 1797922890114.4504,
-      "updatedAt": "2026-12-22T07:01:30.355Z",
+      "tokens": 2245,
+      "hash": "bb349b5c8933b087",
+      "size": 7855,
+      "mtimeMs": 1797926447411.7783,
+      "updatedAt": "2026-12-22T08:00:47.654Z",
       "source": "hook",
       "symbols": [
         {
@@ -44045,49 +44045,56 @@
           "tokens": 121
         },
         {
-          "name": "_run",
+          "name": "published_run",
           "kind": "fn",
           "startLine": 67,
-          "endLine": 79,
-          "tokens": 137
+          "endLine": 80,
+          "tokens": 152
+        },
+        {
+          "name": "_run",
+          "kind": "fn",
+          "startLine": 81,
+          "endLine": 89,
+          "tokens": 84
         },
         {
           "name": "graph_subjects",
           "kind": "fn",
-          "startLine": 80,
-          "endLine": 130,
+          "startLine": 90,
+          "endLine": 140,
           "tokens": 579
         },
         {
-          "name": "_subject_key",
+          "name": "subject_key",
           "kind": "fn",
-          "startLine": 131,
-          "endLine": 138,
-          "tokens": 92
+          "startLine": 141,
+          "endLine": 149,
+          "tokens": 116
         },
         {
           "name": "_edges",
           "kind": "fn",
-          "startLine": 139,
-          "endLine": 150,
+          "startLine": 150,
+          "endLine": 161,
           "tokens": 158
         },
         {
           "name": "facts_graph",
           "kind": "fn",
-          "startLine": 151,
-          "endLine": 198,
+          "startLine": 162,
+          "endLine": 209,
           "tokens": 571
         }
       ]
     },
     "src/frontend/lib/graphLayout.ts": {
-      "description": "Where everything goes in the picture of the facts graph (plan 2026-12-22): the nodes of one kind",
-      "tokens": 1812,
-      "hash": "bcce668b8177cefb",
-      "size": 6341,
-      "mtimeMs": 1797924122929.739,
-      "updatedAt": "2026-12-22T07:22:03.797Z",
+      "description": "Where everything goes in the picture of the facts graph or of the links' (plans 2026-12-22): the nod",
+      "tokens": 2036,
+      "hash": "50e85f521e04d909",
+      "size": 7126,
+      "mtimeMs": 1797926530701.9192,
+      "updatedAt": "2026-12-22T08:02:12.089Z",
       "source": "hook",
       "symbols": [
         {
@@ -44122,89 +44129,117 @@
           "name": "arrangeGraph",
           "kind": "fn",
           "startLine": 52,
-          "endLine": 156,
-          "tokens": 1372
+          "endLine": 168,
+          "tokens": 1592
         }
       ]
     },
     "src/frontend/lib/graphSvg.ts": {
-      "description": "The picture of the facts graph (plan 2026-12-22): a standalone SVG with its styles inside, a title,",
-      "tokens": 3924,
-      "hash": "d67226d5316dbae3",
-      "size": 13739,
-      "mtimeMs": 1797924142108.4602,
-      "updatedAt": "2026-12-22T07:22:23.009Z",
+      "description": "The picture of the facts graph and of the links' graph (plans 2026-12-22): a standalone SVG with",
+      "tokens": 5082,
+      "hash": "d8dd3e16bc981cd9",
+      "size": 17793,
+      "mtimeMs": 1797926632629.636,
+      "updatedAt": "2026-12-22T08:03:53.508Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "ExportPair",
+          "kind": "section",
+          "startLine": 13,
+          "endLine": 23,
+          "tokens": 83
+        },
+        {
           "name": "ExportGraph",
           "kind": "section",
-          "startLine": 8,
-          "endLine": 17,
-          "tokens": 90
+          "startLine": 24,
+          "endLine": 34,
+          "tokens": 102
         },
         {
           "name": "SvgLabels",
           "kind": "section",
-          "startLine": 18,
-          "endLine": 74,
-          "tokens": 463
+          "startLine": 35,
+          "endLine": 111,
+          "tokens": 681
         },
         {
           "name": "escape",
           "kind": "fn",
-          "startLine": 75,
-          "endLine": 78,
+          "startLine": 112,
+          "endLine": 115,
           "tokens": 71
         },
         {
           "name": "token",
           "kind": "fn",
-          "startLine": 79,
-          "endLine": 79,
+          "startLine": 116,
+          "endLine": 116,
           "tokens": 18
         },
         {
           "name": "round",
           "kind": "fn",
-          "startLine": 80,
-          "endLine": 80,
+          "startLine": 117,
+          "endLine": 117,
           "tokens": 18
         },
         {
           "name": "short",
           "kind": "fn",
-          "startLine": 81,
-          "endLine": 81,
-          "tokens": 27
+          "startLine": 118,
+          "endLine": 119,
+          "tokens": 47
+        },
+        {
+          "name": "wrap",
+          "kind": "fn",
+          "startLine": 120,
+          "endLine": 128,
+          "tokens": 83
+        },
+        {
+          "name": "pairRank",
+          "kind": "fn",
+          "startLine": 129,
+          "endLine": 133,
+          "tokens": 65
+        },
+        {
+          "name": "colourOf",
+          "kind": "fn",
+          "startLine": 134,
+          "endLine": 134,
+          "tokens": 28
         },
         {
           "name": "overlaps",
           "kind": "fn",
-          "startLine": 82,
-          "endLine": 84,
+          "startLine": 135,
+          "endLine": 137,
           "tokens": 38
         },
         {
           "name": "Point",
           "kind": "section",
-          "startLine": 85,
-          "endLine": 85,
+          "startLine": 138,
+          "endLine": 138,
           "tokens": 12
         },
         {
           "name": "Band",
           "kind": "section",
-          "startLine": 86,
-          "endLine": 94,
+          "startLine": 139,
+          "endLine": 147,
           "tokens": 63
         },
         {
           "name": "writeSvg",
           "kind": "fn",
-          "startLine": 95,
-          "endLine": 273,
-          "tokens": 3000
+          "startLine": 148,
+          "endLine": 364,
+          "tokens": 3550
         }
       ]
     },
@@ -44250,66 +44285,231 @@
       "source": "hook"
     },
     "src/frontend/components/GraphExportDialog.tsx": {
-      "description": "\"Vizualizare graf\" of the facts' row (plan 2026-12-22): the published facts graph, whole or around",
-      "tokens": 3797,
-      "hash": "87c6d47a9f7d952d",
-      "size": 13292,
-      "mtimeMs": 1797923911467.5815,
-      "updatedAt": "2026-12-22T07:18:31.958Z",
+      "description": "LEVELS",
+      "tokens": 5106,
+      "hash": "cc7448bce2e64237",
+      "size": 17876,
+      "mtimeMs": 1797926744090.8308,
+      "updatedAt": "2026-12-22T08:05:44.331Z",
       "source": "hook",
       "symbols": [
         {
           "name": "words",
           "kind": "fn",
-          "startLine": 53,
-          "endLine": 55,
+          "startLine": 87,
+          "endLine": 89,
           "tokens": 37
         },
         {
           "name": "day",
           "kind": "fn",
-          "startLine": 56,
-          "endLine": 57,
+          "startLine": 90,
+          "endLine": 91,
           "tokens": 30
         },
         {
           "name": "progressText",
           "kind": "fn",
-          "startLine": 58,
-          "endLine": 61,
+          "startLine": 92,
+          "endLine": 95,
           "tokens": 68
         },
         {
           "name": "waitingPage",
           "kind": "fn",
-          "startLine": 62,
-          "endLine": 76,
-          "tokens": 155
+          "startLine": 96,
+          "endLine": 110,
+          "tokens": 150
         },
         {
           "name": "draw",
           "kind": "fn",
-          "startLine": 77,
-          "endLine": 105,
-          "tokens": 268
+          "startLine": 111,
+          "endLine": 139,
+          "tokens": 269
         },
         {
           "name": "GraphExportDialog",
           "kind": "fn",
-          "startLine": 106,
-          "endLine": 298,
-          "tokens": 2513
+          "startLine": 140,
+          "endLine": 386,
+          "tokens": 3278
         }
       ]
     },
     "aiWork/export-graf/render.mjs": {
       "description": "Sample pictures of \"Exporta graf\" made by the page's own code, from the JSON that the backend",
-      "tokens": 571,
-      "hash": "c39307e5effac19c",
-      "size": 2166,
-      "mtimeMs": 1797923945225.2405,
-      "updatedAt": "2026-12-22T07:19:06.232Z",
+      "tokens": 830,
+      "hash": "5218a7b620425d13",
+      "size": 3167,
+      "mtimeMs": 1797926541185.446,
+      "updatedAt": "2026-12-22T08:02:22.039Z",
       "source": "hook"
+    },
+    "aiWork/graf-legaturi/probe.py": {
+      "description": "Read-only probe for the plan \"Vizualizare graf\" of the links level (2026-12-22): what the published",
+      "tokens": 2476,
+      "hash": "3b3820b19fd79bab",
+      "size": 8664,
+      "mtimeMs": 1797925082584.5374,
+      "updatedAt": "2026-12-22T07:38:03.408Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "around",
+          "kind": "fn",
+          "startLine": 130,
+          "endLine": 180,
+          "tokens": 810
+        }
+      ]
+    },
+    "aiWork/graf-legaturi/timing.py": {
+      "description": "Read-only timing for the plan \"Vizualizare graf\" of the links level (2026-12-22): how long the",
+      "tokens": 601,
+      "hash": "8fd6bbfe0815278b",
+      "size": 2101,
+      "mtimeMs": 1797925886840.8423,
+      "updatedAt": "2026-12-22T07:51:27.687Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-22-vizualizare-graf-conexiuni-si-ipoteze.md": {
+      "description": "Plan: \"Vizualizare graf\" pe randul \"Conexiuni și ipoteze\"",
+      "tokens": 5310,
+      "hash": "a2de0cb1d73896c8",
+      "size": 21355,
+      "mtimeMs": 1797926862560.6592,
+      "updatedAt": "2026-12-22T08:07:42.814Z",
+      "source": "hook"
+    },
+    "aiWork/graf-legaturi/origins.py": {
+      "description": "Read-only probe (2026-12-22): where the chain links of the published links run that are no edge of",
+      "tokens": 526,
+      "hash": "08ba58c4bb4b2973",
+      "size": 1839,
+      "mtimeMs": 1797926272923.1614,
+      "updatedAt": "2026-12-22T07:57:53.790Z",
+      "source": "hook"
+    },
+    "src/backend/ai/knowledge_links_graph.py": {
+      "description": "The published links run as \"Vizualizare graf\" of the Administrare page draws it (plan 2026-12-22,",
+      "tokens": 3200,
+      "hash": "5602688213fc109d",
+      "size": 11198,
+      "mtimeMs": 1797926448099.7485,
+      "updatedAt": "2026-12-22T08:00:48.329Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "LinksRun",
+          "kind": "class",
+          "startLine": 39,
+          "endLine": 45,
+          "tokens": 32
+        },
+        {
+          "name": "LinksSubject",
+          "kind": "class",
+          "startLine": 46,
+          "endLine": 53,
+          "tokens": 56
+        },
+        {
+          "name": "LinksProduct",
+          "kind": "class",
+          "startLine": 54,
+          "endLine": 57,
+          "tokens": 16
+        },
+        {
+          "name": "LinksSubjects",
+          "kind": "class",
+          "startLine": 58,
+          "endLine": 63,
+          "tokens": 34
+        },
+        {
+          "name": "LinksPair",
+          "kind": "class",
+          "startLine": 64,
+          "endLine": 75,
+          "tokens": 98
+        },
+        {
+          "name": "LinksGraph",
+          "kind": "class",
+          "startLine": 76,
+          "endLine": 87,
+          "tokens": 116
+        },
+        {
+          "name": "_run",
+          "kind": "fn",
+          "startLine": 88,
+          "endLine": 96,
+          "tokens": 84
+        },
+        {
+          "name": "links_graph_subjects",
+          "kind": "fn",
+          "startLine": 97,
+          "endLine": 145,
+          "tokens": 635
+        },
+        {
+          "name": "_items",
+          "kind": "fn",
+          "startLine": 146,
+          "endLine": 169,
+          "tokens": 321
+        },
+        {
+          "name": "_origin",
+          "kind": "fn",
+          "startLine": 170,
+          "endLine": 184,
+          "tokens": 149
+        },
+        {
+          "name": "_sources",
+          "kind": "fn",
+          "startLine": 185,
+          "endLine": 204,
+          "tokens": 214
+        },
+        {
+          "name": "links_graph",
+          "kind": "fn",
+          "startLine": 205,
+          "endLine": 280,
+          "tokens": 972
+        }
+      ]
+    },
+    "aiWork/graf-legaturi/sample.py": {
+      "description": "Read-only check of the links' graph data (2026-12-22): the answers of the two readers against the",
+      "tokens": 764,
+      "hash": "5be35598e5cc51e6",
+      "size": 2673,
+      "mtimeMs": 1797926474727.02,
+      "updatedAt": "2026-12-22T08:01:14.962Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "herb",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 33,
+          "tokens": 32
+        },
+        {
+          "name": "condition",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 64,
+          "tokens": 406
+        }
+      ]
     }
   },
   "preamble": [

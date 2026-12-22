@@ -1,17 +1,34 @@
-// The picture of the facts graph (plan 2026-12-22): a standalone SVG with its styles inside, a title,
-// a legend, the matrices of the nodes and, between two matrices, one band as wide as the edges that
-// join them are many. In the graph of one node a cell has the colour of its relation with that node.
-// A tooltip on every cell lists its links. No DOM: it runs in the export's worker.
+// The picture of the facts graph and of the links' graph (plans 2026-12-22): a standalone SVG with
+// its styles inside, a title, a legend, the matrices of the nodes and, between two matrices, one band
+// as wide as the edges that join them are many. In the graph of one node a cell has the colour of its
+// relation with that node. A tooltip on every cell lists its links; in the links' graph of one node,
+// the other end of a pair shows the pair's statement and chains. No DOM: it runs in the export's worker.
 
 import type { Box, Layout } from "./graphLayout";
+
+// Where a link of the links' graph comes from; the facts' edges have none.
+export type Origin = "pair" | "fact" | "model" | "analog" | "rule";
+
+// What the links' graph of one node knows of a pair product -> condition.
+export interface ExportPair {
+  // The pair's place in `edges`, and its chains as places there too.
+  edge: number;
+  chains: number[][];
+  status: string;
+  // [the model's answers that agree, of how many]
+  agreement: [number, number] | null;
+  labels: string[];
+  statement: string;
+}
 
 export interface ExportGraph {
   // [kind, name] of each node.
   nodes: [string, string][];
   relations: string[];
-  // [source, target, relation, sources for, sources against]
-  edges: [number, number, number, number, number][];
+  // [source, target, relation, sources for, sources against, origin]
+  edges: [number, number, number, number, number, Origin?][];
   centre: number | null;
+  pairs?: ExportPair[];
 }
 
 // The words of the picture, in the interface language.
@@ -32,6 +49,18 @@ export interface SvgLabels {
   band: string;
   // What the bands are, for the legend.
   bandsNote: string;
+  // The words of the links' graph.
+  links?: {
+    // The note of a link that is no fact.
+    origins: Partial<Record<Origin, string>>;
+    // The verification states and the items' labels.
+    statuses: Record<string, string>;
+    itemLabels: Record<string, string>;
+    // With "{agreeing}" and "{samples}"; `noAgreement` when fewer than two answers agree.
+    agreement: string;
+    noAgreement: string;
+    chains: string;
+  };
 }
 
 const KIND_COLOURS: Record<string, string> = {
@@ -62,7 +91,15 @@ const RELATION_COLOURS: Record<string, string> = {
   causes: "#e53935",
   lowers: "#3949ab",
   raises: "#d81b60",
+  // The links' graph: the two kinds of pairs and the resemblance of two products.
+  hypothesis: "#d500f9",
+  connection: "#827717",
+  analog: "#8d6e63",
 };
+// The pairs stand first in the legend and in a cell's links.
+const PAIR_RELATIONS = ["hypothesis", "connection"];
+// Where a long line of a tooltip is broken.
+const LINE = 110;
 const OTHER_COLOUR = "#90a4ae";
 const BACKGROUND = "#fbfaf5";
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
@@ -79,6 +116,22 @@ const escape = (text: string) => text
 const token = (name: string) => name.replace(/[^a-z_]/gi, "");
 const round = (value: number) => Math.round(value * 10) / 10;
 const short = (name: string) => (name.length > NAME ? `${name.slice(0, NAME - 1)}…` : name);
+// Broken at spaces: not every browser wraps a long line of a tooltip.
+const wrap = (text: string) => {
+  const lines: string[] = [];
+  for (const word of text.split(/\s+/)) {
+    const last = lines.length - 1;
+    if (last >= 0 && lines[last].length + word.length < LINE) lines[last] += ` ${word}`;
+    else lines.push(word);
+  }
+  return lines.join("\n");
+};
+const pairRank = (name: string) => {
+  const rank = PAIR_RELATIONS.indexOf(name);
+  return rank < 0 ? PAIR_RELATIONS.length : rank;
+};
+// The classes of a cell or a legend entry of a relation; a pair's is filled more strongly.
+const colourOf = (name: string) => `n-${token(name)}${PAIR_RELATIONS.includes(name) ? " p" : ""}`;
 const overlaps = (a: Box, b: Box) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
@@ -104,9 +157,10 @@ export function writeSvg(
   const relationName = (i: number) => labels.relations[relations[i]] ?? relations[i];
 
   const used = [...new Set(matrices.flatMap((matrix) => matrix.cells.map((cell) => cell.relation))
-    .filter((relation): relation is number => relation !== null))].sort((a, b) => a - b);
+    .filter((relation): relation is number => relation !== null))]
+    .sort((a, b) => pairRank(relations[a]) - pairRank(relations[b]) || a - b);
   const legend = [
-    ...used.map((i) => ({ text: relationName(i), style: `class="c n-${token(relations[i])}"` })),
+    ...used.map((i) => ({ text: relationName(i), style: `class="c ${colourOf(relations[i])}"` })),
     ...(matrices.some((matrix) => matrix.cells.some((cell) => cell.conflict))
       ? [{ text: labels.conflict, style: 'class="d" fill="none" stroke="#555"' }] : []),
   ];
@@ -140,7 +194,7 @@ export function writeSvg(
     `.g { font-size: ${13 * scale}px; }\n`,
     `.h { fill: #fff; font-size: ${13 * scale}px; font-weight: 600; }\n`,
     `.l { font-size: ${12 * scale}px; font-weight: 600; fill: #37453a; paint-order: stroke; stroke: ${BACKGROUND}; stroke-width: ${4 * scale}px; stroke-linejoin: round; }\n`,
-    ".c { fill-opacity: 0.18; stroke-width: 1px; }\n.d { stroke-dasharray: 4 3; stroke-width: 1.5px; }\n",
+    ".c { fill-opacity: 0.18; stroke-width: 1px; }\n.p { fill-opacity: 0.4; }\n.d { stroke-dasharray: 4 3; stroke-width: 1.5px; }\n",
     // The bands of the centre stand out; the ones between matrices stay behind.
     ".b { fill: none; stroke: #8da08f; stroke-opacity: 0.3; stroke-linecap: round; }\n",
     ".o { stroke: #5f7a63; stroke-opacity: 0.6; }\n.b:hover { stroke-opacity: 0.85; }\n",
@@ -176,17 +230,52 @@ export function writeSvg(
     band.count += 1;
     band.relations.set(relation, (band.relations.get(relation) ?? 0) + 1);
   }
-  const tooltip = (node: number): string => {
-    const own = links[node];
-    if (centre !== null && node !== centre) {
-      const withCentre = (i: number) => Number(edges[i][0] === centre || edges[i][1] === centre);
-      own.sort((a, b) => withCentre(b) - withCentre(a));
+  const linkText = (i: number) => {
+    const [source, target, relation] = edges[i];
+    return `${nodes[source][1]} — ${relationName(relation)} → ${nodes[target][1]}`;
+  };
+  // In the graph of one node, the pair of each node that is its other end.
+  const pairOf = new Map((graph.pairs ?? []).map((pair) => {
+    const [source, target] = edges[pair.edge];
+    return [source === centre ? target : source, pair] as const;
+  }));
+  const pairLines = (pair: ExportPair): string[] => {
+    const words = labels.links!;
+    const [agreeing, samples] = pair.agreement ?? [0, 0];
+    const head = [relationName(edges[pair.edge][2]), words.statuses[pair.status] ?? pair.status];
+    if (pair.agreement) {
+      head.push(agreeing < 2 ? words.noAgreement
+        : words.agreement.replace("{agreeing}", amount(agreeing)).replace("{samples}", amount(samples)));
     }
+    // A step of a chain that is no fact says so where it stands.
+    const step = (i: number) => {
+      const note = words.origins[edges[i][5] ?? "fact"];
+      return note ? `${linkText(i)} (${note})` : linkText(i);
+    };
+    return [
+      head.join(" · "),
+      wrap(pair.statement),
+      words.chains,
+      ...pair.chains.map((chain, at) => wrap(`${at + 1}. ${chain.map(step).join(" · ")}`)),
+      ...pair.labels.flatMap((name) => words.itemLabels[name] ?? []),
+    ];
+  };
+  const tooltip = (node: number): string => {
+    const pair = pairOf.get(node);
+    if (pair && node !== centre) return escape([nodes[node][1], ...pairLines(pair)].join("\n"));
+    const own = links[node];
+    // The hypotheses first, then the connections, then the other links with the centre.
+    const first = (i: number) => (edges[i][5] === "pair" ? 3 - pairRank(relations[edges[i][2]])
+      : Number(centre !== null && node !== centre && (edges[i][0] === centre || edges[i][1] === centre)));
+    if (centre !== null || graph.pairs) own.sort((a, b) => first(b) - first(a));
     const limit = centre === null ? LINES.whole : LINES.node;
     const lines = own.slice(0, limit).map((i) => {
-      const [source, target, relation, support, against] = edges[i];
-      const sources = labels.sources.replace("{support}", amount(support)).replace("{against}", amount(against));
-      return `${nodes[source][1]} — ${relationName(relation)} → ${nodes[target][1]} · ${sources}`;
+      const [, , , support, against, origin] = edges[i];
+      // A fact without a number is one whose facts run is gone.
+      const note = origin === undefined || (origin === "fact" && support + against > 0)
+        ? labels.sources.replace("{support}", amount(support)).replace("{against}", amount(against))
+        : labels.links?.origins[origin];
+      return note ? `${linkText(i)} · ${note}` : linkText(i);
     });
     if (own.length > limit) lines.push(labels.more.replace("{count}", amount(own.length - limit)));
     return escape([nodes[node][1], ...lines].join("\n"));
@@ -219,7 +308,9 @@ export function writeSvg(
     }
     const title = labels.band.replace("{first}", nameOf(band.from)).replace("{second}", nameOf(band.to))
       .replace("{count}", amount(band.count));
-    const byRelation = [...band.relations].sort((a, b) => b[1] - a[1]).map(([i, many]) => `${relationName(i)}: ${amount(many)}`);
+    const byRelation = [...band.relations]
+      .sort((a, b) => pairRank(relations[a[0]]) - pairRank(relations[b[0]]) || b[1] - a[1])
+      .map(([i, many]) => `${relationName(i)}: ${amount(many)}`);
     out.push(`<path class="${band.from < 0 ? "b o" : "b"}" stroke-width="${round((2 + 16 * Math.sqrt(band.count / largest)) * scale)}" `
       + `d="M${round(start.x)} ${round(start.y)}Q${round(control.x)} ${round(control.y)} ${round(end.x)} ${round(end.y)}">`
       + `<title>${escape([title, ...byRelation].join("\n"))}</title></path>\n`);
@@ -258,7 +349,7 @@ export function writeSvg(
     for (const cell of matrix.cells) {
       const cellX = round(cell.x + left);
       const cellY = round(cell.y + top);
-      const colour = cell.relation === null ? `k-${kind}` : `n-${token(relations[cell.relation])}`;
+      const colour = cell.relation === null ? `k-${kind}` : colourOf(relations[cell.relation]);
       out.push(`<g><rect class="c ${colour}${cell.conflict ? " d" : ""}" x="${cellX}" y="${cellY}" width="${layout.cell.width}" height="${layout.cell.height}" rx="3"/>`
         + `<text x="${round(cellX + 6)}" y="${round(cellY + 14)}">${escape(short(nodes[cell.node][1]))}</text>`
         + `<title>${tooltip(cell.node)}</title></g>\n`);

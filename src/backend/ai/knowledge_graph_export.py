@@ -17,7 +17,7 @@ from backend.ai.substance_microbe_view import read_transaction
 from backend.core.errors import ApplicationError
 from backend.core.herb_categories import category_labels
 from backend.core.language import RANKING_LANGUAGE, Language
-from backend.core.learning import FACTS_LEVEL
+from backend.core.learning import FACTS_LEVEL, Level
 from backend.core.texts import tr
 
 # A subject is "herb:<id of herbs>" or "condition:<id of medical_conditions>"; its node is named by
@@ -64,17 +64,27 @@ class FactsGraph(TypedDict):
     centre: int | None
 
 
-def _run(connection: Connection) -> tuple[int, str | None]:
+def published_run(
+    connection: Connection, level: Level
+) -> tuple[int, str | None, dict[str, Any]] | None:
+    """The published run of a level: its id, when it was published and its counters."""
     row = connection.execute(
-        "SELECT run_id, published_utc FROM knowledge_runs "
+        "SELECT run_id, published_utc, counters FROM knowledge_runs "
         "WHERE is_active AND level = %s AND language = %s",
-        (FACTS_LEVEL, RANKING_LANGUAGE),
+        (level, RANKING_LANGUAGE),
     ).fetchone()
     if row is None:
+        return None
+    return int(row[0]), row[1].isoformat() if row[1] else None, row[2] or {}
+
+
+def _run(connection: Connection) -> tuple[int, str | None]:
+    found = published_run(connection, FACTS_LEVEL)
+    if found is None:
         raise ApplicationError(
             "KNOWLEDGE_FACTS_UNAVAILABLE", tr("errors.graph_facts_unpublished"), 409
         )
-    return int(row[0]), row[1].isoformat() if row[1] else None
+    return found[0], found[1]
 
 
 def graph_subjects(language: Language) -> GraphSubjects:
@@ -128,7 +138,8 @@ def graph_subjects(language: Language) -> GraphSubjects:
     }
 
 
-def _subject_key(connection: Connection, subject: str) -> str:
+def subject_key(connection: Connection, subject: str) -> str:
+    """The node of "herb:<id>" or "condition:<id>", named as the graph names it."""
     kind, _, identifier = subject.partition(":")
     row = connection.execute(_NAMES[kind], (int(identifier),)).fetchone()
     if row is None:
@@ -156,7 +167,7 @@ def facts_graph(subject: str | None) -> FactsGraph:
         run_id, published = _run(connection)
         keys: list[str] | None = None
         if subject is not None:
-            centre = _subject_key(connection, subject)
+            centre = subject_key(connection, subject)
             warnings = sorted(SAFETY_RELATIONS)
             neighbours = connection.execute(
                 "SELECT dst_key FROM kg_edges "

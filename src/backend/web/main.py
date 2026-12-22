@@ -58,6 +58,7 @@ from backend.ai.ingestion_control import (
     PendingSources,
 )
 from backend.ai.knowledge_graph_export import facts_graph, graph_subjects
+from backend.ai.knowledge_links_graph import links_graph, links_graph_subjects
 from backend.ai.knowledge_report import (
     load_report_dossiers,
     route_condition_dossiers,
@@ -1306,28 +1307,35 @@ def post_learning_retry(request: Request):
     return _learning(request).retry()
 
 
-# "Vizualizare graf" of the facts' row (plan 2026-12-22): the published facts graph, read only and the
-# administrator's alone. It needs neither the pool nor the host agent.
+# "Vizualizare graf" of the facts' and the links' rows (plans 2026-12-22): the published graph of
+# one of them, read only and the administrator's alone. It needs neither the pool nor the host agent.
 def _require_graph_export(request: Request) -> None:
     if not getattr(request.state, "owner_authorized", False):
         raise ApplicationError("MODEL_FORBIDDEN", tr("errors.learning_forbidden"), 403)
 
 
 @router.get("/api/learning/graph/subjects")
-def get_learning_graph_subjects(request: Request, language: Literal["ro", "en"] = Query()):
+def get_learning_graph_subjects(
+    request: Request,
+    language: Literal["ro", "en"] = Query(),
+    level: Literal["facts", "links"] = Query(default="facts"),
+):
     _require_graph_export(request)
     with language_scope(language):
-        return graph_subjects(language)
+        return links_graph_subjects(language) if level == "links" else graph_subjects(language)
 
 
-# The whole graph, or a product's or a condition's node with what is around it.
+# The whole graph, or a product's or a condition's node with what is around it. `show` filters the
+# links' graph by its pairs.
 @router.get("/api/learning/graph")
 def get_learning_graph(
     request: Request,
     subject: str | None = Query(default=None, pattern=r"^(herb|condition):[0-9]{1,18}$"),
+    level: Literal["facts", "links"] = Query(default="facts"),
+    show: Literal["all", "hypotheses", "connections"] = Query(default="all"),
 ):
     _require_graph_export(request)
-    return facts_graph(subject)
+    return links_graph(subject, show) if level == "links" else facts_graph(subject)
 
 
 # The Europe PMC cache of the report's study check: the admin alone sees and invalidates it.

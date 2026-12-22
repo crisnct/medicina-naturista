@@ -975,10 +975,25 @@ export interface GraphSubjects {
   products: (GraphSubject & { category: string })[];
   conditions: GraphSubject[];
 }
-export interface FactsGraph extends ExportGraph {
+export interface PublishedGraph extends ExportGraph {
   runId: number;
   publishedUtc: string | null;
 }
+// The published links run, the same window's data with `level=links`; backend.ai.knowledge_links_graph.
+export interface LinksGraphSubject {
+  id: number;
+  name: string;
+  // The pairs it is an end of; 0 and 0: there is nothing to export.
+  hypotheses: number;
+  connections: number;
+}
+export interface LinksGraphSubjects {
+  run: { id: number; publishedUtc: string | null; hypotheses: number; connections: number };
+  products: (LinksGraphSubject & { category: string })[];
+  conditions: LinksGraphSubject[];
+}
+// Which pairs the links' picture keeps.
+export type GraphShow = "all" | "hypotheses" | "connections";
 
 // The safety lists' product warnings as a job of the pool; `error` is the code of a failed run.
 export interface LearningWarningsState {

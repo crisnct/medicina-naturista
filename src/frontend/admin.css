@@ -504,6 +504,7 @@ table.levels .level:nth-child(odd):not(:first-child, .level-formula) > th::after
 .admin-dialog .graph-export-run { margin: 4px 0 14px; color: var(--quiet); font-size: 14px; }
 .graph-export fieldset { display: flex; flex-direction: column; gap: 10px; margin: 0 0 16px; padding: 0; border: 0; }
 .graph-export fieldset label { display: flex; align-items: center; gap: 8px; }
+.graph-export fieldset.graph-export-show { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
 .graph-export input[type="radio"] { width: 18px; height: 18px; margin: 0; accent-color: var(--green); }
 .graph-export .search-picker { margin-left: 26px; }
 .graph-export .search-picker input { height: 40px; padding: 0 10px; font-size: 15px; }

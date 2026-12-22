@@ -7096,3 +7096,71 @@ description: chronological action log per session, consolidated weekly
 | 09:24 | Edited aiPlans/2026-12-22-pool-de-invatare-atentionari-export-graf.md | expanded (+8 lines) | ~239 |
 <!-- session:NTM1Zjg2MDgtZTU4Ny00OTEzLTgzMDYtMjIzMDZjMTkxYWM4 -->
 | 2026-12-22T07:24:37.845Z | Admin page: learning pool rename, safety warnings as a pool item, facts graph view (matrices per node kind, SVG in memory, new tab, no folder picker) | src/frontend/components/GraphExportDialog.tsx,src/frontend/lib/graphLayout.ts,src/frontend/lib/graphSvg.ts,src/frontend/lib/graphExport.worker.ts,src/backend/ai/knowledge_graph_export.py,src/scripts/llm_host_agent.py,src/backend/core/learning.py | ruff and typecheck pass, preview flow checked, no tests run, not deployed |
+
+## Session: 2026-12-22 09:35
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 09:37 | Created aiWork/graf-legaturi/probe.py | — | ~2023 |
+| 09:38 | Edited aiWork/graf-legaturi/probe.py | modified in() | ~463 |
+| 09:51 | Created aiWork/graf-legaturi/timing.py | — | ~601 |
+| 09:53 | Created aiPlans/2026-12-22-vizualizare-graf-conexiuni-si-ipoteze.md | — | ~5540 |
+
+## Session: 2026-12-22 09:57
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 09:57 | Created aiWork/graf-legaturi/origins.py | — | ~526 |
+| 10:00 | Edited src/backend/ai/knowledge_graph_export.py | modified published_run() | ~252 |
+| 10:00 | Edited src/backend/ai/knowledge_graph_export.py | _subject_key() → subject_key() | ~42 |
+| 10:00 | Edited src/backend/ai/knowledge_graph_export.py | inline fix | ~16 |
+| 10:00 | Edited src/backend/ai/knowledge_graph_export.py | inline fix | ~15 |
+| 10:00 | Created src/backend/ai/knowledge_links_graph.py | — | ~3200 |
+| 10:00 | Edited src/backend/web/main.py | modified _require_graph_export() | ~384 |
+| 10:00 | Edited src/backend/web/main.py | added 1 import(s) | ~44 |
+| 10:01 | Created aiWork/graf-legaturi/sample.py | — | ~761 |
+| 10:01 | Edited aiWork/graf-legaturi/sample.py | 2→2 lines | ~46 |
+| 10:01 | Edited aiWork/graf-legaturi/sample.py | "ipoteze-produs" → "ipoteze-afectiune" | ~17 |
+| 10:01 | Edited src/frontend/api/types.ts | expanded (+15 lines) | ~205 |
+| 10:01 | Edited src/frontend/api/types.ts | 5→5 lines | ~60 |
+| 10:01 | Edited src/frontend/api/client.ts | expanded (+11 lines) | ~391 |
+| 10:01 | Edited src/frontend/api/client.ts | 3→5 lines | ~20 |
+| 10:01 | Edited src/frontend/lib/graphSvg.ts | modified graph() | ~392 |
+| 10:01 | Edited src/frontend/lib/graphSvg.ts | expanded (+12 lines) | ~142 |
+| 10:01 | Edited src/frontend/lib/graphSvg.ts | expanded (+8 lines) | ~102 |
+| 10:01 | Edited src/frontend/lib/graphSvg.ts | added 1 condition(s) | ~168 |
+| 10:01 | Edited src/frontend/lib/graphSvg.ts | modified filter() | ~70 |
+| 10:01 | Edited src/frontend/lib/graphSvg.ts | added optional chaining | ~732 |
+| 10:02 | Edited src/frontend/lib/graphSvg.ts | 1→3 lines | ~58 |
+| 10:02 | Edited src/frontend/lib/graphLayout.ts | added nullish coalescing | ~423 |
+| 10:02 | Edited src/frontend/lib/graphLayout.ts | inline fix | ~27 |
+| 10:02 | Edited src/frontend/lib/graphLayout.ts | inline fix | ~34 |
+| 10:02 | Edited aiWork/export-graf/render.mjs | modified for() | ~383 |
+| 10:02 | Edited src/frontend/lib/graphSvg.ts | 4→6 lines | ~93 |
+| 10:02 | Edited src/frontend/lib/graphSvg.ts | inline fix | ~28 |
+| 10:02 | Edited src/frontend/lib/graphSvg.ts | ".c { fill-opacity: 0.18; " → ".c { fill-opacity: 0.18; " | ~38 |
+| 10:02 | Edited src/frontend/lib/graphSvg.ts | inline fix | ~28 |
+| 10:03 | Edited src/frontend/lib/graphSvg.ts | modified pairRank() | ~84 |
+| 10:03 | Created src/frontend/components/GraphExportDialog.tsx | — | ~5085 |
+| 10:03 | Edited src/frontend/admin.css | CSS: flex-direction, flex-wrap | ~57 |
+| 10:04 | Edited src/frontend/components/LearningLevels.tsx | modified GraphCommand() | ~318 |
+| 10:04 | Edited src/frontend/components/LearningLevels.tsx | inline fix | ~36 |
+| 10:04 | Edited src/frontend/components/LearningLevels.tsx | inline fix | ~36 |
+| 10:04 | Edited src/frontend/components/LearningLevels.tsx | CSS: level | ~42 |
+| 10:04 | Edited src/frontend/components/LearningLevels.tsx | inline fix | ~28 |
+| 10:04 | Edited src/frontend/components/LearningLevels.tsx | inline fix | ~21 |
+| 10:04 | Edited src/backend/resources/texts.ro.toml | modified turilor() | ~467 |
+| 10:04 | Edited src/backend/resources/texts.en.toml | modified row() | ~464 |
+| 10:04 | Edited src/backend/resources/texts.ro.toml | 2→3 lines | ~56 |
+| 10:04 | Edited src/backend/resources/texts.en.toml | 2→3 lines | ~55 |
+| 10:04 | Edited src/backend/core/text_contract.py | expanded (+32 lines) | ~389 |
+| 10:05 | Edited src/backend/core/text_contract.py | 2→3 lines | ~24 |
+| 10:05 | Edited src/frontend/components/GraphExportDialog.tsx | 2→2 lines | ~34 |
+| 10:05 | Edited src/frontend/components/GraphExportDialog.tsx | 1→3 lines | ~38 |
+| 10:06 | Edited aiWork/admin-preview/main.tsx | added 2 import(s) | ~38 |
+| 10:06 | Edited aiWork/admin-preview/main.tsx | expanded (+6 lines) | ~189 |
+| 10:06 | Edited aiWork/admin-preview/main.tsx | CSS: linksGraph | ~74 |
+| 10:07 | Edited README.md | inline fix | ~72 |
+| 10:07 | Edited README.md | 2→4 lines | ~344 |
+| 10:07 | Edited AGENTS.md | 6→8 lines | ~187 |
+| 10:07 | Edited aiPlans/2026-12-22-vizualizare-graf-conexiuni-si-ipoteze.md | 2→7 lines | ~168 |

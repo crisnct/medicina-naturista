@@ -1386,6 +1386,48 @@ export const TEXT_PARAMETERS = {
   "interface.learning_graph_relation_lowers": [],
   "interface.learning_graph_relation_raises": [],
   "interface.learning_graph_relation_form_of": [],
+  "interface.learning_graph_links_export_tooltip": [],
+  "interface.learning_graph_links_unpublished": [],
+  "interface.learning_graph_links_title": [],
+  "interface.learning_graph_links_run": [
+    "connections",
+    "date",
+    "hypotheses"
+  ],
+  "interface.learning_graph_links_run_changed": [],
+  "interface.learning_graph_show": [],
+  "interface.learning_graph_show_all": [],
+  "interface.learning_graph_show_hypotheses": [],
+  "interface.learning_graph_show_connections": [],
+  "interface.learning_graph_no_pairs": [
+    "option"
+  ],
+  "interface.learning_graph_no_hypotheses": [
+    "option"
+  ],
+  "interface.learning_graph_no_connections": [
+    "option"
+  ],
+  "interface.learning_graph_links_svg_title_all": [
+    "connections",
+    "date",
+    "hypotheses",
+    "nodes"
+  ],
+  "interface.learning_graph_links_svg_title_of": [
+    "connections",
+    "date",
+    "hypotheses",
+    "name",
+    "nodes"
+  ],
+  "interface.learning_graph_relation_hypothesis": [],
+  "interface.learning_graph_relation_connection": [],
+  "interface.learning_graph_relation_analog": [],
+  "interface.learning_graph_svg_model": [],
+  "interface.learning_graph_svg_rule": [],
+  "interface.learning_graph_svg_chains": [],
+  "interface.learning_graph_svg_single_source": [],
   "interface.learning_pool_title": [],
   "interface.learning_pool_on": [],
   "interface.learning_pool_off": [],

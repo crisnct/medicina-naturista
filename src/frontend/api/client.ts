@@ -11,8 +11,10 @@ import type {
   LocalModelRuntime,
   LocalModelsState,
   LearningState,
-  FactsGraph,
+  GraphShow,
   GraphSubjects,
+  LinksGraphSubjects,
+  PublishedGraph,
   AdminNotice,
   HerbEvidenceKind,
   HerbSafetyPage,
@@ -387,9 +389,20 @@ export const api = {
       signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
     }),
   getGraph: (subject: string | null, signal: AbortSignal) =>
-    request<FactsGraph>(`/api/learning/graph${subject === null ? "" : `?subject=${encodeURIComponent(subject)}`}`, {
+    request<PublishedGraph>(`/api/learning/graph${subject === null ? "" : `?subject=${encodeURIComponent(subject)}`}`, {
       signal: AbortSignal.any([signal, AbortSignal.timeout(120000)]),
     }),
+  // The same for the links: its pairs product -> condition, filtered by `show`.
+  getLinksGraphSubjects: (language: string, signal: AbortSignal) =>
+    request<LinksGraphSubjects>(`/api/learning/graph/subjects?level=links&language=${encodeURIComponent(language)}`, {
+      signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
+    }),
+  getLinksGraph: (subject: string | null, show: GraphShow, signal: AbortSignal) => {
+    const query = new URLSearchParams({ level: "links", show, ...(subject === null ? {} : { subject }) });
+    return request<PublishedGraph>(`/api/learning/graph?${query}`, {
+      signal: AbortSignal.any([signal, AbortSignal.timeout(120000)]),
+    });
+  },
   // The "shut down when the pool ends" box.
   setLearningShutdown: (shutdown: boolean) => request<LearningState>("/api/learning/shutdown", {
     method: "POST",

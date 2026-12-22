@@ -6,7 +6,7 @@ import {
   capitalize, datasetText, euro, formatDate, formatDuration, isUnfinished, levelErrorView, type LevelView, listText, nextSize,
   number, optionText, outdatedReasons, outdatedText, RANKING_LEVEL, type Ranking, SAFETY_LEVEL, STATUS_LABELS, unfinishedUnits,
 } from "./LearningControl";
-import { GraphExportDialog } from "./GraphExportDialog";
+import { GraphExportDialog, type GraphLevel } from "./GraphExportDialog";
 import type { Pool } from "./LearningPool";
 import { LevelIcon } from "./LevelIcon";
 
@@ -327,15 +327,21 @@ function WarningsCommand({ view, pool }: { view: LevelView; pool: Pool }) {
   );
 }
 
-// "Vizualizare graf" of the facts' row: the published graph shown as a picture. It reads only, so it
-// works whatever the pool and the host agent do.
-function GraphCommand({ view, onExport }: { view: LevelView; onExport: () => void }) {
-  if (view.id !== LEVEL.facts) return null;
+const GRAPH_TITLES = {
+  facts: { open: "interface.learning_graph_export_tooltip", unpublished: "interface.learning_graph_unpublished" },
+  links: { open: "interface.learning_graph_links_export_tooltip", unpublished: "interface.learning_graph_links_unpublished" },
+} as const satisfies Record<GraphLevel, { open: string; unpublished: string }>;
+
+// "Vizualizare graf" of the facts' and the links' rows: the published graph shown as a picture. It
+// reads only, so it works whatever the pool and the host agent do.
+function GraphCommand({ view, onExport }: { view: LevelView; onExport: (level: GraphLevel) => void }) {
+  const level = view.id === LEVEL.facts ? "facts" : view.id === LEVEL.links ? "links" : null;
+  if (level === null) return null;
   const published = view.level.languages.some((item) => item.published !== null);
   return (
     <button type="button" className="admin-button admin-button-quiet" disabled={!published}
-      title={tr(published ? "interface.learning_graph_export_tooltip" : "interface.learning_graph_unpublished")}
-      onClick={onExport}>
+      title={tr(GRAPH_TITLES[level][published ? "open" : "unpublished"])}
+      onClick={() => onExport(level)}>
       {tr("interface.learning_graph_export")}
     </button>
   );
@@ -348,7 +354,7 @@ const modelTitle = (view: LevelView) =>
   (view.formula ? tr("interface.learning_formula_note") : tr("interface.learning_model_tooltip", { model: view.level.model }));
 const rowClass = (view: LevelView) => `level level-${toneOf(view)}${view.formula ? " level-formula" : ""}`;
 
-function LevelsTable({ pool, state, onExport }: { pool: Pool; state: LearningState; onExport: () => void }) {
+function LevelsTable({ pool, state, onExport }: { pool: Pool; state: LearningState; onExport: (level: GraphLevel) => void }) {
   return (
     <table className="levels">
       <thead>
@@ -386,7 +392,7 @@ function LevelsTable({ pool, state, onExport }: { pool: Pool; state: LearningSta
 }
 
 // The same levels on a narrow screen: one under another, the last run and the choices folded.
-function LevelsList({ pool, state, onExport }: { pool: Pool; state: LearningState; onExport: () => void }) {
+function LevelsList({ pool, state, onExport }: { pool: Pool; state: LearningState; onExport: (level: GraphLevel) => void }) {
   return (
     <ul className="levels levels-list">
       {rowViews(pool).map((view) => (
@@ -441,8 +447,8 @@ export function LevelsPanel({ pool }: { pool: Pool }) {
   const narrow = useNarrow();
   const { state } = pool;
   // The graph's export window: kept here, so it stays when the page turns narrow or wide.
-  const [exporting, setExporting] = useState(false);
-  const onExport = () => setExporting(true);
+  const [exporting, setExporting] = useState<GraphLevel | null>(null);
+  const onExport = (level: GraphLevel) => setExporting(level);
   return (
     <>
       <div className="admin-panel-head">
@@ -453,7 +459,7 @@ export function LevelsPanel({ pool }: { pool: Pool }) {
       {state ? narrow ? <LevelsList pool={pool} state={state} onExport={onExport} />
         : <LevelsTable pool={pool} state={state} onExport={onExport} />
         : !pool.error && <span className="loader" aria-hidden="true" />}
-      {exporting && <GraphExportDialog onClose={() => setExporting(false)} />}
+      {exporting && <GraphExportDialog level={exporting} onClose={() => setExporting(null)} />}
     </>
   );
 }

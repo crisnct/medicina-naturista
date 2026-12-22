@@ -1,4 +1,4 @@
-// Where everything goes in the picture of the facts graph (plan 2026-12-22): the nodes of one kind
+// Where everything goes in the picture of the facts graph or of the links' (plans 2026-12-22): the nodes of one kind
 // form a matrix, and the matrices stand at equal angles on a circle around the node the graph is of
 // (around an empty middle for the whole graph). The same graph gives the same picture. No DOM: it
 // runs in the export's worker.
@@ -57,17 +57,29 @@ export function arrangeGraph(graph: ExportGraph): Layout {
   const weight = new Float64Array(nodes.length).fill(-1);
   const conflict = new Uint8Array(nodes.length);
   if (centre !== null) {
-    for (const [source, target, name, support, against] of edges) {
+    for (const [source, target, name, support, against, origin] of edges) {
       const other: number = source === centre ? target : target === centre ? source : centre;
       if (other === centre) continue;
-      if (support > 0 && against > 0) conflict[other] = 1;
-      const sources = support + against;
+      // In the facts, sources for and against; the links' graph dashes its contradicted pairs below.
+      if (origin === undefined && support > 0 && against > 0) conflict[other] = 1;
+      // A pair with the centre gives the colour, before any link of a chain.
+      const sources = origin === "pair" ? Infinity : support + against;
       if (sources > weight[other] || (sources === weight[other] && name < relation[other])) {
         weight[other] = sources;
         relation[other] = name;
       }
     }
+    for (const pair of graph.pairs ?? []) {
+      const [source, target] = edges[pair.edge];
+      if (pair.status === "contradicted") conflict[source === centre ? target : source] = 1;
+    }
   }
+  // The hypotheses stand first, then the connections, then the other relations; without one, last.
+  const rank = (node: number) => {
+    if (relation[node] < 0) return graph.relations.length + 2;
+    const pair = ["hypothesis", "connection"].indexOf(graph.relations[relation[node]]);
+    return pair < 0 ? relation[node] + 2 : pair;
+  };
 
   const kinds = new Map<string, number[]>();
   for (let node = 0; node < nodes.length; node += 1) {
@@ -88,7 +100,7 @@ export function arrangeGraph(graph: ExportGraph): Layout {
   const collator = new Intl.Collator("ro");
   const shapes = order.map(([kind, members]) => {
     // By the relation with the centre, then by name; the matrix is read down its columns.
-    members.sort((a, b) => relation[a] - relation[b] || collator.compare(nodes[a][1], nodes[b][1]));
+    members.sort((a, b) => rank(a) - rank(b) || collator.compare(nodes[a][1], nodes[b][1]));
     const wide = Math.max(1, Math.round(Math.sqrt(members.length * 1.4 * (CELL_HEIGHT + CELL_GAP) / (CELL_WIDTH + CELL_GAP))));
     const rows = Math.ceil(members.length / wide);
     const columns = Math.ceil(members.length / rows);
