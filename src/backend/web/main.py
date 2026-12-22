@@ -116,6 +116,7 @@ from backend.core.contracts import (
     ManageStudyCache,
     ReportEffort,
     ReportModel,
+    StudySource,
 )
 from backend.core.conversation import (
     ConversationService,
@@ -435,7 +436,7 @@ class StudyProgressResponse(BaseModel):
     done: int = Field(ge=0)
     total: int = Field(ge=0)
     # The sources that still have requests to send or in flight.
-    sources: list[Literal["europe_pmc", "pubmed"]] = Field(default_factory=list)
+    sources: list[StudySource] = Field(default_factory=list)
 
 
 class StudyCacheClearRequest(BaseModel):
@@ -1366,7 +1367,7 @@ def _study_cache(request: Request) -> ManageStudyCache:
 def get_study_cache(
     request: Request,
     language: Literal["ro", "en"] = Query(),
-    source: Literal["europe_pmc", "pubmed"] = Query(),
+    source: StudySource = Query(),
 ):
     return _study_cache(request).state(language, source)
 
@@ -1378,7 +1379,7 @@ def post_study_cache_clear(
     payload: StudyCacheClearRequest,
     request: Request,
     language: Literal["ro", "en"] = Query(),
-    source: Literal["europe_pmc", "pubmed"] = Query(),
+    source: StudySource = Query(),
 ):
     cache = _study_cache(request)
     cache.clear(payload.conditionId, source)
@@ -2394,7 +2395,7 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
                     admin_notices=PostgresAdminNotices(get_pool),
                     consent_records=PostgresConsentRecords(get_pool),
                     validate_studies=StudyValidator(cfg)
-                    if cfg.europe_pmc_enabled or cfg.ncbi_api_key
+                    if cfg.europe_pmc_enabled or cfg.ncbi_api_key or cfg.clinicaltrials_enabled
                     else None,
                     report_ranking=load_report_ranking,
                     study_cache=PostgresStudyCache(get_pool),

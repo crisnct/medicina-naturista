@@ -353,25 +353,35 @@ class ReportHerbSafety:
 
 
 # Where the study check searches.
-StudySource = Literal["europe_pmc", "pubmed"]
+StudySource = Literal["europe_pmc", "pubmed", "clinicaltrials"]
 
 
-# One article of the study check, from Europe PMC, PubMed or both.
+# One article of the study check, from any of the sources, or one clinical trial judged from the
+# results its registry posts.
 @dataclass(frozen=True)
 class StudyArticle:
-    # "" for a PubMed article that PubMed Central does not hold.
+    # "" for a PubMed article that PubMed Central does not hold, and for a trial.
     pmcid: str
     title: str
+    # A trial's sponsor.
     authors: str = ""
     journal: str = ""
     year: str = ""
     # Set when PubMed found the article.
     pmid: str = ""
+    # The trial itself, or the trials whose results the article reports.
+    nct_ids: tuple[str, ...] = ()
 
-    # What names the article in a report; one found by both sources has one key.
+    # What names the article in a report; one found by several sources has one key.
     @property
     def key(self) -> str:
-        return self.pmcid or f"PMID{self.pmid}"
+        if self.pmcid:
+            return self.pmcid
+        return f"PMID{self.pmid}" if self.pmid else self.nct_ids[0]
+
+    @property
+    def from_registry(self) -> bool:
+        return not self.pmcid and not self.pmid
 
     # (source name, page) of the pages for people, not the XML the check reads.
     @property
@@ -381,6 +391,10 @@ class StudyArticle:
             links.append(("Europe PMC", f"https://europepmc.org/article/PMC/{self.pmcid}"))
         if self.pmid:
             links.append(("PubMed", f"https://pubmed.ncbi.nlm.nih.gov/{self.pmid}/"))
+        links.extend(
+            ("ClinicalTrials.gov", f"https://clinicaltrials.gov/study/{nct_id}")
+            for nct_id in self.nct_ids
+        )
         return tuple(links)
 
 
@@ -396,9 +410,9 @@ class StudyFinding:
     from_abstract: bool = False
 
 
-# The articles found for one recommendation of the report, identified by its section and text,
-# best supported first. `validated`: at least one relevant article reaches the support threshold;
-# `supporting` holds the keys of those that do.
+# The articles about one recommendation of the report, identified by its section and text, best
+# supported first. `validated`: at least one of them reaches the support threshold; `supporting`
+# holds the keys of those that do.
 @dataclass(frozen=True)
 class RecommendationStudies:
     section: str

@@ -1,4 +1,5 @@
-"""The names a study search uses: only English and Latin ones go to Europe PMC and PubMed.
+"""The names a study search uses: only English and Latin ones go to Europe PMC, PubMed and
+ClinicalTrials.gov.
 
 The catalog's condition synonyms mix Romanian and English without a language column, so each is
 classified with the shipped Hunspell word lists; only the clearly Romanian ones are left out.
@@ -102,6 +103,14 @@ def pubmed_query(product: Collection[str], condition: Collection[str]) -> str:
         return "(" + " OR ".join(f'"{term}"[tiab]' for term in terms) + ")"
 
     return f"{group(product)} AND {group(condition)} AND hasabstract"
+
+
+# ClinicalTrials.gov's pair: its intervention and condition fields, each with any of the names.
+def clinical_trials_query(product: Collection[str], condition: Collection[str]) -> tuple[str, str]:
+    def group(terms: Collection[str]) -> str:
+        return " OR ".join(f'"{term}"' for term in terms)
+
+    return group(product), group(condition)
 
 
 def catalog_conditions(

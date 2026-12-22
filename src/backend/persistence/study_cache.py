@@ -1,7 +1,7 @@
-"""Postgres cache of the study check (migrations 067-069): the articles, and per AI model, medical
-condition and natural product what each source's search found and what the report says about each
-article. A cache failure is a miss, never an error: the check then asks the source or the model
-again."""
+"""Postgres cache of the study check (migrations 067-069 and 113): the articles and clinical trials,
+and per AI model, medical condition and natural product what each source's search found and what
+the report says about each article. Nothing expires: the admin empties a source's cache. A cache
+failure is a miss, never an error: the check then asks the source or the model again."""
 
 from __future__ import annotations
 
@@ -17,29 +17,43 @@ from backend.core.contracts import StudyCacheState, StudySource
 from backend.core.errors import ApplicationError
 from backend.core.language import Language
 from backend.core.texts import tr
+from backend.integrations.clinical_trials import ClinicalTrial
 from backend.integrations.europe_pmc import SearchHit
 from backend.integrations.ncbi import PubMedArticle
 
 logger = logging.getLogger("naturist.studies")
 
 # The column of study_pairs that keeps each source's search.
-_PAIR_COLUMNS: dict[StudySource, str] = {"europe_pmc": "pmcids", "pubmed": "pmids"}
+_PAIR_COLUMNS: dict[StudySource, str] = {
+    "europe_pmc": "pmcids",
+    "pubmed": "pmids",
+    "clinicaltrials": "nct_ids",
+}
 # The table of each source's own articles. Europe PMC's also holds the full text of the PubMed
-# articles that have a PMCID.
+# articles that have a PMCID, and PubMed's the articles with a trial's results.
 _ARTICLE_TABLES: dict[StudySource, str] = {
     "europe_pmc": "europe_pmc_articles",
     "pubmed": "pubmed_articles",
+    "clinicaltrials": "clinical_trials",
 }
 # True when a finding `f` of the search `p` is about an article this source listed. The key of a
-# finding is the article's PMCID, or "PMID<n>" when it has none.
+# finding is the article's PMCID, or "PMID<n>" when it has none, or a trial's own NCT ID.
 _REACHABLE: dict[StudySource, str] = {
-    "europe_pmc": "f.article_id = ANY(p.pmcids)",
+    "europe_pmc": "f.article_id = ANY(coalesce(p.pmcids, '{}'))",
     "pubmed": "f.article_id IN (SELECT coalesce(a.pmcid, 'PMID' || a.pmid) "
     "FROM pubmed_articles a WHERE a.pmid = ANY(p.pmids))",
+    "clinicaltrials": "(f.article_id = ANY(coalesce(p.nct_ids, '{}')) OR f.article_id IN "
+    "(SELECT coalesce(a.pmcid, 'PMID' || a.pmid) FROM clinical_trials t "
+    "JOIN pubmed_articles a ON a.pmid = ANY(t.result_pmids) WHERE t.nct_id = ANY(p.nct_ids)))",
 }
+# True when some search still lists a trial whose results the PubMed article `a` reports.
+_TRIAL_LISTS = (
+    "EXISTS (SELECT 1 FROM study_pairs p JOIN clinical_trials t ON t.nct_id = ANY(p.nct_ids) "
+    "WHERE a.pmid = ANY(t.result_pmids))"
+)
 
 
-# An article of either source, as the check reads it.
+# An article of any source, as the check reads it: a trial with posted results is one too.
 @dataclass(frozen=True)
 class CachedArticle:
     # "" for a PubMed article that PubMed Central does not hold.
@@ -54,11 +68,15 @@ class CachedArticle:
     source_kind: str | None = None
     # Set when PubMed found the article.
     pmid: str = ""
+    # The trial itself, or the trials whose results the article reports.
+    nct_ids: tuple[str, ...] = ()
 
-    # One article found by both sources has one key.
+    # One article found by several sources has one key.
     @property
     def key(self) -> str:
-        return self.pmcid or f"PMID{self.pmid}"
+        if self.pmcid:
+            return self.pmcid
+        return f"PMID{self.pmid}" if self.pmid else self.nct_ids[0]
 
 
 @dataclass(frozen=True)
@@ -133,11 +151,12 @@ class PostgresStudyCache:
 
         return self._admin(read)
 
-    # Empties one source's cache, whole (None) or for one condition, and leaves the other source's.
-    # A search left without either source is deleted, and a finding goes when no remaining search
-    # reaches its article. For one condition, an article goes only when no search still lists it.
+    # Empties one source's cache, whole (None) or for one condition, and leaves the others'. A
+    # search left without any source is deleted, and a finding goes when no remaining search
+    # reaches its article. An article goes only when no search and no listed trial still needs it
+    # (a whole clear of Europe PMC drops every full text).
     def clear(self, condition_id: int | None, source: StudySource) -> None:
-        column, table = _PAIR_COLUMNS[source], _ARTICLE_TABLES[source]
+        column = _PAIR_COLUMNS[source]
         scope = "" if condition_id is None else " AND condition_id = %s"
         params: tuple[int, ...] = () if condition_id is None else (condition_id,)
 
@@ -148,38 +167,71 @@ class PostgresStudyCache:
             ids = sorted({article for row in earlier for article in row[0]})
             connection.execute(f"UPDATE study_pairs SET {column} = NULL WHERE TRUE{scope}", params)
             connection.execute(
-                f"DELETE FROM study_pairs WHERE pmcids IS NULL AND pmids IS NULL{scope}", params
+                "DELETE FROM study_pairs WHERE pmcids IS NULL AND pmids IS NULL "
+                f"AND nct_ids IS NULL{scope}",
+                params,
             )
             connection.execute(
                 "DELETE FROM study_findings f USING study_pairs p WHERE p.model = f.model "
                 "AND p.condition_id = f.condition_id AND p.herb_id = f.herb_id"
                 f"{scope.replace('condition_id', 'p.condition_id')} AND NOT "
-                "(f.article_id = ANY(coalesce(p.pmcids, '{}')) OR f.article_id IN "
-                "(SELECT coalesce(a.pmcid, 'PMID' || a.pmid) FROM pubmed_articles a "
-                "WHERE a.pmid = ANY(coalesce(p.pmids, '{}'))))",
+                f"({' OR '.join(_REACHABLE.values())})",
                 params,
             )
-            if condition_id is None:
-                connection.execute(f"DELETE FROM {table}")
+            whole = condition_id is None
+            if source == "europe_pmc":
+                self._drop_full_texts(connection, None if whole else ids)
             elif source == "pubmed":
-                connection.execute(
-                    "DELETE FROM pubmed_articles a WHERE a.pmid = ANY(%s) AND NOT EXISTS "
-                    "(SELECT 1 FROM study_pairs p WHERE a.pmid = ANY(p.pmids))",
-                    (ids,),
-                )
+                self._drop_pubmed_articles(connection, None if whole else ids)
             else:
-                # A PubMed article's full text sits here under its PMCID: it stays while a
-                # PubMed search still lists that article.
-                connection.execute(
-                    "DELETE FROM europe_pmc_articles a WHERE a.pmcid = ANY(%s) AND NOT EXISTS "
-                    "(SELECT 1 FROM study_pairs p WHERE a.pmcid = ANY(p.pmcids)) AND NOT EXISTS "
-                    "(SELECT 1 FROM study_pairs p JOIN pubmed_articles m ON m.pmid = ANY(p.pmids) "
-                    "WHERE m.pmcid = a.pmcid)",
-                    (ids,),
-                )
+                self._drop_trials(connection, None if whole else ids)
 
         self._admin(delete)
         logger.info("study_cache_cleared whole=%s source=%s", condition_id is None, source)
+
+    # A PubMed article's full text sits under its PMCID: it stays while a PubMed search or a trial
+    # still lists that article. None drops every one.
+    def _drop_full_texts(self, connection: Any, pmcids: list[str] | None) -> None:
+        if pmcids is None:
+            connection.execute("DELETE FROM europe_pmc_articles")
+            return
+        connection.execute(
+            "DELETE FROM europe_pmc_articles e WHERE e.pmcid = ANY(%s) AND NOT EXISTS "
+            "(SELECT 1 FROM study_pairs p WHERE e.pmcid = ANY(p.pmcids)) AND NOT EXISTS "
+            "(SELECT 1 FROM pubmed_articles a WHERE a.pmcid = e.pmcid AND (EXISTS "
+            f"(SELECT 1 FROM study_pairs p WHERE a.pmid = ANY(p.pmids)) OR {_TRIAL_LISTS}))",
+            (pmcids,),
+        )
+
+    # The PubMed articles (of `pmids`, or every one) that no PubMed search and no listed trial
+    # needs; returns the PMCIDs of those removed.
+    def _drop_pubmed_articles(self, connection: Any, pmids: list[str] | None) -> list[str]:
+        only = "" if pmids is None else "a.pmid = ANY(%s) AND "
+        rows = connection.execute(
+            f"DELETE FROM pubmed_articles a WHERE {only}NOT EXISTS "
+            f"(SELECT 1 FROM study_pairs p WHERE a.pmid = ANY(p.pmids)) AND NOT {_TRIAL_LISTS} "
+            "RETURNING a.pmcid",
+            () if pmids is None else (pmids,),
+        ).fetchall()
+        return [row[0] for row in rows if row[0]]
+
+    # The trials no search lists any more, with the articles of their results that nothing else
+    # needs.
+    def _drop_trials(self, connection: Any, nct_ids: list[str] | None) -> None:
+        only = "" if nct_ids is None else "t.nct_id = ANY(%s) AND "
+        rows = connection.execute(
+            f"DELETE FROM clinical_trials t WHERE {only}NOT EXISTS "
+            "(SELECT 1 FROM study_pairs p WHERE t.nct_id = ANY(p.nct_ids)) RETURNING result_pmids",
+            () if nct_ids is None else (nct_ids,),
+        ).fetchall()
+        pmids = sorted({pmid for row in rows for pmid in row[0]})
+        pmcids = self._drop_pubmed_articles(connection, pmids)
+        connection.execute(
+            "DELETE FROM europe_pmc_articles e WHERE e.pmcid = ANY(%s) AND NOT EXISTS "
+            "(SELECT 1 FROM study_pairs p WHERE e.pmcid = ANY(p.pmcids)) AND NOT EXISTS "
+            "(SELECT 1 FROM pubmed_articles a WHERE a.pmcid = e.pmcid)",
+            (pmcids,),
+        )
 
     def _run(self, operation: Callable[[Any], Any], default: Any) -> Any:
         try:
@@ -205,6 +257,68 @@ class PostgresStudyCache:
 
         return self._run(read, None)
 
+    # The trials read just now replace the stored ones; a trial the registry changed loses its
+    # verdicts, so that it is judged again.
+    def save_trials(self, trials: Sequence[ClinicalTrial]) -> None:
+        if not trials:
+            return
+        ordered = sorted(trials, key=lambda trial: trial.nct_id)
+
+        def write(connection: Any) -> None:
+            stored = dict(
+                connection.execute(
+                    "SELECT nct_id, last_update FROM clinical_trials WHERE nct_id = ANY(%s) "
+                    "ORDER BY nct_id FOR UPDATE",
+                    ([trial.nct_id for trial in ordered],),
+                ).fetchall()
+            )
+            with connection.cursor() as cursor:
+                cursor.executemany(
+                    "INSERT INTO clinical_trials "
+                    "(nct_id, title, sponsor, year, body, result_pmids, last_update) "
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s) ON CONFLICT (nct_id) DO UPDATE SET "
+                    "title=excluded.title, sponsor=excluded.sponsor, year=excluded.year, "
+                    "body=excluded.body, result_pmids=excluded.result_pmids, "
+                    "last_update=excluded.last_update, fetched_at=now()",
+                    [
+                        (
+                            t.nct_id,
+                            t.title,
+                            t.sponsor,
+                            t.year,
+                            t.body,
+                            list(t.result_pmids),
+                            t.last_update,
+                        )
+                        for t in ordered
+                    ],
+                )
+            changed = [
+                t.nct_id
+                for t in ordered
+                if t.nct_id in stored and stored[t.nct_id] != t.last_update
+            ]
+            if changed:
+                connection.execute(
+                    "DELETE FROM study_findings WHERE article_id = ANY(%s)", (changed,)
+                )
+
+        self._run(write, None)
+
+    def trials(self, nct_ids: Sequence[str]) -> dict[str, ClinicalTrial]:
+        def read(connection: Any) -> dict[str, ClinicalTrial]:
+            rows = connection.execute(
+                "SELECT nct_id, title, sponsor, year, body, result_pmids, last_update "
+                "FROM clinical_trials WHERE nct_id = ANY(%s)",
+                (list(nct_ids),),
+            ).fetchall()
+            return {
+                nct_id: ClinicalTrial(nct_id, title, sponsor, year, body, tuple(pmids), updated)
+                for nct_id, title, sponsor, year, body, pmids, updated in rows
+            }
+
+        return self._run(read, {})
+
     def save_articles(self, hits: Sequence[SearchHit]) -> None:
         def write(connection: Any) -> None:
             with connection.cursor() as cursor:
@@ -222,18 +336,27 @@ class PostgresStudyCache:
 
         self._run(write, None)
 
-    # Writes one source's search and leaves the other's.
+    # Writes one source's search and leaves the others'. A trial the registry no longer lists
+    # under the key loses the key's verdicts.
     def save_pair(self, key: StudyKey, source: StudySource, ids: Sequence[str]) -> None:
         column = _PAIR_COLUMNS[source]
-        self._run(
-            lambda connection: connection.execute(
+
+        def write(connection: Any) -> None:
+            connection.execute(
                 f"INSERT INTO study_pairs (model, condition_id, herb_id, {column}) "
                 "VALUES (%s, %s, %s, %s) ON CONFLICT (model, condition_id, herb_id) "
                 f"DO UPDATE SET {column}=excluded.{column}, searched_at=now()",
                 (key.model, key.condition_id, key.herb_id, list(ids)),
-            ),
-            None,
-        )
+            )
+            if source == "clinicaltrials":
+                connection.execute(
+                    "DELETE FROM study_findings WHERE model=%s AND condition_id=%s "
+                    "AND herb_id=%s AND starts_with(article_id, 'NCT') "
+                    "AND NOT article_id = ANY(%s)",
+                    (key.model, key.condition_id, key.herb_id, list(ids)),
+                )
+
+        self._run(write, None)
 
     def save_pubmed_articles(self, articles: Sequence[PubMedArticle]) -> None:
         def write(connection: Any) -> None:

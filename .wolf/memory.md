@@ -7500,3 +7500,189 @@ description: chronological action log per session, consolidated weekly
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
 | 16:32 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | 2→5 lines | ~89 |
+| 16:51 | Created aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | — | ~6642 |
+
+## Session: 2026-12-22 16:54
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-22 16:56
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-22 16:57
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 16:59 | Created src/backend/integrations/clinical_trials.py | — | ~3907 |
+| 16:59 | Edited src/backend/integrations/rate_limit.py | modified filter() | ~396 |
+| 16:59 | Edited src/backend/integrations/rate_limit.py | 2→2 lines | ~15 |
+| 16:59 | Edited src/backend/integrations/europe_pmc.py | inline fix | ~28 |
+| 16:59 | Edited src/backend/integrations/europe_pmc.py | 2→3 lines | ~38 |
+| 16:59 | Edited src/backend/ai/study_terms.py | 1→2 lines | ~32 |
+| 16:59 | Edited src/backend/ai/study_terms.py | modified clinical_trials_query() | ~122 |
+| 16:59 | Created aiWork/clinicaltrials/probe_search.py | — | ~747 |
+| 16:59 | Created aiWork/proba_semantic_scholar.py | — | ~2858 |
+| 16:59 | Edited aiWork/clinicaltrials/probe_search.py | 1→3 lines | ~40 |
+| 17:00 | Created src/backend/ai/prompts/study_validation_trial_system.md | — | ~670 |
+| 17:00 | Created src/backend/ai/prompts/study_validation_trial_system_en.md | — | ~655 |
+| 17:00 | Created aiWork/clinicaltrials/probe_prompt.py | — | ~640 |
+| 17:02 | Edited src/backend/ai/prompts/study_validation_trial_system.md | 2→3 lines | ~68 |
+| 17:02 | Edited src/backend/ai/prompts/study_validation_trial_system_en.md | 2→3 lines | ~68 |
+| 17:03 | Created src/backend/migrations/113_clinical_trials_study_cache.sql | — | ~249 |
+| 17:03 | Edited src/backend/config.py | 1→4 lines | ~59 |
+| 17:03 | Edited src/backend/config.py | 1→3 lines | ~74 |
+| 17:03 | Edited src/backend/config.py | 1→2 lines | ~30 |
+| 17:03 | Edited src/backend/config.py | 1→2 lines | ~34 |
+| 17:03 | Edited docker-compose.yaml | 2→4 lines | ~53 |
+| 17:05 | Edited src/backend/persistence/study_cache.py | modified check() | ~107 |
+| 17:05 | Edited src/backend/persistence/study_cache.py | added 1 import(s) | ~43 |
+| 17:05 | Edited src/backend/persistence/study_cache.py | expanded (+13 lines) | ~444 |
+| 17:05 | Edited src/backend/persistence/study_cache.py | modified key() | ~110 |
+| 17:05 | Edited src/backend/persistence/study_cache.py | modified __init__() | ~65 |
+| 17:05 | Edited src/backend/persistence/study_cache.py | modified clear() | ~177 |
+| 17:05 | Edited src/backend/persistence/study_cache.py | modified _drop_full_texts() | ~1027 |
+| 17:05 | Edited src/backend/persistence/study_cache.py | modified pair() | ~1030 |
+| 17:05 | Edited src/backend/persistence/study_cache.py | modified save_pair() | ~376 |
+| 17:05 | Edited src/backend/core/contracts.py | modified key() | ~434 |
+| 17:05 | Edited src/backend/core/contracts.py | 7→7 lines | ~100 |
+| 17:05 | Edited src/backend/ai/study_validation.py | modified check() | ~258 |
+| 17:05 | Edited src/backend/ai/study_validation.py | 2→7 lines | ~77 |
+| 17:05 | Edited src/backend/ai/study_validation.py | 2→4 lines | ~98 |
+| 17:05 | Edited src/backend/ai/study_validation.py | modified _result_articles() | ~385 |
+| 17:05 | Edited src/backend/ai/study_validation.py | added 1 condition(s) | ~209 |
+| 17:05 | Edited src/backend/ai/study_validation.py | modified _run_pool() | ~516 |
+| 17:06 | Edited src/backend/ai/study_validation.py | 2→3 lines | ~40 |
+| 17:06 | Edited src/backend/ai/study_validation.py | 3→8 lines | ~97 |
+| 17:06 | Edited src/backend/ai/study_validation.py | modified close() | ~104 |
+| 17:06 | Edited src/backend/ai/study_validation.py | modified announce() | ~1537 |
+| 17:06 | Edited src/backend/ai/study_validation.py | added error handling | ~747 |
+| 17:06 | Edited src/backend/ai/study_validation.py | modified items() | ~345 |
+| 17:06 | Edited src/backend/ai/study_validation.py | modified items() | ~275 |
+| 17:06 | Edited src/backend/ai/study_validation.py | expanded (+7 lines) | ~252 |
+| 17:06 | Edited src/backend/ai/study_validation.py | 2→3 lines | ~37 |
+| 17:06 | Edited src/backend/ai/study_validation.py | 4→5 lines | ~45 |
+| 17:06 | Edited src/backend/ai/study_validation.py | 17→19 lines | ~218 |
+| 17:07 | Edited src/backend/integrations/clinical_trials.py | 3→3 lines | ~63 |
+| 17:07 | Edited src/backend/persistence/study_cache.py | 4→4 lines | ~60 |
+| 17:07 | Edited src/backend/ai/study_validation.py | 11→11 lines | ~183 |
+| 17:07 | Created aiWork/clinicaltrials/probe_end_to_end.py | — | ~1474 |
+| 17:10 | Edited src/backend/resources/texts.ro.toml | inline fix | ~23 |
+| 17:10 | Edited src/backend/resources/texts.en.toml | inline fix | ~22 |
+| 17:10 | Edited src/backend/resources/texts.ro.toml | 2→3 lines | ~24 |
+| 17:10 | Edited src/backend/resources/texts.en.toml | 2→3 lines | ~24 |
+| 17:10 | Edited src/backend/resources/texts.ro.toml | — | ~0 |
+| 17:10 | Edited src/backend/resources/texts.en.toml | — | ~0 |
+| 17:10 | Edited src/backend/resources/texts.ro.toml | 3→2 lines | ~18 |
+| 17:10 | Edited src/backend/resources/texts.en.toml | 3→2 lines | ~17 |
+| 17:10 | Edited src/backend/core/text_contract.py | 2→3 lines | ~26 |
+| 17:10 | Edited src/backend/core/text_contract.py | — | ~0 |
+| 17:10 | Edited src/backend/core/text_contract.py | 3→2 lines | ~11 |
+| 17:10 | Edited src/backend/reporting/studies.py | modified study_verdict_label() | ~114 |
+| 17:11 | Edited src/backend/reporting/chat.py | 5→1 lines | ~28 |
+| 17:11 | Edited src/backend/reporting/chat.py | — | ~0 |
+| 17:11 | Edited src/backend/reporting/pdf.py | — | ~0 |
+| 17:11 | Edited src/backend/reporting/pdf.py | 4→2 lines | ~46 |
+| 17:11 | Edited src/backend/web/main.py | inline fix | ~18 |
+| 17:11 | Edited src/backend/web/main.py | 3→3 lines | ~27 |
+| 17:11 | Edited src/backend/web/main.py | 3→3 lines | ~21 |
+| 17:11 | Edited src/backend/web/main.py | 2→4 lines | ~39 |
+| 17:11 | Edited src/backend/web/main.py | 3→4 lines | ~22 |
+| 17:11 | Edited src/frontend/api/types.ts | inline fix | ~20 |
+| 17:11 | Edited src/frontend/components/StudyCacheControl.tsx | 3→3 lines | ~55 |
+| 17:11 | Edited src/frontend/components/AdminPage.tsx | inline fix | ~29 |
+| 17:11 | Edited src/frontend/components/AdminPage.tsx | CSS: clinicaltrials | ~34 |
+| 17:11 | Edited src/frontend/components/AdminPage.tsx | 1→2 lines | ~43 |
+| 17:11 | Edited src/frontend/components/AdminPage.tsx | 1→2 lines | ~75 |
+| 17:11 | Edited src/frontend/components/AdminPage.tsx | inline fix | ~39 |
+| 17:11 | Edited src/frontend/hooks/useReportGeneration.ts | inline fix | ~12 |
+| 17:11 | Edited src/frontend/hooks/useReportGeneration.ts | inline fix | ~31 |
+| 17:11 | Edited src/frontend/hooks/useReportGeneration.ts | 2→2 lines | ~48 |
+| 17:11 | Edited src/frontend/lib/inlineMarkdown.tsx | modified renderInlineBold() | ~129 |
+| 17:12 | Edited README.md | 3→3 lines | ~175 |
+| 17:12 | Edited README.md | inline fix | ~25 |
+| 17:12 | Edited README.md | modified gov() | ~196 |
+| 17:12 | Edited README.md | 3→5 lines | ~137 |
+| 17:12 | Edited README.md | 3→3 lines | ~110 |
+| 17:12 | Edited README.md | 3→3 lines | ~72 |
+| 17:12 | Edited README.md | inline fix | ~103 |
+| 17:12 | Edited README.md | inline fix | ~88 |
+| 17:12 | Edited README.md | inline fix | ~36 |
+| 17:12 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | expanded (+23 lines) | ~494 |
+| 17:12 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | inline fix | ~16 |
+| 17:12 | Edited README.md | 2→4 lines | ~61 |
+| 17:12 | Edited README.md | inline fix | ~156 |
+| 17:12 | Edited README.md | inline fix | ~31 |
+| 17:12 | Edited AGENTS.md | modified conditions() | ~108 |
+| 17:12 | Edited AGENTS.md | modified check() | ~416 |
+| 17:13 | Edited src/frontend/lib/legalContent.ts | inline fix | ~29 |
+| 17:13 | Edited src/frontend/lib/legalContent.ts | inline fix | ~22 |
+| 17:13 | Edited src/frontend/lib/legalContent.ts | inline fix | ~30 |
+| 17:13 | Edited src/frontend/lib/legalContent.ts | inline fix | ~23 |
+| 17:13 | Edited aiWork/proba_semantic_scholar.py | 2→4 lines | ~87 |
+| 17:13 | Edited aiWork/proba_semantic_scholar.py | 4→5 lines | ~61 |
+| 17:14 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | inline fix | ~19 |
+| 17:14 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | inline fix | ~12 |
+| 17:14 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | 2→2 lines | ~59 |
+| 17:14 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | inline fix | ~19 |
+| 17:14 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | inline fix | ~6 |
+| 17:14 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | 13→10 lines | ~107 |
+| 17:14 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | modified expirare() | ~116 |
+| 17:14 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | inline fix | ~29 |
+| 17:14 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | — | ~0 |
+| 17:14 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | inline fix | ~8 |
+| 17:14 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | inline fix | ~16 |
+| 17:14 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | modified studii() | ~42 |
+| 17:14 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | inline fix | ~18 |
+| 17:14 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | inline fix | ~20 |
+| 17:14 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | inline fix | ~9 |
+| 17:14 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | inline fix | ~15 |
+| 17:14 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | 2→2 lines | ~16 |
+| 17:15 | Edited src/backend/persistence/study_cache.py | 2→2 lines | ~53 |
+| 17:15 | Edited src/backend/persistence/study_cache.py | modified __init__() | ~30 |
+| 17:15 | Edited src/backend/persistence/study_cache.py | 3→2 lines | ~15 |
+| 17:15 | Edited src/backend/persistence/study_cache.py | "UPDATE study_pairs SET {c" → "UPDATE study_pairs SET {c" | ~24 |
+| 17:15 | Edited src/backend/persistence/study_cache.py | modified pair() | ~155 |
+| 17:15 | Edited src/backend/persistence/study_cache.py | modified write() | ~142 |
+| 17:15 | Edited src/backend/ai/study_validation.py | inline fix | ~16 |
+| 17:15 | Edited src/backend/ai/study_validation.py | 3→2 lines | ~24 |
+| 17:15 | Edited src/backend/ai/study_validation.py | _expired_answer() → _Answer() | ~38 |
+| 17:15 | Edited src/backend/ai/study_validation.py | — | ~0 |
+| 17:15 | Edited src/backend/ai/study_validation.py | removed 2 lines | ~6 |
+| 17:15 | Edited src/backend/config.py | 4→3 lines | ~24 |
+| 17:15 | Edited src/backend/config.py | — | ~0 |
+| 17:15 | Edited src/backend/config.py | — | ~0 |
+| 17:15 | Edited docker-compose.yaml | — | ~0 |
+| 17:15 | Edited src/backend/migrations/113_clinical_trials_study_cache.sql | 2→2 lines | ~30 |
+| 17:15 | Edited src/backend/migrations/113_clinical_trials_study_cache.sql | 2→1 lines | ~14 |
+| 17:16 | Edited AGENTS.md | expire() → included() | ~92 |
+| 17:16 | Edited README.md | — | ~0 |
+| 17:16 | Edited README.md | "clinical_trials" → "s searches included (" | ~62 |
+| 17:16 | Created aiWork/clinicaltrials/probe_cache.py | — | ~519 |
+| 17:16 | Edited architecture/chatbot-external-connections.drawio | 1→6 lines | ~815 |
+| 17:17 | Edited architecture/chatbot-external-connections.drawio | "&lt;b&gt;Study check name" → "&lt;b&gt;Study check name" | ~234 |
+| 17:19 | Created aiWork/clinicaltrials/probe_models.py | — | ~2478 |
+
+## Session: 2026-12-22 17:20
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:22 | Created aiPlans/2026-12-22-validare-ema-produse-raport.md | — | ~6688 |
+
+## Session: 2026-12-22 17:23
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:24 | Session end: 3 writes across 1 files (proba_semantic_scholar.py) | 10 reads | ~31245 tok |
+| 17:27 | Created aiWork/chembl-coverage/db_peek.py | — | ~293 |
+| 17:29 | Session end: 1 writes across 1 files (2026-12-22-validare-ema-produse-raport.md) | 8 reads | ~31464 tok |
+| 17:29 | Session end: 20 writes across 1 files (2026-12-22-validare-clinicaltrials-gov-produse-raport.md) | 8 reads | ~31337 tok |
+| 17:29 | Created aiWork/chembl-coverage/measure.py | — | ~4474 |
+| 17:34 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | modified probei() | ~429 |
+| 17:34 | Edited aiPlans/2026-12-22-validare-clinicaltrials-gov-produse-raport.md | 1→2 lines | ~50 |
+<!-- session:YzZiNzIzYmEtODZlYi00NmJmLTg1NGMtOWUxMmU4OTM3Y2Qz -->
+| 2026-12-22T15:34:59.210Z | ClinicalTrials.gov added as the report study check's third source (migration 113 applied, cache never expires, relevant studies only, httpx URL logging closed); probe 4.6: vllm-qwen3.5:4b kept over llamacpp-qwen3.6:35b-a3b | src/backend/integrations/clinical_trials.py,src/backend/ai/study_validation.py,src/backend/persistence/study_cache.py,src/backend/migrations/113_clinical_trials_study_cache.sql,src/frontend/components/AdminPage.tsx,README.md,AGENTS.md,architecture/chatbot-external-connections.drawio | ruff, mypy (8 files), tsc, texts validation pass; end-to-end and cache probes on throwaway DBs; no tests run; not deployed |
+<!-- session:NDFiMmYzZGItM2FjOS00MzMyLTgzZmEtOTE3MTk0MzQ0OTJm -->
+| 2026-12-22T15:36:25.372Z | Measured how far ChEMBL's indication table reaches the level 8 substances, the catalog products and the product-condition pairs (read only, scratch scripts in aiWork/chembl-coverage) | aiWork/chembl-coverage/measure.py,aiWork/chembl-coverage/db_peek.py | fetch and report ran: 116 of 1805 products and 159 of 1428 substances have an indication; 2 of 82 report pairs and 208 of 9106 level 1 pairs found by own name; no application code changed |

@@ -74,18 +74,11 @@ def study_label(article: StudyArticle) -> str:
     return " ".join(f"{part.rstrip('.')}." for part in parts if part)
 
 
+# The report's findings are all relevant ones, each with its percentage.
 def study_verdict_label(finding: StudyFinding) -> str:
-    if finding.support_percent is None:
-        label = tr("report.study_unjudged")
-    elif not finding.relevant:
-        label = tr("report.study_irrelevant")
-    else:
-        label = tr("report.study_support", percent=finding.support_percent)
-        if finding.from_abstract:
-            label += f" {tr('report.study_from_abstract')}"
+    label = tr("report.study_support", percent=finding.support_percent)
+    if finding.article.from_registry:
+        label += f" {tr('report.study_from_registry')}"
+    elif finding.from_abstract:
+        label += f" {tr('report.study_from_abstract')}"
     return label
-
-
-# What a study found about a product; empty unless the study is about it.
-def study_summary(finding: StudyFinding) -> str:
-    return finding.summary if finding.relevant and finding.support_percent is not None else ""

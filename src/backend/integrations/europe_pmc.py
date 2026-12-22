@@ -14,7 +14,7 @@ from urllib.parse import urlencode, urlsplit
 
 import httpx
 
-from backend.integrations.rate_limit import Checkpoint, RateLimiter, request_bytes
+from backend.integrations.rate_limit import Checkpoint, RateLimiter, hide_address, request_bytes
 
 # A generic client name: the API asks for nothing about who we are.
 USER_AGENT = "study-lookup/1.0"
@@ -81,6 +81,7 @@ class EuropePMCClient:
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.requests_per_second = requests_per_second
+        hide_address(self.base_url)
         self.http = http or httpx.Client(
             timeout=httpx.Timeout(timeout_seconds, connect=10.0),
             headers={"User-Agent": USER_AGENT},

@@ -498,11 +498,14 @@ class Settings:
     report_shutdown_timeout_seconds: int = 20
     session_reconnect_grace_seconds: int = 30
     operation_reservation_bytes: int = 65536
-    # The report's study check against Europe PMC and PubMed (backend.ai.study_validation).
+    # The report's study check against Europe PMC, PubMed and ClinicalTrials.gov
+    # (backend.ai.study_validation).
     europe_pmc_enabled: bool = True
     europe_pmc_base_url: str = "https://www.ebi.ac.uk/europepmc/webservices/rest"
     europe_pmc_max_requests_per_second: int = 10
     europe_pmc_timeout_seconds: int = 60
+    # The third source of the study check.
+    clinicaltrials_enabled: bool = True
     # PubMed is asked only when the key is set.
     ncbi_api_key: str = field(default="", repr=False)
     ncbi_max_requests_per_second: int = 10
@@ -725,6 +728,7 @@ class Settings:
                 "EUROPE_PMC_MAX_REQUESTS_PER_SECOND", 10, env=env
             ),
             europe_pmc_timeout_seconds=_int("EUROPE_PMC_TIMEOUT_SECONDS", 60, env=env),
+            clinicaltrials_enabled=_bool("CLINICALTRIALS_ENABLED", True, env=env),
             ncbi_api_key=env.get("NCBI_API_KEY", "").strip(),
             ncbi_max_requests_per_second=_int("NCBI_MAX_REQUESTS_PER_SECOND", 10, env=env),
             ncbi_timeout_seconds=_int("NCBI_TIMEOUT_SECONDS", 60, env=env),

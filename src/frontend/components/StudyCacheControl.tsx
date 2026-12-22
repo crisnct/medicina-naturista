@@ -7,9 +7,9 @@ import { SearchPicker } from "./SearchPicker";
 
 const cacheKey = (language: Language, source: StudySource) => ["study-cache", language, source];
 
-// The name of a source as the texts spell it ("Europe PMC", "NCBI PubMed").
+// The name of a source as the texts spell it ("Europe PMC", "NCBI PubMed", "ClinicalTrials.gov").
 export const sourceName = (source: StudySource) =>
-  tr(source === "europe_pmc" ? "interface.cache_source_europe_pmc" : "interface.cache_source_pubmed");
+  tr(`interface.cache_source_${source}`);
 
 // What one source's cache holds, read when the administration page opens; its tab shows its searches.
 export function useStudyCache(source: StudySource, enabled = true) {

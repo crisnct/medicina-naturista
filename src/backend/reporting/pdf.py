@@ -46,7 +46,6 @@ from backend.reporting.studies import (
     item_studies,
     study_label,
     study_reference_index,
-    study_summary,
     study_verdict_label,
     supporting_numbers,
 )
@@ -1501,10 +1500,8 @@ def create_pdf(
         for number, reference in enumerate(study_references, start=len(references) + 1):
             lines = [f"<b>{number} -</b> {escape(study_label(reference.article))}"]
             for product, finding in reference.verdicts:
-                line = f"<b>{escape(product)} — {escape(study_verdict_label(finding))}</b>"
-                if summary := study_summary(finding):
-                    line += f": {escape(summary)}"
-                lines.append(line)
+                label = f"<b>{escape(product)} — {escape(study_verdict_label(finding))}</b>"
+                lines.append(f"{label}: {escape(finding.summary)}")
             target = study_targets[reference.article.key]
             links = [
                 f'<link href="{escape(url)}" color="#0F5C5E">{escape(url)}</link>'

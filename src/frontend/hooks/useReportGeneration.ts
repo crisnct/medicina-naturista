@@ -1,4 +1,4 @@
-import { tr } from "../lib/texts";
+import { locale, tr } from "../lib/texts";
 import { useEffect, useRef, type Dispatch, type SetStateAction } from "react";
 import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError, errorMessage, isSessionUnavailable } from "../api/client";
@@ -21,7 +21,7 @@ const stages: Record<string, string> = {
 const stageOrder = Object.keys(stages);
 
 // Source names are not translated.
-const studySources = { europe_pmc: "Europe PMC", pubmed: "PubMed" };
+const studySources = { europe_pmc: "Europe PMC", pubmed: "PubMed", clinicaltrials: "ClinicalTrials.gov" };
 
 // The study check's own progress; while its model is loaded, the job's model stage says so. It
 // names a source only while requests go to it.
@@ -29,8 +29,8 @@ function studyLabel(job: ReportGeneration): string | undefined {
   const studies = job.studies;
   if (!studies || job.stage !== "checking_studies" || !studies.total) return undefined;
   const counts = { done: studies.done, total: studies.total };
-  const [first, second] = (studies.sources ?? []).map((source) => studySources[source]);
-  const sources = second ? tr("interface.generation_studies_sources_both", { first, second }) : first;
+  const names = (studies.sources ?? []).map((source) => studySources[source]);
+  const sources = new Intl.ListFormat(locale(), { type: "conjunction" }).format(names);
   if (studies.phase === "searching") {
     return sources ? tr("interface.generation_studies_searching_in", { ...counts, sources })
       : tr("interface.generation_studies_searching", counts);

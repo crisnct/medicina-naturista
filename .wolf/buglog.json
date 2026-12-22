@@ -139,6 +139,24 @@
       "last_seen": "2026-12-22T14:00:00.000Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "App log showed httpx INFO lines with the full Europe PMC search URL (product and condition names)",
+      "file": "src/backend/integrations/europe_pmc.py",
+      "root_cause": "httpx logs every request URL at INFO, and a GET search carries its terms in the URL",
+      "fix": "rate_limit.hide_address(base_url): a filter on the httpx logger drops the records of that host; call it in every client that searches by GET",
+      "tags": [
+        "httpx",
+        "logging",
+        "privacy",
+        "study-check"
+      ],
+      "status": "confirmed",
+      "id": "bug-910",
+      "timestamp": "2026-12-22T15:30:00.000Z",
+      "last_seen": "2026-12-22T15:30:00.000Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -1112,5 +1130,5 @@
     "c0f56c0b-c00d-4dda-9106-056c6bcbfa53": true,
     "0a1d27ee-c549-4b9c-ab10-805e77c7fd5f": true
   },
-  "next_id": 909
+  "next_id": 911
 }

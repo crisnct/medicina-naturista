@@ -49,7 +49,6 @@ from backend.reporting.studies import (
     item_studies,
     study_label,
     study_reference_index,
-    study_summary,
     study_verdict_label,
     supporting_numbers,
 )
@@ -382,10 +381,6 @@ def recommendation_text(
             links = " ".join(f"[{source}]({url})" for source, url in reference.article.links)
             lines.append(f"{number} - {study_label(reference.article)} {links}")
             for product, finding in reference.verdicts:
-                summary = study_summary(finding)
-                lines.append(
-                    f"    {product} — {study_verdict_label(finding)}"
-                    + (f": {summary}" if summary else "")
-                )
+                lines.append(f"    {product} — {study_verdict_label(finding)}: {finding.summary}")
     lines.extend(warning_lines)
     return "\n".join(lines)

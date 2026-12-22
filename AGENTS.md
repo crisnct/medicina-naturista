@@ -25,10 +25,11 @@ a chosen LLM to draft a structured report, rendered as a PDF and optionally emai
 message classification and condition identification all run locally. Only the consultation profile,
 the fragments the user approved and the dossiers of the report's conditions (a derived
 synthesis of the corpus, decided by the user on 2026-12-01) ever leave the machine, and only to the
-model picked for that one report. Besides, the report's study check (plans 2026-12-09, 2026-12-10)
-sends Europe PMC and PubMed (NCBI, with the API key) only the English and Latin names of the
-recommended products and of the report's conditions: never the message, the profile, a fragment or
-the recommendation. The substances level of the learning (plan 2026-12-15) sends its cloud model only catalog
+model picked for that one report. Besides, the report's study check (plans 2026-12-09, 2026-12-10,
+2026-12-22) sends Europe PMC, ClinicalTrials.gov and PubMed (NCBI, with the API key) only the English
+and Latin names of the recommended products and of the report's conditions (NCBI also the public
+PubMed IDs of trials' result articles): never the message, the profile, a fragment or the
+recommendation. The substances level of the learning (plan 2026-12-15) sends its cloud model only catalog
 names (a product's Latin and English names and a few synonyms) and the names of the substances that
 model gave: nothing of the corpus, and only when the administrator starts it. The microbes level (plan 2026-12-18)
 sends the same model only the English names of those substances and, in its second pass (plan
@@ -582,18 +583,23 @@ aliases for the Windows lock.
   write the path in the code. The agent's `GET /corpus` hashes the sources on the host (seconds
   through Docker's mount); the index's "to reindex" message compares it with `documents`. Nothing here
   starts the index. README section "Adding sources from the interface".
-- Study check (plans 2026-12-09, 2026-12-10, migrations `067`-`069`, `ai/study_validation.py`, stage
-  `checking_studies` between `validating` and `rendering_pdf`): articles per product and condition
-  from Europe PMC (`integrations/europe_pmc.py`) and, when `NCBI_API_KEY` is set, from PubMed
-  (`integrations/ncbi.py`, the key only in POST bodies), each at 10 requests a second at most
-  (`integrations/rate_limit.py`), judged one by one by the local vLLM model
-  `STUDY_VALIDATION_MODEL`. One source's failure never stops the other; an article is keyed by its
-  PMCID, else `PMID…`. It never fails a report; the panel's cancel button skips only the
-  check. Its cache key is the judging model, the condition ID and the product ID
+- Study check (plans 2026-12-09, 2026-12-10, 2026-12-22, migrations `067`-`069` and `113`,
+  `ai/study_validation.py`, stage `checking_studies` between `validating` and `rendering_pdf`):
+  per product and condition, articles from Europe PMC (`integrations/europe_pmc.py`) and, when
+  `NCBI_API_KEY` is set, from PubMed (`integrations/ncbi.py`, the key only in POST bodies), each at
+  10 requests a second at most, and from ClinicalTrials.gov (`integrations/clinical_trials.py`,
+  one request a second) only the trials with evidence: posted results, judged by their own prompt
+  (`study_validation_trial_system.md`), or `RESULT`/`DERIVED` articles, read through PubMed. All
+  are judged one by one by the local vLLM model `STUDY_VALIDATION_MODEL`, and the report shows only
+  the relevant ones. One source's failure never stops the others; an article is keyed by its PMCID,
+  else `PMID…`, a trial by its NCT ID. It never fails a report; the panel's cancel button skips
+  only the check. Its cache key is the judging model, the condition ID and the product ID
   (migration `068`, user's decision 2026-12-10), plus the report language for the summaries: a known
-  key asks neither source nor the model, so the model never sees the recommendation's wording.
-  A prompt change does not redo stored findings: delete their `study_pairs` rows. No condition name
-  in its logs. It is not clinical validation.
+  key asks neither source nor the model, so the model never sees the recommendation's wording. Nothing
+  expires, the registry's searches included (user's decision 2026-12-22): the admin empties a
+  source's cache. A prompt change does not redo
+  stored findings: delete their `study_pairs` rows. No condition name in its logs: a source searched
+  by GET is hidden from the `httpx` log (`rate_limit.hide_address`). It is not clinical validation.
 - Model output is re-validated in `ai/report_validation.py`: recommendations citing fragments that
   do not exist are dropped, and a partially valid report is labelled as partial in chat and PDF.
   Citation checking is not clinical validation — never imply that it is.

@@ -179,6 +179,7 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.cache_source_europe_pmc": [],
   "interface.cache_source_pubmed": [],
+  "interface.cache_source_clinicaltrials": [],
   "interface.cache_summary": [
     "articles",
     "searches"
@@ -657,10 +658,6 @@ export const TEXT_PARAMETERS = {
     "done",
     "sources",
     "total"
-  ],
-  "interface.generation_studies_sources_both": [
-    "first",
-    "second"
   ],
   "interface.generation_studies_stopping": [],
   "interface.generation_skip_studies_failed": [],

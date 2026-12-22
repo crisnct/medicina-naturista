@@ -21,6 +21,24 @@ MAX_RESPONSE_BYTES = 20 * 1024 * 1024
 # Raises to abandon the request (the user skipped the check, or there is no time left).
 Checkpoint = Callable[[], None]
 
+_hidden_hosts: set[str] = set()
+
+
+class _HideAddresses(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        message = record.getMessage()
+        return not any(f"//{host}/" in message for host in _hidden_hosts)
+
+
+_hide_addresses = _HideAddresses()
+
+
+def hide_address(url: str) -> None:
+    """httpx logs each request's address at INFO, and a GET search carries the product and
+    condition names: requests to this URL's host stay out of that log."""
+    _hidden_hosts.add(httpx.URL(url).host)
+    logging.getLogger("httpx").addFilter(_hide_addresses)
+
 
 class RateLimiter:
     """Spaces the requests of every thread evenly, so that no second holds more than `rate`."""
@@ -29,13 +47,16 @@ class RateLimiter:
         self._lock = threading.Lock()
         self._next = 0.0
 
-    def wait(self, rate: int) -> None:
+    def wait(self, rate: int, checkpoint: Checkpoint | None = None) -> None:
         with self._lock:
             now = time.monotonic()
             slot = max(now, self._next)
             self._next = slot + 1.0 / rate
-        if slot > now:
-            time.sleep(slot - now)
+        # A long queue (one request a second) is left as soon as the check is abandoned.
+        while (left := slot - time.monotonic()) > 0:
+            if checkpoint is not None:
+                checkpoint()
+            time.sleep(min(left, 0.2))
 
 
 # 429, 5xx and network failures are retried; None answers a 404. `error` is raised with a code
@@ -52,7 +73,7 @@ def request_bytes(
     failure = ""
     for attempt in range(RETRIES + 1):
         checkpoint()
-        limiter.wait(rate)
+        limiter.wait(rate, checkpoint)
         delay = 1.0 + 2.0 * attempt
         try:
             response = send()
