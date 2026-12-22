@@ -7164,3 +7164,26 @@ description: chronological action log per session, consolidated weekly
 | 10:07 | Edited README.md | 2→4 lines | ~344 |
 | 10:07 | Edited AGENTS.md | 6→8 lines | ~187 |
 | 10:07 | Edited aiPlans/2026-12-22-vizualizare-graf-conexiuni-si-ipoteze.md | 2→7 lines | ~168 |
+| 10:24 | Created aiWork/graf-legaturi/dreams.py | — | ~469 |
+<!-- session:M2NmMjFjNjMtN2NkNi00ZjJhLWE0NWEtNDJjYWRjOGZjMTVm -->
+| 2026-12-22T08:25:04.623Z | Implemented the links graph view (plan 2026-12-22): button on the links row, level/show params on the graph routes, new ai/knowledge_links_graph.py, pair colours and tooltips in lib/graph*.ts; then checked whether the dreams level makes a graph | src/backend/ai/knowledge_links_graph.py,src/backend/ai/knowledge_graph_export.py,src/backend/web/main.py,src/frontend/components/GraphExportDialog.tsx,src/frontend/lib/graphSvg.ts,src/frontend/lib/graphLayout.ts | ruff and tsc pass; data matches the plan; tried on the mock admin page; tests not run; not deployed |
+
+## Session: 2026-12-22 10:29
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-22 10:31
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:32 | Edited src/frontend/admin.css | inline fix | ~34 |
+| 10:32 | Edited src/frontend/admin.css | 2→2 lines | ~20 |
+| 10:32 | Edited src/frontend/admin.css | CSS: flex-basis | ~52 |
+| 10:32 | Created _gpu_probe.html | — | ~226 |
+<!-- session:NTYzNTk3OTAtMjg5OC00NDM1LTllNGMtN2QyYTEwYTNjOGQ2 -->
+| 2026-12-22T08:33:45.026Z | Made the GPU temperature box on the admin pool card twice as wide (62px to 124px; phone keeps the old width) | src/frontend/admin.css | not verified visually; needs rebuild |
+| 10:34 | Edited src/backend/resources/texts.ro.toml | 2→2 lines | ~31 |
+| 10:34 | Edited src/backend/resources/texts.en.toml | 2→2 lines | ~30 |
+<!-- session:NTYzNTk3OTAtMjg5OC00NDM1LTllNGMtN2QyYTEwYTNjOGQ2 -->
+| 2026-12-22T08:34:16.244Z | Renamed quick suggestion to 'Cunostinte nivel L5' and its chat question to '...nivelul L5' (RO and EN values, same keys) | src/backend/resources/texts.ro.toml,src/backend/resources/texts.en.toml | both new questions route to facts level (probe); no level was running; needs rebuild |

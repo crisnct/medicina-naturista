@@ -52,7 +52,7 @@ body:has(.admin-page) { background: #eef2ef; }
 .pool-title p { flex: 1 0 100%; color: #c5dbd2; }
 .pool-chip { padding: 2px 10px; border-radius: 6px; background: #2f5d51; font-size: 14px; font-weight: 600; }
 .pool-chip-on { color: var(--deep); background: var(--mint); }
-.host-resources { display: flex; flex: 1 1 300px; align-items: flex-start; gap: 22px; max-width: 400px; min-width: 0; }
+.host-resources { display: flex; flex: 1 1 300px; align-items: flex-start; gap: 22px; max-width: 464px; min-width: 0; }
 .host-figure { flex: 0 0 56px; }
 .host-figure > span:first-child { display: block; color: #c5dbd2; font-size: 13px; }
 .host-figure > strong { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; }
@@ -61,7 +61,7 @@ body:has(.admin-page) { background: #eef2ef; }
 .host-memory-bar > span { display: block; height: 100%; border-radius: 3px; background: var(--mint); }
 /* The GPU temperature in a box of its band's colour: green up to 50 °C, yellow to 60, red to 70, and
    above 70 a bright red that pulses (also when the system asks for less motion). */
-.gpu-temperature { flex-basis: auto; }
+.gpu-temperature { flex-basis: 124px; }
 .gpu-temperature > strong {
     margin-top: 3px;
     padding: 4px 10px;
@@ -631,6 +631,8 @@ table.levels .level:nth-child(odd):not(:first-child, .level-formula) > th::after
     .sources-finished { display: flex; flex-direction: column; gap: 16px; }
     .sources-finished > .sources-next { order: -1; }
     .sources-finished > .learning-info { order: 1; }
+    /* No room on a phone for the wide temperature box beside the two memories. */
+    .gpu-temperature { flex-basis: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
     .pool-step-moving { animation: none; }

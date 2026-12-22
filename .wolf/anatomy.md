@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-22T08:07:42.814Z
-> Files: 1326 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-22T08:34:04.210Z
+> Files: 1328 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -9,6 +9,7 @@
 
 ## ./
 
+- `_gpu_probe.html` (~226 tok)
 - `.dockerignore` (~107 tok)
 - `AGENTS.md` — AGENTS.md (~16316 tok)
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
@@ -756,6 +757,7 @@
 
 ## aiWork/graf-legaturi/
 
+- `dreams.py` — Read-only probe (2026-12-22): what the published dreams run holds - item kinds, attributes, how (~469 tok)
 - `origins.py` — Read-only probe (2026-12-22): where the chain links of the published links run that are no edge of (~526 tok)
 - `probe.py` — Read-only probe for the plan "Vizualizare graf" of the links level (2026-12-22): what the published (~2476 tok)
 - `sample.py` — Read-only check of the links' graph data (2026-12-22): the answers of the two readers against the (~764 tok)
@@ -1611,8 +1613,8 @@
 ## src/backend/resources/
 
 - `knowledge_node_kinds.ro.txt` — What the names the catalog does not hold are in the graph of level 3 (plan 2026-12-14, 4.1): (~2055 tok)
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~35110 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~35995 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~35106 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~35994 tok)
 
 ## src/backend/web/
 
@@ -1623,7 +1625,7 @@
 
 ## src/frontend/
 
-- `admin.css` — Styles: 107 rules, 9 vars (~8636 tok)
+- `admin.css` — Styles: 107 rules, 9 vars (~8673 tok)
 - `App.test.tsx` — capacityMessage (~1534 tok)
 - `App.tsx` — App (~2444 tok)
 - `index.html` — __APP_TITLE__ (~135 tok)

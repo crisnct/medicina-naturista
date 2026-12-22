@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-22T08:07:42.814Z",
-    "fileCount": 1326,
+    "lastScanned": "2026-12-22T08:34:04.210Z",
+    "fileCount": 1328,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "978b8c4affba2a64eca25dcf9f3205b02b227dd26c7c37c5afd9c53b2c9b8e8c",
-    "storeUpdatedAt": "2026-12-22T08:07:42.829Z",
-    "rootHash": "e59c7b5148b75802"
+    "renderedHash": "41f9dc416a73d91506bab3f9e7774e5b2e5954a3512a766e57c15bfe3fe4be8a",
+    "storeUpdatedAt": "2026-12-22T08:34:04.276Z",
+    "rootHash": "cb22d1e705748d86"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -980,11 +980,11 @@
     },
     "src/backend/resources/texts.ro.toml": {
       "description": "Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română.",
-      "tokens": 35995,
-      "hash": "bec6be679e2c5aec",
-      "size": 138784,
-      "mtimeMs": 1797926690218.4956,
-      "updatedAt": "2026-12-22T08:04:51.094Z",
+      "tokens": 35994,
+      "hash": "edd964b202642263",
+      "size": 138780,
+      "mtimeMs": 1797928440695.686,
+      "updatedAt": "2026-12-22T08:34:01.541Z",
       "source": "hook"
     },
     "src/frontend/components/Composer.tsx": {
@@ -7902,11 +7902,11 @@
     },
     "src/backend/resources/texts.en.toml": {
       "description": "English application copy. Keys and named parameters match texts.ro.toml exactly.",
-      "tokens": 35110,
-      "hash": "ef491f305b355416",
-      "size": 131947,
-      "mtimeMs": 1797926692879.677,
-      "updatedAt": "2026-12-22T08:04:53.731Z",
+      "tokens": 35106,
+      "hash": "b68729d48241cf49",
+      "size": 131934,
+      "mtimeMs": 1797928443340.3171,
+      "updatedAt": "2026-12-22T08:34:04.207Z",
       "source": "hook"
     },
     "src/backend/migrations/032_bilingual_chunks.sql": {
@@ -36814,11 +36814,11 @@
     },
     "src/frontend/admin.css": {
       "description": "Styles: 107 rules, 9 vars",
-      "tokens": 8636,
-      "hash": "be1ebffbcbe9dcbd",
-      "size": 30227,
-      "mtimeMs": 1797926638971.5854,
-      "updatedAt": "2026-12-22T08:03:59.756Z",
+      "tokens": 8673,
+      "hash": "66310105418bc8d0",
+      "size": 30354,
+      "mtimeMs": 1797928362683.0793,
+      "updatedAt": "2026-12-22T08:32:42.916Z",
       "source": "hook"
     },
     "src/frontend/components/SourcesBar.tsx": {
@@ -44510,6 +44510,24 @@
           "tokens": 406
         }
       ]
+    },
+    "aiWork/graf-legaturi/dreams.py": {
+      "description": "Read-only probe (2026-12-22): what the published dreams run holds - item kinds, attributes, how",
+      "tokens": 469,
+      "hash": "8a13662ab78bc18d",
+      "size": 1639,
+      "mtimeMs": 1797927897868.145,
+      "updatedAt": "2026-12-22T08:24:58.126Z",
+      "source": "hook"
+    },
+    "_gpu_probe.html": {
+      "description": "",
+      "tokens": 226,
+      "hash": "06fbf80f6afd3b3a",
+      "size": 850,
+      "mtimeMs": 1797928371706.578,
+      "updatedAt": "2026-12-22T08:32:51.943Z",
+      "source": "hook"
     }
   },
   "preamble": [
