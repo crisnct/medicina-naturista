@@ -2395,7 +2395,10 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
                     admin_notices=PostgresAdminNotices(get_pool),
                     consent_records=PostgresConsentRecords(get_pool),
                     validate_studies=StudyValidator(cfg)
-                    if cfg.europe_pmc_enabled or cfg.ncbi_api_key or cfg.clinicaltrials_enabled
+                    if cfg.europe_pmc_enabled
+                    or cfg.ncbi_api_key
+                    or cfg.clinicaltrials_enabled
+                    or cfg.ema_enabled
                     else None,
                     report_ranking=load_report_ranking,
                     study_cache=PostgresStudyCache(get_pool),

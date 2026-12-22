@@ -7686,3 +7686,154 @@ description: chronological action log per session, consolidated weekly
 | 2026-12-22T15:34:59.210Z | ClinicalTrials.gov added as the report study check's third source (migration 113 applied, cache never expires, relevant studies only, httpx URL logging closed); probe 4.6: vllm-qwen3.5:4b kept over llamacpp-qwen3.6:35b-a3b | src/backend/integrations/clinical_trials.py,src/backend/ai/study_validation.py,src/backend/persistence/study_cache.py,src/backend/migrations/113_clinical_trials_study_cache.sql,src/frontend/components/AdminPage.tsx,README.md,AGENTS.md,architecture/chatbot-external-connections.drawio | ruff, mypy (8 files), tsc, texts validation pass; end-to-end and cache probes on throwaway DBs; no tests run; not deployed |
 <!-- session:NDFiMmYzZGItM2FjOS00MzMyLTgzZmEtOTE3MTk0MzQ0OTJm -->
 | 2026-12-22T15:36:25.372Z | Measured how far ChEMBL's indication table reaches the level 8 substances, the catalog products and the product-condition pairs (read only, scratch scripts in aiWork/chembl-coverage) | aiWork/chembl-coverage/measure.py,aiWork/chembl-coverage/db_peek.py | fetch and report ran: 116 of 1805 products and 159 of 1428 substances have an indication; 2 of 82 report pairs and 208 of 9106 level 1 pairs found by own name; no application code changed |
+
+## Session: 2026-12-22 17:57
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:57 | Created aiWork/chembl-coverage/probe_details.py | — | ~1725 |
+| 18:03 | Created src/backend/integrations/ema.py | — | ~2697 |
+| 18:03 | Edited src/backend/ai/study_terms.py | added 1 condition(s) | ~606 |
+| 18:03 | Edited src/backend/ai/study_terms.py | 4→4 lines | ~56 |
+| 18:03 | Edited src/backend/ai/study_terms.py | added 1 import(s) | ~24 |
+| 18:03 | Edited src/backend/ai/study_terms.py | added 2 import(s) | ~83 |
+| 18:03 | Created src/backend/ai/prompts/study_validation_ema_system.md | — | ~558 |
+| 18:03 | Created src/backend/ai/prompts/study_validation_ema_system_en.md | — | ~541 |
+| 18:04 | Created aiWork/ema-probe/probe.py | — | ~2202 |
+| 18:05 | Edited aiWork/ema-probe/probe.py | modified match() | ~70 |
+| 18:05 | Edited aiWork/ema-probe/probe.py | added 2 import(s) | ~62 |
+| 18:05 | Edited aiWork/ema-probe/probe.py | "matches.txt" → "aiWork/ema-probe/matches." | ~28 |
+| 18:06 | Edited aiWork/ema-probe/probe.py | "documents.json" → "aiWork/ema-probe/document" | ~15 |
+| 18:06 | Edited src/backend/integrations/ema.py | "class=" → "<h\d[^>]*class=" | ~24 |
+| 18:10 | Edited src/backend/integrations/ema.py | 1→6 lines | ~132 |
+| 18:10 | Edited src/backend/integrations/ema.py | 9→5 lines | ~75 |
+| 18:10 | Edited src/backend/integrations/ema.py | modified monograph_uses() | ~164 |
+| 18:10 | Edited src/backend/ai/prompts/study_validation_ema_system.md | 3→6 lines | ~130 |
+| 18:10 | Edited src/backend/ai/prompts/study_validation_ema_system.md | 2→2 lines | ~53 |
+| 18:10 | Edited src/backend/ai/prompts/study_validation_ema_system_en.md | 3→6 lines | ~130 |
+| 18:10 | Edited src/backend/ai/prompts/study_validation_ema_system_en.md | 2→2 lines | ~53 |
+| 18:10 | Edited aiWork/ema-probe/probe.py | 2→3 lines | ~46 |
+| 18:10 | Edited aiWork/ema-probe/probe.py | 2→3 lines | ~32 |
+| 18:10 | Created aiPlans/2026-12-22-indicatii-chembl-detalii-substanta.md | — | ~6660 |
+<!-- session:NDFiMmYzZGItM2FjOS00MzMyLTgzZmEtOTE3MTk0MzQ0OTJm -->
+| 2026-12-22T16:11:05.540Z | Wrote the plan for ChEMBL's clinical indications in the substance sheet (vitamins, amino acids, supplements, minerals and level 8 substances), after measuring what the block would show | aiPlans/2026-12-22-indicatii-chembl-detalii-substanta.md,aiWork/chembl-coverage/probe_details.py | plan only, no application code changed; 73 products and 158 substances would get the block |
+| 18:12 | Edited src/backend/ai/prompts/study_validation_ema_system.md | inline fix | ~16 |
+| 18:12 | Edited src/backend/ai/prompts/study_validation_ema_system.md | 3→3 lines | ~56 |
+| 18:12 | Edited src/backend/ai/prompts/study_validation_ema_system_en.md | inline fix | ~16 |
+| 18:12 | Edited src/backend/ai/prompts/study_validation_ema_system_en.md | 3→3 lines | ~56 |
+| 18:12 | Edited aiWork/ema-probe/probe.py | — | ~0 |
+| 18:13 | Edited src/backend/integrations/ema.py | 2→4 lines | ~87 |
+| 18:13 | Edited src/backend/integrations/ema.py | 1→2 lines | ~34 |
+| 18:13 | Edited src/backend/ai/prompts/study_validation_ema_system.md | 4→2 lines | ~38 |
+| 18:13 | Edited src/backend/ai/prompts/study_validation_ema_system_en.md | 4→2 lines | ~38 |
+| 18:13 | Edited aiWork/ema-probe/probe.py | 2→4 lines | ~39 |
+| 18:15 | Edited src/backend/integrations/ema.py | modified cut_to_indications() | ~282 |
+| 18:15 | Edited src/backend/integrations/ema.py | 2→4 lines | ~85 |
+| 18:15 | Edited src/backend/ai/prompts/study_validation_ema_system.md | 4→4 lines | ~92 |
+| 18:15 | Edited src/backend/ai/prompts/study_validation_ema_system_en.md | 4→4 lines | ~92 |
+| 18:16 | Created src/backend/migrations/114_ema_study_cache.sql | — | ~300 |
+| 18:17 | Edited src/backend/persistence/study_cache.py | modified check() | ~113 |
+| 18:17 | Edited src/backend/persistence/study_cache.py | added 1 import(s) | ~50 |
+| 18:17 | Edited src/backend/persistence/study_cache.py | expanded (+10 lines) | ~324 |
+| 18:17 | Edited src/backend/persistence/study_cache.py | 2→4 lines | ~62 |
+| 18:17 | Edited src/backend/persistence/study_cache.py | 1→2 lines | ~34 |
+| 18:17 | Edited src/backend/persistence/study_cache.py | modified key() | ~225 |
+| 18:17 | Edited src/backend/persistence/study_cache.py | modified read() | ~87 |
+| 18:17 | Edited src/backend/persistence/study_cache.py | 2→2 lines | ~34 |
+| 18:17 | Edited src/backend/persistence/study_cache.py | 5→5 lines | ~63 |
+| 18:17 | Edited src/backend/persistence/study_cache.py | 4→8 lines | ~124 |
+| 18:17 | Edited src/backend/persistence/study_cache.py | modified ema_entries() | ~787 |
+| 18:17 | Edited src/backend/persistence/study_cache.py | 3→3 lines | ~70 |
+| 18:17 | Edited src/backend/persistence/study_cache.py | 2→3 lines | ~30 |
+| 18:18 | Edited src/backend/core/contracts.py | 9→9 lines | ~122 |
+| 18:18 | Edited src/backend/core/contracts.py | modified key() | ~174 |
+| 18:18 | Edited src/backend/core/contracts.py | 3→5 lines | ~55 |
+| 18:18 | Edited src/backend/core/contracts.py | 5→8 lines | ~88 |
+| 18:18 | Edited src/backend/config.py | 2→3 lines | ~36 |
+| 18:18 | Edited src/backend/config.py | 1→2 lines | ~41 |
+| 18:18 | Edited docker-compose.yaml | 2→3 lines | ~30 |
+| 18:18 | Edited src/backend/ai/study_validation.py | them() → evidence() | ~311 |
+| 18:18 | Edited src/backend/ai/study_validation.py | added 1 import(s) | ~52 |
+| 18:18 | Edited src/backend/ai/study_validation.py | 1→3 lines | ~63 |
+| 18:18 | Edited src/backend/ai/study_validation.py | modified _monograph_schema() | ~322 |
+| 18:18 | Edited src/backend/ai/study_validation.py | 4→8 lines | ~118 |
+| 18:18 | Edited src/backend/ai/study_validation.py | inline fix | ~14 |
+| 18:18 | Edited src/backend/ai/study_validation.py | modified strip() | ~118 |
+| 18:18 | Edited src/backend/ai/study_validation.py | 2→3 lines | ~40 |
+| 18:18 | Edited src/backend/ai/study_validation.py | 2→5 lines | ~54 |
+| 18:18 | Edited src/backend/ai/study_validation.py | 2→4 lines | ~41 |
+| 18:18 | Edited src/backend/ai/study_validation.py | 2→4 lines | ~34 |
+| 18:18 | Edited src/backend/ai/study_validation.py | modified _missing_results() | ~186 |
+| 18:18 | Edited src/backend/ai/study_validation.py | modified except() | ~207 |
+| 18:18 | Edited src/backend/ai/study_validation.py | added error handling | ~338 |
+| 18:18 | Edited src/backend/ai/study_validation.py | 2→2 lines | ~53 |
+| 18:18 | Edited src/backend/ai/study_validation.py | modified items() | ~109 |
+| 18:18 | Edited src/backend/ai/study_validation.py | modified sorted() | ~206 |
+| 18:18 | Edited src/backend/ai/study_validation.py | 2→6 lines | ~105 |
+| 18:18 | Edited src/backend/ai/study_validation.py | 2→3 lines | ~58 |
+| 18:19 | Edited src/backend/ai/study_validation.py | 11→12 lines | ~132 |
+| 18:19 | Edited src/backend/ai/study_validation.py | 8→10 lines | ~131 |
+| 18:19 | Edited src/backend/ai/study_validation.py | expanded (+7 lines) | ~208 |
+| 18:19 | Edited src/backend/ai/study_validation.py | added error handling | ~990 |
+| 18:19 | Edited src/backend/ai/study_validation.py | 4→7 lines | ~89 |
+| 18:19 | Edited src/backend/ai/study_validation.py | modified _ask() | ~60 |
+| 18:19 | Edited src/backend/ai/study_validation.py | inline fix | ~26 |
+| 18:19 | Edited src/backend/resources/texts.ro.toml | 2→5 lines | ~65 |
+| 18:19 | Edited src/backend/resources/texts.en.toml | 2→5 lines | ~66 |
+| 18:19 | Edited src/backend/core/text_contract.py | 2→5 lines | ~46 |
+| 18:19 | Edited src/backend/resources/texts.ro.toml | 2→3 lines | ~21 |
+| 18:20 | Edited src/backend/resources/texts.en.toml | 2→3 lines | ~21 |
+| 18:20 | Edited src/backend/core/text_contract.py | 2→3 lines | ~25 |
+| 18:20 | Edited src/backend/resources/texts.ro.toml | inline fix | ~58 |
+| 18:20 | Edited src/backend/resources/texts.en.toml | inline fix | ~59 |
+| 18:20 | Edited src/backend/reporting/studies.py | modified _ema_mark() | ~184 |
+| 18:20 | Edited src/backend/web/main.py | 2→5 lines | ~59 |
+| 18:20 | Edited src/frontend/lib/legalContent.ts | inline fix | ~68 |
+| 18:20 | Edited src/frontend/lib/legalContent.ts | inline fix | ~34 |
+| 18:20 | Edited src/frontend/lib/legalContent.ts | inline fix | ~71 |
+| 18:20 | Edited src/frontend/lib/legalContent.ts | inline fix | ~37 |
+| 18:20 | Edited src/frontend/api/types.ts | inline fix | ~22 |
+| 18:20 | Edited src/frontend/hooks/useReportGeneration.ts | inline fix | ~34 |
+| 18:20 | Edited src/frontend/lib/inlineMarkdown.tsx | 2→2 lines | ~51 |
+| 18:20 | Edited src/frontend/lib/inlineMarkdown.tsx | inline fix | ~49 |
+| 18:20 | Edited src/frontend/components/AdminPage.tsx | inline fix | ~32 |
+| 18:20 | Edited src/frontend/components/AdminPage.tsx | CSS: ema | ~33 |
+| 18:20 | Edited src/frontend/components/AdminPage.tsx | 2→3 lines | ~42 |
+| 18:20 | Edited src/frontend/components/AdminPage.tsx | 2→3 lines | ~72 |
+| 18:20 | Edited src/frontend/components/AdminPage.tsx | 1→2 lines | ~48 |
+| 18:21 | Created aiWork/ema-probe/e2e.py | — | ~1245 |
+| 18:24 | Edited AGENTS.md | 2→3 lines | ~72 |
+| 18:24 | Edited AGENTS.md | 2→2 lines | ~34 |
+| 18:24 | Edited AGENTS.md | modified EMA() | ~192 |
+| 18:24 | Edited AGENTS.md | modified included() | ~42 |
+| 18:24 | Edited README.md | inline fix | ~37 |
+| 18:24 | Edited README.md | 2→3 lines | ~50 |
+| 18:24 | Edited README.md | " result articles; no e-ma" → " result articles; no e-ma" | ~131 |
+| 18:24 | Edited README.md | inline fix | ~36 |
+| 18:24 | Edited README.md | inline fix | ~39 |
+| 18:24 | Edited README.md | inline fix | ~18 |
+| 18:24 | Edited README.md | inline fix | ~109 |
+| 18:24 | Edited README.md | 2→2 lines | ~153 |
+| 18:24 | Edited README.md | 2→2 lines | ~83 |
+| 18:24 | Edited README.md | inline fix | ~69 |
+| 18:24 | Edited README.md | inline fix | ~80 |
+| 18:24 | Edited README.md | inline fix | ~34 |
+| 18:24 | Edited README.md | inline fix | ~37 |
+| 18:24 | Edited architecture/chatbot-external-connections.drawio | 1→6 lines | ~657 |
+| 18:24 | Edited architecture/chatbot-external-connections.drawio | "s conditions. NCBI also r" → "s conditions. NCBI also r" | ~135 |
+| 18:24 | Edited architecture/chatbot-external-connections.drawio | 2→2 lines | ~286 |
+| 18:24 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~19 |
+| 18:25 | Edited aiPlans/2026-12-22-validare-ema-produse-raport.md | expanded (+6 lines) | ~166 |
+| 18:25 | Edited src/backend/ai/prompts/study_validation_ema_system.md | 2→4 lines | ~61 |
+| 18:25 | Edited src/backend/ai/prompts/study_validation_ema_system_en.md | 2→4 lines | ~61 |
+| 18:26 | Edited src/backend/ai/prompts/study_validation_ema_system.md | 4→2 lines | ~14 |
+| 18:26 | Edited src/backend/ai/prompts/study_validation_ema_system.md | 1→2 lines | ~47 |
+| 18:27 | Edited src/backend/ai/prompts/study_validation_ema_system.md | 2→1 lines | ~26 |
+| 18:27 | Edited src/backend/ai/prompts/study_validation_ema_system_en.md | 4→2 lines | ~14 |
+| 20:51 | Edited src/backend/core/consent.py | "v1.2" → "v1.3" | ~7 |
+| 20:51 | Edited src/frontend/lib/consent.ts | "v1.2" → "v1.3" | ~11 |
+| 20:51 | Edited src/frontend/setupTests.ts | "v1.2" → "v1.3" | ~8 |
+| 20:51 | Edited src/frontend/lib/legalContent.ts | "15 decembrie 2026" → "22 decembrie 2026" | ~9 |
+| 20:51 | Edited src/frontend/lib/legalContent.ts | "15 December 2026" → "22 December 2026" | ~8 |
+<!-- session:OThjYTJhNmMtYWFkYS00YjdhLThhODktNWEwZjgzN2RiNzA5 -->
+| 2026-12-22T18:51:57.689Z | Added EMA (HMPC monographs and authorised medicines) as the fourth source of the report study check, per the 2026-12-22 plan; raised CONSENT_VERSION to v1.3 and dated the legal pages 22 December 2026 | src/backend/integrations/ema.py,src/backend/ai/study_validation.py,src/backend/persistence/study_cache.py,src/backend/migrations/114_ema_study_cache.sql,src/backend/reporting/studies.py,src/backend/web/main.py,src/backend/core/consent.py,src/frontend/lib/consent.ts,src/frontend/lib/legalContent.ts,src/frontend/components/AdminPage.tsx | ruff and frontend typecheck passed; mypy only pre-existing errors; end-to-end probe passed; tests not run; not deployed |

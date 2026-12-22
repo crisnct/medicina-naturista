@@ -1,12 +1,14 @@
 """The report's study check (plans 2026-12-09, 2026-12-10, 2026-12-22): for each product of
 uz_intern and uz_extern and each condition, articles of Europe PMC (open access) and of PubMed
-(any with an abstract), and the clinical trials of ClinicalTrials.gov that have evidence: posted
-results, or an article reporting them (read through PubMed). Each is judged by a local vLLM model,
-and the report shows only those about the product and the condition. The verdicts are about that
-pair, not about a report's wording, and are stored under the judging model, the condition and the
-product: a known key asks neither source nor the model.
+(any with an abstract), the clinical trials of ClinicalTrials.gov that have evidence (posted
+results, or an article reporting them, read through PubMed), and the official documents of EMA
+about the product: its herbal monographs and the medicines it is the active substance of. Each is
+judged by a local vLLM model, and the report shows only those about the product and the condition.
+The verdicts are about that pair, not about a report's wording, and are stored under the judging
+model, the condition and the product: a known key asks neither source nor the model.
 
-Only product and condition names leave the machine; the articles and the recommendation go to the
+Only product and condition names leave the machine, and EMA is never told the condition: its lists
+are matched here, and only a plant's page is asked. The articles and the recommendation go to the
 local model. A failure never fails the report, and one source's failure never stops the others: it
 is published with what was found.
 """
@@ -20,7 +22,7 @@ import time
 from collections import Counter
 from collections.abc import Callable, Collection, Mapping, Sequence
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, TypeVar
 
@@ -48,6 +50,7 @@ from backend.integrations.clinical_trials import (
     ClinicalTrialsClient,
     ClinicalTrialsError,
 )
+from backend.integrations.ema import USES, EMAClient, EMAEntry, EMAError, monograph_uses
 from backend.integrations.europe_pmc import EuropePMCClient, EuropePMCError, extract_sections
 from backend.integrations.ncbi import NCBIClient, NCBIError, PubMedArticle
 from backend.integrations.rate_limit import Checkpoint
@@ -64,6 +67,8 @@ logger = logging.getLogger("naturist.studies")
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "study_validation_system.md"
 # For a trial judged from the results its registry posts: tables of numbers, not an article.
 TRIAL_PROMPT_PATH = PROMPT_PATH.with_name("study_validation_trial_system.md")
+# For an EMA document: what a product is accepted for, not a study.
+EMA_PROMPT_PATH = PROMPT_PATH.with_name("study_validation_ema_system.md")
 # The article's text, so that it fits the server's 32k context beside the prompt.
 MAX_ARTICLE_CHARS = 30_000
 MAX_SUMMARY_CHARS = 700
@@ -88,6 +93,33 @@ VERDICT_SCHEMA: dict[str, Any] = {
     "required": ["relevant", "support_percent", "summary"],
     "additionalProperties": False,
 }
+
+
+# A monograph's verdict also says which kind of its indications it rests on.
+def _monograph_schema(uses: Sequence[str]) -> dict[str, Any]:
+    properties = {**VERDICT_SCHEMA["properties"], "use": {"type": "string", "enum": list(uses)}}
+    return {**VERDICT_SCHEMA, "properties": properties, "required": list(properties)}
+
+
+def _ema_article(entry: EMAEntry) -> CachedArticle:
+    medicine = entry.kind == "medicine"
+    if medicine:
+        title, authors, reference = f"{entry.name} ({entry.substance})", "", ""
+    else:
+        # A monograph not read yet has no title.
+        title = entry.title or f"European Union herbal monograph: {entry.name}"
+        authors, reference = "Committee on Herbal Medicinal Products (HMPC)", entry.reference
+    return CachedArticle(
+        "",
+        title,
+        authors,
+        ", ".join(part for part in ("European Medicines Agency", reference) if part),
+        "",
+        "",
+        body=entry.body,
+        source_kind="ema_medicine" if medicine else "ema_monograph",
+        ema_id=entry.ema_id,
+    )
 
 
 class _OutOfTime(Exception):
@@ -142,6 +174,10 @@ class _Searches:
     trials: dict[str, ClinicalTrial]
     down: set[StudySource]
     failed: bool = False
+    # Every EMA entry listed by `ids`, and EMA's two lists once a pair needed them.
+    ema: dict[str, EMAEntry] = field(default_factory=dict)
+    ema_list: list[EMAEntry] | None = None
+    ema_lock: threading.Lock = field(default_factory=threading.Lock)
 
 
 # One source to ask for one pair; `cached` when its search is stored and only the articles with
@@ -191,8 +227,15 @@ def parse_verdict(content: str) -> CachedVerdict:
         raise ValueError("invalid_fields")
     if relevant and not summary.strip():
         raise ValueError("empty_summary")
+    # Only a monograph's verdict names a use.
+    use = value.get("use", "")
+    if use not in ("", *USES):
+        raise ValueError("invalid_fields")
     return CachedVerdict(
-        percent if relevant else 0, relevant, " ".join(summary.split())[:MAX_SUMMARY_CHARS]
+        percent if relevant else 0,
+        relevant,
+        " ".join(summary.split())[:MAX_SUMMARY_CHARS],
+        use=use if relevant else "",
     )
 
 
@@ -272,6 +315,7 @@ class StudyValidator:
         client: EuropePMCClient | None = None,
         ncbi: NCBIClient | None = None,
         trials: ClinicalTrialsClient | None = None,
+        ema: EMAClient | None = None,
         cache: PostgresStudyCache | None = None,
         http: httpx.Client | None = None,
     ) -> None:
@@ -294,6 +338,9 @@ class StudyValidator:
         if trials is None and settings.clinicaltrials_enabled:
             trials = ClinicalTrialsClient()
         self.trials = trials
+        if ema is None and settings.ema_enabled:
+            ema = EMAClient()
+        self.ema = ema
         self.cache = cache or PostgresStudyCache(get_pool)
         self.http = http or httpx.Client()
 
@@ -306,6 +353,8 @@ class StudyValidator:
             sources.append("pubmed")
         if self.trials is not None:
             sources.append("clinicaltrials")
+        if self.ema is not None:
+            sources.append("ema")
         return tuple(sources)
 
     def close(self) -> None:
@@ -314,6 +363,8 @@ class StudyValidator:
             self.ncbi.close()
         if self.trials is not None:
             self.trials.close()
+        if self.ema is not None:
+            self.ema.close()
         self.http.close()
 
     def __call__(
@@ -449,6 +500,12 @@ class StudyValidator:
                         if self._missing_results([stored[i] for i in ids], limit):
                             tasks.append(_Search(herb, condition, source, tuple(ids)))
                             continue
+                    elif source == "ema":
+                        entries = self.cache.ema_entries(ids) if ids else []
+                        if len(entries) < len(ids):
+                            tasks.append(_Search(herb, condition, source))
+                            continue
+                        found.ema.update((entry.ema_id, entry) for entry in entries)
                     found.ids[(herb.id, condition.english, source)] = ids
         remaining = Counter(task.source for task in tasks)
         failures: Counter[StudySource] = Counter()
@@ -474,13 +531,15 @@ class StudyValidator:
                         )
                     elif task.source == "pubmed":
                         ids = self._search_pubmed(task.herb, task.condition, limit, found, stopped)
-                    else:
+                    elif task.source == "clinicaltrials":
                         trials = self._search_trials(
                             task.herb, task.condition, limit, found, stopped
                         )
                         ids = [trial.nct_id for trial in trials]
                         complete = self._fetch_results(trials, limit, found, stopped)
-                except (EuropePMCError, NCBIError, ClinicalTrialsError):
+                    else:
+                        ids = self._search_ema(task.herb, found, stopped)
+                except (EuropePMCError, NCBIError, ClinicalTrialsError, EMAError):
                     pass
             if ids is None:
                 return _Answer(None, source_failed=True, incomplete=True)
@@ -570,6 +629,27 @@ class StudyValidator:
         found.trials.update((trial.nct_id, trial) for trial in trials)
         return trials
 
+    # The product's documents, matched by name in EMA's lists: no request names the product or the
+    # condition. The lists are downloaded once, then kept; a failure leaves EMA out of the report.
+    def _search_ema(self, herb: Herb, found: _Searches, stopped: Checkpoint) -> list[str]:
+        assert self.ema is not None
+        with found.ema_lock:
+            if found.ema_list is None:
+                if "ema" in found.down:
+                    raise EMAError("unavailable")
+                entries = self.cache.ema_entries()
+                if not entries:
+                    try:
+                        entries = self.ema.herbal_list(stopped) + self.ema.medicines_list(stopped)
+                    except EMAError:
+                        found.down.add("ema")
+                        raise
+                    self.cache.save_ema_entries(entries)
+                found.ema_list = entries
+        matched = study_terms.ema_entries(herb, found.ema_list)
+        found.ema.update((entry.ema_id, entry) for entry in matched)
+        return [entry.ema_id for entry in matched]
+
     # Whether some article with a listed trial's results is not stored. Without an API key PubMed
     # is not asked, and only the registry's own results count.
     def _missing_results(self, trials: Sequence[ClinicalTrial], limit: int) -> bool:
@@ -596,7 +676,7 @@ class StudyValidator:
         return True
 
     # The verdicts to give, and the articles they are about: an article found by several sources
-    # is one, and a trial with posted results is one of its own.
+    # is one, and a trial with posted results is one of its own, as is an EMA document.
     def _units(
         self,
         recommendations: Sequence[_Recommendation],
@@ -610,11 +690,14 @@ class StudyValidator:
         results: dict[tuple[int, str], dict[str, int]] = {}
         listed_by: dict[str, set[str]] = {}
         trials: dict[str, ClinicalTrial] = {}
+        ema_ids: set[str] = set()
         for (herb_id, english, source), ids in searches.ids.items():
             if source == "europe_pmc":
                 pmcids.update(ids)
             elif source == "pubmed":
                 pmids.update(ids)
+            elif source == "ema":
+                ema_ids.update(ids)
             else:
                 listed = [searches.trials[i] for i in ids]
                 trials.update((trial.nct_id, trial) for trial in listed)
@@ -676,6 +759,18 @@ class StudyValidator:
                 )
                 keys[("clinicaltrials", nct_id)] = nct_id
 
+        if ema_ids:
+            # The stored entry holds what was read of it.
+            entries = dict(searches.ema)
+            stored_entries = self.cache.ema_entries(sorted(ema_ids))
+            entries.update((entry.ema_id, entry) for entry in stored_entries)
+            for ema_id in sorted(ema_ids):
+                # A plant without a final monograph ("") is not judged or listed.
+                if ema_id in entries and entries[ema_id].body != "":
+                    article = _ema_article(entries[ema_id])
+                    articles[article.key] = article
+                    keys[("ema", ema_id)] = article.key
+
         units: list[_Unit] = []
         herbs = {herb.id: herb for item in recommendations for herb in item.herbs}
         for herb in herbs.values():
@@ -688,7 +783,11 @@ class StudyValidator:
                 listings: list[tuple[StudySource, str, int]] = []
                 for source in self.sources:
                     ids = searches.ids.get((herb.id, condition.english, source), [])
-                    listings.extend((source, found_id, rank) for rank, found_id in enumerate(ids))
+                    # EMA's documents are a few per product, in no order of relevance.
+                    listings.extend(
+                        (source, found_id, 0 if source == "ema" else rank)
+                        for rank, found_id in enumerate(ids)
+                    )
                 # A result article takes its trial's place.
                 listings.extend(
                     ("pubmed", pmid, rank)
@@ -703,8 +802,9 @@ class StudyValidator:
                     _Unit(herb, condition, article_id, rank, named_in)
                     for article_id, rank in ranks.items()
                 )
-        # The best ranked articles of every source first, in case the time runs out.
-        units.sort(key=lambda unit: unit.rank)
+        # The best ranked articles of every source first, EMA's ahead of them, in case the time
+        # runs out.
+        units.sort(key=lambda unit: (unit.rank, not articles[unit.article_id].ema_id))
         return units, articles
 
     def _cache_key(self, herb: Herb, condition: _Condition) -> StudyKey | None:
@@ -717,7 +817,7 @@ class StudyValidator:
     def _judge(
         self,
         units: Sequence[_Unit],
-        articles: Mapping[str, CachedArticle],
+        articles: dict[str, CachedArticle],
         down: Collection[StudySource],
         found: Sequence[dict[str, StudyFinding]],
         hooks: StudyHooks,
@@ -728,6 +828,7 @@ class StudyValidator:
         language = current_language()
         system = read_prompt(PROMPT_PATH, language)
         trial_system = read_prompt(TRIAL_PROMPT_PATH, language)
+        ema_system = read_prompt(EMA_PROMPT_PATH, language)
         keys = {self._cache_key(unit.herb, unit.condition) for unit in units}
         stored = {key: self.cache.findings(key, language) for key in keys if key}
 
@@ -742,11 +843,13 @@ class StudyValidator:
                     article.year,
                     article.pmid,
                     article.nct_ids,
+                    article.ema_id,
                 ),
                 None if verdict is None else verdict.support_percent,
                 False if verdict is None else verdict.relevant,
                 "" if verdict is None else verdict.summary,
                 False if verdict is None else verdict.from_abstract,
+                "" if verdict is None else verdict.use,
             )
             for index in unit.recommendations:
                 best = found[index].get(unit.article_id)
@@ -764,7 +867,7 @@ class StudyValidator:
                 pending.append(unit)
         total, done = len(units), len(units) - len(pending)
         # The articles whose full text is still to be asked, per source: Europe PMC first, and
-        # PubMed Central for those it gives no text for.
+        # PubMed Central for those it gives no text for; EMA's monographs not read yet.
         downloads: dict[StudySource, set[str]] = {
             "europe_pmc": {
                 unit.article_id
@@ -772,6 +875,13 @@ class StudyValidator:
                 if self._downloads(articles[unit.article_id]) and "europe_pmc" not in down
             },
             "pubmed": set(),
+            "ema": {
+                unit.article_id
+                for unit in pending
+                if articles[unit.article_id].ema_id
+                and articles[unit.article_id].body is None
+                and "ema" not in down
+            },
         }
         shown: tuple[StudySource, ...] = ()
 
@@ -794,36 +904,70 @@ class StudyValidator:
         locks: dict[str, threading.Lock] = {unit.article_id: threading.Lock() for unit in pending}
         texts: dict[str, tuple[str, str, bool]] = {}
         model = threading.Semaphore(self.settings.study_validation_workers)
+        ema_failures = 0
+
+        # The article with its monograph read; None when EMA did not give it. Three failures in a
+        # row leave the other monographs unread.
+        def read_monograph(article: CachedArticle, stopped: Checkpoint) -> CachedArticle | None:
+            nonlocal ema_failures
+            if self.ema is None or "ema" in down or ema_failures >= MAX_FAILED_SEARCHES:
+                return None
+            try:
+                document = self.ema.monograph(article.ema_id, MAX_ARTICLE_CHARS, stopped)
+            except EMAError as error:
+                ema_failures += 1
+                logger.warning("ema_monograph_failed code=%s", error)
+                return None
+            ema_failures = 0
+            self.cache.save_ema_document(article.ema_id, document)
+            if document is None:
+                return replace(article, body="")
+            journal = ", ".join(p for p in (article.journal, document.reference) if p)
+            return replace(article, title=document.title, journal=journal, body=document.text)
 
         def judge(unit: _Unit, stopped: Checkpoint) -> tuple[CachedVerdict | None, str | None]:
             stopped()
             # An article judged for several recommendations is downloaded once.
             with locks[unit.article_id]:
                 if unit.article_id not in texts:
-                    texts[unit.article_id] = self._text(
-                        articles[unit.article_id], down, downloads, stopped
+                    article = articles[unit.article_id]
+                    unread = bool(article.ema_id) and article.body is None
+                    if unread and (read := read_monograph(article, stopped)) is not None:
+                        articles[unit.article_id] = article = read
+                        unread = False
+                    texts[unit.article_id] = (
+                        ("", "unread", False)
+                        if unread
+                        else self._text(article, down, downloads, stopped)
                     )
                     downloads["europe_pmc"].discard(unit.article_id)
+                    downloads["ema"].discard(unit.article_id)
             text, kind, durable = texts[unit.article_id]
             if not text:
-                return None, None
-            registry = kind == "registry"
-            field = "trial" if registry else "article"
-            user = json.dumps(
-                {
-                    "product": {
-                        "english": unit.herb.en,
-                        "latin": unit.herb.latin,
-                        "romanian": unit.herb.ro,
-                    },
-                    "condition": unit.condition.english,
-                    f"{field}_title": articles[unit.article_id].title,
-                    f"{field}_text": text,
-                },
-                ensure_ascii=False,
-            )
+                return None, kind if kind == "unread" else None
+            article = articles[unit.article_id]
+            product = {"english": unit.herb.en, "latin": unit.herb.latin, "romanian": unit.herb.ro}
+            message: dict[str, Any] = {"product": product, "condition": unit.condition.english}
+            prompt, schema = system, VERDICT_SCHEMA
+            if article.ema_id:
+                medicine = kind == "ema_medicine"
+                message["document_kind"] = (
+                    "authorised medicine indication" if medicine else "herbal monograph"
+                )
+                message["document_title"] = article.title
+                message["document_text"] = text
+                prompt = ema_system
+                if not medicine:
+                    schema = _monograph_schema(monograph_uses(text))
+            else:
+                field_name = "trial" if kind == "registry" else "article"
+                message[f"{field_name}_title"] = article.title
+                message[f"{field_name}_text"] = text
+                if kind == "registry":
+                    prompt = trial_system
+            user = json.dumps(message, ensure_ascii=False)
             with model:
-                verdict = self._ask(trial_system if registry else system, user, stopped)
+                verdict = self._ask(prompt, user, schema, stopped)
             if verdict is not None:
                 verdict = replace(verdict, from_abstract=kind == "abstract")
                 # An abstract standing in for a download that failed is not kept.
@@ -841,8 +985,11 @@ class StudyValidator:
             done += 1
             record(unit, verdict)
             announce()
+            # A monograph EMA did not give is read at the next report.
+            if kind == "unread":
+                unjudged = True
             # An article without any text (a notice) is not a failure of the check.
-            if kind is not None:
+            elif kind is not None:
                 unjudged = unjudged or verdict is None
                 failures = 0 if verdict is not None else failures + 1
             if failures >= MAX_FAILED_VERDICTS:
@@ -907,7 +1054,9 @@ class StudyValidator:
         return text, kind, True
 
     # One verdict, asked twice at most; None when the model gives no valid one.
-    def _ask(self, system: str, user: str, stopped: Checkpoint) -> CachedVerdict | None:
+    def _ask(
+        self, system: str, user: str, schema: Mapping[str, Any], stopped: Checkpoint
+    ) -> CachedVerdict | None:
         payload = {
             "model": REPORT_MODELS[self.settings.study_validation_model].model,
             "messages": [
@@ -919,7 +1068,7 @@ class StudyValidator:
             "chat_template_kwargs": {"enable_thinking": False},
             "response_format": {
                 "type": "json_schema",
-                "json_schema": {"name": "study_verdict", "schema": VERDICT_SCHEMA, "strict": True},
+                "json_schema": {"name": "study_verdict", "schema": schema, "strict": True},
             },
         }
         for _ in range(2):

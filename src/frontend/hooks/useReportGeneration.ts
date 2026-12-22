@@ -21,7 +21,7 @@ const stages: Record<string, string> = {
 const stageOrder = Object.keys(stages);
 
 // Source names are not translated.
-const studySources = { europe_pmc: "Europe PMC", pubmed: "PubMed", clinicaltrials: "ClinicalTrials.gov" };
+const studySources = { europe_pmc: "Europe PMC", pubmed: "PubMed", clinicaltrials: "ClinicalTrials.gov", ema: "EMA" };
 
 // The study check's own progress; while its model is loaded, the job's model stage says so. It
 // names a source only while requests go to it.

@@ -74,10 +74,21 @@ def study_label(article: StudyArticle) -> str:
     return " ".join(f"{part.rstrip('.')}." for part in parts if part)
 
 
+# What an EMA document's verdict rests on.
+def _ema_mark(finding: StudyFinding) -> str:
+    if finding.article.ema_id.startswith("human/"):
+        return tr("report.study_ema_medicine")
+    if finding.use == "well_established":
+        return tr("report.study_ema_well_established")
+    return tr("report.study_ema_traditional")
+
+
 # The report's findings are all relevant ones, each with its percentage.
 def study_verdict_label(finding: StudyFinding) -> str:
     label = tr("report.study_support", percent=finding.support_percent)
-    if finding.article.from_registry:
+    if finding.article.ema_id:
+        label += f" {_ema_mark(finding)}"
+    elif finding.article.from_registry:
         label += f" {tr('report.study_from_registry')}"
     elif finding.from_abstract:
         label += f" {tr('report.study_from_abstract')}"

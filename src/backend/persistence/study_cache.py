@@ -1,7 +1,7 @@
-"""Postgres cache of the study check (migrations 067-069 and 113): the articles and clinical trials,
-and per AI model, medical condition and natural product what each source's search found and what
-the report says about each article. Nothing expires: the admin empties a source's cache. A cache
-failure is a miss, never an error: the check then asks the source or the model again."""
+"""Postgres cache of the study check (migrations 067-069, 113 and 114): the articles, clinical trials
+and EMA documents, and per AI model, medical condition and natural product what each source found
+and what the report says about each article. Nothing expires: the admin empties a source's cache. A
+cache failure is a miss, never an error: the check then asks the source or the model again."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ from backend.core.errors import ApplicationError
 from backend.core.language import Language
 from backend.core.texts import tr
 from backend.integrations.clinical_trials import ClinicalTrial
+from backend.integrations.ema import EMADocument, EMAEntry
 from backend.integrations.europe_pmc import SearchHit
 from backend.integrations.ncbi import PubMedArticle
 
@@ -28,6 +29,7 @@ _PAIR_COLUMNS: dict[StudySource, str] = {
     "europe_pmc": "pmcids",
     "pubmed": "pmids",
     "clinicaltrials": "nct_ids",
+    "ema": "ema_ids",
 }
 # The table of each source's own articles. Europe PMC's also holds the full text of the PubMed
 # articles that have a PMCID, and PubMed's the articles with a trial's results.
@@ -35,9 +37,18 @@ _ARTICLE_TABLES: dict[StudySource, str] = {
     "europe_pmc": "europe_pmc_articles",
     "pubmed": "pubmed_articles",
     "clinicaltrials": "clinical_trials",
+    "ema": "ema_entries",
+}
+# What the admin's page counts as a source's articles. EMA's lists bring every entry at once, so
+# only the documents read count: the monographs with their text and the medicines of some search.
+_ARTICLE_COUNTS: dict[StudySource, str] = {
+    **{source: f"SELECT count(*) FROM {table}" for source, table in _ARTICLE_TABLES.items()},
+    "ema": "SELECT count(*) FROM ema_entries e WHERE e.body <> '' AND (e.kind = 'herbal' OR "
+    "EXISTS (SELECT 1 FROM study_pairs p WHERE e.ema_id = ANY(p.ema_ids)))",
 }
 # True when a finding `f` of the search `p` is about an article this source listed. The key of a
-# finding is the article's PMCID, or "PMID<n>" when it has none, or a trial's own NCT ID.
+# finding is the article's PMCID, or "PMID<n>" when it has none, or a trial's own NCT ID, or
+# "EMA:<document>".
 _REACHABLE: dict[StudySource, str] = {
     "europe_pmc": "f.article_id = ANY(coalesce(p.pmcids, '{}'))",
     "pubmed": "f.article_id IN (SELECT coalesce(a.pmcid, 'PMID' || a.pmid) "
@@ -45,6 +56,8 @@ _REACHABLE: dict[StudySource, str] = {
     "clinicaltrials": "(f.article_id = ANY(coalesce(p.nct_ids, '{}')) OR f.article_id IN "
     "(SELECT coalesce(a.pmcid, 'PMID' || a.pmid) FROM clinical_trials t "
     "JOIN pubmed_articles a ON a.pmid = ANY(t.result_pmids) WHERE t.nct_id = ANY(p.nct_ids)))",
+    "ema": "(starts_with(f.article_id, 'EMA:') AND substr(f.article_id, 5) = "
+    "ANY(coalesce(p.ema_ids, '{}')))",
 }
 # True when some search still lists a trial whose results the PubMed article `a` reports.
 _TRIAL_LISTS = (
@@ -53,7 +66,8 @@ _TRIAL_LISTS = (
 )
 
 
-# An article of any source, as the check reads it: a trial with posted results is one too.
+# An article of any source, as the check reads it: a trial with posted results is one too, and so
+# is an EMA document.
 @dataclass(frozen=True)
 class CachedArticle:
     # "" for a PubMed article that PubMed Central does not hold.
@@ -70,12 +84,16 @@ class CachedArticle:
     pmid: str = ""
     # The trial itself, or the trials whose results the article reports.
     nct_ids: tuple[str, ...] = ()
+    # Set for an EMA document: its page.
+    ema_id: str = ""
 
     # One article found by several sources has one key.
     @property
     def key(self) -> str:
         if self.pmcid:
             return self.pmcid
+        if self.ema_id:
+            return f"EMA:{self.ema_id}"
         return f"PMID{self.pmid}" if self.pmid else self.nct_ids[0]
 
 
@@ -86,6 +104,8 @@ class CachedVerdict:
     summary: str
     # Judged from the abstract: the article has no Discussion or Conclusions section.
     from_abstract: bool = False
+    # A monograph's indication: "well_established" or "traditional"; "" for anything else.
+    use: str = ""
 
 
 # What the findings of the study check are stored under.
@@ -118,10 +138,10 @@ class PostgresStudyCache:
     # What one source's cache holds: the searches it answered (a NULL column means it was never
     # asked), its own articles and, per condition, the findings still reachable through it.
     def state(self, language: Language, source: StudySource) -> StudyCacheState:
-        column, table = _PAIR_COLUMNS[source], _ARTICLE_TABLES[source]
+        column, count = _PAIR_COLUMNS[source], _ARTICLE_COUNTS[source]
 
         def read(connection: Any) -> StudyCacheState:
-            # Only the conditions this source holds something for. The column, the table and the
+            # Only the conditions this source holds something for. The column, the count and the
             # reachability test are constants of this module, never request text.
             rows = connection.execute(
                 "SELECT c.id, CASE WHEN %s = 'en' THEN c.en ELSE c.name END AS shown, "
@@ -137,8 +157,7 @@ class PostgresStudyCache:
                 (language,),
             ).fetchall()
             totals = connection.execute(
-                f"SELECT (SELECT count(*) FROM study_pairs WHERE {column} IS NOT NULL), "
-                f"(SELECT count(*) FROM {table})"
+                f"SELECT (SELECT count(*) FROM study_pairs WHERE {column} IS NOT NULL), ({count})"
             ).fetchone()
             return {
                 "conditions": [
@@ -168,7 +187,7 @@ class PostgresStudyCache:
             connection.execute(f"UPDATE study_pairs SET {column} = NULL WHERE TRUE{scope}", params)
             connection.execute(
                 "DELETE FROM study_pairs WHERE pmcids IS NULL AND pmids IS NULL "
-                f"AND nct_ids IS NULL{scope}",
+                f"AND nct_ids IS NULL AND ema_ids IS NULL{scope}",
                 params,
             )
             connection.execute(
@@ -183,8 +202,12 @@ class PostgresStudyCache:
                 self._drop_full_texts(connection, None if whole else ids)
             elif source == "pubmed":
                 self._drop_pubmed_articles(connection, None if whole else ids)
-            else:
+            elif source == "clinicaltrials":
                 self._drop_trials(connection, None if whole else ids)
+            elif whole:
+                # EMA's lists and monographs belong to no condition: only a whole clear drops
+                # them.
+                connection.execute("DELETE FROM ema_entries")
 
         self._admin(delete)
         logger.info("study_cache_cleared whole=%s source=%s", condition_id is None, source)
@@ -419,12 +442,67 @@ class PostgresStudyCache:
             None,
         )
 
+    # EMA's entries: every one, or those asked for.
+    def ema_entries(self, ema_ids: Sequence[str] | None = None) -> list[EMAEntry]:
+        where = "" if ema_ids is None else " WHERE ema_id = ANY(%s)"
+
+        def read(connection: Any) -> list[EMAEntry]:
+            rows = connection.execute(
+                "SELECT ema_id, kind, name, english_name, substance, combination, outcome, "
+                f"title, reference, body FROM ema_entries{where} ORDER BY ema_id",
+                () if ema_ids is None else (list(ema_ids),),
+            ).fetchall()
+            return [EMAEntry(*row) for row in rows]
+
+        return self._run(read, [])
+
+    # The lists as downloaded; an entry already stored keeps what was read for it.
+    def save_ema_entries(self, entries: Sequence[EMAEntry]) -> None:
+        def write(connection: Any) -> None:
+            with connection.cursor() as cursor:
+                cursor.executemany(
+                    "INSERT INTO ema_entries (ema_id, kind, name, english_name, substance, "
+                    "combination, outcome, body) VALUES (%s, %s, %s, %s, %s, %s, %s, %s) "
+                    "ON CONFLICT (ema_id) DO NOTHING",
+                    [
+                        (
+                            e.ema_id,
+                            e.kind,
+                            e.name,
+                            e.english_name,
+                            e.substance,
+                            e.combination,
+                            e.outcome,
+                            e.body,
+                        )
+                        for e in sorted(entries, key=lambda entry: entry.ema_id)
+                    ],
+                )
+
+        self._run(write, None)
+
+    # None: the plant's page holds no final monograph, and it is not asked again.
+    def save_ema_document(self, ema_id: str, document: EMADocument | None) -> None:
+        self._run(
+            lambda connection: connection.execute(
+                "UPDATE ema_entries SET title=%s, reference=%s, body=%s, fetched_at=now() "
+                "WHERE ema_id=%s",
+                (
+                    document.title if document else "",
+                    document.reference if document else "",
+                    document.text if document else "",
+                    ema_id,
+                ),
+            ),
+            None,
+        )
+
     # The stored findings under a key in one language, by article.
     def findings(self, key: StudyKey, language: str) -> dict[str, CachedVerdict]:
         def read(connection: Any) -> dict[str, CachedVerdict]:
             rows = connection.execute(
-                "SELECT article_id, support_percent, relevant, summary, from_abstract "
-                "FROM study_findings "
+                "SELECT article_id, support_percent, relevant, summary, from_abstract, "
+                "coalesce(ema_use, '') FROM study_findings "
                 "WHERE model=%s AND condition_id=%s AND herb_id=%s AND language=%s",
                 (key.model, key.condition_id, key.herb_id, language),
             ).fetchall()
@@ -438,8 +516,8 @@ class PostgresStudyCache:
         self._run(
             lambda connection: connection.execute(
                 "INSERT INTO study_findings (model, condition_id, herb_id, language, article_id, "
-                "support_percent, relevant, summary, from_abstract) "
-                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) "
+                "support_percent, relevant, summary, from_abstract, ema_use) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
                 "ON CONFLICT (model, condition_id, herb_id, language, article_id) DO NOTHING",
                 (
                     key.model,
@@ -451,6 +529,7 @@ class PostgresStudyCache:
                     verdict.relevant,
                     verdict.summary,
                     verdict.from_abstract,
+                    verdict.use or None,
                 ),
             ),
             None,

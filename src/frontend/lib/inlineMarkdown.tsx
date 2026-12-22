@@ -24,10 +24,10 @@ export function renderRecommendationText(content: string): ReactNode {
   });
 }
 
-// **bold**, ==validated label== and a link to a Europe PMC or PubMed article or to a
-// ClinicalTrials.gov study; no other link is rendered.
+// **bold**, ==validated label== and a link to a Europe PMC or PubMed article, to a
+// ClinicalTrials.gov study or to an EMA medicine or herbal page; no other link is rendered.
 function renderInlineBold(line: string): ReactNode[] {
-  const parts = line.split(/(\*\*.+?\*\*|==[^=]+==|\[Europe PMC\]\(https:\/\/europepmc\.org\/article\/PMC\/PMC\d+\)|\[PubMed\]\(https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/\d+\/\)|\[ClinicalTrials\.gov\]\(https:\/\/clinicaltrials\.gov\/study\/NCT\d{8}\))/g);
+  const parts = line.split(/(\*\*.+?\*\*|==[^=]+==|\[Europe PMC\]\(https:\/\/europepmc\.org\/article\/PMC\/PMC\d+\)|\[PubMed\]\(https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/\d+\/\)|\[ClinicalTrials\.gov\]\(https:\/\/clinicaltrials\.gov\/study\/NCT\d{8}\)|\[EMA\]\(https:\/\/www\.ema\.europa\.eu\/en\/medicines\/(?:herbal|human\/EPAR)\/[a-z0-9-]+\))/g);
   return parts.map((part, index) => {
     if (index % 2 === 0) return part;
     if (part.startsWith("**")) return <strong key={index}>{part.slice(2, -2)}</strong>;

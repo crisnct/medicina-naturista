@@ -1,5 +1,5 @@
 """The names a study search uses: only English and Latin ones go to Europe PMC, PubMed and
-ClinicalTrials.gov.
+ClinicalTrials.gov. EMA is not searched: a product's documents are matched here, by name.
 
 The catalog's condition synonyms mix Romanian and English without a language column, so each is
 classified with the shipped Hunspell word lists; only the clearly Romanian ones are left out.
@@ -8,6 +8,7 @@ classified with the shipped Hunspell word lists; only the clearly Romanian ones 
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Collection, Iterable, Sequence
 from functools import lru_cache
 from importlib.resources import files
@@ -17,8 +18,10 @@ from typing import Any, Literal
 from backend.ai.client import AIUnavailable
 from backend.ai.conditions import _fold_word, _normalize
 from backend.ai.herb_repository import HerbCatalogUnavailable
+from backend.ai.herb_substances import ESSENTIAL_OIL_CATEGORY
 from backend.ai.herbs import Herb, HerbCatalog, load_herbs
 from backend.ai.product_name_translation import ProductNames
+from backend.integrations.ema import EMAEntry
 
 logger = logging.getLogger("naturist.studies")
 
@@ -111,6 +114,51 @@ def clinical_trials_query(product: Collection[str], condition: Collection[str]) 
         return " OR ".join(f'"{term}"' for term in terms)
 
     return group(product), group(condition)
+
+
+# Words of a botanical or common name; EMA glues the author to the species ("maysL.") and writes
+# hybrids with an "x".
+def _name_words(value: str) -> list[str]:
+    spaced = re.sub(r"(?<=[a-z])(?=[A-Z(])", " ", value)
+    return [word for word in re.findall(r"[a-z0-9]+", spaced.casefold()) if word != "x"]
+
+
+def _oil_name(value: str) -> str:
+    return " ".join(word for word in _name_words(value) if word not in ("essential", "oil"))
+
+
+def ema_entries(herb: Herb, entries: Sequence[EMAEntry]) -> list[EMAEntry]:
+    """EMA's documents of a product, found locally by name. A plant: the single-herb entries whose
+    botanical name holds the genus and species of one of its Latin names, every assessed part; an
+    essential oil: the oil entry with the same English name. A medicine: its only active substance
+    is the product. Entries whose assessment gave no monograph are left out."""
+    essential = herb.category == ESSENTIAL_OIL_CATEGORY
+    english = tuple(name for name in (herb.en, *herb.en_alt) if name)
+    substances = {name.casefold() for name in english}
+    oils = {_oil_name(name) for name in english} - {""}
+    species = []
+    for latin in (herb.latin, *herb.latin_synonyms):
+        words = _name_words(latin)
+        if len(words) >= 2:
+            species.append(f" {words[0]} {words[1]} ")
+    found = []
+    for entry in entries:
+        if entry.kind == "medicine":
+            if entry.substance.casefold() in substances:
+                found.append(entry)
+            continue
+        if entry.combination or "herbal monograph" not in entry.outcome.casefold():
+            continue
+        if ("aetheroleum" in entry.name.casefold()) != essential:
+            continue
+        if essential:
+            if _oil_name(entry.english_name) in oils:
+                found.append(entry)
+        else:
+            botanical = f" {' '.join(_name_words(entry.substance))} "
+            if any(name in botanical for name in species):
+                found.append(entry)
+    return found
 
 
 def catalog_conditions(

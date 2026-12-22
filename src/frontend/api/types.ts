@@ -747,7 +747,7 @@ export interface ReportGeneration {
 }
 
 // The sources of the study check; each has its own cache, emptied on its own.
-export type StudySource = "europe_pmc" | "pubmed" | "clinicaltrials";
+export type StudySource = "europe_pmc" | "pubmed" | "clinicaltrials" | "ema";
 
 export interface StudyCacheState {
   conditions: { id: number; name: string; products: number; findings: number }[];

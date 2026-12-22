@@ -353,14 +353,14 @@ class ReportHerbSafety:
 
 
 # Where the study check searches.
-StudySource = Literal["europe_pmc", "pubmed", "clinicaltrials"]
+StudySource = Literal["europe_pmc", "pubmed", "clinicaltrials", "ema"]
 
 
 # One article of the study check, from any of the sources, or one clinical trial judged from the
-# results its registry posts.
+# results its registry posts, or one EMA document (a herbal monograph or an authorised medicine).
 @dataclass(frozen=True)
 class StudyArticle:
-    # "" for a PubMed article that PubMed Central does not hold, and for a trial.
+    # "" for a PubMed article that PubMed Central does not hold, and for a trial or EMA document.
     pmcid: str
     title: str
     # A trial's sponsor.
@@ -371,17 +371,21 @@ class StudyArticle:
     pmid: str = ""
     # The trial itself, or the trials whose results the article reports.
     nct_ids: tuple[str, ...] = ()
+    # An EMA document's page under /en/medicines/.
+    ema_id: str = ""
 
     # What names the article in a report; one found by several sources has one key.
     @property
     def key(self) -> str:
         if self.pmcid:
             return self.pmcid
+        if self.ema_id:
+            return f"EMA:{self.ema_id}"
         return f"PMID{self.pmid}" if self.pmid else self.nct_ids[0]
 
     @property
     def from_registry(self) -> bool:
-        return not self.pmcid and not self.pmid
+        return not self.pmcid and not self.pmid and not self.ema_id
 
     # (source name, page) of the pages for people, not the XML the check reads.
     @property
@@ -395,6 +399,8 @@ class StudyArticle:
             ("ClinicalTrials.gov", f"https://clinicaltrials.gov/study/{nct_id}")
             for nct_id in self.nct_ids
         )
+        if self.ema_id:
+            links.append(("EMA", f"https://www.ema.europa.eu/en/medicines/{self.ema_id}"))
         return tuple(links)
 
 
@@ -408,6 +414,9 @@ class StudyFinding:
     summary: str = ""
     # Judged from the abstract: the article has no Discussion or Conclusions section.
     from_abstract: bool = False
+    # The indication of an EMA monograph the verdict rests on: "well_established" or
+    # "traditional"; "" for anything else.
+    use: str = ""
 
 
 # The articles about one recommendation of the report, identified by its section and text, best

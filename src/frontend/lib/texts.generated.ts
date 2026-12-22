@@ -180,6 +180,7 @@ export const TEXT_PARAMETERS = {
   "interface.cache_source_europe_pmc": [],
   "interface.cache_source_pubmed": [],
   "interface.cache_source_clinicaltrials": [],
+  "interface.cache_source_ema": [],
   "interface.cache_summary": [
     "articles",
     "searches"

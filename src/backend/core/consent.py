@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
-CONSENT_VERSION = "v1.2"
+CONSENT_VERSION = "v1.3"
 
 
 class ConsentRecords(Protocol):

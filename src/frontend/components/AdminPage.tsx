@@ -13,7 +13,7 @@ import { LocalModelsTable } from "./LocalModelsList";
 import { SourcesPanel } from "./SourcesControl";
 import { sourceName, StudyCachePanel, useStudyCache } from "./StudyCacheControl";
 
-type Tab = "learning" | "sources" | "europe_pmc" | "pubmed" | "clinicaltrials" | "access" | "models";
+type Tab = "learning" | "sources" | "europe_pmc" | "pubmed" | "clinicaltrials" | "ema" | "access" | "models";
 // The tab chosen last, kept in this browser. v2: a choice saved while the page had cards does not apply.
 const TAB_KEY = "naturist_admin_tab.v2";
 const ICONS: Record<Tab, string> = {
@@ -22,6 +22,7 @@ const ICONS: Record<Tab, string> = {
   europe_pmc: "M4 6c0-1.700 3.600-3 8-3s8 1.300 8 3-3.600 3-8 3-8-1.300-8-3zM4 6v12c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3",
   pubmed: "M12 6c-2-1.600-5-2-8-2v14c3 0 6 .4 8 2 2-1.600 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14",
   clinicaltrials: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.800 3h10.400a2 2 0 0 0 1.800-3l-5-9V3M7.500 15h9",
+  ema: "M12 3 4 6v6c0 4.500 3.400 7.700 8 9 4.600-1.300 8-4.500 8-9V6zM12 8.500v7M8.500 12h7",
   access: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.500a4 4 0 0 1 0 7M18.500 15.500c2.200.8 3.500 2.600 3.500 5.500",
   models: "M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4",
 };
@@ -75,6 +76,7 @@ function AdminTools({ state, failed }: { state: LocalModelsState; failed: boolea
   const europeSearches = useStudyCache("europe_pmc", cache).data?.searches;
   const pubmedSearches = useStudyCache("pubmed", cache).data?.searches;
   const trialSearches = useStudyCache("clinicaltrials", cache).data?.searches;
+  const emaSearches = useStudyCache("ema", cache).data?.searches;
   const activeUsers = useAccessUsers(access).data?.users.filter((user) => user.status === "active").length;
   const [stored, setStored] = useState(storedTab);
   const tabs: TabView[] = [
@@ -84,6 +86,7 @@ function AdminTools({ state, failed }: { state: LocalModelsState; failed: boolea
       { id: "europe_pmc", name: tr("interface.cache_tab", { source: sourceName("europe_pmc") }), count: europeSearches } as const,
       { id: "pubmed", name: tr("interface.cache_tab", { source: sourceName("pubmed") }), count: pubmedSearches } as const,
       { id: "clinicaltrials", name: tr("interface.cache_tab", { source: sourceName("clinicaltrials") }), count: trialSearches } as const,
+      { id: "ema", name: tr("interface.cache_tab", { source: sourceName("ema") }), count: emaSearches } as const,
     ] : []),
     ...(access ? [{ id: "access", name: tr("interface.access_title"), count: activeUsers } as const] : []),
     { id: "models", name: tr("interface.local_models_title"), count: state.available ? state.models.length : undefined },
@@ -113,7 +116,8 @@ function AdminTools({ state, failed }: { state: LocalModelsState; failed: boolea
           {/* Always there, only hidden: it holds the documents being prepared, and its error window opens
               whatever the tab. */}
           {state.canAddSources && <SourcesPanel hidden={tab !== "sources"} />}
-          {(tab === "europe_pmc" || tab === "pubmed" || tab === "clinicaltrials") && titled(<StudyCachePanel key={tab} source={tab} />)}
+          {(tab === "europe_pmc" || tab === "pubmed" || tab === "clinicaltrials" || tab === "ema")
+            && titled(<StudyCachePanel key={tab} source={tab} />)}
           {tab === "access" && titled(<AccessPanel />)}
           {tab === "models" && titled(<LocalModelsTable state={state} failed={failed} />)}
         </section>

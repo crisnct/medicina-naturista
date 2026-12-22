@@ -20,7 +20,7 @@ const ul = (...items: LegalItem[]): LegalBlock => ({ kind: "ul", items });
 
 const RO: LegalTexts = {
   updatedLabel: "Ultima actualizare",
-  updated: "15 decembrie 2026",
+  updated: "22 decembrie 2026",
   documents: {
     termeni: {
       title: `Termeni și Condiții de Utilizare — ${APP_NAME}`,
@@ -153,7 +153,7 @@ const RO: LegalTexts = {
                 lead: "Rapoartele PDF:",
                 text: "Le generează numai administratorul. După modelul AI ales pentru un raport, descrierea problemei, fragmentele selectate din surse și sintezele bibliotecii despre afecțiune sunt trimise unuia dintre furnizorii: DeepSeek (China), xAI (SUA) sau Hugging Face / DeepInfra (SUA). Pentru China nu există o decizie de adecvare a Comisiei Europene și nici garanții echivalente; în SUA, decizia de adecvare acoperă numai companiile certificate în cadrul EU-U.S. Data Privacy Framework. În aceste țări autoritățile pot avea acces la date, iar drepturile dumneavoastră nu pot fi exercitate ca în UE.",
               },
-              { lead: "Verificarea studiilor:", text: "Pentru un raport, Aplicația caută studii la Europe PMC (EMBL-EBI, Regatul Unit), NCBI PubMed (SUA) și ClinicalTrials.gov (SUA), trimițând doar denumirile produselor și ale afecțiunilor din raport, nu mesaje sau fragmente." },
+              { lead: "Verificarea studiilor:", text: "Pentru un raport, Aplicația caută studii la Europe PMC (EMBL-EBI, Regatul Unit), NCBI PubMed (SUA) și ClinicalTrials.gov (SUA), trimițând doar denumirile produselor și ale afecțiunilor din raport, nu mesaje sau fragmente. De la Agenția Europeană pentru Medicamente (EMA, UE) citește listele publice și pagina plantei verificate, fără să îi trimită afecțiunea." },
               { lead: "E-mail:", text: "Un raport trimis pe e-mail de administrator pleacă prin Gmail (Google, SUA) și rămâne în dosarul Trimise al contului până când administratorul îl șterge." },
               { lead: "Transport:", text: "Conexiunea criptată către Aplicație trece prin serviciul Tailscale (Tailscale Inc., Canada)." },
             ),
@@ -167,7 +167,7 @@ const RO: LegalTexts = {
               { lead: "Utilizatorii cu cod:", text: "Până când administratorul șterge utilizatorul; ștergerea nu lasă nicio urmă în baza de date." },
               { lead: "Dovada consimțământului:", text: "3 ani de la data acordului, apoi se șterge automat." },
               { lead: "Jurnalele serverului:", text: "Nu conțin adresa IP și nici conținutul mesajelor." },
-              { lead: "Date fără legătură cu utilizatorii:", text: "Metadate tehnice ale rapoartelor (scoruri, durata generării) și studiile găsite la Europe PMC, NCBI PubMed și ClinicalTrials.gov, grupate pe afecțiune și produs. Textul rapoartelor nu se salvează în baza de date." },
+              { lead: "Date fără legătură cu utilizatorii:", text: "Metadate tehnice ale rapoartelor (scoruri, durata generării) și studiile găsite la Europe PMC, NCBI PubMed, ClinicalTrials.gov și documentele EMA, grupate pe afecțiune și produs. Textul rapoartelor nu se salvează în baza de date." },
             ),
           ],
         },
@@ -193,7 +193,7 @@ const RO: LegalTexts = {
 
 const EN: LegalTexts = {
   updatedLabel: "Last updated",
-  updated: "15 December 2026",
+  updated: "22 December 2026",
   documents: {
     termeni: {
       title: `Terms and Conditions of Use — ${APP_NAME}`,
@@ -326,7 +326,7 @@ const EN: LegalTexts = {
                 lead: "PDF reports:",
                 text: "Only the administrator generates them. Depending on the AI model chosen for a report, the description of the problem, the selected excerpts from the sources and the library's summaries about the condition are sent to one of the providers: DeepSeek (China), xAI (USA) or Hugging Face / DeepInfra (USA). For China there is no adequacy decision of the European Commission and no equivalent safeguards; in the USA the adequacy decision covers only companies certified under the EU-U.S. Data Privacy Framework. In these countries the authorities may access the data, and your rights cannot be exercised as in the EU.",
               },
-              { lead: "Study check:", text: "For a report, the Application looks for studies at Europe PMC (EMBL-EBI, United Kingdom), NCBI PubMed (USA) and ClinicalTrials.gov (USA), sending only the names of the products and conditions in the report, never messages or excerpts." },
+              { lead: "Study check:", text: "For a report, the Application looks for studies at Europe PMC (EMBL-EBI, United Kingdom), NCBI PubMed (USA) and ClinicalTrials.gov (USA), sending only the names of the products and conditions in the report, never messages or excerpts. From the European Medicines Agency (EMA, EU) it reads the public lists and the page of the plant being checked, without sending it the condition." },
               { lead: "E-mail:", text: "A report the administrator sends by e-mail goes through Gmail (Google, USA) and stays in the account's Sent folder until the administrator deletes it." },
               { lead: "Transport:", text: "The encrypted connection to the Application goes through the Tailscale service (Tailscale Inc., Canada)." },
             ),
@@ -340,7 +340,7 @@ const EN: LegalTexts = {
               { lead: "Users with a code:", text: "Until the administrator deletes the user; the deletion leaves no trace in the database." },
               { lead: "Proof of consent:", text: "3 years from the consent, then deleted automatically." },
               { lead: "Server logs:", text: "They hold neither the IP address nor the content of the messages." },
-              { lead: "Data unrelated to users:", text: "Technical metadata of the reports (scores, generation time) and the studies found at Europe PMC, NCBI PubMed and ClinicalTrials.gov, grouped by condition and product. The text of the reports is not saved in the database." },
+              { lead: "Data unrelated to users:", text: "Technical metadata of the reports (scores, generation time) and the studies found at Europe PMC, NCBI PubMed and ClinicalTrials.gov and the EMA documents, grouped by condition and product. The text of the reports is not saved in the database." },
             ),
           ],
         },
