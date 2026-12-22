@@ -1,7 +1,7 @@
 """The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window.
 
-Read through the llm-orchestrator only (Docker's state, and the LLM host agent for Ollama and
-Colibri), never by changing anything, and cached for a few seconds: any number of visitors cost
+Read through the llm-orchestrator only (Docker's state, and the LLM host agent for Ollama,
+Colibri and llama.cpp), never by changing anything, and cached for a few seconds: any number of visitors cost
 one read per interval.
 """
 
@@ -11,7 +11,7 @@ import logging
 import threading
 import time
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 
@@ -131,7 +131,8 @@ class LocalModels:
         if status is not None:
             models.extend(self._vllm(status))
         if agent is not None:
-            models.extend(self._colibri(agent.get("colibri")))
+            models.extend(self._host_server("colibri", agent.get("colibri")))
+            models.extend(self._host_server("llamacpp", agent.get("llamacpp")))
         ram, vram = _memory(agent, "ram"), _memory(agent, "vram")
         return {
             "available": True,
@@ -242,12 +243,13 @@ class LocalModels:
             return False
         return response.status_code == 200
 
-    # The agent's figures are an estimate: the VRAM it gave Colibri and the engine's working set.
-    def _colibri(self, item: Any) -> list[LocalModel]:
+    # A server of the host that the agent runs. The agent's figures are an estimate: the VRAM it
+    # gave the server and the process's working set.
+    def _host_server(self, runtime: Literal["colibri", "llamacpp"], item: Any) -> list[LocalModel]:
         if not isinstance(item, dict):
             return []
         name = next(
-            (model for model, spec in REPORT_MODELS.items() if spec.provider == "colibri"), None
+            (model for model, spec in REPORT_MODELS.items() if spec.provider == runtime), None
         )
         if name is None:
             return []
@@ -259,9 +261,9 @@ class LocalModels:
         )
         return [
             {
-                "id": "colibri",
+                "id": runtime,
                 "name": name,
-                "runtime": "colibri",
+                "runtime": runtime,
                 "roles": ["report"],
                 "ramPct": ram_pct,
                 "vramPct": vram_pct,

@@ -163,10 +163,11 @@ def _vllm_error_reason(error: Any) -> str:
         return "http_error"
     message = detail.get("message")
     lowered = message.lower() if isinstance(message, str) else ""
-    # Colibri names it with the OpenAI code instead.
+    # Colibri names it with the OpenAI code instead, llama.cpp with its own type.
     if (
         detail.get("param") == "input_tokens"
         or detail.get("code") == "context_length_exceeded"
+        or detail.get("type") == "exceed_context_size_error"
         or "maximum context length" in lowered
     ):
         return "context_limit"
@@ -472,7 +473,7 @@ class ResponsesClient:
     # the system prompt and are checked afterwards.
     @property
     def _sends_schema(self) -> bool:
-        return self.provider.name in ("ollama", "vllm")
+        return self.provider.name in ("ollama", "vllm", "llamacpp")
 
     # Whether the active provider can be called (its key is present when one is required).
     def is_configured(self) -> bool:
@@ -570,7 +571,10 @@ class ResponsesClient:
                 reason = _ollama_error_reason(
                     error.get("error") if isinstance(error, dict) else None
                 )
-            elif self.provider.name in ("vllm", "colibri") and response.status_code == 400:
+            elif (
+                self.provider.name in ("vllm", "colibri", "llamacpp")
+                and response.status_code == 400
+            ):
                 try:
                     reason = _vllm_error_reason(response.json())
                 except ValueError:
@@ -586,7 +590,7 @@ class ResponsesClient:
                 request_id,
                 body[:12000],
             )
-            if self.provider.name in ("vllm", "colibri") and reason == "context_limit":
+            if self.provider.name in ("vllm", "colibri", "llamacpp") and reason == "context_limit":
                 raise AIUnavailable(tr("errors.ai_context_limit"), reason="context_limit") from exc
             raise AIUnavailable(
                 f"Serviciul AI ({self.provider.label}) a respins cererea "
@@ -1614,7 +1618,7 @@ class VllmReportClient(ResponsesClient):
             native["model"],
             native["max_tokens"],
             native.get("chat_template_kwargs", {}).get("enable_thinking"),
-            native.get("thinking_token_budget"),
+            native.get("thinking_token_budget", native.get("thinking_budget_tokens")),
         )
         url = f"{self.provider.base_url}/chat/completions"
         timeout = httpx.Timeout(
@@ -1712,6 +1716,20 @@ class ColibriReportClient(VllmReportClient):
             native["enable_thinking"] = effort != "none"
 
 
+class LlamaCppReportClient(VllmReportClient):
+    """llama-server's OpenAI-compatible API: vLLM's stream, JSON schema and thinking switch.
+
+    The thinking budget of a request has llama.cpp's own field, which wins over the server's
+    --reasoning-budget.
+    """
+
+    def _chat_options(self, payload: dict[str, Any], native: dict[str, Any]) -> None:
+        super()._chat_options(payload, native)
+        budget = native.pop("thinking_token_budget", None)
+        if budget is not None:
+            native["thinking_budget_tokens"] = budget
+
+
 class XAIClient(ResponsesClient):
     # Explicit xAI constructor, independent of the selected default report model.
     def __init__(self, settings: Settings) -> None:
@@ -1728,6 +1746,8 @@ def create_ai_client(settings: Settings) -> ResponsesClient:
         return VllmReportClient(provider_config(settings), settings)
     if settings.ai_provider == "colibri":
         return ColibriReportClient(provider_config(settings), settings)
+    if settings.ai_provider == "llamacpp":
+        return LlamaCppReportClient(provider_config(settings), settings)
     return ResponsesClient(provider_config(settings), settings)
 
 
@@ -1749,6 +1769,9 @@ def create_report_clients(settings: Settings) -> dict[ReportModel, AIProtocol]:
                 xai_model=spec.model if spec.provider == "xai" else settings.xai_model,
                 vllm_model=spec.model if spec.provider == "vllm" else settings.vllm_model,
                 colibri_model=spec.model if spec.provider == "colibri" else settings.colibri_model,
+                llamacpp_model=spec.model
+                if spec.provider == "llamacpp"
+                else settings.llamacpp_model,
             )
             clients[choice] = (
                 OllamaReportClient(provider_config(selected), selected)

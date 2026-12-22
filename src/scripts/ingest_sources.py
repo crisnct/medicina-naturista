@@ -255,11 +255,15 @@ class Orchestrator:
         for service, state in states["managed"].items():
             if state in _RUNNING:
                 self.stop(service)
-        status, body = self._call("GET", "/host-agent/status")
-        if status == 200 and body.get("running"):
-            status, body = self._call("POST", "/host-agent/stop")
-            if status != 200:
-                raise IngestionError("INGEST_GPU_BUSY", "the Colibri server did not stop")
+        for name, status_path, stop_path in (
+            ("Colibri", "/host-agent/status", "/host-agent/stop"),
+            ("llama.cpp", "/host-agent/llamacpp/status", "/host-agent/llamacpp/stop"),
+        ):
+            status, body = self._call("GET", status_path)
+            if status == 200 and body.get("running"):
+                status, body = self._call("POST", stop_path)
+                if status != 200:
+                    raise IngestionError("INGEST_GPU_BUSY", f"the {name} server did not stop")
         status, body = self._call("POST", "/host-agent/ollama/unload")
         if status == 409:
             raise IngestionError("INGEST_GPU_BUSY", "Ollama models are still loaded")

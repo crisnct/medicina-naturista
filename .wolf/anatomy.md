@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-22T09:14:49.360Z
-> Files: 1332 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-22T14:32:21.979Z
+> Files: 1344 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -11,11 +11,11 @@
 
 - `_gpu_probe.html` (~226 tok)
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~16358 tok)
+- `AGENTS.md` — AGENTS.md (~16511 tok)
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
-- `docker-compose.yaml` — Docker Compose: 2 services (~6628 tok)
+- `docker-compose.yaml` — Docker Compose: 2 services (~6678 tok)
 - `pyproject.toml` — " = ["E402"] (~1115 tok)
-- `README.md` — Project documentation (~86812 tok)
+- `README.md` — Project documentation (~87715 tok)
 - `requirements-kge.txt` — The learned link prediction of the links level (KGE, plan 2026-11-27 6.6), installed in its own (~154 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
 
@@ -294,6 +294,7 @@
 - `2026-12-21-detalii-despre-substanta.md` — Plan: "Detalii despre <substanta activa>" in chat (~6301 tok)
 - `2026-12-21-note-pe-activitati-substante.md` — Plan: nota (1-10) langa fiecare activitate a unei substante (~4310 tok)
 - `2026-12-21-top-substante-active-pe-categorii.md` — Plan: "Top 100 substante active" intreaba categoria de produse (~5217 tok)
+- `2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md` — Plan: Qwen 3.6 35B-A3B prin llama.cpp, ca model pentru rapoarte, cu 2 cereri in paralel (~5865 tok)
 - `2026-12-22-pool-de-invatare-atentionari-export-graf.md` — Plan: "Pool de învățare", atentionarile ca item de pool, "Exportă graf" (~5508 tok)
 - `2026-12-22-vizualizare-graf-conexiuni-si-ipoteze.md` — Plan: "Vizualizare graf" pe randul "Conexiuni și ipoteze" (~5310 tok)
 - `2026-12-22-vizualizare-graf-vise.md` — Plan: "Vizualizare graf" pe randul "Visează" (~7642 tok)
@@ -974,6 +975,19 @@
 - `index.html` — Learning table preview (~89 tok)
 - `main.tsx` — Preview of the real LearningPanel (levels L0-L8 and f(x)) with a mocked API. (~887 tok)
 
+## aiWork/llamacpp-f0/
+
+- `budget.py` — F0: does llama-server honour a thinking budget sent with one request? (~356 tok)
+- `cors.ps1` — What each --cors-origins value answers, on a llama-server without a model (router mode, no GPU). (~440 tok)
+- `d5.py` — F0, decision D5: do the chat's RAM models fit beside llama-server? Starts its own Ollama. (~871 tok)
+- `final.py` — Start llama-server with the host agent's own command, check one request, stop it. (~703 tok)
+- `probe.py` — F0: the gastritis report of 2026-12-13 (24 fragments, L4 dossier) with the app's client. (~1015 tok)
+- `quality.py` — The automatic metric of aiWork/qwen9b-vs-4b/analyze.py for one probe and the earlier 4B run. (~485 tok)
+- `run_probes.py` — F0 step 5: probes A-F of the plan, one server at a time, started with the agent's command. (~2060 tok)
+- `server.py` — F0: start llama-server as the host agent would (no window), wait for /health, note the memory. (~1187 tok)
+- `speed.py` — F0: tokens per second on real Romanian report text, with the server's own timings. (~746 tok)
+- `variants.py` — F0 step 4, the rest: --n-cpu-moe against --fit, an f16 KV cache against q8_0. (~1212 tok)
+
 ## aiWork/memory-eval/
 
 - `expected.md` (~524 tok)
@@ -1289,8 +1303,9 @@
 
 ## architecture/
 
+- `chatbot-external-connections.drawio` (~47806 tok)
 - `facts-and-graph.drawio` (~9239 tok)
-- `final-report-generation.drawio` — Declares copy (~52225 tok)
+- `final-report-generation.drawio` — Declares copy (~52582 tok)
 - `fragment-search-and-scoring.drawio` (~45630 tok)
 - `hybrid-index-generation.drawio` (~57356 tok)
 - `knowledge-graph.drawio` (~9948 tok)
@@ -1300,7 +1315,7 @@
 - `l3-facts-and-graph.drawio` (~9218 tok)
 - `l6-temporary-graph.drawio` (~8927 tok)
 - `links-temporary-graph.drawio` (~8964 tok)
-- `local-ai-models.drawio` (~21513 tok)
+- `local-ai-models.drawio` (~22554 tok)
 - `message-classification-plan.drawio` (~47186 tok)
 - `README.md` — Project documentation (~1247 tok)
 - `source-ingestion.drawio` (~4470 tok)
@@ -1311,12 +1326,12 @@
 
 ## src/backend/
 
-- `config.py` — Environment-backed settings. No patient data belongs in configuration or logs. (~15929 tok)
+- `config.py` — Environment-backed settings. No patient data belongs in configuration or logs. (~16037 tok)
 
 ## src/backend/ai/
 
 - `classifier_model.py` — The local classifier model (message classification and condition identification) is in Ollama (~992 tok)
-- `client.py` — Sequential whole-fragment report batches through the selected AI provider. (~21830 tok)
+- `client.py` — Sequential whole-fragment report batches through the selected AI provider. (~22118 tok)
 - `cloud_cost.py` — What a paid request to the cloud model costs (plan 2026-12-18-cost-deepseek-l8-l9.md, C2). (~1014 tok)
 - `condition_ai.py` — Identification of the condition a message names when the dictionary does not (~3564 tok)
 - `condition_repository.py` — Ordered PostgreSQL condition snapshots shared by retrieval and indexing. (~1579 tok)
@@ -1406,16 +1421,16 @@
 - `knowledge_themes.py` — The themes level of the multilevel knowledge: the themes, groups of related dossiers (plan 5.3). (~5225 tok)
 - `knowledge_view.py` — Read-only views of the published multilevel knowledge for the chat (plan section 9b). (~11106 tok)
 - `learning_control.py` — The admin's control of the multilevel learning (plan 2026-11-27, 5.4b): the state and the pool. (~6032 tok)
-- `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~2953 tok)
+- `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~3010 tok)
 - `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~16059 tok)
 - `microbe_details.py` — What the database holds about one catalog microorganism (plan 2026-12-18-detalii-despre-microorganis (~1325 tok)
 - `microbe_formula.py` — The antimicrobial formula (plan 2026-12-18-formula-antimicrobiana.md, changed by the user on (~4310 tok)
-- `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~11780 tok)
+- `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~12908 tok)
 - `node_details.py` — What the published facts and links hold about the nodes of one entity: the reads that the details of (~960 tok)
 - `ollama_loading.py` — Loads of the app's local Ollama models go through the LLM host agent, so Colibri's model leaves (~1361 tok)
 - `phage_repository.py` — Reads of the bacteriophage targets (migration 103): which phages a bacterium has, and which bacteria (~947 tok)
 - `product_name_translation.py` — Product names are written in the target language before a model translates a text (plan (~3003 tok)
-- `providers.py` — Per-provider transport settings for report generation. (~2823 tok)
+- `providers.py` — Per-provider transport settings for report generation. (~3032 tok)
 - `pubchem_effects.py` — What PubChem's laboratory measurements say about a pair of a published substance and a catalog (~3683 tok)
 - `pubchem_repository.py` — The microbes level's PubChem storage (migration 109): what PubChem answered, kept outside the runs s (~3467 tok)
 - `pubmed_evidence.py` — The PubMed evidence of the microbes level's pairs (plan 2026-12-19-dovada-pubmed-pentru-l9.md): (~738 tok)
@@ -1425,13 +1440,13 @@
 - `search_formula_repository.py` — SQL of the search formula evaluation (migration 059 and the citation log of 046): the host's build (~2384 tok)
 - `search.py` — Offline search over the Postgres-backed medical index. Every fragment gets (~11376 tok)
 - `study_terms.py` — The names a study search uses: only English and Latin ones go to Europe PMC and PubMed. (~1720 tok)
-- `study_validation.py` — The report's study check (plan 2026-12-09): for each product of uz_intern and uz_extern and (~5785 tok)
+- `study_validation.py` — The report's study check (plans 2026-12-09, 2026-12-10): for each product of uz_intern and (~9050 tok)
 - `substance_activity_grades.py` — The grade (1-10) beside each activity of a substance (plan 2026-12-21-note-pe-activitati-substante). (~938 tok)
 - `substance_details.py` — What the database holds about one bioactive substance (plan 2026-12-21-detalii-despre-substanta.md). (~3151 tok)
 - `substance_microbe_repository.py` — The microbes level's storage (migration 100): the tables of a run and the readers of the (~6318 tok)
 - `substance_microbe_view.py` — What the chat shows of the published microbes run (plan 2026-12-18): the panel of every bioactive (~5136 tok)
 - `substance_microbes.py` — The microbes level of the learning: the microorganisms a model says each published bioactive (~4859 tok)
-- `vllm_embed_server.py` — Life cycle of the `vllm-embed` Compose service for an index build. (~1684 tok)
+- `vllm_embed_server.py` — Life cycle of the `vllm-embed` Compose service for an index build. (~1711 tok)
 
 ## src/backend/ai/prompts/
 
@@ -1493,7 +1508,7 @@
 
 - `admin_notices.py` — Messages the application writes for the admin on its own initiative (plan 2026-11-27, 8.3). (~1557 tok)
 - `consent.py` — Version of the terms and privacy text the consent screen shows, and the proof of each consent. (~185 tok)
-- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~9734 tok)
+- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~9744 tok)
 - `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~35814 tok)
 - `errors.py` — Stable, non-sensitive application failures translated at the HTTP boundary. (~379 tok)
 - `excerpts.py` — The excerpt of a fragment shown outside the full source scope (plan 2026-12-13, A2). (~1995 tok)
@@ -1508,10 +1523,10 @@
 - `report_feedback.py` — The admin's rating of a published report and the example it may keep, independent of storage. (~1533 tok)
 - `report_generation.py` — Process-owned execution; session admission bounds the executor's pending work. (~2911 tok)
 - `report_metrics.py` — Validated measurements for one published report, independent of storage. (~2330 tok)
-- `report_models.py` — Supported report choices and their immutable provider routing. (~3488 tok)
+- `report_models.py` — Supported report choices and their immutable provider routing. (~3864 tok)
 - `score_formula.py` — Operator-supplied arithmetic over named variables (N1/N2/N3 for the product tops, P1/P2/L/V/Q/H/K (~2264 tok)
 - `sessions.py` — Atomic tab lifetimes, operation commits and bounded ephemeral retention. (~17406 tok)
-- `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~24875 tok)
+- `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~26283 tok)
 - `texts.py` — Validated bilingual copy with immutable catalogs selected by execution context. (~1002 tok)
 
 ## src/backend/index_sql/
@@ -1615,14 +1630,14 @@
 ## src/backend/resources/
 
 - `knowledge_node_kinds.ro.txt` — What the names the catalog does not hold are in the graph of level 3 (plan 2026-12-14, 4.1): (~2055 tok)
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~36432 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~37313 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~36520 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~37405 tok)
 
 ## src/backend/web/
 
 - `access_logs.py` — Keep personal data out of the access log: no client address and no owner query string. (~238 tok)
 - `dependencies.py` — Injectable boundaries; constructing these objects performs no infrastructure I/O. (~1438 tok)
-- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~31584 tok)
+- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~31596 tok)
 - `texts.py` — Bootstrap public copy in the original Vite HTML; assets retain normal static serving. (~558 tok)
 
 ## src/frontend/
@@ -1641,7 +1656,7 @@
 
 - `client.test.ts` — Declares lockRequest (~1287 tok)
 - `client.ts` — API routes: GET (1 endpoints) (~8133 tok)
-- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~11507 tok)
+- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~11526 tok)
 
 ## src/frontend/components/
 
@@ -1656,7 +1671,7 @@
 - `FragmentsPanel.test.tsx` (~310 tok)
 - `FragmentsPanel.tsx` — CONDITION_OPTIONS (~4410 tok)
 - `GeneratePanel.test.tsx` — message (~1014 tok)
-- `GeneratePanel.tsx` — MODEL_LABELS (~7098 tok)
+- `GeneratePanel.tsx` — MODEL_LABELS (~7084 tok)
 - `GenerationBatchEstimate.tsx` — Typing in a limit field must not ask the server for a count on every keystroke. (~900 tok)
 - `GenerationDurationEstimate.tsx` — GenerationDurationEstimate (~718 tok)
 - `GenerationReportPreview.tsx` — Large state marks beside a batch's line; the state text next to them stays the accessible name. (~2401 tok)
@@ -1681,7 +1696,7 @@
 - `LegalPage.tsx` — Items (~430 tok)
 - `LevelIcon.tsx` — What each level builds, drawn on 48 x 48 in two tones: lines in the emblem's ink, and the shapes (~1128 tok)
 - `LocalModelsDock.tsx` — OPEN_KEY (~776 tok)
-- `LocalModelsList.tsx` — RUNTIMES (~2080 tok)
+- `LocalModelsList.tsx` — RUNTIMES (~2100 tok)
 - `MessageBubble.tsx` — MessageBubble (~1217 tok)
 - `ModelWarmupDialog.tsx` — gigabytes — renders modal (~1798 tok)
 - `PrivacyNotice.tsx` — svgProps (~1260 tok)
@@ -1754,7 +1769,7 @@
 - `herb_product_safety_extension.py` — Bilingual product safety by the local generation model, one product per request, then one (~7764 tok)
 - `herb_product_safety_index.py` — The safety lists of the products: the bilingual extension, from the model's own knowledge of each pr (~1406 tok)
 - `herb_safety_index.py` — Shared progress helpers and the public safety command, which uses product knowledge. (~647 tok)
-- `ingest_sources.py` — IngestionStopped: write_atomic, read_json, stop, free_gpu + 1 more (~12180 tok)
+- `ingest_sources.py` — IngestionStopped: write_atomic, read_json, looks_scanned, stop + 2 more (~17018 tok)
 - `kge_worker.py` — The KGE trainer of the links (plan 2026-11-27 6.6, E15); run it with the `.venv-kge` interpreter. (~2634 tok)
 - `knowledge_cloud.py` — The requests of the levels that ask a cloud model (the substances and the microbes): the client of D (~2843 tok)
 - `knowledge_dossiers_build.py` — The dossiers level of the multilevel knowledge: the dossiers of conditions, products and free (~9618 tok)
@@ -1786,8 +1801,8 @@
 - `knowledge_themes_build.py` — The themes level of the multilevel knowledge: the themes of the published condition dossiers, (~9629 tok)
 - `list_reference_species.py` — Read only: the reference species the rankings attribute each shared Romanian product name to. (~336 tok)
 - `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~705 tok)
-- `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build. (~32360 tok)
-- `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4837 tok)
+- `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, llama.cpp, the host Ollama and the knowledge build. (~34710 tok)
+- `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4958 tok)
 - `manage_texts.py` — Export public copy and regenerate key/parameter metadata, never a second editable catalog. (~783 tok)
 - `merge_book_pdfs.py` — from: expected_page_count, parse_pdf_part, discover_parts, validate_ranges + 2 more (~4679 tok)
 - `migrate_database.py` — Apply versioned SQL explicitly, under an advisory lock and transactional ledger. (~850 tok)

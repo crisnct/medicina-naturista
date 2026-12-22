@@ -7275,3 +7275,228 @@ description: chronological action log per session, consolidated weekly
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
+| 11:34 | Created aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | — | ~3916 |
+| 11:45 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | 5→6 lines | ~148 |
+| 11:45 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | 7 → 6 | ~21 |
+| 11:45 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | 2→5 lines | ~147 |
+| 11:45 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | 6→6 lines | ~61 |
+| 11:45 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | expanded (+30 lines) | ~858 |
+| 11:45 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | expanded (+14 lines) | ~620 |
+| 11:45 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | 3→5 lines | ~127 |
+| 11:45 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | modified memorie() | ~189 |
+| 11:45 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | 2→2 lines | ~62 |
+| 11:45 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | 3→5 lines | ~247 |
+| 11:45 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | 23 → 24 | ~26 |
+| 11:46 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | 6→6 lines | ~308 |
+
+## Session: 2026-12-22 11:49
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-22 11:49
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 12:28 | Created aiWork/llamacpp-f0/server.py | — | ~1082 |
+| 12:28 | Created aiWork/llamacpp-f0/probe.py | — | ~1078 |
+| 12:28 | Edited aiWork/llamacpp-f0/probe.py | 1→2 lines | ~48 |
+| 12:31 | Created aiWork/llamacpp-f0/speed.py | — | ~746 |
+| 12:31 | Session end: 6 writes across 4 files (admin.css, _gpu_probe.html, texts.ro.toml, texts.en.toml) | 3 reads | ~1913 tok |
+| 12:31 | Session end: 55 writes across 21 files (origins.py, knowledge_graph_export.py, knowledge_links_graph.py, main.py, sample.py) | 8 reads | ~25522 tok |
+| 12:31 | Session end: 13 writes across 1 files (2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md) | 12 reads | ~15637 tok |
+| 12:31 | Session end: 4 writes across 3 files (probe.py, layout.mjs, 2026-12-22-pool-de-invatare-atentionari-export-graf.md) | 13 reads | ~20520 tok |
+| 12:31 | Session end: 71 writes across 17 files (knowledge_dreams_graph.py, main.py, dreamWords.ts, graphSvg.ts, graphLayout.ts) | 18 reads | ~46520 tok |
+| 12:31 | Session end: 181 writes across 30 files (texts.ro.toml, texts.en.toml, AGENTS.md, learning-levels.md, README.md) | 14 reads | ~56679 tok |
+| 12:31 | Session end: 4 writes across 3 files (probe.py, timing.py, 2026-12-22-vizualizare-graf-conexiuni-si-ipoteze.md) | 14 reads | ~31800 tok |
+| 12:31 | Session end: 7 writes across 1 files (2026-12-22-vizualizare-graf-vise.md) | 14 reads | ~35336 tok |
+| 12:41 | Edited src/scripts/llm_host_agent.py | 7→9 lines | ~213 |
+| 12:41 | Edited src/scripts/llm_host_agent.py | expanded (+11 lines) | ~203 |
+| 12:41 | Edited src/scripts/llm_host_agent.py | modified coli() | ~173 |
+| 12:41 | Edited src/scripts/llm_host_agent.py | modified _listening() | ~1061 |
+| 12:42 | Edited src/scripts/llm_host_agent.py | modified running() | ~40 |
+| 12:42 | Edited src/scripts/llm_host_agent.py | added error handling | ~1020 |
+| 12:42 | Edited src/scripts/llm_host_agent.py | modified llamacpp_running() | ~215 |
+| 12:42 | Edited src/scripts/llm_host_agent.py | 3→5 lines | ~50 |
+| 12:42 | Edited src/scripts/llm_host_agent.py | 2→3 lines | ~40 |
+| 12:42 | Edited src/scripts/llm_host_agent.py | 2→4 lines | ~57 |
+| 12:42 | Edited src/scripts/llm_host_agent.py | 2→6 lines | ~119 |
+| 12:42 | Edited src/scripts/llm_host_agent.py | inline fix | ~16 |
+| 12:42 | Edited src/scripts/llm_host_agent.py | 3→7 lines | ~50 |
+| 12:42 | Edited src/scripts/llm_host_agent.py | 4→4 lines | ~48 |
+| 12:42 | Edited src/scripts/llm_orchestrator.py | 9→10 lines | ~188 |
+| 12:42 | Edited src/scripts/llm_orchestrator.py | 3→4 lines | ~95 |
+| 12:42 | Edited src/scripts/llm_orchestrator.py | 2→5 lines | ~49 |
+| 12:42 | Edited src/scripts/llm_orchestrator.py | modified stop_host_servers() | ~314 |
+| 12:42 | Edited src/scripts/llm_orchestrator.py | stop_colibri() → stop_host_servers() | ~15 |
+| 12:42 | Edited src/backend/ai/vllm_embed_server.py | 3→6 lines | ~79 |
+| 12:42 | Edited src/backend/ai/vllm_embed_server.py | inline fix | ~26 |
+| 12:42 | Edited src/scripts/ingest_sources.py | modified get() | ~147 |
+| 12:43 | Edited src/backend/core/report_models.py | 8→9 lines | ~112 |
+| 12:43 | Edited src/backend/core/report_models.py | expanded (+14 lines) | ~231 |
+| 12:43 | Edited src/backend/config.py | inline fix | ~26 |
+| 12:44 | Edited src/backend/config.py | 3→3 lines | ~87 |
+| 12:44 | Edited src/backend/config.py | 2→5 lines | ~84 |
+| 12:44 | Edited src/backend/config.py | 1→2 lines | ~57 |
+| 12:44 | Edited src/backend/config.py | 2→3 lines | ~30 |
+| 12:44 | Edited docker-compose.yaml | 1→3 lines | ~73 |
+| 12:44 | Edited src/backend/ai/providers.py | 2→3 lines | ~41 |
+| 12:44 | Edited src/backend/ai/providers.py | expanded (+18 lines) | ~221 |
+| 12:44 | Edited src/backend/ai/client.py | 6→7 lines | ~89 |
+| 12:44 | Edited src/backend/ai/client.py | 3→3 lines | ~30 |
+| 12:44 | Edited src/backend/ai/client.py | added 1 condition(s) | ~44 |
+| 12:44 | Edited src/backend/ai/client.py | inline fix | ~29 |
+| 12:44 | Edited src/backend/ai/client.py | modified _chat_options() | ~196 |
+| 12:44 | Edited src/backend/ai/client.py | 3→3 lines | ~49 |
+| 12:44 | Edited src/backend/ai/client.py | 3→5 lines | ~84 |
+| 12:44 | Edited src/backend/ai/client.py | 2→5 lines | ~71 |
+| 12:46 | Edited src/backend/ai/model_runtime.py | 2→3 lines | ~43 |
+| 12:46 | Edited src/backend/ai/model_runtime.py | 2→3 lines | ~36 |
+| 12:46 | Edited src/backend/ai/model_runtime.py | modified finish() | ~63 |
+| 12:46 | Edited src/backend/ai/model_runtime.py | 3→3 lines | ~78 |
+| 12:46 | Edited src/backend/ai/model_runtime.py | 2→2 lines | ~28 |
+| 12:46 | Edited src/backend/ai/model_runtime.py | modified items() | ~95 |
+| 12:46 | Edited src/backend/ai/model_runtime.py | modified unload_local_model() | ~195 |
+| 12:46 | Edited src/backend/ai/model_runtime.py | modified in() | ~474 |
+| 12:46 | Edited src/backend/ai/model_runtime.py | modified _serves() | ~121 |
+| 12:46 | Edited src/backend/ai/model_runtime.py | inline fix | ~20 |
+| 12:46 | Edited src/backend/ai/model_runtime.py | added error handling | ~573 |
+| 12:46 | Edited src/backend/ai/model_runtime.py | added error handling | ~173 |
+| 12:46 | Edited src/backend/ai/model_runtime.py | 3→7 lines | ~96 |
+| 12:46 | Edited aiWork/llamacpp-f0/server.py | modified stop() | ~124 |
+| 12:46 | Edited aiWork/llamacpp-f0/server.py | 1→2 lines | ~30 |
+| 12:47 | Created aiWork/llamacpp-f0/budget.py | — | ~356 |
+| 12:48 | Created aiWork/llamacpp-f0/d5.py | — | ~852 |
+| 12:49 | Edited aiWork/llamacpp-f0/d5.py | 2→3 lines | ~25 |
+| 12:49 | Edited aiWork/llamacpp-f0/d5.py | added 1 import(s) | ~10 |
+| 12:50 | Edited src/backend/ai/model_runtime.py | modified or() | ~60 |
+| 12:50 | Edited src/backend/ai/model_runtime.py | 2→2 lines | ~52 |
+| 12:50 | Edited src/backend/ai/model_runtime.py | modified _prepare_llamacpp() | ~178 |
+| 12:50 | Edited src/backend/ai/model_runtime.py | 2→2 lines | ~50 |
+| 12:50 | Edited src/backend/core/contracts.py | inline fix | ~20 |
+| 12:50 | Edited src/backend/core/contracts.py | modified LocalModel() | ~67 |
+| 12:50 | Edited src/backend/ai/local_models.py | _colibri() → _host_server() | ~45 |
+| 12:50 | Edited src/backend/ai/local_models.py | _colibri() → _host_server() | ~125 |
+| 12:50 | Edited src/backend/ai/local_models.py | 3→3 lines | ~28 |
+| 12:50 | Edited src/backend/ai/local_models.py | 3→3 lines | ~13 |
+| 12:50 | Edited src/backend/ai/local_models.py | 2→2 lines | ~33 |
+| 12:50 | Edited src/backend/web/main.py | inline fix | ~18 |
+| 12:50 | Edited src/backend/web/main.py | 1→2 lines | ~37 |
+| 12:51 | Edited src/backend/core/text_contract.py | 2→3 lines | ~30 |
+| 12:51 | Edited src/backend/core/text_contract.py | 2→3 lines | ~29 |
+| 12:51 | Edited src/backend/core/text_contract.py | 2→4 lines | ~36 |
+| 12:51 | Edited src/backend/resources/texts.ro.toml | 2→3 lines | ~34 |
+| 12:51 | Edited src/backend/resources/texts.ro.toml | 2→3 lines | ~23 |
+| 12:51 | Edited src/backend/resources/texts.ro.toml | 2→4 lines | ~91 |
+| 12:51 | Edited src/backend/resources/texts.en.toml | 2→3 lines | ~34 |
+| 12:51 | Edited src/backend/resources/texts.en.toml | 2→3 lines | ~23 |
+| 12:51 | Edited src/backend/resources/texts.en.toml | 2→4 lines | ~86 |
+| 12:51 | Edited src/frontend/api/types.ts | 1→2 lines | ~39 |
+| 12:51 | Edited src/frontend/api/types.ts | inline fix | ~22 |
+| 12:51 | Edited src/frontend/api/types.ts | 3→3 lines | ~67 |
+| 12:51 | Edited src/frontend/components/GeneratePanel.tsx | CSS: 6 | ~45 |
+| 12:51 | Edited src/frontend/components/LocalModelsList.tsx | inline fix | ~23 |
+| 12:51 | Edited src/frontend/components/LocalModelsList.tsx | CSS: llamacpp | ~34 |
+| 12:53 | Edited README.md | modified 22() | ~749 |
+| 12:53 | Edited README.md | inline fix | ~73 |
+| 12:53 | Edited README.md | inline fix | ~22 |
+| 12:53 | Edited README.md | inline fix | ~20 |
+| 12:53 | Edited README.md | 3→4 lines | ~88 |
+| 12:53 | Edited README.md | inline fix | ~32 |
+| 12:53 | Edited README.md | inline fix | ~15 |
+| 12:53 | Edited README.md | inline fix | ~15 |
+| 12:53 | Edited README.md | inline fix | ~60 |
+| 12:53 | Edited README.md | inline fix | ~18 |
+| 12:53 | Edited README.md | inline fix | ~19 |
+| 12:53 | Edited README.md | 2→3 lines | ~65 |
+| 12:53 | Edited README.md | inline fix | ~24 |
+| 12:53 | Edited README.md | inline fix | ~28 |
+| 12:53 | Edited README.md | inline fix | ~28 |
+| 12:53 | Edited AGENTS.md | 2→3 lines | ~45 |
+| 12:53 | Edited AGENTS.md | expanded (+6 lines) | ~163 |
+| 12:53 | Edited AGENTS.md | inline fix | ~25 |
+| 12:54 | Edited architecture/local-ai-models.drawio | 3→7 lines | ~328 |
+| 12:54 | Edited architecture/local-ai-models.drawio | "relayed calls; Colibri st" → "relayed calls; host serve" | ~15 |
+| 12:54 | Edited architecture/local-ai-models.drawio | 2→3 lines | ~239 |
+| 12:54 | Edited architecture/local-ai-models.drawio | 2→5 lines | ~481 |
+| 12:54 | Edited architecture/local-ai-models.drawio | "• 1. Colibri stopped firs" → "• 1. Colibri and llama.cp" | ~34 |
+| 12:54 | Edited architecture/local-ai-models.drawio | inline fix | ~30 |
+| 12:54 | Edited architecture/local-ai-models.drawio | inline fix | ~33 |
+| 12:54 | Edited architecture/local-ai-models.drawio | inline fix | ~21 |
+| 12:54 | Edited architecture/local-ai-models.drawio | inline fix | ~19 |
+| 12:54 | Edited architecture/local-ai-models.drawio | inline fix | ~21 |
+| 12:54 | Edited architecture/local-ai-models.drawio | inline fix | ~18 |
+| 12:54 | Edited architecture/local-ai-models.drawio | inline fix | ~16 |
+| 12:55 | Edited architecture/local-ai-models.drawio | inline fix | ~12 |
+| 12:55 | Edited architecture/local-ai-models.drawio | inline fix | ~28 |
+| 12:55 | Edited architecture/local-ai-models.drawio | inline fix | ~10 |
+| 12:55 | Edited architecture/local-ai-models.drawio | inline fix | ~16 |
+| 12:55 | Edited architecture/local-ai-models.drawio | inline fix | ~19 |
+| 12:55 | Edited architecture/local-ai-models.drawio | inline fix | ~15 |
+| 12:55 | Created aiWork/llamacpp-f0/final.py | — | ~703 |
+| 12:56 | Created aiWork/llamacpp-f0/quality.py | — | ~471 |
+| 12:56 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | modified caractere() | ~490 |
+| 12:56 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | inline fix | ~30 |
+<!-- session:MDIwZTk1MjctMjM0My00ZmNhLTliNDQtZmQzYzllZWYwZGNi -->
+| 2026-12-22T10:57:06.823Z | Added report model llamacpp-qwen3.6:35b-a3b (llama-server on the host, agent + orchestrator + app + docs) from the plan of 2026-12-22; measured F0 (RAM Ollama models must leave) | src/scripts/llm_host_agent.py,src/scripts/llm_orchestrator.py,src/backend/ai/model_runtime.py,src/backend/ai/client.py,src/backend/core/report_models.py | ruff and tsc pass; mypy 2 errors in build_knowledge.py from before; tests not run; not deployed |
+| 13:10 | Edited aiWork/llamacpp-f0/probe.py | 2→2 lines | ~29 |
+| 13:10 | Edited aiWork/llamacpp-f0/probe.py | removed 8 lines | ~6 |
+| 13:10 | Edited aiWork/llamacpp-f0/probe.py | Probe() → LlamaCppReportClient() | ~90 |
+| 13:10 | Created aiWork/llamacpp-f0/run_probes.py | — | ~1952 |
+| 13:28 | Edited aiWork/llamacpp-f0/run_probes.py | modified in() | ~138 |
+| 14:20 | Edited aiWork/llamacpp-f0/quality.py | modified in() | ~40 |
+| 14:20 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | expanded (+26 lines) | ~484 |
+| 14:20 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | inline fix | ~24 |
+<!-- session:MDIwZTk1MjctMjM0My00ZmNhLTliNDQtZmQzYzllZWYwZGNi -->
+| 2026-12-22T12:20:31.364Z | Ran the llama.cpp probes A-F: 2 parallel requests beat 8; 8 slots crash with CUDA out of memory on slot reuse unless --cache-ram 0 | aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | results written in the plan; app code unchanged; D8 awaits the user |
+| 14:39 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | 2→2 lines | ~48 |
+| 14:39 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | inline fix | ~23 |
+| 14:39 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | inline fix | ~26 |
+| 14:44 | Session end: 142 writes across 31 files (server.py, probe.py, speed.py, llm_host_agent.py, llm_orchestrator.py) | 13 reads | ~30009 tok |
+| 14:48 | Created aiWork/llamacpp-f0/cors.ps1 | — | ~440 |
+| 14:48 | Edited src/scripts/llm_host_agent.py | 4→2 lines | ~8 |
+| 14:48 | Edited src/scripts/llm_host_agent.py | speed() → internal() | ~85 |
+| 14:48 | Edited README.md | inline fix | ~86 |
+| 14:50 | Edited architecture/final-report-generation.drawio | 1→4 lines | ~345 |
+| 14:50 | Edited architecture/final-report-generation.drawio | inline fix | ~11 |
+| 14:50 | Edited architecture/final-report-generation.drawio | inline fix | ~11 |
+| 14:50 | Edited architecture/final-report-generation.drawio | inline fix | ~11 |
+| 14:50 | Edited architecture/final-report-generation.drawio | "954" → "1122" | ~9 |
+| 14:50 | Edited architecture/final-report-generation.drawio | "1002" → "1170" | ~9 |
+| 14:50 | Edited architecture/final-report-generation.drawio | "1050" → "1218" | ~9 |
+| 14:50 | Edited architecture/final-report-generation.drawio | "1098" → "1266" | ~9 |
+| 14:50 | Edited architecture/final-report-generation.drawio | inline fix | ~22 |
+| 14:50 | Edited architecture/final-report-generation.drawio | inline fix | ~8 |
+| 14:50 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~27 |
+| 14:50 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~55 |
+| 14:50 | Edited architecture/chatbot-external-connections.drawio | "start / stop vLLM report " → "start / stop vLLM, Colibr" | ~16 |
+| 14:50 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~55 |
+| 14:50 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~44 |
+| 14:50 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | modified Corectura() | ~138 |
+<!-- session:MDIwZTk1MjctMjM0My00ZmNhLTliNDQtZmQzYzllZWYwZGNi -->
+| 2026-12-22T12:50:38.345Z | Fixed llama.cpp start from the app (403: --cors-origins rejects host.docker.internal); added the local report servers to two architecture diagrams | src/scripts/llm_host_agent.py,README.md,architecture/chatbot-external-connections.drawio,architecture/final-report-generation.drawio | ruff passes; user must stop the old server and restart the host agent; F0 variants wait |
+| 14:50 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~12 |
+| 14:50 | Edited architecture/final-report-generation.drawio | inline fix | ~14 |
+
+## Session: 2026-12-22 15:00
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:07 | Edited src/backend/ai/study_validation.py | 2→4 lines | ~92 |
+| 15:07 | Edited src/backend/ai/study_validation.py | 2→3 lines | ~37 |
+<!-- session:ZTUyOWNkZTYtMzk2YS00ZjAwLTllMjYtYTI4N2QyM2RmM2Rh -->
+| 2026-12-22T13:12:57.658Z | Study check: after a Europe PMC error, PubMed Central's answer now counts, so the abstract and verdict are cached (bug-908); most of the slow Gripa check was products never checked before | src/backend/ai/study_validation.py, .wolf/buglog.json | ruff ok, stubbed probe ok, mypy has 2 older errors in build_knowledge.py, tests not run, not deployed |
+| 15:32 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | expanded (+8 lines) | ~175 |
+| 15:32 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | 2→2 lines | ~53 |
+| 15:35 | Created aiWork/llamacpp-f0/variants.py | — | ~1200 |
+| 15:36 | Session end: 2 writes across 1 files (study_validation.py) | 5 reads | ~8405 tok |
+| 15:47 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | 1→6 lines | ~137 |
+<!-- session:MDIwZTk1MjctMjM0My00ZmNhLTliNDQtZmQzYzllZWYwZGNi -->
+| 2026-12-22T13:47:11.276Z | Measured --n-cpu-moe and f16 KV cache for llama.cpp: no gain beyond noise, command unchanged; plan 2026-12-22 complete | aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | report ran end to end from the UI; only the user's commit remains |
+| 16:24 | Edited aiWork/llamacpp-f0/variants.py | 2→3 lines | ~20 |
+
+## Session: 2026-12-22 16:31
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 16:32 | Edited aiPlans/2026-12-22-llamacpp-qwen36-35b-a3b-rapoarte.md | 2→5 lines | ~89 |

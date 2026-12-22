@@ -58,6 +58,8 @@
       # started at logon by llm_host_agent_startup.ps1) measures memory and starts or stops it and Ollama.
       # The app reaches the agent only through llm-orchestrator, which holds LLM_HOST_AGENT_URL.
       COLIBRI_API_BASE: ${COLIBRI_API_BASE:-http://host.docker.internal:8010/v1}
+      # llama.cpp's llama-server, on the host as Colibri is and started by the same agent.
+      LLAMACPP_API_BASE: ${LLAMACPP_API_BASE:-http://host.docker.internal:8012/v1}
       OLLAMA_KEEP_ALIVE_SECONDS: ${OLLAMA_KEEP_ALIVE_SECONDS:--1}
       OLLAMA_API_KEY: ${OLLAMA_API_KEY:-}
       OLLAMA_MAX_OUTPUT_TOKENS_BY_MODEL: ${OLLAMA_MAX_OUTPUT_TOKENS_BY_MODEL:-}

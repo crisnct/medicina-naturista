@@ -627,7 +627,8 @@ aliases for the Windows lock.
   is never pushed out: the running report's Ollama model is `protect`ed, and a chat load into
   memory held by a running local report, `vllm-embed` or `vllm-translate` answers `busy`; the chat
   shows a waiting notice and asks again every 3 s (`GET /api/{embedding,classifier}-model`).
-  Colibri keeps its own rules (stopped before any Ollama load; no load during its report).
+  Colibri keeps its own rules (stopped before any Ollama load; no load during its report). A
+  llama.cpp report holds both memories: its chat loads answer `busy` too.
 - GPU: before every vLLM start `llm-orchestrator` asks the LLM host agent to unload the host Ollama
   models that hold GPU memory (`size_vram > 0`) and refuses the start with `OLLAMA_GPU_BUSY` if they
   are still loaded after 30 s. The orchestrator never calls Ollama itself.
@@ -644,9 +645,15 @@ aliases for the Windows lock.
   through the agent when the job ends, if it ran before) and asks the agent for a RAM/VRAM check; below the thresholds in
   `core/report_models.py` the job waits for the user's decision (`awaiting_resources`). Any report
   with another model stops Colibri first. README section "Colibri report model" has the details.
+- llama.cpp (`llamacpp-qwen3.6:35b-a3b`) runs `llama-server` on the Windows host, port 8012, two
+  slots, through the same agent (its `LLAMACPP_*` numbers must match the `ReportModelSpec`). Before
+  its report every Ollama model leaves, the RAM ones too (with them the experts page out), and the
+  vLLM containers and Colibri stop. It stays loaded through cloud reports and stops before another
+  local model, a learning level, a vLLM start or an Ollama load on the GPU. README section
+  "llama.cpp report model".
 - Loaded local models: `GET /api/local-models` (`ai/local_models.py`) shows every visitor the models in
   memory and their RAM/VRAM split, read only through the orchestrator (`/status` and the agent's
-  `GET /models`) and cached 3 s for everyone; Colibri's split is an estimate. The admin alone
+  `GET /models`) and cached 3 s for everyone; Colibri's and llama.cpp's splits are estimates. The admin alone
   (`canUnload`; 403 `MODEL_FORBIDDEN` for others) unloads one with `POST /api/local-models/unload`,
   whatever uses it; besides the source ingestion, which starts and
   stops it for the books in English, it is the only path that stops `vllm-translate`. README section

@@ -3,12 +3,13 @@
 Standard library only, because it runs unbuilt in the `llm-orchestrator` Compose service. The app
 reaches it on a network no other container joins, so it needs no credential of its own; its Host
 check and its refusal of browser requests keep web pages out of the host loopback port. Every
-start first has the LLM host agent (src/scripts/llm_host_agent.py) stop the Colibri server and
-unload the host Ollama models that hold GPU memory, because vLLM exits on startup when it cannot
-allocate its share. It never calls Ollama itself.
+start first has the LLM host agent (src/scripts/llm_host_agent.py) stop the Colibri and llama.cpp
+servers and unload the host Ollama models that hold GPU memory, because vLLM exits on startup when
+it cannot allocate its share. It never calls Ollama itself.
 
 It is also the app's only way to the host agent: /host-agent/<path> relays a fixed list of the
-agent's endpoints (Colibri and the host Ollama), and its changes share the lock of the vLLM starts.
+agent's endpoints (Colibri, llama.cpp and the host Ollama), and its changes share the lock of the
+vLLM starts.
 """
 
 from __future__ import annotations
@@ -59,8 +60,9 @@ COLIBRI_STOP_TIMEOUT_SECONDS = 120.0
 # The agent waits up to 30 s for the Ollama models to leave the GPU, after requests of up to 10 s.
 OLLAMA_UNLOAD_TIMEOUT_SECONDS = 60.0
 # The host agent's endpoints the app may call, as /host-agent<path> here: Colibri's status, memory
-# check, start and stop, the stop, start, unload and load of the host Ollama, the release of one
-# Ollama model, the loaded models, the knowledge build's state, start, stop, order, pause, resume
+# check, start and stop, llama.cpp's status, start and stop, the stop, start, unload and load of
+# the host Ollama, the release of one Ollama model, the loaded models, the knowledge build's
+# state, start, stop, order, pause, resume
 # and retry (a links build waiting for GPU memory measures again), the source ingestion's state, start
 # and stop, and the source files of the corpus with their hashes.
 HOST_AGENT_PREFIX = "/host-agent"
@@ -75,6 +77,9 @@ HOST_AGENT_RELAY = frozenset(
         ("POST", "/check"),
         ("POST", "/start"),
         ("POST", "/stop"),
+        ("GET", "/llamacpp/status"),
+        ("POST", "/llamacpp/start"),
+        ("POST", "/llamacpp/stop"),
         ("POST", "/ollama/stop"),
         ("POST", "/ollama/start"),
         ("POST", "/ollama/unload"),
@@ -227,26 +232,30 @@ def unload_ollama() -> None:
     logger.info("ollama_unloaded")
 
 
-# Without an agent there is no Colibri to stop, and one that does not answer has not started any;
-# a loaded Colibri that refuses to stop keeps the GPU, so the start is refused instead.
-def stop_colibri() -> None:
+# Without an agent there is no Colibri or llama.cpp to stop, and one that does not answer has not
+# started any; a loaded server that refuses to stop keeps the GPU, so the start is refused instead.
+def stop_host_servers() -> None:
     if _host_agent() is None:
         return
-    try:
-        status, body = _agent_call("GET", "/status", COLIBRI_STATUS_TIMEOUT_SECONDS)
-        running = status == 200 and bool(json.loads(body or b"{}").get("running"))
-    except (OrchestratorError, ValueError, AttributeError):
-        return
-    if not running:
-        return
-    try:
-        status, _ = _agent_call("POST", "/stop", COLIBRI_STOP_TIMEOUT_SECONDS)
-    except OrchestratorError:
-        status = 503
-    if status != 200:
-        logger.error("colibri_stop_failed status=%s", status)
-        raise OrchestratorError(409, "COLIBRI_BUSY")
-    logger.info("colibri_stopped")
+    for name, status_path, stop_path in (
+        ("colibri", "/status", "/stop"),
+        ("llamacpp", "/llamacpp/status", "/llamacpp/stop"),
+    ):
+        try:
+            status, body = _agent_call("GET", status_path, COLIBRI_STATUS_TIMEOUT_SECONDS)
+            running = status == 200 and bool(json.loads(body or b"{}").get("running"))
+        except (OrchestratorError, ValueError, AttributeError):
+            return
+        if not running:
+            continue
+        try:
+            status, _ = _agent_call("POST", stop_path, COLIBRI_STOP_TIMEOUT_SECONDS)
+        except OrchestratorError:
+            status = 503
+        if status != 200:
+            logger.error("%s_stop_failed status=%s", name, status)
+            raise OrchestratorError(409, f"{name.upper()}_BUSY")
+        logger.info("%s_stopped", name)
 
 
 def start_service(service: str) -> dict[str, Any]:
@@ -263,7 +272,7 @@ def start_service(service: str) -> dict[str, Any]:
     if any(item["state"] in {"running", "restarting"} for item in others.values()):
         raise OrchestratorError(409, "ANOTHER_SERVER_RUNNING")
     if everything[service]["state"] not in {"running", "restarting"}:
-        stop_colibri()
+        stop_host_servers()
         unload_ollama()
     status, _ = _docker("POST", f"/containers/{quote(_container_name(service))}/start")
     if status not in {204, 304}:

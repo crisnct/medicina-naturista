@@ -1,10 +1,12 @@
-"""Windows host agent for the local LLMs: Colibri, the host Ollama and the knowledge build.
+"""Windows host agent for the local LLMs: Colibri, llama.cpp, the host Ollama and the knowledge build.
 
-For Colibri: memory status, `coli plan` checks, start and stop of the server. For Ollama: stop and
-start of its process tree, the load of a model (Colibri's model leaves first; the agent itself
-always stays), and the unload of the models that hold GPU memory, which the llm-orchestrator asks
-for before every vLLM start, and the release of one model (the app's classifier). For both:
-the loaded models and their RAM/VRAM split (GET /models). For the multilevel knowledge: the
+For Colibri: memory status, `coli plan` checks, start and stop of the server. For llama.cpp: start
+and stop of llama-server (/llamacpp/...). Only one of the two runs: each start stops the other.
+For Ollama: stop and start of its process tree, the load of a model (Colibri's model leaves first,
+and llama.cpp's before a load on the GPU; the agent itself always stays), and the unload of the
+models that hold GPU memory, which the llm-orchestrator asks for before every vLLM start, and the
+release of one model (the app's classifier). For all of them: the loaded models and their RAM/VRAM
+split (GET /models). For the multilevel knowledge: the
 levels' build (scripts/build_knowledge.py in the repository's virtual environment), one level at a
 time with the others queued, its graceful stop, and its pause during a local report (/knowledge).
 For the app's sources: the ingestion of one uploaded batch (scripts/ingest_sources.py, /ingest),
@@ -112,6 +114,17 @@ PREFIX_STORE_MIB = 512
 VRAM_HEADROOM_GB = 0.5
 # The Colibri engine process (coli.cmd starts Python, which starts it); it holds the model's RAM.
 COLIBRI_ENGINE_IMAGE = "qwen38.exe"
+# llama-server with Qwen 3.6 35B-A3B (plan 2026-12-22), as measured in its F0 on the 12 GB GPU: two
+# slots of 32,768 tokens, every layer on the GPU with the experts in RAM (--fit, on by default) and
+# the MTP head of the model file drafting tokens. The app's catalog holds the same numbers: change
+# both together. The thinking limit here is the server's default; each request sends its own.
+LLAMACPP_ENGINE_IMAGE = "llama-server.exe"
+LLAMACPP_ALIAS = "qwen3.6-35b-a3b"
+LLAMACPP_SLOTS = 2
+LLAMACPP_SLOT_TOKENS = 32768
+LLAMACPP_THINKING_TOKENS = 3000
+# More threads changed the speed within its noise, so the other cores stay free.
+LLAMACPP_THREADS = 8
 PREFILL_ROW_KIB = 270
 PREFILL_WORKSPACE_MIB_PER_ROW = 0.5
 COLIBRI_PREFILL_WORKSPACE_MIB = 64
@@ -237,14 +250,19 @@ class AgentConfig:
     ollama_dir: Path = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Ollama"
     # Q38_PREFILL_BATCH_ROWS of the engine; 0 leaves Colibri's own 32.
     prefill_rows: int = 0
+    # The llama.cpp build's folder, its model, port and log (plan 2026-12-22).
+    llamacpp_dir: Path = Path(r"D:\llama.cpp\b13599")
+    llamacpp_model: Path = Path(r"D:\llama.cpp\models\Qwen3.6-35B-A3B-UD-Q4_K_M.gguf")
+    llamacpp_port: int = 8012
+    llamacpp_log_file: Path = Path(r"D:\llama.cpp\serve.log")
 
     @property
     def coli(self) -> Path:
         return self.colibri_dir / "coli.cmd"
 
     @property
-    def health_url(self) -> str:
-        return f"http://127.0.0.1:{self.serve_port}/health"
+    def llama_server(self) -> Path:
+        return self.llamacpp_dir / LLAMACPP_ENGINE_IMAGE
 
 
 class _MemoryStatus(ctypes.Structure):
@@ -439,33 +457,102 @@ def parse_plan(output: str, extra_gb: float = 0.0) -> dict[str, Any]:
     }
 
 
+# Windows answers a connection to a closed loopback port only after retrying it, so the HTTP
+# probe alone waited its whole 2 s timeout whenever a server was stopped, and /status took
+# 4-6 s. A listening port accepts in milliseconds.
+def _listening(port: int) -> bool:
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=PORT_PROBE_SECONDS):
+            return True
+    except OSError:
+        return False
+
+
+# llama-server listens while it loads its model and answers /health with 503 until then.
+def _healthy(port: int) -> bool:
+    if not _listening(port):
+        return False
+    try:
+        with urllib.request.urlopen(
+            f"http://127.0.0.1:{port}/health", timeout=HEALTH_TIMEOUT_SECONDS
+        ) as response:
+            return response.status == 200
+    except (urllib.error.URLError, OSError, ValueError):
+        return False
+
+
+# Windows 11 slows down a process without a window (pdf_paddle_worker.run_at_full_speed), and
+# llama-server computes the model's experts on the CPU. The choice is per process, so the agent
+# makes it for the server it starts.
+def _run_at_full_speed(pid: int) -> None:
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.OpenProcess.restype = ctypes.c_void_p
+    # PROCESS_SET_INFORMATION
+    handle = kernel.OpenProcess(0x0200, False, pid)
+    if not handle:
+        logger.warning("full_speed_refused error=%s", ctypes.get_last_error())
+        return
+    # ProcessPowerThrottling: version 1, the execution speed is ours to decide, and is not throttled.
+    state = (ctypes.c_ulong * 3)(1, 1, 0)
+    if not kernel.SetProcessInformation(
+        ctypes.c_void_p(handle), 4, ctypes.byref(state), ctypes.sizeof(state)
+    ):
+        logger.warning("full_speed_refused error=%s", ctypes.get_last_error())
+    kernel.CloseHandle(ctypes.c_void_p(handle))
+
+
+# No monitoring of the slots, which shows other requests' prompts. No --cors-origins: any value
+# also refuses the app, which reaches the server as host.docker.internal (403, 2026-12-22). No
+# mmap: the experts read once into RAM left 7 GB free instead of 1.6, with the same speed
+# (2026-12-22).
+def llamacpp_command(config: AgentConfig) -> list[str]:
+    return [
+        str(config.llama_server),
+        "--model",
+        str(config.llamacpp_model),
+        "--alias",
+        LLAMACPP_ALIAS,
+        "--host",
+        "127.0.0.1",
+        "--port",
+        str(config.llamacpp_port),
+        "--ctx-size",
+        str(LLAMACPP_SLOTS * LLAMACPP_SLOT_TOKENS),
+        "--parallel",
+        str(LLAMACPP_SLOTS),
+        "--cache-type-k",
+        "q8_0",
+        "--cache-type-v",
+        "q8_0",
+        "--load-mode",
+        "none",
+        "--threads",
+        str(LLAMACPP_THREADS),
+        "--spec-type",
+        "draft-mtp",
+        "--reasoning-budget",
+        str(LLAMACPP_THINKING_TOKENS),
+        "--no-mmproj",
+        "--no-ui",
+        "--no-slots",
+    ]
+
+
 class Agent:
     def __init__(self, config: AgentConfig) -> None:
         self.config = config
         self._process: subprocess.Popen[bytes] | None = None
         # The VRAM this agent gave the running Colibri (CUDA_EXPERT_GB); None when it started none.
         self._colibri_vram_gb: float | None = None
-        # One change at a time: a start must not race the stop of the same server.
-        self.change_lock = threading.Lock()
+        self._llamacpp: subprocess.Popen[bytes] | None = None
+        # The VRAM in use before this agent started llama.cpp; None when it started none.
+        self._vram_before_llamacpp: float | None = None
+        # One change at a time: a start must not race the stop of the same server. Reentrant,
+        # because a start stops the other server under it.
+        self.change_lock = threading.RLock()
 
-    # Windows answers a connection to a closed loopback port only after retrying it, so the HTTP
-    # probe alone waited its whole 2 s timeout whenever the server was stopped, and /status took
-    # 4-6 s. A listening port accepts in milliseconds.
     def healthy(self) -> bool:
-        try:
-            with socket.create_connection(
-                ("127.0.0.1", self.config.serve_port), timeout=PORT_PROBE_SECONDS
-            ):
-                pass
-        except OSError:
-            return False
-        try:
-            with urllib.request.urlopen(
-                self.config.health_url, timeout=HEALTH_TIMEOUT_SECONDS
-            ) as response:
-                return response.status == 200
-        except (urllib.error.URLError, OSError, ValueError):
-            return False
+        return _healthy(self.config.serve_port)
 
     def running(self) -> bool:
         return (self._process is not None and self._process.poll() is None) or self.healthy()
@@ -529,6 +616,7 @@ class Agent:
         with self.change_lock:
             if self.running():
                 return {"state": "running"}
+            self.stop_llamacpp()
             plan = self.check()
             if not plan["planValid"]:
                 raise AgentError(409, "INSUFFICIENT_RESOURCES")
@@ -633,10 +721,74 @@ class Agent:
             logger.info("server_stopped")
             return {"state": "stopped"}
 
+    # A server started before this agent (by hand, or by an agent that restarted) listens too.
+    def llamacpp_running(self) -> bool:
+        process = self._llamacpp
+        return (process is not None and process.poll() is None) or _listening(
+            self.config.llamacpp_port
+        )
+
+    def llamacpp_status(self) -> dict[str, Any]:
+        healthy = _healthy(self.config.llamacpp_port)
+        return {"running": healthy or self.llamacpp_running(), "healthy": healthy}
+
+    # Colibri and the Ollama models on the GPU leave first. There is no memory test (decision D6 of
+    # plan 2026-12-22): with too little RAM the server pages and is slow.
+    def start_llamacpp(self) -> dict[str, Any]:
+        with self.change_lock:
+            if self.llamacpp_running():
+                return {"state": "running"}
+            if not self.config.llama_server.is_file() or not self.config.llamacpp_model.is_file():
+                raise AgentError(502, "LLAMACPP_NOT_INSTALLED")
+            if self.running():
+                self.stop()
+            _evict_ollama(set(), ram=False, vram=True, wait=True)
+            release_wsl_cache()
+            self._vram_before_llamacpp = gpu_usage()["vramUsedGb"]
+            self.config.llamacpp_log_file.parent.mkdir(parents=True, exist_ok=True)
+            log = self.config.llamacpp_log_file.open("wb")
+            try:
+                self._llamacpp = subprocess.Popen(
+                    llamacpp_command(self.config),
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
+                    stdin=subprocess.DEVNULL,
+                    cwd=self.config.llamacpp_dir,
+                    creationflags=CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP,
+                )
+            except OSError as exc:
+                logger.error("llamacpp_start_failed type=%s", type(exc).__name__)
+                raise AgentError(502, "LLAMACPP_START_FAILED") from None
+            finally:
+                log.close()
+            _run_at_full_speed(self._llamacpp.pid)
+            logger.info("llamacpp_starting pid=%s", self._llamacpp.pid)
+            return {"state": "starting"}
+
+    # llama-server keeps no state to save, so it is ended at once; Windows frees its memory with it.
+    def stop_llamacpp(self) -> dict[str, Any]:
+        with self.change_lock:
+            if not self.llamacpp_running():
+                return {"state": "stopped"}
+            if self._llamacpp is not None and self._llamacpp.poll() is None:
+                self._llamacpp.kill()
+            self._llamacpp = None
+            if _listening(self.config.llamacpp_port):
+                self._kill_under(self.config.llamacpp_dir)
+            deadline = time.monotonic() + STOP_WAIT_SECONDS
+            while _listening(self.config.llamacpp_port):
+                if time.monotonic() >= deadline:
+                    raise AgentError(502, "LLAMACPP_STOP_FAILED")
+                time.sleep(0.5)
+            self._vram_before_llamacpp = None
+            logger.info("llamacpp_stopped")
+            return {"state": "stopped"}
+
     # What the local models hold right now, for the app's window of loaded models; reads only,
-    # so it takes no lock. Ollama's own split is exact. Colibri's is an estimate: Windows gives no
-    # GPU memory per process, so its VRAM is the allowance this agent gave it and its RAM the
-    # engine's working set. A Colibri this agent did not start has no known allowance.
+    # so it takes no lock. Ollama's own split is exact. Colibri's and llama.cpp's are estimates:
+    # Windows gives no GPU memory per process. Colibri's VRAM is the allowance this agent gave it,
+    # llama.cpp's what the GPU holds more than before its start; their RAM is the engine's working
+    # set. For a server this agent did not start the VRAM is not known.
     def models(self) -> dict[str, Any]:
         ollama: list[dict[str, Any]] = []
         try:
@@ -660,11 +812,23 @@ class Agent:
                 "ramGb": process_memory_gb(COLIBRI_ENGINE_IMAGE),
                 "vramGb": self._colibri_vram_gb,
             }
+        gpu = gpu_usage()
+        llamacpp: dict[str, Any] | None = None
+        if self.llamacpp_running():
+            used, before = gpu["vramUsedGb"], self._vram_before_llamacpp
+            llamacpp = {
+                "loading": not _healthy(self.config.llamacpp_port),
+                "ramGb": process_memory_gb(LLAMACPP_ENGINE_IMAGE),
+                "vramGb": None
+                if used is None or before is None
+                else round(max(used - before, 0.0), 1),
+            }
         ram_used, ram_total = ram_usage_gb()
         return {
             "ollama": ollama,
             "colibri": colibri,
-            **gpu_usage(),
+            "llamacpp": llamacpp,
+            **gpu,
             "ramUsedGb": ram_used,
             "ramTotalGb": ram_total,
         }
@@ -812,6 +976,8 @@ class Agent:
         on_cpu = request.options.get("num_gpu") == 0
         started = time.monotonic()
         with self.change_lock:
+            if not on_cpu:
+                self.stop_llamacpp()
             _evict_ollama(keep, ram=on_cpu, vram=not on_cpu, wait=True)
             try:
                 _ollama_json(f"/api/{request.api}", payload, OLLAMA_LOAD_TIMEOUT_SECONDS)
@@ -2307,6 +2473,7 @@ def _handler(
             actions = {
                 "/status": agent.status,
                 "/models": agent.models,
+                "/llamacpp/status": agent.llamacpp_status,
                 "/knowledge": knowledge.status,
                 "/ingest": knowledge.ingest.status,
                 "/corpus": corpus.read,
@@ -2324,6 +2491,8 @@ def _handler(
                 "/check": agent.check,
                 "/start": agent.start,
                 "/stop": agent.stop,
+                "/llamacpp/start": agent.start_llamacpp,
+                "/llamacpp/stop": agent.stop_llamacpp,
                 "/ollama/stop": agent.stop_ollama,
                 "/ollama/start": agent.start_ollama,
                 "/ollama/unload": agent.unload_ollama,
@@ -2431,6 +2600,10 @@ def _arguments() -> tuple[AgentConfig, Path, KnowledgeJobs]:
         type=Path,
         default=Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Ollama",
     )
+    parser.add_argument("--llamacpp-dir", type=Path, default=AgentConfig.llamacpp_dir)
+    parser.add_argument("--llamacpp-model", type=Path, default=AgentConfig.llamacpp_model)
+    parser.add_argument("--llamacpp-port", type=int, default=AgentConfig.llamacpp_port)
+    parser.add_argument("--llamacpp-log-file", type=Path, default=AgentConfig.llamacpp_log_file)
     args = parser.parse_args()
     if args.cap < 0:
         parser.error("--cap must be 0 (Colibri's planner) or a positive number")
@@ -2438,7 +2611,7 @@ def _arguments() -> tuple[AgentConfig, Path, KnowledgeJobs]:
         parser.error("--threads must be 0 (Colibri's default) or a positive number")
     if not 0 <= args.prefill_rows <= MAX_PREFILL_ROWS:
         parser.error(f"--prefill-rows must be 0 (Colibri's 32) up to {MAX_PREFILL_ROWS}")
-    for name in ("port", "serve_port"):
+    for name in ("port", "serve_port", "llamacpp_port"):
         if not 1 <= getattr(args, name) <= 65535:
             parser.error(f"--{name.replace('_', '-')} must be a valid TCP port")
     if not (args.colibri_dir / "coli.cmd").is_file():
@@ -2458,6 +2631,10 @@ def _arguments() -> tuple[AgentConfig, Path, KnowledgeJobs]:
         args.prefix_dir,
         args.ollama_dir,
         args.prefill_rows,
+        args.llamacpp_dir,
+        args.llamacpp_model,
+        args.llamacpp_port,
+        args.llamacpp_log_file,
     )
     knowledge = KnowledgeJobs(args.repo_dir, args.knowledge_python, args.knowledge_log)
     return config, args.agent_log, knowledge

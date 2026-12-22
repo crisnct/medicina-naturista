@@ -17,13 +17,14 @@ ReportModel = Literal[
     "vllm-qwen3.5:9b",
     "vllm-gemma4:e2b",
     "colibri-qwen3.8-flash-next:125b",
+    "llamacpp-qwen3.6:35b-a3b",
     "deepseek-flash",
     "huggingface-deepseek-v4-flash",
     "grok-4.3",
 ]
-# The default list stays Ollama and cloud only; the local vLLM and Colibri models are opted into
-# through REPORT_GENERATION_MODELS, because each needs its own GPU server (see docker-compose.yaml
-# and src/scripts/llm_host_agent.py).
+# The default list stays Ollama and cloud only; the local vLLM, Colibri and llama.cpp models are
+# opted into through REPORT_GENERATION_MODELS, because each needs its own GPU server (see
+# docker-compose.yaml and src/scripts/llm_host_agent.py).
 DEFAULT_REPORT_MODELS: tuple[ReportModel, ...] = (
     "ollama-gemma3:1b",
     "ollama-gemma4:12b",
@@ -192,6 +193,20 @@ REPORT_MODELS: Mapping[ReportModel, ReportModelSpec] = MappingProxyType(
             effort_control="responses_effort",
             batch_workers=1,
             read_timeout_seconds=3_600,
+        ),
+        # Served by llama-server on the Windows host, started and stopped through the host agent
+        # (plan 2026-12-22): two slots of 32,768 tokens, so two batches run at once. The agent's
+        # LLAMACPP_* numbers are the same: change both together. With the experts in RAM it wrote
+        # ~55 tok/s for one request and ~35 for each of two (measured 2026-12-22).
+        "llamacpp-qwen3.6:35b-a3b": ReportModelSpec(
+            "llamacpp",
+            "qwen3.6-35b-a3b",
+            batch_max_chars=33_000,
+            context_window=32_768,
+            max_output_tokens=10_000,
+            thinking_tokens=3_000,
+            effort_control="responses_effort",
+            batch_workers=2,
         ),
         "deepseek-flash": ReportModelSpec(
             "deepseek",

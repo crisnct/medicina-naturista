@@ -688,6 +688,8 @@ class StudyValidator:
 
     # (text, kind, durable) of an article: its cached text, its Discussion and Conclusions, or the
     # abstract. Not durable when the full text could not be asked for: the next report tries again.
+    # An answer of PubMed Central settles it even when Europe PMC failed, which for some articles
+    # it does every time.
     def _text(
         self,
         article: CachedArticle,
@@ -713,6 +715,7 @@ class StudyValidator:
             downloads["europe_pmc"].discard(article.key)
             try:
                 xml = self.ncbi.full_text(article.pmcid, stopped)
+                answered = True
             except NCBIError:
                 answered = False
             finally:

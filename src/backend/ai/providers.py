@@ -99,6 +99,7 @@ def _catalog_choice(settings: Settings) -> ReportModel | None:
         "huggingface": settings.hf_model,
         "vllm": settings.vllm_model,
         "colibri": settings.colibri_model,
+        "llamacpp": settings.llamacpp_model,
     }.get(settings.ai_provider, settings.ollama_model)
     return next(
         (
@@ -205,6 +206,24 @@ def provider_config(settings: Settings) -> ProviderConfig:
             reasoning_effort=None,
             api_key=lambda: "",
             api_key_env="COLIBRI_API_KEY",
+            api_key_required=False,
+            json_format=None,
+            send_store=False,
+            max_context_chars=0,
+            effort_control="responses_effort",
+            **common,
+        )
+    # llama.cpp's llama-server on the Windows host: Chat Completions (LlamaCppReportClient), no key
+    # on this machine.
+    if settings.ai_provider == "llamacpp":
+        return ProviderConfig(
+            name="llamacpp",
+            label="llama.cpp",
+            base_url=settings.llamacpp_api_base,
+            model=settings.llamacpp_model,
+            reasoning_effort=None,
+            api_key=lambda: "",
+            api_key_env="LLAMACPP_API_KEY",
             api_key_required=False,
             json_format=None,
             send_store=False,

@@ -103,6 +103,42 @@
       "last_seen": "2026-12-15T06:20:58.000Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "europe_pmc_request_failed reason=http_500 for the same articles in every report; their text and verdict never reach the study cache",
+      "file": "src/backend/ai/study_validation.py",
+      "root_cause": "In StudyValidator._text a Europe PMC error set answered=False and a successful PubMed Central answer did not set it back, so an article without Discussion or Conclusions there counted as not asked",
+      "fix": "answered=True after PubMed Central's answer: the abstract and the verdict are cached. Most of a slow Gripa check was not this bug but products never checked for the condition",
+      "tags": [
+        "study-check",
+        "cache",
+        "europe-pmc",
+        "pubmed"
+      ],
+      "status": "confirmed",
+      "id": "bug-908",
+      "timestamp": "2026-12-22T13:15:00.000Z",
+      "last_seen": "2026-12-22T13:15:00.000Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Pornesc modelul AI waits until LLAMACPP_START_FAILED; llama-server logs (CORS) rejected cross-origin request: GET /v1/models, host = 'host.docker.internal:8012' (403)",
+      "file": "src/scripts/llm_host_agent.py",
+      "root_cause": "llama-server with any --cors-origins value refuses the Host host.docker.internal, under which the app container reaches it; the probes had used 127.0.0.1 only",
+      "fix": "No --cors-origins in llamacpp_command. Check a host server from inside the app container, not only from the host",
+      "tags": [
+        "llamacpp",
+        "cors",
+        "docker",
+        "host-server"
+      ],
+      "status": "confirmed",
+      "id": "bug-909",
+      "timestamp": "2026-12-22T14:00:00.000Z",
+      "last_seen": "2026-12-22T14:00:00.000Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {
@@ -1076,5 +1112,5 @@
     "c0f56c0b-c00d-4dda-9106-056c6bcbfa53": true,
     "0a1d27ee-c549-4b9c-ab10-805e77c7fd5f": true
   },
-  "next_id": 908
+  "next_id": 909
 }

@@ -147,7 +147,7 @@ class ResourceCheck(TypedDict):
 # The user's answer to a ResourceCheck; cancelling is the job's own cancel.
 ResourceDecision = Literal["continue", "retry"]
 
-LocalModelRuntime = Literal["ollama", "vllm", "colibri"]
+LocalModelRuntime = Literal["ollama", "vllm", "colibri", "llamacpp"]
 # What the app uses a loaded model for; `unknown` is a model the app does not use.
 LocalModelRole = Literal[
     "query_embedding", "classifier", "report", "index_embedding", "translation", "unknown"
@@ -155,9 +155,10 @@ LocalModelRole = Literal[
 
 
 # One local model in memory. The percentages add up to 100, or are both None when the split is
-# not known; `approximate` marks an estimate (Colibri), `loading` a server not answering yet.
+# not known; `approximate` marks an estimate (Colibri, llama.cpp), `loading` a server not
+# answering yet.
 class LocalModel(TypedDict):
-    # What an unload names: the Ollama model, the vLLM Compose service, or "colibri".
+    # What an unload names: the Ollama model, the vLLM Compose service, "colibri" or "llamacpp".
     id: str
     name: str
     runtime: LocalModelRuntime

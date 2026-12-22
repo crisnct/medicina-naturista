@@ -103,7 +103,8 @@ export interface GenerateMessage extends MessageIdentity {
 
 export type ReportModel = "ollama-gemma4:12b" | "ollama-gemma3:1b" | "ollama-qwen3.5:9b" | "ollama-qwen3.5:4b"
   | "ollama-ministral-3:8b" | "ollama-deepseek-r1:8b" | "vllm-qwen3.5:4b" | "vllm-qwen3.5:9b" | "vllm-gemma4:e2b"
-  | "colibri-qwen3.8-flash-next:125b" | "deepseek-flash" | "huggingface-deepseek-v4-flash" | "grok-4.3";
+  | "colibri-qwen3.8-flash-next:125b" | "llamacpp-qwen3.6:35b-a3b" | "deepseek-flash" | "huggingface-deepseek-v4-flash"
+  | "grok-4.3";
 
 export type ReportEffort = "low" | "medium" | "high";
 
@@ -784,13 +785,13 @@ export interface EmbeddingModelStatus {
   busy?: boolean;
 }
 
-export type LocalModelRuntime = "ollama" | "vllm" | "colibri";
+export type LocalModelRuntime = "ollama" | "vllm" | "colibri" | "llamacpp";
 export type LocalModelRole = "query_embedding" | "classifier" | "report" | "index_embedding" | "translation" | "unknown";
 
 // One local model in memory. The percentages add up to 100, or are both null when the split is
-// unknown; approximate marks an estimate (Colibri), loading a server that does not answer yet.
+// unknown; approximate marks an estimate (Colibri, llama.cpp), loading a server that does not answer yet.
 export interface LocalModel {
-  // What an unload names: the Ollama model, the vLLM Compose service, or "colibri".
+  // What an unload names: the Ollama model, the vLLM Compose service, "colibri" or "llamacpp".
   id: string;
   name: string;
   runtime: LocalModelRuntime;

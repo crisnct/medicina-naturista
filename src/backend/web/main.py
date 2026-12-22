@@ -304,7 +304,7 @@ class MessageRequest(BaseModel):
 # One model of the window of loaded local models: its runtime and the id the window shows. The id
 # pattern is the agent's own model-name rule; a vLLM id must also be a known service.
 class LocalModelUnloadRequest(BaseModel):
-    runtime: Literal["ollama", "vllm", "colibri"]
+    runtime: Literal["ollama", "vllm", "colibri", "llamacpp"]
     id: str = Field(pattern=r"^[\w.:/-]{1,200}$")
 
 
@@ -2367,7 +2367,8 @@ def create_app(config: Settings | None = None, dependencies: Dependencies | None
                 retriever = await asyncio.to_thread(Retriever, cfg.documents_dir)
                 metrics_repository = PostgresReportMetricsRepository(get_pool)
                 # Empty for native runs, where the operator starts any vLLM server by hand;
-                # the Colibri model also needs the orchestrator, which relays to the host agent.
+                # the Colibri and llama.cpp models also need the orchestrator, which relays to the
+                # host agent.
                 model_runtime = VllmRuntime(cfg) if cfg.llm_orchestrator_url else None
                 ingestion = (
                     IngestionControl(cfg.ingest_dir, model_runtime) if model_runtime else None

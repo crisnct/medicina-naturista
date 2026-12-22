@@ -335,7 +335,7 @@ def parse_safety_scope(raw: str) -> SafetyScope:
     return SafetyScope("latin", latins=tuple(dict.fromkeys(names)))
 
 
-AI_PROVIDERS = ("xai", "huggingface", "ollama", "deepseek", "vllm", "colibri")
+AI_PROVIDERS = ("xai", "huggingface", "ollama", "deepseek", "vllm", "colibri", "llamacpp")
 
 
 # Validate the provider used by generic Python client constructors, not an env selector.
@@ -400,14 +400,17 @@ class Settings:
     vllm_model: str = REPORT_MODELS["vllm-qwen3.5:4b"].model
     vllm_api_base: str = "http://localhost:8001/v1"
     # The llm-orchestrator, which starts and stops the vLLM servers and relays the app's calls to the
-    # LLM host agent (Colibri and the host Ollama, src/scripts/llm_host_agent.py); empty means the
-    # operator starts the vLLM servers by hand and no Colibri report can run.
+    # LLM host agent (Colibri, llama.cpp and the host Ollama, src/scripts/llm_host_agent.py); empty
+    # means the operator starts the vLLM servers by hand and no Colibri or llama.cpp report can run.
     llm_orchestrator_url: str = ""
     # A first start also downloads the weights, so this is well above the usual warm-up.
     vllm_warmup_timeout_seconds: int = 900
     colibri_model: str = REPORT_MODELS["colibri-qwen3.8-flash-next:125b"].model
     # The Colibri server on the Windows host; the app only reads its model list and sends requests.
     colibri_api_base: str = "http://localhost:8010/v1"
+    llamacpp_model: str = REPORT_MODELS["llamacpp-qwen3.6:35b-a3b"].model
+    # llama-server on the Windows host, started and stopped like Colibri.
+    llamacpp_api_base: str = "http://localhost:8012/v1"
     # Identification of a condition the dictionary does not know (ai/condition_ai.py):
     # Identification uses only the host Ollama model, with no provider fallback.
     medical_condition_ai_local_model: str = "gemma3:1b"
@@ -601,6 +604,7 @@ class Settings:
                 "VLLM_WARMUP_TIMEOUT_SECONDS", 900, minimum=1, env=env
             ),
             colibri_api_base=env.get("COLIBRI_API_BASE", "http://localhost:8010/v1").rstrip("/"),
+            llamacpp_api_base=env.get("LLAMACPP_API_BASE", "http://localhost:8012/v1").rstrip("/"),
             medical_condition_ai_local_model=env.get(
                 "MEDICAL_CONDITION_AI_LOCAL_MODEL", "gemma3:1b"
             ),
@@ -873,6 +877,7 @@ class Settings:
             "deepseek_api_base",
             "vllm_api_base",
             "colibri_api_base",
+            "llamacpp_api_base",
             "condition_ai_local_base",
             "herb_association_ai_base",
             "llm_orchestrator_url",

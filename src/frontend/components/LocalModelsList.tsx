@@ -2,11 +2,12 @@ import type { LocalModel, LocalModelRuntime, LocalModelsState } from "../api/typ
 import { useUnloadLocalModel } from "../hooks/useLocalModels";
 import { tr } from "../lib/texts";
 
-const RUNTIMES: LocalModelRuntime[] = ["ollama", "vllm", "colibri"];
+const RUNTIMES: LocalModelRuntime[] = ["ollama", "vllm", "colibri", "llamacpp"];
 const RUNTIME_LABELS = {
   ollama: "interface.local_models_runtime_ollama",
   vllm: "interface.local_models_runtime_vllm",
   colibri: "interface.local_models_runtime_colibri",
+  llamacpp: "interface.local_models_runtime_llamacpp",
 } as const;
 const ROLE_LABELS = {
   query_embedding: "interface.local_models_role_query_embedding",

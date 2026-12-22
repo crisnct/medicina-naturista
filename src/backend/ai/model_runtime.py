@@ -45,8 +45,9 @@ _RUNNING_STATES = frozenset({"running", "restarting"})
 # reads the model's layout from disk; a stop waits for the engine to exit; a load may stop Colibri,
 # start Ollama and read a model from disk) and may first wait for another change to finish.
 _AGENT_TIMEOUT = httpx.Timeout(420.0, connect=5.0)
-# Loading takes seconds when the files are in the page cache, longer from a cold disk.
-_COLIBRI_WARMUP_SECONDS = 600.0
+# Colibri or llama-server: loading takes seconds when the files are in the page cache, longer from
+# a cold disk.
+_HOST_SERVER_WARMUP_SECONDS = 600.0
 # The knowledge calls answer at once (the agent never waits for the build) and skip the
 # orchestrator's change lock.
 _KNOWLEDGE_TIMEOUT = httpx.Timeout(30.0, connect=5.0)
@@ -118,6 +119,7 @@ class VllmRuntime:
         self._orchestrator = settings.llm_orchestrator_url
         self._vllm_base = settings.vllm_api_base
         self._colibri_base = settings.colibri_api_base
+        self._llamacpp_base = settings.llamacpp_api_base
         # Only an Ollama of this machine shares the GPU; the host agent manages that one.
         self._ollama_local = (httpx.URL(settings.ollama_api_base).host or "") in LOCAL_HOSTS
         self._warmup_seconds = settings.vllm_warmup_timeout_seconds
@@ -131,8 +133,9 @@ class VllmRuntime:
         # From a Colibri report's prepare() to its finish(): Ollama is stopped on purpose, and no
         # load may start it again (read by the web threads, written by the report worker).
         self._colibri_report_running = False
-        # From a local Ollama or vLLM report's prepare() to its finish(): its model is in use, so no
-        # load pushes it out and the chat's loads into its memory wait (read by the web threads).
+        # From a local Ollama, vLLM or llama.cpp report's prepare() to its finish(): its model is in
+        # use, so no load pushes it out and the chat's loads into its memory wait (read by the web
+        # threads).
         self._active_report: ReportModel | None = None
         self._ollama_base = settings.ollama_api_base
         self._ram_chat_models = [
@@ -227,7 +230,7 @@ class VllmRuntime:
 
     # Whether a chat load into RAM (on_cpu) or VRAM would push out a model in use: the running local
     # report's (an Ollama model where /api/ps shows it, VRAM while it is not loaded yet; a vLLM one
-    # in VRAM), or a running vllm-embed or vllm-translate (VRAM; the app cannot tell whether they
+    # in VRAM; a llama.cpp one in both), or a running vllm-embed or vllm-translate (VRAM; the app cannot tell whether they
     # work, so they count as in use). A Colibri report is not counted: no load runs during it.
     def load_busy(
         self, on_cpu: bool, status: dict[str, dict[str, dict[str, Any]]] | None = None
@@ -235,7 +238,8 @@ class VllmRuntime:
         active = self._active_report
         if active is not None:
             spec = REPORT_MODELS[active]
-            if spec.provider == "vllm" and not on_cpu:
+            # llama.cpp's experts need the RAM the chat's models would take: it keeps both.
+            if spec.provider == "llamacpp" or (spec.provider == "vllm" and not on_cpu):
                 return True
             if spec.provider == "ollama":
                 in_ram, in_vram = placement(self._ollama_base, spec.model) or (False, True)
@@ -386,6 +390,8 @@ class VllmRuntime:
         for service, item in status["managed"].items():
             if item.get("state") in _RUNNING_STATES and service not in kept:
                 self._stop(service)
+        # A report's llama-server, idle by now, holds most of the GPU and no level uses it.
+        self._stop_llamacpp(lambda _: None)
 
     # A local report takes the GPU from a running knowledge build: the build finishes its requests
     # in flight, stops the model servers it started and pauses its run (resumable), and finish()
@@ -452,8 +458,8 @@ class VllmRuntime:
 
     # The admin's unload from the window of loaded models, whatever uses the model: an Ollama model
     # leaves once its running requests end (keep_alive 0; Ollama stays up), a vLLM server stops
-    # (a report or index build using it fails), Colibri stops gracefully. `ident` is the window's
-    # id: the Ollama model, the Compose service, or "colibri".
+    # (a report or index build using it fails), Colibri stops gracefully, llama-server stops.
+    # `ident` is the window's id: the Ollama model, the Compose service, "colibri" or "llamacpp".
     def unload_local_model(self, runtime: str, ident: str) -> None:
         if runtime == "ollama":
             self._agent("POST", "/ollama/release", {"model": ident})
@@ -461,6 +467,8 @@ class VllmRuntime:
             self._stop(ident)
         elif runtime == "colibri":
             self._agent("POST", "/stop")
+        elif runtime == "llamacpp":
+            self._agent("POST", "/llamacpp/stop")
         else:
             raise ValueError(f"Unknown runtime {runtime!r}")
         logger.info("local_model_unloaded runtime=%s model=%s", runtime, ident)
@@ -486,24 +494,33 @@ class VllmRuntime:
         confirm: ConfirmResources | None = None,
     ) -> None:
         spec = REPORT_MODELS[model]
-        if spec.provider in ("ollama", "vllm"):
+        if spec.provider in ("ollama", "vllm", "llamacpp"):
             self._active_report = model
         if spec.provider == "colibri":
             self._colibri_report_running = True
-        if spec.provider in ("ollama", "vllm", "colibri"):
+        if spec.provider in ("ollama", "vllm", "colibri", "llamacpp"):
             self._pause_knowledge(on_stage, checkpoint)
         # Colibri stays loaded until a report with any other model, cloud ones included.
         if spec.provider == "colibri":
+            # Before the memory is measured: llama-server holds RAM that Colibri's experts need.
+            self._stop_llamacpp(on_stage)
             self._prepare_colibri(spec.model, on_stage, checkpoint, confirm)
             self._last_local_model = model
             return
         self._stop_colibri(on_stage)
-        # A cloud report leaves the GPU alone, so returning to a running vLLM model stays instant.
+        if spec.provider == "llamacpp":
+            self._prepare_llamacpp(spec.model, on_stage, checkpoint)
+            self._last_local_model = model
+            return
+        # A cloud report leaves the GPU alone, so returning to a running vLLM or llama.cpp model
+        # stays instant.
         # A local report with a model other than the previous local report's frees the GPU first:
         # the vLLM containers are stopped below (all but the chosen vLLM model's own), and the host
         # agent unloads the Ollama models, asked here for an Ollama report and by the orchestrator
         # before it starts a vLLM container. Repeating the same model releases nothing.
         local = spec.provider in ("ollama", "vllm")
+        if local:
+            self._stop_llamacpp(on_stage)
         if spec.provider == "ollama" and model != self._last_local_model:
             self._unload_ollama()
         if spec.provider == "ollama":
@@ -610,7 +627,7 @@ class VllmRuntime:
 
     # The host agent unloads the Ollama models that hold GPU memory: OLLAMA_KEEP_ALIVE_SECONDS can
     # keep one there for a long time. The model that embeds questions runs on the CPU and stays,
-    # unless every_model asks for it too: Colibri needs its RAM. The app asks through the
+    # unless every_model asks for it too: Colibri and llama.cpp need its RAM. The app asks through the
     # orchestrator and never calls Ollama's admin API itself. Without an agent nothing is unloaded,
     # and if this fails the report's own request is what the user sees, so a problem here is only
     # logged.
@@ -655,10 +672,11 @@ class VllmRuntime:
             self._sleep(_POLL_SECONDS)
 
     # A running container is not enough: the weights load after it starts. Naming the model also
-    # proves that the right server answered on the address the report servers share.
-    def _serves(self, served_model: str) -> bool:
+    # proves that the right server answered on the address the report servers share. `base` is
+    # llama-server's address for its model.
+    def _serves(self, served_model: str, base: str | None = None) -> bool:
         try:
-            response = self._http.get(f"{self._vllm_base}/models", timeout=_PROBE_TIMEOUT)
+            response = self._http.get(f"{base or self._vllm_base}/models", timeout=_PROBE_TIMEOUT)
             response.raise_for_status()
             return any(item.get("id") == served_model for item in response.json().get("data", []))
         except (httpx.HTTPError, ValueError, AttributeError):
@@ -728,10 +746,55 @@ class VllmRuntime:
                 raise ApplicationError(
                     "COLIBRI_START_FAILED", tr("errors.colibri_start_failed"), 503
                 )
-            if self._clock() - started >= _COLIBRI_WARMUP_SECONDS:
+            if self._clock() - started >= _HOST_SERVER_WARMUP_SECONDS:
                 logger.error("colibri_warmup_timeout")
                 raise ApplicationError(
                     "COLIBRI_WARMUP_TIMEOUT", tr("errors.colibri_warmup_timeout"), 504
+                )
+            self._sleep(_POLL_SECONDS)
+
+    # Every Ollama model leaves, the question embedder and the classifier too, then the vLLM
+    # servers. A server that already answers keeps running.
+    def _prepare_llamacpp(
+        self,
+        served_model: str,
+        on_stage: Callable[[ModelStage], None],
+        checkpoint: Callable[[], None],
+    ) -> None:
+        # Even beside a loaded server: a search since the last report may have loaded the question
+        # embedder again, and with it in RAM the experts are paged out (measured 2026-12-22).
+        self._unload_ollama(every_model=True)
+        if self._serves(served_model, self._llamacpp_base):
+            return
+        try:
+            status = self._status()
+        except _OrchestratorUnavailable:
+            raise ApplicationError(
+                "LLM_ORCHESTRATOR_UNAVAILABLE", tr("errors.llm_orchestrator_unavailable"), 503
+            )
+        if any(item["state"] in _RUNNING_STATES for item in status["observed"].values()):
+            raise ApplicationError("VLLM_GPU_BUSY", tr("errors.vllm_gpu_busy"), 409)
+        self._stop_running(status, None, on_stage)
+        checkpoint()
+        on_stage("warming_model")
+        self._agent("POST", "/llamacpp/start")
+        started = self._clock()
+        while True:
+            checkpoint()
+            if self._serves(served_model, self._llamacpp_base):
+                logger.info(
+                    "llamacpp_ready duration_ms=%s", round((self._clock() - started) * 1000)
+                )
+                return
+            if not self._agent("GET", "/llamacpp/status").get("running"):
+                logger.error("llamacpp_exited_during_warmup")
+                raise ApplicationError(
+                    "LLAMACPP_START_FAILED", tr("errors.llamacpp_start_failed"), 503
+                )
+            if self._clock() - started >= _HOST_SERVER_WARMUP_SECONDS:
+                logger.error("llamacpp_warmup_timeout")
+                raise ApplicationError(
+                    "LLAMACPP_WARMUP_TIMEOUT", tr("errors.llamacpp_warmup_timeout"), 504
                 )
             self._sleep(_POLL_SECONDS)
 
@@ -786,6 +849,18 @@ class VllmRuntime:
         except ApplicationError as exc:
             logger.warning("colibri_stop_skipped code=%s", exc.code)
 
+    # llama-server leaves before a report with another local model; like Colibri's stop, a failure
+    # only logs.
+    def _stop_llamacpp(self, on_stage: Callable[[ModelStage], None]) -> None:
+        try:
+            if not self._agent("GET", "/llamacpp/status").get("running"):
+                return
+            on_stage("stopping_model")
+            self._agent("POST", "/llamacpp/stop")
+            logger.info("llamacpp_stopped")
+        except ApplicationError as exc:
+            logger.warning("llamacpp_stop_skipped code=%s", exc.code)
+
     def _colibri_serves(self, served_model: str) -> bool:
         try:
             response = self._http.get(f"{self._colibri_base}/models", timeout=_PROBE_TIMEOUT)
@@ -833,6 +908,10 @@ class VllmRuntime:
             if path == "/start":
                 raise ApplicationError(
                     "COLIBRI_START_FAILED", tr("errors.colibri_start_failed"), 503
+                )
+            if path == "/llamacpp/start":
+                raise ApplicationError(
+                    "LLAMACPP_START_FAILED", tr("errors.llamacpp_start_failed"), 503
                 )
             if (path, code or "") in _EXCLUDED:
                 refusal, message = _EXCLUDED[path, code or ""]

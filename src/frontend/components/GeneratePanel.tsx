@@ -26,6 +26,7 @@ const MODEL_LABELS = {
   "vllm-qwen3.5:9b": "interface.model_vllm_qwen35_9b",
   "vllm-gemma4:e2b": "interface.model_vllm_gemma4_e2b",
   "colibri-qwen3.8-flash-next:125b": "interface.model_colibri_qwen38_flash_next",
+  "llamacpp-qwen3.6:35b-a3b": "interface.model_llamacpp_qwen36_35b_a3b",
   "deepseek-flash": "interface.model_deepseek_flash",
   "huggingface-deepseek-v4-flash": "interface.model_huggingface_deepseek_flash",
   "grok-4.3": "interface.model_grok43",
