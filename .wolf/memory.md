@@ -7912,3 +7912,33 @@ description: chronological action log per session, consolidated weekly
 | 21:53 | Edited aiWork/admin-preview/main.tsx | 2→2 lines | ~47 |
 <!-- session:Y2QzZDUzMGQtM2ZlMC00Yzc2LTgzZmUtOTVjMDM5ODQzZGFk -->
 | 2026-12-22T19:54:33.160Z | Implemented ChEMBL clinical indications in the substance details (migration 115, download from the ChEMBL admin tab), then added a progress bar with ETA to that tab so a download shows how long is left | src/frontend/components/ChemblControl.tsx,src/frontend/components/LearningControl.tsx,src/frontend/admin.css,src/backend/ai/chembl_indications.py,src/backend/ai/chembl_download.py,src/backend/integrations/chembl.py,src/backend/migrations/115_chembl_indications.sql | ruff and typecheck clean, texts validated, mypy only 2 older errors in build_knowledge.py; progress bar seen on mocked data; tests not run |
+
+## Session: 2026-12-22 23:31
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 23:51 | Created aiWork/gripa-studii/labels/labels_03.json | — | ~86 |
+| 23:51 | Created aiWork/gripa-studii/labels/labels_10.json | — | ~80 |
+| 23:51 | Created aiWork/gripa-studii/labels/labels_12.json | — | ~79 |
+| 23:51 | Created aiWork/gripa-studii/labels/labels_01.json | — | ~77 |
+| 23:51 | Created aiWork/gripa-studii/labels/labels_00.json | — | ~85 |
+| 23:51 | Created aiWork/gripa-studii/labels/labels_02.json | — | ~86 |
+| 23:51 | Created aiWork/gripa-studii/labels/labels_15.json | — | ~94 |
+| 23:51 | Created aiWork/gripa-studii/labels/labels_13.json | — | ~92 |
+| 23:51 | Created aiWork/gripa-studii/labels/labels_17.json | — | ~82 |
+| 23:51 | Created aiWork/gripa-studii/labels/labels_19.json | — | ~82 |
+| 23:52 | Created aiWork/gripa-studii/labels/labels_04.json | — | ~90 |
+| 23:52 | Created aiWork/gripa-studii/labels/labels_06.json | — | ~93 |
+| 23:52 | Created aiWork/gripa-studii/labels/labels_08.json | — | ~97 |
+| 23:52 | Created aiWork/gripa-studii/labels/labels_16.json | — | ~94 |
+| 23:52 | Created aiWork/gripa-studii/labels/labels_18.json | — | ~92 |
+| 23:52 | Created aiWork/gripa-studii/labels/labels_05.json | — | ~96 |
+| 23:52 | Created aiWork/gripa-studii/labels/labels_14.json | — | ~94 |
+| 23:52 | Created aiWork/gripa-studii/labels/labels_11.json | — | ~94 |
+| 23:52 | Created aiWork/gripa-studii/labels/labels_07.json | — | ~95 |
+| 23:52 | Created aiWork/gripa-studii/labels/labels_09.json | — | ~95 |
+| 00:50 | Edited src/backend/ai/prompts/study_validation_system.md | expanded (+8 lines) | ~253 |
+| 00:50 | Edited src/backend/ai/prompts/study_validation_system_en.md | expanded (+8 lines) | ~253 |
+<!-- session:OGFlNjgzMmQtMjE4NC00Nzc0LThjMzUtMGM5ZmNiNjBiOTU3 -->
+| 2026-12-22T22:50:30.831Z | Stricter relevance rule in the study verdict prompts (ro/en): flu report listed articles about other germs; measured on 400 hand-labelled articles | src/backend/ai/prompts/study_validation_system.md, src/backend/ai/prompts/study_validation_system_en.md | irrelevant kept 92% to 39% on flu; relevant lost 14%; not deployed, study cache must be cleared |
+| 08:44 | Session end: 22 writes across 22 files (labels_03.json, labels_10.json, labels_12.json, labels_01.json, labels_00.json) | 25 reads | ~396018 tok |

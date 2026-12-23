@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-22T19:53:31.231Z
-> Files: 1375 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-22T22:50:13.259Z
+> Files: 1395 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -791,6 +791,29 @@
 - `sample.py` — Read-only check of the links' graph data (2026-12-22): the answers of the two readers against the (~764 tok)
 - `timing.py` — Read-only timing for the plan "Vizualizare graf" of the links level (2026-12-22): how long the (~601 tok)
 
+## aiWork/gripa-studii/labels/
+
+- `labels_00.json` (~85 tok)
+- `labels_01.json` (~77 tok)
+- `labels_02.json` (~86 tok)
+- `labels_03.json` (~86 tok)
+- `labels_04.json` (~90 tok)
+- `labels_05.json` (~96 tok)
+- `labels_06.json` (~93 tok)
+- `labels_07.json` (~95 tok)
+- `labels_08.json` (~97 tok)
+- `labels_09.json` (~95 tok)
+- `labels_10.json` (~80 tok)
+- `labels_11.json` (~94 tok)
+- `labels_12.json` (~79 tok)
+- `labels_13.json` (~92 tok)
+- `labels_14.json` (~94 tok)
+- `labels_15.json` (~94 tok)
+- `labels_16.json` (~94 tok)
+- `labels_17.json` (~82 tok)
+- `labels_18.json` (~92 tok)
+- `labels_19.json` (~82 tok)
+
 ## aiWork/ingest/
 
 - `api_probe.py` — Route checks on the sandbox app: access, admission refusals, chunks, a 380 MB upload and memory. (~1363 tok)
@@ -1513,8 +1536,8 @@
 - `study_condition_translation_system.md` (~92 tok)
 - `study_validation_ema_system_en.md` (~527 tok)
 - `study_validation_ema_system.md` (~543 tok)
-- `study_validation_system_en.md` (~398 tok)
-- `study_validation_system.md` (~410 tok)
+- `study_validation_system_en.md` — Declares or (~562 tok)
+- `study_validation_system.md` — Declares or (~573 tok)
 - `study_validation_trial_system_en.md` (~646 tok)
 - `study_validation_trial_system.md` (~660 tok)
 - `substance_microbes_system.md` (~296 tok)

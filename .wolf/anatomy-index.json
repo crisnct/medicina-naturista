@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-22T19:53:31.231Z",
-    "fileCount": 1375,
+    "lastScanned": "2026-12-22T22:50:13.259Z",
+    "fileCount": 1395,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "69c3630dbf4ae52f99f9f45257490b36c317a2d8b18a819d4437b3d617ed38a4",
-    "storeUpdatedAt": "2026-12-22T19:53:31.296Z",
-    "rootHash": "e07d9fa392be557e"
+    "renderedHash": "9355d24ecd2794652ad1bd5477649dc165268df36f950423b8b75d00243501aa",
+    "storeUpdatedAt": "2026-12-22T22:50:13.274Z",
+    "rootHash": "117039ab632be041"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -25605,21 +25605,21 @@
       ]
     },
     "src/backend/ai/prompts/study_validation_system.md": {
-      "description": "",
-      "tokens": 410,
-      "hash": "588ce83e4fa12e91",
-      "size": 1646,
-      "mtimeMs": 1796851134053.415,
-      "updatedAt": "2026-12-09T21:18:54.298Z",
+      "description": "Declares or",
+      "tokens": 573,
+      "hash": "8413671973e772ed",
+      "size": 2301,
+      "mtimeMs": 1797979812198.746,
+      "updatedAt": "2026-12-22T22:50:12.436Z",
       "source": "hook"
     },
     "src/backend/ai/prompts/study_validation_system_en.md": {
-      "description": "",
-      "tokens": 398,
-      "hash": "18667de39a540d71",
-      "size": 1591,
-      "mtimeMs": 1796851134842.6455,
-      "updatedAt": "2026-12-09T21:18:55.078Z",
+      "description": "Declares or",
+      "tokens": 562,
+      "hash": "a497f6e4cf43c05d",
+      "size": 2246,
+      "mtimeMs": 1797979813024.729,
+      "updatedAt": "2026-12-22T22:50:13.258Z",
       "source": "hook"
     },
     "src/backend/ai/study_validation.py": {
@@ -46272,6 +46272,183 @@
           "tokens": 288
         }
       ]
+    },
+    "aiWork/gripa-studii/labels/labels_03.json": {
+      "description": "",
+      "tokens": 86,
+      "hash": "cc1cdeb5c522e36a",
+      "size": 299,
+      "mtimeMs": 1797976314050.7808,
+      "updatedAt": "2026-12-22T21:51:54.313Z",
+      "source": "hook"
+    },
+    "aiWork/gripa-studii/labels/labels_10.json": {
+      "description": "",
+      "tokens": 80,
+      "hash": "8a31544359a33e24",
+      "size": 280,
+      "mtimeMs": 1797976315486.161,
+      "updatedAt": "2026-12-22T21:51:55.735Z",
+      "source": "hook"
+    },
+    "aiWork/gripa-studii/labels/labels_12.json": {
+      "description": "",
+      "tokens": 79,
+      "updatedAt": "2026-12-22T21:51:57.869Z",
+      "source": "md-import"
+    },
+    "aiWork/gripa-studii/labels/labels_01.json": {
+      "description": "",
+      "tokens": 77,
+      "hash": "1de9c8354de36edf",
+      "size": 268,
+      "mtimeMs": 1797976317633.9998,
+      "updatedAt": "2026-12-22T21:51:57.871Z",
+      "source": "hook"
+    },
+    "aiWork/gripa-studii/labels/labels_00.json": {
+      "description": "",
+      "tokens": 85,
+      "hash": "e081f30c94b8b091",
+      "size": 297,
+      "mtimeMs": 1797976317847.731,
+      "updatedAt": "2026-12-22T21:51:58.117Z",
+      "source": "hook"
+    },
+    "aiWork/gripa-studii/labels/labels_02.json": {
+      "description": "",
+      "tokens": 86,
+      "hash": "814c5ed37582af60",
+      "size": 300,
+      "mtimeMs": 1797976318425.3652,
+      "updatedAt": "2026-12-22T21:51:58.678Z",
+      "source": "hook"
+    },
+    "aiWork/gripa-studii/labels/labels_15.json": {
+      "description": "",
+      "tokens": 94,
+      "hash": "6431dc74daabd307",
+      "size": 328,
+      "mtimeMs": 1797976318490.4631,
+      "updatedAt": "2026-12-22T21:51:58.740Z",
+      "source": "hook"
+    },
+    "aiWork/gripa-studii/labels/labels_13.json": {
+      "description": "",
+      "tokens": 92,
+      "hash": "7575af0d7d0ccae4",
+      "size": 320,
+      "mtimeMs": 1797976318945.7043,
+      "updatedAt": "2026-12-22T21:51:59.178Z",
+      "source": "hook"
+    },
+    "aiWork/gripa-studii/labels/labels_17.json": {
+      "description": "",
+      "tokens": 82,
+      "hash": "bd4c38de1214ef67",
+      "size": 286,
+      "mtimeMs": 1797976319244.2527,
+      "updatedAt": "2026-12-22T21:51:59.466Z",
+      "source": "hook"
+    },
+    "aiWork/gripa-studii/labels/labels_19.json": {
+      "description": "",
+      "tokens": 82,
+      "hash": "f28e5f8f26d82556",
+      "size": 286,
+      "mtimeMs": 1797976319736.4158,
+      "updatedAt": "2026-12-22T21:51:59.964Z",
+      "source": "hook"
+    },
+    "aiWork/gripa-studii/labels/labels_04.json": {
+      "description": "",
+      "tokens": 90,
+      "hash": "19fdef76666d9143",
+      "size": 312,
+      "mtimeMs": 1797976319990.285,
+      "updatedAt": "2026-12-22T21:52:00.235Z",
+      "source": "hook"
+    },
+    "aiWork/gripa-studii/labels/labels_06.json": {
+      "description": "",
+      "tokens": 93,
+      "hash": "61c332102837b154",
+      "size": 325,
+      "mtimeMs": 1797976320289.751,
+      "updatedAt": "2026-12-22T21:52:00.543Z",
+      "source": "hook"
+    },
+    "aiWork/gripa-studii/labels/labels_08.json": {
+      "description": "",
+      "tokens": 97,
+      "hash": "4e2bb316c0837c9d",
+      "size": 339,
+      "mtimeMs": 1797976321968.6821,
+      "updatedAt": "2026-12-22T21:52:02.204Z",
+      "source": "hook"
+    },
+    "aiWork/gripa-studii/labels/labels_16.json": {
+      "description": "",
+      "tokens": 94,
+      "hash": "0f8350e576b09ff2",
+      "size": 326,
+      "mtimeMs": 1797976322532.714,
+      "updatedAt": "2026-12-22T21:52:02.789Z",
+      "source": "hook"
+    },
+    "aiWork/gripa-studii/labels/labels_18.json": {
+      "description": "",
+      "tokens": 92,
+      "hash": "7811d3abe1412a6c",
+      "size": 319,
+      "mtimeMs": 1797976322677.7666,
+      "updatedAt": "2026-12-22T21:52:02.952Z",
+      "source": "hook"
+    },
+    "aiWork/gripa-studii/labels/labels_05.json": {
+      "description": "",
+      "tokens": 96,
+      "hash": "77a833bf0a22a3bf",
+      "size": 336,
+      "mtimeMs": 1797976323293.1697,
+      "updatedAt": "2026-12-22T21:52:03.560Z",
+      "source": "hook"
+    },
+    "aiWork/gripa-studii/labels/labels_14.json": {
+      "description": "",
+      "tokens": 94,
+      "hash": "455b0944b61abf6d",
+      "size": 329,
+      "mtimeMs": 1797976323408.4612,
+      "updatedAt": "2026-12-22T21:52:03.665Z",
+      "source": "hook"
+    },
+    "aiWork/gripa-studii/labels/labels_11.json": {
+      "description": "",
+      "tokens": 94,
+      "hash": "c677d3508da1c993",
+      "size": 327,
+      "mtimeMs": 1797976324252.5183,
+      "updatedAt": "2026-12-22T21:52:04.496Z",
+      "source": "hook"
+    },
+    "aiWork/gripa-studii/labels/labels_07.json": {
+      "description": "",
+      "tokens": 95,
+      "hash": "a17b7a10312a8bd8",
+      "size": 331,
+      "mtimeMs": 1797976324251.5173,
+      "updatedAt": "2026-12-22T21:52:04.531Z",
+      "source": "hook"
+    },
+    "aiWork/gripa-studii/labels/labels_09.json": {
+      "description": "",
+      "tokens": 95,
+      "hash": "6b0b706cc6e03493",
+      "size": 331,
+      "mtimeMs": 1797976325289.9265,
+      "updatedAt": "2026-12-22T21:52:05.525Z",
+      "source": "hook"
     }
   },
   "preamble": [
