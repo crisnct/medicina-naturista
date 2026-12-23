@@ -74,10 +74,12 @@ paths:
   (`resolve_microbe`), and their first pass asks only the kept substances. The migration folded the published runs by
   the same rule, so no level was outdated: a new pair needs a migration that folds the runs again, and a change
   of the rule changes both.
-- The microbes' evidence phase (plan 2026-12-19, migration `106`) asks PubMed, through `integrations/ncbi.py`, how many
-  articles name each scored pair; it sends only the substances' English names and the microorganisms' names and
-  aliases. `pubmed_pair_evidence` belongs to no run. `read_links` gates a run only when its counters hold
-  `pairs_checked`; never present co-mention as confirmation of an effect.
+- The microbes' evidence phase (plans 2026-12-19 and 2026-12-23, migrations `106` and `116`) asks PubMed, Europe PMC
+  and ClinicalTrials.gov (`ai/pair_evidence_search.py`) how many results name each scored pair; it sends only the
+  substances' English names and the microorganisms' names and aliases. `pair_source_evidence` and
+  `condition_source_evidence` belong to no run. `read_links` gates a run only when its counters hold
+  `pairs_checked`, and a pair passes when any source found a result; never present co-mention as confirmation of an
+  effect. The page of all the articles is live and stores nothing.
 - The microbes' pass per condition (migration `107`) feeds "Cerceteaza formula antiinflamatoare / anticancerigena": it
   sends the model and PubMed only the English catalog names of the target conditions. The targets
   (`condition_formula_targets`) are a reviewed list, never asked of a model; changing it needs a migration and a bump

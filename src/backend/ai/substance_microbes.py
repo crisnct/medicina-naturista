@@ -31,7 +31,10 @@ from backend.ai.knowledge_text import strip_diacritics
 # 2026-12-19-formule-antiinflamatoare-si-anticancerigena.md).
 # 5: the PubChem phase: laboratory measurements per pair, with the pairs untested marked (plan
 # 2026-12-19-l9-din-pubchem.md). The cached answers of the model stay valid.
-OUTPUT_VERSION = 5
+# 6: the evidence phase asks PubMed, Europe PMC and ClinicalTrials.gov, and a pair passes when any of
+# them finds a result (plan 2026-12-23-mai-multe-surse-in-dovada-perechilor.md). The cached answers
+# of the model stay valid.
+OUTPUT_VERSION = 6
 # The three lists of an answer, with the catalog kind each one holds (A8: the kind of a
 # microorganism is the catalog's, the list is only where the model put it) and the label of the
 # kind in the substance's row.

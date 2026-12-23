@@ -31,6 +31,7 @@ from backend.ai.substance_microbe_view import (
     held_condition_links,
     held_links,
     measure_label,
+    pair_ref,
     read_transaction,
 )
 from backend.core.contracts import MicrobeFormula, MicrobeFormulaProduct, MicrobeFormulaSubstance
@@ -161,6 +162,15 @@ def index_of(scores: Sequence[int]) -> int:
     return sum(scores)
 
 
+# The order of what a substance acts against, in every formula (the user, 2026-12-23): SCORE x
+# RESULTS, the highest first, the results of PubMed, Europe PMC and ClinicalTrials.gov added up with
+# the duplicates inside (plan 2026-12-23-mai-multe-surse-in-dovada-perechilor.md, A3); a pair no
+# source was asked about counts 0 results, so a run without the evidence phase falls back to the
+# score alone.
+def _weight(articles: int | None, score: int) -> int:
+    return score * (articles or 0)
+
+
 # The formula over the usable scores: of the shortest lists that cover every microorganism, the one
 # whose substances have the highest sum of indices, then the names. Every substance keeps all its
 # microorganisms; the one with the highest index comes first. Pure logic.
@@ -289,11 +299,16 @@ def microbe_formula(kind: str) -> MicrobeFormula:
                     "name": microbes[microbe],
                     "score": score,
                     "articles": pairs[item.key, microbe].articles,
-                    "pmid": next(iter(pairs[item.key, microbe].pmids), None),
+                    "ref": pair_ref(pairs[item.key, microbe]),
                     "measure": measure_label(pairs[item.key, microbe]),
                 }
                 for microbe, score in sorted(
-                    item.microbes, key=lambda found: (-found[1], microbes[found[0]].casefold())
+                    item.microbes,
+                    key=lambda found: (
+                        -_weight(pairs[item.key, found[0]].articles, found[1]),
+                        -found[1],
+                        microbes[found[0]].casefold(),
+                    ),
                 )
             ],
             "meanScore": _mean(item.scores),

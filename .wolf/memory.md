@@ -7973,3 +7973,175 @@ description: chronological action log per session, consolidated weekly
 | 11:00 | Edited src/scripts/build_knowledge.py | 3→3 lines | ~15 |
 <!-- session:MmFlN2RmODktZmViMC00ZTNiLTgzMTItMGNiMTU1OWVmZTM0 -->
 | 2026-12-23T09:01:04.308Z | Report items now sort by Validat label, number of supporting studies, potrivire, conditions count; bibliography lists only supporting studies. Fixed 2 mypy errors: build_knowledge --level no longer accepts warnings (would have fallen through to build_facts). | src/backend/reporting/pdf.py,src/backend/reporting/studies.py,src/scripts/build_knowledge.py,.wolf/agent-memory/reports.md | ruff and mypy pass; small probe of order and bibliography ok; tests not run; not deployed |
+
+## Session: 2026-12-23 13:16
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 13:19 | Edited src/backend/ai/microbe_formula.py | 4→9 lines | ~101 |
+| 13:19 | Edited src/backend/ai/microbe_formula.py | modified index_of() | ~142 |
+| 13:20 | Edited src/backend/ai/microbe_formula.py | modified _weight() | ~97 |
+| 13:20 | Edited src/backend/ai/microbe_formula.py | inline fix | ~16 |
+| 13:20 | Edited src/backend/core/conversation.py | 4→4 lines | ~60 |
+<!-- session:MzVkNjAwOTEtYjFmMi00NjJmLWE4ZjgtYTdhNjNhMTg0Mzll -->
+| 2026-12-23T11:20:55.345Z | Formula targets ordered by score x PubMed articles in all five formulas; condition names bold in the substance's list | src/backend/ai/microbe_formula.py,src/backend/core/conversation.py | ruff and mypy pass, no tests run |
+| 13:22 | Edited src/backend/core/conversation.py | 3→1 lines | ~13 |
+
+## Session: 2026-12-23 13:24
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 13:25 | Session end: 14 writes across 3 files (pdf.py, studies.py, build_knowledge.py) | 7 reads | ~2070 tok |
+| 13:44 | Created aiPlans/2026-12-23-mai-multe-surse-in-dovada-perechilor.md | — | ~7145 |
+| 13:44 | Edited aiPlans/2026-12-23-mai-multe-surse-in-dovada-perechilor.md | 1→6 lines | ~151 |
+<!-- session:YjcyN2Y2ZWQtOWQyYi00ZTlmLTgzNzEtZWNiODY2ZjVlOWRi -->
+| 2026-12-23T11:59:00.708Z | Planning session: wrote aiPlans/2026-12-23-mai-multe-surse-in-dovada-perechilor.md, a plan to add Europe PMC and ClinicalTrials.gov beside PubMed in the level 9 pair evidence (gate, formulas, chat line) after a full inventory of the PubMed call sites; the report study check already has all four sources and PubChem's PMID is not a search, so both stay unchanged. The user decided: EMA out of the pair evidence, union gate, ClinicalTrials.gov only trials with evidence, per-source counts, and a new live page listing every article with its title (200 per source). Recorded the decisions in the agent memory. | aiPlans/2026-12-23-mai-multe-surse-in-dovada-perechilor.md,.wolf/agent-memory/l9_pubmed_evidence.md,.wolf/agent-memory/MEMORY.md | Plan only, no code changed; measured in the database that 6,086 microbe pairs and 1,866 condition pairs already hold PubMed answers |
+| 14:20 | Session end: 6 writes across 2 files (microbe_formula.py, conversation.py) | 2 reads | ~1167 tok |
+
+## Session: 2026-12-23 14:22
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 14:26 | Created src/backend/migrations/116_pair_source_evidence.sql | — | ~1098 |
+| 14:27 | Created src/backend/ai/pair_evidence.py | — | ~1650 |
+| 14:27 | Edited src/backend/integrations/europe_pmc.py | added error handling | ~414 |
+| 14:27 | Edited src/backend/integrations/clinical_trials.py | added error handling | ~537 |
+| 14:27 | Created src/backend/ai/pair_evidence_search.py | — | ~1040 |
+| 14:28 | Edited src/backend/ai/substance_microbe_repository.py | 2→2 lines | ~39 |
+| 14:28 | Edited src/backend/ai/substance_microbe_repository.py | 4→5 lines | ~94 |
+| 14:28 | Edited src/backend/ai/substance_microbe_repository.py | modified articles() | ~85 |
+| 14:28 | Edited src/backend/ai/substance_microbe_repository.py | 3→3 lines | ~22 |
+| 14:28 | Edited src/backend/ai/substance_microbe_repository.py | modified any_supported() | ~325 |
+| 14:28 | Edited src/backend/ai/substance_microbe_repository.py | modified read_condition_links() | ~528 |
+| 14:28 | Edited src/backend/ai/substance_microbe_repository.py | modified read_source_evidence() | ~408 |
+| 14:28 | Session end: 2 writes across 1 files (2026-12-23-mai-multe-surse-in-dovada-perechilor.md) | 1 reads | ~7817 tok |
+| 14:29 | Edited src/backend/ai/substance_microbe_repository.py | modified read_links() | ~148 |
+| 14:29 | Edited src/backend/ai/substance_microbe_repository.py | modified read_evidence() | ~746 |
+| 14:30 | Edited src/scripts/knowledge_microbes_build.py | modified _check_pairs() | ~1643 |
+| 14:30 | Edited src/scripts/knowledge_microbes_build.py | 8→11 lines | ~74 |
+| 14:30 | Edited src/scripts/knowledge_microbes_build.py | — | ~0 |
+| 14:30 | Edited src/scripts/knowledge_microbes_build.py | 8→11 lines | ~110 |
+| 14:30 | Edited src/scripts/knowledge_microbes_build.py | modified _check_pairs() | ~254 |
+| 14:30 | Edited src/scripts/knowledge_microbes_build.py | expanded (+6 lines) | ~179 |
+| 14:30 | Edited src/scripts/knowledge_microbes_build.py | 4→5 lines | ~129 |
+| 14:31 | Edited src/backend/core/contracts.py | modified PairSource() | ~280 |
+| 14:31 | Edited src/backend/core/contracts.py | modified MicrobeFormulaSubstance() | ~51 |
+| 14:31 | Edited src/backend/core/contracts.py | modified SubstancePairGroup() | ~50 |
+| 14:31 | Edited src/backend/ai/substance_microbe_view.py | modified pair_sources() | ~276 |
+| 14:31 | Edited src/backend/ai/substance_microbe_view.py | 2→4 lines | ~54 |
+| 14:31 | Edited src/backend/ai/substance_microbe_view.py | added 2 import(s) | ~144 |
+| 14:31 | Edited src/backend/ai/substance_microbe_view.py | 2→3 lines | ~20 |
+| 14:31 | Edited src/backend/ai/substance_microbe_view.py | 5→7 lines | ~75 |
+| 14:32 | Edited src/backend/ai/substance_microbe_view.py | — | ~0 |
+| 14:32 | Edited src/backend/ai/substance_microbe_view.py | inline fix | ~21 |
+| 14:32 | Edited src/backend/ai/microbe_formula.py | 4→6 lines | ~26 |
+| 14:32 | Edited src/backend/ai/microbe_formula.py | 2→4 lines | ~69 |
+| 14:32 | Edited src/backend/ai/microbe_formula.py | modified formula() | ~116 |
+| 14:32 | Edited src/backend/ai/substance_details.py | 1→6 lines | ~35 |
+| 14:32 | Edited src/backend/ai/substance_details.py | 4→6 lines | ~62 |
+| 14:33 | Created aiWork/surse-dovada/runs.py | — | ~257 |
+| 14:34 | Edited src/backend/resources/texts.ro.toml | "Perechi cu articol PubMed" → "Perechi cu un rezultat: {" | ~20 |
+| 14:34 | Edited src/backend/resources/texts.ro.toml | inline fix | ~52 |
+| 14:34 | Edited src/backend/resources/texts.ro.toml | inline fix | ~46 |
+| 14:34 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~27 |
+| 14:34 | Edited src/backend/resources/texts.en.toml | "Pairs with a PubMed artic" → "Pairs with a result: {kep" | ~19 |
+| 14:34 | Edited src/backend/resources/texts.en.toml | inline fix | ~50 |
+| 14:34 | Edited src/backend/resources/texts.en.toml | inline fix | ~47 |
+| 14:34 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~26 |
+| 14:34 | Edited src/backend/core/text_contract.py | 1→2 lines | ~30 |
+| 14:35 | Edited src/backend/core/conversation.py | modified _scored_line() | ~467 |
+| 14:35 | Edited src/backend/core/conversation.py | 5→6 lines | ~66 |
+| 14:35 | Edited src/backend/core/conversation.py | 5→6 lines | ~60 |
+| 14:35 | Edited src/backend/core/conversation.py | 4→5 lines | ~55 |
+| 14:35 | Edited src/backend/core/conversation.py | added 1 import(s) | ~27 |
+| 14:35 | Edited src/backend/core/conversation.py | added 1 import(s) | ~34 |
+| 14:35 | Edited src/backend/core/conversation.py | 2→3 lines | ~16 |
+| 14:37 | Created src/backend/ai/pair_evidence_page.py | — | ~1667 |
+| 14:37 | Edited src/backend/ai/pair_evidence_page.py | 2→1 lines | ~4 |
+| 14:37 | Edited src/backend/web/main.py | modified get_evidence_articles() | ~239 |
+| 14:37 | Edited src/backend/web/main.py | added 1 import(s) | ~35 |
+| 14:37 | Edited src/backend/ai/pair_evidence_page.py | inline fix | ~9 |
+| 14:38 | Edited src/backend/core/learning.py | modified PairEvidenceState() | ~77 |
+| 14:38 | Edited src/backend/core/learning.py | 1→6 lines | ~88 |
+| 14:38 | Edited src/frontend/api/types.ts | 3→4 lines | ~107 |
+| 14:38 | Edited src/frontend/components/LearningLevels.tsx | added nullish coalescing | ~99 |
+| 14:38 | Edited src/frontend/components/LearningLevels.tsx | expanded (+6 lines) | ~77 |
+| 14:39 | Edited src/frontend/lib/legalContent.ts | 1→2 lines | ~155 |
+| 14:39 | Edited src/frontend/lib/legalContent.ts | 1→2 lines | ~140 |
+| 14:39 | Edited src/backend/resources/texts.ro.toml | inline fix | ~88 |
+| 14:39 | Edited src/backend/resources/texts.en.toml | inline fix | ~89 |
+| 14:39 | Edited src/backend/core/consent.py | "v1.3" → "v1.4" | ~7 |
+| 14:39 | Edited src/frontend/lib/consent.ts | "v1.3" → "v1.4" | ~8 |
+| 14:39 | Edited src/frontend/setupTests.ts | "v1.3" → "v1.4" | ~5 |
+| 14:39 | Edited src/backend/resources/texts.ro.toml | expanded (+8 lines) | ~185 |
+| 14:39 | Edited src/backend/resources/texts.en.toml | expanded (+8 lines) | ~179 |
+| 14:40 | Edited src/frontend/api/types.ts | expanded (+15 lines) | ~152 |
+| 14:40 | Edited src/frontend/api/client.ts | expanded (+7 lines) | ~137 |
+| 14:40 | Edited src/frontend/api/client.ts | 3→4 lines | ~20 |
+| 14:40 | Created src/frontend/lib/pairArticles.ts | — | ~1174 |
+| 14:40 | Edited src/frontend/lib/inlineMarkdown.tsx | CSS: application | ~432 |
+| 14:40 | Edited src/frontend/lib/inlineMarkdown.tsx | added 1 import(s) | ~26 |
+| 14:40 | Edited src/frontend/styles.css | expanded (+11 lines) | ~88 |
+| 14:41 | Created aiWork/surse-dovada/try_migration.py | — | ~1187 |
+| 14:42 | Created aiWork/surse-dovada/probe_sources.py | — | ~252 |
+| 14:43 | Edited src/backend/ai/substance_microbes.py | 2→5 lines | ~93 |
+| 14:43 | Edited README.md | modified rate() | ~513 |
+| 14:43 | Edited AGENTS.md | 3→4 lines | ~108 |
+| 14:43 | Edited AGENTS.md | modified for() | ~495 |
+| 14:43 | Edited .claude/rules/learning-levels.md | 4→6 lines | ~164 |
+| 15:11 | Edited src/backend/core/conversation.py | 3→4 lines | ~25 |
+| 15:11 | Edited src/backend/core/conversation.py | 2→2 lines | ~30 |
+| 15:11 | Edited src/backend/core/conversation.py | inline fix | ~25 |
+| 15:11 | Edited src/backend/core/conversation.py | 3→5 lines | ~65 |
+| 15:11 | Edited src/backend/core/conversation.py | 1→2 lines | ~46 |
+| 15:12 | Edited src/backend/core/conversation.py | modified _scored_line() | ~226 |
+| 15:12 | Edited src/backend/core/conversation.py | 9→9 lines | ~92 |
+| 15:12 | Edited src/backend/core/conversation.py | — | ~0 |
+| 15:12 | Edited src/backend/core/conversation.py | 3→2 lines | ~21 |
+| 15:12 | Edited src/backend/core/conversation.py | 3→2 lines | ~20 |
+| 15:12 | Edited src/backend/core/conversation.py | 7→4 lines | ~38 |
+| 15:12 | Edited src/backend/ai/substance_microbe_view.py | modified pair_sources() | ~84 |
+| 15:12 | Edited src/backend/ai/substance_microbe_view.py | — | ~0 |
+| 15:12 | Edited src/backend/ai/substance_microbe_view.py | removed 2 lines | ~6 |
+| 15:12 | Edited src/backend/ai/microbe_formula.py | — | ~0 |
+| 15:12 | Edited src/backend/ai/substance_details.py | — | ~0 |
+| 15:13 | Edited src/backend/core/contracts.py | removed 3 lines | ~5 |
+| 15:13 | Edited src/backend/core/contracts.py | 4→2 lines | ~14 |
+| 15:13 | Edited src/backend/core/contracts.py | modified MicrobeFormulaSubstance() | ~45 |
+| 15:13 | Edited src/backend/core/contracts.py | modified SubstancePairGroup() | ~44 |
+| 15:13 | Edited AGENTS.md | 2→3 lines | ~74 |
+| 15:13 | Edited README.md | "Toate articolele" → "s details), shows a count" | ~62 |
+| 15:14 | Edited src/backend/resources/texts.ro.toml | 2→2 lines | ~34 |
+| 15:14 | Edited src/backend/resources/texts.en.toml | 2→2 lines | ~34 |
+| 15:14 | Edited src/backend/core/conversation.py | modified _scored_line() | ~376 |
+| 15:14 | Edited src/backend/core/conversation.py | 2→2 lines | ~21 |
+| 15:14 | Edited src/backend/core/conversation.py | 2→2 lines | ~20 |
+| 15:14 | Edited src/backend/core/conversation.py | 2→2 lines | ~22 |
+| 15:14 | Edited src/backend/core/conversation.py | — | ~0 |
+| 15:14 | Edited src/backend/core/conversation.py | 3→2 lines | ~9 |
+| 15:15 | Edited src/backend/core/contracts.py | modified MicrobeTopEntry() | ~150 |
+| 15:15 | Edited src/backend/core/contracts.py | modified MicrobeFormulaSubstance() | ~37 |
+| 15:15 | Edited src/backend/core/contracts.py | modified SubstancePairGroup() | ~35 |
+| 15:15 | Edited src/backend/ai/substance_microbe_view.py | — | ~0 |
+| 15:15 | Edited src/backend/ai/substance_microbe_view.py | 2→1 lines | ~10 |
+| 15:15 | Edited src/backend/ai/substance_microbe_view.py | — | ~0 |
+| 15:15 | Edited src/backend/ai/microbe_formula.py | — | ~0 |
+| 15:15 | Edited src/backend/ai/microbe_formula.py | — | ~0 |
+| 15:15 | Edited src/backend/ai/substance_details.py | — | ~0 |
+| 15:15 | Edited src/backend/ai/substance_details.py | — | ~0 |
+| 15:15 | Edited src/frontend/lib/inlineMarkdown.tsx | inline fix | ~21 |
+| 15:15 | Edited src/frontend/lib/inlineMarkdown.tsx | CSS: ifice, articles | ~60 |
+| 15:17 | Edited src/backend/core/conversation.py | 7→6 lines | ~87 |
+| 15:17 | Edited AGENTS.md | 3→3 lines | ~87 |
+| 15:17 | Edited README.md | "s own page, and " → "articole științifice: N" | ~44 |
+
+## Session: 2026-12-23 15:28
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:30 | Session end: 131 writes across 35 files (116_pair_source_evidence.sql, pair_evidence.py, europe_pmc.py, clinical_trials.py, pair_evidence_search.py) | 5 reads | ~32347 tok |
+| 15:30 | Edited src/scripts/knowledge_microbes_build.py | once() → source() | ~64 |
+| 15:30 | Edited src/scripts/knowledge_microbes_build.py | 2→3 lines | ~62 |
+| 15:30 | Edited src/scripts/knowledge_microbes_build.py | modified submit() | ~408 |
+<!-- session:ZjM1MjBmNmYtZGZjMS00NDQ4LWJlMjItYjE4NmRiMTdjN2Vl -->
+| 2026-12-23T13:35:01.788Z | Pair evidence phase: each source has its own threads, so Europe PMC no longer runs at ClinicalTrials.gov's pace (total time unchanged; user keeps the trials rate at 1/s). Not deployed. | src/scripts/knowledge_microbes_build.py, .wolf/agent-memory/l9_pubmed_evidence.md | ruff and mypy pass, offline pacing check passes, no tests run |

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-23T09:00:37.187Z
-> Files: 1395 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-23T13:30:09.948Z
+> Files: 1404 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -11,11 +11,11 @@
 
 - `_gpu_probe.html` (~226 tok)
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~17162 tok)
+- `AGENTS.md` — AGENTS.md (~17445 tok)
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~6707 tok)
 - `pyproject.toml` — " = ["E402"] (~1115 tok)
-- `README.md` — Project documentation (~89285 tok)
+- `README.md` — Project documentation (~89774 tok)
 - `requirements-kge.txt` — The learned link prediction of the links level (KGE, plan 2026-11-27 6.6), installed in its own (~154 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
 
@@ -80,7 +80,7 @@
 
 - `compose-models.md` — Model servers (~179 tok)
 - `database-and-tests.md` — Migrations and tests (~186 tok)
-- `learning-levels.md` — Learning levels (~2666 tok)
+- `learning-levels.md` — Learning levels (~2717 tok)
 - `texts-and-prompts.md` — Texts and prompts (~213 tok)
 
 ## .claude/skills/medicina-engineering/
@@ -301,6 +301,7 @@
 - `2026-12-22-validare-ema-produse-raport.md` — Plan: a patra sursa pentru uz_intern / uz_extern - EMA (Agentia Europeana pentru Medicamente) (~6386 tok)
 - `2026-12-22-vizualizare-graf-conexiuni-si-ipoteze.md` — Plan: "Vizualizare graf" pe randul "Conexiuni și ipoteze" (~5310 tok)
 - `2026-12-22-vizualizare-graf-vise.md` — Plan: "Vizualizare graf" pe randul "Visează" (~7642 tok)
+- `2026-12-23-mai-multe-surse-in-dovada-perechilor.md` — Plan: Europe PMC si ClinicalTrials.gov langa PubMed in dovada perechilor (formule si topuri) (~6819 tok)
 - `bacterii-patogene-om.jsonl` (~7696 tok)
 - `bacteriofagi-bacterii-tinta.jsonl` — Declares IV (~6838 tok)
 - `bacteriofagi-utili-om.jsonl` (~2367 tok)
@@ -1124,6 +1125,12 @@
 
 - `filtru.py` — Read only: substances that reach 80% of the essential oil of at least one product. (~446 tok)
 
+## aiWork/surse-dovada/
+
+- `probe_sources.py` — One real search per source for two pairs, to see that the new lookups parse: names only. (~252 tok)
+- `runs.py` — Read-only: the learning runs that are running or paused, and the evidence tables' state. (~257 tok)
+- `try_migration.py` — Try migration 116 on a throwaway database: every earlier migration, old rows, then 116 and the (~1187 tok)
+
 ## aiWork/top-substante-categorii/
 
 - `probe.py` — Read-only probe for the plan 2026-12-21 (the top of the active substances asked per product (~1143 tok)
@@ -1476,10 +1483,13 @@
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~3010 tok)
 - `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~16059 tok)
 - `microbe_details.py` — What the database holds about one catalog microorganism (plan 2026-12-18-detalii-despre-microorganis (~1325 tok)
-- `microbe_formula.py` — The antimicrobial formula (plan 2026-12-18-formula-antimicrobiana.md, changed by the user on (~4310 tok)
+- `microbe_formula.py` — The antimicrobial formula (plan 2026-12-18-formula-antimicrobiana.md, changed by the user on (~4500 tok)
 - `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~12908 tok)
 - `node_details.py` — What the published facts and links hold about the nodes of one entity: the reads that the details of (~960 tok)
 - `ollama_loading.py` — Loads of the app's local Ollama models go through the LLM host agent, so Colibri's model leaves (~1361 tok)
+- `pair_evidence_page.py` — The page of all the articles of a pair (plan 2026-12-23-mai-multe-surse-in-dovada-perechilor.md, D5) (~1679 tok)
+- `pair_evidence_search.py` — The requests of the pairs' evidence (plan 2026-12-23-mai-multe-surse-in-dovada-perechilor.md): one (~1040 tok)
+- `pair_evidence.py` — The evidence of the microbes level's pairs (plan 2026-12-23-mai-multe-surse-in-dovada-perechilor.md) (~1650 tok)
 - `phage_repository.py` — Reads of the bacteriophage targets (migration 103): which phages a bacterium has, and which bacteria (~947 tok)
 - `product_name_translation.py` — Product names are written in the target language before a model translates a text (plan (~3003 tok)
 - `providers.py` — Per-provider transport settings for report generation. (~3032 tok)
@@ -1494,10 +1504,10 @@
 - `study_terms.py` — The names a study search uses: only English and Latin ones go to Europe PMC, PubMed and (~2782 tok)
 - `study_validation.py` — The report's study check (plans 2026-12-09, 2026-12-10, 2026-12-22): for each product of (~13609 tok)
 - `substance_activity_grades.py` — The grade (1-10) beside each activity of a substance (plan 2026-12-21-note-pe-activitati-substante). (~938 tok)
-- `substance_details.py` — What the database holds about one bioactive substance (plan 2026-12-21-detalii-despre-substanta.md). (~3274 tok)
-- `substance_microbe_repository.py` — The microbes level's storage (migration 100): the tables of a run and the readers of the (~6318 tok)
-- `substance_microbe_view.py` — What the chat shows of the published microbes run (plan 2026-12-18): the panel of every bioactive (~5136 tok)
-- `substance_microbes.py` — The microbes level of the learning: the microorganisms a model says each published bioactive (~4859 tok)
+- `substance_details.py` — What the database holds about one bioactive substance (plan 2026-12-21-detalii-despre-substanta.md). (~3275 tok)
+- `substance_microbe_repository.py` — The microbes level's storage (migration 100): the tables of a run and the readers of the (~6736 tok)
+- `substance_microbe_view.py` — What the chat shows of the published microbes run (plan 2026-12-18): the panel of every bioactive (~5267 tok)
+- `substance_microbes.py` — The microbes level of the learning: the microorganisms a model says each published bioactive (~4925 tok)
 - `vllm_embed_server.py` — Life cycle of the `vllm-embed` Compose service for an index build. (~1711 tok)
 
 ## src/backend/ai/prompts/
@@ -1564,15 +1574,15 @@
 
 - `admin_notices.py` — Messages the application writes for the admin on its own initiative (plan 2026-11-27, 8.3). (~1557 tok)
 - `consent.py` — Version of the terms and privacy text the consent screen shows, and the proof of each consent. (~185 tok)
-- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~10624 tok)
-- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~36697 tok)
+- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~10685 tok)
+- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~36767 tok)
 - `errors.py` — Stable, non-sensitive application failures translated at the HTTP boundary. (~379 tok)
 - `excerpts.py` — The excerpt of a fragment shown outside the full source scope (plan 2026-12-13, A2). (~1995 tok)
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
 - `herb_categories.py` — Catalog groups and ranking scopes, independent of taxonomy and matching names. (~1264 tok)
 - `ingestion.py` — Rules of the source ingestion (plan 2026-12-14): names and places, a batch's state, the time left. (~6043 tok)
 - `language.py` — Validated languages and isolated execution scopes; no process-wide mutable locale. (~443 tok)
-- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~21049 tok)
+- `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~21177 tok)
 - `models.py` — Minimal medical context collected before report generation. (~6875 tok)
 - `operation_context.py` — Propagate a worker's deadline to synchronous I/O without changing public ports. (~2718 tok)
 - `report_batches.py` — Whole-fragment batches and lossless exact deduplication for one report worker. (~1591 tok)
@@ -1582,7 +1592,7 @@
 - `report_models.py` — Supported report choices and their immutable provider routing. (~3864 tok)
 - `score_formula.py` — Operator-supplied arithmetic over named variables (N1/N2/N3 for the product tops, P1/P2/L/V/Q/H/K (~2264 tok)
 - `sessions.py` — Atomic tab lifetimes, operation commits and bounded ephemeral retention. (~17406 tok)
-- `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~26315 tok)
+- `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~26730 tok)
 - `texts.py` — Validated bilingual copy with immutable catalogs selected by execution context. (~1002 tok)
 
 ## src/backend/index_sql/
@@ -1592,9 +1602,9 @@
 ## src/backend/integrations/
 
 - `chembl.py` — ChEMBL's REST API (plan 2026-12-22-indicatii-chembl-detalii-substanta.md): the database's version, t (~1666 tok)
-- `clinical_trials.py` — ClinicalTrials.gov's API v2: the trials of a product for a condition that have evidence, posted (~3901 tok)
+- `clinical_trials.py` — ClinicalTrials.gov's API v2: the trials of a product for a condition that have evidence, posted (~4410 tok)
 - `ema.py` — EMA's public data: the list of the herbal substances its committee (HMPC) assessed, with their (~3144 tok)
-- `europe_pmc.py` — Europe PMC's REST API: paged search and the full text of open access articles. (~2044 tok)
+- `europe_pmc.py` — Europe PMC's REST API: paged search and the full text of open access articles. (~2433 tok)
 - `gmail.py` — Gmail API delivery for generated reports. (~2035 tok)
 - `ncbi.py` — PubMed through NCBI's E-utilities: the IDs a search finds, the records of those articles, and (~2372 tok)
 - `pubchem.py` — PubChem's PUG REST (plan 2026-12-19-l9-din-pubchem.md): a substance's identifier, the other forms of (~3400 tok)
@@ -1672,6 +1682,7 @@
 - `113_clinical_trials_study_cache.sql` — ClinicalTrials.gov as the study check's third source (plan 2026-12-22). A search keeps the trials (~219 tok)
 - `114_ema_study_cache.sql` — EMA as the study check's fourth source (plan 2026-12-22). A search keeps the EMA documents of the (~300 tok)
 - `115_chembl_indications.sql` — ChEMBL's clinical indications (plan 2026-12-22-indicatii-chembl-detalii-substanta.md): the whole (~471 tok)
+- `116_pair_source_evidence.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~1098 tok)
 
 ## src/backend/persistence/
 
@@ -1692,14 +1703,14 @@
 ## src/backend/resources/
 
 - `knowledge_node_kinds.ro.txt` — What the names the catalog does not hold are in the graph of level 3 (plan 2026-12-14, 4.1): (~2055 tok)
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~37248 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~38138 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~37489 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~38386 tok)
 
 ## src/backend/web/
 
 - `access_logs.py` — Keep personal data out of the access log: no client address and no owner query string. (~238 tok)
 - `dependencies.py` — Injectable boundaries; constructing these objects performs no infrastructure I/O. (~1533 tok)
-- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~31965 tok)
+- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~32198 tok)
 - `texts.py` — Bootstrap public copy in the original Vite HTML; assets retain normal static serving. (~558 tok)
 
 ## src/frontend/
@@ -1710,15 +1721,15 @@
 - `index.html` — __APP_TITLE__ (~135 tok)
 - `main.tsx` — queryClient (~462 tok)
 - `setupTests.ts` — Declares __APP_TEST_TEXTS__ (~216 tok)
-- `styles.css` — Styles: 85 rules, 22 vars (~24672 tok)
+- `styles.css` — Styles: 85 rules, 22 vars (~24747 tok)
 - `vite.config.ts` — / <reference types="vitest/config" /> (~1210 tok)
 - `zz_tmp_app.test.tsx` — node (~996 tok)
 
 ## src/frontend/api/
 
 - `client.test.ts` — Declares lockRequest (~1287 tok)
-- `client.ts` — API routes: GET (1 endpoints) (~8262 tok)
-- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~11739 tok)
+- `client.ts` — API routes: GET (1 endpoints) (~8393 tok)
+- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~11916 tok)
 
 ## src/frontend/components/
 
@@ -1752,7 +1763,7 @@
 - `KnowledgeLevelPanel.tsx` — KIND_LABELS (~5474 tok)
 - `LanguageSelect.tsx` — Names are shown in the other language than the interface's, so a visitor stuck in the wrong (~1503 tok)
 - `LearningControl.tsx` — STATUS_LABELS (~9575 tok)
-- `LearningLevels.tsx` — RANKINGS — renders form (~6338 tok)
+- `LearningLevels.tsx` — RANKINGS — renders form (~6456 tok)
 - `LearningNoticeBanner.tsx` — What a level (or the formula's job) does, in the assistant's words; null for an unknown number. (~2089 tok)
 - `LearningPool.tsx` — QuestionDialog — renders modal (~7281 tok)
 - `LegalLinks.tsx` — Links to the two legal pages. They open in a new tab so that the consent screen and the (~187 tok)
@@ -1804,9 +1815,10 @@
 - `graphLayout.ts` — Where everything goes in the picture of the facts graph or of the links' (plans 2026-12-22): the nod (~2443 tok)
 - `graphSvg.ts` — The picture of the facts graph, of the links' graph and of the dreams' graph (plans 2026-12-22): a (~6692 tok)
 - `handWarp.ts` — Bends the cut-out hand of the writing scene instead of sliding it as one piece: the sleeve stays (~885 tok)
-- `inlineMarkdown.tsx` — Renders the very small Markdown subset _recommendation_text() produces (~619 tok)
-- `legalContent.ts` — The two legal pages, in Romanian and English (plan 2026-12-13, G7); the Romanian text governs. (~8180 tok)
+- `inlineMarkdown.tsx` — Renders the very small Markdown subset _recommendation_text() produces (~834 tok)
+- `legalContent.ts` — The two legal pages, in Romanian and English (plan 2026-12-13, G7); the Romanian text governs. (~8454 tok)
 - `levels.ts` — The learning levels, as core.learning names them. A level is its name everywhere; the number shown (~350 tok)
+- `pairArticles.ts` — "Toate articolele" of a pair line (plan 2026-12-23-mai-multe-surse-in-dovada-perechilor.md): a new t (~1174 tok)
 - `scoreFilter.ts` — "Scor minim" thresholds (relevance percent), shared by the fragments panel (~361 tok)
 - `searchSignals.test.ts` — Declares raw (~889 tok)
 - `searchSignals.ts` — Which signals make up the score of a search, chosen in the "Căutare avansată" (~680 tok)
@@ -1852,7 +1864,7 @@
 - `knowledge_level_zero.py` — Level 0 of the learning: the index itself (plan 2026-11-30, section 3). (~1716 tok)
 - `knowledge_links_build.py` — The links level of the multilevel knowledge: hypotheses, connections and research gaps, deduced (~18704 tok)
 - `knowledge_links_carry.py` — What a run of the links level keeps of the published links (plan 2026-12-12, C4): the items (~1716 tok)
-- `knowledge_microbes_build.py` — The microbes level of the learning: the microorganisms each bioactive substance acts against (~7394 tok)
+- `knowledge_microbes_build.py` — The microbes level of the learning: the microorganisms each bioactive substance acts against (~8146 tok)
 - `knowledge_model.py` — The local model the learning levels ask (KnowledgeModel): strict-JSON requests to vLLM or Ollama (~3608 tok)
 - `knowledge_property_vocabulary.py` — The candidates for the reviewed property vocabulary of the facts (plan 2026-12-10, D5); (~1016 tok)
 - `knowledge_pubchem.py` — The microbes level's PubChem phase (plan 2026-12-19-l9-din-pubchem.md), run by `knowledge_microbes_b (~3722 tok)

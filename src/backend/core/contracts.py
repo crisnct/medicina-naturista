@@ -765,10 +765,13 @@ class MicrobeTopEntry(TypedDict):
     name_ro: str
     name_en: str
     score: int
-    # The PubMed articles that name the substance and the microorganism, and the identifier of the
-    # most relevant one; None for a pair PubMed was never asked about.
+    # The results of PubMed, Europe PMC and ClinicalTrials.gov that name the substance and the
+    # microorganism, added up (plan 2026-12-23-mai-multe-surse-in-dovada-perechilor.md); None for a
+    # pair no source was asked about.
     articles: int | None
-    pmid: int | None
+    # The pair's address for the page of all its articles ("microorganism/<id>/<substance>",
+    # "condition/<id>/<substance>"); "" for a pair no source was asked about.
+    ref: str
     # What the laboratory says about the pair (plan 2026-12-19-l9-din-pubchem.md): the measured
     # concentration with the number of tests, "tested without effect" or "not tested"; "" for a run
     # without the PubChem phase.
@@ -824,7 +827,7 @@ class MicrobeFormulaMicrobe(TypedDict):
     score: int
     # As in MicrobeTopEntry.
     articles: int | None
-    pmid: int | None
+    ref: str
     measure: str
 
 
@@ -915,7 +918,7 @@ class SubstancePair(TypedDict):
     score: int
     # As in MicrobeTopEntry.
     articles: int | None
-    pmid: int | None
+    ref: str
     measure: str
 
 

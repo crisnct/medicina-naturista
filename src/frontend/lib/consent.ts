@@ -2,7 +2,7 @@
 // code is valid: when the access ends the consent is cleared too (hooks/useAccess), and the whole
 // screen comes back. The server only trusts its own session flag: every new session is told about
 // a stored consent, with the identifier of its proof on the server (null until the server gave one).
-export const CONSENT_VERSION = "v1.3"; // keep equal to backend/core/consent.py
+export const CONSENT_VERSION = "v1.4"; // keep equal to backend/core/consent.py
 const CONSENT_KEY = "naturist_consent";
 
 interface StoredConsent {

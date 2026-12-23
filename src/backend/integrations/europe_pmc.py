@@ -134,6 +134,33 @@ class EuropePMCClient:
                 raise EuropePMCError("foreign_next_page")
             url, cursor = str(next_url).replace("http://", "https://", 1), next_cursor
 
+    # How many records a query finds in the whole index (hitCount), with the identifiers ("MED/123",
+    # "PMC/PMC123": the source and the id of the article's own page) and titles of the first `limit`,
+    # most relevant first. resultType=lite carries the title and no abstract.
+    def lookup(
+        self, query: str, limit: int, checkpoint: Checkpoint
+    ) -> tuple[int, list[tuple[str, str]]]:
+        url = f"{self.base_url}/search?" + urlencode(
+            {"query": query, "format": "json", "resultType": "lite", "pageSize": max(1, limit)}
+        )
+        content = self._get(url, checkpoint)
+        if content is None:
+            raise EuropePMCError("http_404")
+        try:
+            payload = httpx.Response(200, content=content).json()
+            total = int(payload["hitCount"])
+            results = payload["resultList"]["result"]
+        except (ValueError, KeyError, TypeError):
+            raise EuropePMCError("invalid_response") from None
+        if total < 0 or not isinstance(results, list):
+            raise EuropePMCError("invalid_response")
+        found = [
+            (f"{item['source']}/{item['id']}", plain_text(item.get("title")))
+            for item in results
+            if isinstance(item, dict) and item.get("source") and item.get("id")
+        ]
+        return total, found[:limit]
+
     def full_text(self, pmcid: str, checkpoint: Checkpoint) -> bytes | None:
         if not pmcid.startswith("PMC") or not pmcid[3:].isdigit():
             raise EuropePMCError("invalid_pmcid")

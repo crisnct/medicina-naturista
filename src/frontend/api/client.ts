@@ -16,6 +16,7 @@ import type {
   GraphShow,
   GraphSubjects,
   LinksGraphSubjects,
+  PairArticles,
   PublishedGraph,
   AdminNotice,
   HerbEvidenceKind,
@@ -421,6 +422,13 @@ export const api = {
     const query = new URLSearchParams({ level: "dreams", show, ...(subject === null ? {} : { subject }) });
     return request<PublishedGraph>(`/api/learning/graph?${query}`, {
       signal: AbortSignal.any([signal, AbortSignal.timeout(120000)]),
+    });
+  },
+  // The articles the three evidence sources find for one pair, asked live (the administrator's).
+  getPairArticles: (kind: string, id: string, substance: string, language: string, signal: AbortSignal) => {
+    const query = new URLSearchParams({ language, kind, id, substance });
+    return request<PairArticles>(`/api/evidence/articles?${query}`, {
+      signal: AbortSignal.any([signal, AbortSignal.timeout(90000)]),
     });
   },
   // The "shut down when the pool ends" box.

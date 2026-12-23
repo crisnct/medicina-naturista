@@ -86,6 +86,7 @@ from backend.ai.microbe_details import microbe_details
 from backend.ai.microbe_formula import microbe_formula
 from backend.ai.model_runtime import VllmRuntime
 from backend.ai.ollama_loading import loads_through_agent, use_loader
+from backend.ai.pair_evidence_page import pair_articles
 from backend.ai.providers import default_max_output_tokens
 from backend.ai.report_validation import ValidationWarning
 from backend.ai.retrieval import Retriever
@@ -1358,6 +1359,22 @@ def get_learning_graph(
     if level == "dreams":
         return dreams_graph(subject, cast(DreamsShow, show))
     return links_graph(subject, cast(LinksShow, show)) if level == "links" else facts_graph(subject)
+
+
+# "Toate articolele" of a pair line (plan 2026-12-23-mai-multe-surse-in-dovada-perechilor.md): the three
+# sources are asked at the click for the pair's most relevant results with their titles, and nothing
+# is stored. The administrator's alone, like the chat lines that link to it.
+@router.get("/api/evidence/articles")
+def get_evidence_articles(
+    request: Request,
+    language: Literal["ro", "en"] = Query(),
+    kind: Literal["microorganism", "condition"] = Query(),
+    id: int = Query(ge=1, le=9223372036854775807),
+    substance: str = Query(min_length=1, max_length=240),
+):
+    _require_graph_export(request)
+    with language_scope(language):
+        return pair_articles(_deps(request).settings, kind, id, substance, language)
 
 
 # The Europe PMC cache of the report's study check: the admin alone sees and invalidates it.

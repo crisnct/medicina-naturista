@@ -35,8 +35,9 @@ names (a product's Latin and English names and a few synonyms) and the names of 
 model gave: nothing of the corpus, and only when the administrator starts it. The microbes level (plan 2026-12-18)
 sends the same model only the English names of those substances and, in its second pass (plan
 2026-12-18-formula-antimicrobiana), the catalog names of the bacteria, fungi and viruses; its
-evidence phase (plan 2026-12-19) sends PubMed only those substance names with the names and aliases
-of the catalog microorganisms. Its pass per condition (plan
+evidence phase (plans 2026-12-19 and 2026-12-23-mai-multe-surse-in-dovada-perechilor) sends PubMed,
+Europe PMC and ClinicalTrials.gov only those substance names with the names and aliases of the catalog
+microorganisms, and so does the administrator's click on "Toate articolele" (`GET /api/evidence/articles`). Its pass per condition (plan
 2026-12-19-formule-antiinflamatoare-si-anticancerigena) sends the model, and then PubMed, only the
 English catalog names of the target conditions (cancers and inflammatory conditions). Its PubChem phase (plan
 2026-12-19-l9-din-pubchem) sends PubChem only the English names of the substances and PubChem's own identifiers.
@@ -504,16 +505,24 @@ aliases for the Windows lock.
   `read_links` in `ai/substance_microbe_repository.py` (the higher score for a pair both found), used by the panel,
   the top, the details and the formula (`held_links` keeps score > 0 and substances a product of the substances level holds). A size N
   asks N substances and N microorganisms; the card counts both as one unit. The third phase, `evidence` (plan
-  2026-12-19-dovada-pubmed-pentru-l9.md, migration `106`, `ai/pubmed_evidence.py`, `_check_pairs` in the build): every
-  pair with a score from either pass is searched in PubMed through `integrations/ncbi.py` (`NCBIClient.count`, the
-  study check's client and settings; 3 requests a second without `NCBI_API_KEY`) as `"<substance>"[Title/Abstract] AND
-  ("<microorganism>"[Title/Abstract] OR its aliases)`, and the article count with the first 3 PMIDs goes to
-  `pubmed_pair_evidence`, keyed by substance key and microorganism, outside any run (asked again after 180 days or
-  when the search changes). A run that finished the phase has `pairs_checked` in its counters, and only then
-  `read_links` drops the scored pairs under `MIN_ARTICLES` (1): a run from before the phase reads as before. An article
-  naming both is a gate, never a confirmation (it may test an oil that merely holds the substance), and the chat's label
-  says so (`microbe_top_notice_evidence`); entries show `articole: N` and a link to the most relevant article. PubMed
-  costs nothing and writes no cost row. PubChem phase (plan 2026-12-19-l9-din-pubchem, migration `109`, run after
+  2026-12-19-dovada-pubmed-pentru-l9.md, extended by 2026-12-23-mai-multe-surse-in-dovada-perechilor.md, migration
+  `116`, `ai/pair_evidence.py`, `ai/pair_evidence_search.py`, `_check_pairs` in the build): every pair with a score from
+  either pass is searched in PubMed (`NCBIClient.count`; 3 requests a second without `NCBI_API_KEY`) as
+  `"<substance>"[Title/Abstract] AND ("<microorganism>"[Title/Abstract] OR its aliases)`, in Europe PMC
+  (`EuropePMCClient.lookup`, `TITLE_ABS`, the whole index) and in ClinicalTrials.gov (`ClinicalTrialsClient.lookup`,
+  only trials with evidence), each at its own limiter; the result count with the first 3 identifiers goes to
+  `pair_source_evidence` (`condition_source_evidence` for conditions), one row per pair and source, outside any run
+  (asked of a source again after 180 days or when its search changes). A source that does not answer is left out and
+  named in the counters (`evidence_sources_unavailable`); when none answers the phase fails
+  (`KNOWLEDGE_EVIDENCE_SOURCE_UNAVAILABLE`). A run that finished the phase has `pairs_checked` in its counters, and
+  only then `read_links` drops the scored pairs no source found a result for (`any_supported`): a run from before the
+  phase reads as before. A result naming both is a gate, never a confirmation (it may test an oil that merely holds the
+  substance), and the chat's label says so (`microbe_top_notice_evidence`); entries show `articole științifice: N` (the three sources added up, after the score and before the laboratory
+  mention) in every message that lists pairs (`_scored_line`: the five formulas, the tops, the substance's details; no
+  link to a source's own page, the user 2026-12-23), and the number is the button that opens in a
+  new tab the page of every article of the pair (`frontend/lib/pairArticles.ts`, asked live, stored nowhere, 200
+  per source). The formulas order a substance's microorganisms by score times the sum of the sources' counts. The
+  sources cost nothing and write no cost row. PubChem phase (plan 2026-12-19-l9-din-pubchem, migration `109`, run after
   the PubMed evidence): `scripts/knowledge_pubchem.py` (`read_pubchem`; client `integrations/pubchem.py`, pure logic
   `ai/pubchem_effects.py`, storage `ai/pubchem_repository.py`) stores PubChem's answers outside the runs
   (`pubchem_compounds`, `pubchem_weights`, `pubchem_reads`, `pubchem_assay_reads`, `pubchem_measurements`; asked again

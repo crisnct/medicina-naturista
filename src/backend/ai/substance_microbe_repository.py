@@ -18,9 +18,9 @@ from psycopg_pool import ConnectionPool
 from backend.ai import db
 from backend.ai.herb_substance_repository import active_run as substances_active_run
 from backend.ai.knowledge_microbes import GERM_KINDS
+from backend.ai.pair_evidence import SOURCES, SourceEvidence, any_supported, total_results
 from backend.ai.pubchem_effects import EFFECT, Effect
 from backend.ai.pubchem_repository import CONDITION, MICROORGANISM, read_effects
-from backend.ai.pubmed_evidence import PairEvidence, supported
 from backend.ai.substance_microbes import (
     CatalogMicrobe,
     ConditionTarget,
@@ -51,9 +51,10 @@ class MicrobeSubstanceLink:
     kind: str
     microorganism: str
     score: int
-    # The PubMed articles that name both (migration 106) and the identifiers of the first ones, the
-    # most relevant first; None and () for a pair PubMed was never asked about.
-    articles: int | None = None
+    # What each source answered for the pair (migration 116: PubMed, Europe PMC, ClinicalTrials.gov), in
+    # the chat's order; () for a pair no source was asked about.
+    evidence: tuple[SourceEvidence, ...] = ()
+    # The articles of the first PubChem measurements, for a measured pair only.
     pmids: tuple[int, ...] = ()
     # What the laboratory says (migration 109, plan 2026-12-19-l9-din-pubchem.md): measured (a
     # concentration, and `score` is the one it gives), none (tested, no effect seen: score 0), untested
@@ -64,6 +65,11 @@ class MicrobeSubstanceLink:
     measurements: int = 0
     # The other form of the structure the measurements were made on; None for the substance's own.
     form_cid: int | None = None
+
+    # The sum of the sources' results, duplicates inside; None for a pair no source was asked about.
+    @property
+    def articles(self) -> int | None:
+        return total_results(self.evidence)
 
 
 MEASURED, TESTED_NONE, UNTESTED = "measured", "none", "untested"
@@ -94,7 +100,7 @@ def _measured(link: MicrobeSubstanceLink, effect: Effect) -> MicrobeSubstanceLin
     return replace(
         link,
         score=effect.score,
-        articles=None,
+        evidence=(),
         pmids=effect.pmids,
         tested=MEASURED if effect.state == EFFECT else TESTED_NONE,
         concentration=effect.concentration,
@@ -107,15 +113,15 @@ def _measured(link: MicrobeSubstanceLink, effect: Effect) -> MicrobeSubstanceLin
 # The links of a published microbes run from both passes (A19): one per substance and
 # microorganism, with the higher score when both passes found the pair. The one reader of the
 # panel, the top, the details and the formula, so they never differ. `microorganism_id` narrows it
-# to one microorganism. In a run with the evidence phase a pair with a score stays only when enough
-# PubMed articles name both (`pubmed_evidence.supported`); a score of 0 claims nothing and stays.
+# to one microorganism. In a run with the evidence phase a pair with a score stays only when any
+# source (PubMed, Europe PMC, ClinicalTrials.gov) found a result that names both
+# (`pair_evidence.any_supported`); a score of 0 claims nothing and stays.
 def read_links(
     connection: Connection, run_id: int, microorganism_id: int | None = None
 ) -> list[MicrobeSubstanceLink]:
     rows = connection.execute(
         """
-        SELECT p.substance_key, p.name_en, p.name_ro, p.id, p.kind, p.name, p.score,
-               e.articles, COALESCE(e.pmids, '{}')
+        SELECT p.substance_key, p.name_en, p.name_ro, p.id, p.kind, p.name, p.score
         FROM (
             SELECT l.substance_key, max(l.name_en) AS name_en, max(l.name_ro) AS name_ro,
                    m.id, m.kind, m.name, max(l.score) AS score
@@ -133,17 +139,16 @@ def read_links(
             WHERE %(microbe)s::bigint IS NULL OR m.id = %(microbe)s::bigint
             GROUP BY l.substance_key, m.id
         ) p
-        LEFT JOIN pubmed_pair_evidence e
-               ON e.substance_key = p.substance_key AND e.microorganism_id = p.id
         """,
         {"run": run_id, "microbe": microorganism_id},
     ).fetchall()
     gated = evidence_checked(connection, run_id)
     measured = pubchem_checked(connection, run_id)
     effects = read_effects(connection, run_id, MICROORGANISM) if measured else {}
+    answers = read_source_evidence(connection, False, microorganism_id) if gated else {}
     links: list[MicrobeSubstanceLink] = []
     seen: set[tuple[str, int]] = set()
-    for key, en, ro, mid, kind, name, score, articles, pmids in rows:
+    for key, en, ro, mid, kind, name, score in rows:
         link = MicrobeSubstanceLink(
             str(key),
             str(en),
@@ -152,15 +157,15 @@ def read_links(
             str(kind),
             str(name),
             int(score),
-            int(articles) if articles is not None else None,
-            tuple(int(pmid) for pmid in pmids),
+            answers.get((str(key), int(mid)), ()),
+            (),
             UNTESTED if measured else "",
         )
         seen.add((link.substance_key, link.microorganism_id))
         effect = effects.get((link.substance_key, link.microorganism_id))
         if effect is not None:
             links.append(_measured(link, effect))
-        elif not gated or link.score == 0 or supported(link.articles):
+        elif not gated or link.score == 0 or any_supported(link.evidence):
             links.append(link)
     # The pairs only PubChem measured: the model did not name them (or the PubMed gate is not theirs).
     only = connection.execute(
@@ -185,19 +190,16 @@ def read_links(
 
 # The links of a published microbes run from the pass per condition (migration 107), of one kind
 # (cancer or inflammation), in the shape of the microorganisms' links: the condition stands where
-# the microorganism does, under its English or its Romanian catalog name. The same PubMed gate.
+# the microorganism does, under its English or its Romanian catalog name. The same gate.
 def read_condition_links(
     connection: Connection, run_id: int, kind: str, *, english: bool
 ) -> list[MicrobeSubstanceLink]:
     rows = connection.execute(
         """
-        SELECT l.substance_key, l.name_en, l.name_ro, c.id, s.kind, c.name, c.en, l.score,
-               e.articles, COALESCE(e.pmids, '{}')
+        SELECT l.substance_key, l.name_en, l.name_ro, c.id, s.kind, c.name, c.en, l.score
         FROM condition_substance_effects l
         JOIN condition_substance_subjects s USING (run_id, condition_id)
         JOIN medical_conditions c ON c.id = l.condition_id
-        LEFT JOIN pubmed_condition_evidence e
-               ON e.substance_key = l.substance_key AND e.condition_id = l.condition_id
         WHERE l.run_id = %s AND s.kind = %s
         """,
         (run_id, kind),
@@ -205,9 +207,10 @@ def read_condition_links(
     gated = evidence_checked(connection, run_id)
     measured = pubchem_checked(connection, run_id) and kind == "cancer"
     effects = read_effects(connection, run_id, CONDITION) if measured else {}
+    answers = read_source_evidence(connection, True, None) if gated else {}
     links: list[MicrobeSubstanceLink] = []
     seen: set[tuple[str, int]] = set()
-    for key, name_en, name_ro, condition_id, found_kind, name, en, score, articles, pmids in rows:
+    for key, name_en, name_ro, condition_id, found_kind, name, en, score in rows:
         link = MicrobeSubstanceLink(
             str(key),
             str(name_en),
@@ -216,15 +219,15 @@ def read_condition_links(
             str(found_kind),
             str(en if english else name),
             int(score),
-            int(articles) if articles is not None else None,
-            tuple(int(pmid) for pmid in pmids),
+            answers.get((str(key), int(condition_id)), ()),
+            (),
             UNTESTED if measured else "",
         )
         seen.add((link.substance_key, link.microorganism_id))
         effect = effects.get((link.substance_key, link.microorganism_id))
         if effect is not None:
             links.append(_measured(link, effect))
-        elif not gated or link.score == 0 or supported(link.articles):
+        elif not gated or link.score == 0 or any_supported(link.evidence):
             links.append(link)
     only = connection.execute(
         """
@@ -254,9 +257,33 @@ def read_condition_links(
 
 # The evidence table and its target column, for the microorganisms and for the conditions.
 _EVIDENCE = {
-    False: (sql.Identifier("pubmed_pair_evidence"), sql.Identifier("microorganism_id")),
-    True: (sql.Identifier("pubmed_condition_evidence"), sql.Identifier("condition_id")),
+    False: (sql.Identifier("pair_source_evidence"), sql.Identifier("microorganism_id")),
+    True: (sql.Identifier("condition_source_evidence"), sql.Identifier("condition_id")),
 }
+
+
+# Every source's answers for the pairs of a target (all of them when `target_id` is None), by
+# (substance key, target id), in the chat's order of sources.
+def read_source_evidence(
+    connection: Connection, conditions: bool, target_id: int | None
+) -> dict[tuple[str, int], tuple[SourceEvidence, ...]]:
+    table, target = _EVIDENCE[conditions]
+    rows = connection.execute(
+        sql.SQL(
+            "SELECT substance_key, {target}, source, results, ids, query, checked_utc "
+            "FROM {table} WHERE %(target)s::bigint IS NULL OR {target} = %(target)s::bigint"
+        ).format(table=table, target=target),
+        {"target": target_id},
+    ).fetchall()
+    found: dict[tuple[str, int], dict[str, SourceEvidence]] = {}
+    for key, subject, source, results, ids, query, checked in rows:
+        found.setdefault((str(key), int(subject)), {})[str(source)] = SourceEvidence(
+            str(source), int(results), tuple(str(item) for item in ids), str(query), checked
+        )
+    return {
+        pair: tuple(by_source[source] for source in SOURCES if source in by_source)
+        for pair, by_source in found.items()
+    }
 
 
 @dataclass(frozen=True)
@@ -320,34 +347,36 @@ class MicrobeRepository:
             ).fetchall()
         return [ConditionTarget(int(i), str(kind), str(en)) for i, kind, en in rows]
 
-    # What PubMed already answered for the given (substance key, microorganism id) pairs, or with
-    # `conditions` for (substance key, condition id) pairs. The rows belong to no run, so a new run
-    # asks only about the pairs that are not here.
+    # What the sources already answered for the given (substance key, microorganism id) pairs, or
+    # with `conditions` for (substance key, condition id) pairs, as {pair: {source: answer}}. The
+    # rows belong to no run, so a new run asks only about what is not here.
     def read_evidence(
         self, pairs: Sequence[tuple[str, int]], conditions: bool = False
-    ) -> dict[tuple[str, int], PairEvidence]:
+    ) -> dict[tuple[str, int], dict[str, SourceEvidence]]:
         wanted = set(pairs)
         table, target = _EVIDENCE[conditions]
         with self._transaction() as connection:
             rows = connection.execute(
                 sql.SQL(
-                    "SELECT substance_key, {target}, articles, pmids, query, checked_utc "
+                    "SELECT substance_key, {target}, source, results, ids, query, checked_utc "
                     "FROM {table} WHERE substance_key = ANY(%s)"
                 ).format(table=table, target=target),
                 (sorted({key for key, _ in wanted}),),
             ).fetchall()
-        return {
-            (str(key), int(microbe)): PairEvidence(
-                int(articles), tuple(int(pmid) for pmid in pmids), str(query), checked
-            )
-            for key, microbe, articles, pmids, query, checked in rows
-            if (str(key), int(microbe)) in wanted
-        }
+        found: dict[tuple[str, int], dict[str, SourceEvidence]] = {}
+        for key, subject, source, results, ids, query, checked in rows:
+            if (str(key), int(subject)) in wanted:
+                found.setdefault((str(key), int(subject)), {})[str(source)] = SourceEvidence(
+                    str(source), int(results), tuple(str(item) for item in ids), str(query), checked
+                )
+        return found
 
-    # PubMed's answers as (substance key, microorganism or condition id, articles, first PMIDs,
-    # search); a pair asked again replaces its row.
+    # The sources' answers as (substance key, microorganism or condition id, source, results, first
+    # identifiers, search); a pair asked again of a source replaces its row.
     def save_evidence(
-        self, rows: Sequence[tuple[str, int, int, Sequence[int], str]], conditions: bool = False
+        self,
+        rows: Sequence[tuple[str, int, str, int, Sequence[str], str]],
+        conditions: bool = False,
     ) -> None:
         if not rows:
             return
@@ -356,16 +385,17 @@ class MicrobeRepository:
             cursor.executemany(
                 sql.SQL(
                     """
-                    INSERT INTO {table} (substance_key, {target}, articles, pmids, query, checked_utc)
-                    VALUES (%s, %s, %s, %s, %s, now())
-                    ON CONFLICT (substance_key, {target}) DO UPDATE
-                    SET articles = EXCLUDED.articles, pmids = EXCLUDED.pmids,
+                    INSERT INTO {table}
+                        (substance_key, {target}, source, results, ids, query, checked_utc)
+                    VALUES (%s, %s, %s, %s, %s, %s, now())
+                    ON CONFLICT (substance_key, {target}, source) DO UPDATE
+                    SET results = EXCLUDED.results, ids = EXCLUDED.ids,
                         query = EXCLUDED.query, checked_utc = EXCLUDED.checked_utc
                     """
                 ).format(table=table, target=target),
                 [
-                    (key, subject, articles, list(pmids), query)
-                    for key, subject, articles, pmids, query in rows
+                    (key, subject, source, results, list(ids), query)
+                    for key, subject, source, results, ids, query in rows
                 ],
             )
 

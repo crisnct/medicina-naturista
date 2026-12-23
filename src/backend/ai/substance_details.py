@@ -39,7 +39,11 @@ from backend.ai.substance_microbe_repository import (
     read_links,
 )
 from backend.ai.substance_microbe_repository import active_run as microbes_active_run
-from backend.ai.substance_microbe_view import measure_label, read_transaction
+from backend.ai.substance_microbe_view import (
+    measure_label,
+    pair_ref,
+    read_transaction,
+)
 from backend.ai.substance_microbes import CONDITION_KINDS
 from backend.core.contracts import (
     SubstanceDetails,
@@ -104,7 +108,7 @@ def _group(
             "name": link.microorganism,
             "score": link.score,
             "articles": link.articles,
-            "pmid": link.pmids[0] if link.pmids else None,
+            "ref": pair_ref(link),
             "measure": measure_label(link),
         }
         for link in scored

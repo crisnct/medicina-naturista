@@ -478,6 +478,9 @@ class PreparationState(TypedDict):
 class PairEvidenceState(TypedDict):
     checked: int
     withArticles: int
+    # The pairs of the microorganisms each source (pubmed, europe_pmc, clinicaltrials) found a result
+    # for; empty for a run from before the sources were added.
+    bySource: dict[str, int]
 
 
 class KgeMemoryState(TypedDict):
@@ -1352,7 +1355,12 @@ def _pair_evidence(level: Level, runs: Sequence[KnowledgeRun | None]) -> PairEvi
             continue
         checked, kept = run.counters.get("pairs_checked"), run.counters.get("pairs_with_articles")
         if isinstance(checked, int) and isinstance(kept, int):
-            return {"checked": checked, "withArticles": kept}
+            by_source = {
+                source: count
+                for source in ("pubmed", "europe_pmc", "clinicaltrials")
+                if isinstance(count := run.counters.get(f"pairs_{source}"), int)
+            }
+            return {"checked": checked, "withArticles": kept, "bySource": by_source}
     return None
 
 

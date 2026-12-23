@@ -1362,6 +1362,27 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.learning_graph_failed": [],
   "interface.learning_graph_blocked": [],
+  "interface.pair_articles_loading": [],
+  "interface.pair_articles_failed": [],
+  "interface.pair_articles_note": [
+    "subject"
+  ],
+  "interface.pair_articles_count": [
+    "label",
+    "total"
+  ],
+  "interface.pair_articles_partial": [
+    "label",
+    "listed",
+    "total"
+  ],
+  "interface.pair_articles_none": [],
+  "interface.pair_articles_unavailable": [
+    "label"
+  ],
+  "interface.pair_articles_disabled": [
+    "label"
+  ],
   "interface.learning_graph_run_changed": [],
   "interface.learning_graph_svg_title_all": [
     "date",

@@ -944,9 +944,10 @@ export interface LearningLevelState {
   costEur?: number | null;
   // Euro the newest run of the substances or the microbes cost (every resume included); null on the other levels.
   lastRunCostEur?: number | null;
-  // The microbes, once a run went through their evidence phase: the pairs asked of PubMed and those at
-  // least one article names; null on the other levels and before such a run.
-  pairEvidence?: { checked: number; withArticles: number } | null;
+  // The microbes, once a run went through their evidence phase: the pairs asked of the sources and those
+  // at least one result names, and the pairs each source (pubmed, europe_pmc, clinicaltrials) found a
+  // result for; null on the other levels and before such a run.
+  pairEvidence?: { checked: number; withArticles: number; bySource: Record<string, number> } | null;
 }
 
 export interface LearningLoopState {
@@ -995,6 +996,21 @@ export interface GraphSubjects {
   products: (GraphSubject & { category: string })[];
   conditions: GraphSubject[];
 }
+// The page of all the articles of a pair of a substance and a microorganism or condition: what each
+// source finds, asked at the click (plan 2026-12-23-mai-multe-surse-in-dovada-perechilor.md).
+export interface PairArticles {
+  substance: string;
+  subject: string;
+  sources: {
+    source: string;
+    label: string;
+    total: number;
+    listed: number;
+    status: "ok" | "unavailable" | "disabled";
+    articles: { id: string; title: string; url: string }[];
+  }[];
+}
+
 export interface PublishedGraph extends ExportGraph {
   runId: number;
   publishedUtc: string | null;

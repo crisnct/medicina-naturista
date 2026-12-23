@@ -17,6 +17,12 @@ const RANKINGS = {
 
 // Keep equal to the page's narrow layout in admin.css.
 const NARROW_QUERY = "(max-width: 1100px)";
+// The evidence sources' proper names, as the card's figures per source write them.
+const EVIDENCE_SOURCES: Record<string, string> = {
+  pubmed: "PubMed",
+  europe_pmc: "Europe PMC",
+  clinicaltrials: "ClinicalTrials.gov",
+};
 
 function useNarrow(): boolean {
   return useSyncExternalStore(
@@ -251,7 +257,10 @@ function LastRun({ view, pool }: { view: LevelView; pool: Pool }) {
       {level.loop && <LoopFigures loop={level.loop} />}
       <ResumeNote view={view} size={nextSize(view, pool.choices)} />
       {level.pairEvidence != null && (
-        <span>{tr("interface.learning_level_evidence", { kept: number(level.pairEvidence.withArticles), checked: number(level.pairEvidence.checked) })}</span>
+        <span>
+          {tr("interface.learning_level_evidence", { kept: number(level.pairEvidence.withArticles), checked: number(level.pairEvidence.checked) })}
+          {Object.entries(level.pairEvidence.bySource ?? {}).map(([source, count]) => ` · ${EVIDENCE_SOURCES[source] ?? source}: ${number(count)}`).join("")}
+        </span>
       )}
       {level.costEur != null && (
         <span title={tr("interface.learning_level_cost_tooltip")}>

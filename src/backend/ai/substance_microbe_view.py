@@ -12,6 +12,7 @@ from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any, Literal, TypedDict
+from urllib.parse import quote
 
 from psycopg import Connection
 
@@ -32,7 +33,7 @@ from backend.ai.substance_microbe_repository import (
     read_condition_links,
     read_links,
 )
-from backend.ai.substance_microbes import normalize_name
+from backend.ai.substance_microbes import CONDITION_KINDS, normalize_name
 from backend.core.contracts import (
     MicrobeTop,
     MicrobeTopEntry,
@@ -116,6 +117,15 @@ def measure_label(link: MicrobeSubstanceLink) -> str:
     if link.tested == UNTESTED:
         return tr("conversation.pubchem_untested")
     return ""
+
+
+# The address of the page of all the articles of a pair, as the chat's link carries it; "" for a pair
+# no source was asked about. The substance's key is encoded: it is free text.
+def pair_ref(link: MicrobeSubstanceLink) -> str:
+    if not link.evidence:
+        return ""
+    scope = "condition" if link.kind in CONDITION_KINDS else "microorganism"
+    return f"{scope}/{link.microorganism_id}/{quote(link.substance_key, safe='')}"
 
 
 @dataclass(frozen=True)
@@ -452,7 +462,7 @@ def list_microbe_top(count: int, name: str) -> MicrobeTop:
             "name_en": link.name_en,
             "score": link.score,
             "articles": link.articles,
-            "pmid": link.pmids[0] if link.pmids else None,
+            "ref": pair_ref(link),
             "measure": measure_label(link),
         }
         for link in rows[:count]

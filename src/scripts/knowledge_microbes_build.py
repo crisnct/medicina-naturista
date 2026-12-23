@@ -12,10 +12,11 @@ substances in the second; those it does not know are only counted. The run's tab
 transaction and published with the run, which is the control row of the window.
 
 Then the evidence phase (plan 2026-12-19-dovada-pubmed-pentru-l9.md): every pair with a score that
-either pass found is searched in PubMed, by the substance's English name and the microorganism's
-name and aliases, and the number of articles that name both is stored per pair, outside the run. A
-pair already answered (and not older than 180 days) is not asked again. The readers keep only the
-pairs with an article.
+either pass found is searched in PubMed, Europe PMC and ClinicalTrials.gov (plan
+2026-12-23-mai-multe-surse-in-dovada-perechilor.md), by the substance's English name and the
+microorganism's name and aliases, and the number of results that name both is stored per pair and
+source, outside the run. A pair already answered by a source (and not older than 180 days) is not
+asked of it again. The readers keep only the pairs with a result from any source.
 
 Then the PubChem phase (plan 2026-12-19-l9-din-pubchem.md, scripts.knowledge_pubchem): the laboratory
 measurements of each substance on each microorganism and cancer, stored with the run. A pair measured
@@ -38,14 +39,17 @@ from typing import Any, TypeVar
 from backend.ai.herb_substance_repository import SubstanceRepository
 from backend.ai.knowledge_microbes import catalog_hash
 from backend.ai.knowledge_repository import KnowledgeRepository
-from backend.ai.pubchem_repository import PubChemRepository
-from backend.ai.pubmed_evidence import (
-    KEPT_ARTICLES,
-    KEYLESS_REQUESTS_PER_SECOND,
+from backend.ai.pair_evidence import (
+    KEPT_RESULTS,
+    SOURCES,
+    Search,
+    any_supported,
     due,
-    search_term,
+    searches,
     supported,
 )
+from backend.ai.pair_evidence_search import EvidenceSources, SourceError
+from backend.ai.pubchem_repository import PubChemRepository
 from backend.ai.substance_microbe_repository import AskedSubstance, MicrobeRepository
 from backend.ai.substance_microbes import (
     CACHE_KIND,
@@ -86,7 +90,6 @@ from backend.config import Settings
 from backend.core.errors import ApplicationError
 from backend.core.language import RANKING_LANGUAGE
 from backend.core.learning import MICROBES_LEVEL, dataset_counters
-from backend.integrations.ncbi import NCBIClient, NCBIError
 from scripts.knowledge_cloud import CloudBuild, CloudClient, CloudJob, chunks
 from scripts.knowledge_pubchem import read_pubchem
 from scripts.knowledge_signals import BuildStopped, StopSignal
@@ -102,8 +105,8 @@ SIZE_SEED = 20261218
 # How many of the names outside the catalog the counters keep, the most frequent first: the
 # candidates for an alias.
 UNMATCHED_KEPT = 100
-# The evidence phase: searches in flight at once (the client's limiter spaces them) and how many
-# answers are written together, so a stopped run keeps what PubMed already answered.
+# The evidence phase: searches in flight at once for each source (its client's limiter spaces them)
+# and how many answers are written together, so a stopped run keeps what the sources already answered.
 EVIDENCE_WORKERS = 4
 EVIDENCE_BATCH = 50
 
@@ -252,83 +255,135 @@ def _no_checkpoint() -> None:
     return None
 
 
-# The evidence phase: asks PubMed how many articles name each pair (`terms` holds the search of
-# each), skipping those it already answered, and returns the pairs asked, those with an article and
-# those found already answered. With `conditions` the pairs are of a substance and a condition.
-# `before` is the units done so far, so the card goes on counting. A stop or a failure keeps every
-# answer received.
+# What the evidence phase did for one kind of pair: the units it counts on the card (a pair and a
+# source each), the pairs it covers, those any source found a result for, those whose answers were
+# all stored already, and the pairs each source found a result for.
+@dataclass(frozen=True)
+class _Evidence:
+    units: int
+    checked: int
+    kept: int
+    cached: int
+    by_source: Mapping[str, int]
+
+
+# The evidence phase: asks every source the settings leave on (PubMed, Europe PMC, ClinicalTrials.gov)
+# about each pair (`subjects` holds the substance's English name, the microorganism's or condition's
+# name and its aliases), skipping the answers it already holds. With `conditions` the pairs are of a
+# substance and a condition. `before` is the units done so far, so the card goes on counting. A stop
+# or a failure keeps every answer received. A source that does not answer is left out and the others
+# go on (its pairs are asked again by the next run); when none answers the phase fails.
 def _check_pairs(
     build: CloudBuild,
     data: MicrobeRepository,
     settings: Settings,
-    terms: Mapping[tuple[str, int], str],
+    subjects: Mapping[tuple[str, int], tuple[str, str, Sequence[str]]],
     before: int,
     conditions: bool = False,
-) -> tuple[int, int, int]:
-    pairs = sorted(terms)
-    stored = data.read_evidence(pairs, conditions)
-    now = datetime.now(UTC)
-    missing = [pair for pair in pairs if due(stored.get(pair), terms[pair], now)]
-    build.units_total = before + len(pairs)
-    build.units_done = build.units_total - len(missing)
-    build.write(force=True)
-    if missing:
-        client = NCBIClient(
-            settings.ncbi_api_key,
-            timeout_seconds=settings.ncbi_timeout_seconds,
-            requests_per_second=settings.ncbi_max_requests_per_second
-            if settings.ncbi_api_key
-            else KEYLESS_REQUESTS_PER_SECOND,
-        )
-        found: list[tuple[str, int, int, Sequence[int], str]] = []
-        began, asked, stopping = time.monotonic(), 0, False
-        try:
-            with ThreadPoolExecutor(EVIDENCE_WORKERS) as pool:
-                waiting: dict[Future[tuple[int, list[str]]], tuple[str, int]] = {
-                    pool.submit(client.count, terms[pair], KEPT_ARTICLES, _no_checkpoint): pair
-                    for pair in missing
-                }
-                try:
-                    while waiting:
-                        finished, _ = wait(waiting, timeout=1.0, return_when=FIRST_COMPLETED)
-                        for future in finished:
-                            pair = waiting.pop(future)
-                            articles, pmids = future.result()
-                            found.append(
-                                (*pair, articles, [int(pmid) for pmid in pmids], terms[pair])
-                            )
-                            asked += 1
-                        if len(found) >= EVIDENCE_BATCH:
-                            data.save_evidence(found, conditions)
-                            found.clear()
-                        if asked:
-                            build.units_done = build.units_total - len(missing) + asked
-                            build.counters["seconds_per_unit"] = round(
-                                (time.monotonic() - began) / asked, 3
-                            )
-                            build.write()
-                        if not stopping and build.stop is not None and build.stop.requested():
-                            stopping = True
-                            for future in [future for future in waiting if future.cancel()]:
-                                del waiting[future]
-                finally:
-                    for future in waiting:
-                        future.cancel()
-        except NCBIError as exc:
-            raise ApplicationError(
-                "KNOWLEDGE_PUBMED_UNAVAILABLE", f"PubMed did not answer: {exc}"
-            ) from None
-        finally:
-            data.save_evidence(found, conditions)
-            client.close()
-        if stopping:
-            raise BuildStopped()
+) -> _Evidence:
+    pairs = sorted(subjects)
+    sources = EvidenceSources(settings)
+    try:
+        wanted = {pair: searches(*subjects[pair], sources=sources.available) for pair in pairs}
         stored = data.read_evidence(pairs, conditions)
-    return (
+        now = datetime.now(UTC)
+        missing = [
+            (pair, search)
+            for pair in pairs
+            for search in wanted[pair]
+            if due(stored.get(pair, {}).get(search.source), search, now)
+        ]
+        units = sum(len(found) for found in wanted.values())
+        build.units_total = before + units
+        build.units_done = build.units_total - len(missing)
+        build.write(force=True)
+        if missing:
+            _ask_sources(build, data, sources, missing, conditions)
+            stored = data.read_evidence(pairs, conditions)
+        waiting_pairs = {pair for pair, _ in missing}
+    finally:
+        sources.close()
+    return _Evidence(
+        units,
         len(pairs),
-        sum(supported(stored[pair].articles) for pair in pairs if pair in stored),
-        len(pairs) - len(missing),
+        sum(any_supported(stored[pair].values()) for pair in pairs if pair in stored),
+        len(pairs) - len(waiting_pairs),
+        {
+            source: sum(
+                supported(stored[pair][source].results)
+                for pair in pairs
+                if pair in stored and source in stored[pair]
+            )
+            for source in SOURCES
+        },
     )
+
+
+# The searches of `missing`, the sources side by side: each has its own threads, so one waiting for a
+# slow limiter never holds back another's searches. A stop ends in BuildStopped, and what was answered
+# is saved.
+def _ask_sources(
+    build: CloudBuild,
+    data: MicrobeRepository,
+    sources: EvidenceSources,
+    missing: Sequence[tuple[tuple[str, int], Search]],
+    conditions: bool,
+) -> None:
+    failed: dict[str, str] = {}
+    found: list[tuple[str, int, str, int, Sequence[str], str]] = []
+
+    def ask(search: Search) -> tuple[int, list[str]] | None:
+        # A source that already failed is not asked again: its retries are slow.
+        if search.source in failed:
+            return None
+        try:
+            total, items = sources.find(search, KEPT_RESULTS, _no_checkpoint)
+        except SourceError as exc:
+            failed.setdefault(search.source, str(exc))
+            return None
+        return total, [identifier for identifier, _ in items]
+
+    began, asked, stopping = time.monotonic(), 0, False
+    pools = {source: ThreadPoolExecutor(EVIDENCE_WORKERS) for source in sources.available}
+    try:
+        waiting: dict[Future[tuple[int, list[str]] | None], tuple[tuple[str, int], Search]] = {
+            pools[search.source].submit(ask, search): (pair, search) for pair, search in missing
+        }
+        while waiting:
+            finished, _ = wait(waiting, timeout=1.0, return_when=FIRST_COMPLETED)
+            for future in finished:
+                pair, search = waiting.pop(future)
+                answer = future.result()
+                asked += 1
+                if answer is not None:
+                    found.append((*pair, search.source, answer[0], answer[1], search.text))
+            if len(found) >= EVIDENCE_BATCH:
+                data.save_evidence(found, conditions)
+                found.clear()
+            if asked:
+                build.units_done = build.units_total - len(missing) + asked
+                build.counters["seconds_per_unit"] = round((time.monotonic() - began) / asked, 3)
+                build.write()
+            if not stopping and build.stop is not None and build.stop.requested():
+                stopping = True
+                for future in [future for future in waiting if future.cancel()]:
+                    del waiting[future]
+    finally:
+        for pool in pools.values():
+            pool.shutdown(cancel_futures=True)
+        data.save_evidence(found, conditions)
+    if stopping:
+        raise BuildStopped()
+    if failed:
+        build.counters["evidence_sources_unavailable"] = sorted(
+            {*build.counters.get("evidence_sources_unavailable", []), *failed}
+        )
+        logger.warning("knowledge_evidence_source_unavailable sources=%s", ",".join(sorted(failed)))
+    if set(failed) >= set(sources.available):
+        raise ApplicationError(
+            "KNOWLEDGE_EVIDENCE_SOURCE_UNAVAILABLE",
+            f"no source answered the evidence phase: {'; '.join(failed.values())}",
+        )
 
 
 def build_microbes(
@@ -387,6 +442,9 @@ def build_microbes(
         "condition_pairs_checked",
         "condition_pairs_with_articles",
         "condition_pairs_from_cache",
+        *(f"pairs_{source}" for source in SOURCES),
+        *(f"condition_pairs_{source}" for source in SOURCES),
+        "evidence_sources_unavailable",
         "pubchem_checked",
     ):
         counters.pop(name, None)
@@ -455,20 +513,22 @@ def build_microbes(
             data,
             settings,
             {
-                (key, microbe_id): search_term(
-                    names[key].name_en, microbes[microbe_id].name, microbes[microbe_id].aliases
+                (key, microbe_id): (
+                    names[key].name_en,
+                    microbes[microbe_id].name,
+                    microbes[microbe_id].aliases,
                 )
                 for key, microbe_id in pairs
             },
             total,
         )
-        total += evidence[0]
+        total += evidence.units
         condition_evidence = _check_pairs(
             build,
             data,
             settings,
             {
-                (key, condition_id): search_term(names[key].name_en, english[condition_id])
+                (key, condition_id): (names[key].name_en, english[condition_id], ())
                 for condition_id, found in condition_results.items()
                 for key, score in found.effects.items()
                 if score > 0
@@ -476,7 +536,7 @@ def build_microbes(
             total,
             conditions=True,
         )
-        total += condition_evidence[0]
+        total += condition_evidence.units
         # The laboratory measurements of PubChem (plan 2026-12-19-l9-din-pubchem.md): a pair it measured
         # beats the model's score, and one it found tested without effect leaves the formulas.
         build.units_total = total
@@ -514,12 +574,18 @@ def build_microbes(
         unmatched_names=_unmatched(results),
         unmatched_substances=_unmatched_substances(microbe_results),
         **_condition_figures(len(asked_conditions), condition_answers, condition_results),
-        pairs_checked=evidence[0],
-        pairs_with_articles=evidence[1],
-        pairs_from_cache=evidence[2],
-        condition_pairs_checked=condition_evidence[0],
-        condition_pairs_with_articles=condition_evidence[1],
-        condition_pairs_from_cache=condition_evidence[2],
+        pairs_checked=evidence.checked,
+        pairs_with_articles=evidence.kept,
+        pairs_from_cache=evidence.cached,
+        condition_pairs_checked=condition_evidence.checked,
+        condition_pairs_with_articles=condition_evidence.kept,
+        condition_pairs_from_cache=condition_evidence.cached,
+        # Per source, to see in the administration page where the gate's pairs come from.
+        **{f"pairs_{source}": count for source, count in evidence.by_source.items()},
+        **{
+            f"condition_pairs_{source}": count
+            for source, count in condition_evidence.by_source.items()
+        },
         # Present only on a run that went through the PubChem phase: the readers mark the pairs it
         # did not measure as untested.
         pubchem_checked=len(asked),

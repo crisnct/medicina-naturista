@@ -33,7 +33,6 @@ from backend.ai.message_classification import (
     explicit_knowledge_request,
     explicit_microbe_formula,
 )
-from backend.ai.pubmed_evidence import article_url
 from backend.ai.report_validation import ValidatedReport, validate_report
 from backend.ai.search import ALL_SIGNALS, SearchSignals
 from backend.config import Settings
@@ -1396,18 +1395,19 @@ class ConversationService:
             else "conversation.microbe_top_notice"
         )
 
-    # One line with a score, what the laboratory says about the pair (`measure`) and, when PubMed
-    # was asked about it, how many articles name both, and a link to the most relevant article (the
-    # only link form the chat renders): PubMed's for a pair the model named, the one a PubChem
-    # measurement comes from for a measured pair. Numbered when it is a pick of the next message;
-    # a dash (`position` None) when it is not.
+    # One line: the score, then, when the sources were asked about the pair, the number of scientific
+    # articles they found (PubMed, Europe PMC and ClinicalTrials.gov added up) as the link to the page
+    # of all of them (`ref`; plan 2026-12-23-mai-multe-surse-in-dovada-perechilor.md), then what the
+    # laboratory says about the pair (`measure`). The one way every pair is shown (the user, 2026-12-23:
+    # the five formulas, the tops and the substance's details alike). Numbered when it is a pick of the
+    # next message; a dash (`position` None) when it is not.
     @staticmethod
     def _scored_line(
         position: int | None,
         name: str,
         score: int,
         articles: int | None,
-        pmid: int | None,
+        ref: str,
         measure: str = "",
     ) -> str:
         line = (
@@ -1415,11 +1415,16 @@ class ConversationService:
             if position is None
             else tr("conversation.microbe_top_entry", position=position, name=name, score=score)
         )
+        if articles is not None:
+            # With no result there is nothing to open, so the number is plain text.
+            line += (
+                tr("conversation.pair_articles_link", total=articles, ref=ref)
+                if ref and articles
+                else tr("conversation.pair_articles", total=articles)
+            )
         if measure:
             line += f" · {measure}"
-        if articles is not None:
-            line += tr("conversation.microbe_entry_articles", articles=articles)
-        return line + (f" · [PubMed]({article_url(pmid)})" if pmid is not None else "")
+        return line
 
     # The numbered substances of a microorganism's top, the best first, with the label of a model's
     # knowledge: the microbes level's top and the last block of the microorganism's details show
@@ -1460,7 +1465,7 @@ class ConversationService:
                     label[:1].upper() + label[1:],
                     entry["score"],
                     entry["articles"],
-                    entry["pmid"],
+                    entry["ref"],
                     entry["measure"],
                 )
             )
@@ -1857,7 +1862,7 @@ class ConversationService:
                     pair["name"],
                     pair["score"],
                     pair["articles"],
-                    pair["pmid"],
+                    pair["ref"],
                     pair["measure"],
                 )
                 for pair in group["pairs"]
@@ -1993,10 +1998,10 @@ class ConversationService:
             lines += [
                 self._scored_line(
                     position,
-                    microbe["name"],
+                    f"**{microbe['name']}**",
                     microbe["score"],
                     microbe["articles"],
-                    microbe["pmid"],
+                    microbe["ref"],
                     microbe["measure"],
                 )
                 for position, microbe in enumerate(chosen["microbes"], 1)

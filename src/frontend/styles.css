@@ -377,6 +377,17 @@ body {
     height: 0.4em;
 }
 
+/* "Toate articolele" of a pair line: a button that reads as the chat's links. */
+.pair-articles-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 /* A product at least one published study supports. */
 .study-validated {
     display: inline-block;

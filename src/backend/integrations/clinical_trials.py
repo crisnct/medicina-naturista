@@ -289,6 +289,47 @@ class ClinicalTrialsClient:
     def close(self) -> None:
         self.http.close()
 
+    # How many trials with evidence the registry finds (countTotal) and the NCT number and title of
+    # the first `limit`, most relevant first; the same filter as `search`, without reading the results.
+    def lookup(
+        self, intervention: str, condition: str, limit: int, checkpoint: Checkpoint
+    ) -> tuple[int, list[tuple[str, str]]]:
+        params = {
+            "query.intr": intervention,
+            "query.cond": condition,
+            "filter.advanced": _HAS_EVIDENCE,
+            "sort": "@relevance",
+            "pageSize": max(1, min(limit, PAGE_SIZE)),
+            "countTotal": "true",
+            "fields": "NCTId,BriefTitle",
+        }
+        url = f"{BASE_URL}/studies?{urlencode(params)}"
+        content = request_bytes(
+            lambda: self.http.get(url),
+            limiter=_limiter,
+            rate=REQUESTS_PER_SECOND,
+            checkpoint=checkpoint,
+            error=ClinicalTrialsError,
+            source="clinicaltrials",
+        )
+        if content is None:
+            raise ClinicalTrialsError("http_404")
+        try:
+            payload = json.loads(content)
+            total = int(payload["totalCount"])
+            studies = _dicts(payload["studies"])
+        except (ValueError, KeyError, TypeError):
+            raise ClinicalTrialsError("invalid_response") from None
+        if total < 0:
+            raise ClinicalTrialsError("invalid_response")
+        found = []
+        for study in studies:
+            identification = _dict(_dict(study.get("protocolSection")).get("identificationModule"))
+            nct_id = _text(identification.get("nctId"))
+            if re.fullmatch(r"NCT\d{8}", nct_id):
+                found.append((nct_id, _text(identification.get("briefTitle"))))
+        return total, found[:limit]
+
     # The trials with evidence that a query finds, most relevant first, up to `limit` (0: all).
     # `intervention` and `condition` are the registry's two search fields.
     def search(
