@@ -7942,3 +7942,34 @@ description: chronological action log per session, consolidated weekly
 <!-- session:OGFlNjgzMmQtMjE4NC00Nzc0LThjMzUtMGM5ZmNiNjBiOTU3 -->
 | 2026-12-22T22:50:30.831Z | Stricter relevance rule in the study verdict prompts (ro/en): flu report listed articles about other germs; measured on 400 hand-labelled articles | src/backend/ai/prompts/study_validation_system.md, src/backend/ai/prompts/study_validation_system_en.md | irrelevant kept 92% to 39% on flu; relevant lost 14%; not deployed, study cache must be cleared |
 | 08:44 | Session end: 22 writes across 22 files (labels_03.json, labels_10.json, labels_12.json, labels_01.json, labels_00.json) | 25 reads | ~396018 tok |
+
+## Session: 2026-12-23 09:56
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-23 10:25
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-23 10:29
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:30 | Edited src/backend/reporting/pdf.py | 5→6 lines | ~150 |
+| 10:30 | Edited src/backend/reporting/pdf.py | modified sort_key() | ~83 |
+| 10:30 | Edited src/backend/reporting/pdf.py | 2→3 lines | ~37 |
+| 10:30 | Edited src/backend/reporting/studies.py | 3→4 lines | ~90 |
+| 10:30 | Edited src/backend/reporting/studies.py | else() → supporting_findings() | ~30 |
+| 10:30 | Edited src/backend/reporting/studies.py | modified supporting_findings() | ~103 |
+| 10:30 | Edited src/backend/reporting/pdf.py | else() → supporting_findings() | ~34 |
+| 10:30 | Edited src/backend/reporting/pdf.py | 2→2 lines | ~38 |
+| 10:30 | Edited src/backend/reporting/pdf.py | 3→4 lines | ~22 |
+| 11:00 | Edited src/scripts/build_knowledge.py | 11→10 lines | ~53 |
+| 11:00 | Edited src/scripts/build_knowledge.py | 1→2 lines | ~41 |
+| 11:00 | Edited src/scripts/build_knowledge.py | modified record_failure() | ~44 |
+| 11:00 | Edited src/scripts/build_knowledge.py | 3→3 lines | ~26 |
+| 11:00 | Edited src/scripts/build_knowledge.py | 3→3 lines | ~15 |
+<!-- session:MmFlN2RmODktZmViMC00ZTNiLTgzMTItMGNiMTU1OWVmZTM0 -->
+| 2026-12-23T09:01:04.308Z | Report items now sort by Validat label, number of supporting studies, potrivire, conditions count; bibliography lists only supporting studies. Fixed 2 mypy errors: build_knowledge --level no longer accepts warnings (would have fallen through to build_facts). | src/backend/reporting/pdf.py,src/backend/reporting/studies.py,src/scripts/build_knowledge.py,.wolf/agent-memory/reports.md | ruff and mypy pass; small probe of order and bibliography ok; tests not run; not deployed |

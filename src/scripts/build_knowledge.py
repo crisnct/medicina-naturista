@@ -48,7 +48,7 @@ from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextlib import ExitStack
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 
@@ -117,7 +117,7 @@ from backend.core.learning import (
     FACTS_LEVEL,
     FORMULA_LEVEL,
     INDEX_LEVEL,
-    JOB_LEVELS,
+    LEVEL_ORDER,
     LINKS_LEVEL,
     MICROBES_LEVEL,
     POSITIVE_LEVEL,
@@ -126,7 +126,6 @@ from backend.core.learning import (
     SUBSTANCES_LEVEL,
     THEMES_LEVEL,
     IndexChanges,
-    Job,
     Level,
     dataset_counters,
     up_to_date,
@@ -1283,7 +1282,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build a level of the learning.")
     parser.add_argument(
         "--level",
-        choices=JOB_LEVELS,
+        # The pool's warnings job is `--level safety --caution`, never a level of its own here.
+        choices=(*LEVEL_ORDER, FORMULA_LEVEL),
         required=True,
     )
     parser.add_argument(
@@ -1380,7 +1380,10 @@ def notify_finished(repository: KnowledgeRepository, summary: Mapping[str, Any])
 # (plan 2026-11-30, 5.2). The index, the rankings and the safety lists are one pass for every
 # language, the others one run per language; a failure that cannot be written is only logged.
 def record_failure(
-    repository: KnowledgeRepository, level: Job, language: str, error: BaseException
+    repository: KnowledgeRepository,
+    level: Level | Literal["formula"],
+    language: str,
+    error: BaseException,
 ) -> None:
     from backend.core.error_report import error_report
 
@@ -1400,7 +1403,7 @@ def record_failure(
 # failure, with its error code. The removal confirmation was written where it was found.
 def notify_interrupted(
     repository: KnowledgeRepository,
-    level: Job,
+    level: Level | Literal["formula"],
     language: str,
     error: BaseException | None,
     stop: StopSignal,

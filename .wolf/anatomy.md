@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-22T22:50:13.259Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-23T09:00:37.187Z
 > Files: 1395 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -1684,10 +1684,10 @@
 ## src/backend/reporting/
 
 - `chat.py` — Reusable conversation rendering and structured chat-message builders. (~4886 tok)
-- `pdf.py` — Readable Romanian PDF report with source references next to each claim. (~16672 tok)
+- `pdf.py` — Readable Romanian PDF report with source references next to each claim. (~16721 tok)
 - `recommendations.py` — Pure label extraction and PDF-only ordering of recommendation copies. (~820 tok)
 - `service.py` — Prepare database-derived PDF scores before entering the pure renderer. (~813 tok)
-- `studies.py` — The study check as the PDF and the chat show it: under a validated product only a line naming (~1151 tok)
+- `studies.py` — The study check as the PDF and the chat show it: under a validated product only a line naming (~1258 tok)
 
 ## src/backend/resources/
 
@@ -1819,7 +1819,7 @@
 - `backup_database.bat` (~552 tok)
 - `backup_database.ps1` — Declares Invoke (~403 tok)
 - `build_hybrid_index.py` — Incrementally sync a traceable, local-only hybrid index for a Markdown (~22136 tok)
-- `build_knowledge.py` — Build the learning levels (plan 2026-11-27): every level of core.learning, and the search (~20523 tok)
+- `build_knowledge.py` — Build the learning levels (plan 2026-11-27): every level of core.learning, and the search (~20936 tok)
 - `caution_herb_ranking.py` — Prepare and publish warning projections using indexed data and caches only, without AI. (~284 tok)
 - `clean_documents.py` — Rewrite Markdown source files in place so that the fragments sent to the AI (~20376 tok)
 - `colibri_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the Colibri host agent. (~622 tok)

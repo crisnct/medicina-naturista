@@ -47,6 +47,7 @@ from backend.reporting.studies import (
     study_label,
     study_reference_index,
     study_verdict_label,
+    supporting_findings,
     supporting_numbers,
 )
 
@@ -477,29 +478,31 @@ def item_relevance_percent(
 
 
 # Sort every report section by the item's labels, in their order: the products a study validates
-# first; then the best relevance_percent among the fragments cited (for herb sections, only
-# fragments naming the product) as displayed, i.e. rounded; then the item useful for more
-# conditions (herb sections carry BENEFIT_COUNT). Ties go to the summed relevance of those distinct
-# fragments, then to original position. The warnings section is alphabetical instead.
+# first; then those with more studies on their "validated by" line; then the best relevance_percent
+# among the fragments cited (for herb sections, only fragments naming the product) as displayed,
+# i.e. rounded; then the item useful for more conditions (herb sections carry BENEFIT_COUNT). Ties
+# go to the summed relevance of those distinct fragments, then to original position. The warnings
+# section is alphabetical instead.
 def sort_sections_by_relevance(
     sections: dict[str, list[dict[str, Any]]],
     evidence: dict[str, dict[str, Any]],
     product_fragments: Mapping[str, frozenset[str]] | None = None,
     studies: StudyReport | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
-    """Order sections by validation, relevance and use count; warnings alphabetically."""
+    """Order sections by validation, studies, relevance and use count; warnings alphabetically."""
 
     def sort_key(
         pair: tuple[int, dict[str, Any]],
         section: str,
         fragments: Mapping[str, frozenset[str]] | None,
-    ) -> tuple[bool, float, int, float, int]:
+    ) -> tuple[bool, int, float, int, float, int]:
         index, item = pair
         found = item_studies(studies, section, item)
         relevances = _cited_relevances(item, evidence, product_fragment_ids(item, fragments))
         shown_relevance = round(max(relevances.values())) if relevances else float("-inf")
         return (
             not (found and found.validated),
+            -(len(found.supporting) if found else 0),
             -shown_relevance,
             -(item.get(BENEFIT_COUNT) or 0),
             -sum(relevances.values()),
@@ -1361,7 +1364,7 @@ def create_pdf(
     # Under a validated product, the studies that support it, each number linked to its entry in
     # the bibliography.
     def study_line(found: RecommendationStudies | None, anchor: str) -> str:
-        for finding in found.findings if found else ():
+        for finding in supporting_findings(found):
             study_targets.setdefault(finding.article.key, anchor)
         numbers = supporting_numbers(found, study_numbers)
         if not numbers:
@@ -1495,8 +1498,8 @@ def create_pdf(
                     styles["NaturalBibliography"],
                 )
             )
-        # Every study found, after the internal sources: what it says about each product, and
-        # its links.
+        # The supporting studies, after the internal sources: what each says about the products
+        # it supports, and its links.
         for number, reference in enumerate(study_references, start=len(references) + 1):
             lines = [f"<b>{number} -</b> {escape(study_label(reference.article))}"]
             for product, finding in reference.verdicts:

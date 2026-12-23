@@ -157,6 +157,23 @@
       "last_seen": "2026-12-22T15:30:00.000Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "mypy: Argument to \"record_error\" / \"run_progress\" has incompatible type Literal[..., 'warnings']",
+      "file": "src/scripts/build_knowledge.py",
+      "root_cause": "The pool's warnings job was added to JOB_LEVELS, which --level used as its choices; it is run as --level safety --caution, so --level warnings would have fallen through to build_facts",
+      "fix": "--level choices are (*LEVEL_ORDER, FORMULA_LEVEL); record_failure and notify_interrupted take Level | Literal['formula']",
+      "tags": [
+        "mypy",
+        "learning-jobs",
+        "warnings"
+      ],
+      "status": "confirmed",
+      "id": "bug-911",
+      "timestamp": "2026-12-23T09:00:00.000Z",
+      "last_seen": "2026-12-23T09:00:00.000Z",
+      "occurrences": 1,
+      "related_bugs": []
     }
   ],
   "applied_observations": {

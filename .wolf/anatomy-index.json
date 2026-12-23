@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-22T22:50:13.259Z",
+    "lastScanned": "2026-12-23T09:00:34.398Z",
     "fileCount": 1395,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "9355d24ecd2794652ad1bd5477649dc165268df36f950423b8b75d00243501aa",
-    "storeUpdatedAt": "2026-12-22T22:50:13.274Z",
-    "rootHash": "117039ab632be041"
+    "renderedHash": "393f410aeb332a040aff63c9e0cae566d2392b9d40f7deb88b4d714ccc221d5d",
+    "storeUpdatedAt": "2026-12-23T09:00:34.459Z",
+    "rootHash": "9bf85efae178f667"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -691,194 +691,194 @@
     },
     "src/backend/reporting/pdf.py": {
       "description": "Readable Romanian PDF report with source references next to each claim.",
-      "tokens": 16672,
-      "hash": "3f425a92df9c47d4",
-      "size": 58782,
-      "mtimeMs": 1797952272664.4558,
-      "updatedAt": "2026-12-22T15:11:12.916Z",
+      "tokens": 16721,
+      "hash": "22c9e4ad042afcbd",
+      "size": 58953,
+      "mtimeMs": 1798014638922.7961,
+      "updatedAt": "2026-12-23T08:30:39.782Z",
       "source": "hook",
       "symbols": [
         {
           "name": "section_presentation",
           "kind": "fn",
-          "startLine": 60,
-          "endLine": 92,
+          "startLine": 61,
+          "endLine": 93,
           "tokens": 444
         },
         {
           "name": "_register_fonts",
           "kind": "fn",
-          "startLine": 93,
-          "endLine": 111,
+          "startLine": 94,
+          "endLine": 112,
           "tokens": 233
         },
         {
           "name": "_draw_footer",
           "kind": "fn",
-          "startLine": 112,
-          "endLine": 121,
+          "startLine": 113,
+          "endLine": 122,
           "tokens": 125
         },
         {
           "name": "_draw_botanical_motif",
           "kind": "fn",
-          "startLine": 122,
-          "endLine": 180,
+          "startLine": 123,
+          "endLine": 181,
           "tokens": 573
         },
         {
           "name": "_first_page",
           "kind": "fn",
-          "startLine": 181,
-          "endLine": 205,
+          "startLine": 182,
+          "endLine": 206,
           "tokens": 250
         },
         {
           "name": "_later_page",
           "kind": "fn",
-          "startLine": 206,
-          "endLine": 215,
+          "startLine": 207,
+          "endLine": 216,
           "tokens": 107
         },
         {
           "name": "BookmarkedParagraph",
           "kind": "class",
-          "startLine": 216,
-          "endLine": 230,
+          "startLine": 217,
+          "endLine": 231,
           "tokens": 112
         },
         {
           "name": "CoverPanel",
           "kind": "class",
-          "startLine": 231,
-          "endLine": 293,
+          "startLine": 232,
+          "endLine": 294,
           "tokens": 682
         },
         {
           "name": "RoundedSection",
           "kind": "class",
-          "startLine": 294,
-          "endLine": 418,
+          "startLine": 295,
+          "endLine": 419,
           "tokens": 1527
         },
         {
           "name": "NatureReportDocTemplate",
           "kind": "class",
-          "startLine": 419,
-          "endLine": 432,
+          "startLine": 420,
+          "endLine": 433,
           "tokens": 161
         },
         {
           "name": "build_reference_index",
           "kind": "fn",
-          "startLine": 433,
-          "endLine": 451,
+          "startLine": 434,
+          "endLine": 452,
           "tokens": 211
         },
         {
           "name": "_cited_relevances",
           "kind": "fn",
-          "startLine": 452,
-          "endLine": 466,
+          "startLine": 453,
+          "endLine": 467,
           "tokens": 146
         },
         {
           "name": "item_relevance_percent",
           "kind": "fn",
-          "startLine": 467,
-          "endLine": 483,
-          "tokens": 255
+          "startLine": 468,
+          "endLine": 485,
+          "tokens": 272
         },
         {
           "name": "sort_sections_by_relevance",
           "kind": "fn",
-          "startLine": 484,
-          "endLine": 522,
-          "tokens": 459
+          "startLine": 486,
+          "endLine": 525,
+          "tokens": 479
         },
         {
           "name": "nutrition_display_groups",
           "kind": "fn",
-          "startLine": 523,
-          "endLine": 614,
+          "startLine": 526,
+          "endLine": 617,
           "tokens": 1025
         },
         {
           "name": "bibliography_label",
           "kind": "fn",
-          "startLine": 615,
-          "endLine": 990,
+          "startLine": 618,
+          "endLine": 993,
           "tokens": 3201
         },
         {
           "name": "_restore_romanian_diacritics",
           "kind": "fn",
-          "startLine": 991,
-          "endLine": 1011,
+          "startLine": 994,
+          "endLine": 1014,
           "tokens": 232
         },
         {
           "name": "_join_romanian",
           "kind": "fn",
-          "startLine": 1012,
-          "endLine": 1022,
+          "startLine": 1015,
+          "endLine": 1025,
           "tokens": 166
         },
         {
           "name": "condition_names_for",
           "kind": "fn",
-          "startLine": 1023,
-          "endLine": 1039,
+          "startLine": 1026,
+          "endLine": 1042,
           "tokens": 201
         },
         {
           "name": "report_title",
           "kind": "fn",
-          "startLine": 1040,
-          "endLine": 1055,
+          "startLine": 1043,
+          "endLine": 1058,
           "tokens": 216
         },
         {
           "name": "format_recommendation",
           "kind": "fn",
-          "startLine": 1056,
-          "endLine": 1094,
+          "startLine": 1059,
+          "endLine": 1097,
           "tokens": 484
         },
         {
           "name": "_chip",
           "kind": "fn",
-          "startLine": 1095,
-          "endLine": 1102,
+          "startLine": 1098,
+          "endLine": 1105,
           "tokens": 90
         },
         {
           "name": "_compress_reference_numbers",
           "kind": "fn",
-          "startLine": 1103,
-          "endLine": 1118,
+          "startLine": 1106,
+          "endLine": 1121,
           "tokens": 165
         },
         {
           "name": "_section_heading",
           "kind": "fn",
-          "startLine": 1119,
-          "endLine": 1136,
+          "startLine": 1122,
+          "endLine": 1139,
           "tokens": 195
         },
         {
           "name": "generation_summary_lines",
           "kind": "fn",
-          "startLine": 1137,
-          "endLine": 1161,
+          "startLine": 1140,
+          "endLine": 1164,
           "tokens": 248
         },
         {
           "name": "create_pdf",
           "kind": "fn",
-          "startLine": 1162,
-          "endLine": 1561,
-          "tokens": 4276
+          "startLine": 1165,
+          "endLine": 1564,
+          "tokens": 4280
         }
       ]
     },
@@ -16106,166 +16106,166 @@
     },
     "src/scripts/build_knowledge.py": {
       "description": "Build the learning levels (plan 2026-11-27): every level of core.learning, and the search",
-      "tokens": 20523,
-      "hash": "10afeb55fab4b6c8",
-      "size": 71839,
-      "mtimeMs": 1797799727307.8035,
-      "updatedAt": "2026-12-20T20:48:48.147Z",
+      "tokens": 20933,
+      "hash": "aaf8eb6f22d076b0",
+      "size": 73274,
+      "mtimeMs": 1798016433453.7544,
+      "updatedAt": "2026-12-23T09:00:34.387Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_Slot",
           "kind": "class",
-          "startLine": 151,
-          "endLine": 180,
+          "startLine": 152,
+          "endLine": 181,
           "tokens": 301
         },
         {
           "name": "FactsBuild",
           "kind": "class",
-          "startLine": 181,
-          "endLine": 584,
+          "startLine": 182,
+          "endLine": 585,
           "tokens": 5336
         },
         {
           "name": "_review_entry",
           "kind": "fn",
-          "startLine": 585,
-          "endLine": 605,
+          "startLine": 586,
+          "endLine": 606,
           "tokens": 367
         },
         {
           "name": "embed_items",
           "kind": "fn",
-          "startLine": 606,
-          "endLine": 668,
-          "tokens": 791
+          "startLine": 607,
+          "endLine": 669,
+          "tokens": 792
         },
         {
           "name": "embed_terms",
           "kind": "fn",
-          "startLine": 669,
-          "endLine": 707,
+          "startLine": 670,
+          "endLine": 708,
           "tokens": 496
         },
         {
           "name": "RunTerms",
           "kind": "class",
-          "startLine": 708,
-          "endLine": 719,
+          "startLine": 709,
+          "endLine": 720,
           "tokens": 147
         },
         {
           "name": "run_terms",
           "kind": "fn",
-          "startLine": 720,
-          "endLine": 762,
+          "startLine": 721,
+          "endLine": 763,
           "tokens": 456
         },
         {
           "name": "ClosedQuestions",
           "kind": "class",
-          "startLine": 763,
-          "endLine": 816,
+          "startLine": 764,
+          "endLine": 817,
           "tokens": 659
         },
         {
           "name": "typed_names",
           "kind": "fn",
-          "startLine": 817,
-          "endLine": 850,
+          "startLine": 818,
+          "endLine": 851,
           "tokens": 421
         },
         {
           "name": "run_edges",
           "kind": "fn",
-          "startLine": 851,
-          "endLine": 881,
+          "startLine": 852,
+          "endLine": 882,
           "tokens": 427
         },
         {
           "name": "consolidate_run",
           "kind": "fn",
-          "startLine": 882,
-          "endLine": 994,
+          "startLine": 883,
+          "endLine": 995,
           "tokens": 1319
         },
         {
           "name": "sample_fragments",
           "kind": "fn",
-          "startLine": 995,
-          "endLine": 1004,
+          "startLine": 996,
+          "endLine": 1005,
           "tokens": 84
         },
         {
           "name": "_lines",
           "kind": "fn",
-          "startLine": 1005,
-          "endLine": 1010,
+          "startLine": 1006,
+          "endLine": 1011,
           "tokens": 86
         },
         {
           "name": "write_review",
           "kind": "fn",
-          "startLine": 1011,
-          "endLine": 1093,
+          "startLine": 1012,
+          "endLine": 1094,
           "tokens": 985
         },
         {
           "name": "removal_refusal",
           "kind": "fn",
-          "startLine": 1094,
-          "endLine": 1102,
+          "startLine": 1095,
+          "endLine": 1103,
           "tokens": 120
         },
         {
           "name": "build_facts",
           "kind": "fn",
-          "startLine": 1103,
-          "endLine": 1279,
+          "startLine": 1104,
+          "endLine": 1280,
           "tokens": 1976
         },
         {
           "name": "parse_args",
           "kind": "fn",
-          "startLine": 1280,
-          "endLine": 1343,
-          "tokens": 724
+          "startLine": 1281,
+          "endLine": 1344,
+          "tokens": 732
         },
         {
           "name": "notify_finished",
           "kind": "fn",
-          "startLine": 1344,
-          "endLine": 1380,
-          "tokens": 434
+          "startLine": 1345,
+          "endLine": 1381,
+          "tokens": 432
         },
         {
           "name": "record_failure",
           "kind": "fn",
-          "startLine": 1381,
-          "endLine": 1399,
-          "tokens": 259
+          "startLine": 1382,
+          "endLine": 1403,
+          "tokens": 269
         },
         {
           "name": "notify_interrupted",
           "kind": "fn",
-          "startLine": 1400,
-          "endLine": 1438,
-          "tokens": 386
+          "startLine": 1404,
+          "endLine": 1442,
+          "tokens": 393
         },
         {
           "name": "analyze_index_level",
           "kind": "fn",
-          "startLine": 1439,
-          "endLine": 1454,
-          "tokens": 162
+          "startLine": 1443,
+          "endLine": 1458,
+          "tokens": 163
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 1455,
-          "endLine": 1679,
-          "tokens": 2910
+          "startLine": 1459,
+          "endLine": 1671,
+          "tokens": 2817
         }
       ]
     },
@@ -25818,11 +25818,11 @@
     },
     "src/backend/reporting/studies.py": {
       "description": "The study check as the PDF and the chat show it: under a validated product only a line naming",
-      "tokens": 1151,
-      "hash": "62296f2e148e56f7",
-      "size": 4026,
-      "mtimeMs": 1797956403293.3875,
-      "updatedAt": "2026-12-22T16:20:03.531Z",
+      "tokens": 1258,
+      "hash": "91def900e20d99a3",
+      "size": 4402,
+      "mtimeMs": 1798014623655.9639,
+      "updatedAt": "2026-12-23T08:30:24.693Z",
       "source": "hook",
       "symbols": [
         {
@@ -25836,42 +25836,49 @@
           "name": "item_studies",
           "kind": "fn",
           "startLine": 27,
-          "endLine": 35,
-          "tokens": 123
+          "endLine": 36,
+          "tokens": 150
         },
         {
           "name": "study_reference_index",
           "kind": "fn",
-          "startLine": 36,
-          "endLine": 63,
-          "tokens": 393
+          "startLine": 37,
+          "endLine": 64,
+          "tokens": 388
+        },
+        {
+          "name": "supporting_findings",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 71,
+          "tokens": 83
         },
         {
           "name": "supporting_numbers",
           "kind": "fn",
-          "startLine": 64,
-          "endLine": 69,
+          "startLine": 72,
+          "endLine": 77,
           "tokens": 58
         },
         {
           "name": "study_label",
           "kind": "fn",
-          "startLine": 70,
-          "endLine": 77,
+          "startLine": 78,
+          "endLine": 85,
           "tokens": 106
         },
         {
           "name": "_ema_mark",
           "kind": "fn",
-          "startLine": 78,
-          "endLine": 86,
+          "startLine": 86,
+          "endLine": 94,
           "tokens": 104
         },
         {
           "name": "study_verdict_label",
           "kind": "fn",
-          "startLine": 87,
-          "endLine": 96,
+          "startLine": 95,
+          "endLine": 104,
           "tokens": 115
         }
       ]

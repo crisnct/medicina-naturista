@@ -30,6 +30,7 @@ def item_studies(
     return studies.for_item(section, item["text"]) if studies is not None else None
 
 
+# Only the studies a "validated by" line names are listed, each with the products it supports.
 # Articles continue the numbering of the internal sources, in the order the report shows their
 # recommendations. An article cited by several is listed once; the same verdict for a product in
 # both uses is written once.
@@ -46,7 +47,7 @@ def study_reference_index(
             found = item_studies(studies, section, item)
             # A label the model wrote as a quotation keeps no ">" in the bibliography.
             product = split_recommendation(item["text"])[0].lstrip("> ")
-            for finding in found.findings if found else ():
+            for finding in supporting_findings(found):
                 article_id = finding.article.key
                 if article_id not in numbers:
                     numbers[article_id] = first_number + len(articles)
@@ -58,6 +59,13 @@ def study_reference_index(
         StudyReference(article, tuple(entries.values()))
         for article, entries in zip(articles, verdicts, strict=True)
     ]
+
+
+# The findings of the studies that validate a recommendation.
+def supporting_findings(found: RecommendationStudies | None) -> list[StudyFinding]:
+    if not found:
+        return []
+    return [finding for finding in found.findings if finding.article.key in found.supporting]
 
 
 # The bibliography numbers of the studies that validate a recommendation.
