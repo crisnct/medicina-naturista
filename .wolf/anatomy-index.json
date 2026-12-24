@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-23T13:30:09.948Z",
-    "fileCount": 1404,
+    "lastScanned": "2026-12-24T15:14:03.118Z",
+    "fileCount": 1406,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "043e8d1c765f1cfc9b049422ede40e2edecafb606eb0b68fa5a2e1a05e2089b8",
-    "storeUpdatedAt": "2026-12-23T13:30:10.022Z",
-    "rootHash": "1b6758f7d16420f4"
+    "renderedHash": "4b44ea4f196de067a3466bab02c1f77d5aed1ca55ee02a7482615676ea0b3e0e",
+    "storeUpdatedAt": "2026-12-24T15:14:03.180Z",
+    "rootHash": "ed7f6b64386098fe"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -170,11 +170,11 @@
     },
     "src/frontend/styles.css": {
       "description": "Styles: 85 rules, 22 vars",
-      "tokens": 24747,
-      "hash": "2447e85b26f0ee40",
-      "size": 86613,
-      "mtimeMs": 1798029634029.5295,
-      "updatedAt": "2026-12-23T12:40:34.878Z",
+      "tokens": 24771,
+      "hash": "1dcaf0784b4ee4d1",
+      "size": 86698,
+      "mtimeMs": 1798124251629.514,
+      "updatedAt": "2026-12-24T14:57:32.429Z",
       "source": "hook"
     },
     "src/backend/core/texts.py": {
@@ -980,28 +980,28 @@
     },
     "src/backend/resources/texts.ro.toml": {
       "description": "Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română.",
-      "tokens": 38386,
-      "hash": "4f2eb7ca4d19c953",
-      "size": 147944,
-      "mtimeMs": 1798031668927.5974,
-      "updatedAt": "2026-12-23T13:14:29.176Z",
+      "tokens": 38419,
+      "hash": "124909c1d1556d6d",
+      "size": 148072,
+      "mtimeMs": 1798124175923.0564,
+      "updatedAt": "2026-12-24T14:56:16.529Z",
       "source": "hook"
     },
     "src/frontend/components/Composer.tsx": {
       "description": "MAX_CHAT_CHARS — renders form",
-      "tokens": 1431,
-      "hash": "3ff8ba62c7b5340c",
-      "size": 5010,
-      "mtimeMs": 1797853228646.3037,
-      "updatedAt": "2026-12-21T11:40:28.877Z",
+      "tokens": 1466,
+      "hash": "9c879dee38eb847b",
+      "size": 5133,
+      "mtimeMs": 1798124177659.8335,
+      "updatedAt": "2026-12-24T14:56:17.906Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Composer",
           "kind": "fn",
           "startLine": 6,
-          "endLine": 104,
-          "tokens": 1388
+          "endLine": 105,
+          "tokens": 1423
         }
       ]
     },
@@ -1258,11 +1258,11 @@
     },
     "src/backend/core/conversation.py": {
       "description": "Conversation orchestration, independent of FastAPI and frontend modules.",
-      "tokens": 36767,
-      "hash": "db5fdf336a37f41b",
-      "size": 128697,
-      "mtimeMs": 1798031834229.7114,
-      "updatedAt": "2026-12-23T13:17:15.087Z",
+      "tokens": 36776,
+      "hash": "bcc5e64210d8b801",
+      "size": 128729,
+      "mtimeMs": 1798123636650.032,
+      "updatedAt": "2026-12-24T14:47:17.598Z",
       "source": "hook",
       "symbols": [
         {
@@ -1409,8 +1409,8 @@
           "name": "ConversationService",
           "kind": "class",
           "startLine": 380,
-          "endLine": 2867,
-          "tokens": 32377
+          "endLine": 2868,
+          "tokens": 32386
         }
       ]
     },
@@ -4363,11 +4363,11 @@
     },
     "src/frontend/api/types.ts": {
       "description": "Mirrors the JSON shapes produced by backend/web/main.py and",
-      "tokens": 11916,
-      "hash": "2e92e6f5fcb1be94",
-      "size": 41711,
-      "mtimeMs": 1798029612110.439,
-      "updatedAt": "2026-12-23T12:40:12.362Z",
+      "tokens": 11890,
+      "hash": "42068a4a3b1e1a67",
+      "size": 41621,
+      "mtimeMs": 1798124289079.1155,
+      "updatedAt": "2026-12-24T14:58:09.901Z",
       "source": "hook",
       "symbols": [
         {
@@ -4577,8 +4577,8 @@
           "name": "KnowledgeFragment",
           "kind": "section",
           "startLine": 375,
-          "endLine": 1140,
-          "tokens": 7715
+          "endLine": 1139,
+          "tokens": 7690
         }
       ]
     },
@@ -7930,11 +7930,11 @@
     },
     "src/backend/resources/texts.en.toml": {
       "description": "English application copy. Keys and named parameters match texts.ro.toml exactly.",
-      "tokens": 37489,
-      "hash": "8608e4daf6ca6c70",
-      "size": 140894,
-      "mtimeMs": 1798031669628.6096,
-      "updatedAt": "2026-12-23T13:14:29.877Z",
+      "tokens": 37525,
+      "hash": "302dc28c06c42e35",
+      "size": 141030,
+      "mtimeMs": 1798124176960.1487,
+      "updatedAt": "2026-12-24T14:56:17.204Z",
       "source": "hook"
     },
     "src/backend/migrations/032_bilingual_chunks.sql": {
@@ -32517,11 +32517,11 @@
     },
     "src/backend/ai/prompts/herb_substances_system.md": {
       "description": "Declares or",
-      "tokens": 454,
-      "hash": "208942dbea078fb1",
-      "size": 1814,
-      "mtimeMs": 1797509526377.4097,
-      "updatedAt": "2026-12-17T12:12:06.618Z",
+      "tokens": 542,
+      "hash": "e0f6b3d8d457eb85",
+      "size": 2168,
+      "mtimeMs": 1798124675300.341,
+      "updatedAt": "2026-12-24T15:04:35.551Z",
       "source": "hook"
     },
     "src/backend/ai/prompts/herb_substance_activities_system.md": {
@@ -32999,11 +32999,11 @@
     },
     "src/backend/ai/herb_substance_view.py": {
       "description": "What the chat shows of the published substances run (plan 2026-12-15): the top of the products",
-      "tokens": 7671,
-      "hash": "561f615464f0fef1",
-      "size": 26848,
-      "mtimeMs": 1797862388112.1106,
-      "updatedAt": "2026-12-21T14:13:09.031Z",
+      "tokens": 7538,
+      "hash": "6e57a7da1bea8fb3",
+      "size": 26380,
+      "mtimeMs": 1798124286477.0154,
+      "updatedAt": "2026-12-24T14:58:07.329Z",
       "source": "hook",
       "symbols": [
         {
@@ -33136,42 +33136,42 @@
           "name": "_composition_panel",
           "kind": "fn",
           "startLine": 405,
-          "endLine": 453,
-          "tokens": 533
+          "endLine": 437,
+          "tokens": 399
         },
         {
           "name": "product_composition",
           "kind": "fn",
-          "startLine": 454,
-          "endLine": 472,
+          "startLine": 438,
+          "endLine": 456,
           "tokens": 262
         },
         {
           "name": "substance_knowledge",
           "kind": "fn",
-          "startLine": 473,
-          "endLine": 526,
+          "startLine": 457,
+          "endLine": 510,
           "tokens": 615
         },
         {
           "name": "_substance_card",
           "kind": "fn",
-          "startLine": 527,
-          "endLine": 557,
+          "startLine": 511,
+          "endLine": 541,
           "tokens": 390
         },
         {
           "name": "substance_level_page",
           "kind": "fn",
-          "startLine": 558,
-          "endLine": 619,
+          "startLine": 542,
+          "endLine": 603,
           "tokens": 709
         },
         {
           "name": "dossier_composition",
           "kind": "fn",
-          "startLine": 620,
-          "endLine": 639,
+          "startLine": 604,
+          "endLine": 623,
           "tokens": 190
         }
       ]
@@ -35209,36 +35209,13 @@
       ]
     },
     "src/frontend/components/SubstanceCompositionPanel.tsx": {
-      "description": "number — renders form",
-      "tokens": 855,
-      "hash": "26b4ea681930fcf1",
-      "size": 2992,
-      "mtimeMs": 1797800613790.563,
-      "updatedAt": "2026-12-20T21:03:34.044Z",
-      "source": "hook",
-      "symbols": [
-        {
-          "name": "number",
-          "kind": "fn",
-          "startLine": 6,
-          "endLine": 8,
-          "tokens": 39
-        },
-        {
-          "name": "plain",
-          "kind": "fn",
-          "startLine": 9,
-          "endLine": 12,
-          "tokens": 75
-        },
-        {
-          "name": "SubstanceCompositionPanel",
-          "kind": "fn",
-          "startLine": 13,
-          "endLine": 59,
-          "tokens": 680
-        }
-      ]
+      "description": "The substances' composition of a product, laid out like the other levels' panels (KnowledgeLevelPane",
+      "tokens": 354,
+      "hash": "a32399dfc2aa53a8",
+      "size": 1238,
+      "mtimeMs": 1798124291682.8398,
+      "updatedAt": "2026-12-24T14:58:12.488Z",
+      "source": "hook"
     },
     "src/frontend/components/SubstanceLevelPanel.tsx": {
       "description": "A newer publication means the panel's run is gone: it stops and asks for the question again.",
@@ -46769,6 +46746,70 @@
       "mtimeMs": 1798029744103.089,
       "updatedAt": "2026-12-23T12:42:24.908Z",
       "source": "hook"
+    },
+    "aiWork/duke-cantitati/probe_duke.py": {
+      "description": "Measures what Dr. Duke's archive could give the substances level: catalog coverage by Latin",
+      "tokens": 2187,
+      "hash": "27cf5b0acdd86696",
+      "size": 7657,
+      "mtimeMs": 1798125195128.8027,
+      "updatedAt": "2026-12-24T15:13:15.959Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "binomial",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 35,
+          "tokens": 48
+        },
+        {
+          "name": "chem_key",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 42,
+          "tokens": 64
+        },
+        {
+          "name": "number",
+          "kind": "fn",
+          "startLine": 43,
+          "endLine": 196,
+          "tokens": 1782
+        }
+      ]
+    },
+    "aiWork/duke-cantitati/probe_detalii.py": {
+      "description": "Looks at the outliers, the name matching and the activity filter of Dr. Duke's rows.",
+      "tokens": 1687,
+      "hash": "74b3fe91a3840c1e",
+      "size": 5904,
+      "mtimeMs": 1798125242303.8164,
+      "updatedAt": "2026-12-24T15:14:03.115Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "binomial",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 35,
+          "tokens": 48
+        },
+        {
+          "name": "chem_key",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 39,
+          "tokens": 23
+        },
+        {
+          "name": "number",
+          "kind": "fn",
+          "startLine": 40,
+          "endLine": 143,
+          "tokens": 1342
+        }
+      ]
     }
   },
   "preamble": [

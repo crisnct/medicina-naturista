@@ -495,9 +495,8 @@ export interface SubstanceCompositionMessage extends MessageIdentity {
   role: "assistant";
   title: string;
   note: string;
-  // The activities some substance has, for the filter (empty outside the full source scope).
-  activities: { key: string; label: string; count: number }[];
-  items: { text: string; activities: string; activityKeys: string[] }[];
+  // `text` starts with `name`; a message from before the field has no name.
+  items: { name?: string; text: string; activities: string }[];
 }
 
 // The substances level as a whole: its substances are paged through /api/substances, from the run named here.

@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-23T13:30:09.948Z
-> Files: 1404 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-24T15:14:03.118Z
+> Files: 1406 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -604,6 +604,11 @@
 - `facts_nodes.py` — Read-only probe for the plan "Detalii despre <substanta>": on which nodes of the published facts' (~1209 tok)
 - `probe.py` — Read-only probe for the plan "Detalii despre <substanta>": what the database holds about one (~2480 tok)
 - `sheet.py` — Prints the sheet "Detalii despre <substanta>" as the chat builds it, for the given names, and the (~808 tok)
+
+## aiWork/duke-cantitati/
+
+- `probe_detalii.py` — Looks at the outliers, the name matching and the activity filter of Dr. Duke's rows. (~1687 tok)
+- `probe_duke.py` — Measures what Dr. Duke's archive could give the substances level: catalog coverage by Latin (~2187 tok)
 
 ## aiWork/e10b-rules/
 
@@ -1421,7 +1426,7 @@
 - `herb_safety_validation.py` — Prompt paths and the warnings schema still shared with the association classification. (~871 tok)
 - `herb_safety.py` — Read published safety messages (the model's and the documentary source's); consultation never (~2726 tok)
 - `herb_substance_repository.py` — The substances' storage (migration 095): the cache of the model's answers, the tables of a run (~5868 tok)
-- `herb_substance_view.py` — What the chat shows of the published substances run (plan 2026-12-15): the top of the products (~7671 tok)
+- `herb_substance_view.py` — What the chat shows of the published substances run (plan 2026-12-15): the top of the products (~7538 tok)
 - `herb_substances.py` — The substances level of the learning: the bioactive substances a model names for a catalog (~7602 tok)
 - `herbs.py` — PostgreSQL plants/products and the strict parser for offline botanical sources. (~3818 tok)
 - `index_constants.py` — Shared compatibility constants for index creation and reading. (~161 tok)
@@ -1525,7 +1530,7 @@
 - `herb_safety_system.md` — Warnings and interactions supported by the source (~1585 tok)
 - `herb_safety_transport.md` — Raspuns exclusiv pentru atentionari (~170 tok)
 - `herb_substance_activities_system.md` (~345 tok)
-- `herb_substances_system.md` — Declares or (~454 tok)
+- `herb_substances_system.md` — Declares or (~542 tok)
 - `knowledge_l1_system.md` (~1634 tok)
 - `knowledge_l2_system.md` (~460 tok)
 - `knowledge_l3_system_en.md` (~495 tok)
@@ -1575,7 +1580,7 @@
 - `admin_notices.py` — Messages the application writes for the admin on its own initiative (plan 2026-11-27, 8.3). (~1557 tok)
 - `consent.py` — Version of the terms and privacy text the consent screen shows, and the proof of each consent. (~185 tok)
 - `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~10685 tok)
-- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~36767 tok)
+- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~36776 tok)
 - `errors.py` — Stable, non-sensitive application failures translated at the HTTP boundary. (~379 tok)
 - `excerpts.py` — The excerpt of a fragment shown outside the full source scope (plan 2026-12-13, A2). (~1995 tok)
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
@@ -1703,8 +1708,8 @@
 ## src/backend/resources/
 
 - `knowledge_node_kinds.ro.txt` — What the names the catalog does not hold are in the graph of level 3 (plan 2026-12-14, 4.1): (~2055 tok)
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~37489 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~38386 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~37525 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~38419 tok)
 
 ## src/backend/web/
 
@@ -1721,7 +1726,7 @@
 - `index.html` — __APP_TITLE__ (~135 tok)
 - `main.tsx` — queryClient (~462 tok)
 - `setupTests.ts` — Declares __APP_TEST_TEXTS__ (~216 tok)
-- `styles.css` — Styles: 85 rules, 22 vars (~24747 tok)
+- `styles.css` — Styles: 85 rules, 22 vars (~24771 tok)
 - `vite.config.ts` — / <reference types="vitest/config" /> (~1210 tok)
 - `zz_tmp_app.test.tsx` — node (~996 tok)
 
@@ -1729,7 +1734,7 @@
 
 - `client.test.ts` — Declares lockRequest (~1287 tok)
 - `client.ts` — API routes: GET (1 endpoints) (~8393 tok)
-- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~11916 tok)
+- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~11890 tok)
 
 ## src/frontend/components/
 
@@ -1740,7 +1745,7 @@
 - `CategoryFilterPanel.tsx` — SIGNAL_OPTIONS (~2502 tok)
 - `ChatHistory.tsx` — ChatHistory (~966 tok)
 - `ChemblControl.tsx` — KEY (~1362 tok)
-- `Composer.tsx` — MAX_CHAT_CHARS — renders form (~1431 tok)
+- `Composer.tsx` — MAX_CHAT_CHARS — renders form (~1466 tok)
 - `FirstVisitNotice.tsx` — MEDICAL_POINTS — renders modal (~1946 tok)
 - `FragmentsPanel.test.tsx` (~310 tok)
 - `FragmentsPanel.tsx` — CONDITION_OPTIONS (~4410 tok)
@@ -1783,7 +1788,7 @@
 - `SourcesForm.tsx` — SOURCES_KEY (~4859 tok)
 - `SourcesProgress.tsx` — STEPS (~5164 tok)
 - `StudyCacheControl.tsx` — cacheKey (~1605 tok)
-- `SubstanceCompositionPanel.tsx` — number — renders form (~855 tok)
+- `SubstanceCompositionPanel.tsx` — The substances' composition of a product, laid out like the other levels' panels (KnowledgeLevelPane (~354 tok)
 - `SubstanceLevelPanel.tsx` — A newer publication means the panel's run is gone: it stops and asks for the question again. (~1512 tok)
 - `SubstanceMicrobePanel.tsx` — The microbes' panel (the microorganisms of the bioactive substances), the administrator's: the (~2326 tok)
 - `TypingIndicator.tsx` — A slow status ring and elapsed time while retrieval or report generation is pending. (~466 tok)

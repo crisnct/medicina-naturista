@@ -1456,13 +1456,14 @@ class ConversationService:
                 tr("conversation.microbe_top_available", count=len(entries), requested=count)
             )
         for position, entry in enumerate(entries, 1):
-            label = entry["name_ro"] or entry["name_en"]
-            if entry["name_en"] and entry["name_en"].casefold() != label.casefold():
+            name = entry["name_ro"] or entry["name_en"]
+            label = f"**{name[:1].upper() + name[1:]}**"
+            if entry["name_en"] and entry["name_en"].casefold() != name.casefold():
                 label = f"{label} ({entry['name_en']})"
             lines.append(
                 self._scored_line(
                     position,
-                    label[:1].upper() + label[1:],
+                    label,
                     entry["score"],
                     entry["articles"],
                     entry["ref"],

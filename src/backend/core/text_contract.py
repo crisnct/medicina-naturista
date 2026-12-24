@@ -100,6 +100,8 @@ TEXT_PARAMETERS: dict[str, tuple[str, ...]] = {
     "interface.composer_question_label": (),
     "interface.example_garlic_label": (),
     "interface.example_garlic_query": (),
+    "interface.example_mint_composition_label": (),
+    "interface.example_mint_composition_query": (),
     "interface.example_knowledge_label": (),
     "interface.example_knowledge_query": (),
     "interface.example_knowledge_herb_label": (),

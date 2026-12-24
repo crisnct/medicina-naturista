@@ -8145,3 +8145,36 @@ description: chronological action log per session, consolidated weekly
 | 15:30 | Edited src/scripts/knowledge_microbes_build.py | modified submit() | ~408 |
 <!-- session:ZjM1MjBmNmYtZGZjMS00NDQ4LWJlMjItYjE4NmRiMTdjN2Vl -->
 | 2026-12-23T13:35:01.788Z | Pair evidence phase: each source has its own threads, so Europe PMC no longer runs at ClinicalTrials.gov's pace (total time unchanged; user keeps the trials rate at 1/s). Not deployed. | src/scripts/knowledge_microbes_build.py, .wolf/agent-memory/l9_pubmed_evidence.md | ruff and mypy pass, offline pacing check passes, no tests run |
+| 16:52 | Session end: 3 writes across 1 files (knowledge_microbes_build.py) | 4 reads | ~5881 tok |
+
+## Session: 2026-12-24 16:46
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 16:47 | Edited src/backend/core/conversation.py | modified casefold() | ~106 |
+| 16:55 | Edited src/backend/ai/herb_substance_view.py | 6→8 lines | ~102 |
+| 16:55 | Edited src/frontend/api/types.ts | 2→3 lines | ~48 |
+| 16:55 | Edited src/frontend/components/SubstanceCompositionPanel.tsx | 1→3 lines | ~55 |
+| 16:56 | Edited src/backend/resources/texts.ro.toml | 2→4 lines | ~46 |
+| 16:56 | Edited src/backend/resources/texts.en.toml | 2→4 lines | ~50 |
+| 16:56 | Edited src/frontend/components/Composer.tsx | 2→3 lines | ~65 |
+<!-- session:Mjk2YTE3MTEtNGUyNy00ZmVlLTk1NTQtYzBlYTk4OWU0NzVj -->
+| 2026-12-24T14:56:54.943Z | Bold substance names (microbe substance list, substances-level product composition panel); new quick suggestion 'Ce contine menta' (ro/en keys) | src/backend/core/conversation.py,src/backend/ai/herb_substance_view.py,src/frontend/components/SubstanceCompositionPanel.tsx,src/frontend/api/types.ts,src/frontend/components/Composer.tsx,src/backend/resources/texts.ro.toml,src/backend/resources/texts.en.toml | ruff, mypy, tsc pass; no tests run; not deployed (rebuild needed) |
+| 16:57 | Edited src/backend/ai/herb_substance_view.py | 4→7 lines | ~123 |
+| 16:57 | Edited src/backend/ai/herb_substance_view.py | _name() → zip() | ~170 |
+| 16:57 | Edited src/frontend/components/SubstanceCompositionPanel.tsx | 6→8 lines | ~133 |
+| 16:57 | Edited src/frontend/styles.css | CSS: list-style, margin, padding-left | ~40 |
+| 16:58 | Edited src/backend/ai/herb_substance_view.py | removed 13 lines | ~22 |
+| 16:58 | Edited src/backend/ai/herb_substance_view.py | removed 9 lines | ~16 |
+| 16:58 | Edited src/backend/ai/herb_substance_view.py | 6→3 lines | ~44 |
+| 16:58 | Edited src/frontend/api/types.ts | 5→3 lines | ~41 |
+| 16:58 | Created src/frontend/components/SubstanceCompositionPanel.tsx | — | ~354 |
+<!-- session:Mjk2YTE3MTEtNGUyNy00ZmVlLTk1NTQtYzBlYTk4OWU0NzVj -->
+| 2026-12-24T14:58:30.839Z | Substances-level product panel: bullet points, capitalized bold names, activity and search filters removed | src/backend/ai/herb_substance_view.py,src/frontend/components/SubstanceCompositionPanel.tsx,src/frontend/api/types.ts,src/frontend/styles.css | ruff, mypy, tsc pass; no tests run; not deployed (rebuild needed, new text keys) |
+| 17:04 | Edited src/backend/ai/prompts/herb_substances_system.md | 1→2 lines | ~98 |
+| 17:04 | Edited src/backend/ai/prompts/herb_substances_system.md | inline fix | ~78 |
+| 17:04 | Edited src/backend/ai/prompts/herb_substances_system.md | 2→2 lines | ~99 |
+| 17:12 | Created aiWork/duke-cantitati/probe_duke.py | — | ~1960 |
+| 17:13 | Edited aiWork/duke-cantitati/probe_duke.py | modified items() | ~57 |
+| 17:13 | Edited aiWork/duke-cantitati/probe_duke.py | modified print() | ~286 |
+| 17:14 | Created aiWork/duke-cantitati/probe_detalii.py | — | ~1687 |

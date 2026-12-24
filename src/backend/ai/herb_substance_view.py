@@ -407,43 +407,27 @@ def _composition_panel(
 ) -> dict[str, Any]:
     rows = composition(connection, run_id, herb_id)
     grades = _grades(connection)
-    # The activity filter lists only the activities some substance of the product has (none
-    # outside the full source scope, where no activity is shown).
-    held = {
-        str(entry["activity"]): sum(
-            1
-            for row in rows
-            if any(item["activity"] == entry["activity"] for item in row.activities)
-        )
-        for row in rows
-        for entry in row.activities
-    }
+    # The panel lists each name with a capital first letter.
+    names = [_name(row.name_ro, row.name_en) for row in rows]
+    names = [found[:1].upper() + found[1:] for found in names]
     return {
         "kind": "substance_composition",
         "role": "assistant",
         "title": tr("conversation.substance_level_product_panel_title", name=name),
         "note": _composition_note(),
-        "activities": []
-        if restricted()
-        else [
-            {"key": key, "label": activity_text(key), "count": held[key]}
-            for key in ACTIVITY_LABELS
-            if key in held
-        ],
         "items": [
             {
+                # The panel shows the name in bold at the start of the line.
+                "name": shown,
                 "text": tr(
                     "conversation.substance_level_item",
-                    name=_name(row.name_ro, row.name_en),
+                    name=shown,
                     part=part_text(row.part),
                     amount=range_text(row.percent_min, row.percent_max),
                 ),
                 "activities": _activities_text(row.key, row.activities, grades),
-                "activityKeys": []
-                if restricted()
-                else [str(entry["activity"]) for entry in row.activities],
             }
-            for row in rows
+            for shown, row in zip(names, rows, strict=True)
         ],
     }
 
