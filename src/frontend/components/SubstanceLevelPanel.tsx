@@ -18,11 +18,14 @@ function isTerminal(error: unknown): boolean {
   return error instanceof ApiError && TERMINAL_CODES.includes(error.code ?? "");
 }
 
+const capitalized = (text: string) => text.charAt(0).toLocaleUpperCase(locale()) + text.slice(1);
+
 function SubstanceCard({ card }: { card: SubstanceLevelCard }) {
   return <article className="knowledge-item">
-    <h4 className="substance-microbe-title">{card.name}</h4>
-    <p className="knowledge-body">{card.products}</p>
-    {card.activities && <p className="knowledge-free-meta">{card.activities}</p>}
+    <h4 className="substance-microbe-title">
+      {capitalized(card.name)}
+      <span className="substance-card-meta">{` - ${card.products}${card.activities ? ` - ${card.activities}` : ""}`}</span>
+    </h4>
     {card.top.length > 0 && <ul className="substance-microbe-list">
       {card.top.map((product, index) => <li key={index}>{product}</li>)}
     </ul>}

@@ -10,7 +10,7 @@ activity labels only in the full source scope (decisions D6, D9).
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any, cast
 
 import psycopg
@@ -19,9 +19,11 @@ from psycopg_pool import PoolTimeout
 
 from backend.ai import db
 from backend.ai.conditions import _normalize
+from backend.ai.duke_contents import SOURCE as DUKE_SOURCE
 from backend.ai.herb_repository import catalog_snapshot
 from backend.ai.herb_substance_repository import (
     ActivityRow,
+    CompositionRow,
     SubstanceSummary,
     active_run,
     activity_counts,
@@ -106,9 +108,23 @@ def _name(name_ro: str, name_en: str) -> str:
 
 # The note under the composition: what the data is and, where the activities (and so their grades)
 # are shown, what a grade is.
-def _composition_note() -> str:
+def _composition_note(rows: Sequence[CompositionRow] = ()) -> str:
     note = tr("conversation.knowledge_dossier_composition_note")
+    if any(row.origin == DUKE_SOURCE for row in rows):
+        note = f"{note} {tr('conversation.knowledge_dossier_composition_note_duke')}"
     return note if restricted() else f"{note} {tr('conversation.substance_grade_note')}"
+
+
+# One substance of a product: its name, part and content, and where the content comes from when it is
+# a public source and not the model.
+def _item_text(row: CompositionRow, name: str) -> str:
+    key = "substance_level_item_duke" if row.origin == DUKE_SOURCE else "substance_level_item"
+    return tr(
+        f"conversation.{key}",
+        name=name,
+        part=part_text(row.part),
+        amount=range_text(row.percent_min, row.percent_max),
+    )
 
 
 # The grades beside the activities, computed from the microbes level's published pairs (plan
@@ -353,17 +369,12 @@ def list_active_substances_top(
 
 # One line per substance of a product: its name, part and content; in the full source scope also
 # its activities, with their laboratory concentrations.
-def _composition_lines(connection: Connection, run_id: int, herb_id: int) -> list[str]:
+def _composition_lines(connection: Connection, rows: Sequence[CompositionRow]) -> list[str]:
     lines = []
-    rows = composition(connection, run_id, herb_id)
     grades = _grades(connection) if rows else {}
     for row in rows:
-        text = tr(
-            "conversation.substance_level_item",
-            name=_name(row.name_ro, row.name_en),
-            part=part_text(row.part),
-            amount=range_text(row.percent_min, row.percent_max),
-        )
+        shown = _name(row.name_ro, row.name_en)
+        text = _item_text(row, shown[:1].upper() + shown[1:])
         activities = _activities_text(row.key, row.activities, grades)
         if activities:
             text += tr("conversation.knowledge_dossier_substance_activities", activities=activities)
@@ -414,17 +425,12 @@ def _composition_panel(
         "kind": "substance_composition",
         "role": "assistant",
         "title": tr("conversation.substance_level_product_panel_title", name=name),
-        "note": _composition_note(),
+        "note": _composition_note(rows),
         "items": [
             {
                 # The panel shows the name in bold at the start of the line.
                 "name": shown,
-                "text": tr(
-                    "conversation.substance_level_item",
-                    name=shown,
-                    part=part_text(row.part),
-                    amount=range_text(row.percent_min, row.percent_max),
-                ),
+                "text": _item_text(row, shown),
                 "activities": _activities_text(row.key, row.activities, grades),
             }
             for shown, row in zip(names, rows, strict=True)
@@ -446,7 +452,9 @@ def product_composition(herb_id: int) -> list[str]:
                 (str(max(1, int(remaining_timeout(10.0) * 1000))),),
             )
             run_id = active_run(connection)
-            return [] if run_id is None else _composition_lines(connection, run_id, herb_id)
+            if run_id is None:
+                return []
+            return _composition_lines(connection, composition(connection, run_id, herb_id))
     except (psycopg.Error, PoolTimeout):
         raise IndexUnavailable("INDEX_UNAVAILABLE") from None
 
@@ -608,7 +616,8 @@ def dossier_composition(connection: Connection, attributes: Mapping[str, Any]) -
     run_id = active_run(connection)
     if run_id is None:
         return []
-    nodes = [text_node(text) for text in _composition_lines(connection, run_id, herb_id)]
+    rows = composition(connection, run_id, herb_id)
+    nodes = [text_node(text) for text in _composition_lines(connection, rows)]
     if not nodes:
         return []
     return [
@@ -617,6 +626,6 @@ def dossier_composition(connection: Connection, attributes: Mapping[str, Any]) -
             nodes,
             part="composition",
             origin="model",
-            note=_composition_note(),
+            note=_composition_note(rows),
         )
     ]

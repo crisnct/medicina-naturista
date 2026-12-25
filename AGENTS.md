@@ -457,7 +457,15 @@ aliases for the Windows lock.
   (`dossier_composition`, like the warnings), for everyone, with the activity labels only in the full
   scope: a dossier stores none of it, so the substances never outdate the dossiers. Every text that shows this data
   says it is a model's unverified knowledge, content and not efficacy, and a laboratory concentration is
-  never worded as a dose.
+  never worded as a dose. Dr. Duke's amounts (plan 2026-12-24-cantitati-din-surse-publice-pentru-substante,
+  migration `117`) go over the model's after `fold_synonyms` (`ai/source_contents.merge_duke`, logic in
+  `ai/duke_contents.py`, tables loaded by `scripts/load_duke.py` and read by `herb_substance_repository.read_duke`):
+  `herb_substance_contents.origin` is `model` or `duke`, a substance only Dr. Duke gives enters only when the run
+  already has it with activities, a product keeps its ten largest amounts, and the hash of the archive
+  (`source_files`) is part of `catalog_hash`, so a new archive outdates the level while an empty one leaves the hash
+  as it was. No archive loaded: the phase is skipped. The essential-oil products' plants are the reviewed list
+  `essential_oil_sources`; a change of it is a migration plus a bump of `OUTPUT_VERSION`. Never put the archive in
+  the repository.
 - Microorganisms of the substances (the microbes level, plan 2026-12-18, migration `100`): `scripts/knowledge_microbes_build.py`
   (logic in `ai/substance_microbes.py`, storage in `ai/substance_microbe_repository.py`, the chat's panel and top
   in `ai/substance_microbe_view.py`, the request sending shared with the substances in `scripts/knowledge_cloud.py`)

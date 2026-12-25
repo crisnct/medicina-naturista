@@ -21,6 +21,8 @@ from psycopg_pool import ConnectionPool
 
 from backend.ai import db
 from backend.ai.cloud_cost import Usage
+from backend.ai.duke_contents import SOURCE as DUKE_SOURCE
+from backend.ai.duke_contents import DukeRow
 from backend.ai.herb_repository import read_herbs
 from backend.ai.herb_substances import (
     ACTIVITY_PROPERTIES,
@@ -57,6 +59,8 @@ class CompositionRow:
     percent_min: float
     percent_max: float
     activities: tuple[dict[str, Any], ...]
+    # Where the amount comes from: model, or duke (Dr. Duke's databases).
+    origin: str = "model"
 
 
 # The activities a substance has, whatever the number of answers that gave them (the user,
@@ -80,7 +84,7 @@ def composition(connection: Connection, run_id: int, herb_id: int) -> list[Compo
     rows = connection.execute(
         """
         SELECT s.name_en, s.name_ro, c.part, c.product_percent_min, c.product_percent_max,
-               s.activities, c.substance_key
+               s.activities, c.substance_key, c.origin
         FROM herb_substance_contents c
         JOIN herb_substances s USING (run_id, substance_key)
         WHERE c.run_id = %s AND c.herb_id = %s
@@ -97,9 +101,48 @@ def composition(connection: Connection, run_id: int, herb_id: int) -> list[Compo
             float(low),
             float(high),
             _given(activities),
+            str(origin),
         )
-        for name_en, name_ro, part, low, high, activities, key in rows
+        for name_en, name_ro, part, low, high, activities, key, origin in rows
     ]
+
+
+# The hash of the public archives the amounts come from (migration 117), empty while none is loaded; part
+# of the substances' prompt hash, so a new archive outdates the level.
+def sources_hash(connection: Connection) -> str:
+    rows = connection.execute(
+        "SELECT source, file_sha256 FROM source_files ORDER BY source"
+    ).fetchall()
+    return "|".join(f"{source}:{digest}" for source, digest in rows)
+
+
+# Dr. Duke's rows by the genus and species of the plant; None while no archive is loaded.
+def read_duke(connection: Connection) -> dict[str, list[DukeRow]] | None:
+    if (
+        connection.execute(
+            "SELECT 1 FROM source_files WHERE source = %s", (DUKE_SOURCE,)
+        ).fetchone()
+        is None
+    ):
+        return None
+    rows = connection.execute(
+        """
+        SELECT p.binomial, c.chem_key, c.name, c.part, c.basis, c.ppm_min, c.ppm_max
+        FROM duke_contents c JOIN duke_plants p USING (fnf_num)
+        """
+    ).fetchall()
+    found: dict[str, list[DukeRow]] = {}
+    for plant, key, name, part, basis, low, high in rows:
+        found.setdefault(str(plant), []).append(
+            DukeRow(str(key), str(name), str(part), str(basis), float(low), float(high))
+        )
+    return found
+
+
+# The reviewed plant of each essential-oil product (migration 117): its Romanian name -> the plant.
+def read_oil_sources(connection: Connection) -> dict[str, str]:
+    rows = connection.execute("SELECT herb_ro, binomial FROM essential_oil_sources").fetchall()
+    return {str(name): str(plant) for name, plant in rows}
 
 
 @dataclass(frozen=True)
@@ -428,6 +471,20 @@ class SubstanceRepository:
         with self._transaction() as connection:
             return read_synonyms(connection)
 
+    # The public archives the amounts come from: their hash, Dr. Duke's rows (None while it is not
+    # loaded) and the essential-oil products' plants.
+    def read_sources_hash(self) -> str:
+        with self._transaction() as connection:
+            return sources_hash(connection)
+
+    def read_duke(self) -> dict[str, list[DukeRow]] | None:
+        with self._transaction() as connection:
+            return read_duke(connection)
+
+    def read_oil_sources(self) -> dict[str, str]:
+        with self._transaction() as connection:
+            return read_oil_sources(connection)
+
     def cached(self, keys: Sequence[str]) -> dict[str, dict[str, Any]]:
         if not keys:
             return {}
@@ -498,8 +555,8 @@ class SubstanceRepository:
             )
             cursor.executemany(
                 "INSERT INTO herb_substance_contents (run_id, herb_id, substance_key, part, basis, "
-                "percent_min, percent_max, product_percent_min, product_percent_max, answers) "
-                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                "percent_min, percent_max, product_percent_min, product_percent_max, answers, "
+                "origin) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                 [
                     (
                         run_id,
@@ -512,6 +569,7 @@ class SubstanceRepository:
                         content.product_min,
                         content.product_max,
                         content.answers,
+                        content.origin,
                     )
                     for product in products
                     for content in product.contents

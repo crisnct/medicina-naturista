@@ -13,6 +13,7 @@ from psycopg_pool import ConnectionPool
 from backend.ai import index_constants
 from backend.ai.herb_positive_repository import published_drift
 from backend.ai.herb_repository import HerbCatalogUnavailable, read_herbs
+from backend.ai.herb_substance_repository import sources_hash
 from backend.ai.herb_substances import catalog_hash
 from backend.ai.index_state import INDEX_LOCK
 from backend.ai.knowledge_microbes import catalog_hash as microbe_catalog_hash
@@ -118,7 +119,7 @@ class PostgresLearningSnapshot:
                         changes[run.language] = IndexChanges(new, removed, processed)
             # A catalog the app refuses leaves the substances' prompt unknown, never the window closed.
             try:
-                catalog: str | None = catalog_hash(read_herbs(connection))
+                catalog: str | None = catalog_hash(read_herbs(connection), sources_hash(connection))
             except HerbCatalogUnavailable:
                 catalog = None
             microbes = microbe_catalog_hash(read_microbe_entries(connection))

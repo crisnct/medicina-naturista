@@ -1286,6 +1286,7 @@ button.cat-toggle.cat-toggle-open svg {
 .knowledge-item { border-top: 1px solid #d8dfc6; margin-top: 1rem; padding-top: .75rem; overflow-wrap: anywhere; }
 .knowledge-item-low .knowledge-body { color: #5f6b58; }
 .substance-composition-list { list-style: disc; margin: 0; padding-left: 1.25rem; }
+.substance-composition-list .knowledge-item { border-top: 0; padding-top: 0; }
 .knowledge-badges { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 .35rem; }
 .knowledge-badge { padding: .05rem .45rem; border-radius: .6rem; background: #e3ead3; color: #285c42; font-size: .75rem; font-weight: 600; }
 .knowledge-badge-muted { background: #ececec; color: #555; }
@@ -1304,6 +1305,7 @@ button.cat-toggle.cat-toggle-open svg {
 .knowledge-missing { color: #777; font-style: italic; }
 .knowledge-nested { margin: .5rem 0 0 .75rem; padding-left: .75rem; border-left: 3px solid #d8dfc6; }
 .substance-microbe-title { margin: 0 0 .35rem; }
+.substance-card-meta { font-size: .85rem; font-weight: 400; color: var(--nature-muted); }
 .substance-microbe-english { font-weight: 400; color: #405436; }
 .substance-microbe-group h5 { margin: .35rem 0 .15rem; font-size: .9rem; }
 .substance-microbe-group p { margin: 0 0 .25rem; font-size: .85rem; }

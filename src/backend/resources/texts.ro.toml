@@ -1864,12 +1864,15 @@ substance_level_hint_top = "Pentru un top după o activitate, scrieți: **top 20
 substance_level_product_panel_title = "Compoziția produsului {name}"
 # Parameters: amount, name, part
 substance_level_item = "{name} ({part}): {amount}%"
+# Parameters: amount, name, part
+substance_level_item_duke = "{name} ({part}): {amount}% · Dr. Duke (USDA)"
 # Parameters: name
 substance_level_product_empty = "Nu am substanțe despre {name}."
 # Parameters: name
 substance_level_product_unknown = "Nu am găsit în catalog un singur produs cu numele „{name}”."
 knowledge_dossier_composition = "Compoziție"
 knowledge_dossier_composition_note = "Cunoștințe ale unui model AI, neverificate și fără citate din surse; conținut ca procent din produs, nu eficiență."
+knowledge_dossier_composition_note_duke = "Cifrele marcate Dr. Duke (USDA) sunt compilate din literatură în bazele de date publice ale lui Dr. Duke, nu măsurători pe produsul din raft."
 # Parameters: activities
 knowledge_dossier_substance_activities = " · activitate {activities}"
 herb_ranking_count_question = "Câte intrări doriți în top? Precizați un număr între 1 și 10000."

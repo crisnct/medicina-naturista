@@ -8,6 +8,13 @@ import { HerbImageViewer } from "./HerbImageViewer";
 import { HerbWarningsPanel } from "./HerbWarningsPanel";
 
 // Remount for each product so an earlier image's load/error cannot alter its successor.
+// A composition line reads "<name> (<part>): <amount> ...": the name, which may hold a parenthesis itself, is
+// shown in bold; a line of another shape is shown as it is.
+function boldSubstance(line: string) {
+  const found = /^(.*?)( \([^()]*\): [\s\S]*)$/.exec(line);
+  return found ? <><strong>{found[1]}</strong>{found[2]}</> : line;
+}
+
 function HerbPositiveContent({ message, herbName }: { message: HerbConditionsMessage; herbName: string }) {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -144,7 +151,7 @@ export function HerbConditionsPanel({ message }: { message: HerbConditionsMessag
           <h4>{tr("interface.herb_composition_title")}</h4>
           <p className="herb-association-note herb-warnings-ai-note">{tr("interface.herb_composition_note")}</p>
           <ul className="herb-warnings-list">
-            {message.composition.map((line) => <li key={line}>{line}</li>)}
+            {message.composition.map((line) => <li key={line}>{boldSubstance(line)}</li>)}
           </ul>
         </section>
       )}

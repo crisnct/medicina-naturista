@@ -74,6 +74,11 @@ paths:
   (`resolve_microbe`), and their first pass asks only the kept substances. The migration folded the published runs by
   the same rule, so no level was outdated: a new pair needs a migration that folds the runs again, and a change
   of the rule changes both.
+- The substances' amounts from Dr. Duke (plan 2026-12-24, migration `117`): `scripts/load_duke.py` loads the archive by
+  hand into tables that belong to no run; `ai/source_contents.merge_duke` puts them over the model's after
+  `fold_synonyms`, with `origin = 'duke'`, and the archive's hash (`source_files`) is part of `catalog_hash`. Never load
+  it while a level runs (it outdates the substances), never commit the archive, never ask a model for these amounts;
+  `essential_oil_sources` is a reviewed list (a migration plus a bump of `OUTPUT_VERSION`).
 - The microbes' evidence phase (plans 2026-12-19 and 2026-12-23, migrations `106` and `116`) asks PubMed, Europe PMC
   and ClinicalTrials.gov (`ai/pair_evidence_search.py`) how many results name each scored pair; it sends only the
   substances' English names and the microorganisms' names and aliases. `pair_source_evidence` and

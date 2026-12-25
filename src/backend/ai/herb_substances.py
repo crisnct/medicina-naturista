@@ -144,9 +144,12 @@ def substance_cache_key(key: str, model: str, sample: int) -> str:
 
 
 # The products the level covers, as one hash: a catalog change makes the published level outdated,
-# and the next run asks only the products whose line changed (their cache keys).
-def catalog_hash(herbs: Iterable[Herb]) -> str:
-    return _sha256(sorted(line for herb in herbs if covered(herb) and (line := product_line(herb))))
+# and the next run asks only the products whose line changed (their cache keys). `sources` is the hash
+# of the public archives the amounts were taken from (migration 117), empty while none is loaded: a new
+# archive outdates the level, and an empty one leaves the hash as it was.
+def catalog_hash(herbs: Iterable[Herb], sources: str = "") -> str:
+    lines = sorted(line for herb in herbs if covered(herb) and (line := product_line(herb)))
+    return _sha256([lines, sources] if sources else lines)
 
 
 # What the level was built with; the learning window compares it with the published run's.
@@ -318,6 +321,8 @@ class ProductContent:
     product_min: float
     product_max: float
     answers: int
+    # Where the amount comes from: the model's answer, or a public source (Dr. Duke's databases).
+    origin: str = "model"
 
 
 @dataclass(frozen=True)

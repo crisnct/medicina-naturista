@@ -19,6 +19,7 @@ import time
 from collections.abc import Sequence
 from typing import Any
 
+from backend.ai.duke_contents import SOURCE as DUKE_SOURCE
 from backend.ai.herb_substance_repository import SubstanceRepository
 from backend.ai.herb_substances import (
     PRODUCTS_PER_REQUEST,
@@ -49,6 +50,7 @@ from backend.ai.herb_substances import (
 from backend.ai.herbs import Herb
 from backend.ai.knowledge_consolidation import term_synonyms
 from backend.ai.knowledge_repository import KnowledgeRepository
+from backend.ai.source_contents import merge_duke
 from backend.config import Settings
 from backend.core.errors import ApplicationError
 from backend.core.language import RANKING_LANGUAGE
@@ -230,7 +232,7 @@ def build_substances(
     catalog = store.read_products()
     herbs = _chosen(catalog, size)
     partial = size if len(herbs) < len(catalog) else None
-    prompt_sha = prompt_sha256(catalog_hash(catalog))
+    prompt_sha = prompt_sha256(catalog_hash(catalog, store.read_sources_hash()))
     run = repository.resumable_run(LANGUAGE, LEVEL, model, prompt_sha, partial)
     if run is None:
         counters: dict[str, Any] = {}
@@ -287,7 +289,16 @@ def build_substances(
         }
         # Every name was asked on its own (its answer is cached under it); the other names of one
         # substance become the kept one only here.
-        products, substances = fold_synonyms(products, named, store.read_synonyms())
+        synonyms = store.read_synonyms()
+        products, substances = fold_synonyms(products, named, synonyms)
+        # The public sources' amounts go over the model's (plan 2026-12-24); no archive loaded leaves
+        # the level as it was.
+        duke = store.read_duke()
+        if duke is not None:
+            products, duke_figures = merge_duke(
+                herbs, products, substances, synonyms, duke, store.read_oil_sources()
+            )
+            counters.update(duke_figures.counters())
         counters["phase"] = "storing"
         build.write(force=True)
         edges = model_edges(
@@ -330,6 +341,7 @@ def _figures(
         "substances": len(substances),
         "substances_without_activity": sum(not found.activities for found in substances.values()),
         "contents": len(contents),
+        "contents_duke": sum(content.origin == DUKE_SOURCE for content in contents),
         "model_edges": edges,
     }
 

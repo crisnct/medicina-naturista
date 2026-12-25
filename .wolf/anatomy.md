@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-24T15:14:03.118Z
-> Files: 1406 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-25T07:57:48.854Z
+> Files: 1417 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -11,11 +11,11 @@
 
 - `_gpu_probe.html` (~226 tok)
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~17445 tok)
+- `AGENTS.md` — AGENTS.md (~17667 tok)
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~6707 tok)
 - `pyproject.toml` — " = ["E402"] (~1115 tok)
-- `README.md` — Project documentation (~89774 tok)
+- `README.md` — Project documentation (~90151 tok)
 - `requirements-kge.txt` — The learned link prediction of the links level (KGE, plan 2026-11-27 6.6), installed in its own (~154 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
 
@@ -80,7 +80,7 @@
 
 - `compose-models.md` — Model servers (~179 tok)
 - `database-and-tests.md` — Migrations and tests (~186 tok)
-- `learning-levels.md` — Learning levels (~2717 tok)
+- `learning-levels.md` — Learning levels (~2857 tok)
 - `texts-and-prompts.md` — Texts and prompts (~213 tok)
 
 ## .claude/skills/medicina-engineering/
@@ -302,6 +302,9 @@
 - `2026-12-22-vizualizare-graf-conexiuni-si-ipoteze.md` — Plan: "Vizualizare graf" pe randul "Conexiuni și ipoteze" (~5310 tok)
 - `2026-12-22-vizualizare-graf-vise.md` — Plan: "Vizualizare graf" pe randul "Visează" (~7642 tok)
 - `2026-12-23-mai-multe-surse-in-dovada-perechilor.md` — Plan: Europe PMC si ClinicalTrials.gov langa PubMed in dovada perechilor (formule si topuri) (~6819 tok)
+- `2026-12-24-cantitati-din-duke-pentru-substante.md` — Plan: cantitatile de substante active din surse publice (Dr. Duke, Phenol-Explorer), in nivelul subs (~5849 tok)
+- `2026-12-24-cantitati-din-surse-publice-pentru-substante.md` — Plan: cantitatile de substante active din surse publice (Dr. Duke, Phenol-Explorer), in nivelul subs (~5943 tok)
+- `2026-12-24-email-phenol-explorer.md` — Cerere de permisiune catre Phenol-Explorer (~802 tok)
 - `bacterii-patogene-om.jsonl` (~7696 tok)
 - `bacteriofagi-bacterii-tinta.jsonl` — Declares IV (~6838 tok)
 - `bacteriofagi-utili-om.jsonl` (~2367 tok)
@@ -1093,6 +1096,13 @@
 - `pipeline_ab.py` — A/B: the extractor with PaddleOCR read sequentially (A) or on its background thread (B). (~364 tok)
 - `pipeline_overhead.py` — Pipelining gain measured independently of GPU speed: wall time minus PaddleOCR worker time. (~612 tok)
 
+## aiWork/phenol-lucru/
+
+- `probe_ema_cantitati.py` — Checks whether EMA's herbal monographs state how much of an active substance a plant holds. (~658 tok)
+- `probe_phenol.py` — Measures what Phenol-Explorer could give the catalog's foods and oils: how many products match (~1650 tok)
+- `probe_potrivire.py` — How Phenol-Explorer's polyphenols line up with the substances the level already holds: (~1157 tok)
+- `probe_reuniune.py` — Cate produse acopera fiecare sursa si cate adauga Phenol-Explorer peste Dr. Duke. (~1335 tok)
+
 ## aiWork/prompt-lang/
 
 - `compare.py` — Compare two L1 sample review files (same fragments): `compare.py ro.md en.md`. (~849 tok)
@@ -1400,6 +1410,7 @@
 - `condition_ai.py` — Identification of the condition a message names when the dictionary does not (~3564 tok)
 - `condition_repository.py` — Ordered PostgreSQL condition snapshots shared by retrieval and indexing. (~1579 tok)
 - `conditions.py` — Medical-condition matching over an ordered PostgreSQL catalog snapshot. (~5902 tok)
+- `duke_contents.py` — Dr. Duke's Phytochemical and Ethnobotanical Databases (USDA, CC0) as a source of the amounts of the (~2594 tok)
 - `effort.py` — Map the user-selected report effort to each provider's own reasoning parameter. (~264 tok)
 - `embedding_model.py` — Embedding model profiles and the two clients of the one local model, Qwen3-Embedding-4B, (~3846 tok)
 - `english_inflections.py` — Catalog-scoped British English noun forms from the bundled Hunspell dictionary. (~970 tok)
@@ -1425,9 +1436,9 @@
 - `herb_safety_repository.py` — Persist safety generations and validated caches without performing any model or network I/O. (~5302 tok)
 - `herb_safety_validation.py` — Prompt paths and the warnings schema still shared with the association classification. (~871 tok)
 - `herb_safety.py` — Read published safety messages (the model's and the documentary source's); consultation never (~2726 tok)
-- `herb_substance_repository.py` — The substances' storage (migration 095): the cache of the model's answers, the tables of a run (~5868 tok)
-- `herb_substance_view.py` — What the chat shows of the published substances run (plan 2026-12-15): the top of the products (~7538 tok)
-- `herb_substances.py` — The substances level of the learning: the bioactive substances a model names for a catalog (~7602 tok)
+- `herb_substance_repository.py` — The substances' storage (migration 095): the cache of the model's answers, the tables of a run (~6564 tok)
+- `herb_substance_view.py` — What the chat shows of the published substances run (plan 2026-12-15): the top of the products (~7667 tok)
+- `herb_substances.py` — The substances level of the learning: the bioactive substances a model names for a catalog (~7715 tok)
 - `herbs.py` — PostgreSQL plants/products and the strict parser for offline botanical sources. (~3818 tok)
 - `index_constants.py` — Shared compatibility constants for index creation and reading. (~161 tok)
 - `index_state.py` — One PostgreSQL advisory lock and compatibility contract for the index. (~1796 tok)
@@ -1506,6 +1517,7 @@
 - `search_formula_learning.py` — Learning a better search score formula (plan 2026-11-27, 8.5 and 8.6, stage E13), with no I/O. (~5769 tok)
 - `search_formula_repository.py` — SQL of the search formula evaluation (migration 059 and the citation log of 046): the host's build (~2384 tok)
 - `search.py` — Offline search over the Postgres-backed medical index. Every fragment gets (~11376 tok)
+- `source_contents.py` — The amounts of the substances from the public sources, put over the model's (plan (~1536 tok)
 - `study_terms.py` — The names a study search uses: only English and Latin ones go to Europe PMC, PubMed and (~2782 tok)
 - `study_validation.py` — The report's study check (plans 2026-12-09, 2026-12-10, 2026-12-22): for each product of (~13609 tok)
 - `substance_activity_grades.py` — The grade (1-10) beside each activity of a substance (plan 2026-12-21-note-pe-activitati-substante). (~938 tok)
@@ -1688,12 +1700,13 @@
 - `114_ema_study_cache.sql` — EMA as the study check's fourth source (plan 2026-12-22). A search keeps the EMA documents of the (~300 tok)
 - `115_chembl_indications.sql` — ChEMBL's clinical indications (plan 2026-12-22-indicatii-chembl-detalii-substanta.md): the whole (~471 tok)
 - `116_pair_source_evidence.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~1098 tok)
+- `117_source_contents.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~1836 tok)
 
 ## src/backend/persistence/
 
 - `admin_notices.py` — The admin's messages table (migration 057): the build scripts write, the admin's chat reads. (~837 tok)
 - `consent_records.py` — The proof of the consents given on the consent screen (migration 089, plan 2026-12-13 G3). (~650 tok)
-- `learning_status.py` — Read-only snapshot of the multilevel knowledge runs for the learning control, in one short (~2103 tok)
+- `learning_status.py` — Read-only snapshot of the multilevel knowledge runs for the learning control, in one short (~2298 tok)
 - `report_metrics.py` — Short, bounded transactions for published report measurements. (~1057 tok)
 - `study_cache.py` — Postgres cache of the study check (migrations 067-069, 113 and 114): the articles, clinical trials (~7197 tok)
 
@@ -1708,8 +1721,8 @@
 ## src/backend/resources/
 
 - `knowledge_node_kinds.ro.txt` — What the names the catalog does not hold are in the graph of level 3 (plan 2026-12-14, 4.1): (~2055 tok)
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~37525 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~38419 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~37604 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~38498 tok)
 
 ## src/backend/web/
 
@@ -1726,7 +1739,7 @@
 - `index.html` — __APP_TITLE__ (~135 tok)
 - `main.tsx` — queryClient (~462 tok)
 - `setupTests.ts` — Declares __APP_TEST_TEXTS__ (~216 tok)
-- `styles.css` — Styles: 85 rules, 22 vars (~24771 tok)
+- `styles.css` — Styles: 85 rules, 22 vars (~24820 tok)
 - `vite.config.ts` — / <reference types="vitest/config" /> (~1210 tok)
 - `zz_tmp_app.test.tsx` — node (~996 tok)
 
@@ -1758,7 +1771,7 @@
 - `GpuTemperature.tsx` — The GPU temperature's colour band: up to 50 °C green, to 60 yellow, to 70 red, above it a (~696 tok)
 - `GraphExportDialog.tsx` — LEVELS (~7782 tok)
 - `HerbConditionsPanel.test.tsx` — message (~2834 tok)
-- `HerbConditionsPanel.tsx` — Remount for each product so an earlier image's load/error cannot alter its successor. (~2285 tok)
+- `HerbConditionsPanel.tsx` — Remount for each product so an earlier image's load/error cannot alter its successor. (~2389 tok)
 - `HerbEvidencePanel.tsx` — Python offsets count Unicode code points; ordinary JS slice counts UTF-16 units. (~1730 tok)
 - `HerbImageViewer.tsx` — Native modal dialogs keep keyboard focus inside and make the page beneath inert. (~432 tok)
 - `HerbWarningsPanel.tsx` — groups (~1128 tok)
@@ -1789,7 +1802,7 @@
 - `SourcesProgress.tsx` — STEPS (~5164 tok)
 - `StudyCacheControl.tsx` — cacheKey (~1605 tok)
 - `SubstanceCompositionPanel.tsx` — The substances' composition of a product, laid out like the other levels' panels (KnowledgeLevelPane (~354 tok)
-- `SubstanceLevelPanel.tsx` — A newer publication means the panel's run is gone: it stops and asks for the question again. (~1512 tok)
+- `SubstanceLevelPanel.tsx` — A newer publication means the panel's run is gone: it stops and asks for the question again. (~1516 tok)
 - `SubstanceMicrobePanel.tsx` — The microbes' panel (the microorganisms of the bioactive substances), the administrator's: the (~2326 tok)
 - `TypingIndicator.tsx` — A slow status ring and elapsed time while retrieval or report generation is pending. (~466 tok)
 - `WritingDoctor.tsx` — The doctor writing at the desk, a short silent loop made by aiWork/reading/make_clip.py. (~170 tok)
@@ -1876,13 +1889,14 @@
 - `knowledge_rankings_build.py` — The rankings level of the learning: the positive herb rankings and the condition scores (plan (~2784 tok)
 - `knowledge_safety_build.py` — The safety lists level of the learning: the product safety lists and, on request, the warnings (~2705 tok)
 - `knowledge_signals.py` — The stop and retry signals of the learning levels' builds (scripts.build_knowledge and the (~1059 tok)
-- `knowledge_substances_build.py` — The substances level of the learning: the bioactive substances of the catalog products (plan (~3762 tok)
+- `knowledge_substances_build.py` — The substances level of the learning: the bioactive substances of the catalog products (plan (~3946 tok)
 - `knowledge_term_catalog.py` — The candidates for the reviewed catalog names of the facts' unlinked terms (plan 2026-12-15, (~1455 tok)
 - `knowledge_themes_build.py` — The themes level of the multilevel knowledge: the themes of the published condition dossiers, (~9629 tok)
 - `list_reference_species.py` — Read only: the reference species the rankings attribute each shared Romanian product name to. (~336 tok)
 - `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~705 tok)
 - `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, llama.cpp, the host Ollama and the knowledge build. (~34710 tok)
 - `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4958 tok)
+- `load_duke.py` — Loads Dr. Duke's Phytochemical and Ethnobotanical Databases (USDA, CC0, Ag Data Commons) into the ta (~1688 tok)
 - `manage_texts.py` — Export public copy and regenerate key/parameter metadata, never a second editable catalog. (~783 tok)
 - `merge_book_pdfs.py` — from: expected_page_count, parse_pdf_part, discover_parts, validate_ranges + 2 more (~4679 tok)
 - `migrate_database.py` — Apply versioned SQL explicitly, under an advisory lock and transactional ledger. (~850 tok)

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-24T15:14:03.118Z",
-    "fileCount": 1406,
+    "lastScanned": "2026-12-25T07:57:48.854Z",
+    "fileCount": 1417,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "4b44ea4f196de067a3466bab02c1f77d5aed1ca55ee02a7482615676ea0b3e0e",
-    "storeUpdatedAt": "2026-12-24T15:14:03.180Z",
-    "rootHash": "ed7f6b64386098fe"
+    "renderedHash": "54c86674ad02c0de1198503380fee7a3162b8b3ee2a4627d7d179dc1ab3ebaed",
+    "storeUpdatedAt": "2026-12-25T07:57:48.944Z",
+    "rootHash": "13e28f222c63571e"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -170,11 +170,11 @@
     },
     "src/frontend/styles.css": {
       "description": "Styles: 85 rules, 22 vars",
-      "tokens": 24771,
-      "hash": "1dcaf0784b4ee4d1",
-      "size": 86698,
-      "mtimeMs": 1798124251629.514,
-      "updatedAt": "2026-12-24T14:57:32.429Z",
+      "tokens": 24820,
+      "hash": "37d39a6701ee5091",
+      "size": 86869,
+      "mtimeMs": 1798185319208.3228,
+      "updatedAt": "2026-12-25T07:55:20.052Z",
       "source": "hook"
     },
     "src/backend/core/texts.py": {
@@ -884,11 +884,11 @@
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 89774,
-      "hash": "183810ba642f1bfc",
-      "size": 361210,
-      "mtimeMs": 1798031859715.3955,
-      "updatedAt": "2026-12-23T13:17:40.909Z",
+      "tokens": 90151,
+      "hash": "c7289ee73a3372be",
+      "size": 362726,
+      "mtimeMs": 1798184230116.0283,
+      "updatedAt": "2026-12-25T07:37:10.475Z",
       "source": "hook"
     },
     "src/frontend/components/GeneratePanel.tsx": {
@@ -980,11 +980,11 @@
     },
     "src/backend/resources/texts.ro.toml": {
       "description": "Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română.",
-      "tokens": 38419,
-      "hash": "124909c1d1556d6d",
-      "size": 148072,
-      "mtimeMs": 1798124175923.0564,
-      "updatedAt": "2026-12-24T14:56:16.529Z",
+      "tokens": 38498,
+      "hash": "be793cf739fb4a09",
+      "size": 148374,
+      "mtimeMs": 1798139237758.1448,
+      "updatedAt": "2026-12-24T19:07:17.991Z",
       "source": "hook"
     },
     "src/frontend/components/Composer.tsx": {
@@ -3959,26 +3959,33 @@
     },
     "src/frontend/components/HerbConditionsPanel.tsx": {
       "description": "Remount for each product so an earlier image's load/error cannot alter its successor.",
-      "tokens": 2285,
-      "hash": "84dff1ffad777246",
-      "size": 7999,
-      "mtimeMs": 1797839319584.4595,
-      "updatedAt": "2026-12-21T07:48:40.429Z",
+      "tokens": 2389,
+      "hash": "f308c86b4e367b6a",
+      "size": 8363,
+      "mtimeMs": 1798185467755.068,
+      "updatedAt": "2026-12-25T07:57:48.850Z",
       "source": "hook",
       "symbols": [
         {
+          "name": "boldSubstance",
+          "kind": "fn",
+          "startLine": 13,
+          "endLine": 17,
+          "tokens": 49
+        },
+        {
           "name": "HerbPositiveContent",
           "kind": "fn",
-          "startLine": 11,
-          "endLine": 70,
+          "startLine": 18,
+          "endLine": 77,
           "tokens": 802
         },
         {
           "name": "HerbConditionsPanel",
           "kind": "fn",
-          "startLine": 71,
-          "endLine": 154,
-          "tokens": 1290
+          "startLine": 78,
+          "endLine": 161,
+          "tokens": 1295
         }
       ]
     },
@@ -7930,11 +7937,11 @@
     },
     "src/backend/resources/texts.en.toml": {
       "description": "English application copy. Keys and named parameters match texts.ro.toml exactly.",
-      "tokens": 37525,
-      "hash": "302dc28c06c42e35",
-      "size": 141030,
-      "mtimeMs": 1798124176960.1487,
-      "updatedAt": "2026-12-24T14:56:17.204Z",
+      "tokens": 37604,
+      "hash": "a755e1ba91ff475d",
+      "size": 141328,
+      "mtimeMs": 1798139239126.088,
+      "updatedAt": "2026-12-24T19:07:19.371Z",
       "source": "hook"
     },
     "src/backend/migrations/032_bilingual_chunks.sql": {
@@ -8546,11 +8553,11 @@
     },
     "AGENTS.md": {
       "description": "AGENTS.md",
-      "tokens": 17445,
-      "hash": "ad0af002452c7771",
-      "size": 69834,
-      "mtimeMs": 1798031857136.5798,
-      "updatedAt": "2026-12-23T13:17:37.995Z",
+      "tokens": 17667,
+      "hash": "d8cc1ba3b1b8a18f",
+      "size": 70723,
+      "mtimeMs": 1798139467006.405,
+      "updatedAt": "2026-12-24T19:11:07.852Z",
       "source": "hook"
     },
     ".claude/README.md": {
@@ -16517,25 +16524,25 @@
     },
     "src/backend/persistence/learning_status.py": {
       "description": "Read-only snapshot of the multilevel knowledge runs for the learning control, in one short",
-      "tokens": 2103,
-      "hash": "3b24d65f5e99ffc5",
-      "size": 7362,
-      "mtimeMs": 1797798650922.535,
-      "updatedAt": "2026-12-20T20:30:51.780Z",
+      "tokens": 2298,
+      "hash": "f78e54b0dbd18384",
+      "size": 8046,
+      "mtimeMs": 1798139093044.9905,
+      "updatedAt": "2026-12-24T19:04:53.926Z",
       "source": "hook",
       "symbols": [
         {
           "name": "PostgresLearningSnapshot",
           "kind": "class",
-          "startLine": 57,
-          "endLine": 150,
-          "tokens": 1285
+          "startLine": 62,
+          "endLine": 160,
+          "tokens": 1368
         },
         {
           "name": "PostgresIndexedSources",
           "kind": "class",
-          "startLine": 151,
-          "endLine": 170,
+          "startLine": 161,
+          "endLine": 180,
           "tokens": 239
         }
       ]
@@ -30719,11 +30726,11 @@
     },
     ".claude/rules/learning-levels.md": {
       "description": "Learning levels",
-      "tokens": 2717,
-      "hash": "75335517d51eddf4",
-      "size": 10866,
-      "mtimeMs": 1798029800516.049,
-      "updatedAt": "2026-12-23T12:43:21.473Z",
+      "tokens": 2857,
+      "hash": "fbfaa2cead2bd647",
+      "size": 11428,
+      "mtimeMs": 1798139469588.9834,
+      "updatedAt": "2026-12-24T19:11:10.432Z",
       "source": "hook"
     },
     ".claude/rules/database-and-tests.md": {
@@ -32535,11 +32542,11 @@
     },
     "src/backend/ai/herb_substances.py": {
       "description": "The substances level of the learning: the bioactive substances a model names for a catalog",
-      "tokens": 7602,
-      "hash": "d3d8567e6d08ae02",
-      "size": 26627,
-      "mtimeMs": 1797799356745.9326,
-      "updatedAt": "2026-12-20T20:42:37.595Z",
+      "tokens": 7715,
+      "hash": "856bf488b43eb709",
+      "size": 27021,
+      "mtimeMs": 1798138982360.501,
+      "updatedAt": "2026-12-24T19:03:02.621Z",
       "source": "hook",
       "symbols": [
         {
@@ -32623,316 +32630,337 @@
           "name": "substance_cache_key",
           "kind": "fn",
           "startLine": 142,
-          "endLine": 147,
-          "tokens": 95
+          "endLine": 149,
+          "tokens": 152
         },
         {
           "name": "catalog_hash",
           "kind": "fn",
-          "startLine": 148,
-          "endLine": 152,
-          "tokens": 69
+          "startLine": 150,
+          "endLine": 155,
+          "tokens": 89
         },
         {
           "name": "prompt_sha256",
           "kind": "fn",
-          "startLine": 153,
-          "endLine": 168,
+          "startLine": 156,
+          "endLine": 171,
           "tokens": 102
         },
         {
           "name": "_number",
           "kind": "fn",
-          "startLine": 169,
-          "endLine": 175,
+          "startLine": 172,
+          "endLine": 178,
           "tokens": 61
         },
         {
           "name": "_text",
           "kind": "fn",
-          "startLine": 176,
-          "endLine": 182,
+          "startLine": 179,
+          "endLine": 185,
           "tokens": 57
         },
         {
           "name": "_percent_range",
           "kind": "fn",
-          "startLine": 183,
-          "endLine": 190,
+          "startLine": 186,
+          "endLine": 193,
           "tokens": 79
         },
         {
           "name": "Content",
           "kind": "class",
-          "startLine": 191,
-          "endLine": 201,
+          "startLine": 194,
+          "endLine": 204,
           "tokens": 66
         },
         {
           "name": "ProductAnswer",
           "kind": "class",
-          "startLine": 202,
-          "endLine": 228,
+          "startLine": 205,
+          "endLine": 231,
           "tokens": 318
         },
         {
           "name": "validate_product",
           "kind": "fn",
-          "startLine": 229,
-          "endLine": 264,
+          "startLine": 232,
+          "endLine": 267,
           "tokens": 516
         },
         {
           "name": "_objects",
           "kind": "fn",
-          "startLine": 265,
-          "endLine": 277,
+          "startLine": 268,
+          "endLine": 280,
           "tokens": 172
         },
         {
           "name": "parse_products",
           "kind": "fn",
-          "startLine": 278,
-          "endLine": 295,
+          "startLine": 281,
+          "endLine": 298,
           "tokens": 237
         },
         {
           "name": "product_range",
           "kind": "fn",
-          "startLine": 296,
-          "endLine": 307,
+          "startLine": 299,
+          "endLine": 310,
           "tokens": 109
         },
         {
           "name": "ProductContent",
           "kind": "class",
-          "startLine": 308,
-          "endLine": 323,
-          "tokens": 109
+          "startLine": 311,
+          "endLine": 328,
+          "tokens": 145
         },
         {
           "name": "ProductResult",
           "kind": "class",
-          "startLine": 324,
-          "endLine": 333,
+          "startLine": 329,
+          "endLine": 338,
           "tokens": 115
         },
         {
           "name": "merge_product",
           "kind": "fn",
-          "startLine": 334,
-          "endLine": 372,
+          "startLine": 339,
+          "endLine": 377,
           "tokens": 457
         },
         {
           "name": "Effect",
           "kind": "class",
-          "startLine": 373,
-          "endLine": 393,
+          "startLine": 378,
+          "endLine": 398,
           "tokens": 138
         },
         {
           "name": "SubstanceAnswer",
           "kind": "class",
-          "startLine": 394,
-          "endLine": 410,
+          "startLine": 399,
+          "endLine": 415,
           "tokens": 173
         },
         {
           "name": "_effect",
           "kind": "fn",
-          "startLine": 411,
-          "endLine": 434,
+          "startLine": 416,
+          "endLine": 439,
           "tokens": 284
         },
         {
           "name": "validate_substance",
           "kind": "fn",
-          "startLine": 435,
-          "endLine": 654,
+          "startLine": 440,
+          "endLine": 659,
           "tokens": 2893
         }
       ]
     },
     "src/backend/ai/herb_substance_repository.py": {
       "description": "The substances' storage (migration 095): the cache of the model's answers, the tables of a run",
-      "tokens": 5868,
-      "hash": "a78e6e52ba64b7d5",
-      "size": 20535,
-      "mtimeMs": 1797862374701.536,
-      "updatedAt": "2026-12-21T14:12:55.847Z",
+      "tokens": 6564,
+      "hash": "f8b561c6ae83a6d3",
+      "size": 22972,
+      "mtimeMs": 1798139046569.5552,
+      "updatedAt": "2026-12-24T19:04:07.460Z",
       "source": "hook",
       "symbols": [
         {
           "name": "active_run",
           "kind": "fn",
-          "startLine": 41,
-          "endLine": 49,
+          "startLine": 43,
+          "endLine": 51,
           "tokens": 88
         },
         {
           "name": "CompositionRow",
           "kind": "class",
-          "startLine": 50,
-          "endLine": 63,
-          "tokens": 125
+          "startLine": 52,
+          "endLine": 67,
+          "tokens": 154
         },
         {
           "name": "_given",
           "kind": "fn",
-          "startLine": 64,
-          "endLine": 78,
+          "startLine": 68,
+          "endLine": 82,
           "tokens": 147
         },
         {
           "name": "composition",
           "kind": "fn",
-          "startLine": 79,
-          "endLine": 105,
-          "tokens": 254
+          "startLine": 83,
+          "endLine": 111,
+          "tokens": 310
+        },
+        {
+          "name": "sources_hash",
+          "kind": "fn",
+          "startLine": 112,
+          "endLine": 117,
+          "tokens": 90
+        },
+        {
+          "name": "read_duke",
+          "kind": "fn",
+          "startLine": 118,
+          "endLine": 135,
+          "tokens": 226
+        },
+        {
+          "name": "read_oil_sources",
+          "kind": "fn",
+          "startLine": 136,
+          "endLine": 141,
+          "tokens": 70
         },
         {
           "name": "ActivityRow",
           "kind": "class",
-          "startLine": 106,
-          "endLine": 123,
+          "startLine": 142,
+          "endLine": 159,
           "tokens": 114
         },
         {
           "name": "activity_rows",
           "kind": "fn",
-          "startLine": 124,
-          "endLine": 170,
+          "startLine": 160,
+          "endLine": 206,
           "tokens": 410
         },
         {
           "name": "read_synonyms",
           "kind": "fn",
-          "startLine": 171,
-          "endLine": 179,
+          "startLine": 207,
+          "endLine": 215,
           "tokens": 112
         },
         {
           "name": "substance_names",
           "kind": "fn",
-          "startLine": 180,
-          "endLine": 189,
+          "startLine": 216,
+          "endLine": 225,
           "tokens": 178
         },
         {
           "name": "substance_products",
           "kind": "fn",
-          "startLine": 190,
-          "endLine": 217,
+          "startLine": 226,
+          "endLine": 253,
           "tokens": 273
         },
         {
           "name": "content_rows",
           "kind": "fn",
-          "startLine": 218,
-          "endLine": 250,
+          "startLine": 254,
+          "endLine": 286,
           "tokens": 289
         },
         {
           "name": "SubstanceSummary",
           "kind": "class",
-          "startLine": 251,
-          "endLine": 262,
+          "startLine": 287,
+          "endLine": 298,
           "tokens": 108
         },
         {
           "name": "substance_summaries",
           "kind": "fn",
-          "startLine": 263,
-          "endLine": 281,
+          "startLine": 299,
+          "endLine": 317,
           "tokens": 218
         },
         {
           "name": "products_of_substances",
           "kind": "fn",
-          "startLine": 282,
-          "endLine": 317,
+          "startLine": 318,
+          "endLine": 353,
           "tokens": 369
         },
         {
           "name": "run_figures",
           "kind": "fn",
-          "startLine": 318,
-          "endLine": 332,
+          "startLine": 354,
+          "endLine": 368,
           "tokens": 180
         },
         {
           "name": "activity_counts",
           "kind": "fn",
-          "startLine": 333,
-          "endLine": 345,
+          "startLine": 369,
+          "endLine": 381,
           "tokens": 166
         },
         {
           "name": "source_products",
           "kind": "fn",
-          "startLine": 346,
-          "endLine": 358,
+          "startLine": 382,
+          "endLine": 394,
           "tokens": 168
         },
         {
           "name": "SubstanceRepository",
           "kind": "class",
-          "startLine": 359,
-          "endLine": 525,
-          "tokens": 2120
+          "startLine": 395,
+          "endLine": 576,
+          "tokens": 2302
         }
       ]
     },
     "src/scripts/knowledge_substances_build.py": {
       "description": "The substances level of the learning: the bioactive substances of the catalog products (plan",
-      "tokens": 3762,
-      "hash": "db5a60cc693b34d7",
-      "size": 13164,
-      "mtimeMs": 1797799922651.496,
-      "updatedAt": "2026-12-20T20:52:03.492Z",
+      "tokens": 3946,
+      "hash": "24133cf37f5bcf26",
+      "size": 13810,
+      "mtimeMs": 1798139078613.7107,
+      "updatedAt": "2026-12-24T19:04:39.427Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_chosen",
           "kind": "fn",
-          "startLine": 70,
-          "endLine": 79,
+          "startLine": 72,
+          "endLine": 81,
           "tokens": 131
         },
         {
           "name": "_ask_products",
           "kind": "fn",
-          "startLine": 80,
-          "endLine": 149,
+          "startLine": 82,
+          "endLine": 151,
           "tokens": 795
         },
         {
           "name": "_ask_substances",
           "kind": "fn",
-          "startLine": 150,
-          "endLine": 221,
+          "startLine": 152,
+          "endLine": 223,
           "tokens": 724
         },
         {
           "name": "build_substances",
           "kind": "fn",
-          "startLine": 222,
-          "endLine": 321,
-          "tokens": 1120
+          "startLine": 224,
+          "endLine": 332,
+          "tokens": 1249
         },
         {
           "name": "_figures",
           "kind": "fn",
-          "startLine": 322,
-          "endLine": 337,
-          "tokens": 206
+          "startLine": 333,
+          "endLine": 349,
+          "tokens": 230
         },
         {
           "name": "_finish",
           "kind": "fn",
-          "startLine": 338,
-          "endLine": 342,
+          "startLine": 350,
+          "endLine": 354,
           "tokens": 59
         }
       ]
@@ -32999,180 +33027,187 @@
     },
     "src/backend/ai/herb_substance_view.py": {
       "description": "What the chat shows of the published substances run (plan 2026-12-15): the top of the products",
-      "tokens": 7538,
-      "hash": "6e57a7da1bea8fb3",
-      "size": 26380,
-      "mtimeMs": 1798124286477.0154,
-      "updatedAt": "2026-12-24T14:58:07.329Z",
+      "tokens": 7667,
+      "hash": "12177b4400dee51b",
+      "size": 26832,
+      "mtimeMs": 1798185458685.8965,
+      "updatedAt": "2026-12-25T07:57:39.548Z",
       "source": "hook",
       "symbols": [
         {
           "name": "number_text",
           "kind": "fn",
-          "startLine": 81,
-          "endLine": 87,
+          "startLine": 83,
+          "endLine": 89,
           "tokens": 61
         },
         {
           "name": "range_text",
           "kind": "fn",
-          "startLine": 88,
-          "endLine": 93,
+          "startLine": 90,
+          "endLine": 95,
           "tokens": 52
         },
         {
           "name": "part_text",
           "kind": "fn",
-          "startLine": 94,
-          "endLine": 98,
+          "startLine": 96,
+          "endLine": 100,
           "tokens": 38
         },
         {
           "name": "activity_text",
           "kind": "fn",
-          "startLine": 99,
-          "endLine": 102,
+          "startLine": 101,
+          "endLine": 104,
           "tokens": 24
         },
         {
           "name": "_name",
           "kind": "fn",
-          "startLine": 103,
-          "endLine": 108,
+          "startLine": 105,
+          "endLine": 110,
           "tokens": 68
         },
         {
           "name": "_composition_note",
           "kind": "fn",
-          "startLine": 109,
-          "endLine": 116,
-          "tokens": 116
+          "startLine": 111,
+          "endLine": 119,
+          "tokens": 144
+        },
+        {
+          "name": "_item_text",
+          "kind": "fn",
+          "startLine": 120,
+          "endLine": 132,
+          "tokens": 154
         },
         {
           "name": "_grades",
           "kind": "fn",
-          "startLine": 117,
-          "endLine": 121,
+          "startLine": 133,
+          "endLine": 137,
           "tokens": 57
         },
         {
           "name": "effect_texts",
           "kind": "fn",
-          "startLine": 122,
-          "endLine": 141,
+          "startLine": 138,
+          "endLine": 157,
           "tokens": 191
         },
         {
           "name": "_top_product",
           "kind": "fn",
-          "startLine": 142,
-          "endLine": 166,
+          "startLine": 158,
+          "endLine": 182,
           "tokens": 334
         },
         {
           "name": "list_substance_top",
           "kind": "fn",
-          "startLine": 167,
-          "endLine": 203,
+          "startLine": 183,
+          "endLine": 219,
           "tokens": 435
         },
         {
           "name": "_stem",
           "kind": "fn",
-          "startLine": 204,
-          "endLine": 213,
+          "startLine": 220,
+          "endLine": 229,
           "tokens": 182
         },
         {
           "name": "_resolve_substances",
           "kind": "fn",
-          "startLine": 214,
-          "endLine": 231,
+          "startLine": 230,
+          "endLine": 247,
           "tokens": 192
         },
         {
           "name": "_content_order",
           "kind": "fn",
-          "startLine": 232,
-          "endLine": 240,
+          "startLine": 248,
+          "endLine": 256,
           "tokens": 169
         },
         {
           "name": "list_substance_content_top",
           "kind": "fn",
-          "startLine": 241,
-          "endLine": 286,
+          "startLine": 257,
+          "endLine": 302,
           "tokens": 713
         },
         {
           "name": "list_active_substances_top",
           "kind": "fn",
-          "startLine": 287,
-          "endLine": 355,
+          "startLine": 303,
+          "endLine": 371,
           "tokens": 886
         },
         {
           "name": "_composition_lines",
           "kind": "fn",
-          "startLine": 356,
-          "endLine": 375,
-          "tokens": 259
+          "startLine": 372,
+          "endLine": 386,
+          "tokens": 211
         },
         {
           "name": "activity_entry_text",
           "kind": "fn",
-          "startLine": 376,
-          "endLine": 389,
+          "startLine": 387,
+          "endLine": 400,
           "tokens": 149
         },
         {
           "name": "_activities_text",
           "kind": "fn",
-          "startLine": 390,
-          "endLine": 404,
+          "startLine": 401,
+          "endLine": 415,
           "tokens": 160
         },
         {
           "name": "_composition_panel",
           "kind": "fn",
-          "startLine": 405,
-          "endLine": 437,
-          "tokens": 399
+          "startLine": 416,
+          "endLine": 443,
+          "tokens": 341
         },
         {
           "name": "product_composition",
           "kind": "fn",
-          "startLine": 438,
-          "endLine": 456,
-          "tokens": 262
+          "startLine": 444,
+          "endLine": 464,
+          "tokens": 278
         },
         {
           "name": "substance_knowledge",
           "kind": "fn",
-          "startLine": 457,
-          "endLine": 510,
+          "startLine": 465,
+          "endLine": 518,
           "tokens": 615
         },
         {
           "name": "_substance_card",
           "kind": "fn",
-          "startLine": 511,
-          "endLine": 541,
+          "startLine": 519,
+          "endLine": 549,
           "tokens": 390
         },
         {
           "name": "substance_level_page",
           "kind": "fn",
-          "startLine": 542,
-          "endLine": 603,
+          "startLine": 550,
+          "endLine": 611,
           "tokens": 709
         },
         {
           "name": "dossier_composition",
           "kind": "fn",
-          "startLine": 604,
-          "endLine": 623,
-          "tokens": 190
+          "startLine": 612,
+          "endLine": 632,
+          "tokens": 203
         }
       ]
     },
@@ -35219,12 +35254,12 @@
     },
     "src/frontend/components/SubstanceLevelPanel.tsx": {
       "description": "A newer publication means the panel's run is gone: it stops and asks for the question again.",
-      "tokens": 1512,
-      "hash": "b506ca3910d8c961",
-      "size": 5292,
-      "mtimeMs": 1797800614512.5364,
-      "updatedAt": "2026-12-20T21:03:34.780Z",
-      "source": "hook",
+      "tokens": 1516,
+      "hash": "5895b7c55053f1ff",
+      "size": 5404,
+      "mtimeMs": 1798185316527.0352,
+      "updatedAt": "2026-12-25T07:55:20.047Z",
+      "source": "md-import",
       "symbols": [
         {
           "name": "number",
@@ -35248,17 +35283,24 @@
           "tokens": 38
         },
         {
-          "name": "SubstanceCard",
+          "name": "capitalized",
           "kind": "fn",
           "startLine": 21,
-          "endLine": 34,
-          "tokens": 216
+          "endLine": 22,
+          "tokens": 28
+        },
+        {
+          "name": "SubstanceCard",
+          "kind": "fn",
+          "startLine": 23,
+          "endLine": 37,
+          "tokens": 219
         },
         {
           "name": "SubstanceLevelPanel",
           "kind": "fn",
-          "startLine": 35,
-          "endLine": 98,
+          "startLine": 38,
+          "endLine": 101,
           "tokens": 1050
         }
       ]
@@ -46810,6 +46852,306 @@
           "tokens": 1342
         }
       ]
+    },
+    "aiPlans/2026-12-24-cantitati-din-duke-pentru-substante.md": {
+      "description": "Plan: cantitatile de substante active din surse publice (Dr. Duke, Phenol-Explorer), in nivelul subs",
+      "tokens": 5849,
+      "hash": "a9895b3bf230680d",
+      "size": 23394,
+      "mtimeMs": 1798126377690.8557,
+      "updatedAt": "2026-12-24T15:32:58.520Z",
+      "source": "hook"
+    },
+    "aiWork/phenol-lucru/probe_phenol.py": {
+      "description": "Measures what Phenol-Explorer could give the catalog's foods and oils: how many products match",
+      "tokens": 1650,
+      "hash": "cf102b8155c06858",
+      "size": 5772,
+      "mtimeMs": 1798125702123.7454,
+      "updatedAt": "2026-12-24T15:21:42.387Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "plain",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 31,
+          "tokens": 25
+        },
+        {
+          "name": "binomial",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 45,
+          "tokens": 216
+        },
+        {
+          "name": "read_xlsx",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 147,
+          "tokens": 1191
+        }
+      ]
+    },
+    "aiWork/phenol-lucru/probe_ema_cantitati.py": {
+      "description": "Checks whether EMA's herbal monographs state how much of an active substance a plant holds.",
+      "tokens": 658,
+      "hash": "2eaf9eb95dd776d4",
+      "size": 2301,
+      "mtimeMs": 1798125797788.7764,
+      "updatedAt": "2026-12-24T15:23:18.030Z",
+      "source": "hook"
+    },
+    "aiWork/phenol-lucru/probe_potrivire.py": {
+      "description": "How Phenol-Explorer's polyphenols line up with the substances the level already holds:",
+      "tokens": 1157,
+      "hash": "1afdeb2316163a10",
+      "size": 4049,
+      "mtimeMs": 1798125891241.8943,
+      "updatedAt": "2026-12-24T15:24:52.149Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "key",
+          "kind": "fn",
+          "startLine": 21,
+          "endLine": 101,
+          "tokens": 1003
+        }
+      ]
+    },
+    "aiWork/phenol-lucru/probe_reuniune.py": {
+      "description": "Cate produse acopera fiecare sursa si cate adauga Phenol-Explorer peste Dr. Duke.",
+      "tokens": 1335,
+      "hash": "f8cb23eb80ac633b",
+      "size": 4672,
+      "mtimeMs": 1798126329469.6921,
+      "updatedAt": "2026-12-24T15:32:10.311Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "plain",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 31,
+          "tokens": 25
+        },
+        {
+          "name": "binomial",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 36,
+          "tokens": 30
+        },
+        {
+          "name": "number",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 130,
+          "tokens": 1046
+        }
+      ]
+    },
+    "aiPlans/2026-12-24-email-phenol-explorer.md": {
+      "description": "Cerere de permisiune catre Phenol-Explorer",
+      "tokens": 802,
+      "hash": "5552c37e331d44ad",
+      "size": 3207,
+      "mtimeMs": 1798126555921.9963,
+      "updatedAt": "2026-12-24T15:35:56.167Z",
+      "source": "hook"
+    },
+    "src/backend/migrations/117_source_contents.sql": {
+      "description": "PostgreSQL. Applied transactionally by scripts.migrate_database.",
+      "tokens": 1836,
+      "hash": "716dd2a0189d556f",
+      "size": 6884,
+      "mtimeMs": 1798138934527.458,
+      "updatedAt": "2026-12-24T19:02:15.409Z",
+      "source": "hook"
+    },
+    "src/backend/ai/duke_contents.py": {
+      "description": "Dr. Duke's Phytochemical and Ethnobotanical Databases (USDA, CC0) as a source of the amounts of the",
+      "tokens": 2594,
+      "hash": "804c07bb96bca3fa",
+      "size": 9080,
+      "mtimeMs": 1798184229326.4946,
+      "updatedAt": "2026-12-25T07:37:09.616Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "binomial",
+          "kind": "fn",
+          "startLine": 83,
+          "endLine": 88,
+          "tokens": 84
+        },
+        {
+          "name": "chemical_key",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 98,
+          "tokens": 102
+        },
+        {
+          "name": "DukeRow",
+          "kind": "class",
+          "startLine": 99,
+          "endLine": 109,
+          "tokens": 58
+        },
+        {
+          "name": "_number",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 116,
+          "tokens": 47
+        },
+        {
+          "name": "_first",
+          "kind": "fn",
+          "startLine": 117,
+          "endLine": 124,
+          "tokens": 60
+        },
+        {
+          "name": "quantity",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 141,
+          "tokens": 213
+        },
+        {
+          "name": "ArchiveRows",
+          "kind": "class",
+          "startLine": 142,
+          "endLine": 148,
+          "tokens": 58
+        },
+        {
+          "name": "archive_rows",
+          "kind": "fn",
+          "startLine": 149,
+          "endLine": 187,
+          "tokens": 505
+        },
+        {
+          "name": "DukeAmount",
+          "kind": "class",
+          "startLine": 188,
+          "endLine": 197,
+          "tokens": 58
+        },
+        {
+          "name": "part_counts",
+          "kind": "fn",
+          "startLine": 198,
+          "endLine": 202,
+          "tokens": 70
+        },
+        {
+          "name": "_matches",
+          "kind": "fn",
+          "startLine": 203,
+          "endLine": 207,
+          "tokens": 52
+        },
+        {
+          "name": "choose_amount",
+          "kind": "fn",
+          "startLine": 208,
+          "endLine": 237,
+          "tokens": 405
+        }
+      ]
+    },
+    "src/backend/ai/source_contents.py": {
+      "description": "The amounts of the substances from the public sources, put over the model's (plan",
+      "tokens": 1536,
+      "hash": "4fb1378b73593c47",
+      "size": 5376,
+      "mtimeMs": 1798139002549.234,
+      "updatedAt": "2026-12-24T19:03:23.418Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "DukeFigures",
+          "kind": "class",
+          "startLine": 40,
+          "endLine": 64,
+          "tokens": 247
+        },
+        {
+          "name": "_lookup",
+          "kind": "fn",
+          "startLine": 65,
+          "endLine": 76,
+          "tokens": 116
+        },
+        {
+          "name": "merge_duke",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 147,
+          "tokens": 842
+        }
+      ]
+    },
+    "src/scripts/load_duke.py": {
+      "description": "Loads Dr. Duke's Phytochemical and Ethnobotanical Databases (USDA, CC0, Ag Data Commons) into the ta",
+      "tokens": 1688,
+      "hash": "25110c93e84607c1",
+      "size": 5907,
+      "mtimeMs": 1798139122524.8347,
+      "updatedAt": "2026-12-24T19:05:23.388Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "_reader",
+          "kind": "fn",
+          "startLine": 42,
+          "endLine": 49,
+          "tokens": 75
+        },
+        {
+          "name": "_digest",
+          "kind": "fn",
+          "startLine": 50,
+          "endLine": 57,
+          "tokens": 62
+        },
+        {
+          "name": "_write",
+          "kind": "fn",
+          "startLine": 58,
+          "endLine": 81,
+          "tokens": 331
+        },
+        {
+          "name": "_coverage",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 103,
+          "tokens": 335
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 142,
+          "tokens": 477
+        }
+      ]
+    },
+    "aiPlans/2026-12-24-cantitati-din-surse-publice-pentru-substante.md": {
+      "description": "Plan: cantitatile de substante active din surse publice (Dr. Duke, Phenol-Explorer), in nivelul subs",
+      "tokens": 5943,
+      "hash": "646482fd1efb031c",
+      "size": 23770,
+      "mtimeMs": 1798139494102.3545,
+      "updatedAt": "2026-12-24T19:11:34.930Z",
+      "source": "hook"
     }
   },
   "preamble": [

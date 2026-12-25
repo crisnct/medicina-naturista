@@ -8178,3 +8178,102 @@ description: chronological action log per session, consolidated weekly
 | 17:13 | Edited aiWork/duke-cantitati/probe_duke.py | modified items() | ~57 |
 | 17:13 | Edited aiWork/duke-cantitati/probe_duke.py | modified print() | ~286 |
 | 17:14 | Created aiWork/duke-cantitati/probe_detalii.py | — | ~1687 |
+| 17:17 | Created aiPlans/2026-12-24-cantitati-din-duke-pentru-substante.md | — | ~3621 |
+<!-- session:Mjk2YTE3MTEtNGUyNy00ZmVlLTk1NTQtYzBlYTk4OWU0NzVj -->
+| 2026-12-24T15:17:22.799Z | Plan written: Dr. Duke (USDA, CC0) quantities in the substances level; measured coverage 438 of 1641 products, 81% name match, 54% within 3x of the model | aiPlans/2026-12-24-cantitati-din-duke-pentru-substante.md,aiWork/duke-cantitati/probe_duke.py,aiWork/duke-cantitati/probe_detalii.py | plan only, nothing implemented; probes run read-only against run 194 |
+| 17:21 | Created aiWork/phenol-lucru/probe_phenol.py | — | ~1373 |
+| 17:21 | Edited aiWork/phenol-lucru/probe_phenol.py | added 1 import(s) | ~31 |
+| 17:21 | Edited aiWork/phenol-lucru/probe_phenol.py | added error handling | ~369 |
+| 17:21 | Edited aiWork/phenol-lucru/probe_phenol.py | 5→4 lines | ~48 |
+| 17:22 | Created aiWork/phenol-lucru/probe_ema_cantitati.py | — | ~606 |
+| 17:22 | Edited aiWork/phenol-lucru/probe_ema_cantitati.py | 2→2 lines | ~37 |
+| 17:23 | Edited aiWork/phenol-lucru/probe_ema_cantitati.py | added error handling | ~162 |
+| 17:23 | Edited aiWork/phenol-lucru/probe_ema_cantitati.py | 2→2 lines | ~23 |
+| 17:24 | Created aiWork/phenol-lucru/probe_potrivire.py | — | ~616 |
+| 17:24 | Edited aiWork/phenol-lucru/probe_potrivire.py | added error handling | ~585 |
+| 17:27 | Created aiPlans/2026-12-24-cantitati-din-duke-pentru-substante.md | — | ~6035 |
+<!-- session:Mjk2YTE3MTEtNGUyNy00ZmVlLTk1NTQtYzBlYTk4OWU0NzVj -->
+| 2026-12-24T15:27:52.515Z | Plan extended: Phenol-Explorer (INRAE) for fruits/vegetables/cereals/seeds/oils, 104 of 188 products covered, 47% of values on known substances, non-commercial licence clause; EMA checked and rejected as a quantity source (monograph percentages are only solvents, DER and dosage forms) | aiPlans/2026-12-24-cantitati-din-duke-pentru-substante.md,aiWork/phenol-lucru/probe_phenol.py,aiWork/phenol-lucru/probe_potrivire.py,aiWork/phenol-lucru/probe_ema_cantitati.py | plan only; probes read-only; 10 EMA monographs read, none states constituent content |
+| 17:32 | Created aiWork/phenol-lucru/probe_reuniune.py | — | ~1335 |
+| 17:32 | Edited aiPlans/2026-12-24-cantitati-din-duke-pentru-substante.md | expanded (+16 lines) | ~255 |
+| 17:32 | Edited aiPlans/2026-12-24-cantitati-din-duke-pentru-substante.md | inline fix | ~90 |
+| 17:35 | Created aiPlans/2026-12-24-email-phenol-explorer.md | — | ~856 |
+
+## Session: 2026-12-24 20:50
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-24 20:50
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-24 20:55
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-24 20:55
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 21:02 | Created src/backend/migrations/117_source_contents.sql | — | ~1836 |
+| 21:02 | Created src/backend/ai/duke_contents.py | — | ~2561 |
+| 21:02 | Edited src/backend/ai/duke_contents.py | 7→2 lines | ~23 |
+| 21:02 | Edited src/backend/ai/duke_contents.py | 4→3 lines | ~14 |
+| 21:03 | Edited src/backend/ai/herb_substances.py | 6→8 lines | ~60 |
+| 21:03 | Edited src/backend/ai/herb_substances.py | modified catalog_hash() | ~143 |
+| 21:03 | Created src/backend/ai/source_contents.py | — | ~1536 |
+| 21:03 | Edited src/backend/ai/herb_substance_repository.py | 5→7 lines | ~58 |
+| 21:03 | Edited src/backend/ai/herb_substance_repository.py | modified sources_hash() | ~650 |
+| 21:03 | Edited src/backend/ai/herb_substance_repository.py | added 2 import(s) | ~44 |
+| 21:04 | Edited src/backend/ai/herb_substance_repository.py | modified read_synonyms() | ~210 |
+| 21:04 | Edited src/backend/ai/herb_substance_repository.py | 2→2 lines | ~50 |
+| 21:04 | Edited src/backend/ai/herb_substance_repository.py | 3→4 lines | ~42 |
+| 21:04 | Edited src/scripts/knowledge_substances_build.py | inline fix | ~23 |
+| 21:04 | Edited src/scripts/knowledge_substances_build.py | expanded (+9 lines) | ~157 |
+| 21:04 | Edited src/scripts/knowledge_substances_build.py | 2→3 lines | ~43 |
+| 21:04 | Edited src/scripts/knowledge_substances_build.py | added 1 import(s) | ~37 |
+| 21:04 | Edited src/scripts/knowledge_substances_build.py | added 1 import(s) | ~43 |
+| 21:04 | Edited src/backend/persistence/learning_status.py | inline fix | ~29 |
+| 21:04 | Edited src/backend/persistence/learning_status.py | added 1 import(s) | ~33 |
+| 21:05 | Created src/scripts/load_duke.py | — | ~1722 |
+| 21:05 | Edited src/scripts/load_duke.py | 7→3 lines | ~11 |
+| 21:05 | Edited src/scripts/load_duke.py | 3→2 lines | ~10 |
+| 21:06 | Edited src/backend/ai/duke_contents.py | 2→2 lines | ~26 |
+| 21:06 | Edited src/backend/ai/duke_contents.py | inline fix | ~14 |
+| 21:07 | Edited src/backend/resources/texts.ro.toml | 3→5 lines | ~56 |
+| 21:07 | Edited src/backend/resources/texts.ro.toml | 3→4 lines | ~79 |
+| 21:07 | Edited src/backend/resources/texts.en.toml | 3→5 lines | ~56 |
+| 21:07 | Edited src/backend/resources/texts.en.toml | 3→4 lines | ~80 |
+| 21:07 | Edited src/backend/ai/herb_substance_view.py | modified _composition_note() | ~223 |
+| 21:07 | Edited src/backend/ai/herb_substance_view.py | 7→2 lines | ~39 |
+| 21:07 | Edited src/backend/ai/herb_substance_view.py | 11→6 lines | ~66 |
+| 21:07 | Edited src/backend/ai/herb_substance_view.py | 3→4 lines | ~51 |
+| 21:07 | Edited src/backend/ai/herb_substance_view.py | 3→3 lines | ~29 |
+| 21:07 | Edited src/backend/ai/herb_substance_view.py | 2→2 lines | ~22 |
+| 21:07 | Edited src/backend/ai/herb_substance_view.py | added 1 import(s) | ~42 |
+| 21:08 | Edited src/backend/ai/herb_substance_view.py | modified _composition_lines() | ~34 |
+| 21:08 | Edited src/backend/ai/herb_substance_view.py | 1→3 lines | ~43 |
+| 21:08 | Edited src/backend/ai/herb_substance_view.py | inline fix | ~23 |
+| 21:11 | Edited README.md | 1→2 lines | ~418 |
+| 21:11 | Edited AGENTS.md | expanded (+8 lines) | ~270 |
+| 21:11 | Edited .claude/rules/learning-levels.md | modified Duke() | ~166 |
+| 21:11 | Edited aiPlans/2026-12-24-cantitati-din-surse-publice-pentru-substante.md | modified 24() | ~119 |
+| 22:35 | Session end: 39 writes across 17 files (conversation.py, herb_substance_view.py, types.ts, SubstanceCompositionPanel.tsx, texts.ro.toml) | 9 reads | ~43809 tok |
+| 22:35 | Session end: 43 writes across 15 files (117_source_contents.sql, duke_contents.py, herb_substances.py, source_contents.py, herb_substance_repository.py) | 1 reads | ~11410 tok |
+| 09:15 | Edited src/backend/ai/duke_contents.py | 3→3 lines | ~25 |
+| 09:15 | Edited src/backend/ai/duke_contents.py | 2→3 lines | ~80 |
+| 09:15 | Edited src/backend/ai/duke_contents.py | 1→2 lines | ~52 |
+| 09:16 | Edited README.md | inline fix | ~28 |
+| 09:37 | Edited src/backend/ai/duke_contents.py | 100 → 10 | ~5 |
+| 09:37 | Edited src/backend/ai/duke_contents.py | 1→2 lines | ~50 |
+| 09:37 | Edited README.md | inline fix | ~23 |
+| 09:50 | Edited src/frontend/styles.css | CSS: border-top, padding-top | ~47 |
+| 09:55 | Edited src/frontend/components/SubstanceLevelPanel.tsx | 3→4 lines | ~60 |
+| 09:55 | Edited src/frontend/components/SubstanceLevelPanel.tsx | CSS: text | ~35 |
+| 09:55 | Edited src/frontend/styles.css | CSS: font-size, font-weight, color | ~40 |
+| 09:57 | Edited src/backend/ai/herb_substance_view.py | 3→4 lines | ~58 |
+| 09:57 | Edited src/frontend/components/HerbConditionsPanel.tsx | inline fix | ~26 |
+| 09:57 | Edited src/frontend/components/HerbConditionsPanel.tsx | CSS: line | ~106 |

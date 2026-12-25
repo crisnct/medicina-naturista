@@ -1830,12 +1830,15 @@ substance_level_hint_top = "For a top by an activity, write: **top 20 antibacter
 substance_level_product_panel_title = "Composition of {name}"
 # Parameters: amount, name, part
 substance_level_item = "{name} ({part}): {amount}%"
+# Parameters: amount, name, part
+substance_level_item_duke = "{name} ({part}): {amount}% · Dr. Duke (USDA)"
 # Parameters: name
 substance_level_product_empty = "I have no substances for {name}."
 # Parameters: name
 substance_level_product_unknown = "I found no single catalog product named \"{name}\"."
 knowledge_dossier_composition = "Composition"
 knowledge_dossier_composition_note = "An AI model's knowledge, unverified and without quotes from the sources; content as percent of the product, not efficacy."
+knowledge_dossier_composition_note_duke = "Figures marked Dr. Duke (USDA) are compiled from the literature in Dr. Duke's public databases, not measurements of the product on the shelf."
 # Parameters: activities
 knowledge_dossier_substance_activities = " · {activities} activity"
 herb_ranking_count_question = "How many entries would you like? Enter a number between 1 and 10000."
