@@ -598,6 +598,31 @@ export const TEXT_PARAMETERS = {
   "interface.knowledge_methods_both": [],
   "interface.knowledge_methods_kge_only": [],
   "interface.knowledge_model_composition": [],
+  "interface.knowledge_studies_supported_one": [],
+  "interface.knowledge_studies_supported_few": [
+    "count"
+  ],
+  "interface.knowledge_studies_supported_other": [
+    "count"
+  ],
+  "interface.knowledge_studies_none": [],
+  "interface.knowledge_studies_unchecked": [],
+  "interface.knowledge_studies_count_one": [],
+  "interface.knowledge_studies_count_few": [
+    "count"
+  ],
+  "interface.knowledge_studies_count_other": [
+    "count"
+  ],
+  "interface.knowledge_studies_pair_none": [],
+  "interface.knowledge_studies_pair_unchecked": [],
+  "interface.knowledge_studies_pair_note": [],
+  "interface.knowledge_studies_show_all": [
+    "count"
+  ],
+  "interface.knowledge_studies_support": [
+    "percent"
+  ],
   "interface.knowledge_agreement_none": [],
   "interface.knowledge_agreement": [
     "agreeing",
@@ -1095,6 +1120,8 @@ export const TEXT_PARAMETERS = {
   ],
   "interface.learning_phase_generating": [],
   "interface.learning_phase_deriving": [],
+  "interface.learning_phase_studies": [],
+  "interface.learning_phase_confirming": [],
   "interface.learning_phase_collecting": [],
   "interface.learning_phase_evaluating": [],
   "interface.learning_units_queries": [
@@ -1174,6 +1201,14 @@ export const TEXT_PARAMETERS = {
     "total"
   ],
   "interface.learning_units_items": [
+    "done",
+    "total"
+  ],
+  "interface.learning_units_hypotheses": [
+    "done",
+    "total"
+  ],
+  "interface.learning_units_studies": [
     "done",
     "total"
   ],
@@ -1313,6 +1348,8 @@ export const TEXT_PARAMETERS = {
   "interface.learning_now_step_candidates": [],
   "interface.learning_now_step_generating": [],
   "interface.learning_now_step_deriving": [],
+  "interface.learning_now_step_studies": [],
+  "interface.learning_now_step_confirming": [],
   "interface.learning_now_step_collecting": [],
   "interface.learning_now_step_evaluating": [],
   "interface.learning_warnings": [],
@@ -1738,6 +1775,15 @@ export const TEXT_PARAMETERS = {
   "interface.learning_ranking_tooltip": [],
   "interface.learning_ranking_kge": [],
   "interface.learning_ranking_adamic_adar": [],
+  "interface.learning_studies_label": [],
+  "interface.learning_studies_row_label": [
+    "level"
+  ],
+  "interface.learning_studies_tooltip": [],
+  "interface.learning_studies_progress": [
+    "done",
+    "total"
+  ],
   "interface.learning_shutdown": [],
   "interface.learning_shutdown_tooltip": [],
   "interface.learning_shutdown_soon": [

@@ -46,6 +46,7 @@ from scripts.knowledge_dreams_build import (
 )
 from scripts.knowledge_model import KnowledgeModel
 from scripts.knowledge_signals import BuildStopped, StopSignal
+from scripts.knowledge_studies import BuildStudies
 
 logger = logging.getLogger("scripts.knowledge_dreams_build")
 
@@ -108,6 +109,8 @@ class Flow:
         self.state = state
         self.epoch = epoch
         self.stop = stop
+        # The studies of the epoch's hypotheses (--studies), set by the build.
+        self.studies: BuildStudies | None = None
         self.pool = ThreadPoolExecutor(DREAM_PARALLEL)
         self.inflight: dict[Future[Any], tuple[str, Any]] = {}
         self.seeds: deque[tuple[dreams.Seed, population.Arm, bool, int]] = deque()
@@ -693,6 +696,8 @@ class Flow:
         )
         self.state.new_times.append(time.time())
         epoch.counters["written"] = int(epoch.counters.get("written", 0)) + 1
+        if self.studies is not None:
+            self.studies.submit(item_id, structured.kind, attributes)
 
 
 def _count(counters: dict[str, Any], name: str, key: str) -> None:

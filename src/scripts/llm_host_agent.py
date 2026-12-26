@@ -155,6 +155,9 @@ LOOP_LEVEL = DREAMS_LEVEL
 # The links: the admin chooses what ranks their hypotheses, the KGE or Adamic-Adar.
 RANKING_LEVEL = LINKS_LEVEL
 RANKINGS = ("kge", "adamic_adar")
+# The levels that write hypotheses: the admin may ask them to check the scientific studies
+# (`--studies`), each on its own.
+STUDY_LEVELS = (LINKS_LEVEL, DREAMS_LEVEL)
 # The order the levels run in (core.learning.LEVEL_ORDER): the substances read only the catalog and
 # come after the safety lists (plan 2026-12-15); their microbes read them and follow (plan
 # 2026-12-18).
@@ -1169,6 +1172,8 @@ class KnowledgeJobs:
         self._ranking = RANKINGS[0]
         # The dataset size (`--size N`) of the pool's levels; a level without one runs on all its data.
         self._sizes: dict[str, int] = {}
+        # The pool's levels that check their hypotheses' studies (`--studies`).
+        self._studies: set[str] = set()
         # The admin's "shut the computer down when the pool ends": it matters only when the pool ends
         # by itself, with its last level finished or with a failed one; never at the admin's stop.
         # Kept as it is while the countdown runs, so unticking it cancels the shutdown.
@@ -1296,6 +1301,7 @@ class KnowledgeJobs:
         sizes: dict[str, int] | None = None,
         ranking: str = RANKINGS[0],
         run: bool = True,
+        studies: tuple[str, ...] = (),
     ) -> dict[str, Any]:
         with self._lock:
             if run and self.ingest.running():
@@ -1304,7 +1310,7 @@ class KnowledgeJobs:
             self._cancel_shutdown()
             if run:
                 self._paused = paused
-            self._add(levels, sizes or {}, confirm_removal, ranking)
+            self._add(levels, sizes or {}, confirm_removal, ranking, studies)
             if run:
                 self._on = bool(self._pool())
                 if self._stopping and not self._leaving:
@@ -1315,14 +1321,15 @@ class KnowledgeJobs:
             self._forget_sizes()
             return self._snapshot()
 
-    # Under the lock. The level at work keeps the size it was started with; taken out and added again
-    # before it ended, it stays in the pool.
+    # Under the lock. The level at work keeps the size and the studies choice it was started with;
+    # taken out and added again before it ended, it stays in the pool.
     def _add(
         self,
         levels: tuple[str, ...],
         sizes: dict[str, int],
         confirm_removal: bool,
         ranking: str,
+        studies: tuple[str, ...],
     ) -> None:
         if RANKING_LEVEL in levels:
             self._ranking = ranking
@@ -1340,6 +1347,10 @@ class KnowledgeJobs:
                 self._sizes[level] = sizes[level]
             else:
                 self._sizes.pop(level, None)
+            if level in studies:
+                self._studies.add(level)
+            else:
+                self._studies.discard(level)
             self._enqueue(level)
 
     # Under the lock: a level takes its place among the waiting ones. In an order the admin arranged,
@@ -1380,11 +1391,12 @@ class KnowledgeJobs:
             self._level = None
             self._enqueue(LOOP_LEVEL)
 
-    # Under the lock: the sizes of the levels no longer in the pool, and the admin's order of a pool
-    # that emptied.
+    # Under the lock: the sizes and studies choices of the levels no longer in the pool, and the
+    # admin's order of a pool that emptied.
     def _forget_sizes(self) -> None:
         kept = {*self._queue, *((self._level,) if self._level is not None else ())}
         self._sizes = {level: size for level, size in self._sizes.items() if level in kept}
+        self._studies &= kept
         if not self._pool():
             self._manual = False
 
@@ -1519,6 +1531,8 @@ class KnowledgeJobs:
             command.append("--caution")
         if level == RANKING_LEVEL and self._ranking != RANKINGS[0]:
             command += ["--ranking", self._ranking]
+        if level in self._studies:
+            command.append("--studies")
         if level in self._sizes and level != WARNINGS_JOB:
             command += ["--size", str(self._sizes[level])]
         environment = dict(os.environ)
@@ -2210,12 +2224,12 @@ def _valid_levels(levels: Any) -> bool:
 
 
 # The body of POST /knowledge/start ({"levels", "paused", "confirm_removal", "sizes", "ranking",
-# "run"}): the levels that join the pool, with the sizes of some of them ({"facts": 2000}, each at
-# least 1), and whether the pool is switched on ("run", true when missing; it alone may come without
-# levels). Anything else is refused.
+# "run", "studies"}): the levels that join the pool, with the sizes of some of them ({"facts": 2000},
+# each at least 1), those that check the studies of their hypotheses, and whether the pool is
+# switched on ("run", true when missing; it alone may come without levels). Anything else is refused.
 def parse_knowledge(
     body: bytes,
-) -> tuple[tuple[str, ...], bool, bool, dict[str, int], str, bool]:
+) -> tuple[tuple[str, ...], bool, bool, dict[str, int], str, bool, tuple[str, ...]]:
     try:
         data = json.loads(body or b"{}")
     except ValueError:
@@ -2227,12 +2241,14 @@ def parse_knowledge(
         "sizes",
         "ranking",
         "run",
+        "studies",
     }:
         raise AgentError(400, "BAD_REQUEST")
     levels, paused = data.get("levels", []), data.get("paused", False)
     confirm_removal = data.get("confirm_removal", False)
     run = data.get("run", True)
     ranking = data.get("ranking", RANKINGS[0])
+    studies = data.get("studies", [])
     sizes = _parse_sizes(data.get("sizes", {}), levels)
     valid = (
         _valid_levels(levels)
@@ -2240,11 +2256,14 @@ def parse_knowledge(
         and isinstance(confirm_removal, bool)
         and isinstance(run, bool)
         and ranking in RANKINGS
+        and isinstance(studies, list)
+        and all(level in STUDY_LEVELS and level in levels for level in studies)
         and (bool(levels) or run)
     )
     if not valid:
         raise AgentError(400, "BAD_REQUEST")
-    return tuple(_ordered(levels)), paused, confirm_removal, sizes, ranking, run
+    ordered = tuple(_ordered(levels))
+    return ordered, paused, confirm_removal, sizes, ranking, run, tuple(studies)
 
 
 # The body of POST /knowledge/stop: {} switches the pool off and keeps its levels; {"levels"} takes

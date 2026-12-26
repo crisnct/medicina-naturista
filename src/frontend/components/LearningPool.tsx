@@ -8,7 +8,7 @@ import { HostResources, hostLine } from "./HostUsage";
 import {
   CommandIcon, commandError, type DatasetChoices, estimatedSeconds, FORMULA_LEVEL, formatEta, levelErrorView, type LevelView,
   levelViews, listText, LOOP_LEVEL, number, processErrorView, type Progress, type Ranking, startSizes, STATUS_LABELS,
-  stateError, useDatasetChoices, useFinishedChime, useLevelProgress, useRankingChoice, waitingNote, workingFigures,
+  stateError, useDatasetChoices, useFinishedChime, useLevelProgress, useRankingChoice, useStudyChoices, waitingNote,workingFigures,
 } from "./LearningControl";
 import { type ErrorView, LearningErrorDialog } from "./LearningErrorDialog";
 
@@ -27,6 +27,9 @@ export interface Pool {
   choose: (level: JobName, size: number | null) => void;
   ranking: Ranking;
   chooseRanking: (ranking: Ranking) => void;
+  // The levels whose next run checks the scientific studies of its hypotheses.
+  studies: JobName[];
+  chooseStudies: (level: JobName, wanted: boolean) => void;
   shutdown: boolean;
   add: (levels: JobName[]) => void;
   // Null: every level that waits.
@@ -81,6 +84,7 @@ export function useLearningPool(enabled: boolean): Pool {
   const command = useLearningCommand();
   const [choices, choose] = useDatasetChoices();
   const [ranking, chooseRanking] = useRankingChoice();
+  const [studies, chooseStudies] = useStudyChoices();
   const [question, setQuestion] = useState<Question | null>(null);
   // The box as the admin just set it, until the agent answers.
   const [shutdownSent, setShutdownSent] = useState<boolean | null>(null);
@@ -119,7 +123,7 @@ export function useLearningPool(enabled: boolean): Pool {
   // the facts' fragments, asks first; the server's message holds the question, and the answer is sent with
   // the consents already given.
   const add = (ids: JobName[],includeLower = false, confirmRemoval = false): void => send(
-    () => api.addToPool({ levels: ids, includeLower, confirmRemoval, sizes: startSizes(levels, choices), ranking }),
+    () => api.addToPool({ levels: ids, includeLower, confirmRemoval, sizes: startSizes(levels, choices), ranking, studies }),
     (error) => {
       if (!(error instanceof ApiError)) return null;
       if (error.code === "KNOWLEDGE_LOWER_LEVEL_REQUIRED") {
@@ -132,7 +136,7 @@ export function useLearningPool(enabled: boolean): Pool {
     },
   );
   return {
-    state, levels, working, progress, choices, choose, ranking, chooseRanking,
+    state, levels, working, progress, choices, choose, ranking, chooseRanking, studies, chooseStudies,
     error: state === undefined && query.error ? stateError(query.error) : null,
     busy: command.isPending,
     ready: Boolean(state?.agentAvailable) && !command.isPending,

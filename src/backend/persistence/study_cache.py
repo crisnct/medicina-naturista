@@ -280,6 +280,49 @@ class PostgresStudyCache:
 
         return self._run(read, None)
 
+    # The stored searches of many (condition ID, herb ID) pairs at once, for a page of hypotheses:
+    # per pair the IDs of each source that was asked. A source never asked has no entry.
+    def searches(
+        self, model: str, pairs: Sequence[tuple[int, int]]
+    ) -> dict[tuple[int, int], dict[StudySource, list[str]]]:
+        columns = ", ".join(_PAIR_COLUMNS.values())
+
+        def read(connection: Any) -> dict[tuple[int, int], dict[StudySource, list[str]]]:
+            rows = connection.execute(
+                f"SELECT condition_id, herb_id, {columns} FROM study_pairs WHERE model=%s AND "
+                "(condition_id, herb_id) IN (SELECT * FROM unnest(%s::bigint[], %s::bigint[]))",
+                (model, [pair[0] for pair in pairs], [pair[1] for pair in pairs]),
+            ).fetchall()
+            return {
+                (row[0], row[1]): {
+                    source: list(ids)
+                    for source, ids in zip(_PAIR_COLUMNS, row[2:], strict=True)
+                    if ids is not None
+                }
+                for row in rows
+            }
+
+        return self._run(read, {}) if pairs else {}
+
+    # The findings of many (condition ID, herb ID) pairs in one language, per pair and article.
+    def findings_of(
+        self, model: str, pairs: Sequence[tuple[int, int]], language: str
+    ) -> dict[tuple[int, int], dict[str, CachedVerdict]]:
+        def read(connection: Any) -> dict[tuple[int, int], dict[str, CachedVerdict]]:
+            rows = connection.execute(
+                "SELECT condition_id, herb_id, article_id, support_percent, relevant, summary, "
+                "from_abstract, coalesce(ema_use, '') FROM study_findings "
+                "WHERE model=%s AND language=%s AND (condition_id, herb_id) IN "
+                "(SELECT * FROM unnest(%s::bigint[], %s::bigint[]))",
+                (model, language, [pair[0] for pair in pairs], [pair[1] for pair in pairs]),
+            ).fetchall()
+            found: dict[tuple[int, int], dict[str, CachedVerdict]] = {}
+            for condition_id, herb_id, article_id, *verdict in rows:
+                found.setdefault((condition_id, herb_id), {})[article_id] = CachedVerdict(*verdict)
+            return found
+
+        return self._run(read, {}) if pairs else {}
+
     # The trials read just now replace the stored ones; a trial the registry changed loses its
     # verdicts, so that it is judged again.
     def save_trials(self, trials: Sequence[ClinicalTrial]) -> None:
@@ -509,6 +552,22 @@ class PostgresStudyCache:
             return {row[0]: CachedVerdict(*row[1:]) for row in rows}
 
         return self._run(read, {})
+
+    # The second check's verdict on an article of a hypothesis. A finding hangs on a search of its
+    # model and the second model makes none, so its pair gets a row without any source's list: a
+    # clear of the cache drops that row, and these verdicts with it.
+    def save_confirmation(
+        self, key: StudyKey, language: str, article_id: str, verdict: CachedVerdict
+    ) -> None:
+        self._run(
+            lambda connection: connection.execute(
+                "INSERT INTO study_pairs (model, condition_id, herb_id) VALUES (%s, %s, %s) "
+                "ON CONFLICT (model, condition_id, herb_id) DO NOTHING",
+                (key.model, key.condition_id, key.herb_id),
+            ),
+            None,
+        )
+        self.save_finding(key, language, article_id, verdict)
 
     def save_finding(
         self, key: StudyKey, language: str, article_id: str, verdict: CachedVerdict

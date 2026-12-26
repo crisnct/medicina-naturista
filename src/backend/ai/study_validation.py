@@ -174,6 +174,8 @@ class _Searches:
     trials: dict[str, ClinicalTrial]
     down: set[StudySource]
     failed: bool = False
+    # The sources some search of this run did not get a whole answer from.
+    failed_sources: set[StudySource] = field(default_factory=set)
     # Every EMA entry listed by `ids`, and EMA's two lists once a pair needed them.
     ema: dict[str, EMAEntry] = field(default_factory=dict)
     ema_list: list[EMAEntry] | None = None
@@ -199,7 +201,7 @@ class _Answer:
 
 
 # PMID -> the place of the first trial that lists it, for at most `limit` (0: all) articles.
-def _result_articles(trials: Sequence[ClinicalTrial], limit: int) -> dict[str, int]:
+def result_articles(trials: Sequence[ClinicalTrial], limit: int) -> dict[str, int]:
     places: dict[str, int] = {}
     for place, trial in enumerate(trials):
         for pmid in trial.result_pmids:
@@ -416,6 +418,27 @@ class StudyValidator:
         )
         return report
 
+    # The check of one catalog condition and some products for a hypothesis (plan 2026-12-26): the
+    # same searches and verdicts, kept in the cache and read from it later, never a report. For a
+    # validator without EMA. `down` holds sources not to ask. Returns the sources that did not
+    # answer and whether some article is still without its verdict.
+    def check_pairs(
+        self,
+        condition_id: int,
+        english: str,
+        synonyms: Sequence[str],
+        herbs: Sequence[Herb],
+        hooks: StudyHooks,
+        down: Collection[StudySource] = (),
+    ) -> tuple[set[StudySource], bool]:
+        terms = study_terms.condition_search_terms(english, synonyms)
+        conditions = [_Condition(english, terms, condition_id)]
+        recommendations = [_Recommendation("", "", tuple(herbs))]
+        searches = self._search(recommendations, conditions, hooks, hooks.checkpoint, down)
+        units, articles = self._units(recommendations, conditions, searches)
+        unjudged = self._judge(units, articles, searches.down, [{}], hooks, check=hooks.checkpoint)
+        return searches.failed_sources, unjudged
+
     # The recommendations whose label names catalog products.
     def _recommendations(
         self, sections: Mapping[str, list[dict[str, Any]]]
@@ -473,8 +496,9 @@ class StudyValidator:
         conditions: Sequence[_Condition],
         hooks: StudyHooks,
         check: Checkpoint,
+        down: Collection[StudySource] = (),
     ) -> _Searches:
-        found = _Searches({}, {}, {}, {}, set())
+        found = _Searches({}, {}, {}, {}, set(down))
         herbs = {herb.id: herb for item in recommendations for herb in item.herbs}
         limit = self.settings.study_validation_max_articles_per_pair
         sources = self.sources
@@ -553,6 +577,8 @@ class StudyValidator:
             completed += 1
             remaining[task.source] -= 1
             found.failed = found.failed or answer.incomplete
+            if answer.incomplete:
+                found.failed_sources.add(task.source)
             if answer.source_failed:
                 failures[task.source] += 1
                 if failures[task.source] >= MAX_FAILED_SEARCHES:
@@ -653,7 +679,7 @@ class StudyValidator:
     # Whether some article with a listed trial's results is not stored. Without an API key PubMed
     # is not asked, and only the registry's own results count.
     def _missing_results(self, trials: Sequence[ClinicalTrial], limit: int) -> bool:
-        pmids = list(_result_articles(trials, limit))
+        pmids = list(result_articles(trials, limit))
         if self.ncbi is None or not pmids:
             return False
         return len(self.cache.pubmed_articles(pmids)) < len(pmids)
@@ -666,7 +692,7 @@ class StudyValidator:
         found: _Searches,
         stopped: Checkpoint,
     ) -> bool:
-        pmids = list(_result_articles(trials, limit))
+        pmids = list(result_articles(trials, limit))
         if self.ncbi is None or not pmids:
             return True
         try:
@@ -703,7 +729,7 @@ class StudyValidator:
                 trials.update((trial.nct_id, trial) for trial in listed)
                 if self.ncbi is None:
                     continue
-                places = _result_articles(listed, limit)
+                places = result_articles(listed, limit)
                 results[(herb_id, english)] = places
                 pmids.update(places)
                 for trial in listed:

@@ -190,9 +190,9 @@ cache_condition_none = "No condition is cached yet."
 cache_condition_option = "{name} (products: {products}, verdicts: {findings})"
 cache_clear = "Clear the cache"
 # Parameters: source
-cache_confirm_all = "Delete the whole {source} cache? The studies will be asked from {source} again at the next report."
+cache_confirm_all = "Delete the whole {source} cache? The studies will be asked from {source} again at the next report. Generated hypotheses may stay unchecked in studies until the level's next run."
 # Parameters: name
-cache_confirm_condition = "Delete the {source} cache for {name}? The studies will be asked from {source} again at the next report."
+cache_confirm_condition = "Delete the {source} cache for {name}? The studies will be asked from {source} again at the next report. Generated hypotheses may stay unchecked in studies until the level's next run."
 cache_confirm_yes = "Yes, delete"
 cache_cancel = "Keep it"
 cache_cleared = "The cache was cleared."
@@ -464,6 +464,26 @@ knowledge_conflict = "conflict"
 knowledge_methods_both = "found by KGE and Adamic-Adar"
 knowledge_methods_kge_only = "KGE only: newer, less certain"
 knowledge_model_composition = "composition from the model's knowledge, unverified"
+# The scientific studies of a hypothesis. The _one, _few and _other forms follow the count.
+knowledge_studies_supported_one = "Supported by one scientific study"
+# Parameters: count
+knowledge_studies_supported_few = "Supported by {count} scientific studies"
+# Parameters: count
+knowledge_studies_supported_other = "Supported by {count} scientific studies"
+knowledge_studies_none = "No scientific study found that supports it"
+knowledge_studies_unchecked = "Not checked in scientific studies yet"
+knowledge_studies_count_one = "one study"
+# Parameters: count
+knowledge_studies_count_few = "{count} studies"
+# Parameters: count
+knowledge_studies_count_other = "{count} studies"
+knowledge_studies_pair_none = "no study that supports it"
+knowledge_studies_pair_unchecked = "not checked yet"
+knowledge_studies_pair_note = "The studies concern each pair on its own, not the combination."
+# Parameters: count
+knowledge_studies_show_all = "Show all ({count})"
+# Parameters: percent
+knowledge_studies_support = "support {percent}%"
 knowledge_agreement_none = "no agreement"
 # Parameters: agreeing, samples
 knowledge_agreement = "Agreed by {agreeing} answers of {samples}"
@@ -807,6 +827,8 @@ learning_loop_figures = "{population} hypotheses in the population, {written} wr
 learning_loop_plausible = "{share}% plausible; most productive strategy: {strategy}"
 learning_phase_generating = "writing the hypotheses"
 learning_phase_deriving = "the carried hypotheses, the precautions and the gaps"
+learning_phase_studies = "the search for studies"
+learning_phase_confirming = "the second check of the studies"
 learning_phase_collecting = "the signals of the labelled queries"
 learning_phase_evaluating = "evaluating the candidate formulas"
 # Parameters: done, total
@@ -857,6 +879,10 @@ learning_units_edges = "{done} / {total} edges"
 learning_units_hidden_sets = "{done} / {total} hidden sets"
 learning_units_checked = "{done} / {total} items checked"
 learning_units_items = "{done} / {total} items"
+# Parameters: done, total
+learning_units_hypotheses = "{done} / {total} hypotheses"
+# Parameters: done, total
+learning_units_studies = "{done} / {total} studies"
 learning_index_changes_title = "Index changes since the published facts"
 # Parameters: language, new, removed
 learning_index_changes = "{language}: {new} new fragments, {removed} removed"
@@ -962,6 +988,8 @@ learning_now_step_kge = "learning to predict links"
 learning_now_step_candidates = "choosing the candidates"
 learning_now_step_generating = "writing the hypotheses"
 learning_now_step_deriving = "deducing precautions"
+learning_now_step_studies = "searching for scientific studies"
+learning_now_step_confirming = "checking the studies again"
 learning_now_step_collecting = "gathering the signals of the questions"
 learning_now_step_evaluating = "comparing the formulas"
 learning_warnings = "Warnings"
@@ -1217,6 +1245,12 @@ learning_ranking_label = "Ranking for {level}"
 learning_ranking_tooltip = "What picks the links' new hypotheses: KGE trains a model on the GPU (a few hours), Adamic-Adar trains nothing and has no KGE neighbours in the explanations. It applies at the next start."
 learning_ranking_kge = "KGE (ComplEx)"
 learning_ranking_adamic_adar = "Adamic-Adar"
+learning_studies_label = "Search for scientific studies"
+# Parameters: level
+learning_studies_row_label = "Search for scientific studies for {level}"
+learning_studies_tooltip = "For each hypothesis, PubMed, Europe PMC and ClinicalTrials.gov are searched for the studies that support it. Only the plant's and the condition's names are sent. It applies at the next start."
+# Parameters: done, total
+learning_studies_progress = "Checked in studies: {done} of {total}"
 learning_shutdown = "Shut down the computer when the pool ends"
 learning_shutdown_tooltip = "Counts only when the pool ends by itself: its last level finished, or a level failed. If you stop the pool yourself, the computer does not shut down."
 learning_shutdown_soon = "The pool has ended. The computer shuts down in {time}. Untick to cancel."

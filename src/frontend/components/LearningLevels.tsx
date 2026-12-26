@@ -4,7 +4,8 @@ import { LEVEL, WARNINGS_JOB } from "../lib/levels";
 import { tr } from "../lib/texts";
 import {
   capitalize, datasetText, euro, formatDate, formatDuration, isUnfinished, levelErrorView, type LevelView, listText, nextSize,
-  number, optionText, outdatedReasons, outdatedText, RANKING_LEVEL, type Ranking, SAFETY_LEVEL, STATUS_LABELS, unfinishedUnits,
+  number, optionText, outdatedReasons, outdatedText, RANKING_LEVEL, type Ranking, SAFETY_LEVEL, STATUS_LABELS, STUDY_LEVELS,
+  unfinishedUnits,
 } from "./LearningControl";
 import { GraphExportDialog, type GraphLevel } from "./GraphExportDialog";
 import type { Pool } from "./LearningPool";
@@ -255,6 +256,11 @@ function LastRun({ view, pool }: { view: LevelView; pool: Pool }) {
       {view.formula ? <FormulaRun view={view} />
         : byPublication(level.languages).map((group) => <LanguageRuns key={group[0].language} view={view} group={group} />)}
       {level.loop && <LoopFigures loop={level.loop} />}
+      {level.studies != null && level.studies.total > 0 && (
+        <span>
+          {tr("interface.learning_studies_progress", { done: number(level.studies.checked), total: number(level.studies.total) })}
+        </span>
+      )}
       <ResumeNote view={view} size={nextSize(view, pool.choices)} />
       {level.pairEvidence != null && (
         <span>
@@ -300,6 +306,14 @@ function NextRun({ view, pool }: { view: LevelView; pool: Pool }) {
           onChange={(event) => pool.chooseRanking(event.target.value === "adamic_adar" ? "adamic_adar" : "kge")}>
           {(Object.keys(RANKINGS) as Ranking[]).map((name) => <option key={name} value={name}>{tr(RANKINGS[name])}</option>)}
         </select>
+      )}
+      {STUDY_LEVELS.includes(view.id) && (
+        <label className="level-studies" title={tr("interface.learning_studies_tooltip")}>
+          <input type="checkbox" checked={pool.studies.includes(view.id)} disabled={locked}
+            aria-label={tr("interface.learning_studies_row_label", { level: view.label })}
+            onChange={(event) => pool.chooseStudies(view.id, event.target.checked)} />
+          {tr("interface.learning_studies_label")}
+        </label>
       )}
     </div>
   );

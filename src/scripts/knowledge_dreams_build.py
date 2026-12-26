@@ -28,7 +28,7 @@ import logging
 import random
 import time
 from collections import Counter, defaultdict
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -43,6 +43,7 @@ from backend.ai import knowledge_dream_tribunal as tribunal
 from backend.ai import knowledge_dreams as dreams
 from backend.ai import knowledge_kge as kge
 from backend.ai.embedding_model import cached_query_model
+from backend.ai.hypothesis_studies import DREAM_KINDS
 from backend.ai.knowledge_catalog_linker import CatalogLinker
 from backend.ai.knowledge_consolidation import body_pattern
 from backend.ai.knowledge_lbd import Graph as LbdGraph
@@ -76,6 +77,7 @@ from scripts.knowledge_level_run import cached_named_windows
 from scripts.knowledge_links_build import product_warnings, published_kge_key, warned_by_levels
 from scripts.knowledge_model import VLLM_PARALLEL, KnowledgeModel
 from scripts.knowledge_signals import BuildStopped, StopSignal
+from scripts.knowledge_studies import BuildStudies, require_study_judge
 
 if TYPE_CHECKING:
     from scripts.knowledge_dreams_flow import Flow
@@ -540,12 +542,19 @@ def build_dreams(
     sample: int | None,
     stop: StopSignal | None = None,
     size: int | None = None,
+    check_studies: bool = False,
 ) -> dict[str, Any]:
     """The loop, in epochs (plan 7): an epoch is a run of the dreams; it closes after EPOCH_HOURS,
     at a stop, a pause or a yield, and at the end of a sized run; the next one takes everything
     since the last reset over. A sample run (--sample N) is one unpublished run of N batches,
-    without a population taken over."""
+    without a population taken over.
+
+    With `check_studies` the scientific studies of the hypotheses are checked: asked as each is
+    written, confirmed every EPOCH_HOURS and at the end of a sized run. A stop abandons the check;
+    the next run asks what is left."""
     choice = settings.knowledge_dreams_model
+    if check_studies:
+        require_study_judge(settings, choice)
     prompt_sha = dreams.prompt_sha256(language)
     facts_run_id, dossiers_run_id, themes_run, links_run = coherent_levels(repository, language)
     snapshot = repository.index_snapshot(language)
@@ -615,9 +624,15 @@ def build_dreams(
     from scripts.knowledge_dreams_flow import Flow
 
     flow = Flow(repository, model, dreamer, inputs, language, rng, state, epoch, stop)
+
+    def epoch_studies() -> BuildStudies | None:
+        return _epoch_studies(flow, settings, stop) if check_studies else None
+
     try:
         with model.serving(stop):
-            flow.run(batches, lambda: _rotate(flow, choice, prompt_sha, base))
+            flow.studies = epoch_studies()
+            flow.run(batches, lambda: _rotate(flow, choice, prompt_sha, base, epoch_studies))
+            _check_studies(flow)
         close_epoch(repository, language, flow.epoch, state)
     except BuildStopped:
         logger.info("knowledge_dreams_stopped run=%s", flow.epoch.run_id)
@@ -632,6 +647,8 @@ def build_dreams(
         raise
     finally:
         flow.shutdown()
+        if flow.studies is not None:
+            flow.studies.close()
         state.questions.shutdown()
         dreamer.close()
         model.close()
@@ -641,7 +658,15 @@ def build_dreams(
 # An epoch's time is up: it closes (and publishes), and the next one carries the archive over. An
 # epoch that wrote nothing new runs on for another EPOCH_SECONDS instead (plan 2026-12-15, X6): a
 # new one would only copy the archive again, unpublished.
-def _rotate(flow: Flow, choice: str, prompt_sha: str, base: dict[str, Any]) -> None:
+def _rotate(
+    flow: Flow,
+    choice: str,
+    prompt_sha: str,
+    base: dict[str, Any],
+    epoch_studies: Callable[[], BuildStudies | None],
+) -> None:
+    # The loop is drained here: nothing else needs the model while the studies are confirmed.
+    _check_studies(flow)
     if not int(flow.epoch.counters.get("written") or 0):
         flow.epoch.started = time.monotonic()
         flow.epoch.counters["extended"] = int(flow.epoch.counters.get("extended") or 0) + 1
@@ -651,6 +676,34 @@ def _rotate(flow: Flow, choice: str, prompt_sha: str, base: dict[str, Any]) -> N
     flow.epoch = _new_epoch(
         flow.repository, flow.language, choice, prompt_sha, base, flow.state, None, None
     )
+    if flow.studies is not None:
+        flow.studies.close()
+        flow.studies = epoch_studies()
+
+
+# The checker of the current epoch, fed with what the epoch already holds (the hypotheses carried
+# over): the figures are those of the epoch's run.
+def _epoch_studies(flow: Flow, settings: Settings, stop: StopSignal | None) -> BuildStudies:
+    repository, epoch = flow.repository, flow.epoch
+    studies = BuildStudies(
+        settings,
+        flow.language,
+        stop,
+        epoch.counters,
+        lambda: repository.progress(epoch.run_id, epoch.units_done, epoch.counters),
+    )
+    for item_id, kind, _, attributes, _ in repository.run_items(
+        epoch.run_id, tuple(sorted(DREAM_KINDS))
+    ):
+        studies.submit(item_id, kind, attributes)
+    return studies
+
+
+# Waits for the studies asked so far and confirms them; the level's server comes back after.
+def _check_studies(flow: Flow) -> None:
+    if flow.studies is not None:
+        flow.studies.wait()
+        flow.studies.confirm(flow.model)
 
 
 @dataclass

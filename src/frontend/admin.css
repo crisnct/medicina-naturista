@@ -466,6 +466,7 @@ table.levels .level:nth-child(odd):not(:first-child, .level-formula) > th::after
     font-size: 14px;
 }
 .level-next select { width: 100%; text-overflow: ellipsis; }
+.level-studies { display: flex; align-items: center; gap: 6px; color: #3b4b44; font-size: 14px; line-height: 1.3; }
 .admin-page select:disabled { color: #7d8b85; background: #fbfcfb; opacity: 1; }
 .level .learning-pending-button { border-color: #e8b765; color: var(--amber); background: #fff3dd; font-size: 13px; }
 

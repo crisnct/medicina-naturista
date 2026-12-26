@@ -30,7 +30,9 @@ model picked for that one report. Besides, the report's study check (plans 2026-
 and Latin names of the recommended products and of the report's conditions (NCBI also the public
 PubMed IDs of trials' result articles): never the message, the profile, a fragment or the
 recommendation. EMA (ema.europa.eu, the same check) is asked only for its two public lists and for
-the page and monograph of a recommended plant: no condition. The substances level of the learning (plan 2026-12-15) sends its cloud model only catalog
+the page and monograph of a recommended plant: no condition. The links and the dreams, when the
+admin ticks their study search (plan 2026-12-26), send Europe PMC, ClinicalTrials.gov and PubMed the
+same catalog names for each plant and condition a hypothesis names, never its text. The substances level of the learning (plan 2026-12-15) sends its cloud model only catalog
 names (a product's Latin and English names and a few synonyms) and the names of the substances that
 model gave: nothing of the corpus, and only when the administrator starts it. The microbes level (plan 2026-12-18)
 sends the same model only the English names of those substances and, in its second pass (plan
@@ -636,6 +638,15 @@ aliases for the Windows lock.
   empties a source's cache. A prompt change does not redo
   stored findings: delete their `study_pairs` rows. No condition name in its logs: a source searched
   by GET is hidden from the `httpx` log (`rate_limit.hide_address`). It is not clinical validation.
+- Studies inside the hypotheses (plan 2026-12-26, `ai/hypothesis_studies.py`,
+  `scripts/knowledge_studies.py`): the links and the dreams, only when their run was started with
+  `--studies`, check each plant - condition pair of their hypotheses with Europe PMC, PubMed and
+  ClinicalTrials.gov through the report's study check and its cache (no EMA). An article counts only
+  when `STUDY_VALIDATION_MODEL` passes it and `llamacpp-qwen3.6:35b-a3b` (thinking off) confirms it
+  (`study_confirmation_system.md`, saved as findings under that model's name); the 4B alone failed the
+  plan's gate. The second check stops vLLM and runs on llama-server, before the links' vectors and at
+  the dreams' epoch changes. Read at request time, never stored on the items, never given to a model
+  or a report.
 - Model output is re-validated in `ai/report_validation.py`: recommendations citing fragments that
   do not exist are dropped, and a partially valid report is labelled as partial in chat and PDF.
   Citation checking is not clinical validation — never imply that it is.

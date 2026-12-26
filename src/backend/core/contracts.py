@@ -199,6 +199,7 @@ class ControlLearning(Protocol):
         confirm_removal: bool,
         sizes: Mapping[Job, int],
         ranking: str,
+        studies: Sequence[Job] = (),
     ) -> LearningState: ...
     def remove(self, levels: Sequence[Job] | None) -> LearningState: ...
     def reorder(self, levels: Sequence[Job]) -> LearningState: ...
@@ -242,6 +243,38 @@ class KnowledgeSubject(TypedDict):
     key: str
     name: str
     type: Literal["herb", "condition"]
+
+
+# The scientific studies of a hypothesis (plan 2026-12-26): the articles that support each of its
+# product - condition pairs, the most convincing first. `checked` is False while some source or some
+# article of the pair is still to be asked or judged. The state is "supported" when any article
+# supports a pair, else "none" when every pair was checked, else "unchecked"; `count` counts each
+# article once.
+class HypothesisStudyLink(TypedDict):
+    source: str
+    url: str
+
+
+class HypothesisStudy(TypedDict):
+    title: str
+    year: str
+    journal: str
+    links: list[HypothesisStudyLink]
+    supportPercent: int
+    summary: str
+
+
+class HypothesisPairStudies(TypedDict):
+    product: str
+    condition: str
+    checked: bool
+    studies: list[HypothesisStudy]
+
+
+class HypothesisStudies(TypedDict):
+    state: Literal["supported", "none", "unchecked"]
+    count: int
+    pairs: list[HypothesisPairStudies]
 
 
 class KnowledgeKindCount(TypedDict):

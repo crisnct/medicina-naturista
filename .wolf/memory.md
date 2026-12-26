@@ -8522,3 +8522,180 @@ description: chronological action log per session, consolidated weekly
 | 10:39 | Created src/backend/migrations/119_remove_consensus.sql | — | ~512 |
 | 10:41 | Edited aiPlans/2026-12-26-validare-consensus-produse-raport.md | decembrie() → implementat() | ~79 |
 | 10:42 | Session end: 11 writes across 1 files (2026-12-26-studii-stiintifice-in-ipoteze.md) | 3 reads | ~1477 tok |
+
+## Session: 2026-12-26 10:45
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:57 | Edited src/backend/persistence/study_cache.py | modified searches() | ~691 |
+| 10:57 | Edited src/backend/ai/study_validation.py | 3→5 lines | ~62 |
+| 10:57 | Edited src/backend/ai/study_validation.py | inline fix | ~24 |
+| 10:58 | Edited src/backend/ai/study_validation.py | _result_articles() → result_articles() | ~54 |
+| 10:58 | Edited src/backend/ai/study_validation.py | _result_articles() → result_articles() | ~34 |
+| 10:58 | Edited src/backend/ai/study_validation.py | inline fix | ~16 |
+| 10:58 | Edited src/backend/ai/study_validation.py | modified check_pairs() | ~357 |
+| 10:58 | Edited src/backend/ai/study_validation.py | 4→5 lines | ~49 |
+| 10:58 | Edited src/backend/ai/study_validation.py | 2→4 lines | ~53 |
+| 10:59 | Edited src/backend/core/contracts.py | modified hypothesis() | ~272 |
+| 10:59 | Created src/backend/ai/hypothesis_studies.py | — | ~5792 |
+| 11:01 | Edited pyproject.toml | inline fix | ~21 |
+| 11:01 | Edited src/backend/ai/hypothesis_studies.py | 2→3 lines | ~53 |
+| 11:01 | Edited src/backend/ai/hypothesis_studies.py | modified all() | ~94 |
+| 11:02 | Edited src/backend/ai/hypothesis_studies.py | 3→3 lines | ~14 |
+| 11:02 | Edited src/backend/ai/hypothesis_studies.py | inline fix | ~21 |
+| 11:02 | Edited src/backend/ai/hypothesis_studies.py | catalog_snapshot() → read_herbs() | ~35 |
+| 11:02 | Edited src/backend/ai/hypothesis_studies.py | catalog_snapshot() → read_herbs() | ~42 |
+| 11:03 | Created aiWork/hypothesis-studies/probe.py | — | ~1202 |
+
+## Session: 2026-12-26 11:10
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:11 | Created aiWork/hypothesis-studies/check2.py | — | ~1667 |
+| 11:12 | Edited aiWork/hypothesis-studies/check2.py | 2→4 lines | ~34 |
+| 11:12 | Edited aiWork/hypothesis-studies/check2.py | 2→2 lines | ~41 |
+| 11:12 | Edited aiWork/hypothesis-studies/check2.py | added error handling | ~151 |
+| 11:12 | Edited aiWork/hypothesis-studies/check2.py | inline fix | ~23 |
+| 11:12 | Edited aiWork/hypothesis-studies/check2.py | added 2 import(s) | ~17 |
+<!-- session:NTVlMGI1NDgtNTUwZC00MjA4LThiNWMtZTZkMWNhOWRkNmY2 -->
+| 2026-12-26T09:26:15.124Z | P1 of the hypothesis-studies plan: check_pairs, bulk cache reads, ai/hypothesis_studies.py (queue and reading); P2 probe on 40 hypotheses failed the 20% gate (at least 8 of 15 counted studies wrong), testing a stricter second check; P3 not started | src/backend/ai/hypothesis_studies.py,src/backend/ai/study_validation.py,src/backend/persistence/study_cache.py,src/backend/core/contracts.py,pyproject.toml,aiWork/hypothesis-studies/ | ruff and mypy pass; no tests run |
+| 12:11 | Created aiWork/hypothesis-studies/check35.py | — | ~1516 |
+| 12:19 | Edited aiWork/hypothesis-studies/probe.py | expanded (+6 lines) | ~137 |
+| 12:19 | Edited aiWork/hypothesis-studies/probe.py | 2→2 lines | ~34 |
+| 12:25 | Edited aiWork/hypothesis-studies/check35.py | 1→2 lines | ~37 |
+| 12:25 | Edited aiWork/hypothesis-studies/check35.py | added 1 import(s) | ~10 |
+| 12:37 | Edited aiWork/hypothesis-studies/check35.py | 6→9 lines | ~83 |
+| 12:37 | Edited aiWork/hypothesis-studies/check35.py | modified ask() | ~69 |
+| 12:45 | Edited src/backend/persistence/study_cache.py | modified save_confirmation() | ~262 |
+| 12:45 | Created src/backend/ai/prompts/study_confirmation_system.md | — | ~393 |
+| 12:46 | Edited src/backend/ai/hypothesis_studies.py | modified dreams() | ~627 |
+| 12:46 | Edited src/backend/ai/hypothesis_studies.py | modified serve_llamacpp() | ~286 |
+| 12:46 | Edited src/backend/ai/hypothesis_studies.py | 8→9 lines | ~137 |
+| 12:46 | Edited src/backend/ai/hypothesis_studies.py | 2→3 lines | ~66 |
+| 12:46 | Edited src/backend/ai/hypothesis_studies.py | modified _stronger() | ~281 |
+| 12:46 | Edited src/backend/ai/hypothesis_studies.py | modified items() | ~312 |
+| 12:46 | Edited src/backend/ai/hypothesis_studies.py | modified _text_of() | ~343 |
+| 12:46 | Edited src/backend/ai/hypothesis_studies.py | expanded (+6 lines) | ~149 |
+| 12:46 | Edited src/backend/ai/hypothesis_studies.py | 2→3 lines | ~33 |
+| 12:46 | Edited src/backend/ai/hypothesis_studies.py | added error handling | ~2354 |
+| 12:47 | Edited src/backend/ai/hypothesis_studies.py | inline fix | ~17 |
+| 12:47 | Edited src/backend/ai/model_runtime.py | modified serve_llamacpp() | ~208 |
+| 12:47 | Edited src/scripts/knowledge_model.py | modified set_aside() | ~203 |
+| 12:49 | Created src/scripts/knowledge_studies.py | — | ~1107 |
+| 12:49 | Edited src/scripts/knowledge_model.py | serving() → _service_state() | ~84 |
+| 12:49 | Edited src/scripts/knowledge_links_build.py | modified __post_init__() | ~70 |
+| 12:49 | Edited src/scripts/knowledge_links_build.py | 2→4 lines | ~54 |
+| 12:49 | Edited src/scripts/knowledge_links_build.py | 7→11 lines | ~156 |
+| 12:50 | Edited src/scripts/knowledge_links_build.py | 2→5 lines | ~67 |
+| 12:50 | Edited src/scripts/knowledge_links_build.py | expanded (+10 lines) | ~122 |
+| 12:50 | Edited src/scripts/knowledge_links_build.py | added 1 import(s) | ~26 |
+| 12:50 | Edited src/scripts/knowledge_links_build.py | 9→10 lines | ~92 |
+| 12:50 | Edited src/scripts/knowledge_links_build.py | modified in() | ~169 |
+| 12:50 | Edited src/scripts/knowledge_links_build.py | 4→7 lines | ~49 |
+| 12:50 | Edited pyproject.toml | inline fix | ~20 |
+| 12:52 | Edited src/backend/ai/hypothesis_studies.py | modified confirm() | ~426 |
+| 12:52 | Edited src/backend/ai/hypothesis_studies.py | added 1 import(s) | ~46 |
+| 12:52 | Edited src/scripts/knowledge_studies.py | modified _as_phase() | ~367 |
+| 12:52 | Edited src/scripts/knowledge_studies.py | 3→2 lines | ~22 |
+| 12:52 | Edited src/scripts/knowledge_studies.py | 3→3 lines | ~82 |
+| 12:52 | Edited src/scripts/knowledge_links_build.py | 2→4 lines | ~32 |
+| 12:52 | Edited src/scripts/knowledge_dreams_flow.py | 2→4 lines | ~60 |
+| 12:52 | Edited src/scripts/knowledge_dreams_flow.py | 2→4 lines | ~67 |
+| 12:52 | Edited src/scripts/knowledge_dreams_flow.py | added 1 import(s) | ~33 |
+| 12:52 | Edited src/scripts/knowledge_dreams_build.py | modified epochs() | ~216 |
+| 12:52 | Edited src/scripts/knowledge_dreams_build.py | modified epoch_studies() | ~140 |
+| 12:52 | Edited src/scripts/knowledge_dreams_build.py | 3→5 lines | ~41 |
+| 12:52 | Edited src/scripts/knowledge_dreams_build.py | modified _rotate() | ~96 |
+| 12:52 | Edited src/scripts/knowledge_dreams_build.py | modified _epoch_studies() | ~328 |
+| 12:53 | Edited src/scripts/knowledge_dreams_build.py | 2→2 lines | ~23 |
+| 12:53 | Edited src/scripts/knowledge_dreams_build.py | added 1 import(s) | ~32 |
+| 12:53 | Edited src/scripts/knowledge_dreams_build.py | added 1 import(s) | ~39 |
+| 12:54 | Edited src/scripts/llm_host_agent.py | 2→5 lines | ~58 |
+| 12:54 | Edited src/scripts/llm_host_agent.py | 2→4 lines | ~59 |
+| 12:54 | Edited src/scripts/llm_host_agent.py | modified running() | ~123 |
+| 12:54 | Edited src/scripts/llm_host_agent.py | modified _add() | ~104 |
+| 12:54 | Edited src/scripts/llm_host_agent.py | 3→7 lines | ~67 |
+| 12:54 | Edited src/scripts/llm_host_agent.py | modified _forget_sizes() | ~110 |
+| 12:54 | Edited src/scripts/llm_host_agent.py | 2→4 lines | ~53 |
+| 12:54 | Edited src/scripts/llm_host_agent.py | modified parse_knowledge() | ~148 |
+| 12:54 | Edited src/scripts/llm_host_agent.py | 3→4 lines | ~17 |
+| 12:54 | Edited src/scripts/llm_host_agent.py | 12→16 lines | ~179 |
+| 12:55 | Edited src/backend/ai/model_runtime.py | modified pool_knowledge() | ~106 |
+| 12:55 | Edited src/backend/ai/model_runtime.py | 2→3 lines | ~33 |
+| 12:55 | Edited src/backend/ai/model_runtime.py | 2→3 lines | ~34 |
+| 12:55 | Edited src/backend/ai/learning_control.py | 6→7 lines | ~65 |
+| 12:55 | Edited src/backend/ai/learning_control.py | inline fix | ~26 |
+| 12:55 | Edited src/backend/core/contracts.py | 2→3 lines | ~25 |
+| 12:55 | Edited src/backend/web/main.py | 3→5 lines | ~73 |
+| 12:55 | Edited src/backend/web/main.py | 5→6 lines | ~29 |
+| 12:55 | Edited src/scripts/build_knowledge.py | expanded (+6 lines) | ~96 |
+| 12:55 | Edited src/scripts/build_knowledge.py | modified in() | ~126 |
+| 12:55 | Edited src/scripts/build_knowledge.py | expanded (+7 lines) | ~173 |
+| 12:56 | Edited src/backend/core/learning.py | modified isinstance() | ~159 |
+| 12:56 | Edited src/backend/core/learning.py | expanded (+6 lines) | ~96 |
+| 12:56 | Edited src/backend/core/learning.py | modified hypotheses() | ~99 |
+| 12:56 | Edited src/backend/core/learning.py | modified StudiesState() | ~102 |
+| 12:56 | Edited src/backend/core/learning.py | modified _studies() | ~205 |
+| 12:56 | Edited src/backend/core/learning.py | 2→3 lines | ~52 |
+| 12:57 | Edited src/backend/ai/knowledge_view.py | modified ModelAgreement() | ~93 |
+| 12:57 | Edited src/backend/ai/knowledge_view.py | modified _attach_studies() | ~144 |
+| 12:57 | Edited src/backend/ai/knowledge_view.py | modified _items() | ~111 |
+| 12:57 | Edited src/backend/ai/knowledge_view.py | 4→5 lines | ~58 |
+| 12:57 | Edited src/backend/ai/knowledge_view.py | 4→4 lines | ~33 |
+| 12:57 | Edited src/backend/ai/knowledge_view.py | modified as() | ~248 |
+| 12:57 | Edited src/backend/ai/knowledge_view.py | modified as() | ~39 |
+| 12:58 | Edited src/backend/ai/knowledge_view.py | 13→15 lines | ~161 |
+| 12:58 | Edited src/backend/ai/knowledge_view.py | added 1 import(s) | ~30 |
+| 12:58 | Edited src/backend/ai/knowledge_view.py | 2→3 lines | ~20 |
+| 12:58 | Edited src/frontend/api/types.ts | expanded (+22 lines) | ~210 |
+| 12:58 | Edited src/frontend/api/types.ts | 2→5 lines | ~111 |
+| 12:58 | Edited src/frontend/api/client.ts | 7→10 lines | ~178 |
+| 13:00 | Edited src/backend/resources/texts.ro.toml | 3→3 lines | ~124 |
+| 13:00 | Edited src/backend/resources/texts.en.toml | 3→3 lines | ~115 |
+| 13:00 | Edited src/backend/resources/texts.ro.toml | expanded (+20 lines) | ~301 |
+| 13:00 | Edited src/backend/resources/texts.en.toml | expanded (+20 lines) | ~295 |
+| 13:00 | Edited src/backend/resources/texts.ro.toml | 2→4 lines | ~48 |
+| 13:00 | Edited src/backend/resources/texts.ro.toml | 2→6 lines | ~56 |
+| 13:00 | Edited src/backend/resources/texts.ro.toml | 2→4 lines | ~43 |
+| 13:00 | Edited src/backend/resources/texts.ro.toml | expanded (+6 lines) | ~133 |
+| 13:00 | Edited src/backend/resources/texts.en.toml | 2→4 lines | ~52 |
+| 13:00 | Edited src/backend/resources/texts.en.toml | 2→6 lines | ~56 |
+| 13:00 | Edited src/backend/resources/texts.en.toml | 2→4 lines | ~47 |
+| 13:00 | Edited src/backend/resources/texts.en.toml | expanded (+6 lines) | ~136 |
+| 13:01 | Edited src/frontend/components/LearningControl.tsx | CSS: studies, confirming | ~58 |
+| 13:01 | Edited src/frontend/components/LearningControl.tsx | CSS: studies, confirming | ~47 |
+| 13:01 | Edited src/frontend/components/LearningControl.tsx | 1→3 lines | ~67 |
+| 13:01 | Edited src/frontend/components/LearningControl.tsx | CSS: STUDY_LEVELS | ~97 |
+| 13:01 | Edited src/frontend/components/LearningControl.tsx | added error handling | ~226 |
+| 13:01 | Edited src/frontend/components/LearningControl.tsx | CSS: phase, length, STUDY_PHASES | ~168 |
+| 13:01 | Edited src/frontend/components/LearningControl.tsx | inline fix | ~19 |
+| 13:01 | Edited src/frontend/components/LearningNoticeBanner.tsx | inline fix | ~28 |
+| 13:02 | Edited src/frontend/components/LearningNoticeBanner.tsx | CSS: studies, confirming | ~45 |
+| 13:02 | Edited src/frontend/components/LearningPool.tsx | 2→5 lines | ~65 |
+| 13:02 | Edited src/frontend/components/LearningPool.tsx | 2→3 lines | ~36 |
+| 13:02 | Edited src/frontend/components/LearningPool.tsx | inline fix | ~36 |
+| 13:02 | Edited src/frontend/components/LearningPool.tsx | inline fix | ~30 |
+| 13:02 | Edited src/frontend/components/LearningPool.tsx | inline fix | ~14 |
+| 13:02 | Edited src/frontend/components/LearningLevels.tsx | 2→3 lines | ~49 |
+| 13:02 | Edited src/frontend/components/LearningLevels.tsx | CSS: done, total | ~88 |
+| 13:02 | Edited src/frontend/components/LearningLevels.tsx | CSS: level | ~184 |
+| 13:02 | Edited src/frontend/api/types.ts | 3→3 lines | ~26 |
+| 13:03 | Edited src/frontend/components/KnowledgeLevelPanel.tsx | 2→3 lines | ~49 |
+| 13:03 | Edited src/frontend/components/KnowledgeLevelPanel.tsx | added optional chaining | ~924 |
+| 13:03 | Edited src/frontend/styles.css | expanded (+12 lines) | ~251 |
+| 13:03 | Edited src/frontend/admin.css | 1→2 lines | ~51 |
+| 13:03 | Edited src/frontend/components/KnowledgeLevelPanel.tsx | 3→3 lines | ~89 |
+| 13:03 | Edited src/frontend/styles.css | — | ~0 |
+| 13:04 | Edited src/frontend/lib/legalContent.ts | inline fix | ~80 |
+| 13:04 | Edited src/frontend/lib/legalContent.ts | inline fix | ~90 |
+| 13:04 | Edited README.md | 2→3 lines | ~125 |
+| 13:05 | Edited README.md | expanded (+12 lines) | ~794 |
+| 13:05 | Edited AGENTS.md | 1→3 lines | ~81 |
+| 13:05 | Edited AGENTS.md | modified hypotheses() | ~239 |
+| 15:00 | Created aiWork/hypothesis-writers/capture.py | — | ~414 |
+| 15:00 | Edited aiWork/hypothesis-writers/capture.py | 1→4 lines | ~106 |
+| 15:00 | Edited aiWork/hypothesis-writers/capture.py | added 1 import(s) | ~34 |
+| 15:01 | Created aiWork/hypothesis-writers/ask35.py | — | ~1236 |
+| 16:58 | Edited aiWork/hypothesis-writers/ask35.py | inline fix | ~32 |
+| 16:58 | Edited aiWork/hypothesis-writers/ask35.py | "answers35.json" → "answers35_512.json" | ~12 |
+| 16:58 | Edited aiWork/hypothesis-writers/ask35.py | "compare.txt" → "compare_512.txt" | ~11 |

@@ -328,6 +328,8 @@ class LearningPoolRequest(BaseModel):
     # What ranks the links' new hypotheses: the KGE (trained on the GPU) or Adamic-Adar.
     ranking: Literal["kge", "adamic_adar"] = "kge"
     sizes: dict[Job, StrictInt] = Field(default_factory=dict)
+    # The levels that check the scientific studies of their hypotheses.
+    studies: list[Literal["links", "dreams"]] = Field(default_factory=list, max_length=2)
 
     @field_validator("sizes")
     @classmethod
@@ -1270,6 +1272,7 @@ def post_learning_pool(payload: LearningPoolRequest, request: Request):
         payload.confirm_removal,
         payload.sizes,
         payload.ranking,
+        payload.studies,
     )
 
 

@@ -276,13 +276,15 @@ class VllmRuntime:
     # Levels that join the admin's pool; a pool that is off only holds them, so nothing is freed.
     # `confirm_removal` is the admin's confirmation that the facts may withdraw the sources of the
     # fragments that left the index. `sizes` are the dataset sizes of the levels that run on part of
-    # their data. `ranking` is the links' choice, the KGE or "adamic_adar".
+    # their data. `ranking` is the links' choice, the KGE or "adamic_adar"; `studies` are the levels
+    # that check the scientific studies of their hypotheses.
     def pool_knowledge(
         self,
         levels: Sequence[Job],
         confirm_removal: bool,
         sizes: Mapping[Job, int],
         ranking: str,
+        studies: Sequence[Job] = (),
     ) -> None:
         body = {
             "levels": list(levels),
@@ -291,6 +293,8 @@ class VllmRuntime:
             "sizes": dict(sizes),
             "ranking": ranking,
         }
+        if checked := [level for level in levels if level in studies]:
+            body["studies"] = checked
         self._agent("POST", "/knowledge/start", body, timeout=_KNOWLEDGE_TIMEOUT)
         logger.info("knowledge_pool levels=%s", list(levels))
 
@@ -797,6 +801,15 @@ class VllmRuntime:
                     "LLAMACPP_WARMUP_TIMEOUT", tr("errors.llamacpp_warmup_timeout"), 504
                 )
             self._sleep(_POLL_SECONDS)
+
+    # A knowledge build's second check of its hypotheses' studies: llama-server as for a report,
+    # without prepare()'s pause, which would pause the build asking. A report that pauses the build
+    # waits for its process to end, so the build's own stop comes before the report's server.
+    def serve_llamacpp(self, served_model: str, checkpoint: Callable[[], None]) -> None:
+        self._prepare_llamacpp(served_model, lambda _: None, checkpoint)
+
+    def stop_llamacpp(self) -> None:
+        self._stop_llamacpp(lambda _: None)
 
     # The whole Ollama process tree leaves, not only its models: the server, its runners and the
     # tray app hold RAM too. Search and message classification are unavailable until finish().

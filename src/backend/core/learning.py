@@ -489,6 +489,15 @@ class KgeMemoryState(TypedDict):
     ramAvailableGb: float | None
 
 
+# The studies of a run's hypotheses: those checked whole out of all, and, once the second check
+# started, the articles confirmed out of those to confirm.
+class StudiesState(TypedDict):
+    checked: int
+    total: int
+    confirmed: int
+    toConfirm: int
+
+
 # One choice of the dataset column: a size (None: all the data) and the estimated seconds of a run
 # on it with the model's measured speed, no answer from the cache (None before a measured run).
 class DatasetOption(TypedDict):
@@ -532,6 +541,9 @@ class LevelState(TypedDict):
     preparation: PreparationState | None
     # Only while a links run waits for GPU memory for its KGE training; None otherwise.
     kgeMemory: KgeMemoryState | None
+    # Of the newest run that checked the studies of its hypotheses (the links, the dreams): how
+    # many of those hypotheses are checked; None when it did not.
+    studies: StudiesState | None
     dataset: DatasetState
     # Only for the dreams' loop that has a run: its figures in place of a time left; None otherwise.
     loop: LoopState | None
@@ -1021,6 +1033,12 @@ def _embedding_work(
 # (the dossiers preparing their inputs, the themes grouping the dossiers, the links validating the
 # graph and choosing their candidates).
 PREPARING_PHASES = frozenset({"preparing", "grouping", "discovering"})
+# The phases that wait for the studies of the hypotheses (scripts.knowledge_studies), each with the
+# counters of its progress.
+STUDY_PHASES = {
+    "studies": ("studies_checked", "studies_total"),
+    "confirming": ("studies_confirmed", "studies_to_confirm"),
+}
 
 
 # A higher level counts its units (the dossiers count dossiers) only once its run has read its
@@ -1043,6 +1061,13 @@ def _upper_level_work(
     if phase == "embedding":
         done, total, eta = _embedding_work(working, 0, speed, status)
         return done, total, eta, phase, None
+    # The waits for the studies count the hypotheses checked, then the articles confirmed.
+    if phase in STUDY_PHASES:
+        done_key, total_key = STUDY_PHASES[phase]
+        done, total = working.counters.get(done_key), working.counters.get(total_key)
+        if isinstance(done, int) and isinstance(total, int):
+            return done, total, None, phase, None
+        return None, None, None, phase, None
     if phase in PREPARING_PHASES or not working.units_total:
         return None, None, None, phase, _preparation(working) if phase in PREPARING_PHASES else None
     done = sum(run.units_done for run in unfinished if run.units_total)
@@ -1112,6 +1137,27 @@ def _kge_memory(runs: Sequence[KnowledgeRun | None]) -> KgeMemoryState | None:
                 "ramAvailableGb": float(ram) if isinstance(ram, (int, float)) else None,
             }
     return None
+
+
+# The newest run of each language, summed; the running ones are the newest.
+def _studies(runs: Sequence[KnowledgeRun | None]) -> StudiesState | None:
+    figures = [
+        run.counters
+        for run in runs
+        if run is not None and isinstance(run.counters.get("studies_total"), int)
+    ]
+    if not figures:
+        return None
+
+    def total(name: str) -> int:
+        return sum(int(counters.get(name) or 0) for counters in figures)
+
+    return {
+        "checked": total("studies_checked"),
+        "total": total("studies_total"),
+        "confirmed": total("studies_confirmed"),
+        "toConfirm": total("studies_to_confirm"),
+    }
 
 
 def _preparation(run: KnowledgeRun) -> PreparationState | None:
@@ -1506,6 +1552,7 @@ def learning_state(
                 else None,
                 "preparation": preparation,
                 "kgeMemory": _kge_memory(level_latest) if status == "running" else None,
+                "studies": _studies(level_latest),
                 "dataset": _level_dataset(
                     level,
                     level_latest,

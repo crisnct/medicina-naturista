@@ -2220,6 +2220,17 @@ p.source-important {
 }
 .learning-progress > span { display: block; height: 100%; background: var(--nature-primary); }
 .learning-phase { font-size: 12px; color: var(--nature-muted); }
+.knowledge-studies { margin: .35rem 0; font-size: .85rem; }
+.knowledge-studies p { margin: .2rem 0; }
+.knowledge-studies-state { font-weight: 600; color: var(--nature-muted); }
+.knowledge-studies .knowledge-studies-supported { color: #285c42; }
+.knowledge-studies ul { margin: .25rem 0; padding-left: 1.1rem; }
+.knowledge-studies li { margin-bottom: .4rem; }
+.knowledge-studies li > span { display: block; }
+.knowledge-studies-title { font-weight: 600; }
+.knowledge-studies-meta { color: var(--nature-muted); }
+.knowledge-studies-meta a { margin-right: .5rem; color: #285c42; }
+.knowledge-studies .link-button { padding: 0; border: 0; background: none; color: #285c42; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .knowledge-free-meta { margin: 4px 0 0; font-size: 13px; color: var(--nature-muted); }
 .knowledge-free-warning { margin: 4px 0 0; font-size: 13px; color: var(--nature-warning); }
 .knowledge-free-dream { margin-top: 4px; font-size: 13px; color: var(--nature-muted); }

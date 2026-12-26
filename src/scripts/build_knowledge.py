@@ -1328,6 +1328,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "or Adamic-Adar (nothing is trained)",
     )
     parser.add_argument(
+        "--studies",
+        action="store_true",
+        help="the links and the dreams only: check the scientific studies of the hypotheses "
+        "(PubMed, Europe PMC, ClinicalTrials.gov)",
+    )
+    parser.add_argument(
         "--confirm-removal",
         action="store_true",
         help="withdraw the sources even when over a fifth of the published fragments left the index",
@@ -1557,6 +1563,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "KNOWLEDGE_INVALID_OPTION: --ranking is for the links level only", file=sys.stderr
             )
             return 2
+        if arguments.studies and arguments.level not in (LINKS_LEVEL, DREAMS_LEVEL):
+            print(
+                "KNOWLEDGE_INVALID_OPTION: --studies is for the links and the dreams only",
+                file=sys.stderr,
+            )
+            return 2
         if arguments.level == INDEX_LEVEL:
             from scripts.knowledge_index_build import build_index
 
@@ -1619,12 +1631,19 @@ def main(argv: Sequence[str] | None = None) -> int:
                         stop,
                         arguments.size,
                         arguments.ranking,
+                        arguments.studies,
                     )
                 elif arguments.level == DREAMS_LEVEL:
                     from scripts.knowledge_dreams_build import build_dreams
 
                     summary = build_dreams(
-                        repository, settings, language, arguments.sample, stop, arguments.size
+                        repository,
+                        settings,
+                        language,
+                        arguments.sample,
+                        stop,
+                        arguments.size,
+                        arguments.studies,
                     )
                 else:
                     # FACTS_LEVEL: --level accepts nothing else here.

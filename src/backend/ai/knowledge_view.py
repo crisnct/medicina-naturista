@@ -23,6 +23,7 @@ from backend.ai.herb_index_catalog import normalize_herb_name
 from backend.ai.herb_repository import catalog_snapshot
 from backend.ai.herb_substance_view import dossier_composition
 from backend.ai.herbs import Herb
+from backend.ai.hypothesis_studies import checked_item, read_studies
 from backend.ai.index_state import IndexUnavailable, index_reader
 from backend.ai.knowledge_consolidation import claim_spans
 from backend.ai.knowledge_dossier_body import (
@@ -37,6 +38,7 @@ from backend.ai.knowledge_text import strip_diacritics
 from backend.config import knowledge_languages, settings
 from backend.core.contracts import (
     HerbHighlight,
+    HypothesisStudies,
     KnowledgeDossierType,
     KnowledgeDossierTypeCount,
     KnowledgeKind,
@@ -104,6 +106,10 @@ class KnowledgeItem(TypedDict):
     # The dreams' free hypotheses (plan 2026-12-08, 10): never backed directly by a source; the
     # tribunal's label, the Elo, how often the loop reached it and the dream it started from.
     freeHypothesis: FreeHypothesis | None
+    # A hypothesis of the links or of the dreams: the scientific studies that support it, as the
+    # study cache holds them now (hypothesis_studies); None for the other items and when the read
+    # failed.
+    studies: HypothesisStudies | None
 
 
 class ModelAgreement(TypedDict):
@@ -395,7 +401,19 @@ def _item(
         "agreement": model_agreement(attributes),
         "modelComposition": model_composition(attributes),
         "freeHypothesis": free_hypothesis(attributes),
+        "studies": None,
     }
+
+
+# Called after the connection the items were read on is given back: the studies are read on others.
+def _attach_studies(
+    items: list[KnowledgeItem], hypotheses: Mapping[int, Mapping[str, Any]]
+) -> None:
+    if not hypotheses:
+        return
+    studies = read_studies(settings, hypotheses, current_language())
+    for item in items:
+        item["studies"] = studies.get(item["itemId"])
 
 
 def model_composition(attributes: Mapping[str, Any]) -> bool:
@@ -498,8 +516,16 @@ def _item_columns() -> str:
 
 # The rows as items; a dossier's text is limited to its visible fragments and facts, and gets
 # attached what it does not store: a product's composition (the substances, a model's knowledge)
-# and its warnings.
-def _items(connection: Connection, rows: list[tuple[Any, ...]]) -> list[KnowledgeItem]:
+# and its warnings. The attributes of the hypotheses among them go into `hypotheses`, for
+# _attach_studies.
+def _items(
+    connection: Connection,
+    rows: list[tuple[Any, ...]],
+    hypotheses: dict[int, Mapping[str, Any]],
+) -> list[KnowledgeItem]:
+    hypotheses.update(
+        {int(row[0]): row[4] for row in rows if checked_item(str(row[1]), row[4] or {})}
+    )
     warnings = {
         row[0]: [
             *dossier_composition(connection, row[4] or {}),
@@ -575,6 +601,7 @@ def _items_page(
     query: str | None,
     relevance: KnowledgeRelevance | None,
     dossier_type: KnowledgeDossierType | None,
+    hypotheses: dict[int, Mapping[str, Any]],
 ) -> KnowledgeItemsPage:
     language = current_language()
     run = _active_run(connection, language, level)
@@ -608,7 +635,7 @@ def _items_page(
         + "LIMIT %(limit)s OFFSET %(offset)s",
         params,
     ).fetchall()
-    items = _items(connection, rows)
+    items = _items(connection, rows, hypotheses)
     return {
         "level": level,
         "version": version,
@@ -735,6 +762,7 @@ def knowledge_page(
     relevance: KnowledgeRelevance | None = None,
     dossier_type: KnowledgeDossierType | None = None,
 ) -> KnowledgeItemsPage:
+    hypotheses: dict[int, Mapping[str, Any]] = {}
     try:
         with index_reader() as (connection, metadata):
             _begin(connection)
@@ -742,7 +770,7 @@ def knowledge_page(
                 return _fragments_page(
                     connection, metadata.index_generation, version, offset, subject_key, query
                 )
-            return _items_page(
+            page = _items_page(
                 connection,
                 level,
                 version,
@@ -752,9 +780,12 @@ def knowledge_page(
                 query,
                 relevance,
                 dossier_type,
+                hypotheses,
             )
     except PoolTimeout:
         raise IndexUnavailable("INDEX_UNAVAILABLE") from None
+    _attach_studies(page["items"], hypotheses)
+    return page
 
 
 # The item, when its run is still published in the current language: (level, kind, attributes). An
@@ -888,6 +919,7 @@ def knowledge_sources(item_id: int, *, offset: int = 0) -> KnowledgeSourcesPage:
 def knowledge_ancestors(
     item_id: int, *, level: Level | None = None, offset: int = 0
 ) -> KnowledgeAncestorsPage:
+    hypotheses: dict[int, Mapping[str, Any]] = {}
     try:
         with index_reader() as (connection, _):
             _begin(connection)
@@ -928,8 +960,8 @@ def knowledge_ancestors(
                 if level is not None
                 else []
             )
-            items = _items(connection, rows)
-            return {
+            items = _items(connection, rows, hypotheses)
+            page: KnowledgeAncestorsPage = {
                 "itemId": item_id,
                 "level": level,
                 "levels": levels,
@@ -941,3 +973,5 @@ def knowledge_ancestors(
             }
     except PoolTimeout:
         raise IndexUnavailable("INDEX_UNAVAILABLE") from None
+    _attach_studies(page["items"], hypotheses)
+    return page

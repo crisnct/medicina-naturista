@@ -359,6 +359,28 @@ export interface KnowledgeItem {
   // The dreams' free hypotheses: the tribunal's label, the Elo, how often the loop reached it and the
   // dream it started from; null on the other levels.
   freeHypothesis?: KnowledgeFreeHypothesis | null;
+  // A hypothesis of the links or of the dreams: the scientific studies that support it; null on the
+  // other items.
+  studies?: HypothesisStudies | null;
+}
+
+export interface HypothesisStudies {
+  // "unchecked": some product - condition pair is not checked yet in all the sources.
+  state: "supported" | "none" | "unchecked";
+  count: number;
+  pairs: {
+    product: string;
+    condition: string;
+    checked: boolean;
+    studies: {
+      title: string;
+      year: string;
+      journal: string;
+      links: { source: string; url: string }[];
+      supportPercent: number;
+      summary: string;
+    }[];
+  }[];
 }
 
 export interface KnowledgeFreeHypothesis {
@@ -933,6 +955,9 @@ export interface LearningLevelState {
   // While a run of the links waits for GPU memory before its KGE training (Ollama already stopped):
   // the free VRAM, what the training needs and the available RAM; null otherwise.
   kgeMemory?: { vramFreeGb: number; vramNeededGb: number; ramAvailableGb: number | null } | null;
+  // The newest run that checked the studies of its hypotheses: the hypotheses checked, then the
+  // articles confirmed by the second check; null when it did not.
+  studies?: { checked: number; total: number; confirmed: number; toConfirm: number } | null;
   dataset?: LearningDatasetState;
   // The dreams' loop, which never ends on its own: its newest run's figures in place of a time
   // left; null on the other levels and before its first run.

@@ -363,12 +363,15 @@ export const api = {
   // Levels that join the pool; they run only while it is on.
   // `sizes`: the dataset size chosen per level; a level without one runs on all its data.
   // `ranking`: what ranks the links' new hypotheses, the KGE or Adamic-Adar.
-  addToPool: ({ levels, includeLower, confirmRemoval, sizes, ranking }: {
+  // `studies`: the levels that check the scientific studies of their hypotheses.
+  addToPool: ({ levels, includeLower, confirmRemoval, sizes, ranking, studies }: {
     levels: JobName[]; includeLower: boolean; confirmRemoval: boolean; sizes: Partial<Record<JobName, number>>;
-    ranking: "kge" | "adamic_adar";
+    ranking: "kge" | "adamic_adar"; studies: JobName[];
   }) => request<LearningState>("/api/learning/pool", {
     method: "POST",
-    body: JSON.stringify({ levels, include_lower: includeLower, confirm_removal: confirmRemoval, sizes, ranking }),
+    body: JSON.stringify({
+      levels, include_lower: includeLower, confirm_removal: confirmRemoval, sizes, ranking, studies,
+    }),
     signal: AbortSignal.timeout(30000),
   }),
   // Null takes out every level that waits; a named level at work is stopped, its progress saved.

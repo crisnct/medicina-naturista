@@ -161,6 +161,7 @@ from scripts.knowledge_signals import (
     StopSignal,
     StopWatch,
 )
+from scripts.knowledge_studies import BuildStudies, require_study_judge
 
 logger = logging.getLogger("naturist.knowledge")
 
@@ -305,6 +306,8 @@ class LinksBuild(StoppableBuild):
     _used_before: dict[str, int] = field(init=False)
     # Check 6: the index windows that confirm or contradict each pair (set by the run).
     confirmations: dict[tuple[str, str], list[Confirmation]] = field(default_factory=dict)
+    # The studies of the hypotheses, asked as each is written (--studies).
+    studies: BuildStudies | None = None
 
     def __post_init__(self) -> None:
         self._used_before = dict(self.counters.get("usage") or {})
@@ -479,6 +482,8 @@ class LinksBuild(StoppableBuild):
             verification=status,
         )
         self._add(f"written_{candidate.kind}")
+        if self.studies is not None:
+            self.studies.submit(item_id, candidate.kind, attributes)
         if self.review is not None:
             self.review.append((plan, item_id))
 
@@ -1007,11 +1012,15 @@ def build_links(
     stop: StopSignal | None = None,
     size: int | None = None,
     ranking_measure: str = KGE_MEASURE,
+    check_studies: bool = False,
 ) -> dict[str, Any]:
     # `ranking_measure` is the admin's choice at the start: the KGE (trained on the GPU) or
-    # "adamic_adar" (no training; the pairs have no KGE neighbours).
+    # "adamic_adar" (no training; the pairs have no KGE neighbours). `check_studies` is the
+    # admin's other choice: the scientific studies of the hypotheses.
     use_kge = ranking_measure == KGE_MEASURE
     choice = settings.knowledge_links_model
+    if check_studies:
+        require_study_judge(settings, choice)
     prompt_sha = prompt_sha256(language)
     themes_run = repository.active_run(language, THEMES_LEVEL)
     if themes_run is None:
@@ -1071,6 +1080,9 @@ def build_links(
     repository.set_status(run_id, "running", counters)
     model = KnowledgeModel(settings, choice)
     build: LinksBuild | None = None
+    studies: BuildStudies | None = None
+    # Held from the writing to the end of the studies' first check, which the level's model judges.
+    server = ExitStack()
     derived: list[Derived] = []
     # The step the run is at, for the popup while no candidate is counted yet.
     prepared = Preparing(repository, run_id, counters, PREPARING_SECONDS)
@@ -1404,6 +1416,17 @@ def build_links(
         )
         build.confirmations = confirmed
         watch.end()
+        if check_studies:
+            writer = build
+            studies = BuildStudies(
+                settings,
+                language,
+                stop,
+                counters,
+                lambda: repository.progress(run_id, writer.units_done, counters),
+            )
+            build.studies = studies
+            server.enter_context(model.serving(stop))
         build.write(todo)
         counters["phase"] = "deriving"
         repository.progress(run_id, build.units_done, counters)
@@ -1529,6 +1552,16 @@ def build_links(
             counters["tried_generation"] = generation_sha
         for name in ("preparing_step", "preparing_done", "preparing_total"):
             counters.pop(name, None)
+        if studies is not None:
+            # The hypotheses carried or written by an earlier session of this run too.
+            for item_id, kind, _, item_attributes, _ in repository.run_items(
+                run_id, ("hypothesis",)
+            ):
+                studies.submit(item_id, kind, item_attributes)
+            studies.wait()
+            server.close()
+            studies.confirm(model)
+            stopped()
         counters["phase"] = "embedding"
         repository.progress(run_id, build.units_done, counters)
         embed_items(
@@ -1549,6 +1582,9 @@ def build_links(
         raise
     finally:
         watch.end()
+        if studies is not None:
+            studies.close()
+        server.close()
         model.close()
     summary: dict[str, Any] = {
         "language": language,

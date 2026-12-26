@@ -163,6 +163,7 @@ function KnowledgeItemCard({ item, level, language }: { item: KnowledgeItem; lev
     </p>
     <p className="knowledge-body">{item.body}</p>
     {item.freeHypothesis && <FreeHypothesisDetails free={item.freeHypothesis} />}
+    {item.studies && <HypothesisStudiesBlock studies={item.studies} />}
     {details.some(([, value]) => value) && <dl className="knowledge-details">
       {details.filter(([, value]) => value).map(([label, value]) => <div key={label}><dt>{tr(label)}</dt><dd>{value}</dd></div>)}
     </dl>}
@@ -175,6 +176,74 @@ function KnowledgeItemCard({ item, level, language }: { item: KnowledgeItem; lev
     {sourcesOpen && <KnowledgeSources item={item} language={language} />}
     {ancestorsOpen && <KnowledgeAncestors item={item} language={language} />}
   </article>;
+}
+
+const SUPPORTED_KEYS = {
+  few: "interface.knowledge_studies_supported_few",
+  other: "interface.knowledge_studies_supported_other",
+} as const;
+const STUDY_COUNT_KEYS = {
+  few: "interface.knowledge_studies_count_few",
+  other: "interface.knowledge_studies_count_other",
+} as const;
+const STUDIES_SHOWN = 5;
+
+// Romanian says "3 studii" but "20 de studii".
+function pluralForm(count: number): "one" | "few" | "other" {
+  const form = new Intl.PluralRules(locale()).select(count);
+  return form === "one" || form === "few" ? form : "other";
+}
+
+function supportedText(count: number): string {
+  const form = pluralForm(count);
+  return form === "one" ? tr("interface.knowledge_studies_supported_one")
+    : tr(SUPPORTED_KEYS[form], { count: number(count) });
+}
+
+function pairText(pair: NonNullable<KnowledgeItem["studies"]>["pairs"][number]): string {
+  const count = pair.studies.length;
+  if (count === 0) {
+    return tr(pair.checked ? "interface.knowledge_studies_pair_none" : "interface.knowledge_studies_pair_unchecked");
+  }
+  const form = pluralForm(count);
+  return form === "one" ? tr("interface.knowledge_studies_count_one") : tr(STUDY_COUNT_KEYS[form], { count: number(count) });
+}
+
+// The scientific studies that support a hypothesis (plan 2026-12-26), pair by pair when it names
+// several plants or conditions.
+function HypothesisStudiesBlock({ studies }: { studies: NonNullable<KnowledgeItem["studies"]> }) {
+  const several = studies.pairs.length > 1;
+  return <div className="knowledge-studies">
+    <p className={`knowledge-studies-state${studies.state === "supported" ? " knowledge-studies-supported" : ""}`}>
+      {studies.state === "supported" ? supportedText(studies.count)
+        : tr(studies.state === "none" ? "interface.knowledge_studies_none" : "interface.knowledge_studies_unchecked")}
+    </p>
+    {studies.pairs.map((pair) => <div key={`${pair.product}|${pair.condition}`}>
+      {several && <p>{pair.product} - {pair.condition}: {pairText(pair)}</p>}
+      {pair.studies.length > 0 && <StudyRows studies={pair.studies} />}
+    </div>)}
+    {several && <p className="knowledge-studies-meta">{tr("interface.knowledge_studies_pair_note")}</p>}
+  </div>;
+}
+
+function StudyRows({ studies }: { studies: NonNullable<KnowledgeItem["studies"]>["pairs"][number]["studies"] }) {
+  const [all, setAll] = useState(false);
+  return <>
+    <ul>
+      {(all ? studies : studies.slice(0, STUDIES_SHOWN)).map((study, index) => <li key={study.links[0]?.url ?? index}>
+        <span className="knowledge-studies-title">{study.title}</span>
+        <span className="knowledge-studies-meta">
+          {[study.year, study.journal].filter(Boolean).map((part) => `${part} · `)}
+          {study.links.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.source}</a>)}
+          {`· ${tr("interface.knowledge_studies_support", { percent: number(study.supportPercent) })}`}
+        </span>
+        <span>{study.summary}</span>
+      </li>)}
+    </ul>
+    {!all && studies.length > STUDIES_SHOWN && <button type="button" className="link-button" onClick={() => setAll(true)}>
+      {tr("interface.knowledge_studies_show_all", { count: number(studies.length) })}
+    </button>}
+  </>;
 }
 
 function FreeHypothesisDetails({ free }: { free: NonNullable<KnowledgeItem["freeHypothesis"]> }) {

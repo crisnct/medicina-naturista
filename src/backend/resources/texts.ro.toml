@@ -200,9 +200,9 @@ cache_condition_none = "Nu e nicio afecțiune în cache încă."
 cache_condition_option = "{name} (produse: {products}, verdicte: {findings})"
 cache_clear = "Golește cache-ul"
 # Parameters: source
-cache_confirm_all = "Ștergeți tot cache-ul {source}? Studiile se vor cere din nou de la {source} la următorul raport."
+cache_confirm_all = "Ștergeți tot cache-ul {source}? Studiile se vor cere din nou de la {source} la următorul raport. Ipotezele generate pot rămâne neverificate în studii până la următoarea rulare a nivelului."
 # Parameters: name, source
-cache_confirm_condition = "Ștergeți cache-ul {source} pentru {name}? Studiile se vor cere din nou de la {source} la următorul raport."
+cache_confirm_condition = "Ștergeți cache-ul {source} pentru {name}? Studiile se vor cere din nou de la {source} la următorul raport. Ipotezele generate pot rămâne neverificate în studii până la următoarea rulare a nivelului."
 cache_confirm_yes = "Da, șterge"
 cache_cancel = "Renunță"
 cache_cleared = "Cache-ul a fost golit."
@@ -479,6 +479,26 @@ knowledge_conflict = "conflict"
 knowledge_methods_both = "gasita de KGE si Adamic-Adar"
 knowledge_methods_kge_only = "doar KGE, mai noua, mai putin sigura"
 knowledge_model_composition = "compoziție din cunoștințele modelului, neverificată"
+# The scientific studies of a hypothesis. The _one, _few and _other forms follow the count.
+knowledge_studies_supported_one = "Susținută de un studiu științific"
+# Parameters: count
+knowledge_studies_supported_few = "Susținută de {count} studii științifice"
+# Parameters: count
+knowledge_studies_supported_other = "Susținută de {count} de studii științifice"
+knowledge_studies_none = "Niciun studiu științific găsit care să o susțină"
+knowledge_studies_unchecked = "Neverificată încă în studii științifice"
+knowledge_studies_count_one = "un studiu"
+# Parameters: count
+knowledge_studies_count_few = "{count} studii"
+# Parameters: count
+knowledge_studies_count_other = "{count} de studii"
+knowledge_studies_pair_none = "niciun studiu care să o susțină"
+knowledge_studies_pair_unchecked = "neverificată încă"
+knowledge_studies_pair_note = "Studiile privesc fiecare pereche în parte, nu combinația."
+# Parameters: count
+knowledge_studies_show_all = "Arată toate ({count})"
+# Parameters: percent
+knowledge_studies_support = "susținere {percent}%"
 knowledge_agreement_none = "fără acord"
 # Parameters: agreeing, samples
 knowledge_agreement = "Aprobat de {agreeing} răspunsuri din {samples}"
@@ -836,6 +856,8 @@ learning_loop_figures = "{population} ipoteze în populație, {written} scrise, 
 learning_loop_plausible = "{share}% plauzibile; strategia cea mai productivă: {strategy}"
 learning_phase_generating = "scrierea ipotezelor"
 learning_phase_deriving = "ipotezele reportate, precauțiile și golurile"
+learning_phase_studies = "căutarea studiilor"
+learning_phase_confirming = "a doua verificare a studiilor"
 learning_phase_collecting = "semnalele interogărilor etichetate"
 learning_phase_evaluating = "evaluarea formulelor candidate"
 # Parameters: done, total
@@ -886,6 +908,10 @@ learning_units_edges = "{done} / {total} muchii"
 learning_units_hidden_sets = "{done} / {total} seturi ascunse"
 learning_units_checked = "{done} / {total} elemente verificate"
 learning_units_items = "{done} / {total} elemente"
+# Parameters: done, total
+learning_units_hypotheses = "{done} / {total} ipoteze"
+# Parameters: done, total
+learning_units_studies = "{done} / {total} studii"
 learning_index_changes_title = "Schimbări în index față de faptele publicate"
 # Parameters: language, new, removed
 learning_index_changes = "{language}: {new} fragmente noi, {removed} dispărute"
@@ -991,6 +1017,8 @@ learning_now_step_kge = "învăț să prezic legături"
 learning_now_step_candidates = "aleg candidații"
 learning_now_step_generating = "scriu ipotezele"
 learning_now_step_deriving = "deduc precauții"
+learning_now_step_studies = "caut studii științifice"
+learning_now_step_confirming = "verific din nou studiile"
 learning_now_step_collecting = "strâng semnalele întrebărilor"
 learning_now_step_evaluating = "compar formulele"
 learning_warnings = "Atenționări"
@@ -1246,6 +1274,12 @@ learning_ranking_label = "Clasamentul pentru {level}"
 learning_ranking_tooltip = "Ce alege ipotezele noi ale conexiunilor: KGE antrenează un model pe GPU (câteva ore), Adamic-Adar nu antrenează nimic și nu are vecini KGE în explicații. Se aplică la următoarea pornire."
 learning_ranking_kge = "KGE (ComplEx)"
 learning_ranking_adamic_adar = "Adamic-Adar"
+learning_studies_label = "Caută studii științifice"
+# Parameters: level
+learning_studies_row_label = "Caută studii științifice pentru {level}"
+learning_studies_tooltip = "Pentru fiecare ipoteză se caută pe PubMed, Europe PMC și ClinicalTrials.gov studiile care o susțin. Se trimit doar numele plantei și ale afecțiunii. Se aplică la următoarea pornire."
+# Parameters: done, total
+learning_studies_progress = "Verificate în studii: {done} din {total}"
 learning_shutdown = "Oprește calculatorul când se termină poolul"
 learning_shutdown_tooltip = "Contează doar când poolul se termină singur: ultimul nivel s-a încheiat sau un nivel a eșuat. Dacă oprești tu poolul, calculatorul nu se oprește."
 learning_shutdown_soon = "Poolul s-a terminat. Calculatorul se oprește în {time}. Debifează ca să anulezi."

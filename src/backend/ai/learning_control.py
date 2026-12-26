@@ -412,6 +412,7 @@ class LearningControl:
         confirm_removal: bool,
         sizes: Mapping[Job, int],
         ranking: str,
+        studies: Sequence[Job] = (),
     ) -> LearningState:
         runtime = self._require_runtime()
         snapshot = self._snapshot()
@@ -430,7 +431,7 @@ class LearningControl:
             for level, size in sizes.items()
             if level in plan and (level not in totals or size < totals[level])
         }
-        runtime.pool_knowledge(plan, removal and confirm_removal, chosen, ranking)
+        runtime.pool_knowledge(plan, removal and confirm_removal, chosen, ranking, studies)
         self._notice = None
         return self.state()
 

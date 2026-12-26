@@ -279,6 +279,21 @@ class KnowledgeModel:
         )
 
     @contextmanager
+    def set_aside(self, stop: StopSignal | None = None) -> Iterator[None]:
+        """A vLLM server left running leaves the GPU for another model and comes back."""
+        service = self.spec.vllm_service if self.spec.provider == "vllm" else None
+        if service is None or self._service_state(service) not in _RUNNING_STATES:
+            yield
+            return
+        self._orchestrator("POST", f"/stop/{service}")
+        try:
+            yield
+        finally:
+            if stop is None or not stop.requested():
+                self._orchestrator("POST", f"/start/{service}")
+                self._wait_until_served(service, stop)
+
+    @contextmanager
     def serving(self, stop: StopSignal | None = None) -> Iterator[None]:
         """A vLLM model's server is started for the extraction and stopped after it, so vllm-embed
         can take the GPU; a server that was already running is used and left running."""

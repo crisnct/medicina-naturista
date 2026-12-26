@@ -55,6 +55,8 @@ const PHASE_LABELS = {
   dreaming: "interface.learning_phase_dreaming",
   generating: "interface.learning_phase_generating",
   deriving: "interface.learning_phase_deriving",
+  studies: "interface.learning_phase_studies",
+  confirming: "interface.learning_phase_confirming",
   collecting: "interface.learning_phase_collecting",
   evaluating: "interface.learning_phase_evaluating",
   indexing: "interface.learning_phase_indexing",
@@ -68,6 +70,8 @@ const PHASE_UNITS = {
   collecting: "interface.learning_units_queries",
   evaluating: "interface.learning_units_steps",
   activities: "interface.learning_units_substances",
+  studies: "interface.learning_units_hypotheses",
+  confirming: "interface.learning_units_studies",
 } as const;
 // The unit a level counts, when it is not fragments.
 const LEVEL_UNITS: Partial<Record<JobName,
@@ -156,6 +160,8 @@ const LATER_PHASES: Record<JobName, string[]> = {
   // The warnings take a few seconds and report no step: their bar moves.
   [WARNINGS_JOB]: [],
 };
+// The waits for the studies of the hypotheses (the links and the dreams, when asked).
+const STUDY_PHASES = ["studies", "confirming"];
 // The phases in which a level reads its inputs step by step (the steps are reported separately).
 const PREPARING = new Set(["preparing", "grouping", "discovering"]);
 // A level whose build process exists.
@@ -179,6 +185,10 @@ export type DatasetChoices = Partial<Record<JobName, number>>;
 export const RANKING_LEVEL = LEVEL.links;
 const RANKING_KEY = "learning.ranking.v1";
 export type Ranking = "kge" | "adamic_adar";
+// The levels that may check the scientific studies of their hypotheses, each chosen on its own for
+// its next run, kept in this browser.
+export const STUDY_LEVELS: JobName[] = [LEVEL.links, LEVEL.dreams];
+const STUDIES_KEY = "learning.studies.v1";
 // Unfinished runs of a language, whose saved progress the next run continues.
 const UNFINISHED_RUNS = new Set(["queued", "running", "paused", "stopping", "failed"]);
 
@@ -403,6 +413,27 @@ export function useRankingChoice(): [Ranking, (ranking: Ranking) => void] {
   return [ranking, choose];
 }
 
+export function useStudyChoices(): [JobName[], (level: JobName, wanted: boolean) => void] {
+  const [levels, setLevels] = useState<JobName[]>(() => {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(STUDIES_KEY) ?? "[]");
+      return Array.isArray(saved) ? STUDY_LEVELS.filter((level) => saved.includes(level)) : [];
+    } catch {
+      return [];
+    }
+  });
+  const choose = (level: JobName, wanted: boolean) => {
+    const next = STUDY_LEVELS.filter((item) => (item === level ? wanted : levels.includes(item)));
+    setLevels(next);
+    try {
+      localStorage.setItem(STUDIES_KEY, JSON.stringify(next));
+    } catch {
+      // A browser that refuses storage keeps the choice for this page.
+    }
+  };
+  return [levels, choose];
+}
+
 // The size chosen for a level when the column still offers it; null (all the data) otherwise.
 function chosenSize(dataset: LearningDatasetState | undefined, choice: number | undefined): number | null {
   return dataset !== undefined && choice !== undefined && dataset.options.some((option) => option.size === choice)
@@ -494,8 +525,17 @@ export function stateError(error: unknown): string {
 
 // A level's tasks in order: its preparation steps ("step:<name>"), then its phases. The vectors'
 // final computation is a task of its own, with its own bar.
-export function levelTasks(level: JobName): string[] {
-  return [...Object.keys(PREPARATION_STEPS[level] ?? {}).map((step) => `step:${step}`), ...(LATER_PHASES[level] ?? [])];
+// The waits for the studies are tasks only while a run is at one (a run without them has none),
+// before the vectors.
+export function levelTasks(level: JobName, phase: string | null = null): string[] {
+  const later = LATER_PHASES[level] ?? [];
+  const vectors = later.indexOf("embedding");
+  const at = vectors < 0 ? later.length : vectors;
+  const studies = phase !== null && STUDY_PHASES.includes(phase) ? STUDY_PHASES : [];
+  return [
+    ...Object.keys(PREPARATION_STEPS[level] ?? {}).map((step) => `step:${step}`),
+    ...later.slice(0, at), ...studies, ...later.slice(at),
+  ];
 }
 
 // The task a working level is at, or null when its build has not reported one yet.
@@ -544,7 +584,7 @@ export interface Progress {
 
 // Where a working level is: the task at hand, how far it got and its time left.
 export function useLevelProgress(level: LearningLevelState | null): Progress | null {
-  const tasks = level ? levelTasks(level.level) : [];
+  const tasks = level ? levelTasks(level.level, level.phase) : [];
   const task = level ? currentTask(level) : null;
   const stepName = task?.startsWith("step:") ? task.slice(5) : null;
   const prep = level?.preparation;

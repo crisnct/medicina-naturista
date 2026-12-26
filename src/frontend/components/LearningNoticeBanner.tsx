@@ -46,6 +46,8 @@ const STEPS = {
   candidates: "interface.learning_now_step_candidates",
   generating: "interface.learning_now_step_generating",
   deriving: "interface.learning_now_step_deriving",
+  studies: "interface.learning_now_step_studies",
+  confirming: "interface.learning_now_step_confirming",
   collecting: "interface.learning_now_step_collecting",
   evaluating: "interface.learning_now_step_evaluating",
 } as const;
@@ -80,7 +82,7 @@ function stepText(activity: LearningActivity): string | null {
   }
   // The index keeps one step in the learning card; here its vectors are told apart.
   const index = activity.level === LEVEL.index;
-  const tasks = index ? ["indexing", "embedding"] : levelTasks(activity.level);
+  const tasks = index ? ["indexing", "embedding"] : levelTasks(activity.level, activity.phase);
   const task = index ? activity.phase : currentTask(activity);
   if (task === null) return null;
   const name = task.replace(/^step:/, "");
