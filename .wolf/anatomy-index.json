@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-26T14:58:54.399Z",
-    "fileCount": 1436,
+    "lastScanned": "2026-12-26T15:22:12.585Z",
+    "fileCount": 1438,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "eb58633fffb1097a044d1ab5387ed58bbce53508cce868ca1239bdb8a68d474e",
-    "storeUpdatedAt": "2026-12-26T14:58:54.415Z",
-    "rootHash": "abeea3317dd09ea4"
+    "renderedHash": "94bc01e071d5ba2e343e0ab862fc2619631bd329ba2bc364722cfb601d470c5c",
+    "storeUpdatedAt": "2026-12-26T15:22:12.602Z",
+    "rootHash": "021a3bc0bc0b7b2c"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -47816,6 +47816,24 @@
           "tokens": 434
         }
       ]
+    },
+    "aiScripts/compact.bat": {
+      "description": "",
+      "tokens": 54,
+      "hash": "b1f03595e34c72f4",
+      "size": 200,
+      "mtimeMs": 1798298444513.5168,
+      "updatedAt": "2026-12-26T15:20:44.809Z",
+      "source": "hook"
+    },
+    "src/scripts/compact_docker_disk.bat": {
+      "description": "",
+      "tokens": 57,
+      "hash": "0cf38a4f7714568b",
+      "size": 212,
+      "mtimeMs": 1798298532304.7446,
+      "updatedAt": "2026-12-26T15:22:12.585Z",
+      "source": "hook"
     }
   },
   "preamble": [

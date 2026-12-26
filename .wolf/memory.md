@@ -8699,3 +8699,7 @@ description: chronological action log per session, consolidated weekly
 | 16:58 | Edited aiWork/hypothesis-writers/ask35.py | inline fix | ~32 |
 | 16:58 | Edited aiWork/hypothesis-writers/ask35.py | "answers35.json" → "answers35_512.json" | ~12 |
 | 16:58 | Edited aiWork/hypothesis-writers/ask35.py | "compare.txt" → "compare_512.txt" | ~11 |
+| 17:20 | Created aiScripts/compact.bat | — | ~54 |
+| 17:22 | Edited src/scripts/compact_docker_disk.bat | inline fix | ~8 |
+<!-- session:NGRjY2M2OTMtN2Y1MC00M2E1LWJhMzUtZjY0OWQwMGQxMGZi -->
+| 2026-12-26T15:29:59.748Z | Cleaned drive C on request (caches, Docker build cache, two unused translation models); added compact_docker_disk.ps1/.bat to compact the Docker virtual disk | src/scripts/compact_docker_disk.ps1,src/scripts/compact_docker_disk.bat | without admin the script stops as intended; the user's compaction run is paused by console selection mode |

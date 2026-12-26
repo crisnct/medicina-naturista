@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-26T14:58:54.399Z
-> Files: 1436 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-26T15:22:12.585Z
+> Files: 1438 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -413,6 +413,10 @@
 
 - `InspectXmind.java` — InspectXmind: main (~120 tok)
 - `ValidateXmind.java` — ValidateXmind: main (~430 tok)
+
+## aiScripts/
+
+- `compact.bat` (~54 tok)
 
 ## aiWork/
 
@@ -1881,6 +1885,7 @@
 - `clean_documents.py` — Rewrite Markdown source files in place so that the fragments sent to the AI (~20376 tok)
 - `colibri_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the Colibri host agent. (~622 tok)
 - `colibri_host_agent.py` — Windows host agent for Colibri: memory status, `coli plan` checks, start and stop of the server. (~8916 tok)
+- `compact_docker_disk.bat` (~57 tok)
 - `evaluate_lbd.py` — The links' literature-based discovery and its ranker, measured on the published graph (plan 6.2, (~10710 tok)
 - `evaluate_retrieval.py` — Measure retrieval quality and latency of ai/search.rank() against the (~4354 tok)
 - `extract_pdf_markdown.py` — Options: observe, body_size (~13990 tok)
