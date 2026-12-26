@@ -1957,6 +1957,7 @@ class ConversationService:
         lines = [self._microbe_notice(found["evidence"], found["pubchem"])]
         if found["kind"] in CONDITION_FORMULA_KINDS:
             lines.append(tr("conversation.condition_formula_notice"))
+        lines.append(tr("conversation.microbe_formula_rule"))
         if found["minScore"] > 0:
             lines.append(
                 tr(
@@ -2070,6 +2071,7 @@ class ConversationService:
                     name=name[:1].upper() + name[1:],
                     kinds=kinds,
                     count=len(substance["microbes"]),
+                    exclusive=substance["exclusive"],
                     mean=number_text(substance["meanScore"]),
                     products=", ".join(products),
                 )

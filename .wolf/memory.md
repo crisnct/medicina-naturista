@@ -8277,3 +8277,80 @@ description: chronological action log per session, consolidated weekly
 | 09:57 | Edited src/backend/ai/herb_substance_view.py | 3→4 lines | ~58 |
 | 09:57 | Edited src/frontend/components/HerbConditionsPanel.tsx | inline fix | ~26 |
 | 09:57 | Edited src/frontend/components/HerbConditionsPanel.tsx | CSS: line | ~106 |
+
+## Session: 2026-12-25 11:29
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-25 11:38
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 11:40 | Created src/scripts/archive_pdf_links.py | — | ~1708 |
+| 11:52 | Edited src/scripts/archive_pdf_links.py | modified read_lines() | ~1183 |
+| 11:52 | Edited src/scripts/archive_pdf_links.py | 2→7 lines | ~119 |
+| 11:52 | Edited src/scripts/archive_pdf_links.py | 1→2 lines | ~14 |
+| 11:53 | Edited src/scripts/archive_pdf_links.py | modified item_title() | ~282 |
+| 11:53 | Edited src/scripts/archive_pdf_links.py | modified __init__() | ~353 |
+| 11:53 | Edited src/scripts/archive_pdf_links.py | 6→7 lines | ~138 |
+| 11:53 | Edited src/scripts/archive_pdf_links.py | 4→4 lines | ~46 |
+| 14:10 | Edited src/scripts/archive_pdf_links.py | 1→2 lines | ~53 |
+
+## Session: 2026-12-25 20:57
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 21:01 | Created aiPlans/download_archive_pdfs.py | — | ~2366 |
+| 21:15 | Edited aiPlans/download_archive_pdfs.py | modified in() | ~133 |
+<!-- session:Nzk5MWU5ZWItYzU2My00Mjg1LWFlOGEtMzJmNWMzNWFiMThi -->
+| 2026-12-25T20:01:38.035Z | Added aiPlans/download_archive_pdfs.py: sequential PDF downloader over archive-org-pdf-links.jsonl with line-index marker resume, failed list, progress log; clearer message for 401/403 restricted items | aiPlans/download_archive_pdfs.py | ruff clean; tested on 3-line sample |
+| 22:54 | Session end: 2 writes across 1 files (download_archive_pdfs.py) | 0 reads | ~2499 tok |
+| 22:54 | Session end: 9 writes across 1 files (archive_pdf_links.py) | 0 reads | ~3896 tok |
+
+## Session: 2026-12-26 07:41
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 07:44 | Edited src/backend/core/contracts.py | 2→5 lines | ~66 |
+| 07:44 | Edited src/backend/ai/substance_details.py | expanded (+7 lines) | ~70 |
+| 07:44 | Edited src/backend/ai/substance_details.py | added 1 import(s) | ~33 |
+| 07:44 | Edited src/backend/core/text_contract.py | inline fix | ~25 |
+| 07:44 | Edited src/backend/resources/texts.en.toml | 2→2 lines | ~44 |
+| 07:44 | Edited src/backend/resources/texts.ro.toml | 2→2 lines | ~43 |
+| 07:44 | Edited src/backend/core/conversation.py | 4→6 lines | ~55 |
+<!-- session:NTRhNGE2N2UtNjIyNy00YTViLWJiNWUtOGM1Zjk2ZWY1ZmFm -->
+| 2026-12-26T05:52:06.932Z | Substance details headings now show how many pairs score above the formula threshold (53 total vs 30 counted by the formula for thymol fungi); new params strong/min on substance_details_pairs_title, app image rebuild needed | src/backend/ai/substance_details.py,src/backend/core/conversation.py,src/backend/core/contracts.py,src/backend/core/text_contract.py,src/backend/resources/texts.en.toml,src/backend/resources/texts.ro.toml | ruff and mypy pass, no tests run |
+| 07:56 | Edited src/backend/ai/microbe_formula.py | 3 → 1 | ~5 |
+| 07:56 | Edited src/backend/ai/microbe_formula.py | 5 → 0 | ~4 |
+| 07:56 | Edited src/backend/ai/microbe_formula.py | 3→3 lines | ~76 |
+| 07:56 | Edited src/backend/ai/microbe_formula.py | choice() → less() | ~55 |
+| 07:56 | Edited src/backend/ai/substance_details.py | reduced (-7 lines) | ~29 |
+| 07:56 | Edited src/backend/ai/substance_details.py | — | ~0 |
+| 07:56 | Edited src/backend/core/contracts.py | — | ~0 |
+| 07:56 | Edited src/backend/core/conversation.py | — | ~0 |
+| 07:56 | Edited src/backend/core/text_contract.py | inline fix | ~6 |
+| 07:56 | Edited src/backend/resources/texts.en.toml | 2→2 lines | ~22 |
+| 07:56 | Edited src/backend/resources/texts.ro.toml | 2→2 lines | ~22 |
+| 07:56 | Edited AGENTS.md | inline fix | ~32 |
+| 07:56 | Edited AGENTS.md | inline fix | ~29 |
+| 08:05 | Edited src/backend/core/contracts.py | 3→5 lines | ~63 |
+| 08:05 | Edited src/backend/ai/microbe_formula.py | 2→5 lines | ~85 |
+| 08:05 | Edited src/backend/ai/microbe_formula.py | 2→3 lines | ~54 |
+| 08:05 | Edited src/backend/core/conversation.py | 2→3 lines | ~38 |
+| 08:05 | Edited src/backend/core/text_contract.py | 3→4 lines | ~28 |
+| 08:05 | Edited src/backend/resources/texts.en.toml | 2→2 lines | ~56 |
+| 08:05 | Edited src/backend/resources/texts.ro.toml | 2→2 lines | ~57 |
+| 08:35 | Edited src/backend/ai/microbe_formula.py | viruses() → kind() | ~193 |
+| 08:35 | Edited src/backend/ai/microbe_formula.py | removed 4 lines | ~1 |
+| 08:35 | Edited src/backend/ai/microbe_formula.py | modified scores() | ~105 |
+| 08:35 | Edited src/backend/ai/microbe_formula.py | — | ~0 |
+| 08:35 | Edited src/backend/ai/microbe_formula.py | modified plan_formula() | ~332 |
+| 08:35 | Edited src/backend/ai/microbe_formula.py | removed 4 lines | ~4 |
+| 08:35 | Edited src/backend/ai/microbe_formula.py | inline fix | ~12 |
+| 08:36 | Edited src/backend/ai/microbe_formula.py | reduced (-8 lines) | ~52 |
+| 08:36 | Edited src/backend/core/text_contract.py | 1→2 lines | ~31 |
+| 08:36 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~110 |
+| 08:36 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~107 |
+| 08:36 | Edited src/backend/core/conversation.py | 2→3 lines | ~35 |
+| 08:37 | Edited AGENTS.md | 8→9 lines | ~265 |

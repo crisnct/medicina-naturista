@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-25T07:57:48.854Z
-> Files: 1417 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-26T06:37:00.002Z
+> Files: 1419 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -11,7 +11,7 @@
 
 - `_gpu_probe.html` (~226 tok)
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~17667 tok)
+- `AGENTS.md` — AGENTS.md (~17675 tok)
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~6707 tok)
 - `pyproject.toml` — " = ["E402"] (~1115 tok)
@@ -308,6 +308,7 @@
 - `bacterii-patogene-om.jsonl` (~7696 tok)
 - `bacteriofagi-bacterii-tinta.jsonl` — Declares IV (~6838 tok)
 - `bacteriofagi-utili-om.jsonl` (~2367 tok)
+- `download_archive_pdfs.py` — Download the PDFs listed in archive-org-pdf-links.jsonl, one after the other. (~2500 tok)
 - `essential_oils_missing.jsonl` (~6431 tok)
 - `fungi-patogeni-om.json` (~4342 tok)
 - `plan-atentionari-din-sursa-migrare.md` — Plan: atentionari si contraindicatii dintr-o sursa documentara, inserate printr-o migrare (~10369 tok)
@@ -1499,7 +1500,7 @@
 - `local_models.py` — The local AI models in memory right now and where they sit (RAM, VRAM), for the chat's window. (~3010 tok)
 - `message_classification.py` — Small, validated intent decisions through the existing local Ollama model. (~16059 tok)
 - `microbe_details.py` — What the database holds about one catalog microorganism (plan 2026-12-18-detalii-despre-microorganis (~1325 tok)
-- `microbe_formula.py` — The antimicrobial formula (plan 2026-12-18-formula-antimicrobiana.md, changed by the user on (~4500 tok)
+- `microbe_formula.py` — The antimicrobial formula (plan 2026-12-18-formula-antimicrobiana.md, changed by the user on (~3670 tok)
 - `model_runtime.py` — Brings the GPU to the state a report model needs before the job sends its first request. (~12908 tok)
 - `node_details.py` — What the published facts and links hold about the nodes of one entity: the reads that the details of (~960 tok)
 - `ollama_loading.py` — Loads of the app's local Ollama models go through the LLM host agent, so Colibri's model leaves (~1361 tok)
@@ -1591,8 +1592,8 @@
 
 - `admin_notices.py` — Messages the application writes for the admin on its own initiative (plan 2026-11-27, 8.3). (~1557 tok)
 - `consent.py` — Version of the terms and privacy text the consent screen shows, and the proof of each consent. (~185 tok)
-- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~10685 tok)
-- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~36776 tok)
+- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~10721 tok)
+- `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~36810 tok)
 - `errors.py` — Stable, non-sensitive application failures translated at the HTTP boundary. (~379 tok)
 - `excerpts.py` — The excerpt of a fragment shown outside the full source scope (plan 2026-12-13, A2). (~1995 tok)
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
@@ -1609,7 +1610,7 @@
 - `report_models.py` — Supported report choices and their immutable provider routing. (~3864 tok)
 - `score_formula.py` — Operator-supplied arithmetic over named variables (N1/N2/N3 for the product tops, P1/P2/L/V/Q/H/K (~2264 tok)
 - `sessions.py` — Atomic tab lifetimes, operation commits and bounded ephemeral retention. (~17406 tok)
-- `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~26730 tok)
+- `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~26938 tok)
 - `texts.py` — Validated bilingual copy with immutable catalogs selected by execution context. (~1002 tok)
 
 ## src/backend/index_sql/
@@ -1721,8 +1722,8 @@
 ## src/backend/resources/
 
 - `knowledge_node_kinds.ro.txt` — What the names the catalog does not hold are in the graph of level 3 (plan 2026-12-14, 4.1): (~2055 tok)
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~37604 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~38498 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~37716 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~38612 tok)
 
 ## src/backend/web/
 
@@ -1846,6 +1847,7 @@
 
 ## src/scripts/
 
+- `archive_pdf_links.py` — Collect the PDF links of the archive.org items that match the naturopathy title search. (~2629 tok)
 - `backup_database.bat` (~552 tok)
 - `backup_database.ps1` — Declares Invoke (~403 tok)
 - `build_hybrid_index.py` — Incrementally sync a traceable, local-only hybrid index for a Markdown (~22136 tok)

@@ -1487,9 +1487,11 @@ TEXT_PARAMETERS: dict[str, tuple[str, ...]] = {
         "with_data",
     ),
     "conversation.microbe_formula_threshold": ("count", "min"),
+    "conversation.microbe_formula_rule": (),
     "conversation.microbe_formula_mean": ("best", "mean"),
     "conversation.microbe_formula_entry": (
         "count",
+        "exclusive",
         "kinds",
         "mean",
         "name",

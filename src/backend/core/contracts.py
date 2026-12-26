@@ -837,6 +837,8 @@ class MicrobeFormulaSubstance(TypedDict):
     # substance), the highest score first, and their mean score, from 0 to 10.
     microbes: list[MicrobeFormulaMicrobe]
     meanScore: float
+    # How many of those microorganisms (or conditions) no other substance of the formula acts against.
+    exclusive: int
     # The products that hold most of the substance, the richest first, at most three.
     products: list[MicrobeFormulaProduct]
 

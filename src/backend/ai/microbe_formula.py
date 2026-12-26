@@ -1,8 +1,10 @@
 """The antimicrobial formula (plan 2026-12-18-formula-antimicrobiana.md, changed by the user on
-2026-12-19): the shortest list of active substances that covers the catalog's bacteria, fungi or
-viruses (pairs scored 5 or less do not count), each chosen substance listing all the microorganisms it
-acts against and coming in the order of its index BACT x NOTA, and for each substance the products that
-hold most of it. The anticancer and the anti-inflammatory
+2026-12-26): the active substances that no other substance of the database can replace, that is the
+ones with at least one microorganism of the kind (a pair with a score) only they act against, in the
+order of how many such exclusive microorganisms they have, then of how many they act against in all;
+substances with no exclusive microorganism are left out, so a microorganism only such substances
+reach stays uncovered. Each chosen substance lists all the microorganisms it acts against, and for
+each the products that hold most of it. The anticancer and the anti-inflammatory
 formulas (plan 2026-12-19-formule-antiinflamatoare-si-anticancerigena.md) are the same computation
 over the target conditions of the catalog and the microbes level's pass per condition.
 
@@ -43,16 +45,14 @@ KINDS = ("bacterium", "fungus", "virus")
 # migration 107 and the links those of the microbes level's pass per condition.
 CONDITION_KINDS = ("cancer", "inflammation")
 # A substance enters only when it acts against at least this many microorganisms of the kind (the
-# user, 2026-12-19: 2; 2026-12-20: 3, in every formula). A microorganism only narrower substances act
-# against is left without data.
-MIN_MICROBES = 3
-# Every formula ignores a pair with this score or less: a substance that acts weakly is no formula's
-# choice (the user, 2026-12-20). It is read at answer time, so no level has to run again.
-MIN_SCORE = 5
+# user, 2026-12-19: 2; 2026-12-20: 3; 2026-12-26: 1, so no restriction, in every formula). A
+# microorganism only narrower substances act against is left without data.
+MIN_MICROBES = 1
+# Every formula ignores a pair with this score or less (the user, 2026-12-20: 5; 2026-12-26: 0, so
+# every pair with a score counts). It is read at answer time, so no level has to run again.
+MIN_SCORE = 0
 # The products shown for a substance: the ones that hold most of it.
 PRODUCTS = 3
-# The search for the shortest lists gives up after this many steps; the greedy list answers then.
-SEARCH_STEPS = 200_000
 
 # Microorganism -> substance key -> the score of the microbes level (the potency of the isolated
 # substance against that microorganism: the higher, the less of it is needed).
@@ -61,18 +61,16 @@ Scores = Mapping[int, Mapping[str, int]]
 
 @dataclass(frozen=True)
 class Chosen:
-    """One substance of the formula with the microorganisms it was given and their scores."""
+    """One substance of the formula with all the microorganisms it acts against and their scores,
+    and how many of them no other substance of the database acts against."""
 
     key: str
     microbes: tuple[tuple[int, int], ...]
+    exclusive: int
 
     @property
     def scores(self) -> tuple[int, ...]:
         return tuple(score for _, score in self.microbes)
-
-
-class _SearchTooLong(Exception):
-    pass
 
 
 def _display(link: MicrobeSubstanceLink) -> str:
@@ -90,78 +88,6 @@ def usable_scores(links: Sequence[MicrobeSubstanceLink]) -> dict[int, dict[str, 
     return dict(scores)
 
 
-# A list that covers everything, found greedily: at each step the substance with the most
-# microorganisms still open, then every substance the rest cover without is dropped.
-def _greedy(cover: Mapping[str, frozenset[int]], everything: frozenset[int]) -> frozenset[str]:
-    open_ = set(everything)
-    picked: list[str] = []
-    while open_:
-        best = min(cover, key=lambda key: (-len(cover[key] & open_), key))
-        picked.append(best)
-        open_ -= cover[best]
-    for key in reversed(list(picked)):
-        rest = [other for other in picked if other != key]
-        if rest and everything <= frozenset().union(*(cover[other] for other in rest)):
-            picked.remove(key)
-    return frozenset(picked)
-
-
-# Every list of at most `size` substances that covers `open_`: the open microorganism with the
-# fewest substances must get one of them, so the search branches only on those.
-def _search(
-    cover: Mapping[str, frozenset[int]],
-    offered: Mapping[int, Sequence[str]],
-    open_: frozenset[int],
-    size: int,
-    chosen: tuple[str, ...],
-    found: set[frozenset[str]],
-    steps: list[int],
-    widest: int,
-) -> None:
-    if not open_:
-        found.add(frozenset(chosen))
-        return
-    if size * widest < len(open_):
-        return
-    steps[0] += 1
-    if steps[0] > SEARCH_STEPS:
-        raise _SearchTooLong
-    microbe = min(open_, key=lambda item: (len(offered[item]), item))
-    for key in offered[microbe]:
-        _search(cover, offered, open_ - cover[key], size - 1, (*chosen, key), found, steps, widest)
-
-
-# All the shortest lists of substances that cover every microorganism, by trying one substance,
-# then two, and so on up to the greedy list's length. When the search takes too long the greedy list
-# is the only answer.
-def shortest_lists(cover: Mapping[str, frozenset[int]]) -> list[frozenset[str]]:
-    everything = frozenset().union(*cover.values())
-    greedy = _greedy(cover, everything)
-    offered: dict[int, list[str]] = defaultdict(list)
-    for key in sorted(cover):
-        for microbe in cover[key]:
-            offered[microbe].append(key)
-    widest = max(len(microbes) for microbes in cover.values())
-    steps = [0]
-    try:
-        for size in range(1, len(greedy) + 1):
-            found: set[frozenset[str]] = set()
-            _search(cover, offered, everything, size, (), found, steps, widest)
-            if found:
-                return sorted(found, key=sorted)
-    except _SearchTooLong:
-        pass
-    return [greedy]
-
-
-# The index of a substance (the user, 2026-12-20): BACT x NOTA, BACT being all the microorganisms of the
-# kind it acts against (above the threshold, not only the ones the formula "gave" it) and NOTA its mean
-# score against them, which is the sum of its scores. A microorganism is not given to one substance:
-# every chosen substance lists all the microorganisms it acts against.
-def index_of(scores: Sequence[int]) -> int:
-    return sum(scores)
-
-
 # The order of what a substance acts against, in every formula (the user, 2026-12-23): SCORE x
 # RESULTS, the highest first, the results of PubMed, Europe PMC and ClinicalTrials.gov added up with
 # the duplicates inside (plan 2026-12-23-mai-multe-surse-in-dovada-perechilor.md, A3); a pair no
@@ -171,28 +97,27 @@ def _weight(articles: int | None, score: int) -> int:
     return score * (articles or 0)
 
 
-# The formula over the usable scores: of the shortest lists that cover every microorganism, the one
-# whose substances have the highest sum of indices, then the names. Every substance keeps all its
-# microorganisms; the one with the highest index comes first. Pure logic.
+# The formula over the usable scores (the user, 2026-12-26): a substance enters only when it has at
+# least one exclusive microorganism, one only that substance of the whole database acts against (a
+# substance with none can be replaced, so it is never taken). They come by the number of exclusive
+# microorganisms, then by the number they act against in all, then by the key; each keeps all the
+# microorganisms it acts against, so the list covers every microorganism that has an exclusive
+# substance, the union all of them reach, and it stops there. Pure logic.
 def plan_formula(scores: Scores) -> list[Chosen]:
-    if not scores:
-        return []
     cover: dict[str, set[int]] = defaultdict(set)
+    exclusive: Counter[str] = Counter()
     for microbe, offered in scores.items():
         for key in offered:
             cover[key].add(microbe)
-    indices = {
-        key: index_of([scores[microbe][key] for microbe in found]) for key, found in cover.items()
-    }
-    best: tuple[int, list[str]] | None = None
-    for chosen in shortest_lists({key: frozenset(found) for key, found in cover.items()}):
-        order = (-sum(indices[key] for key in chosen), sorted(chosen))
-        if best is None or order < best:
-            best = order
-    assert best is not None
+        if len(offered) == 1:
+            exclusive[next(iter(offered))] += 1
     return [
-        Chosen(key, tuple((microbe, scores[microbe][key]) for microbe in sorted(cover[key])))
-        for key in sorted(best[1], key=lambda key: (-indices[key], key))
+        Chosen(
+            key,
+            tuple((microbe, scores[microbe][key]) for microbe in sorted(cover[key])),
+            exclusive[key],
+        )
+        for key in sorted(exclusive, key=lambda key: (-exclusive[key], -len(cover[key]), key))
     ]
 
 
@@ -312,19 +237,12 @@ def microbe_formula(kind: str) -> MicrobeFormula:
                 )
             ],
             "meanScore": _mean(item.scores),
+            "exclusive": item.exclusive,
             "products": products.get(item.key, []),
         }
-        # The highest index (BACT x NOTA) first, the mean score deciding between equals (the user,
-        # 2026-12-20); `plan` already has them in that order.
-        for item in sorted(
-            plan,
-            key=lambda item: (
-                -index_of(item.scores),
-                -_mean(item.scores),
-                names[item.key],
-                item.key,
-            ),
-        )
+        # The most exclusive microorganisms first, then the most acted against (the user,
+        # 2026-12-26); `plan` already has them in that order.
+        for item in plan
     ]
     return {
         **result,

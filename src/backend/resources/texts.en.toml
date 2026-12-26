@@ -1660,9 +1660,10 @@ microbe_formula_summary = "{kinds} in the catalog: {catalog}. With data in the m
 # Parameters: best, mean
 # Parameters: count, min
 microbe_formula_threshold = "Only pairs with a score above {min}/10 count, and only substances that act against at least {count} microorganisms or conditions of the same category; what is left without such a substance goes to \"without data\"."
+microbe_formula_rule = "The formula holds only the irreplaceable substances: each acts against at least one microorganism or condition of the category that no other substance in the database acts against (their number is shown as \"only this substance\"). Substances come in the order of that number, then of the total. What only replaceable substances reach is not covered."
 microbe_formula_mean ="Mean score of the formula: {mean}/10 (the best possible: {best}/10)."
-# Parameters: count, kinds, mean, name, position, products
-microbe_formula_entry = "**{position}. {name}** - ({kinds}: {count}, mean score {mean}/10) - {products}"
+# Parameters: count, exclusive, kinds, mean, name, position, products
+microbe_formula_entry = "**{position}. {name}** - ({kinds}: {count}, only this substance: {exclusive}, mean score {mean}/10) - {products}"
 # Parameters: amount, latin, name, substance
 microbe_formula_product = "{name} ({latin}{amount}% {substance})"
 # Parameters: kinds

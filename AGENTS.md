@@ -543,13 +543,14 @@ aliases for the Windows lock.
   only for a pair the substance's own compound has no test for, and the label says so. "Cerceteaza formula antibacteriana /
   antifungica / antivirala" (administrator only, `explicit_microbe_formula`; it asks no percent, all the catalog's
   microorganisms of the kind count, 2026-12-18) and `ai/microbe_formula.py` answers without a model, listing by name the
-  microorganisms without data. Since 2026-12-19 it counts substances, not products: only substances that act against
-  at least `MIN_MICROBES` (2, since 2026-12-20 3) microorganisms of the kind enter; the shortest lists that cover everything are searched
-  exactly (`shortest_lists`, the greedy list when the search passes `SEARCH_STEPS`); since 2026-12-20 a pair with a score of
-  `MIN_SCORE` (5) or less does not count in any formula, a microorganism is not given to one substance (every chosen
-  substance lists all the microorganisms it acts against), and of the shortest lists the one with the highest sum of
-  indices wins, the index of a substance being BACT x NOTA (its microorganisms times its mean score: the sum of its
-  scores). The substances come in the order of their index. The answer shows per substance its count, mean score and
+  microorganisms without data. It counts substances, not products. Since 2026-12-26 (user) the formula is the
+  substances nothing replaces: `plan_formula` takes only a substance with at least one exclusive microorganism (a pair
+  with a score, no other substance of the whole database has one for it), ordered by the number of exclusive ones, then by
+  how many it acts against in all, then by key; each lists all the microorganisms it acts against, and a microorganism
+  only substances with no exclusive one reach stays uncovered (the summary says covered against with data). `MIN_MICROBES`
+  is 1 and `MIN_SCORE` 0 (every pair with a score counts; they were 3 and 5 before). The old search for the shortest lists
+  (`shortest_lists`, BACT x NOTA index) was removed. The answer shows per substance its count, the exclusive count ("doar
+  aceasta substanta"), mean score and
   the 3 products that hold most of it (Latin name, percent), never the microorganisms' names; a number sent afterwards
   (`top_substance_choices` with `top_substance_formula`, `_route_formula_substance`) computes the formula again and
   lists, numbered, the microorganisms that substance acts against with their scores, then its top of products.

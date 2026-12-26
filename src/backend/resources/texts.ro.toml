@@ -1694,9 +1694,10 @@ microbe_formula_summary = "{kinds} din catalog: {catalog}. Cu date în nivelul m
 # Parameters: best, mean
 # Parameters: count, min
 microbe_formula_threshold = "Se iau în calcul doar perechile cu nota peste {min}/10 și substanțele care acționează asupra a cel puțin {count} microorganisme sau afecțiuni din aceeași categorie; ce rămâne fără o astfel de substanță trece la „fără date”."
+microbe_formula_rule = "Formula conține doar substanțele de neînlocuit: fiecare acționează asupra cel puțin unui microorganism sau unei afecțiuni din categorie pe care nu o acoperă nicio altă substanță din baza de date (numărul lor apare la „doar această substanță”). Substanțele vin în ordinea acestui număr, apoi a totalului. Ce are doar substanțe înlocuibile nu e acoperit."
 microbe_formula_mean ="Nota medie a formulei: {mean}/10 (cea mai bună posibilă: {best}/10)."
-# Parameters: count, kinds, mean, name, position, products
-microbe_formula_entry = "**{position}. {name}** - ({kinds}: {count}, nota medie {mean}/10) - {products}"
+# Parameters: count, exclusive, kinds, mean, name, position, products
+microbe_formula_entry = "**{position}. {name}** - ({kinds}: {count}, doar această substanță: {exclusive}, nota medie {mean}/10) - {products}"
 # Parameters: amount, latin, name, substance
 microbe_formula_product = "{name} ({latin}{amount}% {substance})"
 # Parameters: kinds
