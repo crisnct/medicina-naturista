@@ -130,7 +130,7 @@ from backend.core.conversation import (
 from backend.core.errors import ApplicationError, LocalModelBusy, OperationCancelled
 from backend.core.excerpts import limit_fragments
 from backend.core.herb_categories import category_labels
-from backend.core.ingestion import CHUNK_BYTES, MAX_FILES, MAX_SOURCE_INDEX, MAX_SOURCES
+from backend.core.ingestion import CHUNK_BYTES, MAX_FILES, MAX_SOURCE_INDEX
 from backend.core.ingestion import MAX_NAME_CHARS as MAX_SOURCE_NAME_CHARS
 from backend.core.language import LANGUAGES, current_language, language_scope, validate_language
 from backend.core.learning import JOB_LEVELS, Job
@@ -1516,7 +1516,7 @@ class SourceRequest(BaseModel):
 class SourceBatchRequest(BaseModel):
     model_config = {"extra": "forbid"}
 
-    sources: list[SourceRequest] = Field(min_length=1, max_length=MAX_SOURCES)
+    sources: list[SourceRequest] = Field(min_length=1)
 
 
 # None takes the whole batch: every source not published yet.
@@ -1530,7 +1530,7 @@ class SourceRetryRequest(BaseModel):
 class SourceStartRequest(BaseModel):
     model_config = {"extra": "forbid"}
 
-    sources: list[StrictInt] = Field(min_length=1, max_length=MAX_SOURCES)
+    sources: list[StrictInt] = Field(min_length=1)
 
 
 # `places` adds the folders and files of documents/ro, which the sources card reads once, when it opens.

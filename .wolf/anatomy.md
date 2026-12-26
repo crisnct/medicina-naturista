@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-26T15:22:12.585Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-26T16:03:30.214Z
 > Files: 1438 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -311,7 +311,7 @@
 - `bacterii-patogene-om.jsonl` (~7696 tok)
 - `bacteriofagi-bacterii-tinta.jsonl` — Declares IV (~6838 tok)
 - `bacteriofagi-utili-om.jsonl` (~2367 tok)
-- `download_archive_pdfs.py` — Download the PDFs listed in archive-org-pdf-links.jsonl, one after the other. (~3352 tok)
+- `download_archive_pdfs.py` — Download the PDFs listed in archive-org-pdf-links.jsonl, one after the other. (~3380 tok)
 - `essential_oils_missing.jsonl` (~6431 tok)
 - `fungi-patogeni-om.json` (~4342 tok)
 - `plan-atentionari-din-sursa-migrare.md` — Plan: atentionari si contraindicatii dintr-o sursa documentara, inserate printr-o migrare (~10369 tok)
@@ -1468,7 +1468,7 @@
 - `hypothesis_studies.py` — The scientific studies of the hypotheses of the links and of the dreams (plan (~9393 tok)
 - `index_constants.py` — Shared compatibility constants for index creation and reading. (~161 tok)
 - `index_state.py` — One PostgreSQL advisory lock and compatibility contract for the index. (~1796 tok)
-- `ingestion_control.py` — The admin's ingestion of new sources (plan 2026-12-14): admission, upload, start, stop and state. (~10281 tok)
+- `ingestion_control.py` — The admin's ingestion of new sources (plan 2026-12-14): admission, upload, start, stop and state. (~10328 tok)
 - `knowledge_catalog_linker.py` — Linking the names the facts' model writes to the catalog's products and conditions (CatalogLinker): (~3108 tok)
 - `knowledge_cause_direction.py` — Which way a Romanian statement says a cause goes (the facts' consolidation), without a model. (~1268 tok)
 - `knowledge_consolidation.py` — The facts' consolidation (plan 2026-11-27, phase 3 and 3.5b; plan 2026-12-10, F2): the run's (~15043 tok)
@@ -1624,7 +1624,7 @@
 - `excerpts.py` — The excerpt of a fragment shown outside the full source scope (plan 2026-12-13, A2). (~1995 tok)
 - `herb_agreement.py` — Romanian product-name agreement, using local noun paradigms and explicit display rules. (~1309 tok)
 - `herb_categories.py` — Catalog groups and ranking scopes, independent of taxonomy and matching names. (~1264 tok)
-- `ingestion.py` — Rules of the source ingestion (plan 2026-12-14): names and places, a batch's state, the time left. (~6043 tok)
+- `ingestion.py` — Rules of the source ingestion (plan 2026-12-14): names and places, a batch's state, the time left. (~7553 tok)
 - `language.py` — Validated languages and isolated execution scopes; no process-wide mutable locale. (~443 tok)
 - `learning.py` — Pure rules of the multilevel learning control (plan 2026-11-27, 5.4b): level states, the order the (~21714 tok)
 - `models.py` — Minimal medical context collected before report generation. (~6875 tok)
@@ -1758,7 +1758,7 @@
 
 - `access_logs.py` — Keep personal data out of the access log: no client address and no owner query string. (~238 tok)
 - `dependencies.py` — Injectable boundaries; constructing these objects performs no infrastructure I/O. (~1533 tok)
-- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~32253 tok)
+- `main.py` — FastAPI JSON boundary. Slow stages use independent snapshots and atomic commits. (~32235 tok)
 - `texts.py` — Bootstrap public copy in the original Vite HTML; assets retain normal static serving. (~558 tok)
 
 ## src/frontend/
@@ -1828,7 +1828,7 @@
 - `SearchSignals.test.tsx` — tree (~1738 tok)
 - `SourcesBar.tsx` — SourcesCommandButton (~530 tok)
 - `SourcesControl.tsx` — REFRESH_OPEN_MS (~2346 tok)
-- `SourcesForm.tsx` — SOURCES_KEY (~4859 tok)
+- `SourcesForm.tsx` — SOURCES_KEY (~5155 tok)
 - `SourcesProgress.tsx` — STEPS (~5164 tok)
 - `StudyCacheControl.tsx` — cacheKey (~1605 tok)
 - `SubstanceCompositionPanel.tsx` — The substances' composition of a product, laid out like the other levels' panels (KnowledgeLevelPane (~354 tok)

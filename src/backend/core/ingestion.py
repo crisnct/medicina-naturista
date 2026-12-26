@@ -29,8 +29,7 @@ StepStatus = Literal["done", "running", "pending", "maybe"]
 BATCH_ID = re.compile(r"\d{8}-\d{6}-[0-9a-f]{6}")
 # One request carries at most this much of a file; a lost piece is sent again.
 CHUNK_BYTES = 8 * 1024 * 1024
-# Of one request; a batch takes more while it runs, so its sources are numbered further.
-MAX_SOURCES = 50
+# A batch takes more sources while it runs; they are numbered up to this.
 MAX_SOURCE_INDEX = 9999
 # How many sources are read at the same time, each in a process of its own; only one of them scanned.
 READERS = 2
@@ -38,7 +37,7 @@ MAX_FILES = 1000
 # What Windows allows for one folder or file name. The whole path has no limit of its own: the name of
 # a source is never shortened, and a place is never refused for its length (the user's rule).
 MAX_NAME_CHARS = 255
-# The disk must hold the batch twice (the copy and the merged PDF) and keep this much free.
+# The disk must hold the batch (a scan folder twice, with its merged PDF) and keep this much free.
 DISK_RESERVE_BYTES = 2 * 1024**3
 # A batch nobody started is removed after this long; a failed one stays until the admin decides.
 ABANDONED_SECONDS = 24 * 3600

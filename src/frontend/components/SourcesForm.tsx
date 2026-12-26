@@ -179,6 +179,30 @@ function DraftRow({ draft, drafts, places, disabled, onChange, onRemove }: {
 
 let nextKey = 1;
 
+// New rows take the place of the last row; with no rows, that of the last one sent, also after a reload.
+const PLACE_KEY = "sources-last-place";
+type Place = Pick<Draft, "location" | "subfolder">;
+
+function sentPlace(): Place {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PLACE_KEY) ?? "null") as Partial<Place> | null;
+    if (typeof saved?.location === "string" && typeof saved.subfolder === "string") {
+      return { location: saved.location, subfolder: saved.subfolder };
+    }
+  } catch {
+    // A browser that refuses storage starts from the default folder.
+  }
+  return { location: SAFE_FOLDER, subfolder: "" };
+}
+
+function rememberPlace({ location, subfolder }: Place) {
+  try {
+    localStorage.setItem(PLACE_KEY, JSON.stringify({ location, subfolder }));
+  } catch {
+    // A browser that refuses storage forgets the place at a reload.
+  }
+}
+
 export interface NewSources {
   // A file is being dragged over the card, or a dropped folder is being read.
   over: boolean;
@@ -203,9 +227,13 @@ export function useNewSources(
   // Between "Process" and the server's answer the rows are the ones being sent.
   const sending = useUpload()?.phase === "creating";
   const add = (dropped: { sources: DroppedSource[]; ignored: string[] }) => {
-    setDrafts((current) => [...current, ...dropped.sources.map((source): Draft => ({
-      key: nextKey++, source, location: SAFE_FOLDER, subfolder: "", language: "auto", replace: false,
-    }))]);
+    setDrafts((current) => {
+      const last = current[current.length - 1];
+      const { location, subfolder } = last ?? sentPlace();
+      return [...current, ...dropped.sources.map((source): Draft => ({
+        key: nextKey++, source, location, subfolder, language: "auto", replace: false,
+      }))];
+    });
     setIgnored(dropped.ignored);
   };
   const drop = async (transfer: DataTransfer) => {
@@ -279,6 +307,7 @@ export function SourcesForm({ batch, drafts, setDrafts, incoming, repoDir, onFai
         onState: (state) => client.setQueryData(SOURCES_KEY, state),
         // The batch holds them from now on: its rows replace these.
         onStored: () => {
+          rememberPlace(drafts[drafts.length - 1]);
           setDrafts(() => []);
           onClose();
         },

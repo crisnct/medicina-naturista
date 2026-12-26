@@ -8703,3 +8703,30 @@ description: chronological action log per session, consolidated weekly
 | 17:22 | Edited src/scripts/compact_docker_disk.bat | inline fix | ~8 |
 <!-- session:NGRjY2M2OTMtN2Y1MC00M2E1LWJhMzUtZjY0OWQwMGQxMGZi -->
 | 2026-12-26T15:29:59.748Z | Cleaned drive C on request (caches, Docker build cache, two unused translation models); added compact_docker_disk.ps1/.bat to compact the Docker virtual disk | src/scripts/compact_docker_disk.ps1,src/scripts/compact_docker_disk.bat | without admin the script stops as intended; the user's compaction run is paused by console selection mode |
+| 17:44 | Edited aiPlans/download_archive_pdfs.py | 3→4 lines | ~96 |
+| 17:44 | Edited aiPlans/download_archive_pdfs.py | modified exists() | ~101 |
+<!-- session:OTQ4MDY0ZGQtMTBjOC00Nzk3LWIyM2MtMTlkZDk3NWU3YTY0 -->
+| 2026-12-26T15:44:55.848Z | download_archive_pdfs.py names books <title>_hhmmss.pdf; existing files not renamed yet (asked the user) | aiPlans/download_archive_pdfs.py | ruff ok, offline probe ok |
+
+## Session: 2026-12-26 17:49
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:54 | Edited src/frontend/components/SourcesForm.tsx | added error handling | ~254 |
+| 17:54 | Edited src/frontend/components/SourcesForm.tsx | added nullish coalescing | ~90 |
+| 17:54 | Edited src/frontend/components/SourcesForm.tsx | 2→3 lines | ~31 |
+<!-- session:YTNiYmI1NmUtNDExMy00N2U4LTk1ODQtNjU0YjVkYzQwZDQz -->
+| 2026-12-26T15:55:22.019Z | New source rows take the place (documents/ro folder and subfolder) of the last row, or of the last one sent (localStorage) | src/frontend/components/SourcesForm.tsx | tsc passes; not tested in browser, not deployed |
+| 17:59 | Edited src/backend/core/ingestion.py | 2→2 lines | ~6 |
+<!-- session:YTNiYmI1NmUtNDExMy00N2U4LTk1ODQtNjU0YjVkYzQwZDQz -->
+| 2026-12-26T16:00:04.004Z | Raised MAX_SOURCES per request from 50 to 1000: 574 dropped PDFs were refused as invalid request | src/backend/core/ingestion.py | ruff passes; not tested, not deployed |
+| 18:00 | Edited src/backend/core/ingestion.py | 3→2 lines | ~28 |
+| 18:00 | Edited src/backend/web/main.py | inline fix | ~22 |
+| 18:00 | Edited src/backend/web/main.py | inline fix | ~16 |
+| 18:00 | Edited src/backend/web/main.py | inline fix | ~15 |
+<!-- session:YTNiYmI1NmUtNDExMy00N2U4LTk1ODQtNjU0YjVkYzQwZDQz -->
+| 2026-12-26T16:00:54.737Z | Removed the per-request source count limit (MAX_SOURCES); the 256 KB API body limit still applies | src/backend/core/ingestion.py,src/backend/web/main.py | ruff passes; not tested, not deployed |
+| 18:03 | Edited src/backend/ai/ingestion_control.py | 5→10 lines | ~122 |
+| 18:03 | Edited src/backend/core/ingestion.py | inline fix | ~28 |
+<!-- session:YTNiYmI1NmUtNDExMy00N2U4LTk1ODQtNjU0YjVkYzQwZDQz -->
+| 2026-12-26T16:03:36.734Z | Disk check of new sources counted every file twice; only scan folders make a merged PDF, so plain PDFs now count once (574 books: 13.8 GB needed instead of 25.7) | src/backend/ai/ingestion_control.py,src/backend/core/ingestion.py | ruff passes; not tested, not deployed |

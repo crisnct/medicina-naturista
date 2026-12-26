@@ -425,11 +425,16 @@ class IngestionControl:
 
     # Under the lock: the folders of the admitted sources, on a disk that can hold them.
     def _make_folders(self, batch_id: str, admitted: Sequence[BatchSource]) -> None:
-        size = sum(item["size"] for source in admitted for item in source["files"])
+        # Only a scan folder is held twice: its fragments and the merged PDF.
+        size = sum(
+            item["size"] * (2 if source["kind"] == "folder" else 1)
+            for source in admitted
+            for item in source["files"]
+        )
         try:
             self._folder.mkdir(parents=True, exist_ok=True)
             free = shutil.disk_usage(self._folder).free
-            needed = 2 * size + DISK_RESERVE_BYTES
+            needed = size + DISK_RESERVE_BYTES
             if free < needed:
                 raise ApplicationError(
                     "INGESTION_DISK_FULL",
