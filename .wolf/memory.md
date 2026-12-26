@@ -8354,3 +8354,171 @@ description: chronological action log per session, consolidated weekly
 | 08:36 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~107 |
 | 08:36 | Edited src/backend/core/conversation.py | 2→3 lines | ~35 |
 | 08:37 | Edited AGENTS.md | 8→9 lines | ~265 |
+
+## Session: 2026-12-26 08:55
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 08:59 | Created aiWork/consensus-probe/probe.py | — | ~1654 |
+
+## Session: 2026-12-26 09:12
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-26 09:18
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 09:19 | Created aiPlans/2026-12-26-buton-cauta-studii-la-ipoteze.md | — | ~2976 |
+| 09:19 | Created aiWork/consensus-probe/plan_fields.py | — | ~937 |
+| 09:20 | Edited aiPlans/download_archive_pdfs.py | 4→9 lines | ~148 |
+| 09:20 | Edited aiPlans/download_archive_pdfs.py | expanded (+7 lines) | ~126 |
+| 09:20 | Edited aiPlans/download_archive_pdfs.py | added error handling | ~471 |
+| 09:20 | Edited aiPlans/download_archive_pdfs.py | 2→4 lines | ~49 |
+| 09:20 | Edited aiPlans/download_archive_pdfs.py | modified exists() | ~280 |
+| 09:21 | Edited aiPlans/download_archive_pdfs.py | modified values() | ~93 |
+| 09:21 | Edited aiPlans/download_archive_pdfs.py | 1→3 lines | ~31 |
+<!-- session:OTQ4MDY0ZGQtMTBjOC00Nzk3LWIyM2MtMTlkZDk3NWU3YTY0 -->
+| 2026-12-26T07:25:07.568Z | aiPlans/download_archive_pdfs.py (gitignored) renames each PDF after the book title (Windows-safe, map in download_archive_pdfs.names.tsv); renamed the 5 PDFs downloaded earlier | aiPlans/download_archive_pdfs.py | ruff ok, offline probe ok, 5 files renamed |
+| 09:25 | Created aiPlans/2026-12-26-studii-stiintifice-in-ipoteze.md | — | ~3040 |
+<!-- session:NGQwYTczY2YtYTY3ZC00MDRiLThkNzUtNTI2YjQzM2Y0NWEy -->
+| 2026-12-26T07:25:10.044Z | Probed Consensus (not recommended) and wrote the plan for scientific studies inside the hypotheses; no app code changed | aiPlans/2026-12-26-studii-stiintifice-in-ipoteze.md, aiWork/consensus-probe/, .wolf/agent-memory/consensus_api.md | read-only probes ran; plan waits for the user |
+| 09:26 | Created aiPlans/2026-12-26-validare-consensus-produse-raport.md | — | ~5182 |
+| 09:26 | Edited aiPlans/2026-12-26-validare-consensus-produse-raport.md | inline fix | ~30 |
+| 09:26 | Edited aiPlans/2026-12-26-validare-consensus-produse-raport.md | inline fix | ~9 |
+| 09:27 | Edited aiPlans/2026-12-26-validare-consensus-produse-raport.md | modified Consensus() | ~235 |
+
+## Session: 2026-12-26 09:30
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 09:32 | Created src/backend/integrations/consensus.py | — | ~1428 |
+| 09:32 | Edited src/backend/integrations/europe_pmc.py | added error handling | ~499 |
+| 09:32 | Edited src/backend/integrations/europe_pmc.py | added 1 import(s) | ~30 |
+| 09:32 | Edited src/backend/ai/study_terms.py | modified consensus_query() | ~136 |
+| 09:32 | Edited src/backend/config.py | 2→4 lines | ~64 |
+| 09:32 | Edited src/backend/config.py | 2→3 lines | ~54 |
+| 09:32 | Edited docker-compose.yaml | 2→3 lines | ~30 |
+| 09:33 | Created aiWork/consensus-probe/gate.py | — | ~1109 |
+| 09:34 | Session end: 7 writes across 1 files (download_archive_pdfs.py) | 1 reads | ~1198 tok |
+| 09:34 | Session end: 40 writes across 8 files (contracts.py, substance_details.py, text_contract.py, texts.en.toml, texts.ro.toml) | 1 reads | ~2300 tok |
+| 09:34 | Session end: 3 writes across 3 files (probe.py, 2026-12-26-buton-cauta-studii-la-ipoteze.md, 2026-12-26-studii-stiintifice-in-ipoteze.md) | 3 reads | ~8100 tok |
+| 09:34 | Session end: 5 writes across 2 files (plan_fields.py, 2026-12-26-validare-consensus-produse-raport.md) | 7 reads | ~40787 tok |
+| 09:45 | Created aiPlans/2026-12-26-studii-stiintifice-in-ipoteze.md | — | ~4075 |
+| 09:48 | Edited aiPlans/2026-12-26-studii-stiintifice-in-ipoteze.md | 2→4 lines | ~86 |
+| 09:48 | Edited aiPlans/2026-12-26-studii-stiintifice-in-ipoteze.md | modified tine() | ~122 |
+| 09:48 | Edited aiPlans/2026-12-26-studii-stiintifice-in-ipoteze.md | 1→2 lines | ~39 |
+| 09:48 | Edited aiPlans/2026-12-26-studii-stiintifice-in-ipoteze.md | 3→3 lines | ~94 |
+
+## Session: 2026-12-26 09:48
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+<!-- session:MGU0MDBmMmYtZTg5ZC00YmIwLWI4MGItY2Q0ZDZkNjYwYmY1 -->
+| 2026-12-26T07:51:38.532Z | Consensus plan F1: client, DOI->PMID/PMCID via Europe PMC, query, CONSENSUS_API_KEY in config and Compose; 5-pair gate measurement running (aiWork/consensus-probe/gate.py) | src/backend/integrations/consensus.py,src/backend/integrations/europe_pmc.py,src/backend/ai/study_terms.py,src/backend/config.py,docker-compose.yaml | ruff passes; gate result pending |
+| 10:04 | Created src/backend/migrations/118_consensus_study_cache.sql | — | ~172 |
+| 10:04 | Edited src/backend/persistence/study_cache.py | modified check() | ~59 |
+| 10:04 | Edited src/backend/persistence/study_cache.py | added 1 import(s) | ~52 |
+| 10:04 | Edited src/backend/persistence/study_cache.py | 2→3 lines | ~17 |
+| 10:04 | Edited src/backend/persistence/study_cache.py | 2→3 lines | ~19 |
+| 10:04 | Edited src/backend/persistence/study_cache.py | 3→4 lines | ~104 |
+| 10:04 | Edited src/backend/persistence/study_cache.py | 2→4 lines | ~61 |
+| 10:04 | Edited src/backend/persistence/study_cache.py | 5→10 lines | ~89 |
+| 10:04 | Edited src/backend/persistence/study_cache.py | modified key() | ~121 |
+| 10:04 | Edited src/backend/persistence/study_cache.py | "AND nct_ids IS NULL AND e" → "AND nct_ids IS NULL AND e" | ~27 |
+| 10:04 | Edited src/backend/persistence/study_cache.py | 3→5 lines | ~75 |
+| 10:04 | Edited src/backend/persistence/study_cache.py | 2→2 lines | ~48 |
+| 10:04 | Edited src/backend/persistence/study_cache.py | 3→4 lines | ~49 |
+| 10:04 | Edited src/backend/persistence/study_cache.py | modified _drop_consensus_articles() | ~370 |
+| 10:04 | Edited src/backend/persistence/study_cache.py | modified save_consensus_articles() | ~522 |
+| 10:04 | Edited src/backend/core/contracts.py | inline fix | ~24 |
+| 10:04 | Edited src/backend/core/contracts.py | modified key() | ~183 |
+| 10:04 | Edited src/backend/core/contracts.py | 2→6 lines | ~116 |
+| 10:05 | Edited src/backend/core/contracts.py | added 1 import(s) | ~42 |
+| 10:05 | Edited src/backend/ai/study_terms.py | modified names_product() | ~120 |
+| 10:05 | Edited src/backend/ai/study_validation.py | modified check() | ~300 |
+| 10:05 | Edited src/backend/ai/study_validation.py | expanded (+6 lines) | ~59 |
+| 10:05 | Edited src/backend/ai/study_validation.py | 4→6 lines | ~63 |
+| 10:05 | Edited src/backend/ai/study_validation.py | 2→3 lines | ~39 |
+| 10:05 | Edited src/backend/ai/study_validation.py | expanded (+10 lines) | ~194 |
+| 10:05 | Edited src/backend/ai/study_validation.py | 2→4 lines | ~41 |
+| 10:05 | Edited src/backend/ai/study_validation.py | 2→4 lines | ~37 |
+| 10:05 | Edited src/backend/ai/study_validation.py | modified len() | ~147 |
+| 10:05 | Edited src/backend/ai/study_validation.py | modified except() | ~278 |
+| 10:05 | Edited src/backend/ai/study_validation.py | modified _search_consensus() | ~428 |
+| 10:05 | Edited src/backend/ai/study_validation.py | modified items() | ~126 |
+| 10:05 | Edited src/backend/ai/study_validation.py | 2→3 lines | ~67 |
+| 10:05 | Edited src/backend/ai/study_validation.py | modified sorted() | ~350 |
+| 10:05 | Edited src/backend/ai/study_validation.py | 3→4 lines | ~36 |
+| 10:07 | Edited src/backend/resources/texts.ro.toml | 2→3 lines | ~20 |
+| 10:07 | Edited src/backend/resources/texts.en.toml | 2→3 lines | ~20 |
+| 10:07 | Edited src/backend/core/text_contract.py | 2→3 lines | ~24 |
+| 10:08 | Edited src/backend/resources/texts.ro.toml | inline fix | ~79 |
+| 10:08 | Edited src/backend/resources/texts.en.toml | inline fix | ~80 |
+| 10:08 | Edited src/frontend/api/types.ts | inline fix | ~26 |
+| 10:08 | Edited src/frontend/hooks/useReportGeneration.ts | inline fix | ~41 |
+| 10:08 | Edited src/frontend/lib/inlineMarkdown.tsx | 2→3 lines | ~67 |
+| 10:08 | Edited src/frontend/lib/inlineMarkdown.tsx | inline fix | ~36 |
+| 10:08 | Edited src/frontend/components/AdminPage.tsx | inline fix | ~39 |
+| 10:08 | Edited src/frontend/components/AdminPage.tsx | CSS: consensus | ~53 |
+| 10:08 | Edited src/frontend/components/AdminPage.tsx | 2→3 lines | ~42 |
+| 10:08 | Edited src/frontend/components/AdminPage.tsx | 2→3 lines | ~71 |
+| 10:08 | Edited src/frontend/components/AdminPage.tsx | inline fix | ~35 |
+| 10:09 | Edited src/frontend/lib/legalContent.ts | inline fix | ~107 |
+| 10:09 | Edited src/frontend/lib/legalContent.ts | inline fix | ~30 |
+| 10:09 | Edited src/frontend/lib/legalContent.ts | inline fix | ~110 |
+| 10:09 | Edited src/frontend/lib/legalContent.ts | inline fix | ~32 |
+| 10:09 | Edited src/frontend/lib/legalContent.ts | "22 decembrie 2026" → "26 decembrie 2026" | ~9 |
+| 10:09 | Edited src/frontend/lib/legalContent.ts | "22 December 2026" → "26 December 2026" | ~9 |
+| 10:09 | Edited src/frontend/lib/consent.ts | "v1.4" → "v1.5" | ~11 |
+| 10:09 | Edited src/frontend/setupTests.ts | "v1.4" → "v1.5" | ~5 |
+| 10:09 | Edited src/backend/core/consent.py | "v1.4" → "v1.5" | ~7 |
+| 10:10 | Edited README.md | 1→2 lines | ~65 |
+| 10:10 | Edited README.md | inline fix | ~117 |
+| 10:10 | Edited README.md | inline fix | ~48 |
+| 10:10 | Edited README.md | inline fix | ~20 |
+| 10:10 | Edited README.md | inline fix | ~107 |
+| 10:10 | Edited README.md | 2→2 lines | ~228 |
+| 10:10 | Edited README.md | inline fix | ~42 |
+| 10:10 | Edited README.md | inline fix | ~66 |
+| 10:10 | Edited README.md | inline fix | ~26 |
+| 10:10 | Edited README.md | inline fix | ~81 |
+| 10:11 | Edited README.md | inline fix | ~27 |
+| 10:11 | Edited AGENTS.md | 1→4 lines | ~88 |
+| 10:11 | Edited AGENTS.md | inline fix | ~31 |
+| 10:11 | Edited AGENTS.md | modified Consensus() | ~198 |
+| 10:11 | Edited architecture/chatbot-external-connections.drawio | 1→6 lines | ~735 |
+| 10:12 | Edited architecture/chatbot-external-connections.drawio | " id=" → "s key, and Europe PMC the" | ~94 |
+| 10:12 | Edited architecture/chatbot-external-connections.drawio | inline fix | ~55 |
+| 10:12 | Edited architecture/chatbot-external-connections.drawio | " id=" → "s key, and Europe PMC the" | ~94 |
+| 10:12 | Edited aiPlans/2026-12-26-validare-consensus-produse-raport.md | expanded (+6 lines) | ~195 |
+| 10:12 | Edited aiPlans/2026-12-26-validare-consensus-produse-raport.md | 2→2 lines | ~54 |
+| 10:20 | Session end: 85 writes across 25 files (consensus.py, europe_pmc.py, study_terms.py, config.py, docker-compose.yaml) | 5 reads | ~13499 tok |
+| 10:30 | Edited src/backend/integrations/consensus.py | "used all included searche" → "hard_cap_reached" | ~10 |
+| 10:33 | Edited src/backend/ai/study_validation.py | 3→4 lines | ~79 |
+| 10:34 | Edited src/backend/reporting/studies.py | modified study_label() | ~130 |
+| 10:34 | Edited src/backend/resources/texts.ro.toml | 1→2 lines | ~26 |
+| 10:34 | Edited src/backend/resources/texts.en.toml | 1→2 lines | ~27 |
+| 10:34 | Edited src/backend/core/text_contract.py | 2→3 lines | ~24 |
+| 10:34 | Edited README.md | inline fix | ~58 |
+| 10:34 | Edited aiPlans/2026-12-26-validare-consensus-produse-raport.md | 1→4 lines | ~78 |
+
+## Session: 2026-12-26 10:37
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:38 | Edited aiPlans/2026-12-26-studii-stiintifice-in-ipoteze.md | 2→1 lines | ~28 |
+| 10:38 | Edited aiPlans/2026-12-26-studii-stiintifice-in-ipoteze.md | reduced (-13 lines) | ~155 |
+| 10:38 | Edited aiPlans/2026-12-26-studii-stiintifice-in-ipoteze.md | 2→2 lines | ~43 |
+| 10:38 | Edited aiPlans/2026-12-26-studii-stiintifice-in-ipoteze.md | 1→3 lines | ~60 |
+| 10:38 | Edited aiPlans/2026-12-26-studii-stiintifice-in-ipoteze.md | 2→1 lines | ~24 |
+| 10:38 | Edited aiPlans/2026-12-26-studii-stiintifice-in-ipoteze.md | 2→3 lines | ~69 |
+| 10:38 | Edited aiPlans/2026-12-26-studii-stiintifice-in-ipoteze.md | 2→1 lines | ~31 |
+| 10:38 | Edited aiPlans/2026-12-26-studii-stiintifice-in-ipoteze.md | inline fix | ~22 |
+| 10:38 | Edited aiPlans/2026-12-26-studii-stiintifice-in-ipoteze.md | inline fix | ~5 |
+| 10:38 | Edited aiPlans/2026-12-26-studii-stiintifice-in-ipoteze.md | modified tine() | ~40 |
+| 10:38 | Edited aiPlans/2026-12-26-studii-stiintifice-in-ipoteze.md | removed 6 lines | ~7 |
+| 10:39 | Created src/backend/migrations/119_remove_consensus.sql | — | ~512 |
+| 10:41 | Edited aiPlans/2026-12-26-validare-consensus-produse-raport.md | decembrie() → implementat() | ~79 |
+| 10:42 | Session end: 11 writes across 1 files (2026-12-26-studii-stiintifice-in-ipoteze.md) | 3 reads | ~1477 tok |

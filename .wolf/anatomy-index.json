@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-26T06:37:00.002Z",
-    "fileCount": 1419,
+    "lastScanned": "2026-12-26T08:41:03.641Z",
+    "fileCount": 1428,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "d113d18f278db3484c153594787db8e8928e3c8e92d5fb2554b88c8e04d733b8",
-    "storeUpdatedAt": "2026-12-26T06:37:00.069Z",
-    "rootHash": "bcc6bdc3ebd18e2c"
+    "renderedHash": "11db4e89dff5baa59062cba13683a49a6c53916897bde8980481dcffd53cde3f",
+    "storeUpdatedAt": "2026-12-26T08:41:03.652Z",
+    "rootHash": "4af05db3c31acd2a"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -360,11 +360,11 @@
     },
     "docker-compose.yaml": {
       "description": "Docker Compose: 2 services",
-      "tokens": 6707,
-      "hash": "d040c8674b3a6ee5",
-      "size": 23474,
-      "mtimeMs": 1797956315369.6853,
-      "updatedAt": "2026-12-22T16:18:35.627Z",
+      "tokens": 6720,
+      "hash": "c2145571de7d654e",
+      "size": 23522,
+      "mtimeMs": 1798270330791.9788,
+      "updatedAt": "2026-12-26T07:32:11.070Z",
       "source": "hook"
     },
     "src/backend/web/main.py": {
@@ -609,10 +609,10 @@
     "src/frontend/setupTests.ts": {
       "description": "Declares __APP_TEST_TEXTS__",
       "tokens": 216,
-      "hash": "aaa41546b382a479",
+      "hash": "9692d3562c5d0de8",
       "size": 755,
-      "mtimeMs": 1798029566354.0767,
-      "updatedAt": "2026-12-23T12:39:26.582Z",
+      "mtimeMs": 1798272595347.688,
+      "updatedAt": "2026-12-26T08:09:56.115Z",
       "source": "hook"
     },
     "src/backend/integrations/gmail.py": {
@@ -884,11 +884,11 @@
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 90151,
-      "hash": "c7289ee73a3372be",
-      "size": 362726,
-      "mtimeMs": 1798184230116.0283,
-      "updatedAt": "2026-12-25T07:37:10.475Z",
+      "tokens": 90623,
+      "hash": "81483e600ca78b4c",
+      "size": 364617,
+      "mtimeMs": 1798274066322.8271,
+      "updatedAt": "2026-12-26T08:34:26.901Z",
       "source": "hook"
     },
     "src/frontend/components/GeneratePanel.tsx": {
@@ -980,11 +980,11 @@
     },
     "src/backend/resources/texts.ro.toml": {
       "description": "Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română.",
-      "tokens": 38612,
-      "hash": "5a9d9b9b61d0cbc8",
-      "size": 148828,
-      "mtimeMs": 1798266987173.7742,
-      "updatedAt": "2026-12-26T06:36:27.909Z",
+      "tokens": 38672,
+      "hash": "a18ed79226bd9fd0",
+      "size": 149060,
+      "mtimeMs": 1798274063747.7268,
+      "updatedAt": "2026-12-26T08:34:24.539Z",
       "source": "hook"
     },
     "src/frontend/components/Composer.tsx": {
@@ -2324,11 +2324,11 @@
     },
     "src/backend/config.py": {
       "description": "Environment-backed settings. No patient data belongs in configuration or logs.",
-      "tokens": 16122,
-      "hash": "b5d4912b9f7fdff3",
-      "size": 56427,
-      "mtimeMs": 1797956314564.2097,
-      "updatedAt": "2026-12-22T16:18:34.825Z",
+      "tokens": 16181,
+      "hash": "3cdc2d1b10be5fb6",
+      "size": 56631,
+      "mtimeMs": 1798270330084.9866,
+      "updatedAt": "2026-12-26T07:32:10.339Z",
       "source": "hook",
       "symbols": [
         {
@@ -2461,21 +2461,21 @@
           "name": "Settings",
           "kind": "class",
           "startLine": 350,
-          "endLine": 1115,
-          "tokens": 11642
+          "endLine": 1118,
+          "tokens": 11700
         },
         {
           "name": "knowledge_languages",
           "kind": "fn",
-          "startLine": 1116,
-          "endLine": 1119,
+          "startLine": 1119,
+          "endLine": 1122,
           "tokens": 39
         },
         {
           "name": "configure_settings",
           "kind": "fn",
-          "startLine": 1120,
-          "endLine": 1132,
+          "startLine": 1123,
+          "endLine": 1135,
           "tokens": 137
         }
       ]
@@ -4000,11 +4000,11 @@
     },
     "src/backend/core/text_contract.py": {
       "description": "Generated key/parameter contract. Regenerate with scripts.manage_texts --generate.",
-      "tokens": 26938,
-      "hash": "134d49a693d2eac5",
-      "size": 94282,
-      "mtimeMs": 1798266984617.961,
-      "updatedAt": "2026-12-26T06:36:25.461Z",
+      "tokens": 26964,
+      "hash": "957b165a76a93fb4",
+      "size": 94371,
+      "mtimeMs": 1798274065622.7744,
+      "updatedAt": "2026-12-26T08:34:25.882Z",
       "source": "hook"
     },
     "src/backend/migrations/027_essential_oil_source_aliases.sql": {
@@ -4018,221 +4018,221 @@
     },
     "src/backend/core/contracts.py": {
       "description": "Shared data and port contracts; independent of HTTP and the UI.",
-      "tokens": 10721,
-      "hash": "816a97019a9b0c17",
-      "size": 37521,
-      "mtimeMs": 1798265141478.431,
-      "updatedAt": "2026-12-26T06:05:41.733Z",
+      "tokens": 10857,
+      "hash": "43ebdaddb5a29463",
+      "size": 37997,
+      "mtimeMs": 1798272313796.7583,
+      "updatedAt": "2026-12-26T08:05:14.052Z",
       "source": "hook",
       "symbols": [
         {
           "name": "TranscriptEntry",
           "kind": "class",
-          "startLine": 31,
-          "endLine": 35,
+          "startLine": 32,
+          "endLine": 36,
           "tokens": 19
         },
         {
           "name": "IdentifiedCondition",
           "kind": "class",
-          "startLine": 36,
-          "endLine": 41,
+          "startLine": 37,
+          "endLine": 42,
           "tokens": 26
         },
         {
           "name": "ProfilePayload",
           "kind": "class",
-          "startLine": 42,
-          "endLine": 49,
+          "startLine": 43,
+          "endLine": 50,
           "tokens": 60
         },
         {
           "name": "FragmentHighlight",
           "kind": "class",
-          "startLine": 50,
-          "endLine": 55,
+          "startLine": 51,
+          "endLine": 56,
           "tokens": 44
         },
         {
           "name": "EvidenceItem",
           "kind": "class",
-          "startLine": 56,
-          "endLine": 88,
+          "startLine": 57,
+          "endLine": 89,
           "tokens": 386
         },
         {
           "name": "estimate_tokens",
           "kind": "fn",
-          "startLine": 89,
-          "endLine": 93,
+          "startLine": 90,
+          "endLine": 94,
           "tokens": 33
         },
         {
           "name": "ReportBatchPlan",
           "kind": "class",
-          "startLine": 94,
-          "endLine": 102,
+          "startLine": 95,
+          "endLine": 103,
           "tokens": 62
         },
         {
           "name": "AIProtocol",
           "kind": "class",
-          "startLine": 103,
-          "endLine": 133,
+          "startLine": 104,
+          "endLine": 134,
           "tokens": 338
         },
         {
           "name": "ResourceCheck",
           "kind": "class",
-          "startLine": 134,
-          "endLine": 159,
+          "startLine": 135,
+          "endLine": 160,
           "tokens": 271
         },
         {
           "name": "LocalModel",
           "kind": "class",
-          "startLine": 160,
-          "endLine": 173,
+          "startLine": 161,
+          "endLine": 174,
           "tokens": 138
         },
         {
           "name": "LocalModelsState",
           "kind": "class",
-          "startLine": 174,
-          "endLine": 186,
+          "startLine": 175,
+          "endLine": 187,
           "tokens": 129
         },
         {
           "name": "ReadLocalModels",
           "kind": "class",
-          "startLine": 187,
-          "endLine": 192,
+          "startLine": 188,
+          "endLine": 193,
           "tokens": 67
         },
         {
           "name": "ControlLearning",
           "kind": "class",
-          "startLine": 193,
-          "endLine": 240,
+          "startLine": 194,
+          "endLine": 241,
           "tokens": 428
         },
         {
           "name": "KnowledgeSubject",
           "kind": "class",
-          "startLine": 241,
-          "endLine": 246,
+          "startLine": 242,
+          "endLine": 247,
           "tokens": 30
         },
         {
           "name": "KnowledgeKindCount",
           "kind": "class",
-          "startLine": 247,
-          "endLine": 251,
+          "startLine": 248,
+          "endLine": 252,
           "tokens": 22
         },
         {
           "name": "KnowledgeDossierTypeCount",
           "kind": "class",
-          "startLine": 252,
-          "endLine": 259,
+          "startLine": 253,
+          "endLine": 260,
           "tokens": 91
         },
         {
           "name": "KnowledgeOverview",
           "kind": "class",
-          "startLine": 260,
-          "endLine": 279,
+          "startLine": 261,
+          "endLine": 280,
           "tokens": 235
         },
         {
           "name": "ConfirmResources",
           "kind": "class",
-          "startLine": 280,
-          "endLine": 283,
+          "startLine": 281,
+          "endLine": 284,
           "tokens": 30
         },
         {
           "name": "ReportModelRuntime",
           "kind": "class",
-          "startLine": 284,
-          "endLine": 302,
+          "startLine": 285,
+          "endLine": 303,
           "tokens": 175
         },
         {
           "name": "EstimateReportDuration",
           "kind": "class",
-          "startLine": 303,
-          "endLine": 308,
+          "startLine": 304,
+          "endLine": 309,
           "tokens": 52
         },
         {
           "name": "RecommendReportOutput",
           "kind": "class",
-          "startLine": 309,
-          "endLine": 314,
+          "startLine": 310,
+          "endLine": 315,
           "tokens": 48
         },
         {
           "name": "RetrievalProtocol",
           "kind": "class",
-          "startLine": 315,
-          "endLine": 322,
+          "startLine": 316,
+          "endLine": 323,
           "tokens": 74
         },
         {
           "name": "EmailProtocol",
           "kind": "class",
-          "startLine": 323,
-          "endLine": 349,
+          "startLine": 324,
+          "endLine": 350,
           "tokens": 336
         },
         {
           "name": "ReportHerbSafety",
           "kind": "class",
-          "startLine": 350,
-          "endLine": 361,
-          "tokens": 121
+          "startLine": 351,
+          "endLine": 362,
+          "tokens": 124
         },
         {
           "name": "StudyArticle",
           "kind": "class",
-          "startLine": 362,
-          "endLine": 409,
-          "tokens": 511
+          "startLine": 363,
+          "endLine": 418,
+          "tokens": 632
         },
         {
           "name": "StudyFinding",
           "kind": "class",
-          "startLine": 410,
-          "endLine": 425,
+          "startLine": 419,
+          "endLine": 434,
           "tokens": 186
         },
         {
           "name": "RecommendationStudies",
           "kind": "class",
-          "startLine": 426,
-          "endLine": 434,
+          "startLine": 435,
+          "endLine": 443,
           "tokens": 54
         },
         {
           "name": "StudyReport",
           "kind": "class",
-          "startLine": 435,
-          "endLine": 453,
+          "startLine": 444,
+          "endLine": 462,
           "tokens": 224
         },
         {
           "name": "StudyHooks",
           "kind": "class",
-          "startLine": 454,
-          "endLine": 468,
+          "startLine": 463,
+          "endLine": 477,
           "tokens": 160
         },
         {
           "name": "StudyModelSwitch",
           "kind": "class",
-          "startLine": 469,
-          "endLine": 1047,
+          "startLine": 478,
+          "endLine": 1056,
           "tokens": 5745
         }
       ]
@@ -4370,11 +4370,11 @@
     },
     "src/frontend/api/types.ts": {
       "description": "Mirrors the JSON shapes produced by backend/web/main.py and",
-      "tokens": 11890,
-      "hash": "42068a4a3b1e1a67",
-      "size": 41621,
-      "mtimeMs": 1798124289079.1155,
-      "updatedAt": "2026-12-24T14:58:09.901Z",
+      "tokens": 11894,
+      "hash": "4f16a54995e3f5b0",
+      "size": 41635,
+      "mtimeMs": 1798272493776.3083,
+      "updatedAt": "2026-12-26T08:08:14.627Z",
       "source": "hook",
       "symbols": [
         {
@@ -4585,7 +4585,7 @@
           "kind": "section",
           "startLine": 375,
           "endLine": 1139,
-          "tokens": 7690
+          "tokens": 7694
         }
       ]
     },
@@ -7302,11 +7302,11 @@
     },
     "src/frontend/hooks/useReportGeneration.ts": {
       "description": "Exports activeGeneration, useReportGeneration",
-      "tokens": 4410,
-      "hash": "93f25ef37be62cb1",
-      "size": 15435,
-      "mtimeMs": 1797956446313.2397,
-      "updatedAt": "2026-12-22T16:20:46.549Z",
+      "tokens": 4417,
+      "hash": "7201fa08b5905e55",
+      "size": 15459,
+      "mtimeMs": 1798272496350.7234,
+      "updatedAt": "2026-12-26T08:08:17.160Z",
       "source": "hook",
       "symbols": [
         {
@@ -7321,7 +7321,7 @@
           "kind": "fn",
           "startLine": 11,
           "endLine": 27,
-          "tokens": 386
+          "tokens": 393
         },
         {
           "name": "studyLabel",
@@ -7937,11 +7937,11 @@
     },
     "src/backend/resources/texts.en.toml": {
       "description": "English application copy. Keys and named parameters match texts.ro.toml exactly.",
-      "tokens": 37716,
-      "hash": "0889f7467705c688",
-      "size": 141750,
-      "mtimeMs": 1798266989167.2664,
-      "updatedAt": "2026-12-26T06:36:29.712Z",
+      "tokens": 37774,
+      "hash": "acaea768ded86d9e",
+      "size": 141964,
+      "mtimeMs": 1798274064995.251,
+      "updatedAt": "2026-12-26T08:34:25.238Z",
       "source": "hook"
     },
     "src/backend/migrations/032_bilingual_chunks.sql": {
@@ -8553,11 +8553,11 @@
     },
     "AGENTS.md": {
       "description": "AGENTS.md",
-      "tokens": 17675,
-      "hash": "6cbc79e0b3391ce8",
-      "size": 70754,
-      "mtimeMs": 1798267019184.84,
-      "updatedAt": "2026-12-26T06:37:00.000Z",
+      "tokens": 17919,
+      "hash": "9fdb2cc83737684a",
+      "size": 71731,
+      "mtimeMs": 1798272674618.3271,
+      "updatedAt": "2026-12-26T08:11:14.852Z",
       "source": "hook"
     },
     ".claude/README.md": {
@@ -9708,26 +9708,26 @@
     },
     "src/frontend/lib/inlineMarkdown.tsx": {
       "description": "Renders the very small Markdown subset _recommendation_text() produces",
-      "tokens": 834,
-      "hash": "34469810a8127e62",
-      "size": 2925,
-      "mtimeMs": 1798031740285.3232,
-      "updatedAt": "2026-12-23T13:15:41.142Z",
+      "tokens": 866,
+      "hash": "39ab9644fef51b9f",
+      "size": 3037,
+      "mtimeMs": 1798272502388.6792,
+      "updatedAt": "2026-12-26T08:08:23.209Z",
       "source": "hook",
       "symbols": [
         {
           "name": "renderRecommendationText",
           "kind": "fn",
           "startLine": 8,
-          "endLine": 31,
-          "tokens": 319
+          "endLine": 32,
+          "tokens": 333
         },
         {
           "name": "renderInlineBold",
           "kind": "fn",
-          "startLine": 32,
-          "endLine": 46,
-          "tokens": 383
+          "startLine": 33,
+          "endLine": 47,
+          "tokens": 400
         }
       ]
     },
@@ -22242,19 +22242,19 @@
     "src/backend/core/consent.py": {
       "description": "Version of the terms and privacy text the consent screen shows, and the proof of each consent.",
       "tokens": 185,
-      "hash": "dfbc24c9f805c058",
+      "hash": "06c8aae9dd52acd5",
       "size": 645,
-      "mtimeMs": 1798029564830.678,
-      "updatedAt": "2026-12-23T12:39:25.086Z",
+      "mtimeMs": 1798272597699.7693,
+      "updatedAt": "2026-12-26T08:09:58.542Z",
       "source": "hook"
     },
     "src/frontend/lib/consent.ts": {
       "description": "What the user accepted on the consent screen is kept in this browser for as long as the access",
       "tokens": 444,
-      "hash": "cab1a2b12d0e38dc",
+      "hash": "a2e96cfb2e2943bf",
       "size": 1551,
-      "mtimeMs": 1798029565558.0664,
-      "updatedAt": "2026-12-23T12:39:25.828Z",
+      "mtimeMs": 1798272592601.419,
+      "updatedAt": "2026-12-26T08:09:53.567Z",
       "source": "hook"
     },
     "src/tests/support/consent.py": {
@@ -22268,11 +22268,11 @@
     },
     "src/frontend/lib/legalContent.ts": {
       "description": "The two legal pages, in Romanian and English (plan 2026-12-13, G7); the Romanian text governs.",
-      "tokens": 8454,
-      "hash": "eb39c37c7f5f0e27",
-      "size": 30162,
-      "mtimeMs": 1798029562367.609,
-      "updatedAt": "2026-12-23T12:39:22.613Z",
+      "tokens": 8578,
+      "hash": "99a8ed48a60514de",
+      "size": 30605,
+      "mtimeMs": 1798272590100.5542,
+      "updatedAt": "2026-12-26T08:09:50.963Z",
       "source": "hook",
       "symbols": [
         {
@@ -22301,7 +22301,7 @@
           "kind": "section",
           "startLine": 16,
           "endLine": 375,
-          "tokens": 8166
+          "tokens": 8290
         },
         {
           "name": "legalPageFromHash",
@@ -25336,117 +25336,117 @@
     },
     "src/backend/integrations/europe_pmc.py": {
       "description": "Europe PMC's REST API: paged search and the full text of open access articles.",
-      "tokens": 2433,
-      "hash": "ca6935e8e09cd00f",
-      "size": 8514,
-      "mtimeMs": 1798028836397.8264,
-      "updatedAt": "2026-12-23T12:27:17.248Z",
+      "tokens": 2932,
+      "hash": "7690ef9313edac03",
+      "size": 10262,
+      "mtimeMs": 1798270327987.7046,
+      "updatedAt": "2026-12-26T07:32:08.206Z",
       "source": "hook",
       "symbols": [
         {
           "name": "EuropePMCError",
           "kind": "class",
-          "startLine": 29,
-          "endLine": 33,
+          "startLine": 30,
+          "endLine": 34,
           "tokens": 20
         },
         {
           "name": "SearchHit",
           "kind": "class",
-          "startLine": 34,
-          "endLine": 45,
+          "startLine": 35,
+          "endLine": 46,
           "tokens": 41
         },
         {
           "name": "plain_text",
           "kind": "fn",
-          "startLine": 46,
-          "endLine": 50,
+          "startLine": 47,
+          "endLine": 51,
           "tokens": 53
         },
         {
           "name": "_author_short",
           "kind": "fn",
-          "startLine": 51,
-          "endLine": 57,
+          "startLine": 52,
+          "endLine": 58,
           "tokens": 61
         },
         {
           "name": "_hit",
           "kind": "fn",
-          "startLine": 58,
-          "endLine": 72,
+          "startLine": 59,
+          "endLine": 73,
           "tokens": 165
         },
         {
           "name": "EuropePMCClient",
           "kind": "class",
-          "startLine": 73,
-          "endLine": 169,
-          "tokens": 1236
+          "startLine": 74,
+          "endLine": 210,
+          "tokens": 1713
         },
         {
           "name": "_prose",
           "kind": "fn",
-          "startLine": 170,
-          "endLine": 194,
+          "startLine": 211,
+          "endLine": 235,
           "tokens": 251
         },
         {
           "name": "extract_sections",
           "kind": "fn",
-          "startLine": 195,
-          "endLine": 219,
+          "startLine": 236,
+          "endLine": 260,
           "tokens": 289
         }
       ]
     },
     "src/backend/persistence/study_cache.py": {
-      "description": "Postgres cache of the study check (migrations 067-069, 113 and 114): the articles, clinical trials",
-      "tokens": 7197,
-      "hash": "76c9f8cbb628658d",
-      "size": 25188,
-      "mtimeMs": 1797956243042.8357,
-      "updatedAt": "2026-12-22T16:17:23.307Z",
+      "description": "Postgres cache of the study check (migrations 067-069, 113, 114 and 118): the articles, clinical",
+      "tokens": 8248,
+      "hash": "c6d4f12baa8b2803",
+      "size": 28867,
+      "mtimeMs": 1798272281040.5598,
+      "updatedAt": "2026-12-26T08:04:41.294Z",
       "source": "hook",
       "symbols": [
         {
           "name": "CachedArticle",
           "kind": "class",
-          "startLine": 72,
-          "endLine": 100,
-          "tokens": 235
+          "startLine": 83,
+          "endLine": 115,
+          "tokens": 270
         },
         {
           "name": "CachedVerdict",
           "kind": "class",
-          "startLine": 101,
-          "endLine": 112,
+          "startLine": 116,
+          "endLine": 127,
           "tokens": 112
         },
         {
           "name": "StudyKey",
           "kind": "class",
-          "startLine": 113,
-          "endLine": 118,
+          "startLine": 128,
+          "endLine": 133,
           "tokens": 21
         },
         {
           "name": "PostgresStudyCache",
           "kind": "class",
-          "startLine": 119,
-          "endLine": 538,
-          "tokens": 5707
+          "startLine": 134,
+          "endLine": 607,
+          "tokens": 6504
         }
       ]
     },
     "src/backend/ai/study_terms.py": {
       "description": "The names a study search uses: only English and Latin ones go to Europe PMC, PubMed and",
-      "tokens": 2782,
-      "hash": "063d7930ad71bc12",
-      "size": 9735,
-      "mtimeMs": 1797955394988.9346,
-      "updatedAt": "2026-12-22T16:03:15.259Z",
+      "tokens": 3016,
+      "hash": "e053fbf1c468454b",
+      "size": 10556,
+      "mtimeMs": 1798272314600.8857,
+      "updatedAt": "2026-12-26T08:05:14.845Z",
       "source": "hook",
       "symbols": [
         {
@@ -25510,48 +25510,62 @@
           "kind": "fn",
           "startLine": 112,
           "endLine": 120,
-          "tokens": 106
+          "tokens": 123
+        },
+        {
+          "name": "names_product",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 127,
+          "tokens": 88
+        },
+        {
+          "name": "consensus_query",
+          "kind": "fn",
+          "startLine": 128,
+          "endLine": 137,
+          "tokens": 126
         },
         {
           "name": "_name_words",
           "kind": "fn",
-          "startLine": 121,
-          "endLine": 125,
+          "startLine": 138,
+          "endLine": 142,
           "tokens": 54
         },
         {
           "name": "_oil_name",
           "kind": "fn",
-          "startLine": 126,
-          "endLine": 129,
+          "startLine": 143,
+          "endLine": 146,
           "tokens": 37
         },
         {
           "name": "ema_entries",
           "kind": "fn",
-          "startLine": 130,
-          "endLine": 163,
+          "startLine": 147,
+          "endLine": 180,
           "tokens": 449
         },
         {
           "name": "catalog_conditions",
           "kind": "fn",
-          "startLine": 164,
-          "endLine": 184,
+          "startLine": 181,
+          "endLine": 201,
           "tokens": 265
         },
         {
           "name": "_product_names",
           "kind": "fn",
-          "startLine": 185,
-          "endLine": 191,
+          "startLine": 202,
+          "endLine": 208,
           "tokens": 105
         },
         {
           "name": "translate_condition",
           "kind": "fn",
-          "startLine": 192,
-          "endLine": 223,
+          "startLine": 209,
+          "endLine": 240,
           "tokens": 373
         }
       ]
@@ -25630,125 +25644,125 @@
       "source": "hook"
     },
     "src/backend/ai/study_validation.py": {
-      "description": "The report's study check (plans 2026-12-09, 2026-12-10, 2026-12-22): for each product of",
-      "tokens": 13609,
-      "hash": "0412c92861f24954",
-      "size": 47631,
-      "mtimeMs": 1797956355044.5127,
-      "updatedAt": "2026-12-22T16:19:15.301Z",
+      "description": "The report's study check (plans 2026-12-09, 2026-12-10, 2026-12-22, 2026-12-26): for each product",
+      "tokens": 15095,
+      "hash": "02628d19144ffd24",
+      "size": 52830,
+      "mtimeMs": 1798274029832.76,
+      "updatedAt": "2026-12-26T08:33:50.659Z",
       "source": "hook",
       "symbols": [
         {
           "name": "_monograph_schema",
           "kind": "fn",
-          "startLine": 99,
-          "endLine": 103,
+          "startLine": 107,
+          "endLine": 111,
           "tokens": 71
         },
         {
           "name": "_ema_article",
           "kind": "fn",
-          "startLine": 104,
-          "endLine": 124,
+          "startLine": 112,
+          "endLine": 132,
           "tokens": 210
         },
         {
           "name": "_OutOfTime",
           "kind": "class",
-          "startLine": 125,
-          "endLine": 128,
+          "startLine": 133,
+          "endLine": 136,
           "tokens": 12
         },
         {
           "name": "_Stopped",
           "kind": "class",
-          "startLine": 129,
-          "endLine": 137,
+          "startLine": 137,
+          "endLine": 145,
           "tokens": 28
         },
         {
           "name": "_Recommendation",
           "kind": "class",
-          "startLine": 138,
-          "endLine": 145,
+          "startLine": 146,
+          "endLine": 153,
           "tokens": 45
         },
         {
           "name": "_Condition",
           "kind": "class",
-          "startLine": 146,
-          "endLine": 155,
+          "startLine": 154,
+          "endLine": 163,
           "tokens": 88
         },
         {
           "name": "_Unit",
           "kind": "class",
-          "startLine": 156,
-          "endLine": 168,
+          "startLine": 164,
+          "endLine": 176,
           "tokens": 118
         },
         {
           "name": "_Searches",
           "kind": "class",
-          "startLine": 169,
-          "endLine": 185,
-          "tokens": 204
+          "startLine": 177,
+          "endLine": 195,
+          "tokens": 241
         },
         {
           "name": "_Search",
           "kind": "class",
-          "startLine": 186,
-          "endLine": 193,
+          "startLine": 196,
+          "endLine": 203,
           "tokens": 42
         },
         {
           "name": "_Answer",
           "kind": "class",
-          "startLine": 194,
-          "endLine": 201,
+          "startLine": 204,
+          "endLine": 211,
           "tokens": 70
         },
         {
           "name": "_result_articles",
           "kind": "fn",
-          "startLine": 202,
-          "endLine": 210,
+          "startLine": 212,
+          "endLine": 220,
           "tokens": 113
         },
         {
           "name": "_strength",
           "kind": "fn",
-          "startLine": 211,
-          "endLine": 217,
+          "startLine": 221,
+          "endLine": 227,
           "tokens": 100
         },
         {
           "name": "parse_verdict",
           "kind": "fn",
-          "startLine": 218,
-          "endLine": 241,
+          "startLine": 228,
+          "endLine": 251,
           "tokens": 228
         },
         {
           "name": "build_report",
           "kind": "fn",
-          "startLine": 242,
-          "endLine": 269,
+          "startLine": 252,
+          "endLine": 279,
           "tokens": 380
         },
         {
           "name": "_run_pool",
           "kind": "fn",
-          "startLine": 270,
-          "endLine": 309,
+          "startLine": 280,
+          "endLine": 319,
           "tokens": 392
         },
         {
           "name": "StudyValidator",
           "kind": "class",
-          "startLine": 310,
-          "endLine": 1092,
-          "tokens": 9973
+          "startLine": 320,
+          "endLine": 1203,
+          "tokens": 11310
         }
       ]
     },
@@ -25825,11 +25839,11 @@
     },
     "src/backend/reporting/studies.py": {
       "description": "The study check as the PDF and the chat show it: under a validated product only a line naming",
-      "tokens": 1258,
-      "hash": "91def900e20d99a3",
-      "size": 4402,
-      "mtimeMs": 1798014623655.9639,
-      "updatedAt": "2026-12-23T08:30:24.693Z",
+      "tokens": 1296,
+      "hash": "3aaa94b9faae113a",
+      "size": 4536,
+      "mtimeMs": 1798274041754.2007,
+      "updatedAt": "2026-12-26T08:34:02.608Z",
       "source": "hook",
       "symbols": [
         {
@@ -25871,21 +25885,21 @@
           "name": "study_label",
           "kind": "fn",
           "startLine": 78,
-          "endLine": 85,
-          "tokens": 106
+          "endLine": 88,
+          "tokens": 143
         },
         {
           "name": "_ema_mark",
           "kind": "fn",
-          "startLine": 86,
-          "endLine": 94,
+          "startLine": 89,
+          "endLine": 97,
           "tokens": 104
         },
         {
           "name": "study_verdict_label",
           "kind": "fn",
-          "startLine": 95,
-          "endLine": 104,
+          "startLine": 98,
+          "endLine": 107,
           "tokens": 115
         }
       ]
@@ -33334,46 +33348,46 @@
     },
     "src/frontend/components/AdminPage.tsx": {
       "description": "TAB_KEY",
-      "tokens": 2534,
-      "hash": "b4f52510cedfb493",
-      "size": 8871,
-      "mtimeMs": 1797968243215.7285,
-      "updatedAt": "2026-12-22T19:37:24.121Z",
+      "tokens": 2630,
+      "hash": "52a881c1e360f384",
+      "size": 9207,
+      "mtimeMs": 1798272525732.1355,
+      "updatedAt": "2026-12-26T08:08:46.371Z",
       "source": "hook",
       "symbols": [
         {
           "name": "storedTab",
           "kind": "fn",
-          "startLine": 32,
-          "endLine": 39,
+          "startLine": 33,
+          "endLine": 40,
           "tokens": 36
         },
         {
           "name": "TabView",
           "kind": "section",
-          "startLine": 40,
-          "endLine": 47,
+          "startLine": 41,
+          "endLine": 48,
           "tokens": 66
         },
         {
           "name": "Tabs",
           "kind": "fn",
-          "startLine": 48,
-          "endLine": 72,
+          "startLine": 49,
+          "endLine": 73,
           "tokens": 399
         },
         {
           "name": "AdminTools",
           "kind": "fn",
-          "startLine": 73,
-          "endLine": 135,
-          "tokens": 1024
+          "startLine": 74,
+          "endLine": 138,
+          "tokens": 1090
         },
         {
           "name": "AdminPage",
           "kind": "fn",
-          "startLine": 136,
-          "endLine": 173,
+          "startLine": 139,
+          "endLine": 176,
           "tokens": 414
         }
       ]
@@ -45322,11 +45336,11 @@
     },
     "architecture/chatbot-external-connections.drawio": {
       "description": "",
-      "tokens": 49972,
-      "hash": "eff1fcc101eaf6b5",
-      "size": 187498,
-      "mtimeMs": 1797968304698.4663,
-      "updatedAt": "2026-12-22T19:38:25.768Z",
+      "tokens": 50831,
+      "hash": "cd2c35cd1bfe95e7",
+      "size": 190722,
+      "mtimeMs": 1798272730987.5164,
+      "updatedAt": "2026-12-26T08:12:11.410Z",
       "source": "hook"
     },
     "aiWork/llamacpp-f0/variants.py": {
@@ -47201,70 +47215,262 @@
     },
     "aiPlans/download_archive_pdfs.py": {
       "description": "Download the PDFs listed in archive-org-pdf-links.jsonl, one after the other.",
-      "tokens": 2500,
-      "hash": "44d2bc1fb8778a85",
-      "size": 8747,
-      "mtimeMs": 1798226119338.7988,
-      "updatedAt": "2026-12-25T19:15:20.142Z",
+      "tokens": 3352,
+      "hash": "03eda1826771d48c",
+      "size": 11731,
+      "mtimeMs": 1798269694718.371,
+      "updatedAt": "2026-12-26T07:21:34.960Z",
       "source": "hook",
       "symbols": [
         {
           "name": "read_marker",
           "kind": "fn",
-          "startLine": 45,
-          "endLine": 52,
+          "startLine": 59,
+          "endLine": 66,
           "tokens": 70
         },
         {
           "name": "write_marker",
           "kind": "fn",
-          "startLine": 53,
-          "endLine": 58,
+          "startLine": 67,
+          "endLine": 72,
           "tokens": 58
         },
         {
           "name": "file_name",
           "kind": "fn",
-          "startLine": 59,
-          "endLine": 65,
+          "startLine": 73,
+          "endLine": 79,
           "tokens": 67
+        },
+        {
+          "name": "title_stem",
+          "kind": "fn",
+          "startLine": 80,
+          "endLine": 88,
+          "tokens": 106
+        },
+        {
+          "name": "rename_to_title",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 108,
+          "tokens": 250
+        },
+        {
+          "name": "read_names",
+          "kind": "fn",
+          "startLine": 109,
+          "endLine": 117,
+          "tokens": 92
         },
         {
           "name": "human_size",
           "kind": "fn",
-          "startLine": 66,
-          "endLine": 69,
+          "startLine": 118,
+          "endLine": 121,
           "tokens": 24
         },
         {
           "name": "download_once",
           "kind": "fn",
-          "startLine": 70,
-          "endLine": 116,
+          "startLine": 122,
+          "endLine": 168,
           "tokens": 560
         },
         {
           "name": "download",
           "kind": "fn",
-          "startLine": 117,
-          "endLine": 132,
+          "startLine": 169,
+          "endLine": 184,
           "tokens": 194
         },
         {
           "name": "run",
           "kind": "fn",
-          "startLine": 133,
-          "endLine": 207,
-          "tokens": 869
+          "startLine": 185,
+          "endLine": 269,
+          "tokens": 1070
         },
         {
           "name": "main",
           "kind": "fn",
-          "startLine": 208,
-          "endLine": 223,
+          "startLine": 270,
+          "endLine": 285,
           "tokens": 194
         }
       ]
+    },
+    "aiWork/consensus-probe/probe.py": {
+      "description": "Proba Consensus: ce intoarce API-ul pe perechi reale (produs, afectiune) si cat se suprapune cu",
+      "tokens": 1654,
+      "hash": "90769153ac7462ec",
+      "size": 5788,
+      "mtimeMs": 1798268365762.8323,
+      "updatedAt": "2026-12-26T06:59:26.005Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "nothing",
+          "kind": "fn",
+          "startLine": 41,
+          "endLine": 44,
+          "tokens": 12
+        },
+        {
+          "name": "main",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 136,
+          "tokens": 1298
+        }
+      ]
+    },
+    "aiPlans/2026-12-26-buton-cauta-studii-la-ipoteze.md": {
+      "description": "Plan: butonul \"Caută studii\" la ipoteze",
+      "tokens": 2790,
+      "hash": "2fd22b0ca9ef0638",
+      "size": 11185,
+      "mtimeMs": 1798269540269.579,
+      "updatedAt": "2026-12-26T07:19:00.534Z",
+      "source": "hook"
+    },
+    "aiWork/consensus-probe/plan_fields.py": {
+      "description": "Pentru planul sursei Consensus: campuri goale, forma linkului, anteturi, DOI -> PMID/PMCID prin Euro",
+      "tokens": 937,
+      "hash": "f949b04b4cd8869f",
+      "size": 3277,
+      "mtimeMs": 1798269548921.319,
+      "updatedAt": "2026-12-26T07:19:09.186Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-26-studii-stiintifice-in-ipoteze.md": {
+      "description": "Plan: studiile stiintifice incorporate in ipoteze",
+      "tokens": 3489,
+      "hash": "c6a600c9b2dbc1fb",
+      "size": 13994,
+      "mtimeMs": 1798274339377.3528,
+      "updatedAt": "2026-12-26T08:38:59.617Z",
+      "source": "hook"
+    },
+    "aiPlans/2026-12-26-validare-consensus-produse-raport.md": {
+      "description": "Plan: a cincea sursa pentru uz_intern / uz_extern - Consensus (consensus.app)",
+      "tokens": 5277,
+      "hash": "443e4d62db886fde",
+      "size": 21107,
+      "mtimeMs": 1798274463480.008,
+      "updatedAt": "2026-12-26T08:41:03.640Z",
+      "source": "hook"
+    },
+    "src/backend/integrations/consensus.py": {
+      "description": "Consensus (consensus.app): semantic search over scientific articles, the study check's fifth",
+      "tokens": 1426,
+      "hash": "457f3783af070527",
+      "size": 4988,
+      "mtimeMs": 1798273821854.8447,
+      "updatedAt": "2026-12-26T08:30:22.682Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "ConsensusError",
+          "kind": "class",
+          "startLine": 35,
+          "endLine": 39,
+          "tokens": 32
+        },
+        {
+          "name": "ConsensusUnavailable",
+          "kind": "class",
+          "startLine": 40,
+          "endLine": 44,
+          "tokens": 23
+        },
+        {
+          "name": "ConsensusArticle",
+          "kind": "class",
+          "startLine": 45,
+          "endLine": 56,
+          "tokens": 69
+        },
+        {
+          "name": "normalize_doi",
+          "kind": "fn",
+          "startLine": 57,
+          "endLine": 63,
+          "tokens": 76
+        },
+        {
+          "name": "_authors",
+          "kind": "fn",
+          "startLine": 64,
+          "endLine": 70,
+          "tokens": 97
+        },
+        {
+          "name": "_article",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 87,
+          "tokens": 159
+        },
+        {
+          "name": "ConsensusClient",
+          "kind": "class",
+          "startLine": 88,
+          "endLine": 142,
+          "tokens": 652
+        }
+      ]
+    },
+    "aiWork/consensus-probe/gate.py": {
+      "description": "Masuratoarea de la 10.1 a planului Consensus: 5 perechi, 5 cereri din cota, promptul si modelul de a",
+      "tokens": 1109,
+      "hash": "cfd9182bb9461812",
+      "size": 3880,
+      "mtimeMs": 1798270393795.022,
+      "updatedAt": "2026-12-26T07:33:14.605Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "NoCache",
+          "kind": "class",
+          "startLine": 27,
+          "endLine": 31,
+          "tokens": 18
+        },
+        {
+          "name": "noop",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 47,
+          "tokens": 106
+        },
+        {
+          "name": "herb_named",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 114,
+          "tokens": 734
+        }
+      ]
+    },
+    "src/backend/migrations/118_consensus_study_cache.sql": {
+      "description": "Consensus as the study check's fifth source (plan 2026-12-26). `pmid` and `pmcid` come from",
+      "tokens": 172,
+      "hash": "3d8b06b6bfa8582b",
+      "size": 645,
+      "mtimeMs": 1798272270847.1855,
+      "updatedAt": "2026-12-26T08:04:31.079Z",
+      "source": "hook"
+    },
+    "src/backend/migrations/119_remove_consensus.sql": {
+      "description": "Removes what migration 118 added for Consensus, reverted the same day: its articles, its searches,",
+      "tokens": 512,
+      "hash": "8d1f1ae8b1e4ba65",
+      "size": 1920,
+      "mtimeMs": 1798274365554.057,
+      "updatedAt": "2026-12-26T08:39:26.455Z",
+      "source": "hook"
     }
   },
   "preamble": [

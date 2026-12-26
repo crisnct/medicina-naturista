@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-26T06:37:00.002Z
-> Files: 1419 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-26T08:41:03.641Z
+> Files: 1428 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -11,11 +11,11 @@
 
 - `_gpu_probe.html` (~226 tok)
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~17675 tok)
+- `AGENTS.md` — AGENTS.md (~17919 tok)
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
-- `docker-compose.yaml` — Docker Compose: 2 services (~6707 tok)
+- `docker-compose.yaml` — Docker Compose: 2 services (~6720 tok)
 - `pyproject.toml` — " = ["E402"] (~1115 tok)
-- `README.md` — Project documentation (~90151 tok)
+- `README.md` — Project documentation (~90623 tok)
 - `requirements-kge.txt` — The learned link prediction of the links level (KGE, plan 2026-11-27 6.6), installed in its own (~154 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
 
@@ -305,10 +305,13 @@
 - `2026-12-24-cantitati-din-duke-pentru-substante.md` — Plan: cantitatile de substante active din surse publice (Dr. Duke, Phenol-Explorer), in nivelul subs (~5849 tok)
 - `2026-12-24-cantitati-din-surse-publice-pentru-substante.md` — Plan: cantitatile de substante active din surse publice (Dr. Duke, Phenol-Explorer), in nivelul subs (~5943 tok)
 - `2026-12-24-email-phenol-explorer.md` — Cerere de permisiune catre Phenol-Explorer (~802 tok)
+- `2026-12-26-buton-cauta-studii-la-ipoteze.md` — Plan: butonul "Caută studii" la ipoteze (~2790 tok)
+- `2026-12-26-studii-stiintifice-in-ipoteze.md` — Plan: studiile stiintifice incorporate in ipoteze (~3489 tok)
+- `2026-12-26-validare-consensus-produse-raport.md` — Plan: a cincea sursa pentru uz_intern / uz_extern - Consensus (consensus.app) (~5277 tok)
 - `bacterii-patogene-om.jsonl` (~7696 tok)
 - `bacteriofagi-bacterii-tinta.jsonl` — Declares IV (~6838 tok)
 - `bacteriofagi-utili-om.jsonl` (~2367 tok)
-- `download_archive_pdfs.py` — Download the PDFs listed in archive-org-pdf-links.jsonl, one after the other. (~2500 tok)
+- `download_archive_pdfs.py` — Download the PDFs listed in archive-org-pdf-links.jsonl, one after the other. (~3352 tok)
 - `essential_oils_missing.jsonl` (~6431 tok)
 - `fungi-patogeni-om.json` (~4342 tok)
 - `plan-atentionari-din-sursa-migrare.md` — Plan: atentionari si contraindicatii dintr-o sursa documentara, inserate printr-o migrare (~10369 tok)
@@ -572,6 +575,12 @@
 - `rest_13.jsonl` — Declares of (~6056 tok)
 - `rest_14.jsonl` — Declares CXCR4 (~7084 tok)
 - `rest_15.jsonl` (~6041 tok)
+
+## aiWork/consensus-probe/
+
+- `gate.py` — Masuratoarea de la 10.1 a planului Consensus: 5 perechi, 5 cereri din cota, promptul si modelul de a (~1109 tok)
+- `plan_fields.py` — Pentru planul sursei Consensus: campuri goale, forma linkului, anteturi, DOI -> PMID/PMCID prin Euro (~937 tok)
+- `probe.py` — Proba Consensus: ce intoarce API-ul pe perechi reale (produs, afectiune) si cat se suprapune cu (~1654 tok)
 
 ## aiWork/cost-deepseek/
 
@@ -1375,7 +1384,7 @@
 
 ## architecture/
 
-- `chatbot-external-connections.drawio` (~49972 tok)
+- `chatbot-external-connections.drawio` (~50831 tok)
 - `facts-and-graph.drawio` (~9239 tok)
 - `final-report-generation.drawio` — Declares copy (~52582 tok)
 - `fragment-search-and-scoring.drawio` (~45630 tok)
@@ -1398,7 +1407,7 @@
 
 ## src/backend/
 
-- `config.py` — Environment-backed settings. No patient data belongs in configuration or logs. (~16122 tok)
+- `config.py` — Environment-backed settings. No patient data belongs in configuration or logs. (~16181 tok)
 
 ## src/backend/ai/
 
@@ -1519,8 +1528,8 @@
 - `search_formula_repository.py` — SQL of the search formula evaluation (migration 059 and the citation log of 046): the host's build (~2384 tok)
 - `search.py` — Offline search over the Postgres-backed medical index. Every fragment gets (~11376 tok)
 - `source_contents.py` — The amounts of the substances from the public sources, put over the model's (plan (~1536 tok)
-- `study_terms.py` — The names a study search uses: only English and Latin ones go to Europe PMC, PubMed and (~2782 tok)
-- `study_validation.py` — The report's study check (plans 2026-12-09, 2026-12-10, 2026-12-22): for each product of (~13609 tok)
+- `study_terms.py` — The names a study search uses: only English and Latin ones go to Europe PMC, PubMed and (~3016 tok)
+- `study_validation.py` — The report's study check (plans 2026-12-09, 2026-12-10, 2026-12-22, 2026-12-26): for each product (~15095 tok)
 - `substance_activity_grades.py` — The grade (1-10) beside each activity of a substance (plan 2026-12-21-note-pe-activitati-substante). (~938 tok)
 - `substance_details.py` — What the database holds about one bioactive substance (plan 2026-12-21-detalii-despre-substanta.md). (~3275 tok)
 - `substance_microbe_repository.py` — The microbes level's storage (migration 100): the tables of a run and the readers of the (~6736 tok)
@@ -1592,7 +1601,7 @@
 
 - `admin_notices.py` — Messages the application writes for the admin on its own initiative (plan 2026-11-27, 8.3). (~1557 tok)
 - `consent.py` — Version of the terms and privacy text the consent screen shows, and the proof of each consent. (~185 tok)
-- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~10721 tok)
+- `contracts.py` — Shared data and port contracts; independent of HTTP and the UI. (~10857 tok)
 - `conversation.py` — Conversation orchestration, independent of FastAPI and frontend modules. (~36810 tok)
 - `errors.py` — Stable, non-sensitive application failures translated at the HTTP boundary. (~379 tok)
 - `excerpts.py` — The excerpt of a fragment shown outside the full source scope (plan 2026-12-13, A2). (~1995 tok)
@@ -1610,7 +1619,7 @@
 - `report_models.py` — Supported report choices and their immutable provider routing. (~3864 tok)
 - `score_formula.py` — Operator-supplied arithmetic over named variables (N1/N2/N3 for the product tops, P1/P2/L/V/Q/H/K (~2264 tok)
 - `sessions.py` — Atomic tab lifetimes, operation commits and bounded ephemeral retention. (~17406 tok)
-- `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~26938 tok)
+- `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~26964 tok)
 - `texts.py` — Validated bilingual copy with immutable catalogs selected by execution context. (~1002 tok)
 
 ## src/backend/index_sql/
@@ -1621,8 +1630,9 @@
 
 - `chembl.py` — ChEMBL's REST API (plan 2026-12-22-indicatii-chembl-detalii-substanta.md): the database's version, t (~1666 tok)
 - `clinical_trials.py` — ClinicalTrials.gov's API v2: the trials of a product for a condition that have evidence, posted (~4410 tok)
+- `consensus.py` — Consensus (consensus.app): semantic search over scientific articles, the study check's fifth (~1426 tok)
 - `ema.py` — EMA's public data: the list of the herbal substances its committee (HMPC) assessed, with their (~3144 tok)
-- `europe_pmc.py` — Europe PMC's REST API: paged search and the full text of open access articles. (~2433 tok)
+- `europe_pmc.py` — Europe PMC's REST API: paged search and the full text of open access articles. (~2932 tok)
 - `gmail.py` — Gmail API delivery for generated reports. (~2035 tok)
 - `ncbi.py` — PubMed through NCBI's E-utilities: the IDs a search finds, the records of those articles, and (~2372 tok)
 - `pubchem.py` — PubChem's PUG REST (plan 2026-12-19-l9-din-pubchem.md): a substance's identifier, the other forms of (~3400 tok)
@@ -1702,6 +1712,8 @@
 - `115_chembl_indications.sql` — ChEMBL's clinical indications (plan 2026-12-22-indicatii-chembl-detalii-substanta.md): the whole (~471 tok)
 - `116_pair_source_evidence.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~1098 tok)
 - `117_source_contents.sql` — PostgreSQL. Applied transactionally by scripts.migrate_database. (~1836 tok)
+- `118_consensus_study_cache.sql` — Consensus as the study check's fifth source (plan 2026-12-26). `pmid` and `pmcid` come from (~172 tok)
+- `119_remove_consensus.sql` — Removes what migration 118 added for Consensus, reverted the same day: its articles, its searches, (~512 tok)
 
 ## src/backend/persistence/
 
@@ -1709,7 +1721,7 @@
 - `consent_records.py` — The proof of the consents given on the consent screen (migration 089, plan 2026-12-13 G3). (~650 tok)
 - `learning_status.py` — Read-only snapshot of the multilevel knowledge runs for the learning control, in one short (~2298 tok)
 - `report_metrics.py` — Short, bounded transactions for published report measurements. (~1057 tok)
-- `study_cache.py` — Postgres cache of the study check (migrations 067-069, 113 and 114): the articles, clinical trials (~7197 tok)
+- `study_cache.py` — Postgres cache of the study check (migrations 067-069, 113, 114 and 118): the articles, clinical (~8248 tok)
 
 ## src/backend/reporting/
 
@@ -1717,13 +1729,13 @@
 - `pdf.py` — Readable Romanian PDF report with source references next to each claim. (~16721 tok)
 - `recommendations.py` — Pure label extraction and PDF-only ordering of recommendation copies. (~820 tok)
 - `service.py` — Prepare database-derived PDF scores before entering the pure renderer. (~813 tok)
-- `studies.py` — The study check as the PDF and the chat show it: under a validated product only a line naming (~1258 tok)
+- `studies.py` — The study check as the PDF and the chat show it: under a validated product only a line naming (~1296 tok)
 
 ## src/backend/resources/
 
 - `knowledge_node_kinds.ro.txt` — What the names the catalog does not hold are in the graph of level 3 (plan 2026-12-14, 4.1): (~2055 tok)
-- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~37716 tok)
-- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~38612 tok)
+- `texts.en.toml` — English application copy. Keys and named parameters match texts.ro.toml exactly. (~37774 tok)
+- `texts.ro.toml` — Textele aplicației. Cheile și parametrii sunt în engleză; mesajele sunt în română. (~38672 tok)
 
 ## src/backend/web/
 
@@ -1748,13 +1760,13 @@
 
 - `client.test.ts` — Declares lockRequest (~1287 tok)
 - `client.ts` — API routes: GET (1 endpoints) (~8393 tok)
-- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~11890 tok)
+- `types.ts` — Mirrors the JSON shapes produced by backend/web/main.py and (~11894 tok)
 
 ## src/frontend/components/
 
 - `AccessControl.tsx` — USERS_KEY — renders form (~2665 tok)
 - `AdminCard.tsx` — One card of the administration page: the title row, what sits at its end, and a tool's content. (~226 tok)
-- `AdminPage.tsx` — TAB_KEY (~2534 tok)
+- `AdminPage.tsx` — TAB_KEY (~2630 tok)
 - `AdminSection.tsx` — Whether the viewer is the administrator: the server sends these only to them. (~951 tok)
 - `CategoryFilterPanel.tsx` — SIGNAL_OPTIONS (~2502 tok)
 - `ChatHistory.tsx` — ChatHistory (~966 tok)
@@ -1818,7 +1830,7 @@
 - `useLocalModels.ts` — Exports LOCAL_MODELS_REFRESH_MS, useLocalModels, useUnloadLocalModel (~321 tok)
 - `useMinScore.ts` — The "Scor minim" chosen for a search, shared by its fragments filter and by the (~222 tok)
 - `useOutputRecommendation.ts` — Exports OutputRecommendation, useOutputRecommendation (~444 tok)
-- `useReportGeneration.ts` — Exports activeGeneration, useReportGeneration (~4410 tok)
+- `useReportGeneration.ts` — Exports activeGeneration, useReportGeneration (~4417 tok)
 - `useSearchSignals.test.ts` — Declares raw (~810 tok)
 - `useStartup.ts` — Exports useStartup (~248 tok)
 
@@ -1834,8 +1846,8 @@
 - `graphLayout.ts` — Where everything goes in the picture of the facts graph or of the links' (plans 2026-12-22): the nod (~2443 tok)
 - `graphSvg.ts` — The picture of the facts graph, of the links' graph and of the dreams' graph (plans 2026-12-22): a (~6692 tok)
 - `handWarp.ts` — Bends the cut-out hand of the writing scene instead of sliding it as one piece: the sleeve stays (~885 tok)
-- `inlineMarkdown.tsx` — Renders the very small Markdown subset _recommendation_text() produces (~834 tok)
-- `legalContent.ts` — The two legal pages, in Romanian and English (plan 2026-12-13, G7); the Romanian text governs. (~8454 tok)
+- `inlineMarkdown.tsx` — Renders the very small Markdown subset _recommendation_text() produces (~866 tok)
+- `legalContent.ts` — The two legal pages, in Romanian and English (plan 2026-12-13, G7); the Romanian text governs. (~8578 tok)
 - `levels.ts` — The learning levels, as core.learning names them. A level is its name everywhere; the number shown (~350 tok)
 - `pairArticles.ts` — "Toate articolele" of a pair line (plan 2026-12-23-mai-multe-surse-in-dovada-perechilor.md): a new t (~1174 tok)
 - `scoreFilter.ts` — "Scor minim" thresholds (relevance percent), shared by the fragments panel (~361 tok)
