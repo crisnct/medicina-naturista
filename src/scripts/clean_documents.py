@@ -255,17 +255,19 @@ _INTERNATIONAL_PHONE_RE = re.compile(r"^(?:\+|00)[ .\-]?\d{1,3}(?:[ .\-/()]{0,2}
 _YEAR_TAIL_RE = re.compile(r"/(?:19|20)\d{2}$")
 # North-American toll-free numbers, the only unlabelled shape without a leading 0.
 _TOLL_FREE_RE = re.compile(r"1[ .\-]?8(?:00|33|44|55|66|77|88)[ .\-]?\d{3}[ .\-]?\d{4}")
-# A phone number has at least this many digits. On a contact line a 7-digit
+# A phone number has at least this many digits. Beside a contact label a 7-digit
 # number is a local number ("Contact ... at 477-6019"), but only without a
 # slash: "100/1998" is a code.
 _MIN_PHONE_DIGITS = 9
 _MIN_LABELLED_PHONE_DIGITS = 7
 _MAX_PHONE_DIGITS = 15
 # Two or more separators with nothing between them, left behind by a removal.
-_SEPARATOR_RUN_RE = re.compile(r"(?:[ \t]*[,;]){2,}")
+# Neither pattern may touch a digit that follows: they run over the whole line,
+# and "520 .569" closed up would read as one other number.
+_SEPARATOR_RUN_RE = re.compile(r"(?:[ \t]*[,;]){2,}(?!\d)")
 # A space left in front of the punctuation that closes the sentence around a
 # removed number ("... sau ." -> "... sau.").
-_SPACE_BEFORE_PUNCTUATION_RE = re.compile(r"[ \t]+([.,;:!?])")
+_SPACE_BEFORE_PUNCTUATION_RE = re.compile(r"[ \t]+([.,;:!?])(?!\d)")
 
 
 @dataclass(frozen=True)
@@ -756,7 +758,7 @@ def _looks_like_phone(candidate: str, *, labeled: bool, head: str, tail: str) ->
     if _TOLL_FREE_RE.fullmatch(text):
         return True
     if labeled:
-        # A contact line may hold a number whose grouping is unusual: an OCR
+        # A labelled number may have an unusual grouping: an OCR
         # reading ("Tel o21 242 14 46"), a pair of numbers ("tel. 2100082/2103470")
         # or a bracketed one ("tel. (0264/538769"). The guards above already
         # rejected quantities, dates, ISBNs, DOIs and journal references.
@@ -769,6 +771,35 @@ def _looks_like_phone(candidate: str, *, labeled: bool, head: str, tail: str) ->
 # sentences ("sau suna la tel. ...", "Contact Diane ... at 477-6019"), and
 # deleting them there would change the meaning of the sentence.
 _LABEL_GAP_RE = re.compile(r"^[ \t.,:;\-–—()/]{0,4}$")
+
+
+def _cuts_a_number(line: str, start: int, end: int) -> bool:
+    """Whether the span starts or ends inside a number of the line.
+
+    "064 12 9765" in "599,064 12 9765,084" comes from a table or an index, not from a phone,
+    and removing it would leave half of each number behind.
+    """
+    return any(
+        number.start() < edge < number.end()
+        for number in _NUMBER_RE.finditer(line)
+        for edge in (start, end)
+    )
+
+
+# A label speaks for a number only from close by: before it with no other digit
+# in between ("Contact Diane Krieger Spivak at 477-6019"), or right after it
+# ("264-1234 (fax)"). A "Tel. Co." or the city "Mobile" anywhere on a long line
+# made phone numbers of index pages and case years (2026-12-27).
+_LABEL_BEFORE_RE = re.compile(r"\D{0,40}")
+_LABEL_AFTER_RE = re.compile(r"[ \t,;:(\-–—/]{0,4}")
+
+
+def _has_label_beside(line: str, labels: Sequence[re.Match[str]], start: int, end: int) -> bool:
+    return any(
+        (label.end() <= start and _LABEL_BEFORE_RE.fullmatch(line, label.end(), start))
+        or (end <= label.start() and _LABEL_AFTER_RE.fullmatch(line, end, label.start()))
+        for label in labels
+    )
 
 
 def _attached_label_spans(
@@ -797,12 +828,15 @@ def strip_contact_details(text: str) -> tuple[str, list[Removed]]:
             kept.append(line)
             continue
 
-        labeled = bool(_CONTACT_LABEL_RE.search(line))
+        labels = list(_CONTACT_LABEL_RE.finditer(line))
         phone_spans: list[tuple[int, int, str]] = []
         for match in _PHONE_CANDIDATE_RE.finditer(line):
             candidate = match.group(0)
-            if _looks_like_phone(
-                candidate, labeled=labeled, head=line[: match.start()], tail=line[match.end() :]
+            if not _cuts_a_number(line, match.start(), match.end()) and _looks_like_phone(
+                candidate,
+                labeled=_has_label_beside(line, labels, match.start(), match.end()),
+                head=line[: match.start()],
+                tail=line[match.end() :],
             ):
                 phone_spans.append((match.start(), match.end(), "phone_number"))
         if not phone_spans:

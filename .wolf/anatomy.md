@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-26T16:03:30.214Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-27T06:52:36.965Z
 > Files: 1438 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -1882,13 +1882,13 @@
 - `build_hybrid_index.py` — Incrementally sync a traceable, local-only hybrid index for a Markdown (~22136 tok)
 - `build_knowledge.py` — Build the learning levels (plan 2026-11-27): every level of core.learning, and the search (~21141 tok)
 - `caution_herb_ranking.py` — Prepare and publish warning projections using indexed data and caches only, without AI. (~284 tok)
-- `clean_documents.py` — Rewrite Markdown source files in place so that the fragments sent to the AI (~20376 tok)
+- `clean_documents.py` — Rewrite Markdown source files in place so that the fragments sent to the AI (~23015 tok)
 - `colibri_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the Colibri host agent. (~622 tok)
 - `colibri_host_agent.py` — Windows host agent for Colibri: memory status, `coli plan` checks, start and stop of the server. (~8916 tok)
 - `compact_docker_disk.bat` (~57 tok)
 - `evaluate_lbd.py` — The links' literature-based discovery and its ranker, measured on the published graph (plan 6.2, (~10710 tok)
 - `evaluate_retrieval.py` — Measure retrieval quality and latency of ai/search.rank() against the (~4354 tok)
-- `extract_pdf_markdown.py` — Options: observe, body_size (~13990 tok)
+- `extract_pdf_markdown.py` — Options: observe, body_size (~16629 tok)
 - `fix_markdown_headings.py` — fix_headings, main (~1489 tok)
 - `herb_index_requests.py` — Stream one indexing request per batch and emit aggregate telemetry without source content. (~4885 tok)
 - `herb_product_safety_extension.py` — Bilingual product safety by the local generation model, one product per request, then one (~7764 tok)

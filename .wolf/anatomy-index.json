@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-26T16:03:30.214Z",
+    "lastScanned": "2026-12-27T06:52:36.965Z",
     "fileCount": 1438,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "45b12a5945c414599315c146380a46f60b1baf30b03f5644458fac459048d2d5",
-    "storeUpdatedAt": "2026-12-26T16:03:30.285Z",
-    "rootHash": "1034d138d0b99dfd"
+    "renderedHash": "47039b54d7361d75b50ae9ad104e1507370cf206be4f1c44af0d744820e3a038",
+    "storeUpdatedAt": "2026-12-27T06:52:36.980Z",
+    "rootHash": "bb39b9f18b06b1a7"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -5069,222 +5069,222 @@
     },
     "src/scripts/clean_documents.py": {
       "description": "Rewrite Markdown source files in place so that the fragments sent to the AI",
-      "tokens": 20376,
-      "hash": "53f43421600e4c1f",
-      "size": 71496,
-      "mtimeMs": 1793654788213.386,
-      "updatedAt": "2026-11-02T21:26:28.514Z",
+      "tokens": 23015,
+      "hash": "cad4d1b4b6570ae2",
+      "size": 80736,
+      "mtimeMs": 1798354356707.6548,
+      "updatedAt": "2026-12-27T06:52:36.965Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Removed",
           "kind": "class",
-          "startLine": 268,
-          "endLine": 274,
+          "startLine": 274,
+          "endLine": 280,
           "tokens": 35
         },
         {
           "name": "DigitInvariantError",
           "kind": "class",
-          "startLine": 275,
-          "endLine": 337,
+          "startLine": 281,
+          "endLine": 343,
           "tokens": 768
         },
         {
           "name": "clean_text",
           "kind": "fn",
-          "startLine": 338,
-          "endLine": 363,
+          "startLine": 344,
+          "endLine": 369,
           "tokens": 315
         },
         {
           "name": "_read",
           "kind": "fn",
-          "startLine": 364,
-          "endLine": 389,
+          "startLine": 370,
+          "endLine": 395,
           "tokens": 261
         },
         {
           "name": "_drop_blank_head",
           "kind": "fn",
-          "startLine": 390,
-          "endLine": 398,
+          "startLine": 396,
+          "endLine": 404,
           "tokens": 112
         },
         {
           "name": "_is_file_title",
           "kind": "fn",
-          "startLine": 399,
-          "endLine": 409,
+          "startLine": 405,
+          "endLine": 415,
           "tokens": 115
         },
         {
           "name": "_drop_ocr_note",
           "kind": "fn",
-          "startLine": 410,
-          "endLine": 428,
+          "startLine": 416,
+          "endLine": 434,
           "tokens": 240
         },
         {
           "name": "strip_extraction_metadata",
           "kind": "fn",
-          "startLine": 429,
-          "endLine": 489,
+          "startLine": 435,
+          "endLine": 495,
           "tokens": 732
         },
         {
           "name": "strip_page_markers",
           "kind": "fn",
-          "startLine": 490,
-          "endLine": 514,
+          "startLine": 496,
+          "endLine": 520,
           "tokens": 252
         },
         {
           "name": "collapse_blank_lines",
           "kind": "fn",
-          "startLine": 515,
-          "endLine": 526,
+          "startLine": 521,
+          "endLine": 532,
           "tokens": 128
         },
         {
           "name": "fold_diacritics",
           "kind": "fn",
-          "startLine": 527,
-          "endLine": 533,
+          "startLine": 533,
+          "endLine": 539,
           "tokens": 90
         },
         {
           "name": "section_end",
           "kind": "fn",
-          "startLine": 534,
-          "endLine": 545,
+          "startLine": 540,
+          "endLine": 551,
           "tokens": 107
         },
         {
           "name": "furniture_kind",
           "kind": "fn",
-          "startLine": 546,
-          "endLine": 555,
+          "startLine": 552,
+          "endLine": 561,
           "tokens": 76
         },
         {
           "name": "entry_density",
           "kind": "fn",
-          "startLine": 556,
-          "endLine": 571,
+          "startLine": 562,
+          "endLine": 577,
           "tokens": 236
         },
         {
           "name": "is_furniture_section",
           "kind": "fn",
-          "startLine": 572,
-          "endLine": 582,
+          "startLine": 578,
+          "endLine": 588,
           "tokens": 139
         },
         {
           "name": "strip_furniture_sections",
           "kind": "fn",
-          "startLine": 583,
-          "endLine": 615,
+          "startLine": 589,
+          "endLine": 621,
           "tokens": 369
         },
         {
           "name": "strip_colophon_lines",
           "kind": "fn",
-          "startLine": 616,
-          "endLine": 638,
+          "startLine": 622,
+          "endLine": 644,
           "tokens": 318
         },
         {
           "name": "_title_key",
           "kind": "fn",
-          "startLine": 639,
-          "endLine": 651,
+          "startLine": 645,
+          "endLine": 657,
           "tokens": 115
         },
         {
           "name": "_document_titles",
           "kind": "fn",
-          "startLine": 652,
-          "endLine": 661,
+          "startLine": 658,
+          "endLine": 667,
           "tokens": 113
         },
         {
           "name": "_is_running_header",
           "kind": "fn",
-          "startLine": 662,
-          "endLine": 678,
+          "startLine": 668,
+          "endLine": 684,
           "tokens": 209
         },
         {
           "name": "strip_repeated_lines",
           "kind": "fn",
-          "startLine": 679,
-          "endLine": 716,
+          "startLine": 685,
+          "endLine": 722,
           "tokens": 361
         },
         {
           "name": "_phone_digits",
           "kind": "fn",
-          "startLine": 717,
-          "endLine": 724,
+          "startLine": 723,
+          "endLine": 730,
           "tokens": 104
         },
         {
           "name": "_looks_like_phone",
           "kind": "fn",
-          "startLine": 725,
-          "endLine": 769,
-          "tokens": 567
+          "startLine": 731,
+          "endLine": 775,
+          "tokens": 564
+        },
+        {
+          "name": "_cuts_a_number",
+          "kind": "fn",
+          "startLine": 776,
+          "endLine": 796,
+          "tokens": 240
+        },
+        {
+          "name": "_has_label_beside",
+          "kind": "fn",
+          "startLine": 797,
+          "endLine": 804,
+          "tokens": 94
         },
         {
           "name": "_attached_label_spans",
           "kind": "fn",
-          "startLine": 770,
-          "endLine": 787,
+          "startLine": 805,
+          "endLine": 822,
           "tokens": 246
         },
         {
           "name": "strip_contact_details",
           "kind": "fn",
-          "startLine": 788,
-          "endLine": 837,
-          "tokens": 498
+          "startLine": 823,
+          "endLine": 875,
+          "tokens": 543
         },
         {
           "name": "numbers",
           "kind": "fn",
-          "startLine": 838,
-          "endLine": 845,
+          "startLine": 876,
+          "endLine": 883,
           "tokens": 120
         },
         {
           "name": "_line_drop_removals",
           "kind": "fn",
-          "startLine": 846,
-          "endLine": 853,
+          "startLine": 884,
+          "endLine": 891,
           "tokens": 133
         },
         {
           "name": "_inline_link_removals",
           "kind": "fn",
-          "startLine": 854,
-          "endLine": 867,
-          "tokens": 173
-        },
-        {
-          "name": "accounted_numbers",
-          "kind": "fn",
-          "startLine": 868,
-          "endLine": 876,
-          "tokens": 118
-        },
-        {
-          "name": "check_digit_invariant",
-          "kind": "fn",
-          "startLine": 877,
-          "endLine": 1705,
-          "tokens": 9388
+          "startLine": 892,
+          "endLine": 1917,
+          "tokens": 11806
         }
       ]
     },
@@ -10483,222 +10483,222 @@
     },
     "src/scripts/extract_pdf_markdown.py": {
       "description": "Options: observe, body_size",
-      "tokens": 13990,
-      "hash": "4aba14863bcabcc6",
-      "size": 49079,
-      "mtimeMs": 1795790136579.6719,
-      "updatedAt": "2026-11-27T14:35:37.471Z",
+      "tokens": 16629,
+      "hash": "0a6518c1f7665ab1",
+      "size": 58313,
+      "mtimeMs": 1798353987974.535,
+      "updatedAt": "2026-12-27T06:46:28.226Z",
       "source": "hook",
       "symbols": [
         {
           "name": "Options",
           "kind": "class",
-          "startLine": 100,
-          "endLine": 145,
+          "startLine": 103,
+          "endLine": 148,
           "tokens": 548
         },
         {
           "name": "Glyph",
           "kind": "class",
-          "startLine": 146,
-          "endLine": 155,
-          "tokens": 44
+          "startLine": 149,
+          "endLine": 161,
+          "tokens": 104
         },
         {
           "name": "Line",
           "kind": "class",
-          "startLine": 156,
-          "endLine": 170,
-          "tokens": 66
+          "startLine": 162,
+          "endLine": 178,
+          "tokens": 93
         },
         {
           "name": "Profile",
           "kind": "class",
-          "startLine": 171,
-          "endLine": 219,
-          "tokens": 523
+          "startLine": 179,
+          "endLine": 232,
+          "tokens": 583
         },
         {
           "name": "_canonical",
           "kind": "fn",
-          "startLine": 220,
-          "endLine": 226,
+          "startLine": 233,
+          "endLine": 239,
           "tokens": 82
         },
         {
           "name": "_strip_diacritics",
           "kind": "fn",
-          "startLine": 227,
-          "endLine": 235,
+          "startLine": 240,
+          "endLine": 248,
           "tokens": 70
         },
         {
           "name": "_margin_key",
           "kind": "fn",
-          "startLine": 236,
-          "endLine": 240,
+          "startLine": 249,
+          "endLine": 253,
           "tokens": 39
         },
         {
           "name": "_edge_lines",
           "kind": "fn",
-          "startLine": 241,
-          "endLine": 249,
+          "startLine": 254,
+          "endLine": 262,
           "tokens": 70
         },
         {
           "name": "_short_title",
           "kind": "fn",
-          "startLine": 250,
-          "endLine": 261,
+          "startLine": 263,
+          "endLine": 274,
           "tokens": 82
         },
         {
           "name": "_all_caps",
           "kind": "fn",
-          "startLine": 262,
-          "endLine": 267,
+          "startLine": 275,
+          "endLine": 280,
           "tokens": 52
         },
         {
           "name": "_open_pdf",
           "kind": "fn",
-          "startLine": 268,
-          "endLine": 287,
+          "startLine": 281,
+          "endLine": 300,
           "tokens": 221
         },
         {
           "name": "_text_glyphs",
           "kind": "fn",
-          "startLine": 288,
-          "endLine": 355,
+          "startLine": 301,
+          "endLine": 368,
           "tokens": 958
         },
         {
           "name": "_line_from_glyphs",
           "kind": "fn",
-          "startLine": 356,
-          "endLine": 386,
-          "tokens": 348
+          "startLine": 369,
+          "endLine": 400,
+          "tokens": 359
         },
         {
           "name": "_group_glyphs",
           "kind": "fn",
-          "startLine": 387,
-          "endLine": 415,
-          "tokens": 328
+          "startLine": 401,
+          "endLine": 431,
+          "tokens": 347
         },
         {
           "name": "_column_cuts",
           "kind": "fn",
-          "startLine": 416,
-          "endLine": 464,
-          "tokens": 601
+          "startLine": 432,
+          "endLine": 487,
+          "tokens": 741
         },
         {
           "name": "_reading_order",
           "kind": "fn",
-          "startLine": 465,
-          "endLine": 487,
+          "startLine": 488,
+          "endLine": 510,
           "tokens": 256
         },
         {
           "name": "_coalesce_rows",
           "kind": "fn",
-          "startLine": 488,
-          "endLine": 518,
-          "tokens": 334
+          "startLine": 511,
+          "endLine": 545,
+          "tokens": 426
         },
         {
-          "name": "_render_png",
+          "name": "_render",
           "kind": "fn",
-          "startLine": 519,
-          "endLine": 528,
-          "tokens": 142
+          "startLine": 546,
+          "endLine": 558,
+          "tokens": 217
         },
         {
-          "name": "_ocr_glyphs",
+          "name": "_stroke",
           "kind": "fn",
-          "startLine": 529,
-          "endLine": 555,
-          "tokens": 369
+          "startLine": 559,
+          "endLine": 570,
+          "tokens": 194
+        },
+        {
+          "name": "_text_units",
+          "kind": "fn",
+          "startLine": 571,
+          "endLine": 578,
+          "tokens": 56
+        },
+        {
+          "name": "_row_glyphs",
+          "kind": "fn",
+          "startLine": 579,
+          "endLine": 621,
+          "tokens": 556
+        },
+        {
+          "name": "OcrJob",
+          "kind": "class",
+          "startLine": 622,
+          "endLine": 633,
+          "tokens": 101
+        },
+        {
+          "name": "_ocr_job",
+          "kind": "fn",
+          "startLine": 634,
+          "endLine": 641,
+          "tokens": 123
+        },
+        {
+          "name": "_read_job",
+          "kind": "fn",
+          "startLine": 642,
+          "endLine": 646,
+          "tokens": 52
         },
         {
           "name": "_is_scanned_page",
           "kind": "fn",
-          "startLine": 556,
-          "endLine": 577,
+          "startLine": 647,
+          "endLine": 668,
           "tokens": 243
         },
         {
           "name": "PageText",
           "kind": "class",
-          "startLine": 578,
-          "endLine": 589,
+          "startLine": 669,
+          "endLine": 680,
           "tokens": 104
         },
         {
           "name": "VisionJob",
           "kind": "class",
-          "startLine": 590,
-          "endLine": 598,
-          "tokens": 95
+          "startLine": 681,
+          "endLine": 692,
+          "tokens": 169
         },
         {
           "name": "_straightened",
           "kind": "fn",
-          "startLine": 599,
-          "endLine": 626,
-          "tokens": 318
+          "startLine": 693,
+          "endLine": 727,
+          "tokens": 357
         },
         {
           "name": "_prepare_page",
           "kind": "fn",
-          "startLine": 627,
-          "endLine": 653,
-          "tokens": 380
+          "startLine": 728,
+          "endLine": 748,
+          "tokens": 315
         },
         {
           "name": "_heading_level",
           "kind": "fn",
-          "startLine": 654,
-          "endLine": 716,
-          "tokens": 569
-        },
-        {
-          "name": "_join_text",
-          "kind": "fn",
-          "startLine": 717,
-          "endLine": 723,
-          "tokens": 53
-        },
-        {
-          "name": "_render_page",
-          "kind": "fn",
-          "startLine": 724,
-          "endLine": 840,
-          "tokens": 1246
-        },
-        {
-          "name": "_validate_paths",
-          "kind": "fn",
-          "startLine": 841,
-          "endLine": 861,
-          "tokens": 267
-        },
-        {
-          "name": "_clock",
-          "kind": "fn",
-          "startLine": 862,
-          "endLine": 868,
-          "tokens": 55
-        },
-        {
-          "name": "extract_markdown",
-          "kind": "fn",
-          "startLine": 869,
-          "endLine": 1164,
-          "tokens": 4046
+          "startLine": 749,
+          "endLine": 1338,
+          "tokens": 7506
         }
       ]
     },

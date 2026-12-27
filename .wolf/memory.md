@@ -8730,3 +8730,19 @@ description: chronological action log per session, consolidated weekly
 | 18:03 | Edited src/backend/core/ingestion.py | inline fix | ~28 |
 <!-- session:YTNiYmI1NmUtNDExMy00N2U4LTk1ODQtNjU0YjVkYzQwZDQz -->
 | 2026-12-26T16:03:36.734Z | Disk check of new sources counted every file twice; only scan folders make a merged PDF, so plain PDFs now count once (574 books: 13.8 GB needed instead of 25.7) | src/backend/ai/ingestion_control.py,src/backend/core/ingestion.py | ruff passes; not tested, not deployed |
+
+## Session: 2026-12-27 08:36
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 08:46 | Edited src/scripts/clean_documents.py | modified _cuts_a_number() | ~134 |
+| 08:46 | Edited src/scripts/clean_documents.py | modified end() | ~58 |
+| 08:46 | Edited src/scripts/extract_pdf_markdown.py | modified _render() | ~275 |
+| 08:46 | Edited src/scripts/extract_pdf_markdown.py | 4→4 lines | ~74 |
+| 08:47 | Edited src/scripts/clean_documents.py | modified compile() | ~134 |
+| 08:52 | Edited src/scripts/clean_documents.py | 3→3 lines | ~54 |
+| 08:52 | Edited src/scripts/clean_documents.py | 2→2 lines | ~23 |
+| 08:52 | Edited src/scripts/clean_documents.py | modified _has_label_beside() | ~216 |
+| 08:52 | Edited src/scripts/clean_documents.py | modified finditer() | ~146 |
+<!-- session:NWU2MDljOGMtZjYzZS00MTVkLWJhM2EtMTQzYjViMjBjMmYw -->
+| 2026-12-27T06:54:40.655Z | Fixed ingestion failures: phone rule split numbers and removed page refs (label now must be beside the number); oversized OCR page renders at lower DPI | src/scripts/clean_documents.py,src/scripts/extract_pdf_markdown.py,.wolf/buglog.json | 6 failed sources clean, page 4 renders, ruff+mypy OK; tests not run |

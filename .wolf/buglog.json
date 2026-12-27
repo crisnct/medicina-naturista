@@ -174,6 +174,40 @@
       "last_seen": "2026-12-23T09:00:00.000Z",
       "occurrences": 1,
       "related_bugs": []
+    },
+    {
+      "error_message": "INGEST_DIGITS_LOST at the clean step on books with indexes or number tables",
+      "file": "src/scripts/clean_documents.py",
+      "root_cause": "The phone rule took a run starting or ending inside a number (599,064 12 9765,084), and its space-before-punctuation cleanup joined numbers on the same line (520 .569 -> 520.569)",
+      "fix": "A candidate that cuts a number (_NUMBER_RE) is not a phone; the separator cleanups do not touch a following digit. A contact label counts only beside the number (_has_label_beside): 'Tel. Co.' or 'Mobile' anywhere on a line removed 200+ page numbers and case years silently",
+      "tags": [
+        "ingestion",
+        "cleaning"
+      ],
+      "status": "confirmed",
+      "id": "bug-912",
+      "timestamp": "2026-12-27T07:00:00.000Z",
+      "last_seen": "2026-12-27T07:00:00.000Z",
+      "occurrences": 1,
+      "related_bugs": []
+    },
+    {
+      "error_message": "Pagina N: Randarea OCR depășește limita de 64 megapixeli",
+      "file": "src/scripts/extract_pdf_markdown.py",
+      "root_cause": "A nearly blank page got a false skew (-28 then -51 degrees); each deskew enlarges the page, past the pixel limit",
+      "fix": "_render lowers the DPI to what fits and returns it for the glyph scale",
+      "tags": [
+        "ingestion",
+        "ocr"
+      ],
+      "status": "confirmed",
+      "id": "bug-913",
+      "timestamp": "2026-12-27T07:00:00.000Z",
+      "last_seen": "2026-12-27T07:00:00.000Z",
+      "occurrences": 1,
+      "related_bugs": [
+        "bug-905"
+      ]
     }
   ],
   "applied_observations": {
@@ -1147,5 +1181,5 @@
     "c0f56c0b-c00d-4dda-9106-056c6bcbfa53": true,
     "0a1d27ee-c549-4b9c-ab10-805e77c7fd5f": true
   },
-  "next_id": 911
+  "next_id": 914
 }

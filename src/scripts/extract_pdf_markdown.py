@@ -539,14 +539,20 @@ def _coalesce_rows(lines: list[Line]) -> list[Line]:
     return result
 
 
+# A page over the pixel limit is rendered at the highest resolution that fits, returned with the
+# image. A straightened copy grows with its angle, and a nearly blank page can get a false one: a
+# page with a few specks was turned by 28 and then 51 degrees and stopped its book (2026-12-27).
 @log_call
-def _render(page: pymupdf.Page, dpi: int) -> pymupdf.Pixmap:
+def _render(page: pymupdf.Page, dpi: int) -> tuple[pymupdf.Pixmap, int]:
     width, height = page.rect.width, page.rect.height
     if not all(math.isfinite(value) and value > 0 for value in (width, height)):
         raise ValueError("Dimensiuni invalide pentru pagina OCR.")
-    if math.ceil(width * dpi / 72) * math.ceil(height * dpi / 72) > MAX_OCR_PIXELS:
-        raise ValueError("Randarea OCR depășește limita de 64 megapixeli; reduceți --dpi.")
-    return page.get_pixmap(dpi=dpi, colorspace=pymupdf.csRGB, alpha=False)
+    dpi = min(dpi, int(72 * math.sqrt(MAX_OCR_PIXELS / (width * height))))
+    while dpi >= 72 and math.ceil(width * dpi / 72) * math.ceil(height * dpi / 72) > MAX_OCR_PIXELS:
+        dpi -= 1
+    if dpi < 72:
+        raise ValueError("Pagina este prea mare pentru OCR (peste 64 megapixeli la 72 DPI).")
+    return page.get_pixmap(dpi=dpi, colorspace=pymupdf.csRGB, alpha=False), dpi
 
 
 # Mean horizontal run of dark pixels in a word box: the width of its vertical strokes, in pixels.
@@ -626,10 +632,10 @@ class OcrJob:
 
 @log_call
 def _ocr_job(page: pymupdf.Page, options: Options, angle: float, classify: bool) -> OcrJob:
-    pixmap = _render(page, options.dpi)
+    pixmap, dpi = _render(page, options.dpi)
     rgb = pixmap.samples
     gray = np.frombuffer(rgb, dtype=np.uint8).reshape(pixmap.height, pixmap.width, 3).min(axis=2)
-    return OcrJob(Image(pixmap.width, pixmap.height, rgb), gray, 72 / options.dpi, angle, classify)
+    return OcrJob(Image(pixmap.width, pixmap.height, rgb), gray, 72 / dpi, angle, classify)
 
 
 # Runs on the background thread: the PaddleOCR worker's answer for one page.
