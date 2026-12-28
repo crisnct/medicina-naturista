@@ -119,15 +119,18 @@ class LlamaModel:
 
 # The llama-server models (plans 2026-12-22 and 2026-12-28), by the name each server gives its
 # model. On the GPU port, one at a time: the reports' Qwen4 35B-A3B (two slots of 32,768 tokens,
-# its per-layer embeddings on the CPU, the MTP head drafting; the app's catalog holds the same
-# numbers, change both together; each request sends its own thinking limit) and the rankings' model.
+# the MTP head drafting; the app's catalog holds the same numbers, change both together; each
+# request sends its own thinking limit) and the rankings' model. Never give Qwen4 a tensor override
+# (-ot): it turns llama.cpp's automatic fit off, the model then overflows into shared GPU memory and
+# writes about ten times slower (2026-12-28). llama.cpp keeps the per-layer embeddings on the CPU
+# by itself.
 # On the CPU, each on its own port beside the GPU's: the classifier and the question embedder, which
 # stay until a report takes their memory.
 LLAMACPP_MODELS = {
     LLAMACPP_ALIAS: LlamaModel(
         "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
         "--ctx-size 65536 --parallel 2 --threads 8 --cache-type-k q8_0 --cache-type-v q8_0 "
-        "--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --spec-type draft-mtp "
+        "--load-mode mmap --lazy-mode on --spec-type draft-mtp "
         "--spec-draft-n-max 2 --min-p 0.01 --presence-penalty 1.5 --reasoning-budget 3000 "
         "--no-mmproj --no-ui --no-slots",
     ),

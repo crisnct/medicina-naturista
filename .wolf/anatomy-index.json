@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-28T08:40:11.595Z",
-    "fileCount": 1450,
+    "lastScanned": "2026-12-28T09:03:30.285Z",
+    "fileCount": 1451,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "95e203f2f09fbe5a8855d2eccc91405b114719be9a5f024d9d8d900e5ffc68dd",
-    "storeUpdatedAt": "2026-12-28T08:40:11.614Z",
-    "rootHash": "7b7bae1b2c3f92c6"
+    "renderedHash": "ef606de93714033ea4590e1652852e86c575cec2709ce749e96350ecbd13c6a1",
+    "storeUpdatedAt": "2026-12-28T09:03:30.297Z",
+    "rootHash": "1a2269bd35c86355"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -884,11 +884,11 @@
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 88652,
-      "hash": "c591ca35c76d8905",
-      "size": 356750,
-      "mtimeMs": 1798447189405.444,
-      "updatedAt": "2026-12-28T08:39:49.840Z",
+      "tokens": 88681,
+      "hash": "87371edbb57f3afd",
+      "size": 356868,
+      "mtimeMs": 1798448609806.141,
+      "updatedAt": "2026-12-28T09:03:30.285Z",
       "source": "hook"
     },
     "src/frontend/components/GeneratePanel.tsx": {
@@ -14614,221 +14614,221 @@
     },
     "src/scripts/llm_host_agent.py": {
       "description": "Windows host agent for the local LLMs: Colibri, llama.cpp and the knowledge build.",
-      "tokens": 32357,
-      "hash": "60c983796c653347",
-      "size": 113252,
-      "mtimeMs": 1798447147195.764,
-      "updatedAt": "2026-12-28T08:39:07.441Z",
+      "tokens": 32410,
+      "hash": "52bd27e2bf419473",
+      "size": 113436,
+      "mtimeMs": 1798448601507.5579,
+      "updatedAt": "2026-12-28T09:03:21.699Z",
       "source": "hook",
       "symbols": [
         {
           "name": "LlamaModel",
           "kind": "class",
           "startLine": 112,
-          "endLine": 203,
-          "tokens": 1209
+          "endLine": 206,
+          "tokens": 1261
         },
         {
           "name": "_ordered",
           "kind": "fn",
-          "startLine": 204,
-          "endLine": 259,
+          "startLine": 207,
+          "endLine": 262,
           "tokens": 881
         },
         {
           "name": "AgentConfig",
           "kind": "class",
-          "startLine": 260,
-          "endLine": 291,
+          "startLine": 263,
+          "endLine": 294,
           "tokens": 315
         },
         {
           "name": "_MemoryStatus",
           "kind": "class",
-          "startLine": 292,
-          "endLine": 306,
+          "startLine": 295,
+          "endLine": 309,
           "tokens": 167
         },
         {
           "name": "ram_available_gb",
           "kind": "fn",
-          "startLine": 307,
-          "endLine": 315,
+          "startLine": 310,
+          "endLine": 318,
           "tokens": 111
         },
         {
           "name": "vram_gb",
           "kind": "fn",
-          "startLine": 316,
-          "endLine": 338,
+          "startLine": 319,
+          "endLine": 341,
           "tokens": 264
         },
         {
           "name": "ram_usage_gb",
           "kind": "fn",
-          "startLine": 339,
-          "endLine": 350,
+          "startLine": 342,
+          "endLine": 353,
           "tokens": 170
         },
         {
           "name": "gpu_usage",
           "kind": "fn",
-          "startLine": 351,
-          "endLine": 382,
+          "startLine": 354,
+          "endLine": 385,
           "tokens": 336
         },
         {
           "name": "process_memory_gb",
           "kind": "fn",
-          "startLine": 383,
-          "endLine": 414,
+          "startLine": 386,
+          "endLine": 417,
           "tokens": 371
         },
         {
           "name": "release_wsl_cache",
           "kind": "fn",
-          "startLine": 415,
-          "endLine": 443,
+          "startLine": 418,
+          "endLine": 446,
           "tokens": 299
         },
         {
           "name": "adaptive_cap",
           "kind": "fn",
-          "startLine": 444,
-          "endLine": 451,
+          "startLine": 447,
+          "endLine": 454,
           "tokens": 80
         },
         {
           "name": "prefill_extra_gb",
           "kind": "fn",
-          "startLine": 452,
-          "endLine": 457,
+          "startLine": 455,
+          "endLine": 460,
           "tokens": 83
         },
         {
           "name": "parse_plan",
           "kind": "fn",
-          "startLine": 458,
-          "endLine": 490,
+          "startLine": 461,
+          "endLine": 493,
           "tokens": 388
         },
         {
           "name": "_listening",
           "kind": "fn",
-          "startLine": 491,
-          "endLine": 499,
+          "startLine": 494,
+          "endLine": 502,
           "tokens": 82
         },
         {
           "name": "_healthy",
           "kind": "fn",
-          "startLine": 500,
-          "endLine": 512,
+          "startLine": 503,
+          "endLine": 515,
           "tokens": 128
         },
         {
           "name": "_served_alias",
           "kind": "fn",
-          "startLine": 513,
-          "endLine": 525,
+          "startLine": 516,
+          "endLine": 528,
           "tokens": 172
         },
         {
           "name": "_run_at_full_speed",
           "kind": "fn",
-          "startLine": 526,
-          "endLine": 542,
+          "startLine": 529,
+          "endLine": 545,
           "tokens": 213
         },
         {
           "name": "llamacpp_port",
           "kind": "fn",
-          "startLine": 543,
-          "endLine": 546,
+          "startLine": 546,
+          "endLine": 549,
           "tokens": 37
         },
         {
           "name": "llamacpp_model_file",
           "kind": "fn",
-          "startLine": 547,
-          "endLine": 553,
+          "startLine": 550,
+          "endLine": 556,
           "tokens": 98
         },
         {
           "name": "llamacpp_command",
           "kind": "fn",
-          "startLine": 554,
-          "endLine": 568,
+          "startLine": 557,
+          "endLine": 571,
           "tokens": 107
         },
         {
           "name": "Agent",
           "kind": "class",
-          "startLine": 569,
-          "endLine": 954,
+          "startLine": 572,
+          "endLine": 957,
           "tokens": 5289
         },
         {
           "name": "AgentError",
           "kind": "class",
-          "startLine": 955,
-          "endLine": 961,
+          "startLine": 958,
+          "endLine": 964,
           "tokens": 49
         },
         {
           "name": "_utc_now",
           "kind": "fn",
-          "startLine": 962,
-          "endLine": 972,
+          "startLine": 965,
+          "endLine": 975,
           "tokens": 76
         },
         {
           "name": "_AdoptedBuild",
           "kind": "class",
-          "startLine": 973,
-          "endLine": 1021,
+          "startLine": 976,
+          "endLine": 1024,
           "tokens": 544
         },
         {
           "name": "_runs_module",
           "kind": "fn",
-          "startLine": 1022,
-          "endLine": 1040,
+          "startLine": 1025,
+          "endLine": 1043,
           "tokens": 182
         },
         {
           "name": "KnowledgeJobs",
           "kind": "class",
-          "startLine": 1041,
-          "endLine": 1564,
+          "startLine": 1044,
+          "endLine": 1567,
           "tokens": 7166
         },
         {
           "name": "_log_section",
           "kind": "fn",
-          "startLine": 1565,
-          "endLine": 1581,
+          "startLine": 1568,
+          "endLine": 1584,
           "tokens": 195
         },
         {
           "name": "IngestJobs",
           "kind": "class",
-          "startLine": 1582,
-          "endLine": 1754,
+          "startLine": 1585,
+          "endLine": 1757,
           "tokens": 2255
         },
         {
           "name": "merged_pdf_dir",
           "kind": "fn",
-          "startLine": 1755,
-          "endLine": 1770,
+          "startLine": 1758,
+          "endLine": 1773,
           "tokens": 203
         },
         {
           "name": "_dotenv_value",
           "kind": "fn",
-          "startLine": 1771,
-          "endLine": 2502,
+          "startLine": 1774,
+          "endLine": 2505,
           "tokens": 8477
         }
       ]
@@ -48302,6 +48302,31 @@
       "mtimeMs": 1798446124398.1775,
       "updatedAt": "2026-12-28T08:22:04.599Z",
       "source": "hook"
+    },
+    "aiWork/ollama-removal/speed_long.py": {
+      "description": "Qwen4 speed on a request as long as a report batch, with the GPU memory the server takes.",
+      "tokens": 1280,
+      "hash": "79aae8c2128e2770",
+      "size": 4479,
+      "mtimeMs": 1798448493598.4116,
+      "updatedAt": "2026-12-28T09:01:33.771Z",
+      "source": "hook",
+      "symbols": [
+        {
+          "name": "counters",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 36,
+          "tokens": 181
+        },
+        {
+          "name": "texts",
+          "kind": "fn",
+          "startLine": 37,
+          "endLine": 120,
+          "tokens": 956
+        }
+      ]
     }
   },
   "preamble": [

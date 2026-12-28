@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-28T08:40:11.595Z
-> Files: 1450 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-28T09:03:30.285Z
+> Files: 1451 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -15,7 +15,7 @@
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~6658 tok)
 - `pyproject.toml` — " = ["E402"] (~1136 tok)
-- `README.md` — Project documentation (~88652 tok)
+- `README.md` — Project documentation (~88681 tok)
 - `requirements-kge.txt` — The learned link prediction of the links level (KGE, plan 2026-11-27 6.6), installed in its own (~154 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
 
@@ -1128,6 +1128,7 @@
 - `messages.py` — The messages Ollama and llama-server answer in F0 and F1 of the Ollama removal plan. (~857 tok)
 - `ref.py` — F0: what Ollama answers today, saved before the three models leave it. Read-only. (~1990 tok)
 - `report.py` — F1: the gastritis report of 2026-12-13 (24 fragments, L4 dossier) with the app's llama.cpp client. (~923 tok)
+- `speed_long.py` — Qwen4 speed on a request as long as a report batch, with the GPU memory the server takes. (~1280 tok)
 - `speed.py` — F1: how fast one llama-server setting reads and writes, on one short request. (~642 tok)
 
 ## aiWork/phenol-lucru/
@@ -1940,7 +1941,7 @@
 - `knowledge_themes_build.py` — The themes level of the multilevel knowledge: the themes of the published condition dossiers, (~9629 tok)
 - `list_reference_species.py` — Read only: the reference species the rankings attribute each shared Romanian product name to. (~336 tok)
 - `llm_host_agent_startup.ps1` — Registers (or with -Remove deletes) the logon task that runs the LLM host agent. (~719 tok)
-- `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, llama.cpp and the knowledge build. (~32357 tok)
+- `llm_host_agent.py` — Windows host agent for the local LLMs: Colibri, llama.cpp and the knowledge build. (~32410 tok)
 - `llm_orchestrator.py` — The only process with the Docker socket: start, stop and status for a fixed list of vLLM servers. (~4600 tok)
 - `load_duke.py` — Loads Dr. Duke's Phytochemical and Ethnobotanical Databases (USDA, CC0, Ag Data Commons) into the ta (~1688 tok)
 - `manage_texts.py` — Export public copy and regenerate key/parameter metadata, never a second editable catalog. (~783 tok)
