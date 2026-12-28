@@ -1,6 +1,6 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-12-28T09:03:30.285Z
+> Auto-maintained by OpenWolf. Last scanned: 2026-12-28T09:16:57.778Z
 > Files: 1451 tracked | Anatomy hits: 0 | Misses: 0
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -11,11 +11,11 @@
 
 - `_gpu_probe.html` (~226 tok)
 - `.dockerignore` (~107 tok)
-- `AGENTS.md` — AGENTS.md (~17741 tok)
+- `AGENTS.md` — AGENTS.md (~17758 tok)
 - `CLAUDE.md` — Claude Code entry point (~377 tok)
 - `docker-compose.yaml` — Docker Compose: 2 services (~6658 tok)
 - `pyproject.toml` — " = ["E402"] (~1136 tok)
-- `README.md` — Project documentation (~88681 tok)
+- `README.md` — Project documentation (~88716 tok)
 - `requirements-kge.txt` — The learned link prediction of the links level (KGE, plan 2026-11-27 6.6), installed in its own (~154 tok)
 - `requirements-ocr.txt` — PaddleOCR for scanned PDF pages, installed in its own virtual environment (~194 tok)
 
@@ -1128,7 +1128,7 @@
 - `messages.py` — The messages Ollama and llama-server answer in F0 and F1 of the Ollama removal plan. (~857 tok)
 - `ref.py` — F0: what Ollama answers today, saved before the three models leave it. Read-only. (~1990 tok)
 - `report.py` — F1: the gastritis report of 2026-12-13 (24 fragments, L4 dossier) with the app's llama.cpp client. (~923 tok)
-- `speed_long.py` — Qwen4 speed on a request as long as a report batch, with the GPU memory the server takes. (~1280 tok)
+- `speed_long.py` — Qwen4 speed on a request as long as a report batch, with the GPU memory the server takes. (~1488 tok)
 - `speed.py` — F1: how fast one llama-server setting reads and writes, on one short request. (~642 tok)
 
 ## aiWork/phenol-lucru/
@@ -1411,7 +1411,7 @@
 
 - `chatbot-external-connections.drawio` (~49959 tok)
 - `facts-and-graph.drawio` (~9239 tok)
-- `final-report-generation.drawio` — Declares copy (~52126 tok)
+- `final-report-generation.drawio` — Declares copy (~52128 tok)
 - `fragment-search-and-scoring.drawio` (~45607 tok)
 - `hybrid-index-generation.drawio` (~57340 tok)
 - `knowledge-graph.drawio` (~9948 tok)
@@ -1647,7 +1647,7 @@
 - `report_feedback.py` — The admin's rating of a published report and the example it may keep, independent of storage. (~1533 tok)
 - `report_generation.py` — Process-owned execution; session admission bounds the executor's pending work. (~4509 tok)
 - `report_metrics.py` — Validated measurements for one published report, independent of storage. (~2330 tok)
-- `report_models.py` — Supported report choices and their immutable provider routing. (~3306 tok)
+- `report_models.py` — Supported report choices and their immutable provider routing. (~3300 tok)
 - `score_formula.py` — Operator-supplied arithmetic over named variables (N1/N2/N3 for the product tops, P1/P2/L/V/Q/H/K (~2264 tok)
 - `sessions.py` — Atomic tab lifetimes, operation commits and bounded ephemeral retention. (~18272 tok)
 - `text_contract.py` — Generated key/parameter contract. Regenerate with scripts.manage_texts --generate. (~27191 tok)

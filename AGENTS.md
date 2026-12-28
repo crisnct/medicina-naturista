@@ -693,7 +693,8 @@ aliases for the Windows lock.
   (`awaiting_resources`). Any report with another model stops Colibri first. README section "Colibri
   report model" has the details.
 - llama.cpp report model (`llamacpp-qwen4:35b-a3b`): two slots on the GPU port (the agent's numbers
-  must match the `ReportModelSpec`). Its report stops the question embedder's and the classifier's
+  must match the `ReportModelSpec`), but a report sends one batch at a time unless the admin types 2.
+  Its report stops the question embedder's and the classifier's
   servers (with them the experts page out), the vLLM containers and Colibri. It stays loaded through
   cloud reports and stops before another local model, the rankings, a learning level or a vLLM start.
   README section "llama.cpp report model".

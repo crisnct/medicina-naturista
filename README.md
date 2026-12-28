@@ -952,7 +952,7 @@ Colibri then stays loaded until a report with **any other model**, a cloud one i
 
 ### llama.cpp report model
 
-`llamacpp-qwen4:35b-a3b` is Qwen4-35B-A3B (MoE, unsloth UD-IQ2_XXS with its MTP head) on the GPU port of [llama.cpp on the host](#llamacpp-on-the-host). llama.cpp keeps what fits on the GPU and the rest of the experts in RAM. It has two slots of 32,768 tokens, so two batches run at once. A batch has at most 33,000 fragment characters, 10,000 output tokens and 3,000 thinking tokens, and one request may take up to 3,600 s. Measured on 2026-12-28 (32 GB RAM, RTX 3500 Ada 12 GB) with two requests: ~90 tok/s reading a prompt and ~10 tok/s writing.
+`llamacpp-qwen4:35b-a3b` is Qwen4-35B-A3B (MoE, unsloth UD-IQ2_XXS with its MTP head) on the GPU port of [llama.cpp on the host](#llamacpp-on-the-host). llama.cpp keeps what fits on the GPU and the rest of the experts in RAM. It has two slots of 32,768 tokens, but a report runs its batches one after another by default (the admin may type 2): two at once write only ~10% more in total. A batch has at most 33,000 fragment characters, 10,000 output tokens and 3,000 thinking tokens, and one request may take up to 3,600 s. Measured on 2026-12-28 (32 GB RAM, RTX 3500 Ada 12 GB) on a 7,400-token prompt: ~1,100 tok/s reading and ~71 tok/s writing for one request, 35-44 tok/s each for two.
 
 Setup, once: the steps of [llama.cpp on the host](#llamacpp-on-the-host), then `llamacpp-qwen4:35b-a3b` in `REPORT_GENERATION_MODELS` and its limits in `REPORT_GENERATION_BATCH_MAX_TOKENS_BY_MODEL`.
 

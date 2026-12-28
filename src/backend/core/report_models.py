@@ -142,10 +142,9 @@ REPORT_MODELS: Mapping[ReportModel, ReportModelSpec] = MappingProxyType(
             read_timeout_seconds=3_600,
         ),
         # Served by llama-server on the Windows host, started and stopped through the host agent
-        # (plan 2026-12-28): two slots of 32,768 tokens, so two batches run at once. The agent's
-        # numbers for it are the same: change both together. With the experts in RAM and two
-        # requests it reads ~90 tok/s and writes ~10 (measured 2026-12-28), hence the hour-long
-        # read timeout.
+        # (plan 2026-12-28): two slots of 32,768 tokens. The agent's numbers for it are the same:
+        # change both together. Batches run one after another: two at once write only ~10% more
+        # in total (~79 against ~71 tok/s, measured 2026-12-28), and the admin may still type 2.
         "llamacpp-qwen4:35b-a3b": ReportModelSpec(
             "llamacpp",
             "qwen4-35b-a3b",
@@ -154,7 +153,7 @@ REPORT_MODELS: Mapping[ReportModel, ReportModelSpec] = MappingProxyType(
             max_output_tokens=10_000,
             thinking_tokens=3_000,
             effort_control="responses_effort",
-            batch_workers=2,
+            batch_workers=1,
             read_timeout_seconds=3_600,
         ),
         "deepseek-flash": ReportModelSpec(

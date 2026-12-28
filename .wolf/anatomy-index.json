@@ -1,13 +1,13 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-28T09:03:30.285Z",
+    "lastScanned": "2026-12-28T09:16:57.778Z",
     "fileCount": 1451,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "ef606de93714033ea4590e1652852e86c575cec2709ce749e96350ecbd13c6a1",
-    "storeUpdatedAt": "2026-12-28T09:03:30.297Z",
-    "rootHash": "1a2269bd35c86355"
+    "renderedHash": "9d3b939557f64a4fac1100652571961f2ca9f02ea7a7fadb7cdb48237cdc22c5",
+    "storeUpdatedAt": "2026-12-28T09:16:57.794Z",
+    "rootHash": "71f4696262644e54"
   },
   "files": {
     ".claude/skills/medicina-engineering/database-engineering.md": {
@@ -884,11 +884,11 @@
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 88681,
-      "hash": "87371edbb57f3afd",
-      "size": 356868,
-      "mtimeMs": 1798448609806.141,
-      "updatedAt": "2026-12-28T09:03:30.285Z",
+      "tokens": 88716,
+      "hash": "d7dc58107f7e56f1",
+      "size": 357008,
+      "mtimeMs": 1798449062900.922,
+      "updatedAt": "2026-12-28T09:11:03.387Z",
       "source": "hook"
     },
     "src/frontend/components/GeneratePanel.tsx": {
@@ -7441,74 +7441,74 @@
     },
     "src/backend/core/report_models.py": {
       "description": "Supported report choices and their immutable provider routing.",
-      "tokens": 3306,
-      "hash": "8e17abfda3fce1a7",
-      "size": 11569,
-      "mtimeMs": 1798444086071.4094,
-      "updatedAt": "2026-12-28T07:48:06.332Z",
+      "tokens": 3300,
+      "hash": "1d9fa39c752101f4",
+      "size": 11550,
+      "mtimeMs": 1798449046931.578,
+      "updatedAt": "2026-12-28T09:10:47.269Z",
       "source": "hook",
       "symbols": [
         {
           "name": "ReportModelSpec",
           "kind": "class",
           "startLine": 71,
-          "endLine": 186,
-          "tokens": 1564
+          "endLine": 185,
+          "tokens": 1559
         },
         {
           "name": "catalog_output_tokens",
           "kind": "fn",
-          "startLine": 187,
-          "endLine": 194,
+          "startLine": 186,
+          "endLine": 193,
           "tokens": 115
         },
         {
           "name": "default_batch_workers",
           "kind": "fn",
-          "startLine": 195,
-          "endLine": 203,
+          "startLine": 194,
+          "endLine": 202,
           "tokens": 131
         },
         {
           "name": "parallel_context_divisor",
           "kind": "fn",
-          "startLine": 204,
-          "endLine": 209,
+          "startLine": 203,
+          "endLine": 208,
           "tokens": 66
         },
         {
           "name": "parallel_context_tokens",
           "kind": "fn",
-          "startLine": 210,
-          "endLine": 215,
+          "startLine": 209,
+          "endLine": 214,
           "tokens": 79
         },
         {
           "name": "request_context_tokens",
           "kind": "fn",
-          "startLine": 216,
-          "endLine": 219,
+          "startLine": 215,
+          "endLine": 218,
           "tokens": 47
         },
         {
           "name": "parse_report_effort",
           "kind": "fn",
-          "startLine": 220,
-          "endLine": 226,
+          "startLine": 219,
+          "endLine": 225,
           "tokens": 80
         },
         {
           "name": "parse_report_model",
           "kind": "fn",
-          "startLine": 227,
-          "endLine": 233,
+          "startLine": 226,
+          "endLine": 232,
           "tokens": 78
         },
         {
           "name": "parse_report_models",
           "kind": "fn",
-          "startLine": 234,
-          "endLine": 246,
+          "startLine": 233,
+          "endLine": 245,
           "tokens": 189
         }
       ]
@@ -8504,11 +8504,11 @@
     },
     "AGENTS.md": {
       "description": "AGENTS.md",
-      "tokens": 17741,
-      "hash": "4b9e49bd2a213b1d",
-      "size": 71020,
-      "mtimeMs": 1798447190157.9802,
-      "updatedAt": "2026-12-28T08:39:50.346Z",
+      "tokens": 17758,
+      "hash": "09268f7529372cb7",
+      "size": 71088,
+      "mtimeMs": 1798449063817.1416,
+      "updatedAt": "2026-12-28T09:11:04.089Z",
       "source": "hook"
     },
     ".claude/README.md": {
@@ -39739,11 +39739,11 @@
     },
     "architecture/final-report-generation.drawio": {
       "description": "Declares copy",
-      "tokens": 52126,
-      "hash": "1195033b90413331",
-      "size": 195833,
-      "mtimeMs": 1798446113544.4895,
-      "updatedAt": "2026-12-28T08:21:53.862Z",
+      "tokens": 52128,
+      "hash": "45ecff49cb59b6a3",
+      "size": 195843,
+      "mtimeMs": 1798449064534.9272,
+      "updatedAt": "2026-12-28T09:11:04.922Z",
       "source": "hook"
     },
     "architecture/fragment-search-and-scoring.drawio": {
@@ -48305,26 +48305,26 @@
     },
     "aiWork/ollama-removal/speed_long.py": {
       "description": "Qwen4 speed on a request as long as a report batch, with the GPU memory the server takes.",
-      "tokens": 1280,
-      "hash": "79aae8c2128e2770",
-      "size": 4479,
-      "mtimeMs": 1798448493598.4116,
-      "updatedAt": "2026-12-28T09:01:33.771Z",
+      "tokens": 1488,
+      "hash": "2a9248108facffd0",
+      "size": 5207,
+      "mtimeMs": 1798449417547.3103,
+      "updatedAt": "2026-12-28T09:16:57.777Z",
       "source": "hook",
       "symbols": [
         {
           "name": "counters",
           "kind": "fn",
-          "startLine": 22,
-          "endLine": 36,
+          "startLine": 24,
+          "endLine": 38,
           "tokens": 181
         },
         {
           "name": "texts",
           "kind": "fn",
-          "startLine": 37,
-          "endLine": 120,
-          "tokens": 956
+          "startLine": 39,
+          "endLine": 136,
+          "tokens": 1138
         }
       ]
     }
